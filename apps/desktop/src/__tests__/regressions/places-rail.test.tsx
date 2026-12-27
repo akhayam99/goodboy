@@ -86,6 +86,7 @@ describe('the sidebar replaces the places rail', () => {
       expect(itemsOf()).toEqual(
         expect.arrayContaining([
           'workspace',
+          'home',
           'board',
           'inbox',
           'chat',

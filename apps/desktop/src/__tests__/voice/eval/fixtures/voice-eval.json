@@ -733,6 +733,30 @@
       "risk": "reversible"
     },
     {
+      "id": "gen-session.stopEverything-it",
+      "lang": "it",
+      "on": "board",
+      "said": "ferma tutti gli agenti al lavoro",
+      "plan": [
+        {
+          "cmd": "session.stopEverything"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "gen-session.stopEverything-en",
+      "lang": "en",
+      "on": "board",
+      "said": "stop everything that is running",
+      "plan": [
+        {
+          "cmd": "session.stopEverything"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "brd-02",
       "lang": "en",
       "on": "board",
@@ -1091,6 +1115,156 @@
           "cmd": "palette.open"
         }
       ]
+    },
+    {
+      "id": "fido-open-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-open-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-chat-it",
+      "lang": "it",
+      "on": "board",
+      "said": "apri la chat di Fido",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-chat-en",
+      "lang": "en",
+      "on": "board",
+      "said": "open the Fido chat",
+      "plan": [
+        {
+          "cmd": "assistant.open"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-it",
+      "lang": "it",
+      "on": "board",
+      "said": "Fido, apri il calendario",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-call-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Fido, open the calendar",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-call-plain-it",
+      "lang": "it",
+      "on": "board",
+      "said": "Fido torna indietro",
+      "plan": [
+        {
+          "cmd": "nav.back"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-hey-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Hey Fido, go back",
+      "plan": [
+        {
+          "cmd": "nav.back"
+        }
+      ]
+    },
+    {
+      "id": "fido-call-old-en",
+      "lang": "en",
+      "on": "board",
+      "said": "Goodboy, open the calendar",
+      "plan": [
+        {
+          "cmd": "place.open",
+          "args": { "place": "calendar" }
+        }
+      ]
+    },
+    {
+      "id": "fido-clear-it",
+      "lang": "it",
+      "on": "board",
+      "said": "svuota la conversazione con Fido",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "fido-clear-en",
+      "lang": "en",
+      "on": "board",
+      "said": "clear the Fido conversation",
+      "plan": [
+        {
+          "cmd": "voice.clear"
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "fido-who-it",
+      "lang": "it",
+      "on": "board",
+      "said": "chi sei?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": ["fido"],
+      "why": "It says its name, Fido, in the language of the question."
+    },
+    {
+      "id": "fido-who-en",
+      "lang": "en",
+      "on": "board",
+      "said": "who are you?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": { "max": 2 },
+      "says": ["fido"],
+      "why": "It says its name, Fido, in the language of the question."
     },
     {
       "id": "follow-01",
@@ -1704,7 +1878,7 @@
       "said": "chiudi l'implementer",
       "plan": [
         {
-          "cmd": "agent.close",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "implementer"
@@ -2039,26 +2213,6 @@
       "risk": "act"
     },
     {
-      "id": "ses-23",
-      "lang": "en",
-      "on": "board",
-      "said": "move the pinned webhook retry session up",
-      "plan": [
-        {
-          "cmd": "session.pinnedUp",
-          "args": {
-            "session": {
-              "spoken": "webhook retry"
-            }
-          }
-        }
-      ],
-      "resolves": {
-        "session": "S2"
-      },
-      "risk": "reversible"
-    },
-    {
       "id": "ses-24",
       "lang": "it",
       "on": "board",
@@ -2155,7 +2309,7 @@
       "said": "segna il Lead come finito",
       "plan": [
         {
-          "cmd": "agent.markAutoFinished",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "Lead"
@@ -4697,54 +4851,6 @@
       ]
     },
     {
-      "id": "gen-session.pinnedUp-it",
-      "lang": "it",
-      "on": "session:S2",
-      "said": "sposta su il fissato",
-      "plan": [
-        {
-          "cmd": "session.pinnedUp",
-          "args": {
-            "session": {
-              "spoken": "this"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen-session.pinnedDown-it",
-      "lang": "it",
-      "on": "session:S2",
-      "said": "sposta giù il fissato",
-      "plan": [
-        {
-          "cmd": "session.pinnedDown",
-          "args": {
-            "session": {
-              "spoken": "this"
-            }
-          }
-        }
-      ]
-    },
-    {
-      "id": "gen-session.pinnedDown-en",
-      "lang": "en",
-      "on": "session:S2",
-      "said": "push the pin down one slot",
-      "plan": [
-        {
-          "cmd": "session.pinnedDown",
-          "args": {
-            "session": {
-              "spoken": "this"
-            }
-          }
-        }
-      ]
-    },
-    {
       "id": "gen-session.maximize-en",
       "lang": "en",
       "on": "session:S2",
@@ -5065,13 +5171,13 @@
       ]
     },
     {
-      "id": "gen-agent.close-en",
+      "id": "gen-agent.done-en",
       "lang": "en",
       "on": "board",
       "said": "close out the reviewer",
       "plan": [
         {
-          "cmd": "agent.close",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "the reviewer"
@@ -5130,13 +5236,13 @@
       ]
     },
     {
-      "id": "gen-agent.markAutoFinished-en",
+      "id": "gen-agent.done-lead-en",
       "lang": "en",
       "on": "board",
       "said": "the lead has finished",
       "plan": [
         {
-          "cmd": "agent.markAutoFinished",
+          "cmd": "agent.done",
           "args": {
             "agent": {
               "spoken": "the lead"
@@ -7834,6 +7940,124 @@
       ]
     },
     {
+      "id": "gen-ask.happened-it",
+      "lang": "it",
+      "on": "board",
+      "said": "che è successo mentre non c'ero",
+      "plan": [
+        {
+          "cmd": "ask.happened"
+        }
+      ]
+    },
+    {
+      "id": "gen-ask.happened-en",
+      "lang": "en",
+      "on": "board",
+      "said": "what did I miss since yesterday",
+      "plan": [
+        {
+          "cmd": "ask.happened"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.next-it",
+      "lang": "it",
+      "on": "home",
+      "said": "mostrami la richiesta dopo",
+      "plan": [
+        {
+          "cmd": "home.next"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.next-en",
+      "lang": "en",
+      "on": "home",
+      "said": "go to the request after this",
+      "plan": [
+        {
+          "cmd": "home.next"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.previous-it",
+      "lang": "it",
+      "on": "home",
+      "said": "torna alla richiesta di prima",
+      "plan": [
+        {
+          "cmd": "home.previous"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.previous-en",
+      "lang": "en",
+      "on": "home",
+      "said": "go back to the request before",
+      "plan": [
+        {
+          "cmd": "home.previous"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.read-it",
+      "lang": "it",
+      "on": "home",
+      "said": "leggimi cosa mi chiede",
+      "plan": [
+        {
+          "cmd": "home.read"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.read-en",
+      "lang": "en",
+      "on": "home",
+      "said": "read out what it asks me",
+      "plan": [
+        {
+          "cmd": "home.read"
+        }
+      ]
+    },
+    {
+      "id": "gen-home.answer-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi con la seconda opzione",
+      "plan": [
+        {
+          "cmd": "home.answer",
+          "args": {
+            "number": 2
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
+      "id": "gen-home.answer-en",
+      "lang": "en",
+      "on": "home",
+      "said": "answer it with option one",
+      "plan": [
+        {
+          "cmd": "home.answer",
+          "args": {
+            "number": 1
+          }
+        }
+      ],
+      "risk": "confirm"
+    },
+    {
       "id": "gen-ask.today-en",
       "lang": "en",
       "on": "board",
@@ -8880,6 +9104,40 @@
         }
       ],
       "risk": "act"
+    },
+    {
+      "id": "para-captureLine.stopRepeat-it",
+      "lang": "it",
+      "on": "calendar",
+      "said": "questo promemoria non ripeterlo più",
+      "plan": [
+        {
+          "cmd": "captureLine.stopRepeat",
+          "args": {
+            "line": {
+              "spoken": "questo promemoria"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
+    },
+    {
+      "id": "para-captureLine.stopRepeat-en",
+      "lang": "en",
+      "on": "calendar",
+      "said": "make this reminder stop coming back",
+      "plan": [
+        {
+          "cmd": "captureLine.stopRepeat",
+          "args": {
+            "line": {
+              "spoken": "this reminder"
+            }
+          }
+        }
+      ],
+      "risk": "reversible"
     },
     {
       "id": "para-captureLine.delete-it",
@@ -14458,6 +14716,199 @@
       ],
       "isHeld": true,
       "why": "A search on a website runs on that site, never in the app."
+    },
+    {
+      "id": "here-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "qui come siamo messi?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "tools": ["look.session"]
+      },
+      "isSpoken": true,
+      "why": "Here is the session on screen: the answer is about it, never about the whole board."
+    },
+    {
+      "id": "here-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "how are we doing here?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "tools": ["look.session"]
+      },
+      "isSpoken": true,
+      "why": "Here is the session on screen: the answer is about it, never about the whole board."
+    },
+    {
+      "id": "lead-shown-other-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the other lead of this session",
+      "plan": [
+        {
+          "cmd": "agent.open",
+          "args": {
+            "agent": {
+              "spoken": "the other lead"
+            }
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A session can hold two Leads: the other one is the one that is not open."
+    },
+    {
+      "id": "lead-shown-model-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "switch this lead to Sonnet 5.6",
+      "plan": [
+        {
+          "cmd": "agent.model",
+          "args": {
+            "agent": {
+              "spoken": "this lead"
+            },
+            "model": {
+              "spoken": "Sonnet 5.6"
+            }
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "This Lead is the one open on screen, whatever its title says."
+    },
+    {
+      "id": "reminder-date-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "remind me on 4th february to send the invoices",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": {
+            "text": "on 4th february to send the invoices"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "A day and a month are a date, never the default of tomorrow."
+    },
+    {
+      "id": "reminder-date-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "ricordami il 4 febbraio di mandare le fatture",
+      "plan": [
+        {
+          "cmd": "reminder.create",
+          "args": {
+            "text": "il 4 febbraio di mandare le fatture"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "Un giorno e un mese sono una data, mai domani per difetto."
+    },
+    {
+      "id": "page-link-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "play the second video on that page",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "position": 2
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "page-link-run-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "run the first one in the browser pane",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "position": 1
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "page-link-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "apri il terzo risultato della pagina nel browser",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "position": 3
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "page-link-words-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "open the link about retry limits on that page",
+      "plan": [
+        {
+          "cmd": "browser.openLink",
+          "args": {
+            "words": "retry limits"
+          }
+        }
+      ],
+      "isSpoken": true,
+      "why": "What is on the page in the browser is opened there, never handed to a Lead."
+    },
+    {
+      "id": "site-clear-en",
+      "lang": "en",
+      "on": "session:S2",
+      "said": "wipe the cookies of this site so I can sign in again",
+      "plan": [
+        {
+          "cmd": "browser.clearSite",
+          "args": {}
+        }
+      ],
+      "isSpoken": true,
+      "why": "Clearing one site is a command of the browser, and it always asks."
+    },
+    {
+      "id": "site-clear-it",
+      "lang": "it",
+      "on": "session:S2",
+      "said": "fammi uscire da questo sito nel browser",
+      "plan": [
+        {
+          "cmd": "browser.clearSite",
+          "args": {}
+        }
+      ],
+      "isSpoken": true,
+      "why": "Clearing one site is a command of the browser, and it always asks."
     },
     {
       "id": "read-workflows-en",

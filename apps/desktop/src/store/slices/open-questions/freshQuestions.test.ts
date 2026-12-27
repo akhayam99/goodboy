@@ -183,6 +183,8 @@ describe.each([
   });
 });
 
+const CLAIM = { atMs: 1, by: 'main:launch:1' };
+
 describe('answering questions', () => {
   const pairOf = (id: string) => ({
     id: brandId<OpenQuestionId>({ value: id }),
@@ -200,6 +202,7 @@ describe('answering questions', () => {
       get: useAppStore.getState,
       sessionId,
       pairs: [pairOf('a')],
+      claim: CLAIM,
     });
 
     expect(announced()).toEqual([OPEN_QUESTION_CHANGE]);
@@ -213,7 +216,12 @@ describe('answering questions', () => {
     markOpenQuestionAnswered.mockRejectedValueOnce(new Error('database is locked'));
 
     await expect(
-      persistOpenQuestionAnswers({ get: useAppStore.getState, sessionId, pairs: [pairOf('a')] }),
+      persistOpenQuestionAnswers({
+        get: useAppStore.getState,
+        sessionId,
+        pairs: [pairOf('a')],
+        claim: CLAIM,
+      }),
     ).rejects.toThrow('database is locked');
 
     expect(announced()).toEqual([]);
@@ -223,16 +231,22 @@ describe('answering questions', () => {
 
   it('shows and announces the answers that were saved when one of two fails (part succeeded)', async () => {
     const reloads = stubReloads();
+    const reportError = vi.fn(async () => undefined);
+    useAppStore.setState({ reportError });
     markOpenQuestionAnswered.mockResolvedValueOnce(undefined);
     markOpenQuestionAnswered.mockRejectedValueOnce(new Error('database is locked'));
 
-    await expect(
-      persistOpenQuestionAnswers({
-        get: useAppStore.getState,
-        sessionId,
-        pairs: [pairOf('a'), pairOf('b')],
-      }),
-    ).rejects.toThrow('database is locked');
+    const saved = await persistOpenQuestionAnswers({
+      get: useAppStore.getState,
+      sessionId,
+      pairs: [pairOf('a'), pairOf('b')],
+      claim: CLAIM,
+    });
+
+    expect(saved.map((pair) => pair.id)).toEqual(['a']);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Couldn't save one of your answers" }),
+    );
 
     expect(announced()).toEqual([OPEN_QUESTION_CHANGE]);
     expect(removeQuestionsFromSlot).toHaveBeenCalledWith(expect.anything(), sessionId, [

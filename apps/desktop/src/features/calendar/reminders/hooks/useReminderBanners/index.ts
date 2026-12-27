@@ -32,7 +32,7 @@ export const useReminderBanners = ({}: Params): void => {
     }
     const now = Date.now();
     const dueKeys = new Set(
-      dueCapturesOf({ entries, now }).map((entry) => reminderBannerKeyOf({ entry })),
+      dueCapturesOf({ entries, now }).map((entry) => reminderBannerKeyOf({ entry, now })),
     );
     for (const [noticeKey, entryKeys] of noticed.current) {
       if (!entryKeys.some((key) => dueKeys.has(key))) {
@@ -59,6 +59,7 @@ export const useReminderBanners = ({}: Params): void => {
           at: now,
           title: banner.title,
           message: banner.body,
+          canShowWhole: true,
           announce: `${banner.title}: ${banner.body}`,
           onDismiss: () => noticed.current.delete(noticeKey),
         });

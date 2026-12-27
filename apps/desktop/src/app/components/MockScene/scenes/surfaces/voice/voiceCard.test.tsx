@@ -66,7 +66,7 @@ describe('the voice card scenes', () => {
     }
     render(<Scene />);
 
-    const card = await screen.findByRole('region', { name: 'Goodboy' }, WAIT);
+    const card = await screen.findByRole('region', { name: 'Fido' }, WAIT);
     expect(card.textContent).toContain(text);
   });
 
@@ -82,7 +82,7 @@ describe('the voice card scenes', () => {
     const Scene = VOICE_CARD_SCENES['voice-box-picker'];
     render(<Scene />);
 
-    const trigger = await screen.findByRole('button', { name: /^Model for Goodboy:/ }, WAIT);
+    const trigger = await screen.findByRole('button', { name: /^Model for Fido:/ }, WAIT);
     expect(trigger.textContent).toMatch(/^Auto/);
   });
 });

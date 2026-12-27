@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { folderFaceLineOf } from '../../app/components/SessionRail/SessionLevel/folderFaceLineOf';
 import { folderCardCopyOf } from '../../features/session/components/SessionOverviewPane/folderCardCopyOf';
 import { FOLDER_FACE_COPY } from '../../features/workspace/folderFaceCopy';
 import { describeCopy, scanCopy } from './scanCopy';
@@ -28,11 +27,6 @@ describe('the Documents face says no git word', () => {
 
   it('scans the Changes page at all', () => {
     expect(documentsCopy().length).toBeGreaterThan(10);
-  });
-
-  it('names a Documents folder in the rail without a git word', () => {
-    expect(folderFaceLineOf({ purpose: 'documents' })).not.toMatch(GIT_WORDS);
-    expect(folderFaceLineOf({ purpose: null })).not.toMatch(GIT_WORDS);
   });
 
   it('names and explains the Documents face at pick, on Home and in Folders without a git word', () => {

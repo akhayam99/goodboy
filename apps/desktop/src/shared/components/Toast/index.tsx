@@ -12,6 +12,7 @@ import {
   type PreviewNotificationParams,
   type RemoveCalendarNoticeParams,
   type RemoveNotificationIdsParams,
+  type RemoveToastParams,
   type ShowCalendarNoticeParams,
   type ShowToastParams,
   type ToastContextValue,
@@ -84,7 +85,17 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   }, []);
 
   const showToast = useCallback(
-    ({ dedupeKey, kind, message, title, context, persist, action, onDismiss }: ShowToastParams) => {
+    ({
+      dedupeKey,
+      kind,
+      message,
+      title,
+      context,
+      persist,
+      durationMs,
+      action,
+      onDismiss,
+    }: ShowToastParams) => {
       pushToast({
         dedupeKey,
         kind,
@@ -92,6 +103,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
         title,
         context,
         persist: persist === true,
+        ...(durationMs !== undefined && { durationMs }),
         action,
         onDismiss,
       });
@@ -130,6 +142,16 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     toastsRef.current.filter((toast) => ids.has(toast.id)).forEach((toast) => toast.onDismiss?.());
     setToasts((prev) => prev.filter((toast) => !ids.has(toast.id)));
   }, []);
+
+  const removeToast = useCallback(
+    ({ dedupeKey }: RemoveToastParams) =>
+      setToasts((prev) =>
+        prev.some((toast) => toast.dedupeKey === dedupeKey)
+          ? prev.filter((toast) => toast.dedupeKey !== dedupeKey)
+          : prev,
+      ),
+    [],
+  );
 
   const removeNotificationIds = useCallback(({ ids }: RemoveNotificationIdsParams) => {
     const dropped = toastsRef.current.filter((toast) => {
@@ -173,6 +195,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   const value = useMemo(
     () => ({
       showToast,
+      removeToast,
       previewNotification,
       removeNotificationIds,
       showCalendarNotice,
@@ -180,6 +203,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     }),
     [
       showToast,
+      removeToast,
       previewNotification,
       removeNotificationIds,
       showCalendarNotice,

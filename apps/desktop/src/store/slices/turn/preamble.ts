@@ -1,12 +1,4 @@
-import {
-  isSlotKey,
-  leadNotesBlockOf,
-  PREAMBLE_SLOT_TOTAL_BUDGET,
-  serializeSlotsBudgeted,
-  SLOT_KEYS,
-  SLOT_LABELS,
-  type SlotKey,
-} from '@goodboy/core/context';
+import { PREAMBLE_SLOT_TOTAL_BUDGET, type SlotKey } from '@goodboy/core/context';
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
@@ -14,6 +6,9 @@ import type { FigmaFrameAccess } from '../../../features/session/figmaLink/figma
 import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
 import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
+import { closeOpenFence } from './priorTurns/closeOpenFence';
+import { startsWithFence } from './priorTurns/startsWithFence';
+import { sharedContextOf } from './sharedContext/sharedContextOf';
 
 const CONTEXT_MARKER_HINT =
   '## context handoff protocol (parsed into the shared context above, seen by every agent, never repeat what is already there)\n' +
@@ -38,11 +33,7 @@ export const contextPreambleParts = ({
   figmaFrameUrl = null,
   figmaAccess = { kind: 'tools' },
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
-  const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false);
-  const filtered =
-    slotFilter === undefined
-      ? enabledSlots
-      : enabledSlots.filter((slot) => (slotFilter as ReadonlyArray<string>).includes(slot.key));
+  const shared = sharedContextOf({ slots: sharedSlots, slotFilter, isLead });
   const roleNotes =
     contextItems.length > 0
       ? [
@@ -57,53 +48,14 @@ export const contextPreambleParts = ({
         ? ''
         : figmaFramePromptLine({ url: figmaFrameUrl, access: figmaAccess, isLead }),
   };
-  if (isLead) {
-    const hasNotes = filtered.some((slot) => slot.value.trim() !== '');
-    return [
-      { name: 'shared', text: hasNotes ? leadNotesBlockOf({ slots: filtered }) : '' },
-      figma,
-      { name: 'notes', text: roleNotes },
-      { name: 'markers', text: CONTEXT_MARKER_HINT },
-    ];
-  }
-  const rendered = filtered.length > 0 ? serializeSlotsBudgeted({ slots: filtered }) : '';
-  if (import.meta.env.DEV && rendered.length > PREAMBLE_SLOT_TOTAL_BUDGET * 0.8) {
-    const byKey = new Map<SlotKey, ContextSlot>();
-    for (const slot of filtered) {
-      if (isSlotKey(slot.key)) {
-        byKey.set(slot.key, slot);
-      }
-    }
-    const emptySerialized = serializeSlotsBudgeted({ slots: [] });
-    const slotChars: Record<SlotKey, number> = {
-      goal: 0,
-      files_touched: 0,
-      decisions: 0,
-      open_questions: 0,
-      last_output_summary: 0,
-    };
-    for (const key of SLOT_KEYS) {
-      const emptySection = `## ${SLOT_LABELS[key]}\n·`;
-      const omittedSection = `## ${SLOT_LABELS[key]}\n(omitted, over budget)`;
-      if (rendered.includes(omittedSection)) {
-        slotChars[key] = omittedSection.length;
-        continue;
-      }
-      const slot = byKey.get(key);
-      const isolated = serializeSlotsBudgeted({ slots: slot == null ? [] : [slot] });
-      slotChars[key] = emptySection.length + isolated.length - emptySerialized.length;
-    }
+  if (import.meta.env.DEV && !isLead && shared.text.length > PREAMBLE_SLOT_TOTAL_BUDGET * 0.8) {
     console.debug('[context-preamble] serialized slot budget usage', {
-      totalChars: rendered.length,
-      slotChars,
+      totalChars: shared.text.length,
+      slotChars: Object.fromEntries(shared.parts.map((part) => [part.key, part.text.length])),
     });
   }
-  const shared =
-    rendered.length > 0
-      ? '## shared context (already loaded by orchestrator, do not re-derive)\n' + rendered
-      : '';
   return [
-    { name: 'shared', text: shared },
+    { name: 'shared', text: shared.text },
     figma,
     { name: 'notes', text: roleNotes },
     { name: 'markers', text: CONTEXT_MARKER_HINT },
@@ -153,7 +105,8 @@ export type PriorTurns = {
 
 const NO_PRIOR_TURNS: PriorTurns = { text: '', carried: 0, leftOut: 0, isShortened: false };
 
-const formatLine = ({ line }: LineParams): string => `${line.label}: ${line.text}`;
+const formatLine = ({ line }: LineParams): string =>
+  `${line.label}:${startsWithFence({ text: line.text }) ? '\n' : ' '}${line.text}`;
 
 const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
   const roomChars = maxTokens * CHARS_PER_TOKEN - line.label.length - 2 - MARKER_ROOM_CHARS;
@@ -161,7 +114,7 @@ const shorten = ({ line, maxTokens }: ShortenParams): string | null => {
     return null;
   }
   const cut = line.text.slice(0, roomChars);
-  return `${line.label}: ${cut}\n[shortened: ${line.text.length - cut.length} characters left out]`;
+  return `${line.label}:\n${closeOpenFence({ text: cut })}\n[shortened: ${line.text.length - cut.length} characters left out]`;
 };
 
 const groupPriorTurns = ({ transcripts }: TranscriptParams): ReadonlyArray<PriorTurnLine> => {

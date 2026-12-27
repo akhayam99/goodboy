@@ -63,7 +63,7 @@ A `finalizeTurnStream` step that reads the database every turn shifts the orches
 
 A `user_text` with the delivery id is not proof alone: `startTurnRun` saves the row's `writtenTexts` first, and only a count above it means delivered. Keep the `user_text` after the first start check. `sendTurn` resolves at turn end, so answers, plans and a released stop are marked in `onStarted`, which fires after `turn_spawn` resolved: a failed spawn, an early Stop or a build throw fire nothing and the caller keeps its work, and a later rejection still counts as delivered.
 
-`flagUndeliveredAnswers` reads open questions, answered ones and agents, so `useSessionWorkLoads` calls it once all three landed.
+An answer that did not go out is read from the view `unsent_answers`, never put together from what the store has loaded: `loadSessionAnsweredQuestions` and `loadUnsentAnswers` replace the entry of every session they read.
 
 ### Banner clicks reach every window, and the badge has one writer
 

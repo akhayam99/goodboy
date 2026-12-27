@@ -2,17 +2,19 @@
 
 Free disk space and clean up branches, with what is safe to remove spelled out. Goodboy tells you why each folder or branch exists and what removing it costs, so you can clear space without guessing. **Transcripts and app data** at the foot of the page covers the rest, including one **Saved versions** row for the files agents changed in your folders. Those versions delete themselves 30 days after each session ends.
 
-Open the page at **Settings › This Mac › Storage and search**, or from **Clean up in Storage** on a project's worktrees.
+The transcript of an archived session deletes itself 90 days after you archive it. When archived sessions hold more than 200,000 events together, those archived for over 30 days go sooner, oldest first. An open session keeps its transcript, however old. A chat that lost its transcript, or the start of it, says so.
+
+Open the page at **Settings › This Mac › Storage**, or from **Clean up in Storage** on a project's worktrees.
 
 ### Cleanup
 
-Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
+Clean every other leftover from one list. **Cleanup** sits under **Worktrees** and **Branch cleanup** in **Storage**. It lists the worktrees of merged pull requests, temporary folders, safety copies, test copies and browser data. The folders of archived and deleted sessions are only in **Worktrees**, so nothing is offered twice. It follows the workspace you picked at the top and never ticks anything outside it. **Show the whole Mac** opens the rest. With nothing else to clean the section is not there. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
 - While it works, the button counts the worktrees, **Cleaning 3 of 8**, and says only **Cleaning** while the other leftovers move. It shows that only for the run you started, and stays off while an **Undo** or a row's **Retry** runs. If you leave and come back, the run goes on and the button still counts.
 - A row that fails stays in the list with the reason and **Retry**. When a move stops half way, the row names what moved and what stayed.
-- Goodboy never offers a worktree with unpushed commits, changes, an open terminal or a running process.
+- Goodboy never offers a worktree with unpushed commits, changes, ignored files of its own, an open terminal or a running process.
 - It never offers a live session either, or the newest copy before a migration, which is your only way back from one.
 - The scratch folder of an archived session shows in the list, and the **Next** row for a merged worktree opens it.
 
@@ -33,6 +35,7 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 
 - **Remove** for one folder sits in its **⋯**, and **Remove 3 safe folders in Harborline** clears them together.
 - Goodboy skips folders with changes, running agents or a process inside, and says why.
+- It also skips a folder with ignored files that exist only there, such as `.env.local` or a local database. **Remove anyway** names them first. Dependencies, build output and exact copies from the main checkout don't count.
 - Goodboy only proposes and never removes anything by itself. Nothing goes until you click, and a notice after a removal names what it freed.
 - **Suggest cleanup after**, the last row of **Worktrees**, sets how long a clean folder sits idle before it counts as safe to remove.
 - A clean folder with a terminal open in it reads **A terminal is open here** and leaves the safe list. **Close terminals** names each terminal and asks first.
@@ -45,10 +48,10 @@ If a folder couldn't come back, the notice says which one and why, and offers **
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-light.webp" alt="The Worktrees section of Settings › Storage and search, 3 safe to remove, with the filters To review, In use and Kept and the button Remove 3 safe folders · 5.0 GB, listing hl/flaky-retry-test 2.5 GB and hl/retire-export-cron 1.8 GB under ledger-core and hl/receipt-email-retry 700 MB under notify-relay, each with a green check, then Scan another repository and Suggest cleanup after 30 days">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/storage-worktrees-light.webp" width="792" alt="The Worktrees section of Settings › Storage, 3 safe to remove, with the filters To review, In use and Kept and the button Remove 3 safe folders · 5.0 GB, listing hl/flaky-retry-test 2.5 GB and hl/retire-export-cron 1.8 GB under ledger-core and hl/receipt-email-retry 700 MB under notify-relay, each with a green check, then Scan another repository and Suggest cleanup after 30 days">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Branches
 
@@ -80,7 +83,7 @@ See how much space the other coding tools keep, without risking their history. *
 
 This part is for contributors and agents who change the feature.
 
-- Folder verdict: `folder_verdict` in `apps/desktop/src-tauri/src/worktree/remove.rs`, sent as `verdict` by `worktree_folder_facts`. `loadStorage` asks it for every mount, the ones in use too.
+- Folder verdict: `folder_verdict` in `apps/desktop/src-tauri/src/worktree/remove.rs`, sent as `verdict` by `worktree_folder_facts`. Ignored files come from `ignored_files_at_risk` in `apps/desktop/src-tauri/src/worktree/ignored.rs`. `loadStorage` asks it for every mount, the ones in use too.
 - Worktrees sheet: `features/storage/components/ProjectWorktrees/`, its rows and every count from `tracksOfWorkspace` in `features/track/`. A folder in use goes through `removeMountWorktree` with the path, branch and revision Storage read, and is kept when the mount no longer matches them; its undo reloads the session with `loadSessionMounts`.
 - Sizes on open: `loadStorage({ shouldMeasureAll: false })`, then `measureStorageSizes({ paths })` measures only the sheet's folders.
 - Every window: `worktreesChannel` emits `goodboy:worktrees-changed` from `forkMount`, `removeMountWorktree` and a Storage removal or undo; an open Worktrees list of a project reads its folders again.

@@ -478,13 +478,7 @@ describe('ArtifactStudio shell', () => {
       within(menu)
         .getAllByRole('menuitem')
         .map((item) => item.textContent),
-    ).toEqual([
-      expect.stringContaining('Regenerate'),
-      'Copy markdown',
-      'Save markdown to…',
-      expect.stringContaining('Open in browser'),
-      expect.stringContaining('Delete'),
-    ]);
+    ).toEqual(['Write again', 'Open in browser', 'Copy markdown', 'Save as…', 'Delete']);
   });
 
   it('edits a report in place and saves the source on Save', async () => {
@@ -612,7 +606,7 @@ describe('ArtifactStudio shell', () => {
     expect(screen.getByTestId('wireframe-viewer').getAttribute('data-view')).toBe('flow');
     expect(screen.getByTestId('artifact-action-openInBrowser')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /New variant/ }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Draw again/ }));
     expect(state.spawnWireframeAgent).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: 'sess-1', fidelity: 'high' }),
     );
@@ -742,7 +736,7 @@ describe('ArtifactStudio generating run', () => {
     state.agentTurnState = { 'agent-wireframe-live': { kind: 'running' } };
   });
 
-  it('opens the run in the same shell, with Stop as its secondary and the agent under More', () => {
+  it('opens the run in the same shell, with Stop as its secondary and nothing under More', () => {
     renderStudio();
     openRow(/^Wireframe High fidelity,/);
     expect(screen.getByTestId('artifact-run-detail')).toBeDefined();
@@ -751,11 +745,7 @@ describe('ArtifactStudio generating run', () => {
       sessionId: 'sess-1',
       agentId: 'agent-wireframe-live',
     });
-    fireEvent.click(screen.getByRole('button', { name: 'More' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Open agent/ }));
-    expect(state.navigate).toHaveBeenCalledWith({
-      to: { at: 'agent', sessionId: 'sess-1', agentId: 'agent-wireframe-live' },
-    });
+    expect(screen.queryByRole('button', { name: 'More' })).toBeNull();
   });
 
   it('says in one sentence that it is still writing, with no placeholder bars', () => {

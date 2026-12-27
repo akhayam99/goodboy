@@ -1,4 +1,4 @@
-import { Eye, History, Pencil } from '@goodboy/ui/icons';
+import { History, Pencil } from '@goodboy/ui/icons';
 import type { ContextSlotActionTarget, ObjectKindDefinition } from '../types';
 
 export type ContextSlotFacts = {
@@ -6,7 +6,6 @@ export type ContextSlotFacts = {
   readonly hasVersions: boolean;
   readonly onEdit: () => void;
   readonly onOpenVersions: () => void;
-  readonly onToggleVisibility: () => void;
 };
 
 export const CONTEXT_SLOT_KIND: ObjectKindDefinition<ContextSlotActionTarget, ContextSlotFacts> = {
@@ -41,17 +40,6 @@ export const CONTEXT_SLOT_KIND: ObjectKindDefinition<ContextSlotActionTarget, Co
           return 'unchanged';
         }
         facts.onOpenVersions();
-        return 'done';
-      },
-    },
-    {
-      id: 'contextSlot.visibility',
-      label: 'Change visibility',
-      icon: Eye,
-      group: 'act',
-      when: () => true,
-      run: ({ facts }) => {
-        facts.onToggleVisibility();
         return 'done';
       },
     },

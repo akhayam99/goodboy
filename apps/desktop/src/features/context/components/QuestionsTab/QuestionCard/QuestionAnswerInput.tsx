@@ -1,3 +1,4 @@
+import type { LastWordsField } from '../../../../../shared/dictation/lastWords';
 import { DICTATION_TARGETS } from '../../../../../shared/dictation/dictationTargets';
 import { AgentComposer } from '../../../../../shared/components/AgentComposer';
 import type { OpenQuestionId, OpenQuestionSelectMode } from '@goodboy/types';
@@ -18,6 +19,7 @@ type Props = {
   readonly isSettled: boolean;
   readonly isHandedOff: boolean;
   readonly isCompact: boolean;
+  readonly lastWords: LastWordsField;
   readonly onToggleSuggestion: (suggestion: string) => void;
   readonly onToggleCustomField: () => void;
   readonly onSetCustomAnswer: (text: string) => void;
@@ -40,6 +42,7 @@ export const QuestionAnswerInput = ({
   isSettled,
   isHandedOff,
   isCompact,
+  lastWords,
   onToggleSuggestion,
   onToggleCustomField,
   onSetCustomAnswer,
@@ -59,6 +62,7 @@ export const QuestionAnswerInput = ({
     return (
       <AgentComposer
         dictationTarget={DICTATION_TARGETS.agentAnswer}
+        lastWords={lastWords}
         kind="message"
         label="Your answer"
         text={customAnswer}
@@ -108,6 +112,7 @@ export const QuestionAnswerInput = ({
       })}
       {(!isSettled || isCustomOn) && (
         <CustomAnswerField
+          lastWords={lastWords}
           files={files}
           value={customAnswer}
           open={!isHandedOff && isCustomOn}

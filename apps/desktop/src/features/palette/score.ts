@@ -231,15 +231,29 @@ export const scoreText = ({ query, text }: ScoreTextParams): TextMatch | null =>
   };
 };
 
+const PLURAL = 's';
+
+const isWordStart = ({ token, text }: WordPrefixParams): boolean =>
+  isWordPrefix({ token, text }) ||
+  (token.length > 3 &&
+    token.endsWith(PLURAL) &&
+    isWordPrefix({ token: token.slice(0, -PLURAL.length), text }));
+
 const bestSecondary = ({ token, secondary }: SecondaryParams): TextMatch | null =>
   secondary.reduce<TextMatch | null>((best, text) => {
     const match = matchToken({ token, text });
-    if (match === null) {
+    if (match === null || !isWordStart({ token, text })) {
       return best;
     }
     const weighted = { ...match, score: match.score * SECONDARY_WEIGHT };
     return best === null || weighted.score > best.score ? weighted : best;
   }, null);
+
+type PhraseParams = Pick<ScoreFieldsParams, 'query' | 'secondary'>;
+
+const phraseBonus = ({ query, secondary }: PhraseParams): number =>
+  SECONDARY_WEIGHT *
+  Math.max(0, ...secondary.map((text) => wholeQueryBonus({ query, lower: text.toLowerCase() })));
 
 export const scoreFields = ({ query, label, secondary }: ScoreFieldsParams): FieldsMatch | null => {
   const whole = scoreText({ query, text: label });
@@ -267,7 +281,7 @@ export const scoreFields = ({ query, label, secondary }: ScoreFieldsParams): Fie
     }
   }
   return {
-    score,
+    score: score + phraseBonus({ query, secondary }),
     positions: [...positions].sort((a, b) => a - b),
     isWordPrefix: tokens.every((token) => isWordPrefix({ token, text: label })),
     isOnLabel,

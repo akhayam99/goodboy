@@ -14,7 +14,7 @@ type PatchFromBaseParams = {
 };
 
 const NO_BASE =
-  'this mount has no base branch, so the files to push cannot be listed. Choose one for the folder in the workspace settings';
+  'this mount has no base branch, so the files to push cannot be listed. Choose one for the folder in Projects';
 
 export const patchFromBase = async ({ readers, params }: PatchFromBaseParams): Promise<string> => {
   const { sessionId, worktreePath, head } = params;

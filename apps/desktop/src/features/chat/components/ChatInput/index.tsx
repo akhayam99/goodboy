@@ -127,7 +127,7 @@ export const ChatInput = ({
 
   useComposerDataLoad({ session });
 
-  const { sendWith, onSend, onSendNow, onSendAnyway } = useComposerSend({
+  const { sendWith, lastWords, onSend, onSendAnyway } = useComposerSend({
     session,
     providerDisconnected,
     selectedAgentId,
@@ -212,7 +212,7 @@ export const ChatInput = ({
         session={session}
         routing={routing}
         isShown={!isRunning && !providerDisconnected}
-        onSendAnyway={canSend ? () => void onSendAnyway() : (sendHeldAnyway ?? undefined)}
+        onSendAnyway={canSend ? onSendAnyway : (sendHeldAnyway ?? undefined)}
       />
       <div className="flex flex-col">
         {hasTray && <ComposerTray suggestions={suggestions} />}
@@ -229,7 +229,8 @@ export const ChatInput = ({
               dictationTarget={DICTATION_TARGETS.agentMessage}
               value={value}
               onChange={prefix.onValueChange}
-              onSubmit={(mode) => void (mode === 'now' && isRunning ? onSendNow() : onSend())}
+              lastWords={lastWords}
+              onSubmit={(mode) => lastWords.submit({ mode })}
               canSendNow={isRunning}
               isSubmitBlocked={prefix.popoverOpen}
               onKeyDown={onKeyDown}
@@ -257,7 +258,7 @@ export const ChatInput = ({
             canSend={canSend}
             isDenying={isDenying}
             sendDisabledTitle={sendDisabledTitle}
-            onSend={() => void onSend()}
+            onSend={onSend}
             stop={stop}
             isStopArmed={isArmed}
           />

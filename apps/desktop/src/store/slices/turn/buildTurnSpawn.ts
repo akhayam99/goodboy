@@ -1,3 +1,6 @@
+import { getAutoTree } from '@goodboy/db';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { turnProfileOf } from './profile/turnProfileOf';
 import { renderHandoff } from '@goodboy/core/handoff';
 import { formatError } from '@goodboy/ui';
 import type { AgentTurnSpan } from '@goodboy/types';
@@ -44,6 +47,7 @@ import type { RoutedTurn } from './routeTurn';
 import type { LeasedTurn } from './leaseTurnWriter';
 import type { StartedTurn } from './startTurnRun';
 import type { BuiltPrompt } from './buildTurnPrompt';
+import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
 import { titleTextOf } from './applyHeuristicTitle/titleTextOf';
 
 type Params = Readonly<{
@@ -127,6 +131,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
   lease.attemptId = resolveAttemptId;
   const progress: TurnProgress = {
     hasSpawned: false,
+    hasCalledTool: false,
     assistantText: '',
     providerThreadId: activeAgent?.providerSessionId ?? null,
     receivedProviderError: false,
@@ -156,12 +161,14 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       });
     },
   });
-  const resumeSessionId =
-    (earlyAgentKind !== 'auto' || ctx.isLeadResume) &&
-    origin !== 'mount-continuation' &&
-    agentRowEarly?.providerSessionProviderId === provider
-      ? agentRowEarly.providerSessionId
-      : undefined;
+  const resumeSessionId = resumeSessionIdOf({
+    origin,
+    agent: agentRowEarly,
+    kind: earlyAgentKind,
+    provider,
+    isLeadResume: ctx.isLeadResume,
+    isSessionLost: ctx.input.retry?.isSessionLost === true,
+  });
 
   const preferredLanguage = await loadPreferredLanguage({ get, workspaceId: session.workspaceId });
   const anchorText = get().sessionLanguageAnchor[sessionId] ?? '';
@@ -280,9 +287,16 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     isBridgeServing,
     canWork: currentPlatform() === 'darwin',
   });
-  const profile = get().workspaces.find(
-    (candidate) => candidate.id === session.workspaceId,
-  )?.profile;
+  const tree =
+    ctx.childTurn === null
+      ? null
+      : await getAutoTree({ db: tauriDatabase, treeId: ctx.childTurn.treeId });
+  const profile = await turnProfileOf({
+    db: tauriDatabase,
+    state: get(),
+    workspaceId: session.workspaceId,
+    guidedAgentId: tree?.rootAgentId ?? agentRowEarly?.id ?? null,
+  });
   const profileAudience =
     agentRowEarly !== null && isQuestionDelegate({ agent: agentRowEarly })
       ? 'questionDelegate'

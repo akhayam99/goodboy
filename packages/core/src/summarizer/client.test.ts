@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { Summarizer, type SummarizerDeps } from './client';
+import { describe, expect, it, vi } from 'vitest';
+import { Summarizer, SummarizerParseError, type SummarizerDeps } from './client';
 import { ProviderRunError } from '../providers/failure/ProviderRunError';
 import { SUMMARIZER_SYSTEM_PROMPT } from './prompt';
 
@@ -65,6 +65,58 @@ describe('Summarizer client prompt', () => {
   it('keeps the slots English even though the rest of the session is pinned to the goal', () => {
     expect(SUMMARIZER_SYSTEM_PROMPT).not.toContain('The session language is the language');
     expect(SUMMARIZER_SYSTEM_PROMPT).toContain('Write every slot value in English');
+  });
+});
+
+describe('the sentence for the person', () => {
+  const summarizeTo = async (answer: Record<string, unknown>) =>
+    new Summarizer({
+      providerId: 'cursor',
+      invokeFn: vi
+        .fn()
+        .mockResolvedValue({ stdout: JSON.stringify(answer), stderr: '', exitCode: 0 }),
+    }).summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' });
+
+  it('comes from the same answer as the slots, in plain text', async () => {
+    const { delta } = await summarizeTo({
+      upserts: [],
+      standing: ' The `export` is **ready**.\nNobody opened it. ',
+    });
+
+    expect(delta.standing).toBe('The export is ready. Nobody opened it.');
+  });
+
+  it.each([undefined, 7, '', '   ', 'x'.repeat(161)])(
+    'is dropped when it is %s',
+    async (standing) => {
+      expect((await summarizeTo({ upserts: [], standing })).delta.standing).toBeNull();
+    },
+  );
+
+  it.each([
+    { mode: 'turn', personLanguage: 'Italian', named: 'Italian' },
+    { mode: 'consolidate', personLanguage: 'Italian', named: 'Italian' },
+    { mode: 'turn', personLanguage: null, named: 'English' },
+  ] as const)(
+    'names $named for the line alone in a $mode pass',
+    async ({ mode, personLanguage, named }) => {
+      const invokeFn = vi
+        .fn()
+        .mockResolvedValue({ stdout: '{"upserts":[]}', stderr: '', exitCode: 0 });
+      await new Summarizer({ providerId: 'cursor', invokeFn }).summarize({
+        prevSlots: [],
+        turnInput: 'q',
+        turnOutput: 'a',
+        mode,
+        personLanguage,
+      });
+
+      expect(JSON.stringify(invokeFn.mock.calls)).toContain(`in ${named}, every word of it.`);
+    },
+  );
+
+  it('is asked for in every pass, a Lead one included', () => {
+    expect(SUMMARIZER_SYSTEM_PROMPT).toContain('at most 90 characters together');
   });
 });
 
@@ -237,6 +289,19 @@ describe('Summarizer client failed exit', () => {
 
     expect(error.message).toContain('The model "composer-2.5" is not available for this account');
     expect(error.message).not.toContain('noise');
+  });
+
+  it('keeps the words of the model out of an unreadable reply', async () => {
+    const stdout = JSON.stringify({ result: 'Rate limit handling was added to the API.' });
+    const error = await new Summarizer({
+      providerId: 'anthropic',
+      invokeFn: invokeFailing({ stdout, stderr: '', exitCode: 0 }),
+    })
+      .summarize({ prevSlots: [], turnInput: 'q', turnOutput: 'a' })
+      .catch((err: unknown) => err);
+
+    expect(error).toBeInstanceOf(SummarizerParseError);
+    expect(error).toHaveProperty('message', 'summarizer response was not valid JSON');
   });
 
   it('says that the cli gave no reason when it said nothing', async () => {

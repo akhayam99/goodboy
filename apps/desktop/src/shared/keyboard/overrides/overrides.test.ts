@@ -36,15 +36,17 @@ describe('conflict detection', () => {
   });
 
   it('lets two different places share a chord and blocks the same place', () => {
-    const overrides = { 'terminal.newHere': 'cmd+alt+KeyZ' };
+    const overrides = { 'terminal.renameTab': 'cmd+alt+KeyZ' };
 
-    expect(findComboConflict({ id: 'chat.newHere', combo: 'cmd+alt+KeyZ', overrides })).toBeNull();
+    expect(
+      findComboConflict({ id: 'browser.newTab', combo: 'cmd+alt+KeyZ', overrides }),
+    ).toBeNull();
     expect(
       findComboConflict({ id: 'terminal.closeTab', combo: 'cmd+alt+KeyZ', overrides }),
     ).toEqual({
       kind: 'clash',
-      otherId: 'terminal.newHere',
-      label: SHORTCUTS['terminal.newHere'].label,
+      otherId: 'terminal.renameTab',
+      label: SHORTCUTS['terminal.renameTab'].label,
     });
   });
 
@@ -196,12 +198,12 @@ describe('which rows can be rebound', () => {
     expect([...MENU_BOUND_IDS].sort()).toEqual([...inMenu].sort());
   });
 
-  it('gives the J key to Goodboy and clashes with nothing else', () => {
+  it('gives the J key to Fido and clashes with nothing else', () => {
     expect(MENU_BOUND_IDS).not.toContain('session.desk');
     expect(findComboConflict({ id: 'lens.plans', combo: 'cmd+KeyJ', overrides: {} })).toEqual({
       kind: 'clash',
       otherId: 'assistant.open',
-      label: 'Open or close Goodboy',
+      label: 'Open or close Fido',
     });
     expect(
       findComboConflict({ id: 'assistant.open', combo: 'cmd+KeyJ', overrides: {} }),

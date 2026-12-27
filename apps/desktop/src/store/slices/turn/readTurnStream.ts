@@ -21,6 +21,7 @@ import { buildTurnReadRoots } from './turnWritableRoots';
 import { auditToolCall } from './auditToolCall';
 import { resolveErrorTurnMessage } from './resolveErrorTurnMessage';
 import { learnFromCliRefusal } from './learnFromCliRefusal';
+import { isLostSessionError } from './lostSession/isLostSessionError';
 import { turnFailureReasonOf } from './turnFailure/turnFailureReasonOf';
 import { createTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { classifyToolCallFailure, toolCallFailureMessage } from './classifyToolCallFailure';
@@ -146,6 +147,10 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       resolveCandidateWriter.append({ delta: rawEvent.delta });
       return;
     }
+    if (rawEvent.kind === 'tool_call_start') {
+      progress.hasCalledTool = true;
+      return;
+    }
     if (rawEvent.kind === 'file_edit') {
       filesTouchedThisTurn.add(toRelPath(rawEvent.path, workingDir));
       editedPathsThisTurn.add(rawEvent.path);
@@ -156,7 +161,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       rawEvent.kind === 'error' &&
       progress.streamFailure === null &&
       (turnFailureReasonOf({ message: rawEvent.message }) !== null ||
-        classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld');
+        classifyProviderError({ message: rawEvent.message }).kind === 'read_only_unheld' ||
+        (resumeSessionId !== undefined && isLostSessionError({ message: rawEvent.message })));
     if (isTerminalStreamFailure) {
       progress.streamFailure = rawEvent.message;
     }
@@ -300,6 +306,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...(confinedRole !== undefined && { confinedRole }),
       ...(ctx.input.deliveryId !== undefined && { deliveryId: ctx.input.deliveryId }),
       ...(ctx.hasAdmission && { hasAdmission: true }),
+      ...(ctx.isFolderWriter && { isFolderWriter: true }),
       ...((isolatedCopyPath !== null || isScribeTurn) && { blocksPush: true }),
       ...(isAutoChild && { isAutoChild: true }),
       ...(roleTools !== null && { roleTools }),

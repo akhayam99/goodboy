@@ -223,6 +223,10 @@ A writer lease is re-entrant for the holder that has the token: it is granted
 again even while another attempt waits in the queue, and the queue keeps its
 order.
 
+Only the queue of fixes stands in line (`isInLine`, `drainResolveQueue`). Everybody
+else asks once: a refused Apply, push or commit leaves nothing behind, also when its
+window reloads or closes. A place in line ends three minutes after the last question.
+
 ## Git later
 
 A plain folder gets git only when you ask, or when git shows up by itself.
@@ -330,7 +334,7 @@ before projecting it as writable. Disk states:
   uses keeps the older close, which detaches even when the folder stays.
 - **Remove** removes the worktree of a mount whose work is complete, from its
   row or, for archived sessions, from storage settings, and keeps the row.
-- **Unmount** (`detachProject`) takes a project out of the session: every mount
+- **Remove from session** on a project (`detachProject`) takes a project out of the session: every mount
   of that project is cleaned up per the chosen disposition and its row deleted,
   unless the mount has a pull request (a stored `mount_pr_links` row or live
   host data). That row is the record of the work: it stays, detached, with its
@@ -338,8 +342,8 @@ before projecting it as writable. Disk states:
   link. Undo then attaches that same mount (`attachMount`) instead of creating
   a second one. Each mount is its own removal; one that fails is reported with its reason, the
   rest still go, and the write destination is always handed over afterwards.
-  The confirm offers Unmount and keep files, Unmount and remove worktree, or
-  Unmount and delete files for unsaved work. When the project had one mount, the
+  The confirm asks "Remove ledger-core from the session?" and offers Remove and keep
+  files, Remove and delete worktree, or Remove and delete files for unsaved work. When the project had one mount, the
   toast carries Undo (`announceUnmount`): `remountAfterUnmount` mounts the
   project again, on the kept folder when the files stayed, otherwise on the
   same branch in a new worktree. A failed Undo leaves the project unmounted and
@@ -358,12 +362,13 @@ before projecting it as writable. Disk states:
   removal only retries that step, and a folder another session uses by then
   stays in the workspace.
 - **Forget** deletes the row of a mount that is already off disk or kept on
-  purpose; it never touches the directory. Unmount on a closed or deleted
-  branch (`mount.forget`, `mount.removeGone`) offers Undo: `restoreMountRow`
+  purpose; it never touches the directory. **Remove from session** on a closed or
+  deleted branch (`mount.forget`, `mount.removeGone`) runs at once with Undo, and asks
+  only when a kept folder goes too: `restoreMountRow`
   puts the deleted row back as it was. A deleted branch whose kept folder was
   removed comes back without it, and the toast says so.
-- **Unmount** on an idle folder (the next step) offers Undo, which attaches the
-  same mount again at the revision the unmount left (`attachMount`).
+- **Remove from session** on an idle folder (the next step) offers Undo, which attaches
+  the same mount again at the revision the removal left (`attachMount`).
 
 Removal always goes through the checked Rust removal boundary: safe mode
 refuses dirty work, locks and open users, and local branches are preserved.
@@ -480,14 +485,14 @@ the Trash (`worktree_cleanup_trash`), and Undo moves both back and registers
 the worktree again (`worktree_cleanup_restore`). A proposal settles when its
 worktree is removed (`settleMountCleanup`). The list never offers a worktree
 that has unpushed commits, changes, an open terminal, a running process or an
-agent still using it (`isMountInUse`, shared with Delete local branch). A live
+agent still using it (`isMountInUse`, shared with Delete folder and branch). A live
 Lead holds the folder it works in and every folder a child of its current
 generation worked on, settled or not, also with no primary mount; a Lead that
 only talked holds nothing. The primary mount is never read. The hold is read
 again from the database right before a folder moves or goes, after a merge too
 (`leadHoldBlockOf`, `readHeldMountIds`); state that cannot be read keeps the
 folder. A worktree in use
-is offered only once its pull request is merged. Unmount keeps its own removal,
+is offered only once its pull request is merged. Remove from session keeps its own removal,
 since it is the act itself. `Not now` hides the row with Undo
 (the proposal stays pending, keyed by its request ids). Paths that
 outlive their row move to `retained_worktree_paths` and are probed later;
@@ -570,18 +575,9 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   agent on that mount finishes it), `Open in Terminal`, and `Abort rebase`
   behind an inline confirm (`worktree_abort_rebase`, which refuses when no
   rebase is stopped).
-- **A worktree names its layers under its row.** The current branch row of the Projects tree in the
-  Context tab holds the code host layers as entries: Pull request with its number,
-  Files with the diff count (`useMountDiffStats`, read from
-  `sessionWorktreeRecords`, which `applyMountViews` rewrites on every mount
-  change, so a branch attached or forked while the session is open counts at
-  once) and Comments while review comments wait. `Rewrite history` sits in the
-  row menu of the tree.
-- **Finished worktrees fold into `N finished`.** A row is finished when its
-  request merged or closed (`isCompletedRequest` in `buildMountRows`,
-  `mountRowModel.ts`); the session level folds those rows under one
-  `N finished` row per project. Ancestry never decides it, so a row never moves
-  when its worktree status arrives.
+- **A finished worktree is one whose request merged or closed**
+  (`isCompletedRequest` in `buildMountRows`, `mountRowModel.ts`). Ancestry never
+  decides it, so a row never moves when its worktree status arrives.
 - **A GitLab row reads the same facts as a GitHub one.** `refreshSessionMr`
   fills the `gitlab` entry of `mountRequests` per mount and, for an open merge request only, reads it
   once more (`gitlab_get_mr`: the head pipeline and the merge status) with its
@@ -661,8 +657,11 @@ turn already carries `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`,
   instead of deleting a folder and gets back `removed`, `missing` or `kept`
   with a reason. Archive, delete, storage settings, merge cleanup, unmount and
   orphan cleanup share one refusal policy: a running agent, a bound terminal,
-  a writer lease, a lock, a git operation in progress, or dirty tracked or
-  untracked work. The local branch survives every one of them except the
+  a writer lease, a lock, a git operation in progress, dirty tracked or
+  untracked work, or ignored files that exist only there, such as a local
+  `.env` or database (`ignored_files_at_risk`, unread counts as present).
+  Folders a tool rebuilds and copies identical to the main checkout never
+  block. The local branch survives every one of them except the
   after-merge rule below, and `mount attach` recreates a worktree from it.
 - **After a pull request merges, a rule decides.** Workspace settings carry
   `After a pull request merges` (`workspaces.after_merge`): `Ask first`,
@@ -764,18 +763,12 @@ action the user can see, or allows one on a mount the user sees as gone.
 ## Worktree rows and the Overview notices
 
 The Overview shows one block per project ([features/overview.md](features/overview.md)).
-In the Context tab a worktree is a one line row of the
-Projects tree (`WorktreeRow`: state glyph, the pull request
-title or the branch, at most one chip: failing, conflict or behind). A branch
-is one row with no rows under it; its pages (Pull request, Comments, Changes,
-Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
-`mount` kind of the action registry (`features/actions/kinds/mount.ts`). The `⋯`
-is an explicit list per state (`features/session/mountRowMenuOf.ts`): an open
-branch has Open pull request, Open (Editor, Terminal, External terminal),
-Copy (Branch name, Path) and Close branch; a merged one has
-Open pull request, Open, Copy and Delete local branch…, whose confirm offers
-Close branch instead (`altActionId`), and Close branch is hidden on a merged
-branch (`placement`); a closed one has Reopen, Copy and Unmount. Close branch
+A branch is one row of its Branches section, whose pages (Pull request, Comments,
+Changes, Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, a right click, Shift+F10) holds the
+`mount` kind of the action registry (`features/actions/kinds/mount.ts`). The
+rows per state are in [context-menus.md](navigation/context-menus.md#what-each-object-offers).
+The delete of a merged branch offers Close branch instead in its confirm
+(`altActionId`), and Close branch is hidden on a merged or a gone branch (`placement`). Close branch
 is a danger row. Its Keep the folder outcome is `mount.closeKeepFolder`, kept
 out of menus (`placement: 'palette'`) and reached as the confirm's alternative.
 The navigation rules live in [navigation/session-rail.md](navigation/session-rail.md#session-page-tabs).
@@ -787,9 +780,9 @@ the Overview (`OverviewNotices`, one `MountNotices` per open mount, the first la
 
 - **A closed worktree** keeps its row under Branches. `useClosedBranch` words its state:
   `Closed, folder kept`, `Folder removed` or, when its branch was deleted locally and
-  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen`
-  or `Restore branch` (only when Goodboy kept a saved copy, `restoreGoneBranch`), and
-  the row menu holds `Remove` for a deleted branch (`removeGoneMount`, after the
+  on origin, `Branch deleted` (`checkMountBranchGone`). `ReopenBranch` offers `Reopen` or `Reopen branch`,
+  which restores a deleted branch first when Goodboy kept a saved copy
+  (`restoreGoneBranch`), and the row menu holds `Remove from session` (`removeGoneMount`, after the
   dirty-files guard).
 - **A failed action** of that mount raises `MountActionFailureNotice`
   (`danger`, `Couldn't <verb> <project>`, `Details`, `Retry`); a failure whose
@@ -811,9 +804,8 @@ task's own project, `isCopy` keeps the source): it computes the next rows of tha
 task and writes them once, so one Undo restores the exact rows, including
 removing a generated session row. `assignSessionExternalTask` and
 `takeOffSessionExternalTask` are thin callers of it. A task of another project is
-refused. **Link work to this branch** (the `mount.putTaskOnBranch` label in a
-mount menu) opens the put on a branch picker anchored under the branch row of
-the tree. `forkMount` takes `taskIdentifier` and `taskTitle` so a
+refused. **Link a task to this branch** (`mount.putTaskOnBranch`, in
+Search or run) opens the put on a branch picker anchored at the branch row. `forkMount` takes `taskIdentifier` and `taskTitle` so a
 worktree made for a task is named `{prefix}/{task-id}-{slug}`. The Linked rows,
 the Board card and the sidebar dedupe by provider and external id
 (`distinctTasks`); a task only placed on a branch is a Linked row too, named
@@ -835,7 +827,7 @@ The Branches section draws the branch facts, read by `useBranchFacts`
   `useBranchFacts` reads `finishedRows` too, and `branchEntriesOf` hands
   merged and closed branches back as `finished`, outside the list: the Done
   card names them in one line. The story names a `BranchState` and its tone
-  comes only from `BRANCH_STATE_TONE` (`branchStateTone.ts`), the table in
+  comes only from `WORK_STATE_TONE` (`workStateTone.ts`), the table in
   [rail-and-work.md](../packages/ui/design/rail-and-work.md); never from whether the
   branch has a card in Next. An approved branch that cannot merge says
   Conflicts, amber.
@@ -886,7 +878,7 @@ The Branches section draws the branch facts, read by `useBranchFacts`
     Bitbucket: the pull request is open and has no reviewer, so no decision.
   - A branch with both skipped reads Ready to merge ("No checks or review
     required"). A failing check is never skipped.
-  - A queued pull request (merge queue or auto merge, `queued` in
+  - A queued pull request (merge queue or auto-merge, `queued` in
     `PullRequestStateKind`) shows In merge queue on the Merge stage as the
     current step.
   - Every stage names itself and its state in the shared Tooltip ("Checks

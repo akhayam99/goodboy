@@ -6,6 +6,7 @@ import {
   importStore,
   resetStoryStore,
   storySpies,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
 import { brandId } from '@goodboy/types';
@@ -287,49 +288,6 @@ describe('store contract', () => {
       expect(store.getState().integrationCredentialUsage).toEqual({ [CRED_ID]: 2 });
     });
 
-    it('connectLinear writes a credential of its own and points the workspace row at it', async () => {
-      const store = useAppStore;
-      storySpies.linearValidateConnection.mockResolvedValueOnce({
-        id: 'viewer-1',
-        name: 'tester',
-        organization: { urlKey: 'org' },
-      });
-      const out = await store
-        .getState()
-        .connectLinear({ workspaceId: WS_ID, token: 'tok', credentialId: null });
-      expect(out.id).toBe('viewer-1');
-      expect(storySpies.upsertIntegrationCredential).toHaveBeenCalledTimes(1);
-      expect(storySpies.upsertIntegrationBinding).toHaveBeenCalledTimes(1);
-      const cached = store.getState().workspaceIntegrations[WS_ID];
-      const linear = cached?.find((i) => i.provider === 'linear');
-      expect(linear?.credentialId).toBeDefined();
-      expect(linear?.credentialId).not.toBe(`goodboy.workspace.${WS_ID}.linear`);
-      const stored = store.getState().integrationCredentials[0];
-      expect(stored?.label).toBe('tester');
-      expect(stored?.account).toBe('linear.app/org');
-    });
-
-    it('connectLinear on a chosen credential sends no token across the boundary and writes no second credential', async () => {
-      const store = useAppStore;
-      storySpies.linearValidateConnection.mockResolvedValueOnce({
-        id: 'viewer-1',
-        name: 'tester',
-        organization: { urlKey: 'org' },
-      });
-
-      await store
-        .getState()
-        .connectLinear({ workspaceId: WS_ID, token: 'ignored', credentialId: CRED_ID });
-
-      expect(storySpies.linearValidateConnection).toHaveBeenCalledWith(CRED_ID, null);
-      expect(storySpies.linearConnect).toHaveBeenCalledWith(CRED_ID, null);
-      expect(storySpies.upsertIntegrationCredential).not.toHaveBeenCalled();
-      const linear = store
-        .getState()
-        .workspaceIntegrations[WS_ID]?.find((i) => i.provider === 'linear');
-      expect(linear?.credentialId).toBe(CRED_ID);
-    });
-
     it('disconnectIntegration drops the workspace row and never touches the key', async () => {
       const store = useAppStore;
       store.setState({ workspaceIntegrations: { [WS_ID]: [linearRow()] } });
@@ -395,180 +353,6 @@ describe('store contract', () => {
       expect(store.getState().integrationCredentials).toEqual([]);
     });
 
-    it('connectSentry derives the project config and labels the credential by organization', async () => {
-      const store = useAppStore;
-      storySpies.sentryValidateConnection.mockResolvedValueOnce({
-        slug: 'desktop',
-        name: 'Desktop',
-        organization: { slug: 'goodboy', name: 'Goodboy' },
-      });
-      const out = await store.getState().connectSentry({
-        workspaceId: WS_ID,
-        token: 'tok',
-        org: 'goodboy',
-        project: 'desktop',
-        credentialId: null,
-      });
-      expect(out.slug).toBe('desktop');
-      expect(storySpies.sentryValidateConnection).toHaveBeenCalledWith(
-        expect.any(String),
-        'tok',
-        'goodboy',
-        'desktop',
-      );
-      const sentry = store
-        .getState()
-        .workspaceIntegrations[WS_ID]?.find((i) => i.provider === 'sentry');
-      expect(sentry?.config).toEqual({
-        org: 'goodboy',
-        project: 'desktop',
-        projectName: 'Desktop',
-        orgName: 'Goodboy',
-      });
-      expect(store.getState().integrationCredentials[0]?.account).toBe('goodboy');
-    });
-
-    it('connectSentry reuses an existing row id and createdAt on reconnect', async () => {
-      const store = useAppStore;
-      const existing: IntegrationBinding = {
-        id: 'sentry-old' as IntegrationBindingId,
-        workspaceId: WS_ID,
-        projectId: null,
-        provider: 'sentry',
-        config: { org: 'goodboy', project: 'old', projectName: 'Old' },
-        credentialId: CRED_ID,
-        createdAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-        updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-      };
-      storySpies.getIntegrationBinding.mockResolvedValueOnce(existing);
-      store.setState({ workspaceIntegrations: { [WS_ID]: [existing] } });
-      storySpies.sentryValidateConnection.mockResolvedValueOnce({
-        slug: 'new',
-        name: 'New',
-        organization: { slug: 'goodboy', name: 'Goodboy' },
-      });
-      await store.getState().connectSentry({
-        workspaceId: WS_ID,
-        token: 'tok',
-        org: 'goodboy',
-        project: 'new',
-        credentialId: CRED_ID,
-      });
-      const rows = (store.getState().workspaceIntegrations[WS_ID] ?? []).filter(
-        (i) => i.provider === 'sentry',
-      );
-      expect(rows).toHaveLength(1);
-      expect(rows[0]?.id).toBe('sentry-old');
-      expect(rows[0]?.createdAt).toBe('2026-01-01T00:00:00.000Z');
-      expect((rows[0]?.config as { project: string }).project).toBe('new');
-    });
-
-    it('connectSentry preserves a coexisting linear row', async () => {
-      const store = useAppStore;
-      store.setState({ workspaceIntegrations: { [WS_ID]: [linearRow()] } });
-      storySpies.sentryValidateConnection.mockResolvedValueOnce({
-        slug: 'desktop',
-        name: 'Desktop',
-        organization: { slug: 'goodboy', name: 'Goodboy' },
-      });
-      await store.getState().connectSentry({
-        workspaceId: WS_ID,
-        token: 'tok',
-        org: 'goodboy',
-        project: 'desktop',
-        credentialId: null,
-      });
-      const providers = (store.getState().workspaceIntegrations[WS_ID] ?? [])
-        .map((i) => i.provider)
-        .sort();
-      expect(providers).toEqual(['linear', 'sentry']);
-    });
-
-    it('connectSentry propagates a backend error and leaves cache untouched', async () => {
-      const store = useAppStore;
-      storySpies.sentryValidateConnection.mockRejectedValueOnce(new Error('invalid token'));
-      await expect(
-        store.getState().connectSentry({
-          workspaceId: WS_ID,
-          token: 'bad',
-          org: 'goodboy',
-          project: 'desktop',
-          credentialId: null,
-        }),
-      ).rejects.toThrow('invalid token');
-      expect(storySpies.upsertIntegrationBinding).not.toHaveBeenCalled();
-      expect(storySpies.upsertIntegrationCredential).not.toHaveBeenCalled();
-      expect(store.getState().workspaceIntegrations[WS_ID]).toBeUndefined();
-    });
-
-    it('connectGitlab carries host into the config and labels the credential by host', async () => {
-      const store = useAppStore;
-      storySpies.gitlabValidateConnection.mockResolvedValueOnce({
-        id: 99,
-        username: 'amin',
-        name: 'Amin K',
-      });
-      const out = await store.getState().connectGitlab({
-        workspaceId: WS_ID,
-        host: 'https://gitlab.example.com',
-        token: 'tok',
-        credentialId: null,
-      });
-      expect(out.id).toBe(99);
-      expect(storySpies.gitlabValidateConnection).toHaveBeenCalledWith(
-        expect.any(String),
-        'https://gitlab.example.com',
-        'tok',
-      );
-      const cached = store
-        .getState()
-        .workspaceIntegrations[WS_ID]?.find((i) => i.provider === 'gitlab');
-      expect(cached?.config).toEqual({
-        userName: 'Amin K',
-        userId: '99',
-        username: 'amin',
-        host: 'https://gitlab.example.com',
-      });
-      expect(store.getState().integrationCredentials[0]?.account).toBe(
-        'https://gitlab.example.com',
-      );
-    });
-
-    it('connectGitlab preserves id + createdAt and refreshes host on reconnect', async () => {
-      const store = useAppStore;
-      const existing: IntegrationBinding = {
-        id: 'gl-keep' as IntegrationBindingId,
-        workspaceId: WS_ID,
-        projectId: null,
-        provider: 'gitlab',
-        config: { userName: 'old', userId: '1', host: 'https://gitlab.com' },
-        credentialId: CRED_ID,
-        createdAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-        updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-      };
-      storySpies.getIntegrationBinding.mockResolvedValueOnce(existing);
-      store.setState({ workspaceIntegrations: { [WS_ID]: [existing] } });
-      storySpies.gitlabValidateConnection.mockResolvedValueOnce({
-        id: 2,
-        username: 'amin',
-        name: 'Amin K',
-      });
-      await store.getState().connectGitlab({
-        workspaceId: WS_ID,
-        host: 'https://self.hosted',
-        token: 'tok2',
-        credentialId: CRED_ID,
-      });
-      const gitlab = (store.getState().workspaceIntegrations[WS_ID] ?? []).filter(
-        (i) => i.provider === 'gitlab',
-      );
-      expect(gitlab).toHaveLength(1);
-      expect(gitlab[0]?.id).toBe('gl-keep');
-      expect(gitlab[0]?.createdAt).toBe('2026-01-01T00:00:00.000Z');
-      expect(gitlab[0]?.updatedAt).not.toBe('2026-01-01T00:00:00.000Z');
-      expect((gitlab[0]?.config as { host: string }).host).toBe('https://self.hosted');
-    });
-
     describe('refreshViewerIdentity', () => {
       const legacy: IntegrationBinding = {
         id: brandId<IntegrationBindingId>({ value: 'gl-legacy' }),
@@ -579,6 +363,16 @@ describe('store contract', () => {
         credentialId: CRED_ID,
         createdAt: NOW,
         updatedAt: NOW,
+      };
+
+      const PROOF = {
+        user: { id: 3, username: 'nadia-p', name: 'Harborline Dev' },
+        scopes: ['read_api'],
+        expiresAt: '2027-03-01',
+        projectCount: 1,
+        knownProject: null,
+        issueCount: 0,
+        issues: [],
       };
 
       type UsernameParams = {
@@ -592,29 +386,31 @@ describe('store contract', () => {
         const store = useAppStore;
         storySpies.getIntegrationBinding.mockResolvedValueOnce(legacy);
         store.setState({ workspaceIntegrations: { [WS_ID]: [legacy] } });
-        storySpies.gitlabValidateConnection.mockResolvedValueOnce({
-          id: 3,
-          username: 'nadia-p',
-          name: 'Harborline Dev',
-        });
+        stubStoryInvoke({ gitlab_token_proof: PROOF });
 
         const outcomes = await store.getState().refreshViewerIdentity({ workspaceId: WS_ID });
 
         expect(outcomes).toEqual(['refreshed']);
-        expect(storySpies.gitlabValidateConnection).toHaveBeenCalledWith(
-          CRED_ID,
-          'https://gitlab.com',
-          null,
-        );
+        expect(storySpies.tauriInvoke).toHaveBeenCalledWith('gitlab_token_proof', {
+          credentialId: CRED_ID,
+          host: 'https://gitlab.com',
+          token: null,
+          projectPath: null,
+        });
         const gitlab = store.getState().workspaceIntegrations[WS_ID]?.[0];
         expect(gitlab?.id).toBe('gl-legacy');
         expect(usernameOf({ binding: gitlab })).toBe('nadia-p');
+        expect(gitlab?.config).toMatchObject({ scopes: ['read_api'], endsAt: '2027-03-01' });
       });
 
       it('leaves the connection as it was when the host refuses, so the reconnect line stays', async () => {
         const store = useAppStore;
         store.setState({ workspaceIntegrations: { [WS_ID]: [legacy] } });
-        storySpies.gitlabValidateConnection.mockRejectedValueOnce(new Error('401'));
+        stubStoryInvoke({
+          gitlab_token_proof: () => {
+            throw new Error('401');
+          },
+        });
 
         const outcomes = await store.getState().refreshViewerIdentity({ workspaceId: WS_ID });
 
@@ -627,12 +423,8 @@ describe('store contract', () => {
         const store = useAppStore;
         storySpies.getIntegrationBinding.mockResolvedValueOnce(legacy);
         store.setState({ workspaceIntegrations: { [WS_ID]: [legacy] } });
-        storySpies.gitlabValidateConnection.mockRejectedValueOnce(new Error('offline'));
-        storySpies.gitlabValidateConnection.mockResolvedValueOnce({
-          id: 3,
-          username: 'nadia-p',
-          name: 'Harborline Dev',
-        });
+        const answers = [Promise.reject(new Error('offline')), Promise.resolve(PROOF)];
+        stubStoryInvoke({ gitlab_token_proof: () => answers.shift() });
 
         expect(await store.getState().refreshViewerIdentity({ workspaceId: WS_ID })).toEqual([
           'failed',
@@ -645,261 +437,46 @@ describe('store contract', () => {
         );
       });
 
-      it('does not call the host for a connection that already has its username', async () => {
+      it('does not call the host for a connection that already has its username and its rights', async () => {
         const store = useAppStore;
         const complete: IntegrationBinding = {
           ...legacy,
-          config: { userName: 'Amin K', userId: '9', username: 'amin', host: 'https://gitlab.com' },
+          config: {
+            userName: 'Robin Hale',
+            userId: '9',
+            username: 'robin',
+            host: 'https://gitlab.com',
+            scopes: ['read_api'],
+          },
         };
         store.setState({ workspaceIntegrations: { [WS_ID]: [complete] } });
 
         expect(await store.getState().refreshViewerIdentity({ workspaceId: WS_ID })).toEqual([]);
-        expect(storySpies.gitlabValidateConnection).not.toHaveBeenCalled();
-      });
-    });
-
-    it('connectJira caches the site, project and account details it validated', async () => {
-      const store = useAppStore;
-      storySpies.jiraValidateConnection.mockResolvedValueOnce({
-        accountId: 'acc-7',
-        displayName: 'Grace Hopper',
-      });
-      const out = await store.getState().connectJira({
-        workspaceId: WS_ID,
-        siteUrl: 'https://acme.atlassian.net',
-        email: 'grace@acme.com',
-        projectKey: 'ENG',
-        apiToken: 'ATATT-x',
-        credentialId: null,
-      });
-      expect(out.accountId).toBe('acc-7');
-      const cached = store
-        .getState()
-        .workspaceIntegrations[WS_ID]?.find((i) => i.provider === 'jira');
-      expect(cached?.config).toEqual({
-        accountId: 'acc-7',
-        displayName: 'Grace Hopper',
-        siteUrl: 'https://acme.atlassian.net',
-        email: 'grace@acme.com',
-        projectKey: 'ENG',
-      });
-      expect(store.getState().integrationCredentials[0]?.account).toBe('grace@acme.com');
-    });
-
-    it('connectJira keeps the row identity and refreshes the project on reconnect', async () => {
-      const store = useAppStore;
-      const existing: IntegrationBinding = {
-        id: 'ji-keep' as IntegrationBindingId,
-        workspaceId: WS_ID,
-        projectId: null,
-        provider: 'jira',
-        config: {
-          siteUrl: 'https://acme.atlassian.net',
-          email: 'grace@acme.com',
-          projectKey: 'OLD',
-        },
-        credentialId: CRED_ID,
-        createdAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-        updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-      };
-      storySpies.getIntegrationBinding.mockResolvedValueOnce(existing);
-      store.setState({ workspaceIntegrations: { [WS_ID]: [existing] } });
-      storySpies.jiraValidateConnection.mockResolvedValueOnce({
-        accountId: 'acc-7',
-        displayName: 'Grace Hopper',
-      });
-      await store.getState().connectJira({
-        workspaceId: WS_ID,
-        siteUrl: 'https://acme.atlassian.net',
-        email: 'grace@acme.com',
-        projectKey: 'ENG',
-        apiToken: null,
-        credentialId: CRED_ID,
-      });
-      const rows = (store.getState().workspaceIntegrations[WS_ID] ?? []).filter(
-        (i) => i.provider === 'jira',
-      );
-      expect(rows).toHaveLength(1);
-      expect(rows[0]?.id).toBe('ji-keep');
-      expect(rows[0]?.createdAt).toBe('2026-01-01T00:00:00.000Z');
-      expect((rows[0]?.config as { projectKey: string }).projectKey).toBe('ENG');
-    });
-
-    it('connectSlack probes the token, stores it, then caches the team it answered with', async () => {
-      const store = useAppStore;
-      storySpies.slackValidateConnection.mockResolvedValueOnce({
-        teamId: 'T01',
-        teamName: 'Acme',
-        userId: 'U09',
-        userName: 'goodboy',
+        expect(storySpies.tauriInvoke).not.toHaveBeenCalledWith(
+          'gitlab_token_proof',
+          expect.anything(),
+        );
       });
 
-      const out = await store
-        .getState()
-        .connectSlack({ workspaceId: WS_ID, userToken: ' xoxp-secret ', credentialId: null });
+      it('writes nothing when the host does not say what the token may do', async () => {
+        const store = useAppStore;
+        const named: IntegrationBinding = {
+          ...legacy,
+          config: {
+            userName: 'Harborline Dev',
+            userId: '3',
+            username: 'nadia-p',
+            host: 'https://gitlab.com',
+          },
+        };
+        store.setState({ workspaceIntegrations: { [WS_ID]: [named] } });
+        stubStoryInvoke({ gitlab_token_proof: { ...PROOF, scopes: null, expiresAt: null } });
 
-      expect(out.teamId).toBe('T01');
-      expect(storySpies.slackValidateConnection).toHaveBeenCalledWith({
-        credentialId: expect.any(String),
-        userToken: ' xoxp-secret ',
+        expect(await store.getState().refreshViewerIdentity({ workspaceId: WS_ID })).toEqual([
+          'refreshed',
+        ]);
+        expect(storySpies.upsertIntegrationBinding).not.toHaveBeenCalled();
       });
-      const cached = store
-        .getState()
-        .workspaceIntegrations[WS_ID]?.find((i) => i.provider === 'slack');
-      expect(cached?.config).toEqual(
-        slackConfig({
-          teamId: 'T01',
-          teamName: 'Acme',
-          userId: 'U09',
-          userName: 'goodboy',
-        }),
-      );
-      expect(cached?.credentialId).toBeDefined();
-    });
-
-    it('connectSlack writes the database row before the keychain, so a failure between them never orphans a live token', async () => {
-      const store = useAppStore;
-      storySpies.slackValidateConnection.mockResolvedValueOnce({
-        teamId: 'T01',
-        teamName: 'Acme',
-        userId: 'U09',
-        userName: 'goodboy',
-      });
-
-      await store
-        .getState()
-        .connectSlack({ workspaceId: WS_ID, userToken: 'xoxp-secret', credentialId: null });
-
-      const dbCallOrder = storySpies.upsertIntegrationBinding.mock.invocationCallOrder[0];
-      const keychainCallOrder = storySpies.slackConnect.mock.invocationCallOrder[0];
-      expect(dbCallOrder).toBeDefined();
-      expect(keychainCallOrder).toBeDefined();
-      expect(dbCallOrder as number).toBeLessThan(keychainCallOrder as number);
-    });
-
-    it('connectSlack rolls back both fresh rows when the keychain write fails', async () => {
-      const store = useAppStore;
-      storySpies.slackValidateConnection.mockResolvedValueOnce({
-        teamId: 'T01',
-        teamName: 'Acme',
-        userId: 'U09',
-        userName: 'goodboy',
-      });
-      storySpies.slackConnect.mockRejectedValueOnce(new Error('keychain unavailable'));
-
-      await expect(
-        store
-          .getState()
-          .connectSlack({ workspaceId: WS_ID, userToken: 'xoxp-secret', credentialId: null }),
-      ).rejects.toThrow(/keychain unavailable/);
-
-      expect(storySpies.upsertIntegrationBinding).toHaveBeenCalledTimes(1);
-      expect(storySpies.deleteIntegrationBinding).toHaveBeenCalledWith(
-        expect.objectContaining({ workspaceId: WS_ID, provider: 'slack', projectId: null }),
-      );
-      expect(storySpies.deleteIntegrationCredential).toHaveBeenCalledTimes(1);
-      expect(store.getState().workspaceIntegrations[WS_ID] ?? []).toEqual([]);
-    });
-
-    it('connectSlack restores the database row when the in-memory store is stale', async () => {
-      const store = useAppStore;
-      const existing: IntegrationBinding = {
-        id: 'sl-db-existing' as IntegrationBindingId,
-        workspaceId: WS_ID,
-        projectId: null,
-        provider: 'slack',
-        config: slackConfig({ teamId: 'T00', teamName: 'Old', userId: 'U00' }),
-        credentialId: CRED_ID,
-        createdAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-        updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-      };
-      storySpies.getIntegrationBinding.mockResolvedValueOnce(existing);
-      storySpies.slackValidateConnection.mockResolvedValueOnce({
-        teamId: 'T01',
-        teamName: 'NewTeam',
-        userId: 'U09',
-        userName: 'goodboy',
-      });
-      storySpies.slackConnect.mockRejectedValueOnce(new Error('keychain unavailable'));
-
-      await expect(
-        store
-          .getState()
-          .connectSlack({ workspaceId: WS_ID, userToken: 'xoxp-new', credentialId: CRED_ID }),
-      ).rejects.toThrow(/keychain unavailable/);
-
-      expect(storySpies.deleteIntegrationBinding).not.toHaveBeenCalled();
-      expect(storySpies.deleteIntegrationCredential).not.toHaveBeenCalled();
-      expect(storySpies.upsertIntegrationBinding).toHaveBeenLastCalledWith(
-        expect.objectContaining({ binding: existing }),
-      );
-    });
-
-    it('connectSlack preserves the keychain error when database rollback fails', async () => {
-      const store = useAppStore;
-      storySpies.slackValidateConnection.mockResolvedValueOnce({
-        teamId: 'T01',
-        teamName: 'Acme',
-        userId: 'U09',
-        userName: 'goodboy',
-      });
-      storySpies.slackConnect.mockRejectedValueOnce(new Error('keychain unavailable'));
-      storySpies.deleteIntegrationBinding.mockRejectedValueOnce(new Error('rollback failed'));
-
-      await expect(
-        store
-          .getState()
-          .connectSlack({ workspaceId: WS_ID, userToken: 'xoxp-secret', credentialId: null }),
-      ).rejects.toThrow(/keychain unavailable/);
-    });
-
-    it('connectSlack never stores a token the probe rejected', async () => {
-      const store = useAppStore;
-      storySpies.slackValidateConnection.mockRejectedValueOnce(new Error('invalid_auth'));
-
-      await expect(
-        store
-          .getState()
-          .connectSlack({ workspaceId: WS_ID, userToken: 'xoxp-bad', credentialId: null }),
-      ).rejects.toThrow(/invalid_auth/);
-
-      expect(storySpies.slackConnect).not.toHaveBeenCalled();
-      expect(storySpies.upsertIntegrationBinding).not.toHaveBeenCalled();
-      expect(store.getState().workspaceIntegrations[WS_ID] ?? []).toEqual([]);
-    });
-
-    it('connectSlack keeps the row identity when the same workspace reconnects', async () => {
-      const store = useAppStore;
-      const existing: IntegrationBinding = {
-        id: 'sl-keep' as IntegrationBindingId,
-        workspaceId: WS_ID,
-        projectId: null,
-        provider: 'slack',
-        config: slackConfig({ teamId: 'T00', teamName: 'Old', userId: 'U00' }),
-        credentialId: CRED_ID,
-        createdAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-        updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
-      };
-      storySpies.getIntegrationBinding.mockResolvedValueOnce(existing);
-      store.setState({ workspaceIntegrations: { [WS_ID]: [existing] } });
-      storySpies.slackValidateConnection.mockResolvedValueOnce({
-        teamId: 'T01',
-        teamName: 'Acme',
-        userId: 'U09',
-        userName: 'goodboy',
-      });
-
-      await store
-        .getState()
-        .connectSlack({ workspaceId: WS_ID, userToken: 'xoxp-secret', credentialId: CRED_ID });
-
-      const rows = (store.getState().workspaceIntegrations[WS_ID] ?? []).filter(
-        (i) => i.provider === 'slack',
-      );
-      expect(rows).toHaveLength(1);
-      expect(rows[0]?.id).toBe('sl-keep');
-      expect(rows[0]?.createdAt).toBe('2026-01-01T00:00:00.000Z');
-      expect((rows[0]?.config as { teamName: string }).teamName).toBe('Acme');
     });
 
     it('updateSlackConfig persists settings and refreshes the cached binding', async () => {

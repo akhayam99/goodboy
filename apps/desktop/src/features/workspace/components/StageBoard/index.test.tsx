@@ -18,6 +18,7 @@ const { state, gitStatuses, groups } = vi.hoisted(() => ({
   state: {
     bugReportDraft: { issueType: 'bug', title: '', description: '' },
     boardReady: true,
+    unplacedSessions: new Map(),
     archivedSessions: {} as Record<string, ReadonlyArray<Session>>,
     loadArchivedSessions: vi.fn(),
     workspaces: [] as ReadonlyArray<Workspace>,
@@ -36,7 +37,11 @@ vi.mock('./useBoardByStage', () => ({
     groups: grouped,
   }: {
     readonly groups: ReadonlyArray<{ key: string; sessions: ReadonlyArray<Session> }>;
-  }) => ({ byStage: new Map(grouped.map((group) => [group.key, group.sessions])), infos: {} }),
+  }) => ({
+    byStage: new Map(grouped.map((group) => [group.key, group.sessions])),
+    infos: {},
+    unplaced: new Map(),
+  }),
 }));
 
 vi.mock('./NeedsYouCards/useNeedsYou', () => ({
@@ -90,8 +95,12 @@ vi.mock('../../../../shared/components/NewWorkspaceForm', () => ({
   ),
 }));
 
-vi.mock('../../../onboarding/SetupCard', () => ({
-  SetupCard: () => <div data-testid="setup-card" />,
+vi.mock('../../../onboarding/SetupLine', () => ({
+  SetupLine: () => <div data-testid="setup-line" />,
+}));
+
+vi.mock('./BoardEmpty', () => ({
+  BoardEmpty: () => <h2>What should get done first?</h2>,
 }));
 
 vi.mock('./SessionFilterPopover', () => ({
@@ -254,7 +263,7 @@ describe('StageBoard loading gate', () => {
     render(<StageBoard workspaceId={wsId} sessions={[session]} />);
     expect(screen.getByLabelText('Loading board')).toBeDefined();
     expect(screen.queryByTestId('stage-column')).toBeNull();
-    expect(screen.queryByText('No sessions yet')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'What should get done first?' })).toBeNull();
   });
 
   it('shows the skeleton board while a workspace switch is loading', () => {
@@ -267,23 +276,22 @@ describe('StageBoard loading gate', () => {
   it('renders the empty state once ready with no sessions', () => {
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
     expect(screen.queryByLabelText('Loading board')).toBeNull();
-    expect(screen.getByText('No sessions yet')).toBeDefined();
-    expect(screen.getByRole('heading', { level: 1, name: 'Board' })).toBeDefined();
-    expect(screen.getAllByRole('button', { name: 'New session' })).toHaveLength(1);
+    screen.getByRole('heading', { name: 'What should get done first?' });
+    screen.getByRole('heading', { level: 1, name: 'Board' });
   });
 
-  it('draws the setup card on an empty board only, not on a board with sessions or while loading', () => {
+  it('draws the setup line on an empty board only, not on a board with sessions or while loading', () => {
     const { rerender } = render(<StageBoard workspaceId={wsId} sessions={[]} />);
-    expect(screen.queryByTestId('setup-card')).not.toBeNull();
+    expect(screen.queryByTestId('setup-line')).not.toBeNull();
 
     rerender(<StageBoard workspaceId={wsId} sessions={[session]} />);
-    expect(screen.queryByTestId('setup-card')).toBeNull();
+    expect(screen.queryByTestId('setup-line')).toBeNull();
 
     rerender(<StageBoard workspaceId={wsId} sessions={[]} />);
 
     state.boardReady = false;
     rerender(<StageBoard workspaceId={wsId} sessions={[]} />);
-    expect(screen.queryByTestId('setup-card')).toBeNull();
+    expect(screen.queryByTestId('setup-line')).toBeNull();
   });
 
   it('renders stage columns once ready with sessions', () => {
@@ -307,7 +315,7 @@ describe('StageBoard loading gate', () => {
     const shelved = aSession({ id: 's-9' as SessionId });
     state.archivedSessions = { [wsId]: [shelved] };
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
-    expect(screen.queryByText('No sessions yet')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'What should get done first?' })).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Board' })).toBeDefined();
     const columns = screen.getAllByTestId('stage-column');
     expect(columns.some((column) => column.textContent?.includes('archived'))).toBe(true);
@@ -318,7 +326,7 @@ describe('StageBoard loading gate', () => {
     state.archivedSessions = {};
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
     expect(screen.getByLabelText('Loading board')).toBeDefined();
-    expect(screen.queryByText('No sessions yet')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'What should get done first?' })).toBeNull();
   });
 });
 
@@ -327,7 +335,7 @@ describe('StageBoard empty-projects gate', () => {
     state.projects = [];
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
     expect((await screen.findByTestId('projects-step')).textContent).toBe('fresh-idea');
-    expect(screen.queryByText('No sessions yet')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'What should get done first?' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'New session' })).toBeNull();
   });
 
@@ -340,7 +348,7 @@ describe('StageBoard empty-projects gate', () => {
     expect(screen.queryByRole('button', { name: 'New session' })).toBeNull();
   });
 
-  it('flips back to the session-first empty state once a project lands', () => {
+  it('asks for the first task once a project lands', () => {
     state.projects = [];
     const { rerender } = render(<StageBoard workspaceId={wsId} sessions={[]} />);
     expect(screen.getByTestId('projects-step')).toBeDefined();
@@ -349,26 +357,22 @@ describe('StageBoard empty-projects gate', () => {
     gitStatuses.current = { 'proj-1': statusOf('ready') };
     rerender(<StageBoard workspaceId={wsId} sessions={[]} />);
     expect(screen.queryByTestId('projects-step')).toBeNull();
-    expect(screen.getByText('No sessions yet')).toBeDefined();
+    screen.getByRole('heading', { name: 'What should get done first?' });
   });
 });
 
 describe('StageBoard git gate', () => {
-  it('enables New session on the empty board when one repo is ready even if another repo is broken', () => {
+  it('asks for the first task on the empty board when one repo is ready even if another repo is broken', () => {
     state.projects = [projectOf({ id: 'proj-1' }), projectOf({ id: 'proj-2' })];
     gitStatuses.current = { 'proj-1': statusOf('ready'), 'proj-2': statusOf('missing') };
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
-    expect(screen.getByRole('button', { name: 'New session' }).hasAttribute('disabled')).toBe(
-      false,
-    );
+    screen.getByRole('heading', { name: 'What should get done first?' });
   });
 
-  it('enables New session on the empty board when a folder project is available', () => {
+  it('asks for the first task on the empty board when a folder project is available', () => {
     state.projects = [projectOf({ id: 'folder-a', kind: 'folder' })];
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
-    expect(screen.getByRole('button', { name: 'New session' }).hasAttribute('disabled')).toBe(
-      false,
-    );
+    screen.getByRole('heading', { name: 'What should get done first?' });
   });
 
   it('explains an empty board whose only project is not usable yet', () => {
@@ -381,8 +385,8 @@ describe('StageBoard git gate', () => {
         name: 'This folder needs a git repository with one commit first',
       }),
     ).toBeDefined();
-    expect(screen.queryByText('No sessions yet')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Open workspace settings' }));
+    expect(screen.queryByRole('heading', { name: 'What should get done first?' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Projects' }));
 
     expect(state.navigate).toHaveBeenCalledWith({
       studio: { kind: 'workspace', tab: 'projects', section: null },
@@ -400,7 +404,7 @@ describe('StageBoard git gate', () => {
         .getAllByRole('button')
         .map((b) => b.textContent),
     ).toEqual(['Make the first commit']);
-    expect(screen.queryByRole('button', { name: 'Open workspace settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Open Projects' })).toBeNull();
     screen.getByText('Sessions branch from the latest commit, and this repository has none yet.');
   });
 
@@ -423,20 +427,7 @@ describe('StageBoard git gate', () => {
     render(<StageBoard workspaceId={wsId} sessions={[]} />);
 
     expect(screen.getByRole('heading', { name: 'The folder is unreachable' })).toBeDefined();
-    expect(screen.getByText(/Relink this folder in workspace settings/)).toBeDefined();
-  });
-});
-
-describe('StageBoard instant create', () => {
-  it('dispatches the new-session event from the empty-board button', () => {
-    const listener = vi.fn();
-    window.addEventListener('goodboy:new-session', listener);
-    render(<StageBoard workspaceId={wsId} sessions={[]} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'New session' }));
-
-    expect(listener).toHaveBeenCalledOnce();
-    window.removeEventListener('goodboy:new-session', listener);
+    expect(screen.getByText(/Relink this folder in Projects/)).toBeDefined();
   });
 });
 

@@ -14,6 +14,7 @@ export const WINDOW_TRANSLUCENT: AnyVoiceCommand = commandFromStoreWrite<Translu
     args: { mode: { kind: 'choice', choices: ['on', 'off'] } },
     effect: 'write',
     risk: 'reversible',
+    canRunAfterOutsideText: true,
     undo: { inverse: 'window.translucent' },
     restoredText: 'Window look restored',
     phrases: {

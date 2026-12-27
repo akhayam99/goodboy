@@ -163,7 +163,7 @@ export const WorkflowEditor = ({
             isDisabled={blocked}
             onDuplicate={() => editor.duplicate({})}
             onUndo={editor.undoSinceOpened}
-            onDelete={() => void editor.remove()}
+            onDelete={editor.remove}
           />
         )
       }

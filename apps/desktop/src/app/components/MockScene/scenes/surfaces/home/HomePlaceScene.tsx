@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { mockWindows } from '@tauri-apps/api/mocks';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
 import { MainRegion } from '../../../../MainRegion';
@@ -7,31 +8,34 @@ import { seedPolicyScene } from '../../providerPolicySeed';
 import { installSceneDatabase } from '../../sceneDatabase';
 import { StudioFrame } from '../../StudioFrame';
 import { seedStudioChrome } from '../../shellChrome';
+import type { HomeDay } from './homeDay';
 import { homeSceneAnswerOf } from './homeSceneAnswerOf';
+import { seedHomeDay } from './seedHomeDay';
 import { calendarSceneAnswerOf } from '../calendar/calendarSceneSeed';
 
 type Props = {
   readonly theme: 'dark' | 'light';
-  readonly layout?: string;
-  readonly isCalendarConnected?: boolean;
+  readonly day: HomeDay;
 };
 
-export const HomePlaceScene = ({ theme, layout, isCalendarConnected = false }: Props) => {
+export const HomePlaceScene = ({ theme, day }: Props) => {
+  const isCalendarConnected = day !== 'nocal' && day !== 'first';
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     applyDocumentTheme({ theme });
-    const calendar = isCalendarConnected ? calendarSceneAnswerOf({ variant: 'day' }) : null;
+    const calendar = isCalendarConnected
+      ? calendarSceneAnswerOf({ variant: day === 'quiet' ? 'quiet' : 'live' })
+      : null;
     installSceneDatabase({
-      ...(layout !== undefined && {
-        workspaceValues: { [WORKSPACE_ID]: { 'home.layout': layout } },
-      }),
       fallback: ({ command, payload }) =>
-        homeSceneAnswerOf({ command }) ?? calendar?.(command, payload),
+        homeSceneAnswerOf({ day, command, payload }) ?? calendar?.(command, payload),
     });
+    mockWindows('main');
     seedBoardScene();
     seedPolicyScene({ workspaceId: WORKSPACE_ID });
     seedStudioChrome();
+    seedHomeDay({ day });
     useAppStore.setState({
       currentSessionId: null,
       openBoardWorkspaceId: null,
@@ -40,7 +44,7 @@ export const HomePlaceScene = ({ theme, layout, isCalendarConnected = false }: P
       void useAppStore.getState().loadCalendarSources();
     }
     setIsReady(true);
-  }, [theme, layout, isCalendarConnected]);
+  }, [theme, day, isCalendarConnected]);
 
   if (!isReady) {
     return null;

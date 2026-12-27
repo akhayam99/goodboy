@@ -13,7 +13,7 @@ import {
   getSection,
   openCrumb,
   settle,
-  sessionLevel,
+  sessionBranches,
   shownAll,
   useAppStore,
 } from './harness';
@@ -91,11 +91,17 @@ export const BRANCH_COLUMN_ROWS: ReadonlyArray<Row> = [
     open: async (ctx) => {
       await openBranchPage();
       await branchTab('pr')(ctx);
-      for (const name of [/^Conversation/, /^Review/, /^Changes/, /^Commits/, /^Checks/]) {
+      for (const name of [
+        /^(?:Pull|Merge) request/,
+        /^Comments/,
+        /^Changes/,
+        /^Commits/,
+        /^Checks/,
+      ]) {
         await visitTab(name);
         expect(headerColumn()).toBe('column');
       }
-      for (const name of [/^Conversation/, /^Review/, /^Changes/, /^Commits/]) {
+      for (const name of [/^(?:Pull|Merge) request/, /^Comments/, /^Changes/, /^Commits/]) {
         await visitTab(name);
         expect(bodyColumns().length).toBeGreaterThan(0);
         expect(bodyColumns().every((width) => width === 'column')).toBe(true);
@@ -106,11 +112,11 @@ export const BRANCH_COLUMN_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'branch tree: a click on the row of a second branch in the Context tab moves the page to it on its landing tab, and the header follows',
-    covers: ['navigate', 'rail:session-level'],
+    name: 'branches: a click on the row of a second branch on the Overview moves the page to it on its landing tab, and the header follows',
+    covers: ['navigate', 'overview:branch-row'],
     open: async (ctx) => {
       addSecondBranch(ctx);
-      const level = await sessionLevel();
+      const level = await sessionBranches();
       await click(
         await within(level).findByRole(
           'button',

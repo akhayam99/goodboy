@@ -26,6 +26,7 @@ const h = vi.hoisted(() => ({
   listProjectBranches: vi.fn(),
   loadMountViews: vi.fn(),
   branchMergeState: vi.fn(),
+  worktreeFolderFacts: vi.fn<() => Promise<ReadonlyArray<unknown>>>(async () => []),
   branchHeadSha: vi.fn(async () => 'sha-tip' as string | null),
   deleteBranchChecked: vi.fn(),
   restoreDeletedBranch: vi.fn(),
@@ -52,7 +53,10 @@ vi.mock('@goodboy/db', async () =>
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 vi.mock('../../../shared/lib/repo', () => ({ projectFetch: h.projectFetch }));
 vi.mock('../project-mounts/mountViews', () => ({ loadMountViews: h.loadMountViews }));
-vi.mock('../../../features/worktree/worktree', () => ({ branchMergeState: h.branchMergeState }));
+vi.mock('../../../features/worktree/worktree', () => ({
+  branchMergeState: h.branchMergeState,
+  worktreeFolderFacts: h.worktreeFolderFacts,
+}));
 vi.mock('../../../features/integrations/github/github', () => ({
   ghRepoDeletesMergedBranches: h.ghRepoDeletesMergedBranches,
 }));
@@ -453,6 +457,31 @@ describe('runAfterMergeCleanup', () => {
     expect(await run(context)).toEqual({
       kind: 'ask',
       keptBecause: `Kept ${BRANCH}: it has uncommitted changes.`,
+    });
+    expect(h.deleteBranchChecked).not.toHaveBeenCalled();
+  });
+
+  it('names the files git ignores that keep the folder', async () => {
+    const context = makeStore({
+      keptReason: 'The folder stayed: it has files git ignores that exist only there',
+    });
+    h.loadMountViews.mockResolvedValue([
+      {
+        id: MOUNT_ID,
+        sessionId: SESSION_ID,
+        projectId: PROJECT_ID,
+        branch: BRANCH,
+        baseBranch: 'main',
+        repoRoot: '/repos/ledger-core',
+        worktreePath: '/worktrees/fx-rates',
+        branchOrigin: 'created',
+      },
+    ]);
+    h.worktreeFolderFacts.mockResolvedValue([{ ignoredFiles: 3, ignoredSample: '.env.local' }]);
+
+    expect(await run(context)).toEqual({
+      kind: 'ask',
+      keptBecause: `Kept ${BRANCH}: its worktree has files git ignores that exist only there, .env.local and 2 more. Copy them out or remove the worktree first.`,
     });
     expect(h.deleteBranchChecked).not.toHaveBeenCalled();
   });

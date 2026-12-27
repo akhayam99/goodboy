@@ -4,7 +4,6 @@ import type { ChatId, ChatSummary, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../shared/components/StudioShell';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
-import { useShortcut } from '../../../shared/keyboard/useShortcut';
 import { useAppStore } from '../../../store';
 import { nextChatAfter, type RemovedChats } from '../nextChatAfter';
 import { ChatList } from './ChatList';
@@ -59,8 +58,6 @@ export const ChatStudio = ({ workspaceId, chatId, onClose }: Props) => {
     amendStudio({ studio: { kind: 'chat', chatId: next } });
 
   const startNewChat = (): void => select(null);
-
-  useShortcut('chat.newHere', startNewChat);
 
   const leave = ({ removedIds, order }: RemovedChats): void => {
     if (chatId === null || !removedIds.includes(chatId)) {

@@ -4,6 +4,7 @@ import { BROWSER_COMMANDS } from './browserCommands';
 import { DIFF_COMMANDS } from './diffCommands';
 import { ASK_COMMANDS } from './askCommands';
 import { CAPTURE_COMMANDS } from './captureCommands';
+import { HOME_COMMANDS } from './homeCommands';
 import { INTEGRATION_COMMANDS } from './integrationCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
@@ -50,6 +51,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...BRANCH_COMMANDS,
   ...REPORT_ACTION_COMMANDS,
   ...ASK_COMMANDS,
+  ...HOME_COMMANDS,
   ...CAPTURE_COMMANDS,
   ...RECORD_COMMANDS,
   ...WORK_SURFACE_COMMANDS,

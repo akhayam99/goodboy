@@ -20,7 +20,6 @@ type RowParams = {
   readonly state?: Parameters<typeof pullRequestNextStepOf>[0]['state'];
   readonly facts?: Partial<MergeReadinessFacts>;
   readonly hasReviewer?: boolean;
-  readonly behind?: number;
   readonly isStopOpen?: boolean;
   readonly isOwn?: boolean;
   readonly askAgain?: ReadonlyArray<string>;
@@ -30,7 +29,6 @@ const stepOf = ({
   state = 'open',
   facts = {},
   hasReviewer = false,
-  behind = 0,
   isStopOpen = false,
   isOwn = true,
   askAgain = [],
@@ -41,7 +39,6 @@ const stepOf = ({
     facts: { ...merged, isOwn, askAgain },
     readiness: evaluatePrMergeReadiness({ facts: merged }),
     hasReviewer,
-    behind,
     isStopOpen,
   });
 };
@@ -86,12 +83,12 @@ describe('pullRequestNextStepOf walks every state of the plan', () => {
     },
     {
       name: 'comments need you while the branch is behind, no rebase first',
-      row: { hasReviewer: true, behind: 7, facts: { review: null, commentsNeedYou: 1 } },
+      row: { hasReviewer: true, facts: { review: null, commentsNeedYou: 1 } },
       step: null,
     },
     {
       name: 'conflicts in a rebase',
-      row: { hasReviewer: true, behind: 7, isStopOpen: true },
+      row: { hasReviewer: true, isStopOpen: true },
       step: null,
     },
     {
@@ -122,19 +119,17 @@ describe('pullRequestNextStepOf walks every state of the plan', () => {
     expect(stepOf(row)).toBe(step);
   });
 
-  it('rebases a branch that is only behind', () => {
+  it('leaves a branch that is only behind alone, whatever main did', () => {
     expect(
       stepOf({
         state: 'approved',
         hasReviewer: true,
-        behind: 7,
         facts: { review: 'approved', pr: { baseBranch: 'main', mergeable: null } },
       }),
-    ).toBe('rebase');
+    ).toBeNull();
   });
 
-  it('rebases a pull request the host says conflicts, when the base moved', () => {
-    expect(stepOf({ hasReviewer: true, behind: 3, facts: { hasConflicts: true } })).toBe('rebase');
-    expect(stepOf({ hasReviewer: true, behind: 0, facts: { hasConflicts: true } })).toBeNull();
+  it('resolves a pull request the host says conflicts', () => {
+    expect(stepOf({ hasReviewer: true, facts: { hasConflicts: true } })).toBe('resolve');
   });
 });

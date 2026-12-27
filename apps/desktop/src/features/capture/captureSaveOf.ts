@@ -16,6 +16,7 @@ export const captureSaveOf = ({ workspaceId, draft, links }: Params): AddCapture
   text: draft.text,
   trigger: draft.kind === 'reminder' ? 'time' : 'none',
   dueAt: draft.dueAt,
+  repeatRule: draft.repeatRule,
   target: null,
   meeting: links.meeting === null ? null : captureMeetingOf({ event: links.meeting }),
   repoPath: links.repo?.rootPath ?? null,

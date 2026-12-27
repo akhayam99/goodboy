@@ -1,4 +1,5 @@
 import type { Tone } from '@goodboy/ui';
+import { countNoun } from '../../shared/utils/countNoun';
 import { formatAge } from '../../shared/utils/time/formatAge';
 import type { LocalCheckResult } from '../../store/slices/local-checks/state';
 import type { BranchNextStep } from './branchNextStepOf';
@@ -6,7 +7,6 @@ import type { BranchNextStep } from './branchNextStepOf';
 export type BranchStartLine = {
   readonly word: string;
   readonly tone: Tone;
-  readonly distance: string | null;
   readonly check: BranchStartCheck | null;
 };
 
@@ -17,7 +17,6 @@ type BranchStartCheck = {
 
 type Params = {
   readonly step: BranchNextStep;
-  readonly baseBranch: string;
   readonly localCheck: LocalCheckResult | null;
   readonly now: number;
 };
@@ -43,38 +42,32 @@ const stoppedWordOf = ({ step }: StoppedParams): Pick<BranchStartLine, 'word' | 
   if (step.state === 'conflict') {
     return { word: 'Rebasing', tone: 'warning' };
   }
-  if (step.diverged !== null) {
+  const originOnly = step.originOnly ?? 0;
+  if (originOnly > 0 && step.unpushed === 0) {
     return {
-      word: `Diverged: ${step.unpushed} not pushed, ${step.diverged.online} only on origin`,
+      word: `${countNoun({ count: originOnly, one: 'commit' })} only on origin`,
       tone: 'warning',
     };
-  }
-  if ((step.originOnly ?? 0) > 0 && step.unpushed === 0) {
-    return { word: `${step.originOnly} only on origin`, tone: 'warning' };
   }
   return null;
 };
 
-export const branchStartLineOf = ({
-  step,
-  baseBranch,
-  localCheck,
-  now,
-}: Params): BranchStartLine => {
+export const branchStartLineOf = ({ step, localCheck, now }: Params): BranchStartLine => {
   const check = checkOf({ localCheck, now, unpushed: step.unpushed });
   const stopped = stoppedWordOf({ step });
   if (stopped !== null) {
-    return { ...stopped, distance: null, check };
+    return { ...stopped, check };
   }
-  const distance =
-    step.behind === null || step.behind === 0 ? null : `${step.behind} behind ${baseBranch}`;
   if (step.unpushed > 0) {
-    return { word: `${step.unpushed} not pushed`, tone: 'neutral', distance, check };
+    return {
+      word: `${countNoun({ count: step.unpushed, one: 'commit' })}, only on this Mac`,
+      tone: 'neutral',
+      check,
+    };
   }
   return {
     word: step.isPushed ? 'Up to date with origin' : 'Not pushed',
     tone: 'neutral',
-    distance,
     check,
   };
 };

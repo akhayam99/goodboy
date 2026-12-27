@@ -27,6 +27,10 @@ const SETTLE_MS = 2_000;
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
+  await import('../../features/session/components/SessionOverviewPane/LinkWorkPanel');
+});
+
+beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
@@ -168,18 +172,26 @@ describe('Overview capabilities from the session Overview', () => {
     expect(decide.closest('[data-needs-you-rows]')).toBeNull();
   });
 
-  it('offers Restore branch on the row of a deleted branch and Unmount in its menu', async () => {
+  it('offers Reopen on the row of a deleted branch, and Remove from session in its menu', async () => {
     await mountScene({ name: 'c05-overview-notices' });
 
-    const restore = branches().getByRole('button', { name: /^Restore branch / });
+    const reopen = present({
+      value: branches()
+        .getAllByRole('button', { name: /^Reopen / })
+        .find(
+          (button) =>
+            button.closest('[data-branch-row]')?.textContent?.includes('Branch deleted') === true,
+        ),
+      what: 'Reopen on the deleted branch',
+    });
     const row = present({
-      value: restore.closest<HTMLElement>('[data-branch-row]'),
+      value: reopen.closest<HTMLElement>('[data-branch-row]'),
       what: 'the row',
     });
     expect(row.textContent).toContain('Branch deleted');
     fireEvent.click(within(row).getByRole('button', { name: /actions$/ }));
     await advance();
-    screen.getByRole('menuitem', { name: /^Unmount/ });
+    screen.getByRole('menuitem', { name: /^Remove from session/ });
   });
 
   it('keeps Reopen on a closed branch, and a failed Reopen says why in Next with Retry', async () => {
@@ -310,7 +322,7 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('button', { name: /^Start$/ })).toBeNull();
   });
 
-  it('keeps the exact ask in front: the Needs you tile holds the question and its Answer, no drawer', async () => {
+  it('keeps the exact ask in front: the Needs you tile holds the question and its answers, no drawer', async () => {
     await mountScene({ name: 'c05-overview-running' });
 
     const column = present({
@@ -321,7 +333,8 @@ describe('Overview capabilities from the session Overview', () => {
       value: column.querySelector<HTMLElement>('[data-needs-you-question]'),
       what: 'the question tile',
     });
-    within(tile).getByRole('button', { name: 'Answer' });
+    expect(tile.querySelectorAll('[data-answer]').length).toBeGreaterThan(0);
+    within(tile).getByRole('textbox', { name: 'Your own answer' });
     expect(useAppStore.getState().drawer ?? null).toBeNull();
   });
 
@@ -356,11 +369,12 @@ describe('Overview capabilities from the session Overview', () => {
     expect(screen.queryByRole('region', { name: 'Next steps' })).toBeNull();
   });
 
-  it('keeps the move of a task onto a branch by drag, now onto a worktree row of the sidebar', async () => {
+  it('keeps the move of a task onto a branch by drag, from the linked tasks onto a row of Branches', async () => {
     await mountScene({ name: 'taskdrag-overbranch' });
+    await advance();
 
     const aimed = document.querySelector('[data-scene-aim]');
     expect(aimed?.getAttribute('data-task-drop')).toBe('branch');
-    expect(aimed?.closest('[data-level-layer="session"]')).not.toBeNull();
+    expect(aimed?.closest('[data-overview-section="branches"]')).not.toBeNull();
   });
 });

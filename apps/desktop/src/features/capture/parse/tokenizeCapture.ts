@@ -4,27 +4,36 @@ type Params = {
   readonly text: string;
 };
 
-const SPACES = /[\s​]+/u;
+type Trimmed = {
+  readonly key: string;
+  readonly cut: number;
+};
+
+const WORDS = /[^\s​]+/gu;
 const COMBINING_MARKS = /[̀-ͯ]/g;
 const APOSTROPHES = /[’ʼ]/g;
-const TRAILING_MARKS: ReadonlySet<string> = new Set([',', ';', '!', '?', '.']);
+const TRAILING_MARKS: ReadonlySet<string> = new Set([',', ';', ':', '!', '?', '.', ')']);
 
-const wordKeyOf = ({ text }: Params): string => {
-  const folded = text
-    .normalize('NFD')
-    .replace(COMBINING_MARKS, '')
-    .replace(APOSTROPHES, "'")
-    .toLowerCase();
-  let end = folded.length;
-  while (end > 0 && TRAILING_MARKS.has(folded.charAt(end - 1))) {
+const trimmedKeyOf = ({ text }: Params): Trimmed => {
+  let end = text.length;
+  while (end > 0 && TRAILING_MARKS.has(text.charAt(end - 1))) {
     end -= 1;
   }
-  return folded.slice(0, end);
+  return {
+    key: text
+      .slice(0, end)
+      .normalize('NFD')
+      .replace(COMBINING_MARKS, '')
+      .replace(APOSTROPHES, "'")
+      .toLowerCase(),
+    cut: text.length - end,
+  };
 };
 
 export const tokenizeCapture = ({ text }: Params): ReadonlyArray<CaptureToken> =>
-  text
-    .normalize('NFC')
-    .split(SPACES)
-    .filter((word) => word !== '')
-    .map((word) => ({ text: word, key: wordKeyOf({ text: word }) }));
+  Array.from(text.matchAll(WORDS), (found) => {
+    const word = found[0];
+    const { key, cut } = trimmedKeyOf({ text: word });
+    const end = found.index + word.length;
+    return { text: word, key, start: found.index, end: end - cut, hasStop: cut > 0 };
+  });

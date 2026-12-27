@@ -92,7 +92,7 @@ describe('the chapter list', () => {
         'Chat',
         'Calendar',
         'Workspace',
-        'Voice',
+        'Fido',
         'Workflows',
         'Impact',
         'Accounts',
@@ -157,7 +157,7 @@ describe('the place chapters', () => {
 
   it('list Ctrl+1 to Ctrl+9 in the Keyboard chapter', () => {
     expect(pointOf('keyboard', 'Rail and panes')).toContain(
-      shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' }),
+      shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' }),
     );
   });
 });
@@ -291,13 +291,13 @@ describe('the shell chapter', () => {
   it('lists every page of the session pages by its registry label', () => {
     const rail = pointOf('shell', 'Session pages');
     columnPagesOf().forEach((page) => expect(rail).toContain(page.label));
-    [NAMES.projects, 'Linked'].forEach((word) => expect(rail).toContain(word));
+    expect(rail).toContain('links another');
   });
 
-  it('names Mount a project and Unmount and puts Archive and Delete in the session menu', () => {
+  it('names Mount a project and Remove from session and puts Archive and Delete in the session menu', () => {
     const actions = pointOf('shell', 'Session actions');
     expect(actions).toContain('Mount a project');
-    expect(actions).toContain(NAMES.unmount);
+    expect(actions).toContain(NAMES.removeFromSession);
     expect(actions).toContain('More session actions');
     expect(actions).toContain('Archive and Delete');
   });
@@ -318,8 +318,8 @@ describe('the shell chapter', () => {
       'the tab its state names',
       'terminal',
       'browser',
-      'Conversation',
-      'Review',
+      'Pull request',
+      'Comments',
       'Changes',
       'Commits',
       'Checks',

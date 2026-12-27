@@ -12,6 +12,296 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.68.0
+
+This release opens your workspace on a Home that says what waits for you, and keeps every note and reminder under the pen.
+
+This version updates your data in one direction. To go back to 0.67, restore the backup Goodboy made before updating.
+
+### New
+
+#### Home: what waits for you, and what happened
+<!-- gb area=app image=home pr=2980 -->
+
+Your workspace opens on **Home**, the first place in the sidebar. It says how many things wait for you, shows the first one whole and takes your answer right there. For five seconds **Undo** brings the answer back.
+
+One more sentence says what works now, what is ready to merge, what happened and when your next meeting is. Press a coloured word to see what is behind it.
+
+We wanted the first page to tell you what to do next, not how much there is.
+
+#### Notes and reminders under the pen
+<!-- gb area=app image=notes pr=2980 -->
+
+Press the pen, write and press Enter. The same box finds a note, opens it whole and lets you change it. Your list and the reminder cards of the Board moved here, and the Calendar shows a reminder at its hour.
+
+The words that make a date light up, and one press corrects them. Write "every Monday at 9 check the backups" and the reminder comes back each week, always on one line.
+
+#### Fido, the assistant that runs the app
+<!-- gb area=app pr=2980 -->
+
+We gave the assistant you talk to a name of its own. Goodboy is the app, and **Fido** listens, answers and does what you ask in it. On Home, hold the talk key and say one of the answers to send it, with the same Undo.
+
+### Improved
+
+#### Context on one page, the one your agents read
+<!-- gb area=sessions image=context pr=2980 -->
+
+The goal, where the work stands, the decisions, the files and the open questions are on one page, and it shows what your agents get. Pick a role, such as Scout, and what it doesn't get turns pale.
+
+#### Linked tasks on the Overview
+<!-- gb area=sessions pr=2980 -->
+
+The line under the title holds the linked task, and a plus to link another. Press the count to see them all, open one or unlink it with Undo. You can drag a task from there onto a branch.
+
+#### Where a session stands, in your language
+<!-- gb area=sessions pr=2980 -->
+
+The Overview opens with one line that says what is done and what is missing, in the language you write in or the one you set for the workspace. The goal is right under it, and a press opens it.
+
+#### One list of projects, with Pull on the row
+<!-- gb area=settings screen=settings/workspace/projects pr=2980 -->
+
+**Projects** in Workspace shows each project once. The ones behind come first in their group, with **Pull** on their row, and **Pull all** updates them together.
+
+#### A workspace menu with only workspaces
+<!-- gb area=app pr=2980 -->
+
+Press the name of the workspace to change it. Each row says what waits there, such as a question for you, and a yellow dot on the name tells you when another workspace needs you.
+
+### Fixed
+- Fixed older decisions that didn't reach your agents, or the Lead, in a long session. <!-- gb area=agents pr=2980 -->
+- Fixed late reminders of your other workspaces, which the pen didn't show. <!-- gb area=app pr=2980 -->
+- Fixed an answer that was saved while its agent didn't start, and nothing said so. The session waits for you again, with **Send again**. <!-- gb area=agents pr=2980 -->
+- Fixed the hour of a reminder changed by voice, which stayed as it was. <!-- gb area=app pr=2980 -->
+- Fixed holding the talk key in the start box, which wrote nothing. <!-- gb area=app pr=2980 -->
+- Fixed a branch page that said a rebase stopped after an edit of the commits changed nothing. <!-- gb area=review pr=2980 -->
+
+## Goodboy v0.67.6
+
+This release puts the settings in fewer pages and plain words, and opens the same menu on everything in the app.
+
+### New
+
+#### Stop all your agents with one button
+<!-- gb area=agents pr=2979 -->
+
+**Stop 3 agents** is in the top bar, in Search or run and in your voice. It also stops the agents that wait for your permission, and a Lead with its whole run. Nothing starts again by itself, and **Continue** brings them all back.
+
+#### Make a choice the default
+<!-- gb area=settings pr=2979 -->
+
+When you change how much a Lead asks, or what agents may edit, the same menu can make it the default of your workspace. The button says what it sets, such as **Make Read only the default**, and Undo is next to it.
+
+### Improved
+
+#### Your rules in one place, and one text for instructions
+<!-- gb area=settings image=rules pr=2979 -->
+
+**Rules** in Workspace has six short sections. Instructions is one text now: the Lead, every agent of a run and new chats read it. Goodboy joins the two old texts for you.
+
+If another window changes the text while you write, nothing is replaced and you choose which one stays.
+
+#### Models on one page
+<!-- gb area=providers image=models pr=2979 -->
+
+The page says who works with what, which provider comes first, and which models do heavy, standard or light work. The menu of a model moves it or turns it off.
+
+#### Settings of this Mac, a page for each thing
+<!-- gb area=settings image=this-mac pr=2979 -->
+
+**Voice and meetings** and **Updates and backup** have their own page. Search finds a setting by everyday words, and by the name it had before.
+
+#### The same menu everywhere
+<!-- gb area=app pr=2979 -->
+
+The dots, a right click and the keyboard open the same list, with Stop and Delete last. Events, meetings, workflows and terminal tabs have one too. A session that is still open offers Archive before Delete.
+
+#### Keys in the order you see
+<!-- gb area=app pr=2979 -->
+
+`⌃1` to `⌃8` open the places as the sidebar lists them, and Workspace has a key now. `⌘N` always starts a new session.
+
+#### Copy settings and go back to the defaults
+<!-- gb area=settings pr=2979 -->
+
+You see the permissions that change before you press. All of it is saved, or none of it, and Undo stays after the box is closed. Going back to the defaults leaves your instructions unless you tick them.
+
+### Fixed
+- Fixed settings saved in one window that another window didn't show and could write over. <!-- gb area=settings pr=2979 -->
+- Fixed new chats of a workspace, which didn't get your instructions. <!-- gb area=agents pr=2979 -->
+- Fixed a saved command that was gone for good after you deleted it. It has Undo now. <!-- gb area=scripts pr=2979 -->
+- Fixed a cleanup that could tick folders outside the workspace you picked. <!-- gb area=storage pr=2979 -->
+- Fixed a run limit that read No limit when it was the default of $5. <!-- gb area=settings pr=2979 -->
+
+## Goodboy v0.67.5
+
+This release turns the first launch into one page that fills itself in, from the agent you use to your first task.
+
+### New
+
+#### Your code, found on this Mac
+<!-- gb area=app pr=2978 -->
+
+The first launch and **New workspace** list the repositories in your code folders, and the one you used last comes first. Goodboy reads only names and dates, never your files, and nothing leaves your Mac.
+
+#### Permissions of a new workspace
+<!-- gb area=settings pr=2978 -->
+
+**New workspace** says what new sessions may do, and **Change** lets you pick another mode before you create it.
+
+### Improved
+
+#### The first launch on one page
+<!-- gb area=app image=first-launch pr=2978 -->
+
+Goodboy finds the agents you're signed in to and your code, then asks what should get done first. What it already knows is one line that you can change. If you have no task in mind, ask it to explain your project: it only reads.
+
+If you stop halfway, the Board says where you were, and **Go on** takes you back.
+
+#### Install and sign in to an agent
+<!-- gb area=providers pr=2978 -->
+
+You see the official command first, and it runs only when you press **Install**. After you sign in, the page shows your account, your plan and how much of the week is left. You don't need Node any more.
+
+#### Allow a command
+<!-- gb area=agents pr=2978 -->
+
+You see the whole command, its folder and its branch before you can allow it. A long one shows its start and its end, and asks for **Show all** first. A change to a file shows the lines that change.
+
+**Allow and continue** covers that one command and asks again for the next. Where only the whole tool can be allowed, the button says it lasts until the turn ends.
+
+#### Merge after you say yes
+<!-- gb area=review pr=2978 -->
+
+When your goal asks for a merge and you never chose how merging works, Goodboy opens the pull request and asks you in the chat first. A yes counts for that commit: if a newer one comes, it asks again.
+
+#### Import a backup
+<!-- gb area=settings pr=2978 -->
+
+The preview says what an import adds, and names what you changed here that it replaces. A folder that another workspace has stays there, and a workspace you didn't choose is never touched. A workspace you disconnected comes back with its folders.
+
+### Fixed
+- Fixed a backup that didn't bring your folders back. <!-- gb area=settings pr=2978 -->
+- Fixed an import that could erase working rules and settings the backup didn't have. <!-- gb area=settings pr=2978 -->
+- Fixed Sign in, which could install an agent again when a check got no answer. <!-- gb area=providers pr=2978 -->
+- Fixed the sign in of Copilot, which closed before you were done in the browser. <!-- gb area=providers pr=2978 -->
+- Fixed a pull request that could close another project's issue, and a Lead that could rename the wrong branch, when two projects had the same branch name. <!-- gb area=integrations pr=2978 -->
+- Fixed long notes and reminders that were cut and couldn't be opened, and reminders whose date couldn't be changed. <!-- gb area=app pr=2978 -->
+
+## Goodboy v0.67.4
+
+This release makes the pull request page say what is left to do, and lets you comment, fix and commit right where you read the code.
+
+### New
+
+#### Commit and restore files from Changes
+<!-- gb area=review pr=2974 -->
+
+**Commit 1 file** opens your open files with a tick each and a message. Only what you tick is committed, and your hooks run. A file goes back to your base from its own menu. Both have an Undo.
+
+#### The conversation of a pull request
+<!-- gb area=review pr=2974 -->
+
+Read what people wrote in full, answer them and write a comment without leaving Goodboy, on GitHub, GitLab and Bitbucket. You can also hand a comment to an agent.
+
+### Improved
+
+#### What is left before you merge
+<!-- gb area=review image=pull-request pr=2974 -->
+
+The line under the title says if the pull request can merge. A short list says what is left, the next step first, and each row has its button. After the merge, the page lists what to clean up: the folder and branch, the ticket and the session.
+
+#### Comments and fixes on the line
+<!-- gb area=review image=changes pr=2974 -->
+
+Press a line number to comment, or let an agent fix it there and then. The fix comes back on that line, with Apply, Reply and Discard. A file you viewed comes back with only its new lines, and a big change shows the code that matters first.
+
+#### One button to push
+<!-- gb area=review pr=2974 -->
+
+The button is always **Push**, also after a squash. Goodboy asks only when somebody else would lose a commit.
+
+#### Nothing touches a folder where an agent works
+<!-- gb area=review pr=2974 -->
+
+While an agent works in a folder, Goodboy doesn't apply, commit, restore or undo anything there. The line names the agent and offers Stop.
+
+### Fixed
+- Fixed a folder delete that could lose commits that were on no branch. The folder stays and says why. <!-- gb area=storage pr=2974 -->
+- Fixed a Lead that went on by itself after you stopped its session, switched workspace or quit. <!-- gb area=agents pr=2974 -->
+- Fixed a Lead that didn't start in a second window. <!-- gb area=agents pr=2974 -->
+- Fixed old folders that were never cleaned up because of the files a build tool leaves there. <!-- gb area=storage pr=2974 -->
+- Fixed rows in Context that only said there was no explanation. <!-- gb area=sessions pr=2974 -->
+- Fixed History in Context, which opened above its button. It opens below now. <!-- gb area=sessions pr=2974 -->
+- Fixed the size of the shared context, which read as the size of a whole turn. <!-- gb area=sessions pr=2974 -->
+- Fixed the date of the last summary, which was lost when you restarted Goodboy. <!-- gb area=sessions pr=2974 -->
+- Fixed menu rows that delete or remove something and were not red. <!-- gb area=app pr=2974 -->
+- Fixed cards that changed lane while the Board opened. <!-- gb area=sessions pr=2974 -->
+- Fixed agent time, which kept counting after an agent stopped. <!-- gb area=sessions pr=2974 -->
+- Fixed a spending limit typed as 1,000 that was saved as one dollar. <!-- gb area=providers pr=2974 -->
+- Fixed reading the chat of an agent by voice, which always came back empty. In a long chat it now reads the latest part. <!-- gb area=app pr=2974 -->
+- Fixed voice asking for a yes before it changed the theme, the glass or the zoom. <!-- gb area=app pr=2974 -->
+- Fixed a reminder said with a date, such as 4 February, that was set for tomorrow. <!-- gb area=app pr=2974 -->
+
+## Goodboy v0.67.3
+
+This release makes connecting your tools a matter of three steps, and keeps more of your chats and of your spend history.
+
+### New
+
+#### Connect a tool in three steps
+<!-- gb area=integrations image=accounts pr=2969 -->
+
+Every tool now connects the same way. If this Mac already has the account, one button is enough. GitHub asks for no token, and for the others Goodboy opens the right page with the rights already filled in. When an agent needs a tool you have not connected, the chat says so, and the agent goes on by itself after you connect it.
+
+Accounts is one list: a word says how each account stands, and one button repairs it.
+
+#### Open what is on the page with your voice
+<!-- gb area=app pr=2969 -->
+
+With a page open in the browser, say "play the second video" or "open the link about pricing". Say "sign me out of GitHub in the browser" and Goodboy clears that one site, after your yes. A phrase about a page no longer starts a Lead in another session.
+
+### Improved
+
+#### A chat that follows you to another provider
+<!-- gb area=agents pr=2969 -->
+
+When an agent changes provider, or Goodboy restarts, the next message carries the conversation so far. A turn that is tried again also knows what was already done.
+
+### Fixed
+- Fixed the spend history, which was deleted after 35 days. <!-- gb area=providers pr=2968 -->
+- Fixed the size of a change on a card when one of its folders could not be read. <!-- gb area=sessions pr=2969 -->
+- Fixed a card that stayed in its old lane for a moment when you came back to the Board. <!-- gb area=sessions pr=2969 -->
+- Fixed the last words of an agent that could be lost when you quit. <!-- gb area=sessions pr=2969 -->
+- Fixed a chat stuck on an error after its provider lost the session: the message goes out again in a new one. <!-- gb area=agents pr=2969 -->
+
+## Goodboy v0.67.2
+
+This release brings back the colours that say how your work stands, and the trace of what was done in a session.
+
+### Improved
+
+#### State at a glance
+<!-- gb area=app image=state-colours pr=2966 -->
+
+A draft is gray, a pull request in review green, one in the merge queue amber, a merged one purple and a closed one red, everywhere in the app. Board cards show the size of the change, the checks and who is at work. The buttons for theme and glass are back in the top bar.
+
+#### The trace of a session
+<!-- gb area=sessions image=session-trace pr=2966 -->
+
+Activity shows again each thing that was done: runs, commits, pushes, reviews and merges, when, by whom and with what result. Each branch says its state and how many lines it adds and removes.
+
+### Fixed
+- Fixed updates that failed with "403 Forbidden" on a shared network. <!-- gb area=app pr=2966 -->
+- Fixed Merge when green, which merged at once on a branch with no required check. <!-- gb area=review pr=2966 -->
+- Fixed questions and menus that opened under a browser page. <!-- gb area=app pr=2966 -->
+- Fixed the Agents tab of a run: same width as the chat, and each row says who did what. <!-- gb area=agents pr=2966 -->
+- Fixed the corners of calendar events and Home cards that covered each other. <!-- gb area=app pr=2966 -->
+- Fixed a folder cleanup that could delete the only copy of a file Git ignores, such as a local settings file. <!-- gb area=storage pr=2954 -->
+- Fixed agents that kept working after you deleted their session. <!-- gb area=sessions pr=2955 -->
+- Fixed old open sessions that lost their chat, and lines lost while the database was busy. <!-- gb area=sessions pr=2958,2961 -->
+- Fixed numbers inside an error that read as signed out or as a limit reached. <!-- gb area=providers pr=2956 -->
+
 ## Goodboy v0.67.1
 
 This release makes Goodboy calmer: questions wait in the chat where they came up, and the Board and the session page say one thing once.

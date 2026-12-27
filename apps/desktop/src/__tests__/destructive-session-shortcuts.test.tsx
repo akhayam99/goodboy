@@ -28,6 +28,8 @@ const { state } = vi.hoisted(() => {
       sessionBranches: {} as Record<string, string>,
       openWorkspace: vi.fn(),
       currentWorkspaceId: 'workspace-1' as string | null,
+      windowPresence: {},
+      heldAnswers: [],
       currentSessionId: 'session-1' as string | null,
       activeLens: {} as Record<string, string | null>,
       selectedAgentId: {} as Record<string, string | null>,
@@ -67,6 +69,11 @@ vi.mock('../features/session/components/DeleteSessionConfirm', () => ({
     deleteConfirmCalls.push({ sessionId: session.id });
     return <div data-testid="delete-confirm">{session.id}</div>;
   },
+}));
+const deleteGate = vi.hoisted(() => ({ canDelete: true }));
+
+vi.mock('../features/session/canDeleteSession', () => ({
+  canDeleteSession: () => deleteGate.canDelete,
 }));
 vi.mock('../features/session/hooks/useSessionArchive', () => ({
   useSessionArchive: () => ({
@@ -180,6 +187,7 @@ vi.mock('../features/updater/hooks/useUpdaterPolling', () => ({ useUpdaterPollin
 vi.mock('../features/artifacts/hooks/useArtifactMirror', () => ({ useArtifactMirror: vi.fn() }));
 
 import { App } from '../App';
+import { ARCHIVE_REQUEST_EVENT } from '../features/session/archiveRequest';
 
 const pressCombo = (code: string): void => {
   act(() => {
@@ -235,6 +243,21 @@ describe('archive/delete session shortcuts', () => {
     expect(openEventAdds).toEqual([]);
 
     addSpy.mockRestore();
+  });
+
+  it('offers Archive in place of the confirm on a session that has work in it', () => {
+    deleteGate.canDelete = false;
+    const asked: Array<unknown> = [];
+    const onAsk = (event: Event) => asked.push(event instanceof CustomEvent ? event.detail : null);
+    window.addEventListener(ARCHIVE_REQUEST_EVENT, onAsk);
+    const { container } = render(<App />);
+
+    openDelete();
+
+    window.removeEventListener(ARCHIVE_REQUEST_EVENT, onAsk);
+    deleteGate.canDelete = true;
+    expect(container.querySelector('[data-testid="delete-confirm"]')).toBeNull();
+    expect(asked).toEqual([{ sessionId: 'session-1', isOffer: true }]);
   });
 
   it('dismisses the armed delete confirm on Escape', () => {

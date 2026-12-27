@@ -28,6 +28,7 @@ const { store } = vi.hoisted(() => ({
     retryQueuedChatMessage: vi.fn(async () => undefined),
     drainChatQueue: vi.fn(async () => undefined),
     stopChatReply: vi.fn(async () => undefined),
+    unreadChatIds: new Array<string>(),
     restoreChats: vi.fn(async () => undefined),
     setChatModel: vi.fn(async () => undefined),
     reportError: vi.fn(async () => undefined),
@@ -37,7 +38,7 @@ const { store } = vi.hoisted(() => ({
 
 vi.mock('../../../../store', () => ({
   sessionPlace: ({ sessionId }: { readonly sessionId: string }) => ({ at: 'session', sessionId }),
-  useSessionStages: () => ({}),
+  useSessionStageInfos: () => ({}),
   useProjectMountsForSessions: () => ({}),
   useAppStore: Object.assign(<T,>(selector: (state: typeof store) => T) => selector(store), {
     getState: () => store,

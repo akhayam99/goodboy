@@ -8,10 +8,10 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="The Overview of Retried webhooks post a second credit: Needs you with the Lead plan to approve and Review plan, then Next and Projects">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="The chat of a run after Start: the goal, the Lead waiting for a plan to approve, and the question you answered">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 #### Where the field is
 
@@ -70,14 +70,14 @@ The goal comes first. There is no Plan row, no role picker and no pill above the
 
 #### The settings in the footer
 
-Each setting shows its value only, such as 3, $8.00 or a branch name. The full sentence is its name and its tooltip. A value you changed from the default reads brighter. The defaults are the ones on **Workflows › Every run**, and each popover ends with a line that names the default and links to it.
+Each setting shows its value only, such as 3, $8.00 or a branch name. The full sentence is its name and its tooltip. A value you changed from the default reads brighter. The defaults are the ones on **Workspace › Rules**, and each popover ends with a line that names the default and links to it.
 
 **Projects** shows on the New session page, **Branch** on a session's Runs page.
 
 - **Initiative** is the level of the run, from 1 to 5 ([Initiative](#initiative)). It also sets how often the session's agents ask before a tool, before the first agent starts.
 - **Hint** shows as an icon and its name, with no text, once a hint is set, whether it comes from the workspace or from you. Until then the form has no Hint chip: **Add a hint** in the **+** menu draws it. A dot after the name means a hint is set.
 - **Limit** shows the amount, or none. A Lead run pauses at its limit.
-- Reply length is a setting on **Workflows › Every run**. The start form has no control for it.
+- Reply length is a setting on **Workspace › Rules**. The start form has no control for it.
 
 #### The model
 
@@ -94,7 +94,7 @@ The model for this run sits at the right of the second footer row, before Start.
 
 #### Limit
 
-The chip shows a quiet "default" while the amount is the one the kind starts from. Every kind starts from the limit on **Workflows › Every run**.
+The chip shows a quiet "default" while the amount is the one the kind starts from. Every kind starts from the limit on **Workspace › Rules**.
 
 - The popover lists $5, $10 and $25 beside the default and your typed amount, with an **Other amount** field and **No limit**.
 - Under the amounts it names the limits that still apply: the session limit, then each provider's monthly limit. Each shows what is spent, as in "Session $0 of $20.00 · Claude $41.20 of $200.00 this month".
@@ -113,7 +113,7 @@ A failed start keeps the goal and settings. Its cause appears above the form act
 
 ### Initiative
 
-A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal. No level merges, releases or deploys. A goal reaches at most a pull request, and merging is yours.
+A run's initiative is one level from 1 to 5: how much the Lead or a workflow does on its own inside the goal. No level merges, releases or deploys. A goal reaches at most a pull request, and merging is yours unless [you allow it](security.md#pull-requests-and-merging).
 
 - **1 Asks often**: asks before edits, commands and each agent.
 - **2 Asks before risky steps**: edits on its own, and asks before commands that write and before new agents.
@@ -134,7 +134,7 @@ From level 3 a doubt goes first to an agent that knows the product. Its answer s
 
 #### As a default
 
-- **New runs** on **Workflows › Every run** sets the level for workflows and the Lead.
+- **Runs with a Lead** on **Workspace › Rules** sets the level for workflows and the Lead.
 - A run never changes the workspace default.
 - A failed save keeps the old level and says why.
 - The mode you chose for new sessions can hold a run below its level. Start and the level menu say so: "Rules say Read only, so this run changes nothing."
@@ -144,7 +144,7 @@ From level 3 a doubt goes first to an agent that knows the product. Its answer s
 - Each workspace gets the highest level that allows nothing the old settings did not. A workspace that ran without stopping gets 3, and the level menu offers 4.
 - One note in the level menu lists what now asks. **Hide this note** removes it.
 
-Four rules never change: a force push off the run's own branch asks and takes a backup, you merge, agents never push, and the Lead never writes code.
+Four rules never change: a force push off the run's own branch asks and takes a backup, no level merges, agents never push, and the Lead never writes code.
 
 ### The model of a run
 
@@ -152,7 +152,7 @@ The settings line of a run names the model that runs it.
 
 - An agent or a Lead has its model in its message box, beside **Send**. A pick there applies from the next turn of that agent.
 - A pick is for this run only, and **Auto** in the picker goes back to the default.
-- The default is in **Workflows › Every run**.
+- The default is in **Workspace › Rules**.
 
 ### The New session page
 
@@ -204,13 +204,15 @@ A task is never a kind: **Pick from Tasks** works the same on every kind. Press 
 
 #### Linked work
 
-The Linked card in the Context tab holds the linked work list, with older work under **Show history**.
+The tasks of a session sit in the line under its title. The key opens the task, and **+** links another one. **+2** says there is more. Both open the same list, with older work under **Earlier**.
 
-- A row opens its record, and the back button above it returns to Context.
-- Unlink returns there after saving. A failure keeps the record open.
+- A row opens its record, and the back button above it returns to the Overview.
+- A row shows the state of the task when **Tasks** knows it.
+- **Unlink** shows when you point at a row or reach it with the keyboard. **Undo** takes its place until you close the list.
+- Drag a row onto a branch to say where the work happens.
 - Sentry rows open in **Tasks**, which their tooltip says, and name their issue, as in **Open PAYMENTS-42 in Tasks**.
-- Only work of a branch the session no longer holds, or already merged, goes under history.
-- Search or run and provider shortcuts open **Link work** on that provider.
+- Only work of a branch the session no longer holds, or already merged, goes under **Earlier**.
+- Search or run and provider shortcuts open **Link a task** on that provider.
 
 ### Review a pull request
 
@@ -277,9 +279,9 @@ Open an empty session and add the goal, projects and work yourself. **Start blan
 
 Get a short title without writing one. A new session is named for you and marked **Named by Goodboy** until you rename it.
 
-### Star an issue from Link work
+### Star an issue from Link a task
 
-**Link work** links a task to the session only. To keep a tracker issue for the whole workspace, press **Star it** under the issue and find it later in Tasks, under Starred.
+**Link a task** links a task to the session only. To keep a tracker issue for the whole workspace, press **Star it** under the issue and find it later in Tasks, under Starred.
 
 ### Undo an unlink
 
@@ -296,11 +298,11 @@ Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsi
 The state word of an agent row comes from one function, `rowStatesOf` in `features/session/timeline/`. The Overview's Now and Needs you and the Activity run heads read it; nothing else computes a row state.
 
 - Branch Runs tab: `branchWorkTabRegistration` (`features/session`) gives the Branch page its Runs tab, `useBranchWork` reads the branch group of runs once, and `branchWorkCountsOf` turns it into the badge. `components/BranchWork/index.test.tsx` checks that the tab lists one row per run with no other section; `u37-branch-work` is its scene. `placedAgentsOf` puts an agent that recorded no branch on its Lead's tree mount; an older run with no branch stays under **No branch**. Runs and the Overview board both read it. `placedAgentsOf.test.ts` covers two mounts and older rows.
-- Agent page menu: `agentHeaderOmitOf` omits Stop and Change model because the page holds both controls. `AgentHeaderActions.test.tsx` caps the menu at five rows in every state and keeps Rename.
+- Agent page menu: `agentHeaderOmitOf` omits Stop and Change model because the page holds both controls. `AgentHeaderActions.test.tsx` caps the menu at six rows in every state and keeps Rename.
 
 This part is for contributors and agents who change the feature.
 
-- Start form: `StartForm` draws the box, with `WorkflowSuggestion` inside it and `StartWorkflowControl` in the footer. The box is the door's own `PromptField`, which `StartForm` calls through its `field` function with the footer slots (`StartFieldSlots`: `footerStart`, `model`, `actions`). `StartRun` and `SessionKickoff` (`StartTaskField`) draw the field; `isPlanHidden` drops the offer for setup. A workflow is a taken one, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
+- Start form: `StartForm` draws the box, with `WorkflowSuggestion` inside it and `StartWorkflowControl` in the footer. The box is the door's own `PromptField`, which `StartForm` calls through its `field` function with the footer slots (`StartFieldSlots`: `footerStart`, `model`, `actions`). `StartRun` and `SessionKickoff` (`StartTaskField`) draw the field. A workflow is a taken one, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
 - Footer settings: `startSettingItemsOf` builds the controls in the order of `START_KIND_SETTINGS`, on the kit of `ComposerSetting` (`LevelChip`, `AutoLimitChip`, `RunWeightChip`). There is no replies setting. `startFormNoteOf` writes the line under the box: the workflow's first check when it has one. `startReasonOf` is the tooltip of a disabled Start, and the Runs form's blocked reason stays a line under the box.
 - Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the mount id and `startRunMountOf` reads it from the event. Two projects on one branch name stay apart, and the chip names each as project and branch. `startRunMountIdOf` keeps the id only while that attached mount is in the session. `startRoutedRun` takes that mount as `mountId`, and the first agent records it with its branch and project. A branch the session no longer holds stops the start before any write. `startRunDoors.scenes.test.tsx` covers the doors.
 - Kind to route: the form holds a `RunAs` (`auto`, `autoAgent` or a workflow) that `runAsRouteOf` turns into the route Start uses. No token in the text is read. `routeLineOf` builds the live "Starts as" line, with no model: the model is in the footer.
@@ -321,15 +323,15 @@ This part is for contributors and agents who change the feature.
 - Pinned steps of a Lead: the locked steps of a preset go to `spawnAgent` as `stepLocks`. They land in the `run.locks` workspace value before the agent row exists. `resolveDelegateChild` reads the lock of the first step with the child's role (`readRunStepLock`). It passes it as `stepLock`, so the child runs on that provider, model and effort (`runLocks.sqlite.test.ts`, `resolveChildRouting.test.ts`).
 - Tiers: `limitTiersOf` words the session and provider month lines, `useAutoTreeLimit` returns them as `tiers`.
 - Limit popover: `AutoLimitChip` uses `AnchoredPopover` at the standard popover width, so it flips and shifts inside the window.
-- No limit: **No limit** on the chip is for that run only. A start never writes a limit, so the default changes only on Every run.
+- No limit: **No limit** on the chip is for that run only. A start never writes a limit, so the default changes only on that page.
 - Kind of a run: `runKindLineOf` words it for the Runs list.
 - Level chip: `LevelChip` (`features/auto/level/`) is shared with the Lead's composer (`LevelSetting`). `startSettingItemsOf` draws it on Start and reads the session level, then the workspace default, through `useAutoLevel`. `startRoutedRun` writes the pick with the `changeAutoLevel` store action before the lead starts. It sends the ask as the first message, with the process text of a picked workflow (`workflowNotesOf`). The Lead reads the steps, their briefs, their pinned models and their order from its guide record every turn (`docs/auto.md`, Following a workflow). The route reaches `spawnAgent` as `runRoute`, so the record exists on the first turn.
-- Hint chip: `StartGuidanceSetting` reads the workspace text through `workspaceGuidanceOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `ComposerSetting` (its `isMarked` prop is the dot), `hintStateOf` words its label and tag, and `saveWorkspaceGuidance` writes the default behind **Make this the default**. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick.
+- Hint chip: `StartGuidanceSetting` reads the workspace text through `workspaceInstructionsOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `ComposerSetting` (its `isMarked` prop is the dot), `hintStateOf` words its label and tag, and `saveWorkspaceInstructions` writes the default behind **Make this the default**. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick.
 - Run guidance: `startRoutedRun` takes `guidance`, and `useStartRun` forwards it. A plan writes it to `rulesSnapshot.standingGuidance`, which the orchestrator reads as its Operator process. `null` keeps the workspace value. `''` starts the run without any.
 - Agent guidance: an agent gets a `**Guidance**` section ahead of its ask. The Lead keeps its text in the `run.guidance` workspace value, which `spawnAgent` writes before the first turn.
 - Auto guidance: `autoSystemPromptOf` adds a guidance block to the system prompt on every turn. `resolveDelegateChild` puts a `**Guidance**` section before the `**Task**` of each child.
 - Unset guidance leaves every prompt as it was. `changeRunRoute` and `moveToAuto` carry it to the run they start.
-- Setup form: the setup first task is `FirstSessionStep` over `StartRun` with `isPlanHidden`, so it draws the box and no workflow offer.
+- Setup form: the first task of setup and of an empty Board is `FirstTask` over `TaskBox`, which starts through `useLimitedRun` like the full form, with no workflow offer.
 - A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
 - Levels: the presets are `LEAD_PERMISSION_PRESETS` in `packages/core/src/auto/permissions.ts`. No row is stored per level: the pull request row comes from the Settings threshold (`reach.pullRequest`), and m257 moved the old stored rows into it. Migration m254 moves the old stops, tool modes and rows to levels and writes the note in `auto.levelNotice` (`LevelUpgradeNotice`). Tests: `levelUpgrade.sqlite.test.ts`, `LevelSetting/index.test.tsx`, `WorkflowRulesPanel/rulesBands.test.tsx`; scene `target-look-level`. The old `work.enabled` setting is never read (`admissionRows.sqlite.test.ts`).
 - Runs order: `runGroupsOf` groups the rows and archived runs stay out. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` covers it.
@@ -338,6 +340,6 @@ This part is for contributors and agents who change the feature.
 
 - Question rows: `QuestionsGridRow` ignores title clicks from nested buttons and links. `QuestionsPane.byBranch.test.tsx` covers Also on without opening the drawer.
 
-- Linked work: `LevelLinked` owns the list and history fold. `IntegrationPane` returns to Overview after unlink succeeds. `openLens` routes provider shortcuts to Link work with the provider as the event source, and `buildWorkItems` compares a link with every mount branch.
+- Linked work: `LinkedWork` owns the line and its list, and `useLinkedWork` the tasks and their count (`LinkedWork/index.test.tsx`). `IntegrationPane` returns to Overview after unlink succeeds. `openLens` routes provider shortcuts to Link a task with the provider as the event source, and `buildWorkItems` compares a link with every mount branch.
 
 - Task picker: `TaskPicker` feeds `useInboxRecords` into `TaskPickerPopover` (`SessionKickoff/TaskPickerPopover/`). `taskPickerView` owns the open tasks, the grouping, the search and every count; done tasks and sources without candidates (Slack, Bitbucket) are left out. `useTaskPickerCursor` follows the task key, so a source that answers late keeps the cursor on the same task. `taskPickerSourcePref` keeps the source per workspace. `TaskPickerPopover/index.test.tsx` and the `u44-task-picker-*` scenes cover it.

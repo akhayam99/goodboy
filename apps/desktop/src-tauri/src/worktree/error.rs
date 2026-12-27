@@ -29,6 +29,10 @@ pub enum WorktreeError {
     LocalBranchDiffers { branch: String },
     #[error("{branch} is not a branch name git accepts ({reason}). change the branch name template in the workspace settings")]
     InvalidBranchName { branch: String, reason: String },
+    #[error("{reason}")]
+    NotSigned { reason: String },
+    #[error("{holder}")]
+    FolderBusy { holder: String },
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
     #[error("invalid utf-8 in git output")]
@@ -69,6 +73,8 @@ impl WorktreeError {
             WorktreeError::BranchNotFound { .. } => "branch_not_found",
             WorktreeError::LocalBranchDiffers { .. } => "local_branch_differs",
             WorktreeError::InvalidBranchName { .. } => "invalid_branch_name",
+            WorktreeError::NotSigned { .. } => "not_signed",
+            WorktreeError::FolderBusy { .. } => "folder_busy",
             WorktreeError::Io(_) => "io",
             WorktreeError::InvalidUtf8 => "invalid_utf8",
         }

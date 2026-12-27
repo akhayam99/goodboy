@@ -7,7 +7,7 @@ import type { ArmedAction } from '../../../shared/components/HeaderConfirm/armed
 import { useActionEnv } from '../../actions/useActionEnv';
 import { useObjectActions } from '../../actions/useObjectActions';
 
-const STATE_BUTTONS = ['agent.close', 'agent.reopen'];
+const STATE_BUTTONS = ['agent.done', 'agent.reopen'];
 const DELETE_ACTION = 'agent.delete';
 
 type Props = {
@@ -68,7 +68,7 @@ export const AgentHeaderActions = ({
               anchorKey={`agent-header:${agent.id}`}
               viewing={viewing}
               size="control"
-              omit={omit}
+              omit={stateAction === null ? omit : [...(omit ?? []), stateAction.id]}
               hideWhenEmpty={menuLead === undefined}
               lead={menuLead}
               leading={links}

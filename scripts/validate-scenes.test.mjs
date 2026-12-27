@@ -42,6 +42,7 @@ import {
 } from './validateScenesRowStart.mjs';
 import { titleBandFailures } from './validateScenesTitleBand.mjs';
 import { pageColumnFailures } from './validateScenesPageColumn.mjs';
+import { runGraphFailures } from './validateScenesRunGraph.mjs';
 import {
   penFailures,
   transcriptFailures,
@@ -1172,6 +1173,39 @@ describe('headHeightFailures', () => {
       ['the head says the state and the model at every width'],
     );
     assert.deepEqual(headHeightFailures({ scene: 'fixture', height: 60, measured }), []);
+  });
+});
+
+describe('runGraphFailures', () => {
+  const graph = (over = {}) => ({
+    title: 472,
+    left: 472,
+    right: 1192,
+    width: 720,
+    line: 486,
+    marks: [
+      { id: 'a', center: 486, isHelper: false },
+      { id: 'a.1', center: 522, isHelper: true },
+    ],
+    rowRight: 1192,
+    ...over,
+  });
+  const checksOf = (measured) =>
+    runGraphFailures({ scene: 'fixture', width: 1440, measured }).map(({ check }) => check);
+
+  it('passes when the agents share the column of the chat and every mark is on the line', () => {
+    assert.deepEqual(checksOf(graph()), []);
+  });
+
+  it('fails a wider column, another left edge and a mark that floats away', () => {
+    assert.deepEqual(checksOf(graph({ left: 352, right: 1312, width: 960 })), [
+      'the agents start on the left edge of the title',
+      'the agents keep the 720 pixels of the chat',
+    ]);
+    assert.deepEqual(checksOf(graph({ marks: [{ id: 'a', center: 500, isHelper: false }] })), [
+      'every mark sits on the line',
+    ]);
+    assert.equal(checksOf(null).length, 1);
   });
 });
 

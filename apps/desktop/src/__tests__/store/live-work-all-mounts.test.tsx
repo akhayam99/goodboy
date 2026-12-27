@@ -20,7 +20,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
-import { useRunningHere } from '../../store/runtime/live-work/selectors';
+import { selectLiveWork } from '../../store/runtime/live-work/selectLiveWork';
 import {
   useSessionStageInfo,
   useStageGroupedSessions,
@@ -250,7 +250,9 @@ describe('live work across every mount of a session', () => {
   const surfaces = () => {
     const board = renderHook(() => useStageGroupedSessions(workspace.id, [session]));
     const stage = renderHook(() => useSessionStageInfo(session));
-    const here = renderHook(() => useRunningHere());
+    const here = renderHook(() =>
+      useAppStore((state) => selectLiveWork({ state }).liveSessionIds.length),
+    );
     const footer = renderHook(() => useRunningAgentCount());
     const doors = renderHook(() => useDoorSignals({}));
     render(<NowChip onOpenScript={vi.fn()} />);
@@ -373,7 +375,7 @@ describe('live work across every mount of a session', () => {
 
     expect(view.stage()).toMatchObject({
       attention: 'ci-failed',
-      reason: 'PR #31: checks failing',
+      reason: 'PR #31: checks failed',
       otherReasons: ['pr-approved'],
     });
   });
@@ -443,7 +445,7 @@ describe('live work across every mount of a session', () => {
 
     expect(view.stage()).toMatchObject({
       attention: 'ci-failed',
-      reason: 'PR #8: checks failing',
+      reason: 'PR #8: checks failed',
     });
     expect(view.columnOf()).toBe('attention');
     expect(view.needsYou()).toBe(1);

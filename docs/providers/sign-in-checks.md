@@ -35,25 +35,33 @@ falls. A new provider follows [add-a-provider](../recipes/add-a-provider.md).
 
 ## How Connect works
 
-**Connect** installs the CLI if it is missing, then runs its login, both in a
-hidden terminal (a PTY). The store keeps one attempt per provider, and closing the
-card does not stop it.
+**Install** runs the installer and then the login. **Sign in** runs the login only, whatever
+the last check said (`connectProvider` takes the `step`). Both run in a hidden terminal (a
+PTY). The store keeps one attempt per provider, and closing the frame does not stop it. A provider that needs only a key stops after the install.
+`ProviderConnect` draws that state in the [connect frame](../navigation/connect-frame.md):
+`installStepOf`, `signInStepOf` and `readyStepOf` turn it into the three steps, and the
+proof stays for a second and a half before the frame goes on.
 
 - `browserOwner` in the capability table owns the sign-in tab. Claude, Codex and
   Copilot (`cli`) open the browser themselves. Cursor and the opencode family
   (`goodboy`) get one tab from Goodboy, on the first sign-in URL in the output
 - Cursor starts with `NO_OPEN_BROWSER=1` (from `loginEnv`), so it opens no second
   tab
-- The best sign-in URL stays on the card. **Open the sign-in page again** waits
+- The best sign-in URL stays in the frame. **Open the page again** waits
   4 seconds, so it never invites a second tab
 - `reauthSignsOut` marks a CLI whose login signs you out first (Codex), so **Sign
   in again** goes through an inline confirm
 - The sign-in is checked by asking the CLI, never by the exit code, because some
-  CLIs keep running while they wait for the browser
+  CLIs keep running while they wait for the browser. A CLI that can't say who is signed
+  in (`no_status`) is the exception: its login has to end, and end well. A cancel or a
+  failure gives back what it was before (`wasReady`)
+- An install that ends well while the first copy on the PATH still doesn't start stops
+  there. The frame names that copy (`brokenPath`) instead of signing in with it
 
 Timers in `apps/desktop/src/store/slices/providers/connectProvider.ts`:
 
-- `STALL_MS` (15s): the login went quiet, so the hidden terminal appears
+- `STALL_MS` (15s): the install or the login went quiet, so the hidden terminal appears.
+  An install keeps it open until it ends
 - `HANDOFF_LONG_MS` (30s): the card says it is still waiting for the browser
 - `HANDOFF_FALLBACK_MS` (120s): the card offers **Open in Terminal.app**
 - `POST_EXIT_PROBE_MS` (60s): after the CLI exits, Goodboy keeps checking
@@ -63,17 +71,16 @@ Timers in `apps/desktop/src/store/slices/providers/connectProvider.ts`:
 `PROVIDER_CONNECT_CAPABILITIES` in `packages/core/src/providers/provider-connect.ts`
 holds each provider's connect options, not UI code.
 
-| Provider                       | Tier        | Why                                  |
-| ------------------------------ | ----------- | ------------------------------------ |
-| anthropic, codex, cursor       | `one-click` | No prompts, sign-in gets checked     |
-| copilot                        | `one-click` | No prompts, sign-in can't be checked |
-| opencode, openrouter, moonshot | `assisted`  | Login is a menu                      |
-| gemini                         | `manual`    | `agy` has no sign-in command         |
+| Provider                         | Tier        | Why                                  |
+| -------------------------------- | ----------- | ------------------------------------ |
+| anthropic, codex, cursor, gemini | `one-click` | No prompts, sign-in gets checked     |
+| copilot                          | `one-click` | No prompts, sign-in can't be checked |
+| opencode, openrouter, moonshot   | `assisted`  | Login is a menu                      |
+| custom, acp                      | `manual`    | A form of their own holds the key    |
 
 - `assisted`: when `opencode auth login` goes quiet on its menu, the terminal
   appears. The sign-in is still checked at the end
-- `manual`: the card shows `manualReason` and a docs link, with no **Connect** and
-  no **Sign in again**
+- `manual`: `manualReason` in one sentence, with no **Sign in**
 - `isApiProvider` reads `PROVIDER_KIND` (`packages/core/src/providers/provider-catalog.ts`),
   which marks openrouter and moonshot `api`. Their Account group shows the OpenCode
   runtime with **Detect** and the keys instead of the connect card
@@ -84,27 +91,30 @@ holds each provider's connect options, not UI code.
 holds the exact commands. If this page and that constant disagree, the constant
 is right.
 
-| Provider                       | Connect                        | Disconnect                | Sign-in check         |
-| ------------------------------ | ------------------------------ | ------------------------- | --------------------- |
-| anthropic                      | `claude auth login --claudeai` | `claude auth logout`      | `claude auth status`  |
-| cursor                         | `cursor-agent login`           | `cursor-agent logout`     | `cursor-agent status` |
-| codex                          | `codex login`                  | `codex logout`            | `codex login status`  |
-| gemini                         | none                           | delete the session folder | session folder        |
-| copilot                        | `copilot login`                | none                      | none                  |
-| opencode, openrouter, moonshot | `opencode auth login`          | `opencode auth logout`    | `opencode auth list`  |
+| Provider                       | Connect                        | Disconnect             | Sign-in check         |
+| ------------------------------ | ------------------------------ | ---------------------- | --------------------- |
+| anthropic                      | `claude auth login --claudeai` | `claude auth logout`   | `claude auth status`  |
+| cursor                         | `cursor-agent login`           | `cursor-agent logout`  | `cursor-agent status` |
+| codex                          | `codex login`                  | `codex logout`         | `codex login status`  |
+| gemini                         | `agy login`                    | `agy logout`           | `agy login --status`  |
+| copilot                        | `copilot login`                | none                   | none                  |
+| opencode, openrouter, moonshot | `opencode auth login`          | `opencode auth logout` | `opencode auth list`  |
 
-The same constant holds the install and `update` commands: an npm install for
-claude, codex, copilot and the opencode family (`@latest` to update, but
-`claude update` for claude), and the vendors' `curl` installers for cursor and
-gemini. A
-provider without an update command runs its install again, which is how the
-cursor and gemini installers update. The gemini logout is
-`rm -rf ~/.gemini/antigravity-cli`.
+The same constant holds the install and `update` commands, each with the official page it
+was read on (`installSourceUrl`). On a Mac and on Linux every install is the vendor's own
+script, so none needs Node. OpenCode is pinned to a version 1. The Codex script ends with a
+question, so it runs with `CODEX_NON_INTERACTIVE=1`. Gemini updates with `agy update`,
+because its script stops when `agy` is already there.
 
-An `npm install -g` runs through `shell_command` in `provider_commands.rs`. When
-it fails and `npm ping` cannot reach the configured registry, it retries once with
-`--registry=https://registry.npmjs.org/` and says so; the npm settings are never
-written. A failed Claude install also prints the official installer line.
+`lifecycle_command` in `provider_commands.rs` picks an update by the way the tool came:
+when the binary's link ends inside a `node_modules`, the npm row runs, else the vendor's.
+`claude update` knows by itself. The command that ran comes back to the window, which
+shows that one.
+
+`as_script` makes a piped installer fail when the download fails (`pipefail`), so an
+install with no network never reads as done. It also retries an `npm install -g` once on
+`https://registry.npmjs.org/` when the configured registry can't be reached, and says so;
+the npm settings are never written.
 
 ### Update results
 
@@ -134,7 +144,7 @@ the child, so a timed-out check never leaves a `<defunct>` process.
 - A non-zero exit on `--version` sets `ProviderStatus.error` to the CLI's last
   non-empty line (stderr first, then stdout, trimmed, 160 characters at most) plus
   `(exited with code N)`, or only `exited with code N` (`exit_failure_reason` in `providers.rs`).
-  The setup Agents step shows it under Can't start
+  The agent's frame shows it under "doesn't start"
 - Parsers read the exit code and the output together. `claude auth status` and
   `codex login status` exit 1 when signed out, which reads as disconnected.
   Unrecognised output is `unknown`, with a `reason`

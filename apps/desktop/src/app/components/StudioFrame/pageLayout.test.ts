@@ -17,7 +17,6 @@ type PageRoot = {
 const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'board', files: ['features/workspace/components/StageBoard/SessionsHeader.tsx'] },
   { page: 'inbox', files: ['features/inbox/components/InboxStudio/index.tsx'] },
-  { page: 'yourList', files: ['features/capture/components/YourListPage/index.tsx'] },
   {
     page: 'calendarMeeting',
     files: [
@@ -122,7 +121,6 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   storage: 'column',
   mail: 'column',
   calendar: 'full',
-  yourList: 'column',
   calendarMeeting: 'column',
   workspace: 'column',
   connections: 'column',
@@ -175,14 +173,12 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   mail: 'rows',
   calendar: 'rows',
   workspace: 'rows',
-  yourList: 'rows',
   calendarMeeting: 'rows',
 };
 
 const BOARD_SKELETON_PAGES: ReadonlySet<string> = new Set(['board']);
 
 const PAGE_EMPTY_FILES: ReadonlyArray<string> = [
-  'features/workspace/components/StageBoard/BoardEmpty/index.tsx',
   'features/workspace/components/StageBoard/BlockedBoard/index.tsx',
 ];
 
@@ -357,6 +353,17 @@ describe('empty states and skeletons on the page inset', () => {
 
     expect(drifted).toEqual([]);
     expect(board).toMatch(/pending && <BoardSkeleton/);
+  });
+
+  it('keeps the questions of an empty Board and an empty Tasks page at the top left', () => {
+    const files = [
+      'features/workspace/components/StageBoard/BoardEmpty/index.tsx',
+      'features/inbox/components/InboxStudio/TaskToolRows.tsx',
+    ];
+
+    expect(files.filter((file) => /justify-center|mx-auto|text-center/.test(read(file)))).toEqual(
+      [],
+    );
   });
 
   it('puts every page empty state on the page column, at its top left', () => {

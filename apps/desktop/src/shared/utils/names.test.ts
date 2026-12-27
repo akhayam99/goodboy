@@ -40,7 +40,7 @@ describe('names', () => {
     expect(LEVEL_TITLE).toBe(NAMES.initiative);
     expect(ROLE_LABEL).toEqual(NAMES.role);
     expect(LENS_LABEL.workflows).toBe(NAMES.runs);
-    expect(LENS_LABEL.review).toBe(NAMES.review);
+    expect(LENS_LABEL.review).toBe(NAMES.comments);
     expect(LENS_LABEL.plans).toBe(NAMES.artifacts);
     expect(HANDOFF_SECTION_LABEL.goal).toBe(NAMES.goal);
     expect(HANDOFF_SECTION_LABEL.plan).toBe(NAMES.plan);
@@ -152,11 +152,11 @@ describe('names', () => {
 
   it('keeps the old settings row labels as former names', () => {
     expect(
-      [NAMES.commandStatus, NAMES.skipFolders, NAMES.bannerWhenAway, NAMES.linksInSession].map(
-        (name) => [name, formerNamesOf(name)[0]],
-      ),
+      [NAMES.skipFolders, NAMES.bannerWhenAway, NAMES.linksInSession].map((name) => [
+        name,
+        formerNamesOf(name)[0],
+      ]),
     ).toEqual([
-      ['Command status', 'Show if a command passed or failed'],
       ['Skip folders', 'Leave out'],
       ['Banner when away', 'Banner when you are away'],
       ['Links in a session', 'Links'],
@@ -170,10 +170,7 @@ describe('names', () => {
     expect(Object.keys(NAMES)).not.toContain('startSession');
     expect(Object.keys(NAMES)).not.toContain('letAutoTakeIt');
     expect(NAMES.sendToLeadPick).toBe('Send to Lead…');
-    expect([NAMES.startField, NAMES.sendToLeadReadOnly]).toEqual([
-      'Start…',
-      'Send to Lead, read only',
-    ]);
+    expect([NAMES.startField, NAMES.sendToLeadReadOnly]).toEqual(['Start…', 'Give to the Lead']);
     expect(formerNamesOf(NAMES.start)).toEqual(
       expect.arrayContaining([
         'Start a workflow',
@@ -248,8 +245,8 @@ describe('names', () => {
       expect.arrayContaining(['Waiting for you', 'Waits on you', 'Waiting for your OK']),
     );
     expect(formerNamesOf(NAMES.gitRepository)).toEqual(['Dev project']);
-    expect(formerNamesOf(NAMES.unmount)).toEqual(
-      expect.arrayContaining(['Remove from session', 'Detach project']),
+    expect(formerNamesOf(NAMES.removeFromSession)).toEqual(
+      expect.arrayContaining(['Unmount', 'Detach project', 'Detach']),
     );
   });
 

@@ -1,4 +1,5 @@
-// @vitest-environment node
+// @vitest-environment happy-dom
+import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Session, SessionId } from '@goodboy/types';
 import type { SessionNudge } from '../../../../../store/slices/nudges/state';
@@ -51,18 +52,20 @@ const noop = () => {};
 const asyncNoop = async () => undefined;
 
 const keysFor = (overrides: Overrides): ReadonlyArray<string> =>
-  useSuggestionCards({
-    session: session(overrides.workflowRuns ?? []),
-    sessionNudge: overrides.sessionNudge ?? null,
-    rightSizePending: overrides.rightSizePending ?? null,
-    rightSizeSuggestion: overrides.rightSizeSuggestion ?? null,
-    effectiveModel: 'sonnet',
-    onUseSuggested: noop,
-    onKeepCurrent: noop,
-    onChangeModel: noop,
-    dismissSessionNudge: asyncNoop,
-    acceptSessionNudgeHandoff: asyncNoop,
-  }).map((suggestion) => suggestion.key);
+  renderHook(() =>
+    useSuggestionCards({
+      session: session(overrides.workflowRuns ?? []),
+      sessionNudge: overrides.sessionNudge ?? null,
+      rightSizePending: overrides.rightSizePending ?? null,
+      rightSizeSuggestion: overrides.rightSizeSuggestion ?? null,
+      effectiveModel: 'sonnet',
+      onUseSuggested: noop,
+      onKeepCurrent: noop,
+      onChangeModel: noop,
+      dismissSessionNudge: asyncNoop,
+      acceptSessionNudgeHandoff: asyncNoop,
+    }),
+  ).result.current.map((suggestion) => suggestion.key);
 
 const planReady = { kind: 'plan-ready' } as unknown as SessionNudge;
 

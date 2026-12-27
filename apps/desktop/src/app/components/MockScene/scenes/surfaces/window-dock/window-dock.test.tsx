@@ -64,7 +64,7 @@ describe('the window dock scenes', () => {
     expect(useAppStore.getState().drawer).toMatchObject({ kind: 'terminal', sessionId: null });
   });
 
-  it('opens Goodboy on the Board, with no session open', async () => {
+  it('opens Fido on the Board, with no session open', async () => {
     const Scene = WINDOW_DOCK_SCENES['window-dock-board-ask'];
     render(<Scene />);
 

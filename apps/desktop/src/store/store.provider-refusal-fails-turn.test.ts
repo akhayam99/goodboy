@@ -204,6 +204,40 @@ describe('a provider that refuses the model in its stream and then exits cleanly
     );
   });
 
+  it.each([
+    [
+      'the index of a message is 401',
+      'API Error: 400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.401.content.0: image cannot be empty"}}',
+    ],
+    [
+      'an MCP server needs a sign-in',
+      'MCP client for `github` failed to start: handshaking with MCP server failed: Auth required, when send initialize request',
+    ],
+  ])('does not call the provider signed out when %s', async (_name, message) => {
+    storySpies.runTurn.mockImplementation(async function* () {
+      throw new Error(message);
+    });
+    const onSettled = vi.fn();
+
+    await expect(
+      useAppStore.getState().sendTurn({
+        sessionId: session.id,
+        agentId: AGENT_ID,
+        content: 'fix the ledger',
+        onSettled,
+      }),
+    ).rejects.toThrow();
+
+    expect(onSettled).toHaveBeenLastCalledWith(expect.objectContaining({ hasFailed: true }));
+    const [settled] = onSettled.mock.lastCall ?? [];
+    expect(settled).not.toHaveProperty('failureReason');
+    expect(settled).not.toHaveProperty('providerFailure');
+    const errors = (useAppStore.getState().transcripts[AGENT_ID] ?? []).flatMap((event) =>
+      event.kind === 'error' ? [event.message] : [],
+    );
+    expect(errors.at(-1)).toContain(message);
+  });
+
   it('falls back to another model the account has', async () => {
     storySpies.runTurn.mockImplementation((value: unknown) => {
       const args = runArgsOf({ value });

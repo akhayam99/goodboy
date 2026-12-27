@@ -5,6 +5,7 @@ import {
   spawnWorkspaceWindow,
 } from '../../../features/workspace/window';
 import { selectLiveWork } from '../../runtime/live-work/selectLiveWork';
+import { startingAnswers } from '../open-questions/startingAnswers';
 import type { GetFn } from './types';
 
 type OpenWorkspaceTarget = 'auto' | 'new-window';
@@ -21,7 +22,8 @@ export type OpenWorkspaceResult =
   { readonly kind: 'opened' } | { readonly kind: 'needs-confirm'; readonly running: number };
 
 const selectRunningHere = (get: GetFn): number =>
-  selectLiveWork({ state: get() }).liveSessionIds.length;
+  new Set([...selectLiveWork({ state: get() }).liveSessionIds, ...startingAnswers.sessionIds()])
+    .size;
 
 export const openWorkspace = (get: GetFn) => {
   return async ({
@@ -48,6 +50,7 @@ export const openWorkspace = (get: GetFn) => {
       await spawnWorkspaceWindow(id, title);
       return { kind: 'opened' };
     }
+    await get().settleHeldAnswers();
     const running = selectRunningHere(get);
     if (running === 0) {
       await get().switchWorkspaceHere({ id, title });

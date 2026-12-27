@@ -6,7 +6,6 @@ import type { ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
 import type { StorageArtifact, StorageFolder } from '../../../../store/slices/storage/types';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { peekGuideChapter } from '../../../../shared/navigation/guideChapterRequest';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
@@ -20,6 +19,8 @@ const facts = (path: string, overrides: Partial<NonNullable<StorageFolder['facts
   localOnlyCommits: 0,
   changedFiles: 0,
   changedSample: null,
+  ignoredFiles: 0,
+  ignoredSample: null,
   reasons: [],
   verdict: 'safe' as const,
   ...overrides,
@@ -444,24 +445,34 @@ describe('StoragePage', () => {
     });
   });
 
-  it('explains what a worktree is from the right click, in the Guide Words chapter', () => {
-    const navigate = vi.fn();
-    state.navigate = navigate;
-    render(
-      <ObjectMenuProvider>
-        <StoragePage />
-      </ObjectMenuProvider>,
-    );
-    const row = screen.getAllByTestId('storage-folder-row')[0];
+  it('names the ignored files a confirmed removal deletes', () => {
+    const ignored = folder('fx-sandbox', {
+      facts: facts('/repos/ledger-core/.goodboy/worktrees/fx-sandbox', {
+        ignoredFiles: 2,
+        ignoredSample: '.env.local',
+        reasons: ['ignored-files'],
+        verdict: 'dirty',
+      }),
+    });
+    Object.assign(state, { storageFolders: [ignored] });
+    render(<StoragePage />);
+    const row = screen.getByTestId('storage-folder-row');
+    within(row).getByText('2 ignored files only here');
 
-    fireEvent.contextMenu(row!);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'What is a worktree?' }));
+    fireEvent.click(within(row).getByRole('button', { name: 'More actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /Remove anyway/ }));
 
-    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
-    expect(peekGuideChapter()).toBe('words');
+    const confirm = screen.getByRole('group', { name: /2 ignored files will be lost/ });
+    within(confirm).getByText(/^\.env\.local and 1 more are ignored by git/);
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Remove folder' }));
+
+    expect(state.removeStorageFolders).toHaveBeenCalledWith({
+      paths: [ignored.path],
+      mode: 'confirmed',
+    });
   });
 
-  it('keeps a folder for thirty days from the right click', () => {
+  it('has one Keep on the right click, and no lesson in the menu', () => {
     render(
       <ObjectMenuProvider>
         <StoragePage />
@@ -472,9 +483,13 @@ describe('StoragePage', () => {
       .find((candidate) => candidate.getAttribute('data-status') === 'not-tracked');
 
     fireEvent.contextMenu(row!);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Keep for 30 days' }));
+    expect(
+      screen.getAllByRole('menuitem').filter((item) => item.textContent?.startsWith('Keep')),
+    ).toHaveLength(1);
+    expect(screen.queryByRole('menuitem', { name: 'What is a worktree?' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Keep worktree' }));
 
-    expect(state.keepStorageFolder).toHaveBeenCalledWith({ path: untracked.path, days: 30 });
+    expect(state.keepStorageFolder).toHaveBeenCalledWith({ path: untracked.path, days: null });
   });
 
   it('lists artifacts of deleted sessions and says why a row is not suggested', () => {

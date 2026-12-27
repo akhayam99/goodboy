@@ -53,8 +53,8 @@ const sayIfPhraseDropped = (): void => {
 };
 
 const abortListening = (): void => {
+  cancelDictation({ getState: useAppStore.getState, isByPerson: true });
   voiceTalkPort.hold?.abort();
-  cancelDictation({ getState: useAppStore.getState });
   forgetHoldNote();
   useAppStore.getState().voiceForgetHeard();
 };

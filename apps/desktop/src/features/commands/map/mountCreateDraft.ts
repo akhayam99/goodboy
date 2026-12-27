@@ -58,7 +58,12 @@ export const MOUNT_CREATE_DRAFT: AnyVoiceCommand = {
           : await listBranchCommits(view.worktreePath, view.baseBranch ?? null);
       const state = env.getState();
       const tasks = state.sessionExternalTasks[sessionId] ?? [];
-      const prefill = pullRequestPrefillOf({ commits, tasks, branch: view.branch });
+      const prefill = pullRequestPrefillOf({
+        commits,
+        tasks,
+        projectId: view.projectId,
+        branch: view.branch,
+      });
       const created = await state.createPrForSession({
         sessionId,
         mountId: view.id,

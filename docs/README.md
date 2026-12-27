@@ -123,6 +123,7 @@ The recipe column links the steps for the change you are about to make: [recipes
 | changelog      | `apps/desktop/src/features/changelog/**`                              | [release.md](release.md)                                           | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | chat           | `apps/desktop/src/features/chat/**`                                   | [turns.md](turns.md)                                               | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | companion      | `apps/desktop/src/features/companion/**`                              | [companion.md](companion.md)                                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| connect        | `apps/desktop/src/features/connect/**`                                | [navigation/connect-frame.md](navigation/connect-frame.md)         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | connections    | `apps/desktop/src/features/connections/**`                            | [navigation/connections.md](navigation/connections.md)             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | diff           | `apps/desktop/src/features/diff/**`                                   | [navigation/branch-changes.md](navigation/branch-changes.md)       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | explore        | `apps/desktop/src/features/explore/**`                                | [navigation/lens-surfaces.md](navigation/lens-surfaces.md)         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
@@ -200,7 +201,7 @@ The recipe column links the steps for the change you are about to make: [recipes
     [the bug sheet, setup and boot](navigation/setup-and-crash.md) and
     [Connections](navigation/connections.md);
   - session: [the page tabs, head and back button](navigation/session-rail.md),
-    [the Projects and Linked cards](navigation/projects-card.md),
+    [linked tasks and Rebase all](navigation/linked-tasks-and-rebase-all.md),
     [lens surfaces](navigation/lens-surfaces.md),
     [the session tools](navigation/session-tools.md) and
     [the terminal](navigation/terminal.md);
@@ -212,7 +213,7 @@ The recipe column links the steps for the change you are about to make: [recipes
     [Settings](navigation/settings.md);
   - the Branch page: [the page](navigation/branch-page.md),
     [pushing](navigation/branch-push.md),
-    [Conversation](navigation/branch-conversation.md),
+    [Pull request](navigation/branch-conversation.md),
     [Changes](navigation/branch-changes.md),
     [notes in the diff](navigation/diff-notes.md),
     [Comments](navigation/branch-comments.md),

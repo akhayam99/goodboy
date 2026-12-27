@@ -27,14 +27,14 @@ export const unmountFolderAction = ({
   attachMount,
   undoable,
 }: Params): SuggestionActions['primary'] => ({
-  label: NAMES.unmount,
+  label: NAMES.removeFromSession,
   isDisabled: false,
   requiresConfirm: true,
-  failureTitle: `Couldn't unmount ${projectName}`,
+  failureTitle: `Couldn't remove ${projectName} from the session`,
   run: async () => {
     const { mount } = await unmountMount({ sessionId, mountId });
     undoable({
-      message: `Unmounted ${projectName}.`,
+      message: `Removed ${projectName} from the session.`,
       doneMessage: `Mounted ${projectName} again.`,
       undo: async () => {
         try {

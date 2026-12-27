@@ -82,7 +82,7 @@ export const NOTIFICATION_KIND: ObjectKindDefinition<NotificationActionTarget, N
         label: 'Copy text',
         icon: Copy,
         group: 'copy',
-        when: () => true,
+        when: canReport,
         run: ({ facts, env }) => env.copyText({ text: textOf({ facts }) }),
       },
       {

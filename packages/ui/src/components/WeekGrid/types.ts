@@ -30,6 +30,15 @@ export type WeekGridAllDay = {
   readonly ariaLabel: string;
 };
 
+export type WeekGridLine = {
+  readonly key: string;
+  readonly title: string;
+  readonly minute: number;
+  readonly isRepeated?: boolean;
+  readonly tooltip: string;
+  readonly ariaLabel: string;
+};
+
 export type WeekGridDay = {
   readonly key: string;
   readonly label: string;
@@ -39,6 +48,7 @@ export type WeekGridDay = {
   readonly isWeekend: boolean;
   readonly allDay?: ReadonlyArray<WeekGridAllDay>;
   readonly blocks: ReadonlyArray<WeekGridBlock>;
+  readonly lines?: ReadonlyArray<WeekGridLine>;
 };
 
 export type WeekGridMoreRenderParams = {
@@ -54,6 +64,10 @@ export type WeekGridSelectParams = {
 
 export type WeekGridMarksParams = {
   readonly blockKey: string;
+};
+
+export type WeekGridLineParams = {
+  readonly key: string;
 };
 
 export type WeekGridJoinParams = {

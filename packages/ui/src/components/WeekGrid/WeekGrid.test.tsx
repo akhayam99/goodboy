@@ -98,7 +98,7 @@ const STACK_BOX = {
   overlap: 'stack',
   lane: 0,
   lanes: 2,
-  hasMore: true,
+  reservePx: 30,
   isNarrow: false,
 } as const;
 
@@ -334,7 +334,7 @@ describe('WeekGrid', () => {
 
     const item = (key: string): HTMLElement | null =>
       container.querySelector<HTMLElement>(`[data-week-block="${key}"]`);
-    const full = laneBoxOf({ ...STACK_BOX, lanes: 1, hasMore: false });
+    const full = laneBoxOf({ ...STACK_BOX, lanes: 1, reservePx: 0 });
     expect(item('focus')?.style.left).toBe(full.left);
     expect(item('focus')?.style.width).toBe(full.width);
     expect(item('busy')?.style.width).toBe(full.width);
@@ -608,7 +608,7 @@ describe('WeekGrid', () => {
     );
 
     const live = container.querySelector('[data-week-block="live"]');
-    const row = Array.from(live?.querySelectorAll('button > span') ?? []).map(
+    const row = Array.from(live?.querySelectorAll('[data-week-block-label] > span') ?? []).map(
       (node) => node.textContent,
     );
     expect(row).toContain('Harborline sync');

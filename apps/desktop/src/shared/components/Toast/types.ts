@@ -21,10 +21,12 @@ export type ToastItem = {
   readonly title?: string;
   readonly context?: string;
   readonly persist: boolean;
+  readonly durationMs?: number;
   readonly action?: ToastAction;
   readonly secondaryAction?: ToastAction;
   readonly isCalendar: boolean;
   readonly announce?: string;
+  readonly canShowWhole?: boolean;
   readonly onOpen?: () => void;
   readonly calendarAt?: number;
   readonly onDismiss?: () => void;

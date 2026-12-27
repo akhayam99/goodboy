@@ -1,10 +1,11 @@
 import type { Agent, Session, SessionAttentionReason } from '@goodboy/types';
 import type { AppState } from '../../../types';
+import { askedQuestionsOf } from '../../open-questions/held/askedQuestionsOf';
 import { agentHasUnread } from '../../agents/agentHasUnread';
 import { outsideWaitsOf, type OutsideWaits, type OutsideWaitsState } from './outsideWaitsOf';
 
 type AttentionSinceState = Pick<AppState, 'sessionPhaseRuns' | 'agentTurnState'> &
-  Partial<Pick<AppState, 'sessionOpenQuestions'>> &
+  Partial<Pick<AppState, 'sessionOpenQuestions' | 'heldAnswers'>> &
   OutsideWaitsState;
 
 type Params = {
@@ -58,7 +59,7 @@ export const attentionSinceOf = ({
   }
   if (reason === 'open-question') {
     return earliestOf({
-      times: (state.sessionOpenQuestions?.[sessionId] ?? [])
+      times: askedQuestionsOf({ state, sessionId })
         .filter((question) => question.status === 'open')
         .map((question) => msOf({ value: question.createdAt })),
     });

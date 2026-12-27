@@ -29,7 +29,8 @@ export const stateDescription = ({ presentation, subject = null }: DescriptionPa
     subject === null || subject === ''
       ? presentation.label
       : `${subject} ${presentation.label.toLowerCase()}`;
-  return presentation.reason === ''
+  const isSaid = presentation.reason.toLowerCase() === presentation.label.toLowerCase();
+  return presentation.reason === '' || isSaid
     ? head
     : `${head}, ${joinable({ reason: presentation.reason })}`;
 };

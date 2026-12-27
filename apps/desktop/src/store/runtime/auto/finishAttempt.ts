@@ -19,6 +19,7 @@ import {
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
 import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
+import { canSettleEnding } from './close/canSettleEnding';
 import { attemptClosingOf } from './closeNudge/attemptClosingOf';
 import { nudgeToClose } from './closeNudge/nudgeToClose';
 import { tryFailover } from './failover/tryFailover';
@@ -389,6 +390,9 @@ export const finishAttempt = async ({
   ctx,
   ended,
 }: FinishAttemptParams): Promise<FinishAttemptOutcome> => {
+  if (!(await canSettleEnding({ ctx, treeId: ended.treeId }))) {
+    return { kind: 'dropped', reason: 'not_owner' };
+  }
   const tree = await getAutoTree({ db: ctx.db, treeId: ended.treeId });
   const delegation = await getAutoDelegation({ db: ctx.db, delegationId: ended.delegationId });
   const attempt = await getAutoAttempt({ db: ctx.db, attemptId: ended.attemptId });

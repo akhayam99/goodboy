@@ -23,7 +23,7 @@ export const BlockedBoard = ({ entries, title, description }: Props) => {
         action={
           unborn === null ? (
             <Button size="md" variant="secondary" onClick={() => openWorkspacePage()}>
-              Open workspace settings
+              Open Projects
             </Button>
           ) : isCommitting ? null : (
             <Button size="md" onClick={() => setIsCommitting(true)}>

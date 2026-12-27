@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import type { Plan } from '../../../commands/plan';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { useAppStore } from '../../../../store';
+import { keyOwnerOf } from '../../../../shared/keyboard/keyOwnerOf';
 import { isTypingTarget } from '../../../../shared/keyboard/isTypingTarget';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { useCardEscape } from '../useCardEscape';
@@ -39,9 +40,11 @@ export const useAssistantKeys = ({ plan, openChoiceTurnId, ports }: Params): voi
         if (openChoiceTurnId === null || event.isComposing || isTypingTarget(event.target)) {
           return false;
         }
-        void useAppStore
-          .getState()
-          .pickTurnChoice({ turnId: openChoiceTurnId, optionIndex, ports });
+        const state = useAppStore.getState();
+        if (keyOwnerOf({ state }) !== 'fido') {
+          return false;
+        }
+        void state.pickTurnChoice({ turnId: openChoiceTurnId, optionIndex, ports });
         return true;
       },
     [openChoiceTurnId, ports],

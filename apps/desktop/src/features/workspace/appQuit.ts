@@ -67,4 +67,17 @@ export const listenAppQuit = async ({ onAsk, onStop }: ListenParams): Promise<()
   };
 };
 
+type HeldParams = {
+  readonly count: number;
+};
+
+export const tellQuitHeld = async ({ count }: HeldParams): Promise<void> => {
+  if (appPage() === null) {
+    return;
+  }
+  await invokeCommand<void>('app_quit_held', { count }).catch((error: unknown) => {
+    console.warn('[window] the quit was not told about an answer that waits', error);
+  });
+};
+
 export const confirmAppQuit = (): Promise<void> => invokeCommand<void>('app_quit_confirm');

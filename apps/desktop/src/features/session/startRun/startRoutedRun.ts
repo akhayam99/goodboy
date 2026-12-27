@@ -30,7 +30,7 @@ type Params = {
   readonly findings?: string;
   readonly routing?: AgentKindRouting | null;
   readonly level?: AutoLevel | null;
-  readonly guidance?: string | null;
+  readonly guidance?: string | null | undefined;
   readonly attachments?: ReadonlyArray<AttachmentInput>;
   readonly limit?: StartLimit | null;
   readonly sourceThreadIds?: ReadonlyArray<string>;
@@ -46,7 +46,7 @@ export const startRoutedRun = async ({
   findings = '',
   routing = null,
   level = null,
-  guidance = null,
+  guidance,
   attachments = [],
   limit = null,
   sourceThreadIds = [],
@@ -103,7 +103,7 @@ export const startRoutedRun = async ({
       initialPrompt: preset === null ? work : workflowNotesOf({ work, preset }),
       runRoute: route,
       focus: 'agent',
-      ...(guidance !== null && { guidance }),
+      ...(guidance !== undefined && { guidance }),
       ...(limit !== null && { limitUsd: limit.usd }),
       ...(stepLocks.length > 0 && { stepLocks }),
       ...(isFromComments && { sourceKind: COMMENT_RUN, sourceThreadIds: threadIds }),

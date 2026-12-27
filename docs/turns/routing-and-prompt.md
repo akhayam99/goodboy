@@ -44,7 +44,9 @@ the session), so the head names the model the box will use.
 out it adds the context slots, the child routing menu (never for a Lead
 child), the cluster boundary,
 the goal attachments, the prior turns and the verbosity line, then places the
-guards and the kind prompt per provider.
+guards and the kind prompt per provider. A retry carries what the earlier
+attempt had done right after the request
+([failure-and-fallback.md](failure-and-fallback.md#a-retry-of-work-already-started)).
 
 ### The linked Figma frame
 
@@ -89,24 +91,45 @@ disabled (a Full access Cursor turn still calls no MCP tool), and for Codex when
 `codex mcp list` shows an enabled `figma` server. Any other provider has no gate
 and reads nothing.
 
-### History for a provider that keeps none
+### History for a turn that resumes no session
 
-Claude and the opencode family resume the provider's own session when the
-agent's stored session belongs to the same provider. A mount continuation
-never resumes, because it runs in another directory.
+Claude, Copilot and the opencode family resume the provider's own session when
+the agent's stored session belongs to the same provider (`resumeSessionIdOf`,
+read by the prompt and by the spawn). A mount continuation never resumes,
+because it runs in another directory.
 
-Cursor, Codex and Gemini (`shouldReplayHistoryAsText` in `providerFlags.ts`)
-get a block of prior turns (`buildPriorTurnsBlock`), capped at
+`isHistoryReplayed` decides per turn who gets a block of prior turns:
+
+- Cursor, Codex, Gemini and the ACP agents (`shouldReplayHistoryAsText` in
+  `providerFlags.ts`), on every turn. Their block also holds the request being
+  sent.
+- Any other provider, only on a turn with no session to resume: a fallback or a
+  change of model from another provider, also back to one used before, and a
+  mount continuation. Their block stops before the request being sent
+  (`turnsBeforeRequest`), so a first message gets none. It also leaves out the
+  `step_transition` of that request, which the prompt already carries.
+- Never the Lead or a turn Auto delivers (`origin: 'delegation'`) on those other
+  providers: Auto writes what they need into the message
+  ([auto/providers.md](../auto/providers.md#a-provider-that-stops-mid-work)).
+
+The block (`buildPriorTurnsBlock`) is capped at
 `PRIOR_TURNS_BUDGET_TOKENS` (8,000 estimated tokens, `preamble.ts`) and walked
 newest first.
 
 - The first user message is always carried, shortened to a quarter of the
   budget when longer.
 - A newest message that alone is over the budget is carried cut, ending with
-  `[shortened: n characters left out]`.
+  `[shortened: n characters left out]`. A fenced block the cut left open is
+  closed first (`closeOpenFence`), so an untrusted block never swallows the rest.
+  The label of a cut message, or of one that opens with a fence, stands on a line
+  of its own, so the fence still opens.
 - A gap in the middle reads `[n older turns left out]`.
 - It returns `{ text, carried, leftOut, isShortened }`, never an empty block
   with nothing said.
+- The turns come from `fullTranscriptOf`: the transcript in memory when it is
+  whole, else the stored rows joined with the live events not stored yet. A
+  chat never opened since the restart carries its history too. If the stored
+  rows cannot be read, the turn fails before the spawn.
 
 When a turn moves to another provider, or starts a handoff agent, and something
 was left out, `handoffNoticeMessage` adds a note: "Carried over: 6 turns, the
@@ -130,13 +153,13 @@ words, under 2 hits, under 15% hits or a winner less than 1.5 times the
 runner-up gives no name, and the rule then names no language. The Auto prompt and the orchestrator brief name it the
 same way.
 
-The workspace value `session.language` (**Preferred language**, an ISO code, no row for Auto) wins over detection.
+The workspace value `session.language` (**Language** in About you, an ISO code, no row for Auto) wins over detection.
 `resolveSessionLanguage` in `@goodboy/core/language` is the one place that decides: a set language, else the detected
 one, else none. `sessionLanguageTurnRule` and `sessionLanguageRule` render its answer, so the guard, the Auto prompt, the
 title prompts (`titleReplyRulesOf`, checked by `parseGeneratedTitle` against the set language), the Ask system prompt and
 the work brief all read it. `loadPreferredLanguage` reads it for the target workspace of the turn, never the current
 one. The rule never translates the operator's words, code or commit messages. The slot summarizer stays English by
-contract, whatever the language. The Cursor parser holds a half-read "> Auto routed to ..." line
+contract, whatever the language, except its line for the person ([context-updates.md](context-updates.md#the-line-for-the-person)). The Cursor parser holds a half-read "> Auto routed to ..." line
 until it ends and emits it as its own `decision_note`, keeping the text around
 it as it was.
 
@@ -178,8 +201,12 @@ retries and resumes) keeps the role's slots.
 ### Steps and size
 
 - A workflow step's first turn carries its predecessors' handoff summaries and
-  the step prompt. It emits `step_transition`, flagged `degraded` when the
-  inherited handoff was a fallback summary. A fallback rerun does not emit it
+  the step prompt. First means no reply in the whole transcript
+  (`fullTranscriptOf`), not only in the part in memory. A retry leaves out what
+  the stopped attempt wrote, so a step that moves to another provider in its
+  first turn carries the summaries again. It emits
+  `step_transition`, flagged `degraded` when the inherited handoff was a
+  fallback summary. A fallback rerun does not emit it
   again, and the transcript shows one row for a transition repeated with only
   failure notices between.
 - A turn estimated at 85% or more of the model's context window raises a

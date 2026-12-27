@@ -40,7 +40,7 @@ describe('childRoutingRefusal', () => {
       hidden: { codex: MODEL_CATALOGS.codex.map((model) => model.key) },
     });
 
-    expect(message).toContain('Codex: every model is hidden in Settings.');
+    expect(message).toContain('Codex: every model is hidden in Models.');
   });
 
   it('says a provider cannot limit its shell to git commands, for the git job only', () => {

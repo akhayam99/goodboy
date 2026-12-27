@@ -109,11 +109,11 @@ const ROWS: ReadonlyArray<Row> = [
   {
     name: 'an unread reply alone',
     params: { ...base, pr: livePr(), hasUnread: true },
-    before: { stage: 'attention', attention: 'unread-reply', reason: 'Unread reply' },
+    before: { stage: 'attention', attention: 'unread-reply', reason: 'New reply' },
     after: {
       stage: 'attention',
       attention: 'unread-reply',
-      reason: 'Unread reply',
+      reason: 'New reply',
       isRunning: false,
     },
   },
@@ -124,7 +124,7 @@ const ROWS: ReadonlyArray<Row> = [
     after: {
       stage: 'attention',
       attention: 'ci-failed',
-      reason: 'PR #318: checks failing',
+      reason: 'PR #318: checks failed',
       isRunning: false,
     },
   },
@@ -149,12 +149,12 @@ const ROWS: ReadonlyArray<Row> = [
     before: {
       stage: 'attention',
       attention: 'pr-approved',
-      reason: 'PR #318 approved, ready to merge',
+      reason: 'PR #318 is ready to merge',
     },
     after: {
       stage: 'attention',
       attention: 'pr-approved',
-      reason: 'PR #318 approved, ready to merge',
+      reason: 'PR #318 is ready to merge',
       isRunning: false,
     },
   },
@@ -193,7 +193,7 @@ const ROWS: ReadonlyArray<Row> = [
     after: {
       stage: 'attention',
       attention: 'ci-failed',
-      reason: 'PR #318: checks failing',
+      reason: 'PR #318: checks failed',
       isRunning: false,
     },
   },
@@ -266,7 +266,7 @@ const ROWS: ReadonlyArray<Row> = [
     after: {
       stage: 'attention',
       attention: 'ci-failed',
-      reason: 'PR #318: checks failing',
+      reason: 'PR #318: checks failed',
       isRunning: false,
     },
   },
@@ -311,7 +311,7 @@ const ROWS: ReadonlyArray<Row> = [
     after: {
       stage: 'review',
       attention: null,
-      reason: 'PR #318: checks running',
+      reason: 'PR #318: checks run',
       isRunning: false,
     },
   },
@@ -498,7 +498,7 @@ const ROWS: ReadonlyArray<Row> = [
     after: {
       stage: 'attention',
       attention: 'unread-reply',
-      reason: 'Unread reply',
+      reason: 'New reply',
       isRunning: false,
     },
   },

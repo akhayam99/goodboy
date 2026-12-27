@@ -40,7 +40,7 @@ const FEATURE_LIST = [
   'A git worktree for each branch of a task, across several repos',
   'A board that shows which tasks are building, running, in review or need you',
   'A timeline of what ran, what it cost and what was decided',
-  'Nine roles, each workflow step with its own provider, model and effort',
+  'Ten agents for the Lead to pick from, each with one job',
   'Plans, reports and wireframes kept next to the task',
   'GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack in one Tasks list',
   'Review comments resolved as commits, with replies you approve',
@@ -53,7 +53,7 @@ const organization = () => ({
   name: 'Goodboy',
   url: ROOT_URL,
   logo: { '@type': 'ImageObject', url: `${SITE.origin}/favicon-192.png` },
-  sameAs: [SITE.repo, SITE.x],
+  sameAs: [SITE.repo, SITE.x, SITE.linkedin],
 });
 
 const website = () => ({
@@ -81,7 +81,7 @@ const software = () => {
       latest === undefined ? undefined : `${SITE.origin}${SITE.release(latest.version)}`,
     downloadUrl: Object.values(BUILD_ASSET_URLS),
     installUrl: `${SITE.origin}/#install`,
-    image: `${SITE.origin}/og-image.png`,
+    image: `${SITE.origin}/og-image.jpg`,
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     author: PERSON,
     publisher: { '@id': ORGANIZATION_ID },

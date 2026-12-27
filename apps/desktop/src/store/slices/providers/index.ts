@@ -25,7 +25,7 @@ import { createCustomProvidersSlice } from '../customProviders';
 import { createAcpAgentsSlice } from '../acpAgents';
 import type { SliceDeps } from '../../slice-types';
 
-export type { ProviderConnectPhase, ProviderConnectStep } from './types';
+export type { ProviderConnectPhase } from './types';
 
 export const createProvidersSlice = ({ set, get }: SliceDeps) => {
   const writeUnavailableModels = unavailableModelsWriter({ set, get });

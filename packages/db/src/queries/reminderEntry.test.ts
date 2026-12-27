@@ -54,6 +54,7 @@ const TODO: ReminderEntry = {
   repoPath: '/tmp/ledger-core',
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: 20,
 };
 

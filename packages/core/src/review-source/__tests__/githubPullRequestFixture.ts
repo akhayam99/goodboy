@@ -19,6 +19,7 @@ export const PR_VIEW_JSON = {
   updatedAt: '2026-10-06T09:30:00Z',
   mergedAt: null,
   mergeable: 'MERGEABLE',
+  mergeStateStatus: 'BLOCKED',
   reviewDecision: 'REVIEW_REQUIRED',
   autoMergeRequest: null,
   closingIssuesReferences: [
@@ -112,6 +113,14 @@ export const REPO_METHODS_JSON = {
 
 export const COLLABORATORS_TSV = 'kenji-w\thttps://avatars.example/kenji\nomar-t\t\npriya-n\t\n';
 
+const COMMENT_JSON = {
+  id: 11,
+  user: { login: 'omar-t', avatar_url: null },
+  body: 'Does this also cover refunds?',
+  created_at: '2026-10-05T10:00:00Z',
+  html_url: 'https://github.com/harborline/payments-api/pull/318#issuecomment-11',
+};
+
 export const jsonOk = (data: unknown): GhResult => ({
   stdout: JSON.stringify(data),
   stderr: '',
@@ -150,9 +159,15 @@ export const githubRunner = ({
       if (args[0] === 'api' && joined.includes('collaborators')) {
         return textOk(COLLABORATORS_TSV);
       }
+      if (args[0] === 'api' && joined.includes('/issues/318/comments')) {
+        return jsonOk(args.includes('POST') ? { ...COMMENT_JSON, id: 9001 } : [COMMENT_JSON]);
+      }
       if (args[0] === 'pr' && args[1] === 'view') {
         if (joined.includes('closingIssuesReferences')) {
           return jsonOk(PR_VIEW_JSON);
+        }
+        if (joined.endsWith('--json mergeStateStatus')) {
+          return jsonOk({ mergeStateStatus: 'BLOCKED' });
         }
         if (joined.endsWith('--json reviews')) {
           return jsonOk(REVIEWS_JSON);

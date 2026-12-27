@@ -536,6 +536,22 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
     });
   });
 
+  it('tells the child what it had already done when the same turn is sent again', async () => {
+    const { sessionId, agentId } = await childSession({ kind: 'implementer' });
+    stored = delegationOf({ childAgentId: agentId, role: 'implementer' });
+    runTurnSpy.mockImplementationOnce(async function* ({ runId }: { runId: ProviderRunId }) {
+      yield { kind: 'file_edit', runId, path: 'src/ledger.ts', editType: 'modify', at: STORY_NOW };
+      throw new Error('connect ECONNREFUSED 127.0.0.1:443');
+    });
+
+    await operatorTurn({ sessionId, agentId });
+
+    expect(spawns()).toHaveLength(2);
+    expect(String(spawns()[0]?.prompt)).not.toContain('already started');
+    expect(String(lastSpawn()?.prompt)).toContain('## this request was already started');
+    expect(String(lastSpawn()?.prompt)).toContain('- src/ledger.ts');
+  });
+
   it('drops a fallback that would leave the route and lets the turn fail for Auto', async () => {
     const { sessionId, agentId } = await childSession({ kind: 'scout' });
     stored = delegationOf({ childAgentId: agentId, role: 'scout' });

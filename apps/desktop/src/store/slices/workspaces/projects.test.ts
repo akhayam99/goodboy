@@ -70,6 +70,7 @@ import { addWorkspace } from './addWorkspace';
 import { checkReconnectCandidate } from './checkReconnectCandidate';
 import { disconnectWorkspace } from './disconnectWorkspace';
 import { updateWorkspaceProfile } from './updateWorkspaceProfile';
+import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addProject } from '../projects/addProject';
 import { addProjects } from '../projects/addProjects';
 
@@ -135,6 +136,7 @@ const harness = (initial: Record<string, unknown>): Harness => {
     sessions: [],
     terminalSessions: {},
     archivedSessions: {},
+    captureEntries: [],
     workspaceIntegrations: {},
     projectScripts: {},
     workspaceOverrides: {},
@@ -497,10 +499,11 @@ describe('workspace and project slices', () => {
       explainMore: [],
     };
 
-    const result = await updateWorkspaceProfile(
-      store.set,
-      store.get,
-    )({
+    const result = await updateWorkspaceProfile({
+      set: store.set,
+      get: store.get,
+      reads: createLatestOnly(),
+    })({
       workspaceId: WORKSPACE_ID,
       profile,
     });

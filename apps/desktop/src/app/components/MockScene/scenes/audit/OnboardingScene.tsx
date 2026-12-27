@@ -4,27 +4,18 @@ import { ChatView } from '../../../../../features/chat/components/ChatView';
 import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { ShellFrame } from '../shellChrome';
-import {
-  WIZARD_STEPS,
-  type WizardStepId,
-} from '../../../../../features/onboarding/OnboardingWizard/wizardSteps';
-import {
-  OPEN_WIZARD_EVENT,
-  type OpenWizardDetail,
-} from '../../../../../features/onboarding/onboardingSettings';
+import { OPEN_WIZARD_EVENT } from '../../../../../features/onboarding/onboardingSettings';
 import {
   SETTLED_MOTION,
   WIZARD_SCENE_AGENTS,
+  WIZARD_SCENE_CODE,
   WIZARD_SCENE_WORKSPACES,
   seedWizardScene,
   type WizardSceneAgents,
+  type WizardSceneCode,
   type WizardSceneWorkspace,
 } from '../onboarding/wizardSceneSeed';
 import { sampleScoutRuns } from '../onboarding/sampleScoutRuns';
-import { connectDemoTool } from '../onboarding/connectDemoTool';
-import { InstantToolConnectContext } from '../../../../../features/onboarding/OnboardingWizard/instantToolConnectContext';
-import { isDirectedScene } from '../../../../../shared/utils/isDirectedScene';
-import { showDemoNotice } from '../../demo/director/showDemoNotice';
 import { sceneParam } from './sceneParams';
 
 type PickParams<T extends string> = {
@@ -38,34 +29,30 @@ const pickParam = <T extends string>({ key, options, fallback }: PickParams<T>):
   return options.find((option) => option === value) ?? fallback;
 };
 
-const STEPS_BEFORE_A_WORKSPACE: ReadonlySet<WizardStepId> = new Set(['agents', 'workspace']);
+const FIRST_TASK_STEP = 'first-session';
 
-type SceneSetup = {
-  readonly step: WizardStepId;
-  readonly agents: WizardSceneAgents;
-  readonly ws: WizardSceneWorkspace;
-  readonly hasGithub: boolean;
+const readSetup = () => {
+  const isFirstTask = sceneParam({ key: 'step' }) === FIRST_TASK_STEP;
+  return {
+    agents: pickParam<WizardSceneAgents>({
+      key: 'agents',
+      options: WIZARD_SCENE_AGENTS,
+      fallback: 'ready',
+    }),
+    ws: pickParam<WizardSceneWorkspace>({
+      key: 'ws',
+      options: WIZARD_SCENE_WORKSPACES,
+      fallback: isFirstTask ? 'repo' : 'none',
+    }),
+    code: pickParam<WizardSceneCode>({
+      key: 'code',
+      options: WIZARD_SCENE_CODE,
+      fallback: 'found',
+    }),
+    hasLinear: isFirstTask,
+    hasGithub: sceneParam({ key: 'github' }) !== 'none',
+  };
 };
-
-const readSetup = (): SceneSetup => {
-  const step = pickParam<WizardStepId>({ key: 'step', options: WIZARD_STEPS, fallback: 'agents' });
-  const agents = pickParam<WizardSceneAgents>({
-    key: 'agents',
-    options: WIZARD_SCENE_AGENTS,
-    fallback: 'ready',
-  });
-  const ws = pickParam<WizardSceneWorkspace>({
-    key: 'ws',
-    options: WIZARD_SCENE_WORKSPACES,
-    fallback: STEPS_BEFORE_A_WORKSPACE.has(step) ? 'none' : 'repo',
-  });
-  return { step, agents, ws, hasGithub: sceneParam({ key: 'github' }) !== 'none' };
-};
-
-const REOPEN_NOTICE = 'Setup stays open in the demo.';
-const REOPEN_MS = 1200;
-const WATCH_MS = 200;
-const PICK_POLL_MS = 80;
 
 export const OnboardingScene = () => {
   const [setup] = useState(readSetup);
@@ -73,70 +60,15 @@ export const OnboardingScene = () => {
   const session = useAppStore((state) => sessionById(state.sessions, state.currentSessionId));
 
   useEffect(() => {
-    const { step, agents, ws, hasGithub } = setup;
-    seedWizardScene({ agents, ws, hasLinear: step === 'first-session', hasGithub });
+    seedWizardScene(setup);
     setIsReady(true);
     return () => sampleScoutRuns.cancel();
   }, [setup]);
 
   useEffect(() => {
-    if (!isReady) {
-      return;
+    if (isReady) {
+      window.dispatchEvent(new CustomEvent(OPEN_WIZARD_EVENT));
     }
-    const detail: OpenWizardDetail = { mode: 'full', step: setup.step };
-    window.dispatchEvent(new CustomEvent(OPEN_WIZARD_EVENT, { detail }));
-  }, [isReady, setup]);
-
-  useEffect(() => {
-    if (!isReady || sceneParam({ key: 'pick' }) !== 'folder') {
-      return;
-    }
-    const timer = window.setInterval(() => {
-      const choose = document.querySelector<HTMLElement>(
-        '[data-step="workspace"] [data-demo-anchor="setup-choose-folder"]',
-      );
-      if (choose === null) {
-        return;
-      }
-      window.clearInterval(timer);
-      choose.click();
-    }, PICK_POLL_MS);
-    return () => window.clearInterval(timer);
-  }, [isReady]);
-
-  useEffect(() => {
-    if (!isReady || !isDirectedScene()) {
-      return;
-    }
-    let wasWizardOpen = false;
-    let closedAt: number | null = Date.now();
-    const timer = window.setInterval(() => {
-      const state = useAppStore.getState();
-      const isWizardOpen = document.querySelector('[aria-label="Goodboy setup"]') !== null;
-      if (isWizardOpen) {
-        wasWizardOpen = true;
-        closedAt = null;
-        return;
-      }
-      if (state.currentSessionId !== null) {
-        return;
-      }
-      if (closedAt === null) {
-        closedAt = Date.now();
-        if (wasWizardOpen) {
-          showDemoNotice({ message: REOPEN_NOTICE });
-        }
-      }
-      if (Date.now() - closedAt < REOPEN_MS) {
-        return;
-      }
-      wasWizardOpen = false;
-      closedAt = Date.now();
-      const step: WizardStepId = state.workspaces.length > 0 ? 'first-session' : 'agents';
-      const detail: OpenWizardDetail = { mode: 'full', step };
-      window.dispatchEvent(new CustomEvent(OPEN_WIZARD_EVENT, { detail }));
-    }, WATCH_MS);
-    return () => window.clearInterval(timer);
   }, [isReady]);
 
   if (!isReady) {
@@ -148,9 +80,7 @@ export const OnboardingScene = () => {
       {session === undefined ? null : (
         <ShellFrame session={session} main={<ChatView session={session} />} />
       )}
-      <InstantToolConnectContext.Provider value={connectDemoTool}>
-        <OnboardingWizard />
-      </InstantToolConnectContext.Provider>
+      <OnboardingWizard />
     </main>
   );
 };

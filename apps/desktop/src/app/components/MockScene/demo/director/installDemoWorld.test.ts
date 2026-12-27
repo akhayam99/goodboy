@@ -21,11 +21,19 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { parseAutoLevelSetting } from '../../../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { createSimulatedSend } from './createSimulatedSend';
 import { createReplyRuns } from './createReplyRuns';
+import { createDemoSettingsTable } from './demoSettingsTable';
 import { installDemoWorld } from './installDemoWorld';
+
+type DemoStatement = {
+  readonly sql: string;
+  readonly params: ReadonlyArray<unknown>;
+};
 
 let store: StoryStore;
 
@@ -223,5 +231,28 @@ describe('artifact runs in the demo', () => {
       'valid',
     );
     expect(store.getState().agentTurnState[agentId]?.kind).toBe('idle');
+  });
+
+  it('keeps the level a visitor picks, and makes it the default when asked', async () => {
+    installDemoWorld({ store });
+    const table = createDemoSettingsTable();
+    stubStoryInvoke({
+      db_execute: (statement: DemoStatement) => table.execute(statement),
+      db_select: (statement: DemoStatement) => table.select(statement) ?? [],
+    });
+    const levels = () =>
+      parseAutoLevelSetting({
+        raw: store.getState().workspaceValues[session.workspaceId]?.['auto.level'] ?? null,
+      });
+
+    await store.getState().changeAutoLevel({
+      workspaceId: session.workspaceId,
+      sessionId: session.id,
+      level: 2,
+    });
+    expect(levels()).toEqual({ defaultLevel: null, sessions: { [session.id]: 2 } });
+
+    await store.getState().changeStopsLevel({ workspaceId: session.workspaceId, level: 2 });
+    expect(levels()).toEqual({ defaultLevel: 2, sessions: { [session.id]: 2 } });
   });
 });

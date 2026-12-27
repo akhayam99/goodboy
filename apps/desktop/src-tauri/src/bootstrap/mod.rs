@@ -2,6 +2,8 @@ mod clear;
 mod lock;
 mod snapshot;
 
+pub(crate) use snapshot::hash_paths;
+
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};

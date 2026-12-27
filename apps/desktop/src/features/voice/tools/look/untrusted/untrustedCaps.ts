@@ -3,7 +3,7 @@ export const UNTRUSTED_CAPS = {
   terminalLines: 60,
   transcriptLines: 40,
   lineChars: 300,
-  linesChars: 8000,
+  linesChars: 2500,
   pageChars: 4000,
   diffChars: 6000,
   diffFiles: 40,

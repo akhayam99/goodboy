@@ -42,6 +42,8 @@ export const ProviderPolicyRow = ({
 }: Props) => {
   const name = PROVIDER_LABEL[row.id];
   const stateLabel = row.isNew ? 'New, not used' : POLICY_STATE_LABEL[row.state];
+  const isPlaced = !row.isNew && row.state !== 'off';
+  const rowLine = isPlaced ? (status.usage ?? "Doesn't share usage") : status.text;
   return (
     <li
       tabIndex={0}
@@ -51,7 +53,7 @@ export const ProviderPolicyRow = ({
       onKeyDown={onKeyDown}
       className={cn('flex flex-col rounded-md', FOCUS_RING, isDragging && 'opacity-50')}
     >
-      <div className="flex min-w-0 items-center gap-2 px-1 py-2">
+      <div className="flex min-w-0 items-center gap-2 py-1">
         <Tooltip content={`Drag to reorder ${name}`}>
           <button
             type="button"
@@ -86,14 +88,11 @@ export const ProviderPolicyRow = ({
             ) : null}
           </span>
           <span className="w-full text-meta text-muted-foreground">
-            {status.text}
+            {rowLine}
             {status.limit === null ? null : (
               <span className={tintClasses('warning').text}> · {status.limit}</span>
             )}
           </span>
-          {status.usage === null ? null : (
-            <span className="w-full text-meta text-faint-foreground">{status.usage}</span>
-          )}
         </button>
         {row.isNew ? (
           <Button size="sm" variant="secondary" onClick={() => onState('on')}>

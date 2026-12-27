@@ -10,7 +10,9 @@ type PageKey =
   | { readonly kind: 'confirm'; readonly stepIndex: number }
   | { readonly kind: 'pick'; readonly stepIndex: number; readonly candidateIndex: number };
 
-const ACTIVE_SELECTOR = 'button, a, [role="option"], [role="menuitem"]';
+const ACTIVE_SELECTOR = 'button, a, [role="button"], [role="option"], [role="menuitem"]';
+
+const ANSWER_OF_A_CARD = '[data-choice-row], [data-answer]';
 
 export const pageKeyOf = ({ event, plan }: Params): PageKey | null => {
   if (plan === null || plan.status !== 'needs' || event.isComposing) {
@@ -29,7 +31,9 @@ export const pageKeyOf = ({ event, plan }: Params): PageKey | null => {
   }
   if (pending.kind === 'confirm') {
     const isOnControl =
-      event.target instanceof Element && event.target.closest(ACTIVE_SELECTOR) !== null;
+      event.target instanceof Element &&
+      event.target.closest(ACTIVE_SELECTOR) !== null &&
+      event.target.closest(ANSWER_OF_A_CARD) === null;
     return event.key === 'Enter' && !isOnControl
       ? { kind: 'confirm', stepIndex: step.index }
       : null;

@@ -84,6 +84,6 @@ describe('useNoteFixes', () => {
     });
 
     expect(result.current).toBe(before);
-    expect(result.current.find((fix) => fix.note.id === NOTE_IDS.working)?.isLocked).toBe(true);
+    expect(result.current.find((fix) => fix.note.id === NOTE_IDS.working)?.work).not.toBeNull();
   });
 });

@@ -821,7 +821,7 @@ describe('one agent per branch, whichever door starts it', () => {
 
     expect(result.current.blockedReason).toBe(ANALYZING);
     await act(async () => {
-      await result.current.start('apply');
+      await result.current.start();
     });
 
     expect(result.current.error).toBe(ANALYZING);

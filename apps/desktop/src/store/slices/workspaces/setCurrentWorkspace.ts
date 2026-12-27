@@ -12,6 +12,7 @@ import { formatError } from '@goodboy/ui';
 import {
   listExternalTasksForWorkspace,
   listProjectsForWorkspace,
+  listSessionBranchMarks,
   listSessionsForWorkspace,
   listWorktreesForSessions,
   setSetting as dbSetSetting,
@@ -21,7 +22,7 @@ import {
   updateSessionActiveProject,
   updateSessionWriteDestination,
 } from '@goodboy/db';
-import type { SessionWorktree } from '@goodboy/db';
+import type { SessionBranchMark, SessionWorktree } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { listLiveRunIds } from '../../../features/chat/turn';
 import { isMainWindow } from '../../../features/workspace/window';
@@ -64,6 +65,7 @@ import { sessionAfterHydration } from './sessionAfterHydration';
 import { verifiedMountsPatchOf } from './verifiedMountsPatchOf';
 import { attachedWorkflowsOf } from './attachedWorkflowsOf';
 import { boardPaintNav } from './boardPaintNav';
+import { unplacedSessionsOf } from './unplacedSessionsOf';
 import { workspaceDetailPatchOf, type WorkspaceDetail } from './workspaceDetailPatchOf';
 import { workspaceFactsPatchOf } from './workspaceFactsPatchOf';
 import type { GetFn, SetFn } from './types';
@@ -287,7 +289,10 @@ const openWorkspaceDetail = async ({
     detail = await loadWorkspaceDetail({ get, id, source, isCurrent, launch });
   } catch (error) {
     if (isCurrent()) {
-      set({ workspaceDetailError: { workspaceId: id, message: formatError(error) } });
+      set({
+        workspaceDetailError: { workspaceId: id, message: formatError(error) },
+        unplacedSessions: new Map(),
+      });
     }
     return;
   }
@@ -302,6 +307,7 @@ const openWorkspaceDetail = async ({
   set((state) => ({
     ...workspaceDetailPatchOf({ state, baseline, id, detail }),
     workspaceDetailError: null,
+    unplacedSessions: new Map(),
   }));
   for (const runs of Object.values(detail.sessionPhaseRuns)) {
     for (const agent of runs) {
@@ -338,6 +344,7 @@ type BoardSnapshot = {
   readonly liveRunIds: ReadonlySet<string>;
   readonly sessions: ReadonlyArray<Session>;
   readonly launchAgents: LaunchAgents;
+  readonly branchMarks: ReadonlyArray<SessionBranchMark> | null;
   readonly kindOverridesFromDb: Record<string, AgentKind>;
   readonly facts: WorkspaceFacts | null;
   readonly factsError: string | null;
@@ -387,7 +394,13 @@ const loadBoardSnapshot = async ({
     now: recoveryNow,
   });
   const sessionIds = sessions.map((s) => s.id);
-  const launchAgents = await loadLaunchAgents({ sessionIds });
+  const [launchAgents, branchMarks] = await Promise.all([
+    loadLaunchAgents({ sessionIds }),
+    listSessionBranchMarks({ db: tauriDatabase, sessionIds }).catch((error: unknown) => {
+      console.error('read which sessions have a pull request failed', error);
+      return null;
+    }),
+  ]);
   const kindOverridesFromDb = kindOverridesOf({ launchAgents });
   const factsRead = await loadWorkspaceFacts({
     db: tauriDatabase,
@@ -406,6 +419,7 @@ const loadBoardSnapshot = async ({
     liveRunIds,
     sessions,
     launchAgents,
+    branchMarks,
     kindOverridesFromDb,
     ...factsRead,
   };
@@ -439,6 +453,12 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
     const claimed = latest.claim({ key: SWITCH_KEY });
     switchEpoch.value += 1;
     const isOpeningAnother = id != null && id !== get().currentWorkspaceId;
+    if (get().heldAnswers.length > 0 && (isOpeningAnother || id == null)) {
+      await get().settleHeldAnswers();
+      if (!claimed.isCurrent()) {
+        return;
+      }
+    }
     const isSwitchShown =
       get().switchingToWorkspaceId !== null || get().workspaceSwitchError !== null;
     if (isOpeningAnother || isSwitchShown) {
@@ -506,6 +526,12 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
         agentKindOverride: { ...state.agentKindOverride, ...kindOverridesFromDb },
         ...(facts === null ? {} : workspaceFactsPatchOf({ state, facts, now: Date.now() })),
         workspaceFactsError: board.factsError,
+        unplacedSessions: unplacedSessionsOf({
+          sessions,
+          agentsBySession: launchAgents.agentsBySession,
+          openQuestions: facts?.sessionOpenQuestions ?? {},
+          branchMarks: board.branchMarks,
+        }),
         boardReady: true,
       }));
       console.log(

@@ -38,6 +38,7 @@ type Params = {
   readonly checks: ReadonlyArray<PrCheckRun> | null;
   readonly checksUnreadReason: string | null;
   readonly work?: BranchWorkCounts | null;
+  readonly newComments?: number;
 };
 
 type EntryParams = {
@@ -87,6 +88,20 @@ const commentsFactOf = ({ commentsNeedYou, commentsOpen }: CommentsParams): Bran
 
 const NO_FACT: BranchTabFact = { text: null, tone: null, tooltip: null, diff: null, count: null };
 
+type ConversationParams = {
+  readonly newComments: number;
+};
+
+const conversationFactOf = ({ newComments }: ConversationParams): BranchTabFact =>
+  newComments === 0
+    ? NO_FACT
+    : {
+        ...NO_FACT,
+        text: countSlotText({ count: newComments }),
+        tooltip: countNoun({ count: newComments, one: 'new comment' }),
+        count: newComments,
+      };
+
 type WorkParams = {
   readonly work: BranchWorkCounts | null;
 };
@@ -123,6 +138,7 @@ export const branchTabFactsOf = ({
   checks,
   checksUnreadReason,
   work = null,
+  newComments = 0,
 }: Params): BranchTabFacts => {
   const entries = worktreeEntryFactsOf({
     pullRequestState,
@@ -135,7 +151,7 @@ export const branchTabFactsOf = ({
     checksUnreadReason,
   });
   return {
-    pr: tabFactOf({ entry: entries.pr }),
+    pr: conversationFactOf({ newComments }),
     comments: commentsFactOf({ commentsNeedYou, commentsOpen }),
     files: tabFactOf({ entry: entries.files, count: files }),
     commits: tabFactOf({ entry: entries.commits, count: commits }),

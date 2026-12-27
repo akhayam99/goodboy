@@ -1,5 +1,6 @@
 import type { CarryOutcome } from './carryOutcome';
 import type { RangeCommit } from './rangeCommit';
+import type { SplitCandidate } from './splitCandidate';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { IntegrateCandidateParams, IntegratedWorktreeCandidate } from './integrateTypes';
 import type {
@@ -68,11 +69,6 @@ type SplitCandidatesParams = {
   readonly stack?: boolean;
 };
 
-export type SplitCandidate = {
-  readonly candidateId: string;
-  readonly sha: string | null;
-};
-
 export const splitWorktreeCandidates = async (
   args: SplitCandidatesParams,
 ): Promise<ReadonlyArray<SplitCandidate>> =>
@@ -105,17 +101,12 @@ export type WorktreeWriterParams = {
   readonly holder: string;
 };
 
-const freeLease = ({ path }: { readonly path: string }): WorktreeWriterLease => ({
-  path,
-  holder: null,
-  token: null,
-  runId: null,
-  isGranted: false,
-  hasExited: false,
-  waiting: [],
-});
+type LeaseParams = {
+  readonly path: string;
+  readonly holder?: string | null;
+};
 
-const deniedLease = ({ path, holder }: WorktreeWriterParams): WorktreeWriterLease => ({
+const ungrantedLease = ({ path, holder = null }: LeaseParams): WorktreeWriterLease => ({
   path,
   holder,
   token: null,
@@ -132,16 +123,22 @@ const tokenKey = ({ path, holder }: WorktreeWriterParams): string => `${path}\x0
 export const holdsWorktreeWriter = ({ path, holder }: WorktreeWriterParams): boolean =>
   grantedTokens.has(tokenKey({ path, holder }));
 
+type AcquireWriterParams = WorktreeWriterParams & {
+  readonly isInLine?: boolean;
+};
+
 export const acquireWorktreeWriter = async ({
   path,
   holder,
-}: WorktreeWriterParams): Promise<WorktreeWriterLease> => {
+  isInLine = false,
+}: AcquireWriterParams): Promise<WorktreeWriterLease> => {
   const key = tokenKey({ path, holder });
   const lease = await invokeCommand<WorktreeWriterLease>('worktree_writer_acquire', {
     path,
     holder,
     token: grantedTokens.get(key) ?? null,
-  }).catch(() => deniedLease({ path, holder }));
+    ...(isInLine && { isInLine }),
+  }).catch(() => ungrantedLease({ path, holder }));
   if (lease.isGranted && lease.token !== null) {
     grantedTokens.set(key, lease.token);
   } else {
@@ -157,14 +154,14 @@ export const releaseWorktreeWriter = async ({
   const key = tokenKey({ path, holder });
   const token = grantedTokens.get(key);
   if (token === undefined) {
-    return freeLease({ path });
+    return ungrantedLease({ path });
   }
   grantedTokens.delete(key);
   return invokeCommand<WorktreeWriterLease>('worktree_writer_release', {
     path,
     holder,
     token,
-  }).catch(() => freeLease({ path }));
+  }).catch(() => ungrantedLease({ path }));
 };
 
 export const cancelWorktreeWriter = async ({
@@ -173,7 +170,7 @@ export const cancelWorktreeWriter = async ({
 }: WorktreeWriterParams): Promise<WorktreeWriterLease> => {
   grantedTokens.delete(tokenKey({ path, holder }));
   return invokeCommand<WorktreeWriterLease>('worktree_writer_cancel', { path, holder }).catch(() =>
-    freeLease({ path }),
+    ungrantedLease({ path }),
   );
 };
 
@@ -183,7 +180,7 @@ export const abandonWorktreeWriter = async ({
 }: WorktreeWriterParams): Promise<WorktreeWriterLease> => {
   grantedTokens.delete(tokenKey({ path, holder }));
   return invokeCommand<WorktreeWriterLease>('worktree_writer_abandon', { path, holder }).catch(() =>
-    freeLease({ path }),
+    ungrantedLease({ path }),
   );
 };
 
@@ -227,7 +224,7 @@ export const worktreeWriterStatus = async ({
   readonly path: string;
 }): Promise<WorktreeWriterLease> => {
   return invokeCommand<WorktreeWriterLease>('worktree_writer_status', { path }).catch(() =>
-    freeLease({ path }),
+    ungrantedLease({ path }),
   );
 };
 
@@ -475,6 +472,8 @@ export type WorktreeFolderFacts = {
   readonly localOnlyCommits: number | null;
   readonly changedFiles: number;
   readonly changedSample: string | null;
+  readonly ignoredFiles: number;
+  readonly ignoredSample: string | null;
   readonly reasons: ReadonlyArray<WorktreeRemovalReason>;
   readonly verdict: WorktreeFolderVerdict;
 };

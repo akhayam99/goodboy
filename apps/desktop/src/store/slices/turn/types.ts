@@ -81,6 +81,7 @@ export type SendTurnInput = Readonly<{
     provider: ProviderId;
     model: string;
     attachmentRefs: ReadonlyArray<MessageAttachment>;
+    isSessionLost?: boolean;
   }>;
 }>;
 
@@ -102,6 +103,7 @@ export type TurnLease = {
 
 export type TurnProgress = {
   hasSpawned: boolean;
+  hasCalledTool: boolean;
   assistantText: string;
   providerThreadId: string | null;
   receivedProviderError: boolean;

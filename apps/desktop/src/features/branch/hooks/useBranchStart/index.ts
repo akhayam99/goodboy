@@ -28,7 +28,6 @@ export const useBranchStart = ({ sessionId, mountId, mountPath, status }: Params
   const configuredBase = useAppStore((state) =>
     selectMountBaseBranch({ state, sessionId, path: mountPath }),
   );
-  const baseBranch = configuredBase ?? 'main';
   const conflictFiles = useAppStore((state) => {
     const conflict = rebaseConflictOf({
       run: mountId === null ? null : state.historyRuns[mountId],
@@ -48,9 +47,9 @@ export const useBranchStart = ({ sessionId, mountId, mountPath, status }: Params
     const files = isDone ? NO_FILES : (conflictFiles ?? NO_FILES);
     return {
       step,
-      line: branchStartLineOf({ step, baseBranch, localCheck, now }),
+      line: branchStartLineOf({ step, localCheck, now }),
       conflictFiles: files,
       configuredBase,
     };
-  }, [baseBranch, configuredBase, conflictFiles, hasConflictStop, isDone, localCheck, now, status]);
+  }, [configuredBase, conflictFiles, hasConflictStop, isDone, localCheck, now, status]);
 };

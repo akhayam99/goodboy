@@ -8,10 +8,10 @@ Turn review comments into commits without writing the fixes yourself. Check the 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Review tab of the Branch page for PR #318 with Open 8 and Resolved 1, the Fixing 4 of 4 chip and the Answer button, and the comments grouped as Needs you 5, Working and Done, each with its state at the right">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Comments tab of pull request #318, 8 open and 1 resolved, grouped as Needs you, Working and Done, each with its state">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Bulk actions
 
@@ -25,7 +25,7 @@ Handle many comments at once.
 
 The Review section lists pull request comments and your own notes together. Each row is a button that shows the author and age, then `path:line`, then the comment. A **Draft** chip and the source switch show only while the list mixes notes and host threads.
 
-The Open and Resolved switch shows a count on each side, and its Open count is the one the Review tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
+The Open and Resolved switch shows a count on each side, and its Open count is the one the Comments tab shows. A bot comment shows as its first plain line, without headings, HTML comments, severity badges or boilerplate.
 
 One header button follows the state: **Fix N threads**, **Apply N fixes**, **Push N commits**, **Request review** or, on GitHub, **Ask omar-t again**. A line at the end of the list counts unpushed commits.
 
@@ -71,10 +71,10 @@ To give an open Lead on the same branch one more open comment, pick **Send to Le
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-comment-states-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-comment-states-light.webp" width="532" alt="The comment list of the Branch page grouped as Needs you 6, Working, Done and Left open on GitHub, each row with its author, age, file and line, and its state at the right: Question, Push failed, Fix ready or Open">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-comment-states-light.webp" width="656" alt="The comment list of the Branch page grouped as Needs you 6, Working, Done and Left open on GitHub, each row with its author, age, file and line, and its state at the right: Question, Push failed, Fix ready or Open">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Run from a comment
 
@@ -122,7 +122,7 @@ Point at an open comment for **Fix** to fix that comment alone. The result lands
 
 A ready fix reads **Fix ready · Fixed in 90b1d57** with **Review**. It opens the result under the row: what the agent answered, the change, then **Apply**, **Reply** and **Discard**. A change of up to 40 lines shows whole. A larger one lists its files with their counts, and a click opens one.
 
-- **Apply** accepts that fix only, and the row reads **Applied, not pushed**. The undo bar under the list takes back the fix of a pull request comment, as after a bulk apply. A note's fix lands in your files and has no Undo.
+- **Apply** accepts that fix only, and the row reads **Applied, not pushed**. The undo bar under the list takes back the fix of a pull request comment, as after a bulk apply. A note's fix has **Undo** on its line in **Changes**.
 - **Reply** sends your words back to the same agent.
 - **Discard** throws the fix away. Nothing is applied and no reply is posted, and the comment is open again with **Fix**.
 
@@ -187,10 +187,10 @@ If the worktree has no dependencies installed or reads them from another folder,
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Review tab of the Branch page with the Push confirm open above its header: Push 2 commits to hl/fix-duplicate-credit?, 1 fix in 1 new commit, 1 reply, 1 thread resolved on GitHub, the two commits, 1 comment needs you first, with Cancel and Push buttons, next to the comment the fix answers">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The question before a push: 2 commits, 1 fix, 1 reply and 1 resolved thread, Cancel and Push, next to the comment the fix answers">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Replies in your voice
 
@@ -206,7 +206,7 @@ Tidy the fix commits before reviewers see them, in the **Commits** section. You 
 
 ### Notes before a pull request
 
-Review your own diff before anyone else does. Leave notes on lines or whole files in the **Changes** section. Each file header has **Viewed**, **Comment** and one menu to open the file in your editor, copy the path or show the whole file in a drawer. Hover the path for a card with the file name, its status, its folder and, for a rename, where it came from.
+Review your own diff before anyone else does. Leave notes on lines or whole files in the **Changes** section. Each file header has **Viewed** and one menu to open the file in your editor at the line you see, show the whole file, comment on the file or copy its path. Hover the path for a card with the file name, its status, its folder and, for a rename, where it came from.
 
 Then hand the open notes to an agent with **Fix comments**, or move one into your GitHub review with **Post to GitHub**. Notes stay on their branch, and notes with no branch wait on the Session overview.
 
@@ -216,8 +216,9 @@ Every comment box here, in Write review and in the resolve flow is the same fiel
 
 A fix for a note starts on your working tree as it is, uncommitted and untracked files included. The agent is told the note is yours and local, and it never fetches or pushes.
 
-- The proposed change holds only what the agent changed, and Apply lands it uncommitted on top of your work.
-- The note then reads **Applied** and keeps the agent's answer and the change. It names no commit, because the fix is in your files, not on the branch.
+- The proposed change holds only what the agent changed, and Apply lands it on top of your work. With nothing open in the folder it becomes a commit. Else it stays uncommitted and reads **Applied, not committed**.
+- **Undo** on the line takes the fix out again and opens the comment. Once you changed the same lines, committed them or pushed them, it says so and changes nothing.
+- The note then reads **Applied** and keeps the agent's answer and the change. It names no commit, while the fix is in your files and not on the branch.
 - When the branch moved while the agent worked, Apply still lands the fix if it fits.
 - When it doesn't fit, the note stays open. The row says the fix is ready but couldn't be applied, because the branch moved or because lines of yours changed, with **Apply again**.
 - A run that carries a note and pull request comments lands in your working tree as one. Every comment of it reads the same line and posts no reply until you commit.
@@ -226,59 +227,65 @@ A fix for a note starts on your working tree as it is, uncommitted and untracked
 - Skip leaves your work as it was.
 - A proposed change that misses the commented code says so in one line.
 
-Notes take one fix at a time. While a fix waits for review on the branch, a note fix doesn't start, and while a note fix waits there, no other fix starts. The comment says **Apply or skip the ready fix first**, with both buttons, and the waiting fix starts once you choose. **Reply** on a note whose fix is ready sends the same agent back with your words. Its fix is let go once the agent has started, and stays if it doesn't.
+Notes take one fix at a time. While a fix waits for review on the branch, a note fix doesn't start, and while a note fix waits there, no other fix starts. The waiting comment says **Goes next, after you decide on the fix before it**, with a link to that fix. It starts by itself after **Apply** and after **Discard**. **Reply** on a note whose fix is ready sends the same agent back with your words. Its fix is let go once the agent has started, and stays if it doesn't.
 
 ### Pull request on the Branch page
 
-Click a branch under **Projects** in a session, and the Branch page opens on **Conversation**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
+Click a branch under **Projects** in a session, and the Branch page opens on **Pull request**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
 
 #### Tabs
 
-The tabs under the title are **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**. Each tab shows its count in gray, and uses color only for what needs you, such as the comments that need you and the checks that fail.
+The tabs under the title are **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**. Each tab shows its count, with added lines in green and removed lines in red. Color also marks what needs you, such as the comments that need you and the checks that fail.
 
 A branch row on the Overview opens the tab its state names:
 
 - A failing or running check opens **Checks**.
-- Requested changes open **Review**.
+- Requested changes open **Comments**.
 - A conflict, a rebase or commits not pushed open **Commits**.
-- Anything else opens **Conversation**, and so do Search, Activity and Tasks.
+- Anything else opens **Pull request**, and so do Search, Activity and Tasks.
 
-A comment opens on its own branch, whether you come from a notification, Needs you, Next, the session or the Review tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
+A comment opens on its own branch, whether you come from a notification, Needs you, Next, the session or the Comments tab, on GitHub, GitLab and Bitbucket. A sibling branch of the same project never takes its place.
 
 #### Checks tab
 
 On **Checks**, a failing GitHub Actions row shows the end of its log under its name, and **Open on GitHub** opens the rest. The first failing check opens with its log, and a click on the row hides or shows it. A check from another service opens on its host.
 
-#### Conversation tab
+#### Pull request tab
 
-The **Conversation** tab is the pull request. The title shows its state, and the line under it gives the number, the branch, the base, who opened it and when.
+The **Pull request** tab is the pull request. The title shows its state, and the line under it gives the number, the branch, the base, who opened it and when.
 
-A merge box comes first and tells you whether the pull request can merge:
+The line under the title says whether it can merge: **Can't merge yet: 2 comments and 1 check failed**, **Waiting for checks and dana-r**, **Ready to merge**.
 
-- **Not ready to merge**, with the next two steps in the order the header takes them
-- **Waiting for a review**
-- **Ready to merge**, with what the header button does
-- **Draft**
-- **Merged into main**
+A short list comes first and says what is left, in the order of the blue button. The first row is the next step. Each row has its own button, so you can do it from there:
 
-Under it, each thing that holds the merge gets one row, the worst first. Examples are **1 check failing** with the check's name, **Changes requested by omar-t** and **3 commits behind main**. A click opens the place where you fix it: Checks, Review, Changes or Commits. Everything that passes folds into one line you can open. The merge button stays in the header, never in the box.
+- **omar-t asked for changes**, with **Fix**
+- **2 commits are only on this Mac**, with **Push**
+- **main changed the same lines**, with **Resolve**
+- **lint failed**, with **Run again** and **Fix**
+- **omar-t has to look again**, with **Ask again**
 
-Under the box, the description is a card with its author and age. A long description folds behind **Show the full description**, and it also folds after five lines behind **Show all**. It sits in a column of comfortable width beside the reviewers, linked issues and author. You can rename the pull request, edit the description and ask for reviewers there.
+A click on the row itself opens its tab. **Fix** starts an agent at once, and the row shows it with **Stop**. To pick the comments or the model first, open **⋯** and choose **Choose the comments to fix…**.
 
-The activity is one timeline, with each item's age at the right. A person's item shows their face. Every other item shows the same quiet mark as the session logs: red for failing checks, amber for threads that need you and a plain check for passing ones. Pushes by one person in a row fold into one line, such as **nadia-p pushed 5 commits in 2 pushes**. Each review app folds into one row behind the **Bots** filter, beside **All** and **People**.
+What passes stands on one line at the end: **6 checks passed · Approved by kenji-w · Fits on main**. When main moved and your work still fits, there is nothing to do.
 
-A rail beside it holds four sections:
+Under the list, the description is a card with its author and age. A long description folds behind **Show the full description**, and it also folds after five lines behind **Show all**. It sits in a column of comfortable width beside the reviewers and the issues it closes. You can rename the pull request, edit the description and ask for reviewers there.
 
-- **Reviewers** shows each state in words: **Not yet reviewed**, **Asked for changes** or **Approved**. The person you asked first shows their verdict next to the name. On GitHub, **Ask again** beside a person who asked for changes sends them a new request to look, and the header offers the same once nothing is left to fix.
-- **Checks** shows **6 of 7 passed** and a bar.
-- **People** lists the author and the bots. Every bot has its own **Bots** group with one word, such as **1 issue** for the open threads it started.
-- **Linked issues** closes the rail.
+When a GitLab project wants every comment resolved, the line under the title and the list say so, and **Open on GitLab** takes you there.
 
-The tabs hold the rest. **Changes** and **Commits** show their count on the tab, and the same count heads their list.
+**Conversation** is one timeline with what people wrote, in full, on GitHub, GitLab and Bitbucket. Pushes and check results between two comments fold into one line, and each review app keeps one row. A dot marks what is new since your last visit.
+
+Write in the box at the end and press **⌘Enter**. The line under it says where it goes and as who. If the host refuses, your text stays and the button reads **Retry**, and Goodboy never sends it twice. **Reply** answers that person, and **Start a run** hands the comment to an agent, which reads it but takes no orders from it. Text a comment hides shows under it.
+
+Beside it stand two things:
+
+- **Reviewers** shows each state in words: **Asked**, **Asked for changes** or **Approved**. The person you asked first shows their verdict next to the name. On GitHub, **Ask again** sends them a new request to look.
+- **Closes** lists the issues that close with the merge.
+
+The tabs hold the rest. **Changes** and **Commits** show their count on the tab.
 
 #### Unread threads
 
-When review threads are open, a row of the merge box such as **2 threads need you** with **6 open threads · 2 unread** opens Review. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
+When review threads are open, a row of the list such as **2 comments wait for you · 2 unread** opens Comments. A thread is unread when you never saw it in Review, or when someone else wrote in it after you last saw it. A reply you wrote never makes a thread unread.
 
 When you open Review, a small dot in the left margin marks each unread thread. The dots stay while Review is open, even when you switch between Open and Resolved or a reply arrives, and they are gone on your next visit.
 
@@ -299,7 +306,7 @@ The header holds one next step, the same on every tab, and never a disabled butt
 
 **Fix checks** starts a Debugger at the first press, and hovering over it names the model. Once the Debugger proposes a fix, the step reads **Start fix**, then **Push fix**.
 
-While an agent works, the header has no filled button. A check agent shows on its check row with **Stop**, and a comment fix run shows on a line under the tabs. The merge box says why a merge can't go ahead yet. **⋯** always holds the same rows in the same order.
+While an agent works, the header has no filled button. A check agent shows on its check row with **Stop**, and a comment fix run shows on a line under the tabs. The line under the title says why a merge can't go ahead yet. **⋯** always holds the same rows in the same order.
 
 The line under the title says where the pull request goes, such as **into main**. On your own open one, on GitHub and GitLab, it is a button: pick another branch and the target changes, with Undo. **Changes** keeps comparing with the base of your branch.
 
@@ -309,28 +316,39 @@ Merge, mark ready, reopen, convert to draft and close act on the repository of t
 
 **Merge** offers only the ways the host allows, and on GitHub, GitLab and Bitbucket it's tied to the commit you reviewed. If the branch moved since, nothing merges and the page asks you to refresh and review again. On GitLab the page uses GitLab's words, such as **Merge request** and **MR !42**.
 
-While commits are only on your machine and no comment waits, **Push 3 commits** is the one primary button. The merge waits, with **3 commits not pushed** in the merge box.
+While commits are only on your machine and no comment waits, **Push 3 commits** is the one primary button. The merge waits until they are online.
 
 The page shows the pull request of the branch you opened, even while a rebase runs on it or the session writes to another branch. The form for a new pull request appears only when the host reports none for that branch.
 
+#### After the merge
+
+The page goes to the **Pull request** tab and says **What is left**:
+
+- **Delete folder and branch**, with the size it frees. When a file isn't committed, a commit is nowhere else or an agent works there, it says so and keeps everything. **Undo** brings the branch back in a fresh folder.
+- **Move to Done** for the ticket.
+- The next pull request of a series.
+- **Archive session**, when no other branch is open.
+
+**Merge when checks pass** takes one press, with the way you merged last in that repository. It becomes **Cancel auto-merge**. In a menu it still asks.
+
 #### A branch with no pull request
 
-A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, how far it's behind its base when the base moved, a declined pre-push hook when there is one, and then the form.
+A branch with no pull request gets its own page. It shows the branch name, whether it's pushed, a declined pre-push hook when there is one, and then the form.
 
-- **Push and create pull request** is the one primary button while the commits are only on your machine, with **Push 3 commits** beside the title for a push alone.
-- **Rebase on main** leads while the branch is behind. Once the branch is pushed and up to date, the form's **Create pull request** leads.
+- **Push and create pull request** is the one filled button, also when main moved. A line beside it says when main has newer commits and yours fit on them.
+- **Open pull request** is the blue button of the branch on the other tabs. When the Lead or Scribe wrote the text, one press pushes and opens it. With no text it opens the form. A push that fails opens nothing and says why.
 - The form is filled from the branch. One commit gives its headline as the title, several give the linked issue and the first headline, and the description lists the commits.
 - It always opens the pull request from the branch on screen.
-- When origin also holds commits the branch lacks, the branch reads **Diverged**, never Pushed.
-- Then the form offers **Force push and create pull request** behind the same confirm as **Force push**.
+- When somebody pushed a commit you don't have, the form asks before it replaces the branch online.
+- **Open as a draft** is a switch, where the host has drafts.
 - While a rebase is stopped on conflicts, the form waits and the conflicting files are listed instead.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" alt="The Conversation tab of the Branch page for hl/fix-duplicate-credit under the session Stop retried webhooks posting a second credit, between the tabs Conversation, Changes, Review 9, Checks 1, Commits and Runs, with #318 into main by nadia-p and the Fix checks button, the Not ready to merge card listing 1 check failing, Changes requested by omar-t and 3 commits behind main, the reviewers, the checks, the author, the linked issue, the description with its Edit button and the start of the activity">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" width="749" alt="The Pull request tab of a branch: what stops the merge with Fix, the description, the conversation, the reviewers and the issue it closes">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Work behind a branch
 
@@ -358,29 +376,35 @@ After a history push, Goodboy updates a description it wrote, so it keeps matchi
 
 ### Read the code
 
-Read the branch against its base in **Changes**, unified or split. The changed files sit in a list on the left that tracks what you marked **Viewed**, with a filter and **All**, **Unviewed** and **Commented** in one menu. The diff scrolls beside it, with **Viewed 2 of 6** and **Next** in its toolbar.
+Read the branch against its base in **Changes**, in one column or two. The changed files sit in a list on the left, and **6 left** over it says how many you did not mark **Viewed**. Scroll to read. The key **N** goes to a comment that waits for you first, then to a file you have left.
 
 - Drag the list's edge to widen it or hide it, and **Show files** brings it back.
-- Quote lines into a note, or choose **Ask agent** to send them to an agent with your question.
-- Your notes and the reviewers' threads sit under their line, with the same state Review shows. A thread whose line left the diff, or whose file was deleted, sits at the top of its file as **Outdated**, your own notes included. Comments on a file that left the diff come first, under **No longer in this diff**, each with its path. A file in the list shows the count of its open threads. **Reply**, **Resolve** and **Fix** work from the thread.
-- A comment with a result shows it under the comment: the answer, the change, then **Apply**, **Reply** and **Discard**. An answer reads **Answered**, with **Reply** and **Close comment**. An applied or closed comment stays open for the visit. Afterwards it is one line such as **Applied**, and a click opens it again.
-- The toolbar counts the results that wait for you, such as **2 fixes ready, 1 answer**. A click goes to the next one.
+- The menu over the list says what you compare with. Choose everything against your base, only what is **Not committed**, one commit or another branch of the session. **Copy as patch** is there too.
+- The size of the change stands over the code, such as **6 files +53 −24**. Every folder and file in the list has its own.
+- **Commit 1 file** in the header opens the open files with a tick each and a message. Only what you tick is committed, and your hooks run. A file goes back to your base with **Restore from main** in its menu. Both have an **Undo**.
+- While an agent works in the folder, nothing is committed, restored, applied or undone. The line names the agent and offers **Stop**.
+- Press a line number to comment, or drag for a range. **Add comment** keeps it for later. **Fix now** saves it and starts an agent. The agent changes the code, or answers you on that line.
+- Your comments and the reviewers' threads sit under their line. While an agent works there, the line says who, what it does and since when, with **Stop**. A fix that has to wait says it goes next.
+- A ready fix shows only the lines it changes, with **Apply**, **Reply** and **Discard**. A question asks you there, and a failed fix gives its reason with **Retry**. An applied or closed comment becomes one line. The fix is signed when you sign your commits.
+- Over 60 files, the list is sorted by what matters, with the code first. The same edit in many files shows once, and one **Viewed** marks them all. **Show folders** gives the folders back.
+- A file you viewed that changed later comes back with only the new lines, under **New since you looked**. **Show the whole change** gives you the rest.
+- A file with a comment that waits for you never folds. Comments on lines that are gone fold at the end of their file, and those on files that are gone at the end of the page. Each fold says how many wait for you.
 - The diff follows the files on disk. It updates by itself after a fix you apply, an undo, a commit, a rebase, a pull, a branch switch or an agent turn. An edit in your editor or terminal shows within a few seconds. Your place, the open files, your **Viewed** marks and a comment you are writing stay as they are. Nothing changes when the files did not.
-- With **Wrap** off, a long line scrolls sideways but a comment stays as wide as the diff on screen and wraps its own text, so a long comment never widens the scroll.
-- The Branch header refreshes after a local commit edit. **Force push** waits in **⋯** behind its confirm.
+- With the keyboard, the arrows move by line in a file, Shift marks lines and **C** comments.
+- The Branch header refreshes after a local commit edit, with **Push** as its button.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-light.webp" alt="The Changes tab of the Branch page for hl/fix-duplicate-credit with a diff of ledgerClient.ts and postCredit.ts, each file header with Viewed and Comment, Viewed 0 of 6 and Next above the diff, and on the left a filter box and the changed files in a tree with their added and removed lines">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-light.webp" alt="The Changes tab of a branch: the changed files in a tree with their line counts, and the diffs of two files with a Viewed box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 Switch the list from **Changed** to **All files** to see the whole worktree in the same tree, with the changed files marked. An unchanged file opens in place, with **Back to the changes**, and it's still open on that project after a window reload. The project and branch chip at the start of the toolbar picks another branch.
 
 ### Write review
 
-Review someone else's pull request from its diff. Click a line number to leave a comment, then press **Review** to choose **Comment**, **Approve** or **Request changes** and add a summary.
+Review someone else's pull request from its diff. The file list, **Viewed** and the keys work as on **Changes**, with marks of their own. Click a line number and press **Add to review**, then press **Review** to choose **Comment**, **Approve** or **Request changes** and add a summary.
 
 The review goes to the pull request of the branch on screen, or the one you picked when the branch has several. The line under the form names it: **GitHub shows it on payments-api #318 as one review.** A comment stays on the request you wrote it on, even if you switch projects before you submit. **Write review** and **Create pull request** wait until the app has read the request and who you are. Neither shows up and then goes away.
 
@@ -391,10 +415,10 @@ The review goes to the pull request of the branch on screen, or the one you pick
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-write-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-write-light.webp" alt="The Changes diff with the Review panel open: Line comments 1 for src/webhooks/applyWebhook.ts:26, a Verdict of Comment, Approve or Request changes, an optional Summary, GitHub shows it as one review, and a Submit comments button" width="800">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-write-light.webp" width="874" alt="The Changes diff with the Review panel open: Line comments 1 for src/webhooks/applyWebhook.ts:26, a Verdict of Comment, Approve or Request changes, an optional Summary, GitHub shows it as one review, and a Submit comments button" width="800">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 **Also in this area**
 
@@ -408,20 +432,20 @@ The review goes to the pull request of the branch on screen, or the one you pick
 
 This part is for contributors and agents who change the feature.
 
-- Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `ThreadFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`. A thread with a result draws `ThreadCommentResult`, and `ThreadVisitHold` keeps a closed one open for the visit (`threads.test.tsx`). `GoneFileThreads` lists the comments of files that left the whole diff, and `diffResultsOf` owns the count of `ResultsButton` (`ChangesPage/results.test.tsx`, `diffResults.test.ts`).
+- Threads in Changes: `useDiffReviewThreads` reads the host threads of the branch on screen. It asks for them with `refreshSessionPrDetail` when the detail is not loaded. Each state word comes from `hostThreadStatusOf`, which asks `reviewCommentStateOf`. `placeThreads` splits the threads into line, file and outdated ones (`threadPlacement.test.ts`, scene `diff-threads`). A thread draws `CommentFixVerb`, the `reviewComment.draft` verb of `ObjectActionVerb`. A thread with a result draws `ThreadCommentResult`, one at work `ThreadWorkLine`, and a closed one `ThreadFold` (`threads.test.tsx`). `GoneFileThreads` lists the comments of files that left the whole diff, and `waitingThreadsOf` gives **Next** the ones that wait (`ChangesPage/results.test.tsx`, `nextStopOf.test.ts`).
 - Diff reload: `invokeCommand` raises `raiseWorktreeFilesChanged` after each command listed in `worktreeWritePathsOf`. `finalizeTurnStream` raises it when a turn ends. `subscribeWorktreeFiles` adds a visible-only tick every 5 seconds. `useSessionDiff` reads the patch again quietly and applies it only when the text differs. `useDiffBodies` reads a body again when `changedPathsOf` says its file changed. A poll waits 20 times the last read, at least 5 seconds. A new command that writes a worktree joins `worktreeWritePathsOf`. `watchPath` lets a drawer that reads through a loader follow a worktree.
-- Comment width: with wrap off, `DiffBlockRow` pins each block cell with `sticky`, `w-[calc(100cqw-112px)]` and `[contain:inline-size]`, and `scrollWidthScope` makes the scroller the container `cqw` reads. The cell adds nothing to the grid's `w-max` width, which keeps typing in the composer from re-measuring every code line.
+- Lines: `LineGrid` makes the code of a file one Tab stop, and `gutterStepOf` finds the line above or below.
 - Comment door: `threadMountIdOf` is the one owner of the mount a thread sits on. A note matches the mount of its project and branch. A host thread matches the mount that carries its request in `reviewSourceEntriesOf`. A project with a single mount is the last resort. `commentBranchPlaceOf` turns that into the place of every door (`openReviewComment`, `attentionPlace`, `requestReview`, `openReviewTarget`). With no owner it keeps the branch on screen (`commentOpensItsBranch.test.ts`).
 - Review list: `ReviewList`, `ReviewListRow` and `commentsCountOf` draw the list and the count on **Fix N threads**.
 - Unread threads: `unreadThreadsOf` is the one function. It joins the threads to the comments of the selected source, keeps the threads `rowBelongsToSource` lists, and returns null while the reads or the viewer identity are not loaded. `useUnreadThreads` feeds it to `usePullRequestReadiness` (the line) and to `useThreadVisit` (the dots). `ReviewFlowVisit` mounts `useThreadVisit` above `ReviewFlow` and gives the visit snapshot to `ReviewList` through `ThreadVisitContext`, so it survives the Resolved switch and an empty list. A write is deduped only while it is in flight.
 - Read record: the `thread_reads` table (m239), keyed by session and host thread id, behind the `store/slices/thread-reads` slice. m239 backfills one row per existing `resolve_threads` row at the migration time. `read_at` is the latest time of a comment by someone else among the shown ones, falling back to the fetch time, and the upsert keeps the `MAX`. Memory changes only after the write succeeds and only inside an entry that a load created. A load merges with `max` per thread, so a late load never undoes a mark, and a late `loadThreadReads` answer is dropped.
 - Viewer identity: `viewerIdentityOf` reads the connection that serves the selected source. That is the GitHub status of the session workspace, with the default status only when the workspace has no scoped token. It is the GitLab `username` of the binding for that workspace, project and host. It is the Bitbucket `nickname` of the binding for that workspace and project. Only that canonical id counts, never a display name. It returns null when that connection has none, even if another connection has one, and the unread logic waits.
-- Identity health: `viewerBindingOf` picks the binding. `identityHealthOf` turns a missing name into the one line and the Reconnect action. `IdentityHealthLine` shows it on the integration page. `IdentityQuietLine` shows the quiet line in Review. `refreshViewerIdentity` re-reads the name from the host, with no token sent, whenever `loadIntegrations` runs. `useThreadVisit` takes `isVisible`, the Branch page `isActive`, false while the agent overlay covers it. It takes no snapshot and sends no write while that is false.
+- Identity health: `viewerBindingOf` picks the binding. `identityHealthOf` turns a missing name into the one line and the Reconnect action. `IdentityQuietLine` shows the quiet line in Review. `refreshViewerIdentity` re-reads the name from the host, with no token sent, whenever `loadIntegrations` runs or a key check works. `useThreadVisit` takes `isVisible`, the Branch page `isActive`, false while the agent overlay covers it. It takes no snapshot and sends no write while that is false.
 - Comment drawer: `ReviewCommentDrawer` and `CommentDrawerActions`.
 - Create and Write review wait for the read. `pullRequestReadOf` folds the host read of the branch (GitHub, GitLab or Bitbucket) with the viewer. While it runs, `pullRequest.create` and `pullRequest.writeReview` are `readNeeds: ['record']`. The slot is an empty box. A failed read draws neither. Test: `pullRequest.read.test.ts`, one block per host.
 - Write review target: `mountReviewOf` gives the request of the branch on screen, its `mountSelectedPr` pick before its canonical one, never a request of another branch. A branch without one gets the linked requests of its repository. With no branch on screen it gives every choice, and on Bitbucket the link. `ReviewTargetChooser` draws the choice in the form and above the diff while it loads or fails (`WriteReview/index.test.tsx`). `addReviewDraft` takes the target and stamps it on the draft, and `publishPrReview` sends only the drafts stamped with the target it is given (`index.test.ts`, `mountReviewOf.test.ts`).
 - Reply style: `useGithubProjectRoots` reads each project remote and returns null until the answer matches the workspace and projects on screen. `learnWorkspaceReplyStyle` reads only those on GitHub and turns every failed read into a line that says your note is unchanged (`learnWorkspaceReplyStyle.test.ts`, `WorkspaceReviewRepliesSection.test.tsx`).
-- Note fixes: `owner_tree_on` and `integrate_onto_owner_tree` in `apps/desktop/src-tauri/src/worktree/candidates/owner_tree.rs` start the copy on the working tree and land the fix uncommitted. `readyFixBlocking` in `resolveLane.ts` holds a fix behind a ready one, and `ReadyFixFirst` draws the line. `move_branch` in `branch_move.rs` moves a comment fix onto the branch by name. `buildResolverKickoffParts` adds the note section to the brief, and `isOffTargetFix` decides the line under Proposed change. A run that ends without a result records `no_result`.
+- Note fixes: `owner_tree_on` and `integrate_onto_owner_tree` in `apps/desktop/src-tauri/src/worktree/candidates/owner_tree.rs` start the copy on the working tree and land the fix, as commits when nothing is open in the folder and uncommitted otherwise. `undo_landing` takes it back (`undoAppliedFix.sqlite.test.ts`). `readyFixBlocking` in `resolveLane.ts` holds a fix behind a ready one, `queueTurnInLane` queues a reply behind it, and `FixBeforeLine` draws the line (`queueTurnInLane.test.ts`, `discardFix/discardProposedFix.sqlite.test.ts`). `move_branch` in `branch_move.rs` moves a comment fix onto the branch by name. `buildResolverKickoffParts` adds the note section to the brief, and `isOffTargetFix` decides the line under Proposed change. A run that ends without a result records `no_result`.
 - Broad comments: `commentScopeOf` is the one breadth rule, long meaning past 400 characters. `commentLaneOf` turns it into the fix, run or in-run lane, and `useReviewEntries` puts the lane on each entry. `useBranchReview` counts **Fix N comments** and the run suggestion from that lane. `reviewBarPlanOf` leads a broad comment with `reviewComment.startRun`, and `branchStepOf` adds the `suggestRun` step. A run still working puts its threads in the in-run lane (`isRunningCommentRun`). A run is a Lead started from comments or any open Lead a comment was sent to (`holdsCommentThreads`); a fix or a recheck never is.
 - Selection: `useCommentRunThreadIds` frees the comments of a completed, skipped or finished run. `rowQualifierOf` says why a comment in a running one cannot be selected. `FixCommentsDrawer` reads the branch scope of `useReviewEntries`, the one the head counts, and starts its batch with the comment's own mount (`launchThreadsOf`, `startBatch`).
 - In a run: `commentRunViewsOf` maps each thread to the run `commentRunOf` names, with the word `sessionRunsOf` gives that run (`useCommentRuns`). `projectResolveComment` turns an open, failed or left open thread into `in_run` while the run works, and an open or failed one into `run_finished` after; `CommentRunStrip` draws the drawer strip. The actions read `runAgentId` to leave out Fix, Skip and the fix retries (`reviewComment.matrix.test.ts`, scene `u47-comment-run-working`).
@@ -429,12 +453,12 @@ This part is for contributors and agents who change the feature.
 - Run end actions: `reviewComment.resolveRunNote` closes a note with `closeResolvedNote`, and `reviewComment.reopenRunNote` reopens it. `reviewComment.replyFromRun` calls `replyFromCommentRun`. It reads the mount's worktree status, refuses while commits wait to be pushed, then calls `replyAndResolveThread` (`replyFromCommentRun.test.ts`). `reviewComment.keepOpen` leaves the comment open. `sendChangeToCommentRun` queues the new text and only then settles the change (`sendChangeToCommentRun.sqlite.test.ts`, scenes `u47-comment-run-finished`, `-stopped`, `-changed`).
 - Send to Lead: `reviewComment.addToRun` offers the newest open Lead on the comment's mount (`joinableCommentRunsOf`, `commentMountIdOf`). `addToCommentRun` appends the thread with `addAgentSourceThread`, a single SQL statement that skips a known id and refuses a stopped or done run. It then queues the quote for the Lead and drains the queue, so an idle Lead reads it now. The queued message carries the thread, and removing it before the Lead reads it frees the comment (`releaseSourceThread`). A queue that cannot be saved removes the thread again (`addToCommentRun.sqlite.test.ts`).
 - Needs a run: the fixer ends a thread with `<<comment-needs-run threadId="..." reason="...">>`, parsed in `packages/core/src/context/marker-parsing.ts`. `resolveTurnPatchOf` fails only that thread with a `needs_run:` reason, `persistResolveTurn` records the cause `needs_a_run`, and `reconcileResolveAttempts` never files it as `app_closed`. `failureSentence` reads the thread reason first, `isFixableThread` keeps it out of the bulk counts, `NeedsRunNote` draws the line and `runGoalOf` ends the goal with the finding.
-- Activity marks: `activityRowOf` gives a person's item a face and every other item a `WorkNode` state. `ActivityLeadMark` draws it with `look="quiet"`. `PullRequestActivity` puts the age in the `ActivityMeta` time column, on a 1px `border-soft` spine.
-- Verdict steps: the merge box names the first two entries of `branchStepsOf`, the list whose first entry is the header step.
+- Conversation marks: `activityRowOf` gives a person's item a face and every other item a `WorkNode` state. `ActivityLeadMark` draws it with `look="quiet"`. `EventsRow` puts the age in the `ActivityMeta` time column, on a 1px `border-soft` spine.
+- The list: `mergeBoxOf` builds the rows from `RequestVerdictFacts` and orders them by `branchStepsOf`, the list whose first entry is the header step.
 - Next step: `branchStepOf` picks the Branch header step on every tab, from the comment facts of `useBranchReview` and the check chain of `useBranchCheckStep`. `checkChainActionOf` runs Fix checks, Apply fix and Push fix for the header and the Overview row alike. `AnalyzedCheckWork` draws a check agent on its row with `ItemWorkLine`, `checkTabLiveOf` names the dot on Checks. `commentWorkOf` gives a comment Fixing or Queued with its place, and `CommentWorkLine` draws it on the row. `FixRunCount` counts a batch in the comments bar and `commentTabLiveOf` names the dot on Review. `useHeldReviewGroups` keeps each comment in its group while the tab stays open.
 - Landing: every row of a run that landed in the working tree carries `isInWorkingTree` and no sha, a pull request comment of a mixed run included. `markWorkingTreeLanding` keeps the head the fix landed on, and `isWorkingTreeLanding` drops the mark once the worktree head moved past it (`noteAndCommentLane.test.ts`). The sha link of a landed fix opens the Commits tab. `isNotApplied` on a candidate swaps the row to **Apply again**, and `notAppliedWhy` picks the sentence for a moved branch or for lines of yours that changed.
 - Fix run state: `rowFixOf` gives a row its Fixed in sha or failed fact. `commentRowResultOf` turns it into the row's word, sentence and action (`CommentRowWork`, which opens the one `CommentResult` block). `useCommentRow` runs Fix, Retry, Apply and Discard per row through `usePendingAction`. `discardProposedFix` drops the candidate and puts every thread it answers back to `new` in one transaction (`discardResolveFix`; `discardFix/discardProposedFix.sqlite.test.ts`, `resolve-discard.test.ts`, `rowResult.test.tsx`). `fixRunReadyOf` picks the fixes `FixRunReadyCount` counts in the bar. `dropLaunchedSelection` runs in `startBatch`. `checksSkippedOf` reads the skipped checks and `isMissingDepsReason` tells when the reason is about dependencies.
-- Reply on a ready fix: `replyToReadyFix` discards the fix and starts the agent on every comment the fix answers. `restoreResolveFix` puts the fix back when the start fails, only while each comment still holds the revision that discard left. A comment that moved on meanwhile is left alone, and the error says the reply did not start (`discardFix/replyToReadyFix.sqlite.test.ts`, `resolve-restore-fix.test.ts`). `replyBlockerOf` names only another comment's ready fix.
+- Reply on a ready fix: `replyToReadyFix` discards the fix and starts the agent on every comment the fix answers. `restoreResolveFix` puts the fix back when the start fails, only while each comment still holds the revision that discard left. A comment that moved on meanwhile is left alone, and the error says the reply did not start (`discardFix/replyToReadyFix.sqlite.test.ts`, `resolve-restore-fix.test.ts`).
 - Add a hint: `apps/desktop/src/features/resolve/components/FixCommentsDrawer/index.tsx` (Fix comments), `apps/desktop/src/features/branch/components/CheckAnalysisDrawer/ProposedFix.tsx` (**Apply fix**, in the drawer and under the row) and `apps/desktop/src/features/branch/components/CheckAnalysisHint.tsx` (**Analyze again**).
 - Fix menus: `FixRunCount` and the failed menu of `CommentResultActions` take their verbs from the `fixRun` kind of the action registry.
 - Fact cards: `fileCardOf` builds the card on a file path and `checkCardOf` the card on a check row.

@@ -5,14 +5,11 @@ import type { MountActionTarget, ObjectMenuTrigger } from '../../../actions/type
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { useAppStore } from '../../../../store';
 import { selectProjectById } from '../../../../store/slices/projects/selectProjectById';
-import { UNMOUNT_BLOCKED_REASON } from '../../unmountBlockedReason';
 import { useMountMenuTarget } from '../useMountMenuTarget';
 
-const UNMOUNT_BLOCKED: Readonly<Record<string, string>> = {
-  'project.detach': UNMOUNT_BLOCKED_REASON,
-};
+const UNMOUNT_ALONE: ReadonlySet<string> = new Set(['project.detach']);
 
-const NOTHING_BLOCKED: Readonly<Record<string, string>> = {};
+const NOTHING_HIDDEN: ReadonlySet<string> = new Set();
 
 type Params = {
   readonly sessionId: SessionId;
@@ -35,7 +32,7 @@ export const useMountRowMenu = ({
   projectName = '',
 }: Params): MountRowMenu => {
   const target = useMountMenuTarget({ sessionId, mountId });
-  const isUnmountBlocked = useAppStore(
+  const hasAttachedBranch = useAppStore(
     (state) =>
       projectId !== undefined &&
       selectProjectById(state, projectId)?.kind === 'repo' &&
@@ -48,9 +45,9 @@ export const useMountRowMenu = ({
         : {
             label: projectName,
             target: { kind: 'project', sessionId, projectId },
-            blockedReasons: isUnmountBlocked ? UNMOUNT_BLOCKED : NOTHING_BLOCKED,
+            hidden: hasAttachedBranch ? UNMOUNT_ALONE : NOTHING_HIDDEN,
           },
-    [isUnmountBlocked, projectId, projectName, sessionId],
+    [hasAttachedBranch, projectId, projectName, sessionId],
   );
   const { onContextMenu, onKeyDown } = useObjectMenuTrigger({
     target,

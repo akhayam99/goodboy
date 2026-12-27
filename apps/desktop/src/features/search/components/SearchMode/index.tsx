@@ -9,7 +9,6 @@ import { useAppStore } from '../../../../store';
 import { openLink } from '../../../open/openLink';
 import { useWorkspaceIssueLookup } from '../../../integrations/hooks/useWorkspaceIssueLookup';
 import { lookupStatuses } from '../../../integrations/issueCode/lookupCopy';
-import { openIntegration } from '../../../integrations/openIntegration';
 import { LookupStatusRow } from '../../../inbox/components/InboxStudio/LookupStatusRow';
 import { extractQualifiers } from '../../grammar';
 import { toSearchQuery } from '../../toSearchQuery';
@@ -234,22 +233,17 @@ export const SearchMode = ({
       />
       <div className="flex min-h-0 flex-1">
         <ScrollFade className="max-h-[320px] min-h-0 min-w-0 flex-1">
-          {statuses.map((lookupStatus) => (
-            <LookupStatusRow
-              key={lookupStatus.key}
-              status={lookupStatus}
-              retryAt={lookupStatus.key.endsWith(':rate-limited') ? lookup.retryAt : null}
-              onAction={(chosen) => {
-                if (chosen.action?.kind === 'retry') {
-                  lookup.retry();
-                  return;
-                }
-                if (chosen.action?.kind === 'open-integrations') {
-                  openIntegration({ tool: chosen.action.provider });
-                }
-              }}
-            />
-          ))}
+          {workspaceId === null
+            ? null
+            : statuses.map((lookupStatus) => (
+                <LookupStatusRow
+                  key={lookupStatus.key}
+                  status={lookupStatus}
+                  retryAt={lookupStatus.key.endsWith(':rate-limited') ? lookup.retryAt : null}
+                  workspaceId={workspaceId}
+                  onRetry={lookup.retry}
+                />
+              ))}
           <ul
             ref={listRef}
             id={listboxId}

@@ -1,5 +1,4 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { IntegrationConnectPanel } from '../../components/IntegrationConnectPanel';
 import { GithubFormBody } from '../GithubFormBody';
 
 type Props = {
@@ -18,22 +17,20 @@ export const MissingGithubTokenEmptyState = ({
   wrapped = true,
 }: Props) => {
   const panel = (
-    <IntegrationConnectPanel
-      provider="github"
-      description="Connect a GitHub token to review pull requests and issues from this repository."
-      headingLevel={compact ? undefined : 2}
-    >
+    <div className="w-full min-w-0 max-w-[var(--form)] self-center">
       <GithubFormBody
         workspaceId={workspaceId}
         onConnected={onConnected}
         shouldAutoFocus={shouldAutoFocus}
       />
-    </IntegrationConnectPanel>
+    </div>
   );
 
   if (!wrapped) {
     return panel;
   }
 
-  return <div className={compact ? 'flex py-inset' : 'flex'}>{panel}</div>;
+  return (
+    <div className={compact ? 'flex justify-center py-inset' : 'flex justify-center'}>{panel}</div>
+  );
 };

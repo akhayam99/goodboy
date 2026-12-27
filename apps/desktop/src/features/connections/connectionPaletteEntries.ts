@@ -7,6 +7,7 @@ import type { PaletteEntry } from '../palette/types';
 import { orderProviders } from '../providers/orderProviders';
 import { PROVIDER_LABEL } from '../providers/providerLabel';
 import type { ProviderDisplayInfo } from '../providers/providers';
+import { ACCOUNT_WORDS } from '../../shared/navigation/accountWords';
 import { openConnection } from './openConnection';
 
 type Params = {
@@ -28,7 +29,12 @@ export const connectionPaletteEntries = ({
       group: 'action',
       icon: CONCEPT_ICONS.providers,
       tag: 'Provider',
-      secondary: [NAMES.providers, NAMES.accounts, ...formerNamesOf(NAMES.accounts)],
+      secondary: [
+        NAMES.providers,
+        NAMES.accounts,
+        ...formerNamesOf(NAMES.accounts),
+        ...ACCOUNT_WORDS,
+      ],
       run: () => openConnection({ focus: { kind: 'provider', provider } }),
     }));
   if (!hasWorkspace) {
@@ -41,7 +47,12 @@ export const connectionPaletteEntries = ({
     group: 'action',
     icon: CONCEPT_ICONS[tool],
     tag: 'Integration',
-    secondary: [NAMES.integrations, NAMES.accounts, ...formerNamesOf(NAMES.accounts)],
+    secondary: [
+      NAMES.integrations,
+      NAMES.accounts,
+      ...formerNamesOf(NAMES.accounts),
+      ...ACCOUNT_WORDS,
+    ],
     run: () => openConnection({ focus: { kind: 'tool', tool } }),
   }));
   return [...providerEntries, ...toolEntries];

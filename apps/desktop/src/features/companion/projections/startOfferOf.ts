@@ -1,4 +1,4 @@
-import { MODE_COPY } from '../../permissions/modeCopy';
+import { MODE_COPY } from '../../../shared/copy/modeCopy';
 import { DEFAULT_START_ACCESS, startLimitAmountsOf } from '../actions/startOptions';
 import { START_STOPS_CHOICES, stopsOfAutoLevel } from '../actions/startStops';
 import { startActionIdOf } from '../actions/phoneActionIds';
@@ -14,7 +14,7 @@ const ACCESS_CHOICES: ReadonlyArray<StartAccessChoice> = [
   },
   {
     access: 'askFirst',
-    label: MODE_COPY.default.label,
+    label: 'Workspace rules',
     promise: 'Follows the mode and level of the workspace.',
   },
   {

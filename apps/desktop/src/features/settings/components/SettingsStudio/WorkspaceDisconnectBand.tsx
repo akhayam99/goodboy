@@ -62,6 +62,7 @@ export const WorkspaceDisconnectBand = ({ workspaceId, requestClose }: Props) =>
         label="Disconnect workspace"
         rowKey="disconnect-workspace"
         help="Files stay on disk."
+        isPageWide
       >
         <ConfirmPopover
           role="danger"

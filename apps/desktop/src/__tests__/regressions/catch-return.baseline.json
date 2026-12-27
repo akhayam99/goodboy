@@ -1,8 +1,6 @@
 {
-  "apps/desktop/src/store/runtime/auto/executePublish.ts": 1,
   "apps/desktop/src/store/runtime/auto/missingCheckName.ts": 1,
   "apps/desktop/src/store/runtime/auto/planPublish.ts": 1,
-  "apps/desktop/src/store/runtime/auto/publishAct.ts": 1,
   "apps/desktop/src/store/runtime/auto/readCommittedFiles.ts": 1,
   "apps/desktop/src/store/runtime/auto/readRemoteHead.ts": 1,
   "apps/desktop/src/store/runtime/auto/readSnapshot.ts": 1,

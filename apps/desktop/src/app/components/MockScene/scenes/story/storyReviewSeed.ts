@@ -1,40 +1,28 @@
-import type { PrComment, SessionExternalTask, SessionId } from '@goodboy/types';
+import { STANDING_SLOT } from '@goodboy/core/context';
+import type { ProviderId, SessionExternalTask, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../../store/store';
 import { useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
-import {
-  FIX_RUN_MOUNT,
-  MOUNT_TARGET,
-  SESSION,
-  SESSION_ID,
-  THREAD_IDS,
-  seedResolveScene,
-} from '../resolveSeed';
+import { FIX_RUN_MOUNT, MOUNT_TARGET, SESSION, SESSION_ID, seedResolveScene } from '../resolveSeed';
 import { STORY_ISSUE, STORY_REVIEW } from './storyContent';
+import { storyReviewProject } from './storyReviewProject';
 
-export const STORY_REVIEW_THREAD = THREAD_IDS.retryConstant;
 export const STORY_REVIEW_SESSION_ID = SESSION_ID;
 export const STORY_REVIEW_MOUNT_ID = MOUNT_TARGET.mountId;
 export const STORY_REVIEW_SESSION = { ...SESSION, goal: STORY_ISSUE.title };
 
+const OPENED_MS_AGO = 6 * 60_000;
+
+const STORY_AGENTS: ReadonlySet<ProviderId> = new Set<ProviderId>(['anthropic', 'codex', 'cursor']);
+
 const PR_AUTHOR = { login: 'dana-r', name: 'Dana R.', avatarUrl: null };
-
-type CommentParams = {
-  readonly comment: PrComment;
-};
-
-const reworded = ({ comment }: CommentParams): PrComment => ({
-  ...comment,
-  body: STORY_REVIEW.comment,
-  path: STORY_REVIEW.path,
-  line: STORY_REVIEW.line,
-});
 
 type ViewsParams = {
   readonly views: AppStore['pullRequestViews'][SessionId];
+  readonly at: string;
 };
 
-const reviewViewsOf = ({ views }: ViewsParams): AppStore['pullRequestViews'][SessionId] =>
+const reviewViewsOf = ({ views, at }: ViewsParams): AppStore['pullRequestViews'][SessionId] =>
   Object.fromEntries(
     Object.entries(views).map(([key, entry]) => [
       key,
@@ -45,8 +33,13 @@ const reviewViewsOf = ({ views }: ViewsParams): AppStore['pullRequestViews'][Ses
             view: {
               ...entry.view,
               author: PR_AUTHOR,
+              createdAt: at,
               title: STORY_REVIEW.prTitle,
-              commits: entry.view.commits.map((commit) => ({ ...commit, author: PR_AUTHOR.login })),
+              commits: entry.view.commits.map((commit) => ({
+                ...commit,
+                author: PR_AUTHOR.login,
+                committedAt: at,
+              })),
             },
           },
     ]),
@@ -56,10 +49,7 @@ export const seedStoryReview = (): void => {
   seedResolveScene({ expandedThreadId: null });
   const at = nowIso({});
   useAppStore.setState((state) => {
-    const queue = (state.sessionResolveQueueItems[SESSION_ID] ?? []).filter(
-      (entry) => entry.thread.threadId === STORY_REVIEW_THREAD,
-    );
-    const itemIds = new Set(queue.map((entry) => entry.item.id));
+    const [workspace] = state.workspaces;
     const github = state.sessionGithub[SESSION_ID];
     const task: SessionExternalTask = {
       sessionId: SESSION_ID,
@@ -71,22 +61,38 @@ export const seedStoryReview = (): void => {
       createdAt: at,
     };
     return {
+      providers: state.providers.map((provider) =>
+        STORY_AGENTS.has(provider.id) ? { ...provider, connection: 'connected' } : provider,
+      ),
+      projects:
+        workspace === undefined ? [] : [storyReviewProject({ at, overrides: workspace.overrides })],
       sessions: state.sessions.map((session) =>
         session.id === SESSION_ID ? STORY_REVIEW_SESSION : session,
       ),
       sessionSlots: {
         ...state.sessionSlots,
-        [SESSION_ID]: [{ key: 'goal', value: STORY_ISSUE.title, enabled: true }],
+        [SESSION_ID]: [
+          { key: 'goal', value: STORY_ISSUE.title, enabled: true },
+          {
+            key: STANDING_SLOT,
+            value: JSON.stringify({
+              text: 'The fix is written and the pull request is open. It waits for your review.',
+              at,
+            }),
+            enabled: true,
+          },
+        ],
       },
-      sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [SESSION_ID]: queue },
+      sessionResolveQueueItems: { ...state.sessionResolveQueueItems, [SESSION_ID]: [] },
       sessionResolveAttempts: { ...state.sessionResolveAttempts, [SESSION_ID]: [] },
       sessionResolveCandidates: {
         ...state.sessionResolveCandidates,
         [SESSION_ID]: (state.sessionResolveCandidates[SESSION_ID] ?? []).map((entry) => ({
           ...entry,
-          items: entry.items.filter((item) => itemIds.has(item.queueItemId)),
+          items: [],
         })),
       },
+      diffComments: { ...state.diffComments, [SESSION_ID]: [] },
       sessionResolvePublications: { ...state.sessionResolvePublications, [SESSION_ID]: [] },
       sessionResolveSourceSnapshots: { ...state.sessionResolveSourceSnapshots, [SESSION_ID]: {} },
       sessionOpenQuestions: { ...state.sessionOpenQuestions, [SESSION_ID]: [] },
@@ -107,33 +113,17 @@ export const seedStoryReview = (): void => {
                   author: { login: PR_AUTHOR.login, avatarUrl: PR_AUTHOR.avatarUrl },
                   title: STORY_REVIEW.prTitle,
                 },
-                detail: {
-                  ...github.detail,
-                  comments: github.detail.comments.flatMap((comment) =>
-                    comment.threadId === STORY_REVIEW_THREAD && comment.inReplyToId === undefined
-                      ? [reworded({ comment })]
-                      : [],
-                  ),
-                },
+                detail: { ...github.detail, comments: [] },
               },
             },
       pullRequestViews: {
         ...state.pullRequestViews,
-        [SESSION_ID]: reviewViewsOf({ views: state.pullRequestViews[SESSION_ID] ?? {} }),
+        [SESSION_ID]: reviewViewsOf({
+          at: new Date(Date.now() - OPENED_MS_AGO).toISOString(),
+          views: state.pullRequestViews[SESSION_ID] ?? {},
+        }),
       },
       branchThreadId: { ...state.branchThreadId, [SESSION_ID]: null },
     };
-  });
-};
-
-export const openStoryFixDrawer = (): void => {
-  useAppStore.getState().openDrawer({
-    kind: 'fix-comments',
-    sessionId: SESSION_ID,
-    payload: {
-      mountId: MOUNT_TARGET.mountId,
-      focusThreadId: STORY_REVIEW_THREAD,
-      threadIds: [STORY_REVIEW_THREAD],
-    },
   });
 };

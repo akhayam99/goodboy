@@ -187,8 +187,9 @@ export const transcriptOf = async ({
     await first.loadAgentTranscript(sessionId, agentId, { isSelecting: false });
   }
   const loaded = getStore().transcripts[agentId] ?? [];
+  const isWhole = getStore().transcriptGaps[agentId] === undefined;
   const events =
-    loaded.length < STREAM_BUDGETS.initialTranscriptRows
+    isWhole && loaded.length < STREAM_BUDGETS.initialTranscriptRows
       ? loaded
       : mergeTranscript({
           stored: await listTurnEventEntriesForAgent({ db: tauriDatabase, agentId }),

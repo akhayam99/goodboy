@@ -2,7 +2,12 @@ import type { DiffComment, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../../store/store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { selectDisplayedMount } from '../../../../../store/slices/project-mounts/selectors';
+import { demoNoteEntry } from './demoNoteEntry';
 import type { DirectorStore } from './directorTypes';
+import { refuseNoteFix } from './refuseNoteFix';
+import { showDemoNotice } from './showDemoNotice';
+
+const RESTORE_NOTICE = 'Restore puts a file back in your folder. Nothing changes here.';
 
 type Params = {
   readonly store: DirectorStore;
@@ -56,6 +61,15 @@ export const installDiffNotes = ({ store }: Params): void => {
       ...(mount === null ? {} : { projectId: mount.projectId, branch: mount.branch }),
     };
     patchNotes({ store, sessionId, patch: ({ notes }) => [...notes, note] });
+    store.setState((state) => ({
+      sessionResolveQueueItems: {
+        ...state.sessionResolveQueueItems,
+        [sessionId]: [
+          ...(state.sessionResolveQueueItems[sessionId] ?? []),
+          demoNoteEntry({ sessionId, noteId: note.id }),
+        ],
+      },
+    }));
   }) satisfies AppStore['addDiffComment'];
   const editDiffComment = (async (sessionId, commentId, body) => {
     patchNotes({
@@ -117,7 +131,19 @@ export const installDiffNotes = ({ store }: Params): void => {
       },
     });
   };
+  const createResolveBatch = store.getState().createResolveBatch;
   store.setState({
+    createResolveBatch: async ({ ...params }) => {
+      refuseNoteFix({
+        threadIds: params.threadIds,
+        notes: store.getState().diffComments[params.sessionId] ?? [],
+      });
+      return createResolveBatch(params);
+    },
+    restoreMountFile: async () => {
+      showDemoNotice({ message: RESTORE_NOTICE });
+      return false;
+    },
     loadDiffComments: async () => undefined,
     addDiffComment,
     editDiffComment,

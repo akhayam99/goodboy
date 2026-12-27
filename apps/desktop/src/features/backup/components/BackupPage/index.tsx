@@ -5,6 +5,8 @@ import { OPEN_FAILED } from '../../../../store/slices/notifications/errorRecover
 import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { revealLabelOf } from '../../../../shared/utils/revealLabelOf';
 import { SettingRow } from '../../../settings/settingRow';
+import { SettingsFold } from '../../../../shared/components/SettingsFold';
+import { importedFoldersLineOf } from '../../importedFoldersLineOf';
 import { ExportGroupsSection } from './ExportGroupsSection';
 import { NeverIncluded } from './NeverIncluded';
 import { LeftOutFindings } from './LeftOutFindings';
@@ -53,6 +55,9 @@ export const BackupPage = () => {
   };
 
   const isExporting = exportPhase === 'writing';
+  const ticks = Object.values(groups);
+  const groupCount = ticks.length;
+  const tickedCount = ticks.filter((isTicked) => isTicked).length;
   const isImporting = importPhase === 'applying';
   const isMissingWildcardConsent =
     importPreview !== null &&
@@ -61,22 +66,33 @@ export const BackupPage = () => {
 
   return (
     <div className="flex flex-col gap-section">
-      <Band
-        inset="content"
-        label="Export"
-        ariaLabel="Export"
-        hint="For another Mac, or a copy."
-        headingLevel={2}
-      >
-        <ExportGroupsSection
-          groups={groups}
-          counts={exportPreview?.counts ?? null}
-          disabled={isExporting}
-          onChange={({ group, value }) => {
-            setExportGroup({ group, value });
-          }}
-        />
-        <NeverIncluded />
+      <Band inset="content" label="Backup" ariaLabel="Backup" headingLevel={2}>
+        <SettingRow
+          label="Save a backup"
+          rowKey="backup-export"
+          help="One file with your setup, never your keys."
+        >
+          <Button
+            variant="secondary"
+            size="sm"
+            isBusy={isExporting}
+            busyLabel="Saving…"
+            onClick={() => void writeExport()}
+          >
+            Save a file
+          </Button>
+        </SettingRow>
+        <SettingsFold label="Choose what's inside" note={`${tickedCount} of ${groupCount}`}>
+          <ExportGroupsSection
+            groups={groups}
+            counts={exportPreview?.counts ?? null}
+            disabled={isExporting}
+            onChange={({ group, value }) => {
+              setExportGroup({ group, value });
+            }}
+          />
+          <NeverIncluded />
+        </SettingsFold>
         {exportPreview !== null && (
           <LeftOutFindings
             findings={exportPreview.leftOutFindings}
@@ -89,20 +105,6 @@ export const BackupPage = () => {
           error={exportError === null ? null : new Error(exportError)}
           onRetry={() => void loadExportPreview()}
         />
-        <SettingRow
-          label="Export backup"
-          rowKey="backup-export"
-          help="Saves a backup file. No keys, tokens or folder paths inside."
-        >
-          <Button
-            variant="secondary"
-            isBusy={isExporting}
-            busyLabel="Exporting…"
-            onClick={() => void writeExport()}
-          >
-            Export
-          </Button>
-        </SettingRow>
         {exportPhase === 'done' && exportedPath !== null && (
           <Notice
             tone="success"
@@ -119,19 +121,10 @@ export const BackupPage = () => {
             }
           />
         )}
-      </Band>
-
-      <Band
-        inset="content"
-        label="Import"
-        ariaLabel="Import"
-        hint="Adds and updates. Never deletes."
-        headingLevel={2}
-      >
         <SettingRow
-          label="Import a backup"
+          label="Bring one back"
           rowKey="backup-import"
-          help="Opens a backup file and shows what changes first."
+          help="Shows what changes before anything is written."
         >
           <Button
             variant="secondary"
@@ -139,7 +132,7 @@ export const BackupPage = () => {
             busyLabel="Reading"
             onClick={() => void chooseImportFile()}
           >
-            Choose file
+            Choose a file
           </Button>
         </SettingRow>
         {importPath !== null && importPreview !== null && importResult === null && (
@@ -178,11 +171,7 @@ export const BackupPage = () => {
             tone="success"
             placement="inline"
             title="Imported"
-            body={
-              importResult.stats.unresolvedProjects > 0
-                ? `${importResult.stats.unresolvedProjects} folders stay unresolved: choose where they are and import again.`
-                : null
-            }
+            body={importedFoldersLineOf({ result: importResult })}
             actions={
               <Button variant="secondary" size="sm" onClick={resetImport}>
                 Done

@@ -2,8 +2,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { MenuEntry, MenuItemEntry } from '@goodboy/ui';
 import { MOUNT_ROW_STATES } from '../../../__tests__/helpers/rowMenuStates';
-import { mountRowMenuOf } from '../../session/mountRowMenuOf';
-import { visibleActionsOf } from '../components/ObjectOverflowMenu/visibleActionsOf';
 import { resolveActions } from '../resolveActions';
 import { toMenuEntries } from '../toMenuEntries';
 import type { ActionEnv } from '../types';
@@ -42,23 +40,7 @@ const factsOf = ({ state }: StateParams): MountFacts => {
   return found;
 };
 
-const overflowOf = ({ facts }: FactsParams): ReadonlyArray<MenuEntry> => {
-  const actions = resolveActions({ definitions: MOUNT_KIND.actions, facts });
-  return toMenuEntries({
-    actions: visibleActionsOf({
-      actions,
-      omit: [],
-      only: null,
-      relabel: null,
-      onlyOf: mountRowMenuOf,
-    }),
-    env,
-    run: vi.fn(async () => undefined),
-    pool: actions,
-  });
-};
-
-const rightClickOf = ({ facts }: FactsParams): ReadonlyArray<MenuEntry> =>
+const menuOf = ({ facts }: FactsParams): ReadonlyArray<MenuEntry> =>
   toMenuEntries({
     actions: resolveActions({ definitions: MOUNT_KIND.actions, facts }),
     env,
@@ -78,49 +60,64 @@ const itemOf = ({ entries, label }: LabelParams): MenuItemEntry => {
   return found;
 };
 
-describe('the branch row ⋯ is an explicit list per state', () => {
-  it('open: the pull request, Open, Copy and Close branch', () => {
+describe('the list of a branch is explicit per state', () => {
+  it('open: the pull request, editor, terminal, two copies and Close branch', () => {
     expect(
-      labelsOf({ entries: overflowOf({ facts: factsOf({ state: 'PR open, 3 to resolve' }) }) }),
-    ).toEqual(['Open PR #318', 'Open', 'Copy', 'Close branch']);
-  });
-
-  it('merged: the pull request, Open, Copy and one verb, Delete local branch', () => {
-    const entries = overflowOf({ facts: factsOf({ state: 'Merged' }) });
-
-    expect(labelsOf({ entries })).toEqual(['Open PR #318', 'Open', 'Copy', 'Delete local branch…']);
-    expect(itemOf({ entries, label: 'Copy' }).children?.map((child) => child.label)).toEqual([
-      'Branch name',
-      'Path',
+      labelsOf({ entries: menuOf({ facts: factsOf({ state: 'PR open, 3 to resolve' }) }) }),
+    ).toEqual([
+      'Open PR #318',
+      'Open in editor',
+      'Open in Terminal',
+      'Copy branch name',
+      'Copy path',
+      'Close branch',
     ]);
   });
 
-  it('closed: Reopen, Copy and Unmount', () => {
-    expect(
-      labelsOf({
-        entries: overflowOf({ facts: factsOf({ state: 'Worktree closed, files kept' }) }),
-      }),
-    ).toEqual(['Reopen', 'Copy', 'Unmount']);
+  it('merged: the same rows, and one verb at the end, never Close branch beside it', () => {
+    expect(labelsOf({ entries: menuOf({ facts: factsOf({ state: 'Merged' }) }) })).toEqual([
+      'Open PR #318',
+      'Open in editor',
+      'Open in Terminal',
+      'Copy branch name',
+      'Copy path',
+      'Delete folder and branch…',
+    ]);
   });
 
-  it('never shows Close branch beside Delete local branch on a merged branch, even on right click', () => {
-    const labels = labelsOf({ entries: rightClickOf({ facts: factsOf({ state: 'Merged' }) }) });
+  it('closed: Reopen, two copies and Remove from session', () => {
+    expect(
+      labelsOf({
+        entries: menuOf({ facts: factsOf({ state: 'Worktree closed, files kept' }) }),
+      }),
+    ).toEqual(['Reopen', 'Copy branch name', 'Copy path', 'Remove from session']);
+  });
 
-    expect(labels).toContain('Delete local branch…');
-    expect(labels).not.toContain('Close branch');
-    expect(labels).not.toContain('Clean up');
+  it('gone and closed: one Remove from session, not two', () => {
+    const facts = {
+      ...factsOf({ state: 'Worktree closed, files kept' }),
+      isBranchGone: true,
+      canRestoreBranch: true,
+    };
+
+    expect(labelsOf({ entries: menuOf({ facts }) })).toEqual([
+      'Reopen branch',
+      'Copy branch name',
+      'Copy path',
+      'Remove from session',
+    ]);
   });
 });
 
-describe('Delete local branch', () => {
+describe('Delete folder and branch', () => {
   it('confirms with what goes and stays, and offers Close branch instead', () => {
-    const entries = overflowOf({ facts: factsOf({ state: 'Merged' }) });
-    const confirm = itemOf({ entries, label: 'Delete local branch…' }).confirm;
+    const entries = menuOf({ facts: factsOf({ state: 'Merged' }) });
+    const confirm = itemOf({ entries, label: 'Delete folder and branch…' }).confirm;
 
     expect(confirm?.description).toBe(
-      'Its folder goes too. Your after-merge setting decides about the branch on origin.',
+      'Your after-merge setting decides about the branch on origin.',
     );
-    expect(confirm?.confirmLabel).toBe('Delete local branch');
+    expect(confirm?.confirmLabel).toBe('Delete folder and branch');
     expect(confirm?.alt?.label).toBe('Close branch');
     expect(confirm?.notes).toEqual(['Close branch keeps the local branch and removes the folder.']);
   });
@@ -128,8 +125,8 @@ describe('Delete local branch', () => {
   it('counts the files that are not committed', () => {
     const facts = { ...factsOf({ state: 'Merged' }), dirty: 3 };
     const confirm = itemOf({
-      entries: overflowOf({ facts }),
-      label: 'Delete local branch…',
+      entries: menuOf({ facts }),
+      label: 'Delete folder and branch…',
     }).confirm;
 
     expect(confirm?.notes?.[0]).toBe(
@@ -147,21 +144,14 @@ describe('Delete local branch', () => {
   });
 });
 
-describe('the Merge order row', () => {
-  it('sits in the row menu with its count while another branch shares a file', () => {
-    const open = factsOf({ state: 'PR open, 3 to resolve' });
-
-    expect(labelsOf({ entries: overflowOf({ facts: open }) })).not.toContain('Merge order (2)');
-    expect(labelsOf({ entries: overflowOf({ facts: { ...open, overlapCount: 2 } }) })).toContain(
-      'Merge order (2)',
+describe('Merge order', () => {
+  it('stays out of the row menu and in Search or run', () => {
+    const facts = { ...factsOf({ state: 'PR open, 3 to resolve' }), overlapCount: 2 };
+    const order = resolveActions({ definitions: MOUNT_KIND.actions, facts }).find(
+      (action) => action.id === 'mount.mergeOrder',
     );
-  });
 
-  it('stays away from a merged or closed branch', () => {
-    for (const state of ['Merged', 'Worktree closed, files kept']) {
-      const facts = { ...factsOf({ state }), overlapCount: 2 };
-
-      expect(labelsOf({ entries: overflowOf({ facts }) })).not.toContain('Merge order (2)');
-    }
+    expect(labelsOf({ entries: menuOf({ facts }) })).not.toContain('Merge order (2)');
+    expect(order).toMatchObject({ label: 'Merge order (2)', placement: 'palette' });
   });
 });

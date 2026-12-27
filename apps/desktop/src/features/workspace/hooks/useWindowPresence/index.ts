@@ -8,6 +8,8 @@ import {
   requestPresence,
 } from '../../window';
 
+const ANSWERS_WITHIN_MS = 3_000;
+
 export const useWindowPresence = (): void => {
   const currentWorkspaceId = useAppStore((s) => s.currentWorkspaceId);
 
@@ -15,6 +17,7 @@ export const useWindowPresence = (): void => {
     let active = true;
     let unlisten: (() => void) | undefined;
     let unlistenClose: (() => void) | undefined;
+    let known: ReturnType<typeof setTimeout> | undefined;
 
     void (async () => {
       const off = await listenPresence({
@@ -28,6 +31,12 @@ export const useWindowPresence = (): void => {
       }
       unlisten = off;
       await requestPresence();
+      if (active) {
+        known = setTimeout(
+          () => useAppStore.setState({ isPresenceKnown: true }),
+          ANSWERS_WITHIN_MS,
+        );
+      }
     })();
 
     void onWindowClose(() => void notifyWindowClosing()).then((off) => {
@@ -40,6 +49,7 @@ export const useWindowPresence = (): void => {
 
     return () => {
       active = false;
+      clearTimeout(known);
       unlisten?.();
       unlistenClose?.();
     };

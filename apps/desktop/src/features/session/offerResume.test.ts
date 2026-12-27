@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
   type AgentId,
@@ -11,11 +11,29 @@ import {
 import { anAgent } from '@goodboy/types/testing';
 import type { CancelOutcome } from '../../store/slices/turn/cancelTurnConfirmed';
 import { offerResume, type ResumeState } from './offerResume';
+import { openStorySqlite } from '../../store/storyHarness';
 import { stopAllWithResume } from './stopAllWithResume';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+beforeEach(async () => {
+  await openStorySqlite();
+});
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
 
 const idOf = (value: string): AgentId => brandId<AgentId>({ value });
+
+const pairsOf = (ids: ReadonlyArray<AgentId>) =>
+  ids.map((agentId) => ({ sessionId: SESSION_ID, agentId }));
 
 const EXITED: CancelOutcome = { outcome: 'exited', exitedAt: null };
 
@@ -42,8 +60,7 @@ describe('offerResume', () => {
 
     const id = offerResume({
       getState,
-      sessionId: SESSION_ID,
-      agentIds: [],
+      agents: pairsOf([]),
       message: 'Stopped 0',
       showToast: vi.fn(),
     });
@@ -57,8 +74,7 @@ describe('offerResume', () => {
 
     offerResume({
       getState,
-      sessionId: SESSION_ID,
-      agentIds: [idOf('agent-a'), idOf('agent-b')],
+      agents: pairsOf([idOf('agent-a'), idOf('agent-b')]),
       message: 'Stopped 2',
       showToast: vi.fn(),
     });
@@ -79,8 +95,7 @@ describe('offerResume', () => {
 
     offerResume({
       getState,
-      sessionId: SESSION_ID,
-      agentIds: [idOf('agent-a'), idOf('agent-b')],
+      agents: pairsOf([idOf('agent-a'), idOf('agent-b')]),
       message: 'Stopped 2',
       showToast: vi.fn(),
     });
@@ -95,8 +110,7 @@ describe('offerResume', () => {
 
     offerResume({
       getState,
-      sessionId: SESSION_ID,
-      agentIds: [idOf('agent-a'), idOf('agent-b')],
+      agents: pairsOf([idOf('agent-a'), idOf('agent-b')]),
       message: 'Stopped 2',
       showToast: vi.fn(),
     });
@@ -123,8 +137,7 @@ describe('offerResume', () => {
 
     offerResume({
       getState,
-      sessionId: SESSION_ID,
-      agentIds: [idOf('agent-a'), idOf('agent-b')],
+      agents: pairsOf([idOf('agent-a'), idOf('agent-b')]),
       message: 'Stopped 2',
       showToast: vi.fn(),
     });
@@ -153,8 +166,7 @@ describe('offerResume', () => {
 
     offerResume({
       getState,
-      sessionId: SESSION_ID,
-      agentIds: [idOf('agent-a')],
+      agents: pairsOf([idOf('agent-a')]),
       message: 'Stopped 1',
       showToast: vi.fn(),
     });

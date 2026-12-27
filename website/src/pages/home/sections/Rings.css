@@ -1,11 +1,11 @@
 .rings {
-  padding-top: 96px;
   overflow-x: clip;
 }
 
 .ringsGrid {
   display: grid;
-  gap: 32px;
+  gap: 24px;
+  padding-block: 64px;
 }
 
 .ringStage {
@@ -15,8 +15,8 @@
   position: relative;
   isolation: isolate;
   justify-self: center;
-  width: 335px;
-  height: 335px;
+  width: 312px;
+  height: 312px;
 }
 
 .ringStage::before {
@@ -206,8 +206,8 @@
 }
 
 @media (min-width: 760px) {
-  .rings {
-    padding-top: 160px;
+  .ringsGrid {
+    padding-block: 96px;
   }
 
   .ringStage {
@@ -247,5 +247,27 @@
   .ringsGrid > .ringStage {
     grid-column: 6 / span 7;
     justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveals .ringStage[data-shown=''] {
+    animation: reveal-fade 0.8s ease-out backwards;
+  }
+
+  .reveals .ringStage[data-shown=''] .orbTile {
+    animation: ring-land 0.9s var(--ease-settle) backwards;
+    animation-delay: calc(0.15s + var(--i, 0) * 60ms);
+  }
+
+  .reveals .ringStage[data-shown=''] .ringHub {
+    animation: ring-land 0.9s var(--ease-settle) backwards;
+  }
+}
+
+@keyframes ring-land {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
   }
 }

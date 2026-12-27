@@ -3,9 +3,11 @@ import { useSkeletonGate } from '../useSkeletonGate';
 import type { ButtonSize } from './Button';
 import { Skeleton } from './Skeleton';
 
+type SlotSize = Exclude<ButtonSize, 'word'>;
+
 type Props = {
   readonly gateKey: string;
-  readonly size: ButtonSize;
+  readonly size: SlotSize;
   readonly words: 'one' | 'two';
   readonly className?: string;
 };
@@ -14,7 +16,7 @@ const HEIGHT_CLASS = {
   xs: 'h-6',
   sm: 'h-7',
   md: 'h-8',
-} as const satisfies Record<ButtonSize, string>;
+} as const satisfies Record<SlotSize, string>;
 
 const WIDTH_CLASS = {
   one: 'w-16',

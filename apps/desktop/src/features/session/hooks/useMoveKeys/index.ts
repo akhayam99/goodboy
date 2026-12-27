@@ -48,7 +48,10 @@ export const useMoveKeys = ({ sessionId, containerRef, moves, actionsFor }: Para
 
   useShortcut(
     'list.open',
-    () => {
+    (event) => {
+      if (event.repeat) {
+        return true;
+      }
       if (!isIdle()) {
         return false;
       }

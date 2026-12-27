@@ -135,7 +135,7 @@ describe('the Meetings band in Settings', () => {
     useAppStore.setState({ loadMeetings: async () => undefined });
     render(<MeetingsBand />);
 
-    await screen.findByText('Speech model ready');
+    await settle();
     expect(screen.queryByText('No transcripts yet.')).toBeNull();
   });
 
@@ -196,13 +196,15 @@ describe('the Meetings band in Settings', () => {
     expect(callsTo('transcribe_model_retry')).toBe(1);
   });
 
-  it('says the model is ready with its name and size, and has no action', async () => {
+  it('says nothing about a model that is ready', async () => {
     stubStoryInvoke({ transcribe_model_status: () => modelStatusOf({ state: 'ready' }) });
     render(<MeetingsBand />);
 
-    await screen.findByText('Speech model ready');
-    screen.getByText('large-v3-turbo, 547 MB on disk');
-    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Details']);
+    await screen.findByText('No transcripts yet.');
+    expect(screen.queryByText(/Speech model/)).toBeNull();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'What it looks at',
+    ]);
   });
 
   it('counts the transcripts and deletes them all after the confirm', async () => {

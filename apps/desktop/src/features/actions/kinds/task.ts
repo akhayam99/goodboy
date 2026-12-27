@@ -121,6 +121,7 @@ export const TASK_KIND: ObjectKindDefinition<TaskActionTarget, TaskFacts> = {
       label: 'Open',
       icon: SquareArrowOutUpRight,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts, env }) => env.getState().openExternalTaskLens(facts.sessionId, facts.row),
     },

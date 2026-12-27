@@ -141,6 +141,20 @@ describe('a caution or destructive verb takes its intent', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('leaves every menu row to MenuRow, which gives a row that deletes its danger color', () => {
+    const offenders = sourceFilesOf({ dir: SOURCE_ROOT }).filter((path) =>
+      /\srole="menuitem"/.test(readFileSync(path, 'utf8')),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it.each(['worktree.remove', 'mount.removeGone', 'notifications.deleteAll', 'Remove anyway'])(
+    'reads %s as destructive with no entry in a list',
+    (verb) => {
+      expect(actionIntentOf({ verb })).toBe('destructive');
+    },
+  );
+
   it('finds the toned verb a button opens with and leaves a neutral verb alone', () => {
     expect(plainTextOf({ body: ' Discard {count} ' })).toBe('Discard');
     expect(tonedVerbOf({ text: 'Delete branch' })).toBe('delete branch');

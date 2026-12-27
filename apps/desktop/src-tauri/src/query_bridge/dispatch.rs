@@ -232,7 +232,7 @@ fn insert_integration_draft(
     }))
 }
 
-fn ensure_connected(app: &AppHandle, workspace_id: &str, provider: &str) -> Result<(), String> {
+fn is_connected(app: &AppHandle, workspace_id: &str, provider: &str) -> Result<bool, String> {
     let state = app.state::<Db>();
     let conn = state
         .0
@@ -246,8 +246,8 @@ fn ensure_connected(app: &AppHandle, workspace_id: &str, provider: &str) -> Resu
         |_| Ok(()),
     )
     .optional()
-    .map_err(|error| error.to_string())?
-    .ok_or_else(|| format!("{} is not connected in this workspace", provider))
+    .map(|row| row.is_some())
+    .map_err(|error| error.to_string())
 }
 
 fn named_project_id(app: &AppHandle, workspace_id: &str, name: &str) -> Result<String, String> {
@@ -312,24 +312,37 @@ pub async fn dispatch(
     if request.provider == "series" {
         return super::series::dispatch(app, &scope, &request.verb).await;
     }
-    if request.provider != "github" {
-        ensure_connected(app, &request.workspace_id, &request.provider)?;
+    if request.provider != "github" && !is_connected(app, &request.workspace_id, &request.provider)?
+    {
+        super::tool_need::hold(app, request, spec.access).await?;
+        if !is_connected(app, &request.workspace_id, &request.provider)? {
+            return Err(format!("{} is not connected in this workspace", request.provider).into());
+        }
     }
     if is_mount_dependent(&request.provider, &request.verb) {
         scope.resolved = Some(super::mount::resolve_scope_mount(app, &scope)?);
     }
     if creates_request(&request.provider, &request.verb) {
+        if request.provider == "github" {
+            let gate = super::github::gate(&scope).await;
+            let held = super::tool_need::hold(app, request, spec.access);
+            super::tool_need::refuse_write(gate, super::github::NOT_CONNECTED, held).await?;
+        }
         return super::mount::create_request(app, &scope, &request.provider).await;
     }
     let args = &request.args;
     match spec.access {
-        Access::Read => run_read(app, &request.provider, &request.verb, &scope, args)
-            .await
-            .map_err(BridgeError::from),
+        Access::Read => {
+            let run = || run_read(app, &request.provider, &request.verb, &scope, args);
+            let first = run().await;
+            let is_missing = matches!(&first, Err(error) if error == super::github::NOT_CONNECTED);
+            let held = super::tool_need::hold(app, request, spec.access);
+            super::tool_need::retry_after(first, is_missing, held, run).await
+        }
         Access::Write | Access::Publish => {
-            run_write(app, &request.provider, &request.verb, &scope, args)
-                .await
-                .map_err(BridgeError::from)
+            let first = run_write(app, &request.provider, &request.verb, &scope, args).await;
+            let held = super::tool_need::hold(app, request, spec.access);
+            super::tool_need::refuse_write(first, super::github::NOT_CONNECTED, held).await
         }
     }
 }

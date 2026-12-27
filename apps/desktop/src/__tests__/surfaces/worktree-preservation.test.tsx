@@ -60,13 +60,7 @@ const mount = async (name: SceneName): Promise<void> => {
   await advance();
 };
 
-const level = () => {
-  const layer = document.querySelector<HTMLElement>('[data-level-layer="session"]');
-  if (layer === null) {
-    throw new Error('the scene shows no session level');
-  }
-  return within(layer);
-};
+const branches = () => within(screen.getByRole('region', { name: 'Branches' }));
 
 const SESSION_ROWS_SCENE = 'c04-session-worktrees';
 
@@ -76,11 +70,13 @@ const entry = async (name: RegExp): Promise<void> => {
 };
 
 const worktreeMenu = async (): Promise<ReadonlyArray<string>> => {
-  const [dots] = level().getAllByRole('button', { name: /actions$/ });
+  const [dots] = branches().getAllByRole('button', { name: /actions$/ });
   if (dots === undefined) {
-    throw new Error('the session level draws no worktree menu');
+    throw new Error('Branches draws no menu');
   }
-  fireEvent.contextMenu(dots.closest('[data-worktree-actions]')?.parentElement ?? dots);
+  fireEvent.contextMenu(
+    dots.closest('[data-branch-row]')?.querySelector('[data-list-grid-row]') ?? dots,
+  );
   await advance();
   return screen.getAllByRole('menuitem').map((item) => item.textContent ?? '');
 };
@@ -95,7 +91,7 @@ describe('Branch page capabilities from the branch tree', () => {
   it('section keys stay on the entries: Pull request, Comments and Files carry their shortcut', async () => {
     await mount('c04-worktree-pr-behind');
 
-    for (const name of [/^Conversation/, /^Review/, /^Changes/]) {
+    for (const name of [/^(?:Pull|Merge) request/, /^Comments/, /^Changes/]) {
       expect(stripTab({ name })).toBeDefined();
     }
     expect(BRANCH_TAB_REGISTRY.pr.shortcut).toBe('lens.pr');
@@ -103,20 +99,21 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(BRANCH_TAB_REGISTRY.files.shortcut).toBe('lens.files');
   });
 
-  it('the branches of the session are the tree rows, with New branch on the folder', async () => {
+  it('the branches of the session are the rows of Branches, each with its project', async () => {
     await mount('c04-session-worktrees');
 
-    expect(screen.getByRole('button', { name: 'New branch in payments-api' })).toBeDefined();
-    expect(screen.getByRole('list', { name: 'ledger-core worktrees' })).toBeDefined();
+    const rows = [...document.querySelectorAll('[data-branch-row]')].map(
+      (row) => row.textContent ?? '',
+    );
+    expect(rows.some((row) => row.includes('payments-api'))).toBe(true);
+    expect(rows.some((row) => row.includes('ledger-core'))).toBe(true);
     expect(document.querySelector('[data-testid="branch-switcher"]')).toBeNull();
   });
 
-  it('the pull request title edits in place at the top of the Conversation', async () => {
+  it('the pull request title edits in place in the title of the branch', async () => {
     await mount('c04-worktree-pr-draft');
 
-    const trigger = document.querySelector<HTMLElement>(
-      '[data-pr-heading] button[aria-keyshortcuts="E"]',
-    );
+    const trigger = document.querySelector<HTMLElement>('h1 button[aria-keyshortcuts="E"]');
     expect(trigger).not.toBeNull();
     if (trigger !== null) {
       fireEvent.click(trigger);
@@ -132,12 +129,10 @@ describe('Branch page capabilities from the branch tree', () => {
     expect(document.querySelector('[data-branch-primary="pullRequest.markReady"]')).toBeNull();
   });
 
-  it('merge readiness reads in words in the verdict of the merge box', async () => {
+  it('merge readiness reads in words in the line under the title', async () => {
     await mount('c04-worktree-pr-behind');
 
-    expect(document.querySelector('[data-merge-box] [data-verdict]')?.textContent).toMatch(
-      /[A-Za-z]/,
-    );
+    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toMatch(/[A-Za-z]/);
   });
 
   it('the Branch actions menu keeps Close pull request, the worktree menu the branch actions', async () => {
@@ -151,7 +146,7 @@ describe('Branch page capabilities from the branch tree', () => {
 
     await mount(SESSION_ROWS_SCENE);
     const worktree = await worktreeMenu();
-    expect(worktree.some((label) => /^Copy$/.test(label))).toBe(true);
+    expect(worktree).toContain('Copy branch name');
   });
 
   it('a stopped rebase keeps Abort on the stop panel under the page header, its one home', async () => {
@@ -194,11 +189,8 @@ describe('Branch page capabilities from the branch tree', () => {
 
     const rail = within(screen.getByRole('complementary', { name: 'Files' }));
     expect(rail.getByRole('navigation', { name: 'Changed files' })).toBeDefined();
-    expect(rail.getByRole('searchbox', { name: 'Search files' })).toBeDefined();
-    expect(rail.getByRole('button', { name: 'Filter and group files' })).toBeDefined();
-    expect(rail.queryByRole('button', { name: /^Next unviewed/ })).toBeNull();
-    screen.getByRole('button', { name: /^Next unviewed/ });
-    expect(document.querySelector('[data-level-layer="session"]')).toBeNull();
+    rail.getByRole('tab', { name: /left$/ });
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
   });
 
   it('Commits and Checks open their bodies from their entries', async () => {
@@ -212,12 +204,12 @@ describe('Branch page capabilities from the branch tree', () => {
 });
 
 describe('branch actions from the branch row', () => {
-  it('the worktree menu holds Link work to this branch, Copy and Open and no branch switch', async () => {
+  it('the worktree menu opens and copies the branch, and has no branch switch', async () => {
     await mount(SESSION_ROWS_SCENE);
 
     const labels = await worktreeMenu();
 
-    for (const word of [/Link work to this branch/, /^Copy$/, /^Open$/]) {
+    for (const word of [/^Open in Terminal$/, /^Copy branch name$/, /^Copy path$/]) {
       expect(
         labels.some((label) => word.test(label)),
         String(word),
@@ -226,7 +218,7 @@ describe('branch actions from the branch row', () => {
     expect(labels.some((label) => /Switch branch/.test(label))).toBe(false);
   });
 
-  it('Mount a project on the card and New branch on each repo row stay one click away', async () => {
+  it('Mount a project is one click away and New branch sits in the menu of a branch', async () => {
     await mount('c04-session-worktrees');
 
     fireEvent.click(screen.getByRole('button', { name: 'Mount a project' }));
@@ -236,7 +228,9 @@ describe('branch actions from the branch row', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     await advance();
 
-    fireEvent.click(screen.getByRole('button', { name: 'New branch in payments-api' }));
+    expect((await worktreeMenu()).some((label) => /^payments-api$/.test(label))).toBe(true);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'payments-api' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^New branch/ }));
     await advance();
     expect(screen.getByRole('dialog', { name: 'New branch in payments-api' })).toBeDefined();
   });

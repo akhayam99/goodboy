@@ -44,9 +44,6 @@ const renderScene = ({
   );
 };
 
-const toolbar = (): HTMLElement =>
-  document.querySelector('[data-slot="diff-toolbar"]') as HTMLElement;
-
 describe('the u21 files rail scene', () => {
   it('registers the docked scene under the name the plan uses', () => {
     expect(Object.keys(MOCK_SCENES)).toContain('branch-files-docked');
@@ -63,8 +60,8 @@ describe('the u21 files rail scene', () => {
     expect(within(rail).queryByRole('navigation', { name: 'Changed files' })).toBeNull();
     const fileRail = within(screen.getByRole('complementary', { name: 'Files' }));
     expect(fileRail.getByRole('navigation', { name: 'Changed files' })).toBeDefined();
-    expect(fileRail.getByRole('button', { name: 'Filter and group files' })).toBeDefined();
-    expect(within(toolbar()).queryByRole('tab', { name: /^Changes/ })).toBeNull();
+    expect(fileRail.getByRole('button', { name: 'Find a file' })).toBeDefined();
+    expect(document.querySelector('[data-slot="diff-toolbar"]')).toBeNull();
     const title = screen.getByRole('heading', { level: 1 });
     expect(title.textContent).toMatch(/fix-duplicate-credit/);
     expect(title.textContent).not.toBe('Changes');

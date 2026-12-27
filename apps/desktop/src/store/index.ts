@@ -6,7 +6,6 @@ export {
   useSessionHasUnread,
   useSessionLastTurnFinishedAt,
 } from './slices/agents/selectors';
-export { useRunningHere } from './runtime/live-work/selectors';
 export {
   useSessionOpenQuestions,
   useSessionAnsweredQuestions,
@@ -15,12 +14,13 @@ export {
 export { useSessionPlans } from './slices/plans/selectors';
 export { useSessionRequestHost } from './slices/github/selectors';
 export { useMountDiffStats, type MountDiffStat } from './slices/project-mounts/useMountDiffStats';
+export { useSessionDiffTotal } from './slices/project-mounts/hooks/useSessionDiffTotal';
 export { useProjectMountsForSessions } from './slices/project-mounts/useProjectMountsForSessions';
 export {
   useOpenSessions,
   useSessionOrder,
   useSessionStageInfo,
-  useSessionStages,
+  useSessionStageInfos,
   useSessionViewPrefs,
   useStageGroupedSessions,
   useWorkspaceAttention,
@@ -56,6 +56,7 @@ export {
 } from './slices/slots/selectors';
 export {
   useSummarizerPending,
+  useContextUpdatedAt,
   useSummarizerRound,
   useSummarizerStatus,
 } from './slices/summaries/selectors';

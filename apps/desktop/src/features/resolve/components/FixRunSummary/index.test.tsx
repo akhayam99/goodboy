@@ -254,7 +254,7 @@ describe('the fix run summary', () => {
     expect(screen.queryByRole('button', { name: 'Open transcript' })).toBeNull();
   });
 
-  it('names the comments fixed together and opens them filtered in Review', async () => {
+  it('names the comments fixed together and opens them filtered in Comments', async () => {
     const openReviewTarget = vi.fn<StoreState['openReviewTarget']>(async () => ({
       kind: 'opened',
     }));
@@ -262,7 +262,7 @@ describe('the fix run summary', () => {
     await mount({ agentId: CHILD });
 
     expect(screen.getByText('Fixed together with 1 more comment.')).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Open them in Review' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open them in Comments' }));
 
     expect(openReviewTarget).toHaveBeenCalledWith({
       sessionId: SESSION.id,

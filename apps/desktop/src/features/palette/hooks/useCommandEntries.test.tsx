@@ -126,7 +126,6 @@ describe('the palette entries of the workspace doors', () => {
     window.removeEventListener(OPEN_WIZARD_EVENT, onOpen);
 
     expect(onOpen).toHaveBeenCalledOnce();
-    expect(onOpen.mock.lastCall?.[0]).toMatchObject({ detail: { mode: 'setup' } });
   });
 
   it('drops Resume setup once setup is done', async () => {
@@ -325,8 +324,8 @@ describe('the palette Go to rows', () => {
       ['Mail', undefined],
       ['Chat', 'place.4'],
       ['Calendar', 'place.5'],
-      ['Workspace', undefined],
-      ['Voice', undefined],
+      ['Workspace', 'place.6'],
+      ['Fido', undefined],
     ]);
   });
 });
@@ -337,12 +336,12 @@ describe('the palette rows that name the voice', () => {
 
     const labels = result.current
       .map((entry) => entry.label)
-      .filter((label) => label.toLowerCase().includes('voice'));
+      .filter((label) => /voice|fido/i.test(label));
 
-    expect(labels).toEqual(expect.arrayContaining(['Voice']));
-    expect(labels).not.toContain('Reply voice');
+    expect(labels).toEqual(expect.arrayContaining(['Fido']));
+    expect(labels).not.toContain('Read answers aloud');
     expect(new Set(labels).size).toBe(labels.length);
-    expect(result.current.map((entry) => entry.label)).toContain('Reply tone');
+    expect(result.current.map((entry) => entry.label)).toContain('Tone');
   });
 });
 

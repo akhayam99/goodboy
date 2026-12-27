@@ -1,5 +1,7 @@
 // @vitest-environment node
+import { aWorkspace } from '@goodboy/types/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Workspace } from '@goodboy/types';
 import type { AppStore } from '../../store';
 import type { GetFn, SetFn } from '../../slice-types';
 import { backupInitialState } from './state';
@@ -13,7 +15,7 @@ const h = vi.hoisted(() => ({
   configImportPreview: vi.fn(),
   configImportApply: vi.fn(),
   dialogOpen: vi.fn(async (): Promise<string | null> => null),
-  listWorkspaces: vi.fn(async () => []),
+  listWorkspaces: vi.fn(async (): Promise<ReadonlyArray<Workspace>> => []),
   listProjectsForWorkspace: vi.fn(async () => []),
   reportError: vi.fn(async (_params: ReportErrorParams) => undefined),
   resolveNotifications: vi.fn(async (_keys: ReadonlyArray<string>) => undefined),
@@ -61,6 +63,7 @@ import {
 const harness = () => {
   let state = {
     ...backupInitialState,
+    disconnectedWorkspaces: [],
     loadPhaseTemplates: vi.fn(async () => undefined),
     rescanSkills: vi.fn(async () => undefined),
     loadBudgetRules: vi.fn(async () => undefined),
@@ -250,6 +253,26 @@ describe('backup import', () => {
     );
   });
 
+  it('starts on a new workspace when only the name is the same', async () => {
+    const store = harness();
+    const preview = await h.configImportPreview();
+    h.configImportPreview.mockResolvedValue({
+      ...preview,
+      workspaceMatches: [
+        {
+          bundleId: 'w-1',
+          name: 'Harborline',
+          existingId: 'here',
+          isNameOnly: true,
+          action: 'add',
+        },
+      ],
+    });
+    await chooseBackupImportFile(store.set, store.get)();
+
+    expect(store.state.backupImportWorkspaceTargets).toEqual({ 'w-1': null });
+  });
+
   it('asks for a new workspace, and previews it, when the person picks Add', async () => {
     const store = harness();
     await offerMerge();
@@ -303,6 +326,57 @@ describe('backup import', () => {
     expect(store.state.backupImportResult?.ok).toBe(true);
     expect(store.state.backupImportPhase).toBe('done');
     expect(h.listWorkspaces).toHaveBeenCalled();
+  });
+
+  it('sends the folders it found, and only those', async () => {
+    const store = harness();
+    const preview = await h.configImportPreview();
+    const missing = {
+      name: 'folder',
+      hasPath: false,
+      resolvedPath: null,
+      isHere: false,
+      heldBy: null,
+    };
+    h.configImportPreview.mockResolvedValue({
+      ...preview,
+      projectMatches: [
+        {
+          ...missing,
+          bundleProjectId: 'p-found',
+          resolvedPath: '/mock/Code/payments-api',
+          verdict: 'same_repository',
+        },
+        { ...missing, bundleProjectId: 'p-gone', verdict: 'not_found' },
+        {
+          bundleProjectId: 'p-here',
+          name: 'ledger-core',
+          hasPath: true,
+          resolvedPath: '/mock/Code/ledger-core',
+          verdict: 'same_repository',
+        },
+      ],
+    });
+    await chooseBackupImportFile(store.set, store.get)();
+
+    await applyBackupImport(store.set, store.get)();
+
+    expect(h.configImportApply).toHaveBeenCalledWith(
+      expect.objectContaining({ resolvedProjectPaths: { 'p-found': '/mock/Code/payments-api' } }),
+    );
+  });
+
+  it('takes a reconnected workspace out of the disconnected list', async () => {
+    const store = harness();
+    const back = aWorkspace({ name: 'Northwind' });
+    const still = aWorkspace({ name: 'Cascadia' });
+    store.set({ disconnectedWorkspaces: [back, still] });
+    h.listWorkspaces.mockResolvedValueOnce([back]);
+    await chooseBackupImportFile(store.set, store.get)();
+
+    await applyBackupImport(store.set, store.get)();
+
+    expect(store.state.disconnectedWorkspaces).toEqual([still]);
   });
 
   it('sends the wildcard consent only after the person gives it', async () => {

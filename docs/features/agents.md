@@ -28,7 +28,7 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Earlier, and the chat What changed in payments-api this week open at its end: an agent result on hl/refund-rounding-test from an implementer and a tester, a question about a separate pull request, the answer Its own pull request, please, and Done, above a read only message box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Ask in a session
 
@@ -80,7 +80,7 @@ An agent that you stopped, or a restart stopped, stays under **Idle** as **Stopp
 
 #### On the agent
 
-The role, the task and the mark of the agent's provider share one row with its menu. The menu holds **Rename** and **Delete agent**. Right click lists the same rows. It adds **Open agent**, **Message this agent**, **Stop** and **Change model** when they apply. The other verbs are in the command palette: **Open in Changes**, **Close**, **Reopen**, **Send to Lead, read only**, **Take over from the Lead**, **Mark finished** and **Copy name**. The model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu starts with **Continue** when the agent stopped or failed. Then come **Change model**, **Rename** and **Mark done**, and under a line **Stop** and **Delete agent**. When its account is signed out, the first row reads **Connect Claude**, with the name of that agent's account. Right click on the agent lists the same rows. The other verbs are in Search or run: **Open agent**, **Message this agent**, **Open in Changes**, **Give to the Lead** and **Take back from the Lead**.
 
 Delete asks first and says what goes. The chat can't be brought back, and commits stay. On a Lead it reads "Delete this run?" and counts the agents that stop with it.
 
@@ -104,10 +104,10 @@ Check exactly what an agent was told. The top of each chat shows the message and
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-light.webp" alt="The top of an agent chat: an Also received row with the chips Goal, Plan, 2 files and All, the message the agent was given, and its first answers each reduced to one line such as Searched the code, read applyWebhook.ts">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-what-received-light.webp" width="768" alt="The top of an agent chat: an Also received row with the chips Goal, Plan, 2 files and All, the message the agent was given, and its first answers each reduced to one line such as Searched the code, read applyWebhook.ts">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Transcript
 
@@ -164,10 +164,10 @@ When a group is over and has left the screen, it folds into one line, such as "B
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent reinstalling dependencies in payments-api: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 #### A chain or a plan in the chat
 
@@ -242,9 +242,10 @@ With an empty message box you can answer from the keyboard, once the card has be
 #### Permissions and questions
 
 - A permission asks with **Allow and continue**, **Always allow**, **Deny** and a `⋯` for the rarer answers. The button you press shows it is working at once, and the others wait. One line stays in the chat for each answer, such as "Allowed rm -rf node_modules".
+- The card shows the whole command, with its folder and branch. A command longer than 12 lines shows its start and its end, and you can allow it only after **Show all**. Characters you can't normally see are marked. A change to a file shows its changed lines. One that Changes can undo can be allowed without **Show all**.
 - A question asks with its options as numbered rows and **Something else** for your own words. **Undo** takes the answer back until the agent starts on it.
 - On a Lead, a permission, a question or a push of an agent opens in the row of that agent, and names it and its project. When two wait, one is open and the other is one line in its own row. An answer folds to one line there. **Open agent** goes to its page.
-- **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead.
+- **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead. Where only the tool can be allowed, the button says so: "Allow reads in apps/billing until this turn ends".
 - Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
 - An **Always allow** that couldn't resume reads **Stopped before your answer** with a filled **Continue**.
@@ -282,13 +283,15 @@ Stop an agent without losing its work.
 - **Stop** waits until the process has exited, and the button and the line read **Stopping** and stay busy. When the exit takes more than 5 seconds, they read **Still stopping** with **Force stop**, which asks again.
 - If Goodboy can't stop the agent, the agent stays running with the error shown.
 
-**Stop** halts an agent and **Stop run** halts a run. **Pause run** sits on the run page only. **Stop run** acts at once, and its toast offers **Continue**. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
+**Stop** halts an agent and **Stop run** halts a run. **Pause run** sits on the run page only. **Stop run** acts at once, and its toast offers **Continue**. On a Lead it stops the Lead and all its agents, from its row, its page, your voice or your phone, also when only its agents work. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
 
 #### Stop all
 
-**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included.
+**Stop 2 agents** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included. A Lead at work stops first, with its agents, so it starts nothing by itself. A Lead that only waits for your answer stays as it is.
 
-A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again.
+To stop them all at once, open the list of what runs in the top bar and press **Stop 3 agents**. It says **Stop the Lead** when no agent works but a Lead could go on by itself. It stops the agents of every session in this workspace, the ones that wait for your permission too, and a Lead with its whole run. Nothing starts again by itself. Your scripts and a transcript go on. The message that follows has **Continue** for all of them, and **Retry** when one didn't stop.
+
+A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again. For a Lead it sends one message that names the agents the stop cut off. If you wrote to the Lead in the meantime, **Continue** in the toast leaves it alone and says so. You can still press **Continue** on each agent.
 
 #### After a restart
 
@@ -326,7 +329,7 @@ Do more from the message box. The **+**, named **Add to message**, opens **Attac
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-light.webp" alt="The message box of a chat with the plus menu open, listing Attach files, Add Figma design and Run a script ($), next to Edits: Ask first and the GPT-5.6 Sol model">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Attach files
 
@@ -375,7 +378,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### The Lead page
 
 - A Lead uses the same words as every other row: **Running**, **Needs you**, **Stopped** or **Done**. A Lead at rest with nothing open reads **Done** at every level. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
-- The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run, one numbered row each with the newest on top. A row shows the role, the task, the model and one state word. A click on a row opens its story right there: what it made, who started it, its model and cost, and each try. The row that waits for you has **Answer**. Older requests fold into one row each.
+- The Lead page is the page of its run, inside Runs. It shows the chat at full height. A **Chat | Agents** switch in the head swaps the chat for the agents of the run, one numbered row each with the newest on top. A row shows the role, the task, the model and the time, and under it what came out. A click on a row opens its story right there: what it made, who started it, its model and cost, and each try. The row that waits for you has **Answer**. A finished request of five agents or more folds into one row.
 - A run started from review comments draws one line at the top of the page. It says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
 - When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
@@ -435,7 +438,7 @@ The plan waits in the chat, after the Planner, with its steps, **Approve and bui
 - Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Spent so far**, the amount the limit is checked against. It can differ from **This run**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
-- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
+- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, and a pick changes this Lead only, from what it starts next. **Make level 2 the default** saves the pick for the workspace, with **Undo**. An agent already waiting for your go keeps waiting.
 
 #### Messages to a Lead
 
@@ -476,15 +479,15 @@ An agent of a Lead has no time limit. One that shows no output for 30 minutes, w
 
 Two helpers of one agent run at once. A third waits under **Queued** and starts when one is done, and it leaves if the agent stops waiting for it.
 
-When the work rests, the Lead reads **Done**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
+When the work rests, the Lead reads **Done**. **Mark done** in its menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
 
 #### Hand an agent to a Lead
 
-Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
+Use **Give to the Lead** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
 A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 
-The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
+The agent keeps its chat and its files, but you can only read them from then on. **Take back from the Lead** gives you the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 
 #### Checks and push
 
@@ -522,13 +525,13 @@ Let three helpers work on your history, your branches and your pull request text
 
 ### One language per session
 
-Get agents and summaries in the language of your goal. To fix the language instead, pick a **Preferred language** under **Agents** on the **Every run** tab, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask. It never translates your own words, your code or your commit messages.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Language** in **Workspace › Rules › About you**, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries, Ask and the line that opens the Overview. It never translates your own words, your code or your commit messages.
 
 ## Under the hood
 
 This part is for contributors and agents who change the feature.
 
-- Entry reads: the **Close** verb waits for the open questions (`AgentFacts.read`, `agent.close` needs `record`). `LeadHeadTail` draws `ActionSlotSkeleton` until `autoTreeViews[sessionId]` exists, and `loadAutoTrees` stores an empty list for a session with no run, so no run and not read differ. The composer draws one `ActionSlotSkeleton` in the Send and Stop slot until `isTurnReadOf` says the agent's turn is known. A light agent row is not the turn. Tests: `agent.read.test.ts`, `LeadHeadTail/index.test.tsx`, `isTurnReadOf.test.ts`, `SendControl.test.tsx`.
+- Entry reads: **Mark done** waits for the open questions (`AgentFacts.read`, `agent.done` needs `record`). `LeadHeadTail` draws `ActionSlotSkeleton` until `autoTreeViews[sessionId]` exists, and `loadAutoTrees` stores an empty list for a session with no run, so no run and not read differ. The composer draws one `ActionSlotSkeleton` in the Send and Stop slot until `isTurnReadOf` says the agent's turn is known. A light agent row is not the turn. Tests: `agent.read.test.ts`, `LeadHeadTail/index.test.tsx`, `isTurnReadOf.test.ts`, `SendControl.test.tsx`.
 - Provider of an agent with no choice of its own: the session's default, then the first provider you turned on in Provider order, then the workspace default (`agentProviderOf`). Test: `agent.read.test.ts`.
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity page draws each agent run as a spine head (`ActivityRunHead`). Details in `docs/auto.md`.
 - Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentRow`, in the card and in `AutoTrace`, and Open in Changes lives in the agent menu.

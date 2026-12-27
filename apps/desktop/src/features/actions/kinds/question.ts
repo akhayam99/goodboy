@@ -1,7 +1,6 @@
 import { PanelRight } from '@goodboy/ui/icons';
 import type { Agent, OpenQuestionId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { NAMES } from '../../../shared/utils/names';
 import { openAsker } from '../../session/openAsker';
 import { openQuestion } from '../../session/openQuestion';
 import type { ObjectKindDefinition, QuestionActionTarget } from '../types';
@@ -30,6 +29,7 @@ export const QUESTION_KIND: ObjectKindDefinition<QuestionActionTarget, QuestionF
       label: 'Open question',
       icon: PanelRight,
       group: 'open',
+      placement: 'palette',
       when: () => true,
       run: ({ facts, env }) =>
         openQuestion({
@@ -40,7 +40,7 @@ export const QUESTION_KIND: ObjectKindDefinition<QuestionActionTarget, QuestionF
     },
     {
       id: 'question.openAsker',
-      label: NAMES.openAgent,
+      label: 'Open the agent that asks',
       icon: CONCEPT_ICONS.agents,
       group: 'open',
       when: ({ facts }) => facts.asker !== null,

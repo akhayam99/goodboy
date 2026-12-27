@@ -83,6 +83,8 @@ const folderOf = ({ origin, why, ...rest }: FolderParams): StorageFolder => {
       localOnlyCommits: 0,
       changedFiles: 0,
       changedSample: null,
+      ignoredFiles: 0,
+      ignoredSample: null,
       reasons: [],
       verdict: 'safe',
     },
@@ -98,6 +100,8 @@ const MERGED_FOLDER = folderOf({
   why: 'active-session',
   mountId: MERGED_MOUNT_ID,
 });
+
+const WHOLE_MAC = { kind: 'all' } as const;
 
 let useAppStore: StoryStore;
 
@@ -144,7 +148,7 @@ afterEach(cleanup);
 
 describe('CleanupSection', () => {
   it('lists each leftover with its reason and size, and keeps the models apart', async () => {
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
 
     const snapshots = await screen.findByRole('group', { name: 'Safety copies' });
     within(snapshots).getByText('The newer copy is enough to roll back');
@@ -156,7 +160,7 @@ describe('CleanupSection', () => {
     stub({
       trash: [{ status: 'moved', id: SNAPSHOT_ID, moves: [SNAPSHOT_MOVE] }],
     });
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByRole('group', { name: 'Test copies' });
 
     fireEvent.click(screen.getByRole('checkbox', { name: /^Select Dev database/ }));
@@ -182,7 +186,7 @@ describe('CleanupSection', () => {
         },
       ],
     });
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByRole('group', { name: 'Test copies' });
 
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
@@ -212,7 +216,7 @@ describe('CleanupSection', () => {
         },
       ],
     });
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByRole('group', { name: 'Test copies' });
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
     await screen.findByRole('alert');
@@ -226,7 +230,7 @@ describe('CleanupSection', () => {
 
   it('does not call a Retry or an Undo in progress a bulk cleaning', async () => {
     stub({ offered: [snapshot] });
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByRole('group', { name: 'Safety copies' });
     const clean = screen.getByRole('button', { name: /^Clean 1 item/ });
 
@@ -261,14 +265,14 @@ describe('CleanupSection', () => {
         });
       },
     });
-    const page = render(<CleanupSection />);
+    const page = render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByRole('group', { name: 'Safety copies' });
 
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
 
     await screen.findByText('Cleaning 3 of 8');
     page.unmount();
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByText('Cleaning 3 of 8');
     act(() => {
       useAppStore.setState({ cleanupRunning: {}, cleanupProgress: null });
@@ -281,7 +285,7 @@ describe('CleanupSection', () => {
       offered: [snapshot],
       trash: [{ status: 'moved', id: SNAPSHOT_ID, moves: [SNAPSHOT_MOVE] }],
     });
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
     await screen.findByRole('group', { name: 'Safety copies' });
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
 
@@ -295,7 +299,7 @@ describe('CleanupSection', () => {
 
   it('draws nothing when there is nothing else to clean', async () => {
     stubStoryInvoke({ cleanup_scan: { offered: [], kept: [] } });
-    const { container } = render(<CleanupSection />);
+    const { container } = render(<CleanupSection scope={WHOLE_MAC} />);
 
     await waitFor(() => expect(useAppStore.getState().cleanupStatus).not.toBe('idle'));
     expect(container.textContent).toBe('');
@@ -308,10 +312,56 @@ describe('CleanupSection', () => {
       cleanupMergedMountIds: [MERGED_MOUNT_ID],
       loadCleanup: async () => undefined,
     });
-    render(<CleanupSection />);
+    render(<CleanupSection scope={WHOLE_MAC} />);
 
     const folders = await screen.findByRole('group', { name: 'Session folders' });
     within(folders).getByText('Its pull request is merged');
     expect(within(folders).queryByText(/Its session is archived/)).toBeNull();
+  });
+
+  it('ticks and cleans nothing outside the picked workspace, and offers the whole Mac', async () => {
+    const NORTHWIND = aWorkspace({ name: 'Northwind', slug: 'northwind' });
+    const otherMount = brandId<MountId>({ value: 'mount-other' });
+    const other = folderOf({
+      origin: 'in-use',
+      why: 'active-session',
+      mountId: otherMount,
+      workspaceId: NORTHWIND.id,
+      path: '/data/worktrees/northwind',
+      branch: 'nw/receipts',
+    });
+    const runCleanup = vi.fn(async () => undefined);
+    stub({ offered: [snapshot] });
+    useAppStore.setState({
+      workspaces: [HARBORLINE, NORTHWIND],
+      storageFolders: [MERGED_FOLDER, other],
+      cleanupFiles: [
+        {
+          id: SNAPSHOT_ID,
+          group: 'snapshots',
+          label: 'Older copy',
+          why: 'The newer copy is enough to roll back',
+          bytes: 707 * MB,
+          paths: [SNAPSHOT_MOVE.from],
+          sessionId: null,
+        },
+      ],
+      cleanupMergedMountIds: [MERGED_MOUNT_ID, otherMount],
+      cleanupStatus: 'ready',
+      loadCleanup: async () => undefined,
+      runCleanup,
+    });
+    render(<CleanupSection scope={{ kind: 'workspace', id: HARBORLINE.id }} />);
+
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item in Harborline ·/ }));
+    expect(runCleanup).toHaveBeenCalledWith({
+      ids: [`worktree:${MERGED_FOLDER.path}`],
+      isBulk: true,
+    });
+
+    screen.getByText(/^2 more items on this Mac ·/);
+    fireEvent.click(screen.getByRole('button', { name: 'Show the whole Mac' }));
+    expect(useAppStore.getState().storageScope).toEqual({ kind: 'all' });
   });
 });

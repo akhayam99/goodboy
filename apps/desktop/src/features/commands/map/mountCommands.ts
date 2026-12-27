@@ -1,3 +1,4 @@
+import { NAMES } from '../../../shared/utils/names';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { frontCommand } from './frontCommand';
 import { mountActionCommand } from './mountActionCommand';
@@ -113,7 +114,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.cleanUp',
-    verb: 'Delete local branch',
+    verb: NAMES.deleteFolderAndBranch,
     effect: 'delete',
     risk: 'confirm',
     phrases: {
@@ -123,7 +124,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.forget',
-    verb: 'Unmount',
+    verb: 'Remove',
     effect: 'delete',
     risk: 'confirm',
     undo: 'toast',
@@ -135,7 +136,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.removeGone',
-    verb: 'Unmount the deleted branch',
+    verb: 'Remove the deleted branch',
     effect: 'delete',
     risk: 'confirm',
     phrases: {
@@ -246,7 +247,7 @@ export const MOUNT_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   }),
   mountActionCommand({
     actionId: 'mount.putTaskOnBranch',
-    verb: 'Link work to',
+    verb: 'Link a task to',
     effect: 'navigate',
     shouldOpenSession: true,
     phrases: {

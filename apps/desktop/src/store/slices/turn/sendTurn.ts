@@ -1,4 +1,4 @@
-import { releaseTurnAdmission } from '@goodboy/db';
+import { isSessionDeleted, releaseTurnAdmission } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { releaseWorktreeWriter } from '../../../features/worktree/worktree';
@@ -134,11 +134,24 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       closeThenDiscard({ error }),
     );
     const ctx = { ...spawnCtx, ...spawn };
-    const onSpawned = (): void => {
+    const cancelIfDeleted = async (): Promise<void> => {
+      if (await isSessionDeleted({ db: tauriDatabase, id: input.sessionId })) {
+        cancelledRunIds.add(runId);
+      }
+    };
+    const stopSpawned = async (): Promise<void> => {
+      if (!cancelledRunIds.has(runId)) {
+        await cancelIfDeleted();
+      }
       if (cancelledRunIds.has(runId)) {
-        void cancelTurn(runId).catch((error: unknown) =>
-          console.warn('stopping the run that spawned after its stop failed', error),
-        );
+        await cancelTurn(runId);
+      }
+    };
+    const onSpawned = (): void => {
+      void stopSpawned().catch((error: unknown) =>
+        console.warn('stopping the run that spawned after its stop failed', error),
+      );
+      if (cancelledRunIds.has(runId)) {
         return;
       }
       ctx.progress.hasSpawned = true;
@@ -146,6 +159,7 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       input.onStarted?.();
     };
     try {
+      await cancelIfDeleted();
       if (!cancelledRunIds.has(runId)) {
         await readTurnStream({ set, get, ctx, onSpawned });
       }

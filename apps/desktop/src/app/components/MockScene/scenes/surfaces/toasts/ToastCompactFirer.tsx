@@ -41,7 +41,7 @@ export const ToastCompactFirer = ({ set }: Props) => {
         at: Date.now(),
         title: 'Send the Northwind notes',
         announce: 'Send the Northwind notes',
-        message: 'Reminder from your list',
+        message: 'Reminder from your notes',
         onDismiss: noop,
       });
       return;

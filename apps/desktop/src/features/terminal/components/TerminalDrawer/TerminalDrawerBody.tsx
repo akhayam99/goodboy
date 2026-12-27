@@ -6,7 +6,6 @@ import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
-import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { isBranchlessSession } from '../../../../shared/utils/isBranchlessSession';
 import { useAppStore } from '../../../../store';
 import { mountIdOfWorktreeKey } from '../../../../store/slices/terminal/terminalWorktree';
@@ -15,6 +14,8 @@ import { useTerminalDockShortcuts } from '../../hooks/useTerminalDockShortcuts';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
 import { useIsMountRemoved } from '../../hooks/useIsMountRemoved';
 import { useTerminalPanel } from '../../hooks/useTerminalPanel';
+import { closeDockTerminal } from '../../closeDockTerminal';
+import { requestTerminalRename } from '../../requestTerminalRename';
 import { useTerminalSplit } from '../../hooks/useTerminalSplit';
 import { useTerminalRunWatch } from '../../hooks/useTerminalRunWatch';
 import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
@@ -104,7 +105,6 @@ export const TerminalDrawerBody = ({
     onArm: closeArm.arm,
     isEnabled: panel.isFocused,
   });
-  useShortcut('terminal.newHere', openTerminalHere, !isGone && panel.isFocused);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     if (!eventMatches({ event: event.nativeEvent, entry: SHORTCUTS['terminal.newTab'] })) {
@@ -180,6 +180,21 @@ export const TerminalDrawerBody = ({
             canOpenSession={false}
             isMenuOnly
             split={split}
+            verbs={{
+              onRestart:
+                model.exits.get(selected.id) === undefined
+                  ? null
+                  : () => model.restartTab(selected),
+              onRename: () => requestTerminalRename({ tabId: selected.id }),
+              onClose: () =>
+                busyIds.has(selected.id)
+                  ? closeArm.arm({ id: selected.id })
+                  : closeDockTerminal({
+                      tab: selected,
+                      terminals: dockTerminals,
+                      selectedId: selected.id,
+                    }),
+            }}
           />
         }
         onClose={onClose}

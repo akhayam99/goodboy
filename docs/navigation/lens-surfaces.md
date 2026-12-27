@@ -45,7 +45,7 @@
   from one function. Every session offers **Open Context** (⌘⌥C) and Changes. Diff
   and the other branch lenses need a branch; Pull request is listed on every code
   host; a tool lens appears once its tool is connected. Provider entries open
-  **Link work** on that provider and the Context tab, not on an archived session; a
+  **Link a task** on that provider and the Overview, not on an archived session; a
   provider list address restores to Overview. Linked records keep their lenses in
   the palette.
 
@@ -53,7 +53,7 @@
 
 The Overview is the reference page: it shows the whole surface grammar on one
 screen, so read it before designing a new surface. One column on the 960 column of
-the session pages (`PAGE_MEASURE.overview`): goal, Needs you, Now, Next, Branches,
+the session pages (`PAGE_MEASURE.overview`): where it stands, Needs you, Now, Next, Branches,
 Activity.
 
 - **Rhythm.** Each section has an eyebrow label and at most one primary. Sections
@@ -64,8 +64,10 @@ Activity.
   quiet action row (link an issue, start a run, attach a workflow), so an empty
   session reads as a young version of the same document. Finished work collapses
   into one summary row per category.
-- **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal) and
-  shows only when it says more than the title. Ticket, spend and agent time are the
+- **Where it stands** opens the page (`WhereWeAre`): one line with its age, then the
+  goal in one line that opens in place. With no summary yet the goal reads as prose
+  (`GoalTeaser`) and opens the Context tab. It shows only when it says more than the
+  title. Ticket, spend and agent time are the
   details line of the session head (`OverviewFacts`), not a part of the page.
 - **Notices** (`OverviewNotices`) are the first rows of Next and hold what a worktree
   asks you to decide
@@ -92,8 +94,8 @@ published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
 activity`.
 - **Arrivals.** Nothing moves under the pointer, and what a held section keeps back is
   named by `ArrivalPill` (`sectionHoldOf`).
-- Projects, Linked work and Artifacts live on the Context tab. Mount a project sits
-  on the Projects card and on the Overview Branches head.
+- Linked tasks sit in the details line, projects and Rebase all in Branches
+  ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md)). The Context tab holds none of them.
 
 ### Activity is a page under the Overview
 
@@ -193,16 +195,16 @@ question is answered, because every surface reads the same open questions; a
 second window drops it when the answer reaches the shared store. A stored window
 that still holds a question drawer or target opens on the Overview
 (`withoutRemovedPages`). A row's right click is the `question` kind
-(`features/actions/kinds/question.ts`): **Open question** and **Open agent**
-(hidden for a deleted asker).
+(`features/actions/kinds/question.ts`): **Open agent** (hidden for a deleted asker).
+The click opens the question.
 
 ## Artifacts
 
 **A row is the button, with one verb at most**: the state-driven primary (`Run
 plan`, `Approve`) on a Needs you row, `Stop` on a running generation, `Restore` in
-Recently deleted; the column leaves when no row has one. Edit, Open in browser,
-Copy source, Delete and Delete permanently live on right click and in the opened
-artifact.
+Recently deleted; the column leaves when no row has one. Edit, the copies,
+Delete and Delete permanently live on right click and in the opened artifact. Open in
+browser is there for a wireframe, and on the page of any artifact.
 
 - Groups: Needs you, Running, Ready (plans), To read (reports and wireframes), Used,
   then Recently deleted, labelled like Questions. An unopened report reads `Unread`.
@@ -252,7 +254,7 @@ time as a tree (`role="tree"`).
 - The view menu (`DiffViewSelector`) names the project and, with two or more
   mounts, lists their branches grouped by project.
 - **A pick is view only.** It sets `exploreMountPath` in the session-view slice,
-  never calls `switchBranchMount` or `setSessionActiveMount`, and no agent run moves
+  never calls `setSessionActiveMount`, and no agent run moves
   it. Until you pick, the tree follows the write destination (`selectExploreMount`
   in `features/explore`, on `resolveWriteDestination`). A worktree that lost its
   files reads "This worktree is gone".
@@ -288,28 +290,20 @@ folder.
   says so. A file that is not text, an image or a PDF says "This file is binary.
   Open it in the app that owns it."
 
-## Five rows in a menu
+## Six rows in a menu
 
-A `⋯` holds five rows at most in any one state, a destructive row included. A row
-with another home (a button on the page, a control beside it) leaves the menu and
-stays on the right click menu, which is not bound.
+A menu holds six rows at most in any one state, a destructive row included. The `⋯`
+and the right click draw the same list. What each object lists is in
+[context-menus.md](context-menus.md#what-each-object-offers).
 
-- `overflowCutOf` (`features/actions/overflowCutOf.ts`) names the rows to drop only
-  when a state would draw a sixth: `artifactHeaderOmitOf` (the buttoned verbs, then
-  Show in Finder, which the saved copy block offers), `recordHeaderOnlyOf` (Copy
-  key, then Refresh) and `drawerMenuOmitOf` for the comment drawer (Copy link, then
-  Agent transcript).
-- A session, an agent and a port have one list per kind, with no `only` filter:
-  a verb that does not belong takes `placement: 'palette'` on its definition. The
-  run menu lists its rows. The branch menu is fixed at seven (`BRANCH_MENU`,
+- A verb that does not belong takes `placement: 'palette'` on its definition, a value or
+  a function of the state. The `⋯` of a page may leave out (`omit`) a verb the page draws
+  as a button: `artifactHeaderOmitOf`, `agentHeaderOmitOf`, and the port row with its Stop.
+- `overflowCutOf` (`features/actions/overflowCutOf.ts`) names the rows the comment drawer
+  drops only when a state would draw a seventh (`drawerMenuOmitOf`: Copy link, then Agent
+  transcript).
+- The run menu lists its rows. The branch page menu is fixed (`BRANCH_MENU`,
   [branch-page.md](branch-page.md#the--menu)).
-- Hover row menus list theirs per state. The rail branch row (`onlyOf`,
-  `mountRowMenuOf`): open is Open pull request, Open, Copy and Close branch; merged is Open pull request, Open, Copy and Delete local branch; closed is
-  Reopen, Copy and Unmount. The commit row (`HISTORY_ROW_MENU_IDS`; Move up, Move
-  down and Copy subject stay on right click), the stored worktree row
-  (`WORKTREE_ROW_MENU_IDS`) and the port row (a row with a stop
-  control omits Stop; Force stop, Hide and Show command line are in ⌘K). Right
-  click and `⋯` list the same rows.
-- `overflowRows.test.ts` and `overflowRows.drawer.test.tsx` in
+- `overflowRows.test.ts`, `overflowRows.drawer.test.tsx` and `menuRowCap.test.ts` in
   `src/__tests__/actions` walk every state through the real menu code and fail on a
-  sixth row.
+  seventh row.

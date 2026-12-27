@@ -2,6 +2,7 @@ import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import type { ShortcutId } from '../keyboard/registry';
 import { NAMES, formerNamesOf } from '../utils/names';
+import { ACCOUNT_WORDS } from './accountWords';
 
 export type FootDestinationId = 'settings' | 'guide' | 'whatsNew';
 
@@ -15,7 +16,7 @@ export type DestinationId =
   | 'calendar'
   | 'workspacePage'
   | 'voice'
-  | 'yourList'
+  | 'notes'
   | 'connections'
   | 'impact'
   | 'terminal'
@@ -78,17 +79,19 @@ export const PLACE_ORDER = [
   'help',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
-export const CHORD_PLACE_ORDER: ReadonlyArray<(typeof PLACE_ORDER)[number]> = PLACE_ORDER.filter(
-  (id) => id !== 'voice' && id !== 'workspacePage' && id !== 'mail',
-);
-
 export const RAIL_ORDER = [
+  'home',
   'board',
   'inbox',
   'chat',
   'calendar',
   'workspacePage',
   'connections',
+] as const satisfies ReadonlyArray<RailPlaceId>;
+
+export const CHORD_PLACE_ORDER = [
+  ...RAIL_ORDER,
+  'settings',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const HELP_PLACE = {
@@ -104,7 +107,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     label: NAMES.home,
     icon: CONCEPT_ICONS.home,
     menuId: 'menu.home',
-    home: 'workspace',
+    home: 'column',
     scope: 'workspace',
     aliases: ['Go to Home', 'Dashboard'],
     group: 'daily',
@@ -143,17 +146,6 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     meaning: 'The mail that needs you, apart from the rest.',
   },
   {
-    id: 'workflows',
-    label: NAMES.workflows,
-    icon: CONCEPT_ICONS.workflows,
-    menuId: 'menu.workflows',
-    home: 'workspace',
-    scope: 'workspace',
-    aliases: [],
-    group: 'reference',
-    meaning: 'How agents work: recipes, and what every run starts with.',
-  },
-  {
     id: 'chat',
     label: NAMES.chat,
     icon: CONCEPT_ICONS.chat,
@@ -173,7 +165,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Meetings'],
     group: 'daily',
-    meaning: 'Your time: meetings, notes and your own list.',
+    meaning: 'Your time: meetings and reminders.',
   },
   {
     id: 'workspacePage',
@@ -188,22 +180,23 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'voice',
-    label: NAMES.voiceControl,
+    label: NAMES.assistant,
     icon: CONCEPT_ICONS.voice,
-    menuId: 'menu.voice',
     home: 'palette',
     scope: 'workspace',
-    aliases: ['voce'],
+    aliases: ['Voice', 'voce', 'Goodboy'],
     group: 'daily',
     meaning: 'Say or type what you want done, then confirm or undo.',
   },
   {
-    id: 'yourList',
-    label: NAMES.yourList,
-    icon: CONCEPT_ICONS.yourList,
+    id: 'notes',
+    label: NAMES.notes,
+    paletteLabel: 'Notes and reminders',
+    icon: CONCEPT_ICONS.notes,
     home: 'topBar',
     scope: 'workspace',
-    aliases: ['Todos', 'Notes', 'Reminders'],
+    aliases: ['Todos', 'Reminders', 'Your list', 'Promemoria', 'Note', 'Appunti'],
+    shortcutId: 'capture.open',
   },
   {
     id: 'connections',
@@ -212,9 +205,26 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     menuId: 'menu.connections',
     home: 'column',
     scope: 'workspace',
-    aliases: [NAMES.providers, NAMES.integrations, 'Connect', ...formerNamesOf(NAMES.accounts)],
+    aliases: [
+      NAMES.providers,
+      NAMES.integrations,
+      'Connect',
+      ...formerNamesOf(NAMES.accounts),
+      ...ACCOUNT_WORDS,
+    ],
     group: 'setup',
     meaning: 'Agents, calendar and tools you connected.',
+  },
+  {
+    id: 'workflows',
+    label: NAMES.workflows,
+    icon: CONCEPT_ICONS.workflows,
+    menuId: 'menu.workflows',
+    home: 'workspace',
+    scope: 'workspace',
+    aliases: [],
+    group: 'reference',
+    meaning: 'How agents work: recipes, and what every run starts with.',
   },
   {
     id: 'impact',

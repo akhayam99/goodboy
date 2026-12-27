@@ -1,6 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderConnectionState } from '@goodboy/types';
 import type { WizardState } from '../../onboardingSettings';
 import { WIZARD_WINDOW_DECISION } from '../wizardWindowDecision';
 import { useOnboardingWizard } from './index';
@@ -11,10 +10,9 @@ const PROGRESS_EVENT = 'goodboy:onboarding-progress';
 let wizardState: WizardState = 'open';
 let savedStep: string | null = null;
 let hydrated = true;
-const providers: Array<{ connection: ProviderConnectionState }> = [];
 const workspaces: Array<{ id: string }> = [];
+let projects: ReadonlyArray<{ workspaceId: string }> = [];
 let currentWorkspaceId: string | null = null;
-let projects: Array<{ workspaceId: string }> = [];
 
 vi.mock('../../onboardingSettings', () => ({
   OPEN_WIZARD_EVENT: 'goodboy:open-onboarding-wizard',
@@ -26,14 +24,12 @@ vi.mock('../../onboardingSettings', () => ({
 vi.mock('../../../../store', () => ({
   useAppStore: (
     selector: (s: {
-      providers: typeof providers;
       hydrated: boolean;
       currentWorkspaceId: string | null;
-      projects: Array<{ workspaceId: string }>;
+      projects: ReadonlyArray<{ workspaceId: string }>;
     }) => unknown,
   ) =>
     selector({
-      providers,
       hydrated,
       currentWorkspaceId,
       projects,
@@ -46,10 +42,9 @@ const reset = () => {
   wizardState = 'open';
   savedStep = null;
   hydrated = true;
-  providers.length = 0;
   workspaces.length = 0;
-  currentWorkspaceId = null;
   projects = [];
+  currentWorkspaceId = null;
 };
 
 type RenderParams = {
@@ -59,9 +54,9 @@ type RenderParams = {
 const renderWizard = ({ isMainWindow = true }: RenderParams = {}) =>
   renderHook(() => useOnboardingWizard({ isMainWindow }));
 
-const openEvent = (detail?: unknown) =>
+const openEvent = () =>
   act(() => {
-    window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail }));
+    window.dispatchEvent(new CustomEvent(OPEN_EVENT));
   });
 
 describe('useOnboardingWizard', () => {
@@ -78,13 +73,6 @@ describe('useOnboardingWizard', () => {
       workspaces.push({ id: 'w1' });
       const { result } = renderWizard();
       expect(result.current.isOpen).toBe(false);
-    });
-
-    it('still opens when a provider is connected but no workspace exists yet', () => {
-      providers.push({ connection: 'connected' });
-      const { result } = renderWizard();
-      expect(result.current.isOpen).toBe(true);
-      expect(result.current.providersConnected).toBe(1);
     });
 
     it('keeps a second host closed after the first one closed, while the done write is still pending', () => {
@@ -172,8 +160,7 @@ describe('useOnboardingWizard', () => {
       savedStep = 'first-session';
       const { result } = renderWizard();
       expect(result.current.isOpen).toBe(true);
-      expect(result.current.mode).toBe('setup');
-      expect(result.current.start).toBe('first-session');
+      expect(result.current.workspaceId).toBe('w1');
     });
 
     it('resumes from Home, with workspaces and none open', () => {
@@ -181,14 +168,6 @@ describe('useOnboardingWizard', () => {
       savedStep = 'first-session';
       const { result } = renderWizard();
       expect(result.current.isOpen).toBe(true);
-      expect(result.current.start).toBe('first-session');
-    });
-
-    it('resumes at Workspace when the saved step needs a workspace that is gone', () => {
-      savedStep = 'first-session';
-      const { result } = renderWizard();
-      expect(result.current.mode).toBe('setup');
-      expect(result.current.start).toBe('workspace');
     });
 
     it('does not open in a second window', () => {
@@ -199,7 +178,7 @@ describe('useOnboardingWizard', () => {
 
     it('ignores the open event in a second window', () => {
       const { result } = renderWizard({ isMainWindow: false });
-      openEvent({ mode: 'setup', step: 'tools' });
+      openEvent();
       expect(result.current.isOpen).toBe(false);
     });
 
@@ -220,62 +199,10 @@ describe('useOnboardingWizard', () => {
     });
   });
 
-  describe('mode', () => {
-    it('defaults to full on a first-run open', () => {
-      const { result } = renderWizard();
-      expect(result.current.mode).toBe('full');
-      expect(result.current.start).toBeNull();
-    });
-
-    it('enters setup mode when the open event requests it', () => {
-      wizardState = 'done';
-      workspaces.push({ id: 'w1' });
-      const { result } = renderWizard();
-      openEvent({ mode: 'setup', step: 'agents' });
-      expect(result.current.isOpen).toBe(true);
-      expect(result.current.mode).toBe('setup');
-      expect(result.current.start).toBe('agents');
-    });
-
-    it('ignores a setup request while the wizard is already open', () => {
-      const { result } = renderWizard();
-      openEvent({ mode: 'setup' });
-      expect(result.current.mode).toBe('full');
-      expect(result.current.isOpen).toBe(true);
-    });
-
-    it('opens one step on its own when the checklist asks for it', () => {
-      wizardState = 'done';
-      workspaces.push({ id: 'w1' });
-      const { result } = renderWizard();
-      openEvent({ mode: 'single', step: 'tools' });
-      expect(result.current.mode).toBe('single');
-      expect(result.current.start).toBe('tools');
-    });
-
-    it('reopens in full mode when the event omits a mode', () => {
-      wizardState = 'done';
-      workspaces.push({ id: 'w1' });
-      const { result } = renderWizard();
-      openEvent();
-      expect(result.current.mode).toBe('full');
-    });
-  });
-
   describe('workspace', () => {
     it('is null when no workspace exists', () => {
       const { result } = renderWizard();
-      expect(result.current.workspace).toBeNull();
       expect(result.current.workspaceId).toBeNull();
-      expect(result.current.projectCount).toBe(0);
-    });
-
-    it('resolves the first workspace and counts its projects', () => {
-      workspaces.push({ id: 'w1' });
-      projects = [{ workspaceId: 'w1' }, { workspaceId: 'w2' }];
-      const { result } = renderWizard();
-      expect(result.current.workspace).toBe(workspaces[0]);
-      expect(result.current.projectCount).toBe(1);
     });
 
     it('prefers the active workspace', () => {
@@ -283,6 +210,14 @@ describe('useOnboardingWizard', () => {
       currentWorkspaceId = 'w2';
       const { result } = renderWizard();
       expect(result.current.workspaceId).toBe('w2');
+    });
+
+    it('comes back to the workspace that has a folder', () => {
+      workspaces.push({ id: 'empty' }, { id: 'full' });
+      projects = [{ workspaceId: 'full' }];
+      expect(renderWizard().result.current.workspaceId).toBe('full');
+      currentWorkspaceId = 'empty';
+      expect(renderWizard().result.current.workspaceId).toBe('full');
     });
   });
 });

@@ -9,6 +9,7 @@ type ProjectScriptRow = {
   readonly sort_order: number;
   readonly created_at: number;
   readonly updated_at: number;
+  readonly is_enabled: number;
 };
 
 type ToDomainParams = {
@@ -21,6 +22,7 @@ const toProjectScript = ({ row }: ToDomainParams): ProjectScript => ({
   name: row.name,
   body: row.body,
   sortOrder: row.sort_order,
+  ...(row.is_enabled === 0 && { isEnabled: false }),
   createdAt: new Date(row.created_at).toISOString() as IsoDateTime,
   updatedAt: new Date(row.updated_at).toISOString() as IsoDateTime,
 });
@@ -69,6 +71,28 @@ export const upsertProjectScript = async ({
       script.sortOrder,
       Date.parse(script.createdAt),
       Date.parse(script.updatedAt),
+    ],
+  );
+};
+
+export const restoreProjectScript = async ({
+  db,
+  script,
+}: UpsertProjectScriptParams): Promise<void> => {
+  await db.execute(
+    `INSERT INTO project_scripts
+      (id, project_id, name, body, sort_order, created_at, updated_at, is_enabled)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO NOTHING`,
+    [
+      script.id,
+      script.projectId,
+      script.name,
+      script.body,
+      script.sortOrder,
+      Date.parse(script.createdAt),
+      Date.parse(script.updatedAt),
+      script.isEnabled === false ? 0 : 1,
     ],
   );
 };

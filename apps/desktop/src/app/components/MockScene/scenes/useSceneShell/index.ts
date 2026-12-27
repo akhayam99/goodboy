@@ -38,7 +38,6 @@ export const useSceneShell = ({}: Params): SceneShell => {
       openConnections: overlays.openConnections,
       openCalendar: () => openDestination({ id: 'calendar' }),
       openWorkspacePage: () => openDestination({ id: 'workspacePage' }),
-      openImpact: overlays.openImpact,
       openSettings: overlays.openSettings,
       openChangelog: overlays.openChangelog,
     }),

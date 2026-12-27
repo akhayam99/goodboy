@@ -2,7 +2,30 @@
 . "$(dirname "$0")/common.sh"
 case "$1" in
   --version)
-    fake_version "agy 1.1.9"
+    case "$fake_mode" in
+      agy-*)
+        fake_version "agy 1.5.30"
+        ;;
+      *)
+        fake_version "agy 1.1.9"
+        ;;
+    esac
+    ;;
+  login)
+    printf '%s\n' "$*" >> "$fake_dir/agy-calls.txt"
+    case "$fake_mode" in
+      agy-signed-in)
+        printf 'Signed in as avery@harborline.test\n'
+        ;;
+      agy-signed-out)
+        printf 'Not signed in\n'
+        exit 1
+        ;;
+      *)
+        printf 'unknown flag\n' >&2
+        exit 2
+        ;;
+    esac
     ;;
   --help)
     printf 'Usage of agy:\n  --mode\n  --sandbox\n  --settings\n'

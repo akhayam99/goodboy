@@ -12,10 +12,10 @@ Click the logos to open **Providers**, which lists each provider with its window
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="490" alt="The top bar with a ring per provider and the Providers card open: Claude Max weekly 85% used with its reset, Codex Max out until its reset at 100%, and Cursor, Copilot and OpenCode, which don't share usage">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="494" alt="The top bar with a ring per provider and the Providers card open: Claude Max weekly 85% used with its reset, Codex Max out until its reset at 100%, and Cursor, Copilot and OpenCode, which don't share usage">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Use reset
 
@@ -26,11 +26,11 @@ Spend a free Codex reset at the right moment. When Codex offers one, its page sh
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-codex-reset-light.webp" alt="The Codex provider page, Usage group: 5-hour window 41% used, Weekly 58% used, a row reading 1 free reset that expires Oct 3 with the Use reset button, and Open in Impact">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Fallback when a limit is hit
 
-Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went.
+Keep a task moving when a provider runs out. With another eligible provider connected, the turn can move there, and the chat records where it went. If the first model had already started, the next one is told which files, commands and text came before it, and asked to go on from there.
 
 Small jobs, such as titles, summaries and briefs, move to the next provider in your order too. A provider that is out is skipped until it is back, and the notification list says who answered.
 
@@ -46,23 +46,23 @@ A pinned model is never moved on its own, and a helper moves at most twice. When
 
 ### Provider order and weights
 
-Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Workspace › Models**. The page has three bands.
+Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Workspace › Models**. The page starts with who works with what, then the order, then the models.
 
-#### Providers
+#### Order
 
-**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and each On row after it says its place: **Second**, **Third** and so on. A Backup row says it takes over when none of your On providers can run the work. One whose usage reading is 80% or more goes after the others. A provider with no usage reading keeps its place. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
+**Order** lists the providers the Lead can work on. The first one with room gets the work. Set each one to **On**, **Backup** or **Off**, and drag a row, or press Alt and an arrow, to move it. Each row says how much of its limit is used. A backup takes over when none of your On providers can run the work. One whose usage reading is 80% or more goes after the others. One you haven't connected sits under **Not connected**.
 
 The **Overview** tab of the **Workspace** page repeats what each provider spent against its limit this month, with its role and when the limits reset. The figures are the ones **Impact › Spend** shows.
 
 #### Models by weight
 
-**Models by weight** has three columns, **Heavy**, **Standard** and **Light**. Each model sits in the column of its weight, grouped by provider and line, newest first. A line above the column says how many of its models have room. Only the newest version of each line is on. Older versions sit under **Older versions**, off, and you turn them on one by one. A model that is off here is off in every picker.
+**Models by weight** lists the models that are on in three columns, **Heavy**, **Standard** and **Light**. The menu of a model moves it to another column or turns it off, and **Back to its own weight** undoes a move. A move counts in this workspace. **Turn off** counts in every workspace and in every picker.
 
-Move a model with **Move to Heavy**, **Move to Standard** or **Move to Light** in its menu. **Back to shipped weight** undoes one move and **Reset to shipped weights** undoes them all. A filter above the columns shows **All** or only the providers you choose, and models of a provider that isn't connected never show.
+The models that are off sit under **Off**, with **Turn on**. Only the newest version of each line starts on, so older versions are there too. The last model of a provider stays on.
 
-#### Lead and chats
+#### Who works with what
 
-**Lead model** is the model the Lead runs on, and **New chats** is the model a new chat starts with. Both end in **Back to Auto**.
+**The Lead** is the model the Lead runs on, and **New chats** is the model a new chat starts with. **Fido, when you speak** is the model that answers your voice. Each one ends in **Back to Auto**.
 
 #### How the Lead picks
 
@@ -98,14 +98,14 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open over the Models settings page: Auto with what it resolves to now, Claude · Sonnet 5.5 · Medium, then the provider icons, the models Haiku, Sonnet, Opus and Fable, and Effort from Low to Max with Medium picked">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open over the Models tab of the workspace: Auto with what it resolves to now, Claude · Haiku 5.5 · Medium, then the provider icons, the models Haiku, Sonnet, Opus and Fable, and Effort from Low to Max with Medium picked">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Impact
 
-See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below. A tile jumps to the section it counts. The top bar doesn't show the cost, but **Spend** does. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**. There, **Spend** goes back to the list and **Impact** goes back to the overview.
+See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below. A tile jumps to the section it counts. The top bar doesn't show the cost, but **Spend** does. **All time** says the first day it counts, because older versions deleted old spend. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**. There, **Spend** goes back to the list and **Impact** goes back to the overview.
 
 **Agents** shows which roles did the work, on which models, at which effort and for what cost. Open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 
@@ -114,7 +114,7 @@ See what Goodboy got done and what it cost over **7 days**, **30 days** or **All
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-impact-overview-light.webp" alt="Impact, Overview, over 30 days: the tiles Sessions 24, Merged pull requests 17 and Median session 1.4h, then Shipped with Open pull requests 3 and Median resolve 36m">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Monthly cap and budget alert
 
@@ -125,4 +125,4 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-monthly-cap-light.webp" alt="Impact, Spend, Claude: $151.72 spent in 30 days, then Claude this month at 89% of the limit with Spent this month $151.72, Limit $170.00 and Left $18.28, the Monthly limit form with a $170 limit, Warn at 80 percent, Remove limit and Save limit, and the By model table with Sonnet 5, Opus 5 and Haiku 4.5">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>

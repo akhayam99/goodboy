@@ -2,6 +2,7 @@ import { READ_FAILED } from '../../store/slices/notifications/errorRecovery';
 import type { WorkspaceId } from '@goodboy/types';
 import { listenDataChanged, type WorkspaceDataKey } from '../../shared/lib/dataChanged';
 import { useAppStore } from '../../store';
+import { captureDoneSinceOf } from '../capture/captureDoneSinceOf';
 
 const READ_TITLE = "Couldn't read a setting saved in another window";
 
@@ -16,8 +17,19 @@ const readWorkspaceChange = async ({ workspaceId, key }: ReadParams): Promise<vo
     await state.loadWorkspaceOverrides(workspaceId);
     return;
   }
+  if (key === 'profile') {
+    await state.loadWorkspaceProfile({ workspaceId });
+    return;
+  }
   if (key === 'permissionDefault') {
     await state.loadWorkspacePermissionDefault({ workspaceId });
+    return;
+  }
+  if (key === 'notes') {
+    await state.loadCaptureEntries({
+      workspaceId,
+      doneSince: captureDoneSinceOf({ now: Date.now() }),
+    });
     return;
   }
   await state.loadWorkspaceValue({ workspaceId, key });

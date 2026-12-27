@@ -2,6 +2,7 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { overridesFromWire, type WireOverrides } from './overridesFromWire';
 import type { OverrideSettings, WorkspaceId } from '@goodboy/types';
 import type { GetFn, SetFn } from './types';
+import { announceWorkspaceChange } from '../settings/announceWorkspaceChange';
 import type { WorkspaceWriteQueue } from './workspaceWriteQueue';
 
 export type WorkspaceOverridesPatch = {
@@ -149,6 +150,7 @@ export const patchWorkspaceOverrides = ({ set, get, enqueue }: Deps) => {
       },
     });
     if (outcome.ok) {
+      announceWorkspaceChange({ get, workspaceId, key: 'overrides' });
       if (outcome.isLast) {
         set((state) => ({
           workspaceOverrides: { ...state.workspaceOverrides, [workspaceId]: outcome.stored },

@@ -1,6 +1,7 @@
 import { memo, type ComponentType, type ReactNode } from 'react';
 import { ctxTagLabel } from './ctxTagStyle';
 import { freshenNode, type FreshTail } from './freshenNode';
+import { InlineLink } from './InlineLink';
 import { MarkdownReference } from './MarkdownReference';
 import { parseInline, type InlineNode } from './parseInline';
 
@@ -13,6 +14,7 @@ type Props = {
   readonly className?: string;
   readonly fresh?: FreshTail | undefined;
   readonly codeAs?: ComponentType<InlineCodeProps>;
+  readonly hasLinks?: boolean;
 };
 
 const CODE_CLASS = 'rounded-md bg-muted px-1 py-0 font-mono text-foreground';
@@ -21,9 +23,10 @@ type RenderParams = {
   readonly nodes: ReadonlyArray<InlineNode>;
   readonly keyPrefix: string;
   readonly codeAs: ComponentType<InlineCodeProps> | undefined;
+  readonly hasLinks: boolean;
 };
 
-const renderNodes = ({ nodes, keyPrefix, codeAs: CodeAs }: RenderParams): ReactNode =>
+const renderNodes = ({ nodes, keyPrefix, codeAs: CodeAs, hasLinks }: RenderParams): ReactNode =>
   nodes.map((node, position) => {
     const key = `${keyPrefix}-${position}`;
     switch (node.kind) {
@@ -41,21 +44,36 @@ const renderNodes = ({ nodes, keyPrefix, codeAs: CodeAs }: RenderParams): ReactN
       case 'strong':
         return (
           <strong key={key} className="font-semibold">
-            {renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs })}
+            {renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs, hasLinks })}
           </strong>
         );
       case 'em':
         return (
-          <em key={key}>{renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs })}</em>
+          <em key={key}>
+            {renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs, hasLinks })}
+          </em>
         );
       case 'del':
         return (
           <del key={key}>
-            {renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs })}
+            {renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs, hasLinks })}
           </del>
         );
-      case 'link':
-        return renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs });
+      case 'link': {
+        const text = renderNodes({
+          nodes: node.children,
+          keyPrefix: key,
+          codeAs: CodeAs,
+          hasLinks,
+        });
+        return hasLinks ? (
+          <InlineLink key={key} url={node.url}>
+            {text}
+          </InlineLink>
+        ) : (
+          text
+        );
+      }
       case 'reference':
         return <MarkdownReference key={key} reference={node.reference} />;
       case 'image':
@@ -71,8 +89,8 @@ const renderNodes = ({ nodes, keyPrefix, codeAs: CodeAs }: RenderParams): ReactN
     }
   });
 
-const InlineMarkdownImpl = ({ text, className, fresh, codeAs }: Props) => {
-  const node = renderNodes({ nodes: parseInline({ text }), keyPrefix: 'i', codeAs });
+const InlineMarkdownImpl = ({ text, className, fresh, codeAs, hasLinks = false }: Props) => {
+  const node = renderNodes({ nodes: parseInline({ text }), keyPrefix: 'i', codeAs, hasLinks });
   return (
     <span className={className}>
       {fresh === undefined ? node : freshenNode({ node, tail: fresh })}

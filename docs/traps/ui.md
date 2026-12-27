@@ -35,14 +35,6 @@ When the dock has no room, the solver turns a cell into a tab of its neighbor at
 
 Like Terminal, Browser and Monitor, so a version 2 layout row holds up to four kinds (`storedDockGridOf`). Version 1 rows still read, but a version 1 build cannot read version 2; an unparseable row leaves the default layout and says so once per window (`unreadableDockGrids`). The Ask state has no store key of its own: `selectIsAskOpen` reads the grid, and `openAsk` and `closeAsk` write it for the session they name.
 
-## The session rail
-
-### The session rail has one current branch
-
-The rail has no worktree level: it stays on the session level, and only the row of the mount the Branch page shows draws its status line and pages (`isOpened` in `SessionLevel/WorktreeRow`, from `useBranchIdentity`, which needs an active mount or a `diffMountPath`). With the Branch lens but no resolvable mount the rail draws no pages, so a test world sets `sessionActiveMount`.
-
-Folds are remembered per branch in `goodboy:session-rail-tree-open:v1`, so clear it between tests. A click on a row that is not current writes an open choice (`useRailTreeOpen.open`), or the saved collapse hides the page it just opened. The current row's pages navigate with `mode: 'replace'`, like a tab switch; a push would make Back walk through tabs.
-
 ## Keyboard and mouse
 
 ### The menu bar and the web view share every Command key
@@ -78,7 +70,7 @@ A script's text log keeps the last frame of a line redrawn with `\r` (`collapseC
 
 ### A recipe reads top down, a run reads bottom up
 
-`StepTree` (the workflow builder and Studio editor) reads step 1 first and **Add step** last, like text; `RunTree` and the activity timeline read bottom up to NOW, like a log. Aligning them, or copying the run's `flex-col-reverse` into the plan, breaks the `StepTreeLane` geometry and the reorder keys, where up means earlier.
+`StepTree` (the workflow builder and Studio editor) reads step 1 first and **Add step** last, like text; `RunGraph` and the activity timeline read bottom up to NOW, like a log. Aligning them, or copying the run's reversed order into the plan, breaks the `StepTreeLane` geometry and the reorder keys, where up means earlier.
 
 ### Timeline rows share one pixel grid
 

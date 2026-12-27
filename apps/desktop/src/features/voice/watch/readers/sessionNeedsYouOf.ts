@@ -1,3 +1,4 @@
+import { askedQuestionsBySession } from '../../../../store/slices/open-questions/held/askedQuestionsOf';
 import type { VoiceFocusRef } from '@goodboy/types';
 import type { AppStore } from '../../../../store/store';
 import { stageInfosOf } from '../../../../store/slices/session-view/stageInfosOf';
@@ -19,7 +20,7 @@ export const sessionNeedsYouOf = ({ state, ref }: Params): WatchRead => {
   const needs = needsYouOf({
     sessions: open,
     infos,
-    openQuestions: state.sessionOpenQuestions,
+    openQuestions: askedQuestionsBySession({ state }),
   });
   return {
     isGone: false,

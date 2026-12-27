@@ -4,7 +4,7 @@ import { workspaceStudioOf } from '../../../features/workspace/workspaceStudioOf
 import type { StudioPlace } from './studio';
 
 type Params = {
-  readonly id: Exclude<PageDestinationId, 'voice'>;
+  readonly id: Exclude<PageDestinationId, 'voice' | 'notes'>;
   readonly state: DoorState;
 };
 
@@ -22,8 +22,6 @@ export const destinationStudioOf = ({ id, state }: Params): StudioPlace => {
       return { kind: 'calendar' };
     case 'workspacePage':
       return { kind: 'workspace', tab: null, section: null };
-    case 'yourList':
-      return { kind: 'yourList' };
     case 'connections':
       return { kind: 'connections' };
     case 'impact':

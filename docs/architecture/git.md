@@ -149,6 +149,78 @@ rules this layer adds:
   guard sits in a record the slice owns, which an unchanged answer advances in
   place, so an older answer is still dropped.
 
+## The version of a file you viewed
+
+`worktree_save_viewed` and `worktree_diff_since_viewed`
+(`apps/desktop/src-tauri/src/worktree/viewed.rs`) let Changes show only what is new.
+
+- The save runs `git hash-object -w` on the files of the worktree. It writes loose
+  objects and nothing else: no index, no ref, no file.
+- A path outside the worktree is refused. A link, a folder, a deleted file and a file
+  over 2 MB are left out.
+- The diff goes from the saved object to the file on disk. An object git has cleaned
+  away gives no answer, never an error.
+
+## What a person writes in their folder
+
+Four presses write to a worktree without an agent: Undo of an applied fix, Commit and
+its Undo, Restore a file and its Undo. The commands live in
+`apps/desktop/src-tauri/src/worktree/` and share one door, `write_alone`
+(`person_write.rs`).
+
+- `write_alone` takes the writer lease of the folder for the whole act. When somebody
+  holds it, an agent or a second window, nothing runs and the answer names the holder.
+  It never waits in line.
+- An ordinary agent takes no lease. `folder_runs.rs` therefore records the folder of
+  every run that can write (`isFolderWriter` at the spawn), and `write_alone` asks it
+  after it has the lease. Applying a fix asks it too. The record is in the app, not in a
+  window, so it knows an agent of another window and one that started a moment ago.
+- An agent that starts while a press still writes waits for it, at most two minutes. A
+  stop in that time holds (`SpawningRuns`): the run never starts, whichever window asked.
+- The store asks first, in `writeInFolder` (`store/slices/folder-writes/`), so the
+  refusal comes at once. It throws `FolderBusyError` with the agent, and every place that
+  shows it offers **Stop**. An agent whose turn ended or that works in a copy never counts.
+- The caller names the folder, the branch and the commit it saw. Each act checks them
+  again right before it writes, and a merge, a rebase or a file in conflict stops it.
+- Restore refuses when a link or a file stands where a folder of the path was.
+- Goodboy builds some commits without `git commit`: a fix that lands and the commits of
+  a rewriter. `signed_commit.rs` signs them when `commit.gpgSign` is on. A fix that cannot
+  be signed stays in the files with the reason, and a rewrite is refused.
+- `worktree_uncommitted_files` lists the files with the hash of their text.
+  `worktree_commit_files` (`person_commit.rs`) takes only the files it is given and
+  only when each still has that hash. It runs `git commit --only` with the hooks and
+  the identity of the repository, so what is staged for another file stays staged. A
+  hook that says no leaves HEAD and the index as they were, with its output.
+- `worktree_undo_commit` moves the branch back one commit and leaves the files as they
+  are. It refuses when the commit is not the last one or is on a remote.
+- `worktree_restore_file` (`file_restore.rs`) keeps the text of the file as a git object
+  first, untracked text too, then writes the version of the merge base or deletes the
+  file. `worktree_put_back_file` writes the kept text back, only while the file is still
+  what the restore wrote.
+- `worktree_undo_candidate` (`candidates/undo_landing.rs`) takes an applied fix back. A
+  fix in the files goes back from the tree after it to the tree before it, on the paths
+  of the fix only, and only while they are what the fix wrote. A fix that landed as
+  commits moves the branch back. The two trees are kept 30 days
+  (`refs/goodboy/recovery`). The journal then says `taken-back`, so the same Undo can be
+  asked again when the database failed after git was done.
+- `worktree_candidate_landings` says which fixes can still be taken back.
+
+Tests on real repositories sit beside each file, with a second window and an agent at
+work in `person_write/tests.rs`.
+
+## A folder is deleted only when nothing is lost
+
+The delete of a worktree goes through `validate_removal_with` (`worktree/remove.rs`):
+the clean up after a merge, Delete folder and branch, archive, unmount and the folder
+list of Workspace. It keeps the folder when its commit is on no branch, no tag and no
+online branch (`holds_commits_on_no_branch_with`), also after a confirmed delete. The
+backups under `refs/goodboy` do not count, they expire. It also asks the lease and the
+record of agents at work (`is_folder_held`).
+
+Clean up in Workspace moves a folder to the Trash instead (`trash_worktree_with`). Its
+rule is stricter: every commit must be online, and the copy keeps the git folder of the
+worktree. Temporary copies Goodboy makes for itself are deleted without this check.
+
 ## Diff file sides
 
 `worktree_file_sides` reads local file contents for unchanged context
@@ -173,6 +245,11 @@ and diff refresh, and discards late results after its source changes.
 `features/diff/hooks/useFileSides` owns the expansion cache and retry state.
 
 ## Identifier peek
+
+`worktree_change_facts` (`apps/desktop/src-tauri/src/worktree/change_facts.rs`)
+says if Changes could take back a change to a file, and gives the text a whole
+write would replace. It reads only inside the folder, up to 256 KB, and never a
+file whose name may hold secrets. The permission cards and the phone read it.
 
 `worktree_grep_word` (`apps/desktop/src-tauri/src/worktree/grep.rs`) backs the
 double click on a name in a diff line.

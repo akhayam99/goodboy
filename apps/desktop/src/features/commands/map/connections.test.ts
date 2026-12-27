@@ -173,7 +173,7 @@ describe('provider.reauth and provider.disconnect', () => {
 
     await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
 
-    expect(connectProvider).toHaveBeenCalledExactlyOnceWith('codex');
+    expect(connectProvider).toHaveBeenCalledExactlyOnceWith({ providerId: 'codex', step: 'login' });
   });
 
   it('a cancel of the sign in writes nothing', async () => {

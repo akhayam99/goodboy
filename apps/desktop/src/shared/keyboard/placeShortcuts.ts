@@ -45,7 +45,7 @@ export const PLACE_SHORTCUTS = {
   'place.6': {
     combo: 'ctrl+Digit6',
     offMacCombo: 'ctrl+shift+Digit6',
-    label: `Go to ${NAMES.workflows}`,
+    label: `Go to ${NAMES.workspacePage}`,
     plane: 'app',
     group: 'navigate',
     family: 'place-digit',
@@ -53,7 +53,7 @@ export const PLACE_SHORTCUTS = {
   'place.7': {
     combo: 'ctrl+Digit7',
     offMacCombo: 'ctrl+shift+Digit7',
-    label: `Go to ${NAMES.impact}`,
+    label: `Go to ${NAMES.accounts}`,
     plane: 'app',
     group: 'navigate',
     family: 'place-digit',
@@ -61,14 +61,6 @@ export const PLACE_SHORTCUTS = {
   'place.8': {
     combo: 'ctrl+Digit8',
     offMacCombo: 'ctrl+shift+Digit8',
-    label: `Go to ${NAMES.accounts}`,
-    plane: 'app',
-    group: 'navigate',
-    family: 'place-digit',
-  },
-  'place.9': {
-    combo: 'ctrl+Digit9',
-    offMacCombo: 'ctrl+shift+Digit9',
     label: `Go to ${NAMES.settings}`,
     plane: 'app',
     group: 'navigate',
@@ -85,5 +77,4 @@ export const PLACE_SHORTCUT_IDS = [
   'place.6',
   'place.7',
   'place.8',
-  'place.9',
 ] as const satisfies ReadonlyArray<keyof typeof PLACE_SHORTCUTS>;

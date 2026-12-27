@@ -225,3 +225,19 @@ fn only_a_merged_or_empty_branch_is_safe_to_delete() {
         assert!(!unsafe_state.is_safe_to_delete(), "{unsafe_state:?}");
     }
 }
+
+#[test]
+fn a_tag_with_the_name_of_the_branch_does_not_hide_its_new_commits() {
+    let root = init_repo("tag");
+    commit(&root, "a.txt", "hello", "init");
+    let head = squash_merge(&root, "payments-api");
+    git_ok(&root, &["tag", "payments-api", &head]);
+    git_ok(&root, &["checkout", "refs/heads/payments-api", "--detach"]);
+    git_ok(&root, &["symbolic-ref", "HEAD", "refs/heads/payments-api"]);
+    commit(&root, "e.txt", "more", "after the merge");
+    git_ok(&root, &["checkout", "main"]);
+
+    let state = branch_merge_state(&root, "payments-api", Some("main"), Some(&head));
+
+    assert_eq!(state, BranchMergeState::MergedThen { new_commits: 1 });
+}

@@ -68,19 +68,23 @@ const questionMovesOf = ({
   questions,
 }: SessionParams): ReadonlyArray<NeedsYouMove> => {
   const open = questions.filter((question) => question.status === 'open');
-  if (open.length === 0) {
-    return [
-      {
-        id: `${session.id}:open-question`,
-        sessionId: session.id,
-        reason: 'open-question',
-        questionId: null,
-        title: attentionWordsOf({ reason: 'open-question', counts: info }),
-        since: info.attentionSince ?? null,
-      },
-    ];
-  }
-  return open.map((question) => ({
+  const unsent: ReadonlyArray<NeedsYouMove> =
+    open.length > 0 && (info.unsentAnswerCount ?? 0) === 0
+      ? []
+      : [
+          {
+            id: `${session.id}:open-question`,
+            sessionId: session.id,
+            reason: 'open-question',
+            questionId: null,
+            title: attentionWordsOf({
+              reason: 'open-question',
+              counts: open.length === 0 ? info : { unsentAnswerCount: 1, openQuestionCount: 1 },
+            }),
+            since: info.attentionSince ?? null,
+          },
+        ];
+  const asked = open.map((question): NeedsYouMove => ({
     id: `${session.id}:question:${question.id}`,
     sessionId: session.id,
     reason: 'open-question',
@@ -88,6 +92,7 @@ const questionMovesOf = ({
     title: question.text,
     since: askedAtOf({ question }),
   }));
+  return [...asked, ...unsent];
 };
 
 const sessionMovesOf = ({ session, info, questions }: SessionParams): ReadonlyArray<NeedsYouMove> =>

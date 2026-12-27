@@ -10,7 +10,6 @@ export const SETTING_UPDATER_SNOOZED_VERSION = 'updater.snoozedVersion';
 export const SETTING_UPDATER_SNOOZED_AT = 'updater.snoozedAt';
 export const SETTING_BROWSER_APP = 'browser.app';
 export const SETTING_TERMINAL_APP = 'terminal.app';
-export const SETTING_TERMINAL_EXIT_STATUS = 'terminal.exitStatus';
 export const SETTING_TERMINAL_PLAIN_RENDERER = 'terminal.plainRenderer';
 export const SETTING_SIDEBAR_HIDDEN = 'sidebar.hidden';
 export const SETTING_PROFILE_NAME = 'profile.name';

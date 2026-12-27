@@ -6,10 +6,11 @@ import {
   REPLY_VOICES,
   RESOLVE_COMMIT_STYLES,
   type OverrideSettings,
+  type WorkflowRules,
 } from '@goodboy/types';
 import { DEFAULT_AFTER_MERGE_RULE } from '../../../store/slices/branch-cleanup';
-import { DEFAULT_MODE_COPY } from '../../permissions/defaultModeCopy';
-import { DEFAULT_PERMISSION_MODE, MODE_COPY, PICKER_MODES } from '../../permissions/modeCopy';
+import { DEFAULT_MODE_COPY } from '../../../shared/copy/defaultModeCopy';
+import { DEFAULT_PERMISSION_MODE, MODE_COPY, PICKER_MODES } from '../../../shared/copy/modeCopy';
 import { EDIT_POSTED_REPLY_OFF, EDIT_POSTED_REPLY_ON } from '../../resolve/editPostedReplySetting';
 import {
   REPLY_SETTINGS_DEFAULT,
@@ -17,7 +18,9 @@ import {
   REPLY_TEMPLATE_NO_CHANGE_DEFAULT,
 } from '../../resolve/replySettings';
 import { COMMIT_STYLE_LABEL, REPLY_TONE_LABEL, VOICE_LABEL } from '../../resolve/replySettingsCopy';
+import { joinInstructions } from '../../../shared/utils/joinInstructions';
 import { NAMES } from '../../../shared/utils/names';
+import { DEFAULT_RUN_LIMIT_USD } from '../../../store/slices/workflows/runLimit/DEFAULT_RUN_LIMIT_USD';
 import { AFTER_MERGE_SHORT_LABEL } from '../../../shared/utils/afterMergeCopy';
 import { canonicalWorkflowRules, workflowRulesSummary } from '../../workflows/workflowRulesCopy';
 import { FIELD_PAGE, type WorkspaceSettingField } from '../pageKeys';
@@ -80,8 +83,12 @@ const oneOf =
 const textOrNull = (value: string | null | undefined): string | null =>
   value == null || value.trim() === '' ? null : value;
 
-const listOrNull = (value: ReadonlyArray<string>): ReadonlyArray<string> | null =>
-  value.length === 0 ? null : value;
+type ListParams = {
+  readonly labels: ReadonlyArray<string>;
+};
+
+const listOrNull = ({ labels }: ListParams): ReadonlyArray<string> | null =>
+  labels.length === 0 ? null : labels;
 
 const erase = <Value extends FieldValue>(def: TypedDef<Value>): WorkspaceFieldDef => ({
   id: def.id,
@@ -108,6 +115,18 @@ const override = <Key extends keyof OverrideSettings>(
   value: OverrideSettings[Key],
 ): Partial<WorkspaceSettingsWrite> => ({ overrides: { [key]: value } });
 
+const RUN_DEFAULTS: WorkflowRules = {
+  ...DEFAULT_WORKFLOW_RULES,
+  spendLimitUsd: DEFAULT_RUN_LIMIT_USD,
+};
+
+type RulesParams = {
+  readonly rules: WorkflowRules;
+};
+
+const runRulesText = ({ rules }: RulesParams): string =>
+  canonicalWorkflowRules({ rules: { ...rules, standingGuidance: '' } });
+
 const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   erase({
     id: 'branchPrefix',
@@ -120,7 +139,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'branchTemplate',
-    label: 'Branch name',
+    label: 'Name of a new branch',
     fallback: DEFAULT_BRANCH_TEMPLATE,
     parse: asText,
     stored: ({ overrides }) => textOrNull(overrides?.defaultBranchTemplate),
@@ -149,7 +168,7 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
   }),
   erase({
     id: 'afterMerge',
-    label: 'Folder and branch',
+    label: 'After the pull request merges',
     fallback: DEFAULT_AFTER_MERGE_RULE,
     options: AFTER_MERGE_RULES,
     parse: oneOf(AFTER_MERGE_RULES),
@@ -238,13 +257,13 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     label: NAMES.yourJob,
     fallback: [],
     parse: asList,
-    stored: ({ profile }) => listOrNull(profile.roles),
+    stored: ({ profile }) => listOrNull({ labels: profile.roles }),
     display: listText,
     write: (value) => ({ profile: { roles: value ?? [] } }),
   }),
   erase({
     id: 'aboutWork',
-    label: 'About your work',
+    label: 'What you work on',
     fallback: '',
     parse: asText,
     stored: ({ profile }) => textOrNull(profile.aboutWork),
@@ -252,39 +271,41 @@ const WORKSPACE_FIELDS: ReadonlyArray<WorkspaceFieldDef> = [
     write: (value) => ({ profile: { aboutWork: textOrNull(value) } }),
   }),
   erase({
-    id: 'workingRules',
-    label: 'How agents should work with you',
-    fallback: '',
-    parse: asText,
-    stored: ({ profile }) => textOrNull(profile.workingRules),
-    display: oneLine,
-    write: (value) => ({ profile: { workingRules: textOrNull(value) } }),
-  }),
-  erase({
     id: 'explainMore',
-    label: 'Explain more when it touches',
+    label: 'Explain more about',
     fallback: [],
     parse: asList,
-    stored: ({ profile }) => listOrNull(profile.explainMore),
+    stored: ({ profile }) => listOrNull({ labels: profile.explainMore }),
     display: listText,
     write: (value) => ({ profile: { explainMore: value ?? [] } }),
   }),
   erase({
     id: 'workflowRules',
     label: NAMES.runs,
-    fallback: canonicalWorkflowRules({ rules: DEFAULT_WORKFLOW_RULES }),
+    fallback: runRulesText({ rules: RUN_DEFAULTS }),
     parse: (value) =>
       typeof value === 'string' && parseWorkflowRulesText({ text: value }) !== null ? value : null,
     stored: ({ overrides }) =>
-      overrides?.workflowRules == null
-        ? null
-        : canonicalWorkflowRules({ rules: overrides.workflowRules }),
+      overrides?.workflowRules == null ? null : runRulesText({ rules: overrides.workflowRules }),
     display: (value) =>
-      workflowRulesSummary({
-        rules: parseWorkflowRulesText({ text: value }) ?? DEFAULT_WORKFLOW_RULES,
-      }),
+      workflowRulesSummary({ rules: parseWorkflowRulesText({ text: value }) ?? RUN_DEFAULTS }),
     write: (value) =>
       override('workflowRules', value === null ? null : parseWorkflowRulesText({ text: value })),
+  }),
+  erase({
+    id: 'instructions',
+    label: 'Instructions',
+    fallback: '',
+    parse: asText,
+    stored: ({ overrides, profile }) =>
+      textOrNull(
+        joinInstructions({
+          guidance: overrides?.workflowRules?.standingGuidance ?? '',
+          workingRules: profile.workingRules,
+        }),
+      ),
+    display: oneLine,
+    write: (value) => ({ instructions: value ?? '' }),
   }),
 ];
 

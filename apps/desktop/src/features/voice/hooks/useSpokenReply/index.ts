@@ -53,7 +53,10 @@ export const useSpokenReply = (): void => {
     }
     handledRef.current = { heardId: target.heardId, key: target.key, isAsk: target.isAsk };
     const { language } = target;
-    const text = spokenReplyOf({ markdown: target.markdown });
+    const text = spokenReplyOf({
+      markdown: target.markdown,
+      isWhole: target.isWhole === true,
+    });
     if (!isOn || text === null || language === null || !isVoiceReadyIn({ state, language })) {
       return;
     }

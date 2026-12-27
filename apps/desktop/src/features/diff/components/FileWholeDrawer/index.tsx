@@ -1,10 +1,7 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { DrawerFrame } from '@goodboy/ui';
-import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
-import { DiffLayoutToggle } from '../DiffLayoutToggle';
 import type { FileDiff } from '@goodboy/types';
 import type { FileDiffWhole } from '../../../../store/slices/drawer/state';
-import { useDiffLayoutMode } from '../../hooks/useDiffLayoutMode';
 import { fileGlyphOf } from '../../../explore/fileGlyph';
 import { worktreeFileSides } from '../../../worktree/worktree';
 import { splitPath } from '../../lib/fileStatus';
@@ -17,8 +14,6 @@ type Props = {
 };
 
 export const FileWholeDrawer = ({ worktreePath, whole, onClose }: Props) => {
-  const [pageLayout] = useDiffLayoutMode();
-  const [layout, setLayout] = useState<DiffLayoutMode>(pageLayout);
   const { file, oldRev, newRev, baseBranch } = whole;
   const loadFileSides = useCallback(
     (target: FileDiff) =>
@@ -32,15 +27,8 @@ export const FileWholeDrawer = ({ worktreePath, whole, onClose }: Props) => {
       iconClassName="text-muted-foreground"
       onClose={onClose}
       scroll="self"
-      action={<DiffLayoutToggle mode={layout} onChange={setLayout} />}
     >
-      <DiffView
-        files={[file]}
-        presentation="peek"
-        isWholeFile
-        layoutOverride={layout}
-        loadFileSides={loadFileSides}
-      />
+      <DiffView files={[file]} presentation="peek" isWholeFile loadFileSides={loadFileSides} />
     </DrawerFrame>
   );
 };

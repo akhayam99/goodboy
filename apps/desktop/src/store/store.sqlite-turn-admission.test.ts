@@ -416,6 +416,26 @@ describe('a turn admission outlives another window until the spawn', () => {
     expect(await admittedRuns()).toEqual([]);
   });
 
+  it('starts no model again when another window stopped the turn before it began', async () => {
+    storySpies.turnSpawn.mockRejectedValueOnce(
+      new CommandError({ kind: 'stopped', message: 'stopped before it started' }),
+    );
+
+    await useAppStore
+      .getState()
+      .sendTurn({
+        sessionId: first.sessionId,
+        agentId: first.agentId,
+        content: 'Also list the migrations.',
+        origin: 'operator',
+      })
+      .catch((error: unknown) => error);
+
+    expect(storySpies.turnSpawn).toHaveBeenCalledTimes(1);
+    expect((await storedAgent()).status).toBe('stopped');
+    expect(await admittedRuns()).toEqual([]);
+  });
+
   it('settles only its own run when an expired claim is refused at the spawn after another window took the agent', async () => {
     const replaced = await replaceAfterExpiry({
       rejection: new CommandError({

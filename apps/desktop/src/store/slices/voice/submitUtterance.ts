@@ -6,12 +6,14 @@ import { verbConfirmOf } from '../../../features/commands/verbConfirmOf';
 import type { VoiceControl } from '../../../features/commands/voiceControl';
 import { waitingWordOf } from '../../../features/commands/waitingWordOf';
 import { waitingYesOf } from '../../../features/commands/waitingYesOf';
+import { homeRouteOf } from '../../../features/home/voice/homeRouteOf';
 import { NOT_UNDERSTOOD } from '../../../features/voice/historyOutcomeOf';
 import { planHereOf } from '../../../features/voice/planHereOf';
 import { turnEntryOf } from '../../../features/voice/turnEntryOf';
 import type { WorkspaceId } from '@goodboy/types';
 import { openReplyOf } from '../../../features/voice/openReplyOf';
 import { refusedChoiceOf } from '../../../features/voice/refusedChoiceOf';
+import { withoutCallOf } from '../../../features/voice/withoutCallOf';
 import { focusWithRowsOf } from '../../../features/voice/thread/focusWithRowsOf';
 import { isMemoryTainted } from '../../../features/voice/thread/isMemoryTainted';
 import { isThreadLive } from '../../../features/voice/thread/isThreadLive';
@@ -108,15 +110,18 @@ export const submitUtterance =
     }
     const joined = joinsHeardId === undefined ? undefined : get().voiceTurns[joinsHeardId];
     const heardId = joined?.id ?? crypto.randomUUID();
-    const refused = isPicked || isLate ? null : refusedChoiceOf({ text: heardText });
+    const refused =
+      isPicked || isLate ? null : refusedChoiceOf({ text: withoutCallOf({ text: heardText }) });
     const isRefused = refused !== null && (await get().refuseChoice());
     const said = isRefused && refused.rest !== '' ? refused.rest : heardText;
+    const asked = withoutCallOf({ text: said });
     if (joined !== undefined) {
       void writeTurn({ set, get, entry: { ...joined, said, items: [], outcome: '' } });
     }
     const workspaceId = ports.readWorkspace();
     set({ voiceListenNote: null, voiceNoticeDismissedKey: `notice:${get().voiceMic}` });
-    const captureId = source === 'voice' ? (get().voiceHeard?.captureId ?? null) : null;
+    const before = source === 'voice' ? get().voiceHeard : null;
+    const captureId = before?.captureId ?? null;
     get().voiceShowHeard({
       heard: {
         id: heardId,
@@ -127,6 +132,7 @@ export const submitUtterance =
         language,
         verdict: 'working',
         error: null,
+        ...(before?.startedAtMs !== undefined && { startedAtMs: before.startedAtMs }),
       },
     });
     if (isRefused && refused.rest === '') {
@@ -134,7 +140,7 @@ export const submitUtterance =
       return 'planned';
     }
     const waiting = planHereOf({ state: get() });
-    const controlSaid = waitingWordOf({ text: said, plan: waiting });
+    const controlSaid = waitingWordOf({ text: asked, plan: waiting });
     const control = isPicked
       ? null
       : (controlOf({ text: controlSaid, commands: ports.commands }) ??
@@ -146,7 +152,7 @@ export const submitUtterance =
         : await get().runControl({
             control,
             said: controlSaid,
-            spoken: said,
+            spoken: asked,
             isOpenMic,
             isOverReply,
             isLate,
@@ -161,7 +167,7 @@ export const submitUtterance =
     if (workspaceId !== null && get().voiceThread?.workspaceId !== workspaceId) {
       await get().loadVoiceThread({ workspaceId });
     }
-    const replied = isPicked ? null : openReplyOf({ state: get(), text: said, now: Date.now() });
+    const replied = isPicked ? null : openReplyOf({ state: get(), text: asked, now: Date.now() });
     if (replied !== null && isLate) {
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       return 'notUnderstood';
@@ -179,40 +185,49 @@ export const submitUtterance =
       });
       return isPickedNow ? 'planned' : 'notUnderstood';
     }
-    const understand = await loadUnderstand();
-    if (understand === null) {
+    const atHome =
+      source === 'voice' && !isPicked && !isLate
+        ? homeRouteOf({ state: get(), text: asked })
+        : null;
+    const understand = atHome === null ? await loadUnderstand() : null;
+    if (atHome === null && understand === null) {
       get().voiceMarkUnloaded({ heardId, said, language });
       return 'unloaded';
     }
     const thread = get().voiceThread;
     const live = thread !== null && isThreadLive({ thread, workspaceId }) ? thread : null;
     const focus = live === null ? [] : focusWithRowsOf({ thread: live });
-    const route = await understand.understandUtterance({
-      text: said,
-      language,
-      ports,
-      coordinate: ({
-        text: heardText,
-        language: heardIn,
-        ports: heardPorts,
-        context,
-      }: CoordinateParams) =>
-        coordinate({
-          text: heardText,
-          language: heardIn,
-          ports: heardPorts,
-          ...(context === undefined ? {} : { context }),
-          heardId,
-          source,
-          workspaceId,
-          focus,
-          isMemoryTainted: isMemoryTainted({ thread: live }),
-          isOpenMic,
-        }),
-      ...(live === null
-        ? {}
-        : { context: voiceContextOf({ thread: live, now: Date.now() }), focus }),
-    });
+    const route: UtteranceRoute =
+      atHome ??
+      (understand === null
+        ? { kind: 'unloaded' }
+        : await understand.understandUtterance({
+            text: asked,
+            language,
+            ports,
+            coordinate: ({
+              text: heardText,
+              language: heardIn,
+              ports: heardPorts,
+              context,
+            }: CoordinateParams) =>
+              coordinate({
+                text: heardText,
+                wholeText: said,
+                language: heardIn,
+                ports: heardPorts,
+                ...(context === undefined ? {} : { context }),
+                heardId,
+                source,
+                workspaceId,
+                focus,
+                isMemoryTainted: isMemoryTainted({ thread: live }),
+                isOpenMic,
+              }),
+            ...(live === null
+              ? {}
+              : { context: voiceContextOf({ thread: live, now: Date.now() }), focus }),
+          }));
     const stale = planHereOf({ state: get() });
     const isOldQuestion =
       stale !== null &&
@@ -272,7 +287,7 @@ export const submitUtterance =
     }
     if (route.kind === 'notUnderstood' || route.kind === 'notForMe') {
       await writeUnplanned({ ...unplanned, outcome: NOT_UNDERSTOOD });
-      const nearest = nearestCommandsOf({ text: said, commands: ports.commands });
+      const nearest = nearestCommandsOf({ text: asked, commands: ports.commands });
       patchHeard({ set, heardId, patch: { verdict: 'notUnderstood', nearest } });
       return 'notUnderstood';
     }

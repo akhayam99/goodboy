@@ -1,4 +1,5 @@
 import { Button, Notice } from '@goodboy/ui';
+import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
 import type { GoalOffer } from '../../hooks/useGoalOffer';
 
@@ -10,6 +11,7 @@ export const GoalOfferRow = ({ offer }: Props) => (
   <Notice
     tone="info"
     placement="row"
+    icon={CONCEPT_ICONS.goal}
     title={`Write the title and goal from ${offer.label}`}
     body={offer.title}
     actions={

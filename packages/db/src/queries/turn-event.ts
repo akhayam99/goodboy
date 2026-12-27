@@ -1,4 +1,11 @@
-import type { AgentId, IsoDateTime, ProviderRunId, SessionId, TurnEvent } from '@goodboy/types';
+import {
+  TURN_EVENT_CUT_MARK,
+  type AgentId,
+  type IsoDateTime,
+  type ProviderRunId,
+  type SessionId,
+  type TurnEvent,
+} from '@goodboy/types';
 import type { Database } from '../client';
 import { isJsonRecord, parseJsonColumn } from '../shared/parseJsonColumn';
 
@@ -27,7 +34,6 @@ type CountRow = {
 
 const MAX_PAYLOAD_BYTES = 64 * 1024;
 const MAX_TRUNCATED_STRING_LENGTH = 4096;
-const TRUNCATION_MARKER = '…[truncated]';
 
 type SerializeTurnEventParams = {
   readonly event: TurnEvent;
@@ -36,7 +42,7 @@ type SerializeTurnEventParams = {
 const payloadBytes = (payload: string): number => new TextEncoder().encode(payload).byteLength;
 
 const markTruncated = (value: string): string =>
-  `${value.slice(0, MAX_TRUNCATED_STRING_LENGTH)}${TRUNCATION_MARKER}`;
+  `${value.slice(0, MAX_TRUNCATED_STRING_LENGTH)}${TURN_EVENT_CUT_MARK}`;
 
 const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
   switch (event.kind) {
@@ -65,7 +71,7 @@ const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
         runId: event.runId,
         toolUseId: markTruncated(event.toolUseId),
         toolName: markTruncated(event.toolName),
-        input: TRUNCATION_MARKER,
+        input: TURN_EVENT_CUT_MARK,
         at: event.at,
       };
     case 'tool_call_end':
@@ -73,7 +79,7 @@ const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
         kind: event.kind,
         runId: event.runId,
         toolUseId: markTruncated(event.toolUseId),
-        output: TRUNCATION_MARKER,
+        output: TURN_EVENT_CUT_MARK,
         isError: event.isError,
         at: event.at,
       };
@@ -137,13 +143,13 @@ const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
         runId: event.runId,
         toolUseId: markTruncated(event.toolUseId),
         toolName: markTruncated(event.toolName),
-        input: TRUNCATION_MARKER,
+        input: TURN_EVENT_CUT_MARK,
         at: event.at,
       };
     case 'permission_decision':
       return event;
     case 'unknown_payload':
-      return { ...event, raw: TRUNCATION_MARKER };
+      return { ...event, raw: TURN_EVENT_CUT_MARK };
     default: {
       const exhaustive: never = event;
       return exhaustive;
@@ -166,7 +172,7 @@ const serializeTurnEvent = ({ event }: SerializeTurnEventParams): string | null 
   return JSON.stringify({
     kind: 'error',
     runId: event.runId,
-    message: `${event.kind}${TRUNCATION_MARKER}`,
+    message: `${event.kind}${TURN_EVENT_CUT_MARK}`,
     retryable: false,
     at: event.at,
   } satisfies TurnEvent);
@@ -208,7 +214,8 @@ export const insertTurnEvent = async (
   }
   await db.execute(
     `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
-     VALUES (?, ?, ?, ?, ?)`,
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO NOTHING`,
     [args.id, args.sessionId, args.agentId, payload, eventTimestamp(args.event)],
   );
 };
@@ -245,30 +252,62 @@ export const insertTurnEventsBatch = async (
     values.push(insert.id, insert.sessionId, insert.agentId, payload, eventTimestamp(insert.event));
   }
   await db.execute(
-    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at) VALUES ${placeholders}`,
+    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at) VALUES ${placeholders}
+     ON CONFLICT(id) DO NOTHING`,
     values,
   );
 };
 
-export const listTurnEventsForAgent = async (
-  db: Database,
-  agentId: AgentId,
-  opts?: { readonly limit?: number },
-): Promise<ReadonlyArray<TurnEvent>> => {
-  if (opts?.limit !== undefined) {
-    const rows = await db.select<TurnEventRow>(
-      'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
-      [agentId, opts.limit],
-    );
-    const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
-    events.reverse();
-    return events;
+type InsertLiveParams = {
+  readonly db: Database;
+  readonly inserts: ReadonlyArray<PendingTurnEventInsert>;
+};
+
+export const insertLiveTurnEvents = async ({ db, inserts }: InsertLiveParams): Promise<void> => {
+  const rows = inserts.flatMap(({ id, sessionId, agentId, event }) => {
+    const payload = serializeTurnEvent({ event });
+    return payload === null ? [] : [[id, sessionId, agentId, payload, eventTimestamp(event)]];
+  });
+  if (rows.length === 0) {
+    return;
   }
-  const rows = await db.select<TurnEventRow>(
-    'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at ASC, rowid ASC',
-    [agentId],
+  await db.execute(
+    `INSERT INTO turn_events (id, session_id, agent_id, payload, created_at)
+     SELECT incoming.column1, incoming.column2, incoming.column3, incoming.column4, incoming.column5
+       FROM (VALUES ${rows.map(() => '(?, ?, ?, ?, ?)').join(', ')}) AS incoming
+      WHERE EXISTS (
+        SELECT 1 FROM live_agents
+          JOIN sessions ON sessions.id = live_agents.session_id
+         WHERE live_agents.id = incoming.column3 AND sessions.deleted_at IS NULL
+      )
+     ON CONFLICT(id) DO NOTHING`,
+    rows.flat(),
   );
-  return rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+};
+
+type ListLatestParams = {
+  readonly db: Database;
+  readonly agentId: AgentId;
+  readonly limit: number;
+};
+
+type LatestTurnEvents = {
+  readonly events: ReadonlyArray<TurnEvent>;
+  readonly isWhole: boolean;
+};
+
+export const listLatestTurnEventsForAgent = async ({
+  db,
+  agentId,
+  limit,
+}: ListLatestParams): Promise<LatestTurnEvents> => {
+  const rows = await db.select<TurnEventRow>(
+    'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
+    [agentId, limit],
+  );
+  const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+  events.reverse();
+  return { events, isWhole: rows.length < limit };
 };
 
 export type StoredTurnEvent = {

@@ -31,9 +31,10 @@ const renderDecision = ({ liveKey }: { readonly liveKey: string | null }) =>
       liveKey={liveKey}
       why={null}
       byline="by implementer"
-      changeLabel="New"
-      isClosed={false}
-      reworded={null}
+      detail="Decision 1"
+      mark="New"
+      isLeftOut={false}
+      previousText={null}
       isLocked={false}
       isHighlighted={false}
       isOpen={false}
@@ -41,6 +42,7 @@ const renderDecision = ({ liveKey }: { readonly liveKey: string | null }) =>
       rowRef={() => undefined}
       onToggleOpen={() => undefined}
       onReword={() => undefined}
+      onOpenVersions={null}
       onRemove={() => undefined}
       onUndoRemove={() => undefined}
     />,

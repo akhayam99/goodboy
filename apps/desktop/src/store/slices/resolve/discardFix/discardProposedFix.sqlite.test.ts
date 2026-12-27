@@ -11,6 +11,8 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  insertResolveAttempt,
+  insertResolveBatch,
   insertResolveCandidate,
   insertResolveCandidateItem,
   insertResolveQueueItem,
@@ -20,12 +22,24 @@ import {
   upsertResolveThread,
   type Database,
 } from '@goodboy/db';
-import { brandId, type ResolveQueueItem, type ResolveThread, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type MountId,
+  type ProjectId,
+  type ResolveAttempt,
+  type ResolveQueueItem,
+  type ResolveThread,
+  type SessionId,
+} from '@goodboy/types';
+import { anAgent, aProject } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../storyHarness';
 import { DISCARD_FIX_ERROR } from './discardFixError';
@@ -118,6 +132,74 @@ const stageCandidate = async ({ id, queueItemIds }: CandidateParams): Promise<vo
   }
 };
 
+const stageWaitingFix = async (): Promise<void> => {
+  const agentId = brandId<AgentId>({ value: 'agent-waiting' });
+  const mountId = brandId<MountId>({ value: 'mount' });
+  const launchChoice = {
+    provider: null,
+    model: null,
+    effort: null,
+    commitStyle: null,
+    hint: null,
+  };
+  await insertResolveBatch({
+    db,
+    batch: { id: 'batch', sessionId, threadIds: ['note:2'], launchChoice, createdAt: 2 },
+  });
+  const attempt: ResolveAttempt = {
+    id: 'attempt-waiting',
+    sessionId,
+    agentId,
+    prNumber: null,
+    threadIds: ['note:2'],
+    provider: 'anthropic',
+    model: 'claude-sonnet-5-5',
+    effort: null,
+    instructions: 'Cap the retries at three',
+    phase: 'queued',
+    mountTarget: {
+      mountId,
+      mountRevision: 1,
+      worktreePath: WORKTREE,
+    },
+    startedAt: null,
+    endedAt: null,
+    error: null,
+    createdAt: 2,
+    batchId: 'batch',
+    copyPath: null,
+    launchChoice,
+  };
+  await insertResolveAttempt({ db, attempt });
+  const project = aProject({ id: brandId<ProjectId>({ value: 'project' }) });
+  useAppStore.setState({
+    projects: [project],
+    sessionProjectMounts: {
+      [sessionId]: [
+        {
+          mountId,
+          sessionId,
+          projectId: project.id,
+          mountName: 'payments-api',
+          worktreePath: WORKTREE,
+          lastWorktreePath: null,
+          repoRoot: WORKTREE,
+          branch: 'hl/retry-cap',
+          baseBranch: 'main',
+          parallelIndex: 0,
+          isAttached: true,
+          diskState: 'present',
+          revision: 1,
+        },
+      ],
+    },
+    sessionResolveAttempts: { [sessionId]: [attempt] },
+    sessionPhaseRuns: {
+      [sessionId]: [anAgent({ id: agentId, sessionId, kind: 'resolver', status: 'pending' })],
+    },
+  });
+};
+
 const storedThread = async (): Promise<ResolveThread | undefined> =>
   (await listResolveThreads({ db, sessionId })).find((row) => row.threadId === 'thread');
 
@@ -163,6 +245,27 @@ describe('discarding the proposed fix of one comment', () => {
         .getState()
         .sessionResolveThreads[sessionId]?.find((row) => row.threadId === 'thread')?.stage,
     ).toBe('new');
+  });
+
+  it('starts the fix that waited for this decision, with no press', async () => {
+    await stageCandidate({ id: 'candidate', queueItemIds: ['item'] });
+    await stageWaitingFix();
+    stubStoryInvoke({
+      resolve_copy_prepare: { copyPath: '/copies/waiting', base: 'base-sha' },
+      history_copy_discard: undefined,
+    });
+
+    await useAppStore.getState().discardProposedFix({
+      sessionId,
+      threadId: 'thread',
+      worktreePath: WORKTREE,
+    });
+
+    await vi.waitFor(() =>
+      expect(storySpies.tauriInvoke).toHaveBeenCalledWith('resolve_copy_prepare', {
+        args: expect.objectContaining({ attemptId: 'attempt-waiting', worktreePath: WORKTREE }),
+      }),
+    );
   });
 
   it('leaves everything as it was when the fix belongs to another worktree', async () => {

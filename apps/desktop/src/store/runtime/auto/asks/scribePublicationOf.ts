@@ -9,50 +9,14 @@ import { extractScribeText, type ExtractedScribeText } from '@goodboy/core/conte
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
 import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
 import { readPublishPermissions } from '../level/readPublishPermissions';
-import type { ScribePublication } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
 import { holdScribePullRequest } from './holdScribePullRequest';
 import { pullRequestPushGateOf } from './pullRequestPushGateOf';
-import { runAutoMergeNoteOf } from './runAutoMergeNoteOf';
-import { runMergeOf, type RunMerge } from './runMergeOf';
+import { runMergeOf } from './runMergeOf';
+import { runMergeResultOf } from './runMergeResultOf';
 
 const NO_TEXT = 'Scribe wrote no title or description.';
 const KEPT_NOTE = 'A person edited the text, so it was kept.';
-const NO_HEAD =
-  'It does not merge by itself: the host did not report the head of this pull request.';
-
-type LiveMergeParams = {
-  readonly ctx: AgentVerbContext;
-  readonly merge: RunMerge;
-  readonly tree: AutoTree;
-  readonly mountId: string;
-  readonly published: Extract<ScribePublication, { kind: 'opened' }>;
-};
-
-const liveMergeNoteOf = async ({
-  ctx,
-  merge,
-  tree,
-  mountId,
-  published,
-}: LiveMergeParams): Promise<string | null> => {
-  if (merge.kind === 'off') {
-    return merge.note;
-  }
-  const sha = published.headSha ?? null;
-  if (sha === null) {
-    return NO_HEAD;
-  }
-  return runAutoMergeNoteOf({
-    ctx,
-    merge,
-    sessionId: tree.sessionId,
-    mountId,
-    number: published.number,
-    sha,
-  });
-};
-
 type Params = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -97,7 +61,16 @@ const settleOnLivePullRequest = async ({
     return published;
   }
   const merge = await runMergeOf({ ctx, delegation });
-  const note = await liveMergeNoteOf({ ctx, merge, tree, mountId, published });
+  const { note, ask } = await runMergeResultOf({
+    ctx,
+    merge,
+    delegation,
+    sessionId: tree.sessionId,
+    mountId,
+    number: published.number,
+    sha: published.headSha ?? null,
+    isDraft: live.state === 'draft',
+  });
   const isKept = published.isKept === true;
   const line = isKept
     ? `Pull request #${published.number} is open and its text was kept because a person edited it: ${published.url}`
@@ -120,6 +93,7 @@ const settleOnLivePullRequest = async ({
       url: published.url,
       message: isKept ? KEPT_NOTE : note,
       startedAt: null,
+      ...(ask !== null && { merge: ask }),
     },
     raisedPush: null,
   };
@@ -199,24 +173,27 @@ export const scribePublicationOf = async ({
     db: ctx.db,
     sessionId: tree.sessionId,
   });
+  const isDraft = merge.kind === 'off' || isDraftAsked;
   const published = await ctx.ports.publishScribePullRequest({
     sessionId: tree.sessionId,
     mountId,
     agentId: delegation.childAgentId,
     output,
     sha: gate.sha,
-    isDraft: merge.kind === 'off' || isDraftAsked,
+    isDraft,
   });
   if (published.kind === 'failed') {
     return published;
   }
-  const note = await runAutoMergeNoteOf({
+  const { note, ask } = await runMergeResultOf({
     ctx,
     merge,
+    delegation,
     sessionId: tree.sessionId,
     mountId,
     number: published.number,
     sha: gate.sha,
+    isDraft,
   });
   return {
     kind: 'done',
@@ -236,6 +213,7 @@ export const scribePublicationOf = async ({
       url: published.url,
       message: note,
       startedAt: null,
+      ...(ask !== null && { merge: ask }),
     },
     raisedPush: null,
   };

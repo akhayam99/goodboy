@@ -1,4 +1,3 @@
-import { TOUR_CAPTURES } from '../../../lib/TOUR_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -57,7 +56,7 @@ export const MULTI_REPO_GUIDE = {
       paragraphs: [
         'In Goodboy one session works across the repositories of a workspace, with one goal and one set of decisions for all of them.',
       ],
-      figure: TOUR_CAPTURES.workspace,
+      figure: 'hero',
       items: [
         {
           id: 'which-folders',
@@ -78,7 +77,7 @@ export const MULTI_REPO_GUIDE = {
           id: 'branch-per-repo',
           title: 'A branch and a pull request for each repo',
           paragraphs: [
-            'A folder gets a branch only when an agent edits it, so reading costs nothing. The Projects card of the session lists each repository it touches, with its branch and the size of its changes.',
+            'A folder gets a branch only when an agent edits it, so reading costs nothing. Branches on the Overview lists each repository the session touches, with its branch and the size of its changes.',
             'Merge, mark ready, reopen and close act on the repository of the branch on screen, never on another one. When a session has more than one repository, the push confirm names the one it pushes to.',
           ],
           links: [
@@ -119,7 +118,7 @@ export const MULTI_REPO_GUIDE = {
       {
         question: 'Does Goodboy merge every repository at once?',
         answer:
-          'No. A run reaches at most a pull request, and merging is yours. Merge in order goes one pull request at a time, and only when you start it.',
+          'No. A run reaches at most a pull request, and merging is yours unless you allow it. Merge in order goes one pull request at a time, and only when you start it.',
       },
       {
         question: 'Can agents edit two repos at the same time?',

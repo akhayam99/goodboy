@@ -74,14 +74,16 @@ describe('the task move scenes', () => {
     expect(MOCK_SCENES['taskmove-issuepage']).toBe(U24_TASK_MOVE_SCENES['taskmove-issuepage']);
   });
 
-  it('taskmove-menu opens Move to on the chip with the current placement checked', async () => {
+  it('taskmove-menu opens Move to on the key, with the branches the task can go to', async () => {
     await mount('taskmove-menu');
 
     const menu = screen.getByRole('menu', { name: 'Move to' });
     const choices = within(menu).getAllByRole('menuitemradio');
-    expect(choices.length).toBeGreaterThanOrEqual(2);
-    expect(choices[0]?.textContent).toContain('This session');
-    expect(choices[0]?.getAttribute('aria-checked')).toBe('true');
+    expect(choices.map((choice) => choice.textContent)).toEqual([
+      'payments-api · hl/fix-webhook-idempotency',
+      'payments-api · hl/fix-duplicate-credit',
+      'notify-relay · hl/surface-retry-state',
+    ]);
     expect(screen.getByRole('menu', { name: 'Task actions' })).toBeDefined();
   });
 

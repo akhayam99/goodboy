@@ -3,7 +3,7 @@ import { captureAddCommand } from './captureAddCommand';
 
 export const CAPTURE_ADD: AnyVoiceCommand = captureAddCommand({
   id: 'capture.add',
-  kindOverride: null,
+  isReminder: false,
   verb: 'Jot down',
   empty: 'Say what to jot down.',
   phrases: {

@@ -43,7 +43,7 @@ const SECTIONS: ReadonlyArray<GuideSection> = [
   section({
     chapterId: 'calendar',
     heading: 'Reminders',
-    text: 'A reminder rings at its hour and stays on Your list.',
+    text: 'A reminder rings at its hour and stays in Notes.',
   }),
 ];
 

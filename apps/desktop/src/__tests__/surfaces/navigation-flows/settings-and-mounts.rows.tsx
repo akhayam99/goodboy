@@ -15,7 +15,6 @@ import {
   paletteToConnections,
   settingsPage,
   workspacePage,
-  sessionLevel,
   studio,
   useAppStore,
   visible,
@@ -37,22 +36,22 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     },
     lands: both(
       () => visible('navigation', 'Settings scopes'),
-      () => heading('Appearance'),
+      () => heading('Look'),
     ),
   },
   ...APP_SECTIONS.filter((section) => section.id !== 'iphone').map((section): Row => ({
     name: `settings rail: ${section.label}`,
     covers: ['openSettings', 'scope:app', `settings:${section.id}`],
     open: () => openSettingsRail(new RegExp(`^${section.label}`)),
-    lands: () => heading(section.id === 'general' ? 'Appearance' : section.label),
+    lands: () => heading(section.id === 'general' ? 'Look' : section.label),
   })),
   {
     name: 'settings rail: backup export',
     covers: ['openSettings', 'settings:backup'],
-    open: () => openSettingsRail(/^Backup/),
+    open: () => openSettingsRail(/^Updates and backup/),
     lands: both(
-      () => heading('Export'),
-      () => heading('Import'),
+      () => heading('Backup'),
+      () => visible('button', 'Choose a file'),
     ),
   },
   {
@@ -110,8 +109,7 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     covers: ['openMountTerminal'],
     open: async () => {
       await openWorktreeMenu();
-      await click(await screen.findByRole('menuitem', { name: /^Open$/ }));
-      await click(await screen.findByRole('menuitem', { name: /^Terminal/ }));
+      await click(await screen.findByRole('menuitem', { name: 'Open in Terminal' }));
     },
     lands: async () => {
       await terminalDocked();
@@ -123,19 +121,18 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     covers: ['openExternalTaskLens'],
     seed: 'issue',
     open: async () => {
-      await sessionLevel();
-      await clickButton(/^Open HBL-377$/);
+      await clickButton(/^Open HBL-377,/);
     },
     lands: async () => expect((await screen.findAllByText(/HBL-377/)).length).toBeGreaterThan(0),
   },
   {
-    name: 'back arrow returns to the Context tab the branch was opened from',
+    name: 'back arrow returns to the Overview the branch was opened from',
     covers: ['back'],
     open: async () => {
       await openBranchFiles();
       await clickBackArrow();
     },
-    lands: lens('context'),
+    lands: lens(null),
   },
   {
     name: 'forward arrow returns to the diff',

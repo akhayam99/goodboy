@@ -20,31 +20,12 @@ import {
   workspaceTab,
   terminalDocked,
   workspacePage,
+  archiveSession,
 } from './harness';
 
 let clipboardWrites: Array<string> = [];
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
-
-const workspaceDoorIn = (id: string): HTMLElement => {
-  const existing = screen.queryByTestId(`workspace-door-${id}`);
-  if (existing !== null) {
-    return existing;
-  }
-  const head = document.querySelector<HTMLElement>(
-    '[data-shell-rail] [data-shell-rail-item="workspace"]',
-  );
-  if (head === null) {
-    throw new Error('The sidebar has no workspace head');
-  }
-  fireEvent.click(head);
-  return screen.getByTestId(`workspace-door-${id}`);
-};
-
 const doorIn = (name: string): HTMLElement => {
-  if (WORKSPACE_DOORS.includes(name)) {
-    return workspaceDoorIn(name);
-  }
   const door = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${name}"]`,
   );
@@ -58,6 +39,7 @@ const openHelpPanel = async (): Promise<void> => {
 };
 
 const DOOR_ORDER: ReadonlyArray<string> = [
+  'home',
   'board',
   'inbox',
   'chat',
@@ -101,7 +83,8 @@ const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
     await settle();
     const rows = await screen.findAllByRole('option', { name: /^Theme/ });
     const row = rows.find(
-      (candidate) => candidate.getAttribute('aria-description')?.includes('Appearance') !== true,
+      (candidate) =>
+        candidate.getAttribute('aria-description')?.includes('Look and alerts') !== true,
     );
     if (row === undefined) {
       throw new Error('the palette draws no Theme row');
@@ -150,7 +133,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       expect(clipboardWrites[0]?.trim()).not.toBe('');
     },
   },
-  ...(['Copy title', 'Copy branch name', 'Copy pull request link'] as const).map((label): Row => ({
+  ...(['Copy branch name', 'Copy pull request link'] as const).map((label): Row => ({
     name: `palette verb: ${label}`,
     covers: [`palette:${label}`],
     open: async () => {
@@ -159,6 +142,8 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
         clipboardWrites.push(text);
       });
       await openPalette(new RegExp(`^${label}$`), label);
+      fireEvent.mouseDown((await screen.findAllByRole('option', { name: / · / }))[0]!);
+      await settle();
     },
     lands: async () => {
       await waitFor(() => expect(clipboardWrites).toHaveLength(1), WAIT);
@@ -180,7 +165,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   {
     name: 'palette verb: Delete asks first',
     covers: ['palette:Delete…'],
-    open: () => openPalette(/^Delete…/, 'delete'),
+    open: async (ctx) => {
+      archiveSession({ sessionId: ctx.sessionId });
+      await openPalette(/^Delete…/, 'delete');
+    },
     lands: async () => expect(await screen.findByText('Delete session?', {}, WAIT)).toBeDefined(),
   },
   {
@@ -244,10 +232,14 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'column: impact',
+    name: 'workspace page: Open Impact',
     covers: ['openImpact', 'studio:impact'],
     door: 'visible',
-    open: () => click(doorIn('impact')),
+    open: async () => {
+      await click(doorIn('workspacePage'));
+      await screen.findByRole('button', { name: 'Open Impact' }, WAIT);
+      await clickButton(/^Open Impact$/);
+    },
     lands: both(
       () => studio('Impact'),
       () => heading('Impact'),
@@ -298,23 +290,22 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'palette: Go to Voice opens the Goodboy chat, wide',
-    covers: ['palette:Voice'],
-    open: () => openPalette(/^Voice$/, 'voice'),
+    name: 'palette: Go to Fido opens the Fido chat, wide',
+    covers: ['palette:Fido'],
+    open: () => openPalette(/^Fido$/, 'voice'),
     lands: async () => {
-      await screen.findByRole('heading', { name: 'Goodboy' }, WAIT);
+      await screen.findByRole('heading', { name: 'Fido' }, WAIT);
       expect(useAppStore.getState().maximizedDock).toBe('assistant');
       expect(useAppStore.getState().appStudio).toBeNull();
     },
   },
   {
-    name: 'calendar head: Your list then Meetings opens the Meetings page',
+    name: 'calendar head: Meetings opens the Meetings page from the drawer',
     covers: ['studio:calendarMeeting'],
     door: 'visible',
     open: async () => {
       await click(doorIn('calendar'));
-      await clickButton(/^Your list/);
-      await click(await screen.findByRole('tab', { name: 'Meetings' }));
+      await clickButton('Meetings');
       await clickButton('Open Meetings');
     },
     lands: both(
@@ -324,17 +315,11 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'top bar: the pen opens Your list',
-    covers: ['openYourList', 'studio:yourList'],
+    name: 'top bar: the pen opens Notes',
+    covers: ['openNotes'],
     door: 'visible',
-    open: async () => {
-      await clickButton(/^Jot a todo, note or reminder/);
-      await clickButton('Open your list');
-    },
-    lands: both(
-      () => studio('Your list'),
-      () => heading('Your list'),
-    ),
+    open: () => clickButton(/^Notes/),
+    lands: () => visible('dialog', 'Notes'),
   },
   {
     name: 'palette: Go to Workspace',
@@ -343,10 +328,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Workspace'),
   },
   {
-    name: 'palette: Go to Your list',
-    covers: ['palette:Your list'],
-    open: () => openPalette(/^Your list/, 'Your list'),
-    lands: () => studio('Your list'),
+    name: 'palette: Go to Notes',
+    covers: ['palette:Notes'],
+    open: () => openPalette(/^Notes/, 'Your list'),
+    lands: () => visible('dialog', 'Notes'),
   },
   {
     name: 'palette: Go to Calendar',
@@ -541,12 +526,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('Notifications'),
   },
   {
-    name: 'workspace switcher: Open Workspace',
+    name: 'workspace switcher: Workspace settings',
     covers: ['studio:workspace'],
     door: 'visible',
     open: async () => {
       await clickButton(/^Switch workspace/);
-      await clickButton(/^Open Workspace/);
+      await clickButton(/^Workspace settings/);
     },
     lands: both(
       () => studio('Workspace'),
@@ -561,16 +546,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
           WAIT,
         ),
     ),
-  },
-  {
-    name: 'workspace switcher: Manage folders',
-    covers: ['studio:workspace'],
-    door: 'visible',
-    open: async () => {
-      await clickButton(/^Switch workspace/);
-      await clickButton(/^Manage folders/);
-    },
-    lands: workspaceTab('Projects'),
   },
   {
     name: 'workspace switcher: New workspace',

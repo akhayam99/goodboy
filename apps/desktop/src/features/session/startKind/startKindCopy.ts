@@ -54,9 +54,11 @@ export const START_KIND_COPY = {
     isSet: 'set',
     isNone: 'none',
     saveFailed: "Couldn't save the default. Try again.",
+    changedElsewhere: 'The default changed in another window. Press again to replace it.',
   },
   goal: NAMES.goal,
   goalPlaceholder: 'Describe the goal, or pick one from Tasks',
+  goalSpoken: 'Describe the goal',
   pickTask: 'Pick from Tasks',
   where: {
     label: 'Projects',

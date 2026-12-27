@@ -17,7 +17,7 @@
 `DrawerHost` hands a report or a wireframe to `ArtifactReadingDrawer`, with **Open
 full page** as its one header action. Opening another artifact replaces it; a deleted one opens the gone state (`GoneObject`) with Close.
 
-A pull request opens its **Conversation** tab from every entrance; only a search
+A pull request opens its **Pull request** tab from every entrance; only a search
 hit on a comment opens **Comments**. Labels name the place: **Open in Context**,
 **Open in Runs**, **Open activity**, **Open pull request**. When Search opens an
 artifact in the panel, find in view (`startViewFind`, `scope: 'panel'`) reads the
@@ -48,8 +48,8 @@ taking the artifact back to the list.
 Four kinds have `sessionId` null and no session behind them: `calendar-event`
 (`{ eventId }`),
 `calendar-add` (the form of **Add a calendar**), `calendar-meeting`
-(`{ meetingId, fromEventId }`) and `calendar-notes` (`{ tab }`, `meetings` or
-`yourList`, the drawer **Notes** in the head toggles). They are side-tier detail
+(`{ meetingId, fromEventId }`) and `calendar-meetings` (no
+payload, the list that **Meetings** in the head toggles). They are side-tier detail
 panels.
 
 - `selectOpenDrawer` shows a null-session drawer on any page, so the Calendar page
@@ -67,7 +67,7 @@ panels.
 
 ## Assistant
 
-The Goodboy chat pane is a dock tool (kind `assistant`, payload `null`, a row tool with a 260px
+The Fido chat pane is a dock tool (kind `assistant`, payload `null`, a row tool with a 260px
 row minimum). `UNSAVED_DRAWER_KINDS` keeps it out of the saved layout, so a rollback opens the
 session without it and a restart opens the layout without the pane.
 
@@ -87,7 +87,7 @@ entry, `selectIsAskOpen` reads it ([session-tools.md](session-tools.md#opening-t
 - Start work on a finished answer adds a brief drafted from the thread to this
   session and opens Start a run there (`startWorkFromAsk`). The questions stay in the
   session's `ask` threads, never in the Chat door.
-- The header is **Ask** and a **New question** icon button (⌘N inside the panel,
+- The header is **Ask** and a **New question** icon button (no key,
   also in ⌘K), with no session title or scope chip.
 - The thread follows a reply only while you sit at the bottom (`useAskFollow`).
 - Reset starts a clean thread (`newAskThread`, `askThreadId` back to `null`) and the
@@ -129,9 +129,8 @@ transcript always opens here, on its Branch's Comments tab
 ## Context
 
 `context` carries `{ section, view }`: `section` (`goal`, `decisions`, `summary`,
-`explanations`) is the card it scrolls to; `view` is `current` or `versions` (the
-slot's old versions, with Restore; Escape and the **Back to** link leave the view
-before the drawer).
+`explanations`) is the part it scrolls to; `view` is `current` or `versions` (the
+slot's old versions, with Restore and a **Back to Context** link).
 
 - The **Context** tool toggles it on any session page; ⌘⌥C opens the Context tab
   instead, and a restored Context panel opens as that tab.
@@ -152,73 +151,54 @@ change you have not read (`sessions.context_seen_at` against the ledger rows in
 `decisionChangesSince`: added, removed and reworded rows, leaving out your own and
 what came and went unseen).
 
-- Opening or closing marks nothing; only **Mark as read** does (`markContextRead`).
+- Leaving the tab marks the changes as read (`useReadOnLeave`, `markContextRead`); a
+  page drawn again on the same tab does not.
 - A session never looked at sets its baseline on first load, so old rows never read
   as new.
 - The last read is refetched when the drawer opens and on window focus
   (`loadSessionContextSeen`, from `useViewedOnReturn`) and only moves forward, so
-  Mark as read in one window clears the other's marks.
+  reading in one window clears the other's marks.
 - The chip pulses while the summarizer writes and shows a danger glyph on failure,
-  with Retry in **Context updates**.
+  with Retry in the line at the top of the page.
 
-### The pane
+### The page
 
-On the `subtle` panel surface, one scroll with Goal, Decisions, Summary and
-Explanations as sections (`ContextSection`, no tabs).
+One surface with five parts (`ContextPart`): Goal, Where it stands, Decisions, Files
+changed, Open questions. A part with nothing in it is not drawn. Explained to you sits
+under it, three rows and the rest behind a button.
 
-- Each card has one `⋯`: **Edit**, **Versions**, **Change visibility**
-  (`SlotSourceActions`).
-- **Context updates** (`ContextUpdates`, a head row whose toggle and action slot
-  share one centre line; the tab puts **Copy context** there) says `Updated 2 min
-ago`, `Queued`, `Updating…` or `Couldn't update`. Open, it lists the last round
-  (`summarizerRounds`: when, turns or a full pass, model and effort, tokens and cost,
-  what changed as links to the cards, one value column), **Change model** (Settings,
-  This workspace, Models, at Step summaries) and **Update now**, which queues a
-  consolidation pass (`requestContextUpdate`) behind any pass in flight;
-  `summarizerPending` holds the waiting turns and a queued request.
-- The State of the summary heads the tab, above Projects and Linked, as a status box
-  built like the merge box (`SummaryStatus`): a glyph, a count of blockers or steps
-  left (`summaryStatusWordOf`, never a run state word), the first State sentence, a
-  row per blocker and the other State lines; hidden while slots load, fail or show
-  Versions.
-- Cards read as labelled blocks (`ContextBlock`: eyebrow title, icon, count). Goal is
-  one block with the card menu, also while empty, loading or edited (Edit and
-  Versions are off during a draft); it shows its key line and folds the rest behind
-  **Show N more** (`KeyLineList`, `ContextExpander`).
-- A Summary group is a list (`SummaryBlock`): Next as ordered steps, the first
-  tinted; Learned and the rest as facts. Each shows three behind one **Show all N**
-  (`aria-expanded`); `summaryItems` splits one item per top-level bullet with its
-  sub-bullets, or per sentence for prose. Summary shows Next and Learned, then any
-  section the summarizer did not name; State is in the status box, Open questions
-  are left out (Needs you says them), and **Edit** shows the whole document.
+- **Read it as** (`SegmentedTabs`, from `contextReadersOf`): a part the role does not get
+  turns pale and says so. The line above gives the role its tokens (`contextLineOf`),
+  weighed by `sharedContextOf`, the function the prompt uses.
+- Goal, Where it stands and Decisions have one `⋯`: **Edit** and **Versions**
+  (`SlotSourceActions`). It is always visible, never on hover only.
+- The `⋯` of the page (`ContextUpdateMenu`) lists the last round (`summarizerRounds`:
+  when, turns or a full pass, model and effort, tokens and cost, what changed as links
+  to the parts), **Change model** and **Update now**, which queues a consolidation pass
+  (`requestContextUpdate`) behind any pass in flight; `summarizerPending` holds the
+  waiting turns and a queued request.
+- `ContextCutLine` stands before the first line the prompt leaves out, and under a
+  folded list when that line is folded away.
 
 ### Decisions
 
-The Decisions card reads the decisions ledger
-([turns.md](../turns.md#the-decisions-ledger)) as one list.
+The Decisions part reads the decisions ledger
+([turns.md](../turns.md#the-decisions-ledger)) as one list, newest first, the order the
+prompt sends.
 
-- **Changed rows first.** A row changed since you last read
-  (`selectContextBaseline`: the `sessionDecisionsBaseline` captured when the drawer
-  opened, else `context_seen_at`, so a restored drawer or a search hit shows marks
-  too) carries `Added`, `Replaced by 7`, `Withdrawn` or `Reworded`
-  (`decisionChangeLabelOf`); a replaced or withdrawn row stays struck through until
-  read.
-- **Mark as read** (`MarkContextRead`) moves the marker to the click
-  (`markContextRead`, saved before the state changes, so a failure keeps the marks and
-  reports) and clears the marks and the tool dot.
-- **Active rows**, newest first: the number, at most two lines of text, the why as
-  one muted line when it has one (two lines, **Show more** when longer), and who
-  settled it (`Implementer · turn 9 · 1h`, `You · 2h`, `replaces 5`). A row the
-  summarizer reworded says `Goodboy` with **Show previous**. Clicking a row opens
-  it, revealing Edit (a reword of yours) and Remove.
-- **Remove** withdraws at once, no confirm; the row stays struck through with a
-  per-row Undo, and `N changes on this visit · Undo all` shows while any are pending.
-  Leaving the drawer drops them into **Replaced and removed**, split by `Removed by
-you` / `Replaced` with a search; only your removals offer Restore. A closed row
-  points at its replacement (`→ 7` scrolls and highlights) and quotes the reason.
-- The dock adds a decision on Enter. While the summarizer writes, rows stay readable
-  and edits wait. A new row comes in with `Reveal` (200ms), a reworded text fades in
-  (180ms, `animate-text-swap`), both `motion-safe`.
+- A row shows two lines of text and who settled it (`Implementer, 1h ago`). `New` or
+  `Changed` (`decisionMarkOf`) marks a row changed since you last read
+  (`selectContextBaseline`). Twelve rows show; the rest open under a button.
+- Clicking a row opens it with its reason, its number, its earlier wording and **Edit**
+  (a reword of yours), **Versions** and **Withdraw**.
+- **Withdraw** acts at once, no confirm; the row stays struck through with a per-row
+  Undo, and **Undo all** shows from two. Leaving the tab drops them into **Replaced and
+  withdrawn**, split by `Withdrawn by you` / `Replaced` with a search; only yours offer
+  Restore. A closed row points at its replacement (`→ 7` scrolls and highlights) and
+  quotes the reason.
+- **Add a decision** opens a field, Enter adds. While the summarizer writes, rows stay
+  readable and edits wait. A new row comes in with `Reveal` (200ms), a reworded text
+  fades in (180ms, `animate-text-swap`), both `motion-safe`.
 
 ### A decision change in Activity
 

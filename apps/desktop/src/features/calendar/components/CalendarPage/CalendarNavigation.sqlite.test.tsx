@@ -266,7 +266,7 @@ describe('moving through time on the calendar page', () => {
     showPage();
     await inGrid.findByText('Harborline weekly sync');
 
-    await act(async () => pressShortcut({ id: 'calendar.nextKey' }));
+    await act(async () => pressShortcut({ id: 'calendar.next' }));
     expect(await inGrid.findByText('Northwind planning')).toBeTruthy();
 
     await act(async () => pressShortcut({ id: 'calendar.previous' }));

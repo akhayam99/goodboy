@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type {
-  AgentId,
-  OpenQuestionId,
-  PlanConsumptionId,
-  PlanId,
-  SessionId,
-  WorkspaceId,
+import {
+  brandId,
+  type AgentId,
+  type OpenQuestionId,
+  type PlanConsumptionId,
+  type PlanId,
+  type SessionId,
+  type WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';

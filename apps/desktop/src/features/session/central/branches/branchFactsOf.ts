@@ -17,6 +17,7 @@ export type BranchRequestFacts = Readonly<{
   checks: PullRequestChecks;
   reviewDecision: MountRequestView['reviewDecision'];
   isMergeable: boolean | null;
+  isHeldByThreads?: boolean;
   isChecksAbsent: boolean;
   isReviewOptional: boolean;
 }>;
@@ -92,6 +93,7 @@ export const requestFactsOf = ({ request, isStale }: RequestParams): BranchReque
   checks: request.checks,
   reviewDecision: request.reviewDecision,
   isMergeable: request.isMergeable ?? null,
+  isHeldByThreads: request.isHeldByThreads === true,
   isChecksAbsent: request.isChecksAbsent === true,
   isReviewOptional: request.isReviewOptional === true,
 });

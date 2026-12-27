@@ -51,7 +51,7 @@ export const LinkworkStarScene = () => {
   const [query, setQuery] = useState('');
   return (
     <main className="flex h-screen items-start justify-center bg-background p-10 text-foreground">
-      <Popover role="dialog" ariaLabel="Link work" className="w-[34rem] overflow-hidden p-0">
+      <Popover role="dialog" ariaLabel="Link a task" className="w-[34rem] overflow-hidden p-0">
         <LinkWorkPicker
           query={query}
           onQueryChange={setQuery}

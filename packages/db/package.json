@@ -13,6 +13,10 @@
       "types": "./src/queries/parseModelWeights.ts",
       "default": "./src/queries/parseModelWeights.ts"
     },
+    "./workspace-settings": {
+      "types": "./src/queries/workspace-settings.ts",
+      "default": "./src/queries/workspace-settings.ts"
+    },
     "./meetings": {
       "types": "./src/meetings.ts",
       "default": "./src/meetings.ts"
@@ -28,6 +32,10 @@
     "./add-context-slot-list-entry": {
       "types": "./src/queries/addContextSlotListEntry.ts",
       "default": "./src/queries/addContextSlotListEntry.ts"
+    },
+    "./write-standing": {
+      "types": "./src/queries/write-standing.ts",
+      "default": "./src/queries/write-standing.ts"
     },
     "./write-context-slot-quietly": {
       "types": "./src/queries/write-context-slot-quietly.ts",
@@ -52,6 +60,14 @@
     "./acp-agent": {
       "types": "./src/queries/acp-agent.ts",
       "default": "./src/queries/acp-agent.ts"
+    },
+    "./integration-binding": {
+      "types": "./src/queries/integration-binding.ts",
+      "default": "./src/queries/integration-binding.ts"
+    },
+    "./transcripts": {
+      "types": "./src/transcripts.ts",
+      "default": "./src/transcripts.ts"
     },
     "./voice-turns": {
       "types": "./src/queries/voice-turns.ts",

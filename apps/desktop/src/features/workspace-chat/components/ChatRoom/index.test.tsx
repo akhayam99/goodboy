@@ -54,6 +54,7 @@ const { store, summarize } = vi.hoisted(() => ({
     retryQueuedChatMessage: vi.fn(async () => undefined),
     drainChatQueue: vi.fn(async () => undefined),
     stopChatReply: vi.fn(async () => undefined),
+    unreadChatIds: new Array<string>(),
     setChatModel: vi.fn(async () => undefined),
     createSession: vi.fn(async (_input: Record<string, unknown>) => ({
       session: { id: 'session-new' },
@@ -82,9 +83,12 @@ const { store, summarize } = vi.hoisted(() => ({
 
 vi.mock('../../../../store', () => ({
   sessionPlace: ({ sessionId }: { readonly sessionId: string }) => ({ at: 'session', sessionId }),
-  useSessionStages: (sessions: ReadonlyArray<{ readonly id: string }>) =>
+  useSessionStageInfos: (sessions: ReadonlyArray<{ readonly id: string }>) =>
     Object.fromEntries(
-      sessions.map((session) => [session.id, store.stages[session.id] ?? 'building']),
+      sessions.map((session) => [
+        session.id,
+        { stage: store.stages[session.id] ?? 'building', attention: null, reason: '' },
+      ]),
     ),
   useProjectMountsForSessions: () => store.mounts,
   useAppStore: Object.assign(<T,>(selector: (state: typeof store) => T) => selector(store), {

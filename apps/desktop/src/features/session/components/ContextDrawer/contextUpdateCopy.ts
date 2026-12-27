@@ -73,7 +73,7 @@ export const roundChanges = ({ round }: RoundParams): ReadonlyArray<RoundChange>
     changes.push({ label: pluralize(round.changed.decisions, 'decision'), section: 'decisions' });
   }
   if (round.changed.summary) {
-    changes.push({ label: 'Summary', section: 'summary' });
+    changes.push({ label: 'Where it stands', section: 'summary' });
   }
   return changes;
 };

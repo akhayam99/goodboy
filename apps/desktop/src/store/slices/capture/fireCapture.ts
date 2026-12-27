@@ -20,7 +20,7 @@ export const fireCapture = ({ set, get }: SliceDeps) => {
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     const result = await commitAfterConfirm({
       get,
-      failureTitle: "Couldn't bring the reminder to Needs you",
+      failureTitle: "Couldn't mark the reminder due",
       target: { workspaceId },
       step: async () => {
         const isFired = await fireReminder({

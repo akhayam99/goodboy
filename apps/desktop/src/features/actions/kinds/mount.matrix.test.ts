@@ -42,11 +42,11 @@ const facts = (overrides: Partial<MountFacts>): MountFacts => ({
 });
 
 const TOOLS = [
-  'mount.scripts menu',
-  'mount.browseFiles menu',
   'mount.openInEditor menu',
   'mount.openTerminal menu',
   'mount.openInTerminalApp menu',
+  'mount.scripts menu',
+  'mount.browseFiles menu',
 ];
 const COPIES = ['mount.copyBranch menu', 'mount.copyPath menu'];
 const CLOSE = ['mount.close menu', 'mount.closeKeepFolder menu'];
@@ -141,11 +141,11 @@ const STATES: ReadonlyArray<{
     facts: facts({ dirty: 3, isRebasing: true }),
     expected: [
       ...WITH_PR,
-      'mount.scripts menu',
-      'mount.browseFiles menu',
       'mount.openInEditor menu',
       'mount.openTerminal notice',
       'mount.openInTerminalApp menu',
+      'mount.scripts menu',
+      'mount.browseFiles menu',
       'mount.abortRebase notice',
       'mount.rewriteHistory menu (Finish or abort the rebase first.)',
       ADD_TASK,
@@ -196,7 +196,10 @@ describe.each(STATES)('mount, $name', ({ facts: state, expected }) => {
 
   it('shows at most one state-picked action on the row', () => {
     const picked = resolveActions({ definitions, facts: state }).filter(
-      (action) => action.slot === 'inline' && action.group !== 'open',
+      (action) =>
+        action.slot === 'inline' &&
+        action.group !== 'open' &&
+        action.id !== 'mount.openPullRequest',
     );
     expect(picked.length).toBeLessThanOrEqual(1);
   });
@@ -218,7 +221,7 @@ describe('mount, labels by state', () => {
     expect(close?.confirm?.altActionId).toBeUndefined();
   });
 
-  it('blocks Unmount while an agent still runs there', () => {
+  it('blocks the removal while an agent still runs there', () => {
     const forget = resolveActions({
       definitions,
       facts: facts({
@@ -246,26 +249,26 @@ describe('mount, labels by state', () => {
     expect(create?.blockedReason).toBe('Scribe is still writing the text.');
   });
 
-  it('counts own commits and says force push once the branch diverged from origin', () => {
+  it('counts own commits with the same word once the branch differs from origin', () => {
     const push = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
       resolveActions({ definitions: MOUNT_KIND.actions, facts: facts(overrides) }).find(
         (action) => action.id === 'mount.push',
       );
 
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.label).toBe(
-      'Force push 5 commits',
+      'Push 5 commits',
     );
     expect(push({ overrides: { ahead: 1, unpushed: 9, isDiverged: true } })?.label).toBe(
-      'Force push 1 commit',
+      'Push 1 commit',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.label).toBe('Push 2 commits');
     expect(push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true } })?.description).toBe(
-      'Your branch and origin differ. Force push replaces the branch on origin (with lease).',
+      'Replaces the copy on origin. A backup is kept.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.description).toBeNull();
   });
 
-  it('enables the force push with a confirm only when the branch has own commits', () => {
+  it('asks only when a commit of others could go, or origin is not read', () => {
     const push = ({ overrides }: { readonly overrides: Parameters<typeof facts>[0] }) =>
       resolveActions({ definitions: MOUNT_KIND.actions, facts: facts(overrides) }).find(
         (action) => action.id === 'mount.push',
@@ -276,17 +279,12 @@ describe('mount, labels by state', () => {
     expect(forced?.confirm).toEqual({
       title: 'Replace the branch on origin?',
       description: "This machine hasn't checked origin yet. Anything pushed there since is lost.",
-      confirmLabel: 'Force push',
+      confirmLabel: 'Replace it',
       role: 'danger',
     });
     expect(
       push({ overrides: { ahead: 5, unpushed: 83, isDiverged: true, onlyOnline: [] } })?.confirm,
-    ).toEqual({
-      title: 'Replace the branch on origin?',
-      description: 'Origin has no commits you lack. Nothing there is lost.',
-      confirmLabel: 'Force push',
-      role: 'danger',
-    });
+    ).toBeNull();
     expect(
       push({
         overrides: {
@@ -300,9 +298,9 @@ describe('mount, labels by state', () => {
       })?.confirm,
     ).toEqual({
       title: 'Replace the branch on origin and drop 5 commits?',
-      description: 'These exist only online and are lost if you force push.',
+      description: 'These exist only online and are lost if you replace it.',
       notes: ['Fix rounding', 'Add retry', 'Drop flag', 'and 2 more'],
-      confirmLabel: 'Force push anyway',
+      confirmLabel: 'Replace it anyway',
       role: 'danger',
     });
     expect(
@@ -316,7 +314,7 @@ describe('mount, labels by state', () => {
       })?.confirm?.title,
     ).toBe('Replace the branch on origin and drop 1 commit?');
     expect(push({ overrides: { ahead: 0, unpushed: 2, isDiverged: true } })?.blockedReason).toBe(
-      'Origin has a commit this branch lacks. Rebase on it first.',
+      'Origin has a commit this branch lacks. Add it under yours first.',
     );
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.confirm).toBeNull();
     expect(push({ overrides: { ahead: 6, unpushed: 2 } })?.blockedReason).toBeNull();

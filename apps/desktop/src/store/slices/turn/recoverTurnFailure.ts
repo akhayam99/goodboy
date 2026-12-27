@@ -10,6 +10,7 @@ import { updateProviderRunStatus } from '@goodboy/db';
 import type { ProviderId, TurnState } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CommandError } from '../../../shared/lib/invokeCommand';
+import { answersLeftOf } from '../permissions/answersLeftOf';
 import { ALREADY_SENT_MESSAGE } from './handDelivery';
 import { appTurnError } from './ownFailure/appTurnError';
 import { recordRenderLoop } from './ownFailure/recordRenderLoop';
@@ -17,6 +18,7 @@ import { settleMissingFolder, type MissingFolder } from './ownFailure/settleMiss
 import { cancelTurn } from '../../../features/chat/turn';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 import { settleLostAdmission } from './unstartedTurn/settleLostAdmission';
+import { settleStoppedStart } from './unstartedTurn/settleStoppedStart';
 import { failOwnedRun } from './runOwnership/failOwnedRun';
 import { writeOwnedSessionState } from './runOwnership/writeOwnedSessionState';
 import {
@@ -36,6 +38,7 @@ import { resolveErrorTurnMessage } from './resolveErrorTurnMessage';
 import { feedAuthRefusal } from '../providers/feedAuthRefusal';
 import { providerFailureOf } from '../../../features/providers/providerFailureOf';
 import { learnFromCliRefusal } from './learnFromCliRefusal';
+import { isLostSessionError } from './lostSession/isLostSessionError';
 import { turnFailureReasonOf } from './turnFailure/turnFailureReasonOf';
 import { fallbackNoticeMessage } from './fallbackNoticeMessage';
 import { cursorMaxModeMessage, matchCursorMaxModeFailure } from './matchCursorMaxModeFailure';
@@ -52,7 +55,7 @@ import { withProviderStrike } from '../providerLimits/providerStrikes';
 const formatResetTime = ({ resetAtMs }: { readonly resetAtMs: number }): string =>
   formatClock({ at: resetAtMs });
 
-type RetryTarget = Readonly<{ provider: ProviderId; model: string }>;
+type RetryTarget = Readonly<{ provider: ProviderId; model: string; isSessionLost?: boolean }>;
 
 type Params = Readonly<{
   set: SetFn;
@@ -104,13 +107,21 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   } = ctx;
   const confinedRole = childTurn?.role ?? ctx.input.confinedRole;
   const confinement = confinedRole === undefined ? {} : { confinedRole };
+  const { hasCalledTool } = progress;
   const answersOfAsks = {
-    resolvedAsks,
-    ...(permissionOnceAllows !== undefined && { permissionOnceAllows }),
+    resolvedAsks: {
+      ...resolvedAsks,
+      held: answersLeftOf({ held: resolvedAsks.held, hasCalledTool }),
+    },
+    ...(permissionOnceAllows !== undefined && !hasCalledTool && { permissionOnceAllows }),
   };
   const { assistantText } = progress;
   if (err instanceof CommandError && err.kind === 'admission_lost') {
     await settleLostAdmission({ set, get, ctx, err });
+    return null;
+  }
+  if (err instanceof CommandError && err.kind === 'stopped') {
+    await settleStoppedStart({ set, get, ctx, err });
     return null;
   }
   const isAppError = appTurnError.is({ error: err });
@@ -259,7 +270,11 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
                 : null,
           });
   const toldMessage = failure.kind === 'read_only_unheld' ? message : rawMessage;
-  const retryTurn = async ({ provider: retryProvider, model: retryModel }: RetryTarget) => {
+  const retryTurn = async ({
+    provider: retryProvider,
+    model: retryModel,
+    isSessionLost = false,
+  }: RetryTarget) => {
     const retryState: TurnState = { kind: 'idle', lastActivityAt: now() };
     const retryDerived = applyAgentTurnState(set, sessionId, activeAgentId, retryState, now());
     await writeOwnedSessionState({
@@ -286,10 +301,11 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         ...(onWritingUserText !== undefined && !progress.hasSpawned && { onWritingUserText }),
         ...(onSettled !== undefined && { onSettled }),
         retry: {
-          attempt: (retry?.attempt ?? 0) + 1,
+          attempt: (retry?.attempt ?? 0) + (isSessionLost ? 0 : 1),
           provider: retryProvider,
           model: retryModel,
           attachmentRefs,
+          ...((isSessionLost || retry?.isSessionLost === true) && { isSessionLost: true }),
         },
       },
       lease,
@@ -348,6 +364,26 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
       error: toldMessage,
     });
     return await retryTurn({ provider, model: spawnModel });
+  }
+  const isSessionLost =
+    ctx.resumeSessionId !== undefined &&
+    assistantText === '' &&
+    !cancelledBeforeFailure &&
+    !isOwnFailure &&
+    isLostSessionError({ message: rawMessage });
+  if (isSessionLost) {
+    await updateProviderRunStatus(tauriDatabase, runId, {
+      kind: 'failed',
+      finishedAt: now(),
+      error: toldMessage,
+    });
+    get().appendTurnEvent(activeAgentId, sessionId, {
+      kind: 'decision_note',
+      runId,
+      message: `${PROVIDER_LABEL[provider]} no longer has this chat. A new session goes on from the saved turns.`,
+      at: now(),
+    });
+    return await retryTurn({ provider, model: spawnModel, isSessionLost });
   }
   if (failure.kind === 'usage_limit' && !cancelledBeforeFailure) {
     const resetLabel =

@@ -20,6 +20,7 @@ mod calendar;
 mod changelog_images;
 mod chat;
 mod chat_images;
+mod code_folders;
 mod codex_app_server;
 mod codex_connectors;
 mod codex_mcp;
@@ -40,6 +41,7 @@ mod fake_cli;
 mod figma_reach;
 mod file_versions;
 mod folder_git;
+mod folder_runs;
 mod folder_signals;
 mod frame_protocol;
 mod gh_allowlist;
@@ -170,6 +172,7 @@ pub(crate) fn drain_child_processes(app: &tauri::AppHandle, is_app_exit: bool) {
     ended_work::persist(app);
     stop_running_work(app);
     provider_lifecycle::shutdown(&app.state::<provider_lifecycle::ProviderLifecycleRegistry>());
+    github::sign_in::shutdown();
     query_bridge::shutdown();
 }
 
@@ -582,6 +585,7 @@ pub fn run() {
             scratch_dir::scratch_dir_remove,
             worktree::worktree_create,
             worktree::worktree_inspect,
+            worktree::worktree_change_facts,
             worktree::worktree_list_registered,
             worktree::worktree_git_common_dir,
             cursor_mcp_auth::cursor_mcp_status,
@@ -616,6 +620,15 @@ pub fn run() {
             worktree::worktree_diff_file,
             worktree::worktree_diff_files,
             worktree::worktree_file_sides,
+            worktree::worktree_save_viewed,
+            worktree::worktree_uncommitted_files,
+            worktree::worktree_commit_files,
+            worktree::worktree_undo_commit,
+            worktree::worktree_undo_candidate,
+            worktree::worktree_candidate_landings,
+            worktree::worktree_restore_file,
+            worktree::worktree_put_back_file,
+            worktree::worktree_diff_since_viewed,
             worktree::worktree_grep_word,
             worktree::worktree_changed_files,
             worktree::worktree_setup_proposal,
@@ -725,6 +738,7 @@ pub fn run() {
             window_close::window_close_claim,
             app_quit::app_quit_claim,
             app_quit::app_quit_confirm,
+            app_quit::app_quit_held,
             app_quit::app_quit_stopped,
             window_heartbeat::window_heartbeat,
             turn::turn_delivery_lookup,
@@ -744,6 +758,7 @@ pub fn run() {
             worktree_writer::worktree_write_set_release,
             query_bridge::query_bridge_serving,
             query_bridge::project::project_materialize_result,
+            query_bridge::tool_need::tool_need_answer,
             query_bridge::mount::mount_command_result,
             attachment::attachment_write,
             attachment::attachment_read,
@@ -798,12 +813,14 @@ pub fn run() {
             repo::repo_init,
             project_folder::project_folder_create,
             repo::scan_child_repos,
+            code_folders::find_code_folders,
             repo_clone::clone_probe,
             repo_clone::clone_repository,
             repo_clone::clone_cancel,
             repo_clone::clone_free_destination,
             folder_git::folder_git_first_commit_plan,
             folder_git::folder_git_make_first_commit,
+            folder_git::folder_git_author_name,
             folder_git::folder_git_probe,
             folder_signals::read_folder_signals,
             repo::repo_identity,
@@ -876,6 +893,7 @@ pub fn run() {
             integration_credentials::integration_credential_has_secret,
             integration_credentials::integration_binding_replace_secret,
             linear::linear_validate_connection,
+            linear::key_proof::linear_key_proof,
             linear::linear_connect,
             linear::linear_fetch_assigned_issues,
             linear::linear_fetch_issue,
@@ -898,6 +916,13 @@ pub fn run() {
             sentry::sentry_resolve_short_id,
             sentry::sentry_fetch_issue_detail,
             gitlab::gitlab_validate_connection,
+            gitlab::gitlab_token_proof,
+            github::account_proof::gh_account_proof,
+            github::install::gh_install,
+            github::install::gh_install_way,
+            github::sign_in::gh_sign_in_start,
+            github::sign_in::gh_sign_in_wait,
+            github::sign_in::gh_sign_in_cancel,
             gitlab::gitlab_connect,
             gitlab::gitlab_fetch_assigned_issues,
             gitlab::gitlab_fetch_issue,
@@ -943,6 +968,7 @@ pub fn run() {
             jira::jira_list_transitions,
             jira::jira_transition_issue,
             bitbucket::bitbucket_validate_connection,
+            bitbucket::token_proof::bitbucket_token_proof,
             bitbucket::bitbucket_connect,
             bitbucket::bitbucket_list_pull_requests,
             bitbucket::bitbucket_get_pull_request,
@@ -962,6 +988,7 @@ pub fn run() {
             bitbucket::bitbucket_create_pull_request_comment,
             bitbucket::bitbucket_reply_to_pull_request_comment,
             slack::slack_validate_connection,
+            slack::token_proof::slack_token_proof,
             slack::slack_connect,
             slack::slack_list_channels,
             slack::slack_list_thread_heads,
@@ -989,6 +1016,7 @@ pub fn run() {
             browser::commands::browser_history_state,
             browser::commands::browser_page_keys,
             browser::commands::browser_favicon,
+            browser::commands::browser_page_links,
             browser::commands::browser_page_text,
             browser::commands::browser_console_read,
             browser::commands::browser_pick,

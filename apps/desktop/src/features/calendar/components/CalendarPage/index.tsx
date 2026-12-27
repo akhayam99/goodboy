@@ -5,10 +5,10 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
-import { useDueReminders } from '../../reminders/ReminderNeedsYouCards/useDueReminders';
 import { NAMES } from '../../../../shared/utils/names';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
+import { captureDoneSinceOf } from '../../../capture/captureDoneSinceOf';
 import { calendarViewOf } from '../../calendarViewOf';
 import { dayStartOf } from '../../dayStartOf';
 import { useCalendarDrawers } from '../../hooks/useCalendarDrawers';
@@ -44,7 +44,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     return () => useAppStore.getState().showCalendarDays({ days: null });
   }, [fit.days]);
   const [isSourcesRequested, setIsSourcesRequested] = useState(false);
-  const { selectedId, openEvent, openAdd, isNotesOpen, toggleNotes } = useCalendarDrawers();
+  const { selectedId, openEvent, openAdd, isMeetingsOpen, toggleMeetings } = useCalendarDrawers();
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const roles = useAppStore((state) => state.calendarRoles);
   const liveEvents = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
@@ -56,9 +56,19 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   useEffect(() => {
     void loadMeetings();
   }, [loadMeetings, isRecording, shown]);
+  useEffect(() => {
+    void useAppStore
+      .getState()
+      .loadCaptureEntries({ workspaceId, doneSince: captureDoneSinceOf({ now: Date.now() }) });
+  }, [workspaceId]);
+  const entries = useAppStore((state) => state.captureEntries);
+  const notes = useMemo(
+    () => entries.filter((entry) => entry.workspaceId === workspaceId),
+    [entries, workspaceId],
+  );
   const model = useMemo(
-    () => calendarViewOf({ events, roles, adhoc, now, shown, span, contentWidth }),
-    [events, roles, adhoc, now, shown, span, contentWidth],
+    () => calendarViewOf({ events, roles, adhoc, notes, now, shown, span, contentWidth }),
+    [events, roles, adhoc, notes, now, shown, span, contentWidth],
   );
   const isTodayShown = model.days.some((day) => day.isToday);
   const nowNext = useMemo(
@@ -67,7 +77,6 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   );
   const requestSources = useCallback(() => setIsSourcesRequested(true), []);
   const clearSourcesRequest = useCallback(() => setIsSourcesRequested(false), []);
-  const dueReminders = useDueReminders({});
 
   const step = useCallback(
     (direction: StepDirection) => stepShownDay({ days: fit.days, direction, now }),
@@ -94,9 +103,8 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           onToday={goToday}
           onPick={pick}
           days={fit.days}
-          dueCount={dueReminders.length}
-          isNotesOpen={isNotesOpen}
-          onToggleNotes={toggleNotes}
+          isMeetingsOpen={isMeetingsOpen}
+          onToggleMeetings={toggleMeetings}
           sources={
             isReady && sourceCount > 0 ? (
               <CalendarSourcesButton
@@ -120,6 +128,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
               onConnected={requestSources}
               onChooseCalendars={requestSources}
               events={events}
+              notes={notes}
               shown={shown}
               model={model}
               nowNext={nowNext}

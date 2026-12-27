@@ -7,6 +7,7 @@ import { isHourLabelCoveredOf } from './isHourLabelCoveredOf';
 import type {
   WeekGridDay,
   WeekGridJoinParams,
+  WeekGridLineParams,
   WeekGridMarksParams,
   WeekGridMoreRenderParams,
   WeekGridSelectParams,
@@ -31,10 +32,13 @@ type Props = {
   readonly renderMore?: (params: WeekGridMoreRenderParams) => ReactNode;
   readonly onJoin?: (params: WeekGridJoinParams) => void;
   readonly renderMarks?: (params: WeekGridMarksParams) => ReactNode;
+  readonly onSelectLine?: (params: WeekGridLineParams) => void;
 };
 
 const HOUR_MINUTES = 60;
 const LABEL_PEEK_PX = 8;
+const HEAD_PX = 40;
+const HEAD_ALL_DAY_PX = 62;
 
 type HourParams = {
   readonly hour: number;
@@ -59,6 +63,7 @@ export const WeekGrid = ({
   renderMore,
   onJoin,
   renderMarks,
+  onSelectLine,
 }: Props) => {
   const viewportRef = useRef<HTMLDivElement>(null);
   const firstHour = Math.floor(fromMinute / HOUR_MINUTES);
@@ -67,6 +72,8 @@ export const WeekGrid = ({
   const gridFrom = firstHour * HOUR_MINUTES;
   const { shares, widths } = columnsOf({ days, width });
   const template = `${CAL_GUTTER_PX}px ${shares.map((share) => `minmax(0, ${share}fr)`).join(' ')}`;
+  const hasAllDay = days.some((day) => (day.allDay?.length ?? 0) > 0);
+  const headPx = hasAllDay ? HEAD_ALL_DAY_PX : HEAD_PX;
   const nowTop = nowMinute === null ? null : ((nowMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX;
 
   useRestingScroll({
@@ -135,6 +142,7 @@ export const WeekGrid = ({
               key={day.key}
               day={day}
               fromMinute={gridFrom}
+              headPx={headPx}
               columnWidth={widths[index] ?? 0}
               lanesMax={lanesMax}
               overlap={overlap}
@@ -144,6 +152,7 @@ export const WeekGrid = ({
               renderMore={renderMore ?? null}
               onJoin={onJoin ?? null}
               renderMarks={renderMarks ?? null}
+              onSelectLine={onSelectLine ?? null}
             />
           ))}
         </div>

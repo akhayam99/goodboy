@@ -72,7 +72,9 @@ folder` as labels.
   reason ("Needs your answer in step 2"). "Waiting on you" is retired. A tool asks for **permission** (Allow,
   Deny); only a plan waits for **approval**.
 - **Initiative** is one level from 1 to 5: how much a run does on its own
-  inside its goal. No level merges, releases or deploys. A plain agent keeps its
+  inside its goal. No level merges, releases or deploys. Merging is a choice of
+  the workspace, and until you make it a run asks once. **Auto-merge** is always
+  written with the hyphen. A plain agent keeps its
   permission mode, with **Ask first** as its asking word.
 - **Reply length** is **Short**, **Normal** or **Long**; the stored keys
   (`brief`, `normal`, `verbose`) and the provider directive do not change.
@@ -80,6 +82,12 @@ folder` as labels.
 - **Limit** is the most a provider, a run or a session may spend, everywhere it
   shows. The `budget-cap` kind id stays, and stored notifications keep their
   text.
+- **Fido** (`NAMES.assistant`) is who you talk to: the assistant that listens and
+  runs the app, in the dock, by voice or typed. **Goodboy** is the app. A line
+  about the window, the permissions of the Mac, updates or the agents says
+  Goodboy; a line about what was heard, asked or answered says Fido. The chat of
+  the workspace and **Ask** are not Fido. **Voice and meetings** is the settings of the speech.
+  The name is never in capitals, and the sign in key of a site is a **passkey**.
 - **Your job** is the About you field; **Role** is what an agent plays.
 - A reply is a reply on screen; turn stays in usage detail only.
 
@@ -93,7 +101,7 @@ the rest of the app:
 | mount, branch mount              | branch (repo), plain folder                              |
 | mount a project                  | Mount a project in a session, Add project in a workspace |
 | fork a mount                     | New branch                                               |
-| unmount                          | Unmount for a project, Close branch for one branch       |
+| unmount                          | Remove from session, or Close branch for one branch      |
 | spawn                            | Start (an agent, a reviewer, an implementer)             |
 | handoff                          | Suggested next: Implementer, the next brief              |
 | cluster                          | part (in a plan), subagent (once it runs)                |
@@ -181,7 +189,7 @@ The retired labels fail the retired names guard.
   the work. **Start…** opens the start field of a session and begins nothing.
   **Start work** is a former name of **Start** only. **Send to Lead** is the one
   verb that hands work to a Lead and sends it now. **Send to Lead…** opens the
-  short choice of Leads, and **Send to Lead, read only** in an agent's menu
+  short choice of Leads, and **Give to the Lead** in an agent's menu
   opens the hand-off that keeps that agent read only. One screen never holds
   two buttons with one label for two different acts.
 
@@ -190,18 +198,18 @@ The retired labels fail the retired names guard.
 A button or menu entry takes its verb from this table, and the old verb stays a
 ⌘K alias:
 
-| Verb           | Means                                              | Retired                                |
-| -------------- | -------------------------------------------------- | -------------------------------------- |
-| **Delete**     | The object is gone (Undo where it can be)          | Wipe (now **Delete all data**)         |
-| **Remove**     | Taken out of a list, it still exists elsewhere     | Detach                                 |
-| **Unmount**    | A project leaves the session, Undo mounts it again | Remove from session                    |
-| **Unlink**     | Removes a task link, keeps the task in its tool    | Remove link on a task                  |
-| **Archive**    | Hidden, restorable                                 | Discard on a run (now **Archive run**) |
-| **Disconnect** | Cuts the tie to an account, a tool or a workspace  |                                        |
-| **Stop**       | Ends what is running and keeps what it wrote       | Close workflow (now **Stop run**)      |
-| **Dismiss**    | Hides a notification or a suggestion               |                                        |
-| **Clear**      | Resets filters or a selection                      |                                        |
-| **Retry**      | Runs a failed action again                         | Try again                              |
+| Verb                    | Means                                             | Retired                                |
+| ----------------------- | ------------------------------------------------- | -------------------------------------- |
+| **Delete**              | The object is gone (Undo where it can be)         | Wipe (now **Delete all data**)         |
+| **Remove**              | Taken out of a list, it still exists elsewhere    | Detach                                 |
+| **Remove from session** | A project or a closed branch leaves, with Undo    | Unmount, Detach                        |
+| **Unlink**              | Removes a task link, keeps the task in its tool   | Remove link on a task                  |
+| **Archive**             | Hidden, restorable                                | Discard on a run (now **Archive run**) |
+| **Disconnect**          | Cuts the tie to an account, a tool or a workspace |                                        |
+| **Stop**                | Ends what is running and keeps what it wrote      | Close workflow (now **Stop run**)      |
+| **Dismiss**             | Hides a notification or a suggestion              |                                        |
+| **Clear**               | Resets filters or a selection                     |                                        |
+| **Retry**               | Runs a failed action again                        | Try again                              |
 
 - **Discard** stays for a draft you abandon. **Close** stays for a panel and for
   sending an agent away without deleting it. **Check again** only re-reads a
@@ -210,7 +218,7 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   and **Re-link** on the Activity event. **Remove link** stays for a project's
   link in Settings. Moving a task between the session and its branches never
   says unlink (**Move to session**, **Take off project / branch**), and its
-  toast names the new place. **Link work** is the single linking entry.
+  toast names the new place. **Link a task** is the single linking entry.
 - **Stop** is the one name for ending a running turn, in the message box, the menu of
   the head, the right click menu and Search or run. While the process
   exits it reads **Stopping**, and after 5 seconds **Still stopping** with
@@ -262,8 +270,11 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   pull request** (**No merge request** on GitLab), never No PR.
 - **External terminal**: the terminal app outside Goodboy; **Terminal** is the
   one inside it.
-- **Delete local branch**: removes the branch from this Mac, never from the
-  remote.
+- **Delete folder and branch**: removes the folder of a branch and the branch itself
+  from this Mac. The after-merge setting decides about the remote.
+- **Pull request** (**Merge request** on GitLab), **Changes**, **Comments**, **Checks**,
+  **Commits** and **Runs**: the tabs of a branch. **Comments** is the tab, its row in
+  the list of the first tab and every door to it.
 - **Message an agent**: the invitation to write to an agent.
 - **Fix**: start fixing comments. The count is the comments a fix can start now
   (`Fix 3`), the same on every surface. The drawer's own **Start fix for 3**
@@ -282,8 +293,8 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 - **On origin**: the copy of a branch on the remote.
 - **Fix with an agent**: the one verb that hands a failed push to an agent.
 - **The rebase needs you**: a rebase job that stopped.
-- **Not ready to merge**: the merge box verdict, then each reason on its own row,
-  never the word twice.
+- **Can't merge yet**: the first words under the title of a branch while something
+  holds it, then what. **Ready to merge** shows only when the button merges.
 - **Rebase on main**: brings the base in, with the base branch's own name.
   **Update 2** is for local clones only.
 - **Branch**: a line of work on a project. **New branch** starts one with its

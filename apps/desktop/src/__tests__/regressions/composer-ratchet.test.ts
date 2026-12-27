@@ -19,9 +19,11 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/session/ask/components/AskDrawer/AskComposer.tsx': ['message'],
   'features/voice/components/AssistantPane/AssistantComposer.tsx': ['message'],
   'features/session/components/StartRun/StartRun.tsx': ['message'],
+  'features/session/components/StartRun/TaskBox.tsx': ['message'],
   'features/session/components/StartForm/StartGuidanceChip.tsx': ['document'],
   'features/session/components/SessionKickoff/StartTaskField.tsx': ['message'],
   'features/context/components/QuestionsTab/CustomAnswerField/index.tsx': ['message'],
+  'features/context/components/QuestionsTab/PlainQuestion/OwnAnswer.tsx': ['message'],
   'features/context/components/QuestionsTab/QuestionCard/QuestionAnswerInput.tsx': ['message'],
   'features/context/components/QuestionsTab/DelegateAnswerRow/index.tsx': ['document'],
   'features/chat/components/ChatView/AnswerDifferently.tsx': ['message'],
@@ -29,7 +31,7 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/resolve/components/CommentResult/ReplyDraftField.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GoalField.tsx': ['document'],
   'features/workflows/components/WorkflowStudio/WorkflowEditor/GuideTextField.tsx': ['document'],
-  'features/workflows/components/WorkflowRulesPanel/RulesGuidanceBand.tsx': ['document'],
+  'features/workflows/components/WorkflowRulesPanel/InstructionsBand.tsx': ['document'],
   'features/workflows/components/StepTree/StepEditorFields.tsx': ['document', 'document'],
   'features/artifacts/components/ArtifactCreationPane/ArtifactBriefField.tsx': ['document'],
   'shared/components/ReportHintPopover/index.tsx': ['document'],
@@ -55,15 +57,19 @@ const NOT_AGENT: Readonly<Record<string, string>> = {
     'a review on GitHub, read by people',
   'features/branch/components/PullRequestTab/PullRequestDescription.tsx':
     'the pull request body, read by people',
+  'features/branch/components/PullRequestTab/Conversation/ConversationBox.tsx':
+    'a comment on the pull request, read by people',
   'features/integrations/components/CreateReviewForm/ReviewTextCard.tsx':
     'the pull request body, read by people',
   'features/chat/components/ChatView/SlackDraftCard.tsx': 'a Slack reply, read by people',
   'features/resolve/components/ReviewFlow/CommentRunOutcome.tsx':
     'the reply a comment run posts on the host, read by people',
   'features/history/components/CommitsHistory/RewordEditor.tsx': 'a commit message',
+  'features/diff/components/CommitPanel/index.tsx': 'a commit message',
   'features/scripts/components/ScriptEditor/index.tsx': 'a shell script',
   'features/mail/components/MailReader/MailDock/MailDockDraft.tsx': 'a mail draft, read by people',
   'features/meetings/components/MeetingNoteForm.tsx': 'a note kept on a meeting, read by you',
+  'features/capture/components/NotesPanel/NoteField.tsx': 'a note kept for yourself, read by you',
   'features/settings/components/SettingsStudio/ReplyStyleNoteField.tsx': 'a setting',
   'features/settings/components/SettingsStudio/ReplyTemplateField.tsx': 'a setting',
   'features/artifacts/components/ArtifactShell/ArtifactDocumentShell.tsx':

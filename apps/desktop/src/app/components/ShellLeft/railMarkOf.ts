@@ -1,4 +1,5 @@
 import type { ShellRailMark } from '@goodboy/ui';
+import { ArrowDownToLine } from '@goodboy/ui/icons';
 import type { ColumnDoorId } from '../../../shared/navigation/columnPlace';
 import type { DoorSignal } from './doorSignal';
 
@@ -21,6 +22,15 @@ export const railMarkOf = ({ id, signal }: Params): ShellRailMark | null => {
   }
   if (id === 'inbox' && signal.isUnread) {
     return { kind: 'dot', name: signal.fact };
+  }
+  if (id === 'workspacePage') {
+    return {
+      kind: 'count',
+      count: signal.count,
+      name: signal.fact,
+      tone: 'neutral',
+      icon: ArrowDownToLine,
+    };
   }
   return null;
 };

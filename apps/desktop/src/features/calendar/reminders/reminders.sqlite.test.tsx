@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, renderHook, screen } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { insertWorkspace, listReminderEntries } from '@goodboy/db';
 import {
   brandId,
@@ -41,9 +41,8 @@ import { runObjectAction } from '../../actions/registry';
 import { bindTarget } from '../../actions/registry';
 import type { ActionEnv, ObjectTarget } from '../../actions/types';
 import { useReminderTriggers } from './hooks/useReminderTriggers';
-import { useDueReminders } from './ReminderNeedsYouCards/useDueReminders';
+import { dueCapturesOf } from '../../capture/dueCapturesOf';
 import { pullRequestReminderIdOf } from './pullRequestReminderIdOf';
-import { ReminderNeedsYouCards } from './ReminderNeedsYouCards';
 import { snoozeTimesOf } from './snoozeTimesOf';
 
 const HOUR_MS = 3_600_000;
@@ -162,10 +161,10 @@ const countFires = () => {
   return fires;
 };
 
-const dueTexts = () => {
-  const { result } = renderHook(() => useDueReminders({}));
-  return result.current.map((reminder) => reminder.text);
-};
+const dueTexts = () =>
+  dueCapturesOf({ entries: useAppStore.getState().captureEntries, now: Date.now() }).map(
+    (reminder) => reminder.text,
+  );
 
 const envOf = (): ActionEnv => ({
   getState: useAppStore.getState,
@@ -202,7 +201,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('reminders that land in needs you', () => {
+describe('reminders that come due', () => {
   it('shows a timed reminder only once its time has come', async () => {
     await add({ text: 'Ping Teo about notify-relay', trigger: 'time', dueAt: Date.now() - 1000 });
     await add({ text: 'Review payments-api', trigger: 'time', dueAt: Date.now() + HOUR_MS });
@@ -290,7 +289,7 @@ describe('reminders that land in needs you', () => {
           .getState()
           .notifications.filter((notification) => notification.kind === 'error')
           .map((notification) => notification.title),
-      ).toContain("Couldn't bring the reminder to Needs you"),
+      ).toContain("Couldn't mark the reminder due"),
     );
     expect(dueTexts()).toEqual([]);
     expect((await stored())[0]?.dueAt).toBeNull();
@@ -312,7 +311,7 @@ describe('reminders that land in needs you', () => {
     await vi.waitFor(() =>
       expect(
         useAppStore.getState().notifications.map((notification) => notification.title),
-      ).toContain("Couldn't bring the reminder to Needs you"),
+      ).toContain("Couldn't mark the reminder due"),
     );
 
     isDiskGone = false;
@@ -444,9 +443,11 @@ describe('reminders that land in needs you', () => {
     });
     const navigate = vi.spyOn(useAppStore.getState(), 'navigate');
 
-    render(<ReminderNeedsYouCards reminders={[reminder]} />);
-    screen.getByText('Settle the duplicate credit');
-    screen.getByRole('button', { name: 'Open CI is green on #412, reminder' }).click();
+    await runObjectAction({
+      target: reminderTarget({ reminder }),
+      actionId: 'reminder.open',
+      env: envOf(),
+    });
 
     await vi.waitFor(() => expect(navigate).toHaveBeenCalledTimes(1));
     expect(navigate.mock.calls[0]?.[0].to).toMatchObject({
@@ -456,7 +457,7 @@ describe('reminders that land in needs you', () => {
     });
   });
 
-  it('falls back to plain text and opens Your list when the target is gone', async () => {
+  it('opens the note under the pen when the target is gone', async () => {
     const reminder = await add({
       text: 'Read the ledger-core plan',
       trigger: 'agent_done',
@@ -464,12 +465,14 @@ describe('reminders that land in needs you', () => {
       target: { kind: 'session', id: 'session-gone' },
     });
 
-    render(<ReminderNeedsYouCards reminders={[reminder]} />);
-    expect(document.querySelector('[data-slot="card-context"]')).toBeNull();
-    screen.getByRole('button', { name: 'Open Read the ledger-core plan, reminder' }).click();
+    await runObjectAction({
+      target: reminderTarget({ reminder }),
+      actionId: 'reminder.open',
+      env: envOf(),
+    });
 
     await vi.waitFor(() =>
-      expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'yourList' }),
+      expect(useAppStore.getState().notesPanel).toEqual({ isOpen: true, entryId: reminder.id }),
     );
   });
 
@@ -492,7 +495,7 @@ describe('reminders that land in needs you', () => {
 });
 
 describe('reminders of every workspace', () => {
-  it('brings a reminder of workspace B to Needs you while only workspace A has a window', async () => {
+  it('brings a due reminder of workspace B while only workspace A has a window', async () => {
     const other = nextWorkspaceId();
     await insertWorkspace({
       db: storySqlite(),

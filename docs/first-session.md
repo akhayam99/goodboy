@@ -4,14 +4,14 @@ Go from install to a merged pull request in one session. The steps use Harborlin
 
 ### 1. Install and open a folder
 
-[Install Goodboy](../README.md#install) and open it. Setup first checks the agents on your computer, and one signed-in agent is enough. On the Workspace step, drop the payments-api folder or press **Choose folder** (⌘O), then press **Create**. Nothing is saved before **Create**.
+[Install Goodboy](../README.md#install) and open it. One page finds the agents on your computer, and one signed-in agent is enough. It lists the repositories in your folders for code: press **Use Harborline**. If yours isn't there, drop its folder on the page or press **Choose a folder** (⌘O).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-light.webp" alt="The Workspace step of setup: a drop area for a folder, ~/Code and ~/Documents, Clone it, Start from scratch and Choose folder">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-workspace-light.webp" alt="The first launch asks where to work: Harborline is marked, with Acme web and Cascadia below, and the button Use Harborline">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.5</sub>
 
 ### 2. Write the ask
 
@@ -19,14 +19,14 @@ Press ⌘N. On the New session page, write the goal in your own words, such as "
 
 ### 3. Watch it on the board
 
-The Board shows every session in five lanes: **Open**, **Running**, **In review**, **Done** and **Archive**. Your session sits in the lane that matches what is happening in it. When an agent needs an answer or an OK, the card turns yellow, moves to the top of **Running** and says why. Press ⌥⌘↓ to jump to the next session that needs you.
+The Board shows every session in four lanes: **Open**, **Running**, **In review** and **Done**, which also holds the **Archive** row. Your session sits in the lane that matches what is happening in it. When an agent needs an answer or an OK, the card turns yellow, moves to the top of **Running** and says why. Press ⌥⌘↓ to jump to the next session that needs you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in five lanes: Open, Running with two sessions waiting on a question, In review, Done and Archive">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in four lanes: Open, Running with two sessions waiting on a question, In review and Done with the Archive row">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### 4. Review in place
 
@@ -34,21 +34,21 @@ When the work is ready, Next in the session offers **Open a pull request for hl/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Review tab of the Branch page for pull request 318 with its comments grouped by state">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Comments tab of pull request #318, 8 open and 1 resolved, grouped as Needs you, Working and Done, each with its state">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### 5. Merge from the session
 
-Press **Push** in the Branch header. A short confirm counts the fixes, replies and threads it will send, and one **Push** sends them. The merge box on **Conversation** says what still holds the merge, such as **Blocked by a failing check**. When nothing blocks it, press **Merge** in the same header. Next then offers to remove the payments-api worktree.
+Press **Push** in the Branch header. A short confirm counts the fixes, replies and threads it will send, and one **Push** sends them. The merge box on **Pull request** says what still holds the merge, such as **Blocked by a failing check**. When nothing blocks it, press **Merge** in the same header. Next then offers to remove the payments-api worktree.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The Branch header with Push, and a confirm that counts the fixes and replies to send">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The question before a push: 2 commits, 1 fix, 1 reply and 1 resolved thread, Cancel and Push, next to the comment the fix answers">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Next
 

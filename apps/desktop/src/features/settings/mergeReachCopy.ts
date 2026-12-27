@@ -6,16 +6,20 @@ type ReachCopy = Readonly<{
 }>;
 
 export const MERGE_REACH_COPY = {
+  ask: {
+    label: 'Ask in the chat',
+    hint: 'When your goal or workflow asks for a merge.',
+  },
   goal: {
-    label: 'When the goal or the workflow says so',
-    hint: 'A run merges only when your goal or its workflow asks in words.',
+    label: 'When the goal says so',
+    hint: 'The Lead reads your goal or its workflow and decides.',
   },
   never: {
-    label: 'Never merge',
+    label: 'Never',
     hint: "Even a goal that asks can't merge a pull request.",
   },
   green: {
-    label: 'Merge when green',
-    hint: 'GitHub auto merge, for each pull request a run opens.',
+    label: 'When checks pass',
+    hint: 'On GitHub only, for each pull request a run opens.',
   },
 } as const satisfies Readonly<Record<MergeReach, ReachCopy>>;

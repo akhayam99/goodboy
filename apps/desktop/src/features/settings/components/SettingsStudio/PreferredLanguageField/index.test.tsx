@@ -91,7 +91,7 @@ const mount = ({ workspaceId }: { readonly workspaceId: WorkspaceId }) =>
     </ToastProvider>,
   );
 
-const picker = () => screen.getByRole('combobox', { name: 'Preferred language' });
+const picker = () => screen.getByRole('combobox', { name: 'Language' });
 
 const choose = (name: string) => {
   fireEvent.click(picker());

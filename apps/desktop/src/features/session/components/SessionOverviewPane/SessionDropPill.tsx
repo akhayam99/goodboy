@@ -13,7 +13,7 @@ export const SessionDropPill = () => {
       data-task-drop="session"
       aria-label="Drop to put on the session"
       className={cn(
-        'shrink-0 rounded-md text-meta',
+        'shrink-0 self-start rounded-md text-meta',
         chipClasses({ tone: 'neutral', kind: 'reference' }),
         dropState === 'over' && 'bg-selected',
       )}

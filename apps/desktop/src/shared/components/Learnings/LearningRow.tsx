@@ -1,6 +1,7 @@
 import { ArrowUpRight, Eye, Undo2, X } from '@goodboy/ui/icons';
 import { Button, Chip, ICON_SIZE, cn } from '@goodboy/ui';
 import type { SessionContextItem } from '@goodboy/types';
+import { formatAge } from '../../utils/time/formatAge';
 import { learningOriginLine, learningSourceLine } from './learningCopy';
 
 type Props = {
@@ -47,7 +48,9 @@ export const LearningRow = ({
     );
   }
   const isWorkspace = placement === 'workspace';
-  const meta = isWorkspace ? learningOriginLine({ item, now }) : learningSourceLine({ item, now });
+  const age = formatAge({ from: item.createdAt, now });
+  const source = isOpen ? learningSourceLine({ item, now }) : age;
+  const meta = isWorkspace ? learningOriginLine({ item, now }) : source;
   return (
     <div
       className={cn(
@@ -61,19 +64,13 @@ export const LearningRow = ({
         onClick={onToggle}
         className={cn(
           'flex w-full min-w-0 text-left',
-          isWorkspace && !isOpen ? 'items-baseline gap-default' : 'flex-col items-start gap-1',
+          isOpen ? 'flex-col items-start gap-1' : 'items-baseline gap-default',
         )}
       >
         {!isWorkspace && item.topic !== null ? (
-          <Chip tone="neutral" kind="state" label={item.topic} />
+          <span className={cn(META, 'shrink-0', !isOpen && 'w-24 truncate')}>{item.topic}</span>
         ) : null}
-        <span
-          className={cn(
-            'min-w-0 text-meta text-foreground',
-            isWorkspace && 'flex-1',
-            !isOpen && (isWorkspace ? 'truncate' : 'line-clamp-2'),
-          )}
-        >
+        <span className={cn('min-w-0 text-meta text-foreground', !isOpen && 'flex-1 truncate')}>
           {item.title}
         </span>
         <span className={cn(META, 'shrink-0')}>{meta}</span>

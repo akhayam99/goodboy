@@ -26,7 +26,6 @@ import { overlapGroupOf } from '../../overlap/overlapGroupOf';
 import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
 import { MOUNT_CLOSE_ACTION } from './mountCloseAction';
 import { MOUNT_CLOSE_KEEP_FOLDER_ACTION } from './mountCloseKeepFolderAction';
-import { withSubmenus } from '../withSubmenus';
 import { mountCleanupBlockers } from '../../../store/slices/mount-cleanup/cleanupPolicy';
 import {
   mountRequestOf,
@@ -68,6 +67,8 @@ export const mountEventName = ({
   readonly mountId: MountId;
 }): string => `${name}:${mountId}`;
 
+const REMOVE_FROM_SESSION = NAMES.removeFromSession;
+
 const isOpen = ({ facts }: FactsOnly): boolean => !facts.isClosed && facts.worktreePath !== null;
 
 const openRequestOf = ({
@@ -93,10 +94,6 @@ const statusParams = ({ facts }: FactsOnly) => ({
 
 const REFERENCE_EDITORS = new Set(['code', 'cursor']);
 
-const MOUNT_OPEN_IDS = ['mount.openInEditor', 'mount.openTerminal', 'mount.openInTerminalApp'];
-
-const MOUNT_COPY_IDS = ['mount.copyBranch', 'mount.copyPath'];
-
 const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   MOUNT_OVERLAP_CARD_ACTION,
   {
@@ -104,7 +101,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: ({ facts }) => `Open ${facts.requestLabel ?? 'the pull request'}`,
     shortLabel: ({ facts }) => facts.requestLabel ?? 'Pull request',
     icon: CONCEPT_ICONS.pr,
-    group: 'open',
+    group: 'next',
     shortcut: 'lens.pr',
     when: ({ facts }) => facts.pr !== null && !facts.isClosed,
     slot: () => 'inline',
@@ -128,6 +125,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     readingSlot: 'inline',
     ...VERBS.openInChanges,
     group: 'open',
+    placement: 'palette',
     shortcut: 'lens.files',
     when: ({ facts }) => isOpen({ facts }) && (facts.ahead > 0 || facts.dirty > 0),
     slot: () => 'inline',
@@ -139,10 +137,11 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.openReview',
-    label: `Open ${NAMES.review}`,
+    label: `Open ${NAMES.comments}`,
     shortLabel: ({ facts }) => `${facts.comments} to resolve`,
     icon: CONCEPT_ICONS.review,
     group: 'open',
+    placement: 'palette',
     shortcut: 'lens.review',
     when: ({ facts }) => facts.comments > 0 && !facts.isClosed,
     slot: () => 'inline',
@@ -162,6 +161,17 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     },
   },
   {
+    id: 'mount.openInEditor',
+    label: 'Open in editor',
+    icon: CONCEPT_ICONS.editor,
+    group: 'open',
+    when: isOpen,
+    choices: ({ facts }) =>
+      facts.editors.map((editor) => ({ id: editor.binary, label: editor.label, isCurrent: false })),
+    run: ({ facts, choice }) =>
+      openFolderAction({ path: facts.worktreePath, sessionId: facts.sessionId, editor: choice }),
+  },
+  {
     id: 'mount.openTerminal',
     ...VERBS.openInTerminal,
     group: 'open',
@@ -174,20 +184,10 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     },
   },
   {
-    id: 'mount.openInEditor',
-    label: 'Open in editor',
-    icon: CONCEPT_ICONS.editor,
-    group: 'open',
-    when: isOpen,
-    choices: ({ facts }) =>
-      facts.editors.map((editor) => ({ id: editor.binary, label: editor.label, isCurrent: false })),
-    run: ({ facts, choice }) =>
-      openFolderAction({ path: facts.worktreePath, sessionId: facts.sessionId, editor: choice }),
-  },
-  {
     id: 'mount.openInTerminalApp',
     ...VERBS.openInExternalTerminal,
     group: 'open',
+    placement: 'palette',
     when: isOpen,
     run: async ({ facts, env }) => {
       if (facts.worktreePath === null) {
@@ -201,6 +201,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: 'Run a script',
     icon: CONCEPT_ICONS.scripts,
     group: 'open',
+    placement: 'palette',
     when: isOpen,
     run: ({ facts }) => {
       if (facts.worktreePath !== null) {
@@ -217,6 +218,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: ({ facts }) => `Rebase on ${facts.baseBranch}`,
     icon: GitBranch,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) =>
       isOpen({ facts }) &&
       facts.behind > 0 &&
@@ -236,11 +238,14 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
         ...statusParams({ facts }),
       }),
   },
-  pushAction({
-    id: 'mount.push',
-    slot: ({ facts }) =>
-      facts.pr !== null && facts.behind === 0 && !facts.isDiverged ? 'inline' : 'menu',
-  }),
+  {
+    ...pushAction({
+      id: 'mount.push',
+      slot: ({ facts }) =>
+        facts.pr !== null && facts.behind === 0 && !facts.isDiverged ? 'inline' : 'menu',
+    }),
+    placement: 'palette',
+  },
   {
     id: 'mount.createPullRequest',
     readNeeds: ['git', 'host'],
@@ -248,6 +253,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: ({ facts }) => (facts.createProvider === 'gitlab' ? 'Create MR' : 'Create PR'),
     icon: GitPullRequestCreate,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) =>
       isOpen({ facts }) &&
       facts.pr === null &&
@@ -293,6 +299,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     shortLabel: ({ facts }) => (facts.hasLead === true ? NAMES.sendToLead : NAMES.startNewLead),
     icon: CONCEPT_ICONS.auto,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => isOpen({ facts }) && isAsking({ facts }),
     blockedReason: ({ facts }) => facts.autoBlockedReason,
     slot: () => 'notice',
@@ -318,6 +325,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: 'Abort rebase',
     icon: Undo2,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => isAsking({ facts }),
     slot: () => 'notice',
     pendingLabel: () => 'Aborting…',
@@ -330,6 +338,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: NAMES.editCommits,
     icon: History,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => isOpen({ facts }) && facts.ahead > 0 && facts.pr !== 'merged',
     blockedReason: ({ facts }) => {
       if (facts.isRebasing) {
@@ -342,9 +351,10 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   {
     id: 'mount.putTaskOnBranch',
     slot: () => 'chip',
-    label: 'Link work to this branch',
+    label: 'Link a task to this branch',
     icon: ListPlus,
     group: 'act',
+    placement: 'palette',
     when: ({ facts }) => facts.branch !== '' && !facts.isClosed,
     run: ({ facts }) => {
       dispatchAfterNavigation({
@@ -356,7 +366,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     id: 'mount.reopen',
     label: 'Reopen',
     icon: RotateCcw,
-    group: 'act',
+    group: 'next',
     when: ({ facts }) =>
       facts.isClosed &&
       (!facts.isBranchGone ||
@@ -374,12 +384,12 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.restoreBranch',
-    label: 'Restore branch',
+    label: 'Reopen branch',
     icon: RotateCcw,
-    group: 'act',
+    group: 'next',
     when: ({ facts }) => facts.canRestoreBranch,
     slot: () => 'inline',
-    pendingLabel: () => 'Restoring…',
+    pendingLabel: () => 'Reopening…',
     run: async ({ facts, env }) => {
       await env
         .getState()
@@ -406,20 +416,12 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   MOUNT_CLOSE_KEEP_FOLDER_ACTION,
   {
     id: 'mount.forget',
-    label: NAMES.unmount,
+    label: REMOVE_FROM_SESSION,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
-    when: ({ facts }) => facts.isClosed,
+    when: ({ facts }) => facts.isClosed && !facts.isBranchGone,
     blockedReason: ({ facts }) => facts.blockers[0] ?? null,
-    confirm: ({ facts }) => ({
-      title: `Unmount ${facts.label}?`,
-      description:
-        facts.keptPath === null
-          ? 'The branch and any pull request stay.'
-          : `The branch and any pull request stay, and its files stay on disk at ${facts.keptPath}.`,
-      confirmLabel: NAMES.unmount,
-      role: 'alert',
-    }),
+    isUndoable: true,
     run: async ({ facts, env }) => {
       const { removed } = await env
         .getState()
@@ -430,20 +432,21 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   {
     id: 'mount.removeGone',
     pendingLabel: () => 'Removing…',
-    label: NAMES.unmount,
+    label: REMOVE_FROM_SESSION,
     icon: CONCEPT_ICONS.delete,
     group: 'danger',
     when: ({ facts }) => facts.isBranchGone,
     blockedReason: ({ facts }) => facts.blockers[0] ?? null,
-    confirm: ({ facts }) => ({
-      title: `Unmount ${facts.label}?`,
-      description:
-        facts.keptPath === null
-          ? 'The branch is already deleted. This only clears the row from the session.'
-          : 'The branch is already deleted. Its kept folder is removed too, unless it holds uncommitted work.',
-      confirmLabel: NAMES.unmount,
-      role: 'danger',
-    }),
+    isUndoable: true,
+    confirm: ({ facts }) =>
+      facts.keptPath === null
+        ? null
+        : {
+            title: `Remove ${facts.label} from the session?`,
+            description: "The kept folder goes too, and Undo can't bring it back.",
+            confirmLabel: REMOVE_FROM_SESSION,
+            role: 'danger',
+          },
     run: async ({ facts, env }) => {
       const result = await env
         .getState()
@@ -464,6 +467,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     label: 'Browse files',
     icon: CONCEPT_ICONS.explore,
     group: 'open',
+    placement: 'palette',
     shortcut: 'lens.explore',
     when: isOpen,
     run: ({ facts, env }) => {
@@ -573,5 +577,5 @@ export const MOUNT_KIND: ObjectKindDefinition<MountActionTarget, MountFacts> = {
       remoteKind: target.remoteKind,
     }),
   readOf: ({ facts }) => facts.reads ?? ALL_READ,
-  actions: withSubmenus({ definitions: MOUNT_ACTIONS, open: MOUNT_OPEN_IDS, copy: MOUNT_COPY_IDS }),
+  actions: MOUNT_ACTIONS,
 };

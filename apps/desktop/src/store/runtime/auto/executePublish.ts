@@ -1,15 +1,21 @@
 import type { ResultPublish } from '@goodboy/core/auto';
 import { HOOK_FAILED_TITLE, isPrePushHookFailureOf } from '@goodboy/core/auto/publish';
+import type { AutoDelegation } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { placeOfDelegation } from './asks/mergeHold/placeOfDelegation';
+import { withMergeHeld } from './asks/mergeHold/withMergeHeld';
 import type { AutoPorts, PushBranchOutcome } from './ports';
+import { onlineShaOf } from './settledPush/onlineShaOf';
+import type { AgentVerbContext } from './verbContext';
 
 export type ExecutePublishParams = Readonly<{
-  ports: AutoPorts;
   sessionId: SessionId;
   mountId: string;
   worktreePath: string;
   record: ResultPublish;
+  ctx: AgentVerbContext;
+  delegation: AutoDelegation;
 }>;
 
 type FailedParams = {
@@ -40,7 +46,8 @@ const pushed = ({ record }: PushedParams): ResultPublish => ({
   tries: record.tries + 1,
 });
 
-type PushParams = ExecutePublishParams & {
+type PushParams = Omit<ExecutePublishParams, 'ctx' | 'delegation'> & {
+  readonly ports: AutoPorts;
   readonly branch: string;
   readonly sha: string;
 };
@@ -69,39 +76,18 @@ const pushOf = async ({
   }
 };
 
-type OnlineParams = {
-  readonly ports: AutoPorts;
-  readonly worktreePath: string;
-  readonly branch: string;
-};
-
-const onlineShaOf = async ({
+const pushChecked = async ({
   ports,
   worktreePath,
+  record,
   branch,
-}: OnlineParams): Promise<string | null> => {
-  try {
-    const read = await ports.readRemoteHead({ worktreePath, branch });
-    return read.kind === 'sha' ? read.sha : null;
-  } catch {
-    return null;
-  }
-};
-
-export const executePublish = async (params: ExecutePublishParams): Promise<ResultPublish> => {
-  const { ports, worktreePath, record } = params;
-  const { branch, sha } = record;
-  if (branch === null || sha === null) {
-    return failed({
-      record,
-      message: 'the branch or the checked commit is unknown',
-      isRetryable: false,
-    });
-  }
+  sha,
+  ...rest
+}: PushParams): Promise<ResultPublish> => {
   if ((await onlineShaOf({ ports, worktreePath, branch })) === sha) {
     return pushed({ record });
   }
-  const outcome = await pushOf({ ...params, branch, sha });
+  const outcome = await pushOf({ ...rest, ports, worktreePath, record, branch, sha });
   if (outcome.kind === 'pushed') {
     return pushed({ record });
   }
@@ -119,4 +105,35 @@ export const executePublish = async (params: ExecutePublishParams): Promise<Resu
     });
   }
   return failed({ record, message: outcome.message, isRetryable: true });
+};
+
+export const executePublish = async ({
+  ctx,
+  delegation,
+  sessionId,
+  mountId,
+  worktreePath,
+  record,
+}: ExecutePublishParams): Promise<ResultPublish> => {
+  const { ports } = ctx;
+  const { branch, sha } = record;
+  if (branch === null || sha === null) {
+    return failed({
+      record,
+      message: 'the branch or the checked commit is unknown',
+      isRetryable: false,
+    });
+  }
+  return withMergeHeld({
+    ctx,
+    place: { ...placeOfDelegation({ delegation, sessionId, mountId }), worktreePath, branch },
+    sha,
+    push: () => pushChecked({ ports, sessionId, mountId, worktreePath, record, branch, sha }),
+    isOnline: ({ outcome }) => outcome.state === 'pushed',
+    refused: async ({ reason }) => {
+      const isOnline = (await onlineShaOf({ ports, worktreePath, branch })) === sha;
+      const lead = isOnline ? 'This commit is already online.' : 'Nothing was pushed.';
+      return failed({ record, message: `${lead} ${reason}`, isRetryable: true });
+    },
+  });
 };

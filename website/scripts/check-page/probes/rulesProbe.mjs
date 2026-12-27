@@ -7,20 +7,7 @@ import {
 import { SHOWN_HELPER } from './shownHelper.mjs';
 
 const EDGE_TOLERANCE_PX = 1;
-const MIN_ROW_TITLE_PX = 120;
 const REPEAT_IGNORE = ['goodboy', 'task', 'tasks', 'your', 'with', 'that', 'this', 'from'];
-const ROW_PARTS = [
-  '.gkOrdinal',
-  '.gkRowKind',
-  '.gkRowTitle',
-  '.gkAnswering',
-  '.gkStateLine',
-  '.gkRouting',
-  '.gkMetaTime',
-  '.gkMetaCost',
-  '.gkMetaCostRange',
-  '.gkActionColumn',
-];
 
 export const buildRulesProbe = ({ clusterIds }) => `(() => {
   ${SHOWN_HELPER}
@@ -58,13 +45,16 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
   });
   return {
     ids: [...document.querySelectorAll('[id]')].map((node) => node.id),
-    sectionHeights: sections.map((node) => ({ name: describe(node), height: Math.round(node.getBoundingClientRect().height) })),
+    sectionHeights: sections.flatMap((node) => {
+      const parts = [...node.querySelectorAll('article')].filter(isShown);
+      return parts.length === 0 ? [node] : parts;
+    }).map((node) => ({ name: describe(node), height: Math.round(node.getBoundingClientRect().height) })),
     clusterHeights: shown('main section[id]')
       .filter((node) => clusterIds.includes(node.id))
       .map((node) => ({ name: node.id, height: Math.round(node.getBoundingClientRect().height) })),
     rasters: [...document.querySelectorAll('main img, main picture')]
-      .filter((node) => node.closest('.capture') === null)
       .filter((node) => node.tagName === 'PICTURE' || !isSvgSource(node))
+      .filter((node) => node.closest('.shot, .land') === null)
       .map((node) => describe(node) + ' ' + (node.getAttribute('src') ?? '')),
     heroMock: heroBox === null ? null : {
       top: heroBox.top + window.scrollY,
@@ -89,42 +79,10 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
         ? [describe(section) + ' heading starts at ' + left.toFixed(1) + ', the shell edge is ' + edge.toFixed(1)]
         : [];
     }),
-    cardEdges: shown('.cardRowItem').flatMap((item) => {
-      const left = item.getBoundingClientRect().left;
-      return ['.cardRowTitle', '.cardRowCaption'].flatMap((selector) => {
-        const part = item.querySelector(selector);
-        if (part === null) {
-          return [describe(item) + ' has no ' + selector];
-        }
-        const partLeft = part.getBoundingClientRect().left;
-        return Math.abs(partLeft - left) > ${EDGE_TOLERANCE_PX}
-          ? [selector + ' starts at ' + partLeft.toFixed(1) + ', its card starts at ' + left.toFixed(1)]
-          : [];
-      });
-    }),
     alsoLines: shown('.ftAlso').map((node) => ({
       name: node.textContent.slice(0, 24),
       lines: Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight)),
     })),
-    rowCollisions: shown('.gkRunAppRow').flatMap((row) => {
-      const parts = ${JSON.stringify(ROW_PARTS)}
-        .flatMap((selector) => [...row.querySelectorAll(selector)].map((node) => ({ selector, box: node.getBoundingClientRect(), natural: node.scrollWidth })))
-        .filter(({ box }) => box.width > 4 && box.height > 4);
-      const rowBox = row.getBoundingClientRect();
-      const problems = parts.flatMap((part, index) =>
-        parts.slice(index + 1)
-          .filter((other) => overlaps(part.box, other.box, 1))
-          .map((other) => part.selector + ' overlaps ' + other.selector),
-      );
-      const title = parts.find((part) => part.selector === '.gkRowTitle');
-      if (title !== undefined && row.closest('.gkRunStacked') === null && title.box.width < Math.min(${MIN_ROW_TITLE_PX}, title.natural) - 1) {
-        problems.push('title is ' + Math.round(title.box.width) + ' px wide in a ' + Math.round(rowBox.width) + ' px row');
-      }
-      parts
-        .filter(({ box }) => box.right > rowBox.right + 1)
-        .forEach((part) => problems.push(part.selector + ' leaves the row'));
-      return problems.map((problem) => problem + ' at row ' + Math.round(rowBox.top + window.scrollY));
-    }),
     seeMoreLinks: [...document.querySelectorAll('[data-see-more]')].map((node) => node.getAttribute('href')),
     guideLinks: [...document.querySelectorAll('a[href]')]
       .filter((node) => node.getAttribute('href').startsWith(${JSON.stringify(FEATURE_GUIDE_URL)}) || node.getAttribute('href').startsWith(${JSON.stringify(FEATURE_DOCS_URL)}) || node.getAttribute('href').startsWith(${JSON.stringify(SITE_DOCS_PREFIX)}))

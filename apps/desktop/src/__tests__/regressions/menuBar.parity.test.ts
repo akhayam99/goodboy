@@ -169,7 +169,7 @@ describe('the macOS menu bar is a view of the shortcut registry', () => {
     expect(row?.label).toBe('Close the panel');
   });
 
-  it('lists the Go menu destinations in the destination list order', () => {
+  it('lists the Go menu destinations in the destination list order, the column first', () => {
     const block = /const GO_ROWS: &\[Row\] = &\[([\s\S]*?)\n\];/.exec(source)?.[1] ?? '';
     const goIds = [...block.matchAll(/\bcommand\(\s*"([^"]+)"/g)].map(([, id = '']) => id);
     const paged = DESTINATIONS.filter(

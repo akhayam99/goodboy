@@ -104,3 +104,26 @@ describe('an item in MenuList', () => {
     ).toContain('line-clamp-3');
   });
 });
+
+describe('a row that deletes or removes', () => {
+  it.each(['Remove anyway', 'Remove', 'Delete…', 'Deleting…', 'Discard review', 'Drop commit'])(
+    'has the danger color with no flag of its own: %s',
+    (label) => {
+      render(
+        <MenuList
+          label="Worktree"
+          entries={[
+            { kind: 'item', key: 'open', label: 'Open removed files', onSelect: vi.fn() },
+            { kind: 'item', key: 'destroy', label, onSelect: vi.fn() },
+          ]}
+          onClose={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByRole('menuitem', { name: label }).className).toContain('text-danger');
+      expect(screen.getByRole('menuitem', { name: 'Open removed files' }).className).not.toContain(
+        'text-danger',
+      );
+    },
+  );
+});

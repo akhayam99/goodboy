@@ -233,7 +233,7 @@ window's `continueChild`).
   (`isPermissionAnswer`). When the child is still finishing its turn,
   `routeAutoChildTurn` waits for that turn to settle (`waitTurnSettledFor`, which
   only sees turns of its own window) and asks the port again once with `isBusy`
-  false, so the main window's `continueChild` waits for the delegation to settle
+  false, so `continueChild` waits for the delegation to settle
   in the database. The answer lands without a toast, from any window. If the child is
   still busy after that, the ask stays and one error says so, and the same
   button works again.

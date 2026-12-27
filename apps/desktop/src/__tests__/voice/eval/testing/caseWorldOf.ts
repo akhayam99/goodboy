@@ -24,6 +24,7 @@ import type { EvalCase } from '../voiceEvalTypes';
 import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
 import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
+import { homeWorld } from './worlds/homeWorld';
 import { mountWorld } from './worlds/mountWorld';
 import { nextMoveWorld } from './worlds/nextMoveWorld';
 import { reviewWorld } from './worlds/reviewWorld';
@@ -39,6 +40,7 @@ type Params = {
 };
 
 const BUILDERS: ReadonlyArray<WorldBuilder> = [
+  homeWorld,
   nextMoveWorld,
   reviewWorld,
   mountWorld,
@@ -48,7 +50,12 @@ const BUILDERS: ReadonlyArray<WorldBuilder> = [
 
 const NOTHING: CaseWorld = { state: {}, invoke: {}, warm: async () => undefined };
 
-const reminderOf = ({ workspaceId }: { readonly workspaceId: WorkspaceId }): ReminderEntry => ({
+type ReminderWorldParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly repeatRule: string | null;
+};
+
+const reminderOf = ({ workspaceId, repeatRule }: ReminderWorldParams): ReminderEntry => ({
   id: brandId<ReminderId>({ value: 'reminder-harborline' }),
   workspaceId,
   kind: 'reminder',
@@ -62,6 +69,7 @@ const reminderOf = ({ workspaceId }: { readonly workspaceId: WorkspaceId }): Rem
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule,
   createdAt: Date.UTC(2026, 11, 15, 9, 0),
 });
 
@@ -98,7 +106,14 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
   ) {
     return {
       ...NOTHING,
-      state: { captureEntries: [reminderOf({ workspaceId: fx.workspace.id })] },
+      state: {
+        captureEntries: [
+          reminderOf({
+            workspaceId: fx.workspace.id,
+            repeatRule: commandId === 'captureLine.stopRepeat' ? 'week:0@540' : null,
+          }),
+        ],
+      },
     };
   }
   if (commandId === 'dock.close' && commandIds.includes('browser.open')) {

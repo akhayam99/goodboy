@@ -7,7 +7,10 @@ import {
   reviewCommentToneKeyOf,
   reviewCommentWord,
 } from '../../resolve/reviewCommentState';
-import { FIX_GROUP_OF_STATE, type NoteFixGroup, type WaitingResult } from './noteFixes';
+import type { ThreadWork, WaitingResult } from '../components/DiffView/types';
+import { FIX_GROUP_OF_STATE, type NoteFixGroup } from './noteFixes';
+import { threadWorkOf } from './threadWorkOf';
+import { waitingOf } from './waitingOf';
 
 export type HostThreadStatus = {
   readonly label: string;
@@ -15,6 +18,7 @@ export type HostThreadStatus = {
   readonly isDone: boolean;
   readonly hasResult: boolean;
   readonly waiting: WaitingResult | null;
+  readonly work: ThreadWork | null;
 };
 
 type Params = {
@@ -31,6 +35,7 @@ const RESOLVED: HostThreadStatus = {
   isDone: true,
   hasResult: false,
   waiting: null,
+  work: null,
 };
 
 const OUTDATED: HostThreadStatus = {
@@ -39,14 +44,16 @@ const OUTDATED: HostThreadStatus = {
   isDone: false,
   hasResult: false,
   waiting: null,
+  work: null,
 };
 
 const OPEN: HostThreadStatus = {
-  label: 'Open',
+  label: '',
   tone: 'neutral',
   isDone: false,
   hasResult: false,
   waiting: null,
+  work: null,
 };
 
 export const hostThreadStatusOf = ({ row, isResolved, isOutdated }: Params): HostThreadStatus => {
@@ -61,8 +68,8 @@ export const hostThreadStatusOf = ({ row, isResolved, isOutdated }: Params): Hos
       tone: REVIEW_COMMENT_TONE[reviewCommentToneKeyOf({ state, row })],
       isDone: group === 'done',
       hasResult: RESULT_GROUPS.has(group) || state === 'accepted',
-      waiting:
-        group === 'ready' ? (commentOutcomeOfRow({ row }) === 'answer' ? 'answer' : 'fix') : null,
+      waiting: waitingOf({ group, outcome: commentOutcomeOfRow({ row }) }),
+      work: threadWorkOf({ row, state }),
     };
   }
   return isOutdated ? OUTDATED : OPEN;

@@ -49,6 +49,8 @@ export type VoiceCommand<A> = {
   readonly restoredText?: string;
   readonly keptNoun?: string;
   readonly canRunWhenSaid?: boolean;
+  readonly isHeldKeyOnly?: boolean;
+  readonly canRunAfterOutsideText?: boolean;
   readonly pre: (params: CommandReadParams<A>) => Blocked | null;
   readonly movesTo?: (params: CommandReadParams<A>) => CommandId | null;
   readonly isLeaving?: (params: CommandReadParams<A>) => boolean;

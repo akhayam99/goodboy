@@ -61,7 +61,10 @@ const sentContent = (): string => String(sendTurn.mock.calls[0]?.[0]?.content ??
 
 beforeEach(async () => {
   await resetStoryStore();
-  sendTurn = vi.fn<State['sendTurn']>(async () => ({ blockedOverBudget: false }));
+  sendTurn = vi.fn<State['sendTurn']>(async ({ onStarted }) => {
+    onStarted?.();
+    return { blockedOverBudget: false };
+  });
   useAppStore.setState({
     sendTurn,
     sessionAnsweredQuestions: { [SESSION_ID]: [answeredBy('agent')] },
@@ -91,6 +94,12 @@ describe('Answer differently', () => {
     expect(await answerDifferently('Jest')).toBe('failed');
     expect(await answerDifferently('Jest')).toBe('sent');
     expect(sendTurn).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not call it sent when the turn ends before it starts', async () => {
+    sendTurn.mockResolvedValueOnce({ blockedOverBudget: false });
+
+    expect(await answerDifferently('Jest')).toBe('failed');
   });
 
   it('refuses a question you answered yourself, or an empty answer', async () => {

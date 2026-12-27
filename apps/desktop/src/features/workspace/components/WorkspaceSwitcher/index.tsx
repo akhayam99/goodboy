@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Plus } from '@goodboy/ui/icons';
-import { Button, Divider, EmptyState, ICON_SIZE, Kbd, PopoverPin, SearchField } from '@goodboy/ui';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
+import { EmptyLine, useEscapeLayer } from '@goodboy/ui';
 import type { Workspace, WorkspaceId } from '@goodboy/types';
 import {
   useAppStore,
@@ -8,24 +7,22 @@ import {
   useDisconnectedWorkspaces,
   useWorkspaces,
 } from '../../../../store';
-import { filterWorkspaces, sortWorkspacesByRecent } from '../../recent';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import { WORKSPACE_DIGIT_IDS, shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { CurrentWorkspaceRow } from './CurrentWorkspaceRow';
-import { OtherWorkspaceRow } from './OtherWorkspaceRow';
-import { DisconnectedWorkspaceRow } from './DisconnectedWorkspaceRow';
-import { useAddFolderHere } from './useAddFolderHere';
-import { WorkspaceOpenConfirm } from './WorkspaceOpenConfirm';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
-import { NAMES } from '../../../../shared/utils/names';
-import { openNewWorkspace } from '../../openNewWorkspace';
-import { openWorkspacePage } from '../../openWorkspacePage';
-
-const SEARCH_WORKSPACES = NAMES.searchWorkspaces;
+import { WORKSPACE_DIGIT_IDS } from '../../../../shared/keyboard/registry';
+import { filterWorkspaces, sortWorkspacesByRecent } from '../../recent';
+import { CurrentWorkspaceRow } from './CurrentWorkspaceRow';
+import { DisconnectedWorkspaceRow } from './DisconnectedWorkspaceRow';
+import { OtherWorkspaceRow } from './OtherWorkspaceRow';
+import { SwitcherSearch, type SwitcherQuery } from './SwitcherSearch';
+import { SwitcherFoot } from './SwitcherFoot';
+import { SWITCHER_NEW_ID, SWITCHER_SETTINGS_ID } from './switcherActionIds';
+import { switcherStatusOf } from './switcherStatusOf';
+import { useSwitcherFocus } from './useSwitcherFocus';
+import { WorkspaceOpenConfirm } from './WorkspaceOpenConfirm';
 
 type Props = {
   readonly onClose: () => void;
-  readonly sections?: ReactNode;
 };
 
 type PendingConfirm = {
@@ -34,199 +31,217 @@ type PendingConfirm = {
   readonly running: number;
 };
 
-type LeaveParams = {
-  readonly action: () => void;
+type WorkspaceParams = {
+  readonly workspace: Workspace;
 };
 
-export const WorkspaceSwitcher = ({ onClose, sections = null }: Props) => {
+type KeyParams = {
+  readonly event: KeyboardEvent<HTMLElement>;
+};
+
+const FIELD_FROM = 7;
+
+export const WorkspaceSwitcher = ({ onClose }: Props) => {
   const workspaces = useWorkspaces();
   const disconnectedWorkspaces = useDisconnectedWorkspaces();
   const currentWorkspace = useCurrentWorkspace();
-  const projects = useAppStore((s) => s.projects);
-  const openWorkspace = useAppStore((s) => s.openWorkspace);
-  const switchWorkspaceHere = useAppStore((s) => s.switchWorkspaceHere);
-  const reconnectWorkspaceById = useAppStore((s) => s.reconnectWorkspaceById);
-  const loadDisconnectedWorkspaces = useAppStore((s) => s.loadDisconnectedWorkspaces);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const projects = useAppStore((state) => state.projects);
+  const openWorkspace = useAppStore((state) => state.openWorkspace);
+  const switchWorkspaceHere = useAppStore((state) => state.switchWorkspaceHere);
+  const reconnectWorkspaceById = useAppStore((state) => state.reconnectWorkspaceById);
+  const loadDisconnectedWorkspaces = useAppStore((state) => state.loadDisconnectedWorkspaces);
   const [query, setQuery] = useState('');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [isFieldFocused, setIsFieldFocused] = useState(false);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
-  const addFolderHere = useAddFolderHere({ workspace: currentWorkspace });
+  const pressed = usePressed();
 
   useEffect(() => {
-    inputRef.current?.focus();
     void loadDisconnectedWorkspaces();
   }, [loadDisconnectedWorkspaces]);
 
-  const otherWorkspaces = useMemo(
-    () => workspaces.filter((w) => w.id !== currentWorkspace?.id),
-    [workspaces, currentWorkspace],
-  );
-
   const isSearching = query.trim() !== '';
-
-  const filtered = useMemo(
+  const others = useMemo(
     () =>
-      filterWorkspaces({ workspaces: sortWorkspacesByRecent(otherWorkspaces), projects, query }),
-    [otherWorkspaces, projects, query],
+      filterWorkspaces({
+        workspaces: sortWorkspacesByRecent(
+          workspaces.filter((workspace) => workspace.id !== currentWorkspace?.id),
+        ),
+        projects,
+        query,
+      }),
+    [workspaces, currentWorkspace, projects, query],
   );
+  const disconnected = useMemo(
+    () => filterWorkspaces({ workspaces: disconnectedWorkspaces, projects, query }),
+    [disconnectedWorkspaces, projects, query],
+  );
+  const current = isSearching ? null : currentWorkspace;
+  const settingsIds = currentWorkspace === null ? [] : [SWITCHER_SETTINGS_ID];
+  const rowIds = [
+    ...(current === null ? [] : [current.id]),
+    ...others.map((workspace) => workspace.id),
+    ...disconnected.map((workspace) => workspace.id),
+  ];
+  const isFieldKept = workspaces.length + disconnectedWorkspaces.length >= FIELD_FROM;
+  const isFieldShown = isFieldKept || isSearching || isFieldFocused;
+  const { fieldRef, attachField, activeId, setActiveId, focusRow, onNavigationKey } =
+    useSwitcherFocus({
+      ids: [...rowIds, SWITCHER_NEW_ID, ...settingsIds],
+      startId:
+        others[0]?.id ??
+        disconnected[0]?.id ??
+        current?.id ??
+        (isSearching ? null : SWITCHER_NEW_ID),
+      isFieldShown: isFieldKept,
+    });
 
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
-
-  const open = async (workspace: Workspace) => {
-    const result = await openWorkspace({ id: workspace.id, title: workspace.name });
-    if (result.kind === 'needs-confirm') {
-      setPendingConfirm({ id: workspace.id, title: workspace.name, running: result.running });
+  const cancelConfirm = (): void => {
+    if (pendingConfirm === null) {
       return;
     }
-    onClose();
+    setPendingConfirm(null);
+    focusRow({ id: pendingConfirm.id });
+  };
+  useEscapeLayer(cancelConfirm, pendingConfirm !== null);
+
+  const search = ({ query: next }: SwitcherQuery): void => {
+    setQuery(next);
+    setActiveId(null);
   };
 
-  const openNewWindow = async (workspace: Workspace) => {
+  const open = ({ workspace }: WorkspaceParams): void => {
+    void pressed.press({
+      key: workspace.id,
+      task: async () => {
+        const result = await openWorkspace({ id: workspace.id, title: workspace.name });
+        if (result.kind === 'needs-confirm') {
+          setPendingConfirm({ id: workspace.id, title: workspace.name, running: result.running });
+          return;
+        }
+        onClose();
+      },
+    });
+  };
+
+  const openNewWindow = async ({ workspace }: WorkspaceParams): Promise<void> => {
     await openWorkspace({ id: workspace.id, title: workspace.name, target: 'new-window' });
     onClose();
   };
 
-  const cancelConfirm = () => setPendingConfirm(null);
-
-  const leaveFor =
-    ({ action }: LeaveParams) =>
-    () => {
-      onClose();
-      action();
-    };
-
-  const confirmOpenNewWindow = async () => {
-    if (pendingConfirm === null) {
-      return;
-    }
-    await openWorkspace({
-      id: pendingConfirm.id,
-      title: pendingConfirm.title,
-      target: 'new-window',
+  const reconnect = ({ workspace }: WorkspaceParams): void => {
+    void pressed.press({
+      key: workspace.id,
+      task: async () => reconnectWorkspaceById(workspace.id),
     });
-    onClose();
   };
 
-  const confirmStopAndOpenHere = async () => {
-    if (pendingConfirm === null) {
-      return;
-    }
-    await switchWorkspaceHere({ id: pendingConfirm.id, title: pendingConfirm.title });
-    onClose();
-  };
+  const picked = others.find((workspace) => workspace.id === activeId);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape' && pendingConfirm !== null) {
-      e.preventDefault();
-      cancelConfirm();
+  const onKeyDown = ({ event }: KeyParams): void => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-switcher-confirm]') !== null
+    ) {
       return;
     }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActiveIndex((i) => Math.min(i + 1, filtered.length - 1));
+    if (onNavigationKey({ event })) {
       return;
     }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActiveIndex((i) => Math.max(i - 1, 0));
-      return;
-    }
-    if (isSubmitChord(e)) {
-      e.preventDefault();
-      const picked = filtered[activeIndex];
+    if (isSubmitChord(event)) {
+      event.preventDefault();
       if (picked !== undefined) {
-        void openNewWindow(picked);
+        void openNewWindow({ workspace: picked });
       }
       return;
     }
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      const picked = filtered[activeIndex];
-      if (picked !== undefined) {
-        void open(picked);
-      }
+    if (event.key !== 'Enter' || event.target !== fieldRef.current) {
+      return;
+    }
+    event.preventDefault();
+    if (picked !== undefined) {
+      open({ workspace: picked });
     }
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-tight p-1">
-        {currentWorkspace !== null ? (
-          <CurrentWorkspaceRow
-            workspace={currentWorkspace}
-            onAddFolder={leaveFor({ action: () => void addFolderHere() })}
-            onManageFolders={leaveFor({
-              action: () => openWorkspacePage({ section: 'projects' }),
-            })}
-            onOpenWorkspace={leaveFor({ action: () => openWorkspacePage({ section: 'overview' }) })}
-          />
-        ) : null}
-        {sections}
-        <section aria-label="Switch workspace" className="flex flex-col gap-tight">
-          <span className="px-2 text-meta text-muted-foreground">Switch workspace</span>
-          <SearchField
-            inputRef={inputRef}
-            autoFocus
-            value={query}
-            onChange={setQuery}
-            onKeyDown={handleKeyDown}
-            placeholder={SEARCH_WORKSPACES}
-            ariaLabel={SEARCH_WORKSPACES}
-            hint={<Kbd look="inline">{shortcutGlyphs('workspace.switcher')}</Kbd>}
-          />
-          {isSearching && filtered.length === 0 ? (
-            <EmptyState
-              size="section"
-              icon={CONCEPT_ICONS.workspace}
-              tone={CONCEPT_TONE.workspace}
-              title="No other workspaces match"
-            />
-          ) : (
-            filtered.map((w, i) => (
-              <div key={w.id} className="flex flex-col gap-1">
-                <OtherWorkspaceRow
-                  workspace={w}
-                  highlighted={i === activeIndex}
-                  digitShortcut={query.trim() === '' ? (WORKSPACE_DIGIT_IDS[i] ?? null) : null}
-                  onOpen={() => void open(w)}
-                  onOpenNewWindow={() => void openNewWindow(w)}
+    <div className="contents" onKeyDown={(event) => onKeyDown({ event })}>
+      <SwitcherSearch
+        attachField={attachField}
+        query={query}
+        isShown={isFieldShown}
+        onSearch={search}
+        onFocusChange={setIsFieldFocused}
+      />
+      <div className="flex min-w-0 flex-col gap-0.5 p-1">
+        <p role="status" className="sr-only">
+          {isSearching
+            ? switcherStatusOf({
+                count: others.length + disconnected.length,
+                firstName: picked?.name ?? null,
+              })
+            : ''}
+        </p>
+        {isSearching && rowIds.length === 0 ? (
+          <EmptyLine>No other workspaces match</EmptyLine>
+        ) : (
+          <ul aria-label="Workspaces" className="flex min-w-0 flex-col gap-0.5">
+            {current === null ? null : (
+              <li className="min-w-0">
+                <CurrentWorkspaceRow
+                  workspace={current}
+                  isActive={activeId === current.id}
+                  onFocus={() => setActiveId(current.id)}
+                  onSelect={onClose}
                 />
-                {pendingConfirm?.id === w.id ? (
+              </li>
+            )}
+            {others.map((workspace, index) => (
+              <li key={workspace.id} className="flex min-w-0 flex-col gap-1">
+                <OtherWorkspaceRow
+                  workspace={workspace}
+                  isActive={activeId === workspace.id}
+                  digitShortcut={isSearching ? null : (WORKSPACE_DIGIT_IDS[index] ?? null)}
+                  onFocus={() => setActiveId(workspace.id)}
+                  onOpen={() => open({ workspace })}
+                  onOpenNewWindow={() => void openNewWindow({ workspace })}
+                />
+                {pendingConfirm?.id === workspace.id ? (
                   <WorkspaceOpenConfirm
-                    targetName={w.name}
+                    targetName={workspace.name}
                     currentName={currentWorkspace?.name ?? 'this workspace'}
                     running={pendingConfirm.running}
-                    onOpenNewWindow={() => void confirmOpenNewWindow()}
-                    onStopAndOpenHere={() => void confirmStopAndOpenHere()}
+                    onOpenNewWindow={() => openNewWindow({ workspace })}
+                    onStopAndOpenHere={() =>
+                      void switchWorkspaceHere({
+                        id: pendingConfirm.id,
+                        title: pendingConfirm.title,
+                      }).then(onClose)
+                    }
                     onCancel={cancelConfirm}
                   />
                 ) : null}
-              </div>
-            ))
-          )}
-          {query.trim() === ''
-            ? disconnectedWorkspaces.map((workspace) => (
+              </li>
+            ))}
+            {disconnected.map((workspace) => (
+              <li key={workspace.id} className="min-w-0">
                 <DisconnectedWorkspaceRow
-                  key={workspace.id}
                   workspace={workspace}
-                  onReconnect={() => void reconnectWorkspaceById(workspace.id)}
+                  isActive={activeId === workspace.id}
+                  isReconnecting={pressed.pressedKey === workspace.id}
+                  onFocus={() => setActiveId(workspace.id)}
+                  onReconnect={() => reconnect({ workspace })}
                 />
-              ))
-            : null}
-        </section>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      <PopoverPin edge="end">
-        <Divider />
-        <div className="flex items-center gap-1 p-1">
-          <Button size="sm" variant="ghost" onClick={leaveFor({ action: openNewWorkspace })}>
-            <Plus size={ICON_SIZE.row} aria-hidden />
-            {NAMES.newWorkspace}
-          </Button>
-        </div>
-      </PopoverPin>
-    </>
+      <SwitcherFoot
+        activeId={activeId}
+        hasWorkspace={currentWorkspace !== null}
+        onFocusRow={({ id }) => setActiveId(id)}
+        onLeave={onClose}
+      />
+    </div>
   );
 };

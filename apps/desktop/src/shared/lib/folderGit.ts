@@ -18,3 +18,6 @@ export const makeFirstCommit = ({ path, include }: MakeFirstCommitParams): Promi
 
 export const folderGitProbe = ({ path }: PathParams): Promise<FolderGitProbe> =>
   invokeCommand<FolderGitProbe>('folder_git_probe', { path });
+
+export const gitAuthorName = ({ path }: PathParams): Promise<string | null> =>
+  invokeCommand<string | null>('folder_git_author_name', { path });

@@ -13,6 +13,7 @@ import {
   type CommitResult,
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
+import { putCaptureEntry } from '../capture/replaceCaptureEntry';
 import { EMPTY_NOTE_LINE, MEETING_DELETED_LINE } from './meetingsErrors';
 
 type Params = {
@@ -22,7 +23,7 @@ type Params = {
   readonly now: number;
 };
 
-export const addMeetingNote = ({ get }: SliceDeps) => {
+export const addMeetingNote = ({ set, get }: SliceDeps) => {
   return async ({
     workspaceId,
     meetingId,
@@ -47,6 +48,7 @@ export const addMeetingNote = ({ get }: SliceDeps) => {
       repoPath: null,
       snoozedUntil: null,
       doneAt: null,
+      repeatRule: null,
       createdAt: now,
     };
     const result = await commitAfterConfirm({
@@ -60,7 +62,7 @@ export const addMeetingNote = ({ get }: SliceDeps) => {
         await insertReminderEntry({ db: tauriDatabase, entry });
         return entry;
       },
-      commit: () => undefined,
+      commit: () => putCaptureEntry({ set, entry }),
     });
     await get().loadMeetingPage({ meetingId });
     return result;

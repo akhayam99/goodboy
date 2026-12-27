@@ -63,6 +63,7 @@ export type PullRequestView = {
   readonly updatedAt: string;
   readonly mergedAt: string | null;
   readonly mergeable: boolean | null;
+  readonly canMergeAtOnce?: boolean;
   readonly reviewDecision: PullRequestReviewDecision | null;
   readonly reviewers: ReadonlyArray<PullRequestReviewer>;
   readonly resolves: ReadonlyArray<PullRequestResolve>;

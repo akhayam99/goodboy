@@ -78,7 +78,7 @@ describe('the archived work scenes', () => {
     show({ id: 'archived-work-merged-dark' });
 
     await screen.findAllByText(/hl\/tenant-limits/, undefined, WAIT);
-    expect(screen.queryByRole('button', { name: /Review/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^(write (a )?|start )?review$/i })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Continue with Reviewer' })).toBeNull();
   });
 });

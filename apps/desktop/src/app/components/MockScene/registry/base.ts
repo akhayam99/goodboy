@@ -1,6 +1,7 @@
 import { createElement, type ComponentType, type ReactElement } from 'react';
 import { TaskLinksScene } from '../scenes/TaskLinksScene';
-import { TaskLinksHoverScene } from '../scenes/TaskLinksHoverScene';
+import { TaskLinksNoneScene } from '../scenes/TaskLinksNoneScene';
+import { TaskLinksOpenScene } from '../scenes/TaskLinksOpenScene';
 import { TaskLinksUndoScene } from '../scenes/TaskLinksUndoScene';
 import { WorkspaceScene } from '../scenes/WorkspaceScene';
 import { DemoPlayground } from '../demo/DemoPlayground';
@@ -50,8 +51,15 @@ import { BoardScene } from '../scenes/BoardScene';
 import { BoardSelectedScene } from '../scenes/BoardSelectedScene';
 import { BoardDeleteConfirmScene } from '../scenes/BoardDeleteConfirmScene';
 import { TranscriptMountScene } from '../scenes/TranscriptMountScene';
+import { BoardFactsScene } from '../scenes/BoardFactsScene';
 import { BoardShellScene } from '../scenes/BoardShellScene';
 import { LeadPermissionScene } from '../scenes/LeadPermissionScene';
+import {
+  MOCK_EDIT_INPUT,
+  MOCK_LONG_INPUT,
+  MOCK_MARKED_INPUT,
+  MOCK_OUTSIDE_INPUT,
+} from '../scenes/mockCommands';
 import {
   ArtifactGeneratingScene,
   ArtifactReportScene,
@@ -222,7 +230,7 @@ const themed = ({ id, render }: ThemedParams): ReadonlyArray<readonly [string, C
 
 const NEW_WORKSPACE_STATES: ReadonlyArray<NewWorkspaceSceneState> = [
   'empty',
-  'likely',
+  'found',
   'repo',
   'many',
   'plain',
@@ -235,15 +243,18 @@ const NEW_WORKSPACE_STATES: ReadonlyArray<NewWorkspaceSceneState> = [
 ];
 
 const WIZARD_STEP_STATES: ReadonlyArray<WizardSceneState> = [
-  'agents-ready',
-  'agents-signin',
+  'agents-looking',
+  'agents-several',
   'agents-none',
+  'agents-install',
+  'agents-signin',
   'agents-error',
-  'tools-github',
-  'tools-linear',
-  'tools-nogit',
-  'first-ask',
+  'code-found',
+  'code-many',
+  'code-nothing',
   'first-task',
+  'first-explain',
+  'first-gitlab',
 ];
 
 const HOME_STATES: ReadonlyArray<HomeSceneState> = ['list', 'new', 'empty'];
@@ -339,7 +350,8 @@ export const BASE_SCENES = {
   'overview-unassigned-notes': OverviewUnassignedNotesScene,
   'link-scope': LinkScopeScene,
   'task-links': TaskLinksScene,
-  'task-links-hover': TaskLinksHoverScene,
+  'task-links-none': TaskLinksNoneScene,
+  'task-links-open': TaskLinksOpenScene,
   'task-links-undo': TaskLinksUndoScene,
   'overview-refreshing': OverviewRefreshingScene,
   'mount-mismatch': MountMismatchScene,
@@ -383,8 +395,15 @@ export const BASE_SCENES = {
   'board-selected': BoardSelectedScene,
   'board-delete-confirm': BoardDeleteConfirmScene,
   'transcript-mount': TranscriptMountScene,
+  'board-facts': BoardFactsScene,
   'board-shell': BoardShellScene,
   'lead-permission-wait': LeadPermissionScene,
+  'lead-permission-long': () => createElement(LeadPermissionScene, { input: MOCK_LONG_INPUT }),
+  'lead-permission-edit': () =>
+    createElement(LeadPermissionScene, { toolName: 'Edit', input: MOCK_EDIT_INPUT }),
+  'lead-permission-outside': () =>
+    createElement(LeadPermissionScene, { input: MOCK_OUTSIDE_INPUT }),
+  'lead-permission-marked': () => createElement(LeadPermissionScene, { input: MOCK_MARKED_INPUT }),
   'artifact-report': ArtifactReportScene,
   'artifact-plan-comments': ArtifactPlanCommentsScene,
   'artifact-wireframe-low': ArtifactWireframeLowScene,
@@ -471,6 +490,8 @@ export const BASE_SCENES = {
     createElement(RunGraphScene, { variant: 'tree', shownAgentKey: 'review' }),
   'run-graph-agent-light': () =>
     createElement(RunGraphScene, { variant: 'tree', theme: 'light', shownAgentKey: 'review' }),
+  'run-graph-old': () => createElement(RunGraphScene, { variant: 'old' }),
+  'run-graph-old-light': () => createElement(RunGraphScene, { variant: 'old', theme: 'light' }),
   'run-graph-retry': () => createElement(RunGraphScene, { variant: 'retry' }),
   'run-graph-retry-light': () => createElement(RunGraphScene, { variant: 'retry', theme: 'light' }),
   'run-spine': RunSpineScene,

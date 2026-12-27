@@ -44,6 +44,8 @@ import {
 } from '../../app/components/MockScene/scenes/audit/settingsSeed';
 import { OnboardingWizard } from '../../features/onboarding/OnboardingWizard';
 import { resumeSetup } from '../../features/onboarding/onboardingSettings';
+import { agentStatus } from '../../features/onboarding/OnboardingWizard/testing/agentHandlers';
+import { buildProviderList, type ProviderStatuses } from '../../features/providers/providers';
 import { SessionDraftPane } from '../../features/session/components/SessionDraftPane';
 import { InboxDetail } from '../../features/inbox/components/InboxStudio/InboxDetail';
 import type { InboxProvider, InboxRecord } from '../../features/inbox/types';
@@ -86,6 +88,19 @@ const GITHUB_RECORD: InboxRecord = {
     },
     sessionId: null,
   },
+};
+
+const CLAUDE_ONLY: ProviderStatuses = {
+  anthropic: agentStatus({ id: 'anthropic', binary: 'claude', version: '2.1.321' }),
+  codex: agentStatus({ id: 'codex', binary: 'codex' }),
+  cursor: agentStatus({ id: 'cursor', binary: 'cursor-agent' }),
+  gemini: agentStatus({ id: 'gemini', binary: 'agy' }),
+  copilot: agentStatus({ id: 'copilot', binary: 'copilot' }),
+  opencode: agentStatus({ id: 'opencode', binary: 'opencode' }),
+  openrouter: agentStatus({ id: 'openrouter', binary: 'opencode' }),
+  moonshot: agentStatus({ id: 'moonshot', binary: 'opencode' }),
+  custom: agentStatus({ id: 'custom', binary: 'opencode' }),
+  acp: agentStatus({ id: 'acp', binary: 'goodboy-acp' }),
 };
 
 type StoreState = ReturnType<StoryStore['getState']>;
@@ -146,23 +161,34 @@ describe('main flows on the real store', () => {
     stubActions({
       hydrated: true,
       startSessionFromDraft,
+      probeAgent: vi.fn(async () => undefined),
+      providerStatus: CLAUDE_ONLY.anthropic,
+      codexStatus: CLAUDE_ONLY.codex,
+      cursorStatus: CLAUDE_ONLY.cursor,
+      geminiStatus: CLAUDE_ONLY.gemini,
+      providers: buildProviderList(
+        CLAUDE_ONLY,
+        { anthropic: { state: 'connected', identity: 'dana@harborline.dev' } },
+        new Set(),
+      ),
       loadSetting: vi.fn(async () => null),
       loadWorkspaceValue: vi.fn(async () => null),
     });
 
     await mountFlow(<OnboardingWizard />);
     await act(async () => {
-      resumeSetup({ step: 'first-session', hasWorkspace: true });
+      resumeSetup();
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Start a run' }), {
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your task' }), {
       target: { value: 'Retry failed payouts with backoff in ledger-core' },
     });
-    fireEvent.click(await screen.findByRole('button', { name: 'Start' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Start/ }));
 
     await waitFor(() => expect(startSessionFromDraft).toHaveBeenCalledOnce());
     expect(startSessionFromDraft).toHaveBeenCalledWith({
       workspaceId: SETTINGS_WORKSPACE.id,
+      shouldKeepOtherText: true,
       start: expect.objectContaining({
         kind: 'workflow-run',
         goal: expect.stringContaining('Retry failed payouts'),
@@ -239,7 +265,7 @@ describe('main flows on the real store', () => {
     expectNoRenderLoop();
   });
 
-  it('accepts a review comment in Review without talking to GitHub', async () => {
+  it('accepts a review comment in Comments without talking to GitHub', async () => {
     seedResolveScene({ expandedThreadId: EXPANDED_THREAD_ID });
     const acceptResolveQueueItem = vi.fn(async () => undefined);
     const publishConversations = vi.fn(async () => undefined);

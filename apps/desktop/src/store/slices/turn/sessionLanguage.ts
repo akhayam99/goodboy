@@ -8,10 +8,11 @@ type OwnWordsParams = {
   readonly transcript?: ReadonlyArray<TurnEvent>;
 };
 
-export const sessionOwnWordsOf = ({ session, transcript = [] }: OwnWordsParams): string => {
-  if (session.titleUserEdited) {
-    return session.goal.trim();
-  }
+type MessageParams = {
+  readonly transcript: ReadonlyArray<TurnEvent>;
+};
+
+export const firstOwnMessageOf = ({ transcript }: MessageParams): string => {
   for (const event of transcript) {
     const isOperatorText =
       (event.kind === 'user_text' && event.deliveredBy == null) || event.kind === 'operator_text';
@@ -22,6 +23,17 @@ export const sessionOwnWordsOf = ({ session, transcript = [] }: OwnWordsParams):
     if (written.length > 0) {
       return written.slice(0, FIRST_MESSAGE_MAX_LENGTH);
     }
+  }
+  return '';
+};
+
+export const sessionOwnWordsOf = ({ session, transcript = [] }: OwnWordsParams): string => {
+  if (session.titleUserEdited) {
+    return session.goal.trim();
+  }
+  const message = firstOwnMessageOf({ transcript });
+  if (message !== '') {
+    return message;
   }
   const goalSlot = session.contextSlots.find((slot) => slot.key === 'goal' && slot.enabled);
   const slotText = goalSlot?.value.trim() ?? '';

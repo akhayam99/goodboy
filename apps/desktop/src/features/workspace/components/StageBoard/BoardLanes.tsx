@@ -1,6 +1,6 @@
-import { useCallback, useRef, type ReactNode } from 'react';
+import { useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { BOARD_LANE_FADE_PX, cn, PANE_RHYTHM, ScrollFade, SelectionMarquee } from '@goodboy/ui';
-import type { Session, SessionId } from '@goodboy/types';
+import type { Session, SessionId, SessionStage } from '@goodboy/types';
 import { EMPTY_ARRAY } from '../../../../store';
 import { useDragLasso } from '../../../../shared/hooks/useDragLasso';
 import { MergeInOrder } from '../../../board/mergeTrain/MergeInOrder';
@@ -18,6 +18,7 @@ const LANE_STAGES = BOARD_STAGES.filter((stage) => stage !== 'attention' && stag
 type Props = {
   readonly layout: BoardLayout;
   readonly byStage: ReadonlyMap<string, ReadonlyArray<Session>>;
+  readonly unplaced: ReadonlyMap<string, SessionStage>;
   readonly archived: ReadonlyArray<Session>;
   readonly needsYou: ReactNode;
   readonly needsYouCount: number;
@@ -25,7 +26,7 @@ type Props = {
   readonly nav: BoardNavigation;
   readonly selection: BoardSelection;
   readonly onRestore: (session: Session) => Promise<void>;
-  readonly motionResetKey: string;
+  readonly motionResetKey: string | null;
   readonly onCardEnter: (target: CardHover) => void;
   readonly onCardLeave: () => void;
 };
@@ -38,6 +39,7 @@ type CardHover = {
 export const BoardLanes = ({
   layout,
   byStage,
+  unplaced,
   archived,
   needsYou,
   needsYouCount,
@@ -64,10 +66,16 @@ export const BoardLanes = ({
     containerRef: columnsRef,
   });
 
+  const placedReviews = useMemo(
+    () => (byStage.get('review') ?? EMPTY_ARRAY).filter((session) => !unplaced.has(session.id)),
+    [byStage, unplaced],
+  );
+
   const done = (
     <StageColumn
       spec={{ kind: 'stage', stage: 'done' }}
       sessions={byStage.get('done') ?? EMPTY_ARRAY}
+      unplaced={unplaced}
       nav={nav}
       selection={selection}
       onClearSelection={selection.clearAll}
@@ -116,8 +124,9 @@ export const BoardLanes = ({
             key={stage}
             spec={{ kind: 'stage', stage }}
             sessions={byStage.get(stage) ?? EMPTY_ARRAY}
+            unplaced={unplaced}
             {...(stage === 'review' && {
-              action: <MergeInOrder sessions={byStage.get(stage) ?? EMPTY_ARRAY} />,
+              action: <MergeInOrder sessions={placedReviews} />,
             })}
             {...(stage === 'running' && { lead: needsYou, leadCount: needsYouCount })}
             nav={nav}

@@ -182,7 +182,7 @@ type SnoozeParams = {
   readonly db: Database;
   readonly workspaceId: WorkspaceId;
   readonly reminderId: ReminderId;
-  readonly snoozedUntil: number;
+  readonly snoozedUntil: number | null;
 };
 
 export const snoozeReminder = async ({
@@ -227,10 +227,12 @@ type EntryRow = ReminderRow & {
   readonly offset_ms: number | null;
   readonly meeting_id: string | null;
   readonly repo_path: string | null;
+  readonly repeat_rule: string | null;
 };
 
 const ENTRY_COLUMNS = `id, workspace_id, kind, text, body, trigger_kind, due_at, offset_ms,
-       target_kind, target_id, meeting_id, repo_path, snoozed_until, done_at, created_at`;
+       target_kind, target_id, meeting_id, repo_path, snoozed_until, done_at, repeat_rule,
+       created_at`;
 
 const reminderKindOf = ({ value }: ValueParams): ReminderKind | null =>
   REMINDER_KINDS.find((kind) => kind === value) ?? null;
@@ -262,6 +264,7 @@ const reminderEntryOf = ({ row }: EntryRowParams): ReminderEntry | null => {
     repoPath: row.repo_path,
     snoozedUntil: row.snoozed_until,
     doneAt: row.done_at,
+    repeatRule: row.repeat_rule ?? null,
     createdAt: row.created_at,
   };
 };
@@ -347,8 +350,9 @@ export const insertReminderEntry = async ({ db, entry }: InsertEntryParams): Pro
   await db.execute(
     `INSERT INTO reminders
        (id, workspace_id, kind, text, body, trigger_kind, due_at, offset_ms, target_kind,
-        target_id, meeting_id, repo_path, snoozed_until, done_at, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        target_id, meeting_id, repo_path, snoozed_until, done_at, repeat_rule, created_at,
+        updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       entry.id,
       entry.workspaceId,
@@ -364,6 +368,7 @@ export const insertReminderEntry = async ({ db, entry }: InsertEntryParams): Pro
       entry.repoPath,
       entry.snoozedUntil,
       entry.doneAt,
+      entry.repeatRule,
       entry.createdAt,
       entry.createdAt,
     ],
@@ -376,6 +381,7 @@ type EditParams = {
   readonly reminderId: ReminderId;
   readonly text: string;
   readonly body: string;
+  readonly schedule?: ReminderSchedule;
   readonly updatedAt: number;
 };
 
@@ -385,8 +391,29 @@ export const editReminderText = async ({
   reminderId,
   text,
   body,
+  schedule,
   updatedAt,
 }: EditParams): Promise<boolean> => {
+  if (schedule !== undefined) {
+    const moved = await db.execute(
+      `UPDATE reminders SET text = ?, body = ?, kind = ?, trigger_kind = ?, due_at = ?,
+       snoozed_until = ?, repeat_rule = ?, updated_at = ?
+     WHERE id = ? AND workspace_id = ? AND trigger_kind IN ('time', 'none') AND done_at IS NULL`,
+      [
+        text,
+        body,
+        schedule.kind,
+        schedule.trigger,
+        schedule.dueAt,
+        schedule.snoozedUntil,
+        schedule.repeatRule,
+        updatedAt,
+        reminderId,
+        workspaceId,
+      ],
+    );
+    return moved.rowsAffected > 0;
+  }
   const result = await db.execute(
     `UPDATE reminders SET text = ?, body = ?, updated_at = ?
      WHERE id = ? AND workspace_id = ?`,
@@ -411,4 +438,141 @@ export const deleteReminder = async ({
     workspaceId,
   ]);
   return result.rowsAffected > 0;
+};
+
+export type ReminderWords = Pick<ReminderEntry, 'text' | 'body'>;
+
+export type ReminderSchedule = Pick<
+  ReminderEntry,
+  'kind' | 'trigger' | 'dueAt' | 'snoozedUntil' | 'repeatRule'
+>;
+
+type LineParams = {
+  readonly db: Database;
+  readonly workspaceId: WorkspaceId;
+  readonly reminderId: ReminderId;
+  readonly updatedAt: number;
+};
+
+type WordsParams = LineParams & {
+  readonly expected: ReminderWords;
+  readonly next: ReminderWords;
+};
+
+export const replaceReminderWords = async ({
+  db,
+  workspaceId,
+  reminderId,
+  updatedAt,
+  expected,
+  next,
+}: WordsParams): Promise<boolean> => {
+  const result = await db.execute(
+    `UPDATE reminders SET text = ?, body = ?, updated_at = ?
+     WHERE id = ? AND workspace_id = ? AND text = ? AND body = ?`,
+    [next.text, next.body, updatedAt, reminderId, workspaceId, expected.text, expected.body],
+  );
+  return result.rowsAffected > 0;
+};
+
+type ScheduleParams = LineParams & {
+  readonly expected: ReminderSchedule;
+  readonly next: ReminderSchedule;
+};
+
+export const replaceReminderSchedule = async ({
+  db,
+  workspaceId,
+  reminderId,
+  updatedAt,
+  expected,
+  next,
+}: ScheduleParams): Promise<boolean> => {
+  const result = await db.execute(
+    `UPDATE reminders SET kind = ?, trigger_kind = ?, due_at = ?, snoozed_until = ?,
+       repeat_rule = ?, updated_at = ?
+     WHERE id = ? AND workspace_id = ? AND done_at IS NULL AND kind = ? AND trigger_kind = ?
+       AND due_at IS ? AND COALESCE(snoozed_until, 0) = COALESCE(?, 0) AND repeat_rule IS ?`,
+    [
+      next.kind,
+      next.trigger,
+      next.dueAt,
+      next.snoozedUntil,
+      next.repeatRule,
+      updatedAt,
+      reminderId,
+      workspaceId,
+      expected.kind,
+      expected.trigger,
+      expected.dueAt,
+      expected.snoozedUntil,
+      expected.repeatRule,
+    ],
+  );
+  return result.rowsAffected > 0;
+};
+
+type ManyParams = {
+  readonly db: Database;
+  readonly workspaceId: WorkspaceId;
+  readonly updatedAt: number;
+};
+
+type SnoozeManyParams = ManyParams & {
+  readonly reminderIds: ReadonlyArray<ReminderId>;
+  readonly snoozedUntil: number;
+};
+
+export const snoozeReminders = async ({
+  db,
+  workspaceId,
+  updatedAt,
+  reminderIds,
+  snoozedUntil,
+}: SnoozeManyParams): Promise<number> => {
+  if (reminderIds.length === 0) {
+    return 0;
+  }
+  const result = await db.execute(
+    `UPDATE reminders SET snoozed_until = ?, updated_at = ?
+     WHERE workspace_id = ? AND done_at IS NULL AND id IN (${reminderIds.map(() => '?').join(', ')})`,
+    [snoozedUntil, updatedAt, workspaceId, ...reminderIds],
+  );
+  return result.rowsAffected;
+};
+
+export type EarlierSnooze = Readonly<{
+  reminderId: ReminderId;
+  snoozedUntil: number | null;
+}>;
+
+type RestoreParams = ManyParams & {
+  readonly snoozedUntil: number;
+  readonly earlier: ReadonlyArray<EarlierSnooze>;
+};
+
+export const restoreReminderSnoozes = async ({
+  db,
+  workspaceId,
+  updatedAt,
+  snoozedUntil,
+  earlier,
+}: RestoreParams): Promise<number> => {
+  if (earlier.length === 0) {
+    return 0;
+  }
+  const cases = earlier.map(() => 'WHEN ? THEN ?').join(' ');
+  const marks = earlier.map(() => '?').join(', ');
+  const result = await db.execute(
+    `UPDATE reminders SET snoozed_until = CASE id ${cases} END, updated_at = ?
+     WHERE workspace_id = ? AND done_at IS NULL AND snoozed_until = ? AND id IN (${marks})`,
+    [
+      ...earlier.flatMap((line) => [line.reminderId, line.snoozedUntil]),
+      updatedAt,
+      workspaceId,
+      snoozedUntil,
+      ...earlier.map((line) => line.reminderId),
+    ],
+  );
+  return result.rowsAffected;
 };

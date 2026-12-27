@@ -25,6 +25,7 @@ export const omitDeletedAgents = ({ state, sessionId, agentIds }: Params) => {
     agentTurnState: omit({ record: state.agentTurnState, ids: agentIds }),
     branchPushFixes: omit({ record: state.branchPushFixes, ids: agentIds }),
     transcripts: omit({ record: state.transcripts, ids: agentIds }),
+    transcriptGaps: omit({ record: state.transcriptGaps, ids: agentIds }),
     agentDraft: omit({ record: state.agentDraft, ids: agentIds }),
     agentAttachments: omit({ record: state.agentAttachments, ids: agentIds }),
     agentQueue: omit({ record: state.agentQueue, ids: agentIds }),

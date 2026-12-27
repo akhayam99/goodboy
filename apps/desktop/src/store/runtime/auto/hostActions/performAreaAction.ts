@@ -4,6 +4,9 @@ import type { MountId, SessionId, SessionMountView } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
 import { branchHeadSha, listProjectBranches } from '../../../../features/worktree/branchCleanup';
 import { worktreeRemoteHead, worktreeStatus } from '../../../../features/worktree/worktree';
+import { areasNamedBy } from './areasNamedBy';
+import { areaToRename } from './areaToRename';
+import { nameOneOfAreas } from './nameOneOfAreas';
 import { diskBranchOf as readDiskBranch } from '../mount/diskBranchOf';
 import type { AppStore } from '../../../store';
 import { CHECK_STATE } from '../../../slices/notifications/errorRecovery';
@@ -19,22 +22,19 @@ type BaseParams = Readonly<{
 type Params = BaseParams &
   Readonly<{
     action: RenameAction | DropAction;
+    workMountId: string;
   }>;
 
 type RenameParams = BaseParams &
   Readonly<{
     action: RenameAction;
+    workMountId: string;
   }>;
 
 type DropParams = BaseParams &
   Readonly<{
     action: DropAction;
   }>;
-
-type FindParams = {
-  readonly views: ReadonlyArray<SessionMountView>;
-  readonly action: RenameAction;
-};
 
 type DiskParams = {
   readonly view: SessionMountView;
@@ -43,36 +43,19 @@ type DiskParams = {
 const diskBranchOf = ({ view }: DiskParams): Promise<string | null> =>
   readDiskBranch({ view, readStatus: worktreeStatus });
 
-const findForRename = async ({
-  views,
-  action,
-}: FindParams): Promise<SessionMountView | undefined> => {
-  const stored = views.find((view) => view.isAttached && view.branch === action.from);
-  if (stored !== undefined) {
-    return stored;
-  }
-  for (const view of views) {
-    if ((await diskBranchOf({ view })) === action.from) {
-      return view;
-    }
-  }
-  return undefined;
-};
-
 const renameOutcomeOf = async ({
   getState,
   sessionId,
   action,
+  workMountId,
 }: RenameParams): Promise<HostActionOutcome> => {
   const label = hostActionLabelOf({ action });
   const views = await getState().loadSessionMounts({ sessionId });
-  const view = await findForRename({ views, action });
-  if (view === undefined) {
-    return {
-      kind: 'failed',
-      line: `Could not ${label}: no area is on a branch called ${action.from}`,
-    };
+  const area = await areaToRename({ views, action, workMountId, diskBranchOf });
+  if (area.kind === 'none') {
+    return { kind: 'failed', line: `Could not ${label}: ${area.reason}` };
   }
+  const { view } = area;
   const name = view.mountName ?? view.id;
   if (view.branch === action.to && (await diskBranchOf({ view })) === action.to) {
     return { kind: 'already', line: `Already on ${action.to}: ${name}` };
@@ -93,11 +76,16 @@ const dropOutcomeOf = async ({
 }: DropParams): Promise<HostActionOutcome> => {
   const label = hostActionLabelOf({ action });
   const views = await getState().loadSessionMounts({ sessionId });
-  const view = views.find(
-    (candidate) => candidate.id === action.mount || candidate.mountName === action.mount,
-  );
+  const named = areasNamedBy({ views, name: action.mount });
+  const [view, other] = named;
   if (view === undefined) {
     return { kind: 'failed', line: `Could not ${label}: no area has that id or name` };
+  }
+  if (other !== undefined) {
+    return {
+      kind: 'failed',
+      line: `Could not ${label}: more than one area has that name. ${nameOneOfAreas({ views: named })}`,
+    };
   }
   const name = view.mountName ?? view.id;
   if (!view.isAttached) {
@@ -191,11 +179,12 @@ export const performAreaAction = async ({
   getState,
   sessionId,
   action,
+  workMountId,
 }: Params): Promise<HostActionOutcome> => {
   const label = hostActionLabelOf({ action });
   try {
     if (action.kind === 'renameBranch') {
-      return await renameOutcomeOf({ getState, sessionId, action });
+      return await renameOutcomeOf({ getState, sessionId, action, workMountId });
     }
     return await dropOutcomeOf({ getState, sessionId, action });
   } catch (error) {

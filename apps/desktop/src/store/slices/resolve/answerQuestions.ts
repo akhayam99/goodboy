@@ -1,6 +1,7 @@
 import { markOpenQuestionAnswersDelivered } from '@goodboy/db';
 import type { OpenQuestion } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { newAnswerClaim } from '../open-questions/newAnswerClaim';
 import { persistOpenQuestionAnswers } from '../open-questions/persistOpenQuestionAnswers';
 import { continueResolveLaunch, type ContinueEntry } from './continueResolveLaunch';
 import { attemptsOfLaunch } from './resolveLaunch';
@@ -58,7 +59,12 @@ export const answerQuestions = async ({
       if (delivered.length === 0) {
         return;
       }
-      await persistOpenQuestionAnswers({ get, sessionId, pairs: delivered });
+      await persistOpenQuestionAnswers({
+        get,
+        sessionId,
+        pairs: delivered,
+        claim: newAnswerClaim(),
+      });
       await markOpenQuestionAnswersDelivered({
         db: tauriDatabase,
         ids: delivered.map(({ id }) => id),

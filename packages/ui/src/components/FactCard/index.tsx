@@ -237,6 +237,7 @@ export const FactCard = ({
               aria-hidden
               data-testid="fact-card"
               data-hover-surface=""
+              data-floating-layer=""
               style={{
                 position: 'fixed',
                 top: coords?.top ?? -9999,

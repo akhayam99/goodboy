@@ -1,7 +1,10 @@
-import type { ReminderKind, WorkspaceId } from '@goodboy/types';
-import { captureDraftOf } from '../../capture/captureDraftOf';
+import type { WorkspaceId } from '@goodboy/types';
+import { captureDayTextOf } from '../../capture/captureDayTextOf';
+import { captureDraftOf, type CaptureDraft } from '../../capture/captureDraftOf';
 import { captureLinksOf } from '../../capture/captureLinksOf';
 import { captureSaveOf } from '../../capture/captureSaveOf';
+import { NO_NOTE_CHOICE } from '../../capture/noteChoice';
+import { noteDueOf } from '../../capture/noteDueOf';
 import { parseCapture } from '../../capture/parse/parseCapture';
 import type { CommandPhrases } from '../commandPhrases';
 import type { AnyVoiceCommand } from '../voiceCommand';
@@ -14,17 +17,27 @@ type CaptureArgs = {
 
 type Params = {
   readonly id: string;
-  readonly kindOverride: ReminderKind | null;
+  readonly isReminder: boolean;
   readonly verb: string;
   readonly empty: string;
   readonly phrases: CommandPhrases;
 };
 
+type DraftParams = Pick<Params, 'isReminder'> & {
+  readonly text: string;
+  readonly now: number;
+};
+
 const NO_WORKSPACE = 'Open a workspace first.';
+
+const draftOf = ({ text, isReminder, now }: DraftParams): CaptureDraft => {
+  const parsed = parseCapture({ text, now, isReminder });
+  return captureDraftOf({ parsed, due: noteDueOf({ parsed, choice: NO_NOTE_CHOICE, now }) });
+};
 
 export const captureAddCommand = ({
   id,
-  kindOverride,
+  isReminder,
   verb,
   empty,
   phrases,
@@ -49,7 +62,14 @@ export const captureAddCommand = ({
         }
         return args.workspace === undefined ? { reason: NO_WORKSPACE } : null;
       },
-      describe: ({ args }) => `${verb} "${args.text.trim()}"`,
+      describe: ({ args }) => {
+        const now = Date.now();
+        const day = captureDayTextOf({
+          draft: draftOf({ text: args.text, isReminder, now }),
+          now,
+        });
+        return `${verb} "${args.text.trim()}"${day === null ? '' : ` for ${day}`}`;
+      },
       run: async ({ args, env }) => {
         const state = env.getState();
         const workspaceId = args.workspace;
@@ -57,11 +77,7 @@ export const captureAddCommand = ({
           return { isOk: false, reason: NO_WORKSPACE };
         }
         const now = Date.now();
-        const draft = captureDraftOf({
-          parsed: parseCapture({ text: args.text, now, isReminder: kindOverride === 'reminder' }),
-          kindOverride,
-          now,
-        });
+        const draft = draftOf({ text: args.text, isReminder, now });
         const links = captureLinksOf({
           meetingWord: draft.meetingWord,
           repoWord: draft.repoWord,

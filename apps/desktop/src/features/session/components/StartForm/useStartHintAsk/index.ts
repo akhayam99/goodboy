@@ -4,7 +4,7 @@ import { Lightbulb } from '@goodboy/ui/icons';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { guidanceShownOf } from '../../../startRun/guidanceShownOf';
-import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
+import { workspaceInstructionsOf } from '../../../../../shared/utils/workspaceInstructionsOf';
 import { START_KIND_COPY } from '../../../startKind/startKindCopy';
 import type { StartWorkflowOffer } from '../useStartWorkflowOffer';
 
@@ -21,7 +21,7 @@ type StartHintAsk = {
 
 export const useStartHintAsk = ({ workspaceId, picked, offer }: Params): StartHintAsk => {
   const [isAsked, setIsAsked] = useState(false);
-  const workspaceText = useAppStore((state) => workspaceGuidanceOf({ state, workspaceId }));
+  const workspaceText = useAppStore((state) => workspaceInstructionsOf({ state, workspaceId }));
   const isShown =
     isAsked ||
     picked !== null ||

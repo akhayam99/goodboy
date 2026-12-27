@@ -1,5 +1,6 @@
 import {
   NEW_WORKSPACE_PERMISSION_MODE,
+  type ClaudePermissionMode,
   type IsoDateTime,
   type OverrideSettings,
   type Project,
@@ -21,14 +22,17 @@ import {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { repoIdentity, validateGitRepo } from '../../../shared/lib/repo';
 import { invokeWorkflowList } from '../../../features/workflows/workflows';
-import { nameFromFolder } from '../../../features/workspace/nameFromFolder';
+import { nameFromFolder } from '../../../shared/utils/nameFromFolder';
 import { folderName } from '../terminal/terminalOwner';
+import { carryAnswers } from './carryAnswers';
+import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
 
 type Input = {
   readonly rootPath: string;
   readonly name?: string;
+  readonly defaultPermissionMode?: ClaudePermissionMode;
 };
 
 const EMPTY_OVERRIDES: OverrideSettings = {
@@ -52,7 +56,11 @@ const EMPTY_OVERRIDES: OverrideSettings = {
 };
 
 export const addWorkspace = (set: SetFn, get: GetFn) => {
-  return async ({ rootPath, name }: Input): Promise<Workspace> => {
+  return async ({
+    rootPath,
+    name,
+    defaultPermissionMode = NEW_WORKSPACE_PERMISSION_MODE,
+  }: Input): Promise<Workspace> => {
     const check = await validateGitRepo(rootPath);
     const isRepo = check.isRepo && check.rootPath != null && check.rootPath !== '';
     const resolvedRoot = isRepo ? check.rootPath : check.resolvedPath;
@@ -131,6 +139,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       return workspace;
     }
 
+    const lastUsed = lastUsedWorkspaceOf({ workspaces: get().workspaces });
     const typedName = name?.trim() ?? '';
     const workspaceName = typedName === '' ? nameFromFolder({ path: resolvedRoot }) : typedName;
     const projectName = folderName({ path: resolvedRoot }) ?? workspaceName;
@@ -141,7 +150,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       name: workspaceName,
       slug: workspaceSlug({ name: workspaceName, id: workspaceId }),
       overrides: EMPTY_OVERRIDES,
-      defaultPermissionMode: NEW_WORKSPACE_PERMISSION_MODE,
+      defaultPermissionMode,
       createdAt: now,
       updatedAt: now,
       lastAccessedAt: now,
@@ -176,6 +185,7 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
       workspaces: [workspace, ...state.workspaces],
       projects: [project, ...state.projects],
     }));
+    await carryAnswers({ get, from: lastUsed, to: workspace.id });
 
     await seedWorkflowLibrary({ db: tauriDatabase }, workspace.id).catch(() => undefined);
     const templates = await invokeWorkflowList(workspace.id).catch(() => []);

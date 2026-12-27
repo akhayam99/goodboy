@@ -1,7 +1,13 @@
 import { NAMES } from '../../../shared/utils/names';
 
 export type PlanPage =
-  'projects' | 'profile' | 'general' | 'permissions' | 'branches' | 'review-replies';
+  | 'projects'
+  | 'profile'
+  | 'instructions'
+  | 'general'
+  | 'permissions'
+  | 'branches'
+  | 'review-replies';
 
 type PlanPageEntry = {
   readonly id: PlanPage;
@@ -11,6 +17,7 @@ type PlanPageEntry = {
 const ALL_PLAN_PAGES = [
   { id: 'projects', label: NAMES.projects },
   { id: 'profile', label: 'About you' },
+  { id: 'instructions', label: 'Instructions' },
   { id: 'general', label: NAMES.everyRun },
   { id: 'permissions', label: NAMES.permissions },
   { id: 'branches', label: NAMES.branches },

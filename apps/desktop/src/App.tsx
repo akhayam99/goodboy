@@ -13,6 +13,8 @@ import { FolderGitWatch } from './features/workspace/components/FolderGitWatch';
 import { useAppShortcuts } from './app/hooks/useAppShortcuts';
 import { useAppOverlays } from './app/hooks/useAppOverlays';
 import { ToastProvider } from './shared/components/Toast';
+import { GithubDoorContext } from './shared/components/githubDoorContext';
+import { githubDoor } from './features/connect/githubDoor';
 import { ObjectMenuProvider } from './features/actions/components/ObjectMenuProvider';
 import { MarkdownReferenceProvider } from './app/components/MarkdownReferences/MarkdownReferenceProvider';
 import { ShellBridges } from './app/components/ShellBridges';
@@ -36,6 +38,7 @@ import { openRunningScript } from './features/scripts/openRunningScript';
 import { listenOrphansSwept } from './features/monitoring/listenOrphansSwept';
 import { listenWindowFacts } from './app/listenWindowFacts';
 import { startCompanionBridge } from './features/companion/startCompanionBridge';
+import { listenToolNeeds } from './features/connect/listenToolNeeds';
 import { listenProjectMaterializeRequests } from './features/session/projectMaterializeBridge';
 import { listenMountCommands } from './features/session/mountQueryBridge';
 import { startWorktreeWriterBridge } from './features/session/resolve/worktreeWriterBridge';
@@ -99,7 +102,6 @@ export const App = () => {
     openSettings,
     openShortcutHelp,
     openNewChat,
-    openImpact,
     studio,
     layers,
   } = useAppOverlays({
@@ -113,7 +115,6 @@ export const App = () => {
     openInbox,
     openChat,
     openNewChat,
-    openImpact,
     openSettings,
     openChangelog,
   });
@@ -147,6 +148,7 @@ export const App = () => {
   useAsyncSubscription({ start: listenOrphansSwept });
   useAsyncSubscription({ start: listenWindowFacts });
   useAsyncSubscription({ start: listenProjectMaterializeRequests });
+  useAsyncSubscription({ start: listenToolNeeds });
   useAsyncSubscription({ start: listenMountCommands });
   useAsyncSubscription({ start: startAutoRuntimeLazily });
   useAsyncSubscription({ start: startLiveRunWatch });
@@ -178,12 +180,14 @@ export const App = () => {
         <UndoToastBridge />
         <AnnouncementRegion />
         <NeedsYouAnnouncementBridge />
-        <ObjectMenuProvider>
-          <MarkdownReferenceProvider>
-            <ShellBridges />
-            <Fragment key="layers">{layers}</Fragment>
-          </MarkdownReferenceProvider>
-        </ObjectMenuProvider>
+        <GithubDoorContext.Provider value={githubDoor}>
+          <ObjectMenuProvider>
+            <MarkdownReferenceProvider>
+              <ShellBridges />
+              <Fragment key="layers">{layers}</Fragment>
+            </MarkdownReferenceProvider>
+          </ObjectMenuProvider>
+        </GithubDoorContext.Provider>
         {splashExit}
       </ToastProvider>
     );
@@ -194,56 +198,58 @@ export const App = () => {
       <UndoToastBridge />
       <AnnouncementRegion />
       <NeedsYouAnnouncementBridge />
-      <ObjectMenuProvider>
-        <MarkdownReferenceProvider>
-          <ShellBridges />
-          <ScriptEndToastBridge />
-          <NewSessionBridge />
-          <SessionArchiveBridge />
-          <SessionRefreshBridge />
-          <RowActionsCueBridge />
-          <FolderGitWatch workspaceId={currentWorkspace.id} />
-          <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
-          <ToolbarSlotContext.Provider value={toolbarSlot}>
-            <AppShell
-              topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
-              footer={<AppFooterBar onToolbarSlot={setToolbarElement} />}
-              leftRail={
-                isSidebarHidden ? null : (
-                  <ShellLeft
-                    arrangement={arrangement}
-                    workspaceId={currentWorkspaceId}
-                    actions={columnActions}
+      <GithubDoorContext.Provider value={githubDoor}>
+        <ObjectMenuProvider>
+          <MarkdownReferenceProvider>
+            <ShellBridges />
+            <ScriptEndToastBridge />
+            <NewSessionBridge />
+            <SessionArchiveBridge />
+            <SessionRefreshBridge />
+            <RowActionsCueBridge />
+            <FolderGitWatch workspaceId={currentWorkspace.id} />
+            <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
+            <ToolbarSlotContext.Provider value={toolbarSlot}>
+              <AppShell
+                topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
+                footer={<AppFooterBar onToolbarSlot={setToolbarElement} />}
+                leftRail={
+                  isSidebarHidden ? null : (
+                    <ShellLeft
+                      arrangement={arrangement}
+                      workspaceId={currentWorkspaceId}
+                      actions={columnActions}
+                    />
+                  )
+                }
+                drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+                stageTool={<DrawerHost slot="dock" />}
+                drawerSizing={shellRight.dockSizing}
+                dockGrid={shellRight.dockGrid}
+                detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+                {...shellRight.detailFrame}
+                drawerPlacement={shellRight.placement}
+                isDrawerParked={shellRight.isDrawerParked}
+                isDetailParked={shellRight.isDetailParked}
+                rightRail={shellRight.rightRail}
+                help={isHelpOpen ? <LazyHelpPanel /> : null}
+                main={
+                  <MainRegion
+                    workspaceId={currentWorkspace.id}
+                    currentSession={currentSession}
+                    isDraftShown={isDraftShown}
+                    renderedIds={keepAlive.renderedIds}
+                    activeId={keepAlive.activeId}
                   />
-                )
-              }
-              drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
-              stageTool={<DrawerHost slot="dock" />}
-              drawerSizing={shellRight.dockSizing}
-              dockGrid={shellRight.dockGrid}
-              detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
-              {...shellRight.detailFrame}
-              drawerPlacement={shellRight.placement}
-              isDrawerParked={shellRight.isDrawerParked}
-              isDetailParked={shellRight.isDetailParked}
-              rightRail={shellRight.rightRail}
-              help={isHelpOpen ? <LazyHelpPanel /> : null}
-              main={
-                <MainRegion
-                  workspaceId={currentWorkspace.id}
-                  currentSession={currentSession}
-                  isDraftShown={isDraftShown}
-                  renderedIds={keepAlive.renderedIds}
-                  activeId={keepAlive.activeId}
-                />
-              }
-              studio={studio}
-              isDockInStudio={shellRight.isDockInStudio}
-            />
-          </ToolbarSlotContext.Provider>
-          <Fragment key="layers">{layers}</Fragment>
-        </MarkdownReferenceProvider>
-      </ObjectMenuProvider>
+                }
+                studio={studio}
+                isDockInStudio={shellRight.isDockInStudio}
+              />
+            </ToolbarSlotContext.Provider>
+            <Fragment key="layers">{layers}</Fragment>
+          </MarkdownReferenceProvider>
+        </ObjectMenuProvider>
+      </GithubDoorContext.Provider>
       {splashExit}
     </ToastProvider>
   );

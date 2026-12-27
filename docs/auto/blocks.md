@@ -194,7 +194,7 @@ windows. Scene: `c07-auto-lead-tidy`.
 Refused while an agent is open or a result waits, with the reason.
 
 - Close the work at You: it stores nothing, the tree rests as Idle until you
-  mark it finished, and the prompt asks Auto to suggest **Mark finished** and
+  mark it finished, and the prompt asks Auto to suggest **Mark done** and
   send `finish` only when you asked to close.
 - Close the work at Lead: the turn settles `finished`, and the prompt
   (`buildAutoSystemPrompt` with `isLeadClosing`) asks for `finish` once done.

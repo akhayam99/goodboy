@@ -15,7 +15,8 @@ type Props = {
   readonly isChanged?: boolean;
   readonly onReset?: () => void;
   readonly save?: Pick<SettingSave<unknown>, 'error' | 'isSaving' | 'retry'>;
-  readonly children: ReactNode;
+  readonly isPageWide?: boolean;
+  readonly children?: ReactNode;
 };
 
 export const SettingRow = ({
@@ -27,6 +28,7 @@ export const SettingRow = ({
   isChanged = false,
   onReset,
   save,
+  isPageWide = false,
   children,
 }: Props) => {
   const anchor = useSettingRowAnchor({ rowKey: rowKey ?? '' });
@@ -67,6 +69,7 @@ export const SettingRow = ({
       marker={marker}
       layout={layout}
       isHighlighted={anchor.isHighlighted}
+      {...(isPageWide && { className: 'max-w-none' })}
     >
       {control}
     </FieldRow>

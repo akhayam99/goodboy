@@ -1,10 +1,15 @@
-import { providerFlags } from '@goodboy/core/providers';
+import { acpAgentIdOf, providerFlags } from '@goodboy/core/providers';
 import {
   composeHandoffBody,
   renderCurrentPlan,
   type HandoffBodyLayers,
 } from '@goodboy/core/handoff';
-import { buildClaudeFlags, resolveModeFor, type ClaudeFlagSet } from '@goodboy/core/permissions';
+import {
+  buildClaudeFlags,
+  grantsForTurnOf,
+  resolveModeFor,
+  type ClaudeFlagSet,
+} from '@goodboy/core/permissions';
 import type { PermissionRule } from '@goodboy/types';
 import { invokePermissionRuleList } from '../../../features/permissions/permissions';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -32,11 +37,12 @@ import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathO
 import { buildGoalAttachmentsBlock } from './turnHelpers';
 import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
-import { briefSlotsOf } from './briefSlotsOf';
+import { briefSlotsOf } from './sharedContext/briefSlotsOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { clusterBoundaryMarker, composeClusterBoundary } from '../workflows/clusterImplementation';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
+import { fullTranscriptOf } from '../transcripts/fullTranscriptOf';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
 import type { GetFn, WithInput } from './types';
 import type { PreparedTurn } from './prepareTurn';
@@ -47,6 +53,9 @@ import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { activePlanOf } from './activePlanOf';
 import { isLeadResumeOf } from './leadResume/isLeadResumeOf';
 import { leadResumePromptOf } from './leadResume/leadResumePromptOf';
+import { resumeSessionIdOf } from './importedHistory/resumeSessionIdOf';
+import { isHistoryReplayed } from './priorTurns/isHistoryReplayed';
+import { replayedEventsOf } from './priorTurns/replayedEventsOf';
 
 type Params = Readonly<{
   get: GetFn;
@@ -55,8 +64,14 @@ type Params = Readonly<{
 
 export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   let resolvedPrompt = ctx.resolvedPrompt;
-  const { sessionId, permissionOnceAllows = [] } = ctx.input;
+  const { sessionId } = ctx.input;
   const { session, activeAgentId, phaseDefinition, provider, model, turnAgentKind } = ctx;
+  const permissionOnceAllows = grantsForTurnOf({
+    grants: ctx.input.permissionOnceAllows ?? [],
+    nameOnlyAgent: providerFlags({ id: provider }).hasAcpAgent
+      ? acpAgentIdOf({ model: ctx.spawnModel })
+      : null,
+  });
   const providerInfo = get().providers.find((p) => p.id === provider);
 
   const permissionMode = resolveModeFor({
@@ -239,9 +254,28 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     .filter((block) => block !== '')
     .join('\n\n');
 
-  const priorTurns = providerFlags({ id: provider }).shouldReplayHistoryAsText
+  const { origin } = ctx.input;
+  const isSessionLost = ctx.input.retry?.isSessionLost === true;
+  const resumeSessionId = resumeSessionIdOf({
+    origin,
+    agent: agentRowEarly,
+    kind: earlyAgentKind,
+    provider,
+    isLeadResume,
+    isSessionLost,
+  });
+  const priorTurns = isHistoryReplayed({
+    provider,
+    origin,
+    kind: earlyAgentKind,
+    resumeSessionId,
+    isSessionLost,
+  })
     ? buildPriorTurnsBlock({
-        transcripts: get().transcripts[activeAgentId] ?? [],
+        transcripts: replayedEventsOf({
+          provider,
+          events: await fullTranscriptOf({ get, agentId: activeAgentId }),
+        }),
         maxTokens: PRIOR_TURNS_BUDGET_TOKENS,
       })
     : null;

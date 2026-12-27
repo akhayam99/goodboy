@@ -137,7 +137,10 @@ On launch, then about once an hour while Goodboy is in use (`useUpdaterPolling`)
 older than the last one is dropped (`checkForUpdates`), and a check that finds
 the version already downloading or downloaded keeps it instead of starting
 over. A found version downloads in the background unless **Download updates in
-the background** is off.
+the background** is off. `latest.json` names the public download address of the
+archive, never the one of GitHub's API: that one allows 60 anonymous requests an
+hour for a whole network, then answers 403. Retry after a failed download asks
+for `latest.json` again.
 
 One card is the only prompt (`features/updater/components/UpdateArrivalCard.tsx`),
 and one hook gives every surface the same verbs (`useUpdateCard`, state from
@@ -159,9 +162,9 @@ margin, and a download shows as a ring with the percent on the mark and a bar in
 card. The card
 also opens by itself once an update is ready, runs into agents or fails. Later
 and Esc close it and snooze that version for three days (`updateSnoozeGate`);
-the pill stays. The Updates band of **Settings › This Mac › Look and alerts** is the
-manual home (the `updates` section id opens Look and alerts scrolled to it): the installed
-version, the last check, **Check for updates** (also in the Goodboy menu of the
+the pill stays. The Updates band of **Settings › This Mac › Updates and backup** is the
+manual home (the `updates` section id opens that page scrolled to it): the installed
+version, the last check, **Check now** (also Check for updates in the Goodboy menu of the
 macOS menu bar), the same verbs while an update is pending, the background
 download switch and What's new. A failed check shows there only, never as a card
 or a notification. A failed install also posts a notification with Retry. The

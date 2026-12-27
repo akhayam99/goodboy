@@ -1,27 +1,20 @@
 import { ALL_READ } from '../../../shared/lib/allRead';
-import { CHECK_STATE, NOTHING_CHANGED } from '../../../store/slices/notifications/errorRecovery';
-import {
-  CircleCheck,
-  CircleDot,
-  MessageSquare,
-  OctagonX,
-  Cpu,
-  Pencil,
-  Tag,
-} from '@goodboy/ui/icons';
+import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { CircleDot, MessageSquare, OctagonX, Cpu, Pencil } from '@goodboy/ui/icons';
 import { parseHiddenModels, visibleCatalog } from '@goodboy/core/providers';
 import { isAdoptableKind } from '@goodboy/core/auto';
-import type { Agent, AgentStatus, ProviderId, SessionId } from '@goodboy/types';
+import type { Agent, AgentStatus, AutoTreeId, ProviderId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
+import { mountChangesPlaceOf } from '../../branch/mountChangesPlaceOf';
 import { agentPlace } from '../../../store/slices/navigation/place';
 import { SETTING_HIDDEN_MODELS } from '../../settings/settings';
 import { MOVE_TO_AUTO_EVENT, moveToAutoDetail } from '../../auto/adopt/moveToAutoEvent';
 import { autoMembershipOf } from '../../auto/autoMembershipOf';
 import { effectiveAgentStatusOf } from '../../workTreeModel/agentStateOf';
 import { autoRestOf, type AutoRest } from '../../auto/autoRestOf';
-import { moveAutoRestingPhase } from '../../auto/moveAutoRestingPhase';
-import { tauriDatabase } from '../../../shared/lib/db';
+import { TAKE_BACK_LABEL } from '../../auto/adopt/takeBackLabel';
+import { isLeadRunStoppable } from '../../auto/isLeadRunStoppable';
+import { stopLeadRun } from '../../auto/stopLeadRun';
 import { detachFromAuto } from '../../auto/detachFromAuto';
 import { AGENT_KIND_META, classifyAgent } from '../../session/agent-kind';
 import { parseRunRoutes, runRoutesKey } from '../../session/startRun/runRoutesSetting';
@@ -36,7 +29,10 @@ import { agentObjectKey } from '../agentObjectKey';
 import { RENAME_REQUEST_EVENT, requestRename } from '../../../shared/utils/renameRequest';
 import { OPEN_AGENT_INTENT } from '../../../shared/utils/openAgentReveal';
 import { factReadOf, type FactRead } from '../../../shared/lib/factRead';
+import { AGENT_CONTINUE_ACTION } from './agentContinueAction';
+import { agentContinueStateOf, type AgentContinueState } from './agentContinueStateOf';
 import { agentDeleteAskOf } from './agentDeleteAskOf';
+import { AGENT_DONE_ACTION } from './agentDoneAction';
 import { agentProviderOf } from './agentProviderOf';
 import type { ActionEnv, AgentActionTarget, ObjectKindDefinition } from '../types';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -48,6 +44,7 @@ export type AgentFacts = {
   readonly name: string;
   readonly noun: string;
   readonly isRun: boolean;
+  readonly stoppableTreeId: AutoTreeId | null;
   readonly liveCount: number;
   readonly status: AgentStatus;
   readonly isTurnLive: boolean;
@@ -64,6 +61,7 @@ export type AgentFacts = {
   readonly canMoveToAuto: boolean;
   readonly isAdopted: boolean;
   readonly autoRest: AutoRest | null;
+  readonly continueState: AgentContinueState;
 };
 
 const NO_MOUNT_REASON = 'This session has no folder yet';
@@ -82,7 +80,7 @@ const openAgent = ({ env, facts }: OpenAgentParams) => {
 
 export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
   noun: 'agent',
-  readOf: ({ facts }) => ({ ...ALL_READ, record: facts.read }),
+  readOf: ({ facts }) => (facts.autoRest === null ? { ...ALL_READ, record: facts.read } : ALL_READ),
   facts: ({ state, target }) => {
     const agent =
       (state.sessionPhaseRuns[target.sessionId] ?? []).find(
@@ -112,6 +110,18 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
     const hasOpenQuestion = (state.sessionOpenQuestions[target.sessionId] ?? []).some(
       (question) => question.status === 'open' && question.createdByAgentId === agent.id,
     );
+    const provider =
+      state.agentProviderOverride[agent.id] ??
+      agent.providerOverride ??
+      agentProviderOf({ state, session });
+    const continueState = agentContinueStateOf({
+      state,
+      sessionId: target.sessionId,
+      agent,
+      status,
+      provider,
+      isTurnLive,
+    });
     return {
       agent,
       read: factReadOf({
@@ -124,6 +134,11 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       name: agent.name,
       noun: AGENT_KIND_META[kind].noun,
       isRun: run !== undefined,
+      stoppableTreeId:
+        run !== undefined &&
+        isLeadRunStoppable({ view: run, rootTurn: turnState ?? null, rootAgent: agent })
+          ? run.tree.id
+          : null,
       liveCount: [...stopIds].filter((id) =>
         isTurnStateLive({ turnState: state.agentTurnState[id] }),
       ).length,
@@ -131,14 +146,14 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       isTurnLive,
       isTurnRunning: turnState?.kind === 'running',
       hasOpenQuestion,
-      isClosable: isAgentClosable({ agent, hasOpenQuestion, isTurnLive }),
+      isClosable:
+        isAgentClosable({ agent, hasOpenQuestion, isTurnLive }) ||
+        (status === 'stopped' && continueState !== 'none' && agent.workflowRunId == null),
+      continueState,
       isClosedByUser: isAgentClosedByUser({ agent: { ...agent, status } }),
       isWorkflowStep: agent.workflowRunId != null,
       hasMount: (state.sessionProjectMounts[target.sessionId] ?? []).length > 0,
-      provider:
-        state.agentProviderOverride[agent.id] ??
-        agent.providerOverride ??
-        agentProviderOf({ state, session: session ?? null }),
+      provider,
       modelKey: state.agentModelOverride[agent.id] ?? agent.modelOverride ?? null,
       hiddenModels: state.settings?.[SETTING_HIDDEN_MODELS] ?? null,
       canMoveToAuto:
@@ -162,6 +177,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       label: 'Open agent',
       icon: CONCEPT_ICONS.agents,
       group: 'open',
+      placement: 'palette',
       when: ({ facts, viewing }) => !(viewing?.kind === 'agent' && viewing.id === facts.agent.id),
       run: ({ facts, env }) => openAgent({ env, facts }),
     },
@@ -174,7 +190,11 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       blockedReason: ({ facts }) => (facts.hasMount ? null : NO_MOUNT_REASON),
       run: ({ facts, env }) =>
         env.getState().navigate({
-          to: lensPlace({ state: env.getState(), sessionId: facts.sessionId, lens: 'files' }),
+          to: mountChangesPlaceOf({
+            state: env.getState(),
+            sessionId: facts.sessionId,
+            mountId: facts.agent.mountId ?? null,
+          }),
         }),
     },
     {
@@ -182,6 +202,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       label: 'Message this agent',
       icon: MessageSquare,
       group: 'act',
+      placement: 'palette',
       when: ({ facts, viewing }) =>
         !facts.isClosedByUser &&
         !facts.isAdopted &&
@@ -194,161 +215,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
         });
       },
     },
-    {
-      id: 'agent.rename',
-      label: 'Rename',
-      icon: Pencil,
-      group: 'act',
-      when: () => true,
-      run: ({ facts, env }) => {
-        const objectKey = agentObjectKey({ agentId: facts.agent.id });
-        if (requestRename({ objectKey, anchorKey: env.anchorKey })) {
-          return;
-        }
-        openAgent({ env, facts });
-        dispatchAfterNavigation({
-          name: RENAME_REQUEST_EVENT,
-          detail: { objectKey, anchorKey: `agent-header:${facts.agent.id}` },
-        });
-      },
-    },
-    {
-      id: 'agent.stop',
-      label: NAMES.stop,
-      icon: OctagonX,
-      group: 'act',
-      when: ({ facts }) => facts.isTurnRunning,
-      run: ({ facts, env }) =>
-        env.getState().cancelCurrentTurn(facts.sessionId, facts.agent.id, 'user'),
-    },
-    {
-      id: 'agent.close',
-      label: 'Close',
-      icon: CircleCheck,
-      group: 'act',
-      placement: 'palette',
-      isUndoable: true,
-      readNeeds: ['record'],
-      readingSlot: 'inline',
-      when: ({ facts }) => facts.isClosable,
-      run: async ({ facts, env }) => {
-        await env.getState().setAgentDone(facts.sessionId, facts.agent.id);
-        env.getState().undoable({
-          isSilent: true,
-          showToast: env.showToast,
-          title: `${facts.name} closed`,
-          message: 'It stops waiting on you. Reopen it any time.',
-          undo: async () => {
-            await env.getState().clearAgentDone(facts.sessionId, facts.agent.id);
-          },
-        });
-      },
-    },
-    {
-      id: 'agent.reopen',
-      label: 'Reopen',
-      icon: CircleDot,
-      group: 'act',
-      placement: 'palette',
-      when: ({ facts }) => facts.isClosedByUser,
-      run: ({ facts, env }) => env.getState().clearAgentDone(facts.sessionId, facts.agent.id),
-    },
-    {
-      id: 'agent.moveToAuto',
-      label: NAMES.sendToLeadReadOnly,
-      icon: CONCEPT_ICONS.auto,
-      group: 'act',
-      placement: 'palette',
-      description: () => 'The Lead takes over this work and decides what comes next',
-      when: ({ facts }) => facts.canMoveToAuto,
-      blockedReason: ({ facts }) => (facts.isTurnLive ? WAIT_FOR_TURN_REASON : null),
-      run: ({ facts, env }) => {
-        openAgent({ env, facts });
-        dispatchAfterNavigation({
-          name: MOVE_TO_AUTO_EVENT,
-          detail: moveToAutoDetail({ agentId: facts.agent.id }),
-        });
-      },
-    },
-    {
-      id: 'agent.detachFromAuto',
-      label: 'Take over from the Lead',
-      icon: CONCEPT_ICONS.auto,
-      group: 'act',
-      placement: 'palette',
-      description: () => 'Stops the Lead from managing this agent',
-      when: ({ facts }) => facts.isAdopted,
-      blockedReason: ({ facts }) => (facts.isTurnLive ? WAIT_FOR_TURN_REASON : null),
-      run: async ({ facts, env }) => {
-        const outcome = await detachFromAuto({
-          getState: env.getState,
-          sessionId: facts.sessionId,
-          agentId: facts.agent.id,
-        });
-        if (outcome.kind === 'detached') {
-          return 'done';
-        }
-        await env.getState().reportError({
-          recovery: CHECK_STATE,
-          title: "Couldn't detach from the Lead",
-          error: new Error(outcome.message),
-          sessionId: facts.sessionId,
-        });
-        return 'unchanged';
-      },
-    },
-    {
-      id: 'agent.markAutoFinished',
-      label: 'Mark finished',
-      icon: CircleCheck,
-      group: 'act',
-      placement: 'palette',
-      isUndoable: true,
-      description: () => 'Closes this Lead conversation. Write to reopen it.',
-      when: ({ facts }) => facts.autoRest !== null && facts.autoRest.phase !== 'finished',
-      run: async ({ facts, env }) => {
-        const rest = facts.autoRest;
-        if (rest === null || rest.phase === 'finished') {
-          return 'unchanged';
-        }
-        const from = rest.phase;
-        try {
-          await moveAutoRestingPhase({
-            db: tauriDatabase,
-            treeId: rest.treeId,
-            from,
-            to: 'finished',
-            nowMs: Date.now(),
-          });
-        } catch (error) {
-          await env.getState().reportError({
-            recovery: NOTHING_CHANGED,
-            title: "Couldn't mark the Lead finished",
-            error,
-            sessionId: facts.sessionId,
-          });
-          return 'unchanged';
-        }
-        await env.getState().loadAutoTrees({ sessionId: facts.sessionId });
-        env.getState().undoable({
-          isSilent: true,
-          showToast: env.showToast,
-          title: 'Lead finished',
-          message: 'Write to the Lead to reopen it.',
-          undo: async () => {
-            await moveAutoRestingPhase({
-              db: tauriDatabase,
-              treeId: rest.treeId,
-              from: 'finished',
-              to: from,
-              nowMs: Date.now(),
-            });
-            await env.getState().loadAutoTrees({ sessionId: facts.sessionId });
-          },
-        });
-        return 'done';
-      },
-    },
+    AGENT_CONTINUE_ACTION,
     {
       id: 'agent.model',
       label: 'Change model',
@@ -377,17 +244,106 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       },
     },
     {
-      id: 'agent.copyName',
-      label: 'Copy name',
-      icon: Tag,
-      group: 'copy',
-      placement: 'palette',
+      id: 'agent.rename',
+      label: 'Rename',
+      icon: Pencil,
+      group: 'act',
       when: () => true,
-      run: ({ facts, env }) => env.copyText({ text: facts.name }),
+      run: ({ facts, env }) => {
+        const objectKey = agentObjectKey({ agentId: facts.agent.id });
+        if (requestRename({ objectKey, anchorKey: env.anchorKey })) {
+          return;
+        }
+        openAgent({ env, facts });
+        dispatchAfterNavigation({
+          name: RENAME_REQUEST_EVENT,
+          detail: { objectKey, anchorKey: `agent-header:${facts.agent.id}` },
+        });
+      },
+    },
+    {
+      id: 'agent.stop',
+      label: ({ facts }) => (facts.isRun ? NAMES.stopRun : NAMES.stop),
+      icon: OctagonX,
+      group: 'stop',
+      pendingLabel: () => NAMES.stopping,
+      when: ({ facts }) => facts.isTurnRunning || facts.stoppableTreeId !== null,
+      run: async ({ facts, env }) => {
+        if (facts.stoppableTreeId === null) {
+          await env.getState().cancelCurrentTurn(facts.sessionId, facts.agent.id, 'user');
+          return 'done';
+        }
+        try {
+          await stopLeadRun({ treeId: facts.stoppableTreeId });
+          await env.getState().loadAutoTrees({ sessionId: facts.sessionId });
+          return 'done';
+        } catch (error) {
+          await env.getState().reportError({
+            recovery: CHECK_STATE,
+            title: "Couldn't stop the run",
+            error,
+            sessionId: facts.sessionId,
+          });
+          return 'unchanged';
+        }
+      },
+    },
+    AGENT_DONE_ACTION,
+    {
+      id: 'agent.reopen',
+      label: 'Reopen',
+      icon: CircleDot,
+      group: 'next',
+      when: ({ facts }) => facts.isClosedByUser,
+      run: ({ facts, env }) => env.getState().clearAgentDone(facts.sessionId, facts.agent.id),
+    },
+    {
+      id: 'agent.moveToAuto',
+      label: NAMES.sendToLeadReadOnly,
+      icon: CONCEPT_ICONS.auto,
+      group: 'act',
+      placement: 'palette',
+      description: () => 'The Lead takes over this work and decides what comes next',
+      when: ({ facts }) => facts.canMoveToAuto,
+      blockedReason: ({ facts }) => (facts.isTurnLive ? WAIT_FOR_TURN_REASON : null),
+      run: ({ facts, env }) => {
+        openAgent({ env, facts });
+        dispatchAfterNavigation({
+          name: MOVE_TO_AUTO_EVENT,
+          detail: moveToAutoDetail({ agentId: facts.agent.id }),
+        });
+      },
+    },
+    {
+      id: 'agent.detachFromAuto',
+      label: TAKE_BACK_LABEL,
+      icon: CONCEPT_ICONS.auto,
+      group: 'act',
+      placement: 'palette',
+      description: () => 'Stops the Lead from managing this agent',
+      when: ({ facts }) => facts.isAdopted,
+      blockedReason: ({ facts }) => (facts.isTurnLive ? WAIT_FOR_TURN_REASON : null),
+      run: async ({ facts, env }) => {
+        const outcome = await detachFromAuto({
+          getState: env.getState,
+          sessionId: facts.sessionId,
+          agentId: facts.agent.id,
+        });
+        if (outcome.kind === 'detached') {
+          return 'done';
+        }
+        await env.getState().reportError({
+          recovery: CHECK_STATE,
+          title: "Couldn't take it back from the Lead",
+          error: new Error(outcome.message),
+          sessionId: facts.sessionId,
+        });
+        return 'unchanged';
+      },
     },
     {
       id: 'agent.delete',
-      label: 'Delete agent',
+      label: ({ facts }) => (facts.isRun ? NAMES.deleteRun : 'Delete agent'),
       icon: CONCEPT_ICONS.delete,
       group: 'danger',
       when: () => true,

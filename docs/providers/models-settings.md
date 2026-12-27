@@ -10,14 +10,14 @@ resolver ([routing.md](routing.md#one-resolver)), never a second computation.
 
 ## The two pages
 
-- **Models**: three bands, Providers (`ProvidersBand`), Models by weight
-  (`WeightsBand`) and Lead and chats (`LeadBand`), under the saved models notice
+- **Models**: Who works with what (`LeadBand`), Order (`ProvidersBand`), Models by
+  weight (`WeightsBand`) with its Off list, then the saved models notice
 - **Every run**, on Workflows (`EveryRunModels`): no role or task models. It
   mounts `OlderPlanRunsBand` through `defaultsPanelSurfaces.ts`, only while a
   plan run is not discarded (`useHasPlanRuns`)
 - The header names the workspace, or **All workspaces**, and carries no count
 
-## Provider order
+## Order
 
 The row sums up the policy ("Claude, Codex · Cursor as backup") and opens the list
 in place: drag a provider by its handle or move it with Alt and an arrow. This
@@ -25,17 +25,19 @@ band is the one home of the policy and the priority rule.
 
 - **On**: the first On provider is the default for new work, so moving another
   to the top changes the default in the same write
-- **Backup only**: runs only when no On provider can work. A pin on it waits too
+- **Backup**: runs only when no On provider can work. A pin on it waits too
   (skipped as `backup-idle`)
 - **Off**: binds every saved pin, and Auto takes over. Only an explicit pick (one
   turn or one agent chosen by hand) runs there, and the transcript says so once
 - **New**: a provider connected later shows last, unused until turned on
 - **Keep using after the limit** keeps a provider in the order at its limit.
-  **Reset** turns every connected provider On
+  **Back to the connected order** turns every connected provider On, and shows only
+  after a change
 - A session reads the policy live and ignores the `enabledProviders` it stored
 
-The Providers band lists only the providers the Lead can run on, in order. One
-fold follows with a count: **Not connected**, which holds **Open Connections**.
+A row prints the usage of the provider, or "Doesn't share usage". The band lists only
+the providers the Lead can run on, in order. One fold follows with a count: **Not
+connected**, which holds **Open Accounts**.
 `useProviderPolicy` takes the provider ids to list.
 
 The order is the priority rule for the work the Lead hands out. The first provider
@@ -44,28 +46,34 @@ others.
 
 ## Models by weight
 
-Three columns, Heavy, Standard and Light, each with one room line ("2 of 8 on have
-room, 4 backup", from `roomLineOf`). A model sits in the column of its own weight
-(`weightClassOf`: your move, then the shipped exception, then its cost), grouped
-by provider and then by line, newest first.
+Three columns, Heavy, Standard and Light, list the models that are on
+(`weightViewOf`). A model sits in the column of its own weight (`weightClassOf`: your
+move, then the shipped exception, then its cost). A model has one place: a column, or
+**Off** under them.
 
-- Only the newest version of each line and variant is on. Older versions sit under
-  **Older versions** in each column, off, and are turned on one by one. Off is the
-  hidden models setting the pickers read, so a model off here is off there
-  (`parseHiddenModels` starts from `defaultHiddenModels`)
-- The arrow buttons on a row move a model to the next weight, and so do Alt and the
-  left arrow (heavier) or Alt and the right arrow (lighter). The move is stored in the workspace (`modelWeights`, `useModelWeights`). A
-  moved row gets a button that puts it back to its shipped weight, and **Reset to
+- The menu of a model (kind `model`, on right click, Shift F10 and its ⋯) moves it to
+  the two other weights, puts a moved one back, and turns it off. **Turn off** says "In
+  every workspace", because it writes `providers.hiddenModels`, one value for the app
+  and the one the pickers read. The last model of a provider can't be turned off, and
+  the menu says why
+- Alt and the left arrow (heavier) or the right arrow (lighter) move the focused model.
+  A move is stored in the workspace (`modelWeights`, `useModelWeights`). **Reset to
   shipped weights** drops every move
-- A provider filter shows **All** or the providers you choose
-- Only connected providers that run the Lead show models. No effort range is
-  printed
+- **Off** starts closed with its count. Older versions wait behind **Show 9 older
+  versions**, because only the newest version of a line starts on
+  (`defaultHiddenModels`)
+- Only connected providers that run the Lead show models. The page of a provider in
+  Accounts counts its models and opens this list (`ModelsLine`), and so does the gear in
+  a model picker (`ModelVisibilityLink`)
 
-## Lead and chats
+## Who works with what
 
-**Lead model** writes `roleModels.auto`, narrowed to the providers the Lead runs
+**The Lead** writes `roleModels.auto`, narrowed to the providers the Lead runs
 on, with no effort control. **New chats** is the chat default
-(`useChatDefaultModel`). Both end in **Back to Auto**.
+(`useChatDefaultModel`). **Fido, when you speak** is the task model
+`voice_coordinator`, the same value as the picker in its panel (`VoiceRoutingPicker`).
+All three end in **Back to Auto**. The row Agents has no control: it says how the Lead
+picks.
 
 ## Roles and tasks
 

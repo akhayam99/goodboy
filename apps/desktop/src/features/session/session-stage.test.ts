@@ -32,7 +32,25 @@ describe('describeSessionStage', () => {
     expect(approved.reason).not.toBe(errored.reason);
   });
 
-  it('describes a session in the merge queue as in review, in its own calm tone and words', () => {
+  it('says needs you only for what waits for the person, and the rest in its own words', () => {
+    const labelOf = (attention: SessionAttentionReason) =>
+      describeSessionStage(info({ stage: 'attention', attention })).label;
+
+    expect(labelOf('open-question')).toBe('needs you');
+    expect(labelOf('ci-failed')).toBe('needs you');
+    expect(labelOf('unread-reply')).toBe('new reply');
+    expect(labelOf('pr-approved')).toBe('ready to merge');
+  });
+
+  it('says a new reply one time in a sentence', () => {
+    const presentation = describeSessionStage(
+      info({ stage: 'attention', attention: 'unread-reply', reason: 'New reply' }),
+    );
+
+    expect(stateDescription({ presentation })).toBe('new reply');
+  });
+
+  it('describes a session in the merge queue as in review, in amber and its own words', () => {
     const queued = describeSessionStage(
       info({ stage: 'review', attention: 'pr-queued', reason: 'PR #327 in the merge queue' }),
     );
@@ -40,10 +58,10 @@ describe('describeSessionStage', () => {
     expect(queued).toMatchObject({
       label: 'in review',
       reason: 'PR #327 in the merge queue',
-      tone: 'primary',
+      tone: 'warning',
     });
     expect(attentionWordsOf({ reason: 'pr-queued' })).toBe('In merge queue');
-    expect(ATTENTION_REASON_META['pr-queued']).toMatchObject({ mark: 'queue', tone: 'primary' });
+    expect(ATTENTION_REASON_META['pr-queued']).toMatchObject({ mark: 'queue', tone: 'warning' });
     expect(queued.tone).not.toBe(
       describeSessionStage(info({ stage: 'attention', attention: 'pr-approved' })).tone,
     );
@@ -54,7 +72,7 @@ describe('describeSessionStage', () => {
     const closed = describeSessionStage(info({ stage: 'done', prState: 'closed' }));
 
     expect(merged.tone).toBe('merged');
-    expect(closed.tone).toBe('neutral');
+    expect(closed.tone).toBe('danger');
     expect(merged.icon).not.toBe(closed.icon);
   });
 
@@ -112,14 +130,14 @@ describe('the reason table', () => {
   it.each<[SessionAttentionReason, string, string, string]>([
     ['agent-error', '!', 'danger', 'An agent failed'],
     ['push-failed', '!', 'danger', "1 comment didn't go out"],
-    ['ci-failed', '!', 'danger', 'Checks failing'],
+    ['ci-failed', '!', 'danger', 'Checks failed'],
     ['open-question', '?', 'warning', '1 question for you'],
     ['fix-needs-you', '?', 'warning', '1 comment needs you'],
     ['needs-approval', 'approval', 'warning', 'Needs permission'],
     ['plan-approval', 'approval', 'warning', 'Needs approval'],
     ['changes-requested', '!', 'warning', 'Changes requested'],
     ['fix-couldnt-fix', '!', 'warning', '1 comment failed'],
-    ['pr-approved', 'approved', 'success', 'Approved, ready to merge'],
+    ['pr-approved', 'approved', 'success', 'Ready to merge'],
     ['unread-reply', 'none', 'info', 'New reply'],
     ['run-stopped', '!', 'danger', 'Failed'],
     ['run-paused-at-limit', '!', 'warning', 'A run paused at its limit'],
@@ -172,7 +190,7 @@ describe('otherAttentionLinesOf', () => {
 
     expect(lines).toEqual([
       { reason: 'open-question', tone: 'warning', words: '2 questions for you' },
-      { reason: 'ci-failed', tone: 'danger', words: 'Checks failing' },
+      { reason: 'ci-failed', tone: 'danger', words: 'Checks failed' },
     ]);
   });
 

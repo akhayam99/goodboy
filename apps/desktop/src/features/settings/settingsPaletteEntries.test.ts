@@ -50,7 +50,7 @@ describe('settingsPaletteEntries', () => {
     );
     expect(rows.every((entry) => entry.tag === 'Setting' && entry.kind === 'setting')).toBe(true);
     const theme = rows.find((entry) => entry.label === 'Theme');
-    expect(theme?.detail).toBe('Look and alerts · Appearance');
+    expect(theme?.detail).toBe('Look and alerts · Look');
     theme?.run();
     expect(open).toHaveBeenCalledWith({ scope: 'app', section: 'general', row: 'theme' });
   });
@@ -60,7 +60,7 @@ describe('settingsPaletteEntries', () => {
       entry.key.startsWith(SETTING_ROW_KEY_PREFIX),
     );
 
-    expect(rows.map((entry) => entry.label)).toContain('Dock badge');
+    expect(rows.map((entry) => entry.label)).toContain('Number on the Dock icon');
     expect(rows.map((entry) => entry.label)).not.toContain('Branch prefix');
   });
 
@@ -72,11 +72,11 @@ describe('settingsPaletteEntries', () => {
     expect(pages.filter((entry) => entry.key.startsWith('setting:workspace:'))).toEqual([]);
     expect(pages.map((entry) => entry.label)).toEqual([
       'Settings: Look and alerts',
+      'Settings: Voice and meetings',
       'Settings: Editor, terminal, git',
       'Settings: Keyboard shortcuts',
-      'Settings: Storage and search',
-      'Settings: Backup and reset',
-      'Settings: Voice',
+      'Settings: Storage',
+      'Settings: Updates and backup',
       'Settings: iPhone',
     ]);
   });
@@ -93,16 +93,16 @@ describe('settingsPaletteEntries', () => {
     expect(openWorkspace).toHaveBeenCalledWith({ section: 'models' });
   });
 
-  it('opens Replies and commits and still answers to Review replies', () => {
+  it('opens Review replies and still answers to Replies and commits', () => {
     const openWorkspace = vi.fn();
     const entry = entriesOf({ openWorkspace }).find(
-      (candidate) => candidate.key === 'setting:workspace:replies-and-commits',
+      (candidate) => candidate.key === 'setting:workspace:review-replies',
     );
 
-    expect(entry?.label).toBe('Workspace settings: Replies and commits');
-    expect(entry?.secondary).toContain('Review replies');
+    expect(entry?.label).toBe('Workspace settings: Review replies');
+    expect(entry?.secondary).toContain('Replies and commits');
     entry?.run();
-    expect(openWorkspace).toHaveBeenCalledWith({ section: 'replies-and-commits' });
+    expect(openWorkspace).toHaveBeenCalledWith({ section: 'review-replies' });
   });
 
   it('opens Projects and still answers to Folders and Workspace projects', () => {
@@ -123,14 +123,24 @@ describe('settingsPaletteEntries', () => {
       const connections = entries.find((candidate) => candidate.key === CONNECTIONS_SETTING_KEY);
 
       expect(connections?.label).toBe('Go to Accounts');
-      expect(connections?.secondary).toEqual(['Providers', 'Integrations']);
+      expect(connections?.secondary).toEqual(
+        expect.arrayContaining(['Providers', 'Integrations', 'Sign in', 'API key']),
+      );
       expect(entries.filter((entry) => /^(Providers|Integrations):/.test(entry.label))).toEqual([]);
     }
   });
 
   it.each([
-    { former: 'Security findings', label: 'Workspace settings: Trust', section: 'trust' },
-    { former: 'security-findings', label: 'Workspace settings: Trust', section: 'trust' },
+    {
+      former: 'Security findings',
+      label: 'Workspace settings: Permissions',
+      section: 'permissions',
+    },
+    {
+      former: 'security-findings',
+      label: 'Workspace settings: Permissions',
+      section: 'permissions',
+    },
     { former: 'After merge', label: 'Workspace settings: Branches', section: 'branches' },
     { former: 'Saved steps', label: 'Workspace settings: Workflows', section: 'workflows' },
     { former: 'Lead and workflows', label: 'Workspace settings: Workflows', section: 'workflows' },
@@ -161,7 +171,7 @@ describe('settingsPaletteEntries', () => {
     },
     {
       former: 'Backup',
-      label: 'Settings: Backup and reset',
+      label: 'Settings: Updates and backup',
       target: { scope: 'app', section: 'backup' },
     },
     {
@@ -176,7 +186,7 @@ describe('settingsPaletteEntries', () => {
     })),
     {
       former: 'Search index',
-      label: 'Settings: Storage and search',
+      label: 'Settings: Storage',
       target: { scope: 'app', section: 'storage' },
     },
   ])('opens $label when searching its old name $former', ({ former, label, target }) => {
@@ -188,7 +198,7 @@ describe('settingsPaletteEntries', () => {
     expect(open).toHaveBeenCalledWith(target);
   });
 
-  it.each(['Lead model', 'Models in older plan runs', 'Look for new commits'])(
+  it.each(['The Lead', 'Models in older plan runs', 'Look for new commits'])(
     'lists the row %s',
     (label) => {
       expect(entriesOf().map((entry) => entry.label)).toContain(label);
@@ -198,7 +208,7 @@ describe('settingsPaletteEntries', () => {
   it('sends the older plan run row and the model rows to the Models tab', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
     const entries = entriesOf({ openWorkspace });
-    for (const label of ['Models in older plan runs', 'Lead model', 'Models by weight']) {
+    for (const label of ['Models in older plan runs', 'The Lead', 'Models by weight']) {
       entries.find((entry) => entry.label === label)?.run();
     }
 
@@ -209,7 +219,7 @@ describe('settingsPaletteEntries', () => {
     ]);
   });
 
-  it('opens the Level row on Rules, Initiative, and the spend limit on Spending', () => {
+  it('opens the Level row on Rules, Initiative, and the spend limit beside it', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
     const entries = entriesOf({ openWorkspace });
     for (const key of ['stops-for-ok', 'spend-limit']) {
@@ -218,15 +228,13 @@ describe('settingsPaletteEntries', () => {
 
     expect(openWorkspace.mock.calls.map(([params]) => params)).toEqual([
       { section: 'initiative', row: 'stops-for-ok' },
-      { section: 'spending', row: 'spend-limit' },
+      { section: 'initiative', row: 'spend-limit' },
     ]);
   });
 
-  it('opens Models on the Provider order row, which still answers to its old names', () => {
+  it('opens Models on the Order row, which still answers to its old names', () => {
     const openWorkspace = vi.fn<(params: WorkspaceOpenParams) => void>();
-    const entry = entriesOf({ openWorkspace }).find(
-      (candidate) => candidate.label === 'Provider order',
-    );
+    const entry = entriesOf({ openWorkspace }).find((candidate) => candidate.label === 'Order');
     entry?.run();
 
     expect(entry?.secondary).toEqual(
@@ -235,13 +243,13 @@ describe('settingsPaletteEntries', () => {
     expect(openWorkspace.mock.calls.map(([params]) => params.section)).toEqual(['models']);
   });
 
-  it('places Look for new commits, Command status and Rebuild the index on their pages', () => {
+  it('places Look for new commits, the last workspace and Rebuild the index on their pages', () => {
     const placeOf = (label: string) => entriesOf().find((entry) => entry.label === label)?.detail;
 
     expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
-    expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
-    expect(placeOf('Rebuild the index')).toBe('Storage and search · Search');
-    expect(placeOf('Provider order')).toBe('Models · Providers');
-    expect(placeOf('Branch prefix')).toBe('Branches · Naming');
+    expect(placeOf('Go back to the last workspace')).toBe('Look and alerts · When the app opens');
+    expect(placeOf('Rebuild the index')).toBe('Storage · Search');
+    expect(placeOf('Order')).toBe('Models · Order');
+    expect(placeOf('Name of a new branch')).toBe('Branches');
   });
 });

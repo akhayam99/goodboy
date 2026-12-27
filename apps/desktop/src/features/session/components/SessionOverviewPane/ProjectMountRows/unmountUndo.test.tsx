@@ -140,10 +140,12 @@ const unmount = async () => {
       />
     </ToastProvider>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Unmount ledger-core' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Unmount ledger-core?' });
+  fireEvent.click(screen.getByRole('button', { name: 'Remove ledger-core from the session' }));
+  const dialog = await screen.findByRole('dialog', {
+    name: 'Remove ledger-core from the session?',
+  });
   const confirm = await within(dialog).findByRole('button', {
-    name: 'Unmount and remove worktree',
+    name: 'Remove and delete worktree',
   });
   await act(async () => {
     fireEvent.click(confirm);
@@ -152,12 +154,12 @@ const unmount = async () => {
   await vi.waitFor(() => expect(projectMounts()).toHaveLength(0));
 };
 
-describe('Unmount from the project block', () => {
-  it('unmounts, then Undo mounts the project again on its branch', async () => {
+describe('Remove a project from its block', () => {
+  it('removes it, then Undo mounts the project again on its branch', async () => {
     expect(projectMounts()).toHaveLength(1);
     await unmount();
 
-    screen.getByText('Unmounted ledger-core and removed its worktree.');
+    screen.getByText('Removed ledger-core from the session and deleted its worktree.');
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
       await Promise.resolve();

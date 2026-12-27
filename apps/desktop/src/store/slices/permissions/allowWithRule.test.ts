@@ -13,7 +13,13 @@ vi.mock('../../../features/permissions/permissions', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type AgentId, type ProviderRunId, type SessionId } from '@goodboy/types';
+import {
+  TURN_EVENT_CUT_MARK,
+  brandId,
+  type AgentId,
+  type ProviderRunId,
+  type SessionId,
+} from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -127,6 +133,28 @@ describe('allowWithRule', () => {
     await allow();
 
     expect(storySpies.invokePermissionRuleUpsert).toHaveBeenCalledTimes(1);
+    expect(followUps).toEqual([]);
+  });
+
+  it('saves no rule from a request that was kept only in part', async () => {
+    useAppStore.setState({
+      transcripts: {
+        [AGENT_ID]: [
+          {
+            kind: 'permission_request',
+            runId: RUN_ID,
+            toolUseId: 'tu-1',
+            toolName: 'Bash',
+            input: TURN_EVENT_CUT_MARK,
+            at: STORY_NOW,
+          },
+        ],
+      },
+    });
+
+    await expect(allow()).rejects.toThrow('only a part of this request');
+
+    expect(storySpies.invokePermissionRuleUpsert).not.toHaveBeenCalled();
     expect(followUps).toEqual([]);
   });
 });

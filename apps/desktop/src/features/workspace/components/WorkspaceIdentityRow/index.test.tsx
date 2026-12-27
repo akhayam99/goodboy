@@ -34,6 +34,7 @@ import {
 } from '../../../../store/storyHarness';
 import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { createOverlayWatch } from '../../../browser/createOverlayWatch';
 import { WorkspaceIdentityRow } from './index';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 
@@ -111,12 +112,7 @@ const renderMark = () =>
   render(
     <ToastProvider>
       <ShellRail label="Places" form="wide">
-        <WorkspaceIdentityRow
-          isCurrent={false}
-          isStandIn={false}
-          onOpenHome={vi.fn()}
-          onOpenImpact={vi.fn()}
-        />
+        <WorkspaceIdentityRow isCurrent={false} />
       </ShellRail>
     </ToastProvider>,
   );
@@ -168,15 +164,15 @@ describe('WorkspaceIdentityRow', () => {
     expect(item?.closest('[data-slot="shell-rail-item"]')?.textContent).toContain('Acme');
   });
 
-  it('opens to the right of the rail, 12px inside the window, never over the rail', () => {
+  it('opens under the name, inside the window', () => {
     const rectOf = ({ left, top, width, height }: RectParams): DOMRect =>
       new DOMRect(left, top, width, height);
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
       return this.getAttribute('role') === 'dialog'
-        ? rectOf({ left: 0, top: 0, width: 384, height: 480 })
-        : rectOf({ left: 0, top: 40, width: 64, height: 48 });
+        ? rectOf({ left: 0, top: 0, width: 340, height: 320 })
+        : rectOf({ left: 8, top: 44, width: 216, height: 32 });
     });
     vi.stubGlobal('innerWidth', 1440);
     vi.stubGlobal('innerHeight', 900);
@@ -185,17 +181,92 @@ describe('WorkspaceIdentityRow', () => {
     fireEvent.click(screen.getByLabelText('Switch workspace: Acme'));
 
     const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-    expect(Number.parseFloat(dialog.style.left)).toBeGreaterThanOrEqual(64);
-    expect(Number.parseFloat(dialog.style.top)).toBeGreaterThanOrEqual(12);
+    expect(Number.parseFloat(dialog.style.top)).toBeGreaterThanOrEqual(76);
+    expect(Number.parseFloat(dialog.style.left)).toBeGreaterThanOrEqual(0);
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
-  it('keeps the Workspace door inside the switcher, with no second control on the row', () => {
+  it('covers a browser pane it reaches over', () => {
+    const view = document.createElement('div');
+    document.body.append(view);
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: Element,
+    ) {
+      return this === view ? new DOMRect(232, 40, 900, 800) : new DOMRect(8, 80, 340, 300);
+    });
+    const watch = createOverlayWatch();
+    renderMark();
+    expect(watch.covers({ view, rect: view.getBoundingClientRect() })).toBe(false);
+
+    fireEvent.click(screen.getByLabelText('Switch workspace: Acme'));
+
+    expect(createOverlayWatch().covers({ view, rect: view.getBoundingClientRect() })).toBe(true);
+    watch.stop();
+    view.remove();
+    vi.restoreAllMocks();
+  });
+
+  it('closes on Escape and gives the focus back to the name', async () => {
+    renderMark();
+    const trigger = screen.getByLabelText('Switch workspace: Acme');
+    fireEvent.click(trigger);
+    await waitFor(() =>
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true),
+    );
+
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+    await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('starts in the search field when there are many workspaces', async () => {
+    act(() => {
+      useAppStore.setState({
+        workspaces: Array.from({ length: 12 }, (_, index) =>
+          buildStoryWorkspace({
+            id: brandId<WorkspaceId>({ value: `ws-${index + 1}` }),
+            name: `Acme ${index + 1}`,
+            slug: `acme-${index + 1}`,
+          }),
+        ),
+      });
+    });
+    renderMark();
+
+    fireEvent.click(screen.getByLabelText('Switch workspace: Acme 1'));
+
+    const field = await screen.findByRole('searchbox', { name: 'Search workspaces' });
+    await waitFor(() => expect(document.activeElement).toBe(field));
+  });
+
+  it('is one button, with no second control on the row', () => {
     renderMark();
 
     expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.queryByLabelText('Open Workspace')).toBeNull();
+  });
+
+  it('is a tile in the top bar while the sidebar is hidden, with the same popover and dot', () => {
+    act(() =>
+      useAppStore.setState({
+        unreadWorkspaceIds: new Set([brandId<WorkspaceId>({ value: 'ws-2' })]),
+      }),
+    );
+    render(
+      <ToastProvider>
+        <WorkspaceIdentityRow isCurrent={false} place="bar" />
+      </ToastProvider>,
+    );
+
+    const tile = screen.getByRole('button', {
+      name: 'Switch workspace: Acme, activity in another workspace',
+    });
+    expect(tile.querySelector('[data-workspace-tile]')?.textContent).toBe('A');
+    act(() => {
+      window.dispatchEvent(new CustomEvent('goodboy:open-workspace-switcher'));
+    });
+    screen.getByRole('dialog', { name: 'Switch or open a workspace' });
   });
 
   it('renders nothing without a workspace', () => {
@@ -223,25 +294,26 @@ describe('WorkspaceIdentityRow', () => {
       reasonWords: ['1 question for you'],
     });
 
-    it('shows the number in amber on the row and says it in the label', () => {
+    type DotParams = {
+      readonly container: HTMLElement;
+    };
+
+    const dotOf = ({ container }: DotParams): Element | null =>
+      container.querySelector('[data-slot="rail-mark"][data-dot]');
+
+    beforeEach(() => {
       act(() => {
         useAppStore.setState({
-          attentionFromDatabase: { [NORTHWIND]: entryOf({ count: 2, tone: 'warning' }) },
+          workspaces: [
+            buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Acme', slug: 'acme' }),
+            buildStoryWorkspace({ id: NORTHWIND, name: 'Northwind', slug: 'northwind' }),
+            buildStoryWorkspace({ id: CASCADIA, name: 'Cascadia', slug: 'cascadia' }),
+          ],
         });
       });
-      const { container } = renderMark();
-
-      const mark = container.querySelector('[data-count-badge]');
-      expect(mark?.getAttribute('data-placement')).toBe('corner');
-      expect(mark?.getAttribute('data-count-badge')).toBe('warning');
-      expect(
-        screen
-          .getByLabelText('Switch workspace: Acme, 2 sessions need you in other workspaces')
-          .getAttribute('aria-expanded'),
-      ).toBe('false');
     });
 
-    it('adds the workspaces together and turns red when one of them is broken', () => {
+    it('shows a yellow dot on the row, no number, and says the number in the label', () => {
       act(() => {
         useAppStore.setState({
           attentionFromDatabase: {
@@ -252,9 +324,35 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      const mark = container.querySelector('[data-count-badge]');
-      expect(mark?.getAttribute('data-count-badge')).toBe('danger');
+      expect(container.querySelector('[data-count-badge]')).toBeNull();
+      expect(dotOf({ container })?.getAttribute('data-dot')).toBe('warning');
       screen.getByLabelText('Switch workspace: Acme, 3 sessions need you in other workspaces');
+    });
+
+    it('is right for a workspace that was never opened here, from the database alone', () => {
+      act(() => {
+        useAppStore.setState({
+          sessions: [],
+          windowPresence: {},
+          attentionFromWindows: {},
+          attentionFromDatabase: { [NORTHWIND]: entryOf({ count: 1, tone: 'warning' }) },
+        });
+      });
+      renderMark();
+
+      screen.getByLabelText('Switch workspace: Acme, 1 session needs you in other workspaces');
+    });
+
+    it('shows no dot for a disconnected workspace', () => {
+      act(() => {
+        useAppStore.setState({
+          workspaces: [buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Acme', slug: 'acme' })],
+          attentionFromDatabase: { [NORTHWIND]: entryOf({ count: 2, tone: 'warning' }) },
+        });
+      });
+      const { container } = renderMark();
+
+      expect(dotOf({ container })).toBeNull();
     });
 
     it('leaves out the count of the workspace this window shows', () => {
@@ -265,7 +363,7 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      expect(container.querySelector('[data-count-badge]')).toBeNull();
+      expect(dotOf({ container })).toBeNull();
     });
 
     it('prefers the report of the window that shows the workspace over the database', () => {
@@ -278,7 +376,7 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      expect(container.querySelector('[data-count-badge]')).not.toBeNull();
+      expect(dotOf({ container })).not.toBeNull();
       screen.getByLabelText('Switch workspace: Acme, 5 sessions need you in other workspaces');
     });
 
@@ -292,7 +390,7 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      expect(container.querySelector('[data-count-badge]')).not.toBeNull();
+      expect(dotOf({ container })).not.toBeNull();
       screen.getByLabelText('Switch workspace: Acme, 2 sessions need you in other workspaces');
     });
 
@@ -306,7 +404,7 @@ describe('WorkspaceIdentityRow', () => {
       });
       const { container } = renderMark();
 
-      expect(container.querySelector('[data-count-badge]')).toBeNull();
+      expect(dotOf({ container })).toBeNull();
     });
   });
 
@@ -361,12 +459,7 @@ describe('WorkspaceIdentityRow', () => {
       render(
         <div data-testid="clip" style={{ width: 320, overflow: 'hidden' }}>
           <ShellRail label="Places" form="wide">
-            <WorkspaceIdentityRow
-              isCurrent={false}
-              isStandIn={false}
-              onOpenHome={vi.fn()}
-              onOpenImpact={vi.fn()}
-            />
+            <WorkspaceIdentityRow isCurrent={false} />
           </ShellRail>
         </div>,
       );
@@ -374,124 +467,6 @@ describe('WorkspaceIdentityRow', () => {
       const alert = screen.getByRole('alert');
       expect(screen.getByTestId('clip').contains(alert)).toBe(false);
       expect(alert.closest('[data-anchored-layer]')?.parentElement).toBe(document.body);
-    });
-  });
-
-  describe('the projects in the selector', () => {
-    const projectsOf = ({ count }: { readonly count: number }): ReadonlyArray<Project> =>
-      Array.from({ length: count }, (_, index) =>
-        buildStoryProject({
-          id: brandId<ProjectId>({ value: `proj-${index}` }),
-          workspaceId: WORKSPACE_ID,
-          name: `acme-svc-${index}`,
-          kind: 'repo',
-          baseBranch: 'main',
-          rootPath: `/code/acme-svc-${index}`,
-        }),
-      );
-
-    type SeedParams = {
-      readonly count: number;
-      readonly behind?: ReadonlyArray<number>;
-    };
-
-    const seed = ({ count, behind = [] }: SeedParams) => {
-      const projects = projectsOf({ count });
-      act(() => {
-        useAppStore.setState({
-          projects,
-          repoDivergence: Object.fromEntries(
-            projects.map((project, index) => [
-              project.id,
-              behind.includes(index)
-                ? reportOf({ state: 'behind', behind: 3 })
-                : reportOf({ state: 'up-to-date' }),
-            ]),
-          ),
-        });
-      });
-    };
-
-    const pulls = () =>
-      storySpies.tauriInvoke.mock.calls.filter(([name]) => name === 'checkout_update_base');
-
-    it('draws no badge while every project is up to date', () => {
-      seed({ count: 2 });
-      const { container } = renderMark();
-
-      expect(container.querySelector('[data-count-badge]')).toBeNull();
-      expect(screen.queryByLabelText('Switch workspace: Acme')).not.toBeNull();
-    });
-
-    it('draws a quiet count for the projects behind and names it', async () => {
-      seed({ count: 3, behind: [0, 2] });
-      const { container } = renderMark();
-
-      await screen.findByLabelText('Switch workspace: Acme, 2 projects to pull');
-      const badge = container.querySelector('[data-count-badge]');
-      expect(badge?.getAttribute('data-placement')).toBe('corner');
-      expect(badge?.getAttribute('data-count-badge')).toBe('neutral');
-    });
-
-    it('lists the projects in the selector popover under the current workspace, before the other workspaces', async () => {
-      seed({ count: 3, behind: [1] });
-      renderMark();
-      await screen.findByLabelText('Switch workspace: Acme, 1 project to pull');
-
-      fireEvent.click(screen.getByLabelText('Switch workspace: Acme, 1 project to pull'));
-
-      const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-      const current = within(dialog).getByRole('region', { name: 'Current workspace: Acme' });
-      const projects = await within(dialog).findByRole('region', { name: 'Projects' });
-      const switchGroup = within(dialog).getByRole('region', { name: 'Switch workspace' });
-      const after = Node.DOCUMENT_POSITION_FOLLOWING;
-      expect(current.compareDocumentPosition(projects) & after).toBeTruthy();
-      expect(projects.compareDocumentPosition(switchGroup) & after).toBeTruthy();
-      expect(within(projects).queryByText('3 behind')).not.toBeNull();
-    });
-
-    it('pulls a project with the same command the row always ran', async () => {
-      seed({ count: 3, behind: [1] });
-      renderMark();
-      fireEvent.click(await screen.findByLabelText('Switch workspace: Acme, 1 project to pull'));
-
-      const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-      fireEvent.click(
-        await within(dialog).findByRole('button', { name: 'Pull main in acme-svc-1' }),
-      );
-
-      await waitFor(() => expect(pulls()).toHaveLength(1));
-      expect(pulls()[0]?.[1]).toEqual(
-        expect.objectContaining({ checkoutPath: '/code/acme-svc-1', baseBranch: 'main' }),
-      );
-    });
-
-    it('offers a filter only past six projects', async () => {
-      seed({ count: 6 });
-      renderMark();
-      fireEvent.click(screen.getByLabelText('Switch workspace: Acme'));
-      await screen.findByRole('region', { name: 'Projects' });
-      expect(screen.queryByRole('searchbox', { name: 'Filter projects' })).toBeNull();
-
-      cleanup();
-      seed({ count: 7 });
-      renderMark();
-      fireEvent.click(screen.getByLabelText('Switch workspace: Acme'));
-      await screen.findByRole('region', { name: 'Projects' });
-      expect(screen.queryByRole('searchbox', { name: 'Filter projects' })).not.toBeNull();
-    });
-
-    it('closes on Escape and gives the focus back to the selector', async () => {
-      seed({ count: 2, behind: [0] });
-      renderMark();
-      const trigger = await screen.findByLabelText('Switch workspace: Acme, 1 project to pull');
-      fireEvent.click(trigger);
-      await screen.findByRole('region', { name: 'Projects' });
-
-      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
-
-      await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
-      expect(document.activeElement).toBe(trigger);
     });
   });
 });

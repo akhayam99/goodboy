@@ -55,26 +55,14 @@ describe('MountProjectAction', () => {
   afterEach(cleanup);
 
   it('renders a single labelled action regardless of mount state', async () => {
-    render(
-      <MountProjectAction
-        sessionId={SESSION_ID}
-        workspaceId={WORKSPACE_ID}
-        presentation="button"
-      />,
-    );
+    render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
 
     expect(screen.getByRole('button', { name: 'Mount a project' })).toBeDefined();
   });
 
   it('tells the workspace has no projects and offers to connect one in the same picker', async () => {
     store.projects = [];
-    render(
-      <MountProjectAction
-        sessionId={SESSION_ID}
-        workspaceId={WORKSPACE_ID}
-        presentation="button"
-      />,
-    );
+    render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
     await openPicker();
 
     expect(screen.getByText('This workspace has no folder yet.')).toBeDefined();
@@ -87,13 +75,7 @@ describe('MountProjectAction', () => {
     store.sessionProjectMounts = {
       'session-1': [{ mountId: 'mount-1', projectId: 'api' }],
     };
-    render(
-      <MountProjectAction
-        sessionId={SESSION_ID}
-        workspaceId={WORKSPACE_ID}
-        presentation="button"
-      />,
-    );
+    render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
 
     await openPicker();
     expect(screen.queryByRole('button', { name: 'Project actions' })).toBeNull();
@@ -103,13 +85,7 @@ describe('MountProjectAction', () => {
 
   it('lists an unmounted project for mounting', async () => {
     store.projects = [project({ id: 'api', name: 'API' })];
-    render(
-      <MountProjectAction
-        sessionId={SESSION_ID}
-        workspaceId={WORKSPACE_ID}
-        presentation="button"
-      />,
-    );
+    render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
     await openPicker();
 
     expect(screen.getByRole('button', { name: 'Mount API' })).toBeDefined();
@@ -120,13 +96,7 @@ describe('MountProjectAction', () => {
       project({ id: 'relay', name: 'notify-relay' }),
       { ...project({ id: 'ledger', name: 'ledger-core' }), starredAt: '2026-09-25T09:00:00.000Z' },
     ];
-    render(
-      <MountProjectAction
-        sessionId={SESSION_ID}
-        workspaceId={WORKSPACE_ID}
-        presentation="button"
-      />,
-    );
+    render(<MountProjectAction sessionId={SESSION_ID} workspaceId={WORKSPACE_ID} />);
     await openPicker();
 
     expect(

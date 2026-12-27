@@ -1,6 +1,6 @@
 import type { MenuEntry, MenuItemEntry } from './menuTypes';
 
-const MENU_RULE_MIN_ROWS = 5;
+const MENU_RULE_MIN_ROWS = 2;
 
 const MENU_MIN_ROWS = 2;
 

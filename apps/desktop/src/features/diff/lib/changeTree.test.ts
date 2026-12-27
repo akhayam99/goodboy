@@ -176,31 +176,6 @@ describe('buildChangeTree groups', () => {
     expect(files.slice(-2).map((file) => file.path)).toEqual(['dist/bundle.js', 'pnpm-lock.yaml']);
   });
 
-  it('groups by kind in a fixed order with the folder kept beside each name', () => {
-    const { rows } = buildChangeTree({ files: MIXED, group: 'kind' });
-
-    expect(rows.filter((row) => row.kind === 'folder').map((row) => row.label)).toEqual([
-      'Source',
-      'Tests',
-      'Config',
-      'Docs',
-      'Generated',
-    ]);
-    const csv = rows.find((row) => row.id === 'src/ledger/export/csv.ts');
-    expect(csv).toMatchObject({
-      kind: 'file',
-      depth: 1,
-      dir: 'src/ledger/export',
-      parentId: 'group:source',
-    });
-  });
-
-  it('leaves out kinds that have no file', () => {
-    const { rows } = buildChangeTree({ files: [fileAt('src/a.ts')], group: 'kind' });
-
-    expect(rows.filter((row) => row.kind === 'folder').map((row) => row.label)).toEqual(['Source']);
-  });
-
   it('keeps no folder dir on rows in the folder grouping', () => {
     const { rows } = buildChangeTree({ files: SAMPLE });
 
@@ -363,15 +338,13 @@ describe('orderLikeTree', () => {
 
   const SETS = pathSets(300);
 
-  it('lists the files in the order of the rows, for every grouping', () => {
+  it('lists the files in the order of the rows', () => {
     for (const paths of SETS) {
-      for (const group of ['folders', 'kind'] as const) {
-        const tree = buildChangeTree({ files: paths.map((path) => fileAt(path)), group });
+      const tree = buildChangeTree({ files: paths.map((path) => fileAt(path)) });
 
-        expect(tree.files.map((file) => file.path)).toEqual(
-          tree.rows.filter((row) => row.kind === 'file').map((row) => row.id),
-        );
-      }
+      expect(tree.files.map((file) => file.path)).toEqual(
+        tree.rows.filter((row) => row.kind === 'file').map((row) => row.id),
+      );
     }
   });
 

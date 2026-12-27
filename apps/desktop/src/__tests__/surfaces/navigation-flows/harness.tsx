@@ -19,6 +19,7 @@ import {
   brandId,
   type Agent,
   type BranchCommit,
+  type IsoDateTime,
   type Session,
   type SessionId,
   type WorktreeStatus,
@@ -94,7 +95,20 @@ export const setBranchPushed = ({ isPushed }: UpstreamParams): void => {
   resetWorktreeStatusCache();
 };
 
+let changedNow = 0;
+
+type ChangedParams = {
+  readonly count: number;
+};
+
+export const setChangedFiles = ({ count }: ChangedParams): void => {
+  changedNow = count;
+  resetWorktreeStatusCache();
+};
+
 const BRIDGE: Readonly<Record<string, unknown>> = {
+  gh_install_way: 'homebrew',
+  gh_install: true,
   worktree_commits: COMMITS,
   worktree_diff: '',
   browser_session_close: { closed: 0, failed: [] },
@@ -133,6 +147,7 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 };
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
+  [/FROM auto_trees\b/, []],
   [/FROM history_plans /, []],
   [/^SELECT value FROM workspace_values WHERE workspace_id = \? AND key = \?$/, []],
   [/FROM voice_(threads|history) /, []],
@@ -246,6 +261,7 @@ export const bridge = (command: string, args?: BridgeArgs): Promise<unknown> => 
     return Promise.resolve({
       ...STATUS,
       upstreamDistance: upstreamDistanceNow,
+      workingTree: { ...STATUS.workingTree, unstaged: changedNow, changed: changedNow },
       branch: branchAt(args?.worktreePath),
     });
   }
@@ -538,33 +554,26 @@ export const clickBackArrow = async (): Promise<void> => {
 export const terminalDocked = async (): Promise<HTMLElement> =>
   screen.findByRole('region', { name: 'Terminal' }, WAIT);
 
-const LEVEL = '[data-level-layer="session"]';
-
 const sessionTab = (label: RegExp): HTMLElement =>
   within(screen.getByRole('tablist', { name: 'Session pages' })).getByRole('tab', { name: label });
 
-export const sessionLevel = async (): Promise<HTMLElement> => {
-  if (document.querySelector(LEVEL) === null) {
-    await click(await waitFor(() => sessionTab(/^Context/), WAIT));
+export const sessionBranches = async (): Promise<HTMLElement> => {
+  if (screen.queryByRole('region', { name: 'Branches' }) === null) {
+    await click(await waitFor(() => sessionTab(/^Overview/), WAIT));
   }
-  await waitFor(() => expect(document.querySelector(LEVEL)).not.toBeNull(), WAIT);
-  const level = document.querySelector<HTMLElement>(LEVEL);
-  if (level === null) {
-    throw new Error('the session shows no Projects and Linked cards');
-  }
-  return level;
+  return screen.findByRole('region', { name: 'Branches' }, WAIT);
 };
 
 export const openCrumb = async (label: RegExp): Promise<void> => {
   if (label.test('Branch')) {
-    if (document.querySelector(`${LEVEL} [data-worktree-current]`)) {
+    if (screen.queryByRole('tablist', { name: 'Branch pages' }) !== null) {
       return;
     }
-    const level = within(await sessionLevel());
-    const projects = within(level.getByRole('group', { name: 'Projects' }));
-    const [first] = projects.getAllByRole('button').filter((row) => row.closest('li') !== null);
-    if (first === undefined) {
-      throw new Error('the session level lists no worktree');
+    const first = (await sessionBranches()).querySelector<HTMLElement>(
+      '[data-branch-row] [data-list-grid-row]',
+    );
+    if (first === null) {
+      throw new Error('the Overview lists no branch');
     }
     await click(first);
     return;
@@ -590,14 +599,28 @@ export const openWorktreeEntry = async (name: RegExp): Promise<void> => {
 };
 
 export const openWorktreeMenu = async (): Promise<void> => {
-  const level = await sessionLevel();
-  const trigger = level.querySelector<HTMLElement>('[data-worktree-actions] button');
-  const row = trigger?.closest('[data-worktree-actions]')?.parentElement ?? null;
+  const row = (await sessionBranches()).querySelector<HTMLElement>(
+    '[data-branch-row] [data-list-grid-row]',
+  );
   if (row === null) {
-    throw new Error('the current branch row draws no menu button');
+    throw new Error('the Overview lists no branch');
   }
   fireEvent.contextMenu(row);
   await settle();
+};
+
+const ARCHIVED_AT = brandId<IsoDateTime>({ value: '2026-10-20T09:00:00.000Z' });
+
+type ArchiveParams = {
+  readonly sessionId: string;
+};
+
+export const archiveSession = ({ sessionId }: ArchiveParams): void => {
+  useAppStore.setState((state) => ({
+    sessions: state.sessions.map((candidate) =>
+      candidate.id === sessionId ? { ...candidate, archivedAt: ARCHIVED_AT } : candidate,
+    ),
+  }));
 };
 
 export const openPalette = async (label: RegExp, query?: string): Promise<void> => {
@@ -683,8 +706,8 @@ export const lens = (lensName: string | null) => async (ctx: Ctx) => {
 type BranchTabName = 'pr' | 'comments' | 'files' | 'commits' | 'checks';
 
 const BRANCH_TAB_LABEL: Readonly<Record<BranchTabName, RegExp>> = {
-  pr: /^Conversation/,
-  comments: /^Review/,
+  pr: /^(?:Pull|Merge) request/,
+  comments: /^Comments/,
   files: /^Changes/,
   commits: /^Commits/,
   checks: /^Checks/,
@@ -715,7 +738,7 @@ export const branchTab = (tab: BranchTabName) => async (ctx: Ctx) => {
 
 export const changesTab = async (ctx: Ctx): Promise<void> => {
   await branchTab('files')(ctx);
-  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /^Against / })).toBeDefined();
 };
 
 export const both =
@@ -729,7 +752,7 @@ export const both =
 const FOREIGN_CONTROLS: ReadonlyArray<RegExp> = [
   /^Edit commits/,
   /^PR #\d+/,
-  /^Open in Review/,
+  /^Open in Comments/,
   /^Fix \d+ notes?$/,
   /^Rewrite and push/,
 ];
@@ -773,7 +796,7 @@ export const LENS_ROWS: ReadonlyArray<LensRow> = [
   { label: 'Overview', lens: null, lands: overviewLands },
   { label: 'Runs', lens: 'workflows', lands: tabSelected('Runs') },
   { label: 'Artifacts', lens: 'plans', lands: tabSelected('Artifacts') },
-  { label: 'Review', lens: 'branch', lands: branchTab('comments') },
+  { label: 'Comments', lens: 'branch', lands: branchTab('comments') },
   { label: 'Changes', lens: 'branch', lands: changesTab },
   {
     label: 'Pull request',
@@ -823,7 +846,6 @@ export const installNavigationHooks = (): void => {
   }, STORE_IMPORT_TIMEOUT_MS);
   beforeEach(async () => {
     await resetStoryStore();
-    localStorage.removeItem(STORAGE_KEYS.sessionRailTreeOpen);
     consoleErrors = [];
     insertedAgents.clear();
     calls = new Set();
@@ -859,6 +881,7 @@ export const runNavigationRows = ({ rows }: RunParams): void => {
           await row.lands(ctx);
         } finally {
           setBranchPushed({ isPushed: false });
+          setChangedFiles({ count: 0 });
         }
         expectOwnControlsOnly(ctx);
 

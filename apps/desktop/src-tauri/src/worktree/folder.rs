@@ -172,6 +172,7 @@ pub(crate) fn remove_worktree_folder_allowing(
 
 #[tauri::command]
 pub async fn worktree_folder_remove(
+    app: tauri::AppHandle,
     leases: tauri::State<'_, crate::worktree_writer::WriterLeases>,
     repo_path: String,
     path: String,
@@ -187,9 +188,7 @@ pub async fn worktree_folder_remove(
             selected,
             allow_local_commits.unwrap_or(false),
             &mut |cwd, args| git(cwd, args),
-            &mut |target| {
-                crate::worktree_writer::is_lease_live(&registry, target.to_string_lossy().as_ref())
-            },
+            &mut |target| crate::turn::is_folder_held(&app, &registry, target),
         )
     })
     .await

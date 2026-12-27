@@ -13,7 +13,6 @@ import type {
 import type { AppState } from '../../../../../store/types';
 import { useAppStore } from '../../../../../store';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
-import { STORAGE_KEYS } from '../../../../../shared/lib/storage-keys';
 import { SESSION_ID } from '../activityRunSeed';
 import { mockSceneIpc } from '../mockSceneIpc';
 import { handlersFor } from '../brand/DiffStage';
@@ -236,11 +235,10 @@ const extraBranchesOf = ({
 };
 
 type SeedParams = {
-  readonly isCardFolded: boolean;
   readonly hasManyBranches?: boolean;
 };
 
-export const seedR4Rail = ({ isCardFolded, hasManyBranches = false }: SeedParams): void => {
+export const seedR4Rail = ({ hasManyBranches = false }: SeedParams): void => {
   const files = handlersFor(BRANCH_FILES_PATCH);
   mockSceneIpc((command, payload) => {
     if (command === 'worktree_changed_files') {
@@ -251,15 +249,6 @@ export const seedR4Rail = ({ isCardFolded, hasManyBranches = false }: SeedParams
     }
     return UNANSWERED;
   });
-  try {
-    localStorage.setItem(
-      STORAGE_KEYS.sessionRailFoldedCards,
-      isCardFolded ? '["projects","linked"]' : '[]',
-    );
-    localStorage.setItem(STORAGE_KEYS.sessionRailTreeOpen, JSON.stringify({}));
-  } catch {
-    return;
-  }
   useAppStore.setState((state) => {
     const backfill = state.mountGithub[BACKFILL_MOUNT];
     const relay = state.mountGithub[RELAY_MOUNT];

@@ -78,7 +78,7 @@ const start = async ({
   }
   const resolved = checkRoutingOf({ state, sessionId, mountId });
   if (resolved.isBlocked && routing === undefined) {
-    throw new Error('Show a model for the Debugger in Settings, or choose one before analyzing.');
+    throw new Error('Turn on a model for the Debugger in Models, or choose one before analyzing.');
   }
   const target = {
     cwd: repo.worktreePath,

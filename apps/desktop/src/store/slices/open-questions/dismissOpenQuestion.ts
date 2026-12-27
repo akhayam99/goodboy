@@ -22,9 +22,14 @@ export const settleDismissedQuestion = async ({
   sessionId,
   question,
 }: SettleParams): Promise<void> => {
-  await markOpenQuestionDismissed(tauriDatabase, question.id);
-  announceSessionFact({ kind: 'open-question', sessionId });
+  const isDismissed = await markOpenQuestionDismissed(tauriDatabase, question.id);
+  if (isDismissed === false) {
+    await get().loadSessionOpenQuestions(sessionId);
+    await get().loadSessionAnsweredQuestions(sessionId);
+    return;
+  }
   storedQuestionDrafts.forget({ questionIds: [question.id] });
+  await get().loadSessionOpenQuestions(sessionId);
   set((state) => ({
     sessionOpenQuestions: {
       ...state.sessionOpenQuestions,
@@ -33,7 +38,7 @@ export const settleDismissedQuestion = async ({
       ),
     },
   }));
-  await get().loadSessionOpenQuestions(sessionId);
+  announceSessionFact({ kind: 'open-question', sessionId });
   await get().loadSessionDismissedQuestions(sessionId);
   await get().recordSessionEvent({
     sessionId,

@@ -18,8 +18,8 @@
 - **Board geometry.** Header and lanes share one frame centred in the pane, so the
   title starts on the first lane's edge. `boardLayoutOf` gives the one lane width and says
   when the four lanes scroll. A card's line about now is `cardNowOf`.
-- Repository state lives in the Projects section of the workspace selector
-  (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
+- Repository state lives on the Projects tab of the Workspace page
+  (`RepoStatusLine`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.
 - **An archived session is read only until Restore.** Its Overview header holds
   Restore alone; notices, unassigned comments and Next are not drawn; the composer,
@@ -29,6 +29,10 @@
   **Stop 2 agents and archive**; with none it archives at once with Undo. An agent
   that does not stop keeps the session where it was, and Undo brings it back with
   its agents reading Stopped (`archiveTask`, `archiveConfirmOf`).
+- **Delete stops the Lead and the live agents first.** The confirm of one
+  session says so (**Stops 2 agents first.**, `deleteStopsLine`). One that does not stop keeps the
+  session where it was, and the confirm shows the reason (`deleteTask`,
+  [auto/stops.md](../auto/stops.md#deleting-the-session)).
 
 ### Three surfaces, three jobs
 
@@ -57,7 +61,7 @@
 ### One list names every destination
 
 `DESTINATIONS` (`shared/navigation/destinations.ts`) owns, for Home, Board, Tasks,
-Workflows, Chat, Calendar, Workspace, Voice, Accounts, Impact, Ports, Notifications, Terminal, Browser,
+Workflows, Chat, Calendar, Workspace, Fido, Accounts, Impact, Ports, Notifications, Terminal, Browser,
 Settings, Guide and What's new, in one order: the name, the glyph, the shortcut, the
 menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 `rail`, `palette`, `topBar` or `foot`).
@@ -73,14 +77,13 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   Rust menu against it; the Go menu starts with Home, holds no Ports row, and keeps a
   separator after Notifications. The shortcut sheet keeps registry order, and
   `destinations.test.ts` checks its Navigate group follows the list.
-- A place has three entrances: a door, a Go menu row and a shortcut. `RAIL_ORDER`
-  numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
-  Chat, Calendar, Workflows, Impact, Accounts and Settings, through
-  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Voice and Help
-  have no number: `CHORD_PLACE_ORDER` skips Goodboy, which has no column door and opens from ⌘K or the Go menu, and Workspace, which has a door and a Go menu row but no number so the digits of the other places stay put;
+- A place has three entrances: a door, a Go menu row and a shortcut. `CHORD_PLACE_ORDER`
+  numbers the shortcuts as the column lists the places: `place.1` to `place.8` (⌃1 to ⌃8) empty the main cell for Home, open the Board, Tasks,
+  Chat, Calendar, Workspace, Accounts and Settings, through
+  `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Workflows, Impact and Fido have no number: they open from Workspace, the Go menu or ⌘K;
   hold fn, or ⌃ Space (`voice.talk`), to talk anywhere in the app, except that a focused terminal keeps ⌃ Space. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
-  every place has all three, Goodboy and Workspace excepted for the chord.
+  every place of the column has all three.
 - Board answers to Sessions in the palette, its page titled Board. Each session page
   has its own glyph: Runs `CONCEPT_ICONS.runs`, not the Workflows glyph, Artifacts
   `CONCEPT_ICONS.plans`. Accounts draws the plug and answers to Providers and
@@ -91,12 +94,12 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 A thing that must exist in state A and can exist in state B lives where it must, and
 B gets no second copy.
 
-- Workspace identity is the selector at the top of the places rail, and repository
-  state is part of it: a quiet count on the selector row while a base branch is
-  behind or diverged on origin, and a Projects section in its popover. The count
-  comes from `repoEntryFactsOf`, each row's facts from `repoRowFactsOf`; the
-  background check is `useRepoDivergenceCheck` over `checkRepoDivergence`, mounted by
-  the selector row.
+- Workspace identity is the name at the top of the places rail. Repository state is
+  not part of it: a quiet count sits on the **Workspace** row while a base branch is
+  behind or diverged on origin, and each project says it on its own row of the
+  Projects tab. The count comes from `repoEntryFactsOf`, each row's facts from
+  `repoRowFactsOf`; the background check is `useRepoDivergenceCheck` over
+  `checkRepoDivergence`, mounted by `FolderGitWatch`.
 - Neither the column nor a studio header repeats the workspace name. A studio
   subtitle is a one-line purpose or the installed version, never the workspace.
 
@@ -141,7 +144,7 @@ B gets no second copy.
   tab: its back button and Esc (`studioUpSlot`) go up to the list, and the `workflows`
   destination opens the tab (`WORKFLOWS_TAB_PLACE`), never a second home.
   An app page (Settings, Help, New workspace) shows Back to app; a workspace page
-  (Tasks, Workflows, Chat, Calendar, Workspace, Voice, Accounts, Impact, Terminal, Browser, Ports,
+  (Tasks, Workflows, Chat, Calendar, Workspace, Fido, Accounts, Impact, Terminal, Browser, Ports,
   Notifications) shows no exit control. Nothing has a Close button.
 
 ### One selected sign
@@ -149,11 +152,11 @@ B gets no second copy.
 Every page lights exactly one row of the column, the light pill with
 `aria-current="page"`: the open studio's door; New session while the draft is open;
 Board on the board; the session row inside a session, and the current page tab is
-the tabs' sign; the workspace row on Home and on a page with no row of its own.
+the tabs' sign; Home on Home; the workspace row on a page with no row of its own.
 
 - Help, Impact, Notifications and New workspace have no row, so they light the
   workspace row (`railRowOf`). It stands in for them, so it takes
-  `aria-current="true"` and keeps `page` for Home. The bell also shows its page is open.
+  `aria-current="true"`, never `page`. The bell also shows its page is open.
 - Every control reads the sign from one place (`columnPlaceOf`, through
   `selectColumnPlace` and `useColumnPlace`), so no page leaves two lit. Under any
   page the session row is remembered, never current.
@@ -187,7 +190,7 @@ workspace, owned by the navigation slice ([addresses.md](addresses.md)).
   the last operation outside a text field or terminal. Dismissing the toast keeps
   the operation, and a failed Undo stays retryable.
 - Session unlink snapshots every placement of one task, every branch included. A
-  move (`Move to`, Remove from this branch, Link work to this branch) is one
+  move (`Move to`, Remove from this branch, Link a task to this branch) is one
   operation replacing the task's rows in one write, so branch to branch is one Undo,
   and it snapshots the session placement it may create.
 - Undo compares the current placements with the expected result and restores the

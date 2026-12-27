@@ -159,7 +159,7 @@ describe('branchStoryOf, pull request', () => {
       fact,
       detail: { failingChecks: ['static-analysis'], openThreads: 0 },
     });
-    expect(named.word).toBe('Checks failing');
+    expect(named.word).toBe('1 check failed');
     expect(named.blocker).toBe('static-analysis failed');
     expect(named.rank).toBe(0);
     expect(named.tone).toBe('danger');
@@ -170,40 +170,43 @@ describe('branchStoryOf, pull request', () => {
       request: { checks: 'success', reviewDecision: 'changes_requested' },
       status: status({}),
     });
-    expect(storyOf({ fact }).blocker).toBe('A reviewer asked for changes');
+    expect(storyOf({ fact })).toMatchObject({
+      word: 'Changes requested',
+      blocker: 'A reviewer asked for changes',
+    });
     const named = storyOf({ fact, detail: { failingChecks: [], openThreads: 2 } });
-    expect(named.word).toBe('Changes requested');
+    expect(named.word).toBe('2 comments to fix');
     expect(named.tone).toBe('warning');
     expect(named.blocker).toBe('2 threads to answer');
   });
 
-  it('says Draft, then Checks running, then In review', () => {
+  it('says Draft, then the checks run, then who it waits for', () => {
     const draft = storyOf({
       fact: factOf({ request: { isDraft: true, checks: 'success' }, status: status({}) }),
     });
     expect(draft.word).toBe('Draft');
-    expect(draft.tone).toBe('neutral');
+    expect(draft.tone).toBe('draft');
     expect(
       storyOf({ fact: factOf({ request: { checks: 'pending' }, status: status({}) }) }).word,
-    ).toBe('Checks running');
+    ).toBe('Checks run');
     const review = storyOf({
       fact: factOf({
         request: { checks: 'success', reviewDecision: 'review_required' },
         status: status({}),
       }),
     });
-    expect(review.word).toBe('In review');
-    expect(review.tone).toBe('info');
+    expect(review.word).toBe('Waits for a review');
+    expect(review.tone).toBe('success');
   });
 
-  it('says Approved in green when approved and green', () => {
+  it('says Ready to merge in green when approved and green', () => {
     const story = storyOf({
       fact: factOf({
         request: { checks: 'success', reviewDecision: 'approved' },
         status: status({}),
       }),
     });
-    expect(story.word).toBe('Approved');
+    expect(story.word).toBe('Ready to merge');
     expect(story.tone).toBe('success');
     expect(story.rank).toBe(1);
     expect(story.steps.at(-1)?.state).toBe('current');
@@ -434,7 +437,7 @@ describe('branchStoryOf, steps that do not apply', () => {
     const story = storyOf({ fact });
     expect(story.word).toBe('In merge queue');
     expect(story.steps[5]?.state).toBe('current');
-    expect(story.tone).toBe('neutral');
+    expect(story.tone).toBe('warning');
   });
 
   it('keeps the circle on a queued PR that was not read lately', () => {

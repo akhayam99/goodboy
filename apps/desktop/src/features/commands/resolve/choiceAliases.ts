@@ -1,3 +1,5 @@
+import { ASSISTANT_NAME } from '../../voice/ASSISTANT_NAME';
+
 export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   home: ['casa', 'inicio', 'accueil', 'startseite'],
   board: ['bacheca', 'tablero', 'tableau', 'brett', 'sessioni'],
@@ -5,7 +7,7 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   workflows: ['flussi', 'flusso di lavoro', 'flujos', 'flux', 'arbeitsablaufe'],
   chat: ['conversazione', 'conversazioni', 'mensajes', 'discussion', 'unterhaltung'],
   calendar: ['calendario', 'calendrier', 'kalender', 'riunioni', 'reuniones', 'reunions'],
-  yourList: ['la mia lista', 'promemoria', 'recordatorios', 'rappels', 'erinnerungen', 'note'],
+  notes: ['appunti', 'note', 'promemoria', 'recordatorios', 'rappels', 'erinnerungen', 'notizen'],
   connections: ['connessioni', 'account', 'conexiones', 'comptes', 'verbindungen', 'konten'],
   impact: ['impatto', 'impacto', 'auswirkung', 'wirkung'],
   notifications: ['notifiche', 'notificaciones', 'benachrichtigungen', 'avvisi'],
@@ -47,6 +49,7 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   hide: ['nascondi', 'togli', 'oculta', 'masque'],
   system: ['sistema', 'automatico', 'automatic', 'auto'],
   ask: ['chiedi', 'domanda', 'pannello ask'],
+  assistant: [ASSISTANT_NAME.toLowerCase(), 'goodboy', 'voice control', 'controllo vocale'],
   monitoring: ['monitoraggio', 'monitor', 'monitoreo', 'surveillance'],
   pullRequest: ['pr', 'pull request', 'richiesta di merge'],
   activity: ['attivita della sessione', 'cronologia', 'actividad', 'activite'],
@@ -70,7 +73,6 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   dockBadge: ['dock badge', 'badge del dock', 'badge', 'contatore nel dock'],
   callChip: ['call chip', 'chip della chiamata', 'chip delle chiamate'],
   contrast: ['more contrast', 'contrasto', 'piu contrasto', 'alto contrasto'],
-  commandStatus: ['command status', 'stato dei comandi', 'esito dei comandi'],
   plainTerminal: ['simple drawing', 'disegno semplice', 'terminale semplice'],
   backgroundDownload: [
     'download in background',

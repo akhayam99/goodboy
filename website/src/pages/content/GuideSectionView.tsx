@@ -1,10 +1,8 @@
-import { Capture } from '../../components/Capture';
+import { Shot } from '../../components/Shot';
 import type { GuideSection } from './Guide';
 import { GuideItems } from './GuideItems';
 import { GuideLinks } from './GuideLinks';
 import { GuideSteps } from './GuideSteps';
-
-const GUIDE_COLUMN_PX = 880;
 
 type Props = {
   readonly section: GuideSection;
@@ -18,7 +16,7 @@ export const GuideSectionView = ({ section }: Props) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
       {section.figure === undefined ? null : (
-        <Capture capture={section.figure} maxPx={GUIDE_COLUMN_PX} />
+        <Shot id={section.figure} sizes="(min-width: 760px) 720px, 92vw" />
       )}
       {section.steps === undefined ? null : <GuideSteps steps={section.steps} />}
       {section.items === undefined ? null : <GuideItems items={section.items} />}

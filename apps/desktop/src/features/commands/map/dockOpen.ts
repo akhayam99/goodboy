@@ -57,6 +57,9 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
       if (args.tool === 'monitoring') {
         state.openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
       }
+      if (args.tool === 'assistant') {
+        state.openDrawer({ kind: 'assistant', sessionId: null, payload: null });
+      }
       if (args.tool === 'ask') {
         state.openDrawer({ kind: 'ask', sessionId: args.session ?? null, payload: null });
       }

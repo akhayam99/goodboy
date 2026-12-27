@@ -14,6 +14,7 @@ type Params = {
   readonly info: SessionStageInfo;
   readonly phrase: string | null;
   readonly isArchived: boolean;
+  readonly role?: string | null;
 };
 
 type InfoParams = {
@@ -38,7 +39,7 @@ const waitingReasonOf = ({ info }: InfoParams): SessionAttentionReason | null =>
 const runningCountOf = ({ info }: InfoParams): number =>
   Math.max(info.runningCount ?? 0, info.isRunning === true ? 1 : 0);
 
-export const cardNowOf = ({ info, phrase, isArchived }: Params): CardNow | null => {
+export const cardNowOf = ({ info, phrase, isArchived, role = null }: Params): CardNow | null => {
   if (isArchived) {
     return null;
   }
@@ -53,7 +54,7 @@ export const cardNowOf = ({ info, phrase, isArchived }: Params): CardNow | null 
   }
   const running = runningCountOf({ info });
   if (running > 0 || phrase !== null) {
-    const counted = running > 1 ? `${running} agents running` : '1 agent running';
+    const counted = running > 1 ? `${running} agents running` : `${role ?? '1 agent'} running`;
     return { words: phrase ?? counted, tone: 'info', reason: null, isLive: true };
   }
   const fact = info.shortReason ?? info.reason;

@@ -1,10 +1,14 @@
+import type { SessionId } from '@goodboy/types';
 import { browserFailureText } from '../../browser/browserFailureText';
 import type { CommandPhrases } from '../commandPhrases';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
-import { BROWSER_ARGS, type BrowserArg } from './browserArg';
-import { browserShownOf } from './browserShownOf';
+import { browserLiveTabOf } from './browserLiveTabOf';
 import { sessionLabelOf } from './sessionLabelOf';
+
+type HistoryArgs = {
+  readonly session?: SessionId;
+};
 
 type TabParams = {
   readonly tabId: string;
@@ -21,30 +25,29 @@ const NO_TAB = 'No browser tab is open.';
 const NOT_LOADED = "That page isn't loaded. Open the browser first.";
 
 export const browserHistoryCommand = ({ id, verb, step, phrases }: Params): AnyVoiceCommand =>
-  commandFromStoreWrite<BrowserArg>({
+  commandFromStoreWrite<HistoryArgs>({
     command: {
       id,
       area: 'look',
       page: 'anywhere',
-      args: BROWSER_ARGS,
+      args: { session: { kind: 'session', isOptional: true, isScreenDefault: true } },
       effect: 'navigate',
       risk: 'read',
       undo: 'none',
       phrases,
       pre: ({ args, state }) =>
-        browserShownOf({ state, sessionId: args.session }).shown === null
-          ? { reason: NO_TAB }
-          : null,
+        browserLiveTabOf({ state, session: args.session }) === null ? { reason: NO_TAB } : null,
       describe: ({ args, state }) =>
-        `${verb} the browser of ${sessionLabelOf({ state, sessionId: args.session })}`,
+        args.session === undefined
+          ? `${verb} the browser`
+          : `${verb} the browser of ${sessionLabelOf({ state, sessionId: args.session })}`,
       run: async ({ args, env }) => {
-        const state = env.getState();
-        const { shown } = browserShownOf({ state, sessionId: args.session });
-        if (shown === null) {
+        const target = browserLiveTabOf({ state: env.getState(), session: args.session });
+        if (target === null) {
           return { isOk: false, reason: NO_TAB };
         }
-        const liveId = state.browserLiveTabs[args.session]?.[shown.tab.id];
-        if (liveId === undefined) {
+        const { liveId } = target;
+        if (liveId === null) {
           return { isOk: false, reason: NOT_LOADED };
         }
         try {
@@ -52,7 +55,10 @@ export const browserHistoryCommand = ({ id, verb, step, phrases }: Params): AnyV
         } catch (failure) {
           return { isOk: false, reason: browserFailureText({ error: failure }) };
         }
-        return { isOk: true, touched: [{ kind: 'session', id: args.session }] };
+        return {
+          isOk: true,
+          touched: args.session === undefined ? [] : [{ kind: 'session', id: args.session }],
+        };
       },
     },
   });

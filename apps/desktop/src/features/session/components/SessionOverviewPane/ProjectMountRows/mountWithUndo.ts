@@ -127,7 +127,7 @@ export const mountWithUndo = async ({
   undoable({
     isSilent: true,
     message,
-    doneMessage: `Unmounted ${project.name}.`,
+    doneMessage: `Removed ${project.name} from the session.`,
     showToast,
     undo: async () => {
       if (created !== null && !(await unmountCreated({ getState, sessionId, created }))) {

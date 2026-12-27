@@ -1,5 +1,6 @@
 import type { ReminderEntry } from '@goodboy/types';
 import { useAppStore } from '../../store';
+import { noteFullOf } from './noteFullOf';
 
 type Params = {
   readonly entry: ReminderEntry;
@@ -13,7 +14,7 @@ export const startSessionFromCapture = ({ entry }: Params): void => {
       startKind: 'auto',
       startShape: 'autoAgent',
       hasChosenStart: true,
-      workflowGoal: entry.text,
+      workflowGoal: noteFullOf({ words: entry }),
     },
   });
   state.openSessionDraft();

@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -103,13 +102,13 @@ export const CONTEXT_HANDOFF_GUIDE = {
       paragraphs: [
         'Goodboy keeps the goal, the decisions and the running summary with the session, not with one agent. Each workflow step starts from a short brief, whichever provider runs it.',
       ],
-      figure: GUIDE_CAPTURES.context,
+      figure: 'context',
       items: [
         {
           id: 'decisions',
           title: 'Decisions recorded once',
           paragraphs: [
-            'Each decision gets a number. To replace or withdraw one you give a reason, and the reason stays next to it. Changes show as Added, Reworded or Withdrawn, and Undo stays while the Context tab is open.',
+            'Each decision gets a number. To replace or withdraw one you give a reason, and the reason stays next to it. What changed since your last visit is marked New or Changed, and Undo stays while the Context tab is open.',
           ],
           links: [
             { label: 'Decisions', href: `${SITE.doc('context')}#decisions` },
@@ -134,7 +133,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
           id: 'who-reads-what',
           title: 'Who reads what',
           paragraphs: [
-            "Planners, implementers, reviewers, debuggers and resolvers read the decisions. Scouts and docs agents don't, and agents the Lead starts read only their brief. What Goodboy sends shows what each agent gets before it starts.",
+            "Planners, implementers, reviewers, debuggers and resolvers read the decisions. Scouts and docs agents don't, and agents the Lead starts read only their brief. Pick a role in the Context tab to read the page as that agent does.",
           ],
           links: [{ label: 'Who receives what', href: `${SITE.doc('context')}#who-receives-what` }],
         },
@@ -188,7 +187,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
       {
         question: 'Can I edit a decision?',
         answer:
-          'In Goodboy, yes. Open it to edit or remove it, and Undo stays while the Context tab is open. A replaced or withdrawn decision keeps its reason.',
+          'In Goodboy, yes. Open it to edit or withdraw it, and Undo stays while the Context tab is open. A replaced or withdrawn decision keeps its reason.',
       },
       {
         question: 'Does the context leave my computer?',

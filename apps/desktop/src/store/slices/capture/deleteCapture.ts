@@ -6,6 +6,8 @@ import {
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 import { captureWrites } from './captureWrites';
+import { CAPTURE_CHANGED } from './CAPTURE_CHANGED';
+import { captureNoticeOf } from './captureNoticeOf';
 import { putCaptureEntry, removeCaptureEntry } from './replaceCaptureEntry';
 import type { CaptureEntryParams } from './types';
 
@@ -38,11 +40,10 @@ export const deleteCapture = ({ set, get }: SliceDeps) => {
           return;
         }
         get().undoable({
-          message: 'Line deleted',
-          conflictMessage: 'This line changed. Nothing changed.',
+          ...captureNoticeOf({ title: 'Deleted', text: before.text }),
+          conflictMessage: CAPTURE_CHANGED,
           undo: async () => {
             await insertReminderEntry({ db: tauriDatabase, entry: before });
-            captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
             putCaptureEntry({ set, entry: before });
             return true;
           },

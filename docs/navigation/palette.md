@@ -82,10 +82,10 @@ an agent runs **Message {agent}** and **Interrupt {agent}** join.
 - Pair an iPhone (and its former names) and one **Guide: {chapter}** per
   `GUIDE_CHAPTERS` row (through `openGuideChapter`, also with the Guide open) are
   typed only.
-- Check for updates opens the Updates band of Settings > Look and alerts and runs the
+- Check for updates opens the Updates band of Settings > Updates and backup and runs the
   check only in a status the menu item checks too; both share `checkForUpdatesNow`
   (`features/updater`).
-- Your list, Notifications and Ports, the panel moves, the repo pulls and the
+- Notes, Notifications and Ports, the panel moves, the repo pulls and the
   worktree rows are typed only. Connect a provider is gone: Accounts answers to
   Connect and Providers. Hide widget and Show widget are gone from the
   palette; the card menu and the right click still do it.
@@ -131,7 +131,7 @@ about this session` comes first, opening the Ask pane with the query
   with Undo.
 - The registry owns a session's Review, Changes and Open in terminal, so lens rows
   with those names step aside. Lens rows take their labels from the shortcut
-  registry, which reads `NAMES` (`Overview`, `Review`, `Changes`, `Pull request`);
+  registry, which reads `NAMES` (`Overview`, `Comments`, `Changes`, `Pull request`);
   `Comments`, `Files`, `Diff` and `Session` still answer as former names. A lens
   named by a noun that is not a place reads in lowercase: **Open running agents**.
 - **Keys.** ↑↓ move; ↵ runs the row (an object row opens it); → opens an object row's

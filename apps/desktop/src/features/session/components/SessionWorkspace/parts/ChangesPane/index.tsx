@@ -29,6 +29,7 @@ import {
   type RestoreTarget,
 } from '../../../../../file-versions/useChangesRestore';
 import { useFolderChanges } from './useFolderChanges';
+import { useFolderMarks } from './useFolderMarks';
 import { NAMES } from '../../../../../../shared/utils/names';
 
 type Props = {
@@ -62,6 +63,7 @@ export const ChangesPane = ({ sessionId }: Props) => {
   );
   const now = useNow(AGE_CADENCE);
   const restore = useChangesRestore({ sessionId });
+  const marks = useFolderMarks({ sessionId });
   const pickedKey = useAppStore((state) => state.sessionFileVersionSelectedPath[sessionId] ?? null);
   const selectSessionFileVersionPath = useAppStore((state) => state.selectSessionFileVersionPath);
 
@@ -170,6 +172,7 @@ export const ChangesPane = ({ sessionId }: Props) => {
                   turn={turn}
                   age={formatAdaptiveAge({ at: turn.finishedAtMs, now })}
                   selectedKey={selected.file.key}
+                  isViewed={marks.isViewed}
                   onSelect={(key) => selectSessionFileVersionPath({ sessionId, relativePath: key })}
                 />
               ))}
@@ -184,6 +187,8 @@ export const ChangesPane = ({ sessionId }: Props) => {
             isCode={codeFolders.includes(selected.file.folderPath)}
             isBusy={isBusy}
             band={band}
+            isViewed={marks.isViewed({ file: selected.file })}
+            onToggleViewed={() => marks.toggle({ file: selected.file })}
             onRestore={(target) => run({ target, isForced: false })}
           />
         </div>

@@ -75,7 +75,7 @@ const DELEGATIONS: Readonly<Record<AutoPushVariant, ReadonlyArray<AutoDelegation
       key: 'notify',
       branch: 'harborline/fix-notify',
       state: 'failed',
-      message: 'Origin changed. Check again before force pushing.',
+      message: 'Origin changed. Check it again, then push.',
       isRetryable: true,
     }),
     pushOf({ key: 'payments', branch: 'harborline/fix-payments', state: 'pushing' }),

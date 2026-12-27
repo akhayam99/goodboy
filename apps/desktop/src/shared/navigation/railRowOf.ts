@@ -11,10 +11,8 @@ export const railRowOf = ({ place, isSessionListed }: Params): RailRow => {
   switch (place) {
     case null:
       return isSessionListed ? 'session' : 'workspace';
-    case 'yourList':
     case 'calendarMeeting':
       return 'calendar';
-    case 'home':
     case 'impact':
     case 'help':
     case 'mail':
@@ -25,6 +23,7 @@ export const railRowOf = ({ place, isSessionListed }: Params): RailRow => {
     case 'calendar':
     case 'chat':
     case 'connections':
+    case 'home':
     case 'inbox':
     case 'new':
     case 'settings':

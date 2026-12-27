@@ -7,6 +7,7 @@ import type {
 } from '@goodboy/types';
 import { InboxStudio } from '../../../../../features/inbox/components/InboxStudio';
 import { useAppStore } from '../../../../../store';
+import type { AppStore } from '../../../../../store/store';
 import { ShellFrame, seedShellChrome } from '../shellChrome';
 import { SESSION, SESSION_ID, seedArtifactScene } from '../artifactSeed';
 import { payloadStrings } from './ipcPayload';
@@ -17,6 +18,13 @@ import { sceneClock } from '../../sceneClock';
 const clock = sceneClock({ anchor: '2026-09-14T16:40:00.000Z' });
 
 const noop = () => undefined;
+
+const NO_GITHUB = {
+  githubStatus: null,
+  githubWorkspaceStatus: {},
+  refreshGithubStatus: async () => undefined,
+  refreshGithubConnection: async () => undefined,
+} satisfies Partial<AppStore>;
 
 const VARIANT = sceneParam({ key: 'v' }) ?? 'populated';
 const SELECT = sceneParam({ key: 'select' });
@@ -84,7 +92,7 @@ type GhParams = {
 
 const ghStdout = ({ args }: GhParams): string => {
   if (args[0] === 'repo') {
-    return 'harborline/ledger-core\n';
+    return VARIANT === 'none' ? '' : 'harborline/ledger-core\n';
   }
   if (args[0] === 'issue' && args[1] === 'list') {
     return JSON.stringify(VARIANT === 'empty' ? [] : ISSUES);
@@ -130,6 +138,7 @@ export const InboxStatesScene = () => {
       workspaceIntegrations: {
         [SESSION.workspaceId]: VARIANT === 'error' ? [SENTRY_BINDING] : [],
       },
+      ...(VARIANT === 'none' ? NO_GITHUB : {}),
     });
     setIsReady(true);
   }, []);

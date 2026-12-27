@@ -58,7 +58,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Add a project',
-        desc: `${NAMES.addProject}, in the workspace switcher or on Settings, Workspace, ${NAMES.projects}, adds a repository or a plain folder. A star and a one line description on a project go into every agent brief.`,
+        desc: `${NAMES.addProject}, on Workspace, ${NAMES.projects}, adds a repository or a plain folder. A star and a one line description on a project go into every agent brief.`,
       },
       {
         term: 'Start from scratch',
@@ -66,11 +66,11 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'A branch only when needed',
-        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. New sessions, in workspace settings, names the branches.',
+        desc: 'A folder gets a worktree and branch only when an agent edits it, so your checkout stays as it is. Rules, Branches in Workspace says how branches are named.',
       },
       {
         term: 'Repositories',
-        desc: 'Beside the workspace name in the top bar, it says which repos have something to pull, such as 3 behind or Diverged. Repos are fetched every 5 minutes, no local branch ever moves.',
+        desc: 'On Workspace, Projects, it shows repos with something to pull, such as 3 behind, and pulls them. The count on Workspace in the sidebar says how many. Repos are fetched every 5 minutes, no local branch ever moves.',
       },
       {
         term: 'About you',
@@ -171,7 +171,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, then Home, Board, Tasks, Chat, Calendar, Workspace and Voice; Workflows and Impact; Accounts, Settings and Help. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
+        desc: 'The workspace name, New session, then Home, Board, Tasks, Chat, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -183,11 +183,11 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Session pages',
-        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Open questions wait in Needs you on the Overview. Runs opens the latest Lead. Context holds the Projects and Linked cards. Under a tab, Esc goes one up.',
+        desc: 'Tabs under the title: Overview, Runs, Artifacts and Context. Runs opens the latest Lead. The key under the title opens the linked task, and + links another. Under a tab, Esc goes one up.',
       },
       {
         term: 'Session actions',
-        desc: 'Mount a project, at the head of Projects, adds a project, and Unmount in a project menu takes it out. More session actions, next to New, holds Pin, Link work, Copy, Archive and Delete.',
+        desc: 'Mount a project, in Branches, adds a project, and Remove from session in the menu of a branch takes it out. More session actions, next to New, holds Pin, Link a task, Copy, Archive and Delete.',
       },
       {
         term: 'Run agents',
@@ -212,7 +212,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Talking to an agent',
-        desc: `Enter queues your message for the next turn, and ${shortcutGlyphs('composer.submit')} sends it now. Over an open permission ask it denies the ask. Stop names what it stops and offers Continue. A message that can't start reads Not delivered, with Retry.`,
+        desc: `Enter queues your message for the next turn, and ${shortcutGlyphs('composer.submit')} sends it now. Stop names what it stops and offers Continue. A message that can't start reads Not delivered, with Retry.`,
       },
       {
         term: 'Runs page',
@@ -224,7 +224,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.sendToLeadReadOnly,
-        desc: "Hands the Lead an agent you started; Take over from the Lead takes it back. A Lead that can't decide reads Blocked with Retry.",
+        desc: "Hands the Lead an agent you started; Take back from the Lead returns it to you. A Lead that can't decide reads Blocked with Retry.",
       },
       {
         term: 'Overview',
@@ -241,23 +241,23 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Decisions',
-        desc: 'Each decision gets a number and a byline, and a recorded one keeps why. Click one in Context to edit or remove it, with Undo while the pane is open.',
+        desc: 'Each decision gets a number and a byline, and a recorded one keeps why. Click one in Context to edit or withdraw it, with Undo.',
       },
       {
         term: 'Running summary',
-        desc: 'After each turn, State, Next and Learned are updated for the next agent, and an edit you made is kept. The State heads Context with its blockers; Next reads as steps and Learned as facts.',
+        desc: 'After each turn, State, Next and Learned are updated for the next agent, and an edit you made is kept. Context shows them as Where it stands, and the first line of the Overview says it in one sentence.',
       },
       {
-        term: 'Context pane',
-        desc: `Context, a tab of the session (${shortcutGlyphs('lens.context')}), holds the goal, decisions, summary and explanations in one column, with Copy context. Changes carry a mark until Mark as read, and Update now queues an update.`,
+        term: 'Context tab',
+        desc: `Context, a tab of the session (${shortcutGlyphs('lens.context')}), is the page agents read with every message: goal, where it stands, decisions, files and open questions. New marks what changed since your last visit, and Update now queues an update.`,
       },
       {
         term: 'Visible to',
-        desc: 'Change visibility, in the menu of each card, says which roles receive it. Planners, implementers, reviewers, debuggers and resolvers read the decisions.',
+        desc: "Pick a role to read the page as that agent does. What it doesn't get turns pale.",
       },
       {
         term: 'Explanations',
-        desc: 'List topics under Explain more when it touches, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
+        desc: 'List topics under Explain more about, in About you, and Explanations collects what agents explained about them, with Dismiss and Undo.',
       },
       {
         term: 'What the agent received',
@@ -274,19 +274,19 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Branch page',
-        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Conversation, Changes, Commits, Checks, Runs and Review. Its header opens a terminal, the browser or a new run there.',
+        desc: 'Each branch is a row on the Overview. Click it and its page opens in place, on the tab its state names: Pull request, Changes, Comments, Checks, Commits and Runs. Its header opens a terminal, the browser or a new run there.',
       },
       {
-        term: 'Conversation',
-        desc: 'One merge box says whether it can merge, then what holds it, worst first. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
+        term: 'Pull request',
+        desc: 'One line says if it can merge, a list what is left, next step first. Add reviewers or merge the ways the host allows; with none yet, a create form offers Write with Scribe.',
       },
       {
         term: 'Runs',
         desc: 'The runs of the branch in one list, a waiting run first, and a count of what waits.',
       },
       {
-        term: NAMES.review,
-        desc: 'Threads and notes, grouped Needs you, Working and Done. A row opens a drawer with the code, the thread and Fix, Reply and Skip on F, R and S. A rework comment offers Start a run.',
+        term: NAMES.comments,
+        desc: 'Threads and notes, grouped Needs you, Working and Done. A row opens the code, the thread and Fix, Reply and Skip on F, R and S.',
       },
       {
         term: 'Fix comments',
@@ -303,7 +303,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
     links: [
       {
-        label: `Open ${NAMES.repliesAndCommits}`,
+        label: `Go to ${NAMES.repliesAndCommits}`,
         target: {
           kind: 'studio',
           studio: workspaceStudioOf({ section: 'review-replies' }),
@@ -339,7 +339,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rebase all',
-        desc: 'With two or more branches behind, Rebase all on the Projects card rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Queued or Conflict; the header has Abort.',
+        desc: 'With two or more branches behind, Rebase all in Branches rebases the clean ones with git and sends conflicts to one Lead run. Rows show Rebasing, Queued or Conflict; the header has Abort.',
       },
       {
         term: 'Force push',
@@ -377,7 +377,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',

@@ -2,7 +2,7 @@ import type { OverrideSettings, WorkspaceId, WorkspaceProfile } from '@goodboy/t
 import type { AppStore } from '../../../store/store';
 import type { WorkspaceOverridesPatch } from '../../../store/slices/overrides/patchWorkspaceOverrides';
 import { normalizeWorkspaceProfile } from '../../../shared/utils/normalizeWorkspaceProfile';
-import { pickerModeOf, type PickerMode } from '../../permissions/modeCopy';
+import { pickerModeOf, type PickerMode } from '../../../shared/copy/modeCopy';
 import { editPostedReplyKey } from '../../resolve/editPostedReplySetting';
 
 export type WorkspaceSettingsSnapshot = {
@@ -17,6 +17,7 @@ export type WorkspaceSettingsWrite = {
   readonly profile: Partial<WorkspaceProfile>;
   readonly permissionMode: PickerMode | null;
   readonly editPostedReply: string | null;
+  readonly instructions: string | null;
 };
 
 const EMPTY_WRITE: WorkspaceSettingsWrite = {
@@ -24,6 +25,7 @@ const EMPTY_WRITE: WorkspaceSettingsWrite = {
   profile: {},
   permissionMode: null,
   editPostedReply: null,
+  instructions: null,
 };
 
 export const mergeWrites = ({
@@ -37,6 +39,7 @@ export const mergeWrites = ({
       profile: { ...merged.profile, ...write.profile },
       permissionMode: write.permissionMode ?? merged.permissionMode,
       editPostedReply: write.editPostedReply ?? merged.editPostedReply,
+      instructions: write.instructions ?? merged.instructions,
     }),
     EMPTY_WRITE,
   );

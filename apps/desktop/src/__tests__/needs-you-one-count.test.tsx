@@ -33,7 +33,7 @@ import { useNeedsYou } from '../features/workspace/components/StageBoard/NeedsYo
 import { stageInfosOf } from '../store/slices/session-view/stageInfosOf';
 import { useNowSessions } from '../shared/hooks/useNowSessions';
 import { useSessionOrder, useWorkspaceAttention } from '../store/slices/session-view/selectors';
-import { useHomeFacts } from '../features/home/hooks/useHomeFacts';
+import { useHomeModel } from '../features/home/hooks/useHomeModel';
 
 let useAppStore: StoryStore;
 
@@ -97,15 +97,14 @@ const useSurfaces = () => {
   const strip = useNeedsYou({ sessions, infos });
   const order = useOrder();
   const now = useNowSessions({});
-  const home = useHomeFacts({ workspaceId: harborline.id });
+  const home = useHomeModel({ workspaceId: harborline.id });
   const attention = useWorkspaceAttention({ workspaceId: harborline.id, sessions });
   return {
     rail: door.board?.count ?? 0,
     strip: strip.cards.length,
     popover: order.groups.find((group) => group.key === 'attention')?.count ?? 0,
     nowChip: now.needsYou.length,
-    homeHero: home.counts.needsYou,
-    homeRows: home.needsYou.length,
+    homeRows: home.waiting.length,
     attention: attention.count,
   };
 };
@@ -120,7 +119,6 @@ describe('one needs you number for the whole workspace', () => {
       strip: 3,
       popover: 3,
       nowChip: 3,
-      homeHero: 3,
       homeRows: 3,
       attention: 3,
     });
@@ -144,21 +142,20 @@ describe('one needs you number for the whole workspace', () => {
       strip: 2,
       popover: 2,
       nowChip: 2,
-      homeHero: 2,
       homeRows: 2,
       attention: 2,
     });
   });
 
-  it('counts every open session once on the Home lanes, a quiet reply sits in a lane and not in Needs you', () => {
+  it('puts what waits and what runs on Home once, and leaves a quiet reply out', () => {
     seed();
-    const { result } = renderHook(() => useHomeFacts({ workspaceId: harborline.id }));
+    const { result } = renderHook(() => useHomeModel({ workspaceId: harborline.id }));
 
-    expect(result.current.counts).toEqual({ needsYou: 3, running: 1, review: 0, open: 1 });
-    expect(result.current.toFinish).toBe(5);
-    expect(result.current.needsYou.map((session) => session.id).sort()).toEqual(
+    expect(result.current.waiting.map((item) => item.sessionId).sort()).toEqual(
       [inPayments.id, inLedger.id, pinnedAsk.id].sort(),
     );
+    expect(result.current.running.map((session) => session.id)).toEqual([running.id]);
+    expect(result.current.ready).toEqual([]);
   });
 
   it('lists a quiet reason under Needs you without counting it', () => {

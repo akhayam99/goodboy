@@ -21,7 +21,15 @@ vi.mock('../../../integrations/github/github', async () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import {
   insertProject,
   insertSession,
@@ -41,6 +49,7 @@ import {
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { projectNewBranchEventOf } from '../../../actions/kinds/project';
 import { NewBranchMountAction } from './ProjectMountRows/NewBranchMountAction';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -268,7 +277,11 @@ describe('a teammate pull request opened from Goodboy', () => {
       </ToastProvider>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'New branch in ledger-core' }));
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(projectNewBranchEventOf({ sessionId: SESSION_ID, projectId: PROJECT_ID })),
+      );
+    });
     fireEvent.click(screen.getByRole('tab', { name: 'Existing branch' }));
     fireEvent.click(await screen.findByRole('combobox', { name: 'Branch' }));
     const option = await screen.findByRole('option', { name: /grw-1348-cta/ });

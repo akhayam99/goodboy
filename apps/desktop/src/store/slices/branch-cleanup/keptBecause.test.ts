@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
+import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { keptBecauseFolder, keptBecauseOfError, keptBecauseOfMerge } from './keptBecause';
 
 const BRANCH = 'nw/fix-settlement-replay';
@@ -26,6 +28,23 @@ describe('keptBecause', () => {
     expect(keptBecauseFolder({ branch: BRANCH, reason: 'unstaged-changes' })).toBe(
       `Kept ${BRANCH}: its worktree has uncommitted changes. Remove the worktree first.`,
     );
+  });
+
+  it('says what to do when the worktree has ignored files of its own', () => {
+    expect(
+      keptBecauseFolder({ branch: BRANCH, reason: `The folder stayed: ${IGNORED_FILES_REASON}` }),
+    ).toBe(
+      `Kept ${BRANCH}: its worktree has files git ignores that exist only there. Copy them out or remove the worktree first.`,
+    );
+  });
+
+  it('keeps the branch and says what to do when the folder has commits on no branch', () => {
+    expect(
+      keptBecauseFolder({
+        branch: BRANCH,
+        reason: `The folder stayed: ${COMMITS_ON_NO_BRANCH_REASON}`,
+      }),
+    ).toBe(`Kept ${BRANCH}: its worktree has commits on no branch. Make a branch of them first.`);
   });
 
   it('passes any other reason through', () => {

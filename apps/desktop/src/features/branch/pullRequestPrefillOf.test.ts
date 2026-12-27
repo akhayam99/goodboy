@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { aProject } from '@goodboy/types/testing';
 import { pullRequestPrefillOf } from './pullRequestPrefillOf';
 
+const PROJECT_ID = aProject({ name: 'ledger-core' }).id;
 const BRANCH = 'hl/member-nav-copy';
 
 type CommitParams = {
@@ -29,13 +31,19 @@ describe('pullRequestPrefillOf', () => {
       pullRequestPrefillOf({
         commits: [commit({ subject: 'Shorten the member nav labels', timestamp: 1 })],
         tasks: [],
+        projectId: null,
         branch: BRANCH,
       }),
     ).toEqual({ title: 'Shorten the member nav labels', body: '' });
   });
 
   it('names the issue and the first headline when the branch has several commits', () => {
-    const prefill = pullRequestPrefillOf({ commits: COMMITS, tasks: [LINEAR], branch: BRANCH });
+    const prefill = pullRequestPrefillOf({
+      commits: COMMITS,
+      tasks: [LINEAR],
+      projectId: null,
+      branch: BRANCH,
+    });
 
     expect(prefill.title).toBe('HL-1372: Shorten the member nav labels');
     expect(prefill.body).toBe(
@@ -49,15 +57,24 @@ describe('pullRequestPrefillOf', () => {
   });
 
   it('keeps the first headline when no issue is linked', () => {
-    expect(pullRequestPrefillOf({ commits: COMMITS, tasks: [], branch: BRANCH }).title).toBe(
-      'Shorten the member nav labels',
-    );
+    expect(
+      pullRequestPrefillOf({ commits: COMMITS, tasks: [], projectId: null, branch: BRANCH }).title,
+    ).toBe('Shorten the member nav labels');
   });
 
   it('leaves GitHub issues to the closing references the form adds', () => {
     const prefill = pullRequestPrefillOf({
       commits: COMMITS,
-      tasks: [{ provider: 'github', identifier: '#412', title: 'Nav overflow', branch: BRANCH }],
+      tasks: [
+        {
+          provider: 'github',
+          projectId: PROJECT_ID,
+          identifier: '#412',
+          title: 'Nav overflow',
+          branch: BRANCH,
+        },
+      ],
+      projectId: PROJECT_ID,
       branch: BRANCH,
     });
 
@@ -73,6 +90,7 @@ describe('pullRequestPrefillOf', () => {
         { ...LINEAR, branch: 'hl/other' },
         { ...LINEAR, identifier: 'HL-1300', relation: 'part-of' },
       ],
+      projectId: null,
       branch: BRANCH,
     });
 
@@ -88,6 +106,7 @@ describe('pullRequestPrefillOf', () => {
         commit({ subject: 'fixup! Reject a second posting for the same event id', timestamp: 300 }),
       ],
       tasks: [],
+      projectId: null,
       branch: BRANCH,
     });
 
@@ -96,7 +115,9 @@ describe('pullRequestPrefillOf', () => {
   });
 
   it('falls back to the issue title when the branch has no commit yet', () => {
-    expect(pullRequestPrefillOf({ commits: [], tasks: [LINEAR], branch: BRANCH })).toEqual({
+    expect(
+      pullRequestPrefillOf({ commits: [], tasks: [LINEAR], projectId: null, branch: BRANCH }),
+    ).toEqual({
       title: 'HL-1372: Member nav labels overflow',
       body: 'Closes HL-1372',
     });

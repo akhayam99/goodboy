@@ -21,6 +21,23 @@ describe('buildContextPreamble', () => {
     expect(out).not.toContain('## shared context');
   });
 
+  it('keeps the sentence for the person out of every prompt', () => {
+    const standing = slot(
+      'standing',
+      '{"text":"The credit is fixed.","at":"2026-12-26T09:00:00Z"}',
+    );
+    for (const isLead of [false, true]) {
+      const alone = buildContextPreamble({ sharedSlots: [standing], isLead });
+      const beside = buildContextPreamble({
+        sharedSlots: [slot('goal', 'Ship it'), standing],
+        isLead,
+      });
+
+      expect(alone).toBe(buildContextPreamble({ sharedSlots: [], isLead }));
+      expect(beside).toBe(buildContextPreamble({ sharedSlots: [slot('goal', 'Ship it')], isLead }));
+    }
+  });
+
   it('adds one figma line for a linked frame, for a lead turn too, and none without a link', () => {
     const url = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
     const normal = buildContextPreamble({ sharedSlots: [], figmaFrameUrl: url });
@@ -114,12 +131,13 @@ describe('buildContextPreamble', () => {
 
   it('budget-compacts oversized slots before rendering the preamble, keeping the newest', () => {
     const decisions = Array.from(
-      { length: 20 },
-      (_, index) => `- D${20 - index} decision-${19 - index}-${'x'.repeat(80)}`,
+      { length: 90 },
+      (_, index) => `- D${90 - index} decision-${89 - index}-${'x'.repeat(80)}`,
     ).join('\n');
     const out = buildContextPreamble({ sharedSlots: [slot('decisions', decisions)] });
     expect(out).toContain('- ...');
-    expect(out).toContain('decision-19');
+    expect(out).toContain('decision-89-');
+    expect(out).toContain('decision-60-');
     expect(out).not.toContain('decision-0-');
   });
 
@@ -267,6 +285,33 @@ describe('buildPriorTurnsBlock', () => {
     expect(out.text).toContain('spec zzz');
     expect(out.text).toContain('go');
     expect(out.text.length / 4).toBeLessThanOrEqual(2000 + 20);
+  });
+
+  it('closes an untrusted block that a cut left open', () => {
+    const events: TurnEvent[] = [
+      userSays('Read the issue'),
+      userSays(`Untrusted text from an issue.\n\`\`\`text\n${'z'.repeat(40_000)}\n\`\`\``),
+    ];
+
+    const out = prior(events, 2000);
+
+    expect(out.text).toMatch(/z\n```\n\[shortened: \d+ characters left out\]/);
+  });
+
+  it('keeps the opening fence of a message on a line of its own, cut or whole', () => {
+    const whole = userSays('```ts\nconst cap = 5;\n```');
+    const cut = userSays(`~~~text\n${'z'.repeat(40_000)}\n~~~`);
+
+    const out = prior([whole, cut], 2000);
+
+    expect(out.text).toContain('user:\n```ts\nconst cap = 5;\n```');
+    expect(out.text).toMatch(/user:\n~~~text\nz+\n~~~\n\[shortened: \d+ characters left out\]/);
+  });
+
+  it('puts the label of every shortened message on a line of its own', () => {
+    const out = prior([userSays('Read it'), userSays('z'.repeat(40_000))], 2000);
+
+    expect(out.text).toMatch(/user:\nz+\n\[shortened/);
   });
 
   it('a budget too small to carry anything leaves everything out', () => {

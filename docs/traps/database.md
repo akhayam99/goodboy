@@ -45,7 +45,7 @@ A session delete is soft: `purgeSessionForDelete` frees the transcript, file ver
 
 ### Boot hygiene prunes by age only what nobody reads back
 
-`runDatabaseHygiene` deletes `telemetry_records` older than 35 days (a 31-day month has to stay whole for the provider budgets), `agent_turn_spans` older than 30 days, and settled `auto_outbox` and `auto_reservations` rows older than 30 days of a tree that is `finished` or `stopped`; a live tree keeps them because settled reservations are what its cap counts. `messages`, `session_decisions` and `agent_handoffs` never go by age: they go with their session and the tombstone sweep. A new prune on a table that a total reads (`summarizeSessionTelemetry`, `budget.rs`) changes that total, so check the readers first.
+`runDatabaseHygiene` never deletes a row that holds spend (`spendHistory.test.ts`). Impact **All time** and the session limit in `budget.rs` sum `telemetry_records` with no window, and agent, model and coverage rows read them one by one. `agent_turn_spans` say which role and workflow run a cost belongs to, so `mergeWorkspaces` moves them before it deletes the source workspace. `reconciled` `auto_reservations` are what a Lead run spent and what its cap counts, also after it stops. It deletes accepted or dropped `auto_outbox` rows and `released` `auto_reservations` older than 30 days, only of a tree that is `finished` or `stopped`. `messages`, `session_decisions` and `agent_handoffs` never go by age: they go with their session and the tombstone sweep. A new prune on a table that a total reads (`summarizeSessionTelemetry`, `budget.rs`) changes that total, so check the readers first.
 
 ### Impact never reads `github_pr_cache`
 
@@ -54,3 +54,11 @@ Boot hygiene (`runDatabaseHygiene`) deletes cache rows whose branch has no live 
 ### Impact settles a live mount only through the sweep
 
 Only `sweepRequests` settles a live attached mount, never a link write. `refreshDormantPullRequests` writes links straight to the database and the sweep compares against the stored link, so a link it settled first would skip a live worktree's merge cleanup proposal. `listDormantOpenPullRequests` keeps to archived or deleted sessions and detached mounts.
+
+## Chat history
+
+### The chat on screen is `turn_events`, not `messages`
+
+The transcript, the text history a provider replays and the kickoff check all read `turn_events`. `messages` holds what the user sent and the final reply of each turn. Search, run outcomes and review replies read it, and no chat draws it. So a prune of `turn_events` empties the chat even though `messages` stays. `pruneClosedChatEvents` therefore touches only sessions with `archived_at` or `deleted_at` set, counts the 90 days from that moment, and counts only their rows toward the limit, which never touches a session closed in the last 30 days (`closedChatEvents.test.ts`). A session of a disconnected workspace is still open.
+
+`hasTrimmedTranscript` finds a chat that lost its start by comparing the first message with the first event, so a new way to delete `messages` or `turn_events` alone changes what the chat says.

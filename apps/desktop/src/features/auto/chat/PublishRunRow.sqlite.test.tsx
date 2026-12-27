@@ -38,7 +38,7 @@ vi.mock('../../../shared/lib/db', async () =>
 const LEDGER_PATH = '/work/harborline/ledger-core';
 const START: MountSnapshot = { head: 'base000', entries: [], isPartial: false };
 const END: MountSnapshot = { head: 'abc123', entries: [], isPartial: false };
-const STALE = 'Origin changed. Check again before force pushing.';
+const STALE = 'Origin changed. Check it again, then push.';
 const STALE_SENTENCE = 'Origin changed since the checks. Push again to read it fresh.';
 const PUSHED_LINE =
   'Force pushed ak/ledger-export at abc123, the earlier origin version is kept as a backup';

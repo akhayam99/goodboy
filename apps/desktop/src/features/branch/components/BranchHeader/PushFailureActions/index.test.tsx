@@ -126,7 +126,7 @@ const movedActions = ({ onResolved = vi.fn() }: Handlers = {}) => (
     confirmedOnlyOnline={['early-commit']}
     confirmedRemoteSha="remote-sha"
     isOriginMoved
-    message="Origin changed. Check again before force pushing."
+    message="Origin changed. Check it again, then push."
     onResolved={onResolved}
   />
 );
@@ -193,14 +193,14 @@ describe('PushFailureActions after origin moved', () => {
     expect(list.textContent).toContain('Add the Harborline export');
     expect(list.textContent).toContain('Acme');
     screen.getByText(
-      'Origin has 1 commit this branch lacks. Force push drops them, a rebase keeps them.',
+      'Origin has 1 commit this branch lacks. A replace drops them, a rebase keeps them.',
     );
-    screen.getByRole('button', { name: 'Force push anyway' });
+    screen.getByRole('button', { name: 'Replace it anyway' });
     screen.getByRole('button', { name: 'Rebase on their commits' });
     expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
   });
 
-  it('force pushes with the sha it just checked', async () => {
+  it('replaces with the sha it just checked', async () => {
     const onResolved = vi.fn();
     const leases: Array<LeaseArgs> = [];
     stubOrigin({ origins: [MOVED_ORIGIN], leases });
@@ -209,7 +209,7 @@ describe('PushFailureActions after origin moved', () => {
     await checkAgain();
 
     await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'Force push anyway' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Replace it anyway' }));
     });
 
     await vi.waitFor(() => expect(onResolved).toHaveBeenCalledOnce());
@@ -229,11 +229,11 @@ describe('PushFailureActions after origin moved', () => {
     await checkAgain();
 
     await act(async () => {
-      fireEvent.click(await screen.findByRole('button', { name: 'Force push anyway' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Replace it anyway' }));
     });
 
     await screen.findByRole('button', { name: 'Check again' });
-    screen.getByText('Origin changed. Check again before force pushing.');
+    screen.getByText('Origin changed. Check it again, then push.');
     expect(leases).toEqual([]);
   });
 

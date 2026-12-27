@@ -10,15 +10,15 @@ Move between your places from the rail on the left, in one even column, with set
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
 - **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
-- The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
+- The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page. **Impact** opens from **This month** on the same page, or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
-- **Reset panel layout**, in Settings under **Look and alerts** and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
+- **Reset panel layout**, in the menu bar and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
 - If your saved layout cannot be read, the default one starts and the note says so.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 
-The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its number, **⌃1** to **⌃9** in rail order.
+The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its number, **⌃1** to **⌃8** in the order of the sidebar.
 
 #### Find a session
 
@@ -29,8 +29,8 @@ Every open session is in the sidebar, and **⌘K** finds a session by title in a
 A session opens on its Overview, with its title, **New** and **⋯** above the page tabs. The tabs are **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show counts.
 
 - The **Context** tab holds a **Projects** card that folds each folder and branch, and a **Linked** card with the work linked to it.
-- Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**.
-- The **⋯** menu has **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
+- Click a branch's pull request icon to open its Branch page, with the tabs **Pull request**, **Changes**, **Comments**, **Checks**, **Commits** and **Runs**.
+- The **⋯** menu has **Rename**, **Pin session**, **Archive** and, while an agent works, a stop.
 
 A branch, an artifact or a run has one back button in place of the tabs. It names the page it opens, and **Esc** does the same.
 
@@ -63,18 +63,18 @@ Reach any screen without the mouse. **⌘K** opens a window where a few letters 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-go-anywhere-light.webp" alt="Search or run after typing webhook: Ask about this session and Ask in chat, then Go to with the session Stop retried webhooks posting a second credit and the Replay a webhook event script, with the details of the session on the right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Search or run
 
-Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. When the text reads like a phrase, such as `open the settings`, a **Do it** row sends it to [Voice control](voice.md#from-any-page). A question gets an **Ask Goodboy** row, first when Goodboy can answer it. Delete stays out of the default list, but typing its name finds it.
+Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. When the text reads like a phrase, such as `open the settings`, a **Do it** row sends it to [Voice control](voice.md#from-any-page). A question gets an **Ask Fido** row, first when Fido can answer it. Delete stays out of the default list, but typing its name finds it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-light.webp" alt="Search or run on the agent Resolve review on payments-api#318: Next offers Answer open questions, marked Needs you, and Open a pull request for hl/fix-retry-storm, and For this agent lists Open in Changes, Message this agent, Rename and Change model, with the Commands and Search switch at the top right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Search
 
@@ -85,14 +85,14 @@ Find a message, a plan, a decision, an issue or a branch with **⇧⌘F**. Searc
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-overlay-light.webp" alt="Search for credit inside one session: two messages, the session Stop retried webhooks posting a second credit, the plan Dedupe on the event id, the issue HBL-412 and pull request #318 as results, the filters Type, Folder, Provider, Status and Date above them, and the picked message with Open in agent and its actions on the right">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-jump-dark.webp">
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-jump-light.webp" alt="The session transcript after opening a hit, with credit highlighted in the messages and a find bar reading credit, 2 of 3, with previous, next and close buttons">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Right click menus
 

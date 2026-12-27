@@ -21,7 +21,7 @@ type Params = {
 };
 
 export const needsYouEntries = ({ items, open }: Params): ReadonlyArray<PaletteEntry> =>
-  items.map(({ session, info }): PaletteEntry => {
+  items.map(({ session, info }, index): PaletteEntry => {
     const sessionId = session.id as SessionId;
     const { attention } = info;
     return {
@@ -33,6 +33,7 @@ export const needsYouEntries = ({ items, open }: Params): ReadonlyArray<PaletteE
       ...(attention === null ? {} : { mark: attentionMarkOf({ reason: attention }) }),
       detail:
         attention === null ? info.reason : attentionWordsOf({ reason: attention, counts: info }),
+      ...(index === 0 ? { shortcut: 'session.nextNeedsYou' as const } : {}),
       run: () => open({ sessionId, attention }),
     };
   });

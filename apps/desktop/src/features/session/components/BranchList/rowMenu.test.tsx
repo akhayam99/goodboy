@@ -35,7 +35,6 @@ import { CTX_STATUS } from '../../../../app/components/MockScene/scenes/brand/co
 
 let useAppStore: Awaited<ReturnType<typeof importStore>>;
 let SessionOverviewPane: typeof import('../SessionOverviewPane').SessionOverviewPane;
-let SessionContextCards: typeof import('../../../../app/components/SessionContextCards').SessionContextCards;
 
 const TENANT = 'hl/tenant-limits';
 
@@ -46,7 +45,6 @@ beforeAll(async () => {
   Element.prototype.scrollIntoView = vi.fn();
   useAppStore = await importStore();
   ({ SessionOverviewPane } = await import('../SessionOverviewPane'));
-  ({ SessionContextCards } = await import('../../../../app/components/SessionContextCards'));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -94,16 +92,11 @@ const settle = async () => {
   });
 };
 
-type ShowParams = {
-  readonly hasRail: boolean;
-};
-
-const show = async ({ hasRail }: ShowParams) => {
+const show = async () => {
   const session = mountedSession();
   render(
     <ToastProvider>
       <ObjectMenuProvider>
-        {hasRail ? <SessionContextCards session={session} /> : null}
         <SessionOverviewPane session={session} />
       </ObjectMenuProvider>
     </ToastProvider>,
@@ -140,7 +133,7 @@ const DIRTY_STATUS: WorktreeStatus = {
 describe('the branch menu on an Overview tile', () => {
   it('opens on a right click at the pointer, inside the window', async () => {
     seedCentralColumn({ kind: 'branches' });
-    await show({ hasRail: false });
+    await show();
 
     fireEvent.contextMenu(screen.getByRole('button', { name: new RegExp(`^${TENANT}, `) }), {
       clientX: 240,
@@ -156,7 +149,7 @@ describe('the branch menu on an Overview tile', () => {
 
   it('opens the same list from Shift+F10 on the focused tile and from its dots', async () => {
     seedCentralColumn({ kind: 'branches' });
-    await show({ hasRail: false });
+    await show();
     const link = screen.getByRole('button', { name: new RegExp(`^${TENANT}, `) });
 
     fireEvent.contextMenu(link);
@@ -174,25 +167,8 @@ describe('the branch menu on an Overview tile', () => {
     const fromDots = await menuLabels();
 
     expect(fromKeys).toEqual(fromClick);
-    expect(fromDots.length).toBeLessThanOrEqual(6);
+    expect(fromDots.filter((label) => label !== 'payments-api').length).toBeLessThanOrEqual(6);
     expect(fromClick.filter((label) => fromDots.includes(label))).toEqual(fromDots);
-  });
-
-  it('lists the actions of the rail row of the same branch, and its project', async () => {
-    seedCentralColumn({ kind: 'branches' });
-    await show({ hasRail: true });
-
-    const dots = screen.getAllByRole('button', { name: ACTIONS });
-    expect(dots).toHaveLength(2);
-    const lists: Array<ReadonlyArray<string>> = [];
-    for (const button of dots) {
-      fireEvent.click(button);
-      lists.push(await menuLabels());
-      await closeMenu();
-    }
-    const [rail, overview] = lists;
-    expect(overview?.filter((label) => label !== 'payments-api')).toEqual(rail);
-    expect(overview).toContain('payments-api');
   });
 
   it('closes the branch from the Overview and keeps its uncommitted work, as the close says', async () => {
@@ -212,7 +188,7 @@ describe('the branch menu on an Overview tile', () => {
     act(() => {
       useAppStore.setState({ unmountMount, removeMountWorktree });
     });
-    await show({ hasRail: false });
+    await show();
 
     fireEvent.contextMenu(screen.getByRole('button', { name: new RegExp(`^${TENANT}, `) }));
     fireEvent.click(await screen.findByRole('menuitem', { name: /Close branch/ }));
@@ -239,75 +215,69 @@ describe('the branch menu on an Overview tile', () => {
     expect(removeMountWorktree).not.toHaveBeenCalled();
   });
 
-  it.each([
-    { surface: 'Overview tile', hasRail: false, rowPrefix: 'board-mount-' },
-    { surface: 'rail row', hasRail: true, rowPrefix: 'mount-' },
-  ])(
-    'moves the focus to the next branch after its $surface menu closes a branch',
-    async ({ hasRail, rowPrefix }) => {
-      seedCentralColumn({ kind: 'branches' });
-      const mount = tenantMount();
-      const survivor = (useAppStore.getState().sessionProjectMounts[COLUMN_SESSION_ID] ?? []).find(
-        (candidate) => candidate.mountId !== mount.mountId,
-      );
-      const unmountMount = vi.fn<AppStore['unmountMount']>(async () => {
-        useAppStore.setState((store) => ({
-          sessionProjectMounts: {
-            ...store.sessionProjectMounts,
-            [COLUMN_SESSION_ID]: (store.sessionProjectMounts[COLUMN_SESSION_ID] ?? []).filter(
-              (candidate) => candidate.mountId !== mount.mountId,
-            ),
-          },
-        }));
-        return {
-          mount: {
-            ...mount,
-            id: mount.mountId,
-            repoSlug: null,
-            repoRoot: '/repos/payments-api',
-            createdAt: TEST_NOW,
-            updatedAt: TEST_NOW,
-          },
-          kept: false,
-          reason: null,
-        };
-      });
-      act(() => {
-        useAppStore.setState({ unmountMount });
-      });
-      await show({ hasRail });
+  it('moves the focus to the next branch after its menu closes a branch', async () => {
+    seedCentralColumn({ kind: 'branches' });
+    const mount = tenantMount();
+    const survivor = (useAppStore.getState().sessionProjectMounts[COLUMN_SESSION_ID] ?? []).find(
+      (candidate) => candidate.mountId !== mount.mountId,
+    );
+    const unmountMount = vi.fn<AppStore['unmountMount']>(async () => {
+      useAppStore.setState((store) => ({
+        sessionProjectMounts: {
+          ...store.sessionProjectMounts,
+          [COLUMN_SESSION_ID]: (store.sessionProjectMounts[COLUMN_SESSION_ID] ?? []).filter(
+            (candidate) => candidate.mountId !== mount.mountId,
+          ),
+        },
+      }));
+      return {
+        mount: {
+          ...mount,
+          id: mount.mountId,
+          repoSlug: null,
+          repoRoot: '/repos/payments-api',
+          createdAt: TEST_NOW,
+          updatedAt: TEST_NOW,
+        },
+        kept: false,
+        reason: null,
+      };
+    });
+    act(() => {
+      useAppStore.setState({ unmountMount });
+    });
+    await show();
 
-      const dots = screen.getAllByRole('button', { name: ACTIONS })[0];
-      if (dots === undefined) {
-        throw new Error('The row must show its dots.');
-      }
-      expect(dots.closest('[data-row]')?.getAttribute('data-row')).toBe(
-        `${rowPrefix}${mount.mountId}`,
-      );
-      act(() => {
-        dots.focus();
-      });
-      fireEvent.click(dots);
-      fireEvent.click(await screen.findByRole('menuitem', { name: /Close branch/ }));
-      const confirm = await screen.findByRole('button', { name: 'Keep the folder' });
-      await act(async () => {
-        fireEvent.click(confirm);
-        await Promise.resolve();
-      });
-      await settle();
+    const dots = screen.getAllByRole('button', { name: ACTIONS })[0];
+    if (dots === undefined) {
+      throw new Error('The row must show its dots.');
+    }
+    expect(dots.closest('[data-row]')?.getAttribute('data-row')).toBe(
+      `board-mount-${mount.mountId}`,
+    );
+    act(() => {
+      dots.focus();
+    });
+    fireEvent.click(dots);
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Close branch/ }));
+    const confirm = await screen.findByRole('button', { name: 'Keep the folder' });
+    await act(async () => {
+      fireEvent.click(confirm);
+      await Promise.resolve();
+    });
+    await settle();
 
-      expect(unmountMount).toHaveBeenCalledWith({
-        sessionId: COLUMN_SESSION_ID,
-        mountId: mount.mountId,
-        keepDirectory: true,
-      });
-      await vi.waitFor(() =>
-        expect(document.activeElement?.closest('[data-row]')?.getAttribute('data-row')).toBe(
-          `${rowPrefix}${survivor?.mountId ?? ''}`,
-        ),
-      );
-    },
-  );
+    expect(unmountMount).toHaveBeenCalledWith({
+      sessionId: COLUMN_SESSION_ID,
+      mountId: mount.mountId,
+      keepDirectory: true,
+    });
+    await vi.waitFor(() =>
+      expect(document.activeElement?.closest('[data-row]')?.getAttribute('data-row')).toBe(
+        `board-mount-${survivor?.mountId ?? ''}`,
+      ),
+    );
+  });
 
   it('drops a menu opened before the branch left the session, and acts on nothing', async () => {
     seedCentralColumn({ kind: 'branches' });
@@ -316,7 +286,7 @@ describe('the branch menu on an Overview tile', () => {
     act(() => {
       useAppStore.setState({ unmountMount });
     });
-    await show({ hasRail: false });
+    await show();
 
     fireEvent.contextMenu(screen.getByRole('button', { name: new RegExp(`^${TENANT}, `) }));
     await menuLabels();

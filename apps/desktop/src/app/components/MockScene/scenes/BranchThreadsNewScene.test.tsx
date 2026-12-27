@@ -49,15 +49,15 @@ const showTab = async (tab: 'files' | 'comments'): Promise<void> => {
 };
 
 describe('the unread threads scenes', () => {
-  it('reads seven open threads, four that need you and two unread on the pull request page', async () => {
+  it('reads the question, seven open comments and two unread on the pull request page', async () => {
     renderScene('pr');
 
     const line = await screen.findByTestId('merge-row-comments');
 
-    expect(line.textContent).toContain('7 open threads');
-    expect(line.textContent).toContain('4 threads need you');
+    expect(line.textContent).toContain('An agent asks you something');
+    expect(line.textContent).toContain('7 open comments');
     expect(line.textContent).toContain('2 unread');
-    expect(screen.getByRole('tab', { name: /^Review/ }).textContent).toBe('Review7');
+    expect(screen.getByRole('tab', { name: /^Comments/ }).textContent).toBe('Comments7');
   });
 
   it('marks the two unread threads in the Comments tab and keeps the marks for the visit', async () => {
@@ -139,10 +139,10 @@ describe('the unread threads scenes', () => {
     expect(await screen.findAllByRole('img', { name: 'Unread' })).toHaveLength(2);
 
     await showTab('files');
-    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Review' })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Comments' })).toBeNull());
     await showTab('comments');
 
-    await screen.findByRole('navigation', { name: 'Review' });
+    await screen.findByRole('navigation', { name: 'Comments' });
     expect(screen.queryAllByRole('img', { name: 'Unread' })).toHaveLength(0);
   });
 });

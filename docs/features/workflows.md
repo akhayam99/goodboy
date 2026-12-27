@@ -67,7 +67,7 @@ A run moves its session to the top of **Running** on the board and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from the rules of the workspace: initiative, limit and reply length follow them until you change them.
+**New workflow** and **Duplicate** open the same page, "Workflows / New workflow". It starts from the rules of the workspace: initiative, limit and reply length follow them until you change them.
 
 The page asks, in order:
 
@@ -77,7 +77,7 @@ The page asks, in order:
 
 Nothing is written until **Create workflow**. The button says why it is off: "Name it first", "Add one step or draft them", "Steps are being drafted". A name another workflow holds shows "A workflow named Fix a bug exists" under the field. If the write fails, the error shows under the form with every field kept, and **Retry** writes again. **Discard** goes back to the list and a toast offers **Undo**, which brings the draft back. A draft you leave stays open when you come back.
 
-**Duplicate workflow** sits in the menu of a workflow page and as a button on each list row. A right click on a list row offers **Open workflow** and **Copy name**. It fills the same page with a copy, "Fix a bug copy", and writes nothing until **Create workflow**.
+The menu of a list row has **Start a run**, **Duplicate** and, on a workflow of yours, **Delete** with Undo. **Start a run** opens a new session with that workflow picked. **Duplicate** fills the same page with a copy, "Fix a bug copy", and writes nothing until **Create workflow**.
 
 After **Create workflow** the page is that workflow's page, and it saves as you type.
 
@@ -87,10 +87,10 @@ Reuse steps across workflows. **Open saved steps** under the list opens them as 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-studio-steps-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-studio-steps-light.webp" alt="Lead and workflows on the Saved steps tab: the 7 built-in steps Scout, Investigate, Plan, Implement, Test, Review and Update docs, each with its role, a short description and the model setting Auto, and a New step button">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-studio-steps-light.webp" alt="The Saved steps page: the 7 built-in steps Scout, Investigate, Plan, Implement, Test, Review and Update docs, each with a short description and the model setting Auto, and a New step button">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Weight per step
 
@@ -100,11 +100,11 @@ Put a light weight on a scout and a heavy one on the planner. A step follows its
 
 Set what every new run starts with on the **Rules** tab of **Workspace**. Settings has no Runs page. A search for Runs or Run defaults, and any older link to them, opens **Rules › Initiative**.
 
-- **New runs** holds the **Level**, one level for workflows and the Lead.
-- **Each new run** holds the **Limit**. A new run pauses there.
-- **How agents answer you** holds **Reply length** and **Preferred language**. It used to be called Replies.
+- **Runs with a Lead** is the level, one for workflows and the Lead.
+- **Limit for each run** is where a new run pauses.
+- **How agents answer you**, in **About you**, holds the length and the language.
 - **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
-- **Guidance** is one field for the Lead and every agent it starts, with **Polish**.
+- **Instructions** is one text for the Lead, every agent it starts and new chats, with **Polish**.
 
 Providers and their priority stay on the **Models** tab. A change reaches new runs only.
 
@@ -112,7 +112,7 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 
 ### Limit
 
-Cap what a run or a session can spend. A run pauses at its limit. For a session you choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
+Cap what a run or a session can spend. A run pauses at its limit. For a session you choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50` or `2,50`, and Enter applies them. An amount that reads two ways, such as `1,000`, is not saved: the field asks for `1000` or `1`. A paused run offers **Raise limit**.
 
 A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. Clear the amount to choose No limit.
 
@@ -127,7 +127,7 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 - The **More** menu of the card holds **Let an agent decide**, **Send as message** and **Dismiss question**, so **Answer** is the one filled button.
 - A blocking question holds its step until you answer or choose **Send as message**.
 - When an agent asks again in a later turn, only its newest blocking question stays open.
-- A run page shows the same card.
+- A run page shows the same card. On the Overview the card is the one of Home, where one press answers and **Undo** has five seconds.
 - When one agent asks several questions, they page as "1 of 3" with the number left, and the last **Answer** sends them together.
 
 #### Questions in the Activity
@@ -139,7 +139,7 @@ The **Questions** section at the top of the Activity page lists them under **Nee
 - A question with no agent, or whose branch was detached, sits in **No branch**.
 - A question of an agent on two branches is drawn in both groups with **Also on feat/retry-budget**. Answering, handing off or dismissing it in one group moves it in both.
 - Every way to a question lands on the Overview with the question open. **Close** goes back to where you came from, even after the last answer.
-- The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open agent** in a row's right click menu does the same.
+- The role in the drawer title ("Implementer asks") opens the agent that asked, or its run step when it asked inside a run. **Open the agent that asks** in a row's right click menu does the same.
 
 ### Let an agent decide
 
@@ -149,10 +149,10 @@ From initiative level 3 a new question goes to that agent on its own. At levels 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="A session with What should a repeated webhook return? under Needs you, open on Let an agent decide: An agent decides with Sonnet 5.5 at Medium, Cancel, a hints box and Send to agent">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="The question What should a repeated webhook return? in the chat of a session, open on Let an agent decide: An agent decides with Sonnet 5.6 at Medium, Cancel, a hints box and Send to agent">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Import workflows
 

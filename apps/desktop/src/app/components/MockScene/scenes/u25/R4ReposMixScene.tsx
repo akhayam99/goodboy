@@ -1,9 +1,7 @@
-import { useEffect } from 'react';
 import { brandId, type BaseDivergence, type Project, type ProjectId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { BoardShellScene } from '../BoardShellScene';
+import { WorkspacePageScene } from '../surfaces/workspace-page/WorkspacePageScene';
 
-const OPEN_DELAY_MS = 600;
 const CHECKED_AGO_MS = 4 * 60_000;
 
 const QUIET_REPOS: ReadonlyArray<string> = [
@@ -101,16 +99,4 @@ const seedRepos = (): void => {
   });
 };
 
-export const R4ReposMixScene = () => {
-  useEffect(() => {
-    seedRepos();
-    const id = window.setTimeout(() => {
-      document
-        .querySelector<HTMLButtonElement>('button[data-shell-rail-item="workspace"]')
-        ?.click();
-    }, OPEN_DELAY_MS);
-    return () => window.clearTimeout(id);
-  }, []);
-
-  return <BoardShellScene />;
-};
+export const R4ReposMixScene = () => <WorkspacePageScene tab="projects" seed={seedRepos} />;

@@ -215,6 +215,7 @@ fn claude_auth_reads_identity_and_plan_from_the_status_json() {
     assert_eq!(auth.state, AuthStateKind::Connected);
     assert_eq!(auth.identity.as_deref(), Some(EMAIL));
     assert_eq!(auth.plan.as_deref(), Some("max"));
+    assert_eq!(auth.ends_at.as_deref(), Some("2027-01-12T09:00:00Z"));
     assert!(auth.verified);
     assert_eq!(auth.reason, None);
 }
@@ -386,4 +387,69 @@ fn codex_auth_stops_at_its_budget_when_the_cli_hangs() {
     assert_eq!(auth.state, AuthStateKind::Unknown);
     assert!(started.elapsed() < Duration::from_secs(6));
     assert_every_probe_was_reaped(&path);
+}
+
+#[test]
+fn gemini_asks_its_own_status_when_it_has_one() {
+    let signed_in = FakeCli::stage("agy-signed-in");
+    let auth = check_gemini_auth_with(
+        &signed_in.binary("agy"),
+        AUTH_BUDGET,
+        AuthState::disconnected(),
+    );
+    assert_eq!(auth.state, AuthStateKind::Connected);
+    assert_eq!(auth.identity.as_deref(), Some(EMAIL));
+
+    let signed_out = FakeCli::stage("agy-signed-out");
+    let auth = check_gemini_auth_with(
+        &signed_out.binary("agy"),
+        AUTH_BUDGET,
+        AuthState::connected(Some(EMAIL.into()), None),
+    );
+    assert_eq!(auth.state, AuthStateKind::Disconnected);
+}
+
+#[test]
+fn gemini_keeps_what_the_mac_knows_when_its_status_is_not_understood() {
+    let fake = FakeCli::stage("agy-odd");
+    let auth = check_gemini_auth_with(
+        &fake.binary("agy"),
+        AUTH_BUDGET,
+        AuthState::connected(Some(EMAIL.into()), None),
+    );
+    assert_eq!(auth.state, AuthStateKind::Connected);
+}
+
+#[test]
+fn an_old_gemini_is_never_sent_a_sign_in_command() {
+    let fake = FakeCli::stage("ok");
+    let binary = fake.binary("agy");
+
+    let known = check_gemini_auth_with(
+        &binary,
+        AUTH_BUDGET,
+        AuthState::connected(Some(EMAIL.into()), None),
+    );
+    let unknown = check_gemini_auth_with(&binary, AUTH_BUDGET, AuthState::disconnected());
+
+    assert_eq!(known.state, AuthStateKind::Connected);
+    assert_eq!(unknown.state, AuthStateKind::Disconnected);
+    assert_eq!(
+        unknown.reason,
+        Some(AuthReason::CliTooOld {
+            version: Some("1.1.9".into()),
+            minimum: GEMINI_LOGIN_MIN_VERSION.into(),
+        })
+    );
+    assert!(!std::path::Path::new(&binary)
+        .with_file_name("agy-calls.txt")
+        .exists());
+}
+
+#[test]
+fn an_end_date_is_kept_only_when_it_is_a_day() {
+    assert!(is_a_day("2027-01-12"));
+    assert!(is_a_day("2027-01-12T09:00:00Z"));
+    assert!(!is_a_day("soon"));
+    assert!(!is_a_day("20270112T09"));
 }

@@ -1,5 +1,12 @@
 import type { TimelineQuestionEntry } from '../buildTimelineGroups';
-import type { SpineEvent, SpineFold, SpineOpen, SpinePart, SpineTone } from '../sessionSpineTypes';
+import type {
+  SpineEvent,
+  SpineFold,
+  SpineOpen,
+  SpinePart,
+  SpineResult,
+  SpineTone,
+} from '../sessionSpineTypes';
 import { spineTextOf } from './spineTextOf';
 
 type Params = {
@@ -14,6 +21,7 @@ type Params = {
   readonly openLabel?: string | null;
   readonly answer?: TimelineQuestionEntry | null;
   readonly isAsk?: boolean;
+  readonly result?: SpineResult | null;
   readonly fold?: SpineFold | null;
   readonly details?: ReadonlyArray<string>;
 };
@@ -60,6 +68,7 @@ export const spineEventOf = ({
   openLabel = null,
   answer = null,
   isAsk = false,
+  result = null,
   fold = null,
   details = NONE,
 }: Params): SpineEvent => ({
@@ -76,6 +85,7 @@ export const spineEventOf = ({
   openLabel,
   answer,
   isAsk,
+  result,
   fold,
   details,
 });

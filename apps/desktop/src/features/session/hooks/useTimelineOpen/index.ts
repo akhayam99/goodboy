@@ -214,7 +214,7 @@ export const useTimelineOpen = ({
                 );
               return;
             }
-            store.navigate({ to: sessionPlace({ sessionId, lens: 'context' }) });
+            store.navigate({ to: sessionPlace({ sessionId }) });
             dispatchAfterNavigation({
               name: linkIssueEventName({ sessionId }),
               detail: { query: payload?.url ?? payload?.identifier ?? '' },

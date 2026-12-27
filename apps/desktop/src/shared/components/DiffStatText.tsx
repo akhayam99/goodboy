@@ -6,5 +6,8 @@ type Props = {
 };
 
 export const DiffStatText = ({ diff }: Props) => (
-  <span data-diff-stat="">{`+${diff.additions} -${diff.deletions}`}</span>
+  <span data-diff-stat="">
+    <span className={diff.additions > 0 ? 'text-success' : ''}>{`+${diff.additions}`}</span>{' '}
+    <span className={diff.deletions > 0 ? 'text-danger' : ''}>{`-${diff.deletions}`}</span>
+  </span>
 );

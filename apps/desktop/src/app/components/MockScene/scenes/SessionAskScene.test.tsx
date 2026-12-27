@@ -233,52 +233,26 @@ describe('the session Ask scene', () => {
     ).toBe(true);
   });
 
-  it('New question answers the chord from inside the pane, and only there', async () => {
-    await renderState('followup');
-    await screen.findAllByTestId('ask-turn');
-    const newSession = vi.fn();
-    const stop = registerShortcut('session.new', newSession);
-    const isMac = currentPlatform() === 'darwin';
-    const chord = { code: 'KeyN', metaKey: isMac, ctrlKey: !isMac };
+  it.each([{ state: 'followup' }, { state: 'streaming' }] as const)(
+    'leaves New session its key inside the pane, and keeps the thread ($state)',
+    async ({ state }) => {
+      await renderState(state);
+      const newSession = vi.fn();
+      const stop = registerShortcut('session.new', newSession);
+      const isMac = currentPlatform() === 'darwin';
+      const composer = composerField();
+      const before = useAppStore.getState().askThreadId[SESSION.id];
 
-    const composer = composerField();
-    act(() => {
-      composer.blur();
-      fireEvent.keyDown(document.body, chord);
-    });
-    const callsOutside = newSession.mock.calls.length;
-    const turnsOutside = screen.getAllByTestId('ask-turn').length;
-    act(() => {
-      composer.focus();
-      fireEvent.keyDown(composer, chord);
-    });
-    stop();
+      act(() => {
+        composer.focus();
+        fireEvent.keyDown(composer, { code: 'KeyN', metaKey: isMac, ctrlKey: !isMac });
+      });
+      stop();
 
-    expect(callsOutside).toBe(0);
-    expect(turnsOutside).toBe(1);
-
-    expect(newSession).toHaveBeenCalledTimes(0);
-    expect(useAppStore.getState().askThreadId[SESSION.id]).toBeNull();
-    expect(screen.queryAllByTestId('ask-turn')).toHaveLength(0);
-  });
-
-  it('keeps the chord from starting a session while a reply streams', async () => {
-    await renderState('streaming');
-    const newSession = vi.fn();
-    const stop = registerShortcut('session.new', newSession);
-    const isMac = currentPlatform() === 'darwin';
-    const composer = composerField();
-    const before = useAppStore.getState().askThreadId[SESSION.id];
-
-    act(() => {
-      composer.focus();
-      fireEvent.keyDown(composer, { code: 'KeyN', metaKey: isMac, ctrlKey: !isMac });
-    });
-    stop();
-
-    expect(newSession).not.toHaveBeenCalled();
-    expect(useAppStore.getState().askThreadId[SESSION.id]).toBe(before);
-  });
+      expect(newSession).toHaveBeenCalledTimes(1);
+      expect(useAppStore.getState().askThreadId[SESSION.id]).toBe(before);
+    },
+  );
 
   it('streams an answer with the composer offering Stop', async () => {
     await renderState('streaming');

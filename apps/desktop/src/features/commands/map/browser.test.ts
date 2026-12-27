@@ -21,6 +21,8 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import type { BrowserTab } from '../../../store/slices/browser/types';
+import { workspaceBrowserScope } from '../../../store/slices/browser/workspaceBrowserScope';
+import type { BrowserPageLink } from '../../browser/types';
 import { outputHandoffOf } from '../../../shared/utils/outputHandoff';
 import { READ_ONLY_FACTS } from '../../../__tests__/helpers/lendFixtures';
 import type { PlanInputStep } from '../plan';
@@ -33,13 +35,25 @@ const host = vi.hoisted(() => ({
   reload: vi.fn(async (_params: { readonly tabId: string }) => null),
   back: vi.fn(async (_params: { readonly tabId: string }) => null),
   forward: vi.fn(async (_params: { readonly tabId: string }) => null),
+  navigate: vi.fn(async (_params: { readonly tabId: string; readonly url: string }) => null),
+  pageLinks: vi.fn<() => Promise<ReadonlyArray<BrowserPageLink>>>(async () => []),
+  clearData: vi.fn(async (_params: { readonly tabId: string; readonly host: string }) => null),
   openPage: vi.fn<() => Promise<OpenOutcome>>(async () => 'opened'),
   sendPageToAgent: vi.fn(),
 }));
 
 vi.mock('../../browser/browserHost', () => ({
-  browserHost: { close: host.close, reload: host.reload, back: host.back, forward: host.forward },
+  browserHost: {
+    close: host.close,
+    reload: host.reload,
+    back: host.back,
+    forward: host.forward,
+    navigate: host.navigate,
+    pageLinks: host.pageLinks,
+    clearData: host.clearData,
+  },
 }));
+vi.mock('../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 vi.mock('../../browser/openPage', () => ({ openPage: host.openPage }));
 vi.mock('../../browser/sendPageToAgent', () => ({ sendPageToAgent: host.sendPageToAgent }));
 
@@ -251,6 +265,164 @@ describe('browser.reload, browser.back and browser.forward', () => {
     expect(step?.status).toBe('failed');
     expect(step?.reason).toBe('No browser tab is open.');
     expect(host.forward).not.toHaveBeenCalled();
+  });
+});
+
+const WORKSPACE_SCOPE = workspaceBrowserScope({ workspaceId: WORKSPACE });
+
+const showWorkspaceBrowser = (): void =>
+  store.setState({
+    currentSessionId: null,
+    browserSessionTabs: { [WORKSPACE_SCOPE]: [board, docs] },
+    browserActiveTab: { [WORKSPACE_SCOPE]: docs.id },
+    browserLiveTabs: { [WORKSPACE_SCOPE]: { [docs.id]: 'live-docs', [board.id]: 'live-board' } },
+  });
+
+const pageLinks: ReadonlyArray<BrowserPageLink> = ['Retry guide', 'Signature guide'].map(
+  (title, index) => ({
+    title,
+    url: `https://docs.acme.dev/${index + 1}`,
+    isHeading: true,
+    isInView: true,
+  }),
+);
+
+describe('the browser of the workspace, with no session open', () => {
+  it('goes back and asks for no session', async () => {
+    showWorkspaceBrowser();
+
+    const step = await runStep({ step: { commandId: 'browser.back', args: {} } });
+
+    expect(step?.status).toBe('done');
+    expect(step?.describe).toBe('Go back in the browser');
+    expect(host.back).toHaveBeenCalledExactlyOnceWith({ tabId: 'live-docs' });
+  });
+
+  it('opens the second link of the page in the same tab, with no question', async () => {
+    showWorkspaceBrowser();
+    host.pageLinks.mockResolvedValue(pageLinks);
+
+    const step = await runStep({
+      step: { commandId: 'browser.openLink', args: { position: 2 } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(host.navigate).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-docs',
+      url: 'https://docs.acme.dev/2',
+    });
+  });
+});
+
+describe('browser.openLink', () => {
+  it('opens a link by its words', async () => {
+    host.pageLinks.mockResolvedValue(pageLinks);
+
+    const step = await runStep({
+      step: { commandId: 'browser.openLink', args: { words: 'retry guide' } },
+    });
+
+    expect(step?.status).toBe('done');
+    expect(host.navigate.mock.calls[0]?.[0].url).toBe('https://docs.acme.dev/1');
+  });
+
+  it('says so when the page has no such link, and a retry reads the page again', async () => {
+    host.pageLinks.mockResolvedValueOnce([]).mockResolvedValue(pageLinks);
+
+    const missed = await runStep({
+      step: { commandId: 'browser.openLink', args: { position: 1 } },
+    });
+
+    expect(missed?.reason).toBe("That link isn't on the page.");
+    expect(host.navigate).not.toHaveBeenCalled();
+
+    await store.getState().retryStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+  });
+
+  it('asks which link when none is named', async () => {
+    const step = await runStep({ step: { commandId: 'browser.openLink', args: {} } });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Say which link: the second one, or the words of its title.');
+  });
+});
+
+describe('browser.clearSite', () => {
+  it('asks first, then clears the site of the tab that shows it', async () => {
+    showWorkspaceBrowser();
+
+    const asked = await runStep({
+      step: { commandId: 'browser.clearSite', args: { site: 'status.acme.dev' } },
+    });
+
+    expect(asked?.status).toBe('needs');
+    expect(asked?.describe).toBe('Clear the browser data of status.acme.dev and sign out there');
+    expect(host.clearData).not.toHaveBeenCalled();
+
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('done');
+    expect(host.clearData).toHaveBeenCalledExactlyOnceWith({
+      tabId: 'live-board',
+      scope: 'site',
+      host: 'status.acme.dev',
+      extraHosts: [],
+    });
+  });
+
+  it('asks with the exact host of the page, www and m included', async () => {
+    const mobile = { ...docs, url: 'https://m.acme.dev/limits' };
+    const wide = { ...board, url: 'https://www.acme.dev' };
+    store.setState({ browserSessionTabs: { [session.id]: [mobile, wide] } });
+
+    const onMobile = await runStep({
+      step: { commandId: 'browser.clearSite', args: { site: 'acme.dev' } },
+    });
+    store.setState({ browserActiveTab: { [session.id]: board.id } });
+    const onWide = await runStep({ step: { commandId: 'browser.clearSite', args: {} } });
+
+    expect(onMobile?.describe).toBe('Clear the browser data of m.acme.dev and sign out there');
+    expect(onWide?.describe).toBe('Clear the browser data of www.acme.dev and sign out there');
+  });
+
+  it('clears nothing when another tab came in front between the question and the yes', async () => {
+    const twin = { ...board, url: docs.url };
+    store.setState({ browserSessionTabs: { [session.id]: [docs, twin] } });
+    await runStep({ step: { commandId: 'browser.clearSite', args: {} } });
+
+    store.setState({ browserActiveTab: { [session.id]: twin.id } });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(store.getState().voicePlan?.steps[0]?.reason).toBe(
+      'That changed since you saw it. Say it again.',
+    );
+    expect(host.clearData).not.toHaveBeenCalled();
+  });
+
+  it('clears nothing when the page moved to another host of the site before the yes', async () => {
+    const wide = { ...docs, url: 'https://www.acme.dev' };
+    const mobile = { ...docs, url: 'https://m.acme.dev' };
+    store.setState({ browserSessionTabs: { [session.id]: [wide] } });
+    await runStep({ step: { commandId: 'browser.clearSite', args: { site: 'acme.dev' } } });
+
+    store.setState({ browserSessionTabs: { [session.id]: [mobile] } });
+    await store.getState().confirmStep({ planId: planId(), stepIndex: 0 });
+
+    expect(store.getState().voicePlan?.steps[0]?.status).toBe('failed');
+    expect(host.clearData).not.toHaveBeenCalled();
+  });
+
+  it('never clears another site when the named one is not open', async () => {
+    const step = await runStep({
+      step: { commandId: 'browser.clearSite', args: { site: 'harborline.dev' } },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Open harborline.dev in the browser first.');
+    expect(host.clearData).not.toHaveBeenCalled();
   });
 });
 

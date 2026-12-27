@@ -207,9 +207,10 @@ const gateStep = ({
   const isLeaving = command.isLeaving?.({ args, state }) === true;
   const isSaid =
     run.said !== undefined && command.isSaid?.({ args, state, said: run.said }) === true;
-  const isForcedNow = run.isTainted?.() === true && (risk !== 'read' || isLeaving);
+  const isFree = risk === 'read' || command.canRunAfterOutsideText === true;
+  const isForcedNow = run.isTainted?.() === true && (!isFree || isLeaving);
   const isForcedByMemory =
-    run.isMemoryTainted?.() === true && ((risk !== 'read' && command.undo === 'none') || isLeaving);
+    run.isMemoryTainted?.() === true && ((!isFree && command.undo === 'none') || isLeaving);
   const asked =
     risk === 'confirm'
       ? { text, verb: confirmVerbOf({ command }) }

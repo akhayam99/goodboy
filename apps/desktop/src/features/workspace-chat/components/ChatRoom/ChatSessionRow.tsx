@@ -1,7 +1,7 @@
 import { Button, StatusDot } from '@goodboy/ui';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
-import { SESSION_STAGE_META, STAGE_TONE } from '../../../session/session-stage';
+import { knownStageOf } from '../../../session/session-stage';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import type { ChatSessionEntry } from '../../chatSessionEntries';
 
@@ -19,19 +19,14 @@ export const ChatSessionRow = ({ entry, onOpen }: Props) => {
   const title = sessionTitle({ session: entry.session });
   const now = useNow(30_000);
   const age = formatAge({ from: entry.link.createdAt, now });
+  const { label, tone } = knownStageOf({ info: entry.info });
   return (
     <div className="flex items-center gap-tight rounded-md p-2 hover:bg-hover">
-      <StatusDot
-        tone={STAGE_TONE[entry.stage]}
-        pulsing={entry.stage === 'running'}
-        ariaLabel={SESSION_STAGE_META[entry.stage].label}
-      />
+      <StatusDot tone={tone} pulsing={entry.info?.stage === 'running'} ariaLabel={label} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-meta text-foreground">{title}</span>
         <span className="truncate text-meta text-faint-foreground">
-          {[SESSION_STAGE_META[entry.stage].label, `${ORIGIN[entry.link.kind]} ${age}`.trim()].join(
-            ' · ',
-          )}
+          {[label, `${ORIGIN[entry.link.kind]} ${age}`.trim()].join(' · ')}
         </span>
       </div>
       <Button variant="secondary" size="sm" aria-label={`Open ${title}`} onClick={onOpen}>

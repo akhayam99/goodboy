@@ -5,6 +5,7 @@ import type { TerminalTab } from '../../../../shared/types/terminal';
 import { useTerminalTabFacts } from '../../hooks/useTerminalTabFacts';
 import { TerminalTabMenu } from '../../../actions/TerminalTabMenu';
 import { ObjectMenuOrVerb } from '../../../actions/ObjectMenuOrVerb';
+import type { TerminalTabVerbs } from '../../../actions/kinds/terminalTab';
 import type { TerminalSplit } from '../../terminalSplitOf';
 import type { TerminalWorktree } from '../../terminalWorktrees';
 
@@ -15,6 +16,7 @@ type Props = {
   readonly canOpenSession?: boolean;
   readonly isMenuOnly?: boolean;
   readonly split?: TerminalSplit | null;
+  readonly verbs?: TerminalTabVerbs | null;
 };
 
 export const TerminalStripActions = ({
@@ -24,8 +26,16 @@ export const TerminalStripActions = ({
   canOpenSession = true,
   isMenuOnly = false,
   split = null,
+  verbs = null,
 }: Props) => {
-  const facts = useTerminalTabFacts({ worktree, tab, handoffSessionId, canOpenSession, split });
+  const facts = useTerminalTabFacts({
+    worktree,
+    tab,
+    handoffSessionId,
+    canOpenSession,
+    split,
+    verbs,
+  });
   if (facts === null) {
     return null;
   }

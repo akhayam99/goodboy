@@ -5,6 +5,7 @@ import { computeProviderCostUsd } from '../providers/provider-cost';
 import { getCheapModel, getDefaultBinary } from '../providers/cli-defaults';
 import { cliModelId } from '../providers/cliModelId';
 import { extractJson } from './extract-json';
+import { isEmptyExplanation } from './isEmptyExplanation';
 import type { SummarizerUsage } from './client';
 
 export type LearningCandidate = Readonly<{
@@ -55,6 +56,8 @@ You receive the topics they asked to learn more about, then one or more turns of
 
 Return an item only when the agent concretely explained something about one of the topics while doing this work: why the code behaves a certain way, why an approach was chosen, what a concept means in this code. A topic word appearing, or work done in that area without an explanation, is not enough. Keep each explanation grounded in what the turn says. Never add general advice and never infer facts the turn does not state.
 
+An item always says what was explained. Never write an item to say that a topic was not explained, not mentioned or not relevant, or that there is nothing to report: leave that topic out.
+
 Answer with ONE JSON object and nothing else:
 {"items": [{"topic": string, "title": string, "text": string}]}
 
@@ -86,11 +89,8 @@ const parseItems = ({ raw }: { readonly raw: string }): ReadonlyArray<unknown> =
   const parsed: unknown = (() => {
     try {
       return JSON.parse(extractJson({ raw }));
-    } catch (error) {
-      throw new LearningExtractorError(
-        `learning response was not valid JSON: ${error instanceof Error ? error.message : 'unknown parse error'}`,
-        raw,
-      );
+    } catch {
+      throw new LearningExtractorError('learning response was not valid JSON', raw);
     }
   })();
   if (typeof parsed !== 'object' || parsed === null || !('items' in parsed)) {
@@ -120,6 +120,9 @@ const toCandidate = ({ item, topicByKey }: CandidateParams): LearningCandidate |
   const cleanTitle = title.trim().slice(0, TITLE_LIMIT);
   const cleanText = text.trim();
   if (known === undefined || cleanTitle === '' || cleanText === '') {
+    return null;
+  }
+  if (isEmptyExplanation({ topic: known, title: cleanTitle, text: cleanText })) {
     return null;
   }
   return { topic: known, title: cleanTitle, text: cleanText };

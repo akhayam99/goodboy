@@ -31,6 +31,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 const WORKSPACE_ID = nextWorkspaceId();
 const SESSION_ID = nextSessionId();
 const OUTSIDE = 'Open in your browser';
+const SIGN_IN_LINE = 'Sign in here once, or open the page in your browser.';
 const STEP_URL = 'https://id.northwind.dev/authorize?client_id=ledger-core&redirect_uri=one';
 const VIEW_RECT = new DOMRect(480, 96, 640, 720);
 const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
@@ -203,6 +204,7 @@ const passkeyNotices = () =>
     .queryAllByRole('status')
     .filter(
       (candidate) =>
+        within(candidate).queryByText(SIGN_IN_LINE) === null &&
         within(candidate).queryByRole('button', { name: /^(Dismiss|Skip passkey)$/ }) !== null,
     );
 

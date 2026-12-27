@@ -21,31 +21,27 @@ const groupRank = ({ group }: { readonly group: ResolvedAction['group'] }): numb
 const resolveOne = <F>({
   definition,
   facts,
+  viewing,
 }: {
   readonly definition: ActionDefinition<F>;
   readonly facts: F;
+  readonly viewing: ActionViewing | null;
 }): ResolvedAction => {
   const label =
     typeof definition.label === 'string' ? definition.label : definition.label({ facts });
-  const menuLabel =
-    typeof definition.menuLabel === 'function'
-      ? definition.menuLabel({ facts })
-      : definition.menuLabel;
   const placement =
     typeof definition.placement === 'function'
-      ? definition.placement({ facts })
+      ? definition.placement({ facts, viewing })
       : definition.placement;
   return {
     id: definition.id,
     label,
-    ...(menuLabel !== undefined && { menuLabel }),
     ...(placement !== undefined && { placement }),
     shortLabel: definition.shortLabel?.({ facts }) ?? label,
     ariaLabel: definition.ariaLabel?.({ facts }) ?? null,
     icon: definition.iconOf?.({ facts }) ?? definition.icon,
     iconClassName: definition.iconClassName ?? null,
     group: definition.group,
-    ...(definition.submenu !== undefined && { submenu: definition.submenu }),
     slot: definition.slot?.({ facts }) ?? 'menu',
     ...(definition.isSecondary !== undefined && { isSecondary: definition.isSecondary({ facts }) }),
     pendingLabel: definition.pendingLabel?.({ facts }) ?? null,
@@ -70,7 +66,7 @@ export const resolveActions = <F>({
 }: Params<F>): ReadonlyArray<ResolvedAction> =>
   definitions
     .filter((definition) => isActionDrawn({ definition, facts, viewing, reads }))
-    .map((definition, index) => ({ resolved: resolveOne({ definition, facts }), index }))
+    .map((definition, index) => ({ resolved: resolveOne({ definition, facts, viewing }), index }))
     .sort(
       (a, b) =>
         groupRank({ group: a.resolved.group }) - groupRank({ group: b.resolved.group }) ||

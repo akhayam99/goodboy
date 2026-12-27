@@ -6,9 +6,15 @@ export const LANE_REBUILD_HINT =
 
 export const LANE_REBUILD_FAILED_LABEL = "A fix couldn't be rebuilt on top of the branch";
 
-export const LANE_QUEUED_SENTENCE = 'Queued, after the current fix';
+export const LANE_QUEUED_SENTENCE = 'Goes next, after the fix that runs now';
 
 export const LANE_READY_FIX_FIRST = 'Apply or skip the ready fix first';
+
+export const WAITS_FOR_DECISION = 'Goes next, after you decide on the fix before it';
+
+export const TAKE_BACK = 'Take back';
+
+export const FIX_STARTS = 'Starts the fix';
 
 export const isLaneRebuildAttempt = ({ attempt }: { readonly attempt: ResolveAttempt }): boolean =>
   attempt.launchChoice?.hint?.includes(LANE_REBUILD_HINT) === true;

@@ -37,7 +37,7 @@
   "storage -> actions": 2,
   "suggestions -> plans": 1,
   "suggestions -> resolve": 2,
-  "workspace -> actions": 4,
+  "workspace -> actions": 2,
   "workspace -> onboarding": 2,
   "workspace -> resolve": 1,
   "workspace-chat -> actions": 2

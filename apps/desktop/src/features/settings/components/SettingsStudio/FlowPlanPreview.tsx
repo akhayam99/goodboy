@@ -7,6 +7,8 @@ import { planPageLabel } from '../../workspaceSettings/planPages';
 
 const STAYS = 'Stays: folders, accounts, permission history.';
 
+const KEPT_TEXT = 'You wrote it, so it stays unless you tick it.';
+
 const summaryOf = ({ items }: { readonly items: ReadonlyArray<PlanItem> }): string => {
   const shown = items.slice(0, 2).map((item) => `${item.label}: ${item.from} → ${item.to}`);
   return items.length > 2 ? [...shown, `${items.length - 2} more`].join(', ') : shown.join(', ');
@@ -67,7 +69,9 @@ export const FlowPlanPreview = ({
                 <span className="shrink-0 text-ui text-foreground">{label}</span>
                 <Chip tone="neutral" kind="state" label={String(page.items.length)} />
                 <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
-                  {summaryOf({ items: page.items })}
+                  {mode === 'restore' && page.page === 'instructions' && skipped.has(page.page)
+                    ? KEPT_TEXT
+                    : summaryOf({ items: page.items })}
                 </span>
                 <IconButton
                   icon={Chevron}

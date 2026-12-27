@@ -95,8 +95,7 @@ process ended. One still alive 30 seconds after the stop marks its worktree, and
 every check there reads `unknown` until it ends. Runs on one worktree path share a
 keyed queue, the settle's and the rerun's alike.
 
-**Retry checks** (`rerunChecks`, forwarded to the main window with a 30 minute
-wait) reruns against the recorded `commit`, offered only when `canRerunChecks`
+**Retry checks** (`rerunChecks`) reruns against the recorded `commit`, offered only when `canRerunChecks`
 (a commit known, something ticked, the tree was not dirty). A moved head, a dirty
 tree or nothing ticked refuses with a sentence and keeps the old verdict.
 Otherwise `patchAutoDelegationChecksStatement` and

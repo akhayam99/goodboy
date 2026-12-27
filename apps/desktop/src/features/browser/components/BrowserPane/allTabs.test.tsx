@@ -267,7 +267,7 @@ describe('all tabs from the count button', () => {
     fireEvent.click(within(list).getByRole('button', { name: 'Close Payouts' }));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toBe("The tab didn't save. Try again."),
+      expect(screen.getByRole('alert').textContent).toBe("The tab didn't save. Retry."),
     );
     expect(store.getState().browserSessionTabs[OTHER_ID]).toEqual([PAYOUTS]);
   });

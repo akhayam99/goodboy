@@ -6,9 +6,12 @@ import type {
   ResolveAttemptPhase,
   SessionId,
   WorktreeRemovalMode,
+  WorktreeRemovalReason,
 } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { terminalsInFolder } from '../../../features/terminal/terminalsInFolder';
+import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
+import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
 import type { AppState } from '../../types';
 import { trimTrailingSeparators } from '../terminal/terminalOwner';
@@ -132,6 +135,18 @@ export const mountCleanupBlockers = ({
   return blockers;
 };
 
+type RemovalReasonParams = {
+  readonly reasons: ReadonlyArray<WorktreeRemovalReason>;
+};
+
+const REASON_WORDS: Readonly<Partial<Record<WorktreeRemovalReason, string>>> = {
+  'ignored-files': IGNORED_FILES_REASON,
+  'commits-on-no-branch': COMMITS_ON_NO_BRANCH_REASON,
+};
+
+const removalReasonOf = ({ reasons }: RemovalReasonParams): string =>
+  reasons.map((reason) => REASON_WORDS[reason] ?? reason).join(', ');
+
 export const cleanupMountDirectory = async ({
   get,
   target,
@@ -166,7 +181,7 @@ export const cleanupMountDirectory = async ({
     });
     if (result.kind === 'kept') {
       return {
-        decision: { kind: 'kept', path, reason: result.reasons.join(', ') },
+        decision: { kind: 'kept', path, reason: removalReasonOf({ reasons: result.reasons }) },
         diskState: 'present',
       };
     }

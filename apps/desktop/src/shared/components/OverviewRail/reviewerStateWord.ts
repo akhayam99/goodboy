@@ -4,6 +4,6 @@ export const REVIEWER_STATE_WORD: Readonly<Record<PullRequestReviewerState, stri
   approved: 'Approved',
   changes_requested: 'Asked for changes',
   commented: 'Commented',
-  pending: 'Not yet reviewed',
+  pending: 'Asked',
   dismissed: 'Dismissed',
 };

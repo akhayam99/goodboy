@@ -1,7 +1,7 @@
 import { addressLabelOf } from '../../../auto/graph/addressLabelOf';
 import type { AgentEvent } from '../../../auto/graph/agentEventTypes';
 import type { RunGraph } from '../../../auto/graph/runGraphTypes';
-import type { SpineEvent, SpineOpen, SpinePart } from '../sessionSpineTypes';
+import type { SpineEvent, SpineOpen, SpinePart, SpineResult } from '../sessionSpineTypes';
 import { spineEventOf } from './spineEventOf';
 
 type Params = {
@@ -32,6 +32,13 @@ const OPEN_LABEL = {
   plan_approved: 'Open plan',
   report_written: 'Open report',
 } as const;
+
+const RESULT_OF: Readonly<Partial<Record<AgentEvent['kind'], SpineResult>>> = {
+  changed_files: 'files',
+  plan_written: 'plan',
+  report_written: 'report',
+  refused: 'refused',
+};
 
 const openOf = ({ event }: OpenParams): OpenFor => {
   const agentId = event.subjectAgentId;
@@ -98,5 +105,6 @@ export const graphEventsOf = ({
       open,
       openLabel: label,
       isAsk: event.kind === 'asked_you',
+      result: RESULT_OF[event.kind] ?? null,
     });
   });

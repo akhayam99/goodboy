@@ -8,16 +8,18 @@ const STAR_PATH =
 
 const CLASS_OF = {
   ghost: 'btn ghost',
+  glass: 'btn glass',
   touch: 'btn starButton onlyCoarse',
 } as const;
 
 const LABEL_OF = {
   ghost: 'Star on GitHub',
+  glass: 'Star on GitHub',
   touch: 'Save on GitHub',
 } as const satisfies Record<keyof typeof CLASS_OF, string>;
 
 type Props = {
-  readonly location: 'hero' | 'install' | 'features' | 'nav_sheet' | 'guide';
+  readonly location: 'hero' | 'models' | 'local' | 'install' | 'features' | 'nav_sheet' | 'guide';
   readonly variant: keyof typeof CLASS_OF;
 };
 

@@ -1,7 +1,6 @@
 import { memo } from 'react';
 import {
   Button,
-  cn,
   DETAIL_LIFT_SHORTCUT,
   ListGridRow,
   StatusDot,
@@ -17,15 +16,19 @@ import type { DockCardTool } from '../../dockCards/dockCardTool';
 import { isDockCardOpen, openDockCard } from '../../dockCards/openDockCard';
 import { branchWorkTabRegistration } from '../../branchWorkTabRegistration';
 import { useMountRowMenu } from '../../hooks/useMountRowMenu';
+import { useTaskDropState } from '../../hooks/useTaskDropState';
 import { MountRowMenuButton } from '../MountRowMenuButton';
+import { PutOnBranchPopover } from '../TaskPlacement/PutOnBranchPopover';
 import type { BranchListItem } from './branchListOf';
 import { BranchName } from './BranchName';
 import { BranchRowState, NOT_READ } from './BranchRowState';
 import { branchReadOf } from './branchReadOf';
 import { ReopenBranch } from './ReopenBranch';
 import { useBranchListContext } from './useBranchListContext';
+import { useBranchRunWord } from './useBranchRunWord';
 import { useBranchWords } from './useBranchWords';
 import { useClosedBranch } from './useClosedBranch';
+import { withRunWord } from './withRunWord';
 
 type Props = {
   readonly item: BranchListItem;
@@ -33,15 +36,17 @@ type Props = {
   readonly isGone: boolean;
 };
 
+const POPOVER_ANCHOR = <span aria-hidden className="block h-0 w-px" />;
+
 const NEW_SINCE = 'New since you last looked';
 
 const BranchRowView = ({ item, closed, isGone }: Props) => {
   const { row, entry } = item;
   const { fact } = entry;
-  const { session, newRowIds, diffStatByPath } = useBranchListContext();
+  const { session, newRowIds, isBatchSettled, diffStatByPath } = useBranchListContext();
   const sessionId = session.id;
   const navigate = useAppStore((state) => state.navigate);
-  const words = useBranchWords({ sessionId, row, entry });
+  const settledWords = useBranchWords({ sessionId, row, entry });
   const closedWord = useClosedBranch({ sessionId, row: closed });
   const work = branchWorkTabRegistration.useWork({
     session,
@@ -66,17 +71,30 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
     projectId: fact.projectId,
     projectName: fact.projectName,
   });
+  const runWord = useBranchRunWord({
+    sessionId,
+    mountId: fact.mountId,
+    status: menu.target?.status ?? null,
+    isBatchSettled,
+  });
+  const words = withRunWord({ words: settledWords, runWord });
+  const isDropTarget = closed === null && !row.isSettled && !isGone && fact.branch !== '';
+  const dropState = useTaskDropState({
+    target: { projectId: fact.projectId, branch: fact.branch },
+  });
+  const isDropLive = isDropTarget && dropState !== 'idle';
   const stat = fact.mountPath === null ? undefined : diffStatByPath.get(fact.mountPath);
   const hasDiff = stat !== undefined && (stat.additions > 0 || stat.deletions > 0);
   const runs = work.counts?.runs ?? 0;
   const runsText = runs > 0 ? countNoun({ count: runs, one: 'run' }) : null;
-  const read = branchReadOf({ entry });
+  const read = runWord === null ? branchReadOf({ entry }) : 'read';
   const stateText = closedWord ?? (read === 'failed' ? NOT_READ : words.word.word);
   const label = [
     fact.branch,
     fact.projectName,
     fact.request === null ? null : `${fact.request.noun}${fact.request.number}`,
     read === 'reading' ? 'Reading the branch' : stateText,
+    read === 'read' && closedWord === null ? words.behind : null,
     hasDiff ? `${stat.additions} added, ${stat.deletions} removed` : null,
     runsText,
     newRowIds.has(item.id) ? NEW_SINCE : null,
@@ -92,7 +110,12 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
         'data-row': `board-mount-${item.id}`,
         'data-branch-row': item.id,
         'data-gone': isGone ? '' : undefined,
+        'data-task-drop': isDropTarget ? 'branch' : undefined,
+        'data-task-project': isDropTarget ? fact.projectId : undefined,
+        'data-task-branch': isDropTarget ? fact.branch : undefined,
       }}
+      isSelected={isDropLive && dropState === 'over'}
+      isDimmed={isDropLive && (dropState === 'dim' || dropState === 'refused')}
       keyShortcuts={drag === null ? undefined : DETAIL_LIFT_SHORTCUT}
       onSelect={() =>
         navigate({ to: tabForFactOf({ sessionId, mountId: fact.mountId, fact: words.fact }) })
@@ -118,6 +141,10 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
             </>
           ),
           project: fact.projectName,
+          files:
+            stat === undefined || stat.files === null || stat.files === 0
+              ? null
+              : countNoun({ count: stat.files, one: 'file' }),
           runs:
             runsText === null ? null : (
               <span className="group-focus-within/row:invisible group-hover/row:invisible">
@@ -135,6 +162,7 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
               entry={entry}
               words={words}
               closedWord={closedWord}
+              isRunTold={runWord !== null}
             />
           ),
         },
@@ -156,22 +184,38 @@ const BranchRowView = ({ item, closed, isGone }: Props) => {
                     to: branchTabPlaceOf({ sessionId, mountId: fact.mountId, tab: 'files' }),
                   })
                 }
-                className="font-normal tabular-nums text-faint-foreground"
+                className="grid grid-cols-[minmax(0,1fr)_44px] gap-tight font-normal tabular-nums"
               >
-                {`+${stat.additions} -${stat.deletions}`}
+                <span className="text-right text-success">
+                  {stat.additions === 0 ? null : `+${stat.additions}`}
+                </span>
+                <span className="text-right text-danger">
+                  {stat.deletions === 0 ? null : `-${stat.deletions}`}
+                </span>
               </Button>
             ) : null,
         },
         {
           column: 'runs',
           node: (
-            <span data-branch-actions="" className={cn('row-actions flex')}>
-              <MountRowMenuButton
-                target={menu.target}
-                related={menu.related}
-                projectName={fact.projectName}
-                branch={fact.branch}
-              />
+            <span className="flex">
+              {isDropTarget ? (
+                <PutOnBranchPopover
+                  sessionId={sessionId}
+                  mountId={fact.mountId}
+                  projectId={fact.projectId}
+                  branch={fact.branch}
+                  anchor={POPOVER_ANCHOR}
+                />
+              ) : null}
+              <span data-branch-actions="" className="row-actions flex">
+                <MountRowMenuButton
+                  target={menu.target}
+                  related={menu.related}
+                  projectName={fact.projectName}
+                  branch={fact.branch}
+                />
+              </span>
             </span>
           ),
         },

@@ -47,7 +47,7 @@ const failOnce = () => {
 const stored = () =>
   getWorkspaceValue({ db: storySqlite(), workspaceId: WORKSPACE.id, key: 'reach.pullRequest' });
 
-const trigger = () => screen.getByRole('combobox', { name: 'Open pull requests by itself' });
+const trigger = () => screen.getByRole('combobox', { name: 'Open one by itself' });
 
 const pick = async ({ name }: { readonly name: string }) => {
   fireEvent.click(trigger());
@@ -72,13 +72,11 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the setting for when the Lead opens a pull request', () => {
-  it('starts at level 3 and explains that merging is set separately', () => {
+  it('starts at level 3 and says what that means at the level you picked', () => {
     render(<PullRequestFromRow workspaceId={WORKSPACE.id} />);
 
     expect(trigger().textContent).toContain('From level 3');
-    screen.getByText(
-      'Under this level the Lead asks before it opens a pull request. Merging is set separately.',
-    );
+    screen.getByText('Opens a pull request by itself.');
   });
 
   it('saves the pick at once', async () => {
@@ -88,6 +86,7 @@ describe('the setting for when the Lead opens a pull request', () => {
 
     await waitFor(async () => expect(JSON.parse((await stored()) ?? 'null')).toBe('never'));
     expect(trigger().textContent).toContain('Never, ask me');
+    screen.getByText('Asks before it opens a pull request.');
   });
 
   it('keeps the old value and says why when the save fails, then Retry saves it', async () => {

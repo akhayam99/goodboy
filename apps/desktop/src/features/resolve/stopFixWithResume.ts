@@ -30,7 +30,8 @@ export const stopFixWithResume = async ({
   if (stoppedIds.length === 0) {
     return;
   }
-  if (offerResume({ getState, sessionId, agentIds: stoppedIds, message, showToast }) === null) {
+  const agents = stoppedIds.map((id) => ({ sessionId, agentId: id }));
+  if (offerResume({ getState, agents, message, showToast }) === null) {
     showToast({ kind: 'info', message });
   }
 };

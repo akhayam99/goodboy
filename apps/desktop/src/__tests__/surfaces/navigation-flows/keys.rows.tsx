@@ -51,7 +51,6 @@ import {
   lens,
   openCrumb,
   openPalette,
-  sessionLevel,
   settle,
   useAppStore,
   visible,
@@ -258,7 +257,6 @@ const PLACE_IDS = [
   'place.6',
   'place.7',
   'place.8',
-  'place.9',
 ] as const satisfies ReadonlyArray<ShortcutId>;
 
 export const KEY_ROWS: ReadonlyArray<Row> = [
@@ -282,7 +280,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'capture.open',
-    lands: () => visible('dialog', /^Jot a todo, note or reminder/),
+    lands: () => visible('dialog', 'Notes'),
   }),
   pressRow({
     id: 'search.open',
@@ -305,14 +303,14 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await focusAnchor();
     },
     lands: async () => {
-      const wanted = ['inbox', 'chat', 'calendar', 'workspace', 'impact', 'connections'] as const;
+      const wanted = ['inbox', 'chat', 'calendar', 'workspace', 'connections'] as const;
       for (const [index, kind] of wanted.entries()) {
         await pressed(requireValue({ value: PLACE_IDS[index + 2] }), document.body);
         await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe(kind));
       }
       await pressed('place.1', document.body);
       await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
-      await pressed('place.9', document.body);
+      await pressed('place.8', document.body);
       await visible('navigation', 'Settings scopes');
     },
   }),
@@ -503,7 +501,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await pressed('app.close', document.body);
     },
     lands: async () => {
-      await heading('Home');
+      await heading(/^Home\. /);
       expect(useAppStore.getState().currentSessionId).toBeNull();
     },
   }),
@@ -514,13 +512,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await openCrumb(/^Artifacts/);
       await press('nav.up')();
     },
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   }),
   keyRow({
     id: 'nav.up',
     note: 'on the Overview goes up to Home',
     open: press('nav.up'),
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   }),
   keyRow({
     id: 'nav.up',
@@ -631,8 +629,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'session.delete',
-    lands: async () =>
-      expect(await screen.findByRole('dialog', { name: /^Delete .+\?$/ })).toBeDefined(),
+    lands: async () => expect(await screen.findByText('Archive it first')).toBeDefined(),
   }),
   keyRow({
     id: 'lens.overview',
@@ -668,7 +665,9 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'pullRequest.edit',
     open: async () => {
       await press('lens.pr')();
-      expect((await findSection(/^Conversation/)).getAttribute('aria-selected')).toBe('true');
+      expect((await findSection(/^(?:Pull|Merge) request/)).getAttribute('aria-selected')).toBe(
+        'true',
+      );
       await pressed('pullRequest.edit', document.body);
     },
     lands: async () =>
@@ -1036,36 +1035,6 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('New session'),
   }),
   keyRow({
-    id: 'chat.newHere',
-    note: 'on the Chat page the new chord means a new chat, not a session',
-    open: async () => {
-      const state = useAppStore.getState();
-      const workspaceId = state.currentWorkspaceId;
-      if (workspaceId === null) {
-        throw new Error('The journey needs its workspace');
-      }
-      state.navigate({
-        studio: { kind: 'chat', chatId: brandedId<ChatId>({ value: 'keys-here-chat' }) },
-      });
-      await settle();
-      await pressed('chat.newHere', document.body);
-    },
-    lands: async () => {
-      await waitFor(() => {
-        expect(useAppStore.getState().appStudio).toEqual({ kind: 'chat', chatId: null });
-      });
-    },
-  }),
-  keyRow({
-    id: 'terminal.newHere',
-    note: 'in the Terminal panel the new chord opens a terminal, not a session',
-    open: async () => {
-      await openTerminalPage();
-      await pressed('terminal.newHere', document.body);
-    },
-    lands: async () => waitFor(() => expect(terminalRows().length).toBeGreaterThan(0)),
-  }),
-  keyRow({
     id: 'home.newWorkspace',
     note: 'on Home, with no workspace open, the new chord opens New workspace in place',
     open: async () => {
@@ -1136,25 +1105,6 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     },
     lands: async () => {
       await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
-    },
-  }),
-  keyRow({
-    id: 'ask.reset',
-    note: 'inside the Ask panel, the new chord resets the chat, not a session',
-    open: async (ctx) => {
-      await press('ask.open')();
-      const composer = await screen.findByRole('textbox', { name: 'Ask about this session' });
-      useAppStore.setState((state) => ({
-        askThreadId: {
-          ...state.askThreadId,
-          [ctx.sessionId]: brandedId<ChatId>({ value: 'keys-ask-thread' }),
-        },
-      }));
-      composer.focus();
-      await pressed('ask.reset', composer);
-    },
-    lands: async (ctx) => {
-      await waitFor(() => expect(useAppStore.getState().askThreadId[ctx.sessionId]).toBeNull());
     },
   }),
   keyRow({
@@ -1233,23 +1183,13 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
     },
   }),
   keyRow({
-    id: 'overview.newHere',
-    note: 'on a session overview the new chord opens the New menu, not a new session',
-    open: async () => {
-      await settle();
-      await pressed('overview.newHere', document.body);
-    },
-    lands: () => visible('menu', 'New'),
-  }),
-  keyRow({
     id: 'session.linkWork',
-    note: 'on the Context tab, where the Linked card lives',
+    note: 'on the Overview, in the line under the title',
     open: async () => {
-      await sessionLevel();
       await settle();
       await pressed('session.linkWork', document.body);
     },
-    lands: () => visible('dialog', 'Link work'),
+    lands: () => visible('dialog', 'Linked tasks'),
   }),
   keyRow({
     id: 'lens.explore',
@@ -1456,7 +1396,7 @@ const openReview = async (): Promise<void> => {
     );
   });
   await waitFor(
-    () => expect(document.querySelector('nav[aria-label="Review"]')).not.toBeNull(),
+    () => expect(document.querySelector('nav[aria-label="Comments"]')).not.toBeNull(),
     WAIT,
   );
 };
@@ -1470,7 +1410,7 @@ const neighbourOf = (threadId: string, step: 1 | -1): string | null => {
 
 const focusThread = async (threadId: string): Promise<HTMLElement> => {
   for (const toggle of document.querySelectorAll<HTMLElement>(
-    'nav[aria-label="Review"] button[aria-expanded="false"]',
+    'nav[aria-label="Comments"] button[aria-expanded="false"]',
   )) {
     if (document.querySelector(`[data-thread-id="${threadId}"]`) !== null) {
       break;
@@ -1586,11 +1526,22 @@ export const WORLD_ROWS: ReadonlyArray<WorldRow> = [
   worldRow({
     id: 'review.fix',
     world: 'resolve',
+    note: 'starts the fix with no window in between',
     open: reviewKey('review.fix', THREADS.constant),
     lands: async () => {
       await waitFor(() =>
-        expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('fix-comments'),
+        expect(
+          vi.mocked(invoke).mock.calls.some(([command, args]) => {
+            const sent = JSON.stringify(args ?? null);
+            return (
+              command === 'db_execute' &&
+              sent.includes('INSERT INTO resolve_batches') &&
+              sent.includes(THREADS.constant)
+            );
+          }),
+        ).toBe(true),
       );
+      expect(selectOpenDrawer(useAppStore.getState())?.kind).not.toBe('fix-comments');
     },
   }),
   worldRow({
@@ -1806,7 +1757,7 @@ const startFind = async (text: string): Promise<void> => {
 
 const openDiff = async (): Promise<void> => {
   await press('lens.files')();
-  expect(await screen.findByRole('button', { name: /Compared with / })).toBeDefined();
+  expect(await screen.findByRole('button', { name: /^Against / })).toBeDefined();
 };
 
 const activeTreeFile = async (): Promise<string> =>
@@ -2047,32 +1998,14 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     },
   }),
   keyRow({
-    id: 'diff.closeFolder',
+    id: 'diff.comment',
     open: async () => {
       await openDiff();
-      await pressed('diff.fileDown', document.body);
-      await pressed('diff.closeFolder', document.body);
+      const [grid] = await screen.findAllByRole('grid', { name: /^Changes in/ });
+      act(() => grid?.focus());
+      await pressed('diff.comment', document.activeElement ?? document.body);
     },
-    lands: async () =>
-      waitFor(() =>
-        expect(
-          within(screen.getByRole('navigation', { name: 'Changed files' })).queryByText(
-            'ledger.ts',
-          ),
-        ).toBeNull(),
-      ),
-  }),
-  keyRow({
-    id: 'diff.openFolder',
-    open: async () => {
-      await openDiff();
-      await pressed('diff.fileDown', document.body);
-      await pressed('diff.closeFolder', document.body);
-      await pressed('diff.openFolder', document.body);
-    },
-    lands: async () => {
-      within(screen.getByRole('navigation', { name: 'Changed files' })).getByText('ledger.ts');
-    },
+    lands: async () => visible('textbox', /^Comment on line/),
   }),
   keyRow({
     id: 'diff.focusTree',

@@ -15,15 +15,18 @@ import {
   type MessageAttachment,
   type ProviderId,
   type SessionId,
+  type TurnEvent,
   type WorkspaceId,
 } from '@goodboy/types';
 import { tauriDatabase } from '../../shared/lib/db';
 import { pausingSessionCapOf } from '../budget/pausingSessionCapOf';
+import { workspaceInstructionsOf } from '../../shared/utils/workspaceInstructionsOf';
 import { useAppStore } from '../../store';
 import { writeRunGuidance } from '../../store/runtime/runGuidance/writeRunGuidance';
 import { adoptAgent, type AdoptOutcome } from '../../store/runtime/auto/adoptAgent';
 import { storeAutoImages } from '../../store/runtime/auto/storeAutoImages';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
+import { fullTranscriptOf } from '../../store/slices/transcripts/fullTranscriptOf';
 import { AGENT_KIND_META, classifyAgent } from '../session/agent-kind';
 import { isTurnStateLive } from '../session/agent-lifecycle';
 import { lastReplyOf } from '../session/lastReplyOf';
@@ -88,7 +91,7 @@ export const moveToAuto = async ({
   agentId,
   instruction,
   attachments = [],
-  guidance = null,
+  guidance,
   routing: pickedRouting,
 }: MoveToAutoParams): Promise<MoveToAutoResult> => {
   const state = useAppStore.getState();
@@ -98,7 +101,6 @@ export const moveToAuto = async ({
     return { kind: 'failed', message: GONE_MESSAGE };
   }
   const kind = classifyAgent({ agent, override: state.agentKindOverride[agentId] ?? null });
-  const events = state.transcripts[agentId] ?? [];
   const mounts = (await state.loadSessionMounts({ sessionId })).map((view): PickableMount => ({
     id: view.id,
     mountName: view.mountName,
@@ -118,6 +120,12 @@ export const moveToAuto = async ({
   let images: ReadonlyArray<MessageAttachment>;
   try {
     images = await storeAutoImages({ sessionId, images: attachments });
+  } catch (error) {
+    return { kind: 'failed', message: formatError(error) };
+  }
+  let events: ReadonlyArray<TurnEvent>;
+  try {
+    events = await fullTranscriptOf({ get: useAppStore.getState, agentId });
   } catch (error) {
     return { kind: 'failed', message: formatError(error) };
   }
@@ -145,12 +153,15 @@ export const moveToAuto = async ({
     newId: () => crypto.randomUUID(),
   });
   if (outcome.kind === 'adopted' || outcome.kind === 'exists') {
-    if (guidance !== null && guidance.trim() !== '') {
+    const text =
+      guidance ??
+      (outcome.kind === 'adopted' ? workspaceInstructionsOf({ state, workspaceId }) : '');
+    if (text.trim() !== '') {
       await writeRunGuidance({
         db,
-        workspaceId: brandId<WorkspaceId>({ value: session.workspaceId }),
+        workspaceId,
         agentId: outcome.autoAgentId,
-        text: guidance,
+        text,
       });
     }
     const agents = await invokeAgentList(sessionId);

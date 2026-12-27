@@ -1,4 +1,5 @@
 import type { AppStore } from '../../store/store';
+import { homeDeck } from '../home/voice/homeDeck';
 import { frontTerminalOf } from '../terminal/frontTerminalOf';
 import type { ScreenContext } from './plan';
 
@@ -7,7 +8,7 @@ type Params = {
 };
 
 export const screenOf = ({ state }: Params): ScreenContext => ({
-  sessionId: state.currentSessionId,
+  sessionId: state.currentSessionId ?? homeDeck.card({ state })?.sessionId ?? null,
   terminalTabId: frontTerminalOf({ state, workspaceId: state.currentWorkspaceId })?.tab.id ?? null,
   workspaceId: state.currentWorkspaceId,
 });

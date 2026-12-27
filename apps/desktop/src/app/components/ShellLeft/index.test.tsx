@@ -14,11 +14,13 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
+import { aProject } from '@goodboy/types/testing';
 import { SETTING_PROFILE_NAME } from '../../../features/settings/settings';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import {
@@ -28,6 +30,7 @@ import {
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
+import { tooltipTextOf } from '../../../__tests__/helpers/tooltip';
 import { giveSidebarHeight } from '../../../test/giveSidebarHeight';
 import { shellArrangement } from '../../shellArrangement';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
@@ -65,7 +68,6 @@ const actionsOf = (): ColumnActions => ({
   openConnections: vi.fn(),
   openCalendar: vi.fn(),
   openWorkspacePage: vi.fn(),
-  openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
 });
@@ -146,6 +148,7 @@ describe('the sidebar', () => {
     expect(wordsOf()).toEqual([
       'Switch workspace: Harborline',
       'New session',
+      'Home',
       'Board',
       'Tasks',
       'Chat',
@@ -153,7 +156,7 @@ describe('the sidebar', () => {
       'Workspace',
       'Accounts',
       'Settings',
-      'Set name',
+      'About you',
     ]);
     expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
   });
@@ -178,6 +181,7 @@ describe('the sidebar', () => {
   it('opens every place through its own action, once', () => {
     const actions = mount({ placeOverride: 'settings' });
     const routes: ReadonlyArray<readonly [string, keyof ColumnActions]> = [
+      ['Home', 'openHome'],
       ['Board', 'openBoard'],
       ['Tasks', 'openInbox'],
       ['Chat', 'openChat'],
@@ -222,7 +226,7 @@ describe('the sidebar', () => {
   });
 
   it.each<readonly [ColumnPlace, string]>([
-    ['home', 'workspace'],
+    ['home', 'home'],
     ['impact', 'workspace'],
     ['help', 'workspace'],
     ['notifications', 'workspace'],
@@ -231,7 +235,6 @@ describe('the sidebar', () => {
     ['inbox', 'inbox'],
     ['chat', 'chat'],
     ['calendar', 'calendar'],
-    ['yourList', 'calendar'],
     ['calendarMeeting', 'calendar'],
     ['workspacePage', 'workspacePage'],
     ['connections', 'connections'],
@@ -242,9 +245,7 @@ describe('the sidebar', () => {
 
     const lit = Array.from(rail().querySelectorAll('[data-selected="true"]'));
     expect(lit.map((item) => item.getAttribute('data-shell-rail-item'))).toEqual([row]);
-    expect(lit[0]?.getAttribute('aria-current')).toBe(
-      row === 'workspace' && placeOverride !== 'home' ? 'true' : 'page',
-    );
+    expect(lit[0]?.getAttribute('aria-current')).toBe(row === 'workspace' ? 'true' : 'page');
   });
 
   it('lights New session while the draft is open, and nothing else', () => {
@@ -255,27 +256,63 @@ describe('the sidebar', () => {
     expect(lit[0]?.hasAttribute('data-new-session')).toBe(true);
   });
 
-  it('follows the session out: closing it leaves Home, so the workspace row is lit', () => {
+  it('follows the session out: closing it leaves Home, and Home is lit', () => {
     mount({ currentSessionId: OPEN_ID });
 
     act(() => {
       useAppStore.setState({ currentSessionId: null });
     });
 
-    expect(current()).toEqual(['workspace']);
+    expect(current()).toEqual(['home']);
   });
 
-  it('reaches Home and Impact from the workspace head', () => {
-    const actions = mount({});
+  it('puts Home first of the places, with its key and no number', () => {
+    mount({ sessions: [open, pinned] });
+
+    const places = within(sectionOf('Places')).getAllByRole('button');
+    expect(places.slice(0, 2).map((place) => place.getAttribute('data-shell-rail-item'))).toEqual([
+      'home',
+      'board',
+    ]);
+    const home = within(rail()).getByRole('button', { name: 'Home' });
+    expect(home.querySelector('svg')).not.toBeNull();
+    expect(home.querySelector('[data-count-badge]')).toBeNull();
+    expect(tooltipTextOf({ element: home })).toContain(shortcutGlyphs('place.1'));
+  });
+
+  it('does one thing on a press of the workspace name: it opens the popover', () => {
+    const actions = mount({ placeOverride: 'board' });
 
     fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
-    fireEvent.click(screen.getByTestId('workspace-door-home'));
-    fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
-    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
-    fireEvent.click(screen.getByTestId('workspace-door-impact'));
 
-    expect(actions.openHome).toHaveBeenCalledOnce();
-    expect(actions.openImpact).toHaveBeenCalledOnce();
+    const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
+    expect(within(dialog).queryByRole('button', { name: 'Home' })).toBeNull();
+    expect(actions.openHome).not.toHaveBeenCalled();
+  });
+
+  it('counts the projects to pull on the Workspace row, never on the name', () => {
+    mount({});
+    const project = aProject({ workspaceId: harborline.id, name: 'payments-api', kind: 'repo' });
+    act(() => {
+      useAppStore.setState({
+        projects: [project],
+        repoDivergence: {
+          [project.id]: {
+            state: 'behind',
+            base: 'main',
+            upstream: 'origin/main',
+            ahead: 0,
+            behind: 3,
+            checkoutBranch: 'main',
+            uncommitted: 0,
+            message: null,
+          },
+        },
+      });
+    });
+
+    within(rail()).getByRole('button', { name: 'Workspace, 1 project is behind' });
+    within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
   });
 
   it('shows only the foot outside a workspace', () => {
@@ -288,7 +325,7 @@ describe('the sidebar', () => {
       />,
     );
 
-    expect(itemIds()).toEqual(['settings', 'profile']);
+    expect(itemIds()).toEqual(['settings']);
   });
 });
 
@@ -485,14 +522,28 @@ describe('the finished sessions', () => {
 });
 
 describe('the profile row', () => {
-  it('asks to set a name and draws a neutral person glyph while there is no name', () => {
+  it('reads About you beside a neutral person glyph while there is no name anywhere', () => {
     mount({});
 
-    const row = within(rail()).getByRole('button', { name: 'Set name' });
+    const row = within(rail()).getByRole('button', { name: 'About you' });
     const avatar = row.querySelector('[data-avatar="tone"]');
     expect(avatar?.querySelector('svg')).not.toBeNull();
     expect(avatar?.textContent).toBe('');
-    expect(row.textContent).toBe('Set name');
+    expect(row.textContent).toBe('About you');
+  });
+
+  it('shows the name git has, and never saves it', async () => {
+    stubStoryInvoke({ folder_git_author_name: 'Sam Rivera' });
+    mount({});
+    act(() =>
+      useAppStore.setState({
+        currentWorkspaceId: harborline.id,
+        projects: [aProject({ workspaceId: harborline.id, name: 'ledger-core', kind: 'repo' })],
+      }),
+    );
+
+    await within(rail()).findByRole('button', { name: 'Sam Rivera' });
+    expect(useAppStore.getState().settings[SETTING_PROFILE_NAME]).toBeUndefined();
   });
 
   it('shows the name the user saved with one initial for a one word name', () => {
@@ -516,27 +567,16 @@ describe('the profile row', () => {
     );
   });
 
-  it('saves the name typed in its menu', async () => {
+  it('opens About you', () => {
+    const navigate = vi.fn();
     mount({});
+    act(() => useAppStore.setState({ navigate }));
 
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), {
-      target: { value: 'Mara' },
+    fireEvent.click(within(rail()).getByRole('button', { name: 'About you' }));
+
+    expect(navigate).toHaveBeenCalledWith({
+      studio: expect.objectContaining({ kind: 'workspace', tab: 'rules', section: 'about-you' }),
     });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-    });
-
-    expect(useAppStore.getState().settings[SETTING_PROFILE_NAME]).toBe('Mara');
-  });
-
-  it('holds the name field and no help links in its menu', () => {
-    mount({});
-
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-
-    screen.getByRole('textbox', { name: 'Your name' });
-    expect(screen.queryByRole('menuitem')).toBeNull();
   });
 });
 

@@ -7,7 +7,7 @@ import { SETTING_TERMINAL_PLAIN_RENDERER } from '../../settings';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const LABEL = 'Simple drawing';
+const LABEL = 'Draw it in a simpler way';
 const HELP = 'Try it if the terminal looks broken.';
 
 export const TerminalPlainRendererRow = () => {

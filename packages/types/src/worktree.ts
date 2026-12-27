@@ -101,12 +101,14 @@ export type WorktreeRemovalReason =
   | 'staged-changes'
   | 'unstaged-changes'
   | 'untracked-files'
+  | 'ignored-files'
   | 'unmerged-conflicts'
   | 'operation-in-progress'
   | 'writer-lease-held'
   | 'not-registered'
   | 'outside-worktree-folder'
-  | 'unpushed-commits';
+  | 'unpushed-commits'
+  | 'commits-on-no-branch';
 
 export type WorktreeRemovalResult =
   | { readonly kind: 'removed'; readonly path: string }

@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatAdaptiveAge } from './formatAdaptiveAge';
 
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 const at = (year: number, month: number, day: number, hour: number, minute = 0) =>
   new Date(year, month - 1, day, hour, minute).getTime();
@@ -25,6 +25,15 @@ describe('formatAdaptiveAge', () => {
   it('stays on the hour rung for a 20 hour age that never crossed midnight', () => {
     expect(formatAdaptiveAge({ at: at(2026, 8, 5, 0, 30), now: at(2026, 8, 5, 20, 30) })).toBe(
       '20h ago',
+    );
+  });
+
+  it('counts minutes under an hour, also across midnight', () => {
+    expect(formatAdaptiveAge({ at: at(2026, 8, 4, 23, 53), now: at(2026, 8, 5, 0, 5) })).toBe(
+      '12m ago',
+    );
+    expect(formatAdaptiveAge({ at: at(2026, 8, 4, 23, 5), now: at(2026, 8, 5, 0, 5) })).toBe(
+      'yesterday',
     );
   });
 

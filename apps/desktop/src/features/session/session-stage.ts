@@ -5,8 +5,10 @@ import type { SessionAttentionReason, SessionStage, SessionStageInfo } from '@go
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import { couldntFixWords, needsYouWords, pushFailedWords } from '../resolve/notes/attentionWords';
 import { NAMES } from '../../shared/utils/names';
+import { lowerFirst } from '../../shared/utils/lowerFirst';
 import { PULL_REQUEST_PRESENTATION } from '../../shared/utils/pullRequestPresentation';
 import type { StatePresentation } from '../../shared/utils/statePresentation';
+import { WORK_STATE_TONE } from '../../shared/utils/workStateTone';
 
 export type AttentionMark = '!' | '?' | 'approval' | 'queue' | 'approved' | 'none';
 
@@ -50,7 +52,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     icon: 'checks',
     tone: 'danger',
     mark: '!',
-    words: 'Checks failing',
+    words: 'Checks failed',
     isBlocking: true,
   }),
   'open-question': entryOf({
@@ -94,7 +96,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
   }),
   'pr-queued': entryOf({
     icon: 'merge',
-    tone: 'primary',
+    tone: WORK_STATE_TONE.queued,
     mark: 'queue',
     words: NAMES.inMergeQueue,
   }),
@@ -102,7 +104,7 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
     icon: 'pr',
     tone: 'success',
     mark: 'approved',
-    words: 'Approved, ready to merge',
+    words: 'Ready to merge',
   }),
   'unread-reply': entryOf({ icon: 'message', tone: 'info', mark: 'none', words: 'New reply' }),
   'run-stopped': entryOf({
@@ -144,9 +146,19 @@ export const ATTENTION_REASON_META: Record<SessionAttentionReason, AttentionEntr
   }),
 };
 
+type LoudParams = {
+  readonly reason: SessionAttentionReason;
+};
+
+export const isLoudReason = ({ reason }: LoudParams): boolean => {
+  const { tone } = ATTENTION_REASON_META[reason];
+  return tone === 'warning' || tone === 'danger';
+};
+
 type AttentionCounts = Pick<
   SessionStageInfo,
   | 'openQuestionCount'
+  | 'unsentAnswerCount'
   | 'fixNeedsYouCount'
   | 'fixCouldntFixCount'
   | 'pushFailedCount'
@@ -175,7 +187,11 @@ const fixCountsOf = ({
 
 export const attentionWordsOf = ({ reason, counts = {} }: WordsParams): string => {
   if (reason === 'open-question') {
-    const count = countOf({ count: counts.openQuestionCount });
+    const unsent = counts.unsentAnswerCount ?? 0;
+    if (unsent > 0 && unsent >= (counts.openQuestionCount ?? 0)) {
+      return "Your answer isn't sent yet";
+    }
+    const count = countOf({ count: (counts.openQuestionCount ?? 1) - unsent });
     return count === 1 ? '1 question for you' : `${count} questions for you`;
   }
   if (reason === 'fix-needs-you') {
@@ -248,11 +264,11 @@ const SESSION_STAGE_ICON: Record<SessionStage, IconGlyph> = {
 };
 
 export const STAGE_TONE: Record<SessionStage, Tone> = {
-  attention: 'warning',
-  running: 'info',
-  review: 'success',
-  building: 'neutral',
-  done: 'merged',
+  attention: WORK_STATE_TONE['needs-you'],
+  running: WORK_STATE_TONE.running,
+  review: WORK_STATE_TONE['in-review'],
+  building: WORK_STATE_TONE.idle,
+  done: WORK_STATE_TONE.merged,
 };
 
 export const ARCHIVED_LANE: StatePresentation = {
@@ -281,14 +297,18 @@ export const describeSessionStage = ({
   reason,
   attention,
   prState,
+  ...counts
 }: SessionStageInfo): StatePresentation => {
   const meta = SESSION_STAGE_META[stage];
   const given = reason === '' ? null : reason;
 
   if (attention !== null) {
     const attentionMeta = ATTENTION_REASON_META[attention];
+    const isQuiet = stage === 'attention' && !isLoudReason({ reason: attention });
     return {
-      label: meta.label,
+      label: isQuiet
+        ? lowerFirst({ text: attentionWordsOf({ reason: attention, counts }) })
+        : meta.label,
       reason: given ?? attentionMeta.reason,
       tone: attentionMeta.tone,
       icon: CONCEPT_ICONS[attentionMeta.icon],
@@ -300,7 +320,7 @@ export const describeSessionStage = ({
     return {
       label: meta.label,
       reason: given ?? closed.reason,
-      tone: 'neutral',
+      tone: closed.tone,
       icon: closed.icon,
     };
   }
@@ -312,3 +332,10 @@ export const describeSessionStage = ({
     icon: SESSION_STAGE_ICON[stage],
   };
 };
+
+type KnownParams = {
+  readonly info: SessionStageInfo | undefined;
+};
+
+export const knownStageOf = ({ info }: KnownParams): StatePresentation =>
+  info === undefined ? describeStageBucket({ stage: 'building' }) : describeSessionStage(info);

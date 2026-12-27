@@ -48,7 +48,9 @@ export const retryBlockedTool = (get: GetFn) => {
         resolvedAsks: NO_RESOLVED_ASKS,
         ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held }),
-        ...(held.length > 0 && { permissionOnceAllows: heldOnceAllowsOf({ held }) }),
+        ...(held.length > 0 && {
+          permissionOnceAllows: heldOnceAllowsOf({ state: get(), sessionId, agentId, held }),
+        }),
       }),
     });
     heldDenialFiles.forget({ held });

@@ -178,7 +178,7 @@ export const SHORTCUTS = {
   ...COMPOSER_SHORTCUTS,
   'composer.submit': {
     combo: 'cmd+Enter',
-    label: 'Submit, or push from Review',
+    label: 'Submit, or push from Comments',
     plane: 'app',
     group: 'session',
   },
@@ -355,7 +355,7 @@ export const SHORTCUTS = {
   },
   'session.linkWork': {
     combo: 'KeyL',
-    label: 'Link work',
+    label: 'Link a task',
     plane: 'app',
     group: 'session',
     scope: 'overview',
@@ -373,13 +373,6 @@ export const SHORTCUTS = {
     label: 'Ask about this session',
     plane: 'app',
     group: 'session',
-  },
-  'ask.reset': {
-    combo: 'cmd+KeyN',
-    label: NAMES.newQuestion,
-    plane: 'app',
-    group: 'session',
-    scope: 'ask',
   },
   'lens.overview': {
     combo: 'cmd+alt+KeyO',
@@ -405,7 +398,7 @@ export const SHORTCUTS = {
   'lens.review': {
     combo: 'cmd+alt+KeyR',
     offMacCombo: 'ctrl+shift+alt+KeyR',
-    label: NAMES.review,
+    label: NAMES.comments,
     plane: 'lens',
     group: 'views',
   },
@@ -554,30 +547,23 @@ export const SHORTCUTS = {
     group: 'diff',
     scope: 'diff',
   },
-  'diff.closeFolder': {
-    combo: 'KeyH',
-    label: 'Close the folder of the file in view',
-    plane: 'pane',
-    group: 'diff',
-    scope: 'diff',
-  },
-  'diff.openFolder': {
-    combo: 'KeyL',
-    label: 'Open the folder of the file in view',
+  'diff.comment': {
+    combo: 'KeyC',
+    label: 'Comment on the line, or on the lines you marked',
     plane: 'pane',
     group: 'diff',
     scope: 'diff',
   },
   'diff.markViewed': {
     combo: 'KeyV',
-    label: 'Mark viewed and go to the next unviewed file',
+    label: 'Mark viewed and go to the next file',
     plane: 'pane',
     group: 'diff',
     scope: 'diff',
   },
   'diff.nextUnviewed': {
     combo: 'KeyN',
-    label: 'Next unviewed file',
+    label: 'Next: what waits for you, then the files left',
     plane: 'pane',
     group: 'diff',
     scope: 'diff',
@@ -591,33 +577,12 @@ export const SHORTCUTS = {
   },
   'diff.focusFilter': {
     combo: 'Slash',
-    label: 'Focus the file filter',
+    label: 'Find a file',
     plane: 'pane',
     group: 'diff',
     scope: 'diff',
   },
 
-  'chat.newHere': {
-    combo: 'cmd+KeyN',
-    label: 'New chat',
-    plane: 'app',
-    group: 'general',
-    scope: 'chatPage',
-  },
-  'overview.newHere': {
-    combo: 'cmd+KeyN',
-    label: 'New run, agent or write-up',
-    plane: 'app',
-    group: 'session',
-    scope: 'overview',
-  },
-  'terminal.newHere': {
-    combo: 'cmd+KeyN',
-    label: 'New terminal',
-    plane: 'app',
-    group: 'general',
-    scope: 'terminalPanel',
-  },
   'home.newWorkspace': {
     combo: 'cmd+KeyN',
     label: NAMES.newWorkspace,

@@ -13,6 +13,17 @@ export type BitbucketPortUser = Readonly<{
   avatarUrl: string | null;
 }>;
 
+export type BitbucketPortComment = Readonly<{
+  id: number;
+  body: string;
+  user: BitbucketPortUser | null;
+  createdOn: string;
+  isDeleted: boolean;
+  parentId: number | null;
+  inline: Readonly<{ path: string }> | null;
+  webUrl: string | null;
+}>;
+
 export type BitbucketPortParticipant = Readonly<{
   user: BitbucketPortUser | null;
   role: string;

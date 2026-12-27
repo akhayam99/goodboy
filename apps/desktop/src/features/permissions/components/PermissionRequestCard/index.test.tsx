@@ -20,6 +20,7 @@ vi.mock('../../../../shared/components/Toast', () => ({
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
+  TURN_EVENT_CUT_MARK,
   brandId,
   type AgentId,
   type IsoDateTime,
@@ -34,6 +35,8 @@ import {
   resetStoryStore,
 } from '../../../../store/storyHarness';
 import type { TranscriptItem } from '../../../chat/utils/transcript-items';
+import { createDecisionDesk } from '../../../decisions/decisionDesk';
+import { DecisionDeskContext } from '../../../decisions/decisionDeskContext';
 import { PermissionRequestCard } from './index';
 
 const SESSION_ID = brandId<SessionId>({ value: 'sess' });
@@ -71,6 +74,11 @@ const makeItem = ({ over = {} }: ItemParams = {}): Extract<
   input: { command: 'pnpm test --filter ledger-core' },
   ...over,
 });
+
+const readyFor = ({ name }: { readonly name: string }): Promise<void> =>
+  waitFor(() => expect(screen.getByRole('button', { name }).hasAttribute('disabled')).toBe(false));
+
+const ready = (): Promise<void> => readyFor({ name: 'Allow and continue' });
 
 beforeEach(async () => {
   await resetStoryStore();
@@ -165,6 +173,7 @@ describe('PermissionRequestCard', () => {
 
   it('allow and continue grants exactly that call and resumes the turn', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
@@ -175,6 +184,7 @@ describe('PermissionRequestCard', () => {
 
   it('always-allow writes a workspace-scoped command-prefix rule and resumes the blocked call', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Always allow "pnpm test"' }));
     });
@@ -190,6 +200,7 @@ describe('PermissionRequestCard', () => {
 
   it('deny answers this call only: no rule, no session ban, no toast', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Deny' }));
     });
@@ -200,8 +211,9 @@ describe('PermissionRequestCard', () => {
     expect(toastMock).not.toHaveBeenCalled();
   });
 
-  it('the overflow menu offers the session-wide, everywhere, never and reasoned-deny escapes', () => {
+  it('the overflow menu offers the session-wide, everywhere, never and reasoned-deny escapes', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Allow all commands in this session',
@@ -217,6 +229,7 @@ describe('PermissionRequestCard', () => {
 
   it('never allow bans the named command prefix for the session, not the whole tool', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     await act(async () => {
       fireEvent.click(
@@ -234,6 +247,7 @@ describe('PermissionRequestCard', () => {
 
   it('allows all commands in this session from the overflow', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Allow all commands in this session' }));
@@ -264,6 +278,7 @@ describe('PermissionRequestCard', () => {
       'Never allow reads in apps/billing in this session',
       'Deny and tell Implementer why…',
     ]);
+    await readyFor({ name: 'Allow reads in apps/billing until this turn ends' });
     await act(async () => {
       fireEvent.click(
         screen.getByRole('menuitem', { name: 'Allow reads in apps/billing in this session' }),
@@ -297,6 +312,7 @@ describe('PermissionRequestCard', () => {
 
   it('writes the global prefix rule only after its popover confirm, anchored to the overflow', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Always allow "pnpm test" everywhere' }));
 
@@ -319,6 +335,7 @@ describe('PermissionRequestCard', () => {
 
   it('denies with a reason typed into the overflow', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Deny and tell Implementer why…' }));
     fireEvent.change(screen.getByPlaceholderText("Say why, so it doesn't try again this way"), {
@@ -335,6 +352,7 @@ describe('PermissionRequestCard', () => {
 
   it('sends a file with the reason of a denial, and only that', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Deny and tell Implementer why…' }));
     const field = screen.getByPlaceholderText("Say why, so it doesn't try again this way");
@@ -432,6 +450,7 @@ describe('PermissionRequestCard', () => {
   it('reports a failed answer to the log and keeps the card open', async () => {
     allowAndContinueMock.mockRejectedValueOnce(new Error('database is locked'));
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
@@ -450,6 +469,7 @@ describe('PermissionRequestCard', () => {
         }),
     );
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     const allow = screen.getByRole('button', { name: 'Allow and continue' });
     await act(async () => {
       fireEvent.click(allow);
@@ -468,6 +488,7 @@ describe('PermissionRequestCard', () => {
 
   it('collapses to a quiet line naming what was allowed once the answer lands', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
@@ -478,6 +499,7 @@ describe('PermissionRequestCard', () => {
   it('lets you retry after a failed answer', async () => {
     allowAndContinueMock.mockRejectedValueOnce(new Error('database is locked'));
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
@@ -500,6 +522,7 @@ describe('PermissionRequestCard', () => {
         agentId={AGENT_ID}
       />,
     );
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
@@ -513,6 +536,7 @@ describe('PermissionRequestCard', () => {
         agentId={AGENT_ID}
       />,
     );
+    await ready();
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow and continue' }));
     });
@@ -520,4 +544,155 @@ describe('PermissionRequestCard', () => {
     expect(line.textContent?.endsWith('…')).toBe(true);
     expect(line.textContent).not.toContain('\n');
   });
+
+  describe('a request longer than twelve lines', () => {
+    const LONG = Array.from({ length: 26 }, (_, index) => `pnpm replay --day ${index + 1}`).join(
+      '\n',
+    );
+
+    const renderLong = ({ isDocked }: { readonly isDocked: boolean }) =>
+      render(
+        <PermissionRequestCard
+          item={makeItem({ over: { input: { command: LONG } } })}
+          sessionId={SESSION_ID}
+          agentId={AGENT_ID}
+          isDocked={isDocked}
+        />,
+      );
+
+    it.each([false, true])(
+      'has no way to allow until Show all, nor by its second click, and always Deny, docked %s',
+      async (isDocked) => {
+        renderLong({ isDocked });
+        expect(screen.queryAllByRole('button', { name: /allow/i })).toHaveLength(0);
+        screen.getByRole('button', { name: 'Deny' });
+        await waitFor(() =>
+          expect(
+            screen
+              .getByRole('button', { name: 'More permission actions' })
+              .hasAttribute('disabled'),
+          ).toBe(false),
+        );
+        fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
+        expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+          'Never allow "pnpm replay" in this session',
+          'Deny and tell Implementer why…',
+        ]);
+        fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Show all 26 lines' }));
+        const allow = screen.getByRole('button', { name: 'Allow and continue' });
+        fireEvent.click(allow);
+        expect(allowAndContinueMock).not.toHaveBeenCalled();
+        await waitFor(() => expect(allow.hasAttribute('disabled')).toBe(false));
+        await act(async () => {
+          fireEvent.click(allow);
+        });
+        expect(allowAndContinueMock).toHaveBeenCalledWith(
+          expect.objectContaining({ input: { command: LONG } }),
+        );
+      },
+    );
+
+    it.each(['Enter', '1'])('ignores the key %s, before and after Show all', async (key) => {
+      const desk = createDecisionDesk();
+      const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+      render(
+        <DecisionDeskContext.Provider value={desk}>
+          <PermissionRequestCard
+            item={makeItem({ over: { input: { command: LONG } } })}
+            sessionId={SESSION_ID}
+            agentId={AGENT_ID}
+            isDocked
+          />
+        </DecisionDeskContext.Provider>,
+      );
+      desk.setInView({ isInView: true });
+      clock.mockReturnValue(5000);
+      expect(desk.press({ key, hasModifier: false })).toBe(false);
+      fireEvent.click(screen.getByRole('button', { name: 'Show all 26 lines' }));
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Allow and continue' }).hasAttribute('disabled'),
+        ).toBe(false),
+      );
+      expect(desk.press({ key, hasModifier: false })).toBe(false);
+      expect(allowAndContinueMock).not.toHaveBeenCalled();
+      clock.mockRestore();
+    });
+
+    it('takes Allow away again when the same card gets another request', () => {
+      const { rerender } = renderLong({ isDocked: false });
+      fireEvent.click(screen.getByRole('button', { name: 'Show all 26 lines' }));
+      screen.getByRole('button', { name: 'Allow and continue' });
+      rerender(
+        <PermissionRequestCard
+          item={makeItem({ over: { input: { command: `${LONG}\nrm -rf .` } } })}
+          sessionId={SESSION_ID}
+          agentId={AGENT_ID}
+        />,
+      );
+      expect(screen.queryByRole('button', { name: 'Allow and continue' })).toBeNull();
+      screen.getByRole('button', { name: 'Show all 27 lines' });
+    });
+
+    it('holds Allow for a moment when a short request takes the place of another', async () => {
+      const { rerender } = render(
+        <PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />,
+      );
+      rerender(
+        <PermissionRequestCard
+          item={makeItem({ over: { toolUseId: 'tu-2', input: { command: 'rm -rf .' } } })}
+          sessionId={SESSION_ID}
+          agentId={AGENT_ID}
+        />,
+      );
+      const allow = screen.getByRole('button', { name: 'Allow and continue' });
+      expect(allow.hasAttribute('disabled')).toBe(true);
+      await waitFor(() => expect(allow.hasAttribute('disabled')).toBe(false));
+    });
+  });
+
+  it('says under the command that it runs in the background and with a timeout', () => {
+    render(
+      <PermissionRequestCard
+        item={makeItem({
+          over: { input: { command: 'pnpm replay', run_in_background: true, timeout: 600_000 } },
+        })}
+        sessionId={SESSION_ID}
+        agentId={AGENT_ID}
+      />,
+    );
+    expect(screen.getByRole('group', { name: 'What will run' }).textContent).toContain(
+      'Runs in the background, with a timeout of 10m.',
+    );
+  });
+
+  it('gives no loud Allow to a command with characters nobody sees', () => {
+    render(
+      <PermissionRequestCard
+        item={makeItem({ over: { input: { command: 'sh /tmp/\u202einstall.sh' } } })}
+        sessionId={SESSION_ID}
+        agentId={AGENT_ID}
+        isDocked
+      />,
+    );
+    const allow = screen.getByRole('button', { name: 'Allow and continue' });
+    expect(allow.dataset.variant).toBe('secondary');
+  });
+
+  it.each(['Bash', 'WebFetch'])(
+    'says that a %s request was kept in part, and offers no Allow',
+    (toolName) => {
+      render(
+        <PermissionRequestCard
+          item={makeItem({ over: { toolName, input: TURN_EVENT_CUT_MARK } })}
+          sessionId={SESSION_ID}
+          agentId={AGENT_ID}
+        />,
+      );
+      screen.getByText(/Goodboy kept only a part of this request/);
+      expect(screen.queryAllByRole('button', { name: /allow/i })).toHaveLength(0);
+      screen.getByRole('button', { name: 'Deny' });
+    },
+  );
 });

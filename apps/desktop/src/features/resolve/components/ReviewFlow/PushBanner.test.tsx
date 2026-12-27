@@ -111,7 +111,7 @@ describe('PushBanner', () => {
     within(confirm).getByText(/1 comment needs you first/);
   });
 
-  it('names the commit style setting as a link that opens Replies and commits', () => {
+  it('names the commit style setting as a link that opens Branches', () => {
     render(
       <PushBanner
         sessionId={SESSION.id}
@@ -123,12 +123,12 @@ describe('PushBanner', () => {
       name: 'Push 2 commits to hl/fix-duplicate-credit?',
     });
     within(confirm).getByText(/set in/);
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Replies and commits' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Branches' }));
 
     expect(store.getState().appStudio).toEqual({
       kind: 'workspace',
       tab: 'rules',
-      section: 'replies-and-commits',
+      section: 'branches',
     });
   });
 

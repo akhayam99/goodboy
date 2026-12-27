@@ -1,12 +1,11 @@
-import { useState } from 'react';
-import { Button, ScrollFade, Tooltip } from '@goodboy/ui';
+import { Button, Tooltip } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { joinFacts } from '../../../../../shared/utils/joinFacts';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
-import { permissionSubjectOf } from '../../../../permissions/permissionSubjectOf';
+import { useRequestReading } from '../../../../permissions/commandReading';
 import type { OpenPermissionAsk } from '../../../../permissions/openPermissionAsksOf';
-import { formatRequestInput } from '../../../../permissions/formatRequestInput';
 import { usePermissionAsk } from '../../../../permissions/permissionAsk';
+import { CommandToAllow } from '../../../../permissions/permissionSurfaces';
+import type { NeedLook } from '../../MoveCard/needLook';
 import { NeedsYouTile } from '../../MoveCard/NeedsYouTile';
 
 type Props = {
@@ -14,88 +13,86 @@ type Props = {
   readonly agentId: AgentId;
   readonly ask: OpenPermissionAsk;
   readonly isPrimary: boolean;
+  readonly look?: NeedLook;
 };
 
-const ALLOW = 'Allow and continue';
+const ALLOW = 'Allow';
+
+const DENY = 'Deny';
 
 const PERMISSION = 'Permission';
 
-const SHOW = 'Show full request';
-
-const HIDE = 'Hide full request';
-
-export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary }: Props) => {
+export const NeedsYouPermission = ({ sessionId, agentId, ask, isPrimary, look = 'row' }: Props) => {
+  const reading = useRequestReading({ item: ask, sessionId, agentId });
   const permission = usePermissionAsk({
     item: ask,
     sessionId,
     agentId,
-    isDocked: false,
+    isWhole: reading.isWhole,
+    isSettling: reading.isSettling,
     onAnswered: () => undefined,
   });
-  const [isOpen, setIsOpen] = useState(false);
-  const full = formatRequestInput({ input: ask.input });
-  const look = actionButtonLookOf({ verb: ALLOW, variant: isPrimary ? 'primary' : 'quiet' });
+  const isLoud = isPrimary && !reading.hasUnseen;
+  const variant = isLoud ? 'primary' : reading.hasUnseen ? 'secondary' : 'quiet';
+  const isKeyAllowed = isPrimary && reading.isKeyAllowed;
   const allow = (
     <Button
       size="sm"
-      variant={look.variant}
-      intent={look.intent}
-      isFlush={!isPrimary}
-      data-move-verb=""
+      {...actionButtonLookOf({ verb: ALLOW, variant })}
+      {...(reading.isKeyAllowed && { 'data-move-verb': '' })}
       className="shrink-0"
-      disabled={permission.isBusy || !permission.canAct}
+      disabled={permission.isAllowHeld || !permission.canAct}
       isBusy={permission.pending === 'allow'}
       onClick={permission.allow}
     >
-      {ALLOW}
+      {permission.allowLabel}
     </Button>
   );
+  const note = permission.allowRefusal ?? reading.note;
   return (
     <NeedsYouTile
+      look={look}
       moveId={`permission:${ask.toolUseId}`}
       sentKey={null}
       isPrimary={isPrimary}
       title={permission.title}
-      meta={joinFacts({
-        facts: [PERMISSION, permissionSubjectOf({ toolName: ask.toolName, input: ask.input })],
-      })}
-      actions={
-        !permission.canAllow ? null : isPrimary ? (
-          <Tooltip content={ALLOW} shortcut="list.open">
-            {allow}
-          </Tooltip>
-        ) : (
-          allow
-        )
-      }
+      meta={look === 'open' ? '' : PERMISSION}
+      actions={null}
       below={
-        full === null ? null : (
-          <div className="flex min-w-0 flex-col gap-1">
-            {permission.allowRefusal === null ? null : (
-              <p className="text-meta text-muted-foreground">{permission.allowRefusal}</p>
+        <div className="flex min-w-0 flex-col gap-tight">
+          <CommandToAllow reading={reading} />
+          {note === null ? null : <p className="text-meta text-muted-foreground">{note}</p>}
+          <div className="flex min-w-0 flex-wrap items-center gap-tight">
+            {permission.allowRefusal !== null || reading.showAllLabel === null ? null : (
+              <Button
+                size="sm"
+                {...actionButtonLookOf({
+                  verb: reading.showAllLabel,
+                  variant: isPrimary ? 'primary' : 'secondary',
+                })}
+                onClick={reading.showAll}
+              >
+                {reading.showAllLabel}
+              </Button>
+            )}
+            {!permission.canAllow ? null : isKeyAllowed ? (
+              <Tooltip content={permission.allowLabel} shortcut="list.open">
+                {allow}
+              </Tooltip>
+            ) : (
+              allow
             )}
             <Button
               size="sm"
-              variant="quiet"
-              isFlush
-              className="self-start"
-              aria-expanded={isOpen}
-              onClick={() => setIsOpen((isShown) => !isShown)}
+              {...actionButtonLookOf({ verb: DENY, variant: 'quiet' })}
+              disabled={permission.isBusy || !permission.canAct}
+              isBusy={permission.pending === 'deny'}
+              onClick={() => permission.deny({ reason: '' })}
             >
-              {isOpen ? HIDE : SHOW}
+              {DENY}
             </Button>
-            {isOpen ? (
-              <ScrollFade
-                className="max-h-40 min-w-0 rounded-sm bg-nested"
-                viewportClassName="max-h-40"
-              >
-                <pre className="min-w-0 p-2 text-meta whitespace-pre-wrap text-muted-foreground">
-                  {full}
-                </pre>
-              </ScrollFade>
-            ) : null}
           </div>
-        )
+        </div>
       }
     />
   );

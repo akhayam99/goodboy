@@ -56,7 +56,6 @@ state and shows the error.
   files whose first `set(` comes before their first `await` (a file-level
   heuristic). Both only fall.
 - In use: `pinPort`, `unpinPort`, `hidePort` and `unhidePort` in `store/slices/monitoring/`.
-- One exception, decided by the owner: the layout of Home (`useHomeLayout`). A drag or a hide the person just watched does not snap back when the write fails; the layout stays on screen with a visible Retry. No other write on Home keeps a failed state.
 - Test: `commitAfterConfirm.sqlite.test.ts` (nothing committed while pending,
   nothing committed on failure, the error stored on the target).
 
@@ -94,8 +93,9 @@ A response applies only while it is the answer to the newest request.
   `useAutoPlanApproval` claims one token per plan for an approve and cancels it
   when the shown version moves, so an answer for an older version is dropped.
   `selectAgent` in `store/slices/agents/` claims one token per agent for its
-  two transcript reads and drops either answer, or a failure, once a newer
-  open of the same agent started. `useSettingSave` in
+  two transcript reads (`transcriptReads`) and drops either answer, or a
+  failure, once a newer read of the same agent started. A pick while the whole
+  read runs claims nothing, so it never cancels that read. `useSettingSave` in
   `features/settings/hooks/` claims one token per settings row and queues the
   row's writes: an older answer is dropped, the latest failure puts the old
   value back under the row with Retry, and a toast shows only when the page

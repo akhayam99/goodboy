@@ -323,7 +323,7 @@ describe('deriveSessionStage', () => {
     const info = deriveSessionStage({ session: base(1), pr, ...signals });
     expect(info).toMatchObject({
       stage: 'attention',
-      reason: 'PR #1: checks failing',
+      reason: 'PR #1: checks failed',
       attention: 'ci-failed',
       addsFact: true,
       prState: 'open',
@@ -363,7 +363,7 @@ describe('deriveSessionStage', () => {
     const info = deriveSessionStage({ session: base(1), pr, ...signals });
     expect(info).toMatchObject({
       stage: 'attention',
-      reason: 'PR #1 approved, ready to merge',
+      reason: 'PR #1 is ready to merge',
       attention: 'pr-approved',
       addsFact: true,
       prState: 'approved',
@@ -379,7 +379,7 @@ describe('deriveSessionStage', () => {
     });
     expect(info).toMatchObject({
       stage: 'attention',
-      reason: 'Unread reply',
+      reason: 'New reply',
       attention: 'unread-reply',
       addsFact: true,
       prState: null,
@@ -416,7 +416,7 @@ describe('deriveSessionStage', () => {
       reason: 'draft PR #1',
       attention: null,
       addsFact: true,
-      prState: 'open',
+      prState: 'draft',
     });
   });
 
@@ -511,7 +511,7 @@ describe('deriveSessionStage', () => {
     });
     expect(unread).toMatchObject({
       stage: 'attention',
-      reason: 'Unread reply',
+      reason: 'New reply',
       attention: 'unread-reply',
       addsFact: true,
       prState: null,

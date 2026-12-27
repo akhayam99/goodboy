@@ -194,6 +194,8 @@ describe('journey: back says the page it lands on', () => {
     if (mount === undefined) {
       throw new Error('the seed has no branch');
     }
+    const requestTitle = useAppStore.getState().mountGithub[mount.mountId]?.pr?.title ?? '';
+    expect(requestTitle).not.toBe('');
     await go({ to: sessionPlace({ sessionId }) });
     await go({ to: branchPlace({ sessionId, mountPath: mount.worktreePath, tab: 'work' }) });
     await go({ to: leadPlace({ sessionId }) });
@@ -204,7 +206,7 @@ describe('journey: back says the page it lands on', () => {
 
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place).toMatchObject({ view: { target: { kind: 'branch', tab: 'work' } } });
-    await pressBack({ from: mount.branch, word: 'Overview' });
+    await pressBack({ from: requestTitle, word: 'Overview' });
     expect(tabNow()).toBe('Overview');
   });
 

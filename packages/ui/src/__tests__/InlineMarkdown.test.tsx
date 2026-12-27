@@ -69,4 +69,15 @@ describe('InlineMarkdown', () => {
 
     expect(container.firstElementChild?.className).toBe('truncate');
   });
+
+  it('keeps a link as text, and draws it as a link when asked', () => {
+    const text = 'Preview it at [the build](https://example.invalid/build) first';
+    const { rerender } = render(<InlineMarkdown text={text} />);
+    expect(screen.queryByRole('link')).toBeNull();
+
+    rerender(<InlineMarkdown text={text} hasLinks />);
+    expect(screen.getByRole('link', { name: 'the build' }).getAttribute('href')).toBe(
+      'https://example.invalid/build',
+    );
+  });
 });

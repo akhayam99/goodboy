@@ -15,7 +15,6 @@ type Params = {
   readonly candidate: Workflow | null;
   readonly takenId: string | null;
   readonly isDisabled: boolean;
-  readonly isOffered: boolean;
   readonly onTake: (params: UseParams) => void;
 };
 
@@ -31,13 +30,12 @@ export const useStartWorkflowOffer = ({
   candidate,
   takenId,
   isDisabled,
-  isOffered,
   onTake,
 }: Params): StartWorkflowOffer => {
   const { suggestion, hide } = useWorkflowSuggestion({
     text,
     presets,
-    candidate: isOffered ? candidate : null,
+    candidate,
     isTaken: takenId !== null,
   });
 
@@ -68,10 +66,6 @@ export const useStartWorkflowOffer = ({
       hide({ workflowId: suggestion.id });
     }
   }, suggestion !== null);
-
-  if (!isOffered) {
-    return { suggestion: null, plus: undefined, onKeyDown };
-  }
 
   return {
     suggestion:

@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -113,7 +112,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       paragraphs: [
         'A Goodboy workflow puts the steps in one session and carries the brief between them for you.',
       ],
-      figure: GUIDE_CAPTURES.workflows,
+      figure: 'graph',
       items: [
         {
           id: 'roles-and-workflows',
@@ -139,7 +138,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
           id: 'initiative-and-limits',
           title: 'Initiative and limits',
           paragraphs: [
-            'One initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. No level merges: a run reaches at most a pull request. A limit on the run or the session pauses work when the spend is reached, unless it is set to Warn only.',
+            'One initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. No level merges: a run reaches at most a pull request, and merging is yours unless you allow it. A limit on the run or the session pauses work when the spend is reached, unless it is set to Warn only.',
           ],
           links: [
             { label: 'Initiative', href: `${SITE.doc('start')}#initiative` },

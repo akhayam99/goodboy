@@ -73,7 +73,7 @@ the pin.
 
 ## Moving an agent to Auto
 
-**Send to Lead, read only** hands an agent you started to Auto. It shows
+**Give to the Lead** hands an agent you started to Auto. It shows
 on old rows only: an agent started from **Start a run** keeps a route and never offers
 it. It is on Implementer, Tester, Scout, Planner, Reviewer, Debugger, docs and
 old Generalist agents, through the registry verbs `agent.moveToAuto` and
@@ -90,17 +90,17 @@ old Generalist agents, through the registry verbs `agent.moveToAuto` and
    artifacts in `auto_artifacts`, and one `user` outbox row with the kickoff
    (`composeAdoptionKickoff`: the ask, the last reply, the artifacts, the mount,
    your words).
-4. `moveToAuto` drives the tree through `autoDrivePort` at once. A window with no
-   runtime leaves it to the main window's tick.
+4. `moveToAuto` drives the tree through `autoDrivePort` at once. A window whose
+   runtime has not started leaves it to the first tick.
 
 The transaction refuses, writing nothing: an agent with a delegation row or a
 tree (a second click returns the first Auto), a step of a Run ("Pause or finish
 the run first."), a running turn, a kind with no role, and any agent whose
 parent or child chain holds an Auto agent.
 
-The source keeps its row and chat; its composer becomes **Moved to the Lead**
-(`AdoptedNotice`) with **Open the Lead** and **Take over from the Lead**, and inside
-a tree the Continue buttons and handoff chip hide. **Take over from the Lead**
+The source keeps its row and chat; its composer says that the Lead has it
+(`AdoptedNotice`) with **Open the Lead** and **Take back from the Lead**, and inside
+a tree the Continue buttons and handoff chip hide. **Take back from the Lead**
 (`detachAdopted`, also in the move's toast) waits for the turn to end, removes
 the adopted delegation, its artifacts and the unread words about it, and bumps
 the tree revision. The Auto agent stays.
@@ -125,7 +125,7 @@ call (`mount.resolveRebaseWithAuto`, `resolveRebaseWithAuto` in
   between the read and the send, the error shows and the conflict keeps asking.
 - With no Lead, one Auto agent starts through `spawnAgent` with
   `kindOverride: 'auto'` and the workspace route, its goal through the user turn
-  port (over the bridge from another window).
+  port.
 
 `rebaseAutoGoal` writes the goal for both: it names each branch, worktree, onto
 ref and conflicted file, and tells the Lead to hand each branch to one writer in

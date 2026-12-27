@@ -1,48 +1,27 @@
 import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useState } from 'react';
-import { GitFork } from '@goodboy/ui/icons';
 import { useShallow } from 'zustand/react/shallow';
-import {
-  AnchoredPopover,
-  Button,
-  cn,
-  ICON_SIZE,
-  Input,
-  SegmentedTabs,
-  Tooltip,
-  useDropdown,
-  FOCUS_RING,
-} from '@goodboy/ui';
+import { AnchoredPopover, Button, Input, SegmentedTabs, useDropdown } from '@goodboy/ui';
 import type { ProjectId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { selectProjectById } from '../../../../../store/slices/projects/selectProjectById';
 
 import { ExistingBranchField } from '../../../../worktree/ExistingBranchField';
-import { LevelAddTrigger } from '../../../../../shared/components/LevelAddTrigger';
+import { projectNewBranchEventOf } from '../../../../actions/kinds/project';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly projectId: ProjectId;
   readonly projectName: string;
-  readonly presentation?: 'host' | 'button' | 'add';
-  readonly triggerClassName?: string;
-  readonly openEvent?: string;
 };
 
-export const NewBranchMountAction = ({
-  sessionId,
-  projectId,
-  projectName,
-  presentation = 'button',
-  triggerClassName,
-  openEvent,
-}: Props) => {
+export const NewBranchMountAction = ({ sessionId, projectId, projectName }: Props) => {
   const dropdown = useDropdown({
     align: 'end',
     width: 'w-80',
     expectedHeight: 240,
-    ...(openEvent !== undefined && { openEvent }),
+    openEvent: projectNewBranchEventOf({ sessionId, projectId }),
   });
   const forkMount = useAppStore((state) => state.forkMount);
   const reportError = useAppStore((state) => state.reportError);
@@ -85,45 +64,7 @@ export const NewBranchMountAction = ({
       dropdown={dropdown}
       role="dialog"
       ariaLabel={label}
-      trigger={
-        presentation === 'host' ? (
-          <span aria-hidden data-new-branch-host="" className="block size-0" />
-        ) : presentation === 'add' ? (
-          <LevelAddTrigger
-            ariaLabel={label}
-            isExpanded={dropdown.open}
-            onClick={() => dropdown.toggle()}
-            data-project-new-branch=""
-            {...(triggerClassName !== undefined && { className: triggerClassName })}
-          />
-        ) : (
-          <Tooltip
-            content={`Add another line of work on ${projectName}, on its own branch`}
-            isSuppressed={dropdown.open}
-          >
-            <button
-              type="button"
-              data-project-new-branch=""
-              aria-label={label}
-              aria-haspopup="dialog"
-              aria-expanded={dropdown.open}
-              onClick={() => dropdown.toggle()}
-              className={cn(
-                triggerClassName ??
-                  cn(
-                    'inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
-                    FOCUS_RING,
-                  ),
-              )}
-            >
-              <GitFork size={ICON_SIZE.row} aria-hidden />
-              {presentation === 'button' ? (
-                <span className="@max-md:hidden">{NAMES.newBranch}</span>
-              ) : null}
-            </button>
-          </Tooltip>
-        )
-      }
+      trigger={<span aria-hidden data-new-branch-host="" className="block size-0" />}
     >
       <div className="flex flex-col gap-default p-default">
         <div className="flex flex-col gap-1">

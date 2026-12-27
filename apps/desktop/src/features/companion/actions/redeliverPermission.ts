@@ -1,8 +1,8 @@
 import { permissionRowOf } from '../../../store/slices/permissions/permissionRowOf';
-import { oncePatternText } from '@goodboy/core/permissions';
 import type { AppStore } from '../../../store/store';
 import { askBatchAfterAnswer } from '../../../store/slices/permissions/askBatchAfterAnswer';
 import { denialNoticeOf } from '../../../store/slices/permissions/denialNoticeOf';
+import { onceGrantFor } from '../../../store/slices/permissions/onceGrantFor';
 import { heldOnceAllowsOf } from '../../../store/slices/permissions/heldOnceAllowsOf';
 import { NO_RESOLVED_ASKS } from '../../../store/slices/permissions/noResolvedAsks';
 import { withHeldAnswers } from '../../../store/slices/permissions/withHeldAnswers';
@@ -30,8 +30,11 @@ export const redeliverPermission = async ({ store, pending }: Params): Promise<v
   if (isWaiting) {
     return;
   }
-  const heldAllows = heldOnceAllowsOf({ held });
-  const grant = verdict === 'deny' ? null : oncePatternText({ toolName, input });
+  const heldAllows = heldOnceAllowsOf({ state: store, sessionId, agentId, held });
+  const grant =
+    verdict === 'deny'
+      ? null
+      : onceGrantFor({ state: store, sessionId, agentId, runId: pending.runId, toolName, input });
   const allows = [...heldAllows, ...(grant === null ? [] : [grant])];
   throwIfRefused({
     result: await store.sendTurn({

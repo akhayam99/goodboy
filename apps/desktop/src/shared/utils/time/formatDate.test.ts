@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { formatDate } from './formatDate';
 
-usePinnedTimeZone({ timeZone: 'America/New_York' });
+pinTimeZone({ timeZone: 'America/New_York' });
 
 describe('formatDate', () => {
   it('adds the year to the day and month', () => {

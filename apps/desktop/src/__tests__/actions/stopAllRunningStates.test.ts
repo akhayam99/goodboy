@@ -7,11 +7,16 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../store/storyHarness')).tauriEventModuleMock(),
 );
 
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type AgentId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
   type StoryStore,
 } from '../../store/storyHarness';
@@ -37,6 +42,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await openStorySqlite();
 });
 
 const env: ActionEnv = {
@@ -87,7 +93,7 @@ const RUNNING_STATES: ReadonlyArray<readonly [string, ActionSeed, ReadonlyArray<
   ],
 ];
 
-describe('Stop all running agents keeps a stop for every running state of a run', () => {
+describe('Stop agents keeps a stop for every running state of a run', () => {
   it.each(RUNNING_STATES)('stops %s from the session menu', async (_name, value, stopped) => {
     seedActionState({
       useAppStore,

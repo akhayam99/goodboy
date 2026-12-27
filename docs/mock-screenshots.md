@@ -108,9 +108,8 @@ with `#boot-shell` when the app mounts.
 The Tauri build, `pnpm dev` and the app's own `index.html` never carry either, and
 `apps/desktop/vite/demoHtml.test.ts` pins that.
 
-The website does not link it for now: the demo stays live at its own address,
-and `SITE.demo` in `website/src/lib/site.ts` keeps the url for when a link comes
-back.
+The last section of the website links it on a computer, through `SITE.demo` in
+`website/src/lib/site.ts`. A phone gets no link.
 
 Production deploys only on a release commit, so the demo always matches the
 version on the download page. Vercel creates no deployment on a push
@@ -189,9 +188,9 @@ the component instead of a gap in the mock.
 - **Every "role" badge goes through `classifyAgent`.** The
   `agentKindOverride` entry for the agent id wins, then `agent.kind`, then the
   agent name. Setting `kind: 'implementer'` on the agent is enough.
-  Components that take `agentKindOverride` as a prop (`RunTree`)
-  read the prop instead of the store, so an override set only in the store
-  does not reach them.
+  Functions that take `agentKindOverride` as a parameter
+  (`sessionSpendByAgent`, `buildTimelineGroups`) read what they are given, not
+  the store.
 - **Provider/model routing badges** fall back to `run.modelOverride` /
   `run.providerOverride` on the `Agent` object when the
   `agentModelOverride`/`agentProviderOverride` prop maps are empty. Use real
@@ -201,7 +200,7 @@ the component instead of a gap in the mock.
   catalog.
 - **Fan-out / sub-agents** in the workflow detail come from
   `sessionPhaseRuns`: an agent with `parentAgentId` set is a child of that
-  step. `RunTree` numbers it (`2.1`, `2.2`) and draws it on its own lane one
+  step. `RunGraph` numbers it (`2.1`, `2.2`) and draws it on its own lane one
   column right. You don't compute or render that yourself.
 - **Mounting anything that calls `useToast` on its own throws `useToast must
 be used inside ToastProvider`.** `main.tsx` renders `MockScene` in place of
@@ -339,19 +338,19 @@ studio itself.
 
 The setup and Workspaces scenes live in `scenes/onboarding/` and sit in one
 `ONBOARDING_SCENES` block of `registry/base.ts`, each state once per theme:
-`onboarding-step-<state>-<theme>` for the wizard steps (welcome, four agents
-states, three tools states, two first session states),
+`onboarding-step-<state>-<theme>` for the first launch (six agents states, three
+of the code, three of the first task),
 `onboarding-new-workspace-<state>-<theme>` for the one form,
 `onboarding-home-<state>-<theme>` (list, new, empty),
 and `onboarding-brand-tile-<theme>`. The step
 scenes share `wizardSceneSeed.ts` (Acme web, the plain Acme docs, four agent
 CLIs) and settle all motion, because a headless capture does not advance CSS
 motion. Two take params instead, for the guide figures, whose shots switch
-theme with `&theme=`: `onboarding` opens the real setup wizard through its open
-event, with `&step=` a step id (`welcome`, `agents`, `workspace`, `tools`,
-`first-session`), `&agents=` an agents state (`ready`, `signin`, `none`,
-`error`) and `&ws=` a workspace state (`none`, `repo` for Acme web, `folder` for
-Acme docs; `none` up to Workspace, `repo` after it), and
+theme with `&theme=`: `onboarding` opens the real first launch through its open
+event, with `&step=first-session` for the last step, `&agents=` an agents state
+(`looking`, `ready`, `several`, `signin`, `none`, `error`, `outdated`), `&code=` what the
+search finds (`found`, `many`, `nothing`) and `&ws=` a workspace state (`none`, `repo` for
+Acme web, `folder` for Acme docs), and
 `onboarding-home&state=` shows Workspaces in `list`, `new` or `empty`.
 
 `demo` is the playground, a guided path and not a catalog. Its unit is the
@@ -380,8 +379,8 @@ one it opens, later the one already on screen). Every
 group the visitor picks adds a history entry (`pushState` in `useChapterHash`),
 so Back moves to the group before and never leaves the site.
 
-The top bar holds the position: four ticks (`DemoTicks`, a `tick` word per
-group in `demoGroups.ts`: Set up, Hand off, Run, Ship), then Hide hints,
+The top bar holds the position: three ticks (`DemoTicks`, a `tick` word per
+group in `demoGroups.ts`: Set up, Run, Ship), then Hide hints,
 Restart and the theme switch. There is no rail, no chapter title and no footer
 navigation around the app: the page is the top bar, the stage and the dock. A
 done tick carries a check, the open one is selected, a locked one is muted. Each
@@ -512,17 +511,17 @@ accepts writes, answers a few list and status commands, and parks every other
 read until a scene handler can answer it, so a seeded store is never wiped and
 nothing throws. Commands that would leave the mock world (`git_push`, GitHub
 writes, links, editor and Finder opens, chat replies) show a calm Demo playground
-notice through the undo toast bridge instead (`demoExitNotices.ts`). A timeline's `setup` swaps the store actions a flow needs for local simulations that change the real store only as their simulated step lands. The demo tells one story, HBL-412 (retried webhooks post a second credit), in four groups and ten presses, one tick each for Set up (Sign in, Create, Connect), Hand off (Start), Run (Answer, Send, Approve and build) and Ship (Start fix, Apply fix, Force push); the copy of every step is in `demo/hints/`, the story's own text in `scenes/story/storyContent.ts`.
+notice through the undo toast bridge instead (`demoExitNotices.ts`). A timeline's `setup` swaps the store actions a flow needs for local simulations that change the real store only as their simulated step lands. The demo tells one story, HBL-412 (retried webhooks post a second credit), in three groups and thirteen presses, one tick each for Set up (an agent, Use Harborline, Linear, Start), Run (Answer, Send, Approve and build) and Ship (line 29, Fix now, Apply, Push 1 commit, Merge when checks pass, Delete folder and branch); the copy of every step is in `demo/hints/`, the story's own text in `scenes/story/storyContent.ts`.
 
-Set up is `story-bring` (`StoryBringScene.tsx`, `useStoryBring/`, `storyBringIpc.ts`, `hints/setupHints.ts`): the real setup wizard seeded by `seedWizardScene` with Claude signed in, Codex not signed in and no workspace. It takes three presses. Sign in on Codex adds the second agent, and the engine presses Continue itself after 800ms (`chain`). Create workspace makes Harborline from payments-api, ledger-core and notify-relay (the scene picks the folder when Workspace opens), and the engine presses Connect Linear or Jira on First session after 900ms, so Your tools opens with GitHub and GitHub Issues Ready. Connect on Linear opens the product's own `LinearConnectSteps`; the scene then types `STORY_EXAMPLE_KEY` into the real key field in pieces (`typeExampleKey.ts`), the product's own debounced check runs `linear_validate_connection`, `storyBringIpc.ts` answers it after 900 ms with dana@harborline.dev on the harborline workspace (any other key gets the real error), and 700ms after Linear reads Ready the scene lands on Tasks by itself. The dock says so ("Goodboy checks the demo key with Linear") until the wizard is gone. Landing runs `landOnTasks.ts` under the still opaque wizard, waits until all `STORY_TASK_COUNT` rows are in, then fades the wizard onto the list with HBL-412 open, the same picture Hand off opens on, so the hand over to the next group shows no jump. Hand off is not a continuation: it loads its own frame.
+Set up is `story-bring` (`StoryBringScene.tsx`, `useStoryBring/`, `storyBringIpc.ts`, `hints/setupHints.ts`): the real first launch seeded by `seedWizardScene` with Claude, Codex and Cursor ready, three folders for code and no workspace. It takes four presses, all by the visitor: no hint presses a button by itself. The first outline is around the three agents, so nobody is preferred. Use Harborline goes through the real `createWorkspaceWithFolders`. Linear opens the product's own connect frame in place; `pasteExampleKey.ts` pastes `STORY_EXAMPLE_KEY` on it as a person would, the product's own check runs `linear_key_proof`, and `storyBringIpc.ts` answers it after 900 ms (any other key gets the real error). When Linear is connected and its proof has gone, `typeStoryTask.ts` picks HBL-412 and writes the task into the real field. Start runs `landOnRun.ts`: it seeds the story world, installs the story's simulations, plays `storyStartCues.ts` and hands the agent of the first press to the session (`providerPreference`), so `storyProvidersOf` lets that one lead and the next one in the order Claude, Codex, Cursor take over at the limit. The setup closes on the chat of the Lead, where its question comes, and Run goes on in the same frame.
 
-Hand off is `story-start` (`StoryStartScene.tsx`, `useStoryStart/`, `landOnTasks.ts`): it opens where Set up lands. The scene runs `landOnTasks.ts` at once, so `seedStoryWorld` (stage `tasks`) seeds Harborline with Claude, Codex, GitLab, Sentry, Slack and Linear connected (`storyBindings.ts`), `installStoryFlow` installs the story's simulations, and the Tasks studio opens on HBL-412 through its record key, so the pane with the real Start button is already open. Tasks is the product's own page fed by the scene's provider answers (`storyIpc.ts`, `storyTasks.ts`: three Linear issues, GitHub payments-api #318 and ledger-core #96, GitLab notify-relay !44 and !41, Sentry PAY-API-7K1 and LED-CORE-3QD, a #payments and a #releases Slack thread); `storyWorld.ts` seeds the arrivals so the Sentry error and the #payments thread carry the new mark, the view preference to all tasks, and resets this workspace's saved kind and source filters. The one step, Start, is one press: Start on the pane of HBL-412 opens the real New session page with the brief drafted from the issue, the dock says "Goodboy fills the brief from HBL-412" and the engine presses the Start of that page itself after 800ms (`chain` in `bringHints.ts`, run by `createHintEngine.ts`), which runs the `installStoryStart.ts` simulation; the session opens on the chat of the Lead, where its question comes. Start targets the pane only while HBL-412 is the open task; otherwise (another task opened, or Escape closed the pane) its way back is the HBL-412 row (`recoveryAnchor`). A scene can fail a command on purpose through `demoIpcRejection` (`demo/director/demoIpcRejection.ts`): the demo boundary passes that error to the caller instead of falling back, which is how a wrong Linear key shows the real error. The Tasks pane has no Related items, so HBL-412 does not link to the Sentry error.
+`story-start` (`StoryStartScene.tsx`, `useStoryStart/`, `landOnTasks.ts`) is no step of the demo. It opens the Tasks page on HBL-412 with the same simulations, for the browser test that starts a run from an issue.
 
-Run the work is `story-run` (`StoryRunScene.tsx`): the chat of the Lead with its question open, which is where the Start of Hand off ends. In the playground that Start plays instead of landing there. `installStoryStart.ts` swaps `openSessionDraft` so the brief the product drafted from the issue is cleared and written back in steps (`storyBriefCues.ts`: title at 100ms, the sentences up to 600ms and the draft ready at 700ms; the product shows no drafting state, so the box stays empty with its own Start disabled until the first text, and pressing Start early stops the writing). It swaps `startSessionFromDraft` for a local one that seeds only the shell (`seedStoryShell` in `storyWorld.ts`) and plays `storyStartCues.ts`: the Lead speaks, a Scout finds the cause, the Lead asks. The cue that writes the question also picks its recommended answer (`pickStoryAnswer`), so one press of Answer is enough. `showStoryRun.ts` keeps a visitor inside the session on that chat.
+Run the work is `story-run` (`StoryRunScene.tsx`): the chat of the Lead with its question open, which is where the Start of Set up ends. In the playground that Start plays instead of landing there. `installStoryStart.ts` swaps `openSessionDraft` so the brief the product drafted from the issue is cleared and written back in steps (`storyBriefCues.ts`: title at 100ms, the sentences up to 600ms and the draft ready at 700ms; the product shows no drafting state, so the box stays empty with its own Start disabled until the first text, and pressing Start early stops the writing). It swaps `startSessionFromDraft` for a local one that seeds only the shell (`seedStoryShell` in `storyWorld.ts`) and plays `storyStartCues.ts`: the Lead speaks, a Scout finds the cause, the Lead asks. The cue that writes the question also picks its recommended answer (`pickStoryAnswer`), so one press of Answer is enough. `showStoryRun.ts` keeps a visitor inside the session on that chat.
 
 The visitor stays on that chat for the three steps, and the cues never draw a line of their own: they change the tree view, the transcripts and the agents, and the app decides what to show. `storyAnswerCues.ts` lets a Planner write plan 1, then `storyDraftCues.ts` writes the change into the real box, letter by letter, and does not send it. Send goes through the real `sendTurn` (`installStoryRun.ts`): the message sets `sentChange` on the view, so the app puts plan 1 on hold and takes Approve away, and `storyChangePlanCues.ts` starts the Planner on the same plan (`openReviseDelegationId`) and writes plan 2 with one more step. `storyIpc.ts` answers the read of plan 1, so the card marks the step **New**. `Approved plan v2.` runs `storyWorkCues.ts`: an Implementer in payments-api and a Scout that reads ledger-core side by side, the Scout moves to the next provider at the limit, then a Tester, and the Lead asks to open the pull request (`askStoryPullRequest.ts`). Who the agents are, their task and their result is one table (`storyCast.ts`), and `storyProvidersOf.ts` is the one place that says who works first and who takes over.
 
-Review and ship starts on `story-review` (`StoryReviewScene.tsx`, `storyReviewSeed.ts`): the real Branch page of the resolve seed cut down to one comment from nadia-p on a pull request dana-r opened, with the real fix drawer open on it. `installStoryReview.ts` runs the resolve simulation (`installResolveActions.ts`, `resolveFixCues.ts`), opens the comment drawer the moment the fix starts, so it swaps in with the fix drawer closing and nothing opens late, and closes it on Apply fix and, in the same move, records the clean applied rebase run, refreshes `worktree_status` and opens the real Force push confirmation (`openStoryPushConfirm.ts`), so the Branch page lands already reading Rebased on main with the branch Diverged from origin and no longer behind main, and no banner is inserted above the title while the visitor reads. `worktree_status` answers by phase (`storyReviewGit.ts`): three behind main, then rebased and diverged from origin. `rebaseBranch` stays swapped for a visitor who presses Rebase on main first: it waits 1.5 seconds (`waitDemoMs.ts`, cancelled by the run scope), then records the same run; `pushBranch` waits 1.5 seconds under the product's Pushing state, lands the push, publishes the drafted reply and closes the accepted threads one by one, 300ms apart. The storage cleanup is no longer a step of the story: `demo-storage` (`scenes/demo/DemoStorageScene.tsx`) stays reachable by link, the real Storage page with the three safe folders of older archived Harborline branches and the story's own folder in use; `installStorageActions.ts` opens the removal confirmation and swaps `removeStorageFolders` for a timed local removal that drops the three folders and sets the outcome notice.
+Review and ship starts on `story-review` (`StoryReviewScene.tsx`, `storyReviewSeed.ts`): the real Branch page of the resolve seed on its Changes tab, at the webhook file, with a pull request dana-r opened and no comment yet. One value, the phase (`storyBranchPhase.ts`: asked, fixed, pushed, armed, merged, clean), gives every answer: `showStoryBranch` writes the pull request, its checks, reviewers, threads and mount, `storyReviewGit.ts`, `storyCommitsOf.ts` and `storyDiffOf.ts` (six files, and the five lines of the fix from the phase fixed on) answer git, and `storyGhAnswerOf.ts` answers GitHub, so nothing from an earlier phase can show after a later one. `installStoryReview.ts` runs the fix (`installResolveActions.ts`, `resolveFixCues.ts`), and its presses are the real ones of the page: line 29 opens the comment box and `typeStoryComment.ts` writes the comment into it when it is empty, without sending it; Fix now starts an agent whose answer lands under that line; Apply makes the commit and lands on the first tab; Push 1 commit sends it and nadia-p approves; Merge when checks pass turns on auto-merge through the port and the merge comes 2.6 s later, and Delete folder and branch leaves the line with Undo, which brings the folder back.
 
 A hint can name the controls its step does not want pressed (`isBlocked`): the guard stops a click, Enter or Space on them, so one press moves a step. `isOtherControl` spares any control that carries a `data-demo-anchor`; the Set up and Hand off steps block every control and every Tasks row (`isAnyControl` and `role="option"`) except the step's own target, so no other tool, task or setting can end the group early. The scene hides the Run started and Session started toasts of a directed frame, so a toast never sits under a coach mark. `&theme=dark`
 now forces dark the same way `&theme=light` forces light, so a frame never
@@ -637,7 +636,7 @@ scene restarts from the beginning (`hints/settledProgressOf.ts`, `settle` in
 made against an older epoch is dropped, so a stale tab cannot bring a replayed
 group back. A `tried` report is accepted only for the step that is next, in
 `useDemoHints`, as well as in the engine. Every group has its data file:
-`setupHints.ts`, `bringHints.ts`, `runHints.ts` and `shipHints.ts`. `data-demo-anchor` marks only controls with no stable name:
+`setupHints.ts`, `runHints.ts` and `shipHints.ts`. `data-demo-anchor` marks only controls with no stable name:
 the setup buttons, Start session on a task, the Start button of the New session
 page, Auto's approve button, Start fix and the storage Remove button. Every group is walked to
 its last step in a test.
@@ -655,10 +654,8 @@ then run `pnpm demo:walk --out-dir <folder>` (`scripts/demo-walk.mjs`). It
 presses every step's control in headless Chrome, as a visitor would, and saves a
 coach and a result picture per step (the second one shows the next instruction) plus `walk-<size>-<theme>.json`. Before each
 press it re-reads the control until the ring holds still and the control is
-enabled, and after the one press of Hand off (`bring-start`) it waits for the
-New session draft to hold the story's full brief, which the chain below
-presses on its own. It reads the dock (`[data-testid=demo-dock]`), the ring
-inside `demo-coach-mark` and the four ticks (`nav[aria-label="Playground
+enabled. It reads the dock (`[data-testid=demo-dock]`), the ring
+inside `demo-coach-mark` and the three ticks (`nav[aria-label="Playground
 groups"]`), and it watches layout shift and long tasks in every frame with a
 `PerformanceObserver` installed before the page loads. A step fails
 when its instruction never shows with an outline, its ring never holds still on a usable control, the
@@ -675,7 +672,7 @@ them in `<n>-<step>-shifts-<size>-<theme>.txt`; `walk-<size>-<theme>.json` keeps
 the top eight per step in `shiftSources`, and `resultTrace` keeps the number and the
 line of the dock over time. A shift counts whether or not it follows a press. The summary line prints the fallback
 count, which is zero on a green walk. `--theme
-light` the light theme, and `--only fix-start,fix-push` keeps the pictures of
+light` the light theme, and `--only fix-line,fix-push` keeps the pictures of
 those steps while it still walks every step before them. `--stop-after
 fix-push` ends the walk after that step, with no closing picture, `--clip
 8,64,1420,824` saves each step picture as a WebP at quality 80 cut to that box
@@ -708,7 +705,7 @@ the active one, text fields apart) and reports `blocked` for the active hint. Th
 stage then shows its outline again, even if it was dismissed, with a short pulse
 (`pulse` in `CoachMark`), and the line stays the same. Enter
 pressed on no control is stopped the same way while such a control is on
-screen, so the wizard's own Enter handler cannot continue past Connect Linear.
+screen, so the setup's own Enter handler cannot go past the outlined step.
 A step may own Enter (`isEnterPress`): the card of a decision answers to Enter, so Enter
 pressed on no control counts as its press. A key typed in a field that the step blocks is
 stopped too, so the change the demo wrote stays as it is.
@@ -736,34 +733,16 @@ In the demo the setup checklist stays closed (`isDirectedScene`).
 In a directed frame `answerOpenQuestions` is simulated too: it marks the
 answer, keeps the unsent draft and streams a short acknowledgment.
 
-Set up runs the real wizard end to end. `scenes/onboarding/setupSceneAnswer.ts`
-answers the folder picker with `~/Code/harborline` (payments-api, ledger-core,
-notify-relay) after a short delay, the git checks and a committed
-`db_transaction`, so Create goes through the real `createWorkspaceWithFolders`.
-The tick list offers only `~/Code` and, on a Mac, `~/Documents` (every other
-home folder the app looks for answers not found, so it is not listed), and both
-lead to the same three repositories: no tick, one tick, two ticks or the picker
-ends on a workspace Create accepts, with no purpose to pick. Every setup page
-fits the 800px layout without an inner scroll (`setupSceneAnswer.test.ts`).
-`seedWizardScene` signs in a detected agent on Sign in, keeps the new workspace
-on `setCurrentWorkspace` and starts the first task through
-`startSampleScout.ts`: it seeds a Scout session, appends the visitor's prompt and
-streams a reply picked by `sampleScoutReply.ts` (the bug starter finds the
-retried webhook that posts a second credit and names HBL-412, the issue the
-next group starts from), and `OnboardingScene` shows that session in the app
-shell once the wizard closes. The Linear issues the wizard lists are Harborline's
-(HBL-412 first, from `scenes/story/storyIssues.ts`). The `story-bring` frame
-reuses the wizard, ends on the Tasks page with HBL-412 open instead of its
-first session, keeps the app frame `visibility: hidden` under the wizard until every task row is in (`isListed` of `useStoryBring`), so no source group lands above another one in a layout shift the visitor never sees, and Start session of the Tasks pane opens the real New session page;
-the standalone `onboarding` scene still starts the same sample Scout on the issue
-(`openSessionDraft` in `seedWizardScene`). A directed `OnboardingScene` reopens the wizard on its
-first-session step when it is closed with no session (Skip, Set up later), so
-Set up never ends on an empty page. The reply runs on
-`sampleScoutRuns`: Stop cancels its timers and marks Scout stopped, so a
-stopped run never ends in the setup done note, and leaving or reseeding the
-scene cancels them too. On Your tools, Connect adds a mock account
-(`connectDemoTool.ts`, through `InstantToolConnectContext`) instead of opening
-the key form, the way Sign in works for agents.
+Set up runs the real first launch end to end. `scenes/onboarding/setupSceneAnswer.ts`
+answers the search for code (`SCENE_CODE_FOLDERS`: Harborline, Acme web, Cascadia), the
+folder picker with `~/Code/harborline`, the git checks and a committed `db_transaction`,
+so Use goes through the real `createWorkspaceWithFolders`. The standalone `onboarding`
+scene starts a sample Scout (`startSampleScout.ts`): it seeds a Scout session, appends the
+visitor's prompt and streams a reply picked by `sampleScoutReply.ts`, and `OnboardingScene`
+shows that session in the app shell once the setup closes. The reply runs on
+`sampleScoutRuns`: Stop cancels its timers and marks Scout stopped, and leaving or
+reseeding the scene cancels them too. The Linear issues are Harborline's (HBL-412 first,
+from `scenes/story/storyIssues.ts`).
 
 The Settings frames of the default shell are `settings-general-pinned` and
 `settings-providers-rail`; they live in `scenes/u21/settings.tsx`. Each mounts `audit/AppFrame` and opens
@@ -799,106 +778,19 @@ ledger-core only read), and `scenes/brand/canon.ts` holds the names and numbers
 every picture shares. Add `&brand=1` to skip onboarding and hide the toasts a
 browser tab raises. The README images live in `docs/readme/`, each as a dark and a light
 file: a hero that moves through nine pages, eight tiles cropped to one detail, and three diagrams
-(`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. The
+(`readme-run`, `readme-tools`, `readme-parts`) that are SVG with live text, so edit both themes. All of
+them sit on the website's landscape (`website/scripts/draw-landscape.mjs`), one hour of the day each. The
 feature-area guide images live in the public
 [goodboy-media](https://github.com/akhayam99/goodboy-media) repo, as dark and
-light `.webp` pairs. The website home page shows the app through captures, the files
-`website/public/home/cap-<name>-<width>.avif`, each at the widths the page
-shows and none over 100 KB. Every other product view on the site is a React mock. Which capture sits
-where, and how it is cropped, is in `website/README.md` under Product views.
-
-### Glass shots
-
-`scripts/glass-shots.mjs` (`pnpm site:shots`, or `pnpm site:hero` for the hero
-alone) makes every home capture in one pass, all in the
-dark theme, from the mock dev server (`--base <url>`, `GOODBOY_SHOT_URL`, else
-`http://localhost:5230`). `--frozen-at 2026-12-15T14:03:00` fixes the page
-clock, so the calendar week and the meeting report keep the same days from one
-run to the next. `--out-dir <folder>` writes `docs/readme` and
-`website/public/home` under `<folder>`, and `--keep <folder>` saves the pass 1
-PNGs. The hero is the whole app window with the glass
-material on, floating on a procedural wallpaper, like a macOS window on a
-desktop. Every other shot is one page of the app, framed as a rounded glass
-panel on the same wallpaper, with no sidebar and no settings nav:
-
-- Pass 1 loads the scene in headless Chrome at 3x with a transparent page. Before
-  the load it stores the glass material and the dark theme, and after it sets
-  `data-vibrancy`, `--titlebar-inset` (room for the traffic lights) and a
-  transparent root, the same as the `desk-glass-*` scenes, so the sidebar, top
-  bar and footer keep their alpha. It also sets the shell canvas to 38 percent
-  and a pane fill to 84 percent, so the wallpaper reads through the gaps
-  between panes. A scene that wraps the app in a full-window `bg-background`
-  box, like the calendar scenes, gets that box made transparent too, or the
-  shell turns black. A short script (`scripts/lib/glassHeal.mjs`) then answers
-  `worktree_status`, marks the pull request read done for a mount the scene
-  left unread, and presses **Read the branch again**, since a scene that does
-  not answer them shows a loading bar and then a failed branch read.
-  `feature-shots.mjs` runs the same script after the load and before its
-  clicks, and stops when a "Couldn't read" row is still on screen. Chrome drops
-  the alpha channel when a media emulation is set, so pass 1 sets none.
-- A feature shot measures the page it keeps (`sheetRegion` in
-  `scripts/lib/glassSteps.mjs`): one pane, or two for the calendar. The settings
-  shots first hide the settings nav and its back row, so the page takes the
-  width. The crop ends above the first line of text that the bottom edge or a
-  fade would cut, so no row is cut in half.
-- Pass 2 composes in Chrome at the same scale: the sharp wallpaper, a blurred and
-  tinted copy of it clipped to the window or panel (the chrome shows it), the
-  pass 1 picture on top, a hairline rim, a soft shadow and a 12 px radius (14 px
-  for a panel). The hero adds three traffic lights; a panel has none. The margin
-  is 7 percent of the canvas width at the sides and 5 percent at the top and
-  bottom.
-- One wallpaper is drawn in `scripts/lib/glassBackdrops.mjs`, at 4K: layered
-  blurred ridges under a soft glow. It has two palettes: `site`, a muted
-  teal-slate that fits the page, and `readme`, a muted slate blue. A shot writes
-  the site files with the `site` palette, and a README file with the `readme` one
-  when it has a `readme` name. No shot has one today. Nothing is downloaded.
-- A README file of a shot is encoded with `cwebp` at quality 93 and `-sharp_yuv`, so colored
-  text keeps its edge, and its pixels are never resampled. A site file is scaled
-  to each width in `website/src/lib/captureWidths.json` with `ffmpeg`, then encoded
-  with `avifenc` in full color (4:4:4, 10 bit) at the highest quality that stays
-  under 100 KB. `scripts/lib/siteCaptureFiles.mjs` finds that quality. Install both
-  with `brew install ffmpeg libavif`. The hero window is 1640 by 1120 in a 1906 by 1244 canvas. A feature shot is as wide as its page, about 1160 canvas
-  pixels at 3x.
-- `--keep <folder>` saves the pass 1 and the composed PNGs. Name the shots to
-  shoot a few (`pnpm site:shots team weight`). Look at every file before
-  keeping it: no error row, no empty pane, no real name.
-- A shot sets `scale` 4 when its page sits beside the text on the home page
-  (`workspace`, `team`, `report`, `review`), so the narrow file stays sharp.
-  `selectorRegion` crops to one element, like the comment drawer. On the home
-  page those four sit beside their text and alternate sides; `weight` and
-  `calendar` run past the page edge, and the phone crop keeps what matters.
-
-| Shot        | Scene                          | Step                                                          |
-| ----------- | ------------------------------ | ------------------------------------------------------------- |
-| `hero`      | `hero-desk-glass`              | none                                                          |
-| `workspace` | `hero-desk`                    | scrolls the session pane to Projects, at 4x                   |
-| `team`      | `hero-chat`                    | keeps the Lead chat pane                                      |
-| `weight`    | `settings-providers`           | hides the settings nav, scrolls to the models                 |
-| `report`    | `artifact-report`              | scrolls to the top                                            |
-| `review`    | `resolve-item`                 | crops to the comment drawer, at 4x                            |
-| `calendar`  | `calendar-meeting-report`      | keeps the week and the open meeting                           |
-| `desk`      | `hero-desk`                    | keeps the session pane                                        |
-| `board`     | `board-shell`                  | none                                                          |
-| `agents`    | `agents-trace-10-running-dark` | hides the Next step dock, pins the card under the head, at 4x |
-| `files`     | `branch-files`                 | keeps the file tree and the diff                              |
-| `context`   | `context-drawer`               | none                                                          |
-| `spend`     | `u26s-impact-spend`            | none                                                          |
-| `workflows` | `frame-studio-workflows`       | none                                                          |
-
-The last six are guide shots.
-`hero-desk-glass` is a Lead session with three agents, two done and one
-reviewing, a test run in the terminal below and the changes on the right, and no
-browser. Changing the window or the step of a shot changes the size of its file:
-update `width`, `height` and `bw` in `website/src/lib/HOME_HERO.ts`,
-`website/src/lib/TOUR_CAPTURES.ts` or `website/src/lib/GUIDE_CAPTURES.ts`, and the crop for a phone. Delete
-the old sizes from `website/public/home` when a size changes.
+light `.webp` pairs. The website holds its own photos of
+the app, taken from these scenes: see `website/README.md` under Product views.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
 
 ## Pictures for feature-area guides
 
-Every figure in a feature-area guide sits in a stage frame: the teal-to-dark gradient
-card in dark, the pale gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
+Every figure in a feature-area guide sits in a stage frame: a thin slate border
+in dark, a pale blue-gray one in light, with the app clip inside it. `scripts/feature-shots.mjs` captures a scene in both themes,
 clips it, draws the frame around it and writes
 `<name>-{dark,light}.webp` into `features/` of a goodboy-media checkout,
 `../goodboy-media` next to this repo or the folder `GOODBOY_MEDIA_DIR` names:
@@ -922,10 +814,8 @@ pnpm features:shots --scene 'board-shell&brand=1' --out board-stage --selector '
   `width="<that width>"` on its `<img>`, or GitHub enlarges it.
 - `GOODBOY_SHOT_URL` or `--base` points at the dev server
   (default `http://localhost:5230`).
-- With several captures running against one dev server, a cold scene can take
-  more than the default 5 seconds and the file shows the "starting up" screen
-  (about 40 KB). Pass `--wait 30000`, capture one theme per run with
-  `--themes dark`, and look at every file before keeping it.
+- The script waits for the app to start before it counts `--wait`, and stops when
+  the app does not start in 40 seconds. Look at every file before keeping it.
 - Put `%20` for spaces inside `--scene`, or Chrome never loads the page.
 - `--click "Commits,Sort"` clicks, in order, the buttons, tabs, links or `role="button"` rows whose text starts with each name, after the scene loads and before the capture. It shoots a state a scene does not open by itself, such as a second tab or an open picker. A name that matches nothing stops the run.
 - `--hover "<css selector>"` moves the pointer to the center of the first match, after the clicks and before the capture. It shoots a tooltip or a hover card the scene does not open by itself, such as the label of the Now pill in the top bar (`--hover '[data-now-limit]'`).
@@ -968,7 +858,7 @@ pnpm features:reshoot
 
 It replays the `recipe` of every guide figure in `docs/figures.json` through
 `scripts/feature-shots.mjs`, one after the other. The README figures have no
-recipe and come from `pnpm site:shots`. Each finished figure moves to the version of the
+recipe. Each finished figure moves to the version of the
 checkout. A failed figure is named at the end and the exit code is 1; the rest
 still run.
 

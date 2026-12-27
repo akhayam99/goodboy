@@ -7,6 +7,7 @@ type OpenAsk = Extract<TranscriptItem, { kind: 'permission_request' }>;
 
 export type AnsweredAsk = Readonly<{
   toolUseId: string;
+  runId: OpenAsk['runId'];
   toolName: string;
   input: unknown;
   decision: DecisionEvent['decision'];
@@ -42,6 +43,7 @@ export const askBatchOf = ({ events }: Params): AskBatch => {
       if (ask !== undefined && event.decidedBy === 'user') {
         answered.set(event.toolUseId, {
           toolUseId: ask.toolUseId,
+          runId: ask.runId,
           toolName: ask.toolName,
           input: ask.input,
           decision: event.decision,

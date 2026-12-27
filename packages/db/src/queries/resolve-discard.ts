@@ -131,3 +131,5 @@ export const restoreResolveFix = async ({
   });
   return outcome.status === 'committed';
 };
+
+export { undoResolveFix } from './resolve-undo-landing';

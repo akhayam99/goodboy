@@ -18,7 +18,7 @@ without being documented. The plane is for the dispatcher.
 Read as four rules, and a new chord has to fit one. ⌘ does something in the app
 (⌘K, ⌘F, ⌘N). ⌘⇧ is the bigger or other kind of the same thing (⇧⌘F searches
 everywhere where ⌘F finds here). ⌘⌥ opens a page of this session. ⌃ goes to a
-place (⌃1 to ⌃9, and ⌃\` for the Terminal). A plain key acts on the row under you.
+place (⌃1 to ⌃8, and ⌃\` for the Terminal). A plain key acts on the row under you.
 A place has one key and a tool list has none: Board is ⌃2 only, and the Linear,
 GitLab, Jira and Slack lists open from the palette.
 
@@ -32,7 +32,7 @@ holds the keyboard), and with no claim it falls back to Search. The macOS menu
 carries both: Find in Edit, Search Everything in File.
 
 The diff's `pane` keys are J and K (next and previous file),
-H and L, V, N, F, and / (focus the file filter).
+V, N (Next), C (comment on a line), F, and / (find a file).
 
 ### Plain keys
 

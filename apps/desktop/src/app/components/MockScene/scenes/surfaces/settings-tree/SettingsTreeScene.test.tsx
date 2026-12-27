@@ -66,28 +66,28 @@ describe('the Settings tree scenes', () => {
     );
   });
 
-  it('u26s-settings-general draws the one This Mac group and Look and alerts with its Updates band', async () => {
+  it('u26s-settings-general draws the one This Mac group and Look and alerts', async () => {
     const rail = await mount({ id: 'u26s-settings-general' });
 
     expect(within(rail).queryAllByRole('heading', { level: 2 })).toEqual([]);
     expect(within(rail).getAllByRole('list')).toHaveLength(1);
     expect(title()).toBe('Look and alerts');
-    screen.getByRole('heading', { level: 2, name: 'Appearance' });
-    screen.getByRole('heading', { level: 2, name: 'Updates' });
+    screen.getByRole('heading', { level: 2, name: 'Look' });
+    expect(screen.queryByRole('heading', { level: 2, name: 'Updates' })).toBeNull();
   });
 
-  it('u26s-settings-updates opens Look and alerts, where Updates is a band', async () => {
+  it('u26s-settings-updates opens Updates and backup', async () => {
     await mount({ id: 'u26s-settings-updates' });
 
-    expect(title()).toBe('Look and alerts');
-    screen.getByRole('switch', { name: 'Download in background' });
-    screen.getByRole('button', { name: 'Open' });
+    expect(title()).toBe('Updates and backup');
+    screen.getByRole('switch', { name: 'Download new versions by itself' });
+    screen.getByRole('button', { name: "What's new" });
   });
 
   it('u26s-settings-storage keeps the cleanup policy as a row of Worktrees', async () => {
     await mount({ id: 'u26s-settings-storage' });
 
-    expect(title()).toBe('Storage and search');
+    expect(title()).toBe('Storage');
     const worktrees = await screen.findByRole('region', { name: 'Worktrees' }, WAIT);
     within(worktrees).getByRole('combobox', { name: 'Suggest cleanup after' });
     expect(screen.queryByRole('region', { name: 'Secrets in saved scripts' })).toBeNull();
@@ -173,9 +173,8 @@ describe('the Settings tree scenes', () => {
     const Scene = U26S_SETTINGS_TREE_SCENES['u26s-settings-branches'];
     render(<Scene />);
 
-    await screen.findByRole('region', { name: 'After merge' }, WAIT);
+    await screen.findByText('After the pull request merges', undefined, WAIT);
     expect(screen.queryByRole('button', { name: 'Check again' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Branches' })).toBeNull();
   });
 
   it('u26s-settings-nows draws only This Mac, with no line about a workspace', async () => {

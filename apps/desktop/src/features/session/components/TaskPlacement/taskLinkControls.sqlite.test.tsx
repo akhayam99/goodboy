@@ -11,7 +11,7 @@ import {
 } from '@testing-library/react';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
-import { LinkedTaskRow } from '../../../../app/components/SessionRail/SessionLevel/LinkedTaskRow';
+import { LinkedTaskRow } from '../LinkedWork/LinkedTaskRow';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { PutOnBranchPopover } from './PutOnBranchPopover';
 import { TASK_KIND } from '../../../actions/kinds/task';
@@ -114,7 +114,16 @@ const renderRow = ({
     <ToastProvider>
       <UndoToastBridge />
       <ObjectMenuProvider>
-        <LinkedTaskRow sessionId={SESSION_ID} task={task} branches={branches} isShown={false} />
+        <LinkedTaskRow
+          sessionId={SESSION_ID}
+          task={task}
+          branches={branches}
+          record={null}
+          isUnlinking={false}
+          onOpened={() => undefined}
+          onUnlink={() => undefined}
+          onPress={() => undefined}
+        />
       </ObjectMenuProvider>
     </ToastProvider>,
   );
@@ -139,7 +148,7 @@ const unlinkEvent = async (): Promise<TimelineTopLevelEntry> => {
 };
 
 describe('task link controls', () => {
-  it('opens Link work prefilled for a legacy unlink event', async () => {
+  it('opens Link a task prefilled for a legacy unlink event', async () => {
     vi.useFakeTimers();
     stubStoryInvoke({ gh_run: () => 'harborline/payments-api' });
     const session = aSession({ id: SESSION_ID, workspaceId: WORKSPACE_ID });
@@ -184,7 +193,7 @@ describe('task link controls', () => {
     expect(screen.queryByRole('button', { name: 'Actions for HBL-412' })).toBeNull();
   });
 
-  it('is one control: the row names its branches and holds no unlink button', async () => {
+  it('names its branches and keeps Unlink on the row', async () => {
     await seed();
     renderRow();
 
@@ -192,8 +201,9 @@ describe('task link controls', () => {
     expect(open.getAttribute('aria-label')).toBe('Open HBL-412 on 2 branches');
     expect(open.textContent).toContain('HBL-412');
     expect(open.textContent).toContain(TASK.title);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    expect(screen.queryByRole('button', { name: /^Unlink/ })).toBeNull();
+    expect(
+      screen.getAllByRole('button').map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Open HBL-412 on 2 branches', 'Unlink HBL-412']);
   });
 
   it('unlinks from the row menu without a confirmation or a toast and restores with the keyboard undo', async () => {
@@ -266,8 +276,8 @@ describe('task link controls', () => {
         branch="hl/refund"
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Link work to hl/refund' }));
-    const picker = screen.getByRole('dialog', { name: 'Link work to this branch' });
+    fireEvent.click(screen.getByRole('button', { name: 'Link a task to hl/refund' }));
+    const picker = screen.getByRole('dialog', { name: 'Link a task to this branch' });
     within(picker).getByRole('button', { name: 'New branch for HBL-412' });
     await act(async () => {
       fireEvent.click(within(picker).getByRole('menuitem', { name: /^HBL-412/ }));
@@ -287,7 +297,7 @@ describe('task link controls', () => {
         branch="hl/refund"
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Link work to hl/refund' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Link a task to hl/refund' }));
     await act(async () => {
       fireEvent.click(screen.getByRole('menuitem', { name: /^HBL-412/ }));
     });
@@ -303,11 +313,11 @@ describe('task link controls', () => {
       branch: TASK.branch ?? '',
     };
     const { container } = render(<PutOnBranchPopover {...props} />);
-    expect(screen.queryByRole('button', { name: /^Link work to/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Link a task to/ })).toBeNull();
     await act(async () => {
       await useAppStore.getState().linkSessionExternalTask(SESSION_ID, { ...TASK, projectId });
     });
-    expect(screen.queryByRole('button', { name: /^Link work to/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Link a task to/ })).toBeNull();
     await act(async () => {
       await useAppStore.getState().linkSessionExternalTask(SESSION_ID, {
         ...TASK,
@@ -317,8 +327,8 @@ describe('task link controls', () => {
         projectId,
       });
     });
-    screen.getByRole('button', { name: `Link work to ${props.branch}` });
-    expect(container.textContent).not.toContain('Link work to');
+    screen.getByRole('button', { name: `Link a task to ${props.branch}` });
+    expect(container.textContent).not.toContain('Link a task to');
   });
 
   it('opens the worktree form from the branch row action', async () => {
@@ -334,7 +344,7 @@ describe('task link controls', () => {
         branch="hl/refund"
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Link work to hl/refund' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Link a task to hl/refund' }));
     fireEvent.click(screen.getByRole('button', { name: 'New branch for HBL-412' }));
     screen.getByRole('textbox', { name: 'Branch name' });
     screen.getByRole('button', { name: 'Create branch' });

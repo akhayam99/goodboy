@@ -1,5 +1,6 @@
 import type { PullRequestStateKind, SessionStage, VoiceFocusRef } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
+import { WORK_STATE_TONE } from '../../shared/utils/workStateTone';
 import type { AppStore } from '../../store/store';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { cachedStageInfoOf } from '../../store/slices/session-view/cachedStageInfoOf';
@@ -43,15 +44,6 @@ const PR_WORD: Readonly<Record<PullRequestStateKind, string>> = {
   queued: 'Queued',
   merged: 'Merged',
   closed: 'Closed',
-};
-
-const PR_TONE: Readonly<Record<PullRequestStateKind, Tone>> = {
-  draft: 'draft',
-  open: 'info',
-  approved: 'success',
-  queued: 'info',
-  merged: 'merged',
-  closed: 'neutral',
 };
 
 type AgeParams = {
@@ -103,7 +95,7 @@ export const refRowOf = ({ ref, state, now }: Params): RefRow => {
         })?.read.state
       : undefined;
     return {
-      tone: kind === undefined ? null : PR_TONE[kind],
+      tone: kind === undefined ? null : WORK_STATE_TONE[kind],
       word: kind === undefined ? '' : PR_WORD[kind],
       age: ageOf({ at: activityOf({ iso: holder.updatedAt }), now }),
     };

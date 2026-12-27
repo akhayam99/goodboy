@@ -278,9 +278,9 @@ describe('rerun-check', () => {
     checkLogs: [log({ testFile: null, isTimeout: true })],
   };
 
-  it('offers Rerun when the log says the job timed out', () => {
+  it('offers Run again when the log says the job timed out', () => {
     const move = moveOfKind({ signals, kind: 'rerun-check' });
-    expect(move?.title).toBe('Rerun integration-tests');
+    expect(move?.title).toBe('Run integration-tests again');
     expect(move?.reason).toBe('integration-tests timed out on #418, as the job log says');
     expect(move?.kind === 'rerun-check' ? move.payload.runId : null).toBe('9001');
     expect(move?.place).toEqual({ tool: 'checks', mountId: LEDGER_MOUNT, agentId: null });
@@ -319,9 +319,9 @@ describe('unmount-folder and close-worktree', () => {
     ...overrides,
   });
 
-  it('offers Unmount for a plain folder no turn touched for seven days', () => {
+  it('offers to remove a plain folder no turn touched for seven days', () => {
     const move = moveOfKind({ signals: { ...BASE, idleMounts: [idle()] }, kind: 'unmount-folder' });
-    expect(move?.title).toBe('Unmount notify-relay');
+    expect(move?.title).toBe('Remove notify-relay from the session');
     expect(move?.reason).toBe('No turn touched it for 9 days');
     expect(move?.completesWhen).toEqual({ kind: 'folder-unmounted', mountId: NOTIFY_MOUNT });
   });

@@ -46,13 +46,13 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
       if (name.startsWith('u36-p19-')) {
         const drawer = await screen.findByRole('region', { name: 'Context' });
         within(drawer).getByRole('heading', { name: 'Goal' });
-        within(drawer).getByRole('region', { name: 'State' });
+        within(drawer).getByRole('region', { name: 'Where it stands' });
         if (name === 'u36-p19-read') {
-          expect(within(drawer).queryByText('Added')).toBeNull();
+          expect(within(drawer).queryByText('New')).toBeNull();
         }
         if (name === 'u36-p19-menu') {
           const menu = await screen.findByRole('menu', { name: 'Decisions actions' });
-          expect(within(menu).getAllByRole('menuitem')).toHaveLength(3);
+          expect(within(menu).getAllByRole('menuitem')).toHaveLength(2);
         }
         return;
       }
@@ -71,34 +71,26 @@ describe.each(['light', 'dark'])('u36 Context and linked work in %s', (theme) =>
         return;
       }
       if (name === 'u36-p19b-disconnected') {
-        await screen.findByText(
-          'Connection lost. Open the record in its provider, or reconnect in Accounts.',
-        );
+        await screen.findByText('Connect it, and the record loads here.');
         screen.getByRole('button', { name: 'More actions for HBL-142' });
         expect(
           document.querySelector('[data-slot="back"]')?.closest('[data-session-head]'),
         ).not.toBeNull();
         return;
       }
-      const linked = await screen.findByRole('list', { name: 'Linked work' });
+      const linked = await screen.findByRole('list', { name: 'Linked tasks' });
       within(linked).getByRole('button', { name: 'Open PAYMENTS-42 in Tasks' });
       within(linked).getByRole('button', { name: 'Open HBL-97 on hl/surface-retry-state' });
       expect(screen.queryByText('Confirm the earlier retry rollout')).toBeNull();
-      const history = screen.getByRole('button', { name: 'History 1' });
-      expect(history.getAttribute('aria-expanded')).toBe('false');
-      fireEvent.click(history);
-      screen.getByText('Confirm the earlier retry rollout');
-      expect(history.getAttribute('aria-expanded')).toBe('true');
-      fireEvent.click(history);
+      const earlier = screen.getByRole('button', { name: 'Earlier 1' });
+      expect(earlier.getAttribute('aria-expanded')).toBe('false');
+      fireEvent.click(earlier);
+      const opened = screen.getByRole('list', { name: 'Earlier tasks' });
+      within(opened).getByText('Confirm the earlier retry rollout');
+      expect(earlier.compareDocumentPosition(opened)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(earlier.getAttribute('aria-expanded')).toBe('true');
+      fireEvent.click(earlier);
       expect(screen.queryByText('Confirm the earlier retry rollout')).toBeNull();
-      const tab = screen.getByTestId('context-tab');
-      const heads = [...tab.querySelectorAll('[data-context-block] > * [data-context-head]')];
-      expect(heads.length).toBeGreaterThanOrEqual(6);
-      const status = tab.querySelector('[data-context-status] [data-context-head]');
-      expect(status?.querySelector('[data-context-head-actions]')).not.toBeNull();
-      expect(tab.firstElementChild?.firstElementChild?.hasAttribute('data-context-status')).toBe(
-        true,
-      );
     },
   );
 });

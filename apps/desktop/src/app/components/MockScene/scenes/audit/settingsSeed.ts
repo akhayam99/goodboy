@@ -43,6 +43,11 @@ type ChangeAutoLevelParams = AutoLevelParams & {
   readonly workspaceId: WorkspaceId;
 };
 
+type PatchOverridesParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly patch: WorkspaceOverridesPatch;
+};
+
 export const SETTINGS_WORKSPACE_ID = BRAND_WORKSPACE_ID;
 const SETTINGS_NOW = clock.iso({ at: '2026-09-22T10:12:00.000Z' });
 
@@ -298,6 +303,8 @@ export const SETTINGS_STORAGE_FOLDERS: ReadonlyArray<StorageFolder> = [
       localOnlyCommits: 2,
       changedFiles: 0,
       changedSample: null,
+      ignoredFiles: 0,
+      ignoredSample: null,
       reasons: [],
       verdict: 'safe',
     },
@@ -328,6 +335,8 @@ export const SETTINGS_STORAGE_FOLDERS: ReadonlyArray<StorageFolder> = [
       localOnlyCommits: null,
       changedFiles: 0,
       changedSample: null,
+      ignoredFiles: 0,
+      ignoredSample: null,
       reasons: ['not-registered'],
       verdict: 'not-tracked',
     },
@@ -375,13 +384,7 @@ export const seedSettingsBase = (): void => {
         workspaceOverrides: { ...state.workspaceOverrides, [workspaceId]: overrides },
       }));
     },
-    patchWorkspaceOverrides: async ({
-      workspaceId,
-      patch,
-    }: {
-      readonly workspaceId: WorkspaceId;
-      readonly patch: WorkspaceOverridesPatch;
-    }) => {
+    patchWorkspaceOverrides: async ({ workspaceId, patch }: PatchOverridesParams) => {
       useAppStore.setState((state) => ({
         workspaceOverrides: {
           ...state.workspaceOverrides,
@@ -441,7 +444,8 @@ export const seedSettingsBase = (): void => {
       }
       return key === 'browser.app' ? (sceneParam({ key: 'browser' }) ?? 'system') : 'code';
     },
-    saveSetting: async () => undefined,
+    saveSetting: async (key: string, value: string) =>
+      useAppStore.setState((state) => ({ settings: { ...state.settings, [key]: value } })),
     githubStatus: { mode: 'pat', available: true, user: 'harborline-bot', scopes: ['repo'] },
     refreshGithubStatus: async () => undefined,
     storageStats: {

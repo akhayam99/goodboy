@@ -7,13 +7,20 @@ import {
 import type { SliceDeps } from '../../slice-types';
 import { captureWrites } from './captureWrites';
 import { replaceCaptureEntry } from './replaceCaptureEntry';
+import { reminderScheduleOf } from './reminderScheduleOf';
 import type { EditCaptureParams } from './types';
 
 const EMPTY_TEXT = 'Write something to save.';
 const GONE = 'This line is gone.';
 
 export const editCapture = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, entryId, text }: EditCaptureParams): Promise<CommitResult<string>> => {
+  return ({
+    workspaceId,
+    entryId,
+    text,
+    dueAt,
+    repeatRule = null,
+  }: EditCaptureParams): Promise<CommitResult<string>> => {
     const trimmed = text.trim();
     if (trimmed === '') {
       return Promise.resolve({ isOk: false, error: new Error(EMPTY_TEXT) });
@@ -21,6 +28,10 @@ export const editCapture = ({ set, get }: SliceDeps) => {
     const before = get().captureEntries.find(
       (entry) => entry.id === entryId && entry.workspaceId === workspaceId,
     );
+    const isMoved = dueAt !== undefined;
+    const moved = isMoved
+      ? ({ kind: 'reminder', trigger: 'time', dueAt, snoozedUntil: null, repeatRule } as const)
+      : null;
     captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
     return commitAfterConfirm({
       get,
@@ -33,6 +44,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
           reminderId: entryId,
           text: trimmed,
           body: before?.body ?? '',
+          ...(moved !== null && { schedule: moved }),
           updatedAt: Date.now(),
         });
         if (!isEdited) {
@@ -41,10 +53,11 @@ export const editCapture = ({ set, get }: SliceDeps) => {
         return trimmed;
       },
       commit: () => {
-        replaceCaptureEntry({ set, workspaceId, entryId, patch: { text: trimmed } });
+        replaceCaptureEntry({ set, workspaceId, entryId, patch: { text: trimmed, ...moved } });
         if (before === undefined) {
           return;
         }
+        const earlier = reminderScheduleOf({ entry: before });
         get().undoable({
           isSilent: true,
           message: 'Line edited',
@@ -56,15 +69,19 @@ export const editCapture = ({ set, get }: SliceDeps) => {
               reminderId: entryId,
               text: before.text,
               body: before.body,
+              ...(isMoved && { schedule: earlier }),
               updatedAt: Date.now(),
             });
             if (isRestored) {
-              captureWrites.loads.cancel({ key: captureWrites.entriesKey({ workspaceId }) });
               replaceCaptureEntry({
                 set,
                 workspaceId,
                 entryId,
-                patch: { text: before.text, body: before.body },
+                patch: {
+                  text: before.text,
+                  body: before.body,
+                  ...(isMoved && earlier),
+                },
               });
             }
             return isRestored;

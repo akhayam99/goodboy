@@ -1,97 +1,73 @@
 import type { KeyboardEvent } from 'react';
-import type { WeightClass } from '@goodboy/types/weights';
-import { ArrowUp, ArrowDown, RotateCcw } from '@goodboy/ui/icons';
-import { cn, IconButton, Switch } from '@goodboy/ui';
+import { cn, FOCUS_RING, ICON_SIZE } from '@goodboy/ui';
+import { ProviderGlyph } from '../../../../../shared/components/RoutingPicker/ProviderGlyph';
+import { ObjectMenuTrigger } from '../../../../actions/ObjectMenuTrigger';
+import { ObjectOverflowMenu } from '../../../../actions/ObjectOverflowMenu';
+import { PROVIDER_LABEL } from '../../../providerLabel';
+import { modelTargetOf, type ModelRowHandlers } from './modelTargetOf';
 import { WEIGHT_COPY } from './weightCopy';
 import { WEIGHT_ORDER } from './weightOrder';
-import type { WeightRow } from './weightColumnsOf';
+import { weightRowLabelOf } from './weightRowLabelOf';
+import type { WeightRow } from './weightViewOf';
 
 type Props = {
   readonly row: WeightRow;
-  readonly isDisabled: boolean;
-  readonly onMove: (weight: WeightClass) => void;
-  readonly onReset: () => void;
-  readonly onSwitch: (isOn: boolean) => void;
+  readonly handlers: ModelRowHandlers;
 };
 
 type KeyParams = {
   readonly event: KeyboardEvent<HTMLLIElement>;
 };
 
-export const WeightModelRow = ({ row, isDisabled, onMove, onReset, onSwitch }: Props) => {
-  const label = `${row.name} ${row.version}`;
-  const at = WEIGHT_ORDER.indexOf(row.weight);
-  const heavier = WEIGHT_ORDER[at - 1];
-  const lighter = WEIGHT_ORDER[at + 1];
-  const onKey = ({ event }: KeyParams) => {
-    if (!event.altKey || isDisabled || event.target !== event.currentTarget) {
+const STEP_OF_KEY: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowRight: 1 };
+
+export const WeightModelRow = ({ row, handlers }: Props) => {
+  const label = weightRowLabelOf({ row });
+  const target = modelTargetOf({ row, handlers });
+
+  const onMoveKey = ({ event }: KeyParams): void => {
+    const step = STEP_OF_KEY[event.key];
+    if (!event.altKey || step === undefined || event.target !== event.currentTarget) {
       return;
     }
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-      return;
-    }
-    const target = event.key === 'ArrowLeft' ? heavier : lighter;
-    if (target === undefined) {
+    const weight = WEIGHT_ORDER[WEIGHT_ORDER.indexOf(row.weight) + step];
+    if (weight === undefined) {
       return;
     }
     event.preventDefault();
-    onMove(target);
+    void handlers.onMove({ row, weight });
   };
 
   return (
-    <li
-      tabIndex={0}
-      data-weight-row={`${row.provider}:${row.key}`}
-      aria-label={`${label}, ${WEIGHT_COPY[row.weight].label}. Alt plus arrow left or right moves it.`}
-      onKeyDown={(event) => onKey({ event })}
-      className="flex min-w-0 items-center gap-tight rounded-md px-1"
-    >
-      <span
-        className={cn(
-          'min-w-0 flex-1 truncate text-meta',
-          row.isOn ? 'text-foreground' : 'text-muted-foreground',
-        )}
-      >
-        {row.name}
-        <span className="text-faint-foreground"> {row.version}</span>
-        {row.isThinker ? <span className="text-faint-foreground"> thinks</span> : null}
-      </span>
-      {heavier === undefined ? null : (
-        <IconButton
-          icon={ArrowUp}
-          size="xs"
-          variant="ghost"
-          label={`Move ${label} to ${WEIGHT_COPY[heavier].label}`}
-          disabled={isDisabled}
-          onClick={() => onMove(heavier)}
-        />
+    <ObjectMenuTrigger target={target} anchorKey={`model:${row.provider}:${row.key}`}>
+      {(menu) => (
+        <li
+          tabIndex={0}
+          data-row={`${row.provider}:${row.key}`}
+          data-weight-row={`${row.provider}:${row.key}`}
+          aria-label={`${label}, ${PROVIDER_LABEL[row.provider]}, ${WEIGHT_COPY[row.weight].label}. Alt plus arrow left or right moves it.`}
+          onContextMenu={menu.onContextMenu}
+          onKeyDown={(event) => {
+            onMoveKey({ event });
+            menu.onKeyDown(event);
+          }}
+          className={cn(
+            'group/model flex h-7 min-w-0 select-none items-center gap-tight rounded-md px-2 hover:bg-hover',
+            FOCUS_RING,
+          )}
+        >
+          <ProviderGlyph id={row.provider} size={ICON_SIZE.row} />
+          <span className="flex min-w-0 flex-1 items-center gap-tight">
+            <span className="min-w-0 truncate text-ui text-foreground">{label}</span>
+            {row.isMoved ? (
+              <span className="shrink-0 text-meta text-faint-foreground">moved</span>
+            ) : null}
+          </span>
+          <span className="row-actions flex shrink-0">
+            <ObjectOverflowMenu target={target} label={`Move ${label} or turn it off`} />
+          </span>
+        </li>
       )}
-      {lighter === undefined ? null : (
-        <IconButton
-          icon={ArrowDown}
-          size="xs"
-          variant="ghost"
-          label={`Move ${label} to ${WEIGHT_COPY[lighter].label}`}
-          disabled={isDisabled}
-          onClick={() => onMove(lighter)}
-        />
-      )}
-      {row.isMoved ? (
-        <IconButton
-          icon={RotateCcw}
-          size="xs"
-          variant="ghost"
-          label={`Put ${label} back to its shipped weight`}
-          disabled={isDisabled}
-          onClick={onReset}
-        />
-      ) : null}
-      <Switch
-        ariaLabel={`Use ${label}`}
-        checked={row.isOn}
-        disabled={isDisabled}
-        onChange={onSwitch}
-      />
-    </li>
+    </ObjectMenuTrigger>
   );
 };

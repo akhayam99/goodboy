@@ -17,7 +17,7 @@ const PLACE_NAMES: Readonly<Record<string, string | undefined>> = {
   chat: NAMES.chat,
   workflows: NAMES.workflows,
   settings: NAMES.settings,
-  voice: NAMES.voice,
+  voice: NAMES.assistant,
   workspacePage: NAMES.workspacePage,
 };
 

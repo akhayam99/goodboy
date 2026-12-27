@@ -229,7 +229,14 @@ describe('PaletteOverlay, the commands mode', () => {
 
   it('morphs Delete into an inline confirm and deletes only after the confirm', () => {
     const deleteTask = vi.fn(async () => undefined);
-    useAppStore.setState({ deleteTask } as never);
+    useAppStore.setState({
+      deleteTask,
+      sessionPhaseRuns: { [PAYOUT]: [] },
+      sessionArtifacts: { [PAYOUT]: [] },
+      sessionPlans: { [PAYOUT]: [] },
+      sessionProjectMounts: { [PAYOUT]: [] },
+      sessionBranches: {},
+    } as never);
     const { input, onClose } = openIn(PAYOUT);
     type(input, 'delete');
 
@@ -397,6 +404,14 @@ describe('PaletteOverlay offers only the verbs the object state allows', () => {
     expect(optionNames()).not.toContain('Archive');
     type(input, 'review');
     expect(optionNames()).not.toContain('Open comments');
+  });
+
+  it('finds the Comments tab under its former name, Review', () => {
+    const { input } = openIn(PAYOUT);
+
+    type(input, 'review');
+
+    expect(optionNames().filter((name) => name?.endsWith('omments') === true)).not.toEqual([]);
   });
 
   it('hides a blocked verb until it is searched, then shows it with its reason', () => {

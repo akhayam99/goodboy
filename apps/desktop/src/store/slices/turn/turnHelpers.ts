@@ -27,6 +27,10 @@ import {
   updateAgentDomains,
   upsertContextSlot,
 } from '@goodboy/db';
+import { personLanguageOf } from './summarizerQueue/personLanguageOf';
+import { recordStanding } from './summarizerQueue/recordStanding';
+import { slotChangesOf } from './summarizerQueue/slotChangesOf';
+import { summarizerRoundOf } from './summarizerQueue/summarizerRoundOf';
 import type {
   AgentId,
   ContextSlot,
@@ -387,7 +391,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
         ...state.summarizerStatus,
         [sessionId]: {
           status: 'error',
-          lastUpdate: now(),
+          lastUpdate: state.summarizerStatus[sessionId]?.lastUpdate ?? null,
           error: pausedLine,
           lastAttempt: { turnInput, turnOutput, workingDir },
         },
@@ -421,6 +425,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
   });
 
   let failedModel = taskModel;
+  const passStartedAt = now();
   try {
     const prevSlots = get().sessionSlots[sessionId] ?? [];
     const slotValueSnapshot = new Map(prevSlots.map((slot) => [slot.key, slot.value]));
@@ -432,6 +437,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
       slots: prevSlots,
       leadSource: entry.leadSource,
     });
+    const personLanguage = await personLanguageOf({ get, sessionId });
     const chain = await runHelperTask({
       set,
       get,
@@ -452,6 +458,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             turnOutput,
             mode: isConsolidation ? 'consolidate' : 'turn',
             ...lead.input,
+            personLanguage,
           });
         } catch (err) {
           if (import.meta.env.DEV) {
@@ -481,12 +488,12 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
             key: upsert.key,
             value: upsert.value,
             previousValue: null,
-            didChange: false,
+            wasChanged: false,
             hasConflict: true,
           };
         }
-        const didChange = existing?.value !== upsert.value;
-        const previousValue = existing != null && didChange ? existing.value : null;
+        const wasChanged = existing?.value !== upsert.value;
+        const previousValue = existing != null && wasChanged ? existing.value : null;
         const next: ContextSlot = {
           key: upsert.key,
           value: upsert.value,
@@ -497,22 +504,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
           key: upsert.key,
           value: upsert.value,
           previousValue,
-          didChange,
+          wasChanged,
           hasConflict: false,
         };
       }),
     );
-    const changedSlots = new Set(
-      upsertResults
-        .filter((upsert) => upsert.didChange && !upsert.hasConflict)
-        .map((upsert) => upsert.key),
-    );
-    const changedKeys = upsertResults
-      .filter(
-        (upsert): upsert is typeof upsert & { previousValue: string } =>
-          upsert.previousValue !== null,
-      )
-      .map((upsert) => upsert.key);
+    const { changedSlots, changedKeys } = slotChangesOf({ results: upsertResults });
+    await recordStanding({ sessionId, text: result.delta.standing, at: passStartedAt });
     if (result.delta.decisionOps.length > 0) {
       const applied = await get().applySessionDecisionOps({
         sessionId,
@@ -536,7 +534,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
     const hasChangedOversizeSlot = upsertResults.some(
       (upsert) =>
         !upsert.hasConflict &&
-        upsert.didChange &&
+        upsert.wasChanged &&
         upsert.value.length > SLOT_BUDGETS[upsert.key] * 2,
     );
     if (hasConflict) {
@@ -652,22 +650,13 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
       },
       summarizerRounds: {
         ...state.summarizerRounds,
-        [sessionId]: {
+        [sessionId]: summarizerRoundOf({
+          turnCount: isConsolidation ? null : (entry.turnCount ?? 1),
+          model: usedModel,
+          result,
+          changedSlots,
           finishedAt: now(),
-          mode: isConsolidation ? 'consolidate' : 'turn',
-          turns: isConsolidation ? 0 : (entry.turnCount ?? 1),
-          provider: usedModel.providerId,
-          model: result.model,
-          effort: usedModel.effort ?? null,
-          inputTokens: result.usage.inputTokens,
-          outputTokens: result.usage.outputTokens,
-          costUsd: result.usage.estimatedCostUsd,
-          changed: {
-            goal: changedSlots.has('goal'),
-            decisions: result.delta.decisionOps.length,
-            summary: changedSlots.has('last_output_summary'),
-          },
-        },
+        }),
       },
       providerSpendBreakdown: buildProviderSpendBreakdown(providerSummaries),
       providerBudgetStatus,
@@ -685,7 +674,7 @@ const runSummarizer = async ({ set, get, sessionId, entry }: Params): Promise<vo
           ...state.summarizerStatus,
           [sessionId]: {
             status: 'error',
-            lastUpdate: now(),
+            lastUpdate: prev?.lastUpdate ?? null,
             error: message,
             lastAttempt: prev?.lastAttempt ?? { turnInput, turnOutput, workingDir },
           },

@@ -1,5 +1,5 @@
 import { expect } from 'vitest';
-import { waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { STORY_NOW } from '../../../store/storyHarness';
 import {
   type Ctx,
@@ -18,6 +18,7 @@ import {
   openCrumb,
   openWorktreeEntry,
   openPalette,
+  setChangedFiles,
   settle,
   useAppStore,
   findSection,
@@ -72,12 +73,26 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
     lands: both(branchTab('pr'), ownPage),
   },
   {
+    name: 'branch page: Commit 2 files lands on Changes with the commit panel open',
+    covers: ['openCommitPanel', 'navigate'],
+    setup: () => setChangedFiles({ count: 2 }),
+    open: async () => {
+      await openCrumb(/Branch/);
+      await branchPageReady();
+      await clickButton('Commit 2 files');
+    },
+    lands: async (ctx) => {
+      await branchTab('files')(ctx);
+      expect(await screen.findByRole('region', { name: 'Commit' }, WAIT)).toBeDefined();
+    },
+  },
+  {
     name: 'branch page: the Comments tab opens the Branch on its Comments',
     covers: ['lens:branch'],
     open: async (ctx) => {
       seedReviewComment(ctx);
       await settle();
-      await openWorktreeEntry(/^Review/);
+      await openWorktreeEntry(/^Comments/);
     },
     lands: branchTab('comments'),
   },
@@ -90,7 +105,7 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
   {
     name: 'door: Comments lands on the Branch Comments tab',
     covers: ['navigate', 'sidebar:comments-door'],
-    open: () => openPalette(/^Open review/),
+    open: () => openPalette(/^Open comments/),
     lands: both(branchTab('comments'), branchPageReady),
   },
   {
@@ -101,10 +116,10 @@ export const BRANCH_PAGE_ROWS: ReadonlyArray<Row> = [
       const depth = stackDepth();
       await click(await findSection(/^Commits/));
       await click(await findSection(/^Checks/));
-      await click(await findSection(/^Review/));
+      await click(await findSection(/^Comments/));
       expect(stackDepth()).toBe(depth);
       await clickBackArrow();
     },
-    lands: lens('context'),
+    lands: lens(null),
   },
 ];

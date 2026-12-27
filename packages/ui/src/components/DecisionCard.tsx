@@ -15,7 +15,6 @@ export type DecisionCardProps = {
   readonly actions?: ReactNode;
   readonly status?: string | null;
   readonly error?: string | null;
-  readonly isFramed?: boolean;
   readonly cardRef?: Ref<HTMLElement>;
   readonly onKeyDown?: KeyboardEventHandler<HTMLElement>;
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string | undefined>>;
@@ -31,7 +30,6 @@ export const DecisionCard = ({
   actions = null,
   status = null,
   error = null,
-  isFramed = true,
   cardRef,
   onKeyDown,
   dataAttributes,
@@ -47,7 +45,7 @@ export const DecisionCard = ({
       {...dataAttributes}
       className={cn(
         '@container/decision flex min-w-0 flex-col gap-tight',
-        isFramed ? 'rounded-frame border border-border-soft bg-subtle p-default' : 'rounded-md',
+        'rounded-frame border border-border-soft bg-subtle p-default',
         FOCUS_RING,
       )}
     >

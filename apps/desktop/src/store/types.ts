@@ -44,6 +44,7 @@ import type { CalendarState } from './slices/calendar/state';
 import type { MailState } from './slices/mail/state';
 import type { MeetingsState } from './slices/meetings/state';
 import type { CaptureState } from './slices/capture/state';
+import type { NotesState } from './slices/notes/state';
 import type { MonitoringSliceState } from './slices/monitoring/state';
 import type { BugReportDraftState } from './slices/bugReportDraft/state';
 import type { HelpState } from './slices/help/state';
@@ -163,6 +164,7 @@ type AppSliceState = ArtifactsState &
   MailState &
   MeetingsState &
   CaptureState &
+  NotesState &
   MonitoringSliceState &
   ResolveState &
   ReviewNavigationState &

@@ -18,6 +18,7 @@ import type {
   WorkspaceIntegrationProvider,
 } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { AccountChangedError } from './accountChangedError';
 import type { SetFn } from './types';
 
 type NewCredential = {
@@ -31,6 +32,7 @@ type Params = {
   readonly projectId?: ProjectId;
   readonly provider: WorkspaceIntegrationProvider;
   readonly credentialId: IntegrationCredentialId;
+  readonly expectedId: IntegrationCredentialId | null;
   readonly config: IntegrationBindingConfig;
   readonly newCredential: NewCredential | null;
   readonly storeSecret: () => Promise<void>;
@@ -67,6 +69,7 @@ export const commitIntegrationConnection = async ({
   projectId,
   provider,
   credentialId,
+  expectedId,
   config,
   newCredential,
   storeSecret,
@@ -85,16 +88,18 @@ export const commitIntegrationConnection = async ({
           createdAt: now,
           updatedAt: now,
         };
-  if (created !== null) {
-    await upsertIntegrationCredential(tauriDatabase, created);
-  }
-
   const existing = await getIntegrationBinding({
     db: tauriDatabase,
     workspaceId,
     provider,
     projectId: scope,
   });
+  if ((existing?.credentialId ?? null) !== expectedId) {
+    throw new AccountChangedError();
+  }
+  if (created !== null) {
+    await upsertIntegrationCredential(tauriDatabase, created);
+  }
   const binding = {
     id: (existing?.id ?? crypto.randomUUID()) as IntegrationBindingId,
     workspaceId,

@@ -2,8 +2,10 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
 import { READ_ONLY_RUN_MESSAGE } from '../../../features/workflows/orchestratorCopy';
 import { autoRetryRouteOf } from './autoRetryRouteOf';
+import { AUTO_CONFINED_ROLE } from './confinedRoleOf';
 import { resumeAfterRestart } from './resumeAfterRestart';
 import { withStepBoundary } from './kickoff';
+import { leadContinueMessageOf } from './continueLead/leadContinueMessageOf';
 import { throwIfRefused } from './refusal/throwIfRefused';
 import type { GetFn } from './types';
 
@@ -44,10 +46,18 @@ export const continueStoppedAgent = (get: GetFn) => {
         return;
       }
     }
+    if (agent?.kind === AUTO_CONFINED_ROLE) {
+      await get().loadAutoTrees({ sessionId });
+    }
+    const text = leadContinueMessageOf({
+      views: get().autoTreeViews[sessionId] ?? [],
+      agentId,
+      text: CONTINUE_STOPPED_MESSAGE,
+    });
     const result = await get().sendTurn({
       sessionId,
       agentId,
-      content: withStepBoundary({ agent, text: CONTINUE_STOPPED_MESSAGE }),
+      content: withStepBoundary({ agent, text }),
       origin: 'operator',
       rowOrigin: 'continue',
     });

@@ -52,7 +52,7 @@ export const DetachDetails = ({ projectName, details, isBusy, onKeepFiles }: Pro
               className="w-fit"
               onClick={onKeepFiles}
             >
-              Unmount and keep files
+              Keep the files
             </Button>
           )}
         </div>

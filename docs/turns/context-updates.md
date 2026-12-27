@@ -42,17 +42,40 @@ the chat's handoff, as the post-step summarizer is a workflow's.
   line.
 - Its spend is summarizer telemetry, apart from turn spend.
 - Each pass stores its round in `summarizerRounds` (turns read, route, tokens,
-  cost, which of goal, decisions and summary changed) for the drawer's
-  **Context updates** row, in memory only.
+  cost, which of goal, decisions and summary changed) for the menu of the Context
+  page, in memory only.
+
+The time of the last update survives a restart: `loadSessionSlots` reads
+`lastContextUpdateAt` from the slot history the summarizer wrote (your own edits
+don't count) into `contextUpdatedAt`, and `useContextUpdatedAt` prefers the time
+of a pass in this window. A failed pass keeps the time of the last good one.
+
+## The line for the person
+
+The same call also returns `standing`, one line for the person who comes back: what is
+done and what is missing, at most 90 characters. It is in the language of the person
+(`personLanguageOf`), while the summary stays English: the language set for the workspace,
+else the one of the last message of yours, of the first one, of the line it replaces, or of
+the goal. When none tells, the line is English.
+`standingTextOf` drops one that is empty or far too long, and the old one stays.
+
+- It lives in the `standing` row of `context_slots` as `{ text, at }`, where `at` is the
+  start of the pass. `writeStanding` writes over an older `at` only, in one statement,
+  so a late pass never replaces a newer line, from two windows too.
+- It is not in `SLOT_KEYS`: no prompt, no Lead notes, no copied context and no history
+  carry it (`preamble.test.ts`). The Overview reads it with `standingOf`.
+- A failed pass leaves the last line with its own age.
 
 ## Lead notes
 
 A Lead keeps no chat memory, so a session with a Lead agent reads its slots as
-fixed notes (`leadNotesBlockOf`): **Goal**, **Decided**, **Constraints you
+fixed notes (`leadNotesOf`): **Goal**, **Decided**, **Constraints you
 stated**, **Open questions** and **What failed and why**. The preamble of a
 Lead turn renders only these, from the `goal`, `decisions`, `open_questions`
-and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each cut at its own budget
-(`LEAD_NOTES_BUDGETS`). A summary from before the notes shows apart as
+and `last_output_summary` slots (`LEAD_SLOT_KEYS`), each with its own share
+(`LEAD_NOTES_BUDGETS`). What is left of the 6,100 characters of the block goes to the
+notes that were cut, decisions first (`shareRoomOf`, the rule the other agents'
+block uses too). A summary from before the notes shows apart as
 **Earlier summary**.
 
 - The summarizer runs on the same queue with the Lead prompt
@@ -148,6 +171,11 @@ on the `learnings` task model (Models, Writing for you), off the summarizer
 queue, records its cost like the summarizer, and writes
 `session_context_items` of kind `learning` only for concrete explanations of a
 listed topic. `context.learnings` set to `false` stops new passes.
+
+An item that only says a topic was not explained is no learning:
+`isEmptyExplanation` drops it before it is stored, in English and Italian. Rows
+stored by an older version stay in the database, and `shownContextItems` leaves
+them out of Context, Activity and About you.
 
 ## Under the hood
 

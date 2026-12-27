@@ -19,11 +19,6 @@ export type HintCheck = (probe: HintProbe) => boolean;
 
 type HintAnchor = string | ((probe: HintProbe) => string | null);
 
-type HintChain = {
-  readonly selector: string;
-  readonly delayMs: number;
-};
-
 type HintRecovery = {
   readonly instruction: string;
 };
@@ -44,7 +39,6 @@ export type DemoHint = {
   readonly recovery?: HintRecovery;
   readonly press?: string;
   readonly isEnterPress?: boolean;
-  readonly chain?: HintChain;
   readonly dwellMs?: number;
   readonly settle?: (params: SettleParams) => void;
   readonly isBlocked?: (params: BlockParams) => boolean;

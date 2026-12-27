@@ -1,4 +1,5 @@
 export { bitbucketCheckRuns } from './bitbucketCheckRuns';
+export { hostRowOf } from './hostCapabilities';
 export {
   BITBUCKET_PR_STATE_KIND,
   bitbucketChecksOf,
@@ -69,7 +70,9 @@ export {
   isPullRequestPortError,
   isPullRequestPortUnsupported,
   requirePullRequestCapability,
+  type AutoMergeNow,
   type PullRequestCapability,
+  type PullRequestComment,
   type PullRequestFailureKind,
   type PullRequestPort,
   type RequestTargets,

@@ -8,6 +8,7 @@ import type {
 import type { CalendarDaysShown } from '@goodboy/ui';
 import { meetingsInitialState, type MeetingsState } from '../meetings/state';
 import { captureInitialState, type CaptureState } from '../capture/state';
+import { notesInitialState, type NotesState } from '../notes/state';
 
 export type CalendarDay = Readonly<{
   range: CalendarRange;
@@ -27,9 +28,10 @@ export type CalendarState = {
   readonly calendarEventsError: string | null;
 };
 
-export const calendarInitialState: CalendarState & MeetingsState & CaptureState = {
+export const calendarInitialState: CalendarState & MeetingsState & CaptureState & NotesState = {
   ...meetingsInitialState,
   ...captureInitialState,
+  ...notesInitialState,
   calendarSources: [],
   calendarRoles: [],
   calendarDay: null,

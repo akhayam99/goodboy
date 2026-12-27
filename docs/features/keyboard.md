@@ -12,20 +12,20 @@ Open a real login shell in the workspace folder or any linked worktree.
 - The dock stays open as you move between pages. Each session keeps its own terminals running while you are away. The rail button shows how many run.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
-- Drag a shell tab to reorder it, out of the strip to split it into a new Terminal panel beside or below, or onto another strip to join it. You can have three Terminal panels. **Split shell right**, **Split shell down** and ⌘K do the same without the mouse, or press Shift+Enter on a tab, choose with the arrows, then Enter. ⌘Z undoes it. Each Terminal panel then moves like any other panel, and its + adds a shell to that panel.
-- **⌘T** adds a tab in place. **⌘N** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
+- Drag a shell tab to reorder it, out of the strip to split it into a new Terminal panel beside or below, or onto another strip to join it. You can have three Terminal panels. **Split right**, **Split down** and ⌘K do the same without the mouse, or press Shift+Enter on a tab, choose with the arrows, then Enter. ⌘Z undoes it. Each Terminal panel then moves like any other panel, and its + adds a shell to that panel.
+- **⌘T** adds a tab in place. **+** opens a picker of folders and existing worktrees, one row each with the project and the branch. Type to filter.
 - Drag a dock tab to the foot of the page to run it under the page, on any page. The preview shows the final layout before you let go, **Esc** puts everything back and **⌘Z** undoes the move. With the keyboard, focus the tab, press **Enter**, walk the targets with the arrow keys and press **Enter** again.
 - In the dock the header has one scope picker (project, then branch). **+** adds a tab in the current scope.
 
 In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of the line. **⌥←** and **⌥→** move by word. **⌘⌫** clears to the start of the line. **⌥⌫** deletes the word before the cursor. Accented letters type and move one column at a time. A shell that sets its own language keeps it.
 
-A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Simple drawing**. It draws text without the graphics card.
+A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Draw it in a simpler way**. It draws text without the graphics card.
 
-The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status. **Settings › This Mac › Editor, terminal, git › Built-in terminal › Command status** turns the hook off for the terminals you open next.
+The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status.
 
 #### The tab strip
 
-- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A right click on a tab opens the same verbs for that tab. A folder with no session has a quiet **Copy folder path** instead.
+- The **⋯** menu holds **Send last output**, **Rename**, **Split right**, **Split down**, **Copy path** and **Close tab**. A right click on a tab opens the same rows for that tab. Once the shell ended, **Restart** takes the first place.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
@@ -91,12 +91,12 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥A**            | The list of runs of the session.                                                                                                                |
 | **⌘⌥W**            | The same: Runs opens the list of runs.                                                                                                          |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
-| **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
+| **⌃1** to **⌃8**   | Open a place of the sidebar, in its order, Home to Settings. **Ctrl+Shift+1** to **8** off macOS.                                               |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Do what the back button of a session page does. On a session tab ⌘↑ goes to Home and Esc does nothing. A workflow goes to the list.             |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
 | **⌘⇧M**            | The message box's model picker. **⌘⇧E** opens it on the effort row, **⌘⇧P** opens the permission chip, or the level chip on a Lead.             |
-| **⌘⇧K**            | The pen: opens the capture box under the search to jot a todo, a note or a reminder. **Ctrl+Shift+K** off macOS.                                |
+| **⌘⇧K**            | The pen: opens your notes under the search, with the cursor in the box. **Ctrl+Shift+K** off macOS.                                             |
 
 #### Reload
 
@@ -190,7 +190,7 @@ On a Mac the menu bar carries the same keys.
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings with a Search by action or key box and the groups Everywhere, Go to a page, Terminal, Sessions and Review, with Search or run on ⌘K, Find on ⌘F, Search everything on ⌘⇧F and a ^ number key for each page from Home to Settings">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Run a script
 
@@ -357,7 +357,7 @@ This part is for contributors and agents who change the feature.
 - Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and the one `DropLiveRegion` (`data-drop-live`) says the lift, each target and the drop. `moveShellPanel` focuses the moved head with `focusPanelHead`. A session pane lifts from `StageCellGrip` through `usePaneDrag.lift`, which draws every target from `paneMarksOf`, steps with `paneMarkStepOf` and drops through the same `commit` as the pointer. `stagePaneEntries` builds the palette step from the same marks. A maximized dock panel gets `DOCK_RESTORE_SOURCE` (keyboard only). `panelFocusRingOf` holds the staged tools and `stepPanelFocus` reads the focus from the DOM. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.
 - Process on a tab: `terminal_list_live` returns `foregroundCommand`, shaped by `foregroundLabelOf`. `terminalCommandOf` is the fallback.
 - Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran. A resize that lands before the PTY opens fails with `not_open`, so the fit after the first output sends the size again.
-- Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, the status never comes from typed keys. The setting is `terminal.exitStatus`, read by Rust when a terminal opens; only `false` turns it off.
+- Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, the status never comes from typed keys. The hook has no switch any more. A stored `terminal.exitStatus` of `false` is still read by Rust and keeps it off.
 - Terminal kept alive: `TerminalPane` passes `isKeptAlive`. `terminalInstanceCache` then keeps one `TerminalInstance` per terminal id. A tab switch moves its host element into the new container. `attach` fits and refreshes the atlas, and no snapshot is read.
 - The instance keeps its output and exit listeners while detached. `TerminalPane` sweeps the cache against `liveTerminalIdsOf` whenever the tabs change, so a closed tab frees its terminal. A panel without `isKeptAlive`, such as the provider login, builds and disposes as before.
 - Terminal overlay: `TerminalPane` draws the open error, the ended command strip and its `lead` in an absolute stack above the panel. The drawer passes its command suggestion as `lead`. None of them changes the row count.
@@ -384,4 +384,4 @@ This part is for contributors and agents who change the feature.
 - Places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail` without a fold control; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps it visible beside the page.
 - Move keys: `useMoveKeys` runs on the Overview column. Enter is `list.open` and clicks the `data-move-verb` button of `data-move-primary`, and declines when it is disabled. S is `move.notNow` and calls the `onNotNow` of the card's menu target, with its Undo. J and K reuse `useRowFocusKeys` on `data-move-verb`. Both keys wait unless `isOverviewShown`. The `list` scope entries live in `listShortcuts.ts`.
 - List keys: `useListKeys` follows a selected row (Tasks, Notifications). `useRowFocusKeys` moves the focus between the rows of a list with no selected row (Chat, Runs, Artifacts, Workflows, Terminal, Monitoring). The Board reads the same registry entries inside `useBoardArrowKeys`.
-- The pen shortcut: `capture.open` lives in `CAPTURE_SHORTCUTS` in `apps/desktop/src/shared/keyboard/captureShortcuts.ts`, merged by `pageShortcuts.ts`. `PenButton` binds it with `useShortcut`. `PAGE_KEY_IDS` carries it out of a browser page and `isTerminalAppChord` out of a terminal. `captureShortcuts.test.ts` pins the combos.
+- The pen shortcut: `capture.open` lives in `CAPTURE_SHORTCUTS` in `apps/desktop/src/shared/keyboard/captureShortcuts.ts`, merged by `pageShortcuts.ts`. `PenButton` binds it with `useShortcut`, and the panel itself is open or closed in the store (`openNotes`, `closeNotes`). `PAGE_KEY_IDS` carries it out of a browser page and `isTerminalAppChord` out of a terminal. `captureShortcuts.test.ts` pins the combos.

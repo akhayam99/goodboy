@@ -1,6 +1,6 @@
 # The session page tabs, head and back button
 
-> **Read this when** you change a session's page tabs, its head and title row, its back button, Esc inside a session, or how the user moves between sessions. **Not for** the Projects and Linked cards ([projects-card.md](projects-card.md)), the tools beside the page ([session-tools.md](session-tools.md)) or what each tab shows ([lens-surfaces.md](lens-surfaces.md)).
+> **Read this when** you change a session's page tabs, its head and title row, its back button, Esc inside a session, or how the user moves between sessions. **Not for** linked tasks and Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md)), the tools beside the page ([session-tools.md](session-tools.md)) or what each tab shows ([lens-surfaces.md](lens-surfaces.md)).
 
 ## Session page tabs
 
@@ -23,8 +23,7 @@ with or without a branch, from one list (`pagesOf` in
   tabs do not own (an integration list) selects no tab; a place that no longer
   exists opens Overview. A tab press opens its lens (`openSessionPage`) and writes
   nothing else.
-- **Context** is `ContextTab`: the Projects and Linked cards (`SessionLevel`,
-  through `ContextCardsContext`), then goal, decisions, summary and explanations
+- **Context** is `ContextTab`: goal, decisions, summary and explanations
   (`ContextDrawer` in page mode). `openContextDrawer` navigates to the tab and
   keeps the section, view and highlight in the place's rows (`context.section`,
   `context.view`, `context.highlight`); it opens no drawer.
@@ -90,7 +89,7 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   session actions and Close. Under it one details line (`OverviewFacts`): the key of
   the ticket, the spend, the agent time. It holds its height with nothing to say, so
   the tabs never move. New and Close are icons with a tooltip on every tab.
-- **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
+- **New** (`OverviewActions`, named "New in this session") is a menu from the
   `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
   `SessionActions/SessionLevelActions`) lists the one session menu (see
@@ -101,7 +100,7 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   with Retry. An archived session shows Restore, which never asks, and **Delete**.
 - **Archive** lives only in More session actions, with the same guards. The head
   draws no Archive button.
-- A page below a tab draws no New (⌘N works on the tabs) and no More session
+- A page below a tab draws no New and no More session
   actions, so it shows one `⋯`, the menu of what it shows; no page header carries a second
   session `⋯` (`scene-primaries.test.tsx`). `PaneActionsContext` stays for a page
   that lends its action to a nested header (the issue detail's back word).
@@ -117,7 +116,8 @@ how many agents still run, from `runningAgentCountOf`, and that they keep
 running). The `⋯`, the board card's right click menu, the palette and ⌘⇧A ask the
 same way: `SessionArchiveBridge` anchors the ⌘⇧A confirm at the window corner, the
 `⋯` anchors it to itself (`ArmedActionPopover`), and Undo on the toast restores.
-Delete asks with the registry's delete confirm ("Delete session?").
+Delete asks with the registry's delete confirm ("Delete session?"), and works only on an
+archived or an empty session. ⌘⇧⌫ on any other says "Archive it first", with Archive.
 
 ### Rename in place
 
@@ -287,9 +287,8 @@ and the age.
 - `⌥⌘↓` lands on the next session that needs you, in the board's order, on its
   `attentionPlace`.
 - A focused terminal and an open dialog keep these keys.
-- Any move into a session starts a fresh history entry. A worktree row click goes
-  through `switchBranchMount` to that branch's landing tab
-  ([branch-page.md](branch-page.md#sections-and-landing)).
+- Any move into a session starts a fresh history entry. A branch row opens
+  the tab of what it says ([branch-page.md](branch-page.md#sections-and-landing)).
 
 ### Pins
 
@@ -306,9 +305,6 @@ board card's menu, `⌘K`, every session menu).
   of `{ id, at }`), written by compare and swap with one retry so two windows never
   drop each other's pin, read on workspace open and window focus, and pruned of
   deleted sessions on read (`store/slices/session-pins`).
-- **Move up** and **Move down** (`session.pinnedUp`, `session.pinnedDown`) reorder
-  a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
-  neighbours' `at` through the same compare and swap.
 - **Pin by drag.** A sidebar row (`PinnedSessionRow`, pinned or open) drags onto **Pinned** to pin
   at that place, inside it to reorder, and onto the **Sessions** section to unpin. The drop line is
   the `insert` mark of `@goodboy/ui/drop-marks`, unpinning draws the `landing` stroke over the
@@ -477,7 +473,7 @@ session keeps the page sheet (`AppShell.test.tsx`, `StageSurfaces/index.test.tsx
 - **Groups are Needs you, In progress, Merged and Not on a branch.** They order the
   rows of the one Branches list (`branchListOf`) and draw no head. Merged shows
   the 3 newest (`MERGED_FOLD_LIMIT`) unless it is the only group.
-- **Delete local branches.** The button under the list, shown while a merged branch has a
+- **Delete 2 merged branches.** The button under the list, shown while a merged branch has a
   cleanup proposal, asks, then runs
   `runAfterMergeCleanup` for each branch with `isLocalOnly` and
   `isRemovalRequired`: the folder and the local branch go, never the branch on
@@ -510,7 +506,7 @@ the Board's title row with the count of filters on (`displayStateOf`). Its popov
 is a labelled dialog: **Sort** (`DisplayValueRow`: Needs you first, the default,
 Alphabetical, Last activity, Created), **Projects** as `Checkbox` rows
 (`FilterCheckRow`, "ledger-core, 2", shown only when two or more projects have
-sessions), **Mark all as read**, and **Reset** while anything is off its default.
+sessions), and **Reset** while anything is off its default.
 
 - The lanes are the status and the Archived lane is the archive, so there is no
   Status, Group or Show archived choice.

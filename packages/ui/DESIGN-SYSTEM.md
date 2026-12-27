@@ -525,7 +525,11 @@ A meeting block sits at its start and spans its length at 64px an hour. It has
 no border: a flat tint of its identity colour (`--cal-tint`, 30% dark and 21%
 light, `--cal-tint-past` 14% and 11%, `--cal-tint-selected` for the open one)
 over `bg-background`, a 3px bar on the left, and a 1px `bg-background` ring that
-separates stacked blocks. The title is 13/16 at weight 500 and wraps to two
+separates stacked blocks. The block is one shape: the fill, the radius, the ring and
+the outline all sit on the list item, and the label is only text on it. The label of
+a tall block sticks under the day head while the block scrolls by. Under a block
+that covers it, the label takes only the room above: one line, no cut second line.
+The day head is opaque, so no hour label shows through. The title is 13/16 at weight 500 and wraps to two
 lines when the block is tall enough; the time sits on its own `text-meta` line
 (tabular, muted) from 44px of height, and follows the title when the block is
 shorter. A block up to 34px tall is one row with no fill, and takes the fill only
@@ -551,7 +555,12 @@ lanes of at least 240px, four at most, with the same pill for the rest. The pill
 and the all day `+N` are one primitive, `WeekGridMoreButton`: it owns an anchored
 popover of 328px that `renderMore` fills, and closes on a pick. With `onSelect` each block is a button
 named by its `ariaLabel` that hands back its element,
-and `selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
+and `selectedKey` marks the open one. A day's `lines` are
+reminders: 22px tall, a bell and a title in a 1px outline, drawn once `onSelectLine` is
+passed. A line has no length, so it never takes a lane from a meeting. Alone it runs
+the width of the day. Where it meets a meeting or a band, those give up room at the
+right edge: 24px in a week column, where only the bell shows, and 220px from a column
+of 480px. The viewport opens at `scrollToMinute` and
 again when `scrollKey` changes. The Calendar Week and Day views are its one
 reader; scenes `week-grid-dark` and `week-grid-light` show it.
 
@@ -613,7 +622,7 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 
 | role           | measure              | used for                                                                                                                  |
 | -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                                    |
+| `text-display` | 24/32, 600, -0.01em  | onboarding titles, the Impact title and the two sentences of Home                                                         |
 | `text-page`    | 22/28, 600, -0.018em | level 1: the title (h1) of a page, through `PAGE_TITLE_CLASS`                                                             |
 | `text-title`   | 18/28, 600, -0.012em | the same title in a pane under 560px, and the title of a drawer or a question                                             |
 | `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
@@ -623,7 +632,7 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 | `text-meta`    | 12/16                | level 5: a row help, a tooltip, a status, a time, an ordinal, a cost, a count, a second line                              |
 | `text-block`   | 13/16, regular       | the title of a calendar block, on one or two lines                                                                        |
 | `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                                        |
-| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                                        |
+| `text-code`    | mono 12.5/20         | branch, path, command, inline code; signs such as `>=` are never joined                                                   |
 | `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                                    |
 
 A group is a `SectionLabel` title and its rows on the page background:
@@ -666,7 +675,7 @@ first, and by colour second.
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-`PaneTitleRow` owns level 1 for every page. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
+`PaneTitleRow` owns level 1 for every page but Home, where `PageSentence` does: its title is a sentence that wraps and holds buttons. It draws `PAGE_TITLE_CLASS`: 22px, and 18 (`text-title`) when the row is under 560px wide, as in a split cell or a side panel. The line is 28px in both, so no head changes height, and a field that edits the title takes the same class.
 
 `text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
@@ -922,6 +931,11 @@ change the border colour (`border-danger`) and a pill may change the radius
 fails on any tsx file that writes `bg-floating` without importing it, bar a
 fixed list that only falls: the inline rename
 field, the `Dialog` surface table and the mock scenes.
+A box that floats carries `data-floating-layer`, a role of a menu, dialog or
+tooltip, or the dropdown portal, so a Browser page under it hides, and
+`placeFloating` first looks for a place beside the page
+([placement.md](../../docs/browser/placement.md#overlays)).
+`floating-surfaces-cover-the-page` fails on one with no mark.
 
 **Drop marks.** One component, `DropMarks` (`dropRoom/`), draws every drop in the stage and the dock with four marks and no words. The **edge bar** is a line on the edge a panel can go to: 2px at 56% of the text colour (`drop-edge`) while quiet, 3px primary (`drop-edge-armed`) when the pointer is in its hit area, a 1px halo of the background colour on both sides, 12px short of each end and 4px inside the cell (`dropEdgeBarOf`). The **landing** (`drop-landing`) is the exact rectangle the commit produces, from the same function the drop runs: a 2px primary stroke inside, an opaque `landing-wash` fill (14% primary over the background, so it reads in light as in dark), the `--radius-frame` radius, a 1px background ring. The **insert line** (`drop-insert`) is 2 by 24px in a tab strip, with the head under it washed (`drop-wash`, primary at 14% over the head, so the tabs stay readable through it; none under forced colors). A **replace** is the landing inset 4px inside the target cell, with the radius reduced by 4px. Only a target the layout model can honour is drawn (`paneMarksOf` asks the judge), only the ones near the pointer (`paneNearMarksOf`), and the edges that face each other across a gap are one bar in the gap, and every mark is at least 3:1 on the background, the drawer and the shell in both themes (`drop-marks.test.ts`). Under forced colors the bars and the line are `Highlight` (the quiet bar `CanvasText`) and the landing is a 2px `Highlight` border on `Canvas`. Marks fade in by opacity in `--duration-quick`, quiet to armed is a colour change, and nothing animates `left`, `top`, `width` or `height`; under reduced motion they appear in place. Dashed borders stay for files dragged from the system (`drop-zone`).
 
@@ -938,7 +952,10 @@ form in a popover), 360 when it is a toast, 320 when it is the hover card and
 `expectedWidth` from them instead of writing a pixel value. A popover never
 carries a hand-measured height: `useDropdown` measures the open panel and caps
 it with `maxHeight`, so a row or header that changes height cannot leave a gap
-or clip. Any other wide panel is the exception, listed in
+or clip. A popover that other places open too (the notes under the pen) passes
+`control` with `isOpen` and `onChange`, so its owner holds the state and `useDropdown`
+only asks; a press on a toast never closes it, so **Undo** works beside it. Any other
+wide panel is the exception, listed in
 `regressions/popover-widths.baseline.json`, which counts the off-scale widths
 per file and never lets one grow. A suggestion list that sits on top of a composer is
 bounded to the studio width and never runs the width of the composer. A popover opens
@@ -1084,6 +1101,7 @@ One size per place, so a column never mixes sizes:
 | Tools rail (Terminal, Browser, Scripts, Ask, Monitor) | `notice`  | icon over its caption, both centred on the rail |
 | Page and session header actions                       | `control` | `IconButton` `sm` and `md`                      |
 | List and table rows                                   | `row`     | leading and trailing glyphs                     |
+| State icon of an Overview row                         | `notice`  | Next, Branches and the marks of Activity        |
 
 ## Status marks
 
@@ -1237,7 +1255,7 @@ holds the mechanics.
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
 | `--form`                                | 600px                              | Settings pages (`PageColumn width="form"`) and every `FieldRow`  |
-| `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
+| `--measure`                             | 720px                              | prose, the chat room, Home (`PageColumn width="measure"`)        |
 | `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
@@ -1305,6 +1323,10 @@ of [feedback.md](./design/feedback.md) → Action feedback: `aria-busy` and
 | `neutral`     | everything else                               | no                                     | yes     | yes   |
 | `caution`     | rebase, force push, reset, rewrite history    | only inside a confirm                  | default | yes   |
 | `destructive` | remove worktree, delete branch, discard, stop | only inside a confirm                  | default | yes   |
+
+A word that deletes (`isDestroyingLabel`: Delete, Remove, Discard, Erase, Forget,
+Drop) is destructive with no entry in a list: `actionIntentOf` reads it for a
+button and `MenuRow` for every menu row, so a new one can't be gray.
 
 A new action verb is added to the sets in `actionIntentOf.ts` in the same change
 as its label, and its label follows the rule in
@@ -1396,19 +1418,20 @@ and the state word arrives as text.
   `write`): the lane tints with that role token, and the caller gives the same
   tone to every child of one lane. Do not use it for a flat list with no parent
   and child, or for a list that does not open a story: that is a `ListGrid`.
-- **`SpineRing`** is the one mark of an agent state, an icon only with no number
+- **`SpineRing`** is the mark of a state in Activity, an icon only with no number
   inside: done, failed, needs you, running, queued, refused, stopped, blocked,
   needs approval, skipped, paused, timed out. The two states that ask you are a
   bare glyph in warning, as the [status marks](#status-marks) say; the rest are a
   ring. Only running moves, and only when motion is allowed (`motion-safe`). Do not use it for a session row (that is `StatusMark`) or for
   progress (that is `Ring`).
-- **`SpineRow`** is the row grid: gutter, number, role glyph, title, model with
-  its provider mark, one state word cell, time, and a trailing action cell
-  outside the row button. The button carries `aria-expanded`, `aria-controls`
-  for the story and a name that ends in the state word. The current row takes
-  the neutral selected fill; a row that asks you adds a warning rail, never a
-  warm fill. Do not put a second control inside the button: the action goes in
-  the trailing cell.
+- **`SpineRow`** is one grid of two cells, `28px` for the mark and the rest for
+  the text, the same as a row of the chat. The caller gives the `mark`, the
+  `head` (line one) and the `news` (line two); the spine passes through the
+  center of the marks, and a helper sits one step in (`RUN_LANE_X_PX`). A
+  message is a small dot on the same line. The button carries `aria-expanded`,
+  `aria-controls` for the story and a name that ends in the state word. The
+  state sits on the ring and on its word, never on a fill or a side bar. Do not
+  put a second control inside the button: the action goes under the text.
 
 Keys, owned by `RunSpine` with one tab stop: Up and Down move between rows,
 Home and End jump to the first and last, Enter or Space opens the story, Escape

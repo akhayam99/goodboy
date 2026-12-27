@@ -8,7 +8,7 @@ import {
 } from '@goodboy/core/providers';
 import type { AcpAgent, CustomProvider, ProviderId } from '@goodboy/types';
 
-export type AddDomain = 'coding' | 'apis' | 'cloud' | 'local';
+export type AddDomain = 'coding' | 'apis' | 'local' | 'other';
 
 export type AddTile =
   | {
@@ -116,35 +116,36 @@ export const addTilesOf = ({
   {
     domain: 'coding',
     label: 'Coding agents',
-    hint: 'CLI or ACP',
+    hint: 'With their own app',
     tiles: [
       ...providerTilesOf({ providers: setup, isKeyed: false }),
       ...ACP_PRESETS.filter((preset) => !isAcpAdded({ agents: acpAgents, preset })).map(
         (preset): AddTile => ({ kind: 'agent', key: preset.key, name: preset.name, preset }),
       ),
-      { kind: 'agent', key: 'acp-custom', name: 'Custom agent', preset: null },
     ],
   },
   {
     domain: 'apis',
-    label: 'Model APIs',
-    hint: 'OpenAI-compatible, key only',
+    label: 'Models with a key',
+    hint: 'Billed per token',
     tiles: [
       ...providerTilesOf({ providers: setup, isKeyed: true }),
       ...presetTilesOf({ customProviders, domain: 'api' }),
-      { kind: 'api', key: 'custom-api', name: 'Custom API', preset: null },
     ],
   },
   {
-    domain: 'cloud',
-    label: 'Cloud platforms',
-    hint: 'Own adapter, later',
-    tiles: [],
+    domain: 'local',
+    label: 'Models on this Mac',
+    hint: 'No key',
+    tiles: presetTilesOf({ customProviders, domain: 'local' }),
   },
   {
-    domain: 'local',
-    label: 'Local models',
-    hint: 'On this Mac, no key',
-    tiles: presetTilesOf({ customProviders, domain: 'local' }),
+    domain: 'other',
+    label: 'Something else',
+    hint: 'Your own address or command',
+    tiles: [
+      { kind: 'api', key: 'custom-api', name: 'Custom API', preset: null },
+      { kind: 'agent', key: 'acp-custom', name: 'Custom agent', preset: null },
+    ],
   },
 ];

@@ -26,7 +26,7 @@ import { storyWorktreePathOf } from './storyWorktreePathOf';
 import { LEDGER_ROOT } from './storyWorktrees';
 import { seedActivityRunScene } from '../activityRunSeed';
 import { AUTO_PLAN_ID, AUTO_ROOT_ID, PLANNER_ID, autoSceneOf } from '../u24/autoSceneSeed';
-import { STORY_ISSUE, STORY_LEAD, STORY_QUESTION } from './storyContent';
+import { STORY_ISSUE, STORY_LEAD, STORY_QUESTION, STORY_TASK } from './storyContent';
 import { STORY_BRANCH } from './storyBranch';
 import { storyAgentOf } from './storyAgentOf';
 import { storyDelegationOf } from './storyDelegationOf';
@@ -41,8 +41,6 @@ export const STORY_ROOT_ID = AUTO_ROOT_ID;
 const QUESTION_ID = brandId<OpenQuestionId>({ value: 'demo-story-question-repeat' });
 const STORY_ASK_RUN = brandId<ProviderRunId>({ value: 'demo-story-ask-run' });
 export const STORY_ROOT_RUN = brandId<ProviderRunId>({ value: 'demo-story-root-run' });
-
-export const STORY_BRIEF = [STORY_ISSUE.title, '', STORY_ISSUE.description].join('\n');
 
 const IDLE_LOADING = {
   agents: false,
@@ -132,7 +130,7 @@ type EventsParams = {
 };
 
 const rootEventsOf = ({ at }: EventsParams): ReadonlyArray<TurnEvent> => [
-  { kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_BRIEF, at },
+  { kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_TASK, at },
   { kind: 'assistant_text', runId: STORY_ROOT_RUN, delta: STORY_LEAD.first, at },
   { kind: 'done', runId: STORY_ROOT_RUN, at },
   {
@@ -298,7 +296,7 @@ export const seedStoryShell = (): Session | null => {
     agents: [storyLeadOf({ at })],
     selectedId: AUTO_ROOT_ID,
     transcripts: {
-      [AUTO_ROOT_ID]: [{ kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_BRIEF, at }],
+      [AUTO_ROOT_ID]: [{ kind: 'user_text', runId: STORY_ROOT_RUN, text: STORY_TASK, at }],
     },
     questions: [],
     hasDelegation: false,

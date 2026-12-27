@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import type { FileDiff } from '@goodboy/types';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
@@ -107,7 +107,7 @@ describe('a comment on a file that was deleted after the comment', () => {
     expect(within(noteCard()).queryByText('Outdated')).toBeNull();
   });
 
-  it('stays on screen and reads Outdated once the diff shows the file as deleted', () => {
+  it('folds under the file, one press away, once the diff shows the file as deleted', () => {
     const { rerender } = renderWithMenu(
       <DiffView files={[BEFORE]} comments={commentsWith([NOTE])} />,
     );
@@ -118,7 +118,8 @@ describe('a comment on a file that was deleted after the comment', () => {
       </ObjectMenuProvider>,
     );
 
-    within(noteCard()).getByText('Outdated');
+    screen.getByText('1 comment on lines that are gone');
+    fireEvent.click(screen.getByRole('button', { name: 'Show' }));
     within(noteCard()).getByText('Move this case to the refunds suite');
   });
 });

@@ -429,7 +429,7 @@ CREATE TABLE "open_questions" (
   select_mode TEXT CHECK (select_mode IS NULL OR select_mode IN ('one', 'many')), is_blocking INTEGER NOT NULL DEFAULT 0
   CHECK (is_blocking IN (0, 1)), answer_source TEXT
   CHECK (answer_source IS NULL OR answer_source IN ('user', 'agent')), answered_by_agent_id TEXT
-  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER,
+  REFERENCES agents(id) ON DELETE SET NULL, answer_delivered_at INTEGER, answer_waited_at INTEGER, answer_claimed_at INTEGER, answer_claimed_by TEXT, answer_failed_at INTEGER, answer_error TEXT,
   FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE CASCADE,
   FOREIGN KEY (created_by_agent_id) REFERENCES agents(id) ON DELETE SET NULL,
   FOREIGN KEY (workflow_run_id) REFERENCES session_workflows(workflow_run_id) ON DELETE SET NULL
@@ -1531,7 +1531,7 @@ CREATE TABLE "reminders" (
   body TEXT NOT NULL DEFAULT '',
   offset_ms INTEGER,
   meeting_id TEXT REFERENCES meetings(id) ON DELETE SET NULL,
-  repo_path TEXT,
+  repo_path TEXT, repeat_rule TEXT,
   CHECK ((target_kind IS NULL) = (target_id IS NULL)),
   CHECK (trigger_kind <> 'time' OR due_at IS NOT NULL),
   CHECK (trigger_kind <> 'ci_green' OR target_kind IS 'pull_request'),
@@ -2217,6 +2217,58 @@ CREATE UNIQUE INDEX idx_mail_accounts_address ON mail_accounts (lower(address));
 CREATE INDEX idx_mail_workspace_accounts_account ON mail_workspace_accounts (account_id);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
+
+CREATE VIEW undelivered_answers AS
+SELECT q.id, q.session_id, q.created_by_agent_id, q.answer_claimed_at
+FROM open_questions q
+LEFT JOIN live_agents a ON a.id = q.created_by_agent_id
+WHERE q.status = 'answered'
+  AND q.user_answer IS NOT NULL
+  AND q.answer_delivered_at IS NULL
+  AND (
+    q.created_by_agent_id IS NULL
+    OR (
+      a.id IS NOT NULL
+      AND a.done_at IS NULL
+      AND (
+        (
+          a.status <> 'skipped'
+          AND q.answer_waited_at >= COALESCE(q.answer_failed_at, 0)
+        )
+        OR (
+          COALESCE(a.last_finished_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+          AND (
+            q.answer_claimed_at IS NOT NULL
+            OR COALESCE(a.started_at, 0) <= COALESCE(q.answer_failed_at, q.answered_at)
+          )
+        )
+      )
+    )
+  )
+  AND (
+    q.answer_failed_at IS NOT NULL
+    OR q.answer_waited_at IS NOT NULL
+    OR q.answer_claimed_at IS NOT NULL
+    OR (
+      q.answered_at > CAST(unixepoch('subsec') * 1000 AS INTEGER) - 604800000
+      AND NOT EXISTS (
+        SELECT 1 FROM live_agents n
+        WHERE n.session_id = q.session_id
+          AND n.id IS NOT q.created_by_agent_id
+          AND n.started_at > q.answered_at
+      )
+    )
+  );
+
+CREATE VIEW unsent_answers AS
+SELECT u.id, u.session_id, u.answer_claimed_at
+FROM undelivered_answers u
+WHERE NOT EXISTS (
+  SELECT 1 FROM open_questions o
+  WHERE o.session_id = u.session_id
+    AND o.created_by_agent_id IS u.created_by_agent_id
+    AND o.status = 'open'
+);
 
 CREATE TRIGGER search_docs_delete AFTER DELETE ON search_docs BEGIN
   DELETE FROM search_index WHERE rowid = OLD.fts_rowid;

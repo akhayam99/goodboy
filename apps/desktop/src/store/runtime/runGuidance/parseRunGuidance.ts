@@ -18,7 +18,7 @@ export const parseRunGuidance = ({ raw }: Params): RunGuidanceSetting => {
   }
   const entries: Array<readonly [string, string]> = [];
   for (const [agentId, value] of Object.entries(parsed['agents'])) {
-    if (typeof value === 'string' && value.trim() !== '') {
+    if (typeof value === 'string') {
       entries.push([agentId, value]);
     }
   }

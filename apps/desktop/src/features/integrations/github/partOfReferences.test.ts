@@ -25,6 +25,7 @@ describe('partOfReferences', () => {
           branch: 'hl/ledger',
         }),
       ],
+      projectId: null,
       branch: 'hl/ledger',
       body: '',
     });
@@ -34,6 +35,7 @@ describe('partOfReferences', () => {
   it('keeps a task that is not on a branch yet', () => {
     const lines = partOfReferences({
       tasks: [task({ scope: 'session' })],
+      projectId: null,
       branch: 'hl/ledger',
       body: '',
     });
@@ -43,6 +45,7 @@ describe('partOfReferences', () => {
   it('does not repeat a task the body already names', () => {
     const lines = partOfReferences({
       tasks: [task({ scope: 'session' })],
+      projectId: null,
       branch: 'hl/ledger',
       body: 'Follow-up to HBL-412',
     });

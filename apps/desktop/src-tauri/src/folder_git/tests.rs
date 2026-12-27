@@ -1,8 +1,8 @@
 use super::plan::EntryKind;
 use super::{
-    first_commit_plan_blocking, make_first_commit_blocking, probe_blocking, scaffold, CommitAuthor,
-    FirstCommitArgs, FolderGitError, PlanStart, ProbeState, FALLBACK_AUTHOR_EMAIL,
-    FALLBACK_AUTHOR_NAME,
+    author_name_blocking, first_commit_plan_blocking, make_first_commit_blocking, probe_blocking,
+    scaffold, CommitAuthor, FirstCommitArgs, FolderGitError, PlanStart, ProbeState,
+    FALLBACK_AUTHOR_EMAIL, FALLBACK_AUTHOR_NAME,
 };
 use std::path::{Path, PathBuf};
 
@@ -391,5 +391,21 @@ fn a_repository_nested_in_the_folder_stays_out_of_the_first_commit() {
     assert!(committed(&root)
         .iter()
         .all(|path| !path.starts_with("widgets")));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn the_name_in_git_is_read_and_an_empty_one_is_none() {
+    let root = acme_web("author-name");
+    git_out(&root, &["init"]);
+    git_out(&root, &["config", "user.name", "Sam Rivera"]);
+    let path = root.to_string_lossy().into_owned();
+
+    assert_eq!(
+        author_name_blocking(&path).unwrap(),
+        Some("Sam Rivera".to_string())
+    );
+    git_out(&root, &["config", "user.name", " "]);
+    assert_eq!(author_name_blocking(&path).unwrap(), None);
     std::fs::remove_dir_all(root).unwrap();
 }

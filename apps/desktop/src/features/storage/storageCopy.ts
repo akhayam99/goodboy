@@ -1,4 +1,7 @@
 import type { ArtifactKind, WorktreeRemovalReason } from '@goodboy/types';
+import { countNoun } from '../../shared/utils/countNoun';
+import { COMMITS_ON_NO_BRANCH_REASON } from '../worktree/commitsOnNoBranchReason';
+import { IGNORED_FILES_REASON } from '../worktree/ignoredFilesReason';
 import type {
   StorageFolder,
   StorageFolderStatus,
@@ -30,6 +33,14 @@ type CountParams = {
 const filesNotCommitted = ({ count }: CountParams): string =>
   count === 1 ? '1 file not committed' : `${count} files not committed`;
 
+export const ignoredOnlyLabel = ({ folder }: FolderParams): string | null => {
+  const ignored = folder.facts?.ignoredFiles ?? 0;
+  if (ignored === 0 || (folder.facts?.changedFiles ?? 0) > 0) {
+    return null;
+  }
+  return countNoun({ count: ignored, one: 'ignored file' });
+};
+
 type StatusParams = FolderParams & {
   readonly status: StorageFolderStatus;
   readonly liveTerminals: number;
@@ -47,8 +58,12 @@ export const folderStatusLabel = ({ folder, status, liveTerminals }: StatusParam
       return liveTerminals === 1
         ? 'A terminal is open here'
         : `${liveTerminals} terminals open here`;
-    case 'dirty':
-      return filesNotCommitted({ count: Math.max(1, folder.facts?.changedFiles ?? 1) });
+    case 'dirty': {
+      const ignored = ignoredOnlyLabel({ folder });
+      return ignored === null
+        ? filesNotCommitted({ count: Math.max(1, folder.facts?.changedFiles ?? 1) })
+        : `${ignored} only here`;
+    }
     case 'writing':
       return 'An agent is writing here';
     case 'operation':
@@ -87,6 +102,8 @@ const REASON_COPY: ReadonlyArray<readonly [WorktreeRemovalReason, string]> = [
   ['staged-changes', 'it has changes not committed'],
   ['unstaged-changes', 'it has changes not committed'],
   ['untracked-files', 'it has changes not committed'],
+  ['ignored-files', IGNORED_FILES_REASON],
+  ['commits-on-no-branch', COMMITS_ON_NO_BRANCH_REASON],
   ['not-registered', "git doesn't track it"],
   ['locked', 'git locked it'],
   ['status-unavailable', "its git status couldn't be read"],

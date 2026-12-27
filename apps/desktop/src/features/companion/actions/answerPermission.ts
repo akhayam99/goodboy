@@ -1,5 +1,6 @@
 import { prefixRuleFor } from '@goodboy/core/permissions';
-import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
+import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
+import { READS_ONLY, onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
 import type { DecideActionOf } from './decideAction';
@@ -14,6 +15,10 @@ import {
   undeliveredOf,
   type UndeliveredPermission,
 } from './undeliveredPermissions';
+import { phoneRequestOf } from '../projections/phoneRequestOf';
+import { runFolderOf } from '../projections/runFolderOf';
+import { isKeptChange } from './isKeptChange';
+import { safeTextOf } from '../projections/safeTextOf';
 import { permissionHashOf } from './versions';
 import { sessionIdOf, agentIdOf } from './ids';
 
@@ -21,6 +26,8 @@ type DeliverParams = {
   readonly store: AppStore;
   readonly pending: UndeliveredPermission;
 };
+
+const NOT_WHOLE = "Look at it on your Mac. The phone can't show it exactly as it runs.";
 
 const NOT_SAVABLE =
   "This request can't be always allowed. Allow it once, or answer it on your Mac.";
@@ -71,7 +78,14 @@ export const answerPermission = async ({
       ? refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' })
       : refusedResult({ code: 'unknown-target', message: "This request isn't on your Mac." });
   }
-  const hash = permissionHashOf({ toolName: ask.toolName, input: ask.input });
+  const folder = runFolderOf({ state: store, sessionId, agentId });
+  const limits = onceLimitsOf({ state: store, sessionId, agentId, runId: ask.runId });
+  const hash = permissionHashOf({
+    toolName: ask.toolName,
+    input: ask.input,
+    folder: folder?.path,
+    limits,
+  });
   if (hash !== action.seenInputHash) {
     return refusedResult({
       code: 'version-changed',
@@ -87,9 +101,36 @@ export const answerPermission = async ({
     runId: ask.runId,
   };
   const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
+  const isWhole = phoneRequestOf({
+    toolName: ask.toolName,
+    input: ask.input,
+    folder,
+    limits,
+  }).isWhole;
+  const isAllowed =
+    action.verdict === 'deny' ||
+    (isWhole && (await isKeptChange({ toolName: ask.toolName, input: ask.input, folder })));
+  const unread = isAllowed ? null : NOT_WHOLE;
+  const isStillOpen = openPermissionAsksOf({
+    events: getStore().transcripts[agentId] ?? [],
+    turnState: getStore().agentTurnState[agentId],
+  }).some((candidate) => candidate.toolUseId === ask.toolUseId);
+  if (!isStillOpen) {
+    return refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' });
+  }
+  const isRuleExact =
+    ask.toolName !== 'Bash' || safeTextOf({ text: rule.label, max: 160 }) === rule.label;
+  const onceRefusal = onceRefusalOf({ state: store, ...target, input: ask.input });
   const refusal = {
-    allow: onceRefusalOf({ state: store, ...target, input: ask.input }),
-    allowAlways: rule.isSavable ? null : NOT_SAVABLE,
+    allow: onceRefusal ?? unread,
+    allowAlways:
+      onceRefusal === READS_ONLY
+        ? READS_ONLY
+        : rule.isSavable
+          ? isRuleExact
+            ? unread
+            : NOT_WHOLE
+          : NOT_SAVABLE,
     deny: null,
   }[action.verdict];
   if (refusal !== null) {

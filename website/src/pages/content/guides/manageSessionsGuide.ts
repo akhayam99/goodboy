@@ -1,4 +1,3 @@
-import { GUIDE_CAPTURES } from '../../../lib/GUIDE_CAPTURES';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -63,7 +62,7 @@ export const MANAGE_SESSIONS_GUIDE = {
       id: 'in-goodboy',
       heading: 'How Goodboy keeps track for you',
       paragraphs: ['Goodboy puts every session on one board, whichever agent runs it.'],
-      figure: GUIDE_CAPTURES.board,
+      figure: 'board',
       items: [
         {
           id: 'board-lanes',

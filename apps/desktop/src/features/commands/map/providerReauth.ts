@@ -44,7 +44,7 @@ export const PROVIDER_REAUTH: AnyVoiceCommand = commandFromStoreWrite<ProviderAr
       if (id === null) {
         return { isOk: false, reason: GONE };
       }
-      await env.getState().connectProvider(id);
+      await env.getState().connectProvider({ providerId: id, step: 'login' });
       return { isOk: true, touched: [{ kind: 'setting', id }] };
     },
   },

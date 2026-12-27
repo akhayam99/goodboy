@@ -143,7 +143,7 @@ describe('answering a push from the card', () => {
         {
           delegationId: 'delegation-a',
           state: 'failed',
-          message: 'Origin changed. Check again before force pushing.',
+          message: 'Origin changed. Check it again, then push.',
         },
       ],
     }));

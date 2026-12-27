@@ -4,7 +4,6 @@ import { NAMES } from '../../../../../shared/utils/names';
 import type { Session, SessionSortKey, WorkspaceId } from '@goodboy/types';
 import { useAppStore, useSelectedProjectIds, useSessionViewPrefs } from '../../../../../store';
 import { useProjectFilterOptions } from '../../../hooks/useProjectFilterOptions';
-import { MarkAllReadButton } from './MarkAllReadButton';
 import { DEFAULT_PREFS } from '../../../../../store/slices/session-view/types';
 import { DisplayValueRow } from './DisplayValueRow';
 import { FilterCheckRow } from './FilterCheckRow';
@@ -96,9 +95,6 @@ export const SessionFilterPopover = ({
               </div>
             </div>
           ) : null}
-          <div className="flex px-1">
-            <MarkAllReadButton workspaceId={workspaceId} sessions={sessions} />
-          </div>
           {display.isDefault ? null : (
             <div className="flex px-1">
               <Button size="sm" variant="ghost" intent="neutral" onClick={reset}>

@@ -12,11 +12,11 @@ describe('resolveChangelogScreenOverlay', () => {
       });
   });
 
-  it('opens the Workspace page on Rules, Replies and commits, for the old review-replies screen', () => {
+  it('opens the Workspace page on Rules, Review replies, for the old review-replies screen', () => {
     expect(resolveChangelogScreenOverlay({ screen: 'settings/workspace/review-replies' })).toEqual({
       kind: 'workspace',
       tab: 'rules',
-      section: 'replies-and-commits',
+      section: 'review-replies',
     });
   });
 

@@ -1,11 +1,13 @@
 import { DEFAULT_DUE_HOUR } from './captureParseConstants';
-import type { CaptureKind, CaptureToken, ParsedCapture, Span } from './captureParseTypes';
+import type { CaptureToken, ParsedCapture, Span, TextSpan } from './captureParseTypes';
 import { REMIND_FILLERS } from './captureVocabulary';
+import { cutSpans } from './cutSpans';
+import { daysUntilDateOf } from './daysUntilDateOf';
 import { dueAtOf } from './dueAtOf';
-import { scanCapture } from './scanCapture';
+import { repeatDueOf } from './repeatDueOf';
+import { scanCapture, type DayHit } from './scanCapture';
 import { splitLinks } from './splitLinks';
 import { splitNote } from './splitNote';
-import { tokenizeCapture } from './tokenizeCapture';
 
 type Params = {
   readonly text: string;
@@ -13,28 +15,25 @@ type Params = {
   readonly isReminder?: boolean;
 };
 
-type JoinParams = {
-  readonly tokens: ReadonlyArray<CaptureToken>;
-};
-
-type LeftParams = JoinParams & {
-  readonly spans: ReadonlyArray<Span>;
-  readonly isRemind: boolean;
-};
-
 type NowParams = {
   readonly now: number;
 };
 
-const joinedOf = ({ tokens }: JoinParams): string => tokens.map((token) => token.text).join(' ');
-
-const leftOf = ({ tokens, spans, isRemind }: LeftParams): string => {
-  const kept = tokens.filter(
-    (_, index) => !spans.some((span) => index >= span.start && index < span.start + span.length),
-  );
-  const isFiller = isRemind && REMIND_FILLERS.has(kept[0]?.key ?? '');
-  return joinedOf({ tokens: isFiller ? kept.slice(1) : kept });
+type SpansParams = {
+  readonly tokens: ReadonlyArray<CaptureToken>;
+  readonly spans: ReadonlyArray<Span | null>;
 };
+
+type TextSpansParams = SpansParams & {
+  readonly text: string;
+};
+
+type DayParams = NowParams & {
+  readonly day: DayHit | null;
+  readonly hasClock: boolean;
+};
+
+const HAS_LETTER = /\p{L}/u;
 
 const tomorrowAtDefault = ({ now }: NowParams): number => {
   const date = new Date(now);
@@ -47,49 +46,116 @@ const tomorrowAtDefault = ({ now }: NowParams): number => {
   ).getTime();
 };
 
+const textSpansOf = ({ text, tokens, spans }: TextSpansParams): ReadonlyArray<TextSpan> => {
+  const found: TextSpan[] = [];
+  const read = spans.flatMap((span) =>
+    span === null ? [] : [tokens.slice(span.start, span.start + span.length)],
+  );
+  for (const words of read) {
+    let open: TextSpan | null = null;
+    for (const { start, end } of words) {
+      const isJoined: boolean = open !== null && !HAS_LETTER.test(text.slice(open.end, start));
+      if (open !== null && !isJoined) {
+        found.push(open);
+      }
+      open = { start: open === null || !isJoined ? start : open.start, end };
+    }
+    if (open !== null) {
+      found.push(open);
+    }
+  }
+  return found.sort((one, two) => one.start - two.start);
+};
+
+const firstKeptOf = ({ tokens, spans }: SpansParams): number => {
+  const index = tokens.findIndex(
+    (_, at) =>
+      !spans.some((span) => span !== null && at >= span.start && at < span.start + span.length),
+  );
+  return index === -1 ? tokens.length : index;
+};
+
+const aheadDayOf = ({ day, hasClock, now }: DayParams): DayHit | null => {
+  if (day === null) {
+    return null;
+  }
+  const { value } = day;
+  if (value.kind === 'date' && value.year !== null && daysUntilDateOf({ now, date: value }) < 0) {
+    return null;
+  }
+  const isThisMorning = value.kind === 'offset' && value.days === 0 && value.part === 'morning';
+  return isThisMorning && !hasClock && new Date(now).getHours() >= DEFAULT_DUE_HOUR ? null : day;
+};
+
 export const parseCapture = ({ text, now, isReminder = false }: Params): ParsedCapture => {
-  const { isNote, body } = splitNote({ tokens: tokenizeCapture({ text }) });
-  const { links, rest } = splitLinks({ tokens: body });
-  const restText = joinedOf({ tokens: rest });
-  const fallbackText = restText === '' ? joinedOf({ tokens: body }) : restText;
+  const { isNote, start, tokens } = splitNote({ text });
+  const { links, rest } = splitLinks({ tokens });
+  const fullText = text.slice(start).trim();
   if (isNote) {
     return {
       kind: 'note',
-      text: fallbackText,
-      fullText: fallbackText,
+      text: fullText,
+      fullText,
       dueAt: null,
+      hasDay: false,
       isDueMoved: false,
       isDueDefaulted: false,
       clockAmbiguity: null,
-      struck: [],
+      spans: [],
+      repeat: null,
       links,
     };
   }
   const found = scanCapture({ tokens: rest });
   const isSubDay = found.relative !== null && found.relative.value.unit !== 'days';
-  const due = dueAtOf({
-    now,
-    relative: found.relative?.value ?? null,
-    day: isSubDay ? null : (found.day?.value ?? null),
-    clock: isSubDay ? null : (found.clock?.value ?? null),
+  const clock = isSubDay ? null : found.clock;
+  const day = isSubDay ? null : aheadDayOf({ day: found.day, hasClock: clock !== null, now });
+  const isLostClock = day === null && found.day !== null && !isSubDay;
+  const single =
+    isLostClock || found.hasTwoTimes
+      ? null
+      : dueAtOf({
+          now,
+          relative: found.relative?.value ?? null,
+          day: day?.value ?? null,
+          clock: clock?.value ?? null,
+        });
+  const isRepeated = found.repeat !== null && !isLostClock && !found.hasTwoTimes && !isSubDay;
+  const repeat =
+    found.repeat === null || !isRepeated
+      ? null
+      : repeatDueOf({
+          mention: found.repeat.value,
+          clock: clock?.value ?? null,
+          startsAt: day === null ? null : (single?.dueAt ?? null),
+          now,
+        });
+  const due =
+    repeat === null ? single : { dueAt: repeat.dueAt, isMoved: false, ambiguity: repeat.ambiguity };
+  const isDated = due !== null;
+  const isAsked = found.remind !== null;
+  const isDueDefaulted = !isDated && (isAsked || isReminder);
+  const lit = isDated ? [found.relative, day, clock, repeat === null ? null : found.repeat] : [];
+  const firstKept = firstKeptOf({ tokens: rest, spans: [found.remind, ...lit] });
+  const filler =
+    (isAsked || isReminder) && REMIND_FILLERS.has(rest[firstKept]?.key ?? '')
+      ? { start: firstKept, length: 1 }
+      : null;
+  const kept = cutSpans({
+    text,
+    spans: textSpansOf({ text, tokens: rest, spans: [found.remind, filler, ...lit] }),
   });
-  const spans = [found.remind, found.relative, ...(isSubDay ? [] : [found.day, found.clock])]
-    .filter((span): span is Span => span !== null)
-    .sort((first, second) => first.start - second.start);
-  const kind: CaptureKind = due !== null || found.remind !== null ? 'reminder' : 'todo';
-  const isDueDefaulted = due === null && kind === 'reminder';
-  const left = leftOf({ tokens: rest, spans, isRemind: isReminder || found.remind !== null });
   return {
-    kind,
-    text: left === '' ? fallbackText : left,
-    fullText: fallbackText,
+    kind: isDated || isDueDefaulted ? 'reminder' : 'todo',
+    text: kept === '' ? fullText : kept,
+    fullText,
     dueAt: due?.dueAt ?? (isDueDefaulted ? tomorrowAtDefault({ now }) : null),
+    hasDay: isDated && (day !== null || found.relative !== null || repeat !== null),
     isDueMoved: due?.isMoved ?? false,
     isDueDefaulted,
     clockAmbiguity: due?.ambiguity ?? null,
-    struck: spans.map((span) =>
-      joinedOf({ tokens: rest.slice(span.start, span.start + span.length) }),
-    ),
+    spans: textSpansOf({ text, tokens: rest, spans: lit }),
+    repeat: repeat?.pattern ?? null,
     links,
   };
 };

@@ -1,4 +1,5 @@
 import { PULL_REQUEST_NOUNS, REVIEW_SOURCE_LABEL } from '@goodboy/core/review-source';
+import { pullRequestKindOf } from '../../../shared/utils/pullRequestKind';
 import type {
   PullRequestHost,
   SessionAttentionReason,
@@ -64,13 +65,13 @@ const REASON_TEXT: Record<SessionAttentionReason, (params: ReasonTextParams) => 
     openQuestionCount === 1 ? '1 open question' : `${openQuestionCount} open questions`,
   'fix-needs-you': ({ fixNeedsYouCount, noteNeedsYouCount }) =>
     needsYouWords({ comments: fixNeedsYouCount, notes: noteNeedsYouCount }),
-  'ci-failed': ({ label }) => `${label}: checks failing`,
+  'ci-failed': ({ label }) => `${label}: checks failed`,
   'changes-requested': ({ label }) => `${label}: changes requested`,
   'fix-couldnt-fix': ({ fixCouldntFixCount, noteCouldntFixCount }) =>
     couldntFixWords({ comments: fixCouldntFixCount, notes: noteCouldntFixCount }),
   'pr-queued': ({ label }) => `${label} in the merge queue`,
-  'pr-approved': ({ label }) => `${label} approved, ready to merge`,
-  'unread-reply': () => 'Unread reply',
+  'pr-approved': ({ label }) => `${label} is ready to merge`,
+  'unread-reply': () => ATTENTION_REASON_META['unread-reply'].words,
   'run-stopped': ({ stoppedRunWord }) =>
     stoppedRunWord ?? ATTENTION_REASON_META['run-stopped'].words,
   'run-paused-at-limit': () => ATTENTION_REASON_META['run-paused-at-limit'].words,
@@ -274,13 +275,13 @@ const deriveStage = (params: Params): StageWithoutRequest => {
     return { stage: 'review', reason: tally, attention: null };
   }
   if (pr.isDraft) {
-    return { stage: 'review', reason: `draft ${label}`, shortReason: 'draft', attention: null };
+    return { stage: 'review', reason: `draft ${label}`, shortReason: '', attention: null };
   }
   if (pr.checks === 'pending') {
     return {
       stage: 'review',
-      reason: `${label}: checks running`,
-      shortReason: 'checks running',
+      reason: `${label}: checks run`,
+      shortReason: '',
       attention: null,
     };
   }
@@ -298,7 +299,10 @@ export const deriveSessionStage = (params: Params): SessionStageInfo => {
   return {
     ...stage,
     addsFact: !isStageDefault,
-    prState: params.pr?.state ?? null,
+    prState:
+      params.pr == null
+        ? null
+        : pullRequestKindOf({ state: params.pr.state, isDraft: params.pr.isDraft }),
     isRunning,
     otherReasons: internReasons({
       reasons: attentionFactsOf(params).filter((reason) => reason !== stage.attention),

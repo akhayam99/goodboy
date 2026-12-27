@@ -6,6 +6,9 @@ import { captureHeadings } from './captureHeadings.mjs';
 import { connect } from './connect.mjs';
 import { launchChrome } from './launchChrome.mjs';
 import { parseArgs } from './parseArgs.mjs';
+import { createPictureCache } from './pictures/createPictureCache.mjs';
+import { servePictures } from './pictures/servePictures.mjs';
+import { PICTURES_DRAWN } from './probes/picturesDrawn.mjs';
 import { PAGE_PROBE } from './probes/pageProbe.mjs';
 import { buildRulesProbe } from './probes/rulesProbe.mjs';
 import { scrollThrough } from './probes/scrollThrough.mjs';
@@ -46,6 +49,7 @@ export const run = async () => {
     await cdp.send('Runtime.enable');
     await cdp.send('Network.enable');
     await cdp.send('Network.setBlockedURLs', { urls: BLOCKED_URLS });
+    const pictures = await servePictures({ cdp, cache: createPictureCache() });
     for (const url of urls) {
       const page = pageName({ url });
       const pageOrigin = pageOriginOf({ url });
@@ -69,6 +73,8 @@ export const run = async () => {
           await sleep(SETTLE_MS);
           await scrollThrough(cdp);
           await sleep(SETTLE_MS);
+          await pictures.settled();
+          await cdp.evaluate(PICTURES_DRAWN);
           const probe = await cdp.evaluate(PAGE_PROBE);
           const rules = await cdp.evaluate(rulesProbe);
           const touch = viewport.isTouch === true ? await cdp.evaluate(TOUCH_PROBE) : null;

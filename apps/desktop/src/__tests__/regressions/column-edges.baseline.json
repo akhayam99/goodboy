@@ -18,9 +18,5 @@
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane": {
     "pageSidePadding": 3,
     "controlSidePadding": 1
-  },
-  "apps/desktop/src/features/settings/components/SettingsStudio": {
-    "pageSidePadding": 0,
-    "controlSidePadding": 1
   }
 }

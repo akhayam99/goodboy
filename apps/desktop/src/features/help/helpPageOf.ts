@@ -60,8 +60,6 @@ export const helpPageOf = ({ place, studio }: Params): GuidePageId | null => {
       return 'mail';
     case 'calendar':
       return 'calendar';
-    case 'yourList':
-      return 'yourList';
     case 'calendarMeeting':
       return 'meetings';
     case 'connections':

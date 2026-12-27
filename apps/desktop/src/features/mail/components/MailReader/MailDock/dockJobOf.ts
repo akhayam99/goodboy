@@ -55,7 +55,7 @@ export const dockJobOf = ({ work, name, freeLabel }: Params): DockJob | null => 
         isSessionOffered: false,
       });
     case 'list':
-      return job({ line: 'With a reminder two days before', verb: 'Add to Your list' });
+      return job({ line: 'With a reminder two days before', verb: 'Add to Notes' });
     case 'calendar':
       return job({
         line: 'It is about your calendar',

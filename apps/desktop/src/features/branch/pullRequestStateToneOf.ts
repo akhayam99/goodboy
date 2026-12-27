@@ -8,7 +8,10 @@ import {
   type IconGlyph,
 } from '@goodboy/ui/icons';
 import { tintClasses, type Tone } from '@goodboy/ui';
-import type { PullRequestPresentationState } from '../../shared/utils/pullRequestPresentation';
+import {
+  PULL_REQUEST_PRESENTATION,
+  type PullRequestPresentationState,
+} from '../../shared/utils/pullRequestPresentation';
 
 type Params = {
   readonly state: PullRequestPresentationState;
@@ -20,26 +23,21 @@ export type PullRequestStateTone = {
   readonly iconClass: string;
 };
 
-type StateMark = {
-  readonly icon: IconGlyph;
-  readonly tone: Tone;
-};
-
-const STATE_MARK: Readonly<Record<PullRequestPresentationState, StateMark>> = {
-  none: { icon: GitBranch, tone: 'neutral' },
-  draft: { icon: GitPullRequestDraft, tone: 'neutral' },
-  open: { icon: GitPullRequest, tone: 'info' },
-  approved: { icon: GitPullRequest, tone: 'success' },
-  queued: { icon: GitPullRequestArrow, tone: 'neutral' },
-  merged: { icon: GitMerge, tone: 'merged' },
-  closed: { icon: GitPullRequestClosed, tone: 'neutral' },
+const STATE_ICON: Readonly<Record<PullRequestPresentationState, IconGlyph>> = {
+  none: GitBranch,
+  draft: GitPullRequestDraft,
+  open: GitPullRequest,
+  approved: GitPullRequest,
+  queued: GitPullRequestArrow,
+  merged: GitMerge,
+  closed: GitPullRequestClosed,
 };
 
 export const pullRequestStateToneOf = ({ state }: Params): PullRequestStateTone => {
-  const mark = STATE_MARK[state];
+  const { tone } = PULL_REQUEST_PRESENTATION[state];
   return {
-    icon: mark.icon,
-    tone: mark.tone,
-    iconClass: state === 'none' ? '' : tintClasses(mark.tone).icon,
+    icon: STATE_ICON[state],
+    tone,
+    iconClass: state === 'none' ? '' : tintClasses(tone).icon,
   };
 };

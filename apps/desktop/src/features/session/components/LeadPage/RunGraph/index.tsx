@@ -60,13 +60,11 @@ export const RunGraph = ({
         sessionId={session.id}
         agentId={graph.rowByKey.get(id)?.agentId ?? null}
         rowKey={id}
-        title={graph.rowByKey.get(id)?.title ?? ''}
-        onOpen={() => onOpenKeyChange({ key: id })}
       >
         {children}
       </RunGraphRowMenu>
     ),
-    [graph, onOpenKeyChange, session.id],
+    [graph, session.id],
   );
   const addressedKey =
     storyAgentId === null ? null : (graph.rowKeyByAgentId.get(storyAgentId) ?? null);
@@ -106,8 +104,12 @@ export const RunGraph = ({
   return (
     <ScrollFade className="min-h-0 flex-1" fadeFrom="background">
       <AutoWorkTime session={session}>
-        <PageColumn width="column" className="flex flex-col gap-default pb-section">
-          <div ref={listRef} data-run-graph={agent.id} className="flex flex-col gap-default">
+        <PageColumn width="measure" className="flex flex-col gap-default pb-section">
+          <div
+            ref={listRef}
+            data-run-graph={agent.id}
+            className="@container/agents flex flex-col gap-default"
+          >
             <RunGraphMeta sessionId={session.id} view={view} graph={graph} />
             {graph.rows.length === 0 ? (
               <EmptyLine>No agents for now.</EmptyLine>

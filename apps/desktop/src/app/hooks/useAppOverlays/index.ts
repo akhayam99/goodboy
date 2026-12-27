@@ -11,6 +11,8 @@ import {
   type InboxStudioFocus,
   type StudioPlace,
 } from '../../../store';
+import { canDeleteSession } from '../../../features/session/canDeleteSession';
+import { requestArchive } from '../../../features/session/archiveRequest';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { AppOverlayRouter } from '../../components/AppOverlayRouter';
 import { AppStudio } from '../../components/AppOverlayRouter/AppStudio';
@@ -103,8 +105,6 @@ export const useAppOverlays = ({
 
   const openConnections = useCallback(() => openDestination({ id: 'connections' }), []);
 
-  const openImpact = useCallback(() => openDestination({ id: 'impact' }), []);
-
   const openShortcutHelp = useCallback(
     () => goTo({ overlay: { kind: 'settings', focus: { scope: 'app', section: 'shortcuts' } } }),
     [goTo],
@@ -135,7 +135,12 @@ export const useAppOverlays = ({
     if (currentSession === null) {
       return;
     }
-    setDeleteSessionId(currentSession.id);
+    const sessionId = currentSession.id;
+    if (!canDeleteSession({ state: useAppStore.getState(), sessionId })) {
+      requestArchive({ sessionId, isOffer: true });
+      return;
+    }
+    setDeleteSessionId(sessionId);
     setDeleteOpen(true);
   }, [currentSession]);
 
@@ -188,7 +193,6 @@ export const useAppOverlays = ({
     openSettings,
     openShortcutHelp,
     openNewChat,
-    openImpact,
     studio,
     layers,
   };

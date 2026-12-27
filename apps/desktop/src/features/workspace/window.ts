@@ -40,6 +40,13 @@ export const currentWindowLabel = (): string => {
   return getCurrentWindow().label;
 };
 
+export const openWindowLabels = async (): Promise<ReadonlyArray<string>> => {
+  if (!isTauriRuntime()) {
+    return [MAIN_WINDOW_LABEL];
+  }
+  return (await getAllWebviewWindows()).map((win) => win.label);
+};
+
 export const isMainWindow = (): boolean => {
   return currentWindowLabel() === MAIN_WINDOW_LABEL;
 };

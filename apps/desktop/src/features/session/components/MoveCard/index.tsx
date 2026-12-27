@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { CircleAlert } from '@goodboy/ui/icons';
-import { ICON_SIZE, TruncatedText } from '@goodboy/ui';
+import { cn, ICON_SIZE, tintClasses, TruncatedText } from '@goodboy/ui';
 import { useNow } from '../../../../shared/hooks/useNow';
 import type { SessionId } from '@goodboy/types';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import { useAppStore } from '../../../../store';
 import { SendToLeadButton } from '../../../work/sendToLead/SendToLeadButton';
+import { moveMarkOf } from '../../central/next/moveMarkOf';
 import { needsYouLinesOf } from '../../central/next/needsYouLinesOf';
 import { MoveEvidenceChips } from './MoveEvidenceChips';
 import { MoveVerb } from './MoveVerb';
+import type { NeedLook } from './needLook';
 import { NeedsYouTile } from './NeedsYouTile';
 import { SentToLeadRow } from '../../../work/sendToLead/SentToLeadRow';
 import { sentViewOf } from './sentViewOf';
@@ -24,6 +26,7 @@ type Props = {
   readonly isPrimary: boolean;
   readonly isGone: boolean;
   readonly project: string | null;
+  readonly look?: NeedLook;
 };
 
 export const MoveCard = ({
@@ -34,6 +37,7 @@ export const MoveCard = ({
   isPrimary,
   isGone,
   project,
+  look = 'row',
 }: Props) => {
   const acts = actionsFor({ card });
   const { failure, stop: cardStop = null } = acts;
@@ -41,6 +45,7 @@ export const MoveCard = ({
   const second = lockedVerbOf({ verb: acts.second, isGone });
   const stop = card.source.kind === 'suggestion' ? lockedVerbOf({ verb: cardStop, isGone }) : null;
   const why = card.reason ?? card.detail;
+  const mark = moveMarkOf({ card });
   const now = useNow(30_000);
   const leadSend = useMoveLeadSend({ sessionId, card });
   const sentKey = leadSend === null ? card.id : `${card.id}|${leadSend.identity}`;
@@ -124,6 +129,15 @@ export const MoveCard = ({
         className="flex min-w-0 flex-col gap-1"
       >
         <div className="flex min-h-10 min-w-0 items-center gap-default">
+          <mark.icon
+            size={ICON_SIZE.notice}
+            aria-hidden
+            data-move-icon=""
+            className={cn(
+              'shrink-0',
+              mark.tone === 'neutral' ? 'text-muted-foreground' : tintClasses(mark.tone).icon,
+            )}
+          />
           <span className="flex min-w-0 flex-1 flex-col">
             <TruncatedText className="min-w-0 text-ui text-foreground">{card.title}</TruncatedText>
             {why === null || why === '' ? null : (
@@ -142,6 +156,7 @@ export const MoveCard = ({
   const lines = needsYouLinesOf({ card, project, now });
   return (
     <NeedsYouTile
+      look={look}
       moveId={card.id}
       sentKey={sentKey}
       isPrimary={isPrimary}

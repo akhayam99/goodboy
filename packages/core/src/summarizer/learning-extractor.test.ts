@@ -36,6 +36,25 @@ describe('parseLearningCandidates', () => {
     expect(parseLearningCandidates({ raw: answer(items), topics: TOPICS })).toEqual([]);
   });
 
+  it('drops an item that only says nothing was explained, and keeps the real one beside it', () => {
+    const items = [
+      {
+        topic: 'Database migrations',
+        title: 'No migration explanation in the PR text',
+        text: 'The turn only rewrote the PR text.',
+      },
+      {
+        topic: 'Database migrations',
+        title: 'Database migrations in this change',
+        text: 'The agent did not explain any migration.',
+      },
+      BORROW,
+    ];
+    expect(parseLearningCandidates({ raw: answer(items), topics: TOPICS })).toEqual([
+      { ...BORROW, topic: 'Rust' },
+    ]);
+  });
+
   it('drops duplicates and keeps at most three', () => {
     const items = [
       BORROW,
@@ -50,6 +69,12 @@ describe('parseLearningCandidates', () => {
       'Send and Sync on the client',
       'Backfill in batches',
     ]);
+  });
+
+  it('keeps the words of the model out of an unreadable answer', () => {
+    expect(() =>
+      parseLearningCandidates({ raw: 'Rate limit handling explained', topics: TOPICS }),
+    ).toThrow(/^learning response was not valid JSON$/);
   });
 
   it('throws on an answer that is not the JSON object', () => {
@@ -82,6 +107,9 @@ describe('LearningExtractor', () => {
     const { userMessage } = (args as { readonly args: { readonly userMessage: string } }).args;
     expect(userMessage).toContain('Topics: Rust, Database migrations');
     expect(userMessage).toContain('Why does this fail to compile?');
+    expect(JSON.stringify(args)).toContain(
+      'Never write an item to say that a topic was not explained',
+    );
   });
 
   it('fails when the CLI exits with an error', async () => {

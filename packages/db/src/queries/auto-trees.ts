@@ -182,6 +182,10 @@ export const listAutoTreesToRecover = async ({
   const rows = await db.select<TreeRow>(
     `${TREE_SELECT}
      WHERE phase NOT IN ('answering', 'done', 'finished', 'stopped') OR stop_state IN ('requested', 'confirming')
+       OR (phase IN ('answering', 'done') AND EXISTS (
+         SELECT 1 FROM auto_outbox
+         WHERE auto_outbox.tree_id = auto_trees.id AND auto_outbox.generation = auto_trees.generation
+           AND auto_outbox.kind = 'user' AND auto_outbox.state = 'pending'))
      ORDER BY created_at`,
   );
   return rows.map((row) => toTree({ row }));
@@ -209,7 +213,7 @@ export const listAutoAgentsWithoutTree = async ({
   }>(
     `SELECT a.id, a.session_id, s.workspace_id, a.mount_id
      FROM live_agents a JOIN sessions s ON s.id = a.session_id
-     WHERE a.kind = 'auto' AND a.parent_agent_id IS NULL
+     WHERE a.kind = 'auto' AND a.parent_agent_id IS NULL AND s.deleted_at IS NULL
        AND NOT EXISTS (SELECT 1 FROM auto_trees t WHERE t.root_agent_id = a.id)
      ORDER BY a.session_id, a.ordinal`,
   );

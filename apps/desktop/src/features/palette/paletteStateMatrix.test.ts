@@ -30,8 +30,7 @@ const LIVE: SessionFacts = {
   isArchived: false,
   isPinned: false,
   isRefreshing: false,
-  canMovePinUp: false,
-  canMovePinDown: false,
+  isEmpty: false,
   isBranchless: false,
   hasLinkedIssues: false,
   hasMount: true,
@@ -39,7 +38,13 @@ const LIVE: SessionFacts = {
   worktreePath: '/worktrees/ledger-core',
   mounts: [],
   worktreePaths: ['/worktrees/ledger-core'],
-  prUrl: 'https://example.test/harborline/ledger-core/pull/318',
+  requestLinks: [
+    {
+      id: 'pr-318',
+      label: '#318',
+      url: 'https://example.test/harborline/ledger-core/pull/318',
+    },
+  ],
   requestHost: 'github',
   runningAgentCount: 0,
   hasUnread: false,
@@ -70,8 +75,10 @@ const AGENT: AgentFacts = {
   isAdopted: false,
   noun: 'Implementer',
   isRun: false,
+  stoppableTreeId: null,
   liveCount: 0,
   autoRest: null,
+  continueState: 'none',
 };
 
 type ViewParams<F> = {
@@ -159,7 +166,7 @@ const commitView = ({ facts, query }: ViewParams<CommitFacts>) => {
 describe('palette verbs follow the session state', () => {
   it('offers every live verb on a session with a project, a worktree and a pull request', () => {
     expect(sessionView({ facts: LIVE, query: '' })).toEqual([
-      'Open review',
+      'Open comments',
       'Open changes',
       'Open in editor',
       'Open in external terminal',
@@ -170,12 +177,11 @@ describe('palette verbs follow the session state', () => {
       'Pin session',
       'Refresh session',
       'Start…',
-      'Link work',
+      'Link a task',
       'Set limit…',
-      'Copy title',
+      'Copy worktree path',
       'Copy branch name',
       'Copy pull request link',
-      'Copy worktree path',
     ]);
   });
 
@@ -186,20 +192,19 @@ describe('palette verbs follow the session state', () => {
       branch: null,
       worktreePath: null,
       worktreePaths: [],
-      prUrl: null,
+      requestLinks: [],
     };
 
     expect(sessionView({ facts, query: '' })).toEqual([
-      'Open review',
+      'Open comments',
       'Open activity',
       'Rename',
       'Ask about this session',
       'Pin session',
       'Refresh session',
       'Start…',
-      'Link work',
+      'Link a task',
       'Set limit…',
-      'Copy title',
     ]);
     expect(sessionView({ facts, query: 'changes' })).toEqual([
       'Open changes (Add a folder to this session first)',
@@ -222,12 +227,11 @@ describe('palette verbs follow the session state', () => {
     const facts = { ...LIVE, isArchived: true };
 
     expect(sessionView({ facts, query: '' })).toEqual([
-      'Open activity',
       'Restore',
-      'Copy title',
+      'Open activity',
+      'Copy worktree path',
       'Copy branch name',
       'Copy pull request link',
-      'Copy worktree path',
     ]);
     for (const query of ['archive', 'review', 'diff', 'terminal', 'editor', 'rename', 'start']) {
       expect(sessionView({ facts, query })).toEqual([]);
@@ -245,14 +249,14 @@ describe('palette verbs follow the agent state', () => {
     expect(agentView({ facts: AGENT, query: 'interrupt' })).toEqual([]);
   });
 
-  it('offers Close on a halted agent and Reopen on one closed by hand', () => {
+  it('offers Mark done on a halted agent and Reopen on one marked done', () => {
     const halted = agentView({ facts: { ...AGENT, isClosable: true }, query: '' });
     const closed = agentView({ facts: { ...AGENT, isClosedByUser: true }, query: '' });
 
-    expect(halted).toContain('Close');
+    expect(halted).toContain('Mark done');
     expect(halted).not.toContain('Reopen');
     expect(closed).toContain('Reopen');
-    expect(closed).not.toContain('Close');
+    expect(closed).not.toContain('Mark done');
   });
 
   it('stops offering Message and Change model once the agent is closed by hand', () => {
@@ -263,7 +267,7 @@ describe('palette verbs follow the agent state', () => {
     expect(closed).toEqual([]);
   });
 
-  it('never offers Close to an agent that is running or already closed', () => {
+  it('never offers Mark done to an agent that is running or already closed', () => {
     expect(agentView({ facts: { ...AGENT, isTurnRunning: true }, query: 'close' })).toEqual([]);
     expect(agentView({ facts: { ...AGENT, isClosedByUser: true }, query: 'close' })).toEqual([]);
   });
@@ -453,13 +457,13 @@ describe('the empty palette ranks the session verbs by state', () => {
     expect(titles(screen)).toEqual(['For this session', 'Go to', 'App']);
     expect(labelsOf(screen, 'For this session')).toEqual([
       'Start…',
-      'Link work',
+      'Link a task',
       'Open in Terminal',
       'Open in editor',
       'Open changes',
       'Rename',
       'Copy branch name',
-      'Open review',
+      'Open comments',
       'All actions for this session',
     ]);
   });
@@ -467,7 +471,7 @@ describe('the empty palette ranks the session verbs by state', () => {
   it('needs you: the agent and the review come first', () => {
     expect(labelsOf(emptyScreen({ tier: 'needs' }), 'For this session').slice(0, 4)).toEqual([
       'Message Implementer',
-      'Open review',
+      'Open comments',
       'Start…',
       'Open in Terminal',
     ]);
@@ -487,7 +491,7 @@ describe('the empty palette ranks the session verbs by state', () => {
 
   it('ready to ship: review and diff come first', () => {
     expect(labelsOf(emptyScreen({ tier: 'ship' }), 'For this session').slice(0, 4)).toEqual([
-      'Open review',
+      'Open comments',
       'Open changes',
       'Open in editor',
       'Open in Terminal',
@@ -497,7 +501,7 @@ describe('the empty palette ranks the session verbs by state', () => {
   it('finished: the pull request link comes first', () => {
     expect(labelsOf(emptyScreen({ tier: 'finished' }), 'For this session').slice(0, 3)).toEqual([
       'Copy pull request link',
-      'Open review',
+      'Open comments',
       'Open changes',
     ]);
   });
@@ -507,7 +511,6 @@ describe('the empty palette ranks the session verbs by state', () => {
 
     expect(labelsOf(screen, 'For this session')).toEqual([
       'Restore',
-      'Copy title',
       'Copy worktree path',
       'Copy branch name',
       'Copy pull request link',

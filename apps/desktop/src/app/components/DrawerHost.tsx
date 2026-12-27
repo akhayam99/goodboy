@@ -136,7 +136,7 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
     case 'calendar-add':
     case 'calendar-event':
     case 'calendar-meeting':
-    case 'calendar-notes':
+    case 'calendar-meetings':
       return renderCalendarDrawer({ drawer, closeDrawer, openDrawer });
     case 'ask':
     case 'assistant':

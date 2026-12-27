@@ -1,14 +1,4 @@
-export const SLACK_USER_SCOPES: ReadonlyArray<string> = [
-  'channels:read',
-  'channels:history',
-  'users:read',
-  'chat:write',
-  'reactions:write',
-];
-
-export const SLACK_APPS_URL = 'https://api.slack.com/apps';
-
-export const SLACK_NEW_APP_URL = 'https://api.slack.com/apps/new';
+const SLACK_APPS_URL = 'https://api.slack.com/apps';
 
 const SLACK_MANIFEST_URL_LIMIT = 8000;
 

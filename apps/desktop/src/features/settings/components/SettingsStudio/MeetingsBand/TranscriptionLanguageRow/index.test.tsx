@@ -51,7 +51,7 @@ const languagesSent = (): ReadonlyArray<unknown> =>
     .filter((call) => call[0] === 'transcribe_set_language')
     .map((call) => languageOf({ args: call[1] }));
 
-const picker = () => screen.getByRole('combobox', { name: 'Transcription language' });
+const picker = () => screen.getByRole('combobox', { name: 'Calls are in' });
 
 const pick = async ({ name }: { readonly name: string }): Promise<void> => {
   fireEvent.click(picker());

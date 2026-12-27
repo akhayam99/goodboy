@@ -23,8 +23,9 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the six places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
+  it('lists the seven places in rail order, Home first, with no Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
+      'Home',
       'Board',
       'Tasks',
       'Chat',
@@ -36,6 +37,7 @@ describe('the column doors', () => {
 
   it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',
@@ -75,7 +77,6 @@ describe('the column doors', () => {
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
-      openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
     };
@@ -85,14 +86,14 @@ describe('the column doors', () => {
     expect(actions.openConnections).not.toHaveBeenCalled();
   });
 
-  it('puts Workspace after Calendar in the daily group with no shortcut of its own', () => {
+  it('puts Workspace after Calendar in the daily group', () => {
     const ids = COLUMN_DOORS.map((entry) => entry.id);
     const door = COLUMN_DOORS.find((entry) => entry.id === 'workspacePage');
 
     expect(ids.indexOf('workspacePage')).toBe(ids.indexOf('calendar') + 1);
     expect(door?.icon).toBe(CONCEPT_ICONS.workspace);
     expect(door?.group).toBe('daily');
-    expect(door?.shortcutId).toBeUndefined();
+    expect(door?.shortcutId).toBe('place.6');
   });
 
   it('opens the Workspace door through its own action', () => {
@@ -105,7 +106,6 @@ describe('the column doors', () => {
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
-      openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
     };
@@ -126,17 +126,18 @@ describe('the column doors', () => {
     expect(COLUMN_DOORS.at(-1)?.id).toBe('connections');
     expect(door?.icon).toBe(CONCEPT_ICONS.connections);
     expect(door?.group).toBe('setup');
-    expect(door?.shortcutId).toBe('place.8');
+    expect(door?.shortcutId).toBe('place.7');
   });
 
-  it('gives each door the place chord of its position in the rail, none for Workspace', () => {
+  it('gives each door the place chord of its position in the column', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
+      'place.1',
       'place.2',
       'place.3',
       'place.4',
       'place.5',
-      undefined,
-      'place.8',
+      'place.6',
+      'place.7',
     ]);
   });
 });

@@ -21,10 +21,29 @@ import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvok
 import { WorkspaceBoard } from '../../../../../../features/workspace/components/StageBoard/WorkspaceBoard';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { HOME_PLACE_SCENES } from './home';
+import { LIFE_QUESTIONS } from './homeLifeContent';
 
 const WAIT = { timeout: 15_000 };
 
-const HOME_NEXT_UP = HOME_PLACE_SCENES['home-next-up'];
+type ShowParams = {
+  readonly id: keyof typeof HOME_PLACE_SCENES;
+};
+
+const show = ({ id }: ShowParams) => {
+  const Scene = HOME_PLACE_SCENES[id];
+  return render(
+    <ToastProvider>
+      <Scene />
+    </ToastProvider>,
+  );
+};
+
+const says = (sentence: string): Promise<void> =>
+  waitFor(
+    () =>
+      expect(document.querySelector('[data-page-sentence]')?.textContent).toBe(`Home. ${sentence}`),
+    WAIT,
+  );
 
 beforeAll(async () => {
   installFakeResizeObserver();
@@ -52,83 +71,39 @@ afterEach(async () => {
   ]);
 });
 
-describe('the Home place scenes', () => {
-  it.each(Object.entries(HOME_PLACE_SCENES).filter(([id]) => id.startsWith('home-place')))(
-    'shows Home with no rail door in %s, with its page guide button and no usage or spend card',
-    async (_id, Scene) => {
-      render(
-        <ToastProvider>
-          <Scene />
-        </ToastProvider>,
-      );
+const restOf = (): string => document.querySelector('[data-home-rest]')?.textContent ?? '';
 
-      await screen.findByRole('heading', { name: 'Home' }, WAIT);
+const openDoor = async (name: string): Promise<void> => {
+  fireEvent.click(await screen.findByRole('button', { name }, WAIT));
+};
 
-      expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
-      await waitFor(() =>
-        expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
-      );
-      expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
-      await screen.findByRole('button', { name: 'Connect a calendar' }, WAIT);
-      expect(document.querySelector('[data-home-widget="branchesToClean"]')).not.toBeNull();
-      expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
-      screen.getByRole('button', { name: 'Help' });
-      expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
-      expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
-    },
-  );
+describe('the Home scenes', () => {
+  it('shows a full day in two sentences, with a list behind each word', async () => {
+    show({ id: 'home-full' });
 
-  it('shows the Next meetings card with the next meeting when a calendar is connected', async () => {
-    render(
-      <ToastProvider>
-        <HOME_NEXT_UP />
-      </ToastProvider>,
-    );
-
-    const card = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-home-widget="nextUp"]');
-      expect(found?.textContent).toContain('Northwind sync: payments-api rollout');
-      return found;
-    }, WAIT);
-    expect(card?.textContent).toContain('Next meetings');
+    await says('Two things wait for you.');
+    await waitFor(() => expect(restOf()).toContain('Two sessions are at work.'), WAIT);
+    screen.getByRole('button', { name: 'Help' });
+    await openDoor('at work');
     expect(
-      within(card ?? document.body).getAllByRole('button', { name: /^Join call for / }).length,
-    ).toBeGreaterThan(0);
+      within(screen.getByRole('list', { name: 'At work' })).getAllByRole('listitem'),
+    ).toHaveLength(2);
+    await openDoor('stopped');
+    expect(screen.queryByRole('list', { name: 'At work' })).toBeNull();
+    expect(screen.getByRole('list', { name: 'What happened' }).textContent).toContain(
+      'Weekly dependency sweep',
+    );
   });
 
-  it('counts what needs you once: the hero, the badge and the rows agree', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-
-    await waitFor(() =>
-      expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
-    );
-    const card = document.querySelector('[data-home-widget="needsYou"]') ?? document.body;
-    const rows = card.querySelectorAll('li').length;
-    const finish = document.querySelector('[data-home-widget="sessionsToFinish"]');
-
-    expect(card.querySelector('[data-count-badge]')?.textContent).toBe(String(rows));
-    expect(finish?.textContent).toContain(`${rows} need you`);
-  });
-
-  it('puts every session in the same bucket as the Board', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-    await waitFor(() =>
-      expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
-    );
-    const legend =
-      document.querySelector('[data-home-widget="sessionsToFinish"]')?.textContent ?? '';
-    const home = (word: string): number =>
-      Number(new RegExp(`(\\d+) ${word}`).exec(legend)?.[1] ?? 0);
+  it('counts what waits the same as the Board, and sends the rest of a long list there', async () => {
+    show({ id: 'home-crowd' });
+    await says('Nine things wait for you.');
+    expect(restOf()).toContain('Six sessions are at work.');
+    screen.getByRole('button', { name: '1 of 9, show all requests' });
+    await openDoor('wait for you');
+    expect(
+      within(screen.getByRole('list', { name: 'What waits for you' })).getAllByRole('listitem'),
+    ).toHaveLength(9);
     cleanup();
 
     render(
@@ -136,47 +111,83 @@ describe('the Home place scenes', () => {
         <WorkspaceBoard workspaceId={WORKSPACE_ID} />
       </ToastProvider>,
     );
-    await waitFor(() => expect(document.querySelector('[data-lane="running"]')).not.toBeNull());
-    const lane = (key: string): number =>
-      document.querySelectorAll(`[data-lane="${key}"] [data-select-id]`).length;
 
-    expect(home('running')).toBe(lane('running'));
-    expect(home('in review')).toBe(lane('review'));
-    expect(home('open')).toBe(lane('building'));
-    expect(home('need you')).toBe(document.querySelectorAll('[data-needs-you-card]').length);
+    await waitFor(
+      () => expect(document.querySelectorAll('[data-needs-you-card]')).toHaveLength(9),
+      WAIT,
+    );
+    expect(document.querySelectorAll('[data-lane="running"] [data-select-id]')).toHaveLength(6);
   });
 
-  it('draws a busy Home from its saved layout, with the rest under Hidden and a handle on each card', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
+  it('shows the longest question whole, with seven numbered answers and the box', async () => {
+    show({ id: 'home-life' });
 
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Customize' }, WAIT));
-    await screen.findByRole('button', { name: 'Show long running' }, WAIT);
-    screen.getByRole('button', { name: 'Show spend' });
-    const cells = document.querySelectorAll('[data-home-cell]');
-    expect(cells.length).toBeGreaterThanOrEqual(4);
-    expect(document.querySelectorAll('[data-widget-grip]')).toHaveLength(cells.length);
-    expect(document.querySelectorAll('[data-widget-resize]').length).toBeGreaterThan(0);
+    await says('Seven things wait for you.');
+    const [asked] = LIFE_QUESTIONS;
+    const card = await screen.findByRole('group', { name: asked?.text ?? '' }, WAIT);
+    within(card).getByText(asked?.text ?? '');
+    for (const answer of asked?.answers ?? []) {
+      expect(card.textContent).toContain(answer);
+    }
+    expect(card.querySelectorAll('[data-answer]')).toHaveLength(7);
+    within(card).getByRole('textbox', { name: 'Your own answer' });
   });
 
-  it('opens the name menu on the busy Home with Home and Impact doors and no Workflows row', async () => {
-    const Scene = HOME_PLACE_SCENES['home-busy'];
+  it('never puts the text of a request, a session or a meeting in its sentences', async () => {
+    show({ id: 'home-life' });
 
-    render(
-      <ToastProvider>
-        <Scene />
-      </ToastProvider>,
-    );
+    await says('Seven things wait for you.');
+    await waitFor(() => expect(restOf()).toMatch(/meeting now|free until/), WAIT);
+    expect(restOf().length).toBeLessThan(220);
+  });
 
+  it('turns a quiet day into the start of the next thing', async () => {
+    show({ id: 'home-quiet' });
+
+    await says('Nothing needs you now.');
+    screen.getByRole('region', { name: 'Start the next thing' });
+  });
+
+  it('asks one question on the first day, and tells nothing else', async () => {
+    show({ id: 'home-first' });
+
+    await says('Nothing runs yet. What should get done first?');
+    expect(document.querySelector('[data-home-rest]')).toBeNull();
+  });
+
+  it('says when an agent can work again, and keeps what waits open', async () => {
+    show({ id: 'home-limit' });
+
+    await says('Two things wait for you.');
+    expect(restOf()).toMatch(/^No agent can work until /);
+    await openDoor('No agent can work');
+    expect(
+      within(screen.getByRole('list', { name: 'When each account is back' })).getAllByRole(
+        'listitem',
+      ),
+    ).toHaveLength(5);
+    expect(document.querySelector('[data-session-need="question"]')).not.toBeNull();
+  });
+
+  it('says nothing of the day without a calendar', async () => {
+    show({ id: 'home-no-calendar' });
+
+    await says('Two things wait for you.');
+    await waitFor(() => expect(restOf()).toContain('stopped'), WAIT);
+    expect(restOf()).not.toMatch(/meeting|free until/);
+  });
+
+  it('lights the row of Home, and opens the name menu with workspaces only', async () => {
+    show({ id: 'home-full' });
+
+    const row = await screen.findByRole('button', { name: 'Home' }, WAIT);
+    expect(row.getAttribute('aria-current')).toBe('page');
     fireEvent.click(await screen.findByRole('button', { name: /Switch workspace/ }, WAIT));
-    await screen.findByLabelText('Open Workspace', undefined, WAIT);
-    screen.getByTestId('workspace-door-home');
-    screen.getByTestId('workspace-door-impact');
-    expect(screen.queryByTestId('workspace-door-workflows')).toBeNull();
+    const dialog = await screen.findByRole('dialog', { name: 'Switch or open a workspace' }, WAIT);
+    const names = within(dialog)
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+    expect(names.slice(-2)).toEqual(['New workspace', 'Workspace settings']);
+    expect(within(dialog).queryByRole('button', { name: /^(Home|Impact|Workflows)$/ })).toBeNull();
   });
 });

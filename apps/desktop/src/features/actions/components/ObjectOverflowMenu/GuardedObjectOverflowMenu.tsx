@@ -13,13 +13,11 @@ export const GuardedObjectOverflowMenu = (props: ObjectOverflowMenuProps) => {
     anchorKey = null,
     viewing = null,
     omit = NO_OMISSIONS,
-    only = null,
-    onlyOf,
     minEntries = DEFAULT_MIN_DRAWN_ENTRIES,
   } = props;
   const env = useActionEnv({ origin: 'overflow', anchorKey, viewing });
   const { actions, run } = useObjectActions({ target, env });
-  const visible = visibleActionsOf({ actions, omit, only, relabel: null, onlyOf });
+  const visible = visibleActionsOf({ actions, omit, relabel: null });
   const drawn = toMenuEntries({ actions: visible, env, run, pool: actions }).filter(
     (entry) => entry.kind === 'item',
   );

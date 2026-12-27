@@ -104,13 +104,10 @@ export {
   deleteIntegrationBindingsForProvider,
 } from './queries/integration-binding';
 export * from './queries/integration-credential';
-export {
-  upsertSessionExternalTask,
-  listExternalTasksForWorkspace,
-  deleteSessionExternalTask,
-} from './queries/session-external-task';
+export * from './queries/session-external-task';
 export {
   insertSession,
+  isSessionDeleted,
   updateSessionState,
   updateSessionPermissionMode,
   updateSessionAutoRun,
@@ -176,10 +173,11 @@ export {
 export {
   insertTurnEvent,
   insertTurnEventsBatch,
+  insertLiveTurnEvents,
   countUserTextEvents,
   readFirstUserText,
   findUndecidedPermissionAsk,
-  listTurnEventsForAgent,
+  listLatestTurnEventsForAgent,
   listTurnEventEntriesForAgent,
   listTurnEventsForSession,
   listAgentRunIdsForSession,
@@ -195,6 +193,7 @@ export {
   insertContextSlotHistory,
   listContextSlotHistory,
   countContextSlotHistoryForSession,
+  lastContextUpdateAt,
 } from './queries/context-slot';
 export {
   insertFileVersion,
@@ -364,21 +363,12 @@ export {
   setWorktreeLedgerSize,
   type OrphanLedgerInput,
 } from './queries/worktree-ledger';
-export {
-  listStorageMounts,
-  listStorageSessionRefs,
-  type StorageMountRow,
-  type StorageSessionRef,
-} from './queries/storage-folders';
-export {
-  listOrphanArtifacts,
-  markArtifactOpened,
-  setArtifactKeep,
-  purgeOrphanArtifact,
-  type OrphanArtifactRow,
-} from './queries/artifact-orphan';
+export * from './queries/storage-folders';
+export * from './queries/artifact-orphan';
+export * from './queries/session-branch-mark';
 export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
+export { listWorkspaceTrace, type WorkspaceTraceEntry } from './queries/workspace-trace';
 export {
   listProviderCredentials,
   insertProviderCredential,
@@ -459,7 +449,6 @@ export {
   type DurationByKind,
   type FlowHealth,
   type CacheEfficiencyEntry,
-  type ContextGrowthPoint,
   type TurnBucket,
   type NudgeOutcomeCount,
 } from './queries/impact';
@@ -511,13 +500,7 @@ export {
   type ArtifactRevisionPinnedNode,
   type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
-export {
-  putArtifactProvenance,
-  getArtifactProvenance,
-  updateArtifactRun,
-  type PutArtifactProvenanceInput,
-  type UpdateArtifactRunInput,
-} from './queries/artifact-provenance';
+export * from './queries/artifact-provenance';
 export {
   listPlansForSession,
   upsertPlan,
@@ -581,7 +564,7 @@ export {
   repairLaggingResolveQueueItems,
 } from './queries/resolve-draft-current';
 export { hasResolveImport, commitResolveImport } from './queries/resolve-import';
-export { discardResolveFix, restoreResolveFix } from './queries/resolve-discard';
+export { discardResolveFix, restoreResolveFix, undoResolveFix } from './queries/resolve-discard';
 export {
   insertResolveCandidate,
   insertResolveCandidateItem,

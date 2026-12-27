@@ -74,7 +74,7 @@ const openMenu = async (): Promise<void> => {
   await screen.findByRole('menu', { name: 'More actions' });
 };
 
-describe('the Goodboy more actions menu', () => {
+describe('the Fido more actions menu', () => {
   it('starts a new topic from the saved thread and keeps the old one as a row', async () => {
     const seeded = threadOf({ minutesAgo: 2 });
     await saveVoiceThread({ db: storySqlite(), id: seeded.id, change: () => seeded });

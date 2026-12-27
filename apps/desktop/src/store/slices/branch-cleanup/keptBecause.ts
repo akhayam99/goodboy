@@ -1,5 +1,7 @@
 import type { BranchMergeState } from '../../../features/worktree/worktree';
 import type { BranchCleanupError } from '../../../features/worktree/branchCleanup';
+import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
+import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { pluralize } from '../../../shared/utils/pluralize';
 
 type MergeParams = {
@@ -59,17 +61,29 @@ const DIRTY_REASONS: ReadonlyArray<string> = [
 type FolderParams = {
   readonly branch: string;
   readonly reason: string | null;
+  readonly ignoredFiles?: string | null;
 };
 
 const hasDirtyReason = ({ reason }: { readonly reason: string }): boolean =>
   DIRTY_REASONS.some((dirty) => reason.includes(dirty));
 
-export const keptBecauseFolder = ({ branch, reason }: FolderParams): string => {
+export const keptBecauseFolder = ({
+  branch,
+  reason,
+  ignoredFiles = null,
+}: FolderParams): string => {
   if (reason === null) {
     return `Kept ${branch}: its folder couldn't be removed.`;
   }
   if (hasDirtyReason({ reason })) {
     return `Kept ${branch}: its worktree has uncommitted changes. Remove the worktree first.`;
+  }
+  if (reason.includes(IGNORED_FILES_REASON)) {
+    const files = ignoredFiles === null ? '' : `, ${ignoredFiles}`;
+    return `Kept ${branch}: its worktree has files git ignores that exist only there${files}. Copy them out or remove the worktree first.`;
+  }
+  if (reason.includes(COMMITS_ON_NO_BRANCH_REASON)) {
+    return `Kept ${branch}: its worktree has commits on no branch. Make a branch of them first.`;
   }
   return `Kept ${branch}: ${reason}`;
 };

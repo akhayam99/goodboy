@@ -9,7 +9,7 @@ export const WORK_SURFACES = [
     widths: [1440],
     ready: '[data-meeting-transcript]',
   },
-  { scene: 'your-list-pen', kind: 'pen', widths: [1280, 1440], ready: '[data-capture-popover]' },
+  { scene: 'notes', kind: 'pen', widths: [1280, 1440], ready: '[data-notes-list]' },
   { scene: 'calendar-week-1440', kind: 'week', widths: [1440], ready: '[data-week-block]' },
 ];
 
@@ -61,7 +61,7 @@ export const workSurfaceProbe = async (kind) => {
     };
   }
   if (kind === 'pen') {
-    const popover = document.querySelector('[data-capture-popover]');
+    const popover = document.querySelector('[data-notes-list]');
     const surface = popover?.closest('[role="dialog"]') ?? popover;
     if (popover === null || popover === undefined || surface === null || surface === undefined) {
       return null;

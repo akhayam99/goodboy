@@ -5,6 +5,9 @@ import { registerActionRetry, type ActionRetry } from './actionRetries';
 import { ERROR_CLAUSE_TEXT, type ErrorRecovery } from './errorRecovery';
 import { isErrorRepeatAllowed } from './errorRepeatLimit';
 import { notificationKeyOf } from './notificationKeyOf';
+import { stopFolderWriter } from '../folder-writes/stopFolderWriter';
+import { stopWriterLabel } from '../folder-writes/stopWriterLabel';
+import { writerInError } from '../folder-writes/writerInError';
 import type { GetFn } from './types';
 
 const REPORT_ERROR_BODY_LIMIT = 600;
@@ -22,6 +25,7 @@ export type ReportErrorParams = {
   stays?: string;
   isRepeating?: boolean;
   isRead?: boolean;
+  onStored?: () => void;
 };
 
 type TruncateParams = {
@@ -54,12 +58,13 @@ export const reportError = ({ get }: FactoryParams) => {
     error,
     severity = 'error',
     recovery,
-    retry,
-    retryLabel,
+    retry: ownRetry,
+    retryLabel: ownLabel,
     stays,
     coalesceKey,
     isRepeating,
     isRead,
+    onStored,
     ...target
   }: ReportErrorParams) => {
     if (
@@ -70,6 +75,9 @@ export const reportError = ({ get }: FactoryParams) => {
     ) {
       return;
     }
+    const writer = ownRetry === undefined ? writerInError({ error }) : null;
+    const retry = writer === null ? ownRetry : () => stopFolderWriter({ get, writer });
+    const retryLabel = writer === null ? ownLabel : stopWriterLabel({ writer });
     const key =
       coalesceKey ??
       (retry === undefined
@@ -95,6 +103,7 @@ export const reportError = ({ get }: FactoryParams) => {
       ...(action !== undefined && { action }),
       ...(key === undefined ? {} : { coalesceKey: key }),
       ...(isRead === undefined ? {} : { isRead }),
+      ...(onStored === undefined ? {} : { onStored }),
       ...target,
     });
   };

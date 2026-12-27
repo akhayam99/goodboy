@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { PULL_REQUEST_NOUNS } from '@goodboy/core/review-source';
 import type {
   PullRequestHost,
@@ -11,6 +12,7 @@ import {
   sessionPullRequestOf,
 } from '../../../../store/slices/review-source/sessionPullRequestOf';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
+import { removedMountOf } from './removedMountOf';
 import { resolveDiffMount } from '../../../session/resolveDiffMount';
 
 type Params = {
@@ -49,8 +51,14 @@ export const useBranchIdentity = ({ sessionId }: Params): BranchIdentity => {
   const fallbackPath = useAppStore(
     (s) => resolveSessionRepo({ state: s, sessionId })?.worktreePath ?? null,
   );
-  const mountPath = resolveDiffMount({ mounts, requestedPath, fallbackPath });
-  const mount = mounts.find((candidate) => candidate.worktreePath === mountPath) ?? null;
+  const views = useAppStore((s) => s.sessionMounts?.[sessionId] ?? EMPTY_ARRAY);
+  const removed = useMemo(
+    () => removedMountOf({ mounts, views, requestedPath }),
+    [mounts, requestedPath, views],
+  );
+  const mountPath =
+    removed === null ? resolveDiffMount({ mounts, requestedPath, fallbackPath }) : null;
+  const mount = removed ?? mounts.find((candidate) => candidate.worktreePath === mountPath) ?? null;
   const mountId = mount?.mountId ?? null;
   const pr = useAppStore((s) => sessionPullRequestOf({ state: s, sessionId, mountId }));
   const host = useAppStore((s) => sessionPullRequestHostOf({ state: s, sessionId, mountId }));

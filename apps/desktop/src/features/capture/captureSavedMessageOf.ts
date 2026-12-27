@@ -1,9 +1,11 @@
 import type { ReminderEntry } from '@goodboy/types';
 import { captureWhenOf } from './captureWhenOf';
+import { repeatInSentenceOf } from './repeat/repeatInSentenceOf';
 
 type Params = {
   readonly entry: ReminderEntry;
   readonly now: number;
+  readonly isCutShort?: boolean;
 };
 
 export type CaptureSavedMessage = Readonly<{
@@ -11,24 +13,24 @@ export type CaptureSavedMessage = Readonly<{
   message: string;
 }>;
 
-const savedTitleOf = ({ entry, now }: Params): string => {
-  switch (entry.kind) {
-    case 'todo':
-      return 'Saved as a todo';
-    case 'note':
-      return 'Saved as a note';
-    case 'reminder':
-      return entry.dueAt === null
-        ? 'Saved as a reminder'
-        : `Saved as a reminder for ${captureWhenOf({ at: entry.dueAt, now })}`;
-    default: {
-      const unreachable: never = entry.kind;
-      return unreachable;
-    }
-  }
-};
+const CUT_SHORT = 'Saved without the last words';
 
-export const captureSavedMessageOf = ({ entry, now }: Params): CaptureSavedMessage => ({
-  title: savedTitleOf({ entry, now }),
-  message: entry.text,
-});
+export const captureSavedMessageOf = ({
+  entry,
+  now,
+  isCutShort = false,
+}: Params): CaptureSavedMessage => {
+  const { dueAt, repeatRule, text } = entry;
+  if (dueAt === null && isCutShort) {
+    return { title: CUT_SHORT, message: text };
+  }
+  if (dueAt === null) {
+    return { title: 'Saved in Notes', message: text };
+  }
+  const when = captureWhenOf({ at: dueAt, now, isInSentence: true });
+  const repeat = repeatRule === null ? '' : `, then ${repeatInSentenceOf({ value: repeatRule })}`;
+  const reminds = `Reminds you ${when}${repeat}`;
+  return isCutShort
+    ? { title: CUT_SHORT, message: `${reminds}. ${text}` }
+    : { title: reminds, message: text };
+};

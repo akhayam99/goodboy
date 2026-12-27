@@ -1,8 +1,9 @@
 import { READ_FAILED } from '../../../../../store/slices/notifications/errorRecovery';
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import type { SessionExternalTaskProvider, SessionId, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
-import { launchSpecFor } from '../../../../inbox/launchSpecFor';
+import type { InboxRecord } from '../../../../inbox/types';
+import { launchSpecFor, type LaunchExternalTask } from '../../../../inbox/launchSpecFor';
 import { useInboxRecords } from '../../../../inbox/useInboxRecords';
 import { useWorkspaceIssueLookup } from '../../../../integrations/hooks/useWorkspaceIssueLookup';
 import { primaryProjectRoot } from '../../../../workspace/primaryProjectRoot';
@@ -15,7 +16,12 @@ type Params = {
   readonly query: string;
 };
 
-type Result = {
+type RecordParams = {
+  readonly task: LaunchExternalTask;
+};
+
+export type LinkWorkItems = {
+  readonly recordOf: (params: RecordParams) => InboxRecord | null;
   readonly items: ReadonlyArray<LinkWorkItem>;
   readonly lookedUp: ReadonlyArray<LinkWorkItem>;
   readonly linkedKeys: LinkedKeys;
@@ -24,7 +30,7 @@ type Result = {
   readonly isLoading: boolean;
 };
 
-export const useLinkWorkItems = ({ sessionId, workspaceId, query }: Params): Result => {
+export const useLinkWorkItems = ({ sessionId, workspaceId, query }: Params): LinkWorkItems => {
   const rootPath = useAppStore((state) =>
     primaryProjectRoot({ projects: state.projects, workspaceId }),
   );
@@ -65,6 +71,21 @@ export const useLinkWorkItems = ({ sessionId, workspaceId, query }: Params): Res
     [inbox.records],
   );
 
+  const recordByKey = useMemo(
+    () =>
+      new Map(
+        inbox.records.flatMap((record): ReadonlyArray<readonly [string, InboxRecord]> => {
+          const spec = launchSpecFor({ record });
+          return spec === null ? [] : [[taskKey({ task: spec.externalTask }), record]];
+        }),
+      ),
+    [inbox.records],
+  );
+  const recordOf = useCallback(
+    ({ task }: RecordParams) => recordByKey.get(taskKey({ task })) ?? null,
+    [recordByKey],
+  );
+
   const lookedUp = useMemo(
     () =>
       (lookup.settled?.hits ?? []).map((hit): LinkWorkItem => {
@@ -90,6 +111,7 @@ export const useLinkWorkItems = ({ sessionId, workspaceId, query }: Params): Res
   const starredKeys = useMemo(() => new Set(starred.map((issue) => starKey(issue))), [starred]);
 
   return {
+    recordOf,
     items,
     lookedUp,
     linkedKeys,

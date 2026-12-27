@@ -136,9 +136,37 @@ describe('the level chip on the Lead', () => {
 
     await waitFor(() => menu().getByText(LEVEL_COPY[3].help));
     menu().getByText(
-      'This goal reaches a pull request. It merges only when the goal or the workflow says so.',
+      'This goal reaches a pull request. If the goal or the workflow asks for a merge, the run asks you first.',
     );
     expect(menu().queryByRole('checkbox')).toBeNull();
+  });
+
+  it('makes the level of this session the default of the workspace', async () => {
+    useAppStore.setState((state) => ({
+      workspaceValues: {
+        ...state.workspaceValues,
+        [workspace.id]: {
+          'auto.level': JSON.stringify({ defaultLevel: 3, sessions: { [session.id]: 2 } }),
+        },
+      },
+    }));
+    render(<Harness />);
+    openMenu();
+
+    await act(async () => {
+      fireEvent.click(
+        menu().getByRole('button', { name: 'Make level 2 the default in Harborline' }),
+      );
+    });
+
+    expect(stopsWrites).toHaveBeenCalledWith({ workspaceId: workspace.id, level: 2 });
+  });
+
+  it('offers no default while the session follows the workspace', () => {
+    render(<Harness />);
+    openMenu();
+
+    expect(menu().queryByRole('button', { name: /the default in/ })).toBeNull();
   });
 
   it('lists what the update changed once, and hides the note on request', async () => {

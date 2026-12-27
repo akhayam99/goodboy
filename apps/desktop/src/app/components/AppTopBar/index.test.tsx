@@ -85,6 +85,8 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       navigation: {},
       currentSessionId: null,
       appStudio: null,
+      notesPanel: { isOpen: false, entryId: null },
+      captureEntries: [],
       sessionDrafts: {},
       settings: {} as Record<string, string>,
       saveSetting: vi.fn(async () => undefined),
@@ -209,7 +211,7 @@ describe('AppTopBar', () => {
     const center = zoneOf({ container, name: 'center' });
     const nav = center.querySelector('[data-nav-cluster]') as HTMLElement;
     const search = screen.getByRole('button', { name: /^Search/ });
-    const pen = screen.getByRole('button', { name: /^Jot a todo/ });
+    const pen = screen.getByRole('button', { name: /^Notes/ });
     const end = zoneOf({ container, name: 'end' });
     const bell = screen.getByTestId('notification-center');
     const after = Node.DOCUMENT_POSITION_FOLLOWING;
@@ -307,16 +309,19 @@ describe('AppTopBar', () => {
     expect(center.textContent).toContain('Search or run');
   });
 
-  it('keeps preferences out of the bar: the bell alone stands after the status chips', () => {
+  it('puts the theme switch, the glass switch and the bell after the status chips', () => {
     const { container } = renderBar();
     const right = zoneOf({ container, name: 'end' });
+    const theme = screen.getByRole('button', { name: /^Switch to (light|dark) theme$/ });
+    const glass = screen.getByRole('button', { name: /^Turn glass (on|off)$/ });
     const bell = screen.getByTestId('notification-center');
     const controls = right.lastElementChild;
 
     expect(right.firstElementChild?.getAttribute('data-top-bar-group')).toBe('status');
     expect(controls?.getAttribute('data-top-bar-group')).toBe('controls');
-    expect(Array.from(controls?.children ?? [])).toEqual([bell]);
-    expect(screen.queryByRole('button', { name: /theme|translucent|solid|glass/i })).toBeNull();
+    expect(controls?.children[0]?.contains(theme)).toBe(true);
+    expect(controls?.children[1]?.contains(glass)).toBe(true);
+    expect(controls?.lastElementChild).toBe(bell);
   });
 
   it('keeps needs you out of the Now chip, which counts only what runs', () => {

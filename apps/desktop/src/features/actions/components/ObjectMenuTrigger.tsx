@@ -3,7 +3,7 @@ import { useObjectMenuTrigger } from '../useObjectMenuTrigger';
 import type { ObjectMenuTrigger as MenuTrigger, ObjectTarget } from '../types';
 
 type Props = {
-  readonly target: ObjectTarget;
+  readonly target: ObjectTarget | null;
   readonly anchorKey: string;
   readonly children: (menu: MenuTrigger) => ReactNode;
 };

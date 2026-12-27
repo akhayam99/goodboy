@@ -16,6 +16,36 @@ precedence over the global handler for the same chord while its surface is
 mounted, and unregistering it restores global handling. Undo and Redo yield
 while a text field, editable surface or terminal owns input.
 
+## Who hears the numbers and Enter
+
+At any moment one thing hears 1 to 9 and Enter, and `keyOwnerOf`
+(`shared/keyboard/keyOwnerOf.ts`) says which, in this order:
+
+1. An open overlay: a popover, a menu, a dialog, or the notes panel from the
+   press on, before its code is loaded. A card behind it is deaf. A card inside
+   the top one hears.
+2. Fido, while it waits for a pick or a yes (`isFidoAsking`). Enter confirms from
+   anywhere on the page, a marked choice of another card included. A text field
+   keeps its keys, and a focused button is pressed by its own Enter.
+3. The card in view: a question, a request to allow or a Lead's plan, on Home, on
+   the Overview and in the chat.
+
+A card asks `hearsKeys` with its own element before it reads a key. The decision
+desk does it for every card on it. Under an overlay Home also takes no focus, and
+`homeDeck.card` gives no card, so an answer said to Fido can't reach the agent
+behind it.
+
+When the last overlay closes, the card on Home hears the numbers without taking
+the focus, so Esc still gives it back to the button that opened the panel. It
+hears them 800 ms after the close, from that button or with the focus on nothing
+(`useKeysGivenBack`). Enter on the button presses the button. A text field, another
+control, Tab or a click ends it.
+
+A card of the app that arrives by itself (an update) and a list in
+Fido's chat are not overlays here (`topOverlayOf`).
+`one-thing-hears-the-numbers.test.ts` fails on a file that reads a number key, or a
+card of a request that reads Enter, and doesn't ask.
+
 ## Close and focus keys
 
 ⌘W (Close or go back) closes one level and never quits the app (⌘Q quits). On macOS the
@@ -44,17 +74,14 @@ grid's panels and back to the page (`stepPanelFocus`). On macOS the
 File menu item Close the panel owns the chord, so the press reaches the app
 even when a terminal or a web page has the keyboard.
 
-## New in place
+## One new
 
-A key means the new thing of the place you are in. ⌘N is a new session
-(`session.new`), except on the Chat page (`chat.newHere`, a new chat), on the
-Terminal panel (`terminal.newHere`, the New
-terminal in picker: type to filter, arrows, Enter opens a tab, Esc closes; ⌘T
-adds a tab in place with no picker), on the session Overview
-(`overview.newHere`, the New menu of runs, agents and write-ups), inside the
-Ask pane (`ask.reset`, New question) and on Workspaces (`home.newWorkspace`, New workspace). Each contextual entry carries a `scope`, so the
+⌘N is a new session (`session.new`) wherever you are, and a new workspace
+(`home.newWorkspace`) on the first page, where none is open. A new chat has ⇧⌘N,
+a terminal tab ⌘T. New in this session and New question are buttons with no key.
+Each contextual entry carries a `scope`, so the
 registry binds a chord once per place, and a contextual handler that declines
-(focus outside the Ask pane) hands the chord back to the global one. A
+hands the chord back to the global one. A
 waiting voice card (`voiceCard` scope) asks before every other scoped entry,
 so Enter confirms the voice step and never runs the row under it. ⌘K is
 the way to go anywhere: every global new and go-to is an entry in Search or run, and the

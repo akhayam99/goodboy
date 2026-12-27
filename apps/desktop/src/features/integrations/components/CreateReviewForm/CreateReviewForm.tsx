@@ -2,15 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ArrowUpToLine } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, InlineConfirm, Tooltip, formatError } from '@goodboy/ui';
-import type { MountId, SessionExternalTask, SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { useResolution } from '../../../providers/hooks/useResolution';
 import { taskModelAgentSpawnConfig } from '../../../session/taskModelAgentSpawnConfig';
 import type { AgentSpawnConfigValue } from '../../../session/agentSpawnConfigValue';
 import { useWorktreeStatuses } from '../../../session/hooks/useWorktreeStatuses';
-import {
-  closingIssueReferences,
-  type ClosingIssueReference,
-} from '../../github/closingIssueReferences';
+import type { ClosingIssueReference } from '../../github/closingIssueReferences';
 import type { LocalBranchInfo } from '../../../worktree/worktree';
 import { useToast } from '../../../../shared/components/Toast';
 import { branchPushFactsOf } from '../../../../shared/lib/branchPushState';
@@ -27,12 +24,15 @@ import { SCRIBE_WRITING_REASON } from '../../../../store/slices/scribe/scribeWri
 import { useSessionRepo } from '../../../../store/slices/worktrees/useSessionRepo';
 import type { PushFixFollowUp } from '../../../../store/slices/history/types';
 import { CreateNotices } from './CreateNotices';
+import { NewerBaseLine } from '../../../history/NewerBaseLine';
+import { createLabelOf } from './createLabelOf';
 import { openedSentenceOf } from './openedSentenceOf';
 import { requestReviewersOrWarn } from './requestReviewersOrWarn';
 import { ReviewSettings } from './ReviewSettings';
 import { ReviewTextCard } from './ReviewTextCard';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { ScribeBar } from './ScribeBar';
+import { useClosingReferences } from './useClosingReferences';
 import { useCreateReviewBases } from './useCreateReviewBases';
 import { useScribeJob } from './useScribeJob';
 import type {
@@ -80,8 +80,6 @@ type TextSnapshot = {
 };
 
 const IDLE: Phase = { kind: 'idle' };
-
-const NO_TASKS: ReadonlyArray<SessionExternalTask> = [];
 
 export const CreateReviewForm = ({
   sessionId,
@@ -156,14 +154,7 @@ export const CreateReviewForm = ({
     [bases.branches, loadBases],
   );
 
-  const linkedTasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
-  const references = useMemo(
-    () =>
-      closingIssueReferences({ tasks: linkedTasks, branch, body }).filter(
-        (reference) => !dismissed.includes(reference.number),
-      ),
-    [body, branch, dismissed, linkedTasks],
-  );
+  const references = useClosingReferences({ sessionId, repo, body, dismissed });
 
   const statusTargets = useMemo(
     () => (repo === null ? [] : [{ worktreePath: repo.worktreePath }]),
@@ -341,20 +332,19 @@ export const CreateReviewForm = ({
     }
   };
 
-  const isDraftRequested = canSetDraft && isDraft;
-  const draft = { title, body, base, isDraft: isDraftRequested };
+  const draft = { title, body, base, isDraft: canSetDraft && isDraft };
 
   const onReferenceRemove = (reference: ClosingIssueReference) =>
     setDismissed((current) => [...current, reference.number]);
 
-  const draftLabel = canSetDraft && isDraft ? nouns.createDraft : nouns.create;
-  const lowerDraftLabel = `${draftLabel.charAt(0).toLowerCase()}${draftLabel.slice(1)}`;
-  const createLabel = canForce
-    ? `Force push and ${lowerDraftLabel}`
-    : hasPushStep && unpushed > 0
-      ? `Push and ${lowerDraftLabel}`
-      : draftLabel;
+  const draftLabel = draft.isDraft ? nouns.createDraft : nouns.create;
+  const isPushing = canForce || (hasPushStep && unpushed > 0);
+  const createLabel = createLabelOf({ label: draftLabel, isPushing });
+  const shouldAsk = canForce && (onlyOnline === null || onlyOnline.length > 0);
   const forceConfirm = forcePushConfirm({ onlyOnline });
+  const forcePush = canForce
+    ? { confirmedOnlyOnline: onlyOnline?.map((commit) => commit.sha) ?? null }
+    : null;
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-section md:grid-cols-[minmax(0,1fr)_296px]">
@@ -405,6 +395,7 @@ export const CreateReviewForm = ({
           </p>
         )}
         <div data-slot="create-actions" className="flex items-center justify-end gap-2">
+          <NewerBaseLine worktreePath={repo?.worktreePath ?? ''} base={base} status={status} />
           {hasText && (
             <Button
               {...actionButtonLookOf({ verb: 'discard', variant: 'ghost' })}
@@ -423,14 +414,14 @@ export const CreateReviewForm = ({
               disabled={isWriting || title.trim().length === 0}
               isBusy={isCreating}
               onClick={() =>
-                canForce ? setIsConfirmingForce(true) : void onCreate({ forcePush: null })
+                shouldAsk ? setIsConfirmingForce(true) : void onCreate({ forcePush })
               }
             >
               {createLabel}
             </Button>
           </Tooltip>
         </div>
-        {isConfirmingForce && canForce && (
+        {isConfirmingForce && shouldAsk && (
           <InlineConfirm
             role="danger"
             icon={<ArrowUpToLine size={ICON_SIZE.control} aria-hidden />}
@@ -448,9 +439,7 @@ export const CreateReviewForm = ({
               </div>
             }
             onConfirm={async () => {
-              await onCreate({
-                forcePush: { confirmedOnlyOnline: onlyOnline?.map((commit) => commit.sha) ?? null },
-              });
+              await onCreate({ forcePush });
             }}
             onCancel={() => setIsConfirmingForce(false)}
           />

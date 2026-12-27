@@ -21,12 +21,13 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import {
-  RULES_GROUPS,
+  RULES_SECTIONS,
   rulesSectionEntryOf,
   type RulesSection,
 } from '../../../../features/workspace/rulesSection';
-import { PROVIDER_LIMITS_COPY } from '../../../../features/budget/providerLimitsCopy';
-import { DEFAULT_MODE_COPY } from '../../../../features/permissions/defaultModeCopy';
+import { LEVEL_SETTING_COPY } from '../../../../features/workflows/levelSettingCopy';
+import { pickFromListbox } from '../../../../test/pickFromListbox';
+import { DEFAULT_MODE_COPY } from '../../../../shared/copy/defaultModeCopy';
 import { NAMES } from '../../../../shared/utils/names';
 import { WorkspacePageScene } from '../../MockScene/scenes/surfaces/workspace-page/WorkspacePageScene';
 
@@ -34,18 +35,20 @@ const WAIT = { timeout: 15_000 };
 
 const BANDS_OF: Readonly<Record<RulesSection, ReadonlyArray<string>>> = {
   'about-you': ['About you', NAMES.howAgentsAnswer],
-  guidance: ['Guidance', 'Projects'],
-  initiative: ['New runs', NAMES.pullRequestsAndMerging],
-  permissions: [DEFAULT_MODE_COPY.band, 'Rules', 'Recent decisions'],
-  spending: [NAMES.spendEachRun, PROVIDER_LIMITS_COPY.band],
-  trust: ['Repository agent config', 'Secrets in saved scripts'],
-  branches: ['Naming', 'After merge'],
-  'replies-and-commits': ['How replies read', 'After a reply', 'Commits'],
+  instructions: ['Instructions'],
+  initiative: [LEVEL_SETTING_COPY.band, 'Pull requests', NAMES.spend],
+  permissions: [
+    'Rules',
+    'Trusted repositories',
+    'Recent decisions',
+    'What each agent account can hold to',
+    'Secrets in saved scripts',
+  ],
+  branches: ['Branches'],
+  'review-replies': ['Review replies'],
 };
 
-const SECTIONS: ReadonlyArray<RulesSection> = RULES_GROUPS.flatMap((group) =>
-  group.sections.map((section): RulesSection => section.id),
-);
+const SECTIONS: ReadonlyArray<RulesSection> = RULES_SECTIONS.map(({ id }) => id);
 
 let useAppStore: StoryStore;
 
@@ -83,33 +86,37 @@ afterEach(() => {
 const hasBand = ({ name }: { readonly name: string }) =>
   screen.queryAllByRole('region', { name }).length > 0 ||
   screen.queryAllByRole('heading', { name }).length > 0 ||
-  screen.queryAllByRole('button', { name }).length > 0;
+  screen.queryAllByRole('button', { name: new RegExp(`^${name}`) }).length > 0;
 
 describe('the Rules tab', () => {
-  it('lists three groups and eight sections in a rail, with no selector at the top', async () => {
+  it('lists six sections in a rail, with no selector at the top', async () => {
     open({ section: 'initiative' });
 
     const rail = await screen.findByRole('navigation', { name: 'Rules sections' }, WAIT);
-    expect(
-      within(rail)
-        .getAllByRole('list')
-        .map((list) => list.getAttribute('aria-label')),
-    ).toEqual(['What agents know', 'What agents may do', 'What their work follows']);
     expect(
       within(rail)
         .getAllByRole('button')
         .map((button) => button.textContent),
     ).toEqual([
       'About you',
-      'Guidance',
+      'Instructions',
       'Initiative',
       'Permissions',
-      'Spend',
-      'Trust',
       'Branches',
-      'Replies and commits',
+      'Review replies',
     ]);
     expect(within(rail).queryByRole('combobox')).toBeNull();
+  });
+
+  it('moves along the rail with the arrow keys', async () => {
+    open({ section: 'initiative' });
+
+    const from = await screen.findByRole('button', { name: 'Initiative' }, WAIT);
+    from.focus();
+    fireEvent.keyDown(from, { key: 'ArrowDown' });
+    expect(document.activeElement?.textContent).toBe('Permissions');
+    fireEvent.keyDown(document.activeElement ?? from, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(from);
   });
 
   it.each(SECTIONS.map((section) => ({ section })))(
@@ -124,25 +131,26 @@ describe('the Rules tab', () => {
       }, WAIT);
       const entry = rulesSectionEntryOf({ section });
       screen.getByText(entry.question);
-      expect(screen.getByRole('button', { name: entry.label }).getAttribute('aria-current')).toBe(
-        'true',
-      );
+      const rail = screen.getByRole('navigation', { name: 'Rules sections' });
+      expect(
+        within(rail).getByRole('button', { name: entry.label }).getAttribute('aria-current'),
+      ).toBe('true');
     },
   );
 
   it('keeps the section in the address when the rail picks one', async () => {
     open({ section: 'initiative' });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Spend' }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: 'Branches' }, WAIT));
 
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'workspace',
       tab: 'rules',
-      section: 'spending',
+      section: 'branches',
     });
   });
 
-  it('shows Merge method only when Merging is Merge when green', async () => {
+  it('shows how to merge only when it merges by itself', async () => {
     useAppStore.setState({
       saveWorkspaceValue: async ({ workspaceId, key, value }) => {
         useAppStore.setState((state) => ({
@@ -157,16 +165,17 @@ describe('the Rules tab', () => {
     open({ section: 'initiative' });
 
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
-    fireEvent.click(await screen.findByText('Merge when green', undefined, WAIT));
+    await screen.findByRole('combobox', { name: 'Merge' }, WAIT);
+    await pickFromListbox({ list: 'Merge', option: 'When checks pass' });
 
     expect(await screen.findByRole('tablist', { name: 'Merge method' }, WAIT)).toBeDefined();
-    fireEvent.click(screen.getByText('Never merge'));
+    await pickFromListbox({ list: 'Merge', option: 'Never' });
 
     await waitFor(() => expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull());
   });
 
   it('keeps the old spend limit and says why when the save fails', async () => {
-    open({ section: 'spending' });
+    open({ section: 'initiative' });
     failSaves();
 
     const amount = await screen.findByLabelText<HTMLInputElement>(
@@ -184,15 +193,27 @@ describe('the Rules tab', () => {
     await waitFor(() => expect(amount.value).toBe(before));
   });
 
-  it('points Guidance at the Projects tab and sets nothing', async () => {
-    open({ section: 'guidance' });
+  it('opens an old address on the section that took its rows', async () => {
+    render(<WorkspacePageScene tab="rules" section="spending" />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Open Projects' }, WAIT));
+    const entry = await screen.findByRole('button', { name: 'Initiative' }, WAIT);
+    expect(entry.getAttribute('aria-current')).toBe('true');
+    screen.getByLabelText('Limit in dollars');
+  });
 
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'workspace',
-      tab: 'projects',
-      section: null,
-    });
+  it('copies and restores from the menu of the page', async () => {
+    open({ section: 'initiative' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'More for this workspace' }, WAIT));
+    fireEvent.click(
+      await screen.findByRole('menuitem', { name: 'Put every rule back to default' }),
+    );
+
+    await waitFor(() =>
+      expect(useAppStore.getState().appStudio).toMatchObject({
+        kind: 'workspace',
+        flow: 'restore',
+      }),
+    );
   });
 });

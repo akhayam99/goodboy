@@ -1,20 +1,10 @@
-import { useRef, useState } from 'react';
-import { Pencil, Trash2, Undo2 } from '@goodboy/ui/icons';
-import { Button, Chip, ClampedProse, cn, ICON_SIZE, Markdown, FOCUS_RING } from '@goodboy/ui';
+import { useRef, useState, type ReactNode } from 'react';
+import { History, Pencil, Trash2, Undo2 } from '@goodboy/ui/icons';
+import { Button, Chip, cn, ICON_SIZE, FOCUS_RING } from '@goodboy/ui';
 import { useFreshLanding } from '../../../chat/reveal/useFreshLanding';
 import { BlockEditor } from '../../../../shared/components/BlockEditor';
-import { DecisionNumber } from './DecisionNumber';
-
-const CHARS_PER_LINE = 72;
-
-type OverflowParams = {
-  readonly text: string;
-};
-
-const overflowsTwoLines = ({ text }: OverflowParams): boolean =>
-  text
-    .split('\n')
-    .reduce((total, line) => total + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)), 0) > 2;
+import { actionIntentOf } from '../../../actions/actionIntentOf';
+import { ContextProse } from './ContextProse';
 
 type Props = {
   readonly number: number;
@@ -22,9 +12,11 @@ type Props = {
   readonly liveKey: string | null;
   readonly why: string | null;
   readonly byline: string;
-  readonly changeLabel: string | null;
-  readonly isClosed: boolean;
-  readonly reworded: { readonly age: string; readonly previousText: string } | null;
+  readonly detail: string;
+  readonly mark: string | null;
+  readonly cutLine?: ReactNode;
+  readonly isLeftOut: boolean;
+  readonly previousText: string | null;
   readonly isLocked: boolean;
   readonly isHighlighted: boolean;
   readonly isOpen: boolean;
@@ -32,9 +24,13 @@ type Props = {
   readonly rowRef: (element: HTMLDivElement | null) => void;
   readonly onToggleOpen: () => void;
   readonly onReword: (text: string) => void;
+  readonly onOpenVersions: (() => void) | null;
   readonly onRemove: () => void;
   readonly onUndoRemove: () => void;
 };
+
+const ROW =
+  'relative -left-2 flex w-[calc(100%+16px)] min-w-0 items-start gap-default rounded-lg px-2 py-1';
 
 export const DecisionRowItem = ({
   number,
@@ -42,9 +38,11 @@ export const DecisionRowItem = ({
   liveKey,
   why,
   byline,
-  changeLabel,
-  isClosed,
-  reworded,
+  detail,
+  mark,
+  cutLine,
+  isLeftOut,
+  previousText,
   isLocked,
   isHighlighted,
   isOpen,
@@ -52,21 +50,17 @@ export const DecisionRowItem = ({
   rowRef,
   onToggleOpen,
   onReword,
+  onOpenVersions,
   onRemove,
   onUndoRemove,
 }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
-  const [isPreviousShown, setIsPreviousShown] = useState(false);
   const [draft, setDraft] = useState(text);
   const firstText = useRef(text);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const isSwapped = text !== firstText.current;
-  const label = `Decision ${number}`;
-  const isLong = overflowsTwoLines({ text });
+  const label = `decision ${number}`;
   const landing = useFreshLanding({ liveKey, text });
-  const longLabel = isOpen ? 'Show less' : 'Show more';
-  const shortLabel = `${isOpen ? 'Hide' : 'Show'} ${label.toLowerCase()} actions`;
-  const toggleLabel = isLong ? longLabel : shortLabel;
 
   const commit = () => {
     setIsEditing(false);
@@ -80,7 +74,7 @@ export const DecisionRowItem = ({
     return (
       <BlockEditor
         value={draft}
-        label={`Edit ${label.toLowerCase()}`}
+        label={`Edit ${label}`}
         minRows={2}
         onChange={setDraft}
         onCommit={commit}
@@ -94,26 +88,19 @@ export const DecisionRowItem = ({
 
   if (isRemoved) {
     return (
-      <div
-        ref={rowRef}
-        data-decision={number}
-        className="flex items-start gap-tight rounded-lg px-2 py-2"
-      >
-        <span className="opacity-60">
-          <DecisionNumber number={number} isClosed={isClosed} />
-        </span>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="line-clamp-2 text-faint-foreground line-through [overflow-wrap:anywhere]">
-            <Markdown text={text} />
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Chip tone="neutral" kind="state" label="Removed" />
+      <div ref={rowRef} data-decision={number} className={ROW}>
+        <ContextProse
+          text={text}
+          isClamped
+          className="min-w-0 flex-1 text-faint-foreground line-through"
+        />
+        <div className="flex shrink-0 items-center gap-tight">
+          <Chip tone="neutral" kind="state" label="Withdrawn" />
           {isLocked ? null : (
             <Button
               variant="ghost"
               size="sm"
-              aria-label={`Undo remove of decision ${number}`}
+              aria-label={`Undo withdraw of ${label}`}
               onClick={onUndoRemove}
             >
               <Undo2 size={ICON_SIZE.row} aria-hidden />
@@ -126,112 +113,107 @@ export const DecisionRowItem = ({
   }
 
   return (
-    <div
-      key={landing.fadeKey}
-      {...landing.fade}
-      ref={rowRef}
-      data-decision={number}
-      className={cn(
-        'group/decision-row flex items-start gap-tight rounded-lg px-2 py-2 motion-safe:transition-colors',
-        isOpen ? 'bg-fill' : isHighlighted ? 'bg-selected' : 'hover:bg-hover',
-      )}
-    >
-      <DecisionNumber number={number} isClosed={isClosed} />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div
-          key={text}
-          data-swapped={isSwapped ? 'true' : undefined}
-          onClick={(event) => {
-            if (event.target instanceof Element && event.target.closest('a') !== null) {
-              return;
-            }
-            onToggleOpen();
-            toggleRef.current?.focus();
-          }}
-          className={cn(
-            'cursor-pointer [overflow-wrap:anywhere] [&_pre]:whitespace-pre-wrap',
-            !isOpen && 'line-clamp-2',
-            isClosed && 'text-faint-foreground line-through',
-            isSwapped && 'motion-safe:animate-text-swap',
-          )}
-        >
-          <Markdown text={text} />
-        </div>
-        <button
-          ref={toggleRef}
-          type="button"
-          aria-expanded={isOpen}
-          onClick={onToggleOpen}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && isOpen) {
-              onToggleOpen();
-            }
-          }}
-          className={cn(
-            'self-start rounded-sm text-left text-meta text-muted-foreground',
-            !isLong && 'sr-only focus-visible:not-sr-only',
-            FOCUS_RING,
-          )}
-        >
-          {toggleLabel}
-        </button>
-        {why === null ? null : (
-          <div data-decision-why={number} className="[overflow-wrap:anywhere]">
-            <ClampedProse text={why} lines={2} className="text-meta text-muted-foreground" />
-          </div>
+    <div className="flex min-w-0 flex-col">
+      {cutLine ?? null}
+      <div
+        key={landing.fadeKey}
+        {...landing.fade}
+        ref={rowRef}
+        data-decision={number}
+        className={cn(
+          ROW,
+          'motion-safe:transition-colors',
+          isHighlighted ? 'bg-selected' : 'hover:bg-hover',
         )}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex flex-wrap items-center gap-1 text-meta text-faint-foreground">
-            {changeLabel === null ? null : (
-              <Chip tone={isClosed ? 'neutral' : 'primary'} kind="state" label={changeLabel} />
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-tight">
+          <div
+            key={text}
+            data-swapped={isSwapped ? 'true' : undefined}
+            onClick={(event) => {
+              if (event.target instanceof Element && event.target.closest('a') !== null) {
+                return;
+              }
+              onToggleOpen();
+              toggleRef.current?.focus();
+            }}
+            className={cn(
+              'cursor-pointer',
+              isLeftOut ? 'text-muted-foreground' : 'text-foreground',
+              isSwapped && 'motion-safe:animate-text-swap',
             )}
-            {byline}
-          </p>
-          {isOpen && !isLocked && !isClosed ? (
-            <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Edit ${label.toLowerCase()}`}
-                onClick={() => {
-                  setDraft(text);
-                  setIsEditing(true);
-                }}
-              >
-                <Pencil size={ICON_SIZE.row} aria-hidden />
-                Edit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                aria-label={`Remove ${label.toLowerCase()}`}
-                onClick={onRemove}
-              >
-                <Trash2 size={ICON_SIZE.row} aria-hidden />
-                Remove
-              </Button>
-            </div>
+          >
+            <ContextProse text={text} isClamped={!isOpen} />
+          </div>
+          {isOpen ? (
+            <>
+              {why === null ? null : (
+                <div data-decision-why={number} className="text-muted-foreground">
+                  <ContextProse text={why} />
+                </div>
+              )}
+              {previousText === null ? null : (
+                <p className="text-meta text-faint-foreground line-through">{previousText}</p>
+              )}
+              <p className="text-meta text-faint-foreground">{detail}</p>
+              {isLocked ? null : (
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-label={`Edit ${label}`}
+                    onClick={() => {
+                      setDraft(text);
+                      setIsEditing(true);
+                    }}
+                  >
+                    <Pencil size={ICON_SIZE.row} aria-hidden />
+                    Edit
+                  </Button>
+                  {onOpenVersions === null ? null : (
+                    <Button variant="ghost" size="sm" onClick={onOpenVersions}>
+                      <History size={ICON_SIZE.row} aria-hidden />
+                      Versions
+                    </Button>
+                  )}
+                  <Button
+                    intent={actionIntentOf({ verb: 'remove' })}
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`Withdraw ${label}`}
+                    onClick={onRemove}
+                  >
+                    <Trash2 size={ICON_SIZE.row} aria-hidden />
+                    Withdraw
+                  </Button>
+                </div>
+              )}
+            </>
           ) : null}
         </div>
-        {reworded === null ? null : (
-          <p className="flex flex-wrap items-center gap-1 text-meta text-faint-foreground">
-            {`Goodboy · ${reworded.age}`}
-            <button
-              type="button"
-              aria-expanded={isPreviousShown}
-              onClick={() => setIsPreviousShown(!isPreviousShown)}
-              className={cn(
-                'rounded-sm text-muted-foreground underline-offset-2 hover:underline',
-                FOCUS_RING,
-              )}
-            >
-              {isPreviousShown ? 'Hide previous' : 'Show previous'}
-            </button>
-          </p>
-        )}
-        {reworded !== null && isPreviousShown ? (
-          <p className="text-meta text-faint-foreground line-through">{reworded.previousText}</p>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-tight text-meta text-faint-foreground">
+          {mark === null ? null : (
+            <span data-decision-mark="" className="text-chip text-primary">
+              {mark}
+            </span>
+          )}
+          <span className="max-w-44 truncate">{byline}</span>
+          <button
+            ref={toggleRef}
+            type="button"
+            aria-expanded={isOpen}
+            onClick={onToggleOpen}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && isOpen) {
+                event.stopPropagation();
+                onToggleOpen();
+              }
+            }}
+            className={cn('sr-only rounded-sm focus-visible:not-sr-only', FOCUS_RING)}
+          >
+            {isOpen ? `Close ${label}` : `Open ${label}`}
+          </button>
+        </div>
       </div>
     </div>
   );

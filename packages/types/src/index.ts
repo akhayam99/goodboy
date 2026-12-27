@@ -49,7 +49,12 @@ export type {
 } from './pr-series';
 export type { FileVersion, FileVersionChangeKind, FileVersionSnapshotSource } from './file-version';
 export type { IntegrationCredential, IntegrationCredentialUsage } from './integration-credential';
-export type { OpenQuestion, OpenQuestionSelectMode, OpenQuestionStatus } from './open-question';
+export type {
+  AnswerClaim,
+  OpenQuestion,
+  OpenQuestionSelectMode,
+  OpenQuestionStatus,
+} from './open-question';
 export type {
   IntegrationDraft,
   IntegrationDraftStatus,
@@ -400,6 +405,8 @@ export type {
   ExportPreview,
   ImportGroupStat,
   ImportManifest,
+  FolderHolder,
+  HeldFolder,
   ImportPreview,
   AllowRulePreview,
   ScriptPreview,
@@ -539,6 +546,12 @@ export type {
 export type { LinkedRemote, PublishOutcome, PublishStep } from './publish';
 export type { RemoteProbe } from './remote-probe';
 export type { ChildRepo, GitRepoCheck, GitRepoErrorKind } from './repo-check';
+export type {
+  CodeFolderSearch,
+  CodeFolderSearchCut,
+  FoundCodeFolder,
+  FoundRepository,
+} from './code-folders';
 export type { FolderCodeMarker, FolderFileKind, FolderPurpose, FolderSignals } from './folder';
 export type {
   FirstCommit,
@@ -575,3 +588,4 @@ export type {
 export * from './calendar';
 export * from './mail';
 export * from './meeting-recorder';
+export { TURN_EVENT_CUT_MARK } from './turn-event-cut';

@@ -31,6 +31,8 @@ const { state } = vi.hoisted(() => {
         codex: { phase: 'idle', action: null, runId: null, errorTail: null },
       },
       agentTurnState: {},
+      budgetRules: [],
+      loadBudgetRules: vi.fn(async () => undefined),
       runRouting: {},
       updateProviderCli: vi.fn(async () => undefined),
       providerConnectionTests,
@@ -62,8 +64,8 @@ vi.mock('./UsageGroup', () => ({
     <section aria-label={`Usage for ${providerId}`} />
   ),
 }));
-vi.mock('./ModelsGroup', () => ({
-  ModelsGroup: () => <section aria-label="Models" />,
+vi.mock('./ModelsLine', () => ({
+  ModelsLine: () => <section aria-label="Models" />,
 }));
 vi.mock('./McpGroup', () => ({ McpGroup: () => null }));
 
@@ -113,7 +115,6 @@ describe('ProviderPage', () => {
         <ProviderDetailBody
           info={info}
           shouldAutoConnect={false}
-          isModelsFocused={false}
           workspaceId={null}
           shouldAutoUpdate={false}
         />,
@@ -132,7 +133,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -146,7 +146,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -160,7 +159,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -177,7 +175,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={codex}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -195,7 +192,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -217,7 +213,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -235,7 +230,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -259,7 +253,6 @@ describe('ProviderPage', () => {
         <ProviderDetailBody
           info={info}
           shouldAutoConnect={false}
-          isModelsFocused={false}
           workspaceId={null}
           shouldAutoUpdate={false}
         />,
@@ -282,7 +275,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -302,7 +294,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={{ ...info, connection: 'missing' } as ProviderDisplayInfo}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -317,7 +308,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -335,7 +325,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -346,7 +335,10 @@ describe('ProviderPage', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Sign in again' }));
     });
 
-    expect(state.connectProvider).toHaveBeenCalledWith('anthropic');
+    expect(state.connectProvider).toHaveBeenCalledWith({
+      providerId: 'anthropic',
+      step: 'login',
+    });
   });
 
   it('asks before signing codex in again, since codex signs out first', () => {
@@ -355,7 +347,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={codex}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,
@@ -369,7 +360,7 @@ describe('ProviderPage', () => {
 
     fireEvent.click(within(confirm).getByRole('button', { name: 'Sign in again' }));
     expect(state.connectProvider).toHaveBeenCalledTimes(1);
-    expect(state.connectProvider).toHaveBeenCalledWith('codex');
+    expect(state.connectProvider).toHaveBeenCalledWith({ providerId: 'codex', step: 'login' });
   });
 
   it('opens the api key form in the account only when asked', () => {
@@ -377,7 +368,6 @@ describe('ProviderPage', () => {
       <ProviderDetailBody
         info={info}
         shouldAutoConnect={false}
-        isModelsFocused={false}
         workspaceId={null}
         shouldAutoUpdate={false}
       />,

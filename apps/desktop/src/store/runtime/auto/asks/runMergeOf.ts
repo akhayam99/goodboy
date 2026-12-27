@@ -1,4 +1,4 @@
-import { isRunMergeOn } from '@goodboy/core/auto';
+import { runMergeChoiceOf } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import { brandId, type PrMergeMethod, type WorkspaceId } from '@goodboy/types';
 import { readMergeReach } from '../../reach/readMergeReach';
@@ -9,7 +9,8 @@ export const AUTO_MERGE_REFUSED = 'It does not merge by itself: this workspace n
 const NO_WORKSPACE = 'It does not merge by itself: the workspace of this pull request is unknown.';
 
 export type RunMerge =
-  Readonly<{ kind: 'on'; method: PrMergeMethod }> | Readonly<{ kind: 'off'; note: string | null }>;
+  | Readonly<{ kind: 'on' | 'ask'; method: PrMergeMethod }>
+  | Readonly<{ kind: 'off'; note: string | null }>;
 
 type Params = {
   readonly ctx: AgentVerbContext;
@@ -26,8 +27,9 @@ export const runMergeOf = async ({ ctx, delegation }: Params): Promise<RunMerge>
     db: ctx.db,
     workspaceId: brandId<WorkspaceId>({ value: workspaceId }),
   });
-  if (!isRunMergeOn({ merging, isMergeAsked })) {
+  const kind = runMergeChoiceOf({ merging, isMergeAsked });
+  if (kind === 'off') {
     return { kind: 'off', note: isMergeAsked ? AUTO_MERGE_REFUSED : null };
   }
-  return { kind: 'on', method };
+  return { kind, method };
 };

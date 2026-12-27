@@ -4,7 +4,7 @@ import { storageKeyOf } from '../../../shared/lib/storageKeyOf';
 import { storedText } from '../../../shared/lib/storedText';
 import type { SessionDraft } from './state';
 
-type TextField = 'workflowGoal' | 'agentPrompt' | 'autoGoal';
+type TextField = 'workflowGoal' | 'heldGoal' | 'agentPrompt' | 'autoGoal';
 
 type SessionDraftText = Pick<SessionDraft, TextField>;
 
@@ -22,7 +22,7 @@ type WriteParams = WorkspaceParams &
     text: SessionDraftText;
   }>;
 
-const FIELDS: ReadonlyArray<TextField> = ['workflowGoal', 'agentPrompt', 'autoGoal'];
+const FIELDS: ReadonlyArray<TextField> = ['workflowGoal', 'heldGoal', 'agentPrompt', 'autoGoal'];
 
 const fieldKeyOf = ({ workspaceId, field }: FieldKeyParams): string =>
   storageKeyOf({ prefix: STORAGE_PREFIXES.sessionDraft, id: `${workspaceId}:${field}` });
@@ -31,6 +31,7 @@ export const storedSessionDraftText = {
   read: ({ workspaceId }: WorkspaceParams): SessionDraftText | null => {
     const text: SessionDraftText = {
       workflowGoal: storedText.read({ key: fieldKeyOf({ workspaceId, field: 'workflowGoal' }) }),
+      heldGoal: storedText.read({ key: fieldKeyOf({ workspaceId, field: 'heldGoal' }) }),
       agentPrompt: storedText.read({ key: fieldKeyOf({ workspaceId, field: 'agentPrompt' }) }),
       autoGoal: storedText.read({ key: fieldKeyOf({ workspaceId, field: 'autoGoal' }) }),
     };

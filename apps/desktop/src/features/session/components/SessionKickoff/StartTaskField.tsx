@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
+import { DICTATION_TARGETS } from '../../../../shared/dictation/dictationTargets';
+import type { LastWordsField } from '../../../../shared/dictation/lastWords';
+import { withTalkHint } from '../../../../shared/dictation/withTalkHint';
 import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
 import { PromptField, type PromptFieldFiles } from '../../../../shared/components/PromptField';
@@ -15,6 +19,7 @@ type Props = {
   readonly files: PromptFieldFiles;
   readonly filesNotice: string | null;
   readonly slots: StartFieldSlots;
+  readonly lastWords: LastWordsField;
   readonly onSubmit: () => void;
 };
 
@@ -25,16 +30,23 @@ export const StartTaskField = ({
   files,
   filesNotice,
   slots,
+  lastWords,
   onSubmit,
 }: Props) => {
   const goal = useAppStore((state) => selectSessionDraft({ state, workspaceId }).workflowGoal);
   const hasTask = useAppStore(
     (state) => selectSessionDraft({ state, workspaceId }).pickedIssues.length > 0,
   );
+  const [isWriting, setIsWriting] = useState(false);
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
 
   return (
-    <section aria-label={START_KIND_COPY.goal} className="flex flex-col gap-tight">
+    <section
+      aria-label={START_KIND_COPY.goal}
+      onFocus={(event) => setIsWriting(event.target instanceof HTMLTextAreaElement)}
+      onBlur={() => setIsWriting(false)}
+      className="flex flex-col gap-tight"
+    >
       <DraftTasks workspaceId={workspaceId} />
       <PromptField
         kind="message"
@@ -43,7 +55,13 @@ export const StartTaskField = ({
         onChange={(next) => patchSessionDraft({ workspaceId, patch: { workflowGoal: next } })}
         onSubmit={onSubmit}
         isSubmitBlocked={isSubmitBlocked}
-        placeholder={START_KIND_COPY.goalPlaceholder}
+        placeholder={
+          isWriting
+            ? withTalkHint({ text: START_KIND_COPY.goalSpoken })
+            : START_KIND_COPY.goalPlaceholder
+        }
+        dictationTarget={DICTATION_TARGETS.startTask}
+        lastWords={lastWords}
         disabled={isDisabled}
         files={files}
         notice={filesNotice}

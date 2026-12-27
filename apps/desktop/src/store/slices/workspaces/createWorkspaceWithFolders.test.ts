@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertProject, insertWorkspace } from '@goodboy/db';
+import { getWorkspaceById, insertProject, insertWorkspace } from '@goodboy/db';
 import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import {
   buildStoryProject,
@@ -14,6 +14,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
+import { PREFERRED_LANGUAGE_KEY } from '../settings/preferredLanguageKey';
 import type { CreateWorkspaceWithFoldersParams } from './createWorkspaceWithFolders';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -95,6 +96,18 @@ const readyStatus = ({ args }: PrepareArgs) => ({
 const acmeRows = () =>
   countOf({ sql: 'SELECT COUNT(*) AS count FROM workspaces WHERE id = ?', params: [ACME] });
 
+type StoredModeParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+const storedModeOf = async ({ workspaceId }: StoredModeParams): Promise<string | undefined> =>
+  (
+    await rowsOf<{ readonly default_permission_mode: string }>({
+      sql: 'SELECT default_permission_mode FROM workspaces WHERE id = ?',
+      params: [workspaceId],
+    })
+  )[0]?.default_permission_mode;
+
 const seedNorthwind = async () => {
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: northwind });
@@ -159,6 +172,97 @@ describe('createWorkspaceWithFolders', () => {
     expect(
       useAppStore.getState().projects.filter((project) => project.workspaceId === ACME),
     ).toHaveLength(2);
+  });
+
+  it('starts with the profile, length and language of the workspace used last, never its instructions', async () => {
+    stubStoryInvoke({ file_versions_folder_prepare: readyStatus });
+    useAppStore.setState({ workspaces: [northwind] });
+    const store = useAppStore.getState();
+    await store.updateWorkspaceProfile({
+      workspaceId: NORTHWIND,
+      profile: {
+        roles: ['Tech Lead'],
+        aboutWork: 'Leads payments',
+        workingRules: 'Run the ledger checks',
+        explainMore: ['Rust'],
+      },
+    });
+    await store.patchWorkspaceOverrides({
+      workspaceId: NORTHWIND,
+      patch: { defaultVerbosity: 'brief' },
+    });
+    await store.saveWorkspaceValue({
+      workspaceId: NORTHWIND,
+      key: PREFERRED_LANGUAGE_KEY,
+      value: 'it',
+    });
+
+    await store.createWorkspaceWithFolders({
+      workspaceId: ACME,
+      name: 'Acme web',
+      folders: [{ kind: 'plain', rootPath: '/Users/me/Code/design-notes' }],
+      moves: [],
+    });
+
+    const made = await getWorkspaceById({ db: storySqlite(), id: ACME });
+    expect(made?.profile).toEqual({
+      roles: ['Tech Lead'],
+      aboutWork: 'Leads payments',
+      workingRules: null,
+      explainMore: ['Rust'],
+    });
+    expect(useAppStore.getState().workspaceOverrides[ACME]?.defaultVerbosity).toBe('brief');
+    expect(useAppStore.getState().workspaceValues[ACME]?.[PREFERRED_LANGUAGE_KEY]).toBe('it');
+  });
+
+  it('stores Full access when no permission is picked', async () => {
+    const created = await useAppStore.getState().createWorkspaceWithFolders({
+      workspaceId: ACME,
+      name: 'Acme web',
+      folders: [{ kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' }],
+      moves: [],
+    });
+
+    expect(created.workspace.defaultPermissionMode).toBe('bypassPermissions');
+    expect(await storedModeOf({ workspaceId: ACME })).toBe('bypassPermissions');
+  });
+
+  it('stores the picked permission, and a new pick on a retry that finds the workspace made', async () => {
+    const request = {
+      workspaceId: ACME,
+      name: 'Acme web',
+      folders: [{ kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' }],
+      moves: [],
+      defaultPermissionMode: 'default',
+    } satisfies CreateWorkspaceWithFoldersParams;
+    const created = await useAppStore.getState().createWorkspaceWithFolders(request);
+
+    expect(created.workspace.defaultPermissionMode).toBe('default');
+    expect(await storedModeOf({ workspaceId: ACME })).toBe('default');
+
+    const retried = await useAppStore
+      .getState()
+      .createWorkspaceWithFolders({ ...request, defaultPermissionMode: 'plan' });
+
+    expect(retried.workspace.defaultPermissionMode).toBe('plan');
+    expect(await storedModeOf({ workspaceId: ACME })).toBe('plan');
+    expect(
+      useAppStore.getState().workspaces.find((workspace) => workspace.id === ACME)
+        ?.defaultPermissionMode,
+    ).toBe('plan');
+  });
+
+  it('leaves the permission of a workspace alone when it only gains a folder', async () => {
+    const { createWorkspaceWithFolders, setWorkspacePermissionDefault } = useAppStore.getState();
+    await setWorkspacePermissionDefault({ workspaceId: NORTHWIND, mode: 'plan' });
+    await createWorkspaceWithFolders({
+      workspaceId: NORTHWIND,
+      name: 'Northwind',
+      folders: [{ kind: 'repository', rootPath: '/Users/me/Code/acme-web', defaultBranch: 'main' }],
+      moves: [],
+    });
+
+    expect(await storedModeOf({ workspaceId: NORTHWIND })).toBe('plan');
   });
 
   it('starts the first copy of a plain folder after Create, never of a repository', async () => {

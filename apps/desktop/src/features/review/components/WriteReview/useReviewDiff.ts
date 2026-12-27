@@ -24,6 +24,7 @@ type Params = {
 
 type Result = {
   readonly files: ReadonlyArray<FileDiff>;
+  readonly patch: string;
   readonly loading: boolean;
   readonly error: string | null;
   readonly target: ReviewTarget | null;
@@ -49,6 +50,7 @@ export const useReviewDiff = ({ session, mountId }: Params): Result => {
       )?.config.host ?? null,
   );
   const [files, setFiles] = useState<ReadonlyArray<FileDiff>>([]);
+  const [patch, setPatch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -87,6 +89,7 @@ export const useReviewDiff = ({ session, mountId }: Params): Result => {
           return;
         }
         setFiles(orderLikeTree({ files: parseUnifiedDiff(raw) }));
+        setPatch(raw);
         setLoading(false);
       })
       .catch((err) => {
@@ -103,5 +106,5 @@ export const useReviewDiff = ({ session, mountId }: Params): Result => {
 
   const refresh = useCallback(() => setTick((value) => value + 1), []);
 
-  return { files, loading, error, target, refresh };
+  return { files, patch, loading, error, target, refresh };
 };

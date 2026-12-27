@@ -1,5 +1,5 @@
 import { expect, vi } from 'vitest';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { SessionId, SessionMountView } from '@goodboy/types';
 import { STORY_NOW } from '../../../store/storyHarness';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
@@ -10,9 +10,8 @@ import {
   studio,
   branchTab,
   both,
-  click,
   clickButton,
-  openWorktreeMenu,
+  openWorktreeEntry,
   heading,
   lens,
   openPalette,
@@ -30,8 +29,7 @@ let opened = vi.fn(async () => undefined);
 let asked = vi.fn(async () => 'scribe-key');
 let spawned = vi.fn(async () => undefined);
 const openDiffHistory = async (): Promise<void> => {
-  await openWorktreeMenu();
-  await click(await screen.findByRole('menuitem', { name: /^Edit commits/ }));
+  await openWorktreeEntry(/^Commits/);
 };
 
 type LedgerMountParams = {
@@ -94,14 +92,28 @@ const giveLedgerMount = ({ isOnlyMount }: LedgerMountParams): void => {
 
 export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'rewrite history opens the Commits tab',
+    name: 'Edit commits opens the Commits tab of its branch',
     covers: ['openRewriteHistory'],
+    open: async () => {
+      const state = useAppStore.getState();
+      const sessionId = state.currentSessionId;
+      const mount = sessionId === null ? undefined : state.sessionProjectMounts[sessionId]?.[0];
+      if (sessionId === null || mount === undefined) {
+        throw new Error('the scene has no branch');
+      }
+      act(() => state.openRewriteHistory(sessionId, mount.worktreePath));
+    },
+    lands: branchTab('commits'),
+  },
+  {
+    name: 'the Commits tab opens from the branch page',
+    covers: [],
     open: openDiffHistory,
     lands: branchTab('commits'),
   },
   {
     name: 'the Commits tab draws the branch and the header help, with no plan at rest',
-    covers: ['openRewriteHistory'],
+    covers: [],
     open: openDiffHistory,
     lands: both(
       () => visible('list', 'Commits'),
@@ -110,7 +122,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'previous versions drawer from the Commits tab',
-    covers: ['openRewriteHistory'],
+    covers: [],
     open: async () => {
       await openDiffHistory();
       await clickButton(/^Previous versions/);
@@ -124,7 +136,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
       useAppStore.getState().openContextDrawer({ sessionId: ctx.sessionId });
     },
     lands: async () => {
-      await visible('region', 'Decision records');
+      await visible('region', 'Goal');
       expect(screen.queryByRole('region', { name: 'Ask' })).toBeNull();
     },
   },
@@ -160,7 +172,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     name: 'palette: Home',
     covers: ['navigate', 'palette:Home'],
     open: () => openPalette(/^Home$/),
-    lands: () => heading('Home'),
+    lands: () => heading(/^Home\. /),
   },
   {
     name: 'palette: Board',
@@ -528,10 +540,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     lands: both(lens('workflows'), () => heading('Runs')),
   },
   {
-    name: 'palette verb: Link work',
-    covers: ['palette:Link work'],
-    open: () => openPalette(/^Link work$/),
-    lands: () => visible('dialog', 'Link work'),
+    name: 'palette verb: Link a task',
+    covers: ['palette:Link a task'],
+    open: () => openPalette(/^Link a task$/),
+    lands: () => visible('dialog', 'Linked tasks'),
   },
   {
     name: 'palette: no Desk row, since a tool from the right rail opens in the dock',

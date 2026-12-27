@@ -7,7 +7,7 @@ import { aWorkspace } from '@goodboy/types/testing';
 type WorkspaceChange = {
   readonly kind: 'workspace';
   readonly workspaceId: WorkspaceId;
-  readonly key: 'auto.level' | 'overrides' | 'permissionDefault';
+  readonly key: 'auto.level' | 'notes' | 'overrides' | 'permissionDefault' | 'profile';
 };
 
 type BusChange = { readonly kind: 'setting'; readonly key: string } | WorkspaceChange;
@@ -171,9 +171,57 @@ describe('a setting saved in another window', () => {
     );
   });
 
+  it('reads the notes of that workspace again when another window wrote one', async () => {
+    const loadCaptureEntries = vi.fn(async (): Promise<void> => undefined);
+    useAppStore.setState({ loadCaptureEntries });
+    await listenSettingChanges();
+
+    bus.handlers.forEach((handler) =>
+      handler({ kind: 'workspace', workspaceId: HARBORLINE, key: 'notes' }),
+    );
+
+    await vi.waitFor(() =>
+      expect(loadCaptureEntries).toHaveBeenCalledWith({
+        workspaceId: HARBORLINE,
+        doneSince: expect.any(Number),
+      }),
+    );
+  });
+
   it('stops following once the listener is removed', async () => {
     const stop = await listenSettingChanges();
     stop();
     expect(bus.handlers.size).toBe(0);
+  });
+
+  it('tells the other windows about the run defaults and the profile it saved', async () => {
+    const workspace = aWorkspace({ id: HARBORLINE });
+    const profile = {
+      roles: ['Designer'],
+      aboutWork: null,
+      workingRules: null,
+      explainMore: [],
+    };
+    useAppStore.setState({ workspaces: [workspace] });
+
+    await useAppStore
+      .getState()
+      .patchWorkspaceOverrides({ workspaceId: HARBORLINE, patch: { replyVoice: 'terse' } });
+    await useAppStore.getState().updateWorkspaceProfile({ workspaceId: HARBORLINE, profile });
+
+    expect(bus.announced).toEqual([
+      { kind: 'workspace', workspaceId: HARBORLINE, key: 'overrides' },
+      { kind: 'workspace', workspaceId: HARBORLINE, key: 'profile' },
+    ]);
+
+    useAppStore.setState({ workspaces: [workspace] });
+    storySpies.getWorkspaceById.mockResolvedValueOnce({ ...workspace, profile });
+    await listenSettingChanges();
+    bus.handlers.forEach((handler) =>
+      handler({ kind: 'workspace', workspaceId: HARBORLINE, key: 'profile' }),
+    );
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().workspaces[0]?.profile?.roles).toEqual(['Designer']),
+    );
   });
 });

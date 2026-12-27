@@ -1,11 +1,12 @@
-import { Clock, Pencil, Play, Trash2 } from '@goodboy/ui/icons';
+import { CircleCheck, Clock, Pencil, Play, RefreshCw, Trash2 } from '@goodboy/ui/icons';
 import type { ReminderEntry } from '@goodboy/types';
 import { formatClock } from '../../../shared/utils/time/formatClock';
-import { requestRename } from '../../../shared/utils/renameRequest';
 import { snoozeTimesOf, type SnoozeTimes } from '../../calendar/reminders/snoozeTimesOf';
+import { moveNote } from '../../capture/moveNote';
+import { isRepeatAhead } from '../../capture/repeat/isRepeatAhead';
+import { repeatRuleOf } from '../../capture/repeat/repeatRuleOf';
 import { startSessionFromCapture } from '../../capture/startSessionFromCapture';
-import type { ActionEnv, CaptureLineActionTarget, ObjectKindDefinition } from '../types';
-import { captureLineObjectKey } from './captureLineObjectKey';
+import type { CaptureLineActionTarget, ObjectKindDefinition } from '../types';
 
 export type CaptureLineFacts = {
   readonly entry: ReminderEntry;
@@ -15,7 +16,6 @@ export type CaptureLineFacts = {
 
 type SnoozeParams = {
   readonly facts: CaptureLineFacts;
-  readonly env: ActionEnv;
   readonly until: number;
 };
 
@@ -23,20 +23,30 @@ type FactsParams = {
   readonly facts: CaptureLineFacts;
 };
 
-const snooze = async ({ facts, env, until }: SnoozeParams): Promise<'unchanged' | undefined> => {
-  const result = await env.getState().snoozeCapture({
-    workspaceId: facts.entry.workspaceId,
-    entryId: facts.entry.id,
-    snoozedUntil: until,
-  });
+const snooze = async ({ facts, until }: SnoozeParams): Promise<'unchanged' | undefined> => {
+  const result = await moveNote({ entry: facts.entry, at: until });
   return result.isOk ? undefined : 'unchanged';
 };
 
 const isSnoozable = ({ facts }: FactsParams): boolean =>
-  facts.entry.kind !== 'note' && facts.entry.doneAt === null;
+  facts.entry.doneAt === null &&
+  !isRepeatAhead({ entry: facts.entry, now: Date.now() }) &&
+  (facts.entry.dueAt !== null || facts.entry.trigger === 'none' || facts.entry.trigger === 'time');
+
+const doneLabelOf = ({ facts }: FactsParams): string => {
+  if (facts.entry.doneAt !== null) {
+    return 'Not done';
+  }
+  if (repeatRuleOf({ value: facts.entry.repeatRule }) === null) {
+    return 'Done';
+  }
+  return isRepeatAhead({ entry: facts.entry, now: Date.now() })
+    ? 'Skip this time'
+    : 'Done for this time';
+};
 
 export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, CaptureLineFacts> = {
-  noun: 'line',
+  noun: 'note',
   facts: ({ state, target }) => {
     const entry = state.captureEntries.find(
       (candidate) =>
@@ -54,43 +64,70 @@ export const CAPTURE_LINE_KIND: ObjectKindDefinition<CaptureLineActionTarget, Ca
   actions: [
     {
       id: 'captureLine.snoozeHour',
-      label: 'Snooze 1 hour',
+      label: 'Remind me in an hour',
       icon: Clock,
       group: 'act',
       isUndoable: true,
       when: ({ facts }) => isSnoozable({ facts }),
-      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.inAnHour }),
+      run: ({ facts }) => snooze({ facts, until: facts.snooze.inAnHour }),
     },
     {
       id: 'captureLine.snoozeTomorrow',
       label: ({ facts }) =>
-        `Snooze to ${facts.snooze.nextMorningName} ${formatClock({ at: facts.snooze.nextMorning })}`,
+        `Remind me ${facts.snooze.nextMorningName} at ${formatClock({ at: facts.snooze.nextMorning })}`,
       icon: Clock,
       group: 'act',
       isUndoable: true,
       when: ({ facts }) => isSnoozable({ facts }),
-      run: ({ facts, env }) => snooze({ facts, env, until: facts.snooze.nextMorning }),
+      run: ({ facts }) => snooze({ facts, until: facts.snooze.nextMorning }),
     },
     {
-      id: 'captureLine.edit',
-      label: 'Edit',
+      id: 'captureLine.open',
+      label: 'Open',
       icon: Pencil,
+      group: 'open',
+      when: () => true,
+      run: ({ facts, env }) => env.getState().openNotes({ entryId: facts.entry.id }),
+    },
+    {
+      id: 'captureLine.done',
+      label: ({ facts }) => doneLabelOf({ facts }),
+      icon: CircleCheck,
       group: 'act',
       isUndoable: true,
       when: () => true,
-      run: ({ facts, env }) => {
-        requestRename({
-          objectKey: captureLineObjectKey({ entryId: facts.entry.id }),
-          anchorKey: env.anchorKey,
+      run: async ({ facts, env }) => {
+        const target = { workspaceId: facts.entry.workspaceId, entryId: facts.entry.id };
+        const result =
+          facts.entry.doneAt === null
+            ? await env.getState().markCaptureDone(target)
+            : await env.getState().reopenCapture(target);
+        return result.isOk ? undefined : 'unchanged';
+      },
+    },
+    {
+      id: 'captureLine.stopRepeat',
+      label: 'Stop repeating',
+      pendingLabel: () => 'Stopping',
+      doneLabel: () => 'Stopped repeating',
+      icon: RefreshCw,
+      group: 'act',
+      isUndoable: true,
+      when: ({ facts }) => facts.entry.doneAt === null && facts.entry.repeatRule !== null,
+      run: async ({ facts, env }) => {
+        const result = await env.getState().stopCaptureRepeat({
+          workspaceId: facts.entry.workspaceId,
+          entryId: facts.entry.id,
         });
+        return result.isOk ? undefined : 'unchanged';
       },
     },
     {
       id: 'captureLine.startSession',
       label: 'Start a session',
       icon: Play,
-      group: 'act',
-      when: ({ facts }) => facts.isCurrentWorkspace && facts.entry.kind !== 'note',
+      group: 'next',
+      when: ({ facts }) => facts.isCurrentWorkspace,
       run: ({ facts }) => startSessionFromCapture({ entry: facts.entry }),
     },
     {

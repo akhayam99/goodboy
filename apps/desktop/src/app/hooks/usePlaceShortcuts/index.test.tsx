@@ -67,15 +67,9 @@ describe('the place chords', () => {
     expect(useAppStore.getState().appStudio?.kind).toBe('chat');
 
     pressShortcut({ id: 'place.6' });
-    expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'workspace',
-      tab: 'workflows',
-    });
+    expect(useAppStore.getState().appStudio?.kind).toBe('workspace');
 
     pressShortcut({ id: 'place.7' });
-    expect(useAppStore.getState().appStudio?.kind).toBe('impact');
-
-    pressShortcut({ id: 'place.8' });
     expect(useAppStore.getState().appStudio?.kind).toBe('connections');
   });
 
@@ -94,10 +88,10 @@ describe('the place chords', () => {
     expect(selectIsBoardShown({ state: useAppStore.getState() })).toBe(true);
   });
 
-  it('opens Settings on the ninth number through the app, not as a studio', () => {
+  it('opens Settings on the eighth number through the app, not as a studio', () => {
     render(<Harness />);
 
-    pressShortcut({ id: 'place.9' });
+    pressShortcut({ id: 'place.8' });
 
     expect(openSettings).toHaveBeenCalledTimes(1);
     expect(useAppStore.getState().appStudio).toBeNull();

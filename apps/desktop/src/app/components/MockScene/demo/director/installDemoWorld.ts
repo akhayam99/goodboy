@@ -3,6 +3,7 @@ import type { DirectorStore } from './directorTypes';
 import { installArtifactComments } from './installArtifactComments';
 import { installDiffNotes } from './installDiffNotes';
 import { installSessionChrome } from './installSessionChrome';
+import { installLevelPicks } from './installLevelPicks';
 import { installStopTurn } from './installStopTurn';
 import { installArtifactAgents } from './installArtifactAgents';
 
@@ -32,6 +33,7 @@ export const installDemoWorld = ({ store }: Params): void => {
   installDiffNotes({ store });
   installSessionChrome({ store });
   installStopTurn({ store });
+  installLevelPicks({ store });
   installArtifactAgents({ store });
   if (store.getState().providers.some((provider) => provider.connection === 'connected')) {
     return;

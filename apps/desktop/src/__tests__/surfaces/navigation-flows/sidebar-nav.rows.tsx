@@ -1,11 +1,12 @@
 import { expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import type {
-  MountId,
-  SessionId,
-  SessionMountView,
-  SessionProjectMount,
-  WorkspaceId,
+import {
+  brandId,
+  type MountId,
+  type SessionId,
+  type SessionMountView,
+  type SessionProjectMount,
+  type WorkspaceId,
 } from '@goodboy/types';
 import { STORY_NOW } from '../../../store/storyHarness';
 import { branchLandingTabOf } from '../../../features/branch/branchLandingTab';
@@ -19,7 +20,7 @@ import {
   openCrumb,
   openPalette,
   pressBoardKey,
-  sessionLevel,
+  sessionBranches,
   settle,
   useAppStore,
 } from './harness';
@@ -171,13 +172,11 @@ export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'context: two worktrees, the second one opens its Branch page on the landing tab',
-    covers: ['navigate', 'sidebar:worktree-rows'],
+    name: 'overview: two branches, the second one opens its Branch page on the landing tab',
+    covers: ['navigate', 'overview:branch-rows'],
     open: async (ctx) => {
       addSecondBranch(ctx);
-      const projects = within(
-        within(await sessionLevel()).getByRole('group', { name: 'Projects' }),
-      );
+      const projects = within(await sessionBranches());
       await click(
         projects.getByRole('button', {
           name: (name) => name.startsWith(`${SECOND_BRANCH},`) || name === SECOND_BRANCH,
@@ -197,8 +196,8 @@ export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'pins: pin from the session head menu, Move down from the palette, and the order survives a reload',
-    covers: ['pin:head-menu', 'palette:Move down'],
+    name: 'pins: pin from the session head menu, move the pin, and the order survives a reload',
+    covers: ['pin:head-menu'],
     open: async (ctx) => {
       otherId = otherSessionId(ctx.sessionId);
       await click(await screen.findByRole('button', { name: 'More session actions' }, WAIT));
@@ -210,7 +209,10 @@ export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
       fireEvent.contextMenu(cardOf(ctx.sessionId));
       expect(screen.queryByRole('menuitem', { name: 'Move down' })).toBeNull();
       fireEvent.mouseDown(document.body);
-      await openPalette(/^Move down/, 'move down');
+      await useAppStore.getState().dragSessionPin({
+        sessionId: brandId<SessionId>({ value: ctx.sessionId }),
+        target: { kind: 'place', beforeId: null },
+      });
       await waitFor(() => expect(pinnedIds()).toEqual([otherId, ctx.sessionId]), WAIT);
       useAppStore.setState({ sessionPins: {} });
       await useAppStore

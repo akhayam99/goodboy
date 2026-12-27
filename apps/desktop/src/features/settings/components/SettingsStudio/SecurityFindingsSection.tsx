@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck } from '@goodboy/ui/icons';
 import { useShallow } from 'zustand/react/shallow';
 import type { WorkspaceId } from '@goodboy/types';
-import { Band, Button, EmptyLine, ICON_SIZE, SectionHeader, SkeletonRow } from '@goodboy/ui';
+import { Button, EmptyLine } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { SettingsFold } from '../../../../shared/components/SettingsFold';
 import { SECRET_KIND_LABEL, SecurityFindingRow } from './SecurityFindingRow';
 
 type Props = {
@@ -40,28 +39,21 @@ export const SecurityFindingsSection = ({ workspaceId }: Props) => {
   }, [loadSecurityFindings, workspaceId]);
 
   return (
-    <section aria-label={SECRETS_LABEL} className="flex flex-col gap-2">
-      <SectionHeader
-        label={SECRETS_LABEL}
-        hint={SECRETS_HINT}
-        icon={<CONCEPT_ICONS.security size={ICON_SIZE.row} aria-hidden />}
-        headingLevel={2}
-      />
+    <SettingsFold
+      key={open.length > 0 ? 'found' : 'none'}
+      label={SECRETS_LABEL}
+      note={status === 'loading' ? null : open.length === 0 ? 'None' : `${open.length} found`}
+      isOpenAtStart={open.length > 0}
+    >
+      <p className="text-meta text-muted-foreground">{SECRETS_HINT}</p>
       {open.length > 0 && (
         <p className="text-meta text-faint-foreground">
           Keep the value in your shell or in a .env file git ignores, and use its name instead:{' '}
           <code>$DEPLOY_TOKEN</code>.
         </p>
       )}
-      {status === 'loading' && open.length === 0 && (
-        <Band inset="content">
-          <SkeletonRow label="Checking saved scripts" />
-        </Band>
-      )}
       {status === 'ready' && open.length === 0 && (
-        <Band inset="content">
-          <EmptyLine icon={ShieldCheck}>No findings in your saved scripts.</EmptyLine>
-        </Band>
+        <EmptyLine>Nothing found in your saved scripts.</EmptyLine>
       )}
       {open.map((finding) => (
         <SecurityFindingRow
@@ -105,6 +97,6 @@ export const SecurityFindingsSection = ({ workspaceId }: Props) => {
             ))}
         </div>
       )}
-    </section>
+    </SettingsFold>
   );
 };

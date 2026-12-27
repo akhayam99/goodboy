@@ -1,22 +1,17 @@
 import { expect } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
-import { brandId, type IsoDateTime, type SessionId } from '@goodboy/types';
+import { screen, within } from '@testing-library/react';
+import { type SessionId } from '@goodboy/types';
 import { openQuestionFor } from '../../../features/workspace/testing/sessionColumn';
-import { type Row, WAIT, click, lens, openPalette, settle, useAppStore } from './harness';
-
-const STARTED_AT = brandId<IsoDateTime>({ value: '2026-10-20T09:00:00.000Z' });
-
-type SeedParams = {
-  readonly sessionId: SessionId;
-};
-
-const archiveSession = ({ sessionId }: SeedParams): void => {
-  useAppStore.setState((state) => ({
-    sessions: state.sessions.map((candidate) =>
-      candidate.id === sessionId ? { ...candidate, archivedAt: STARTED_AT } : candidate,
-    ),
-  }));
-};
+import {
+  type Row,
+  WAIT,
+  click,
+  lens,
+  openPalette,
+  settle,
+  useAppStore,
+  archiveSession,
+} from './harness';
 
 export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
   {
@@ -36,15 +31,10 @@ export const OVERVIEW_ROWS: ReadonlyArray<Row> = [
       if (board === null) {
         throw new Error('the overview has no column');
       }
-      const answers = screen.getAllByRole('button', { name: 'Answer' });
-      for (const answer of answers) {
-        expect(board.contains(answer)).toBe(true);
-      }
-      const [answer] = within(board).getAllByRole('button', { name: 'Answer' });
-      if (answer === undefined) {
-        throw new Error('the question row has no Answer button');
-      }
-      await click(answer);
+      const fields = screen.getAllByRole('textbox', { name: 'Your own answer' });
+      expect(fields).toHaveLength(1);
+      expect(board.contains(fields[0] ?? null)).toBe(true);
+      await click(within(board).getByRole('button', { name: 'Let an agent decide' }));
 
       await lens(null)(ctx);
     },

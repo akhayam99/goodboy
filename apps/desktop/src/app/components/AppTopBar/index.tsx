@@ -3,6 +3,7 @@ import type { RunningScript } from '../../../features/scripts/hooks/useRunningSc
 import { useColumnPlace } from '../../hooks/useColumnPlace';
 import { CommandCenter } from './CommandCenter';
 import { CompactNewSession } from './CompactNewSession';
+import { CompactWorkspace } from './CompactWorkspace';
 import { HostReachabilityLine } from './HostReachabilityLine';
 import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
@@ -10,7 +11,9 @@ import { ProvidersChip } from './ProvidersChip';
 import { NavCluster } from './NavCluster';
 import { ListenButton } from '../../../features/voice/components/ListenButton';
 import { PenButton } from './PenButton';
+import { MaterialToggle } from './MaterialToggle';
 import { SidebarToggle } from './SidebarToggle';
+import { ThemeToggle } from './ThemeToggle';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -31,6 +34,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
           className="flex min-w-0 items-center gap-tight self-stretch pl-(--titlebar-inset)"
         >
           <SidebarToggle />
+          <CompactWorkspace />
           <CompactNewSession />
         </div>
 
@@ -52,6 +56,8 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
             <ProvidersChip />
           </div>
           <div data-top-bar-group="controls" className="flex shrink-0 items-center gap-1">
+            <ThemeToggle />
+            <MaterialToggle />
             <NotificationCenter isCurrent={place === 'notifications'} />
           </div>
         </div>

@@ -6,7 +6,6 @@ type Props = {
   readonly historyCount: number;
   readonly onEdit: () => void;
   readonly onOpenVersions: () => void;
-  readonly onToggleVisibility: () => void;
 };
 
 export const SlotSourceActions = ({
@@ -15,7 +14,6 @@ export const SlotSourceActions = ({
   historyCount,
   onEdit,
   onOpenVersions,
-  onToggleVisibility,
 }: Props) => (
   <ObjectOverflowMenu
     label={`${label} actions`}
@@ -26,7 +24,6 @@ export const SlotSourceActions = ({
         hasVersions: historyCount > 0,
         onEdit,
         onOpenVersions,
-        onToggleVisibility,
       },
     }}
   />

@@ -20,23 +20,23 @@ const CASES: ReadonlyArray<{
   {
     state: 'draft',
     icon: GitPullRequestDraft,
-    tone: 'neutral',
-    iconClass: 'text-muted-foreground',
+    tone: 'draft',
+    iconClass: 'text-draft',
   },
-  { state: 'open', icon: GitPullRequest, tone: 'info', iconClass: 'text-info' },
+  { state: 'open', icon: GitPullRequest, tone: 'success', iconClass: 'text-success' },
   { state: 'approved', icon: GitPullRequest, tone: 'success', iconClass: 'text-success' },
   {
     state: 'queued',
     icon: GitPullRequestArrow,
-    tone: 'neutral',
-    iconClass: 'text-muted-foreground',
+    tone: 'warning',
+    iconClass: 'text-warning',
   },
   { state: 'merged', icon: GitMerge, tone: 'merged', iconClass: 'text-merged' },
   {
     state: 'closed',
     icon: GitPullRequestClosed,
-    tone: 'neutral',
-    iconClass: 'text-muted-foreground',
+    tone: 'danger',
+    iconClass: 'text-danger',
   },
 ];
 

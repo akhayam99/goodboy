@@ -1,15 +1,10 @@
-import { slotValue } from './slotValue';
-import { useWriteContextSlot } from './useWriteContextSlot';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { BandStack, DrawerFrame, ScrollFade } from '@goodboy/ui';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { PANE_RHYTHM, SkeletonText, cn } from '@goodboy/ui';
 import { activeDecisionsNewestFirst } from '@goodboy/core/context';
 import type { SessionId } from '@goodboy/types';
 import {
   EMPTY_ARRAY,
   useAppStore,
-  useSessionLoading,
-  useSessionSlots,
-  useSessionSlotsLoad,
   useSlotHistoryCount,
   useSummarizerStatus,
 } from '../../../../store';
@@ -19,29 +14,33 @@ import type {
 } from '../../../../store/slices/drawer/state';
 import { decisionChangesSince } from '../../../../store/slices/contextDrawer/decisionChangesSince';
 import { selectContextBaseline } from '../../../../store/slices/contextDrawer/selectContextBaseline';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { NAMES } from '../../../../shared/utils/names';
-import { CONTEXT_SECTION_SLOT } from '../../contextSectionSlots';
-import { GoalTab } from './GoalTab';
-import { DecisionsSection } from './DecisionsSection';
-import { SummarySection } from './SummarySection';
-import { SummaryStatus } from './SummaryStatus';
-import { usePendingRemovals } from './usePendingRemovals';
-import { useContextBrief } from './useContextBrief';
-import { VersionsView } from './VersionsView';
-import { versionsBackOf } from './versionsBackOf';
-import { ContextUpdates } from './ContextUpdates';
-import { ContextCopyButton } from './ContextCopyButton';
-import { ContextPageFrame } from './ContextPageFrame';
-import { ContextLoadFailure } from './ContextLoadFailure';
-import { MarkContextRead } from './MarkContextRead';
-import { ContextSection } from './ContextSection';
-import { slotVisibility, youOnlyVisibility } from '../../roleVisibility';
-import { ExplanationsSection } from './ExplanationsSection';
-import { SendsSection } from './SendsSection';
-import { useContextLoads } from './useContextLoads';
-import { revealContextSection } from './revealContextSection';
 import { useLearningList } from '../../../../shared/hooks/useLearningList';
+import { NAMES } from '../../../../shared/utils/names';
+import { ROLE_SLOTS } from '../../../context/slotRouting';
+import { CONTEXT_SECTION_SLOT } from '../../contextSectionSlots';
+import { SHOWN_ROLES } from '../../roleVisibility';
+import { ContextHead } from './ContextHead';
+import { ContextLoadFailure } from './ContextLoadFailure';
+import { ContextPart } from './ContextPart';
+import type { ContextPartKey } from './contextPartKeyOf';
+import { contextReadersOf, EVERYTHING } from './contextReadersOf';
+import { contextReadOf } from './contextReadOf';
+import { DecisionsSection } from './DecisionsSection';
+import { ExplanationsSection } from './ExplanationsSection';
+import { FilesPart } from './FilesPart';
+import { GoalTab } from './GoalTab';
+import { QuestionsPart } from './QuestionsPart';
+import { RawDocumentEditor } from './RawDocumentEditor';
+import { revealContextSection } from './revealContextSection';
+import { SlotSourceActions } from './SlotSourceActions';
+import { useContextBrief } from './useContextBrief';
+import { useContextLoads } from './useContextLoads';
+import { useContextParts } from './useContextParts';
+import { usePendingRemovals } from './usePendingRemovals';
+import { useReadOnLeave } from './useReadOnLeave';
+import { useWriteContextSlot } from './useWriteContextSlot';
+import { VersionsView } from './VersionsView';
+import { WherePart } from './WherePart';
 
 type ContextSlotSection = Exclude<ContextDrawerSection, 'explanations'>;
 
@@ -49,61 +48,55 @@ type SectionParams = {
   readonly section: ContextSlotSection;
 };
 
+type PartParams = {
+  readonly part: ContextPartKey;
+};
+
 type Props = {
   readonly sessionId: SessionId;
   readonly section: ContextDrawerSection;
   readonly view: ContextDrawerView;
   readonly highlight?: ReadonlyArray<number>;
-  readonly isPage?: boolean;
-  readonly cards?: ReactNode;
-  readonly onClose: () => void;
 };
 
-export const ContextDrawer = ({
-  sessionId,
-  section,
-  view,
-  highlight = EMPTY_ARRAY,
-  isPage = false,
-  cards,
-  onClose,
-}: Props) => {
-  const slots = useSessionSlots(sessionId);
-  const loading = useSessionLoading(sessionId);
-  const slotsLoad = useSessionSlotsLoad(sessionId);
-  const summarizer = useSummarizerStatus(sessionId);
+const READERS = contextReadersOf({ roles: SHOWN_ROLES, roleSlots: ROLE_SLOTS });
+
+const WHERE_TITLE = 'Where it stands';
+
+export const ContextDrawer = ({ sessionId, section, view, highlight = EMPTY_ARRAY }: Props) => {
+  const { slots, goal, decisions, summary, files, questions, isLoading, hasFailed } =
+    useContextParts({ sessionId });
+  const isLocked = useSummarizerStatus(sessionId).status === 'running';
   const baseline = useAppStore((state) => selectContextBaseline({ state, sessionId }));
   const openContextDrawer = useAppStore((state) => state.openContextDrawer);
   const loadSessionSlots = useAppStore((state) => state.loadSessionSlots);
-  const writeSlot = useWriteContextSlot({ sessionId });
-  const versionsSection: ContextSlotSection = section === 'explanations' ? 'summary' : section;
+  const ledger = useAppStore((state) => state.sessionDecisions[sessionId]);
   const learnings = useAppStore((state) => state.sessionContextItems[sessionId] ?? EMPTY_ARRAY);
   const learningList = useLearningList({ items: learnings });
+  const writeSlot = useWriteContextSlot({ sessionId });
   const goalHistory = useSlotHistoryCount(sessionId, CONTEXT_SECTION_SLOT.goal);
   const decisionsHistory = useSlotHistoryCount(sessionId, CONTEXT_SECTION_SLOT.decisions);
   const summaryHistory = useSlotHistoryCount(sessionId, CONTEXT_SECTION_SLOT.summary);
+  const [readerKey, setReaderKey] = useState(EVERYTHING.key);
   const [rawSection, setRawSection] = useState<ContextSlotSection | null>(null);
   const removals = usePendingRemovals();
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
-  const goal = slotValue({ slots, key: 'goal' });
-  const decisions = slotValue({ slots, key: 'decisions' });
-  const summary = slotValue({ slots, key: 'last_output_summary' });
-  const ledger = useAppStore((state) => state.sessionDecisions[sessionId]);
+  const reader = READERS.find((candidate) => candidate.key === readerKey) ?? EVERYTHING;
+  const read = useMemo(() => contextReadOf({ reader, slots }), [reader, slots]);
   const changes = useMemo(
     () => decisionChangesSince({ ledger, since: baseline }),
     [baseline, ledger],
   );
-  const activeDecisionCount = useMemo(
+  const activeCount = useMemo(
     () => activeDecisionsNewestFirst({ ledger: ledger ?? EMPTY_ARRAY }).length,
     [ledger],
   );
-  const hasSlots = slots.length > 0;
-  const isLoading = !hasSlots && (loading.slots || slotsLoad === null);
-  const hasFailed = !hasSlots && !isLoading && slotsLoad === 'failed';
-  const isLocked = summarizer.status === 'running';
+  const brief = useContextBrief({ sessionId, goal, decisions, summary });
+  const versionsSection: ContextSlotSection = section === 'explanations' ? 'summary' : section;
 
   useContextLoads({ sessionId, hasLedger: ledger !== undefined });
+  useReadOnLeave({ sessionId });
 
   useEffect(() => {
     setRawSection(null);
@@ -113,151 +106,156 @@ export const ContextDrawer = ({
     if (view !== 'current') {
       return;
     }
-    revealContextSection({ scroller: scrollRef.current, section });
+    revealContextSection({ scroller: frameRef.current, section });
   }, [section, view]);
 
-  const brief = useContextBrief({ sessionId, goal, decisions, summary });
-
   const openVersions = ({ section }: SectionParams) =>
-    openContextDrawer({ sessionId, section: section, view: 'versions' });
+    openContextDrawer({ sessionId, section, view: 'versions' });
 
   const backToCurrent = () =>
     openContextDrawer({ sessionId, section: versionsSection, view: 'current' });
 
-  const back = versionsBackOf({ view, section: versionsSection, onBack: backToCurrent });
+  const notFor = ({ part }: PartParams): string | null => (read.sent.has(part) ? null : reader.who);
 
-  const toggleRaw = ({ section }: SectionParams) =>
-    setRawSection((current) => (current === section ? null : section));
-
-  const visibilityOf = ({ section }: SectionParams) =>
-    slotVisibility({ slot: CONTEXT_SECTION_SLOT[section] });
-
-  const sections = (() => {
-    if (view === 'versions') {
-      return (
-        <VersionsView
-          sessionId={sessionId}
-          slotKey={CONTEXT_SECTION_SLOT[versionsSection]}
-          back={isPage ? back : undefined}
-          onBack={backToCurrent}
-        />
-      );
-    }
-    if (hasFailed) {
-      return (
-        <ContextLoadFailure
-          title={NAMES.context}
-          onRetry={() => void loadSessionSlots(sessionId)}
-        />
-      );
-    }
+  if (view === 'versions') {
     return (
-      <>
+      <VersionsView
+        sessionId={sessionId}
+        slotKey={CONTEXT_SECTION_SLOT[versionsSection]}
+        back={{ label: `Back to ${NAMES.context}`, onBack: backToCurrent }}
+        onBack={backToCurrent}
+      />
+    );
+  }
+
+  if (hasFailed) {
+    return (
+      <ContextLoadFailure title={NAMES.context} onRetry={() => void loadSessionSlots(sessionId)} />
+    );
+  }
+
+  const isDecisionsShown =
+    rawSection === 'decisions' || (ledger?.length ?? 0) > 0 || decisions.trim() !== '';
+  const decisionsSection = (
+    <DecisionsSection
+      sessionId={sessionId}
+      changes={changes}
+      leftOut={read.leftOut.decisions}
+      highlight={highlight}
+      isLocked={isLocked}
+      isRawEditing={rawSection === 'decisions'}
+      sourceValue={decisions}
+      onWriteSource={(next) => writeSlot({ section: 'decisions', next })}
+      onCloseRawEditor={() => setRawSection(null)}
+      pendingRemovals={removals.pending}
+      onMarkRemoved={(number) => removals.mark({ number })}
+      onUnmarkRemoved={(number) => removals.unmark({ number })}
+      onClearRemovals={removals.clear}
+      onOpenVersions={decisionsHistory > 0 ? () => openVersions({ section: 'decisions' }) : null}
+    />
+  );
+
+  return (
+    <div
+      ref={frameRef}
+      className={cn(
+        '@container/context flex min-w-0 scroll-mt-default flex-col pt-default',
+        PANE_RHYTHM.contextFrame,
+      )}
+    >
+      <ContextHead
+        sessionId={sessionId}
+        readers={READERS}
+        reader={reader}
+        tokens={read.tokens}
+        brief={brief}
+        onRead={setReaderKey}
+      />
+      <div className="flex min-w-0 flex-col gap-section rounded-lg bg-subtle p-inset">
         <GoalTab
           sessionId={sessionId}
           value={goal}
           historyCount={goalHistory}
           isLoading={isLoading}
           isLocked={isLocked}
-          visibility={visibilityOf({ section: 'goal' })}
+          notFor={notFor({ part: 'goal' })}
           onOpenVersions={() => openVersions({ section: 'goal' })}
         />
-        <ContextSection
-          section="decisions"
-          count={activeDecisionCount}
-          layout={rawSection === 'decisions' ? 'prose' : 'rows'}
-          action={<MarkContextRead sessionId={sessionId} changes={changes} />}
-          visibility={visibilityOf({ section: 'decisions' })}
-          isLocked={isLocked}
-          historyCount={decisionsHistory}
-          onEdit={() => toggleRaw({ section: 'decisions' })}
-          onOpenVersions={() => openVersions({ section: 'decisions' })}
-        >
-          <DecisionsSection
-            sessionId={sessionId}
-            changes={changes}
-            highlight={highlight}
-            isLocked={isLocked}
-            isRawEditing={rawSection === 'decisions'}
-            sourceValue={decisions}
-            onWriteSource={(next) => writeSlot({ section: 'decisions', next })}
-            onCloseRawEditor={() => setRawSection(null)}
-            pendingRemovals={removals.pending}
-            onMarkRemoved={(number) => removals.mark({ number })}
-            onUnmarkRemoved={(number) => removals.unmark({ number })}
-            onClearRemovals={removals.clear}
-          />
-        </ContextSection>
-        <ContextSection
-          section="summary"
-          visibility={visibilityOf({ section: 'summary' })}
-          isLocked={isLocked}
-          historyCount={summaryHistory}
-          onEdit={() => toggleRaw({ section: 'summary' })}
-          onOpenVersions={() => openVersions({ section: 'summary' })}
-        >
-          <SummarySection
-            value={summary}
-            isLoading={isLoading}
-            isRawEditing={rawSection === 'summary'}
-            onWrite={(next) => writeSlot({ section: 'summary', next })}
-            onCloseRawEditor={() => setRawSection(null)}
-          />
-        </ContextSection>
-        {isLoading ? null : <SendsSection sessionId={sessionId} />}
-        <ContextSection
-          section="explanations"
-          count={learningList.visible.length}
-          layout="rows"
-          visibility={youOnlyVisibility()}
-        >
-          <ExplanationsSection list={learningList} />
-        </ContextSection>
-      </>
-    );
-  })();
-
-  const copy = <ContextCopyButton brief={brief} />;
-  const status = view === 'current' ? <SummaryStatus value={summary} /> : null;
-  const lead = (
-    <>
-      {status}
-      {cards}
-    </>
-  );
-
-  if (isPage) {
-    return (
-      <ContextPageFrame sessionId={sessionId} action={copy} cards={lead} frameRef={scrollRef}>
-        {sections}
-      </ContextPageFrame>
-    );
-  }
-
-  return (
-    <DrawerFrame
-      title={NAMES.context}
-      icon={CONCEPT_ICONS.context}
-      iconClassName="text-muted-foreground"
-      back={back}
-      onClose={onClose}
-      scroll="self"
-      action={copy}
-    >
-      <div className="shrink-0 px-2 pt-1">
-        <ContextUpdates sessionId={sessionId} />
+        {isLoading ? <SkeletonText lines={3} /> : null}
+        {summary.trim() === '' && rawSection !== 'summary' ? null : (
+          <ContextPart
+            part="where"
+            title={WHERE_TITLE}
+            notFor={notFor({ part: 'where' })}
+            menu={
+              <SlotSourceActions
+                label={WHERE_TITLE}
+                isLocked={isLocked}
+                historyCount={summaryHistory}
+                onEdit={() => setRawSection('summary')}
+                onOpenVersions={() => openVersions({ section: 'summary' })}
+              />
+            }
+          >
+            {rawSection === 'summary' ? (
+              <RawDocumentEditor
+                value={summary}
+                label="Session summary source"
+                onWrite={(next) => writeSlot({ section: 'summary', next })}
+                onClose={() => setRawSection(null)}
+              />
+            ) : (
+              <WherePart value={summary} leftOut={read.leftOut.where} />
+            )}
+          </ContextPart>
+        )}
+        {isDecisionsShown ? (
+          <ContextPart
+            part="decisions"
+            title={NAMES.decisions}
+            region="Decision records"
+            count={activeCount}
+            notFor={notFor({ part: 'decisions' })}
+            menu={
+              <SlotSourceActions
+                label={NAMES.decisions}
+                isLocked={isLocked}
+                historyCount={decisionsHistory}
+                onEdit={() => setRawSection('decisions')}
+                onOpenVersions={() => openVersions({ section: 'decisions' })}
+              />
+            }
+          >
+            {decisionsSection}
+          </ContextPart>
+        ) : null}
+        {files.length === 0 ? null : (
+          <ContextPart
+            part="files"
+            title="Files changed"
+            count={files.length}
+            notFor={notFor({ part: 'files' })}
+          >
+            <FilesPart files={files} leftOut={read.leftOut.files} />
+          </ContextPart>
+        )}
+        {questions.length === 0 ? null : (
+          <ContextPart
+            part="questions"
+            title="Open questions"
+            count={questions.length}
+            notFor={notFor({ part: 'questions' })}
+          >
+            <QuestionsPart
+              sessionId={sessionId}
+              questions={questions}
+              leftOut={read.leftOut.questions}
+            />
+          </ContextPart>
+        )}
+        {isDecisionsShown || isLoading || !read.sent.has('decisions') ? null : decisionsSection}
       </div>
-      <ScrollFade
-        className="min-h-0 flex-1"
-        viewportClassName="p-default"
-        viewportRef={scrollRef}
-        fadeSize={24}
-      >
-        <BandStack>
-          {status}
-          {sections}
-        </BandStack>
-      </ScrollFade>
-    </DrawerFrame>
+      <ExplanationsSection list={learningList} />
+    </div>
   );
 };

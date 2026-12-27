@@ -1,6 +1,6 @@
 # The Commits tab
 
-> **Read this when** you change the Commits tab of the Branch page: the graph, a live edit, Undo and Redo, backups and previous versions, Rebase on main or the history rewriter's copy. **Not for** the rebase banner and stop panel on every tab ([branch-push.md](branch-push.md#the-banners)) or Rebase all on the Projects card ([projects-card.md](projects-card.md#rebase-all)).
+> **Read this when** you change the Commits tab of the Branch page: the graph, a live edit, Undo and Redo, backups and previous versions, Rebase on main or the history rewriter's copy. **Not for** the rebase banner and stop panel on every tab ([branch-push.md](branch-push.md#the-banners)) or Rebase all ([linked-tasks-and-rebase-all.md](linked-tasks-and-rebase-all.md#rebase-all)).
 
 The Commits tab is where the branch is rewritten. There is no Rewrite history page:
 the old history address, the palette verb and Activity history rows land on
@@ -20,8 +20,8 @@ base row at the fork.
   `Not pushed` chip only on a commit that is not on origin, and the grip, a faint
   mark of a row that drags.
 - Each row's `...` menu lives in a fixed cell that shows on hover and focus
-  (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject stay on
-  the right click, since the drag handle moves a commit.
+  (`row-actions`, `HistoryRowActions`). Move up, Move down and Copy subject are in
+  ⌘K, since the drag handle moves a commit.
 - Next to the commit count sits one `?` button (`HistoryKeysHint`, an anchored popover) with
   `How to edit commits` (the Guide chapter Commits) and the keys of the focused row
   (`useHistoryKeys/historyKeys.ts`); no teaching line sits under the list.
@@ -44,8 +44,7 @@ reads `Edit commits`.
 - Undo and Redo icon buttons sit in the Commits header. The same actions use ⌘Z and
   ⌘⇧Z while the page is open; text fields keep their own undo. Leaving the page
   clears the edit stack but keeps its backup refs.
-- The existing Force push action updates the online branch separately. While the
-  branch is behind its base, Force push moves to `Branch actions`.
+- `Push` in the Branch header updates the online branch separately.
 
 ## A live edit
 
@@ -107,8 +106,8 @@ drop`, `Before a reword or edit`, worked out by `history_backup_facts`), the
 `Rebase on main` replays the branch on origin with the history engine and runs no
 agent.
 
-1. The engine first predicts the replay in memory. When it conflicts, the button
-   reads `Rebase on main · N conflicts`.
+1. The engine first predicts the replay in memory. When it conflicts, the header says
+   `Resolve N conflicts`, and a press asks at once with the branch untouched.
 2. A clean rebase moves the branch only after the engine checks the result, with a
    backup ref and a push with lease.
 3. A conflict stops the rebase with the branch as it was and asks in the panel

@@ -1,6 +1,5 @@
 {
   "deepImportsByPair": {
-    "actions -> artifacts": 1,
     "actions -> session": 1,
     "artifacts -> actions": 1,
     "artifacts -> attachments": 2,
@@ -43,7 +42,7 @@
     "resolve -> actions": 1,
     "resolve -> branch": 2,
     "review -> actions": 1,
-    "review -> diff": 2,
+    "review -> diff": 1,
     "review -> integrations": 2,
     "search -> inbox": 1,
     "search -> integrations": 1,
@@ -53,7 +52,7 @@
     "session -> branch": 1,
     "session -> budget": 1,
     "session -> chat": 1,
-    "session -> context": 4,
+    "session -> context": 3,
     "session -> integrations": 3,
     "session -> providers": 2,
     "session -> resolve": 2,

@@ -1,10 +1,10 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { usePinnedTimeZone } from '../../../test/usePinnedTimeZone';
+import { pinTimeZone } from '../../../test/pinTimeZone';
 import { snoozeTimesOf } from './snoozeTimesOf';
 
-usePinnedTimeZone({ timeZone: 'Europe/Rome' });
+pinTimeZone({ timeZone: 'Europe/Rome' });
 
 type AtParams = {
   readonly day: number;

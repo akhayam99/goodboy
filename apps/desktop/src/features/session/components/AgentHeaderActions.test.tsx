@@ -77,14 +77,14 @@ describe('AgentHeaderActions', () => {
     renderFor(agentFixture({ status: 'failed' }));
     expect(screen.queryByRole('button', { name: 'Reopen' })).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Mark done' }));
     });
     expect(liveAgent()?.doneAt).not.toBeUndefined();
   });
 
   it('shows no lifecycle button once an agent finished on its own', () => {
     renderFor(agentFixture({ status: 'completed' }));
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mark done' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
     expect(screen.getByRole('button', { name: 'More agent actions' })).toBeDefined();
   });
@@ -136,7 +136,7 @@ describe('AgentHeaderActions', () => {
 
   it('keeps the state button word at every width and folds it below 560px', () => {
     renderFor(agentFixture({ status: 'failed' }));
-    const close = screen.getByRole('button', { name: 'Close' });
+    const close = screen.getByRole('button', { name: 'Mark done' });
     expect(close.innerHTML).not.toContain('sr-only');
     expect(close.closest('[data-slot="header-actions-button"]')?.className).toContain(
       '@max-[560px]:hidden',
@@ -190,7 +190,7 @@ describe('AgentHeaderActions', () => {
     }
   });
 
-  it('keeps Close and Reopen out of the menu, the palette holds them', () => {
+  it('offers Mark done while the agent waits, and Reopen once it is done', () => {
     const open = agentFixture({ status: 'failed', name: 'Harborline' });
     const closed = agentFixture({
       status: 'failed',
@@ -217,12 +217,8 @@ describe('AgentHeaderActions', () => {
     const openLabels = labelsOf(open);
     const closedLabels = labelsOf(closed);
 
-    for (const labels of [openLabels, closedLabels]) {
-      expect(labels).toContain('Rename');
-      expect(labels).not.toContain('Close');
-      expect(labels).not.toContain('Reopen');
-      expect(labels.length).toBeLessThanOrEqual(5);
-    }
+    expect(openLabels).toEqual(['Continue', 'Rename', 'Mark done', 'Delete agent']);
+    expect(closedLabels).toEqual(['Reopen', 'Rename', 'Delete agent']);
   });
 
   it.each(['plain', 'adopted', 'autoRoot'] as const)(
@@ -284,7 +280,7 @@ describe('AgentHeaderActions', () => {
       const expected = {
         plain: ['Rename', 'Delete agent'],
         adopted: ['Rename', 'Delete agent'],
-        autoRoot: ['Rename', 'Delete agent'],
+        autoRoot: ['Rename', 'Mark done', 'Delete run'],
       } as const;
       expect(labels).toEqual(expected[state]);
     },

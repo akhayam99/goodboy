@@ -716,6 +716,7 @@ describe('the marks on the week grid', () => {
         model={model}
         span="week"
         events={events}
+        notes={[]}
         selectedId={null}
         onSelect={() => undefined}
       />,

@@ -31,10 +31,11 @@ type Params = {
 type MemberParams = {
   readonly state: State;
   readonly sessionId: SessionId;
+  readonly projectId: PrSeriesView['projectId'];
   readonly member: PrSeriesView['members'][number];
 };
 
-const memberMountIdOf = ({ state, sessionId, member }: MemberParams): MountId | null => {
+const memberMountIdOf = ({ state, sessionId, projectId, member }: MemberParams): MountId | null => {
   if (member.mountId !== null) {
     return member.mountId;
   }
@@ -42,7 +43,7 @@ const memberMountIdOf = ({ state, sessionId, member }: MemberParams): MountId | 
     return null;
   }
   const mount = (state.sessionMounts[sessionId] ?? []).find(
-    (candidate) => candidate.branch === member.branch,
+    (candidate) => candidate.projectId === projectId && candidate.branch === member.branch,
   );
   return mount === undefined ? null : mount.id;
 };
@@ -52,8 +53,8 @@ const ENDED_STATES: Readonly<Partial<Record<string, SeriesPartState>>> = {
   closed: 'closed',
 };
 
-const partOf = ({ state, sessionId, member }: MemberParams): SeriesPart => {
-  const mountId = memberMountIdOf({ state, sessionId, member });
+const partOf = ({ state, sessionId, projectId, member }: MemberParams): SeriesPart => {
+  const mountId = memberMountIdOf({ state, sessionId, projectId, member });
   const request = mountId === null ? null : mountRequestOf({ state, mountId });
   const label = member.label;
   if (mountId === null) {
@@ -95,7 +96,9 @@ const stripOf = ({ state, sessionId, series }: StripParams) => {
   const members = series.members
     .filter((member) => member.status !== 'omitted')
     .sort((left, right) => left.ordinal - right.ordinal);
-  const parts = members.map((member) => partOf({ state, sessionId, member }));
+  const parts = members.map((member) =>
+    partOf({ state, sessionId, projectId: series.projectId, member }),
+  );
   const total = Math.max(series.plannedCount ?? 0, parts.length);
   const known = new Set(parts.map((part) => part.ordinal));
   for (let ordinal = 1; ordinal <= total; ordinal += 1) {

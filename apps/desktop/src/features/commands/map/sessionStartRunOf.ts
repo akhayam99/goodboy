@@ -6,6 +6,7 @@ import { areWordsSaid } from '../areWordsSaid';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import type { LaunchPorts } from './launchNewSession';
+import { isSessionMeant } from './isSessionMeant';
 import { presetOf } from './presetOf';
 import { sessionLabelOf } from './sessionLabelOf';
 import { startLimitUsdOf } from './startLimitUsdOf';
@@ -40,7 +41,9 @@ export const sessionStartRunOf = ({ ports }: Params): AnyVoiceCommand =>
       undo: 'none',
       verb: 'Start',
       canRunWhenSaid: true,
-      isSaid: ({ args, said }) => areWordsSaid({ text: args.goal, said }),
+      isSaid: ({ args, state, said }) =>
+        areWordsSaid({ text: args.goal, said }) &&
+        isSessionMeant({ state, sessionId: args.session, goal: args.goal, said }),
       phrases: {
         it: [
           'fai partire un run qui per aggiungere i test della guardia',

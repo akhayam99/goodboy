@@ -23,12 +23,11 @@ export const PROVIDER_CONNECT_CAPABILITIES = {
     manualReason: null,
   },
   gemini: {
-    tier: 'manual',
-    browserOwner: 'none',
+    tier: 'one-click',
+    browserOwner: 'cli',
     reauthSignsOut: false,
     loginEnv: {},
-    manualReason:
-      'Antigravity has no login command: `agy` ships no auth subcommand at all. Sign in from the Antigravity app, or set GEMINI_API_KEY as a credential.',
+    manualReason: null,
   },
   copilot: {
     tier: 'one-click',
@@ -63,14 +62,13 @@ export const PROVIDER_CONNECT_CAPABILITIES = {
     browserOwner: 'none',
     reauthSignsOut: false,
     loginEnv: {},
-    manualReason:
-      'A provider you add has no sign in. Give it a base URL and a key in Settings, Providers.',
+    manualReason: 'A provider you add has no sign in. Give it a base URL and a key in Accounts.',
   },
   acp: {
     tier: 'manual',
     browserOwner: 'none',
     reauthSignsOut: false,
     loginEnv: {},
-    manualReason: 'An agent you add signs in with its own command. Add it in Settings, Providers.',
+    manualReason: 'An agent you add signs in with its own command. Add it in Accounts.',
   },
 } satisfies Readonly<Record<ProviderId, ProviderConnectCapability>>;

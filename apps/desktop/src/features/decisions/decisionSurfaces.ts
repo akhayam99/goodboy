@@ -7,5 +7,6 @@ export { DecisionSteps } from './components/DecisionSteps';
 export { DecisionScope } from './DecisionScope';
 export { useDecisionDesk } from './hooks/useDecisionDesk';
 export { useDecisionRows } from './hooks/useDecisionRows';
+export { useDeskDecision } from './hooks/useDeskDecision';
 export { useDeskField } from './hooks/useDeskField';
 export { useDecisionOffscreen } from './hooks/useDecisionOffscreen';

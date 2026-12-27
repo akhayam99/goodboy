@@ -94,7 +94,7 @@ What they contain does not matter: a file that names no hook today counts too.
   program the local git config names, so a pinned ssh key of a trusted
   repository keeps working ([git.md](../architecture/git.md#launching-git)). A
   CLI started there gets the same through `GIT_CONFIG_COUNT`
-- **The user sees it** in Workspace, Rules, Repository agent config, and as
+- **The user sees it** in Workspace, Rules, Permissions, Trusted repositories, and as
   a note at the start of a turn whose config was held back
 
 ### A git config that runs programs
@@ -148,9 +148,11 @@ The Rust tests run a scripted fake codex
 agy -p <PROMPT> --model <MODEL> --mode <plan|accept-edits> --sandbox [--settings <JSON, Read only>]
 ```
 
-- `agy` (v1.1.9) has no sign-in commands; `agy login` does not exist. The app
-  writes the session to `~/.gemini/antigravity-cli/`, which Goodboy trusts: any
-  session file means connected, and an email in one names the account
+- `agy` signs in with `agy login` and out with `agy logout` from 1.5.28 on
+  (`GEMINI_LOGIN_MIN_VERSION`), and `agy login --status` answers by exit code: 0 signed
+  in, 1 signed out. Any other answer, or an older `agy`, falls back to the session files
+  in `~/.gemini/antigravity-cli/`: one of them means connected, an email in one names the
+  account. An older `agy` with no session reads as too old and offers the update
 - An API key goes through the credential layer as `GEMINI_API_KEY`
 - Full access replaces `--mode` and `--sandbox` with `--dangerously-skip-permissions`
 - No stable JSON output: each stdout line is one `assistant_text` delta
@@ -178,8 +180,8 @@ copilot -p <PROMPT> --model <MODEL> -C <DIR> --output-format=json --disable-clie
   `--deny-tool=read`, `--deny-tool=url` and an empty `--available-tools=`, which
   leaves the model no tool to call. A name the CLI does not know there works
   too, but prints a notice into the answer
-- The update is `npm install -g @github/copilot@latest`, because the CLI's npm
-  install only reports a newer version
+- The update is `copilot update`, or `npm install -g @github/copilot@latest` when the
+  CLI came from npm, because that install only reports a newer version
 - No chat shape: the read-only chat refuses Copilot, like Gemini
 
 ### Stream

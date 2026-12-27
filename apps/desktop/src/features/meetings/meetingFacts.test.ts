@@ -92,6 +92,7 @@ const NOTE: ReminderEntry = {
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: 1,
 };
 

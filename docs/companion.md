@@ -28,7 +28,7 @@ A session the phone starts with Read only or Edits allowed never does more than
 that. Read only holds the session and keeps the level you picked, which counts
 once you lift the mode. Edits allowed saves level 2 at most, because on a session
 with a Lead that mode can also come from a level, so it holds nothing by itself.
-Ask first is the value the phone form opens with, and the action doesn't say
+Ask first, which the form calls Workspace rules, is the value the phone form opens with, and the action doesn't say
 whether a person picked it, so it changes nothing: that session follows the
 default mode and the level of the workspace, and can run with permissions
 bypassed. The form says so under the choice.
@@ -328,6 +328,36 @@ and `spawnAgent` when it names a role (`kind`), with the answer "an agent with a
 role is retired, start a run from the session instead". A `spawnAgent` with no
 role still starts an agent. A v2 phone sends no `spawnAgent` at all, so only a
 v1 phone that still offers the role picker sees the refusal.
+
+An allow, once or always, is refused with `not-permitted` when the phone can't
+have shown the request as it runs (`phoneRequestOf`). The message says to look at
+it on the Mac.
+
+- The folder of the run is sent as a label, `[ledger-core]/dist`, with one line
+  under it that says what the label is. A label is no shell text, so it can't
+  change what a command means, wherever the path stands in it (`folderLabelled`).
+- These still refuse, because the label would be wrong: `..`, a variable, an
+  escape or a brace in the path, which can lead out of the folder; `ssh`,
+  `docker` and the like, where the same path is another folder; and a command
+  that already holds the label.
+- `/dev`, `/tmp`, `/usr`, `/bin`, `/etc`, `/opt` and `/var` are sent as they are.
+  Any other absolute path is cut to its file name and refuses.
+- An edit is sent as its path and how many lines it adds and removes, on purpose
+  without its content, and says that it can be allowed there only if you can undo
+  it in Changes. The numbers come from the request, which the hash covers whole
+  (`changeCountsOf`). It refuses when they can't be known: a Write, whose old text
+  isn't in the request, a notebook, and a change of every match.
+- A read is sent as "Read" and its path. A path outside the folder refuses, and so
+  does a change that Changes doesn't keep, or one over a text Git doesn't have.
+  Any other tool sends its whole input.
+- When a yes lasts until the turn ends, the text says so in the words of the Mac.
+  It is part of the hash too, so a yes for one call never becomes a longer one.
+- Over 400 characters with those lines, a character nobody sees, a command outside the sandbox and
+  a field the text leaves out refuse too.
+- The folder is part of the hash the phone sends back, so a run that moved is
+  refused with `version-changed`.
+
+Deny always works.
 
 ## Listener lifetime
 

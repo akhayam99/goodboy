@@ -10,7 +10,7 @@ is open and no tool is open (`selectIsHomeShown`, from `selectIsMainEmpty` and
 holds `openBoardWorkspaceId` (`selectIsBoardShown`), and `captureLocation` prints the empty
 cell as `{ at: 'home' }` and the Board as `{ at: 'board' }`. **Reopen the last workspace**
 restores the saved place instead. `HomePage` is the page (`features/home/`); its
-`MainRegion` layer mounts only while Home is shown. What the cards show and where each
+`MainRegion` layer mounts only while Home is shown. What it shows and where each
 number comes from is in [features/board.md](../features/board.md#home).
 
 - **A tool takes the place of Home.** Open Terminal, Browser, Scripts, Ports or Ask on Home and
@@ -47,8 +47,8 @@ version ([brand.md](../brand.md)). Under it:
   lockup staying put; Cancel or Escape goes back, and Create opens and lands in the
   new workspace whatever its folders.
 - **No workspace yet**: a card on how a workspace starts, with New workspace and,
-  while setup is unfinished in the main window, "Setup paused at Workspace · 1 of 3
-  done" and **Resume setup** (`useSetupResume`, counted by `setupProgress`).
+  while setup is unfinished in the main window, where it stopped and **Resume setup**
+  (`useSetupResume`).
 - **Reopen the last workspace on launch**, a switch.
 
 Setup mounts over Workspaces, in the main window only
@@ -63,17 +63,34 @@ Every door that creates or adds folders opens one inline form, `NewWorkspaceForm
 
 | Mode        | Where                                         | Notes                                |
 | ----------- | --------------------------------------------- | ------------------------------------ |
-| `first-run` | the setup Workspace step                      | title "Your first workspace"         |
+| `first-run` | the second step of setup (`CodeStep`)         | body only, the step holds the title  |
 | `new`       | the New workspace studio and Home             | never reopens setup                  |
 | `add`       | the empty board, Settings, Workspace, folders | adds to the workspace it names by id |
 
-1. **Pick or drop a folder.** Choose folder (Cmd+O) or a drop only reads:
-   `validate_git_repo`, `scan_child_repos` and the move preview fill a draft in
-   memory (`useWorkspaceDraft`).
+`useNewWorkspace` holds the draft, the clone and the search, and names the one stage
+the form is in; `NewWorkspaceBody` draws it. `first-run` and `new` open on what the
+search found, `add` on the drop area.
+
+1. **Found code** (`useCodeFolders`, `find_code_folders`). Each folder that holds
+   repositories is one row, the last used first, without what a workspace already
+   holds. **Use <name>** reads the kept repositories and creates at once (`adopt`); a
+   question (a move, a reconnect, a folder that can't be read) opens the draft instead.
+   A finished clone goes the same way.
+   **Or pick or drop a folder.** Choose a folder (Cmd+O) or a drop anywhere on the
+   form only reads: `validate_git_repo`, `scan_child_repos` and the move preview fill a
+   draft in memory (`useWorkspaceDraft`).
 2. **Name.** The workspace takes the folder's name (`nameFromFolder`), edited in
    place; Escape while editing restores it.
-3. **Create** calls `createWorkspaceWithFolders` once, with an id the draft made
-   before the write; Retry reuses it. Nothing is written before Create.
+3. **Permissions.** `PermissionLine` says what new sessions start with, in every stage
+   but the search. In `new`, **Change** opens `PermissionChoice`: the four modes, what
+   the picked one does, and what it becomes on the connected agents (`runsAsLineOf`).
+   `first-run` only says the line. The draft holds the pick, so a failed Create or
+   another folder keeps it, and every way of creating sends it as
+   `defaultPermissionMode`, Use included. `add`, and a setup that fills a workspace
+   already there, show nothing and never change its mode.
+4. **Create** calls `createWorkspaceWithFolders` once, with an id the draft made
+   before the write; Retry reuses it, and saves a new pick on a workspace the
+   first try already made. Nothing is written before Create.
 
 What a pick shows: a repository its Git and default branch; a subfolder of one snaps
 to its root and says so; a folder of repositories lists them checked; a plain folder
@@ -85,9 +102,24 @@ while agents run there, and the move happens on Create.
 
 Each read carries a pick number, taken before the folder dialog opens (`isPicking`
 keeps Choose folder busy), so an answer for an older pick, or one arriving after
-Start from scratch, Back or closing the form, is dropped.
+Start a new one, Back or closing the form, is dropped.
 
-**Start from scratch** asks a folder name and a location (the last parent folder,
+### Where the search looks
+
+`find_code_folders` (`src-tauri/src/code_folders.rs`) takes no argument, so the page
+can't send it anywhere else. It opens only the folders of `PARENT_NAMES` directly under
+home (Code, Developer, Projects, Work, Dev, Src, Repos, GitHub and the like, in both
+cases), and two levels below them.
+
+- It never lists home, and never opens Documents, Desktop, Downloads, Library or iCloud,
+  so macOS has nothing to ask.
+- It follows no link, at any level. A folder on another disk or one kept in the cloud
+  (`SF_DATALESS`) is skipped, and so is a hidden one.
+- A repository is a folder with a real `.git` folder. A linked worktree has a file there
+  and is left out. The search reads no file: the date is the one of `HEAD` and `index`.
+- It stops at 200 folders or 1.5 seconds and says which (`cut`).
+
+**Start a new one** asks a folder name and a location (the last parent folder,
 else home, changed with the system picker). Create makes the folder, a repository on
 `main` with a first commit holding only `.gitignore`, and the workspace named after
 it; outside setup it opens the first lap session, in setup the next step.
@@ -160,7 +192,7 @@ chord is new chat, new terminal and New question ([keyboard.md](../keyboard.md))
 - **From Tasks**: **Start** on an issue calls `pickIssue`, putting it in
   `pickedIssues` and filling the field with its goal (`issueGoalOf`, the title when
   the goal is empty; the `goodboy:start-run:new` event). Picking an issue in setup
-  (`FirstSessionStep`) seeds the field the same way, in place. Picked issues show as
+  (`FirstTask`) seeds the field the same way, in place. Picked issues show as
   removable rows above the field (`PickedIssueRow`).
 
 ### Start is the only way a session is born

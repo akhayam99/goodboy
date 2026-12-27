@@ -7,9 +7,16 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+const t = vi.hoisted(() => ({
+  startBatch: vi.fn<typeof StartBatch>(),
+}));
+
+vi.mock('../../../resolve/startBatch', () => ({ startBatch: t.startBatch }));
+
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
+  type AgentId,
   type MountId,
   type ProjectId,
   type PullRequestState,
@@ -17,6 +24,7 @@ import {
   type SessionProjectMount,
   type WorktreeStatus,
 } from '@goodboy/types';
+import type { startBatch as StartBatch } from '../../../resolve/startBatch';
 import { aProject, aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import {
@@ -32,6 +40,7 @@ import type { BranchReviewCounts } from '../../branchPrimary';
 import { REVIEW_REQUEST_EVENT, isReviewRequest } from '../../../review/reviewRequest';
 import { NO_COMMENT_FACTS, type BranchStepComments } from '../../branchStepOf';
 import { useBranchControls } from '../../hooks/useBranchControls';
+import { BranchNotices } from '../BranchNotices';
 import { BranchHeader } from './index';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-ledger-export' });
@@ -107,6 +116,12 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  t.startBatch.mockReset();
+  t.startBatch.mockResolvedValue({
+    batchId: 'batch-1',
+    launchId: 'launch-1',
+    agentId: brandId<AgentId>({ value: 'agent-fixer' }),
+  });
   await resetStoryStore();
   storySpies.tauriInvoke.mockImplementation(async (command) =>
     command === 'db_select' ? [] : null,
@@ -165,12 +180,20 @@ const Harness = ({ comments, review = NO_REVIEW, status = null }: HarnessProps) 
     mergeLabel: 'Squash and merge',
   });
   return (
-    <BranchHeader
-      title={MOUNT.branch}
-      controls={controls}
-      isPushBusy={false}
-      isPrimaryYielding={false}
-    />
+    <>
+      <BranchHeader
+        title={MOUNT.branch}
+        controls={controls}
+        isPushBusy={false}
+        isPrimaryYielding={false}
+      />
+      <BranchNotices
+        sessionId={SESSION_ID}
+        controls={controls}
+        isStepHidden={false}
+        isSetupOfferShown={false}
+      />
+    </>
   );
 };
 
@@ -261,7 +284,7 @@ describe('the branch menu keeps the push the header does not show', () => {
       status: UNPUSHED,
     });
 
-    expect(primaries().map((button) => button.textContent)).toEqual(['Answer']);
+    expect(primaries().map((button) => button.textContent)).toEqual(['Answer the question']);
     fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
     fireEvent.click(
       screen.getAllByRole('menuitem').find((item) => (item.textContent ?? '').startsWith('Push')) ??
@@ -276,17 +299,20 @@ describe('the branch menu keeps the push the header does not show', () => {
     expect(pushCommands).toEqual([]);
   });
 
-  it('holds the seven fixed rows and that push on the fullest pull request', () => {
+  it('holds the seven fixed rows, that push and the way to choose comments', () => {
     renderHeader({ comments: ONE_FIXABLE, status: UNPUSHED });
 
-    expect(menuLabels()).toHaveLength(8);
+    const labels = menuLabels();
+    expect(labels).toHaveLength(9);
+    expect(labels[0]).toBe('Choose the comments to fix…');
   });
 });
 
 describe('the branch header comment steps do the work on any tab', () => {
-  it('opens the Fix form at Fix N comments and never switches tab', () => {
+  it('starts one agent at Fix N comments, with no drawer and no other tab', async () => {
     const navigate = vi.fn<StoreState['navigate']>();
-    useAppStore.setState({ navigate });
+    const reportError = vi.fn<StoreState['reportError']>();
+    useAppStore.setState({ navigate, reportError });
     const fixableThreadIds = ['thread-a', 'thread-b', 'thread-c', 'thread-d'];
     renderHeader({
       comments: {
@@ -298,14 +324,59 @@ describe('the branch header comment steps do the work on any tab', () => {
     });
 
     expect(primaries()).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Fix 4 comments' }));
+    const button = screen.getByRole('button', { name: 'Fix 4 comments' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+
+    await waitFor(() => expect(t.startBatch).toHaveBeenCalledTimes(1));
+    expect(t.startBatch.mock.calls[0]?.[0]).toMatchObject({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      threadIds: fixableThreadIds,
+      launchChoice: { mode: 'apply' },
+    });
+    expect(useAppStore.getState().drawer).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('says why the fix did not start, and can be pressed again', async () => {
+    t.startBatch.mockRejectedValueOnce(new Error('No provider is connected'));
+    renderHeader({
+      comments: {
+        facts: { ...NO_COMMENT_FACTS, fixable: 1 },
+        readyThreadIds: [],
+        fixableThreadIds: ['thread-a'],
+        runSuggestedThreadIds: [],
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fix 1 comment' }));
+
+    expect((await screen.findByRole('alert')).textContent).toContain('No provider is connected');
+    fireEvent.click(screen.getByRole('button', { name: 'Fix 1 comment' }));
+    await waitFor(() => expect(t.startBatch).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('opens the choice of comments from the menu and starts nothing', () => {
+    renderHeader({
+      comments: {
+        facts: { ...NO_COMMENT_FACTS, fixable: 2 },
+        readyThreadIds: [],
+        fixableThreadIds: ['thread-a', 'thread-b'],
+        runSuggestedThreadIds: [],
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Branch actions' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Choose the comments to fix…' }));
 
     const drawer = useAppStore.getState().drawer;
-    expect(drawer?.kind).toBe('fix-comments');
-    expect(drawer?.kind === 'fix-comments' ? drawer.payload.threadIds : null).toEqual(
-      fixableThreadIds,
-    );
-    expect(navigate).not.toHaveBeenCalled();
+    expect(drawer?.kind === 'fix-comments' ? drawer.payload.threadIds : null).toEqual([
+      'thread-a',
+      'thread-b',
+    ]);
+    expect(t.startBatch).not.toHaveBeenCalled();
   });
 
   it('opens the comment a fix asks about at Answer, ahead of the push', () => {
@@ -322,7 +393,7 @@ describe('the branch header comment steps do the work on any tab', () => {
     });
 
     expect(primaries()).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Answer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Answer the question' }));
 
     expect(navigate).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -424,7 +495,7 @@ describe('the branch header counts a comment that suggests a run apart from Fix 
   const secondaries = (): ReadonlyArray<string | null> =>
     [...document.querySelectorAll('[data-branch-secondary]')].map((node) => node.textContent);
 
-  it('fixes only the small comments and offers Start a run beside them', () => {
+  it('fixes only the small comments and offers Start a run beside them', async () => {
     const navigate = vi.fn<StoreState['navigate']>();
     useAppStore.setState({ navigate });
     renderHeader({
@@ -440,11 +511,9 @@ describe('the branch header counts a comment that suggests a run apart from Fix 
     expect(secondaries()).toEqual(['Start a run']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Fix 2 comments' }));
-    const drawer = useAppStore.getState().drawer;
-    expect(drawer?.kind === 'fix-comments' ? drawer.payload.threadIds : null).toEqual([
-      'thread-typo',
-      'thread-import',
-    ]);
+    await waitFor(() =>
+      expect(t.startBatch.mock.calls[0]?.[0].threadIds).toEqual(['thread-typo', 'thread-import']),
+    );
   });
 
   it('opens the first broad comment with its start form at Start a run', () => {

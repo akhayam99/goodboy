@@ -36,7 +36,7 @@ Each branch or series is its own group, and the groups that need you come first.
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-list-light.webp" alt="The Artifacts tab of a Harborline session grouped By branch, with the All, Plans, Reports and Wireframes filters and the By branch and By state switch: payments-api fix/duplicate-credit, notify-relay feat/retry-budget and ledger-core rec/2-backfill, their rows marked Ready or Ready to run, a report marked Also on another branch, then No branch and Recently deleted with Show">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Plan parts and Run plan
 
@@ -74,7 +74,7 @@ An agent that is still writing takes the comments in its queue, as a chat messag
 
 Read a report as one document. The page head names it once, with who wrote it and when. The document starts with its kind and date. The **Outline** on the left jumps to each section, and **Edit** changes the text in place.
 
-**Regenerate** sits in the page head, beside the other actions, and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next regenerate or until you leave the page.
+**Write again** sits in the page head, beside the other actions, and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next one or until you leave the page.
 
 If it fails, the error and **Retry report** show and the report you had is untouched. In a second window the first regenerate wins and the late one is dropped. The same chips sit under the brief when you create a report.
 
@@ -82,10 +82,10 @@ While an agent still writes an artifact, its page says so in one sentence. **Fol
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-report-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-report-light.webp" alt="The report Retried webhooks no longer double credit, rev 2, with an Outline (What was wrong, Where it came from, What changed, Evidence, Sources, Open questions, Next steps), the section What was wrong and the What changed table">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-report-light.webp" alt="The report Retried webhooks no longer double credit, with an Outline (What was wrong, Where it came from, What changed, Evidence, Sources, Open questions, Next steps), the section What was wrong and the What changed table">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Files on disk
 
@@ -111,7 +111,7 @@ The form has these fields:
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-create-light.webp" alt="The Draw a wireframe form with a Brief, Fidelity set to Repository styled wireframe, Target set to Phone and desktop, a Context line of 10 sections and the Model chooser beside Discard and Generate wireframe, ready to press">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Wireframes scouted first
 
@@ -122,7 +122,7 @@ Get wireframes that start from your code. Before drawing, two scouts read the re
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-scouts-light.webp" alt="The Artifacts tab of a session while a wireframe is still being written, with Agents on this run: screens and routes done in 14s with 8 of 11 claims verified, and data and contracts still running">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Wireframe versions
 
@@ -137,7 +137,7 @@ See what changed between two wireframe versions side by side. Pick the versions 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/artifact-compare-light.webp" alt="Compare v2 to v3 of the Deliveries wireframe: the screens Deliveries (Changed), Delivery detail (Same) and Endpoints (Same), the two frames A v2 and B v3 side by side with the Stuck delivery banner and the Attempts column only in v3, and a collapsed Changes on this screen line with a count of 2">
 </picture>
 
-<sub>Screenshot from Goodboy 0.63.0</sub>
+<sub>Screenshot from Goodboy 0.67.1</sub>
 
 ### Ask for a change
 
@@ -153,7 +153,7 @@ On an empty Artifacts page the import sits in **New artifact**. Once the session
 
 Bring back an earlier plan, report or wireframe as a new revision, with its author, without losing the later ones. When the list doesn't load it says so in plain words with **Retry**.
 
-### Save a copy and New variant
+### Save as and Draw again
 
 Export a wireframe as a folder of pages, or redraw it at the other fidelity.
 

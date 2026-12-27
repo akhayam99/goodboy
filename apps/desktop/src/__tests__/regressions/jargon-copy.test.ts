@@ -56,12 +56,13 @@ describe('on-screen copy writes the product name with its capital', () => {
 });
 
 describe('on-screen copy says no internal word', () => {
-  it.each(['Mount a project', 'Unmount ledger-core?', 'Unmounted ledger-core.'])(
-    'lets the session verb in %s through',
-    (text) => {
-      expect(JARGON.test(text)).toBe(false);
-    },
-  );
+  it.each([
+    'Mount a project',
+    'Remove ledger-core from the session?',
+    'Removed ledger-core from the session.',
+  ])('lets the session verb in %s through', (text) => {
+    expect(JARGON.test(text)).toBe(false);
+  });
 
   it.each(['Open the mount', 'Two mounts share a folder'])('flags the noun in %s', (text) => {
     expect(JARGON.test(text)).toBe(true);

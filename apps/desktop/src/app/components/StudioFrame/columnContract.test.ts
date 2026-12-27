@@ -26,7 +26,6 @@ type Forbidden = {
 const NO_EXCEPTION: ReadonlySet<string> = new Set();
 
 const FIXED_PX_ALLOWLIST: ReadonlySet<string> = new Set([
-  'features/onboarding/OnboardingWizard/WizardFrame.tsx',
   'features/workspace/components/WorkspaceLauncher/index.tsx',
 ]);
 
@@ -165,7 +164,6 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   mail: ['features/mail/components/MailPage/index.tsx'],
   calendar: ['features/calendar/components/CalendarPage/index.tsx'],
   workspace: ['app/components/WorkspacePage/index.tsx'],
-  yourList: ['features/capture/components/YourListPage/index.tsx'],
   calendarMeeting: [
     'features/meetings/components/MeetingsPage.tsx',
     'features/meetings/components/MeetingPage.tsx',

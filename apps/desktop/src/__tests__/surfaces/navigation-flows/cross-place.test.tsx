@@ -54,25 +54,7 @@ beforeAll(async () => {
   await import('../../../features/session/components/SessionWorkspace/parts/FilesPane');
 });
 
-const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'impact'];
-
-const workspaceDoorIn = (id: string): HTMLElement => {
-  const existing = screen.queryByTestId(`workspace-door-${id}`);
-  if (existing !== null) {
-    return existing;
-  }
-  const head = document.querySelector<HTMLElement>(
-    '[data-shell-rail] [data-shell-rail-item="workspace"]',
-  );
-  expect(head, 'no workspace head on the sidebar').not.toBeNull();
-  fireEvent.click(requireValue({ value: head }));
-  return screen.getByTestId(`workspace-door-${id}`);
-};
-
 const door = (id: string): HTMLElement => {
-  if (WORKSPACE_DOORS.includes(id)) {
-    return workspaceDoorIn(id);
-  }
   const found = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${id}"]`,
   );
@@ -550,7 +532,6 @@ describe('moving across every place keeps one frame', () => {
       [() => door('inbox'), 'inbox'],
       [() => door('chat'), 'chat'],
       [() => door('workspacePage'), 'workspace'],
-      [() => door('impact'), 'impact'],
     ];
     for (const [control, kind] of doors) {
       await click(control());
@@ -645,7 +626,7 @@ describe('moving across every place keeps one frame', () => {
       useAppStore.getState().navigation[useAppStore.getState().currentWorkspaceId ?? '']?.entries
         .length;
 
-    await openPalette(/^Settings: Storage and search/, 'storage');
+    await openPalette(/^Settings: Storage/, 'storage');
 
     const focus = useAppStore.getState().appStudio;
     expect(focus?.kind).toBe('settings');
@@ -884,7 +865,7 @@ describe('moving across every place keeps one frame', () => {
       }
 
       await openPage('Branch');
-      for (const tab of ['Changes', 'Review'] as const) {
+      for (const tab of ['Changes', 'Comments'] as const) {
         await click(getSection(new RegExp(`^${tab}`)));
         expect(useAppStore.getState().branchTab[sessionId]).toBe(
           tab === 'Changes' ? 'files' : 'comments',
@@ -920,7 +901,7 @@ describe('moving across every place keeps one frame', () => {
       });
       await escape();
       await openPage('Branch');
-      await click(getSection(/^Review/));
+      await click(getSection(/^Comments/));
       expectPlace({
         session: sessionId,
         lens: 'branch',

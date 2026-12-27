@@ -162,7 +162,7 @@ under its title (the first lap) receives it through `PaneBannerContext` and `Pan
 draws it as the first body block on the column, once, so the title never moves. The session overview's goal band under the header holds one
 `Goal` line (an 11px faint label, the goal in muted text on one line with an
 ellipsis) only when the goal says more than the title, or `Add a goal` when
-there is none, then one row of facts: `Context`, `Artifacts`, linked work, `Link work` and the cost. Goal, decisions and summary
+there is none, then one row of facts: `Context`, `Artifacts`, linked work, `Link a task` and the cost. Goal, decisions and summary
 live in the Context drawer, never as a block in the column. `scroll="body"` keeps the header fixed above a scrolling body that fades
 softly under it, with no hairline across the pane,
 `scroll="self"` hands the body a bounded region that scrolls itself (a
@@ -323,7 +323,7 @@ When confirmation fails, `InlineConfirm` stays open and shows the formatted reas
 
 ## Section rhythm
 
-`PANE_RHYTHM.stack` separates peer sections. `Divider` separates app chrome from content, never content from content: [docs/styling.md](../../../docs/styling.md) owns the rule. The folder groups in the Projects card are content too: the parent's 12px `gap` sets one group apart from the next, one step above the flush rows inside a group, with no `Divider`. Section children do not add margins. `SectionHeader` is the standard section heading, with an optional description. The eyebrow size is the default for every surface. `size="page"` is only for a document whose body is prose the reader came for, such as the guide or a creation flow's form sections. Description copy comes only through `hint`, so its size and muted tone stay matched to the heading grade.
+`PANE_RHYTHM.stack` separates peer sections. `Divider` separates app chrome from content, never content from content: [docs/styling.md](../../../docs/styling.md) owns the rule. Section children do not add margins. `SectionHeader` is the standard section heading, with an optional description. The eyebrow size is the default for every surface. `size="page"` is only for a document whose body is prose the reader came for, such as the guide or a creation flow's form sections. Description copy comes only through `hint`, so its size and muted tone stay matched to the heading grade.
 
 **One page, one section header.** The sections of a page (the Overview's Projects, Next and Unassigned notes) all open with `SectionHeader` at `headingLevel={2}`: the eyebrow, an optional count in `meta`, the section's one control in `action` and its one line of explanation in `hint`. A section never builds its own heading from a `h2` and type classes.
 
@@ -339,7 +339,7 @@ same `icon`, `hint`, `action` and `headingLevel` slots `SectionHeader` gives).
 A group inside a section names itself on the band's first row (`groupLabel`),
 in sentence case on `text-meta` medium muted. A group of one row drops its label. Rows inside are
 `BandRow`: `rounded-sm` (8 minus 4, concentric) with `bg-hover` when they act.
-Bands of one block stack 8px apart (`BandStack`, `gap-tight`), sections 32px (`gap-section`).
+Bands of one block stack 8px apart (`gap-tight`), sections 32px (`gap-section`).
 
 Use a band where something is configured in groups: defaults, the provider
 page, settings, a tool's detail, skills. Never on a navigation or selection
@@ -371,9 +371,9 @@ Artifacts exempted by `DESIGN.md`, including the text of an open question, never
 
 **One card action grammar.** Two fixed slots. Navigation sits top right and is
 always visible. Lifecycle and destructive actions sit bottom right, visible at
-rest. A Board card says its state once, with the dot of its line about now: the quick
-action stays `muted-foreground` at rest and takes its tone only on hover, and a pull
-request number is quiet in every state. `CardAction` has no resting tint unless
+rest. A Board card says what happens now with one dot: the quick action stays
+`muted-foreground` at rest and takes its tone only on hover. A pull request number is
+quiet, and the icon beside it has the colour of its state. `CardAction` has no resting tint unless
 a caller passes `highlighted` for a state of its own (an inspected or armed row). The
 warning line paints with `warning-mark` (the same amber as `warning` in dark, a
 lighter amber in light), because the text amber reads brick red as a line. Icon actions use the shared `Tooltip`, never the native `title`. No action
@@ -589,6 +589,6 @@ The `footer-cta-bar` rule in
 `apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts
 those shapes per file and fails on a new one. The only pinned row left is a
 chat composer (`dock={conversation.composer}`). A review surface that lives
-over a long diff puts its submit in the diff toolbar instead (Write review's
+over a long diff puts its submit at the end of the tab row instead (Write review's
 Submit review, the diff lens notes), the way a code host puts Review changes at
 the top.

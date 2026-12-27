@@ -15,6 +15,7 @@ import {
 import { useAppStore } from '../../../../store';
 import { CLEANUP_GROUP_ORDER } from '../../../../store/slices/cleanup/cleanupItemsOf';
 import type { CleanupGroup } from '../../../../store/slices/cleanup/types';
+import type { StorageScope } from '../../../../store/slices/storage/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { pluralize } from '../../../../shared/utils/pluralize';
@@ -37,8 +38,18 @@ const KEPT_LABEL: Readonly<Record<string, string>> = {
 
 const CleanupIcon = CONCEPT_ICONS.delete;
 
-export const CleanupSection = () => {
-  const items = useCleanupItems();
+type Props = {
+  readonly scope: StorageScope;
+};
+
+export const CleanupSection = ({ scope }: Props) => {
+  const { items, elsewhere } = useCleanupItems({ scope });
+  const workspaceName = useAppStore((state) =>
+    scope.kind === 'workspace'
+      ? (state.workspaces.find((workspace) => workspace.id === scope.id)?.name ?? null)
+      : null,
+  );
+  const setStorageScope = useAppStore((state) => state.setStorageScope);
   const status = useAppStore((state) => state.cleanupStatus);
   const kept = useAppStore((state) => state.cleanupKept);
   const chosenIds = useAppStore(
@@ -80,7 +91,10 @@ export const CleanupSection = () => {
   const chosen = items.filter((item) => chosenIds.includes(item.id));
   const chosenBytes = chosen.reduce((sum, item) => sum + (item.bytes ?? 0), 0);
   const isDone = useAppStore((state) => state.cleanupDone !== null);
-  const isShown = items.length > 0 || kept.length > 0 || isDone || status === 'failed';
+  const isWholeMac = scope.kind === 'all';
+  const isKeptShown = isWholeMac && kept.length > 0;
+  const isShown =
+    items.length > 0 || elsewhere.length > 0 || isKeptShown || isDone || status === 'failed';
   if (!isShown) {
     return null;
   }
@@ -128,7 +142,7 @@ export const CleanupSection = () => {
             );
           })
         )}
-        {kept.length === 0 ? null : (
+        {!isKeptShown ? null : (
           <div role="group" aria-label="Kept" className="flex flex-col gap-1">
             <BandRow>
               <SectionLabel label="Kept" count={kept.length} headingLevel={3} />
@@ -172,7 +186,17 @@ export const CleanupSection = () => {
               disabled={chosen.length === 0 || isBusy}
               onClick={() => void runCleanup({ ids: chosen.map((item) => item.id), isBulk: true })}
             >
-              {`Clean ${pluralize(chosen.length, 'item')} · ${formatBytes({ bytes: chosenBytes })}`}
+              {`Clean ${pluralize(chosen.length, 'item')}${workspaceName === null ? '' : ` in ${workspaceName}`} · ${formatBytes({ bytes: chosenBytes })}`}
+            </Button>
+          </BandRow>
+        )}
+        {elsewhere.length === 0 ? null : (
+          <BandRow>
+            <span className="min-w-0 flex-1 text-meta text-muted-foreground">
+              {`${pluralize(elsewhere.length, 'more item')} on this Mac · ${formatBytes({ bytes: elsewhere.reduce((sum, item) => sum + (item.bytes ?? 0), 0) })}`}
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => setStorageScope({ kind: 'all' })}>
+              Show the whole Mac
             </Button>
           </BandRow>
         )}

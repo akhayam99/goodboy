@@ -46,35 +46,31 @@ type MountParams = {
   readonly state: NewWorkspaceSceneState;
 };
 
+const TICKS = 10;
+
 const mount = async ({ state }: MountParams) => {
   render(<NewWorkspaceScene state={state} theme="light" />);
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(1000);
-  });
-  expect(screen.getByRole('heading', { name: 'Your first workspace' })).toBeDefined();
+  for (let tick = 0; tick < TICKS; tick += 1) {
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+  }
+  expect(screen.getByRole('heading', { name: 'New workspace' })).toBeDefined();
 };
 
 describe('new workspace scenes', () => {
-  it('opens on the drop area', async () => {
+  it('offers three ways in when nothing is found', async () => {
     await mount({ state: 'empty' });
-    expect(screen.getByRole('button', { name: /drop a folder here/i })).toBeDefined();
+    screen.getByRole('button', { name: /^Choose a folder/ });
+    screen.getByRole('button', { name: /^Clone a repository/ });
+    screen.getByRole('button', { name: /^Start a new one/ });
   });
 
-  it('lists the folders this Mac has, with the first one ticked', async () => {
-    await mount({ state: 'likely' });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1000);
-    });
-    expect(screen.getByRole('checkbox', { name: 'Look in ~/Code' })).toHaveProperty(
-      'checked',
-      true,
-    );
-    expect(screen.getByRole('checkbox', { name: 'Look in ~/work' })).toHaveProperty(
-      'checked',
-      false,
-    );
-    expect(screen.queryByRole('checkbox', { name: 'Look in ~/dev' })).toBeNull();
-    screen.getByRole('button', { name: 'Look in 1 folder' });
+  it('lists the code this Mac has, the last used one marked', async () => {
+    await mount({ state: 'found' });
+    screen.getByRole('radio', { name: /Harborline/, checked: true });
+    screen.getByRole('radio', { name: /Acme web/, checked: false });
+    screen.getByRole('button', { name: /^Use Harborline/ });
   });
 
   it('reads one repository with its branch', async () => {

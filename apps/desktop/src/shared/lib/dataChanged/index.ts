@@ -10,10 +10,12 @@ export type WorkspaceDataKey =
   | 'auto.level'
   | 'auto.levelNotice'
   | 'overrides'
+  | 'profile'
   | 'permissionDefault'
   | 'home.layout'
   | 'session.language'
   | 'calendar.span'
+  | 'notes'
   | 'reach.merging'
   | 'reach.pullRequest';
 

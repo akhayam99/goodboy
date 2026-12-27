@@ -13,8 +13,8 @@ type CalendarDrawers = {
   readonly selectedId: string | null;
   readonly openEvent: (params: EventParams) => void;
   readonly openAdd: () => void;
-  readonly isNotesOpen: boolean;
-  readonly toggleNotes: () => void;
+  readonly isMeetingsOpen: boolean;
+  readonly toggleMeetings: () => void;
 };
 
 const closeCalendarDrawers = (): void => {
@@ -35,7 +35,9 @@ export const useCalendarDrawers = (): CalendarDrawers => {
     return entry?.kind === 'calendar-event' ? entry.payload.eventId : null;
   });
 
-  const isNotesOpen = useAppStore((state) => calendarEntryOf({ state })?.kind === 'calendar-notes');
+  const isMeetingsOpen = useAppStore(
+    (state) => calendarEntryOf({ state })?.kind === 'calendar-meetings',
+  );
 
   const isMountedRef = useRef(false);
 
@@ -77,15 +79,15 @@ export const useCalendarDrawers = (): CalendarDrawers => {
     useAppStore.getState().openDrawer({ kind: 'calendar-add', sessionId: null, payload: null });
   }, []);
 
-  const toggleNotes = useCallback(() => {
+  const toggleMeetings = useCallback(() => {
     const { openDrawer, closeDrawerEntry } = useAppStore.getState();
     const entry = calendarEntryOf({ state: useAppStore.getState() });
-    if (entry?.kind === 'calendar-notes') {
+    if (entry?.kind === 'calendar-meetings') {
       closeDrawerEntry({ entry });
       return;
     }
-    openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } });
+    openDrawer({ kind: 'calendar-meetings', sessionId: null, payload: null });
   }, []);
 
-  return { selectedId, openEvent, openAdd, isNotesOpen, toggleNotes };
+  return { selectedId, openEvent, openAdd, isMeetingsOpen, toggleMeetings };
 };

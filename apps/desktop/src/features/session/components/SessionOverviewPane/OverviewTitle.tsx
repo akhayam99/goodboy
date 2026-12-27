@@ -2,10 +2,10 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { Session, SessionExternalTask } from '@goodboy/types';
 import { InlineMarkdown, cn } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { TitleField } from '../../../../shared/components/TitleField';
 import { sessionRowTitle } from '../../../../shared/utils/sessionTitle';
+import { useIsOnOverview } from '../../hooks/useIsOnOverview';
 import { useSessionTitleRename } from '../../hooks/useSessionTitleRename';
 import { overviewTitleHost } from '../../overviewTitleHost';
 import { useRenameRequest } from '../../../../shared/hooks/useRenameRequest';
@@ -23,16 +23,7 @@ export const OverviewTitle = ({ session }: Props) => {
   const sessionId = session.id;
   const tasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
   const upTo = useAppStore((state) => state.upTo);
-  const isOnOverview = useAppStore((state) => {
-    const { place } = captureLocation({ state });
-    return (
-      place.at === 'session' &&
-      place.sessionId === sessionId &&
-      place.view.lens === null &&
-      place.view.target === null &&
-      place.view.agentId === null
-    );
-  });
+  const isOnOverview = useIsOnOverview({ sessionId });
   const rowTitle = sessionRowTitle({ session, tasks });
   const { keys, title } = rowTitle;
   const rename = useSessionTitleRename({ sessionId, goal: session.goal, ...rowTitle });

@@ -114,8 +114,8 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   "see", id, flag, keychain, subprocess or orchestrator. The rest goes in the
   Guide behind the help button, or in a tooltip. A section or widget `hint`
   that explains the page goes. An empty state never repeats its own button.
-  Label "Call prompt", help "A small window offers to transcribe when a call
-  starts." (55 characters). The `description-*` rules of `copy-budget.test.ts`
+  Label "Offer to transcribe when a call starts", help "Nothing is recorded until
+  you press Start transcribing." (55 characters). The `description-*` rules of `copy-budget.test.ts`
   read the copy properties, a `Notice` `body`, a `ConfirmPopover` `description`
   and a string constant named `*Help`, `*Hint`, `*Note` or `*Description`.
 - **A fact is said once.** One constant, `KEY_STORAGE_NOTE` ("Stored in your
@@ -154,9 +154,9 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   Copy in other folders is not scanned yet. A text the agent reads (the Rust
   `query_bridge` folder included) and the one sentence below are the exceptions.
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
-  out." opens the Agents step and the Guide chapter What is Goodboy. The README
+  out." opens the Guide chapter What is Goodboy. The first launch, the README
   and the website hero have their own. `one-sentence.test.ts` keeps each in its
-  place. It also holds the line on what Goodboy pushes, in the Agents step and
+  place. It also holds the line on what is pushed, in the first launch and
   the README, and the README line that Goodboy has no server. ADE is spelled out once, where the site defines it, and
   never stands in for that sentence.
 - **The product name keeps its capital.** Goodboy, never goodboy, in running

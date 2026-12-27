@@ -106,6 +106,21 @@ describe('hasOpenRebaseStopOf', () => {
     expect(isOpen({ inProgress: null })).toBe(true);
   });
 
+  it('is closed when an edit of the history stopped, because the branch is as it was', () => {
+    store.setState({
+      historyRuns: {
+        [MOUNT_ID]: aRebaseRun({
+          sessionId: SESSION_ID,
+          mountId: MOUNT_ID,
+          origin: 'plan',
+          phase: 'stopped',
+        }),
+      },
+    });
+    expect(isOpen({ inProgress: null })).toBe(false);
+    expect(isOpen({ inProgress: 'rebase' })).toBe(true);
+  });
+
   it('is open after a restart, from the stop the rebase panel rebuilds out of the events', () => {
     store.setState({ sessionEvents: { [SESSION_ID]: [STOP_EVENT] } });
     expect(isOpen({ inProgress: null })).toBe(true);

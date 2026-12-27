@@ -52,6 +52,7 @@ const entryOf = ({ id, text }: EntryParams): ReminderEntry => ({
   repoPath: null,
   snoozedUntil: null,
   doneAt: null,
+  repeatRule: null,
   createdAt: 1,
 });
 

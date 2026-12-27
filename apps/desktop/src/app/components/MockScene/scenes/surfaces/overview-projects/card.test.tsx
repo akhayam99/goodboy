@@ -86,7 +86,7 @@ describe('the branches scenes', () => {
       branches.getByRole('button', { name: /^hl\/tenant-limits, payments-api, / });
       branches.getByRole('button', { name: /^hl\/ledger-limits, ledger-core, / });
       branches.getByRole('button', { name: 'Mount a project' });
-      expect(branches.queryByRole('button', { name: /^(New branch|Unmount)/ })).toBeNull();
+      expect(branches.queryByRole('button', { name: /^Remove / })).toBeNull();
     },
   );
 

@@ -30,7 +30,7 @@ export type SelectableRowProps = {
   readonly isPressed?: boolean;
   readonly testId?: string;
   readonly id?: string;
-  readonly role?: 'option' | 'radio';
+  readonly role?: 'option' | 'radio' | 'checkbox';
   readonly ariaSelected?: boolean;
   readonly isChecked?: boolean;
   readonly isDisabled?: boolean;
@@ -90,7 +90,12 @@ export const SelectableRow = ({
   menu,
 }: SelectableRowProps) => {
   return (
-    <OptionalTooltip content={title} shortcut={shortcut} side={tooltipSide}>
+    <OptionalTooltip
+      content={title}
+      shortcut={shortcut}
+      side={tooltipSide}
+      {...(isDisabled && { anchorClassName: 'w-full' })}
+    >
       <button
         type="button"
         id={id}
@@ -102,7 +107,7 @@ export const SelectableRow = ({
         role={role}
         aria-selected={ariaSelected}
         aria-checked={isChecked}
-        disabled={isDisabled}
+        {...(isDisabled && { disabled: true })}
         aria-expanded={isExpanded}
         aria-controls={ariaControls}
         onFocus={onFocus}

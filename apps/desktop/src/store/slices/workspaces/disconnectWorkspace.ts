@@ -57,6 +57,7 @@ export const disconnectWorkspace = (set: SetFn, get: GetFn) => {
       return {
         workspaces: s.workspaces.filter((w) => w.id !== id),
         projects: s.projects.filter((project) => project.workspaceId !== id),
+        captureEntries: s.captureEntries.filter((entry) => entry.workspaceId !== id),
         archivedSessions: nextArchived,
         workspaceIntegrations,
         projectScripts,
@@ -69,6 +70,7 @@ export const disconnectWorkspace = (set: SetFn, get: GetFn) => {
               sessionSummary: null,
               workspaceSummary: null,
               transcripts: {},
+              transcriptGaps: {},
               messages: {},
               sessionTelemetry: {},
               sessionSlots: {},
@@ -87,6 +89,7 @@ export const disconnectWorkspace = (set: SetFn, get: GetFn) => {
               runRouting: {},
               agentTurnState: {},
               sessionBudgets: {},
+              contextUpdatedAt: {},
               summarizerStatus: {},
               budgetAlerts: [],
               unknownPayloadCounts: {},

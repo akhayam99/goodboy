@@ -76,24 +76,23 @@ describe('one name per concept', () => {
   it('keeps the old names for the palette and nowhere else', () => {
     expect(formerNamesOf(NAMES.accounts)).toContain('Connections');
     expect(formerNamesOf(NAMES.monitoring)).toEqual(expect.arrayContaining(['Ports', 'Monitor']));
-    expect(formerNamesOf(NAMES.review)).toContain('Comments');
+    expect(formerNamesOf(NAMES.comments)).toContain('Review tab');
     expect(NAME_VALUES.has('Connections')).toBe(false);
     expect(NAME_VALUES.has('Ports')).toBe(false);
     expect(NAME_VALUES.has('Monitor')).toBe(false);
-    expect(NAME_VALUES.has('Comments')).toBe(false);
   });
 
   it('draws no short rail word on any destination', () => {
     expect(DESTINATIONS.every((entry) => !('railWord' in entry))).toBe(true);
   });
 
-  it('orders the branch tabs Conversation, Changes, Review, Checks, Commits, Runs', () => {
+  it('orders the branch tabs Pull request, Changes, Comments, Checks, Commits, Runs', () => {
     const tabs = branchTabsOf({ state: 'open', hasComments: true });
 
     expect(tabs.map((entry) => entry.label)).toEqual([
-      NAMES.conversation,
+      NAMES.pullRequest,
       NAMES.changes,
-      NAMES.review,
+      NAMES.comments,
       NAMES.checks,
       NAMES.commits,
       NAMES.runs,

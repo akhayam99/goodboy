@@ -30,17 +30,15 @@ type RowCase = {
   readonly row: string;
   readonly scene: string;
   readonly selector: string;
-  readonly opens?: string;
   readonly isFirstOnly?: boolean;
 };
 
 const ROW_CASES: ReadonlyArray<RowCase> = [
   { row: 'board card', scene: 'board', selector: 'article[data-select-id]', isFirstOnly: true },
-  { row: 'project folder', scene: 'c04-session-worktrees', selector: '[data-project-row] > *' },
   {
-    row: 'changed file and folder',
+    row: 'changed file',
     scene: 'branch-files',
-    selector: 'li[role="treeitem"][data-tree-row] > button',
+    selector: 'li[role="treeitem"][data-tree-row]:not([aria-expanded]) > button',
   },
   { row: 'review comment', scene: 'resolve', selector: 'button[data-thread-id]' },
   {
@@ -50,27 +48,15 @@ const ROW_CASES: ReadonlyArray<RowCase> = [
   },
   { row: 'check run', scene: 'branch-checks', selector: '[data-check-row] button' },
   {
-    row: 'other workspace',
-    scene: 'r4-workspace-switcher',
-    selector: '[data-workspace-row]',
-    isFirstOnly: true,
-  },
-  {
     row: 'branch or pull request',
     scene: 'c04-session-worktrees',
-    selector:
-      'ul[aria-label$=" worktrees"] > li [data-row-opened], ul[aria-label$=" worktrees"] > li .group\\/row',
-  },
-  {
-    row: 'finished branch',
-    scene: 'c04-session-worktrees',
-    selector: '[data-finished-fold] ul .group\\/row',
-    opens: '[data-finished-fold] > button',
+    selector: '[data-branch-row] [data-list-grid-row]',
   },
   {
     row: 'linked work',
-    scene: 'c04-session-worktrees',
-    selector: 'ul[aria-label="Linked work"] > li button',
+    scene: 'task-links-open',
+    selector: '[data-linked-task] > button',
+    isFirstOnly: true,
   },
 ];
 
@@ -94,6 +80,9 @@ const ROW_MARKERS = [
   '[data-week-block]',
   '[data-week-all-day]',
 ].join(', ');
+
+const ROWS_WITH_NO_VERB_IN_SOME_STATE =
+  '[data-week-block], [data-week-all-day], [data-meeting-row], [data-spine-head], [data-overview-row] *, [data-workspace-row] *';
 
 const SCENE_IDS = Object.keys(MOCK_SCENES)
   .filter(
@@ -122,6 +111,7 @@ afterEach(() => {
 beforeAll(async () => {
   await importStore();
   await import('../../features/resolve/components/FixCommentsDrawer');
+  await import('../../features/session/components/SessionOverviewPane/LinkWorkPanel');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -161,15 +151,8 @@ const mount = async ({ scene }: MountParams): Promise<void> => {
 };
 
 describe('every object row answers right click with our menu', () => {
-  it.each(ROW_CASES)('$row rows in $scene', async ({ scene, selector, opens, isFirstOnly }) => {
+  it.each(ROW_CASES)('$row rows in $scene', async ({ scene, selector, isFirstOnly }) => {
     await mount({ scene });
-    const opener = opens === undefined ? null : document.querySelector<HTMLElement>(opens);
-    if (opener !== null) {
-      await act(async () => {
-        opener.click();
-        await vi.advanceTimersByTimeAsync(SETTLE_MS);
-      });
-    }
     const found = Array.from(document.querySelectorAll(selector));
     const rows = isFirstOnly === true ? found.slice(0, 1) : found;
     expect(rows.length).toBeGreaterThan(0);
@@ -197,6 +180,22 @@ describe('every object row answers right click with our menu', () => {
       prose.dispatchEvent(event);
     });
     expect(event.defaultPrevented).toBe(false);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+});
+
+const ROWS_WITH_ONLY_THEIR_CLICK = [
+  { row: 'other workspace', scene: 'r4-workspace-switcher', selector: '[data-workspace-row]' },
+] as const;
+
+describe('a row whose only verb is its click has no menu', () => {
+  it.each(ROWS_WITH_ONLY_THEIR_CLICK)('$row in $scene', async ({ scene, selector }) => {
+    await mount({ scene });
+    const row = document.querySelector(selector);
+    if (row === null) {
+      throw new Error(`no ${selector} in ${scene}`);
+    }
+    rightClick({ target: labelOf({ row }) });
     expect(screen.queryByRole('menu')).toBeNull();
   });
 });
@@ -234,6 +233,9 @@ describe('every row in every mock scene answers right click with our menu', () =
     });
     const silent: Array<string> = [];
     for (const row of Array.from(document.querySelectorAll(ROW_MARKERS)).slice(0, ROWS_PER_SCENE)) {
+      if (row.matches(ROWS_WITH_NO_VERB_IN_SOME_STATE)) {
+        continue;
+      }
       const before = opens;
       document.querySelectorAll('[data-menu-open]').forEach((opener) => {
         opener.removeAttribute('data-menu-open');

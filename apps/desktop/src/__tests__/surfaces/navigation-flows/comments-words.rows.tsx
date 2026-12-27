@@ -298,7 +298,7 @@ export const installComments = ({
   });
 };
 
-const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Review' });
+const list = (): HTMLElement => screen.getByRole('navigation', { name: 'Comments' });
 
 export const group = (name: string): HTMLElement => within(list()).getByRole('region', { name });
 
@@ -323,17 +323,9 @@ export const applyNeedsYou = async ({ count }: ApplyParams): Promise<void> => {
 export const openComments = async (ctx: Ctx): Promise<void> => {
   await openCrumb(/^Branch/);
   await branchTab('pr')(ctx);
-  await click(await findSection(/^Review/));
+  await click(await findSection(/^Comments/));
   await branchTab('comments')(ctx);
   await waitFor(() => expect(list()).toBeDefined(), WAIT);
-};
-
-const sidebarNamesTheBranches = (): void => {
-  const identity = document.querySelector<HTMLElement>(
-    '[data-level-layer="session"]:not([inert]) [data-worktree-current]',
-  );
-  expect(identity).not.toBeNull();
-  expect(identity?.textContent ?? '').not.toBe('');
 };
 
 export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
@@ -344,7 +336,6 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
       installComments({ sessionId: ctx.sessionId, seeds: SEEDS });
       await openComments(ctx);
       expect(rowCount(group('Needs you'))).toBe(3);
-      sidebarNamesTheBranches();
 
       await applyNeedsYou({ count: 2 });
     },
@@ -359,8 +350,9 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
         nodeText(within(group('Needs you')).getAllByRole('listitem')[0] ?? document.body),
       ).toContain('Question');
       expect(screen.queryByTestId('review-push-line')).toBeNull();
-      expect(document.querySelector('[data-branch-primary]')?.textContent).toBe('Answer');
-      sidebarNamesTheBranches();
+      expect(document.querySelector('[data-branch-primary]')?.textContent).toBe(
+        'Answer the question',
+      );
     },
   },
   {
@@ -388,7 +380,7 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'comments: fixing three raises one Follow toast and Follow lands on the transcript drawer',
+    name: 'comments: Fix 3 comments starts one run for the three at once, with no window and no notice',
     covers: ['navigate'],
     open: async (ctx) => {
       installComments({ sessionId: ctx.sessionId, seeds: OPEN_SEEDS });
@@ -401,17 +393,13 @@ export const COMMENTS_WORDS_ROWS: ReadonlyArray<Row> = [
       await openComments(ctx);
 
       await click(await screen.findByRole('button', { name: 'Fix 3 comments' }));
-      const drawer = await screen.findByRole('region', { name: 'Fix comments' }, WAIT);
-      await click(within(drawer).getByRole('button', { name: 'Start fix for 3' }));
       await settle();
     },
     lands: async (ctx) => {
-      expect(await screen.findByText('Fix run started', undefined, WAIT)).toBeDefined();
-      expect(screen.getByText(/^3 comments on /)).toBeDefined();
-      const follow = screen.getAllByRole('button', { name: 'Follow' });
-      expect(follow).toHaveLength(1);
-      await clickButton('Follow');
-      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('transcript'), WAIT);
+      const { spawnAgent } = useAppStore.getState();
+      await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1), WAIT);
+      expect(useAppStore.getState().drawer).toBeNull();
+      expect(screen.queryByText('Fix run started')).toBeNull();
       await branchTab('comments')(ctx);
     },
   },

@@ -2,10 +2,7 @@
   "else-branch": {
     "website/src/hooks/useReveal/index.ts": 1
   },
-  "extra-component-per-file": {
-    "website/src/mocks/kit/RunTree.tsx": 2,
-    "website/src/mocks/kit/WorkNode.tsx": 3
-  },
+  "extra-component-per-file": {},
   "function-component": {},
   "comment": {
     "apps/desktop/src/__tests__/regressions/cross-feature-imports.test.ts": 1,
@@ -65,13 +62,11 @@
     "apps/desktop/src/features/chat/components/ChatView/parts/TranscriptSkeleton.tsx": 1,
     "apps/desktop/src/features/chat/components/TranscriptCards/FileEditBlock.tsx": 1,
     "apps/desktop/src/features/chat/UserText/index.tsx": 1,
-    "apps/desktop/src/features/diff/components/DiffView/CommentThread.tsx": 1,
     "apps/desktop/src/features/history/components/CommitsHistory/HistoryAbsorbedList.tsx": 1,
     "apps/desktop/src/features/integrations/components/IntegrationConnectPanel.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationRow/NotificationRowDetail.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionDecisionCard/index.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.tsx": 2,
-    "apps/desktop/src/features/providers/components/ProviderConnect/GuidePanel.tsx": 1,
     "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/SpendInGoodboy.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/AnswersPanel/AnswerCard.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/FailedRun.tsx": 1,
@@ -89,7 +84,6 @@
     "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatAssistantMessage.tsx": 1,
     "apps/desktop/src/features/workspace-chat/components/ChatRoom/ChatReads.tsx": 1,
     "apps/desktop/src/features/workspace/components/LocateMovedProjects/LocateMovedProjectRow.tsx": 1,
-    "apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx": 1,
     "apps/desktop/src/shared/components/Learnings/LearningRow.tsx": 1,
     "packages/ui/src/components/ContextMenu/MenuList.tsx": 1,
     "packages/ui/src/components/Dialog.tsx": 2,
@@ -98,13 +92,8 @@
   },
   "optical-nudge": {
     "apps/desktop/src/features/integrations/components/LaunchSessionPanel/index.tsx": 1,
-    "apps/desktop/src/features/integrations/components/WhatGoodboyCanDo.tsx": 1,
-    "apps/desktop/src/features/integrations/linear/LinearConnectSteps.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionModePicker/index.tsx": 2,
     "apps/desktop/src/features/providers/components/CliGateLine.tsx": 1,
-    "apps/desktop/src/features/providers/components/ProviderConnect/GuidePanel.tsx": 1,
-    "apps/desktop/src/features/providers/components/ProviderConnect/index.tsx": 2,
-    "apps/desktop/src/features/providers/components/ProviderConnect/TrustNote.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/FailedRun.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/PushFailedNote.tsx": 1,
     "apps/desktop/src/features/resolve/components/ReviewFlow/ThreadGitFact.tsx": 1,
@@ -145,7 +134,6 @@
     "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.ts": 1,
     "apps/desktop/src/features/integrations/useToolConnections.ts": 1,
     "apps/desktop/src/features/plans/components/PlanParts/usePlanPartRows.ts": 1,
-    "apps/desktop/src/features/providers/components/ProviderConnect/useConnectDetails.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/useDelayedReveal.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/useDefaultsPersistence.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/usePlanLabel.ts": 1,
@@ -166,8 +154,7 @@
     "apps/desktop/src/shared/keyboard/useShortcut.ts": 1,
     "apps/desktop/src/store/slices/project-mounts/useMountDiffStats.ts": 1,
     "apps/desktop/src/store/slices/project-mounts/useProjectMountsForSessions.ts": 1,
-    "apps/desktop/src/store/slices/worktrees/useSessionRepo.ts": 1,
-    "apps/desktop/src/test/usePinnedTimeZone.ts": 1
+    "apps/desktop/src/store/slices/worktrees/useSessionRepo.ts": 1
   },
   "props-named-props": {
     "apps/desktop/src/app/components/BootSplash/index.tsx": 1,

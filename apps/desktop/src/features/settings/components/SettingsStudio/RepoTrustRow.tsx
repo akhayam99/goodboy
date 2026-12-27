@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Button, Notice } from '@goodboy/ui';
+import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { decideRepoTrust } from '../../../repoTrust/decideRepoTrust';
 import type { RepoTrustRowData } from '../../hooks/useRepoTrustRows';
+import { capitalized } from '../../../../shared/utils/capitalized';
+import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { repoTrustLineOf } from '../../../repoTrust/repoTrustLineOf';
+import { SettingRow } from './SettingRow';
 
 type Props = {
   readonly row: RepoTrustRowData;
@@ -17,12 +20,14 @@ type DecideParams = {
 
 export const RepoTrustRow = ({ row, onDecided }: Props) => {
   const [isBusy, setIsBusy] = useState(false);
+  const [isLooking, setIsLooking] = useState(false);
   const reportError = useAppStore((state) => state.reportError);
   const { inspection, project } = row;
   const decide = async ({ isTrusted }: DecideParams): Promise<boolean> => {
     setIsBusy(true);
     try {
       await decideRepoTrust({ inspection, isTrusted });
+      setIsLooking(false);
       await onDecided();
       return true;
     } catch (error) {
@@ -38,24 +43,44 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
     }
   };
   const isTrusted = inspection.state === 'trusted';
+  const files = <span className="font-mono">{inspection.files.join(', ')}</span>;
+  const line = capitalized({ text: repoTrustLineOf({ state: inspection.state }) });
   return (
-    <Notice
-      tone={isTrusted ? 'success' : 'warning'}
-      placement="inline"
-      title={`${project.name}: ${repoTrustLineOf({ state: inspection.state })}`}
-      body={<span className="font-mono text-meta">{inspection.files.join(', ')}</span>}
-      actions={
-        inspection.state === 'fork' ? null : (
-          <Button
-            variant={isTrusted ? 'ghost' : 'secondary'}
-            size="sm"
-            isBusy={isBusy}
-            onClick={() => void decide({ isTrusted: !isTrusted })}
-          >
-            {isTrusted ? 'Stop trusting' : 'Trust this config'}
-          </Button>
+    <SettingRow
+      label={project.name}
+      help={
+        isLooking ? (
+          <>It ships {files}. Trust it only if you know who wrote them.</>
+        ) : (
+          <>
+            <span>{line}</span> {files}
+          </>
         )
       }
-    />
+    >
+      {inspection.state === 'fork' ? null : isTrusted ? (
+        <Button
+          size="sm"
+          {...actionButtonLookOf({ verb: 'Stop trusting', variant: 'ghost' })}
+          isBusy={isBusy}
+          onClick={() => void decide({ isTrusted: false })}
+        >
+          Stop trusting
+        </Button>
+      ) : isLooking ? (
+        <span className="flex items-center gap-tight">
+          <Button variant="ghost" size="sm" onClick={() => setIsLooking(false)}>
+            Cancel
+          </Button>
+          <Button size="sm" isBusy={isBusy} onClick={() => void decide({ isTrusted: true })}>
+            {`Trust ${project.name}`}
+          </Button>
+        </span>
+      ) : (
+        <Button variant="secondary" size="sm" onClick={() => setIsLooking(true)}>
+          Look and trust
+        </Button>
+      )}
+    </SettingRow>
   );
 };

@@ -1,6 +1,5 @@
 import type { Session } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
-import { NAMES } from '../../../../shared/utils/names';
 import { ROW_ACTION_LABEL } from '../../../workTreeModel/rowActionLabels';
 import type { BranchRunNeed } from '../../branchRunNeedOf';
 import { RunRowVerb } from '../RunRow/RunRowVerb';
@@ -30,7 +29,7 @@ export const BranchWorkRunVerb = ({ session, need, isBusy, onOpen, onAnswer, onV
   }
   return (
     <Button variant="quiet" size="xs" onClick={onOpen}>
-      {NAMES.review}
+      Review
     </Button>
   );
 };

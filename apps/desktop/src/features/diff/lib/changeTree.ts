@@ -1,5 +1,8 @@
 import type { FileDiff } from '@goodboy/types';
-import { fileKindOf, isGeneratedPath, type FileKind } from './fileStatus';
+import type { ChangeGroup } from './changeGroupsOf';
+import { fileRowOf } from './fileRowOf';
+import { flatGroupRowsOf } from './flatGroupRowsOf';
+import { isGeneratedPath, type FileKind } from './fileStatus';
 
 type TreeFolderRow = {
   readonly kind: 'folder';
@@ -11,9 +14,11 @@ type TreeFolderRow = {
   readonly additions: number;
   readonly deletions: number;
   readonly paths: ReadonlyArray<string>;
+  readonly isGroup?: boolean;
+  readonly hint?: string | null;
 };
 
-type TreeFileRow = {
+export type TreeFileRow = {
   readonly kind: 'file';
   readonly id: string;
   readonly parentId: string | null;
@@ -27,24 +32,16 @@ type TreeFileRow = {
 
 export type TreeRow = TreeFolderRow | TreeFileRow;
 
-export type TreeGroup = 'folders' | 'kind';
-
 const GENERATED_GROUP_ID = 'group:generated';
 
 const FOLDER_ID_PREFIX = 'dir:';
 
 const folderIdOf = (path: string): string => `${FOLDER_ID_PREFIX}${path}`;
 
-const KIND_GROUPS: ReadonlyArray<{ readonly kind: FileKind; readonly label: string }> = [
-  { kind: 'source', label: 'Source' },
-  { kind: 'test', label: 'Tests' },
-  { kind: 'config', label: 'Config' },
-  { kind: 'docs', label: 'Docs' },
-];
-
 export type ChangeTree = {
   readonly rows: ReadonlyArray<TreeRow>;
   readonly files: ReadonlyArray<FileDiff>;
+  readonly groups?: ReadonlyArray<ChangeGroup>;
 };
 
 type Node = {
@@ -68,67 +65,6 @@ const insert = (root: Node, file: FileDiff): void => {
     node = next;
   }
   node.files.push(file);
-};
-
-const fromPathOf = (file: FileDiff): string | null =>
-  file.status === 'renamed' && file.oldPath !== undefined && file.oldPath !== file.path
-    ? file.oldPath
-    : null;
-
-const dirOf = (path: string): string | null => {
-  const slash = path.lastIndexOf('/');
-  return slash < 0 ? null : path.slice(0, slash);
-};
-
-const fileRow = (
-  file: FileDiff,
-  parentId: string | null,
-  depth: number,
-  flat = false,
-): TreeFileRow => ({
-  kind: 'file',
-  id: file.path,
-  parentId,
-  name: nameOf(file.path),
-  depth,
-  file,
-  fileKind: fileKindOf(file.path),
-  fromPath: fromPathOf(file),
-  dir: flat ? dirOf(file.path) : null,
-});
-
-const emitFlatGroup = ({
-  id,
-  label,
-  files,
-  rows,
-  ordered,
-}: {
-  readonly id: string;
-  readonly label: string;
-  readonly files: ReadonlyArray<FileDiff>;
-  readonly rows: TreeRow[];
-  readonly ordered: FileDiff[];
-}): void => {
-  if (files.length === 0) {
-    return;
-  }
-  const sorted = [...files].sort((a, b) => compare(a.path, b.path));
-  rows.push({
-    kind: 'folder',
-    id,
-    parentId: null,
-    label,
-    depth: 0,
-    fileCount: sorted.length,
-    additions: sorted.reduce((sum, file) => sum + file.additions, 0),
-    deletions: sorted.reduce((sum, file) => sum + file.deletions, 0),
-    paths: sorted.map((file) => file.path),
-  });
-  for (const file of sorted) {
-    rows.push(fileRow(file, id, 1, true));
-    ordered.push(file);
-  }
 };
 
 const emitFolder = (
@@ -172,7 +108,7 @@ const emitFolder = (
     paths.push(...child.paths);
   }
   for (const file of [...current.files].sort((a, b) => compare(nameOf(a.path), nameOf(b.path)))) {
-    rows.push(fileRow(file, folderIdOf(path), depth + 1));
+    rows.push(fileRowOf({ file, parentId: folderIdOf(path), depth: depth + 1 }));
     ordered.push(file);
     additions += file.additions;
     deletions += file.deletions;
@@ -202,35 +138,25 @@ const buildFolderRows = (
     emitFolder(sub, null, 0, rows, ordered);
   }
   for (const file of [...root.files].sort((a, b) => compare(a.path, b.path))) {
-    rows.push(fileRow(file, null, 0));
+    rows.push(fileRowOf({ file, parentId: null, depth: 0 }));
     ordered.push(file);
   }
 };
 
 export const buildChangeTree = ({
   files,
-  group = 'folders',
 }: {
   readonly files: ReadonlyArray<FileDiff>;
-  readonly group?: TreeGroup;
 }): ChangeTree => {
   const rows: TreeRow[] = [];
   const ordered: FileDiff[] = [];
-  const generated = files.filter((file) => isGeneratedPath(file.path));
+  const generated = files
+    .filter((file) => isGeneratedPath(file.path))
+    .sort((left, right) => compare(left.path, right.path));
   const authored = files.filter((file) => !isGeneratedPath(file.path));
-  if (group === 'folders') {
-    buildFolderRows(authored, rows, ordered);
-  }
-  for (const { kind, label } of group === 'kind' ? KIND_GROUPS : []) {
-    emitFlatGroup({
-      id: `group:${kind}`,
-      label,
-      files: authored.filter((file) => fileKindOf(file.path) === kind),
-      rows,
-      ordered,
-    });
-  }
-  emitFlatGroup({ id: GENERATED_GROUP_ID, label: 'Generated', files: generated, rows, ordered });
+  buildFolderRows(authored, rows, ordered);
+  rows.push(...flatGroupRowsOf({ id: GENERATED_GROUP_ID, label: 'Generated', files: generated }));
+  ordered.push(...generated);
   return { rows, files: ordered };
 };
 
@@ -325,6 +251,9 @@ const BIG_CHANGE_FILES = 300;
 const BIG_FOLDER_FILES = 50;
 
 export const defaultCollapsed = ({ tree }: { readonly tree: ChangeTree }): ReadonlySet<string> => {
+  if (tree.groups !== undefined) {
+    return new Set(tree.groups.slice(1).map((group) => group.id));
+  }
   const closed = new Set<string>();
   if (tree.rows.some((row) => row.id === GENERATED_GROUP_ID)) {
     closed.add(GENERATED_GROUP_ID);

@@ -1,5 +1,7 @@
 {
   "action:browserTab.pin": "one spoken command pins or unpins the tab the menu row acts on",
+  "action:chat.restore": "a chat comes back from Undo right after the archive, or by sending a message to it",
+  "action:diff.resolveConflicts": "Resolve starts the same rebase, which stops and asks who resolves.",
   "action:exploreFile.ask": "asking about a file is a message to the agent that names the file",
   "action:project.worktrees": "the worktrees of every project are in the Storage section of settings",
   "action:pullRequest.askAgain": "it opens the reviewers, where Ask again is beside each person",
@@ -11,13 +13,11 @@
   "shortcut:lens.workflows": "the workflows view is a lens choice of session.lens",
   "shortcut:list.dismiss": "dismissing a list row removes the notification it shows",
   "shortcut:nav.crumbUp": "Esc and the up key go to the same page",
-  "shortcut:overview.newHere": "a new session from the overview is session.create on its project",
   "shortcut:place.2": "the key opens a page; place.open opens it by name",
   "shortcut:place.4": "the key opens a page; place.open opens it by name",
   "shortcut:place.6": "the key opens a page; place.open opens it by name",
   "shortcut:place.7": "the key opens a page; place.open opens it by name",
   "shortcut:place.8": "the key opens a page; place.open opens it by name",
-  "shortcut:place.9": "the key opens a page; place.open opens it by name",
   "shortcut:session.switcher": "the switcher picks a session; session.open names it",
   "shortcut:session.switcherBack": "the switcher picks a session; session.open names it",
   "shortcut:settings.shortcuts": "the shortcuts list is a section of settings.open",
@@ -32,5 +32,5 @@
   "store:models.setRole": "a model role is set on the Models section of settings",
   "store:storage.cleanUp": "the cleanup runs from the Storage section of settings",
   "store:update.install": "the check opens the update card; it installs there, because a restart ends the voice",
-  "store:voice.repeat": "the last answer stays in the Goodboy chat"
+  "store:voice.repeat": "the last answer stays in the Fido chat"
 }

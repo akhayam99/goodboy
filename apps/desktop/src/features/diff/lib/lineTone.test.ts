@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { THEME_NAMES, tokenOf } from '../../../test/styleTokens';
-import { GUTTER_FILL, LINE_FILL, SELECTED_FILL, SELECTED_RAIL, WORD_FILL } from './lineTone';
+import { GUTTER_FILL, LINE_FILL, SELECTED_FILL, WORD_FILL } from './lineTone';
 
 const TOKEN = /(?:bg-|var\(--color-)([a-z-]+)/;
 
@@ -31,9 +31,8 @@ describe('diff line tone', () => {
     expect(GUTTER_FILL.context).toBe('');
   });
 
-  it('marks the selected line with the primary steps', () => {
+  it('marks the selected line with the primary fill', () => {
     expect(tokenNameOf({ classes: SELECTED_FILL })).toBe('primary-subtle');
-    expect(tokenNameOf({ classes: SELECTED_RAIL })).toBe('primary-solid');
   });
 
   it('reads every token it names from styles.css in both themes', () => {
@@ -45,9 +44,7 @@ describe('diff line tone', () => {
       WORD_FILL.add,
       WORD_FILL.del,
     ];
-    const names = [...classes, SELECTED_FILL, SELECTED_RAIL].map((each) =>
-      tokenNameOf({ classes: each }),
-    );
+    const names = [...classes, SELECTED_FILL].map((each) => tokenNameOf({ classes: each }));
     for (const theme of THEME_NAMES) {
       for (const name of names) {
         expect(() => tokenOf({ theme, name })).not.toThrow();

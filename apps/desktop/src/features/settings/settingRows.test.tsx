@@ -151,7 +151,7 @@ const seedPage = (): void => {
 describe('setting rows registry', () => {
   it.each([
     { scope: 'app', section: 'general', row: 'theme' },
-    { scope: 'workspace', section: 'branches', row: 'branch-prefix' },
+    { scope: 'workspace', section: 'branches', row: 'branch-name' },
   ] as const)('opens $section and lights the $row row itself', async (focus) => {
     const { container } =
       focus.scope === 'app'
@@ -182,12 +182,13 @@ describe('setting rows registry', () => {
         'theme:app:general',
         'open-editor:app:devtools',
         'links-open:app:devtools',
-        'command-status:app:devtools',
+        'reopen-last:app:general',
+        'call-chip:app:voice',
         'check-origin:app:devtools',
         'search-index:app:storage',
         'search-rebuild:app:storage',
         'search-leave-out:app:storage',
-        'background-download:app:general',
+        'background-download:app:backup',
         'provider-order:workspace:models:',
         'models-by-weight:workspace:models:',
         'lead-model:workspace:models:',
@@ -196,7 +197,7 @@ describe('setting rows registry', () => {
         'disconnect-workspace:workspace:projects:',
         'stops-for-ok:workspace:rules:initiative',
         'pull-request-from:workspace:rules:initiative',
-        'spend-limit:workspace:rules:spending',
+        'spend-limit:workspace:rules:initiative',
         'preferred-language:workspace:rules:about-you',
       ]),
     );
@@ -252,17 +253,18 @@ const RULES_SECTIONS: ReadonlyArray<RulesSection> = [
 const NOT_SHOWN_AT_REST: ReadonlySet<string> = new Set([
   'reply-template-fixed',
   'reply-template-no-change',
+  'edit-posted-reply',
 ]);
 
 describe('setting rows that live on the Rules tab', () => {
-  it('puts every Rules row in one of the eight sections', () => {
+  it('puts every Rules row in one of the six sections', () => {
     expect([...RULES_SECTIONS].sort()).toEqual([
       'about-you',
       'branches',
       'initiative',
+      'instructions',
       'permissions',
-      'replies-and-commits',
-      'spending',
+      'review-replies',
     ]);
     expect(RULES_ROWS.map((row) => row.key)).toEqual(
       expect.arrayContaining([
@@ -270,10 +272,11 @@ describe('setting rows that live on the Rules tab', () => {
         'pull-request-from',
         'spend-limit',
         'default-permission-mode',
-        'provider-limits',
         'reply-length',
         'preferred-language',
-        'branch-prefix',
+        'branch-name',
+        'instructions',
+        'merging',
         'commit-style',
       ]),
     );
@@ -332,7 +335,7 @@ describe('setting rows that live on the Rules tab', () => {
     const level = SETTING_ROWS.find((row) => row.key === 'stops-for-ok');
     expect(level?.formerNames).toContain('Asks you');
     const limit = SETTING_ROWS.find((row) => row.key === 'spend-limit');
-    expect(limit?.band).toBe('Each new run');
+    expect(limit?.band).toBe('Spend');
     expect(rulesSectionOf(SETTING_ROWS.find((row) => row.key === 'pull-request-from')!)).toBe(
       'initiative',
     );

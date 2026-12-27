@@ -27,7 +27,7 @@ import { DrawerHost } from '../../app/components/DrawerHost';
 import { BranchPage } from '../../features/branch/components/BranchPage';
 import { BAR_COPY } from '../../features/resolve/commentStateCopy';
 
-const MAX_OVERFLOW_ROWS = 5;
+const MAX_OVERFLOW_ROWS = 6;
 
 let useAppStore: StoryStore;
 
@@ -61,7 +61,7 @@ type MountParams = {
 const mountThread = async ({ threadId, replyOnly }: MountParams): Promise<void> => {
   seedResolveScene({ expandedThreadId: threadId, replyOnly });
   render(page());
-  await screen.findByRole('navigation', { name: 'Review' });
+  await screen.findByRole('navigation', { name: 'Comments' });
   if (threadId !== null) {
     await waitFor(() =>
       expect(document.querySelector('[data-slot="review-comment-drawer"]')).not.toBeNull(),
@@ -73,15 +73,15 @@ const threadIds = async (): Promise<ReadonlyArray<string>> => {
   await mountThread({ threadId: null });
   const ids = Array.from(
     screen
-      .getByRole('navigation', { name: 'Review' })
+      .getByRole('navigation', { name: 'Comments' })
       .querySelectorAll<HTMLElement>('button[data-thread-id]'),
   ).flatMap((row) => (row.dataset.threadId === undefined ? [] : [row.dataset.threadId]));
   cleanup();
   return ids;
 };
 
-describe('the comment drawer ⋯ holds at most five rows in any one state', () => {
-  it('draws at most five rows for every comment of the review scene', async () => {
+describe('the comment drawer ⋯ holds at most six rows in any one state', () => {
+  it('draws at most six rows for every comment of the review scene', async () => {
     const ids = await threadIds();
     expect(ids.length).toBeGreaterThan(5);
     let opened = 0;
@@ -105,7 +105,7 @@ describe('the comment drawer ⋯ holds at most five rows in any one state', () =
   });
 
   it.each<ReplyOnlyVariant>(['bundled', 'alone', 'posted'])(
-    'draws at most five rows for a reply-only draft, %s',
+    'draws at most six rows for a reply-only draft, %s',
     async (replyOnly) => {
       await mountThread({ threadId: THREAD_IDS.retryConstant, replyOnly });
       const drawer = document.querySelector<HTMLElement>('[data-slot="review-comment-drawer"]');

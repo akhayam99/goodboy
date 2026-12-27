@@ -14,16 +14,21 @@ const FORM = 'shared/components/NewWorkspaceForm';
 
 const LAZY_FORM = `${FORM}/LazyNewWorkspaceForm`;
 
-const FORM_TARGETS: ReadonlySet<string> = new Set([FORM, `${FORM}/index`, LAZY_FORM]);
+const FORM_TARGETS: ReadonlySet<string> = new Set([
+  FORM,
+  `${FORM}/index`,
+  `${FORM}/NewWorkspaceBody`,
+  LAZY_FORM,
+]);
 
-const WIZARD_STEPS = 'features/onboarding/OnboardingWizard/steps/';
+const WIZARD_STEPS = 'features/onboarding/OnboardingWizard/';
 
 const SCENES = 'app/components/MockScene/';
 
 const LABELLED_DOORS: ReadonlyArray<string> = [
   'features/workspace/components/WorkspaceLauncher/index.tsx',
   'features/workspace/components/WorkspaceLauncher/LauncherEmpty.tsx',
-  'features/workspace/components/WorkspaceSwitcher/index.tsx',
+  'features/workspace/components/WorkspaceSwitcher/SwitcherFoot.tsx',
   'features/workspace/components/WorkspaceLinkStudio/index.tsx',
   'features/palette/hooks/useCommandEntries/index.ts',
 ];
@@ -93,7 +98,7 @@ describe('every door opens the one form', () => {
     [
       ...new Set(
         importsInSources(productSources())
-          .filter(({ from, target }) => FORM_TARGETS.has(target) && from !== `${LAZY_FORM}.tsx`)
+          .filter(({ from, target }) => FORM_TARGETS.has(target) && !from.startsWith(`${FORM}/`))
           .map(({ from }) => from),
       ),
     ].sort();

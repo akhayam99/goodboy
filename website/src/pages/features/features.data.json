@@ -5,7 +5,7 @@
       "title": "Set up and start a task",
       "lead": "Check your agents, make a workspace from your folders and begin from an issue, a workflow or a question.",
       "groups": ["Set up", "Start a task"],
-      "mocks": ["session"],
+      "shot": "start",
       "guides": [
         {
           "area": "setup",
@@ -19,7 +19,7 @@
       "items": [
         {
           "title": "Your agents",
-          "text": "Setup opens on your agents, step one of three from install to a first agent reading your code.",
+          "text": "The first launch is one page that fills itself in with what it finds on this Mac: the agents, your code and a first task.",
           "group": "Set up",
           "main": true
         },
@@ -128,13 +128,13 @@
         },
         {
           "title": "Undo an unlink",
-          "text": "Link work adds a task. Unlink acts at once with a 10-second Undo toast, and ⌘Z works too. The log keeps a Re-link.",
+          "text": "Link a task adds one. Unlink acts at once with a 10-second Undo toast, and ⌘Z works too. The log keeps a Re-link.",
           "group": "Start a task",
           "also": "undo unlink"
         },
         {
-          "title": "Star an issue from Link work",
-          "text": "Press Star it under an issue in Link work to keep it for the whole workspace, in Tasks, Starred, with Undo.",
+          "title": "Star an issue from Link a task",
+          "text": "Press Star it under an issue in Link a task to keep it for the whole workspace, in Tasks, Starred, with Undo.",
           "group": "Start a task",
           "also": "star from link work"
         },
@@ -184,13 +184,13 @@
         "The board",
         "Calendar and reminders",
         "Mail",
-        "Capture and Your list",
+        "Notes and reminders",
         "Meetings",
         "Meeting report",
         "Transcription",
         "Voice control"
       ],
-      "mocks": ["board"],
+      "shot": "board",
       "guides": [
         {
           "area": "overview",
@@ -218,7 +218,7 @@
         },
         {
           "area": "capture",
-          "label": "Capture and Your list"
+          "label": "Notes and reminders"
         },
         {
           "area": "meetings",
@@ -449,20 +449,50 @@
         },
         {
           "title": "The pen",
-          "text": "Click the pen next to search to jot a todo, a note or a reminder, and see what will be saved before you press Enter.",
-          "group": "Capture and Your list",
+          "text": "Click the pen next to search to write a note, press Enter, and it is saved.",
+          "group": "Notes and reminders",
           "also": "pen"
         },
         {
-          "title": "Your list",
-          "text": "Your list holds the todos, notes and reminders you jotted, apart from Tasks.",
-          "group": "Capture and Your list",
-          "also": "your list"
+          "title": "What it understood",
+          "text": "The words that make a date are lit in the text, and one press changes the day or the hour.",
+          "group": "Notes and reminders",
+          "also": "reminder date"
+        },
+        {
+          "title": "It repeats",
+          "text": "Write every Monday at 9 and the reminder comes back, one line that never piles up.",
+          "group": "Notes and reminders",
+          "also": "recurring reminder"
+        },
+        {
+          "title": "Find a note",
+          "text": "Type in the same box, and what you already wrote about it shows below.",
+          "group": "Notes and reminders",
+          "also": "search notes"
+        },
+        {
+          "title": "Your notes",
+          "text": "Late, today, later, notes and what is done, each in its place under the pen.",
+          "group": "Notes and reminders",
+          "also": "todo, to do"
+        },
+        {
+          "title": "An open note",
+          "text": "Read and change a whole note in place, tick it off, move its reminder or start a session from it.",
+          "group": "Notes and reminders",
+          "also": "long note"
+        },
+        {
+          "title": "In the Calendar",
+          "text": "A note with an hour stands in the week at its hour, and a click opens it.",
+          "group": "Notes and reminders",
+          "also": "your list, reminders in the week"
         },
         {
           "title": "Reminders",
-          "text": "A reminder comes due in any workspace and moves into Needs you.",
-          "group": "Capture and Your list",
+          "text": "A reminder comes due in any workspace and moves to the top of your notes.",
+          "group": "Notes and reminders",
           "also": "reminders"
         },
         {
@@ -479,7 +509,7 @@
         },
         {
           "title": "Notes",
-          "text": "A note on a meeting is the same note you jot with the pen, so it shows in Your list too.",
+          "text": "A note on a meeting is the same note you jot with the pen, so it shows in your notes too.",
           "group": "Meetings",
           "also": "notes"
         },
@@ -569,7 +599,7 @@
         },
         {
           "title": "One chat",
-          "text": "Say or type your phrase in Goodboy, in Italian and English, in one chat in the dock that opens wide from Search or run.",
+          "text": "Fido is the assistant that listens and runs the app for you. Say or type your phrase, in Italian and English, in one chat in the dock that opens wide from Search or run.",
           "group": "Voice control",
           "also": "one chat"
         },
@@ -605,7 +635,7 @@
         },
         {
           "title": "Follow-up phrases",
-          "text": "Goodboy remembers what you are talking about, so a follow-up can say it or that PR.",
+          "text": "Fido remembers what you are talking about, so a follow-up can say it or that PR.",
           "group": "Voice control",
           "also": "follow-up phrases"
         },
@@ -617,7 +647,7 @@
         },
         {
           "title": "Answers read aloud",
-          "text": "Turn on Reply voice in Settings and Goodboy reads aloud the answers to what you say, with a voice that runs on your Mac.",
+          "text": "Turn on Read answers aloud in Settings and Fido reads aloud the answers to what you say, with a voice that runs on your Mac.",
           "group": "Voice control",
           "also": "answers read aloud"
         },
@@ -640,14 +670,14 @@
           "also": "confirm and undo"
         },
         {
-          "title": "Goodboy in the dock",
-          "text": "Goodboy is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
+          "title": "Fido in the dock",
+          "text": "Fido is a chat in the dock rail, where you type or talk and each phrase shows what it did.",
           "group": "Voice control",
-          "also": "goodboy in the dock"
+          "also": "fido in the dock"
         },
         {
           "title": "When something happens, do this",
-          "text": "Say when checks pass, a pull request is approved or merged, or a session needs you, and Goodboy acts then.",
+          "text": "Say when checks pass, a pull request is approved or merged, or a session needs you, and Fido acts then.",
           "group": "Voice control",
           "also": "watches"
         }
@@ -658,7 +688,7 @@
       "title": "Shared context and folders",
       "lead": "Agents hand the goal, decisions and summary to each other, across every repo your work touches.",
       "groups": ["Shared context", "Workspaces and folders"],
-      "mocks": ["handoff"],
+      "shot": "context",
       "guides": [
         {
           "area": "context",
@@ -678,26 +708,26 @@
         },
         {
           "title": "See why each decision was made",
-          "text": "The reason behind a decision stays visible in the Context tab, as a muted line under the decision itself.",
+          "text": "Open a decision in the Context tab to read the reason behind it.",
           "group": "Shared context",
           "also": "decision reasons",
           "shown": true
         },
         {
           "title": "Running summary",
-          "text": "After a reply, the Context tab opens on the State, so you see where things stand.",
+          "text": "After a reply, the summary says where the work stands, for you and for the next agent.",
           "group": "Shared context",
           "main": true
         },
         {
           "title": "Context tab",
-          "text": "Open goal, decisions, summary and explanations in the Context tab of a session, with Projects and Linked beside them, and copy them all with Copy context. A changed decision carries a mark until Mark as read.",
+          "text": "The Context tab is one page, the one agents read with every message: the goal, where it stands, the decisions, the files and the open questions. Copy context copies it.",
           "group": "Shared context",
           "also": "Context tab"
         },
         {
           "title": "Who receives what",
-          "text": "Change visibility, in each card menu, lists the roles that receive that part, so you see what goes into each agent's prompt.",
+          "text": "Pick a role above the page to read it as that agent does. What it doesn't get turns pale.",
           "group": "Shared context",
           "also": "who receives what"
         },
@@ -851,7 +881,7 @@
       "title": "Split work into steps",
       "lead": "Chain several agents in one run, each with its own role and weight, and steer them as they go.",
       "groups": ["Workflows"],
-      "mocks": ["workflow"],
+      "shot": "graph",
       "guides": [
         {
           "area": "workflows",
@@ -962,7 +992,7 @@
       "title": "Review and branches",
       "lead": "The Branch page shows the pull request with its changes, commits, checks, runs and comments. From there you clean up the history, turn comments into commits and push once.",
       "groups": ["Commits and history", "Review and resolve on the Branch page"],
-      "mocks": ["diff"],
+      "shot": "fix",
       "guides": [
         {
           "area": "review",
@@ -1201,7 +1231,7 @@
       "title": "Tasks, plans and wireframes",
       "lead": "Connect your trackers once, let agents read them, and keep every document next to the task.",
       "groups": ["Tasks and your tools", "Plans, reports and wireframes"],
-      "mocks": ["inbox"],
+      "shot": "plan",
       "guides": [
         {
           "area": "inbox",
@@ -1254,7 +1284,7 @@
         },
         {
           "title": "Link an item to a session",
-          "text": "Attach a Tasks item to work that already exists, on a session, its branch or the whole workspace. Link work searches every connected tracker at once, and linked work lives in the session pages, where a record opens with a way back.",
+          "text": "Attach a Tasks item to work that already exists, on a session, its branch or the whole workspace. Link a task searches every connected tracker at once, and linked work lives in the session pages, where a record opens with a way back.",
           "group": "Tasks and your tools",
           "also": "link to a session"
         },
@@ -1391,7 +1421,7 @@
           "also": "revisions"
         },
         {
-          "title": "Save a copy and New variant",
+          "title": "Save as and Draw again",
           "text": "Export a wireframe as a folder of pages, or redraw it at the other fidelity.",
           "group": "Plans, reports and wireframes",
           "also": "variants"
@@ -1403,7 +1433,7 @@
       "title": "Providers, limits and cost",
       "lead": "Know how much of each plan is left, keep work moving when one runs out, and see the total bill.",
       "groups": ["Providers, limits and cost"],
-      "mocks": ["bars"],
+      "shot": "order",
       "guides": [
         {
           "area": "providers",
@@ -1474,9 +1504,9 @@
     {
       "id": "agents",
       "title": "Work with agents directly",
-      "lead": "Ask questions, give each helper a job, and steer it from the keyboard or a real terminal.",
+      "lead": "Ask questions, give each agent a job, and steer it from the keyboard or a real terminal.",
       "groups": ["Agents", "Keyboard and terminal"],
-      "mocks": ["askcode"],
+      "shot": "browser",
       "guides": [
         {
           "area": "agents",
@@ -1686,7 +1716,7 @@
       "title": "Storage, backup and updates",
       "lead": "Free disk space safely, move your setup between Macs, and keep tokens out of what you save.",
       "groups": ["Storage", "Security, backup and updates", "Support Goodboy"],
-      "mocks": ["storage"],
+      "shot": "storage",
       "guides": [
         {
           "area": "storage",
@@ -1759,14 +1789,14 @@
           "shown": true
         },
         {
-          "title": "Repository agent config",
+          "title": "Trusted repositories",
           "text": "A repository's agent settings, hooks and tool servers load only after you trust them, and ask again when they change. A fork's branch never loads them.",
           "group": "Security, backup and updates",
           "also": "repository trust"
         },
         {
           "title": "Pull requests and merging",
-          "text": "Choose from which level the Lead opens a pull request by itself, and when it merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
+          "text": "Choose from which level the Lead opens a pull request by itself, and when it merges: after it asks you once, when the goal or the workflow says so, never, or when green through GitHub's own auto-merge.",
           "group": "Security, backup and updates",
           "also": "merging"
         },

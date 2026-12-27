@@ -41,16 +41,10 @@ export const useSessionViewPrefs = (workspaceId: WorkspaceId | null): SessionVie
 export const useSessionStageInfo = (session: Session): SessionStageInfo =>
   useAppStore(useShallow((s) => cachedStageInfoOf({ state: s, session })));
 
-export const useSessionStages = (
+export const useSessionStageInfos = (
   sessions: ReadonlyArray<Session>,
-): Readonly<Record<string, SessionStage>> =>
-  useAppStore(
-    useShallow((s) =>
-      Object.fromEntries(
-        sessions.map((session) => [session.id, cachedStageInfoOf({ state: s, session }).stage]),
-      ),
-    ),
-  );
+): Readonly<Record<string, SessionStageInfo>> =>
+  useAppStore((s) => stageInfosOf({ state: s, sessions }));
 
 const stagesEqual = (
   next: Readonly<Record<SessionId, SessionStage>>,
@@ -236,9 +230,10 @@ export const useWorkspaceAttention = ({
     sessions,
     isFilterIgnored: true,
   });
+  const unplaced = useAppStore((state) => state.unplacedSessions);
   return useMemo(() => {
     const items = filteredSessions.flatMap((session) => {
-      const info = infos[session.id];
+      const info = unplaced.has(session.id) ? undefined : infos[session.id];
       return info === undefined ? [] : [{ id: session.id, info }];
     });
     const attention = attentionCountOf({ items });
@@ -256,7 +251,7 @@ export const useWorkspaceAttention = ({
       quietReasons: reasonWordsOf({ items, isCounted: false, counted }),
       countedSessions: waiting?.sessions ?? [],
     };
-  }, [filteredSessions, stages, infos]);
+  }, [filteredSessions, stages, infos, unplaced]);
 };
 
 export const useSessionOrder = ({ workspaceId, sessions }: AttentionParams): SessionOrder => {

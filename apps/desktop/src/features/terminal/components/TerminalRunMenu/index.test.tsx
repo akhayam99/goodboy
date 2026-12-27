@@ -273,7 +273,7 @@ describe('the Run menu', () => {
   });
 });
 
-describe('the saved commands of the Run menu', () => {
+describe('the saved commands of the Run menu, from useSavedCommands', () => {
   const openRowMenu = async () => {
     await openMenu();
     fireEvent.click(screen.getByRole('button', { name: 'More actions for copy env' }));
@@ -302,21 +302,29 @@ describe('the saved commands of the Run menu', () => {
     });
   });
 
-  it('deletes a saved command after the confirm and drops its row', async () => {
+  it('deletes a saved command at once, and Undo brings the same one back', async () => {
     await openRowMenu();
     fireEvent.click(await screen.findByRole('menuitem', { name: /Delete command/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete command' }));
 
     await waitFor(() => expect(scriptDb.remove).toHaveBeenCalledTimes(1));
     expect(scriptDb.remove.mock.calls[0]?.[0]).toMatchObject({ scriptId: savedScript.id });
     await waitFor(() => expect(store.getState().projectScripts[harborline.id]).toEqual([]));
+
+    const restoreScript = vi.fn(async () => undefined);
+    act(() => store.setState({ restoreScript }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(restoreScript).toHaveBeenCalledWith({
+        workspaceId: harborline.id,
+        script: savedScript,
+      }),
+    );
   });
 
   it('keeps the command and says so when the delete fails', async () => {
     scriptDb.remove.mockRejectedValueOnce(new Error('database is locked'));
     await openRowMenu();
     fireEvent.click(await screen.findByRole('menuitem', { name: /Delete command/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete command' }));
 
     expect(await screen.findByText("Couldn't delete copy env")).toBeDefined();
     expect(store.getState().projectScripts[harborline.id]).toEqual([savedScript]);
@@ -326,7 +334,6 @@ describe('the saved commands of the Run menu', () => {
     scriptDb.remove.mockRejectedValueOnce(new Error('database is locked'));
     await openRowMenu();
     fireEvent.click(await screen.findByRole('menuitem', { name: /Delete command/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete command' }));
     await screen.findByText("Couldn't delete copy env");
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));

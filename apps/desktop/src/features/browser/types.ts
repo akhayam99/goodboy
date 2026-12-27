@@ -227,6 +227,13 @@ export type BrowserTabFavicon = {
   readonly src: string | null;
 };
 
+export type BrowserPageLink = {
+  readonly title: string;
+  readonly url: string;
+  readonly isHeading: boolean;
+  readonly isInView: boolean;
+};
+
 export type BrowserDataScope = 'site' | 'everything';
 
 export type BrowserDataCleared = {
@@ -349,6 +356,7 @@ export type BrowserPaneModel = {
   readonly reload: () => void;
   readonly reloadFromOrigin: () => void;
   readonly siteHost: string | null;
+  readonly pageUrl: string;
   readonly siteTrail: ReadonlyArray<string>;
   readonly hasShownView: boolean;
   readonly clearData: (params: ClearDataParams) => void;
@@ -377,6 +385,8 @@ export type BrowserPaneModel = {
   readonly figmaLink: BrowserFigmaLink;
   readonly lends: BrowserLendFacts;
   readonly showError: (params: ErrorParams) => void;
+  readonly failView: (params: ErrorParams) => void;
+  readonly settleView: () => void;
   readonly shownLiveId: string | null;
 };
 

@@ -142,6 +142,17 @@ pub async fn folder_git_make_first_commit(
 }
 
 #[tauri::command]
+pub async fn folder_git_author_name(path: String) -> Result<Option<String>, FolderGitError> {
+    tauri::async_runtime::spawn_blocking(move || author_name_blocking(&path))
+        .await
+        .map_err(|error| FolderGitError::Io(std::io::Error::other(error.to_string())))?
+}
+
+pub(crate) fn author_name_blocking(path: &str) -> Result<Option<String>, FolderGitError> {
+    Ok(config_value(&canonical_folder(path)?, "user.name"))
+}
+
+#[tauri::command]
 pub async fn folder_git_probe(path: String) -> Result<FolderGitProbe, FolderGitError> {
     tauri::async_runtime::spawn_blocking(move || probe_blocking(&path))
         .await
@@ -397,7 +408,7 @@ fn write_ignore(root: &Path, lines: &[String]) -> Result<(), FolderGitError> {
     Ok(())
 }
 
-fn is_ignored(root: &Path, path: &str) -> Result<bool, FolderGitError> {
+pub(crate) fn is_ignored(root: &Path, path: &str) -> Result<bool, FolderGitError> {
     let output = Git::new()
         .cwd(root)
         .args(["check-ignore", "--no-index", "-q", "--", path])

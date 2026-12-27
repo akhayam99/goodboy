@@ -122,9 +122,11 @@ const NEXT_TITLE = 'Next';
 const NEEDS_YOU_TITLE = 'Needs you';
 
 const GROUP_TITLES: Readonly<Record<ActionGroup, string>> = {
+  next: 'Next',
   open: 'Open',
   act: 'Act',
   copy: 'Copy and export',
+  stop: 'Stop',
   danger: 'Danger',
 };
 

@@ -29,20 +29,15 @@ import type {
   FoldedVerb,
   ObjectKindDefinition,
   ObjectTarget,
-  ActionListOf,
   ResolvedAction,
 } from '../../features/actions/types';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
 import type { RecordVerb } from '../../shared/components/StudioDetail/RecordActions/types';
-import { recordHeaderOnlyOf } from '../../shared/components/StudioDetail/RecordHeader/recordHeaderOnlyOf';
 import { COMMIT_KIND } from '../../features/actions/kinds/commit';
 import { MOUNT_KIND } from '../../features/actions/kinds/mount';
 import { PORT_KIND } from '../../features/actions/kinds/port';
 import { WORKTREE_KIND } from '../../features/actions/kinds/worktree';
-import { mountRowMenuOf } from '../../features/session/mountRowMenuOf';
-import { HISTORY_ROW_MENU_IDS } from '../../features/history/components/CommitsHistory/historyRowMenuIds';
-import { WORKTREE_ROW_MENU_IDS } from '../../features/storage/components/StoragePage/worktreeRowMenuIds';
 import { MAX_OVERFLOW_ROWS } from '../../features/actions/overflowCutOf';
 import { BRANCH_MENU } from '../../features/branch/branchPrimary';
 import {
@@ -100,18 +95,11 @@ const env: ActionEnv = {
 type RowsParams = {
   readonly actions: ReadonlyArray<ResolvedAction>;
   readonly omit?: ReadonlyArray<string>;
-  readonly only?: ReadonlyArray<string> | null;
-  readonly onlyOf?: ActionListOf;
 };
 
-const rowsDrawn = ({
-  actions,
-  omit = [],
-  only = null,
-  onlyOf,
-}: RowsParams): ReadonlyArray<string> =>
+const rowsDrawn = ({ actions, omit = [] }: RowsParams): ReadonlyArray<string> =>
   toMenuEntries({
-    actions: visibleActionsOf({ actions, omit, only, relabel: null, onlyOf }),
+    actions: visibleActionsOf({ actions, omit, relabel: null }),
     env,
     run: async () => undefined,
   }).flatMap((entry) => (entry.kind === 'item' ? [entry.label] : []));
@@ -120,29 +108,22 @@ type BoundRowsParams = {
   readonly target: ObjectTarget;
   readonly viewing?: ActionViewing | null;
   readonly omit?: ReadonlyArray<string>;
-  readonly only?: ReadonlyArray<string> | null;
 };
 
-const rowsOfTarget = ({
-  target,
-  viewing = null,
-  omit,
-  only,
-}: BoundRowsParams): ReadonlyArray<string> =>
+const rowsOfTarget = ({ target, viewing = null, omit }: BoundRowsParams): ReadonlyArray<string> =>
   rowsDrawn({
     actions: bindTarget({ state: useAppStore.getState(), target })?.resolve({ viewing }) ?? [],
     omit,
-    only,
   });
 
 const MEASURED_KINDS = new Set<ObjectTarget['kind']>();
 
-type WithinFiveParams = {
+type WithinSixParams = {
   readonly kinds: ReadonlyArray<ObjectTarget['kind']>;
   readonly rows: ReadonlyArray<string>;
 };
 
-const expectWithinFive = ({ kinds, rows }: WithinFiveParams): void => {
+const expectWithinSix = ({ kinds, rows }: WithinSixParams): void => {
   kinds.forEach((kind) => MEASURED_KINDS.add(kind));
   expect(rows.length, rows.join(' | ')).toBeLessThanOrEqual(MAX_OVERFLOW_ROWS);
 };
@@ -153,44 +134,49 @@ const SESSION_TARGET: ObjectTarget = { kind: 'session', sessionId: SESSION };
 const AGENT_TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
 const AGENT_VIEWING: ActionViewing = { kind: 'agent', id: AGENT };
 
-describe('a header or row ⋯ holds at most five rows in any one state', () => {
+describe('a header or row ⋯ holds at most six rows in any one state', () => {
   describe('session row in the rail', () => {
     it.each(SESSION_STATES.filter(([, value]) => value !== null))('%s', (_state, value) => {
       if (value === null) {
         return;
       }
       seed(value);
-      expectWithinFive({ kinds: ['session'], rows: rowsOfTarget({ target: SESSION_TARGET }) });
+      expectWithinSix({ kinds: ['session'], rows: rowsOfTarget({ target: SESSION_TARGET }) });
     });
   });
 
   describe('chat room header', () => {
-    const chatTarget: ObjectTarget = {
+    const chatTargetOf = ({ isArchived }: { readonly isArchived: boolean }): ObjectTarget => ({
       kind: 'chat',
       facts: {
         chatId: brandId<ChatId>({ value: 'chat-1' }),
         title: 'Refund idempotency options',
         isPinned: false,
         isUnread: false,
+        isArchived,
         onToggleUnread: () => undefined,
         onTogglePin: () => undefined,
         onArchive: () => undefined,
+        onRestore: () => undefined,
         onDelete: async () => undefined,
       },
-    };
-
-    it.each([
-      { isArchived: false, only: ['chat.archive', 'chat.delete'] },
-      { isArchived: true, only: ['chat.delete'] },
-    ])('archived $isArchived', ({ only }) => {
-      expectWithinFive({ kinds: ['chat'], rows: rowsOfTarget({ target: chatTarget, only }) });
     });
+
+    it.each([{ isArchived: false }, { isArchived: true }])(
+      'archived $isArchived',
+      ({ isArchived }) => {
+        expectWithinSix({
+          kinds: ['chat'],
+          rows: rowsOfTarget({ target: chatTargetOf({ isArchived }) }),
+        });
+      },
+    );
   });
 
   describe('agent page header', () => {
     it.each(AGENT_STATES)('%s', (_state, value) => {
       seed(value);
-      expectWithinFive({
+      expectWithinSix({
         kinds: ['agent'],
         rows: rowsOfTarget({
           target: AGENT_TARGET,
@@ -249,9 +235,9 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
     ])('%s', (_name, parts) => {
       const target = recordTarget(parts);
       const actions = bindTarget({ state: useAppStore.getState(), target })?.resolve() ?? [];
-      expectWithinFive({
+      expectWithinSix({
         kinds: ['record'],
-        rows: rowsDrawn({ actions, onlyOf: recordHeaderOnlyOf }),
+        rows: rowsDrawn({ actions }),
       });
     });
   });
@@ -263,7 +249,7 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
         const definitions = ARTIFACT_KIND.actions;
         const viewing: ActionViewing = { kind: 'artifact', id: 'artifact-payout' };
         const actions = resolveActions({ definitions, facts, viewing });
-        expectWithinFive({
+        expectWithinSix({
           kinds: ['artifact'],
           rows: rowsDrawn({ actions, omit: artifactHeaderOmitOf({ actions }) }),
         });
@@ -272,7 +258,7 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
   });
 
   describe('branch page header', () => {
-    it('is the one menu past five rows: seven fixed ones, listed in branchMenuRows.test.ts', () => {
+    it('is the one menu past six rows: seven fixed ones, listed in branchMenuRows.test.ts', () => {
       const own = ['openOnGithub', 'copyLink', 'convertToDraft', 'close'];
       const branch = ['copyBranch', 'rebaseOnto', 'copySetupFiles'];
       const ids = BRANCH_MENU.flat().map((row) => row.id);
@@ -285,16 +271,16 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
   describe('rail branch row', () => {
     it.each(MOUNT_ROW_STATES)('%s', (_state, facts) => {
       const actions = resolveActions({ definitions: MOUNT_KIND.actions, facts });
-      expectWithinFive({ kinds: ['mount'], rows: rowsDrawn({ actions, onlyOf: mountRowMenuOf }) });
+      expectWithinSix({ kinds: ['mount'], rows: rowsDrawn({ actions }) });
     });
   });
 
   describe('commit row', () => {
     it.each(COMMIT_ROW_STATES)('%s', (_state, facts) => {
       const actions = resolveActions({ definitions: COMMIT_KIND.actions, facts });
-      expectWithinFive({
+      expectWithinSix({
         kinds: ['commit'],
-        rows: rowsDrawn({ actions, only: HISTORY_ROW_MENU_IDS }),
+        rows: rowsDrawn({ actions }),
       });
     });
   });
@@ -302,9 +288,58 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
   describe('storage worktree row', () => {
     it.each(WORKTREE_ROW_STATES)('%s', (_state, facts) => {
       const actions = resolveActions({ definitions: WORKTREE_KIND.actions, facts });
-      expectWithinFive({
+      expectWithinSix({
         kinds: ['worktree'],
-        rows: rowsDrawn({ actions, only: WORKTREE_ROW_MENU_IDS }),
+        rows: rowsDrawn({ actions }),
+      });
+    });
+  });
+
+  describe('terminal tab', () => {
+    const verbs = { onRename: () => undefined, onClose: () => undefined };
+    const target = (onRestart: (() => void) | null): ObjectTarget => ({
+      kind: 'terminalTab',
+      facts: {
+        path: '/work/ledger-core',
+        sessionId: SESSION,
+        onOpenSession: () => undefined,
+        sendOutput: { label: 'Send last output', blockedReason: null, onSend: () => undefined },
+        split: { onSplitRight: () => undefined, onSplitDown: () => undefined },
+        verbs: { ...verbs, onRestart },
+      },
+    });
+
+    it.each([
+      ['a shell that runs', null],
+      ['a shell that ended', () => undefined],
+    ] as const)('%s', (_state, onRestart) => {
+      expectWithinSix({
+        kinds: ['terminalTab'],
+        rows: rowsOfTarget({ target: target(onRestart) }),
+      });
+    });
+  });
+
+  describe('model', () => {
+    it.each([
+      ['a model at its own weight', false],
+      ['a model you moved', true],
+    ] as const)('%s', (_state, isMoved) => {
+      const facts = {
+        provider: 'Claude',
+        choices: [
+          { weight: 'standard', label: 'Standard' },
+          { weight: 'light', label: 'Light' },
+        ],
+        isMoved,
+        isLastOn: false,
+        onMove: async () => undefined,
+        onReset: async () => undefined,
+        onTurnOff: async () => undefined,
+      } as const;
+      expectWithinSix({
+        kinds: ['model'],
+        rows: rowsOfTarget({ target: { kind: 'model', facts } }),
       });
     });
   });
@@ -313,14 +348,14 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
     it.each(PORT_ROW_STATES)('%s, with a stop control', (_state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
       const rows = rowsDrawn({ actions, omit: ['port.stop'] });
-      expectWithinFive({ kinds: ['port'], rows });
+      expectWithinSix({ kinds: ['port'], rows });
       expect(rows).not.toContain('Stop');
     });
 
     it.each(PORT_ROW_STATES)('%s, nested without a stop control', (_state, facts) => {
       const actions = resolveActions({ definitions: PORT_KIND.actions, facts });
       const rows = rowsDrawn({ actions });
-      expectWithinFive({ kinds: ['port'], rows });
+      expectWithinSix({ kinds: ['port'], rows });
       const offered = actions.map((action) => action.label);
       expect(rows.includes('Stop')).toBe(offered.includes('Stop'));
       expect(rows).not.toContain('Force stop');
@@ -370,7 +405,7 @@ const suggestionFactsOf = ({
   foldedVerbs,
 });
 
-describe('a suggestion ⋯ with dynamic rows holds at most five rows', () => {
+describe('a suggestion ⋯ with dynamic rows holds at most six rows', () => {
   const suggestions = [
     ['check changes', checkChangesSuggestion()],
     ['plan ready', planReadySuggestion()],
@@ -381,7 +416,7 @@ describe('a suggestion ⋯ with dynamic rows holds at most five rows', () => {
   ] as const;
   it.each(suggestions)('%s, whatever the folded verbs', (_name, suggestion) => {
     FOLDED_VERB_COUNTS.forEach((count) => {
-      expectWithinFive({
+      expectWithinSix({
         kinds: ['suggestion'],
         rows: dynamicRowsOf({
           definition: SUGGESTION_KIND,
@@ -392,9 +427,9 @@ describe('a suggestion ⋯ with dynamic rows holds at most five rows', () => {
   });
 });
 
-describe('an action card ⋯ holds at most five folded verbs', () => {
+describe('an action card ⋯ holds at most six folded verbs', () => {
   it.each(FOLDED_VERB_COUNTS)('%s folded verbs', (count) => {
-    expectWithinFive({
+    expectWithinSix({
       kinds: ['actionCard'],
       rows: dynamicRowsOf({
         definition: ACTION_CARD_KIND,
@@ -452,7 +487,7 @@ const replyOnlyFactsOf = ({ state }: ReplyOnlyParams): ReviewCommentFacts => ({
 });
 
 describe('a review comment drawer ⋯ for a reply-only draft', () => {
-  it.each(['ready', 'edited'] as const)('holds at most five rows when the draft is %s', (state) => {
+  it.each(['ready', 'edited'] as const)('holds at most six rows when the draft is %s', (state) => {
     const actions = resolveActions({
       definitions: REVIEW_COMMENT_KIND.actions,
       facts: replyOnlyFactsOf({ state }),
@@ -467,7 +502,7 @@ describe('a review comment drawer ⋯ for a reply-only draft', () => {
     const rare = actions.filter((candidate) => !shown.includes(candidate.id));
     const rows = rowsDrawn({ actions, omit: drawerMenuOmitOf({ shown, rare }) });
     expect(rows.length).toBeGreaterThan(0);
-    expectWithinFive({ kinds: ['reviewComment'], rows });
+    expectWithinSix({ kinds: ['reviewComment'], rows });
   });
 });
 
@@ -476,7 +511,7 @@ describe('a review comment drawer ⋯ for a comment that suggests a run', () => 
     { state: 'new', isNote: false },
     { state: 'new', isNote: true },
     { state: 'failed', isNote: false },
-  ] as const)('holds at most five rows with Fix as one change, $state note $isNote', (row) => {
+  ] as const)('holds at most six rows with Fix as one change, $state note $isNote', (row) => {
     const facts: ReviewCommentFacts = {
       ...replyOnlyFactsOf({ state: 'ready' }),
       ...row,
@@ -496,11 +531,11 @@ describe('a review comment drawer ⋯ for a comment that suggests a run', () => 
     const rare = actions.filter((candidate) => !shown.includes(candidate.id));
     const rows = rowsDrawn({ actions, omit: drawerMenuOmitOf({ shown, rare }) });
     expect(rows).toContain(row.state === 'new' ? 'Fix as one change' : 'Start a run');
-    expectWithinFive({ kinds: ['reviewComment'], rows });
+    expectWithinSix({ kinds: ['reviewComment'], rows });
   });
 });
 
-describe('a notification row ⋯ holds at most five rows', () => {
+describe('a notification row ⋯ holds at most six rows', () => {
   const states = [true, false].flatMap((hasOpen) =>
     [true, false].flatMap((isUnread) =>
       (['info', 'warning', 'error'] as const).map((severity) => ({ hasOpen, isUnread, severity })),
@@ -518,7 +553,7 @@ describe('a notification row ⋯ holds at most five rows', () => {
         open: hasOpen ? { label: 'Retry', run: () => undefined } : null,
       };
       const actions = resolveActions({ definitions: NOTIFICATION_KIND.actions, facts });
-      expectWithinFive({ kinds: ['notification'], rows: rowsDrawn({ actions }) });
+      expectWithinSix({ kinds: ['notification'], rows: rowsDrawn({ actions }) });
     },
   );
 });
@@ -537,9 +572,10 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/actions/WorkflowListMenu.tsx': ['workflowList'],
   'features/artifacts/components/ArtifactShell/ArtifactOverflowMenu.tsx': ['artifact'],
   'features/auto/decisions/LeadPlanDecision/PlanCommentsDecision.tsx': ['planComments'],
-  'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff'],
+  'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff', 'item'],
   'features/browser/components/BrowserPane/BrowserMoreMenu.tsx': ['browserTab', 'item'],
-  'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],
+  'features/diff/components/DiffView/FileHeader.tsx': ['diffFile'],
+  'features/diff/components/DiffView/ThreadMenu.tsx': ['reviewComment'],
   'features/history/components/CommitsHistory/HistoryRowActions.tsx': ['commit'],
   'features/mail/components/MailHome/MailRowMore.tsx': ['mail'],
   'features/meetings/components/MeetingActions.tsx': ['meeting'],
@@ -553,7 +589,11 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/session/components/AgentHeaderActions.tsx': ['agent'],
   'features/session/components/ContextDrawer/SlotSourceActions.tsx': ['contextSlot'],
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
+  'app/components/WorkspacePage/WorkspaceActions.tsx': ['workspacePage'],
+  'features/providers/components/ProviderStudio/WeightsBand/WeightModelRow.tsx': ['model'],
   'features/terminal/components/TerminalRunMenu/RunMenuRowMenu.tsx': ['savedCommand'],
+  'features/workflows/components/WorkflowStudio/WorkflowEditor/EditorMenu.tsx': ['workflow'],
+  'features/workflows/components/WorkflowStudio/WorkflowList/WorkflowListRow.tsx': ['workflow'],
   'features/storage/components/StoragePage/WorktreeRowActions.tsx': ['worktree'],
   'features/voice/components/AssistantPane/AssistantMenu.tsx': ['voice'],
   'features/workspace-chat/components/ChatRoom/ChatHeaderMenu.tsx': ['chat'],
@@ -643,7 +683,7 @@ describe('the overflow inventory is derived from the source', () => {
     });
   });
 
-  it('measures every drawn kind that can exceed five rows, dynamic rows included', () => {
+  it('measures every drawn kind that can exceed six rows, dynamic rows included', () => {
     const drawn = new Set<string>(Object.values(CALLER_KINDS).flat());
     const unmeasured = registryKinds
       .filter(({ kind }) => drawn.has(kind))

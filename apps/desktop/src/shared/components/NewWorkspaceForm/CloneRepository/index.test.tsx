@@ -17,15 +17,19 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { listen } from '@tauri-apps/api/event';
 import { open as openDialog } from '@tauri-apps/plugin-dialog';
 import type { GitRepoCheck } from '@goodboy/types';
-import { aFolderSignals } from '@goodboy/types/testing';
+import { aFolderSignals, aWorkspace } from '@goodboy/types/testing';
 import {
   importStore,
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
   storySpies,
   stubStoryInvoke,
+  type StoryStore,
 } from '../../../../store/storyHarness';
+import { GithubDoorContext } from '../../githubDoorContext';
 import { NewWorkspaceForm } from '../index';
+import type { CreateWorkspaceWithFoldersParams } from '../../../../store/slices/workspaces/createWorkspaceWithFolders';
+import { FirstRunForm } from '../testing/FirstRunForm';
 
 const LEDGER = '/mock/Developer/ledger-core';
 const LEDGER_URL = 'https://github.com/Northwind/ledger-core.git';
@@ -92,6 +96,7 @@ const deferred = <T,>(): Deferred<T> => {
 };
 
 const FOLDER_ANSWERS = {
+  find_code_folders: { lookedIn: [], cut: null, folders: [] },
   validate_git_repo: (args: unknown) =>
     pathOf({ args }) === LEDGER ? repoAt({ path: LEDGER }) : missingAt({ path: pathOf({ args }) }),
   scan_child_repos: [],
@@ -99,13 +104,27 @@ const FOLDER_ANSWERS = {
   read_folder_signals: (args: unknown) => aFolderSignals({ path: pathOf({ args }) }),
 };
 
+const onCreated = vi.fn();
+const createWorkspaceWithFolders = vi.fn();
+
+let useAppStore: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
   vi.mocked(listen).mockClear();
+  onCreated.mockReset();
+  createWorkspaceWithFolders
+    .mockReset()
+    .mockImplementation(async ({ workspaceId, name }: CreateWorkspaceWithFoldersParams) => ({
+      workspace: aWorkspace({ id: workspaceId, name }),
+      projects: [],
+      movedSessionCount: 0,
+    }));
+  useAppStore.setState({ createWorkspaceWithFolders });
 });
 
 afterEach(() => {
@@ -113,9 +132,10 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const openPanel = () => {
-  render(<NewWorkspaceForm mode="first-run" />);
-  fireEvent.click(screen.getByRole('button', { name: 'Clone it' }));
+const openPanel = async () => {
+  const view = render(<FirstRunForm onCreated={onCreated} />);
+  fireEvent.click(await screen.findByRole('button', { name: /^Clone a repository/ }));
+  return view;
 };
 
 type TypeAddressParams = {
@@ -154,31 +174,36 @@ const emitProgress = ({ payload }: EmitProgressParams): void => {
 };
 
 describe('cloning a repository on the Workspace step', () => {
-  it('keeps the panel closed until asked and never on the add page', () => {
+  it('keeps the panel closed until asked and never on the add page', async () => {
     stubStoryInvoke(FOLDER_ANSWERS);
-    render(<NewWorkspaceForm mode="first-run" />);
-    screen.getByRole('button', { name: 'Clone it' });
+    render(<FirstRunForm />);
+    await screen.findByRole('button', { name: /^Clone a repository/ });
     expect(screen.queryByRole('group', { name: 'Clone a repository' })).toBeNull();
     cleanup();
     render(<NewWorkspaceForm mode="add" workspaceId={undefined} />);
-    expect(screen.queryByRole('button', { name: 'Clone it' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Clone a repository/ })).toBeNull();
   });
 
-  it('clones a GitHub url into ~/Developer and adds it like a ticked folder', async () => {
+  it('clones a GitHub url into ~/Developer and makes the workspace by itself', async () => {
     stubStoryInvoke({
       ...FOLDER_ANSWERS,
       clone_probe: { route: 'git', host: 'github', name: 'ledger-core' },
       clone_repository: { path: LEDGER },
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     expect(screen.getByLabelText('Clone into')).toHaveProperty('value', '~/Developer/ledger-core');
     expect(screen.queryByRole('tablist', { name: 'Host' })).toBeNull();
 
     await pressClone();
 
-    await screen.findByRole('list', { name: 'Projects' });
-    screen.getByText('ledger-core');
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
+    expect(createWorkspaceWithFolders).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Ledger core',
+        folders: [{ kind: 'repository', rootPath: LEDGER, defaultBranch: 'main' }],
+      }),
+    );
     expect(callsOf({ command: 'clone_probe' })).toEqual([{ url: LEDGER_URL, destination: LEDGER }]);
     const [cloned] = callsOf({ command: 'clone_repository' });
     expect(cloned).toMatchObject({ url: LEDGER_URL, destination: LEDGER, route: 'git' });
@@ -191,7 +216,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_probe: { route: 'glab', host: 'gitlab', name: 'payments-api' },
       clone_repository: { path: '/mock/Developer/payments-api' },
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'acme/payments-api' });
     expect(screen.getByRole('button', { name: 'Clone' })).toHaveProperty('disabled', true);
 
@@ -212,7 +237,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_probe: { route: 'git', host: 'bitbucket', name: 'notify-relay' },
       clone_repository: { path: '/mock/work/relay' },
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'cascadia/notify-relay' });
     fireEvent.click(screen.getByRole('tab', { name: 'Bitbucket' }));
     fireEvent.change(screen.getByLabelText('Clone into'), { target: { value: '~/work/relay' } });
@@ -251,7 +276,7 @@ describe('cloning a repository on the Workspace step', () => {
         ...FOLDER_ANSWERS,
         clone_probe: () => rejection({ kind: 'auth_refused', message: 'no login' }),
       });
-      openPanel();
+      await openPanel();
       typeAddress({ text });
       await pressClone();
 
@@ -265,13 +290,61 @@ describe('cloning a repository on the Workspace step', () => {
     },
   );
 
+  it('signs in to GitHub under the line, and the clone goes on by itself', async () => {
+    let isSignedIn = false;
+    stubStoryInvoke({
+      ...FOLDER_ANSWERS,
+      clone_probe: () =>
+        isSignedIn
+          ? { route: 'gh', host: 'github', name: 'ledger-core' }
+          : rejection({ kind: 'auth_refused', message: 'no login' }),
+      clone_repository: { path: LEDGER },
+    });
+    const asked: Array<string | null> = [];
+    render(
+      <GithubDoorContext.Provider
+        value={({ repo, onDone }) => {
+          asked.push(repo);
+          return (
+            <button
+              type="button"
+              onClick={() => {
+                isSignedIn = true;
+                onDone();
+              }}
+            >
+              Allow
+            </button>
+          );
+        }}
+      >
+        <FirstRunForm onCreated={onCreated} />
+      </GithubDoorContext.Provider>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: /^Clone a repository/ }));
+    typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
+    await pressClone();
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("Northwind/ledger-core is private, or it isn't there.");
+    expect(alert.textContent).not.toContain('gh auth login');
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in to GitHub' }));
+    expect(asked[0]).toBe('Northwind/ledger-core');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow' }));
+    });
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
+    expect(callsOf({ command: 'clone_repository' })).toHaveLength(1);
+  });
+
   it('offers another name when the destination holds files and never overwrites', async () => {
     stubStoryInvoke({
       ...FOLDER_ANSWERS,
       clone_probe: () => rejection({ kind: 'destination_not_empty', message: 'files' }),
       clone_free_destination: '/mock/Developer/ledger-core-2',
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
 
@@ -301,7 +374,7 @@ describe('cloning a repository on the Workspace step', () => {
           : Promise.resolve({ path: LEDGER });
       },
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
 
@@ -311,13 +384,13 @@ describe('cloning a repository on the Workspace step', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     });
 
-    await screen.findByRole('list', { name: 'Projects' });
+    await waitFor(() => expect(onCreated).toHaveBeenCalledOnce());
     expect(attempts).toBe(2);
   });
 
   it('names the forms that work when the address is not recognised', async () => {
     stubStoryInvoke(FOLDER_ANSWERS);
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://example.com/acme/ledger-core' });
 
     screen.getByText(/Use https:\/\/github\.com\/owner\/name/);
@@ -333,7 +406,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_repository: () => running.promise,
       clone_cancel: null,
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
 
@@ -344,7 +417,6 @@ describe('cloning a repository on the Workspace step', () => {
       emitProgress({ payload: { requestId, phase: 'Receiving objects', percent: 45 } });
     });
     expect(screen.getByRole('status').textContent).toContain('Receiving objects 45%');
-    expect(screen.getByRole('button', { name: 'Choose folder' })).toHaveProperty('disabled', true);
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -368,8 +440,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_repository: () => running.promise,
       clone_cancel: null,
     });
-    const view = render(<NewWorkspaceForm mode="first-run" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Clone it' }));
+    const view = await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
     await waitFor(() => expect(callsOf({ command: 'clone_repository' })).toHaveLength(1));
@@ -394,7 +465,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_repository: () => running.promise,
       clone_cancel: null,
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'Northwind/ledger-core' });
     fireEvent.click(screen.getByRole('tab', { name: 'GitHub' }));
     await pressClone();
@@ -423,8 +494,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_repository: { path: LEDGER },
       clone_cancel: null,
     });
-    const view = render(<NewWorkspaceForm mode="first-run" />);
-    fireEvent.click(screen.getByRole('button', { name: 'Clone it' }));
+    const view = await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
     await waitFor(() => expect(callsOf({ command: 'clone_probe' })).toHaveLength(1));
@@ -450,10 +520,13 @@ describe('cloning a repository on the Workspace step', () => {
       clone_probe: { route: 'git', host: 'github', name: 'ledger-core' },
       clone_repository: { path: LEDGER },
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Choose folder' }));
+      fireEvent.keyDown(screen.getByRole('form', { name: 'Your code' }), {
+        code: 'KeyO',
+        metaKey: true,
+      });
     });
     await waitFor(() =>
       expect(
@@ -486,14 +559,17 @@ describe('cloning a repository on the Workspace step', () => {
       clone_probe: { route: 'git', host: 'github', name: 'ledger-core' },
       clone_repository: () => rejection({ kind: 'network', message: 'offline' }),
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     await pressClone();
     await screen.findByRole('alert');
     expect(callsOf({ command: 'clone_repository' })).toHaveLength(1);
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Choose folder' }));
+      fireEvent.keyDown(screen.getByRole('form', { name: 'Your code' }), {
+        code: 'KeyO',
+        metaKey: true,
+      });
     });
     await waitFor(() =>
       expect(
@@ -519,7 +595,7 @@ describe('cloning a repository on the Workspace step', () => {
       clone_repository: () => running.promise,
       clone_cancel: null,
     });
-    openPanel();
+    await openPanel();
     typeAddress({ text: 'https://github.com/Northwind/ledger-core' });
     const button = screen.getByRole('button', { name: 'Clone' });
     await act(async () => {

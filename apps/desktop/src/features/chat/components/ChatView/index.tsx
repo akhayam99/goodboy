@@ -48,6 +48,9 @@ import { useAskDock } from './useAskDock';
 import { useTranscriptViewport } from './useTranscriptViewport';
 import { useTranscriptAnchor } from './useTranscriptAnchor';
 import { TranscriptSkeleton } from './parts/TranscriptSkeleton';
+import { TrimmedTranscriptStart } from './parts/TrimmedTranscriptStart';
+import { SessionEndedLine } from './parts/SessionEndedLine';
+import { ToolNeedDock } from './parts/ToolNeedDock';
 import { TranscriptFloats } from './parts/TranscriptFloats';
 import { resolveSessionRepo } from '../../../../store/slices/worktrees/resolveSessionRepo';
 import { useDockFailure } from './useDockFailure';
@@ -391,7 +394,6 @@ export const ChatView = ({
   const otherAgentName =
     phaseRuns.find((run) => run.id === otherAgentQuestion?.createdByAgentId)?.name ??
     'another agent';
-  const otherAgentId = otherAgentQuestion?.createdByAgentId ?? null;
 
   useEffect(() => {
     const target = openQuestionScrollTarget;
@@ -448,8 +450,6 @@ export const ChatView = ({
                 <TranscriptPlaceholder
                   session={session}
                   agentId={selectedAgentId}
-                  phaseRuns={phaseRuns}
-                  isSignedOut={isProviderDisconnected}
                   slotRef={setTailSlot}
                 />
               ) : (
@@ -467,6 +467,7 @@ export const ChatView = ({
                     data-scroll-content=""
                     className={PANE_RHYTHM.transcript.turns}
                   >
+                    <TrimmedTranscriptStart agent={selectedRun ?? null} />
                     <ChatImageLoaderProvider key={session.id} sessionId={session.id}>
                       <TranscriptRows
                         rows={rows}
@@ -521,7 +522,6 @@ export const ChatView = ({
         {hasComposer &&
         selectedAgentId != null &&
         otherAgentQuestion != null &&
-        otherAgentId != null &&
         otherAgentQuestionCount > 0 ? (
           <OtherAgentQuestionButton
             sessionId={session.id}
@@ -530,15 +530,14 @@ export const ChatView = ({
             count={otherAgentQuestionCount}
           />
         ) : null}
+        <ToolNeedDock sessionId={session.id} />
         {!hasComposer ? (
           composerNotice === undefined ? null : (
             <ConversationColumn className="py-3">{composerNotice}</ConversationColumn>
           )
         ) : isEnded ? (
           agentQuestionCount > 0 ? null : (
-            <ConversationColumn className="py-3 text-meta text-muted-foreground">
-              Session ended. No more turns run here, and the branch is kept.
-            </ConversationColumn>
+            <SessionEndedLine />
           )
         ) : selectedAgentId ? (
           <ChatInput

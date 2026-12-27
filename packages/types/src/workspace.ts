@@ -207,6 +207,7 @@ export type ProjectScript = Readonly<{
   name: string;
   body: string;
   sortOrder: number;
+  isEnabled?: boolean;
   createdAt: IsoDateTime;
   updatedAt: IsoDateTime;
 }>;
@@ -234,6 +235,8 @@ export type GitlabIntegrationConfig = Readonly<{
   userId: string;
   username?: string;
   host: string;
+  scopes?: ReadonlyArray<string>;
+  endsAt?: string;
 }>;
 
 export type JiraIntegrationConfig = Readonly<{

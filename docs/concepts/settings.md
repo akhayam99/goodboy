@@ -95,9 +95,8 @@ Onboarding does not ask for it; "Tell agents about you" in the setup checklist
 opens it. Its fields:
 
 - **Your job**: chips from about 30 roles, or your own
-- **About your work**: what you do and for whom
-- **How agents should work with you**: your working rules
-- **Explain more when it touches**: topics you want explained at length
+- **What you work on**: what you do and for whom
+- **Explain more about**: topics you want explained at length
 
 Empty fields add nothing. The profile lives only in the database and never goes
 into text Goodboy posts.

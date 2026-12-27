@@ -53,7 +53,7 @@ describe('groupProjects', () => {
       project({ id: 'p4', name: 'storefront-web', starred: true }),
     ];
 
-    const groups = groupProjects(projects);
+    const groups = groupProjects({ projects });
 
     expect(groups.starred.map((p) => p.name)).toEqual(['ledger-core', 'storefront-web']);
     expect(groups.all.map((p) => p.name)).toEqual(['admin-console', 'payments-api']);
@@ -62,9 +62,32 @@ describe('groupProjects', () => {
   it('never lists a starred project a second time in All', () => {
     const projects = [project({ id: 'p1', name: 'ledger-core', starred: true })];
 
-    const groups = groupProjects(projects);
+    const groups = groupProjects({ projects });
 
     expect(groups.all).toEqual([]);
     expect(groups.starred).toHaveLength(1);
+  });
+
+  it('puts the projects that need something first, inside their own group', () => {
+    const projects = [
+      project({ id: 'p1', name: 'admin-console' }),
+      project({ id: 'p2', name: 'ledger-core', starred: true }),
+      project({ id: 'p3', name: 'payments-api' }),
+      project({ id: 'p4', name: 'storefront-web', starred: true }),
+      project({ id: 'p5', name: 'zeta-tools' }),
+    ];
+    const ranks: Readonly<Record<string, number>> = {
+      'payments-api': 1,
+      'storefront-web': 0,
+      'zeta-tools': 0,
+    };
+
+    const groups = groupProjects({
+      projects,
+      rankOf: ({ project: { name } }) => ranks[name] ?? null,
+    });
+
+    expect(groups.starred.map((p) => p.name)).toEqual(['storefront-web', 'ledger-core']);
+    expect(groups.all.map((p) => p.name)).toEqual(['zeta-tools', 'payments-api', 'admin-console']);
   });
 });

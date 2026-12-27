@@ -122,6 +122,10 @@ const ArtifactCreationScene = ({
     useAppStore.setState({
       sessions: [session],
       sessionPhaseRuns: { [SESSION_ID]: agents },
+      transcripts: {
+        ...Object.fromEntries(agents.map((agent) => [agent.id, []])),
+        ...store.transcripts,
+      },
       agentTurnState: {},
       sessionActiveMount: { [SESSION_ID]: (mount as SessionProjectMount).mountId },
       providers: [ANTHROPIC],
