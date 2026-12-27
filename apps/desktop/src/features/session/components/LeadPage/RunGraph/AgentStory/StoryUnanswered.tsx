@@ -1,0 +1,18 @@
+import type { UnansweredRequest } from '@goodboy/db';
+import { requestedCallOf } from '../../../../../permissions/requestedCallOf';
+
+type Props = {
+  readonly requests: ReadonlyArray<UnansweredRequest>;
+};
+
+export const StoryUnanswered = ({ requests }: Props) => (
+  <ul className="flex min-w-0 flex-col gap-tight">
+    {requests.map(({ toolUseId, toolName, input }) => (
+      <li key={toolUseId} className="min-w-0">
+        <code className="text-code whitespace-pre-wrap wrap-anywhere">
+          {requestedCallOf({ toolName, input }) ?? toolName}
+        </code>
+      </li>
+    ))}
+  </ul>
+);

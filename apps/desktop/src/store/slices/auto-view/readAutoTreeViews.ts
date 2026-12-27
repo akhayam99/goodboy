@@ -16,6 +16,7 @@ import {
   listAutoOutbox,
   listAutoTreesOfSession,
   listGoneAutoChildIds,
+  listUnansweredRequests,
   readAutoRunSlots,
   readAutoTreeSpend,
   readFirstUserText,
@@ -191,6 +192,7 @@ export const readAutoTreeViews = async ({
         runSlots,
         guide,
         ledger,
+        unanswered,
       ] = await Promise.all([
         listAutoDelegations({ db, treeId: tree.id }),
         listGoneAutoChildIds({ db, treeId: tree.id, sessionId }),
@@ -205,6 +207,7 @@ export const readAutoTreeViews = async ({
         readAutoRunSlots({ db, treeId: tree.id }),
         readRunGuide({ db, treeId: tree.id }),
         readAttachmentLedger({ db, tree }),
+        listUnansweredRequests({ db, treeId: tree.id }),
       ]);
       const discardedChildIds = delegations
         .filter((delegation) => delegationClosedOf({ delegation })?.as === 'discarded')
@@ -255,6 +258,7 @@ export const readAutoTreeViews = async ({
         deliveredResults: deliveredResultsOf({ accepted }),
         rootAsk,
         level,
+        unanswered,
         grantAsks,
         attachments: ledger.candidates.map((attachment) => ({
           id: attachment.id,

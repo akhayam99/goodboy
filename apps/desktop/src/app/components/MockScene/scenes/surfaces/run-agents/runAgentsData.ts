@@ -14,6 +14,7 @@ export type RunAgentSpec = Readonly<{
   tool?: Readonly<{ name: string; input: Readonly<Record<string, string>> }>;
   model?: 'other';
   replaces?: string;
+  unanswered?: ReadonlyArray<string>;
 }>;
 
 export type RunAskSpec = Readonly<{
@@ -345,6 +346,10 @@ const SMALL: RunSpec = {
           said: 'Four files, two languages.',
           minutes: 8,
           files: [4, 11, 9],
+          unanswered: [
+            'pnpm --filter @harborline/payments-api exec tsx scripts/i18n/rebuild-catalog.ts --locale en,it --write --report .reports/i18n.json && pnpm --filter @harborline/payments-api test -- --run settings',
+            'pnpm lint',
+          ],
         },
         {
           number: '1.1',
@@ -352,6 +357,7 @@ const SMALL: RunSpec = {
           task: 'Look for the old name',
           said: 'The old name is gone.',
           minutes: 3,
+          unanswered: ['pnpm test'],
         },
       ],
     },

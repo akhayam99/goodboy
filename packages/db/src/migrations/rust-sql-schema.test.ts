@@ -94,6 +94,12 @@ const TOMBSTONE_READ_ALLOWLIST: ReadonlyArray<TombstoneAllowance> = [
     reason: 'getAgentById is the point lookup that keeps a tombstone reachable by id',
   },
   {
+    file: 'agent.ts',
+    contains: ['SELECT DISTINCT provider_session_id FROM agents'],
+    reason:
+      'Storage tells the sessions of Goodboy from those of other tools: a deleted agent still owns its session file, so it has to see the tombstone',
+  },
+  {
     file: 'plan.ts',
     contains: ['SELECT name FROM agents WHERE id = ?'],
     reason: 'point lookup by id for the name of the agent that just consumed the plan',

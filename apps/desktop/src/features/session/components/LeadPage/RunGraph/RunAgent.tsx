@@ -3,11 +3,13 @@ import { AgentRowHead } from '../../../../auto/chat/AgentRowHead';
 import { DelegationClock } from '../../../../auto/chat/DelegationClock';
 import { shortPathsOf } from '../../../../auto/chat/shortPathsOf';
 import { rowConditionOf } from '../../../work/rowConditionOf';
+import { EMPTY_ARRAY } from '../../../../../store';
 import type { WorkAgent } from '../../../work/workTypes';
 import { AgentStory } from './AgentStory';
 import { RunAgentFiles } from './RunAgentFiles';
 import { RunAgentLine } from './RunAgentLine';
 import { RunAgentLive } from './RunAgentLive';
+import { RunAgentUnanswered } from './RunAgentUnanswered';
 import { RunGraphAnswer } from './RunGraphAnswer';
 import { RunGraphProviderMark } from './RunGraphProviderMark';
 import { RunGraphRowMenu } from './RunGraphRowMenu';
@@ -39,6 +41,8 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
   const storyId = `story-${row.key}`;
   const word = rowWordOf({ row });
   const model = rowModelOf({ provider: row.story.provider, model: row.story.model });
+  const unanswered =
+    agentId === null ? EMPTY_ARRAY : (page.unansweredByAgentId.get(agentId) ?? EMPTY_ARRAY);
   const isModelTold = row.story.model !== null && row.story.model !== page.usualModel;
   const delegation =
     row.delegationId === null ? null : (page.delegationById.get(row.delegationId) ?? null);
@@ -105,6 +109,7 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
                   )}
                 </RunAgentLine>
               )}
+              <RunAgentUnanswered requests={unanswered} />
             </span>
           </SelectableRow>
         )}
@@ -125,6 +130,7 @@ export const RunAgent = ({ agent, page, isHelper = false }: Props) => {
           graph={graph}
           events={page.events}
           artifacts={page.view.artifacts}
+          unanswered={unanswered}
           onShowRow={page.onShowRow}
         />
       </Reveal>

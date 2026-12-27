@@ -18,6 +18,7 @@ import { type ArtifactScanState } from '@goodboy/core/artifacts';
 import type { AuthRequiredItem } from '../providerMoves/authRequiredItem';
 import type { ProviderMovedItem } from '../providerMoves/providerMovedItem';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
+import { requestedCallOf } from '../../permissions/requestedCallOf';
 import { decodeAuthRequiredMessage, decodeCliTooOldMessage, type CliTooOldPayload } from '../turn';
 import { failedToolUseIdOf } from './failedToolUseIdOf';
 import { eventStampOf } from './eventStampOf';
@@ -169,6 +170,7 @@ export type TranscriptItem =
       toolName: string;
       runId: ProviderRunId;
       subject: string | null;
+      call?: string | null;
       decision: 'allow' | 'deny';
       scope?: PermissionScope;
       ruleId: PermissionRuleId | null;
@@ -216,6 +218,7 @@ type ReduceSnapshot = {
   readonly callIndex: ReadonlyMap<string, number>;
   readonly permToolNames: ReadonlyMap<string, string>;
   readonly permSubjects: ReadonlyMap<string, string | null>;
+  readonly permCalls: ReadonlyMap<string, string | null>;
   readonly textBuffer: string;
   readonly textKey: string | null;
   readonly textScan: ArtifactScanState | null;
@@ -305,6 +308,7 @@ export const reduceTranscript = (
     resumed !== null
       ? new Map<string, string | null>(resumed.permSubjects)
       : new Map<string, string | null>();
+  const permCalls = new Map<string, string | null>(resumed?.permCalls ?? []);
   let textBuffer = resumed !== null ? resumed.textBuffer : '';
   let textKey: string | null = resumed !== null ? resumed.textKey : null;
   let textScan: ArtifactScanState | null = resumed !== null ? resumed.textScan : null;
@@ -550,6 +554,10 @@ export const reduceTranscript = (
         break;
       case 'permission_request':
         permToolNames.set(event.toolUseId, event.toolName);
+        permCalls.set(
+          event.toolUseId,
+          requestedCallOf({ toolName: event.toolName, input: event.input }),
+        );
         permSubjects.set(
           event.toolUseId,
           permissionSubjectOf({ toolName: event.toolName, input: event.input }),
@@ -571,6 +579,7 @@ export const reduceTranscript = (
           toolUseId: event.toolUseId,
           toolName: permToolNames.get(event.toolUseId) ?? event.toolUseId,
           subject: permSubjects.get(event.toolUseId) ?? null,
+          call: permCalls.get(event.toolUseId) ?? null,
           runId: event.runId,
           decision: event.decision,
           ...(event.scope !== undefined && { scope: event.scope }),
@@ -599,6 +608,7 @@ export const reduceTranscript = (
       callIndex,
       permToolNames,
       permSubjects,
+      permCalls,
       textBuffer,
       textKey,
       textScan,

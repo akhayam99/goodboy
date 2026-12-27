@@ -186,6 +186,7 @@ export {
   type PendingTurnEventInsert,
   type StoredTurnEvent,
 } from './queries/turn-event';
+export { listUnansweredRequests, type UnansweredRequest } from './queries/unanswered-request';
 export { getDatabaseSizeBytes } from './queries/storage';
 export {
   upsertContextSlot,
