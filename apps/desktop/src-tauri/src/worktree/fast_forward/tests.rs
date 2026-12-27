@@ -1,4 +1,4 @@
-use super::{checkout_fast_forward_blocking, ff_merge_args};
+use super::{checkout_fast_forward_blocking, fast_forward_with, ff_merge_args};
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::{git, git_argv_log};
 use std::path::{Path, PathBuf};
@@ -86,6 +86,8 @@ fn fast_forward_advances_the_branch_to_its_upstream() {
             "merge.autoStash=false".to_string(),
             "merge".to_string(),
             "--ff-only".to_string(),
+            "--no-autostash".to_string(),
+            "--no-squash".to_string(),
             "--no-overwrite-ignore".to_string(),
             "origin/main".to_string(),
         ]]
@@ -178,8 +180,53 @@ fn ff_merge_args_builds_the_flags_that_forbid_a_rebase_or_an_autostash() {
             "merge.autoStash=false",
             "merge",
             "--ff-only",
+            "--no-autostash",
+            "--no-squash",
             "--no-overwrite-ignore",
             "origin/main",
         ]
     );
+}
+
+fn repo_one_commit_behind(name: &str) -> (PathBuf, String) {
+    let root = init_repo(name);
+    let base = commit(&root, "base.txt", "base", "base");
+    push_to_new_remote(&root);
+    commit(&root, "next.txt", "next", "next");
+    git_ok(&root, &["push", "origin", "main"]);
+    git_ok(&root, &["reset", "--hard", &base]);
+    (root, base)
+}
+
+#[test]
+fn fast_forward_refuses_when_the_branch_changed_during_the_fetch() {
+    let (root, base) = repo_one_commit_behind("fast-forward-switched");
+
+    let refusal = fast_forward_with(root.to_str().unwrap(), None, |remote| {
+        git_ok(&root, &["fetch", remote]);
+        git_ok(&root, &["checkout", "-b", "mara/ledger-export"]);
+        Ok(())
+    })
+    .unwrap_err();
+
+    assert!(format!("{refusal}").contains("left main during the fetch"));
+    assert_eq!(git_ok(&root, &["rev-parse", "mara/ledger-export"]), base);
+    assert_eq!(git_ok(&root, &["rev-parse", "main"]), base);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn fast_forward_refuses_an_operation_started_during_the_fetch() {
+    let (root, base) = repo_one_commit_behind("fast-forward-late-operation");
+
+    let refusal = fast_forward_with(root.to_str().unwrap(), None, |remote| {
+        git_ok(&root, &["fetch", remote]);
+        std::fs::write(root.join(".git").join("CHERRY_PICK_HEAD"), &base).unwrap();
+        Ok(())
+    })
+    .unwrap_err();
+
+    assert!(format!("{refusal}").contains("in progress first"));
+    assert_eq!(git_ok(&root, &["rev-parse", "main"]), base);
+    std::fs::remove_dir_all(root).unwrap();
 }

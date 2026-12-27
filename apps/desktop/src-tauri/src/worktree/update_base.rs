@@ -3,7 +3,8 @@ use super::base_divergence::{base_upstream_of, BaseUpstream};
 use super::error::WorktreeError;
 use super::fast_forward::fast_forward_to;
 use super::git::git;
-use super::status::current_branch_name;
+use super::status::{current_branch_name, distance_between};
+use super::types::GitDistance;
 use serde::Serialize;
 use std::path::Path;
 
@@ -49,6 +50,19 @@ fn rev_of(p: &Path, reference: &str) -> Option<String> {
         .filter(|sha| !sha.is_empty())
 }
 
+fn has_rejected_ref(stderr: &str) -> bool {
+    stderr
+        .lines()
+        .any(|line| line.trim_start().starts_with("! ["))
+}
+
+fn has_own_commits(p: &Path, upstream: &str, local_ref: &str) -> bool {
+    matches!(
+        distance_between(p, upstream, local_ref),
+        GitDistance::Known { ahead, .. } if ahead > 0
+    )
+}
+
 pub(super) fn checkout_update_base_blocking(
     checkout_path: String,
     base_branch: Option<String>,
@@ -62,17 +76,18 @@ pub(super) fn checkout_update_base_blocking(
         return Err(git_error("no base branch is set for this repository"));
     };
     let current = current_branch_name(p);
-    let Some(BaseUpstream { remote, upstream }) = base_upstream_of(p, &base) else {
+    let Some(linked) = base_upstream_of(p, &base) else {
         return Err(WorktreeError::NotLinked { branch: base });
     };
     if current.as_deref() == Some(base.as_str()) {
-        let result = fast_forward_to(checkout_path, Some(upstream), token)?;
+        let result = fast_forward_to(checkout_path, Some(linked), token)?;
         return Ok(BaseUpdateResult {
             base,
             checkout_branch: current,
             commits_pulled: result.commits_pulled,
         });
     }
+    let BaseUpstream { remote, upstream } = linked;
     let local_ref = format!("refs/heads/{base}");
     let Some(before) = rev_of(p, &local_ref) else {
         return Err(git_error(format!(
@@ -89,7 +104,10 @@ pub(super) fn checkout_update_base_blocking(
         token,
     )
     .map_err(|error| git_error(error.to_string()))?;
-    if fetched.exit_code != 0 && fetched.stderr.contains("non-fast-forward") {
+    if fetched.exit_code != 0
+        && has_rejected_ref(&fetched.stderr)
+        && has_own_commits(p, &upstream, &local_ref)
+    {
         return Err(WorktreeError::BothMoved {
             branch: base,
             upstream,

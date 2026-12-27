@@ -15,6 +15,13 @@ fn reads_the_changed_and_the_untracked_files_git_names() {
 }
 
 #[test]
+fn reads_the_untracked_file_a_deletion_would_remove() {
+    let stderr = "error: The following untracked working tree files would be removed by merge:\n\tgone.txt\nPlease move or remove them before you merge.\nAborting\n";
+
+    assert_eq!(files_in_the_way(stderr), vec!["gone.txt"]);
+}
+
+#[test]
 fn names_no_file_for_another_refusal() {
     assert!(files_in_the_way("fatal: Not possible to fast-forward, aborting.\n").is_empty());
     assert!(files_in_the_way("hint: diverged\n\tgit merge --no-ff\n").is_empty());

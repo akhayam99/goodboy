@@ -17,6 +17,10 @@ pub enum WorktreeError {
     #[error("{}", files_in_the_way_sentence(.files))]
     FilesInTheWay { files: Vec<String> },
     #[error(
+        "The pull stopped halfway and may have left new files in this folder. Check git status in the terminal, then pull again."
+    )]
+    PullStoppedHalfway,
+    #[error(
         "{branch} and {upstream} both have new commits. Merge or rebase {branch} in the terminal, then pull again."
     )]
     BothMoved { branch: String, upstream: String },
@@ -80,6 +84,7 @@ impl WorktreeError {
             WorktreeError::NoCommit(_) => "no_commit",
             WorktreeError::Git { .. } => "git",
             WorktreeError::FilesInTheWay { .. } => "files_in_the_way",
+            WorktreeError::PullStoppedHalfway => "pull_stopped_halfway",
             WorktreeError::BothMoved { .. } => "both_moved",
             WorktreeError::NotLinked { .. } => "not_linked",
             WorktreeError::Reason { .. } => "reason",

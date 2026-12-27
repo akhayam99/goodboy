@@ -6,6 +6,7 @@ pub(super) fn files_in_the_way(stderr: &str) -> Vec<String> {
     for line in stderr.lines() {
         if line.starts_with("error:") {
             is_listing = line.contains("would be overwritten")
+                || line.contains("would be removed")
                 || line.contains("would lose untracked files");
             continue;
         }

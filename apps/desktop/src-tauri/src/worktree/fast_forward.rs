@@ -1,3 +1,4 @@
+use super::base_divergence::{remote_of, BaseUpstream};
 use super::error::WorktreeError;
 use super::files_in_the_way::files_in_the_way;
 use super::git::{git, git_output_english};
@@ -28,7 +29,14 @@ const FF_SAFETY_FLAGS: [&str; 6] = [
 
 fn ff_merge_args(upstream: &str) -> Vec<&str> {
     let mut args: Vec<&str> = FF_SAFETY_FLAGS.to_vec();
-    args.extend_from_slice(&["merge", "--ff-only", "--no-overwrite-ignore", upstream]);
+    args.extend_from_slice(&[
+        "merge",
+        "--ff-only",
+        "--no-autostash",
+        "--no-squash",
+        "--no-overwrite-ignore",
+        upstream,
+    ]);
     args
 }
 
@@ -68,17 +76,36 @@ fn fetch_remote_authenticated(
 }
 
 fn merge_fast_forward(p: &Path, upstream: &str) -> Result<(), WorktreeError> {
-    let output = git_output_english(p, &ff_merge_args(upstream))?;
-    if output.success() {
+    let before = read_working_tree(p);
+    let failure = match git_output_english(p, &ff_merge_args(upstream)) {
+        Ok(output) if output.success() => return Ok(()),
+        Ok(output) => {
+            let stderr = output.stderr_redacted();
+            let files = files_in_the_way(&stderr);
+            if !files.is_empty() {
+                return Err(WorktreeError::FilesInTheWay { files });
+            }
+            WorktreeError::Git {
+                message: stderr.trim().to_string(),
+            }
+        }
+        Err(error) => error,
+    };
+    if read_working_tree(p) != before {
+        return Err(WorktreeError::PullStoppedHalfway);
+    }
+    Err(failure)
+}
+
+fn refuse_operation_in_progress(p: &Path) -> Result<(), WorktreeError> {
+    let Some(operation) = in_progress_operation(p) else {
         return Ok(());
-    }
-    let stderr = output.stderr_redacted();
-    let files = files_in_the_way(&stderr);
-    if !files.is_empty() {
-        return Err(WorktreeError::FilesInTheWay { files });
-    }
+    };
     Err(WorktreeError::Git {
-        message: stderr.trim().to_string(),
+        message: format!(
+            "finish the {} in progress first",
+            operation_label(operation)
+        ),
     })
 }
 
@@ -91,19 +118,34 @@ pub(super) fn checkout_fast_forward_blocking(
 
 pub(super) fn fast_forward_to(
     checkout_path: String,
-    known_upstream: Option<String>,
+    known_upstream: Option<BaseUpstream>,
     token: Option<&str>,
 ) -> Result<FastForwardResult, WorktreeError> {
-    let p = Path::new(&checkout_path);
+    fast_forward_with(&checkout_path, known_upstream, |remote| {
+        fetch_remote_authenticated(&checkout_path, remote, token)
+    })
+}
+
+fn fast_forward_with(
+    checkout_path: &str,
+    known_upstream: Option<BaseUpstream>,
+    fetch: impl FnOnce(&str) -> Result<(), WorktreeError>,
+) -> Result<FastForwardResult, WorktreeError> {
+    let p = Path::new(checkout_path);
     if !p.exists() {
-        return Err(WorktreeError::RepoNotFound(checkout_path));
+        return Err(WorktreeError::RepoNotFound(checkout_path.to_string()));
     }
     let Some(branch) = current_branch_name(p) else {
         return Err(WorktreeError::Git {
             message: "this checkout isn't on a branch, so there's no branch to update".to_string(),
         });
     };
-    let Some(upstream) = known_upstream.or_else(|| resolve_upstream(p)) else {
+    let linked = known_upstream.or_else(|| {
+        let upstream = resolve_upstream(p)?;
+        let remote = remote_of(p, &branch)?;
+        Some(BaseUpstream { remote, upstream })
+    });
+    let Some(BaseUpstream { remote, upstream }) = linked else {
         return Err(WorktreeError::NotLinked { branch });
     };
     if git(
@@ -121,26 +163,22 @@ pub(super) fn fast_forward_to(
             message: format!("git doesn't recognize {upstream} as a branch on the remote"),
         });
     }
-    if let Some(operation) = in_progress_operation(p) {
-        return Err(WorktreeError::Git {
-            message: format!(
-                "finish the {} in progress first",
-                operation_label(operation)
-            ),
-        });
-    }
+    refuse_operation_in_progress(p)?;
     if let GitWorkingTree::Unknown { .. } = read_working_tree(p) {
         return Err(WorktreeError::Git {
             message: "git status could not be read, so this checkout cannot be updated safely"
                 .to_string(),
         });
     }
-    let Some((remote, _)) = upstream.split_once('/') else {
+    fetch(&remote)?;
+    if current_branch_name(p).as_deref() != Some(branch.as_str()) {
         return Err(WorktreeError::Git {
-            message: format!("cannot tell which remote {upstream} belongs to"),
+            message: format!(
+                "this checkout left {branch} during the fetch, so nothing was pulled. pull again"
+            ),
         });
-    };
-    fetch_remote_authenticated(&checkout_path, remote, token)?;
+    }
+    refuse_operation_in_progress(p)?;
     let behind = match distance_between(p, &upstream, "HEAD") {
         GitDistance::Known { ahead, behind } if ahead > 0 && behind > 0 => {
             return Err(WorktreeError::BothMoved { branch, upstream });

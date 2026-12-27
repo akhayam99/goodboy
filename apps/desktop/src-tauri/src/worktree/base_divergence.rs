@@ -137,7 +137,7 @@ fn configured_upstream(p: &Path, base: &str) -> Option<String> {
     .filter(|found| !found.is_empty())
 }
 
-fn remote_of(p: &Path, base: &str) -> Option<String> {
+pub(super) fn remote_of(p: &Path, base: &str) -> Option<String> {
     git(p, &["config", "--get", &format!("branch.{base}.remote")])
         .ok()
         .map(|found| found.trim().to_string())

@@ -185,7 +185,7 @@ The line on top of **Workspace › Projects** says how many repositories are beh
 - A failed check has **Retry**.
 - The projects that need something come first. One that is up to date shows nothing. Click its row to read its git state.
 
-A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again.
+A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again. A pull that stops halfway says so in the same place.
 
 **Settings › This Mac › Editor, terminal, git › Git** sets how often it checks (Off, 5, 15 or 30 minutes).
 

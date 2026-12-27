@@ -40,15 +40,23 @@ export const pullRepoBases = (set: SetFn, get: GetFn) => {
     }
     const outcomes = await pullBaseInRepos({ projects });
     for (const outcome of outcomes) {
+      if (outcome.kind === 'updated') {
+        continue;
+      }
       markPull({
         set,
         projectId: outcome.projectId,
-        pull: outcome.kind === 'updated' ? null : { kind: 'refused', reason: outcome.reason },
+        pull: { kind: 'refused', reason: outcome.reason },
       });
     }
     await Promise.all(
       projects.map((project) => readRepoDivergence({ set, get, project, maxAgeMs: 0 })),
     );
+    for (const outcome of outcomes) {
+      if (outcome.kind === 'updated') {
+        markPull({ set, projectId: outcome.projectId, pull: null });
+      }
+    }
     return outcomes;
   };
 };

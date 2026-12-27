@@ -261,6 +261,26 @@ describe('pulling the base branch from the repositories entry', () => {
     expect(divergenceCalls().at(-1)?.maxAgeMs).toBe(0);
   });
 
+  it('keeps saying Pulling until the new count is read, never the old one with Pull again', async () => {
+    seed([PAYMENTS]);
+    const pending = deferred();
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 3 },
+      repo_base_divergence: () => pending.promise,
+    });
+
+    const pull = useAppStore
+      .getState()
+      .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id] });
+    await vi.waitFor(() => expect(divergenceCalls()).toHaveLength(1));
+
+    expect(useAppStore.getState().repoPull[PAYMENTS.id]?.kind).toBe('pulling');
+    pending.resolve(reportOf({ state: 'up-to-date' }));
+    await pull;
+    expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
+  });
+
   it('reads the git status of every pulled repo after the fast-forward', async () => {
     seed([PAYMENTS, LEDGER]);
     stubStoryInvoke({

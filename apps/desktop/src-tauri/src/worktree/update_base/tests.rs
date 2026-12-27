@@ -1,4 +1,4 @@
-use super::checkout_update_base_blocking;
+use super::{checkout_update_base_blocking, has_rejected_ref};
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::git;
 use std::path::{Path, PathBuf};
@@ -333,4 +333,125 @@ fn reports_a_repository_without_a_base_branch() {
 
     assert!(format!("{refusal}").contains("no base branch"));
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn never_stashes_when_the_branch_asks_merge_to_autostash() {
+    let fixture = fixture("update-base-branch-autostash");
+    push_file(&fixture, "base.txt", "their edit");
+    std::fs::write(fixture.copy.join("base.txt"), "my edit").unwrap();
+    git_ok(
+        &fixture.copy,
+        &["config", "branch.main.mergeOptions", "--autostash"],
+    );
+    let before = git_ok(&fixture.copy, &["rev-parse", "HEAD"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::FilesInTheWay { ref files } if files == &["base.txt"])
+    );
+    assert_eq!(git_ok(&fixture.copy, &["rev-parse", "HEAD"]), before);
+    assert_eq!(read(&fixture, "base.txt"), "my edit");
+    assert_eq!(git_ok(&fixture.copy, &["stash", "list"]), "");
+    clean_up(fixture);
+}
+
+#[test]
+fn moves_the_branch_when_the_branch_asks_merge_to_squash() {
+    let fixture = fixture("update-base-branch-squash");
+    push_new_commit(&fixture);
+    git_ok(
+        &fixture.copy,
+        &["config", "branch.main.mergeOptions", "--squash"],
+    );
+
+    let result = pull(&fixture).unwrap();
+
+    assert_eq!(result.commits_pulled, 1);
+    assert_eq!(
+        git_ok(&fixture.copy, &["rev-parse", "HEAD"]),
+        git_ok(&fixture.origin, &["rev-parse", "HEAD"])
+    );
+    assert_eq!(git_ok(&fixture.copy, &["status", "--porcelain"]), "");
+    clean_up(fixture);
+}
+
+#[test]
+fn says_the_pull_stopped_halfway_when_git_leaves_new_files_behind() {
+    let fixture = fixture("update-base-halfway");
+    std::fs::write(fixture.origin.join("a-first.txt"), "first").unwrap();
+    std::fs::write(fixture.origin.join("b-second.big"), "second").unwrap();
+    git_ok(&fixture.origin, &["add", "a-first.txt", "b-second.big"]);
+    push_file(&fixture, ".gitattributes", "*.big filter=broken\n");
+    git_ok(&fixture.copy, &["config", "filter.broken.smudge", "false"]);
+    git_ok(&fixture.copy, &["config", "filter.broken.required", "true"]);
+    let before = git_ok(&fixture.copy, &["rev-parse", "HEAD"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::PullStoppedHalfway),
+        "{refusal:?}"
+    );
+    assert_eq!(git_ok(&fixture.copy, &["rev-parse", "HEAD"]), before);
+    clean_up(fixture);
+}
+
+#[test]
+fn keeps_the_words_of_git_when_the_pull_never_started() {
+    let fixture = fixture("update-base-locked");
+    push_new_commit(&fixture);
+    std::fs::write(fixture.copy.join(".git").join("index.lock"), "").unwrap();
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::Git { ref message } if message.contains("index.lock")),
+        "{refusal:?}"
+    );
+    clean_up(fixture);
+}
+
+#[test]
+fn names_a_file_kept_on_disk_that_the_new_commits_delete() {
+    let fixture = fixture("update-base-removed");
+    git_ok(&fixture.origin, &["rm", "base.txt"]);
+    push_new_commit(&fixture);
+    git_ok(&fixture.copy, &["rm", "--cached", "base.txt"]);
+
+    let refusal = pull(&fixture).unwrap_err();
+
+    assert!(
+        matches!(refusal, WorktreeError::FilesInTheWay { ref files } if files == &["base.txt"]),
+        "{refusal:?}"
+    );
+    assert_eq!(read(&fixture, "base.txt"), "base");
+    clean_up(fixture);
+}
+
+#[test]
+fn pulls_from_a_remote_with_a_slash_in_its_name() {
+    let fixture = fixture("update-base-slash-remote");
+    git_ok(
+        &fixture.copy,
+        &["remote", "rename", "origin", "northwind/fork"],
+    );
+    push_new_commit(&fixture);
+
+    let result = pull(&fixture).unwrap();
+
+    assert_eq!(result.commits_pulled, 1);
+    assert!(fixture.copy.join("next.txt").is_file());
+    clean_up(fixture);
+}
+
+#[test]
+fn reads_a_rejected_ref_in_any_language() {
+    assert!(has_rejected_ref(
+        "From /work/remote\n ! [rifiutato]       main -> main  (non fast forward)\n"
+    ));
+    assert!(!has_rejected_ref(
+        "fatal: unable to access the remote: Could not resolve host\n"
+    ));
 }
