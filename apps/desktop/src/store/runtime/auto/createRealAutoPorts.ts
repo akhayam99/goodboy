@@ -253,6 +253,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           ruleId: null,
           decidedBy: 'engine',
           reason: verdict.kind === 'card' ? `Not run, nobody answered: ${call}` : verdict.fact,
+          ...(verdict.kind === 'card' && { isUnanswered: true }),
           at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
         });
         denied.push({

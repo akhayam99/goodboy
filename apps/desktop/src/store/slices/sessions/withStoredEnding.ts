@@ -9,9 +9,12 @@ type Params = {
 
 export const withStoredEnding = async ({ agent, nowMs }: Params): Promise<Agent> => {
   const stored = await getAgentById(tauriDatabase, agent.id);
-  if (stored === null || stored.status === 'running') {
+  if (stored === null) {
     const stoppedAt = brandId<IsoDateTime>({ value: new Date(nowMs).toISOString() });
     return { ...agent, status: 'stopped', stoppedAt, stoppedBy: 'app' };
+  }
+  if (stored.status === 'running' || stored.runId !== agent.runId) {
+    return stored;
   }
   const { stoppedAt: _stoppedAt, stoppedBy: _stoppedBy, ...rest } = agent;
   return {

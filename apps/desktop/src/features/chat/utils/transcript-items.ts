@@ -176,6 +176,7 @@ export type TranscriptItem =
       ruleId: PermissionRuleId | null;
       decidedBy: 'engine' | 'user' | 'default';
       reason?: string;
+      isUnanswered?: boolean;
       isRecordLine?: boolean;
       at: IsoDateTime;
     };
@@ -573,6 +574,7 @@ export const reduceTranscript = (
           ruleId: event.ruleId,
           decidedBy: event.decidedBy,
           ...(event.reason !== undefined && { reason: event.reason }),
+          ...(event.isUnanswered === true && { isUnanswered: true }),
           at: event.at,
         });
         break;

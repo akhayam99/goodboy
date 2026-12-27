@@ -255,7 +255,8 @@ How that run ended decides what the row says, in one place (`agent-ending.ts` in
 The two cleanups (`stopGhostAgent`, `stopGhostAgents`) write a delivered run as
 `completed`. Every reader of an agent goes through `settledRowOf`, so a row an older
 version wrote as stopped reads right too. A stop that came before the work ended keeps
-its author, and so does a later run of the same agent.
+its author, and so does a later run of the same agent. A run another window started right
+after the cleanup is shown as it is stored (`withStoredEnding`).
 
 ### Held, stopped or cleared
 

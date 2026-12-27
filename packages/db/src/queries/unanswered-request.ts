@@ -7,6 +7,8 @@ export type UnansweredRequest = Readonly<{
   toolUseId: string;
   toolName: string;
   input: unknown;
+  isUnanswered: boolean;
+  reason: string | null;
 }>;
 
 type Params = {
@@ -17,6 +19,8 @@ type Params = {
 type Row = {
   readonly agent_id: string;
   readonly request: string;
+  readonly is_unanswered: number | null;
+  readonly reason: string | null;
 };
 
 type RequestEvent = {
@@ -25,7 +29,7 @@ type RequestEvent = {
   readonly input: unknown;
 };
 
-const storedAskOf = ({ request }: Row): RequestEvent | null => {
+const storedAskOf = ({ request }: Pick<Row, 'request'>): RequestEvent | null => {
   const { toolUseId, toolName, input } = parseJsonColumn({
     value: request,
     isValid: isJsonRecord,
@@ -41,7 +45,9 @@ export const listUnansweredRequests = async ({
   treeId,
 }: Params): Promise<ReadonlyArray<UnansweredRequest>> => {
   const rows = await db.select<Row>(
-    `SELECT ask.agent_id, ask.payload AS request
+    `SELECT ask.agent_id, ask.payload AS request,
+            json_extract(answer.payload, '$.isUnanswered') AS is_unanswered,
+            json_extract(answer.payload, '$.reason') AS reason
      FROM (SELECT DISTINCT child_agent_id FROM auto_delegations WHERE tree_id = ?) child
      JOIN live_agents a ON a.id = child.child_agent_id
      JOIN auto_attempts run ON run.run_id = a.provider_run_id AND run.state = 'ended'
@@ -59,8 +65,17 @@ export const listUnansweredRequests = async ({
   );
   return rows.flatMap((row) => {
     const request = storedAskOf(row);
-    return request === null
-      ? []
-      : [{ agentId: brandId<AgentId>({ value: row.agent_id }), ...request }];
+    if (request === null) {
+      return [];
+    }
+    const isUnanswered = row.is_unanswered === 1;
+    return [
+      {
+        agentId: brandId<AgentId>({ value: row.agent_id }),
+        ...request,
+        isUnanswered,
+        reason: isUnanswered ? null : row.reason,
+      },
+    ];
   });
 };

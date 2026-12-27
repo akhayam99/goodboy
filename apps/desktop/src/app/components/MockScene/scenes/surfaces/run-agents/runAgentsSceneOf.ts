@@ -254,6 +254,8 @@ export const runAgentsSceneOf = ({ run, scene }: SceneParams): AutoSceneData => 
         toolUseId: `ask-work-${agent.number}-${index}`,
         toolName: 'Bash',
         input: { command },
+        isUnanswered: true,
+        reason: null,
       })),
     ),
     requests: run.asks.slice(1).map((ask, index) => ({
