@@ -23,7 +23,7 @@ type Props = {
   readonly question: OpenQuestion;
   readonly sessionId: SessionId;
   readonly isGone: boolean;
-  readonly headingLevel: 2 | 3;
+  readonly headingLevel: 2 | 3 | null;
   readonly onDismiss: (() => void) | null;
   readonly onSent: () => void;
   readonly onLeave: () => void;
@@ -35,6 +35,8 @@ type AnswerParams = {
 
 const HEADING_LETTERS = 140;
 
+const HEADING_TAG = { 2: 'h2', 3: 'h3' } as const;
+
 export const PlainQuestion = ({
   question,
   sessionId,
@@ -44,7 +46,7 @@ export const PlainQuestion = ({
   onSent,
   onLeave,
 }: Props) => {
-  const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  const Heading = headingLevel === null ? 'p' : HEADING_TAG[headingLevel];
   const draft = useOpenQuestions((state) => state.drafts[question.id]);
   const toggleSuggestion = useOpenQuestions((state) => state.toggleSuggestion);
   const toggleCustomField = useOpenQuestions((state) => state.toggleCustomField);

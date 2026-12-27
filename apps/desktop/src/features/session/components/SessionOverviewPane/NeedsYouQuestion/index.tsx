@@ -14,6 +14,7 @@ type Props = {
   readonly question: OpenQuestion;
   readonly note: string;
   readonly look?: 'page' | 'row';
+  readonly headingLevel?: 3 | null;
   readonly isOpen: boolean;
   readonly isGone: boolean;
   readonly isActed: boolean;
@@ -38,6 +39,7 @@ export const NeedsYouQuestion = ({
   question,
   note,
   look = 'row',
+  headingLevel = 3,
   isOpen,
   isGone,
   isActed,
@@ -137,6 +139,7 @@ export const NeedsYouQuestion = ({
         question={question}
         note={isGone && !isActed ? NOT_ASKED : note}
         isGone={isGone}
+        headingLevel={headingLevel}
         onOpen={onOpen}
         onSent={onSent}
         onDismiss={dismiss}

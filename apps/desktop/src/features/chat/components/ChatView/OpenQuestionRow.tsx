@@ -96,6 +96,7 @@ export const OpenQuestionRow = ({
           isBlocking: question.isBlocking,
         })}
         look={look}
+        headingLevel={null}
         isOpen
         isGone={false}
         isActed={false}
