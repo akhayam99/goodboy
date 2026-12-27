@@ -31,6 +31,7 @@ export const pressReady = async ({ control }: Params): Promise<void> => {
   await expect
     .poll(
       async () => {
+        await control.scrollIntoViewIfNeeded();
         const seen = await paintedPlaceOf({ control });
         stillSamples = seen.x === place.x && seen.y === place.y ? stillSamples + 1 : 0;
         place = seen;
