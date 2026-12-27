@@ -240,11 +240,11 @@
     "height": 2472
   },
   "features/overview-activity-dark.webp": {
-    "width": 3552,
+    "width": 3912,
     "height": 2772
   },
   "features/overview-activity-light.webp": {
-    "width": 3552,
+    "width": 3912,
     "height": 2772
   },
   "features/overview-session-dark.webp": {
@@ -529,11 +529,11 @@
   },
   "features/workflow-question-agent-dark.webp": {
     "width": 4572,
-    "height": 2472
+    "height": 2712
   },
   "features/workflow-question-agent-light.webp": {
     "width": 4572,
-    "height": 2472
+    "height": 2712
   },
   "features/workflow-studio-steps-dark.webp": {
     "width": 3042,

@@ -148,7 +148,7 @@ From initiative level 3 a new question goes to that agent on its own. At levels 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-light.webp" alt="The question What should a repeated webhook return? in the chat of a session, open on Let an agent decide: An agent decides with Sonnet 5.6 at Medium, Cancel, a hints box and Send to agent">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.1</sub>
+<sub>Screenshot from Goodboy 0.68.2</sub>
 
 ### Import workflows
 
