@@ -51,3 +51,11 @@ on askedByPlace(what, place)
 	if what is "date" then return item place of my standDates
 	error number -1712
 end askedByPlace
+
+on askedOfMail(what, wanted)
+	if what is "source" and wanted is 7 then delay 2.1
+	if what is "source" and wanted is 9 then error number -1712
+	if what is "source" and wanted is 8 then error number -10000
+	if what is "source" and wanted is in {11, 12, 13, 14, 15, 16} then delay 1
+	return what & " " & wanted
+end askedOfMail

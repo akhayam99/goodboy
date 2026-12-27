@@ -42,6 +42,7 @@ export const MAIL_FAILURE_KINDS = [
   'mac_unchecked',
   'mac_mail',
   'mac_closed',
+  'mac_busy',
   'mac_gone',
   'mac_folder',
   'mac_loading',
@@ -105,6 +106,8 @@ export type MailList = Readonly<{
   isPartial: boolean;
   missed: number;
   isWaking: boolean;
+  isBusy: boolean;
+  waitMs: number;
 }>;
 
 export type MailDraftRequest = Readonly<{
@@ -113,6 +116,7 @@ export type MailDraftRequest = Readonly<{
   subject: string;
   text: string;
   inReplyTo: string | null;
+  inReplyToUid: number | null;
   refs: ReadonlyArray<string>;
 }>;
 

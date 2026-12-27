@@ -2,6 +2,10 @@ property allIds : {}
 property allDates : {}
 property allSizes : {}
 
+on stopIfLost(problem)
+	if problem is in {-1712, -1743, -1744, -600, -609} then error number problem
+end stopIfLost
+
 on newestOf(places, most)
 	set kept to {}
 	repeat while (count of places) > most
@@ -35,10 +39,11 @@ on newestOf(places, most)
 end newestOf
 
 on isNewestLast()
-	try
-		return (last item of my allDates) > (first item of my allDates)
-	end try
-	return false
+	if (count of my allDates) is 0 then return false
+	set lastDate to last item of my allDates
+	set firstDate to first item of my allDates
+	if lastDate is missing value or firstDate is missing value then return false
+	return lastDate > firstDate
 end isNewestLast
 
 on newestPlaces(most)
@@ -78,12 +83,10 @@ on run argv
 	with timeout of 25 seconds
 		tell application id "com.apple.mail"
 			set box to mailbox (item 3 of argv) of (account id (item 2 of argv))
-			set total to count of messages of box
+			set allIds to id of every message of box
+			set total to count of allIds
 			if total is 0 then return "0"
 			if most is 0 then
-				set allIds to id of every message of box
-				set total to count of allIds
-				if total is 0 then return "0"
 				return (total as text) & mark & "f" & ((first item of allIds) as text) & mark & "f" & ((last item of allIds) as text)
 			end if
 			repeat 3 times
@@ -102,7 +105,7 @@ on run argv
 				set total to count of allIds
 				set places to my newestPlaces(most)
 			else
-				set total to count of messages of box
+				set total to count of allIds
 				set places to {}
 				set place to 1
 				set pace to 1
@@ -131,6 +134,8 @@ on run argv
 					end if
 					set moment to (received as «class isot») as string
 					set end of out to ((item place of my allIds) as text) & mark & "f" & moment & mark & "f" & (weight as text)
+				on error number problem
+					my stopIfLost(problem)
 				end try
 			end repeat
 		end tell

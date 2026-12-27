@@ -1,3 +1,7 @@
+on stopIfLost(problem)
+	if problem is in {-1712, -1743, -1744, -600, -609} then error number problem
+end stopIfLost
+
 on run argv
 	set mark to item 1 of argv
 	set accountId to item 2 of argv
@@ -10,16 +14,22 @@ on run argv
 			set allHolders to {}
 			try
 				set allHolders to name of container of every mailbox of (account id accountId)
+			on error number problem
+				my stopIfLost(problem)
 			end try
 			set hasNames to (count of allNames) is (count of allBoxes)
 			set hasHolders to (class of allHolders is list) and (count of allHolders) is (count of allBoxes)
 			set inboxes to {}
 			try
 				set inboxes to every mailbox of inbox
+			on error number problem
+				my stopIfLost(problem)
 			end try
 			set sentBoxes to {}
 			try
 				set sentBoxes to every mailbox of sent mailbox
+			on error number problem
+				my stopIfLost(problem)
 			end try
 			repeat with turn from 1 to 3
 				set role to item turn of {"inbox", "sent", "box"}
@@ -63,7 +73,7 @@ on run argv
 							set end of out to role & mark & "f" & (parts as text)
 						end if
 					on error number problem
-						if problem is -1743 or problem is -600 or problem is -609 then error number problem
+						my stopIfLost(problem)
 						if role is "box" then set end of out to "cut"
 					end try
 				end repeat

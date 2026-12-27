@@ -293,6 +293,7 @@ fn draft(account: &MailAccount) -> MailDraftRequest {
         subject: "Re: Verbale".to_string(),
         text: "S\u{ec}, confermo.".to_string(),
         in_reply_to: Some("m3@harborline.example".to_string()),
+        in_reply_to_uid: None,
         refs: vec!["m3@harborline.example".to_string()],
     }
 }

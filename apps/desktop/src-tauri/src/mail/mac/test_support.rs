@@ -46,7 +46,10 @@ impl FakeMail {
     }
 
     fn is_a_folder_mail_does_not_know(&self, ask: &MacAsk) -> bool {
-        let has_folder = !matches!(ask.script, MacScript::Accounts | MacScript::Boxes);
+        let has_folder = !matches!(
+            ask.script,
+            MacScript::Alive | MacScript::Accounts | MacScript::Boxes
+        );
         let paths = self.paths.lock().unwrap();
         has_folder && !ask.args[2].is_empty() && !paths.contains(&ask.args[2])
     }

@@ -23,6 +23,8 @@ pub(crate) enum MailError {
     #[error("{0}")]
     MacClosed(String),
     #[error("{0}")]
+    MacBusy(String),
+    #[error("{0}")]
     MacGone(String),
     #[error("{0}")]
     MacFolder(String),
@@ -47,6 +49,7 @@ impl MailError {
             MailError::MacUnchecked(_) => "mac_unchecked",
             MailError::MacMail(_) => "mac_mail",
             MailError::MacClosed(_) => "mac_closed",
+            MailError::MacBusy(_) => "mac_busy",
             MailError::MacGone(_) => "mac_gone",
             MailError::MacFolder(_) => "mac_folder",
             MailError::MacLoading(_) => "mac_loading",
@@ -58,10 +61,7 @@ impl MailError {
     pub(crate) fn is_of_one_folder(&self) -> bool {
         matches!(
             self,
-            MailError::MacFolder(_)
-                | MailError::MacLoading(_)
-                | MailError::MacMail(_)
-                | MailError::Timeout(_)
+            MailError::MacFolder(_) | MailError::MacLoading(_) | MailError::MacMail(_)
         )
     }
 }
@@ -96,6 +96,7 @@ mod tests {
             ),
             (MailError::MacMail("slow".to_string()), "mac_mail"),
             (MailError::MacClosed("closed".to_string()), "mac_closed"),
+            (MailError::MacBusy("busy".to_string()), "mac_busy"),
             (MailError::MacGone("gone".to_string()), "mac_gone"),
             (MailError::MacFolder("moved".to_string()), "mac_folder"),
             (MailError::MacLoading("early".to_string()), "mac_loading"),

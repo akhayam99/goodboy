@@ -25,6 +25,7 @@ import { mailGroupsOf } from '../../view/mailGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
 import { MailSentMissing } from './MailSentMissing';
+import { MailWait } from './MailWait';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -117,7 +118,8 @@ export const MailPage = ({ workspaceId }: Props) => {
   const isUnread = read.hasFailed && read.messages.length === 0;
   const isLoading =
     !isUnread &&
-    (board === null || read.isWaking || (read.isPartial && read.messages.length === 0));
+    (board === null ||
+      (!read.isBusy && (read.isWaking || (read.isPartial && read.messages.length === 0))));
   const isUnshown = !isUnconnected && read.accounts !== null && read.shownCount === 0;
 
   const toggleZone = useCallback(
@@ -156,7 +158,7 @@ export const MailPage = ({ workspaceId }: Props) => {
         page="mail"
         title={NAMES.mail}
         badge={
-          read.isPartial && !isLoading ? (
+          read.isPartial && !read.isBusy && !isLoading ? (
             <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
               Reading the last 30 days
             </span>
@@ -209,11 +211,7 @@ export const MailPage = ({ workspaceId }: Props) => {
                   isReading={isOpening}
                   onRetry={read.reload}
                 />
-                {read.isWaking ? (
-                  <p role="status" className="text-prose text-muted-foreground">
-                    Mail is still loading your messages.
-                  </p>
-                ) : null}
+                <MailWait isBusy={read.isBusy} isWaking={read.isWaking} />
                 {isLoading ? <SkeletonRows label="Reading your mail" count={4} /> : null}
                 {board === null || isLoading || isUnread ? null : (
                   <MailWrittenDomainsContext.Provider value={writtenDomains}>

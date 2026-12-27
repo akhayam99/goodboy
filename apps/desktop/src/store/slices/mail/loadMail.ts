@@ -19,6 +19,8 @@ const NOTHING_LISTED: MailList = {
   isPartial: false,
   missed: 0,
   isWaking: false,
+  isBusy: false,
+  waitMs: 0,
 };
 
 type ReadParams = SliceDeps & LoadMailParams;
@@ -57,7 +59,7 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
         },
       },
     }));
-    return listed.isPartial;
+    return listed.isPartial && listed.waitMs === 0;
   } catch (error) {
     if (!claimed.isCurrent()) {
       return false;

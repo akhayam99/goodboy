@@ -121,6 +121,8 @@ pub(crate) struct MailList {
     pub is_partial: bool,
     pub missed: usize,
     pub is_waking: bool,
+    pub is_busy: bool,
+    pub wait_ms: u64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -131,6 +133,7 @@ pub(crate) struct MailDraftRequest {
     pub subject: String,
     pub text: String,
     pub in_reply_to: Option<String>,
+    pub in_reply_to_uid: Option<u32>,
     pub refs: Vec<String>,
 }
 

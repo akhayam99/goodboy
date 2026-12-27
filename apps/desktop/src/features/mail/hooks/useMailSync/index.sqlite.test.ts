@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -69,6 +69,50 @@ describe('leaving the workspace', () => {
     view.unmount();
 
     expect(leaveMail.mock.calls).toEqual([[{ workspaceId }]]);
+  });
+});
+
+describe('waiting for Mail', () => {
+  it('reads again after the rest Mail needs, and not once the workspace is left', () => {
+    const loadMail = vi.fn(async () => undefined);
+    useAppStore.setState({ loadMail });
+    const workspaceId = nextWorkspaceId();
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    const rest = ({ readAt }: { readonly readAt: number }) =>
+      act(() =>
+        useAppStore.setState({
+          mailInboxes: {
+            [workspaceId]: {
+              list: {
+                items: [],
+                failedAccounts: [],
+                sentMissing: [],
+                isCut: false,
+                isPartial: true,
+                missed: 0,
+                isWaking: false,
+                isBusy: true,
+                waitMs: 60_000,
+              },
+              readAt,
+              error: null,
+            },
+          },
+        }),
+      );
+    const view = renderHook(() => useMailSync({ workspaceId, shownKey: '' }));
+    loadMail.mockClear();
+
+    rest({ readAt: 1 });
+    vi.advanceTimersByTime(59_000);
+    expect(loadMail).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1_000);
+    expect(loadMail.mock.calls).toEqual([[{ workspaceId, canOpenMail: false }]]);
+
+    rest({ readAt: 2 });
+    view.unmount();
+    vi.advanceTimersByTime(60_000);
+    expect(loadMail).toHaveBeenCalledTimes(1);
   });
 });
 

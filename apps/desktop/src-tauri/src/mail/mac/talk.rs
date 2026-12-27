@@ -53,6 +53,7 @@ mod helper {
 
     fn verb_of(script: MacScript) -> Verb {
         match script {
+            MacScript::Alive => Verb::Alive,
             MacScript::Accounts => Verb::Accounts,
             MacScript::Boxes => Verb::Boxes,
             MacScript::Newest => Verb::Newest,

@@ -253,7 +253,7 @@ fn stumbling(faults: std::ops::Range<usize>) -> Arc<FakeMail> {
         let is_fault = ask.script == MacScript::Mails
             && faults.contains(&asked.fetch_add(1, Ordering::SeqCst));
         match is_fault {
-            true => Err(fault_of(ask.script, -1712)),
+            true => Err(fault_of(ask.script, -10_000)),
             false => full(ask),
         }
     })
@@ -269,7 +269,7 @@ async fn one_fault_in_the_middle_does_not_end_the_filling() {
 #[tokio::test]
 async fn faults_that_repeat_end_the_filling_and_keep_what_came() {
     let (list, rounds) = filled(&deps_of(stumbling(1..usize::MAX))).await;
-    assert_eq!(list.failed_accounts[0].kind, "timeout");
+    assert_eq!(list.failed_accounts[0].kind, "mac_mail");
     assert_eq!((list.items.len(), rounds), (12, 4));
 }
 

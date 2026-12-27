@@ -462,6 +462,8 @@ export const installMailScene = ({ variant }: VariantParams): void => {
           isPartial: false,
           missed: variant === 'accounts-seven' ? 2 : 0,
           isWaking: variant === 'waking',
+          isBusy: false,
+          waitMs: 0,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,

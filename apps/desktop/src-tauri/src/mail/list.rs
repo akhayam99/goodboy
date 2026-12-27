@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::Ordering;
+use std::time::Duration;
 
 use tokio::task::JoinSet;
 use tokio::time::error::Elapsed;
@@ -218,15 +219,20 @@ struct AccountRead {
     missed: usize,
     is_waking: bool,
     is_sent_missing: bool,
+    is_busy: bool,
+    wait: Duration,
 }
 
 fn snapshot(
+    deps: &Deps,
     cache: &AccountCache,
     last: &LastRead,
     want: Want,
     source: MailSource,
-    is_mail_waking: bool,
 ) -> AccountRead {
+    let is_waiting = source == MailSource::Mac && last.is_partial;
+    let is_busy = is_waiting && deps.cache.busy().is_set();
+    let now = deps.mac.now();
     AccountRead {
         items: cache.items(want.since),
         failure: last.failure.clone(),
@@ -236,8 +242,13 @@ fn snapshot(
             MailSource::Imap => 0,
             MailSource::Mac => cache.missed(),
         },
-        is_waking: cache.is_waking(is_mail_waking),
+        is_waking: cache.is_waking(deps.cache.is_mail_waking()),
         is_sent_missing: cache.is_sent_missing(),
+        is_busy,
+        wait: match is_waiting {
+            true => deps.cache.mac_wait(now),
+            false => Duration::ZERO,
+        },
     }
 }
 
@@ -323,7 +334,20 @@ async fn refresh(
         MailSource::Imap => read_imap(deps, account, cache, since).await,
         MailSource::Mac => read_mac(deps, account, cache, want).await,
     };
-    let is_nothing_read = cache.is_empty() && read.trouble.is_some();
+    let has_run_out = matches!(
+        read.ended,
+        Ok(Err(MailError::Timeout(_) | MailError::MacBusy(_)))
+    );
+    let is_busy = account.source == MailSource::Mac && deps.cache.busy().is_set();
+    if has_run_out && is_busy {
+        return LastRead {
+            since,
+            is_partial: true,
+            failure: None,
+        };
+    }
+    let has_ended = account.source == MailSource::Imap || read.is_complete;
+    let is_nothing_read = cache.is_empty() && has_ended && read.trouble.is_some();
     let failure = match read.ended {
         Ok(Err(error)) => Some(error),
         Ok(Ok(())) if is_nothing_read => read.trouble.clone(),
@@ -331,7 +355,7 @@ async fn refresh(
         Err(_) if read.gained > 0 && !is_nothing_read => None,
         Err(_) => Some(MailError::Timeout(read.server)),
     };
-    if is_nothing_read {
+    if is_nothing_read && want.can_open_mail {
         cache.forget_tries();
     }
     let Some(error) = failure else {
@@ -375,17 +399,15 @@ async fn read_account(
         .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
         .filter(|last| last.since.abs_diff(want.since) < SAME_SINCE_MS)
         .filter(|last| !want.can_open_mail || !last.found_mail_closed());
-    let is_waking = deps.cache.is_mail_waking();
     if let Some(last) = shared {
-        return Ok(snapshot(&cache, last, want, account.source, is_waking));
+        return Ok(snapshot(&deps, &cache, last, want, account.source));
     }
     let has_news = slot.has_news.swap(false, Ordering::SeqCst);
     if has_news || (want.can_open_mail && !cache.is_filling()) {
         cache.kept = None;
     }
     let last = refresh(&deps, &account, &mut cache, want).await;
-    let is_waking = deps.cache.is_mail_waking();
-    let read = snapshot(&cache, &last, want, account.source, is_waking);
+    let read = snapshot(&deps, &cache, &last, want, account.source);
     cache.last = Some(last);
     slot.finished.fetch_add(1, Ordering::SeqCst);
     Ok(read)
@@ -432,7 +454,10 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         is_partial: false,
         missed: 0,
         is_waking: false,
+        is_busy: false,
+        wait_ms: 0,
     };
+    let mut waits = Vec::new();
     for (index, account) in accounts.iter().enumerate() {
         let lost = || Err(MailError::Failed("the mail task stopped".to_string()));
         match results.remove(&index).unwrap_or_else(lost) {
@@ -442,6 +467,10 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
                 list.is_partial = list.is_partial || read.is_partial;
                 list.missed += read.missed;
                 list.is_waking = list.is_waking || read.is_waking;
+                list.is_busy = list.is_busy || read.is_busy;
+                if read.is_partial {
+                    waits.push(read.wait);
+                }
                 if let Some(error) = read.failure {
                     list.failed_accounts.push(failure_of(account, &error));
                     continue;
@@ -453,6 +482,8 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
             Err(error) => list.failed_accounts.push(failure_of(account, &error)),
         }
     }
+    let wait = waits.into_iter().min().unwrap_or_default();
+    list.wait_ms = u64::try_from(wait.as_millis()).unwrap_or(u64::MAX);
     list.items
         .sort_by(|left, right| right.at.cmp(&left.at).then(right.uid.cmp(&left.uid)));
     list

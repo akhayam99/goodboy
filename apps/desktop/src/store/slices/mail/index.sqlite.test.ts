@@ -65,9 +65,17 @@ type ListedParams = {
   readonly items?: ReadonlyArray<MailMessage>;
   readonly failed?: ReadonlyArray<MailAccountId>;
   readonly isPartial?: boolean;
+  readonly waitMs?: number;
 };
 
-const listed = ({ items = [], failed = [], isPartial = false }: ListedParams = {}): MailList => ({
+const listed = ({
+  items = [],
+  failed = [],
+  isPartial = false,
+  waitMs = 0,
+}: ListedParams = {}): MailList => ({
+  isBusy: waitMs > 0,
+  waitMs,
   items,
   isCut: false,
   isPartial,
@@ -371,6 +379,27 @@ describe('loading mail', () => {
     expect(useAppStore.getState().mailInboxes[harborline]?.list?.isPartial).toBe(false);
   });
 
+  it('asks nothing more by itself while Mail wants a rest', async () => {
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return listed({ items: [SECRET_MAIL()], isPartial: true, waitMs: 30_000 });
+        },
+      },
+    });
+
+    await load();
+
+    expect(reads).toBe(1);
+    expect(inboxItems()).toHaveLength(1);
+    expect(useAppStore.getState().mailInboxes[harborline]?.list).toMatchObject({
+      isBusy: true,
+      waitMs: 30_000,
+    });
+  });
+
   it('stops reading a box that stays partial', async () => {
     let reads = 0;
     stubMail({
@@ -537,6 +566,8 @@ describe('connecting the mail of this Mac', () => {
             isPartial: opens.length === 1,
             missed: 0,
             sentMissing: [],
+            isBusy: false,
+            waitMs: 0,
             isWaking: false,
           };
         },

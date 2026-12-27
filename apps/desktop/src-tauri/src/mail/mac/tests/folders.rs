@@ -155,7 +155,6 @@ async fn a_sent_folder_that_fails_leaves_the_inbox_on_the_page() {
     let sent = "[Gmail]/Posta inviata";
     for (script, number) in [
         (MacScript::Newest, -1728),
-        (MacScript::Newest, -1712),
         (MacScript::Newest, -10_000),
         (MacScript::Mails, -1728),
     ] {
@@ -175,7 +174,6 @@ async fn a_sent_folder_that_fails_leaves_the_inbox_on_the_page() {
 async fn an_inbox_that_fails_is_a_problem_and_sent_mail_still_shows() {
     for (script, number, kind) in [
         (MacScript::Newest, -1728, "mac_folder"),
-        (MacScript::Newest, -1712, "timeout"),
         (MacScript::Mails, -1719, "mac_loading"),
     ] {
         let deps = deps_of(failing(script, "INBOX", number));

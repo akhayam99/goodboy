@@ -18,6 +18,7 @@ fn request(subject: &str, text: &str) -> MailDraftRequest {
         subject: subject.to_string(),
         text: text.to_string(),
         in_reply_to: Some("two@northwind.example".to_string()),
+        in_reply_to_uid: None,
         refs: vec![
             "one@northwind.example".to_string(),
             "uid:inbox:4".to_string(),

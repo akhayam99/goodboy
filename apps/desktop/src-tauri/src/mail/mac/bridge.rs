@@ -17,6 +17,7 @@ pub(crate) enum MacAccess {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum MacScript {
+    Alive,
     Accounts,
     Boxes,
     Newest,
@@ -28,6 +29,7 @@ pub(crate) enum MacScript {
 impl MacScript {
     pub(crate) fn name(self) -> &'static str {
         match self {
+            MacScript::Alive => "alive",
             MacScript::Accounts => "accounts",
             MacScript::Boxes => "boxes",
             MacScript::Newest => "newest",
@@ -83,6 +85,10 @@ pub(crate) fn folder_gone() -> MailError {
 
 pub(crate) fn closed() -> MailError {
     MailError::MacClosed("Mail is closed".to_string())
+}
+
+pub(crate) fn busy() -> MailError {
+    MailError::MacBusy("Mail is busy. Try again in a few minutes.".to_string())
 }
 
 pub(crate) fn fault_of(script: MacScript, number: i32) -> MailError {

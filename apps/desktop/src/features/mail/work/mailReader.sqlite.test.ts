@@ -222,6 +222,8 @@ describe('mailReplyDraftOf', () => {
             missed: 0,
             sentMissing: [],
             isWaking: false,
+            isBusy: false,
+            waitMs: 0,
           },
           readAt: 1,
           error: null,

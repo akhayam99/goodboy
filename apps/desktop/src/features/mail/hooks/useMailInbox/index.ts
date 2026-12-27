@@ -29,6 +29,7 @@ export type MailInboxRead = {
   readonly isCut: boolean;
   readonly missed: number;
   readonly isWaking: boolean;
+  readonly isBusy: boolean;
   readonly isReadWhole: boolean;
   readonly isPartial: boolean;
   readonly hasFailed: boolean;
@@ -122,6 +123,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
     isWaking: inbox?.list?.isWaking === true && messages.length === 0 && !hasFailed,
+    isBusy: inbox?.list?.isBusy === true,
     isReadWhole: !hasFailed && inbox?.list?.isPartial === false && (missed === 0 || hasInboxMail),
     isPartial: inbox?.list?.isPartial === true,
     hasFailed,

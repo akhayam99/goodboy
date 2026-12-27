@@ -145,6 +145,7 @@ mod tests {
         for status in [-1744, -1743, -600] {
             let mail = fake(status);
             for (verb, count) in [
+                (Verb::Alive, 0),
                 (Verb::Boxes, 2),
                 (Verb::Newest, 4),
                 (Verb::Mails, 6),

@@ -23,5 +23,7 @@ export const mailListKeptOf = ({ previous, listed, shownIds, since }: Params): M
     isPartial: listed.isPartial,
     missed: listed.missed,
     isWaking: listed.isWaking,
+    isBusy: listed.isBusy,
+    waitMs: listed.waitMs,
   };
 };

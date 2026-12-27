@@ -15,7 +15,11 @@ const ANY_PORT: u16 = 993;
 
 pub(crate) async fn access_with(deps: &Deps) -> Result<MacAccess, MailError> {
     let mac = deps.mac.clone();
-    blocking(move || mac.access()).await
+    let access = blocking(move || mac.access()).await?;
+    if access == MacAccess::Closed {
+        deps.cache.mail_was_closed();
+    }
+    Ok(access)
 }
 
 pub(crate) async fn wake_with(deps: &Deps) -> Result<bool, MailError> {

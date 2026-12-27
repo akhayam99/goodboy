@@ -159,6 +159,7 @@ export const useMailDock = ({
           subject: /^re:/i.test(answered.subject) ? answered.subject : `Re: ${answered.subject}`,
           text: draft.text,
           inReplyTo: answered.id,
+          inReplyToUid: answered.box === 'inbox' ? answered.uid : null,
           refs: mailDraftRefsOf({ refs: [...answered.refs, answered.id] }),
         };
         await mailCommands.putDraft({ request });

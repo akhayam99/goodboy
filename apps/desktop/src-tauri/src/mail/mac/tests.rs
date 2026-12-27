@@ -1,8 +1,9 @@
+use std::collections::VecDeque;
 use std::time::Duration;
 
 use super::accounts::mac_accounts_with;
 use super::bridge::{fault_of, MacAccess, MacAsk, MacScript};
-use super::read::{batches_of, receiver_of, Row};
+use super::read::{next_batch, receiver_of, Row};
 use super::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::draft::put_draft_with;
 use crate::mail::error::MailError;
@@ -10,6 +11,7 @@ use crate::mail::list::list_with;
 use crate::mail::text::text_with;
 use crate::mail::wire::{MailBoxName, MailDraftRequest, MailListRequest};
 
+mod busy;
 mod filling;
 mod folders;
 mod resilience;
@@ -19,6 +21,7 @@ const SENT: &str = "From: robin@acme.example\nTo: mara@harborline.example\nSubje
 fn mailbox(ask: &MacAsk) -> Result<String, MailError> {
     let is_inbox = ask.args.get(2).is_some_and(|name| name == "INBOX");
     Ok(match ask.script {
+        MacScript::Alive => "2".to_string(),
         MacScript::Accounts => joined(
             ask,
             &[
@@ -208,14 +211,21 @@ fn a_batch_ends_by_weight_and_a_huge_mail_goes_alone() {
         row(4, 9_000_000),
         row(5, 10),
     ];
-    let shape: Vec<Vec<u32>> = batches_of(&rows)
-        .iter()
-        .map(|batch| batch.iter().map(|row| row.uid).collect())
-        .collect();
-    assert_eq!(shape, [vec![1, 2], vec![3], vec![4], vec![5]]);
-    let many: Vec<Row> = (0..60).map(|uid| row(uid, 1)).collect();
-    let counts: Vec<usize> = batches_of(&many).iter().map(Vec::len).collect();
-    assert_eq!(counts, [25, 25, 10]);
+    let shape = |rows: Vec<Row>, most: usize| {
+        let mut rows = VecDeque::from(rows);
+        let mut shape: Vec<Vec<u32>> = Vec::new();
+        while !rows.is_empty() {
+            let batch = next_batch(&mut rows, most);
+            shape.push(batch.iter().map(|row| row.uid).collect());
+        }
+        shape
+    };
+    assert_eq!(
+        shape(rows.to_vec(), 25),
+        [vec![1, 2], vec![3], vec![4], vec![5]]
+    );
+    let many: Vec<Row> = (0..5).map(|uid| row(uid, 1)).collect();
+    assert_eq!(shape(many, 2), [vec![0, 1], vec![2, 3], vec![4]]);
 }
 
 #[tokio::test]
@@ -250,6 +260,7 @@ fn answer(to: &str) -> MailDraftRequest {
         subject: "Re: Sign the lease".to_string(),
         text: "Signed.\r\nThanks".to_string(),
         in_reply_to: Some("one@harborline.example".to_string()),
+        in_reply_to_uid: Some(11),
         refs: Vec::new(),
     }
 }
@@ -258,7 +269,6 @@ fn answer(to: &str) -> MailDraftRequest {
 async fn a_draft_answers_the_mail_it_was_written_for() {
     let mac = FakeMail::new(MacAccess::Ready, Box::new(mailbox));
     let deps = deps_of(mac.clone());
-    list_with(request(), &deps).await;
     put_draft_with(answer("mara@harborline.example"), &deps)
         .await
         .unwrap();
@@ -285,6 +295,7 @@ async fn a_reply_to_a_mail_without_an_id_names_its_place_in_mail() {
     let mac = FakeMail::new(MacAccess::Ready, Box::new(mailbox));
     let mut reply = answer("mara@harborline.example");
     reply.in_reply_to = Some("uid:inbox:41".to_string());
+    reply.in_reply_to_uid = Some(41);
     put_draft_with(reply, &deps_of(mac.clone())).await.unwrap();
     let asked = mac.asked.lock().unwrap();
     let (_, args) = asked.last().unwrap();
@@ -295,10 +306,10 @@ async fn a_reply_to_a_mail_without_an_id_names_its_place_in_mail() {
 async fn a_reply_without_a_place_in_mail_is_not_saved_on_its_own() {
     let mac = FakeMail::new(MacAccess::Ready, Box::new(mailbox));
     let mut reply = answer("mara@harborline.example");
-    reply.in_reply_to = Some("uid:sent:21".to_string());
+    reply.in_reply_to_uid = None;
     let failed = put_draft_with(reply, &deps_of(mac.clone())).await;
     assert_eq!(failed.unwrap_err().kind(), "mac_mail");
-    assert_eq!(mac.count(MacScript::Draft), 0);
+    assert!(mac.asked.lock().unwrap().is_empty());
 
     let mac = FakeMail::new(
         MacAccess::Ready,
@@ -345,7 +356,7 @@ async fn a_reply_whose_mail_is_gone_is_not_saved_on_its_own() {
         let (_, args) = asked.last().unwrap();
         assert_eq!(
             (args[3].as_str(), args[8].as_str()),
-            ("0", "one@harborline.example")
+            ("11", "one@harborline.example")
         );
     }
 }

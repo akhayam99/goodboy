@@ -8,7 +8,7 @@ use super::dial::{BoxStream, Dialer, TlsDialer};
 use super::endpoint::{checked_endpoint, Endpoint};
 use super::error::MailError;
 use super::imap::session::Session;
-use super::mac::bridge::{blocked_by, denied, MacAccess, MacAsk, MacMail, MacScript};
+use super::mac::bridge::{blocked_by, busy, denied, MacAccess, MacAsk, MacMail, MacScript};
 use super::mac::line::MacLine;
 use super::mac::native::NativeMail;
 use super::vault::{key_of, read_secret, Keychain, PasswordVault};
@@ -18,6 +18,7 @@ const STEP: Duration = Duration::from_secs(10);
 const ACCOUNT: Duration = Duration::from_secs(30);
 const MAC_ACCOUNT: Duration = Duration::from_secs(60);
 const MAC_WAIT: Duration = Duration::from_secs(90);
+const MAC_ALIVE: Duration = Duration::from_secs(10);
 const MAC_LIST: Duration = Duration::from_secs(2 * 60);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
@@ -87,10 +88,36 @@ where
         .map_err(|_| MailError::Failed("the mail task stopped".to_string()))?
 }
 
+fn knock(mac: &dyn MacMail, cache: &MailCache) -> Result<(), MailError> {
+    let Some(wait) = cache.busy().wait(mac.now()) else {
+        return Ok(());
+    };
+    if !wait.is_zero() {
+        return Err(busy());
+    }
+    let ask = MacAsk {
+        script: MacScript::Alive,
+        args: Vec::new(),
+        limit: MAC_ALIVE,
+    };
+    match mac.run(&ask) {
+        Ok(_) => {
+            cache.busy().answered();
+            Ok(())
+        }
+        Err(MailError::Timeout(_)) => {
+            cache.busy().ran_out(mac.now());
+            Err(busy())
+        }
+        Err(error) => Err(error),
+    }
+}
+
 pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailError> {
     let turn = deps.mac_line.turn().await?;
     let mac = deps.mac.clone();
     let line = deps.mac_line.clone();
+    let cache = deps.cache.clone();
     blocking(move || {
         let _turn = turn;
         let is_asking = ask.script == MacScript::Accounts;
@@ -99,9 +126,19 @@ pub(crate) async fn mac_run(deps: &Deps, ask: MacAsk) -> Result<String, MailErro
         if !is_asking && access == MacAccess::Unasked {
             return Err(denied());
         }
+        if access == MacAccess::Closed {
+            cache.mail_was_closed();
+        }
+        let is_ready = access == MacAccess::Ready;
+        if is_ready {
+            knock(mac.as_ref(), &cache)?;
+        }
         let started = mac.now();
         let answer = mac.run(&ask);
         line.add(mac.now().saturating_duration_since(started));
+        if is_ready && matches!(answer, Err(MailError::Timeout(_))) {
+            cache.busy().ran_out(mac.now());
+        }
         answer
     })
     .await

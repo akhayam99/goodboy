@@ -123,6 +123,8 @@ const listed = ({ items }: ListParams): MailList => ({
   missed: 0,
   sentMissing: [],
   isWaking: false,
+  isBusy: false,
+  waitMs: 0,
 });
 
 type Handlers = Readonly<Record<string, unknown>>;
@@ -342,6 +344,34 @@ describe('the Mail app behind the page', () => {
       cleanup();
     }
   });
+
+  it.each([{ items: [] }, { items: [ASK()] }])(
+    'says in one quiet line that Mail is busy',
+    async ({ items }) => {
+      stubMail({
+        handlers: {
+          mail_mac_accounts: [MAC],
+          mail_list: () => ({
+            ...listed({ items: items.map((item) => ({ ...item, accountId: macAccountId() })) }),
+            isPartial: true,
+            isBusy: true,
+            waitMs: 30_000,
+          }),
+        },
+      });
+      await connectMac();
+      render(<Page workspaceId={harborline} />);
+
+      await screen.findByText('Mail is busy. The read goes on when Mail answers.', undefined, WAIT);
+      await waitFor(() => expect(screen.queryByLabelText('Reading your mail')).toBeNull(), WAIT);
+      expect(screen.queryAllByRole('button', { name: /^Open Nora Vale/ })).toHaveLength(
+        items.length,
+      );
+      expect(screen.queryByText('Reading the last 30 days')).toBeNull();
+      expect(screen.queryByText('Nothing needs you')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+    },
+  );
 
   it('says in a quiet line that sent mail is missing', async () => {
     stubMail({

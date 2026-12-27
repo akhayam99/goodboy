@@ -7,6 +7,7 @@ pub const MAX_BYTES: usize = 64 * 1024 * 1024;
 #[serde(rename_all = "lowercase")]
 pub enum Verb {
     State,
+    Alive,
     Accounts,
     Boxes,
     Newest,
