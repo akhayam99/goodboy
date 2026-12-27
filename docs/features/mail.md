@@ -50,7 +50,7 @@ It runs only when you press it. It answers with **This is** a company when the s
 
 Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.
 
-Press **Use the mail of this Mac**. macOS asks once if **Goodboy Mail** can control Mail, and you press OK. Goodboy Mail is a small app that comes with Goodboy and only reads mail and saves drafts. You can take your yes back in System Settings, Privacy & Security, Automation. Every account that is on in Mail shows up, work accounts included, with no password to type. With more than one account, the page lists them with a switch each, so you can turn off the ones this workspace doesn't need.
+Press **Use the mail of this Mac**. macOS asks once if **Goodboy Mail** can control Mail, and you press OK. Goodboy Mail is a small app that comes with Goodboy and only reads mail and saves drafts. You can take your yes back in System Settings › Privacy & Security › Automation. Every account that is on in Mail shows up, work accounts included, with no password to type. With more than one account, the page lists them with a switch each, so you can turn off the ones this workspace doesn't need.
 
 If Mail has no account yet, **Open Internet Accounts** takes you to System Settings. Turn on Mail next to your account, and Goodboy goes on by itself. If you said no to macOS, **Open System Settings** opens the right page and **Retry** asks again.
 

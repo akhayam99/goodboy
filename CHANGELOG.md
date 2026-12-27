@@ -25,7 +25,7 @@ This version updates your data in one direction. To go back to 0.68, restore the
 
 You can now connect your mail with one button. Press ⌘K, type Mail and press **Use the mail of this Mac**. macOS asks once, then every account that is on in Mail shows up, work accounts included, with no password to type. The button shows on macOS 27.
 
-macOS asks for Goodboy Mail, a small app inside Goodboy that only reads mail and saves the drafts you ask for. You can take your yes back in System Settings, Privacy & Security, Automation.
+macOS asks for Goodboy Mail, a small app inside Goodboy that only reads mail and saves the drafts you ask for. You can take your yes back in System Settings › Privacy & Security › Automation.
 
 This is a first version, so Mail opens only from ⌘K for now. We wanted mail to connect the way your calendar does. On other versions of macOS and on Linux, connect with an app password.
 
