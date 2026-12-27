@@ -14,10 +14,10 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-light.webp" width="808" alt="Home: two things wait for you, one question open with three answers and a box, and one sentence on the rest of the day">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-light.webp" width="808" alt="Home: two things wait for you, one question open with three answers and a box, one sentence on the rest of the day, and the last five open sessions">
 </picture>
 
-<sub>Screenshot from Goodboy 0.68.0</sub>
+<sub>Screenshot from Goodboy 0.68.5</sub>
 
 #### Answer a request
 

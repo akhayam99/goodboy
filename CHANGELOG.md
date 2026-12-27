@@ -19,7 +19,7 @@ This release shows on Home what you left when nothing waits for you, and gives e
 ### Improved
 
 #### Home on a quiet day
-<!-- gb area=app image=home pr=0 -->
+<!-- gb area=app image=home pr=2990 -->
 
 When nothing waits for you, **Home** lists the last five sessions you left open. Each one says where it stands, with its pull requests and how long ago it moved. One press opens it.
 
@@ -28,19 +28,19 @@ To start something new, write in the line above the list or hold its microphone 
 We wanted a quiet day to start from where you stopped.
 
 #### More room above every page
-<!-- gb area=app pr=0 -->
+<!-- gb area=app pr=2990 -->
 
 Every main page has more room above its title, and the title stands at the same height from page to page.
 
 #### A press that counts only on a still button
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=2990 -->
 
 A press on a question, a plan or a command counts only when the button kept its place. If it moved just before, the card dims for a moment and nothing is sent. Press again and it counts.
 
 ### Fixed
-- Fixed the rows of the chat list, which ended before the search field. <!-- gb area=sessions pr=0 -->
-- Fixed a shorter next question in a chat that slid down under your pointer. <!-- gb area=sessions pr=0 -->
-- Fixed a chat that stopped following its end after a jump to something already on screen. <!-- gb area=sessions pr=0 -->
+- Fixed the rows of the chat list, which ended before the search field. <!-- gb area=sessions pr=2990 -->
+- Fixed a shorter next question in a chat that slid down under your pointer. <!-- gb area=sessions pr=2990 -->
+- Fixed the title of the Calendar, which was cut in a narrow window. <!-- gb area=app pr=2990 -->
 
 ## Goodboy v0.68.4
 
