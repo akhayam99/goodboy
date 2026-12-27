@@ -4,6 +4,7 @@ import { InteractiveRow, TruncatedText } from '@goodboy/ui';
 type Props = {
   readonly lead: ReactNode;
   readonly title: ReactNode;
+  readonly titleTooltip?: string;
   readonly meta?: ReactNode;
   readonly label: string;
   readonly onOpen: () => void;
@@ -14,6 +15,7 @@ type Props = {
 export const HomeRow = ({
   lead,
   title,
+  titleTooltip,
   meta = null,
   label,
   onOpen,
@@ -30,7 +32,12 @@ export const HomeRow = ({
     >
       <span className="flex size-4 shrink-0 items-center justify-center">{lead}</span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <TruncatedText className="text-ui text-foreground">{title}</TruncatedText>
+        <TruncatedText
+          className="text-ui text-foreground"
+          {...(titleTooltip !== undefined && { tooltip: titleTooltip })}
+        >
+          {title}
+        </TruncatedText>
         {meta === null ? null : (
           <span className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
             {meta}

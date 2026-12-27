@@ -305,11 +305,26 @@ const seedWork = (): void => {
   });
 };
 
-const seedQuiet = (): void =>
+const DRAFT_GOAL = 'Show the last day of the month in the statement export of ledger-core';
+
+const LONG_TITLES: Readonly<Record<string, string>> = {
+  'settlement-rounding': "Correggere l'arrotondamento dell'esportazione mensile dei pagamenti",
+  'notify-backoff':
+    'Warn every merchant of Northwind and Cascadia before a payout hold starts, by email and in the console',
+};
+
+const seedQuiet = ({ day }: Params): void => {
   useAppStore.setState((state) => ({
     sessionOpenQuestions: {},
-    sessions: state.sessions.filter((session) => session.state.kind !== 'running'),
+    sessions: state.sessions
+      .filter((session) => session.state.kind !== 'running')
+      .filter((session) => day !== 'one' || session.id === sessionIdOf({ name: 'signing-secret' }))
+      .map((session) => ({
+        ...session,
+        goal: LONG_TITLES[session.id.replace('mock-board-session-', '')] ?? session.goal,
+      })),
   }));
+};
 
 export const seedHomeDay = ({ day }: Params): void => {
   useAppStore.setState((state) => ({
@@ -323,6 +338,10 @@ export const seedHomeDay = ({ day }: Params): void => {
         : session,
     ),
   }));
+  useAppStore.getState().patchSessionDraft({
+    workspaceId: WORKSPACE_ID,
+    patch: { workflowGoal: day === 'open' ? DRAFT_GOAL : '' },
+  });
   if (day === 'first') {
     useAppStore.setState({
       sessions: [],
@@ -332,8 +351,8 @@ export const seedHomeDay = ({ day }: Params): void => {
     });
     return;
   }
-  if (day === 'quiet') {
-    seedQuiet();
+  if (day === 'quiet' || day === 'one' || day === 'open') {
+    seedQuiet({ day });
     return;
   }
   seedWork();

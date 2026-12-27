@@ -78,6 +78,8 @@ const COUNT: Readonly<Record<HomeDay, number>> = {
   life: 7,
   crowd: 7,
   quiet: 2,
+  one: 0,
+  open: 2,
   first: 0,
   limit: 3,
   nocal: 5,

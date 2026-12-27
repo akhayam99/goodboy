@@ -141,11 +141,34 @@ describe('the Home scenes', () => {
     expect(restOf().length).toBeLessThan(220);
   });
 
-  it('turns a quiet day into the start of the next thing', async () => {
+  it('puts the last five sessions on a quiet day, below a box of one line', async () => {
     show({ id: 'home-quiet' });
 
     await says('Nothing needs you now.');
-    screen.getByRole('region', { name: 'Start the next thing' });
+    const box = within(screen.getByRole('region', { name: 'Start the next thing' })).getByRole(
+      'textbox',
+    );
+    const list = await screen.findByRole('list', { name: 'Pick up where you left' }, WAIT);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(5);
+    expect(box.compareDocumentPosition(list)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.queryByRole('button', { name: 'Start' })).toBeNull();
+    screen.getByRole('button', { name: 'All sessions' });
+  });
+
+  it('keeps one session alone on its list', async () => {
+    show({ id: 'home-quiet-one' });
+
+    await says('Nothing needs you now.');
+    const list = await screen.findByRole('list', { name: 'Pick up where you left' }, WAIT);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'All sessions' })).toBeNull();
+  });
+
+  it('opens the whole form when the draft holds a goal', async () => {
+    show({ id: 'home-quiet-open' });
+
+    await says('Nothing needs you now.');
+    await screen.findByRole('button', { name: 'Start' }, WAIT);
   });
 
   it('asks one question on the first day, and tells nothing else', async () => {
@@ -153,6 +176,7 @@ describe('the Home scenes', () => {
 
     await says('Nothing runs yet. What should get done first?');
     expect(document.querySelector('[data-home-rest]')).toBeNull();
+    expect(document.querySelector('[data-home-pick-up]')).toBeNull();
   });
 
   it('says when an agent can work again, and keeps what waits open', async () => {

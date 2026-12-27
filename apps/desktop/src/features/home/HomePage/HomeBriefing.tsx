@@ -10,17 +10,16 @@ import { PageGuideButton } from '../../help/PageGuideButton';
 import { useKeysGivenBack } from '../../decisions/decisionSurfaces';
 import type { PressNeedKey } from '../../session/sessionNeedSurfaces';
 import { BoardFactsFrame } from '../../workspace/cardSurfaces';
-import { Behind } from '../Behind';
 import { BriefSentence } from '../BriefSentence';
 import { HomeSkeleton } from '../HomeSkeleton';
+import { HomeRest } from '../HomeRest';
 import { HomeStart } from '../HomeStart';
-import { homeNotes } from '../homeNotes';
+import { HomeToday } from '../HomeToday';
 import { useHomeModel } from '../hooks/useHomeModel';
-import { useJoinMeeting } from '../hooks/useJoinMeeting';
 import { useRequestPager } from '../hooks/useRequestPager';
-import { homeFailuresOf } from '../model/homeFailuresOf';
+import { useStartOpen } from '../hooks/useStartOpen';
 import type { HomeDoor } from '../model/briefPart';
-import { ReadFailures } from '../ReadFailures';
+import { PickUp } from '../PickUp';
 import { RequestCard } from '../Requests/RequestCard';
 import { RequestPager } from '../Requests/RequestPager';
 import { WaitingList } from '../Requests/WaitingList';
@@ -30,8 +29,6 @@ import { stepKeyOf } from './stepKeyOf';
 type Props = {
   readonly workspaceId: WorkspaceId;
 };
-
-type BehindDoor = Exclude<HomeDoor, 'waiting'>;
 
 type StepParams = {
   readonly by: -1 | 1;
@@ -77,13 +74,11 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
   const session = useAppStore((state) =>
     open === null ? null : (sessionById(state.sessions, open.sessionId) ?? null),
   );
-  const { join, isJoining } = useJoinMeeting({});
+  const start = useStartOpen();
   const [isListOpen, setIsListOpen] = useState(false);
-  const [behind, setBehind] = useState<BehindDoor | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const keysRef = useRef<PressNeedKey | null>(null);
   const listId = useId();
-  const behindId = useId();
   const hasList = waiting.length > 1;
   const isListShown = isListOpen && hasList;
   useEscapeLayer(() => setIsListOpen(false), isListShown);
@@ -126,10 +121,12 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
     }
   };
   useKeysGivenBack({ canHear: () => open !== null, onKeyDown });
-  const isBehindShown =
-    behind !== null && model.rest.some((part) => part.kind === 'door' && part.door === behind);
-  const now = ahead.rows.find((row) => row.kind === 'meeting' && row.meeting.isNow);
-  const isRequestShown = open !== null && session !== null;
+  const isRequestShown = open !== null && session !== null && !start.isOpen;
+  const isDayShown =
+    !isRequestShown &&
+    waiting.length === 0 &&
+    ahead.day === 'today' &&
+    ahead.rows.some((row) => row.kind !== 'provider');
   return (
     <PaneShell page="home" guide={<PageGuideButton />}>
       <div className="@container flex min-w-0 flex-col pb-section">
@@ -173,6 +170,7 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                     onPick={({ item }) => pager.go({ sessionId: item.sessionId })}
                   />
                 ) : null}
+                {isRequestShown ? null : <HomeRest model={model} isDayShown={isDayShown} />}
                 <div ref={cardRef} className="min-w-0 scroll-mt-default">
                   {isRequestShown ? (
                     <RequestCard
@@ -186,41 +184,13 @@ export const HomeBriefing = ({ workspaceId }: Props) => {
                       onStep={pager.step}
                     />
                   ) : (
-                    <HomeStart workspaceId={workspaceId} />
+                    <HomeStart workspaceId={workspaceId} start={start} />
                   )}
                 </div>
               </div>
-              <div className="flex min-w-0 flex-col gap-default empty:hidden">
-                {model.rest.length === 0 ? null : (
-                  <p
-                    ref={model.restRef}
-                    data-home-rest=""
-                    className="min-w-0 text-display text-muted-foreground"
-                  >
-                    <BriefSentence
-                      parts={model.rest}
-                      openDoor={isBehindShown ? behind : null}
-                      listId={behindId}
-                      onDoor={({ door }) => {
-                        if (door !== 'waiting') {
-                          setBehind((was) => (was === door ? null : door));
-                        }
-                      }}
-                      isJoining={now?.kind === 'meeting' && isJoining({ meeting: now.meeting })}
-                      onNotes={homeNotes.open}
-                      onJoin={() => {
-                        if (now?.kind === 'meeting') {
-                          join({ meeting: now.meeting });
-                        }
-                      }}
-                    />
-                  </p>
-                )}
-                {isBehindShown ? (
-                  <Behind key={behind} id={behindId} door={behind} model={model} />
-                ) : null}
-                <ReadFailures failures={homeFailuresOf({ model })} />
-              </div>
+              {isRequestShown ? <HomeRest model={model} isDayShown={false} /> : null}
+              <PickUp pickUp={model.pickUp} />
+              {isDayShown ? <HomeToday model={model} /> : null}
             </div>
           )}
         </BoardFactsFrame>

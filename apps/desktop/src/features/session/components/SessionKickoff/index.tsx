@@ -11,17 +11,27 @@ import { useLastWords } from '../../../../shared/hooks/useLastWords';
 import { AUTO_AGENT_SLOT } from '../../startRun/runModelSlotOf';
 import { NewSessionStartForm } from '../StartForm/NewSessionStartForm';
 import { useDraftStartKind } from '../StartForm/useDraftStartKind';
+import { isStartDraftHeld } from './isStartDraftHeld';
 import { StartBranchNotice } from './StartBranchNotice';
 import { StartTaskField } from './StartTaskField';
 import { useHydrateSessionDraft } from './useHydrateSessionDraft';
 import { useStartShape } from './useStartShape';
 
+type Fold = {
+  readonly isOpen: boolean;
+  readonly action: ReactNode;
+};
+
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly notice?: ReactNode;
+  readonly fold?: Fold;
 };
 
-export const SessionKickoff = ({ workspaceId, notice }: Props) => {
+export const SessionKickoff = ({ workspaceId, notice, fold }: Props) => {
+  const isDraftHeld = useAppStore((state) =>
+    isStartDraftHeld({ draft: selectSessionDraft({ state, workspaceId }) }),
+  );
   const pickedIssues = useAppStore(
     (state) => selectSessionDraft({ state, workspaceId }).pickedIssues,
   );
@@ -82,6 +92,13 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
   const match = launch === null ? null : { projectId: launch.selectedId, reason: launch.reason };
   const isBusy = isStarting || shapeRun.isStarting || autoRun.isStarting;
   const hasGoal = autoRun.text.trim() !== '';
+  const isFolded =
+    fold !== undefined &&
+    !fold.isOpen &&
+    !isDraftHeld &&
+    !isBusy &&
+    autoRun.files.attachments.length === 0 &&
+    autoRun.error === null;
   const lastWords = useLastWords<'start'>({
     text: autoRun.text,
     targetKey: workspaceId,
@@ -97,6 +114,7 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
         autoRun={autoRun}
         limit={limit}
         model={model}
+        isFolded={isFolded}
         onStart={() => lastWords.submit({ mode: 'start' })}
         field={(slots) => (
           <>
@@ -108,6 +126,7 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
               filesNotice={autoRun.filesNotice}
               slots={slots}
               lastWords={lastWords}
+              {...(fold !== undefined && { fold: { isFolded, action: fold.action } })}
               onSubmit={() => lastWords.submit({ mode: 'start' })}
             />
             <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />

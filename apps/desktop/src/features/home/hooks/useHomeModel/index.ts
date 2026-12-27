@@ -28,6 +28,7 @@ import { waitingOf, type WaitingItem } from '../../model/waitingOf';
 import { waitingSentenceOf } from '../../model/waitingSentenceOf';
 import { nextMeetingsOf } from '../../reads/nextMeetingsOf';
 import { useHomeRead } from '../useHomeRead';
+import { usePickUp } from '../usePickUp';
 import { useNextUpEvents } from '../useNextUpEvents';
 import { useSentenceRoom } from '../useSentenceRoom';
 import { useProviderOutages } from '../useProviderOutages';
@@ -179,6 +180,15 @@ export const useHomeModel = ({ workspaceId }: Params) => {
       }),
     [since.atMs, traceRead, transcripts, waiting],
   );
+  const pickUp = usePickUp({
+    workspaceId,
+    sessions: placed,
+    infos,
+    waiting,
+    trace,
+    isTraceReading: traceRead.status === 'loading',
+    now,
+  });
   const [first] = returns;
   const isDayReading =
     !calendar.isSourcesReady || (calendar.isConnected && calendar.loaded.status === 'loading');
@@ -220,6 +230,7 @@ export const useHomeModel = ({ workspaceId }: Params) => {
     restRef: sentenceRef,
     waiting,
     ready,
+    pickUp,
     running,
     ahead,
     calendar,

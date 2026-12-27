@@ -36,6 +36,7 @@ type Props = {
   readonly autoRun: StartRunModel;
   readonly limit: AutoTreeLimitModel;
   readonly model: RunModelView;
+  readonly isFolded: boolean;
   readonly onStart: () => void;
   readonly field: (slots: StartFieldSlots) => ReactNode;
 };
@@ -54,6 +55,7 @@ export const NewSessionStartForm = ({
   autoRun,
   limit,
   model,
+  isFolded,
   onStart,
   field,
 }: Props) => {
@@ -164,7 +166,7 @@ export const NewSessionStartForm = ({
       hint={hint}
       isRouteHint={isRouteHint}
       settings={settings}
-      held={modeHoldLineOf({ level: autoRun.level, hold })}
+      held={isFolded ? null : modeHoldLineOf({ level: autoRun.level, hold })}
       note={
         kind === 'preset'
           ? startFormNoteOf({ kind, workflow, closeness: draft.presetCloseness })
