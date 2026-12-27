@@ -82,7 +82,7 @@ const HARBORLINE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const NORTHWIND_ID = brandId<WorkspaceId>({ value: 'workspace-northwind' });
 const LEDGER_ID = brandId<SessionId>({ value: 'session-ledger' });
 const RELAY_ID = brandId<SessionId>({ value: 'session-relay' });
-const GHOST_STOP_SQL = "UPDATE agents SET status = 'stopped'";
+const GHOST_STOP_SQL = "THEN 'completed' ELSE 'stopped' END";
 const AGENTS_READ_SQL = 'FROM live_agents WHERE session_id IN';
 
 type StorySqlite = ReturnType<typeof storySqlite>;
