@@ -28,6 +28,15 @@ describe('formatAdaptiveAge', () => {
     );
   });
 
+  it('counts minutes under an hour, also across midnight', () => {
+    expect(formatAdaptiveAge({ at: at(2026, 8, 4, 23, 53), now: at(2026, 8, 5, 0, 5) })).toBe(
+      '12m ago',
+    );
+    expect(formatAdaptiveAge({ at: at(2026, 8, 4, 23, 5), now: at(2026, 8, 5, 0, 5) })).toBe(
+      'yesterday',
+    );
+  });
+
   it('says "yesterday" for the previous calendar day even when only hours old', () => {
     expect(formatAdaptiveAge({ at: at(2026, 8, 4, 22, 0), now: at(2026, 8, 5, 1, 0) })).toBe(
       'yesterday',
