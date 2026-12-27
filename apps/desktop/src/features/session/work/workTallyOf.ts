@@ -68,8 +68,8 @@ const numberWordAtStartOf = ({ count }: CountParams): string =>
 
 const rowTargetsOf = ({ entries, condition }: RowsParams): ReadonlyArray<WorkTarget> =>
   entries.flatMap((entry) =>
-    entry.rows.flatMap(({ row, isRepaired }) =>
-      rowConditionOf({ row }) === condition && !isRepaired
+    entry.rows.flatMap(({ row, isRepaired, isBeingRedone }) =>
+      rowConditionOf({ row }) === condition && !isRepaired && !isBeingRedone
         ? [{ entryIndex: entry.index, rowKey: row.key }]
         : [],
     ),

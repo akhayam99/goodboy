@@ -55,6 +55,7 @@ export type WorkAgent = Readonly<{
   row: RunGraphRow;
   isRepaired: boolean;
   repairedByKey: string | null;
+  isBeingRedone: boolean;
   helpers: ReadonlyArray<WorkAgent>;
 }>;
 

@@ -60,7 +60,7 @@ request to the last, like the chat.
 - **Not ok** leaves the sentence and the mark of an entry only when the same work was done
   again and ended ok (`repairerOf`): its declared retry, or a later agent of that role on the
   same task. An edit, another agent or the words of the Lead never take the red away. The
-  agent keeps its own red mark.
+  agent keeps its own red mark. While a retry is at work the sentence leaves it out.
 - **State** has one source, `rowConditionOf`. The ring, the word, the sentence and the folds
   read it. A stopped agent is gray, and one the Lead tried again stays red.
 - **The sentence** (`workTallyOf`) counts from the same entries. A coloured word goes to the

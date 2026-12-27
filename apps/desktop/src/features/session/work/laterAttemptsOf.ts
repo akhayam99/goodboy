@@ -1,5 +1,4 @@
 import type { RunGraphRow } from '../../auto/graph/runGraphTypes';
-import { rowConditionOf } from './rowConditionOf';
 
 type Params = {
   readonly row: RunGraphRow;
@@ -22,8 +21,9 @@ const isSameTask = ({ first, second }: SameParams): boolean =>
   taskWordsOf({ row: first }) !== first.noun.toLowerCase() &&
   taskWordsOf({ row: first }) === taskWordsOf({ row: second });
 
-export const repairerOf = ({ row, rows }: Params): RunGraphRow | null => {
+export const laterAttemptsOf = ({ row, rows }: Params): ReadonlyArray<RunGraphRow> => {
   const seen = new Set<string>([row.key]);
+  const attempts: Array<RunGraphRow> = [];
   let tried = [row];
   while (tried.length > 0) {
     const again = rows.filter(
@@ -35,14 +35,11 @@ export const repairerOf = ({ row, rows }: Params): RunGraphRow | null => {
             (later.createdAt > earlier.createdAt && isSameTask({ first: earlier, second: later })),
         ),
     );
-    const done = again.find((later) => rowConditionOf({ row: later }) === 'done');
-    if (done !== undefined) {
-      return done;
-    }
     for (const later of again) {
       seen.add(later.key);
     }
+    attempts.push(...again);
     tried = again;
   }
-  return null;
+  return attempts;
 };
