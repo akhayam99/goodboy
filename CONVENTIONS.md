@@ -114,8 +114,7 @@ Branch protection is a repository setting the repo cannot read, so this table is
 | `website build`                   | `website.yml`            | advisory | the site builds; steps skip when `website/` is untouched                                    |
 | `bundle weight`                   | `perf.yml`               | advisory | red when the initial load passes `bundle-budget.json`                                       |
 | `scenes`                          | `scenes.yml`             | advisory | `chrome ready` blocks, `scene measures` annotates (docs/testing.md)                         |
-| `chrome`                          | `browser-tests.yml`      | advisory | the demo walk and the core flows, pressed in Chrome (docs/testing.md)                       |
-| `webkit`                          | `browser-tests.yml`      | advisory | the same in WebKit, on the pull request of a release and every night (docs/testing.md)      |
+| `chrome`                          | `browser-tests.yml`      | advisory | the demo walk and the core flows in Chrome, on a release in WebKit too (docs/testing.md)    |
 | `appimage + deb + rpm`            | `linux-build.yml`        | advisory | proves the Linux bundle path before a tag; costs minutes                                    |
 | `build + clippy + test (aarch64)` | `macos-pr.yml`           | advisory | the only check that compiles macOS-only Rust, then a launch check (docs/ci/macos.md)        |
 | `label`                           | `db-migration-label.yml` | advisory | adds a label, judges nothing                                                                |
