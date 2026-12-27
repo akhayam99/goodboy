@@ -12,7 +12,7 @@ import {
 import { FOCUS_RING } from '../focusRing';
 
 const HEIGHT_BY_SIZE = { xs: 'h-6', sm: 'h-7', md: 'h-8' } as const satisfies Record<
-  ButtonSize,
+  Exclude<ButtonSize, 'word'>,
   string
 >;
 
