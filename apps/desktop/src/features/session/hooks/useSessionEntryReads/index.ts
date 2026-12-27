@@ -91,7 +91,9 @@ export const useSessionEntryReads = ({ sessionId }: Params): Result => {
 
   const retry = useCallback((): void => {
     const state = useAppStore.getState();
-    void loadPhaseRunsForSession(sessionId);
+    loadPhaseRunsForSession(sessionId).catch((error: unknown) => {
+      console.error('[entry] agents load failed', error);
+    });
     if (state.sessionEvents[sessionId] === undefined) {
       loadSessionEvents({ sessionId }).catch((error: unknown) => {
         console.error('[entry] events load failed', error);

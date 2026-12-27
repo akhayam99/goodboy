@@ -30,6 +30,7 @@ type Store = {
   artifactConversationAgentId: Record<string, string | null>;
   sessionPhaseRuns: Record<string, ReadonlyArray<Agent>>;
   sessionPlans: Record<string, ReadonlyArray<unknown>>;
+  sessionAgentsError: Record<string, string>;
   sessionArtifacts: Record<string, ReadonlyArray<unknown>>;
   focusedArtifactId: Record<string, string | null>;
   sessionTelemetry: Record<string, ReadonlyArray<never>>;
@@ -79,6 +80,7 @@ const { store, hooks } = vi.hoisted(() => {
       artifactConversationAgentId: {},
       sessionPhaseRuns: {},
       sessionPlans: {},
+      sessionAgentsError: {},
       sessionArtifacts: {},
       focusedArtifactId: {},
       sessionTelemetry: {},
@@ -686,6 +688,27 @@ describe('SessionWorkspace overview', () => {
     fireEvent.click(screen.getByRole('button', { name: /retry/i }));
     expect(store.loadPhaseRunsForSession).toHaveBeenCalledWith(SESSION_ID);
     expect(store.loadSessionPlans).toHaveBeenCalledWith(SESSION_ID);
+    vi.useRealTimers();
+  });
+
+  it('says why when the agents could not be read, with the same Retry', () => {
+    vi.useFakeTimers();
+    store.activeLens = { [SESSION_ID]: null };
+    store.selectedAgentId = {};
+    store.sessionPhaseRuns = {};
+    store.sessionPlans = {};
+    store.sessionAgentsError = { [SESSION_ID]: 'database is locked' };
+
+    render(<SessionWorkspace session={session} />);
+    showSkeleton();
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
+
+    screen.getByText("Couldn't load this session's agents");
+    screen.getByText(/database is locked/);
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    expect(store.loadPhaseRunsForSession).toHaveBeenCalledWith(SESSION_ID);
     vi.useRealTimers();
   });
 });

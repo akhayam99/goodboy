@@ -42,7 +42,7 @@ beforeEach(async () => {
 });
 
 const makeStore = (initial: Partial<AppStore>) => {
-  let state = initial as AppStore;
+  let state = { sessionAgentsError: {}, ...initial } as AppStore;
   const set: SetFn = (update) => {
     const patch = typeof update === 'function' ? update(state) : update;
     state = { ...state, ...patch };

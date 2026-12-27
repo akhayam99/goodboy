@@ -1,5 +1,6 @@
 import type { Session } from '@goodboy/types';
 import { SkeletonSwap } from '@goodboy/ui';
+import { useAppStore } from '../../../../../store';
 import { SessionOverviewPane } from '../../SessionOverviewPane';
 import { useSessionEntryReads } from '../../../hooks/useSessionEntryReads';
 import { SessionOverviewLoading } from './SessionOverviewLoading';
@@ -10,6 +11,7 @@ type Props = {
 
 export const OverviewEntryGate = ({ session }: Props) => {
   const { entryRead, retry } = useSessionEntryReads({ sessionId: session.id });
+  const agentsError = useAppStore((state) => state.sessionAgentsError[session.id] ?? null);
   return (
     <SkeletonSwap
       gateKey={session.id}
@@ -18,6 +20,7 @@ export const OverviewEntryGate = ({ session }: Props) => {
       skeleton={
         <SessionOverviewLoading
           isFreshLayout={session.workflowRuns.every((run) => run.discardedAt != null)}
+          agentsError={agentsError}
           onRetry={retry}
         />
       }
