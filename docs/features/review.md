@@ -11,7 +11,7 @@ Turn review comments into commits without writing the fixes yourself. Check the 
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-resolve-light.webp" alt="The Comments tab of pull request #318, 8 open and 1 resolved, grouped as Needs you, Working and Done, each with its state">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Bulk actions
 
@@ -190,7 +190,7 @@ If the worktree has no dependencies installed or reads them from another folder,
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-push-confirm-light.webp" alt="The question before a push: 2 commits, 1 fix, 1 reply and 1 resolved thread, Cancel and Push, next to the comment the fix answers">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Replies in your voice
 
@@ -348,7 +348,7 @@ A branch with no pull request gets its own page. It shows the branch name, wheth
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-pr-page-light.webp" width="749" alt="The Pull request tab of a branch: what stops the merge with Fix, the description, the conversation, the reviewers and the issue it closes">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Work behind a branch
 
@@ -398,7 +398,7 @@ Read the branch against its base in **Changes**, in one column or two. The chang
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-diff-light.webp" alt="The Changes tab of a branch: the changed files in a tree with their line counts, and the diffs of two files with a Viewed box">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 Switch the list from **Changed** to **All files** to see the whole worktree in the same tree, with the changed files marked. An unchanged file opens in place, with **Back to the changes**, and it's still open on that project after a window reload. The project and branch chip at the start of the toolbar picks another branch.
 
@@ -418,7 +418,7 @@ The review goes to the pull request of the branch on screen, or the one you pick
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/review-write-light.webp" width="874" alt="The Changes diff with the Review panel open: Line comments 1 for src/webhooks/applyWebhook.ts:26, a Verdict of Comment, Approve or Request changes, an optional Summary, GitHub shows it as one review, and a Submit comments button" width="800">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 **Also in this area**
 

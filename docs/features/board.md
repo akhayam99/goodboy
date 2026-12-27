@@ -12,6 +12,13 @@ Home is the first page of a workspace: what waits for you, what works now, what 
 - **The request** stands open on its own card: who asks, for which session, and what it needs. A question shows whole, however long it is.
 - **The second sentence** says what is at work, what can merge, what happened and until when you are free. Each coloured word opens its list, and the sentence holds no title.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-dark.webp">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-home-light.webp" width="808" alt="Home: two things wait for you, one question open with three answers and a box, and one sentence on the rest of the day">
+</picture>
+
+<sub>Screenshot from Goodboy 0.68.0</sub>
+
 #### Answer a request
 
 - Press an answer to send it. Short answers stand on one line, long ones are numbered rows. **1** to **9** send one too, once the card was in view for a moment.
@@ -95,7 +102,7 @@ With no session yet, the Board asks **What should get done first?** Your open is
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-light.webp" alt="The Harborline board in four lanes: Open, Running with two sessions waiting on a question, In review and Done with an Archive row">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 At launch the Board opens before every folder and saved pull request is read. A session whose lane depends on them stays an empty card until they are, so no card jumps from one lane to another. The lane count and the number on **Board** wait for it too.
 

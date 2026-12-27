@@ -70,7 +70,7 @@ A failed export or import goes to the log with **Retry**. A file that moved says
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-light.webp" alt="Updates and backup in Settings with Choose what's inside open: a checkbox for each kind of data, folder paths and orchestrator workflows off">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Backup before a data update
 
@@ -107,7 +107,7 @@ Get updates in the background, then see what is new. When one is ready, the Upda
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-updates-light.webp" width="564" alt="The Update button at the foot of the sidebar with its card open: a new version is ready, What's new, Later and Restart now">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Changelog in the app
 
@@ -122,7 +122,7 @@ Read release notes inside the app, in the **What's new** tab of Help, searchable
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-changelog-update-light.webp" alt="What's new with a search box, the releases in a list from 0.68.0 down, and Goodboy 0.68.0 open on the right, marked Installed">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.68.0</sub>
 
 ### Before and after pictures
 

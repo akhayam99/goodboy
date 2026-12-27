@@ -6,7 +6,7 @@ export const connect = async ({ socketUrl }) => {
   await new Promise((done) => socket.addEventListener('open', done));
   const pending = new Map();
   const errors = [];
-  const listeners = new Map();
+  const listeners = [];
   let nextId = 0;
   socket.addEventListener('message', (event) => {
     const message = JSON.parse(event.data);
@@ -14,7 +14,11 @@ export const connect = async ({ socketUrl }) => {
     if (pageError !== null) {
       errors.push(pageError);
     }
-    listeners.get(message.method)?.(message.params);
+    for (const { method, listener } of listeners) {
+      if (method === message.method) {
+        listener(message.params);
+      }
+    }
     if (message.id === undefined || !pending.has(message.id)) {
       return;
     }
@@ -43,6 +47,6 @@ export const connect = async ({ socketUrl }) => {
       .splice(0)
       .filter(({ url }) => !isThirdParty({ url, pageOrigin }))
       .map(({ text }) => text);
-  const on = (method, listener) => listeners.set(method, listener);
+  const on = (method, listener) => listeners.push({ method, listener });
   return { send, on, evaluate, takeErrors, close: () => socket.close() };
 };
