@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { openScene } from '../support/openScene';
+import { pressReady } from '../support/pressReady';
 import { test } from '../support/test';
 
 const COMMENT = 'Name the account in the assertion message.';
@@ -161,7 +162,7 @@ test('take an applied fix back from its line', async ({ page }) => {
   const line = page.getByRole('article', { name: /^Comment from You, applied/ });
   await line.scrollIntoViewIfNeeded();
   await expect(line).toContainText('Applied, not committed');
-  await line.getByRole('button', { name: 'Undo' }).click();
+  await pressReady({ control: line.getByRole('button', { name: 'Undo' }) });
 
   const comment = page.getByRole('article', { name: 'Comment from You', exact: true });
   await expect(comment.getByRole('button', { name: 'Apply' })).toBeVisible();

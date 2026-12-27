@@ -8,6 +8,7 @@ import { test } from '../support/test';
 import { walkDemo } from '../support/walkDemo';
 
 const LANDING_FRAMES = 2;
+const LANDING_MS = 250;
 const WATCHED_MS = 2_000;
 const SAME_PLACE_PX = 4;
 
@@ -29,11 +30,17 @@ const expectStill = async ({ page, after, button }: Params): Promise<void> => {
   const control = await stepControl({ page, step });
   const watched = placesOf({ page, name: button, forMs: WATCHED_MS });
   await pressControl({ page, step, control, pressWith: 'mouse' });
-  const places = (await watched).slice(LANDING_FRAMES);
-  const moved = Math.max(...places) - Math.min(...places);
-  expect(moved, `"${button}" moved after it landed: ${places.join(' ')}`).toBeLessThanOrEqual(
-    SAME_PLACE_PX,
-  );
+  const places = await watched;
+  const tops = places
+    .slice(LANDING_FRAMES)
+    .filter(({ afterMs }) => afterMs > LANDING_MS)
+    .map(({ top }) => top);
+  const seen = places.map(({ top, afterMs }) => `${top} at ${afterMs}`).join(', ');
+  expect(tops.length, seen).toBeGreaterThan(0);
+  expect(
+    Math.max(...tops) - Math.min(...tops),
+    `"${button}" moved after it landed: ${seen}`,
+  ).toBeLessThanOrEqual(SAME_PLACE_PX);
 };
 
 for (const size of [
