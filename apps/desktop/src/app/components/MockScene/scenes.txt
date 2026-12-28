@@ -244,9 +244,9 @@ browser-pane-loading-dark
 browser-pane-more
 browser-pane-more-dark
 browser-pane-passkey
-browser-pane-passkey-dark
 browser-pane-passkey-choose
 browser-pane-passkey-choose-dark
+browser-pane-passkey-dark
 browser-pane-passkey-missing
 browser-pane-passkey-missing-dark
 browser-pane-passkey-offer
