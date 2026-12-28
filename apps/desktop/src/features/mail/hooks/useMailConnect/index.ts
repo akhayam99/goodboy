@@ -2,11 +2,12 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useEffect, useRef, useState } from 'react';
 import { announce } from '../../../../shared/lib/announcer';
 import { useAppStore } from '../../../../store';
+import { isMailRefused } from '../../../../store/slices/mail/isMailRefused';
 import type { MailConnectDraft } from '../../../../store/slices/mail/state';
 import { mailAddressOf } from '../../connect/mailAddressOf';
 import type { MailboxKind } from '../../connect/mailboxKind';
 import { MAILBOXES } from '../../connect/mailboxes';
-import { mailConnectFailureOf, type MailConnectFailure } from '../../connect/mailConnectFailureOf';
+import { mailConnectFailureOf } from '../../connect/mailConnectFailureOf';
 import { mailPasswordShapeOf } from '../../connect/mailPasswordShapeOf';
 
 type Params = {
@@ -23,17 +24,25 @@ const SETTLE_MS = 400;
 const LAST_PORT = 65_535;
 
 const EMPTY: MailConnectDraft = {
+  picked: null,
   mailbox: null,
   address: '',
   host: '',
   port: PORT,
   step: 'address',
+  failure: null,
 };
 
 export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
   const draft = useAppStore((state) => state.mailConnects[workspaceId]) ?? EMPTY;
-  const accounts = useAppStore((state) => state.mailAccounts);
-  const [failure, setFailure] = useState<MailConnectFailure | null>(null);
+  const isConnected = useAppStore((state) =>
+    (state.mailAccounts ?? []).some(
+      ({ id, source, address }) =>
+        source === 'imap' &&
+        address.toLowerCase() === draft.address.trim().toLowerCase() &&
+        !isMailRefused({ inboxes: state.mailInboxes, accountId: id }),
+    ),
+  );
   const [isTrying, setIsTrying] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
   const [hasPassword, setHasPassword] = useState(false);
@@ -42,14 +51,8 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
   const timer = useRef<number | null>(null);
   const isBusy = useRef(false);
 
-  const { mailbox } = draft;
-  const picked = mailbox ?? 'other';
-  const read = mailAddressOf({ address: draft.address, picked });
-  const isConnected = (accounts ?? []).some(
-    (account) =>
-      account.source === 'imap' &&
-      account.address.toLowerCase() === draft.address.trim().toLowerCase(),
-  );
+  const { mailbox, failure } = draft;
+  const read = mailAddressOf({ address: draft.address, picked: draft.picked ?? 'other' });
   const port = Number(draft.port);
   const isServerWhole =
     draft.host.trim().includes('.') && Number.isInteger(port) && port > 0 && port <= LAST_PORT;
@@ -88,7 +91,7 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
     const host = mailbox === 'other' ? draft.host.trim() : MAILBOXES[mailbox].host;
     isBusy.current = true;
     tried.current = password;
-    setFailure(null);
+    change({ next: { failure: null } });
     setIsTrying(true);
     const outcome = await useAppStore.getState().connectMailAccount({
       workspaceId,
@@ -108,13 +111,14 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
       return;
     }
     const held = useAppStore.getState().mailConnects[workspaceId];
-    if (held?.address !== draft.address || held.mailbox !== mailbox) {
+    const isSame =
+      held?.address === draft.address && held.mailbox === mailbox && held.host === draft.host;
+    if (!isSame) {
       return;
     }
     const isWork = read.kind === 'ready' && read.isWork;
     const next = mailConnectFailureOf({ outcome, mailbox, host, isWork });
-    setFailure(next);
-    change({ next: { step: next.step } });
+    change({ next: { step: next.step, failure: next } });
   };
 
   const type = ({ value }: TypeParams): void => {
@@ -123,7 +127,7 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
     }
     stopWaiting();
     typed.current = value;
-    const shape = mailPasswordShapeOf({ mailbox: picked, typed: value });
+    const shape = mailPasswordShapeOf({ mailbox: mailbox ?? 'other', typed: value });
     setHint(shape.hint);
     setHasPassword(shape.password !== '');
     if (shape.isWhole && shape.password !== tried.current) {
@@ -145,19 +149,27 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
     connect,
     pick: ({ mailbox: next }: PickParams): void => {
       dropPassword();
-      setFailure(null);
-      change({ next: { mailbox: next, step: 'address', host: '', port: PORT } });
+      change({
+        next: {
+          picked: next,
+          mailbox: next,
+          step: 'address',
+          host: '',
+          port: PORT,
+          failure: null,
+        },
+      });
     },
     typeAddress: ({ value }: TypeParams): void => {
       dropPassword();
-      setFailure(null);
-      change({ next: { address: value, host: '', port: PORT } });
+      change({
+        next: { mailbox: draft.picked, address: value, host: '', port: PORT, failure: null },
+      });
     },
     settleAddress: (): void => {
       if (read.kind !== 'ready' || isConnected) {
         return;
       }
-      setFailure(null);
       const isOther = read.mailbox === 'other';
       const next = isOther ? 'server' : 'make';
       change({
@@ -165,27 +177,24 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
           mailbox: read.mailbox,
           host: isOther && draft.host === '' ? `imap.${read.domain}` : draft.host,
           step: hasPassword ? 'password' : next,
+          failure: null,
         },
       });
     },
     typeHost: ({ value }: TypeParams): void => {
-      setFailure(null);
-      change({ next: { host: value } });
+      change({ next: { host: value, failure: null } });
     },
     typePort: ({ value }: TypeParams): void => {
-      setFailure(null);
-      change({ next: { port: value } });
+      change({ next: { port: value, failure: null } });
     },
     settleServer: (): void => {
       if (isServerWhole) {
-        setFailure(null);
-        change({ next: { step: 'password' } });
+        change({ next: { step: 'password', failure: null } });
       }
     },
     goTo: ({ step }: Pick<MailConnectDraft, 'step'>): void => {
       stopWaiting();
-      setFailure(null);
-      change({ next: { step } });
+      change({ next: { step, failure: null } });
     },
   };
 };

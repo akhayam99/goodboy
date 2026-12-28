@@ -41,6 +41,12 @@ export const MAILBOXES: Readonly<Record<Exclude<MailboxKind, 'other'>, KnownMail
         page: null,
         isMacWay: true,
       },
+      {
+        title: 'It signs in with security keys only, or has Advanced Protection',
+        help: 'Google makes no app password for it.',
+        page: null,
+        isMacWay: true,
+      },
     ],
   },
   icloud: {

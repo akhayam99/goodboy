@@ -8,6 +8,12 @@ use super::wire::{MailAccount, MailConnectRequest, MailSource};
 use crate::util::now_ms;
 
 const INBOX: &[u8] = b"INBOX";
+const SHORT_NAME_HOST: &str = "imap.mail.me.com";
+
+fn short_name_of<'a>(host: &str, address: &'a str) -> Option<&'a str> {
+    let (name, _) = address.split_once('@')?;
+    (host == SHORT_NAME_HOST).then_some(name)
+}
 
 pub(crate) async fn connect_with(
     request: MailConnectRequest,
@@ -18,15 +24,24 @@ pub(crate) async fn connect_with(
     if request.password.is_empty() {
         return Err(MailError::Refused("type the mail password".to_string()));
     }
-    timeout(deps.limits.account, async {
-        let mut session = sign_in(deps, &endpoint, &address, &request.password).await?;
-        session.examine(INBOX).await.map(|_| ())
+    let user = timeout(deps.limits.account, async {
+        let whole = sign_in(deps, &endpoint, &address, &request.password).await;
+        let (mut session, user) = match (whole, short_name_of(&endpoint.host, &address)) {
+            (Err(MailError::SignInRefused(_)), Some(name)) => {
+                let session = sign_in(deps, &endpoint, name, &request.password).await?;
+                (session, Some(name.to_string()))
+            }
+            (whole, _) => (whole?, None),
+        };
+        session.examine(INBOX).await?;
+        Ok::<_, MailError>(user)
     })
     .await
     .map_err(|_| MailError::Timeout(endpoint.host.clone()))??;
     let id = new_account_id();
     let secret = Secret {
         address: address.clone(),
+        user,
         host: endpoint.host.clone(),
         port: endpoint.port,
         password: request.password,

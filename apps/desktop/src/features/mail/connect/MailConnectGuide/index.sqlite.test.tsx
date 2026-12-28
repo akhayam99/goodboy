@@ -251,6 +251,7 @@ describe('connecting a mailbox step by step', () => {
     screen.getByText('2-Step Verification is off');
     screen.getByRole('button', { name: 'Open Google security' });
     screen.getByText("It's a work or school account");
+    screen.getByText('It signs in with security keys only, or has Advanced Protection');
   });
 
   it('proposes the server of another mailbox and comes back to it when it is wrong', async () => {
@@ -282,6 +283,74 @@ describe('connecting a mailbox step by step', () => {
       port: 1993,
       password: 'two words',
     });
+  });
+
+  it('goes back to what was picked when the address changes', async () => {
+    guide();
+    press({ name: 'Other' });
+    type({ label: 'Address', value: 'robin@gmail.com' });
+    press({ name: 'Continue' });
+    screen.getByRole('button', { name: 'Open Google app passwords' });
+
+    press({ name: 'Change address' });
+    type({ label: 'Address', value: 'robin@acme.example' });
+    expect(
+      screen.queryByText('For a work or school account, your organization decides.'),
+    ).toBeNull();
+    press({ name: 'Continue' });
+    press({ name: 'Continue' });
+    type({ label: 'Password', value: PASSWORD });
+    press({ name: 'Connect mailbox' });
+    await settle();
+
+    expect(requests.map(({ host }) => host)).toEqual(['imap.acme.example']);
+  });
+
+  it('says on the server step that the name of the server is wrong', async () => {
+    refuse({ kind: 'refused' });
+    guide();
+    press({ name: 'Other' });
+    type({ label: 'Address', value: 'robin@acme.example' });
+    press({ name: 'Continue' });
+    type({ label: 'Server', value: 'imap.acme.example:993' });
+    press({ name: 'Continue' });
+    type({ label: 'Password', value: 'two words' });
+    press({ name: 'Connect mailbox' });
+    await settle();
+
+    screen.getByText("This isn't the name of a server");
+    expect(screen.getByLabelText<HTMLInputElement>('Server').value).toBe('imap.acme.example:993');
+  });
+
+  it('still says why it was refused after it was left, and never the password', async () => {
+    let answer: () => void = () => undefined;
+    stub({
+      answer: () =>
+        new Promise((_resolve, reject) => {
+          answer = () => reject({ kind: 'sign_in_refused', message: PASSWORD });
+        }),
+    });
+    const view = guide();
+    toPassword();
+    type({ label: 'App password', value: SPACED });
+    await settle();
+    view.unmount();
+    answer();
+    await settle();
+    guide();
+
+    screen.getByText('Google refused this password');
+    expect(field().value).toBe('');
+    expect(JSON.stringify(useAppStore.getState().mailConnects)).not.toContain('abcd');
+  });
+
+  it('puts the focus on the first mailbox after Change mailbox', () => {
+    guide();
+    expect(document.activeElement).toBe(document.body);
+    press({ name: 'Gmail' });
+    press({ name: 'Change mailbox' });
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Gmail' }));
   });
 
   it('keeps the step when it is left, and never the password', () => {

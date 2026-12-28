@@ -485,6 +485,7 @@ export const NON_SESSION_STATE_KEYS = [
   'mailWelcomes',
   'mailConnects',
   'mailConnected',
+  'mailMoves',
   'mailInboxes',
   'mailMarks',
   'mailHides',

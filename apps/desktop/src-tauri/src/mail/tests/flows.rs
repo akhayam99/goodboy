@@ -115,6 +115,46 @@ async fn a_refusal_names_what_is_off_and_never_repeats_the_server() {
 }
 
 #[tokio::test]
+async fn icloud_takes_the_name_before_the_at_when_it_refuses_the_whole_address() {
+    let server = FakeServer::start(Script {
+        user: "ana",
+        ..mailbox()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let mut request = connect_request();
+    request.host = "imap.mail.me.com".to_string();
+    let account = connect_with(request, &deps).await.unwrap();
+    assert_eq!(account.address, ADDRESS);
+    assert_eq!(
+        server.commands(),
+        vec![
+            "CAPABILITY",
+            "LOGIN ? ?",
+            "CAPABILITY",
+            "LOGIN ? ?",
+            "EXAMINE ?"
+        ]
+    );
+    let list = listed(&account, &deps).await;
+    assert!(list.failed_accounts.is_empty());
+    assert_eq!(list.items.len(), 3);
+}
+
+#[tokio::test]
+async fn another_server_never_gets_the_password_a_second_time() {
+    let server = FakeServer::start(Script {
+        user: "ana",
+        ..Script::default()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let error = connect_with(connect_request(), &deps).await.unwrap_err();
+    assert_eq!(error.kind(), "sign_in_refused");
+    assert_eq!(server.commands(), vec!["CAPABILITY", "LOGIN ? ?"]);
+}
+
+#[tokio::test]
 async fn a_password_with_a_line_break_never_reaches_the_server() {
     let server = FakeServer::start(Script::default()).await;
     let (deps, vault) = server.deps();

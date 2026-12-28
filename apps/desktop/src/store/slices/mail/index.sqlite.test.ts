@@ -51,6 +51,12 @@ const HOME: MailAccount = {
   createdAt: 20,
 };
 
+const REFUSED_WORK = {
+  accountId: WORK.id,
+  kind: 'sign_in_refused',
+  message: 'Sign in was refused',
+} as const;
+
 const SECRET_MAIL = (): MailMessage =>
   mailMessageOf({
     uid: 1,
@@ -60,6 +66,8 @@ const SECRET_MAIL = (): MailMessage =>
     text: 'Can you tell me if the fix lands by Friday?',
     hoursAgo: (MAIL_NOW - Date.now()) / 3_600_000,
   });
+
+type Accounts = ReadonlyArray<MailAccount>;
 
 type ListedParams = {
   readonly items?: ReadonlyArray<MailMessage>;
@@ -232,6 +240,41 @@ describe('connecting a mailbox this Mac already reads', () => {
     expect(useAppStore.getState().mailAccounts).toEqual([WORK]);
   });
 
+  it('does not call the list whole before the first direct read', async () => {
+    stubMail({ handlers: { mail_list: listed() } });
+    await useAppStore.getState().loadMail({ workspaceId: northwind, canOpenMail: true });
+    expect(useAppStore.getState().mailInboxes[northwind]?.list?.isPartial).toBe(false);
+
+    await connect();
+
+    expect(useAppStore.getState().mailInboxes[northwind]?.list?.isPartial).toBe(true);
+  });
+
+  it('reads directly at once while Mail still hangs, and drops its late answer', async () => {
+    const late: Array<(list: MailList) => void> = [];
+    stubMail({
+      handlers: {
+        mail_list: ({ request }: { readonly request: { readonly accounts: Accounts } }) =>
+          request.accounts[0]?.source === 'mac'
+            ? new Promise<MailList>((resolve) => late.push(resolve))
+            : listed({ items: [SECRET_MAIL()] }),
+      },
+    });
+    const read = () =>
+      useAppStore.getState().loadMail({ workspaceId: northwind, canOpenMail: true });
+    const hanging = read();
+    await vi.waitFor(() => expect(late).toHaveLength(1));
+    await connect();
+
+    await read();
+    const items = () => useAppStore.getState().mailInboxes[northwind]?.list?.items;
+    expect(items()).toHaveLength(1);
+
+    late[0]?.(listed());
+    await hanging;
+    expect(items()).toHaveLength(1);
+  });
+
   it('keeps the account of the Mac and forgets the password when the save fails', async () => {
     const before = useAppStore.getState().mailAccounts;
     commands.length = 0;
@@ -242,6 +285,69 @@ describe('connecting a mailbox this Mac already reads', () => {
     expect(commands).toEqual(['mail_connect', 'mail_forget']);
     expect(useAppStore.getState().mailAccounts).toEqual(before);
     expect(await rowsOf({ sql: 'SELECT source FROM mail_accounts' })).toEqual([{ source: 'mac' }]);
+  });
+});
+
+describe('connecting again a mailbox whose password was refused', () => {
+  const AGAIN: MailAccount = {
+    ...WORK,
+    id: brandId<MailAccountId>({ value: 'box-again' }),
+    createdAt: 30,
+  };
+  const forgotten: Array<unknown> = [];
+
+  beforeEach(async () => {
+    forgotten.length = 0;
+    await connect();
+    await connect({ workspaceId: harborline, account: HOME });
+    await useAppStore
+      .getState()
+      .showMailAccount({ workspaceId: northwind, accountId: WORK.id, isShown: true });
+    stubMail({
+      handlers: {
+        mail_connect: AGAIN,
+        mail_list: { ...listed(), failedAccounts: [REFUSED_WORK] },
+        mail_forget: ({ accountId }: { readonly accountId: string }) => {
+          forgotten.push(accountId);
+        },
+      },
+    });
+    await load();
+  });
+
+  it('keeps it in every workspace and forgets the old password', async () => {
+    expect(await connect()).toEqual({ isOk: true, account: AGAIN });
+
+    const state = useAppStore.getState();
+    expect(state.mailAccounts).toEqual([HOME, AGAIN]);
+    expect(
+      state.mailWorkspaceAccounts
+        .filter(({ accountId }) => accountId === AGAIN.id)
+        .map(({ workspaceId }) => workspaceId)
+        .sort(),
+    ).toEqual([harborline, northwind].sort());
+    expect(state.mailConnected[harborline]).toEqual({ accountId: AGAIN.id, wasOnMac: false });
+    expect(forgotten).toEqual([WORK.id]);
+  });
+
+  it('keeps the old password until the new one works', async () => {
+    stubMail({ handlers: { mail_connect: refusal } });
+    commands.length = 0;
+
+    expect(await connect()).toMatchObject({ isOk: false, kind: 'sign_in_refused' });
+
+    expect(commands).toEqual(['mail_connect']);
+    expect(useAppStore.getState().mailAccounts).toEqual([WORK, HOME]);
+  });
+
+  it('says so when the old password cannot be removed', async () => {
+    stubMail({ handlers: { mail_connect: AGAIN, mail_forget: refusal } });
+
+    expect(await connect()).toMatchObject({ isOk: true });
+
+    expect(useAppStore.getState().notifications.map((entry) => entry.title)).toContain(
+      "Couldn't remove the old password of the mailbox",
+    );
   });
 });
 

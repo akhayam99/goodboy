@@ -31,13 +31,18 @@ export const MailConnectGuide = ({ workspaceId, way, isFlat = false, onConnected
   const { draft, isTrying } = connect;
   const { mailbox, step } = draft;
   const guide = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
   const Icon = CONCEPT_ICONS.mail;
   const access = way === 'reading' || way === 'unread' || way === 'unsupported' ? null : way;
 
   useEffect(() => {
     if (mailbox === null) {
+      if (wasOpen.current) {
+        guide.current?.querySelector('button')?.focus();
+      }
       return;
     }
+    wasOpen.current = true;
     const open = guide.current?.querySelector(OPEN_STEP);
     const target = open?.querySelector('input') ?? open?.querySelector('[data-step-body] button');
     if (target instanceof HTMLElement) {
@@ -47,10 +52,12 @@ export const MailConnectGuide = ({ workspaceId, way, isFlat = false, onConnected
 
   if (mailbox === null) {
     return (
-      <MailboxChoice
-        isBesideMac={access !== null}
-        onPick={({ mailbox: next }) => connect.pick({ mailbox: next })}
-      />
+      <div ref={guide} className="flex min-w-0 flex-col">
+        <MailboxChoice
+          isBesideMac={access !== null}
+          onPick={({ mailbox: next }) => connect.pick({ mailbox: next })}
+        />
+      </div>
     );
   }
 

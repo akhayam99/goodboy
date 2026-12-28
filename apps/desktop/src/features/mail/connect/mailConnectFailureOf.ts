@@ -1,4 +1,4 @@
-import type { MailConnectStep } from '../../../store/slices/mail/state';
+import type { MailConnectFailure } from '../../../store/slices/mail/state';
 import type { MailConnectOutcome } from '../../../store/slices/mail/types';
 import type { MailboxKind } from './mailboxKind';
 import { MAILBOXES } from './mailboxes';
@@ -11,14 +11,6 @@ type Params = {
   readonly host: string;
   readonly isWork: boolean;
 };
-
-export type MailConnectFailure = Readonly<{
-  step: MailConnectStep;
-  title: string;
-  help: string;
-  canRetry: boolean;
-  isMacWay: boolean;
-}>;
 
 export const mailConnectFailureOf = ({
   outcome,
@@ -40,7 +32,7 @@ export const mailConnectFailureOf = ({
     title: `Couldn't reach ${place}`,
     help: isOther
       ? 'Check the name, the port and your connection.'
-      : 'Check your connection. The password is still here.',
+      : 'Check your connection, then retry.',
   };
   const failures: Readonly<Partial<Record<Refused['kind'], MailConnectFailure>>> = {
     sign_in_refused: {
@@ -78,11 +70,18 @@ export const mailConnectFailureOf = ({
     },
     not_saved: { ...onPassword, title: "Couldn't save the mailbox", help: outcome.message },
   };
+  if (isOther && outcome.kind === 'refused') {
+    return {
+      ...onServer,
+      title: "This isn't the name of a server",
+      help: 'Type only the name, like imap.company.com.',
+    };
+  }
   return (
     failures[outcome.kind] ?? {
       ...onPassword,
       title: "Couldn't connect the mailbox",
-      help: 'Nothing was saved, and the password is still here.',
+      help: 'Nothing was saved.',
     }
   );
 };

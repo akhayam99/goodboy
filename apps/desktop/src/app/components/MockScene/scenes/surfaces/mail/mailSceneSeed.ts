@@ -629,7 +629,14 @@ export const installMailScene = ({ variant }: VariantParams): void => {
       draft === undefined
         ? {}
         : {
-            [WORKSPACE_ID]: { address: ACCOUNT.address, host: '', port: '993', ...draft },
+            [WORKSPACE_ID]: {
+              picked: draft.mailbox,
+              address: ACCOUNT.address,
+              host: '',
+              port: '993',
+              failure: null,
+              ...draft,
+            },
           },
     mailConnected: isConnected
       ? { [WORKSPACE_ID]: { accountId: ACCOUNT.id, wasOnMac: variant === 'moved' } }

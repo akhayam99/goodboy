@@ -6,7 +6,10 @@ import { mailFailureOf } from '../../../features/mail/mailFailureOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
-import { mailInboxesKeptOf } from './mailInboxesKeptOf';
+import { abandonMailReads } from './abandonMailReads';
+import { isMailRefused } from './isMailRefused';
+import { mailInboxesUnreadOf } from './mailInboxesUnreadOf';
+import { mailMoveOf } from './mailMoveOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
 import type { ConnectMailAccountParams, MailConnectOutcome } from './types';
@@ -23,14 +26,17 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
       task: async (): Promise<MailConnectOutcome> => {
         const address = request.address.trim();
         let account: MailAccount;
-        let onMac: MailAccount | null;
+        let replaced: MailAccount | null;
         try {
           const known = await listMailAccounts({ db: tauriDatabase });
           const same = known.find((entry) => entry.address.toLowerCase() === address.toLowerCase());
-          if (same?.source === 'imap') {
+          const isKept =
+            same?.source === 'imap' &&
+            !isMailRefused({ inboxes: get().mailInboxes, accountId: same.id });
+          if (isKept) {
             return { isOk: false, kind: 'already_connected', message: ALREADY_CONNECTED };
           }
-          onMac = same ?? null;
+          replaced = same ?? null;
         } catch (error) {
           return { isOk: false, kind: 'not_saved', message: formatError(error) };
         }
@@ -44,20 +50,36 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
           failureTitle: "Couldn't save the mailbox",
           target: { workspaceId },
           step: () =>
-            onMac === null
+            replaced === null
               ? addMailAccount({ db: tauriDatabase, account, workspaceId })
               : replaceMailAccount({
                   db: tauriDatabase,
                   account,
                   workspaceId,
-                  replacedId: onMac.id,
+                  replacedId: replaced.id,
                 }),
           commit: () => {
+            if (replaced === null) {
+              return;
+            }
+            const { id: replacedId, source } = replaced;
+            const workspaceIds = new Set([
+              workspaceId,
+              ...get()
+                .mailWorkspaceAccounts.filter(({ accountId }) => accountId === replacedId)
+                .map((row) => row.workspaceId),
+            ]);
+            abandonMailReads({ workspaceIds });
             set((state) => ({
-              mailInboxes: mailInboxesKeptOf({
+              mailInboxes: mailInboxesUnreadOf({
                 inboxes: state.mailInboxes,
-                isKept: ({ accountId }) => accountId !== onMac?.id,
+                replacedId,
+                workspaceIds,
               }),
+              mailMoves:
+                source === 'mac'
+                  ? [...state.mailMoves, mailMoveOf({ state, replacedId, accountId: account.id })]
+                  : state.mailMoves,
             }));
           },
         });
@@ -75,6 +97,16 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
             message: forgotten.isOk ? NOT_SAVED : PASSWORD_LEFT,
           };
         }
+        if (replaced?.source === 'imap') {
+          const { id: accountId } = replaced;
+          await commitAfterConfirm({
+            get,
+            failureTitle: "Couldn't remove the old password of the mailbox",
+            target: { workspaceId },
+            step: () => mailCommands.forget({ accountId }),
+            commit: () => undefined,
+          });
+        }
         await readMailAccounts({ set, get });
         set((state) => {
           const { [workspaceId]: _finished, ...mailConnects } = state.mailConnects;
@@ -82,7 +114,7 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
             mailConnects,
             mailConnected: {
               ...state.mailConnected,
-              [workspaceId]: { accountId: account.id, wasOnMac: onMac !== null },
+              [workspaceId]: { accountId: account.id, wasOnMac: replaced?.source === 'mac' },
             },
           };
         });

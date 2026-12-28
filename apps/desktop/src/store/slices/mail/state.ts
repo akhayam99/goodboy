@@ -20,12 +20,28 @@ export type MailInbox = Readonly<{
 
 export type MailConnectStep = 'address' | 'server' | 'make' | 'password';
 
+export type MailConnectFailure = Readonly<{
+  step: MailConnectStep;
+  title: string;
+  help: string;
+  canRetry: boolean;
+  isMacWay: boolean;
+}>;
+
 export type MailConnectDraft = Readonly<{
+  picked: MailboxKind | null;
   mailbox: MailboxKind | null;
   address: string;
   host: string;
   port: string;
   step: MailConnectStep;
+  failure: MailConnectFailure | null;
+}>;
+
+export type MailMove = Readonly<{
+  accountId: MailAccountId;
+  marks: ReadonlyArray<MailMark>;
+  times: ReadonlyMap<string, number>;
 }>;
 
 export type MailConnected = Readonly<{
@@ -39,6 +55,7 @@ export type MailState = {
   readonly mailWelcomes: Readonly<Partial<Record<WorkspaceId, ReadonlyArray<MailAccountId>>>>;
   readonly mailConnects: Readonly<Partial<Record<WorkspaceId, MailConnectDraft>>>;
   readonly mailConnected: Readonly<Partial<Record<WorkspaceId, MailConnected>>>;
+  readonly mailMoves: ReadonlyArray<MailMove>;
   readonly mailInboxes: Readonly<Partial<Record<WorkspaceId, MailInbox>>>;
   readonly mailMarks: ReadonlyArray<MailMark>;
   readonly mailHides: ReadonlyArray<MailHide>;
@@ -53,6 +70,7 @@ export const mailInitialState: MailState = {
   mailWelcomes: {},
   mailConnects: {},
   mailConnected: {},
+  mailMoves: [],
   mailInboxes: {},
   mailMarks: [],
   mailHides: [],

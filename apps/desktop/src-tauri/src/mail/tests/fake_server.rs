@@ -66,6 +66,7 @@ fn asks_for(command: &str, uid: u32) -> bool {
 pub(super) struct Script {
     pub capabilities: &'static str,
     pub refusal: &'static str,
+    pub user: &'static str,
     pub boxes: Vec<(&'static str, &'static str)>,
     pub inbox: Vec<FakeMail>,
     pub sent: Vec<FakeMail>,
@@ -81,6 +82,7 @@ impl Default for Script {
         Self {
             capabilities: "IMAP4rev1 IDLE",
             refusal: "done",
+            user: ADDRESS,
             boxes: vec![
                 (INBOX, "\\HasNoChildren"),
                 (SENT, "\\HasNoChildren \\Sent"),
@@ -280,8 +282,8 @@ impl Connection {
                 format!("* CAPABILITY {}\r\n", self.script.capabilities).as_bytes(),
             ),
             "LOGIN" => {
-                if literal(0).as_deref() != Some(ADDRESS) || literal(1).as_deref() != Some(PASSWORD)
-                {
+                let is_known = literal(0).as_deref() == Some(self.script.user);
+                if !is_known || literal(1).as_deref() != Some(PASSWORD) {
                     status = "NO";
                     said = self.script.refusal;
                 }
