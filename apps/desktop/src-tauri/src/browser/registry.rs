@@ -60,8 +60,16 @@ pub(crate) enum PasskeyAsk {
         #[serde(rename = "isWaiting")]
         is_waiting: bool,
     },
+    Unsupported {
+        #[serde(rename = "isWaiting")]
+        is_waiting: bool,
+    },
+    TooSoon,
     Elsewhere,
     Repeated,
+    Touch {
+        site: String,
+    },
     Choose {
         site: String,
         accounts: Vec<PasskeyAccount>,
@@ -869,7 +877,7 @@ impl BrowserRegistry {
         Some(tab.facts.clone())
     }
 
-    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    #[cfg(test)]
     pub(crate) fn set_passkey_ask(&self, id: &str, ask: Option<PasskeyAsk>) -> Option<TabFacts> {
         self.update(id, |facts| facts.passkey_ask = ask)
     }
@@ -884,6 +892,9 @@ impl BrowserRegistry {
             .navigation
             .is_none_or(|navigation| navigation == tab.navigation);
         if !is_same_page || !(change.is_from)(tab.facts.passkey_ask.as_ref()) {
+            return false;
+        }
+        if tab.facts.passkey_ask == change.to {
             return false;
         }
         tab.facts.passkey_ask = change.to;
@@ -1974,6 +1985,29 @@ mod tests {
         assert_eq!(
             serde_json::to_value(repeated).unwrap()["passkeyAsk"],
             json!({ "kind": "repeated" })
+        );
+        let site = "harborline.test".to_string();
+        let touched = registry
+            .set_passkey_ask("a", Some(PasskeyAsk::Touch { site }))
+            .expect("tab exists");
+        assert_eq!(
+            serde_json::to_value(touched).unwrap()["passkeyAsk"],
+            json!({ "kind": "touch", "site": "harborline.test" })
+        );
+        let unsupported = PasskeyAsk::Unsupported { is_waiting: true };
+        let blocked = registry
+            .set_passkey_ask("a", Some(unsupported))
+            .expect("tab exists");
+        assert_eq!(
+            serde_json::to_value(blocked).unwrap()["passkeyAsk"],
+            json!({ "kind": "unsupported", "isWaiting": true })
+        );
+        let soon = registry
+            .set_passkey_ask("a", Some(PasskeyAsk::TooSoon))
+            .expect("tab exists");
+        assert_eq!(
+            serde_json::to_value(soon).unwrap()["passkeyAsk"],
+            json!({ "kind": "tooSoon" })
         );
     }
 

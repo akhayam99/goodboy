@@ -361,6 +361,67 @@ describe('the passkey notice above the tab', () => {
     expect(buttonNamesOf({ notice })).toEqual(['Dismiss']);
   });
 
+  it('says a touch signs in and skips it with one press', async () => {
+    renderPane();
+    await openPage();
+
+    hostShowsPasskeyAsk({ ask: { kind: 'touch', site: 'harborline.dev' } });
+    const notice = await passkeyNotice();
+
+    expect(notice.textContent).toContain(
+      'Use Touch ID or your Mac password to sign in to harborline.dev.',
+    );
+    expect(buttonNamesOf({ notice })).toEqual(['Skip passkey']);
+    fireEvent.click(within(notice).getByRole('button', { name: 'Skip passkey' }));
+    await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
+    expect(callsOf({ command: 'browser_tab_passkey_dismiss' })).toHaveLength(1);
+  });
+
+  it('says a request came too soon and only closes', async () => {
+    renderPane();
+    await openPage();
+
+    hostShowsPasskeyAsk({ ask: { kind: 'tooSoon' } });
+    const notice = await passkeyNotice();
+
+    expect(notice.textContent).toContain(
+      'This site asked for a passkey again too soon. Try again on this page.',
+    );
+    expect(buttonNamesOf({ notice })).toEqual(['Dismiss']);
+  });
+
+  it('takes the same room above the page whatever it says', async () => {
+    renderPane();
+    await openPage();
+    const frames = new Set<string>();
+    const readFrame = async () => {
+      const notice = await passkeyNotice();
+      const pane = document.querySelector('[data-browser-frame]')?.closest('.gap-1');
+      const bar = notice.closest('.\\@container\\/passkey');
+      expect(pane?.contains(bar)).toBe(true);
+      frames.add(`${bar?.parentElement?.className} ${bar?.firstElementChild?.className}`);
+    };
+    const asks: ReadonlyArray<BrowserPasskeyAsk> = [
+      { kind: 'missing', isWaiting: true },
+      { kind: 'touch', site: 'harborline.dev' },
+      TWO_ACCOUNTS,
+      SAME_NAMES,
+      { kind: 'repeated' },
+      { kind: 'tooSoon' },
+      { kind: 'missing', isWaiting: false },
+      { kind: 'unsupported', isWaiting: true },
+      { kind: 'elsewhere' },
+    ];
+    for (const ask of asks) {
+      hostShowsPasskeyAsk({ ask });
+      await readFrame();
+    }
+
+    expect([...frames]).toHaveLength(1);
+    expect([...frames][0]).toMatch(/(^| )h-34( |$)/);
+    expect([...frames][0]).toContain('@md/passkey:h-22');
+  });
+
   it('keeps the bar and says why when the host refuses to skip the passkey', async () => {
     stubHost({ dismiss: () => Promise.reject({ kind: 'refused', message: 'other-window' }) });
     renderPane();
@@ -397,7 +458,11 @@ describe('the passkey notice above the tab', () => {
     const notice = await passkeyNotice();
 
     expect(notice.textContent).toContain('Choose the account to sign in to harborline.dev.');
-    within(notice).getByRole('button', { name: 'dana@harborline.dev' });
+    expect(buttonNamesOf({ notice })).toEqual([
+      'Dismiss',
+      'dana@harborline.dev',
+      'mara@harborline.dev',
+    ]);
     expect(within(notice).queryByRole('button', { name: OUTSIDE })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(within(notice).getByRole('button', { name: 'mara@harborline.dev' }));

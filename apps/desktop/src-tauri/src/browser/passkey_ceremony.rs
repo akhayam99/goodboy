@@ -48,6 +48,7 @@ pub(crate) trait AskHost {
     fn may_sign(&self) -> bool;
     fn may_answer(&self) -> bool;
     fn choose(&self, site: &str, accounts: &[PasskeyAccount]) -> Option<String>;
+    fn waits_for_touch(&self, site: &str);
     fn missed(&self, notice: Notice);
 }
 
@@ -419,6 +420,7 @@ impl PasskeyCeremony<'_> {
         let client = client_data(Ceremony::Get, &challenge, &frame.origin());
         let auth_data = asserted_auth_data(&site);
         let reason = format!("sign in to {site}");
+        self.host.waits_for_touch(&site);
         let signature = self.touch(&passkey.key, &signed_bytes(&auth_data, &client), &reason)?;
         Ok(Asserted {
             credential_id: passkey.credential_id,
@@ -519,6 +521,7 @@ pub(crate) mod test_support {
         pub(crate) choice: Option<String>,
         pub(crate) offered: Mutex<Vec<PasskeyAccount>>,
         pub(crate) missed: Mutex<Vec<Notice>>,
+        pub(crate) touched: Mutex<Vec<String>>,
     }
 
     impl Default for OpenHost {
@@ -529,6 +532,7 @@ pub(crate) mod test_support {
                 choice: None,
                 offered: Mutex::new(Vec::new()),
                 missed: Mutex::new(Vec::new()),
+                touched: Mutex::new(Vec::new()),
             }
         }
     }
@@ -545,6 +549,10 @@ pub(crate) mod test_support {
         fn choose(&self, _site: &str, accounts: &[PasskeyAccount]) -> Option<String> {
             *lock_or_recover(&self.offered) = accounts.to_vec();
             self.choice.clone()
+        }
+
+        fn waits_for_touch(&self, site: &str) {
+            lock_or_recover(&self.touched).push(site.to_string());
         }
 
         fn missed(&self, notice: Notice) {
@@ -837,6 +845,7 @@ mod tests {
         );
         assert_eq!(auth_data[32], 0x05);
         assert_eq!(&auth_data[33..], [0, 0, 0, 0]);
+        assert_eq!(*lock(&bench.host.touched), ["harborline.test"]);
         assert_eq!(asserted.credential_id, b64(&registered.credential_id));
         assert_eq!(asserted.user_handle, b64(b"dana"));
         let signature = un_b64(&asserted.signature).unwrap();

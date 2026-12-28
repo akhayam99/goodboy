@@ -9,7 +9,7 @@ type Hook = Box<dyn FnOnce() + Send>;
 struct EndState {
     is_ended: bool,
     is_resumed: bool,
-    is_left: bool,
+    is_skipped: bool,
     choice: Option<String>,
     hook: Option<Hook>,
 }
@@ -36,19 +36,19 @@ impl AskEnd {
         }
     }
 
-    pub(crate) fn leave(&self) {
+    pub(crate) fn skip(&self) {
         {
             let mut state = lock_or_recover(&self.state);
             if state.is_ended {
                 return;
             }
-            state.is_left = true;
+            state.is_skipped = true;
         }
         self.end();
     }
 
-    pub(crate) fn is_left(&self) -> bool {
-        lock_or_recover(&self.state).is_left
+    pub(crate) fn is_skipped(&self) -> bool {
+        lock_or_recover(&self.state).is_skipped
     }
 
     pub(crate) fn is_ended(&self) -> bool {
@@ -104,6 +104,13 @@ impl AskEnd {
         state.choice.take()
     }
 
+    pub(crate) fn wait_until_ended(&self) {
+        let mut state = lock_or_recover(&self.state);
+        while !state.is_ended {
+            state = self.wait(state);
+        }
+    }
+
     pub(crate) fn wait_end(&self, limit: Duration) -> bool {
         let state = lock_or_recover(&self.state);
         let (state, _) = self
@@ -141,16 +148,16 @@ mod tests {
     }
 
     #[test]
-    fn only_an_ask_its_page_left_first_is_marked_as_left() {
-        let left = AskEnd::default();
-        left.leave();
-        left.end();
-        assert!(left.is_ended());
-        assert!(left.is_left());
+    fn only_an_ask_the_person_skipped_first_is_marked_as_skipped() {
+        let skipped = AskEnd::default();
+        skipped.skip();
+        skipped.end();
+        assert!(skipped.is_ended());
+        assert!(skipped.is_skipped());
         let ended = AskEnd::default();
         ended.end();
-        ended.leave();
-        assert!(!ended.is_left());
+        ended.skip();
+        assert!(!ended.is_skipped());
     }
 
     #[test]

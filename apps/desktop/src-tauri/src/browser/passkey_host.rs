@@ -81,62 +81,37 @@ impl<R: Runtime> TabHost<'_, R> {
     }
 
     fn show_ask(&self, ask: Option<PasskeyAsk>) {
-        let shown = self
-            .app
-            .state::<BrowserRegistry>()
-            .set_passkey_ask(self.tab_id, ask);
-        if let Some(facts) = shown {
-            lifecycle::announce(self.app, &facts);
-        }
-    }
-
-    fn show_miss(&self, notice: Notice) {
-        if notice == Notice::Blocked {
-            show_notice(self.app, self.tab_id, notice);
-            return;
-        }
         change_ask(
             self.app,
             self.tab_id,
             AskChange {
                 navigation: self.navigation,
                 is_from: |_| true,
-                to: Some(PasskeyAsk::Missing { is_waiting: true }),
+                to: ask,
             },
         );
-        if !is_offer_sign_in(self.frame) {
+    }
+
+    fn owe_after_a_skip(&self) {
+        if !self.end.is_skipped() || !is_offer_sign_in(self.frame) {
             return;
         }
         let profile = self.app.state::<BrowserRegistry>().profile_of(self.tab_id);
         if let Some(profile) = profile {
-            self.desk.owe_offer(profile);
+            self.desk.owe_offer(profile, Instant::now());
         }
     }
 
-    fn settle_miss(&self) {
-        change_ask(
-            self.app,
-            self.tab_id,
-            AskChange {
-                navigation: self.navigation,
-                is_from: |ask| ask == Some(&PasskeyAsk::Missing { is_waiting: true }),
-                to: Some(PasskeyAsk::Missing { is_waiting: false }),
-            },
-        );
-    }
-
     fn waits_after_a_miss(&self, notice: Notice) -> bool {
-        self.show_miss(notice);
+        self.show_ask(Some(miss_of(notice, true)));
         let is_asked_again = self.end.wait_resume();
-        self.settle_miss();
+        self.owe_after_a_skip();
         is_asked_again
     }
 
     fn waits_for_the_person(&self) -> bool {
         self.show_ask(Some(PasskeyAsk::Repeated));
-        let is_asked_again = self.end.wait_resume();
-        self.show_ask(None);
-        is_asked_again
+        self.end.wait_resume()
     }
 }
 
@@ -154,16 +129,20 @@ impl<R: Runtime> AskHost for TabHost<'_, R> {
             site: site.to_string(),
             accounts: accounts.to_vec(),
         }));
-        let choice = self.end.wait_choice();
-        self.show_ask(None);
-        choice
+        self.end.wait_choice()
+    }
+
+    fn waits_for_touch(&self, site: &str) {
+        self.show_ask(Some(PasskeyAsk::Touch {
+            site: site.to_string(),
+        }));
     }
 
     fn missed(&self, notice: Notice) {
         self.desk.hold_miss(self.end);
-        self.show_miss(notice);
+        self.show_ask(Some(miss_of(notice, true)));
         self.end.wait_end(self.desk.miss_hold());
-        self.settle_miss();
+        self.owe_after_a_skip();
     }
 }
 
@@ -198,24 +177,24 @@ fn change_ask<R: Runtime>(app: &AppHandle<R>, tab_id: &str, change: AskChange) {
     }
 }
 
-fn show_notice<R: Runtime>(app: &AppHandle<R>, tab_id: &str, notice: Notice) {
-    let registry = app.state::<BrowserRegistry>();
-    let shown = match notice {
-        Notice::Blocked => registry.mark_passkey_blocked(tab_id),
-        Notice::Missing => {
-            registry.set_passkey_ask(tab_id, Some(PasskeyAsk::Missing { is_waiting: false }))
-        }
-    };
+fn show_blocked<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    let shown = app.state::<BrowserRegistry>().mark_passkey_blocked(tab_id);
     if let Some(facts) = shown {
         lifecycle::announce(app, &facts);
     }
 }
 
+fn miss_of(notice: Notice, is_waiting: bool) -> PasskeyAsk {
+    match notice {
+        Notice::Blocked => PasskeyAsk::Unsupported { is_waiting },
+        Notice::Missing => PasskeyAsk::Missing { is_waiting },
+    }
+}
+
 enum After {
     Nothing,
-    SayMissing(Notice),
-    SayElsewhere,
-    Fade(Entry),
+    SayRefused(PasskeyAsk),
+    SayElsewhere(Arc<AskEnd>),
 }
 
 struct Ran {
@@ -238,44 +217,54 @@ struct Answered<'a> {
     navigation: Option<u64>,
 }
 
+fn is_refusal(ask: Option<&PasskeyAsk>) -> bool {
+    matches!(
+        ask,
+        Some(
+            PasskeyAsk::TooSoon
+                | PasskeyAsk::Unsupported { is_waiting: false }
+                | PasskeyAsk::Missing { is_waiting: false }
+        )
+    )
+}
+
 fn say_after<R: Runtime>(app: &AppHandle<R>, answered: Answered<'_>, after: After) {
     let Answered {
         desk,
         tab_id,
         navigation,
     } = answered;
-    let say = |ask: PasskeyAsk| {
+    let change = |is_from: fn(Option<&PasskeyAsk>) -> bool, to: Option<PasskeyAsk>| {
         change_ask(
             app,
             tab_id,
             AskChange {
                 navigation,
-                is_from: |shown| shown.is_none(),
-                to: Some(ask),
+                is_from,
+                to,
             },
         );
     };
     match after {
         After::Nothing => {}
-        After::SayMissing(Notice::Blocked) => show_notice(app, tab_id, Notice::Blocked),
-        After::SayMissing(Notice::Missing) => say(PasskeyAsk::Missing { is_waiting: false }),
-        After::SayElsewhere => say(PasskeyAsk::Elsewhere),
-        After::Fade(entry) => {
-            std::thread::sleep(desk.quiet());
-            if !desk.is_last_ask(tab_id, &entry) {
-                return;
-            }
-            change_ask(
-                app,
-                tab_id,
-                AskChange {
-                    navigation,
-                    is_from: |shown| shown == Some(&PasskeyAsk::Missing { is_waiting: false }),
-                    to: None,
-                },
-            );
+        After::SayRefused(ask) => {
+            change(|shown| shown.is_none(), Some(ask));
+            std::thread::sleep(desk.refusal_shown());
+            change(is_refusal, None);
+        }
+        After::SayElsewhere(other) => {
+            change(|shown| shown.is_none(), Some(PasskeyAsk::Elsewhere));
+            other.wait_until_ended();
+            change(|shown| shown == Some(&PasskeyAsk::Elsewhere), None);
         }
     }
+}
+
+fn refusal_of(entry: &Entry, message: &PageMessage) -> PasskeyAsk {
+    entry
+        .missed
+        .filter(|_| message.kind == GET)
+        .map_or(PasskeyAsk::TooSoon, |notice| miss_of(notice, false))
 }
 
 fn refused_repeat<R: Runtime>(
@@ -307,7 +296,10 @@ fn asked<R: Runtime>(
     }
     let ceremony = host.desk.ceremony(host.end, host);
     match message.kind.as_str() {
-        CREATE => ceremony.create(frame, &message.options),
+        CREATE => {
+            host.show_ask(None);
+            ceremony.create(frame, &message.options)
+        }
         _ => ceremony.get(frame, &message.options),
     }
 }
@@ -328,19 +320,20 @@ fn run<R: Runtime>(
     }
     let entry = desk.enter(tab_id, frame, Instant::now());
     if entry.gate == Gate::TooSoon {
-        let missed = entry.missed.filter(|_| message.kind == GET);
         return Ran {
             outcome: Outcome::refused(PageError::NotAllowed, "too-soon"),
-            after: missed.map_or(After::Nothing, After::SayMissing),
+            after: match desk.is_first_refusal(tab_id, &entry) {
+                true => After::SayRefused(refusal_of(&entry, message)),
+                false => After::Nothing,
+            },
         };
     }
     let Some(end) = desk.begin(tab_id, message.ask) else {
         return Ran {
             outcome: Outcome::refused(PageError::NotAllowed, "busy"),
-            after: match desk.is_busy_elsewhere(tab_id) {
-                true => After::SayElsewhere,
-                false => After::Nothing,
-            },
+            after: desk
+                .first_busy_elsewhere(tab_id)
+                .map_or(After::Nothing, After::SayElsewhere),
         };
     };
     let limit = desk.limit_of(&message.options);
@@ -363,30 +356,23 @@ fn run<R: Runtime>(
         navigation,
     };
     let outcome = asked(&host, &entry, message, frame);
+    host.show_ask(None);
     if outcome.is_success() {
         desk.succeeded(tab_id, &entry);
     }
     if outcome.is_success() && is_offer_site(frame) {
         forget_offers(app, desk);
     }
-    if outcome.has_waited {
+    let was_ended = end.is_ended();
+    if outcome.has_waited || (was_ended && !outcome.is_success()) {
         desk.unanswered(tab_id, &entry, Instant::now());
     }
     if let Some(notice) = outcome.missed {
         desk.remember_miss(tab_id, &entry, notice);
     }
-    let was_ended = end.is_ended();
-    let is_left_miss = end.is_left() && outcome.missed == Some(Notice::Missing);
     desk.finish(&end);
-    let after = match is_left_miss {
-        true => After::Fade(entry),
-        false => After::Nothing,
-    };
     let notice = outcome.notice.filter(|_| !was_ended);
-    Ran {
-        outcome: Outcome { notice, ..outcome },
-        after,
-    }
+    Ran::of(Outcome { notice, ..outcome })
 }
 
 fn forget_offers<R: Runtime>(app: &AppHandle<R>, desk: &PasskeyDesk) {
@@ -411,7 +397,7 @@ pub(crate) fn landed<R: Runtime>(app: &AppHandle<R>, tab_id: &str, url: &str) {
         .is_some_and(|facts| facts.opener_id.is_none());
     let is_owed = registry
         .profile_of(tab_id)
-        .is_some_and(|profile| desk.owes_offer(&profile));
+        .is_some_and(|profile| desk.owes_offer(&profile, Instant::now()));
     if landing != Landing::SignedIn || !is_own_tab || !is_owed {
         return;
     }
@@ -431,7 +417,7 @@ fn answer<R: Runtime>(
     let is_ceremony = message.kind == CREATE || message.kind == GET;
     let Some(desk) = app.try_state::<PasskeyDesk>() else {
         if is_ceremony {
-            show_notice(app, tab_id, Notice::Blocked);
+            show_blocked(app, tab_id);
         }
         return;
     };
@@ -443,8 +429,8 @@ fn answer<R: Runtime>(
         return;
     }
     let Ran { outcome, after } = run(app, &desk, tab_id, message, frame, navigation);
-    if let Some(notice) = outcome.notice {
-        show_notice(app, tab_id, notice);
+    if outcome.notice.is_some() {
+        show_blocked(app, tab_id);
     }
     answer(outcome.answer.json());
     let answered = Answered {
@@ -496,6 +482,12 @@ pub(crate) fn person_navigated<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
 pub(crate) fn ask_again<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
     if let Some(desk) = app.try_state::<PasskeyDesk>() {
         desk.resume(tab_id);
+    }
+}
+
+pub(crate) fn skip<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    if let Some(desk) = app.try_state::<PasskeyDesk>() {
+        desk.skip(tab_id);
     }
 }
 

@@ -12,6 +12,9 @@ export type BrowserPasskeyAccount = {
 
 export type BrowserPasskeyAsk =
   | { readonly kind: 'missing'; readonly isWaiting: boolean }
+  | { readonly kind: 'unsupported'; readonly isWaiting: boolean }
+  | { readonly kind: 'touch'; readonly site: string }
+  | { readonly kind: 'tooSoon' }
   | { readonly kind: 'elsewhere' }
   | { readonly kind: 'repeated' }
   | {

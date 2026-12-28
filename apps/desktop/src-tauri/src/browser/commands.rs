@@ -689,7 +689,7 @@ pub(super) fn dismiss_passkey<R: Runtime>(
 ) -> Result<TabFacts, MessageError> {
     check_owner(caller, tab_id)?;
     let cleared = caller.state::<BrowserRegistry>().clear_passkey(tab_id);
-    super::passkey_host::end_tab(caller.app_handle(), tab_id);
+    super::passkey_host::skip(caller.app_handle(), tab_id);
     cleared.ok_or_else(|| reason::failed(TAB_GONE))
 }
 

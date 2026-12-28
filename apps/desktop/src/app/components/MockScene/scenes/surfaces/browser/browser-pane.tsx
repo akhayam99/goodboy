@@ -18,6 +18,12 @@ export const BROWSER_PANE_SCENES: Readonly<Record<string, ComponentType>> = {
   'browser-pane-passkey-missing-dark': () => (
     <BrowserPaneScene state="passkey-missing" theme="dark" />
   ),
+  'browser-pane-passkey-touch': () => <BrowserPaneScene state="passkey-touch" theme="light" />,
+  'browser-pane-passkey-touch-dark': () => <BrowserPaneScene state="passkey-touch" theme="dark" />,
+  'browser-pane-passkey-choose': () => <BrowserPaneScene state="passkey-choose" theme="light" />,
+  'browser-pane-passkey-choose-dark': () => (
+    <BrowserPaneScene state="passkey-choose" theme="dark" />
+  ),
   'browser-pane-passkey-offer': () => <BrowserPaneScene state="passkey-offer" theme="light" />,
   'browser-pane-passkey-offer-dark': () => <BrowserPaneScene state="passkey-offer" theme="dark" />,
   'browser-pane-loading': () => <BrowserPaneScene state="loading" theme="light" />,

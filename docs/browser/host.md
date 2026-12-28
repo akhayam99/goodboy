@@ -191,14 +191,15 @@ verify its owner. WebKit's own list claims related origins, PRF, large blob
 and the signal methods, none of which Goodboy answers.
 
 One ask runs at a time for the whole app; a second gets `NotAllowedError`, and
-one refused because another tab waits shows `passkeyAsk` of kind `elsewhere`. A
+one refused because another tab waits shows `passkeyAsk` of kind `elsewhere`, once
+per waiting ask and until that ask ends. A
 held miss (below) is the one exception: it only waits, so an ask from another
 tab ends it and takes its place. A system prompt, an account choice and a
 repeated ask never give way. An ask is answered only for the tab on screen, in
 the window in front, and not while an agent can use the tab (a lend that is not away and not at a sign in). An abort by the page, a
 new document, a hidden or closed tab, a lend and the timeout (30 seconds to 10
 minutes, 5 by default) each end the system prompt. A cancelled touch gives the
-page its normal `NotAllowedError` and shows nothing of ours.
+page its normal `NotAllowedError` and takes the bar away.
 
 A page needs no click to ask, so the host paces it. Every ask that reached a
 wait and ended without a credential counts the same, through one function
@@ -210,13 +211,16 @@ behind, so the next ask tells the page nothing.
 
 - For 2 seconds after such an end, an ask from the same site in that tab gets
   `NotAllowedError`. A person who cancelled by mistake and clicks again is past
-  that. When the ask that ended was a miss, a new `get` shows the missing bar
-  again after the page has its answer, so the refusal is never silent. This
-  reads what the last ask left (`SitePace.missed`), never the credential ids of
-  the new one, so a page cannot use the quiet time to try ids.
+  that. The first ask refused this way shows a bar after the page has its answer,
+  after a match and after a miss alike, so the refusal is never silent. It goes
+  by itself after 20 seconds, and it comes once per ended ask
+  (`SitePace.is_refusal_told`), so a page cannot keep one up. Its words read what
+  the last ask left (`SitePace.missed`), never the credential ids of the new one,
+  so a page cannot use the quiet time to try ids.
 - After two of them the next ask shows no system prompt and waits for the
   person, for a match and for a miss alike, up to the timeout of the ask. What
-  the person sees differs: with a passkey of that site in Goodboy, or for a
+  the person sees differs: with a passkey the page can use in Goodboy (one of its
+  host or of a parent of it), or for a
   `create`, `passkeyAsk` is `repeated` and the ask goes on with
   `browser_tab_passkey_ask_again`. With none (`holds_one_for`) it is the missing
   bar, because asking again leads nowhere. Dismiss or Skip passkey refuses it
@@ -244,12 +248,19 @@ watch which ones wait, and name the visitor's account with no touch; held, a
 miss looks to the page like a match that waits for a touch or a choice. The
 answer comes when the person dismisses the notice, the page aborts, a new
 document loads, another tab asks or a random wait of 20 to 40 seconds ends,
-whichever is first. An ask the page takes back also takes its bar away, after
-the 2 quiet seconds and only when the page did not ask again.
+whichever is first.
 The wait is short on purpose: an honest site that asked for a passkey Goodboy
 does not hold must not hang for the five minute timeout before it offers
-another way in. When the wait ends alone, the notice stays with other words,
-because there is nothing left to skip.
+another way in.
+
+A page can measure its own window, so the bar must not tell a match from a miss
+either. Three rules keep that:
+
+- Every `get` that waits has a bar: a touch, a choice, a repeated ask and a miss.
+- The bar goes with the answer, however the ask ended (`run` in
+  `passkey_host.rs`).
+- Every passkey bar has one height at one width (`BrowserPasskeyBar`). Longer
+  content, such as many accounts, scrolls inside it.
 
 A create for a user who already has a passkey on that site stores the new key
 first and removes the old one after. `excludeCredentials` that match ask for
@@ -263,8 +274,15 @@ The tab's facts carry what the person must see, above that tab only
 
 - `passkeyAsk` of kind `missing`: the site asked for a passkey Goodboy does not
   hold. With `isWaiting` the page still waits, and the one button, Skip passkey,
-  gives it its answer now so it can offer another way in. Without it the page
-  has its answer already, so the button is Dismiss (`passkeyLineOf`).
+  gives it its answer now so it can offer another way in. Without it the ask came
+  too soon after a miss and has its answer already, so the button is Dismiss
+  (`passkeyLineOf`).
+- `passkeyAsk` of kind `unsupported`: the same for a `get` that names only
+  security keys or phones.
+- `passkeyAsk` of kind `touch`: the system prompt is open for the named site.
+  Skip passkey ends it.
+- `passkeyAsk` of kind `tooSoon`: an ask came within the 2 quiet seconds after one
+  that was not a miss.
 - `passkeyAsk` of kind `elsewhere`: another tab, in practice in another window,
   waits for a touch or a choice.
 - `passkeyAsk` of kind `choose`: more than one account can sign in. The ask
@@ -272,18 +290,19 @@ The tab's facts carry what the person must see, above that tab only
   carries the time it was made, so two with the same name can be told apart.
 - `passkeyAsk` of kind `repeated`: the site asked again after two asks that
   ended with no credential.
-- `isPasskeyBlocked`: Goodboy cannot answer here. The request allows only a
+- `isPasskeyBlocked`: Goodboy cannot answer here. The request makes a passkey on a
   security key or a phone, it comes from an inner frame, or the Mac has no
   chip that can verify its owner. The page already has its answer, so the bar
   only closes.
 
-Each change of the missing bar names the page it was made for (the tab's
+Each change of `passkeyAsk` names the page it was made for (the tab's
 `navigation` count), so a late thread never draws on the next page.
 
 ### The offer after a skipped passkey
 
-After a miss on `accounts.google.com` the desk owes an offer to the profile of
-that tab. The next page load that proves a sign-in puts `passkeyOffer` on the
+When the person presses Skip passkey on a miss at `accounts.google.com`, the desk
+owes an offer to the profile of that tab for 10 minutes. A miss the page cancels,
+or one that ends alone, owes nothing. The next page load that proves a sign-in puts `passkeyOffer` on the
 facts, and the pane shows "Use Touch ID here next time." with Add passkey, which
 sends the same tab to `myaccount.google.com/signinoptions/passkeys`. Nothing on
 the page is read or pressed.

@@ -25,6 +25,7 @@ use crate::browser::passkey_ceremony::test_support::{
 use crate::browser::passkey_ceremony::timeout_of;
 use crate::browser::passkey_desk::{DeskParts, Pace, PasskeyDesk};
 use crate::browser::passkey_host::hear;
+use crate::browser::passkey_offer::OFFER;
 use crate::browser::passkey_rp::PageFrame;
 use crate::browser::passkey_store::test_support::scratch_store;
 use crate::browser::reason::{BROWSER_CALLER, TAB_GONE};
@@ -44,6 +45,19 @@ struct Bench {
     is_front: Arc<AtomicBool>,
 }
 
+fn is_waiting_bar(ask: &Option<PasskeyAsk>) -> bool {
+    matches!(
+        ask,
+        Some(
+            PasskeyAsk::Missing { is_waiting: true }
+                | PasskeyAsk::Unsupported { is_waiting: true }
+                | PasskeyAsk::Touch { .. }
+                | PasskeyAsk::Choose { .. }
+                | PasskeyAsk::Repeated
+        )
+    )
+}
+
 fn long_hold() -> Duration {
     Duration::from_secs(120)
 }
@@ -58,6 +72,7 @@ fn short_limit(_options: &Value) -> Duration {
 
 const UNPACED: Pace = Pace {
     quiet: Duration::ZERO,
+    refusal_shown: Duration::from_secs(120),
     miss_hold: long_hold,
     limit: timeout_of,
 };
@@ -140,16 +155,13 @@ impl Bench {
 
     fn told(&self, tab_id: &str, ask: u64, leave: Leave) -> Told {
         self.app.state::<BrowserRegistry>().clear_passkey(tab_id);
-        let touches = self.touches();
         let answers = self.send(tab_id, "get", ask, get_options());
         let started = Instant::now();
         let waiting = loop {
             if let Ok(text) = answers.try_recv() {
                 break Err(text);
             }
-            let ask = self.facts(tab_id).passkey_ask;
-            let is_waiting = ask.is_some() && ask != ANSWERED;
-            if self.touches() > touches || is_waiting {
+            if is_waiting_bar(&self.facts(tab_id).passkey_ask) {
                 break Ok(self.ask_kind(tab_id));
             }
             assert!(started.elapsed() < PATIENCE, "the wait ran out");
@@ -162,6 +174,7 @@ impl Bench {
                     answer: serde_json::from_str(&text).expect("the answer is json"),
                     timing: Timing::AtOnce,
                     line: Value::Null,
+                    has_bar_after: self.has_bar_after(tab_id),
                 }
             }
         };
@@ -178,7 +191,13 @@ impl Bench {
             answer: answer(&answers),
             timing: Timing::AfterAWait,
             line,
+            has_bar_after: self.has_bar_after(tab_id),
         }
+    }
+
+    fn has_bar_after(&self, tab_id: &str) -> bool {
+        std::thread::sleep(Duration::from_millis(40));
+        self.facts(tab_id).passkey_ask.is_some()
     }
 
     fn create(&self, tab_id: &str, user: &str) -> Value {
@@ -247,11 +266,12 @@ struct Told {
     answer: Value,
     timing: Timing,
     line: Value,
+    has_bar_after: bool,
 }
 
-fn page_sees(told: &[Told]) -> Vec<(Value, Timing)> {
+fn page_sees(told: &[Told]) -> Vec<(Value, Timing, bool)> {
     told.iter()
-        .map(|told| (told.answer.clone(), told.timing))
+        .map(|told| (told.answer.clone(), told.timing, told.has_bar_after))
         .collect()
 }
 
@@ -629,7 +649,7 @@ fn a_miss_is_not_answered_until_the_person_or_the_wait_ends_it() {
 }
 
 #[test]
-fn a_miss_nobody_ends_is_answered_after_the_short_wait_and_keeps_its_notice() {
+fn a_miss_nobody_ends_is_answered_after_the_short_wait_and_takes_its_bar_along() {
     let bench = bench_paced(Pace {
         miss_hold: short_hold,
         ..UNPACED
@@ -639,7 +659,7 @@ fn a_miss_nobody_ends_is_answered_after_the_short_wait_and_keeps_its_notice() {
     let refused = answer(&bench.send(&id, "get", 1, get_options()));
     assert!(asked.elapsed() >= short_hold());
     assert_eq!(refused["error"], NOT_ALLOWED);
-    assert_eq!(bench.facts(&id).passkey_ask, ANSWERED);
+    assert_eq!(bench.facts(&id).passkey_ask, None);
     assert!(answer(&bench.send(&id, "create", 2, create_options("dana")))["created"].is_object());
 }
 
@@ -679,13 +699,14 @@ fn a_miss_a_match_and_a_choice_all_leave_the_page_waiting() {
 
 #[test]
 fn a_match_and_a_miss_tell_the_page_the_same_over_four_asks() {
-    let refused = |timing: Timing| (json!({ "error": NOT_ALLOWED }), timing);
-    let counted = vec![refused(Timing::AfterAWait); 4];
+    let refused =
+        |timing: Timing, has_bar: bool| (json!({ "error": NOT_ALLOWED }), timing, has_bar);
+    let counted = vec![refused(Timing::AfterAWait, false); 4];
     let quieted = vec![
-        refused(Timing::AfterAWait),
-        refused(Timing::AtOnce),
-        refused(Timing::AtOnce),
-        refused(Timing::AtOnce),
+        refused(Timing::AfterAWait, false),
+        refused(Timing::AtOnce, true),
+        refused(Timing::AtOnce, false),
+        refused(Timing::AtOnce, false),
     ];
     for leave in [
         Leave::AbortAtOnce,
@@ -713,9 +734,13 @@ fn a_match_and_a_miss_tell_the_page_the_same_over_four_asks() {
             assert_eq!(&page_sees(&miss), expected, "{leave:?}");
             if quiet.is_zero() {
                 assert_eq!(person_sees(&miss), ["missing"; 4], "{leave:?}");
+                let first = match leave {
+                    Leave::ChooserLeft => "choose",
+                    _ => "touch",
+                };
                 assert_eq!(
-                    person_sees(&matched)[2..],
-                    ["repeated", "repeated"],
+                    person_sees(&matched),
+                    [first, first, "repeated", "repeated"],
                     "{leave:?}"
                 );
             }
@@ -735,7 +760,7 @@ fn a_miss_that_ends_alone_counts_like_any_other_ask_left_unanswered() {
             answer(&bench.send(&id, "get", ask, get_options()))["error"],
             NOT_ALLOWED
         );
-        assert_eq!(bench.ask_kind(&id), "missing");
+        assert_eq!(bench.ask_kind(&id), Value::Null);
     }
     let waiting = bench.send(&id, "get", 3, get_options());
     wait_until(|| bench.facts(&id).passkey_ask == WAITING);
@@ -768,6 +793,83 @@ fn an_ask_right_after_a_skipped_one_is_refused_at_once_and_says_so() {
     wait_until(|| bench.facts(&id).passkey_ask == ANSWERED);
     dismiss_passkey(&webview(&bench.app, "main"), &id).expect("closes");
     assert_eq!(bench.facts(&id).passkey_ask, None);
+    for ask in 101..=110 {
+        answer(&bench.send(&id, "get", ask, get_options()));
+    }
+    assert!(!bench.has_bar_after(&id), "one bar for one ended ask");
+}
+
+#[test]
+fn an_ask_right_after_a_cancelled_touch_says_so_and_the_bar_goes_by_itself() {
+    let bench = bench_paced(Pace {
+        refusal_shown: Duration::from_millis(300),
+        ..QUIET
+    });
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    bench.cancel_get(&id, 2);
+    assert_eq!(bench.facts(&id).passkey_ask, None);
+    let touches = bench.touches();
+    let refused = answer(&bench.send(&id, "get", 3, get_options()));
+    assert_eq!(refused["error"], NOT_ALLOWED);
+    wait_until(|| bench.facts(&id).passkey_ask == Some(PasskeyAsk::TooSoon));
+    assert_eq!(bench.touches(), touches);
+    wait_until(|| bench.facts(&id).passkey_ask.is_none());
+}
+
+#[test]
+fn a_bar_that_goes_by_itself_leaves_one_that_waits() {
+    let bench = bench_paced(Pace {
+        refusal_shown: Duration::from_millis(100),
+        ..QUIET
+    });
+    let id = open(&bench.app, "main", SESSION);
+    let mut keys_only = get_options();
+    keys_only["allow"] = json!([{ "id": "YQ", "transports": ["usb"] }]);
+    let waits = Some(PasskeyAsk::Unsupported { is_waiting: true });
+    let first = bench.send(&id, "get", 1, keys_only.clone());
+    wait_until(|| bench.facts(&id).passkey_ask == waits);
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("skips");
+    answer(&first);
+    answer(&bench.send(&id, "get", 2, keys_only.clone()));
+    wait_until(|| bench.facts(&id).passkey_ask.is_some());
+    bench.steer(&id);
+    let second = bench.send(&id, "get", 3, keys_only);
+    wait_until(|| bench.facts(&id).passkey_ask == waits);
+    std::thread::sleep(Duration::from_millis(250));
+    assert_eq!(bench.facts(&id).passkey_ask, waits);
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("skips");
+    answer(&second);
+    assert!(!bench.facts(&id).is_passkey_blocked);
+}
+
+#[test]
+fn a_touch_shows_a_bar_that_leaves_with_the_answer() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    bench.create(&id, "dana");
+    let waiting = bench.held_get(&id);
+    let site = "harborline.test".to_string();
+    assert_eq!(
+        bench.facts(&id).passkey_ask,
+        Some(PasskeyAsk::Touch { site })
+    );
+    dismiss_passkey(&webview(&bench.app, "main"), &id).expect("skips");
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    assert_eq!(bench.facts(&id).passkey_ask, None);
+}
+
+#[test]
+fn a_passkey_of_a_sibling_host_changes_nothing_on_the_third_ask() {
+    let bench = bench();
+    let id = open(&bench.app, "main", SESSION);
+    assert!(bench.create_at(&id, "app.harborline.test")["created"].is_object());
+    for ask in 1..=3 {
+        let waiting = bench.send(&id, "get", ask, get_options());
+        wait_until(|| bench.facts(&id).passkey_ask == WAITING);
+        dismiss_passkey(&webview(&bench.app, "main"), &id).expect("skips");
+        assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    }
 }
 
 #[test]
@@ -788,14 +890,14 @@ fn a_page_that_cancels_and_asks_again_at_once_keeps_a_true_bar() {
 }
 
 #[test]
-fn a_page_that_cancels_and_moves_on_takes_its_bar_away() {
+fn a_page_that_cancels_takes_its_bar_away_with_the_answer() {
     let bench = bench();
     let id = open(&bench.app, "main", SESSION);
     let waiting = bench.send(&id, "get", 1, get_options());
     wait_until(|| bench.facts(&id).passkey_ask == WAITING);
     answer(&bench.send(&id, "abort", 1, Value::Null));
     assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
-    wait_until(|| bench.facts(&id).passkey_ask.is_none());
+    assert_eq!(bench.facts(&id).passkey_ask, None);
 }
 
 #[test]
@@ -875,10 +977,37 @@ fn offers_a_passkey_once_a_skipped_sign_in_lands_on_a_signed_in_page() {
         land(&bench, &id, url);
         assert!(!has_offer(&bench, &id), "{url}");
     }
-    land(&bench, &id, SIGNED_IN);
-    assert!(has_offer(&bench, &id));
+    land(
+        &bench,
+        &id,
+        "https://mail.google.com/mail/u/0/?continue=https://acme.test/passkeys",
+    );
+    assert_eq!(bench.facts(&id).passkey_offer, Some(OFFER));
     land(&bench, &id, "https://harborline.test/");
     assert!(!has_offer(&bench, &id));
+}
+
+#[test]
+fn a_miss_the_person_did_not_skip_owes_no_offer() {
+    let bench = bench_paced(Pace {
+        miss_hold: short_hold,
+        ..UNPACED
+    });
+    let ask = json!({
+        "kind": "get",
+        "ask": 1,
+        "options": { "challenge": "YQ", "allow": [] },
+    });
+    let alone = open(&bench.app, "main", SESSION);
+    answer(&bench.send_in(&alone, page(OFFER_SIGN_IN), ask.clone()));
+    land(&bench, &alone, SIGNED_IN);
+    assert!(!has_offer(&bench, &alone));
+    let left = open(&bench.app, "main", SESSION);
+    let waiting = bench.send_in(&left, page(OFFER_SIGN_IN), ask);
+    answer(&bench.send(&left, "abort", 1, Value::Null));
+    answer(&waiting);
+    land(&bench, &left, SIGNED_IN);
+    assert!(!has_offer(&bench, &left));
 }
 
 #[test]
@@ -961,9 +1090,27 @@ fn an_ask_refused_because_another_tab_waits_says_where() {
     );
     wait_until(|| bench.facts(&second).passkey_ask == Some(PasskeyAsk::Elsewhere));
     dismiss_passkey(&webview(&bench.app, "main"), &second).expect("closes");
-    assert_eq!(bench.facts(&second).passkey_ask, None);
+    answer(&bench.send(&second, "get", 2, get_options()));
+    assert!(!bench.has_bar_after(&second), "one bar for one waiting ask");
     answer(&bench.send(&first, "abort", 2, Value::Null));
     assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+}
+
+#[test]
+fn the_bar_about_another_tab_goes_when_that_tab_is_done() {
+    let bench = bench();
+    let first = open(&bench.app, "main", SESSION);
+    let second = open(&bench.app, "main", SESSION);
+    bench.create(&first, "dana");
+    let waiting = bench.held_get(&first);
+    answer(&bench.send(&second, "get", 1, get_options()));
+    wait_until(|| bench.facts(&second).passkey_ask == Some(PasskeyAsk::Elsewhere));
+    answer(&bench.send(&first, "abort", 2, Value::Null));
+    assert_eq!(answer(&waiting)["error"], NOT_ALLOWED);
+    wait_until(|| bench.facts(&second).passkey_ask.is_none());
+    bench.set_touch(Touch::Given);
+    assert!(answer(&bench.send(&second, "get", 2, get_options()))["asserted"].is_object());
+    assert_eq!(bench.facts(&second).passkey_ask, None);
 }
 
 #[test]
@@ -1047,7 +1194,7 @@ fn an_ask_from_another_tab_ends_a_held_miss() {
     );
     assert!(bench.create(&second, "dana")["created"].is_object());
     assert_eq!(answer(&held)["error"], NOT_ALLOWED);
-    assert_eq!(bench.ask_kind(&first), "missing");
+    assert_eq!(bench.ask_kind(&first), Value::Null);
     assert_eq!(bench.rows(), 1);
 }
 
@@ -1087,7 +1234,6 @@ fn right_after_a_cancel_the_same_site_is_refused_with_no_prompt() {
         NOT_ALLOWED
     );
     assert_eq!(bench.touches(), touches);
-    assert_eq!(bench.ask_kind(&id), Value::Null);
     assert!(!bench.facts(&id).is_passkey_blocked);
     bench.steer(&id);
     assert!(answer(&bench.send(&id, "get", 5, get_options()))["asserted"].is_object());
