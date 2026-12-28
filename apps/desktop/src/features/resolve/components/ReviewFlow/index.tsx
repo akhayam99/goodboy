@@ -37,8 +37,8 @@ import { useOpenReviewComment } from '../../hooks/useOpenReviewComment';
 import { reviewCommentDrawerSlot } from '../../reviewCommentDrawerSlot';
 import { ReviewCommentDrawer } from '../ReviewCommentDrawer';
 import { useReviewCommentController } from '../../hooks/useReviewCommentController';
-import { isUndoableAccept } from '../../bulkAccept';
 import { useBulkAccept } from './useBulkAccept';
+import { useBulkFixState } from './useBulkFixState';
 import { resolveQueueRefreshLabel } from '../../resolveQueueCopy';
 import { isPushFailure } from '../../reviewCommentState';
 import { bulkRunOf } from './bulkRun';
@@ -182,20 +182,13 @@ export const ReviewFlow = ({ session, mountId = null, push }: Props) => {
   const [isAnswering, setIsAnswering] = useState(false);
   const [dockHeight, setDockHeight] = useState(0);
   const bulk = useBulkAccept({ sessionId });
-  const lastBulkAccept = useAppStore((s) => s.reviewBulkAccepts[sessionId] ?? null);
   const bulkRun = useMemo(() => bulkRunOf({ run, entries }), [entries, run]);
   const bulkQuestions = useBulkQuestions({ sessionId, run: bulkRun });
-  const undoableCount = useMemo(
-    () =>
-      lastBulkAccept === null
-        ? 0
-        : entries.filter(
-            (entry) =>
-              lastBulkAccept.itemIds.includes(entry.row.item.id) &&
-              isUndoableAccept({ row: entry.row }),
-          ).length,
-    [entries, lastBulkAccept],
-  );
+  const { undoableCount, acceptWait, undoWait } = useBulkFixState({
+    sessionId,
+    entries,
+    acceptIds: acceptSelectedIds,
+  });
   const launchRequest = useAppStore((s) => s.reviewLaunchRequests[sessionId] ?? null);
   const consumeReviewLaunch = useAppStore((s) => s.consumeReviewLaunch);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -524,12 +517,14 @@ export const ReviewFlow = ({ session, mountId = null, push }: Props) => {
           fixCount={fixSelectedIds.length}
           acceptCount={acceptSelectedIds.length}
           isAccepting={bulk.isAccepting}
+          folderWait={acceptWait}
           note={
             undoableCount > 0 && selectedIds.length === 0 ? (
               <BulkUndoBar
                 count={undoableCount}
                 hint={shortcutGlyphs('app.undo')}
                 isBusy={bulk.isUndoing}
+                folderWait={undoWait}
                 onUndo={() => void bulk.undo()}
               />
             ) : null

@@ -58,6 +58,7 @@ import { hasRemovedMergedMountOf } from '../../hasRemovedMergedMountOf';
 import type { PullRequestPresentationState } from '../../../../shared/utils/pullRequestPresentation';
 import { openFixComments } from '../../../../store/slices/resolve/openFixComments';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
+import { fixFolderWaitOf } from '../../../resolve/fixFolderWaitOf';
 import { fixCommentsAgentName } from '../../../resolve/fixCommentsAgentName';
 import { openReviewComment } from '../../../resolve/openReviewComment';
 import { REVIEW_BULK_LABEL, bulkAcceptFailureLine } from '../../../resolve/reviewBulkCopy';
@@ -297,6 +298,9 @@ export const useBranchControls = ({
   const isFolderBusy = useAppStore(
     (s) => mountId !== null && folderWriterOf({ state: s, sessionId, mountId }) !== null,
   );
+  const fixWait = useAppStore((s) =>
+    fixFolderWaitOf({ state: s, sessionId, threadIds: comments.readyThreadIds }),
+  );
   const uncommitted = uncommittedCountOf({ status: diff.status, isFolderBusy });
 
   const actions = useMemo(
@@ -316,6 +320,7 @@ export const useBranchControls = ({
         hasOpenRebaseStop,
         mergeLabel,
         uncommitted,
+        fixWait,
       }),
     [
       checkStep.facts,
@@ -324,6 +329,7 @@ export const useBranchControls = ({
       conflictCount,
       diffControls.actions,
       facts.hasConflicts,
+      fixWait,
       hasOpenRebaseStop,
       isRequestMerged,
       mergeLabel,

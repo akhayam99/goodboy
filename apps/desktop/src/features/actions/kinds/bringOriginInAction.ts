@@ -1,7 +1,7 @@
 import { ArrowDownToLine } from '@goodboy/ui/icons';
-import { dirtyTreeSentence } from '../../../shared/lib/dirtyTreeCopy';
 import type { ActionDefinition } from '../types';
 import type { DiffFacts } from './diff';
+import { folderBlockedReasonOf } from './folderBlockedReasonOf';
 
 export const BRING_ORIGIN_IN_ACTION: ActionDefinition<DiffFacts> = {
   id: 'diff.bringOriginIn',
@@ -16,8 +16,7 @@ export const BRING_ORIGIN_IN_ACTION: ActionDefinition<DiffFacts> = {
     !facts.isRebasing &&
     facts.worktreePath !== null &&
     facts.isLeadPushing !== true,
-  blockedReason: ({ facts }) =>
-    facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null,
+  blockedReason: folderBlockedReasonOf,
   isBusy: ({ facts }) => facts.isRebaseRunning === true,
   slot: () => 'primary',
   pendingLabel: () => 'Adding their commits…',

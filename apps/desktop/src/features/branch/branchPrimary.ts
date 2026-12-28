@@ -75,6 +75,7 @@ type Params = {
   readonly hasOpenRebaseStop: boolean;
   readonly mergeLabel: string;
   readonly uncommitted?: number;
+  readonly fixWait?: string | null;
 };
 
 export type BranchStepVerbs = ReadonlyMap<BranchDueStep, BranchPrimary>;
@@ -133,14 +134,21 @@ type StepActionParams = {
   readonly label: string;
   readonly icon: IconGlyph;
   readonly note?: string | null;
+  readonly blockedReason?: string | null;
 };
 
-const stepAction = ({ action, label, icon, note = null }: StepActionParams): BranchPrimary => ({
+const stepAction = ({
+  action,
+  label,
+  icon,
+  note = null,
+  blockedReason = null,
+}: StepActionParams): BranchPrimary => ({
   source: 'step',
   actionId: BRANCH_STEP_ID[action],
   label,
   icon,
-  blockedReason: null,
+  blockedReason,
   pendingLabel: null,
   isBusy: false,
   note,
@@ -278,6 +286,7 @@ const stepPrimaryOf = ({
   hasPullRequest,
   state,
   uncommitted = 0,
+  fixWait = null,
 }: StepParams): BranchPrimary | null => {
   const push = (): BranchPrimary | null =>
     pushOf({ diff, review, hasOpenRebaseStop, hasPullRequest, state });
@@ -307,6 +316,7 @@ const stepPrimaryOf = ({
         action: 'apply',
         label: applyFixesLabel({ count: comments.waitingFixes }),
         icon: Check,
+        blockedReason: fixWait,
       });
     case 'retryPush':
       return review.accepted > 0

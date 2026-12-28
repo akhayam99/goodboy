@@ -52,6 +52,7 @@ export type MountFacts = {
   readonly hasLead?: boolean;
   readonly isLeadPushing?: boolean;
   readonly isRebaseRunning?: boolean;
+  readonly folderWait?: string | null;
   readonly comments: number;
   readonly isScribeWriting: boolean;
   readonly blockers: ReadonlyArray<string>;
@@ -127,6 +128,7 @@ type Params = {
   readonly hasLead?: boolean;
   readonly isLeadPushing?: boolean;
   readonly isRebaseRunning?: boolean;
+  readonly folderWait?: string | null;
   readonly overlapCount?: number;
   readonly reads?: FactReads;
 };
@@ -159,6 +161,7 @@ export const mountFacts = ({
   hasLead = false,
   isLeadPushing = false,
   isRebaseRunning = false,
+  folderWait = null,
   overlapCount = 0,
   reads = ALL_READ,
 }: Params): MountFacts => {
@@ -200,6 +203,7 @@ export const mountFacts = ({
     hasLead,
     isLeadPushing,
     isRebaseRunning,
+    folderWait,
     comments,
     isScribeWriting,
     blockers,

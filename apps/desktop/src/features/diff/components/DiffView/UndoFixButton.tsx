@@ -9,20 +9,34 @@ type Props = {
 };
 
 export const UndoFixButton = ({ thread, comments }: Props) => {
-  const { undo, isUndoing, error, writer, forget } = useUndoFix({ thread, comments });
+  const { undo, isUndoing, folderWait, error, writer, forget } = useUndoFix({ thread, comments });
   return (
     <>
       {undo === null ? null : (
-        <Button size="xs" variant="ghost" data-thread-verb="undo" isBusy={isUndoing} onClick={undo}>
+        <Button
+          size="xs"
+          variant="ghost"
+          data-thread-verb="undo"
+          isBusy={isUndoing}
+          disabled={folderWait !== null}
+          onClick={undo}
+        >
           Undo
         </Button>
       )}
-      {error === null ? null : (
+      {folderWait === null ? null : (
+        <p role="status" className="min-w-0 wrap-anywhere text-meta text-muted-foreground">
+          {folderWait}
+        </p>
+      )}
+      {error === null || folderWait !== null ? null : (
         <p role="alert" className="w-full text-meta text-foreground">
           {error}
         </p>
       )}
-      {writer === null ? null : <StopWriterButton writer={writer} onStopped={forget} />}
+      {writer === null || folderWait !== null ? null : (
+        <StopWriterButton writer={writer} onStopped={forget} />
+      )}
     </>
   );
 };

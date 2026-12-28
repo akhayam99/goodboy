@@ -6,7 +6,7 @@ export type ErrorClause =
 export const ERROR_CLAUSE_TEXT = {
   'nothing-changed': 'Nothing was changed.',
   'work-kept': 'Your work is still on the branch.',
-  'check-state': 'Check the current state before trying again.',
+  'check-state': '',
   'read-failed': 'Try loading it again.',
   'open-failed': 'Try opening it again.',
 } as const satisfies Record<ErrorClause, string>;

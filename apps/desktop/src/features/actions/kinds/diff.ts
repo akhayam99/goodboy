@@ -9,7 +9,6 @@ import {
 } from '@goodboy/ui/icons';
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { dirtyTreeSentence } from '../../../shared/lib/dirtyTreeCopy';
 import { openFolderAction } from '../openFolderAction';
 import { selectMountForPath } from '../../../store/slices/project-mounts/selectors';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
@@ -26,6 +25,7 @@ import { mountFactsFor } from './mount';
 import type { MountFacts } from './mountFacts';
 import { MOUNT_CLOSE_ACTION } from './mountCloseAction';
 import { MOUNT_CLEAN_UP_ACTION } from './mountCleanUpAction';
+import { folderBlockedReasonOf } from './folderBlockedReasonOf';
 import { deleteFolderAndBranch } from './deleteFolderAndBranch';
 import { mountCleanUpWordsOf } from './mountCleanUpWordsOf';
 import { BRING_ORIGIN_IN_ACTION } from './bringOriginInAction';
@@ -59,9 +59,6 @@ export const diffEventName = ({
 }): string => `${name}:${sessionId}`;
 
 const hasPr = ({ facts }: FactsOnly): boolean => facts.pr !== null;
-
-const dirtyReason = ({ facts }: FactsOnly): string | null =>
-  facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null;
 
 const statusParams = ({ facts }: FactsOnly) => ({
   worktreePath: facts.worktreePath ?? '',
@@ -106,7 +103,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     icon: GitBranch,
     group: 'act',
     when: ({ facts }) => facts.behind > 0 && !facts.isRebasing && facts.isLeadPushing !== true,
-    blockedReason: dirtyReason,
+    blockedReason: folderBlockedReasonOf,
     isBusy: ({ facts }) => facts.isRebaseRunning === true,
     slot: () => 'primary',
     pendingLabel: ({ facts }) => `Rebasing on ${facts.baseBranch}…`,
@@ -132,7 +129,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
       facts.worktreePath !== null &&
       facts.isLeadPushing !== true,
     blockedReason: ({ facts }) =>
-      facts.isRebaseRunning === true ? REBASE_RUNNING_REASON : dirtyReason({ facts }),
+      facts.isRebaseRunning === true ? REBASE_RUNNING_REASON : folderBlockedReasonOf({ facts }),
     run: ({ facts }) => {
       dispatchAfterNavigation({
         name: diffEventName({ name: DIFF_REBASE_ONTO_EVENT, sessionId: facts.sessionId }),
@@ -169,7 +166,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     group: 'act',
     when: ({ facts }) => facts.ahead > 0 && facts.pr !== 'merged',
     blockedReason: ({ facts }) =>
-      facts.isRebasing ? 'Finish or abort the rebase first.' : dirtyReason({ facts }),
+      facts.isRebasing ? 'Finish or abort the rebase first.' : folderBlockedReasonOf({ facts }),
     slot: () => 'secondary',
     run: ({ facts, env }) => env.getState().openRewriteHistory(facts.sessionId, facts.worktreePath),
   },
@@ -191,7 +188,7 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     icon: ArchiveRestore,
     group: 'act',
     when: ({ facts }) => facts.ahead > 0,
-    blockedReason: dirtyReason,
+    blockedReason: folderBlockedReasonOf,
     run: ({ facts, env }) => {
       env.getState().openRewriteHistory(facts.sessionId, facts.worktreePath);
       dispatchAfterNavigation({

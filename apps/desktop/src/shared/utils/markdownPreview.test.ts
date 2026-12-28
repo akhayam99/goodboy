@@ -117,6 +117,39 @@ describe('markdownPreview', () => {
     ).toBe('Edit notify-relay/src/__tests__/retry.test.ts first.');
   });
 
+  it('drops the backslash of an escaped mark, as the opened comment does', () => {
+    expect(
+      markdownPreview({
+        text: 'names N1: \\"skips the age\\, which comes from the test\\" \\(skipping a step\\)\\, not \\[this\\]',
+      }),
+    ).toBe('names N1: "skips the age, which comes from the test" (skipping a step), not [this]');
+  });
+
+  it('never reads an escaped mark as markup', () => {
+    expect(markdownPreview({ text: 'price \\*\\*net\\*\\* and \\_raw\\_ stay' })).toBe(
+      'price **net** and _raw_ stay',
+    );
+    expect(markdownPreview({ text: '\\[x](https://example.test) \\`y\\` \\<!-- z' })).toBe(
+      '[x](https://example.test) `y` <!-- z',
+    );
+    expect(markdownPreview({ text: '\\- not a list' })).toBe('- not a list');
+    expect(markdownPreview({ text: '\\(*it*\\) and **\\(net\\)**' })).toBe('(it) and (net)');
+  });
+
+  it('keeps the backslashes that belong to the text', () => {
+    expect(markdownPreview({ text: 'C:\\Harborline\\ledger and a\\\\b and end\\' })).toBe(
+      'C:\\Harborline\\ledger and a\\b and end\\',
+    );
+    expect(markdownPreview({ text: 'match `/\\(a\\)\\.ts/` here' })).toBe(
+      'match /\\(a\\)\\.ts/ here',
+    );
+    expect(markdownPreview({ text: '```ts\nconst re = /\\(a\\)/;' })).toBe('const re = /\\(a\\)/;');
+  });
+
+  it('reads a long run of backslashes in one pass', () => {
+    expect(markdownPreview({ text: '\\'.repeat(20000) })).toBe('\\'.repeat(10000));
+  });
+
   it('leaves private use characters in the text untouched', () => {
     const text = 'Keep  and  as written, _real_ **bold**.';
     expect(markdownPreview({ text })).toBe('Keep  and  as written, real bold.');
