@@ -25,6 +25,8 @@ type TrackParams = {
 
 const FILL_FLOOR_SHARE = '36%';
 
+const FITTED_CAP_SHARE = '12%';
+
 const trackOf = ({ column }: TrackParams): string => {
   if (column.width === 'fill') {
     return column.fillFloor === undefined
@@ -32,7 +34,7 @@ const trackOf = ({ column }: TrackParams): string => {
       : `minmax(min(${column.fillFloor}px,${FILL_FLOOR_SHARE}),1fr)`;
   }
   if (column.isFitted === true) {
-    return `fit-content(${column.width}px)`;
+    return `fit-content(min(${column.width}px,${FITTED_CAP_SHARE}))`;
   }
   return column.isShrinkable === true ? `minmax(0,${column.width}px)` : `${column.width}px`;
 };

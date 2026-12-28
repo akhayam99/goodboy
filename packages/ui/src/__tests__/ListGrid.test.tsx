@@ -120,7 +120,7 @@ describe('ListGrid', () => {
       </ListGrid>,
     );
     expect(screen.getByRole('list', { name: 'Branches' }).style.gridTemplateColumns).toBe(
-      '0px minmax(min(240px,36%),1fr) fit-content(112px) minmax(0,236px) 0px',
+      '0px minmax(min(240px,36%),1fr) fit-content(min(112px,12%)) minmax(0,236px) 0px',
     );
   });
 

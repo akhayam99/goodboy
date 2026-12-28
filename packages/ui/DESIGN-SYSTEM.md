@@ -354,7 +354,7 @@ state is a `StateDot` or a glyph in a 16px column.
   chevron stays fixed.
 - `fillFloor` keeps that many pixels, or 36% of a narrow list, under the `fill`
   column, so the shrinkable columns give way before the name. `isFitted` makes a
-  fixed width a cap over the longest cell. Use it for text that never changes
+  fixed width, or 12% of a narrow list, a cap over the longest cell. Use it for text that never changes
   while the list is open, because the columns move with it. The branches of the
   session Overview use both.
 - `shouldHideWhenEmpty` on a column drops it from the template, its cells and its

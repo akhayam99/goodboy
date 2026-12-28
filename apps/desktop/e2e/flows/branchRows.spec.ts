@@ -33,8 +33,44 @@ for (const width of WIDTHS) {
     expect(boxes.nameWidth).toBeGreaterThan(NAME_FLOOR_PX);
     expect(boxes.dotLeft).toBeGreaterThanOrEqual(boxes.nameRight);
     expect(boxes.dotRight).toBeLessThanOrEqual(boxes.cellRight + 1);
+
+    const failed = page.getByText('1 check failed', { exact: true });
+    await expect(failed).toBeVisible();
+    expect(await failed.evaluate((word) => word.scrollWidth - word.clientWidth)).toBe(0);
   });
 }
+
+test('say a branch name whole in a tooltip only when the row cuts it', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await openScene({ page, scene: 'overview-calm-long', isPlayed: true });
+  const nameOf = (branch: string) =>
+    page.getByRole('button', { name: new RegExp(`^${branch}, `) }).locator('[data-branch-name]');
+
+  await nameOf(LONG_NAME).hover();
+  await expect(page.getByRole('tooltip')).toHaveText(LONG_NAME);
+  await nameOf('hl/event-id-backfill').hover();
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 600))),
+  );
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('copy a cut name once when it is selected outside a row', async ({ page }) => {
+  await openScene({ page, scene: 'overview-calm-long', isPlayed: true });
+  const name = page
+    .getByRole('button', { name: new RegExp(`^${LONG_NAME}, notify-relay`) })
+    .locator('[data-branch-name]');
+  await expect(name).toBeVisible();
+
+  const copied = await name.evaluate((element) => {
+    const outside = document.body.appendChild(element.cloneNode(true));
+    const selection = window.getSelection();
+    selection?.selectAllChildren(outside);
+    return selection?.toString().trim();
+  });
+  expect(copied).toBe(LONG_NAME);
+});
 
 test('give a branch name its start with dots when its end has no room', async ({ page }) => {
   await openScene({ page, scene: 'overview-calm-long', isPlayed: true });

@@ -6,7 +6,7 @@ type Props = {
   readonly branch: string;
 };
 
-const BRANCH_TAIL = /.{1,12}$/;
+const BRANCH_TAIL = /.{1,12}$/u;
 
 export const BranchChip = ({ branch }: Props) => {
   const { copiedKey, failedKey, copy } = useCopyLink();
