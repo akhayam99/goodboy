@@ -354,11 +354,14 @@ describe('the Mail app behind the page', () => {
     ...rest,
   });
 
-  const showRound = (round: RoundParams) =>
+  const showRound = ({
+    isStopped = false,
+    ...round
+  }: RoundParams & { readonly isStopped?: boolean }) =>
     act(async () => {
       useAppStore.setState({
         mailInboxes: {
-          [harborline]: { list: roundOf(round), readAt: Date.now(), error: null, isStopped: false },
+          [harborline]: { list: roundOf(round), readAt: Date.now(), error: null, isStopped },
         },
       });
     });
@@ -419,6 +422,17 @@ describe('the Mail app behind the page', () => {
     await showRound({ isPartial: true, waitMs: 60_000, mails: [ASK()] });
     await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
     expect(rows.isConnected).toBe(false);
+  });
+
+  it('ends the reading sign when the read stopped early, and says what that means', async () => {
+    await openRound({ mails: [ASK()], isPartial: true, waitMs: 30_000 });
+    await screen.findByText(/^Reading the last 30 days/, undefined, WAIT);
+
+    await showRound({ mails: [ASK()], isPartial: true, isStopped: true });
+
+    await screen.findByText("Some mail isn't here yet. The next read asks again.", undefined, WAIT);
+    await waitFor(() => expect(screen.queryByText(/^Reading the last 30 days/)).toBeNull());
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
   });
 
   it('says there is no mail once the read is over and found none', async () => {

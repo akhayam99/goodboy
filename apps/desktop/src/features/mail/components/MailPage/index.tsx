@@ -4,7 +4,6 @@ import { Search } from '@goodboy/ui/icons';
 import { useCallback, useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
-import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
@@ -26,6 +25,7 @@ import { MailReader } from '../MailReader';
 import { mailGroupsOf } from '../../view/mailGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
+import { MailMissing } from './MailMissing';
 import { MailSentMissing } from './MailSentMissing';
 import { MailReading } from './MailReading';
 import { MailReadingBadge } from './MailReadingBadge';
@@ -241,21 +241,7 @@ export const MailPage = ({ workspaceId }: Props) => {
                         }
                       />
                       <MailSentMissing accountIds={read.sentMissing} />
-                      {read.missed > 0 ? (
-                        <p role="status" className="text-meta text-muted-foreground">
-                          {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
-                        </p>
-                      ) : null}
-                      {read.isStopped ? (
-                        <p role="status" className="text-meta text-muted-foreground">
-                          Some mail is not here yet. The next read asks again.
-                        </p>
-                      ) : null}
-                      {read.isCut ? (
-                        <p className="text-meta text-muted-foreground">
-                          Older mail of the last 30 days isn't shown
-                        </p>
-                      ) : null}
+                      <MailMissing read={read} />
                     </>
                   </MailWrittenDomainsContext.Provider>
                 )}

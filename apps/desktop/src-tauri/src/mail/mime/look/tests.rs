@@ -160,6 +160,20 @@ fn a_huge_or_deep_page_is_read_in_bounded_time() {
         format!("<style>{}</style>x", "a,".repeat(100_000)),
         "<p style=\"".repeat(300_000),
         "<li><td>".repeat(300_000),
+        "<!--".repeat(700_000),
+        "&".repeat(3_000_000),
+        "&#x".repeat(1_000_000),
+        "<".repeat(3_000_000),
+        "</div>".repeat(500_000),
+        format!("<p {}>x", "a=b ".repeat(700_000)),
+        format!("<p class=\"{}\">x", "a ".repeat(1_400_000)),
+        format!("<p style=\"{}\">x", "color:red;".repeat(300_000)),
+        format!("<style>{css}</style>{}", "<b class=\"a b c d\">x</b>".repeat(120_000)),
+        "<a href=\"https://acme.example/".repeat(100_000),
+        "<a href=\"https://acme.example/j\">x".repeat(80_000),
+        format!("<a href=\"https://acme.example/{}\">x</a>", "j".repeat(3_000_000)),
+        "<ol><li>".repeat(120).repeat(3_000),
+        format!("<pre>{}</pre>", " \n".repeat(1_500_000)),
     ];
     for page in pages {
         let started = std::time::Instant::now();

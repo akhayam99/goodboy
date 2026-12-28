@@ -109,7 +109,7 @@ const NORA_AGAIN = mailOf({
   uid: 7,
   id: 'nora-2',
   name: 'Nora Vale',
-  subject: 'Re: Two invoices',
+  subject: 'The second invoice',
   text: 'Can you check the second one?',
   refs: ['nora-1'],
   hoursAgo: 1,
@@ -157,7 +157,6 @@ const arrive = async ({ mails }: ItemsParams) => {
   items = mails;
   await act(async () => {
     await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
-    await new Promise((resolve) => setTimeout(resolve, 50));
   });
 };
 
@@ -166,11 +165,6 @@ type NameParams = { readonly name: RegExp };
 const press = async ({ name }: NameParams) => {
   fireEvent.click(await screen.findByRole('button', { name }, WAIT));
 };
-
-const settle = () =>
-  act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  });
 
 const textOnScreen = () => document.querySelector('[data-mail-text]')?.textContent ?? null;
 
@@ -223,10 +217,10 @@ describe('the mail on screen while others arrive', () => {
     const drawn = document.querySelector('[data-mail-text]');
 
     await arrive({ mails: [TERMS, opened, later] });
+    await waitFor(() => expect(screen.queryByText(/^Notices/)).toBeNull(), WAIT);
 
     expect(textOnScreen()).toBe(opened.text);
     expect(document.querySelector('[data-mail-text]')).toBe(drawn);
-    expect(screen.queryByText(/^Notices/)).toBeNull();
     if (label !== null) {
       screen.getByText(new RegExp(`^${label}`));
     }
@@ -241,6 +235,7 @@ describe('the mail on screen while others arrive', () => {
     await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
 
     await arrive({ mails: [NORA, NORA_AGAIN] });
+    await screen.findByRole('button', { name: 'Open Nora Vale: The second invoice' }, WAIT);
     expect(textOnScreen()).toBe(NORA.text);
     finish();
 
@@ -255,6 +250,7 @@ describe('the mail on screen while others arrive', () => {
     await press({ name: /^Open Nora Vale/ });
     await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
     await arrive({ mails: [NORA, DANA, NORA_AGAIN] });
+    await screen.findByRole('button', { name: 'Open Nora Vale: The second invoice' }, WAIT);
 
     fireEvent.click(screen.getByRole('button', { name: 'Later' }));
 
@@ -271,10 +267,10 @@ describe('the mail on screen while others arrive', () => {
 
     await arrive({ mails: [DANA] });
 
-    expect(textOnScreen()).toBeNull();
-    await screen.findByRole('button', { name: /^Open Dana Ortiz/ }, WAIT);
+    await waitFor(() => expect(textOnScreen()).toBeNull(), WAIT);
+    screen.getByRole('button', { name: /^Open Dana Ortiz/ });
     fireEvent.keyDown(window, { key: 'e', code: 'KeyE' });
-    await settle();
+    await act(async () => undefined);
     expect(doneMarks()).toEqual([]);
   });
 
@@ -289,10 +285,17 @@ describe('the mail on screen while others arrive', () => {
       mails: [
         NORA,
         DANA,
-        mailOf({ uid: 9, name: 'Nora Vale', text: 'Can you call?', hoursAgo: 0.5 }),
+        mailOf({
+          uid: 9,
+          name: 'Nora Vale',
+          subject: 'A call',
+          text: 'Can you call?',
+          hoursAgo: 0.5,
+        }),
       ],
     });
 
+    await screen.findByRole('button', { name: 'Open Nora Vale: A call' }, WAIT);
     expect(textOnScreen()).toBe(DANA.text);
   });
 
@@ -301,6 +304,7 @@ describe('the mail on screen while others arrive', () => {
     await press({ name: /^Open Dana Ortiz/ });
     await waitFor(() => expect(textOnScreen()).toBe(DANA.text), WAIT);
     await arrive({ mails: [NORA_AGAIN, NORA, DANA] });
+    await screen.findByRole('button', { name: 'Open Nora Vale: The second invoice' }, WAIT);
     expect(textOnScreen()).toBe(DANA.text);
 
     fireEvent.keyDown(window, { key: 'k', code: 'KeyK' });
