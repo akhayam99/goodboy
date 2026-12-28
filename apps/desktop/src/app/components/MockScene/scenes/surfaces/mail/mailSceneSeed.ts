@@ -16,11 +16,25 @@ import { useAppStore } from '../../../../../../store';
 import type { CommitResult } from '../../../../../../store/runtime/state-writes/commitAfterConfirm';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
+import {
+  LETTER_FORMATTED,
+  LETTER_PLAIN,
+  NOTICE_FORMATTED,
+  NOTICE_PLAIN,
+  OFFER_FORMATTED,
+  OFFER_PLAIN,
+} from './mailLetterSeed';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
   | 'home'
   | 'open'
+  | 'letter'
+  | 'letter-question'
+  | 'letter-plain'
+  | 'letter-notice'
+  | 'letter-offer'
+  | 'letter-warning'
   | 'draft'
   | 'finding'
   | 'session'
@@ -116,7 +130,9 @@ const mail = ({ uid, from, name = '', hoursAgo, ...rest }: MailParams): MailMess
   subject: '',
   at: NOW - hoursAgo * HOUR_MS,
   text: '',
+  spans: null,
   isTextCut: false,
+  hasFormatted: false,
   headers: {},
   refs: [],
   invite: null,
@@ -362,14 +378,54 @@ const SENT: ReadonlyArray<MailMessage> = [
   sent({ uid: 94, to: 'help@cascadiabank.example' }),
 ];
 
+const LETTERS: ReadonlyArray<MailMessage> = [
+  mail({
+    uid: 62,
+    from: 'registry@cascadia.example',
+    name: 'Cascadia Registry',
+    subject: 'Can you change the address of your registry by 9 March?',
+    hoursAgo: 0.1,
+    text: NOTICE_PLAIN,
+    hasFormatted: true,
+  }),
+  mail({
+    uid: 63,
+    from: 'offers@northwindshop.example',
+    name: 'Northwind Shop',
+    subject: 'Can you use 60 free days?',
+    hoursAgo: 0.2,
+    text: OFFER_PLAIN,
+    hasFormatted: true,
+  }),
+  mail({
+    uid: 60,
+    from: 'service@northwindpay.example',
+    name: 'Northwind Pay',
+    subject: 'Can you check your payment to Acme Cloud?',
+    hoursAgo: 0.3,
+    text: LETTER_FORMATTED.text,
+    spans: LETTER_FORMATTED.spans,
+  }),
+  mail({
+    uid: 61,
+    from: 'hello@cascadianotes.example',
+    name: 'Cascadia Weekly',
+    subject: 'New year, new notes',
+    hoursAgo: 0.5,
+    headers: UNSUBSCRIBE,
+    text: LETTER_PLAIN.text,
+  }),
+];
+
 type VariantParams = { readonly variant: MailSceneVariant };
 
 const messagesOf = ({ variant }: VariantParams) => {
   if (variant === 'empty') {
     return [WARNING, ...PILED, ...SENT];
   }
+  const letters = variant.startsWith('letter') ? LETTERS : [];
   const suspect = variant === 'unsigned' ? UNSIGNED : WARNING;
-  return [...YOU, suspect, ...KNOW, ...PILED, ...SENT];
+  return [...letters, ...YOU, suspect, ...KNOW, ...PILED, ...SENT];
 };
 
 const LOGOS: Readonly<Record<string, string>> = {
@@ -477,6 +533,14 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     }
     if (command === 'mail_mac_accounts') {
       return [];
+    }
+    if (command === 'mail_text') {
+      const isNotice = payload !== undefined && 'uid' in payload && payload.uid === 62;
+      return {
+        text: { text: isNotice ? NOTICE_PLAIN : OFFER_PLAIN, spans: null, isTextCut: false },
+        formatted: isNotice ? NOTICE_FORMATTED : OFFER_FORMATTED,
+        linkHosts: [],
+      };
     }
     if (command === 'mail_sender_logo') {
       const domain = payloadString({ payload, key: 'domain' }) ?? '';

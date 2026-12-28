@@ -10,7 +10,9 @@ import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf'
 import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
 import { mailViewOf } from '../../view/mailViewOf';
+import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import type { MailView } from '../../view/mailViewTypes';
+import { sealedMailViewOf } from '../../view/sealedMailViewOf';
 
 type Params = { readonly workspaceId: WorkspaceId };
 
@@ -58,6 +60,17 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
+  const sealed = useAppStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        (state.mailInboxes[workspaceId]?.list?.items ?? NO_MESSAGES).flatMap((message) => {
+          const key = mailUidKeyOf({ message });
+          const lock = state.mailSealed[key];
+          return lock === undefined ? [] : [[key, lock] as const];
+        }),
+      ),
+    ),
+  );
   const profileName = useAppStore((state) => state.settings[SETTING_PROFILE_NAME] ?? '');
   const workspaceProjects = useAppStore(
     useShallow((state) => state.projects.filter((project) => project.workspaceId === workspaceId)),
@@ -143,6 +156,11 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   ]);
 
   const drawn = computed?.workspaceId === workspaceId ? computed : null;
+  const ownView = drawn?.view ?? null;
+  const view = useMemo(
+    () => (ownView === null ? null : sealedMailViewOf({ view: ownView, sealed })),
+    [ownView, sealed],
+  );
 
   return {
     accounts,
@@ -150,7 +168,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     shownCount: shownIds.length,
     messages,
     projects,
-    view: drawn?.view ?? null,
+    view,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
     isWaking: inbox?.list?.isWaking === true,

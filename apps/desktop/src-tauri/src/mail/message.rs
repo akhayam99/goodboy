@@ -1,16 +1,17 @@
 use std::collections::{BTreeMap, HashSet};
 
 use super::authres::verdict_of;
-use super::imap::bodystructure::Leaf;
+use super::imap::bodystructure::{formatted_leaf, Leaf};
 use super::mime::address::{domain_of, parse_addresses, Mailbox};
 use super::mime::charset::{decode_charset, decode_unlabelled};
 use super::mime::headers::Headers;
 use super::mime::html::text_of_html;
 use super::mime::invite::{invite_of, method_of};
 use super::mime::links::LinkHosts;
+use super::mime::spans::{spans_within, TextSpan};
 use super::mime::transfer::decode_transfer;
 use super::mime::words::{decode_words, is_hidden_mark, tidy_line};
-use super::wire::{MailAttachment, MailBoxName, MailFrom, MailInvite, MailMessage};
+use super::wire::{MailAttachment, MailBoxName, MailFrom, MailInvite, MailMessage, MailText};
 
 const HEADER_NAMES: [&str; 9] = [
     "list-id",
@@ -45,11 +46,22 @@ pub(crate) struct RawMail<'a> {
 
 pub(crate) struct BodyText {
     pub text: String,
+    pub spans: Option<Vec<TextSpan>>,
     pub is_cut: bool,
     pub hosts: Vec<String>,
 }
 
-fn clip(mut text: String, max_bytes: usize) -> (String, bool) {
+impl From<BodyText> for MailText {
+    fn from(body: BodyText) -> Self {
+        Self {
+            text: body.text,
+            spans: body.spans,
+            is_text_cut: body.is_cut,
+        }
+    }
+}
+
+pub(crate) fn clip(mut text: String, max_bytes: usize) -> (String, bool) {
     if text.len() <= max_bytes {
         return (text, false);
     }
@@ -72,33 +84,42 @@ fn plain_text(decoded: String) -> String {
         .to_string()
 }
 
-pub(crate) fn body_text(leaf: &Leaf, bytes: &[u8], max_bytes: usize) -> BodyText {
-    let is_partial = leaf.size > bytes.len() as u64;
+pub(crate) fn decoded_body(leaf: &Leaf, bytes: &[u8]) -> String {
     let raw = decode_transfer(bytes, &leaf.encoding);
     let mut decoded = match leaf.param("charset") {
         Some(label) => decode_charset(&raw, &label),
         None => decode_unlabelled(&raw),
     };
-    if is_partial {
+    if is_partial(leaf, bytes) {
         let whole = decoded.trim_end_matches('\u{fffd}').len();
         decoded.truncate(whole);
     }
-    let (text, hosts) = match leaf.mime_type == "text/html" {
+    decoded
+}
+
+pub(crate) fn is_partial(leaf: &Leaf, bytes: &[u8]) -> bool {
+    leaf.size > bytes.len() as u64
+}
+
+pub(crate) fn body_text(leaf: &Leaf, bytes: &[u8], max_bytes: usize) -> BodyText {
+    let decoded = decoded_body(leaf, bytes);
+    let (text, hosts, spans) = match leaf.mime_type == "text/html" {
         true => {
             let page = text_of_html(&decoded);
-            (page.text, page.hosts)
+            (page.text, page.hosts, Some(page.spans))
         }
         false => {
             let text = plain_text(decoded);
             let mut hosts = LinkHosts::default();
             hosts.scan(&text);
-            (text, hosts)
+            (text, hosts, None)
         }
     };
     let (text, is_clipped) = clip(text, max_bytes);
     BodyText {
+        spans: spans.map(|spans| spans_within(spans, &text)),
         text,
-        is_cut: is_partial || is_clipped,
+        is_cut: is_partial(leaf, bytes) || is_clipped,
         hosts: hosts.into_hosts(),
     }
 }
@@ -219,9 +240,9 @@ pub(crate) fn message_of(raw: RawMail<'_>, max_text_bytes: usize) -> MailMessage
     let body = raw
         .body
         .map(|(leaf, bytes)| body_text(leaf, bytes, max_text_bytes));
-    let (text, is_text_cut, link_hosts) = match body {
-        Some(body) => (body.text, body.is_cut, body.hosts),
-        None => (String::new(), false, Vec::new()),
+    let (text, spans, is_text_cut, link_hosts) = match body {
+        Some(body) => (body.text, body.spans, body.is_cut, body.hosts),
+        None => (String::new(), None, false, Vec::new()),
     };
     MailMessage {
         id: message_id(&headers)
@@ -239,7 +260,9 @@ pub(crate) fn message_of(raw: RawMail<'_>, max_text_bytes: usize) -> MailMessage
         subject: headers.text("subject"),
         at: raw.at,
         text,
+        spans,
         is_text_cut,
+        has_formatted: formatted_leaf(raw.leaves).is_some(),
         headers: kept_headers(&headers),
         refs: refs_of(&headers),
         invite: invite(raw.leaves, raw.calendar),

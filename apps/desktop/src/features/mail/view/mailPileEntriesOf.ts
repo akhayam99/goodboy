@@ -17,7 +17,12 @@ export const mailPileEntriesOf = ({ row, senders, now }: Params): ReadonlyArray<
     .sort((left, right) => right.at - left.at)
     .map((message) =>
       mailEntryOf({
-        row: { ...row, mails: [message], sender: message.from },
+        row: {
+          ...row,
+          kind: row.closedIds.includes(message.id) ? 'private' : row.kind,
+          mails: [message],
+          sender: message.from,
+        },
         key: `${row.hash}:${mailUidKeyOf({ message })}`,
         senders,
         now,

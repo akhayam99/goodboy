@@ -13,6 +13,7 @@ fn leaf(section: &str, mime_type: &str, encoding: &str, size: usize) -> Leaf {
         size: size as u64,
         is_attached: false,
         disposition_params: Vec::new(),
+        version_of: None,
     }
 }
 
@@ -259,4 +260,18 @@ fn a_very_long_references_header_is_read_once() {
     let mail = read(&header, "text/plain", "7bit", "");
     assert_eq!(mail.refs.len(), MAX_REFS);
     assert!(started.elapsed() < std::time::Duration::from_secs(1));
+}
+
+#[test]
+fn a_cut_text_keeps_only_the_spans_it_still_holds() {
+    let html = "<h1>Uno</h1><a href=\"https://acme.example/1\">due</a>";
+    let found = body_text(
+        &leaf("1", "text/html", "7bit", html.len()),
+        html.as_bytes(),
+        12,
+    );
+    assert_eq!(found.text, "Uno\n\ndue (ht");
+    assert_eq!(found.spans.map(|spans| spans.len()), Some(1));
+    let plain = body_text(&leaf("1", "text/plain", "7bit", 2), b"ok", 12);
+    assert_eq!(plain.spans, None);
 }

@@ -247,7 +247,7 @@ async fn the_whole_text_is_read_from_the_box_it_sits_in() {
     let deps = deps_of(mac.clone());
     let account = mac_account("robin@acme.example");
     let text = text_with(&account, MailBoxName::Sent, 21, &deps).await;
-    assert_eq!(text.unwrap(), "Yes.");
+    assert_eq!(text.unwrap().text.text, "Yes.");
     let asked = mac.asked.lock().unwrap();
     let (_, args) = asked.last().unwrap();
     assert_eq!(args[2], "[Gmail]/Sent Mail");

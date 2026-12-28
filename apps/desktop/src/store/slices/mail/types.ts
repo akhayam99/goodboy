@@ -4,10 +4,12 @@ import type {
   MailConnectRequest,
   MailFailureKind,
   MailHideKind,
+  MailMessage,
   MailMarkKind,
   ProjectId,
   WorkspaceId,
 } from '@goodboy/types';
+import type { MailLock } from '../../../features/mail/rules/mailRuleTypes';
 
 export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
@@ -76,6 +78,11 @@ export type UndoMailMarkParams = {
 export type MailHideParams = {
   readonly kind: MailHideKind;
   readonly value: string;
+};
+
+export type SealMailParams = {
+  readonly message: MailMessage;
+  readonly lock: MailLock;
 };
 
 export type StartMailCheckParams = {

@@ -79,3 +79,36 @@ fn an_empty_plain_part_gives_way_to_the_html_one() {
         Some("1")
     );
 }
+
+fn formatted(text: &str) -> Option<String> {
+    formatted_leaf(&read(text)).map(|leaf| leaf.section.clone())
+}
+
+#[test]
+fn the_formatted_part_is_the_one_html_version_of_the_plain_part() {
+    let attached = "(\"text\" \"html\" NIL NIL NIL \"7bit\" 900 1 NIL (\"attachment\" NIL) NIL)";
+    for (structure, expected) in [
+        (
+            format!("({PLAIN} {HTML} \"ALTERNATIVE\" NIL NIL NIL)"),
+            Some("2"),
+        ),
+        (
+            format!("(({PLAIN} ({HTML} \"related\") \"alternative\") {attached} \"mixed\")"),
+            Some("1.2.1"),
+        ),
+        (format!("({PLAIN} {HTML} \"mixed\" NIL NIL NIL)"), None),
+        (
+            format!("({PLAIN} ({HTML} {HTML} \"mixed\") \"alternative\")"),
+            None,
+        ),
+        (format!("({PLAIN} {attached} \"alternative\")"), None),
+        (
+            format!("(({PLAIN} \"alternative\") {HTML} \"mixed\")"),
+            None,
+        ),
+        (HTML.to_string(), None),
+        (PLAIN.to_string(), None),
+    ] {
+        assert_eq!(formatted(&structure).as_deref(), expected, "{structure}");
+    }
+}
