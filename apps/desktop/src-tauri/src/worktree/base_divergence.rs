@@ -43,7 +43,7 @@ pub(super) fn fetch_base_remote(
     remote: &str,
     token: Option<&str>,
 ) -> Result<(), String> {
-    let result = crate::remote_auth::run_git_authenticated_within(
+    let result = crate::remote_auth::fetch_in_english(
         &["fetch", "--no-tags", "--no-prune", remote],
         project_path,
         token,
