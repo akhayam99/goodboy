@@ -1,4 +1,4 @@
-import { childAskCallOf } from '@goodboy/core/auto';
+import { childAskCallOf, isSecretPath } from '@goodboy/core/auto';
 import { prefixRuleFor, toolClassOf } from '@goodboy/core/permissions';
 import {
   brandId,
@@ -9,6 +9,7 @@ import {
   type PermissionScope,
   type SessionId,
 } from '@goodboy/types';
+import { toolFilePath } from '../../../features/chat/utils/toolFilePath';
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
 import type { OpenPermissionAsk } from '../../../features/permissions/openPermissionAsksOf';
 import { isCutInput } from './isCutInput';
@@ -27,13 +28,18 @@ type Params = {
 type CoverParams = {
   readonly ask: OpenPermissionAsk;
   readonly pattern: PermissionRulePattern;
+  readonly decision: PermissionDecisionKind;
 };
 
 const CHAIN = /[;&|`<>\n]|\$\(/;
 
-const isCoveredByRule = ({ ask, pattern }: CoverParams): boolean => {
+const isCoveredByRule = ({ ask, pattern, decision }: CoverParams): boolean => {
   const { toolName, input } = ask;
   if (isCutInput({ input })) {
+    return false;
+  }
+  const path = toolClassOf({ toolName }) === 'read' ? toolFilePath({ input }) : null;
+  if (decision === 'allow' && path !== null && isSecretPath({ path })) {
     return false;
   }
   if (pattern.argsMatcher == null) {
@@ -58,7 +64,7 @@ export const answerCoveredAsks = ({
   const at = brandId<IsoDateTime>({ value: new Date().toISOString() });
   const { open } = askBatchOf({ events: get().transcripts[agentId] ?? [] });
   for (const ask of open) {
-    if (ask.toolUseId === toolUseId || !isCoveredByRule({ ask, pattern })) {
+    if (ask.toolUseId === toolUseId || !isCoveredByRule({ ask, pattern, decision })) {
       continue;
     }
     get().appendTurnEvent(agentId, sessionId, {

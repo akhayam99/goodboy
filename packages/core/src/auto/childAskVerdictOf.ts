@@ -23,9 +23,19 @@ const SECRET_SEGMENTS: ReadonlySet<string> = new Set([
   '.ssh',
   '.aws',
   '.gnupg',
+  '.kube',
   '.netrc',
+  '.npmrc',
+  '.pgpass',
+  'credentials',
+  'credentials.json',
+  'id_dsa',
+  'id_ecdsa',
+  'id_ed25519',
   'id_rsa',
 ]);
+
+const SECRET_ENDINGS: ReadonlyArray<string> = ['.key', '.p12', '.pem', '.pfx'];
 
 type InputParams = {
   readonly input: unknown;
@@ -84,6 +94,7 @@ type SecretParams = {
 };
 
 export const isSecretPath = ({ path }: SecretParams): boolean =>
+  SECRET_ENDINGS.some((ending) => path.endsWith(ending)) ||
   path.split('/').some((segment) => SECRET_SEGMENTS.has(segment) || segment.startsWith('.env'));
 
 export type ChildAskCallParams = {

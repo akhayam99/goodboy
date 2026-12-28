@@ -205,6 +205,31 @@ describe('a rule answers what else it covers', () => {
     expect(followUps).toHaveLength(1);
   });
 
+  it('leaves a key and a secret file of the same folder to the person', async () => {
+    const paths = ['a.ts', 'b.ts', '.env', '.env.local', 'server.pem', 'id_ed25519'];
+    const reads = paths.map((name) =>
+      asked({
+        toolUseId: name,
+        toolName: 'Read',
+        input: { file_path: `/work/payments-api/${name}` },
+      }),
+    );
+    useAppStore.setState({ transcripts: { [AGENT_ID]: reads } });
+
+    await useAppStore.getState().allowWithRule({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      toolUseId: 'a.ts',
+      toolName: 'Read',
+      runId: RUN_ID,
+      scope: 'session',
+      pattern: { tool: 'Read', argsMatcher: '//work/payments-api/**' },
+    });
+
+    expect(new Set(decidedIds())).toEqual(new Set(['a.ts', 'b.ts']));
+    expect(followUps).toEqual([]);
+  });
+
   it('leaves another folder, another command and a chained command to the person', async () => {
     useAppStore.setState({
       transcripts: {

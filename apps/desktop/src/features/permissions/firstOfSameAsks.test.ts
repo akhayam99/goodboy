@@ -36,11 +36,14 @@ describe('firstOfSameAsks', () => {
   });
 
   it('never folds a key or a secret file into a folder', () => {
-    const asks = ['app/a.ts', 'app/.env', 'app/.env.local'].map((path) =>
-      ask({ toolUseId: path, toolName: 'Read', input: { file_path: `/work/${path}` } }),
-    );
+    const paths = ['a.ts', '.env', '.env.local', 'id_ed25519', 'server.pem', 'credentials.json'];
+    const asks = paths
+      .map((name) => `app/${name}`)
+      .map((path) =>
+        ask({ toolUseId: path, toolName: 'Read', input: { file_path: `/work/${path}` } }),
+      );
 
-    expect(idsOf({ asks })).toHaveLength(3);
+    expect(idsOf({ asks })).toHaveLength(paths.length);
   });
 
   it('folds a command only with the very same command', () => {

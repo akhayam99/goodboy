@@ -10,12 +10,20 @@ const isNaming = ({ command }: Params): boolean => {
   return rest.length > 0 && !command.includes(' ') && /^\w+$/.test(first);
 };
 
+type SpotParams = {
+  readonly command: string;
+  readonly index: number;
+};
+
+const isRedirect = ({ command, index }: SpotParams): boolean =>
+  command[index] === '&' && (command[index - 1] === '>' || command[index + 1] === '>');
+
 export const shellPartsOf = ({ command }: Params): ReadonlyArray<string> => {
   const parts: string[] = [];
   let part = '';
   let quote: string | null = null;
-  for (const char of command) {
-    if (quote === null && BREAKS.has(char)) {
+  for (const [index, char] of command.split('').entries()) {
+    if (quote === null && BREAKS.has(char) && !isRedirect({ command, index })) {
       parts.push(part);
       part = '';
       continue;

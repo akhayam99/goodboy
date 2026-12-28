@@ -34,6 +34,18 @@ describe('hopelessAskFactOf', () => {
     );
   });
 
+  it('reads a redirect as a piece of its command', () => {
+    for (const redirect of ['2>&1', '&> out.txt', '>& out.txt']) {
+      const command = `curl https://example.test ${redirect} | tail -5`;
+      expect(factOf({ job: 'git', command }), redirect).toContain(
+        `\`curl https://example.test ${redirect}\``,
+      );
+    }
+    expect(factOf({ job: 'implementer', command: 'pnpm test 2>&1 & git push' })).toContain(
+      '`git push`',
+    );
+  });
+
   it('refuses a push inside a line for every job', () => {
     for (const job of ['git', 'implementer', 'scout'] as const) {
       expect(factOf({ job, command: 'git status && git push origin ak/retry' }), job).toContain(

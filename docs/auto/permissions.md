@@ -341,7 +341,8 @@ agent again here and in the other windows, so it stops showing as waiting for a 
 Reads of one folder by one agent, and the very same command asked twice, are one card with
 one answer (`sameAskKeyOf`). The card lists every file. A key or an `.env` file, a command
 that differs and a request kept only in part stay on their own. A saved rule also answers
-the open asks of that agent that it covers, never a chained command (`answerCoveredAsks`).
+the open asks of that agent that it covers, never a chained command, and a yes never a key
+or an `.env` file (`answerCoveredAsks`, `isSecretPath`).
 The app's own `query` tool can't be forbidden from a card, because every agent reads through it.
 
 ### A remote branch delete
