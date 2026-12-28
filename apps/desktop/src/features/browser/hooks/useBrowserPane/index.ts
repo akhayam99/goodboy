@@ -16,6 +16,7 @@ import { isTabGone } from '../../isTabGone';
 import { openPage } from '../../openPage';
 import { outsideAddressOf } from '../../outsideAddressOf';
 import { showBrowserTab } from '../../showBrowserTab';
+import { passkeyActionsOf } from '../../passkeyActionsOf';
 import { pinProjectOf } from '../../pinProjectOf';
 import { workspaceNameOf } from '../../workspaceNameOf';
 import { shownTabOf } from '../../shownTabOf';
@@ -574,10 +575,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     },
     isPasskeyBlocked,
     passkeyAsk,
-    dismissPasskey: () => onShown({ command: browserHost.dismissPasskey }),
-    askPasskeyAgain: () => onShown({ command: browserHost.askPasskeyAgain }),
-    choosePasskey: ({ credentialId }) =>
-      onShown({ command: ({ tabId }) => browserHost.choosePasskey({ tabId, credentialId }) }),
+    ...passkeyActionsOf({ fact: shownFact, onShown }),
     passkeys,
     find: async ({ text, isBackwards }) => {
       if (shownLiveId === undefined) {

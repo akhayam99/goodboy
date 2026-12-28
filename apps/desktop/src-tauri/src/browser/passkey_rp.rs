@@ -67,6 +67,11 @@ fn is_domain(name: &str) -> bool {
     !is_numeric_end && name.split('.').all(is_label)
 }
 
+pub(crate) fn is_host_or_parent(name: &str, host: &str) -> bool {
+    host.strip_suffix(name)
+        .is_some_and(|rest| rest.is_empty() || rest.ends_with('.'))
+}
+
 pub(crate) fn rp_id_of(
     frame: &PageFrame,
     asked: Option<&str>,

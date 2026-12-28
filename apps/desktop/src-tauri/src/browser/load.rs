@@ -56,13 +56,14 @@ pub(crate) fn report_load<R: Runtime>(
     if phase == LoadPhase::Started {
         registry.mark_navigated(tab_id);
         super::act::after_landing(app, Arrival { tab_id, url });
-        super::passkey_host::new_document(app, tab_id);
         registry.clear_passkey(tab_id);
+        super::passkey_host::new_document(app, tab_id);
     }
     if phase == LoadPhase::Finished {
         if let Some(facts) = registry.set_url(tab_id, url) {
             visit_rows::save_visit(app, &facts.session_id, url, &facts.title);
         }
+        super::passkey_host::landed(app, tab_id, url);
     }
     let Some(window_label) = registry.window_of(tab_id) else {
         return;

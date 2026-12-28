@@ -33,6 +33,10 @@ export type BrowserPaneSceneState =
   | 'more'
   | 'handoff'
   | 'passkey'
+  | 'passkey-missing'
+  | 'passkey-touch'
+  | 'passkey-choose'
+  | 'passkey-offer'
   | 'loading'
   | 'keys'
   | 'find'
@@ -381,6 +385,25 @@ const ownerSessionOf = ({ payload }: PayloadParams): unknown => {
 
 const SIGN_IN_URL = 'https://id.cascadia.dev/signin';
 
+const PASSKEY_ACCOUNTS = ['dana', 'mara', 'nora', 'release-approvals-europe'].map((name) => ({
+  credentialId: `mock-passkey-${name}`,
+  name: `${name}@cascadia.dev`,
+  createdMs: Date.UTC(2026, 10, 3, 12),
+}));
+
+const PASSKEY_FACTS_OF: Readonly<Partial<Record<BrowserPaneSceneState, Partial<BrowserTabFacts>>>> =
+  {
+    passkey: { isPasskeyBlocked: true },
+    'passkey-missing': { passkeyAsk: { kind: 'missing', isWaiting: true } },
+    'passkey-touch': { passkeyAsk: { kind: 'touch', site: 'cascadia.dev' } },
+    'passkey-choose': {
+      passkeyAsk: { kind: 'choose', site: 'cascadia.dev', accounts: PASSKEY_ACCOUNTS },
+    },
+    'passkey-offer': {
+      passkeyOffer: { site: 'cascadia.dev', url: 'https://id.cascadia.dev/passkeys' },
+    },
+  };
+
 const SAVED_COPY_URL = 'file:///mirror/rounding-drift/index.html';
 
 type FirstTabParams = {
@@ -465,7 +488,7 @@ const seedPeek = ({ tabs }: PeekParams): void => {
 export const seedBrowserPane = ({ state }: SeedParams): void => {
   seedActivityRunScene();
   const projectId = pinProjectOf({ state: useAppStore.getState(), sessionId: SESSION_ID });
-  const isPasskey = state === 'passkey';
+  const isPasskey = state !== 'passkey-offer' && PASSKEY_FACTS_OF[state] !== undefined;
   const isSavedCopy = state === 'saved-copy';
   const isSignInPage = isPasskey || state === 'act-signin';
   const workspaceId = useAppStore.getState().currentWorkspaceId;
@@ -523,7 +546,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   ];
   let live = tabs
     .map(factsOf)
-    .map((facts, index) => ({ ...facts, isPasskeyBlocked: isPasskey && index === 0 }));
+    .map((facts, index) => (index === 0 ? { ...facts, ...PASSKEY_FACTS_OF[state] } : facts));
   let opened = 0;
   browserToolsDockPref.write({
     place: { side: DOCK_SIDE_OF[state] ?? 'bottom', height: 210, width: 360 },
@@ -584,7 +607,7 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       case 'browser_tab_passkey_dismiss': {
         const tabId = textOf({ payload, field: 'tabId' });
         live = live.map((facts) =>
-          facts.id === tabId ? { ...facts, isPasskeyBlocked: false } : facts,
+          facts.id === tabId ? { ...facts, isPasskeyBlocked: false, passkeyAsk: undefined } : facts,
         );
         return live.find((facts) => facts.id === tabId) ?? null;
       }
