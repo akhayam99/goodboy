@@ -1,5 +1,7 @@
 import { hostEventOf } from './hostEventOf';
 import { isAutomaticMail } from './isAutomaticMail';
+import { isDatedAccountCheck } from './isDatedAccountCheck';
+import { isOfferSubject } from './isOfferSubject';
 import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
 import { MAIL_SECRET_WORDS } from './MAIL_SECRET_WORDS';
 import type { MailItem, MailLock } from './mailRuleTypes';
@@ -16,22 +18,29 @@ export const mailLockOf = ({ mail }: Params): MailLock | null => {
   }
   const isAutomatic = isAutomaticMail({ mail });
   const subject = mail.subject.replace(UNSEEN, '').replace(MAIL_PLAIN_CODE, ' ');
-  if (MAIL_SECRET_WORDS.named.test(subject)) {
+  const text = `${mail.subject}\n${mail.text}`.replace(UNSEEN, '');
+  const isListed = mail.headers['list-unsubscribe'] !== undefined;
+  const isNamed = MAIL_SECRET_WORDS.named.test(subject);
+  if (isNamed && !(isListed && isOfferSubject({ subject, text }))) {
     return 'certain';
   }
   if (isAutomatic && MAIL_SECRET_WORDS.automaticNamed.test(subject)) {
     return 'certain';
   }
-  const text = `${mail.subject}\n${mail.text}`.replace(UNSEEN, '');
   if (isAutomatic && MAIL_SECRET_WORDS.linkUse.test(text)) {
+    return 'certain';
+  }
+  const isPressed = isAutomatic && MAIL_SECRET_WORDS.linkPress.test(text);
+  if (isPressed && !isDatedAccountCheck({ text })) {
     return 'certain';
   }
   if (MAIL_SECRET_WORDS.credential.test(text)) {
     return 'certain';
   }
-  const code = secretCodeOf({ text, isAutomatic });
+  const code = secretCodeOf({ text, isAutomatic, isListed });
   if (code === 'certain') {
     return code;
   }
-  return secretLinkOf({ subject, text, isAutomatic }) ?? code;
+  const link = secretLinkOf({ subject, text, isAutomatic });
+  return link ?? code ?? (isNamed || isPressed ? 'possible' : null);
 };

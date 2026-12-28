@@ -1,12 +1,14 @@
 import { isCodeShaped } from './isCodeShaped';
 import { MAIL_CODE_SHAPE } from './MAIL_CODE_SHAPE';
 import { MAIL_CODE_WORDS } from './MAIL_CODE_WORDS';
+import { MAIL_DISCOUNT_WORDS } from './MAIL_DISCOUNT_WORDS';
 import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
 import type { MailLock } from './mailRuleTypes';
 
 type Params = {
   readonly text: string;
   readonly isAutomatic: boolean;
+  readonly isListed: boolean;
 };
 
 type CandidateParams = {
@@ -18,6 +20,7 @@ type CandidateParams = {
 type CouponParams = {
   readonly found: string;
   readonly around: string;
+  readonly isListed: boolean;
 };
 
 const CANDIDATE = new RegExp(
@@ -32,8 +35,7 @@ const HANDED =
   /(?:[:=]|(?<!\p{L})(?:is|[eè]|ist|est|es|use|enter|type|usa|inserisci|utiliza|introduce|ingresa|gib|nutze|verwende|saisissez|utilisez|entrez))\s{1,4}$|[:=]\s{0,4}$/iu;
 const NAMED_AFTER = /^\s{0,4}(?:is|[eè]|ist|est|es|to (?:verify|confirm|sign|log))(?!\p{L})/iu;
 const COUPON_SHAPE = /^[A-Z]{3,}\d{1,4}$/;
-const DISCOUNT =
-  /\d ?%|(?<!\p{L})(?:off|checkout|discount|coupon|sale|cart|scont[oi]|carrello|saldi|rabatt|gutschein|warenkorb|remise|soldes|panier|descuento|rebajas|carrito)(?!\p{L})/iu;
+const HAS_LETTER = /[A-Z]/;
 const AUTOMATIC_REACH = 100;
 const PERSON_REACH = 40;
 const NUMBER_REACH = 40;
@@ -44,13 +46,13 @@ const isAloneOnLine = ({ text, found, at }: CandidateParams): boolean => {
   return /(?:^|\n)[ \t>*]{0,6}$/.test(before) && /^[ \t*.]{0,6}(?:\r?\n|$)/.test(after);
 };
 
-const isCoupon = ({ found, around }: CouponParams): boolean =>
-  COUPON_SHAPE.test(found) &&
-  DISCOUNT.test(around) &&
+const isCoupon = ({ found, around, isListed }: CouponParams): boolean =>
+  (isListed ? HAS_LETTER : COUPON_SHAPE).test(found) &&
+  MAIL_DISCOUNT_WORDS.test(around) &&
   !MAIL_CODE_WORDS.named.test(around) &&
   !MAIL_CODE_WORDS.weak.test(around);
 
-export const secretCodeOf = ({ text, isAutomatic }: Params): MailLock | null => {
+export const secretCodeOf = ({ text, isAutomatic, isListed }: Params): MailLock | null => {
   const hasCue = MAIL_CODE_WORDS.strong.test(text) || MAIL_CODE_WORDS.weak.test(text);
   if (!hasCue) {
     return null;
@@ -82,7 +84,7 @@ export const secretCodeOf = ({ text, isAutomatic }: Params): MailLock | null => 
     if (!isCode) {
       continue;
     }
-    if (!isCoupon({ found, around })) {
+    if (!isCoupon({ found, around, isListed })) {
       return 'certain';
     }
     lock = 'possible';
