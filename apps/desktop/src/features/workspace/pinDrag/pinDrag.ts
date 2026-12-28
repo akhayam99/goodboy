@@ -10,6 +10,7 @@ import {
 import type { SessionId } from '@goodboy/types';
 import { announce } from '../../../shared/lib/announcer';
 import { useAppStore } from '../../../store';
+import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { pinDragStore } from './pinDragStore';
 import type { PinDropTarget } from './pinDropTarget';
 import { pinGeometryOf } from './pinGeometryOf';
@@ -186,7 +187,8 @@ const dropPin = (): void => {
     return;
   }
   const { hover, sessionId } = view;
-  if (hover === null) {
+  const isGone = sessionById(useAppStore.getState().sessions, sessionId) === undefined;
+  if (hover === null || isGone) {
     cancel();
     return;
   }
@@ -368,8 +370,8 @@ const press = ({ event, sessionId, title, isPinned }: PressParams): void => {
       if (!isActive) {
         return;
       }
+      suppressNextClick();
       if (pinDragStore.get()?.isInSidebar === true) {
-        suppressNextClick();
         dropPin();
         return;
       }

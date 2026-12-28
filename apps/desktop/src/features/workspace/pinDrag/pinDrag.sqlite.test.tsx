@@ -392,6 +392,46 @@ describe('dragging a sidebar session onto Pinned', () => {
     expect(onStageDrop).not.toHaveBeenCalled();
   });
 
+  it('opens nothing when the pointer lets go over the row after Escape', async () => {
+    await pin([LEDGER]);
+    mountSidebar();
+    const navigate = vi.fn();
+    act(() => useAppStore.setState({ navigate }));
+    const box = rowOf(PAYMENTS).getBoundingClientRect();
+    press({ id: PAYMENTS, x: box.x + 20, y: box.y + 16 });
+    moveTo({ x: 100, y: 190 });
+
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await Promise.resolve();
+    });
+    act(() => {
+      fireEvent.pointerUp(window, { clientX: 100, clientY: 190, pointerId: 1 });
+      fireEvent.click(rowOf(PAYMENTS));
+    });
+
+    expect(pinDragStore.get()).toBeNull();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('pins nothing when the session is deleted while it is dragged', async () => {
+    await pin([LEDGER]);
+    mountSidebar();
+    const box = rowOf(PAYMENTS).getBoundingClientRect();
+    press({ id: PAYMENTS, x: box.x + 20, y: box.y + 16 });
+    moveTo({ x: 100, y: 190 });
+    act(() =>
+      useAppStore.setState((state) => ({
+        sessions: state.sessions.filter(({ id }) => id !== PAYMENTS),
+      })),
+    );
+    await release({ x: 100, y: 190 });
+
+    await waitFor(() => expect(pinDragStore.get()).toBeNull());
+    expect(pinned()).toEqual([LEDGER]);
+    expect(await stored()).toEqual([LEDGER]);
+  });
+
   it('does not select the row it dragged', async () => {
     await pin([LEDGER]);
     mountSidebar();
