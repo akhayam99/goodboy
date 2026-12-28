@@ -25,6 +25,7 @@ import {
   type StoryStore,
 } from '../../../../../store/storyHarness';
 import type { VoiceHeard } from '../../../../../store/slices/voice/state';
+import { SETTING_VOICE_REPLY } from '../../../../settings/settings';
 import { STORAGE_KEYS } from '../../../../../shared/lib/storage-keys';
 import { LISTEN_NOTES } from '../../../listening/listenNotes';
 import { firstListenNote } from '../../../listening/firstListenNote';
@@ -229,6 +230,54 @@ describe('the card host', () => {
 
     act(() => store.getState().voiceReplyEnd());
     pass(900);
+    expect(card()).not.toBeNull();
+    pass(200);
+    expect(card()).toBeNull();
+  });
+
+  it('leaves the time to read a note that comes when a call stops the voice', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    mount();
+    const heard = heardOf({ verdict: 'planned', said: 'what is left on ledger-core' });
+    const key = `answer:${heard.id}`;
+    const turn = turnEntryOf({
+      id: heard.id,
+      said: heard.said,
+      source: 'voice',
+      languages: ['en'],
+      outcome: 'Answered',
+      status: 'done',
+      steps: [],
+      items: [{ kind: 'answer', markdown: 'Two checks still run.', refs: [], asOf: null }],
+      workspaceId: A.workspaceId,
+      createdAt: '2026-12-27T10:00:00.000Z',
+    });
+    act(() => {
+      store.setState((state) => ({
+        settings: { ...state.settings, [SETTING_VOICE_REPLY]: 'true' },
+        voiceTurns: { [turn.id]: turn },
+        voiceTurnIds: [turn.id],
+        voiceHeard: heard,
+        voiceReplySpeaking: { replyId: 'reply-one', key },
+      }));
+    });
+    pass(30_000);
+
+    act(() => {
+      store.getState().voiceReplyTell({
+        key,
+        note: {
+          kind: 'cut',
+          isRecording: false,
+          isQuestion: false,
+          app: null,
+          isOnSpeakers: false,
+        },
+      });
+      store.getState().voiceReplyEnd();
+    });
+    expect(card()?.textContent).toContain('Stopped, you were in a call.');
+    pass(5_900);
     expect(card()).not.toBeNull();
     pass(200);
     expect(card()).toBeNull();
