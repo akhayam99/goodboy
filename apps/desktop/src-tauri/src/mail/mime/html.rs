@@ -590,6 +590,9 @@ impl Reader {
     fn read(&mut self, html: &str) {
         let mut index = 0;
         while index < html.len() {
+            if self.look.as_ref().is_some_and(Look::is_unsure) {
+                return;
+            }
             let rest = &html[index..];
             if let Some(comment) = rest.strip_prefix("<!--") {
                 index += 4 + end_after(comment, "-->");

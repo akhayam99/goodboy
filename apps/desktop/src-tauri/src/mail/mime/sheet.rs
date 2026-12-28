@@ -1,7 +1,12 @@
+use super::look::takes_effect;
+use super::shade::is_picture;
 use std::collections::HashMap;
+use std::rc::Rc;
 
 const MAX_RULES: usize = 1_000;
-const MAX_WORK: usize = 4_000_000;
+pub(super) const MAX_WORK: usize = 4_000_000;
+const BYTES_IN_STEP: usize = 64;
+const MAX_REMEMBERED: usize = 4_096;
 const MAX_CLASSES: usize = 64;
 const MAX_DECLARATIONS: usize = 64;
 const MAX_NESTING: usize = 2;
@@ -58,21 +63,91 @@ struct Rule {
     tag: Option<String>,
     id: Option<String>,
     classes: Vec<String>,
-    declarations: Vec<Declaration>,
+    declarations: Vec<Rc<Declaration>>,
     is_sure: bool,
+    steps: usize,
 }
 
 #[derive(Default)]
 pub(super) struct Sheet {
     rules: Vec<Rule>,
     by_key: HashMap<String, Vec<usize>>,
-    work: usize,
+    remembered: HashMap<String, Rc<Found>>,
+    pub work: usize,
     pub is_unsure: bool,
 }
 
-pub(super) struct Found<'a> {
-    pub declarations: &'a [Declaration],
-    pub is_sure: bool,
+#[derive(Default)]
+pub(super) struct Layers {
+    pub plain: Vec<Rc<Declaration>>,
+    pub important: Vec<Rc<Declaration>>,
+}
+
+#[derive(Default)]
+pub(super) struct Found {
+    pub sure: Layers,
+    pub every: Layers,
+    steps: usize,
+}
+
+fn steps_of(text: &str) -> usize {
+    1 + text.len() / BYTES_IN_STEP
+}
+
+fn declaration_steps(declarations: &[Rc<Declaration>]) -> usize {
+    declarations
+        .iter()
+        .map(|declaration| steps_of(&declaration.value))
+        .sum()
+}
+
+fn settled(rules: &[&Rule], is_important: bool) -> Vec<Rc<Declaration>> {
+    let mut seen: Vec<(&str, bool)> = Vec::new();
+    let mut kept = Vec::new();
+    let last_first = rules
+        .iter()
+        .rev()
+        .flat_map(|rule| rule.declarations.iter().rev())
+        .filter(|declaration| declaration.is_important == is_important);
+    for declaration in last_first {
+        let name = declaration.name.as_str();
+        let known = seen.iter().position(|(seen, _)| *seen == name);
+        if known.is_some_and(|index| seen[index].1) {
+            continue;
+        }
+        let is_final = takes_effect(declaration);
+        match known {
+            Some(_) if !is_final => continue,
+            Some(index) => seen[index].1 = true,
+            None => seen.push((name, is_final)),
+        }
+        kept.push(Rc::clone(declaration));
+    }
+    kept.reverse();
+    kept
+}
+
+impl Layers {
+    fn of(rules: &[&Rule]) -> Self {
+        Self {
+            plain: settled(rules, false),
+            important: settled(rules, true),
+        }
+    }
+
+    fn steps(&self) -> usize {
+        declaration_steps(&self.plain) + declaration_steps(&self.important)
+    }
+}
+
+impl Found {
+    fn of(sure: Layers, every: Layers) -> Self {
+        Self {
+            steps: sure.steps() + every.steps(),
+            sure,
+            every,
+        }
+    }
 }
 
 fn without_comments(css: &str) -> String {
@@ -127,6 +202,10 @@ pub(super) fn declarations_of(style: &str) -> Declarations {
         let (value, is_important) = match value.split_once('!') {
             Some((value, _)) => (value.trim_end().to_string(), true),
             None => (value, false),
+        };
+        let value = match name.starts_with("background") && is_picture(&value) {
+            true => "url()".to_string(),
+            false => value,
         };
         found.kept.push(Declaration {
             name,
@@ -186,7 +265,7 @@ fn block_end(css: &str) -> usize {
 }
 
 impl Rule {
-    fn of(selector: &str, declarations: &[Declaration], reach: Reach) -> Option<Self> {
+    fn of(selector: &str, declarations: &[Rc<Declaration>], reach: Reach) -> Option<Self> {
         let selector = selector.trim();
         if PASSING_STATES.iter().any(|state| selector.contains(state)) {
             return None;
@@ -207,6 +286,7 @@ impl Rule {
             classes: Vec::new(),
             declarations: declarations.to_vec(),
             is_sure: reach == Reach::Always && plain.len() == selector.len(),
+            steps: 0,
         };
         let mut rest = &plain[head..];
         while !rest.is_empty() {
@@ -220,6 +300,8 @@ impl Rule {
             }
             rest = &rest[end..];
         }
+        let class_steps: usize = rule.classes.iter().map(|class| steps_of(class)).sum();
+        rule.steps = 1 + class_steps + declaration_steps(declarations);
         Some(rule)
     }
 
@@ -242,7 +324,7 @@ impl Rule {
             && self
                 .classes
                 .iter()
-                .all(|wanted| classes.contains(&wanted.as_str()))
+                .all(|wanted| classes.binary_search(&wanted.as_str()).is_ok())
     }
 }
 
@@ -286,25 +368,52 @@ impl Sheet {
     }
 
     fn keep(&mut self, selectors: &str, inside: &str, reach: Reach) {
-        let found = declarations_of(inside);
-        self.is_unsure |= found.is_unsure;
-        if found.kept.is_empty() {
+        let Declarations { kept, is_unsure } = declarations_of(inside);
+        self.is_unsure |= is_unsure;
+        if kept.is_empty() {
             return;
         }
+        let kept: Vec<Rc<Declaration>> = kept.into_iter().map(Rc::new).collect();
         for selector in selectors.split(',') {
             if self.rules.len() >= MAX_RULES || selector.contains('\\') {
                 self.is_unsure = true;
                 return;
             }
-            self.rules.extend(Rule::of(selector, &found.kept, reach));
+            self.rules.extend(Rule::of(selector, &kept, reach));
         }
     }
 
-    pub(super) fn found_for(&mut self, tag: &str, id: &str, classes: &str) -> Vec<Found<'_>> {
+    fn can_spend(&mut self, steps: usize) -> bool {
+        self.work += steps;
+        self.is_unsure |= self.work > MAX_WORK;
+        !self.is_unsure
+    }
+
+    pub(super) fn found_for(&mut self, tag: &str, id: &str, classes: &str) -> Rc<Found> {
         if self.rules.is_empty() || self.is_unsure {
-            return Vec::new();
+            return Rc::default();
         }
-        let classes: Vec<&str> = classes.split_ascii_whitespace().take(MAX_CLASSES).collect();
+        let mut classes: Vec<&str> = classes.split_ascii_whitespace().take(MAX_CLASSES).collect();
+        classes.sort_unstable();
+        classes.dedup();
+        let key = format!("{tag} {}\n{id}", classes.join(" "));
+        let found = match self.remembered.get(&key) {
+            Some(found) => Rc::clone(found),
+            None => {
+                let found = Rc::new(self.matched(tag, id, &classes));
+                if self.remembered.len() < MAX_REMEMBERED {
+                    self.remembered.insert(key, Rc::clone(&found));
+                }
+                found
+            }
+        };
+        match self.can_spend(1 + found.steps) {
+            true => found,
+            false => Rc::default(),
+        }
+    }
+
+    fn matched(&mut self, tag: &str, id: &str, classes: &[&str]) -> Found {
         let keys = [format!("#{id}"), tag.to_string(), "*".to_string()]
             .into_iter()
             .chain(classes.iter().map(|class| format!(".{class}")));
@@ -313,21 +422,16 @@ impl Sheet {
             .flatten()
             .copied()
             .collect();
-        self.work += indexes.len() + 1;
-        if self.work > MAX_WORK {
-            self.is_unsure = true;
-            return Vec::new();
-        }
         indexes.sort_unstable();
         indexes.dedup();
-        indexes.retain(|index| self.rules[*index].fits(tag, &classes));
+        let steps = indexes.iter().map(|index| self.rules[*index].steps).sum();
+        if !self.can_spend(steps) {
+            return Found::default();
+        }
+        indexes.retain(|index| self.rules[*index].fits(tag, classes));
         indexes.sort_by_key(|index| self.rules[*index].weight());
-        indexes
-            .into_iter()
-            .map(|index| Found {
-                declarations: &self.rules[index].declarations,
-                is_sure: self.rules[index].is_sure,
-            })
-            .collect()
+        let rules: Vec<&Rule> = indexes.iter().map(|index| &self.rules[*index]).collect();
+        let sure: Vec<&Rule> = rules.iter().copied().filter(|rule| rule.is_sure).collect();
+        Found::of(Layers::of(&sure), Layers::of(&rules))
     }
 }

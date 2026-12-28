@@ -1,3 +1,5 @@
+use std::hash::{DefaultHasher, Hash, Hasher};
+
 const CLOSE: u8 = 12;
 const FAINT: f32 = 0.05;
 const NAMES: [(&str, [u8; 3]); 8] = [
@@ -38,7 +40,7 @@ pub(super) enum Shade {
     Unknown,
     Clear,
     Rgb([u8; 3]),
-    Word(String),
+    Word(u64),
 }
 
 fn hex_shade(digits: &str) -> Option<Shade> {
@@ -81,6 +83,16 @@ fn rgb_shade(value: &str) -> Option<Shade> {
     }
 }
 
+fn word_shade(value: &str) -> Shade {
+    let mut hasher = DefaultHasher::new();
+    value.hash(&mut hasher);
+    Shade::Word(hasher.finish())
+}
+
+pub(super) fn is_picture(value: &str) -> bool {
+    value.contains("url(") || value.contains("gradient")
+}
+
 impl Shade {
     pub(super) fn of(value: &str) -> Option<Self> {
         if value.is_empty() || NOT_SHADES.contains(&value) {
@@ -99,11 +111,11 @@ impl Shade {
             return rgb_shade(value).or(Some(Self::Unknown));
         }
         let is_word = value.starts_with(|first: char| first.is_ascii_alphabetic());
-        is_word.then(|| Self::Word(value.to_string()))
+        is_word.then(|| word_shade(value))
     }
 
     pub(super) fn of_ground(value: &str) -> Option<Self> {
-        if value.contains("url(") || value.contains("gradient") {
+        if is_picture(value) {
             return Some(Self::Unknown);
         }
         value

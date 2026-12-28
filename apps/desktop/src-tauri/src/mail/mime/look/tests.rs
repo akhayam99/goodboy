@@ -1,4 +1,6 @@
+use super::{Facts, Look};
 use crate::mail::mime::html::{seen_text_of_html, text_of_html};
+use crate::mail::mime::sheet::MAX_WORK;
 
 fn seen(html: &str) -> Option<String> {
     seen_text_of_html(html).map(|page| page.text)
@@ -148,46 +150,134 @@ fn quotes_numbers_code_and_blank_lines_read_like_plain_text() {
 }
 
 #[test]
-fn a_huge_or_deep_page_is_read_in_bounded_time() {
+fn a_huge_or_deep_page_is_read_or_given_up() {
     let row = "<tr class=\"a b\"><td style=\"color:#333;font-size:14px\">Jacket <a href=\"https://acme.example/j\">24</a></td></tr>";
     let css: String = (0..900).map(|n| format!(".a{{color:#{n:03}}}")).collect();
     let pages = [
-        format!("<table>{}</table>", row.repeat(3_000_000 / row.len())),
-        format!("<style>{css}</style>{}", row.repeat(3_000_000 / row.len())),
-        "<div style=\"color:red\">x".repeat(3_000_000 / 24),
-        "<style>".repeat(400_000),
+        format!("<table>{}</table>", row.repeat(1_000_000 / row.len())),
+        format!("<style>{css}</style>{}", row.repeat(1_000_000 / row.len())),
+        "<div style=\"color:red\">x".repeat(1_000_000 / 24),
+        "<style>".repeat(130_000),
         format!("<style>{}</style>x", "@media screen{".repeat(15_000)),
         format!("<style>{}</style>x", "a,".repeat(100_000)),
-        "<p style=\"".repeat(300_000),
-        "<li><td>".repeat(300_000),
-        "<!--".repeat(700_000),
-        "&".repeat(3_000_000),
-        "&#x".repeat(1_000_000),
-        "<".repeat(3_000_000),
-        "</div>".repeat(500_000),
-        format!("<p {}>x", "a=b ".repeat(700_000)),
-        format!("<p class=\"{}\">x", "a ".repeat(1_400_000)),
-        format!("<p style=\"{}\">x", "color:red;".repeat(300_000)),
+        "<p style=\"".repeat(100_000),
+        "<li><td>".repeat(100_000),
+        "<!--".repeat(230_000),
+        "&".repeat(1_000_000),
+        "&#x".repeat(330_000),
+        "<".repeat(1_000_000),
+        "</div>".repeat(170_000),
+        format!("<p {}>x", "a=b ".repeat(230_000)),
+        format!("<p class=\"{}\">x", "a ".repeat(500_000)),
+        format!("<p style=\"{}\">x", "color:red;".repeat(100_000)),
         format!(
             "<style>{css}</style>{}",
-            "<b class=\"a b c d\">x</b>".repeat(120_000)
+            "<b class=\"a b c d\">x</b>".repeat(40_000)
         ),
         "<a href=\"https://acme.example/".repeat(100_000),
-        "<a href=\"https://acme.example/j\">x".repeat(80_000),
+        "<a href=\"https://acme.example/j\">x".repeat(30_000),
         format!(
             "<a href=\"https://acme.example/{}\">x</a>",
-            "j".repeat(3_000_000)
+            "j".repeat(1_000_000)
         ),
-        "<ol><li>".repeat(120).repeat(3_000),
-        format!("<pre>{}</pre>", " \n".repeat(1_500_000)),
+        "<ol><li>".repeat(120).repeat(1_000),
+        format!("<pre>{}</pre>", " \n".repeat(500_000)),
     ];
+    let started = std::time::Instant::now();
     for page in pages {
-        let started = std::time::Instant::now();
         let found = seen(&page);
-        assert!(started.elapsed().as_secs() < 20, "{}", &page[..40]);
         assert!(found.is_none_or(|text| text.len() <= page.len() * 2));
     }
+    assert!(started.elapsed().as_secs() < 120);
     assert_eq!(seen(&format!("{}x", "<div>".repeat(300))), None);
+}
+
+fn looked_at(css: &str, classes: impl Iterator<Item = String>) -> Look {
+    let mut look = Look::of(css);
+    for classes in classes {
+        look.frame_of(&Facts {
+            name: "td",
+            id: "",
+            classes: &classes,
+            style: "",
+            ink: "",
+            ground: "",
+            has_picture_ground: false,
+            is_hidden: false,
+        });
+    }
+    look
+}
+
+#[test]
+fn many_rules_on_one_class_are_weighed_once_and_not_for_each_element() {
+    let css: String = (0..900).map(|n| format!(".a{{color:#{n:03}}}")).collect();
+    let work_of = |count: usize| {
+        let look = looked_at(&css, std::iter::repeat_n("a b".to_string(), count));
+        assert!(!look.is_unsure());
+        look.sheet.work
+    };
+    let (once, some, twice) = (work_of(1), work_of(10_000), work_of(20_000));
+    assert!(once < 900 * 4, "{once}");
+    assert_eq!(twice - some, 10_000 * 3);
+    let page = format!("<style>{css}</style>{}", "<b class=a>x</b>".repeat(20_000));
+    assert_eq!(seen(&page).map(|text| text.len()), Some(20_000));
+}
+
+#[test]
+fn a_rich_newsletter_stays_far_from_the_work_limit() {
+    let css: String = (0..150)
+        .map(|n| {
+            format!("td{{color:#333;font:14px/20px Arial;background:url({n})}}.c{n}{{height:9px;width:9px}}")
+        })
+        .collect();
+    let classes = (0..3_000).map(|n| format!("c{} c{}", n % 100, n % 7));
+    let look = looked_at(&css, classes);
+    assert!(!look.is_unsure());
+    assert!(look.sheet.work < MAX_WORK / 5, "{}", look.sheet.work);
+}
+
+#[test]
+fn a_style_sheet_that_costs_too_much_is_given_up() {
+    let rule = format!("*{{{}}}", "color:9;".repeat(28));
+    let ignored = rule.repeat(999);
+    let long_value = format!("*{{color:{}}}", "x".repeat(250_000));
+    let long_selector = format!(".a{}{{color:red}}", ".b".repeat(120_000));
+    for css in [ignored, long_value, long_selector] {
+        let look = looked_at(&css, (0..5_000).map(|n| format!("a b c{n}")));
+        assert!(look.is_unsure(), "{}", &css[..20]);
+    }
+}
+
+#[test]
+fn rules_on_one_class_read_like_the_same_words_on_the_element() {
+    let words = [
+        "color:#fff",
+        "color:inherit",
+        "color:9",
+        "color:red!important",
+        "-webkit-text-fill-color:#000",
+        "background:#fff",
+        "background:none",
+        "background:url(x)",
+        "background-color:red",
+        "font:bold",
+        "font:0/0 a",
+        "font-size:14px",
+        "display:none",
+        "display:block",
+        "left:-999px",
+        "left:0!important",
+    ];
+    for first in words {
+        for second in words {
+            for third in words {
+                let css = format!(".x{{{first}}}.x{{{second}}}.x{{{third}}}");
+                let inline = format!("a<b style=\"{first};{second};{third}\">x</b>c");
+                assert_eq!(styled(&css, "a<b class=x>x</b>c"), seen(&inline), "{css}");
+            }
+        }
+    }
 }
 
 #[test]

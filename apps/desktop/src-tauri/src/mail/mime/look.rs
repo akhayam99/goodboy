@@ -1,5 +1,6 @@
 use super::shade::Shade;
-use super::sheet::{declarations_of, Declaration, Sheet};
+use super::sheet::{declarations_of, Declaration, Layers, Sheet};
+use std::rc::Rc;
 
 const AWAY_PX: f32 = -500.0;
 const TINY_PX: f32 = 3.0;
@@ -102,6 +103,16 @@ fn size_in_font(value: &str) -> Option<&str> {
         .find(|word| size_of(word).is_some_and(|size| size.number == 0.0 || !size.unit.is_empty()))
 }
 
+pub(super) fn takes_effect(declaration: &Declaration) -> bool {
+    let value = declaration.value.as_str();
+    match declaration.name.as_str() {
+        "font" => size_in_font(value).is_some(),
+        "color" | "-webkit-text-fill-color" => Shade::of(value).is_some(),
+        "background" | "background-color" | "background-image" => Shade::of_ground(value).is_some(),
+        _ => true,
+    }
+}
+
 impl Sight {
     fn root(ground: Shade) -> Self {
         Self {
@@ -186,6 +197,24 @@ fn given(name: &str, value: &str) -> Declaration {
     }
 }
 
+fn in_order<'a>(
+    own: &'a [Declaration],
+    layers: &'a Layers,
+    inline: &'a [Declaration],
+) -> Vec<&'a Declaration> {
+    let written = |is_important: bool| {
+        inline
+            .iter()
+            .filter(move |declaration| declaration.is_important == is_important)
+    };
+    own.iter()
+        .chain(layers.plain.iter().map(Rc::as_ref))
+        .chain(written(false))
+        .chain(layers.important.iter().map(Rc::as_ref))
+        .chain(written(true))
+        .collect()
+}
+
 impl Frame {
     pub(super) fn is_gone(&self) -> bool {
         self.sure.is_gone
@@ -248,18 +277,8 @@ impl Look {
         self.is_unsure |= inline.is_unsure;
         let parent = self.now().clone();
         let found = self.sheet.found_for(facts.name, facts.id, facts.classes);
-        let in_order = |is_every_rule: bool| -> Vec<&Declaration> {
-            let layer = |is_important: bool| {
-                found
-                    .iter()
-                    .filter(move |rule| rule.is_sure || is_every_rule)
-                    .flat_map(|rule| rule.declarations)
-                    .chain(&inline.kept)
-                    .filter(move |declaration| declaration.is_important == is_important)
-            };
-            own.iter().chain(layer(false)).chain(layer(true)).collect()
-        };
-        let sure = in_order(false);
+        let sure = in_order(&own, &found.sure, &inline.kept);
+        let every = in_order(&own, &found.every, &inline.kept);
         let is_block = sure
             .iter()
             .rev()
@@ -272,7 +291,7 @@ impl Look {
             });
         Frame {
             sure: parent.sure.inside(&sure),
-            perhaps: parent.perhaps.inside(&in_order(true)),
+            perhaps: parent.perhaps.inside(&every),
             is_block,
         }
     }
