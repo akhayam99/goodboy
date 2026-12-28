@@ -106,7 +106,7 @@ beforeEach(() => {
   });
 });
 
-describe('markAgentViewed', () => {
+describe('markAgentSeen', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -118,7 +118,7 @@ describe('markAgentViewed', () => {
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
     });
 
-    await useAppStore.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+    await useAppStore.getState().markAgentSeen(SESSION_ID, AGENT_ID);
 
     const runs = useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [];
     const updated = runs.find((r) => r.id === AGENT_ID);
@@ -134,7 +134,7 @@ describe('markAgentViewed', () => {
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
     });
 
-    await useAppStore.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+    await useAppStore.getState().markAgentSeen(SESSION_ID, AGENT_ID);
 
     const runs = useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [];
     const updated = runs.find((r) => r.id === AGENT_ID);
@@ -149,7 +149,7 @@ describe('markAgentViewed', () => {
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
     });
 
-    await useAppStore.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+    await useAppStore.getState().markAgentSeen(SESSION_ID, AGENT_ID);
 
     const runs = useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [];
     const updated = runs.find((r) => r.id === AGENT_ID);
@@ -164,7 +164,7 @@ describe('markAgentViewed', () => {
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
     });
 
-    await useAppStore.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+    await useAppStore.getState().markAgentSeen(SESSION_ID, AGENT_ID);
 
     const runs = useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [];
     const updated = runs.find((r) => r.id === AGENT_ID);
@@ -565,7 +565,7 @@ describe('markAllAgentsSeen', () => {
   });
 });
 
-describe('agentHasUnread, after markAgentViewed', () => {
+describe('agentHasUnread, after markAgentSeen', () => {
   afterEach(() => {
     vi.clearAllMocks();
   });
@@ -589,7 +589,7 @@ describe('agentHasUnread, after markAgentViewed', () => {
       },
     });
 
-    await useAppStore.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+    await useAppStore.getState().markAgentSeen(SESSION_ID, AGENT_ID);
 
     const otherRuns = useAppStore.getState().sessionPhaseRuns[OTHER_SESSION] ?? [];
     const otherUpdated = otherRuns.find((r) => r.id === OTHER_AGENT)!;

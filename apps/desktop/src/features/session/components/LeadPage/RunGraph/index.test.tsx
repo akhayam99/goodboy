@@ -611,8 +611,12 @@ describe('the Agents side of a run', () => {
     );
     expect(agentRows()).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole('button', { name: '12 done' }));
+    const fold = screen.getByRole('button', { name: '12 done' });
+    expect(fold.querySelectorAll('[data-agent-node]')).toHaveLength(3);
+
+    fireEvent.click(fold);
     expect(agentRows()).toHaveLength(13);
+    expect(fold.querySelectorAll('[data-agent-node]')).toHaveLength(3);
   });
 
   it('keeps an agent that ends under the pointer where it is until the pointer leaves', () => {

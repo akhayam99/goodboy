@@ -44,8 +44,12 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const mount = () => {
-  const Scene = U31_SIDEBAR_SCENES['u31-sidebar'];
+type MountParams = {
+  readonly scene?: keyof typeof U31_SIDEBAR_SCENES;
+};
+
+const mount = ({ scene = 'u31-sidebar' }: MountParams = {}) => {
+  const Scene = U31_SIDEBAR_SCENES[scene];
   return render(
     <ToastProvider>
       <Scene />
@@ -55,8 +59,20 @@ const mount = () => {
 
 describe('the sidebar scene', () => {
   it('registers the scene for the capture', () => {
-    expect(Object.keys(U31_SIDEBAR_SCENES)).toEqual(['u31-sidebar']);
+    expect(Object.keys(U31_SIDEBAR_SCENES)).toEqual(['sidebar-drag', 'u31-sidebar']);
     expect(MOCK_SCENES['u31-sidebar']).toBe(U31_SIDEBAR_SCENES['u31-sidebar']);
+  });
+
+  it('lists the pinned and the open sessions of the drag scene', async () => {
+    const { container } = mount({ scene: 'sidebar-drag' });
+
+    await screen.findByRole('navigation', { name: 'Places' }, WAIT);
+    const pins = Array.from(container.querySelectorAll('[data-session-row="pinned"]'));
+    expect(pins.map((row) => row.getAttribute('data-row'))).toEqual([
+      'sidebar-drag-pin-1',
+      'sidebar-drag-pin-2',
+      'sidebar-drag-pin-3',
+    ]);
   });
 
   it('frames the capture on one element whose padding sits on an inner element', async () => {

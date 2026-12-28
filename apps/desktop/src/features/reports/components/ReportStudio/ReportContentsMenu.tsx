@@ -24,18 +24,18 @@ export const ReportContentsMenu = ({ entries, activeId, onSelect }: Props) => {
       role="dialog"
       ariaLabel="Contents"
       className="max-h-80 p-2"
-      anchorClassName="self-start"
+      anchorClassName="shrink-0"
       trigger={
         <Button
-          variant="ghost"
-          size="sm"
+          variant="quiet"
+          size="xs"
+          isFlush
           onClick={dropdown.toggle}
           aria-expanded={dropdown.open}
           data-testid="report-outline-toggle"
         >
           <ListTree size={ICON_SIZE.row} aria-hidden />
           Contents
-          <span className="tabular-nums text-muted-foreground">{entries.length}</span>
         </Button>
       }
     >

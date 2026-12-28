@@ -179,7 +179,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   on: the page shown just before in this session, else the parent. Esc and ⌘↑ do
   the same. Nothing sits left of the title, a tab has no back button, and the page is named
   once, on one line. Under it sits one quiet line of plain text (state, model,
-  number, kind, date), never a chip or a button. A page inside a studio wears the
+  progress, number, kind, date), never a chip or a button. A page inside a studio wears the
   same head, and its word is the parent's name. Close is drawn on a tab and in a split pane.
 - **A document is named once.** An artifact page (a report, a plan, a
   wireframe) draws its title in the page head only. The document below starts

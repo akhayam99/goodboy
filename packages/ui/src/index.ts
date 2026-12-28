@@ -241,6 +241,7 @@ export { FacetSection } from './components/FacetRail/FacetSection';
 export { FieldRow, type FieldRowProps } from './components/FieldRow';
 export { ShellRail } from './components/ShellRail';
 export { ShellRailItem } from './components/ShellRail/ShellRailItem';
+export { RailCountButton } from './components/ShellRail/RailCountButton';
 export { SidebarSection } from './components/ShellRail/SidebarSection';
 export { PinnedRow } from './components/ShellRail/PinnedRow';
 export type { ShellRailMark } from './components/ShellRail/shellRailMark';
@@ -271,6 +272,7 @@ export {
 export { parseMarkdown } from './components/Markdown/parseMarkdown';
 export { inlineMarkdownText } from './components/Markdown/inlineMarkdownText';
 export { InlineMarkdown } from './components/Markdown/InlineMarkdown';
+export { PathList } from './components/Markdown/PathList';
 export { MetaRow, type MetaRowProps } from './components/MetaRow';
 export { AnchoredLayer } from './components/AnchoredLayer';
 export { AnchoredPopover, type AnchoredPopoverProps } from './components/AnchoredPopover';
@@ -412,7 +414,7 @@ export { usePaneSize } from './pane/usePaneSize';
 export { paneGuttersOf, type PaneGutter } from './pane/paneGuttersOf';
 export { paneWeightsAfterDrag } from './pane/paneWeightsAfterDrag';
 export { PaneDropGhost } from './pane/PaneDropGhost';
-export { usePaneDrag } from './pane/usePaneDrag';
+export { usePaneDrag, type PaneDrag } from './pane/usePaneDrag';
 export {
   paneDropRegistry,
   type PaneDropRequest,

@@ -397,7 +397,7 @@ export const seedStoryWorld = ({ stage }: SeedParams): void => {
     loadSessionEvents: async () => undefined,
     loadSessionArtifacts: async () => undefined,
     loadAgentTranscript: async () => undefined,
-    markAgentViewed: async () => undefined,
+    markAgentSeen: async () => undefined,
     recordSessionEvent: async () => undefined,
     loadSetting: async () => 'true',
     phaseTemplates: {},

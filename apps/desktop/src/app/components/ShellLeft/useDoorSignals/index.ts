@@ -5,8 +5,6 @@ import { useNow } from '../../../../shared/hooks/useNow';
 import { useToolChecks } from '../../../../features/connections/hooks/useToolChecks';
 import { connectionsAttentionOf } from '../../../../features/connections/model/connectionsAttentionOf';
 import type { ColumnDoorId } from '../../../../shared/navigation/columnPlace';
-import { useRepoEntries } from '../../../../features/workspace/hooks/useRepoEntries';
-import { repoEntryFactsOf } from '../../../../features/workspace/components/RepoStatus/repoEntryFactsOf';
 import { doorSignalOf, type DoorSignal } from '../doorSignal';
 
 type Params = Record<never, never>;
@@ -25,9 +23,6 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
   const attention = useWorkspaceAttention({ workspaceId: currentWorkspaceId, sessions });
   const nowMs = useNow(PROVIDER_CLOCK_MS);
   useToolChecks({ workspaceId: currentWorkspaceId });
-  const behind = repoEntryFactsOf({
-    entries: useRepoEntries({ workspaceId: currentWorkspaceId }),
-  });
   const connectionsAttention = useAppStore((state) => connectionsAttentionOf({ state, nowMs }));
 
   return useMemo(
@@ -42,24 +37,11 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       }),
       inbox: doorSignalOf({ kind: 'inbox', count: taskNewCount }),
       chat: doorSignalOf({ kind: 'chat', count: runningCount, hasUnread }),
-      workspacePage: doorSignalOf({
-        kind: 'workspacePage',
-        count: behind.behindCount,
-        reasons: [behind.sentence],
-      }),
       connections: doorSignalOf({
         kind: 'connections',
         reasons: connectionsAttention === null ? [] : [connectionsAttention],
       }),
     }),
-    [
-      attention,
-      taskNewCount,
-      runningCount,
-      hasUnread,
-      connectionsAttention,
-      behind.behindCount,
-      behind.sentence,
-    ],
+    [attention, taskNewCount, runningCount, hasUnread, connectionsAttention],
   );
 };

@@ -126,6 +126,25 @@ const waitingThread = ({ id, originKind }: WaitingParams): ResolveThread => ({
 });
 
 describe('attentionPlace', () => {
+  it('opens the reply that finished last, not the agent that was added last', () => {
+    const finished = {
+      ...state,
+      sessionPhaseRuns: {
+        [SESSION_ID]: [
+          {
+            ...agent({ id: EARLIER, ordinal: 1, status: 'completed' }),
+            lastFinishedAt: brandId<IsoDateTime>({ value: '2026-10-04T09:00:00.000Z' }),
+          },
+          agent({ id: LATEST, ordinal: 2, status: 'completed' }),
+        ],
+      },
+    };
+
+    expect(
+      attentionPlace({ state: finished, sessionId: SESSION_ID, reason: 'unread-reply' }),
+    ).toMatchObject({ agentId: EARLIER });
+  });
+
   it('opens the Overview for an open question, where Needs you lists it', () => {
     expect(destination({ reason: 'open-question' })).toMatchObject({
       at: 'session',

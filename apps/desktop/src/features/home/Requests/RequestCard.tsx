@@ -1,8 +1,8 @@
 import { useCallback, useRef, type RefObject } from 'react';
 import type { Session } from '@goodboy/types';
 import { SessionNeed, type PressNeedKey, type ShownNeed } from '../../session/sessionNeedSurfaces';
+import { openAttention } from '../../session/openAttention';
 import type { WaitingItem } from '../model/waitingOf';
-import { openAttention } from '../openAttention';
 import { homeDeck, type HomeCard } from '../voice/homeDeck';
 import { RequestHead } from './RequestHead';
 
@@ -25,7 +25,9 @@ export const RequestCard = ({
   onLeave,
   onStep,
 }: Props) => {
-  const openWhereItWaits = (): void => openAttention({ session, reason: item.reason });
+  const openWhereItWaits = (): void => {
+    void openAttention({ session, reason: item.reason });
+  };
   const stepRef = useRef(onStep);
   stepRef.current = onStep;
   const { sessionId, headline } = item;

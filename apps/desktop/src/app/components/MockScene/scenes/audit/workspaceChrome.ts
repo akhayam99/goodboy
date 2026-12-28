@@ -114,7 +114,7 @@ export const seedWorkspaceChrome = ({ session, siblings }: ChromeParams): void =
     loadPhaseRunsForSession: async () => undefined,
     loadSessionPlans: async () => undefined,
     loadAgentTranscript: async () => undefined,
-    markAgentViewed: async () => undefined,
+    markAgentSeen: async () => undefined,
     refreshProviders: async () => undefined,
   });
 };

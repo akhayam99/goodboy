@@ -125,6 +125,22 @@ describe('Button', () => {
     expect(classes).toEqual(expect.arrayContaining(FOCUS_RING.split(' ')));
   });
 
+  it('draws the hover and the focus of a flush button on one shape past its words', () => {
+    render(
+      <Button variant="ghost" size="xs" isFlush>
+        1 agent
+      </Button>,
+    );
+    const classes = screen.getByRole('button', { name: '1 agent' }).className.split(/\s+/);
+
+    expect(classes).toEqual(
+      expect.arrayContaining(['before:-inset-x-2', 'hover:before:bg-hover', 'hover:bg-none']),
+    );
+    expect(classes).toContain('focus-visible:before:ring-2');
+    expect(classes).toContain('focus-visible:ring-0');
+    expect(classes).not.toContain('focus-visible:ring-2');
+  });
+
   it('draws xs, sm and md at 24, 28 and 32 and names its size', () => {
     render(
       <>

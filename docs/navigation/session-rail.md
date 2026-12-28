@@ -306,10 +306,13 @@ board card's menu, `⌘K`, every session menu).
   drop each other's pin, read on workspace open and window focus, and pruned of
   deleted sessions on read (`store/slices/session-pins`).
 - **Pin by drag.** A sidebar row (`PinnedSessionRow`, pinned or open) drags onto **Pinned** to pin
-  at that place, inside it to reorder, and onto the **Sessions** section to unpin. The drop line is
-  the `insert` mark of `@goodboy/ui/drop-marks`, unpinning draws the `landing` stroke over the
-  section, and the chip says the result (`pinTargetsOf`, `pinMarksOf`, `PinDropGhost` in
-  `features/workspace/pinDrag/`). The place is named by the pin it lands before (`beforeId`, `null`
+  at that place, inside it to reorder, and onto the **Sessions** section to unpin. The lists draw the
+  order the drop will give (`pinPreviewOf`), so the row itself is the slot and nothing moves after
+  the drop. The copy at the pointer is `RowLift` and the slide is `rowsMakeRoom`, both from
+  `@goodboy/ui/row-drag`. The target reads the middle of the lifted row (`pinTargetAt`), never a
+  rect that the preview moves, and it stays empty for the first half row so a slip pins nothing.
+  `pinDragStore` changes only when the target changes; the pointer lives in `pinDrag.point`, so a
+  move renders nothing (`features/workspace/pinDrag/`). The place is named by the pin it lands before (`beforeId`, `null`
   for the end), never by an index, so a second window that pinned something else keeps its pin
   (`placePin`, `dragSessionPin` in `store/slices/session-pins`, one compare and swap with one retry).
   A drop that changes nothing, such as a pin dropped on its own place, writes nothing and offers no
@@ -317,13 +320,15 @@ board card's menu, `⌘K`, every session menu).
   A failed write reports "Couldn't move the pinned session" (or "Couldn't unpin the session") and the
   row stays where it was. While **Pinned** has no pin, the section shows an empty drop place during
   the drag only.
-- While the pointer is inside `[data-shell-rail]` the sidebar wins: the row's `usePaneDrag.start`
+- While the pointer is inside `[data-shell-rail]` the sidebar wins. `PinDropGhost` owns the one
+  `usePaneDrag` of the sidebar, because the dragged row unmounts when it changes list. Its `start`
   gets `isYielded` (`pinDrag.isInSidebar`), so the stage ghost is hidden and a release there never
-  opens beside; outside the sidebar the pane drag runs as before and the pin line is hidden.
+  opens beside; outside the sidebar the pane drag runs as before and the lifted row is hidden.
   `onFinish` tells the pin drag when the pane drag ends for any reason (Escape, blur, a second
   pointer). Shift+Enter on a row lifts it (`pinDrag.lift`), the arrows and Tab choose a place
   (the unpin place last), Enter drops, Escape cancels, as in the Terminal's shell drag.
-  `pinDrag.sqlite.test.tsx` covers both pointers and keys.
+  `pinDrag.sqlite.test.tsx` covers pointers, touch and keys, and `apps/desktop/e2e/flows/sidebarDrag.spec.ts`
+  checks in a browser that no name is covered on the way.
 
 ### Several sessions on one screen
 

@@ -1,30 +1,31 @@
-import { useSyncExternalStore } from 'react';
-import { createPortal } from 'react-dom';
-import { DropChip, DropMarks } from '@goodboy/ui/drop-marks';
-import { pinDragStore } from './pinDragStore';
-import { pinMarksOf } from './pinMarksOf';
+import { useEffect } from 'react';
+import { usePaneDrag } from '@goodboy/ui';
+import { RowLift } from '@goodboy/ui/row-drag';
+import { usePinDragView } from '../hooks/usePinDragView';
+import { pinDrag } from './pinDrag';
+import { pinWordOf } from './pinWordOf';
+
+const findSlot = (): HTMLElement | null =>
+  document.querySelector<HTMLElement>('[data-shell-rail] [data-session-row][data-row-slot]');
 
 export const PinDropGhost = () => {
-  const view = useSyncExternalStore(
-    (listener) => pinDragStore.subscribe({ listener }),
-    pinDragStore.get,
-  );
-  if (view === null || !view.isInSidebar) {
+  const { start, lift } = usePaneDrag();
+  const view = usePinDragView();
+  useEffect(() => pinDrag.bindPane({ pane: { start, lift } }), [start, lift]);
+  if (view === null || view.lift === null) {
     return null;
   }
-  const { marks, armedId } = pinMarksOf({ hover: view.hover });
-  return createPortal(
-    <div data-pin-drop="" className="pointer-events-none fixed inset-0 z-drag">
-      <DropMarks marks={marks} armedId={armedId} />
-      {view.isKeyboard ? null : (
-        <DropChip
-          x={view.x}
-          y={view.y}
-          title={view.title}
-          sentence={view.hover === null ? null : view.hover.words}
-        />
-      )}
-    </div>,
-    document.body,
+  return (
+    <RowLift
+      source={view.lift}
+      point={pinDrag.point}
+      word={pinWordOf({ view })}
+      isHidden={!view.isInSidebar}
+      isOffPlace={view.isOffPlace}
+      isSettling={view.isSettling}
+      settleKey={view.hover?.id ?? ''}
+      findSlot={findSlot}
+      onSettled={pinDrag.landed}
+    />
   );
 };

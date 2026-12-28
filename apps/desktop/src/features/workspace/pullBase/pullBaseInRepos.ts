@@ -2,6 +2,7 @@ import type { Project, ProjectId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
 import { checkoutUpdateBase } from '../../../shared/lib/repo';
+import { pullReasonOf } from './pullReasonOf';
 
 export type PullOutcome =
   | {
@@ -17,27 +18,30 @@ export type PullOutcome =
       readonly projectId: ProjectId;
       readonly name: string;
       readonly reason: string;
+      readonly gitWords: string | null;
+      readonly isPassing: boolean;
     };
+
+type OutcomeParams = {
+  readonly outcome: PullOutcome;
+};
 
 type PullParams = {
   readonly projects: ReadonlyArray<Project>;
+  readonly onOutcome?: (params: OutcomeParams) => void;
 };
 
 const PULL_CONCURRENCY = 4;
 
-const UNREACHABLE =
-  /unable to access|could not resolve|could not read from remote|timed out|network/i;
-
-type ReasonParams = {
-  readonly reason: string;
-};
-
-const isUnreachable = ({ reason }: ReasonParams): boolean => UNREACHABLE.test(reason);
-
 export const pullBaseInRepos = async ({
   projects,
+  onOutcome,
 }: PullParams): Promise<ReadonlyArray<PullOutcome>> => {
   const outcomes = new Map<ProjectId, PullOutcome>();
+  const settle = ({ outcome }: OutcomeParams): void => {
+    outcomes.set(outcome.projectId, outcome);
+    onOutcome?.({ outcome });
+  };
   await runWithLimit({
     tasks: projects.map((project) => async () => {
       try {
@@ -47,21 +51,29 @@ export const pullBaseInRepos = async ({
           workspaceId: project.workspaceId,
           projectId: project.id,
         });
-        outcomes.set(project.id, {
-          kind: 'updated',
-          projectId: project.id,
-          name: project.name,
-          base: result.base,
-          checkoutBranch: result.checkoutBranch,
-          commits: result.commitsPulled,
+        settle({
+          outcome: {
+            kind: 'updated',
+            projectId: project.id,
+            name: project.name,
+            base: result.base,
+            checkoutBranch: result.checkoutBranch,
+            commits: result.commitsPulled,
+          },
         });
       } catch (error) {
-        const reason = formatError(error);
-        outcomes.set(project.id, {
-          kind: isUnreachable({ reason }) ? 'failed' : 'skipped',
-          projectId: project.id,
-          name: project.name,
-          reason,
+        const { text, gitWords, isPassing, isUnreached } = pullReasonOf({
+          reason: formatError(error),
+        });
+        settle({
+          outcome: {
+            kind: isUnreached ? 'failed' : 'skipped',
+            projectId: project.id,
+            name: project.name,
+            reason: text,
+            gitWords,
+            isPassing,
+          },
         });
       }
     }),

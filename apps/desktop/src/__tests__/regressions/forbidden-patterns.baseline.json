@@ -645,8 +645,6 @@
     "apps/desktop/src/features/session/components/AgentDetailPane/DelegationLines.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/DecisionsSection.tsx": 3,
     "apps/desktop/src/features/session/components/ContextDrawer/GoalTab.tsx": 2,
-    "apps/desktop/src/features/session/components/LeadPage/LeadSteps/index.tsx": 1,
-    "apps/desktop/src/features/session/components/LeadPage/LeadSteps/LeadStepItem.tsx": 1,
     "apps/desktop/src/features/session/components/NewDrawer/NewDrawerBody.tsx": 1,
     "apps/desktop/src/features/session/components/SessionDraftPane/SessionDraftActions.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/index.tsx": 1,

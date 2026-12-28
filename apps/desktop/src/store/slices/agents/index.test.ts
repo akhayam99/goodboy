@@ -229,11 +229,11 @@ describe('store contract', () => {
       expect(store.getState().agentEffortOverride[AGENT_ID]).toBe('xhigh');
     });
 
-    it('markAgentViewed no-ops when the agent has no lastFinishedAt', async () => {
+    it('markAgentSeen no-ops when the agent has no lastFinishedAt', async () => {
       const store = useAppStore;
       const agent = buildAgent({ id: AGENT_ID });
       store.setState({ sessionPhaseRuns: { [SESSION_ID]: [agent] } });
-      await store.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+      await store.getState().markAgentSeen(SESSION_ID, AGENT_ID);
       expect(storySpies.invokeAgentMarkViewed).not.toHaveBeenCalled();
     });
 
@@ -284,7 +284,7 @@ describe('store contract', () => {
       });
     });
 
-    it('markAgentViewed stamps lastViewedAt and invokes persist when finished is newer than viewed', async () => {
+    it('markAgentSeen stamps lastViewedAt and invokes persist when finished is newer than viewed', async () => {
       const store = useAppStore;
       const finishedAt = '2026-05-28T01:00:00.000Z' as IsoDateTime;
       const agent = buildAgent({
@@ -294,7 +294,7 @@ describe('store contract', () => {
         lastViewedAt: undefined as never,
       });
       store.setState({ sessionPhaseRuns: { [SESSION_ID]: [agent] } });
-      await store.getState().markAgentViewed(SESSION_ID, AGENT_ID);
+      await store.getState().markAgentSeen(SESSION_ID, AGENT_ID);
       expect(storySpies.invokeAgentMarkViewed).toHaveBeenCalled();
       const updated = store.getState().sessionPhaseRuns[SESSION_ID]?.[0];
       expect(updated?.lastViewedAt).toBeDefined();

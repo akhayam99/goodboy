@@ -26,7 +26,8 @@ type MockDynamicAction = {
   readonly onClick: () => void;
 };
 
-const { state, hooks, useDynamicActionsMock } = vi.hoisted(() => ({
+const { state, hooks, openAttention, useDynamicActionsMock } = vi.hoisted(() => ({
+  openAttention: vi.fn(async () => undefined),
   state: {
     sessionGithub: {} as Record<string, { pr: PullRequestState | null }>,
     sessionRequests: {} as Record<string, { kind: 'gitlab'; mr: GitlabMergeRequest | null }>,
@@ -89,6 +90,8 @@ vi.mock('../../../../../store', async () => ({
     openQuestionCount: hooks.openQuestionCount,
   }),
 }));
+
+vi.mock('../../../../session/openAttention', () => ({ openAttention }));
 
 vi.mock('./useDynamicActions', () => ({
   useDynamicActions: () => useDynamicActionsMock(),
@@ -648,7 +651,7 @@ describe('StageBoardCard with a reason', () => {
     render(<StageBoardCard session={session} nav={nav} />);
 
     fireEvent.click(screen.getByLabelText('Changes requested', { selector: 'button' }));
-    expect(state.navigate).toHaveBeenCalledTimes(1);
+    expect(openAttention).toHaveBeenCalledWith({ session, reason: 'changes-requested' });
     expect(nav.selectCard).not.toHaveBeenCalled();
   });
 
@@ -678,7 +681,7 @@ describe('StageBoardCard with a reason', () => {
 
     screen.getByLabelText('Continue', { selector: 'button' });
     fireEvent.click(screen.getByLabelText('1 question for you', { selector: 'button' }));
-    expect(state.navigate).toHaveBeenCalledTimes(1);
+    expect(openAttention).toHaveBeenCalledWith({ session, reason: 'open-question' });
   });
 
   it('draws no reason button outside the lane', () => {

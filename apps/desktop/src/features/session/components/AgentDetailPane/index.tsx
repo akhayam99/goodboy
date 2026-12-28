@@ -28,6 +28,7 @@ import { AgentHeadState } from './AgentHeadState';
 import { headPlaceOf } from './headPlaceOf';
 import { leadLinksOf } from './leadLinksOf';
 import { LeadHeadState } from '../LeadPage/LeadHeadState';
+import { LeadSteps } from '../LeadPage/LeadSteps';
 import { RunHeadFacts } from '../LeadPage/RunHeadFacts';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
@@ -199,6 +200,7 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
       actions={actions}
       place={headPlaceOf({ session, tasks, branch: isLeadPage ? null : (agent.branch ?? null) })}
       isLead={isLeadPage}
+      steps={isLeadPage ? <LeadSteps sessionId={session.id} rootAgentId={agent.id} /> : null}
       {...(isAgentsShown &&
         rootView !== null && { facts: <RunHeadFacts session={session} view={rootView} /> })}
     />

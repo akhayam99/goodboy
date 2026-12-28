@@ -353,7 +353,8 @@ it replaces, only while the window is in front. Opening one in a window that is
 hidden or behind another stamps nothing, so a reply that arrived meanwhile keeps
 its dot; the stamp comes when the window returns, from one hook
 (`useViewedOnReturn`, on focus and on becoming visible) that marks the open
-agent seen. Hover stays a second proof, as above. One test reads the window,
+agent seen. While an agent stays open and the window is in front, a child that
+finishes under it is seen too (`useMarkAgentViewed`), as it is when the agent is opened. Hover stays a second proof, as above. One test reads the window,
 `isWindowInFront` in `shared/lib/`, and `store.viewed-stamping.test.ts` holds
 each case.
 
@@ -399,7 +400,7 @@ queue.
 | `fix-couldnt-fix`     | `alert`                | warning | 2 comments it couldn't fix               |
 | `pr-queued`           | `merging`, primary arc | primary | In merge queue                           |
 | `pr-approved`         | `approved`             | success | Approved, ready to merge                 |
-| `unread-reply`        | the unread dot         | info    | New reply                                |
+| `unread-reply`        | the unread dot         | info    | New reply from Scribe, 3 new replies     |
 | stage `done`          | `merged`               | merged  | Done                                     |
 
 `pr-queued` is the one reason in the table that does not need you. It ranks

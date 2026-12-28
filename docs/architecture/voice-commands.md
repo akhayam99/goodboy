@@ -298,7 +298,9 @@ whose name equals the spoken line wins and runs through `startScriptRun` like
 Projects panel, for one named project or every repository of the workspace. It
 is `act` with no undo: `checkout_update_base` only fast forwards main and never
 forces, which is why the panel asks nothing either.
-The answer holds one line per project from `pullBaseSummary`. A phrase that
+A project where an agent writes on the base branch is refused with the reason
+(`checkoutWriterOf`), from every door. The answer holds one line per project from
+`pullBaseSummary`. A phrase that
 read text from outside still asks first.
 
 ## The map is covered by a test

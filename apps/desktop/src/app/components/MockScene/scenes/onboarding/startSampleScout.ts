@@ -201,7 +201,7 @@ export const startSampleScout = async ({
     loadSessionAnsweredQuestions: async () => undefined,
     loadSessionDismissedQuestions: async () => undefined,
     loadAgentTranscript: async () => undefined,
-    markAgentViewed: async () => undefined,
+    markAgentSeen: async () => undefined,
     recordSessionEvent: async () => undefined,
     cancelCurrentTurn: (async (targetSessionId) => {
       if (targetSessionId !== sessionId) {

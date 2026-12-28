@@ -1,9 +1,7 @@
 import type { Agent, Session } from '@goodboy/types';
 import { useCommentRunHeads } from '../../hooks/useCommentRunHeads';
-import { useRunView } from '../../hooks/useRunView';
 import { AgentDetailPane } from '../AgentDetailPane';
 import { CommentRunOriginLine } from './CommentRunOriginLine';
-import { LeadSteps } from './LeadSteps';
 
 type Props = {
   readonly session: Session;
@@ -15,7 +13,6 @@ type Props = {
 
 export const LeadPage = ({ session, agent, shownAgent = agent, isChatActive, onBack }: Props) => {
   const isRunShown = shownAgent.id === agent.id;
-  const { isAgents } = useRunView({ agentId: agent.id });
   const heads = useCommentRunHeads({ sessionId: session.id, agent });
   return (
     <div
@@ -32,12 +29,9 @@ export const LeadPage = ({ session, agent, shownAgent = agent, isChatActive, onB
             isChatActive={isChatActive}
             onBack={onBack}
             context={
-              <>
-                {heads.length === 0 ? null : (
-                  <CommentRunOriginLine sessionId={session.id} agent={agent} heads={heads} />
-                )}
-                {isAgents ? null : <LeadSteps sessionId={session.id} rootAgentId={agent.id} />}
-              </>
+              heads.length === 0 ? null : (
+                <CommentRunOriginLine sessionId={session.id} agent={agent} heads={heads} />
+              )
             }
           />
         ) : (

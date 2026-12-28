@@ -1,7 +1,14 @@
 import type { BaseDivergence, ProjectId, WorkspaceId } from '@goodboy/types';
 
 export type RepoPull =
-  { readonly kind: 'pulling' } | { readonly kind: 'refused'; readonly reason: string };
+  | { readonly kind: 'pulling'; readonly behind: number }
+  | {
+      readonly kind: 'refused';
+      readonly behind: number;
+      readonly reason: string;
+      readonly gitWords: string | null;
+      readonly isPassing: boolean;
+    };
 
 export type RepoDivergenceState = {
   readonly repoDivergence: Readonly<Record<ProjectId, BaseDivergence>>;

@@ -77,25 +77,30 @@ Each button is busy while it runs; a second click does nothing.
   A lost run or missing port shows the error with Retry.
 - **Stop the run** is the tree stop; a refusal shows its notice.
 
-### The pinned checklist
+### The plan in the head
 
-When the Lead has a plan, `LeadSteps` pins its steps under the Lead page header
-after the word **Plan** (`planLinesOf`), on one line in the order of their numbers:
-each step is done, running, waiting or needs you by the latest attempt that cites
-it. A dropped step stays in its place, faint, with the reason on hover. A long row
-scrolls sideways and brings the step at work into view. The line
-never grows: it scrolls sideways when the steps are too many. A plan note is no
-longer written to the chat as a decision row; the checklist is the one place the
-steps live.
+When the Lead has a plan, `LeadSteps` says how far it is on the quiet line under the
+title of the Lead page, after the model: "Plan, 1 of 6 done, 1 needs you". The chat
+holds the steps, one row each, and the head names none of them. Both counts come
+from `traceCountsOf` and are worded by `stepCountParts`, so they never disagree. A
+step that needs you, one that came back blocked included, is amber, a failed one is red.
+A finished step whose agent still asks you needs you until you answer.
+
+- It is text, never a button. Hover, keyboard focus or a tap opens a `FactCard`
+  (`runStepsCardOf`) with the steps and their states: six at most, first the ones
+  that need you or failed, then the ones at work, and a count of the rest.
+- A dropped step leaves the count, and its reason closes the card.
+- A plan with one step has no group in the chat and nothing in the head.
+- The head is as tall with a plan as without one. Under 512px the word **Plan** goes
+  and the count stays.
 
 ### Usual steps
 
-`AutoTreeView.guide` carries the name, steps and deviations, and **Usual steps**
-(`LeadSteps`) lists them under the Lead page header. The n-th step of a role
-shows done or running by the n-th delegation of that role. The name of a skipped,
-added or moved step is underlined, with the reason on hover (an added step goes after the usual ones, since the record keeps no position). A
-held check marks the first waiting step as needing you. The kind chip counts the
-deviations.
+`AutoTreeView.guide` carries the name, steps and deviations. A run with no plan of
+its own says **Usual steps** in the same place (`guideRunStepsOf`). The n-th step of a role
+is done or running by the n-th delegation of that role. A skipped or an added step is
+not counted, and the card says the reason of each change. A held check marks the first
+waiting step as needing you.
 
 ## Plans
 

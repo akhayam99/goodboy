@@ -27,7 +27,12 @@ type SessionNodeInfo = Pick<
   | 'noteNeedsYouCount'
   | 'noteCouldntFixCount'
 > &
-  Partial<Pick<SessionStageInfo, 'prState' | 'mergedRequests' | 'countedRequests' | 'shareWords'>>;
+  Partial<
+    Pick<
+      SessionStageInfo,
+      'prState' | 'mergedRequests' | 'countedRequests' | 'shareWords' | 'unreadCount' | 'unreadFrom'
+    >
+  >;
 
 type Params = {
   readonly info: SessionNodeInfo;

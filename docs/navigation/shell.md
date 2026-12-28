@@ -264,11 +264,13 @@ window, so words only drop under zoom.
   their group (`repoAttentionRankOf`), and starred ones stay first. One line on top
   (`RepoStatusLine`) says how many are behind, when it was checked, **Pull** with the
   name of the only one that can pull or **Pull all**, and **Check now**. The fold of a row holds the rest
-  (`RepoGitDetail`). The **Workspace** row of the sidebar carries a quiet chip, a blue
-  dot, a pull arrow and the same number, named "N
-  repositories behind" with their names (`repoEntryFactsOf`, `doorSignalOf`,
-  `railMarkOf`). While it shows, a press opens the Projects tab, also from another tab
-  of the page (`RailDoor`). The Projects card of the Overview has the same **Pull** on
+  (`RepoGitDetail`). Beside the **Workspace** row sits a button of its
+  own (`RepoPullBadge` on `RailCountButton`), a pull arrow and the same number, named
+  "N repositories behind" (`repoEntryFactsOf`). It opens the pull list: the projects
+  behind, starred first, the same row pieces and **Pull all**. A pull goes on after the
+  list closes, and a failure then turns the count amber and writes one bell line
+  (`reportPullFailures`). The row itself always opens the page. With the sidebar hidden
+  the button sits in the top bar (`CompactWorkspace`). The Projects card of the Overview has the same **Pull** on
   the row of the project.
 - Opening over running agents asks first, under the row: the primary keeps them going
   in a new window, **Stop them and switch** stops them and opens here. Escape goes back

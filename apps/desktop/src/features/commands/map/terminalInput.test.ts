@@ -687,7 +687,7 @@ describe('project.updateMain and look.projects', () => {
 
   it('starts no second update while one runs', async () => {
     stubRepos();
-    store.setState({ repoPull: { [LEDGER.id]: { kind: 'pulling' } } });
+    store.setState({ repoPull: { [LEDGER.id]: { kind: 'pulling', behind: 1 } } });
 
     const step = await runStep({
       commandId: 'project.updateMain',

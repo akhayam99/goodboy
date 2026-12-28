@@ -171,7 +171,7 @@ const ProcessesStoppedScene = () => {
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
       navigate: studioOnlyNavigate(),
-      markAgentViewed: async () => undefined,
+      markAgentSeen: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => undefined,
       recordSessionEvent: async () => undefined,

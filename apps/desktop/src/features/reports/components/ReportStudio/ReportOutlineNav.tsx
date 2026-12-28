@@ -18,6 +18,7 @@ export const ReportOutlineNav = ({ entries, activeId, showHeader, onSelect }: Pr
   if (entries.length === 0) {
     return null;
   }
+  const topLevel = Math.min(...entries.map((entry) => entry.level));
   return (
     <nav aria-label="Report outline" className="flex min-w-0 flex-col gap-1">
       {showHeader && <SectionHeader label="Outline" />}
@@ -29,7 +30,7 @@ export const ReportOutlineNav = ({ entries, activeId, showHeader, onSelect }: Pr
               onClick={() => onSelect(entry.id)}
               className={cn(
                 'w-full truncate rounded-sm text-left text-meta text-muted-foreground underline-offset-2 hover:text-foreground hover:underline',
-                INDENT[entry.level] ?? 'pl-6',
+                INDENT[entry.level - topLevel + 1] ?? 'pl-6',
                 activeId === entry.id && 'font-medium text-foreground',
               )}
             >

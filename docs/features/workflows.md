@@ -39,7 +39,7 @@ When the check fails, the run stops and the Lead page shows one card:
 - **Continue with Fix a bug** keeps this workflow. Any message to the Lead does the same.
 - **Stop the run** ends it.
 
-On the Board the stopped run is one card, and clicking it opens this choice. Under the Lead page header, **Usual steps** marks each step done, running, skipped, added or moved.
+On the Board the stopped run is one card, and clicking it opens this choice. Under the title of the run, **Usual steps** says how many are done. Hover it for the steps and each change.
 
 ### Preset and Custom
 
