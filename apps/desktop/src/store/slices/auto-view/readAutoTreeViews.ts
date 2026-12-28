@@ -26,6 +26,7 @@ import {
 import { listUnansweredRequests } from '@goodboy/db/unanswered-request';
 import type { SessionId } from '@goodboy/types';
 import { delegationClosedOf } from '../../../features/auto/delegationClosedOf';
+import { mountReadiness } from '../project-mounts/prepareNewWorktree/mountReadiness';
 import { readSessionReach } from '../../runtime/auto/level/readSessionReach';
 import { readRunGuide } from '../../runtime/runGuide/readRunGuide';
 import { readAttachmentLedger } from '../../runtime/auto/attachments/readAttachmentLedger';
@@ -220,6 +221,7 @@ export const readAutoTreeViews = async ({
         tree,
         delegations: present,
         runSlots,
+        preparingMountIds: mountReadiness.pendingIds(),
         hiddenChildIds: hiddenChildIdsOf({ delegations, present }),
         artifacts,
         budget: spend === null ? null : autoBudgetOf({ spend }),

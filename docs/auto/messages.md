@@ -47,7 +47,9 @@ lease while a window shows its session. The tick reads such messages from the da
 
 A `user` row is delivered in every phase that takes a turn, `waiting` included
 (`chooseDeliveryRows`, `isMessageAtOnce` in `deliverNext`), all pending rows in
-one turn, while the agents keep running.
+one turn, while the agents keep running or wait to start. A start in flight, one
+that waits for a busy folder for example, does not hold the tree in `delegating`
+(`launchingIds`, `readNextToStart`).
 
 - The turn moves the tree to `deciding`. Results that settle meanwhile send it to
   `merging` (`settleAutoTurn`), so they all go together in the next turn, once

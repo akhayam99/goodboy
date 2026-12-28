@@ -28,6 +28,7 @@ export type AutoTreeView = Readonly<{
   tree: AutoTree;
   delegations: ReadonlyArray<AutoDelegation>;
   runSlots: AutoRunSlots;
+  preparingMountIds?: ReadonlyArray<string>;
   hiddenChildIds: ReadonlyArray<AgentId>;
   artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
   budget: AutoBudgetFacts | null;

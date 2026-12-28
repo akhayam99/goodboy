@@ -405,7 +405,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### Its agents in the chat
 
 - Each agent has a short name for what it does, such as **Review the payments-api side**. The Lead gives the name, or the first sentence of the task stands in. The role is the glyph beside it. The same name shows in the chat lines, the result cards and what the Lead reads.
-- A Lead can hand work to as many agents as it wants, and four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. **Stop** clears the queued ones too.
+- A Lead can hand work to as many agents as it wants, and four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. Two that write in the same folder take turns, and the one that waits says who uses the folder. **Stop** clears the queued ones too.
 - An agent takes two lines. The first is its name. The second is its role, then who asked for it when another agent did ("from Planner"), then its time.
 - In the list of all conversations, a finished conversation keeps its helpers behind one line under it, such as "3 helpers". The most urgent state of those helpers sits beside the count. An agent with helpers of its own folds the same way, and a fold opens by itself when a hidden helper needs you.
 

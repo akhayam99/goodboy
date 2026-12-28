@@ -37,6 +37,7 @@ import {
 } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
 import { autoChildLabelsOf } from '../../../features/auto/autoChildLabelsOf';
+import { folderHolderOf } from '../../../features/auto/folderHolderOf';
 import { readAttachmentLedger } from './attachments/readAttachmentLedger';
 import { leadPlanBlockOf } from './plan/leadPlanBlockOf';
 import { runLedgerBlockOf } from './runLedger/runLedgerBlockOf';
@@ -91,6 +92,8 @@ const needsOf = ({ snapshot }: QuestionParams): AutoSubstepRole | null => {
   return parseSubstepNeeds({ role: snapshot.needs });
 };
 
+const LIVE_ATTEMPT_STATES: ReadonlyArray<string> = ['starting', 'running'];
+
 const digestDelegations = async ({
   db,
   delegations,
@@ -108,10 +111,18 @@ const digestDelegations = async ({
         createdAt: delegation.createdAt,
         ...(link === null ? {} : { parentId: link.delegationId }),
       };
-      if (delegation.state !== 'paused') {
+      const holder = folderHolderOf({ delegation, delegations });
+      if (holder !== null) {
+        return { ...base, question: null, folderHolderId: holder.id };
+      }
+      if (delegation.state !== 'paused' && delegation.state !== 'running') {
         return { ...base, question: null };
       }
       const attempts = await listAutoAttemptsOfDelegation({ db, delegationId: delegation.id });
+      if (delegation.state === 'running') {
+        const isLive = attempts.some((attempt) => LIVE_ATTEMPT_STATES.includes(attempt.state));
+        return { ...base, question: null, ...(!isLive && { isEnded: true }) };
+      }
       const paused = [...attempts].reverse().find((attempt) => attempt.questionId !== null);
       if (paused === undefined || paused.questionId === null) {
         return { ...base, question: null };

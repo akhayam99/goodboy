@@ -11,6 +11,7 @@ import { agentRowStateOf } from '../../agentRowStateOf';
 import { AgentsGroup } from '../../AgentsGroup';
 import { askOwnersOf } from '../../askOwnersOf';
 import { delegationArtifactsOf } from '../../delegationArtifactsOf';
+import { folderWaitTextOf } from '../../folderWaitTextOf';
 import { groupDetailOf } from '../../groupDetailOf';
 import { groupFactsOf } from '../../groupFactsOf';
 import { groupTriesOf } from '../../groupTriesOf';
@@ -94,7 +95,8 @@ export const AutoTrace = ({
     }
     const { node } = item;
     const { delegation, card } = node;
-    const waitText = traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
+    const folderWait = delegation === null ? null : folderWaitTextOf({ delegation, view });
+    const waitText = folderWait ?? traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
     if (delegation === null || card === null) {
       return {
         key: item.key,

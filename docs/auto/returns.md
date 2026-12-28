@@ -67,7 +67,7 @@ A return never waits for its batch to be written. `joinReady` settles it and
 writes its own `results` row (`return:<generation>:<delegation>`, `returnOf` in
 the payload) in one transaction with the owner and generation guard; the batch
 row later leaves it out. The card of the agent shows the return at once, but the
-Lead is not woken while a sibling is starting or running: a `results` row waits
+Lead is not woken while a sibling is starting, running or next to start: a `results` row waits
 (`rowsOfSettledStep`, read by `advancePhase` and `settleAutoTurn`) and the whole
 step reaches the Lead in one turn when the last sibling ends. A question, a
 user message and a failure still wake it at once, and the turn then carries the

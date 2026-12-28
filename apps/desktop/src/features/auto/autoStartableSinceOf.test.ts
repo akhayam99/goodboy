@@ -15,6 +15,17 @@ describe('autoStartableSinceOf', () => {
     ).toBeNull();
   });
 
+  it('says a queued writer waits while its folder is busy', () => {
+    expect(
+      autoStartableSinceOf({
+        tree: aTree({ phase: 'waiting' }),
+        runSlots: { running: 1, freedAt: 0 },
+        delegation: QUEUED,
+        isFolderBusy: true,
+      }),
+    ).toBeNull();
+  });
+
   it('starts the clock when a running agent ended', () => {
     expect(
       autoStartableSinceOf({
