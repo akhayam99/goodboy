@@ -595,10 +595,12 @@ export {
 export {
   childAskCallOf,
   childAskVerdictOf,
+  isSecretPath,
   type ChildAskCallParams,
   type ChildAskVerdict,
   type ChildAskVerdictParams,
 } from './childAskVerdictOf';
+export { hopelessAskFactOf } from './hopelessAskFactOf';
 export {
   AUTO_DEPENDENCIES_RULE,
   jobBriefOf,

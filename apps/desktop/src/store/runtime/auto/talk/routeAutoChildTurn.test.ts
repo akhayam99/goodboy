@@ -376,6 +376,48 @@ describe('a message typed to a child Auto started', () => {
     );
   });
 
+  it('lets a no to a closed request pass in silence, and still says that a yes came too late', async () => {
+    for (const code of ['superseded', 'tree_over']) {
+      registerAutoChildTurnPort({
+        port: async () => ({ kind: 'refused', code, message: 'this request is closed' }),
+      });
+      const { get, reportError } = harness();
+      const answer = {
+        ...inputOf({ agentId: CHILD_AGENT }),
+        rowOrigin: 'permission' as const,
+      };
+
+      expect(
+        await routeAutoChildTurn({ get, input: { ...answer, isPermissionNo: true } }),
+      ).toMatchObject({ isAlreadySent: true });
+      expect(reportError).not.toHaveBeenCalled();
+
+      await expect(routeAutoChildTurn({ get, input: answer })).rejects.toThrow('closed');
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'That request is already closed' }),
+      );
+    }
+  });
+
+  it('says why a no did not arrive when the request is still open', async () => {
+    registerAutoChildTurnPort({
+      port: async () => ({ kind: 'refused', code: 'return_limit', message: 'too many times' }),
+    });
+    const { get, reportError } = harness();
+
+    await expect(
+      routeAutoChildTurn({
+        get,
+        input: {
+          ...inputOf({ agentId: CHILD_AGENT }),
+          rowOrigin: 'permission',
+          isPermissionNo: true,
+        },
+      }),
+    ).rejects.toThrow('too many times');
+    expect(reportError).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves Auto itself, a child of a plain agent and a delegation turn alone', async () => {
     const port = vi.fn<AutoChildTurnPort>(async () => ({ kind: 'continued' }));
     registerAutoChildTurnPort({ port });

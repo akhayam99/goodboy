@@ -246,6 +246,8 @@ With an empty message box you can answer a permission, a plan or a next step fro
 - On a Lead, a permission, a question or a push of an agent opens in the row of that agent, and names it and its project. When two wait, one is open and the other is one line in its own row. An answer folds to one line there. **Open agent** goes to its page.
 - **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead. Where only the tool can be allowed, the button says so: "Allow reads in apps/billing until this turn ends".
 - Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.
+- Several reads in one folder, or the same command twice, are one card with one answer, such as **Allow all 8**.
+- A command that the job of an agent can't run never asks you. The Lead hears why and goes on another way.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
 - An **Always allow** that couldn't resume reads **Stopped before your answer** with a filled **Continue**.
 

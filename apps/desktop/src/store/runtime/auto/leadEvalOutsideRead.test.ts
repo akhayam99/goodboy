@@ -144,7 +144,7 @@ describe('a child ask that nobody answers when the run moves on', () => {
       input: { command: 'pnpm db:migrate' },
     });
 
-    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'scout' });
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'implementer' });
 
     expect(decisionOf({ toolUseId: 'toolu-migrate' })).toMatchObject({
       decision: 'deny',
@@ -175,6 +175,34 @@ describe('a child ask that nobody answers when the run moves on', () => {
       'grants cover it, so it was not run',
     );
     expect(decisionOf({ toolUseId: 'toolu-git-c' })?.decision).toBe('deny');
+  });
+
+  it('refuses at once only what no yes can reach, and leaves the rest open', () => {
+    askOf({
+      toolUseId: 'toolu-fork',
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query mount fork --mount m-1 --branch ak/retry' },
+    });
+    askOf({
+      toolUseId: 'toolu-picture',
+      toolName: 'Read',
+      input: { file_path: '/work/pictures/before.png' },
+    });
+
+    const denied = portsOf().retireAsks({
+      sessionId: SESSION,
+      agentId: SCOUT,
+      job: 'git',
+      isHopelessOnly: true,
+    });
+
+    expect(denied.map((ask) => ask.toolUseId)).toEqual(['toolu-fork']);
+    expect(denied[0]?.fact).toContain('Send a mount block');
+    expect(
+      askBatchOf({ events: useAppStore.getState().transcripts[SCOUT] ?? [] }).open.map(
+        (ask) => ask.toolUseId,
+      ),
+    ).toEqual(['toolu-picture']);
   });
 
   it('denies a force push of an implementer with the exact command, never silently', () => {

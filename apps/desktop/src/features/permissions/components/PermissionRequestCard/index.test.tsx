@@ -171,6 +171,34 @@ describe('PermissionRequestCard', () => {
     expect(screen.getByRole('button', { name: 'Always allow edits in Harborline' })).toBeDefined();
   });
 
+  it('answers eight reads of one folder with one press, and lists every file', async () => {
+    const reads = Array.from({ length: 8 }, (_, index) =>
+      makeItem({
+        over: {
+          toolUseId: `tu-${index + 1}`,
+          toolName: 'Read',
+          input: { file_path: `/work/pictures/step-${index + 1}.png` },
+        },
+      }),
+    );
+    const [first = makeItem()] = reads;
+    useAppStore.setState({
+      transcripts: { [AGENT_ID]: reads.map(({ key: _key, ...ask }) => ask) },
+      agentTurnState: {
+        [AGENT_ID]: { kind: 'blocked', runId: first.runId, blockedAt: first.at },
+      },
+    });
+    render(<PermissionRequestCard item={first} sessionId={SESSION_ID} agentId={AGENT_ID} />);
+    expect(screen.getByText(/step-8\.png/)).toBeDefined();
+    await readyFor({ name: 'Allow all 8' });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Allow all 8' }));
+    });
+    const calls: ReadonlyArray<ReadonlyArray<unknown>> = allowAndContinueMock.mock.calls;
+    expect(calls).toHaveLength(8);
+    expect(calls.at(-1)?.[0]).toMatchObject({ toolUseId: 'tu-1' });
+  });
+
   it('allow and continue grants exactly that call and resumes the turn', async () => {
     render(<PermissionRequestCard item={makeItem()} sessionId={SESSION_ID} agentId={AGENT_ID} />);
     await ready();

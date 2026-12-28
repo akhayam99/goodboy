@@ -17,6 +17,7 @@ import {
   type NewAutoOutbox,
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
+import { refuseHopelessAsks } from './asks/refuseHopelessAsks';
 import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
 import { canSettleEnding } from './close/canSettleEnding';
@@ -415,6 +416,7 @@ export const finishAttempt = async ({
   if (await tryFailover({ ctx, ended, delegation, attempt, tail: closing.summary })) {
     return { kind: 'failover' };
   }
+  await refuseHopelessAsks({ ctx, tree, delegation });
   const attribution = await attributionOf({ ctx, delegation, attempt });
   return delegation.reviseOf === null
     ? finishedPlain({ ...context, attribution })

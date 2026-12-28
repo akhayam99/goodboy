@@ -484,6 +484,7 @@ export type RetireAsksParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
   job?: AutoJobName | null;
+  isHopelessOnly?: boolean;
 }>;
 
 export type DeniedAsk = Readonly<{
