@@ -309,7 +309,9 @@ The runs share every test between Chrome and WebKit, so a test asks for nothing 
 one engine knows. The clipboard is a stand-in (`support/standInClipboard.ts`), since
 WebKit has no permission for it. "Still" is counted in painted frames, never in
 milliseconds alone: a slow machine paints once a second. A test presses a button that
-sends an answer only once it has kept its place (`support/pressReady.ts`).
+sends an answer only once it has kept its place (`support/pressReady.ts`). On a Mac a
+pressed button takes no focus, and WebKit on Linux gives it one: `support/pressLikeMac.ts`
+makes a page act as the Mac does.
 
 There are no retries: a test that fails now and then is a defect of the app or
 of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two

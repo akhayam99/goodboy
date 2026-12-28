@@ -1,7 +1,7 @@
 {
   "version": "0.69.3",
   "date": "2026-12-28",
-  "summary": "This release keeps a long branch name in its own place in the list of branches.",
+  "summary": "This release makes the buttons on a changed line answer the first press on a Mac, and keeps a long branch name in its own place in the list of branches.",
   "new": [],
   "groups": [
     {

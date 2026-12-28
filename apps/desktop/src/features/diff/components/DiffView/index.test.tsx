@@ -300,6 +300,29 @@ describe('DiffView comments', () => {
     screen.getByRole('textbox', { name: /^Comment on lines \d+ to \d+$/ });
   });
 
+  it('stays on the grid when a press inside it brings the focus there, until an arrow', async () => {
+    render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
+    const grid = screen.getByRole('grid');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Comment on new line 41' }), {
+      key: 'Enter',
+    });
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'Add comment' }));
+    act(() => grid.focus());
+    expect(focused()).toBe(grid);
+
+    fireEvent.keyDown(grid, { key: 'ArrowDown' });
+    expect(focused().dataset.gutter).toMatch(/^new:/);
+    act(() => focused().blur());
+    await act(async () => {
+      await new Promise((resolve) => {
+        window.setTimeout(resolve, 0);
+      });
+    });
+    act(() => grid.focus());
+    expect(focused().dataset.gutter).toMatch(/^new:/);
+  });
+
   it('leaves the code with Escape, to the header of the file', () => {
     render(<DiffView files={[LEDGER]} comments={commentsWith([])} />);
     act(() => screen.getByRole('grid').focus());

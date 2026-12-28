@@ -45,6 +45,16 @@ describe('MiddleText', () => {
     expect(draw({ value: 'a.test.tsx', tail: /\.[^./]*$/ }).room).toBe('10ch');
   });
 
+  it('lets the folders of a path go before its file name', () => {
+    const { parts, room } = draw({
+      value: 'src/ledger/applyWebhookRetryBudget.ts',
+      tail: /[^/]*$/,
+    });
+
+    expect(parts).toEqual(['src/ledger/', 'applyWebhookRetryBudget.ts']);
+    expect(room).toBe('26ch');
+  });
+
   it('keeps the whole value for the cut with no end and for a screen reader', () => {
     const { container, whole } = draw({ value: LONG_NAME });
 
