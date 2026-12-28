@@ -79,6 +79,8 @@ type RunParams = {
   readonly push: PlainGuard | LeaseMode;
 };
 
+type GuardedParams = RunParams & Pick<BranchPushParams, 'canPushWhileAgentWorks'>;
+
 type PinnedParams = {
   readonly push: PlainGuard | LeaseMode;
 };
@@ -132,7 +134,19 @@ export const pushBranch = ({ set, get }: SliceDeps) => {
       ...(guard.branch !== undefined && { branch: guard.branch }),
     });
   };
-  const guarded = async ({ sessionId, mountId, push }: RunParams): Promise<BranchPushResult> => {
+  const ensureCanPush = ({
+    sessionId,
+    mountId,
+    canPushWhileAgentWorks,
+  }: Omit<GuardedParams, 'push'>): void => {
+    const repo = getSessionRepo({ get, sessionId, mountId });
+    if (canPushWhileAgentWorks !== true && repo !== null) {
+      ensureFolderFree({ get, sessionId, mountId, worktreePath: repo.worktreePath });
+    }
+  };
+  const guarded = async ({ push, ...place }: GuardedParams): Promise<BranchPushResult> => {
+    const { sessionId, mountId } = place;
+    ensureCanPush(place);
     const guard = currentMergeGuardPort();
     const repo = getSessionRepo({ get, sessionId, mountId });
     if (guard === null || repo === null) {
@@ -145,7 +159,10 @@ export const pushBranch = ({ set, get }: SliceDeps) => {
       branch: repo.branch,
       projectId: repo.projectId,
       sha: pinnedShaOf({ push }),
-      push: () => run({ sessionId, mountId, push }),
+      push: async () => {
+        ensureCanPush(place);
+        return run({ sessionId, mountId, push });
+      },
     });
   };
   return async ({
@@ -156,11 +173,12 @@ export const pushBranch = ({ set, get }: SliceDeps) => {
   }: BranchPushParams): Promise<BranchPushResult> => {
     let result: BranchPushResult;
     try {
-      const repo = getSessionRepo({ get, sessionId, mountId });
-      if (canPushWhileAgentWorks !== true && repo !== null) {
-        ensureFolderFree({ get, sessionId, mountId, worktreePath: repo.worktreePath });
-      }
-      result = await guarded({ sessionId, mountId, push });
+      result = await guarded({
+        sessionId,
+        mountId,
+        push,
+        ...(canPushWhileAgentWorks === true && { canPushWhileAgentWorks }),
+      });
     } catch (error) {
       const reason = error instanceof FolderBusyError ? 'busy' : 'failed';
       return { ok: false, error: formatError(error), reason };

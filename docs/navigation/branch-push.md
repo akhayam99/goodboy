@@ -35,6 +35,7 @@ cancelled. Nothing changed.`
 - While an agent works in the folder every push waits, and the header's `Push`, `Retry
 push` and `Push fix` name the agent (`folderWait`). The open panel can still be closed.
   `pushBranch` asks `ensureFolderFree` and answers `busy`, which is never a failed push.
+  It asks again once the merge guard has answered, since an agent can start in between.
   A push that an agent asked for, or that ends a rewrite, passes `canPushWhileAgentWorks`.
 - The `Push` row of `Branch actions` takes the header's route (`pushFromMenu`): with
   an accepted fix waiting it is the review push, so the replies go with the commit.

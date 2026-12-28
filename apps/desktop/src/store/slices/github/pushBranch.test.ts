@@ -341,22 +341,58 @@ describe('a push while a yes to merge waits on GitHub', () => {
   });
 });
 
-describe('pushBranch while an agent works in the folder', () => {
-  beforeEach(() => {
-    store.setState({
-      sessionPhaseRuns: {
-        [SESSION_ID]: [
-          anAgent({
-            sessionId: SESSION_ID,
-            name: 'Add the retry cap',
-            kind: 'implementer',
-            status: 'running',
-            mountId: MOUNT_ID,
-          }),
-        ],
-      },
-    });
+const startAgent = (): void =>
+  store.setState({
+    sessionPhaseRuns: {
+      [SESSION_ID]: [
+        anAgent({
+          sessionId: SESSION_ID,
+          name: 'Add the retry cap',
+          kind: 'implementer',
+          status: 'running',
+          mountId: MOUNT_ID,
+        }),
+      ],
+    },
   });
+
+describe('pushBranch when an agent starts while the merge guard waits', () => {
+  beforeEach(() =>
+    registerMergeGuardPort({
+      port: async ({ push: pushNow }) => {
+        await Promise.resolve();
+        startAgent();
+        return pushNow();
+      },
+    }),
+  );
+
+  afterEach(() => registerMergeGuardPort({ port: null }));
+
+  it.each([{ sessionId: SESSION_ID, mountId: MOUNT_ID, mode: 'plain' } as const, EXPECTED])(
+    'pushes nothing, $mode',
+    async (params) => {
+      expect(await push(params)).toMatchObject({ ok: false, reason: 'busy' });
+      expect(h.gitPush).not.toHaveBeenCalled();
+      expect(h.pushWithLease).not.toHaveBeenCalled();
+    },
+  );
+
+  it('lets through the push an agent asked for', async () => {
+    const result = await push({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      mode: 'plain',
+      canPushWhileAgentWorks: true,
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(h.gitPush).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('pushBranch while an agent works in the folder', () => {
+  beforeEach(startAgent);
 
   it('pushes nothing and names the agent, plain or with a lease', async () => {
     const refused = {
