@@ -430,6 +430,12 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     lands: () => heading('New session'),
   },
   {
+    name: 'palette: Import a session',
+    covers: ['palette:Import a session'],
+    open: () => openPalette(/^Import a session/),
+    lands: () => visible('dialog', 'Import a session'),
+  },
+  {
     name: 'sidebar: New opens the kickoff',
     covers: ['openSessionDraft', 'button:New'],
     open: () => clickButton(/^New session$/),
