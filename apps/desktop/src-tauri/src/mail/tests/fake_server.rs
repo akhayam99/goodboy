@@ -65,6 +65,7 @@ fn asks_for(command: &str, uid: u32) -> bool {
 #[derive(Clone)]
 pub(super) struct Script {
     pub capabilities: &'static str,
+    pub refusal: &'static str,
     pub boxes: Vec<(&'static str, &'static str)>,
     pub inbox: Vec<FakeMail>,
     pub sent: Vec<FakeMail>,
@@ -79,6 +80,7 @@ impl Default for Script {
     fn default() -> Self {
         Self {
             capabilities: "IMAP4rev1 IDLE",
+            refusal: "done",
             boxes: vec![
                 (INBOX, "\\HasNoChildren"),
                 (SENT, "\\HasNoChildren \\Sent"),
@@ -272,6 +274,7 @@ impl Connection {
         }
         let mut reply = Vec::new();
         let mut status = "OK";
+        let mut said = "done";
         match verb {
             "CAPABILITY" => reply.extend_from_slice(
                 format!("* CAPABILITY {}\r\n", self.script.capabilities).as_bytes(),
@@ -280,6 +283,7 @@ impl Connection {
                 if literal(0).as_deref() != Some(ADDRESS) || literal(1).as_deref() != Some(PASSWORD)
                 {
                     status = "NO";
+                    said = self.script.refusal;
                 }
             }
             "LIST" => {
@@ -350,7 +354,7 @@ impl Connection {
             _ => status = "BAD",
         }
         self.send(&reply).await?;
-        self.send(format!("{tag} {status} done\r\n").as_bytes())
+        self.send(format!("{tag} {status} {said}\r\n").as_bytes())
             .await
     }
 

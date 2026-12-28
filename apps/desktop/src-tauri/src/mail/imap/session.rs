@@ -23,6 +23,7 @@ pub(crate) enum Status {
 
 pub(crate) struct Reply {
     pub status: Status,
+    said: String,
     pub untagged: Vec<Vec<Chunk>>,
 }
 
@@ -59,6 +60,23 @@ pub(crate) fn is_news(line: &[u8]) -> bool {
         && number.iter().all(u8::is_ascii_digit)
         && !kind.eq_ignore_ascii_case(b"FETCH")
         && !kind.eq_ignore_ascii_case(b"RECENT")
+}
+
+struct Ending {
+    status: Status,
+    said: String,
+}
+
+fn sign_in_refusal_of(said: &str, host: &str) -> MailError {
+    let said = said.to_ascii_uppercase();
+    let has = |words: &str| said.contains(words);
+    if has("[CONTACTADMIN]") || has("DISABLED FOR YOUR DOMAIN") {
+        return MailError::OrgRefused(host.to_string());
+    }
+    if has("NOT ENABLED FOR IMAP") {
+        return MailError::ImapOff(host.to_string());
+    }
+    MailError::SignInRefused(host.to_string())
 }
 
 fn status_of(line: &[u8]) -> Option<Status> {
@@ -153,7 +171,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
         &mut self,
         tag: &str,
         untagged: &mut Vec<Vec<Chunk>>,
-    ) -> Result<Option<Status>, MailError> {
+    ) -> Result<Option<Ending>, MailError> {
         loop {
             let response = self.response().await?;
             if response.is_empty() {
@@ -176,7 +194,10 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
                 return Err(self.broken());
             }
             return match status_of(line) {
-                Some(status) => Ok(Some(status)),
+                Some(status) => Ok(Some(Ending {
+                    status,
+                    said: String::from_utf8_lossy(line).into_owned(),
+                })),
                 None => Err(self.broken()),
             };
         }
@@ -194,8 +215,12 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
                     pending.extend_from_slice(format!("{{{}}}\r\n", bytes.len()).as_bytes());
                     self.write(&pending).await?;
                     pending.clear();
-                    if let Some(status) = self.until(&tag, &mut untagged).await? {
-                        return Ok(Reply { status, untagged });
+                    if let Some(Ending { status, said }) = self.until(&tag, &mut untagged).await? {
+                        return Ok(Reply {
+                            status,
+                            said,
+                            untagged,
+                        });
                     }
                     pending.extend_from_slice(bytes);
                 }
@@ -203,10 +228,14 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
         }
         pending.extend_from_slice(b"\r\n");
         self.write(&pending).await?;
-        let Some(status) = self.until(&tag, &mut untagged).await? else {
+        let Some(Ending { status, said }) = self.until(&tag, &mut untagged).await? else {
             return Err(self.broken());
         };
-        Ok(Reply { status, untagged })
+        Ok(Reply {
+            status,
+            said,
+            untagged,
+        })
     }
 
     pub(crate) async fn command(&mut self, parts: &[Part<'_>]) -> Result<Reply, MailError> {
@@ -273,7 +302,11 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
                 status = found;
             }
         }
-        Ok(Reply { status, untagged })
+        Ok(Reply {
+            status,
+            said: String::new(),
+            untagged,
+        })
     }
 
     pub(crate) fn refused(&self) -> MailError {
@@ -320,7 +353,7 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
             ])
             .await?;
         if reply.status != Status::Ok {
-            return Err(MailError::SignInRefused(self.host.clone()));
+            return Err(sign_in_refusal_of(&reply.said, &self.host));
         }
         Ok(())
     }
@@ -345,13 +378,13 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
         let tag = format!("A{}", self.tag);
         let step = self.step;
         let mut untagged = Vec::new();
-        let status = timeout(step, async {
+        let ending = timeout(step, async {
             self.write(command.as_bytes()).await?;
             self.until(&tag, &mut untagged).await
         })
         .await
         .map_err(|_| self.timed_out())??;
-        if status.is_some() {
+        if ending.is_some() {
             return Err(MailError::Failed(format!(
                 "{} refused to wait for new mail",
                 self.host
@@ -372,13 +405,13 @@ impl<S: AsyncRead + AsyncWrite + Unpin> Session<S> {
         let tag = format!("A{}", self.tag);
         let step = self.step;
         let mut untagged = Vec::new();
-        let status = timeout(step, async {
+        let ending = timeout(step, async {
             self.write(b"DONE\r\n").await?;
             self.until(&tag, &mut untagged).await
         })
         .await
         .map_err(|_| self.timed_out())??;
-        if status != Some(Status::Ok) {
+        if ending.map(|ending| ending.status) != Some(Status::Ok) {
             return Err(self.broken());
         }
         Ok(has_news(&untagged))
