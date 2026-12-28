@@ -342,8 +342,11 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         get: deps.getState,
         params: { sessionId, name, branch, reason, mode },
       }),
-    forkBranch: ({ sessionId, projectId, branch }) =>
-      forkAutoBranch({ get: deps.getState, params: { sessionId, projectId, branch } }),
+    forkBranch: ({ sessionId, projectId, branch, isNameExact = false }) =>
+      forkAutoBranch({
+        get: deps.getState,
+        params: { sessionId, projectId, branch, isNameExact },
+      }),
     waitForMount: ({ mountId }) => waitForAutoMount({ get: deps.getState, params: { mountId } }),
     resolveRouting: async (request) => {
       await deps.getState().ensureFreshAvailability();

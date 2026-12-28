@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { mountOnBranchOf } from '../../../../store/runtime/auto/mount/mountOnBranchOf';
+import { openProjectBranch } from '../../../../store/runtime/auto/mount/openProjectBranch';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import { ObjectActionVerb } from '../../../actions/ObjectActionVerb';
 import { NAMES } from '../../../../shared/utils/names';
@@ -114,21 +114,15 @@ export const LeadProject = ({ id, sessionId, rootAgentId, ask }: Props) => {
         if (card === null || mountAsk === null || known === null) {
           return;
         }
-        await ensureProjectMounted({
+        const opened = await openProjectBranch({
+          get: useAppStore.getState,
           sessionId,
-          projectId: known.project.id,
-          reason: mountAsk.reason,
-          ...(mountAsk.branch === null ? {} : { branch: mountAsk.branch }),
-        });
-        const landed = mountOnBranchOf({
-          mounts: useAppStore.getState().sessionProjectMounts[sessionId] ?? [],
-          projectId: known.project.id,
+          project: known.project,
           branch: mountAsk.branch,
+          reason: mountAsk.reason,
         });
-        if (landed.kind === 'elsewhere') {
-          throw new Error(
-            `${known.project.name} is already added on branch ${landed.mount.branch}, not on ${mountAsk.branch ?? ''}.`,
-          );
+        if (opened.kind !== 'mounted') {
+          throw new Error(opened.error);
         }
         await reply({ content: card.message });
       },

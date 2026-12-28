@@ -46,10 +46,10 @@ markers; the delegation lines show what it did.
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
 | `mount`                     | `project`, `branch`, `reason`                                   | Attaches a project ([projects.md](projects.md))                                                          |
 
-`close`, `follow`, `deviate` and `plan` may also come before the last block
-(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`, `parseAutoPlanBlocks`), and
-`applyAutoBlock` runs them first, so a plan can come before the delegate block
-that starts its first steps. `hold` is the last block of its turn.
+`close`, `follow`, `deviate`, `plan` and `mount` may also come before the last block
+(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`, `parseAutoPlanBlocks`,
+`parseAutoMountBlocks`), and `applyAutoBlock` runs them first, so a plan or a new
+branch can come before the delegate block that uses it. `hold` is the last block of its turn.
 
 ### Child spec fields
 

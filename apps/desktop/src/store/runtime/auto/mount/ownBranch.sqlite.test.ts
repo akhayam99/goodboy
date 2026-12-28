@@ -91,14 +91,15 @@ describe('writers that name a branch of their own', () => {
     expect(await outboxTextOf(world)).toContain('one after another on the branch that is there');
   });
 
-  it('are refused when the branch exists, with nothing started', async () => {
+  it('are refused when another folder holds the branch, with nothing started', async () => {
     const world = await asked({
       children: [writerOf({ branch: 'retry-cap' })],
-      prepare: ({ state }) => state.ports.setForkBranchOutcome({ kind: 'taken' }),
+      prepare: ({ state }) =>
+        state.ports.setForkBranchOutcome({ kind: 'held', error: 'checked out at /work/other' }),
     });
 
     expect(await rowsOf(world)).toEqual([]);
-    expect(await outboxTextOf(world)).toContain('Branch retry-cap already exists');
+    expect(await outboxTextOf(world)).toContain('Branch retry-cap is open in another folder');
   });
 
   it('wait for the setup of their folder while the user still reaches the Lead', async () => {

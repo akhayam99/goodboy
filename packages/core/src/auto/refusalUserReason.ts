@@ -27,7 +27,7 @@ export const AUTO_REFUSAL_USER_REASON = {
   no_provider: 'no model is available for that role',
   mount_missing: "it didn't say which folder, or that folder isn't usable",
   mount_ambiguous: "more than one folder fits and it didn't say which",
-  mount_elsewhere: 'that project is already added on another branch',
+  mount_elsewhere: 'that branch is open in another folder',
   delegation_unknown: "it named an agent that isn't in this conversation",
   question_unknown: 'it answered a question nobody asked',
   not_paused: "that agent isn't waiting for an answer",

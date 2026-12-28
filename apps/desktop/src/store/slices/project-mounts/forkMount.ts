@@ -130,7 +130,9 @@ export const forkMount = (set: SetFn, get: GetFn) => {
                       : {}),
                     ...(input.taskTitle !== undefined ? { taskTitle: input.taskTitle } : {}),
                   })
-                : resolveRequestedBranchName({ get, session, project, requested });
+                : input.isNameExact === true
+                  ? requested
+                  : resolveRequestedBranchName({ get, session, project, requested });
             const branchName = adopt && requested !== '' ? requested : newBranchName;
             if (!adopt && requested !== '' && taken.includes(branchName)) {
               await failMountOperation({ operation, errorCode: 'branch-taken' });

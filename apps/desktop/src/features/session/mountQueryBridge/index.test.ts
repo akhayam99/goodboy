@@ -166,7 +166,7 @@ describe('executeMountRequest', () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.error).toContain("doesn't fork");
+    expect(result.error).toContain('needs="branch"');
     expect(state.forkMount).not.toHaveBeenCalled();
   });
 

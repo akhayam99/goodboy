@@ -585,7 +585,7 @@ export const makeFakePorts = ({
         diskState: 'present',
       };
       mounts = [...mounts, forked];
-      return { kind: 'forked', mountId: forked.id };
+      return { kind: 'forked', mountId: forked.id, branch: forked.branch, isExisting: false };
     },
     setForkBranchOutcome: (next) => {
       forkBranchOutcome = next;

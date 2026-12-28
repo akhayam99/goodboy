@@ -30,16 +30,20 @@ or ambiguous project falls back to the folder list.
 - A done mount has the code `mounted` (`AUTO_MOUNTED_CODE`): it is no refusal,
   adds no strike to the streak or line to the tail or rail, and the delivery lists
   it under DONE.
-- A project already added on another branch is not claimed as done: code
-  `mount_elsewhere`, a row naming its branch and offering a writer with its own `branch`, and
-  the tail "Not added: that project is already added on another branch".
+- One reply can hold several mount blocks, one for each branch
+  (`parseAutoMountBlocks`), and each writes a row of its own.
+- A project that is here on another branch gets one more folder, on the branch the
+  block names. No folder is switched.
+- A branch git holds in a folder outside the session cannot be opened twice: code
+  `mount_elsewhere`, with the path of that folder.
 
-`mountOnBranchOf` owns that check over every mount the session holds (a forked
-mount counts). `mountAutoProject` runs it before and after the call, because
-`ensureProjectMounted` can adopt persisted mounts or share an in-flight request
-on another branch; the card runs it after its Add too. The project is looked up
-in the owning session's workspace only (`knownMountOf`), never a same-named
-repository elsewhere.
+`openProjectBranch` owns the way to a branch, for the block and for the card. The
+first folder of a project goes through `ensureProjectMounted`. Every other one goes
+through `forkAutoBranch`, which looks in this order: a folder of the session on that
+branch, a closed one it opens again, a branch that exists (as written, or with the
+prefix of the project), a new branch. The start of a new branch is the newest base of
+the remote (`create.rs`). The project is looked up in the owning session's workspace
+only (`knownMountOf`), never a same-named repository elsewhere.
 
 ## The project ask
 
@@ -107,7 +111,8 @@ runs on its own: the child waits in `accepted` and reads "Preparing its folder",
 brief. A restart drops that wait and starts the child.
 
 - Add a project at Ask refuses it and says the agents take turns without it.
-- A branch that already exists outside the conversation is refused, never adopted.
+- A branch that exists already is opened with its commits, and the child's note says so.
+- A branch open in a folder outside the session is refused with the path of that folder.
 - A continue or a proposal cannot carry a `branch`.
 - Two writers of one batch in one folder, or one that joins an open writer, come back
   with a note that they take turns (`sharedFolderNotesOf`).

@@ -62,6 +62,20 @@ const mountOnBranch = ({ projectId, branch, mounts }: OnBranchParams): PickableM
       isOnNamedBranch({ current: mount.branch, named: branch }),
   ) ?? null;
 
+type NoteParams = {
+  readonly asked: string;
+  readonly made: string;
+  readonly isExisting: boolean;
+};
+
+const branchNoteOf = ({ asked, made, isExisting }: NoteParams): { readonly note?: string } => {
+  const notes = [
+    ...(made === asked ? [] : [`its own branch is called ${made}`]),
+    ...(isExisting ? [`${made} existed already and keeps its commits`] : []),
+  ];
+  return notes.length === 0 ? {} : { note: notes.join('; ') };
+};
+
 export const pickBranchMount = async ({
   ports,
   addProject,
@@ -128,10 +142,10 @@ export const pickBranchMount = async ({
     projectId: brandId<ProjectId>({ value: projectId }),
     branch,
   });
-  if (forked.kind === 'taken') {
+  if (forked.kind === 'held') {
     return mountRefusalOf({
       code: 'mount_missing',
-      message: `Branch ${branch} already exists, so no folder was made for it. Name a new branch, or ask the user what to do with that one.`,
+      message: `Branch ${branch} is open in another folder, and git opens a branch in one folder only: ${forked.error}. Name another branch.`,
       mounts,
     });
   }
@@ -155,6 +169,6 @@ export const pickBranchMount = async ({
     kind: 'picked',
     mount: made,
     source: 'named',
-    ...(made.branch !== branch && { note: `its own branch is called ${made.branch}` }),
+    ...branchNoteOf({ asked: branch, made: made.branch, isExisting: forked.isExisting }),
   };
 };

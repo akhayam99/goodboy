@@ -436,6 +436,7 @@ export {
   AUTO_CLOSE_SHAPE,
   parseAutoBlock,
   parseAutoCloseBlocks,
+  parseAutoMountBlocks,
   parseAutoNoteBlocks,
   parseAutoPlanBlocks,
   type AutoCloseAs,
