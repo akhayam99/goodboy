@@ -28,6 +28,9 @@ export type MailSceneVariant =
   | 'imitation'
   | 'unsigned'
   | 'pile'
+  | 'notices'
+  | 'locked'
+  | 'account'
   | 'folded'
   | 'empty'
   | 'connect'
@@ -167,6 +170,14 @@ const YOU: ReadonlyArray<MailMessage> = [
     hoursAgo: 26,
     text: 'Your invoice 2026-118 is ready.\n\nTotal 340.00 €, due on 4 January.',
   }),
+  mail({
+    uid: 10,
+    from: 'no-reply-dev@apps.acmepay.example',
+    name: 'Acme Pay Developers',
+    subject: '[Action Required by January 3] Verify your developer account',
+    hoursAgo: 16,
+    text: 'Hello Robin,\n\nthis is a reminder to verify your identity by 3 January. Until then no new app can be published.\n\nPlease do not reply to this message.',
+  }),
 ];
 
 const WARNING = mail({
@@ -228,6 +239,10 @@ const KNOW: ReadonlyArray<MailMessage> = [
   }),
 ];
 
+const JOB_LINKS = [1, 2, 3, 4]
+  .map((index) => `https://search.acmepay.example/view/42${index}?otpToken=MTk0${index}f8`)
+  .join('\n');
+
 const NEWS_FROM = [
   ['news@northwind.example', 'Northwind Weekly', 'What changed in December'],
   ['news@acme.example', 'Acme Cloud', 'Two new regions are open'],
@@ -270,6 +285,38 @@ const PILED: ReadonlyArray<MailMessage> = [
     subject: 'Nightly run finished',
     hoursAgo: 8,
     text: 'The nightly run finished.',
+  }),
+  mail({
+    uid: 37,
+    from: 'jobs-noreply@northwindjobs.example',
+    name: 'Northwind Jobs',
+    subject: 'Frontend developer at Cascadia, and 4 more',
+    hoursAgo: 5,
+    headers: UNSUBSCRIBE,
+    text: `Five new jobs near you.\n\n${JOB_LINKS}`,
+  }),
+  mail({
+    uid: 38,
+    from: 'search-noreply@acmepay.example',
+    name: 'Acme Search Team',
+    subject: 'Your December search performance',
+    hoursAgo: 9,
+    text: `Your site had 120 clicks in December.\n\n${JOB_LINKS}`,
+  }),
+  mail({
+    uid: 39,
+    from: 'assistenza@acmepay.example',
+    subject: 'Terms of use, what changes',
+    hoursAgo: 12,
+    text: 'The terms change on 1 February. Please do not reply to this mail.',
+  }),
+  mail({
+    uid: 41,
+    from: 'assistenza@acmepay.example',
+    name: 'Acme Pay',
+    subject: 'Your yearly summary is ready',
+    hoursAgo: 20,
+    text: 'See the summary in the app. Please do not reply to this mail.',
   }),
   mail({
     uid: 34,

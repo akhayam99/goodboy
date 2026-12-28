@@ -47,6 +47,17 @@ describe('the mail scenes', () => {
     await screen.findByRole('heading', { name: 'Refund rounding on two invoices' }, WAIT);
   });
 
+  it('opens a mail no agent reads with its real subject', async () => {
+    const Scene = MAIL_PLACE_SCENES['mail-locked'];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByRole('heading', { name: 'Your December search performance' }, WAIT);
+    screen.getByText('No agent reads this mail');
+    screen.getByText('Your site had 120 clicks in December.');
+    expect(screen.queryByRole('button', { name: 'Show text' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Next step' })).toBeNull();
+  });
+
   it('offers the mail of this Mac in the connect scene', async () => {
     onMac();
     const Scene = MAIL_PLACE_SCENES['mail-connect'];

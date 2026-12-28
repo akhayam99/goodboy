@@ -2,7 +2,7 @@ import { hasSecretCode } from './hasSecretCode';
 import { hasSecretLink } from './hasSecretLink';
 import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
 import { MAIL_SECRET_WORDS } from './MAIL_SECRET_WORDS';
-import type { MailItem } from './mailRuleTypes';
+import type { MailItem } from '../../mailRuleTypes';
 
 type Params = {
   readonly mail: MailItem;

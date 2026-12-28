@@ -608,6 +608,7 @@ linkwork-star
 listbox
 live-edit-after
 live-edit-conflict
+mail-account
 mail-accounts-one
 mail-accounts-seven
 mail-accounts-three
@@ -623,6 +624,8 @@ mail-finding
 mail-folded
 mail-home
 mail-imitation
+mail-locked
+mail-notices
 mail-open
 mail-pile
 mail-sent-missing

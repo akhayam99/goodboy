@@ -28,6 +28,7 @@ export const mailViewRowOf = async ({ row, mails, marks }: Params): Promise<Mail
     reason: row.reason,
     sessionId: row.sessionId,
     isFirstContact: row.isFirstContact,
+    lockedIds: row.lockedIds,
     hash,
     mails,
     sender: senderOf({ mails }),

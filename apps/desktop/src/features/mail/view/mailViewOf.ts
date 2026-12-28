@@ -1,5 +1,5 @@
 import type { MailMessage } from '@goodboy/types';
-import { mailKindOf } from '../rules/mailKindOf';
+import { mailLockOf } from '../rules/mailLockOf';
 import { mailRowsOf } from '../rules/mailRowsOf';
 import type { MailItem } from '../rules/mailRuleTypes';
 import { isFromHiddenSender } from './isFromHiddenSender';
@@ -9,6 +9,7 @@ import { mailNewestFirst } from './mailNewestFirst';
 import { mailPileNameOf } from './mailPileNameOf';
 import { mailPileOf } from './mailPileOf';
 import { mailRowStateOf } from './mailRowStateOf';
+import { mailSendersOf } from './mailSendersOf';
 import { mailUidKeyOf } from './mailUidKeyOf';
 import { mailViewRowOf } from './mailViewRowOf';
 import type {
@@ -49,18 +50,20 @@ export const mailViewOf = async ({
       if (imitation === undefined) {
         return [];
       }
+      const lock = mailLockOf({ mail: message });
       return [
         mailViewRowOf({
           marks,
           mails: [message],
           row: {
             key: `warning:${mailUidKeyOf({ message })}`,
-            kind: mailKindOf({ mail: message }) === 'private' ? 'private' : 'person',
+            kind: lock === 'certain' ? 'private' : 'person',
             reason: 'alone',
             turn: 'done',
             work: 'openMail',
             sessionId: null,
             isFirstContact: false,
+            lockedIds: lock === null ? [] : [message.id],
           },
         }).then((row): MailWarning => ({ row, imitation })),
       ];
@@ -94,6 +97,7 @@ export const mailViewOf = async ({
       .sort((left, right) => mailNewestFirst({ left: left.row, right: right.row })),
     done: all.filter((row) => states.get(row) === 'done'),
     later: all.filter((row) => states.get(row) === 'later'),
+    senders: mailSendersOf({ rows }),
     hidden: {
       mails: hiddenMails,
       piles: piles.filter((pile) => hiddenPiles.has(pile.name)),

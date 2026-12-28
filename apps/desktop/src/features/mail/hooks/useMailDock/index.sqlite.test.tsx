@@ -59,6 +59,7 @@ describe('undo of adding a mail to Notes', () => {
         work: 'list',
         sessionId: null,
         isFirstContact: false,
+        lockedIds: [],
       },
     });
     const entry = mailEntryOf({ row, now: MAIL_NOW });

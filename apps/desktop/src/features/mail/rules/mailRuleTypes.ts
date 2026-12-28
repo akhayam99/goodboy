@@ -19,6 +19,8 @@ export type MailItem = {
   readonly isVerified: boolean;
 };
 
+export type MailLock = 'certain' | 'possible';
+
 export type MailWorkRef = {
   readonly sessionId: string;
   readonly items: ReadonlyArray<string>;
@@ -71,4 +73,5 @@ export type MailRow = {
   readonly work: MailWork;
   readonly sessionId: string | null;
   readonly isFirstContact: boolean;
+  readonly lockedIds: ReadonlyArray<string>;
 };
