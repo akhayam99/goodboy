@@ -296,7 +296,7 @@ describe('starting a scheduled continue', () => {
     forgetWindow();
 
     goTo(DUE_MS + 2 * HOUR_MS);
-    await slice().openLimitStops({ workspaceId: HARBORLINE });
+    await slice().loadLimitStops({ workspaceId: HARBORLINE });
 
     expect(sendTurn).toHaveBeenCalledOnce();
     expect(sendTurn.mock.calls[0]?.[0]).toMatchObject(stop.input);
@@ -330,7 +330,7 @@ describe('starting a scheduled continue', () => {
   it('starts once when two windows check at the same moment', async () => {
     await recordAndSchedule();
     const other = secondWindow();
-    await other().openLimitStops({ workspaceId: HARBORLINE });
+    await other().loadLimitStops({ workspaceId: HARBORLINE });
     expect(other().limitStops[RUN_1]?.isScheduled).toBe(true);
 
     goTo(DUE_MS);
@@ -570,7 +570,7 @@ describe('a start that does not go through', () => {
     );
     forgetWindow();
     goTo(DUE_MS);
-    await slice().openLimitStops({ workspaceId: HARBORLINE });
+    await slice().loadLimitStops({ workspaceId: HARBORLINE });
 
     expect(sendTurn).not.toHaveBeenCalled();
     expect(shown()[RUN_1]?.isScheduled).toBe(false);
@@ -582,7 +582,7 @@ describe('a start that does not go through', () => {
     forgetWindow();
     goTo(DUE_MS);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await slice().openLimitStops({ workspaceId: HARBORLINE });
+    await slice().loadLimitStops({ workspaceId: HARBORLINE });
 
     expect(warn).toHaveBeenCalledOnce();
     warn.mockRestore();

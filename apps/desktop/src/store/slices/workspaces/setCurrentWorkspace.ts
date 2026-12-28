@@ -597,7 +597,7 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
         void resumeInterruptedAgents({ get }).catch((error) =>
           console.error('resume interrupted agents failed', error),
         );
-        void get().openLimitStops({ workspaceId: id });
+        void get().loadLimitStops({ workspaceId: id });
         console.log(`[perf] workspace:deferred ${(performance.now() - tWsDefer).toFixed(0)}ms`);
       })();
       void get().loadWorkspaceOverrides(id);
