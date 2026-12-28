@@ -12,6 +12,49 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.70.0
+
+This release lets a Lead work on several branches of one project at once, and answers your questions about a mail right under it.
+
+### New
+
+#### Several branches of one project, side by side
+<!-- gb area=agents pr=0 -->
+
+Ask the Lead for more branches of one project, new or existing, and each opens in its own folder, with agents at work side by side. Two agents that write in the same folder take turns, and the one that waits says who uses it. Fido can open one more branch too: say "open the branch retry-cap of ledger-core in this session".
+
+#### Ask about a mail
+<!-- gb area=inbox pr=0 -->
+
+Write a question under a mail, such as what they want or by when, and the answer comes in the same panel, from the whole conversation. Ask again, or press **Stop** to end an answer. When your code can settle the question, **Check in your code** has an agent read your projects. It changes nothing.
+
+#### Fido reads your mail
+<!-- gb area=inbox pr=0 -->
+
+Say "read me the important mails" or "what does Dana want?". Say "reply that Friday works", and a draft shows under the mail, ready to edit. Goodboy never sends it.
+
+### Improved
+
+#### Fewer permission requests from agents
+<!-- gb area=agents pr=0 -->
+
+When an agent asks to read several files in one folder, or asks for the same command twice, you get one card with one answer, such as **Allow all 8**. A command that the job of an agent can't run never asks you: the Lead hears why and goes on another way.
+
+#### Your words shape the reply
+<!-- gb area=inbox pr=0 -->
+
+**Draft a reply** follows what you asked in the panel, so "say no politely" is enough. **Start a session** takes the text of the mail with it, unless you turn that off.
+
+### Fixed
+
+- Fixed a plan step marked done when its agent left something to finish. It reads **Not finished**, and the Lead reads the same. <!-- gb area=agents pr=0 -->
+- Fixed an agent that still showed as waiting for a permission after Goodboy had closed its request. <!-- gb area=agents pr=0 -->
+- Fixed a Lead that didn't notice a blocked agent until you wrote again. <!-- gb area=agents pr=0 -->
+- Fixed a Lead that could start work when you asked for the plan first. It is told to send the plan and wait for your yes. <!-- gb area=agents pr=0 -->
+- Fixed a closed pull request showing on a branch it didn't come from. When the Lead holds your message, its card names the pull request that closed. <!-- gb area=review pr=0 -->
+- Fixed a question about a mail starting a session with an agent that couldn't see the mail. <!-- gb area=inbox pr=0 -->
+- Fixed Fido offering answers to pick right after it read a page, a log or a chat. It lists them, and you reply in your own words. <!-- gb area=app pr=0 -->
+
 ## Goodboy v0.69.5
 
 This release says what a session needs and takes you there, lets you pull projects from the sidebar, and makes reports and plans easier to read.
