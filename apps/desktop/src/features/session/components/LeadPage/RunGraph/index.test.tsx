@@ -516,6 +516,36 @@ describe('the Agents side of a run', () => {
     expect(screen.queryByRole('button', { name: 'Answer' })).toBeNull();
   });
 
+  it('says who uses the folder an agent waits for, and Queued when nobody does', () => {
+    const inFolder = { worktreePath: '~/code/harborline/payments-api-retry-cap' };
+    const works = gDelegation({ key: 'a', at: AT + 1, runId: 'run-1', state: 'running' });
+    const waits = gDelegation({ key: 'b', at: AT + 2, runId: 'run-1', state: 'accepted' });
+    seed({
+      agents: [
+        root,
+        gAgent({ key: 'a', kind: 'implementer', status: 'running' }),
+        gAgent({ key: 'b', kind: 'implementer', status: 'pending' }),
+      ],
+    });
+    const viewOf = ({ target }: Pick<typeof works, 'target'>): AutoTreeView => ({
+      ...gView({
+        delegations: [
+          { ...works, target: inFolder },
+          { ...waits, target },
+        ],
+      }),
+      rootAsk: 'Cap the retries and write each stop to the log',
+    });
+    const { rerender } = render(<Harness view={viewOf({ target: inFolder })} />);
+
+    expect(screen.getByText('Folder in use by Implementer 1').textContent).not.toBe('');
+    expect(screen.getAllByRole('button', { name: /, Folder in use by / })).toHaveLength(1);
+
+    rerender(<Harness view={viewOf({ target: {} })} />);
+    expect(screen.queryByText('Folder in use by Implementer 1')).toBeNull();
+    expect(screen.getAllByRole('button', { name: /, Queued$/ })).toHaveLength(1);
+  });
+
   it('starts with the first plain sentence and opens the answer as it was written', () => {
     const text = 'Pushed as 4f67ace72a.\n\nThe retry sends a new id.';
     seed({ agents: [root], events: [said({ minute: 1, text })] });
