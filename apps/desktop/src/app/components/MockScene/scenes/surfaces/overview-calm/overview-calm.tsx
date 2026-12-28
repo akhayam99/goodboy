@@ -7,4 +7,5 @@ export const OVERVIEW_CALM_SCENES = {
   'overview-calm-running': () => <OverviewCalmScene kind="running" />,
   'overview-calm-offline': () => <OverviewCalmScene kind="offline" />,
   'overview-calm-repositories': () => <OverviewCalmScene kind="repositories" />,
+  'overview-calm-long': () => <OverviewCalmScene kind="long" />,
 } as const;

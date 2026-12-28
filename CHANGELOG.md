@@ -12,6 +12,14 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.3
+
+This release keeps a long branch name in its own place in the list of branches.
+
+### Fixed
+
+- Fixed a long branch name running over the project beside it. <!-- gb area=sessions pr=0 -->
+
 ## Goodboy v0.69.2
 
 This release makes mail easier to read and keeps For you to the mails that wait for you.

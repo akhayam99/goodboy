@@ -351,8 +351,12 @@ state is a `StateDot` or a glyph in a 16px column.
 - `isShrinkable` on a fixed column makes its width a cap (`minmax(0,232px)`):
   in a column too narrow for every width, the `fill` column gives way first,
   then the shrinkable columns, so the grid never scrolls sideways. A track or a
-  chevron stays fixed. The Now card branch rows mark the branch, project and
-  state columns shrinkable.
+  chevron stays fixed.
+- `fillFloor` keeps that many pixels, or 36% of a narrow list, under the `fill`
+  column, so the shrinkable columns give way before the name. `isFitted` makes a
+  fixed width a cap over the longest cell. Use it for text that never changes
+  while the list is open, because the columns move with it. The branches of the
+  session Overview use both.
 - `shouldHideWhenEmpty` on a column drops it from the template, its cells and its
   gap, while no mounted row fills it (a cell of `null`, `undefined`, `false` or
   `''` is empty). As soon as one row fills it, every row keeps the cell, empty

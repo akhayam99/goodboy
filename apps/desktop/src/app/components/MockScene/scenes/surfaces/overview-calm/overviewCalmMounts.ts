@@ -19,6 +19,9 @@ export type CalmBranch = Readonly<{
   additions: number;
   deletions: number;
   request: Pick<PullRequestState, 'number' | 'state' | 'checks' | 'reviewDecision'> | null;
+  files?: number;
+  behind?: number;
+  uncommitted?: number;
 }>;
 
 export const CALM_BRANCHES: ReadonlyArray<CalmBranch> = [
@@ -85,6 +88,37 @@ export const CALM_MORE_BRANCHES: ReadonlyArray<CalmBranch> = [
       },
     }),
   ),
+];
+
+export const CALM_LONG_BRANCHES: ReadonlyArray<CalmBranch> = [
+  {
+    id: 'credit',
+    project: 'notify-relay',
+    branch: 'hl/split-settlement-reconcile-per-market',
+    additions: 12_345,
+    deletions: 9_876,
+    files: 1_000,
+    behind: 128,
+    uncommitted: 3,
+    request: null,
+  },
+  {
+    id: 'retry-state',
+    project: 'notify-relay',
+    branch: 'hl/split-settlement-reconcile-per-country-and-currency-of-the-merchant',
+    additions: 64,
+    deletions: 9,
+    behind: 14,
+    request: { number: 12_057, state: 'open', checks: 'failure', reviewDecision: null },
+  },
+  {
+    id: 'backfill',
+    project: 'northwind-merchant-statement-export-service',
+    branch: 'hl/event-id-backfill',
+    additions: 18,
+    deletions: 2,
+    request: null,
+  },
 ];
 
 type ProjectParams = {
@@ -190,7 +224,18 @@ export const calmStatusOf = ({ branch }: BranchParams): WorktreeStatus => ({
   headSubject: 'Key every credit on the event id',
   upstream: `origin/${branch.branch}`,
   upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
-  mainDistance: { kind: 'known', ahead: 3, behind: 0 },
-  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
+  mainDistance: {
+    kind: 'known',
+    ahead: branch.uncommitted === undefined ? 3 : 0,
+    behind: branch.behind ?? 0,
+  },
+  workingTree: {
+    kind: 'known',
+    staged: 0,
+    unstaged: branch.uncommitted ?? 0,
+    untracked: 0,
+    unmerged: 0,
+    changed: branch.uncommitted ?? 0,
+  },
   inProgress: null,
 });

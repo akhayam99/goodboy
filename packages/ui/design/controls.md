@@ -137,7 +137,8 @@ native `<select>`: the WebKit menu ignores theme, density and keyboard.
   Names that share a start are told apart by what the row carries beside them
   (a pull request number), and the full name sits in the tooltip.
   A name in a row is never cut in the middle. A file or terminal path keeps
-  the extension or last segment after the ellipsis (`MiddleText`).
+  the extension or last segment after the ellipsis (`MiddleText`). With no room
+  for eight characters and that end, the end goes and the start keeps the dots.
 - **Search** appears on its own above 8 options (or with `searchable`): a flush
   row (search icon, no box, a hairline divider below, no focus ring of its own),
   a fuzzy filter, the match underlined (the list itself shows the matches, so no
