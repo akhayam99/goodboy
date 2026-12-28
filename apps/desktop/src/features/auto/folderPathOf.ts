@@ -1,5 +1,12 @@
 import type { AutoDelegation } from '@goodboy/db';
-import { isConfinedWriterRole } from '../../store/slices/turn/isConfinedWriterRole';
+
+const FOLDER_ROLES: ReadonlySet<string> = new Set([
+  'implementer',
+  'tester',
+  'docs',
+  'ci-fixer',
+  'git',
+]);
 
 type Params = {
   readonly delegation: Pick<AutoDelegation, 'role' | 'target'>;
@@ -7,7 +14,5 @@ type Params = {
 
 export const folderPathOf = ({ delegation }: Params): string | null => {
   const path = delegation.target['worktreePath'];
-  return isConfinedWriterRole({ role: delegation.role }) && typeof path === 'string' && path !== ''
-    ? path
-    : null;
+  return FOLDER_ROLES.has(delegation.role) && typeof path === 'string' && path !== '' ? path : null;
 };

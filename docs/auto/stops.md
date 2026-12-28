@@ -158,9 +158,9 @@ at once, because each holds memory on the machine.
 
 ### One folder, one writer
 
-Two agents that write files (`isConfinedWriterRole`) and share a worktree path never
-run at once. `queuedStartableOf` holds the later one in `accepted`, with no slot
-and no clock, until no attempt in that folder is live; its folder is read again when
+Two agents that change the files of one worktree path never run at once: implementer,
+tester, docs, CI fixer, and Git, whose reset or checkout undoes edits (`folderPathOf`).
+`queuedStartableOf` holds the later one in `accepted`, with no slot and no clock, until no attempt in that folder is live; its folder is read again when
 it starts. Its row names who holds the folder (`folderWaitTextOf`), it never reads
 **Never started** meanwhile (`folderWaitOf`), and the digest of the Lead names the
 same agent (`folderHolderOf`). A folder held by another conversation is met later,

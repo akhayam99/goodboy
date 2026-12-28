@@ -131,6 +131,29 @@ describe('writers that share one folder', () => {
     expect(world.errors).toEqual([]);
   });
 
+  it('hold back a git agent and a CI fixer too, which change the same files', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 40 });
+    await userSays({ world, id: 'outbox-user-1', text: 'change it, clean the history, fix CI' });
+    await autoTurnEndsWithBlock({
+      world,
+      block: {
+        ...WRITERS,
+        children: ['implementer', 'git', 'ci-fixer', 'scout'].map((role) => ({
+          role,
+          task: `do the ${role} work of ledger-core`,
+          reason: 'a change',
+          mount: LEDGER_MOUNT.id,
+        })),
+      },
+    });
+
+    expect(world.state.ports.childTurns.map((turn) => turn.role).sort()).toEqual([
+      'implementer',
+      'scout',
+    ]);
+    expect(await statesOf(world)).toEqual(['running', 'accepted', 'accepted', 'running']);
+  });
+
   it('do not wait for a writer of another folder', async () => {
     const world = await makeRuntimeWorld({ capUsd: 40 });
     await userSays({ world, id: 'outbox-user-1', text: 'change both' });
