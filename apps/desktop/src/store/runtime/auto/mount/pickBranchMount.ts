@@ -1,0 +1,160 @@
+import {
+  isAutoWriterRole,
+  isUsableMount,
+  mountRefusalOf,
+  pickAutoMount,
+  type AutoDelegationRole,
+  type LeadPermissionValue,
+  type MountPickOutcome,
+  type PickableMount,
+} from '@goodboy/core/auto';
+import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import type { AutoPorts } from '../ports';
+import { isOnNamedBranch } from './isOnNamedBranch';
+
+const ASK_FIRST =
+  'New folders ask the user first at this initiative, so no folder was made. Without folders of their own the agents work one after another on the branch that is there: say so, or ask the user.';
+
+const MODE_OF = {
+  ask: 'ask',
+  whenAllowed: 'allowance',
+  allow: 'mount',
+} as const satisfies Readonly<Record<LeadPermissionValue<'addProject'>, string>>;
+
+type Params = {
+  readonly ports: AutoPorts;
+  readonly addProject: LeadPermissionValue<'addProject'>;
+  readonly sessionId: SessionId;
+  readonly role: AutoDelegationRole;
+  readonly requested: string | null;
+  readonly branch: string;
+  readonly reason: string;
+};
+
+type AreaParams = {
+  readonly requested: string | null;
+  readonly mounts: ReadonlyArray<PickableMount>;
+};
+
+const mountsOfArea = ({ requested, mounts }: AreaParams): ReadonlyArray<PickableMount> => {
+  if (requested === null) {
+    return mounts.filter((mount) => isUsableMount({ mount }));
+  }
+  const byId = mounts.filter((mount) => mount.id === requested);
+  if (byId.length > 0) {
+    return byId;
+  }
+  const wanted = requested.toLowerCase();
+  return mounts.filter((mount) => (mount.mountName ?? '').toLowerCase() === wanted);
+};
+
+type OnBranchParams = {
+  readonly projectId: string;
+  readonly branch: string;
+  readonly mounts: ReadonlyArray<PickableMount>;
+};
+
+const mountOnBranch = ({ projectId, branch, mounts }: OnBranchParams): PickableMount | null =>
+  mounts.find(
+    (mount) =>
+      mount.projectId === projectId &&
+      isUsableMount({ mount }) &&
+      isOnNamedBranch({ current: mount.branch, named: branch }),
+  ) ?? null;
+
+export const pickBranchMount = async ({
+  ports,
+  addProject,
+  sessionId,
+  role,
+  requested,
+  branch,
+  reason,
+}: Params): Promise<MountPickOutcome> => {
+  const mounts = await ports.loadMounts({ sessionId });
+  const projectIds = new Set(
+    mountsOfArea({ requested, mounts }).flatMap((mount) =>
+      mount.projectId === null ? [] : [mount.projectId],
+    ),
+  );
+  const [projectId] = projectIds;
+  if (projectIds.size > 1) {
+    return mountRefusalOf({
+      code: 'mount_ambiguous',
+      message: `A child with a "branch" needs its "area": more than one project is here.`,
+      mounts,
+    });
+  }
+  if (projectId === undefined && requested !== null && isAutoWriterRole({ role })) {
+    const added = await ports.mountProject({
+      sessionId,
+      name: requested,
+      branch,
+      reason,
+      mode: MODE_OF[addProject],
+    });
+    if (added.kind === 'mounted') {
+      const fresh = await ports.loadMounts({ sessionId });
+      return pickAutoMount({ role, requested, mounts: fresh, primaryMountId: null });
+    }
+    return mountRefusalOf({
+      code: 'mount_missing',
+      message:
+        added.kind === 'failed'
+          ? `Could not add ${requested} on branch ${branch}: ${added.error}.`
+          : `There is no folder of ${requested} in this conversation, and it was not added.`,
+      mounts,
+    });
+  }
+  if (projectId === undefined) {
+    return pickAutoMount({ role, requested, mounts, primaryMountId: null });
+  }
+  const existing = mountOnBranch({ projectId, branch, mounts });
+  if (existing !== null) {
+    return { kind: 'picked', mount: existing, source: 'named' };
+  }
+  if (!isAutoWriterRole({ role })) {
+    return mountRefusalOf({
+      code: 'mount_missing',
+      message: `No folder here is on branch ${branch}.`,
+      mounts,
+    });
+  }
+  if (addProject === 'ask') {
+    return mountRefusalOf({ code: 'mount_missing', message: ASK_FIRST, mounts });
+  }
+  const forked = await ports.forkBranch({
+    sessionId,
+    projectId: brandId<ProjectId>({ value: projectId }),
+    branch,
+  });
+  if (forked.kind === 'taken') {
+    return mountRefusalOf({
+      code: 'mount_missing',
+      message: `Branch ${branch} already exists, so no folder was made for it. Name a new branch, or ask the user what to do with that one.`,
+      mounts,
+    });
+  }
+  if (forked.kind === 'failed') {
+    return mountRefusalOf({
+      code: 'mount_missing',
+      message: `Could not make a folder for branch ${branch}: ${forked.error}.`,
+      mounts,
+    });
+  }
+  const fresh = await ports.loadMounts({ sessionId });
+  const made = fresh.find((mount) => mount.id === forked.mountId);
+  if (made === undefined || !isUsableMount({ mount: made })) {
+    return mountRefusalOf({
+      code: 'mount_missing',
+      message: `The folder for branch ${branch} is not on disk.`,
+      mounts: fresh,
+    });
+  }
+  return {
+    kind: 'picked',
+    mount: made,
+    source: 'named',
+    ...(made.branch !== branch && { note: `its own branch is called ${made.branch}` }),
+  };
+};

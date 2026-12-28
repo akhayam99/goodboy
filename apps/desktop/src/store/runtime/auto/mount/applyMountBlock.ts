@@ -60,7 +60,7 @@ const writtenOf = ({ block, outcome }: OutcomeParams): Written => {
   if (outcome.kind === 'elsewhere') {
     return {
       code: 'mount_elsewhere',
-      text: `${outcome.name} is already added on branch ${outcome.branch}, not on ${outcome.requested}. Nothing was changed. Work on branch ${outcome.branch}, or ask the user whether to remove ${outcome.name} and add it again on ${outcome.requested}.`,
+      text: `${outcome.name} is already added on branch ${outcome.branch}, not on ${outcome.requested}. Nothing was changed. Work on branch ${outcome.branch}, or start a writer with "area":"${outcome.name}" and "branch":"${outcome.requested}": it gets a folder of its own.`,
     };
   }
   if (outcome.kind === 'mounted') {

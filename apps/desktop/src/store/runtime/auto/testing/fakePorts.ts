@@ -29,6 +29,8 @@ import type {
   DeliveryRun,
   EnsureChildAgentParams,
   BranchFactsParts,
+  ForkBranchOutcome,
+  ForkBranchParams,
   MountProjectOutcome,
   MountProjectParams,
   MountTaskFoldersParams,
@@ -193,6 +195,9 @@ export type FakePorts = AutoPorts &
     attachMountCalls: Array<AttachMountParams>;
     setAttachMountOutcome: (outcome: AttachMountOutcome) => void;
     setMountProjectOutcome: (outcome: MountProjectOutcome) => void;
+    forkBranchCalls: Array<ForkBranchParams>;
+    setForkBranchOutcome: (outcome: Exclude<ForkBranchOutcome, { kind: 'forked' }> | null) => void;
+    setMountWait: (wait: Promise<string | null>) => void;
     cancels: Array<CancelRunParams>;
     childMessages: Array<QueueChildMessageParams>;
     setChildMessageSink: (
@@ -301,6 +306,9 @@ export const makeFakePorts = ({
   let mountProjectOutcome: MountProjectOutcome = { kind: 'unknown' };
   const mountProjectCalls: Array<MountProjectParams> = [];
   const taskFolderCalls: Array<MountTaskFoldersParams> = [];
+  const forkBranchCalls: Array<ForkBranchParams> = [];
+  let forkBranchOutcome: Exclude<ForkBranchOutcome, { kind: 'forked' }> | null = null;
+  let mountWait: Promise<string | null> = Promise.resolve(null);
   const attachMountCalls: Array<AttachMountParams> = [];
   let attachMountOutcome: AttachMountOutcome = { kind: 'attached' };
   let cancelOutcome: CancelRunOutcome = { outcome: 'exited' };
@@ -381,6 +389,7 @@ export const makeFakePorts = ({
     leadEditNotes,
     mountProjectCalls,
     taskFolderCalls,
+    forkBranchCalls,
     attachMountCalls,
     cancels,
     childMessages,
@@ -558,6 +567,32 @@ export const makeFakePorts = ({
     },
     setMountProjectOutcome: (next) => {
       mountProjectOutcome = next;
+    },
+    forkBranch: async (params) => {
+      forkBranchCalls.push(params);
+      if (forkBranchOutcome !== null) {
+        return forkBranchOutcome;
+      }
+      const source = mounts.find((mount) => mount.projectId === params.projectId) ?? LEDGER_MOUNT;
+      const slug = params.branch.replace(/\/+/g, '-');
+      const forked: PickableMount = {
+        ...source,
+        id: `mount-${slug}`,
+        branch: params.branch.startsWith('ak/') ? params.branch : `ak/${slug}`,
+        worktreePath: `/work/harborline/worktrees/${slug}`,
+        revision: 1,
+        isAttached: true,
+        diskState: 'present',
+      };
+      mounts = [...mounts, forked];
+      return { kind: 'forked', mountId: forked.id };
+    },
+    setForkBranchOutcome: (next) => {
+      forkBranchOutcome = next;
+    },
+    waitForMount: () => mountWait,
+    setMountWait: (next) => {
+      mountWait = next;
     },
     resolveRouting: async (request) => {
       routingRequests.push(request);

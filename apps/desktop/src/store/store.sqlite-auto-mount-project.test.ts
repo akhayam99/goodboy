@@ -1,8 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertProject, insertWorkspace, setProjectValue } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
-import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import { withMountLock } from './slices/project-mounts/mountLocks';
+import { mountReadiness } from './slices/project-mounts/prepareNewWorktree/mountReadiness';
+import { forkAutoBranch } from './runtime/auto/mount/forkAutoBranch';
 import { mountAutoProject } from './runtime/auto/mount/mountAutoProject';
 import { mountAutoTaskFolders } from './runtime/auto/mountAutoTaskFolders';
 import type { MountProjectParams } from './runtime/auto/ports';
@@ -403,6 +405,59 @@ describe('mountAutoProject on the real store', () => {
 
       expect(added.mounted).toEqual(['ledger-core']);
       expect(run).toHaveBeenCalledWith(expect.objectContaining({ sessionId, command: SETUP }));
+    });
+
+    it('gives a writer its own folder at once, and the setup is waited for apart', async () => {
+      const sessionId = await bootSession();
+      await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+      const run = await stubSetup(1, 'ERR_PNPM_OUTDATED_LOCKFILE');
+      const fork = (branch: string) =>
+        forkAutoBranch({
+          get: useAppStore.getState,
+          params: { sessionId, projectId: ledger.id, branch },
+        });
+
+      const [first, second] = [await fork('export-totals'), await fork('retry-cap')];
+      if (first?.kind !== 'forked' || second?.kind !== 'forked') {
+        throw new Error('two new folders were expected');
+      }
+      const mountId = brandId<MountId>({ value: first.mountId });
+      await mountReadiness.wait({ mountId });
+      await mountReadiness.wait({ mountId: brandId<MountId>({ value: second.mountId }) });
+
+      expect(run).toHaveBeenCalledTimes(2);
+      expect(mountReadiness.pendingIds()).toEqual([]);
+      expect(useAppStore.getState().mountSetupFacts[first.mountId]).toContain(SETUP);
+      const branches = (await mountedProjects(sessionId)).map((mount) => mount.branch);
+      expect(branches).toHaveLength(3);
+      expect(branches).toContain(BRANCH);
+      for (const name of ['export-totals', 'retry-cap']) {
+        expect(branches.filter((branch) => branch.endsWith(`/${name}`))).toHaveLength(1);
+      }
+      expect(await fork('export-totals')).toEqual(first);
+      expect(await mountedProjects(sessionId)).toHaveLength(3);
+    });
+
+    it('says that a branch is taken instead of using it, and can be asked again', async () => {
+      const sessionId = await bootSession();
+      await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+      storySpies.createWorktree.mockRejectedValueOnce(
+        Object.assign(new Error('the branch is checked out elsewhere'), { kind: 'branch_in_use' }),
+      );
+
+      const outcome = await forkAutoBranch({
+        get: useAppStore.getState,
+        params: { sessionId, projectId: ledger.id, branch: 'retry-cap' },
+      });
+
+      expect(outcome).toEqual({ kind: 'taken' });
+      expect(await mountedProjects(sessionId)).toHaveLength(1);
+      const again = await forkAutoBranch({
+        get: useAppStore.getState,
+        params: { sessionId, projectId: ledger.id, branch: 'retry-cap' },
+      });
+      expect(again.kind).toBe('forked');
+      expect(await mountedProjects(sessionId)).toHaveLength(2);
     });
 
     it('runs nothing for a mount the person opens by hand', async () => {

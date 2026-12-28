@@ -44,7 +44,9 @@ import type {
 import { listAutoChecks } from './listAutoChecks';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
+import { forkAutoBranch } from './mount/forkAutoBranch';
 import { mountAutoProject } from './mount/mountAutoProject';
+import { waitForAutoMount } from './mount/waitForAutoMount';
 import { mountAutoTaskFolders } from './mountAutoTaskFolders';
 import {
   makeBranchFactsReaders,
@@ -340,6 +342,9 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         get: deps.getState,
         params: { sessionId, name, branch, reason, mode },
       }),
+    forkBranch: ({ sessionId, projectId, branch }) =>
+      forkAutoBranch({ get: deps.getState, params: { sessionId, projectId, branch } }),
+    waitForMount: ({ mountId }) => waitForAutoMount({ get: deps.getState, params: { mountId } }),
     resolveRouting: async (request) => {
       await deps.getState().ensureFreshAvailability();
       return resolveChildRouting({ state: deps.getState(), request, nowMs: deps.nowMs() });

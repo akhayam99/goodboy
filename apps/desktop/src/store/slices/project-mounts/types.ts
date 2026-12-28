@@ -44,6 +44,7 @@ export type ForkMountInput = {
   readonly baseBranch?: string;
   readonly mountName?: string;
   readonly adoptExistingBranch?: boolean;
+  readonly isReadyForAgent?: boolean;
   readonly taskIdentifier?: string;
   readonly taskTitle?: string;
 };

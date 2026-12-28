@@ -106,7 +106,8 @@ that starts its first steps. `hold` is the last block of its turn.
   works in the browser at a time: a second one is refused `browser_busy` with the name of
   the first (`childBrowserOf`). A continue keeps the address and starts at once while its
   tab is still lent.
-- `title` is in [children.md](children.md#names); `replaces` and `decisions` in
+- `branch` gives a writer a folder of its own
+  ([projects.md](projects.md#a-branch-of-its-own)). `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
   [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in
   [returns.md](returns.md#substeps); `publish` in
@@ -142,8 +143,9 @@ next turn when the current one ends, never mid-turn (`messageChild`). A child th
 already settled is continued with the text, as a `retryOf` delegate does
 (`resumeSettled`, request id from the run and the delegation, so a replay adds
 nothing), and the same admission can refuse it. Only a started delegation answers
-`resumed`: a refusal or a landed revise version comes back as its own receipt. A child that waits for an answer
-is refused `not_running`. The queue id is the delegation and Auto's
+`resumed`: a refusal or a landed revise version comes back as its own receipt. A child that has not started
+gets the text in its brief (`request.messages`, `messageQueuedChild`), on every provider. A child that waits
+for an answer is refused `not_running`. The queue id is the delegation and Auto's
 turn, so a recovered turn that applies the block again replays it without
 queueing or counting twice.
 

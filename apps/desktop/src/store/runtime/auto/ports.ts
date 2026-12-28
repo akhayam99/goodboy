@@ -34,6 +34,7 @@ import type {
   LeadEditFile,
   MessageAttachment,
   PrMergeMethod,
+  ProjectId,
   ProviderId,
   SessionId,
   WorkflowModelPick,
@@ -456,6 +457,21 @@ export type MountProjectOutcome =
   | Readonly<{ kind: 'unknown' }>
   | Readonly<{ kind: 'ambiguous' }>;
 
+export type ForkBranchParams = Readonly<{
+  sessionId: SessionId;
+  projectId: ProjectId;
+  branch: string;
+}>;
+
+export type ForkBranchOutcome =
+  | Readonly<{ kind: 'forked'; mountId: string }>
+  | Readonly<{ kind: 'taken' }>
+  | Readonly<{ kind: 'failed'; error: string }>;
+
+export type WaitForMountParams = Readonly<{
+  mountId: string;
+}>;
+
 export type QueueChildMessageParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
@@ -566,6 +582,8 @@ export type AutoPorts = Readonly<{
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
   mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;
+  forkBranch: (params: ForkBranchParams) => Promise<ForkBranchOutcome>;
+  waitForMount: (params: WaitForMountParams) => Promise<string | null>;
   resolveRouting: (params: RoutingRequest) => Promise<RoutingOutcome>;
   isPlanApprovalRequired: () => boolean;
   startAutoTurn: (params: StartAutoTurnParams) => Promise<TurnStartOutcome>;
