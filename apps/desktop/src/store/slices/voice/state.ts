@@ -13,7 +13,11 @@ import type { NearCommand } from '../../../features/commands/nearCommand';
 import type { AskedAbout } from '../../../features/commands/ownWords/askedAbout';
 import type { Plan } from '../../../features/commands/plan';
 import type { VoiceLoop } from '../../../features/voice/loop/voiceLoopTypes';
-import type { ReplySpeaking, ReplyVoices } from '../../../features/voice/reply/replyTypes';
+import type {
+  ReplySpeaking,
+  ReplyTold,
+  ReplyVoices,
+} from '../../../features/voice/reply/replyTypes';
 import type { SpokenLanguage } from '../../../features/voice/voiceTypes';
 
 export type VoiceMic = 'ready' | 'listening' | 'working' | 'blocked' | 'downloading';
@@ -131,6 +135,7 @@ export type VoiceState = {
   readonly voiceSpoken: ReadonlyArray<VoiceSpoken>;
   readonly voiceReplyVoices: ReplyVoices | null;
   readonly voiceReplySpeaking: ReplySpeaking | null;
+  readonly voiceReplyNote: ReplyTold | null;
 };
 
 export const voiceInitialState: VoiceState = {
@@ -160,4 +165,5 @@ export const voiceInitialState: VoiceState = {
   voiceSpoken: [],
   voiceReplyVoices: null,
   voiceReplySpeaking: null,
+  voiceReplyNote: null,
 };

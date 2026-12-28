@@ -4,6 +4,8 @@ import { cardKeyOf } from '../../cardKeyOf';
 import { cardStayMsOf } from '../../cardStayMsOf';
 import type { CardView } from '../../cardViewOf';
 import { endCardStay } from '../../endCardStay';
+import { replyNoteLineOf } from '../../reply/replyNoteLineOf';
+import { replyNoteOf } from '../../reply/replyNoteOf';
 
 const AFTER_SPEECH_MS = 1_000;
 
@@ -20,11 +22,15 @@ type Shown = {
 
 export const useCardStay = ({ view, isPaused }: Params): void => {
   const isSpeaking = useAppStore((state) => state.voiceReplySpeaking !== null);
+  const note = useAppStore((state) => {
+    const told = replyNoteOf({ state });
+    return told === null ? '' : replyNoteLineOf({ note: told });
+  });
   const viewRef = useRef(view);
   viewRef.current = view;
   const shownRef = useRef<Shown | null>(null);
   const key = cardKeyOf({ view });
-  const ms = cardStayMsOf({ view });
+  const ms = cardStayMsOf({ view, note });
   useEffect(() => {
     const known = shownRef.current?.key === key ? shownRef.current : null;
     const shown = known ?? { key, at: Date.now(), wasSpoken: false };

@@ -2,6 +2,7 @@ import { cn, FLOATING_SURFACE } from '@goodboy/ui';
 import type { MouseEvent } from 'react';
 import { ASSISTANT_NAME } from '../../ASSISTANT_NAME';
 import type { CardView } from '../../cardViewOf';
+import { ReplyNoteLine } from '../ReplyNoteLine';
 import { CardBody } from './CardBody';
 import { CardClose } from './CardClose';
 
@@ -40,8 +41,9 @@ export const VoiceCard = ({ view, onClose, onOpen }: Props) => {
         FLOATING_SURFACE,
       )}
     >
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-default">
         <CardBody view={view} />
+        <ReplyNoteLine />
       </div>
       <CardClose onClose={onClose} />
     </section>

@@ -2,10 +2,13 @@ use std::sync::{Mutex, MutexGuard};
 
 use serde::Serialize;
 
+use super::core::Mic;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Silent {
     pub app: Option<String>,
+    pub is_recording: bool,
 }
 
 #[derive(Debug, Default)]
@@ -18,8 +21,18 @@ impl Silence {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    pub(crate) fn note(&self, app: Option<String>) {
-        *self.held() = Some(Silent { app });
+    pub(crate) fn note(&self, mic: &Mic) {
+        *self.held() = match mic {
+            Mic::Taken { app } => Some(Silent {
+                app: app.clone(),
+                is_recording: false,
+            }),
+            Mic::Recording => Some(Silent {
+                app: None,
+                is_recording: true,
+            }),
+            Mic::Free | Mic::Held | Mic::Unclear => None,
+        };
     }
 
     pub(crate) fn clear(&self) {

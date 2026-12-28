@@ -43,11 +43,19 @@ const ROWS: ReadonlyArray<readonly [string, string, boolean]> = [
   ['failed', "Couldn't download the voice.", true],
   ['missing', '215 MB left to download.', true],
   ['ready', '872 MB on disk.', true],
+  ['calls', 'Others can hear it', true],
 ];
 
 const HEADS: ReadonlyArray<readonly [string, string]> = [
   ['on', 'true'],
   ['off', 'false'],
+];
+
+const CALLS: ReadonlyArray<readonly [string, string]> = [
+  ['silent', "Silent, you're in a call on Acme Meet."],
+  ['recording', 'Silent, this meeting is being recorded.'],
+  ['heard', 'If you share audio, they hear this.'],
+  ['speakers', 'They can hear this through your microphone.'],
 ];
 
 const TWINS = ['', '-dark'] as const;
@@ -57,6 +65,7 @@ describe('the reply voice scenes', () => {
     const expected = [
       ...ROWS.map(([state]) => `reply-voice-row-${state}`),
       ...HEADS.map(([state]) => `reply-voice-head-${state}`),
+      ...CALLS.map(([state]) => `reply-voice-call-${state}`),
     ].flatMap((id) => TWINS.map((twin) => `${id}${twin}`));
 
     expect(Object.keys(REPLY_VOICE_SCENES).sort()).toEqual(expected.sort());
@@ -75,6 +84,20 @@ describe('the reply voice scenes', () => {
       expect(
         screen.getByRole('switch', { name: 'Read answers aloud' }).getAttribute('aria-checked'),
       ).toBe(String(isOn));
+    },
+  );
+
+  it.each(CALLS.flatMap((call) => TWINS.map((twin) => [...call, twin] as const)))(
+    'draws the card in a call %s',
+    async (state, text, twin) => {
+      const Scene = SCENES[`reply-voice-call-${state}${twin}`];
+      if (Scene === undefined) {
+        throw new Error(`no scene for ${state}`);
+      }
+      render(<Scene />);
+
+      const card = await screen.findByRole('region', { name: 'Fido' }, WAIT);
+      expect(card.textContent).toContain(text);
     },
   );
 

@@ -16,6 +16,7 @@ export type VoiceSetting = {
   readonly scope: 'app' | 'workspace';
   readonly shouldAsk: boolean;
   readonly options: ReadonlyArray<string>;
+  readonly blockedFrom?: (params: VoiceSettingWriteParams) => string | null;
   readonly read: (params: VoiceSettingReadParams) => string;
   readonly write: (params: VoiceSettingWriteParams) => Promise<void>;
 };

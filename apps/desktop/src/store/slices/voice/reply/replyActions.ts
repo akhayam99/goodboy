@@ -1,5 +1,8 @@
 import { formatError } from '@goodboy/ui';
-import { SETTING_VOICE_REPLY } from '../../../../features/settings/settings';
+import {
+  SETTING_VOICE_REPLY,
+  SETTING_VOICE_REPLY_IN_CALLS,
+} from '../../../../features/settings/settings';
 import { voiceReplyCancel } from '../../../../features/voice/commands/voiceReplyCancel';
 import { voiceReplyDownload } from '../../../../features/voice/commands/voiceReplyDownload';
 import { voiceReplyRemove } from '../../../../features/voice/commands/voiceReplyRemove';
@@ -17,6 +20,10 @@ import type { GetFn, SetFn, SetReplyVoiceParams } from '../types';
 type Deps = {
   readonly set: SetFn;
   readonly get: GetFn;
+};
+
+type SaveParams = SetReplyVoiceParams & {
+  readonly key?: string;
 };
 
 type RunParams = {
@@ -45,9 +52,9 @@ export const createReplyActions = ({ set, get }: Deps) => {
     }
   };
 
-  const save = async ({ isOn }: SetReplyVoiceParams): Promise<boolean> => {
+  const save = async ({ isOn, key = SETTING_VOICE_REPLY }: SaveParams): Promise<boolean> => {
     try {
-      await get().saveSetting(SETTING_VOICE_REPLY, isOn ? 'true' : 'false');
+      await get().saveSetting(key, isOn ? 'true' : 'false');
       return true;
     } catch (error: unknown) {
       void get().reportError({
@@ -102,6 +109,7 @@ export const createReplyActions = ({ set, get }: Deps) => {
         const [status] = await Promise.all([
           voiceReplyStatus(),
           get().loadSetting(SETTING_VOICE_REPLY),
+          get().loadSetting(SETTING_VOICE_REPLY_IN_CALLS),
         ]);
         const read = parsedReplyVoicesOf({ value: status });
         if (read === null) {
@@ -122,6 +130,8 @@ export const createReplyActions = ({ set, get }: Deps) => {
         await (isOn ? download() : cancel());
       }
     },
+    setReplyInCalls: ({ isOn }: SetReplyVoiceParams): Promise<boolean> =>
+      save({ isOn, key: SETTING_VOICE_REPLY_IN_CALLS }),
     downloadReplyVoices: download,
     cancelReplyVoices: async (): Promise<void> => {
       const hasVoice = offered().some(({ model }) => model.state === 'ready');

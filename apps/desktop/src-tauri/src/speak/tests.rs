@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
+use super::calls::ReplyNote;
 use super::core::{
     Core, Mic, MicWatch, Msg, Ports, Post, Remote, ReplyEvents, ReplyState, Said, VoiceFault,
     VoicePaths, Voices,
@@ -61,22 +62,24 @@ fn a_macos_that_cannot_say_who_uses_the_mic_gets_no_voice_it_could_never_hear() 
 #[test]
 fn the_status_says_which_app_kept_the_last_answer_silent() {
     let reply = unsupported();
-    reply.silence.note(Some("Acme Dictate".to_string()));
+    reply.silence.note(&Mic::Taken {
+        app: Some("Acme Dictate".to_string()),
+    });
     assert_wire_value(
         &reply.status(),
         serde_json::json!({
             "support": "unsupported",
             "voices": [],
-            "silence": { "app": "Acme Dictate" }
+            "silence": { "app": "Acme Dictate", "isRecording": false }
         }),
     );
-    reply.silence.note(None);
+    reply.silence.note(&Mic::Recording);
     assert_wire_value(
         &reply.status(),
         serde_json::json!({
             "support": "unsupported",
             "voices": [],
-            "silence": { "app": null }
+            "silence": { "app": null, "isRecording": true }
         }),
     );
 }
@@ -125,7 +128,13 @@ fn an_unsupported_system_says_so_and_refuses_every_command() {
 struct Recorder(Sender<(String, ReplyState, Option<String>)>);
 
 impl ReplyEvents for Recorder {
-    fn state(&self, said: &Said, state: ReplyState, reason: Option<&str>) {
+    fn state(
+        &self,
+        said: &Said,
+        state: ReplyState,
+        reason: Option<&str>,
+        _note: Option<&ReplyNote>,
+    ) {
         let _ = self
             .0
             .send((said.reply_id.clone(), state, reason.map(str::to_string)));
@@ -147,6 +156,10 @@ struct FreeMic;
 impl MicWatch for FreeMic {
     fn read(&self) -> Mic {
         Mic::Free
+    }
+
+    fn is_allowed_in_calls(&self) -> bool {
+        false
     }
 }
 
@@ -174,6 +187,10 @@ impl Drop for Reel {
 impl Output for Tape {
     fn default_device(&self) -> Option<String> {
         Some("tape".to_string())
+    }
+
+    fn is_on_speakers(&self) -> bool {
+        false
     }
 
     fn open(&self, player: Arc<Player>, _on_lost: Lost) -> Result<Box<dyn Opened>, DeviceFault> {

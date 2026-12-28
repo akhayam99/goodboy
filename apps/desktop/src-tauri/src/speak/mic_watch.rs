@@ -5,7 +5,13 @@ use tauri::{AppHandle, Manager};
 use super::core::{Mic, MicWatch};
 use crate::voice::{is_meeting_recording, Captures};
 
+const IN_CALLS_KEY: &str = "voice.replyInCalls";
+
 pub(super) struct SystemMicWatch(pub AppHandle);
+
+fn is_switch_on(stored: Option<&str>) -> bool {
+    stored == Some("true")
+}
 
 #[cfg(target_os = "macos")]
 use crate::meeting_recorder::presence::families;
@@ -45,20 +51,14 @@ fn may_be_in_call(process: &AudioProcess) -> bool {
 #[cfg(target_os = "macos")]
 fn mic_in(reading: &Reading, name_of: &dyn Fn(&AudioProcess) -> Option<String>) -> Mic {
     let Reading::Known(processes) = reading else {
-        log::info!("[speak] mic_unclear");
         return Mic::Unclear;
     };
     if let Some(caller) = processes.iter().find(|process| is_in_call(process)) {
-        log::info!(
-            "[speak] mic_in_call app={}",
-            caller.bundle_id.as_deref().unwrap_or("unnamed")
-        );
         return Mic::Taken {
             app: name_of(caller),
         };
     }
     if processes.iter().any(may_be_in_call) {
-        log::info!("[speak] mic_unclear");
         return Mic::Unclear;
     }
     Mic::Free
@@ -94,18 +94,22 @@ impl MicWatch for SystemMicWatch {
             .try_state::<Arc<Captures>>()
             .is_some_and(|captures| captures.is_holding());
         if is_held {
-            return Mic::Unclear;
+            return Mic::Held;
         }
         if is_meeting_recording(&self.0) {
-            return Mic::Taken { app: None };
+            return Mic::Recording;
         }
         mic_of_others()
+    }
+
+    fn is_allowed_in_calls(&self) -> bool {
+        is_switch_on(crate::editor::read_text_setting(&self.0, IN_CALLS_KEY).as_deref())
     }
 }
 
 #[cfg(all(test, target_os = "macos"))]
 mod tests {
-    use super::{mic_in, Mic};
+    use super::{is_switch_on, mic_in, Mic};
     use crate::platform::audio_process::{AudioProcess, Reading, Running};
 
     fn process(bundle_id: Option<&str>, input: Running) -> AudioProcess {
@@ -130,6 +134,13 @@ mod tests {
             output,
             ..process(bundle_id, Running::Yes)
         }
+    }
+
+    #[test]
+    fn calls_stay_silent_until_the_switch_was_saved_on() {
+        assert!(!is_switch_on(None));
+        assert!(!is_switch_on(Some("false")));
+        assert!(is_switch_on(Some("true")));
     }
 
     #[test]
