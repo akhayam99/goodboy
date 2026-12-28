@@ -189,7 +189,7 @@ describe('PermissionRequestCard', () => {
       },
     });
     render(<PermissionRequestCard item={first} sessionId={SESSION_ID} agentId={AGENT_ID} />);
-    expect(screen.getByText(/step-8\.png/)).toBeDefined();
+    screen.getByText(/step-8\.png/);
     await readyFor({ name: 'Allow all 8' });
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Allow all 8' }));

@@ -1,3 +1,4 @@
+import { childAskCallOf } from '@goodboy/core/auto';
 import { prefixRuleFor, toolClassOf } from '@goodboy/core/permissions';
 import {
   brandId,
@@ -30,13 +31,7 @@ type CoverParams = {
 
 const CHAIN = /[;&|`<>\n]|\$\(/;
 
-const commandOf = ({ input }: Pick<OpenPermissionAsk, 'input'>): string => {
-  const command: unknown =
-    typeof input === 'object' && input !== null ? Reflect.get(input, 'command') : null;
-  return typeof command === 'string' ? command : '';
-};
-
-const isCovered = ({ ask, pattern }: CoverParams): boolean => {
+const isCoveredByRule = ({ ask, pattern }: CoverParams): boolean => {
   const { toolName, input } = ask;
   if (isCutInput({ input })) {
     return false;
@@ -44,7 +39,7 @@ const isCovered = ({ ask, pattern }: CoverParams): boolean => {
   if (pattern.argsMatcher == null) {
     return toolName === pattern.tool;
   }
-  if (toolClassOf({ toolName }) === 'shell' && CHAIN.test(commandOf({ input }))) {
+  if (toolClassOf({ toolName }) === 'shell' && CHAIN.test(childAskCallOf({ toolName, input }))) {
     return false;
   }
   const own = prefixRuleFor({ toolName, input }).pattern;
@@ -63,7 +58,7 @@ export const answerCoveredAsks = ({
   const at = brandId<IsoDateTime>({ value: new Date().toISOString() });
   const { open } = askBatchOf({ events: get().transcripts[agentId] ?? [] });
   for (const ask of open) {
-    if (ask.toolUseId === toolUseId || !isCovered({ ask, pattern })) {
+    if (ask.toolUseId === toolUseId || !isCoveredByRule({ ask, pattern })) {
       continue;
     }
     get().appendTurnEvent(agentId, sessionId, {

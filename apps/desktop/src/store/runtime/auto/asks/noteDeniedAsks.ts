@@ -18,7 +18,7 @@ type TextParams = {
   readonly isAtOnce: boolean;
 };
 
-const textOf = ({ role, ask, isAtOnce }: TextParams): string => {
+const deniedAskTextOf = ({ role, ask, isAtOnce }: TextParams): string => {
   const asked = `App fact: the ${role} asked to run \`${ask.call}\` and`;
   if (ask.fact === undefined) {
     return `${asked} nobody answered, so it was denied and not run. Ask the user, or give it to the job whose row covers it.`;
@@ -42,7 +42,7 @@ export const noteDeniedAsks = async ({
       runId: ask.runId,
       action: 'ask',
       code: AUTO_NOTED_CODE,
-      text: textOf({ role: delegation.role, ask, isAtOnce }),
+      text: deniedAskTextOf({ role: delegation.role, ask, isAtOnce }),
       roles: [],
       joinKey: `ask-denied:${ask.toolUseId}`,
     });

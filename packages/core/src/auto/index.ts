@@ -593,15 +593,7 @@ export {
   type ScopeAction,
   type ScopeVerdict,
 } from './jobScope';
-export {
-  childAskCallOf,
-  childAskVerdictOf,
-  isSecretPath,
-  type ChildAskCallParams,
-  type ChildAskVerdict,
-  type ChildAskVerdictParams,
-} from './childAskVerdictOf';
-export { hopelessAskFactOf } from './hopelessAskFactOf';
+export { childAskCallOf, childAskVerdictOf, isSecretPath } from './childAskVerdictOf';
 export {
   AUTO_DEPENDENCIES_RULE,
   jobBriefOf,

@@ -1,4 +1,5 @@
-import { childAskCallOf, childAskVerdictOf, hopelessAskFactOf } from '@goodboy/core/auto';
+import { childAskCallOf, childAskVerdictOf } from '@goodboy/core/auto';
+import { hopelessAskFactOf } from '@goodboy/core/auto/hopeless-ask';
 import { brandId, type IsoDateTime } from '@goodboy/types';
 import { askBatchOf } from '../../../../features/permissions/askBatchOf';
 import type { AppStore } from '../../../store';
