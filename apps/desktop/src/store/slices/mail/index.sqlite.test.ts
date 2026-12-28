@@ -212,6 +212,39 @@ describe('connecting a mailbox', () => {
   });
 });
 
+describe('connecting a mailbox this Mac already reads', () => {
+  const MAC = { macId: 'mail-account-1', address: 'Robin@harborline.example', host: 'Mail' };
+
+  beforeEach(async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC] } });
+    await useAppStore.getState().connectMacMail({ workspaceId: northwind });
+  });
+
+  it('keeps one mailbox, in the workspaces that showed it, and says it moved', async () => {
+    expect(await connect()).toEqual({ isOk: true, account: WORK });
+
+    const state = useAppStore.getState();
+    expect(state.mailAccounts).toEqual([WORK]);
+    expect(state.mailWorkspaceAccounts).toHaveLength(2);
+    expect(state.mailConnected[harborline]).toEqual({ accountId: WORK.id, wasOnMac: true });
+
+    await useAppStore.getState().connectMacMail({ workspaceId: harborline });
+    expect(useAppStore.getState().mailAccounts).toEqual([WORK]);
+  });
+
+  it('keeps the account of the Mac and forgets the password when the save fails', async () => {
+    const before = useAppStore.getState().mailAccounts;
+    commands.length = 0;
+    injectDbFault({ match: /INTO mail_accounts/, message: 'disk full' });
+
+    expect(await connect()).toMatchObject({ isOk: false, kind: 'not_saved' });
+
+    expect(commands).toEqual(['mail_connect', 'mail_forget']);
+    expect(useAppStore.getState().mailAccounts).toEqual(before);
+    expect(await rowsOf({ sql: 'SELECT source FROM mail_accounts' })).toEqual([{ source: 'mac' }]);
+  });
+});
+
 describe('disconnecting and choosing mailboxes', () => {
   beforeEach(async () => {
     await connect();

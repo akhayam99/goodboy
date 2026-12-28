@@ -17,6 +17,7 @@ import { mailReadingLineOf } from '../../view/mailReadingLineOf';
 import type { MailKnownSender, MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
+import { MailConnectedNote } from '../../connect/MailConnectedNote';
 import { MailFirstRun } from '../../connect/MailFirstRun';
 import { MailWelcome } from '../../connect/MailWelcome';
 import { MailHome } from '../MailHome';
@@ -208,6 +209,7 @@ export const MailPage = ({ workspaceId }: Props) => {
           ) : null}
           {isUnconnected || isUnshown || read.accounts === null ? null : (
             <div className="flex min-w-0 flex-col gap-section">
+              <MailConnectedNote workspaceId={workspaceId} />
               <MailWelcome workspaceId={workspaceId} />
               <div className="flex min-w-0 flex-col gap-default">
                 <MailProblems
@@ -228,24 +230,22 @@ export const MailPage = ({ workspaceId }: Props) => {
                 ) : null}
                 {board === null || isLoading || isUnread ? null : (
                   <MailWrittenDomainsContext.Provider value={writtenDomains}>
-                    <>
-                      <MailHome
-                        board={board}
-                        isReadWhole={read.isReadWhole}
-                        hasMail={read.messages.length > 0}
-                        folded={folded}
-                        openPile={openPile}
-                        cursor={cursor}
-                        actions={actions}
-                        onOpen={selection.open}
-                        onToggleZone={toggleZone}
-                        onTogglePile={(name) =>
-                          setOpenPile((current) => (current === name ? null : name))
-                        }
-                      />
-                      <MailSentMissing accountIds={read.sentMissing} />
-                      <MailMissing read={read} />
-                    </>
+                    <MailHome
+                      board={board}
+                      isReadWhole={read.isReadWhole}
+                      hasMail={read.messages.length > 0}
+                      folded={folded}
+                      openPile={openPile}
+                      cursor={cursor}
+                      actions={actions}
+                      onOpen={selection.open}
+                      onToggleZone={toggleZone}
+                      onTogglePile={(name) =>
+                        setOpenPile((current) => (current === name ? null : name))
+                      }
+                    />
+                    <MailSentMissing accountIds={read.sentMissing} />
+                    <MailMissing read={read} />
                   </MailWrittenDomainsContext.Provider>
                 )}
               </div>

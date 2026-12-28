@@ -12,6 +12,8 @@ import {
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
 import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
+import type { MailConnectDraft } from '../../../../../../store/slices/mail/state';
+import type { MailConnectOutcome } from '../../../../../../store/slices/mail/types';
 import { useAppStore } from '../../../../../../store';
 import type { CommitResult } from '../../../../../../store/runtime/state-writes/commitAfterConfirm';
 import { WORKSPACE_ID } from '../../BoardScene';
@@ -52,6 +54,16 @@ export type MailSceneVariant =
   | 'connect-none'
   | 'connect-denied'
   | 'connect-exposed'
+  | 'connect-address'
+  | 'connect-work'
+  | 'connect-make'
+  | 'connect-reasons'
+  | 'connect-paste'
+  | 'connect-trying'
+  | 'connect-refused'
+  | 'connect-other'
+  | 'connected'
+  | 'moved'
   | 'accounts-one'
   | 'accounts-three'
   | 'accounts-seven'
@@ -63,6 +75,26 @@ export type MailSceneVariant =
   | 'busy'
   | 'busy-some'
   | 'no-mail';
+
+type DraftSeed = Pick<MailConnectDraft, 'mailbox' | 'step'> & Partial<MailConnectDraft>;
+
+const DRAFTS: Readonly<Partial<Record<MailSceneVariant, DraftSeed>>> = {
+  'connect-address': { mailbox: 'gmail', step: 'address', address: '' },
+  'connect-work': { mailbox: 'gmail', step: 'address', address: 'robin@harborline.example' },
+  'connect-make': { mailbox: 'gmail', step: 'make' },
+  'connect-reasons': { mailbox: 'gmail', step: 'make' },
+  'connect-paste': { mailbox: 'gmail', step: 'password' },
+  'connect-trying': { mailbox: 'gmail', step: 'password' },
+  'connect-refused': { mailbox: 'gmail', step: 'password' },
+  'connect-other': {
+    mailbox: 'other',
+    step: 'server',
+    address: 'robin@harborline.example',
+    host: 'imap.harborline.example',
+  },
+};
+
+const PASTED = 'abcd efgh ijkl mnop';
 
 const HOUR_MS = 3_600_000;
 const BUSY_WAIT_MS = 60_000;
@@ -570,7 +602,15 @@ export const installMailScene = ({ variant }: VariantParams): void => {
           { kind: 'zone', value: 'away', createdAt: NOW },
         ]
       : [];
-  const accounts = variant.startsWith('connect') ? [] : accountsOf({ variant });
+  const isConnected = variant === 'connected' || variant === 'moved';
+  const draft = DRAFTS[variant];
+  if (variant === 'connect-trying' || variant === 'connect-refused') {
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true,
+      value: { readText: async () => PASTED },
+    });
+  }
+  const accounts = variant.startsWith('connect') && !isConnected ? [] : accountsOf({ variant });
   useAppStore.setState((state) => ({
     settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Robin Hale' },
     projects: state.projects.map((project) =>
@@ -585,6 +625,15 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     })),
     mailWelcomes:
       accounts.length > 1 ? { [WORKSPACE_ID]: accounts.map((account) => account.id) } : {},
+    mailConnects:
+      draft === undefined
+        ? {}
+        : {
+            [WORKSPACE_ID]: { address: ACCOUNT.address, host: '', port: '993', ...draft },
+          },
+    mailConnected: isConnected
+      ? { [WORKSPACE_ID]: { accountId: ACCOUNT.id, wasOnMac: variant === 'moved' } }
+      : {},
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {
@@ -607,6 +656,14 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     mailChecks: {},
     mailMarks: [],
     mailHides: hides,
+    connectMailAccount: (): Promise<MailConnectOutcome> =>
+      variant === 'connect-trying'
+        ? new Promise(() => undefined)
+        : Promise.resolve({
+            isOk: false,
+            kind: 'sign_in_refused',
+            message: 'The sign in was refused',
+          }),
     loadMail: async () => undefined,
     loadMailAccounts: async () => undefined,
     markMailRow: async (): Promise<CommitResult<void>> => ({ isOk: true, value: undefined }),

@@ -8,6 +8,8 @@ type Params = {
 
 const REASONS: Readonly<Partial<Record<MailFailureKind, string>>> = {
   sign_in_refused: 'The server refused the password. Disconnect it and connect it again.',
+  imap_off: 'IMAP is off for this account. Turn it on in your mail settings, then retry.',
+  org_refused: "Your organization doesn't allow this mailbox here.",
   host_refused: "Can't connect to this server.",
   network: 'You look offline, or the server is unreachable.',
   timeout: 'The server took too long to answer.',

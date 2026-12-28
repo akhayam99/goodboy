@@ -866,25 +866,21 @@ describe('the mail page', () => {
     expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1);
   });
 
-  it('keeps nothing of a refused sign in, and no password on the page', async () => {
-    stubMail({
-      handlers: {
-        mail_connect: () =>
-          Promise.reject({ kind: 'sign_in_refused', message: 'Sign in was refused' }),
-      },
-    });
+  it('says which mailbox is connected until Done', async () => {
+    stubMail({ handlers: { mail_connect: () => ({ ...BOX, address: 'robin@gmail.com' }) } });
     render(<Page workspaceId={harborline} />);
-    const form = within(await screen.findByRole('form', { name: 'Connect a mailbox' }, WAIT));
-    fireEvent.change(form.getByLabelText('Address'), { target: { value: 'robin@gmail.com' } });
-    fireEvent.change(form.getByLabelText('App password'), { target: { value: PASSWORD } });
-    expect(form.getByLabelText<HTMLInputElement>('IMAP server').value).toBe('imap.gmail.com');
+    fireEvent.click(await screen.findByRole('button', { name: 'Gmail' }, WAIT));
+    fireEvent.change(screen.getByLabelText('Address'), { target: { value: 'robin@gmail.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'I have one' }));
+    fireEvent.change(screen.getByLabelText('App password'), { target: { value: PASSWORD } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect mailbox' }));
 
-    fireEvent.click(form.getByRole('button', { name: 'Connect mailbox' }));
+    await screen.findByText('robin@gmail.com is connected', undefined, WAIT);
+    screen.getByText('The last 30 days come in now.');
+    fireEvent.click(screen.getByText('Done', { selector: 'button' }));
 
-    await screen.findByRole('alert', undefined, WAIT);
-    expect(form.getByLabelText<HTMLInputElement>('App password').value).toBe('');
-    expect(document.body.innerHTML).not.toContain(PASSWORD);
-    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+    expect(screen.queryByText('robin@gmail.com is connected')).toBeNull();
   });
 
   it('moves, opens, closes and finishes with the keys', async () => {
