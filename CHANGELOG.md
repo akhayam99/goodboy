@@ -18,7 +18,7 @@ This release keeps a long branch name in its own place in the list of branches.
 
 ### Fixed
 
-- Fixed a long branch name running over the project beside it. <!-- gb area=sessions pr=0 -->
+- Fixed a long branch name running over the project beside it. <!-- gb area=sessions pr=3002 -->
 
 ## Goodboy v0.69.2
 
