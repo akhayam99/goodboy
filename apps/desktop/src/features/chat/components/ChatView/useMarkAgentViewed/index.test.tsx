@@ -10,8 +10,8 @@ vi.mock('../../../../workflows/workflows', async () =>
   (await import('../../../../../store/storyHarness')).workflowsModuleMock(),
 );
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import {
   brandId,
   type Agent,
@@ -23,8 +23,10 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { useViewedOnReturn } from '../../../../../app/hooks/useViewedOnReturn';
 import { useMarkAgentViewed } from '.';
 
 const SESSION = brandId<SessionId>({ value: 'session-retries' });
@@ -64,6 +66,11 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   useAppStore.setState({ sessionPhaseRuns: { [SESSION]: AGENTS } });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
 });
 
 type ViewParams = {
@@ -107,6 +114,21 @@ describe('useMarkAgentViewed', () => {
     );
     act(() => useAppStore.setState({ sessionPhaseRuns: { [SESSION]: again } }));
     rerender({ agents: again });
+    expect(viewedIds()).toContain(CHILD);
+  });
+
+  it('leaves a child that finishes behind another window unread until you come back', () => {
+    stubStoryInvoke({ db_select: [], db_execute: { rowsAffected: 1, lastInsertId: 0 } });
+    const hasFocus = vi.spyOn(document, 'hasFocus').mockReturnValue(false);
+    useAppStore.setState({ currentSessionId: SESSION, selectedAgentId: { [SESSION]: LEAD } });
+    renderHook(() => useViewedOnReturn());
+    view({ isActive: true });
+    expect(viewedIds()).toEqual([]);
+
+    hasFocus.mockReturnValue(true);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
     expect(viewedIds()).toContain(CHILD);
   });
 
