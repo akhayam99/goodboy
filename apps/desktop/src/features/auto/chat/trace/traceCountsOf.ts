@@ -1,3 +1,5 @@
+import { isStepOwedOf } from '../../isStepOwedOf';
+import { traceFixerOf } from './traceFixerOf';
 import { traceIsSettledOkOf } from './traceIsSettledOkOf';
 import type { TraceModel, TraceNode } from './traceTypes';
 
@@ -18,7 +20,14 @@ export type TraceCounts = Readonly<{
 export const traceCountsOf = ({ trace }: Params): TraceCounts => {
   const isFixed = ({ node }: NodeParams): boolean =>
     node.state === 'notOk' && traceIsSettledOkOf({ node, all: trace.nodes });
-  const done = trace.nodes.filter((node) => node.state === 'done' || isFixed({ node })).length;
+  const isOwed = ({ node }: NodeParams): boolean =>
+    node.state === 'done' &&
+    node.delegation !== null &&
+    isStepOwedOf({ delegation: node.delegation });
+  const clean = trace.nodes.filter((node) => !isOwed({ node }));
+  const isDone = ({ node }: NodeParams): boolean =>
+    isOwed({ node }) ? traceFixerOf({ node, all: clean }) !== null : node.state === 'done';
+  const done = trace.nodes.filter((node) => isDone({ node }) || isFixed({ node })).length;
   const failed = trace.nodes.filter((node) => node.state === 'notOk' && !isFixed({ node })).length;
   return { total: trace.nodes.length, done, failed };
 };

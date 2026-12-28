@@ -229,7 +229,7 @@ Everything that needs you is a card in the chat, at the place where it came up. 
 - One card is open at a time, and each other one is one line at its own place. Click that line to answer it first.
 - What stops the whole run comes first: the limit, a held run, a merged branch, nothing that could start. Then the oldest.
 - Scroll away from the card, and one line over the message box says what waits. Click it to go back.
-- Your answer folds into one line, such as **You approved the plan**. A question somebody answered in another window says **not asked any more**.
+- Your answer folds into one line, such as **You approved the plan**. A question that went away by itself leaves no line.
 
 With an empty message box you can answer a permission, a plan or a next step from the keyboard, once the card has been on screen for almost a second.
 

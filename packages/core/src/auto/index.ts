@@ -353,6 +353,7 @@ export {
   type ResultSetAside,
   type ResultQuestion,
   type ResultRemote,
+  DELIVERED_WITH_NOTE_REASON,
 } from './result';
 
 export {

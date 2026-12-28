@@ -1,5 +1,6 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
+import { isStepOwedOf } from '../../../../auto/isStepOwedOf';
 import { tracePlanOf } from '../../../../auto/chat/trace/tracePlanOf';
 import { traceStepOf } from '../../../../auto/chat/trace/traceStepOf';
 import type { StepLine, StepState } from './stepLinesOf';
@@ -54,7 +55,9 @@ const planStepStateOf = ({ attempt }: StateParams): StepState => {
     return 'queued';
   }
   if (attempt.state === 'settled') {
-    return attempt.outcome === 'completed' ? 'done' : 'attention';
+    return attempt.outcome === 'completed' && !isStepOwedOf({ delegation: attempt })
+      ? 'done'
+      : 'attention';
   }
   return attempt.state === 'running' || attempt.state === 'starting' ? 'running' : 'queued';
 };

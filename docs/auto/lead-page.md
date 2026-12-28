@@ -70,6 +70,8 @@ request to the last, like the chat.
   nothing about answers while one is still being read.
 - **Open and closed.** An entry that runs, waits or stands alone is open. `useRunFolds` keeps
   it open once it was shown so, and keeps each choice of the person in `Focus.runView.folds`.
+  A step is done only when its agent finished it: a writer that went back with a part it
+  could not do leaves it open until a later agent finishes it (`isStepOwedOf`).
   Over eight agents in one place, the done ones fold behind one line. A done step of the plan
   folds while the request is live.
 - **Nothing moves under the pointer.** The folds hold while the pointer is on the list, and
