@@ -12,6 +12,7 @@ import { siteStepOf } from '../../../features/commands/site/siteStepOf';
 import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { afterMailOf } from '../../../features/voice/loop/afterMailOf';
+import { afterOutsideTextOf } from '../../../features/voice/loop/afterOutsideTextOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import type {
   AnswerParams,
@@ -453,12 +454,13 @@ export const runVoiceLoop =
     const answerStep = async ({ answer: given }: AnswerParams): Promise<StepsResult> => {
       const isFirst = round === 1 && planId === null && calls === 0;
       const late = lateQuestionOf({ answer: given, isFirst });
-      const answer = isMailRead ? afterMailOf({ answer: late }) : late;
+      const told = isTainted || isMemoryTainted ? afterOutsideTextOf({ answer: late }) : late;
+      const answer = isMailRead ? afterMailOf({ answer: told }) : told;
       if (answer.kind === 'calls') {
         return callsStep({ answer });
       }
       const site =
-        doCount > 0 || answer.kind === 'notForMe' || answer.kind === 'ask'
+        doCount > 0 || answer.kind === 'notForMe' || late.kind === 'ask'
           ? null
           : siteStepOf({ text: said, commands: ports.commands, isWholePhrase: false });
       if (site !== null) {

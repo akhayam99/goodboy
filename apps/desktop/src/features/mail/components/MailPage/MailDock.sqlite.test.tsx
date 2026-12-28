@@ -85,6 +85,8 @@ const prompts: Array<string> = [];
 const drafts: Array<unknown> = [];
 const ANSWER = '{"answer": "Nora asks about Friday.", "isReplyAsked": false}';
 let answer = ANSWER;
+let isHeld = false;
+let stopRun: () => void = () => undefined;
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
 
@@ -110,8 +112,14 @@ const show = async ({ items }: OpenParams) => {
     mail_put_draft: (args: unknown) => {
       drafts.push(args);
     },
-    summarize_session: (params: { readonly args: { readonly userMessage: string } }) => {
+    summarize_cancel: () => stopRun(),
+    summarize_session: async (params: { readonly args: { readonly userMessage: string } }) => {
       prompts.push(params.args.userMessage);
+      if (isHeld) {
+        await new Promise((_resolve, reject) => {
+          stopRun = () => reject(new Error('stopped'));
+        });
+      }
       return {
         stdout: JSON.stringify({ type: 'result', subtype: 'success', result: answer }),
         stderr: '',
@@ -173,6 +181,7 @@ beforeEach(async () => {
   prompts.length = 0;
   drafts.length = 0;
   answer = ANSWER;
+  isHeld = false;
 });
 
 afterEach(() => {
@@ -206,6 +215,21 @@ describe('the next step of a mail', () => {
     expect(prompts).toHaveLength(1);
     expect(createSession).not.toHaveBeenCalled();
     expect(useAppStore.getState().sessions).toEqual([]);
+  });
+
+  it('stops an answer and gives the question back to the box', async () => {
+    isHeld = true;
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    askFor('What do they want?');
+
+    fireEvent.click(await dock().findByRole('button', { name: 'Stop' }, WAIT));
+
+    await waitFor(() => expect(box().value).toBe('What do they want?'), WAIT);
+    dock().getByRole('button', { name: 'Ask' });
+    expect(dock().queryByText('1 question')).toBeNull();
+    expect(prompts).toHaveLength(1);
   });
 
   it('folds the chat to one line when the mail is opened again, and clears it', async () => {

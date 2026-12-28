@@ -16,6 +16,7 @@ export type MailChatTurn = {
   readonly id: string;
   readonly question: string;
   readonly status: MailChatStatus;
+  readonly runId: string | null;
   readonly answer: string | null;
   readonly readBy: MailReader | null;
   readonly error: string | null;

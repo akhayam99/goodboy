@@ -6,6 +6,7 @@ import { connectMailAccount } from './connectMailAccount';
 import { disconnectMailAccount } from './disconnectMailAccount';
 import { dismissMailConnected } from './dismissMailConnected';
 import { dismissMailWelcome } from './dismissMailWelcome';
+import { dropMailTurn } from './dropMailTurn';
 import { eraseMailData } from './eraseMailData';
 import { hideMail } from './hideMail';
 import { keepMailConnect } from './keepMailConnect';
@@ -44,6 +45,7 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   eraseMailData: eraseMailData({ set, get }),
   openMailTurn: openMailTurn({ set, get }),
   settleMailTurn: settleMailTurn({ set, get }),
+  dropMailTurn: dropMailTurn({ set }),
   clearMailChat: clearMailChat({ set }),
   loadMailLook: loadMailLook({ set, get }),
   askMailDraft: askMailDraft({ set }),

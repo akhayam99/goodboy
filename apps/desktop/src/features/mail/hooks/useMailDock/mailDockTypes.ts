@@ -42,6 +42,7 @@ export type MailDockState = {
   readonly openSessionForm: () => void;
   readonly discard: () => void;
   readonly ask: (params: AskParams) => Promise<void>;
+  readonly stopAnswer: () => Promise<void>;
   readonly toggleChat: () => void;
   readonly clearChat: () => void;
   readonly checkCode: (params: TurnParams) => void;

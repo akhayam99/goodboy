@@ -26,6 +26,7 @@ import { mailWishOf } from '../../work/mailWishOf';
 import { openMailReview } from '../../work/openMailReview';
 import { startMailSession } from '../../work/startMailSession';
 import { stopMailCodeCheck } from '../../work/stopMailCodeCheck';
+import { stopMailQuestion } from '../../work/stopMailQuestion';
 import type { MailActions } from '../useMailActions';
 import { useMailFreeTime } from '../useMailFreeTime';
 import type {
@@ -208,6 +209,13 @@ export const useMailDock = ({
     }
   };
 
+  const stopAnswer = async (): Promise<void> => {
+    const stopped = await stopMailQuestion(chat);
+    if (stopped !== null && isMounted.current) {
+      setQuestion((current) => (current === '' ? stopped : current));
+    }
+  };
+
   const startSession = (): Promise<void> =>
     run({
       busy: 'session',
@@ -321,8 +329,10 @@ export const useMailDock = ({
     setSession,
     openSessionForm,
     ask,
+    stopAnswer,
     toggleChat: () => setIsChatOpen((isOpen) => !isOpen),
     clearChat: () => {
+      void stopMailQuestion(chat);
       turns.forEach(({ id }) => stopCheck({ turnId: id }));
       useAppStore.getState().clearMailChat(chat);
     },

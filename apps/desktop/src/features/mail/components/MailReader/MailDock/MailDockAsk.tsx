@@ -47,7 +47,10 @@ export const MailDockAsk = ({ state: dock }: Props) => {
       <SendStopControl
         canSend={canAsk}
         label="Ask"
-        disabledReason={dock.isAnswering ? 'Wait for the answer' : 'Write a question'}
+        disabledReason="Write a question"
+        {...(dock.isAnswering && {
+          stop: { isStopping: false, onStop: () => void dock.stopAnswer() },
+        })}
         onSend={send}
       />
     </div>

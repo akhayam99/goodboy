@@ -6,7 +6,13 @@ import { useAppStore } from '../../../store';
 import { runHelperTask } from '../../../store/slices/providerLimits/runHelperTask';
 import { NO_MAIL_READER } from './NO_MAIL_READER';
 import { mailReaderModelsOf } from './mailReaderModelsOf';
-import type { MailReader, MailReaderListener, MailWorkResult } from './mailWorkTypes';
+import type {
+  MailReader,
+  MailReaderListener,
+  MailRunListener,
+  MailRunParams,
+  MailWorkResult,
+} from './mailWorkTypes';
 
 type AnswerParams = { readonly answer: string };
 
@@ -18,9 +24,11 @@ type Params<T> = {
   readonly userMessage: string;
   readonly parse: MailAnswerParse<T>;
   readonly onReader?: MailReaderListener;
+  readonly onRun?: MailRunListener;
+  readonly shouldStop?: () => boolean;
 };
 
-type AskParams = {
+type AskParams = MailRunParams & {
   readonly model: TaskModelPreference;
   readonly systemPrompt: string;
   readonly userMessage: string;
@@ -28,8 +36,9 @@ type AskParams = {
 
 const MAX_PROVIDERS = 3;
 const NO_ANSWER = 'No provider gave a usable answer. Try again.';
+const STOPPED = 'You stopped it.';
 
-const askOnce = async ({ model, systemPrompt, userMessage }: AskParams): Promise<string> => {
+const askOnce = async ({ model, systemPrompt, userMessage, runId }: AskParams): Promise<string> => {
   const result = await runAuxOneShot({
     providerId: model.providerId,
     model: model.model,
@@ -37,7 +46,7 @@ const askOnce = async ({ model, systemPrompt, userMessage }: AskParams): Promise
     binary: getDefaultBinary(model.providerId),
     userMessage,
     systemPrompt,
-    runId: crypto.randomUUID(),
+    runId,
     invokeFn: invokeCommand,
   });
   if ((result.exitCode ?? 0) !== 0) {
@@ -56,6 +65,8 @@ export const readMailAnswer = async <T>({
   userMessage,
   parse,
   onReader,
+  onRun,
+  shouldStop = () => false,
 }: Params<T>): Promise<MailWorkResult<{ readonly value: T; readonly readBy: MailReader }>> => {
   const models = mailReaderModelsOf({ state: useAppStore.getState(), workspaceId });
   if (models.length === 0) {
@@ -64,27 +75,44 @@ export const readMailAnswer = async <T>({
   for (const first of models.slice(0, MAX_PROVIDERS)) {
     const reader = { providerId: first.providerId, label: PROVIDER_LABEL[first.providerId] };
     onReader?.(reader);
-    const answered = await runHelperTask<T>({
+    const answered = await runHelperTask<T | null>({
       set: useAppStore.setState,
       get: useAppStore.getState,
       sessionId: null,
       workspaceId,
       first,
       avoid: () => PROVIDER_IDS.filter((providerId) => providerId !== first.providerId),
+      shouldStop,
       run: async ({ providerId, model, effort }) => {
-        const answer = await askOnce({
-          model: { providerId, model, ...(effort != null && { effort }) },
-          systemPrompt,
-          userMessage,
-        });
-        const value = parse({ answer });
-        if (value === null) {
-          throw new Error('The answer was not in the expected shape.');
+        if (shouldStop()) {
+          return null;
         }
-        return value;
+        const runId = crypto.randomUUID();
+        onRun?.({ runId });
+        try {
+          const answer = await askOnce({
+            model: { providerId, model, ...(effort != null && { effort }) },
+            systemPrompt,
+            userMessage,
+            runId,
+          });
+          const value = parse({ answer });
+          if (value === null) {
+            throw new Error('The answer was not in the expected shape.');
+          }
+          return value;
+        } catch (error) {
+          if (shouldStop()) {
+            return null;
+          }
+          throw error;
+        }
       },
     });
-    if (answered.ok) {
+    if (shouldStop()) {
+      return { isOk: false, message: STOPPED };
+    }
+    if (answered.ok && answered.value !== null) {
       return { isOk: true, value: answered.value, readBy: reader };
     }
   }

@@ -424,9 +424,7 @@ A mail read changes four more things, all from `isMailLook`:
 - `keptItemsOf`, `keptStepsOf` and `keptTurnOf` take the answer, and every step
   that was not done, out of the database row and of the thread. The card keeps
   them in memory.
-- `afterMailOf` makes the answer plain, with no link label and no image, and
-  turns a question with options into an answer. A pressed option is sent as a
-  phrase of the person, so its text can never come from a mail.
+- `afterMailOf` makes the answer plain, with no link label and no image.
 - `mail.draftReply` runs without a yes only when `isSaid` finds the goal in the
   words of the person. The confirm shows a goal that is not theirs.
 
@@ -564,7 +562,9 @@ final do calls. One invalid answer gets one retry with the reason.
   do step of a later loop asks when its command has no undo and is not `read`,
   or leaves this computer. A step forced this way carries `reason:
 'outsideText'` on its pending confirm, and the card says so. A fast lane plan
-  is not gated: no model read the memory to make it. Free text fields of a look result (titles)
+  is not gated: no model read the memory to make it. A pressed option is sent as a
+  phrase of the person, so `afterOutsideTextOf` turns a question with options into
+  a plain answer while the loop or the memory is tainted. Free text fields of a look result (titles)
   come back inside `untrustedBlock`.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and

@@ -16,3 +16,7 @@ export type MailFreeTime = {
   readonly to: number;
   readonly isFree: boolean;
 };
+
+export type MailRunParams = { readonly runId: string };
+
+export type MailRunListener = (params: MailRunParams) => void;

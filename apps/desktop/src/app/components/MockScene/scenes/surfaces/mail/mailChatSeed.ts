@@ -10,6 +10,7 @@ const turnOf = ({ id, question, ...rest }: TurnParams): MailChatTurn => ({
   answer: null,
   readBy: { providerId: 'anthropic', label: 'Claude' },
   error: null,
+  runId: null,
   isReplyAsked: false,
   check: null,
   ...rest,

@@ -24,6 +24,7 @@ import {
 } from '../../../store/storyHarness';
 import { mailMessageOf } from '../view/testing/mailMessageOf';
 import { askAboutMail } from './askAboutMail';
+import { stopMailQuestion } from './stopMailQuestion';
 
 const MAIL = mailMessageOf({ subject: 'Rollout', text: 'Which date works, 12 or 19 January?' });
 const SECRET_WORD = 'zebrafish';
@@ -32,12 +33,16 @@ let useAppStore: StoryStore;
 let workspaceId = nextWorkspaceId();
 let answers: Array<() => Promise<string>> = [];
 let release: (answer: string) => void = () => undefined;
+let fail: (error: Error) => void = () => undefined;
+let asked: Array<string> = [];
+let cancelled: Array<string> = [];
 
 const said = (answer: string) => JSON.stringify({ answer, isReplyAsked: false });
 
 const held = () =>
-  new Promise<string>((resolve) => {
+  new Promise<string>((resolve, reject) => {
     release = resolve;
+    fail = reject;
   });
 
 const ask = (question: string, rowHash = 'row-1') =>
@@ -57,9 +62,16 @@ beforeEach(async () => {
   await insertWorkspace({ db, workspace: buildStoryWorkspace({ id: workspaceId }) });
   useAppStore.setState({ currentWorkspaceId: workspaceId, ...connectedAnthropicState() });
   answers = [];
+  asked = [];
+  cancelled = [];
   stubStoryInvoke({
     mail_forget_logos: undefined,
-    summarize_session: async () => {
+    summarize_cancel: ({ runId }: { readonly runId: string }) => {
+      cancelled.push(runId);
+      fail(new Error('The model call ended with exit 143.'));
+    },
+    summarize_session: async ({ args }: { readonly args: { readonly runId: string } }) => {
+      asked.push(args.runId);
       const next = answers.shift();
       const result = next === undefined ? said('Two dates.') : await next();
       return {
@@ -122,6 +134,32 @@ describe('askAboutMail', () => {
 
     expect(await first).toBeNull();
     expect(turns()).toEqual([]);
+  });
+
+  it('stops the call of a question, asks no other model and keeps the chat', async () => {
+    await ask('What do they want?');
+    answers = [held];
+    const second = ask('By when?');
+    await vi.waitFor(() => expect(asked).toHaveLength(2));
+
+    expect(await stopMailQuestion({ workspaceId, rowHash: 'row-1' })).toBe('By when?');
+
+    expect(await second).toBeNull();
+    expect(cancelled).toEqual([asked[1]]);
+    expect(asked).toHaveLength(2);
+    expect(turns().map(({ question }) => question)).toEqual(['What do they want?']);
+    expect(useAppStore.getState().helperProviderFailures ?? {}).toEqual({});
+
+    await ask('Who is it?');
+    expect(turns()).toHaveLength(2);
+  });
+
+  it('stops nothing when no question is open', async () => {
+    await ask('What do they want?');
+
+    expect(await stopMailQuestion({ workspaceId, rowHash: 'row-1' })).toBeNull();
+    expect(cancelled).toEqual([]);
+    expect(turns()).toHaveLength(1);
   });
 
   it('shows a failure and puts the retry in its place', async () => {

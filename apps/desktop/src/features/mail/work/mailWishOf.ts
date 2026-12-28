@@ -6,6 +6,7 @@ export const mailWishOf = ({ goal }: Params): MailChatTurn => ({
   id: 'wish',
   question: goal,
   status: 'done',
+  runId: null,
   answer: null,
   readBy: null,
   error: null,

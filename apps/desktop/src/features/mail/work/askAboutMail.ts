@@ -27,6 +27,7 @@ export const askAboutMail = async ({
     id: crypto.randomUUID(),
     question: asked,
     status: 'running',
+    runId: null,
     answer: null,
     readBy: null,
     error: null,
@@ -36,9 +37,22 @@ export const askAboutMail = async ({
   if (asked === '' || !openMailTurn({ workspaceId, rowHash, turn })) {
     return null;
   }
+  const isGone = (): boolean =>
+    !(useAppStore.getState().mailChats[mailChatKeyOf({ workspaceId, rowHash })] ?? []).some(
+      ({ id }) => id === turn.id,
+    );
   let settled: MailChatTurn;
   try {
-    const said = await mailAnswerOf({ workspaceId, mails, turns, question: asked });
+    const said = await mailAnswerOf({
+      workspaceId,
+      mails,
+      turns,
+      question: asked,
+      shouldStop: isGone,
+      onRun: ({ runId }) => {
+        settleMailTurn({ workspaceId, rowHash, turn: { ...turn, runId } });
+      },
+    });
     settled = said.isOk
       ? {
           ...turn,

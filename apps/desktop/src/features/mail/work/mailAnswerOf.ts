@@ -12,7 +12,7 @@ import { mailFactLineOf } from './mailFactLineOf';
 import { mailSignatureLineOf } from './mailSignatureLineOf';
 import { mailThreadQuoteOf } from './mailThreadQuoteOf';
 import { mailThreadReadableOf } from './mailThreadReadableOf';
-import type { MailReader, MailWorkResult } from './mailWorkTypes';
+import type { MailReader, MailRunListener, MailWorkResult } from './mailWorkTypes';
 import { readMailAnswer } from './readMailAnswer';
 
 type Params = {
@@ -20,6 +20,8 @@ type Params = {
   readonly mails: ReadonlyArray<MailMessage>;
   readonly turns: ReadonlyArray<MailChatTurn>;
   readonly question: string;
+  readonly onRun?: MailRunListener;
+  readonly shouldStop?: () => boolean;
 };
 
 type Said = {
@@ -51,6 +53,8 @@ export const mailAnswerOf = async ({
   mails,
   turns,
   question,
+  onRun,
+  shouldStop,
 }: Params): Promise<MailWorkResult<Said & { readonly readBy: MailReader }>> => {
   const asked = mailFactLineOf({ text: question, max: MAX_QUESTION });
   if (asked === '') {
@@ -74,6 +78,8 @@ export const mailAnswerOf = async ({
     workspaceId,
     systemPrompt: SYSTEM_PROMPT,
     userMessage,
+    ...(onRun !== undefined && { onRun }),
+    ...(shouldStop !== undefined && { shouldStop }),
     parse: ({ answer }): Said | null => {
       const record = mailAnswerRecordOf({ answer });
       const said = record?.['answer'];

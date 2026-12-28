@@ -293,6 +293,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'chat.send': 'Send a message in a chat, a new one unless a chat is named.',
   'browser.open':
     'Open a website said by name or address, localhost:3000 too, also to sign in. search: words to search in it.',
+  'project.newBranch':
+    'Open one more branch of a project already in the session, in its own folder, named or not.',
   'project.detach': 'Remove a project from a session without deleting the project.',
   'chat.new': 'Start a new chat.',
   'chat.rename': 'Change the title of a chat.',

@@ -95,6 +95,7 @@ const turnOf = (question: string, answer: string | null = 'It is a question.'): 
   answer,
   readBy: { providerId: 'anthropic', label: 'Claude' },
   error: null,
+  runId: null,
   isReplyAsked: false,
   check: null,
 });
