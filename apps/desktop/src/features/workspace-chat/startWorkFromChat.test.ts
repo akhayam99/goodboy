@@ -104,7 +104,7 @@ describe('turn a chat into work', () => {
       createSession,
     });
 
-    expect(started).toEqual({ sessionId: 'session-new', ask: goal });
+    expect(started).toMatchObject({ sessionId: 'session-new', ask: goal });
     expect(summarize).toHaveBeenCalledWith(
       expect.objectContaining({ provider: 'anthropic', model: 'sonnet-5' }),
     );

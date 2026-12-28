@@ -21,6 +21,7 @@ import type { ChatHandoff } from '../../chatHandoff';
 import { resolveWorkDrafter } from '../../resolveWorkDrafter';
 import { startWorkFromChat } from '../../startWorkFromChat';
 import { openStartRun } from '../../../session/startRun/openStartRun';
+import type { OutsideText } from '../../../../store/runtime/outsideText/types';
 import {
   serializeWorkDrafter,
   workDrafterSettingKey,
@@ -69,6 +70,7 @@ export const TURN_INTO_WORK_LABEL = NAMES.startWorkFromChat;
 type Landed = {
   readonly sessionId: SessionId;
   readonly ask: string;
+  readonly outsideTexts: ReadonlyArray<OutsideText>;
   readonly title: string;
   readonly label: string;
 };
@@ -189,7 +191,11 @@ export const TurnIntoWorkPanel = ({
       title: landed.title,
       sessionId: landed.sessionId,
     });
-    openStartRun({ sessionId: landed.sessionId, text: landed.ask });
+    openStartRun({
+      sessionId: landed.sessionId,
+      text: landed.ask,
+      outsideTexts: landed.outsideTexts,
+    });
   };
 
   const linkThenFinish = async (landed: Landed): Promise<void> => {
@@ -233,6 +239,7 @@ export const TurnIntoWorkPanel = ({
       const landed: Landed = {
         sessionId: started.sessionId,
         ask: started.ask,
+        outsideTexts: started.outsideTexts,
         title,
         label:
           mode === 'add' && target !== null

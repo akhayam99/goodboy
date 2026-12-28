@@ -7,6 +7,7 @@ import { startRunMountOf } from '../../startRun/startRunMountOf';
 import { startRunDetailOf } from '../../startRun/startRunDetailOf';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { startRunFileOf } from '../../startRun/startRunFileOf';
+import { startRunOutsideTextsOf } from '../../startRun/startRunOutsideTextsOf';
 import { startRunWorkflowOf } from '../../startRun/startRunWorkflowOf';
 import type { StartRunSources } from '../../startRun/startRunSources';
 import { RunsStartForm } from '../StartForm/RunsStartForm';
@@ -83,7 +84,7 @@ export const StartRun = ({
   });
   const sectionRef = useRef<HTMLElement | null>(null);
   const hasText = run.text.trim() !== '';
-  const { setText, setFile, setMountId, takeWorkflow } = run;
+  const { setText, setFile, setMountId, takeWorkflow, addOutsideTexts } = run;
   const textRef = useRef(run.text);
   textRef.current = run.text;
   const leaveRef = useRef(onLeave);
@@ -99,6 +100,7 @@ export const StartRun = ({
       const text = startRunDetailOf({ event });
       if (text !== '') {
         setText(text);
+        addOutsideTexts({ texts: startRunOutsideTextsOf({ event }) });
       }
       const file = startRunFileOf({ event });
       if (file !== null) {
@@ -119,7 +121,7 @@ export const StartRun = ({
     const name = startRunEventName({ sessionId });
     window.addEventListener(name, onOpen);
     return () => window.removeEventListener(name, onOpen);
-  }, [isFromSources, sessionId, setFile, setMountId, setText, takeWorkflow]);
+  }, [addOutsideTexts, isFromSources, sessionId, setFile, setMountId, setText, takeWorkflow]);
 
   const slot: SlotParams = { isStarting: run.isStarting, text: run.text, setText: run.setText };
 
