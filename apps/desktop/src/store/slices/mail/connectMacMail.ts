@@ -90,6 +90,10 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
           }));
         }
         await readMailAccounts({ set, get });
+        set((state) => {
+          const { [workspaceId]: _left, ...mailConnects } = state.mailConnects;
+          return { mailConnects };
+        });
         return { kind: 'connected', count: connectedIds.length };
       },
     });

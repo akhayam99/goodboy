@@ -11,9 +11,9 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
-import type { WorkspaceId } from '@goodboy/types';
+import { brandId, type MailAccountId, type WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -36,8 +36,8 @@ const WORK = {
   host: 'imap.harborline.example',
 };
 const USE = { name: 'Use the mail of this Mac' };
-const OTHER = { name: 'Connect another way' };
-const FORM = { name: 'Connect a mailbox' };
+const GMAIL = { name: 'Gmail' };
+const ONE = { name: 'Connect one mailbox' };
 const NO_ACCOUNT = 'Mail has no account on this Mac yet.';
 const REFUSED = "macOS didn't allow the use of Mail.";
 const EXPOSED = 'Agents can control Mail too.';
@@ -131,18 +131,19 @@ const press = async () => {
 };
 
 describe('the first run of Mail on a Mac', () => {
-  it('offers one button and keeps the form behind a quiet line', async () => {
+  it('offers its button first, then one mailbox at a time', async () => {
     firstRun();
 
     await screen.findByRole('button', USE);
     screen.getByText(/macOS names a small app, Goodboy Mail/);
-    expect(screen.queryByRole('form', FORM)).toBeNull();
+    screen.getByText('Works with the Mail app closed.');
 
-    fireEvent.click(screen.getByRole('button', OTHER));
-    screen.getByRole('form', FORM);
+    fireEvent.click(screen.getByRole('button', GMAIL));
+    screen.getByRole('region', { name: 'Connect Gmail' });
+    expect(screen.queryByRole('button', USE)).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', OTHER));
-    expect(screen.queryByRole('form', FORM)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Change mailbox' }));
+    screen.getByRole('button', USE);
     expect(callsOf({ name: 'mail_mac_accounts' })).toEqual([]);
   });
 
@@ -328,13 +329,13 @@ describe('the first run of Mail on a Mac', () => {
 });
 
 describe('the first run of Mail on Linux', () => {
-  it('shows only the form and never asks about the Mac', async () => {
+  it('shows only the mailboxes and never asks about the Mac', async () => {
     onSystem({ agent: LINUX_AGENT });
     firstRun();
 
-    screen.getByRole('form', FORM);
+    screen.getByRole('region', ONE);
     expect(screen.queryByRole('button', USE)).toBeNull();
-    expect(screen.queryByRole('button', OTHER)).toBeNull();
+    expect(screen.queryByText('Works with the Mail app closed.')).toBeNull();
     expect(calls).toEqual([]);
   });
 });
@@ -352,6 +353,70 @@ describe('the mail accounts on a Mac', () => {
     await press();
 
     await screen.findByText('Every account in Mail is already connected.');
+  });
+
+  it('opens the guide on a listed account, with its address filled in', async () => {
+    await connected();
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: `Read without Mail, ${WORK.address}` }),
+    );
+
+    const guide = within(screen.getByRole('region', { name: 'Connect Mailbox' }));
+    guide.getByText(WORK.address);
+    expect(guide.getByLabelText<HTMLInputElement>('Server').value).toBe(WORK.host);
+    expect(screen.queryByRole('button', { name: /^Read without Mail/ })).toBeNull();
+
+    fireEvent.click(guide.getByRole('button', { name: 'Change mailbox' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', GMAIL));
+  });
+
+  it('connects a refused mailbox again from its row', async () => {
+    const box = {
+      id: brandId<MailAccountId>({ value: 'box-work' }),
+      address: 'robin@gmail.com',
+      host: 'imap.gmail.com',
+      port: 993,
+      source: 'imap' as const,
+      macId: null,
+      createdAt: 10,
+    };
+    const name = { name: `Connect again, ${box.address}` };
+    stubMac({
+      handlers: {
+        mail_connect: box,
+        mail_list: {
+          items: [],
+          failedAccounts: [{ accountId: box.id, kind: 'sign_in_refused', message: 'refused' }],
+          sentMissing: [],
+          isCut: false,
+          isPartial: false,
+          missed: 0,
+          isWaking: false,
+          isBusy: false,
+          waitMs: 0,
+        },
+      },
+    });
+    const { host, port, address } = box;
+    await useAppStore.getState().connectMailAccount({
+      workspaceId: harborline,
+      request: { address, host, port, password: 'app-password-for-tests' },
+    });
+    render(<MailAccounts workspaceId={harborline} />);
+    await screen.findByText(address);
+    expect(screen.queryByRole('button', name)).toBeNull();
+
+    await act(() =>
+      useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false }),
+    );
+    fireEvent.click(screen.getByRole('button', name));
+    fireEvent.click(screen.getByRole('button', { name: 'Change address' }));
+
+    expect(screen.queryByText('This mailbox is already connected')).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Continue' }).disabled).toBe(
+      false,
+    );
   });
 
   it('names a mac account and says it stays in Mail when disconnected', async () => {

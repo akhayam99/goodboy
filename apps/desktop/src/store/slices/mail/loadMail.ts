@@ -134,7 +134,9 @@ export const loadMail =
           }
         }
       } finally {
-        fillings.delete(workspaceId);
+        if (fillings.get(workspaceId) === next) {
+          fillings.delete(workspaceId);
+        }
       }
     })();
     return next.done;

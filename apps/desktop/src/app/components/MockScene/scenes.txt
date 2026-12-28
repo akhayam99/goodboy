@@ -625,9 +625,18 @@ mail-busy-some
 mail-check
 mail-closed
 mail-connect
+mail-connect-address
 mail-connect-denied
 mail-connect-exposed
+mail-connect-make
 mail-connect-none
+mail-connect-other
+mail-connect-paste
+mail-connect-reasons
+mail-connect-refused
+mail-connect-trying
+mail-connect-work
+mail-connected
 mail-draft
 mail-empty
 mail-failed
@@ -642,6 +651,7 @@ mail-letter-plain
 mail-letter-question
 mail-letter-warning
 mail-locked
+mail-moved
 mail-no-mail
 mail-notices
 mail-open

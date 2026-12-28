@@ -8,9 +8,17 @@ const ID_LENGTH: usize = 32;
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct Secret {
     pub address: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub user: Option<String>,
     pub host: String,
     pub port: u16,
     pub password: String,
+}
+
+impl Secret {
+    pub(crate) fn user(&self) -> &str {
+        self.user.as_deref().unwrap_or(&self.address)
+    }
 }
 
 pub(crate) trait PasswordVault: Send + Sync {

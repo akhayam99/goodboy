@@ -39,7 +39,7 @@ export const MailRows = ({ workspaceId }: Props) => {
           under={
             openId === account.id ? (
               <ul>
-                <MailAccountRow account={account} workspaceId={workspaceId} />
+                <MailAccountRow account={account} workspaceId={workspaceId} onGuide={null} />
               </ul>
             ) : null
           }

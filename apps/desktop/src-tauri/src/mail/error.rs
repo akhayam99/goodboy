@@ -4,6 +4,10 @@ use thiserror::Error;
 pub(crate) enum MailError {
     #[error("{0} refused the sign in")]
     SignInRefused(String),
+    #[error("IMAP is off for this account on {0}")]
+    ImapOff(String),
+    #[error("the organization of this account does not allow {0}")]
+    OrgRefused(String),
     #[error("{0}")]
     HostRefused(String),
     #[error("{0}")]
@@ -40,6 +44,8 @@ impl MailError {
     pub(crate) fn kind(&self) -> &'static str {
         match self {
             MailError::SignInRefused(_) => "sign_in_refused",
+            MailError::ImapOff(_) => "imap_off",
+            MailError::OrgRefused(_) => "org_refused",
             MailError::HostRefused(_) => "host_refused",
             MailError::Network(_) => "network",
             MailError::Timeout(_) => "timeout",
@@ -56,6 +62,13 @@ impl MailError {
             MailError::Refused(_) => "refused",
             MailError::Failed(_) => "failed",
         }
+    }
+
+    pub(crate) fn is_sign_in_refusal(&self) -> bool {
+        matches!(
+            self,
+            MailError::SignInRefused(_) | MailError::ImapOff(_) | MailError::OrgRefused(_)
+        )
     }
 
     pub(crate) fn is_of_one_folder(&self) -> bool {
@@ -80,6 +93,14 @@ mod tests {
             (
                 MailError::SignInRefused("imap.acme.example".to_string()),
                 "sign_in_refused",
+            ),
+            (
+                MailError::ImapOff("imap.acme.example".to_string()),
+                "imap_off",
+            ),
+            (
+                MailError::OrgRefused("imap.acme.example".to_string()),
+                "org_refused",
             ),
             (MailError::HostRefused("no".to_string()), "host_refused"),
             (MailError::Network("down".to_string()), "network"),

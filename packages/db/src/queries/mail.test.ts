@@ -25,6 +25,7 @@ import {
   pruneMailMarks,
   putMailMark,
   removeMailAccount,
+  replaceMailAccount,
   showMailAccount,
 } from './mail';
 
@@ -112,6 +113,34 @@ describe('mail account queries', () => {
     expect(await listMailWorkspaceAccounts({ db })).toEqual([
       { workspaceId: HARBORLINE, accountId: HOME.id },
     ]);
+  });
+
+  it('puts one account in the place of another and keeps its workspaces', async () => {
+    const db = await seed();
+    const old: MailAccount = { ...WORK, port: 0, source: 'mac', macId: 'mail-1' };
+    await addMailAccount({ db, account: old, workspaceId: NORTHWIND });
+    const account = { ...WORK, id: brandId<MailAccountId>({ value: 'box-new' }) };
+
+    await replaceMailAccount({ db, account, workspaceId: HARBORLINE, replacedId: old.id });
+
+    expect(await listMailAccounts({ db })).toEqual([account]);
+    expect(await listMailWorkspaceAccounts({ db })).toEqual([
+      { workspaceId: HARBORLINE, accountId: account.id },
+      { workspaceId: NORTHWIND, accountId: account.id },
+    ]);
+  });
+
+  it('keeps the old account when the new one cannot take its place', async () => {
+    const db = await seed();
+    const old: MailAccount = { ...WORK, port: 0, source: 'mac', macId: 'mail-1' };
+    await addMailAccount({ db, account: old, workspaceId: NORTHWIND });
+    await addMailAccount({ db, account: HOME, workspaceId: NORTHWIND });
+
+    await expect(
+      replaceMailAccount({ db, account: HOME, workspaceId: HARBORLINE, replacedId: old.id }),
+    ).rejects.toThrow();
+
+    expect(await listMailAccounts({ db })).toEqual([old, HOME]);
   });
 
   it('shows and hides one account of one workspace and skips an unknown one', async () => {
