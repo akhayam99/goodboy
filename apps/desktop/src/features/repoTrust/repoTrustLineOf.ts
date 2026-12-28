@@ -13,7 +13,7 @@ export const repoTrustLineOf = ({ state }: Params): string => {
     case 'declined':
       return "its agent config doesn't load.";
     case 'fork':
-      return 'a fork branch never loads its agent config.';
+      return 'code from outside this repository never loads its agent config.';
     case 'none':
       return 'no agent config.';
     default: {

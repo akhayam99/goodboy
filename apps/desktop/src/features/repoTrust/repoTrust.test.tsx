@@ -80,6 +80,7 @@ const ask = (repoKey: string): RepoInspection => ({
   state: 'ask',
   files: ['.claude/settings.json'],
   digest: `digest-${repoKey}`,
+  isOutside: false,
 });
 
 let useAppStore: StoryStore;
@@ -126,7 +127,13 @@ beforeEach(async () => {
   storySpies.listProjectsForWorkspace.mockResolvedValue([LEDGER, NOTIFY]);
   stubStoryInvoke({
     repo_trust_inspect: async ({ path }: { path: string }) =>
-      inspections.get(path) ?? { repoKey: path, state: 'none', files: [], digest: null },
+      inspections.get(path) ?? {
+        repoKey: path,
+        state: 'none',
+        files: [],
+        digest: null,
+        isOutside: false,
+      },
     repo_trust_apply: async () => {
       applied.push(storedEntries());
     },
@@ -323,7 +330,13 @@ describe('Trusted repositories', () => {
     inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'trusted' });
     stubStoryInvoke({
       repo_trust_inspect: async ({ path }: { path: string }) =>
-        inspections.get(path) ?? { repoKey: path, state: 'none', files: [], digest: null },
+        inspections.get(path) ?? {
+          repoKey: path,
+          state: 'none',
+          files: [],
+          digest: null,
+          isOutside: false,
+        },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
@@ -343,11 +356,11 @@ describe('Trusted repositories', () => {
     expect(screen.queryByText('No repository here ships agent settings.')).toBeNull();
   });
 
-  it('never offers trust for a fork branch', async () => {
+  it('never offers trust for code from outside', async () => {
     inspections.set('/mock/ledger-core', { ...ask('ledger-core'), state: 'fork' });
     open();
 
-    await screen.findByText(/A fork branch never loads its agent config/);
+    await screen.findByText(/Code from outside this repository never loads its agent config/);
     expect(screen.queryByRole('button', { name: /^Trust / })).toBeNull();
   });
 
@@ -429,7 +442,7 @@ describe('the trust rows of a workspace', () => {
 describe('the note a turn shows', () => {
   it('speaks only when the repository config was held back', () => {
     expect(repoTrustNoteOf({ inspection: ask('ledger-core') })).toContain("didn't load");
-    expect(repoTrustNoteOf({ inspection: { ...ask('x'), state: 'fork' } })).toContain('fork');
+    expect(repoTrustNoteOf({ inspection: { ...ask('x'), state: 'fork' } })).toContain('outside');
     expect(repoTrustNoteOf({ inspection: { ...ask('x'), state: 'trusted' } })).toBeNull();
     expect(repoTrustNoteOf({ inspection: null })).toBeNull();
   });

@@ -8,6 +8,7 @@ use super::inspect::parse_porcelain;
 use super::slug::sanitize_slug;
 use super::types::{CreateArgs, CreatedWorktree, WorktreeInfo};
 use crate::proc::git::{ref_argument_problem, END_OF_OPTIONS};
+use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -124,30 +125,13 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                     path: holder,
                 });
             }
-            git(
-                &repo_path,
-                &[
-                    "worktree",
-                    "add",
-                    END_OF_OPTIONS,
-                    worktree_path.to_string_lossy().as_ref(),
-                    &review_branch,
-                ],
-            )?;
         } else {
             git(
                 &repo_path,
-                &[
-                    "worktree",
-                    "add",
-                    "-b",
-                    &review_branch,
-                    END_OF_OPTIONS,
-                    worktree_path.to_string_lossy().as_ref(),
-                    &sha,
-                ],
+                &["branch", "--no-track", END_OF_OPTIONS, &review_branch, &sha],
             )?;
         }
+        add_outside_worktree(&repo_path, &worktree_path, &review_branch)?;
         branch_name = review_branch;
     } else if let Some(name) = existing_branch {
         let local_exists = git(
@@ -169,16 +153,11 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                     path: holder,
                 });
             }
-            git(
-                &repo_path,
-                &[
-                    "worktree",
-                    "add",
-                    END_OF_OPTIONS,
-                    worktree_path.to_string_lossy().as_ref(),
-                    name,
-                ],
-            )?;
+            let is_from_request = args.fallback_ref.is_some()
+                && !outside_code::is_branch_followed(&repo_path, name)
+                && !is_on_origin(&repo_path, name);
+            let is_outside = is_from_request || outside_code::is_branch_outside(&repo_path, name);
+            add_worktree(&repo_path, &worktree_path, name, is_outside)?;
         } else {
             let fallback_ref = args
                 .fallback_ref
@@ -204,16 +183,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                         &["fetch", "--", "origin", &format!("{fallback}:{name}")],
                     )
                     .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()))?;
-                    git(
-                        &repo_path,
-                        &[
-                            "worktree",
-                            "add",
-                            END_OF_OPTIONS,
-                            worktree_path.to_string_lossy().as_ref(),
-                            name,
-                        ],
-                    )?;
+                    add_outside_worktree(&repo_path, &worktree_path, name)?;
                 }
                 _ if remote_exists => {
                     git(
@@ -266,19 +236,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
             .and_then(|base| try_fetch_origin(&repo_path, base));
         let base_ref = resolve_origin_base(&repo_path, configured_base)
             .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()))?;
-        git(
-            &repo_path,
-            &[
-                "worktree",
-                "add",
-                "--no-track",
-                "-b",
-                &branch_name,
-                END_OF_OPTIONS,
-                worktree_path.to_string_lossy().as_ref(),
-                &base_ref,
-            ],
-        )?;
+        add_new_branch_worktree(&repo_path, &worktree_path, &branch_name, &base_ref)?;
     }
 
     Ok(CreatedWorktree {
@@ -288,6 +246,84 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         reused: false,
         tracked_remote,
     })
+}
+
+fn add_new_branch_worktree(
+    repo_path: &Path,
+    worktree_path: &Path,
+    name: &str,
+    base_ref: &str,
+) -> Result<(), WorktreeError> {
+    if outside_code::is_branch_outside(repo_path, base_ref) {
+        git(
+            repo_path,
+            &["branch", "--no-track", END_OF_OPTIONS, name, base_ref],
+        )?;
+        return add_outside_worktree(repo_path, worktree_path, name);
+    }
+    git(
+        repo_path,
+        &[
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            name,
+            END_OF_OPTIONS,
+            worktree_path.to_string_lossy().as_ref(),
+            base_ref,
+        ],
+    )
+    .map(|_| ())
+}
+
+fn add_worktree(
+    repo_path: &Path,
+    worktree_path: &Path,
+    name: &str,
+    is_outside: bool,
+) -> Result<(), WorktreeError> {
+    if is_outside {
+        return add_outside_worktree(repo_path, worktree_path, name);
+    }
+    git(
+        repo_path,
+        &[
+            "worktree",
+            "add",
+            END_OF_OPTIONS,
+            worktree_path.to_string_lossy().as_ref(),
+            name,
+        ],
+    )
+    .map(|_| ())
+}
+
+fn add_outside_worktree(
+    repo_path: &Path,
+    worktree_path: &Path,
+    name: &str,
+) -> Result<(), WorktreeError> {
+    outside_code::mark_branch(repo_path, name)?;
+    git(
+        repo_path,
+        &[
+            "-c",
+            "core.hooksPath=/dev/null",
+            "worktree",
+            "add",
+            END_OF_OPTIONS,
+            worktree_path.to_string_lossy().as_ref(),
+            name,
+        ],
+    )?;
+    outside_code::mark_folder(worktree_path)?;
+    Ok(())
+}
+
+fn is_on_origin(repo_path: &Path, name: &str) -> bool {
+    let local = tip_of(repo_path, &format!("refs/heads/{name}"));
+    local.is_some() && local == tip_of(repo_path, &format!("refs/remotes/origin/{name}"))
 }
 
 fn tip_of(repo_path: &Path, reference: &str) -> Option<String> {
@@ -376,5 +412,7 @@ fn resolve_origin_base(
     })
 }
 
+#[cfg(test)]
+mod outside_tests;
 #[cfg(test)]
 mod tests;
