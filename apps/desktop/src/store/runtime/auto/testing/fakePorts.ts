@@ -712,7 +712,7 @@ export const makeFakePorts = ({
       if (known == null || isPullRequestLive({ pullRequest: known })) {
         return null;
       }
-      return known.state === 'merged' ? 'merged' : 'closed';
+      return { state: known.state === 'merged' ? 'merged' : 'closed', number: known.number };
     },
     readBranchFacts: async (params) => {
       factReads.push(params);

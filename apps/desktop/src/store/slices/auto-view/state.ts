@@ -83,6 +83,7 @@ export type AutoMergedHoldMessage = Readonly<{
 export type AutoMergedHold = Readonly<{
   messages: ReadonlyArray<AutoMergedHoldMessage>;
   endedAs: 'merged' | 'closed';
+  endedNumbers: ReadonlyArray<number>;
 }>;
 
 export type AutoHold = Readonly<{

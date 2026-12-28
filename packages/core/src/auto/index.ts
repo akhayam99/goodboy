@@ -469,6 +469,7 @@ export {
   type RunLedgerDone,
   type RunLedgerRefusal,
   type RunLedgerStep,
+  type RunLedgerStepState,
 } from './runLedger';
 
 export {

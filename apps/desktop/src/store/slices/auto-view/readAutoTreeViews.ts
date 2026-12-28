@@ -154,6 +154,7 @@ const mergedHoldOf = ({ tree, pending }: PendingRefusalParams): AutoMergedHold |
         : [],
     ),
     endedAs: payloads.some((payload) => payload.endedAs !== 'closed') ? 'merged' : 'closed',
+    endedNumbers: payloads.at(-1)?.endedNumbers ?? [],
   };
 };
 

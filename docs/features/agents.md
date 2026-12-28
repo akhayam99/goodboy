@@ -150,7 +150,7 @@ A Lead turns its conversation into notes: the goal, what was decided, what you s
 
 The Lead knows what changed. When its pull request is merged or closed, or a branch is switched, rebased or detached, it reads one plain line about it on its next turn, once.
 
-When every branch of the Lead is merged or closed and you write to it, a card says **This branch is merged.** (or **This pull request is closed.**) and that your message is waiting, before any helper starts. The session reads **Needs you** with the same words until you choose. A message sent from a review thread, a rebase conflict or the phone says it is waiting, never that it was sent. **Start a new Lead** starts one with your messages as its goal and the notes carried over. **Continue here** sends every waiting message to this Lead, tells it to do the work here in a new pull request, and the card does not ask again.
+When every branch of the Lead is merged or closed and you write to it, a card says **This branch is merged.** (or **Pull request #421 is closed.**) and that your message is waiting, before any helper starts. The session reads **Needs you** with the same words until you choose. A message sent from a review thread, a rebase conflict or the phone says it is waiting, never that it was sent. **Start a new Lead** starts one with your messages as its goal and the notes carried over. **Continue here** sends every waiting message to this Lead, tells it to do the work here in a new pull request, and the card does not ask again.
 
 A Lead has no side column: its page is the chat. The agents it starts in one turn are one group of rows, in the order they started. A turn runs from your message to your next one. The head says the work, the projects and "1 of 4 done".
 

@@ -6,6 +6,7 @@ import {
   waitingPlanOf,
   type UserFacts,
   type UserOrigin,
+  type UserPayload,
 } from '@goodboy/core/auto';
 import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
@@ -18,7 +19,6 @@ import {
 import { brandId, type AutoOutboxId, type MessageAttachment } from '@goodboy/types';
 import { finishedMountsOf } from './branchFacts/finishedMountsOf';
 import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
-import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readSessionReach } from './level/readSessionReach';
@@ -54,7 +54,9 @@ type HeldParams = {
   readonly origin: UserOrigin | undefined;
 };
 
-const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<PullRequestEnd | null> => {
+type HeldEnd = Required<Pick<UserPayload, 'endedAs' | 'endedNumbers'>>;
+
+const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<HeldEnd | null> => {
   if (origin !== undefined && origin !== 'operator') {
     return null;
   }
@@ -75,7 +77,10 @@ const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<PullRequest
   if (await isMergedWaivedOf({ db: ctx.db, tree })) {
     return null;
   }
-  return finished.some((entry) => entry.end === 'merged') ? 'merged' : 'closed';
+  return {
+    endedAs: finished.some(({ end }) => end.state === 'merged') ? 'merged' : 'closed',
+    endedNumbers: [...new Set(finished.map(({ end }) => end.number))],
+  };
 };
 
 const MAX_ATTEMPTS = 3;
@@ -155,8 +160,8 @@ export const submitUserMessage = async ({
       }
     }
     const rowId = ctx.ports.newId();
-    const endedAs = await endHeldOf({ ctx, tree, origin });
-    const isHeld = endedAs !== null;
+    const held = await endHeldOf({ ctx, tree, origin });
+    const isHeld = held !== null;
     const outcome = await ctx.db.transaction({
       statements: [
         {
@@ -180,7 +185,7 @@ export const submitUserMessage = async ({
               ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
               ...(origin !== undefined && { origin }),
               ...(userText !== undefined && { userText }),
-              ...(endedAs !== null && { endedAs }),
+              ...(held !== null && held),
             },
             nowMs: ctx.now(),
             ...(isHeld && { droppedReason: AUTO_BRANCH_MERGED_REASON }),

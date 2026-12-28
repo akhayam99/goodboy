@@ -574,7 +574,8 @@ already holds carries an empty `resumedText`.
 - The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
   `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
   message of the user, left out while it is in this delivery), PLAN (each step
-  done, running, blocked, dropped or not started), DONE (one line per settled
+  done, running, blocked, not finished, dropped or not started, by the rule of
+  the page: `runLedgerStepStateOf`), DONE (one line per settled
   agent with id, job, title, its outcome line and artifact ids), DECIDED (the
   active decisions of the conversation), OPEN (a paused agent's question) and
   REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not

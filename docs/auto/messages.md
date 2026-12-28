@@ -161,17 +161,17 @@ new Lead, which starts a run with the item as its ask and no form
 When every usable mount of the session has an ended pull request on its current
 branch (`finishedMountsOf`: merged or closed, with no live one after it, on GitHub,
 GitLab or Bitbucket), an operator message is saved as a `dropped` row with reason
-`branch_merged` and `endedAs` (`merged`, or `closed` when none was merged)
-(`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
+`branch_merged`, `endedAs` (`merged`, or `closed` when none was merged) and
+`endedNumbers` (the ended pull requests) (`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
 an answer or a message of origin `continue`, `permission`, `answers` or `system` is
 never held. The row stays in the database, so the card survives a restart.
 
 `readAutoTreeViews` reads every held row of the current generation, oldest first,
 as `mergedHold`, and `LeadMerged` asks "This branch is merged. Where should the work
-go?" (or "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
+go?" (or "Pull request #421 is closed.", `mergedHoldSentenceOf`; a row saved without
+numbers reads "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
 `autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
-with the same title as its reason (`MERGED_HOLD_WORDS`,
-`autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
+with the same title as its reason (`autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
 `routeAutoUserTurn` returns `isBranchHeld` and writes no echo, `deliverToLead` marks
 the entry `waiting` instead of `sent` (it reads "Your message is waiting. Choose where
 it goes." until the hold is gone), `handRebaseToLead` leaves the conflict unhanded
