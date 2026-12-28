@@ -8,6 +8,7 @@ import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfir
 import type { SliceDeps } from '../../slice-types';
 import { abandonMailReads } from './abandonMailReads';
 import { isMailRefused } from './isMailRefused';
+import { isSameMailConnect } from './isSameMailConnect';
 import { mailInboxesUnreadOf } from './mailInboxesUnreadOf';
 import { mailMoveOf } from './mailMoveOf';
 import { mailWrites } from './mailWrites';
@@ -20,8 +21,9 @@ const PASSWORD_LEFT =
   "The mailbox wasn't saved, and its password is still in the system password store.";
 
 export const connectMailAccount = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, request }: ConnectMailAccountParams): Promise<MailConnectOutcome> =>
-    mailWrites.queue.run({
+  return ({ workspaceId, request }: ConnectMailAccountParams): Promise<MailConnectOutcome> => {
+    const started = get().mailConnects[workspaceId];
+    return mailWrites.queue.run({
       key: mailWrites.accountsKey,
       task: async (): Promise<MailConnectOutcome> => {
         const address = request.address.trim();
@@ -109,9 +111,9 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
         }
         await readMailAccounts({ set, get });
         set((state) => {
-          const { [workspaceId]: _finished, ...mailConnects } = state.mailConnects;
+          const { [workspaceId]: held, ...mailConnects } = state.mailConnects;
           return {
-            mailConnects,
+            ...(isSameMailConnect({ started, held }) && { mailConnects }),
             mailConnected: {
               ...state.mailConnected,
               [workspaceId]: { accountId: account.id, wasOnMac: replaced?.source === 'mac' },
@@ -121,4 +123,5 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
         return { isOk: true, account };
       },
     });
+  };
 };

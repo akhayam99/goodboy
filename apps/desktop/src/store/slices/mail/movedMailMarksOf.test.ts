@@ -65,6 +65,12 @@ describe('the marks of a mailbox that moved', () => {
     ).toEqual([]);
   });
 
+  it('leave out a near reply while the marked mail is not read yet', () => {
+    expect(
+      moved({ mails: [mailAt({ uid: 2, seconds: 30 })], times: [['inbox mail-1', MAIL_NOW]] }),
+    ).toEqual([]);
+  });
+
   it('stay away once undone, and once they moved', () => {
     const mails = [mailAt({ uid: 1, seconds: 1 })];
     const times = [['inbox mail-1', MAIL_NOW]] as const;

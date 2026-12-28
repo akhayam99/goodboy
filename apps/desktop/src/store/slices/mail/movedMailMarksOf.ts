@@ -28,6 +28,10 @@ const coveredOf = ({ move, mark, row }: CoveredParams): ReadonlyArray<MailMessag
   if (timed.length > 0) {
     return timed.filter(({ time }) => time <= mark.lastMailAt).map(({ message }) => message);
   }
+  const wasNamed = [...move.times.values()].includes(mark.lastMailAt);
+  if (wasNamed) {
+    return [];
+  }
   const near = mails.filter(({ at }) => Math.abs(at - mark.lastMailAt) <= NEAR_MS);
   return near.length === 1 ? near : [];
 };

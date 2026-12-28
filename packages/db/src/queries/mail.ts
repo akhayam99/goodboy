@@ -297,6 +297,18 @@ export const putMailMark = async ({ db, mark }: PutMarkParams): Promise<void> =>
   );
 };
 
+type AdvanceMarkParams = PutMarkParams & {
+  readonly now: number;
+};
+
+export const advanceMailMark = async ({ db, mark, now }: AdvanceMarkParams): Promise<void> => {
+  await db.execute(
+    `UPDATE mail_marks SET last_mail_at = ?, updated_at = ?
+     WHERE row_hash = ? AND kind = ? AND created_at = ? AND last_mail_at < ?`,
+    [mark.lastMailAt, now, mark.rowHash, mark.kind, mark.createdAt, mark.lastMailAt],
+  );
+};
+
 type DropMarkParams = DatabaseParams & {
   readonly rowHash: string;
   readonly kind: MailMarkKind;

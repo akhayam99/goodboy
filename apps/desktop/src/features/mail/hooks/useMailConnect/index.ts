@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { announce } from '../../../../shared/lib/announcer';
 import { useAppStore } from '../../../../store';
 import { isMailRefused } from '../../../../store/slices/mail/isMailRefused';
+import { isSameMailConnect } from '../../../../store/slices/mail/isSameMailConnect';
 import type { MailConnectDraft } from '../../../../store/slices/mail/state';
 import { mailAddressOf } from '../../connect/mailAddressOf';
 import type { MailboxKind } from '../../connect/mailboxKind';
@@ -111,9 +112,7 @@ export const useMailConnect = ({ workspaceId, onConnected }: Params) => {
       return;
     }
     const held = useAppStore.getState().mailConnects[workspaceId];
-    const isSame =
-      held?.address === draft.address && held.mailbox === mailbox && held.host === draft.host;
-    if (!isSame) {
+    if (!isSameMailConnect({ started: draft, held })) {
       return;
     }
     const isWork = read.kind === 'ready' && read.isWork;

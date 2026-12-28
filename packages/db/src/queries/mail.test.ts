@@ -14,6 +14,7 @@ import {
   addMailAccount,
   addMailAccounts,
   addMailHide,
+  advanceMailMark,
   dropMailHide,
   dropMailMark,
   eraseMailData,
@@ -185,6 +186,24 @@ describe('mail mark queries', () => {
       { ...MARK, lastMailAt: 9 },
       { ...MARK, kind: 'seen' },
     ]);
+  });
+
+  it('moves a mark forward only while it is the same mark', async () => {
+    const db = await seed();
+    const later = { ...MARK, lastMailAt: MARK.lastMailAt + 5 };
+
+    await advanceMailMark({ db, mark: later, now: NOW });
+    expect(await listMailMarks({ db })).toEqual([]);
+
+    await putMailMark({ db, mark: MARK });
+    await advanceMailMark({ db, mark: later, now: NOW });
+    await advanceMailMark({ db, mark: MARK, now: NOW });
+    expect(await listMailMarks({ db })).toEqual([later]);
+
+    const again = { ...MARK, createdAt: MARK.createdAt + 1 };
+    await putMailMark({ db, mark: again });
+    await advanceMailMark({ db, mark: later, now: NOW });
+    expect(await listMailMarks({ db })).toEqual([again]);
   });
 
   it('drops one kind of one row', async () => {
