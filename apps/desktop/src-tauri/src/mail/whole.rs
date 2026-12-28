@@ -41,6 +41,7 @@ pub(crate) fn whole_of(
     let plain = body_text(body.leaf, body.bytes, max_bytes);
     let mut link_hosts = plain.hosts.clone();
     let text = MailText::from(plain);
+    let mut undrawn = None;
     let seen = formatted.and_then(|part| {
         let page = seen_text_of_html(&decoded_body(part.leaf, part.bytes))?;
         let (seen, is_clipped) = clip(page.text, max_bytes);
@@ -52,8 +53,14 @@ pub(crate) fn whole_of(
         let (own, plain) = (letters_of(&found.text), letters_of(&text.text));
         let is_poorer = own == 0 || own * LEAST_SHARE < plain;
         let is_more_cut = found.is_text_cut && !text.is_text_cut;
-        let is_drawn = !is_poorer && !is_more_cut && !is_same_reading(&text.text, &found);
-        is_drawn.then(|| (found, page.hosts.into_hosts()))
+        if is_same_reading(&text.text, &found) {
+            return None;
+        }
+        if is_poorer || is_more_cut {
+            undrawn = Some(found.text).filter(|text| !text.trim().is_empty());
+            return None;
+        }
+        Some((found, page.hosts.into_hosts()))
     });
     let formatted = seen.map(|(found, hosts)| {
         for host in hosts {
@@ -66,6 +73,7 @@ pub(crate) fn whole_of(
     MailWhole {
         text,
         formatted,
+        undrawn,
         link_hosts,
     }
 }

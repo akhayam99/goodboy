@@ -81,6 +81,31 @@ fn the_plain_part_is_drawn_when_the_formatted_one_says_less() {
 }
 
 #[test]
+fn a_formatted_part_that_is_not_drawn_is_sent_apart_to_be_judged() {
+    let plain = "Hello Robin, the invoice of December is ready and waits for you. ".repeat(4);
+    let code = whole(&plain, "<p>Your verification code is 482913.</p>");
+    assert_eq!(code.formatted, None);
+    assert_eq!(
+        code.undrawn.as_deref(),
+        Some("Your verification code is 482913.")
+    );
+    let link = whole(
+        &plain,
+        "<a href=\"https://acme.example/login?token=a81f02c9d7\"><img src=y></a>",
+    );
+    assert_eq!(link.formatted, None);
+    assert!(link.undrawn.unwrap().contains("token=a81f02c9d7"));
+    assert_eq!(link.link_hosts, Vec::<String>::new());
+
+    let same = format!("<div>{}</div>", plain.trim());
+    assert_eq!(whole(plain.trim(), &same).undrawn, None);
+    assert_eq!(whole(&plain, "").undrawn, None);
+    let drawn = whole("Open it", "<h1>Your code</h1><p>482913</p>");
+    assert!(drawn.formatted.is_some());
+    assert_eq!(drawn.undrawn, None);
+}
+
+#[test]
 fn a_formatted_part_that_says_something_else_is_drawn_and_its_sites_are_counted() {
     let found = whole(
         "Open this mail in a browser: https://acme.example/v",
@@ -94,7 +119,9 @@ fn a_formatted_part_that_says_something_else_is_drawn_and_its_sites_are_counted(
 fn a_cut_formatted_part_gives_way_to_a_whole_plain_one() {
     let plain = "a word ".repeat(100);
     let html = format!("<h1>Words</h1><p>{}</p>", "a word ".repeat(400_000));
-    assert_eq!(whole(&plain, &html).formatted, None);
+    let cut = whole(&plain, &html);
+    assert_eq!(cut.formatted, None);
+    assert!(cut.undrawn.is_some_and(|text| text.len() <= MAX));
     let drawn = whole(&"a word ".repeat(60_000), &html).formatted.unwrap();
     assert!(drawn.is_text_cut);
     assert!(drawn.text.len() <= MAX);

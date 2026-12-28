@@ -540,6 +540,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
       return {
         text: { text: isNotice ? NOTICE_PLAIN : OFFER_PLAIN, spans: null, isTextCut: false },
         formatted: isNotice ? NOTICE_FORMATTED : OFFER_FORMATTED,
+        undrawn: null,
         linkHosts: [],
       };
     }

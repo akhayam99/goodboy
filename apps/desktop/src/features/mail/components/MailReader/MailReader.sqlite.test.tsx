@@ -66,14 +66,20 @@ type OpenParams = {
 type WholeParams = {
   readonly text?: MailText;
   readonly formatted?: MailText | null;
+  readonly undrawn?: string | null;
 };
 
 const PLAIN: MailText = { text: 'Glued words of a notice.', spans: null, isTextCut: false };
 const reads = vi.fn();
 
-const wholeOf = ({ text = PLAIN, formatted = null }: WholeParams = {}): MailWhole => ({
+const wholeOf = ({
+  text = PLAIN,
+  formatted = null,
+  undrawn = null,
+}: WholeParams = {}): MailWhole => ({
   text,
   formatted,
+  undrawn,
   linkHosts: ['northwind.example'],
 });
 
@@ -181,6 +187,21 @@ describe('the reader', () => {
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
     await screen.findByText(text.split(' ')[0] ?? '', { exact: false, selector: 'span' }, WAIT);
+  });
+
+  it('closes the mail when the formatted part that is not drawn holds a code', async () => {
+    const undrawn = 'Your verification code is 482913.';
+    const item = await openMail({
+      message: { text: PLAIN.text, hasFormatted: true },
+      whole: () => wholeOf({ undrawn }),
+    });
+
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    expect((await mailReplyDraftOf(params)).isOk).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
+    await screen.findByText(PLAIN.text, undefined, WAIT);
+    expect(screen.queryByText(undrawn)).toBeNull();
   });
 
   it('keeps a mail open and away from agents when the formatted part only might hold a code', async () => {

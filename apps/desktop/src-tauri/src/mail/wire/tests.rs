@@ -152,11 +152,13 @@ fn wire_shape_of_a_whole_text() {
                 is_text_cut: true,
             },
             formatted: None,
+            undrawn: Some("Hello".to_string()),
             link_hosts: vec!["acme.example".to_string()],
         },
         json!({
             "text": {"text": "Ciao", "spans": null, "isTextCut": true},
             "formatted": null,
+            "undrawn": "Hello",
             "linkHosts": ["acme.example"],
         }),
     );

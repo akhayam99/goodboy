@@ -119,6 +119,7 @@ pub(crate) struct MailText {
 pub(crate) struct MailWhole {
     pub text: MailText,
     pub formatted: Option<MailText>,
+    pub undrawn: Option<String>,
     pub link_hosts: Vec<String>,
 }
 

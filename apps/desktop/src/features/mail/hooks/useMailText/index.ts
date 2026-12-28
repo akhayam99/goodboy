@@ -50,7 +50,7 @@ export const useMailText = ({ message }: Params): MailTextRead => {
       .text({ account, box: asked.box, uid: asked.uid })
       .then((whole) => {
         window.clearTimeout(timer);
-        const texts = [whole.text.text, whole.formatted?.text ?? ''];
+        const texts = [whole.text.text, whole.formatted?.text ?? '', whole.undrawn ?? ''];
         const lock = mailOpenedLockOf({ message: asked, texts });
         if (lock !== null) {
           useAppStore.getState().sealMail({ message: asked, lock });

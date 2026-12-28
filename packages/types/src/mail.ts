@@ -85,6 +85,7 @@ export type MailText = Readonly<{
 export type MailWhole = Readonly<{
   text: MailText;
   formatted: MailText | null;
+  undrawn: string | null;
   linkHosts: ReadonlyArray<string>;
 }>;
 
