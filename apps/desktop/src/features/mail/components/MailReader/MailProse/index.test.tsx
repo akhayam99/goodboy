@@ -64,6 +64,7 @@ describe('MailProse', () => {
     fireEvent.click(link);
     await screen.findByRole('dialog', { name: 'Open northwind.example?' });
     screen.getByText('Same site as the sender.');
+    expect(screen.getByRole('button', { name: 'Open link' }).dataset['variant']).toBe('primary');
     expect(opened).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Open link' }));
     await waitFor(() => expect(opened).toHaveBeenCalledWith(ADDRESS));
@@ -86,9 +87,22 @@ describe('MailProse', () => {
     screen.getByText('goes to acme.example');
     fireEvent.click(screen.getByRole('button', { name: 'northwind.example, acme.example' }));
     await screen.findByText('The words say northwind.example, the link goes to another site.');
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    expect(cancel.dataset['variant']).toBe('primary');
+    expect(screen.getByRole('button', { name: 'Open link' }).dataset['variant']).toBe('quiet');
+    fireEvent.click(cancel);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(opened).not.toHaveBeenCalled();
+  });
+
+  it('opens the link from any of its lines and says the site once', async () => {
+    const address = 'https://acme.example/lamp';
+    draw({ read: spannedTextOf({ pieces: [{ words: 'Desk lamp\n\nSee the offer', address }] }) });
+    expect(screen.getAllByText('acme.example')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'See the offer, acme.example' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open link' }));
+    await waitFor(() => expect(opened).toHaveBeenCalledWith(address));
+    screen.getByRole('button', { name: 'Desk lamp, acme.example' });
   });
 
   it('shows the host when the sender is not confirmed', () => {

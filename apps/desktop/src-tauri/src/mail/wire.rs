@@ -95,6 +95,7 @@ pub(crate) struct MailMessage {
     pub text: String,
     pub spans: Option<Vec<TextSpan>>,
     pub is_text_cut: bool,
+    pub has_formatted: bool,
     pub headers: BTreeMap<String, String>,
     pub refs: Vec<String>,
     pub invite: Option<MailInvite>,
@@ -111,6 +112,14 @@ pub(crate) struct MailText {
     pub text: String,
     pub spans: Option<Vec<TextSpan>>,
     pub is_text_cut: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MailWhole {
+    pub text: MailText,
+    pub formatted: Option<MailText>,
+    pub link_hosts: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const MailRuns = ({ runs, sender, isLinkOff }: Props) =>
-  runs.map(({ text, link }, index) => {
+  runs.map(({ text, link, isLinkEnd }, index) => {
     const sight = link === null ? null : mailLinkSightOf({ link, sender });
     if (link === null || sight === null) {
       return <span key={index}>{text}</span>;
@@ -18,11 +18,19 @@ export const MailRuns = ({ runs, sender, isLinkOff }: Props) =>
       return (
         <span key={index}>
           {text}
-          {link.words === null ? null : (
+          {link.words === null || !isLinkEnd ? null : (
             <span className="text-meta text-faint-foreground">{` ${sight.host}`}</span>
           )}
         </span>
       );
     }
-    return <MailProseLink key={index} text={text} address={link.address} sight={sight} />;
+    return (
+      <MailProseLink
+        key={index}
+        text={text}
+        address={link.address}
+        sight={sight}
+        hasNote={isLinkEnd}
+      />
+    );
   });

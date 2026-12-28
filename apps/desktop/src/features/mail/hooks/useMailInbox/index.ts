@@ -10,7 +10,9 @@ import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf'
 import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
 import { mailViewOf } from '../../view/mailViewOf';
+import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import type { MailView } from '../../view/mailViewTypes';
+import { sealedMailViewOf } from '../../view/sealedMailViewOf';
 
 type Params = { readonly workspaceId: WorkspaceId };
 
@@ -55,6 +57,13 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
+  const sealedKeys = useAppStore(
+    useShallow((state) =>
+      (state.mailInboxes[workspaceId]?.list?.items ?? NO_MESSAGES)
+        .map((message) => mailUidKeyOf({ message }))
+        .filter((key) => state.mailSealed[key] === true),
+    ),
+  );
   const profileName = useAppStore((state) => state.settings[SETTING_PROFILE_NAME] ?? '');
   const workspaceProjects = useAppStore(
     useShallow((state) => state.projects.filter((project) => project.workspaceId === workspaceId)),
@@ -116,6 +125,11 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     };
   }, [workspaceId, isListRead, isListWhole, messages, context, marks, hides, now, imitated]);
 
+  const ownView = computed?.workspaceId === workspaceId ? computed.view : null;
+  const view = useMemo(
+    () => (ownView === null ? null : sealedMailViewOf({ view: ownView, sealedKeys })),
+    [ownView, sealedKeys],
+  );
   const hasInboxMail = messages.some((message) => message.box === 'inbox');
 
   return {
@@ -123,7 +137,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     shownCount: shownIds.length,
     messages,
     projects,
-    view: computed?.workspaceId === workspaceId ? computed.view : null,
+    view,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
     isWaking: inbox?.list?.isWaking === true && !hasInboxMail && !hasFailed,

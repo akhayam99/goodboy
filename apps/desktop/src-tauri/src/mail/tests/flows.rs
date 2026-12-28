@@ -193,13 +193,57 @@ async fn a_long_body_comes_in_part_and_mail_text_reads_it_whole() {
     let whole = text_with(&account, MailBoxName::Inbox, 1, &deps)
         .await
         .unwrap();
-    assert_eq!(whole.text.len(), 200 * 1024);
-    assert!(whole.is_text_cut);
-    assert_eq!(whole.spans, None);
+    assert_eq!(whole.text.text.len(), 200 * 1024);
+    assert!(whole.text.is_text_cut);
+    assert_eq!(whole.text.spans, None);
     let gone = text_with(&account, MailBoxName::Inbox, 77, &deps)
         .await
         .unwrap_err();
     assert_eq!(gone.kind(), "failed");
+}
+
+#[tokio::test]
+async fn the_formatted_part_comes_with_the_press_and_the_list_only_says_it_is_there() {
+    let plain = "Your parcel is on its way.";
+    let html = "<h1>Your parcel</h1><p>is on <a href=\"https://acme.example/t\">its way</a>.</p>";
+    let part = |kind: &str, body: &str| {
+        format!(
+            "(\"text\" \"{kind}\" (\"charset\" \"utf-8\") NIL NIL \"7bit\" {} 1 NIL NIL NIL NIL)",
+            body.len()
+        )
+    };
+    let mail = FakeMail {
+        structure: format!(
+            "({} {} \"alternative\" NIL NIL NIL)",
+            part("plain", plain),
+            part("html", html)
+        ),
+        parts: vec![("1", plain.to_string()), ("2", html.to_string())],
+        ..plain_mail(1, "Parcel", plain)
+    };
+    let server = FakeServer::start(Script {
+        inbox: vec![mail],
+        ..Script::default()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let account = connected(&deps).await;
+    let list = listed(&account, &deps).await;
+    assert!(list.items[0].has_formatted);
+    assert_eq!(list.items[0].text, plain);
+    assert!(!server
+        .commands()
+        .iter()
+        .any(|command| command.contains("BODY.PEEK[2]")));
+    let whole = text_with(&account, MailBoxName::Inbox, 1, &deps)
+        .await
+        .unwrap();
+    assert_eq!(whole.text.text, plain);
+    assert_eq!(
+        whole.formatted.unwrap().text,
+        "Your parcel\n\nis on its way (https://acme.example/t)."
+    );
+    assert_eq!(whole.link_hosts, ["acme.example"]);
 }
 
 #[tokio::test]

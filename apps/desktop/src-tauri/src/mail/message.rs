@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, HashSet};
 
 use super::authres::verdict_of;
-use super::imap::bodystructure::Leaf;
+use super::imap::bodystructure::{formatted_leaf, Leaf};
 use super::mime::address::{domain_of, parse_addresses, Mailbox};
 use super::mime::charset::{decode_charset, decode_unlabelled};
 use super::mime::headers::Headers;
@@ -57,7 +57,7 @@ impl From<BodyText> for MailText {
     }
 }
 
-fn clip(mut text: String, max_bytes: usize) -> (String, bool) {
+pub(crate) fn clip(mut text: String, max_bytes: usize) -> (String, bool) {
     if text.len() <= max_bytes {
         return (text, false);
     }
@@ -80,17 +80,25 @@ fn plain_text(decoded: String) -> String {
         .to_string()
 }
 
-pub(crate) fn body_text(leaf: &Leaf, bytes: &[u8], max_bytes: usize) -> BodyText {
-    let is_partial = leaf.size > bytes.len() as u64;
+pub(crate) fn decoded_body(leaf: &Leaf, bytes: &[u8]) -> String {
     let raw = decode_transfer(bytes, &leaf.encoding);
     let mut decoded = match leaf.param("charset") {
         Some(label) => decode_charset(&raw, &label),
         None => decode_unlabelled(&raw),
     };
-    if is_partial {
+    if is_partial(leaf, bytes) {
         let whole = decoded.trim_end_matches('\u{fffd}').len();
         decoded.truncate(whole);
     }
+    decoded
+}
+
+pub(crate) fn is_partial(leaf: &Leaf, bytes: &[u8]) -> bool {
+    leaf.size > bytes.len() as u64
+}
+
+pub(crate) fn body_text(leaf: &Leaf, bytes: &[u8], max_bytes: usize) -> BodyText {
+    let decoded = decoded_body(leaf, bytes);
     let (text, hosts, spans) = match leaf.mime_type == "text/html" {
         true => {
             let page = text_of_html(&decoded);
@@ -107,7 +115,7 @@ pub(crate) fn body_text(leaf: &Leaf, bytes: &[u8], max_bytes: usize) -> BodyText
     BodyText {
         spans: spans.map(|spans| spans_within(spans, &text)),
         text,
-        is_cut: is_partial || is_clipped,
+        is_cut: is_partial(leaf, bytes) || is_clipped,
         hosts: hosts.into_hosts(),
     }
 }
@@ -250,6 +258,7 @@ pub(crate) fn message_of(raw: RawMail<'_>, max_text_bytes: usize) -> MailMessage
         text,
         spans,
         is_text_cut,
+        has_formatted: formatted_leaf(raw.leaves).is_some(),
         headers: kept_headers(&headers),
         refs: refs_of(&headers),
         invite: invite(raw.leaves, raw.calendar),

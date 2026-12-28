@@ -22,6 +22,7 @@ export type MailState = {
   readonly mailInboxes: Readonly<Partial<Record<WorkspaceId, MailInbox>>>;
   readonly mailMarks: ReadonlyArray<MailMark>;
   readonly mailHides: ReadonlyArray<MailHide>;
+  readonly mailSealed: Readonly<Record<string, true>>;
   readonly mailError: string | null;
   readonly mailChecks: Readonly<Record<string, MailCheck>>;
 };
@@ -33,6 +34,7 @@ export const mailInitialState: MailState = {
   mailInboxes: {},
   mailMarks: [],
   mailHides: [],
+  mailSealed: {},
   mailError: null,
   mailChecks: {},
 };

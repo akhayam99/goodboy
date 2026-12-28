@@ -29,6 +29,7 @@ export const mailMessageOf = ({
   text: '',
   spans: null,
   isTextCut: false,
+  hasFormatted: false,
   headers: {},
   refs: [],
   invite: null,

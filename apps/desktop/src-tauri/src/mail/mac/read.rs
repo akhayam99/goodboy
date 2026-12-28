@@ -151,6 +151,7 @@ fn plain_leaf(size: usize) -> Leaf {
         size: size as u64,
         is_attached: false,
         disposition_params: Vec::new(),
+        version_of: None,
     }
 }
 
@@ -163,6 +164,7 @@ fn file_leaf(index: usize, name: &str) -> Leaf {
         size: 0,
         is_attached: true,
         disposition_params: vec![("filename".to_string(), name.as_bytes().to_vec())],
+        version_of: None,
     }
 }
 

@@ -82,6 +82,12 @@ export type MailText = Readonly<{
   isTextCut: boolean;
 }>;
 
+export type MailWhole = Readonly<{
+  text: MailText;
+  formatted: MailText | null;
+  linkHosts: ReadonlyArray<string>;
+}>;
+
 export type MailMessage = Readonly<{
   id: string;
   accountId: MailAccountId;
@@ -96,6 +102,7 @@ export type MailMessage = Readonly<{
   text: string;
   spans: ReadonlyArray<MailTextSpan> | null;
   isTextCut: boolean;
+  hasFormatted: boolean;
   headers: Readonly<Record<string, string>>;
   refs: ReadonlyArray<string>;
   invite: MailInvite | null;

@@ -67,9 +67,23 @@ describe('mailBlocksOf', () => {
     };
     expect(drawnOf({ read })).toEqual([
       'title: <Lamp>',
-      'paragraph: A small lamp',
+      'paragraph: <A small lamp>',
       'paragraph: Bye',
     ]);
+  });
+
+  it('makes every line of the words of a link pressable, with one note at the end', () => {
+    const words = 'Desk lamp\n24.90\n\nSee the offer';
+    const read = spannedTextOf({ pieces: [{ words, address: 'https://acme.example/1' }, ' Bye'] });
+    const links = mailBlocksOf({ text: read.text, spans: read.spans, isCut: false })
+      .flatMap(({ runs }) => runs)
+      .filter(({ link }) => link !== null);
+    expect(links.map(({ text, isLinkEnd }) => [text, isLinkEnd])).toEqual([
+      ['Desk lamp', false],
+      ['24.90', false],
+      ['See the offer', true],
+    ]);
+    expect(links.map(({ link }) => link?.words)).toEqual([words, words, words]);
   });
 
   it('drops picture links, unless the mail has nothing else to press', () => {

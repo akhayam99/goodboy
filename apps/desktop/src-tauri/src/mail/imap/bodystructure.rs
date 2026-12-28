@@ -16,6 +16,7 @@ pub(crate) struct Leaf {
     pub size: u64,
     pub is_attached: bool,
     pub disposition_params: Vec<(String, Vec<u8>)>,
+    pub version_of: Option<String>,
 }
 
 fn params_of(value: Option<&Value>) -> Vec<(String, Vec<u8>)> {
@@ -120,7 +121,7 @@ impl Leaf {
     }
 }
 
-fn leaf(items: &[Value], section: String) -> Option<Leaf> {
+fn leaf(items: &[Value], section: String, version_of: Option<&str>) -> Option<Leaf> {
     let kind = items.first()?.string()?.to_ascii_lowercase();
     let subtype = items.get(1)?.string()?.to_ascii_lowercase();
     let disposition_at = match (kind.as_str(), subtype.as_str()) {
@@ -145,10 +146,17 @@ fn leaf(items: &[Value], section: String) -> Option<Leaf> {
         size: items.get(6).and_then(Value::number).unwrap_or_default(),
         is_attached,
         disposition_params: params_of(disposition.and_then(|found| found.get(1))),
+        version_of: version_of.map(str::to_string),
     })
 }
 
-fn walk(value: &Value, section: &str, depth: usize, found: &mut Vec<Leaf>) {
+fn walk(
+    value: &Value,
+    section: &str,
+    version_of: Option<&str>,
+    depth: usize,
+    found: &mut Vec<Leaf>,
+) {
     let Some(items) = value.list() else {
         return;
     };
@@ -160,23 +168,31 @@ fn walk(value: &Value, section: &str, depth: usize, found: &mut Vec<Leaf>) {
             true => "1".to_string(),
             false => section.to_string(),
         };
-        found.extend(leaf(items, section));
+        found.extend(leaf(items, section, version_of));
         return;
     }
     let children = items.iter().take_while(|item| item.list().is_some());
+    let has_versions = items
+        .iter()
+        .find_map(Value::string)
+        .is_some_and(|kind| kind.eq_ignore_ascii_case("alternative"));
+    let version_of = match has_versions {
+        true => Some(section),
+        false => version_of,
+    };
     for (index, child) in children.enumerate().take(MAX_PARTS) {
         let number = index + 1;
         let section = match section.is_empty() {
             true => number.to_string(),
             false => format!("{section}.{number}"),
         };
-        walk(child, &section, depth + 1, found);
+        walk(child, &section, version_of, depth + 1, found);
     }
 }
 
 pub(crate) fn leaves(structure: &Value) -> Vec<Leaf> {
     let mut found = Vec::new();
-    walk(structure, "", 0, &mut found);
+    walk(structure, "", None, 0, &mut found);
     found
 }
 
@@ -193,6 +209,18 @@ pub(crate) fn text_leaf(leaves: &[Leaf]) -> Option<&Leaf> {
         .or_else(|| html.filter(filled))
         .or(plain)
         .or(html)
+}
+
+pub(crate) fn formatted_leaf(leaves: &[Leaf]) -> Option<&Leaf> {
+    let text = text_leaf(leaves).filter(|leaf| leaf.mime_type == "text/plain")?;
+    let version_of = text.version_of.as_ref()?;
+    let mut formatted = leaves.iter().filter(|leaf| {
+        !leaf.is_attached
+            && leaf.mime_type == "text/html"
+            && leaf.version_of.as_ref() == Some(version_of)
+    });
+    let only = formatted.next().filter(|leaf| leaf.size > BLANK_PART_BYTES);
+    only.filter(|_| formatted.next().is_none())
 }
 
 #[cfg(test)]

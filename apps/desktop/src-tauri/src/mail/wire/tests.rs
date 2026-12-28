@@ -40,6 +40,7 @@ fn message() -> MailMessage {
             end: 4,
         }]),
         is_text_cut: false,
+        has_formatted: true,
         headers: BTreeMap::from([("list-id".to_string(), "<ops.acme.example>".to_string())]),
         refs: vec!["a@acme.example".to_string()],
         invite: Some(MailInvite {
@@ -73,6 +74,7 @@ fn message_json() -> serde_json::Value {
         "text": "Ciao",
         "spans": [{"kind": "title", "from": 0, "to": 4, "end": 4}],
         "isTextCut": false,
+        "hasFormatted": true,
         "headers": {"list-id": "<ops.acme.example>"},
         "refs": ["a@acme.example"],
         "invite": {"uid": "u1", "method": "CANCEL"},
@@ -143,12 +145,20 @@ fn wire_shape_of_an_account_of_the_mail_app() {
 #[test]
 fn wire_shape_of_a_whole_text() {
     assert_wire_value(
-        &MailText {
-            text: "Ciao".to_string(),
-            spans: None,
-            is_text_cut: true,
+        &MailWhole {
+            text: MailText {
+                text: "Ciao".to_string(),
+                spans: None,
+                is_text_cut: true,
+            },
+            formatted: None,
+            link_hosts: vec!["acme.example".to_string()],
         },
-        json!({"text": "Ciao", "spans": null, "isTextCut": true}),
+        json!({
+            "text": {"text": "Ciao", "spans": null, "isTextCut": true},
+            "formatted": null,
+            "linkHosts": ["acme.example"],
+        }),
     );
 }
 

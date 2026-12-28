@@ -4,6 +4,7 @@ export type MailLinkRef = {
 };
 
 export type MailFlatLink = MailLinkRef & {
+  readonly isEnd: boolean;
   readonly from: number;
   readonly to: number;
 };
@@ -22,6 +23,7 @@ export type MailFlat = {
 export type MailRun = {
   readonly text: string;
   readonly link: MailLinkRef | null;
+  readonly isLinkEnd: boolean;
 };
 
 export type MailBlockKind = 'title' | 'paragraph' | 'item';

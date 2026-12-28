@@ -624,8 +624,11 @@ mail-folded
 mail-home
 mail-imitation
 mail-letter
+mail-letter-notice
+mail-letter-offer
 mail-letter-plain
 mail-letter-question
+mail-letter-warning
 mail-open
 mail-pile
 mail-sent-missing

@@ -101,18 +101,19 @@ const blocksFrom = ({ flat, pieces }: RunsParams): ReadonlyArray<MailBlock> => {
     }
     for (let link = flat.links[linkIndex]; link !== undefined && link.from < to;) {
       if (link.from > cursor) {
-        runs.push({ text: flat.text.slice(cursor, link.from), link: null });
+        runs.push({ text: flat.text.slice(cursor, link.from), link: null, isLinkEnd: false });
       }
       runs.push({
         text: flat.text.slice(Math.max(link.from, from), Math.min(link.to, to)),
         link: { address: link.address, words: link.words },
+        isLinkEnd: link.isEnd,
       });
       cursor = link.to;
       linkIndex += 1;
       link = flat.links[linkIndex];
     }
     if (cursor < to) {
-      runs.push({ text: flat.text.slice(cursor, to), link: null });
+      runs.push({ text: flat.text.slice(cursor, to), link: null, isLinkEnd: false });
     }
     return { kind, mark, runs };
   });

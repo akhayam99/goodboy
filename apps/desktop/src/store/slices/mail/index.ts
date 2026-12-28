@@ -9,6 +9,7 @@ import { leaveMail } from './leaveMail';
 import { loadMail } from './loadMail';
 import { loadMailAccounts } from './loadMailAccounts';
 import { markMailRow } from './markMailRow';
+import { sealMail } from './sealMail';
 import { showMailAccount } from './showMailAccount';
 import { startMailCheck } from './startMailCheck';
 import { undoMailMark } from './undoMailMark';
@@ -27,6 +28,7 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   undoMailMark: undoMailMark({ set, get }),
   hideMail: hideMail({ set, get }),
   unhideMail: unhideMail({ set, get }),
+  sealMail: sealMail({ set }),
   eraseMailData: eraseMailData({ set, get }),
   startMailCheck: startMailCheck({ set, get }),
 });

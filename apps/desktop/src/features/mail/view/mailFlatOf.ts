@@ -30,10 +30,16 @@ type AddressParams = { readonly text: string };
 
 type WriteParams = PlaceParams & AddressParams;
 
+type LineParams = PlaceParams & {
+  readonly address: string;
+  readonly words: string;
+};
+
 type LinkParams = PlaceParams & {
   readonly address: string;
   readonly words: string | null;
   readonly shown: string;
+  readonly isEnd?: boolean;
 };
 
 const ADDRESS = /([(<[]\s{0,4})?(https?:\/\/[^\s<>"')\]]+)(\s{0,4}[)>\]])?/gi;
@@ -43,6 +49,7 @@ const LINE_END = /^[ \t]*(?:\n|$)/;
 const OPEN_WORDS = /[.:;,]$/;
 const BRACKETED = /^\s*\((.*)\)$/s;
 const MAX_LINE_WORDS = 80;
+const MAX_LINK_LINES = 12;
 const TAIL = 200;
 const PICTURE = 'Image link';
 
@@ -74,10 +81,30 @@ export const mailFlatOf = ({ text, spans, isCut }: Params): MailFlat => {
     flat += written;
   };
 
-  const writeLink = ({ at, address, words, shown }: LinkParams): void => {
+  const writeLink = ({ at, address, words, shown, isEnd = true }: LinkParams): void => {
     const from = flat.length;
     write({ at, text: shown });
-    links.push({ from, to: flat.length, address, words });
+    links.push({ from, to: flat.length, address, words, isEnd });
+  };
+
+  const writeLinkLines = ({ at, address, words }: LineParams): void => {
+    const lines = words.split('\n');
+    const pressed = lines
+      .flatMap((line, index) => (line.trim() === '' ? [] : [index]))
+      .slice(0, MAX_LINK_LINES);
+    let start = at;
+    for (const [index, line] of lines.entries()) {
+      if (index > 0) {
+        write({ at: start - 1, text: '\n' });
+      }
+      if (pressed.includes(index)) {
+        writeLink({ at: start, address, words, shown: line, isEnd: index === pressed.at(-1) });
+      }
+      if (!pressed.includes(index)) {
+        write({ at: start, text: line });
+      }
+      start += line.length + 1;
+    }
   };
 
   const hasTakenLine = ({ address }: Pick<LinkParams, 'address'>): boolean => {
@@ -96,7 +123,7 @@ export const mailFlatOf = ({ text, spans, isCut }: Params): MailFlat => {
       return false;
     }
     flat = flat.slice(0, to);
-    links.push({ from, to, address, words });
+    links.push({ from, to, address, words, isEnd: true });
     return true;
   };
 
@@ -167,17 +194,19 @@ export const mailFlatOf = ({ text, spans, isCut }: Params): MailFlat => {
       write({ at: span.from, text: words });
       continue;
     }
-    const [first = ''] = words.split('\n', 1);
     const isAddress = webAddressOf({ text: words }) !== null && !/\s/.test(words);
     const isSame =
       isAddress && sameAddressKeyOf({ text: words }) === sameAddressKeyOf({ text: address });
+    if (!isAddress) {
+      writeLinkLines({ at: span.from, address, words });
+      continue;
+    }
     writeLink({
       at: span.from,
       address,
       words: isSame ? null : words,
-      shown: isAddress ? shortAddressOf({ address: words }) : first,
+      shown: shortAddressOf({ address: words }),
     });
-    write({ at: span.from + first.length, text: isAddress ? '' : words.slice(first.length) });
   }
   writePlain({ from: cursor, to: source.length });
 

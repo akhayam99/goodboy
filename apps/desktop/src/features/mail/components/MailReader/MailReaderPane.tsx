@@ -1,5 +1,5 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
-import { FieldError, PageColumn, ScrollFade } from '@goodboy/ui';
+import { FieldError, PageColumn, ScrollFade, SkeletonSwap, SkeletonText } from '@goodboy/ui';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { MailActions } from '../../hooks/useMailActions';
 import { useMailText } from '../../hooks/useMailText';
@@ -45,8 +45,11 @@ export const MailReaderPane = ({
     entry.row.mails.filter((mail) => mail.box === 'inbox').at(-1) ?? entry.row.mails.at(-1) ?? null;
   const [shownId, setShownId] = useState<string | null>(null);
   const errorId = useId();
-  const { read, error } = useMailText({ message });
-  const check = useSenderCheck({ message, messages });
+  const { read, linkHosts, isReading, error } = useMailText({ message });
+  const check = useSenderCheck({
+    message: message === null ? null : { ...message, linkHosts },
+    messages,
+  });
   const hasAsked = useRef(false);
   const isPrivate = entry.row.kind === 'private';
   const isImitation = entry.imitation !== null;
@@ -61,11 +64,11 @@ export const MailReaderPane = ({
   const hasSubject = fact === null;
 
   useEffect(() => {
-    if (isCheckAsked && !hasAsked.current) {
+    if (isCheckAsked && !isReading && !hasAsked.current) {
       hasAsked.current = true;
       void check.run();
     }
-  }, [isCheckAsked, check]);
+  }, [isCheckAsked, isReading, check]);
 
   if (message === null) {
     return null;
@@ -108,34 +111,46 @@ export const MailReaderPane = ({
               />
             ) : (
               <>
-                <MailProse
-                  read={read}
-                  sender={{
-                    domain: mailDomainOf({ address: message.from.address }),
-                    isTrusted: isSignatureKnown,
-                  }}
-                  isAutomatic={isAutomaticMail({ mail: message })}
-                  isLinkOff={isImitation}
-                />
+                <SkeletonSwap
+                  gateKey={message.id}
+                  isLoaded={!isReading}
+                  skeleton={<SkeletonText lines={6} label="Reading this mail" />}
+                >
+                  <MailProse
+                    read={read}
+                    sender={{
+                      domain: mailDomainOf({ address: message.from.address }),
+                      isTrusted: isSignatureKnown,
+                    }}
+                    isAutomatic={isAutomaticMail({ mail: message })}
+                    isLinkOff={isImitation}
+                  />
+                </SkeletonSwap>
                 <MailAttachments attachments={message.attachments} />
               </>
             )}
             <FieldError
               id={errorId}
-              error={error === null || isClosed ? null : `Couldn't read the whole mail. ${error}`}
+              error={
+                error === null || isClosed
+                  ? null
+                  : `Couldn't read the ${message.isTextCut ? 'whole' : 'formatted'} mail. ${error}`
+              }
             />
           </article>
         </PageColumn>
       </ScrollFade>
       <PageColumn width="measure" className="flex shrink-0 flex-col pb-default empty:hidden">
-        <MailDock
-          workspaceId={workspaceId}
-          entry={entry}
-          message={message}
-          projects={projects}
-          actions={actions}
-          takeAct={takeAct}
-        />
+        {isReading ? null : (
+          <MailDock
+            workspaceId={workspaceId}
+            entry={entry}
+            message={message}
+            projects={projects}
+            actions={actions}
+            takeAct={takeAct}
+          />
+        )}
       </PageColumn>
     </div>
   );

@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -19,6 +19,7 @@ import {
   type MailAccountId,
   type MailMessage,
   type MailText,
+  type MailWhole,
   type WorkspaceId,
 } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
@@ -34,6 +35,7 @@ import {
 } from '../../../../store/storyHarness';
 import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
 import { spannedTextOf } from '../../view/testing/spannedTextOf';
+import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
 import { MailPage } from '../MailPage';
 
 const WAIT = { timeout: 10_000 };
@@ -58,10 +60,24 @@ let harborline: WorkspaceId;
 
 type OpenParams = {
   readonly message: Partial<Omit<MailMessage, 'from' | 'at' | 'uid'>>;
-  readonly whole?: MailText;
+  readonly whole?: () => MailWhole | Promise<MailWhole>;
 };
 
-const openMail = async ({ message, whole = LETTER }: OpenParams) => {
+type WholeParams = {
+  readonly text?: MailText;
+  readonly formatted?: MailText | null;
+};
+
+const PLAIN: MailText = { text: 'Glued words of a notice.', spans: null, isTextCut: false };
+const reads = vi.fn();
+
+const wholeOf = ({ text = PLAIN, formatted = null }: WholeParams = {}): MailWhole => ({
+  text,
+  formatted,
+  linkHosts: ['northwind.example'],
+});
+
+const openMail = async ({ message, whole = () => wholeOf({ text: LETTER }) }: OpenParams) => {
   const item = mailMessageOf({
     from: 'nora@northwind.example',
     name: 'Nora Vale',
@@ -85,7 +101,10 @@ const openMail = async ({ message, whole = LETTER }: OpenParams) => {
     mail_connect: () => BOX,
     mail_watch: () => undefined,
     mail_list: () => list,
-    mail_text: () => whole,
+    mail_text: () => {
+      reads();
+      return whole();
+    },
     mail_sender_logo: () => ({ domain: 'x', logo: null }),
   });
   await useAppStore.getState().connectMailAccount({
@@ -98,6 +117,7 @@ const openMail = async ({ message, whole = LETTER }: OpenParams) => {
     </ToastProvider>,
   );
   fireEvent.click(await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT));
+  return item;
 };
 
 beforeAll(async () => {
@@ -114,6 +134,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  reads.mockClear();
 });
 
 describe('the reader', () => {
@@ -123,6 +144,81 @@ describe('the reader', () => {
     await screen.findByRole('button', { name: 'See the plan, northwind.example' }, WAIT);
     screen.getByText('Signed by northwind.example');
     expect(screen.queryByText('northwind.example')).toBeNull();
+  });
+
+  it('draws the formatted part, and gives the plain one to everyone else', async () => {
+    const item = await openMail({
+      message: { text: PLAIN.text, hasFormatted: true },
+      whole: () =>
+        wholeOf({ formatted: spannedTextOf({ pieces: [{ title: 'Notice' }, '\n\nWords.'] }) }),
+    });
+
+    await screen.findByRole('heading', { name: 'Notice' }, WAIT);
+    expect(screen.queryByText(PLAIN.text)).toBeNull();
+    const kept = useAppStore.getState().mailInboxes[harborline]?.list?.items[0];
+    expect(kept?.text).toBe(item.text);
+    await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
+    await screen.findByRole('heading', { name: 'Notice' }, WAIT);
+    expect(reads).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['a code', 'Your verification code is 482913.'],
+    ['a sign-in link', 'Click to sign in: https://northwind.example/login?token=a81f02c9d7'],
+  ])('closes the mail everywhere when only the formatted part holds %s', async (_, text) => {
+    const item = await openMail({
+      message: { text: PLAIN.text, hasFormatted: true },
+      whole: () => wholeOf({ formatted: { text, spans: [], isTextCut: false } }),
+    });
+
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+    expect(screen.queryByText(text)).toBeNull();
+    expect(screen.queryByText(item.subject)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
+    await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
+    screen.getByText('This mail holds a code');
+    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    expect((await mailReplyDraftOf(params)).isOk).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
+    await screen.findByText(text.split(' ')[0] ?? '', { exact: false, selector: 'span' }, WAIT);
+  });
+
+  it('closes a cut mail when its end holds a code', async () => {
+    await openMail({
+      message: { text: 'Hello Robin, here', isTextCut: true },
+      whole: () =>
+        wholeOf({ text: { ...PLAIN, text: 'Hello Robin, here is your access code: 482913' } }),
+    });
+
+    await screen.findByText('This mail holds a code', undefined, WAIT);
+  });
+
+  it('draws the plain part and says so when the formatted one does not come', async () => {
+    await openMail({
+      message: { text: PLAIN.text, hasFormatted: true },
+      whole: () => Promise.reject(new Error('Mail is busy')),
+    });
+
+    await screen.findByText(PLAIN.text, undefined, WAIT);
+    screen.getByText("Couldn't read the formatted mail. Mail is busy");
+  });
+
+  it('draws the plain part when the formatted one is slow, and changes it when it is here', async () => {
+    let answer: (whole: MailWhole) => void = () => undefined;
+    await openMail({
+      message: { text: PLAIN.text, hasFormatted: true },
+      whole: () =>
+        new Promise<MailWhole>((resolve) => {
+          answer = resolve;
+        }),
+    });
+
+    await screen.findByRole('status', { name: 'Reading this mail' }, WAIT);
+    expect(screen.queryByText(PLAIN.text)).toBeNull();
+    await screen.findByText(PLAIN.text, undefined, WAIT);
+    answer(wholeOf({ formatted: spannedTextOf({ pieces: [{ title: 'Notice' }] }) }));
+    await screen.findByRole('heading', { name: 'Notice' }, WAIT);
+    await waitFor(() => expect(screen.queryByText(PLAIN.text)).toBeNull());
   });
 
   it('names no signer and shows the host when the sender is not confirmed', async () => {

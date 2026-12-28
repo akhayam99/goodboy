@@ -16,7 +16,14 @@ import { useAppStore } from '../../../../../../store';
 import type { CommitResult } from '../../../../../../store/runtime/state-writes/commitAfterConfirm';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
-import { LETTER_FORMATTED, LETTER_PLAIN } from './mailLetterSeed';
+import {
+  LETTER_FORMATTED,
+  LETTER_PLAIN,
+  NOTICE_FORMATTED,
+  NOTICE_PLAIN,
+  OFFER_FORMATTED,
+  OFFER_PLAIN,
+} from './mailLetterSeed';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
@@ -25,6 +32,9 @@ export type MailSceneVariant =
   | 'letter'
   | 'letter-question'
   | 'letter-plain'
+  | 'letter-notice'
+  | 'letter-offer'
+  | 'letter-warning'
   | 'draft'
   | 'finding'
   | 'session'
@@ -111,6 +121,7 @@ const mail = ({ uid, from, name = '', hoursAgo, ...rest }: MailParams): MailMess
   text: '',
   spans: null,
   isTextCut: false,
+  hasFormatted: false,
   headers: {},
   refs: [],
   invite: null,
@@ -314,6 +325,24 @@ const SENT: ReadonlyArray<MailMessage> = [
 
 const LETTERS: ReadonlyArray<MailMessage> = [
   mail({
+    uid: 62,
+    from: 'registry@cascadia.example',
+    name: 'Cascadia Registry',
+    subject: 'Can you change the address of your registry by 9 March?',
+    hoursAgo: 0.1,
+    text: NOTICE_PLAIN,
+    hasFormatted: true,
+  }),
+  mail({
+    uid: 63,
+    from: 'offers@northwindshop.example',
+    name: 'Northwind Shop',
+    subject: 'Can you use 60 free days?',
+    hoursAgo: 0.2,
+    text: OFFER_PLAIN,
+    hasFormatted: true,
+  }),
+  mail({
     uid: 60,
     from: 'service@northwindpay.example',
     name: 'Northwind Pay',
@@ -437,6 +466,14 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     }
     if (command === 'mail_mac_accounts') {
       return [];
+    }
+    if (command === 'mail_text') {
+      const isNotice = payload !== undefined && 'uid' in payload && payload.uid === 62;
+      return {
+        text: { text: isNotice ? NOTICE_PLAIN : OFFER_PLAIN, spans: null, isTextCut: false },
+        formatted: isNotice ? NOTICE_FORMATTED : OFFER_FORMATTED,
+        linkHosts: [],
+      };
     }
     if (command === 'mail_sender_logo') {
       const domain = payloadString({ payload, key: 'domain' }) ?? '';

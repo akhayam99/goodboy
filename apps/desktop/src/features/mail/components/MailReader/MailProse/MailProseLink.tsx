@@ -8,9 +8,10 @@ type Props = {
   readonly text: string;
   readonly address: string;
   readonly sight: MailLinkSight;
+  readonly hasNote: boolean;
 };
 
-export const MailProseLink = ({ text, address, sight }: Props) => {
+export const MailProseLink = ({ text, address, sight, hasNote }: Props) => {
   const [isAsking, setIsAsking] = useState(false);
   const { copiedKey, failedKey, copy } = useCopyLink();
   const isWarning = sight.tone === 'warning';
@@ -23,6 +24,7 @@ export const MailProseLink = ({ text, address, sight }: Props) => {
         align="start"
         anchorClassName="inline"
         role={isWarning ? 'caution' : 'primary'}
+        isCancelLeading={isWarning}
         icon={<Icon size={ICON_SIZE.control} aria-hidden />}
         title={`Open ${sight.host}?`}
         description={sight.reason}
@@ -51,7 +53,7 @@ export const MailProseLink = ({ text, address, sight }: Props) => {
           </Tooltip>
         )}
       />
-      {sight.note === null ? null : (
+      {sight.note === null || !hasNote ? null : (
         <span className={cn('text-meta', isWarning ? 'text-warning' : 'text-faint-foreground')}>
           {` ${sight.note}`}
         </span>

@@ -100,7 +100,7 @@ fn sections<'a>(body: &'a [u8], boundary: &[u8]) -> Vec<&'a [u8]> {
     found
 }
 
-fn leaf_of(headers: &super::headers::Headers, section: String, body: &[u8]) -> Leaf {
+fn leaf_of(headers: &super::headers::Headers, spot: &Spot<'_>, body: &[u8]) -> Leaf {
     let kind = labelled(headers.first("content-type").unwrap_or(b"text/plain"));
     let disposition = labelled(headers.first("content-disposition").unwrap_or_default());
     let encoding = headers
@@ -117,19 +117,31 @@ fn leaf_of(headers: &super::headers::Headers, section: String, body: &[u8]) -> L
         true => kind.word,
         false => "text/plain".to_string(),
     };
+    let section = match spot.section {
+        "" => "1",
+        section => section,
+    };
     Leaf {
-        section,
+        section: section.to_string(),
         mime_type,
         params,
         encoding,
         size: body.len() as u64,
         is_attached: disposition.word == "attachment",
         disposition_params: disposition.params,
+        version_of: spot.version_of.map(str::to_string),
     }
 }
 
-fn walk(raw: &[u8], section: &str, depth: usize, found: &mut Vec<Part>) {
-    if depth > MAX_NESTING || found.len() >= MAX_PARTS {
+#[derive(Clone, Copy)]
+struct Spot<'a> {
+    section: &'a str,
+    version_of: Option<&'a str>,
+    depth: usize,
+}
+
+fn walk(raw: &[u8], spot: Spot<'_>, found: &mut Vec<Part>) {
+    if spot.depth > MAX_NESTING || found.len() >= MAX_PARTS {
         return;
     }
     let (head, body) = split_head(raw);
@@ -142,28 +154,38 @@ fn walk(raw: &[u8], section: &str, depth: usize, found: &mut Vec<Part>) {
         .map(|(_, value)| value.as_slice())
         .filter(|value| !value.is_empty() && value.len() <= MAX_BOUNDARY_BYTES);
     if let (true, Some(boundary)) = (kind.word.starts_with("multipart/"), boundary) {
+        let version_of = match kind.word.as_str() {
+            "multipart/alternative" => Some(spot.section),
+            _ => spot.version_of,
+        };
         for (index, part) in sections(body, boundary).into_iter().enumerate() {
-            let inner = match section.is_empty() {
-                true => format!("{}", index + 1),
-                false => format!("{section}.{}", index + 1),
+            let section = match spot.section {
+                "" => format!("{}", index + 1),
+                section => format!("{section}.{}", index + 1),
             };
-            walk(part, &inner, depth + 1, found);
+            let inner = Spot {
+                section: &section,
+                version_of,
+                depth: spot.depth + 1,
+            };
+            walk(part, inner, found);
         }
         return;
     }
-    let section = match section.is_empty() {
-        true => "1".to_string(),
-        false => section.to_string(),
-    };
     found.push(Part {
-        leaf: leaf_of(&headers, section, body),
+        leaf: leaf_of(&headers, &spot, body),
         bytes: body.to_vec(),
     });
 }
 
 pub(crate) fn parts_of(raw: &[u8]) -> (&[u8], Vec<Part>) {
     let mut found = Vec::new();
-    walk(raw, "", 0, &mut found);
+    let whole = Spot {
+        section: "",
+        version_of: None,
+        depth: 0,
+    };
+    walk(raw, whole, &mut found);
     (split_head(raw).0, found)
 }
 

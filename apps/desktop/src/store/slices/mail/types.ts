@@ -4,6 +4,7 @@ import type {
   MailConnectRequest,
   MailFailureKind,
   MailHideKind,
+  MailMessage,
   MailMarkKind,
   ProjectId,
   WorkspaceId,
@@ -76,6 +77,10 @@ export type UndoMailMarkParams = {
 export type MailHideParams = {
   readonly kind: MailHideKind;
   readonly value: string;
+};
+
+export type SealMailParams = {
+  readonly message: MailMessage;
 };
 
 export type StartMailCheckParams = {

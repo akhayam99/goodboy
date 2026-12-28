@@ -13,6 +13,7 @@ fn leaf(section: &str, mime_type: &str, encoding: &str, size: usize) -> Leaf {
         size: size as u64,
         is_attached: false,
         disposition_params: Vec::new(),
+        version_of: None,
     }
 }
 
