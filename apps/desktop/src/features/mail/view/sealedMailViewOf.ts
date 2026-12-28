@@ -24,12 +24,8 @@ export const sealedMailViewOf = ({ view, sealed }: Params): MailView => {
       return row;
     }
     const lockedIds = [...new Set([...row.lockedIds, ...found.map(({ id }) => id)])];
-    const closedIds = found.filter(({ lock }) => lock === 'certain').map(({ id }) => id);
-    if (row.kind === 'news') {
-      return { ...row, lockedIds, closedIds };
-    }
-    if (closedIds.length > 0) {
-      return { ...row, lockedIds, closedIds, kind: 'private', work: 'openMail' };
+    if (found.some(({ lock }) => lock === 'certain')) {
+      return { ...row, lockedIds, kind: 'private', work: 'openMail' };
     }
     const last = row.mails.filter((message) => message.box === 'inbox').at(-1);
     const isHeld = last !== undefined && lockedIds.includes(last.id);

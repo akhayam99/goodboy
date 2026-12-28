@@ -418,6 +418,11 @@ describe('loading mail', () => {
     await reading;
 
     expect(reads).toBe(200);
+    expect(useAppStore.getState().mailInboxes[harborline]?.isStopped).toBe(true);
+
+    stubMail({ handlers: { mail_list: listed({ items: [SECRET_MAIL()] }) } });
+    await load();
+    expect(useAppStore.getState().mailInboxes[harborline]?.isStopped).toBe(false);
   });
 
   type FillingParams = { readonly rounds: number };

@@ -46,7 +46,7 @@ export type HostEvent = {
 };
 
 export type MailGroupReason =
-  'alone' | 'conversation' | 'item' | 'branch' | 'meeting' | 'invoice' | 'notice' | 'news';
+  'alone' | 'conversation' | 'item' | 'branch' | 'meeting' | 'invoice' | 'notice';
 
 export type MailTurn = 'yours' | 'theirs' | 'done';
 

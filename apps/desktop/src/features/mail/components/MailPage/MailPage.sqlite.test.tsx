@@ -358,7 +358,7 @@ describe('the Mail app behind the page', () => {
     act(async () => {
       useAppStore.setState({
         mailInboxes: {
-          [harborline]: { list: roundOf(round), readAt: Date.now(), error: null },
+          [harborline]: { list: roundOf(round), readAt: Date.now(), error: null, isStopped: false },
         },
       });
     });

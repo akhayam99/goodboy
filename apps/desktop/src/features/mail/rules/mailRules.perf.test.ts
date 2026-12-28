@@ -20,6 +20,14 @@ describe('mail rules in time', () => {
     ['link paths', 'https://a.example/login?'.repeat(4_000)],
     ['one link', `https://a.example/verify/${'a-'.repeat(45_000)}`],
     ['passwords', 'password: '.repeat(9_000)],
+    ['verify', 'verify your '.repeat(8_000)],
+    ['verify and account', 'verify your account by january '.repeat(3_000)],
+    ['money in', 'you received '.repeat(7_000)],
+    ['money sent', 'sent you 48.00 '.repeat(6_000)],
+    ['payments', 'payment of 1.000,00 '.repeat(5_000)],
+    ['deadlines', 'deadline within 30 '.repeat(5_000)],
+    ['presses', 'click to sign '.repeat(7_000)],
+    ['offers', 'use code BF2026XX 20% off '.repeat(4_000)],
   ])('stays fast on repeated %s', (_, text) => {
     const from = 'no-reply@unknown.example';
     const start = performance.now();

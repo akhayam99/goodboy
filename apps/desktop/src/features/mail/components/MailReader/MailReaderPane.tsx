@@ -9,6 +9,7 @@ import { isAutomaticMail } from '../../rules/isAutomaticMail';
 import { knownMailPeopleOf } from '../../view/knownMailPeopleOf';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import { mailDomainOf } from '../../view/mailDomainOf';
+import { mailOpenedOf } from '../../view/mailOpenedOf';
 import { namesakeOf } from '../../view/namesakeOf';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailAttachments } from './MailAttachments';
@@ -42,11 +43,10 @@ export const MailReaderPane = ({
   takeAct,
   onOpen,
 }: Props) => {
-  const message =
-    entry.row.mails.filter((mail) => mail.box === 'inbox').at(-1) ?? entry.row.mails.at(-1) ?? null;
+  const message = mailOpenedOf({ row: entry.row });
   const [shownId, setShownId] = useState<string | null>(null);
   const errorId = useId();
-  const { read, linkHosts, isReading, error } = useMailText({ message });
+  const { read, linkHosts, isReading, isJudged, error } = useMailText({ message });
   const check = useSenderCheck({
     message: message === null ? null : { ...message, linkHosts },
     messages,
@@ -143,7 +143,7 @@ export const MailReaderPane = ({
         </PageColumn>
       </ScrollFade>
       <PageColumn width="measure" className="flex shrink-0 flex-col pb-default empty:hidden">
-        {isReading ? null : (
+        {!isJudged ? null : (
           <MailDock
             workspaceId={workspaceId}
             entry={entry}

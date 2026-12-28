@@ -15,7 +15,7 @@ import { useMailSelection } from '../../hooks/useMailSelection';
 import { hasMailOnBoard } from '../../view/hasMailOnBoard';
 import { mailBoardOf } from '../../view/mailBoardOf';
 import { mailReadingLineOf } from '../../view/mailReadingLineOf';
-import type { MailPileName, MailZone } from '../../view/mailViewTypes';
+import type { MailKnownSender, MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
 import { MailFirstRun } from '../../connect/MailFirstRun';
@@ -35,12 +35,14 @@ type Props = {
 };
 
 const NO_ZONES: ReadonlyArray<MailZone> = [];
+const NO_SENDERS: ReadonlyMap<string, MailKnownSender> = new Map();
 
 export const MailPage = ({ workspaceId }: Props) => {
   const read = useMailInbox({ workspaceId });
   const isOpening = useMailOpening({ workspaceId, hasMailbox: read.shownCount > 0 });
   const actions = useMailActions();
   const hides = useAppStore((state) => state.mailHides);
+  const marks = useAppStore((state) => state.mailMarks);
   const [search, setSearch] = useState<string | null>(null);
   const [openPile, setOpenPile] = useState<MailPileName | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -58,6 +60,10 @@ export const MailPage = ({ workspaceId }: Props) => {
   const groups = useMemo(() => (board === null ? [] : mailGroupsOf({ board })), [board]);
   const selection = useMailSelection({
     groups,
+    senders: read.view?.senders ?? NO_SENDERS,
+    marks,
+    hides,
+    now: read.now,
     onSeen: actions.seen,
   });
   const folded = read.view?.hidden.zones ?? NO_ZONES;
@@ -99,12 +105,12 @@ export const MailPage = ({ workspaceId }: Props) => {
   );
   const dismissAt = useCallback(
     (key: string) => {
-      const entry = entryOf(key);
+      const entry = selection.entry?.key === key ? selection.entry : entryOf(key);
       if (entry !== undefined) {
         void actions.done({ entry });
       }
     },
-    [entryOf, actions],
+    [entryOf, actions, selection],
   );
   const startSearch = useCallback(() => setSearch((current) => current ?? ''), []);
 
@@ -238,6 +244,11 @@ export const MailPage = ({ workspaceId }: Props) => {
                       {read.missed > 0 ? (
                         <p role="status" className="text-meta text-muted-foreground">
                           {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
+                        </p>
+                      ) : null}
+                      {read.isStopped ? (
+                        <p role="status" className="text-meta text-muted-foreground">
+                          Some mail is not here yet. The next read asks again.
                         </p>
                       ) : null}
                       {read.isCut ? (

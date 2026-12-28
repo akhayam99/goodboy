@@ -85,7 +85,7 @@ describe('mailRowsOf, what becomes one row', () => {
     expect(rowsOf({ mails })).toMatchObject([{ reason: 'meeting', work: 'calendar' }]);
   });
 
-  it('puts all newsletters in one row that asks nothing', () => {
+  it('gives each newsletter its own row, that asks nothing', () => {
     const mails = ['northwind', 'acme'].map((name) =>
       mailOf({
         id: name,
@@ -94,7 +94,8 @@ describe('mailRowsOf, what becomes one row', () => {
         headers: { 'list-unsubscribe': '<https://news.example/u>' },
       }),
     );
-    expect(rowsOf({ mails })).toMatchObject([{ kind: 'news', turn: 'done', work: 'none' }]);
+    const row = { kind: 'news', turn: 'done', work: 'none' };
+    expect(rowsOf({ mails })).toMatchObject([row, row]);
   });
 
   it('joins the same alert of a day when only its numbers change', () => {

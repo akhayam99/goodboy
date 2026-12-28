@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -234,22 +234,128 @@ describe('the reader', () => {
     screen.getByText("Couldn't read the formatted mail. Mail is busy");
   });
 
-  it('draws the plain part when the formatted one is slow, and changes it when it is here', async () => {
-    let answer: (whole: MailWhole) => void = () => undefined;
-    await openMail({
-      message: { text: PLAIN.text, hasFormatted: true },
-      whole: () =>
-        new Promise<MailWhole>((resolve) => {
-          answer = resolve;
-        }),
+  describe('when the answer is slow', () => {
+    const NOTICE = spannedTextOf({ pieces: [{ title: 'Notice' }] });
+    const DOCK = { name: 'Next step' };
+
+    type SlowParams = { readonly message: OpenParams['message'] & { readonly text: string } };
+
+    const openSlow = async ({ message }: SlowParams) => {
+      let answer: (whole: MailWhole) => void = () => undefined;
+      let fail: (error: Error) => void = () => undefined;
+      holdWaits();
+      await openMail({
+        message,
+        whole: () =>
+          new Promise<MailWhole>((resolve, reject) => {
+            answer = resolve;
+            fail = reject;
+          }),
+      });
+      await screen.findByRole('status', { name: 'Reading this mail' }, WAIT);
+      expect(document.body.textContent).not.toContain(message.text);
+      return {
+        wait: () => act(async () => waits.forEach((run) => run())),
+        answer: (whole: MailWhole) => act(async () => answer(whole)),
+        fail: () => act(async () => fail(new Error('no answer'))),
+      };
+    };
+
+    const LONGEST_MS = 6000;
+    const waits = new Map<number, () => void>();
+    const wait = globalThis.setTimeout;
+    const stop = globalThis.clearTimeout;
+
+    const holdWaits = () => {
+      vi.spyOn(globalThis, 'setTimeout').mockImplementation((run, ms) => {
+        const id = wait(() => (typeof run === 'function' ? run() : undefined), ms);
+        if (ms === LONGEST_MS && typeof run === 'function') {
+          stop(id);
+          waits.set(Number(id), () => run());
+        }
+        return id;
+      });
+      vi.spyOn(globalThis, 'clearTimeout').mockImplementation((id) => {
+        waits.delete(Number(id));
+        stop(id);
+      });
+    };
+
+    afterEach(() => {
+      waits.clear();
+      vi.restoreAllMocks();
     });
 
-    await screen.findByRole('status', { name: 'Reading this mail' }, WAIT);
-    expect(screen.queryByText(PLAIN.text)).toBeNull();
-    await screen.findByText(PLAIN.text, undefined, WAIT);
-    answer(wholeOf({ formatted: spannedTextOf({ pieces: [{ title: 'Notice' }] }) }));
-    await screen.findByRole('heading', { name: 'Notice' }, WAIT);
-    await waitFor(() => expect(screen.queryByText(PLAIN.text)).toBeNull());
+    it('draws the plain part after a while and never changes it', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you check?', hasFormatted: true },
+      });
+
+      await slow.wait();
+      await screen.findByText('Can you check?', undefined, WAIT);
+      expect(screen.queryByRole('region', DOCK)).toBeNull();
+
+      await slow.answer(wholeOf({ formatted: NOTICE }));
+      await screen.findByRole('region', DOCK, WAIT);
+      screen.getByText('Can you check?');
+      expect(screen.queryByRole('heading', { name: 'Notice' })).toBeNull();
+    });
+
+    it('keeps the formatted part when the wait ends after the answer', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you check?', hasFormatted: true },
+      });
+
+      await slow.answer(wholeOf({ formatted: NOTICE }));
+      await screen.findByRole('heading', { name: 'Notice' }, WAIT);
+      await slow.wait();
+      screen.getByRole('heading', { name: 'Notice' });
+    });
+
+    it('closes the mail when the late answer holds a code', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you check?', hasFormatted: true },
+      });
+
+      await slow.wait();
+      await screen.findByText('Can you check?', undefined, WAIT);
+      await slow.answer(
+        wholeOf({
+          formatted: { text: 'Your verification code is 914220.', spans: null, isTextCut: false },
+        }),
+      );
+      await screen.findByRole('heading', { name: 'A code or a sign-in link' }, WAIT);
+      expect(screen.queryByText('Can you check?')).toBeNull();
+      expect(screen.queryByRole('region', DOCK)).toBeNull();
+    });
+
+    it('offers the job once the read has failed', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you check?', hasFormatted: true },
+      });
+
+      await slow.wait();
+      expect(screen.queryByRole('region', DOCK)).toBeNull();
+      await slow.fail();
+      await screen.findByRole('region', DOCK, WAIT);
+      await screen.findByText('Can you check?', undefined, WAIT);
+    });
+
+    it('lets a cut text only grow', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you check?', isTextCut: true },
+      });
+
+      await slow.wait();
+      await screen.findByText(/Can you check\?/, undefined, WAIT);
+      await slow.answer(
+        wholeOf({
+          text: { text: 'Can you check?\n\nThe end of it.', spans: null, isTextCut: false },
+        }),
+      );
+      await screen.findByText('The end of it.', undefined, WAIT);
+      screen.getByText('Can you check?');
+    });
   });
 
   it.each([

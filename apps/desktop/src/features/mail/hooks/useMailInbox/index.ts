@@ -32,6 +32,7 @@ export type MailInboxRead = {
   readonly view: MailView | null;
   readonly now: number;
   readonly isCut: boolean;
+  readonly isStopped: boolean;
   readonly missed: number;
   readonly isWaking: boolean;
   readonly isBusy: boolean;
@@ -103,7 +104,8 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const isListWhole =
     !hasFailed && inbox?.list?.isPartial === false && !inbox.list.isWaking && missed === 0;
 
-  const hasStopped = (inbox?.error ?? null) !== null;
+  const isStopped = inbox?.isStopped === true;
+  const hasStopped = isStopped || (inbox?.error ?? null) !== null;
   const isListReading =
     !hasStopped &&
     (inbox === undefined || inbox.list === null || inbox.list.isPartial || inbox.list.isWaking);
@@ -171,6 +173,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     view,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
+    isStopped,
     isWaking: inbox?.list?.isWaking === true,
     isBusy: inbox?.list?.isBusy === true,
     waitMs: inbox?.list?.waitMs ?? 0,

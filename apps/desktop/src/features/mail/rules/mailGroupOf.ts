@@ -14,6 +14,7 @@ export const mailGroupOf = ({ mail, kind }: Params): MailGroup => {
   const alone: MailGroup = { key: `mail:${mail.id}`, reason: 'alone' };
   switch (kind) {
     case 'private':
+    case 'news':
       return alone;
     case 'code': {
       const event = hostEventOf({ mail });
@@ -34,8 +35,6 @@ export const mailGroupOf = ({ mail, kind }: Params): MailGroup => {
         ? alone
         : { key: `money:${domain}:${number.toLowerCase()}`, reason: 'invoice' };
     }
-    case 'news':
-      return { key: 'news', reason: 'news' };
     case 'notice': {
       const day = new Date(mail.at).toDateString();
       const shape = mailSubjectOf({ subject: mail.subject }).base.replace(NUMBERS, '#');

@@ -12,6 +12,7 @@ export type MailTextRead = {
   readonly read: MailText;
   readonly linkHosts: ReadonlyArray<string>;
   readonly isReading: boolean;
+  readonly isJudged: boolean;
   readonly error: string | null;
 };
 
@@ -21,7 +22,7 @@ type Answer = {
   readonly error: string | null;
 };
 
-const LONGEST_WAIT_MS = 1500;
+const LONGEST_WAIT_MS = 6000;
 const NOTHING: MailText = { text: '', spans: null, isTextCut: false };
 const NO_HOSTS: ReadonlyArray<string> = [];
 
@@ -47,6 +48,7 @@ export const useMailText = ({ message }: Params): MailTextRead => {
     mailCommands
       .text({ account, box: asked.box, uid: asked.uid })
       .then((whole) => {
+        window.clearTimeout(timer);
         const texts = [whole.text.text, whole.formatted?.text ?? ''];
         const lock = mailOpenedLockOf({ message: asked, texts });
         if (lock !== null) {
@@ -57,6 +59,7 @@ export const useMailText = ({ message }: Params): MailTextRead => {
         }
       })
       .catch((error: unknown) => {
+        window.clearTimeout(timer);
         if (isCurrent) {
           setAnswer({ key, whole: null, error: formatError(error) });
         }
@@ -69,11 +72,15 @@ export const useMailText = ({ message }: Params): MailTextRead => {
 
   const own = answer !== null && answer.key === key ? answer : null;
   const whole = own?.whole ?? null;
-  const isWaiting = key !== null && own === null && lateKey !== key;
+  const isLate = key !== null && lateKey === key;
+  const listed = message ?? NOTHING;
+  const isLonger = listed.isTextCut && whole !== null && whole.text.text.startsWith(listed.text);
+  const late = isLonger ? whole.text : listed;
   return {
-    read: whole?.formatted ?? whole?.text ?? message ?? NOTHING,
+    read: isLate ? late : (whole?.formatted ?? whole?.text ?? listed),
     linkHosts: whole?.linkHosts ?? message?.linkHosts ?? NO_HOSTS,
-    isReading: isWaiting && message?.hasFormatted === true,
+    isReading: key !== null && own === null && !isLate,
+    isJudged: key === null || own !== null,
     error: own?.error ?? null,
   };
 };

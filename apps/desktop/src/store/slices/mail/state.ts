@@ -14,6 +14,7 @@ export type MailInbox = Readonly<{
   list: MailList | null;
   readAt: number | null;
   error: string | null;
+  isStopped: boolean;
 }>;
 
 export type MailState = {

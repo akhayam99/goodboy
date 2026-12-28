@@ -16,7 +16,6 @@ type Params = {
   readonly row: MailViewRow;
   readonly imitation?: MailImitation | null;
   readonly senders?: ReadonlyMap<string, MailKnownSender>;
-  readonly key?: string;
   readonly now: number;
 };
 
@@ -26,7 +25,6 @@ export const mailEntryOf = ({
   row: given,
   imitation = null,
   senders = NO_SENDERS,
-  key = given.hash,
   now,
 }: Params): MailEntry => {
   const message = given.mails.filter((mail) => mail.box === 'inbox').at(-1);
@@ -39,7 +37,7 @@ export const mailEntryOf = ({
   const at = Math.max(...row.mails.map((mail) => mail.at));
   const isDueRead = row.turn === 'yours' && row.kind !== 'private' && message !== undefined;
   return {
-    key,
+    key: row.hash,
     hash: row.hash,
     row,
     face: mailFaceOf({ row, known, isImitation: imitation !== null }),

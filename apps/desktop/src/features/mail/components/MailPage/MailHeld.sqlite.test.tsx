@@ -1,0 +1,324 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { insertWorkspace } from '@goodboy/db';
+import {
+  brandId,
+  type MailAccount,
+  type MailAccountId,
+  type MailMessage,
+  type WorkspaceId,
+} from '@goodboy/types';
+import { nextWorkspaceId } from '@goodboy/types/testing';
+import { ToastProvider } from '../../../../shared/components/Toast';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  buildStoryWorkspace,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { mailRowHashOf } from '../../view/mailRowHashOf';
+import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
+import { MailPage } from '.';
+
+const WAIT = { timeout: 10_000 };
+const BOX: MailAccount = {
+  id: brandId<MailAccountId>({ value: 'box-work' }),
+  address: 'me@harborline.example',
+  host: 'imap.harborline.example',
+  port: 993,
+  source: 'imap',
+  macId: null,
+  createdAt: 10,
+};
+const LIST = { 'list-unsubscribe': '<https://acme.example/u>' };
+const NOW = Date.now();
+
+type MailParams = Parameters<typeof mailMessageOf>[0];
+
+const mailOf = ({ hoursAgo = 1, ...rest }: NonNullable<MailParams>): MailMessage =>
+  mailMessageOf({ ...rest, hoursAgo: (MAIL_NOW - NOW) / 3_600_000 + hoursAgo });
+
+const TERMS = mailOf({
+  uid: 1,
+  from: 'no-reply@cascadia.example',
+  name: 'Cascadia',
+  subject: 'New terms',
+  text: 'The terms change in March.',
+  hoursAgo: 90,
+});
+const IDEAS = mailOf({
+  uid: 2,
+  from: 'no-reply@acme.example',
+  name: 'Acme Ideas',
+  subject: 'Ideas 12',
+  text: 'Twelve ideas for the garden.',
+  hoursAgo: 80,
+});
+const OLDER_IDEAS = mailOf({
+  uid: 3,
+  from: 'no-reply@acme.example',
+  name: 'Acme Ideas',
+  subject: 'Ideas 11',
+  text: 'Eleven ideas for the garden.',
+  headers: LIST,
+  hoursAgo: 100,
+});
+const ORDER = mailOf({
+  uid: 4,
+  from: 'service@acme.example',
+  name: 'Acme Shop',
+  subject: 'Re: Order 8842',
+  text: 'We looked at it.',
+  refs: ['sent-1'],
+  hoursAgo: 80,
+});
+const SENT = mailOf({
+  uid: 5,
+  id: 'sent-1',
+  box: 'sent',
+  from: BOX.address,
+  to: ['service@acme.example'],
+  subject: 'Order 8842',
+  text: 'Where is it?',
+  hoursAgo: 85,
+});
+const NORA = mailOf({
+  uid: 6,
+  id: 'nora-1',
+  name: 'Nora Vale',
+  subject: 'Two invoices',
+  text: 'Can you check the first one?',
+  hoursAgo: 3,
+});
+const NORA_AGAIN = mailOf({
+  uid: 7,
+  id: 'nora-2',
+  name: 'Nora Vale',
+  subject: 'Re: Two invoices',
+  text: 'Can you check the second one?',
+  refs: ['nora-1'],
+  hoursAgo: 1,
+});
+const DANA = mailOf({
+  uid: 8,
+  from: 'dana@northwind.example',
+  name: 'Dana Ortiz',
+  subject: 'Friday',
+  text: 'Can you come on Friday?',
+  hoursAgo: 2,
+});
+const NEWS = [11, 12, 13].map((uid) =>
+  mailOf({
+    uid,
+    from: 'news@northwind.example',
+    name: 'Northwind Weekly',
+    subject: `Weekly ${uid}`,
+    text: `What happened in week ${uid}.`,
+    headers: LIST,
+    hoursAgo: uid,
+  }),
+);
+
+let useAppStore: StoryStore;
+let harborline: WorkspaceId;
+let items: ReadonlyArray<MailMessage> = [];
+
+type ItemsParams = { readonly mails: ReadonlyArray<MailMessage> };
+
+const show = async ({ mails }: ItemsParams) => {
+  items = mails;
+  await useAppStore.getState().connectMailAccount({
+    workspaceId: harborline,
+    request: { address: BOX.address, host: BOX.host, port: 993, password: 'for-tests' },
+  });
+  render(
+    <ToastProvider>
+      <MailPage workspaceId={harborline} />
+    </ToastProvider>,
+  );
+};
+
+const arrive = async ({ mails }: ItemsParams) => {
+  items = mails;
+  await act(async () => {
+    await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+};
+
+type NameParams = { readonly name: RegExp };
+
+const press = async ({ name }: NameParams) => {
+  fireEvent.click(await screen.findByRole('button', { name }, WAIT));
+};
+
+const settle = () =>
+  act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  });
+
+const textOnScreen = () => document.querySelector('[data-mail-text]')?.textContent ?? null;
+
+const doneMarks = () =>
+  useAppStore.getState().mailMarks.filter(({ kind }) => kind === 'done' || kind === 'later');
+
+const talkHash = () => mailRowHashOf({ key: 'talk:nora-1' });
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  const db = await openStorySqlite();
+  harborline = nextWorkspaceId();
+  await insertWorkspace({ db, workspace: buildStoryWorkspace({ id: harborline }) });
+  useAppStore.setState({ currentWorkspaceId: harborline });
+  stubStoryInvoke({
+    mail_connect: () => BOX,
+    mail_watch: () => undefined,
+    mail_list: () => ({
+      items,
+      failedAccounts: [],
+      isCut: false,
+      isPartial: false,
+      missed: 0,
+      sentMissing: [],
+      isWaking: false,
+      isBusy: false,
+      waitMs: 0,
+    }),
+    mail_sender_logo: () => ({ domain: 'x', logo: null }),
+  });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe('the mail on screen while others arrive', () => {
+  it.each([
+    ['moves to the newsletters', IDEAS, OLDER_IDEAS, 'Acme Ideas', 'Newsletters'],
+    ['turns out to be an answer', ORDER, SENT, 'Acme Shop', null],
+  ])('stays when it %s', async (_, opened, later, sender, label) => {
+    await show({ mails: [TERMS, opened] });
+    await press({ name: /^Notices/ });
+    await press({ name: new RegExp(`^Open ${sender}`) });
+    await waitFor(() => expect(textOnScreen()).toBe(opened.text), WAIT);
+    const drawn = document.querySelector('[data-mail-text]');
+
+    await arrive({ mails: [TERMS, opened, later] });
+
+    expect(textOnScreen()).toBe(opened.text);
+    expect(document.querySelector('[data-mail-text]')).toBe(drawn);
+    expect(screen.queryByText(/^Notices/)).toBeNull();
+    if (label !== null) {
+      screen.getByText(new RegExp(`^${label}`));
+    }
+  });
+
+  it.each([
+    ['Done', () => fireEvent.click(screen.getByRole('button', { name: 'Done' }))],
+    ['E', () => fireEvent.keyDown(window, { key: 'e', code: 'KeyE' })],
+  ])('is the only one %s takes when a newer one joined it', async (_, finish) => {
+    await show({ mails: [NORA] });
+    await press({ name: /^Open Nora Vale/ });
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+
+    await arrive({ mails: [NORA, NORA_AGAIN] });
+    expect(textOnScreen()).toBe(NORA.text);
+    finish();
+
+    await waitFor(() => expect(textOnScreen()).toBe(NORA_AGAIN.text), WAIT);
+    expect(doneMarks()).toMatchObject([
+      { kind: 'done', rowHash: await talkHash(), lastMailAt: NORA.at },
+    ]);
+  });
+
+  it('is put off alone, and the newer one stays', async () => {
+    await show({ mails: [NORA, DANA] });
+    await press({ name: /^Open Nora Vale/ });
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+    await arrive({ mails: [NORA, DANA, NORA_AGAIN] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Later' }));
+
+    await waitFor(() => expect(textOnScreen()).toBe(NORA_AGAIN.text), WAIT);
+    expect(doneMarks()).toMatchObject([
+      { kind: 'later', rowHash: await talkHash(), lastMailAt: NORA.at },
+    ]);
+  });
+
+  it('closes when it is gone for another reason, and marks nothing', async () => {
+    await show({ mails: [NORA, DANA] });
+    await press({ name: /^Open Nora Vale/ });
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+
+    await arrive({ mails: [DANA] });
+
+    expect(textOnScreen()).toBeNull();
+    await screen.findByRole('button', { name: /^Open Dana Ortiz/ }, WAIT);
+    fireEvent.keyDown(window, { key: 'e', code: 'KeyE' });
+    await settle();
+    expect(doneMarks()).toEqual([]);
+  });
+
+  it('gives its place to the next one after Done, which then stays', async () => {
+    await show({ mails: [NORA, DANA] });
+    await press({ name: /^Open Nora Vale/ });
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(textOnScreen()).toBe(DANA.text), WAIT);
+
+    await arrive({
+      mails: [
+        NORA,
+        DANA,
+        mailOf({ uid: 9, name: 'Nora Vale', text: 'Can you call?', hoursAgo: 0.5 }),
+      ],
+    });
+
+    expect(textOnScreen()).toBe(DANA.text);
+  });
+
+  it('moves with J and K from where it now is', async () => {
+    await show({ mails: [NORA, DANA] });
+    await press({ name: /^Open Dana Ortiz/ });
+    await waitFor(() => expect(textOnScreen()).toBe(DANA.text), WAIT);
+    await arrive({ mails: [NORA_AGAIN, NORA, DANA] });
+    expect(textOnScreen()).toBe(DANA.text);
+
+    fireEvent.keyDown(window, { key: 'k', code: 'KeyK' });
+    await waitFor(() => expect(textOnScreen()).toBe(NORA_AGAIN.text), WAIT);
+    fireEvent.keyDown(window, { key: 'j', code: 'KeyJ' });
+    await waitFor(() => expect(textOnScreen()).toBe(DANA.text), WAIT);
+  });
+
+  it('takes one newsletter and leaves the others', async () => {
+    await show({ mails: NEWS });
+    await press({ name: /^Newsletters/ });
+    await press({ name: /^Open Northwind Weekly: Weekly 12/ });
+    await waitFor(() => expect(textOnScreen()).toBe('What happened in week 12.'), WAIT);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    await waitFor(() => expect(textOnScreen()).toBe('What happened in week 13.'), WAIT);
+    screen.getByRole('button', { name: /Weekly 11/ });
+    expect(screen.queryByRole('button', { name: /Weekly 12/ })).toBeNull();
+  });
+});

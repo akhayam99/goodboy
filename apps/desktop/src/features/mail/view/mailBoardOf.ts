@@ -1,6 +1,5 @@
 import type { MailHide } from '@goodboy/types';
 import { mailEntryOf } from './mailEntryOf';
-import { mailPileEntriesOf } from './mailPileEntriesOf';
 import type { MailBoard, MailBoardPile, MailEntry } from './mailEntryTypes';
 import { mailPileNoteOf } from './mailPileNoteOf';
 import type { MailPile, MailPileName, MailView } from './mailViewTypes';
@@ -38,7 +37,7 @@ export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => 
         ? pile.rows
         : pile.rows.filter((row) => row.mails.some((mail) => mail.box === 'inbox'));
     const entries = rows
-      .flatMap((row) => mailPileEntriesOf({ row, senders, now }))
+      .map((row) => mailEntryOf({ row, senders, now }))
       .filter((entry) => isFound({ entry }));
     const faces = pile.senders.flatMap(
       (sender) =>

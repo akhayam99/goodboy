@@ -599,6 +599,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,
+        isStopped: false,
       },
     },
     providers: [READER],
