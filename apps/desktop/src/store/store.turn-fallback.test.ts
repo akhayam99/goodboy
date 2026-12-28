@@ -188,6 +188,44 @@ describe('sendTurn, provider failure fallback', () => {
     expect(useAppStore.getState().agentTurnState[AGENT_A]?.kind).not.toBe('error');
   });
 
+  it('keeps whose words the message holds when the turn runs again', async () => {
+    setup();
+    storySpies.runTurn.mockImplementationOnce(async function* () {
+      throw new Error('rate limit exceeded for this account');
+    });
+
+    await useAppStore.getState().sendTurn({
+      sessionId: SESSION_ID,
+      agentId: AGENT_A,
+      content: 'Open a pull request.',
+      ownText: '',
+    });
+
+    expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
+    expect(storySpies.runTurn.mock.calls[0]?.[0]?.canReachPullRequest).toBeUndefined();
+    expect(storySpies.runTurn.mock.calls[1]?.[0]?.canReachPullRequest).toBeUndefined();
+  });
+
+  it('keeps whose words the message holds on the input a usage limit stop will resend', async () => {
+    setup();
+    useAppStore.setState({ providerCooldowns: {}, limitStops: {} });
+    storySpies.runTurn.mockImplementation(async function* () {
+      throw new Error(USAGE_LIMIT_MESSAGE);
+    });
+
+    await expect(
+      useAppStore.getState().sendTurn({
+        sessionId: SESSION_ID,
+        agentId: AGENT_A,
+        content: 'Open a pull request.',
+        ownText: '',
+      }),
+    ).rejects.toThrow('usage limit');
+
+    const [stop] = Object.values(useAppStore.getState().limitStops);
+    expect(stop?.input.ownText).toBe('');
+  });
+
   it('counts a 429 against the provider and still retries the turn', async () => {
     setup();
     useAppStore.setState({ providerStrikes: {}, providerCooldowns: {} });
