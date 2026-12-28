@@ -54,7 +54,13 @@ type RunParams = {
 
 type DraftParams = { readonly goal?: string | null };
 
+type OwnWordsParams = { readonly draft: MailDraft | null };
+
 const NO_TURNS: ReadonlyArray<MailChatTurn> = [];
+const EDITS_KEPT = 'Your edits are kept. Discard this draft to write a new one.';
+
+const hasOwnWords = ({ draft }: OwnWordsParams): boolean =>
+  draft !== null && draft.isEdited && !draft.isPut;
 
 export const useMailDock = ({
   workspaceId,
@@ -124,6 +130,9 @@ export const useMailDock = ({
     run({
       busy: 'draft',
       task: async () => {
+        if (hasOwnWords({ draft })) {
+          return EDITS_KEPT;
+        }
         const said = [
           ...(useAppStore.getState().mailChats[chatKey] ?? NO_TURNS),
           ...(goal === null ? [] : [mailWishOf({ goal })]),
@@ -138,8 +147,7 @@ export const useMailDock = ({
           return answer.message;
         }
         if (isMounted.current) {
-          setIsChatOpen(false);
-          setDraft({
+          const written: MailDraft = {
             text: answer.text,
             readBy: answer.readBy,
             sources: [
@@ -151,7 +159,10 @@ export const useMailDock = ({
             to: message.replyTo ?? message.from.address,
             message,
             isPut: false,
-          });
+            isEdited: false,
+          };
+          setIsChatOpen(false);
+          setDraft((current) => (hasOwnWords({ draft: current }) ? current : written));
         }
         return null;
       },
@@ -176,7 +187,9 @@ export const useMailDock = ({
         };
         await mailCommands.putDraft({ request });
         if (isMounted.current) {
-          setDraft({ ...draft, isPut: true });
+          setDraft((current) =>
+            current === null ? null : { ...current, isPut: current.text === draft.text },
+          );
         }
         return null;
       },
@@ -186,7 +199,7 @@ export const useMailDock = ({
     if (asked.trim() === '' || isAnswering) {
       return;
     }
-    setQuestion('');
+    setQuestion((current) => (current === asked ? '' : current));
     setError(null);
     setIsChatOpen(true);
     const turn = await askAboutMail({ ...chat, mails, question: asked });
@@ -280,9 +293,10 @@ export const useMailDock = ({
       return;
     }
     const ask = useAppStore.getState().takeMailAsk(chat);
-    if (ask !== null && message.box === 'inbox') {
-      void writeDraft({ goal: ask.goal });
+    if (ask === null || message.box !== 'inbox' || entry.imitation !== null || entry.isLocked) {
+      return;
     }
+    void writeDraft({ goal: ask.goal });
   });
 
   useEffect(() => {
@@ -315,8 +329,13 @@ export const useMailDock = ({
     checkCode: ({ turnId }: TurnParams) => void checkMailInCode({ ...chat, turnId }),
     stopCheck,
     setDraftText: ({ text }: DraftTextParams) =>
-      setDraft((current) => (current === null ? null : { ...current, text, isPut: false })),
-    discard: () => setDraft(null),
+      setDraft((current) =>
+        current === null ? null : { ...current, text, isPut: false, isEdited: true },
+      ),
+    discard: () => {
+      setError(null);
+      setDraft(null);
+    },
     writeDraft: () => writeDraft(),
     putDraft,
     startSession,

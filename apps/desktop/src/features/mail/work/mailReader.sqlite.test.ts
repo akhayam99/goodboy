@@ -481,6 +481,26 @@ describe('mailAnswerOf', () => {
     }
   });
 
+  it('lets the next answer name the file that was found in the code', async () => {
+    const checked: MailChatTurn = {
+      ...turnOf('Is the bug real?'),
+      check: {
+        account: 'A refund is off.',
+        status: 'done',
+        runId: null,
+        found: 'Yes, src/refund.rs rounds twice.',
+        readBy: null,
+        error: null,
+      },
+    };
+    answerOf = () => '{"answer": "It is in refund.rs.", "isReplyAsked": false}';
+
+    expect(await ask('Which file?', QUESTION, [checked])).toMatchObject({
+      isOk: true,
+      answer: 'It is in refund.rs.',
+    });
+  });
+
   it('says a reply is asked only on a true answer', async () => {
     answerOf = () => '{"answer": "A polite no.", "isReplyAsked": true}';
     expect(await ask('Say no politely')).toMatchObject({ isReplyAsked: true });

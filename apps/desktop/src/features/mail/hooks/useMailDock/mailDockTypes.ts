@@ -9,6 +9,7 @@ export type MailDraft = {
   readonly to: string;
   readonly message: MailMessage;
   readonly isPut: boolean;
+  readonly isEdited: boolean;
 };
 
 export type MailSessionForm = {

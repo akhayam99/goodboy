@@ -62,11 +62,12 @@ export const mailAnswerOf = async ({
   }
   const quote = mailThreadQuoteOf({ mails: readable });
   const projects = mailCheckProjectsOf({ workspaceId });
+  const earlier = mailChatLinesOf({ turns });
   const userMessage = [
     `Projects with the code of the person: ${JSON.stringify(projects)}`,
     mailSignatureLineOf({ mails: readable }),
     quote,
-    ...mailChatLinesOf({ turns }),
+    ...earlier,
     `The person asks now: ${JSON.stringify(asked)}`,
   ].join('\n\n');
   const read = await readMailAnswer({
@@ -80,7 +81,8 @@ export const mailAnswerOf = async ({
         return null;
       }
       const text = cutText({ text: cleanAnswerText({ text: said }), max: MAX_ANSWER });
-      if (text === '' || hasForeignLink({ text, allowed: `${quote}\n${asked}` })) {
+      const allowed = [quote, ...earlier, asked].join('\n');
+      if (text === '' || hasForeignLink({ text, allowed })) {
         return null;
       }
       return {

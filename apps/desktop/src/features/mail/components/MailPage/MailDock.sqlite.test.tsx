@@ -261,6 +261,58 @@ describe('the next step of a mail', () => {
     expect(drafts).toEqual([]);
   });
 
+  it('keeps a draft the person edited when another one is asked', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "The 12th works."}';
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a reply' }));
+    const draft = await screen.findByDisplayValue('The 12th works.', undefined, WAIT);
+    fireEvent.change(draft, { target: { value: 'My own words' } });
+    const rowHash = useAppStore.getState().mailOnScreen[workspaceId] ?? '';
+
+    act(() => useAppStore.getState().askMailDraft({ workspaceId, rowHash, goal: 'The 19th' }));
+
+    await screen.findByText(/^Your edits are kept/, undefined, WAIT);
+    screen.getByDisplayValue('My own words');
+    expect(prompts).toHaveLength(1);
+    expect(useAppStore.getState().mailAsks).toEqual({});
+  });
+
+  it('keeps the words typed while a draft is being saved', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "The 12th works."}';
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a reply' }));
+    const draft = await screen.findByDisplayValue('The 12th works.', undefined, WAIT);
+
+    fireEvent.click(dock().getByRole('button', { name: 'Put it in drafts' }));
+    fireEvent.change(draft, { target: { value: 'The 12th works for all.' } });
+
+    await waitFor(() => expect(drafts).toHaveLength(1), WAIT);
+    await waitFor(
+      () =>
+        expect(
+          dock().getByRole('button', { name: 'Put it in drafts' }).getAttribute('aria-busy'),
+        ).not.toBe('true'),
+      WAIT,
+    );
+    screen.getByDisplayValue('The 12th works for all.');
+  });
+
+  it('keeps the words typed when a failed question is tried again', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    answer = 'not an answer';
+    askFor('What do they want?');
+    const retry = await screen.findByRole('button', { name: 'Retry' }, WAIT);
+    fireEvent.change(box(), { target: { value: 'By when?' } });
+    answer = ANSWER;
+
+    fireEvent.click(retry);
+
+    await answersShown(1);
+    expect(box().value).toBe('By when?');
+  });
+
   it('offers a question, and no reply, on a mail nobody waits an answer for', async () => {
     await show({ items: [nora({ subject: 'Thanks', text: 'All done, thanks for the help!' })] });
     open();
