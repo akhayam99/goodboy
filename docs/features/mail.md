@@ -18,9 +18,13 @@ Zones two and three fold from their title, and Goodboy remembers it. The search 
 
 ### Reading a mail
 
-A mail opens beside the group it came from, as plain text, with attachments listed and never opened. A link of a formatted mail is written after its words with its real address.
+A mail opens beside the group it came from, as plain text, with attachments listed and never opened. Titles and lists keep their shape. The last part of a newsletter waits closed under **Footer**.
 
-A link shows as text with its real host beside it, and opens only after you confirm. A mail with a code or a sign-in link stays closed until you press **Show text**. Its subject stays hidden in the lists, and no agent reads it.
+A link shows its words, and its site beside them. The site is left out when it is the one of a sender with a good signature. A yellow note says what looks wrong, such as words that name one site and a link that goes to another. **Through** means the site counts the click and sends you on, so the end is unknown. A link opens only after you confirm, and the question says where it goes and why to look twice. A picture link shows only when the mail has nothing else to press.
+
+**Signed by** under the address says who signed the mail. It is not a promise about its links.
+
+A mail with a code or a sign-in link stays closed until you press **Show text**. Its subject stays hidden in the lists, and no agent reads it.
 
 A mail that imitates someone you write to stays closed too, and its links stay off. So does a mail from their own address when its signature fails: you can only mark it **Done**. The same name from another address says **Not the address you write to**.
 
@@ -67,7 +71,7 @@ The plug button in Mail opens **Mail accounts**, where you choose which mailboxe
 ## Under the hood
 
 - **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days in rounds with a short breath between them (`apps/desktop/src/store/slices/mail/loadMail.ts`), and `leaveMail` stops the rounds when the workspace is left. Marks and hides live in the database, the mail itself only in memory, so a restart of Goodboy reads the 30 days again.
-- **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
+- **Reading a mail**: Rust sends `spans`, the places of links and titles in `text` (`apps/desktop/src-tauri/src/mail/mime/spans.rs`), and `text` itself is what every rule reads. `mailBlocksOf` makes the blocks, `mailLinkSightOf` judges a link with no request, and `mailEndIndexOf` finds the footer, all in `apps/desktop/src/features/mail/view/`. Links open through `apps/desktop/src/features/mail/components/MailReader/MailProse/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
 - **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailMacConnect.tsx` over `connectMacMail`. A reply names its mail by the id of the list (`inReplyToUid`). The Mac side is `apps/desktop/src-tauri/src/mail/mac/`, and `MacMail` in `bridge.rs` is its only door.

@@ -69,6 +69,19 @@ export type MailAttachment = Readonly<{
   size: number;
 }>;
 
+export type MailTextSpan = Readonly<{
+  kind: 'link' | 'title';
+  from: number;
+  to: number;
+  end: number;
+}>;
+
+export type MailText = Readonly<{
+  text: string;
+  spans: ReadonlyArray<MailTextSpan> | null;
+  isTextCut: boolean;
+}>;
+
 export type MailMessage = Readonly<{
   id: string;
   accountId: MailAccountId;
@@ -81,6 +94,7 @@ export type MailMessage = Readonly<{
   subject: string;
   at: number;
   text: string;
+  spans: ReadonlyArray<MailTextSpan> | null;
   isTextCut: boolean;
   headers: Readonly<Record<string, string>>;
   refs: ReadonlyArray<string>;

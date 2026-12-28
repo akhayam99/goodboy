@@ -1,4 +1,4 @@
-import type { MailMessage } from '@goodboy/types';
+import type { MailMessage, MailText } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { useEffect, useState } from 'react';
 import { useAppStore } from '../../../../store';
@@ -7,15 +7,17 @@ import { mailCommands } from '../../mailCommands';
 type Params = { readonly message: MailMessage | null };
 
 export type MailTextRead = {
-  readonly text: string;
+  readonly read: MailText;
   readonly error: string | null;
 };
 
 type Whole = {
   readonly id: string;
-  readonly text: string | null;
+  readonly text: MailText | null;
   readonly error: string | null;
 };
+
+const NOTHING: MailText = { text: '', spans: null, isTextCut: false };
 
 export const useMailText = ({ message }: Params): MailTextRead => {
   const account = useAppStore(
@@ -47,5 +49,5 @@ export const useMailText = ({ message }: Params): MailTextRead => {
   }, [message, account]);
 
   const read = whole !== null && whole.id === id ? whole : null;
-  return { text: read?.text ?? message?.text ?? '', error: read?.error ?? null };
+  return { read: read?.text ?? message ?? NOTHING, error: read?.error ?? null };
 };

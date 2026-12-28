@@ -3,6 +3,9 @@ import { MailScene } from './MailScene';
 export const MAIL_PLACE_SCENES = {
   'mail-home': () => <MailScene variant="home" />,
   'mail-open': () => <MailScene variant="open" />,
+  'mail-letter': () => <MailScene variant="letter" />,
+  'mail-letter-question': () => <MailScene variant="letter-question" />,
+  'mail-letter-plain': () => <MailScene variant="letter-plain" />,
   'mail-draft': () => <MailScene variant="draft" />,
   'mail-finding': () => <MailScene variant="finding" />,
   'mail-session': () => <MailScene variant="session" />,

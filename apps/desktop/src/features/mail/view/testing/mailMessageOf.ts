@@ -27,6 +27,7 @@ export const mailMessageOf = ({
   subject: '',
   at: MAIL_NOW - hoursAgo * 3_600_000,
   text: '',
+  spans: null,
   isTextCut: false,
   headers: {},
   refs: [],

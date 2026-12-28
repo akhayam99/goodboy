@@ -6,7 +6,7 @@ use crate::mail::account::{mac_id_of, Deps};
 use crate::mail::error::MailError;
 use crate::mail::imap::bodystructure::{text_leaf, Leaf};
 use crate::mail::message::body_text;
-use crate::mail::wire::{MailAccount, MailBoxName};
+use crate::mail::wire::{MailAccount, MailBoxName, MailText};
 
 fn gone() -> MailError {
     MailError::MacMail("this mail is no longer in Mail".to_string())
@@ -24,7 +24,7 @@ pub(crate) async fn mac_text(
     mailbox: MailBoxName,
     uid: u32,
     max_bytes: usize,
-) -> Result<String, MailError> {
+) -> Result<MailText, MailError> {
     wake_with(deps).await?;
     let mac_id = mac_id_of(account)?;
     let folders = folders_of(deps, mac_id).await?;
@@ -47,11 +47,11 @@ pub(crate) async fn mac_text(
         .ok_or_else(not_here_yet)?;
     let leaves: Vec<Leaf> = parts.iter().map(|part| part.leaf.clone()).collect();
     let Some(leaf) = text_leaf(&leaves) else {
-        return Ok(String::new());
+        return Ok(MailText::default());
     };
     let part = parts
         .iter()
         .find(|part| part.leaf.section == leaf.section)
         .ok_or_else(gone)?;
-    Ok(body_text(leaf, &part.bytes, max_bytes).text)
+    Ok(body_text(leaf, &part.bytes, max_bytes).into())
 }

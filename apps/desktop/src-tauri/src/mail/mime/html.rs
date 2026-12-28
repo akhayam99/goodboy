@@ -1,5 +1,6 @@
 use super::html_entity::entity_at;
 use super::links::{written_address, LinkHosts};
+use super::spans::{Spans, TextSpan, TextSpanKind};
 use super::words::is_hidden_mark;
 
 const MAX_DEPTH: usize = 256;
@@ -11,9 +12,16 @@ const VOID_ELEMENTS: [&str; 14] = [
     "wbr", "param",
 ];
 
+#[derive(Clone, Copy)]
+struct Place {
+    byte: usize,
+    unit: usize,
+}
+
 #[derive(Default)]
 struct Page {
     text: String,
+    units: usize,
     breaks: usize,
     has_space: bool,
 }
@@ -27,6 +35,23 @@ impl Page {
         self.has_space = true;
     }
 
+    fn write(&mut self, character: char) {
+        self.units += character.len_utf16();
+        self.text.push(character);
+    }
+
+    fn place(&self) -> Place {
+        Place {
+            byte: self.text.len(),
+            unit: self.units,
+        }
+    }
+
+    fn start_after(&self, place: Place) -> usize {
+        let since = self.text.get(place.byte..).unwrap_or_default();
+        place.unit + since.len() - since.trim_start_matches([' ', '\n']).len()
+    }
+
     fn push(&mut self, character: char) {
         if is_hidden_mark(character) {
             return;
@@ -37,14 +62,14 @@ impl Page {
         }
         if !self.text.is_empty() {
             match self.breaks {
-                0 if self.has_space => self.text.push(' '),
+                0 if self.has_space => self.write(' '),
                 0 => {}
-                count => (0..count).for_each(|_| self.text.push('\n')),
+                count => (0..count).for_each(|_| self.write('\n')),
             }
         }
         self.breaks = 0;
         self.has_space = false;
-        self.text.push(character);
+        self.write(character);
     }
 }
 
@@ -184,11 +209,17 @@ struct Reader {
     open: Vec<String>,
     hidden_from: Option<usize>,
     link: Option<Link>,
+    title: Option<Place>,
+    spans: Spans,
 }
 
 struct Link {
     address: String,
-    text_from: usize,
+    place: Place,
+}
+
+fn is_title(name: &str) -> bool {
+    matches!(name, "h1" | "h2" | "h3" | "h4" | "h5" | "h6")
 }
 
 impl Reader {
@@ -204,19 +235,53 @@ impl Reader {
     }
 
     fn write_link(&mut self) {
-        let Some(Link { address, text_from }) = self.link.take() else {
+        let Some(Link { address, place }) = self.link.take() else {
             return;
         };
-        let shown = self.page.text.get(text_from..).unwrap_or_default().trim();
+        let shown = self.page.text.get(place.byte..).unwrap_or_default().trim();
+        let is_empty = shown.is_empty();
+        let from = self.page.start_after(place);
+        let to = self.page.units;
         if shown.trim_end_matches('/') == address.trim_end_matches('/') {
+            self.keep_span(TextSpanKind::Link, from, to, to);
             return;
         }
         self.page.space();
         self.page.push('(');
+        let (from, to) = match is_empty {
+            true => (self.page.units - 1, self.page.units - 1),
+            false => (from, to),
+        };
         address
             .chars()
             .for_each(|character| self.page.push(character));
         self.page.push(')');
+        self.keep_span(TextSpanKind::Link, from, to, self.page.units);
+    }
+
+    fn keep_span(&mut self, kind: TextSpanKind, from: usize, to: usize, end: usize) {
+        self.spans.keep(TextSpan {
+            kind,
+            from,
+            to,
+            end,
+        });
+    }
+
+    fn mark_title(&mut self, tag: &Tag<'_>) {
+        if !is_title(&tag.name) {
+            return;
+        }
+        if let Some(place) = self.title.take() {
+            let from = self.page.start_after(place);
+            let to = self.page.units;
+            if from < to {
+                self.keep_span(TextSpanKind::Title, from, to, to);
+            }
+        }
+        if !tag.is_closing && !self.is_unseen() && !is_hidden(tag) {
+            self.title = Some(self.page.place());
+        }
     }
 
     fn start_link(&mut self, tag: &Tag<'_>) {
@@ -228,7 +293,7 @@ impl Reader {
         };
         self.link = written_address(&decoded(href)).map(|address| Link {
             address,
-            text_from: self.page.text.len(),
+            place: self.page.place(),
         });
     }
 
@@ -237,6 +302,7 @@ impl Reader {
             self.write_link();
             self.start_link(tag);
         }
+        self.mark_title(tag);
         if tag.name == "body" && !tag.is_closing {
             if let Some(head) = self.open.iter().position(|name| name == "head") {
                 self.close_to(head);
@@ -333,6 +399,7 @@ fn decoded(value: &str) -> String {
 pub(crate) struct HtmlText {
     pub text: String,
     pub hosts: LinkHosts,
+    pub spans: Vec<TextSpan>,
 }
 
 pub(crate) fn text_of_html(html: &str) -> HtmlText {
@@ -340,12 +407,16 @@ pub(crate) fn text_of_html(html: &str) -> HtmlText {
     reader.read(html);
     reader.write_link();
     let Reader {
-        page, mut hosts, ..
+        page,
+        mut hosts,
+        spans,
+        ..
     } = reader;
     hosts.scan(&page.text);
     HtmlText {
         text: page.text,
         hosts,
+        spans: spans.into_sorted(),
     }
 }
 

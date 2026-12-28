@@ -193,7 +193,9 @@ async fn a_long_body_comes_in_part_and_mail_text_reads_it_whole() {
     let whole = text_with(&account, MailBoxName::Inbox, 1, &deps)
         .await
         .unwrap();
-    assert_eq!(whole.len(), 200 * 1024);
+    assert_eq!(whole.text.len(), 200 * 1024);
+    assert!(whole.is_text_cut);
+    assert_eq!(whole.spans, None);
     let gone = text_with(&account, MailBoxName::Inbox, 77, &deps)
         .await
         .unwrap_err();

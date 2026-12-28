@@ -6,5 +6,6 @@ mod html_entity;
 pub(crate) mod invite;
 pub(crate) mod links;
 pub(crate) mod parts;
+pub(crate) mod spans;
 pub(crate) mod transfer;
 pub(crate) mod words;

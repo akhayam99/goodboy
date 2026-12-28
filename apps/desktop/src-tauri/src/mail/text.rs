@@ -8,7 +8,7 @@ use super::imap::fetch::fetch;
 use super::mac::line::MacLine;
 use super::mac::text::mac_text;
 use super::message::body_text;
-use super::wire::{MailAccount, MailBoxName, MailSource};
+use super::wire::{MailAccount, MailBoxName, MailSource, MailText};
 
 const MAX_TEXT_BYTES: usize = 200 * 1024;
 const MAX_PART_BYTES: usize = 1024 * 1024;
@@ -22,7 +22,7 @@ async fn read(
     mailbox: MailBoxName,
     uid: u32,
     deps: &Deps,
-) -> Result<String, MailError> {
+) -> Result<MailText, MailError> {
     let mut session = open(deps, account).await?;
     let name = match mailbox {
         MailBoxName::Inbox => b"INBOX".to_vec(),
@@ -36,7 +36,7 @@ async fn read(
         .ok_or_else(gone)?;
     let found = leaves(structure);
     let Some(leaf) = text_leaf(&found) else {
-        return Ok(String::new());
+        return Ok(MailText::default());
     };
     let items = format!("UID BODY.PEEK[{}]<0.{MAX_PART_BYTES}>", leaf.section);
     let parts = fetch(&mut session, &[uid], &items).await?;
@@ -44,7 +44,7 @@ async fn read(
         .first()
         .and_then(|part| part.section(&leaf.section))
         .ok_or_else(gone)?;
-    Ok(body_text(leaf, bytes, MAX_TEXT_BYTES).text)
+    Ok(body_text(leaf, bytes, MAX_TEXT_BYTES).into())
 }
 
 pub(crate) async fn text_with(
@@ -52,7 +52,7 @@ pub(crate) async fn text_with(
     mailbox: MailBoxName,
     uid: u32,
     deps: &Deps,
-) -> Result<String, MailError> {
+) -> Result<MailText, MailError> {
     if uid == 0 {
         return Err(gone());
     }

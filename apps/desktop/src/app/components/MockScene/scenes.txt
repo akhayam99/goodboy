@@ -623,6 +623,9 @@ mail-finding
 mail-folded
 mail-home
 mail-imitation
+mail-letter
+mail-letter-plain
+mail-letter-question
 mail-open
 mail-pile
 mail-sent-missing
