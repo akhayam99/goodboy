@@ -74,6 +74,7 @@ type SpawnArgs = {
   stepLocks?: ReadonlyArray<RunStepLock>;
   runRoute?: RunRoute;
   humanPrompt?: string;
+  ownWords?: string;
   seedPrompt?: string;
   triggeredPlanId?: PlanId;
   kindOverride?: AgentKind;
@@ -372,6 +373,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
       agentId: inserted.id,
       text: kickoff,
       userText: humanPrompt ?? kickoff,
+      ownText: args.ownWords ?? humanPrompt ?? undefined,
       onKickoffAccepted: args.onKickoffAccepted,
     });
     return inserted.id;

@@ -8,6 +8,7 @@ import {
   type UserOrigin,
   type UserPayload,
 } from '@goodboy/core/auto';
+import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
   getAutoOutboxByJoinKey,
@@ -35,6 +36,7 @@ export type SubmitUserMessageParams = Readonly<{
   deliveryId?: string;
   origin?: UserOrigin;
   userText?: string;
+  ownText?: string;
 }>;
 
 export type SubmitUserMessageOutcome =
@@ -93,9 +95,17 @@ type FactsParams = {
   readonly given: SubmitUserMessageParams['facts'];
   readonly origin: UserOrigin | undefined;
   readonly text: string;
+  readonly ownText: string;
 };
 
-const factsOf = async ({ ctx, tree, given, origin, text }: FactsParams): Promise<UserFacts> => {
+const factsOf = async ({
+  ctx,
+  tree,
+  given,
+  origin,
+  text,
+  ownText,
+}: FactsParams): Promise<UserFacts> => {
   const entries = await treeArtifacts({ db: ctx.db, treeId: tree.id });
   const live = entries.filter(
     (entry) => entry.status === 'active' && entry.openReviseDelegationId === null,
@@ -113,7 +123,7 @@ const factsOf = async ({ ctx, tree, given, origin, text }: FactsParams): Promise
   const attached = given?.attachedArtifacts ?? [];
   const isBare = focus === null && attached.length === 0;
   const explicit = given?.explicitChange ?? null;
-  const isOwnerWords = origin === undefined || origin === 'operator';
+  const isOwnerWords = (origin === undefined || origin === 'operator') && ownText !== '';
   const waiting =
     isBare && explicit === null && isOwnerWords
       ? waitingPlanOf({
@@ -143,6 +153,7 @@ export const submitUserMessage = async ({
   deliveryId,
   origin,
   userText,
+  ownText,
 }: SubmitUserMessageParams): Promise<SubmitUserMessageOutcome> => {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const tree = await getAutoTree({ db: ctx.db, treeId });
@@ -180,11 +191,19 @@ export const submitUserMessage = async ({
             payload: {
               kind: 'user',
               text,
-              facts: await factsOf({ ctx, tree, given: facts, origin, text }),
+              facts: await factsOf({
+                ctx,
+                tree,
+                given: facts,
+                origin,
+                text,
+                ownText: ownText ?? ownWordsOf({ text: userText ?? text }),
+              }),
               ...(images.length > 0 && { images }),
               ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
               ...(origin !== undefined && { origin }),
               ...(userText !== undefined && { userText }),
+              ...(ownText !== undefined && { ownText }),
               ...(held !== null && held),
             },
             nowMs: ctx.now(),

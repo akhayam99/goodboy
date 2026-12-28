@@ -34,7 +34,8 @@ const startOf = async ({ sessionId, goal, ports }: Params): Promise<StartedLead>
   try {
     await ports.startLead({
       sessionId: createdId,
-      ask: `${goal}\n\n${CARRIED_INTRO}\n\n${notes}`,
+      ask: goal,
+      carried: `${CARRIED_INTRO}\n\n${notes}`,
       carry,
     });
   } catch (error) {

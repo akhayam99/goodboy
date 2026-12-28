@@ -14,6 +14,7 @@ export type AgentQueuedTurnInput = Readonly<{
   attachments: ReadonlyArray<QueuedAttachment>;
   override: TurnProviderOverride | undefined;
   sourceThreadId?: string;
+  ownText?: string;
 }>;
 
 export type AgentQueueHold = Readonly<{

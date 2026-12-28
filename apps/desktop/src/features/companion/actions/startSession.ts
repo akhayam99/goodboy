@@ -1,4 +1,5 @@
 import { DEFAULT_WORKFLOW_RULES, type ClaudePermissionMode, type SessionId } from '@goodboy/types';
+import { taskSourceOf } from '../../../store/runtime/outsideText/taskSourceOf';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import type { StartSessionAction } from '../contract/actions';
 import type { SessionAccess } from '../contract/vocabulary';
@@ -99,7 +100,17 @@ export const startSession = async ({
       projectId: project.id,
       shouldPickFolders: true,
       goal,
-      ...(resolved === null ? {} : { externalTasks: [resolved.externalTask] }),
+      ...(resolved === null
+        ? {}
+        : {
+            externalTasks: [resolved.externalTask],
+            outsideTexts: [
+              {
+                source: taskSourceOf({ identifier: resolved.externalTask.identifier }),
+                text: resolved.goal,
+              },
+            ],
+          }),
     });
     sessionId = session.id;
     await ports.launch({

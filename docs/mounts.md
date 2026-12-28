@@ -91,6 +91,7 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   ak/x"); a partial or fuzzy name never does. A plain word with no `/`, `-`,
   `_` or `.` counts only when quoted or backticked, and the base branch, `main`,
   `master`, `develop`, `development` and `trunk` are never adopted from text.
+  Only what the person wrote counts (`ownGoalOf`), never the text of a task.
   It applies to the first repository mount of a session and only when no
   explicit `existingBranch` seed is set; the seed wins. When the goal names
   several branches nothing is adopted: the new branch stays and the start

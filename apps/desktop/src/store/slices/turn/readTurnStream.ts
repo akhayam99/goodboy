@@ -1,4 +1,5 @@
 import { launchGuardRulesOf } from '@goodboy/core/auto';
+import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import {
   acpRunOf,
   customRunOf,
@@ -117,6 +118,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
     ? acpRunOf({ model: spawnModel })
     : null;
   const reach = await readReachSources({
+    sessionId,
     db: tauriDatabase,
     workspaceId: session.workspaceId,
     agentId: activeAgentId,
@@ -311,8 +313,8 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       ...(isAutoChild && { isAutoChild: true }),
       ...(roleTools !== null && { roleTools }),
       ...(canReachPullRequest({
-        goal: session.goal,
-        content: ctx.input.content,
+        goal: reach.goal,
+        content: ctx.input.ownText ?? ownWordsOf({ text: ctx.input.content }),
         guidance: reach.guidance,
         merging: reach.merging,
       }) && {

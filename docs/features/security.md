@@ -25,7 +25,7 @@ A copied folder whose own git settings run a program asks the same question. Goo
 
 Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests** saves each choice at once.
 
-**Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
+**Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. When you ask for a pull request in words, it opens at any level; the text of a linked task never counts as your ask. The level menu says, level by level, whether the Lead opens a pull request by itself.
 
 Merging is set separately:
 

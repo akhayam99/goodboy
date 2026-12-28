@@ -40,6 +40,7 @@ export const startWorkFromChat = async ({
     workspaceId,
     goal: prompt,
     title: brief.title,
+    outsideTexts: [{ source: 'the chat', text: `${prompt}\n${brief.title}`, isDraft: true }],
     ...(attachmentInputs.length > 0 && { attachmentInputs }),
     ...(primaryProjectId !== undefined && { projectId: primaryProjectId }),
     ...(additionalProjectIds.length > 0 && { additionalProjectIds }),

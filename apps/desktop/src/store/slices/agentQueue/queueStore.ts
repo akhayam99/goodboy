@@ -55,6 +55,7 @@ const toRecord = (turn: AgentQueuedTurn): AgentQueuedMessageRecord => ({
   holdReason: turn.hold?.reason ?? null,
   writtenTexts: turn.writtenTexts ?? 0,
   sourceThreadId: turn.sourceThreadId ?? null,
+  ownText: turn.ownText ?? null,
 });
 
 const persistQueue = createKeyedQueue();
@@ -166,6 +167,7 @@ const fromQueuedRecord = (record: AgentQueuedMessageRecord): AgentQueuedTurn => 
   ...(record.holdReason != null && { hold: { reason: record.holdReason } }),
   ...((record.writtenTexts ?? 0) > 0 && { writtenTexts: record.writtenTexts }),
   ...(record.sourceThreadId != null && { sourceThreadId: record.sourceThreadId }),
+  ...(record.ownText != null && { ownText: record.ownText }),
 });
 
 export const readPersistedQueues = async (

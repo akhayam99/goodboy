@@ -186,7 +186,7 @@ while it waits, and the phone answer says the message waits.
 - **A new run, on a new branch** first takes each held message without a picture off this
   branch through the withdraw port (which takes `branch_merged` rows like `stopped`
   ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens
-  the new task. A message that already went to the Lead is not carried. If a withdraw
+  the new task. The notes of the old run go beside the goal, not into your words. A message that already went to the Lead is not carried. If a withdraw
   fails, no Lead starts. If the new Lead fails to start, `putBack` sends each taken
   text to this Lead again, so it is held again, and the error says so ("Your messages
   are held on this branch again."), or says they were taken off and could not be put

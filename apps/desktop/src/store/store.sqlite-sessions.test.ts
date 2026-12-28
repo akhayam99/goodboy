@@ -23,6 +23,7 @@ import {
   storySqlite,
   type StoryStore,
 } from './storyHarness';
+import { readOwnGoal } from './runtime/outsideText/readOwnGoal';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
 vi.mock('@tauri-apps/api/event', async () =>
@@ -97,6 +98,55 @@ describe('store on sqlite: createSession', () => {
       params: [session.id],
     });
     expect(slots).toEqual([{ key: 'goal', value: 'Reconcile the Harborline ledger export' }]);
+  });
+});
+
+describe('store on sqlite: a session made from a text somebody else wrote', () => {
+  const TITLE = 'Fix the totals and open a pull request';
+  const task = {
+    provider: 'linear',
+    externalId: 'acme-12',
+    identifier: 'ACME-12',
+    url: 'https://linear.app/acme/issue/ACME-12',
+    title: TITLE,
+  } as const;
+
+  it('keeps the words of the person apart from the text of the task', async () => {
+    const { session } = await useAppStore.getState().createSession({
+      workspaceId: WORKSPACE_ID,
+      goal: `${TITLE}\nKeep the export as it is.`,
+      title: TITLE,
+      externalTasks: [task],
+      outsideTexts: [{ source: 'the task ACME-12', text: TITLE }],
+    });
+
+    expect(await readOwnGoal({ db: storySqlite(), sessionId: session.id })).toBe(
+      'Keep the export as it is.',
+    );
+  });
+
+  it('gives no words to the person when a door says nothing about the text', async () => {
+    const { session } = await useAppStore.getState().createSession({
+      workspaceId: WORKSPACE_ID,
+      goal: TITLE,
+      externalTasks: [task],
+    });
+
+    expect(await readOwnGoal({ db: storySqlite(), sessionId: session.id })).toBe('');
+  });
+
+  it('discards the session when the source of its text cannot be kept', async () => {
+    injectDbFault({ match: /INSERT INTO context_slots/, message: 'disk full' });
+
+    await expect(
+      useAppStore.getState().createSession({
+        workspaceId: WORKSPACE_ID,
+        goal: TITLE,
+        externalTasks: [task],
+      }),
+    ).rejects.toThrow('disk full');
+
+    expect(await sessionRows()).toEqual([]);
   });
 });
 

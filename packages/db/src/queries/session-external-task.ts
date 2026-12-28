@@ -108,6 +108,22 @@ export const listExternalTasksForWorkspace = async ({
   return rows.map((row) => toSessionExternalTask({ row }));
 };
 
+type HasTaskParams = {
+  readonly db: Database;
+  readonly sessionId: SessionId;
+};
+
+export const hasSessionExternalTask = async ({
+  db,
+  sessionId,
+}: HasTaskParams): Promise<boolean> => {
+  const rows = await db.select<{ readonly found: number }>(
+    'SELECT 1 AS found FROM session_external_tasks WHERE session_id = ? LIMIT 1',
+    [sessionId],
+  );
+  return rows.length > 0;
+};
+
 type DeleteParams = {
   readonly db: Database;
   readonly sessionId: SessionId;

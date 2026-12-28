@@ -46,9 +46,14 @@ When an agent asks to read several files in one folder, or asks for the same com
 **Draft a reply** follows what you asked in the panel, so "say no politely" is enough. **Start a session** takes the text of the mail with it, unless you turn that off.
 
 #### A new project asks before its setup runs
-<!-- gb area=workspace pr=0 -->
+<!-- gb area=sessions pr=0 -->
 
 In a project you just added, the setup of a new folder waits on the Branch page until you press **Run**. After that it runs by itself. Your current projects keep working as before.
+
+#### Your own words decide
+<!-- gb area=agents pr=0 -->
+
+Start from a task and add "then open a PR", and the Lead does it without asking again. The text of the task, a comment or a log describes the work, and only what you write asks for a pull request, a draft or a branch.
 
 ### Fixed
 

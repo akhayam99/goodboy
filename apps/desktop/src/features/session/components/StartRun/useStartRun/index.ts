@@ -403,6 +403,7 @@ export const useStartRun = ({
               sourceThreadIds: sources.threadIds,
               sourceMountId: sources.mountId,
               findings: sources.quote,
+              outsideTexts: sources.outsideTexts ?? [],
             }),
           }));
       onLaunched?.();

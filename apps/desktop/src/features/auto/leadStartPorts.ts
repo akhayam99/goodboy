@@ -33,6 +33,7 @@ export type LeadCarry = Readonly<{
 type StartParams = {
   readonly sessionId: SessionId;
   readonly ask: string;
+  readonly carried: string;
   readonly carry: LeadCarry;
 };
 

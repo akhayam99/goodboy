@@ -176,8 +176,8 @@ Merging is the workspace's own row, never a level row.
 
 The pull request row is decided by one function, `pullRequestRowOf`
 (`packages/core/src/auto/pullRequestReach.ts`), through `leadPermissionsOf`:
-allow when the goal, the run guidance or the user's
-chat asks for a pull request in words (`readIsPullRequestAsked`, the same words
+allow when the person's own words in the goal, the run guidance or the user's
+chat ask for a pull request in words (`readIsPullRequestAsked`, the same words
 as `canReachPullRequest`), then allow when the run's level is at or above the
 workspace threshold (`reach.pullRequest`, a JSON level 1 to 5 or `"never"`,
 default 3, `readPullRequestFrom`), otherwise ask. A failed read of the setting
@@ -190,6 +190,8 @@ asks and the level menu all read this one function; no second computation.
 
 The chat counts through `readOperatorTexts`: the user's own messages in the
 Lead outbox (origin `operator` or none, never an agent's or a permission note),
+without the text of a task, a comment or a log they carry
+([untrusted-text.md](../architecture/untrusted-text.md) → Whose words they are),
 the last five of them, and only those newer than the latest scribe whose record
 is `opened`. The latest sentence that asks for or refuses a pull request decides
 (`pullRequestRequestTextOf`): a sentence that only mentions one decides nothing,

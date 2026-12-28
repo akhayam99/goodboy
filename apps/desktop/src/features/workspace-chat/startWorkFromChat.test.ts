@@ -113,6 +113,13 @@ describe('turn a chat into work', () => {
       projectId: PROJECT_ID,
       title: 'Send notify-relay messages once on a failure',
       goal,
+      outsideTexts: [
+        {
+          source: 'the chat',
+          text: `${goal}\nSend notify-relay messages once on a failure`,
+          isDraft: true,
+        },
+      ],
     });
   });
 

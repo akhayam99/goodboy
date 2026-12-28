@@ -22,6 +22,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../storyHarness';
+import { readOwnGoal } from '../../runtime/outsideText/readOwnGoal';
 import { applyGoalFromWork } from './applyGoalFromWork';
 
 let store: StoryStore;
@@ -71,6 +72,16 @@ describe('title and goal writes with real SQLite', () => {
     expect(store.getState().sessions.find((candidate) => candidate.id === other.id)?.goal).toBe(
       other.goal,
     );
+  });
+  it('takes the goal out of my words, and Undo gives them back', async () => {
+    const own = () => readOwnGoal({ db: storySqlite(), sessionId: session.id });
+    expect(await own()).toBe('Fix credits');
+
+    await applyGoalFromWork(next);
+    expect(await own()).toBe('');
+
+    await store.getState().undoLastOperation({});
+    expect(await own()).toBe('Fix credits');
   });
   it('keeps later edits when Undo would overwrite them', async () => {
     await applyGoalFromWork(next);

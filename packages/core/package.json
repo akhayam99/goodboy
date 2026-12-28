@@ -168,6 +168,18 @@
     "./workflows": {
       "types": "./src/workflows/index.ts",
       "default": "./src/workflows/index.ts"
+    },
+    "./ownWordsOf": {
+      "types": "./src/ownWordsOf.ts",
+      "default": "./src/ownWordsOf.ts"
+    },
+    "./quotedWordsOf": {
+      "types": "./src/quotedWordsOf.ts",
+      "default": "./src/quotedWordsOf.ts"
+    },
+    "./framedPartsOf": {
+      "types": "./src/framedPartsOf.ts",
+      "default": "./src/framedPartsOf.ts"
     }
   },
   "scripts": {
