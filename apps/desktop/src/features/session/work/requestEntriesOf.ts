@@ -7,6 +7,7 @@ import { groupedBy } from './groupedBy';
 import { leadAnswersOf, type LeadAnswer } from './leadAnswersOf';
 import { laterAttemptsOf } from './laterAttemptsOf';
 import { isMovingRow } from './isMovingRow';
+import { ownWordsOf } from './ownWordsOf';
 import { rowConditionOf } from './rowConditionOf';
 import { workAgentsOf } from './workAgentsOf';
 import { workResultsOf, type KnownRequest } from './workResultsOf';
@@ -142,7 +143,9 @@ export const requestEntriesOf = ({
       key: `request:${index}`,
       index,
       atMs: message === null ? view.tree.createdAt : message.createdAt,
-      request: plainTextOf({ text: author === null ? null : author.words }),
+      request: plainTextOf({
+        text: author === null ? null : ownWordsOf({ text: author.words }),
+      }),
       addedText: author === null ? null : author.added,
       isByAssistant: author?.isAssistant === true,
       answer: said.answer,

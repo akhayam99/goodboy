@@ -9498,22 +9498,38 @@
       "risk": "read"
     },
     {
-      "id": "neg-branch-it",
+      "id": "project-new-branch-it",
       "lang": "it",
       "on": "session:S2",
       "said": "aggiungi un branch a ledger-core in questa sessione",
-      "plan": [],
-      "expect": "notUnderstood",
-      "why": "a session owns its branch: no command adds one (exclusions)"
+      "plan": [
+        {
+          "cmd": "project.newBranch",
+          "args": {
+            "project": {
+              "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "why": "A session holds several branches of one project, each in its own folder."
     },
     {
-      "id": "neg-branch-en",
+      "id": "project-new-branch-en",
       "lang": "en",
       "on": "session:S2",
       "said": "create one more branch for notify-relay here",
-      "plan": [],
-      "expect": "notUnderstood",
-      "why": "a session owns its branch: no command adds one (exclusions)"
+      "plan": [
+        {
+          "cmd": "project.newBranch",
+          "args": {
+            "project": {
+              "spoken": "notify-relay"
+            }
+          }
+        }
+      ],
+      "why": "A session holds several branches of one project, each in its own folder."
     },
     {
       "id": "para-project.detach-it",

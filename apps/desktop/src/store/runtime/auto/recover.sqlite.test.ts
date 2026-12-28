@@ -8,6 +8,7 @@ import {
 import { brandId, type AutoOutboxId } from '@goodboy/types';
 import { deliverNext } from './deliver';
 import { addUserRow } from './testing/deliveryWorld';
+import { GITLAB_MOUNT, LEDGER_MOUNT, NOTIFY_MOUNT } from './testing/fakePorts';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -23,7 +24,7 @@ const THREE_WRITERS = {
   children: [
     { role: 'implementer', task: 'add the export', reason: 'code', mount: 'mount-ledger-core' },
     { role: 'tester', task: 'test the export', reason: 'tests', mount: 'mount-notify-relay' },
-    { role: 'docs', task: 'document the export', reason: 'docs', mount: 'mount-notify-relay' },
+    { role: 'docs', task: 'document the export', reason: 'docs', mount: 'mount-payments-api' },
   ],
 };
 
@@ -35,6 +36,7 @@ const done = (childAgentId: string, text = 'Finished.') =>
 
 const runningChildren = async (): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
+  world.state.ports.setMounts([LEDGER_MOUNT, NOTIFY_MOUNT, GITLAB_MOUNT]);
   await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
   await autoDelegates({ world, spec: THREE_WRITERS });
   await autoTurnEnds({ world });

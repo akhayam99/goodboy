@@ -18,6 +18,7 @@ export type AgentLive = Readonly<{
   phrase: string | null;
   helperCount: number;
   hiddenTabId: string | null;
+  isFolderHeld: boolean;
 }>;
 
 export const useAgentLive = ({
@@ -56,10 +57,14 @@ export const useAgentLive = ({
         ).length
       : 0,
   );
+  const isFolderHeld = useAppStore(
+    (state) => isRunning && state.agentWriterWait[agentId] !== undefined,
+  );
   const shown = act === null ? phrase : actTextOf({ act });
   return {
     phrase: hasOwnWords && shown === THINKING_PHRASE ? null : shown,
     helperCount,
     hiddenTabId,
+    isFolderHeld,
   };
 };

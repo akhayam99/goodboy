@@ -323,6 +323,27 @@ fact line carries the exact command and says it was denied (a `noted` row,
 lost. A real grant of a covered command or an outside read comes later. The level
 does not change this check.
 
+No ask waits for a yes that can't work. When a child's turn ends, `refuseHopelessAsks`
+closes at once every ask that `hopelessAskFactOf`
+(`packages/core/src/auto/hopelessAskFactOf.ts`) knows no yes can serve: a command its
+job denies, a command outside the grants of a job that only has grants, or a file change
+of a job that changes no file. A chained command is read part by part, and the fact line
+names the part that stopped it. A `query mount fork`, `switch` or `attach` sends the Lead
+to its own mount block. The line reaches the Lead in the wake of that child. It only ever
+refuses, so a push, a merge, a delete and a path outside the mounts are as strict as before.
+
+An ask closes when its agent is done, replaced or let go by the Lead
+(`isAutoReturnDecided`). A no to a closed ask passes in silence; a yes says that the
+request is already closed.
+Once the closed ask is saved and the turn has settled, `refreshClosedAsks` reads the
+agent again here and in the other windows, so it stops showing as waiting for a permission.
+
+Reads of one folder by one agent, and the very same command asked twice, are one card with
+one answer (`sameAskKeyOf`). The card lists every file. A key or an `.env` file, a command
+that differs and a request kept only in part stay on their own. A saved rule also answers
+the open asks of that agent that it covers, never a chained command (`answerCoveredAsks`).
+The app's own `query` tool can't be forbidden from a card, because every agent reads through it.
+
 ### A remote branch delete
 
 A Git agent that writes `<<branch-delete>>` raises a `branch_delete` grant (m263) bound to its attempt, with the branch as

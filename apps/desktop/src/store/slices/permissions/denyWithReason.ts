@@ -88,7 +88,7 @@ export const denyWithReason = (get: GetFn) => {
         resolvedAsks: NO_RESOLVED_ASKS,
         onStarted: answer,
         ...(files.length > 0 && { attachments: files }),
-        ...permissionRowOf({ held, reason: trimmed }),
+        ...permissionRowOf({ held, reason: trimmed, isNo: true }),
         ...(held.length > 0 && {
           permissionOnceAllows: heldOnceAllowsOf({ state: get(), sessionId, agentId, held }),
         }),

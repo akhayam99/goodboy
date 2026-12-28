@@ -17,6 +17,10 @@
       "types": "./src/auto/index.ts",
       "default": "./src/auto/index.ts"
     },
+    "./auto/hopeless-ask": {
+      "types": "./src/auto/hopelessAskFactOf.ts",
+      "default": "./src/auto/hopelessAskFactOf.ts"
+    },
     "./auto/user-acts": {
       "types": "./src/auto/userActsLine.ts",
       "default": "./src/auto/userActsLine.ts"

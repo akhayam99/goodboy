@@ -1,6 +1,7 @@
 import { permissionRowOf } from './permissionRowOf';
 import type { AgentId, PermissionRulePattern, ProviderRunId, SessionId } from '@goodboy/types';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
+import { answerCoveredAsks } from './answerCoveredAsks';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { denialNoticeOf } from './denialNoticeOf';
 import { heldDenialFiles } from './heldDenialFiles';
@@ -40,6 +41,7 @@ export const neverAllowTool = ({ get }: Deps) => {
       scope: 'deny',
       pattern,
     });
+    answerCoveredAsks({ get, sessionId, agentId, toolUseId, pattern, scope: 'deny' });
     const { isWaiting, held } = askBatchAfterAnswer({
       transcripts: get().transcripts,
       agentId,
@@ -61,7 +63,7 @@ export const neverAllowTool = ({ get }: Deps) => {
         permissionOnceAllows: heldOnceAllowsOf({ state: get(), sessionId, agentId, held }),
         resolvedAsks: NO_RESOLVED_ASKS,
         ...(files.length > 0 && { attachments: files }),
-        ...permissionRowOf({ held }),
+        ...permissionRowOf({ held, isNo: true }),
       }),
     });
     heldDenialFiles.forget({ held });

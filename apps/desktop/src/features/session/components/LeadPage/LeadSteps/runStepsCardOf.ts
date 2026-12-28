@@ -21,6 +21,7 @@ const MAX_NOTES = 3;
 const LOOKS = {
   needsYou: { word: NAMES.needsYou, tone: 'warning', rank: 0 },
   failed: { word: NAMES.failed, tone: 'danger', rank: 0 },
+  notFinished: { word: NAMES.notFinished, tone: 'warning', rank: 0 },
   stopped: { word: NAMES.stopped, tone: null, rank: 0 },
   leadHandling: { word: autoChildWordOf({ state: 'leadHandling' }), tone: null, rank: 0 },
   running: { word: NAMES.running, tone: null, rank: 1 },

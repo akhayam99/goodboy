@@ -65,13 +65,14 @@ export const deliveryPartsOf = async ({
     : await finishedMountsOf({ ports: ctx.ports, sessionId: tree.sessionId, mounts });
   const finishedIds = finished.map((entry) => entry.mountId);
   const acts = await userActsOf({ db: ctx.db, tree, mounts, untilMs: nowMs });
-  const divergedLine = (await ctx.ports.readDivergedLine?.({ mounts })) ?? '';
+  const branchLines =
+    (await ctx.ports.readBranchLines?.({ sessionId: tree.sessionId, mounts })) ?? '';
   return buildDeliveryMessage({
     db: ctx.db,
     tree,
     rows,
     mounts,
-    divergedLine,
+    branchLines,
     pullRequests: known.flat(),
     finishedIds,
     userActsLine: userActsLineOf({ acts, isWaived, scope: actsScopeOf({ mounts, finishedIds }) }),

@@ -6,7 +6,9 @@ import { createWorktree, listBranchNames } from '../../../features/worktree/work
 import { announceWorktreesChanged } from '../storage/announceWorktreesChanged';
 import { rememberWorktreeRoot } from '../storage/rememberWorktreeRoot';
 import { mountBranchOrigin } from './mountBranchOrigin';
+import { mountReadiness } from './prepareNewWorktree/mountReadiness';
 import { prepareNewWorktree } from './prepareNewWorktree';
+import { runMountSetup } from './prepareNewWorktree/runMountSetup';
 import { allocateMountDirName } from './allocateMountDirName';
 import { branchInUseError, mountError, worktreeErrorKind } from './mountErrors';
 import { withMountLock, withRepositoryAndMountLock } from './mountLocks';
@@ -128,7 +130,9 @@ export const forkMount = (set: SetFn, get: GetFn) => {
                       : {}),
                     ...(input.taskTitle !== undefined ? { taskTitle: input.taskTitle } : {}),
                   })
-                : resolveRequestedBranchName({ get, session, project, requested });
+                : input.isNameExact === true
+                  ? requested
+                  : resolveRequestedBranchName({ get, session, project, requested });
             const branchName = adopt && requested !== '' ? requested : newBranchName;
             if (!adopt && requested !== '' && taken.includes(branchName)) {
               await failMountOperation({ operation, errorCode: 'branch-taken' });
@@ -251,14 +255,28 @@ export const forkMount = (set: SetFn, get: GetFn) => {
                 worktreePath: created.worktreePath,
               },
             });
-            void prepareNewWorktree({
+            const isReadyForAgent = input.isReadyForAgent === true;
+            const preparing = prepareNewWorktree({
               saveSetting: get().saveSetting,
               reportError: get().reportError,
               sessionId,
               mountId,
               project,
               created,
+              ...(isReadyForAgent && { runSetup: runMountSetup({ get, sessionId, mountId }) }),
             });
+            if (isReadyForAgent) {
+              mountReadiness.track({
+                mountId,
+                ready: preparing.then((fact) => {
+                  if (fact !== null) {
+                    set((state) => ({
+                      mountSetupFacts: { ...state.mountSetupFacts, [mountId]: fact },
+                    }));
+                  }
+                }),
+              });
+            }
             const nextViews = await loadMountViews({ get, sessionId });
             applyMountViews({ set, sessionId, views: nextViews });
             await announceWorktreesChanged({ get, repoRoots: [project.rootPath] });

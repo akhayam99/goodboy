@@ -21,6 +21,7 @@ const REASON_TEXT: ReadonlyMap<string, string> = new Map([
   ['no_shell', "It reported it couldn't run the commands of the task."],
   ['command_denied', "A command it ran was denied by this run's permissions."],
   ['needs_writer', 'It needs files changed, and it only reads.'],
+  ['needs_branch', 'It needs a branch of its own.'],
   ['needs_role', 'It needs another kind of agent for part of the work.'],
   ['needs_decision', 'It needs the Lead to choose before it goes on.'],
   ['needs_user', 'It needs something only you can give.'],

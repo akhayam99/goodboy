@@ -1,8 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertProject, insertWorkspace, setProjectValue } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
-import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import { withMountLock } from './slices/project-mounts/mountLocks';
+import { mountReadiness } from './slices/project-mounts/prepareNewWorktree/mountReadiness';
+import { forkAutoBranch } from './runtime/auto/mount/forkAutoBranch';
 import { mountAutoProject } from './runtime/auto/mount/mountAutoProject';
 import { mountAutoTaskFolders } from './runtime/auto/mountAutoTaskFolders';
 import type { MountProjectParams } from './runtime/auto/ports';
@@ -76,9 +78,12 @@ const portal = projectNamed('acme-portal');
 const otherRelay = projectNamed('notify-relay', elsewhere.id);
 
 let useAppStore: StoryStore;
+let branchNames: ReadonlyArray<string> = [];
 
 beforeAll(async () => {
   useAppStore = await importStore();
+  const { listBranchNames } = await import('../features/worktree/worktree');
+  vi.mocked(listBranchNames).mockImplementation(async () => branchNames);
 }, STORE_IMPORT_TIMEOUT_MS);
 
 const mountedProjects = async (sessionId: SessionId) =>
@@ -132,6 +137,7 @@ beforeEach(async () => {
     gh_run: { stdout: '', stderr: 'no git remotes found', exitCode: 1 },
   });
   storySpies.scratchDirPrepare.mockResolvedValue('/tmp/goodboy-root/scratch/harborline');
+  branchNames = [];
   storySpies.createWorktree.mockReset();
   storySpies.createWorktree.mockImplementation(async (args: unknown) => {
     const repoPath = Reflect.get(Object(args), 'repoPath');
@@ -210,21 +216,59 @@ describe('mountAutoProject on the real store', () => {
     expect(await mountedProjects(sessionId)).toEqual([]);
   });
 
-  it('says the project is on another branch instead of claiming the named one', async () => {
+  it('opens a second branch of a project in a folder beside the first', async () => {
     const sessionId = await bootSession();
     await call({ sessionId, name: 'ledger-core', mode: 'mount', branch: 'ak/old-branch' });
 
     const outcome = await call({ sessionId, name: 'ledger-core', mode: 'mount' });
 
-    expect(outcome).toEqual({
-      kind: 'elsewhere',
-      name: 'ledger-core',
-      branch: 'ak/old-branch',
-      requested: BRANCH,
-    });
-    expect(await mountedProjects(sessionId)).toEqual([
-      { projectId: ledger.id, branch: 'ak/old-branch' },
+    expect(outcome).toEqual({ kind: 'mounted', name: 'ledger-core', branch: BRANCH });
+    expect((await mountedProjects(sessionId)).map((mount) => mount.branch).sort()).toEqual([
+      BRANCH,
+      'ak/old-branch',
     ]);
+  });
+
+  it('asks before a second branch when the level asks for each folder', async () => {
+    const sessionId = await bootSession();
+    await call({ sessionId, name: 'ledger-core', mode: 'mount', branch: 'ak/old-branch' });
+
+    expect(await call({ sessionId, name: 'ledger-core', mode: 'ask' })).toEqual({
+      kind: 'ask',
+      name: 'ledger-core',
+    });
+    expect(await mountedProjects(sessionId)).toHaveLength(1);
+  });
+
+  it('opens a branch that exists already on its own commits', async () => {
+    const sessionId = await bootSession();
+    await call({ sessionId, name: 'ledger-core', mode: 'mount', branch: 'ak/old-branch' });
+    branchNames = ['main', 'ak/old-branch', 'fix/late-fees'];
+
+    const outcome = await call({
+      sessionId,
+      name: 'ledger-core',
+      mode: 'mount',
+      branch: 'fix/late-fees',
+    });
+
+    expect(outcome).toEqual({ kind: 'mounted', name: 'ledger-core', branch: 'fix/late-fees' });
+    expect(storySpies.createWorktree).toHaveBeenLastCalledWith(
+      expect.objectContaining({ existingBranch: 'fix/late-fees' }),
+    );
+  });
+
+  it('says which folder holds a branch that git cannot open twice', async () => {
+    const sessionId = await bootSession();
+    await call({ sessionId, name: 'ledger-core', mode: 'mount', branch: 'ak/old-branch' });
+    storySpies.createWorktree.mockRejectedValueOnce(
+      Object.assign(new Error('already checked out at /work/other'), { kind: 'branch_in_use' }),
+    );
+
+    const outcome = await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+
+    expect(outcome).toMatchObject({ kind: 'held', branch: BRANCH });
+    expect(await mountedProjects(sessionId)).toHaveLength(1);
   });
 
   it('picks the project of the session workspace when another workspace holds the same name', async () => {
@@ -257,26 +301,7 @@ describe('mountAutoProject on the real store', () => {
     expect(forked.branch).not.toBe('ak/branch-a');
   });
 
-  it('still says elsewhere when no mount of the project is on the requested branch', async () => {
-    const sessionId = await bootSession();
-    await call({ sessionId, name: 'ledger-core', mode: 'mount', branch: 'ak/branch-a' });
-    await useAppStore.getState().forkMount({
-      sessionId,
-      projectId: ledger.id,
-      branch: 'ak/branch-b',
-    });
-
-    const outcome = await call({
-      sessionId,
-      name: 'ledger-core',
-      mode: 'mount',
-      branch: 'ak/branch-c',
-    });
-
-    expect(outcome).toMatchObject({ kind: 'elsewhere', requested: 'ak/branch-c' });
-  });
-
-  it('says elsewhere when the request finishes on another branch, and keeps the session read by id', async () => {
+  it('opens the named branch too when the request finishes on another one, in the same session', async () => {
     const sessionId = await bootSession();
     const realEnsure = useAppStore.getState().ensureProjectMounted;
     const otherSession = await bootSession();
@@ -290,14 +315,10 @@ describe('mountAutoProject on the real store', () => {
 
     const outcome = await call({ sessionId, name: 'ledger-core', mode: 'mount' });
 
-    expect(outcome).toEqual({
-      kind: 'elsewhere',
-      name: 'ledger-core',
-      branch: 'ak/late-branch',
-      requested: BRANCH,
-    });
-    expect(await mountedProjects(sessionId)).toEqual([
-      { projectId: ledger.id, branch: 'ak/late-branch' },
+    expect(outcome).toEqual({ kind: 'mounted', name: 'ledger-core', branch: BRANCH });
+    expect((await mountedProjects(sessionId)).map((mount) => mount.branch).sort()).toEqual([
+      BRANCH,
+      'ak/late-branch',
     ]);
     expect(await mountedProjects(otherSession)).toEqual([]);
   });
@@ -403,6 +424,59 @@ describe('mountAutoProject on the real store', () => {
 
       expect(added.mounted).toEqual(['ledger-core']);
       expect(run).toHaveBeenCalledWith(expect.objectContaining({ sessionId, command: SETUP }));
+    });
+
+    it('gives a writer its own folder at once, and the setup is waited for apart', async () => {
+      const sessionId = await bootSession();
+      await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+      const run = await stubSetup(1, 'ERR_PNPM_OUTDATED_LOCKFILE');
+      const fork = (branch: string) =>
+        forkAutoBranch({
+          get: useAppStore.getState,
+          params: { sessionId, projectId: ledger.id, branch },
+        });
+
+      const [first, second] = [await fork('export-totals'), await fork('retry-cap')];
+      if (first?.kind !== 'forked' || second?.kind !== 'forked') {
+        throw new Error('two new folders were expected');
+      }
+      const mountId = brandId<MountId>({ value: first.mountId });
+      await mountReadiness.wait({ mountId });
+      await mountReadiness.wait({ mountId: brandId<MountId>({ value: second.mountId }) });
+
+      expect(run).toHaveBeenCalledTimes(2);
+      expect(mountReadiness.pendingIds()).toEqual([]);
+      expect(useAppStore.getState().mountSetupFacts[first.mountId]).toContain(SETUP);
+      const branches = (await mountedProjects(sessionId)).map((mount) => mount.branch);
+      expect(branches).toHaveLength(3);
+      expect(branches).toContain(BRANCH);
+      for (const name of ['export-totals', 'retry-cap']) {
+        expect(branches.filter((branch) => branch.endsWith(`/${name}`))).toHaveLength(1);
+      }
+      expect(await fork('export-totals')).toEqual({ ...first, isExisting: true });
+      expect(await mountedProjects(sessionId)).toHaveLength(3);
+    });
+
+    it('says that a branch is taken instead of using it, and can be asked again', async () => {
+      const sessionId = await bootSession();
+      await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+      storySpies.createWorktree.mockRejectedValueOnce(
+        Object.assign(new Error('the branch is checked out elsewhere'), { kind: 'branch_in_use' }),
+      );
+
+      const outcome = await forkAutoBranch({
+        get: useAppStore.getState,
+        params: { sessionId, projectId: ledger.id, branch: 'retry-cap' },
+      });
+
+      expect(outcome).toMatchObject({ kind: 'held' });
+      expect(await mountedProjects(sessionId)).toHaveLength(1);
+      const again = await forkAutoBranch({
+        get: useAppStore.getState,
+        params: { sessionId, projectId: ledger.id, branch: 'retry-cap' },
+      });
+      expect(again.kind).toBe('forked');
+      expect(await mountedProjects(sessionId)).toHaveLength(2);
     });
 
     it('runs nothing for a mount the person opens by hand', async () => {

@@ -238,6 +238,14 @@ describe('buildAutoSystemPrompt', () => {
     expect(AUTO_DELEGATE_EXAMPLE).toContain('"area":');
   });
 
+  it('says that writers of one folder take turns, and how to give each its own', () => {
+    const prompt = buildAutoSystemPrompt({});
+
+    expect(prompt).toContain('Writers in one folder take turns');
+    expect(prompt).toContain('`"branch":"<new name>"`');
+    expect(prompt).toContain('or the user writes');
+  });
+
   it('hands a report or the approved plan over by reference, never retyped', () => {
     const prompt = buildAutoSystemPrompt({});
 

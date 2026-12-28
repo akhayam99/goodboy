@@ -144,7 +144,7 @@ describe('a child ask that nobody answers when the run moves on', () => {
       input: { command: 'pnpm db:migrate' },
     });
 
-    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'scout' });
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'implementer' });
 
     expect(decisionOf({ toolUseId: 'toolu-migrate' })).toMatchObject({
       decision: 'deny',
@@ -175,6 +175,75 @@ describe('a child ask that nobody answers when the run moves on', () => {
       'grants cover it, so it was not run',
     );
     expect(decisionOf({ toolUseId: 'toolu-git-c' })?.decision).toBe('deny');
+  });
+
+  it('refuses at once only what no yes can reach, and leaves the rest open', () => {
+    askOf({
+      toolUseId: 'toolu-fork',
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query mount fork --mount m-1 --branch ak/retry' },
+    });
+    askOf({
+      toolUseId: 'toolu-picture',
+      toolName: 'Read',
+      input: { file_path: '/work/pictures/before.png' },
+    });
+
+    const denied = portsOf().retireAsks({
+      sessionId: SESSION,
+      agentId: SCOUT,
+      job: 'git',
+      isHopelessOnly: true,
+    });
+
+    expect(denied.map((ask) => ask.toolUseId)).toEqual(['toolu-fork']);
+    expect(denied[0]?.fact).toContain('Send a mount block');
+    expect(
+      askBatchOf({ events: useAppStore.getState().transcripts[SCOUT] ?? [] }).open.map(
+        (ask) => ask.toolUseId,
+      ),
+    ).toEqual(['toolu-picture']);
+  });
+
+  it('stops saying the agent needs a permission once its last ask is closed', async () => {
+    askOf({
+      toolUseId: 'toolu-fork-2',
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query mount fork --mount m-1 --branch ak/retry' },
+    });
+    useAppStore.setState({
+      agentTurnState: { [SCOUT]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
+    });
+
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'git', isHopelessOnly: true });
+
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().agentTurnState[SCOUT]?.kind).not.toBe('blocked'),
+    );
+  });
+
+  it('keeps an agent waiting while one of its asks is still open', async () => {
+    askOf({
+      toolUseId: 'toolu-fork-3',
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query mount fork --mount m-1 --branch ak/retry' },
+    });
+    askOf({
+      toolUseId: 'toolu-picture-2',
+      toolName: 'Read',
+      input: { file_path: '/work/pictures/after.png' },
+    });
+    const refresh = vi.spyOn(useAppStore.getState(), 'refreshAgentAsks');
+    useAppStore.setState({
+      refreshAgentAsks: refresh,
+      agentTurnState: { [SCOUT]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
+    });
+
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'git', isHopelessOnly: true });
+
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    await refresh.mock.results[0]?.value;
+    expect(useAppStore.getState().agentTurnState[SCOUT]?.kind).toBe('blocked');
   });
 
   it('denies a force push of an implementer with the exact command, never silently', () => {

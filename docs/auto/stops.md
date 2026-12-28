@@ -156,6 +156,16 @@ at once, because each holds memory on the machine.
   admitted at once and waits in `accepted` for a slot. Stop settles the waiting
   children too.
 
+### One folder, one writer
+
+Two agents that write files (`isConfinedWriterRole`) and share a worktree path never
+run at once. `queuedStartableOf` holds the later one in `accepted`, with no slot
+and no clock, until no attempt in that folder is live; its folder is read again when
+it starts. Its row names who holds the folder (`folderWaitTextOf`), it never reads
+**Never started** meanwhile (`folderWaitOf`), and the digest of the Lead names the
+same agent (`folderHolderOf`). A folder held by another conversation is met later,
+by the turn itself (`acquireTurnWriteSet`): the row then says it waits for its folder.
+
 Helpers of a paused parent have their own count
 ([returns.md](returns.md#running-helpers)).
 

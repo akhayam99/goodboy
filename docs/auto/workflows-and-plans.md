@@ -88,6 +88,8 @@ step that needs you, one that came back blocked included, is amber, a failed one
 - It is text, never a button. Hover, keyboard focus or a tap opens a `FactCard`
   (`runStepsCardOf`) with the steps and their states: six at most, first the ones
   that need you or failed, then the ones at work, and a count of the rest.
+- A step whose writer went back with a part it could not do reads **Not finished** and is
+  not counted as done until a later agent finishes it (`traceIsOwedOf`).
 - A dropped step leaves the count, and its reason closes the card.
 - A plan with one step has no group in the chat and nothing in the head.
 - The head is as tall with a plan as without one. Under 512px the word **Plan** goes

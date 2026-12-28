@@ -5,6 +5,7 @@ import { delegateChildListOf } from './delegateChildListOf';
 import { delegateChildKeysOf } from './delegateChildKeysOf';
 import { repairedJsonOf } from './repairedJsonOf';
 import { AUTO_FACTS_MOUNTS_MAX } from './limits';
+import { isNamedBranch } from './mountSpec';
 import { parseDelegatePublish, type DelegatePublish } from './publish';
 import type { AutoRefusalCode } from './refusals';
 import {
@@ -52,6 +53,7 @@ export type DelegateChildSpec = Readonly<{
   artifactIds: ReadonlyArray<string>;
   attachmentNames?: ReadonlyArray<string>;
   mount: string | null;
+  branch?: string;
   revises: DelegateRevise | null;
   changeFrom: ReadonlyArray<string>;
   publish: DelegatePublish | null;
@@ -311,6 +313,21 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
   };
 };
 
+type BranchParams = {
+  readonly value: unknown;
+};
+
+type BranchOutcome =
+  Readonly<{ kind: 'ok'; branch: string | null }> | Readonly<{ kind: 'invalid' }>;
+
+const branchOf = ({ value }: BranchParams): BranchOutcome => {
+  if (value === undefined || value === null || value === '') {
+    return { kind: 'ok', branch: null };
+  }
+  const branch = typeof value === 'string' ? value.trim() : '';
+  return isNamedBranch({ branch }) ? { kind: 'ok', branch } : { kind: 'invalid' };
+};
+
 const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
   if (!isRecord(raw)) {
     return refuse({ slot, code: 'spec_invalid', message: `child ${slot + 1} is not an object` });
@@ -323,7 +340,23 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       message: `child ${slot + 1}: write it as ${DELEGATE_REVISES_SHAPE}, with the artifact id and the version from the artifacts list`,
     });
   }
+  const asked = branchOf({ value: raw['branch'] });
+  if (asked.kind === 'invalid') {
+    return refuse({
+      slot,
+      code: 'spec_invalid',
+      message: `child ${slot + 1}: "branch" must be a valid git branch name`,
+    });
+  }
+  const { branch } = asked;
   const retryOf = clippedTextOf({ value: raw['retryOf'], max: DELEGATE_FIELD_CHARS });
+  if (retryOf !== null && revises === null && branch !== null) {
+    return refuse({
+      slot,
+      code: 'spec_invalid',
+      message: `child ${slot + 1}: a continued agent keeps its folder and its branch. For work on ${branch} send a new child with "replaces":"${retryOf}" and "branch":"${branch}"`,
+    });
+  }
   if (retryOf !== null && revises === null) {
     return retryChild({ raw, slot, retryOf });
   }
@@ -394,6 +427,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       artifactIds: listOf({ value: raw['artifacts'] }),
       ...attachmentNamesOf({ value: raw['attachments'] }),
       mount: clippedTextOf({ value: raw['area'] ?? raw['mount'], max: DELEGATE_FIELD_CHARS }),
+      ...(branch !== null && revises === null && { branch }),
       revises,
       changeFrom: listOf({ value: raw['changeFrom'] }),
       publish,
@@ -481,6 +515,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.isUserAsked ? [['userAsked', true]] : []),
         ...(child.step === null ? [] : [['step', child.step]]),
         ...(child.browser === undefined ? [] : [['browser', child.browser]]),
+        ...(child.branch === undefined ? [] : [['branch', child.branch]]),
       ]),
     ),
   );

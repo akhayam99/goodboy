@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { AgentId, OpenQuestion, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../index';
 import { autoTreeOfAgent } from '../../../features/auto/autoTreeOfAgent';
+import { firstOfSameAsks } from '../../../features/permissions/firstOfSameAsks';
 import {
   openPermissionAsksOf,
   type OpenPermissionAsk,
@@ -66,9 +67,12 @@ export const useConversationAsks = ({ sessionId, agentId }: Params): Conversatio
     () =>
       askerIds
         .flatMap((id, index) =>
-          openPermissionAsksOf({ events: transcripts[index] ?? [], turnState: turns[index] }).map(
-            (item) => ({ agentId: id, item }),
-          ),
+          firstOfSameAsks({
+            asks: openPermissionAsksOf({
+              events: transcripts[index] ?? [],
+              turnState: turns[index],
+            }),
+          }).map((item) => ({ agentId: id, item })),
         )
         .sort((first, second) => first.item.at.localeCompare(second.item.at)),
     [askerIds, transcripts, turns],

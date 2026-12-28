@@ -34,6 +34,7 @@ import type {
   LeadEditFile,
   MessageAttachment,
   PrMergeMethod,
+  ProjectId,
   ProviderId,
   SessionId,
   WorkflowModelPick,
@@ -114,7 +115,8 @@ type LoadMountsParams = Readonly<{
   sessionId: SessionId;
 }>;
 
-type ReadDivergedLineParams = Readonly<{
+type ReadBranchLinesParams = Readonly<{
+  sessionId: SessionId;
   mounts: ReadonlyArray<PickableMount>;
 }>;
 
@@ -450,11 +452,27 @@ export type MountProjectParams = Readonly<{
 
 export type MountProjectOutcome =
   | Readonly<{ kind: 'mounted'; name: string; branch: string }>
-  | Readonly<{ kind: 'elsewhere'; name: string; branch: string; requested: string }>
+  | Readonly<{ kind: 'held'; name: string; branch: string; error: string }>
   | Readonly<{ kind: 'ask'; name: string }>
   | Readonly<{ kind: 'failed'; name: string; error: string }>
   | Readonly<{ kind: 'unknown' }>
   | Readonly<{ kind: 'ambiguous' }>;
+
+export type ForkBranchParams = Readonly<{
+  sessionId: SessionId;
+  projectId: ProjectId;
+  branch: string;
+  isNameExact?: boolean;
+}>;
+
+export type ForkBranchOutcome =
+  | Readonly<{ kind: 'forked'; mountId: string; branch: string; isExisting: boolean }>
+  | Readonly<{ kind: 'held'; error: string }>
+  | Readonly<{ kind: 'failed'; error: string }>;
+
+export type WaitForMountParams = Readonly<{
+  mountId: string;
+}>;
 
 export type QueueChildMessageParams = Readonly<{
   sessionId: SessionId;
@@ -467,6 +485,7 @@ export type RetireAsksParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
   job?: AutoJobName | null;
+  isHopelessOnly?: boolean;
 }>;
 
 export type DeniedAsk = Readonly<{
@@ -561,11 +580,13 @@ export type AutoPorts = Readonly<{
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
-  readDivergedLine?: (params: ReadDivergedLineParams) => Promise<string>;
+  readBranchLines?: (params: ReadBranchLinesParams) => Promise<string>;
   readDeniedCalls?: (params: ReadDeniedCallsParams) => ReadonlyArray<string>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
   mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;
+  forkBranch: (params: ForkBranchParams) => Promise<ForkBranchOutcome>;
+  waitForMount: (params: WaitForMountParams) => Promise<string | null>;
   resolveRouting: (params: RoutingRequest) => Promise<RoutingOutcome>;
   isPlanApprovalRequired: () => boolean;
   startAutoTurn: (params: StartAutoTurnParams) => Promise<TurnStartOutcome>;

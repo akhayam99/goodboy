@@ -3,6 +3,10 @@ import { exactGrantText, WHOLE_INPUT } from './exactGrantText';
 import { isPlainRuleText } from './isPlainRuleText';
 import { ruleRefusalOf } from './ruleRefusalOf';
 
+type OwnToolParams = {
+  readonly command: string;
+};
+
 const FILE_PATH_TOOLS: ReadonlySet<string> = new Set([
   'Edit',
   'Write',
@@ -31,6 +35,9 @@ const RUNNER_COMMANDS: ReadonlySet<string> = new Set([
 const QUERY_BIN_TOKENS: ReadonlySet<string> = new Set(['"$GOODBOY_BIN"', '$GOODBOY_BIN']);
 
 const QUERY_PREFIX_TOKENS = 4;
+
+const isOwnTool = ({ command }: OwnToolParams): boolean =>
+  QUERY_BIN_TOKENS.has(command.trim().split(/\s/, 1)[0] ?? '');
 
 const CHAIN_OPERATORS: ReadonlyArray<string> = ['&&', '||', ';', '|'];
 
@@ -247,7 +254,7 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
       sessionPattern: { tool: 'Bash' },
       sessionLabel: 'Allow all commands in this session',
       isSavable: isPlain && ruleRefusalOf({ pattern, decision: 'allow' }) === null,
-      isDeniable: isPlain,
+      isDeniable: isPlain && !isOwnTool({ command }),
     };
   }
   if (toolClass === 'read') {

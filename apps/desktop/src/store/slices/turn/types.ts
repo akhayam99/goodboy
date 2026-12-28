@@ -71,6 +71,7 @@ export type SendTurnInput = Readonly<{
   force?: boolean;
   origin?: 'operator' | 'workflow' | 'mount-continuation' | 'delegation';
   rowOrigin?: UserOrigin;
+  isPermissionNo?: boolean;
   userText?: string;
   handoff?: HandoffDraft;
   sentVia?: UserTurnSentVia;

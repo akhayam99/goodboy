@@ -83,7 +83,7 @@ type SecretParams = {
   readonly path: string;
 };
 
-const isSecretPath = ({ path }: SecretParams): boolean =>
+export const isSecretPath = ({ path }: SecretParams): boolean =>
   path.split('/').some((segment) => SECRET_SEGMENTS.has(segment) || segment.startsWith('.env'));
 
 export type ChildAskCallParams = {

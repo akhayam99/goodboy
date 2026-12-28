@@ -230,6 +230,7 @@ export const startAutoRuntime = async ({
       if (outcome.kind === 'refused') {
         return {
           kind: 'refused',
+          code: outcome.code,
           message: outcome.message,
           ...(outcome.restore === undefined ? {} : { restore: outcome.restore }),
         };
