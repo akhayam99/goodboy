@@ -506,6 +506,10 @@ const DRAFTED = JSON.stringify({
   reply:
     'Hi Dana,\n\nthanks. [12 or 19 January] works for us. I will send you the list of who joins.\n\nRobin',
 });
+const DRAFTED_FOR_NORA = JSON.stringify({
+  reply:
+    'Hi Nora,\n\nthanks for the two invoices. [The fix lands by Friday / Please correct them by hand.]\n\nRobin',
+});
 
 const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
   const chatHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
@@ -586,7 +590,10 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     }
     if (command === 'summarize_session') {
       return {
-        stdout: JSON.stringify({ type: 'result', result: DRAFTED }),
+        stdout: JSON.stringify({
+          type: 'result',
+          result: variant === 'chat-draft' ? DRAFTED_FOR_NORA : DRAFTED,
+        }),
         stderr: '',
         exitCode: 0,
       };
