@@ -173,6 +173,22 @@ describe('writers that share one folder', () => {
     expect(world.state.ports.childTurns).toHaveLength(2);
   });
 
+  it('tell the next one to keep the work of the one that stopped to ask', async () => {
+    const world = await started();
+
+    await childTurnEnds({
+      world,
+      index: 0,
+      text: 'I am stuck.\n<<ctx-question blocking="true">>Round up or down?<</ctx-question>>',
+    });
+
+    expect(await statesOf(world)).toEqual(['paused', 'running', 'accepted']);
+    expect(world.state.ports.childTurns[0]?.text).not.toContain('waits for an answer');
+    expect(world.state.ports.childTurns[1]?.text).toContain(
+      'An agent that waits for an answer left work in this folder',
+    );
+  });
+
   it('stop with the run, so none starts later', async () => {
     const world = await started();
 

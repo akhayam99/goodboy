@@ -120,4 +120,6 @@ brief. A restart drops that wait and starts the child.
 - A continue or a proposal cannot carry a `branch`.
 - Two writers of one batch in one folder, or one that joins an open writer, come back
   with a note that they take turns (`sharedFolderNotesOf`).
+- A writer that stops to ask frees the folder. The next one starts there with a line in its
+  brief that says to keep the work it finds (`pausedWorkNoteOf`).
 - A writer whose work belongs on another branch returns with `needs="branch"`.

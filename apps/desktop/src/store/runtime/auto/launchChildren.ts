@@ -48,6 +48,7 @@ import type { ChildMountTarget, ChildStartOutcome, ChildTurnEnded } from './port
 import { routedModelOf } from '../../slices/turn/childTurn/routedModelOf';
 import { dropOrphanHelpers } from './slots/dropOrphanHelpers';
 import { launchingIds } from './slots/launchingIds';
+import { pausedWorkNoteOf } from './slots/pausedWorkNoteOf';
 import { readNextToStart } from './slots/readNextToStart';
 import { startQueuedAttempt } from './slots/startQueuedAttempt';
 import { composeWithMessages } from './talk/composeWithMessages';
@@ -197,7 +198,9 @@ const kickoffTextOf = ({ delegation, attempt }: TextParams): string => {
     guard === null ? null : launchGuardBriefOf({ guard, childAgentId: delegation.childAgentId });
   const setupFact = delegation.request['setupFact'];
   const stored = composeWithMessages({
-    text: [kickoff, setupFact].filter((part) => typeof part === 'string').join('\n\n'),
+    text: [kickoff, setupFact, delegation.request['folderNote']]
+      .filter((part) => typeof part === 'string')
+      .join('\n\n'),
     messages: queuedMessagesOf({ delegation }),
   });
   const brief = guardBrief === null ? stored : `${stored}\n\n${guardBrief}`;
@@ -277,6 +280,16 @@ const withSetupFact = ({ delegation, setupFact }: SetupFactParams): AutoDelegati
     ? delegation
     : { ...delegation, request: { ...delegation.request, setupFact } };
 };
+
+type FolderNoteParams = {
+  readonly delegation: AutoDelegation;
+  readonly folderNote: string | null;
+};
+
+const withFolderNote = ({ delegation, folderNote }: FolderNoteParams): AutoDelegation =>
+  folderNote === null
+    ? delegation
+    : { ...delegation, request: { ...delegation.request, folderNote } };
 
 type LaunchOneParams = {
   readonly ctx: AgentVerbContext;
@@ -405,7 +418,14 @@ const launchOne = async ({
     ? await recheckQueuedRouting({ ctx, tree, delegation: queued, role })
     : { kind: 'ready' as const, delegation: queued };
   const routed = rechecked.kind === 'ready' ? rechecked.delegation : queued;
-  const delegation = withSetupFact({ delegation: routed, setupFact });
+  const folderNote = pausedWorkNoteOf({
+    delegation: routed,
+    open: await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id }),
+  });
+  const delegation = withFolderNote({
+    delegation: withSetupFact({ delegation: routed, setupFact }),
+    folderNote,
+  });
   const attempt = await attemptToLaunch({ ctx, tree, delegation, role, target });
   if (attempt === null) {
     return;
