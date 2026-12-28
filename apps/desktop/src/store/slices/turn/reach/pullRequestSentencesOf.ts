@@ -14,7 +14,7 @@ export type PullRequestSentence = Readonly<{
 
 const PULL_REQUEST_WORDS = /\b(?:pull[ -]requests?|merge requests?|prs?)\b/i;
 
-const REFUSAL_WORDS = /\b(?:no|not|never|without|don't|dont|do not|skip)\b/i;
+const REFUSAL_WORDS = /\b(?:no|not|never|without|don't|dont|do not|skip|non(?!-)|mai|senza)\b/i;
 
 const ACTION_WORDS =
   /\b(?:open|opens|create|raise|make|file|submit|send|publish|apri|aprila|aprire|aprirla|crea|creala|creare|fai|metti)\b/i;
