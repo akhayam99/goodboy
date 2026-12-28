@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 pub(crate) use super::mime::invite::MailInvite;
+pub(crate) use super::mime::spans::TextSpan;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -92,7 +93,9 @@ pub(crate) struct MailMessage {
     pub subject: String,
     pub at: i64,
     pub text: String,
+    pub spans: Option<Vec<TextSpan>>,
     pub is_text_cut: bool,
+    pub has_formatted: bool,
     pub headers: BTreeMap<String, String>,
     pub refs: Vec<String>,
     pub invite: Option<MailInvite>,
@@ -101,6 +104,23 @@ pub(crate) struct MailMessage {
     pub signed_by: Option<String>,
     pub link_hosts: Vec<String>,
     pub attachments: Vec<MailAttachment>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MailText {
+    pub text: String,
+    pub spans: Option<Vec<TextSpan>>,
+    pub is_text_cut: bool,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct MailWhole {
+    pub text: MailText,
+    pub formatted: Option<MailText>,
+    pub undrawn: Option<String>,
+    pub link_hosts: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

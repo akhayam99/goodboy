@@ -1,20 +1,35 @@
+import type { MailHide, MailMark, MailMessage } from '@goodboy/types';
 import { useCallback, useRef, useState } from 'react';
-import type { MailEntry, MailGroupKey } from '../../view/mailEntryTypes';
+import { isFromHiddenSender } from '../../view/isFromHiddenSender';
+import type { MailEntry } from '../../view/mailEntryTypes';
 import type { MailGroup } from '../../view/mailGroupsOf';
+import { mailHeldOf, type MailHeld } from '../../view/mailHeldOf';
+import { mailOpenedOf } from '../../view/mailOpenedOf';
+import { mailPinnedOf } from '../../view/mailPinnedOf';
+import { mailRowStateOf } from '../../view/mailRowStateOf';
+import type { MailKnownSender } from '../../view/mailViewTypes';
 import type { MailOpen } from '../../components/mailOpenTypes';
 
 type Params = {
   readonly groups: ReadonlyArray<MailGroup>;
+  readonly hiddenGroups: ReadonlyArray<MailGroup>;
+  readonly senders: ReadonlyMap<string, MailKnownSender>;
+  readonly marks: ReadonlyArray<MailMark>;
+  readonly hides: ReadonlyArray<MailHide>;
+  readonly now: number;
   readonly onSeen: (params: SeenParams) => Promise<void>;
 };
 
 type SeenParams = { readonly entry: MailEntry };
 
-type Picked = {
-  readonly key: string;
-  readonly group: MailGroupKey;
-  readonly index: number;
+type Picked = MailHeld & {
+  readonly message: MailMessage;
   readonly isChecking: boolean;
+};
+
+type PickParams = {
+  readonly held: MailHeld;
+  readonly isChecking?: boolean;
 };
 
 export type MailSelection = {
@@ -26,38 +41,97 @@ export type MailSelection = {
   readonly close: () => void;
 };
 
-export const useMailSelection = ({ groups, onSeen }: Params): MailSelection => {
-  const [picked, setPicked] = useState<Picked | null>(null);
+const pickedOf = ({ held, isChecking = false }: PickParams): Picked | null => {
+  const message = mailOpenedOf({ row: held.entry.row });
+  return message === null ? null : { ...held, message, isChecking };
+};
+
+type SettleParams = Omit<Params, 'onSeen'> & { readonly picked: Picked };
+
+const settledOf = ({
+  picked,
+  groups,
+  hiddenGroups,
+  senders,
+  marks,
+  hides,
+  now,
+}: SettleParams): Picked | null => {
+  const { message } = picked;
+  const held = mailHeldOf({ groups: [...groups, ...hiddenGroups], message });
+  const entry = held?.entry ?? picked.entry;
+  const shown = mailPinnedOf({ entry, message, senders, now });
+  const state = mailRowStateOf({ row: shown.row, marks, now });
+  if (held !== null) {
+    if (shown !== entry && state !== 'open') {
+      return pickedOf({ held });
+    }
+    const isSame = held.group === picked.group && held.entry === picked.entry;
+    return isSame ? picked : { ...picked, ...held };
+  }
+  if (state === 'open' && !isFromHiddenSender({ message, hides })) {
+    return null;
+  }
+  const group = groups.find(({ key }) => key === picked.group.key);
+  const index = Math.min(picked.index, (group?.entries.length ?? 0) - 1);
+  const next = group?.entries[index];
+  return group === undefined || next === undefined
+    ? null
+    : pickedOf({ held: { group, entry: next, index } });
+};
+
+export const useMailSelection = ({
+  groups,
+  hiddenGroups,
+  senders,
+  marks,
+  hides,
+  now,
+  onSeen,
+}: Params): MailSelection => {
+  const [stored, setStored] = useState<Picked | null>(null);
   const hasAct = useRef(false);
   const takeAct = useCallback(() => {
     const isActing = hasAct.current;
     hasAct.current = false;
     return isActing;
   }, []);
-  const home = picked === null ? undefined : groups.find(({ key }) => key === picked.group);
-  const found = home?.entries.find(({ key }) => key === picked?.key);
-  const entry =
-    picked === null || home === undefined
+  const picked =
+    stored === null
       ? null
-      : (found ?? home.entries[picked.index] ?? home.entries.at(-1) ?? null);
+      : settledOf({ picked: stored, groups, hiddenGroups, senders, marks, hides, now });
+  if (picked !== stored) {
+    setStored(picked);
+  }
 
   const open: MailOpen = ({ entry: next, isChecking = false, isActing = false }) => {
-    const group = groups.find(({ entries }) => entries.some(({ key }) => key === next.key));
-    if (group === undefined) {
+    const group = [...groups, ...hiddenGroups].find(({ entries }) =>
+      entries.some(({ key }) => key === next.key),
+    );
+    const index = group?.entries.findIndex(({ key }) => key === next.key) ?? -1;
+    const entry = group?.entries[index];
+    if (group === undefined || entry === undefined) {
       return;
     }
     hasAct.current = isActing;
-    const index = group.entries.findIndex(({ key }) => key === next.key);
-    setPicked({ key: next.key, group: group.key, index, isChecking });
-    void onSeen({ entry: next });
+    const isOnScreen = picked !== null && next !== entry && picked.entry === entry;
+    setStored(
+      isOnScreen
+        ? { ...picked, isChecking }
+        : pickedOf({ held: { group, entry, index }, isChecking }),
+    );
+    void onSeen({ entry: isOnScreen ? next : entry });
   };
 
   return {
-    group: entry === null || home === undefined ? null : home,
-    entry,
-    isChecking: found !== undefined && picked?.isChecking === true,
+    group: picked?.group ?? null,
+    entry:
+      picked === null
+        ? null
+        : mailPinnedOf({ entry: picked.entry, message: picked.message, senders, now }),
+    isChecking: picked?.isChecking === true,
     takeAct,
     open,
-    close: () => setPicked(null),
+    close: () => setStored(null),
   };
 };

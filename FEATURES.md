@@ -271,7 +271,7 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 The mail that needs you, apart from the rest. Goodboy never sends, moves, flags or deletes a mail.
 
 - **What needs you**: Mail sorts the last 30 days into what waits for you, what is worth a glance and what can wait.
-- **Reading a mail**: A mail opens beside the group it came from, as plain text, with attachments listed and never opened.
+- **Reading a mail**: A mail opens beside the group it came from, with its titles and lists, and no picture is loaded.
 - **The next step**: The panel at the bottom of a mail offers the one job it calls for.
 - **Check sender**: Check sender says who signed a mail, how old the domain is and where its links go.
 - **Connect a mailbox**: Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.

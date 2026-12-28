@@ -6,25 +6,29 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 
 Mail sorts the last 30 days into what waits for you, what is worth a glance and what can wait.
 
-**For you** holds a question, a review or a bill that waits for you. Each row says who wrote, what about, and the one job it calls for. A deadline written in the mail shows beside the subject. **Done** takes a row away, and **Undo** brings it back.
+**For you** holds a question, a review, a bill, a deadline or an open payment that waits for you. Each row says who wrote, what about, and the one job it calls for. A deadline written in the mail shows beside the subject. **Done** takes a row away, and **Undo** brings it back.
 
-**Good to know** holds cards with the fact in large type, such as a parcel, a payment or a meeting. **Clear all** finishes them.
+**Good to know** holds cards with the fact in large type, such as a parcel, a payment or a meeting. A payment shows plus or minus only when the mail says that the money moved. **Clear all** finishes them.
 
-**Put away** holds newsletters, receipts, notices and what you are waiting for, each in one closed group. **Hide from Mail** hides a group, and you can show it again. You can also hide a sender.
+**Put away** holds newsletters and offers, receipts, notices and what you are waiting for, each in one closed group. **Hide from Mail** hides a group, and you can show it again. You can also hide a sender.
 
-Open Mail from Search or run (**⌘K**). The newest mails show first, and the rest comes in while you look. The title says **Reading the last 30 days** until all of it is here. The list follows new mail while Goodboy is open.
+Open Mail from Search or run (**⌘K**). The newest mails show first, and the rest comes in while you look. Until the first mail is here, the page says **Reading your mail** over grey rows. After that, a line beside the title says **Reading the last 30 days** and how many mails are here so far. When a read ends with no mail at all, the page says **No mail in the last 30 days**. The list follows new mail while Goodboy is open. A read that stops before the end says that some mail isn't here yet.
 
 Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject.
 
 ### Reading a mail
 
-A mail opens beside the group it came from, as plain text, with attachments listed and never opened. A link of a formatted mail is written after its words with its real address.
+A mail opens beside the group it came from, with its titles and lists, and no picture is loaded. Attachments are listed and never opened. When a mail has a plain and a formatted part, you see the formatted one, without the text its sender hid. The plain one shows when Goodboy can't tell what is hidden, or when the formatted one takes more than six seconds. The text then stays as it is until you open the mail again. The last part of a newsletter waits closed under **Footer**.
 
-A link shows as text with its real host beside it, and opens only after you confirm. A mail with a code or a sign-in link stays closed until you press **Show text**. Its subject stays hidden in the lists, and no agent reads it.
+A link shows its words, and its site beside them. The site is left out when it is the one of a sender with a good signature. A yellow note says what looks wrong, such as words that name one site and a link that goes to another. **Through** means the site counts the click and sends you on, so the end is unknown. A link opens only after you confirm, and the question says where it goes and why to look twice. A picture link shows only when the mail has nothing else to press.
+
+**Signed by** under the address says who signed the mail. It is not a promise about its links.
+
+A mail with a code or a sign-in link stays closed until you press **Show text**. Its subject stays hidden in the lists, and no agent reads it. A mail that only might hold one opens like any other and says **No agent reads this mail**. The formatted part counts too, once Goodboy has read it, and the next step waits for that.
 
 A mail that imitates someone you write to stays closed too, and its links stay off. So does a mail from their own address when its signature fails: you can only mark it **Done**. The same name from another address says **Not the address you write to**.
 
-**Done** and **Later** sit above the mail. **Later** brings it back tomorrow at 9:00.
+**Done** and **Later** sit above the mail. **Later** brings it back tomorrow at 9:00, or sooner if a new mail joins it. The mail you read stays on the page while others arrive, and a newer one in the same conversation waits its turn.
 
 With the keys, J and K move, Enter opens, E marks done and Esc goes back.
 
@@ -58,7 +62,7 @@ If the page says **Agents can control Mail too**, a permission went to Goodboy i
 
 Mail has to be open for new mail to arrive. When it is closed and you open this page, Goodboy opens it in the background, with no window. Nothing else opens it, not the start of Goodboy and not a change of workspace. If you quit Mail while the page is open, it stays closed until you press **Retry** or come back to the page.
 
-While Mail is still starting, the page says it is loading and looks again. When Mail stops answering, the page says **Mail is busy**, and Goodboy waits before it asks again. After three tries with nothing read, it shows **Retry**. When Mail can't give one folder, the page shows the rest and says what is missing. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
+While Mail is still starting, the page says it is loading and looks again. When Mail stops answering, Goodboy waits before it asks again. If no mail is here yet, the page says that Mail is busy and when the next try is. After three tries with nothing read, it shows **Retry**. When Mail can't give one folder, the page shows the rest and says what is missing. A mail that Mail hasn't downloaded yet is counted at the end of the list, and Goodboy asks for it again. A mail above 3 MB shows its sender, subject and files in the list, and its text when you open it.
 
 The button shows on macOS 27. **Connect another way** is for Linux, for other versions of macOS, or for an account that is not in Mail. It takes the address, an app password and the server, over IMAP. The page says where to make an app password for Google and Apple, and fills in the server for Gmail and iCloud. Microsoft accounts and work Google accounts connect through Mail only.
 
@@ -66,8 +70,10 @@ The plug button in Mail opens **Mail accounts**, where you choose which mailboxe
 
 ## Under the hood
 
-- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days in rounds with a short breath between them (`apps/desktop/src/store/slices/mail/loadMail.ts`), and `leaveMail` stops the rounds when the workspace is left. Marks and hides live in the database, the mail itself only in memory, so a restart of Goodboy reads the 30 days again.
-- **Reading a mail**: links go through `apps/desktop/src/features/mail/components/MailReader/MailProseLink.tsx` and `requestOpenLink`. A private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `isSecretMail` in `apps/desktop/src/features/mail/rules/isSecretMail.ts` decides which mail is private.
+- **What needs you**: the view comes from `mailViewOf` in `apps/desktop/src/features/mail/view/mailViewOf.ts`, and the page from `apps/desktop/src/features/mail/components/MailPage/index.tsx`. `loadMail` reads 30 days in rounds with a short breath between them (`apps/desktop/src/store/slices/mail/loadMail.ts`), and `leaveMail` stops the rounds when the workspace is left. `isReading` of `useMailInbox` says if a read is going on, for the rows and for the line beside the title. `mailReadingLineOf` writes the words under **Reading your mail**. After 200 rounds `isStopped` ends the reading sign. Marks and hides live in the database, the mail itself only in memory, so a restart of Goodboy reads the 30 days again.
+- **What needs you**, the rules: `isPersonMail` in `apps/desktop/src/features/mail/rules/isPersonMail.ts` weighs who wrote a mail. `mailMoneyStateOf` says if money moved or still has to, and `mailMoneyWayOf` gives the sign. `apps/desktop/src/features/mail/view/mailSorting.test.ts` holds one mail for each case.
+- **Reading a mail**: Rust sends `spans`, the places of links and titles in `text` (`apps/desktop/src-tauri/src/mail/mime/spans.rs`), and `text` itself is what every rule reads. `mail_text` answers a press with the formatted part too: `whole_of` in `whole.rs` picks it, and `seen_text_of_html` leaves hidden text out. A formatted part that is not drawn comes as `undrawn`: the locks judge it, the page never shows it. `mailBlocksOf` makes the blocks, `mailLinkSightOf` judges a link with no request, `mailLinkEndsOf` finds where its note goes, and `mailEndIndexOf` finds the footer, all in `apps/desktop/src/features/mail/view/`. Links open through `apps/desktop/src/features/mail/components/MailReader/MailProse/MailProseLink.tsx` and `requestOpenLink`.
+- **Reading a mail**, the locks: a private mail draws its text only after **Show text** (`MailReaderPane.tsx`). `mailLockOf` in `apps/desktop/src/features/mail/rules/mailLockOf.ts` gives a certain lock, a possible one or none. `isPrivateMail` refuses both to every agent, and its test compares it with the rules before it. `useMailText` judges both parts of a mail (`mailOpenedLockOf`), and the panel shows when `isJudged` is true. `useMailSelection` finds the open mail again in any group (`mailHeldOf`) and leaves newer mails out of it (`mailPinnedOf`). `sealMail` keeps the stricter lock until Goodboy restarts, and `sealedMailViewOf` puts it on the lists. A certain lock on an older mail keeps agents away from the whole conversation, and `isMailRowClosed` closes the row only when the mail on screen holds it.
 - **The next step**: `useMailDock` in `apps/desktop/src/features/mail/hooks/useMailDock/index.ts` over the functions in `apps/desktop/src/features/mail/work/`. `readMailAnswer` is the only way a mail reaches a model.
 - **Check sender**: `senderCheckOf` in `apps/desktop/src/features/mail/view/senderCheckOf.ts`. The logo is asked only for a verified mail, and by itself only for a listed brand or a domain written to (`useSenderLogo`). The domain age is asked only on the press (`useSenderCheck`).
 - **Connect a mailbox**: `apps/desktop/src/features/mail/connect/MailMacConnect.tsx` over `connectMacMail`. A reply names its mail by the id of the list (`inReplyToUid`). The Mac side is `apps/desktop/src-tauri/src/mail/mac/`, and `MacMail` in `bridge.rs` is its only door.

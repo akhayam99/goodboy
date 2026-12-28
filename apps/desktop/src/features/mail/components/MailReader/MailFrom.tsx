@@ -7,10 +7,11 @@ type Props = {
   readonly entry: MailEntry;
   readonly isChecking: boolean;
   readonly isOtherAddress: boolean;
+  readonly signedBy: string | null;
   readonly onCheck: () => void;
 };
 
-export const MailFrom = ({ entry, isChecking, isOtherAddress, onCheck }: Props) => {
+export const MailFrom = ({ entry, isChecking, isOtherAddress, signedBy, onCheck }: Props) => {
   const { sender } = entry.row;
   const isBad = entry.imitation !== null;
   const Icon = isBad ? TriangleAlert : ShieldCheck;
@@ -31,6 +32,9 @@ export const MailFrom = ({ entry, isChecking, isOtherAddress, onCheck }: Props) 
         {isOtherAddress ? (
           <span className="text-meta text-danger">Not the address you write to</span>
         ) : null}
+        {signedBy === null ? null : (
+          <span className="truncate text-meta text-faint-foreground">{`Signed by ${signedBy}`}</span>
+        )}
       </div>
       <Button
         variant="secondary"

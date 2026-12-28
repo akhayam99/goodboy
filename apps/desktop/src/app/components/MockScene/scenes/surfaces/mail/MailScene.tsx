@@ -15,6 +15,12 @@ const CLICK_MS = 300;
 const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   home: [],
   open: ['Open Nora Vale'],
+  letter: ['Northwind Pay'],
+  'letter-question': ['Northwind Pay', 'northwindpay.example/help'],
+  'letter-plain': ['Newsletters', 'Cascadia Weekly'],
+  'letter-notice': ['Cascadia Registry'],
+  'letter-offer': ['Newsletters', 'Northwind Shop'],
+  'letter-warning': ['Newsletters', 'Northwind Shop', 'northwindshop.example/chairs'],
   draft: ['Draft a reply'],
   finding: ['Open Nora Vale'],
   session: ['Open Dana Ortiz', 'Start a session'],
@@ -22,6 +28,10 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   imitation: ['See why', 'Not cascadia'],
   unsigned: ['See why'],
   pile: ['Newsletters'],
+  notices: ['Notices'],
+  locked: ['Notices', 'Open Acme Search Team'],
+  closed: ['Notices', 'Open Harborline sign in'],
+  account: ['Open Acme Pay Developers'],
   folded: [],
   empty: [],
   connect: [],
@@ -35,6 +45,10 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   failed: [],
   unread: [],
   'sent-missing': [],
+  reading: [],
+  busy: [],
+  'busy-some': [],
+  'no-mail': [],
 };
 
 export const MailScene = ({ variant }: Props) => {

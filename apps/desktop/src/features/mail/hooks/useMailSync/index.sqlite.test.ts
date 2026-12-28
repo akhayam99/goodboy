@@ -96,6 +96,7 @@ describe('waiting for Mail', () => {
               },
               readAt,
               error: null,
+              isStopped: false,
             },
           },
         }),

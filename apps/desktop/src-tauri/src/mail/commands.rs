@@ -14,7 +14,7 @@ use super::text::text_with;
 use super::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
 use super::wire::{
     MailAccount, MailBoxName, MailChanged, MailConnectRequest, MailDraftRequest, MailList,
-    MailListRequest, MailMacAccount, MailMacPane,
+    MailListRequest, MailMacAccount, MailMacPane, MailWhole,
 };
 
 const CHANGED_EVENT: &str = "mail://changed";
@@ -71,7 +71,7 @@ pub async fn mail_text(
     account: MailAccount,
     r#box: MailBoxName,
     uid: u32,
-) -> Result<String, MailError> {
+) -> Result<MailWhole, MailError> {
     text_with(&account, r#box, uid, &Deps::native()).await
 }
 

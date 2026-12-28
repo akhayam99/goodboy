@@ -73,3 +73,83 @@ fn broken_and_hostile_markup_is_read_in_bounded_time() {
         assert!(found.text.len() <= html.len() * 2);
     }
 }
+
+fn spanned(html: &str) -> Vec<(TextSpanKind, String, String)> {
+    let page = text_of_html(html);
+    let units: Vec<u16> = page.text.encode_utf16().collect();
+    page.spans
+        .iter()
+        .map(|span| {
+            (
+                span.kind,
+                String::from_utf16(&units[span.from..span.to]).unwrap(),
+                String::from_utf16(&units[span.to..span.end]).unwrap(),
+            )
+        })
+        .collect()
+}
+
+fn link(words: &str, address: &str) -> (TextSpanKind, String, String) {
+    (TextSpanKind::Link, words.to_string(), address.to_string())
+}
+
+fn title(words: &str) -> (TextSpanKind, String, String) {
+    (TextSpanKind::Title, words.to_string(), String::new())
+}
+
+#[test]
+fn a_span_names_the_words_of_a_link_and_what_follows_is_its_address() {
+    for (html, expected) in [
+        (
+            "\u{1f600} Vedi <a href=\"https://acme.example/p\"> i dettagli </a>qui",
+            vec![link("i dettagli", " (https://acme.example/p)")],
+        ),
+        (
+            "Vai <a href=\"https://acme.example\">https://acme.example/</a>",
+            vec![link("https://acme.example/", "")],
+        ),
+        (
+            "x <a href=\"https://acme.example\"><img src=y></a>",
+            vec![link("", "(https://acme.example)")],
+        ),
+        (
+            "<a href=\"https://acme.example\"><p>Uno</p><p>Due</p></a>",
+            vec![link("Uno\n\nDue", "\n\n(https://acme.example)")],
+        ),
+        ("<a href=\"/pay\">a</a> <a href=\"javascript:x()\">b</a> <a href=\"data:text/html,x\">c</a> <a href=\"mailto:a@acme.example\">d</a>", vec![]),
+        ("<div hidden><a href=\"https://acme.example\">x</a></div>y", vec![]),
+    ] {
+        assert_eq!(spanned(html), expected, "{html}");
+    }
+}
+
+#[test]
+fn a_span_names_the_titles_a_reader_sees() {
+    for (html, expected) in [
+        (
+            "<p>a</p><h1> Uno </h1><p>b</p><H3>Due</H3>",
+            vec![title("Uno"), title("Due")],
+        ),
+        (
+            "<h2><a href=\"https://acme.example\">Uno</a></h2>b",
+            vec![
+                title("Uno (https://acme.example)"),
+                link("Uno", " (https://acme.example)"),
+            ],
+        ),
+        ("<h2></h2><h2 hidden>x</h2><p>b</p>", vec![]),
+        ("<h2>open<p>b</p>", vec![]),
+    ] {
+        let mut found = spanned(html);
+        found.sort_by_key(|(kind, _, _)| *kind == TextSpanKind::Link);
+        assert_eq!(found, expected, "{html}");
+    }
+}
+
+#[test]
+fn spans_are_in_order_and_bounded() {
+    let html = "<h2>t</h2><a href=\"https://acme.example/x\">y</a> ".repeat(5_000);
+    let spans = text_of_html(&html).spans;
+    assert_eq!(spans.len(), 2_000);
+    assert!(spans.windows(2).all(|pair| pair[0].from <= pair[1].from));
+}

@@ -16,7 +16,12 @@ type LinkedParams = MailsParams & { readonly hasSession: boolean };
 
 type AskParams = MailsParams & { readonly items: ReadonlyArray<string> };
 
-type Params = LinkedParams & AskParams & { readonly kind: MailKind; readonly turn: MailTurn };
+type Params = LinkedParams &
+  AskParams & {
+    readonly kind: MailKind;
+    readonly turn: MailTurn;
+    readonly isLocked: boolean;
+  };
 
 const HOST_WORK: ReadonlyMap<HostEventKind, MailWork> = new Map([
   ['review', 'review'],
@@ -44,6 +49,9 @@ const personWorkOf = ({ mails, context, items }: AskParams): MailWork => {
     .filter((mail) => !context.myAddresses.includes(mail.from.address))
     .map((mail) => ownTextOf({ text: mail.text }))
     .join('\n');
+  if (MAIL_WORDS.noReply.test(text)) {
+    return 'openMail';
+  }
   const isAboutTime = MAIL_WORDS.time.test(`${mails[0]?.subject ?? ''}\n${text}`);
   if (isAboutTime && MAIL_WORDS.clock.test(text)) {
     return 'time';
@@ -54,7 +62,15 @@ const personWorkOf = ({ mails, context, items }: AskParams): MailWork => {
   return items.length > 0 || hasProject || MAIL_WORDS.work.test(text) ? 'check' : 'reply';
 };
 
-export const mailWorkOf = ({ kind, turn, mails, items, context, hasSession }: Params): MailWork => {
+export const mailWorkOf = ({
+  kind,
+  turn,
+  mails,
+  items,
+  context,
+  hasSession,
+  isLocked,
+}: Params): MailWork => {
   if (kind === 'private') {
     return 'openMail';
   }
@@ -63,6 +79,9 @@ export const mailWorkOf = ({ kind, turn, mails, items, context, hasSession }: Pa
   }
   if (turn !== 'yours') {
     return 'none';
+  }
+  if (isLocked) {
+    return 'openMail';
   }
   if (kind === 'money') {
     return 'list';

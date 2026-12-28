@@ -2,6 +2,7 @@ use serde_json::json;
 
 use super::*;
 use crate::mail::mime::invite::InviteMethod;
+use crate::mail::mime::spans::TextSpanKind;
 use crate::util::wire_shape::{assert_wire_roundtrip, assert_wire_value};
 
 fn account_json() -> serde_json::Value {
@@ -32,7 +33,14 @@ fn message() -> MailMessage {
         subject: "Piano".to_string(),
         at: 5,
         text: "Ciao".to_string(),
+        spans: Some(vec![TextSpan {
+            kind: TextSpanKind::Title,
+            from: 0,
+            to: 4,
+            end: 4,
+        }]),
         is_text_cut: false,
+        has_formatted: true,
         headers: BTreeMap::from([("list-id".to_string(), "<ops.acme.example>".to_string())]),
         refs: vec!["a@acme.example".to_string()],
         invite: Some(MailInvite {
@@ -64,7 +72,9 @@ fn message_json() -> serde_json::Value {
         "subject": "Piano",
         "at": 5,
         "text": "Ciao",
+        "spans": [{"kind": "title", "from": 0, "to": 4, "end": 4}],
         "isTextCut": false,
+        "hasFormatted": true,
         "headers": {"list-id": "<ops.acme.example>"},
         "refs": ["a@acme.example"],
         "invite": {"uid": "u1", "method": "CANCEL"},
@@ -130,6 +140,28 @@ fn wire_shape_of_an_account_of_the_mail_app() {
     );
     let pane: MailMacPane = serde_json::from_value(json!("automation")).unwrap();
     assert_eq!(pane, MailMacPane::Automation);
+}
+
+#[test]
+fn wire_shape_of_a_whole_text() {
+    assert_wire_value(
+        &MailWhole {
+            text: MailText {
+                text: "Ciao".to_string(),
+                spans: None,
+                is_text_cut: true,
+            },
+            formatted: None,
+            undrawn: Some("Hello".to_string()),
+            link_hosts: vec!["acme.example".to_string()],
+        },
+        json!({
+            "text": {"text": "Ciao", "spans": null, "isTextCut": true},
+            "formatted": null,
+            "undrawn": "Hello",
+            "linkHosts": ["acme.example"],
+        }),
+    );
 }
 
 #[test]

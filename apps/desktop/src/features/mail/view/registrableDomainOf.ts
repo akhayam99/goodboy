@@ -1,4 +1,4 @@
-import { SHARED_SUFFIXES } from './SHARED_SUFFIXES';
+import { sharedSuffixOf } from './sharedSuffixOf';
 
 type Params = { readonly domain: string };
 
@@ -28,7 +28,10 @@ export const registrableDomainOf = ({ domain }: Params): string => {
   const labels = domain.split('.');
   const second = labels.at(-2) ?? '';
   const isCountry = (labels.at(-1) ?? '').length === 2;
-  const isShared = SHARED_SUFFIXES.has(labels.slice(-2).join('.'));
-  const isDeep = isShared || (isCountry && SECOND_LEVELS.has(second));
+  const shared = sharedSuffixOf({ domain });
+  if (shared !== null) {
+    return labels.slice(-shared.split('.').length - 1).join('.');
+  }
+  const isDeep = isCountry && SECOND_LEVELS.has(second);
   return labels.slice(isDeep ? -3 : -2).join('.');
 };

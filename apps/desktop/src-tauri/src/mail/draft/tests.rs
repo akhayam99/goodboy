@@ -65,6 +65,7 @@ fn a_long_accented_subject_and_body_read_back_the_same() {
         size: body.len() as u64,
         is_attached: false,
         disposition_params: Vec::new(),
+        version_of: None,
     };
     assert_eq!(body_text(&leaf, body.as_bytes(), 10_000).text, text);
 }

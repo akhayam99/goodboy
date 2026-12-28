@@ -11,12 +11,21 @@ type Props = {
   readonly entries: ReadonlyArray<MailEntry>;
   readonly warnings: ReadonlyArray<MailEntry>;
   readonly isReadWhole: boolean;
+  readonly hasMail: boolean;
   readonly cursor: string | null;
   readonly actions: MailActions;
   readonly onOpen: MailOpen;
 };
 
-export const MailForYou = ({ entries, warnings, isReadWhole, cursor, actions, onOpen }: Props) => (
+export const MailForYou = ({
+  entries,
+  warnings,
+  isReadWhole,
+  hasMail,
+  cursor,
+  actions,
+  onOpen,
+}: Props) => (
   <section aria-label="For you" className="flex min-w-0 flex-col gap-tight">
     <MailZoneHead title="For you" count={entries.length} />
     {entries.length === 0 && !isReadWhole ? null : (
@@ -27,7 +36,7 @@ export const MailForYou = ({ entries, warnings, isReadWhole, cursor, actions, on
             illustration={
               <CircleCheck size={ICON_SIZE.hero} aria-hidden className="text-success" />
             }
-            title="Nothing needs you"
+            title={hasMail ? 'Nothing needs you' : 'No mail in the last 30 days'}
             className="h-36 items-center justify-center"
           />
         ) : (

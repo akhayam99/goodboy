@@ -1,5 +1,8 @@
 import { hostEventOf } from './hostEventOf';
+import { isActionAsked } from './isActionAsked';
 import { isAskingMe } from './isAskingMe';
+import { MAIL_MONEY_WORDS } from './MAIL_MONEY_WORDS';
+import { mailMoneyStateOf } from './mailMoneyStateOf';
 import type { HostEventKind, MailContext, MailItem, MailKind, MailTurn } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
 import { ownTextOf } from './ownTextOf';
@@ -39,7 +42,13 @@ const moneyTurnOf = ({ mails }: MailsParams): MailTurn => {
   if (MAIL_WORDS.unpaid.test(words)) {
     return 'yours';
   }
-  const hasReceipt = mails.some((mail) => MAIL_WORDS.receipt.test(mail.subject));
+  if (last !== undefined && mailMoneyStateOf({ mail: last }) === 'open') {
+    const isAutomatic = MAIL_MONEY_WORDS.automatic.test(words) && !isActionAsked({ mail: last });
+    return isAutomatic ? 'done' : 'yours';
+  }
+  const hasReceipt = mails.some(
+    (mail) => MAIL_WORDS.receipt.test(mail.subject) || mailMoneyStateOf({ mail }) === 'moved',
+  );
   return hasReceipt || MAIL_WORDS.settled.test(words) ? 'done' : 'yours';
 };
 
@@ -50,7 +59,8 @@ const noticeTurnOf = ({ mails, context }: MailsParams): MailTurn => {
     words.includes(project.split('/').at(-1) ?? project),
   );
   const isAlarm = MAIL_WORDS.alarm.test(words) && !MAIL_WORDS.calm.test(words);
-  return (isMine && isAlarm) || MAIL_WORDS.act.test(words) ? 'yours' : 'done';
+  const isAsked = last !== undefined && isActionAsked({ mail: last });
+  return (isMine && isAlarm) || isAsked ? 'yours' : 'done';
 };
 
 export const mailTurnOf = ({ mails, kind, context }: Params): MailTurn => {

@@ -227,6 +227,7 @@ describe('mailReplyDraftOf', () => {
           },
           readAt: 1,
           error: null,
+          isStopped: false,
         },
       },
     });

@@ -3,6 +3,8 @@ import { useEscapeLayer } from '@goodboy/ui';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailProjectRef } from '../../inbox/mailProjectsOf';
 import type { MailEntry } from '../../view/mailEntryTypes';
+import { mailOpenedOf } from '../../view/mailOpenedOf';
+import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailReaderList } from './MailReaderList';
 import { MailReaderPane } from './MailReaderPane';
@@ -37,6 +39,7 @@ export const MailReader = ({
   useEscapeLayer(onBack);
   const at = entries.findIndex((candidate) => candidate.key === entry.key);
   const position = entries.length > 1 ? `, ${at + 1} of ${entries.length}` : '';
+  const message = mailOpenedOf({ row: entry.row });
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1">
       <MailReaderList
@@ -47,7 +50,7 @@ export const MailReader = ({
         onBack={onBack}
       />
       <MailReaderPane
-        key={entry.key}
+        key={message === null ? entry.key : mailUidKeyOf({ message })}
         workspaceId={workspaceId}
         entry={entry}
         messages={messages}

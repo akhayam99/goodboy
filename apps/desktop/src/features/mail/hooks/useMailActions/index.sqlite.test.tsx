@@ -39,6 +39,7 @@ const entryOf = async () => {
       work: 'reply',
       sessionId: null,
       isFirstContact: false,
+      lockedIds: [],
     },
   });
   return mailEntryOf({ row, now: MAIL_NOW });

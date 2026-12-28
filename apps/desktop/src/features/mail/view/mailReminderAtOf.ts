@@ -1,24 +1,10 @@
 import { mailDayOf } from './mailDayOf';
+import { mailMonthOf } from './mailMonthOf';
 
 type Params = {
   readonly due: string | null;
   readonly from: number;
 };
-
-const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-] as const;
 
 const DAYS_BEFORE = 2;
 const REMINDER_HOUR = 9;
@@ -30,7 +16,7 @@ type DueParams = {
 
 const dueDayOf = ({ due, from }: DueParams): number | null => {
   const [first = '', second = ''] = due.toLowerCase().split(' ');
-  const month = MONTHS.findIndex((entry) => entry === second);
+  const month = mailMonthOf({ word: second });
   if (month === -1) {
     return mailDayOf({ word: first, from });
   }

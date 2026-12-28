@@ -1,0 +1,2 @@
+export const MAIL_PLAIN_CODE =
+  /(?:error|status|exit|source|zip|postal|promo(?:tional)?|discount|coupon|voucher|referral|country|area|response|product|tracking|booking|qr|bar|dress)[ -]?codes?|codes?[ -](?:review|base|freeze|postal|promo(?:tionnel)?)|codic[ei] (?:fiscale|sorgente|sconto|errore|postale|promo(?:zionale)?|di errore|cliente|ordine|prodotto|tracking)|c[óo]digos? (?:postal|promocional|de (?:descuento|producto|seguimiento|error))|(?:rabatt|gutschein|aktions|fehler|quell|werbe)[- ]?codes?/giu;

@@ -23,8 +23,11 @@ export const MAIL_SECRET_WORDS = {
     phrases: [
       'link works once|link (?:scade|vale|funziona) (?:tra|per|una)',
       '(?:code|link) (?:expires|is valid)',
-      'link to (?:sign|log) ?in|(?:click|tap) (?:\\p{L}{1,8} ){0,3}to (?:sign|log) ?in',
+      'link to (?:sign|log) ?in',
     ],
+  }),
+  linkPress: phrasePatternOf({
+    phrases: ['(?:click|tap) (?:\\p{L}{1,8} ){0,3}to (?:sign|log) ?in'],
   }),
   action: phrasePatternOf({
     phrases: [

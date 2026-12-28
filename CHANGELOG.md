@@ -12,6 +12,32 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.2
+
+This release makes mail easier to read and keeps For you to the mails that wait for you.
+
+### Improved
+
+#### Mails that are easier to read
+<!-- gb area=app pr=3001 -->
+
+A link shows as its words and says where it goes. A yellow note warns you when the words name one site and the link opens another. Mails keep their titles and lists, and the text stays still while you read.
+
+#### For you holds what waits for you
+<!-- gb area=app pr=3001 -->
+
+Offers and automatic notices go to **Put away**, also when they ask you something. Money you received or sent goes to **Good to know**, then to **Receipts**. A bill, a deadline or a question from a person stays in **For you**.
+
+### Fixed
+
+- Fixed newsletters with long links, and offers with most discount codes, hidden as if they held a sign-in code. They show their subject and open like any other mail. <!-- gb area=app pr=3001 -->
+- Fixed a notice that asks you to verify an account by a date closed as if it held a sign-in link. <!-- gb area=app pr=3001 -->
+- Fixed the open mail giving its place to another one when new mail came in. **Done** and **Later** take the mail on the page. <!-- gb area=app pr=3001 -->
+- Fixed **Done** on one newsletter taking all of them away. Newsletters you finished before this version show once more. <!-- gb area=app pr=3001 -->
+- Fixed a payment you made shown with a plus. When the mail doesn't say which way the money went, the amount has no sign. <!-- gb area=app pr=3001 -->
+- Fixed the Mail page looking empty while Mail is busy. It shows that it is reading your mail and when it tries again. <!-- gb area=app pr=3001 -->
+- Fixed a deadline written as January 3 not showing beside the subject. <!-- gb area=app pr=3001 -->
+
 ## Goodboy v0.69.1
 
 This release reads the mail of this Mac when folders sit inside other folders, as they do in a Gmail account.
