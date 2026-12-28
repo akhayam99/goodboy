@@ -12,6 +12,26 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.4
+
+This release lets Fido speak in a call when you turn it on, and tells you what to do when a site asks for a passkey this Mac doesn't hold.
+
+### Improved
+
+#### Fido in a call
+<!-- gb area=app screen=settings/app pr=0 -->
+
+Fido can read its answers aloud while you are in a call. It is off until you turn on **Read aloud in calls**, in Settings under **Voice and meetings**, below **Read answers aloud**. Others can hear it, through your microphone or when you share the sound of your Mac. When Fido stays silent in a call, its card says why, once per call.
+
+#### A passkey for Google on this Mac
+<!-- gb area=app pr=0 -->
+
+Press **Skip passkey** at Google and sign in another way, and the tab offers **Add passkey**. It opens the passkey page of your Google account, so you can use Touch ID here next time. A passkey kept in iCloud still can't open in a tab.
+
+### Fixed
+
+- Fixed the passkey line above a tab staying with nothing to skip, or saying nothing when a site asked again. It says what to do next. <!-- gb area=app pr=0 -->
+
 ## Goodboy v0.69.3
 
 This release makes the buttons on a changed line answer the first press on a Mac, and keeps a long branch name in its own place in the list of branches.
