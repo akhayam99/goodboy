@@ -1,17 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { AutoDelegation } from '@goodboy/db';
 import { AUTO_SEED_ROOT, AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
-import { traceSegmentsOf } from '../../../../features/auto/chat/trace/traceSegmentsOf';
-import { aView } from '../../../../features/auto/testing/autoViewFixtures';
-import { aLeadPlanRow, aStep } from '../../../../features/auto/testing/traceFixtures';
-import { planRunStepsOf } from '../../../../features/session/components/LeadPage/LeadSteps/planRunStepsOf';
+import { traceSegmentsOf } from '../../../../auto/chat/trace/traceSegmentsOf';
+import { aView } from '../../../../auto/testing/autoViewFixtures';
+import { aLeadPlanRow, aStep } from '../../../../auto/testing/traceFixtures';
+import { planRunStepsOf } from './planRunStepsOf';
 import {
   autoTurnEndsWithBlock,
   makeRuntimeWorld,
   userSays,
   type RuntimeWorld,
-} from '../testing/runtimeWorld';
-import { runLedgerBlockOf } from './runLedgerBlockOf';
+} from '../../../../../store/runtime/auto/testing/runtimeWorld';
+import { runLedgerBlockOf } from '../../../../../store/runtime/auto/runLedger/runLedgerBlockOf';
 
 const TITLES = { '1': 'Cap the retries', '2': 'Tell the relay' };
 const STEPS = Object.entries(TITLES).map(([id, title]) => ({ id, title }));
