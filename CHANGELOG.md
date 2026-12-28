@@ -12,6 +12,14 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.2
+
+This release makes the Mail page show that it is reading your mail.
+
+### Fixed
+
+- Fixed the Mail page looking empty while Mail is busy. It shows that it is reading your mail and when it tries again. <!-- gb area=app pr=0 -->
+
 ## Goodboy v0.69.1
 
 This release reads the mail of this Mac when folders sit inside other folders, as they do in a Gmail account.

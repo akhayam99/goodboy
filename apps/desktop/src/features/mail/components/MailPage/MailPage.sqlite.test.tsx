@@ -345,33 +345,107 @@ describe('the Mail app behind the page', () => {
     }
   });
 
-  it.each([{ items: [] }, { items: [ASK()] }])(
-    'says in one quiet line that Mail is busy',
-    async ({ items }) => {
-      stubMail({
-        handlers: {
-          mail_mac_accounts: [MAC],
-          mail_list: () => ({
-            ...listed({ items: items.map((item) => ({ ...item, accountId: macAccountId() })) }),
-            isPartial: true,
-            isBusy: true,
-            waitMs: 30_000,
-          }),
+  type RoundParams = Partial<Omit<MailList, 'items'>> & {
+    readonly mails?: ReadonlyArray<MailMessage>;
+  };
+
+  const roundOf = ({ mails = [], ...rest }: RoundParams): MailList => ({
+    ...listed({ items: mails.map((item) => ({ ...item, accountId: macAccountId() })) }),
+    ...rest,
+  });
+
+  const showRound = (round: RoundParams) =>
+    act(async () => {
+      useAppStore.setState({
+        mailInboxes: {
+          [harborline]: { list: roundOf(round), readAt: Date.now(), error: null },
         },
       });
-      await connectMac();
-      render(<Page workspaceId={harborline} />);
+    });
 
-      await screen.findByText('Mail is busy. The read goes on when Mail answers.', undefined, WAIT);
-      await waitFor(() => expect(screen.queryByLabelText('Reading your mail')).toBeNull(), WAIT);
-      expect(screen.queryAllByRole('button', { name: /^Open Nora Vale/ })).toHaveLength(
-        items.length,
-      );
-      expect(screen.queryByText('Reading the last 30 days')).toBeNull();
-      expect(screen.queryByText('Nothing needs you')).toBeNull();
-      expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
-    },
-  );
+  const BUSY = { isPartial: true, isBusy: true, waitMs: 30_000 } as const;
+
+  const openRound = async (round: RoundParams) => {
+    stubMail({
+      handlers: { mail_mac_accounts: [MAC], mail_list: () => roundOf(round) },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+  };
+
+  it('keeps the reading rows and says why while Mail is busy and no mail is here', async () => {
+    await openRound(BUSY);
+
+    await screen.findByText(
+      'Mail is busy with its own work. Next try within a minute.',
+      undefined,
+      WAIT,
+    );
+    screen.getByRole('heading', { name: 'Reading your mail' });
+    screen.getByRole('status', { name: 'Reading your mail' });
+    expect(screen.queryByText('Reading the last 30 days')).toBeNull();
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
+  });
+
+  it('keeps the list and the sign near the title while Mail is busy', async () => {
+    await openRound({ ...BUSY, mails: [ASK()] });
+
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    const sign = screen.getByText('Reading the last 30 days');
+    screen.getByText('1 mail so far');
+    expect(document.querySelector('[data-mail-page]')?.contains(sign)).toBe(false);
+    expect(screen.queryByText(/Mail is busy/)).toBeNull();
+    expect(screen.queryByLabelText('Reading your mail')).toBeNull();
+  });
+
+  it('keeps one look through every round with no mail, then draws the list', async () => {
+    await openRound({ isPartial: true, waitMs: 60_000 });
+    await screen.findByText(`Loading the last 30 days of ${MAC.address}.`, undefined, WAIT);
+    const rows = screen.getByRole('status', { name: 'Reading your mail' });
+
+    const rounds: ReadonlyArray<readonly [RoundParams, string]> = [
+      [{ isWaking: true }, 'Mail is still loading your messages.'],
+      [BUSY, 'Mail is busy with its own work. Next try within a minute.'],
+      [{ isPartial: true, waitMs: 60_000 }, `Loading the last 30 days of ${MAC.address}.`],
+      [{ ...BUSY, mails: [SENT()] }, 'Mail is busy with its own work. Next try within a minute.'],
+    ];
+    for (const [round, line] of rounds) {
+      await showRound(round);
+      screen.getByText(line);
+      expect(screen.getByRole('status', { name: 'Reading your mail' })).toBe(rows);
+    }
+
+    await showRound({ isPartial: true, waitMs: 60_000, mails: [ASK()] });
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    expect(rows.isConnected).toBe(false);
+  });
+
+  it('says there is no mail once the read is over and found none', async () => {
+    await openRound({});
+
+    await screen.findByText('No mail in the last 30 days', undefined, WAIT);
+    expect(screen.queryByLabelText('Reading your mail')).toBeNull();
+    expect(screen.queryByText('Reading the last 30 days')).toBeNull();
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+  });
+
+  it('goes on reading beside the problem of another mailbox', async () => {
+    await openRound({
+      ...BUSY,
+      failedAccounts: [
+        { accountId: brandId<MailAccountId>({ value: 'gone' }), kind: 'mac_gone', message: 'gone' },
+      ],
+    });
+    await screen.findByRole('status', { name: 'Reading your mail' }, WAIT);
+    await showRound({
+      ...BUSY,
+      failedAccounts: [{ accountId: macAccountId(), kind: 'mac_gone', message: 'gone' }],
+    });
+
+    screen.getByText(`Couldn't read ${MAC.address}`);
+    screen.getByRole('status', { name: 'Reading your mail' });
+  });
 
   it('says in a quiet line that sent mail is missing', async () => {
     stubMail({

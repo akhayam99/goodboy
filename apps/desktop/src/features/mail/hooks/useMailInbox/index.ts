@@ -18,10 +18,12 @@ type Computed = {
   readonly workspaceId: WorkspaceId;
   readonly view: MailView;
   readonly isListWhole: boolean;
+  readonly isListReading: boolean;
 };
 
 export type MailInboxRead = {
   readonly accounts: ReadonlyArray<MailAccount> | null;
+  readonly shownAddresses: ReadonlyArray<string>;
   readonly shownCount: number;
   readonly messages: ReadonlyArray<MailMessage>;
   readonly projects: ReadonlyArray<MailProjectRef>;
@@ -31,8 +33,9 @@ export type MailInboxRead = {
   readonly missed: number;
   readonly isWaking: boolean;
   readonly isBusy: boolean;
+  readonly waitMs: number;
+  readonly isReading: boolean;
   readonly isReadWhole: boolean;
-  readonly isPartial: boolean;
   readonly hasFailed: boolean;
   readonly sentMissing: ReadonlyArray<MailAccountId>;
   readonly reload: () => Promise<void>;
@@ -87,6 +90,18 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const isListWhole =
     !hasFailed && inbox?.list?.isPartial === false && !inbox.list.isWaking && missed === 0;
 
+  const hasStopped = (inbox?.error ?? null) !== null;
+  const isListReading =
+    !hasStopped &&
+    (inbox === undefined || inbox.list === null || inbox.list.isPartial || inbox.list.isWaking);
+  const shownAddresses = useMemo(
+    () =>
+      (accounts ?? [])
+        .filter((account) => shownIds.includes(account.id))
+        .map((account) => account.address),
+    [accounts, shownIds],
+  );
+
   const [computed, setComputed] = useState<Computed | null>(null);
   const imitated = useMemo(() => imitatedMailsOf({ messages }), [messages]);
   const context = useMemo(
@@ -108,28 +123,41 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     let isLatest = true;
     void mailViewOf({ messages, context, marks, hides, now, imitated }).then((view) => {
       if (isLatest) {
-        setComputed({ workspaceId, view, isListWhole });
+        setComputed({ workspaceId, view, isListWhole, isListReading });
       }
     });
     return () => {
       isLatest = false;
     };
-  }, [workspaceId, isListRead, isListWhole, messages, context, marks, hides, now, imitated]);
+  }, [
+    workspaceId,
+    isListRead,
+    isListWhole,
+    isListReading,
+    messages,
+    context,
+    marks,
+    hides,
+    now,
+    imitated,
+  ]);
 
-  const hasInboxMail = messages.some((message) => message.box === 'inbox');
+  const drawn = computed?.workspaceId === workspaceId ? computed : null;
 
   return {
     accounts,
+    shownAddresses,
     shownCount: shownIds.length,
     messages,
     projects,
-    view: computed?.workspaceId === workspaceId ? computed.view : null,
+    view: drawn?.view ?? null,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
-    isWaking: inbox?.list?.isWaking === true && !hasInboxMail && !hasFailed,
+    isWaking: inbox?.list?.isWaking === true,
     isBusy: inbox?.list?.isBusy === true,
-    isReadWhole: isListWhole && computed?.workspaceId === workspaceId && computed.isListWhole,
-    isPartial: inbox?.list?.isPartial === true,
+    waitMs: inbox?.list?.waitMs ?? 0,
+    isReading: isListReading || drawn?.isListReading === true,
+    isReadWhole: isListWhole && drawn?.isListWhole === true,
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,
     missed,

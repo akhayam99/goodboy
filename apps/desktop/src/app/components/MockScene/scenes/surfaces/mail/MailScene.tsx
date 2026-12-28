@@ -35,6 +35,10 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   failed: [],
   unread: [],
   'sent-missing': [],
+  reading: [],
+  busy: [],
+  'busy-some': [],
+  'no-mail': [],
 };
 
 export const MailScene = ({ variant }: Props) => {

@@ -12,7 +12,9 @@ import { useMailActions } from '../../hooks/useMailActions';
 import { useMailInbox } from '../../hooks/useMailInbox';
 import { useMailOpening } from '../../hooks/useMailOpening';
 import { useMailSelection } from '../../hooks/useMailSelection';
+import { hasMailOnBoard } from '../../view/hasMailOnBoard';
 import { mailBoardOf } from '../../view/mailBoardOf';
+import { mailReadingLineOf } from '../../view/mailReadingLineOf';
 import type { MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
@@ -25,7 +27,8 @@ import { mailGroupsOf } from '../../view/mailGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
 import { MailSentMissing } from './MailSentMissing';
-import { MailWait } from './MailWait';
+import { MailReading } from './MailReading';
+import { MailReadingBadge } from './MailReadingBadge';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -115,11 +118,8 @@ export const MailPage = ({ workspaceId }: Props) => {
   });
 
   const isUnconnected = read.accounts !== null && read.accounts.length === 0;
-  const isUnread = read.hasFailed && read.messages.length === 0;
-  const isLoading =
-    !isUnread &&
-    (board === null ||
-      (!read.isBusy && (read.isWaking || (read.isPartial && read.messages.length === 0))));
+  const isUnread = read.hasFailed && !read.isReading && read.messages.length === 0;
+  const isLoading = !isUnread && (board === null || (read.isReading && !hasMailOnBoard({ board })));
   const isUnshown = !isUnconnected && read.accounts !== null && read.shownCount === 0;
 
   const toggleZone = useCallback(
@@ -158,11 +158,7 @@ export const MailPage = ({ workspaceId }: Props) => {
         page="mail"
         title={NAMES.mail}
         badge={
-          read.isPartial && !read.isBusy && !isLoading ? (
-            <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
-              Reading the last 30 days
-            </span>
-          ) : null
+          read.isReading && !isLoading ? <MailReadingBadge count={read.messages.length} /> : null
         }
         guide={<PageGuideButton />}
         actions={
@@ -211,14 +207,23 @@ export const MailPage = ({ workspaceId }: Props) => {
                   isReading={isOpening}
                   onRetry={read.reload}
                 />
-                <MailWait isBusy={read.isBusy} isWaking={read.isWaking} />
-                {isLoading ? <SkeletonRows label="Reading your mail" count={4} /> : null}
+                {isLoading ? (
+                  <MailReading
+                    line={mailReadingLineOf({
+                      addresses: read.shownAddresses,
+                      isWaking: read.isWaking,
+                      isBusy: read.isBusy,
+                      waitMs: read.waitMs,
+                    })}
+                  />
+                ) : null}
                 {board === null || isLoading || isUnread ? null : (
                   <MailWrittenDomainsContext.Provider value={writtenDomains}>
                     <>
                       <MailHome
                         board={board}
                         isReadWhole={read.isReadWhole}
+                        hasMail={read.messages.length > 0}
                         folded={folded}
                         openPile={openPile}
                         cursor={cursor}

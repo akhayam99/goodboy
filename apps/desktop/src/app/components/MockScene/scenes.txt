@@ -611,6 +611,8 @@ live-edit-conflict
 mail-accounts-one
 mail-accounts-seven
 mail-accounts-three
+mail-busy
+mail-busy-some
 mail-check
 mail-connect
 mail-connect-denied
@@ -623,8 +625,10 @@ mail-finding
 mail-folded
 mail-home
 mail-imitation
+mail-no-mail
 mail-open
 mail-pile
+mail-reading
 mail-sent-missing
 mail-session
 mail-unread

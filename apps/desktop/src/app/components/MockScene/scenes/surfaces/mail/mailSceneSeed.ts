@@ -40,9 +40,14 @@ export type MailSceneVariant =
   | 'waking'
   | 'failed'
   | 'unread'
-  | 'sent-missing';
+  | 'sent-missing'
+  | 'reading'
+  | 'busy'
+  | 'busy-some'
+  | 'no-mail';
 
 const HOUR_MS = 3_600_000;
+const BUSY_WAIT_MS = 60_000;
 const NOW = Date.now();
 
 const ACCOUNT: MailAccount = {
@@ -81,6 +86,9 @@ const accountsOf = ({ variant }: VariantParams): ReadonlyArray<MailAccount> => {
     'accounts-seven': 7,
     waking: 1,
     unread: 1,
+    reading: 3,
+    busy: 1,
+    'busy-some': 1,
   };
   const count = counts[variant];
   return count === undefined ? [ACCOUNT] : MAC_ACCOUNTS.slice(0, count);
@@ -400,6 +408,18 @@ const failuresOf = ({ variant }: VariantParams): ReadonlyArray<MailAccountFailur
   return [];
 };
 
+const EMPTY_LISTS: ReadonlySet<MailSceneVariant> = new Set([
+  'waking',
+  'unread',
+  'reading',
+  'busy',
+  'no-mail',
+]);
+
+const BUSY_LISTS: ReadonlySet<MailSceneVariant> = new Set(['busy', 'busy-some']);
+
+const PARTIAL_LISTS: ReadonlySet<MailSceneVariant> = new Set(['reading', 'busy', 'busy-some']);
+
 export const installMailScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'mail_mac_state') {
@@ -455,15 +475,15 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {
-          items: variant === 'waking' || variant === 'unread' ? [] : messagesOf({ variant }),
+          items: EMPTY_LISTS.has(variant) ? [] : messagesOf({ variant }),
           failedAccounts: failuresOf({ variant }),
           sentMissing: variant === 'sent-missing' ? [ACCOUNT.id] : [],
           isCut: false,
-          isPartial: false,
+          isPartial: PARTIAL_LISTS.has(variant),
           missed: variant === 'accounts-seven' ? 2 : 0,
           isWaking: variant === 'waking',
-          isBusy: false,
-          waitMs: 0,
+          isBusy: BUSY_LISTS.has(variant),
+          waitMs: BUSY_LISTS.has(variant) ? BUSY_WAIT_MS : 0,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,
