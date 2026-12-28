@@ -1,3 +1,4 @@
+import { isOutreachMail } from './isOutreachMail';
 import type { MailContext, MailItem } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
 import { ownTextOf } from './ownTextOf';
@@ -22,7 +23,7 @@ export const isAskingMe = ({ mail, context }: Params): boolean => {
     return false;
   }
   const isKnown = knownPeople.includes(mail.from.address);
-  if (!isKnown && MAIL_WORDS.outreach.test(`${mail.subject}\n${text}`)) {
+  if (!isKnown && isOutreachMail({ subject: mail.subject, text })) {
     return false;
   }
   if (MAIL_WORDS.ask.test(text)) {

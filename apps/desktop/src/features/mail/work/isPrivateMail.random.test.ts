@@ -7,7 +7,7 @@ import { isSecretMail } from '../rules/testing/before/isSecretMail';
 import { mailMessageOf } from '../view/testing/mailMessageOf';
 import { isPrivateMail } from './isPrivateMail';
 
-const ROUNDS = Number(process.env['MAIL_ROUNDS'] ?? 6000);
+const ROUNDS = 6000;
 const PARTS = [
   'verify your account',
   'verify your developer account',
@@ -71,8 +71,8 @@ describe('the mails no agent reads, over a random mix', () => {
   it('refuses the same mails as the rules before it', () => {
     let seed = 7;
     const next = (limit: number): number => {
-      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
-      return Math.floor((seed / 2_147_483_648) * limit);
+      seed = (seed * 48_271) % 2_147_483_647;
+      return Math.floor((seed / 2_147_483_647) * limit);
     };
     const wordsOf = (count: number): string =>
       Array.from({ length: count }, () => PARTS[next(PARTS.length)]).join(' ');

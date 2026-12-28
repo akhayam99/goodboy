@@ -49,22 +49,20 @@ export const MAIL_WORDS = {
   act: phrasePatternOf({
     phrases: [
       '(?<!no )action (?:needed|required)|pick (?:it )?up by',
-      'will be (?:deleted|suspended)|(?:verify|confirm) your (?:account|identity)[^\\n]{0,60} by',
+      'will be (?:deleted|suspended)',
+      '(?:verify|confirm) your (?:[\\p{L}\\d&-]{1,24} ){0,3}(?:account|identity)[^\\n]{0,60} (?:by(?! (?:click|tap|press|follow|sign|log|enter|visit)\\p{L}{0,4})|before|until)',
+      'your deadline to (?:verify|confirm|complete|submit)',
       'azione richiesta|in giacenza|ritira(?:re)? (?:il|entro)',
       'rispondi (?:conferm[a-z]*|s[iì])|altrimenti (?:lo|la) annull[a-z]*',
       'verr[aà] (?:sospes|eliminat)[oa]|verifica [^\\n]{0,30}(?:account|identit[aà])[^\\n]{0,60} entro',
       'handlung erforderlich|action requise|acci[oó]n (?:requerida|necesaria)',
+      '(?:best[aä]tig|verifizier)\\p{L}{0,4} (?:sie )?(?:ihre?|deine?) (?:[\\p{L}\\d&-]{1,24} ){0,3}(?:konto|identit[aä]t)[^\\n]{0,60} bis',
+      'v[eé]rifiez votre (?:[\\p{L}\\d&-]{1,24} ){0,3}(?:compte|identit[eé])[^\\n]{0,60} avant',
+      'verifica tu (?:[\\p{L}\\d&-]{1,24} ){0,3}(?:cuenta|identidad)[^\\n]{0,60} antes del?',
     ],
   }),
   expiry: phrasePatternOf({
     phrases: ['will expire|expires (?:on|in|today|tomorrow)', 'scade (?:il|tra|oggi|domani)'],
-  }),
-  moneyIn: phrasePatternOf({
-    phrases: [
-      "you(?:'ve| have)? (?:got|received) (?:money|a payment)|sent you (?:money|a payment)",
-      '(?:hai ricevuto|ti ha inviato) (?:denaro|un pagamento|dei soldi)',
-      'geld erhalten|has recibido (?:dinero|un pago)|vous avez re[cç]u (?:de l.argent|un paiement)',
-    ],
   }),
   campaign: phrasePatternOf({
     phrases: [
@@ -136,16 +134,6 @@ export const MAIL_WORDS = {
     phrases: [
       'thanks|thank you|cheers|perfect|great|got it',
       'grazie|perfetto|ottimo|ricevuto|tutto (?:ok|chiaro|bene)',
-    ],
-  }),
-  outreach: phrasePatternOf({
-    phrases: [
-      'help (?:companies|teams)|(?:teams|companies) like yours|qualified leads|case study|roi',
-      'book a (?:quick )?(?:demo|call)|(?:short|quick|brief|free) (?:demo|deck)|15[- ]minutes?',
-      'bumping this|(?:saw|came across) your profile',
-      'aiutiamo aziende|(?:aziende|realt[aà]) come la (?:tua|vostra)|call conoscitiva',
-      '(?:dieci|quindici) minuti|(?:visto|trovato) il tuo profilo|ral (?:interessante|fino)',
-      'opportunit[aà] (?:di lavoro|professionale|senior)|soluzione (?:innovativa|leader)',
     ],
   }),
   time: phrasePatternOf({

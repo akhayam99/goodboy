@@ -1,5 +1,6 @@
 import { hasCompanyName } from './hasCompanyName';
 import { hasOwnAddress } from './hasOwnAddress';
+import { isMoneyMoved } from './isMoneyMoved';
 import { MAIL_ROLE_ADDRESS } from './MAIL_ROLE_ADDRESS';
 import { mailClosingOf } from './mailClosingOf';
 import { mailNamePartsOf } from './mailNamePartsOf';
@@ -28,7 +29,6 @@ const MACHINE_SUBJECTS = [
   MAIL_WORDS.invoice,
   MAIL_WORDS.receipt,
   MAIL_WORDS.unpaid,
-  MAIL_WORDS.moneyIn,
   MAIL_WORDS.order,
   MAIL_WORDS.act,
 ];
@@ -50,8 +50,11 @@ export const isPersonMail = ({ mail, isWrittenTo, isAnswer }: Params): boolean =
   const isUnattended = MAIL_WORDS.noReply.test(text);
   const isLeavable = MAIL_WORDS.unsubscribe.test(text);
   const isCampaign = MAIL_WORDS.campaign.test(subject);
+  const isMoved = isMoneyMoved({ subject });
+  const isPaying = isMoved && (isCompany || isShared);
   const isAsking =
-    (links === 0 && text.includes('?')) || (links <= FEW_LINKS && MAIL_WORDS.ask.test(text));
+    !isPaying &&
+    ((links === 0 && text.includes('?')) || (links <= FEW_LINKS && MAIL_WORDS.ask.test(text)));
   const domain = from.address.slice(from.address.lastIndexOf('@') + 1).toLowerCase();
   const against = pointsOf({
     signs: [
@@ -63,7 +66,8 @@ export const isPersonMail = ({ mail, isWrittenTo, isAnswer }: Params): boolean =
       [isLeavable, 2],
       [isCompany, 2],
       [isCampaign, 2],
-      [MACHINE_SUBJECTS.some((pattern) => pattern.test(subject)), 2],
+      [isMoved || MACHINE_SUBJECTS.some((pattern) => pattern.test(subject)), 2],
+      [isMoved && isShared, 1],
       [links >= SOME_LINKS, 1],
       [links >= MANY_LINKS, 1],
       [isShared, 1],

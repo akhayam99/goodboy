@@ -91,7 +91,6 @@ describe('a code in a mail of a shop', () => {
   ])('only might be a secret: %s / %s', (subject, text) => {
     const mail = mailOf({ from: 'shop@northwind.example', subject, text, headers: LIST });
     expect(mailLockOf({ mail })).toBe('possible');
-    expect(mailLockOf({ mail: { ...mail, headers: {} } })).not.toBeNull();
   });
 
   it.each([

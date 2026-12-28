@@ -1,5 +1,6 @@
 import { hostEventOf } from './hostEventOf';
 import { isActionAsked } from './isActionAsked';
+import { isMoneyMoved } from './isMoneyMoved';
 import { isAskingMe } from './isAskingMe';
 import type { HostEventKind, MailContext, MailItem, MailKind, MailTurn } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
@@ -40,7 +41,9 @@ const moneyTurnOf = ({ mails }: MailsParams): MailTurn => {
   if (MAIL_WORDS.unpaid.test(words)) {
     return 'yours';
   }
-  const hasReceipt = mails.some((mail) => MAIL_WORDS.receipt.test(mail.subject));
+  const hasReceipt = mails.some(
+    ({ subject }) => MAIL_WORDS.receipt.test(subject) || isMoneyMoved({ subject }),
+  );
   return hasReceipt || MAIL_WORDS.settled.test(words) ? 'done' : 'yours';
 };
 

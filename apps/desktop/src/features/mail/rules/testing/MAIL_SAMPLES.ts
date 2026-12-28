@@ -45,11 +45,11 @@ export const MAIL_SAMPLES: ReadonlyArray<MailSample> = [
   },
   {
     about: 'an unknown person on a personal mailbox with no name',
-    from: 'marco.b77@gmail.com',
+    from: 'mb77@gmail.com',
     subject: 'Bicicletta',
     text: 'Salve, la bicicletta è ancora in vendita?',
     group: 'For you',
-    dock: 'marco.b77@gmail.com waits for a reply',
+    dock: 'mb77@gmail.com waits for a reply',
   },
   {
     about: 'a small company that writes from info',

@@ -3,40 +3,14 @@ import type { MailMessage } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { dockJobOf } from '../components/MailReader/MailDock/dockJobOf';
 import { mailLockOf } from '../rules/mailLockOf';
-import { MAIL_CONTEXT } from '../rules/testing/MAIL_CONTEXT';
 import { MAIL_SAMPLES, type MailSample } from '../rules/testing/MAIL_SAMPLES';
-import { imitatedMailsOf } from './imitatedMailsOf';
-import { mailBoardOf } from './mailBoardOf';
 import type { MailEntry } from './mailEntryTypes';
-import { mailGroupsOf } from './mailGroupsOf';
-import { mailViewOf } from './mailViewOf';
-import { MAIL_NOW, mailMessageOf } from './testing/mailMessageOf';
-
-type Place = {
-  readonly group: string;
-  readonly entry: MailEntry;
-};
-
-type MessagesParams = { readonly messages: ReadonlyArray<MailMessage> };
+import { mailMessageOf } from './testing/mailMessageOf';
+import { mailPlacesOf } from './testing/mailPlacesOf';
 
 type SampleParams = { readonly sample: MailSample };
 
 type EntryParams = { readonly entry: MailEntry };
-
-const placesOf = async ({ messages }: MessagesParams): Promise<ReadonlyArray<Place>> => {
-  const view = await mailViewOf({
-    messages,
-    marks: [],
-    hides: [],
-    now: MAIL_NOW,
-    context: MAIL_CONTEXT,
-    imitated: imitatedMailsOf({ messages }),
-  });
-  const board = mailBoardOf({ view, hides: [], search: '', now: MAIL_NOW });
-  return mailGroupsOf({ board }).flatMap(({ label, entries }) =>
-    entries.map((entry) => ({ group: label, entry })),
-  );
-};
 
 const messageOf = ({ sample }: SampleParams): MailMessage => {
   const { from, name = '', subject, text, headers = {} } = sample;
@@ -55,7 +29,7 @@ const dockLineOf = ({ entry }: EntryParams): string | undefined => {
 describe('where a mail lands', () => {
   it.each(MAIL_SAMPLES)('$about', async (sample) => {
     const message = messageOf({ sample });
-    const [place, ...others] = await placesOf({ messages: [message] });
+    const [place, ...others] = await mailPlacesOf({ messages: [message] });
 
     expect(others).toEqual([]);
     expect(place?.group).toBe(sample.group);
@@ -65,7 +39,7 @@ describe('where a mail lands', () => {
 
   it('shows the subject of a possible lock and hides the one of a certain lock', async () => {
     for (const sample of MAIL_SAMPLES.filter(({ lock }) => lock !== undefined)) {
-      const [place] = await placesOf({ messages: [messageOf({ sample })] });
+      const [place] = await mailPlacesOf({ messages: [messageOf({ sample })] });
 
       expect(place?.entry.isLocked).toBe(true);
       expect(place?.entry.subject).toBe(
@@ -92,7 +66,7 @@ describe('where a mail lands', () => {
       refs: [mine.id],
     });
 
-    const places = await placesOf({ messages: [mine, answer] });
+    const places = await mailPlacesOf({ messages: [mine, answer] });
 
     expect(places.map(({ group }) => group)).toEqual(['For you']);
   });
@@ -104,7 +78,7 @@ describe('where a mail lands', () => {
       text: 'Can you fill in the form? Please do not reply to this mail.',
     });
 
-    const [place] = await placesOf({ messages: [message] });
+    const [place] = await mailPlacesOf({ messages: [message] });
 
     expect(place?.group).toBe('For you');
     expect(place?.entry.row.work).toBe('openMail');
@@ -122,7 +96,7 @@ describe('where a mail lands', () => {
       }),
     );
 
-    const places = await placesOf({ messages: mails });
+    const places = await mailPlacesOf({ messages: mails });
 
     expect(places.map(({ group }) => group)).toEqual(['Newsletters', 'Newsletters']);
   });
@@ -134,7 +108,7 @@ describe('one address, one face', () => {
       (sample, index) => ({ ...messageOf({ sample }), uid: index + 1, id: `mail-${index + 1}` }),
     );
 
-    const places = await placesOf({ messages });
+    const places = await mailPlacesOf({ messages });
 
     expect(places).toHaveLength(2);
     expect(places.map(({ entry }) => entry.title)).toEqual(['Acme Pay', 'Acme Pay']);
@@ -154,7 +128,7 @@ describe('one address, one face', () => {
       }),
     );
 
-    const places = await placesOf({ messages });
+    const places = await mailPlacesOf({ messages });
 
     expect(places.map(({ entry }) => entry.title).sort()).toEqual(['Nora Vale', 'Sam Keller']);
     expect(new Set(places.map(({ entry }) => entry.face.name)).size).toBe(1);
@@ -164,7 +138,7 @@ describe('one address, one face', () => {
     const good = mailMessageOf({ uid: 1, from: 'desk@fjord.example', name: 'Fjord Desk' });
     const bad = mailMessageOf({ uid: 2, from: 'desk@fjord.example', isVerified: false });
 
-    const places = await placesOf({ messages: [good, bad] });
+    const places = await mailPlacesOf({ messages: [good, bad] });
 
     expect(places.map(({ entry }) => entry.title).sort()).toEqual([
       'Fjord Desk',

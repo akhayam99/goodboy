@@ -1,9 +1,10 @@
+import { MAIL_WORDS } from '../rules/mailWords';
 import { amountLabelOf } from './amountLabelOf';
 import { isPaymentMail } from './isPaymentMail';
-import { MAIL_FACT_WORDS } from './MAIL_FACT_WORDS';
 import { mailAmountOf } from './mailAmountOf';
 import type { MailTotal, MailViewRow } from './mailViewTypes';
 import { mailWordingOf } from './mailWordingOf';
+import { moneyWayOf } from './moneyWayOf';
 
 type Params = {
   readonly rows: ReadonlyArray<MailViewRow>;
@@ -17,10 +18,14 @@ const isReceipt = ({ row }: RowParams): boolean => {
   if (message === undefined || row.turn !== 'done') {
     return false;
   }
-  if (MAIL_FACT_WORDS.incoming.test(mailWordingOf({ message }))) {
+  if (row.kind !== 'money' && !isPaymentMail({ message })) {
     return false;
   }
-  return row.kind === 'money' || isPaymentMail({ message });
+  const way = moneyWayOf({ message });
+  if (way !== null) {
+    return way === 'out';
+  }
+  return MAIL_WORDS.receipt.test(message.subject) || MAIL_WORDS.invoice.test(message.subject);
 };
 
 export const mailMonthTotalOf = ({ rows, now }: Params): MailTotal | null => {
