@@ -1,7 +1,7 @@
 import { cancelLimitContinue } from './cancelLimitContinue';
 import { clearAgentLimitStops } from './clearAgentLimitStops';
 import { continueAfterLimit } from './continueAfterLimit';
-import { openLimitStops } from './openLimitStops';
+import { loadLimitStops } from './loadLimitStops';
 import { recordLimitStop } from './recordLimitStop';
 import { startDueLimitStops } from './startDueLimitStops';
 import { limitStopsInitialState } from './state';
@@ -14,6 +14,6 @@ export const createLimitStopsSlice = ({ set, get }: SliceDeps): LimitStopsSlice 
   continueAfterLimit: continueAfterLimit({ set, get }),
   cancelLimitContinue: cancelLimitContinue({ set, get }),
   clearAgentLimitStops: clearAgentLimitStops({ set, get }),
-  openLimitStops: openLimitStops({ set, get }),
+  loadLimitStops: loadLimitStops({ set, get }),
   startDueLimitStops: startDueLimitStops({ set, get }),
 });

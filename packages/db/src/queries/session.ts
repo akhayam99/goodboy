@@ -539,13 +539,11 @@ export const isSessionDeleted = async ({ db, id }: IsSessionDeletedParams): Prom
 
 export const archiveSession = async (db: Database, id: SessionId): Promise<void> => {
   const nowMs = Date.now();
-  await db.transaction({
-    statements: [
-      forgetForceAllowedStatement({ sessionId: id }),
-      { sql: 'UPDATE sessions SET archived_at = ? WHERE id = ?', params: [nowMs, id] },
-      offerSessionContinuationsStatement({ sessionId: id, nowMs }),
-    ],
-  });
+  const offer = offerSessionContinuationsStatement({ sessionId: id, nowMs });
+  await db.execute(offer.sql, offer.params);
+  const forget = forgetForceAllowedStatement({ sessionId: id });
+  await db.execute(forget.sql, forget.params);
+  await db.execute('UPDATE sessions SET archived_at = ? WHERE id = ?', [nowMs, id]);
 };
 
 export const unarchiveSession = async (db: Database, id: SessionId): Promise<void> => {

@@ -17,7 +17,7 @@ export type ClearAgentLimitStopsParams = {
   readonly agentId: AgentId;
 };
 
-export type OpenLimitStopsParams = {
+export type LoadLimitStopsParams = {
   readonly workspaceId: WorkspaceId;
 };
 
@@ -26,6 +26,6 @@ export type LimitStopsSlice = LimitStopsState & {
   continueAfterLimit(params: LimitStopRunParams): Promise<void>;
   cancelLimitContinue(params: LimitStopRunParams): Promise<void>;
   clearAgentLimitStops(params: ClearAgentLimitStopsParams): Promise<void>;
-  openLimitStops(params: OpenLimitStopsParams): Promise<void>;
+  loadLimitStops(params: LoadLimitStopsParams): Promise<void>;
   startDueLimitStops(): Promise<void>;
 };

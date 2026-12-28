@@ -7,6 +7,7 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'away-banner': ['notifications off', 'notify', 'alert', 'turn off notifications'],
   'dock-badge': ['notifications off', 'badge', 'count', 'red number'],
   'reopen-last': ['reopen last workspace', 'launch', 'startup', 'start up'],
+  'continue-after-limit': ['usage limit', 'rate limit', 'resume by itself', 'start again'],
   'call-chip': ['transcribe calls', 'meeting', 'record', 'zoom', 'meet'],
   'transcribe-language': ['transcribe calls', 'meeting language'],
   'open-editor': ['vs code', 'vscode', 'open in cursor', 'ide', 'zed'],
