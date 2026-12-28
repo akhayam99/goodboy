@@ -58,6 +58,28 @@ describe('the mail scenes', () => {
     expect(screen.queryByRole('region', { name: 'Next step' })).toBeNull();
   });
 
+  it('keeps a mail with a code closed and its subject hidden', async () => {
+    const Scene = MAIL_PLACE_SCENES['mail-closed'];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByRole('button', { name: 'Show text' }, WAIT);
+    expect(screen.queryByText(/482913/)).toBeNull();
+  });
+
+  it.each([
+    ['mail-letter', 'What you bought'],
+    ['mail-letter-plain', 'New year, new notes'],
+    ['mail-letter-notice', 'Italiano'],
+    ['mail-letter-offer', 'Made for you'],
+    ['mail-letter-warning', 'Made for you'],
+    ['mail-letter-question', 'What you bought'],
+  ] as const)('opens the mail of %s', async (id, name) => {
+    const Scene = MAIL_PLACE_SCENES[id];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByRole('heading', { name }, WAIT);
+  });
+
   it('offers the mail of this Mac in the connect scene', async () => {
     onMac();
     const Scene = MAIL_PLACE_SCENES['mail-connect'];

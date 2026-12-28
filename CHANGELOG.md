@@ -14,11 +14,25 @@ onto its own paragraph.
 
 ## Goodboy v0.69.2
 
-This release makes the Mail page show that it is reading your mail.
+This release makes mail easier to read and keeps For you to the mails that wait for you.
+
+### Improved
+
+#### Mails that are easier to read
+<!-- gb area=app pr=0 -->
+
+A link shows as its words and says where it goes, and a yellow note warns you when something looks wrong. Mails keep their titles and lists, and nothing runs off the page.
+
+#### For you holds what waits for you
+<!-- gb area=app pr=0 -->
+
+Offers and automatic notices go to **Put away**, also when they ask you something. A bill, a deadline or a question from a person stays in **For you**.
 
 ### Fixed
 
+- Fixed newsletters hidden as if they held a code. They show their subject and open like any other mail. <!-- gb area=app pr=0 -->
 - Fixed the Mail page looking empty while Mail is busy. It shows that it is reading your mail and when it tries again. <!-- gb area=app pr=0 -->
+- Fixed a deadline written as January 3 not showing beside the subject. <!-- gb area=app pr=0 -->
 
 ## Goodboy v0.69.1
 

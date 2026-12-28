@@ -44,6 +44,7 @@ export type MailSceneVariant =
   | 'pile'
   | 'notices'
   | 'locked'
+  | 'closed'
   | 'account'
   | 'folded'
   | 'empty'
@@ -401,7 +402,7 @@ const LETTERS: ReadonlyArray<MailMessage> = [
     uid: 60,
     from: 'service@northwindpay.example',
     name: 'Northwind Pay',
-    subject: 'Can you check your payment to Acme Cloud?',
+    subject: 'Receipt for your payment to Acme Cloud',
     hoursAgo: 0.3,
     text: LETTER_FORMATTED.text,
     spans: LETTER_FORMATTED.spans,

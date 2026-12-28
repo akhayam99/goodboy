@@ -406,7 +406,7 @@
         },
         {
           "title": "Reading a mail",
-          "text": "A mail opens beside the group it came from, as plain text, with attachments listed and never opened.",
+          "text": "A mail opens beside the group it came from, with its titles and lists, and no picture is loaded.",
           "group": "Mail",
           "also": "read a mail"
         },

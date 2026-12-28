@@ -252,9 +252,12 @@ describe('the reader', () => {
     await waitFor(() => expect(screen.queryByText(PLAIN.text)).toBeNull());
   });
 
-  it('names no signer and shows the host when the sender is not confirmed', async () => {
+  it.each([
+    ['is not known', false],
+    ['failed', true],
+  ])('names no signer and shows the host when the signature %s', async (_, isReported) => {
     await openMail({
-      message: { text: LETTER.text, spans: LETTER.spans, isVerified: false, isReported: false },
+      message: { text: LETTER.text, spans: LETTER.spans, isVerified: false, isReported },
     });
 
     await screen.findByRole('button', { name: 'See the plan, northwind.example' }, WAIT);

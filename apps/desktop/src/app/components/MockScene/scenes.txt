@@ -615,6 +615,7 @@ mail-accounts-three
 mail-busy
 mail-busy-some
 mail-check
+mail-closed
 mail-connect
 mail-connect-denied
 mail-connect-exposed
