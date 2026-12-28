@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertProject, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -241,6 +241,23 @@ describe('the next step of a mail', () => {
     await screen.findByDisplayValue('Sorry, we cannot.', undefined, WAIT);
     screen.getByText('Draft by Claude, from this mail and what you asked');
     expect(prompts.at(-1)).toContain('The person asked: "Say no politely"');
+    expect(drafts).toEqual([]);
+  });
+
+  it('opens the mail and writes the draft asked with the voice, and saves nothing', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "12 January works for us."}';
+    await useAppStore.getState().loadMailLook({ workspaceId, rowHash: null });
+    const rowHash = useAppStore.getState().mailLooks[workspaceId]?.rows[0]?.row.hash ?? '';
+
+    act(() => useAppStore.getState().askMailDraft({ workspaceId, rowHash, goal: 'The 12th' }));
+
+    await screen.findByDisplayValue('12 January works for us.', undefined, WAIT);
+    screen.getByText('Draft by Claude, from this mail and what you asked');
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain('The person asked: "The 12th"');
+    expect(useAppStore.getState().mailAsks).toEqual({});
+    expect(useAppStore.getState().mailOnScreen[workspaceId]).toBe(rowHash);
     expect(drafts).toEqual([]);
   });
 

@@ -4,6 +4,7 @@ import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { useAppStore } from '../../../store';
 import { runHelperTask } from '../../../store/slices/providerLimits/runHelperTask';
+import { NO_MAIL_READER } from './NO_MAIL_READER';
 import { mailReaderModelsOf } from './mailReaderModelsOf';
 import type { MailReader, MailReaderListener, MailWorkResult } from './mailWorkTypes';
 
@@ -26,8 +27,6 @@ type AskParams = {
 };
 
 const MAX_PROVIDERS = 3;
-const NO_READER =
-  'No connected provider can read a mail without tools. Connect Claude, Copilot or OpenCode.';
 const NO_ANSWER = 'No provider gave a usable answer. Try again.';
 
 const askOnce = async ({ model, systemPrompt, userMessage }: AskParams): Promise<string> => {
@@ -60,7 +59,7 @@ export const readMailAnswer = async <T>({
 }: Params<T>): Promise<MailWorkResult<{ readonly value: T; readonly readBy: MailReader }>> => {
   const models = mailReaderModelsOf({ state: useAppStore.getState(), workspaceId });
   if (models.length === 0) {
-    return { isOk: false, message: NO_READER };
+    return { isOk: false, message: NO_MAIL_READER };
   }
   for (const first of models.slice(0, MAX_PROVIDERS)) {
     const reader = { providerId: first.providerId, label: PROVIDER_LABEL[first.providerId] };

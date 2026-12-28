@@ -34,6 +34,7 @@ export const disconnectMailAccount = ({ set, get }: SliceDeps) => {
           commit: () => {
             set((state) => ({
               mailChats: {},
+              mailLooks: {},
               mailInboxes: mailInboxesKeptOf({
                 inboxes: state.mailInboxes,
                 isKept: ({ accountId: id }) => id !== accountId,

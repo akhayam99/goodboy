@@ -22,6 +22,7 @@ import { mailChatKeyOf } from '../../work/mailChatKeyOf';
 import type { MailChatTurn } from '../../work/mailChatTypes';
 import { mailReaderOf } from '../../work/mailReaderOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
+import { mailWishOf } from '../../work/mailWishOf';
 import { openMailReview } from '../../work/openMailReview';
 import { startMailSession } from '../../work/startMailSession';
 import { stopMailCodeCheck } from '../../work/stopMailCodeCheck';
@@ -50,6 +51,8 @@ type RunParams = {
   readonly busy: MailDockBusy;
   readonly task: () => Promise<string | null>;
 };
+
+type DraftParams = { readonly goal?: string | null };
 
 const NO_TURNS: ReadonlyArray<MailChatTurn> = [];
 
@@ -94,6 +97,7 @@ export const useMailDock = ({
     };
   }, []);
 
+  const isAsked = useAppStore((state) => state.mailAsks[workspaceId]?.rowHash === entry.hash);
   const isAnswering = turns.some(({ status }) => status === 'running');
 
   const run = async ({ busy: next, task }: RunParams): Promise<void> => {
@@ -116,13 +120,14 @@ export const useMailDock = ({
     }
   };
 
-  const writeDraft = (): Promise<void> =>
+  const writeDraft = ({ goal = null }: DraftParams = {}): Promise<void> =>
     run({
       busy: 'draft',
       task: async () => {
-        const said = (useAppStore.getState().mailChats[chatKey] ?? NO_TURNS).filter(
-          ({ status }) => status === 'done',
-        );
+        const said = [
+          ...(useAppStore.getState().mailChats[chatKey] ?? NO_TURNS),
+          ...(goal === null ? [] : [mailWishOf({ goal })]),
+        ].filter(({ status }) => status === 'done');
         const answer = await mailReplyDraftOf({
           workspaceId,
           mails,
@@ -271,6 +276,16 @@ export const useMailDock = ({
   };
 
   useEffect(() => {
+    if (!isAsked || busy !== null) {
+      return;
+    }
+    const ask = useAppStore.getState().takeMailAsk(chat);
+    if (ask !== null && message.box === 'inbox') {
+      void writeDraft({ goal: ask.goal });
+    }
+  });
+
+  useEffect(() => {
     if (!takeAct() || work === 'time' || (work === 'reply' && reader === null)) {
       return;
     }
@@ -302,7 +317,7 @@ export const useMailDock = ({
     setDraftText: ({ text }: DraftTextParams) =>
       setDraft((current) => (current === null ? null : { ...current, text, isPut: false })),
     discard: () => setDraft(null),
-    writeDraft,
+    writeDraft: () => writeDraft(),
     putDraft,
     startSession,
     runJob,

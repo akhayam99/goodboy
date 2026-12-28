@@ -1,4 +1,5 @@
 import type { MailWorkspaceAccount } from '@goodboy/db';
+import type { MailAsk, MailLook } from '../../../features/mail/look/mailLookTypes';
 import type { MailLock } from '../../../features/mail/rules/mailRuleTypes';
 import type { MailboxKind } from '../../../features/mail/connect/mailboxKind';
 import type { MailChatTurn } from '../../../features/mail/work/mailChatTypes';
@@ -62,6 +63,9 @@ export type MailState = {
   readonly mailSealed: Readonly<Partial<Record<string, MailLock>>>;
   readonly mailError: string | null;
   readonly mailChats: Readonly<Partial<Record<string, ReadonlyArray<MailChatTurn>>>>;
+  readonly mailLooks: Readonly<Partial<Record<WorkspaceId, MailLook>>>;
+  readonly mailAsks: Readonly<Partial<Record<WorkspaceId, MailAsk>>>;
+  readonly mailOnScreen: Readonly<Partial<Record<WorkspaceId, string | null>>>;
 };
 
 export const mailInitialState: MailState = {
@@ -77,4 +81,7 @@ export const mailInitialState: MailState = {
   mailSealed: {},
   mailError: null,
   mailChats: {},
+  mailLooks: {},
+  mailAsks: {},
+  mailOnScreen: {},
 };

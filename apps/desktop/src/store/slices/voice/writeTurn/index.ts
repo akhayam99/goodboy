@@ -1,4 +1,5 @@
 import { saveVoiceTurn } from '@goodboy/db/voice-turns';
+import { keptItemsOf } from '../../../../features/voice/thread/keptItemsOf';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { NOTHING_CHANGED } from '../../notifications/errorRecovery';
 import type { VoiceTurnEntry } from '../state';
@@ -12,13 +13,14 @@ type Params = {
 };
 
 export const writeTurn = async ({ set, get, entry }: Params): Promise<boolean> => {
-  const { steps, ...rest } = entry;
+  const { steps, items, ...rest } = entry;
   const write = turnWrites.begin({ id: entry.id });
   try {
     await saveVoiceTurn({
       db: tauriDatabase,
       record: {
         ...rest,
+        items: keptItemsOf({ items }),
         steps: steps.map((step) => ({
           index: step.index,
           commandId: step.commandId,

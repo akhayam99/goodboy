@@ -138,6 +138,8 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'pullRequest.mergeWhenGreen':
     'Turn on auto-merge so an open pull request merges once its checks pass.',
   'pullRequest.cancelAutoMerge': 'Turn off auto-merge on a pull request that has it on.',
+  'mail.draftReply':
+    'Write a draft answer to a mail from what they want to say; it shows on the Mail page and is never sent.',
   'pullRequest.markReady': 'Mark a draft pull request as ready for review.',
   'pullRequest.convertToDraft': 'Turn an open pull request of your own back into a draft.',
   'pullRequest.close': 'Close an open pull request of your own without merging it.',

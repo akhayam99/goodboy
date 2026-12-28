@@ -343,10 +343,11 @@ keeps them stable.
   declared here. Their handlers belong to the loop.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
-  `look.transcript`, `look.page`, `look.diff`). After one of them, the loop asks
+  `look.transcript`, `look.page`, `look.diff`, `look.mails`, `look.mail`). After one of them, the loop asks
   for a yes before every write. The one exception is `canRunAfterOutsideText`,
   set on the theme, the glass look and the zoom commands only.
-  `commandMap.confirmGate.test.ts` lists them.
+  `commandMap.confirmGate.test.ts` lists them. After a mail (`PlanRun.isMailRead`)
+  they ask too.
 - **`hasOutsideTitle`** marks a read that found a title somebody else may have
   written: `look.pullRequest`, `look.session`, `look.tasks` and `look.calendar`
   when they return a pull request, a task or an event. Those titles and the
@@ -381,7 +382,7 @@ caller, because neither lives in the store. The settings reader also lists
 every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
 sees the current value of each setting it can change from one source.
 
-The five untrusted readers live in `features/voice/tools/look/untrusted/`. Each
+The seven untrusted readers live in `features/voice/tools/look/untrusted/`. Each
 returns `{ text, source, isTruncated, concluded }`. `text` is cleaned of ANSI
 codes and control characters, cut to its cap and goes to the model only inside
 `untrustedBlock`, because the loop fences every result of an untrusted tool.
@@ -409,6 +410,19 @@ from its start until the end fits.
 - `look.diff` takes an optional session handle and an optional file. It gives
   the changed files with counts, or the hunks of one file, at most 6,000
   characters, through `worktreeChangedFiles` and `worktreeDiffFile`.
+- `look.mails` takes an optional query. It lists at most 10 mails of `mailLooks`,
+  the rows **For you** or the ones that match, never a closed mail or an imitator.
+- `look.mail` takes the handle of a mail. `warmNamedLook` calls `loadMailLook`,
+  which reads the whole mail and judges it again before any text goes out.
+
+A mail read changes three more things, all from `isMailLook`:
+
+- `voiceModelComplete` gives the rest of the phrase only to a provider with
+  `canRunWithoutTools`, and throws `NO_MAIL_READER` when there is none.
+- `keptItemsOf` and `keptTurnOf` take the answer out of the database row and of
+  the thread. The card keeps it in memory.
+- `mail.draftReply` runs without a yes only when `isSaid` finds the goal in the
+  words of the person.
 
 `runLookTool` answers at once, so a source that needs a Tauri call is read in
 two looks. The first starts the read and answers `Not available`, with the

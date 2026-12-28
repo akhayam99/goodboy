@@ -126,6 +126,7 @@ assistant-interrupted
 assistant-listening
 assistant-listening-paused
 assistant-listening-stopped
+assistant-mail
 assistant-steps
 assistant-steps-done
 assistant-steps-running

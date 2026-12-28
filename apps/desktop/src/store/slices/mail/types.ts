@@ -93,3 +93,17 @@ export type MailChatParams = {
 export type MailTurnParams = MailChatParams & {
   readonly turn: MailChatTurn;
 };
+
+export type LoadMailLookParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly rowHash: string | null;
+};
+
+export type AskMailDraftParams = MailChatParams & {
+  readonly goal: string;
+};
+
+export type NoteMailOnScreenParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly rowHash: string | null;
+};

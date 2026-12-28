@@ -13,6 +13,7 @@ import { askEntries } from './entries/askEntries';
 import { branchEntries } from './entries/branchEntries';
 import { choiceEntries } from './entries/choiceEntries';
 import { leadEntries } from './entries/leadEntries';
+import { mailEntries } from './entries/mailEntries';
 import { meetingEntries } from './entries/meetingEntries';
 import { modelEntries } from './entries/modelEntries';
 import { notificationEntries } from './entries/notificationEntries';
@@ -105,6 +106,8 @@ export const entriesOf = ({
       return notificationEntries({ state });
     case 'task':
       return taskEntries({ state });
+    case 'mail':
+      return mailEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });
