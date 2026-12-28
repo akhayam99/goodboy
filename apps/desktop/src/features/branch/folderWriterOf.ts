@@ -21,25 +21,30 @@ type AgentParams = Pick<Params, 'state' | 'sessionId'> & {
 
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 
-const isInCopy = ({ state, sessionId, agent }: AgentParams): boolean =>
-  (state.sessionResolveAttempts[sessionId] ?? []).some(
-    (attempt) => attempt.agentId === agent.id && attempt.copyPath != null,
-  );
+const isInCopy = ({ state, sessionId, agent }: AgentParams): boolean => {
+  const attempts = state.sessionResolveAttempts[sessionId];
+  if (attempts === undefined) {
+    return classifyAgent({ agent, override: null }) === 'resolver';
+  }
+  return attempts.some((attempt) => attempt.agentId === agent.id && attempt.copyPath != null);
+};
 
 const isAtWork = ({ state, sessionId, agent }: AgentParams): boolean =>
   isAgentRunningOf({ turn: state.agentTurnState[agent.id] ?? null, status: agent.status }) &&
   kindWritesFiles({ kind: classifyAgent({ agent, override: null }) }) &&
   !isInCopy({ state, sessionId, agent });
 
+const isStarting = ({ state, agent }: Pick<AgentParams, 'state' | 'agent'>): boolean =>
+  state.agentTurnState[agent.id]?.kind === 'starting';
+
 const writerInMountOf = ({ state, sessionId, mountId }: Params): Agent | null => {
   const isOnlyFolder = (state.sessionProjectMounts[sessionId] ?? []).length === 1;
-  return (
-    (state.sessionPhaseRuns[sessionId] ?? NO_AGENTS).find(
-      (agent) =>
-        ('mountId' in agent && agent.mountId != null ? agent.mountId === mountId : isOnlyFolder) &&
-        isAtWork({ state, sessionId, agent }),
-    ) ?? null
+  const writers = (state.sessionPhaseRuns[sessionId] ?? NO_AGENTS).filter(
+    (agent) =>
+      ('mountId' in agent && agent.mountId != null ? agent.mountId === mountId : isOnlyFolder) &&
+      isAtWork({ state, sessionId, agent }),
   );
+  return writers.find((agent) => !isStarting({ state, agent })) ?? writers[0] ?? null;
 };
 
 export const folderWriterOf = ({ state, sessionId, mountId }: Params): FolderWriter | null => {
