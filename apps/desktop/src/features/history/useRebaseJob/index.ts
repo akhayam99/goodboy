@@ -6,6 +6,7 @@ import type {
   SessionId,
   WorktreeStatus,
 } from '@goodboy/types';
+import { usePushFix } from '../../../shared/hooks/usePushFix';
 import { useAppStore } from '../../../store';
 import { agentPlace } from '../../../store/slices/navigation/place';
 import {
@@ -20,6 +21,7 @@ import { pushFixCommand } from '../pushFixCommand';
 import { openConnection } from '../../connections/openConnection';
 import { useHistoryRunFlow } from '../components/CommitsHistory/useHistoryRunFlow';
 import { rebaseConflictOf } from '../rebaseConflictOf';
+import { rebaseFixerIdOf } from '../rebaseFixerIdOf';
 import { rebaseFileStatesOf, type RebaseFileStates } from '../rebaseFileStatesOf';
 import type { RebaseStop } from '../rebaseStopOf';
 import { useOriginCommits } from '../hooks/useOriginCommits';
@@ -40,6 +42,7 @@ export type RebaseJobControls = {
   readonly files: RebaseFileStates | null;
   readonly originCommits: ReadonlyArray<HistoryRebaseCommit> | null;
   readonly agentId: AgentId | null;
+  readonly fixerId: AgentId | null;
   readonly canUndo: boolean;
   readonly dismiss: () => void;
   readonly dismissCard: () => void;
@@ -94,6 +97,11 @@ export const useRebaseJob = ({
     isWanted: isDetailed && run?.phase === 'stopped' && run.stop?.reason === 'origin-moved',
   });
 
+  const fix = usePushFix({ sessionId, mountId });
+  const isBranchFix = useAppStore(
+    (s) => fix.kind === 'working' && s.branchPushFixes[fix.agentId] !== undefined,
+  );
+
   const isDone = useAppStore(
     (s) => mountId !== null && isMountRequestMerged({ state: s, mountId }),
   );
@@ -139,6 +147,12 @@ export const useRebaseJob = ({
     files,
     originCommits,
     agentId,
+    fixerId: rebaseFixerIdOf({
+      state: job.state,
+      boundAgentId: run.pushFix?.agentId ?? null,
+      fix,
+      isBranchFix,
+    }),
     canUndo: run.backupRef !== null,
     dismiss: flow.dismiss,
     dismissCard: () => dismissRebaseCard({ sessionId, mountId: mount.mountId }),

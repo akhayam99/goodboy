@@ -67,6 +67,7 @@ export const CreateFailureNotice = ({ sessionId, nouns, error, draft, onRetry }:
             onInstalled={() => void onRetry()}
           />
           <PushFixAgentAction
+            at="form"
             sessionId={sessionId}
             mountId={error.mountId}
             output={error.output}

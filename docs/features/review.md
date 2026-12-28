@@ -179,7 +179,7 @@ Finish a review with **Push N commits** in the Branch header. It covers the comm
 
 When a check of the repository stops the push, the failure card names the check and shows its first findings. **Fix with an agent** starts an agent on the same branch that fixes what the check reports without skipping it. The card follows that agent, even when you leave the page and come back or reload the window.
 
-While the agent works, the card reads **Fixing** with its step and time. It offers **Stop** and **Open transcript**, never **Retry**. Afterwards it reads **Pushed** with what came next, **Stopped** with what stays on the branch, or **Failed** with the reason. **Retry** starts a new agent.
+The page shows that agent once. While it works, the card reads **Fixing** with its step and time, or a line under the tabs reads **Fixing the push** when no card is open. It offers **Stop** and **Open transcript**, never **Retry**. Afterwards it reads **Pushed** with what came next, **Stopped** with what stays on the branch, or **Failed** with the reason. **Retry** starts a new agent.
 
 When the agent finishes, Goodboy pushes and sends the replies, or opens the pull request with the text you wrote.
 
