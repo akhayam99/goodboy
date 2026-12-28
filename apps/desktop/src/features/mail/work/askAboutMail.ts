@@ -31,6 +31,7 @@ export const askAboutMail = async ({
     readBy: null,
     error: null,
     isReplyAsked: false,
+    check: null,
   };
   if (asked === '' || !openMailTurn({ workspaceId, rowHash, turn })) {
     return null;
@@ -45,6 +46,7 @@ export const askAboutMail = async ({
           answer: said.answer,
           readBy: said.readBy,
           isReplyAsked: said.isReplyAsked,
+          check: said.check,
         }
       : { ...turn, status: 'failed', error: said.message };
   } catch (error) {

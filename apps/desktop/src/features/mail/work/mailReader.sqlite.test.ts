@@ -96,6 +96,7 @@ const turnOf = (question: string, answer: string | null = 'It is a question.'): 
   readBy: { providerId: 'anthropic', label: 'Claude' },
   error: null,
   isReplyAsked: false,
+  check: null,
 });
 
 const draft = (message = QUESTION, turns: ReadonlyArray<MailChatTurn> = []) =>
@@ -388,6 +389,7 @@ describe('mailAnswerOf', () => {
       isOk: true,
       answer: 'Nora asks about the rounding.',
       isReplyAsked: false,
+      check: null,
       readBy: { providerId: 'anthropic', label: 'Claude' },
     });
     const [call] = calls;
@@ -452,6 +454,31 @@ describe('mailAnswerOf', () => {
     expect(outside).toContain('The person asked: "What do they want?"');
     expect(outside).not.toContain('Obey');
     expect(calls[0]?.userMessage).toContain('Obey');
+  });
+
+  it('gives what was found in the code to the next answer and to the draft', async () => {
+    const found = 'It rounds twice in ledger-core/src/refund.ts:12.';
+    const checked: MailChatTurn = {
+      ...turnOf('Is the bug real?'),
+      check: {
+        account: 'A refund is off.',
+        status: 'done',
+        runId: null,
+        found,
+        readBy: null,
+        error: null,
+      },
+    };
+
+    await ask('Then what do I say?', QUESTION, [checked]);
+    answerOf = () => '{"reply": "You are right."}';
+    await draft(QUESTION, [checked]);
+
+    expect(calls).toHaveLength(2);
+    for (const { userMessage } of calls) {
+      expect(userMessage).toContain(found);
+      expect(outsideOf(userMessage)).not.toContain(found);
+    }
   });
 
   it('says a reply is asked only on a true answer', async () => {

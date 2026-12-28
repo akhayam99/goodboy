@@ -27,7 +27,6 @@ export const MailDockChat = ({ state: dock }: Props) => {
     <Disclosure
       isOpen={isChatOpen}
       onToggle={dock.toggleChat}
-      triggerClassName="aria-expanded:bg-transparent"
       label={
         <span className="min-w-0 truncate text-meta text-muted-foreground">
           {isChatOpen ? count : `${count}, last: ${last.question}`}
@@ -52,6 +51,8 @@ export const MailDockChat = ({ state: dock }: Props) => {
               turn={turn}
               isReaderShown={turns[index + 1]?.readBy?.label !== turn.readBy?.label}
               onRetry={() => void dock.ask({ asked: turn.question })}
+              onCheck={() => dock.checkCode({ turnId: turn.id })}
+              onStop={() => dock.stopCheck({ turnId: turn.id })}
             />
           ))}
         </ol>

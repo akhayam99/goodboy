@@ -2,14 +2,17 @@ import { Button, FieldError, SkeletonText } from '@goodboy/ui';
 import { useId } from 'react';
 import { NAMES } from '../../../../../shared/utils/names';
 import type { MailChatTurn } from '../../../work/mailChatTypes';
+import { MailDockCheck } from './MailDockCheck';
 
 type Props = {
   readonly turn: MailChatTurn;
   readonly isReaderShown: boolean;
   readonly onRetry: () => void;
+  readonly onCheck: () => void;
+  readonly onStop: () => void;
 };
 
-export const MailDockTurn = ({ turn, isReaderShown, onRetry }: Props) => {
+export const MailDockTurn = ({ turn, isReaderShown, onRetry, onCheck, onStop }: Props) => {
   const errorId = useId();
   return (
     <li className="flex min-w-0 flex-col gap-1">
@@ -33,6 +36,9 @@ export const MailDockTurn = ({ turn, isReaderShown, onRetry }: Props) => {
           </Button>
         </div>
       ) : null}
+      {turn.check === null ? null : (
+        <MailDockCheck check={turn.check} onCheck={onCheck} onStop={onStop} />
+      )}
     </li>
   );
 };

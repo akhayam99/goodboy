@@ -22,6 +22,8 @@ export type DraftTextParams = { readonly text: string };
 
 export type AskParams = { readonly asked: string };
 
+export type TurnParams = { readonly turnId: string };
+
 export type MailDockState = {
   readonly reader: MailReader | null;
   readonly busy: MailDockBusy | null;
@@ -41,6 +43,8 @@ export type MailDockState = {
   readonly ask: (params: AskParams) => Promise<void>;
   readonly toggleChat: () => void;
   readonly clearChat: () => void;
+  readonly checkCode: (params: TurnParams) => void;
+  readonly stopCheck: (params: TurnParams) => void;
   readonly writeDraft: () => Promise<void>;
   readonly putDraft: () => Promise<void>;
   readonly startSession: () => Promise<void>;

@@ -633,6 +633,8 @@ mail-chat-folded
 mail-chat-long
 mail-check
 mail-closed
+mail-code-found
+mail-code-offer
 mail-connect
 mail-connect-address
 mail-connect-denied

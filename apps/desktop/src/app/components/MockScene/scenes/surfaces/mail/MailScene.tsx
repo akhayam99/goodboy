@@ -28,6 +28,8 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   'chat-draft': ['Open Nora Vale', 'Draft a reply'],
   'chat-long': ['Open Nora Vale', '6 questions'],
   'chat-failed': ['Open Nora Vale', 'What do they want'],
+  'code-offer': ['Open Nora Vale', 'Is this bug real?'],
+  'code-found': ['Open Nora Vale', 'Is this bug real?'],
   session: ['Open Dana Ortiz', 'Start a session'],
   check: ['Open Northwind Parcel', 'Check sender'],
   imitation: ['See why', 'Not cascadia'],

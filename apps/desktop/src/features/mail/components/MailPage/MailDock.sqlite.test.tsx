@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { insertWorkspace } from '@goodboy/db';
+import { insertProject, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
   type MailAccount,
@@ -20,19 +20,24 @@ import {
   type MailMessage,
   type WorkspaceId,
 } from '@goodboy/types';
-import { nextWorkspaceId } from '@goodboy/types/testing';
+import { nextProjectId, nextWorkspaceId } from '@goodboy/types/testing';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { AppStore } from '../../../../store/store';
 import {
   STORE_IMPORT_TIMEOUT_MS,
+  buildStoryProject,
   buildStoryWorkspace,
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { registerChatBackend } from '../../../workspace-chat/activeChatBackend';
+import type { ChatBackend } from '../../../workspace-chat/chatBackend';
+import { tauriChatBackend } from '../../../workspace-chat/tauriChatBackend';
 import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
 import { MailBridge } from '../MailBridge';
 import { MailPage } from './index';
@@ -100,6 +105,7 @@ const show = async ({ items }: OpenParams) => {
       isBusy: false,
       waitMs: 0,
     },
+    chat_attachments_remove: undefined,
     mail_sender_logo: { domain: 'x', logo: null },
     mail_put_draft: (args: unknown) => {
       drafts.push(args);
@@ -272,6 +278,49 @@ describe('the next step of a mail', () => {
     await screen.findByText('In your drafts, to nora.team@northwind.example', undefined, WAIT);
     expect(JSON.stringify(drafts)).toContain('nora.team@northwind.example');
     expect(drafts).toMatchObject([{ request: { inReplyTo: reply.id, inReplyToUid: reply.uid } }]);
+  });
+
+  it('checks in the code only on a press, and shows what the agent gets first', async () => {
+    const runTurn = vi.fn<ChatBackend['runTurn']>(async ({ onText }) => {
+      onText('Answer: Yes, it rounds twice.');
+      return { status: 'done' };
+    });
+    registerChatBackend({ backend: { ...tauriChatBackend, runTurn } });
+    const project = buildStoryProject({ id: nextProjectId(), workspaceId, name: 'ledger-core' });
+    await insertProject({ db: storySqlite(), project });
+    useAppStore.setState({ projects: [project] });
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    answer = '{"answer": "They say so.", "isReplyAsked": false, "check": "A refund is off."}';
+
+    askFor('Is the bug real?');
+
+    await screen.findByText('A refund is off.', undefined, WAIT);
+    dock().getByText('The agent gets your question and this, and only reads');
+    expect(runTurn).not.toHaveBeenCalled();
+    fireEvent.click(dock().getByRole('button', { name: 'Check in your code' }));
+
+    await screen.findByText('Yes, it rounds twice.', undefined, WAIT);
+    dock().getByText('Claude, from your code');
+    expect(dock().queryByRole('button', { name: 'Check in your code' })).toBeNull();
+    expect(useAppStore.getState().sessions).toEqual([]);
+    registerChatBackend({ backend: tauriChatBackend });
+  });
+
+  it('attaches the mail to a new session, and lets the person leave it out', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+
+    fireEvent.click(dock().getByRole('button', { name: 'Start a session' }));
+
+    const attach = dock().getByRole<HTMLInputElement>('checkbox', {
+      name: 'Add the text of the mail',
+    });
+    expect(attach.checked).toBe(true);
+    fireEvent.click(attach);
+    expect(attach.checked).toBe(false);
   });
 
   it('starts a session only from the line the person wrote', async () => {

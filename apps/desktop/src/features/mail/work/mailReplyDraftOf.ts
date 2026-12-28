@@ -60,7 +60,7 @@ export const mailReplyDraftOf = async ({
   ].join('\n');
   const wishes = turns
     .filter(({ status }) => status === 'done')
-    .map(({ question }) => question)
+    .flatMap(({ question, check }) => [question, check?.found ?? ''])
     .join('\n');
   const read = await readMailAnswer({
     workspaceId,

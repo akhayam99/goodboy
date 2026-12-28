@@ -11,6 +11,7 @@ const turnOf = ({ id, question, ...rest }: TurnParams): MailChatTurn => ({
   readBy: { providerId: 'anthropic', label: 'Claude' },
   error: null,
   isReplyAsked: false,
+  check: null,
   ...rest,
 });
 
@@ -26,6 +27,35 @@ const FOLLOWED = turnOf({
   question: 'By when do I have to answer?',
   answer:
     'Before Friday. The mail gives no hour, so Thursday leaves them time to correct the invoices.',
+});
+
+const DOUBTED = turnOf({
+  id: 'doubted',
+  question: 'Is this bug real?',
+  answer: 'They say two refunded invoices are off by one cent. The mail alone does not prove it.',
+  check: {
+    account:
+      'They say an invoice is off by one cent after a refund. Look at how a refund rounds the total of an invoice.',
+    status: 'offered',
+    runId: null,
+    found: null,
+    readBy: null,
+    error: null,
+  },
+});
+
+const CHECKED = turnOf({
+  ...DOUBTED,
+  id: 'checked',
+  check: {
+    account: '',
+    status: 'done',
+    runId: null,
+    found:
+      'Yes. A refund rounds each line and then the total again, so an invoice with three lines can lose one cent. It happens in ledger-core/src/refund/roundRefund.ts:42.',
+    readBy: { providerId: 'anthropic', label: 'Claude' },
+    error: null,
+  },
 });
 
 const LONG = ['one', 'two', 'three', 'four'].map((id) =>
@@ -45,6 +75,8 @@ export const MAIL_CHATS: Readonly<Partial<Record<MailSceneVariant, ReadonlyArray
     'chat-folded': [ASKED, FOLLOWED],
     'chat-draft': [ASKED, FOLLOWED],
     'chat-long': [ASKED, FOLLOWED, ...LONG],
+    'code-offer': [DOUBTED],
+    'code-found': [CHECKED],
     'chat-failed': [
       turnOf({
         id: 'failed',

@@ -16,6 +16,7 @@ import { mailSessionGoalOf } from '../../view/mailSessionGoalOf';
 import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import { addMailToList } from '../../work/addMailToList';
 import { askAboutMail } from '../../work/askAboutMail';
+import { checkMailInCode } from '../../work/checkMailInCode';
 import { mailDraftRefsOf } from '../../work/mailDraftRefsOf';
 import { mailChatKeyOf } from '../../work/mailChatKeyOf';
 import type { MailChatTurn } from '../../work/mailChatTypes';
@@ -23,6 +24,7 @@ import { mailReaderOf } from '../../work/mailReaderOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
 import { openMailReview } from '../../work/openMailReview';
 import { startMailSession } from '../../work/startMailSession';
+import { stopMailCodeCheck } from '../../work/stopMailCodeCheck';
 import type { MailActions } from '../useMailActions';
 import { useMailFreeTime } from '../useMailFreeTime';
 import type {
@@ -32,6 +34,7 @@ import type {
   MailDockState,
   MailDraft,
   MailSessionForm,
+  TurnParams,
 } from './mailDockTypes';
 
 type Params = {
@@ -137,6 +140,7 @@ export const useMailDock = ({
             sources: [
               'this mail',
               ...(said.length === 0 ? [] : ['what you asked']),
+              ...(said.some(({ check }) => check?.found != null) ? ['your code'] : []),
               ...(freeLabel === null ? [] : ['your calendar']),
             ].join(' and '),
             to: message.replyTo ?? message.from.address,
@@ -197,7 +201,7 @@ export const useMailDock = ({
           workspaceId,
           projectId: fallbackProjectId,
           goal: session.goal.trim(),
-          message,
+          mails,
           isQuoted: session.isQuoted,
         });
         return answer.isOk ? null : answer.message;
@@ -206,7 +210,11 @@ export const useMailDock = ({
 
   const openSessionForm = (): void => {
     setError(null);
-    setSession({ goal: mailSessionGoalOf({ work, item }), isQuoted: false });
+    setSession({ goal: mailSessionGoalOf({ work, item }), isQuoted: true });
+  };
+
+  const stopCheck = ({ turnId }: TurnParams): void => {
+    void stopMailCodeCheck({ ...chat, turnId });
   };
 
   const addToList = async (): Promise<string | null> => {
@@ -285,7 +293,12 @@ export const useMailDock = ({
     openSessionForm,
     ask,
     toggleChat: () => setIsChatOpen((isOpen) => !isOpen),
-    clearChat: () => useAppStore.getState().clearMailChat(chat),
+    clearChat: () => {
+      turns.forEach(({ id }) => stopCheck({ turnId: id }));
+      useAppStore.getState().clearMailChat(chat);
+    },
+    checkCode: ({ turnId }: TurnParams) => void checkMailInCode({ ...chat, turnId }),
+    stopCheck,
     setDraftText: ({ text }: DraftTextParams) =>
       setDraft((current) => (current === null ? null : { ...current, text, isPut: false })),
     discard: () => setDraft(null),

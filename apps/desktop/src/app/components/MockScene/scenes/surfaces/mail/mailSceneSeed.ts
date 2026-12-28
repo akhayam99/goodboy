@@ -44,6 +44,8 @@ export type MailSceneVariant =
   | 'chat-draft'
   | 'chat-long'
   | 'chat-failed'
+  | 'code-offer'
+  | 'code-found'
   | 'session'
   | 'check'
   | 'imitation'

@@ -149,7 +149,7 @@ const start = ({ isQuoted = false, message = MAIL }: SessionParams = {}) =>
     workspaceId,
     projectId: null,
     goal: 'Fix the refund rounding',
-    message,
+    mails: [message],
     isQuoted,
   });
 
@@ -157,7 +157,7 @@ const levelOf = (sessionId: SessionId) =>
   readAutoLevel({ db: storySqlite(), target: { sessionId } });
 
 describe('startMailSession', () => {
-  it('starts at initiative level 2 with nothing of the mail', async () => {
+  it('starts at initiative level 2, with nothing of the mail when it is left out', async () => {
     await useAppStore.getState().changeAutoLevel({ workspaceId, sessionId: null, level: 5 });
 
     const result = await start();
@@ -179,6 +179,21 @@ describe('startMailSession', () => {
     expect(prompt).not.toContain('token is 914220');
     const sessions = await rowsOf<{ goal: string }>({ sql: 'SELECT goal FROM sessions' });
     expect(sessions).toEqual([{ goal: 'Fix the refund rounding' }]);
+  });
+
+  it('adds the earlier mails of the conversation, never one that may hold a code', async () => {
+    const older = mailMessageOf({ subject: 'Invoice', text: 'First note, Heron.', hoursAgo: 9 });
+    await startMailSession({
+      workspaceId,
+      projectId: null,
+      goal: 'Fix the refund rounding',
+      mails: [older, MAIL],
+      isQuoted: true,
+    });
+
+    const prompt = kickoffs[0]?.text ?? '';
+    expect(prompt).toContain('Heron');
+    expect(prompt).toContain('a mail, 2 of 2');
   });
 
   it('starts nothing when the level cannot be set', async () => {

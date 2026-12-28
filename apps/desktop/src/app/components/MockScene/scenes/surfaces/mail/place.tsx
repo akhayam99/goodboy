@@ -16,6 +16,8 @@ export const MAIL_PLACE_SCENES = {
   'mail-chat-draft': () => <MailScene variant="chat-draft" />,
   'mail-chat-long': () => <MailScene variant="chat-long" />,
   'mail-chat-failed': () => <MailScene variant="chat-failed" />,
+  'mail-code-offer': () => <MailScene variant="code-offer" />,
+  'mail-code-found': () => <MailScene variant="code-found" />,
   'mail-session': () => <MailScene variant="session" />,
   'mail-check': () => <MailScene variant="check" />,
   'mail-imitation': () => <MailScene variant="imitation" />,
