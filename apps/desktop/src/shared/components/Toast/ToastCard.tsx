@@ -113,7 +113,7 @@ export const ToastCard = ({
   const { action, secondaryAction } = toast;
   const isLineCut =
     hasLine &&
-    toast.canShowWhole === true &&
+    (toast.canShowWhole === true || toast.kind === 'error') &&
     !isWhole &&
     (line.length > LINE_FITS || line.includes('\n'));
   const hasActions = action !== undefined || secondaryAction !== undefined || isLineCut;

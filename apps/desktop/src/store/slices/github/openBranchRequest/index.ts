@@ -80,22 +80,34 @@ const readSameBranch = async ({
   return status;
 };
 
-type PushParams = SeenParams;
+type PushParams = SeenParams & {
+  readonly canPushWhileAgentWorks?: true;
+};
 
-const pushSeen = async ({ get, sessionId, mountId, seen }: PushParams): Promise<void> => {
+const pushSeen = async ({
+  get,
+  sessionId,
+  mountId,
+  seen,
+  canPushWhileAgentWorks,
+}: PushParams): Promise<void> => {
   const pushed = await get().pushBranch({
     sessionId,
     mountId,
     mode: 'plain',
     sha: seen.headSha,
     expectedBranch: seen.branch,
+    ...(canPushWhileAgentWorks === true && { canPushWhileAgentWorks }),
   });
+  if (!pushed.ok && pushed.reason === 'busy') {
+    throw new Error(pushed.error);
+  }
   if (!pushed.ok) {
     throw new PrPushFailedError({ branch: seen.branch, mountId, output: pushed.error });
   }
 };
 
-type OpenParams = PushParams & {
+type OpenParams = SeenParams & {
   readonly text: BranchRequestText;
   readonly isDraft: boolean;
 };
@@ -113,7 +125,7 @@ const openThroughTheAsk = async ({
   if (port === null) {
     throw new Error(AUTO_STARTING_SENTENCE);
   }
-  await pushSeen(params);
+  await pushSeen({ ...params, canPushWhileAgentWorks: true });
   const answered = await port({ askId, answer: 'allow' });
   if (answered === 'refused') {
     throw new Error(CONFIRM_REFUSED_REASON);

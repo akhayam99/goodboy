@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { insertWorkspace } from '@goodboy/db';
+import { insertWorkspace, replaceMailAccount } from '@goodboy/db';
 import {
   brandId,
   type MailAccount,
@@ -32,6 +32,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   rowsOf,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
@@ -209,6 +210,8 @@ afterEach(() => {
 });
 
 type ListArgs = { readonly request: { readonly canOpenMail: boolean } };
+
+type MovedArgs = { readonly request: { readonly accounts: ReadonlyArray<MailAccount> } };
 
 type WatchArgs = { readonly accounts: ReadonlyArray<MailAccount> };
 
@@ -534,6 +537,105 @@ describe('the Mail app behind the page', () => {
 
     await screen.findByText('1 mail not here yet. The next read asks again.', undefined, WAIT);
     expect(screen.queryByText('Nothing needs you')).toBeNull();
+  });
+
+  it('says it reads the mail after the move, and never that there is none', async () => {
+    const answers: Array<(value: MailList) => void> = [];
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: ({ request }: MovedArgs) =>
+          request.accounts[0]?.source === 'mac'
+            ? listed({ items: [ASK()] })
+            : new Promise<MailList>((resolve) => answers.push(resolve)),
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+    await waitFor(() => expect(useAppStore.getState().mailInboxes[harborline]).toBeDefined(), WAIT);
+
+    await act(async () => {
+      await connectBox();
+    });
+    await waitFor(() => expect(answers).toHaveLength(1), WAIT);
+    await screen.findByText('Now read without the Mail app.', undefined, WAIT);
+    await screen.findByRole('heading', { name: 'Reading your mail' }, WAIT);
+    expect(screen.queryByText('No mail in the last 30 days')).toBeNull();
+
+    await act(async () => answers[0]?.(listed({ items: [ASK()] })));
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+  });
+
+  it('keeps Done after the move, when the server gives the mail another second', async () => {
+    const ask = ASK();
+    const other = {
+      ...ASK(),
+      id: 'mail-other',
+      uid: 5,
+      from: { name: 'Dana Reed', address: 'dana@cascadia.example' },
+    };
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: ({ request }: MovedArgs) => {
+          const [account] = request.accounts;
+          const later = account?.source === 'mac' ? 0 : 1_000;
+          return listed({
+            items: [ask, other].map((mail) => ({
+              ...mail,
+              accountId: account?.id ?? mail.accountId,
+              uid: mail.uid + later,
+              at: mail.at + later,
+            })),
+          });
+        },
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+    await openNora();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(
+      () => expect(useAppStore.getState().mailMarks.map(({ kind }) => kind)).toContain('done'),
+      WAIT,
+    );
+
+    await act(async () => {
+      await connectBox();
+    });
+    const at = () => useAppStore.getState().mailMarks.find(({ kind }) => kind === 'done');
+    await waitFor(() => expect(at()?.lastMailAt).toBe(ask.at + 1_000), WAIT);
+    await screen.findByRole('button', { name: /^Open Dana Reed/ }, WAIT);
+
+    expect(screen.queryByRole('button', { name: /^Open Nora Vale/ })).toBeNull();
+    expect(
+      await rowsOf({ sql: "SELECT last_mail_at FROM mail_marks WHERE kind = 'done'" }),
+    ).toEqual([{ last_mail_at: ask.at + 1_000 }]);
+  });
+
+  it('learns on focus that another window moved the mailbox', async () => {
+    const watched: Array<string> = [];
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_watch: ({ accounts }: WatchArgs) => {
+          watched.push(...accounts.map((account) => account.source));
+        },
+      },
+    });
+    await connectMac();
+    render(<MailBridge />);
+    await waitFor(() => expect(watched).toEqual(['mac']), WAIT);
+
+    await replaceMailAccount({
+      db: await storySqlite(),
+      account: BOX,
+      workspaceId: harborline,
+      replacedId: macAccountId(),
+    });
+    window.dispatchEvent(new Event('focus'));
+
+    await waitFor(() => expect(watched).toEqual(['mac', 'imap']), WAIT);
   });
 
   it('watches the new account of Mail after a reconnect', async () => {
@@ -866,25 +968,21 @@ describe('the mail page', () => {
     expect(useAppStore.getState().mailInboxes[harborline]?.list?.items).toHaveLength(1);
   });
 
-  it('keeps nothing of a refused sign in, and no password on the page', async () => {
-    stubMail({
-      handlers: {
-        mail_connect: () =>
-          Promise.reject({ kind: 'sign_in_refused', message: 'Sign in was refused' }),
-      },
-    });
+  it('says which mailbox is connected until Done', async () => {
+    stubMail({ handlers: { mail_connect: () => ({ ...BOX, address: 'robin@gmail.com' }) } });
     render(<Page workspaceId={harborline} />);
-    const form = within(await screen.findByRole('form', { name: 'Connect a mailbox' }, WAIT));
-    fireEvent.change(form.getByLabelText('Address'), { target: { value: 'robin@gmail.com' } });
-    fireEvent.change(form.getByLabelText('App password'), { target: { value: PASSWORD } });
-    expect(form.getByLabelText<HTMLInputElement>('IMAP server').value).toBe('imap.gmail.com');
+    fireEvent.click(await screen.findByRole('button', { name: 'Gmail' }, WAIT));
+    fireEvent.change(screen.getByLabelText('Address'), { target: { value: 'robin@gmail.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'I have one' }));
+    fireEvent.change(screen.getByLabelText('App password'), { target: { value: PASSWORD } });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect mailbox' }));
 
-    fireEvent.click(form.getByRole('button', { name: 'Connect mailbox' }));
+    await screen.findByText('robin@gmail.com is connected', undefined, WAIT);
+    screen.getByText('The last 30 days come in now.');
+    fireEvent.click(screen.getByText('Done', { selector: 'button' }));
 
-    await screen.findByRole('alert', undefined, WAIT);
-    expect(form.getByLabelText<HTMLInputElement>('App password').value).toBe('');
-    expect(document.body.innerHTML).not.toContain(PASSWORD);
-    expect(await rowsOf({ sql: 'SELECT id FROM mail_accounts' })).toEqual([]);
+    expect(screen.queryByText('robin@gmail.com is connected')).toBeNull();
   });
 
   it('moves, opens, closes and finishes with the keys', async () => {

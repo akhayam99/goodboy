@@ -439,6 +439,7 @@ const requestHost = ({ request }: InspectParams): RequestHost | null => {
             body,
             draft,
             referenceMode,
+            canPushWhileAgentWorks: true,
             ...(base === '' ? {} : { base }),
           });
         },

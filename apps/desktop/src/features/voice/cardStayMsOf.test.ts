@@ -67,6 +67,12 @@ describe('how long a card stays', () => {
     expect(cardStayMsOf({ view: { ...notice, line: words(24) } })).toBe(8_000);
   });
 
+  it('leaves the time to read the note about a call too', () => {
+    const view = { kind: 'answer', id: 'turn-one', markdown: words(12) } as const;
+
+    expect(cardStayMsOf({ view, note: words(24) })).toBe(14_000);
+  });
+
   it('keeps the line of a speech model on its way', () => {
     expect(
       cardStayMsOf({

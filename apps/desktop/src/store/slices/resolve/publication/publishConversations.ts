@@ -19,6 +19,7 @@ import {
 import { pushFailureReason } from '../../../../features/resolve/pushFailureReason';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { createDedupeByKey } from '../../../../shared/utils/createDedupeByKey';
+import { ensureFolderFree } from '../../folder-writes/ensureFolderFree';
 import { activeReviewSourceOf } from '../../review-source/activeReviewSource';
 import { approvedPublicationScope } from './approvedPublicationScope';
 import { liveMountTarget } from '../mountTarget';
@@ -115,6 +116,10 @@ const publishOnce = async ({
       kind: 'done',
       ...publicationOutcome({ receipts: frozen, pushedHead: publication.pushedHead }),
     };
+  }
+  if (publication.requiresPush && publication.pushedHead === null) {
+    const mountId = publication.mountTarget?.mountId ?? null;
+    ensureFolderFree({ get, sessionId, mountId, worktreePath });
   }
   const locked = await withPublicationLock<LockedResult>({
     repo: publication.repo,

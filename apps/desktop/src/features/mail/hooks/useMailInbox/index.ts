@@ -3,12 +3,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { useAppStore } from '../../../../store';
+import { movedMailMarksOf } from '../../../../store/slices/mail/movedMailMarksOf';
 import { SETTING_PROFILE_NAME } from '../../../settings/settings';
 import { mailContextOf } from '../../inbox/mailContextOf';
 import { mailOpenWorkOf } from '../../inbox/mailOpenWorkOf';
 import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf';
 import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
+import { mailRowsIn } from '../../view/mailRowsIn';
 import { mailViewOf } from '../../view/mailViewOf';
 import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import type { MailView } from '../../view/mailViewTypes';
@@ -61,6 +63,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
+  const moves = useAppStore((state) => state.mailMoves);
   const sealed = useAppStore(
     useShallow((state) =>
       Object.fromEntries(
@@ -136,8 +139,13 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
       return;
     }
     let isLatest = true;
-    void mailViewOf({ messages, context, marks, hides, now, imitated }).then((view) => {
-      if (isLatest) {
+    void mailViewOf({ messages, context, marks, hides, now, imitated }).then(async (view) => {
+      const moved = movedMailMarksOf({ moves, marks, rows: mailRowsIn({ view }) });
+      if (isLatest && moved.length > 0) {
+        await useAppStore.getState().keepMailMarks({ marks: moved });
+      }
+      const isMarked = useAppStore.getState().mailMarks !== marks;
+      if (isLatest && !isMarked) {
         setComputed({ workspaceId, view, isListWhole, isListReading });
       }
     });
@@ -152,6 +160,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     messages,
     context,
     marks,
+    moves,
     hides,
     now,
     imitated,

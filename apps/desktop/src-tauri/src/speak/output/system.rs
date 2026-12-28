@@ -36,6 +36,10 @@ impl Output for SystemOutput {
         device.id().ok().map(|id| id.to_string())
     }
 
+    fn is_on_speakers(&self) -> bool {
+        crate::platform::audio_output::is_on_own_speakers()
+    }
+
     fn open(&self, player: Arc<Player>, on_lost: Lost) -> Result<Box<dyn Opened>, DeviceFault> {
         let Some(device) = cpal::default_host().default_output_device() else {
             return Err(DeviceFault {

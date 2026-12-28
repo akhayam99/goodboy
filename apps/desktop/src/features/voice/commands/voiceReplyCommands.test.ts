@@ -29,7 +29,13 @@ describe('reply voice command wrappers', () => {
   });
 
   it('names the window that speaks and the one that stops', async () => {
-    const said = { windowLabel: 'win-2', replyId: 'reply-1', language: 'it', text: 'Fatto.' };
+    const said = {
+      windowLabel: 'win-2',
+      replyId: 'reply-1',
+      language: 'it',
+      text: 'Fatto.',
+      isAsk: false,
+    };
     await voiceReplySpeak(said);
     await voiceReplyStop({ windowLabel: 'win-2' });
 

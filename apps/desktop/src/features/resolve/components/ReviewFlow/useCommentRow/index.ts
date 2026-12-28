@@ -1,14 +1,21 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { formatError } from '@goodboy/ui';
 import type { ResolveCandidate, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { launchKeyOf } from '../../../../../store/slices/resolve/resolveLaunch';
 import type { ResolveCandidateWithItems } from '../../../../../store/slices/resolve/state';
 import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
 import { threadMountIdOf } from '../../../../../store/slices/review-source/threadMountIdOf';
-import { commentRowResultOf, type CommentRowResult } from '../../../commentRowResultOf';
+import {
+  commentRowResultOf,
+  type CommentRowResult,
+  type CommentRowResultKind,
+} from '../../../commentRowResultOf';
 import { commentOutcomeOfRow } from '../../../reviewCommentState';
 import { causeOfAttempt } from '../../../failureSentence';
 import { selectResolveCandidate } from '../../../selectResolveCandidate';
+import { isReportedError } from '../../../../../store/slices/notifications/reportedError';
+import { fixFolderWaitOf } from '../../../fixFolderWaitOf';
 import { startFixes } from '../../../startFixes';
 import { useFixStartedToast } from '../../../hooks/useFixStartedToast';
 import type { ReviewEntry } from '../useReviewEntries';
@@ -24,10 +31,21 @@ export type CommentRow = {
   readonly isStarting: boolean;
   readonly isApplying: boolean;
   readonly isDiscarding: boolean;
+  readonly folderWait: string | null;
+  readonly refusal: string | null;
   readonly fix: () => void;
   readonly retry: () => void;
   readonly apply: () => void;
   readonly discard: () => void;
+};
+
+type Refusal = {
+  readonly kind: CommentRowResultKind | null;
+  readonly text: string;
+};
+
+type DecideParams = {
+  readonly task: () => Promise<unknown>;
 };
 
 const NO_CANDIDATES: ReadonlyArray<ResolveCandidateWithItems> = [];
@@ -77,6 +95,34 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
     outcome: commentOutcomeOfRow({ row: entry.row }),
     isNote: entry.row.thread.originKind === 'diff_comment',
   });
+  const kind = result?.kind ?? null;
+  const folderWait = useAppStore((s) =>
+    fixFolderWaitOf({ state: s, sessionId, threadIds: [threadId] }),
+  );
+  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const isMounted = useRef(true);
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (folderWait !== null && refusal !== null) {
+      setRefusal(null);
+    }
+  }, [folderWait, refusal]);
+  const decide = async ({ task }: DecideParams): Promise<void> => {
+    setRefusal(null);
+    try {
+      await task();
+    } catch (error) {
+      if (!isMounted.current || isReportedError(error)) {
+        throw error;
+      }
+      setRefusal({ kind, text: formatError(error) });
+    }
+  };
   const fix = (): void =>
     void pending.run({
       key: startKey,
@@ -104,21 +150,24 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
       },
     });
   const apply = (): void => {
-    if (isDiscarding) {
+    if (isDiscarding || folderWait !== null) {
       return;
     }
     void pending.run({
       key: applyKey,
       failureTitle: COMMENT_ROW_FAILURE.apply,
-      task: async () => {
-        const result = await useAppStore
-          .getState()
-          .acceptReviewComments({ sessionId, threadIds: [threadId] });
-        const [failure] = result.failures;
-        if (failure !== undefined) {
-          throw new Error(failure.message);
-        }
-      },
+      task: () =>
+        decide({
+          task: async () => {
+            const { failures } = await useAppStore
+              .getState()
+              .acceptReviewComments({ sessionId, threadIds: [threadId] });
+            const [failure] = failures;
+            if (failure !== undefined) {
+              throw new Error(failure.message);
+            }
+          },
+        }),
     });
   };
   const worktreePath = candidate?.worktreePath ?? null;
@@ -129,7 +178,11 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
     void pending.run({
       key: discardKey,
       failureTitle: COMMENT_ROW_FAILURE.discard,
-      task: () => useAppStore.getState().discardProposedFix({ sessionId, threadId, worktreePath }),
+      task: () =>
+        decide({
+          task: () =>
+            useAppStore.getState().discardProposedFix({ sessionId, threadId, worktreePath }),
+        }),
     });
   };
   return {
@@ -138,6 +191,8 @@ export const useCommentRow = ({ sessionId, entry }: Params): CommentRow => {
     isStarting: pending.pendingKeys.has(startKey),
     isApplying,
     isDiscarding,
+    folderWait,
+    refusal: refusal?.kind === kind ? refusal.text : null,
     fix,
     retry,
     apply,

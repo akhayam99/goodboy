@@ -1,14 +1,15 @@
-import { Button, FLOATING_SURFACE, KeyHint, cn } from '@goodboy/ui';
+import { Button, FLOATING_SURFACE, KeyHint, OptionalTooltip, cn } from '@goodboy/ui';
 import { REVIEW_BULK_LABEL, acceptedLine } from '../../reviewBulkCopy';
 
 type Props = {
   readonly count: number;
   readonly hint: string;
   readonly isBusy: boolean;
+  readonly folderWait: string | null;
   readonly onUndo: () => void;
 };
 
-export const BulkUndoBar = ({ count, hint, isBusy, onUndo }: Props) => (
+export const BulkUndoBar = ({ count, hint, isBusy, folderWait, onUndo }: Props) => (
   <div
     role="status"
     className={cn(
@@ -19,9 +20,17 @@ export const BulkUndoBar = ({ count, hint, isBusy, onUndo }: Props) => (
     <span className="whitespace-nowrap text-ui tabular-nums text-foreground">
       {acceptedLine({ count })}
     </span>
-    <Button size="sm" variant="ghost" isBusy={isBusy} onClick={onUndo}>
-      {REVIEW_BULK_LABEL.undo}
-      <KeyHint keys={hint} />
-    </Button>
+    <OptionalTooltip content={folderWait}>
+      <Button
+        size="sm"
+        variant="ghost"
+        isBusy={isBusy}
+        disabled={folderWait !== null}
+        onClick={onUndo}
+      >
+        {REVIEW_BULK_LABEL.undo}
+        <KeyHint keys={hint} />
+      </Button>
+    </OptionalTooltip>
   </div>
 );

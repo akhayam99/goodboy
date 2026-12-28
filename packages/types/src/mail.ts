@@ -32,6 +32,8 @@ export type MailConnectRequest = Readonly<{
 
 export const MAIL_FAILURE_KINDS = [
   'sign_in_refused',
+  'imap_off',
+  'org_refused',
   'host_refused',
   'network',
   'timeout',

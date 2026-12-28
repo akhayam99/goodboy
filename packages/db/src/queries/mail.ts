@@ -163,6 +163,39 @@ type AddAccountParams = DatabaseParams & {
 export const addMailAccount = ({ db, account, workspaceId }: AddAccountParams): Promise<void> =>
   addMailAccounts({ db, accounts: [account], workspaceId });
 
+type ReplaceAccountParams = AddAccountParams & {
+  readonly replacedId: MailAccountId;
+};
+
+export const replaceMailAccount = async ({
+  db,
+  account,
+  workspaceId,
+  replacedId,
+}: ReplaceAccountParams): Promise<void> => {
+  const { id, address, host, port, source, macId, createdAt } = account;
+  await db.transaction({
+    statements: [
+      { sql: 'UPDATE mail_accounts SET address = id WHERE id = ?', params: [replacedId] },
+      {
+        sql: `INSERT INTO mail_accounts (id, address, host, port, source, mac_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        params: [id, address, host, port, source, macId, createdAt, createdAt],
+      },
+      {
+        sql: 'UPDATE mail_workspace_accounts SET account_id = ?, updated_at = ? WHERE account_id = ?',
+        params: [id, createdAt, replacedId],
+      },
+      {
+        sql: `INSERT INTO mail_workspace_accounts (id, workspace_id, account_id, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?) ON CONFLICT (workspace_id, account_id) DO NOTHING`,
+        params: [crypto.randomUUID(), workspaceId, id, createdAt, createdAt],
+      },
+      { sql: 'DELETE FROM mail_accounts WHERE id = ?', params: [replacedId] },
+    ],
+  });
+};
+
 type AccountParams = DatabaseParams & {
   readonly accountId: MailAccountId;
 };

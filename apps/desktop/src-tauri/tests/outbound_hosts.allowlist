@@ -1,3 +1,4 @@
+accounts.google.com | no request by the app: compared with the address of a sign-in page in a browser tab
 antigravity.google | no request by the app: the provider install command the user runs in the terminal, as before this round
 api.anthropic.com | chosen provider: key check against the provider the user connected
 api.bitbucket.org | integration: Bitbucket Cloud API with the user's own credentials
@@ -16,6 +17,7 @@ generativelanguage.googleapis.com | chosen provider: key check against the provi
 gh.io | no request by the app: the official Copilot install command, run in a terminal only when the user presses Install
 github.com | model download: the speech model and its licence file, fetched once after install from a Goodboy owned release tag, never from an app release, and followed only to github.com and githubusercontent.com hosts in transcribe/http.rs; also a pull request URL the gh command allowlist accepts as an argument in gh_allowlist.rs
 github.com.helper | no request: a git config key that selects the credential helper for github.com
+myaccount.google.com | no request by the app: the passkey page of the user's Google account, opened in the browser tab only when the user presses Add passkey
 opencode.ai | no request by the app: the official OpenCode install command, run in a terminal only when the user presses Install or Update
 openrouter.ai | chosen provider: key check against the provider the user connected
 raw.githubusercontent.com | release feed: changelog text and images of a published release

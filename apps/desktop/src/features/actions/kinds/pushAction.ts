@@ -33,7 +33,7 @@ export const pushAction = <F extends MountFacts>({ id, slot }: Params<F>): Actio
     !facts.isClosed &&
     facts.worktreePath !== null &&
     facts.isLeadPushing !== true,
-  blockedReason: pushBlockedReason,
+  blockedReason: ({ facts }) => facts.folderWait ?? pushBlockedReason({ facts }),
   confirm: pushConfirm,
   slot,
   pendingLabel: () => 'Pushing…',

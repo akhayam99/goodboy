@@ -181,7 +181,7 @@ impl Watcher {
             if matches!(error, MailError::Refused(_)) {
                 return;
             }
-            if matches!(error, MailError::SignInRefused(_)) {
+            if error.is_sign_in_refusal() {
                 if !self.has_signed_in || self.refusals >= MAX_REFUSALS {
                     return;
                 }

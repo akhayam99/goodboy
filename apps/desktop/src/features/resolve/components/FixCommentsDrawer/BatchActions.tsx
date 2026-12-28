@@ -3,6 +3,7 @@ import { Button, formatError } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { isReportedError } from '../../../../store/slices/notifications/reportedError';
+import { fixFolderWaitOf } from '../../fixFolderWaitOf';
 import { applyFixesLabel } from '../../commentProjection';
 import { postRepliesLabel } from '../../commentOutcomeCopy';
 import { postOutcomeReply } from '../../postOutcomeReply';
@@ -21,6 +22,13 @@ type Props = {
 
 export const BatchActions = ({ sessionId, fixes, replies }: Props) => {
   const acceptReviewComments = useAppStore((s) => s.acceptReviewComments);
+  const folderWait = useAppStore((s) =>
+    fixFolderWaitOf({
+      state: s,
+      sessionId,
+      threadIds: fixes.map((entry) => entry.threadId),
+    }),
+  );
   const [busy, setBusy] = useState<'fixes' | 'replies' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,7 +85,7 @@ export const BatchActions = ({ sessionId, fixes, replies }: Props) => {
             size="sm"
             variant="primary"
             isBusy={busy === 'fixes'}
-            disabled={busy !== null}
+            disabled={busy !== null || folderWait !== null}
             onClick={() => void guard('fixes', applyAll)}
           >
             {applyFixesLabel({ count: fixes.length })}
@@ -95,6 +103,11 @@ export const BatchActions = ({ sessionId, fixes, replies }: Props) => {
           </Button>
         )}
       </div>
+      {folderWait === null ? null : (
+        <p role="status" className="wrap-anywhere text-meta text-muted-foreground">
+          {folderWait}
+        </p>
+      )}
       {error !== null && (
         <p role="alert" className="text-meta text-danger">
           {error}

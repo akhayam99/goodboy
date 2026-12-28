@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '../../../store';
 import { useMailMacWay } from '../hooks/useMailMacWay';
 import { MailAccountRow } from './MailAccountRow';
-import { MailConnectFacts } from './MailConnectFacts';
-import { MailConnectForm } from './MailConnectForm';
+import { MailConnectGuide } from './MailConnectGuide';
 import { MailMacConnect } from './MailMacConnect';
 import { MailMacUnread } from './MailMacUnread';
 
@@ -18,7 +17,10 @@ const NO_MAILBOX = 'See what needs you in your mail.';
 
 export const MailAccounts = ({ workspaceId }: Props) => {
   const accounts = useAppStore((state) => state.mailAccounts);
-  const [isAdding, setIsAdding] = useState(false);
+  const isGuided = useAppStore(
+    (state) => workspaceId !== null && (state.mailConnects[workspaceId]?.mailbox ?? null) !== null,
+  );
+  const [isAdding, setIsAdding] = useState(isGuided);
   const [isErasing, setIsErasing] = useState(false);
   const { way, readAgain } = useMailMacWay();
 
@@ -30,7 +32,7 @@ export const MailAccounts = ({ workspaceId }: Props) => {
   if (!isLoaded) {
     return null;
   }
-  const isFormOpen = isAdding || accounts.length === 0;
+  const isFormOpen = isAdding || isGuided || accounts.length === 0;
   const add =
     isFormOpen || workspaceId === null ? null : (
       <Button variant="secondary" onClick={() => setIsAdding(true)}>
@@ -45,18 +47,26 @@ export const MailAccounts = ({ workspaceId }: Props) => {
       {accounts.length === 0 ? null : (
         <ul className="flex min-w-0 flex-col gap-default">
           {accounts.map((account) => (
-            <MailAccountRow key={account.id} account={account} workspaceId={workspaceId} />
+            <MailAccountRow
+              key={account.id}
+              account={account}
+              workspaceId={workspaceId}
+              onGuide={isGuided ? null : () => setIsAdding(true)}
+            />
           ))}
         </ul>
       )}
       {workspaceId === null || !isFormOpen ? null : (
-        <>
-          <MailConnectForm workspaceId={workspaceId} onConnected={() => setIsAdding(false)} />
-          <MailConnectFacts />
-        </>
+        <MailConnectGuide
+          key={`guide-${workspaceId}`}
+          workspaceId={workspaceId}
+          way={way}
+          isFlat
+          onConnected={() => setIsAdding(false)}
+        />
       )}
-      {way === 'unread' ? <MailMacUnread onRetry={readAgain} /> : null}
-      {isMacOffered ? (
+      {way === 'unread' && !isGuided ? <MailMacUnread onRetry={readAgain} /> : null}
+      {isMacOffered && !isGuided ? (
         <MailMacConnect
           key={workspaceId}
           workspaceId={workspaceId}

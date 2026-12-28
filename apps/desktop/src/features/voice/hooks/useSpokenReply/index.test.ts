@@ -197,6 +197,7 @@ describe('what is read aloud', () => {
         replyId: store.getState().voiceReplySpeaking?.replyId,
         language: 'it',
         text: 'Due sessioni ti aspettano.',
+        isAsk: false,
       },
     ]);
   });
@@ -244,6 +245,7 @@ describe('what is read aloud', () => {
     });
 
     expect(spokenTexts()).toEqual(['Which one?']);
+    expect(callsTo('voice_reply_speak')[0]).toMatchObject({ isAsk: true });
   });
 
   it('reads a confirm of a spoken phrase, and nothing for a typed one', async () => {
@@ -271,6 +273,7 @@ describe('what is read aloud', () => {
     expect(callsTo('voice_reply_speak')[0]).toMatchObject({
       language: 'it',
       text: 'Lo mando?',
+      isAsk: true,
     });
   });
 

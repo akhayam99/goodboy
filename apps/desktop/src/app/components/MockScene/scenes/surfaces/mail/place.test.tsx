@@ -86,7 +86,26 @@ describe('the mail scenes', () => {
     render(<Scene />, { wrapper: ToastProvider });
 
     await screen.findByRole('button', { name: 'Use the mail of this Mac' }, WAIT);
-    expect(screen.queryByRole('form', { name: 'Connect a mailbox' })).toBeNull();
+    screen.getByRole('button', { name: 'Gmail' });
+  });
+
+  it.each([
+    ['mail-connect-address', 'Type your Gmail address'],
+    ['mail-connect-work', 'For a work or school account, your organization decides.'],
+    ['mail-connect-make', 'A password only for Goodboy, to delete any time.'],
+    ['mail-connect-reasons', '2-Step Verification is off'],
+    ['mail-connect-paste', 'Paste it here'],
+    ['mail-connect-trying', 'Trying…'],
+    ['mail-connect-refused', 'Google refused this password'],
+    ['mail-connect-other', 'Check the server'],
+    ['mail-connected', 'The last 30 days come in now.'],
+    ['mail-moved', 'Now read without the Mail app.'],
+  ] as const)('draws the step of %s', async (id, text) => {
+    onMac();
+    const Scene = MAIL_PLACE_SCENES[id];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByText(text, undefined, WAIT);
   });
 
   it('lists the accounts of this Mac with a switch each, until Done', async () => {

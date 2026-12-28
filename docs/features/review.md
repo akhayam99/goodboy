@@ -179,7 +179,7 @@ Finish a review with **Push N commits** in the Branch header. It covers the comm
 
 When a check of the repository stops the push, the failure card names the check and shows its first findings. **Fix with an agent** starts an agent on the same branch that fixes what the check reports without skipping it. The card follows that agent, even when you leave the page and come back or reload the window.
 
-While the agent works, the card reads **Fixing** with its step and time. It offers **Stop** and **Open transcript**, never **Retry**. Afterwards it reads **Pushed** with what came next, **Stopped** with what stays on the branch, or **Failed** with the reason. **Retry** starts a new agent.
+The page shows that agent once. While it works, the card reads **Fixing** with its step and time, or a line under the tabs reads **Fixing the push** when no card is open. It offers **Stop** and **Open transcript**, never **Retry**. Afterwards it reads **Pushed** with what came next, **Stopped** with what stays on the branch, or **Failed** with the reason. **Retry** starts a new agent.
 
 When the agent finishes, Goodboy pushes and sends the replies, or opens the pull request with the text you wrote.
 
@@ -382,7 +382,7 @@ Read the branch against its base in **Changes**, in one column or two. The chang
 - The menu over the list says what you compare with. Choose everything against your base, only what is **Not committed**, one commit or another branch of the session. **Copy as patch** is there too.
 - The size of the change stands over the code, such as **6 files +53 −24**. Every folder and file in the list has its own.
 - **Commit 1 file** in the header opens the open files with a tick each and a message. Only what you tick is committed, and your hooks run. A file goes back to your base with **Restore from main** in its menu. Both have an **Undo**.
-- While an agent works in the folder, nothing is committed, restored, applied or undone. The line names the agent and offers **Stop**.
+- While an agent works in the folder, **Apply**, **Undo**, **Commit**, **Push** and **Rebase** wait. Each button says which agent it waits for, and comes back when it finishes.
 - Press a line number to comment, or drag for a range. **Add comment** keeps it for later. **Fix now** saves it and starts an agent. The agent changes the code, or answers you on that line.
 - Your comments and the reviewers' threads sit under their line. While an agent works there, the line says who, what it does and since when, with **Stop**. A fix that has to wait says it goes next.
 - A ready fix shows only the lines it changes, with **Apply**, **Reply** and **Discard**. A question asks you there, and a failed fix gives its reason with **Retry**. An applied or closed comment becomes one line. The fix is signed when you sign your commits.

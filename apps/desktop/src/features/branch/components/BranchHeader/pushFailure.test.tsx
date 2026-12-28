@@ -482,11 +482,11 @@ describe('BranchHeader push fix status', () => {
     });
 
     const first = renderHeader({ pr: open });
-    screen.getByText('Fixing');
+    screen.getByText('Fixing the push');
     first.unmount();
     renderHeader({ pr: open });
 
-    screen.getByText('Fixing');
+    screen.getByText('Fixing the push');
     screen.getByRole('button', { name: 'Open transcript' });
   });
 

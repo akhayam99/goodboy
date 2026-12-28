@@ -522,6 +522,8 @@ fn a_shutdown_drops_the_helper_and_the_next_window_starts_a_new_one() {
 struct SilentEvents;
 
 impl EventSink for SilentEvents {
+    fn before_capture(&self) {}
+
     fn publish(&self, _snapshot: &RecorderSnapshot) {}
 }
 

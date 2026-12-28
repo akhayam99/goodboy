@@ -28,6 +28,7 @@ export const usePushFix = ({ sessionId, mountId, onSettled }: Params): PushFixSt
             agents: current.sessionPhaseRuns[sessionId],
             sessionId,
             mountId,
+            rebaseFixerId: current.historyRuns[mountId]?.pushFix?.agentId ?? null,
           }),
     ),
   );

@@ -1,14 +1,15 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::Value;
 
-use super::passkey_ceremony::{timeout_of, AskHost, Authenticator, PasskeyCeremony};
+use super::passkey_ceremony::{timeout_of, AskHost, Authenticator, Notice, PasskeyCeremony};
 use super::passkey_end::AskEnd;
-use super::passkey_rp::{registrable_of, PageFrame};
+use super::passkey_rp::{is_host_or_parent, registrable_of, PageFrame};
 use super::passkey_store::{PasskeyStore, StoreError, StoredPasskey};
+use super::profile::ProfileId;
 use crate::util::{lock_or_recover, now_ms};
 
 pub(crate) type IsFront = Box<dyn Fn(&str) -> bool + Send + Sync>;
@@ -16,6 +17,8 @@ pub(crate) type IsFront = Box<dyn Fn(&str) -> bool + Send + Sync>;
 const QUIET_AFTER_NO_ANSWER: Duration = Duration::from_secs(2);
 const UNANSWERED_BEFORE_ASKING: u32 = 2;
 const FORGOTTEN_AFTER: Duration = Duration::from_secs(300);
+const REFUSAL_SHOWN_FOR: Duration = Duration::from_secs(20);
+const OFFER_OWED_FOR: Duration = Duration::from_secs(600);
 const MIN_MISS_HOLD_MS: u64 = 20_000;
 const MAX_MISS_HOLD_MS: u64 = 40_000;
 
@@ -30,6 +33,7 @@ pub(crate) fn miss_hold() -> Duration {
 #[derive(Clone, Copy)]
 pub(crate) struct Pace {
     pub(crate) quiet: Duration,
+    pub(crate) refusal_shown: Duration,
     pub(crate) miss_hold: fn() -> Duration,
     pub(crate) limit: fn(&Value) -> Duration,
 }
@@ -39,6 +43,7 @@ impl Pace {
     pub(crate) fn real() -> Self {
         Self {
             quiet: QUIET_AFTER_NO_ANSWER,
+            refusal_shown: REFUSAL_SHOWN_FOR,
             miss_hold,
             limit: timeout_of,
         }
@@ -55,13 +60,17 @@ pub(crate) enum Gate {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Entry {
     pub(crate) gate: Gate,
+    pub(crate) missed: Option<Notice>,
     site: String,
+    host: String,
     era: u64,
 }
 
 struct SitePace {
     unanswered: u32,
     last_end: Instant,
+    missed: Option<Notice>,
+    is_refusal_told: bool,
 }
 
 #[derive(Default)]
@@ -94,6 +103,7 @@ struct Active {
     ask: u64,
     end: Arc<AskEnd>,
     is_held_miss: bool,
+    told_tabs: HashSet<String>,
 }
 
 pub(crate) struct DeskParts {
@@ -108,6 +118,7 @@ pub(crate) struct PasskeyDesk {
     parts: DeskParts,
     active: Mutex<Option<Active>>,
     paces: Mutex<HashMap<String, TabPace>>,
+    owed: Mutex<HashMap<ProfileId, Instant>>,
 }
 
 impl PasskeyDesk {
@@ -116,6 +127,7 @@ impl PasskeyDesk {
             parts,
             active: Mutex::new(None),
             paces: Mutex::new(HashMap::new()),
+            owed: Mutex::new(HashMap::new()),
         }
     }
 
@@ -142,7 +154,9 @@ impl PasskeyDesk {
         };
         Entry {
             gate,
+            missed: tab.sites.get(&site).and_then(|pace| pace.missed),
             site,
+            host: frame.host.clone(),
             era: tab.era,
         }
     }
@@ -155,9 +169,60 @@ impl PasskeyDesk {
         let pace = tab.sites.entry(entry.site.clone()).or_insert(SitePace {
             unanswered: 0,
             last_end: now,
+            missed: None,
+            is_refusal_told: false,
         });
         pace.unanswered += 1;
         pace.last_end = now;
+        pace.missed = None;
+        pace.is_refusal_told = false;
+    }
+
+    pub(crate) fn remember_miss(&self, tab_id: &str, entry: &Entry, notice: Notice) {
+        let mut paces = lock_or_recover(&self.paces);
+        let pace = paces
+            .get_mut(tab_id)
+            .filter(|tab| tab.era == entry.era)
+            .and_then(|tab| tab.sites.get_mut(&entry.site));
+        if let Some(pace) = pace {
+            pace.missed = Some(notice);
+        }
+    }
+
+    pub(crate) fn refusal_shown(&self) -> Duration {
+        self.parts.pace.refusal_shown
+    }
+
+    pub(crate) fn is_first_refusal(&self, tab_id: &str, entry: &Entry) -> bool {
+        let mut paces = lock_or_recover(&self.paces);
+        let pace = paces
+            .get_mut(tab_id)
+            .filter(|tab| tab.era == entry.era)
+            .and_then(|tab| tab.sites.get_mut(&entry.site));
+        pace.is_some_and(|pace| !std::mem::replace(&mut pace.is_refusal_told, true))
+    }
+
+    pub(crate) fn holds_one_for(&self, entry: &Entry) -> bool {
+        let Ok(known) = self.parts.store.list() else {
+            return true;
+        };
+        known
+            .iter()
+            .any(|passkey| is_host_or_parent(&passkey.rp_id, &entry.host))
+    }
+
+    pub(crate) fn owe_offer(&self, profile: ProfileId, now: Instant) {
+        lock_or_recover(&self.owed).insert(profile, now);
+    }
+
+    pub(crate) fn owes_offer(&self, profile: &ProfileId, now: Instant) -> bool {
+        lock_or_recover(&self.owed)
+            .get(profile)
+            .is_some_and(|since| now.saturating_duration_since(*since) < OFFER_OWED_FOR)
+    }
+
+    pub(crate) fn forget_offers(&self) {
+        lock_or_recover(&self.owed).clear();
     }
 
     pub(crate) fn succeeded(&self, tab_id: &str, entry: &Entry) {
@@ -234,6 +299,7 @@ impl PasskeyDesk {
             ask,
             end: Arc::clone(&end),
             is_held_miss: false,
+            told_tabs: HashSet::new(),
         });
         drop(active);
         if let Some(yielding) = yielding {
@@ -264,31 +330,47 @@ impl PasskeyDesk {
         end.end();
     }
 
-    fn end_where(&self, matches: impl Fn(&Active) -> bool) -> bool {
-        let end = lock_or_recover(&self.active)
+    fn end_that(&self, matches: impl Fn(&Active) -> bool) -> Option<Arc<AskEnd>> {
+        lock_or_recover(&self.active)
             .as_ref()
             .filter(|current| matches(current))
-            .map(|current| Arc::clone(&current.end));
-        let Some(end) = end else {
+            .map(|current| Arc::clone(&current.end))
+    }
+
+    pub(crate) fn end_tab(&self, tab_id: &str) -> bool {
+        let Some(end) = self.end_of(tab_id) else {
             return false;
         };
         end.end();
         true
     }
 
-    pub(crate) fn end_tab(&self, tab_id: &str) -> bool {
-        self.end_where(|current| current.tab_id == tab_id)
+    pub(crate) fn skip(&self, tab_id: &str) {
+        if let Some(end) = self.end_of(tab_id) {
+            end.skip();
+        }
     }
 
     pub(crate) fn abort(&self, tab_id: &str, ask: u64) -> bool {
-        self.end_where(|current| current.tab_id == tab_id && current.ask == ask)
+        let asked = self.end_that(|current| current.tab_id == tab_id && current.ask == ask);
+        let Some(end) = asked else {
+            return false;
+        };
+        end.end();
+        true
+    }
+
+    pub(crate) fn first_busy_elsewhere(&self, tab_id: &str) -> Option<Arc<AskEnd>> {
+        let mut active = lock_or_recover(&self.active);
+        let current = active.as_mut().filter(|current| current.tab_id != tab_id)?;
+        current
+            .told_tabs
+            .insert(tab_id.to_string())
+            .then(|| Arc::clone(&current.end))
     }
 
     fn end_of(&self, tab_id: &str) -> Option<Arc<AskEnd>> {
-        lock_or_recover(&self.active)
-            .as_ref()
-            .filter(|current| current.tab_id == tab_id)
-            .map(|current| Arc::clone(&current.end))
+        self.end_that(|current| current.tab_id == tab_id)
     }
 
     pub(crate) fn choose(&self, tab_id: &str, credential_id: &str) -> bool {
@@ -431,6 +513,43 @@ mod tests {
         assert_eq!(at("northwind.test"), Gate::Open);
         assert_eq!(at("harborline.co.test"), Gate::Open);
         assert_eq!(gate(&desk, "b", later), Gate::Open);
+    }
+
+    #[test]
+    fn only_a_passkey_the_page_can_use_counts_as_held() {
+        let desk = desk();
+        let holds = |host: &str| {
+            let entry = desk.enter("a", &page(host), Instant::now());
+            desk.holds_one_for(&entry)
+        };
+        desk.parts
+            .store
+            .add(passkey("one", "login.harborline.test", "dana"))
+            .unwrap();
+        assert!(holds("login.harborline.test"));
+        assert!(holds("eu.login.harborline.test"));
+        assert!(!holds("blog.harborline.test"));
+        assert!(!holds("harborline.test"));
+        assert!(!holds("evillogin.harborline.test"));
+        desk.parts
+            .store
+            .add(passkey("two", "harborline.test", "dana"))
+            .unwrap();
+        assert!(holds("blog.harborline.test"));
+    }
+
+    #[test]
+    fn an_offer_is_owed_for_ten_minutes_and_to_one_profile() {
+        let desk = desk();
+        let start = Instant::now();
+        let after = |seconds: u64| start + Duration::from_secs(seconds);
+        let profile = ProfileId::of_workspace("harborline").expect("a profile");
+        let other = ProfileId::of_workspace("northwind").expect("a profile");
+        assert!(!desk.owes_offer(&profile, start));
+        desk.owe_offer(profile, start);
+        assert!(desk.owes_offer(&profile, after(599)));
+        assert!(!desk.owes_offer(&other, after(1)));
+        assert!(!desk.owes_offer(&profile, after(600)));
     }
 
     #[test]

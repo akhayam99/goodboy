@@ -1,4 +1,4 @@
-import { addMailAccount, listMailAccounts } from '@goodboy/db';
+import { addMailAccount, listMailAccounts, replaceMailAccount } from '@goodboy/db';
 import type { MailAccount } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { mailCommands } from '../../../features/mail/mailCommands';
@@ -6,6 +6,10 @@ import { mailFailureOf } from '../../../features/mail/mailFailureOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
+import { abandonMailReads } from './abandonMailReads';
+import { isMailRefused } from './isMailRefused';
+import { mailInboxesUnreadOf } from './mailInboxesUnreadOf';
+import { mailMoveOf } from './mailMoveOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
 import type { ConnectMailAccountParams, MailConnectOutcome } from './types';
@@ -22,11 +26,17 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
       task: async (): Promise<MailConnectOutcome> => {
         const address = request.address.trim();
         let account: MailAccount;
+        let replaced: MailAccount | null;
         try {
           const known = await listMailAccounts({ db: tauriDatabase });
-          if (known.some((entry) => entry.address.toLowerCase() === address.toLowerCase())) {
+          const same = known.find((entry) => entry.address.toLowerCase() === address.toLowerCase());
+          const isKept =
+            same?.source === 'imap' &&
+            !isMailRefused({ inboxes: get().mailInboxes, accountId: same.id });
+          if (isKept) {
             return { isOk: false, kind: 'already_connected', message: ALREADY_CONNECTED };
           }
+          replaced = same ?? null;
         } catch (error) {
           return { isOk: false, kind: 'not_saved', message: formatError(error) };
         }
@@ -39,8 +49,39 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
           get,
           failureTitle: "Couldn't save the mailbox",
           target: { workspaceId },
-          step: () => addMailAccount({ db: tauriDatabase, account, workspaceId }),
-          commit: () => undefined,
+          step: () =>
+            replaced === null
+              ? addMailAccount({ db: tauriDatabase, account, workspaceId })
+              : replaceMailAccount({
+                  db: tauriDatabase,
+                  account,
+                  workspaceId,
+                  replacedId: replaced.id,
+                }),
+          commit: () => {
+            if (replaced === null) {
+              return;
+            }
+            const { id: replacedId, source } = replaced;
+            const workspaceIds = new Set([
+              workspaceId,
+              ...get()
+                .mailWorkspaceAccounts.filter(({ accountId }) => accountId === replacedId)
+                .map((row) => row.workspaceId),
+            ]);
+            abandonMailReads({ workspaceIds });
+            set((state) => ({
+              mailInboxes: mailInboxesUnreadOf({
+                inboxes: state.mailInboxes,
+                replacedId,
+                workspaceIds,
+              }),
+              mailMoves:
+                source === 'mac'
+                  ? [...state.mailMoves, mailMoveOf({ state, replacedId, accountId: account.id })]
+                  : state.mailMoves,
+            }));
+          },
         });
         if (!saved.isOk) {
           const forgotten = await commitAfterConfirm({
@@ -56,7 +97,27 @@ export const connectMailAccount = ({ set, get }: SliceDeps) => {
             message: forgotten.isOk ? NOT_SAVED : PASSWORD_LEFT,
           };
         }
+        if (replaced?.source === 'imap') {
+          const { id: accountId } = replaced;
+          await commitAfterConfirm({
+            get,
+            failureTitle: "Couldn't remove the old password of the mailbox",
+            target: { workspaceId },
+            step: () => mailCommands.forget({ accountId }),
+            commit: () => undefined,
+          });
+        }
         await readMailAccounts({ set, get });
+        set((state) => {
+          const { [workspaceId]: _finished, ...mailConnects } = state.mailConnects;
+          return {
+            mailConnects,
+            mailConnected: {
+              ...state.mailConnected,
+              [workspaceId]: { accountId: account.id, wasOnMac: replaced?.source === 'mac' },
+            },
+          };
+        });
         return { isOk: true, account };
       },
     });
