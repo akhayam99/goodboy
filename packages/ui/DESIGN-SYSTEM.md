@@ -1336,7 +1336,9 @@ Stop has one look everywhere: destructive and quiet, whatever variant the call
 site asks for (`isStopVerb`). A neutral intent never fills: `Button` draws a
 `primary` variant with the `neutral` intent as the outline. A caution confirm
 (rebase, reset) passes `role="caution"` to `ConfirmPopover`, which fills its
-confirm button in the caution tone and focuses Cancel first. The
+confirm button in the caution tone and focuses Cancel first. When the safe answer
+is to stay, such as a link of a mail that looks wrong, `isCancelLeading` fills
+Cancel and draws the confirm button quiet. The
 `toned-verbs-take-their-intent` guard fails a Rebase, Reset, Discard, Delete or
 Stop button that takes no intent.
 

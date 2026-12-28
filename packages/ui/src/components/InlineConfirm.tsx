@@ -27,6 +27,7 @@ type Props = {
   readonly onCancel: () => void;
   readonly isBusy?: boolean;
   readonly isConfirmDisabled?: boolean;
+  readonly isCancelLeading?: boolean;
   readonly className?: string;
 };
 
@@ -65,6 +66,7 @@ export const InlineConfirm = ({
   onCancel,
   isBusy = false,
   isConfirmDisabled = false,
+  isCancelLeading = false,
   className,
 }: Props) => {
   const [isRunning, setIsRunning] = useState(false);
@@ -130,7 +132,7 @@ export const InlineConfirm = ({
         )}
         <div className="flex items-center gap-2">
           <Button
-            variant="secondary"
+            variant={isCancelLeading ? 'primary' : 'secondary'}
             size="sm"
             data-confirm-cancel
             onClick={onCancel}
@@ -139,8 +141,8 @@ export const InlineConfirm = ({
             {cancelLabel}
           </Button>
           <Button
-            variant={ROLE_VARIANT[role]}
-            intent={ROLE_INTENT[role]}
+            variant={isCancelLeading ? 'quiet' : ROLE_VARIANT[role]}
+            intent={isCancelLeading ? 'neutral' : ROLE_INTENT[role]}
             size="sm"
             data-confirm-action
             onClick={() => void confirm()}
