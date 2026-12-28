@@ -11,7 +11,6 @@ import { Button, Notice } from '@goodboy/ui';
 import { trustSetup } from '../../repoTrust/trustSetup';
 import { actionIntentOf } from '../../actions/actionIntentOf';
 import { useAppStore } from '../../../store';
-import { pluralize } from '../../../shared/utils/pluralize';
 import { formatDuration } from '../../../shared/utils/time/formatDuration';
 import { useElapsedMs } from '../../../shared/hooks/useElapsedMs';
 import {
@@ -20,6 +19,7 @@ import {
   setupOfferValueOf,
   type SetupOffer,
 } from '../newWorktreeSettings';
+import { carriedLineOf } from './carriedLineOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -40,21 +40,6 @@ type SaveParams = {
   readonly next: SetupOffer;
   readonly title: string;
   readonly recovery: ErrorRecovery;
-};
-
-type LineParams = {
-  readonly offer: SetupOffer;
-};
-
-const carriedLine = ({ offer }: LineParams): string => {
-  if (offer.carried === 0 && offer.skipped === 0) {
-    return '';
-  }
-  const copied =
-    offer.carried === 0 ? 'Copied no file.' : `Copied ${pluralize(offer.carried, 'file')}.`;
-  return offer.skipped === 0
-    ? copied
-    : `${copied} ${pluralize(offer.skipped, 'file')} left where they were.`;
 };
 
 type TextParams = {
@@ -246,7 +231,7 @@ export const WorktreeSetupOffer = ({
   if (hasAgentWorked && offer.isHeld !== true) {
     return null;
   }
-  const carried = carriedLine({ offer });
+  const carried = carriedLineOf({ offer });
   const wait = offer.isHeld === true ? 'waits for you' : 'proposed';
   const proposed = command === null ? '' : `Setup ${wait}: ${command}.`;
   const detail = [carried, proposed].filter((part) => part !== '').join(' ');

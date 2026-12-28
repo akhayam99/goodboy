@@ -1,5 +1,6 @@
 import { seedRepoTrust } from '../../../features/repoTrust/seedRepoTrust';
 import { seedSetupTrust } from '../../../features/repoTrust/seedSetupTrust';
+import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 import type { GetFn } from './types';
 
 type Params = {
@@ -8,7 +9,13 @@ type Params = {
 
 export const seedRepoTrustOnBoot = async ({ get }: Params): Promise<void> => {
   const count = await seedRepoTrust().catch(() => 0);
-  await seedSetupTrust().catch(() => undefined);
+  await seedSetupTrust().catch((error: unknown) =>
+    get().reportError({
+      recovery: NOTHING_CHANGED,
+      title: "Couldn't keep the setup of your projects running by itself",
+      error,
+    }),
+  );
   if (count === 0) {
     return;
   }
