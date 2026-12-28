@@ -178,10 +178,13 @@ describe('LeadSteps', () => {
     expect(factOf().textContent).toBe('Plan, 2 of 2 done');
   });
 
-  it('counts a step whose agent asks you as one that needs you', () => {
-    const asking = aStep({ key: 'a', step: '1', at: 1_000, state: 'running', planRevision: 1 });
+  it.each([
+    { step: 'at work', state: 'running', before: 'Plan, 0 of 3 done' },
+    { step: 'already done', state: 'settled', before: 'Plan, 1 of 3 done' },
+  ] as const)('counts a step $step whose agent asks you as one that needs you', (row) => {
+    const asking = aStep({ key: 'a', step: '1', at: 1_000, state: row.state, planRevision: 1 });
     show({ view: planViewOf({ count: 3, delegations: [asking] }) });
-    expect(factOf().textContent).toBe('Plan, 0 of 3 done');
+    expect(factOf().textContent).toBe(row.before);
 
     act(() => {
       useAppStore.setState({
