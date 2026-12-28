@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertProject, insertWorkspace, setProjectValue } from '@goodboy/db';
+import { insertProject, insertWorkspace, setProjectValue, setSetting } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import { withMountLock } from './slices/project-mounts/mountLocks';
@@ -347,6 +347,14 @@ describe('mountAutoProject on the real store', () => {
   describe('a new mount is ready before its first agent', () => {
     const SETUP = 'pnpm install --frozen-lockfile';
 
+    beforeEach(async () => {
+      await setSetting(
+        storySqlite(),
+        'repo_trust.entries',
+        JSON.stringify([{ repoKey: '', digest: 'setup', isTrusted: true }]),
+      );
+    });
+
     const stubSetup = async (exitCode: number, stderr: string) => {
       await setProjectValue({
         db: storySqlite(),
@@ -374,6 +382,18 @@ describe('mountAutoProject on the real store', () => {
         }),
       );
       expect(useAppStore.getState().mountSetupFacts).toEqual({});
+    });
+
+    it('waits for the person in a project whose setup was never allowed', async () => {
+      const sessionId = await bootSession();
+      await setSetting(storySqlite(), 'repo_trust.entries', '[]');
+      const run = await stubSetup(0, '');
+
+      const outcome = await call({ sessionId, name: 'ledger-core', mode: 'mount' });
+
+      expect(outcome.kind).toBe('mounted');
+      expect(run).not.toHaveBeenCalled();
+      expect(Object.values(useAppStore.getState().mountSetupFacts)[0]).toContain('has not allowed');
     });
 
     it('keeps one fact line for the agent when the install fails', async () => {

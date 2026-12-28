@@ -8,6 +8,7 @@ import {
 import { useEffect, useState } from 'react';
 import type { Agent, MountId, SessionId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
+import { trustSetup } from '../../repoTrust/trustSetup';
 import { actionIntentOf } from '../../actions/actionIntentOf';
 import { useAppStore } from '../../../store';
 import { pluralize } from '../../../shared/utils/pluralize';
@@ -111,7 +112,12 @@ export const WorktreeSetupOffer = ({
 
   useEffect(() => {
     const stored = setupOfferOf({ raw });
-    if (!hasAgentWorked || stored === null || stored.state !== 'offered') {
+    if (
+      !hasAgentWorked ||
+      stored === null ||
+      stored.state !== 'offered' ||
+      stored.isHeld === true
+    ) {
       return;
     }
     saveSetting(key, setupOfferValueOf({ offer: { ...stored, state: 'done' } })).catch(
@@ -145,6 +151,14 @@ export const WorktreeSetupOffer = ({
       return;
     }
     setIsRunning(true);
+    void trustSetup({ path: worktreePath }).catch((error: unknown) =>
+      reportError({
+        recovery: NOTHING_CHANGED,
+        title: "Couldn't remember this project's setup",
+        error,
+        sessionId,
+      }),
+    );
     try {
       const result = await runDiscoveredScript({
         sessionId,
@@ -229,11 +243,12 @@ export const WorktreeSetupOffer = ({
       />
     );
   }
-  if (hasAgentWorked) {
+  if (hasAgentWorked && offer.isHeld !== true) {
     return null;
   }
   const carried = carriedLine({ offer });
-  const proposed = command === null ? '' : `Setup proposed: ${command}.`;
+  const wait = offer.isHeld === true ? 'waits for you' : 'proposed';
+  const proposed = command === null ? '' : `Setup ${wait}: ${command}.`;
   const detail = [carried, proposed].filter((part) => part !== '').join(' ');
   return (
     <Notice

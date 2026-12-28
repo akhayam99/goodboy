@@ -2,7 +2,9 @@ import type { ReportErrorParams } from '../../notifications/reportError';
 import { CHECK_STATE } from '../../notifications/errorRecovery';
 import { getProjectValue } from '@goodboy/db';
 import type { MountId, Project, SessionId } from '@goodboy/types';
+import { readSetupTrust } from '../../../../features/repoTrust/readSetupTrust';
 import { setupFailureLineOf } from './setupFailureLineOf';
+import { setupHeldLineOf } from './setupHeldLineOf';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import {
   carryIntoWorktree,
@@ -49,21 +51,13 @@ export const prepareNewWorktree = async ({
     return null;
   }
   try {
-    const paths = carryPathsOf({
+    const ticked = carryPathsOf({
       raw: await getProjectValue({
         db: tauriDatabase,
         projectId: project.id,
         key: 'worktree.carry',
       }),
     });
-    const outcomes =
-      paths.length === 0
-        ? []
-        : await carryIntoWorktree({
-            repoPath: project.rootPath,
-            worktreePath: created.worktreePath,
-            paths,
-          });
     const saved = setupCommandOf({
       raw: await getProjectValue({
         db: tauriDatabase,
@@ -75,22 +69,45 @@ export const prepareNewWorktree = async ({
       saved === undefined
         ? ((await worktreeSetupProposal({ repoPath: project.rootPath }))?.command ?? null)
         : saved;
+    if (command === null && ticked.length === 0) {
+      return null;
+    }
+    const trust = await readSetupTrust({ path: created.worktreePath });
+    const outcomes =
+      ticked.length === 0 || trust === 'outside'
+        ? []
+        : await carryIntoWorktree({
+            repoPath: project.rootPath,
+            worktreePath: created.worktreePath,
+            paths: ticked,
+          });
     const carried = outcomes.filter((outcome) => outcome.status === 'copied').length;
     const skipped = outcomes.length - carried;
     if (command === null && outcomes.length === 0) {
       return null;
     }
+    const held =
+      runSetup === undefined || command === null || trust === 'trusted' ? null : { command, trust };
     const setup =
-      runSetup === undefined || command === null
+      runSetup === undefined || command === null || held !== null
         ? null
         : await runSetup({ command, cwd: created.worktreePath });
     const isSetupDone = setup !== null && setup.exitCode === 0;
     await saveSetting(
       setupOfferKey({ mountId }),
       setupOfferValueOf({
-        offer: { command, carried, skipped, state: isSetupDone ? 'done' : 'offered' },
+        offer: {
+          command,
+          carried,
+          skipped,
+          state: isSetupDone ? 'done' : 'offered',
+          ...(held?.trust === 'waits' && { isHeld: true }),
+        },
       }),
     );
+    if (held !== null) {
+      return setupHeldLineOf(held);
+    }
     if (setup === null || command === null || isSetupDone) {
       return null;
     }

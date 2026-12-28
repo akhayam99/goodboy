@@ -45,6 +45,11 @@ When an agent asks to read several files in one folder, or asks for the same com
 
 **Draft a reply** follows what you asked in the panel, so "say no politely" is enough. **Start a session** takes the text of the mail with it, unless you turn that off.
 
+#### A new project asks before its setup runs
+<!-- gb area=workspace pr=0 -->
+
+In a project you just added, the setup of a new folder waits on the Branch page until you press **Run**. After that it runs by itself. Your current projects keep working as before.
+
 ### Fixed
 
 - Fixed a plan step marked done when its agent left something to finish. It reads **Not finished**, and the Lead reads the same. <!-- gb area=agents pr=0 -->

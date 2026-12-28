@@ -6,7 +6,10 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+const insertSettingIfAbsent = vi.hoisted(() => vi.fn(async (_params: unknown) => true));
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../store/storyHarness')).dbModuleMock({ insertSettingIfAbsent }),
+);
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -25,6 +28,14 @@ const SESSION = aSession({ workspaceId: aWorkspace({}).id }).id;
 const MOUNT = brandId<MountId>({ value: 'mount-payments' });
 const KEY = 'worktree.setup-offer.mount-payments';
 const PATH = '/repos/payments-api/.goodboy/worktrees/retry-webhook';
+
+const INSPECTED = {
+  repoKey: 'payments',
+  state: 'none',
+  files: [],
+  digest: null,
+  isOutside: false,
+};
 
 const offerJson = (patch: Record<string, unknown> = {}): string =>
   JSON.stringify({ command: 'pnpm install', carried: 2, skipped: 0, state: 'offered', ...patch });
@@ -56,6 +67,7 @@ const show = () =>
 beforeEach(async () => {
   await resetStoryStore();
   vi.clearAllMocks();
+  stubStoryInvoke({ repo_trust_inspect: INSPECTED });
   runDiscoveredScript.mockResolvedValue({ stdout: '', stderr: '', exitCode: 0 });
   useAppStore.setState({
     settings: { [KEY]: offerJson() },
@@ -184,6 +196,47 @@ describe('WorktreeSetupOffer', () => {
     expect(reportError).not.toHaveBeenCalledWith(
       expect.objectContaining({ recovery: { clause: 'nothing-changed' } }),
     );
+  });
+
+  it('keeps a held setup in sight after an agent worked there, until the person decides', () => {
+    offered({ isHeld: true });
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [SESSION]: [anAgent({ sessionId: SESSION, mountId: MOUNT, startedAt: TEST_NOW })],
+      },
+    });
+    show();
+
+    screen.getByText('Copied 2 files. Setup waits for you: pnpm install.');
+    screen.getByRole('button', { name: 'Run' });
+    expect(saveSetting).not.toHaveBeenCalled();
+  });
+
+  it('remembers on Run that this project may set up its new folders', async () => {
+    offered({ isHeld: true });
+    show();
+    expect(insertSettingIfAbsent).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+
+    await waitFor(() =>
+      expect(insertSettingIfAbsent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          key: 'repo_trust.entries',
+          value: JSON.stringify([{ repoKey: 'payments', digest: 'setup', isTrusted: true }]),
+        }),
+      ),
+    );
+  });
+
+  it('remembers nothing when the folder holds code from outside', async () => {
+    stubStoryInvoke({ repo_trust_inspect: { ...INSPECTED, isOutside: true } });
+    show();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run' }));
+
+    await waitFor(() => expect(runDiscoveredScript).toHaveBeenCalledTimes(1));
+    expect(insertSettingIfAbsent).not.toHaveBeenCalled();
   });
 
   it('offers a retry with the last line of the failure and keeps the offer open', async () => {

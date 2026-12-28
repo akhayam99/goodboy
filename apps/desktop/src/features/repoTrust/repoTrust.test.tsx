@@ -28,7 +28,10 @@ import { RepoTrustSection } from '../settings/components/SettingsStudio/RepoTrus
 import { useRepoTrustRows } from '../settings/hooks/useRepoTrustRows';
 import { decideRepoTrust } from './decideRepoTrust';
 import { repoTrustNoteOf } from './repoTrustNoteOf';
+import { readSetupTrust } from './readSetupTrust';
 import { seedRepoTrust } from './seedRepoTrust';
+import { seedSetupTrust } from './seedSetupTrust';
+import { trustSetup } from './trustSetup';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../store/storyHarness')).tauriCoreModuleMock(),
@@ -194,6 +197,64 @@ describe('upgrade seeding', () => {
     expect(await seedRepoTrust()).toBe(0);
     expect(settings.has('repo_trust.notice')).toBe(false);
     expect(settings.get('repo_trust.seeded')).toBe('1');
+  });
+});
+
+describe('the setup of a new folder', () => {
+  const LEDGER_PATH = '/mock/ledger-core';
+  const NOTIFY_PATH = '/mock/notify-relay';
+
+  it('stays allowed for the projects that were here before, asked or not, and only once', async () => {
+    inspections.set(LEDGER_PATH, ask('ledger-core'));
+    await seedRepoTrust();
+    inspections.set(LEDGER_PATH, { ...ask('ledger-core'), state: 'trusted' });
+
+    await seedSetupTrust();
+
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('trusted');
+    expect(await readSetupTrust({ path: NOTIFY_PATH })).toBe('trusted');
+    expect(await readSetupTrust({ path: '/mock/payments-api' })).toBe('waits');
+
+    storySpies.listProjectsForWorkspace.mockResolvedValue([
+      LEDGER,
+      { ...NOTIFY, rootPath: '/mock/payments-api' },
+    ]);
+    await seedSetupTrust();
+    expect(await readSetupTrust({ path: '/mock/payments-api' })).toBe('waits');
+  });
+
+  it('never turns a refusal or an open question into a yes on the upgrade', async () => {
+    inspections.set(LEDGER_PATH, { ...ask('ledger-core'), state: 'declined' });
+    inspections.set(NOTIFY_PATH, ask('notify-relay'));
+
+    await seedSetupTrust();
+
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('waits');
+    expect(await readSetupTrust({ path: NOTIFY_PATH })).toBe('waits');
+  });
+
+  it('comes with trust in the repository and goes when the person stops trusting it', async () => {
+    inspections.set(LEDGER_PATH, ask('ledger-core'));
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('waits');
+
+    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('trusted');
+
+    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: false });
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('waits');
+
+    await trustSetup({ path: LEDGER_PATH });
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('trusted');
+  });
+
+  it('is never allowed for code from outside, nor remembered from it', async () => {
+    await decideRepoTrust({ inspection: ask('ledger-core'), isTrusted: true });
+    inspections.set(LEDGER_PATH, { ...ask('ledger-core'), isOutside: true });
+
+    await trustSetup({ path: LEDGER_PATH });
+
+    expect(await readSetupTrust({ path: LEDGER_PATH })).toBe('outside');
+    expect(storedEntries()).toHaveLength(1);
   });
 });
 

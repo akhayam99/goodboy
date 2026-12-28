@@ -1,4 +1,5 @@
 import { seedRepoTrust } from '../../../features/repoTrust/seedRepoTrust';
+import { seedSetupTrust } from '../../../features/repoTrust/seedSetupTrust';
 import type { GetFn } from './types';
 
 type Params = {
@@ -7,6 +8,7 @@ type Params = {
 
 export const seedRepoTrustOnBoot = async ({ get }: Params): Promise<void> => {
   const count = await seedRepoTrust().catch(() => 0);
+  await seedSetupTrust().catch(() => undefined);
   if (count === 0) {
     return;
   }

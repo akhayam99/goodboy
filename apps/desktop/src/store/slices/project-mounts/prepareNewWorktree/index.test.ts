@@ -21,7 +21,7 @@ vi.mock('../../../../features/worktree/worktree', () => ({
   worktreeSetupProposal,
 }));
 
-import { storySpies } from '../../../storyHarness';
+import { storySpies, stubStoryInvoke } from '../../../storyHarness';
 import { prepareNewWorktree, type RunSetupParams, type RunSetupResult } from '.';
 
 const PROJECT = aProject({ name: 'payments-api', rootPath: '/repos/payments-api' });
@@ -53,6 +53,30 @@ const prepare = (isReused = false, runSetup?: RunSetup) =>
     },
   });
 
+const REPO = '/repos/payments-api/.git';
+
+type FolderParams = {
+  readonly isOutside: boolean;
+};
+
+const folderIs = ({ isOutside }: FolderParams) =>
+  stubStoryInvoke({
+    repo_trust_inspect: { repoKey: REPO, state: 'none', files: [], digest: null, isOutside },
+  });
+
+type AnswersParams = {
+  readonly answers: ReadonlyArray<boolean>;
+};
+
+const answered = ({ answers }: AnswersParams) =>
+  storySpies.getSetting.mockImplementation(async (_db, key) =>
+    key === 'repo_trust.entries'
+      ? JSON.stringify(
+          answers.map((isTrusted, at) => ({ repoKey: REPO, digest: `digest-${at}`, isTrusted })),
+        )
+      : null,
+  );
+
 const offerOf = (): unknown => JSON.parse(saved.get(OFFER_KEY) ?? 'null');
 
 beforeEach(() => {
@@ -65,6 +89,8 @@ beforeEach(() => {
   );
   carryIntoWorktree.mockResolvedValue([]);
   worktreeSetupProposal.mockResolvedValue(null);
+  folderIs({ isOutside: false });
+  answered({ answers: [true] });
 });
 
 describe('prepareNewWorktree', () => {
@@ -184,5 +210,63 @@ describe('prepareNewWorktree', () => {
     await expect(prepare(false, runSetup)).resolves.toBeNull();
 
     expect(runSetup).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { name: 'was never allowed', answers: [] },
+    { name: 'was refused after it was allowed', answers: [true, false] },
+  ])('holds the setup of a project that $name and leaves the person one offer', async (given) => {
+    answered({ answers: given.answers });
+    saved.set(CARRY_KEY, JSON.stringify(['.env.local']));
+    carryIntoWorktree.mockResolvedValue([
+      { path: '.env.local', status: 'copied', isSecret: true, keptOut: [] },
+    ]);
+    worktreeSetupProposal.mockResolvedValue({ command: 'pnpm install', source: 'pnpm-lock.yaml' });
+    const runSetup = vi.fn(async () => ({ exitCode: 0, output: '' }));
+
+    const fact = await prepare(false, runSetup);
+
+    expect(runSetup).not.toHaveBeenCalled();
+    expect(fact).toContain('has not allowed');
+    expect(fact).toContain('`pnpm install`');
+    expect(offerOf()).toEqual({
+      command: 'pnpm install',
+      carried: 1,
+      skipped: 0,
+      state: 'offered',
+      isHeld: true,
+    });
+  });
+
+  it('runs no setup and carries no file into code from outside, in an allowed project too', async () => {
+    folderIs({ isOutside: true });
+    saved.set(CARRY_KEY, JSON.stringify(['.env.local']));
+    saved.set(SETUP_KEY, 'pnpm install');
+    const runSetup = vi.fn(async () => ({ exitCode: 0, output: '' }));
+
+    const fact = await prepare(false, runSetup);
+
+    expect(runSetup).not.toHaveBeenCalled();
+    expect(carryIntoWorktree).not.toHaveBeenCalled();
+    expect(fact).toContain('outside the repository');
+    expect(offerOf()).toEqual({
+      command: 'pnpm install',
+      carried: 0,
+      skipped: 0,
+      state: 'offered',
+    });
+  });
+
+  it('runs and carries nothing when it cannot tell whose code it is', async () => {
+    stubStoryInvoke({ repo_trust_inspect: () => Promise.reject(new Error('git is busy')) });
+    saved.set(CARRY_KEY, JSON.stringify(['.env.local']));
+    saved.set(SETUP_KEY, 'pnpm install');
+    const runSetup = vi.fn(async () => ({ exitCode: 0, output: '' }));
+
+    await expect(prepare(false, runSetup)).resolves.toBeNull();
+
+    expect(runSetup).not.toHaveBeenCalled();
+    expect(carryIntoWorktree).not.toHaveBeenCalled();
+    expect(reportError).toHaveBeenCalled();
   });
 });
