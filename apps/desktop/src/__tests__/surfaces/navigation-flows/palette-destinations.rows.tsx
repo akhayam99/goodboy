@@ -28,6 +28,8 @@ let pushed = vi.fn(async () => ({ ok: true }));
 let opened = vi.fn(async () => undefined);
 let asked = vi.fn(async () => 'scribe-key');
 let spawned = vi.fn(async () => undefined);
+const LEDGER_IS_BUSY =
+  /ledger-core: Stream the export instead of building it in memory works in this folder\. Stop it or wait\./;
 const openDiffHistory = async (): Promise<void> => {
   await openWorktreeEntry(/^Commits/);
 };
@@ -310,15 +312,16 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'palette: Pull the base branch in all linked repos pulls every repo and says so',
+    name: 'palette: Pull the base branch in all linked repos pulls the free repos and names the one an agent works in',
     covers: ['palette:Pull the base branch in all linked repos'],
     seed: 'pr',
     open: () => openPalette(/^Pull the base branch in all linked repos/, 'pull the base'),
     lands: async () => {
-      expect(await screen.findByText('Updated 3 repos', {}, WAIT)).toBeDefined();
+      expect(await screen.findByText('Updated 2 repos · 1 skipped', {}, WAIT)).toBeDefined();
+      expect(screen.getByText(LEDGER_IS_BUSY)).toBeDefined();
     },
   },
-  ...['payments-api', 'notify-relay', 'ledger-core'].map((repo): Row => ({
+  ...['payments-api', 'notify-relay'].map((repo): Row => ({
     name: `palette: Pull the default branch in ${repo} pulls that repo only`,
     covers: [`palette:Pull the default branch in ${repo}`],
     seed: 'pr',
@@ -328,6 +331,16 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
       expect(screen.getByText(new RegExp(`^${repo}: main updated`))).toBeDefined();
     },
   })),
+  {
+    name: 'palette: Pull the default branch in ledger-core says which agent works there',
+    covers: ['palette:Pull the default branch in ledger-core'],
+    seed: 'pr',
+    open: () => openPalette(/^Pull the default branch in ledger-core/, 'pull ledger-core'),
+    lands: async () => {
+      expect(await screen.findByText('Updated 0 repos · 1 skipped', {}, WAIT)).toBeDefined();
+      expect(screen.getByText(LEDGER_IS_BUSY)).toBeDefined();
+    },
+  },
   {
     name: 'palette: Tasks',
     covers: ['navigate', 'studio:inbox', 'palette:Tasks'],

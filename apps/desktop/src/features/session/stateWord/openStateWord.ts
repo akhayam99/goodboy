@@ -26,7 +26,10 @@ export const openStateWord = async ({ session }: Params): Promise<void> => {
   if (!isOverviewShown({ state: useAppStore.getState(), sessionId: session.id })) {
     return;
   }
-  const section = document.querySelector<HTMLElement>(NEEDS_YOU);
+  const surface = document.querySelector(
+    `[data-pane-cell="${session.id}"], [data-pane-solo="${session.id}"]`,
+  );
+  const section = surface?.querySelector<HTMLElement>(NEEDS_YOU) ?? null;
   appScrollIntoView({ element: section, block: 'nearest' });
   section
     ?.querySelector<HTMLElement>('button:not([disabled]), textarea, input')

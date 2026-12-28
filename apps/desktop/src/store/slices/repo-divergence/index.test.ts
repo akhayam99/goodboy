@@ -484,6 +484,35 @@ describe('a pull of another window', () => {
     expect(useAppStore.getState().repoPull[PAYMENTS.id]).toEqual({ kind: 'pulling', behind: 1 });
   });
 
+  it('keeps a refusal that lands while an older end is still being read', async () => {
+    seed([PAYMENTS]);
+    const older = deferred();
+    const newer = deferred();
+    const reads = [older, newer];
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      repo_base_divergence: () => (reads.shift() ?? newer).promise,
+    });
+    const { followRepoPull } = useAppStore.getState();
+    const refusal = {
+      kind: 'refused',
+      behind: 3,
+      reason: 'offline',
+      gitWords: null,
+      isPassing: true,
+    } as const;
+    await followRepoPull({ projectId: PAYMENTS.id, pull: { kind: 'pulling', behind: 3 } });
+
+    const ending = followRepoPull({ projectId: PAYMENTS.id, pull: null });
+    const refusing = followRepoPull({ projectId: PAYMENTS.id, pull: refusal });
+    older.resolve(reportOf({ state: 'behind', behind: 3 }));
+    await ending;
+    newer.resolve(reportOf({ state: 'behind', behind: 3 }));
+    await refusing;
+
+    expect(useAppStore.getState().repoPull[PAYMENTS.id]).toEqual(refusal);
+  });
+
   it('lets go of the mark when the other window never answers', async () => {
     vi.useFakeTimers();
     try {

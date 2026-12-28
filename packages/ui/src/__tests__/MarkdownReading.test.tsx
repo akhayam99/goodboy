@@ -36,10 +36,12 @@ const visibleOf = (node: Element): string => {
 };
 
 const breaksOf = (node: Element | null): ReadonlyArray<string> =>
-  (node?.innerHTML ?? '')
-    .split('<wbr>')
-    .slice(0, -1)
-    .map((piece) => piece.replace(/<[^>]*>/g, '').slice(-1));
+  [...(node?.querySelectorAll('wbr') ?? [])].map((mark) => {
+    const before = document.createRange();
+    before.setStart(node ?? mark, 0);
+    before.setEndBefore(mark);
+    return before.toString().slice(-1);
+  });
 
 describe('paths in a table', () => {
   it('keeps the whole path in the text, so a copy is whole', () => {

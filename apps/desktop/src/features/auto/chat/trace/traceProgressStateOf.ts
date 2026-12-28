@@ -20,12 +20,14 @@ type Params = {
 };
 
 export const traceProgressStateOf = ({ node, all, askingIds }: Params): TraceProgressState => {
+  if (node.card !== null && askingIds.includes(node.card.childAgentId)) {
+    return 'needsYou';
+  }
   if (traceIsSettledOkOf({ node, all })) {
     return 'done';
   }
   const status = node.card?.status.state ?? null;
-  const isAsking = node.card !== null && askingIds.includes(node.card.childAgentId);
-  if (isAsking || status === 'returned') {
+  if (status === 'returned') {
     return 'needsYou';
   }
   if (traceIsOwedOf({ node })) {

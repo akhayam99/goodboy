@@ -1,4 +1,5 @@
 import type { ProjectId } from '@goodboy/types';
+import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { projectById } from '../projects/projectIndex';
 import { markRepoPull } from './markRepoPull';
 import { readRepoDivergence } from './readRepoDivergence';
@@ -14,14 +15,16 @@ type Input = {
 };
 
 export const followRepoPull = ({ set, get }: SliceDeps) => {
+  const latestSettle = createLatestOnly();
   const settle = async ({ projectId, pull }: Input): Promise<void> => {
     const project = projectById(get().projects, projectId);
     if (project === undefined) {
       return;
     }
+    const claim = latestSettle.claim({ key: projectId });
     const settled = get().repoPull[projectId];
     await readRepoDivergence({ set, get, project, maxAgeMs: SETTLED_READ_MAX_AGE_MS });
-    if (get().repoPull[projectId] !== settled) {
+    if (!claim.isCurrent() || get().repoPull[projectId] !== settled) {
       return;
     }
     markRepoPull({ set, projectId, pull });

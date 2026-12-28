@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import type { Agent, AgentId, Session } from '@goodboy/types';
+import { isWindowInFront } from '../../../../../shared/lib/isWindowInFront';
 import { useAppStore } from '../../../../../store';
 import { descendantAgentsOf } from '../../../../session/descendantAgentsOf';
 
@@ -27,7 +28,7 @@ export const useMarkAgentViewed = ({ sessionId, agentId, agents, isActive }: Par
   );
 
   useEffect(() => {
-    if (finishKey !== '' && agentId !== null) {
+    if (finishKey !== '' && agentId !== null && isWindowInFront()) {
       void markAgentSeen(sessionId, agentId);
     }
   }, [agentId, finishKey, markAgentSeen, sessionId]);

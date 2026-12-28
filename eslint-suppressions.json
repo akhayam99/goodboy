@@ -6420,14 +6420,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/store/slices/agents/markAgentViewed.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/store/slices/agents/selectAgent.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

@@ -84,6 +84,7 @@ title of the Lead page, after the model: "Plan, 1 of 6 done, 1 needs you". The c
 holds the steps, one row each, and the head names none of them. Both counts come
 from `traceCountsOf` and are worded by `stepCountParts`, so they never disagree. A
 step that needs you, one that came back blocked included, is amber, a failed one is red.
+A finished step whose agent still asks you needs you until you answer.
 
 - It is text, never a button. Hover, keyboard focus or a tap opens a `FactCard`
   (`runStepsCardOf`) with the steps and their states: six at most, first the ones

@@ -91,7 +91,6 @@ export const stageInfoOf = (
   branch?: BranchFacts,
 ): SessionStageInfo => {
   const sessionId = session.id as SessionId;
-  const unread = sessionUnreadOf({ state, sessionId });
   const isBranchless = isBranchlessSession({
     branch: state.sessionBranches[sessionId],
   });
@@ -126,6 +125,7 @@ export const stageInfoOf = (
     outside,
     settledAt: () => settleOf().settledAt,
   });
+  const unread = sessionUnreadOf({ state, sessionId });
   const info = deriveSessionStage({
     session,
     pr: request.pr,

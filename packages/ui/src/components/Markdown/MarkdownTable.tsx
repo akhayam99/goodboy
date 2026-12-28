@@ -17,6 +17,22 @@ const layoutOf = ({ needed, width }: LayoutParams): TableLayout => {
   return width < STACK_BELOW_PX ? 'stack' : 'scroll';
 };
 
+type NeededParams = {
+  readonly frame: HTMLElement;
+  readonly table: HTMLElement;
+};
+
+const neededWidthOf = ({ frame, table }: NeededParams): number => {
+  const shown = frame.dataset.layout;
+  if (shown !== 'stack') {
+    return table.offsetWidth;
+  }
+  frame.dataset.layout = 'fit';
+  const needed = table.offsetWidth;
+  frame.dataset.layout = shown;
+  return needed;
+};
+
 type Props = {
   readonly children: ReactNode;
 };
@@ -32,13 +48,15 @@ export const MarkdownTable = ({ children }: Props) => {
     if (frame === null || table === null || typeof ResizeObserver === 'undefined') {
       return;
     }
+    let isContentRead = false;
     const measure = () => {
       const width = frame.clientWidth;
       if (width === 0) {
         return;
       }
-      if (layout !== 'stack') {
-        neededRef.current = table.offsetWidth;
+      if (layout !== 'stack' || !isContentRead) {
+        neededRef.current = neededWidthOf({ frame, table });
+        isContentRead = true;
       }
       setLayout(layoutOf({ needed: neededRef.current, width }));
     };
@@ -47,7 +65,7 @@ export const MarkdownTable = ({ children }: Props) => {
     observer.observe(frame);
     observer.observe(table);
     return () => observer.disconnect();
-  }, [layout]);
+  }, [children, layout]);
 
   return (
     <div ref={frameRef} data-block="table" data-layout={layout} className="group/table min-w-0">
