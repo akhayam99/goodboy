@@ -64,7 +64,7 @@ test('allow the command an agent asks for', async ({ page }) => {
   await openScene({ page, scene: 'lead-permission-wait', isPlayed: true });
   const allow = page.getByRole('button', { name: 'Allow and continue' });
 
-  await expect(page.getByText('pnpm test in ledger-core')).toBeVisible();
+  await expect(page.getByText('pnpm test in ledger-core', { exact: true })).toBeVisible();
   await pressReady({ control: allow });
   await expect(allow).toHaveCount(0);
 });
