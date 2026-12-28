@@ -10,7 +10,7 @@ type Props = {
   readonly reason: string;
 };
 
-const BRANCH_TAIL = /.{1,10}$/;
+const BRANCH_TAIL = /.{1,10}$/u;
 
 export const MergeStepRow = ({ step, position, title, reason }: Props) => (
   <li

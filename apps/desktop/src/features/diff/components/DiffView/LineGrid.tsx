@@ -47,6 +47,7 @@ export const LineGrid = ({
   const gridRef = useRef<HTMLDivElement | null>(null);
   const lastSpot = useRef<string | null>(null);
   const range = useRef<LineRange | null>(null);
+  const isPressing = useRef(false);
   const [isOnLine, setIsOnLine] = useState(false);
 
   const setRange = ({ next }: NextParams): void => {
@@ -82,9 +83,17 @@ export const LineGrid = ({
     )?.focus();
   };
 
+  const markPress = (): void => {
+    isPressing.current = true;
+    window.setTimeout(() => {
+      isPressing.current = false;
+    }, 0);
+  };
   const onFocus = ({ target, currentTarget }: FocusEvent<HTMLDivElement>): void => {
     if (target === currentTarget) {
-      enter();
+      if (!isPressing.current) {
+        enter();
+      }
       return;
     }
     currentTarget.tabIndex = -1;
@@ -104,7 +113,15 @@ export const LineGrid = ({
   const onKeyDown = ({ event }: KeyParams): void => {
     const from = event.target instanceof HTMLElement ? event.target : null;
     const spot = gutterSpotOf({ element: from });
-    if (from === null || spot === null || event.altKey || event.ctrlKey || event.metaKey) {
+    if (from === null || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    if (from === event.currentTarget && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+      event.preventDefault();
+      enter();
+      return;
+    }
+    if (spot === null) {
       return;
     }
     if (event.key === 'Enter' || event.key === ' ') {
@@ -139,6 +156,7 @@ export const LineGrid = ({
       role="grid"
       aria-label={label}
       tabIndex={canComment ? 0 : undefined}
+      onMouseDownCapture={markPress}
       onFocus={onFocus}
       onBlur={onBlur}
       onKeyDown={(event) => onKeyDown({ event })}

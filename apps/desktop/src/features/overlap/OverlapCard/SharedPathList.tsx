@@ -5,7 +5,7 @@ type Props = {
   readonly paths: ReadonlyArray<string>;
 };
 
-const PATH_TAIL = /[^/]{1,24}$/;
+const PATH_TAIL = /[^/]{1,24}$/u;
 
 export const SharedPathList = ({ paths }: Props) => (
   <ul className="flex min-w-0 flex-col">

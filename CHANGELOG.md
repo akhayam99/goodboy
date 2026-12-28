@@ -12,6 +12,15 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.3
+
+This release makes the buttons on a changed line answer the first press on a Mac, and keeps a long branch name in its own place in the list of branches.
+
+### Fixed
+
+- Fixed **Fix now** and **Add comment** on a changed line doing nothing on a Mac when the top of the file was out of view. <!-- gb area=review pr=3002 -->
+- Fixed a long branch name running over the project beside it. <!-- gb area=sessions pr=3002 -->
+
 ## Goodboy v0.69.2
 
 This release makes mail easier to read and keeps For you to the mails that wait for you.

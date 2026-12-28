@@ -106,6 +106,24 @@ describe('ListGrid', () => {
     );
   });
 
+  it('keeps a floor under the fill column and fits a column to its longest cell', () => {
+    render(
+      <ListGrid
+        label="Branches"
+        columns={[
+          { key: 'branch', width: 'fill', fillFloor: 240, isTitle: true },
+          { key: 'project', width: 112, isFitted: true },
+          { key: 'state', width: 236, isShrinkable: true },
+        ]}
+      >
+        <ListGridRow cells={['hl/retry-budget', 'ledger-core', 'Ready to merge']} />
+      </ListGrid>,
+    );
+    expect(screen.getByRole('list', { name: 'Branches' }).style.gridTemplateColumns).toBe(
+      '0px minmax(min(240px,36%),1fr) fit-content(min(112px,12%)) minmax(0,236px) 0px',
+    );
+  });
+
   it('starts the first cell after the edge track and right aligns numbers in tabular figures', () => {
     renderGrid({ onSelect: () => undefined });
     const [first] = screen.getAllByRole('button');
