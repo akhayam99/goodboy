@@ -1,4 +1,5 @@
 import { deniedCallsOf } from './asks/deniedCallsOf';
+import { refreshClosedAsks } from './asks/refreshClosedAsks';
 import { retireOpenAsks } from './asks/retireOpenAsks';
 import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
@@ -233,8 +234,14 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       });
     },
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
-    retireAsks: ({ ...params }) =>
-      retireOpenAsks({ state: deps.getState(), nowMs: deps.nowMs(), params }),
+    retireAsks: ({ ...params }) => {
+      const closed = retireOpenAsks({ state: deps.getState(), nowMs: deps.nowMs(), params });
+      if (closed.length > 0) {
+        const { sessionId, agentId } = params;
+        refreshClosedAsks({ getState: deps.getState, sessionId, agentId });
+      }
+      return closed;
+    },
     noteApproval: ({ sessionId, agentId, runId, message }) => {
       deps.getState().appendTurnEvent(agentId, sessionId, {
         kind: 'decision_note',

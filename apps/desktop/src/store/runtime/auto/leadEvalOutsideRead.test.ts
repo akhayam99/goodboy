@@ -205,6 +205,47 @@ describe('a child ask that nobody answers when the run moves on', () => {
     ).toEqual(['toolu-picture']);
   });
 
+  it('stops saying the agent needs a permission once its last ask is closed', async () => {
+    askOf({
+      toolUseId: 'toolu-fork-2',
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query mount fork --mount m-1 --branch ak/retry' },
+    });
+    useAppStore.setState({
+      agentTurnState: { [SCOUT]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
+    });
+
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'git', isHopelessOnly: true });
+
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().agentTurnState[SCOUT]?.kind).not.toBe('blocked'),
+    );
+  });
+
+  it('keeps an agent waiting while one of its asks is still open', async () => {
+    askOf({
+      toolUseId: 'toolu-fork-3',
+      toolName: 'Bash',
+      input: { command: '"$GOODBOY_BIN" query mount fork --mount m-1 --branch ak/retry' },
+    });
+    askOf({
+      toolUseId: 'toolu-picture-2',
+      toolName: 'Read',
+      input: { file_path: '/work/pictures/after.png' },
+    });
+    const refresh = vi.spyOn(useAppStore.getState(), 'refreshAgentAsks');
+    useAppStore.setState({
+      refreshAgentAsks: refresh,
+      agentTurnState: { [SCOUT]: { kind: 'blocked', runId: RUN, blockedAt: AT } },
+    });
+
+    portsOf().retireAsks({ sessionId: SESSION, agentId: SCOUT, job: 'git', isHopelessOnly: true });
+
+    await vi.waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    await refresh.mock.results[0]?.value;
+    expect(useAppStore.getState().agentTurnState[SCOUT]?.kind).toBe('blocked');
+  });
+
   it('denies a force push of an implementer with the exact command, never silently', () => {
     askOf({
       toolUseId: 'toolu-force-push',

@@ -335,6 +335,8 @@ refuses, so a push, a merge, a delete and a path outside the mounts are as stric
 An ask closes when its agent is done, replaced or let go by the Lead
 (`isAutoReturnDecided`). A no to a closed ask passes in silence; a yes says that the
 request is already closed.
+Once the closed ask is saved and the turn has settled, `refreshClosedAsks` reads the
+agent again here and in the other windows, so it stops showing as waiting for a permission.
 
 Reads of one folder by one agent, and the very same command asked twice, are one card with
 one answer (`sameAskKeyOf`). The card lists every file. A key or an `.env` file, a command
