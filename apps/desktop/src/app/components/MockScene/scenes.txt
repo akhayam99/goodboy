@@ -126,6 +126,7 @@ assistant-interrupted
 assistant-listening
 assistant-listening-paused
 assistant-listening-stopped
+assistant-mail
 assistant-steps
 assistant-steps-done
 assistant-steps-running
@@ -632,10 +633,17 @@ mail-account
 mail-accounts-one
 mail-accounts-seven
 mail-accounts-three
+mail-answer
 mail-busy
 mail-busy-some
+mail-chat-draft
+mail-chat-failed
+mail-chat-folded
+mail-chat-long
 mail-check
 mail-closed
+mail-code-found
+mail-code-offer
 mail-connect
 mail-connect-address
 mail-connect-denied
@@ -652,7 +660,6 @@ mail-connected
 mail-draft
 mail-empty
 mail-failed
-mail-finding
 mail-folded
 mail-home
 mail-imitation
@@ -668,6 +675,7 @@ mail-no-mail
 mail-notices
 mail-open
 mail-pile
+mail-questions
 mail-reading
 mail-sent-missing
 mail-session

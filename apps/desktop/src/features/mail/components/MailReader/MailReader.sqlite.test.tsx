@@ -183,7 +183,7 @@ describe('the reader', () => {
     expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
     await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
     screen.getByText('This mail holds a code');
-    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    const params = { workspaceId: harborline, mails: [item], turns: [], freeTime: null };
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
     await screen.findByText(text.split(' ')[0] ?? '', { exact: false, selector: 'span' }, WAIT);
@@ -197,7 +197,7 @@ describe('the reader', () => {
     });
 
     await screen.findByText('This mail holds a code', undefined, WAIT);
-    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    const params = { workspaceId: harborline, mails: [item], turns: [], freeTime: null };
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
     await screen.findByText(PLAIN.text, undefined, WAIT);
@@ -221,7 +221,7 @@ describe('the reader', () => {
     expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
     await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
     screen.getByText('No agent reads this mail');
-    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    const params = { workspaceId: harborline, mails: [item], turns: [], freeTime: null };
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
   });
 

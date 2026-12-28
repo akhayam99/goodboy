@@ -143,12 +143,6 @@ export const MAIL_WORDS = {
     ],
   }),
   clock: phrasePatternOf({ phrases: ['(?:[01]?\\d|2[0-3])[:.][0-5]\\d', ...DAYS] }),
-  work: phrasePatternOf({
-    phrases: [
-      'bug|error|crash|broken|fails?|failing|wrong|deploy|release|fix|api|endpoint',
-      'export|webhook|errore|rotto|fallisce|non funziona|sbagliat[aoie]|rilascio|correzione',
-    ],
-  }),
   away: phrasePatternOf({
     phrases: ['out of office|automatic reply|risposta automatica|fuori ufficio'],
   }),

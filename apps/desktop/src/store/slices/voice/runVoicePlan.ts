@@ -210,7 +210,8 @@ const gateStep = ({
     step.isReworded !== true &&
     run.said !== undefined &&
     command.isSaid?.({ args, state, said: run.said }) === true;
-  const isFree = risk === 'read' || command.canRunAfterOutsideText === true;
+  const isFree =
+    risk === 'read' || (command.canRunAfterOutsideText === true && run.isMailRead?.() !== true);
   const isForcedNow = run.isTainted?.() === true && (!isFree || isLeaving);
   const isForcedByMemory =
     run.isMemoryTainted?.() === true && ((!isFree && command.undo === 'none') || isLeaving);
@@ -220,11 +221,12 @@ const gateStep = ({
       : (command.confirmNow?.({ args, state }) ?? null);
   const isOutside = !isSaid && (isForcedNow || isForcedByMemory);
   const isUnsaid = command.isSaid !== undefined && !isSaid;
+  const isQuoteHidden = isUnsaid && told.quoted !== null && !text.includes(told.quoted);
   const forced: PendingConfirm | null =
     asked === null && (isOutside || isUnsaid)
       ? {
           kind: 'confirm',
-          text,
+          text: isQuoteHidden ? `${text}: "${told.quoted}"` : text,
           verb: confirmVerbOf({ command }),
           ...(isOutside ? { reason: 'outsideText' as const } : {}),
         }

@@ -1,15 +1,17 @@
 import type { MailMessage, MailText, MailWhole } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { mailCommands } from '../../mailCommands';
 import { mailOpenedLockOf } from '../../view/mailOpenedLockOf';
 import { mailUidKeyOf } from '../../view/mailUidKeyOf';
+import { shownMailOf } from '../../view/shownMailOf';
 
 type Params = { readonly message: MailMessage | null };
 
 export type MailTextRead = {
   readonly read: MailText;
+  readonly shown: MailMessage | null;
   readonly linkHosts: ReadonlyArray<string>;
   readonly isReading: boolean;
   readonly isJudged: boolean;
@@ -74,6 +76,10 @@ export const useMailText = ({ message }: Params): MailTextRead => {
   const own = answer !== null && answer.key === key ? answer : null;
   const whole = own?.whole ?? null;
   const isLate = key !== null && lateKey === key;
+  const shown = useMemo(
+    () => (message === null ? null : shownMailOf({ message, whole })),
+    [message, whole],
+  );
   const listed = message ?? NOTHING;
   const full = whole?.formatted ?? whole?.text ?? listed;
   const isLonger =
@@ -82,6 +88,7 @@ export const useMailText = ({ message }: Params): MailTextRead => {
   const late = listed.text.trim() === '' ? full : grown;
   return {
     read: isLate ? late : full,
+    shown,
     linkHosts: whole?.linkHosts ?? message?.linkHosts ?? NO_HOSTS,
     isReading: key !== null && own === null && !isLate,
     isJudged: key === null || own !== null,

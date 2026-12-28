@@ -8,6 +8,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useMailActions } from '../../hooks/useMailActions';
+import { useMailAsk } from '../../hooks/useMailAsk';
 import { useMailInbox } from '../../hooks/useMailInbox';
 import { useMailOpening } from '../../hooks/useMailOpening';
 import { useMailSelection } from '../../hooks/useMailSelection';
@@ -44,7 +45,6 @@ export const MailPage = ({ workspaceId }: Props) => {
   const isOpening = useMailOpening({ workspaceId, hasMailbox: read.shownCount > 0 });
   const actions = useMailActions();
   const hides = useAppStore((state) => state.mailHides);
-  const marks = useAppStore((state) => state.mailMarks);
   const [search, setSearch] = useState<string | null>(null);
   const [openPile, setOpenPile] = useState<MailPileName | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -65,12 +65,13 @@ export const MailPage = ({ workspaceId }: Props) => {
     groups,
     hiddenGroups,
     senders: read.view?.senders ?? NO_SENDERS,
-    marks,
     hides,
     now: read.now,
     onSeen: actions.seen,
   });
   const folded = read.view?.hidden.zones ?? NO_ZONES;
+  useMailAsk({ workspaceId, groups, hiddenGroups, selection });
+
   useEscapeLayer(() => setSearch(null), search !== null && selection.entry === null);
 
   const onHome =

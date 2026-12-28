@@ -1,4 +1,5 @@
 import { unquotedOf } from '../../../features/commands/unquotedOf';
+import { keptTurnOf } from '../../../features/voice/thread/keptTurnOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import type { PlanRun } from './planPorts';
 import type { GetFn } from './types';
@@ -28,13 +29,18 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
   await state.recordVoiceTurn({
     workspaceId,
     threadId,
-    turn: {
-      id: planId,
-      said: plan.utterance,
-      headline: memory.answer ?? outcome,
-      outcome,
-      refs: run.ports.focusOf({ plan, state }),
-      ...memory,
-    },
+    turn: keptTurnOf({
+      plan,
+      isMailRead: run.isMailRead?.() === true,
+      turn: {
+        id: planId,
+        said: plan.utterance,
+        headline: memory.answer ?? outcome,
+        isTainted: run.isTainted?.() === true,
+        outcome,
+        refs: run.ports.focusOf({ plan, state }),
+        ...memory,
+      },
+    }),
   });
 };

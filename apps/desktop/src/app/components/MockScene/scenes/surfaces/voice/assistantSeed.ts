@@ -35,6 +35,7 @@ export type AssistantVariant =
   | 'choice'
   | 'failed'
   | 'answer'
+  | 'mail'
   | 'wide'
   | 'failover'
   | 'interrupted'
@@ -477,6 +478,60 @@ const ANSWER: TurnParams = {
   ],
 };
 
+const MAIL_ANSWER: TurnParams = {
+  id: 'scene-mail-answer',
+  said: 'cosa vuole Nora?',
+  languages: ['it'],
+  status: 'done',
+  minutesAgo: 2,
+  steps: [],
+  items: [
+    {
+      kind: 'read',
+      tool: 'look.mails',
+      label: 'Mail',
+      concluded: '3 mails',
+      isUntrusted: true,
+    },
+    {
+      kind: 'read',
+      tool: 'look.mail',
+      label: 'Mail',
+      concluded: 'One mail',
+      isUntrusted: true,
+    },
+    {
+      kind: 'answer',
+      markdown:
+        'Nora chiede se la correzione degli arrotondamenti esce entro venerdì, perché due fatture di Northwind sono sbagliate di un centesimo.',
+      refs: [],
+      asOf: null,
+    },
+  ],
+};
+
+const MAIL_REPLY: TurnParams = {
+  id: 'scene-mail-reply',
+  said: 'rispondi che va bene venerdì',
+  languages: ['it'],
+  status: 'done',
+  minutesAgo: 1,
+  steps: [
+    {
+      commandId: 'mail.draftReply',
+      text: 'Open a draft reply to Nora Vale',
+      status: 'done',
+      reason: null,
+      pendingText: null,
+      verb: 'Open',
+    },
+  ],
+  items: [
+    { kind: 'action', stepIndex: 0 },
+    { kind: 'end', text: 'Done.' },
+  ],
+};
+
 const INTERRUPTED: TurnParams = {
   id: 'scene-interrupted',
   said: 'mergia la 318 di payments-api',
@@ -489,6 +544,7 @@ const INTERRUPTED: TurnParams = {
 
 const BEFORE: Readonly<Partial<Record<AssistantVariant, ReadonlyArray<TurnParams>>>> = {
   interrupted: [INTERRUPTED],
+  mail: [MAIL_ANSWER],
   conversation: CONVERSATION.slice(1),
 };
 
@@ -505,6 +561,7 @@ const OPEN_FIRST: Readonly<Record<AssistantVariant, TurnParams | null>> = {
   'steps-running': STEPS_RUNNING,
   'steps-done': STEPS_DONE,
   choice: CHOICE,
+  mail: MAIL_REPLY,
   failed: FAILED,
   answer: ANSWER,
   wide: ANSWER,
