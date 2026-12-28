@@ -1,10 +1,12 @@
 import { providerFlags, type CustomPreset } from '@goodboy/core/providers';
-import { Button, FormActions, Input, Notice } from '@goodboy/ui';
+import { Button, EmptyLine, FormActions, Input, Notice, SearchField } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
 import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
+
+const SEARCH_FROM = 20;
 
 type Props = {
   readonly preset: CustomPreset | null;
@@ -86,7 +88,18 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
             title={`Connected. ${form.drafts.length} models found.`}
             body={`${form.testedHost ?? 'The provider'} listed them. Pick the ones agents may use.`}
           />
-          <ModelRows drafts={form.drafts} onPatch={form.patchDraft} />
+          {form.drafts.length > SEARCH_FROM ? (
+            <SearchField
+              ariaLabel="Search models"
+              placeholder="Search models"
+              value={form.query}
+              onChange={form.setQuery}
+            />
+          ) : null}
+          <ModelRows drafts={form.visibleDrafts} onPatch={form.patchDraft} />
+          {form.visibleDrafts.length === 0 && form.query !== '' ? (
+            <EmptyLine>No models match your search.</EmptyLine>
+          ) : null}
         </>
       ) : null}
       <FormActions error={form.error}>

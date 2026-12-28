@@ -3,6 +3,7 @@ import type { CustomPreset } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../../store';
 import { probeCustomProvider } from '../../probeCustomProvider';
 import { probeFailureMessage } from '../../probeFailureMessage';
+import { publicCatalogOf } from '../../publicCatalogOf';
 import { draftsFromIds, modelsOfDrafts, type DraftModel } from '../draftModels';
 
 export type FormPhase = 'idle' | 'testing' | 'tested' | 'saving';
@@ -29,14 +30,19 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
   const [apiKey, setApiKey] = useState(preset?.keyPlaceholder ?? '');
   const [phase, setPhase] = useState<FormPhase>('idle');
   const [drafts, setDrafts] = useState<ReadonlyArray<DraftModel>>([]);
+  const [query, setQuery] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [testedHost, setTestedHost] = useState<string | null>(null);
   const latest = useRef(0);
+  const catalog = publicCatalogOf({ preset, baseUrl });
+  const needle = query.trim().toLowerCase();
+  const visibleDrafts = drafts.filter((draft) => draft.id.toLowerCase().includes(needle));
 
   const edit = () => {
     latest.current += 1;
     setPhase('idle');
     setDrafts([]);
+    setQuery('');
     setError(null);
   };
 
@@ -45,7 +51,7 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
     const request = latest.current;
     setPhase('testing');
     setError(null);
-    const result = await probeCustomProvider({ baseUrl, apiKey });
+    const result = await probeCustomProvider({ baseUrl, apiKey, catalog });
     if (request !== latest.current) {
       return;
     }
@@ -56,12 +62,18 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
       return;
     }
     setTestedHost(result.host);
-    setDrafts(draftsFromIds({ ids: result.models.map((model) => model.id) }));
+    setDrafts(
+      draftsFromIds({
+        ids: result.models.map((model) => model.id),
+        isEnabled: catalog === null,
+      }),
+    );
     setPhase('tested');
   };
 
   const save = async () => {
-    const parsed = modelsOfDrafts({ drafts });
+    const kept = catalog === null ? drafts : drafts.filter((draft) => draft.isEnabled);
+    const parsed = modelsOfDrafts({ drafts: kept });
     if (parsed.kind === 'invalid') {
       setError(parsed.reason);
       return;
@@ -103,9 +115,12 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
     apiKey,
     phase,
     drafts,
+    visibleDrafts,
+    query,
     error,
     testedHost,
     changeField,
+    setQuery,
     patchDraft,
     test,
     save,
