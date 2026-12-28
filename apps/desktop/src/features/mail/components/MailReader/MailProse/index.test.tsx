@@ -105,6 +105,38 @@ describe('MailProse', () => {
     screen.getByRole('button', { name: 'Desk lamp, acme.example' });
   });
 
+  it.each([
+    ['a rule', '\n---'],
+    ['a dash', '\n-'],
+    ['a dot', '\n\u2022'],
+    ['a second line', '\n\nSee the offer'],
+  ])('keeps the warning beside the words that lie when the link ends with %s', (_, end) => {
+    const words = `northwind.example${end}`;
+    draw({ read: spannedTextOf({ pieces: [{ words, address: 'https://acme.example/a' }] }) });
+    const link = screen.getByRole('button', { name: 'northwind.example, acme.example' });
+    expect(link.parentElement?.parentElement?.textContent).toContain('goes to acme.example');
+  });
+
+  it('keeps the note in the body when the end of the link is in the footer', () => {
+    const footer = '\n\n\u00A9 2026 all rights reserved';
+    const pieces = [
+      'Hello\n\n',
+      { words: `northwind.example${footer}`, address: 'https://acme.example/a' },
+    ];
+    draw({ read: spannedTextOf({ pieces }) });
+    expect(
+      screen.getAllByText('goes to acme.example').some((note) => note.closest('[inert]') === null),
+    ).toBe(true);
+    cleanup();
+    draw({
+      read: spannedTextOf({
+        pieces: ['Hello\n\n', { words: `Read it${footer}`, address: 'https://acme.example/a' }],
+      }),
+    });
+    const [note] = screen.getAllByText('acme.example');
+    expect(note?.closest('div')?.textContent).toContain('Read it');
+  });
+
   it('shows the host when the sender is not confirmed', () => {
     draw({ isTrusted: false });
     screen.getByText('northwind.example', { selector: 'span' });

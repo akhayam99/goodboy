@@ -1,6 +1,7 @@
 import type { MailText } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { mailBlocksOf } from './mailBlocksOf';
+import { mailLinkEndsOf } from './mailLinkEndsOf';
 import { spannedTextOf } from './testing/spannedTextOf';
 
 type ReadParams = { readonly read: MailText };
@@ -75,10 +76,10 @@ describe('mailBlocksOf', () => {
   it('makes every line of the words of a link pressable, with one note at the end', () => {
     const words = 'Desk lamp\n24.90\n\nSee the offer';
     const read = spannedTextOf({ pieces: [{ words, address: 'https://acme.example/1' }, ' Bye'] });
-    const links = mailBlocksOf({ text: read.text, spans: read.spans, isCut: false })
-      .flatMap(({ runs }) => runs)
-      .filter(({ link }) => link !== null);
-    expect(links.map(({ text, isLinkEnd }) => [text, isLinkEnd])).toEqual([
+    const blocks = mailBlocksOf({ text: read.text, spans: read.spans, isCut: false });
+    const ends = mailLinkEndsOf({ blocks });
+    const links = blocks.flatMap(({ runs }) => runs).filter(({ link }) => link !== null);
+    expect(links.map((run) => [run.text, ends.has(run)])).toEqual([
       ['Desk lamp', false],
       ['24.90', false],
       ['See the offer', true],

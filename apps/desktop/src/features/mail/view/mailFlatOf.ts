@@ -39,7 +39,7 @@ type LinkParams = PlaceParams & {
   readonly address: string;
   readonly words: string | null;
   readonly shown: string;
-  readonly isEnd?: boolean;
+  readonly id?: number;
 };
 
 const ADDRESS = /([(<[]\s{0,4})?(https?:\/\/[^\s<>"')\]]+)(\s{0,4}[)>\]])?/gi;
@@ -81,10 +81,10 @@ export const mailFlatOf = ({ text, spans, isCut }: Params): MailFlat => {
     flat += written;
   };
 
-  const writeLink = ({ at, address, words, shown, isEnd = true }: LinkParams): void => {
+  const writeLink = ({ at, address, words, shown, id = links.length }: LinkParams): void => {
     const from = flat.length;
     write({ at, text: shown });
-    links.push({ from, to: flat.length, address, words, isEnd });
+    links.push({ from, to: flat.length, address, words, id });
   };
 
   const writeLinkLines = ({ at, address, words }: LineParams): void => {
@@ -92,13 +92,14 @@ export const mailFlatOf = ({ text, spans, isCut }: Params): MailFlat => {
     const pressed = lines
       .flatMap((line, index) => (line.trim() === '' ? [] : [index]))
       .slice(0, MAX_LINK_LINES);
+    const id = links.length;
     let start = at;
     for (const [index, line] of lines.entries()) {
       if (index > 0) {
         write({ at: start - 1, text: '\n' });
       }
       if (pressed.includes(index)) {
-        writeLink({ at: start, address, words, shown: line, isEnd: index === pressed.at(-1) });
+        writeLink({ at: start, address, words, shown: line, id });
       }
       if (!pressed.includes(index)) {
         write({ at: start, text: line });
@@ -123,7 +124,7 @@ export const mailFlatOf = ({ text, spans, isCut }: Params): MailFlat => {
       return false;
     }
     flat = flat.slice(0, to);
-    links.push({ from, to, address, words, isEnd: true });
+    links.push({ from, to, address, words, id: links.length });
     return true;
   };
 
