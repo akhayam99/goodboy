@@ -1,5 +1,6 @@
 import type { MailMessage } from '@goodboy/types';
 import { amountLabelOf } from './amountLabelOf';
+import { MAIL_MONEY_WORDS } from '../rules/MAIL_MONEY_WORDS';
 import { MAIL_FACT_WORDS } from './MAIL_FACT_WORDS';
 import { mailAmountOf } from './mailAmountOf';
 import type { MailFact } from './mailViewTypes';
@@ -20,6 +21,9 @@ export const moneyFactOf = ({ message, isDue }: Params): MailFact | null => {
     return null;
   }
   const label = amountLabelOf(amount);
+  if (isDue && MAIL_MONEY_WORDS.back.test(message.subject)) {
+    return { big: label, small: message.subject, step: null };
+  }
   if (isDue) {
     const { name, address } = message.from;
     return { big: label, small: `To pay, ${name === '' ? address : name}`, step: null };

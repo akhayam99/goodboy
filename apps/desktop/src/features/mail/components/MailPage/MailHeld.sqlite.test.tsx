@@ -226,6 +226,22 @@ describe('the mail on screen while others arrive', () => {
     }
   });
 
+  it('stays when it moves to a hidden group, and Done takes that one', async () => {
+    await useAppStore.getState().hideMail({ kind: 'pile', value: 'news' });
+    await show({ mails: [TERMS, IDEAS] });
+    await press({ name: /^Notices/ });
+    await press({ name: /^Open Acme Ideas/ });
+    await waitFor(() => expect(textOnScreen()).toBe(IDEAS.text), WAIT);
+
+    await arrive({ mails: [TERMS, IDEAS, OLDER_IDEAS] });
+    await waitFor(() => expect(screen.queryByText(/^Notices/)).toBeNull(), WAIT);
+    expect(textOnScreen()).toBe(IDEAS.text);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(textOnScreen()).toBeNull(), WAIT);
+    expect(doneMarks()).toMatchObject([{ kind: 'done', lastMailAt: IDEAS.at }]);
+  });
+
   it.each([
     ['Done', () => fireEvent.click(screen.getByRole('button', { name: 'Done' }))],
     ['E', () => fireEvent.keyDown(window, { key: 'e', code: 'KeyE' })],

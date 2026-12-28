@@ -63,6 +63,7 @@ describe('mailLinkSightOf', () => {
     'Go to Northwind.Example now',
     '@northwind.example',
     '_northwind.example_',
+    'northwind.example_login',
     'northwind\u00B7example',
     'northwind\u2027example',
   ])('warns when the words say %s and the link goes elsewhere', (words) => {
@@ -125,6 +126,9 @@ describe('mailLinkSightOf', () => {
     'https://www.paypal.com.acme.example/',
     'https://paypal-login.s3.amazonaws.com/',
     'https://paypal-login.s3.eu-west-1.amazonaws.com/',
+    'https://s3.amazonaws.com/paypal-login/index.html',
+    'https://s3.eu-west-1.amazonaws.com/paypal-login',
+    'https://sites.google.com/view/paypal-login',
   ])('warns when a known name sits in the foreign host of %s', (address) => {
     expect(sightOf({ address })?.reason).toContain('looks like PayPal');
   });

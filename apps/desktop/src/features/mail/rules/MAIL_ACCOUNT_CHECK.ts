@@ -31,7 +31,7 @@ export const MAIL_ACCOUNT_CHECK = {
   }),
   deadline: phrasePatternOf({
     phrases: [
-      `(?:by|before|until|due(?: on| by)?|entro|bis(?: zum)?|vor dem|avant|d.ici|antes del?|hasta)\\s{1,3}(?:the |il |le |au |el |al )?${DATE}`,
+      `(?:by|before|until|not? later than|due(?: on| by)?|entro|bis(?: zum)?|vor dem|avant|d.ici|antes del?|hasta)\\s{1,3}(?:the |il |le |au |el |al )?${DATE}`,
       `(?:deadline|scadenza|frist|date limite|fecha l[ií]mite)[^\\n]{0,60}? ${DATE}`,
       `(?:within|entro|innerhalb von|binnen|sous|dans(?: les)?|en un plazo de)\\s{1,3}(?:the next |i prossimi )?${MANY_DAYS} (?:days|giorni|tagen?|jours|d[ií]as)`,
     ],

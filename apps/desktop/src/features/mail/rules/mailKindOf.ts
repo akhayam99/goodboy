@@ -2,9 +2,9 @@ import { hostEventOf } from './hostEventOf';
 import { isActionAsked } from './isActionAsked';
 import { isAutomaticMail } from './isAutomaticMail';
 import { isBulkMail } from './isBulkMail';
-import { isMoneyMoved } from './isMoneyMoved';
 import { isPersonMail } from './isPersonMail';
 import { mailLockOf } from './mailLockOf';
+import { mailMoneyStateOf } from './mailMoneyStateOf';
 import type { MailItem, MailKind, MailLock } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
 
@@ -43,7 +43,7 @@ export const mailKindOf = ({
   if (MAIL_WORDS.campaign.test(subject) && !isAsked) {
     return 'news';
   }
-  if (isMoneyMoved({ subject })) {
+  if (mailMoneyStateOf({ mail }) !== null) {
     return 'money';
   }
   if (MAIL_WORDS.invoice.test(subject)) {

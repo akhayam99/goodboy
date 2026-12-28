@@ -12,6 +12,7 @@ import type { MailOpen } from '../../components/mailOpenTypes';
 
 type Params = {
   readonly groups: ReadonlyArray<MailGroup>;
+  readonly hiddenGroups: ReadonlyArray<MailGroup>;
   readonly senders: ReadonlyMap<string, MailKnownSender>;
   readonly marks: ReadonlyArray<MailMark>;
   readonly hides: ReadonlyArray<MailHide>;
@@ -47,9 +48,17 @@ const pickedOf = ({ held, isChecking = false }: PickParams): Picked | null => {
 
 type SettleParams = Omit<Params, 'onSeen'> & { readonly picked: Picked };
 
-const settledOf = ({ picked, groups, senders, marks, hides, now }: SettleParams): Picked | null => {
+const settledOf = ({
+  picked,
+  groups,
+  hiddenGroups,
+  senders,
+  marks,
+  hides,
+  now,
+}: SettleParams): Picked | null => {
   const { message } = picked;
-  const held = mailHeldOf({ groups, message });
+  const held = mailHeldOf({ groups: [...groups, ...hiddenGroups], message });
   const entry = held?.entry ?? picked.entry;
   const shown = mailPinnedOf({ entry, message, senders, now });
   const state = mailRowStateOf({ row: shown.row, marks, now });
@@ -73,6 +82,7 @@ const settledOf = ({ picked, groups, senders, marks, hides, now }: SettleParams)
 
 export const useMailSelection = ({
   groups,
+  hiddenGroups,
   senders,
   marks,
   hides,
@@ -87,13 +97,17 @@ export const useMailSelection = ({
     return isActing;
   }, []);
   const picked =
-    stored === null ? null : settledOf({ picked: stored, groups, senders, marks, hides, now });
+    stored === null
+      ? null
+      : settledOf({ picked: stored, groups, hiddenGroups, senders, marks, hides, now });
   if (picked !== stored) {
     setStored(picked);
   }
 
   const open: MailOpen = ({ entry: next, isChecking = false, isActing = false }) => {
-    const group = groups.find(({ entries }) => entries.some(({ key }) => key === next.key));
+    const group = [...groups, ...hiddenGroups].find(({ entries }) =>
+      entries.some(({ key }) => key === next.key),
+    );
     const index = group?.entries.findIndex(({ key }) => key === next.key) ?? -1;
     const entry = group?.entries[index];
     if (group === undefined || entry === undefined) {

@@ -1,7 +1,8 @@
 import { hostEventOf } from './hostEventOf';
 import { isActionAsked } from './isActionAsked';
-import { isMoneyMoved } from './isMoneyMoved';
 import { isAskingMe } from './isAskingMe';
+import { MAIL_MONEY_WORDS } from './MAIL_MONEY_WORDS';
+import { mailMoneyStateOf } from './mailMoneyStateOf';
 import type { HostEventKind, MailContext, MailItem, MailKind, MailTurn } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
 import { ownTextOf } from './ownTextOf';
@@ -41,8 +42,12 @@ const moneyTurnOf = ({ mails }: MailsParams): MailTurn => {
   if (MAIL_WORDS.unpaid.test(words)) {
     return 'yours';
   }
+  if (last !== undefined && mailMoneyStateOf({ mail: last }) === 'open') {
+    const isAutomatic = MAIL_MONEY_WORDS.automatic.test(words) && !isActionAsked({ mail: last });
+    return isAutomatic ? 'done' : 'yours';
+  }
   const hasReceipt = mails.some(
-    ({ subject }) => MAIL_WORDS.receipt.test(subject) || isMoneyMoved({ subject }),
+    (mail) => MAIL_WORDS.receipt.test(mail.subject) || mailMoneyStateOf({ mail }) === 'moved',
   );
   return hasReceipt || MAIL_WORDS.settled.test(words) ? 'done' : 'yours';
 };

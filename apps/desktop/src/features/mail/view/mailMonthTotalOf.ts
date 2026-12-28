@@ -1,10 +1,12 @@
-import { MAIL_WORDS } from '../rules/mailWords';
+import { mailMoneyStateOf } from '../rules/mailMoneyStateOf';
+import { phrasePatternOf } from '../rules/phrasePatternOf';
 import { amountLabelOf } from './amountLabelOf';
 import { isPaymentMail } from './isPaymentMail';
 import { mailAmountOf } from './mailAmountOf';
 import type { MailTotal, MailViewRow } from './mailViewTypes';
 import { mailWordingOf } from './mailWordingOf';
-import { moneyWayOf } from './moneyWayOf';
+import { mailMoneyWaysOf } from '../rules/mailMoneyWaysOf';
+import { ownTextOf } from '../rules/ownTextOf';
 
 type Params = {
   readonly rows: ReadonlyArray<MailViewRow>;
@@ -12,6 +14,10 @@ type Params = {
 };
 
 type RowParams = { readonly row: MailViewRow };
+
+const PAPER = phrasePatternOf({
+  phrases: ['receipt|ricevuta|quietanza|quittung|(?<!paiement |virement )re[cç]u|recibo'],
+});
 
 const isReceipt = ({ row }: RowParams): boolean => {
   const message = row.mails.at(-1);
@@ -21,11 +27,12 @@ const isReceipt = ({ row }: RowParams): boolean => {
   if (row.kind !== 'money' && !isPaymentMail({ message })) {
     return false;
   }
-  const way = moneyWayOf({ message });
-  if (way !== null) {
-    return way === 'out';
+  if (mailMoneyStateOf({ mail: message }) === 'open') {
+    return false;
   }
-  return MAIL_WORDS.receipt.test(message.subject) || MAIL_WORDS.invoice.test(message.subject);
+  const { subject, text } = message;
+  const ways = mailMoneyWaysOf({ subject, text: ownTextOf({ text }) });
+  return ways.size === 0 ? PAPER.test(subject) : !ways.has('in');
 };
 
 export const mailMonthTotalOf = ({ rows, now }: Params): MailTotal | null => {

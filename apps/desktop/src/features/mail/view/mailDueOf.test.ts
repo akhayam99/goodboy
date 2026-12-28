@@ -10,6 +10,8 @@ describe('the date a mail asks for', () => {
     'Verify your identity by Jan 3.',
     'Verify your identity by Jan. 3.',
     'Due on January 3rd',
+    'Verify it no later than January 3',
+    'Verify it (deadline January 3rd)',
     'Open until the 3rd of January',
     'Answer before 3 Jan',
     'Due by 03 january 2027',

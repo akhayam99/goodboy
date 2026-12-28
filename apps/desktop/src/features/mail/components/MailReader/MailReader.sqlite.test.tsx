@@ -356,6 +356,31 @@ describe('the reader', () => {
       await screen.findByText('The end of it.', undefined, WAIT);
       screen.getByText('Can you check?');
     });
+
+    it('goes on from a cut text that ends inside a word', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you come to the caf&eac', isTextCut: true },
+      });
+
+      await slow.wait();
+      await screen.findByText(/caf&eac/, undefined, WAIT);
+      await slow.answer(
+        wholeOf({
+          text: { text: 'Can you come to the caf\u00e9 at noon?', spans: null, isTextCut: false },
+        }),
+      );
+      await screen.findByText('Can you come to the caf\u00e9 at noon?', undefined, WAIT);
+    });
+
+    it('takes the late answer when the plain part is blank', async () => {
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: ' \n ', hasFormatted: true },
+      });
+
+      await slow.wait();
+      await slow.answer(wholeOf({ formatted: NOTICE }));
+      await screen.findByRole('heading', { name: 'Notice' }, WAIT);
+    });
   });
 
   it.each([

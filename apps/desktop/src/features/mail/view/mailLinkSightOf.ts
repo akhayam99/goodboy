@@ -58,7 +58,9 @@ export const mailLinkSightOf = ({ link, sender }: Params): MailLinkSight | null 
       reason: 'The link goes to a number, not to a site with a name.',
     };
   }
-  const imitated = isOwn ? null : imitatedSiteOf({ host: bareHost, senderSite });
+  const imitated = isOwn
+    ? null
+    : imitatedSiteOf({ host: bareHost, path: url.pathname, senderSite });
   if (imitated !== null) {
     return {
       tone: 'warning',

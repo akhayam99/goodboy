@@ -23,6 +23,7 @@ import { MailHome } from '../MailHome';
 import { MailWrittenDomainsContext } from '../MailWrittenDomainsContext';
 import { MailReader } from '../MailReader';
 import { mailGroupsOf } from '../../view/mailGroupsOf';
+import { mailHiddenGroupsOf } from '../../view/mailHiddenGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
 import { MailMissing } from './MailMissing';
@@ -58,8 +59,10 @@ export const MailPage = ({ workspaceId }: Props) => {
     [read.messages],
   );
   const groups = useMemo(() => (board === null ? [] : mailGroupsOf({ board })), [board]);
+  const hiddenGroups = useMemo(() => mailHiddenGroupsOf({ board }), [board]);
   const selection = useMailSelection({
     groups,
+    hiddenGroups,
     senders: read.view?.senders ?? NO_SENDERS,
     marks,
     hides,

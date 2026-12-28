@@ -23,6 +23,7 @@ type Answer = {
 };
 
 const LONGEST_WAIT_MS = 6000;
+const LAST_WORD = /\S{0,200}\s{0,20}$/;
 const NOTHING: MailText = { text: '', spans: null, isTextCut: false };
 const NO_HOSTS: ReadonlyArray<string> = [];
 
@@ -74,10 +75,13 @@ export const useMailText = ({ message }: Params): MailTextRead => {
   const whole = own?.whole ?? null;
   const isLate = key !== null && lateKey === key;
   const listed = message ?? NOTHING;
-  const isLonger = listed.isTextCut && whole !== null && whole.text.text.startsWith(listed.text);
-  const late = isLonger ? whole.text : listed;
+  const full = whole?.formatted ?? whole?.text ?? listed;
+  const isLonger =
+    listed.isTextCut && whole?.text.text.startsWith(listed.text.replace(LAST_WORD, '')) === true;
+  const grown = isLonger ? whole.text : listed;
+  const late = listed.text.trim() === '' ? full : grown;
   return {
-    read: isLate ? late : (whole?.formatted ?? whole?.text ?? listed),
+    read: isLate ? late : full,
     linkHosts: whole?.linkHosts ?? message?.linkHosts ?? NO_HOSTS,
     isReading: key !== null && own === null && !isLate,
     isJudged: key === null || own !== null,

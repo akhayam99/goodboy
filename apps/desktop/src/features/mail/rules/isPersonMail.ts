@@ -1,8 +1,8 @@
 import { hasCompanyName } from './hasCompanyName';
 import { hasOwnAddress } from './hasOwnAddress';
-import { isMoneyMoved } from './isMoneyMoved';
 import { MAIL_ROLE_ADDRESS } from './MAIL_ROLE_ADDRESS';
 import { mailClosingOf } from './mailClosingOf';
+import { mailMoneyStateOf } from './mailMoneyStateOf';
 import { mailNamePartsOf } from './mailNamePartsOf';
 import type { MailItem } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
@@ -50,8 +50,9 @@ export const isPersonMail = ({ mail, isWrittenTo, isAnswer }: Params): boolean =
   const isUnattended = MAIL_WORDS.noReply.test(text);
   const isLeavable = MAIL_WORDS.unsubscribe.test(text);
   const isCampaign = MAIL_WORDS.campaign.test(subject);
-  const isMoved = isMoneyMoved({ subject });
-  const isPaying = isMoved && (isCompany || isShared);
+  const isMoved = mailMoneyStateOf({ mail }) === 'moved';
+  const isByHand = links === 0 && MAIL_WORDS.ask.test(text);
+  const isPaying = isMoved && !isByHand && (isCompany || isShared);
   const isAsking =
     !isPaying &&
     ((links === 0 && text.includes('?')) || (links <= FEW_LINKS && MAIL_WORDS.ask.test(text)));

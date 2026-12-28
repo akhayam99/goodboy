@@ -100,6 +100,8 @@ describe('a code in a mail of a shop', () => {
     ['Your activation code', 'Use WLC10XK for 10% off.'],
     ['Your account code', 'Use WLC10XK. Shop the sale.'],
     ['Your welcome code', 'Use WLC10XK to come in.'],
+    ['Your code', 'WLC10XK\n\nShop the sale.'],
+    ['Your code', 'Enter WLC10XK to go on. Everything is 20% off today.'],
   ])('stays closed: %s / %s', (subject, text) => {
     const mail = mailOf({ from: 'shop@northwind.example', subject, text, headers: LIST });
     expect(mailLockOf({ mail })).toBe('certain');

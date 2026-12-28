@@ -6,6 +6,7 @@ const RAISED_DOTS =
   /(?<=[\p{L}\p{N}-]{3})[\u00B7\u2027\u2219\u22C5\u30FB](?=(?:ai|app|biz|ch|co|com|de|dev|es|eu|example|fr|info|io|it|net|org|shop|uk)(?![\p{L}\p{N}-]))/giu;
 const WRAPPING_LINES =
   /(?<![\p{L}\p{N}_])_{1,8}(?=[\p{L}\p{N}])|(?<=[\p{L}\p{N}])_{1,8}(?![\p{L}\p{N}_])/gu;
+const GLUED_LINE = /(?<=\.\p{L}{2,24})_{1,8}(?=[\p{L}\p{N}])/gu;
 const UNSEEN = /\p{Cf}/gu;
 const SCHEMED = /https?:\/\/([^\s/?#<>"')\]\\]+)/gi;
 const BARE =
@@ -36,6 +37,7 @@ export const wordsHostsOf = ({ words }: Params): ReadonlyArray<string> => {
     .replace(DOTS, '.')
     .replace(RAISED_DOTS, '.')
     .replace(WRAPPING_LINES, ' ')
+    .replace(GLUED_LINE, ' ')
     .trim();
   const joined = SPACED_DOT.test(tidy) ? tidy.replace(SPACES_AT_DOT, '.') : tidy;
   const text = /\s/.test(joined) ? tidy : joined;
