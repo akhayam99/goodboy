@@ -400,12 +400,18 @@ describe('each pull on its own', () => {
     expect(Object.keys(useAppStore.getState().repoPull)).toEqual([LEDGER.id]);
   });
 
-  it('leaves a checkout alone while an agent works in it, and pulls the others', async () => {
+  it.each([
+    { known: 'on main', report: reportOf({ state: 'behind', behind: 3 }) },
+    {
+      known: 'on a branch nobody could read',
+      report: { ...reportOf({ state: 'fetch-failed' }), checkoutBranch: null },
+    },
+  ])('leaves a checkout $known alone while an agent works in it', async ({ report }) => {
     seed([PAYMENTS, LEDGER]);
     const session = aSession({ workspaceId: WORKSPACE });
     const agent = anAgent({ sessionId: session.id, name: 'Fixer', status: 'running' });
     useAppStore.setState({
-      repoDivergence: { [PAYMENTS.id]: reportOf({ state: 'behind', behind: 3 }) },
+      repoDivergence: { [PAYMENTS.id]: report },
       sessionProjectMounts: {
         [session.id]: [
           {
@@ -461,6 +467,21 @@ describe('a pull of another window', () => {
     expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
     expect(useAppStore.getState().repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
     expect(divergenceCalls().at(-1)?.maxAgeMs).toBeGreaterThan(0);
+  });
+
+  it('keeps Pulling when a new pull starts before the end of the last one is read', async () => {
+    seed([PAYMENTS]);
+    const slow = deferred();
+    stubStoryInvoke({ ...GIT_STUBS, repo_base_divergence: () => slow.promise });
+    const { followRepoPull } = useAppStore.getState();
+    await followRepoPull({ projectId: PAYMENTS.id, pull: { kind: 'pulling', behind: 3 } });
+
+    const ending = followRepoPull({ projectId: PAYMENTS.id, pull: null });
+    await followRepoPull({ projectId: PAYMENTS.id, pull: { kind: 'pulling', behind: 1 } });
+    slow.resolve(reportOf({ state: 'behind', behind: 1 }));
+    await ending;
+
+    expect(useAppStore.getState().repoPull[PAYMENTS.id]).toEqual({ kind: 'pulling', behind: 1 });
   });
 
   it('lets go of the mark when the other window never answers', async () => {

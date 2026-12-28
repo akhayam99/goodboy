@@ -30,9 +30,13 @@ describe('pullReasonOf', () => {
     expect(pullReasonOf({ reason })).toMatchObject({ isPassing: true, isUnreached: false });
   });
 
-  it('keeps a reason that already says what to do', () => {
-    const reason =
-      'The new commits also change src/totals.ts. Commit or move your copy, then pull again.';
+  it('says origin is out of reach when the network is down', () => {
+    const reason = 'git failed: ssh: connect to host github.com port 22: Network is unreachable';
+    expect(pullReasonOf({ reason }).isUnreached).toBe(true);
+  });
+
+  it.each(['src/totals.ts', 'network/client.ts'])('names the file in the way: %s', (file) => {
+    const reason = `The new commits also change ${file}. Commit or move your copy, then pull again.`;
     expect(pullReasonOf({ reason })).toEqual({
       text: reason,
       gitWords: null,

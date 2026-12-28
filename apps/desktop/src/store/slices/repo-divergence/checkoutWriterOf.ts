@@ -10,7 +10,8 @@ type Params = {
 
 export const checkoutWriterOf = ({ state, project }: Params): FolderWriter | null => {
   const report = state.repoDivergence[project.id];
-  if (report !== undefined && report.checkoutBranch !== report.base) {
+  const branch = report?.checkoutBranch ?? null;
+  if (branch !== null && branch !== report?.base) {
     return null;
   }
   for (const [id, mounts] of Object.entries(state.sessionProjectMounts)) {

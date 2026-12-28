@@ -13,7 +13,7 @@ const SIGN_IN =
   /authentication failed|could not read (?:username|password)|permission denied \(|terminal prompts disabled|invalid username|returned error: 40[13]/i;
 
 const UNREACHABLE =
-  /unable to access|could not resolve|could not read from remote|timed out|network/i;
+  /unable to access|could not resolve|could not read from remote|timed out|network is (?:down|unreachable)/i;
 
 const LOCKED = /\.lock': File exists|another git process/i;
 
