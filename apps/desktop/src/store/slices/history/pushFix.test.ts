@@ -4,6 +4,7 @@ import type { AgentId, MountId, SessionId } from '@goodboy/types';
 import {
   aProject,
   aSession,
+  anAgent,
   nextProjectId,
   nextSessionId,
   nextWorkspaceId,
@@ -24,6 +25,7 @@ import { pushBranch } from '../github/pushBranch';
 import { resetWorktreeStatusCache } from '../../runtime/worktreeStatuses/cache';
 import { useAppStore, type AppStore } from '../../store';
 import { fixPushWithAgent } from './fixPushWithAgent';
+import { rebaseStopVerbs } from './rebaseStopVerbs';
 import { settlePushFix } from './settlePushFix';
 import type { HistoryRun } from './types';
 
@@ -340,5 +342,44 @@ describe('settlePushFix', () => {
     await read().settlePushFix({ sessionId: SESSION_ID, agentId: AGENT_ID, hasFailed: false });
 
     expect(h.pushWithLease).not.toHaveBeenCalled();
+  });
+});
+
+describe('a push after a rebase while another agent works in the folder', () => {
+  const OTHER_AT_WORK = {
+    sessionPhaseRuns: {
+      [SESSION_ID]: [
+        anAgent({
+          sessionId: SESSION_ID,
+          name: 'Add the retry cap',
+          kind: 'implementer',
+          status: 'running',
+          mountId: MOUNT_ID,
+        }),
+      ],
+    },
+  };
+
+  it('refuses Retry push with the name of the agent and keeps what failed', async () => {
+    const { read, set } = harness({ run: failedRun({}) });
+    set(OTHER_AT_WORK);
+    const verbs = rebaseStopVerbs({ get: read, sessionId: SESSION_ID, mountId: MOUNT_ID });
+
+    await expect(verbs.retryPush()).rejects.toThrow('Add the retry cap works in this folder');
+
+    expect(h.pushWithLease).not.toHaveBeenCalled();
+    expect(read().historyRuns[MOUNT_ID]?.stop?.message).toBe(HOOK_OUTPUT);
+  });
+
+  it('never holds the push of the agent that fixed it', async () => {
+    const { read, set } = harness({
+      run: failedRun({ patch: { pushFix: { agentId: AGENT_ID } } }),
+    });
+    set(OTHER_AT_WORK);
+
+    await read().settlePushFix({ sessionId: SESSION_ID, agentId: AGENT_ID, hasFailed: false });
+
+    expect(h.pushWithLease).toHaveBeenCalledTimes(1);
+    expect(read().historyRuns[MOUNT_ID]?.phase).toBe('pushed');
   });
 });

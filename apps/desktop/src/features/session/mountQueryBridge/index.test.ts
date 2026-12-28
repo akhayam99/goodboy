@@ -456,7 +456,7 @@ describe('executeMountRequest', () => {
       mountId: 'mount-2',
     });
     expect(state.createPrForSession).toHaveBeenCalledWith(
-      expect.objectContaining({ mountId: 'mount-1' }),
+      expect.objectContaining({ mountId: 'mount-1', canPushWhileAgentWorks: true }),
     );
   });
 

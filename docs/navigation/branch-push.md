@@ -32,6 +32,10 @@ one click prepares the preview.
 cancelled. Nothing changed.`
 - `Publish N replies` and `Retry N` stay the primary of their state; a blocked
   primary stays visible, disabled, with its reason.
+- While an agent works in the folder every push waits, and the header's `Push`, `Retry
+push` and `Push fix` name the agent (`folderWait`). The open panel can still be closed.
+  `pushBranch` asks `ensureFolderFree` and answers `busy`, which is never a failed push.
+  A push that an agent asked for, or that ends a rewrite, passes `canPushWhileAgentWorks`.
 - The `Push` row of `Branch actions` takes the header's route (`pushFromMenu`): with
   an accepted fix waiting it is the review push, so the replies go with the commit.
 

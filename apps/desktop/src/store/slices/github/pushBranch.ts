@@ -5,6 +5,8 @@ import { ONLINE_COPY_CHANGED_MESSAGE } from '../../../features/history/onlineCop
 import { ORIGIN_MOVED_MESSAGE } from '../../../features/history/originMovedMessage';
 import { currentMergeGuardPort } from '../../../features/auto/mergeGuardPort';
 import type { SliceDeps } from '../../slice-types';
+import { ensureFolderFree } from '../folder-writes/ensureFolderFree';
+import { FolderBusyError } from '../folder-writes/folderBusyError';
 import { getSessionRepo } from '../worktrees/getSessionRepo';
 import { settleHistoryPush } from '../history/settleHistoryPush';
 import type { BranchPushResult } from './branchPushResult';
@@ -42,6 +44,7 @@ type LeaseMode = {
 export type BranchPushParams = {
   readonly sessionId: SessionId;
   readonly mountId: MountId;
+  readonly canPushWhileAgentWorks?: true;
 } & (PlainGuard | LeaseMode);
 
 type FailureParams = {
@@ -145,12 +148,22 @@ export const pushBranch = ({ set, get }: SliceDeps) => {
       push: () => run({ sessionId, mountId, push }),
     });
   };
-  return async ({ sessionId, mountId, ...push }: BranchPushParams): Promise<BranchPushResult> => {
+  return async ({
+    sessionId,
+    mountId,
+    canPushWhileAgentWorks,
+    ...push
+  }: BranchPushParams): Promise<BranchPushResult> => {
     let result: BranchPushResult;
     try {
+      const repo = getSessionRepo({ get, sessionId, mountId });
+      if (canPushWhileAgentWorks !== true && repo !== null) {
+        ensureFolderFree({ get, sessionId, mountId, worktreePath: repo.worktreePath });
+      }
       result = await guarded({ sessionId, mountId, push });
     } catch (error) {
-      return { ok: false, error: formatError(error), reason: 'failed' };
+      const reason = error instanceof FolderBusyError ? 'busy' : 'failed';
+      return { ok: false, error: formatError(error), reason };
     }
     if (!result.ok || push.mode !== 'lease') {
       return result;

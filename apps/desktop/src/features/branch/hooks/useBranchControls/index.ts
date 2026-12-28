@@ -52,7 +52,8 @@ import {
   type BranchStepComments,
 } from '../../branchStepOf';
 import { branchPlace } from '../../../../store/slices/navigation/place';
-import { folderWriterOf } from '../../folderWriterOf';
+import { folderWaitLineOf } from '../../../../store/slices/folder-writes/folderWaitLineOf';
+import { folderWriterAtOf } from '../../folderWriterAtOf';
 import { uncommittedCountOf } from '../../uncommittedCountOf';
 import { hasRemovedMergedMountOf } from '../../hasRemovedMergedMountOf';
 import type { PullRequestPresentationState } from '../../../../shared/utils/pullRequestPresentation';
@@ -295,13 +296,20 @@ export const useBranchControls = ({
   const openCommitPanel = useAppStore((s) => s.openCommitPanel);
   const isCommitting = useAppStore((s) => mountId !== null && s.commitPanelMountId === mountId);
   const setPullRequestMode = useAppStore((s) => s.setPullRequestMode);
-  const isFolderBusy = useAppStore(
-    (s) => mountId !== null && folderWriterOf({ state: s, sessionId, mountId }) !== null,
-  );
+  const folderWait = useAppStore((s) => {
+    const writer =
+      worktreePath === null
+        ? null
+        : folderWriterAtOf({ state: s, sessionId, mountId, worktreePath });
+    return writer === null ? null : folderWaitLineOf({ writer });
+  });
   const fixWait = useAppStore((s) =>
     fixFolderWaitOf({ state: s, sessionId, threadIds: comments.readyThreadIds }),
   );
-  const uncommitted = uncommittedCountOf({ status: diff.status, isFolderBusy });
+  const uncommitted = uncommittedCountOf({
+    status: diff.status,
+    isFolderBusy: folderWait !== null,
+  });
 
   const actions = useMemo(
     () =>
@@ -321,6 +329,7 @@ export const useBranchControls = ({
         mergeLabel,
         uncommitted,
         fixWait,
+        folderWait,
       }),
     [
       checkStep.facts,
@@ -330,6 +339,7 @@ export const useBranchControls = ({
       diffControls.actions,
       facts.hasConflicts,
       fixWait,
+      folderWait,
       hasOpenRebaseStop,
       isRequestMerged,
       mergeLabel,

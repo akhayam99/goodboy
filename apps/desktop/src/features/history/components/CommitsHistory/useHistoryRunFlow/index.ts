@@ -88,6 +88,7 @@ export const useHistoryRunFlow = ({ sessionId, mountId, hasUpstream }: Params) =
             planId: run.planId,
             expectedRemoteSha: run.remoteSha,
             identity: run.identity,
+            shouldWaitForFolder: true,
           }).then(() => loadHistoryDraft({ sessionId, mountId })),
       }),
     bringOrigin: () =>

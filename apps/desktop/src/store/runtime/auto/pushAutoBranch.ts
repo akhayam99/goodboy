@@ -22,6 +22,7 @@ export const pushAutoBranch = async ({
     const pushed = await getState().pushBranch({
       sessionId: params.sessionId,
       mountId,
+      canPushWhileAgentWorks: true,
       mode: 'plain',
       expectedWorktreePath: params.worktreePath,
       expectedBranch: params.branch,
@@ -40,6 +41,7 @@ export const pushAutoBranch = async ({
   const outcome = await getState().pushBranch({
     sessionId: params.sessionId,
     mountId,
+    canPushWhileAgentWorks: true,
     mode: 'lease',
     guard: {
       kind: 'expected',

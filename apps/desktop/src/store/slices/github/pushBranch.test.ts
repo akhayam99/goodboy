@@ -9,7 +9,7 @@ import type {
   WorktreeStatus,
 } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { aProject, aSession } from '@goodboy/types/testing';
+import { aProject, aSession, anAgent } from '@goodboy/types/testing';
 
 const h = vi.hoisted(() => ({
   readOriginAhead: vi.fn<() => Promise<HistoryOriginAhead>>(async () => ({
@@ -338,5 +338,50 @@ describe('a push while a yes to merge waits on GitHub', () => {
     expect(seen).toEqual(['hl/feat-rates head', 'hl/feat-rates head']);
     expect(h.gitPush).not.toHaveBeenCalled();
     expect(h.pushWithLease).not.toHaveBeenCalled();
+  });
+});
+
+describe('pushBranch while an agent works in the folder', () => {
+  beforeEach(() => {
+    store.setState({
+      sessionPhaseRuns: {
+        [SESSION_ID]: [
+          anAgent({
+            sessionId: SESSION_ID,
+            name: 'Add the retry cap',
+            kind: 'implementer',
+            status: 'running',
+            mountId: MOUNT_ID,
+          }),
+        ],
+      },
+    });
+  });
+
+  it('pushes nothing and names the agent, plain or with a lease', async () => {
+    const refused = {
+      ok: false,
+      error: 'Add the retry cap works in this folder. Stop it or wait.',
+      reason: 'busy',
+    };
+
+    expect(await push({ sessionId: SESSION_ID, mountId: MOUNT_ID, mode: 'plain' })).toEqual(
+      refused,
+    );
+    expect(await push(EXPECTED)).toEqual(refused);
+    expect(h.gitPush).not.toHaveBeenCalled();
+    expect(h.pushWithLease).not.toHaveBeenCalled();
+  });
+
+  it('lets through the push an agent asked for', async () => {
+    const result = await push({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      mode: 'plain',
+      canPushWhileAgentWorks: true,
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(h.gitPush).toHaveBeenCalledTimes(1);
   });
 });

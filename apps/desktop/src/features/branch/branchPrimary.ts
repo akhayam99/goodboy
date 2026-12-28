@@ -76,6 +76,7 @@ type Params = {
   readonly mergeLabel: string;
   readonly uncommitted?: number;
   readonly fixWait?: string | null;
+  readonly folderWait?: string | null;
 };
 
 export type BranchStepVerbs = ReadonlyMap<BranchDueStep, BranchPrimary>;
@@ -204,7 +205,7 @@ const reviewAction = ({
 
 type HostParams = Pick<Params, 'hasPullRequest' | 'state'>;
 
-type PushParams = HostParams & Pick<Params, 'diff' | 'review' | 'hasOpenRebaseStop'>;
+type PushParams = HostParams & Pick<Params, 'diff' | 'review' | 'hasOpenRebaseStop' | 'folderWait'>;
 
 const hasPullRequestPush = ({ hasPullRequest, state }: HostParams): boolean =>
   hasPullRequest && state !== 'merged' && state !== 'closed' && state !== 'none';
@@ -228,19 +229,22 @@ const pushOf = ({
   hasOpenRebaseStop,
   hasPullRequest,
   state,
+  folderWait = null,
 }: PushParams): BranchPrimary | null => {
   if (!hasPullRequestPush({ hasPullRequest, state })) {
     return null;
   }
   if (isReviewPushLeading({ review, hasPullRequest, state })) {
     const isBusy = review.isPushing || review.push.state === 'busy';
+    const isOpen = review.push.state === 'open';
+    const wait = isOpen ? null : folderWait;
     const count = review.push.count;
     return reviewAction({
       label: `${isBusy ? 'Pushing' : NAMES.push}${count > 0 ? ` ${countNoun({ count, one: 'commit', many: 'commits' })}` : ''}`,
       icon: ArrowUp,
-      blockedReason: isBusy ? 'Pushing now.' : null,
+      blockedReason: isBusy ? 'Pushing now.' : wait,
       isBusy,
-      isExpanded: review.push.state === 'open',
+      isExpanded: isOpen,
     });
   }
   const push = find({ actions: diff, id: 'diff.push' });
@@ -250,13 +254,18 @@ const pushOf = ({
   return null;
 };
 
-type CheckStepParams = Pick<Params, 'checkNote'> & {
+type CheckStepParams = Pick<Params, 'checkNote' | 'folderWait'> & {
   readonly step: BranchStep;
 };
 
-const checkStepOf = ({ step, checkNote }: CheckStepParams): BranchPrimary => {
+const checkStepOf = ({ step, checkNote, folderWait = null }: CheckStepParams): BranchPrimary => {
   if (step === 'pushCheckFix') {
-    return stepAction({ action: 'checks', label: 'Push fix', icon: ArrowUp });
+    return stepAction({
+      action: 'checks',
+      label: 'Push fix',
+      icon: ArrowUp,
+      blockedReason: folderWait,
+    });
   }
   if (step === 'startCheckFix') {
     return stepAction({ action: 'checks', label: NAMES.applyFix, icon: Wrench });
@@ -287,9 +296,10 @@ const stepPrimaryOf = ({
   state,
   uncommitted = 0,
   fixWait = null,
+  folderWait = null,
 }: StepParams): BranchPrimary | null => {
   const push = (): BranchPrimary | null =>
-    pushOf({ diff, review, hasOpenRebaseStop, hasPullRequest, state });
+    pushOf({ diff, review, hasOpenRebaseStop, hasPullRequest, state, folderWait });
   const diffAction = ({ id }: Pick<FindParams, 'id'>) => {
     const action = find({ actions: diff, id });
     return action === null ? null : fromAction({ source: 'diff', action });
@@ -321,7 +331,7 @@ const stepPrimaryOf = ({
     case 'retryPush':
       return review.accepted > 0
         ? push()
-        : reviewAction({ label: NAMES.retryPush, icon: RotateCcw });
+        : reviewAction({ label: NAMES.retryPush, icon: RotateCcw, blockedReason: folderWait });
     case 'fixComments':
       return fixCommentsOf({ comments });
     case 'suggestRun':
@@ -342,7 +352,7 @@ const stepPrimaryOf = ({
     case 'pushCheckFix':
     case 'startCheckFix':
     case 'fixChecks':
-      return checkStepOf({ step, checkNote });
+      return checkStepOf({ step, checkNote, folderWait });
     case 'bringIn':
       return diffAction({ id: 'diff.bringOriginIn' });
     case 'openRequest':
@@ -474,6 +484,12 @@ const secondaryOf = ({ step, facts }: SecondaryParams): BranchPrimary | null => 
     : null;
 };
 
+const PUSH_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
+  'push',
+  'retryPush',
+  'pushCheckFix',
+]);
+
 type HeadActions = Omit<BranchActions, 'byStep'>;
 
 const stepActionsOf = ({ ...facts }: Params): HeadActions => {
@@ -498,8 +514,11 @@ const stepActionsOf = ({ ...facts }: Params): HeadActions => {
       ? { steps, step, primary: null, secondary: primary }
       : { steps, step, primary, secondary: null };
   }
-  if (isRebaseStopped(facts) || primary.blockedReason !== null) {
+  if (isRebaseStopped(facts)) {
     return { steps, step, primary: null, secondary: null };
+  }
+  if (primary.blockedReason !== null) {
+    return { steps, step, primary: null, secondary: PUSH_STEPS.has(step) ? primary : null };
   }
   return { steps, step, primary, secondary: secondaryOf({ step, facts }) };
 };
@@ -576,12 +595,6 @@ export const BRANCH_MENU: ReadonlyArray<ReadonlyArray<BranchMenuRow>> = [
   ],
   [{ source: 'pullRequest', id: 'pullRequest.close' }],
 ];
-
-const PUSH_STEPS: ReadonlySet<BranchStep> = new Set<BranchStep>([
-  'push',
-  'retryPush',
-  'pushCheckFix',
-]);
 
 type ShownIdsParams = Pick<BranchActions, 'primary' | 'secondary' | 'step'>;
 

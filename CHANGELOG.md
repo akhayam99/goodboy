@@ -37,7 +37,7 @@ Press **Skip passkey** at Google and sign in another way, and the tab offers **A
 
 - Fixed the passkey line above a tab staying with nothing to skip, or saying nothing when a site asked again. It says what to do next. <!-- gb area=app pr=0 -->
 - Fixed one agent that fixes a push showing up to three times on the page of a branch. <!-- gb area=review pr=0 -->
-- Fixed **Apply** failing while an agent works in the folder. **Apply**, **Undo**, **Commit**, **Push** and **Rebase** wait there, and a line names the agent. <!-- gb area=review pr=0 -->
+- Fixed **Apply** failing while an agent works in the folder. **Apply**, **Undo**, **Commit**, **Push** and **Rebase** wait there, and each button says which agent it waits for. <!-- gb area=review pr=0 -->
 - Fixed backslashes showing in the short line of a comment. <!-- gb area=review pr=0 -->
 
 ## Goodboy v0.69.3
