@@ -50,6 +50,7 @@ When an agent asks to read several files in one folder, or asks for the same com
 - Fixed a plan step marked done when its agent left something to finish. It reads **Not finished**, and the Lead reads the same. <!-- gb area=agents pr=0 -->
 - Fixed an agent that still showed as waiting for a permission after Goodboy had closed its request. <!-- gb area=agents pr=0 -->
 - Fixed a Lead that didn't notice a blocked agent until you wrote again. <!-- gb area=agents pr=0 -->
+- Fixed a CI fixer agent whose requests you couldn't allow, because Goodboy took it for one that only reads. <!-- gb area=agents pr=0 -->
 - Fixed a Lead that could start work when you asked for the plan first. It is told to send the plan and wait for your yes. <!-- gb area=agents pr=0 -->
 - Fixed a closed pull request showing on a branch it didn't come from. When the Lead holds your message, its card names the pull request that closed. <!-- gb area=review pr=0 -->
 - Fixed a question about a mail starting a session with an agent that couldn't see the mail. <!-- gb area=inbox pr=0 -->
