@@ -48,7 +48,7 @@ When an agent asks to read several files in one folder, or asks for the same com
 #### A new project asks before its setup runs
 <!-- gb area=sessions pr=0 -->
 
-In a project you just added, the setup of a new folder waits on the Branch page until you press **Run**. After that it runs by itself. Your current projects keep working as before.
+In a project you just added, the setup of a new folder waits on the Branch page until you press **Run**. After that it runs by itself. Your current projects keep working as before, except one whose agent config you haven't trusted: its setup waits for you too.
 
 #### Your own words decide
 <!-- gb area=agents pr=0 -->
