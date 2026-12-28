@@ -52,9 +52,9 @@ export const applyGoalFromWork = async ({ sessionId, title, goal }: Params): Pro
     await replace({ sessionId, title, goal });
   } catch (error) {
     await writeOutsideGoal({ sessionId, outside: before });
+    await state.loadSessionSlots(sessionId);
     throw error;
   }
-  await state.loadSessionSlots(sessionId);
   const appliedTitle = sessionById(useAppStore.getState().sessions, sessionId)?.goal;
   state.undoable({
     title: 'Title and goal updated',

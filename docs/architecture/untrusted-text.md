@@ -41,8 +41,17 @@ sent): the outside texts with a source, and the part the person wrote (`store/ru
 - `readOwnGoal` is the goal for a decision. A session linked to a task before
   this record existed has no own goal, so the app asks once more.
 - `framedTextOf` splits a text for a prompt: the words the person typed first,
-  then each outside text in its frame. Lines and sentences are compared, so
-  words typed around a task stay the person's.
+  then each outside text in its frame. Whole lines and sentences are compared, so
+  words typed around a task stay the person's. A sentence that mixes both is never
+  cut: it stays in the prompt as typed, the outside words are framed too, and it
+  decides nothing. The known texts are matched before any frame is read, so a
+  frame head written in an issue hides nothing below it.
+- Saving the goal reads the person's part again (`rewriteOutsideGoal`): an ask
+  taken out stops counting, one written there counts, and a line an agent had
+  put in the goal stays nobody's.
+- One reader takes the whole goal: `mountTaskFolders` picks folders of the
+  workspace by name from the text of a task too, up to the folder gate, since the
+  issue is often what names the project.
 - The draft of a new session keeps its outside texts with the text, over a
   reload too, and drops them when the text is empty.
 - A message to the Lead stores `ownText` beside its text. The note typed under a
