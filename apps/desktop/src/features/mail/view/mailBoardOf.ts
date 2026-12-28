@@ -25,6 +25,7 @@ const LABELS = {
 } as const satisfies Record<MailPileName, string>;
 
 export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => {
+  const { senders } = view;
   const words = search.trim().toLowerCase();
   const isFound = ({ entry }: MatchParams): boolean =>
     words === '' ||
@@ -37,7 +38,7 @@ export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => 
         ? pile.rows
         : pile.rows.filter((row) => row.mails.some((mail) => mail.box === 'inbox'));
     const entries = rows
-      .flatMap((row) => mailPileEntriesOf({ row, now }))
+      .flatMap((row) => mailPileEntriesOf({ row, senders, now }))
       .filter((entry) => isFound({ entry }));
     const faces = pile.senders.flatMap(
       (sender) =>
@@ -56,9 +57,11 @@ export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => 
   };
   const piles = view.away.map((pile) => pileOf({ pile })).filter((pile) => pile.entries.length > 0);
   return {
-    you: view.you.map((row) => mailEntryOf({ row, now })).filter((entry) => isFound({ entry })),
+    you: view.you
+      .map((row) => mailEntryOf({ row, senders, now }))
+      .filter((entry) => isFound({ entry })),
     know: view.know
-      .map(({ row }) => mailEntryOf({ row, now }))
+      .map(({ row }) => mailEntryOf({ row, senders, now }))
       .filter((entry) => isFound({ entry })),
     warnings: view.warnings
       .map(({ row, imitation }) => mailEntryOf({ row, imitation, now }))

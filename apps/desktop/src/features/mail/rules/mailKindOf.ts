@@ -1,34 +1,49 @@
 import { hostEventOf } from './hostEventOf';
+import { isActionAsked } from './isActionAsked';
 import { isAutomaticMail } from './isAutomaticMail';
-import { isSecretMail } from './isSecretMail';
-import type { MailItem, MailKind } from './mailRuleTypes';
+import { isBulkMail } from './isBulkMail';
+import { isPersonMail } from './isPersonMail';
+import { mailLockOf } from './mailLockOf';
+import type { MailItem, MailKind, MailLock } from './mailRuleTypes';
 import { MAIL_WORDS } from './mailWords';
-import { ownTextOf } from './ownTextOf';
 
-type Params = { readonly mail: MailItem };
+type Params = {
+  readonly mail: MailItem;
+  readonly lock?: MailLock | null;
+  readonly isWrittenTo?: boolean;
+  readonly isAnswer?: boolean;
+};
 
-const MONEY = [MAIL_WORDS.invoice, MAIL_WORDS.receipt, MAIL_WORDS.unpaid];
+const BILL = /(?<!\p{L})(?:invoice|fattura|bolletta|rechnung|facture|factura)(?!\p{L})/iu;
 
-export const mailKindOf = ({ mail }: Params): MailKind => {
+export const mailKindOf = ({
+  mail,
+  lock = mailLockOf({ mail }),
+  isWrittenTo = false,
+  isAnswer = false,
+}: Params): MailKind => {
   const { subject } = mail;
-  const words = `${subject}\n${ownTextOf({ text: mail.text })}`;
-  const isAutomatic = isAutomaticMail({ mail });
   if (hostEventOf({ mail }) !== null) {
     return 'code';
   }
-  if (isSecretMail({ mail, isAutomatic })) {
+  if (lock === 'certain') {
     return 'private';
   }
   if (mail.invite !== null) {
     return 'meeting';
   }
-  if (!isAutomatic) {
+  if (!isAutomaticMail({ mail }) && isPersonMail({ mail, isWrittenTo, isAnswer })) {
     return 'person';
   }
-  if (MONEY.some((pattern) => pattern.test(subject))) {
+  if (BILL.test(subject) || MAIL_WORDS.receipt.test(subject) || MAIL_WORDS.unpaid.test(subject)) {
     return 'money';
   }
-  const hasUnsubscribe = mail.headers['list-unsubscribe'] !== undefined;
-  const isService = MAIL_WORDS.order.test(subject) || MAIL_WORDS.act.test(words);
-  return hasUnsubscribe && !isService ? 'news' : 'notice';
+  const isAsked = isActionAsked({ mail });
+  if (MAIL_WORDS.campaign.test(subject) && !isAsked) {
+    return 'news';
+  }
+  if (MAIL_WORDS.invoice.test(subject)) {
+    return 'money';
+  }
+  return isBulkMail({ mail }) && !isAsked && !MAIL_WORDS.order.test(subject) ? 'news' : 'notice';
 };

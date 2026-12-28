@@ -1,16 +1,17 @@
 import { mailEntryOf } from './mailEntryOf';
 import type { MailEntry } from './mailEntryTypes';
 import { mailUidKeyOf } from './mailUidKeyOf';
-import type { MailViewRow } from './mailViewTypes';
+import type { MailKnownSender, MailViewRow } from './mailViewTypes';
 
 type Params = {
   readonly row: MailViewRow;
+  readonly senders: ReadonlyMap<string, MailKnownSender>;
   readonly now: number;
 };
 
-export const mailPileEntriesOf = ({ row, now }: Params): ReadonlyArray<MailEntry> => {
+export const mailPileEntriesOf = ({ row, senders, now }: Params): ReadonlyArray<MailEntry> => {
   if (row.kind !== 'news') {
-    return [mailEntryOf({ row, now })];
+    return [mailEntryOf({ row, senders, now })];
   }
   return [...row.mails]
     .sort((left, right) => right.at - left.at)
@@ -18,6 +19,7 @@ export const mailPileEntriesOf = ({ row, now }: Params): ReadonlyArray<MailEntry
       mailEntryOf({
         row: { ...row, mails: [message], sender: message.from },
         key: `${row.hash}:${mailUidKeyOf({ message })}`,
+        senders,
         now,
       }),
     );

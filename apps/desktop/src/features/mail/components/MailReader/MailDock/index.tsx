@@ -65,7 +65,7 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
       </MailDockFrame>
     );
   }
-  if (row.kind === 'private') {
+  if (row.kind === 'private' || entry.isLocked) {
     return null;
   }
   if (dock.draft !== null) {

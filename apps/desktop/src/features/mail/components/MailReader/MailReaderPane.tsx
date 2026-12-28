@@ -14,6 +14,7 @@ import { MailClosedPanel } from './MailClosedPanel';
 import { MailDock } from './MailDock';
 import { MailFactCard } from './MailFactCard';
 import { MailFrom } from './MailFrom';
+import { MailLockLine } from './MailLockLine';
 import { MailProse } from './MailProse';
 import { MailReaderBar } from './MailReaderBar';
 import { MailSenderPanel } from './MailSenderPanel';
@@ -94,6 +95,7 @@ export const MailReaderPane = ({
                   : entry.subject}
               </h2>
             ) : null}
+            {entry.isLocked && !isClosed ? <MailLockLine /> : null}
             {fact === null || isClosed ? null : <MailFactCard fact={fact} />}
             {isClosed ? (
               <MailClosedPanel

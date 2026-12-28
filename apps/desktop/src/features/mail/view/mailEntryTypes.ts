@@ -24,6 +24,7 @@ export type MailEntry = {
   readonly action: string | null;
   readonly fact: MailFact | null;
   readonly imitation: MailImitation | null;
+  readonly isLocked: boolean;
 };
 
 export type MailGroupKey = 'you' | 'know' | 'warnings' | MailPileName;

@@ -12,12 +12,16 @@ use super::mime::transfer::decode_transfer;
 use super::mime::words::{decode_words, is_hidden_mark, tidy_line};
 use super::wire::{MailAttachment, MailBoxName, MailFrom, MailInvite, MailMessage};
 
-const HEADER_NAMES: [&str; 5] = [
+const HEADER_NAMES: [&str; 9] = [
     "list-id",
     "list-unsubscribe",
     "precedence",
     "auto-submitted",
     "x-github-reason",
+    "feedback-id",
+    "x-auto-response-suppress",
+    "x-campaign-id",
+    "x-campaignid",
 ];
 const HOST_PREFIX: &str = "x-gitlab-";
 const HOST_SECRET: &str = "x-gitlab-reply-key";

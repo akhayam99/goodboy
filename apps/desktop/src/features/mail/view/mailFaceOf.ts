@@ -1,19 +1,21 @@
-import { isAutomaticMail } from '../rules/isAutomaticMail';
+import { isCompanySender } from '../rules/isCompanySender';
 import { lastHostEventOf } from './lastHostEventOf';
 import type { MailFace } from './mailEntryTypes';
-import type { MailViewRow } from './mailViewTypes';
+import type { MailKnownSender, MailViewRow } from './mailViewTypes';
 
 type Params = {
   readonly row: MailViewRow;
+  readonly known: MailKnownSender | null;
   readonly isImitation: boolean;
 };
 
-export const mailFaceOf = ({ row, isImitation }: Params): MailFace => {
+export const mailFaceOf = ({ row, known, isImitation }: Params): MailFace => {
   const message = row.mails.filter((mail) => mail.box === 'inbox').at(-1) ?? null;
-  const name = row.sender.name === '' ? row.sender.address : row.sender.name;
+  const own = row.sender.name === '' ? row.sender.address : row.sender.name;
   if (isImitation) {
-    return { glyph: 'warning', name, message };
+    return { glyph: 'warning', name: own, message };
   }
+  const name = known === null || known.name === '' ? own : known.name;
   if (row.kind === 'private') {
     return { glyph: 'lock', name, message };
   }
@@ -24,6 +26,7 @@ export const mailFaceOf = ({ row, isImitation }: Params): MailFace => {
     const repo = lastHostEventOf({ mails: row.mails })?.repo ?? '';
     return { glyph: repo.startsWith('gitlab:') ? 'gitlab' : 'github', name, message };
   }
-  const isPerson = row.kind === 'person' && message !== null && !isAutomaticMail({ mail: message });
+  const isPerson =
+    known?.isPerson ?? (row.kind === 'person' && !isCompanySender({ from: row.sender }));
   return { glyph: isPerson || message === null ? 'person' : 'company', name, message };
 };

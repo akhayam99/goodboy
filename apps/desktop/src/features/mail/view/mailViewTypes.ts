@@ -10,6 +10,11 @@ export type MailSender = {
   readonly address: string;
 };
 
+export type MailKnownSender = {
+  readonly name: string;
+  readonly isPerson: boolean;
+};
+
 export type MailFact = {
   readonly big: string;
   readonly small: string;
@@ -42,7 +47,7 @@ export type MailBrand = {
 
 export type MailViewRow = Pick<
   MailRow,
-  'key' | 'turn' | 'work' | 'reason' | 'sessionId' | 'isFirstContact'
+  'key' | 'turn' | 'work' | 'reason' | 'sessionId' | 'isFirstContact' | 'lockedIds'
 > & {
   readonly kind: MailKind;
   readonly hash: string;
@@ -77,6 +82,7 @@ export type MailView = {
   readonly warnings: ReadonlyArray<MailWarning>;
   readonly done: ReadonlyArray<MailViewRow>;
   readonly later: ReadonlyArray<MailViewRow>;
+  readonly senders: ReadonlyMap<string, MailKnownSender>;
   readonly hidden: {
     readonly mails: ReadonlyArray<MailMessage>;
     readonly piles: ReadonlyArray<MailPile>;
