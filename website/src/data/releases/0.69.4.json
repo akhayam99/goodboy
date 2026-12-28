@@ -1,7 +1,7 @@
 {
   "version": "0.69.4",
   "date": "2026-12-28",
-  "summary": "This release lets Fido speak in a call when you turn it on, and tells you what to do when a site asks for a passkey this Mac doesn't hold.",
+  "summary": "This release connects a mailbox step by step, lets Fido speak in a call when you turn it on, and helps when a site asks for a passkey this Mac doesn't hold.",
   "new": [],
   "groups": [
     {
