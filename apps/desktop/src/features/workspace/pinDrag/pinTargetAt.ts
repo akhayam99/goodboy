@@ -1,20 +1,30 @@
-import type { PaneRect } from '@goodboy/ui';
+import type { PinDragView } from './pinDragStore';
 import type { PinDropTarget } from './pinDropTarget';
+import type { PinGeometry } from './pinGeometryOf';
+import { pinTargetsOf } from './pinTargetsOf';
 
 type Params = {
-  readonly targets: ReadonlyArray<PinDropTarget>;
-  readonly x: number;
-  readonly y: number;
+  readonly view: Pick<PinDragView, 'title' | 'isPinned' | 'homeBeforeId'>;
+  readonly geometry: PinGeometry;
+  readonly middle: number;
 };
 
-type InsideParams = {
-  readonly rect: PaneRect;
-  readonly x: number;
-  readonly y: number;
+export type PinTargetAt = {
+  readonly hover: PinDropTarget | null;
+  readonly isOffPlace: boolean;
 };
 
-const containsPoint = ({ rect, x, y }: InsideParams): boolean =>
-  x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
-
-export const pinTargetAt = ({ targets, x, y }: Params): PinDropTarget | null =>
-  targets.find((target) => containsPoint({ rect: target.hit, x, y })) ?? null;
+export const pinTargetAt = ({ view, geometry, middle }: Params): PinTargetAt => {
+  const { otherIds, pinnedTop, pinnedBottom, listTop, pitch, rowHeight, sessionsBottom } = geometry;
+  if (middle < pinnedTop || middle > sessionsBottom) {
+    return { hover: null, isOffPlace: true };
+  }
+  const targets = pinTargetsOf({ ...view, otherIds });
+  if (middle > pinnedBottom) {
+    return { hover: targets.find(({ kind }) => kind === 'unpin') ?? null, isOffPlace: false };
+  }
+  const step = Math.round((middle - rowHeight / 2 - listTop) / pitch);
+  const beforeId = otherIds[Math.max(0, Math.min(otherIds.length, step))] ?? null;
+  const place = targets.find((target) => target.kind === 'place' && target.beforeId === beforeId);
+  return { hover: place ?? null, isOffPlace: false };
+};

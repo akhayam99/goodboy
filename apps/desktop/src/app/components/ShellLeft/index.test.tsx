@@ -290,8 +290,8 @@ describe('the sidebar', () => {
     expect(actions.openHome).not.toHaveBeenCalled();
   });
 
-  it('counts the projects to pull on the Workspace row, never on the name', () => {
-    mount({});
+  it('keeps the count of projects to pull on a button of its own beside the Workspace row', () => {
+    const actions = mount({});
     const project = aProject({ workspaceId: harborline.id, name: 'payments-api', kind: 'repo' });
     act(() => {
       useAppStore.setState({
@@ -311,17 +311,17 @@ describe('the sidebar', () => {
       });
     });
 
-    const row = within(rail()).getByRole('button', {
-      name: `Workspace, 1 repository behind: ${project.name}`,
-    });
-    expect(tooltipTextOf({ element: row })).toMatch(
-      new RegExp(`^1 repository behind: ${project.name}\\. Workspace\\. `),
-    );
-    useAppStore.getState().navigate({
-      studio: { kind: 'workspace', tab: 'overview', section: null },
-    });
+    const row = within(rail()).getByRole('button', { name: 'Workspace' });
+    const badge = within(rail()).getByRole('button', { name: '1 repository behind' });
+    expect(row.contains(badge)).toBe(false);
+    expect(tooltipTextOf({ element: badge })).toBe(`1 repository behind: ${project.name}`);
+    expect(itemIds().indexOf('repo-pull')).toBe(itemIds().indexOf('workspacePage') + 1);
     fireEvent.click(row);
-    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'workspace', tab: 'projects' });
+    expect(actions.openWorkspacePage).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog', { name: 'Projects to pull' })).toBeNull();
+    fireEvent.click(badge);
+    expect(actions.openWorkspacePage).toHaveBeenCalledOnce();
+    screen.getByRole('dialog', { name: 'Projects to pull' });
     within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
   });
 

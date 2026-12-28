@@ -19,6 +19,10 @@
       "types": "./src/dropMarks.ts",
       "default": "./src/dropMarks.ts"
     },
+    "./row-drag": {
+      "types": "./src/rowDrag.ts",
+      "default": "./src/rowDrag.ts"
+    },
     "./dock-frame": {
       "types": "./src/dockFrame.ts",
       "default": "./src/dockFrame.ts"

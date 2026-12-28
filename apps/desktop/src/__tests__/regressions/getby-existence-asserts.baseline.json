@@ -170,7 +170,7 @@
   "apps/desktop/src/features/permissions/components/PermissionModePicker/index.test.tsx": 9,
   "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.test.tsx": 6,
   "apps/desktop/src/features/permissions/components/PermissionsSettings/index.test.tsx": 6,
-  "apps/desktop/src/features/plans/components/PlanParts/PlanPartDrawer.test.tsx": 7,
+  "apps/desktop/src/features/plans/components/PlanParts/PlanPartDrawer.test.tsx": 6,
   "apps/desktop/src/features/providers/components/ProviderIcon.test.tsx": 2,
   "apps/desktop/src/features/providers/components/ProviderStudio/CliUpdateNotice/index.test.tsx": 11,
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/SavedModelsNotice.test.tsx": 2,

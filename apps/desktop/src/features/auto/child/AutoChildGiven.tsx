@@ -28,7 +28,7 @@ export const AutoChildGiven = ({ items }: Props) => {
         size="xs"
         aria-expanded={isOpen}
         data-auto-child-given=""
-        className="px-0"
+        isFlush
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
       >
         <FileText size={ICON_SIZE.control} aria-hidden />

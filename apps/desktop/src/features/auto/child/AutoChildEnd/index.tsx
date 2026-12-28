@@ -139,7 +139,7 @@ export const AutoChildEnd = ({
           <Button
             variant="quiet"
             size="xs"
-            className="px-0"
+            isFlush
             onClick={() => navigate({ to: { at: 'agent', sessionId, agentId: leadAgentId } })}
           >
             Back to the Lead

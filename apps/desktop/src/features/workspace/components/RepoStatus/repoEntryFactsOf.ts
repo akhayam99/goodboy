@@ -1,8 +1,11 @@
 import type { BaseDivergence, Project } from '@goodboy/types';
+import type { RepoPull } from '../../../../store/slices/repo-divergence/state';
+import { isRepoBehind } from './isRepoBehind';
 
 type Entry = {
   readonly project: Pick<Project, 'name'>;
   readonly report: BaseDivergence | undefined;
+  readonly pull: RepoPull | undefined;
 };
 
 type Params = {
@@ -18,9 +21,7 @@ export type RepoEntryFacts = {
 const NAMED_MAX = 3;
 
 export const repoEntryFactsOf = ({ entries }: Params): RepoEntryFacts => {
-  const behind = entries.filter(
-    ({ report }) => report?.state === 'behind' || report?.state === 'diverged',
-  );
+  const behind = entries.filter(isRepoBehind);
   const behindCount = behind.length;
   const name = behindCount === 1 ? '1 repository behind' : `${behindCount} repositories behind`;
   const named = behind

@@ -12,9 +12,9 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BaseDivergence, Project, WorkspaceId } from '@goodboy/types';
+import type { BaseDivergence, MountId, Project, WorkspaceId } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
-import { aProject } from '@goodboy/types/testing';
+import { aProject, aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -326,5 +326,166 @@ describe('pulling the base branch from the repositories entry', () => {
     await vi.waitFor(() =>
       expect(useAppStore.getState().repoDivergence[PAYMENTS.id]).toEqual(dirty),
     );
+  });
+});
+
+describe('each pull on its own', () => {
+  it('settles a fast repo while a slow one still pulls', async () => {
+    seed([PAYMENTS, LEDGER]);
+    useAppStore.setState({
+      repoDivergence: {
+        [PAYMENTS.id]: reportOf({ state: 'behind', behind: 3 }),
+        [LEDGER.id]: reportOf({ state: 'behind', behind: 1 }),
+      },
+    });
+    let finishSlow: () => void = () => undefined;
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      checkout_update_base: ({ checkoutPath }: { readonly checkoutPath: string }) => {
+        const result = { base: 'main', checkoutBranch: 'main', commitsPulled: 1 };
+        return checkoutPath === PAYMENTS.rootPath
+          ? result
+          : new Promise((done) => {
+              finishSlow = () => done(result);
+            });
+      },
+      repo_base_divergence: reportOf({ state: 'up-to-date' }),
+    });
+
+    const pulling = useAppStore
+      .getState()
+      .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id, LEDGER.id] });
+
+    await vi.waitFor(() => expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined());
+    expect(useAppStore.getState().repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
+    expect(useAppStore.getState().repoPull[LEDGER.id]).toEqual({ kind: 'pulling', behind: 1 });
+    finishSlow();
+    expect(await pulling).toHaveLength(2);
+  });
+
+  it('drops an offline refusal once a later check reaches origin, and keeps one about files', async () => {
+    seed([PAYMENTS, LEDGER]);
+    useAppStore.setState({
+      repoPull: {
+        [PAYMENTS.id]: {
+          kind: 'refused',
+          behind: 3,
+          reason: 'offline',
+          gitWords: null,
+          isPassing: true,
+        },
+        [LEDGER.id]: {
+          kind: 'refused',
+          behind: 1,
+          reason: 'files',
+          gitWords: null,
+          isPassing: false,
+        },
+      },
+    });
+    const check = () =>
+      useAppStore.getState().checkRepoDivergence({ workspaceId: WORKSPACE, maxAgeMs: 0 });
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      repo_base_divergence: reportOf({ state: 'fetch-failed', message: 'offline' }),
+    });
+    await check();
+    expect(Object.keys(useAppStore.getState().repoPull)).toHaveLength(2);
+
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      repo_base_divergence: reportOf({ state: 'behind', behind: 3 }),
+    });
+    await check();
+    expect(Object.keys(useAppStore.getState().repoPull)).toEqual([LEDGER.id]);
+  });
+
+  it('leaves a checkout alone while an agent works in it, and pulls the others', async () => {
+    seed([PAYMENTS, LEDGER]);
+    const session = aSession({ workspaceId: WORKSPACE });
+    const agent = anAgent({ sessionId: session.id, name: 'Fixer', status: 'running' });
+    useAppStore.setState({
+      repoDivergence: { [PAYMENTS.id]: reportOf({ state: 'behind', behind: 3 }) },
+      sessionProjectMounts: {
+        [session.id]: [
+          {
+            mountId: brandId<MountId>({ value: 'mount-payments' }),
+            sessionId: session.id,
+            projectId: PAYMENTS.id,
+            mountName: 'payments-api',
+            worktreePath: PAYMENTS.rootPath,
+            lastWorktreePath: null,
+            repoRoot: PAYMENTS.rootPath,
+            branch: 'main',
+            baseBranch: 'main',
+            parallelIndex: 0,
+            isAttached: true,
+            diskState: 'present',
+            revision: 1,
+          },
+        ],
+      },
+      sessionPhaseRuns: { [session.id]: [agent] },
+    });
+    stubStoryInvoke({
+      ...GIT_STUBS,
+      checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 1 },
+      repo_base_divergence: reportOf({ state: 'behind', behind: 3 }),
+    });
+
+    const outcomes = await useAppStore
+      .getState()
+      .pullRepoBases({ workspaceId: WORKSPACE, projectIds: [PAYMENTS.id, LEDGER.id] });
+
+    expect(outcomes).toEqual([
+      expect.objectContaining({
+        kind: 'skipped',
+        reason: 'Fixer works in this folder. Stop it or wait.',
+      }),
+      expect.objectContaining({ kind: 'updated', name: 'ledger-core' }),
+    ]);
+  });
+});
+
+describe('a pull of another window', () => {
+  it('says Pulling here too, then reads the settled report without a new fetch', async () => {
+    seed([PAYMENTS]);
+    stubStoryInvoke({ ...GIT_STUBS, repo_base_divergence: reportOf({ state: 'up-to-date' }) });
+    const { followRepoPull } = useAppStore.getState();
+
+    await followRepoPull({ projectId: PAYMENTS.id, pull: { kind: 'pulling', behind: 3 } });
+    expect(useAppStore.getState().repoPull[PAYMENTS.id]?.kind).toBe('pulling');
+    expect(divergenceCalls()).toHaveLength(0);
+
+    await followRepoPull({ projectId: PAYMENTS.id, pull: null });
+    expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
+    expect(useAppStore.getState().repoDivergence[PAYMENTS.id]?.state).toBe('up-to-date');
+    expect(divergenceCalls().at(-1)?.maxAgeMs).toBeGreaterThan(0);
+  });
+
+  it('lets go of the mark when the other window never answers', async () => {
+    vi.useFakeTimers();
+    try {
+      seed([PAYMENTS]);
+      stubStoryInvoke({
+        ...GIT_STUBS,
+        repo_base_divergence: reportOf({ state: 'behind', behind: 3 }),
+      });
+      await useAppStore
+        .getState()
+        .followRepoPull({ projectId: PAYMENTS.id, pull: { kind: 'pulling', behind: 3 } });
+      await vi.advanceTimersByTimeAsync(5 * 60_000 + 10);
+      expect(useAppStore.getState().repoPull[PAYMENTS.id]).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ignores a project this window does not hold', async () => {
+    seed([PAYMENTS]);
+    await useAppStore
+      .getState()
+      .followRepoPull({ projectId: LEDGER.id, pull: { kind: 'pulling', behind: 1 } });
+    expect(useAppStore.getState().repoPull).toEqual({});
   });
 });

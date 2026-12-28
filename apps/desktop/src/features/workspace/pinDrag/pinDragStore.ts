@@ -1,3 +1,4 @@
+import type { RowLiftSource } from '@goodboy/ui/row-drag';
 import type { SessionId } from '@goodboy/types';
 import type { PinDropTarget } from './pinDropTarget';
 
@@ -5,11 +6,12 @@ export type PinDragView = {
   readonly sessionId: SessionId;
   readonly title: string;
   readonly isPinned: boolean;
+  readonly homeBeforeId: SessionId | null;
   readonly isKeyboard: boolean;
   readonly isInSidebar: boolean;
-  readonly x: number;
-  readonly y: number;
-  readonly targets: ReadonlyArray<PinDropTarget>;
+  readonly isOffPlace: boolean;
+  readonly isSettling: boolean;
+  readonly lift: RowLiftSource | null;
   readonly hover: PinDropTarget | null;
 };
 

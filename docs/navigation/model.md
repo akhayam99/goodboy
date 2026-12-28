@@ -95,9 +95,9 @@ A thing that must exist in state A and can exist in state B lives where it must,
 B gets no second copy.
 
 - Workspace identity is the name at the top of the places rail. Repository state is
-  not part of it: a quiet count sits on the **Workspace** row while a base branch is
-  behind or diverged on origin, and each project says it on its own row of the
-  Projects tab. The count comes from `repoEntryFactsOf`, each row's facts from
+  not part of it: a quiet count sits beside the **Workspace** row while a base branch is
+  behind or diverged on origin, and opens the list to pull from. Each project says it
+  on its own row of the Projects tab too. The count comes from `repoEntryFactsOf`, each row's facts from
   `repoRowFactsOf`; the background check is `useRepoDivergenceCheck` over
   `checkRepoDivergence`, mounted by `FolderGitWatch`.
 - Neither the column nor a studio header repeats the workspace name. A studio

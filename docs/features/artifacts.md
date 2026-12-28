@@ -72,7 +72,9 @@ An agent that is still writing takes the comments in its queue, as a chat messag
 
 ### Report as a document
 
-Read a report as one document. The page head names it once, with who wrote it and when. The document starts with its kind and date. The **Outline** on the left jumps to each section, and **Edit** changes the text in place.
+Read a report as one document. The page head names it once, with who wrote it and when. The document starts with one line: its kind, date, version and who wrote it. A long report has an **Outline** on the left, or a **Contents** button when the panel is narrow. **Edit** changes the text in place.
+
+In a table, a path shows its last folders and its file name. Hover it to read the whole path, and a copy takes the whole path too. A table too wide for its place scrolls while its first column stays, and in a narrow panel each row becomes a small block. A long list of files folds under **Show 5 more**.
 
 **Write again** sits in the page head, beside the other actions, and opens a hint field with the chips **Shorter**, **More numbers** and **For a non developer**. The same agent writes the report again in place, from the stored report and your hint, so it works after the session was closed. While it writes, the report stays readable and **Stop** keeps it. **Undo** brings back the version before, until the next one or until you leave the page.
 

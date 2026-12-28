@@ -90,7 +90,7 @@ describe('PlanPartWaves', () => {
     expect(blocks).toHaveLength(3);
     const home = blocks.find((block) => block.getAttribute('data-plan-part-block') === '2')!;
     within(home).getByText('apps/web/src/home');
-    within(home).getByText('+1 more');
+    within(home).getByRole('button', { name: 'Show 2 more' });
     const routes = blocks.find((block) => block.getAttribute('data-plan-part-block') === '1')!;
     within(routes).getByText('next.config.ts');
   });

@@ -70,7 +70,9 @@ describe('PlanPartDrawer', () => {
     expect(screen.getByRole('heading', { name: 'Part 2 of 2' })).toBeDefined();
     expect(screen.getByText('Walk settled batches oldest first.')).toBeDefined();
     expect(screen.getByText('see totals match for 4469 to 4471')).toBeDefined();
-    expect(screen.getByText('ledger-core/src/settlement/backfill.ts')).toBeDefined();
+    expect(screen.getByRole('group', { name: 'Files' }).textContent).toBe(
+      'ledger-core/src/settlement/backfill.ts',
+    );
     expect(screen.getByText('A contained change in one module')).toBeDefined();
   });
 

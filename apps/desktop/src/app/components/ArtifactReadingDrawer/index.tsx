@@ -37,7 +37,7 @@ export const ArtifactReadingDrawer = ({ sessionId, artifactId, onClose }: Props)
       title={artifact.title}
       icon={CONCEPT_ICONS.artifacts}
       iconClassName="text-muted-foreground"
-      count={`v${artifact.revision}`}
+      count={artifact.kind === 'report' ? undefined : `v${artifact.revision}`}
       action={
         artifact.kind === 'report' ? <span ref={setHeadSlot} className="flex min-w-0" /> : undefined
       }

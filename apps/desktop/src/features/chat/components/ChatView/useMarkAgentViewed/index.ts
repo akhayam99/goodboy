@@ -1,31 +1,32 @@
-import { useEffect } from 'react';
-import type { AgentId, IsoDateTime, Session } from '@goodboy/types';
+import { useEffect, useMemo } from 'react';
+import type { Agent, AgentId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+import { agentHasUnread } from '../../../../../store/slices/agents/agentHasUnread';
+import { descendantAgentsOf } from '../../../../session/descendantAgentsOf';
 
 type Params = {
   readonly sessionId: Session['id'];
   readonly agentId: AgentId | null;
+  readonly agents: ReadonlyArray<Agent>;
   readonly isActive: boolean;
-  readonly lastFinishedAt: IsoDateTime | null;
-  readonly lastViewedAt: IsoDateTime | null;
 };
 
-export const useMarkAgentViewed = ({
-  sessionId,
-  agentId,
-  isActive,
-  lastFinishedAt,
-  lastViewedAt,
-}: Params): void => {
-  const markAgentViewed = useAppStore((s) => s.markAgentViewed);
+export const useMarkAgentViewed = ({ sessionId, agentId, agents, isActive }: Params): void => {
+  const markAgentSeen = useAppStore((state) => state.markAgentSeen);
+  const hasUnread = useMemo(
+    () =>
+      isActive &&
+      agentId !== null &&
+      [
+        ...agents.filter((agent) => agent.id === agentId),
+        ...descendantAgentsOf({ agents, rootId: agentId }),
+      ].some((agent) => agentHasUnread(agent, false)),
+    [agentId, agents, isActive],
+  );
 
   useEffect(() => {
-    if (!isActive || agentId === null || lastFinishedAt === null) {
-      return;
+    if (hasUnread && agentId !== null) {
+      void markAgentSeen(sessionId, agentId);
     }
-    if (lastViewedAt !== null && lastViewedAt >= lastFinishedAt) {
-      return;
-    }
-    void markAgentViewed(sessionId, agentId);
-  }, [isActive, agentId, lastFinishedAt, lastViewedAt, markAgentViewed, sessionId]);
+  }, [agentId, hasUnread, markAgentSeen, sessionId]);
 };

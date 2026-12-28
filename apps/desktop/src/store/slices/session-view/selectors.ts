@@ -8,7 +8,7 @@ import type {
   SessionViewPrefs,
   WorkspaceId,
 } from '@goodboy/types';
-import { attentionWordsOf } from '../../../features/session/session-stage';
+import { ATTENTION_REASON_META, attentionWordsOf } from '../../../features/session/session-stage';
 import { useAppStore } from '../../store';
 import type { SessionGithubState } from '../../types';
 import { useProjectFilteredSessions } from '../sessionFilters/selectors';
@@ -210,7 +210,11 @@ type WordsParams = {
 const reasonWordsOf = ({ items, isCounted, counted }: WordsParams): ReadonlyArray<string> => {
   const words = items.flatMap(({ id, info }) =>
     info.stage === 'attention' && info.attention !== null && counted.has(id) === isCounted
-      ? [attentionWordsOf({ reason: info.attention, counts: info })]
+      ? [
+          info.attention === 'unread-reply'
+            ? ATTENTION_REASON_META['unread-reply'].words
+            : attentionWordsOf({ reason: info.attention, counts: info }),
+        ]
       : [],
   );
   return [...new Set(words.filter((word) => word.trim() !== ''))];
@@ -269,15 +273,16 @@ export const useSessionOrder = ({ workspaceId, sessions }: AttentionParams): Ses
 };
 
 type OpenSessionsParams = AttentionParams & {
+  readonly pinnedIds: ReadonlyArray<SessionId>;
   readonly shownId: SessionId | null;
 };
 
 export const useOpenSessions = ({
   workspaceId,
   sessions,
+  pinnedIds,
   shownId,
 }: OpenSessionsParams): OpenSessionLists => {
-  const pinnedIds = usePinnedSessionIds({ workspaceId });
   const { stages } = useStageSources({ workspaceId, sessions, isFilterIgnored: true });
   const lastTurnBySession = useLastTurnBySession(sessions);
   return useMemo(

@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.69.5
+
+This release says what a session needs and takes you there, lets you pull projects from the sidebar, and makes reports and plans easier to read.
+
+### Improved
+
+#### The state of a session says what it is about
+<!-- gb area=sessions pr=0 -->
+
+Under the title you read **New reply from Scribe**, **1 question for you** or **Checks failed**. Point at it to see more, such as who wrote, when and the first lines. Press it to go to the reply, the question or the checks of that branch.
+
+#### Pull projects from the sidebar
+<!-- gb area=sessions pr=0 -->
+
+Click the count beside **Workspace** to see the projects that are behind, each with **Pull**, and **Pull all** for two or more. Each project finishes on its own, and one that fails says why in its row. You can close the list while a pull runs. A project waits while an agent works in its folder on the base branch.
+
+#### Reports and plans that are easier to read
+<!-- gb area=artifacts pr=0 -->
+
+A file name stays whole, and a path in a table shows its last folders. Hover it to read all of it. A wide table scrolls with its first column in place, or turns each row into a block in a narrow panel. Long lists of files fold. A report starts with one line of facts, and agents are asked to put the answer first.
+
+### Fixed
+
+- Fixed the blue bar that covered names while you drag a session in the sidebar. The row now follows the pointer and the others make room for it. <!-- gb area=sessions pr=0 -->
+- Fixed the state of a session opening the last agent you added instead of the one that replied last. <!-- gb area=sessions pr=0 -->
+- Fixed a reply staying unread when an agent finished while the page of the agent that started it was open. <!-- gb area=sessions pr=0 -->
+- Fixed failed checks opening the wrong branch in a session with several. <!-- gb area=review pr=0 -->
+- Fixed the agents button of a request touching the edges of its hover shape. It shows the faces of its agents, open or closed. <!-- gb area=agents pr=0 -->
+- Fixed **Pulling** staying on every project until the slowest one ended. <!-- gb area=sessions pr=0 -->
+- Fixed a saved report losing width to extra margins when you print it. <!-- gb area=artifacts pr=0 -->
+
 ## Goodboy v0.69.4
 
 This release connects a mailbox step by step, lets Fido speak in a call when you turn it on, and helps when a site asks for a passkey this Mac doesn't hold.

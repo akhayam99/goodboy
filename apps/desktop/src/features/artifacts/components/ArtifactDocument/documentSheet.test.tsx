@@ -171,10 +171,13 @@ describe('artifactDocument.css', () => {
     expect(container.textContent?.split(report.title)).toHaveLength(2);
   });
 
-  it('shows the kind and the date in the eyebrow, never a workspace slug or an id', () => {
-    const eyebrow = renderSheet().querySelector('.print-eyebrow')?.textContent ?? '';
+  it('says kind, date, version and author on one line, never a workspace slug or an id', () => {
+    const { container } = render(
+      <ArtifactDocument artifact={report} medium="screen" author="Implementer" />,
+    );
+    const eyebrow = container.querySelector('.print-eyebrow')?.textContent ?? '';
 
-    expect(eyebrow).toContain('Session summary');
+    expect(eyebrow).toBe('Session summary · Sep 15, 2026 · v2 · Implementer');
     expect(eyebrow).not.toMatch(/[A-Za-z0-9]+-[0-9A-F]{8}/i);
     expect(eyebrow).not.toContain('harborline');
   });
@@ -192,8 +195,12 @@ describe('artifactDocument.css', () => {
     ).toBe('gb-section');
   });
 
-  it('repeats the table header and bands rows instead of drawing horizontal rules', () => {
-    const container = renderSheet();
+  it('repeats the table header and bands rows in the file, and leaves the screen table alone', () => {
+    const { container } = render(
+      <div className="print-sheet" data-medium="file">
+        <ArtifactDocument artifact={report} medium="file" />
+      </div>,
+    );
     const head = container.querySelector('.print-body thead') as Element;
     const rows = Array.from(container.querySelectorAll('.print-body tbody tr'));
     const cell = container.querySelector('.print-body tbody td') as Element;
@@ -201,11 +208,15 @@ describe('artifactDocument.css', () => {
     expect(head.tagName).toBe('THEAD');
     expect(SHEET_CSS).toMatch(/\.print-body thead \{[^}]*display: table-header-group;/);
     expect(rows).toHaveLength(2);
-    const banded = '.print-sheet .print-body tbody tr:nth-child(even)';
+    const banded = ".print-sheet[data-medium='file'] .print-body tbody tr:nth-child(even)";
     expect(rows[1]?.matches(banded)).toBe(true);
     expect(rows[0]?.matches(banded)).toBe(false);
     expect(declared({ selector: banded, property: 'background' })).toBe('var(--print-wash)');
     expect(getComputedStyle(cell).borderBottomWidth).toBe('0px');
+    cleanup();
+    expect(
+      renderSheet().querySelector('.print-body tbody tr:nth-child(even)')?.matches(banded),
+    ).toBe(false);
   });
 
   it('draws no footer title, the printed margin carries only the page counter', () => {
@@ -248,13 +259,25 @@ describe('artifactDocument.css', () => {
   });
 
   it('scales screen and file the same, and shrinks for paper under one set of tokens', () => {
-    expect(SHEET_CSS).toMatch(/--print-title-size: 32px;/);
+    expect(SHEET_CSS).toMatch(/--print-title-size: 28px;/);
     expect(SHEET_CSS).toMatch(/--print-body-size: 15px;/);
-    expect(SHEET_CSS).toMatch(/--print-lead-size: 18px;/);
-    expect(SHEET_CSS).toMatch(/--print-metric-size: 26px;/);
+    expect(SHEET_CSS).toMatch(/--print-lead-size: 15px;/);
+    expect(SHEET_CSS).toMatch(/--print-metric-size: 18px;/);
     expect(SHEET_CSS).toMatch(/@media print \{\s*\.print-sheet \{[^}]*--print-title-size: 22pt;/);
     expect(SHEET_CSS).toMatch(/--print-body-size: 10pt;/);
     expect(SHEET_CSS).toMatch(/font-variant-numeric: tabular-nums;/);
+  });
+
+  it('drops the padding of the saved file on paper', () => {
+    const file = childNamed(printBlock(), ".print-sheet[data-medium='file']");
+
+    expect(file.declarations.padding).toBe('0');
+    expect(file.declarations['max-width']).toBe('none');
+  });
+
+  it('writes no label in capitals and spaces no letters apart', () => {
+    expect(SHEET_CSS).not.toContain('uppercase');
+    expect(SHEET_CSS).not.toMatch(/letter-spacing: 0\.\d+em/);
   });
 
   it('takes every colour from a token, so the sheet follows the theme', () => {

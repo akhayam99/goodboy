@@ -59,7 +59,6 @@
   "apps/desktop/src/store/slices/agents/deleteAgent.ts": 2,
   "apps/desktop/src/store/slices/agents/forceCloseResolver.ts": 3,
   "apps/desktop/src/store/slices/agents/markAgentSeen.ts": 1,
-  "apps/desktop/src/store/slices/agents/markAgentViewed.ts": 1,
   "apps/desktop/src/store/slices/agents/releaseAgentFiles.ts": 1,
   "apps/desktop/src/store/slices/agents/selectAgent.ts": 1,
   "apps/desktop/src/store/slices/agents/stopAgentForDelete.ts": 1,

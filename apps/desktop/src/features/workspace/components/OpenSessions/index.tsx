@@ -2,8 +2,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { EmptyLine, SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore, useCurrentSession, useOpenSessions, useSessions } from '../../../../store';
+import { usePinDragView } from '../../hooks/usePinDragView';
 import { useRowWindow } from '../../hooks/useRowWindow';
+import { pinPreviewOf } from '../../pinDrag/pinPreviewOf';
 import { PinnedSessionRow } from '../PinnedSessions/PinnedSessionRow';
+import { usePinnedSessionIds } from '../../../../store/slices/session-pins/selectors';
 import { FINISHED_ROW_ID } from './finishedRowId';
 import { FinishedRow } from './FinishedRow';
 
@@ -20,8 +23,15 @@ export const OpenSessions = ({ workspaceId, isInSession }: Props) => {
   const sessions = useSessions();
   const current = useCurrentSession();
   const isLoaded = useAppStore((state) => state.boardReady && state.switchingToWorkspaceId == null);
+  const storedIds = usePinnedSessionIds({ workspaceId });
+  const drag = usePinDragView();
+  const pinnedIds = useMemo(
+    () => pinPreviewOf({ pinnedIds: storedIds, view: drag }),
+    [storedIds, drag],
+  );
   const { open, finished } = useOpenSessions({
     workspaceId,
+    pinnedIds,
     sessions,
     shownId: isInSession ? (current?.id ?? null) : null,
   });

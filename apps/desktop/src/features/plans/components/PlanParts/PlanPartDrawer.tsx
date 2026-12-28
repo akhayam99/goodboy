@@ -1,4 +1,4 @@
-import { DrawerFrame, Markdown, SectionHeader, TruncatedText } from '@goodboy/ui';
+import { DrawerFrame, Markdown, PathList, SectionHeader } from '@goodboy/ui';
 import type { Agent, ArtifactId, SessionId } from '@goodboy/types';
 import {
   EMPTY_ARRAY,
@@ -86,13 +86,7 @@ export const PlanPartDrawer = ({ sessionId, planId, index, onClose }: Props) => 
         {row.touches.length === 0 ? null : (
           <section aria-label="Touches" className="flex min-w-0 flex-col gap-2">
             <SectionHeader label="Touches" />
-            <ul className="flex min-w-0 flex-col gap-0.5 text-code text-muted-foreground">
-              {row.touches.map((path) => (
-                <TruncatedText as="li" key={path} className="truncate">
-                  {path}
-                </TruncatedText>
-              ))}
-            </ul>
+            <PathList paths={row.touches} label="Files" />
           </section>
         )}
         <section aria-label="Routing" className="flex min-w-0 flex-col gap-2">

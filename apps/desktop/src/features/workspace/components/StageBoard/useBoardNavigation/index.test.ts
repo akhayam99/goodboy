@@ -68,6 +68,12 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+const seedSession = (): void => {
+  act(() => {
+    useAppStore.setState({ currentWorkspaceId: session.workspaceId, sessions: [session] });
+  });
+};
+
 describe('useBoardNavigation', () => {
   it('selectCard opens the overview of the card as one history voice', () => {
     const before = stackDepth();
@@ -78,6 +84,7 @@ describe('useBoardNavigation', () => {
   });
 
   it('openUnreadReply opens the agent with the reply, not the first agent, then reveals chat', () => {
+    seedSession();
     const planner = anAgent({
       sessionId: SESSION_ID,
       name: 'Planner',
@@ -104,6 +111,7 @@ describe('useBoardNavigation', () => {
   });
 
   it('openUnreadReply takes the latest agent when several replied', () => {
+    seedSession();
     const first = anAgent({
       sessionId: SESSION_ID,
       ordinal: 1,
@@ -123,6 +131,7 @@ describe('useBoardNavigation', () => {
   });
 
   it('openUnreadReply with nothing unread opens the overview and still reveals chat', () => {
+    seedSession();
     act(() => {
       useAppStore.setState({
         sessionPhaseRuns: {
@@ -151,6 +160,7 @@ describe('useBoardNavigation', () => {
   });
 
   it('openQuestions takes the first answerable question to the Overview tile', () => {
+    seedSession();
     const question: OpenQuestion = {
       id: brandId<OpenQuestionId>({ value: 'question-1' }),
       sessionId: SESSION_ID,

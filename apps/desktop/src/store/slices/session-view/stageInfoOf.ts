@@ -16,7 +16,7 @@ import { settleFactsOf } from './settle/settleFactsOf';
 import { branchFactsOf, type BranchFacts } from './branchFactsOf';
 import { deriveSessionStage } from './deriveSessionStage';
 import { isPrReviewSession } from './isPrReviewSession';
-import { sessionHasUnread } from './sessionHasUnread';
+import { sessionUnreadOf } from './sessionUnreadOf';
 import { settledOutcomeOf } from './settledOutcomeOf';
 
 export type StageInfoState = Pick<
@@ -91,6 +91,7 @@ export const stageInfoOf = (
   branch?: BranchFacts,
 ): SessionStageInfo => {
   const sessionId = session.id as SessionId;
+  const unread = sessionUnreadOf({ state, sessionId });
   const isBranchless = isBranchlessSession({
     branch: state.sessionBranches[sessionId],
   });
@@ -136,7 +137,7 @@ export const stageInfoOf = (
     ...(staged === null ? {} : { requests: staged.requests }),
     prFetchState: requestFetch.state,
     requestHost: requestFetch.host,
-    hasUnread: sessionHasUnread({ state, sessionId }),
+    hasUnread: unread !== null,
     openQuestionCount: countOpenQuestions(state, sessionId),
     fixNeedsYouCount: attention.needsYou,
     fixCouldntFixCount: attention.couldntFix,
@@ -172,6 +173,7 @@ export const stageInfoOf = (
   return {
     ...info,
     ...(unsentAnswerCount > 0 && { unsentAnswerCount }),
+    ...unread,
     ...(live.runningCount > 0 && { runningCount: live.runningCount }),
     attentionSince: attentionSinceOf({ state, session, outside, reason: info.attention }),
   };

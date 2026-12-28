@@ -342,7 +342,7 @@ export const BrandContextScene = () => {
       loadSessionAnsweredQuestions: async () => undefined,
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
-      markAgentViewed: async () => undefined,
+      markAgentSeen: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => undefined,
       recordSessionEvent: async () => undefined,

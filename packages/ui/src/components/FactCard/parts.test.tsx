@@ -109,6 +109,12 @@ describe('the role card parts', () => {
     expect(screen.getByText('12m').className).toContain('text-faint-foreground');
   });
 
+  it('clamps a short task to two lines', () => {
+    render(<FactCardTask task={TASK} isShort stateGlyph={null} />);
+
+    expect(screen.getByText(TASK).className).toContain('line-clamp-2');
+  });
+
   it('keeps the word of a quiet state muted', () => {
     render(
       <FactCardTask
