@@ -4,7 +4,7 @@ import type { AppState } from '../../store/types';
 import { isAgentRunningOf } from '../chat/isAgentRunningOf';
 import { classifyAgent, kindWritesFiles } from '../session/agent-kind';
 
-type WriterState = Pick<
+export type WriterState = Pick<
   AppState,
   'sessionPhaseRuns' | 'sessionProjectMounts' | 'agentTurnState' | 'sessionResolveAttempts'
 >;

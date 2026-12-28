@@ -186,7 +186,7 @@ describe('a comment fix ready on its row', () => {
     expect(applies.every((button) => button.hasAttribute('disabled'))).toBe(true);
   });
 
-  it('keeps the row as it was and logs the failure when the discard fails', async () => {
+  it('keeps the row as it was and says why beside the fix when the discard fails', async () => {
     const discardProposedFix = vi.fn<StoreState['discardProposedFix']>(async () => {
       throw new Error('This fix was made in another worktree');
     });
@@ -198,8 +198,9 @@ describe('a comment fix ready on its row', () => {
 
     fireEvent.click(within(item).getByRole('button', { name: 'Discard' }));
 
-    await waitFor(() => expect(reportError).toHaveBeenCalledOnce());
-    expect(reportError.mock.calls[0]?.[0]).toMatchObject({ title: "Couldn't discard the fix" });
+    const alert = await within(item).findByRole('alert');
+    expect(alert.textContent).toBe('This fix was made in another worktree');
+    expect(reportError).not.toHaveBeenCalled();
     expect(item.querySelector('[data-item-work-word]')?.textContent).toBe('Fix ready');
   });
 });

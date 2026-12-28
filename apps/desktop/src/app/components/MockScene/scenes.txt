@@ -819,6 +819,7 @@ resolve-drift
 resolve-failed
 resolve-failed-history
 resolve-fix-failed
+resolve-fix-held
 resolve-fix-ready
 resolve-gitlab
 resolve-item
