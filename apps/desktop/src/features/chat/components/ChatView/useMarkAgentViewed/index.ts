@@ -1,7 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import type { Agent, AgentId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { agentHasUnread } from '../../../../../store/slices/agents/agentHasUnread';
 import { descendantAgentsOf } from '../../../../session/descendantAgentsOf';
 
 type Params = {
@@ -13,20 +12,23 @@ type Params = {
 
 export const useMarkAgentViewed = ({ sessionId, agentId, agents, isActive }: Params): void => {
   const markAgentSeen = useAppStore((state) => state.markAgentSeen);
-  const hasUnread = useMemo(
+  const finishKey = useMemo(
     () =>
-      isActive &&
-      agentId !== null &&
-      [
-        ...agents.filter((agent) => agent.id === agentId),
-        ...descendantAgentsOf({ agents, rootId: agentId }),
-      ].some((agent) => agentHasUnread(agent, false)),
+      !isActive || agentId === null
+        ? ''
+        : [
+            ...agents.filter((agent) => agent.id === agentId),
+            ...descendantAgentsOf({ agents, rootId: agentId }),
+          ]
+            .filter((agent) => agent.lastFinishedAt != null)
+            .map((agent) => `${agent.id} ${agent.lastFinishedAt}`)
+            .join('\n'),
     [agentId, agents, isActive],
   );
 
   useEffect(() => {
-    if (hasUnread && agentId !== null) {
+    if (finishKey !== '' && agentId !== null) {
       void markAgentSeen(sessionId, agentId);
     }
-  }, [agentId, hasUnread, markAgentSeen, sessionId]);
+  }, [agentId, finishKey, markAgentSeen, sessionId]);
 };

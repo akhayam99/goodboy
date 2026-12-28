@@ -11,7 +11,7 @@ vi.mock('../../../../workflows/workflows', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import {
   brandId,
   type Agent,
@@ -32,6 +32,12 @@ const LEAD = brandId<AgentId>({ value: 'agent-lead' });
 const CHILD = brandId<AgentId>({ value: 'agent-child' });
 const OTHER = brandId<AgentId>({ value: 'agent-other' });
 const FINISHED = brandId<IsoDateTime>({ value: '2026-10-04T09:00:00.000Z' });
+
+const FINISHED_AGAIN = brandId<IsoDateTime>({ value: '2026-10-04T10:00:00.000Z' });
+
+type AgentsParams = {
+  readonly agents: ReadonlyArray<Agent>;
+};
 
 type AgentParams = Pick<Agent, 'id' | 'ordinal'> & Partial<Agent>;
 
@@ -81,6 +87,27 @@ describe('useMarkAgentViewed', () => {
 
     expect(viewedIds()).toContain(CHILD);
     expect(viewedIds()).not.toContain(OTHER);
+  });
+
+  it('leaves a child you mark unread alone until something finishes again', () => {
+    const { rerender } = renderHook(
+      ({ agents }: AgentsParams) =>
+        useMarkAgentViewed({ sessionId: SESSION, agentId: LEAD, agents, isActive: true }),
+      { initialProps: { agents: AGENTS } },
+    );
+    expect(viewedIds()).toContain(CHILD);
+
+    const unread = AGENTS.map((agent) => ({ ...agent }));
+    act(() => useAppStore.setState({ sessionPhaseRuns: { [SESSION]: unread } }));
+    rerender({ agents: unread });
+    expect(viewedIds()).toEqual([]);
+
+    const again = unread.map((agent) =>
+      agent.id === CHILD ? { ...agent, lastFinishedAt: FINISHED_AGAIN } : agent,
+    );
+    act(() => useAppStore.setState({ sessionPhaseRuns: { [SESSION]: again } }));
+    rerender({ agents: again });
+    expect(viewedIds()).toContain(CHILD);
   });
 
   it('leaves the reply unread while the conversation is not on screen', () => {
