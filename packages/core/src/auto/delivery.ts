@@ -65,6 +65,8 @@ export const AUTO_RESTART_NOTICE =
 const NEEDS_TEXT = {
   shell: 'an agent that can run commands',
   writer: 'an agent that can change files',
+  branch:
+    'a folder on its own branch, so send the task to a new child with `branch` and `replaces`',
   decision: 'a decision from you',
   user: 'an answer from the user',
   dependency: 'a dependency the user allows',

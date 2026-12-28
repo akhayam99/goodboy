@@ -146,6 +146,16 @@ describe('the kickoff of a delegated child', () => {
     expect(reader).not.toContain('**Mount**');
   });
 
+  it('tells a writer to stay on its branch and how to ask for another one', () => {
+    for (const role of AUTO_DELEGATION_ROLES) {
+      const text = composeDelegationKickoff(base({ role }));
+      expect(text.includes('commit there, never create or switch one'), role).toBe(
+        JOBS[autoJobOf({ role })].set === 'write',
+      );
+    }
+    expect(composeDelegationKickoff(base())).toContain('return with `needs="branch"`');
+  });
+
   it('tells every write job to install missing dependencies in its own mount, and no other', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
       const text = composeDelegationKickoff(base({ role }));

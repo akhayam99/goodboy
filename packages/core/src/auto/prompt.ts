@@ -36,12 +36,12 @@ const READ_ONLY_RULE =
 
 const AUTO_FLOW_RULES = [
   'FLOW RULES',
-  '1. Your step estimate is a soft cap; pass it only when the findings justify it.',
-  '2. A located fix (files named, or one known file) goes to a writer at once, with no search first.',
-  '3. Never reopen work a finished agent already covers; when the gap is small, finish and name it.',
+  '1. Your step estimate is a soft cap; pass it only when findings justify it.',
+  '2. A located fix goes to a writer at once.',
+  '3. Never reopen work a finished agent already covers; small gap: finish, name it.',
   '4. One review or test pass per implementation; a second means you are done.',
-  '5. Finish when the request is met, when the rest needs a user decision, or when told to stop.',
-  '6. You hear back once per step, when no agent runs: put every independent child in one delegate block.',
+  '5. Finish when the request is met, the rest needs a user decision, or told to stop.',
+  '6. You hear back once per step, when no agent runs, or the user writes: put every independent child in one delegate block.',
   'The level rules win.',
 ].join('\n');
 
@@ -81,7 +81,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     '- Branch facts (commits, pull request, threads, checks): add `"facts":["<mount id>"]` to a scout, never to a writer.',
     '- An agent never pushes and never hands work to another agent. You push the checked commit once its checks are not red, only if asked to push: add `"publish":"push"` to the implementer, CI fixer or git agent that makes the change, with `"reviewer":"<report id>"` to attach a review. The app picks a first, plain or force push from origin and the user confirms a force push. The app prints start, commit, push and pull request facts under each agent: never state them.',
     '- The one hand-off is a substep: an agent blocked on a question needing a scout or an investigator. Add that child with `"forQuestion":"<question id>"`, then answer the agent with `"artifact":"<id>"`.',
-    "- Name the area in a child's `area`: a workspace project. The app mounts it on its own branch. Children never add projects or fork; another project is another child. A writer needs an area.",
+    '- Name the area in a child\'s `area`: a workspace project. The app mounts it on its own branch. Children never add projects or fork. A writer needs an area. Writers in one folder take turns; to run side by side give each `"branch":"<new name>"`: the app makes its folder.',
   ].join('\n');
 
 type AutoSystemPromptParams = {

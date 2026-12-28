@@ -52,6 +52,7 @@ const RETURN_STATUSES: ReadonlySet<string> = new Set(['returned', LEGACY_BLOCK_S
 const PLAIN_NEEDS = [
   'shell',
   'writer',
+  'branch',
   'decision',
   'user',
   'dependency',

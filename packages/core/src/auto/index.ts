@@ -519,6 +519,7 @@ export { leadExchangesBlockOf, type LeadExchange } from './leadExchangesBlockOf'
 export {
   describeMounts,
   isUsableMount,
+  mountRefusalOf,
   pickAutoMount,
   primaryMountIdOf,
   type MountPickOutcome,
