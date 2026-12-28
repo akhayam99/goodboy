@@ -42,6 +42,7 @@ A file name stays whole, and a path in a table shows its last folders. Hover it 
 - Fixed the agents button of a request touching the edges of its hover shape. It shows the faces of its agents, open or closed. <!-- gb area=agents pr=0 -->
 - Fixed **Pulling** staying on every project until the slowest one ended. <!-- gb area=sessions pr=0 -->
 - Fixed a saved report losing width to extra margins when you print it. <!-- gb area=artifacts pr=0 -->
+- Fixed the plan touching the bottom edge of a run's head. The head says how far the plan is, such as "1 of 6 done, 1 needs you", and shows the steps when you point at it. <!-- gb area=agents pr=0 -->
 
 ## Goodboy v0.69.4
 

@@ -40,6 +40,7 @@ export const PANE_RHYTHM = {
   contextFrame: 'gap-default',
   pinnedInset: `${PAGE_TOP} pb-default`,
   pinnedUnderBand: 'pb-default',
+  leadUnderBand: 'pb-tight',
   headerRow: 'h-8',
   headerBack: 'h-6',
   firstRow: 'h-10 pt-2',

@@ -247,7 +247,8 @@ plan's agents). The trace numbers nothing itself.
   nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask is a turn group.
 - It draws the head and the rows of a turn group. The head counts steps, "1 of 3 done, 1
-  failed" (`traceHeadOf`, `traceCountsOf`). A plan with no agent
+  failed" (`traceHeadOf`, `traceCountsOf`): one that needs you, failed or was stopped
+  has its own number (`traceProgressStateOf`). A plan with no agent
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval" (`traceFactsOf`).
@@ -363,7 +364,7 @@ marks nothing.
 | Drop     | The card **Drop the plan?** with the reason of the Lead, **Approve and build**, **Drop plan 1**, no key                                                            |
 | Approved | The line "You approved the plan", which opens the steps, and **Read**                                                                                              |
 | Replaced | The line "Plan 1 replaced by plan 2", at the place of the old version                                                                                              |
-| Level 4+ | Nothing. The plan is consumed, and the steps are pinned by `LeadSteps`                                                                                             |
+| Level 4+ | Nothing. The plan is consumed, and `LeadSteps` counts its steps                                                                                                    |
 
 A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
 

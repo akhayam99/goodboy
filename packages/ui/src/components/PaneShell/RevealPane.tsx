@@ -60,7 +60,8 @@ export const RevealPane = ({
             'flex flex-col',
             PANE_RHYTHM.head.block,
             !isUnderTrail && (isHeaderPinned ? PANE_RHYTHM.pinnedInset : PANE_RHYTHM.headerInset),
-            isUnderTrail && isHeaderPinned && PANE_RHYTHM.pinnedUnderBand,
+            isUnderTrail &&
+              (isHeaderPinned ? PANE_RHYTHM.pinnedUnderBand : PANE_RHYTHM.leadUnderBand),
             animationClassName,
           )}
         >

@@ -11,7 +11,7 @@ import { groupDetailOf } from './groupDetailOf';
 import { groupFactsOf } from './groupFactsOf';
 import { groupTriesOf } from './groupTriesOf';
 import { useAgentsTime } from './hooks/useAgentsTime';
-import { useAskingAgentIds } from './hooks/useAskingAgentIds';
+import { useAskingAgentIds } from '../../../shared/hooks/useAskingAgentIds';
 import { isGroupFoldableOf } from './isGroupFoldableOf';
 import { leadCard } from './leadCard';
 import { leadRunsOf } from './leadRunsOf';

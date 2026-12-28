@@ -1,7 +1,7 @@
 import { useShallow } from 'zustand/react/shallow';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
-import { agentRunIdsOf } from '../../agentRunIdsOf';
+import { EMPTY_ARRAY, useAppStore } from '../../../store';
+import { agentRunIdsOf } from '../../utils/agentRunIdsOf';
 
 type Params = {
   readonly sessionId: SessionId;

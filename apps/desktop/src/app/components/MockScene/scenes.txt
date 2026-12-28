@@ -952,6 +952,16 @@ run-page-subagent
 run-page-trace
 run-page-trace-light
 run-page-working
+run-plan-blocked
+run-plan-blocked-480
+run-plan-blocked-480-light
+run-plan-blocked-900
+run-plan-blocked-900-light
+run-plan-blocked-light
+run-plan-changed
+run-plan-done
+run-plan-failed
+run-plan-failed-480
 scribe-proposal-creating
 scribe-proposal-failed
 scribe-proposal-transcript
