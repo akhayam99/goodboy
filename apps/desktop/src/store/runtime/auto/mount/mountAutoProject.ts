@@ -1,4 +1,5 @@
 import { materializationGate } from '../../../slices/project-mounts/materializationGate';
+import { isFolderOnBranch } from './isFolderOnBranch';
 import { mountOnBranchOf } from './mountOnBranchOf';
 import { openProjectBranch } from './openProjectBranch';
 import { sessionById } from '../../../slices/sessions/sessionIndex';
@@ -36,7 +37,10 @@ export const mountAutoProject = async ({ get, params }: Params): Promise<MountPr
     projectId: project.id,
     branch,
   });
-  if (existing.kind === 'match') {
+  if (
+    existing.kind === 'match' &&
+    (branch === null || (await isFolderOnBranch({ folder: existing.mount })))
+  ) {
     return { kind: 'mounted', name: project.name, branch: existing.mount.branch };
   }
   if (mode === 'ask') {

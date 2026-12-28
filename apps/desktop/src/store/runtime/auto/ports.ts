@@ -451,7 +451,7 @@ export type MountProjectParams = Readonly<{
 }>;
 
 export type MountProjectOutcome =
-  | Readonly<{ kind: 'mounted'; name: string; branch: string }>
+  | Readonly<{ kind: 'mounted'; name: string; branch: string; isExisting?: boolean }>
   | Readonly<{ kind: 'held'; name: string; branch: string; error: string }>
   | Readonly<{ kind: 'ask'; name: string }>
   | Readonly<{ kind: 'failed'; name: string; error: string }>

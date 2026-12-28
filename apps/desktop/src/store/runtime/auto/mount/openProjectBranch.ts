@@ -3,6 +3,7 @@ import type { Project, SessionId } from '@goodboy/types';
 import type { GetFn } from '../../../slice-types';
 import type { MountProjectOutcome } from '../ports';
 import { forkAutoBranch } from './forkAutoBranch';
+import { isFolderOnBranch } from './isFolderOnBranch';
 import { mountErrorCodeOf } from './mountErrorCodeOf';
 import { mountOnBranchOf, type MountOnBranch } from './mountOnBranchOf';
 
@@ -50,7 +51,10 @@ export const openProjectBranch = async ({
     }
   }
   const found = landed();
-  if (found.kind === 'match') {
+  const isReady =
+    found.kind === 'match' &&
+    (branch === null || (await isFolderOnBranch({ folder: found.mount })));
+  if (isReady) {
     return { kind: 'mounted', name, branch: found.mount.branch };
   }
   if (found.kind === 'none' || branch === null) {
@@ -62,7 +66,12 @@ export const openProjectBranch = async ({
   });
   switch (opened.kind) {
     case 'forked':
-      return { kind: 'mounted', name, branch: opened.branch };
+      return {
+        kind: 'mounted',
+        name,
+        branch: opened.branch,
+        ...(opened.isExisting && { isExisting: true }),
+      };
     case 'held':
       return { kind: 'held', name, branch, error: opened.error };
     case 'failed':

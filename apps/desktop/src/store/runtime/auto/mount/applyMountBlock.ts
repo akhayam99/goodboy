@@ -66,9 +66,11 @@ const writtenOf = ({ block, outcome }: OutcomeParams): Written => {
   }
   if (outcome.kind === 'mounted') {
     const branch = outcome.branch === '' ? '' : ` on branch ${outcome.branch}`;
+    const existing =
+      outcome.isExisting === true ? ' That branch existed already and keeps its commits.' : '';
     return {
       code: AUTO_MOUNTED_CODE,
-      text: `Mounted ${outcome.name}${branch}. The folder is ready.`,
+      text: `Mounted ${outcome.name}${branch}. The folder is ready.${existing}`,
       mount: mountNoteOfBlock({ block, state: 'done' }),
     };
   }

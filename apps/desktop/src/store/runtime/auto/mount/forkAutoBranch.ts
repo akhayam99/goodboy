@@ -2,7 +2,8 @@ import { formatError } from '@goodboy/ui';
 import type { GetFn } from '../../../slice-types';
 import type { ForkBranchOutcome, ForkBranchParams } from '../ports';
 import { existingBranchOf } from './existingBranchOf';
-import { isOnNamedBranch } from './isOnNamedBranch';
+import { foldersNamedOf } from './foldersNamedOf';
+import { isFolderOnBranch } from './isFolderOnBranch';
 import { mountErrorCodeOf } from './mountErrorCodeOf';
 
 type Params = {
@@ -14,11 +15,11 @@ export const forkAutoBranch = async ({ get, params }: Params): Promise<ForkBranc
   const { sessionId, projectId, branch, isNameExact = false } = params;
   try {
     const views = await get().loadSessionMounts({ sessionId });
-    const here = views.find(
-      (view) =>
-        view.projectId === projectId && isOnNamedBranch({ current: view.branch, named: branch }),
-    );
-    if (here !== undefined) {
+    const named = foldersNamedOf({ views, projectId, branch, isNameExact });
+    for (const here of named) {
+      if (!(await isFolderOnBranch({ folder: here }))) {
+        continue;
+      }
       const mount = here.isAttached
         ? here
         : await get().attachMount({ sessionId, mountId: here.id });
@@ -29,7 +30,7 @@ export const forkAutoBranch = async ({ get, params }: Params): Promise<ForkBranc
       sessionId,
       projectId,
       branch: existing ?? branch,
-      requestId: `lead-branch:${projectId}:${branch}`,
+      ...(named.length === 0 && { requestId: `lead-branch:${projectId}:${branch}` }),
       isReadyForAgent: true,
       isNameExact: isNameExact || existing !== null,
       ...(existing !== null && { adoptExistingBranch: true }),
@@ -38,7 +39,7 @@ export const forkAutoBranch = async ({ get, params }: Params): Promise<ForkBranc
       kind: 'forked',
       mountId: mount.id,
       branch: mount.branch,
-      isExisting: existing !== null,
+      isExisting: existing !== null || mount.branchOrigin === 'adopted',
     };
   } catch (error) {
     if (mountErrorCodeOf({ error }) === 'branch-taken') {

@@ -54,13 +54,15 @@ type OnBranchParams = {
   readonly mounts: ReadonlyArray<PickableMount>;
 };
 
-const mountOnBranch = ({ projectId, branch, mounts }: OnBranchParams): PickableMount | null =>
-  mounts.find(
+const mountOnBranch = ({ projectId, branch, mounts }: OnBranchParams): PickableMount | null => {
+  const alike = mounts.filter(
     (mount) =>
       mount.projectId === projectId &&
       isUsableMount({ mount }) &&
       isOnNamedBranch({ current: mount.branch, named: branch }),
-  ) ?? null;
+  );
+  return alike.find((mount) => mount.branch === branch) ?? alike[0] ?? null;
+};
 
 type NoteParams = {
   readonly asked: string;
@@ -125,7 +127,12 @@ export const pickBranchMount = async ({
   }
   const existing = mountOnBranch({ projectId, branch, mounts });
   if (existing !== null) {
-    return { kind: 'picked', mount: existing, source: 'named' };
+    return {
+      kind: 'picked',
+      mount: existing,
+      source: 'named',
+      ...branchNoteOf({ asked: branch, made: existing.branch, isExisting: false }),
+    };
   }
   if (!isAutoWriterRole({ role })) {
     return mountRefusalOf({

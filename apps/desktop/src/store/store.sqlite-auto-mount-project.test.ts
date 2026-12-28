@@ -252,7 +252,12 @@ describe('mountAutoProject on the real store', () => {
       branch: 'fix/late-fees',
     });
 
-    expect(outcome).toEqual({ kind: 'mounted', name: 'ledger-core', branch: 'fix/late-fees' });
+    expect(outcome).toEqual({
+      kind: 'mounted',
+      name: 'ledger-core',
+      branch: 'fix/late-fees',
+      isExisting: true,
+    });
     expect(storySpies.createWorktree).toHaveBeenLastCalledWith(
       expect.objectContaining({ existingBranch: 'fix/late-fees' }),
     );

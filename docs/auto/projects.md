@@ -42,7 +42,11 @@ first folder of a project goes through `ensureProjectMounted`. Every other one g
 through `forkAutoBranch`, which looks in this order: a folder of the session on that
 branch, a closed one it opens again, a branch that exists (as written, or with the
 prefix of the project), a new branch. The start of a new branch is the newest base of
-the remote (`create.rs`). The project is looked up in the owning session's workspace
+the remote (`create.rs`). A folder counts for its branch only while git has that branch
+in it (`isFolderOnBranch`): one that an agent or the user moved to another branch keeps
+its work, and the branch gets a folder of its own. The exact name wins over the same name
+with a prefix (`foldersNamedOf`). When the branch existed already, the line to the Lead
+says that it keeps its commits. The project is looked up in the owning session's workspace
 only (`knownMountOf`), never a same-named repository elsewhere.
 
 ## The project ask
