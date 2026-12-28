@@ -176,11 +176,12 @@ describe('the whole round trip of a delegation', () => {
       index: 0,
       text: `Cannot build.\n<<step-done id="${first.childAgentId}" status="blocked">>`,
     });
-    expect(world.state.ports.autoTurns).toHaveLength(1);
-    await childTurnEnds({ world, index: 1, text: 'I think that is done, trust me.' });
-    expect(world.state.ports.autoTurns).toHaveLength(1);
-    await childTurnEnds({ world, index: 2, text: 'It really is done.' });
     expect(world.state.ports.autoTurns).toHaveLength(2);
+    await autoTurnEnds({ world, text: 'I wait for the other one.' });
+    await childTurnEnds({ world, index: 1, text: 'I think that is done, trust me.' });
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    await childTurnEnds({ world, index: 2, text: 'It really is done.' });
+    expect(world.state.ports.autoTurns).toHaveLength(3);
     await autoTurnEnds({ world });
 
     const text = world.state.ports.autoTurns

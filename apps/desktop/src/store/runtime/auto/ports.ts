@@ -115,7 +115,8 @@ type LoadMountsParams = Readonly<{
   sessionId: SessionId;
 }>;
 
-type ReadDivergedLineParams = Readonly<{
+type ReadBranchLinesParams = Readonly<{
+  sessionId: SessionId;
   mounts: ReadonlyArray<PickableMount>;
 }>;
 
@@ -579,7 +580,7 @@ export type AutoPorts = Readonly<{
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
-  readDivergedLine?: (params: ReadDivergedLineParams) => Promise<string>;
+  readBranchLines?: (params: ReadBranchLinesParams) => Promise<string>;
   readDeniedCalls?: (params: ReadDeniedCallsParams) => ReadonlyArray<string>;
   mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
   attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;

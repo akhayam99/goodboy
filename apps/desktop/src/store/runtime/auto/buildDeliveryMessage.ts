@@ -51,7 +51,7 @@ export type BuildDeliveryMessageParams = Readonly<{
   tree: AutoTree;
   rows: ReadonlyArray<AutoOutboxRow>;
   mounts: ReadonlyArray<PickableMount>;
-  divergedLine?: string;
+  branchLines?: string;
   pullRequests?: ReadonlyArray<MountPullRequestFact>;
   finishedIds?: ReadonlyArray<string>;
   userActsLine?: string;
@@ -334,7 +334,7 @@ export const buildDeliveryMessage = async ({
   tree,
   rows,
   mounts,
-  divergedLine = '',
+  branchLines = '',
   pullRequests = [],
   finishedIds = [],
   userActsLine = '',
@@ -364,7 +364,7 @@ export const buildDeliveryMessage = async ({
       generation: tree.generation,
     }),
     budgetLine: budget === null ? '' : budget.promptLine,
-    mountsLine: `${buildMountsLine({ mounts, finishedIds })}${divergedLine}`,
+    mountsLine: `${buildMountsLine({ mounts, finishedIds })}${branchLines}`,
     pullRequestLine: openPullRequestLineOf({ facts: pullRequests }),
     userActsLine,
     level: (await readSessionReach({ db, sessionId: tree.sessionId })).level,

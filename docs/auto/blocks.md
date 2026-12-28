@@ -485,7 +485,10 @@ is attached yet and that a writer is still delegated. A usable mount that is
 both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
 (`divergedLineOf`): no agent can push it over origin, so
 a Lead the user asked to push says in one line that the user has **Push over
-origin** under Next, and plans no push.
+origin** under Next, and plans no push. A usable mount that is ten commits or more behind
+its base adds a `BEHIND THE BASE:` line (`behindBaseLineOf`): the Lead opens a new branch,
+which starts from the newest base, or has the branch brought up to date before it hands out
+work there.
 
 ### A turn is news and the ledger
 

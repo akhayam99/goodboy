@@ -93,9 +93,13 @@ export type RealAutoPortsDeps = Readonly<{
   worktreeDiffFromMergeBase: HostChangeReaders['diffFromMergeBase'];
   worktreeCommitRange: MakeBranchFactsReadersParams['commitRange'];
   repoDefaultBaseBranch: DefaultBranchReader;
-  worktreeStatus: (
-    params: BranchOfParams,
-  ) => Promise<Readonly<{ branch: string | null; upstreamDistance?: GitDistance }>>;
+  worktreeStatus: (params: StatusParams) => Promise<
+    Readonly<{
+      branch: string | null;
+      upstreamDistance?: GitDistance;
+      mainDistance?: GitDistance;
+    }>
+  >;
   worktreeRemoteHead: RemoteHeadReaders['remoteHeadOf'];
   listLiveRunIds: () => Promise<ReadonlySet<string>>;
   isPlanApprovalRequired: () => boolean;
@@ -103,6 +107,10 @@ export type RealAutoPortsDeps = Readonly<{
   nowMs: () => number;
   newId: () => string;
 }>;
+
+type StatusParams = BranchOfParams & {
+  readonly baseBranch?: string | null;
+};
 
 type PickableOfParams = {
   readonly view: SessionMountView;
@@ -289,10 +297,14 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       ),
     readDeniedCalls: ({ agentId, runId }) =>
       deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
-    readDivergedLine: async ({ mounts }) =>
-      (await import('./mount/divergedLineOf')).divergedLineOf({
+    readBranchLines: async ({ sessionId, mounts }) =>
+      (await import('./mount/branchLinesOf')).branchLinesOf({
         mounts: mounts.filter((mount) => isUsableMount({ mount })),
-        readStatus: deps.worktreeStatus,
+        readStatus: async ({ worktreePath }) =>
+          deps.worktreeStatus({
+            worktreePath,
+            baseBranch: await baseBranchOf({ sessionId, worktreePath }),
+          }),
       }),
     mountTaskFolders: (params) => mountAutoTaskFolders({ get: deps.getState, params }),
     attachMount: ({ sessionId, mountId }) =>

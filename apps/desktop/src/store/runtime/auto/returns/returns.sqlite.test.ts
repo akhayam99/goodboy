@@ -145,14 +145,20 @@ const fillReturnWindow = async ({
   );
 };
 
-describe('a returned child reaches Auto once the step settles', () => {
-  it('waits while a sibling still runs, then wakes Auto once with the return under WAITING FOR YOUR DECISION', async () => {
+describe('a returned child reaches Auto at once', () => {
+  it('wakes Auto while a sibling still runs, once for each return and never in a loop', async () => {
     const world = await startWith({ children: [LEDGER, NOTIFY] });
     expect(world.state.ports.childTurns).toHaveLength(2);
 
     const returned = await childReturns({ world, index: 0 });
 
-    expect(world.state.ports.autoTurns).toHaveLength(1);
+    expect(world.state.ports.autoTurns).toHaveLength(2);
+    expect(lastAutoText({ world })).toContain('WAITING FOR YOUR DECISION');
+    expect(lastAutoText({ world })).toContain(`delegation ${returned}, came back once`);
+    expect(lastAutoText({ world })).toContain('it asks: Should archived rows be exported?');
+    await autoTurnEnds({ world, text: 'I decide it when the hook is in.' });
+    await world.runtime.settled();
+    expect(world.state.ports.autoTurns).toHaveLength(2);
     const sibling = world.state.ports.childTurns[1];
     expect((await delegationById({ world, id: sibling?.delegationId ?? '' })).state).toBe(
       'running',
@@ -163,10 +169,8 @@ describe('a returned child reaches Auto once the step settles', () => {
       text: DONE_TEXT({ childAgentId: sibling?.childAgentId ?? '' }),
     });
 
-    expect(world.state.ports.autoTurns).toHaveLength(2);
-    expect(lastAutoText({ world })).toContain('WAITING FOR YOUR DECISION');
+    expect(world.state.ports.autoTurns).toHaveLength(3);
     expect(lastAutoText({ world })).toContain(`delegation ${returned}, came back once`);
-    expect(lastAutoText({ world })).toContain('it asks: Should archived rows be exported?');
     expect(lastAutoText({ world })).toContain('RESULTS FROM YOUR AGENTS');
     expect(world.errors).toEqual([]);
   });
