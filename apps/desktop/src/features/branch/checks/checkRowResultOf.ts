@@ -77,6 +77,7 @@ export const checkRowResultOf = ({
     case 'queued':
     case 'analyzing':
     case 'fixing':
+    case 'fixingPush':
     case 'resolving':
     case 'inRun':
     case 'fixReady':

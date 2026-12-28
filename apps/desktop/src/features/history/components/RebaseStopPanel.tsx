@@ -13,6 +13,7 @@ import type { RebaseJobState, RebaseJobTone } from '../rebaseJob';
 import type { RebaseJobControls } from '../useRebaseJob';
 import { JobBannerDetails } from '../JobBanner/JobBannerDetails';
 import { JobBannerReview } from '../JobBanner/JobBannerReview';
+import { continueBlockedOf } from '../continueBlockedOf';
 import { RebaseStopBody } from './RebaseStopBody';
 import { RebaseCardTitle } from './RebaseCardTitle';
 import { REBASE_ABORT_CONFIRM } from './rebaseAbortConfirm';
@@ -44,20 +45,6 @@ type VerbConfirm = {
   readonly onCancel?: () => void;
 };
 
-type ContinueParams = {
-  readonly left: number | null;
-};
-
-const continueBlockedOf = ({ left }: ContinueParams): string | null => {
-  if (left === null) {
-    return 'Reading the files that still conflict.';
-  }
-  if (left === 0) {
-    return null;
-  }
-  return `Resolve ${left} ${left === 1 ? 'file' : 'files'} first.`;
-};
-
 type Verb = {
   readonly key: string;
   readonly label: string;
@@ -84,7 +71,7 @@ const WORKING: ReadonlySet<RebaseJobState> = new Set<RebaseJobState>([
 ]);
 
 export const RebaseStopPanel = ({ sessionId, worktreePath, controls, actions }: Props) => {
-  const { job, stop, agentId, status, files } = controls;
+  const { job, stop, agentId, fixerId, status, files } = controls;
   const mountId = stop.run.mountId;
   const autoBlocked = useAppStore((state) => autoUnavailableReason({ state }));
   const target = useMemo<DiffActionTarget>(
@@ -225,6 +212,9 @@ export const RebaseStopPanel = ({ sessionId, worktreePath, controls, actions }: 
           }),
         ];
       case 'push-failed':
+        if (fixerId !== null) {
+          return [];
+        }
         return [
           { key: 'fix-push', label: 'Fix with an agent', variant: 'primary', run: actions.fixPush },
           {

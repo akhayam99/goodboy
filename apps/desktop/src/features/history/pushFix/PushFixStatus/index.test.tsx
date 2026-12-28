@@ -131,11 +131,11 @@ describe('PushFixStatus after the card was left and came back', () => {
     seedFixAgent({ status: 'running' });
 
     const first = render(status());
-    expect(workLine().dataset.itemWorkState).toBe('fixing');
+    expect(workLine().dataset.itemWorkState).toBe('fixingPush');
     first.unmount();
     render(status());
 
-    within(screen.getByRole('status')).getByText('Fixing');
+    within(screen.getByRole('status')).getByText('Fixing the push');
     screen.getByRole('button', { name: 'Stop' });
     screen.getByRole('button', { name: 'Open transcript' });
     expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
@@ -329,6 +329,7 @@ describe('the push fix across a leave and return, through the real store', () =>
 
     const card = render(
       <PushFixAgentAction
+        at="review"
         sessionId={SESSION.id}
         mountId={MOUNT_TARGET.mountId}
         output="boom"
@@ -370,6 +371,7 @@ describe('the push fix across a leave and return, through the real store', () =>
     });
     render(
       <PushFixAgentAction
+        at="review"
         sessionId={SESSION.id}
         mountId={MOUNT_TARGET.mountId}
         output="boom"
@@ -399,6 +401,7 @@ describe('the push fix across a leave and return, through the real store', () =>
     store.setState({ fixBranchPushWithAgent });
     render(
       <PushFixAgentAction
+        at="review"
         sessionId={SESSION.id}
         mountId={MOUNT_TARGET.mountId}
         output="boom"

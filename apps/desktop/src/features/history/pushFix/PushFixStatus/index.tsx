@@ -20,6 +20,7 @@ export const PushFixStatus = ({ sessionId, mountId, onSettled }: Props) => {
       <PushFixStatusLine
         sessionId={sessionId}
         state={state}
+        isPushNamed
         onDismiss={() => useAppStore.getState().dismissPushFixOutcome({ mountId })}
       />
     </div>

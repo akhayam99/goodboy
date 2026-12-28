@@ -3,6 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import { missingPushRightOf } from '../../../connect/missingPushRightOf';
 import { pushFailureOf } from '../../../actions/kinds/pushFailureOf';
 import { PushFixStatusLine } from '../../../history/pushFix/PushFixStatusLine';
+import { useIsPushFixShown } from '../../../../shared/hooks/useIsPushFixShown';
 import { PushFailureBlock } from '../../../../shared/components/PushFailureBlock';
 import { StartHint } from '../../../../shared/components/StartHint';
 import { START_HINT_COPY } from '../../../../shared/components/startHintCopy';
@@ -34,6 +35,7 @@ const NO_FAILURE: PushFailureSlots = {
 export const usePushFailureSlots = ({ sessionId, controls }: Params): PushFailureSlots => {
   const pushFailure = pushFailureOf({ error: controls.failure?.error });
   const fix = usePushFix({ sessionId, mountId: pushFailure?.mountId ?? null });
+  const isFixShown = useIsPushFixShown({ at: 'header' });
   if (pushFailure === null) {
     return NO_FAILURE;
   }
@@ -61,7 +63,7 @@ export const usePushFailureSlots = ({ sessionId, controls }: Params): PushFailur
       ),
     failureDetail: (
       <div className="flex min-w-0 flex-col gap-tight">
-        {isFixIdle ? null : <PushFixStatusLine sessionId={sessionId} state={fix} />}
+        {isFixIdle || !isFixShown ? null : <PushFixStatusLine sessionId={sessionId} state={fix} />}
         <PushFailureBlock output={pushFailure.message} />
       </div>
     ),

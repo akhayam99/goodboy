@@ -538,6 +538,10 @@ first-run
 fix-run
 fix-run-question
 fixcomments-list
+fixing-push-overview
+fixing-push-plain
+fixing-push-rebase
+fixing-push-two
 foreign-stranded
 forms
 frame
