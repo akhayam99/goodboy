@@ -2,10 +2,18 @@ import type { MountPullRequestLink } from '@goodboy/types';
 
 type Params = {
   readonly links: ReadonlyArray<MountPullRequestLink>;
+  readonly branch?: string;
 };
 
-export const canonicalPullRequestLinkOf = ({ links }: Params): MountPullRequestLink | null =>
+export const canonicalPullRequestLinkOf = ({
+  links,
+  branch,
+}: Params): MountPullRequestLink | null =>
   [...links].sort((left, right) => {
+    const byBranch = Number(right.headBranch === branch) - Number(left.headBranch === branch);
+    if (byBranch !== 0) {
+      return byBranch;
+    }
     const byObserved = right.lastObservedAt.localeCompare(left.lastObservedAt);
     if (byObserved !== 0) {
       return byObserved;

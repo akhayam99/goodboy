@@ -1,6 +1,6 @@
 import type { MountId, SessionId } from '@goodboy/types';
-import { mountRequestOf, sessionMountViews, type MountRowState } from '../mountRowModel';
-import { storedRequestOf } from './storedRequestOf';
+import { sessionMountViews, type MountRowState } from '../mountRowModel';
+import { branchRequestOf } from './branchRequestOf';
 
 type Params = {
   readonly state: Pick<
@@ -17,10 +17,7 @@ export const settledMountIdsOf = ({
   isMergedOnly = false,
 }: Params): ReadonlyArray<MountId> =>
   sessionMountViews({ state, sessionId }).flatMap((view) => {
-    const storedLink = state.mountPrLinks?.[view.id];
-    const request =
-      mountRequestOf({ state, mountId: view.id }) ??
-      (storedLink === undefined ? null : storedRequestOf({ link: storedLink }));
+    const request = branchRequestOf({ state, view });
     const isSettled = request?.state === 'merged' || (!isMergedOnly && request?.state === 'closed');
     return isSettled ? [view.id] : [];
   });

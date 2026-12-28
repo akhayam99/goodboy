@@ -19,6 +19,7 @@ import { mapMrToPullRequestState } from '../../../features/integrations/gitlab/m
 import type { AppState } from '../../types';
 import { bitbucketMountOf, gitlabMountOf } from '../mount-request/requestOf';
 import { projectById } from '../projects/projectIndex';
+import { branchLinkOf } from './workRecord/branchLinkOf';
 import { storedRequestOf } from './workRecord/storedRequestOf';
 
 export type MountRequestState = Pick<AppState, 'mountGithub' | 'mountRequests'>;
@@ -361,10 +362,10 @@ export const buildMountRows = ({
   const grouped = new Map<ProjectId, Array<MountRowView>>();
   for (const view of views) {
     const project = projectById(state.projects, view.projectId);
-    const storedLink = state.mountPrLinks?.[view.id];
+    const storedLink = branchLinkOf({ links: state.mountPrLinks, view });
     const request =
       mountRequestOf({ state, mountId: view.id }) ??
-      (storedLink === undefined ? null : storedRequestOf({ link: storedLink }));
+      (storedLink === null ? null : storedRequestOf({ link: storedLink }));
     const isOnDisk = view.diskState !== 'missing' && view.diskState !== 'removed';
     const row: MountRowView = {
       mountId: view.id,

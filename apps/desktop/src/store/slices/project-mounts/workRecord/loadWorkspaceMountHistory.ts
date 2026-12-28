@@ -39,8 +39,10 @@ export const loadWorkspaceMountHistory = async ({
   }
   const mountPrLinks: Record<string, MountPullRequestLink> = {};
   for (const mountId of new Set(links.map((link) => link.mountId))) {
+    const branch = mounts.find((mount) => mount.id === mountId)?.branch;
     const canonical = canonicalPullRequestLinkOf({
       links: links.filter((link) => link.mountId === mountId),
+      ...(branch !== undefined && { branch }),
     });
     if (canonical !== null) {
       mountPrLinks[mountId] = canonical;
