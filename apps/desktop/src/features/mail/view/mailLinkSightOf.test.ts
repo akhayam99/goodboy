@@ -60,6 +60,11 @@ describe('mailLinkSightOf', () => {
     'Go to northwind.example now',
     'northwind.example/pay?x=1',
     'n\u043Erthwind.example',
+    'Go to Northwind.Example now',
+    '@northwind.example',
+    '_northwind.example_',
+    'northwind\u00B7example',
+    'northwind\u2027example',
   ])('warns when the words say %s and the link goes elsewhere', (words) => {
     const sight = sightOf({ address: 'https://acme.example/a', words });
     expect(sight).toMatchObject({ tone: 'warning', note: 'goes to acme.example' });
@@ -73,6 +78,12 @@ describe('mailLinkSightOf', () => {
     'Thank you. See more',
     'It is done.Click here',
     'Write to robin@acme.example',
+    'robin.b@acme.example',
+    'Thanks Robin.It was good',
+    'News \u00B7 example \u00B7 Acme',
+    'eng\u00B7ita',
+    'en\u00B7it\u00B7de',
+    'mail_wait_time',
     'Version 2.0, e.g. this',
     'See the details \u2192',
   ])('does not warn for the words %s when the link stays on the site', (words) => {
@@ -112,12 +123,33 @@ describe('mailLinkSightOf', () => {
     'https://paypal-login.example/',
     'https://paypa1.example/',
     'https://www.paypal.com.acme.example/',
+    'https://paypal-login.s3.amazonaws.com/',
+    'https://paypal-login.s3.eu-west-1.amazonaws.com/',
   ])('warns when a known name sits in the foreign host of %s', (address) => {
     expect(sightOf({ address })?.reason).toContain('looks like PayPal');
   });
 
   it('knows the real site of a known name', () => {
     expect(toneOf({ address: 'https://www.paypal.com/a' })).toBe('other');
+  });
+
+  it.each([
+    'https://northwind.example/go?u=//www.northwind.example/a',
+    'https://northwind.example/go?u=/a/b',
+    'https://northwind.example/r/https://pay.northwind.example/a',
+    'https://northwind.example/a%ZZ',
+  ])('stays quiet for %s, which ends on the same site', (address) => {
+    expect(toneOf({ address })).toBe('same');
+  });
+
+  it('never takes a page anyone can open for the own site of its host', () => {
+    const address = 'https://sites.google.com/view/acme';
+    expect(sightOf({ address, domain: 'google.com' })).toMatchObject({
+      tone: 'other',
+      note: 'sites.google.com',
+    });
+    expect(toneOf({ address: 'https://mail.google.com/a', domain: 'google.com' })).toBe('same');
+    expect(toneOf({ address: 'https://files.s3.amazonaws.com/a' })).toBe('other');
   });
 
   it('warns about plain http only when the link carries something', () => {
@@ -131,6 +163,10 @@ describe('mailLinkSightOf', () => {
     'https://u7.ct.sendgrid.net/ls/click',
     'https://bit.ly/a',
     'https://northwind.example/go?to=https%3A%2F%2Facme.example%2Fa',
+    'https://northwind.example/go?u=//acme.example',
+    'https://northwind.example/go?u=%5C%5Cacme.example',
+    'https://northwind.example/r/https://acme.example/a',
+    'https://northwind.example/r/https%3A%2F%2Facme.example',
   ])('says the end of %s is unknown', (address) => {
     expect(sightOf({ address })).toMatchObject({
       tone: 'through',

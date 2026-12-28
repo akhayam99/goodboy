@@ -1,4 +1,5 @@
 export const SHARED_SUFFIXES: ReadonlySet<string> = new Set([
+  'amazonaws.com',
   'appspot.com',
   'azurewebsites.net',
   'blogspot.com',
@@ -18,6 +19,8 @@ export const SHARED_SUFFIXES: ReadonlySet<string> = new Set([
   'onrender.com',
   'pages.dev',
   'replit.app',
+  's3.amazonaws.com',
+  'sites.google.com',
   'surge.sh',
   'trycloudflare.com',
   'vercel.app',

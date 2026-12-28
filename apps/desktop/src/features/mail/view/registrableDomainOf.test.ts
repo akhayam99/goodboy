@@ -9,6 +9,10 @@ describe('the part of a domain one owner holds', () => {
     ['northwind.github.io', 'northwind.github.io'],
     ['a.cascadia.vercel.app', 'cascadia.vercel.app'],
     ['github.io', 'github.io'],
+    ['sites.google.com', 'sites.google.com'],
+    ['mail.google.com', 'google.com'],
+    ['acme.s3.amazonaws.com', 'acme.s3.amazonaws.com'],
+    ['s3.amazonaws.com', 's3.amazonaws.com'],
   ])('reads %s as %s', (domain, owner) => {
     expect(registrableDomainOf({ domain })).toBe(owner);
   });

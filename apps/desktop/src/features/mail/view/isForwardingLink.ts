@@ -1,7 +1,7 @@
+import { innerSiteOf } from './innerSiteOf';
 import { isDomainWithin } from './isDomainWithin';
 import { MAIL_FORWARDERS } from './MAIL_FORWARDERS';
 import { registrableDomainOf } from './registrableDomainOf';
-import { webAddressOf } from './webAddressOf';
 
 type Params = {
   readonly url: URL;
@@ -20,6 +20,16 @@ const COUNTING_LABELS: ReadonlySet<string> = new Set([
   'trk',
 ]);
 
+type PathParams = { readonly url: URL };
+
+const pathTextOf = ({ url }: PathParams): string => {
+  try {
+    return decodeURIComponent(url.pathname);
+  } catch {
+    return url.pathname;
+  }
+};
+
 export const isForwardingLink = ({ url, host }: Params): boolean => {
   const site = registrableDomainOf({ domain: host });
   if ([...MAIL_FORWARDERS].some((parent) => isDomainWithin({ domain: host, parent }))) {
@@ -29,8 +39,8 @@ export const isForwardingLink = ({ url, host }: Params): boolean => {
   if (labels.some((label) => COUNTING_LABELS.has(label))) {
     return true;
   }
-  return [...url.searchParams.values()].some((value) => {
-    const inner = webAddressOf({ text: value });
-    return inner !== null && registrableDomainOf({ domain: inner.hostname }) !== site;
-  });
+  return [
+    innerSiteOf({ text: pathTextOf({ url }), isAnywhere: true }),
+    ...[...url.searchParams].flat().map((text) => innerSiteOf({ text, isAnywhere: false })),
+  ].some((inner) => inner !== null && inner !== site);
 };
