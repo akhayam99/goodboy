@@ -254,14 +254,14 @@ const crash = async (): Promise<void> => {
   second.stop();
   runs.live.clear();
   bus = memoryBus();
-  await vi.waitFor(async () => {
-    await lapseLease();
-    await new Promise((resolve) => {
-      setTimeout(resolve, QUIET_MS);
-    });
-    const tree = await getAutoTreeByRootAgent({ db: storySqlite(), rootAgentId: leadId });
-    expect(tree?.ownerLeaseExpiresAt).toBe(0);
-  }, WAIT);
+  await vi.waitFor(
+    async () => {
+      const tree = await getAutoTreeByRootAgent({ db: storySqlite(), rootAgentId: leadId });
+      await lapseLease();
+      expect(tree?.ownerLeaseExpiresAt).toBe(0);
+    },
+    { ...WAIT, interval: QUIET_MS },
+  );
 };
 
 beforeAll(async () => {
