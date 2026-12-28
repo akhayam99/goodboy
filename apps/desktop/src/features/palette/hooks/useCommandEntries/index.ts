@@ -42,8 +42,10 @@ import { connectionPaletteEntries } from '../../../connections/connectionPalette
 import { guidePaletteEntries } from '../../../settings/guidePaletteEntries';
 import { checkForUpdatesNow } from '../../../updater/checkForUpdatesNow';
 import type { SettingsFocus } from '../../../settings/settingsFocus';
+import { REPLY_IN_CALLS_ROW } from '../../../settings/replyInCallsRow';
 import { REPLY_VOICE_ROW } from '../../../settings/replyVoiceRow';
 import { hasReplyVoiceOf } from '../../../voice/reply/hasReplyVoiceOf';
+import { isReplyVoiceOn } from '../../../voice/reply/isReplyVoiceOn';
 import { useToast } from '../../../../shared/components/Toast';
 import { agentEntries } from '../../sources/agentEntries';
 import { startRunFromPresetEntries } from '../../sources/startRunFromPresetEntries';
@@ -171,6 +173,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const themePreference = useThemeStore((state) => state.preference);
   const material = useAppliedMaterial();
   const hasReplyVoice = useAppStore((state) => hasReplyVoiceOf({ state }));
+  const isReadingOn = useAppStore((state) => isReplyVoiceOn({ state }));
 
   return useMemo<ReadonlyArray<PaletteEntry>>(() => {
     const now = Date.now();
@@ -389,6 +392,8 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           entry.key !== 'setting:app:shortcuts' &&
           entry.key !== `${SETTING_ROW_KEY_PREFIX}pair-iphone` &&
           (hasReplyVoice || entry.key !== `${SETTING_ROW_KEY_PREFIX}${REPLY_VOICE_ROW}`) &&
+          ((hasReplyVoice && isReadingOn) ||
+            entry.key !== `${SETTING_ROW_KEY_PREFIX}${REPLY_IN_CALLS_ROW.key}`) &&
           (!hasWorkspace || entry.key !== CONNECTIONS_SETTING_KEY),
       ),
       ...connectionPaletteEntries({ providers, hasWorkspace }),
@@ -477,5 +482,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     themePreference,
     material,
     hasReplyVoice,
+    isReadingOn,
   ]);
 };

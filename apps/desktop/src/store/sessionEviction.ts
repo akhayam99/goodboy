@@ -524,6 +524,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceSpoken',
   'voiceReplyVoices',
   'voiceReplySpeaking',
+  'voiceReplyNote',
   'inboxRecordIndex',
   'commitPanelMountId',
   'commitDraft',

@@ -8,6 +8,7 @@ use super::{
     Voices, ANSWER_TIMEOUT, HELPER_STOPPED, IDLE_EXIT, MIC_TAKEN, NO_HELPER, OUTPUT_IDLE,
     SPEAK_FAILED, VOICE_DAMAGED, WATCH,
 };
+use crate::speak::calls::{NoteKind, ReplyNote, CALL_CHECK, CALL_GONE};
 use crate::speak::link::{Ears, Heard, Launcher, Line};
 use crate::speak::output::{DeviceFault, Lost, Opened, Output, NO_DEVICE};
 use crate::speak::player::{Format, Played, Player};
@@ -45,6 +46,12 @@ struct World {
     voice_fault: Option<&'static str>,
     is_mic_taken: bool,
     is_mic_unclear: bool,
+    is_mic_held: bool,
+    is_recording: bool,
+    is_allowed_in_calls: bool,
+    is_on_speakers: bool,
+    is_listening: bool,
+    notes: Vec<(String, ReplyNote)>,
     mic_checks: usize,
 }
 
@@ -111,6 +118,10 @@ impl Output for FakeOutput {
         self.0.lock().expect("world").default_device.clone()
     }
 
+    fn is_on_speakers(&self) -> bool {
+        self.0.lock().expect("world").is_on_speakers
+    }
+
     fn open(&self, _player: Arc<Player>, on_lost: Lost) -> Result<Box<dyn Opened>, DeviceFault> {
         let mut world = self.0.lock().expect("world");
         let Some(device) = world.default_device.clone() else {
@@ -158,8 +169,18 @@ impl Voices for FakeVoices {
 struct FakeEvents(Shared<World>);
 
 impl ReplyEvents for FakeEvents {
-    fn state(&self, said: &Said, state: ReplyState, reason: Option<&str>) {
-        self.0.lock().expect("world").events.push((
+    fn state(
+        &self,
+        said: &Said,
+        state: ReplyState,
+        reason: Option<&str>,
+        note: Option<&ReplyNote>,
+    ) {
+        let mut world = self.0.lock().expect("world");
+        if let Some(note) = note {
+            world.notes.push((said.reply_id.clone(), note.clone()));
+        }
+        world.events.push((
             said.window_label.clone(),
             said.reply_id.clone(),
             state,
@@ -174,6 +195,12 @@ impl MicWatch for FakeMic {
     fn read(&self) -> Mic {
         let mut world = self.0.lock().expect("world");
         world.mic_checks += 1;
+        if world.is_mic_held {
+            return Mic::Held;
+        }
+        if world.is_recording {
+            return Mic::Recording;
+        }
         if world.is_mic_unclear {
             return Mic::Unclear;
         }
@@ -183,6 +210,14 @@ impl MicWatch for FakeMic {
             };
         }
         Mic::Free
+    }
+
+    fn is_allowed_in_calls(&self) -> bool {
+        self.0.lock().expect("world").is_allowed_in_calls
+    }
+
+    fn is_listening(&self) -> bool {
+        self.0.lock().expect("world").is_listening
     }
 }
 
@@ -245,6 +280,7 @@ fn said(window_label: &str, reply_id: &str) -> Said {
         reply_id: reply_id.to_string(),
         language: "it".to_string(),
         text: "Ho fatto il rebase su main.".to_string(),
+        is_ask: false,
     }
 }
 
@@ -1007,6 +1043,7 @@ fn the_mic_is_asked_about_on_time_and_not_for_every_piece_of_sound() {
 fn blamed_on_dictate() -> Option<Silent> {
     Some(Silent {
         app: Some(DICTATE.to_string()),
+        is_recording: false,
     })
 }
 
@@ -1017,6 +1054,7 @@ fn an_answer_kept_silent_by_another_app_names_it_until_an_answer_plays() {
     rig.speak("main", "r1");
     assert_eq!(rig.silence.last(), blamed_on_dictate());
     rig.world.lock().expect("world").is_mic_taken = false;
+    rig.now += CALL_GONE;
     let line = rig.started("main", "r2");
     assert_eq!(rig.silence.last(), blamed_on_dictate());
     rig.audio(1, line, 25);
@@ -1056,3 +1094,5 @@ fn a_mic_nobody_can_read_keeps_the_answer_silent_and_blames_no_one() {
     assert_eq!(rig.last_reason().as_deref(), Some(MIC_TAKEN));
     assert_eq!(rig.silence.last(), None);
 }
+
+mod calls;

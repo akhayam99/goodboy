@@ -59,7 +59,12 @@ export const SETTING_SET: AnyVoiceCommand = commandFromStoreWrite<SettingArgs>({
       if (setting.scope === 'workspace' && args.workspace === undefined) {
         return { reason: NO_WORKSPACE };
       }
-      const current = setting.read({ state, workspaceId: args.workspace ?? null });
+      const workspaceId = args.workspace ?? null;
+      const blocked = setting.blockedFrom?.({ state, workspaceId, value: args.value }) ?? null;
+      if (blocked !== null) {
+        return { reason: blocked };
+      }
+      const current = setting.read({ state, workspaceId });
       return current === args.value ? { reason: `${setting.label} is already ${current}.` } : null;
     },
     confirmNow: ({ args }) =>

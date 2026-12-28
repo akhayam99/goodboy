@@ -72,6 +72,14 @@ export const CHOICE_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   dockBadge: ['dock badge', 'badge del dock', 'badge', 'contatore nel dock'],
   callChip: ['call chip', 'chip della chiamata', 'chip delle chiamate'],
+  replyInCalls: [
+    'read aloud in calls',
+    'speak in calls',
+    'parla in call',
+    'parla in chiamata',
+    'risposte a voce in call',
+    'voce in chiamata',
+  ],
   contrast: ['more contrast', 'contrasto', 'piu contrasto', 'alto contrasto'],
   plainTerminal: ['simple drawing', 'disegno semplice', 'terminale semplice'],
   backgroundDownload: [

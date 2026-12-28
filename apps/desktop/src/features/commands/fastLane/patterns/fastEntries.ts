@@ -7,6 +7,7 @@ import { CURRENT_PATTERNS } from './currentPatterns';
 import { NAV_PATTERNS } from './navPatterns';
 import { POINT_BACK_PATTERNS } from './pointBackPatterns';
 import { PULL_REQUEST_PATTERNS } from './pullRequestPatterns';
+import { REPLY_PATTERNS } from './replyPatterns';
 import { REVIEW_PATTERNS } from './reviewPatterns';
 import { SESSION_PATTERNS } from './sessionPatterns';
 import { TERMINAL_LOOK_PATTERNS } from './terminalLookPatterns';
@@ -20,6 +21,7 @@ export const FAST_ENTRIES: ReadonlyArray<FastEntry> = [
   ...AGENT_LEAD_PATTERNS,
   ...TERMINAL_LOOK_PATTERNS,
   ...PULL_REQUEST_PATTERNS,
+  ...REPLY_PATTERNS,
   ...REVIEW_PATTERNS,
   ...ASK_PATTERNS,
   ...POINT_BACK_PATTERNS,
