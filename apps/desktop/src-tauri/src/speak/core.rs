@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use serde::Serialize;
 
-use super::calls::{Calls, ReplyNote};
+use super::calls::{Calls, ReplyNote, Silenced};
 use super::link::{Ears, Heard, Launcher, Line};
 use super::output::{DeviceFault, Opened, Output};
 use super::player::{Played, Player};
@@ -42,6 +42,7 @@ pub(crate) struct Said {
     pub reply_id: String,
     pub language: String,
     pub text: String,
+    pub is_ask: bool,
 }
 
 pub(crate) enum Msg {
@@ -92,6 +93,8 @@ pub(crate) trait MicWatch: Send {
     fn read(&self) -> Mic;
 
     fn is_allowed_in_calls(&self) -> bool;
+
+    fn is_listening(&self) -> bool;
 }
 
 pub(crate) type Post = Arc<dyn Fn(Msg) -> bool + Send + Sync>;
@@ -188,18 +191,31 @@ impl Core {
         [idle, self.calls.wait(now)].into_iter().flatten().min()
     }
 
-    fn may_speak(&self, mic: &Mic) -> bool {
+    fn is_open_question(&self, said: &Said) -> bool {
+        said.is_ask && self.ports.mic.is_listening()
+    }
+
+    fn may_speak(&self, said: &Said, mic: &Mic) -> bool {
         match mic {
             Mic::Free => true,
             Mic::Held | Mic::Recording => false,
-            Mic::Taken { .. } | Mic::Unclear => self.ports.mic.is_allowed_in_calls(),
+            Mic::Taken { .. } | Mic::Unclear => {
+                !self.is_open_question(said) && self.ports.mic.is_allowed_in_calls()
+            }
         }
     }
 
     fn read_mic(&mut self, now: Duration) -> Mic {
         let mic = self.ports.mic.read();
-        self.calls.notice(&mic, now);
-        mic
+        self.calls.notice(mic, now)
+    }
+
+    fn silent_note(&mut self, said: &Said, mic: &Mic, was_heard: bool) -> Option<ReplyNote> {
+        let silenced = Silenced {
+            was_heard,
+            is_question: self.is_open_question(said),
+        };
+        self.calls.silent_note(mic, silenced)
     }
 
     fn heard_note(&mut self) -> Option<ReplyNote> {
@@ -215,7 +231,7 @@ impl Core {
         let has_spoken = active.has_spoken;
         let said = active.said.clone();
         let mic = self.read_mic(now);
-        if self.may_speak(&mic) {
+        if self.may_speak(&said, &mic) {
             let note = has_spoken.then(|| self.heard_note()).flatten();
             if note.is_some() {
                 self.tell(&said, ReplyState::Speaking, None, note.as_ref());
@@ -226,7 +242,7 @@ impl Core {
         if !has_spoken {
             self.ports.silence.note(&mic);
         }
-        let note = self.calls.silent_note(has_spoken);
+        let note = self.silent_note(&said, &mic, has_spoken);
         self.end_with(ReplyState::Stopped, Some(MIC_TAKEN), note.as_ref(), now);
     }
 
@@ -317,11 +333,11 @@ impl Core {
         self.ports.player.silence();
         self.emit(&said, ReplyState::Loading, None);
         let mic = self.read_mic(now);
-        if !self.may_speak(&mic) {
+        if !self.may_speak(&said, &mic) {
             log::info!("[speak] kept_silent mic={mic:?}");
             self.ports.silence.note(&mic);
             self.idle_since = Some(now);
-            let note = self.calls.silent_note(false);
+            let note = self.silent_note(&said, &mic, false);
             return self.tell(&said, ReplyState::Stopped, Some(MIC_TAKEN), note.as_ref());
         }
         let paths = match self.ports.voices.paths(&said.language) {

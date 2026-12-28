@@ -98,6 +98,7 @@ fn line(text: &str) -> Said {
         reply_id: "r1".to_string(),
         language: "it".to_string(),
         text: text.to_string(),
+        is_ask: false,
     }
 }
 
@@ -159,6 +160,10 @@ impl MicWatch for FreeMic {
     }
 
     fn is_allowed_in_calls(&self) -> bool {
+        false
+    }
+
+    fn is_listening(&self) -> bool {
         false
     }
 }

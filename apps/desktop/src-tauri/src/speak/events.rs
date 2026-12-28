@@ -86,6 +86,7 @@ mod tests {
                 note: Some(&ReplyNote {
                     kind: NoteKind::Heard,
                     is_recording: false,
+                    is_question: true,
                     app: Some("Acme Meet".to_string()),
                     is_on_speakers: true,
                 }),
@@ -96,6 +97,7 @@ mod tests {
                 "note": {
                     "kind": "heard",
                     "isRecording": false,
+                    "isQuestion": true,
                     "app": "Acme Meet",
                     "isOnSpeakers": true
                 }

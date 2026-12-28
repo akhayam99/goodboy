@@ -52,9 +52,10 @@ const HEADS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 const CALLS: ReadonlyArray<readonly [string, string]> = [
-  ['silent', "Silent, you're in a call on Acme Meet."],
-  ['recording', 'Silent, this meeting is being recorded.'],
-  ['heard', 'If you share audio, they hear this.'],
+  ['silent', 'Silent, you were in a call on Acme Meet.'],
+  ['recording', 'Silent, a meeting was being recorded.'],
+  ['question', 'Silent, someone in your call on Acme Meet could have answered.'],
+  ['heard', 'They can hear this if you share audio or use speakers.'],
   ['speakers', 'They can hear this through your microphone.'],
 ];
 

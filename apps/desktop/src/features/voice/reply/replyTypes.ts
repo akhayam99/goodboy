@@ -19,11 +19,12 @@ export const REPLY_SPEECH_STATES = [
   'failed',
 ] as const;
 
-export const REPLY_NOTE_KINDS = ['silent', 'cut', 'heard'] as const;
+export const REPLY_NOTE_KINDS = ['silent', 'cut', 'heard', 'was-heard'] as const;
 
 export type ReplyNote = {
   readonly kind: (typeof REPLY_NOTE_KINDS)[number];
   readonly isRecording: boolean;
+  readonly isQuestion: boolean;
   readonly app: string | null;
   readonly isOnSpeakers: boolean;
 };

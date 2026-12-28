@@ -27,6 +27,12 @@ export const REPLY_VOICE_SCENES = {
   'reply-voice-call-recording-dark': () => (
     <ReplyInCallsScene note={REPLY_NOTES.recording} theme="dark" />
   ),
+  'reply-voice-call-question': () => (
+    <ReplyInCallsScene note={REPLY_NOTES.question} theme="light" />
+  ),
+  'reply-voice-call-question-dark': () => (
+    <ReplyInCallsScene note={REPLY_NOTES.question} theme="dark" />
+  ),
   'reply-voice-call-heard': () => <ReplyInCallsScene note={REPLY_NOTES.heard} theme="light" />,
   'reply-voice-call-heard-dark': () => <ReplyInCallsScene note={REPLY_NOTES.heard} theme="dark" />,
   'reply-voice-call-speakers': () => (

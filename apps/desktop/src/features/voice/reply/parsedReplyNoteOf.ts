@@ -17,6 +17,7 @@ export const parsedReplyNoteOf = ({ value }: Params): ReplyNote | null => {
   return {
     kind,
     isRecording: Reflect.get(value, 'isRecording') === true,
+    isQuestion: Reflect.get(value, 'isQuestion') === true,
     app: typeof app === 'string' && app.trim() !== '' ? app : null,
     isOnSpeakers: Reflect.get(value, 'isOnSpeakers') === true,
   };

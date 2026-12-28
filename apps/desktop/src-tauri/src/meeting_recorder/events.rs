@@ -1,17 +1,26 @@
-use tauri::{AppHandle, Emitter};
+use tauri::{AppHandle, Emitter, Manager};
 
 use super::presence::{PresenceSink, PresenceSnapshot, PRESENCE_EVENT};
 use super::state::RecorderSnapshot;
+use crate::speak::VoiceReply;
 
 pub(crate) const STATE_EVENT: &str = "meeting-recorder-state";
 
 pub(crate) trait EventSink: Send + Sync {
+    fn before_capture(&self);
+
     fn publish(&self, snapshot: &RecorderSnapshot);
 }
 
 pub(crate) struct TauriEvents(pub AppHandle);
 
 impl EventSink for TauriEvents {
+    fn before_capture(&self) {
+        if let Some(reply) = self.0.try_state::<VoiceReply>() {
+            reply.hush();
+        }
+    }
+
     fn publish(&self, snapshot: &RecorderSnapshot) {
         if let Err(error) = self.0.emit(STATE_EVENT, snapshot) {
             log::warn!("meeting recorder state event failed: {error}");
@@ -44,6 +53,8 @@ pub(crate) mod collect {
     }
 
     impl EventSink for Collected {
+        fn before_capture(&self) {}
+
         fn publish(&self, snapshot: &RecorderSnapshot) {
             self.0.lock().expect("lock").push(snapshot.clone());
         }

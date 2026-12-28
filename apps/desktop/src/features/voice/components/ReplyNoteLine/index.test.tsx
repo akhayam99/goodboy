@@ -33,7 +33,7 @@ import { ReplyNoteLine } from '.';
 
 const A = aSession({ goal: 'Refund the duplicate payout' });
 const READ = { name: 'Read aloud in calls' };
-const SILENT = "Silent, you're in a call on Acme Meet.";
+const SILENT = 'Silent, you were in a call on Acme Meet.';
 
 let store: StoryStore;
 
@@ -91,7 +91,13 @@ const tell = ({ key = 'answer:one', state = 'stopped', note }: TellParams): void
   });
 };
 
-const CALL = { kind: 'silent', isRecording: false, app: 'Acme Meet', isOnSpeakers: false };
+const CALL = {
+  kind: 'silent',
+  isRecording: false,
+  isQuestion: false,
+  app: 'Acme Meet',
+  isOnSpeakers: false,
+};
 
 const spoken = (): ReadonlyArray<unknown> =>
   storySpies.tauriInvoke.mock.calls
@@ -181,7 +187,31 @@ describe('the note about a call', () => {
     render(<ReplyNoteLine />);
     tell({ note: { ...CALL, isRecording: true, app: null } });
 
-    screen.getByText('Silent, this meeting is being recorded.');
+    screen.getByText('Silent, a meeting was being recorded.');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('offers no switch for a question that others could answer, because it stays silent', () => {
+    render(<ReplyNoteLine />);
+    tell({ note: { ...CALL, isQuestion: true } });
+
+    screen.getByText('Silent, someone in your call on Acme Meet could have answered.');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('says who could hear it in the past once the voice ends', () => {
+    render(<ReplyNoteLine />);
+    tell({ state: 'speaking', note: { ...CALL, kind: 'heard' } });
+    act(() =>
+      hearReplyState({
+        speech: { replyId: 'reply-one', state: 'finished' },
+        getState: store.getState,
+      }),
+    );
+
+    screen.getByText(
+      'You were in a call on Acme Meet. They could hear this if you shared audio or used speakers.',
+    );
     expect(screen.queryByRole('button')).toBeNull();
   });
 
@@ -189,7 +219,9 @@ describe('the note about a call', () => {
     render(<ReplyNoteLine />);
     tell({ state: 'speaking', note: { ...CALL, kind: 'heard' } });
 
-    screen.getByText("You're in a call on Acme Meet. If you share audio, they hear this.");
+    screen.getByText(
+      "You're in a call on Acme Meet. They can hear this if you share audio or use speakers.",
+    );
     expect(screen.queryByRole('button')).toBeNull();
     expect(store.getState().voiceReplySpeaking?.replyId).toBe('reply-one');
   });
@@ -215,7 +247,13 @@ describe('the note about a call', () => {
         speech: {
           replyId: 'reply-one',
           state: 'stopped',
-          note: { kind: 'silent', isRecording: false, app: null, isOnSpeakers: false },
+          note: {
+            kind: 'silent',
+            isRecording: false,
+            isQuestion: false,
+            app: null,
+            isOnSpeakers: false,
+          },
         },
         getState: store.getState,
       });

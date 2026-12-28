@@ -10,10 +10,10 @@ type Params = {
 };
 
 export const readTarget = async ({ target, getState }: Params): Promise<void> => {
-  const { key, language } = target;
+  const { key, language, isAsk } = target;
   const text = spokenReplyOf({ markdown: target.markdown, isWhole: target.isWhole === true });
   if (text === null || language === null || !isVoiceReadyIn({ state: getState(), language })) {
     return;
   }
-  await speakReply({ key, text, language, getState });
+  await speakReply({ key, text, language, isAsk, getState });
 };

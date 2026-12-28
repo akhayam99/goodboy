@@ -4,6 +4,7 @@ fn note(kind: NoteKind) -> ReplyNote {
     ReplyNote {
         kind,
         is_recording: false,
+        is_question: false,
         app: Some(DICTATE.to_string()),
         is_on_speakers: false,
     }
@@ -37,6 +38,14 @@ impl Rig {
         };
         self.audio(1, line, 25);
         self.pull(Duration::ZERO);
+    }
+
+    fn ask(&mut self, window_label: &str, reply_id: &str) {
+        self.remote.speak(Said {
+            is_ask: true,
+            ..said(window_label, reply_id)
+        });
+        self.pump();
     }
 
     fn last_state(&self) -> Option<(String, ReplyState)> {
@@ -124,7 +133,7 @@ fn a_call_that_starts_mid_answer_goes_on_with_the_switch_on_and_tells_it_once() 
 }
 
 #[test]
-fn turning_the_switch_off_in_any_window_ends_an_answer_in_a_call() {
+fn turning_the_switch_off_in_any_window_ends_an_answer_and_does_not_explain_the_switch() {
     let mut rig = rig();
     rig.set(|world| {
         world.is_mic_taken = true;
@@ -134,7 +143,10 @@ fn turning_the_switch_off_in_any_window_ends_an_answer_in_a_call() {
     rig.set(|world| world.is_allowed_in_calls = false);
     rig.watch();
     assert_eq!(rig.last_state(), Some(state("r1", ReplyState::Stopped)));
-    assert_eq!(rig.notes().last(), Some(&told("r1", NoteKind::Cut)));
+    assert_eq!(rig.notes(), vec![told("r1", NoteKind::Heard)]);
+    rig.speak("main", "r2");
+    assert_eq!(rig.last_state(), Some(state("r2", ReplyState::Stopped)));
+    assert_eq!(rig.notes().len(), 1);
 }
 
 #[test]
@@ -259,4 +271,151 @@ fn a_long_call_is_told_once_and_nothing_is_watched_after_it_ends() {
     rig.set(|world| world.is_mic_taken = false);
     rig.pass(CALL_GONE + CALL_CHECK * 2);
     assert_eq!(rig.core.wait(rig.now), None);
+}
+
+fn heard_on(is_on_speakers: bool) -> ReplyNote {
+    ReplyNote {
+        is_on_speakers,
+        ..note(NoteKind::Heard)
+    }
+}
+
+fn question(kind: NoteKind) -> ReplyNote {
+    ReplyNote {
+        is_question: true,
+        ..note(kind)
+    }
+}
+
+#[test]
+fn a_sound_that_moves_mid_answer_is_told_again_and_only_then() {
+    let mut rig = rig();
+    rig.set(|world| {
+        world.is_mic_taken = true;
+        world.is_allowed_in_calls = true;
+    });
+    rig.say("main", "r1");
+    rig.watch();
+    rig.set(|world| world.is_on_speakers = true);
+    rig.watch();
+    rig.watch();
+    assert_eq!(rig.last_state(), Some(state("r1", ReplyState::Speaking)));
+    assert_eq!(
+        rig.notes(),
+        vec![
+            ("r1".to_string(), heard_on(false)),
+            ("r1".to_string(), heard_on(true)),
+        ]
+    );
+}
+
+#[test]
+fn a_sound_that_moved_between_two_answers_is_told_on_the_second() {
+    let mut rig = rig();
+    rig.set(|world| {
+        world.is_mic_taken = true;
+        world.is_allowed_in_calls = true;
+    });
+    rig.say("main", "r1");
+    rig.set(|world| world.is_on_speakers = true);
+    rig.say("main", "r2");
+    rig.say("main", "r3");
+    assert_eq!(
+        rig.notes(),
+        vec![
+            ("r1".to_string(), heard_on(false)),
+            ("r2".to_string(), heard_on(true)),
+        ]
+    );
+}
+
+#[test]
+fn a_question_stays_silent_in_a_call_while_the_mic_listens_and_says_why_once() {
+    let mut rig = rig();
+    rig.set(|world| {
+        world.is_mic_taken = true;
+        world.is_allowed_in_calls = true;
+        world.is_listening = true;
+    });
+    rig.ask("main", "r1");
+    rig.ask("main", "r2");
+    assert_eq!(rig.last_state(), Some(state("r2", ReplyState::Stopped)));
+    assert!(rig.requests().is_empty());
+    assert_eq!(
+        rig.notes(),
+        vec![("r1".to_string(), question(NoteKind::Silent))]
+    );
+    rig.say("main", "r3");
+    assert_eq!(rig.last_state(), Some(state("r3", ReplyState::Speaking)));
+}
+
+#[test]
+fn a_question_stays_silent_while_the_mic_listens_and_nobody_can_tell_if_there_is_a_call() {
+    let mut rig = rig();
+    rig.set(|world| {
+        world.is_mic_unclear = true;
+        world.is_allowed_in_calls = true;
+        world.is_listening = true;
+    });
+    rig.ask("main", "r1");
+    assert_eq!(rig.last_state(), Some(state("r1", ReplyState::Stopped)));
+    assert!(rig.requests().is_empty());
+    assert_eq!(rig.notes(), Vec::new());
+}
+
+#[test]
+fn a_question_is_read_when_nobody_else_can_answer_it() {
+    for (is_mic_taken, is_listening) in [(true, false), (false, true)] {
+        let mut rig = rig();
+        rig.set(|world| {
+            world.is_mic_taken = is_mic_taken;
+            world.is_allowed_in_calls = true;
+            world.is_listening = is_listening;
+        });
+        rig.ask("main", "r1");
+        assert!(!rig.requests().is_empty());
+    }
+}
+
+#[test]
+fn an_app_that_lets_go_of_the_mic_for_a_moment_is_still_a_call() {
+    let mut rig = rig();
+    rig.set(|world| world.is_mic_taken = true);
+    rig.speak("main", "r1");
+    rig.set(|world| world.is_mic_taken = false);
+    rig.pass(CALL_CHECK * 3);
+    rig.speak("main", "r2");
+    assert_eq!(rig.last_state(), Some(state("r2", ReplyState::Stopped)));
+    assert!(rig.requests().is_empty());
+    rig.pass(CALL_GONE);
+    rig.say("main", "r3");
+    assert_eq!(rig.last_state(), Some(state("r3", ReplyState::Speaking)));
+}
+
+#[test]
+fn an_answer_right_after_a_call_never_claims_that_people_hear_it() {
+    let mut rig = rig();
+    rig.set(|world| {
+        world.is_mic_taken = true;
+        world.is_allowed_in_calls = true;
+        world.is_listening = true;
+    });
+    rig.ask("main", "r1");
+    rig.set(|world| world.is_mic_taken = false);
+    rig.say("main", "r2");
+    assert_eq!(rig.last_state(), Some(state("r2", ReplyState::Speaking)));
+    assert_eq!(
+        rig.notes(),
+        vec![("r1".to_string(), question(NoteKind::Silent))]
+    );
+}
+
+#[test]
+fn a_recording_that_ended_keeps_nothing_silent() {
+    let mut rig = rig();
+    rig.set(|world| world.is_recording = true);
+    rig.speak("main", "r1");
+    rig.set(|world| world.is_recording = false);
+    rig.say("main", "r2");
+    assert_eq!(rig.last_state(), Some(state("r2", ReplyState::Speaking)));
 }

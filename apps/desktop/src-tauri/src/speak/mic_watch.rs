@@ -105,6 +105,12 @@ impl MicWatch for SystemMicWatch {
     fn is_allowed_in_calls(&self) -> bool {
         is_switch_on(crate::editor::read_text_setting(&self.0, IN_CALLS_KEY).as_deref())
     }
+
+    fn is_listening(&self) -> bool {
+        self.0
+            .try_state::<Arc<Captures>>()
+            .is_some_and(|captures| captures.has_listen())
+    }
 }
 
 #[cfg(all(test, target_os = "macos"))]

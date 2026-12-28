@@ -5,13 +5,24 @@ type Params = {
 };
 
 export const replyNoteLineOf = ({ note }: Params): string => {
-  const place = note.app === null ? "you're in a call" : `you're in a call on ${note.app}`;
+  const call = note.app === null ? 'call' : `call on ${note.app}`;
   if (note.kind === 'heard') {
     const reach = note.isOnSpeakers
-      ? 'They can hear this through your microphone.'
-      : 'If you share audio, they hear this.';
-    return `Y${place.slice(1)}. ${reach}`;
+      ? 'through your microphone'
+      : 'if you share audio or use speakers';
+    return `You're in a ${call}. They can hear this ${reach}.`;
+  }
+  if (note.kind === 'was-heard') {
+    const reach = note.isOnSpeakers
+      ? 'through your microphone'
+      : 'if you shared audio or used speakers';
+    return `You were in a ${call}. They could hear this ${reach}.`;
   }
   const opening = note.kind === 'cut' ? 'Stopped' : 'Silent';
-  return `${opening}, ${note.isRecording ? 'this meeting is being recorded' : place}.`;
+  if (note.isRecording) {
+    return `${opening}, a meeting was being recorded.`;
+  }
+  return note.isQuestion
+    ? `${opening}, someone in your ${call} could have answered.`
+    : `${opening}, you were in a ${call}.`;
 };

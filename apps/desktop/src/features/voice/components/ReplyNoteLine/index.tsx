@@ -14,7 +14,8 @@ export const ReplyNoteLine = () => {
   if (note === null) {
     return null;
   }
-  const canRead = note.kind !== 'heard' && !note.isRecording;
+  const isUnread = note.kind === 'silent' || note.kind === 'cut';
+  const canRead = isUnread && !note.isRecording && !note.isQuestion;
   return (
     <div data-reply-note={note.kind} className="flex min-w-0 flex-col items-start">
       <p role="status" className="max-w-full text-meta break-words text-muted-foreground">

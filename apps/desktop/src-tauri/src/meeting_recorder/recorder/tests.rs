@@ -10,9 +10,10 @@ use crate::meeting_recorder::capture::{
 use crate::meeting_recorder::engine::fake::{Behavior, FakeEngine};
 use crate::meeting_recorder::error::RecorderError;
 use crate::meeting_recorder::events::collect::Collected;
+use crate::meeting_recorder::events::EventSink;
 use crate::meeting_recorder::state::{
-    ChannelStatus, EngineStatus, FailureKind, PauseCause, RecorderState, SettingsPane,
-    KEEP_GOING_MS, LEAVE_GRACE_MS,
+    ChannelStatus, EngineStatus, FailureKind, PauseCause, RecorderSnapshot, RecorderState,
+    SettingsPane, KEEP_GOING_MS, LEAVE_GRACE_MS,
 };
 use crate::meeting_recorder::store::tests::{Fixture, HARBORLINE};
 use crate::meeting_recorder::transcript::memory::MemoryTranscript;
@@ -176,6 +177,41 @@ fn asking_to_start_without_consent_only_enters_consenting() {
     assert_eq!(snapshot.meeting_key.as_deref(), Some(KEY));
     assert!(!harness.backend.is_live(Channel::Mic));
     assert_eq!(harness.backend.sinks.lock().expect("lock").len(), 0);
+}
+
+struct QuietFirst {
+    backend: Arc<FakeBackend>,
+    open_channels: Mutex<Vec<usize>>,
+}
+
+impl EventSink for QuietFirst {
+    fn before_capture(&self) {
+        let open = self.backend.sinks.lock().expect("lock").len();
+        self.open_channels.lock().expect("lock").push(open);
+    }
+
+    fn publish(&self, _snapshot: &RecorderSnapshot) {}
+}
+
+#[test]
+fn the_reply_voice_is_stopped_before_the_first_channel_opens() {
+    let backend = Arc::new(FakeBackend::new(true));
+    let events = Arc::new(QuietFirst {
+        backend: backend.clone(),
+        open_channels: Mutex::default(),
+    });
+    let recorder = Recorder::with_clock(
+        backend,
+        Arc::new(FakeEngine::new(Behavior::Echo)),
+        Arc::new(MemoryTranscript::default()),
+        events.clone(),
+        WINDOW,
+        Arc::new(|| T0),
+    );
+    recorder.start(KEY, false).expect("asks");
+    assert!(events.open_channels.lock().expect("lock").is_empty());
+    recorder.start(KEY, true).expect("starts");
+    assert_eq!(*events.open_channels.lock().expect("lock"), [0]);
 }
 
 #[test]

@@ -858,3 +858,14 @@ fn a_stop_in_the_middle_of_a_partial_drops_its_answer() {
     assert_eq!(count_of(&rig), 0);
     assert_eq!(live_mics(&rig), 0);
 }
+
+#[test]
+fn a_mic_paused_for_the_voice_still_counts_as_listening() {
+    let rig = listen_rig();
+    assert!(!rig.captures.has_listen());
+    let id = listen(&rig, "main").unwrap();
+    rig.captures.listen_pause(&id, "main").unwrap();
+    assert!(rig.captures.has_listen());
+    rig.captures.listen_cancel_window("main");
+    assert!(!rig.captures.has_listen());
+}

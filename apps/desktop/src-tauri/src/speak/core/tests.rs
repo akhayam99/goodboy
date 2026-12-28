@@ -50,6 +50,7 @@ struct World {
     is_recording: bool,
     is_allowed_in_calls: bool,
     is_on_speakers: bool,
+    is_listening: bool,
     notes: Vec<(String, ReplyNote)>,
     mic_checks: usize,
 }
@@ -214,6 +215,10 @@ impl MicWatch for FakeMic {
     fn is_allowed_in_calls(&self) -> bool {
         self.0.lock().expect("world").is_allowed_in_calls
     }
+
+    fn is_listening(&self) -> bool {
+        self.0.lock().expect("world").is_listening
+    }
 }
 
 struct Rig {
@@ -275,6 +280,7 @@ fn said(window_label: &str, reply_id: &str) -> Said {
         reply_id: reply_id.to_string(),
         language: "it".to_string(),
         text: "Ho fatto il rebase su main.".to_string(),
+        is_ask: false,
     }
 }
 
@@ -1048,6 +1054,7 @@ fn an_answer_kept_silent_by_another_app_names_it_until_an_answer_plays() {
     rig.speak("main", "r1");
     assert_eq!(rig.silence.last(), blamed_on_dictate());
     rig.world.lock().expect("world").is_mic_taken = false;
+    rig.now += CALL_GONE;
     let line = rig.started("main", "r2");
     assert_eq!(rig.silence.last(), blamed_on_dictate());
     rig.audio(1, line, 25);
