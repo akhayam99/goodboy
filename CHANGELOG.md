@@ -19,26 +19,26 @@ This release connects a mailbox step by step, lets Fido speak in a call when you
 ### Improved
 
 #### Connect a mailbox without the Mail app
-<!-- gb area=app pr=0 -->
+<!-- gb area=app pr=3004 -->
 
 Pick Gmail, iCloud, Fastmail, Yahoo or **Other**, and three steps take you through it: your address, an app password, and where to paste it. Goodboy opens the right page of your provider, and says why when a server refuses. New mail arrives with the Mail app closed. A mailbox you read through Mail can move over, with what you marked **Done** or **Later**.
 
 #### Fido in a call
-<!-- gb area=app screen=settings/app pr=0 -->
+<!-- gb area=app screen=settings/app pr=3004 -->
 
 Fido can read its answers aloud while you are in a call. It is off until you turn on **Read aloud in calls**, in Settings under **Voice and meetings**, below **Read answers aloud**. Others can hear it, through your microphone or when you share the sound of your Mac. When Fido stays silent in a call, its card says why, once per call.
 
 #### A passkey for Google on this Mac
-<!-- gb area=app pr=0 -->
+<!-- gb area=app pr=3004 -->
 
 Press **Skip passkey** at Google and sign in another way, and the tab offers **Add passkey**. It opens the passkey page of your Google account, so you can use Touch ID here next time. A passkey kept in iCloud still can't open in a tab.
 
 ### Fixed
 
-- Fixed the passkey line above a tab staying with nothing to skip, or saying nothing when a site asked again. It says what to do next. <!-- gb area=app pr=0 -->
-- Fixed one agent that fixes a push showing up to three times on the page of a branch. <!-- gb area=review pr=0 -->
-- Fixed **Apply** failing while an agent works in the folder. **Apply**, **Undo**, **Commit**, **Push** and **Rebase** wait there, and each button says which agent it waits for. <!-- gb area=review pr=0 -->
-- Fixed backslashes showing in the short line of a comment. <!-- gb area=review pr=0 -->
+- Fixed the passkey line above a tab staying with nothing to skip, or saying nothing when a site asked again. It says what to do next. <!-- gb area=app pr=3004 -->
+- Fixed one agent that fixes a push showing up to three times on the page of a branch. <!-- gb area=review pr=3004 -->
+- Fixed **Apply** failing while an agent works in the folder. **Apply**, **Undo**, **Commit**, **Push** and **Rebase** wait there, and each button says which agent it waits for. <!-- gb area=review pr=3004 -->
+- Fixed backslashes showing in the short line of a comment. <!-- gb area=review pr=3004 -->
 
 ## Goodboy v0.69.3
 
