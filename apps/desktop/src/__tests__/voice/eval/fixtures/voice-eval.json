@@ -9532,6 +9532,42 @@
       "why": "A session holds several branches of one project, each in its own folder."
     },
     {
+      "id": "mail-draft-reply-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi alla mail di Dana che va bene venerdì",
+      "plan": [
+        {
+          "cmd": "mail.draftReply",
+          "args": {
+            "mail": {
+              "spoken": "Dana"
+            },
+            "goal": "va bene venerdì"
+          }
+        }
+      ],
+      "why": "The draft shows under the mail and nothing is sent."
+    },
+    {
+      "id": "mail-draft-reply-en",
+      "lang": "en",
+      "on": "home",
+      "said": "reply to the mail of Dana that Friday works",
+      "plan": [
+        {
+          "cmd": "mail.draftReply",
+          "args": {
+            "mail": {
+              "spoken": "Dana"
+            },
+            "goal": "Friday works"
+          }
+        }
+      ],
+      "why": "The draft shows under the mail and nothing is sent."
+    },
+    {
       "id": "para-project.detach-it",
       "lang": "it",
       "on": "session:S2",

@@ -4,7 +4,7 @@ import type { MailTurnParams } from './types';
 
 const MAX_TURNS = 20;
 
-export const openMailTurn = ({ set, get }: SliceDeps) => {
+export const beginMailTurn = ({ set, get }: SliceDeps) => {
   return ({ workspaceId, rowHash, turn }: MailTurnParams): boolean => {
     const key = mailChatKeyOf({ workspaceId, rowHash });
     const turns = get().mailChats[key] ?? [];

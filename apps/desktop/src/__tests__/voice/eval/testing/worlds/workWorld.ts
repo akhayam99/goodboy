@@ -2,6 +2,7 @@ import type { WorldBuilder } from './caseWorld';
 import { workBrowser } from './workBrowser';
 import { workChats } from './workChats';
 import { workConnections } from './workConnections';
+import { workMails } from './workMails';
 import { workMeetings } from './workMeetings';
 import { workNotifications } from './workNotifications';
 import { workPorts } from './workPorts';
@@ -15,6 +16,7 @@ const BUILDERS: ReadonlyArray<WorldBuilder> = [
   workBrowser,
   workChats,
   workConnections,
+  workMails,
   workMeetings,
   workNotifications,
   workPorts,

@@ -18,7 +18,7 @@ export const askAboutMail = async ({
   mails,
   question,
 }: Params): Promise<MailChatTurn | null> => {
-  const { mailChats, openMailTurn, settleMailTurn } = useAppStore.getState();
+  const { mailChats, beginMailTurn, settleMailTurn } = useAppStore.getState();
   const asked = question.trim();
   const turns = (mailChats[mailChatKeyOf({ workspaceId, rowHash })] ?? []).filter(
     ({ status }) => status === 'done',
@@ -34,7 +34,7 @@ export const askAboutMail = async ({
     isReplyAsked: false,
     check: null,
   };
-  if (asked === '' || !openMailTurn({ workspaceId, rowHash, turn })) {
+  if (asked === '' || !beginMailTurn({ workspaceId, rowHash, turn })) {
     return null;
   }
   const isGone = (): boolean =>

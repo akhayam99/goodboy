@@ -85,14 +85,18 @@ export const forkMount = (set: SetFn, get: GetFn) => {
             const sameRequest =
               planned !== null && mountOperationInputMatches({ operation, expected: identity });
             const askedName =
-              adopt || input.isNameExact === true || requested === ''
+              input.isNameExact === true || requested === ''
                 ? requested
                 : resolveRequestedBranchName({ get, session, project, requested });
             const ownView = sameRequest
               ? views.find((candidate) => candidate.id === planned)
               : undefined;
-            const isOnAskedBranch = askedName === '' || ownView?.branch === askedName;
-            const landed = isOnAskedBranch && ownView?.worktreePath != null ? ownView : undefined;
+            const isMoved =
+              requested !== '' &&
+              ownView !== undefined &&
+              ownView.branch !== askedName &&
+              !(adopt && ownView.branch === requested);
+            const landed = !isMoved && ownView?.worktreePath != null ? ownView : undefined;
             if (landed !== undefined) {
               await succeedMountOperation({
                 operation,
@@ -106,8 +110,7 @@ export const forkMount = (set: SetFn, get: GetFn) => {
               applyMountViews({ set, sessionId, views });
               return landed;
             }
-            const isPlannedFree = sameRequest && isOnAskedBranch;
-            const mountId = isPlannedFree && planned !== null ? planned : generatedMountId;
+            const mountId = sameRequest && !isMoved ? planned : generatedMountId;
             const remoteBranches = await listBranchNames({ repoPath: project.rootPath }).catch(
               () => [] as ReadonlyArray<string>,
             );

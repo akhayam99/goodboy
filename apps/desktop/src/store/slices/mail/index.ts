@@ -17,7 +17,7 @@ import { loadMailAccounts } from './loadMailAccounts';
 import { loadMailLook } from './loadMailLook';
 import { markMailRow } from './markMailRow';
 import { noteMailOnScreen } from './noteMailOnScreen';
-import { openMailTurn } from './openMailTurn';
+import { beginMailTurn } from './beginMailTurn';
 import { sealMail } from './sealMail';
 import { settleMailTurn } from './settleMailTurn';
 import { showMailAccount } from './showMailAccount';
@@ -43,7 +43,7 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   unhideMail: unhideMail({ set, get }),
   sealMail: sealMail({ set }),
   eraseMailData: eraseMailData({ set, get }),
-  openMailTurn: openMailTurn({ set, get }),
+  beginMailTurn: beginMailTurn({ set, get }),
   settleMailTurn: settleMailTurn({ set, get }),
   dropMailTurn: dropMailTurn({ set }),
   clearMailChat: clearMailChat({ set }),
