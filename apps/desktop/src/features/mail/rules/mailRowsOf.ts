@@ -78,7 +78,6 @@ const mailRowOf = ({ bucket, context, locked }: RowParams): MailRow => {
       mails,
       kind,
       turn,
-      items,
       context,
       isLocked,
       hasSession: session !== undefined,

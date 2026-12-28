@@ -1,5 +1,6 @@
 import type { MailMessage } from '@goodboy/types';
-import type { MailCheck, MailReader } from '../../work/mailWorkTypes';
+import type { MailChatTurn } from '../../work/mailChatTypes';
+import type { MailReader } from '../../work/mailWorkTypes';
 
 export type MailDraft = {
   readonly text: string;
@@ -15,9 +16,11 @@ export type MailSessionForm = {
   readonly isQuoted: boolean;
 };
 
-export type MailDockBusy = 'draft' | 'check' | 'question' | 'session' | 'job' | 'put';
+export type MailDockBusy = 'draft' | 'session' | 'job' | 'put';
 
 export type DraftTextParams = { readonly text: string };
+
+export type AskParams = { readonly asked: string };
 
 export type MailDockState = {
   readonly reader: MailReader | null;
@@ -25,19 +28,21 @@ export type MailDockState = {
   readonly error: string | null;
   readonly draft: MailDraft | null;
   readonly session: MailSessionForm | null;
+  readonly turns: ReadonlyArray<MailChatTurn>;
+  readonly isAnswering: boolean;
+  readonly isChatOpen: boolean;
   readonly question: string;
   readonly freeLabel: string | null;
-  readonly checked: MailCheck | null;
   readonly setQuestion: (question: string) => void;
   readonly setDraftText: (params: DraftTextParams) => void;
   readonly setSession: (form: MailSessionForm | null) => void;
   readonly openSessionForm: () => void;
   readonly discard: () => void;
-  readonly suggestQuestion: () => Promise<void>;
+  readonly ask: (params: AskParams) => Promise<void>;
+  readonly toggleChat: () => void;
+  readonly clearChat: () => void;
   readonly writeDraft: () => Promise<void>;
   readonly putDraft: () => Promise<void>;
-  readonly check: () => Promise<void>;
-  readonly openCheck: () => void;
   readonly startSession: () => Promise<void>;
   readonly runJob: () => Promise<void>;
 };

@@ -624,8 +624,13 @@ mail-account
 mail-accounts-one
 mail-accounts-seven
 mail-accounts-three
+mail-answer
 mail-busy
 mail-busy-some
+mail-chat-draft
+mail-chat-failed
+mail-chat-folded
+mail-chat-long
 mail-check
 mail-closed
 mail-connect
@@ -644,7 +649,6 @@ mail-connected
 mail-draft
 mail-empty
 mail-failed
-mail-finding
 mail-folded
 mail-home
 mail-imitation
@@ -660,6 +664,7 @@ mail-no-mail
 mail-notices
 mail-open
 mail-pile
+mail-questions
 mail-reading
 mail-sent-missing
 mail-session

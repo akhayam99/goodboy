@@ -491,7 +491,7 @@ export const NON_SESSION_STATE_KEYS = [
   'mailHides',
   'mailSealed',
   'mailError',
-  'mailChecks',
+  'mailChats',
   'meetingsView',
   'meetingsList',
   'meetingsFacts',

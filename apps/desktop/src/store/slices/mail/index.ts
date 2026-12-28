@@ -1,4 +1,5 @@
 import type { SliceDeps } from '../../slice-types';
+import { clearMailChat } from './clearMailChat';
 import { connectMacMail } from './connectMacMail';
 import { connectMailAccount } from './connectMailAccount';
 import { disconnectMailAccount } from './disconnectMailAccount';
@@ -12,9 +13,10 @@ import { leaveMail } from './leaveMail';
 import { loadMail } from './loadMail';
 import { loadMailAccounts } from './loadMailAccounts';
 import { markMailRow } from './markMailRow';
+import { openMailTurn } from './openMailTurn';
 import { sealMail } from './sealMail';
+import { settleMailTurn } from './settleMailTurn';
 import { showMailAccount } from './showMailAccount';
-import { startMailCheck } from './startMailCheck';
 import { undoMailMark } from './undoMailMark';
 import { unhideMail } from './unhideMail';
 
@@ -36,7 +38,9 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   unhideMail: unhideMail({ set, get }),
   sealMail: sealMail({ set }),
   eraseMailData: eraseMailData({ set, get }),
-  startMailCheck: startMailCheck({ set, get }),
+  openMailTurn: openMailTurn({ set, get }),
+  settleMailTurn: settleMailTurn({ set, get }),
+  clearMailChat: clearMailChat({ set }),
 });
 
 export { mailInitialState } from './state';

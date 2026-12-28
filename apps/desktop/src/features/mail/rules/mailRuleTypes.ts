@@ -52,7 +52,6 @@ export type MailTurn = 'yours' | 'theirs' | 'done';
 
 export type MailWork =
   | 'reply'
-  | 'check'
   | 'time'
   | 'review'
   | 'cause'

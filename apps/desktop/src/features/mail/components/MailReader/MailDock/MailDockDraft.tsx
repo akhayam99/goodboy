@@ -1,7 +1,6 @@
 import { Button, Textarea } from '@goodboy/ui';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
-import { MailDockFrame } from './MailDockFrame';
 
 type Props = {
   readonly state: MailDockState;
@@ -13,7 +12,7 @@ export const MailDockDraft = ({ state: dock }: Props) => {
     return null;
   }
   return (
-    <MailDockFrame error={dock.error}>
+    <>
       <span className="text-meta text-muted-foreground">
         {`Draft by ${draft.readBy.label}, from ${draft.sources}`}
       </span>
@@ -21,6 +20,7 @@ export const MailDockDraft = ({ state: dock }: Props) => {
         aria-label="Draft"
         autoGrow
         minRows={3}
+        maxRows={8}
         value={draft.text}
         onChange={(event) => dock.setDraftText({ text: event.target.value })}
       />
@@ -43,6 +43,6 @@ export const MailDockDraft = ({ state: dock }: Props) => {
           </Button>
         )}
       </div>
-    </MailDockFrame>
+    </>
   );
 };

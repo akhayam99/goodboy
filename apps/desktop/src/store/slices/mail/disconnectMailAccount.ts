@@ -33,6 +33,7 @@ export const disconnectMailAccount = ({ set, get }: SliceDeps) => {
           step: () => removeMailAccount({ db: tauriDatabase, accountId }),
           commit: () => {
             set((state) => ({
+              mailChats: {},
               mailInboxes: mailInboxesKeptOf({
                 inboxes: state.mailInboxes,
                 isKept: ({ accountId: id }) => id !== accountId,

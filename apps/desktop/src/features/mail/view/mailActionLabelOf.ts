@@ -4,7 +4,6 @@ type Params = { readonly work: MailWork };
 
 const LABELS = {
   reply: 'Draft a reply',
-  check: 'Check first',
   time: 'Check my calendar',
   review: 'Review',
   cause: 'Find the cause',

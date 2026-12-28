@@ -1,4 +1,4 @@
-import type { MailDraftRequest, MailMessage, ProjectId, WorkspaceId } from '@goodboy/types';
+import type { MailDraftRequest, MailMessage, WorkspaceId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { useEffect, useRef, useState } from 'react';
 import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
@@ -13,17 +13,20 @@ import type { MailEntry } from '../../view/mailEntryTypes';
 import { mailItemUrlOf } from '../../view/mailItemUrlOf';
 import { mailReminderAtOf } from '../../view/mailReminderAtOf';
 import { mailSessionGoalOf } from '../../view/mailSessionGoalOf';
+import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import { addMailToList } from '../../work/addMailToList';
+import { askAboutMail } from '../../work/askAboutMail';
 import { mailDraftRefsOf } from '../../work/mailDraftRefsOf';
-import { mailQuestionOf } from '../../work/mailQuestionOf';
+import { mailChatKeyOf } from '../../work/mailChatKeyOf';
+import type { MailChatTurn } from '../../work/mailChatTypes';
 import { mailReaderOf } from '../../work/mailReaderOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
 import { openMailReview } from '../../work/openMailReview';
-import { startMailCheck } from '../../work/startMailCheck';
 import { startMailSession } from '../../work/startMailSession';
 import type { MailActions } from '../useMailActions';
 import { useMailFreeTime } from '../useMailFreeTime';
 import type {
+  AskParams,
   DraftTextParams,
   MailDockBusy,
   MailDockState,
@@ -45,6 +48,8 @@ type RunParams = {
   readonly task: () => Promise<string | null>;
 };
 
+const NO_TURNS: ReadonlyArray<MailChatTurn> = [];
+
 export const useMailDock = ({
   workspaceId,
   entry,
@@ -53,7 +58,9 @@ export const useMailDock = ({
   actions,
   takeAct,
 }: Params): MailDockState => {
-  const checked = useAppStore((state) => state.mailChecks[entry.hash] ?? null);
+  const chat = { workspaceId, rowHash: entry.hash };
+  const chatKey = mailChatKeyOf(chat);
+  const turns = useAppStore((state) => state.mailChats[chatKey] ?? NO_TURNS);
   const account = useAppStore(
     (state) => state.mailAccounts?.find((item) => item.id === message.accountId) ?? null,
   );
@@ -61,13 +68,17 @@ export const useMailDock = ({
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<MailDraft | null>(null);
   const [question, setQuestion] = useState('');
-  const [projectId, setProjectId] = useState<ProjectId | null>(null);
+  const [isChatOpen, setIsChatOpen] = useState(() => turns.at(-1)?.status === 'running');
   const [session, setSession] = useState<MailSessionForm | null>(null);
   const isMounted = useRef(true);
+  const isRunning = useRef(false);
   const { work } = entry.row;
   const reader = mailReaderOf({ workspaceId });
   const freeLabel = useMailFreeTime({ message, isAsked: work === 'time' });
-  const finding = checked?.status === 'done' ? checked.finding : null;
+  const openedKey = mailUidKeyOf({ message });
+  const mails = entry.row.mails.map((mail) =>
+    mailUidKeyOf({ message: mail }) === openedKey ? message : mail,
+  );
   const item = lastHostEventOf({ mails: entry.row.mails })?.item ?? null;
   const itemProject = item === null ? undefined : refs.find(({ repo }) => item.startsWith(repo));
   const ownProject = refs.length === 1 ? refs[0] : undefined;
@@ -80,10 +91,13 @@ export const useMailDock = ({
     };
   }, []);
 
+  const isAnswering = turns.some(({ status }) => status === 'running');
+
   const run = async ({ busy: next, task }: RunParams): Promise<void> => {
-    if (busy !== null) {
+    if (isRunning.current) {
       return;
     }
+    isRunning.current = true;
     setBusy(next);
     setError(null);
     let failure: string | null = null;
@@ -92,48 +106,37 @@ export const useMailDock = ({
     } catch (cause) {
       failure = formatError(cause);
     }
+    isRunning.current = false;
     if (isMounted.current) {
       setError(failure);
       setBusy(null);
     }
   };
 
-  const suggestQuestion = (): Promise<void> =>
-    run({
-      busy: 'question',
-      task: async () => {
-        const answer = await mailQuestionOf({ workspaceId, message });
-        if (!answer.isOk) {
-          return answer.message;
-        }
-        if (isMounted.current) {
-          setQuestion((typed) => (typed === '' ? answer.question : typed));
-          setProjectId(answer.projectId);
-        }
-        return null;
-      },
-    });
-
   const writeDraft = (): Promise<void> =>
     run({
       busy: 'draft',
       task: async () => {
+        const said = (useAppStore.getState().mailChats[chatKey] ?? NO_TURNS).filter(
+          ({ status }) => status === 'done',
+        );
         const answer = await mailReplyDraftOf({
           workspaceId,
-          message,
-          finding,
+          mails,
+          turns: said,
           freeTime: freeLabel,
         });
         if (!answer.isOk) {
           return answer.message;
         }
         if (isMounted.current) {
+          setIsChatOpen(false);
           setDraft({
             text: answer.text,
             readBy: answer.readBy,
             sources: [
               'this mail',
-              ...(finding === null ? [] : ['the check']),
+              ...(said.length === 0 ? [] : ['what you asked']),
               ...(freeLabel === null ? [] : ['your calendar']),
             ].join(' and '),
             to: message.replyTo ?? message.from.address,
@@ -170,19 +173,18 @@ export const useMailDock = ({
       },
     });
 
-  const check = (): Promise<void> =>
-    run({
-      busy: 'check',
-      task: async () => {
-        const answer = await startMailCheck({
-          workspaceId,
-          rowHash: entry.hash,
-          projectId: projectId ?? fallbackProjectId,
-          question: question.trim(),
-        });
-        return answer.isOk ? null : answer.message;
-      },
-    });
+  const ask = async ({ asked }: AskParams): Promise<void> => {
+    if (asked.trim() === '' || isAnswering) {
+      return;
+    }
+    setQuestion('');
+    setError(null);
+    setIsChatOpen(true);
+    const turn = await askAboutMail({ ...chat, mails, question: asked });
+    if (turn?.isReplyAsked === true && message.box === 'inbox' && isMounted.current) {
+      await writeDraft();
+    }
+  };
 
   const startSession = (): Promise<void> =>
     run({
@@ -205,14 +207,6 @@ export const useMailDock = ({
   const openSessionForm = (): void => {
     setError(null);
     setSession({ goal: mailSessionGoalOf({ work, item }), isQuoted: false });
-  };
-
-  const openCheck = (): void => {
-    const state = useAppStore.getState();
-    const found = checked === null ? undefined : sessionById(state.sessions, checked.sessionId);
-    if (found !== undefined) {
-      state.navigate({ to: sessionPlace({ sessionId: found.id }) });
-    }
   };
 
   const addToList = async (): Promise<string | null> => {
@@ -269,11 +263,10 @@ export const useMailDock = ({
   };
 
   useEffect(() => {
-    const isReading = work === 'check' || work === 'reply';
-    if (!takeAct() || work === 'time' || (isReading && reader === null)) {
+    if (!takeAct() || work === 'time' || (work === 'reply' && reader === null)) {
       return;
     }
-    void (work === 'check' ? suggestQuestion() : runJob());
+    void runJob();
   });
 
   return {
@@ -282,20 +275,22 @@ export const useMailDock = ({
     error,
     draft,
     session,
+    turns,
+    isAnswering,
+    isChatOpen,
     question,
     freeLabel,
-    checked,
     setQuestion,
     setSession,
     openSessionForm,
-    suggestQuestion,
-    openCheck,
+    ask,
+    toggleChat: () => setIsChatOpen((isOpen) => !isOpen),
+    clearChat: () => useAppStore.getState().clearMailChat(chat),
     setDraftText: ({ text }: DraftTextParams) =>
       setDraft((current) => (current === null ? null : { ...current, text, isPut: false })),
     discard: () => setDraft(null),
     writeDraft,
     putDraft,
-    check,
     startSession,
     runJob,
   };
