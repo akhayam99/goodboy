@@ -66,6 +66,10 @@ describe('mailLinkSightOf', () => {
     'northwind.example_login',
     'northwind\u00B7example',
     'northwind\u2027example',
+    'Visit northwind . example now',
+    'Visit northwind .example now',
+    'Visit northwind . co . uk now',
+    'Thank you. Visit northwind . example now',
   ])('warns when the words say %s and the link goes elsewhere', (words) => {
     const sight = sightOf({ address: 'https://acme.example/a', words });
     expect(sight).toMatchObject({ tone: 'warning', note: 'goes to acme.example' });
@@ -87,8 +91,20 @@ describe('mailLinkSightOf', () => {
     'mail_wait_time',
     'Version 2.0, e.g. this',
     'See the details \u2192',
+    'Check your .env file',
+    'Get your .com domain today',
+    'Read more . . . now',
+    'Thank you . See more',
+    'Visit northwind . example now',
   ])('does not warn for the words %s when the link stays on the site', (words) => {
     expect(toneOf({ address: 'https://northwind.example/a', words })).toBe('same');
+  });
+
+  it('tells two buckets of the same region apart', () => {
+    const address = 'https://harborline.s3.eu-west-1.amazonaws.com/a';
+    const words = 'https://northwind.s3.eu-west-1.amazonaws.com/a';
+    expect(toneOf({ address, words })).toBe('warning');
+    expect(toneOf({ address, words: address })).toBe('other');
   });
 
   it('warns about a name before the host', () => {
