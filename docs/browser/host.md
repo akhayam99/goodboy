@@ -190,7 +190,8 @@ really has: the platform authenticator and `credProps`, only when the Mac can
 verify its owner. WebKit's own list claims related origins, PRF, large blob
 and the signal methods, none of which Goodboy answers.
 
-One ask runs at a time for the whole app; a second gets `NotAllowedError`. A
+One ask runs at a time for the whole app; a second gets `NotAllowedError`, and
+one refused because another tab waits shows `passkeyAsk` of kind `elsewhere`. A
 held miss (below) is the one exception: it only waits, so an ask from another
 tab ends it and takes its place. A system prompt, an account choice and a
 repeated ask never give way. An ask is answered only for the tab on screen, in
@@ -208,12 +209,18 @@ reloaded, or the signer failed. A match and a miss leave the same state
 behind, so the next ask tells the page nothing.
 
 - For 2 seconds after such an end, an ask from the same site in that tab gets
-  `NotAllowedError` and nothing shows. A person who cancelled by mistake and
-  clicks again is past that.
-- After two of them the next ask shows no system prompt, for a match and for a
-  miss alike. The tab's facts carry `passkeyAsk` of kind `repeated` and the ask
-  waits for `browser_tab_passkey_ask_again` from the owning window. Dismiss
-  refuses it and counts again.
+  `NotAllowedError`. A person who cancelled by mistake and clicks again is past
+  that. When the ask that ended was a miss, a new `get` shows the missing bar
+  again after the page has its answer, so the refusal is never silent. This
+  reads what the last ask left (`SitePace.missed`), never the credential ids of
+  the new one, so a page cannot use the quiet time to try ids.
+- After two of them the next ask shows no system prompt and waits for the
+  person, for a match and for a miss alike, up to the timeout of the ask. What
+  the person sees differs: with a passkey of that site in Goodboy, or for a
+  `create`, `passkeyAsk` is `repeated` and the ask goes on with
+  `browser_tab_passkey_ask_again`. With none (`holds_one_for`) it is the missing
+  bar, because asking again leads nowhere. Dismiss or Skip passkey refuses it
+  and counts again.
 
 The count lives in `passkey_desk.rs`, keyed by the tab and the registrable
 site of the page (`registrable_of`: one label under the public suffix, or the
@@ -237,10 +244,12 @@ watch which ones wait, and name the visitor's account with no touch; held, a
 miss looks to the page like a match that waits for a touch or a choice. The
 answer comes when the person dismisses the notice, the page aborts, a new
 document loads, another tab asks or a random wait of 20 to 40 seconds ends,
-whichever is first.
+whichever is first. An ask the page takes back also takes its bar away, after
+the 2 quiet seconds and only when the page did not ask again.
 The wait is short on purpose: an honest site that asked for a passkey Goodboy
 does not hold must not hang for the five minute timeout before it offers
-another way in. When the wait ends alone, the notice stays.
+another way in. When the wait ends alone, the notice stays with other words,
+because there is nothing left to skip.
 
 A create for a user who already has a passkey on that site stores the new key
 first and removes the old one after. `excludeCredentials` that match ask for
@@ -253,8 +262,11 @@ The tab's facts carry what the person must see, above that tab only
 ([pane.md](pane.md#show-site-data)):
 
 - `passkeyAsk` of kind `missing`: the site asked for a passkey Goodboy does not
-  hold. Its one button, Skip passkey, dismisses the ask, so the page gets its
-  answer now and can offer another way in.
+  hold. With `isWaiting` the page still waits, and the one button, Skip passkey,
+  gives it its answer now so it can offer another way in. Without it the page
+  has its answer already, so the button is Dismiss (`passkeyLineOf`).
+- `passkeyAsk` of kind `elsewhere`: another tab, in practice in another window,
+  waits for a touch or a choice.
 - `passkeyAsk` of kind `choose`: more than one account can sign in. The ask
   waits for `browser_tab_passkey_choose` from the owning window. Each account
   carries the time it was made, so two with the same name can be told apart.
@@ -264,6 +276,30 @@ The tab's facts carry what the person must see, above that tab only
   security key or a phone, it comes from an inner frame, or the Mac has no
   chip that can verify its owner. The page already has its answer, so the bar
   only closes.
+
+Each change of the missing bar names the page it was made for (the tab's
+`navigation` count), so a late thread never draws on the next page.
+
+### The offer after a skipped passkey
+
+After a miss on `accounts.google.com` the desk owes an offer to the profile of
+that tab. The next page load that proves a sign-in puts `passkeyOffer` on the
+facts, and the pane shows "Use Touch ID here next time." with Add passkey, which
+sends the same tab to `myaccount.google.com/signinoptions/passkeys`. Nothing on
+the page is read or pressed.
+
+- The proof is the address of a loaded page (`landing_of`): the root and
+  `/security` of `myaccount.google.com`, `/mail/` of `mail.google.com` and
+  `/drive/` of `drive.google.com`. Signed out, each of these redirects before it
+  loads. Any other address, `calendar.google.com` included, proves nothing.
+- A tab a page opened never carries the offer, because it may close. The debt
+  belongs to the profile, so the tab that stays shows it when it loads such a
+  page. A site that signs in with Google is not one, so nothing shows there.
+- A new page load drops the offer. Reaching the page that adds passkeys, or a
+  passkey made or used on the site, ends it in every window.
+- The pane draws it for the shown tab only, never on a lent tab and never beside
+  a passkey bar. Dismiss is remembered for the site
+  (`goodboy:browser-passkey-offer:v1`).
 
 No passkey bar offers the user's own browser: a sign-in there never reaches
 this tab ([lifecycle.md](lifecycle.md#profiles)).
@@ -335,6 +371,7 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   `browser/passkey.js`, which `console::tab_script` appends. `host.rs`
   registers the handler after the view is made and forgets it when the tab
   closes, its open is refused late or its window goes (`forget_window`).
+  `passkey_offer.rs` knows the pages of the offer.
   `passkey_host.rs` routes a message, `passkey_desk.rs` holds the one ask
   and the pace of each tab and site,
   `passkey_ceremony.rs` runs create and get over the `Authenticator` and
@@ -356,8 +393,8 @@ a passkey, and a log line never holds a key, an id, a user or page text.
   `passkeyWrapShape.test.ts`. `passkey_ceremony::tests`
   checks every answer with a verifier written from the spec, over a software
   signer (`SoftAuthenticator`), and `browser::tests::passkey_tests` runs the
-  flow on the mock runtime. The passkey scenes are `browser-pane-passkey` and
-  `browser-pane-passkey-dark`. The native back step, the reply handler and the
+  flow on the mock runtime. The passkey scenes start with
+  `browser-pane-passkey`. The native back step, the reply handler and the
   touch itself cannot run headless: a person tries them before a release.
 - `browser/popup/tests/native_tests.rs` drives real WebKit views in a hidden window,
   through `open_tab` and the delegate, with two local sites that play a site

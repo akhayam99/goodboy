@@ -11,13 +11,19 @@ export type BrowserPasskeyAccount = {
 };
 
 export type BrowserPasskeyAsk =
-  | { readonly kind: 'missing' }
+  | { readonly kind: 'missing'; readonly isWaiting: boolean }
+  | { readonly kind: 'elsewhere' }
   | { readonly kind: 'repeated' }
   | {
       readonly kind: 'choose';
       readonly site: string;
       readonly accounts: ReadonlyArray<BrowserPasskeyAccount>;
     };
+
+export type BrowserPasskeyOffer = {
+  readonly site: string;
+  readonly url: string;
+};
 
 export type BrowserPasskey = {
   readonly credentialId: string;
@@ -47,6 +53,7 @@ export type BrowserTabFacts = {
   readonly openerId: string | null;
   readonly isPasskeyBlocked: boolean;
   readonly passkeyAsk?: BrowserPasskeyAsk;
+  readonly passkeyOffer?: BrowserPasskeyOffer;
 };
 
 export type BrowserTabEnded = {
@@ -375,6 +382,8 @@ export type BrowserPaneModel = {
   readonly dismissPasskey: () => void;
   readonly askPasskeyAgain: () => void;
   readonly choosePasskey: (params: PasskeyParams) => void;
+  readonly passkeyOffer: BrowserPasskeyOffer | null;
+  readonly addPasskey: () => void;
   readonly passkeys: BrowserPasskeys;
   readonly find: (params: FindParams) => Promise<BrowserFindOutcome>;
   readonly clearFind: () => Promise<void>;

@@ -10,6 +10,7 @@ use super::act::wire::ActView;
 use super::lend::{EndReason, LendChange, LendRead, LendWhat, TabLend};
 use super::local::{self, LocalFile, LocalGrant};
 use super::page_read::place_of;
+use super::passkey_offer::PasskeyOffer;
 use super::profile::ProfileId;
 use super::reason::{self, PROFILE_BUSY, SESSION_CLOSING, TAB_GONE};
 use crate::util::{lock_or_recover, MessageError};
@@ -39,6 +40,8 @@ pub(crate) struct TabFacts {
     pub(crate) is_passkey_blocked: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(crate) passkey_ask: Option<PasskeyAsk>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) passkey_offer: Option<PasskeyOffer>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -53,12 +56,23 @@ pub(crate) struct PasskeyAccount {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub(crate) enum PasskeyAsk {
-    Missing,
+    Missing {
+        #[serde(rename = "isWaiting")]
+        is_waiting: bool,
+    },
+    Elsewhere,
     Repeated,
     Choose {
         site: String,
         accounts: Vec<PasskeyAccount>,
     },
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) struct AskChange {
+    pub(crate) navigation: Option<u64>,
+    pub(crate) is_from: fn(Option<&PasskeyAsk>) -> bool,
+    pub(crate) to: Option<PasskeyAsk>,
 }
 
 #[derive(Clone, Debug)]
@@ -452,6 +466,7 @@ impl BrowserRegistry {
             opener_id: tab.opener_id.map(str::to_string),
             is_passkey_blocked,
             passkey_ask: None,
+            passkey_offer: None,
         };
         tabs.by_id.insert(
             tab.id.to_string(),
@@ -859,10 +874,45 @@ impl BrowserRegistry {
         self.update(id, |facts| facts.passkey_ask = ask)
     }
 
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub(crate) fn change_passkey_ask(&self, id: &str, change: AskChange) -> bool {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let Some(tab) = tabs.by_id.get_mut(id) else {
+            return false;
+        };
+        let is_same_page = change
+            .navigation
+            .is_none_or(|navigation| navigation == tab.navigation);
+        if !is_same_page || !(change.is_from)(tab.facts.passkey_ask.as_ref()) {
+            return false;
+        }
+        tab.facts.passkey_ask = change.to;
+        true
+    }
+
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub(crate) fn offer_passkey(&self, id: &str, offer: PasskeyOffer) -> Option<TabFacts> {
+        self.update(id, |facts| facts.passkey_offer = Some(offer))
+    }
+
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    pub(crate) fn drop_passkey_offers(&self) -> Vec<TabFacts> {
+        lock_or_recover(&self.tabs)
+            .by_id
+            .values_mut()
+            .filter(|tab| tab.facts.passkey_offer.is_some())
+            .map(|tab| {
+                tab.facts.passkey_offer = None;
+                tab.facts.clone()
+            })
+            .collect()
+    }
+
     pub(crate) fn clear_passkey(&self, id: &str) -> Option<TabFacts> {
         self.update(id, |facts| {
             facts.is_passkey_blocked = false;
             facts.passkey_ask = None;
+            facts.passkey_offer = None;
         })
     }
 
@@ -1875,6 +1925,7 @@ mod tests {
                         created_ms: 1_800_000_000_000,
                     }],
                 }),
+                passkey_offer: Some(crate::browser::passkey_offer::OFFER),
             },
             json!({
                 "id": "a",
@@ -1895,6 +1946,10 @@ mod tests {
                         "createdMs": 1_800_000_000_000_i64,
                     }],
                 },
+                "passkeyOffer": {
+                    "site": "google.com",
+                    "url": "https://myaccount.google.com/signinoptions/passkeys",
+                },
             }),
         );
     }
@@ -1905,12 +1960,13 @@ mod tests {
         open(&registry, "a", "harborline", true);
         let quiet = serde_json::to_value(registry.facts("a").expect("tab exists")).unwrap();
         assert!(quiet.get("passkeyAsk").is_none());
+        assert!(quiet.get("passkeyOffer").is_none());
         let asked = registry
-            .set_passkey_ask("a", Some(PasskeyAsk::Missing))
+            .set_passkey_ask("a", Some(PasskeyAsk::Missing { is_waiting: true }))
             .expect("tab exists");
         assert_eq!(
             serde_json::to_value(asked).unwrap()["passkeyAsk"],
-            json!({ "kind": "missing" })
+            json!({ "kind": "missing", "isWaiting": true })
         );
         let repeated = registry
             .set_passkey_ask("a", Some(PasskeyAsk::Repeated))
@@ -1928,14 +1984,17 @@ mod tests {
         open(&registry, "b", "harborline", true);
         for id in ["a", "b"] {
             registry.mark_passkey_blocked(id);
-            registry.set_passkey_ask(id, Some(PasskeyAsk::Missing));
+            registry.set_passkey_ask(id, Some(PasskeyAsk::Missing { is_waiting: true }));
         }
         let cleared = registry.clear_passkey("a").expect("tab exists");
         assert!(!cleared.is_passkey_blocked);
         assert_eq!(cleared.passkey_ask, None);
         let other = registry.facts("b").expect("tab exists");
         assert!(other.is_passkey_blocked);
-        assert_eq!(other.passkey_ask, Some(PasskeyAsk::Missing));
+        assert_eq!(
+            other.passkey_ask,
+            Some(PasskeyAsk::Missing { is_waiting: true })
+        );
         assert_eq!(registry.clear_passkey("gone"), None);
     }
 }

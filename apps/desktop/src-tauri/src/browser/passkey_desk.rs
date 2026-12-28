@@ -1,14 +1,15 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::Value;
 
-use super::passkey_ceremony::{timeout_of, AskHost, Authenticator, PasskeyCeremony};
+use super::passkey_ceremony::{timeout_of, AskHost, Authenticator, Notice, PasskeyCeremony};
 use super::passkey_end::AskEnd;
 use super::passkey_rp::{registrable_of, PageFrame};
 use super::passkey_store::{PasskeyStore, StoreError, StoredPasskey};
+use super::profile::ProfileId;
 use crate::util::{lock_or_recover, now_ms};
 
 pub(crate) type IsFront = Box<dyn Fn(&str) -> bool + Send + Sync>;
@@ -55,18 +56,22 @@ pub(crate) enum Gate {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Entry {
     pub(crate) gate: Gate,
+    pub(crate) missed: Option<Notice>,
     site: String,
     era: u64,
+    turn: u64,
 }
 
 struct SitePace {
     unanswered: u32,
     last_end: Instant,
+    missed: Option<Notice>,
 }
 
 #[derive(Default)]
 struct TabPace {
     era: u64,
+    turns: u64,
     is_frame_noticed: bool,
     sites: HashMap<String, SitePace>,
 }
@@ -108,6 +113,7 @@ pub(crate) struct PasskeyDesk {
     parts: DeskParts,
     active: Mutex<Option<Active>>,
     paces: Mutex<HashMap<String, TabPace>>,
+    owed: Mutex<HashSet<ProfileId>>,
 }
 
 impl PasskeyDesk {
@@ -116,6 +122,7 @@ impl PasskeyDesk {
             parts,
             active: Mutex::new(None),
             paces: Mutex::new(HashMap::new()),
+            owed: Mutex::new(HashSet::new()),
         }
     }
 
@@ -134,6 +141,7 @@ impl PasskeyDesk {
         let tab = paces.entry(tab_id.to_string()).or_default();
         tab.sites
             .retain(|_, pace| now.saturating_duration_since(pace.last_end) < FORGOTTEN_AFTER);
+        tab.turns += 1;
         let gate = match tab.sites.get(&site) {
             None => Gate::Open,
             Some(pace) if now.saturating_duration_since(pace.last_end) < quiet => Gate::TooSoon,
@@ -142,8 +150,10 @@ impl PasskeyDesk {
         };
         Entry {
             gate,
+            missed: tab.sites.get(&site).and_then(|pace| pace.missed),
             site,
             era: tab.era,
+            turn: tab.turns,
         }
     }
 
@@ -155,9 +165,53 @@ impl PasskeyDesk {
         let pace = tab.sites.entry(entry.site.clone()).or_insert(SitePace {
             unanswered: 0,
             last_end: now,
+            missed: None,
         });
         pace.unanswered += 1;
         pace.last_end = now;
+        pace.missed = None;
+    }
+
+    pub(crate) fn remember_miss(&self, tab_id: &str, entry: &Entry, notice: Notice) {
+        let mut paces = lock_or_recover(&self.paces);
+        let pace = paces
+            .get_mut(tab_id)
+            .filter(|tab| tab.era == entry.era)
+            .and_then(|tab| tab.sites.get_mut(&entry.site));
+        if let Some(pace) = pace {
+            pace.missed = Some(notice);
+        }
+    }
+
+    pub(crate) fn quiet(&self) -> Duration {
+        self.parts.pace.quiet
+    }
+
+    pub(crate) fn is_last_ask(&self, tab_id: &str, entry: &Entry) -> bool {
+        lock_or_recover(&self.paces)
+            .get(tab_id)
+            .is_some_and(|tab| tab.turns == entry.turn)
+    }
+
+    pub(crate) fn holds_one_for(&self, entry: &Entry) -> bool {
+        let Ok(known) = self.parts.store.list() else {
+            return true;
+        };
+        known.iter().any(|passkey| {
+            registrable_of(&passkey.rp_id, &self.parts.is_public_suffix) == entry.site
+        })
+    }
+
+    pub(crate) fn owe_offer(&self, profile: ProfileId) {
+        lock_or_recover(&self.owed).insert(profile);
+    }
+
+    pub(crate) fn owes_offer(&self, profile: &ProfileId) -> bool {
+        lock_or_recover(&self.owed).contains(profile)
+    }
+
+    pub(crate) fn forget_offers(&self) {
+        lock_or_recover(&self.owed).clear();
     }
 
     pub(crate) fn succeeded(&self, tab_id: &str, entry: &Entry) {
@@ -264,31 +318,36 @@ impl PasskeyDesk {
         end.end();
     }
 
-    fn end_where(&self, matches: impl Fn(&Active) -> bool) -> bool {
-        let end = lock_or_recover(&self.active)
+    fn end_that(&self, matches: impl Fn(&Active) -> bool) -> Option<Arc<AskEnd>> {
+        lock_or_recover(&self.active)
             .as_ref()
             .filter(|current| matches(current))
-            .map(|current| Arc::clone(&current.end));
-        let Some(end) = end else {
+            .map(|current| Arc::clone(&current.end))
+    }
+
+    pub(crate) fn end_tab(&self, tab_id: &str) -> bool {
+        let Some(end) = self.end_of(tab_id) else {
             return false;
         };
         end.end();
         true
     }
 
-    pub(crate) fn end_tab(&self, tab_id: &str) -> bool {
-        self.end_where(|current| current.tab_id == tab_id)
+    pub(crate) fn abort(&self, tab_id: &str, ask: u64) -> bool {
+        let asked = self.end_that(|current| current.tab_id == tab_id && current.ask == ask);
+        let Some(end) = asked else {
+            return false;
+        };
+        end.leave();
+        true
     }
 
-    pub(crate) fn abort(&self, tab_id: &str, ask: u64) -> bool {
-        self.end_where(|current| current.tab_id == tab_id && current.ask == ask)
+    pub(crate) fn is_busy_elsewhere(&self, tab_id: &str) -> bool {
+        self.end_that(|current| current.tab_id != tab_id).is_some()
     }
 
     fn end_of(&self, tab_id: &str) -> Option<Arc<AskEnd>> {
-        lock_or_recover(&self.active)
-            .as_ref()
-            .filter(|current| current.tab_id == tab_id)
-            .map(|current| Arc::clone(&current.end))
+        self.end_that(|current| current.tab_id == tab_id)
     }
 
     pub(crate) fn choose(&self, tab_id: &str, credential_id: &str) -> bool {

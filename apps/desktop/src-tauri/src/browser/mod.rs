@@ -29,6 +29,8 @@ mod passkey_end;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod passkey_host;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+mod passkey_offer;
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod passkey_rp;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 mod passkey_store;

@@ -16,6 +16,7 @@ import {
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { BrowserPasskey, BrowserPasskeyAsk, BrowserTabFacts } from '../../types';
+import { passkeyOfferPref } from '../../passkeyOfferPref';
 import { BrowserPane } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -33,6 +34,8 @@ const SESSION_ID = nextSessionId();
 const OUTSIDE = 'Open in your browser';
 const SIGN_IN_LINE = 'Sign in here once, or open the page in your browser.';
 const STEP_URL = 'https://id.northwind.dev/authorize?client_id=ledger-core&redirect_uri=one';
+const OFFER_LINE = 'Use Touch ID here next time.';
+const OFFER = { site: 'harborline.dev', url: 'https://id.harborline.dev/passkeys' };
 const VIEW_RECT = new DOMRect(480, 96, 640, 720);
 const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
 
@@ -106,6 +109,7 @@ const stubHost = ({
     browser_tab_show: ({ args }: TabArgs) => live.find((facts) => facts.id === args.tabId),
     browser_tab_hide: ({ args }: TabArgs) => live.find((facts) => facts.id === args.tabId),
     browser_tab_reload: null,
+    browser_tab_navigate: null,
     browser_tab_trail: () => [],
     browser_profile_isolation: 'perWorkspace',
     browser_site_data_list: () => [{ name: 'harborline.dev', kinds: ['cookies'], tie: 'site' }],
@@ -172,6 +176,13 @@ const hostShowsPasskeyAsk = ({ ask }: PasskeyAskParams) => {
   live = live.map((facts) => (facts.id === 'live-1' ? { ...facts, passkeyAsk: ask } : facts));
   fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
 };
+
+const hostOffersPasskey = () => {
+  live = live.map((facts) => (facts.id === 'live-1' ? { ...facts, passkeyOffer: OFFER } : facts));
+  fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
+};
+
+const hasSignInLine = () => screen.queryByText(SIGN_IN_LINE) !== null;
 
 const hostBlocksPasskey = () => {
   live = live.map((facts) =>
@@ -283,6 +294,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   live = [];
+  localStorage.clear();
   await openStorySqlite();
   await resetStoryStore();
   store.setState({
@@ -305,11 +317,11 @@ describe('the passkey notice above the tab', () => {
     renderPane();
     await openPage();
 
-    hostShowsPasskeyAsk({ ask: { kind: 'missing' } });
+    hostShowsPasskeyAsk({ ask: { kind: 'missing', isWaiting: true } });
     const notice = await passkeyNotice();
 
     expect(notice.textContent).toContain(
-      "Passkeys saved in iCloud or another app can't open here. Sign in another way, then add one.",
+      "Your iCloud passkeys can't open in this tab. Press Skip passkey, then choose another way to sign in.",
     );
     expect(buttonNamesOf({ notice })).toEqual(['Skip passkey']);
     fireEvent.click(within(notice).getByRole('button', { name: 'Skip passkey' }));
@@ -320,11 +332,40 @@ describe('the passkey notice above the tab', () => {
     expect(callsOf({ command: 'open_url' })).toEqual([]);
   });
 
+  it('names no button to skip once the page already has its answer', async () => {
+    renderPane();
+    await openPage();
+
+    hostShowsPasskeyAsk({ ask: { kind: 'missing', isWaiting: false } });
+    const notice = await passkeyNotice();
+
+    expect(notice.textContent).toContain(
+      "Your iCloud passkeys can't open in this tab. Choose another way to sign in.",
+    );
+    expect(notice.textContent).not.toContain('Skip passkey');
+    expect(buttonNamesOf({ notice })).toEqual(['Dismiss']);
+    fireEvent.click(within(notice).getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(hasPasskeyNotice()).toBe(false));
+  });
+
+  it('points to the tab that already waits for a passkey', async () => {
+    renderPane();
+    await openPage();
+
+    hostShowsPasskeyAsk({ ask: { kind: 'elsewhere' } });
+    const notice = await passkeyNotice();
+
+    expect(notice.textContent).toContain(
+      'Another tab is waiting for a passkey. Finish there, then try again here.',
+    );
+    expect(buttonNamesOf({ notice })).toEqual(['Dismiss']);
+  });
+
   it('keeps the bar and says why when the host refuses to skip the passkey', async () => {
     stubHost({ dismiss: () => Promise.reject({ kind: 'refused', message: 'other-window' }) });
     renderPane();
     await openPage();
-    hostShowsPasskeyAsk({ ask: { kind: 'missing' } });
+    hostShowsPasskeyAsk({ ask: { kind: 'missing', isWaiting: true } });
     const notice = await passkeyNotice();
 
     fireEvent.click(within(notice).getByRole('button', { name: 'Skip passkey' }));
@@ -446,6 +487,53 @@ describe('the passkey notice above the tab', () => {
   });
 });
 
+describe('the offer of a passkey after a skipped one', () => {
+  it('opens the page of the site in the same tab', async () => {
+    renderPane();
+    await openPage();
+
+    hostOffersPasskey();
+    await screen.findByText(OFFER_LINE);
+    expect(hasSignInLine()).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Add passkey' }));
+
+    await waitFor(() =>
+      expect(callsOf({ command: 'browser_tab_navigate' })).toEqual([
+        ['browser_tab_navigate', { args: { tabId: 'live-1', url: OFFER.url } }],
+      ]),
+    );
+    expect(live).toHaveLength(1);
+  });
+
+  it('never comes back for a site once dismissed, also on its next page', async () => {
+    renderPane();
+    await openPage();
+    hostOffersPasskey();
+    await screen.findByText(OFFER_LINE);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => expect(screen.queryByText(OFFER_LINE)).toBeNull());
+    expect(passkeyOfferPref.read()).toEqual(['harborline.dev']);
+    pageGoesTo({ url: 'https://harborline.dev/login' });
+    await waitFor(() => expect(hasSignInLine()).toBe(true));
+
+    expect(screen.queryByText(OFFER_LINE)).toBeNull();
+    expect(callsOf({ command: 'browser_tab_navigate' })).toEqual([]);
+  });
+
+  it('gives its place to a passkey the page asks for now', async () => {
+    renderPane();
+    await openPage();
+    hostOffersPasskey();
+    await screen.findByText(OFFER_LINE);
+
+    hostShowsPasskeyAsk({ ask: { kind: 'missing', isWaiting: true } });
+
+    await screen.findByRole('button', { name: 'Skip passkey' });
+    expect(screen.queryByText(OFFER_LINE)).toBeNull();
+  });
+});
+
 describe('the outside browser row of the page menu', () => {
   it('is off while the page asks for a passkey and on again after it', async () => {
     renderPane();
@@ -453,7 +541,7 @@ describe('the outside browser row of the page menu', () => {
     await openThisTabMenu();
     expect(isOutsideRowOff()).toBe(false);
 
-    hostShowsPasskeyAsk({ ask: { kind: 'missing' } });
+    hostShowsPasskeyAsk({ ask: { kind: 'missing', isWaiting: true } });
     await waitFor(() => expect(isOutsideRowOff()).toBe(true));
     fireEvent.click(await screen.findByRole('button', { name: 'Skip passkey' }));
 

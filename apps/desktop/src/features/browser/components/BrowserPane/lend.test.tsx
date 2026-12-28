@@ -423,6 +423,24 @@ describe('the lend line', () => {
     expect(document.querySelector('[data-browser-lend]')).toBeNull();
   });
 
+  it('offers no passkey on a lent tab and offers it once the tab is back', async () => {
+    live = [
+      {
+        ...factsOf({ tab: CHECKOUT }),
+        passkeyOffer: { site: 'harborline.dev', url: 'https://id.harborline.dev/passkeys' },
+      },
+      factsOf({ tab: REPORT }),
+    ];
+    lends = [HOST_LEND];
+    await renderPane();
+    await lineOf();
+    expect(screen.queryByText('Use Touch ID here next time.')).toBeNull();
+
+    emit({ event: { state: 'ended', endReason: 'taken' } });
+
+    await screen.findByText('Use Touch ID here next time.');
+  });
+
   it('keeps an ask over the passkey bar, because only the line answers it', async () => {
     live = [factsOf({ tab: CHECKOUT, isPasskeyBlocked: true }), factsOf({ tab: REPORT })];
     lends = [

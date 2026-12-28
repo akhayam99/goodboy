@@ -10,6 +10,7 @@ import { useConsoleEntries } from '../../hooks/useConsoleEntries';
 import { useElementPick } from '../../hooks/useElementPick';
 import { useNativePlacement } from '../../hooks/useNativePlacement';
 import { useParkedTab } from '../../hooks/useParkedTab';
+import { usePasskeyOffer } from '../../hooks/usePasskeyOffer';
 import { consoleCounts } from '../../consoleCounts';
 import { devicePresetOf } from '../../devicePresets';
 import { isOtherWindow } from '../../isOtherWindow';
@@ -19,6 +20,7 @@ import { BrowserTabStrip } from './BrowserTabStrip';
 import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from './BrowserNotice';
 import { BrowserPasskeyNotice } from './BrowserPasskeyNotice';
+import { BrowserPasskeyOffer } from './BrowserPasskeyOffer';
 import { BrowserSignInNotice } from './BrowserSignInNotice';
 import { BrowserLeadLine } from './BrowserLeadLine';
 import { BrowserLendLine } from './BrowserLendLine';
@@ -101,6 +103,8 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
   const hasAsk = lend !== null && lend.ask !== null;
   const hasPasskeyLine = model.passkeyAsk !== null || model.isPasskeyBlocked;
   const isPasskeyFirst = !hasAsk && hasPasskeyLine;
+  const passkeyOffer = usePasskeyOffer({ offer: model.passkeyOffer });
+  const hasOffer = passkeyOffer.isShown && !isLent && !hasPasskeyLine;
 
   return (
     <DrawerFrame
@@ -136,7 +140,10 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         <BrowserNotice notice={model.notice} onDismiss={model.dismissNotice} />
         <BrowserSendLine pageSend={model.pageSend} />
         {hasAsk ? null : <BrowserPasskeyNotice model={model} />}
-        {isLent || hasPasskeyLine ? null : (
+        {hasOffer ? (
+          <BrowserPasskeyOffer onAdd={model.addPasskey} onDismiss={passkeyOffer.dismiss} />
+        ) : null}
+        {isLent || hasPasskeyLine || hasOffer ? null : (
           <BrowserSignInNotice model={model} entries={consoleLog.entries} />
         )}
         <BrowserToolsDock

@@ -124,6 +124,7 @@ pub(crate) struct Outcome {
     pub(crate) answer: Answer,
     pub(crate) notice: Option<Notice>,
     pub(crate) has_waited: bool,
+    pub(crate) missed: Option<Notice>,
 }
 
 impl Outcome {
@@ -133,6 +134,7 @@ impl Outcome {
             answer: Answer::Refused(error),
             notice: None,
             has_waited: false,
+            missed: None,
         }
     }
 
@@ -141,6 +143,7 @@ impl Outcome {
             answer,
             notice: None,
             has_waited: false,
+            missed: None,
         }
     }
 
@@ -152,6 +155,13 @@ impl Outcome {
         Self {
             has_waited: true,
             ..self
+        }
+    }
+
+    pub(crate) fn after_a_miss(self, notice: Notice) -> Self {
+        Self {
+            missed: Some(notice),
+            ..self.after_a_wait()
         }
     }
 
@@ -401,7 +411,7 @@ impl PasskeyCeremony<'_> {
                 false => Notice::Missing,
             };
             self.host.missed(notice);
-            return Err(Outcome::refused(PageError::NotAllowed, "no-passkey").after_a_wait());
+            return Err(Outcome::refused(PageError::NotAllowed, "no-passkey").after_a_miss(notice));
         }
         let passkey = self
             .picked(&site, candidates)

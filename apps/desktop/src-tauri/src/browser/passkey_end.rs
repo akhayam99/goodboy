@@ -9,6 +9,7 @@ type Hook = Box<dyn FnOnce() + Send>;
 struct EndState {
     is_ended: bool,
     is_resumed: bool,
+    is_left: bool,
     choice: Option<String>,
     hook: Option<Hook>,
 }
@@ -33,6 +34,21 @@ impl AskEnd {
         if let Some(hook) = hook {
             hook();
         }
+    }
+
+    pub(crate) fn leave(&self) {
+        {
+            let mut state = lock_or_recover(&self.state);
+            if state.is_ended {
+                return;
+            }
+            state.is_left = true;
+        }
+        self.end();
+    }
+
+    pub(crate) fn is_left(&self) -> bool {
+        lock_or_recover(&self.state).is_left
     }
 
     pub(crate) fn is_ended(&self) -> bool {
@@ -122,6 +138,19 @@ mod tests {
         end.end();
         assert!(end.is_ended());
         assert_eq!(calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn only_an_ask_its_page_left_first_is_marked_as_left() {
+        let left = AskEnd::default();
+        left.leave();
+        left.end();
+        assert!(left.is_ended());
+        assert!(left.is_left());
+        let ended = AskEnd::default();
+        ended.end();
+        ended.leave();
+        assert!(!ended.is_left());
     }
 
     #[test]
