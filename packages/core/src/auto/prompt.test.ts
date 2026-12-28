@@ -134,6 +134,7 @@ describe('buildAutoSystemPrompt', () => {
     const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain('PLAN RULE.');
+    expect(prompt).toContain('two writers or three jobs: write a short plan yourself');
     expect(prompt).toContain('write a short plan yourself');
     expect(prompt).toContain('A planner only for a deep plan the user asks for');
     expect(prompt).not.toContain('Ask a planner only for ordered parts');
@@ -216,7 +217,7 @@ describe('buildAutoSystemPrompt', () => {
   it('says in one line that no agent does every job, then splits the work by role', () => {
     for (const level of [1, 3, 5] as const) {
       expect(buildAutoSystemPrompt({ level })).toContain(
-        'No agent does every job: say so in one line, then split by role.',
+        'No agent does every job: say so in one line, then plan by role.',
       );
     }
   });
