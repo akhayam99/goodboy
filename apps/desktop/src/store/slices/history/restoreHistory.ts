@@ -256,6 +256,7 @@ export const restoreHistory = (set: SetFn, get: GetFn) => {
     const pushed = await get().pushBranch({
       sessionId,
       mountId,
+      canPushWhileAgentWorks: true,
       mode: 'lease',
       guard: {
         kind: 'expected',

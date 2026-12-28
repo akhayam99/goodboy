@@ -450,9 +450,7 @@ describe('store contract', () => {
         sessionId: SESSION_ID,
       });
 
-      expect(useAppStore.getState().notifications[0]?.body).toBe(
-        'connection closed\nCheck the current state before trying again.',
-      );
+      expect(useAppStore.getState().notifications[0]?.body).toBe('connection closed');
     });
 
     it('reportError truncates a long failure and honours a warning severity', async () => {

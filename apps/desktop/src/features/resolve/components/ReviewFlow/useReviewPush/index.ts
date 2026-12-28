@@ -11,6 +11,7 @@ import { useAppStore } from '../../../../../store';
 import { agentPlace } from '../../../../../store/slices/navigation/place';
 import { selectActiveMount } from '../../../../../store/slices/project-mounts/selectors';
 import type { PushFixFollowUp } from '../../../../../store/slices/history/types';
+import { FolderBusyError } from '../../../../../store/slices/folder-writes/folderBusyError';
 import { isRemoteMovedError } from '../../../../../store/slices/resolve/remoteMovedError';
 import { isReportedError } from '../../../../../store/slices/notifications/reportedError';
 import { failedPushPublication } from '../../../../../store/slices/resolve/publication/failedPushPublication';
@@ -267,6 +268,9 @@ export const useReviewPush = ({ sessionId, mountId = null }: PushParams): Review
           }
         }
       } catch (error) {
+        if (error instanceof FolderBusyError) {
+          closePreparation({ target: sessionId, publicationId });
+        }
         move(
           isReportedError(error) || mountRef.current !== startedOn
             ? IDLE

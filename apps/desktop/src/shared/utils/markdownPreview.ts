@@ -22,12 +22,15 @@ const PATH_CHAR = /[\w./~-]/;
 const WORD_CHAR = /\w/;
 const WHITESPACE = /\s/;
 const CODE_FILL = 'x';
+const ESCAPE_FILL = ',';
+const ESCAPABLE = /[!-/:-@[-`{-~]/;
 
 type ScanParams = {
   readonly line: string;
   readonly lineStart: number;
   readonly lastClose: number;
   readonly depth: number;
+  readonly isCode: boolean;
 };
 
 type ScanResult = {
@@ -126,7 +129,7 @@ const linkEndsOf = ({ line, at, closes }: LinkParams): LinkEnds => {
   return { label, url, isExpensiveMiss: url < 0 };
 };
 
-const scanInline = ({ line, lineStart, lastClose, depth }: ScanParams): ScanResult => {
+const scanInline = ({ line, lineStart, lastClose, depth, isCode }: ScanParams): ScanResult => {
   let out = '';
   let shadow = '';
   let i = 0;
@@ -136,6 +139,13 @@ const scanInline = ({ line, lineStart, lastClose, depth }: ScanParams): ScanResu
   let closes: Int32Array | null = null;
   while (i < line.length) {
     const char = line[i];
+    const escaped = char === '\\' && !isCode ? line[i + 1] : undefined;
+    if (escaped !== undefined && ESCAPABLE.test(escaped)) {
+      out += escaped;
+      shadow += ESCAPE_FILL;
+      i += 2;
+      continue;
+    }
     if (char === '`') {
       let run = 1;
       while (line[i + run] === '`') {
@@ -185,6 +195,7 @@ const scanInline = ({ line, lineStart, lastClose, depth }: ScanParams): ScanResu
           lineStart: 0,
           lastClose: -1,
           depth: depth + 1,
+          isCode,
         });
         out += label.text;
         shadow += label.shadow;
@@ -216,6 +227,7 @@ const scanInline = ({ line, lineStart, lastClose, depth }: ScanParams): ScanResu
 type EmitParams = {
   readonly line: string;
   readonly start: number;
+  readonly isCode?: boolean;
 };
 
 type TextParams = {
@@ -330,8 +342,8 @@ export const markdownPlainLinesOf = ({
   let fenceLines: Array<EmitParams> = [];
   let isInComment = false;
   let lineStart = 0;
-  const emit = ({ line, start }: EmitParams): void => {
-    const scanned = scanInline({ line, lineStart: start, lastClose, depth: 0 });
+  const emit = ({ line, start, isCode = false }: EmitParams): void => {
+    const scanned = scanInline({ line, lineStart: start, lastClose, depth: 0, isCode });
     isInComment = scanned.isCommentOpen;
     const flat = flatLineOf({
       text: scanned.text,
@@ -386,7 +398,7 @@ export const markdownPlainLinesOf = ({
     fenceLines.push({ line, start });
   }
   if (fence !== null && shouldKeepOpenFence) {
-    fenceLines.forEach((entry) => emit(entry));
+    fenceLines.forEach((entry) => emit({ ...entry, isCode: true }));
   }
   return out;
 };

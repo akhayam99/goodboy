@@ -78,6 +78,83 @@ async fn a_refused_sign_in_keeps_nothing_and_names_only_the_host() {
 }
 
 #[tokio::test]
+async fn a_refusal_names_what_is_off_and_never_repeats_the_server() {
+    for (refusal, kind) in [
+        (
+            "[ALERT] Application-specific password required (Failure)",
+            "sign_in_refused",
+        ),
+        (
+            "[AUTHENTICATIONFAILED] Invalid credentials (Failure)",
+            "sign_in_refused",
+        ),
+        (
+            "[ALERT] Your account is not enabled for IMAP use. (Failure)",
+            "imap_off",
+        ),
+        (
+            "[ALERT] IMAP access is disabled for your domain. (Failure)",
+            "org_refused",
+        ),
+        ("[CONTACTADMIN] ask them", "org_refused"),
+    ] {
+        let server = FakeServer::start(Script {
+            refusal,
+            ..Script::default()
+        })
+        .await;
+        let (deps, vault) = server.deps();
+        let mut request = connect_request();
+        request.password = "wrong-secret".to_string();
+        let error = connect_with(request, &deps).await.unwrap_err();
+        assert_eq!(error.kind(), kind, "{refusal}");
+        assert!(!error.to_string().contains("ALERT"));
+        assert!(!error.to_string().contains("wrong-secret"));
+        assert!(vault.keys().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn icloud_takes_the_name_before_the_at_when_it_refuses_the_whole_address() {
+    let server = FakeServer::start(Script {
+        user: "ana",
+        ..mailbox()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let mut request = connect_request();
+    request.host = "imap.mail.me.com".to_string();
+    let account = connect_with(request, &deps).await.unwrap();
+    assert_eq!(account.address, ADDRESS);
+    assert_eq!(
+        server.commands(),
+        vec![
+            "CAPABILITY",
+            "LOGIN ? ?",
+            "CAPABILITY",
+            "LOGIN ? ?",
+            "EXAMINE ?"
+        ]
+    );
+    let list = listed(&account, &deps).await;
+    assert!(list.failed_accounts.is_empty());
+    assert_eq!(list.items.len(), 3);
+}
+
+#[tokio::test]
+async fn another_server_never_gets_the_password_a_second_time() {
+    let server = FakeServer::start(Script {
+        user: "ana",
+        ..Script::default()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let error = connect_with(connect_request(), &deps).await.unwrap_err();
+    assert_eq!(error.kind(), "sign_in_refused");
+    assert_eq!(server.commands(), vec!["CAPABILITY", "LOGIN ? ?"]);
+}
+
+#[tokio::test]
 async fn a_password_with_a_line_break_never_reaches_the_server() {
     let server = FakeServer::start(Script::default()).await;
     let (deps, vault) = server.deps();

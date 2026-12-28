@@ -32,6 +32,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../storyHarness';
+import type { MailConnectDraft } from './state';
 
 const PASSWORD = 'app-password-for-tests';
 const WORK: MailAccount = {
@@ -51,6 +52,12 @@ const HOME: MailAccount = {
   createdAt: 20,
 };
 
+const REFUSED_WORK = {
+  accountId: WORK.id,
+  kind: 'sign_in_refused',
+  message: 'Sign in was refused',
+} as const;
+
 const SECRET_MAIL = (): MailMessage =>
   mailMessageOf({
     uid: 1,
@@ -60,6 +67,8 @@ const SECRET_MAIL = (): MailMessage =>
     text: 'Can you tell me if the fix lands by Friday?',
     hoursAgo: (MAIL_NOW - Date.now()) / 3_600_000,
   });
+
+type Accounts = ReadonlyArray<MailAccount>;
 
 type ListedParams = {
   readonly items?: ReadonlyArray<MailMessage>;
@@ -209,6 +218,137 @@ describe('connecting a mailbox', () => {
 
     expect(outcome).toMatchObject({ isOk: false, kind: 'already_connected' });
     expect(commands).toEqual([]);
+  });
+});
+
+describe('connecting a mailbox this Mac already reads', () => {
+  const MAC = { macId: 'mail-account-1', address: 'Robin@harborline.example', host: 'Mail' };
+
+  beforeEach(async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC] } });
+    await useAppStore.getState().connectMacMail({ workspaceId: northwind });
+  });
+
+  it('keeps one mailbox, in the workspaces that showed it, and says it moved', async () => {
+    expect(await connect()).toEqual({ isOk: true, account: WORK });
+
+    const state = useAppStore.getState();
+    expect(state.mailAccounts).toEqual([WORK]);
+    expect(state.mailWorkspaceAccounts).toHaveLength(2);
+    expect(state.mailConnected[harborline]).toEqual({ accountId: WORK.id, wasOnMac: true });
+
+    await useAppStore.getState().connectMacMail({ workspaceId: harborline });
+    expect(useAppStore.getState().mailAccounts).toEqual([WORK]);
+  });
+
+  it('does not call the list whole before the first direct read', async () => {
+    stubMail({ handlers: { mail_list: listed() } });
+    await useAppStore.getState().loadMail({ workspaceId: northwind, canOpenMail: true });
+    expect(useAppStore.getState().mailInboxes[northwind]?.list?.isPartial).toBe(false);
+
+    await connect();
+
+    expect(useAppStore.getState().mailInboxes[northwind]?.list?.isPartial).toBe(true);
+  });
+
+  it('reads directly at once while Mail still hangs, and drops its late answer', async () => {
+    const late: Array<(list: MailList) => void> = [];
+    stubMail({
+      handlers: {
+        mail_list: ({ request }: { readonly request: { readonly accounts: Accounts } }) =>
+          request.accounts[0]?.source === 'mac'
+            ? new Promise<MailList>((resolve) => late.push(resolve))
+            : listed({ items: [SECRET_MAIL()] }),
+      },
+    });
+    const read = () =>
+      useAppStore.getState().loadMail({ workspaceId: northwind, canOpenMail: true });
+    const hanging = read();
+    await vi.waitFor(() => expect(late).toHaveLength(1));
+    await connect();
+
+    await read();
+    const items = () => useAppStore.getState().mailInboxes[northwind]?.list?.items;
+    expect(items()).toHaveLength(1);
+
+    late[0]?.(listed());
+    await hanging;
+    expect(items()).toHaveLength(1);
+  });
+
+  it('keeps the account of the Mac and forgets the password when the save fails', async () => {
+    const before = useAppStore.getState().mailAccounts;
+    commands.length = 0;
+    injectDbFault({ match: /INTO mail_accounts/, message: 'disk full' });
+
+    expect(await connect()).toMatchObject({ isOk: false, kind: 'not_saved' });
+
+    expect(commands).toEqual(['mail_connect', 'mail_forget']);
+    expect(useAppStore.getState().mailAccounts).toEqual(before);
+    expect(await rowsOf({ sql: 'SELECT source FROM mail_accounts' })).toEqual([{ source: 'mac' }]);
+  });
+});
+
+describe('connecting again a mailbox whose password was refused', () => {
+  const AGAIN: MailAccount = {
+    ...WORK,
+    id: brandId<MailAccountId>({ value: 'box-again' }),
+    createdAt: 30,
+  };
+  const forgotten: Array<unknown> = [];
+
+  beforeEach(async () => {
+    forgotten.length = 0;
+    await connect();
+    await connect({ workspaceId: harborline, account: HOME });
+    await useAppStore
+      .getState()
+      .showMailAccount({ workspaceId: northwind, accountId: WORK.id, isShown: true });
+    stubMail({
+      handlers: {
+        mail_connect: AGAIN,
+        mail_list: { ...listed(), failedAccounts: [REFUSED_WORK] },
+        mail_forget: ({ accountId }: { readonly accountId: string }) => {
+          forgotten.push(accountId);
+        },
+      },
+    });
+    await load();
+  });
+
+  it('keeps it in every workspace and forgets the old password', async () => {
+    expect(await connect()).toEqual({ isOk: true, account: AGAIN });
+
+    const state = useAppStore.getState();
+    expect(state.mailAccounts).toEqual([HOME, AGAIN]);
+    expect(
+      state.mailWorkspaceAccounts
+        .filter(({ accountId }) => accountId === AGAIN.id)
+        .map(({ workspaceId }) => workspaceId)
+        .sort(),
+    ).toEqual([harborline, northwind].sort());
+    expect(state.mailConnected[harborline]).toEqual({ accountId: AGAIN.id, wasOnMac: false });
+    expect(forgotten).toEqual([WORK.id]);
+  });
+
+  it('keeps the old password until the new one works', async () => {
+    stubMail({ handlers: { mail_connect: refusal } });
+    commands.length = 0;
+
+    expect(await connect()).toMatchObject({ isOk: false, kind: 'sign_in_refused' });
+
+    expect(commands).toEqual(['mail_connect']);
+    expect(useAppStore.getState().mailAccounts).toEqual([WORK, HOME]);
+  });
+
+  it('says so when the old password cannot be removed', async () => {
+    stubMail({ handlers: { mail_connect: AGAIN, mail_forget: refusal } });
+
+    expect(await connect()).toMatchObject({ isOk: true });
+
+    expect(useAppStore.getState().notifications.map((entry) => entry.title)).toContain(
+      "Couldn't remove the old password of the mailbox",
+    );
   });
 });
 
@@ -773,8 +913,109 @@ describe('connecting the mail of this Mac', () => {
   });
 });
 
+describe('a guide opened while another mailbox connects', () => {
+  const GUIDE: MailConnectDraft = {
+    picked: 'gmail',
+    mailbox: 'gmail',
+    address: WORK.address,
+    host: '',
+    port: '993',
+    step: 'password',
+    failure: null,
+  };
+  const NEXT: MailConnectDraft = {
+    ...GUIDE,
+    picked: 'icloud',
+    mailbox: 'icloud',
+    address: HOME.address,
+    step: 'make',
+  };
+
+  type KeepParams = { readonly draft: MailConnectDraft };
+
+  const keep = ({ draft }: KeepParams) =>
+    useAppStore.getState().keepMailConnect({ workspaceId: harborline, draft });
+  const held = () => useAppStore.getState().mailConnects[harborline];
+
+  it('stays when the older sign in ends, and goes when its own does', async () => {
+    keep({ draft: GUIDE });
+    stubMail({
+      handlers: {
+        mail_connect: () => {
+          keep({ draft: NEXT });
+          return WORK;
+        },
+      },
+    });
+    expect(await connect()).toMatchObject({ isOk: true });
+    expect(held()).toEqual(NEXT);
+
+    stubMail({
+      handlers: {
+        mail_connect: () => {
+          keep({ draft: { ...NEXT, step: 'address' } });
+          return HOME;
+        },
+      },
+    });
+    expect(await connect({ account: HOME })).toMatchObject({ isOk: true });
+    expect(held()).toBeUndefined();
+  });
+
+  it('stays when the mail of this Mac was already being saved', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK] } });
+    let isHere = true;
+    const stop = useAppStore.subscribe((state, before) => {
+      if (isHere && state.mailAccounts !== before.mailAccounts) {
+        isHere = false;
+        keep({ draft: NEXT });
+      }
+    });
+
+    const outcome = await useAppStore
+      .getState()
+      .connectMacMail({ workspaceId: harborline, isStillWanted: () => isHere });
+    stop();
+
+    expect(outcome).toEqual({ kind: 'connected', count: 1 });
+    expect(isHere).toBe(false);
+    expect(held()).toEqual(NEXT);
+  });
+
+  it('goes when the mail of this Mac took its place', async () => {
+    stubMail({ handlers: { mail_mac_accounts: [MAC_WORK] } });
+    keep({ draft: GUIDE });
+
+    await connectMac();
+
+    expect(held()).toBeUndefined();
+  });
+});
+
 describe('marks and hides', () => {
   const HASH = 'a1b2';
+
+  it('never brings back a mark another window undid or made again', async () => {
+    await useAppStore.getState().markMailRow({ rowHash: HASH, lastMailAt: 5, kind: 'done' });
+    const [mark] = useAppStore.getState().mailMarks;
+    if (mark === undefined) {
+      throw new Error('no mark');
+    }
+    const stale = useAppStore.getState().mailMarks;
+    const moved = { ...mark, lastMailAt: 9 };
+    await storySqlite().execute('UPDATE mail_marks SET last_mail_at = 7, created_at = ?', [
+      mark.createdAt + 1,
+    ]);
+    await useAppStore.getState().keepMailMarks({ marks: [moved] });
+    expect(useAppStore.getState().mailMarks).toMatchObject([{ lastMailAt: 7 }]);
+
+    useAppStore.setState({ mailMarks: stale });
+    await storySqlite().execute('DELETE FROM mail_marks');
+    await useAppStore.getState().keepMailMarks({ marks: [moved] });
+
+    expect(await rowsOf({ sql: 'SELECT kind FROM mail_marks' })).toEqual([]);
+    expect(useAppStore.getState().mailMarks).toEqual([]);
+  });
 
   it('marks a row and undoes it', async () => {
     await useAppStore

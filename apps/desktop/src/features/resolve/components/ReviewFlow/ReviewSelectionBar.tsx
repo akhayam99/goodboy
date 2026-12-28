@@ -10,6 +10,7 @@ type Props = {
   readonly fixCount: number;
   readonly acceptCount: number;
   readonly isAccepting: boolean;
+  readonly folderWait: string | null;
   readonly note: ReactNode;
   readonly onHeightChange: (height: number) => void;
   readonly onClear: () => void;
@@ -24,6 +25,7 @@ export const ReviewSelectionBar = ({
   fixCount,
   acceptCount,
   isAccepting,
+  folderWait,
   note,
   onHeightChange,
   onClear,
@@ -51,6 +53,7 @@ export const ReviewSelectionBar = ({
             label: acceptCountLabel({ count: acceptCount }),
             tone: fixCount === 0 ? ('primary' as const) : ('neutral' as const),
             isBusy: isAccepting,
+            isDisabled: folderWait !== null,
             onRun: onAccept,
           },
         ]),
@@ -62,6 +65,7 @@ export const ReviewSelectionBar = ({
       total={total}
       verbs={verbs}
       note={note}
+      {...(folderWait !== null && { hint: folderWait })}
       onHeightChange={onHeightChange}
       onClear={onClear}
       onSelectAll={onSelectAll}

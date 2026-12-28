@@ -5,6 +5,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { applyHistoryPlan } from '../../../features/history/historyEngine';
 import { ORIGIN_MOVED_MESSAGE } from '../../../features/history/originMovedMessage';
 import { refreshWorktreeStatuses } from '../../runtime/worktreeStatuses/cache';
+import { ensureFolderFree } from '../folder-writes/ensureFolderFree';
 import { historyTargetOf } from './historyTargetOf';
 import { identityChange } from './historyIdentity';
 import { remoteForPush } from './remoteForPush';
@@ -312,6 +313,7 @@ type PushInput = {
   readonly planId: string | null;
   readonly expectedRemoteSha: string | null;
   readonly identity: HistoryIdentity | null;
+  readonly shouldWaitForFolder?: true;
 };
 
 export const pushHistoryRewrite = (set: SetFn, get: GetFn) => {
@@ -322,8 +324,12 @@ export const pushHistoryRewrite = (set: SetFn, get: GetFn) => {
     planId,
     expectedRemoteSha,
     identity,
+    shouldWaitForFolder,
   }: PushInput): Promise<ApplyHistoryRewriteOutcome> => {
     const target = historyTargetOf({ get, sessionId, mountId });
+    if (shouldWaitForFolder === true) {
+      ensureFolderFree({ get, sessionId, mountId, worktreePath: target.worktreePath });
+    }
     const changed =
       identity === null ? null : identityChange({ get, sessionId, mountId, identity });
     if (changed !== null) {
@@ -336,6 +342,7 @@ export const pushHistoryRewrite = (set: SetFn, get: GetFn) => {
     const pushed = await get().pushBranch({
       sessionId,
       mountId,
+      canPushWhileAgentWorks: true,
       mode: 'lease',
       guard: {
         kind: 'expected',

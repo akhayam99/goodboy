@@ -23,6 +23,7 @@ import { useAwayAlertsStore } from '../../notifications/away/awayAlertsStore';
 import type { PlanInputStep } from '../plan';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { VOICE_SETTINGS } from './voiceSettings';
+import { aReplyVoice } from '../../voice/testing/aReplyVoice';
 import { riskOf } from '../riskOf';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 
@@ -266,6 +267,57 @@ describe('setting.set on an app setting', () => {
 
     expect(isUndone).toBe(true);
     expect(saveSetting).toHaveBeenLastCalledWith('terminal.plainRenderer', 'false');
+  });
+});
+
+describe('setting.set on the voice in calls', () => {
+  const inCalls = (value: string): RunParams => ({
+    step: { commandId: 'setting.set', args: { setting: 'replyInCalls', value } },
+  });
+
+  const seedVoice = (settings: Readonly<Record<string, string>>): void =>
+    store.setState({
+      settings: { ...settings },
+      voiceReplyVoices: {
+        isSupported: true,
+        voices: [aReplyVoice({ language: 'en', state: 'ready' })],
+      },
+    });
+
+  it('turns it on and undoes it', async () => {
+    seedVoice({ 'voice.reply': 'true' });
+
+    const step = await runStep(inCalls('on'));
+
+    expect(step?.status).toBe('done');
+    expect(store.getState().settings['voice.replyInCalls']).toBe('true');
+    expect(await undoLatest()).toBe(true);
+    expect(store.getState().settings['voice.replyInCalls']).toBe('false');
+  });
+
+  it('turns it off', async () => {
+    seedVoice({ 'voice.reply': 'true', 'voice.replyInCalls': 'true' });
+
+    const step = await runStep(inCalls('off'));
+
+    expect(step?.status).toBe('done');
+    expect(store.getState().settings['voice.replyInCalls']).toBe('false');
+  });
+
+  it('says what is missing when answers are not read aloud', async () => {
+    seedVoice({});
+
+    const step = await runStep(inCalls('on'));
+
+    expect(step?.status).toBe('failed');
+    expect(step?.reason).toBe('Turn on Read answers aloud in Settings first.');
+    expect(store.getState().settings['voice.replyInCalls']).toBeUndefined();
+  });
+
+  it('says so on a Mac with no voice', async () => {
+    store.setState({ settings: {}, voiceReplyVoices: { isSupported: false, voices: [] } });
+
+    expect((await runStep(inCalls('on')))?.reason).toBe('This Mac has no voice for the answers.');
   });
 });
 

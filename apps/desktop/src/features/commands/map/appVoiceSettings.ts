@@ -1,5 +1,9 @@
 import { switchContrast, useContrastStore } from '../../../shared/lib/contrast';
 import { NAMES } from '../../../shared/utils/names';
+import { REPLY_IN_CALLS_ROW } from '../../settings/replyInCallsRow';
+import { hasReplyVoiceOf } from '../../voice/reply/hasReplyVoiceOf';
+import { isReplyInCallsOn } from '../../voice/reply/isReplyInCallsOn';
+import { isReplyVoiceOn } from '../../voice/reply/isReplyVoiceOn';
 import { useAwayAlertsStore } from '../../notifications/away/awayAlertsStore';
 import {
   SETTING_TERMINAL_PLAIN_RENDERER,
@@ -41,6 +45,9 @@ type SwitchParams = {
 };
 
 const NOT_STORED = 'This Mac did not keep the change.';
+
+const NO_REPLY_VOICE = 'This Mac has no voice for the answers.';
+const REPLY_VOICE_OFF = `Turn on ${NAMES.replyVoice} in Settings first.`;
 
 const flagWord = ({ isOn }: FlagParams): string => (isOn ? 'on' : 'off');
 
@@ -89,6 +96,24 @@ export const APP_VOICE_SETTINGS: ReadonlyArray<VoiceSetting> = [
     write: async ({ isOn }) =>
       keepOrThrow({ isKept: useAwayAlertsStore.getState().setCallChip({ isOn }) }),
   }),
+  {
+    ...switchOf({
+      key: 'replyInCalls',
+      label: REPLY_IN_CALLS_ROW.label,
+      read: ({ state }) => isReplyInCallsOn({ state }),
+      write: async ({ state, isOn }) =>
+        keepOrThrow({ isKept: await state.setReplyInCalls({ isOn }) }),
+    }),
+    blockedFrom: ({ state, value }) => {
+      if (value === 'off') {
+        return null;
+      }
+      if (!hasReplyVoiceOf({ state })) {
+        return NO_REPLY_VOICE;
+      }
+      return isReplyVoiceOn({ state }) ? null : REPLY_VOICE_OFF;
+    },
+  },
   switchOf({
     key: 'contrast',
     label: 'More contrast',

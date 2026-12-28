@@ -1,3 +1,4 @@
+mod calls;
 pub(crate) mod commands;
 mod core;
 mod events;

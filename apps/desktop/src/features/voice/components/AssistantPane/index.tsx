@@ -25,6 +25,7 @@ import { NewTopicButton } from './NewTopicButton';
 import { ReadingColumn } from './ReadingColumn';
 import { ReplyVoiceButton } from './ReplyVoiceButton';
 import { WidenButton } from './WidenButton';
+import { ReplyNoteLine } from '../ReplyNoteLine';
 import { WatchCount } from '../Watches/WatchCount';
 import { WatchList } from '../Watches/WatchList';
 
@@ -93,6 +94,7 @@ export const AssistantPane = ({ onClose }: Props) => {
             <AssistantEmpty onExample={input.fill} />
           )}
           <HeardLine ports={input.ports} />
+          <ReplyNoteLine />
           <ListenLine />
         </div>
       </ReadingColumn>

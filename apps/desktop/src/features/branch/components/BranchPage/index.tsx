@@ -11,7 +11,6 @@ import { useSessionDiff } from '../../../diff/hooks/useSessionDiff';
 import { useGithubConnection } from '../../../integrations/github/useGithubConnection';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';
 import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
-import { PushBanner } from '../../../resolve/components/ReviewFlow/PushBanner';
 import { ReviewFlowVisit } from '../../../resolve/components/ReviewFlow/ReviewFlowVisit';
 import { useActiveReviewSource } from '../../../resolve/hooks/useActiveReviewSource';
 import { useBranchReview } from '../../../resolve/hooks/useBranchReview';
@@ -48,7 +47,7 @@ import { NoPullRequest } from '../PullRequestTab/NoPullRequest';
 import { PullRequestTab } from '../PullRequestTab';
 import type { ReviewerRequest } from '../PullRequestTab/ReviewersProperty';
 import { BranchBaseRow } from './BranchBaseRow';
-import { BranchBodyTop } from './BranchBodyTop';
+import { BranchBody } from './BranchBody';
 import { BranchDetail } from './BranchDetail';
 import { BranchPageHead } from './BranchPageHead';
 import { BranchScroll } from './BranchScroll';
@@ -412,23 +411,21 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
           page={isChanges ? 'branchChanges' : 'branch'}
           scroll="self"
           revealKey={tab}
-          lead={
-            <PushBanner sessionId={sessionId} mountId={historyMountId} push={branchReview.push} />
-          }
           {...(isFramed ? {} : { header: head, headerRhythm: 'section' as const })}
         >
           <PageHeadFill>{head}</PageHeadFill>
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <BranchBodyTop
-              session={session}
-              worktreePath={identity.mountPath}
-              controls={controls}
-              isStepHidden={isFormLeading}
-              isSetupOfferShown={!isChanges}
-              baseRow={baseRow}
-            />
+          <BranchBody
+            session={session}
+            mountId={historyMountId}
+            worktreePath={identity.mountPath}
+            controls={controls}
+            push={branchReview.push}
+            isStepHidden={isFormLeading}
+            isSetupOfferShown={!isChanges}
+            baseRow={baseRow}
+          >
             {body()}
-          </div>
+          </BranchBody>
         </PaneShell>
       </BranchDetail>
     </BranchPaneRoot>

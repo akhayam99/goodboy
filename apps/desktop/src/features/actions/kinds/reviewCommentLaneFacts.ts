@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { ResolveQueueRow } from '../../resolve/buildResolveQueueRows';
 import { laneAcceptCountOf, laneAcceptNotesOf } from '../../resolve/laneAcceptCount';
+import { fixFolderWaitOf } from '../../resolve/fixFolderWaitOf';
 import type { AppStore } from '../../../store/store';
 
 type Params = {
@@ -13,6 +14,7 @@ type ReviewCommentLaneFacts = {
   readonly hasFixOnBranch: boolean;
   readonly laneAcceptCount: number;
   readonly laneAcceptNotes: number;
+  readonly folderWait: string | null;
 };
 
 export const reviewCommentLaneFactsOf = ({
@@ -22,6 +24,7 @@ export const reviewCommentLaneFactsOf = ({
 }: Params): ReviewCommentLaneFacts => {
   const candidates = state.sessionResolveCandidates[sessionId] ?? [];
   return {
+    folderWait: fixFolderWaitOf({ state, sessionId, threadIds: [row.thread.threadId] }),
     hasFixOnBranch:
       row.thread.disposition === 'fix' &&
       (row.thread.commitShas?.length ?? 0) > 0 &&

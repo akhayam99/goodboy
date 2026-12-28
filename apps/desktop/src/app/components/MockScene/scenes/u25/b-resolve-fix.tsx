@@ -12,6 +12,7 @@ import type {
   TurnState,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+import type { ResolveCandidateWithItems } from '../../../../../store/slices/resolve/state';
 import { fixRunTranscript } from '../../../../../store/slices/navigation/place';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
 import { sceneClock } from '../../sceneClock';
@@ -25,7 +26,7 @@ import {
   seedResolveScene,
 } from '../resolveSeed';
 
-type Variant = 'working' | 'ready' | 'question' | 'failed';
+type Variant = 'working' | 'ready' | 'held' | 'question' | 'failed';
 
 type Props = {
   readonly variant: Variant;
@@ -36,6 +37,8 @@ const NOW = clock.ms({ at: '2026-09-04T14:20:00.000Z' });
 const MINUTE = 60_000;
 const AGENT_ID = brandedId<AgentId>({ value: 'mock-b-resolve-fix-agent' });
 const RUN_ID = brandedId<ProviderRunId>({ value: `${AGENT_ID}-run` });
+const PUSH_FIXER_ID = brandedId<AgentId>({ value: 'mock-b-push-fixer' });
+const PUSH_FIXER_RUN_ID = brandedId<ProviderRunId>({ value: `${PUSH_FIXER_ID}-run` });
 const ATTEMPT_ID = 'mock-b-resolve-fix-attempt';
 const COUNT = 8;
 const QUESTION_INDEX = 2;
@@ -80,6 +83,39 @@ const agentOf = ({ variant }: Props): Agent => ({
   providerOverride: 'anthropic',
   modelOverride: 'claude-opus-5-5',
 });
+
+const PUSH_FIXER: Agent = {
+  id: PUSH_FIXER_ID,
+  sessionId: SESSION_ID,
+  ordinal: 41,
+  name: 'Fix the push',
+  kind: 'implementer',
+  status: 'running',
+  runId: PUSH_FIXER_RUN_ID,
+  startedAt: isoAgo({ minutes: 2 }),
+  mountId: FIX_RUN_MOUNT.mountId,
+  providerOverride: 'anthropic',
+  modelOverride: 'claude-opus-5-5',
+};
+
+const HELD_CANDIDATES: ReadonlyArray<ResolveCandidateWithItems> = covered.map((entry, index) => ({
+  candidate: {
+    id: `mock-b-candidate-${index}`,
+    sessionId: SESSION_ID,
+    revision: 1,
+    baseSha: shaOf({ index: COUNT }),
+    candidateSha: shaOf({ index }),
+    worktreePath: FIX_RUN_MOUNT.worktreePath ?? '',
+    mountTarget: null,
+    state: 'ready',
+    integratedSha: null,
+    createdAt: NOW - MINUTE,
+    updatedAt: NOW - MINUTE,
+  },
+  items: [
+    { candidateId: `mock-b-candidate-${index}`, queueItemId: entry.item.id, itemRevision: 1 },
+  ],
+}));
 
 const attemptOf = ({ variant }: Props): ResolveAttempt => ({
   id: ATTEMPT_ID,
@@ -200,8 +236,20 @@ const ResolveFixScene = ({ variant }: Props) => {
       selectedAgentId: {},
       currentSessionId: SESSION_ID,
       activeLens: { [SESSION_ID]: null },
-      sessionPhaseRuns: { [SESSION_ID]: [agentOf({ variant })] },
-      agentTurnState: { [AGENT_ID]: turn },
+      sessionPhaseRuns: {
+        [SESSION_ID]: [agentOf({ variant }), ...(variant === 'held' ? [PUSH_FIXER] : [])],
+      },
+      sessionResolveCandidates: { [SESSION_ID]: variant === 'held' ? HELD_CANDIDATES : [] },
+      agentTurnState: {
+        [AGENT_ID]: turn,
+        ...(variant === 'held' && {
+          [PUSH_FIXER_ID]: {
+            kind: 'running' as const,
+            runId: PUSH_FIXER_RUN_ID,
+            startedAt: isoAgo({ minutes: 2 }),
+          },
+        }),
+      },
       transcripts: { [AGENT_ID]: transcriptOf({ variant }) },
       sessionProjectMounts: { [SESSION_ID]: [FIX_RUN_MOUNT] },
       agentRunHistory: { [AGENT_ID]: [RUN_ID] },
@@ -219,5 +267,6 @@ const ResolveFixScene = ({ variant }: Props) => {
 
 export const U25_B_RESOLVE_FIX_SCENES = {
   'resolve-fix-ready': () => <ResolveFixScene variant="ready" />,
+  'resolve-fix-held': () => <ResolveFixScene variant="held" />,
   'resolve-fix-failed': () => <ResolveFixScene variant="failed" />,
 };

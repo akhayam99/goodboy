@@ -26,6 +26,7 @@ import { settingsDirectory } from './components/SettingsStudio/settingsDirectory
 import { settingsPaletteEntries, SETTING_ROW_KEY_PREFIX } from './settingsPaletteEntries';
 import type { RulesSection } from '../workspace/rulesSection';
 import { SETTING_ROWS, type SettingRowPage } from './settingRows';
+import { SETTING_VOICE_REPLY } from './settings';
 
 const SETTLE_MS = 2_000;
 
@@ -140,6 +141,7 @@ const seedPage = (): void => {
   const [first, ...rest] = useAppStore.getState().sessions;
   const planRun = aWorkflowRun({ executionMode: 'dynamic' });
   useAppStore.setState({
+    settings: { ...useAppStore.getState().settings, [SETTING_VOICE_REPLY]: 'true' },
     loadProjectGitStatus: async () => undefined,
     sessions:
       first === undefined

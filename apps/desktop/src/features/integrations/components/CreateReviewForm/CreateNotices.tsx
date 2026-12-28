@@ -1,5 +1,6 @@
 import type { MountId, SessionId } from '@goodboy/types';
 import { PushFixStatus } from '../../../history/pushFix/PushFixStatus';
+import { useIsPushFixShown } from '../../../../shared/hooks/useIsPushFixShown';
 import { StaleDepsNotice } from '../../../../shared/components/StaleDepsNotice';
 import type { PushFixFollowUp } from '../../../../store/slices/history/types';
 import { CreateFailureNotice } from './CreateFailureNotice';
@@ -35,6 +36,7 @@ export const CreateNotices = ({
   draft,
   onRetry,
 }: Props) => {
+  const isFixShown = useIsPushFixShown({ at: 'form' });
   if (failure !== null) {
     return (
       <CreateFailureNotice
@@ -52,7 +54,7 @@ export const CreateNotices = ({
   return (
     <>
       {hasPushStep && <StaleDepsNotice sessionId={sessionId} mountId={mountId} />}
-      <PushFixStatus sessionId={sessionId} mountId={mountId} />
+      {isFixShown && <PushFixStatus sessionId={sessionId} mountId={mountId} />}
     </>
   );
 };

@@ -25,6 +25,7 @@ type Params = {
   readonly agents: ReadonlyArray<Agent> | undefined;
   readonly sessionId: SessionId;
   readonly mountId: MountId;
+  readonly rebaseFixerId?: AgentId | null;
 };
 
 type LiveParams = {
@@ -48,6 +49,7 @@ export const pushFixStateOf = ({
   agents,
   sessionId,
   mountId,
+  rebaseFixerId = null,
 }: Params): PushFixState => {
   const tracked = Object.values(fixes).find(
     (fix) =>
@@ -58,13 +60,14 @@ export const pushFixStateOf = ({
   if (tracked !== undefined) {
     return { kind: 'working', agentId: tracked.agentId };
   }
-  const running = (agents ?? []).find(
+  const live = (agents ?? []).filter(
     (agent) =>
       agent.name === PUSH_FIXER_NAME &&
       agent.mountId === mountId &&
       agent.deletedAt === undefined &&
       WORKING_STATUSES.has(agent.status),
   );
+  const running = live.find((agent) => agent.id !== rebaseFixerId) ?? live[0];
   if (running !== undefined) {
     return { kind: 'working', agentId: running.id };
   }

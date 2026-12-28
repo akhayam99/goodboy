@@ -2,9 +2,12 @@ import type { SliceDeps } from '../../slice-types';
 import { connectMacMail } from './connectMacMail';
 import { connectMailAccount } from './connectMailAccount';
 import { disconnectMailAccount } from './disconnectMailAccount';
+import { dismissMailConnected } from './dismissMailConnected';
 import { dismissMailWelcome } from './dismissMailWelcome';
 import { eraseMailData } from './eraseMailData';
 import { hideMail } from './hideMail';
+import { keepMailConnect } from './keepMailConnect';
+import { keepMailMarks } from './keepMailMarks';
 import { leaveMail } from './leaveMail';
 import { loadMail } from './loadMail';
 import { loadMailAccounts } from './loadMailAccounts';
@@ -20,6 +23,9 @@ export const createMailSlice = ({ set, get }: SliceDeps) => ({
   connectMailAccount: connectMailAccount({ set, get }),
   connectMacMail: connectMacMail({ set, get }),
   disconnectMailAccount: disconnectMailAccount({ set, get }),
+  keepMailConnect: keepMailConnect({ set }),
+  keepMailMarks: keepMailMarks({ set, get }),
+  dismissMailConnected: dismissMailConnected({ set }),
   dismissMailWelcome: dismissMailWelcome({ set }),
   showMailAccount: showMailAccount({ set, get }),
   leaveMail: leaveMail(),

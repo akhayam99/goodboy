@@ -15,6 +15,7 @@ type ActiveState = Exclude<PushFixState, { readonly kind: 'none' }>;
 type Props = {
   readonly sessionId: SessionId;
   readonly state: ActiveState;
+  readonly isPushNamed?: boolean;
   readonly onDismiss?: () => void;
 };
 
@@ -22,15 +23,19 @@ type StateParams = {
   readonly state: ActiveState;
 };
 
+type WorkParams = StateParams & {
+  readonly isPushNamed: boolean;
+};
+
 const STOPPED_DETAIL = 'Nothing was pushed; its edits stay on the branch.';
 const AGENT_FAILED_DETAIL = 'Nothing was pushed.';
 const DISMISS_LABEL = 'Dismiss';
 const STOP_LOOK = actionButtonLookOf({ verb: ITEM_WORK_WORDS.verb.stop, variant: 'quiet' });
 
-const itemWorkStateOf = ({ state }: StateParams): ItemWorkState => {
+const itemWorkStateOf = ({ state, isPushNamed }: WorkParams): ItemWorkState => {
   switch (state.kind) {
     case 'working':
-      return 'fixing';
+      return isPushNamed ? 'fixingPush' : 'fixing';
     case 'pushed':
       return state.followUp?.tone === 'failed' ? 'failed' : 'pushed';
     case 'stopped':
@@ -65,7 +70,7 @@ const outcomeDetailOf = ({ state }: StateParams): string | null => {
   }
 };
 
-export const PushFixStatusLine = ({ sessionId, state, onDismiss }: Props) => {
+export const PushFixStatusLine = ({ sessionId, state, isPushNamed = false, onDismiss }: Props) => {
   const isWorking = state.kind === 'working';
   const transcript = useTranscript(isWorking ? state.agentId : null);
   const agentStop = useAgentStop({ sessionId, agentId: isWorking ? state.agentId : null });
@@ -75,7 +80,7 @@ export const PushFixStatusLine = ({ sessionId, state, onDismiss }: Props) => {
       .openDrawer({ kind: 'transcript', sessionId, payload: { agentId: state.agentId } });
   return (
     <ItemWorkLine
-      state={itemWorkStateOf({ state })}
+      state={itemWorkStateOf({ state, isPushNamed })}
       detail={isWorking ? agentStepPhraseOf({ transcript }) : outcomeDetailOf({ state })}
       agentId={isWorking ? state.agentId : null}
       isAgentWaiting={agentStop.isBlocked}

@@ -47,6 +47,7 @@ export const PushFailureCard = ({ sessionId, push, result }: Props) => {
         )}
         {fixTarget !== null && (
           <PushFixAgentAction
+            at="review"
             sessionId={sessionId}
             mountId={fixTarget.mountId}
             output={output}

@@ -14,6 +14,18 @@ export const BROWSER_PANE_SCENES: Readonly<Record<string, ComponentType>> = {
   'browser-handoff-dark': () => <BrowserPaneScene state="handoff" theme="dark" />,
   'browser-pane-passkey': () => <BrowserPaneScene state="passkey" theme="light" />,
   'browser-pane-passkey-dark': () => <BrowserPaneScene state="passkey" theme="dark" />,
+  'browser-pane-passkey-missing': () => <BrowserPaneScene state="passkey-missing" theme="light" />,
+  'browser-pane-passkey-missing-dark': () => (
+    <BrowserPaneScene state="passkey-missing" theme="dark" />
+  ),
+  'browser-pane-passkey-touch': () => <BrowserPaneScene state="passkey-touch" theme="light" />,
+  'browser-pane-passkey-touch-dark': () => <BrowserPaneScene state="passkey-touch" theme="dark" />,
+  'browser-pane-passkey-choose': () => <BrowserPaneScene state="passkey-choose" theme="light" />,
+  'browser-pane-passkey-choose-dark': () => (
+    <BrowserPaneScene state="passkey-choose" theme="dark" />
+  ),
+  'browser-pane-passkey-offer': () => <BrowserPaneScene state="passkey-offer" theme="light" />,
+  'browser-pane-passkey-offer-dark': () => <BrowserPaneScene state="passkey-offer" theme="dark" />,
   'browser-pane-loading': () => <BrowserPaneScene state="loading" theme="light" />,
   'browser-pane-loading-dark': () => <BrowserPaneScene state="loading" theme="dark" />,
   'browser-pane-tabs': () => <BrowserPaneScene state="tabs" theme="light" />,

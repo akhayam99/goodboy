@@ -296,9 +296,13 @@ describe('the reply voice in Settings', () => {
   it.each([
     [
       { app: 'Acme Meet' },
-      'The last answer stayed silent because you were in a call in Acme Meet.',
+      'The last answer stayed silent because you were in a call on Acme Meet.',
     ],
     [{ app: null }, 'The last answer stayed silent because you were in a call.'],
+    [
+      { app: null, isRecording: true },
+      'The last answer stayed silent because a meeting was being recorded.',
+    ],
   ])('says why the last answer stayed silent, until one plays', async (silence, line) => {
     let status: Readonly<Record<string, unknown>> = { support: 'supported', voices, silence };
     stubStoryInvoke({ voice_reply_status: () => status });

@@ -436,7 +436,8 @@ about its effect is a worse defect than one that reads badly.
   in shows `FieldError` under it: a danger glyph and the cause in plain text,
   with `aria-invalid` on the field and `aria-describedby` pointing at the
   error. A one-click action (a row verb, a chip, a menu row, a switch) calls
-  `reportError`, and the row stays as it was. A load that failed is
+  `reportError`, and the row stays as it was. Apply and Discard on a ready fix
+  keep a refusal beside the fix instead, as `FieldError`. A load that failed is
   `ErrorStrip`. A form the user is still looking at (link project, create
   merge request, confirm notes) keeps its error next to its actions, through
   `FormActions`. A red sentence is none of these: `red-alert-text.test.ts`

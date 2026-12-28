@@ -8,6 +8,7 @@ const WORDS_PER_SECOND = 3;
 
 type Params = {
   readonly view: CardView;
+  readonly note?: string;
 };
 
 type WordsParams = {
@@ -22,15 +23,16 @@ const readMsOf = ({ text }: WordsParams): number => {
   return Math.min(MAX_ANSWER_MS, Math.max(DONE_MS, readMs));
 };
 
-export const cardStayMsOf = ({ view }: Params): number | null => {
+export const cardStayMsOf = ({ view, note = '' }: Params): number | null => {
+  const noteMs = note === '' ? 0 : readMsOf({ text: note });
   if (view.kind === 'done') {
-    return DONE_MS;
+    return DONE_MS + noteMs;
   }
   if (view.kind === 'unheard') {
-    return UNHEARD_MS;
+    return UNHEARD_MS + noteMs;
   }
   if (view.kind === 'answer') {
-    return readMsOf({ text: view.markdown });
+    return readMsOf({ text: view.markdown }) + noteMs;
   }
   if (view.kind === 'notice' && view.action === null && view.line !== DOWNLOADING_LINE) {
     return readMsOf({ text: view.line });

@@ -143,6 +143,9 @@ nothing. A paste waits for the button when the address was edited and not confir
 (`useHostField`). An edit cancels the check that runs and any wait. The one thing that
 goes again by itself is a check the host asked to delay, with the same key and address.
 
+Mail uses the frame with steps of its own (`MailConnectGuide`), and there a whole app
+password is tried without a press, once ([mail.md](../features/mail.md)).
+
 A saved account brings its own address: the site, the email or the server of the binding
 that uses it (`savedBindingOf`). When nothing uses it, the frame asks. Rust checks the
 address too, see [hosts.md](../hosts.md).

@@ -119,3 +119,33 @@ describe('the one push action behind mount.push and diff.push', () => {
     expect(diffPush({ overrides })).toBeUndefined();
   });
 });
+
+describe('a branch whose folder an agent works in', () => {
+  const folderWait = 'Available when Fix the push finishes.';
+
+  it.each([
+    ['diff.push', {}],
+    ['diff.rebase', { behind: 2 }],
+    ['diff.rebaseOnto', {}],
+    ['diff.rewriteHistory', {}],
+  ])('holds %s and names the agent before the open files', (id, overrides) => {
+    const held = resolveActions({
+      definitions: DIFF_KIND.actions,
+      facts: diffFacts({ ...overrides, dirty: 3, folderWait }),
+    }).find((action) => action.id === id);
+
+    expect(held?.blockedReason).toBe(folderWait);
+  });
+
+  it.each([
+    ['mount.push', {}],
+    ['mount.rebase', { behind: 2 }],
+  ])('holds %s from the other menus too', (id, overrides) => {
+    const held = resolveActions({
+      definitions: MOUNT_KIND.actions,
+      facts: mountFacts({ ...overrides, folderWait }),
+    }).find((action) => action.id === id);
+
+    expect(held?.blockedReason).toBe(folderWait);
+  });
+});

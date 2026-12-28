@@ -24,7 +24,7 @@ const FILES_LABEL: Partial<Record<RebaseJobState, string>> = {
 };
 
 export const RebaseStopBody = ({ sessionId, worktreePath, controls, isBusy }: Props) => {
-  const { job, stop, agentId, files, originCommits } = controls;
+  const { job, stop, fixerId, files, originCommits } = controls;
   const state = job.state;
   const mountId = stop.run.mountId;
   const conflictFiles = files?.files ?? [];
@@ -65,7 +65,9 @@ export const RebaseStopBody = ({ sessionId, worktreePath, controls, isBusy }: Pr
     case 'origin-moved':
       return <RebaseOriginCommits commits={originCommits ?? []} />;
     case 'push-failed':
-      return (
+      return fixerId !== null ? (
+        <PushFixWorkingLine sessionId={sessionId} agentId={fixerId} />
+      ) : (
         <StartHint
           sessionId={sessionId}
           scope={START_HINT_SCOPES.pushFix({ mountId })}
@@ -74,7 +76,7 @@ export const RebaseStopBody = ({ sessionId, worktreePath, controls, isBusy }: Pr
         />
       );
     case 'fixing-push':
-      return <PushFixWorkingLine sessionId={sessionId} agentId={agentId} />;
+      return <PushFixWorkingLine sessionId={sessionId} agentId={fixerId} />;
     case 'auto-done':
     case 'rebased-here':
     case 'pushed':

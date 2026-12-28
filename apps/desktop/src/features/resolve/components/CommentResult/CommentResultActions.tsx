@@ -1,4 +1,4 @@
-import { Button } from '@goodboy/ui';
+import { Button, FieldError } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { NAMES } from '../../../../shared/utils/names';
@@ -72,7 +72,7 @@ export const CommentResultActions = ({
           size="sm"
           data-thread-verb="apply"
           isBusy={row.isApplying}
-          disabled={row.isDiscarding}
+          disabled={row.isDiscarding || row.folderWait !== null}
           onClick={row.apply}
         >
           {kind === 'notApplied'
@@ -89,6 +89,16 @@ export const CommentResultActions = ({
         >
           {OUTCOME_ACTION.discard}
         </Button>
+        {row.folderWait === null ? null : (
+          <p role="status" className="min-w-0 wrap-anywhere text-meta text-muted-foreground">
+            {row.folderWait}
+          </p>
+        )}
+        <FieldError
+          id={`comment-refusal-${threadId}`}
+          error={row.refusal}
+          className="w-full wrap-anywhere"
+        />
       </div>
     );
   }

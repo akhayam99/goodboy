@@ -25,6 +25,8 @@ pub(crate) type Lost = Box<dyn Fn() + Send + Sync>;
 pub(crate) trait Output: Send {
     fn default_device(&self) -> Option<String>;
 
+    fn is_on_speakers(&self) -> bool;
+
     fn open(&self, player: Arc<Player>, on_lost: Lost) -> Result<Box<dyn Opened>, DeviceFault>;
 }
 
@@ -35,6 +37,10 @@ pub(crate) struct NoOutput;
 impl Output for NoOutput {
     fn default_device(&self) -> Option<String> {
         None
+    }
+
+    fn is_on_speakers(&self) -> bool {
+        false
     }
 
     fn open(&self, _player: Arc<Player>, _on_lost: Lost) -> Result<Box<dyn Opened>, DeviceFault> {

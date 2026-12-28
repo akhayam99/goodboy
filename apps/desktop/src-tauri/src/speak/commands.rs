@@ -27,6 +27,7 @@ pub(crate) fn voice_reply_speak(
     reply_id: String,
     language: String,
     text: String,
+    is_ask: bool,
 ) -> Result<(), MessageError> {
     check_window(window.label(), &window_label)?;
     reply.speak(Said {
@@ -34,6 +35,7 @@ pub(crate) fn voice_reply_speak(
         reply_id,
         language,
         text,
+        is_ask,
     })
 }
 

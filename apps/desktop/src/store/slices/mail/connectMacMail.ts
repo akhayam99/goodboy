@@ -11,6 +11,7 @@ import { mailFailureOf } from '../../../features/mail/mailFailureOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
+import { isSameMailConnect } from './isSameMailConnect';
 import { macMailPlanOf } from './macMailPlanOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
@@ -32,6 +33,7 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
     workspaceId,
     isStillWanted = () => true,
   }: ConnectMacMailParams): Promise<MacMailOutcome> => {
+    const started = get().mailConnects[workspaceId];
     let found: ReadonlyArray<MailMacAccount>;
     try {
       found = await listAccounts();
@@ -90,6 +92,13 @@ export const connectMacMail = ({ set, get }: SliceDeps) => {
           }));
         }
         await readMailAccounts({ set, get });
+        set((state) => {
+          const { [workspaceId]: held, ...mailConnects } = state.mailConnects;
+          if (!isStillWanted() && !isSameMailConnect({ started, held })) {
+            return {};
+          }
+          return { mailConnects };
+        });
         return { kind: 'connected', count: connectedIds.length };
       },
     });

@@ -5,10 +5,8 @@ import { useAppStore } from '../../../../store';
 import { voiceReplyStop } from '../../commands/voiceReplyStop';
 import { syncMicPause } from '../../listening/syncMicPause';
 import { isReplyVoiceOn } from '../../reply/isReplyVoiceOn';
-import { isVoiceReadyIn } from '../../reply/isVoiceReadyIn';
+import { readTarget } from '../../reply/readTarget';
 import { replyTargetOf, type ReplyTarget } from '../../reply/replyTargetOf';
-import { speakReply } from '../../reply/speakReply';
-import { spokenReplyOf } from '../../reply/spokenReplyOf';
 import { stopReply } from '../../reply/stopReply';
 import { windowLabelOf } from '../../windowLabelOf';
 
@@ -52,15 +50,9 @@ export const useSpokenReply = (): void => {
       return;
     }
     handledRef.current = { heardId: target.heardId, key: target.key, isAsk: target.isAsk };
-    const { language } = target;
-    const text = spokenReplyOf({
-      markdown: target.markdown,
-      isWhole: target.isWhole === true,
-    });
-    if (!isOn || text === null || language === null || !isVoiceReadyIn({ state, language })) {
-      return;
+    if (isOn) {
+      void readTarget({ target, getState: useAppStore.getState });
     }
-    void speakReply({ key: target.key, text, language, getState: useAppStore.getState });
   }, [key, heardId, isOn]);
 
   useEffect(() => {
