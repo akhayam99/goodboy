@@ -221,11 +221,12 @@ const gateStep = ({
       : (command.confirmNow?.({ args, state }) ?? null);
   const isOutside = !isSaid && (isForcedNow || isForcedByMemory);
   const isUnsaid = command.isSaid !== undefined && !isSaid;
+  const isQuoteHidden = isUnsaid && told.quoted !== null && !text.includes(told.quoted);
   const forced: PendingConfirm | null =
     asked === null && (isOutside || isUnsaid)
       ? {
           kind: 'confirm',
-          text,
+          text: isQuoteHidden ? `${text}: "${told.quoted}"` : text,
           verb: confirmVerbOf({ command }),
           ...(isOutside ? { reason: 'outsideText' as const } : {}),
         }

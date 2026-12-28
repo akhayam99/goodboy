@@ -415,14 +415,21 @@ from its start until the end fits.
 - `look.mail` takes the handle of a mail. `warmNamedLook` calls `loadMailLook`,
   which reads the whole mail and judges it again before any text goes out.
 
-A mail read changes three more things, all from `isMailLook`:
+A mail read changes four more things, all from `isMailLook`:
 
 - `voiceModelComplete` gives the rest of the phrase only to a provider with
   `canRunWithoutTools`, and throws `NO_MAIL_READER` when there is none.
-- `keptItemsOf` and `keptTurnOf` take the answer out of the database row and of
-  the thread. The card keeps it in memory.
+- `keptItemsOf`, `keptStepsOf` and `keptTurnOf` take the answer, and every step
+  that was not done, out of the database row and of the thread. The card keeps
+  them in memory.
+- `afterMailOf` makes the answer plain, with no link label and no image, and
+  turns a question with options into an answer. A pressed option is sent as a
+  phrase of the person, so its text can never come from a mail.
 - `mail.draftReply` runs without a yes only when `isSaid` finds the goal in the
-  words of the person.
+  words of the person. The confirm shows a goal that is not theirs.
+
+`notePlanTurn` and `noteAskedTurn` save the mark of outside text with the turn, so
+a plan that stops halfway still counts in `isMemoryTainted`.
 
 `runLookTool` answers at once, so a source that needs a Tauri call is read in
 two looks. The first starts the read and answers `Not available`, with the

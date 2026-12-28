@@ -11,6 +11,7 @@ import { settleGuessedSteps } from '../../../features/commands/settleGuessedStep
 import { siteStepOf } from '../../../features/commands/site/siteStepOf';
 import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
+import { afterMailOf } from '../../../features/voice/loop/afterMailOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
 import type {
   AnswerParams,
@@ -26,9 +27,10 @@ import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
-import { isMailLook } from '../../../features/voice/thread/isMailLook';
+import { hasMailRead } from '../../../features/voice/thread/hasMailRead';
 import { keptTurnOf } from '../../../features/voice/thread/keptTurnOf';
 import { rowsShownOf } from '../../../features/voice/thread/rowsShownOf';
+import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
@@ -217,8 +219,8 @@ export const runVoiceLoop =
         workspaceId,
         threadId: topicId,
         turn: keptTurnOf({
-          items,
           plan,
+          isMailRead: hasMailRead({ items }),
           turn: {
             id: planId ?? heardId,
             said: shown,
@@ -227,6 +229,7 @@ export const runVoiceLoop =
             outcome,
             refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
             ...(asked === undefined ? {} : { asked: { ...asked, picked: null } }),
+            ...turnMemoryOf({ items, plan }),
           },
         }),
       });
@@ -283,7 +286,7 @@ export const runVoiceLoop =
           now,
         });
         isTainted = isTainted || look.isOutside;
-        isMailRead = isMailRead || isMailLook({ tool: call.tool });
+        isMailRead = isMailRead || look.isMail;
         lastLookAt = look.isRead ? now : lastLookAt;
         results.push(look.result);
         add({ items: [look.item] });
@@ -449,7 +452,8 @@ export const runVoiceLoop =
 
     const answerStep = async ({ answer: given }: AnswerParams): Promise<StepsResult> => {
       const isFirst = round === 1 && planId === null && calls === 0;
-      const answer = lateQuestionOf({ answer: given, isFirst });
+      const late = lateQuestionOf({ answer: given, isFirst });
+      const answer = isMailRead ? afterMailOf({ answer: late }) : late;
       if (answer.kind === 'calls') {
         return callsStep({ answer });
       }

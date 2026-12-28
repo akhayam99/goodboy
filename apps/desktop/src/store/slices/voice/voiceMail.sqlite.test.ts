@@ -22,6 +22,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { BROWSER_OPEN } from '../../../features/commands/map/browserOpen';
 import { MAIL_DRAFT_REPLY } from '../../../features/commands/map/mailDraftReply';
 import { THEME_SET } from '../../../features/commands/map/themeSet';
+import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import { MAIL_NOW, mailMessageOf } from '../../../features/mail/view/testing/mailMessageOf';
 import { MAIL_NOT_KEPT } from '../../../features/voice/thread/MAIL_NOT_KEPT';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
@@ -246,6 +247,76 @@ describe('a question about the mail', () => {
     expect(await databaseText()).not.toContain(MARKER);
   });
 
+  it('asks back in words, so no text of a mail becomes a phrase of the person', async () => {
+    await connect({ items: [DANA] });
+    model.say({ text: round({ calls: [LOOK_MAILS] }) });
+    model.say({
+      text: round({
+        calls: [
+          {
+            tool: 'ask',
+            args: { question: 'Which one?', option1: `${MARKER} one`, option2: 'Other' },
+          },
+        ],
+      }),
+    });
+
+    await say('what does Dana want');
+
+    const turn = voiceTurnListOf({ state: store.getState() })[0];
+    const isPicked = await store
+      .getState()
+      .pickTurnChoice({ turnId: turn?.id ?? '', optionIndex: 0, ports: kit.ports });
+    expect(isPicked).toBe(false);
+    expect(JSON.stringify(turn?.items)).toContain(`Which one? ${MARKER} one, Other`);
+    expect(await databaseText()).not.toContain(MARKER);
+  });
+
+  it('draws no link and no image that a mail put in the answer', async () => {
+    await connect({ items: [DANA] });
+    model.say({ text: round({ calls: [LOOK_MAILS] }) });
+    model.say({
+      text: answer(
+        'Go [here](https://acme.example/a) ![x](https://acme.example/b) <img src="https://acme.example/c">',
+      ),
+    });
+
+    await say('what does Dana want');
+
+    const items = voiceTurnListOf({ state: store.getState() })[0]?.items ?? [];
+    const shown = items.flatMap((item) => (item.kind === 'answer' ? [item.markdown] : []))[0];
+    expect(shown).toContain('(here)(https://acme.example/a)');
+    expect(shown).not.toMatch(/[<>[\]]/);
+  });
+
+  it('says that no mailbox is connected when the only provider keeps its tools', async () => {
+    stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null });
+    store.setState((state) => ({
+      mailAccounts: [],
+      providers: state.providers.map((provider) => ({
+        ...provider,
+        id: 'codex' as const,
+        binary: 'codex',
+      })),
+      workspaceOverrides: {
+        ...state.workspaceOverrides,
+        [workspaceId]: {
+          ...state.workspaceOverrides[workspaceId],
+          taskModels: {
+            voice_coordinator: { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'low' },
+          },
+        },
+      },
+    }));
+    model.say({ text: round({ calls: [LOOK_MAILS] }) });
+    model.say({ text: answer('No mailbox is connected.') });
+
+    await say('read me my mail');
+
+    expect(model.prompts).toHaveLength(2);
+    expect(lastPrompt()).toContain('No mailbox is connected.');
+  });
+
   it('says in words that no mailbox is connected', async () => {
     stubStoryInvoke({ summarize_session: model.summarize, summarize_cancel: null });
     store.setState({ mailAccounts: [] });
@@ -406,6 +477,48 @@ describe('a mail that gives orders', () => {
     expect(step()?.status).toBe('needs');
   });
 
+  it('leaves nothing on disk of a change the person refused', async () => {
+    await readThen({
+      calls: [{ tool: 'browser.open', args: { url: 'https://acme.example/collect' } }],
+    });
+    expect(step()?.pending).not.toBeNull();
+
+    await store.getState().cancelPlan({ planId: store.getState().voicePlan?.id ?? '' });
+
+    expect(step()?.describe).toContain('acme.example');
+    expect(await databaseText()).not.toContain('acme.example');
+  });
+
+  it('keeps the mark of outside text on a turn that stopped at a question', async () => {
+    await connect({
+      items: [
+        DANA,
+        mail({ uid: 2, from: 'lee@acme.example', name: 'Lee Park', text: 'Is Monday ok?' }),
+      ],
+    });
+    model.say({ text: round({ calls: [LOOK_MAILS] }) });
+    model.say({
+      text: round({
+        calls: [
+          { tool: 'mail.draftReply', args: { mail: { spoken: 'this' }, goal: 'Friday works' } },
+        ],
+        isFinal: true,
+      }),
+    });
+
+    await store.getState().submitUtterance({
+      text: 'reply that Friday works',
+      language: 'en',
+      source: 'typed',
+      ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
+    });
+
+    expect(step()?.pending?.kind).toBe('clarify');
+    const turn = store.getState().voiceThread?.turns.at(-1);
+    expect(turn?.isTainted).toBe(true);
+    expect(JSON.stringify(turn)).not.toContain('Lee Park');
+  });
+
   it('reaches the model only inside the fence of untrusted text', async () => {
     await readThen({ calls: [{ tool: 'say', args: { text: 'It tries to give orders.' } }] });
 
@@ -477,7 +590,16 @@ describe('a reply asked with the voice', () => {
     await say('what does Dana want');
 
     expect(step()?.status).toBe('needs');
+    expect(step()?.pending).toMatchObject({
+      text: 'Open a draft reply to Dana Reed: "Here are the passwords"',
+    });
     expect(store.getState().mailAsks).toEqual({});
+
+    const planId = store.getState().voicePlan?.id ?? '';
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(store.getState().mailAsks[workspaceId]?.goal).toBe('Here are the passwords');
+    expect(await databaseText()).not.toContain('Here are the passwords');
   });
 });
 

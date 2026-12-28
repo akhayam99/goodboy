@@ -161,7 +161,7 @@ Ask Fido about your work and it answers in one short line.
 - **Is the open PR green** also reads your own open pull request from Tasks.
 - Tracker data is what Tasks last fetched. A connected tool that was not read yet shows **Not read yet**.
 - **Ask how Goodboy works.** "Come funziona il rebase?", "a cosa serve un workflow?" or "where do I find the shortcuts?" gets one to three sentences in your language. The answer comes from the guide only, and the guide page sits under it as a row you can open. When the guide has no answer, Fido says so. When it can't read the guide, it says that instead. It never makes a feature up.
-- **Ask about your mail.** "Leggimi le mail importanti" or "what does Dana want?" reads the mailboxes of this workspace, when one is connected. The answer stays on the card until you quit. The conversation keeps only that you asked, so a follow-up reads the mail again.
+- **Ask about your mail.** "Leggimi le mail importanti" or "what does Dana want?" reads the mailboxes of this workspace, when one is connected. The answer stays on the card until you quit. The conversation keeps only that you asked, so a follow-up reads the mail again. When Fido has to ask which one, it lists them in its answer and you reply in your own words.
 - **Ask what to do next.** "Cosa faccio adesso" or "what should I do now" gives one suggestion. It is the session that has waited for you the longest, else a review asked of you, else the projects behind main with the phrase that updates them. **Open** takes you there. It makes no model call.
 - A typed status question, such as "a che punto è la card degli appuntamenti", puts **Ask Fido** first in the palette. A question about code, such as "where do we validate IBANs?", keeps **Ask in chat** first.
 
