@@ -6,6 +6,7 @@ import { MAIL_CONTEXT } from '../rules/testing/MAIL_CONTEXT';
 import { mailBoardOf } from './mailBoardOf';
 import type { MailEntry } from './mailEntryTypes';
 import { mailGroupsOf } from './mailGroupsOf';
+import { mailPinnedOf } from './mailPinnedOf';
 import { mailUidKeyOf } from './mailUidKeyOf';
 import { mailViewOf } from './mailViewOf';
 import { sealedMailViewOf } from './sealedMailViewOf';
@@ -82,6 +83,39 @@ describe('a lock found when a mail is opened', () => {
 
     expect(after.map(({ subject }) => subject)).toEqual(['Notes 1', 'Notes 2', 'Notes 3']);
     expect(after.map(({ isLocked }) => isLocked)).toEqual([true, false, false]);
+  });
+
+  it('shows a newer mail of the conversation, and keeps agents away from all of it', async () => {
+    const newer = mailMessageOf({
+      uid: 10,
+      from: 'nora@northwind.example',
+      name: 'Nora Vale',
+      subject: 'Dinner',
+      text: 'Can you come on Friday?',
+      refs: [LETTER.id],
+      hoursAgo: 0.5,
+    });
+    const messages = [LETTER, newer];
+    const [entry, ...others] = await entriesOf({ messages, sealed: [[LETTER, 'certain']] });
+    if (entry === undefined) {
+      throw new Error('no conversation');
+    }
+
+    expect(others).toEqual([]);
+    expect(entry).toMatchObject({
+      isLocked: true,
+      subject: 'Dinner',
+      action: null,
+      row: { kind: 'person', work: 'openMail' },
+    });
+    const pinned = mailPinnedOf({ entry, message: LETTER, senders: new Map(), now: MAIL_NOW });
+    expect(pinned).toMatchObject({
+      isLocked: true,
+      subject: 'A code or a sign-in link',
+      row: { kind: 'private', work: 'openMail' },
+    });
+    const [last] = await entriesOf({ messages, sealed: [[newer, 'certain']] });
+    expect(last).toMatchObject({ isLocked: true, subject: 'A code or a sign-in link' });
   });
 
   it('takes the draft away from a possible lock, and the subject from a certain one', async () => {

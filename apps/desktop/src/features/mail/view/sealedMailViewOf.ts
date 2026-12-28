@@ -1,4 +1,5 @@
 import type { MailLock } from '../rules/mailRuleTypes';
+import { isMailRowClosed } from './isMailRowClosed';
 import { mailUidKeyOf } from './mailUidKeyOf';
 import type { MailView, MailViewRow } from './mailViewTypes';
 
@@ -24,8 +25,15 @@ export const sealedMailViewOf = ({ view, sealed }: Params): MailView => {
       return row;
     }
     const lockedIds = [...new Set([...row.lockedIds, ...found.map(({ id }) => id)])];
-    if (found.some(({ lock }) => lock === 'certain')) {
-      return { ...row, lockedIds, kind: 'private', work: 'openMail' };
+    const closedIds = found.filter(({ lock }) => lock === 'certain').map(({ id }) => id);
+    if (closedIds.length > 0) {
+      return {
+        ...row,
+        closedIds,
+        lockedIds: row.mails.map(({ id }) => id),
+        kind: isMailRowClosed({ mails: row.mails, closedIds }) ? 'private' : row.kind,
+        work: 'openMail',
+      };
     }
     const last = row.mails.filter((message) => message.box === 'inbox').at(-1);
     const isHeld = last !== undefined && lockedIds.includes(last.id);

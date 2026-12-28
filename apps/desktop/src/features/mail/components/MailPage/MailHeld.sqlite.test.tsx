@@ -261,6 +261,32 @@ describe('the mail on screen while others arrive', () => {
     ]);
   });
 
+  it('stays when I write again before anyone answers, and Done takes that one', async () => {
+    const again = mailOf({
+      uid: 15,
+      id: 'sent-2',
+      box: 'sent',
+      from: BOX.address,
+      to: SENT.to,
+      subject: 'Re: Order 8842',
+      text: 'Any news?',
+      refs: [SENT.id],
+      hoursAgo: 2,
+    });
+    await show({ mails: [SENT] });
+    await press({ name: /^Waiting for others/ });
+    await press({ name: /^Open .*Order 8842/ });
+    await waitFor(() => expect(textOnScreen()).toBe(SENT.text), WAIT);
+
+    await arrive({ mails: [SENT, again] });
+    await act(async () => undefined);
+    expect(textOnScreen()).toBe(SENT.text);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    await waitFor(() => expect(textOnScreen()).toBe(again.text), WAIT);
+    expect(doneMarks()).toMatchObject([{ kind: 'done', lastMailAt: SENT.at }]);
+  });
+
   it('is put off alone, and the newer one stays', async () => {
     await show({ mails: [NORA, DANA] });
     await press({ name: /^Open Nora Vale/ });

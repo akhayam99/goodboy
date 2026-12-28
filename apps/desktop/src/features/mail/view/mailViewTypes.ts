@@ -50,6 +50,7 @@ export type MailViewRow = Pick<
   'key' | 'turn' | 'work' | 'reason' | 'sessionId' | 'isFirstContact' | 'lockedIds'
 > & {
   readonly kind: MailKind;
+  readonly closedIds: ReadonlyArray<string>;
   readonly hash: string;
   readonly mails: ReadonlyArray<MailMessage>;
   readonly sender: MailSender;
