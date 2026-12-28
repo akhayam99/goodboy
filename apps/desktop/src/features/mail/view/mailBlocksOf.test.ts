@@ -56,6 +56,14 @@ describe('mailBlocksOf', () => {
     ]);
   });
 
+  it('keeps the long numbers of a formatted list, and a year in a plain text', () => {
+    const list = '99. Ninety\n\n100. Hundred\n\n10007. Last';
+    const year = 'It opens in December\n2027. See you there';
+    const marks = mailBlocksOf({ text: list, spans: [], isCut: false }).map(({ mark }) => mark);
+    expect(marks).toEqual(['99.', '100.', '10007.']);
+    expect(drawnOf({ read: plainOf({ text: year }) })).toEqual([`paragraph: ${year}`]);
+  });
+
   it('finds the title inside a link that holds a whole card', () => {
     const text = 'Lamp\n\nA small lamp\n\n(https://acme.example/1)\n\nBye';
     const read: MailText = {

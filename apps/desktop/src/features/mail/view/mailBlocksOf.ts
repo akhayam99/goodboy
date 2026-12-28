@@ -17,17 +17,21 @@ type Piece = {
 
 type FlatParams = { readonly flat: MailFlat };
 
+type PiecesParams = FlatParams & { readonly isFormatted: boolean };
+
 type RunsParams = FlatParams & { readonly pieces: ReadonlyArray<Piece> };
 
 const RULE = /^\s*(?:[-=_*~#\u2500\u2501]\s?){3,}$/;
 const ITEM = /^\s{0,8}([-*\u2022\u00B7\u2023\u25E6]|\d{1,2}[.)])\s+(?=\S)/;
+const FORMATTED_ITEM = /^\s{0,8}([-*\u2022\u00B7\u2023\u25E6]|\d{1,5}[.)])\s+(?=\S)/;
 const LONE_MARK = /^\s*[-\u2022]\s*$/;
 const ORDERED = /^\d/;
 const INDENTED = /^\s{2,}/;
 const MAX_TITLE = 160;
 const BULLET = '\u2022';
 
-const blockPiecesOf = ({ flat }: FlatParams): ReadonlyArray<Piece> => {
+const blockPiecesOf = ({ flat, isFormatted }: PiecesParams): ReadonlyArray<Piece> => {
+  const itemPattern = isFormatted ? FORMATTED_ITEM : ITEM;
   const pieces: Array<Piece> = [];
   const titles = flat.titles.filter(({ from, to }) => to > from && to - from <= MAX_TITLE);
   let isOpen = false;
@@ -66,7 +70,7 @@ const blockPiecesOf = ({ flat }: FlatParams): ReadonlyArray<Piece> => {
       isItemNext = false;
       continue;
     }
-    const item = ITEM.exec(line);
+    const item = itemPattern.exec(line);
     if (item !== null || isItemNext) {
       const mark = item?.[1] ?? BULLET;
       pieces.push({
@@ -121,5 +125,5 @@ const blocksFrom = ({ flat, pieces }: RunsParams): ReadonlyArray<MailBlock> => {
 
 export const mailBlocksOf = ({ text, spans, isCut }: Params): ReadonlyArray<MailBlock> => {
   const flat = mailFlatOf({ text, spans, isCut });
-  return blocksFrom({ flat, pieces: blockPiecesOf({ flat }) });
+  return blocksFrom({ flat, pieces: blockPiecesOf({ flat, isFormatted: spans !== null }) });
 };

@@ -35,6 +35,25 @@ describe('mailEndIndexOf', () => {
     expect(endOf({ parts, isAutomatic: false })).toBeNull();
   });
 
+  it.each([
+    'Can you add \u00A9 2027 Acme to the export?',
+    'Please write (c) 2027 Acme under the table.',
+    'Can you remove "all rights reserved" from the export?',
+  ])('keeps the request %s', (request) => {
+    const parts = ['Hi Robin', request, 'Please reply by Friday'];
+    expect(endOf({ parts, isAutomatic: false })).toBeNull();
+    expect(endOf({ parts })).toBeNull();
+  });
+
+  it.each([
+    'Copyright \u00A9 2026 Northwind',
+    '(c) 2026 Northwind',
+    'Northwind Ltd. All rights reserved.',
+    'Northwind 2026, tutti i diritti riservati',
+  ])('knows the end line %s', (line) => {
+    expect(endOf({ parts: ['Hello', line], isAutomatic: false })).toBe(1);
+  });
+
   it('stays open when text of the mail follows, or when nothing comes before', () => {
     const long = 'The new plan starts in January and we want to hear from you. '.repeat(4);
     expect(endOf({ parts: ['Hello', 'Unsubscribe', long] })).toBeNull();
