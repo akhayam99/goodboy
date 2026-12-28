@@ -5,6 +5,7 @@ import type { MountId, Project, SessionId } from '@goodboy/types';
 import { readSetupTrust } from '../../../../features/repoTrust/readSetupTrust';
 import { setupFailureLineOf } from './setupFailureLineOf';
 import { setupHeldLineOf } from './setupHeldLineOf';
+import { setupUnfinishedLineOf } from './setupUnfinishedLineOf';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import {
   carryIntoWorktree,
@@ -16,6 +17,7 @@ import {
   setupCommandOf,
   setupOfferKey,
   setupOfferValueOf,
+  type SetupOffer,
 } from '../../../../features/worktree/newWorktreeSettings';
 
 export type RunSetupParams = {
@@ -36,6 +38,10 @@ type Params = {
   readonly mountId: MountId;
   readonly project: Project;
   readonly created: Pick<CreatedWorktree, 'worktreePath' | 'reused'>;
+};
+
+type SaveOfferParams = {
+  readonly patch: Partial<SetupOffer>;
 };
 
 export const prepareNewWorktree = async ({
@@ -88,30 +94,33 @@ export const prepareNewWorktree = async ({
     }
     const held =
       runSetup === undefined || command === null || trust === 'trusted' ? null : { command, trust };
-    const setup =
-      runSetup === undefined || command === null || held !== null
-        ? null
-        : await runSetup({ command, cwd: created.worktreePath });
-    const isSetupDone = setup !== null && setup.exitCode === 0;
-    await saveSetting(
-      setupOfferKey({ mountId }),
-      setupOfferValueOf({
-        offer: {
-          command,
-          carried,
-          skipped,
-          state: isSetupDone ? 'done' : 'offered',
-          ...(held?.trust === 'waits' && { isHeld: true }),
-        },
-      }),
-    );
+    const offer: SetupOffer = {
+      command,
+      carried,
+      skipped,
+      state: 'offered',
+      ...(held?.trust === 'waits' && { isHeld: true }),
+    };
+    const saveOffer = async ({ patch }: SaveOfferParams): Promise<void> =>
+      saveSetting(setupOfferKey({ mountId }), setupOfferValueOf({ offer: { ...offer, ...patch } }));
     if (held !== null) {
-      return setupHeldLineOf(held);
+      const fact = setupHeldLineOf(held);
+      await saveOffer({ patch: { fact } });
+      return fact;
     }
-    if (setup === null || command === null || isSetupDone) {
+    if (runSetup === undefined || command === null) {
+      await saveOffer({ patch: {} });
       return null;
     }
-    return setupFailureLineOf({ command, exitCode: setup.exitCode, output: setup.output });
+    await saveOffer({ patch: { fact: setupUnfinishedLineOf({ command }) } });
+    const setup = await runSetup({ command, cwd: created.worktreePath });
+    if (setup.exitCode === 0) {
+      await saveOffer({ patch: { state: 'done' } });
+      return null;
+    }
+    const fact = setupFailureLineOf({ command, exitCode: setup.exitCode, output: setup.output });
+    await saveOffer({ patch: { fact } });
+    return fact;
   } catch (error) {
     await reportError({
       recovery: CHECK_STATE,

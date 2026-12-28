@@ -204,6 +204,25 @@ describe('prepareNewWorktree', () => {
     expect(offerOf()).toMatchObject({ state: 'offered' });
   });
 
+  it('leaves a line behind while the setup runs, so a crash is not read as a ready folder', async () => {
+    worktreeSetupProposal.mockResolvedValue({ command: 'pnpm install', source: 'pnpm-lock.yaml' });
+    const seen: Array<unknown> = [];
+
+    await prepare(false, async () => {
+      seen.push(offerOf());
+      return { exitCode: 0, output: '' };
+    });
+
+    expect(seen).toEqual([
+      expect.objectContaining({
+        command: 'pnpm install',
+        state: 'offered',
+        fact: expect.stringContaining('did not finish'),
+      }),
+    ]);
+    expect(offerOf()).not.toHaveProperty('fact');
+  });
+
   it('runs no setup when the repo declares none', async () => {
     const runSetup = vi.fn(async () => ({ exitCode: 0, output: '' }));
 
@@ -235,6 +254,7 @@ describe('prepareNewWorktree', () => {
       skipped: 0,
       state: 'offered',
       isHeld: true,
+      fact,
     });
   });
 
@@ -254,6 +274,7 @@ describe('prepareNewWorktree', () => {
       carried: 0,
       skipped: 0,
       state: 'offered',
+      fact,
     });
   });
 

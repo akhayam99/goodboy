@@ -345,6 +345,8 @@ one answer (`sameAskKeyOf`). The card lists every file. A key or an `.env` file,
 that differs and a request kept only in part stay on their own. A saved rule also answers
 the open asks of that agent that it covers, never a chained command, and a yes never a key
 or an `.env` file (`answerCoveredAsks`, `isSecretPath`).
+In later turns the provider applies a saved read rule, and there it covers every file of that
+folder, a key and an `.env` too.
 The app's own `query` tool can't be forbidden from a card, because every agent reads through it.
 
 ### A remote branch delete

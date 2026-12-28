@@ -57,6 +57,7 @@ export type SetupOffer = {
   readonly skipped: number;
   readonly state: SetupOfferState;
   readonly isHeld?: boolean;
+  readonly fact?: string;
 };
 
 const offerStateOf = ({ value }: StateParams): SetupOfferState | null =>
@@ -74,6 +75,7 @@ export const setupOfferOf = ({ raw }: RawParams): SetupOffer | null => {
     const command = Reflect.get(parsed, 'command');
     const carried = Reflect.get(parsed, 'carried');
     const skipped = Reflect.get(parsed, 'skipped');
+    const fact = Reflect.get(parsed, 'fact');
     const state = offerStateOf({ value: Reflect.get(parsed, 'state') });
     if (
       (command !== null && typeof command !== 'string') ||
@@ -90,6 +92,7 @@ export const setupOfferOf = ({ raw }: RawParams): SetupOffer | null => {
       skipped,
       state,
       ...(Reflect.get(parsed, 'isHeld') === true && { isHeld: true }),
+      ...(typeof fact === 'string' && { fact }),
     };
   } catch {
     return null;

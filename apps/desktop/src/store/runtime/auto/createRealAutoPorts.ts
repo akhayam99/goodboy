@@ -40,6 +40,7 @@ import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
 import { forkAutoBranch } from './mount/forkAutoBranch';
 import { mountAutoProject } from './mount/mountAutoProject';
+import { readMountSetupFact } from '../../slices/project-mounts/prepareNewWorktree/readMountSetupFact';
 import { waitForAutoMount } from './mount/waitForAutoMount';
 import { mountAutoTaskFolders } from './mountAutoTaskFolders';
 import {
@@ -298,7 +299,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           pickableOf({
             view,
             diskBranch: await diskBranchOf({ view, readStatus: deps.worktreeStatus }),
-            setupFact: deps.getState().mountSetupFacts[view.id] ?? null,
+            setupFact: await readMountSetupFact({ get: deps.getState, mountId: view.id }),
           }),
         ),
       ),
