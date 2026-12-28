@@ -75,7 +75,10 @@ What they contain does not matter: a file that names no hook today counts too.
   `branch.<name>.remote` is a URL and for one `worktree_create` took from the ref
   of a pull or merge request. That branch gets `branch.<name>.goodboyOutside` in
   the git config and its worktree a mark in its own git folder, so a branch cut
-  from it, a detached head and a rebase in the middle count too. A branch that
+  from it, a detached head and a rebase in the middle count too. The copy a fix
+  agent works in and the folder of a check take the mark of their source
+  (`carry_mark`). Changing the folder to a branch that is not outside takes the
+  mark off the folder. A branch that
   follows a named remote of the repository does not. A request whose branch is on
   `origin` with the same commit opens as that branch and gets no mark
 - **Outside code runs no git hook.** Every git command Goodboy runs there, and a

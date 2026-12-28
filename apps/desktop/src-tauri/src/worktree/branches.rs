@@ -195,6 +195,7 @@ pub(super) fn worktree_change_branch_blocking(
         });
     }
     let repo_path = PathBuf::from(&args.repo_path);
+    outside_code::keep_mark(wt)?;
     if args.create_new {
         return match remote_backed_source(&repo_path, trimmed)? {
             Some(BranchSource::RemoteOnly) => {
@@ -208,6 +209,7 @@ pub(super) fn worktree_change_branch_blocking(
                         &format!("origin/{trimmed}"),
                     ],
                 )?;
+                outside_code::unmark_folder(wt)?;
                 Ok(ChangedBranch { adopted: true })
             }
             Some(_) => switch_to_existing(&repo_path, wt, trimmed),
@@ -254,6 +256,7 @@ fn switch_to_existing(
         return Ok(ChangedBranch { adopted: true });
     }
     git(wt, &["switch", "--no-guess", trimmed])?;
+    outside_code::unmark_folder(wt)?;
     Ok(ChangedBranch { adopted: true })
 }
 

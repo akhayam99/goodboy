@@ -92,6 +92,23 @@ pub(crate) fn mark_folder(worktree: &Path) -> std::io::Result<()> {
     std::fs::write(git_dir.join(FOLDER_MARK), "")
 }
 
+pub(crate) fn unmark_folder(worktree: &Path) -> std::io::Result<()> {
+    let Some(git_dir) = git_dir_of(worktree) else {
+        return Ok(());
+    };
+    match std::fs::remove_file(git_dir.join(FOLDER_MARK)) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
+pub(crate) fn carry_mark(source: &Path, copy: &Path) -> std::io::Result<()> {
+    if !holds_outside_code(source) {
+        return Ok(());
+    }
+    mark_folder(copy)
+}
+
 pub(crate) fn keep_mark(dir: &Path) -> Result<(), GitError> {
     let Some(git_dir) = git_dir_of(dir) else {
         return Ok(());

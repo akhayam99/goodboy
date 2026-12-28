@@ -3,7 +3,8 @@ use crate::repo_trust::{
     add_entry_for_test, inspect, loads_config, untrusted_git_config, GitUse, TrustEntry, TrustState,
 };
 use crate::worktree::git::git;
-use crate::worktree::types::{CreateArgs, CreatedWorktree};
+use crate::worktree::branches::worktree_change_branch_blocking;
+use crate::worktree::types::{ChangeBranchArgs, CreateArgs, CreatedWorktree};
 use std::path::{Path, PathBuf};
 
 const AGENT_CONFIG: &str = r#"{"hooks":{"Stop":[]}}"#;
@@ -120,6 +121,36 @@ fn outside_code_stays_outside_on_a_new_branch_and_with_no_branch() {
     git_ok(path, &["switch", "-c", "ak/fix-on-top"]);
     assert_eq!(state_in(&created.worktree_path), TrustState::Fork);
     git_ok(path, &["switch", "--detach"]);
+    assert_eq!(state_in(&created.worktree_path), TrustState::Fork);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+fn change_branch(root: &Path, worktree: &str, branch: &str, create_new: bool) {
+    worktree_change_branch_blocking(ChangeBranchArgs {
+        repo_path: root.to_string_lossy().into_owned(),
+        worktree_path: worktree.to_string(),
+        branch: branch.to_string(),
+        create_new,
+    })
+    .unwrap();
+}
+
+#[test]
+fn a_branch_of_the_person_is_not_outside_code_in_a_review_folder() {
+    let root = repo("outside-switch");
+    git_ok(&root, &["branch", "ak/mine"]);
+    push_request(&root, "pull/7/head");
+    let created = open_request(&root, "outside-work", "pull/7/head");
+    git_ok(
+        Path::new(&created.worktree_path),
+        &["switch", "-c", "ak/on-top"],
+    );
+
+    change_branch(&root, &created.worktree_path, "ak/mine", false);
+    assert_eq!(state_in(&created.worktree_path), TrustState::Trusted);
+    change_branch(&root, &created.worktree_path, "ak/mine-too", true);
+    assert_eq!(state_in(&created.worktree_path), TrustState::Trusted);
+    change_branch(&root, &created.worktree_path, "ak/on-top", false);
     assert_eq!(state_in(&created.worktree_path), TrustState::Fork);
     std::fs::remove_dir_all(root).unwrap();
 }
