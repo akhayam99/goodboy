@@ -1,6 +1,6 @@
 {
   "version": "0.70.0",
-  "date": "2026-12-28",
+  "date": "2026-12-29",
   "summary": "This release lets a Lead work on several branches of one project at once, and answers your questions about a mail right under it.",
   "new": [
     {
