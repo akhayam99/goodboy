@@ -163,28 +163,33 @@ pub(crate) fn powershell() -> Option<PathBuf> {
 }
 
 #[cfg(windows)]
-pub(crate) fn git_bash() -> Option<&'static Path> {
-    static FOUND: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
-    FOUND
-        .get_or_init(|| {
-            let git = crate::path_env::which("git").map(PathBuf::from);
-            let roots: Vec<PathBuf> = [
-                ("ProgramW6432", &["Git"][..]),
-                ("ProgramFiles", &["Git"][..]),
-                ("LOCALAPPDATA", &["Programs", "Git"][..]),
-            ]
-            .into_iter()
-            .filter_map(|(name, parts)| {
-                std::env::var_os(name).map(|root| {
-                    parts
-                        .iter()
-                        .fold(PathBuf::from(root), |dir, part| dir.join(part))
-                })
-            })
-            .collect();
-            git_bash_in(git.as_deref(), &roots)
+fn find_git_bash() -> Option<PathBuf> {
+    let git = crate::path_env::which("git").map(PathBuf::from);
+    let roots: Vec<PathBuf> = [
+        ("ProgramW6432", &["Git"][..]),
+        ("ProgramFiles", &["Git"][..]),
+        ("LOCALAPPDATA", &["Programs", "Git"][..]),
+    ]
+    .into_iter()
+    .filter_map(|(name, parts)| {
+        std::env::var_os(name).map(|root| {
+            parts
+                .iter()
+                .fold(PathBuf::from(root), |dir, part| dir.join(part))
         })
-        .as_deref()
+    })
+    .collect();
+    git_bash_in(git.as_deref(), &roots)
+}
+
+#[cfg(windows)]
+pub(crate) fn git_bash() -> Option<&'static Path> {
+    static FOUND: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    if let Some(found) = FOUND.get() {
+        return Some(found.as_path());
+    }
+    let found = find_git_bash()?;
+    Some(FOUND.get_or_init(|| found).as_path())
 }
 
 #[cfg(windows)]

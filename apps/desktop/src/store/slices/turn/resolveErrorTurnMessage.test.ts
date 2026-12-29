@@ -29,6 +29,14 @@ describe('resolveErrorTurnMessage', () => {
     expect(decodeAuthRequiredMessage(resolved)).toBeNull();
   });
 
+  it('says what to install when Claude has no shell on Windows', () => {
+    const message = 'Claude needs Git for Windows. Install it, then try again.';
+
+    expect(resolveErrorTurnMessage({ message, providerId: ANTHROPIC, identity: null })).toBe(
+      message,
+    );
+  });
+
   it('leaves our own static app copy (budget exceeded) verbatim', () => {
     const message =
       'All providers have exceeded their limit. Adjust the limits or wait for the next billing period.';

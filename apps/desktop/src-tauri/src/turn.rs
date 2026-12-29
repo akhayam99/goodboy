@@ -48,6 +48,8 @@ pub enum TurnError {
     Stopped,
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
+    #[error("{0}")]
+    ShellMissing(&'static str),
 }
 
 crate::util::impl_error_serialize!(TurnError);
@@ -66,6 +68,7 @@ impl TurnError {
             TurnError::FolderBusy => "folder_busy",
             TurnError::Stopped => "stopped",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
+            TurnError::ShellMissing(_) => "shell_missing",
         }
     }
 }
@@ -541,6 +544,9 @@ fn spawn_one<E: TurnEmitter>(
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
     ensure_working_dir(args.working_dir)?;
+    if let Some(reason) = crate::providers::one_shell::start_refusal(args.binary) {
+        return Err(TurnError::ShellMissing(reason));
+    }
     let used_folder = match args.once_allows.is_empty() {
         true => None,
         false => UsedFolder::for_run(&std::env::temp_dir(), args.run_id),
@@ -1901,6 +1907,13 @@ mod tests {
         assert!(!cli.iter().any(|a| a == "--bare"));
     }
 
+    fn denied(rules: &[&str]) -> String {
+        crate::providers::one_shell::deny_list(
+            rules.iter().map(|rule| rule.to_string()).collect(),
+            cfg!(windows),
+        )
+    }
+
     #[test]
     fn claude_args_always_deny_mcp_tools() {
         let empty: Vec<String> = vec![];
@@ -1910,7 +1923,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "mcp__*");
+        assert_eq!(cli[idx + 1], denied(&["mcp__*"]));
     }
 
     #[test]
@@ -1924,7 +1937,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "Bash,WebFetch,mcp__*");
+        assert_eq!(cli[idx + 1], denied(&["Bash", "WebFetch", "mcp__*"]));
     }
 
     #[test]
@@ -1938,7 +1951,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "Bash,mcp__*");
+        assert_eq!(cli[idx + 1], denied(&["Bash", "mcp__*"]));
     }
 
     #[test]

@@ -1,24 +1,70 @@
 use std::path::{Component, Path, PathBuf};
 
+fn without_verbatim(text: &str) -> Option<String> {
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        return Some(format!(r"\\{rest}"));
+    }
+    let rest = text.strip_prefix(r"\\?\")?;
+    let bytes = rest.as_bytes();
+    let is_disk = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
+    is_disk.then(|| rest.to_string())
+}
+
 pub(crate) fn simplified(path: PathBuf) -> PathBuf {
     if !cfg!(windows) {
         return path;
     }
-    let Some(text) = path.to_str() else {
-        return path;
-    };
-    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
-        return PathBuf::from(format!(r"\\{rest}"));
+    match path.to_str().and_then(without_verbatim) {
+        Some(plain) => PathBuf::from(plain),
+        None => path,
     }
-    let Some(rest) = text.strip_prefix(r"\\?\") else {
-        return path;
-    };
-    let bytes = rest.as_bytes();
-    let is_disk = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
-    if !is_disk {
-        return path;
+}
+
+pub(crate) fn text_key(path: &str, is_windows: bool) -> String {
+    if !is_windows {
+        return path.to_string();
     }
-    PathBuf::from(rest)
+    let text = without_verbatim(path)
+        .unwrap_or_else(|| path.to_string())
+        .replace('/', r"\");
+    let parts: Vec<&str> = text
+        .split('\\')
+        .filter(|part| !part.is_empty() && *part != ".")
+        .collect();
+    let is_device = text.starts_with(r"\\?\") || text.starts_with(r"\\.\");
+    if is_device || parts.is_empty() || parts.contains(&"..") {
+        return path.to_string();
+    }
+    let lead = match (text.starts_with(r"\\"), text.starts_with('\\')) {
+        (true, _) => r"\\",
+        (_, true) => r"\",
+        _ => "",
+    };
+    let is_drive_root = parts.len() == 1 && parts[0].ends_with(':') && text.ends_with('\\');
+    let tail = match is_drive_root {
+        true => r"\",
+        false => "",
+    };
+    format!("{lead}{}{tail}", parts.join(r"\")).to_ascii_lowercase()
+}
+
+pub(crate) fn text_inside(path: &str, root: &str, is_windows: bool) -> Option<String> {
+    let separator = match is_windows {
+        true => '\\',
+        false => '/',
+    };
+    let root = text_key(root, is_windows);
+    let root = match is_windows {
+        true => root.trim_end_matches(separator),
+        false => root.as_str(),
+    };
+    if root.is_empty() {
+        return None;
+    }
+    text_key(path, is_windows)
+        .strip_prefix(root)?
+        .strip_prefix(separator)
+        .map(str::to_string)
 }
 
 pub(crate) fn canonical(path: &Path) -> Option<PathBuf> {
@@ -93,6 +139,78 @@ mod tests {
             simplified(PathBuf::from(r"\\?\C:\x")),
             PathBuf::from(r"\\?\C:\x")
         );
+    }
+
+    #[test]
+    fn one_windows_place_has_one_key_whatever_its_spelling() {
+        let key = text_key(r"C:\work\ledger-core\a.ts", true);
+        for same in [
+            "C:/work/ledger-core/a.ts",
+            r"c:\WORK\Ledger-Core\A.TS",
+            r"\\?\C:\work\ledger-core\a.ts",
+            r"C:\work\.\ledger-core\\a.ts",
+        ] {
+            assert_eq!(text_key(same, true), key, "{same}");
+        }
+        for other in [
+            r"C:\work\ledger-core-2\a.ts",
+            r"C:\work\ledger-core\..\ledger-core\a.ts",
+            r"C:\work\ledger-core\a.ts.",
+            r"C:\work\ledger-core\a.ts:note",
+            r"D:\work\ledger-core\a.ts",
+            r"\work\ledger-core\a.ts",
+            r"\\?\Volume{1}\work\ledger-core\a.ts",
+        ] {
+            assert_ne!(text_key(other, true), key, "{other}");
+        }
+        assert_ne!(text_key("C:", true), text_key(r"C:\", true));
+        assert_ne!(
+            text_key(r"\\harborline\share", true),
+            text_key(r"\harborline\share", true)
+        );
+        assert_ne!(text_key("\u{212a}.txt", true), text_key("k.txt", true));
+    }
+
+    #[test]
+    fn a_windows_path_is_inside_its_folder_and_never_inside_a_neighbour() {
+        let root = r"C:\work\ledger-core";
+        for path in [
+            r"C:\work\ledger-core\src\a.ts",
+            "c:/work/LEDGER-CORE/src/a.ts",
+            r"\\?\C:\work\ledger-core\src\a.ts",
+        ] {
+            assert_eq!(
+                text_inside(path, root, true).as_deref(),
+                Some(r"src\a.ts"),
+                "{path}"
+            );
+        }
+        for path in [
+            r"C:\work\ledger-core-2\src\a.ts",
+            r"C:\work\ledger-core",
+            r"src\a.ts",
+        ] {
+            assert_eq!(text_inside(path, root, true), None, "{path}");
+        }
+        assert_eq!(
+            text_inside(r"C:\a.ts", r"C:\", true).as_deref(),
+            Some("a.ts")
+        );
+        assert_eq!(text_inside(r"C:\a.ts", "", true), None);
+    }
+
+    #[test]
+    fn a_path_of_another_system_keeps_every_letter() {
+        for path in ["/Work/A.ts", "/work//a.ts", "/work/./a.ts", r"/work/a\b.ts"] {
+            assert_eq!(text_key(path, false), path);
+        }
+        assert_eq!(
+            text_inside("/work/ledger-core/src/a.ts", "/work/ledger-core", false).as_deref(),
+            Some("src/a.ts")
+        );
+        for path in ["/work/ledger-core-2/a.ts", "/WORK/ledger-core/a.ts"] {
+            assert_eq!(text_inside(path, "/work/ledger-core", false), None);
+        }
     }
 
     #[cfg(windows)]

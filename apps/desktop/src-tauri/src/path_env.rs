@@ -58,6 +58,7 @@ pub fn command(binary: &str) -> Command {
     cmd.env("PATH", resolved_path());
     hide_console(&mut cmd);
     add_git_bash(&mut cmd);
+    crate::providers::one_shell::hold_one_shell(&mut cmd, binary);
     cmd
 }
 
@@ -90,8 +91,23 @@ fn child_env(path: &str) -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
 const GIT_BASH_ENV: &str = "CLAUDE_CODE_GIT_BASH_PATH";
 
 #[cfg(windows)]
+fn has_own_git_bash() -> bool {
+    std::env::var_os(GIT_BASH_ENV).is_some_and(|path| std::path::Path::new(&path).is_file())
+}
+
+#[cfg(windows)]
+pub(crate) fn has_git_bash() -> bool {
+    has_own_git_bash() || crate::windows_shell::git_bash().is_some()
+}
+
+#[cfg(not(windows))]
+pub(crate) fn has_git_bash() -> bool {
+    false
+}
+
+#[cfg(windows)]
 fn git_bash_env() -> Option<(&'static str, &'static std::path::Path)> {
-    if std::env::var_os(GIT_BASH_ENV).is_some() {
+    if has_own_git_bash() {
         return None;
     }
     crate::windows_shell::git_bash().map(|bash| (GIT_BASH_ENV, bash))
