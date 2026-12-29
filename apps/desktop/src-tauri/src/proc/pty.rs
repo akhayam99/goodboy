@@ -204,7 +204,7 @@ pub(crate) fn stop(child: &mut PtyChild, spawn_id: &str, label: &str) -> usize {
     crate::proc::ledger::forget(spawn_id);
     let stopped = child.close();
     if !child.has_ended_within(STOP_BUDGET) {
-        log::warn!("[pty] {label}: the program is still running after it was ended");
+        log::warn!("[pty] program_alive_after_its_end label={label}");
     }
     stopped
 }

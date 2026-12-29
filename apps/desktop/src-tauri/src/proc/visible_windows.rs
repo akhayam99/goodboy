@@ -25,7 +25,7 @@ pub(crate) fn owners() -> HashSet<u32> {
     let is_read = unsafe { EnumWindows(Some(note_owner), &raw mut found as LPARAM) } != 0;
     if !is_read {
         log::warn!(
-            "[proc] the open windows can't be listed: {}",
+            "[proc] open_windows_not_listed reason={}",
             std::io::Error::last_os_error()
         );
     }
