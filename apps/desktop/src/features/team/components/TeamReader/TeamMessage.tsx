@@ -38,7 +38,7 @@ export const TeamMessage = memo(
         role="article"
         aria-label={`Message from ${face.name}`}
         data-team-message={message.ts}
-        className="group/message grid min-w-0 grid-cols-[32px_minmax(0,1fr)] gap-x-tight"
+        className="group/message relative grid min-w-0 grid-cols-[32px_minmax(0,1fr)] gap-x-tight"
       >
         {isJoined ? <span aria-hidden /> : <TeamAvatar face={face} size="xl" />}
         <div className="flex min-w-0 flex-col gap-1">

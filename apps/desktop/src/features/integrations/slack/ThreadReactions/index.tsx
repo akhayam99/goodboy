@@ -1,3 +1,4 @@
+import { cn } from '@goodboy/ui';
 import type { SlackReaction } from '../client';
 import type { SlackEmojiTable } from '../slackEmojiOf';
 import { AddReactionButton } from './AddReactionButton';
@@ -32,7 +33,13 @@ export const ThreadReactions = ({
   isDisabled = false,
   onPress,
 }: Props) => (
-  <div data-thread-reactions="" className="flex min-w-0 flex-wrap items-center gap-1">
+  <div
+    data-thread-reactions=""
+    className={cn(
+      'flex min-w-0 flex-wrap items-center gap-1',
+      reactions.length === 0 && 'absolute right-0 top-0',
+    )}
+  >
     {reactions.map((reaction) => (
       <ReactionPill
         key={reaction.name}
@@ -45,7 +52,7 @@ export const ThreadReactions = ({
         onPress={({ name, isOn }) => onPress({ messageTs, name, isOn })}
       />
     ))}
-    <span className="opacity-0 focus-within:opacity-100 group-hover/message:opacity-100 has-[[aria-expanded=true]]:opacity-100">
+    <span className="rounded-md bg-elevated opacity-0 focus-within:opacity-100 group-hover/message:opacity-100 has-[[aria-expanded=true]]:opacity-100">
       <AddReactionButton
         emoji={emoji}
         isDisabled={isDisabled}
