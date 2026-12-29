@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use super::system::start_in;
-use super::{adopt, AdoptParams, Road};
+use super::{adopt, start, AdoptParams, Road, StartParams};
 use crate::proc::play::{self, ReadyFile};
 use crate::proc::process_handle::{ProcessHandle, Reach};
 use crate::util::test_time::at_most;
@@ -69,6 +69,27 @@ fn a_program_that_ran_before_its_job_brings_its_children_in() {
 
     assert!(play::is_gone(child));
     let _ = leader.wait();
+}
+
+#[test]
+fn an_end_comes_back_when_nothing_of_the_tree_lives_and_its_folder_is_free() {
+    let ready = ReadyFile::new();
+    let folder = std::env::temp_dir().join(format!("goodboy-ended-{}", crate::util::uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let mut run = start(StartParams {
+        command: player("child:90000 ready wait:90000", &ready).current_dir(&folder),
+        road: Road::Tool,
+    })
+    .expect("start");
+    let child = first_child_named_by(run.stdout.take().expect("output"));
+    let leader = ready.wait();
+
+    run.tree().end_now();
+
+    assert!(!play::is_alive(leader));
+    assert!(!play::is_alive(child));
+    std::fs::remove_dir(&folder).expect("nobody holds the folder");
+    let _ = run.wait();
 }
 
 #[test]

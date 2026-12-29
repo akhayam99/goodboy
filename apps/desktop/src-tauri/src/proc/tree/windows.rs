@@ -159,7 +159,7 @@ impl Tree {
     }
 
     pub(super) fn kill_leader(&self, _leader: &mut Child) -> io::Result<()> {
-        self.job.end_all();
+        self.end_and_wait();
         Ok(())
     }
 
@@ -174,6 +174,26 @@ impl Tree {
         }
     }
 
+    fn end_and_wait(&self) {
+        let deadline = Instant::now() + END_BUDGET;
+        let left = || deadline.saturating_duration_since(Instant::now());
+        let members: Vec<ProcessHandle> = self
+            .job
+            .members()
+            .into_iter()
+            .filter_map(|pid| ProcessHandle::open(pid, Reach::Watch).ok())
+            .collect();
+        self.job.end_all();
+        let is_over = self.job.is_empty_within(left())
+            && members.iter().all(|member| member.has_ended_within(left()));
+        if !is_over {
+            log::warn!(
+                "[proc] run {} still has processes after it was ended",
+                self.leader
+            );
+        }
+    }
+
     fn end_all(&self) -> Vec<StoppedProcess> {
         let ended = self
             .job
@@ -181,13 +201,7 @@ impl Tree {
             .into_iter()
             .filter_map(described)
             .collect();
-        self.job.end_all();
-        if !self.job.is_empty_within(END_BUDGET) {
-            log::warn!(
-                "[proc] run {} still has processes after it was ended",
-                self.leader
-            );
-        }
+        self.end_and_wait();
         ended
     }
 
@@ -267,11 +281,11 @@ impl Tree {
     }
 
     pub(crate) fn terminate(&self) {
-        self.job.end_all();
+        self.end_and_wait();
     }
 
     pub(crate) fn end_now(&self) {
-        self.job.end_all();
+        self.end_and_wait();
     }
 
     pub(crate) fn processor_time(&self) -> Option<u64> {
