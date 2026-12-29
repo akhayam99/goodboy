@@ -1,4 +1,4 @@
-use std::fs::{self, File};
+use std::fs::File;
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, thiserror::Error)]
@@ -76,7 +76,7 @@ pub(crate) fn open_relative(root: &Path, relative: &Path) -> Result<File, Scoped
     use std::os::unix::ffi::OsStrExt;
     use std::os::unix::fs::OpenOptionsExt;
 
-    let mut file = fs::OpenOptions::new()
+    let mut file = std::fs::OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
         .open(root)
@@ -301,7 +301,7 @@ mod tests {
         fs::remove_dir(root.join("out")).unwrap();
     }
 
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     #[test]
     fn refuses_strict_opens_on_unsupported_platforms() {
         let fixture = Fixture::new();
