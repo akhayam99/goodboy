@@ -9,6 +9,7 @@ use base64::Engine as _;
 use serde::Serialize;
 use thiserror::Error;
 
+use crate::util::native_path::relative_text;
 use crate::util::open_guard::ExecutableRefused;
 use crate::util::scoped_path::{resolve_within, ScopedPathError};
 
@@ -219,10 +220,7 @@ fn explore_list_blocking(
             let metadata = fs::metadata(entry.path())
                 .or_else(|_| entry.metadata())
                 .ok()?;
-            let rel_path = Path::new(&rel_path)
-                .join(&name)
-                .to_string_lossy()
-                .into_owned();
+            let rel_path = relative_text(&Path::new(&rel_path).join(&name));
             Some(ExploreEntry {
                 name,
                 rel_path,

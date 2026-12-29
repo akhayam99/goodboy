@@ -23,6 +23,7 @@ import {
   keptArchivedOf,
 } from './storageSettings';
 import type { GetFn, SetFn, StorageRoot } from './types';
+import { folderNameOf } from '../../../shared/utils/nativePath/folderNameOf';
 
 type LoadParams = {
   readonly isForced?: boolean;
@@ -39,7 +40,7 @@ const EMPTY_APP_DATA: AppDataUsage = {
 
 const toStorageRoot = (root: WorktreeRoot): StorageRoot => ({
   repoRoot: root.repoRoot,
-  projectName: root.projectName ?? root.repoRoot.split('/').filter(Boolean).at(-1) ?? root.repoRoot,
+  projectName: root.projectName ?? folderNameOf({ path: root.repoRoot }),
   workspaceId: root.workspaceId,
   workspaceName: root.workspaceName,
   isDisconnected: root.isDisconnected,

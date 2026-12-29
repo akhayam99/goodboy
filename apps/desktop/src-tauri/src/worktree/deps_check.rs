@@ -108,7 +108,7 @@ fn normalized(path: &Path) -> PathBuf {
 }
 
 fn resolves_inside(link: &Path, canonical_root: &Path) -> bool {
-    if let Ok(target) = std::fs::canonicalize(link) {
+    if let Ok(target) = crate::util::native_path::canonicalize(link) {
         return target.starts_with(canonical_root);
     }
     let Ok(raw) = std::fs::read_link(link) else {
@@ -270,7 +270,7 @@ fn authorize_worktree(repo_path: &str, worktree_path: &str) -> Result<(), Worktr
 
 fn is_directly_inside(link: &Path, canonical_root: &Path) -> bool {
     link.parent()
-        .and_then(|parent| std::fs::canonicalize(parent).ok())
+        .and_then(|parent| crate::util::native_path::canonicalize(parent).ok())
         .is_some_and(|parent| parent.starts_with(canonical_root))
 }
 
@@ -286,7 +286,7 @@ pub(super) fn deps_check_blocking(worktree_path: String) -> Result<DepsCheck, Wo
         return Ok(not_applicable());
     }
     let folder = folder_of(&proposal.source);
-    let canonical_root = root.canonicalize()?;
+    let canonical_root = crate::util::native_path::canonicalize(root)?;
     let target = root.join(folder);
     let outside = links_outside(root, &canonical_root, folder);
     let is_folder_link = outside
@@ -321,7 +321,7 @@ pub(super) fn deps_unlink_blocking(worktree_path: String) -> Result<Vec<String>,
     let Some(proposal) = setup_proposal_blocking(worktree_path.clone())? else {
         return Ok(Vec::new());
     };
-    let canonical_root = root.canonicalize()?;
+    let canonical_root = crate::util::native_path::canonicalize(root)?;
     let mut removed = Vec::new();
     for link in links_outside(root, &canonical_root, folder_of(&proposal.source)) {
         if !link.is_folder

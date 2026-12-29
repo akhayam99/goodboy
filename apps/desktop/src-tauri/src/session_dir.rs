@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::util::native_path;
+
 #[derive(Debug, Error)]
 pub enum SessionDirError {
     #[error("home directory is unavailable")]
@@ -64,7 +66,7 @@ fn expand_home(path: &str) -> Result<PathBuf, SessionDirError> {
     if trimmed == "~" {
         return dirs::home_dir().ok_or(SessionDirError::HomeUnavailable);
     }
-    if let Some(rest) = trimmed.strip_prefix("~/") {
+    if let Some(rest) = native_path::below_home(trimmed) {
         return Ok(dirs::home_dir()
             .ok_or(SessionDirError::HomeUnavailable)?
             .join(rest));
@@ -107,6 +109,9 @@ pub(crate) fn marker_read(path: &Path) -> Result<SessionMarker, SessionDirError>
         .into_iter()
         .find(|candidate| candidate.is_file())
         .unwrap_or_else(|| path.join(MARKER_DIR));
+    if found.is_dir() {
+        return Err(std::io::Error::from(std::io::ErrorKind::IsADirectory).into());
+    }
     Ok(serde_json::from_slice::<SessionMarker>(&std::fs::read(
         found,
     )?)?)
@@ -124,7 +129,7 @@ fn session_dir_remove_blocking(args: RemoveArgs) -> Result<(), SessionDirError> 
     let (Some(parent), Some(name)) = (target.parent(), target.file_name()) else {
         return Err(SessionDirError::OutsideWorkspace);
     };
-    let parent = match std::fs::canonicalize(parent) {
+    let parent = match crate::util::native_path::canonicalize(parent) {
         Ok(parent) => parent,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(error) => return Err(error.into()),
@@ -495,9 +500,7 @@ mod tests {
         .unwrap();
 
         assert_eq!(created.slug, "MatchAnalysis_20260514");
-        assert!(created
-            .worktree_path
-            .ends_with("/sessions/MatchAnalysis_20260514"));
+        assert!(Path::new(&created.worktree_path).ends_with("sessions/MatchAnalysis_20260514"));
         std::fs::remove_dir_all(root).unwrap();
     }
 

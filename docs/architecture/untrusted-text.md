@@ -100,7 +100,10 @@ A mail is stranger text. The builders in
 - **A throw.** `Markdown` logs it and shows that block's raw text in a `<pre>`;
   the rest of the window stays alive, and the next text parses again.
 - **Redaction.** The `redactReport` patterns over a stranger's text (URL
-  scheme, scp remote, email) bound every repeat.
+  scheme, scp remote, email) bound every repeat. Folders are read by
+  `redactPaths`, one pass with no regex over the length of a path: a space goes
+  on when a separator follows, and a last name that isn't a file takes the
+  words after it, so a doubt hides more and never less.
 
 A new pattern over untrusted text bounds its repeats and gets a
 pathological-input case in a perf test (`MarkdownDepth.test.tsx`,

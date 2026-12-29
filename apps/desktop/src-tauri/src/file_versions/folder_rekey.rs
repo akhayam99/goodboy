@@ -8,10 +8,13 @@ use super::FileVersionsError;
 const FOLDER_PATH_KEY: &str = "folderPath";
 
 fn keyed_path(path: &Path) -> PathBuf {
-    if let Ok(found) = fs::canonicalize(path) {
+    if let Ok(found) = crate::util::native_path::canonicalize(path) {
         return found;
     }
-    match (path.parent().map(fs::canonicalize), path.file_name()) {
+    match (
+        path.parent().map(crate::util::native_path::canonicalize),
+        path.file_name(),
+    ) {
         (Some(Ok(parent)), Some(name)) => parent.join(name),
         _ => path.to_path_buf(),
     }

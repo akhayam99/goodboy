@@ -208,20 +208,20 @@ fn refuses_addresses_that_are_not_the_web() {
 #[test]
 fn stores_a_local_file_by_its_file_address_and_never_its_live_one() {
     let conn = seeded();
+    let plan = crate::test_support::on_this_disk("/work/harborline/plan v2.html");
+    let address = tauri::Url::from_file_path(plan)
+        .expect("file address")
+        .to_string();
     let saved = save_row(
         &conn,
         &origins(),
-        &save_args(
-            "a",
-            session("s1"),
-            "file:///work/harborline/plan%20v2.html",
-            "Plan",
-        ),
+        &save_args("a", session("s1"), &address, "Plan"),
         10,
     )
     .expect("row saves");
 
-    assert_eq!(saved.url, "file:///work/harborline/plan%20v2.html");
+    assert_eq!(saved.url, address);
+    assert!(address.ends_with("/work/harborline/plan%20v2.html"));
 }
 
 #[test]

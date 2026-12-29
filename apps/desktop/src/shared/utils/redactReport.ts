@@ -1,3 +1,4 @@
+import { redactPaths } from './redactPaths/redactPaths';
 import { redactSecrets } from './redactSecrets';
 
 const REDACTED_EMAIL = '[email]';
@@ -24,14 +25,6 @@ const UUID_PATTERN = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 const IPV4_PATTERN =
   /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\w.])/g;
 
-const HOME_PATH_PATTERN =
-  /(?:\/Users|\/home|[A-Za-z]:\\Users|[A-Za-z]:\/Users)[\\/]([^\\/\s"'`)]+)((?:[\\/][^\\/\s"'`)]+)*)[\\/]?/g;
-
-const TILDE_PATH_PATTERN = /(?<![\w~])~((?:[\\/][^\\/\s"'`)]+)+)/g;
-
-const PERSONAL_ROOT_PATTERN =
-  /(\/(?:Volumes|mnt|media|tmp|private\/tmp|private\/var\/folders|var\/folders))((?:\/[^/\s"'`)]+)+)/g;
-
 const APP_HOSTS: ReadonlySet<string> = new Set(['tauri.localhost', 'asset.localhost']);
 
 const APP_SCHEMES: ReadonlySet<string> = new Set(['tauri', 'asset']);
@@ -48,8 +41,6 @@ const PRIVATE_HOST_PATTERNS: ReadonlyArray<RegExp> = [
   /^\[/,
   /^[^.]+$/,
 ];
-
-const FILE_NAME_PATTERN = /^(?:\.[A-Za-z0-9_-]+|[^.\\/]+(?:\.[A-Za-z0-9]{1,8})+)(?::\d+){0,2}:?$/;
 
 const MIN_NAME_LENGTH = 3;
 
@@ -92,7 +83,7 @@ const redactUrl = ({ scheme, rest }: RedactUrlParams): string => {
     return `${lowerScheme}://${host}${path}`;
   }
   if (lowerScheme === 'file') {
-    return REDACTED_URL;
+    return `${scheme}://${rest}`;
   }
   if (host === '' || isPrivateHost({ host })) {
     return REDACTED_URL;
@@ -100,32 +91,6 @@ const redactUrl = ({ scheme, rest }: RedactUrlParams): string => {
   const trimmedPath = path === '' || path === '/' ? '' : `/${ELIDED}`;
   return `${lowerScheme}://${host}${trimmedPath}`;
 };
-
-type TailParams = {
-  readonly tail: string;
-};
-
-const keptTail = ({ tail }: TailParams): string => {
-  const segments = tail.split(/[\\/]/).filter((segment) => segment !== '');
-  const last = segments.at(-1);
-  if (last === undefined) {
-    return '';
-  }
-  const fileName = FILE_NAME_PATTERN.test(last) ? last : null;
-  if (fileName === null) {
-    return `/${ELIDED}`;
-  }
-  return segments.length === 1 ? `/${fileName}` : `/${ELIDED}/${fileName}`;
-};
-
-type CollectUsersParams = {
-  readonly text: string;
-};
-
-const collectHomeUsers = ({ text }: CollectUsersParams): ReadonlyArray<string> =>
-  [...text.matchAll(HOME_PATH_PATTERN)]
-    .map((match) => match[1] ?? '')
-    .filter((user) => user.length >= MIN_NAME_LENGTH);
 
 const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -160,26 +125,21 @@ const redactNames = ({ text, names }: RedactNamesParams): string => {
     );
 };
 
-type RedactPathsParams = {
-  readonly text: string;
-};
-
-const redactPaths = ({ text }: RedactPathsParams): string =>
-  text
-    .replace(HOME_PATH_PATTERN, (_match, _user: string, tail: string) => `~${keptTail({ tail })}`)
-    .replace(TILDE_PATH_PATTERN, (_match, tail: string) => `~${keptTail({ tail })}`)
-    .replace(
-      PERSONAL_ROOT_PATTERN,
-      (_match, root: string, tail: string) => `${root}${keptTail({ tail })}`,
-    );
-
 type RedactReportParams = {
   readonly text: string;
   readonly names?: ReadonlyArray<string>;
 };
 
+type UserParams = {
+  readonly users: ReadonlyArray<string>;
+};
+
+const userWordsOf = ({ users }: UserParams): ReadonlyArray<string> =>
+  [...new Set(users.flatMap((user) => [user, ...user.split(/(?:[\s,]|%20)+/)]))]
+    .filter((word) => word.length >= MIN_NAME_LENGTH)
+    .sort((left, right) => right.length - left.length);
+
 export const redactReport = ({ text, names = [] }: RedactReportParams): string => {
-  const users = collectHomeUsers({ text });
   const withoutUrls = text.replace(URL_PATTERN, (_match, scheme: string, rest: string) =>
     redactUrl({ scheme, rest }),
   );
@@ -187,11 +147,11 @@ export const redactReport = ({ text, names = [] }: RedactReportParams): string =
   const withoutEmails = withoutSecrets
     .replace(SCP_REMOTE_PATTERN, REDACTED_URL)
     .replace(EMAIL_PATTERN, REDACTED_EMAIL);
-  const withoutPaths = redactPaths({ text: withoutEmails });
+  const { text: withoutPaths, users } = redactPaths({ text: withoutEmails });
   const withoutIds = withoutPaths.replace(UUID_PATTERN, REDACTED_ID);
   const withoutIps = withoutIds.replace(IPV4_PATTERN, REDACTED_IP);
   const withoutNames = redactNames({ text: withoutIps, names });
-  return users.reduce(
+  return userWordsOf({ users }).reduce(
     (carried, user) => replaceWord({ text: carried, word: user, replacement: REDACTED_USER }),
     withoutNames,
   );

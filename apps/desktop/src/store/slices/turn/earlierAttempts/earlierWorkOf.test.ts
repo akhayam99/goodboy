@@ -87,4 +87,14 @@ describe('earlierWorkOf', () => {
     ).toEqual(['src/retry.ts']);
     expect(workOf({ events: [asked, edited({ runId: CURRENT })] })).toBeNull();
   });
+
+  it('names a windows file from the folder of the turn, once for two spellings', () => {
+    const events: ReadonlyArray<TurnEvent> = [
+      'C:\\work\\ledger-core\\src\\retry.ts',
+      'c:/work/ledger-core/src/retry.ts',
+    ].map((path) => ({ kind: 'file_edit', runId: FIRST, path, editType: 'modify', at: AT }));
+    expect(
+      earlierWorkOf({ events, runId: CURRENT, workingDir: 'C:\\work\\ledger-core' })?.files,
+    ).toEqual(['src/retry.ts']);
+  });
 });

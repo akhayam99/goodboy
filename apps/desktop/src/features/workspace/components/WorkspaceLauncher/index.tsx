@@ -34,7 +34,7 @@ import { useIsMainWindow } from '../../useIsMainWindow';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 import { LauncherEmpty } from './LauncherEmpty';
 import { WorkspaceRow } from './WorkspaceRow';
-import { useHomeFolder } from './useHomeFolder';
+import { useHomeFolder } from '../../../../shared/hooks/useHomeFolder';
 import { openSettings } from '../../../settings/openSettings';
 
 type Props = {

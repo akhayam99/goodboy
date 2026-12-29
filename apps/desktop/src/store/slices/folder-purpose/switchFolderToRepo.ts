@@ -1,7 +1,7 @@
 import { deleteProjectValue, updateProjectKind } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { validateGitRepo } from '../../../shared/lib/repo';
-import { trimTrailingSeparators } from '../terminal/terminalOwner';
+import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
 import { projectById } from '../projects/projectIndex';
 import { storeFolderGitChoice } from './storeFolderGitChoice';
 import { storeFolderGitNotice } from './storeFolderGitNotice';
@@ -27,8 +27,7 @@ export const switchFolderToRepo = ({ set, get }: FolderGitDeps) => {
       (candidate) =>
         candidate.id !== projectId &&
         candidate.workspaceId === project.workspaceId &&
-        trimTrailingSeparators({ path: candidate.rootPath }) ===
-          trimTrailingSeparators({ path: rootPath }),
+        isSamePlace({ path: candidate.rootPath, other: rootPath }),
     )[0];
     if (taken !== undefined) {
       throw new Error(`${taken.name} already works on the repository at ${rootPath}`);

@@ -119,10 +119,10 @@ pub(super) fn is_in_our_folder(copy: &Path) -> bool {
         .is_some_and(|name| name.to_string_lossy().starts_with(COPY_PREFIX));
     let ours = reservations_dir()
         .ok()
-        .and_then(|dir| std::fs::canonicalize(dir).ok());
+        .and_then(|dir| crate::util::native_path::canonicalize(dir).ok());
     let holder = root
         .parent()
-        .and_then(|dir| std::fs::canonicalize(dir).ok());
+        .and_then(|dir| crate::util::native_path::canonicalize(dir).ok());
     is_named && ours.is_some() && ours == holder
 }
 
@@ -139,14 +139,9 @@ fn is_plain_name(name: &std::ffi::OsStr) -> bool {
     !text.is_empty() && text != "." && text != ".." && !text.contains('/')
 }
 
-fn expected_gitdir(root: &Path) -> Option<String> {
-    let root = std::fs::canonicalize(root).ok()?;
-    Some(
-        root.join(COPY_DIR)
-            .join(".git")
-            .to_string_lossy()
-            .to_string(),
-    )
+fn expected_gitdir(root: &Path) -> Option<PathBuf> {
+    let root = crate::util::native_path::canonicalize(root).ok()?;
+    Some(root.join(COPY_DIR).join(".git"))
 }
 
 pub(super) fn created_admin_dir(copy: &Path, repo: &Path) -> Option<PathBuf> {
@@ -156,7 +151,7 @@ pub(super) fn created_admin_dir(copy: &Path, repo: &Path) -> Option<PathBuf> {
     }
     let pointer = std::fs::read_to_string(&pointer_file).ok()?;
     let named = PathBuf::from(pointer.trim().strip_prefix("gitdir:")?.trim());
-    let admin = std::fs::canonicalize(copy.join(named)).ok()?;
+    let admin = crate::util::native_path::canonicalize(copy.join(named)).ok()?;
     (admin.parent()? == repo.join("worktrees")).then_some(admin)
 }
 
@@ -173,7 +168,8 @@ pub(super) fn recorded_admin_dir(root: &Path) -> Option<PathBuf> {
         return None;
     }
     let gitdir = std::fs::read_to_string(&gitdir_file).ok()?;
-    (gitdir.trim() == expected_gitdir(root)?).then_some(admin)
+    let expected = expected_gitdir(root)?;
+    crate::util::native_path::same(Path::new(gitdir.trim()), &expected).then_some(admin)
 }
 
 pub(super) fn remove_reservation(root: &Path, held: Option<std::fs::File>) -> bool {

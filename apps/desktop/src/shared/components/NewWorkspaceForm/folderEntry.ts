@@ -1,4 +1,10 @@
-import type { FolderPurpose, FolderSignals, ProjectId, WorkspaceId } from '@goodboy/types';
+import type {
+  FolderPurpose,
+  FolderSignals,
+  GitRepoErrorKind,
+  ProjectId,
+  WorkspaceId,
+} from '@goodboy/types';
 
 export type MoveChoice = 'ask' | 'move' | 'leave';
 
@@ -12,7 +18,7 @@ export type FolderConflict = {
   readonly choice: MoveChoice;
 };
 
-export type FolderProblem = 'permission_denied' | 'not_found' | 'not_a_directory' | 'git_failed';
+export type FolderProblem = Exclude<GitRepoErrorKind, 'not_a_repository'>;
 
 type FolderBase = {
   readonly path: string;

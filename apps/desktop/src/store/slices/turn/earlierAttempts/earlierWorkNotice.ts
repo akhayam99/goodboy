@@ -3,7 +3,7 @@ import { toolCommandOf } from '../../../../features/chat/utils/toolCommandOf';
 import { toolFilePath } from '../../../../features/chat/utils/toolFilePath';
 import { toolKind } from '../../../../features/chat/utils/toolKind';
 import { redactSecrets } from '../../../../shared/utils/redactSecrets';
-import { toRelPath } from '../turnHelpers';
+import { displayPath } from '../../../../shared/utils/display-path';
 import type { EarlierToolCall, EarlierWork } from './earlierWorkOf';
 
 const MAX_FILES = 40;
@@ -45,7 +45,7 @@ const toolSubjectOf = ({ call, workingDir }: CallParams): string | null => {
     return flat.length > MAX_SUBJECT_CHARS ? `${flat.slice(0, MAX_SUBJECT_CHARS)}...` : flat;
   }
   const path = toolFilePath({ input: call.input });
-  return path === null ? null : toRelPath(path, workingDir);
+  return path === null ? null : displayPath(path, workingDir);
 };
 
 const callLine = ({ call, workingDir }: CallParams): string => {

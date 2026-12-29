@@ -24,4 +24,9 @@ describe('displayPath', () => {
       'C:\\Repos\\Ledger-Core',
     );
   });
+
+  it('writes a relative windows path as git does, and leaves a unix one alone', () => {
+    expect(displayPath('src\\main.rs', 'C:\\Repos\\Ledger-Core')).toBe('src/main.rs');
+    expect(displayPath('src\\main.rs', '/repos/ledger-core')).toBe('src\\main.rs');
+  });
 });

@@ -10,6 +10,7 @@ use super::slug::sanitize_slug;
 use super::types::{CreateArgs, CreatedWorktree, WorktreeInfo};
 use crate::proc::git::{ref_argument_problem, END_OF_OPTIONS};
 use crate::repo_trust::outside_code;
+use crate::util::native_path::folder_name_of;
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -72,8 +73,8 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         .map(str::trim)
         .filter(|s| !s.is_empty());
     let worktree_path = match explicit_dir {
-        Some(name) => parent.join(sanitize_slug(name)),
-        None => parent.join(&slug),
+        Some(name) => parent.join(folder_name_of(&sanitize_slug(name))),
+        None => parent.join(folder_name_of(&slug)),
     };
 
     if worktree_path.starts_with(&repo_path) {

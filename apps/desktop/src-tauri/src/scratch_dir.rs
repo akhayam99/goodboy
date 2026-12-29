@@ -153,7 +153,7 @@ mod tests {
         let root = test_root("scratch");
         let created = prepare_in(&root, SESSION_ID).unwrap();
         assert!(Path::new(&created).is_dir());
-        assert!(created.ends_with(&format!("scratch/{SESSION_ID}")));
+        assert!(Path::new(&created).ends_with(format!("scratch/{SESSION_ID}")));
 
         remove_in(&root, SESSION_ID).unwrap();
         assert!(!Path::new(&created).exists());

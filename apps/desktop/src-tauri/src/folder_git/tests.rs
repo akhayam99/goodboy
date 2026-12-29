@@ -16,7 +16,7 @@ fn temp_root(name: &str) -> PathBuf {
             .as_nanos()
     ));
     std::fs::create_dir_all(&root).unwrap();
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn write(root: &Path, relative: &str, body: &str) {
@@ -352,8 +352,8 @@ fn the_probe_tells_no_git_an_empty_repository_commits_and_a_repository_above() {
     );
     assert_eq!(above.state, ProbeState::Above);
     assert_eq!(
-        above.root_path.as_deref(),
-        Some(root.to_string_lossy().as_ref())
+        above.root_path.as_deref().map(Path::new),
+        Some(root.as_path())
     );
     std::fs::remove_dir_all(root).unwrap();
 }

@@ -104,7 +104,7 @@ pub(crate) fn open_in_editor_blocking(
 ) -> Result<(), EditorError> {
     let binary = resolve_editor(editor)?.to_string();
 
-    let abs_path = std::fs::canonicalize(&path)?;
+    let abs_path = crate::util::native_path::canonicalize(&path)?;
 
     let mut cmd = crate::path_env::command(&binary);
     if binary == "cursor" || binary == "code" {
@@ -213,8 +213,8 @@ fn confined_file(workspace_path: &str, file_path: &str) -> Result<(String, Strin
     if crate::util::native_path::is_off_disk(Path::new(workspace_path), Path::new(file_path)) {
         return Err(EditorError::OutsideWorkspace(file_path.to_string()));
     }
-    let workspace = std::fs::canonicalize(workspace_path)?;
-    let file = std::fs::canonicalize(workspace.join(file_path))?;
+    let workspace = crate::util::native_path::canonicalize(workspace_path)?;
+    let file = crate::util::native_path::canonicalize(workspace.join(file_path))?;
     if !file.starts_with(&workspace) {
         return Err(EditorError::OutsideWorkspace(file_path.to_string()));
     }
@@ -872,7 +872,7 @@ mod tests {
         let (resolved_workspace, resolved_file) =
             confined_file(workspace.to_str().unwrap(), "src/rounding.ts").unwrap();
         assert!(resolved_file.starts_with(&resolved_workspace));
-        assert!(resolved_file.ends_with("src/rounding.ts"));
+        assert!(std::path::Path::new(&resolved_file).ends_with("src/rounding.ts"));
         let _ = std::fs::remove_dir_all(root);
     }
 

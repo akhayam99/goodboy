@@ -28,6 +28,7 @@ import { carryAnswers } from './carryAnswers';
 import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
+import { folderRefusalLineOf } from '../../../shared/lib/folderRefusalLineOf';
 
 type Input = {
   readonly rootPath: string;
@@ -62,6 +63,10 @@ export const addWorkspace = (set: SetFn, get: GetFn) => {
     defaultPermissionMode = NEW_WORKSPACE_PERMISSION_MODE,
   }: Input): Promise<Workspace> => {
     const check = await validateGitRepo(rootPath);
+    const refusal = folderRefusalLineOf({ code: check.errorKind });
+    if (refusal !== null) {
+      throw new Error(refusal);
+    }
     const isRepo = check.isRepo && check.rootPath != null && check.rootPath !== '';
     const resolvedRoot = isRepo ? check.rootPath : check.resolvedPath;
     if (resolvedRoot == null || resolvedRoot === '') {

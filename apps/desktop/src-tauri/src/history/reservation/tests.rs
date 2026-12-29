@@ -8,7 +8,7 @@ fn copies_are_reserved_in_the_app_folder_and_never_in_tmp() {
     let tmp = std::env::temp_dir();
     for outside in [
         tmp.clone(),
-        std::fs::canonicalize(&tmp).unwrap(),
+        crate::util::native_path::canonicalize(&tmp).unwrap(),
         PathBuf::from("/tmp"),
         PathBuf::from("/private/tmp"),
     ] {

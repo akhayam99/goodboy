@@ -72,6 +72,8 @@ vi.mock('../CleanupSection', () => ({ CleanupSection: () => null }));
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn(async () => null) }));
 
+vi.mock('@tauri-apps/api/path', () => ({ homeDir: vi.fn(async () => 'C:\\Users\\Rowan Vale') }));
+
 import { StoragePage } from './index';
 import { StorageHeaderActions } from './StorageHeaderActions';
 
@@ -218,6 +220,25 @@ describe('StoragePage', () => {
     expect(screen.getByText("Git doesn't track this folder")).toBeDefined();
     expect(screen.getByText(/2 commits only on this Mac/)).toBeDefined();
     expect(screen.getByText(/idle under 30 days/)).toBeDefined();
+  });
+
+  it('names a windows folder by its name, its place from the home folder', async () => {
+    const path = 'C:\\Users\\Rowan Vale\\.goodboy\\wt\\1a2b3c4d';
+    state.storageFolders = [
+      folder('windows', {
+        path,
+        repoRoot: 'D:\\work\\notify-relay',
+        branch: '',
+        facts: facts(path),
+      }),
+    ];
+    state.storageRoots = [];
+    render(<StoragePage />);
+
+    screen.getByRole('group', { name: 'notify-relay' });
+    fireEvent.mouseEnter(screen.getByText('1a2b3c4d'));
+    expect((await screen.findByRole('tooltip')).textContent).toBe('~\\.goodboy\\wt\\1a2b3c4d');
+    expect(document.body.textContent).not.toContain('Rowan Vale');
   });
 
   it('names a safe folder in the status column and shows saved versions once', () => {

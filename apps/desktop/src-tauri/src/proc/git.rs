@@ -220,7 +220,9 @@ impl Git {
     }
 
     pub(crate) fn cwd(mut self, cwd: impl AsRef<Path>) -> Self {
-        self.cwd = Some(cwd.as_ref().to_path_buf());
+        self.cwd = Some(crate::util::native_path::simplified(
+            cwd.as_ref().to_path_buf(),
+        ));
         self
     }
 
@@ -878,8 +880,8 @@ mod tests {
         assert_eq!(recorded_env(&fake, "GH_TOKEN"), "ghp_fixture");
         let cwd = recorded_env(&fake, "cwd");
         assert_eq!(
-            PathBuf::from(cwd).canonicalize().unwrap(),
-            PathBuf::from(fake.work_dir()).canonicalize().unwrap()
+            crate::util::native_path::canonicalize(cwd).unwrap(),
+            crate::util::native_path::canonicalize(fake.work_dir()).unwrap()
         );
     }
 

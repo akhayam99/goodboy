@@ -21,7 +21,7 @@ type TextParams = {
   readonly text: string;
 };
 
-const baseNameOf = ({ text }: TextParams): string => text.slice(text.lastIndexOf('/') + 1);
+const baseNameOf = ({ text }: TextParams): string => text.split(/[\\/]/).at(-1) ?? text;
 
 type InputParams = {
   readonly input: unknown;

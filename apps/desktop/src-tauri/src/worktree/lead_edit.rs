@@ -194,6 +194,18 @@ struct Staged {
     next: String,
 }
 
+fn has_windows_line_ends(text: &str) -> bool {
+    let lines = text.matches('\n').count();
+    lines > 0 && lines == text.matches("\r\n").count()
+}
+
+fn with_line_ends_of(file: &str, text: &str) -> String {
+    match has_windows_line_ends(file) {
+        true => text.replace("\r\n", "\n").replace('\n', "\r\n"),
+        false => text.to_string(),
+    }
+}
+
 fn staged_of(root: &Path, edits: &[LeadEditPartArgs]) -> Result<Vec<Staged>, LeadEditError> {
     let mut staged: Vec<Staged> = Vec::new();
     for part in edits {
@@ -217,7 +229,9 @@ fn staged_of(root: &Path, edits: &[LeadEditPartArgs]) -> Result<Vec<Staged>, Lea
             }
         };
         let entry = &mut staged[index];
-        let count = entry.next.matches(part.old_text.as_str()).count();
+        let old_text = with_line_ends_of(&entry.original, &part.old_text);
+        let new_text = with_line_ends_of(&entry.original, &part.new_text);
+        let count = entry.next.matches(old_text.as_str()).count();
         if count == 0 {
             return Err(refused(
                 "stale",
@@ -236,9 +250,7 @@ fn staged_of(root: &Path, edits: &[LeadEditPartArgs]) -> Result<Vec<Staged>, Lea
                 ),
             ));
         }
-        entry.next = entry
-            .next
-            .replacen(part.old_text.as_str(), part.new_text.as_str(), 1);
+        entry.next = entry.next.replacen(&old_text, &new_text, 1);
     }
     Ok(staged)
 }

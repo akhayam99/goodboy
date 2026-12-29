@@ -1,5 +1,4 @@
-import { isWindowsPath } from './isWindowsPath';
-import { windowsKeysOf } from './windowsKeysOf';
+import { placeKeyOf } from '@goodboy/types/helpers';
 
 type Params = {
   readonly path: string;
@@ -7,13 +6,10 @@ type Params = {
 };
 
 export const isPathInside = ({ path, root }: Params): boolean => {
-  if (!isWindowsPath({ path }) || !isWindowsPath({ path: root })) {
-    const prefix = root.endsWith('/') ? root : `${root}/`;
-    return path === root || path.startsWith(prefix);
+  if (root === '') {
+    return false;
   }
-  const pathKeys = windowsKeysOf({ path });
-  const rootKeys = windowsKeysOf({ path: root });
-  return (
-    pathKeys.length >= rootKeys.length && rootKeys.every((key, index) => key === pathKeys[index])
-  );
+  const base = placeKeyOf({ path: root });
+  const target = placeKeyOf({ path });
+  return target === base || target.startsWith(base.endsWith('/') ? base : `${base}/`);
 };

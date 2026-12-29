@@ -338,8 +338,8 @@ fn assert_recorded_stream_reaches_the_sink(binary: &str, stream: &str) -> Run {
     assert!(events.iter().all(|event| event["runId"] == "run-1"));
     assert_eq!(argv_of(&run), expected_argv(binary, &run));
     assert_eq!(
-        std::fs::canonicalize(env_of(&run, "cwd")).unwrap(),
-        std::fs::canonicalize(run.fake.work_dir()).unwrap()
+        crate::util::native_path::canonicalize(env_of(&run, "cwd")).unwrap(),
+        crate::util::native_path::canonicalize(run.fake.work_dir()).unwrap()
     );
     assert!(live_run_ids(&run.registry).is_empty());
     let snapshot = run.wait_until_backlog_finishes("run-1");

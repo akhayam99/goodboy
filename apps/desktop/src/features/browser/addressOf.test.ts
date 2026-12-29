@@ -67,6 +67,7 @@ describe('addressOf', () => {
       '  ~/harborline/plan.html  ',
       'C:\\work\\harborline\\plan.html',
       'c:/work/harborline/plan.html',
+      '~\\harborline\\plan.html',
     ]) {
       expect(addressOf({ text })).toEqual({ kind: 'local', path: text.trim() });
     }

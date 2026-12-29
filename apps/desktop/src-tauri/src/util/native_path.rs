@@ -104,7 +104,7 @@ pub(crate) fn text_inside(path: &str, root: &str, is_windows: bool) -> Option<St
 }
 
 pub(crate) fn canonical(path: &Path) -> Option<PathBuf> {
-    std::fs::canonicalize(path).ok().map(simplified)
+    canonicalize(path).ok()
 }
 
 fn component_key(component: Component<'_>) -> String {
@@ -185,9 +185,371 @@ pub(crate) fn is_off_disk(root: &Path, path: &Path) -> bool {
     cfg!(windows) && leaves_the_disk(&root.to_string_lossy(), &path.to_string_lossy())
 }
 
+pub(crate) fn names_another_computer(path: &Path) -> bool {
+    cfg!(windows) && place_of(&path.to_string_lossy()) == Place::Elsewhere
+}
+
+pub(crate) fn canonicalize(path: impl AsRef<Path>) -> std::io::Result<PathBuf> {
+    let path = path.as_ref();
+    if names_another_computer(path) {
+        return Err(std::io::ErrorKind::Unsupported.into());
+    }
+    std::fs::canonicalize(path).map(simplified)
+}
+
+fn is_on_a_drive(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'/' | b'\\')
+}
+
+pub(crate) fn from_git(text: &str) -> String {
+    match is_on_a_drive(text) {
+        true => text.replace('/', r"\"),
+        false => text.to_string(),
+    }
+}
+
+pub(crate) fn with_slashes(text: &str) -> String {
+    match is_on_a_drive(text) {
+        true => text.replace('\\', "/"),
+        false => text.to_string(),
+    }
+}
+
+pub(crate) fn is_windows_text(text: &str) -> bool {
+    is_on_a_drive(text) || text.starts_with(r"\\")
+}
+
+pub(crate) fn is_whole_text(text: &str) -> bool {
+    text.starts_with('/') || is_on_a_drive(text)
+}
+
+pub(crate) fn without_end(text: &str) -> &str {
+    let ends: &[char] = match is_windows_text(text) {
+        true => &['/', '\\'],
+        false => &['/'],
+    };
+    let short = text.trim_end_matches(ends);
+    let is_disk = is_on_a_drive(text) && short.len() == 2;
+    match (short.is_empty(), is_disk) {
+        (true, _) => text,
+        (_, true) => &text[..3],
+        _ => short,
+    }
+}
+
+fn is_same_letter(left: char, right: char) -> bool {
+    let is_separator = |letter: char| matches!(letter, '/' | '\\');
+    if is_separator(left) || is_separator(right) {
+        return is_separator(left) && is_separator(right);
+    }
+    left.to_lowercase().eq(right.to_lowercase())
+}
+
+pub(crate) fn below_text<'a>(path: &'a str, root: &str) -> Option<&'a str> {
+    if root.is_empty() {
+        return None;
+    }
+    if !is_windows_text(root) {
+        let below = path.strip_prefix(root)?;
+        return (below.is_empty() || below.starts_with('/')).then_some(below);
+    }
+    let root = root.trim_end_matches(['/', '\\']);
+    let head = path.get(..root.len())?;
+    let below = path.get(root.len()..)?;
+    let is_same_head = head.chars().count() == root.chars().count()
+        && head
+            .chars()
+            .zip(root.chars())
+            .all(|(left, right)| is_same_letter(left, right));
+    (is_same_head && (below.is_empty() || below.starts_with(['/', '\\']))).then_some(below)
+}
+
+pub(crate) fn is_same_text(left: &str, right: &str) -> bool {
+    below_text(without_end(left), without_end(right)).is_some_and(str::is_empty)
+        || without_end(left) == without_end(right)
+}
+
+pub(crate) fn join_text(root: &str, below: &str) -> String {
+    let root = root.trim_end_matches('/');
+    match is_windows_text(root) {
+        true => format!(
+            r"{}\{}",
+            root.trim_end_matches('\\'),
+            below.replace('/', r"\")
+        ),
+        false => format!("{root}/{below}"),
+    }
+}
+
+pub(crate) fn relative_text(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    match cfg!(windows) {
+        true => text.replace('\\', "/"),
+        false => text.into_owned(),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FolderRefusal {
+    Wsl,
+    Network,
+}
+
+impl FolderRefusal {
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            FolderRefusal::Wsl => "wsl_folder",
+            FolderRefusal::Network => "network_folder",
+        }
+    }
+}
+
+fn refusal_in(text: &str) -> Option<FolderRefusal> {
+    let text = text.replace('/', r"\");
+    let named = text
+        .strip_prefix(r"\\?\UNC\")
+        .or_else(|| text.strip_prefix(r"\\"))?;
+    let host = named.split('\\').next().unwrap_or_default();
+    if host.is_empty() || host == "?" || host == "." {
+        return None;
+    }
+    let is_wsl = ["wsl$", "wsl.localhost"]
+        .iter()
+        .any(|known| host.eq_ignore_ascii_case(known));
+    match is_wsl {
+        true => Some(FolderRefusal::Wsl),
+        false => Some(FolderRefusal::Network),
+    }
+}
+
+pub(crate) fn refusal_of(path: &Path) -> Option<FolderRefusal> {
+    if !cfg!(windows) {
+        return None;
+    }
+    refusal_in(&path.to_string_lossy()).or_else(|| {
+        let real = path
+            .ancestors()
+            .find_map(|place| canonicalize(place).ok())?;
+        refusal_in(&real.to_string_lossy())
+    })
+}
+
+pub(crate) fn is_folder_here(path: &Path) -> bool {
+    !names_another_computer(path) && path.is_dir()
+}
+
+pub(crate) fn is_name_windows_keeps(name: &str) -> bool {
+    cfg!(windows) && needs_verbatim(name)
+}
+
+fn windows_folder_name(name: &str) -> String {
+    let name = name.trim_end_matches(['.', ' ']);
+    if !is_device_name(name) {
+        return name.to_string();
+    }
+    let (stem, rest) = name.split_at(name.find('.').unwrap_or(name.len()));
+    format!("{stem}-{rest}")
+}
+
+pub(crate) fn folder_name_of(name: &str) -> String {
+    match cfg!(windows) {
+        true => windows_folder_name(name),
+        false => name.to_string(),
+    }
+}
+
+pub(crate) fn below_home(text: &str) -> Option<&str> {
+    text.strip_prefix("~/").or_else(|| text.strip_prefix("~\\"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_path_git_gives_is_spelled_the_way_the_system_does() {
+        assert_eq!(
+            from_git("C:/Users/Rowan Vale/ledger-core"),
+            r"C:\Users\Rowan Vale\ledger-core"
+        );
+        assert_eq!(from_git("c:/"), r"c:\");
+        for as_it_is in ["/work/ledger-core", "src/a.ts", "C:", "//work/a", ""] {
+            assert_eq!(from_git(as_it_is), as_it_is);
+        }
+        assert_eq!(from_git(r"/work/odd\name"), r"/work/odd\name");
+    }
+
+    #[test]
+    fn a_path_for_a_rule_has_forward_slashes() {
+        assert_eq!(
+            with_slashes(r"C:\Users\Rowan Vale\.ssh"),
+            "C:/Users/Rowan Vale/.ssh"
+        );
+        assert_eq!(with_slashes(r"/work/odd\name"), r"/work/odd\name");
+    }
+
+    #[test]
+    fn a_path_below_a_folder_is_found_whatever_the_spelling() {
+        for (path, root, below) in [
+            ("/work/ledger-core/src", "/work/ledger-core", Some("/src")),
+            ("/work/ledger-core", "/work/ledger-core", Some("")),
+            ("/work/ledger-core-old", "/work/ledger-core", None),
+            ("/Work/ledger-core", "/work/ledger-core", None),
+            (r"C:\work\a\src", r"C:\work\a", Some(r"\src")),
+            ("c:/Work/a/src", r"C:\work\a", Some("/src")),
+            ("C:/work/a", r"C:\work\a", Some("")),
+            (r"C:\work-secret", r"C:\work", None),
+            (r"D:\work\a", r"C:\work", None),
+            (r"C:\work", "C:\\", Some(r"\work")),
+            (r"C:\w", r"C:\work", None),
+            ("C:\\Caff\u{e8}", r"C:\Caff", None),
+        ] {
+            assert_eq!(below_text(path, root), below, "{path} {root}");
+        }
+        assert!(is_same_text("C:/work/a/", r"c:\Work\a"));
+        assert!(is_same_text("/work/a/", "/work/a"));
+        assert!(!is_same_text("/work/a", "/work/A"));
+        assert!(!is_same_text(r"C:\work-secret", r"C:\work"));
+    }
+
+    #[test]
+    fn the_app_asks_windows_for_long_paths() {
+        let manifest = include_str!("../../windows-app-manifest.xml");
+        assert!(manifest.contains("<ws2:longPathAware>true</ws2:longPathAware>"));
+    }
+
+    #[test]
+    fn a_path_past_the_old_limit_is_written_read_copied_and_deleted() {
+        let top = std::env::temp_dir().join(format!("goodboy-long-{}", rand::random::<u64>()));
+        std::fs::create_dir_all(&top).unwrap();
+        let top = canonicalize(&top).unwrap();
+        let deep = (0..6).fold(top.clone(), |place, _| place.join("node_modules".repeat(5)));
+        std::fs::create_dir_all(&deep).unwrap();
+        let file = deep.join("index.js");
+        assert!(file.to_string_lossy().len() > 300);
+
+        std::fs::write(&file, "ledger").unwrap();
+        std::fs::copy(&file, deep.join("copy.js")).unwrap();
+        let read = std::fs::read_to_string(canonicalize(deep.join("copy.js")).unwrap()).unwrap();
+        std::fs::remove_dir_all(&top).unwrap();
+
+        assert_eq!(read, "ledger");
+        assert!(!top.exists());
+    }
+
+    #[test]
+    fn a_whole_path_is_told_by_its_text() {
+        for whole in ["/work/a", r"C:\work\a", "C:/work/a", "c:/"] {
+            assert!(is_whole_text(whole), "{whole}");
+        }
+        for not_whole in ["src/a.ts", "C:", "C:a.ts", r"\\harborline\share", ""] {
+            assert!(!is_whole_text(not_whole), "{not_whole}");
+        }
+    }
+
+    #[test]
+    fn a_folder_loses_its_last_slash_and_a_disk_keeps_it() {
+        for (text, short) in [
+            ("/work/a/", "/work/a"),
+            ("/", "/"),
+            (r"C:\work\a\", r"C:\work\a"),
+            ("C:/work/a/", "C:/work/a"),
+            ("C:\\", "C:\\"),
+            (r"/work/odd\", r"/work/odd\"),
+        ] {
+            assert_eq!(without_end(text), short, "{text}");
+        }
+        assert_eq!(join_text("/work/a", "src/b.ts"), "/work/a/src/b.ts");
+        assert_eq!(join_text(r"C:\work\a", "src/b.ts"), r"C:\work\a\src\b.ts");
+        assert_eq!(join_text("C:\\", "b.ts"), r"C:\b.ts");
+    }
+
+    #[test]
+    fn a_folder_of_wsl_or_of_the_network_is_told_apart() {
+        for wsl in [
+            r"\\wsl$\Ubuntu\home\rowan",
+            r"\\WSL.localhost\Ubuntu\home\rowan",
+            "//wsl.localhost/Ubuntu/home/rowan",
+            r"\\?\UNC\wsl.localhost\Ubuntu\home",
+        ] {
+            assert_eq!(refusal_in(wsl), Some(FolderRefusal::Wsl), "{wsl}");
+        }
+        for network in [
+            r"\\harborline\share\ledger-core",
+            "//harborline/share",
+            r"\\?\UNC\harborline\share\ledger-core",
+        ] {
+            assert_eq!(
+                refusal_in(network),
+                Some(FolderRefusal::Network),
+                "{network}"
+            );
+        }
+        for here in [
+            r"C:\work\ledger-core",
+            r"\\?\C:\work\ledger-core",
+            r"C:\work\wsl$\ledger-core",
+            "/work/ledger-core",
+        ] {
+            assert_eq!(refusal_in(here), None, "{here}");
+        }
+    }
+
+    #[test]
+    fn a_name_windows_keeps_becomes_one_a_folder_can_have() {
+        for (name, folder) in [
+            ("con", "con-"),
+            ("AUX", "AUX-"),
+            ("nul.fix", "nul-.fix"),
+            ("com1", "com1-"),
+            ("ledger-core.", "ledger-core"),
+            ("ledger-core. .", "ledger-core"),
+            ("console", "console"),
+            ("fix-con", "fix-con"),
+            ("com10", "com10"),
+        ] {
+            assert_eq!(windows_folder_name(name), folder, "{name}");
+            assert!(!needs_verbatim(&windows_folder_name(name)), "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_unix_folder_keeps_the_name_it_was_given() {
+        assert_eq!(folder_name_of("con"), "con");
+        assert_eq!(folder_name_of("ledger-core."), "ledger-core.");
+        assert!(!is_name_windows_keeps("aux"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn no_unix_folder_is_refused() {
+        assert_eq!(refusal_of(Path::new("//wsl.localhost/work")), None);
+    }
+
+    #[test]
+    fn a_folder_without_a_real_place_still_answers() {
+        let gone = std::env::temp_dir().join("goodboy-gone-ledger-core");
+        assert!(canonicalize(&gone).is_err());
+        assert_eq!(refusal_of(&gone), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn another_computer_is_never_asked_for_a_path() {
+        for path in [
+            r"\\harborline.invalid\share\a",
+            "//harborline.invalid/share/a",
+            r"\\?\UNC\harborline.invalid\share",
+        ] {
+            let error = canonicalize(path).unwrap_err();
+            assert_eq!(error.kind(), std::io::ErrorKind::Unsupported, "{path}");
+        }
+    }
 
     const ROOT: &str = r"C:\Users\Rowan Vale\ledger-core";
 

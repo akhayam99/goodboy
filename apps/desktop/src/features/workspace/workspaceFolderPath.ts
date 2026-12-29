@@ -1,23 +1,13 @@
 import type { Project, WorkspaceId } from '@goodboy/types';
 import { tildePath } from '../../shared/components/NewWorkspaceForm/tildePath';
 import { primaryProjectRoot } from './primaryProjectRoot';
+import { commonFolderOf } from '../../shared/utils/nativePath/commonFolderOf';
+import { isSamePlace } from '../../shared/utils/nativePath/isSamePlace';
 
 type Params = {
   readonly projects: ReadonlyArray<Project>;
   readonly workspaceId: WorkspaceId;
   readonly home: string | null;
-};
-
-type RootsParams = {
-  readonly roots: ReadonlyArray<string>;
-};
-
-const commonParent = ({ roots }: RootsParams): string => {
-  const [first = [], ...rest] = roots.map((root) => root.split('/'));
-  const shared = first.filter((segment, index) =>
-    rest.every((parts) => first.slice(0, index + 1).every((part, at) => parts[at] === part)),
-  );
-  return shared.join('/');
 };
 
 export const workspaceFolderPath = ({ projects, workspaceId, home }: Params): string | null => {
@@ -27,8 +17,9 @@ export const workspaceFolderPath = ({ projects, workspaceId, home }: Params): st
   if (owned.length === 0) {
     return null;
   }
-  const parent = commonParent({ roots: owned.map((project) => project.rootPath) });
-  const isTooWide = parent === '' || parent === home;
+  const parent = commonFolderOf({ paths: owned.map((project) => project.rootPath) });
+  const isTooWide =
+    parent === null || (home !== null && isSamePlace({ path: parent, other: home }));
   const path = isTooWide ? primaryProjectRoot({ projects: owned, workspaceId }) : parent;
   return path === null ? null : tildePath({ path, home });
 };

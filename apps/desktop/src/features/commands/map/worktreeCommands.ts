@@ -9,6 +9,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromAction } from '../wrap/commandFromAction';
 import type { AppStore } from '../../../store/store';
 import { WORKTREE_LEARN } from './worktreeLearn';
+import { folderNameOf } from '../../../shared/utils/nativePath/folderNameOf';
 
 type WorktreeArg = {
   readonly worktree: string;
@@ -66,7 +67,7 @@ const worktreeCommand = ({
       const folder = state.storageFolders.find((candidate) => candidate.path === args.worktree);
       const name =
         folder === undefined || folder.branch === ''
-          ? (args.worktree.split('/').at(-1) ?? args.worktree)
+          ? folderNameOf({ path: args.worktree })
           : folder.branch;
       return `${verb} ${name}`;
     },

@@ -7,6 +7,8 @@ const PATH_PATTERN = new RegExp(
 
 const SYSTEM_PATH = /^[/](?:dev|tmp|usr|bin|etc|opt|var)[/]/;
 
+const WINDOWS_HOME = /[a-z]:[\\/]+users[\\/]+[^\\/:"'\x60<>|\n]{1,64}(?=[\\/])/gi;
+
 type Params = {
   readonly text: string;
 };
@@ -21,6 +23,8 @@ const leafOf = ({ text }: Params): string => {
 };
 
 export const withoutAbsolutePaths = ({ text, isSystemKept = false }: KeepParams): string =>
-  text.replace(PATH_PATTERN, (path) =>
-    isSystemKept && path !== text && SYSTEM_PATH.test(path) ? path : leafOf({ text: path }),
-  );
+  text
+    .replace(WINDOWS_HOME, '~')
+    .replace(PATH_PATTERN, (path) =>
+      isSystemKept && path !== text && SYSTEM_PATH.test(path) ? path : leafOf({ text: path }),
+    );

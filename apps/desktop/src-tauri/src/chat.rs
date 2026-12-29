@@ -17,6 +17,10 @@ use crate::live_child::{
 };
 use crate::providers::cli_args::{read_only_violations, turn_args_with_prompt, Cli, Job};
 use crate::turn::{forward_lines, EventSink, SpawnOneArgs, TurnEventPayload};
+use crate::util::native_path::{
+    below_text, is_folder_here, is_same_text, is_whole_text, is_windows_text, join_text,
+    without_end,
+};
 
 pub const EVENT_NAME: &str = "chat_event";
 
@@ -276,7 +280,7 @@ fn toml_string(value: &str) -> String {
 }
 
 fn canonical_root(root: &str) -> String {
-    std::fs::canonicalize(root)
+    crate::util::native_path::canonicalize(root)
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_else(|_| root.to_string())
 }
@@ -328,30 +332,27 @@ fn require_safe_value(field: &'static str, value: &str) -> Result<(), ChatError>
 }
 
 fn trim_root(root: &str) -> String {
-    let trimmed = root.trim();
-    let without_slash = trimmed.trim_end_matches('/');
-    if without_slash.is_empty() {
-        return trimmed.to_string();
-    }
-    without_slash.to_string()
+    without_end(root.trim()).to_string()
 }
 
-fn is_too_wide(root: &Path, home: Option<&Path>) -> bool {
-    if root.parent().is_none() {
+fn is_too_wide(root: &str, home: Option<&Path>) -> bool {
+    let place = Path::new(root);
+    let is_disk = is_windows_text(root) && root.ends_with(['/', '\\']);
+    if place.parent().is_none() || is_disk {
         return true;
     }
-    home.is_some_and(|home| home.starts_with(root))
+    home.is_some_and(|home| home.starts_with(place) || is_inside(&home.to_string_lossy(), root))
 }
 
 fn is_inside(root: &str, folder: &str) -> bool {
-    root == folder || root.starts_with(&format!("{folder}/"))
+    below_text(root, folder).is_some()
 }
 
 fn select_chat_roots(roots: &[String], home: Option<&Path>) -> Result<ChatRoots, ChatError> {
     let mut usable: Vec<String> = Vec::new();
     for root in roots.iter().map(|root| trim_root(root)) {
-        let path = Path::new(&root);
-        if !path.is_absolute() || is_too_wide(path, home) || usable.contains(&root) {
+        let is_known = usable.iter().any(|known| is_same_text(known, &root));
+        if !is_whole_text(&root) || is_too_wide(&root, home) || is_known {
             continue;
         }
         usable.push(root);
@@ -378,7 +379,7 @@ fn project_roots_of(roots: &ChatRoots) -> Vec<String> {
 fn existing_roots(roots: Vec<String>) -> Vec<String> {
     roots
         .into_iter()
-        .filter(|root| Path::new(root.trim()).is_dir())
+        .filter(|root| is_folder_here(Path::new(root.trim())))
         .collect()
 }
 
@@ -1236,7 +1237,7 @@ fn write_dossier(root: &Path, files: &[AskDossierFile]) -> Result<PathBuf, ChatE
         }
     }
     crate::chat_images::set_mode(root, 0o500)?;
-    Ok(std::fs::canonicalize(root)?)
+    Ok(crate::util::native_path::canonicalize(root)?)
 }
 
 fn remove_staged_root(root: &Path) {
@@ -1259,7 +1260,7 @@ fn ask_prompt(args: &AskTurnArgs, dossier_root: &str, worktrees: &[String]) -> S
     if !args.dossier.is_empty() {
         let mut lines = vec![ASK_FILES_HEADER.to_string()];
         for file in &args.dossier {
-            lines.push(format!("- {dossier_root}/{}", file.name));
+            lines.push(format!("- {}", join_text(dossier_root, &file.name)));
         }
         parts.push(lines.join("\n"));
     }
@@ -1295,8 +1296,7 @@ fn prepare_ask_turn(
         .iter()
         .map(|root| trim_root(root))
         .filter(|root| {
-            let path = Path::new(root);
-            path.is_absolute() && !is_too_wide(path, home) && !is_inside(dossier_root, root)
+            is_whole_text(root) && !is_too_wide(root, home) && !is_inside(dossier_root, root)
         })
         .collect();
     let candidates: Vec<String> = match (shape, scope.codex) {
@@ -2080,6 +2080,28 @@ mod tests {
             select_chat_roots(&["/".to_string(), "/Users/mara".to_string()], home),
             Err(ChatError::MissingFolder)
         ));
+    }
+
+    #[test]
+    fn a_windows_project_is_a_chat_folder_and_what_is_too_wide_is_not() {
+        let roots = [
+            "C:\\",
+            "C:/Users",
+            r"c:\users\Mara\",
+            r"\\harborline\share\ledger-core",
+            r"C:\work\payments-api\",
+            "c:/work/Payments-api",
+            r"C:\work\payments-api\packages\web",
+            r"C:\work\payments-api-old",
+        ]
+        .map(str::to_string);
+        assert_eq!(
+            select_chat_roots(&roots, Some(Path::new(r"C:\Users\mara"))).unwrap(),
+            ChatRoots {
+                working_dir: r"C:\work\payments-api".to_string(),
+                read_roots: vec![r"C:\work\payments-api-old".to_string()],
+            }
+        );
     }
 
     #[test]

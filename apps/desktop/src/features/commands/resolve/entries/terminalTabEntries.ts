@@ -3,6 +3,7 @@ import { frontTerminalOf } from '../../../terminal/frontTerminalOf';
 import { terminalFacts } from '../../../terminal/terminalFacts';
 import { terminalWaitOf } from '../../../terminal/terminalWaitOf';
 import type { IndexEntry } from '../indexEntry';
+import { baseNameOf } from '../../../../shared/utils/nativePath/baseNameOf';
 
 type Params = {
   readonly state: AppStore;
@@ -17,7 +18,7 @@ export const terminalTabEntries = ({ state }: Params): ReadonlyArray<IndexEntry>
     .flat()
     .map((tab): IndexEntry => {
       const wait = terminalWaitOf({ tab, fact: terminalFacts.of({ terminalId: tab.id }) });
-      const folder = tab.cwd === null ? [] : [tab.cwd.split('/').at(-1) ?? ''];
+      const folder = tab.cwd === null ? [] : [baseNameOf({ path: tab.cwd })];
       return {
         value: tab.id,
         label: state.terminalNames[tab.id] ?? tab.title,

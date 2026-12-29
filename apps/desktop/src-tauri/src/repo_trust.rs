@@ -98,7 +98,7 @@ pub fn repo_key_of(dir: &Path) -> String {
     let chosen = git_dir_of(dir)
         .map(common_folder_of)
         .unwrap_or_else(|| dir.to_path_buf());
-    std::fs::canonicalize(&chosen)
+    crate::util::native_path::canonicalize(&chosen)
         .unwrap_or(chosen)
         .to_string_lossy()
         .into_owned()

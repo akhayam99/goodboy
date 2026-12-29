@@ -411,6 +411,12 @@ pub fn run() {
                 );
             }
             std::thread::spawn(history::clean_stale_copies);
+            if cfg!(windows) {
+                let trash_handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    worktree::delete_left_trash(&trash_handle.state::<db::Db>().0);
+                });
+            }
             if let Some(dir) = terminal::scrollback_dir_of(app.handle()) {
                 std::thread::spawn(move || {
                     terminal_scrollback::prune_stale(

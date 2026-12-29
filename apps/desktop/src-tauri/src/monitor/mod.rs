@@ -489,13 +489,12 @@ mod tests {
             .iter()
             .find(|process| process.pid == pid)
             .expect("process row for the test pid");
-        let expected = std::env::current_dir()
-            .expect("cwd")
-            .canonicalize()
-            .expect("canonical cwd");
-        let actual = std::path::Path::new(process.cwd.as_deref().expect("cwd read"))
-            .canonicalize()
-            .expect("canonical process cwd");
+        let expected =
+            crate::util::native_path::canonicalize(std::env::current_dir().expect("cwd"))
+                .expect("canonical cwd");
+        let actual =
+            crate::util::native_path::canonicalize(process.cwd.as_deref().expect("cwd read"))
+                .expect("canonical process cwd");
         assert_eq!(actual, expected);
         assert!(process.rss_bytes > 0);
         drop(socket);

@@ -2,6 +2,7 @@ import type { CloneHostKey } from '../../lib/repoClone/repoCloneTypes';
 import { CLONE_FORMS } from './cloneForms';
 import { CLONE_HOSTS } from './cloneHosts';
 import type { CloneFailure } from './cloneFailureTypes';
+import { isWindows } from '../../platform/isWindows';
 
 const LOGIN_STEPS = {
   github: 'Run gh auth login in a terminal, then clone again.',
@@ -28,7 +29,7 @@ export const cloneFailureLine = ({ failure }: Params): string => {
     case 'destination_not_empty':
       return `${failure.destination} already exists and no folder is ever overwritten. Pick another name.`;
     case 'destination_not_a_folder':
-      return `${failure.destination} can't hold a clone. Use a folder path that starts with ~/ or /.`;
+      return `${failure.destination} can't hold a clone. Use a folder path that starts with ${isWindows() ? '~\\ or C:\\' : '~/ or /'}.`;
     case 'network':
       return `Couldn't reach ${label}. Check your connection, then retry.`;
     case 'auth_refused':

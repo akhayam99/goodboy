@@ -4,6 +4,7 @@ import type { GitRepoCheck, Project, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import { usePickFolder } from '../../../../../../shared/hooks/usePickFolder';
 import { scanChildRepos, validateGitRepo } from '../../../../../../shared/lib/repo';
+import { folderRefusalLineOf } from '../../../../../../shared/lib/folderRefusalLineOf';
 
 export type ConnectFailure =
   | { readonly kind: 'children' }
@@ -32,6 +33,10 @@ const reasonOf = ({ check }: CheckParams): string | null => {
     case 'not_a_directory':
     case 'git_failed':
       return check.error ?? REASON[check.errorKind];
+    case 'wsl_folder':
+    case 'network_folder':
+    case 'other_account':
+      return folderRefusalLineOf({ code: check.errorKind });
     case 'not_a_repository':
     case null:
       return null;

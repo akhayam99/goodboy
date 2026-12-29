@@ -121,13 +121,7 @@ fn scoped_error_message(error: ScopedPathError) -> String {
 
 #[cfg(test)]
 mod tests {
-    #[cfg(not(unix))]
-    use super::scoped_error_message;
-    #[cfg(unix)]
-    use super::MAX_LOCAL_IMAGE_BYTES;
-    use super::{read_image, resolve_root};
-    #[cfg(not(unix))]
-    use crate::util::scoped_path::ScopedPathError;
+    use super::{read_image, resolve_root, MAX_LOCAL_IMAGE_BYTES};
     use rusqlite::Connection;
     use std::fs;
     use std::path::PathBuf;
@@ -152,7 +146,6 @@ mod tests {
         }
     }
 
-    #[cfg(unix)]
     #[test]
     fn reads_relative_and_absolute_images_inside_root() {
         let fixture = Fixture::new();
@@ -164,6 +157,21 @@ mod tests {
                 read_image(&fixture.0, &path).unwrap(),
                 "data:image/png;base64,iVBORw0KGgo="
             );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn an_image_named_by_its_disk_shows_and_one_of_another_computer_does_not() {
+        let fixture = Fixture::new();
+        let named = fixture.0.join("out/chart.png");
+        let named = named.to_string_lossy().replace('\\', "/");
+        assert!(read_image(&fixture.0, &PathBuf::from(named)).is_ok());
+        for path in [
+            r"\\harborline.invalid\share\chart.png",
+            "//harborline.invalid/share/chart.png",
+        ] {
+            assert!(read_image(&fixture.0, &PathBuf::from(path)).is_err());
         }
     }
 
@@ -195,7 +203,6 @@ mod tests {
         assert!(read_image(&fixture.0, &PathBuf::from("escape/out/chart.png")).is_err());
     }
 
-    #[cfg(unix)]
     #[test]
     fn rejects_oversize_files() {
         let fixture = Fixture::new();
@@ -220,7 +227,6 @@ mod tests {
         assert!(read_image(&fixture.0, &PathBuf::from("shape.png")).is_err());
     }
 
-    #[cfg(unix)]
     #[test]
     fn accepts_each_supported_raster_format() {
         let fixture = Fixture::new();
@@ -379,20 +385,6 @@ mod tests {
         assert_eq!(
             read_image(&fixture.0, &path).unwrap_err(),
             "image content does not match its file type"
-        );
-    }
-
-    #[cfg(not(unix))]
-    #[test]
-    fn refuses_local_image_reads_on_unsupported_platforms() {
-        let fixture = Fixture::new();
-        assert_eq!(
-            scoped_error_message(ScopedPathError::Unsupported),
-            "local images are unavailable on this platform"
-        );
-        assert_eq!(
-            read_image(&fixture.0, &PathBuf::from("out/chart.png")).unwrap_err(),
-            "local images are unavailable on this platform"
         );
     }
 }

@@ -306,7 +306,7 @@ fn the_rewriter_git_sequence_works_inside_its_roots_and_leaves_the_user_refs_unt
     let mut guard = create_copy(&l.root, &copy, &l.base).unwrap();
     guard.is_kept = true;
     let dirs = copy_git_dirs(&copy).unwrap();
-    let root = std::fs::canonicalize(&l.root).unwrap();
+    let root = crate::util::native_path::canonicalize(&l.root).unwrap();
     let common = root.join(".git");
     let watched = vec![
         common.join("refs"),

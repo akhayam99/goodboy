@@ -14,9 +14,12 @@ import { worktreeStateLabel } from '../../worktreeStateLabel';
 import { FolderNode } from '../StoragePage/FolderNode';
 import type { RemoveIntent } from '../../folderRemoveCopyOf';
 import { RowRemoveConfirm } from './RowRemoveConfirm';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
+import { tildePath } from '../../../../shared/components/NewWorkspaceForm/tildePath';
 
 type Props = {
   readonly track: WorktreeTrack;
+  readonly home: string | null;
   readonly hostSessionId: SessionId;
   readonly now: number;
   readonly isMeasuring: boolean;
@@ -50,13 +53,19 @@ const STATE_TONE = {
   unavailable: 'text-foreground',
 } as const satisfies Record<WorktreeVerdict, string>;
 
-export const ProjectWorktreeRow = ({ track, hostSessionId, now, isMeasuring, onLeave }: Props) => {
+export const ProjectWorktreeRow = ({
+  track,
+  home,
+  hostSessionId,
+  now,
+  isMeasuring,
+  onLeave,
+}: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const isRemoving = useAppStore((state) => state.storageRemovingPaths[track.folder.path] === true);
   const [intent, setIntent] = useState<RemoveIntent | null>(null);
   const { folder, verdict, lastChangeAt } = track;
-  const title =
-    folder.branch === '' ? (folder.path.split('/').at(-1) ?? folder.path) : folder.branch;
+  const title = folder.branch === '' ? folderNameOf({ path: folder.path }) : folder.branch;
   const stateLabel = isRemoving ? 'Removing…' : worktreeStateLabel({ track });
   const removeIntent = isRemoving ? null : removeIntentOf({ verdict });
   const sessionId = folder.sessionId;
@@ -79,7 +88,7 @@ export const ProjectWorktreeRow = ({ track, hostSessionId, now, isMeasuring, onL
   return (
     <div data-worktree-row={folder.path} data-verdict={verdict} className={rowClass}>
       <FolderNode status={verdict} label={stateLabel} />
-      <Tooltip content={folder.path}>
+      <Tooltip content={tildePath({ path: folder.path, home })}>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-code text-foreground">{title}</span>
           <span className="truncate text-meta text-faint-foreground">

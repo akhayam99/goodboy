@@ -43,7 +43,7 @@ pub(super) fn confined_path(root: &Path, path: &str) -> Result<String, WorktreeE
     let mut current = root.to_path_buf();
     for part in relative.components() {
         current.push(part);
-        match current.canonicalize() {
+        match crate::util::native_path::canonicalize(&current) {
             Ok(resolved) => {
                 if !resolved.starts_with(root) {
                     return Err(WorktreeError::Git {
@@ -203,7 +203,7 @@ fn read_sides(
     new_rev: Option<String>,
     base_branch: Option<String>,
 ) -> Result<FileSides, WorktreeError> {
-    let root = Path::new(worktree_path).canonicalize()?;
+    let root = crate::util::native_path::canonicalize(worktree_path)?;
     let relative = confined_path(&root, path)?;
     let old_revision = match old_rev {
         Some(revision) => revision,

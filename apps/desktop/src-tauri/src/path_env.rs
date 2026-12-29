@@ -127,7 +127,7 @@ fn program_command(binary: &str) -> Command {
 pub(crate) fn is_from_npm(program: &std::path::Path) -> bool {
     let behind = match launch::is_batch(program) {
         true => npm_launcher::script_behind(program),
-        false => std::fs::canonicalize(program).ok(),
+        false => crate::util::native_path::canonicalize(program).ok(),
     };
     behind.is_some_and(|real| {
         real.components()

@@ -11,6 +11,9 @@ const PROBLEM_REASON = {
   permission_denied: 'Allow access or choose another folder.',
   not_found: 'Choose another folder.',
   not_a_directory: 'Choose a folder, not a file.',
+  wsl_folder: 'Choose another folder.',
+  network_folder: 'Choose another folder.',
+  other_account: 'Choose another folder.',
   git_failed: 'Try again or choose another folder.',
 } as const satisfies Record<FolderProblem, string>;
 
