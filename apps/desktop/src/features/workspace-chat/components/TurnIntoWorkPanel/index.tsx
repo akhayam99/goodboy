@@ -19,9 +19,8 @@ import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useAppStore } from '../../../../store';
 import type { ChatHandoff } from '../../chatHandoff';
 import { resolveWorkDrafter } from '../../resolveWorkDrafter';
-import { startWorkFromChat } from '../../startWorkFromChat';
+import { startWorkFromChat, type StartedWork } from '../../startWorkFromChat';
 import { openStartRun } from '../../../session/startRun/openStartRun';
-import type { OutsideText } from '../../../../store/runtime/outsideText/types';
 import {
   serializeWorkDrafter,
   workDrafterSettingKey,
@@ -67,10 +66,7 @@ const MODE_COPY = {
 
 export const TURN_INTO_WORK_LABEL = NAMES.startWorkFromChat;
 
-type Landed = {
-  readonly sessionId: SessionId;
-  readonly ask: string;
-  readonly outsideTexts: ReadonlyArray<OutsideText>;
+type Landed = StartedWork & {
   readonly title: string;
   readonly label: string;
 };
@@ -237,9 +233,7 @@ export const TurnIntoWorkPanel = ({
         }),
       });
       const landed: Landed = {
-        sessionId: started.sessionId,
-        ask: started.ask,
-        outsideTexts: started.outsideTexts,
+        ...started,
         title,
         label:
           mode === 'add' && target !== null
@@ -357,16 +351,10 @@ export const TurnIntoWorkPanel = ({
                 }
               />
               {mode === 'new' ? (
-                <>
-                  <div className="flex flex-col gap-tight">
-                    <span className="text-meta text-muted-foreground">Folder</span>
-                    <ProjectPicker
-                      projects={projects}
-                      value={projectIds}
-                      onChange={setProjectIds}
-                    />
-                  </div>
-                </>
+                <div className="flex flex-col gap-tight">
+                  <span className="text-meta text-muted-foreground">Folder</span>
+                  <ProjectPicker projects={projects} value={projectIds} onChange={setProjectIds} />
+                </div>
               ) : null}
             </>
           )}

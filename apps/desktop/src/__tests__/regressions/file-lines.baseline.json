@@ -29,7 +29,7 @@
   "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeViewerBody.tsx": 335,
   "apps/desktop/src/features/wireframes/flowLayout/buildFlowLayout.ts": 999,
   "apps/desktop/src/features/workspace-chat/components/ChatList/index.tsx": 348,
-  "apps/desktop/src/features/workspace-chat/components/TurnIntoWorkPanel/index.tsx": 368,
+  "apps/desktop/src/features/workspace-chat/components/TurnIntoWorkPanel/index.tsx": 363,
   "apps/desktop/src/features/worktree/worktree.ts": 953,
   "apps/desktop/src/shared/components/PromptField/index.tsx": 261,
   "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 430,
