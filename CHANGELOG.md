@@ -40,7 +40,7 @@ Some turns have no price, such as the ones on Copilot. When the Lead has a limit
 ### Fixed
 
 - Fixed a run limit that forgot what a stopped agent had cost. It now counts what the agent had reported until then. <!-- gb area=agents pr=0 -->
-- Fixed a turn that moved to another provider counting only a part of its cost toward the limit. <!-- gb area=agents pr=0 -->
+- Fixed a run limit that counted only a part of what the Lead had reported in a turn that moved to another provider. <!-- gb area=agents pr=0 -->
 - Fixed **Send** doing nothing on a Slack reaction that waits for your yes. <!-- gb area=inbox pr=0 -->
 - Fixed an agent that could post the same Slack reply again when Slack didn't answer. Goodboy looks in the thread and tells the agent not to repeat it. <!-- gb area=inbox pr=0 -->
 - Fixed Slack turning Goodboy away when you follow many channels. It now reads two things at a time. <!-- gb area=inbox pr=0 -->
