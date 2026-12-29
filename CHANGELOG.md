@@ -19,7 +19,7 @@ This release puts your own tasks first, and lets Fido search the tasks and error
 ### New
 
 #### Fido searches all your trackers
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3012 -->
 
 Ask "does Sentry have errors about the payout card?" and name a tracker, a project or a state if you like. Fido looks in what Goodboy holds, then asks the tracker itself when nothing fits. When there is still nothing, it says what it searched and names the nearest ones. On GitHub and GitLab it finds issues, and only the pull and merge requests Tasks already holds.
 
@@ -28,7 +28,7 @@ Then ask about one. Fido tells you its state, its person and the last comments, 
 ### Improved
 
 #### Tasks opens on what is yours
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3012 -->
 
 Tasks has two groups, **For you** and **Others in your projects**. In each, work in progress comes first, then what is in review, then what is to do. What did not change in 60 days waits in one closed line at the end. If you changed this view before, it stays as it was: pick **People** from the grouping button to see the new one.
 
@@ -36,9 +36,9 @@ The rows keep their order while your pointer is on the list, and a column with n
 
 ### Fixed
 
-- Fixed GitLab merge requests assigned to you, and Bitbucket pull requests you wrote or review, missing from **For you** in Tasks. <!-- gb area=inbox pr=0 -->
-- Fixed Fido saying it can't search Sentry errors, and missing tasks that aren't assigned to you. <!-- gb area=inbox pr=0 -->
-- Fixed a GitHub issue that showed the session of another repository's issue with the same number. <!-- gb area=inbox pr=0 -->
+- Fixed GitLab merge requests assigned to you, and Bitbucket pull requests you wrote or review, missing from **For you** in Tasks. <!-- gb area=inbox pr=3012 -->
+- Fixed Fido saying it can't search Sentry errors, and missing tasks that aren't assigned to you. <!-- gb area=inbox pr=3012 -->
+- Fixed a GitHub issue that showed the session of another repository's issue with the same number. <!-- gb area=inbox pr=3012 -->
 
 ## Goodboy v0.71.0
 
