@@ -91,22 +91,24 @@ export const TeamDock = ({
           }}
         />
       ) : (
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-tight">
-          {sessionIds.length > 0 ? (
-            <LinkedSessionButtons sessionIds={sessionIds} onOpened={NOTHING} />
-          ) : (
-            <div className="flex min-w-0 flex-wrap items-center gap-tight">
-              <LaunchSessionPopover
-                workspaceId={workspaceId}
-                spec={spec}
-                label="Start a session"
-                openRequest={0}
-                onLaunched={NOTHING}
-                look="dock"
-              />
-              <LinkToSessionPicker workspaceId={workspaceId} task={spec.externalTask} />
-            </div>
-          )}
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
+          <div className="flex min-w-0 grow flex-wrap items-center gap-tight">
+            {sessionIds.length > 0 ? (
+              <LinkedSessionButtons sessionIds={sessionIds} onOpened={NOTHING} />
+            ) : (
+              <>
+                <LaunchSessionPopover
+                  workspaceId={workspaceId}
+                  spec={spec}
+                  label="Start a session"
+                  openRequest={0}
+                  onLaunched={NOTHING}
+                  look="dock"
+                />
+                <LinkToSessionPicker workspaceId={workspaceId} task={spec.externalTask} />
+              </>
+            )}
+          </div>
           <Button ref={replyButtonRef} size="sm" onClick={() => setIsWriting(true)}>
             Reply
           </Button>
