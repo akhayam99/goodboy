@@ -1,3 +1,4 @@
+import { withoutProgramEnding } from '@goodboy/core/permissions';
 import { baseNameOf } from '../../shared/utils/nativePath/baseNameOf';
 
 type Params = {
@@ -63,7 +64,6 @@ const MAX_SHELL_DEPTH = 2;
 const SHORT_FLAGS = /^-[a-z]+$/;
 const POWERSHELLS: ReadonlySet<string> = new Set(['powershell', 'pwsh']);
 const POWERSHELL_FLAGS: ReadonlySet<string> = new Set(['-c', '-command']);
-const PROGRAM_SUFFIX = /\.(?:exe|cmd)$/i;
 const TOKEN = /[ \t\r]*(&&|\|\||[;|&\n]|(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;&|"'\\])+)/y;
 const WORD_PART = /"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)|([^"'\\]+)/g;
 const SEPARATOR = /^(?:&&|\|\||[;|&\n])$/;
@@ -71,7 +71,7 @@ const SCRIPT_WORD = /^\w[\w.:@+-]*$/;
 const UNESCAPE = /\\(.)/g;
 
 const programNameOf = ({ text }: Params): string => {
-  const name = baseNameOf({ path: text }).replace(PROGRAM_SUFFIX, '');
+  const name = withoutProgramEnding({ name: baseNameOf({ path: text }) });
   return name === '' ? text : name;
 };
 

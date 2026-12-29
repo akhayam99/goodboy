@@ -79,8 +79,8 @@ for Bash is never an allow for PowerShell. A deny holds in both.
   Allow and says in one sentence what to do instead. The phone and the voice
   command get the same sentence.
 - No rule is saved for a program that can run any other, such as `bash`, `sudo`,
-  `cmd` or `rundll32` (`RUNS_ANYTHING`), by name or by path, with or without
-  `.exe`, in any case. None for a program with a space in its path, for a command
+  `cmd`, `winpty` or `rundll32` (`RUNS_ANYTHING`), by name or by path, under any
+  ending a program has on Windows (`withoutProgramEnding`), in any case. None for a program with a space in its path, for a command
   that starts by setting a variable, for words that hold a variable, a chain or a
   redirect, or with a bracket, a comma or a line break in it, since each would
   allow far more than it says (`ruleRefusalOf`). In PowerShell the whole command

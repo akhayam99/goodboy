@@ -81,6 +81,8 @@ describe('the live line of a Windows command', () => {
   it.each([
     ['git.exe status', 'Running git'],
     ['pnpm.cmd run build', 'Running pnpm run build'],
+    ['PNPM.BAT run build', 'Running PNPM'],
+    ['acme.com. --all', 'Running acme'],
     ['Set-Location app; pnpm test', 'Running pnpm test'],
     ["$env:NODE_ENV = 'test'; pnpm test", 'Running pnpm test'],
     ["$env:TOKEN='abc'; gh auth login", 'Running gh'],

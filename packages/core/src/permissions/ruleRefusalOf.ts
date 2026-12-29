@@ -2,6 +2,7 @@ import type { PermissionDecisionKind, PermissionRulePattern } from '@goodboy/typ
 import { commandToolOf } from './commandToolOf';
 import { isPlainPowerShell } from './isPlainPowerShell';
 import { ownToolTokenOf } from './ownToolTokenOf';
+import { withoutProgramEnding } from './withoutProgramEnding';
 
 type Params = {
   readonly pattern: PermissionRulePattern;
@@ -37,6 +38,17 @@ const RUNS_ANYTHING: ReadonlySet<string> = new Set([
   'cscript',
   'mshta',
   'rundll32',
+  'regsvr32',
+  'msiexec',
+  'forfiles',
+  'runas',
+  'schtasks',
+  'wmic',
+  'psexec',
+  'conhost',
+  'wt',
+  'mintty',
+  'winpty',
   'iex',
   'invoke-expression',
   'start',
@@ -56,8 +68,6 @@ const QUOTES: ReadonlyArray<string> = ['"', "'"];
 
 const DRIVE_START = /^["']?[a-z]:[\\/]/i;
 
-const PROGRAM_SUFFIX = '.exe';
-
 const programWordOf = ({ text }: TextParams): string => {
   const start = text.trimStart();
   const from = DRIVE_START.test(start) ? start.indexOf(':') + 1 : 0;
@@ -72,9 +82,7 @@ const programsOf = ({ word }: WordParams): ReadonlyArray<string> => {
     joined.slice(joined.lastIndexOf('/') + 1),
     bare.slice(Math.max(bare.lastIndexOf('/'), bare.lastIndexOf('\\')) + 1),
   ];
-  return names.map((name) =>
-    name.endsWith(PROGRAM_SUFFIX) ? name.slice(0, -PROGRAM_SUFFIX.length) : name,
-  );
+  return names.map((name) => withoutProgramEnding({ name }));
 };
 
 const hasOpenQuote = ({ word }: WordParams): boolean =>
