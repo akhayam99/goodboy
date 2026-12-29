@@ -9,6 +9,7 @@
         "minWidth": 1024,
         "minHeight": 700,
         "transparent": false,
+        "backgroundColor": "#0d0e10",
         "center": true,
         "resizable": true,
         "fullscreen": false,

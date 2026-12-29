@@ -44,6 +44,12 @@ describe('the window on Windows', () => {
     expect(windows).not.toHaveProperty('trafficLightPosition');
   });
 
+  it('starts in the colour of the first page, never white', () => {
+    const page = readFileSync(join(__dirname, '..', '..', '..', 'index.html'), 'utf8');
+    expect(page).toContain('--shell-chrome: oklch(0.165 0.004 264);');
+    expect(windows.backgroundColor).toBe('#0d0e10');
+  });
+
   it('keeps the address its saved page data belongs to', () => {
     expect(windows.useHttpsScheme).toBe(false);
   });
