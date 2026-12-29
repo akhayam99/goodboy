@@ -335,6 +335,7 @@ describe('useRebaseAgent', () => {
       baseBranch: 'main',
       mountId: 'mount-a' as never,
       worktreePath: '/wt/app',
+      isWindows: false,
     });
 
     expect(prompt).toContain('This rebase belongs to mount mount-a at /wt/app.');

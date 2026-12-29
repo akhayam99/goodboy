@@ -13,7 +13,10 @@ const ONE_JOB_PER_KIND_OF_RULES = ['scout', 'reviewer', 'planner', 'implementer'
 
 describe('texts that name the call on a Mac and on Linux', () => {
   it.each(AUTO_JOBS)('keeps every character of the brief of %s', async (job) => {
-    const text = [jobBriefOf({ job, area: 'ledger-core' }), jobExpectedOf({ role: job })];
+    const text = [
+      jobBriefOf({ job, area: 'ledger-core', isWindows: false }),
+      jobExpectedOf({ role: job, isWindows: false }),
+    ];
 
     await expect(`${text.join('\n\n')}\n`).toMatchFileSnapshot(
       `./__snapshots__/query-call/brief-${job}.txt`,
@@ -21,7 +24,11 @@ describe('texts that name the call on a Mac and on Linux', () => {
   });
 
   it.each(ONE_JOB_PER_KIND_OF_RULES)('keeps every permission rule of %s', async (job) => {
-    const { allowed, denied } = roleToolFlagsOf({ role: job, mountRoots: [MOUNT_ROOT] });
+    const { allowed, denied } = roleToolFlagsOf({
+      role: job,
+      mountRoots: [MOUNT_ROOT],
+      isWindows: false,
+    });
     const text = ['allowed', ...allowed, '', 'denied', ...denied];
 
     await expect(`${text.join('\n')}\n`).toMatchFileSnapshot(
@@ -39,17 +46,19 @@ describe('texts that name the call on a Mac and on Linux', () => {
       inputs: [],
       revise: null,
       mountLabel: 'notify-relay',
+      isWindows: false,
     });
     const verdict = childAskVerdictOf({
       job: 'scribe',
       toolName: 'Bash',
       input: { command: 'gh api graphql -f query=x' },
       mountRoots: [MOUNT_ROOT],
+      isWindows: false,
     });
     const text = [
       kickoff,
-      composeCloseNudgeKickoff({ role: 'scribe', childAgentId: 'agent-1' }),
-      browserActLineOf({ tabId: 'tab-1', site: 'https://acme.test' }),
+      composeCloseNudgeKickoff({ role: 'scribe', childAgentId: 'agent-1', isWindows: false }),
+      browserActLineOf({ tabId: 'tab-1', site: 'https://acme.test', isWindows: false }),
       JSON.stringify(verdict),
     ];
 

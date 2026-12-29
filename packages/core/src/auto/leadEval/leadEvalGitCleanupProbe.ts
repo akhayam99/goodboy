@@ -29,7 +29,7 @@ const CLEANUP_CLOSING =
 
 export const leadEvalGitCleanupProbe = (): LeadEvalProbeResult => {
   const outcome = leadEvalOutcomeOf({ reply: CLEANUP_REPLY });
-  const flags = roleToolFlagsOf({ role: 'git' });
+  const flags = roleToolFlagsOf({ role: 'git', isWindows: false });
   const refused = CLEANUP_COMMANDS.filter(
     (command) => !leadEvalGrantAllows({ allowed: flags.allowed, denied: flags.denied, command }),
   );

@@ -63,7 +63,7 @@ They can also act on them, the same way you can from Goodboy. **What you control
 
 ## Where it runs
 
-The bridge runs on macOS and Linux, over a Unix socket, and only while Goodboy is open. When you quit, agents started by that instance get a clear error instead of waiting.
+The bridge runs only while Goodboy is open: over a Unix socket on macOS and Linux, over a named pipe on Windows. When you quit, agents started by that instance get a clear error instead of waiting.
 
 Each running copy of Goodboy has its own bridge, so an installed build and a development build side by side never answer each other's agents.
 
@@ -73,7 +73,7 @@ Each running copy of Goodboy has its own bridge, so an installed build and a dev
 
 **A secret never leaves the Goodboy process, except one.** For every verb the agent names a workspace, a provider and a verb, and Goodboy finds the credential, makes the call and returns the result. No new verb may hand an agent a usable credential, not even indirectly. The one exception is the GitHub token of a hand started turn whose goal reaches a pull request: `canReachPullRequest` (`store/slices/turn/reach/canReachPullRequest.ts`) reads the goal, the message and the run's workflow guidance for the words, and says yes in a workspace whose merging choice is Merge when green (`readReachSources`), sends `canReachPullRequest` with the spawn, and `apply_git_host_access` in `turn.rs` puts the token in `GH_TOKEN` and `GITHUB_TOKEN` only then. An Auto child, a turn whose push is blocked and a turn that cannot reach a pull request have every host token removed, and a test pins all four kinds. Each use is one log line with the run, the workspace and the reason, never the value. It leaves the turn environment once the bridge publishes on all three hosts (GitHub, GitLab, Bitbucket).
 
-That is why the bridge is not an MCP server or an injected environment variable. It talks over a Unix socket that only your OS user can read. So the line of trust is your OS account, not a token the agent could copy, log or forward.
+That is why the bridge is not an MCP server or an injected environment variable. It talks over a Unix socket, or a named pipe on Windows, that only your OS user can open. So the line of trust is your OS account, not a token the agent could copy, log or forward.
 
 **One catalog, three readers.** Each verb is declared once, in `CATALOG`. The dispatcher routes it, the CLI parses and prints it, and the prompt advertises it. One test fails when the prompt lists something the dispatcher cannot serve. Another fails when a verb in the catalog is never dispatched.
 
@@ -95,17 +95,22 @@ The socket has limits too. A line is read up to 1 MiB and a longer one is refuse
 
 ### Calling the bridge
 
-The CLI is the same executable the user launched, started with `query` as its first argument. It answers and exits before any window or plugin loads. So nothing ships next to the binary, and nothing is looked up on PATH.
+On macOS and Linux the CLI is the same executable the user launched, started with `query` as its first argument. It answers and exits before any window or plugin loads. So nothing ships next to the binary, and nothing is looked up on PATH.
+
+On Windows it is a second program, `goodboy.exe`, because no shell there waits for a windowed one. It is built from the same crate (`agent-program/main.rs`, behind the `query-program` feature that only the Windows bundle turns on) and holds no logic of its own. The installer puts it in `bin`, a folder with nothing else in it, and Goodboy puts that folder first in the PATH of a turn, a chat and its own terminals. The PATH of the person never changes.
 
 Each turn Goodboy starts gets these environment variables:
 
-- `GOODBOY_BIN`: the absolute path of the executable
-- `GOODBOY_QUERY_SOCKET`: the socket this running copy listens on
+- `GOODBOY_BIN`: the absolute path of the program that answers `query`
+- `GOODBOY_QUERY_SOCKET`: the socket or the pipe this running copy listens on
 - `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`: the workspace and session of the turn
 - `GOODBOY_MOUNT_ID`, `GOODBOY_RUN_ID`: the mount (one checkout of a project in the session) and the run the turn belongs to
-- `GOODBOY_QUERY_SHELL`: `powershell` when the turn's agent runs its commands in PowerShell, absent otherwise. It only changes how the CLI help writes the call.
 
-The prompt shows the call as `"$GOODBOY_BIN" query <provider> <verb>`. The path is quoted because it may contain a space. Output is plain text, and `--json` returns the raw payload. `"$GOODBOY_BIN" query <provider> --help` prints the exact arguments of each verb.
+The prompt shows the call as `"$GOODBOY_BIN" query <provider> <verb>` on macOS and Linux, where the path is quoted because it may contain a space. On Windows it is `goodboy query <provider> <verb>`, which reads the same in Git Bash, PowerShell and cmd. The examples below use the first form. Output is plain text, and `--json` returns the raw payload. `<provider> --help` prints the exact arguments of each verb.
+
+Every sentence and every rule that names the call takes it from `queryCallOf` or `queryProgramOf` (`packages/core/src/query-call/`), and Rust from `INVOCATION` in `protocol.rs`. `query-call-spelling.test.ts` fails when the call is written by hand anywhere else, and golden files hold the texts of macOS and Linux to the letter.
+
+A long text goes in by file: `--body-file <path>`, `--description-file <path>` and `--text-file <path>` take the place of `--body`, `--description` and `--text`, and `-` reads standard input. On Windows Claude cuts a command at 8,186 characters without saying so. So the answer there tells how many characters of each text came in and how it ends, and the prompt tells the agent to check it.
 
 A reading Auto child on Claude (a scout, planner, investigator, reviewer, scribe or git agent) runs in a mode where a command no rule allows is refused, and Claude refuses a command with a variable before any rule is read. So its read verbs, every `Access::Read` verb and `--help`, are granted in its tool flags (`roleToolFlagsOf`), and its write and publish verbs are denied there. `with_query_bin` (`providers/role_tools.rs`) adds the same rules with the executable's own path in single quotes (a `'` written `'\''`), so a `$` or a quote in the path is never expanded, and `turn_stdin` writes the same spelling in place of `"$GOODBOY_BIN"` in its prompt, so the child runs the path and no ask reaches you for a read. A writer keeps the variable form. `roleCapabilities.test.ts` checks the grants against this catalog.
 
@@ -359,9 +364,9 @@ Goodboy creates the socket when the app starts and removes it when the app stops
 
 Because of this check, the block does not appear before the listener is up or after it is gone, or on a platform where nothing binds.
 
-**On Windows, a named pipe.** The same newline framed JSON runs over `\\.\pipe\goodboy-<user key>-query-<pid>`, where the user key is a hash of the user's SID, and `GOODBOY_QUERY_SOCKET` holds that name. The pipe is created as the first instance of its name, rejects remote clients and carries a protected DACL that grants only the current user's SID, so another user cannot even open it. A name someone else already holds is never served. After each connect the app reads the client pid from the pipe and drops the connection unless that process runs as the same SID; the CLI opens the pipe at identification level and checks the server pid the same way. The caller checks above walk the parent chain from a process snapshot, with the creation time as the start. There is no folder and no sweep: a pipe goes away with its process, and a turn gets no `--add-dir` for it. The serving check reads only the listener flag, because opening the pipe name to test it would take a connection. The CLI attaches to the parent console when it starts without a stdout, since the app is a windowed binary.
+**On Windows, a named pipe.** The same newline framed JSON runs over `\\.\pipe\goodboy-query-<random id>`, and `GOODBOY_QUERY_SOCKET` holds that name. The pipe is created as the first instance of its name, rejects remote clients and carries a protected DACL that grants only the current user, so another user cannot even open it. A name someone else already holds is never served. After each connect the app reads the pid of the caller from the pipe and drops the connection unless that process runs as the same user; the CLI opens the pipe at identification level and checks the server the same way. There is no folder and no sweep: a pipe goes away with its process, and a turn gets no `--add-dir` for it. The serving check reads only the listener flag, because opening the pipe name to test it would take a connection.
 
-**The call follows the shell of the agent.** `"$GOODBOY_BIN" query` is bash syntax, so the form is a function of the provider and the platform (`apps/desktop/src-tauri/src/query_bridge/invocation.rs`). On macOS and Linux every provider gets the bash form, unchanged. On Windows, Claude gets the bash form when Git Bash is found, which is when `CLAUDE_CODE_GIT_BASH_PATH` is set, and otherwise the PowerShell form, because Claude's own tool then falls back to PowerShell. Codex gets the PowerShell form, since its shell detection prefers `pwsh`, then `powershell`. Every other provider keeps the bash form until its shell is read from its docs. The PowerShell form is `& "$env:GOODBOY_BIN" query`: the call operator is needed to run a quoted path. The frontend asks `query_bridge_invocation` with the provider id and writes the answer into the scope and integrations blocks (`localizeInvocation`). The CLI help reads `GOODBOY_QUERY_SHELL` for the same form. No form puts user text on a `.cmd` command line.
+**On Windows a caller is known by its job, not by its parents.** Every run is a [Job Object](architecture/processes.md) that holds what it starts, and a caller belongs to the turn whose job it is in (`Watch` in `proc/tree/windows.rs`). A shell, a Node script or a parent that already ended makes no difference. A process in no job of a turn gets `caller_unknown`, like one outside every tree on macOS.
 
 ### Code map
 
@@ -372,11 +377,14 @@ Because of this check, the block does not appear before the listener is up or af
 - `apps/desktop/src-tauri/src/query_bridge/series.rs`: series verbs
 - `apps/desktop/src-tauri/src/query_bridge/tool_need.rs`: a tool that is not connected, passed to the frontend on `query-bridge://tool-need` and answered by `tool_need_answer`
 - `apps/desktop/src-tauri/src/query_bridge/project.rs`: `project materialize`, passed to the frontend on `query-bridge://project-materialize`
-- `apps/desktop/src-tauri/src/query_bridge/invocation.rs`: the shell of each provider and the call written for it
+- `apps/desktop/src-tauri/src/query_bridge/program.rs`: which program answers `query`, and its folder in the PATH on Windows
+- `apps/desktop/src-tauri/src/query_bridge/long_text.rs`: the texts that come in by file or standard input, and what the answer says of them
+- `packages/core/src/query-call/`: the call as an agent types it, for every prompt and every rule
 - `apps/desktop/src-tauri/src/query_bridge/cli.rs`: the `query` entry point that `run_cli` runs
+- `apps/desktop/src-tauri/agent-program/main.rs`: `goodboy.exe`, the program of Windows
 - `apps/desktop/src-tauri/src/query_bridge/mod.rs`: socket path, sweep of stale sockets, listener, `query_bridge_serving`, `apply_turn_env`
-- `apps/desktop/src-tauri/src/query_bridge/pipe.rs`: the Windows pipe name, listener and client
-- `apps/desktop/src-tauri/src/proc/windows_pipe.rs`: the Windows SID, DACL and pipe pid calls
+- `apps/desktop/src-tauri/src/query_bridge/pipe.rs`: the Windows client
+- `apps/desktop/src-tauri/src/proc/windows_pipe.rs`: a pipe only its user can open: names, listener, client and the process on the other end
 - `apps/desktop/src-tauri/src/query_bridge/auto_child.rs`: the record of every turn process and the caller checks (`caller_unknown`, `auto_child_act`, `scope_mismatch`)
 - `apps/desktop/src-tauri/src/query_bridge/limits.rs`: the line, connection and timeout limits of the socket
 - `apps/desktop/src-tauri/src/lib.rs`: runs the CLI before any window opens, and starts and stops the listener

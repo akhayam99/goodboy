@@ -13,7 +13,13 @@ const ASKS = [
 
 describe('denialReasonOf', () => {
   it.each(ASKS)('tells the person about %s, not the Lead', (_, toolName, input) => {
-    const verdict = childAskVerdictOf({ job: 'scout', toolName, input, mountRoots: [ROOT] });
+    const verdict = childAskVerdictOf({
+      job: 'scout',
+      toolName,
+      input,
+      mountRoots: [ROOT],
+      isWindows: false,
+    });
     if (verdict.kind === 'card') {
       throw new Error('this ask has no reason of its own');
     }

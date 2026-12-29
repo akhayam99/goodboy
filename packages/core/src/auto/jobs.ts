@@ -1,4 +1,3 @@
-import { AUTO_HOST_ACTIONS_MAX } from './hostActionsMax';
 import type { HostAction } from './hostActions';
 
 export const AUTO_PERMISSION_SETS = ['read', 'text', 'write', 'history'] as const;
@@ -52,8 +51,6 @@ const REVIEW_QUESTIONS_NOTE =
 
 const LONG_REPORT_NOTE =
   ' If the report runs past a page, put it in a `<<artifact v=1 kind=report>>` block like a scout does and keep the summary short.';
-
-const THREADS_NOTE = `Read the review threads, their ids and whether each is resolved, with \`"$GOODBOY_BIN" query github pr-comments\`: it reads every page. Never stop on a list that looks partial: read it again. At most ${AUTO_HOST_ACTIONS_MAX} marked actions run in one turn, so with more open threads write the first ${AUTO_HOST_ACTIONS_MAX} and say in your notes how many are left.`;
 
 export const AUTO_MARKER_LINES = {
   comment: '`<<pr-comment>>text<</pr-comment>>` comments on the pull request',
@@ -171,7 +168,7 @@ export const JOBS = {
     artifact: null,
     doneWhen:
       'The pull request title and description are written from the diff of the branch, or the marked comments, thread replies and resolves asked for are written. The app publishes them.',
-    expected: `The pull request text in one \`<<pr-title>>...<</pr-title>>\` block and one \`<<pr-body>>...<</pr-body>>\` block. The pull request is opened for you. ${THREADS_NOTE}`,
+    expected: `The pull request text in one \`<<pr-title>>...<</pr-title>>\` block and one \`<<pr-body>>...<</pr-body>>\` block. The pull request is opened for you.`,
     crossings: [{ need: 'a code change', job: 'implementer' }],
   },
   'ci-fixer': {

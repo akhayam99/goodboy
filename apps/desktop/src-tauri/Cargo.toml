@@ -13,6 +13,12 @@ default-run = "goodboy-desktop"
 name = "goodboy_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
+[[bin]]
+name = "goodboy"
+path = "agent-program/main.rs"
+required-features = ["query-program"]
+test = false
+
 [[example]]
 name = "call_probe"
 path = "examples/call_probe/main.rs"
@@ -34,6 +40,7 @@ secret-store-apple = ["keyring/apple-native"]
 secret-store-secret-service = ["keyring/sync-secret-service"]
 secret-store-encrypted-session = ["keyring/crypto-rust"]
 secret-store-windows = ["keyring/windows-native"]
+query-program = []
 
 [build-dependencies]
 tauri-build = { version = "2.7.0", features = [] }

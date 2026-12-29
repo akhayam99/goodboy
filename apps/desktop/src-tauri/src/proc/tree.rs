@@ -1,4 +1,3 @@
-use std::borrow::Borrow;
 use std::io;
 use std::ops::{Deref, DerefMut};
 use std::process::{Child, Command, Output};
@@ -11,7 +10,7 @@ mod system;
 mod system;
 
 #[cfg(windows)]
-pub(crate) use system::{adopt, AdoptParams};
+pub(crate) use system::{adopt, AdoptParams, Watch};
 pub(crate) use system::{processor_time_of, Tree};
 
 #[cfg(all(test, windows))]
@@ -84,12 +83,6 @@ impl Deref for Started {
 impl DerefMut for Started {
     fn deref_mut(&mut self) -> &mut Child {
         &mut self.child
-    }
-}
-
-impl Borrow<Child> for Started {
-    fn borrow(&self) -> &Child {
-        &self.child
     }
 }
 

@@ -23,7 +23,7 @@ describe('isCloseNudgeDue', () => {
 
 describe('composeCloseNudgeKickoff', () => {
   it('asks for the closing block of this helper and says it is the only reminder', () => {
-    const text = composeCloseNudgeKickoff({ role: 'tester', childAgentId: ID });
+    const text = composeCloseNudgeKickoff({ role: 'tester', childAgentId: ID, isWindows: false });
     expect(text).toContain(`<<step-done id="${ID}">>`);
     expect(text).toContain(`<<step-done id="${ID}" status="returned" needs="shell">>`);
     expect(text).toContain('This is the only reminder.');
@@ -31,18 +31,20 @@ describe('composeCloseNudgeKickoff', () => {
   });
 
   it('stays short for a helper that kept its session', () => {
-    expect(composeCloseNudgeKickoff({ role: 'tester', childAgentId: ID }).length).toBeLessThan(900);
+    expect(
+      composeCloseNudgeKickoff({ role: 'tester', childAgentId: ID, isWindows: false }).length,
+    ).toBeLessThan(900);
   });
 
   it('asks a reading role for the report Goodboy did not save', () => {
-    const scout = composeCloseNudgeKickoff({ role: 'scout', childAgentId: ID });
-    const tester = composeCloseNudgeKickoff({ role: 'tester', childAgentId: ID });
+    const scout = composeCloseNudgeKickoff({ role: 'scout', childAgentId: ID, isWindows: false });
+    const tester = composeCloseNudgeKickoff({ role: 'tester', childAgentId: ID, isWindows: false });
     expect(scout).toContain('<<artifact v=1 kind=report>>');
     expect(tester).not.toContain('<<artifact');
   });
 
   it('asks a scribe for the pull request blocks again', () => {
-    const scribe = composeCloseNudgeKickoff({ role: 'scribe', childAgentId: ID });
+    const scribe = composeCloseNudgeKickoff({ role: 'scribe', childAgentId: ID, isWindows: false });
     expect(scribe).toContain('<<pr-title>>');
     expect(scribe).toContain('<<pr-body>>');
   });
@@ -52,6 +54,7 @@ describe('composeCloseNudgeKickoff', () => {
       role: 'tester',
       childAgentId: ID,
       memory: { brief: '**Task** test the ledger export', tail: 'Ran two tests of ledger-core.' },
+      isWindows: false,
     });
     expect(text).toContain('**Task** test the ledger export');
     expect(text).toContain('**Where you stopped** Ran two tests of ledger-core.');
@@ -70,6 +73,7 @@ describe('composeCloseNudgeKickoff', () => {
           report: 'Three retries in notify-relay.',
         },
       },
+      isWindows: false,
     });
     expect(text).toContain('**Your question** Which payments-api host?');
     expect(text).toContain('**Answer** Use the Northwind sandbox.');

@@ -12,6 +12,7 @@ type Params = {
   readonly toolName: string;
   readonly input: unknown;
   readonly mountRoots: ReadonlyArray<string>;
+  readonly isWindows: boolean;
 };
 
 type PartParams = {
@@ -28,11 +29,17 @@ const isStopped = ({ part, flags }: PartParams): boolean =>
   isDenied({ part, flags }) ||
   (flags.isGrantOnly && !flags.allowed.some((grant) => bashGrantMatches({ grant, command: part })));
 
-export const hopelessAskFactOf = ({ job, toolName, input, mountRoots }: Params): string | null => {
+export const hopelessAskFactOf = ({
+  job,
+  toolName,
+  input,
+  mountRoots,
+  isWindows,
+}: Params): string | null => {
   if (job === null || toolClassOf({ toolName }) === 'read') {
     return null;
   }
-  const flags = roleToolFlagsOf({ role: job, mountRoots });
+  const flags = roleToolFlagsOf({ role: job, mountRoots, isWindows });
   const shell = commandToolOf({ toolName })?.shell ?? null;
   if (flags.isGrantOnly && shell !== 'bash') {
     return `The ${job} job does not have ${toolName}. Give that part to the job that has it.`;
@@ -40,7 +47,7 @@ export const hopelessAskFactOf = ({ job, toolName, input, mountRoots }: Params):
   if (shell === null) {
     return null;
   }
-  const verdict = childAskVerdictOf({ job, toolName, input, mountRoots });
+  const verdict = childAskVerdictOf({ job, toolName, input, mountRoots, isWindows });
   if (verdict.kind === 'bridge' || verdict.kind === 'row') {
     return verdict.fact;
   }

@@ -86,6 +86,16 @@ mod tests {
     }
 
     #[test]
+    fn the_call_of_windows_is_ruled_and_told_as_the_agent_types_it() {
+        let exe = Some(r"C:\Apps\Goodboy\bin\goodboy.exe");
+        let patterns = vec!["Bash(goodboy query github pr-comments:*)".to_string()];
+        let prompt = "Read threads with `goodboy query github pr-comments`.";
+
+        assert_eq!(with_query_bin(&patterns, exe), patterns);
+        assert_eq!(prompt_with_query_bin(prompt, exe), prompt);
+    }
+
+    #[test]
     fn a_grant_only_set_needs_a_tool_list() {
         let empty = RoleToolsArgs {
             is_grant_only: true,

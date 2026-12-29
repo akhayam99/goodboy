@@ -967,6 +967,7 @@ fn spawn_chat_turn(
     ));
     let cli = with_partial_output(prepared.cli, &partial);
     let mut command = crate::path_env::command(prepared.binary);
+    crate::query_bridge::lead_path_with_program(&mut command);
     if prepared.binary == CURSOR_BINARY {
         let config_dir = cursor_chat_config(&prepared.project_roots, prepared.is_cursor_max_mode)?;
         assert_cursor_flags(&cli[..cli.len().saturating_sub(2)])?;

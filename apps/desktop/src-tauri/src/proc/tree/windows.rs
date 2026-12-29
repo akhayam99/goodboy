@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::io;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command};
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
@@ -25,6 +25,15 @@ pub(crate) struct Tree {
     leader: u32,
     road: Road,
     job: Arc<Job>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct Watch(Weak<Job>);
+
+impl Watch {
+    pub(crate) fn holds(&self, process: &ProcessHandle) -> bool {
+        self.0.upgrade().is_some_and(|job| job.holds(process))
+    }
 }
 
 fn not_started(cause: io::Error) -> io::Error {
@@ -149,6 +158,10 @@ fn described(pid: u32) -> Option<StoppedProcess> {
 }
 
 impl Tree {
+    pub(crate) fn watch(&self) -> Watch {
+        Watch(Arc::downgrade(&self.job))
+    }
+
     fn look_for_children(&self, family: &HashMap<u32, ProcessHandle>) -> Option<Look> {
         let before_the_look = a_tick_ago();
         let mut look = Look::default();

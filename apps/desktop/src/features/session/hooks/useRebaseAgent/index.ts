@@ -11,6 +11,7 @@ import type {
 } from '@goodboy/types';
 import { useAppStore, agentPlace } from '../../../../store';
 import { mainBehindOf } from '../../../../shared/lib/gitStatus';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import { isMountRequestMerged } from '../../../../store/slices/project-mounts/mountRowModel';
 import type { SessionCreationId } from '../../../../store/slices/session-view';
 import { useToast } from '../../../../shared/components/Toast';
@@ -50,6 +51,7 @@ type PromptParams = {
   readonly baseBranch: string;
   readonly mountId: MountId;
   readonly worktreePath: string;
+  readonly isWindows: boolean;
 };
 
 type LaunchParams = {
@@ -253,6 +255,7 @@ export const useRebaseAgent = ({ sessionId, mountId, status, onError }: Params):
           baseBranch: target.baseBranch,
           mountId: target.mountId,
           worktreePath: target.worktreePath,
+          isWindows: isWindows(),
         }),
         model: config.model,
         provider: config.provider,

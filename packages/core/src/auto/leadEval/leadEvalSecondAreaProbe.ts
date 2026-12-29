@@ -44,6 +44,7 @@ export const leadEvalSecondAreaProbe = (): LeadEvalProbeResult => {
     inputs: [],
     revise: null,
     mountLabel: 'mount-payments-api (payments-api, branch fix/pay-142-refund-total)',
+    isWindows: false,
   });
   const failures: string[] = [];
   if (outcome.agentCount !== 1 || outcome.isRefused) {

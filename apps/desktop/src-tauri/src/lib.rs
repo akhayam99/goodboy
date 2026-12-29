@@ -198,6 +198,11 @@ pub fn run_query_cli() -> Option<i32> {
     providers::once_allows::dispatch().or_else(query_bridge::run_cli)
 }
 
+#[cfg(feature = "query-program")]
+pub fn run_agent_program() -> i32 {
+    run_query_cli().unwrap_or_else(query_bridge::explain)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     last_crash::install_panic_hook();
@@ -758,7 +763,6 @@ pub fn run() {
             worktree_writer::worktree_write_set_acquire,
             worktree_writer::worktree_write_set_release,
             query_bridge::query_bridge_serving,
-            query_bridge::query_bridge_invocation,
             query_bridge::project::project_materialize_result,
             query_bridge::tool_need::tool_need_answer,
             query_bridge::mount::mount_command_result,

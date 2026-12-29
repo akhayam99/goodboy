@@ -44,7 +44,7 @@ jobs:
 
       - name: clippy
         working-directory: apps/desktop/src-tauri
-        run: cargo clippy --locked --all-targets -- -D warnings
+        run: cargo clippy --locked --all-targets --features query-program -- -D warnings
 
   test:
     name: windows tests
@@ -66,11 +66,11 @@ jobs:
 
       - name: test build
         working-directory: apps/desktop/src-tauri
-        run: cargo test --locked --no-run
+        run: cargo test --locked --features query-program --no-run
 
       - name: every rust test
         working-directory: apps/desktop/src-tauri
-        run: cargo test --locked --no-fail-fast
+        run: cargo test --locked --features query-program --no-fail-fast
 
   page:
     name: windows page tests
@@ -91,7 +91,7 @@ jobs:
         run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: core rules, roles and slugs
-        run: pnpm --filter @goodboy/core exec vitest run --project unit src/permissions src/auto src/slug
+        run: pnpm --filter @goodboy/core exec vitest run --project unit src/permissions src/auto src/query-call src/slug
 
       - name: page paths, platform and permissions
         if: ${{ !cancelled() }}

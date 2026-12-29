@@ -88,6 +88,7 @@ describe('texts that name the call on a Mac and on Linux', () => {
       mounts: [MOUNT],
       activeMountId: MOUNT.mountId,
       isBridgeServing: true,
+      isWindows: false,
       isSessionDirScope: false,
       canWrite: true,
     } as const;
@@ -111,22 +112,15 @@ describe('texts that name the call on a Mac and on Linux', () => {
   });
 
   it('keeps every character of the connections block', async () => {
-    const providers = [
-      'linear',
-      'sentry',
-      'github',
-      'gitlab',
-      'jira',
-      'bitbucket',
-      'slack',
-    ] as const;
+    const listed = ['linear', 'sentry', 'github', 'gitlab', 'jira', 'bitbucket', 'slack'] as const;
+    const connected = { providers: listed, isBridgeServing: true, isWindows: false } as const;
 
     await expectKept({
       name: 'integrations',
       blocks: [
-        buildIntegrationsGuard({ providers, isBridgeServing: true }),
-        buildIntegrationsGuard({ providers, isBridgeServing: true, isAutoChild: true }),
-        buildIntegrationsGuard({ providers: ['linear'], isBridgeServing: true }),
+        buildIntegrationsGuard(connected),
+        buildIntegrationsGuard({ ...connected, isAutoChild: true }),
+        buildIntegrationsGuard({ ...connected, providers: ['linear'] }),
       ],
     });
   });
@@ -137,11 +131,13 @@ describe('texts that name the call on a Mac and on Linux', () => {
       open: [{ tabId: 'tab-1', host: 'acme.test' }],
       isBridgeServing: true,
       canWork: true,
+      isWindows: false,
     } as const;
     const rebase = {
       baseBranch: 'main',
       mountId: brandId<MountId>({ value: 'mount-1' }),
       worktreePath: MOUNT.worktreePath,
+      isWindows: false,
     };
 
     await expectKept({

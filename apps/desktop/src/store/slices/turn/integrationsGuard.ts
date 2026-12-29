@@ -1,3 +1,4 @@
+import { queryCallOf, queryProgramOf } from '@goodboy/core/query-call';
 import type { IntegrationBindingProvider } from '@goodboy/types';
 
 export const QUERY_BRIDGE_VERBS: Readonly<
@@ -96,15 +97,39 @@ const CHILD_REFUSED_VERBS: ReadonlySet<string> = new Set([
   'pr-decline',
 ]);
 
+type SystemParams = {
+  readonly isWindows: boolean;
+};
+
+const reachLineOf = ({ isWindows }: SystemParams): string => {
+  const how = isWindows
+    ? `with \`${queryCallOf({ isWindows })}\``
+    : `by running the Goodboy binary at ${queryProgramOf({ isWindows }).bare} with its \`query\` subcommand`;
+  return `This workspace has live connections you can query ${how}. Goodboy runs the call for you, so there is nothing to authenticate and no MCP server to reach.`;
+};
+
+const callLineOf = ({ isWindows }: SystemParams): string => {
+  const call = queryCallOf({ isWindows });
+  const how = `Call it as \`${call} <provider> <verb> [arguments]\`, for example \`${call} linear issue ENG-123\`.`;
+  return isWindows
+    ? `${how} It is on your PATH and reads the same in every shell.`
+    : `${how} Keep the quotes around it: the path can contain spaces.`;
+};
+
+const LONG_TEXT_LINE =
+  'A shell can cut a long command. Put a long text in a UTF-8 file and pass `--body-file <path>`, or `--body-file -` to send it through stdin. The answer says how many characters came in and how the text ends: check both.';
+
 type GuardParams = {
   readonly providers: ReadonlyArray<IntegrationBindingProvider>;
   readonly isBridgeServing: boolean;
+  readonly isWindows: boolean;
   readonly isAutoChild?: boolean;
 };
 
 export const buildIntegrationsGuard = ({
   providers,
   isBridgeServing,
+  isWindows,
   isAutoChild = false,
 }: GuardParams): string => {
   if (!isBridgeServing) {
@@ -121,15 +146,16 @@ export const buildIntegrationsGuard = ({
   const listed = order.filter((provider) => known.includes(provider));
   return [
     '[integrations]',
-    'This workspace has live connections you can query by running the Goodboy binary at $GOODBOY_BIN with its `query` subcommand. Goodboy runs the call for you, so there is nothing to authenticate and no MCP server to reach.',
+    reachLineOf({ isWindows }),
     ...listed.map(
       (provider) =>
         `${provider}: ${QUERY_BRIDGE_VERBS[provider]
           .filter((verb) => !isAutoChild || !CHILD_REFUSED_VERBS.has(verb))
           .join(', ')}`,
     ),
-    'Call it as `"$GOODBOY_BIN" query <provider> <verb> [arguments]`, for example `"$GOODBOY_BIN" query linear issue ENG-123`. Keep the quotes around it: the path can contain spaces.',
-    'Run `"$GOODBOY_BIN" query <provider> --help` for the exact arguments of a verb. Output is plain text; add --json for the raw payload.',
+    callLineOf({ isWindows }),
+    `Run \`${queryCallOf({ isWindows })} <provider> --help\` for the exact arguments of a verb. Output is plain text; add --json for the raw payload.`,
+    ...(isWindows ? [LONG_TEXT_LINE] : []),
     ...(!isAutoChild && listed.some((provider) => MOUNT_SCOPED_PROVIDERS.includes(provider))
       ? [MOUNT_SCOPE_LINE]
       : []),

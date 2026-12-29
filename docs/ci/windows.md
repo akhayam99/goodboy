@@ -13,15 +13,19 @@
 Four jobs run side by side on `windows-latest`. The two for the app crate use the
 same features as the Linux job of `rust.yml` and a stub frontend page:
 
-- **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`.
-- **windows tests**: `cargo test --locked`, whole. There is no list of tests to
+- **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`, with
+  the `query-program` feature like the next one.
+- **windows tests**: `cargo test --locked`, whole. The feature builds
+  `goodboy.exe`, and the tests call it from Git Bash, both PowerShells and cmd,
+  in a folder with a space and an accent. There is no list of tests to
   run and no step that may fail. The runner ships Git for Windows, so the shells
   and the hooks of git are real ones.
 - **windows page tests**: the vitest folders that touch paths, permissions and
   the platform, in `packages/core` and in the desktop page.
 - **windows installer**: `tauri build --bundles nsis --no-sign`, the command a
   release uses. The unsigned installer is an artifact of the run for three days.
-  Then `scripts/windows-app.mjs` uses it like a person: installs it, starts the
+  Then `scripts/windows-app.mjs` uses it like a person: installs it, asks
+  `bin\goodboy.exe` for its name, version and help, starts the
   app, sees the setup in one window with no console, closes it, starts it again
   and uninstalls it, with the data of the person still there. It drives the app
   from outside, through the debugging port of the web view, so the app under test
@@ -72,7 +76,12 @@ title bar of the system and scroll bars that float. Every web view we open there
 asks for the same scroll bars, because two styles can't share one data folder. `useHttpsScheme` stays
 `false` for good: the other value changes the address of the page, and what a
 person saved in it is gone (`windows-window-config.test.ts`). It builds one NSIS
-installer that installs per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
+installer that installs per user (no admin prompt). `build.features` adds
+`goodboy.exe`, the program agents call, and `windows-installer-hooks.nsh` moves
+it into its own `bin` folder: a running copy is renamed first, because Windows
+won't replace it, and the uninstaller removes the folder. The program lives in
+`agent-program/` and not in `src/bin`, because the bundler adds every file it
+finds there to the bundles of every system. The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 
 `scripts/release-latest-json.mjs` adds the Windows entry to an updater

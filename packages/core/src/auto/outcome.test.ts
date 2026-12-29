@@ -132,6 +132,7 @@ describe('the reading order text in prompts', () => {
       inputs: [],
       revise: null,
       mountLabel: null,
+      isWindows: false,
     });
     expect(text).toContain('<<outcome>>');
     expect(text).toContain(`at most ${OUTCOME_MAX_CHARS} characters`);
