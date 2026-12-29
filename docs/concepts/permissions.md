@@ -40,8 +40,12 @@ for Bash is never an allow for PowerShell. A deny holds in both.
   The lines after a here-document's first are not read.
 - A path is resolved before it is compared (`rulePathOf`), so `/work/a/../b` is
   `/work/b`. A Windows path is written `//c/work/...`, as the CLI compares it, and
-  a rule finds it in any spelling and case. A name that is no plain place of this
-  computer (a share, a relative path, a stream) matches no rule.
+  a rule finds it in any spelling and case. `/c/Work` is read without its case only
+  in a call from Windows (`isWindows` of the engine): elsewhere it is a folder.
+- A name that is no plain place of this computer (a share, a relative path, a
+  stream, a part that ends in a dot) matches no allow with a path. While its tool
+  has a deny on a path, the call is recorded as denied (`holdsUnplacedPath`),
+  whatever the other rules say.
 
 ## Answering an ask
 

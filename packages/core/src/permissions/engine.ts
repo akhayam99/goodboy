@@ -7,11 +7,13 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { holdsCommand } from './holdsCommand';
+import { holdsUnplacedPath } from './holdsUnplacedPath';
 import { compiledToolMatcher, formatToolPattern } from './matcher';
 import { SCOPE_RANK, isApplicable } from './shared';
 
 export type PermissionEngineDeps = {
   readonly defaultDecision?: 'allow' | 'deny';
+  readonly isWindows?: boolean;
 };
 
 type DecideParams = {
@@ -27,12 +29,13 @@ type RuleParams = {
 type MatchParams = RuleParams & {
   readonly toolName: string;
   readonly input: unknown;
+  readonly isWindows: boolean;
 };
 
-const isMatch = ({ rule, toolName, input }: MatchParams): boolean => {
+const isMatch = ({ rule, toolName, input, isWindows }: MatchParams): boolean => {
   const { pattern, decision } = rule;
   return (
-    compiledToolMatcher({ pattern }).matches({ toolName, input }) ||
+    compiledToolMatcher({ pattern }).matches({ toolName, input, isWindows }) ||
     (decision !== 'allow' && holdsCommand({ pattern, toolName, input }))
   );
 };
@@ -60,16 +63,25 @@ const compareRules = (a: PermissionRule, b: PermissionRule): number => {
 
 export class PermissionEngine {
   private readonly defaultDecision: 'allow' | 'deny';
+  private readonly isWindows: boolean;
 
   constructor(deps?: PermissionEngineDeps) {
     this.defaultDecision = deps?.defaultDecision ?? 'deny';
+    this.isWindows = deps?.isWindows ?? false;
   }
 
   decide({ request, rules, context }: DecideParams): PermissionDecision {
     const { toolName, input } = request;
-    const matched = rules.filter(
-      (rule) => isApplicable(rule, context) && isMatch({ rule, toolName, input }),
+    const { isWindows } = this;
+    const applicable = rules.filter((rule) => isApplicable(rule, context));
+    const unplaced = applicable.filter(
+      ({ decision, pattern }) =>
+        decision !== 'allow' && holdsUnplacedPath({ pattern, toolName, input }),
     );
+    const matched =
+      unplaced.length > 0
+        ? unplaced
+        : applicable.filter((rule) => isMatch({ rule, toolName, input, isWindows }));
     const winner = [...matched].sort(compareRules)[0];
     if (winner === undefined) {
       return {

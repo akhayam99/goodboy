@@ -1,9 +1,11 @@
+import { openedNameOf } from './openedNameOf';
+
 type Params = {
   readonly path: string;
 };
 
-type SegmentParams = {
-  readonly segment: string;
+type RestParams = {
+  readonly rest: string;
 };
 
 type PlaceParams = {
@@ -17,8 +19,11 @@ const POSIX_DRIVE = /^\/[a-z](?:\/|$)/i;
 
 const STEPS: ReadonlySet<string> = new Set(['', '.', '..']);
 
-const isPlainOnWindows = ({ segment }: SegmentParams): boolean =>
-  STEPS.has(segment) || !(segment.includes(':') || segment.endsWith('.') || segment.endsWith(' '));
+const isPlainOnWindows = ({ rest }: RestParams): boolean =>
+  !rest.includes('\\') &&
+  rest
+    .split('/')
+    .every((segment) => STEPS.has(segment) || openedNameOf({ name: segment }) === segment);
 
 const resolvedPathOf = ({ root, rest }: PlaceParams): string => {
   const segments = rest.split('/');
@@ -38,16 +43,16 @@ const resolvedPathOf = ({ root, rest }: PlaceParams): string => {
 
 export const rulePathOf = ({ path }: Params): string | null => {
   if (path.startsWith('/')) {
-    const isShare = path.charAt(1) === '/';
-    const isMixed = POSIX_DRIVE.test(path) && path.includes('\\');
-    return isShare || isMixed ? null : resolvedPathOf({ root: '/', rest: path.slice(1) });
+    const rest = path.slice(1);
+    const isPlain = !POSIX_DRIVE.test(path) || isPlainOnWindows({ rest });
+    return isPlain && !rest.startsWith('/') ? resolvedPathOf({ root: '/', rest }) : null;
   }
   const plain = path.startsWith(VERBATIM) ? path.slice(VERBATIM.length) : path;
   if (!DRIVE_ROOT.test(plain)) {
     return null;
   }
   const rest = plain.slice(3).replaceAll('\\', '/');
-  return rest.split('/').every((segment) => isPlainOnWindows({ segment }))
+  return isPlainOnWindows({ rest })
     ? resolvedPathOf({ root: `/${plain.charAt(0).toLowerCase()}/`, rest })
     : null;
 };

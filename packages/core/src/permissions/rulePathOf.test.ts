@@ -9,6 +9,7 @@ describe('rulePathOf', () => {
     ['/work/a/..', '/work/'],
     ['/../..', '/'],
     ['/work/a\\b', '/work/a\\b'],
+    ['/work/notes./a:b ', '/work/notes./a:b '],
     ['C:\\work\\ledger-core\\src', '/c/work/ledger-core/src'],
     ['c:/work/ledger-core/src', '/c/work/ledger-core/src'],
     ['C:\\work\\a\\..\\b', '/c/work/b'],
@@ -33,6 +34,9 @@ describe('rulePathOf', () => {
     ['C:\\work\\secret.\\a.md'],
     ['C:\\work\\secret \\a.md'],
     ['/c/work\\..\\secret'],
+    ['/c/work/secret./a.md'],
+    ['/c/work/secret /a.md'],
+    ['/c/work/notes.md:stream'],
   ])('answers nothing for %j, which names no plain place of this computer', (path) => {
     expect(rulePathOf({ path })).toBeNull();
   });

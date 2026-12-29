@@ -193,10 +193,12 @@ describe('one place on the disk, in every spelling', () => {
   ])('%s: %s', (toolName, pattern) => {
     const { matches } = parseToolPattern({ pattern });
     for (const file_path of SPELLINGS) {
-      expect(matches({ toolName, input: { file_path } }), file_path).toBe(true);
+      const ask = { toolName, input: { file_path }, isWindows: true };
+      expect(matches(ask), file_path).toBe(true);
     }
     for (const file_path of OUTSIDE) {
-      expect(matches({ toolName, input: { file_path } }), file_path).toBe(false);
+      const ask = { toolName, input: { file_path }, isWindows: true };
+      expect(matches(ask), file_path).toBe(false);
     }
   });
 

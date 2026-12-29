@@ -1,5 +1,6 @@
 import type { PermissionRulePattern } from '@goodboy/types';
 import { askedCommandOf } from './askedCommandOf';
+import { askedPathOf } from './askedPathOf';
 import { commandToolOf } from './commandToolOf';
 import { editFieldOf } from './editFieldOf';
 import { rulePathOf } from './rulePathOf';
@@ -7,6 +8,7 @@ import { rulePathOf } from './rulePathOf';
 type MatchParams = {
   readonly toolName: string;
   readonly input: unknown;
+  readonly isWindows?: boolean;
 };
 
 export type ToolMatcher = {
@@ -95,19 +97,6 @@ const globTest = ({ tokens, text }: GlobTestParams): boolean => {
   return reach[text.length] === 1;
 };
 
-type FieldParams = {
-  readonly input: object;
-  readonly key: string;
-};
-
-const stringField = ({ input, key }: FieldParams): string | null => {
-  if (!(key in input)) {
-    return null;
-  }
-  const value: unknown = Reflect.get(input, key);
-  return typeof value === 'string' ? value : null;
-};
-
 const stringifyInput = ({ toolName, input }: MatchParams): string => {
   if (input === null || input === undefined) {
     return '';
@@ -118,25 +107,7 @@ const stringifyInput = ({ toolName, input }: MatchParams): string => {
   return askedCommandOf({ toolName, input }) ?? JSON.stringify(input);
 };
 
-const SEARCH_TOOLS: ReadonlySet<string> = new Set(['Grep', 'Glob']);
-
-const readTargetOf = ({ toolName, input }: MatchParams): string | null => {
-  if (input === null || typeof input !== 'object') {
-    return null;
-  }
-  if (toolName === 'Read') {
-    return stringField({ input, key: 'file_path' });
-  }
-  return SEARCH_TOOLS.has(toolName) ? stringField({ input, key: 'path' }) : null;
-};
-
-const editTargetOf = ({ toolName, input }: MatchParams): string | null => {
-  const field = editFieldOf({ toolName });
-  if (field === null || input === null || typeof input !== 'object') {
-    return null;
-  }
-  return stringField({ input, key: field });
-};
+const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
 
 type PathGlob = {
   readonly exact: ReadonlyArray<GlobToken>;
@@ -159,7 +130,15 @@ const pathGlobTest = ({ pathGlob, text, isFolded }: PathGlobTestParams): boolean
     ? globTest({ tokens: pathGlob.folded, text: text.toLowerCase() })
     : globTest({ tokens: pathGlob.exact, text });
 
-const DRIVE_PATH = /^\/[a-z](?:\/|$)/i;
+const SLASHED_DRIVE = /^\/[a-z](?:\/|$)/i;
+
+type CaseParams = {
+  readonly path: string;
+  readonly isWindows: boolean;
+};
+
+const isCaseIgnored = ({ path, isWindows }: CaseParams): boolean =>
+  !path.startsWith('/') || (isWindows && SLASHED_DRIVE.test(path));
 
 const placeInRuleOf = ({ glob }: GlobParams): string | null =>
   rulePathOf({ path: glob.startsWith('//') ? glob.slice(1) : glob });
@@ -169,13 +148,13 @@ const readMatcherOf = ({ glob }: GlobParams): ToolMatcher => {
   const place = isOfTheProject ? null : placeInRuleOf({ glob });
   const pathGlob = pathGlobOf({ glob: place === null ? glob : `/${place}` });
   return {
-    matches: ({ toolName, input }) => {
-      const path = readTargetOf({ toolName, input });
+    matches: ({ toolName, input, isWindows = false }) => {
+      const path = READ_TOOLS.has(toolName) ? askedPathOf({ toolName, input }) : null;
       const rulePath = path === null ? null : rulePathOf({ path });
-      if (rulePath === null) {
+      if (path === null || rulePath === null) {
         return false;
       }
-      const isFolded = DRIVE_PATH.test(rulePath);
+      const isFolded = isCaseIgnored({ path, isWindows });
       const text = `/${rulePath}`;
       return (
         pathGlobTest({ pathGlob, text, isFolded }) ||
@@ -192,17 +171,20 @@ type EditMatcherParams = GlobParams & {
 const editMatcherOf = ({ tool, glob }: EditMatcherParams): ToolMatcher => {
   const pathGlob = pathGlobOf({ glob: placeInRuleOf({ glob }) ?? glob });
   return {
-    matches: ({ toolName, input }) => {
+    matches: ({ toolName, input, isWindows = false }) => {
       if (toolName !== tool) {
         return false;
       }
-      const path = editTargetOf({ toolName, input });
-      const text = path ?? stringifyInput({ toolName, input });
+      const path = askedPathOf({ toolName, input });
       const rulePath = path === null ? null : rulePathOf({ path });
+      if (path === null || rulePath === null) {
+        const text = path ?? stringifyInput({ toolName, input });
+        return pathGlobTest({ pathGlob, text, isFolded: false });
+      }
       return pathGlobTest({
         pathGlob,
-        text: rulePath ?? text,
-        isFolded: rulePath !== null && DRIVE_PATH.test(rulePath),
+        text: rulePath,
+        isFolded: isCaseIgnored({ path, isWindows }),
       });
     },
   };
