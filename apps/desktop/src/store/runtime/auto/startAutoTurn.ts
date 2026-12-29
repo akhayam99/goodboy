@@ -69,6 +69,7 @@ export const makeStartAutoTurn =
           assistantText: ended.assistantText,
           exit: ended.exit,
           costUsd: ended.costUsd,
+          ...(ended.atLeastUsd !== null && { atLeastUsd: ended.atLeastUsd }),
         });
       },
     });

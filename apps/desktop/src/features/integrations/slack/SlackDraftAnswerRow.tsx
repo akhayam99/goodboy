@@ -13,24 +13,24 @@ type Props = {
 
 export const SlackDraftAnswerRow = ({ draft, body, onEdit = null }: Props) => {
   const answer = useSlackDraftAnswer({ draft });
-  const { press, isTaken, isRightMissing, note } = answer;
+  const { press, isTaken, missingRightTitle, note } = answer;
   const isUnsure = isSlackDraftUnsure({ draft });
   const isReaction = draft.verb === 'reaction-add';
   const isBusy = press !== null;
 
   return (
     <div className="flex min-w-0 flex-col gap-tight">
-      {isRightMissing ? (
+      {missingRightTitle === null ? null : (
         <AccessNotice
           workspaceId={draft.workspaceId}
           tool="slack"
           need="write"
-          title={`Slack asks for one more right: ${isReaction ? 'reactions:write' : 'chat:write'}`}
-          body="This token can only read, so nothing was sent."
+          title={missingRightTitle}
+          body="This token can't do that yet, so nothing was sent just now."
           openLabel={isReaction ? 'Let it react' : 'Let it reply'}
           onDone={answer.closeRight}
         />
-      ) : null}
+      )}
       {note === null ? null : (
         <p role="status" className="text-meta text-muted-foreground">
           {note}

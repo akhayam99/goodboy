@@ -158,9 +158,32 @@ describe('the card of a reply', () => {
     press('Send');
 
     await screen.findByText('Slack asks for one more right: chat:write');
-    screen.getByText('This token can only read, so nothing was sent.');
+    screen.getByText("This token can't do that yet, so nothing was sent just now.");
     fireEvent.click(screen.getByRole('button', { name: 'Let it reply' }));
     screen.getByRole('region', { name: 'Connect Slack' });
+  });
+
+  it.each([
+    {
+      message: 'authentication failed: missing_scope: channels:history',
+      title: 'Slack asks for one more right: channels:history',
+    },
+    {
+      message: 'authentication failed: missing_scope: channels:history,groups:history',
+      title: 'Slack asks for more rights: channels:history, groups:history',
+    },
+    { message: 'authentication failed: missing_scope', title: 'Slack asks for one more right' },
+  ])('says "$title" when the thread cannot be read', async ({ message, title }) => {
+    await seedSlackDraft({ useAppStore });
+    fake.slack.canRead = false;
+    fake.slack.readRefusal = { kind: 'auth', message };
+    render(<Transcript />);
+
+    press('Send');
+
+    await screen.findByText(title);
+    screen.getByRole('button', { name: 'Let it reply' });
+    expect(fake.slack.posts).toEqual([]);
   });
 
   it('says it may have been sent, and offers to look, to send again or to discard', async () => {

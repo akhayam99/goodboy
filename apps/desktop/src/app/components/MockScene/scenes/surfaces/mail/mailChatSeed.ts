@@ -5,6 +5,7 @@ type TurnParams = Pick<MailChatTurn, 'id' | 'question'> & Partial<MailChatTurn>;
 
 const turnOf = ({ id, question, ...rest }: TurnParams): MailChatTurn => ({
   id,
+  accountIds: [],
   question,
   status: 'done',
   answer: null,

@@ -25,6 +25,7 @@ export const askAboutMail = async ({
   );
   const turn: MailChatTurn = {
     id: crypto.randomUUID(),
+    accountIds: [...new Set(mails.map(({ accountId }) => accountId))],
     question: asked,
     status: 'running',
     runId: null,

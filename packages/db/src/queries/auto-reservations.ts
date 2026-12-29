@@ -248,28 +248,49 @@ type ReconcileReservationStatementParams = {
   readonly ownerKind: AutoReservationOwnerKind;
   readonly ownerId: string;
   readonly costUsd: number | null;
+  readonly atLeastUsd?: number | null;
   readonly nowMs: number;
   readonly abortCode: string;
 };
+
+const TURN_IS_ABOVE_HOLD_SQL = `(owner_kind = 'auto_turn' AND state = 'reconciled'
+  AND actual_usd > reserved_usd)`;
 
 export const reconcileAutoReservationStatement = ({
   treeId,
   ownerKind,
   ownerId,
   costUsd,
+  atLeastUsd = null,
   nowMs,
   abortCode,
 }: ReconcileReservationStatementParams): GuardedStatement => ({
   sql: `UPDATE auto_reservations
     SET state = 'reconciled',
-        actual_usd = CASE WHEN ? IS NOT NULL THEN ?
+        actual_usd = CASE
+          WHEN ? IS NOT NULL AND ${TURN_IS_ABOVE_HOLD_SQL} THEN MAX(?, actual_usd)
+          WHEN ? IS NOT NULL THEN ?
           WHEN owner_kind = 'attempt' THEN ${ATTEMPT_MEASURED_USD_SQL}
-          ELSE reserved_usd END,
+          ELSE MAX(COALESCE(actual_usd, reserved_usd), COALESCE(?, 0)) END,
         cost_known = CASE WHEN ? IS NULL THEN 0 ELSE 1 END,
         updated_at = ?
     WHERE tree_id = ? AND owner_kind = ? AND owner_id = ?
-      AND (state = 'reserved' OR (state = 'reconciled' AND cost_known = 0 AND ? IS NOT NULL))`,
-  params: [costUsd, costUsd, costUsd, nowMs, treeId, ownerKind, ownerId, costUsd],
+      AND (state = 'reserved' OR (state = 'reconciled' AND cost_known = 0
+        AND (? IS NOT NULL OR (owner_kind = 'auto_turn' AND ? > actual_usd))))`,
+  params: [
+    costUsd,
+    costUsd,
+    costUsd,
+    costUsd,
+    atLeastUsd,
+    costUsd,
+    nowMs,
+    treeId,
+    ownerKind,
+    ownerId,
+    costUsd,
+    atLeastUsd,
+  ],
   abortWhen: 'noChanges',
   abortCode,
 });

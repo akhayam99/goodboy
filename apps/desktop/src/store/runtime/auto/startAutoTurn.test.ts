@@ -10,6 +10,7 @@ type Script = Readonly<{
   send: (input: SendTurnInput) => Promise<SendTurnResult>;
   lookups: ReadonlyArray<DeliveryRun | null>;
   loadPicks?: StartAutoTurnDeps['loadAgentPicks'];
+  readCost?: StartAutoTurnDeps['readRunCostUsd'];
 }>;
 
 type Harness = Readonly<{
@@ -21,7 +22,12 @@ type Harness = Readonly<{
 
 const START_DEADLINE_MS = 20_000;
 
-const harness = ({ send, lookups, loadPicks = async () => undefined }: Script): Harness => {
+const harness = ({
+  send,
+  lookups,
+  loadPicks = async () => undefined,
+  readCost = async () => 0.25,
+}: Script): Harness => {
   const inputs: Array<SendTurnInput> = [];
   const ended: Array<AutoTurnEnded> = [];
   let poll = 0;
@@ -38,7 +44,7 @@ const harness = ({ send, lookups, loadPicks = async () => undefined }: Script): 
       poll += 1;
       return found;
     },
-    readRunCostUsd: async () => 0.25,
+    readRunCostUsd: readCost,
     sleep: async ({ ms }) => {
       clock.ms += ms;
     },
@@ -173,6 +179,30 @@ describe('starting the turn of Auto through the store', () => {
       costUsd: 0.25,
       deliveryId: 'outbox-1',
     });
+  });
+
+  it('reports what its first run cost when the run it went on with has no cost', async () => {
+    const state = harness({
+      lookups: [{ runId: 'run-planned', isLive: true }],
+      readCost: async ({ runId }) => (runId === 'run-planned' ? 1.4 : null),
+      send: async (input) => {
+        input.onSettled?.({
+          runId: brandId<ProviderRunId>({ value: 'run-next' }),
+          earlierRunIds: [brandId<ProviderRunId>({ value: 'run-planned' })],
+          assistantText: '',
+          hasFailed: true,
+          wasCancelled: false,
+          filesTouched: [],
+        });
+        return NOT_BLOCKED;
+      },
+    });
+
+    await state.start(state.params);
+
+    await vi.waitFor(() =>
+      expect(state.ended).toMatchObject([{ exit: 'error', costUsd: null, atLeastUsd: 1.4 }]),
+    );
   });
 
   it('reports a cancelled turn and a failed one with their exit', async () => {

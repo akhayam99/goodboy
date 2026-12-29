@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import { describe, expect, it } from 'vitest';
 import { userTextOfRows } from './userTextOfRows';
 
@@ -8,6 +9,15 @@ describe('userTextOfRows', () => {
     expect(userTextOfRows({ rows: [user('Fix ledger-core'), user(' and notify-relay ')] })).toBe(
       'Fix ledger-core\n\nand notify-relay',
     );
+  });
+
+  it('keeps the words around the text of a task and nothing of the task', () => {
+    const task = untrustedBlock({ source: 'the task ACME-12', text: 'Totals are wrong' });
+
+    expect(userTextOfRows({ rows: [user(`Fix the rounding error\n\n${task}`)] })).toBe(
+      'Fix the rounding error',
+    );
+    expect(userTextOfRows({ rows: [user(task)] })).toBe('');
   });
 
   it('ignores rows the user did not write', () => {

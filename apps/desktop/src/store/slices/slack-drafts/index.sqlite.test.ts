@@ -7,6 +7,7 @@ import {
   resetStoryStore,
   STORE_IMPORT_TIMEOUT_MS,
   storySqlite,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
 import { createFakeSlack, SLACK_CHANNEL, SLACK_ROOT_TS } from './testing/fakeSlack';
@@ -270,6 +271,39 @@ describe('Goodboy quit between the mark and the post', () => {
     await checked;
 
     expect(seeded.current()).toMatchObject({ id: DRAFT_ID, status: 'sent' });
+    expect(fake.slack.posts).toEqual([]);
+  });
+
+  it('looks at one draft once when two checks meet, and at one marked meanwhile too', async () => {
+    const seeded = await quitAfterTheMark();
+    stubStoryInvoke({
+      ...fake.handlers,
+      slack_has_reply: async (args: Parameters<typeof fake.handlers.slack_has_reply>[0]) => {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 5_000);
+        });
+        return fake.handlers.slack_has_reply(args);
+      },
+    });
+    vi.setSystemTime(QUIT_AT.getTime() + 10_000);
+    const checks = [store().checkSentSlackDrafts(), store().checkSentSlackDrafts()];
+    await vi.advanceTimersByTimeAsync(20_000);
+    await storySqlite().execute(
+      `INSERT INTO integration_drafts
+         (id, workspace_id, session_id, provider, verb, target_json, body, status,
+          created_at, updated_at, decided_at)
+       SELECT 'draft-2', workspace_id, session_id, provider, verb, target_json, body, status,
+          created_at + 1, ?, decided_at
+         FROM integration_drafts WHERE id = ?`,
+      [Date.now(), DRAFT_ID],
+    );
+    checks.push(store().checkSentSlackDrafts());
+
+    await vi.advanceTimersByTimeAsync(140_000);
+    await Promise.all(checks);
+
+    expect(seeded.shown().map(({ id }) => id)).toEqual([DRAFT_ID, 'draft-2']);
+    expect(fake.slack.looks).toBe(2);
     expect(fake.slack.posts).toEqual([]);
   });
 
