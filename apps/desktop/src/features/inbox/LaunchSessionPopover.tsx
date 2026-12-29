@@ -53,9 +53,11 @@ export const LaunchSessionPopover = ({
       role="dialog"
       ariaLabel={startASessionLabel}
       className="p-2"
+      anchorClassName="min-w-0 max-w-full"
       trigger={
         <Button
           size="sm"
+          className="min-w-0 max-w-full"
           variant={look === 'dock' ? 'secondary' : 'primary'}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
@@ -64,8 +66,8 @@ export const LaunchSessionPopover = ({
             setFocusRequest((current) => current + 1);
           }}
         >
-          <Rocket size={ICON_SIZE.row} aria-hidden />
-          {label}
+          <Rocket size={ICON_SIZE.row} aria-hidden className="shrink-0 @max-[320px]:hidden" />
+          <span className="min-w-0 truncate">{label}</span>
           {look === 'dock' ? null : (
             <Kbd look="inline" isOnTone aria-hidden>
               {shortcutGlyphs('list.open')}

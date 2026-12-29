@@ -29,32 +29,38 @@ export const TeamChannelRow = memo(({ row, words, now, isCursor, onOpen }: Props
         label={`Open ${face.name}: ${line}`}
         isSelected={isCursor}
         onOpen={() => onOpen({ row, group: `channel:${row.channelId}` })}
-        className="flex h-9 min-w-0 items-center gap-tight px-default"
+        className="flex h-9 min-w-0 items-center gap-tight px-default @max-[560px]:h-14"
       >
         {row.isNew ? (
           <span className="absolute inset-y-0 left-1 flex items-center">
             <StatusDot tone="unread" size="sm" ariaLabel="New" />
           </span>
         ) : null}
-        <TeamAvatar face={face} size="md" />
-        <span className="w-32 shrink-0 truncate text-ui text-foreground @max-[560px]:hidden">
-          {face.name}
+        <span className="flex shrink-0 @max-[320px]:hidden">
+          <TeamAvatar face={face} size="md" />
         </span>
-        {call === null ? null : <Chip tone="neutral" label={call.name} />}
-        <span
-          className={cn(
-            'min-w-0 flex-1 truncate text-ui',
-            row.isNew ? 'text-foreground' : 'text-muted-foreground',
-          )}
-        >
-          {call === null ? line : call.rest}
+        <span className="flex min-w-0 flex-1 items-center gap-tight @max-[560px]:flex-col @max-[560px]:items-stretch @max-[560px]:gap-0">
+          <span className="w-32 shrink-0 truncate text-ui text-foreground @max-[560px]:w-full">
+            {face.name}
+          </span>
+          <span className="flex min-w-0 flex-1 items-center gap-tight overflow-hidden @max-[560px]:flex-none">
+            {call === null ? null : <Chip tone="neutral" label={call.name} />}
+            <span
+              className={cn(
+                'min-w-0 flex-1 truncate text-ui',
+                row.isNew ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {call === null ? line : call.rest}
+            </span>
+          </span>
         </span>
         <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[560px]:hidden">
           {row.repliesCount === 0
             ? ''
             : countNoun({ count: row.repliesCount, one: 'reply', many: 'replies' })}
         </span>
-        <span className="w-8 shrink-0 text-right text-meta tabular-nums text-faint-foreground">
+        <span className="w-8 shrink-0 text-right text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
           {formatSpan({ from: Number(row.lastTs) * 1000, to: now })}
         </span>
       </InteractiveRow>

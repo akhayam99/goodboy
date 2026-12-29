@@ -55,7 +55,9 @@ export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onO
             <StatusDot tone="unread" size="sm" ariaLabel="New" />
           </span>
         ) : null}
-        <TeamAvatar face={face} size="2xl" />
+        <span className="flex shrink-0 @max-[320px]:hidden">
+          <TeamAvatar face={face} size="2xl" />
+        </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-tight overflow-hidden">
             <span
@@ -69,18 +71,20 @@ export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onO
             <span className="min-w-0 shrink-[2] truncate text-ui text-muted-foreground @max-[560px]:hidden">
               {channel}
             </span>
-            {why === null ? null : <Chip tone="info" label={why} />}
-            {until === null ? null : (
-              <Chip
-                tone="warning"
-                label={until}
-                icon={<Clock size={ICON_SIZE.mark} aria-hidden />}
-              />
-            )}
+            <span className="flex shrink-0 items-center gap-tight @max-[320px]:hidden">
+              {why === null ? null : <Chip tone="info" label={why} />}
+              {until === null ? null : (
+                <Chip
+                  tone="warning"
+                  label={until}
+                  icon={<Clock size={ICON_SIZE.mark} aria-hidden />}
+                />
+              )}
+            </span>
           </span>
           <span className="truncate text-ui text-muted-foreground">{line}</span>
         </span>
-        <span className="flex shrink-0 items-center gap-default">
+        <span className="flex shrink-0 items-center gap-default @max-[320px]:hidden">
           <span className="w-8 text-right text-meta tabular-nums text-muted-foreground">
             {formatSpan({ from: Number(row.reasonTs ?? row.lastTs) * 1000, to: now })}
           </span>

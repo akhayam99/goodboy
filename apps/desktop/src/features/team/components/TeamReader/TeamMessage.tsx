@@ -58,12 +58,14 @@ export const TeamMessage = memo(
         role="article"
         aria-label={`Message from ${face.name}`}
         data-team-message={message.ts}
-        className="grid min-w-0 grid-cols-[32px_minmax(0,1fr)_28px] items-start gap-x-tight"
+        className="grid min-w-0 grid-cols-[32px_minmax(0,1fr)_28px] items-start gap-x-tight @max-[320px]:grid-cols-[minmax(0,1fr)_28px]"
       >
-        {isJoined ? <span aria-hidden /> : <TeamAvatar face={face} size="xl" />}
+        <span aria-hidden={isJoined} className="flex @max-[320px]:hidden">
+          {isJoined ? null : <TeamAvatar face={face} size="xl" />}
+        </span>
         <div className="flex min-w-0 flex-col gap-1">
           {isJoined ? null : (
-            <div className="flex min-w-0 items-baseline gap-tight">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-tight">
               <span className="min-w-0 truncate text-heading text-foreground">{face.name}</span>
               {message.author === 'agent' ? (
                 <span className="shrink-0 text-meta text-muted-foreground">by an agent</span>

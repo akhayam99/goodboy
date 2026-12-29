@@ -72,7 +72,7 @@ export const TeamDock = ({
   return (
     <section
       aria-label="Next step"
-      className="flex w-full min-w-0 max-w-150 flex-col gap-tight rounded-lg border border-border-soft bg-elevated p-default"
+      className="flex w-full min-w-0 max-w-150 flex-col gap-tight rounded-lg border border-border-soft bg-elevated p-default @max-[320px]:p-tight"
     >
       {draft === null ? null : <SlackThreadDraft key={draft.id} draft={draft} />}
       {isWriting ? (
@@ -88,11 +88,11 @@ export const TeamDock = ({
           }}
         />
       ) : (
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-tight">
           {sessionIds.length > 0 ? (
             <LinkedSessionButtons sessionIds={sessionIds} onOpened={NOTHING} />
           ) : (
-            <>
+            <div className="flex min-w-0 flex-wrap items-center gap-tight">
               <LaunchSessionPopover
                 workspaceId={workspaceId}
                 spec={spec}
@@ -102,7 +102,7 @@ export const TeamDock = ({
                 look="dock"
               />
               <LinkToSessionPicker workspaceId={workspaceId} task={spec.externalTask} />
-            </>
+            </div>
           )}
           <Button ref={replyButtonRef} size="sm" onClick={() => setIsWriting(true)}>
             Reply
