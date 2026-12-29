@@ -125,7 +125,7 @@ new one can't skip it.
 - The text is the one that runs (`requestToReadOf`): the command for a shell, the
   whole input for any other tool. Nothing is trimmed. Above it stand the folder
   and the branch (`runSpotOf`). Under it one line says that a command runs
-  in the background or with a timeout (`bashNoteOf`), and one in the warning
+  in the background or with a timeout (`commandNoteOf`), and one in the warning
   colour that it runs outside the sandbox. A command call with a field nobody
   knows shows its whole input.
 - `drawnLinesOf` cuts the text into lines as drawn, so one line of 1,200

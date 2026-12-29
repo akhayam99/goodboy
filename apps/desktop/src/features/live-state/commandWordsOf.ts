@@ -4,6 +4,10 @@ type Params = {
   readonly text: string;
 };
 
+type CommandParams = Params & {
+  readonly isPowerShell?: boolean;
+};
+
 type StepsParams = Params & {
   readonly depth: number;
 };
@@ -12,8 +16,23 @@ type UnwrapParams = {
   readonly tokens: ReadonlyArray<string>;
 };
 
-const SETUP_PROGRAMS: ReadonlySet<string> = new Set(['cd', 'export', 'source', 'set', 'unset']);
-const SHELLS: ReadonlySet<string> = new Set(['sh', 'bash', 'zsh', 'fish', 'dash']);
+const SETUP_PROGRAMS: ReadonlySet<string> = new Set([
+  'cd',
+  'export',
+  'source',
+  'set',
+  'unset',
+  'set-location',
+]);
+const SHELLS: ReadonlySet<string> = new Set([
+  'sh',
+  'bash',
+  'zsh',
+  'fish',
+  'dash',
+  'powershell',
+  'pwsh',
+]);
 const SCRIPT_RUNNERS: ReadonlySet<string> = new Set([
   'pnpm',
   'npm',
@@ -42,6 +61,9 @@ const VALUE_OPTIONS: ReadonlySet<string> = new Set([
 const MAX_SCRIPT_WORDS = 2;
 const MAX_SHELL_DEPTH = 2;
 const SHORT_FLAGS = /^-[a-z]+$/;
+const POWERSHELLS: ReadonlySet<string> = new Set(['powershell', 'pwsh']);
+const POWERSHELL_FLAGS: ReadonlySet<string> = new Set(['-c', '-command']);
+const PROGRAM_SUFFIX = /\.(?:exe|cmd)$/i;
 const TOKEN = /[ \t\r]*(&&|\|\||[;|&\n]|(?:"(?:\\.|[^"\\])*"|'[^']*'|\\.|[^\s;&|"'\\])+)/y;
 const WORD_PART = /"((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)|([^"'\\]+)/g;
 const SEPARATOR = /^(?:&&|\|\||[;|&\n])$/;
@@ -49,7 +71,7 @@ const SCRIPT_WORD = /^\w[\w.:@+-]*$/;
 const UNESCAPE = /\\(.)/g;
 
 const programNameOf = ({ text }: Params): string => {
-  const name = baseNameOf({ path: text });
+  const name = baseNameOf({ path: text }).replace(PROGRAM_SUFFIX, '');
   return name === '' ? text : name;
 };
 
@@ -81,6 +103,9 @@ const commandStepsOf = ({ text }: Params): ReadonlyArray<ReadonlyArray<string>> 
     steps.at(-1)?.push(token);
   }
   return steps.map((step) => {
+    if (step[0]?.startsWith('$') === true && step[1] === '=') {
+      return [];
+    }
     const start = step.findIndex((token) => !token.includes('='));
     return start === -1 ? [] : step.slice(start);
   });
@@ -88,10 +113,15 @@ const commandStepsOf = ({ text }: Params): ReadonlyArray<ReadonlyArray<string>> 
 
 const shellPayloadOf = ({ tokens }: UnwrapParams): string | null => {
   const [program, ...rest] = tokens;
-  if (program === undefined || !SHELLS.has(programNameOf({ text: program }))) {
+  const shell = program === undefined ? '' : programNameOf({ text: program }).toLowerCase();
+  if (!SHELLS.has(shell)) {
     return null;
   }
-  const flag = rest.findIndex((token) => SHORT_FLAGS.test(token) && token.includes('c'));
+  const flag = rest.findIndex((token) =>
+    POWERSHELLS.has(shell)
+      ? POWERSHELL_FLAGS.has(token.toLowerCase())
+      : SHORT_FLAGS.test(token) && token.includes('c'),
+  );
   return flag === -1 ? null : (rest[flag + 1] ?? null);
 };
 
@@ -122,7 +152,7 @@ const scriptWordsOf = ({ tokens }: UnwrapParams): ReadonlyArray<string> => {
 const wordsOfSteps = ({ text, depth }: StepsParams): string | null => {
   const steps = commandStepsOf({ text });
   const tokens =
-    steps.find((step) => step.length > 0 && !SETUP_PROGRAMS.has(step[0] ?? '')) ??
+    steps.find((step) => step.length > 0 && !SETUP_PROGRAMS.has(step[0]?.toLowerCase() ?? '')) ??
     steps.find((step) => step.length > 0) ??
     [];
   const payload = shellPayloadOf({ tokens });
@@ -140,4 +170,5 @@ const wordsOfSteps = ({ text, depth }: StepsParams): string | null => {
   return [name, ...scriptWordsOf({ tokens: rest })].join(' ');
 };
 
-export const commandWordsOf = ({ text }: Params): string | null => wordsOfSteps({ text, depth: 0 });
+export const commandWordsOf = ({ text, isPowerShell = false }: CommandParams): string | null =>
+  wordsOfSteps({ text: isPowerShell ? text.replaceAll('\\', '/') : text, depth: 0 });

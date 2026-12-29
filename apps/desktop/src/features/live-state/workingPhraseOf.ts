@@ -1,3 +1,4 @@
+import { commandToolOf } from '@goodboy/core/permissions';
 import { NAMES } from '../../shared/utils/names';
 import { commandWordsOf } from './commandWordsOf';
 
@@ -40,8 +41,12 @@ export const workingPhraseOf = ({
   }
   const name = tool.name.toLowerCase();
   const where = project === null ? '' : ` in ${project}`;
-  if (SHELL_TOOLS.has(name)) {
-    const words = tool.command === null ? null : commandWordsOf({ text: tool.command });
+  const shell = commandToolOf({ toolName: tool.name })?.shell ?? null;
+  if (shell !== null || SHELL_TOOLS.has(name)) {
+    const words =
+      tool.command === null
+        ? null
+        : commandWordsOf({ text: tool.command, isPowerShell: shell === 'powershell' });
     return words === null ? `Running a command${where}` : `Running ${words}${where}`;
   }
   if (READ_TOOLS.has(name) && tool.path !== null) {

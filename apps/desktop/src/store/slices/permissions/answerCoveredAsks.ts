@@ -48,7 +48,10 @@ const isCoveredByRule = ({ ask, pattern, decision }: CoverParams): boolean => {
   if (toolClassOf({ toolName }) === 'shell' && CHAIN.test(childAskCallOf({ toolName, input }))) {
     return false;
   }
-  const own = prefixRuleFor({ toolName, input }).pattern;
+  const { pattern: own, isSavable } = prefixRuleFor({ toolName, input });
+  if (decision === 'allow' && !isSavable) {
+    return false;
+  }
   return own.tool === pattern.tool && own.argsMatcher === pattern.argsMatcher;
 };
 
