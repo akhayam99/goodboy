@@ -6,8 +6,7 @@ import {
   remapModelSelection,
   resolveStoredModelSelection,
 } from '@goodboy/core/providers';
-import { canCallGoodboy } from '@goodboy/core/query-call';
-import { Button, cn, Divider, FormActions, tintClasses } from '@goodboy/ui';
+import { Button, Divider, FormActions } from '@goodboy/ui';
 import type { CatalogModel, EffortLevel, ModelSelection, ProviderId } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
 import { useCliGate } from '../../../features/providers/hooks/useCliGate';
@@ -19,9 +18,9 @@ import { AxesSection } from './AxesSection';
 import { DefaultFooter } from './DefaultFooter';
 import { PickerKeysHead } from './PickerKeysHead';
 import type { ShortcutId } from '../../keyboard/registry';
-import { isWindows } from '../../platform/isWindows';
 import type { FocusRequest } from './FocusRequest';
 import { ProviderGrid } from './ProviderGrid';
+import { ProviderNotes } from './ProviderNotes';
 import { RecommendationRow, type RecommendationKind } from './RecommendationRow';
 import { NoConnectedProviders } from './NoConnectedProviders';
 import { ROUTING_PICKER_CONSTANTS } from './constants';
@@ -168,8 +167,6 @@ export const RoutingPickerBody = ({
   const hasMaxModeAdvisory = viewProvider === 'cursor' && maxModeModels.has(viewedModel.key);
   const viewedCliGate = useCliGate({ provider: viewProvider, modelId: viewedModel.key });
   const standing = useProviderStanding({ provider: viewProvider });
-  const standingNote = standing === null || standing.standing === 'not-connected' ? null : standing;
-  const canCall = canCallGoodboy({ provider: viewProvider, isWindows: isWindows() });
 
   useEffect(() => {
     if (!isInline) {
@@ -325,24 +322,12 @@ export const RoutingPickerBody = ({
           />
         )}
       </div>
-      {standingNote !== null ? (
-        <p
-          role="note"
-          className={cn(
-            'px-3 pb-1 text-meta',
-            standingNote.standing === 'at-limit'
-              ? tintClasses('warning').text
-              : 'text-muted-foreground',
-          )}
-        >
-          {PROVIDER_LABEL[viewProvider]} · {standingNote.text}
-        </p>
-      ) : null}
-      {isViewProviderConnected && !canCall ? (
-        <p role="note" className="px-3 pb-1 text-meta text-muted-foreground">
-          {PROVIDER_LABEL[viewProvider]} · Can&apos;t use your connected tools on Windows
-        </p>
-      ) : null}
+      <ProviderNotes
+        provider={viewProvider}
+        label={PROVIDER_LABEL[viewProvider]}
+        isConnected={isViewProviderConnected}
+        standing={standing}
+      />
       {separator}
       {connectProvider != null ? (
         <section aria-label="Connect provider" className="min-h-0">

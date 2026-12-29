@@ -1,4 +1,5 @@
 import type { ProviderId } from '@goodboy/types';
+import { providerFlags } from '../providers/providerFlags';
 
 type Params = {
   readonly provider: ProviderId;
@@ -6,4 +7,4 @@ type Params = {
 };
 
 export const canCallGoodboy = ({ provider, isWindows }: Params): boolean =>
-  !isWindows || provider !== 'codex';
+  !isWindows || providerFlags({ id: provider }).canCallGoodboyOnWindows;

@@ -22,6 +22,7 @@ export type ProviderFlags = {
   readonly hasBrandLogo: boolean;
   readonly warmTransport: WarmTransport | null;
   readonly canRunWithoutTools: boolean;
+  readonly canCallGoodboyOnWindows: boolean;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -43,6 +44,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: 'streamJson',
     canRunWithoutTools: true,
+    canCallGoodboyOnWindows: true,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -62,6 +64,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: null,
     canRunWithoutTools: false,
+    canCallGoodboyOnWindows: true,
   },
   codex: {
     binary: 'codex',
@@ -81,6 +84,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: null,
     canRunWithoutTools: false,
+    canCallGoodboyOnWindows: false,
   },
   gemini: {
     binary: 'agy',
@@ -100,6 +104,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: null,
     canRunWithoutTools: false,
+    canCallGoodboyOnWindows: true,
   },
   copilot: {
     binary: 'copilot',
@@ -119,6 +124,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: 'acp',
     canRunWithoutTools: true,
+    canCallGoodboyOnWindows: true,
   },
   opencode: {
     binary: 'opencode',
@@ -138,6 +144,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: 'acp',
     canRunWithoutTools: true,
+    canCallGoodboyOnWindows: true,
   },
   openrouter: {
     binary: 'opencode',
@@ -157,6 +164,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: 'acp',
     canRunWithoutTools: true,
+    canCallGoodboyOnWindows: true,
   },
   moonshot: {
     binary: 'opencode',
@@ -176,6 +184,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: true,
     warmTransport: 'acp',
     canRunWithoutTools: true,
+    canCallGoodboyOnWindows: true,
   },
   custom: {
     binary: 'opencode',
@@ -195,6 +204,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: false,
     warmTransport: null,
     canRunWithoutTools: true,
+    canCallGoodboyOnWindows: true,
   },
   acp: {
     binary: 'goodboy-acp',
@@ -214,6 +224,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     hasBrandLogo: false,
     warmTransport: null,
     canRunWithoutTools: false,
+    canCallGoodboyOnWindows: true,
   },
 };
 
