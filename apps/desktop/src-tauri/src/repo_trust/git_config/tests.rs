@@ -1,4 +1,5 @@
 use super::{settings_read_by, GitSetting};
+#[cfg(unix)]
 use crate::proc::git::Git;
 use crate::repo_trust::{add_entry_for_test, inspect, withhold_config_env, TrustEntry, TrustState};
 use std::fs;
