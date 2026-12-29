@@ -41,7 +41,7 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
     git_ok(&root, &["add", ".gitignore", "tracked.txt"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn add_worktree(root: &Path, name: &str) -> PathBuf {
@@ -56,7 +56,7 @@ fn add_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    std::fs::canonicalize(target).unwrap()
+    crate::util::native_path::canonicalize(target).unwrap()
 }
 
 #[test]
@@ -613,4 +613,49 @@ fn a_branch_a_tag_or_an_online_branch_that_holds_the_commits_lets_the_folder_go(
         );
         assert!(!target.exists());
     }
+}
+
+#[test]
+fn only_this_file_asks_git_to_remove_a_checkout() {
+    let elsewhere = crate::util::source_scan::production_hits(
+        &[r#""worktree", "remove""#, "worktree remove"],
+        &["worktree/remove.rs"],
+    );
+    assert!(
+        elsewhere.is_empty(),
+        "remove it with worktree::discard_checkout: {elsewhere:?}"
+    );
+}
+
+#[test]
+fn a_checkout_is_discarded_the_same_way_with_git_and_by_rename() {
+    for is_by_rename in [false, true] {
+        let root = init_repo("discard-checkout");
+        let target = add_worktree(&root, "fix-retry");
+        std::fs::write(target.join("draft.txt"), "mine").unwrap();
+
+        super::discard_checkout_with(&root, &target, is_by_rename, &mut |cwd, args| {
+            git(cwd, args)
+        })
+        .unwrap();
+
+        let left = std::fs::read_dir(target.parent().unwrap()).map_or(0, |found| found.count());
+        assert_eq!(left, 0);
+        let listed = git(&root, &["worktree", "list", "--porcelain"]).unwrap();
+        assert_eq!(listed.matches("worktree ").count(), 1, "{listed}");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[test]
+fn a_checkout_that_is_already_gone_is_forgotten() {
+    let root = init_repo("discard-gone");
+    let target = add_worktree(&root, "fix-retry");
+    std::fs::remove_dir_all(&target).unwrap();
+
+    super::discard_checkout_with(&root, &target, true, &mut |cwd, args| git(cwd, args)).unwrap();
+
+    let listed = git(&root, &["worktree", "list", "--porcelain"]).unwrap();
+    assert_eq!(listed.matches("worktree ").count(), 1, "{listed}");
+    std::fs::remove_dir_all(root).unwrap();
 }

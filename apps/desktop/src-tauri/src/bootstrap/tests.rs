@@ -24,7 +24,7 @@ fn temp_parent(name: &str) -> PathBuf {
             .as_nanos()
     ));
     std::fs::create_dir_all(&parent).unwrap();
-    std::fs::canonicalize(parent).unwrap()
+    crate::util::native_path::canonicalize(parent).unwrap()
 }
 
 fn git_ok(cwd: &Path, args: &[&str]) -> String {
