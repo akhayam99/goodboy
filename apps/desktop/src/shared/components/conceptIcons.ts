@@ -71,6 +71,7 @@ import {
   MessageSquareQuote,
   MessageSquareReply,
   MessageSquareText,
+  MessagesSquare,
   Milestone,
   Network,
   NotebookText,
@@ -112,6 +113,7 @@ import {
   SentryIcon,
   SlackIcon,
 } from '@goodboy/ui';
+import { isOffered } from '../platform/isOffered';
 
 export const CONCEPT_ICONS = {
   addComment: MessageSquarePlus,
@@ -133,7 +135,7 @@ export const CONCEPT_ICONS = {
   budget: Wallet,
   mail: Mail,
   calendar: Calendar,
-  voice: Microphone,
+  voice: isOffered({ thing: 'talking' }) ? Microphone : MessagesSquare,
   changelog: Milestone,
   chat: MessageCircle,
   commits: GitCommit,

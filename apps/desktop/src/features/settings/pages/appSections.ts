@@ -25,7 +25,7 @@ const EVERY_SECTION: ReadonlyArray<AppSectionEntry> = [
   {
     id: 'voice',
     label: isOffered({ thing: 'talking' }) ? 'Voice and meetings' : 'Meetings',
-    concept: 'voice',
+    concept: isOffered({ thing: 'talking' }) ? 'voice' : 'meetings',
     searchAliases: [
       ...(isOffered({ thing: 'talking' }) ? ['Voice', 'Speech', 'Microphone'] : []),
       'Meetings',

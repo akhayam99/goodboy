@@ -15,7 +15,12 @@ export const MeetingsBand = () => {
   }, [loadMeetings]);
 
   return (
-    <Band inset="content" label="Meetings" headingLevel={2}>
+    <Band
+      inset="content"
+      label={isOffered({ thing: 'talking' }) ? 'Meetings' : undefined}
+      ariaLabel={isOffered({ thing: 'talking' }) ? undefined : 'Meetings'}
+      headingLevel={2}
+    >
       <div className="flex flex-col">
         <CallPromptRow />
         {isOffered({ thing: 'transcripts' }) ? (
