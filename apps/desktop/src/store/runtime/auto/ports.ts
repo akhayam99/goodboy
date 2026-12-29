@@ -149,6 +149,7 @@ export type StartAutoTurnParams = Readonly<{
   text: string;
   resumeText?: string;
   titleText?: string;
+  ownText?: string;
   images?: ReadonlyArray<MessageAttachment>;
   permissionOnceAllows?: ReadonlyArray<string>;
   onEnded: (ended: AutoTurnEnded) => void;

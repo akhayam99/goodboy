@@ -437,6 +437,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
         sessionId,
         agentId: inserted.id,
         content: kickoff,
+        ...(args.ownWords !== undefined && { ownText: args.ownWords }),
         ...(args.mountId !== undefined && { mountId: args.mountId }),
         onStarted: () => {
           hasStarted = true;

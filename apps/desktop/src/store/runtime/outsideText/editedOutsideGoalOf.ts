@@ -1,4 +1,5 @@
 import { framedTextOf } from './framedTextOf';
+import { sentencesOf } from './sentencesOf';
 import type { OutsideGoal } from './types';
 
 type Params = {
@@ -18,10 +19,12 @@ export const editedOutsideGoalOf = ({
   if (outside === null && !hasLinkedTask) {
     return { own: framedTextOf({ text: next, texts }).own, texts };
   }
-  const notOwn = framedTextOf({
-    text: previous,
-    texts: [{ source: 'the person', text: outside?.own ?? '' }],
-  }).own;
+  const ownSentences = new Set(
+    sentencesOf({ text: outside?.own ?? '' }).map((sentence) => sentence.trim()),
+  );
+  const notOwn = sentencesOf({ text: previous })
+    .filter((sentence) => !ownSentences.has(sentence.trim()))
+    .join('\n');
   return {
     own: framedTextOf({
       text: next,

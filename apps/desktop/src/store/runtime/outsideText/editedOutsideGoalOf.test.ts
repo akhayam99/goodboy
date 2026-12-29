@@ -44,6 +44,19 @@ describe('editedOutsideGoalOf', () => {
     ).toBe('Fix the fees.\nKeep the API.');
   });
 
+  it('gives an ask an agent added to a sentence of the person to nobody', () => {
+    const previous = 'Fix the late fees and open a pull request when green';
+
+    expect(
+      editedOutsideGoalOf({
+        outside: { own: 'Fix the late fees', texts: TEXTS },
+        previous,
+        next: `${previous}\nKeep the API.`,
+        hasLinkedTask: true,
+      }).own,
+    ).toBe('Keep the API.');
+  });
+
   it('reads only what is new in the goal of an old session with a task', () => {
     expect(
       editedOutsideGoalOf({

@@ -1,4 +1,6 @@
 import { framedPartsOf } from '@goodboy/core/framedPartsOf';
+import { pullRequestSentencesOf } from '../../slices/turn/reach/pullRequestSentencesOf';
+import { sentencesOf } from './sentencesOf';
 import type { OutsideText } from './types';
 
 type Params = {
@@ -11,6 +13,7 @@ export type OutsideSplit = {
   readonly kept: string;
   readonly framed: ReadonlyArray<string>;
   readonly quotes: ReadonlyArray<OutsideText>;
+  readonly isPullRequestRefused: boolean;
 };
 
 type Seed = {
@@ -44,13 +47,20 @@ type Piece = {
   readonly isOwn: boolean;
 };
 
+type Trust = 'typed' | 'doubtful' | 'unknown';
+
 type PieceParams = FindParams & {
-  readonly isDoubtful: boolean;
+  readonly trust: Trust;
 };
 
 type Plain = {
   readonly text: string;
-  readonly isDoubtful: boolean;
+  readonly trust: Trust;
+};
+
+type HoldsParams = {
+  readonly flat: string;
+  readonly phrase: string;
 };
 
 type Read = {
@@ -58,23 +68,40 @@ type Read = {
   readonly framed: ReadonlyArray<string>;
 };
 
+const UNKNOWN_SOURCE = 'an unknown source';
 const MIN_PHRASE = 8;
-const SENTENCE_END = /(?<=[.!?;])\s/;
+const LETTER = /\p{L}/u;
+const WORD_CHARACTER = /[\p{L}\p{N}_]/u;
 const CLIPPED = /(?:\u2026|\.\.\.)$/;
 const LINE_END = /\r\n|\r|\n/;
 
 const flatOf = ({ text }: TextParams): string => text.replace(/\s+/g, ' ').trim();
 
+const isPhrase = ({ text }: TextParams): boolean =>
+  text.split(' ').filter((word) => LETTER.test(word)).length > 1;
+
+const holdsPhrase = ({ flat, phrase }: HoldsParams): boolean => {
+  let at = flat.indexOf(phrase);
+  while (at !== -1) {
+    const before = flat[at - 1] ?? '';
+    const after = flat[at + phrase.length] ?? '';
+    if (!WORD_CHARACTER.test(before) && !WORD_CHARACTER.test(after)) {
+      return true;
+    }
+    at = flat.indexOf(phrase, at + 1);
+  }
+  return false;
+};
+
 const seedOf = ({ outside }: SeedParams): Seed => {
-  const lines = outside.text
-    .split(LINE_END)
-    .flatMap((line) => [line, ...line.split(SENTENCE_END)])
-    .map((line) => flatOf({ text: line }));
+  const lines = [...outside.text.split(LINE_END), ...sentencesOf({ text: outside.text })].map(
+    (line) => flatOf({ text: line }),
+  );
   return {
     outside,
     flat: flatOf({ text: outside.text }),
     lines,
-    phrases: lines.filter((line) => line.length >= MIN_PHRASE && line.includes(' ')),
+    phrases: lines.filter((line) => isPhrase({ text: line })),
   };
 };
 
@@ -96,7 +123,7 @@ const seedHolding = ({ text, seeds }: FindParams): Seed | null => {
 const mixedOf = ({ text, seeds }: FindParams): Mixed | null => {
   const flat = flatOf({ text });
   for (const seed of seeds) {
-    const phrase = seed.phrases.find((candidate) => flat.includes(candidate));
+    const phrase = seed.phrases.find((candidate) => holdsPhrase({ flat, phrase: candidate }));
     if (phrase !== undefined) {
       return { seed, phrase };
     }
@@ -104,19 +131,19 @@ const mixedOf = ({ text, seeds }: FindParams): Mixed | null => {
   return null;
 };
 
-const piecesOf = ({ text, seeds, isDoubtful }: PieceParams): ReadonlyArray<Piece> => {
+const linePiecesOf = ({ text, seeds, trust }: PieceParams): ReadonlyArray<Piece> => {
   const whole = seedHolding({ text, seeds });
   if (whole !== null) {
     return [{ text, seed: whole, mixed: null, isOwn: false }];
   }
-  return text.split(SENTENCE_END).map((sentence): Piece => {
+  return sentencesOf({ text }).map((sentence): Piece => {
     const seed = seedHolding({ text: sentence, seeds });
     const mixed = seed === null ? mixedOf({ text: sentence, seeds }) : null;
     return {
       text: sentence,
       seed,
       mixed,
-      isOwn: seed === null && mixed === null && !isDoubtful,
+      isOwn: seed === null && mixed === null && trust === 'typed',
     };
   });
 };
@@ -124,14 +151,14 @@ const piecesOf = ({ text, seeds, isDoubtful }: PieceParams): ReadonlyArray<Piece
 const readParts = ({ text, seeds }: FindParams): Read => {
   const plain: Plain[] = [];
   const framed: string[] = [];
-  let isDoubtful = false;
+  let trust: Trust = 'typed';
   let rest: string | null = text;
   while (rest !== null) {
     const parts = framedPartsOf({ text: rest });
     rest = null;
-    for (const [index, part] of parts.entries()) {
+    for (const part of parts) {
       if (part.kind === 'plain') {
-        plain.push({ text: part.text, isDoubtful });
+        plain.push({ text: part.text, trust });
         continue;
       }
       const [head = '', fence = '', ...inside] = part.raw.split('\n');
@@ -139,13 +166,19 @@ const readParts = ({ text, seeds }: FindParams): Read => {
         framed.push(part.raw);
         continue;
       }
-      isDoubtful = true;
-      plain.push({ text: `${head}\n${fence}`, isDoubtful });
-      rest = [
-        ...inside,
-        ...parts.slice(index + 1).map((next) => (next.kind === 'plain' ? next.text : next.raw)),
-      ].join('\n');
-      break;
+      trust = 'doubtful';
+      if (part.missingFence !== null) {
+        plain.push({ text: `${head}\n${fence}`, trust });
+        rest = inside.join('\n');
+        continue;
+      }
+      const opened = readParts({ text: part.text, seeds });
+      plain.push(
+        { text: `${head}\n${fence}`, trust: 'unknown' },
+        ...opened.plain.map(({ text: said }): Plain => ({ text: said, trust: 'unknown' })),
+        { text: inside.at(-1) ?? '', trust: 'unknown' },
+      );
+      framed.push(...opened.framed);
     }
   }
   return { plain, framed };
@@ -168,14 +201,20 @@ export const splitOutsideText = ({ text, texts }: Params): OutsideSplit => {
   const kept: string[] = [];
   const quoted = new Map<Seed, string[]>();
   const mixed: Mixed[] = [];
+  const unknown: string[] = [];
+  let isPullRequestRefused = false;
   for (const part of read.plain) {
     for (const line of part.text.split(LINE_END)) {
       if (line.trim() === '') {
-        [own, kept, ...quoted.values()].forEach((lines) => lines.push(''));
+        [own, kept, unknown, ...quoted.values()].forEach((lines) => lines.push(''));
         continue;
       }
-      const pieces = piecesOf({ text: line, seeds, isDoubtful: part.isDoubtful });
+      const pieces = linePiecesOf({ text: line, seeds, trust: part.trust });
       const ownLine = pieces.filter((piece) => piece.isOwn);
+      isPullRequestRefused ||= pieces.some(
+        (piece) =>
+          !piece.isOwn && pullRequestSentencesOf({ text: piece.text }).some((s) => s.isRefused),
+      );
       const keptLine = pieces.filter(
         (piece) => piece.seed === null || piece.seed.outside.isDraft === true,
       );
@@ -183,7 +222,9 @@ export const splitOutsideText = ({ text, texts }: Params): OutsideSplit => {
         own.push(ownLine.map((piece) => piece.text).join(' '));
       }
       if (keptLine.length > 0) {
-        kept.push(keptLine.map((piece) => piece.text).join(' '));
+        (part.trust === 'unknown' ? unknown : kept).push(
+          keptLine.map((piece) => piece.text).join(' '),
+        );
       }
       mixed.push(...pieces.flatMap((piece) => (piece.mixed === null ? [] : [piece.mixed])));
       for (const seed of new Set(pieces.map((piece) => piece.seed))) {
@@ -202,13 +243,18 @@ export const splitOutsideText = ({ text, texts }: Params): OutsideSplit => {
       quoted.set(seed, [...lines, phrase]);
     }
   }
+  const unknownText = linesTextOf({ lines: unknown });
   return {
     own: linesTextOf({ lines: own }),
     kept: linesTextOf({ lines: kept }),
     framed: read.framed,
-    quotes: [...quoted].map(([seed, lines]) => ({
-      source: seed.outside.source,
-      text: linesTextOf({ lines }),
-    })),
+    quotes: [
+      ...[...quoted].map(([seed, lines]) => ({
+        source: seed.outside.source,
+        text: linesTextOf({ lines }),
+      })),
+      ...(unknownText === '' ? [] : [{ source: UNKNOWN_SOURCE, text: unknownText }]),
+    ],
+    isPullRequestRefused,
   };
 };

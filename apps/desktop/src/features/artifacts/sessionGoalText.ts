@@ -34,7 +34,10 @@ const packValue = ({
   text,
   outside,
 }: PackParams): Pick<SessionGoalText, 'packText' | 'isClipped'> => {
-  const texts = outside?.texts ?? [];
+  const texts = (outside?.texts ?? []).map((entry) => ({
+    ...entry,
+    text: redactSecrets({ text: entry.text }),
+  }));
   const redacted = redactSecrets({ text });
   if (redacted.length <= SESSION_GOAL_LIMITS.chars) {
     return { packText: framedTextOf({ text: redacted, texts }).text, isClipped: false };
