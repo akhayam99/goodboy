@@ -80,7 +80,9 @@ describe('a path that can not be placed', () => {
     '\\\\localhost\\c$\\work\\secret\\x.ts',
     '/c/work/secret./x.ts',
     '/c/work/secret/x.ts::$DATA',
-    'secret/x.ts',
+    'secret.\\x.ts',
+    'C:secret\\x.ts',
+    '../work/secret/x.ts',
   ])('%s is never recorded as allowed while the tool has a deny on a path', (path) => {
     const allowPriority = 9;
     const read = { toolName: 'Read', input: { file_path: path }, allowPriority };
@@ -92,6 +94,14 @@ describe('a path that can not be placed', () => {
     expect(decide({ ...edit, denied: SECRET_EDITS })).toBe('deny');
     expect(decide({ ...edit, denied: SECRET_READS })).toBe('allow');
   });
+
+  it.each(['src', 'src/', './src/x.ts', 'src\\x.ts', '.github/settings.json'])(
+    'leaves the search in %s, a folder of the run, to the other rules',
+    (path) => {
+      const search = { toolName: 'Grep', input: { pattern: 'x', path } };
+      expect(decide({ ...search, denied: SECRET_READS, allowPriority: 9 })).toBe('allow');
+    },
+  );
 
   it('leaves a path with a place, and a call that names none, to the rules', () => {
     const plain = { toolName: 'Read', input: { file_path: 'C:\\work\\ledger-core\\x.ts' } };

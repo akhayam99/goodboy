@@ -46,7 +46,8 @@ whichever one the rule names, on every system (`deny_list`).
 - A name that is no plain place of this computer (a share, a relative path, a
   stream, a part that ends in a dot) matches no allow with a path. While its tool
   has a deny on a path, the call is recorded as denied (`holdsUnplacedPath`),
-  whatever the other rules say.
+  whatever the other rules say. A plain name inside the folder of the run (`src`)
+  is left to the other rules (`isPlainRelativePath`).
 
 ## Answering an ask
 
