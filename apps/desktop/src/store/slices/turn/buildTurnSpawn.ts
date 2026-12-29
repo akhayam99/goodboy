@@ -5,9 +5,8 @@ import { renderHandoff } from '@goodboy/core/handoff';
 import { formatError } from '@goodboy/ui';
 import type { AgentTurnSpan } from '@goodboy/types';
 import { AGENT_KIND_DEFAULTS, kindWritesFiles } from '../../../features/session/agent-kind';
-import { canCallGoodboy } from '@goodboy/core/query-call';
+import { canCallGoodboy, noCallGuardOf } from '@goodboy/core/query-call';
 import { isQueryBridgeServing } from '../../../features/integrations/queryBridge';
-import { buildNoCallGuard } from './noCallGuard';
 import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { isAutoChildTurn } from './isAutoChildTurn';
@@ -316,7 +315,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       : turnRole;
   const profileGuard = buildProfileGuard({ profile, audience: profileAudience });
   const explainMoreTopics = explainMoreTopicsFor({ profile, audience: profileAudience });
-  const noCallGuard = buildNoCallGuard({ canCall, isWindows: isWindows() });
+  const noCallGuard = noCallGuardOf({ canCall, isWindows: isWindows() });
   const guards = [
     scopeGuard,
     languageGuard,

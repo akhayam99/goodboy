@@ -114,6 +114,7 @@ describe('the call to Goodboy in the prompt of a turn', () => {
           {
             id: brandId<IntegrationBindingId>({ value: 'binding-linear' }),
             workspaceId: session.workspaceId,
+            projectId: null,
             provider: 'linear',
             credentialId: brandId<IntegrationCredentialId>({ value: 'credential-linear' }),
             config: {

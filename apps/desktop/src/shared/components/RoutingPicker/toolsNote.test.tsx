@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ProviderId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
+import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../../store/storyHarness';
 import { SETTING_HIDDEN_MODELS } from '../../../features/settings/settings';
 import { RoutingPicker } from './index';
 
 const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/143.0';
 const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
 const NOTE = "Codex · Can't use your connected tools on Windows";
+
+let useAppStore: StoryStore;
 
 type PickerParams = {
   readonly userAgent: string;
@@ -37,6 +39,10 @@ const openPicker = ({
     />,
   );
 };
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(() => {
   useAppStore.setState({ settings: { [SETTING_HIDDEN_MODELS]: '{}' } });

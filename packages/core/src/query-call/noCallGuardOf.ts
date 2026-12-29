@@ -1,11 +1,11 @@
-import { queryCallOf } from '@goodboy/core/query-call';
+import { queryCallOf } from './queryCallOf';
 
 type Params = {
   readonly canCall: boolean;
   readonly isWindows: boolean;
 };
 
-export const buildNoCallGuard = ({ canCall, isWindows }: Params): string => {
+export const noCallGuardOf = ({ canCall, isWindows }: Params): string => {
   if (canCall) {
     return '';
   }
