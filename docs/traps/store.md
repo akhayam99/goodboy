@@ -164,3 +164,22 @@ Each is a list written by hand beside an exhaustive type. A new type member forc
 ### A session of another workspace sits in the list but never shows in it
 
 `loadSessionById` puts a session of a workspace that is not on screen in `sessions`, because the start path (`startRoutedRun`, `spawnAgent`, the turn end) reads it there by id. A reader that lists, counts or ranks sessions must take them from `onScreenSessionsOf` (`useSessions` does), never from `state.sessions`: a phone start or a voice start in another workspace would otherwise show in the board, the needs you key, the voice index and the phone list. A reader that drives work (the Auto watch, `watchSignatureOf`) keeps `state.sessions` on purpose, so the run of that session still ends. Moving to its workspace reloads the list from the database, so it shows once. Test: `apps/desktop/src/store/store.sqlite-foreign-start.test.ts`.
+
+## Slack drafts
+
+### A Slack draft on its way reads as sent
+
+`integration_drafts` has no word for a message on its way, because 0.70.0 could not read a new one. The row says `sent` and `target_json` holds `sinceTs`, the newest time Slack gave for the thread before the post.
+
+| Row                                     | Means                                                  |
+| --------------------------------------- | ------------------------------------------------------ |
+| `pending`                               | waits for a press                                      |
+| `sent`, with `sinceTs`, no `decided_at` | on its way, or Goodboy quit before the end was written |
+| `sent`, with `sinceTs` and `decided_at` | nobody knows, the card asks (`isSlackDraftUnsure`)     |
+| `sent`, without `sinceTs`               | sent, and every row of 0.70.0                          |
+
+So never read `status = 'sent'` alone as proof that Slack has the message. `sendSlackDraft` is the only code that posts a draft: it claims the row before the post, and `updated_at` is the token of that claim. `checkSentSlackDrafts` runs when a window starts, waits until a claim is two minutes old, looks in the thread and never posts.
+
+### Slack reads wait in line
+
+Every read in `features/integrations/slack/client.ts` goes through `limitSlackRead`, two at a time per window, with the thread on screen first. A read called past it brings back the burst of one call per followed channel that Slack answers with 429.

@@ -60,6 +60,7 @@ export type SlackDecision = {
   readonly draftId: string;
   readonly version: ObjectVersion;
   readonly draft: string;
+  readonly verb?: string;
 };
 
 export type RunDecision = {

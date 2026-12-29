@@ -318,7 +318,7 @@ export const TranscriptRows = ({
   for (const draft of isStepsOnly ? [] : slackDrafts) {
     out.push(
       <li key={`slack-draft-${draft.id}`}>
-        <SlackDraftCard draft={draft} sessionId={sessionId} />
+        <SlackDraftCard draft={draft} />
       </li>,
     );
   }

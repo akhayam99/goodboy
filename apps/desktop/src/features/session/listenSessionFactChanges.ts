@@ -16,9 +16,7 @@ export const listenSessionFactChanges = (): Promise<() => void> =>
         return;
       }
       if (kind === 'slack-draft') {
-        if (state.sessionSlackDrafts[sessionId] !== undefined) {
-          void state.loadSessionSlackDrafts(sessionId);
-        }
+        void state.followSlackDrafts({ sessionId });
         return;
       }
       if (kind === 'agent-seen' && state.sessionPhaseRuns[sessionId] !== undefined) {
