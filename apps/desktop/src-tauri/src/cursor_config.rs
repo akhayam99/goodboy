@@ -280,7 +280,11 @@ fn home_forms(home: &Path) -> Vec<PathBuf> {
 }
 
 fn read_rules(base: &Path, below: &str) -> Vec<String> {
-    let text = base.join(below).to_string_lossy().into_owned();
+    let base = base.to_string_lossy();
+    let text = match base.ends_with(std::path::is_separator) {
+        true => format!("{base}{below}"),
+        false => format!("{base}/{below}"),
+    };
     let mut spellings = vec![with_slashes(&text), from_git(&text)];
     spellings.dedup();
     spellings

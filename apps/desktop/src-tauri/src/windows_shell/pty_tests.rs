@@ -113,11 +113,11 @@ fn a_script_of_npm_starts_in_the_inbox_powershell_when_nobody_set_a_policy() {
     }));
     let folder = std::env::temp_dir().join(format!("harborline policy {}", crate::util::uuid_v4()));
     std::fs::create_dir_all(&folder).expect("a folder");
-    std::fs::write(folder.join("harborline.ps1"), "'goodboy-' + (6 * 7)").expect("a script");
-    command.cwd(&folder);
+    let script = folder.join("harborline.ps1");
+    std::fs::write(&script, "'goodboy-' + (6 * 7)").expect("a script");
     let mut tab = Tab::with(Road::Shell, command);
 
-    typed(&tab, r".\harborline.ps1");
+    typed(&tab, &format!("& '{}'", script.display()));
     tab.wait_for("goodboy-42");
     typed(&tab, "'policy-' + (Get-ExecutionPolicy -Scope Process)");
     tab.wait_for("policy-RemoteSigned");
