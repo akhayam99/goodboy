@@ -400,7 +400,7 @@ describe('removeStorageFolders', () => {
       harness.state.monitorSnapshot = { ...idleSnapshot(), isPlatformSupported: false };
     });
     vi.mocked(removeWorktreeFolder).mockRejectedValueOnce(
-      new Error('worktree folder is in use: close the programs using files inside it'),
+      new Error('a program is using this folder, so it stayed. Close that program and try again'),
     );
     const { set, get } = wire(harness);
 
@@ -411,7 +411,7 @@ describe('removeStorageFolders', () => {
       expect.objectContaining({
         kind: 'failed',
         path: orphan.path,
-        message: expect.stringContaining('worktree folder is in use'),
+        message: expect.stringContaining('a program is using this folder'),
       }),
     ]);
   });

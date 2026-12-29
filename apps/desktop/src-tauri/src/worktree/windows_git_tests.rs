@@ -1,4 +1,5 @@
 use super::create::worktree_create_blocking;
+use super::error::WorktreeError;
 use super::folder::remove_worktree_folder_allowing;
 use super::git::{git, git_english};
 use super::remove::{remove_through_trash, remove_worktree_checked_with};
@@ -230,7 +231,7 @@ fn a_worktree_that_stays_locked_keeps_its_folder_and_registration_and_reports_wh
     )
     .expect_err("held folder stays");
 
-    assert!(error.to_string().contains("in use"), "{error}");
+    assert!(matches!(error, WorktreeError::InUse), "{error}");
     assert!(worktree.join("README.md").is_file());
     assert!(listed(&repo).contains("refs/heads/held"));
     drop(held);

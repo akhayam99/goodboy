@@ -68,7 +68,7 @@ fn short_hold() -> Duration {
 }
 
 fn short_limit(_options: &Value) -> Duration {
-    Duration::from_millis(300)
+    at_most(Duration::from_millis(300))
 }
 
 const UNPACED: Pace = Pace {

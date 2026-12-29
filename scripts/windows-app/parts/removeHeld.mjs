@@ -5,7 +5,7 @@ import { holdFile } from '../holdFile.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const REMOVE_MS = 60_000;
-const IN_USE = 'worktree folder is in use';
+const IN_USE = 'a program is using this folder, so it stayed';
 const SEARCH = 'Worktrees in ledger-core';
 
 const removeOnScreen = async ({ hands }) => {

@@ -48,6 +48,8 @@ pub enum WorktreeError {
     NotSigned { reason: String },
     #[error("{holder}")]
     FolderBusy { holder: String },
+    #[error("a program is using this folder, so it stayed. Close that program and try again")]
+    InUse,
     #[error("io error: {0}")]
     Io(#[from] std::io::Error),
     #[error("invalid utf-8 in git output")]
@@ -94,6 +96,7 @@ impl WorktreeError {
             WorktreeError::InvalidBranchName { .. } => "invalid_branch_name",
             WorktreeError::NotSigned { .. } => "not_signed",
             WorktreeError::FolderBusy { .. } => "folder_busy",
+            WorktreeError::InUse => "in_use",
             WorktreeError::Io(_) => "io",
             WorktreeError::InvalidUtf8 => "invalid_utf8",
         }

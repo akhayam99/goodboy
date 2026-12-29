@@ -177,11 +177,10 @@ pub(super) fn remove_through_trash(
         return Ok(kept(WorktreeRemovalReason::Locked));
     }
     if let Err(error) = rename_with(target, &trash, delays) {
-        return Err(WorktreeError::Git {
-            message: format!(
-                "worktree folder is in use: {target_string}. close the programs using files inside it and try again ({error})"
-            ),
-        });
+        if is_locked(&error) {
+            return Err(WorktreeError::InUse);
+        }
+        return Err(error.into());
     }
     let forgotten = match &record {
         Some(found) => forget_with(repo_path, found, run_git),
