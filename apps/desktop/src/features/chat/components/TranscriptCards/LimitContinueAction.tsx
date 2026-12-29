@@ -29,7 +29,9 @@ export const LimitContinueAction = ({ runId }: Props) => {
     return (
       <>
         <span className="text-meta text-muted-foreground">
-          {isReset ? 'Continues in a moment' : `Continues ${when}, or when you next open the app`}
+          {isReset
+            ? 'Continues in a moment'
+            : `Continues ${when}, or when you next open this workspace`}
         </span>
         <Button
           size="sm"

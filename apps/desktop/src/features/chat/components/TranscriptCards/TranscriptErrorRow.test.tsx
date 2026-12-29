@@ -105,7 +105,9 @@ describe('the limit panel in a stopped turn', () => {
 
     await click(`Continue ${AT}`);
 
-    expect(screen.queryByText(`Continues ${AT}, or when you next open the app`)).not.toBeNull();
+    expect(
+      screen.queryByText(`Continues ${AT}, or when you next open this workspace`),
+    ).not.toBeNull();
     expect(screen.queryByRole('button', { name: `Continue ${AT}` })).toBeNull();
   });
 

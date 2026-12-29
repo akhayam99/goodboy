@@ -1,6 +1,4 @@
 export type {
-  AbortedTransaction,
-  CommittedTransaction,
   Database,
   GuardedStatement,
   PlainStatement,
@@ -21,8 +19,6 @@ export {
   purgeExcludedSearchDocs,
   rebuildSearchIndex,
   runSearchBackfillStep,
-  type SearchBackfillProgress,
-  type SearchBackfillStep,
 } from './maintenance/searchBackfill';
 
 export {
@@ -284,7 +280,17 @@ export {
   stopGhostAgent,
   stopGhostAgents,
 } from './queries/turn-admission';
-export * from './queries/limit-continuation';
+export {
+  claimLimitContinuation,
+  deleteLimitContinuation,
+  handBackLimitContinuation,
+  listLimitContinuations,
+  listLimitContinuationsElsewhere,
+  moveLimitContinuation,
+  readLimitContinuationState,
+  releaseDeadLimitContinuations,
+  replaceLimitContinuation,
+} from './queries/limit-continuation';
 export {
   listAgentsForSessions,
   listProviderSessionIds,
@@ -364,7 +370,11 @@ export * from './queries/worktree-root';
 export { insertSessionEvent, listSessionEvents } from './queries/session-event';
 export { listWorkspaceTrace, type WorkspaceTraceEntry } from './queries/workspace-trace';
 export { listSlotsOfSessions } from './queries/slots-of-sessions';
-export * from './queries/provider-credential';
+export {
+  listProviderCredentials,
+  insertProviderCredential,
+  deleteProviderCredential,
+} from './queries/provider-credential';
 export { getGithubPrCache, upsertGithubPrCache } from './queries/github-pr-cache';
 export {
   insertDiffComment,
@@ -482,14 +492,9 @@ export {
   restoreArtifactToRevision,
   writeArtifactRevision,
   type RestoreArtifactToRevisionOutcome,
-  type ArtifactRevisionWriteOutcome,
-  type ArtifactRevisionWriteParams,
   type ArtifactRevision,
   type ArtifactRevisionAuthor,
   type ArtifactRevisionNote,
-  type ArtifactRevisionPin,
-  type ArtifactRevisionPinnedNode,
-  type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
 export * from './queries/artifact-provenance';
 export * from './queries/plan';
@@ -693,8 +698,6 @@ export {
   reserveAutoReservationStatement,
   reconcileStoppedAutoReservationsStatement,
   releaseAutoReservationStatement,
-  type AutoReservation,
-  type AutoReservationOwnerKind,
   type AutoTreeSpend,
 } from './queries/auto-reservations';
 export {
