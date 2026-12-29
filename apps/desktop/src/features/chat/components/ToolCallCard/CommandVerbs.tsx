@@ -4,10 +4,10 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useHandOutputToAgent } from '../../../../shared/hooks/useHandOutputToAgent';
 import { RUN_IN_TERMINAL_LABEL, useRunInTerminal } from '../../hooks/useRunInTerminal';
-import { commandSubjectOf, type CommandTool } from '../../utils/commandToolOf';
+import { commandSubjectOf, type CommandRun } from '../../utils/commandRunOf';
 
 type Props = {
-  readonly tool: CommandTool;
+  readonly tool: CommandRun;
   readonly isError: boolean;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;

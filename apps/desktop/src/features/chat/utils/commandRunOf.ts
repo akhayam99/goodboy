@@ -11,7 +11,7 @@ type ValueParams = {
   readonly value: unknown;
 };
 
-export type CommandTool = {
+export type CommandRun = {
   readonly command: string;
   readonly output: string | null;
   readonly exitCode: number | null;
@@ -98,7 +98,7 @@ export const commandSubjectOf = ({ command }: SubjectParams): string => {
   return line.length > MAX_SUBJECT ? `${line.slice(0, MAX_SUBJECT)}…` : line;
 };
 
-export const commandToolOf = ({ item }: ItemParams): CommandTool | null => {
+export const commandRunOf = ({ item }: ItemParams): CommandRun | null => {
   if (toolKind({ toolName: item.toolName }) !== 'command') {
     return null;
   }

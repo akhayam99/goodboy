@@ -1,4 +1,4 @@
-export type CommandTool = Readonly<{
+type CommandTool = Readonly<{
   name: string;
   field: string;
   shell: 'bash' | 'powershell';
