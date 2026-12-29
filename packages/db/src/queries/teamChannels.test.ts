@@ -4,6 +4,7 @@ import type { Database } from '../client';
 import { seedSlackWorkspace } from '../test-helpers/team-seeds';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
+  keepTeamThreadsWaiting,
   leaveTeamChannel,
   listTeamChannelReads,
   settleTeamChannelRead,
@@ -45,6 +46,17 @@ beforeEach(async () => {
 });
 
 describe('team channels', () => {
+  it('keeps a thread waiting in a channel nobody follows, and starts no channel', async () => {
+    const keep = { db, person: ME, channelId, now: 2 };
+    const thread = { threadTs: '100.000100', lastTs: '120.000100' };
+    await keepTeamThreadsWaiting({ ...keep, waiting: [thread], quietThreads: [] });
+    expect(await waitingThreads()).toEqual(['100.000100']);
+    expect(await reads()).toEqual([]);
+
+    await keepTeamThreadsWaiting({ ...keep, waiting: [], quietThreads: ['100.000100'] });
+    expect(await waitingThreads()).toEqual([]);
+  });
+
   it('starts a channel that was never read to the end', async () => {
     await start('200.000100');
 

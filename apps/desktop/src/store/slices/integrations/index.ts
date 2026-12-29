@@ -19,7 +19,7 @@ export const createIntegrationsSlice = ({ set, get }: SliceDeps) => {
     checkTools: checkTools({ set, get }),
     loadIntegrationCredentials: loadIntegrationCredentials(set),
     forgetIntegrationCredential: forgetIntegrationCredential(set, get),
-    disconnectIntegration: disconnectIntegration(set),
+    disconnectIntegration: disconnectIntegration(set, get),
     updateSlackConfig: updateSlackConfig({ set, get }),
     checkIntegrationKey: checkIntegrationKey({ set, get }),
     saveToolConnection: saveToolConnection({ set, get }),

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../../../../features/settings/settings';
+import { dispatchWindowEvent } from '../../../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../../../store';
 import { AppFrame } from '../../audit/AppFrame';
 import { seedFrameChromeStubs } from '../../audit/frameSeed';
@@ -24,6 +25,24 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
   refused: [OPEN_REFUND],
   unsure: [OPEN_REFUND],
   search: ['Search Team'],
+  'ask-none': [OPEN_REFUND],
+  'ask-answer': [OPEN_REFUND, 'What do they want'],
+  'ask-many': ['Open Maximiliana', '4 questions'],
+  'ask-failed': [OPEN_REFUND, 'What do they want'],
+  'ask-slow': [OPEN_REFUND],
+  'ask-check': [OPEN_REFUND, 'Is this bug real?'],
+  'ask-found': [OPEN_REFUND, 'Is this bug real?'],
+  draft: [OPEN_REFUND, 'Reply', 'Draft it'],
+  'draft-choice': [OPEN_REFUND, 'Reply', 'Draft it'],
+  'draft-over': [OPEN_REFUND, 'Draft it'],
+  'draft-newer': [OPEN_REFUND],
+  'draft-slow': [OPEN_REFUND, 'Reply', 'Draft it'],
+  'draft-failed': [OPEN_REFUND, 'Reply', 'Draft it'],
+  'session-private': ['The draft of the launch note', 'Start a session'],
+  talk: ['Open Nora Vale, Wrote'],
+  'talk-session': ['Open Nora Vale, Wrote'],
+  'talk-sessions': ['Open Nora Vale, Wrote'],
+  found: ['Open Dana Ortiz in #incident-northwind'],
 };
 
 export const TeamScene = ({ variant }: Props) => {
@@ -49,6 +68,17 @@ export const TeamScene = ({ variant }: Props) => {
     });
     setIsReady(true);
   }, [variant, isTasks, isLost]);
+
+  useEffect(() => {
+    if (!isReady || variant !== 'bell') {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => dispatchWindowEvent({ name: 'goodboy:open-notifications' }),
+      CLICK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [isReady, variant]);
 
   useSceneClicks({
     isReady,

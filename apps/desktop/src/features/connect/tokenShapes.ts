@@ -28,9 +28,14 @@ const slack = { owner: 'slack', from: 'Slack', sourceUrl: SLACK_FORMATS } as con
 const linear = { owner: 'linear', from: 'Linear', sourceUrl: LINEAR_FORMATS } as const;
 
 const atlassian = { owner: 'atlassian', from: 'Atlassian' } as const;
+const COPY_USER_TOKEN = 'Copy the User OAuth Token, it starts with xoxp.';
+const SHORT_SLACK: TokenRefusal = {
+  title: 'This key stops working after a few hours',
+  help: COPY_USER_TOKEN,
+};
 const OLD_SLACK: TokenRefusal = {
   title: 'Slack no longer gives this kind of token',
-  help: 'Copy the User OAuth Token, it starts with xoxp.',
+  help: COPY_USER_TOKEN,
 };
 
 export const TOKEN_SHAPES: ReadonlyArray<TokenShape> = [
@@ -60,13 +65,21 @@ export const TOKEN_SHAPES: ReadonlyArray<TokenShape> = [
     },
   },
   { ...slack, prefix: 'xoxp-', start: 'xoxp' },
+  { ...slack, prefix: 'xoxe.', start: 'xoxe', refusal: SHORT_SLACK },
+  { ...slack, prefix: 'xoxe-', start: 'xoxe', refusal: SHORT_SLACK },
+  {
+    ...slack,
+    prefix: 'xwfp-',
+    start: 'xwfp',
+    refusal: { title: 'This is the token of a workflow', help: COPY_USER_TOKEN },
+  },
   {
     ...slack,
     prefix: 'xoxb-',
     start: 'xoxb',
     refusal: {
       title: 'This is the token of a bot',
-      help: 'Copy the User OAuth Token, it starts with xoxp.',
+      help: COPY_USER_TOKEN,
     },
   },
   {
@@ -75,7 +88,7 @@ export const TOKEN_SHAPES: ReadonlyArray<TokenShape> = [
     start: 'xapp',
     refusal: {
       title: 'This is the token of an app',
-      help: 'Copy the User OAuth Token, it starts with xoxp.',
+      help: COPY_USER_TOKEN,
     },
   },
   {

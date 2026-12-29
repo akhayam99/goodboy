@@ -395,26 +395,7 @@ export {
   deletePrReviewDraft,
   markPrReviewDraftsPublished,
 } from './queries/pr-review-draft';
-export {
-  insertNotification,
-  listNotifications,
-  countNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-  markNotificationUnread,
-  markNotificationsActed,
-  deleteNotification,
-  clearAllNotifications,
-  deleteOlderNotificationsOfKey,
-  settleStaleNotifications,
-  deleteNotificationsByCoalesceKey,
-  NOTIFICATION_LIST_LIMIT,
-  type Notification,
-  type NotificationCountBucket,
-  type NotificationAction,
-  type NotificationKind,
-  type NotificationSeverity,
-} from './queries/notification';
+export * from './queries/notification';
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
 export * from './queries/mail';

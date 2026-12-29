@@ -185,6 +185,7 @@ Rules around slices:
 - `platform/`: which system this is (`currentPlatform`), and what each system offers. `offers.ts` is the one table, one line per thing, and it does not compile until a new thing has an answer for each system. A screen asks `isOffered({ thing })`, a registry entry says `needs`, and `offeredOnly` drops the entries this system lacks. The words that change with the system live here too: `computerWord` (Mac or PC), `filesPlace`, `keyStoreWord` and `cleanedPlace`.
 - `navigation/`: the one list of destinations every door opens (`destinations.ts`, `openDestination.ts`) and the column, rail and studio place of a page.
 - `shellFocus/`: moving focus between the shell panels, resizing and splitting its columns, and moving a panel.
+- `dock/`: the panel under a mail or a thread: its frame, the question field, the chat and the check in the code. The page passes its own words and state.
 - `later/`: when a row put off for Later comes back, one answer for every page that has a Later.
 - `detail-fields/`: the field builders the record detail panes render, one file per tracker.
 

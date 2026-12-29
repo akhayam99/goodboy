@@ -126,6 +126,30 @@ async fn a_private_channel_followed_by_hand_is_closed_to_agents() {
 }
 
 #[tokio::test]
+async fn a_key_that_opens_everything_opens_nothing_private_to_agents() {
+    let mut bridge = Bridge::open().await;
+    bridge.slack.group("CGROUP");
+    bridge.settings["isToldWhenNamed"] = json!(true);
+    bridge.settings["includePrivate"] = json!(true);
+    bridge.settings["followedChannels"]
+        .as_array_mut()
+        .expect("a list")
+        .push(json!({"id": "CGROUP", "name": "mpdm-nora--dana-1"}));
+    for channel in ["G1", "CGROUP"] {
+        assert_eq!(
+            bridge.refusals(channel).await,
+            vec![format!("agents use public channels only: {channel}")]
+        );
+    }
+    assert!(bridge.refusals("D1").await[0].contains("direct messages"));
+    let channels = bridge.text("channels", json!({})).await;
+    assert!(channels.contains("\"C1\""));
+    for closed in ["\"G1\"", "\"CGROUP\"", "\"D1\""] {
+        assert!(!channels.contains(closed));
+    }
+}
+
+#[tokio::test]
 async fn a_direct_message_is_refused_without_asking() {
     let bridge = Bridge::open().await;
     assert_eq!(

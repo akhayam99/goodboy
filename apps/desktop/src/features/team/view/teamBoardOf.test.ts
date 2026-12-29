@@ -14,6 +14,7 @@ const words: TeamWords = {
     ['C1', 'payments-api'],
     ['C2', 'ledger-core'],
   ]),
+  channelWith: new Map(),
   emoji: new Map(),
 };
 
@@ -52,7 +53,7 @@ describe('teamBoardOf', () => {
   });
 
   it('drops a channel as soon as it is not followed', () => {
-    const board = teamBoardOf({ ...base, isFollowed: ({ channelId }) => channelId === 'C1' });
+    const board = teamBoardOf({ ...base, isFollowed: ({ channel }) => channel.channelId === 'C1' });
     expect(board.quiet).toEqual([]);
   });
 });

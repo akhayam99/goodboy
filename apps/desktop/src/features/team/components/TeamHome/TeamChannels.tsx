@@ -5,6 +5,7 @@ import type { TeamOpen } from '../../view/teamGroupTypes';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamChannelSection } from './TeamChannelSection';
 import { TeamQuietChannels } from './TeamQuietChannels';
+import { TeamRightsLine } from './TeamRightsLine';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -13,6 +14,7 @@ type Props = {
   readonly words: TeamWords;
   readonly now: number;
   readonly isOver: boolean;
+  readonly isPublicOnly: boolean;
   readonly cursor: string | null;
   readonly onOpen: TeamOpen;
 };
@@ -24,6 +26,7 @@ export const TeamChannels = ({
   words,
   now,
   isOver,
+  isPublicOnly,
   cursor,
   onOpen,
 }: Props) => {
@@ -45,7 +48,7 @@ export const TeamChannels = ({
         />
       ))}
       {isOver && quiet.length > 0 ? <TeamQuietChannels quiet={quiet} onOpen={onOpen} /> : null}
-      <p className="text-meta text-faint-foreground">Public channels for now.</p>
+      {isPublicOnly ? <TeamRightsLine workspaceId={workspaceId} /> : null}
     </section>
   );
 };

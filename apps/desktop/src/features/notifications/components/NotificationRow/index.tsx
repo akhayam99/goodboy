@@ -142,13 +142,18 @@ export const NotificationRow = ({
         <NotificationSeverityNode severity={latest.severity} />
         <span className="pointer-events-none relative flex min-w-0 items-center gap-tight">
           {isUnread ? <NotificationUnreadDot isDebt={hasUnreadDebt} /> : null}
-          <span
-            className={cn(
-              'truncate text-meta',
-              isUnread ? 'text-foreground' : 'text-muted-foreground',
-            )}
-          >
-            {latest.title}
+          <span className="flex min-w-0 flex-col">
+            <span
+              className={cn(
+                'truncate text-meta',
+                isUnread ? 'text-foreground' : 'text-muted-foreground',
+              )}
+            >
+              {latest.title}
+            </span>
+            {hasBody && latest.kind === 'team' ? (
+              <span className="truncate text-meta text-faint-foreground">{latest.body}</span>
+            ) : null}
           </span>
           {actedTag}
           {count}

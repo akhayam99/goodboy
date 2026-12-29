@@ -1,4 +1,4 @@
-import { maskKnownSecrets } from '../../../shared/utils/maskKnownSecrets';
+import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
 import { RECORD_KIND } from '../../actions/kinds/record';
 import { indexedRecordOf } from '../../inbox/indexedRecordOf';
 import type { CommandPhrases } from '../commandPhrases';
@@ -37,7 +37,7 @@ export const recordActionCommand = ({
       const indexed = indexedRecordOf({ state, recordKey: args.record });
       return indexed === null
         ? `${verb} the issue`
-        : `${verb} ${indexed.record.identifier} ${maskKnownSecrets({ text: indexed.record.title })}`;
+        : `${verb} ${indexed.record.identifier} ${maskKeys({ text: indexed.record.title })}`;
     },
     touched: ({ args }) => [{ kind: 'record', id: args.record }],
     unchanged,

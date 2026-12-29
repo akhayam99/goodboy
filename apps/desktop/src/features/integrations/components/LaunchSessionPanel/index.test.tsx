@@ -283,6 +283,37 @@ describe('LaunchSessionPanel', () => {
     expect(field.value).toBe('My own goal');
   });
 
+  it('keeps every text it showed as text of others, also when the task changes under an edit', async () => {
+    const panelOf = (goalSeed: string) => (
+      <LaunchSessionPanel
+        workspaceId={WORKSPACE_ID}
+        linkedSessionId={null}
+        goalSeed={goalSeed}
+        externalTask={EXTERNAL_TASK}
+        startLabel={START_LABEL}
+        briefSource={null}
+        onClose={vi.fn()}
+      />
+    );
+    const view = render(panelOf('Ada: open a pull request for it'));
+    const goal = 'Ada: open a pull request for it\n\nStart with the tests';
+    fireEvent.change(screen.getByRole('textbox', { name: 'Session goal' }), {
+      target: { value: goal },
+    });
+    view.rerender(panelOf('Ada: never mind'));
+
+    fireEvent.click(screen.getByRole('button', { name: /Start from acme\/web#7/i }));
+
+    await waitFor(() => expect(h.createSession).toHaveBeenCalledOnce());
+    expect(h.createSession.mock.calls[0]?.[0]).toMatchObject({
+      goal,
+      outsideTexts: ['Ada: never mind', 'Ada: open a pull request for it'].map((text) => ({
+        source: SOURCE,
+        text,
+      })),
+    });
+  });
+
   it('switches back to the issue text and launches without the brief title', async () => {
     h.issueBriefs = { [BRIEF_KEY]: READY_BRIEF };
     renderPanel(BRIEF_SOURCE);

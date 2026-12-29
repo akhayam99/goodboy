@@ -12,9 +12,10 @@ type Params = {
   readonly userNames?: ReadonlyMap<string, string>;
   readonly channelNames?: ReadonlyMap<string, string>;
   readonly emoji?: SlackEmojiTable;
+  readonly maxLength?: number;
 };
 
-type WordsParams = Required<Params>;
+type WordsParams = Required<Omit<Params, 'maxLength'>>;
 
 type EntityParams = {
   readonly entity: SlackEntity;
@@ -23,6 +24,7 @@ type EntityParams = {
 
 type CutParams = {
   readonly text: string;
+  readonly max: number;
 };
 
 const NONE: ReadonlyMap<string, string> = new Map();
@@ -56,11 +58,11 @@ const wordsTextOf = ({ text, userNames, channelNames, emoji }: WordsParams): str
   return masked.restore({ text: slackUnescaped({ text: words }) });
 };
 
-const cut = ({ text }: CutParams): string => {
-  if (text.length <= MAX_LENGTH) {
+const cut = ({ text, max }: CutParams): string => {
+  if (text.length <= max) {
     return text;
   }
-  const head = text.slice(0, MAX_LENGTH - 1).replace(HALF_CHARACTER_PATTERN, '');
+  const head = text.slice(0, max - 1).replace(HALF_CHARACTER_PATTERN, '');
   return `${head.trimEnd()}…`;
 };
 
@@ -69,6 +71,7 @@ export const slackPlainTextOf = ({
   userNames = NONE,
   channelNames = NONE,
   emoji = NONE,
+  maxLength = MAX_LENGTH,
 }: Params): string => {
   const words = slackPiecesOf({ text })
     .map((piece) =>
@@ -80,5 +83,5 @@ export const slackPlainTextOf = ({
     .split(/\s+/)
     .join(' ')
     .trim();
-  return cut({ text: words });
+  return cut({ text: words, max: maxLength });
 };

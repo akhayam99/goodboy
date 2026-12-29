@@ -1,4 +1,5 @@
 import { Button, Textarea } from '@goodboy/ui';
+import { DockDraftBy } from '../../../../../shared/dock/DockDraftBy';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
 
@@ -13,9 +14,7 @@ export const MailDockDraft = ({ state: dock }: Props) => {
   }
   return (
     <>
-      <span className="text-meta text-muted-foreground">
-        {`Draft by ${draft.readBy.label}, from ${draft.sources}`}
-      </span>
+      <DockDraftBy readBy={draft.readBy} sources={draft.sources} />
       <Textarea
         aria-label="Draft"
         autoGrow

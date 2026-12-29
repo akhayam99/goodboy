@@ -1,7 +1,10 @@
 const OPAQUE_SECRET_PATTERNS: ReadonlyArray<RegExp> = [
   /\bgh[pousr]_[A-Za-z0-9]{16,}/g,
+  /\bghs_[A-Za-z0-9]{1,40}_ey[A-Za-z0-9_-]{10,2000}\.[A-Za-z0-9_-]{10,2000}\.[A-Za-z0-9_-]{10,2000}/g,
   /\bgithub_pat_[A-Za-z0-9_]{20,}/g,
-  /\bxox[abprs]-[A-Za-z0-9-]{10,}/g,
+  /\bxox[abceprs]-[A-Za-z0-9-]{10,}/g,
+  /\bxoxd-[A-Za-z0-9%+/=_-]{10,}/g,
+  /\bxwfp-[A-Za-z0-9-]{10,}/g,
   /\bxapp-[0-9]-[A-Za-z0-9-]{10,}/g,
   /\bsk-[A-Za-z0-9_-]{16,}/g,
   /\bglpat-[A-Za-z0-9_-]{16,}/g,

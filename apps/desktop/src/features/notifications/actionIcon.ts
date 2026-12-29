@@ -26,6 +26,7 @@ export const notificationActionIcon = ({ kind }: ActionIconParams): IconGlyph =>
     case 'open-place':
     case 'open-settings':
     case 'reveal-path':
+    case 'open-team-thread':
     case 'update-provider-cli':
       return ChevronRight;
     default: {

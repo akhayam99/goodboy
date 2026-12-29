@@ -1,4 +1,5 @@
 import type { TeamThreadKey } from '@goodboy/types';
+import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 import { issueBriefSourceFor } from '../../inbox/issueBriefSourceFor';
 import type { LaunchExternalTask, LaunchSpec } from '../../inbox/launchSpecFor';
 import { goalFromThread } from '../../integrations/slack/goalFromThread';
@@ -9,30 +10,64 @@ import {
 } from '../../integrations/slack/threadFormulas';
 import type { TeamMessage } from '../rows/teamSnapshot';
 import { teamLineOf } from '../view/teamLineOf';
+import type { TeamSpot } from '../view/teamSpotOf';
 import type { TeamWords } from '../view/teamWordsTypes';
 
 type Params = {
   readonly thread: TeamThreadKey;
-  readonly channelName: string;
+  readonly spot: TeamSpot;
   readonly messages: ReadonlyArray<TeamMessage>;
   readonly words: TeamWords;
 };
 
-export const teamLaunchSpecOf = ({ thread, channelName, messages, words }: Params): LaunchSpec => {
+type NameParams = Omit<Params, 'thread'>;
+
+type ThreadName = Pick<LaunchExternalTask, 'identifier' | 'title'>;
+
+const MAX_LINE = 20_000;
+
+const threadNameOf = ({ spot, messages, words }: NameParams): ThreadName => {
+  const { kind, name, label, isTalk } = spot;
+  if (isTalk) {
+    return { identifier: label, title: `Messages with ${label}` };
+  }
+  if (kind !== 'public') {
+    return { identifier: label, title: `Thread in ${label}` };
+  }
   const [head] = messages;
-  const text = teamLineOf({ text: head?.text ?? '', fileNames: head?.fileNames ?? [], words });
-  const goalSeed = goalFromThread({ channelName, messages, userNames: words.userNames });
+  const line = teamLineOf({
+    text: head?.text ?? '',
+    fileNames: head?.fileNames ?? [],
+    words,
+    maxLength: MAX_LINE,
+  });
+  const text = maskMailSecrets({ text: line });
+  return {
+    identifier: slackThreadIdentifier({ channelName: name, text }),
+    title: slackThreadTitle({ text }),
+  };
+};
+
+export const teamLaunchSpecOf = ({ thread, spot, messages, words }: Params): LaunchSpec => {
+  const goalSeed = goalFromThread({
+    place: spot.label,
+    isTalk: spot.isTalk,
+    messages,
+    userNames: words.userNames,
+  });
   const externalTask = {
     provider: 'slack',
     externalId: slackThreadExternalId(thread),
-    identifier: slackThreadIdentifier({ channelName, text }),
     url: '',
-    title: slackThreadTitle({ text }),
+    ...threadNameOf({ spot, messages, words }),
   } satisfies LaunchExternalTask;
   return {
     linkedSessionId: null,
     goalSeed,
     externalTask,
-    briefSource: issueBriefSourceFor({ task: externalTask, body: goalSeed, noun: 'thread' }),
+    briefSource:
+      spot.kind === 'public'
+        ? issueBriefSourceFor({ task: externalTask, body: goalSeed, noun: 'thread' })
+        : null,
   };
 };

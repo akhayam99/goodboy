@@ -1,5 +1,5 @@
-import { cutText } from './cutText';
-import { maskMailSecrets } from './maskMailSecrets';
+import { cutText } from '../../../shared/utils/maskSecrets/cutText';
+import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 
 type Params = {
   readonly text: string;

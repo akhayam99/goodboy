@@ -1,6 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { useMemo, useRef } from 'react';
 import type { TeamActions } from '../../hooks/useTeamActions';
+import type { TeamReach } from '../../rows/teamSnapshot';
 import { useTeamFocus } from '../../hooks/useTeamFocus';
 import { useTeamSteady } from '../../hooks/useTeamSteady';
 import type { TeamBoard } from '../../view/teamBoardOf';
@@ -10,10 +11,12 @@ import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamChannels } from './TeamChannels';
 import { TeamForYou } from './TeamForYou';
 import { TeamLater } from './TeamLater';
+import { TeamTalks } from './TeamTalks';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly board: TeamBoard;
+  readonly reach: TeamReach;
   readonly words: TeamWords | null;
   readonly now: number;
   readonly isOver: boolean;
@@ -27,6 +30,7 @@ type Props = {
 export const TeamHome = ({
   workspaceId,
   board: arriving,
+  reach: { rights, talksRead },
   words,
   now,
   isOver,
@@ -46,6 +50,8 @@ export const TeamHome = ({
   if (words === null) {
     return null;
   }
+  const canReadTalks = rights.canReadDirect || rights.canReadGroupTalks;
+  const hasTalks = canReadTalks && (board.talks.length > 0 || talksRead.done < talksRead.total);
   return (
     <div
       ref={contentRef}
@@ -74,6 +80,16 @@ export const TeamHome = ({
           onOpen={onOpen}
         />
       )}
+      {hasTalks ? (
+        <TeamTalks
+          rows={board.talks}
+          read={talksRead}
+          words={words}
+          now={now}
+          cursor={cursor}
+          onOpen={onOpen}
+        />
+      ) : null}
       <TeamChannels
         workspaceId={workspaceId}
         busy={board.busy}
@@ -81,6 +97,7 @@ export const TeamHome = ({
         words={words}
         now={now}
         isOver={isOver}
+        isPublicOnly={!canReadTalks && !rights.canReadPrivate}
         cursor={cursor}
         onOpen={onOpen}
       />

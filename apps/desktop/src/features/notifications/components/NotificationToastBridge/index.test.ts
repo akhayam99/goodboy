@@ -46,6 +46,11 @@ describe('pickFreshFailures', () => {
     expect(pickFreshFailures(list, seen, SINCE).map((n) => n.id)).toEqual(['e1', 'w1']);
   });
 
+  it('leaves who named me in Slack to the bell', () => {
+    const call: Notification = { ...notif({ id: 'call', severity: 'info' }), kind: 'team' };
+    expect(pickFreshFailures([call], new Set(), 0)).toEqual([]);
+  });
+
   it('never previews a failure that was born read because the screen already shows it', () => {
     const seen = new Set<string>();
     const list = [

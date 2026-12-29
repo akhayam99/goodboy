@@ -44,7 +44,9 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ slack_list_channels: [{ id: 'C1', name: 'payments', memberCount: 4 }] });
+  stubStoryInvoke({
+    slack_list_channels: [{ id: 'C1', name: 'payments', kind: 'public', memberCount: 4 }],
+  });
   useAppStore.setState({
     slackChannels: {},
     workspaceIntegrations: { [HARBORLINE]: [OLD_YES] },
@@ -73,7 +75,10 @@ describe('the Slack settings with an old yes to the two switches that did nothin
     await waitFor(() =>
       expect(savedBinding()?.config.followedChannels).toEqual([{ id: 'C1', name: 'payments' }]),
     );
-    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    expect(screen.getAllByRole('switch').map((one) => one.getAttribute('aria-checked'))).toEqual([
+      'false',
+      'true',
+    ]);
     expect(screen.queryByText(/Private channels|Also under your messages/)).toBeNull();
   });
 });

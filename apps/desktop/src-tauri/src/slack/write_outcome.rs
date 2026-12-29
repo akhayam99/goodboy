@@ -100,7 +100,7 @@ mod tests {
 
     const POST: Post<'static> = Post {
         channel: "C1",
-        thread_ts: "1700000000.000100",
+        thread_ts: Some("1700000000.000100"),
         text: "On it",
         signature: None,
     };

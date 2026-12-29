@@ -6,6 +6,7 @@ import { teamFaceOf } from '../../view/teamFaceOf';
 import type { TeamGroupKey, TeamOpen } from '../../view/teamGroupTypes';
 import { teamLineOf } from '../../view/teamLineOf';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
+import { teamSpotOf } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamAvatar } from '../TeamAvatar';
 
@@ -47,15 +48,18 @@ export const TeamReaderList = ({
           {rows.map((row) => {
             const key = teamRowKeyOf(row);
             const face = teamFaceOf({ person: row.person, words });
-            const line = teamLineOf({
+            const said = teamLineOf({
               text: row.reasonText ?? row.title,
               fileNames: row.reasonText === null ? row.titleFiles : [],
               words,
             });
+            const isTalk = group === 'talks';
+            const line = isTalk && row.isTitleMine ? `You: ${said}` : said;
+            const name = isTalk ? teamSpotOf({ channelId: row.channelId, words }).name : face.name;
             return (
               <li key={key} className="flex min-w-0 flex-col">
                 <InteractiveRow
-                  label={`Open ${face.name}: ${line}`}
+                  label={`Open ${name}: ${line}`}
                   isSelected={key === openKey}
                   onOpen={() => onOpen({ row, group })}
                   className="flex h-14 min-w-0 items-center gap-tight px-default"
@@ -67,7 +71,7 @@ export const TeamReaderList = ({
                   ) : null}
                   <TeamAvatar face={face} size="xl" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate text-ui text-foreground">{face.name}</span>
+                    <span className="truncate text-ui text-foreground">{name}</span>
                     <span className="truncate text-meta text-muted-foreground">{line}</span>
                   </span>
                   <span className="shrink-0 text-meta tabular-nums text-faint-foreground">

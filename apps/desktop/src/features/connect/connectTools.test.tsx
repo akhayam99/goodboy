@@ -316,15 +316,15 @@ describe('the tools on the connect frame', () => {
     expect(callsOf('sentry_list_organizations')).toHaveLength(0);
   });
 
-  it('Slack asks for three rights to read, and names the one that is missing to reply', async () => {
+  it('Slack names the right that is missing to reply', async () => {
     stubStoryInvoke({ slack_token_proof: SLACK, slack_connect: null, open_url: null });
     show({ tool: 'slack', need: 'write' });
-    fireEvent.click(screen.getByRole('button', { name: 'Open Slack' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create it in Slack' }));
     await waitFor(() => expect(callsOf('open_url')).toHaveLength(1));
     expect(decodeURIComponent(JSON.stringify(callsOf('open_url')[0]))).toContain('chat:write');
     paste({ tool: 'slack' });
 
-    await screen.findByText("This token can read, but it can't reply");
+    await screen.findByText("This key can read, but it can't reply");
     fireEvent.click(screen.getByRole('button', { name: 'Keep it for reading' }));
     await screen.findByText('Checked and saved');
     screen.getByText("Can't reply yet");

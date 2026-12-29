@@ -1,6 +1,7 @@
 import { brandId, type IntegrationBindingId, type IntegrationCredentialId } from '@goodboy/types';
 import type { SlackIntegrationBinding, TeamPerson, TeamThreadKey } from '@goodboy/types';
 import type { SlackUser } from '../../../../../../features/integrations/slack/client';
+import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
 import type { TeamChannel, TeamMessage } from '../../../../../../features/team/rows/teamSnapshot';
 import { tomorrowAtNine } from '../../../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../../../store';
@@ -12,6 +13,10 @@ import { installSceneTeam } from '../../team/installSceneTeam';
 import { sceneChannel } from '../../team/sceneChannel';
 import { sceneMessage } from '../../team/sceneMessage';
 import type { TeamSceneVariant } from './teamSceneTypes';
+import { seedTalkSessions } from './seedTalkSessions';
+import { seedTeamBell } from './seedTeamBell';
+import { TEAM_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
+import { talksReachOf, teamTalksOf } from './teamTalksSeed';
 
 type AgoParams = {
   readonly minutes: number;
@@ -41,6 +46,18 @@ const DAY = 1_440;
 const ME = 'U-ROBIN';
 const PERSON: TeamPerson = { source: 'slack', teamId: 'T-HARBORLINE', userId: ME };
 
+const READER: ProviderDisplayInfo = {
+  id: 'anthropic',
+  label: 'Claude',
+  binary: 'claude',
+  connection: 'connected',
+  error: null,
+  version: null,
+  identity: null,
+  docsUrl: 'https://harborline.example/docs',
+  capabilities: { models: [] },
+};
+
 const PEOPLE: ReadonlyArray<SlackUser> = [
   [ME, 'Robin Hale'],
   ['U-NORA', 'Nora Vale'],
@@ -49,6 +66,19 @@ const PEOPLE: ReadonlyArray<SlackUser> = [
   ['U-SAM', 'Sam Kade'],
   ['U-LONG', 'Maximiliana Featherstonehaugh-Cholmondeley (Payments, on call)'],
 ].map(([id = '', name = '']) => ({ id, name, isBot: false, isDeleted: false, avatarUrl: null }));
+
+const OTHERS = PEOPLE.map(({ id }) => id).filter((id) => id !== ME);
+
+const talksIn = ({ variant }: VariantParams): number => (variant === 'talks-many' ? 312 : 6);
+
+const hasTalks = ({ variant }: VariantParams): boolean =>
+  variant === 'talks' ||
+  variant === 'talk' ||
+  variant === 'talk-session' ||
+  variant === 'talk-sessions' ||
+  variant === 'found' ||
+  variant === 'session-private' ||
+  variant === 'talks-many';
 
 const tsAgo = ({ minutes }: AgoParams): string => `${Math.floor(NOW / 1000) - minutes * 60}.000100`;
 
@@ -209,6 +239,7 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
       return [LEDGER, ...manyChannels({ count: 6 })];
     case 'long':
     case 'thread-long':
+    case 'ask-many':
       return [LONG, PAYMENTS];
     case 'robots':
       return [ROBOTS];
@@ -233,9 +264,37 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'unsure':
     case 'search':
     case 'moved-note':
+    case 'bell':
+    case 'ask-none':
+    case 'ask-answer':
+    case 'ask-failed':
+    case 'ask-slow':
+    case 'ask-check':
+    case 'ask-found':
+    case 'draft':
+    case 'draft-choice':
+    case 'draft-over':
+    case 'draft-newer':
+    case 'draft-slow':
+    case 'draft-failed':
       return [PAYMENTS, RELAY, LEDGER, ROBOTS, ...manyChannels({ count: 8 })];
+    case 'talks':
+    case 'talk':
+    case 'talk-session':
+    case 'talk-sessions':
+    case 'found':
+    case 'session-private':
+    case 'talks-many':
+      return [
+        PAYMENTS,
+        RELAY,
+        ...teamTalksOf({ me: ME, people: OTHERS, tsAgo, count: talksIn({ variant }) }),
+      ];
   }
 };
+
+const isSceneChannelFollowed = ({ kind, isFound }: TeamChannel): boolean =>
+  !isFound && (kind === 'public' || kind === 'private');
 
 const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
   id: brandId<IntegrationBindingId>({ value: 'mock-team-slack' }),
@@ -250,7 +309,10 @@ const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
     teamName: 'Harborline',
     userId: ME,
     userName: 'Robin Hale',
-    followedChannels: channels.map(({ channelId: id, name }) => ({ id, name })),
+    isToldWhenNamed: channels.length === 0 ? undefined : true,
+    followedChannels: channels
+      .filter(isSceneChannelFollowed)
+      .map(({ channelId: id, name }) => ({ id, name })),
     hasSelectedChannels: true,
     includePrivate: false,
     agentPolicy: { readFollowed: 'allow', readOthers: 'off', reply: 'ask', react: 'ask' },
@@ -265,6 +327,9 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     if (command === 'db_select' && JSON.stringify(payload).includes('schema_version')) {
       return [{ applied_at: NOW + 1 }];
     }
+    if (command === 'summarize_session') {
+      return teamSceneAnswerOf({ variant });
+    }
     if (command === 'slack_list_channels') {
       return manyChannels({ count: 9 }).map(({ channelId: id, name }) => ({
         id,
@@ -277,15 +342,14 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     }
     return null;
   });
+  const isLong = variant === 'ask-many';
   const key = teamThreadKeyOf({
     workspaceId: WORKSPACE_ID,
-    channelId: 'C-PAYMENTS',
-    threadTs: REFUND_TS,
+    channelId: isLong ? 'C-LONG' : 'C-PAYMENTS',
+    threadTs: isLong ? LONG_TS : REFUND_TS,
   });
-  const reply = {
-    text: 'Yes. The fix is in review, it goes out on Thursday.',
-    sinceTs: null,
-  };
+  const chat = TEAM_CHATS[variant];
+  const reply = TEAM_REPLIES[variant];
   const failure = variant === 'key' ? 'key' : 'away';
   installSceneTeam({
     workspaceId: WORKSPACE_ID,
@@ -317,6 +381,7 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
           ]
         : [],
     failure: variant === 'key' || variant === 'away' ? failure : null,
+    ...(hasTalks({ variant }) && { reach: talksReachOf({ count: talksIn({ variant }) }) }),
   });
   useAppStore.setState((state) => ({
     workspaceIntegrations: {
@@ -325,18 +390,14 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
         variant === 'connect' ? [] : [bindingOf({ channels: isFirstLook ? [PAYMENTS] : channels })],
     },
     ...(isFirstLook && { teamFeeds: {} }),
-    ...(variant === 'reply' && {
-      teamReplies: { [key]: { ...reply, step: 'writing', reason: null } },
-    }),
-    ...(variant === 'refused' && {
-      teamReplies: {
-        [key]: { ...reply, step: 'refused', reason: 'Join this channel in Slack first.' },
-      },
-    }),
-    ...(variant === 'unsure' && {
-      teamReplies: {
-        [key]: { ...reply, step: 'unsure', reason: "Slack didn't answer. It may have been sent." },
-      },
-    }),
+    providers: variant === 'ask-none' ? [] : [READER],
+    teamReplies: reply === undefined ? {} : { [key]: reply },
+    teamChats: chat === undefined ? {} : { [key]: chat },
   }));
+  if (variant === 'talk-session' || variant === 'talk-sessions') {
+    seedTalkSessions({ channelId: 'D-SCENE-0', count: variant === 'talk-session' ? 1 : 12 });
+  }
+  if (variant === 'bell') {
+    seedTeamBell({ channelId: 'C-PAYMENTS', threadTs: REFUND_TS, reasonTs: tsAgo({ minutes: 4 }) });
+  }
 };

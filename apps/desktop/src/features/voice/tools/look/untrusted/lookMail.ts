@@ -4,9 +4,9 @@ import { noMailReasonOf } from '../../../../mail/look/noMailReasonOf';
 import { ownTextOf } from '../../../../mail/rules/ownTextOf';
 import { mailOpenedOf } from '../../../../mail/view/mailOpenedOf';
 import { cleanAnswerText } from '../../../../mail/work/cleanAnswerText';
-import { cutText } from '../../../../mail/work/cutText';
+import { cutText } from '../../../../../shared/utils/maskSecrets/cutText';
 import { mailFactLineOf } from '../../../../mail/work/mailFactLineOf';
-import { maskMailSecrets } from '../../../../mail/work/maskMailSecrets';
+import { maskMailSecrets } from '../../../../../shared/utils/maskSecrets/maskMailSecrets';
 import { notAvailableOf } from './notAvailableOf';
 import type { UntrustedRead } from './untrustedRead';
 

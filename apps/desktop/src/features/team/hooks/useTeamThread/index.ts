@@ -5,6 +5,8 @@ import { teamAgentRepliesOf } from '../../rows/teamAgentRepliesOf';
 import type { TeamThreadView } from '../../rows/teamRowTypes';
 import type { TeamChannel } from '../../rows/teamSnapshot';
 import { teamThreadsOf } from '../../rows/teamThreadsOf';
+import { teamThreadTsOf } from '../../rows/teamThreadTsOf';
+import { TEAM_TALK } from '../../rows/TEAM_TALK';
 import { openTeamThread } from '../../openTeamThread';
 import { retryTeamRead } from '../../retryTeamRead';
 
@@ -41,7 +43,10 @@ export const useTeamThread = ({
       )?.kind ?? null,
   );
   const isWatched = writes !== null && teamFailure === null;
-  const isHeld = channel?.threads.some((held) => held.threadTs === threadTs) === true;
+  const isHeld =
+    threadTs === TEAM_TALK
+      ? channel !== null && channel.readAt !== null
+      : channel?.threads.some((held) => held.threadTs === threadTs) === true;
 
   useEffect(() => {
     if (!isWatched) {
@@ -58,7 +63,9 @@ export const useTeamThread = ({
     const agentReplies = teamAgentRepliesOf({ channel, userId, writes });
     const own: TeamChannel = {
       ...channel,
-      messages: channel.messages.filter((message) => (message.threadTs ?? message.ts) === threadTs),
+      messages: channel.messages.filter(
+        (message) => teamThreadTsOf({ channel, message }) === threadTs,
+      ),
       threads: channel.threads.filter((candidate) => candidate.threadTs === threadTs),
     };
     const [found] = teamThreadsOf({ channel: own, userId, writes, agentReplies });

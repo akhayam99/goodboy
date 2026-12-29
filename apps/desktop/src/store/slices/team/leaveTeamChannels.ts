@@ -2,6 +2,7 @@ import { leaveTeamChannel } from '@goodboy/db';
 import type { SlackIntegrationBinding } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { SliceDeps } from '../../slice-types';
+import { quietTeamCalls } from './quietTeamCalls';
 import { teamWrites } from './teamWrites';
 import type { LeaveTeamChannelsParams } from './types';
 
@@ -26,6 +27,7 @@ export const leaveTeamChannels = ({ get }: Pick<SliceDeps, 'get'>) => {
           teamWrites.settled.delete(`${workspaceId}:${channelId}`);
           await leaveTeamChannel({ db: tauriDatabase, person, channelId });
         }
+        await quietTeamCalls({ get, workspaceId, leftChannelIds: channelIds });
       },
     });
 };

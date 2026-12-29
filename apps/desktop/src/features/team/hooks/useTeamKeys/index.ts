@@ -45,6 +45,7 @@ const onHomeOf = ({ board }: BoardParams): ReadonlyArray<Reachable> =>
     : [
         ...board.forYou.map((row): Reachable => ({ row, group: 'forYou' })),
         ...board.later.map((row): Reachable => ({ row, group: 'later' })),
+        ...board.talks.slice(0, TEAM_ROWS_SHOWN).map((row): Reachable => ({ row, group: 'talks' })),
         ...board.busy.flatMap(({ rows }) =>
           rows
             .slice(0, TEAM_ROWS_SHOWN)

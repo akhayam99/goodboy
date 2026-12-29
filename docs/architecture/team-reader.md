@@ -54,10 +54,31 @@ A page counts only when it is whole, so a failure leaves the channel as it was.
 until the first pass of that channel is over. Save it as `read_ts` and a quit at
 any point loses nothing.
 
-Only public channels are read. A followed private one is listed with its kind and
-no messages. `failure` is the kind of the error (`auth`, `not_found`, `http`),
-never a sentence. `readAt` is empty until the channel was read once: start no
-channel before that.
+`failure` is the kind of the error (`auth`, `not_found`, `scope`, `http`), never
+a sentence. `readAt` is empty until the channel was read once: start no channel
+before that.
+
+## What a key may read
+
+The rights come from the `x-oauth-scopes` header of `auth.test` and live in
+memory (`slack/rights.rs`). With no header, or half of a permission, the key
+reads public channels only. `missing_scope` closes that one room.
+
+- A followed private channel is read like a public one. Without the right it is
+  listed with its kind and no messages.
+- Direct messages need no choice. A first pass asks each one once at a slow
+  pace, and `talksRead` says how far it is. Then the ones with a message in the
+  last seven days go every minute, the others every 30. They have a share of the
+  pace of their own, so hundreds of them never slow a followed channel.
+- With `isToldWhenNamed` on, the other public channels I joined get one history
+  call every 30 minutes (`slack/reader/look.rs`). It looks for my name in the
+  page and in threads that moved. A thread with my name is held, the rest of the
+  text is dropped at once. A thread that did not answer, or that got an error of
+  Slack's own such as `internal_error`, is asked again at the next pass. One that
+  Slack says is gone is let go.
+- The groups I am in come from `usergroups.list`.
+
+A reply to a talk is posted with no `thread_ts`.
 
 ## Two limits, two jobs
 

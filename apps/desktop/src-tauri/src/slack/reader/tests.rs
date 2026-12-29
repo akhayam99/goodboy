@@ -19,10 +19,10 @@ use crate::test_support::migrated_connection;
 use crate::util::lock_or_recover;
 use crate::util::wire_shape::assert_wire_value;
 
-const MINUTE: i64 = 60_000;
-const DAY: i64 = 24 * 60 * MINUTE;
-const HARBORLINE: &str = "harborline";
-const NORTHWIND: &str = "northwind";
+pub(super) const MINUTE: i64 = 60_000;
+pub(super) const DAY: i64 = 24 * 60 * MINUTE;
+pub(super) const HARBORLINE: &str = "harborline";
+pub(super) const NORTHWIND: &str = "northwind";
 
 struct TestWorld {
     base: String,
@@ -61,15 +61,15 @@ impl World for TestWorld {
     }
 }
 
-struct App {
-    slack: FakeSlack,
-    clock: Arc<StillClock>,
+pub(super) struct App {
+    pub(super) slack: FakeSlack,
+    pub(super) clock: Arc<StillClock>,
     world: Arc<TestWorld>,
-    readers: SlackReaders,
+    pub(super) readers: SlackReaders,
 }
 
 impl App {
-    async fn new() -> Self {
+    pub(super) async fn new() -> Self {
         let slack = FakeSlack::open().await;
         let conn = migrated_connection();
         conn.execute_batch("PRAGMA foreign_keys = OFF")
@@ -101,7 +101,7 @@ impl App {
         Self::on(self.slack, self.clock, Arc::clone(&self.world.db))
     }
 
-    fn configure(&self, workspace: &str, config: &Value) {
+    pub(super) fn configure(&self, workspace: &str, config: &Value) {
         lock_or_recover(&self.world.db)
             .execute(
                 "INSERT OR REPLACE INTO integration_bindings
@@ -112,7 +112,7 @@ impl App {
             .expect("the connection is kept");
     }
 
-    fn follow(&self, workspace: &str, channels: &[&str]) {
+    pub(super) fn follow(&self, workspace: &str, channels: &[&str]) {
         let followed: Vec<Value> = channels
             .iter()
             .map(|id| json!({"id": id, "name": format!("name-{id}")}))
@@ -126,7 +126,7 @@ impl App {
         );
     }
 
-    fn mark(&self, channel: &str, thread_ts: &str, kind: &str) {
+    pub(super) fn mark(&self, channel: &str, thread_ts: &str, kind: &str) {
         lock_or_recover(&self.world.db)
             .execute(
                 "INSERT INTO team_marks (id, source, team_id, user_id, channel_id, thread_ts,
@@ -158,7 +158,7 @@ impl App {
             .expect("the start is kept");
     }
 
-    fn line(&self) -> Line {
+    pub(super) fn line(&self) -> Line {
         Line::of_reader(
             &self.slack.base,
             MY_KEY.to_string(),
@@ -166,13 +166,13 @@ impl App {
         )
     }
 
-    fn open(&self, thread: (&str, &str)) {
+    pub(super) fn open(&self, thread: (&str, &str)) {
         let (channel, thread_ts) = thread;
         let thread = Some((channel.to_string(), thread_ts.to_string()));
         self.readers.open_thread("main", HARBORLINE, thread);
     }
 
-    fn failures(&self) -> Value {
+    pub(super) fn failures(&self) -> Value {
         let snapshot = self.readers.snapshot(HARBORLINE, None);
         serde_json::to_value(snapshot).expect("a snapshot")["threadFailures"].take()
     }
@@ -185,7 +185,7 @@ impl App {
         }
     }
 
-    async fn show(&self, window: &str, workspace: &str) -> Option<Arc<PersonReader>> {
+    pub(super) async fn show(&self, window: &str, workspace: &str) -> Option<Arc<PersonReader>> {
         let world: Arc<dyn World> = self.world.clone();
         self.readers
             .watch(&world, window, Some(workspace.to_string()))
@@ -195,7 +195,7 @@ impl App {
             .started
     }
 
-    async fn start(&self) -> Arc<PersonReader> {
+    pub(super) async fn start(&self) -> Arc<PersonReader> {
         let reader = self.show("main", HARBORLINE).await.expect("a new reader");
         reader.pass().await;
         reader
@@ -208,7 +208,7 @@ impl App {
             .channels
     }
 
-    fn channel(&self, id: &str) -> TeamChannel {
+    pub(super) fn channel(&self, id: &str) -> TeamChannel {
         self.channels(HARBORLINE)
             .into_iter()
             .find(|channel| channel.channel_id == id)
@@ -219,7 +219,7 @@ impl App {
         std::mem::take(&mut lock_or_recover(&self.world.told))
     }
 
-    fn asked_about(&self, method: &str) -> Vec<String> {
+    pub(super) fn asked_about(&self, method: &str) -> Vec<String> {
         let start = format!("{method} ");
         self.slack
             .asked()
@@ -227,9 +227,22 @@ impl App {
             .filter_map(|asked| asked.strip_prefix(&start).map(str::to_string))
             .collect()
     }
+
+    pub(super) fn renew_key(&self, workspace: &str, token: &str) {
+        self.slack.give_key(token, ME, false);
+        lock_or_recover(&self.world.keys).insert(workspace.to_string(), token.to_string());
+    }
+
+    pub(super) fn wall(&self) -> i64 {
+        self.clock.wall_ms()
+    }
+
+    pub(super) fn next_minute(&self, started_ms: i64) {
+        self.clock.pass(started_ms + MINUTE - self.wall());
+    }
 }
 
-fn threads_of(channel: &TeamChannel) -> Vec<&str> {
+pub(super) fn threads_of(channel: &TeamChannel) -> Vec<&str> {
     channel
         .threads
         .iter()
@@ -1115,8 +1128,14 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
         snapshot,
         json!({
             "teamId": TEAM, "userId": ME,
+            "rights": {
+                "canReadPrivate": false, "canReadDirect": false,
+                "canReadGroupTalks": false, "canReadMyGroups": false
+            },
+            "myGroupIds": [], "talksRead": {"done": 0, "total": 0},
             "channels": [{
                 "channelId": "C1", "name": "name-C1", "kind": "public", "revision": null,
+                "withUserIds": [], "createdTs": "1691360000.000000", "isFound": false,
                 "lastReadTs": ago(0), "repliesReadTo": latest, "isFirstPassOver": true,
                 "readAt": 1_700_000_000_000_i64, "failure": null,
                 "messages": [question],

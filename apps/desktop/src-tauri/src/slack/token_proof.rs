@@ -6,13 +6,10 @@ use tauri::State;
 use super::desk::SlackDesk;
 use super::line::Line;
 use super::{
-    decode_slack_envelope, error_for_status, map_connection, reject_bot_token, slack_call,
-    SlackAuthTestRaw, SlackCallSpec, SlackConnection, SlackError, SlackTokenCache, PROVIDER,
+    map_connection, reject_bot_token, slack_call, Rights, SlackAuthTestRaw, SlackCallSpec,
+    SlackConnection, SlackError, SlackTokenCache, PROVIDER,
 };
 use crate::integration_credentials;
-use crate::integrations::http;
-
-const SCOPES_HEADER: &str = "x-oauth-scopes";
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -21,41 +18,18 @@ pub struct SlackTokenProof {
     pub scopes: Option<Vec<String>>,
 }
 
-async fn token_proof(line: &Line) -> Result<SlackTokenProof, SlackError> {
+pub(super) async fn token_proof(line: &Line) -> Result<SlackTokenProof, SlackError> {
     line.take_place("auth.test").await?;
     let call = slack_call(&line.base, &SlackCallSpec::AuthTest);
-    let res = http::client()
-        .request(call.method, &call.url)
-        .bearer_auth(&line.token)
-        .header("Accept", "application/json")
-        .send()
-        .await?;
-    let status = res.status().as_u16();
-    let header = |name: &str| {
-        res.headers()
-            .get(name)
-            .and_then(|value| value.to_str().ok())
-            .map(str::to_string)
-    };
-    let retry_after = header("Retry-After");
-    let scopes = header(SCOPES_HEADER).map(|held| {
-        held.split(',')
-            .map(|scope| scope.trim().to_string())
-            .filter(|scope| !scope.is_empty())
-            .collect()
-    });
-    let body = res.text().await?;
-    if let Some(error) = error_for_status(status, retry_after.as_deref(), &body) {
-        return Err(error);
-    }
-    let envelope: serde_json::Value =
-        serde_json::from_str(&body).map_err(|e| SlackError::InvalidShape(e.to_string()))?;
-    decode_slack_envelope(&envelope)?;
-    let raw: SlackAuthTestRaw =
-        serde_json::from_value(envelope).map_err(|e| SlackError::InvalidShape(e.to_string()))?;
+    let answer = line.answer(&call).await?;
+    let raw: SlackAuthTestRaw = serde_json::from_value(answer.envelope)
+        .map_err(|error| SlackError::InvalidShape(error.to_string()))?;
+    let connection = map_connection(raw)?;
+    let rights = Rights::of_scopes(answer.scopes.as_deref());
+    line.pace().learn(&line.token, &connection, rights);
     Ok(SlackTokenProof {
-        connection: map_connection(raw)?,
-        scopes,
+        connection,
+        scopes: answer.scopes,
     })
 }
 

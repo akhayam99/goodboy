@@ -104,6 +104,24 @@ describe('slackThreadCandidates', () => {
     expect(pasted?.externalId).toBe(candidate?.externalId);
   });
 
+  it.each([
+    ['as it is', (key: string) => `${key} opens payments-api`],
+    ['in italics', (key: string) => `_${key}_ opens payments-api`],
+    ['far in the line', (key: string) => `payments-api opens with the key ${key}`],
+  ])('covers a key %s in every name the session takes from the thread', async (_, textOf) => {
+    const key = `gho_${'a1B2'.repeat(9)}`;
+    h.headsByChannel = { C1: [head('1723456789.123456', textOf(key), '2026-08-05T09:00:00Z')] };
+
+    const [candidate] = await slackThreadCandidates({
+      workspaceId: WORKSPACE_ID,
+      config: following({ ids: ['C1'] }),
+    });
+
+    expect(JSON.stringify(candidate)).not.toMatch(/gho|a1b2/i);
+    expect(candidate?.title).toContain('payments-api');
+    expect(candidate?.branchSlug).toContain('payments-api');
+  });
+
   it('keeps the candidate when the permalink call fails and leaves the url empty', async () => {
     h.permalinkFails = true;
 

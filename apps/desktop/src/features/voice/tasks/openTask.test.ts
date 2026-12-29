@@ -222,6 +222,30 @@ describe('look.task', () => {
     expect(JSON.stringify(read)).not.toContain('ghp_');
   });
 
+  it('hides a key that sits where a huge text stops being read', async () => {
+    const block = `-----BEGIN PRIVATE KEY-----\n${'MIIEfake'.repeat(2_400)}\n-----END PRIVATE KEY-----`;
+    const lead = `${block} `.padEnd(19_990, 'word ');
+    const text = `${lead} ghp_${'a1B2'.repeat(9)} and more`;
+    stubStoryInvoke({
+      jira_list_comments: [
+        {
+          id: '1',
+          author: { accountId: 'd', displayName: 'Dana' },
+          body: `${block} `.padEnd(19_985, ' ').concat(`ghp_${'a1B2'.repeat(9)}`),
+          created: AT,
+          updated: AT,
+        },
+      ],
+    });
+
+    const read = await openFirst(
+      trackerRecordOf({ jira: aJiraIssue({ id: '1', summary: 'Card', description: text }) }),
+    );
+
+    expect(read.text).toContain('[secret]');
+    expect(JSON.stringify(read)).not.toContain('ghp_');
+  });
+
   it('keeps a title that only talks about a secret', async () => {
     const title = 'Card: secret rotation fails, password expired';
     stubStoryInvoke({ jira_list_comments: [] });

@@ -34,7 +34,7 @@ export const startTeamWatch = ({ workspaceId }: Params): (() => void) => {
           return;
         }
         if (snapshot !== null) {
-          await useAppStore.getState().applySlackSnapshot({ workspaceId, snapshot });
+          await useAppStore.getState().applySlackSnapshot({ workspaceId, channelId, snapshot });
         }
       }
     } catch (error: unknown) {

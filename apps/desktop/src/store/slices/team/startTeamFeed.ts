@@ -1,5 +1,6 @@
 import { pruneTeamMarks } from '@goodboy/db';
 import { TEAM_DAYS } from '../../../features/team/rows/TEAM_DAYS';
+import { teamReachOf } from '../../../features/team/rows/teamReachOf';
 import type { TeamChannel } from '../../../features/team/rows/teamSnapshot';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { SliceDeps } from '../../slice-types';
@@ -54,6 +55,7 @@ export const startTeamFeed = ({ set, get }: SliceDeps) => {
           const feed = teamFeedOf({
             workspaceId,
             person,
+            reach: teamReachOf({ snapshot }),
             channels,
             threadFailures,
             kept,

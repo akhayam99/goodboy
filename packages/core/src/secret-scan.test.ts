@@ -14,6 +14,66 @@ describe('findSecretMatches', () => {
     expect(findSecretMatches({ text: value })[0]?.kind).toBe('github-fine-grained-token');
   });
 
+  it.each(['gho', 'ghu', 'ghs', 'ghr'])('finds the %s_ token of github', (prefix) => {
+    const value = `${prefix}_${'a1B2'.repeat(9)}`;
+    expect(findSecretMatches({ text: `use ${value}, thanks` })).toEqual([
+      { kind: 'github-token', value },
+    ]);
+  });
+
+  it('finds the long installation token of github whole', () => {
+    const value = `ghs_123456_eyJ${'hbGc1'.repeat(6)}.eyJ${'pc3M2'.repeat(6)}.${'s-_9X'.repeat(9)}`;
+    expect(findSecretMatches({ text: `use ${value}, thanks` })).toEqual([
+      { kind: 'github-token', value },
+    ]);
+  });
+
+  it.each(['proj', 'svcacct', 'admin'])('finds an sk-%s- key of openai whole', (kind) => {
+    const value = `sk-${kind}-${'aB3_x-9Z'.repeat(8)}`;
+    expect(findSecretMatches({ text: `use ${value}, thanks` })).toEqual([
+      { kind: 'openai-key', value },
+    ]);
+  });
+
+  it.each([
+    ['a refresh token', `xoxe-1-${'a1B2'.repeat(5)}`],
+    ['an app-level token', `xapp-1-${'A1'.repeat(5)}-${'12'.repeat(5)}-${'a1b2'.repeat(4)}`],
+    ['a browser session', `xoxc-${'12'.repeat(5)}-${'a1b2'.repeat(8)}`],
+    ['the cookie of a browser session', `xoxd-${'aB3%2F'.repeat(8)}`],
+    ['a workflow token', `xwfp-1-${'a1B2'.repeat(5)}`],
+  ])('finds %s of slack', (_, value) => {
+    expect(findSecretMatches({ text: `use ${value}, thanks` })).toEqual([
+      { kind: 'generic-secret', value },
+    ]);
+  });
+
+  it.each([
+    `ghp_${'a1B2'.repeat(9)}`,
+    `gho_${'a1B2'.repeat(9)}`,
+    `sk-proj-${'aB3x9Z'.repeat(8)}`,
+    'xoxb-1234567890-abcdefghij',
+    `xoxe-1-${'a1B2'.repeat(5)}`,
+    `xapp-1-${'A1'.repeat(5)}-${'12'.repeat(5)}-${'a1b2'.repeat(4)}`,
+    `glpat-${'a1B2'.repeat(6)}`,
+    `lin_api_${'a1B2'.repeat(8)}`,
+    `AKIA${'A1'.repeat(8)}`,
+    `eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.${'a1B2'.repeat(6)}`,
+  ])('leaves nothing of %s when slack writes it in italics', (value) => {
+    const [found] = findSecretMatches({ text: `use _${value}_ here` });
+    expect(`_${value}_`.replace(found?.value ?? '', '')).toMatch(/^__?$/);
+  });
+
+  it.each([
+    'sk-proj-harborline-migration-notes-for-2027',
+    'The desk-project-board-of-harborline-2027 is open',
+    'xapp-release-notes-harborline and xoxe-notes-for-harborline',
+    'xoxc-notes-for-harborline, xoxd-notes-for-harborline and xwfp-notes-for-harborline',
+    'ghs_and_ghr_are_prefixes_of_github and gho_harborline',
+    'task-admin-Harborline-2027-settlement-Report',
+  ])('keeps the plain words of %s', (text) => {
+    expect(findSecretMatches({ text })).toEqual([]);
+  });
+
   it('finds an openai-shaped key but not a bare sk- in a sentence', () => {
     expect(findSecretMatches({ text: 'sk-fi is a typo for ski' })).toEqual([]);
     const value = `sk-${'a'.repeat(30)}`;
