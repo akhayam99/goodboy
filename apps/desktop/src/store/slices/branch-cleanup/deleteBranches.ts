@@ -15,6 +15,7 @@ import type {
   SetFn,
 } from './types';
 import { projectById } from '../projects/projectIndex';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export const deleteBranches = (set: SetFn, get: GetFn) => {
   return async ({ targets }: DeleteBranchesParams): Promise<DeleteBranchesOutcome> => {
@@ -84,7 +85,7 @@ const deleteEach = async ({ get, targets, deleted, kept }: DeleteEachParams): Pr
         severity: 'warning',
         title: `Couldn't delete ${target.branch} on origin`,
         error: outcome.originError,
-        stays: 'The branch is gone from this Mac. Check it on origin.',
+        stays: `The branch is gone from this ${computerWord()}. Check it on origin.`,
         workspaceId: project.workspaceId,
         ...(target.sessionId === null ? {} : { sessionId: target.sessionId }),
       });

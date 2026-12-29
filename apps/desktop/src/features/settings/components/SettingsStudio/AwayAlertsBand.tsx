@@ -6,6 +6,7 @@ import { settingRowKey } from '../../settingRowKey';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 import { isOffered } from '../../../../shared/platform/isOffered';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 const BANNER_LABEL = 'Banner';
 const BANNER_HELP = 'Only while you work in another app.';
@@ -15,7 +16,7 @@ type ValueParams<Value> = {
   readonly value: Value;
 };
 
-const notStored = (): Error => new Error('This Mac did not keep the change.');
+const notStored = (): Error => new Error(`This ${computerWord()} did not keep the change.`);
 
 export const AwayAlertsBand = () => {
   const bannerChoice = useAwayAlertsStore((state) => state.bannerChoice);

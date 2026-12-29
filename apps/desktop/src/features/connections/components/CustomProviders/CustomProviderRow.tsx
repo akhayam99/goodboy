@@ -4,6 +4,7 @@ import type { CustomProvider } from '@goodboy/types';
 import { ConfirmPopover, ICON_SIZE, IconButton } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly provider: CustomProvider;
@@ -46,7 +47,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
         role="danger"
         icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
         title={`Remove "${provider.name}"?`}
-        description="Removes the key from this Mac and its models from the picker."
+        description={`Removes the key from this ${computerWord()} and its models from the picker.`}
         confirmLabel={`Remove ${provider.name}`}
         isOpen={isArmed}
         onConfirm={remove}

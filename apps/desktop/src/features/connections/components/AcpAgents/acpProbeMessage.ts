@@ -1,5 +1,6 @@
 import type { AcpPreset } from '@goodboy/core/providers';
 import { isWindows } from '../../../../shared/platform/isWindows';
+import { computerWord } from '../../../../shared/platform/computerWord';
 import type { AcpProbeResult } from './probeAcpAgent';
 
 type Params = {
@@ -31,8 +32,8 @@ export const acpProbeMessage = ({ result, preset }: Params): string => {
   switch (result.kind) {
     case 'notFound':
       return preset === null
-        ? `That command wasn't found on this ${isWindows() ? 'PC' : 'Mac'}. Nothing was saved.`
-        : `${preset.name} isn't installed on this ${isWindows() ? 'PC' : 'Mac'}. ${installStepOf({ preset })} Nothing was saved.`;
+        ? `That command wasn't found on this ${computerWord()}. Nothing was saved.`
+        : `${preset.name} isn't installed on this ${computerWord()}. ${installStepOf({ preset })} Nothing was saved.`;
     case 'notAcp':
       return "It started, but it doesn't speak the Agent Client Protocol. Nothing was saved.";
     case 'neverAsks':

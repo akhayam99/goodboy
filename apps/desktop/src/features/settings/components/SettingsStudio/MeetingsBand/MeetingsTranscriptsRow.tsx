@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { countNoun } from '../../../../../shared/utils/countNoun';
 import { deleteForGoodConfirmOf } from '../../../../meetings/copy/deleteForGoodConfirmOf';
 import { isOffered } from '../../../../../shared/platform/isOffered';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 
 const DELETE_ALL_TITLE = 'Delete every transcript for good?';
 
@@ -19,7 +20,7 @@ export const MeetingsTranscriptsRow = () => {
   const help =
     transcriptCount === 0
       ? 'No transcripts yet.'
-      : `${countNoun({ count: transcriptCount, one: 'transcript' })}, ${totalMinutes} min, on this Mac.`;
+      : `${countNoun({ count: transcriptCount, one: 'transcript' })}, ${totalMinutes} min, on this ${computerWord()}.`;
 
   if (list === null || (transcriptCount === 0 && !isOffered({ thing: 'transcripts' }))) {
     return null;

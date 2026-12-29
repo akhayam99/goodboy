@@ -1,6 +1,7 @@
 import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
 import { isOffered } from '../../shared/platform/isOffered';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   theme: ['dark mode', 'light mode', 'colour', 'color', 'appearance'],
@@ -28,8 +29,8 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'search-leave-out': ['exclude', 'hide from search', 'ignore'],
   'background-download': ['update', 'auto update', 'upgrade'],
   'suggest-cleanup': ['disk space', 'old worktrees', 'clean up', 'free space'],
-  'backup-export': ['save settings', 'move to another mac'],
-  'backup-import': ['restore settings', 'new mac'],
+  'backup-export': ['save settings', `move to another ${computerWord().toLowerCase()}`],
+  'backup-import': ['restore settings', `new ${computerWord().toLowerCase()}`],
   'delete-all-data': ['start over', 'reset everything', 'erase', 'wipe'],
   'speech-language': ['voice', 'microphone', 'dictation'],
   [REPLY_VOICE_ROW]: ['read aloud', 'speak', 'talk back', 'voice'],

@@ -13,6 +13,7 @@ import {
 } from '../../settings/settings';
 import type { AppStore } from '../../../store/store';
 import type { VoiceSetting } from './voiceSetting';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type FlagParams = {
   readonly isOn: boolean;
@@ -47,9 +48,9 @@ type SwitchParams = {
   readonly write: (params: WriteParams) => Promise<void>;
 };
 
-const NOT_STORED = 'This Mac did not keep the change.';
+const NOT_STORED = `This ${computerWord()} did not keep the change.`;
 
-const NO_REPLY_VOICE = 'This Mac has no voice for the answers.';
+const NO_REPLY_VOICE = `This ${computerWord()} has no voice for the answers.`;
 const REPLY_VOICE_OFF = `Turn on ${NAMES.replyVoice} in Settings first.`;
 
 const flagWord = ({ isOn }: FlagParams): string => (isOn ? 'on' : 'off');

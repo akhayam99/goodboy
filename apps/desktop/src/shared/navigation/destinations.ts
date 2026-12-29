@@ -5,6 +5,7 @@ import type { SystemThing } from '../platform/offers';
 import { NAMES, formerNamesOf } from '../utils/names';
 import { ACCOUNT_WORDS } from './accountWords';
 import { isOffered } from '../platform/isOffered';
+import { computerWord } from '../platform/computerWord';
 
 export type FootDestinationId = 'settings' | 'guide' | 'whatsNew';
 
@@ -292,7 +293,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     aliases: ['Open settings'],
     shortcutId: 'settings.open',
     group: 'setup',
-    meaning: 'How Goodboy behaves on this Mac and in this workspace.',
+    meaning: `How Goodboy behaves on this ${computerWord()} and in this workspace.`,
   },
   {
     id: 'guide',

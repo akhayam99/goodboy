@@ -4,6 +4,7 @@ import type { AcpAgent } from '@goodboy/types';
 import { ConfirmPopover, ICON_SIZE, IconButton } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly agent: AcpAgent;
@@ -39,7 +40,7 @@ export const AcpAgentRow = ({ agent }: Props) => {
         role="danger"
         icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
         title={`Remove "${agent.name}"?`}
-        description="Removes the agent from this Mac and from the picker."
+        description={`Removes the agent from this ${computerWord()} and from the picker.`}
         confirmLabel={`Remove ${agent.name}`}
         isOpen={isArmed}
         onConfirm={remove}

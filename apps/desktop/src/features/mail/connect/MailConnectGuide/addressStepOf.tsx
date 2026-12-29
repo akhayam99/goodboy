@@ -6,6 +6,7 @@ import type { MailConnect } from '../../hooks/useMailConnect';
 import type { KnownMailbox } from '../mailboxes';
 import { ReopenButton } from './ReopenButton';
 import { StepBody } from './StepBody';
+import { microsoftHelp } from './microsoftHelp';
 
 type Params = {
   readonly connect: MailConnect;
@@ -35,7 +36,7 @@ const addressNoteOf = ({ connect }: NoteParams): Note => {
     case 'microsoft':
       return {
         title: 'Microsoft takes no app password for mail',
-        help: 'On a Mac, add it to the Mail app and use that.',
+        help: microsoftHelp(),
         hasMac: true,
       };
     case 'notIcloud':

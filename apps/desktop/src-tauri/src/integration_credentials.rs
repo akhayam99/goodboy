@@ -36,6 +36,11 @@ macro_rules! token_cache {
 
 pub(crate) use token_cache;
 
+#[cfg(windows)]
+const KEY_STORE: &str = "Windows Credential Manager";
+#[cfg(not(windows))]
+const KEY_STORE: &str = "the keychain";
+
 #[derive(Debug, Error)]
 pub enum IntegrationCredentialError {
     #[error("unknown integration provider: {0}")]
@@ -44,7 +49,7 @@ pub enum IntegrationCredentialError {
     MissingWorkspace,
     #[error("a credential id is required")]
     MissingCredential,
-    #[error("the {provider} key for this connection is missing from the keychain, paste it again to reconnect")]
+    #[error("the {provider} key for this connection is missing from {KEY_STORE}, paste it again to reconnect")]
     MissingSecret {
         provider: String,
         credential_id: String,
@@ -947,6 +952,19 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(not(windows))]
+    fn a_missing_key_keeps_the_words_of_a_mac_and_linux() {
+        let error = IntegrationCredentialError::MissingSecret {
+            provider: "linear".to_string(),
+            credential_id: "cred-1".to_string(),
+        };
+        assert_eq!(
+            error.to_string(),
+            "the linear key for this connection is missing from the keychain, paste it again to reconnect"
+        );
+    }
 
     #[test]
     fn every_provider_cache_is_the_one_shared_store() {

@@ -9,6 +9,7 @@ import type { FolderRowContext } from './folderRowContext';
 import { FolderRowFrame } from './FolderRowFrame';
 import { tildePath } from './tildePath';
 import { isOffered } from '../../platform/isOffered';
+import { accessRefusedLineOf } from './accessRefusedLineOf';
 
 type Props = FolderRowContext & {
   readonly folder: UnreadableFolder;
@@ -68,7 +69,7 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
           <FolderNotice
             tone="danger"
             title={`Allow access to ${shown}.`}
-            body={`Access to ${protectedPlace({ shown })} was turned down${hasPrivacySettings ? ' in macOS' : ''}.`}
+            body={accessRefusedLineOf({ place: protectedPlace({ shown }) })}
             actions={
               <>
                 {!hasPrivacySettings ? null : (

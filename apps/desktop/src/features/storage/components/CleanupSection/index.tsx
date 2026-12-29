@@ -22,6 +22,7 @@ import { pluralize } from '../../../../shared/utils/pluralize';
 import { useCleanupItems } from '../../hooks/useCleanupItems';
 import { CleanupDoneNotice } from './CleanupDoneNotice';
 import { CleanupRow } from './CleanupRow';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 const GROUP_LABEL = {
   worktrees: 'Session folders',
@@ -193,10 +194,10 @@ export const CleanupSection = ({ scope }: Props) => {
         {elsewhere.length === 0 ? null : (
           <BandRow>
             <span className="min-w-0 flex-1 text-meta text-muted-foreground">
-              {`${pluralize(elsewhere.length, 'more item')} on this Mac · ${formatBytes({ bytes: elsewhere.reduce((sum, item) => sum + (item.bytes ?? 0), 0) })}`}
+              {`${pluralize(elsewhere.length, 'more item')} on this ${computerWord()} · ${formatBytes({ bytes: elsewhere.reduce((sum, item) => sum + (item.bytes ?? 0), 0) })}`}
             </span>
             <Button variant="ghost" size="sm" onClick={() => setStorageScope({ kind: 'all' })}>
-              Show the whole Mac
+              Show the whole {computerWord()}
             </Button>
           </BandRow>
         )}

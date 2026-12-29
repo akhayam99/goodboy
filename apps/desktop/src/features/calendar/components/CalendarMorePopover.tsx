@@ -1,5 +1,6 @@
 import { SelectableRow, StatusDot } from '@goodboy/ui';
 import type { MoreList } from '../moreRowsOf';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type Props = {
   readonly list: MoreList | null;
@@ -33,7 +34,11 @@ export const CalendarMorePopover = ({ list, onPick }: Props) => {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-body">{row.title}</span>
                 <span className="truncate text-meta tabular-nums text-faint-foreground">
-                  {[row.timeLabel, row.durationLabel, row.isListened ? 'heard on this Mac' : null]
+                  {[
+                    row.timeLabel,
+                    row.durationLabel,
+                    row.isListened ? `heard on this ${computerWord()}` : null,
+                  ]
                     .filter((part) => part !== null)
                     .join(', ')}
                 </span>

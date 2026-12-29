@@ -182,7 +182,7 @@ Rules around slices:
 - `utils/`: pure functions and constants. No `invoke`, no store, no React, no browser storage.
 - `lib/`: code that touches the runtime boundary: Tauri wrappers (`invokeCommand`, `db`, `dbBoot`, `editor`, `reveal`), the folder dialog (`pickFolder`), browser storage (`storage-keys`, `zoom` and the factor it last applied, `appliedZoom`), theme and the feature flags. A pure function does not belong here: put it in `utils/`.
 - `keyboard/`: the shortcut registry, its dispatcher, `useShortcut` and `isTypingTarget`.
-- `platform/`: which system this is (`currentPlatform`), and what each system offers. `offers.ts` is the one table, one line per thing, and it does not compile until a new thing has an answer for each system. A screen asks `isOffered({ thing })`, a registry entry says `needs`, and `offeredOnly` drops the entries this system lacks.
+- `platform/`: which system this is (`currentPlatform`), and what each system offers. `offers.ts` is the one table, one line per thing, and it does not compile until a new thing has an answer for each system. A screen asks `isOffered({ thing })`, a registry entry says `needs`, and `offeredOnly` drops the entries this system lacks. The words that change with the system live here too: `computerWord` (Mac or PC), `filesPlace`, `keyStoreWord` and `cleanedPlace`.
 - `navigation/`: the one list of destinations every door opens (`destinations.ts`, `openDestination.ts`) and the column, rail and studio place of a page.
 - `shellFocus/`: moving focus between the shell panels, resizing and splitting its columns, and moving a panel.
 - `detail-fields/`: the field builders the record detail panes render, one file per tracker.

@@ -16,6 +16,7 @@ import { revealInFileManager } from '../../../../shared/lib/reveal';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import type { OtherToolUsage } from '../../otherTools';
 import { OtherToolRow } from './OtherToolRow';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 const SHOWN_FROM_BYTES = 100 * 1024 * 1024;
 
@@ -75,7 +76,7 @@ export const OtherToolsSection = () => {
             <SkeletonRow label="Measuring the other tools" />
           </>
         ) : shown.length === 0 ? (
-          <EmptyLine>No other tool keeps more than 100 MB on this Mac.</EmptyLine>
+          <EmptyLine>No other tool keeps more than 100 MB on this {computerWord()}.</EmptyLine>
         ) : (
           shown.map((tool) => <OtherToolRow key={tool.id} tool={tool} onReveal={onReveal} />)
         )}

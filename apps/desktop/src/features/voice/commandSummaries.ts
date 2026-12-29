@@ -1,4 +1,6 @@
 import { isOffered } from '../../shared/platform/isOffered';
+import { filesPlace } from '../../shared/platform/filesPlace';
+import { isWindows } from '../../shared/platform/isWindows';
 
 export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'place.open': 'Open a named place in the app such as the calendar, tasks or home.',
@@ -373,13 +375,11 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
     'Erase a document for good, permanently, in one call, with no artifact.delete before it.',
   'artifact.saveSource': 'Save a copy of the document source to a chosen location.',
   'artifact.openInBrowser': 'Open the saved document file in the web browser.',
-  'artifact.showInFinder':
-    'Show a document, plan or report in Finder. For a file use exploreFile.reveal.',
+  'artifact.showInFinder': `Show a document, plan or report in ${filesPlace()}. For a file use exploreFile.reveal.`,
   'artifact.stop': 'Stop a document that an agent is still writing in a session.',
   'artifact.retry': 'Try again to write a document that never came out: try generating it again.',
   'exploreFile.openInEditor': 'Open the selected file in the code editor.',
-  'exploreFile.reveal':
-    'Show this file in Finder or its folder. For a document use artifact.showInFinder.',
+  'exploreFile.reveal': `Show this file in ${isWindows() ? 'its folder' : 'Finder or its folder'}. For a document use artifact.showInFinder.`,
   'exploreFile.openInTerminalApp':
     'Open the selected folder in the external terminal app; only for folders.',
   'contextSlot.edit': 'Rewrite a context section of a session such as the goal or summary.',

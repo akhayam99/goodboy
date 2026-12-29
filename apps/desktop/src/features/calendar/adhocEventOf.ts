@@ -2,6 +2,7 @@ import type { WeekGridBlock } from '@goodboy/ui';
 import { formatClock } from '../../shared/utils/time/formatClock';
 import type { MeetingState } from '../meetings/meetingStateOf';
 import { isAdHocMeetingOf } from './chip/isAdHocMeetingOf';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export const ADHOC_KEY_PREFIX = 'meeting:';
 
@@ -54,7 +55,12 @@ export const adhocEventOf = ({ state, dayStart, dayEnd, now }: Params): WeekGrid
     phase: state.isTranscribing ? 'live' : 'past',
     rangeLabel: `${startLabel} to ${formatClock({ at: end })}`,
     stateLabel: state.isTranscribing ? 'Live' : null,
-    ariaLabel: [startLabel, title, 'heard on this Mac', state.isTranscribing ? 'live' : null]
+    ariaLabel: [
+      startLabel,
+      title,
+      `heard on this ${computerWord()}`,
+      state.isTranscribing ? 'live' : null,
+    ]
       .filter((part) => part !== null)
       .join(' '),
   };

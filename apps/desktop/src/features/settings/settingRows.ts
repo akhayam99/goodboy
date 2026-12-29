@@ -20,6 +20,7 @@ import { fieldDef } from './workspaceSettings/fields';
 import { VOICE_MODEL_COPY } from './voiceModelCopy';
 import type { SystemThing } from '../../shared/platform/offers';
 import { isOffered } from '../../shared/platform/isOffered';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export type SettingRowPage =
   | {
@@ -214,7 +215,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'search-index',
     label: 'Index',
-    help: 'Kept up to date as you work. Never leaves this Mac.',
+    help: `Kept up to date as you work. Never leaves this ${computerWord()}.`,
     page: STORAGE,
     band: 'Search',
     formerNames: ['Search index'],

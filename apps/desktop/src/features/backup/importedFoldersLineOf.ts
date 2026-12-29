@@ -1,6 +1,7 @@
 import type { ConfigBundleImportResult } from '@goodboy/types';
 import { pluralize } from '../../shared/utils/pluralize';
 import { folderHolderLineOf } from './folderHolderLineOf';
+import { computerWord } from '../../shared/platform/computerWord';
 
 type Params = {
   readonly result: ConfigBundleImportResult;
@@ -13,7 +14,7 @@ export const importedFoldersLineOf = ({ result }: Params): string | null => {
   const missingLine =
     missing <= 0
       ? null
-      : `${pluralize(missing, 'folder')} of the backup ${missing === 1 ? "isn't" : "aren't"} on this Mac.`;
+      : `${pluralize(missing, 'folder')} of the backup ${missing === 1 ? "isn't" : "aren't"} on this ${computerWord()}.`;
   const heldLine =
     first === undefined
       ? null

@@ -1,5 +1,6 @@
 import type { FirstCommitEntry } from '@goodboy/types';
 import { fileCountLabel } from './fileCountLabel';
+import { isWindows } from '../../../../shared/platform/isWindows';
 
 type Params = {
   readonly entry: FirstCommitEntry;
@@ -41,7 +42,7 @@ const noteOf = ({ entry, isIncluded }: Params): string => {
     case 'secret':
       return 'looks like secrets, always left out';
     case 'system':
-      return 'Finder files, left out';
+      return isWindows() ? 'System files, left out' : 'Finder files, left out';
     case 'goodboy':
       return "Goodboy's own files, left out";
     case 'repository':

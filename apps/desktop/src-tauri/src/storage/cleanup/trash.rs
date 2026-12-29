@@ -1,6 +1,11 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+#[cfg(windows)]
+const CLEANED_PLACE: &str = "Goodboy's folder";
+#[cfg(not(windows))]
+const CLEANED_PLACE: &str = "the Trash";
+
 pub(crate) fn trash_dir_under(home: Option<&Path>, data: &Path) -> PathBuf {
     match (cfg!(target_os = "macos"), home) {
         (true, Some(home)) => home.join(".Trash"),
@@ -71,7 +76,7 @@ impl MoveFailure {
         match self {
             Self::NotMoved(error) => error,
             Self::CopiedOriginalLeft(error) => io::Error::other(format!(
-                "a copy is in the Trash, removing the original failed: {error}"
+                "a copy is in {CLEANED_PLACE}, removing the original failed: {error}"
             )),
         }
     }

@@ -7,6 +7,7 @@ import type {
   StorageFolderStatus,
   StorageFolderWhy,
 } from '../../store/slices/storage/types';
+import { computerWord } from '../../shared/platform/computerWord';
 
 const WHY_LABEL = {
   'active-session': 'Session in progress',
@@ -86,7 +87,7 @@ export const localCommitsNote = ({ folder }: FolderParams): string | null => {
   }
   const branch = folder.branch === '' ? 'the branch' : folder.branch;
   const commits = count === 1 ? '1 commit' : `${count} commits`;
-  return `${commits} only on this Mac, they stay on ${branch}`;
+  return `${commits} only on this ${computerWord()}, they stay on ${branch}`;
 };
 
 export const ARTIFACT_KIND_LABEL = {

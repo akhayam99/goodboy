@@ -1,4 +1,5 @@
 import type { GoodboyIgnoreMode } from '@goodboy/types';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type GoodboyIgnoreChoice = {
   readonly mode: Exclude<GoodboyIgnoreMode, 'existing'>;
@@ -9,7 +10,7 @@ type GoodboyIgnoreChoice = {
 export const GOODBOY_IGNORE_CHOICES: ReadonlyArray<GoodboyIgnoreChoice> = [
   {
     mode: 'this-mac',
-    label: 'This Mac only',
+    label: `This ${computerWord()} only`,
     hint: 'Nothing to commit. Teammates never get the rule.',
   },
   {

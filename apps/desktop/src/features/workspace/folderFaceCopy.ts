@@ -1,4 +1,5 @@
 import type { FolderPurpose } from '@goodboy/types';
+import { computerWord } from '../../shared/platform/computerWord';
 
 type FaceCopy = {
   readonly label: string;
@@ -32,7 +33,7 @@ export const FOLDER_FACE_COPY = {
   faces: ['code', 'documents'] satisfies ReadonlyArray<FolderPurpose>,
   documentsReadOnly:
     'Agents edit Markdown and text files. Word, PDF, Pages and Keynote files stay read only.',
-  documentsSaved: 'Every change is saved as a version on this Mac.',
+  documentsSaved: `Every change is saved as a version on this ${computerWord()}.`,
   plainChip: 'Plain folder',
   pickBlock: 'Pick what this folder is for.',
   inPlaceTrust: 'Agents edit files in place. Each turn is saved first, so you can restore it.',

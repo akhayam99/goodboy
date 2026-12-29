@@ -6,6 +6,7 @@ import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
 import { NAMES } from '../../../shared/utils/names';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 import { isOffered } from '../../../shared/platform/isOffered';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
@@ -173,7 +174,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Connect a calendar',
-        desc: `With none connected, the page asks right there: ${isOffered({ thing: 'menuBar' }) ? "Use this Mac's calendars or Add a link" : 'Add a link'}.`,
+        desc: `With none connected, the page asks right there: ${isOffered({ thing: 'menuBar' }) ? `Use this ${computerWord()}'s calendars or Add a link` : 'Add a link'}.`,
       },
     ],
     links: [],
@@ -202,7 +203,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     group: 'places',
     place: 'voice',
     title: NAMES.assistant,
-    lead: `${placeMeaning({ id: 'voice' })}${isOffered({ thing: 'talking' }) ? ' The sound never leaves your Mac and is never saved.' : ''}`,
+    lead: `${placeMeaning({ id: 'voice' })}${isOffered({ thing: 'talking' }) ? ` The sound never leaves your ${computerWord()} and is never saved.` : ''}`,
     points: [
       {
         term: NAMES.startListening,
@@ -349,14 +350,14 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Its rail lists the pages of this Mac. Rules and models are in Workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Its rail lists the pages of this ${computerWord()}. Rules and models are in Workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',
         desc: 'Copy from another workspace, or Restore defaults, previews every change before it applies. A field that differs from its default has a dot and a Reset.',
       },
       {
-        term: 'This Mac pages',
+        term: `This ${computerWord()} pages`,
         desc: `${NAMES.lookAndAlerts}, with Updates at its end, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}.${isOffered({ thing: 'phone' }) ? ` ${NAMES.iphone} shows once a phone is paired.` : ''}`,
       },
       {

@@ -11,12 +11,13 @@ import { withMountsReserved } from '../../runtime/auto/mountGuard/withMountsRese
 import { removeStorageFolder } from '../storage/removeStorageFolder';
 import type { StorageFolder } from '../storage/types';
 import type { CleanupDoneEntry, GetFn } from './types';
+import { cleanedPlace } from '../../../shared/platform/cleanedPlace';
 
 const REFUSAL_COPY = {
   'not-safe': 'It has changes or work in progress, so it stayed',
   'unpushed-commits': 'It has commits that are not pushed, so it stayed',
   'writer-lease-held': 'An agent is writing in it, so it stayed',
-  'no-trash': "The Trash isn't available, so it stayed",
+  'no-trash': `${cleanedPlace({ at: 'start' })} isn't available, so it stayed`,
 } as const satisfies Record<WorktreeTrashRefusal, string>;
 
 type Params = {
@@ -36,7 +37,7 @@ type DiscardParams = {
   readonly path: string;
 };
 
-const TRASH_COPY_KEPT = 'Part of it may be gone, and a full copy is in the Trash';
+const TRASH_COPY_KEPT = `Part of it may be gone, and a full copy is in ${cleanedPlace({ at: 'middle' })}`;
 
 const discardTrashCopy = async ({ get, receipt, path }: DiscardParams): Promise<boolean> => {
   try {
@@ -45,7 +46,7 @@ const discardTrashCopy = async ({ get, receipt, path }: DiscardParams): Promise<
   } catch (error) {
     await get().reportError({
       recovery: CHECK_STATE,
-      title: "Couldn't take the unused worktree copy out of the Trash",
+      title: `Couldn't take the unused worktree copy out of ${cleanedPlace({ at: 'middle' })}`,
       error,
       severity: 'warning',
     });
