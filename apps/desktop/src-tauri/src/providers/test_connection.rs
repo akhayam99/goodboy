@@ -241,8 +241,10 @@ pub async fn provider_test_connection(provider_id: String) -> ConnectionTestResu
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::fake_cli::FakeCli;
 
+    #[cfg(unix)]
     #[test]
     fn models_answer_with_elapsed_time() {
         let fake = FakeCli::stage("ok");
@@ -261,6 +263,7 @@ mod tests {
         assert_eq!(result.models, vec!["harborline-model".to_string()]);
     }
 
+    #[cfg(unix)]
     #[test]
     fn logged_out_returns_the_refusal_detail() {
         let fake = FakeCli::stage("logged-out");
@@ -279,6 +282,7 @@ mod tests {
         assert!(result.models.is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_slow_test_times_out_and_reaps_the_cli() {
         let fake = FakeCli::stage("slow");

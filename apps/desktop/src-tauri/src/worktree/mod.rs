@@ -31,6 +31,7 @@ mod person_commit;
 mod person_write;
 mod remove;
 mod restore;
+mod root;
 mod scratch;
 mod setup_proposal;
 pub(crate) mod signed_commit;
@@ -41,6 +42,8 @@ mod turn_files;
 mod types;
 mod update_base;
 mod viewed;
+#[cfg(all(test, windows))]
+mod windows_git_tests;
 
 pub(crate) use base::*;
 pub(crate) use base_divergence::*;
@@ -73,6 +76,7 @@ pub(crate) use orphans::*;
 pub(crate) use person_commit::*;
 pub(crate) use remove::*;
 pub(crate) use restore::*;
+pub(crate) use root::worktrees_parent;
 pub(crate) use scratch::*;
 pub(crate) use setup_proposal::*;
 pub(crate) use slug::*;

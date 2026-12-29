@@ -40,4 +40,16 @@ describe('fileLinkRelPath', () => {
   it('refuses the worktree folder itself', () => {
     expect(fileLinkRelPath({ root: ROOT, baseDir: ROOT, path: ROOT })).toBeNull();
   });
+
+  it('reads windows paths with either separator', () => {
+    const root = 'C:\\Users\\acme\\.goodboy\\wt\\a1b2c3d4\\gb-1';
+    expect(fileLinkRelPath({ root, baseDir: root, path: 'src/main.rs' })).toBe('src/main.rs');
+    expect(fileLinkRelPath({ root, baseDir: `${root}\\src`, path: '..\\README.md' })).toBe(
+      'README.md',
+    );
+    expect(fileLinkRelPath({ root, baseDir: root, path: `${root}\\src\\lib.rs` })).toBe(
+      'src/lib.rs',
+    );
+    expect(fileLinkRelPath({ root, baseDir: root, path: 'C:\\Windows\\win.ini' })).toBeNull();
+  });
 });

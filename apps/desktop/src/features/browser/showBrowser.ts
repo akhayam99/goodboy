@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { isWindows } from '../../shared/platform/isWindows';
 import { useAppStore } from '../../store';
 import { scopeWorkspaceOf } from '../../store/slices/browser/scopeWorkspaceOf';
 import { selectDockDrawer } from '../../store/slices/drawer/selectDockDrawer';
@@ -8,6 +9,9 @@ type Params = {
 };
 
 export const showBrowser = ({ sessionId }: Params): void => {
+  if (isWindows()) {
+    return;
+  }
   const state = useAppStore.getState();
   const owner = scopeWorkspaceOf({ sessionId }) === null ? sessionId : null;
   const drawer = selectDockDrawer({ state });

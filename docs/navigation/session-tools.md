@@ -22,6 +22,7 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   session its threads are Chat rows tied to the session, listed in Chat too
   ([session-ask.md](../turns/session-ask.md#storage-and-mock)). A code question in Fido offers **Ask about this session**, which opens that Ask with the question (`askHandoffOf`). `toggleRailTool` toggles each panel at the edge of the page. Explore, Agents and Context open from their pages and
   keys.
+- On Windows `railToolsOf` leaves Browser out ([browser.md](../browser.md#the-pane)).
 - Every tool head names what the tool looks at, the session's title or the
   workspace name (`useToolScope`, in the `count` slot of `DockPanelHead`). Ports
   keeps its snapshot line there: it reads the whole Mac.

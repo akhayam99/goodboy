@@ -60,7 +60,7 @@ export type ProviderDisplayInfo = ProviderInfoBase & {
   readonly isSignInRefused?: boolean;
 };
 
-const PROVIDER_DOCS: Record<ProviderId, string> = {
+export const PROVIDER_DOCS: Record<ProviderId, string> = {
   anthropic: 'https://docs.claude.com/en/docs/claude-code/overview',
   cursor: 'https://docs.cursor.com/en/cli/installation',
   codex: 'https://github.com/openai/codex#installation',

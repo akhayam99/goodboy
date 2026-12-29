@@ -31,6 +31,7 @@ impl SpawnKind {
         }
     }
 
+    #[cfg_attr(not(any(unix, test)), allow(dead_code))]
     pub fn parse(value: &str) -> Option<Self> {
         [
             SpawnKind::Turn,
@@ -45,6 +46,7 @@ impl SpawnKind {
         .find(|kind| kind.as_str() == value)
     }
 
+    #[cfg_attr(not(any(unix, test)), allow(dead_code))]
     pub fn is_swept_at_startup(self) -> bool {
         matches!(
             self,

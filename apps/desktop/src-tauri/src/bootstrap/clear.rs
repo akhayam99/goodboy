@@ -269,9 +269,11 @@ pub(crate) fn recover(
 }
 
 pub(crate) fn worktree_under_goodboy(root: &Path, worktree_path: &Path) -> Option<PathBuf> {
-    let parent = root.join(".goodboy").join("worktrees");
-    let resolved =
-        std::fs::canonicalize(worktree_path).unwrap_or_else(|_| worktree_path.to_path_buf());
-    let parent = std::fs::canonicalize(&parent).unwrap_or(parent);
-    (resolved.starts_with(&parent) && resolved != parent).then_some(resolved)
+    let parent = crate::worktree::worktrees_parent(root);
+    let resolved = crate::util::native_path::canonical(worktree_path)
+        .unwrap_or_else(|| worktree_path.to_path_buf());
+    let parent = crate::util::native_path::canonical(&parent).unwrap_or(parent);
+    let is_below = crate::util::native_path::is_inside(&resolved, &parent)
+        && !crate::util::native_path::same(&resolved, &parent);
+    is_below.then_some(resolved)
 }

@@ -1,3 +1,4 @@
+import { isWindows } from '../../shared/platform/isWindows';
 import type { OpenPlace, OpenPlaceParams } from './types';
 
 export const openPlaceOf = ({
@@ -10,6 +11,9 @@ export const openPlaceOf = ({
     return 'editor';
   }
   if (target.kind === 'saved-copy' && target.copy === 'wireframe') {
+    return 'your-browser';
+  }
+  if (isWindows()) {
     return 'your-browser';
   }
   return isOwnClick || mode === 'browser' || sessionId === null ? 'your-browser' : 'beside-session';

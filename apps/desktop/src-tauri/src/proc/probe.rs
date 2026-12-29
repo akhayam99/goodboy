@@ -41,6 +41,8 @@ pub(crate) fn spawn(command: &mut Command) -> std::io::Result<Child> {
     pipe_stdio(command);
     crate::aux_spawn::tag_spawn(command, crate::aux_spawn::SpawnKind::Probe);
     crate::process_group::isolate(command);
+    #[cfg(windows)]
+    crate::path_env::guard_windows_spawn(command)?;
     command.spawn()
 }
 
@@ -51,6 +53,8 @@ pub(crate) fn spawn_with_stdin(command: &mut Command) -> std::io::Result<Child> 
         .stderr(Stdio::null());
     crate::aux_spawn::tag_spawn(command, crate::aux_spawn::SpawnKind::Probe);
     crate::process_group::isolate(command);
+    #[cfg(windows)]
+    crate::path_env::guard_windows_spawn(command)?;
     command.spawn()
 }
 
@@ -71,6 +75,8 @@ fn spawn_in_session(command: &mut Command) -> std::io::Result<Child> {
 #[cfg(not(unix))]
 fn spawn_in_session(command: &mut Command) -> std::io::Result<Child> {
     pipe_stdio(command);
+    #[cfg(windows)]
+    crate::path_env::guard_windows_spawn(command)?;
     command.spawn()
 }
 

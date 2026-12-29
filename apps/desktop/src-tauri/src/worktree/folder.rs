@@ -1,10 +1,11 @@
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, inspect_worktree_with};
-use super::orphans::worktrees_parent;
 use super::remove::{
-    foreign_directory_reason_with, remove_worktree_checked_with, status_removal_reasons_with,
+    foreign_directory_reason_with, remove_dir_all_retrying, remove_worktree_checked_with,
+    status_removal_reasons_with,
 };
+use super::root::{worktrees_owner, worktrees_parent};
 use super::types::{
     WorktreeInspection, WorktreeRemovalMode, WorktreeRemovalReason, WorktreeRemovalResult,
 };
@@ -18,9 +19,9 @@ fn kept_folder(path: &Path, reason: WorktreeRemovalReason) -> WorktreeRemovalRes
 }
 
 pub(crate) fn contained_worktrees_parent(repo_path: &Path) -> Option<PathBuf> {
-    let repo = canonical_path(repo_path)?;
+    let owner = canonical_path(&worktrees_owner(repo_path))?;
     let parent = canonical_path(&worktrees_parent(repo_path))?;
-    parent.starts_with(&repo).then_some(parent)
+    parent.starts_with(&owner).then_some(parent)
 }
 
 fn unpushed_commit_count_with(
@@ -163,7 +164,7 @@ pub(crate) fn remove_worktree_folder_allowing(
     if mode == WorktreeRemovalMode::Safe {
         return Ok(kept_folder(&folder, WorktreeRemovalReason::NotRegistered));
     }
-    std::fs::remove_dir_all(&folder)?;
+    remove_dir_all_retrying(&folder)?;
     crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
     Ok(WorktreeRemovalResult::Removed {
         path: folder.to_string_lossy().into_owned(),

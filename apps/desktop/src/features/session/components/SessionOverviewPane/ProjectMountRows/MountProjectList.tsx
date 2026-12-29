@@ -1,5 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Star } from '@goodboy/ui/icons';
+import { baseNameOf } from '../../../../../shared/utils/nativePath/baseNameOf';
 import {
   cn,
   EmptyLine,
@@ -100,7 +101,7 @@ export const MountProjectList = ({
             ? {}
             : {
                 mountId: preflight.mountId,
-                dirName: preflight.targetPath.split('/').at(-1),
+                dirName: baseNameOf({ path: preflight.targetPath }),
                 ...(preflight.branch === null || preflight.isExistingBranch
                   ? {}
                   : { branch: preflight.branch }),

@@ -1,0 +1,84 @@
+name: windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'ak/windows'
+      - 'ak/windows-*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: windows check + clippy + test
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.98.1
+          components: clippy
+
+      - name: cache cargo
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: cargo-check-${{ runner.os }}-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: |
+            cargo-check-${{ runner.os }}-
+
+      - name: stub frontend dist
+        run: |
+          mkdir -p apps/desktop/dist
+          echo '<!doctype html>' > apps/desktop/dist/index.html
+
+      - name: check
+        working-directory: apps/desktop/src-tauri
+        run: cargo check --locked
+
+      - name: clippy
+        working-directory: apps/desktop/src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: test build
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --no-run
+
+      - name: spawn tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib 'path_env::'
+
+      - name: process lifecycle tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'proc::conpty::' 'bootstrap::lock::' 'proc::pty::'
+
+      - name: git and path tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- windows_git_tests native_path dir_link worktree::root
+
+      - name: shell and secret tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'
+
+      - name: query bridge tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'query_bridge::' 'proc::windows_pipe::'
+
+      - name: launch smoke tests
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'launch_smoke::'

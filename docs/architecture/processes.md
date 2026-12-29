@@ -50,10 +50,23 @@ Every process starts and stops through `src-tauri/src/proc/`.
   to the app binary with a probe tag, so a leftover one is swept at the next
   launch. It records the child in the ledger, drains stderr, and stops it when
   the handle drops. The helper also ends when its stdin closes.
-- **Windows.** Each CLI spawn gets its own Job Object with kill-on-close
-  (`process_group::Job`), so a cancel or the app dying ends the whole tree. The
+- **Windows.** Each agent spawn and each pty child gets its own Job Object
+  with kill-on-close (`proc/job.rs`), held as long as the run or the session,
+  so a stop, a closed session or the app dying ends the whole tree. The
   assignment happens right after the spawn, so a grandchild started in that
-  first instant can escape it.
+  first instant can escape it; a failed assignment (the app runs in a job that
+  refuses nesting) is logged and the child runs without one. `proc/job.rs`
+  keeps a weak map from leader pid to job, which `process_group::terminate`,
+  `pty::terminate_session` and `reap` use.
+- **A pty on Windows.** `path_env::spawn_pty` wraps the child in
+  `proc/conpty.rs::JobChild`: exit comes from waiting on the process handle, so
+  an exit code of 259 reads as an exit, and a kill ends the job. `pty::attach`
+  starts a watcher thread that closes the pseudo console once the child exits
+  (output never ends on its own while the console is open), then waits up to 5
+  seconds for the reader to reach the end. The reader always runs on its own
+  thread and never closes the console. A script run answers the cursor
+  position query (`ESC[6n` with `ESC[1;1R`) because no terminal view reads it;
+  the terminal and the provider login leave that to xterm.js.
 
 Locks never hide a child: registries, slots and the turn backlog open through
 `util::lock_or_recover`, so a poisoned lock does not skip the insert, the kill
@@ -122,7 +135,10 @@ one: a signal reads as 128 plus its number (a SIGKILL is 137).
 
 ## Ending a spawn
 
-`proc/reap.rs` ends everything a spawn started.
+`proc/reap.rs` ends everything a spawn started. On Windows it ends the
+leader's job instead (the steps below are unix): it lists the job's members
+with their image path, terminates the job and waits up to 2 seconds for it to
+empty. A leader without a job is left alone.
 
 1. It reads one `ps` table with the start time the kernel reports per row
    (`proc/kernel.rs`), through `proc::probe::run` with a 5 second deadline.
