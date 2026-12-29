@@ -160,11 +160,12 @@ describe('release workflow guardrails', () => {
   const effectiveContents = (block: string): string =>
     contentsPermission(block) ?? contentsPermission(header) ?? 'write';
 
-  it('has exactly the build, sign, linux, attach and two windows jobs', () => {
+  it('has exactly the build, sign, linux, attach, two windows and ready jobs', () => {
     expect([...blocks.keys()].sort()).toEqual([
       'attach',
       'build',
       'linux',
+      'ready',
       'sign',
       'windows',
       'windows-attach',
@@ -480,6 +481,30 @@ describe('the windows jobs of a release', () => {
     expect(/:\s*write/.test(windows)).toBe(false);
     expect(/tauri build --bundles nsis --no-sign -- --locked\s*$/m.test(windows)).toBe(true);
     expect(/GOODBOY_BUILD_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/.test(windows)).toBe(true);
+  });
+
+  it('reads the draft again after windows changed it, and a lost list turns the run red', () => {
+    const add = 'add the installer and its update entry to the draft';
+    expect(
+      isInOrder({ block: windowsAttach, names: ['say that the draft changes from here', add] }),
+    ).toBe(true);
+    const step = stepBlock({ block: windowsAttach, name: add });
+    const places = ['release-windows.mjs', 'release-ready.mjs', 'whole=yes', 'exit "$added"'].map(
+      (part) => step.indexOf(part),
+    );
+    expect(places.every((place, index) => place > (places[index - 1] ?? -1))).toBe(true);
+    const ready = jobBlock(blocks, 'ready');
+    expect(parseNeeds(ready)).toEqual(['attach', 'windows-attach']);
+    expect(ready).toContain("if: ${{ !cancelled() && needs.attach.result == 'success' }}");
+    expect(ready).toContain('permissions: {}');
+    expect(ready).not.toContain('continue-on-error');
+    expect(secretsIn(ready)).toEqual([]);
+  });
+
+  it('ends the run of an older commit when its tag moves', () => {
+    expect(readFileSync(RELEASE_WORKFLOW, 'utf8')).toMatch(
+      /^concurrency:\n {2}group: release-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: true$/m,
+    );
   });
 
   it('names the digest only after the installer was started and handed over', () => {

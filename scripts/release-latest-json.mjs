@@ -18,6 +18,16 @@ const assertEntry = ({ key, entry }) => {
   }
 };
 
+export const hasWindowsUpdate = ({ manifest }) =>
+  Object.keys(manifest.platforms ?? {}).some((key) => WINDOWS_KEYS.includes(key));
+
+export const withoutWindowsUpdate = ({ manifest }) => ({
+  ...manifest,
+  platforms: Object.fromEntries(
+    Object.entries(manifest.platforms ?? {}).filter(([key]) => !WINDOWS_KEYS.includes(key)),
+  ),
+});
+
 export const mergeWindowsUpdate = ({ manifest, signature, url, version }) => {
   if (!isRecord(manifest) || !isRecord(manifest.platforms)) {
     throw new Error('the update list names no platforms');

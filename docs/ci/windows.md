@@ -2,8 +2,8 @@
 
 > **Read this when** you change Rust that may compile differently on Windows,
 > a `cfg(unix)` or `cfg(windows)` gate, or the Windows bundle config. **Not
-> for** the macOS checks ([macos.md](macos.md)) or the release steps
-> ([../release.md](../release.md)), which build no Windows app today.
+> for** the macOS checks ([macos.md](macos.md)) or how a release gets its Windows
+> installer ([../release.md](../release.md)).
 
 ## What runs
 

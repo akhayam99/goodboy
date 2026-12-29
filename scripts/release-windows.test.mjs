@@ -81,7 +81,15 @@ const run = ({
     writeFileSync(signature.path, SIGNATURE);
   }
   const statePath = join(folder, 'state.json');
-  const start = { releases, assets, refused, cut, publishedAfter, writes: [], looks: 0 };
+  const start = {
+    releases,
+    assets,
+    refused,
+    cut,
+    publishedAfter,
+    writes: [],
+    looks: 0,
+  };
   writeFileSync(statePath, JSON.stringify(start));
   writeFileSync(join(folder, 'gh'), FAKE_GH);
   chmodSync(join(folder, 'gh'), 0o755);
@@ -97,7 +105,8 @@ const run = ({
   });
   const state = JSON.parse(readFileSync(statePath, 'utf8'));
   const textOf = (name) => state.assets.find((asset) => asset.name === name)?.text;
-  return { ...result, writes: state.writes, list: textOf('latest.json') };
+  const names = state.assets.map(({ name }) => name);
+  return { ...result, names, writes: state.writes, list: textOf('latest.json') };
 };
 
 describe('the windows installer of a release', () => {
@@ -130,15 +139,39 @@ describe('the windows installer of a release', () => {
     });
     assert.equal(again.status, 0, again.stderr);
     assert.equal(again.list, once.list);
-    assert.deepEqual(again.writes.slice(0, 2), [`delete ${INSTALLER}`, `put ${INSTALLER}`]);
+    assert.deepEqual(again.writes.slice(0, 4), [
+      'delete latest.json',
+      'put latest.json',
+      `delete ${INSTALLER}`,
+      `put ${INSTALLER}`,
+    ]);
+  });
+
+  it('names no windows file while a second run changes them', () => {
+    const once = run({});
+    const again = run({
+      assets: [
+        { id: 1, name: 'latest.json', text: once.list },
+        { id: 2, name: INSTALLER, text: 'older' },
+      ],
+      refused: [4, 5, 6],
+    });
+    assert.notEqual(again.status, 0);
+    assert.equal(again.list, listOf());
   });
 
   it('puts the list of the mac back when the new one is refused or arrives cut', () => {
-    for (const problem of [{ refused: [4] }, { cut: [4] }]) {
+    for (const problem of [{ refused: [4, 5, 6, 7] }, { cut: [4] }]) {
       const { status, list } = run(problem);
       assert.notEqual(status, 0);
       assert.equal(list, listOf());
     }
+  });
+
+  it('goes on after one refused upload', () => {
+    const { status, stderr, list } = run({ refused: [1, 4] });
+    assert.equal(status, 0, stderr);
+    assert.equal(list, run({}).list);
   });
 
   it('never touches a release that is published, missing or doubled', () => {

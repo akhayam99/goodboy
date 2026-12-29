@@ -3,10 +3,11 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { draftIdOf, ghJson, replaceAsset } from './lib/githubRelease.mjs';
+import { draftIdOf, dropAssets, ghJson, replaceAsset } from './lib/githubRelease.mjs';
 import { requiredEnv } from './lib/requiredEnv.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const WINDOWS_FILE = /-setup\.exe(\.sig)?$/;
 const UPDATER_PLATFORMS = [
   'darwin-aarch64',
   'darwin-x86_64',
@@ -77,6 +78,7 @@ const main = () => {
 
   const releaseId =
     draftIdOf({ repo, tag }) ?? createDraft({ repo, tag, sha, name: `${product} ${tag}`, notes });
+  dropAssets({ repo, releaseId, isDropped: ({ name }) => WINDOWS_FILE.test(name) });
   replaceAsset({ repo, releaseId, ...dmg });
   replaceAsset({ repo, releaseId, ...archive });
   replaceAsset({ repo, releaseId, ...signature });

@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: build unsigned universal app
@@ -554,6 +558,9 @@ jobs:
     environment: release
     permissions:
       contents: write
+    outputs:
+      touched: ${{ steps.touched.outputs.is }}
+      whole: ${{ steps.draft.outputs.whole }}
     steps:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -595,7 +602,37 @@ jobs:
           version="$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)"
           node "$RUNNER_TEMP/tauri-cli/node_modules/@tauri-apps/cli/tauri.js" signer sign --app-version "$version" "$RUNNER_TEMP"/windows/*-setup.exe
 
+      - name: say that the draft changes from here
+        id: touched
+        run: echo "is=yes" >> "$GITHUB_OUTPUT"
+
       - name: add the installer and its update entry to the draft
+        id: draft
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/release-windows.mjs "$RUNNER_TEMP/windows"
+        run: |
+          set -euo pipefail
+          added=0
+          node scripts/release-windows.mjs "$RUNNER_TEMP/windows" || added=$?
+          node scripts/release-ready.mjs
+          echo "whole=yes" >> "$GITHUB_OUTPUT"
+          exit "$added"
+
+  ready:
+    name: say whether the draft can be published
+    needs: [attach, windows-attach]
+    if: ${{ !cancelled() && needs.attach.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: read what the windows job left
+        env:
+          TOUCHED: ${{ needs.windows-attach.outputs.touched }}
+          WHOLE: ${{ needs.windows-attach.outputs.whole }}
+        run: |
+          if [ "$TOUCHED" = "yes" ] && [ "$WHOLE" != "yes" ]; then
+            echo "::error::the update list of the draft is not proven whole. Do not publish: run the sign job again, then the jobs after it"
+            exit 1
+          fi
+          echo "the draft can be published"

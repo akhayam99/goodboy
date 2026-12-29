@@ -63,8 +63,8 @@ There are three targets, all attached to the same draft release:
   It then uploads the three Linux files by release id through the REST asset
   upload endpoint, deleting an asset of the same name first, so nothing
   resolves the draft through the list. It checks that all seven assets are on
-  the draft. `sign` alone owns the release: name, body, `latest.json` and the
-  Mac signatures. Nothing here publishes the draft, so a red Linux or macOS job
+  the draft. `sign` alone owns the release: name, body and the Mac signatures.
+  It writes `latest.json`, and `windows-attach` adds to it. Nothing here publishes the draft, so a red Linux or macOS job
   leaves a draft that is missing assets and never a public partial release. A
   red job means do not publish that draft. Re-run the failed jobs; the attach
   job is safe to run again.
@@ -81,13 +81,24 @@ There are three targets, all attached to the same draft release:
   `scripts/release-windows.mjs` uploads the installer, its `.sig` and last a
   `latest.json` with two more entries, `windows-x86_64` and
   `windows-x86_64-nsis`. One bad entry would break the update check on every Mac,
-  so `mergeWindowsUpdate` refuses a list that is not whole. The script reads the
-  list back, puts the old one back if it did not arrive, and stops when the
-  release is already published.
-- Both Windows jobs have `continue-on-error`, and no other job needs them. When
-  one is red the run stays green and the draft is ready as it is: publish it.
+  so `mergeWindowsUpdate` refuses a list that is not whole. Each upload is
+  tried three times, the list is read back, and the one before returns when it
+  did not arrive. On a second run the Windows entries leave the list before the
+  files change, so an old signature never stands beside a new installer. The
+  script stops when the release is already published.
+- Both Windows jobs have `continue-on-error`, and no job that makes the Mac or
+  Linux files needs them.
   To add Windows later, run the `windows` job again before you publish, and
   `windows-attach` follows it. After that, the next release brings it.
+- At the end of `windows-attach`, `scripts/release-ready.mjs` reads the draft
+  again: the seven files, and an update list of this version that names a Mac and
+  only files of this draft. The last job, `ready`, has no token. It is red only
+  when Windows touched the draft and that check didn't pass: don't publish, run
+  `sign` again and the jobs after it. Without the list every Mac would fail its
+  update check. Green means publish.
+- A tag that moves to another commit ends the run of the older one
+  (`concurrency`), and `sign` takes the Windows files of an older build off the
+  draft it finds.
 - Publishing the draft triggers `.github/workflows/homebrew.yml`, which bumps
   the cask in the tap. If the release event does not fire, run that workflow
   by hand with the tag (see Homebrew tap).
