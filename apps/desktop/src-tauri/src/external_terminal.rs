@@ -1,3 +1,4 @@
+use crate::proc::program::program;
 use crate::util::MessageError;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -155,9 +156,7 @@ fn command_script(terminal: &KnownTerminal, command: &str) -> String {
 }
 
 fn start(mut command: Command) -> Result<(), String> {
-    let child = command.spawn().map_err(|error| error.to_string())?;
-    crate::proc::detach::detach(child);
-    Ok(())
+    crate::proc::detach::launch(&mut command).map_err(|error| error.to_string())
 }
 
 fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Result<(), String> {
@@ -165,12 +164,12 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
         let usable = Some(terminal)
             .filter(|candidate| candidate.can_run_command)
             .unwrap_or_else(default_terminal);
-        let mut osascript = Command::new("osascript");
+        let mut osascript = program("osascript");
         osascript.args(["-e", &command_script(usable, command)]);
         return start(osascript);
     }
     if cfg!(target_os = "windows") {
-        let mut cmd = Command::new("cmd");
+        let mut cmd = program("cmd");
         cmd.args(["/c", "start", "cmd", "/k", command]);
         return start(cmd);
     }
@@ -180,8 +179,8 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
         ("konsole", &["-e", "bash", "-c"]),
         ("xterm", &["-e", "bash", "-c"]),
     ];
-    for (program, base_args) in candidates {
-        let mut attempt = Command::new(program);
+    for (emulator, base_args) in candidates {
+        let mut attempt = program(emulator);
         attempt.args(base_args).arg(&paused);
         if start(attempt).is_ok() {
             return Ok(());
@@ -193,12 +192,12 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
 fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), String> {
     if cfg!(target_os = "macos") {
         let launch = folder_launch(terminal, folder);
-        let mut open = Command::new(&launch.program);
+        let mut open = program(&launch.program);
         open.args(&launch.args);
         return start(open);
     }
     if cfg!(target_os = "windows") {
-        let mut cmd = Command::new("cmd");
+        let mut cmd = program("cmd");
         cmd.args(["/c", "start", "cmd", "/k"]).current_dir(folder);
         return start(cmd);
     }
@@ -208,8 +207,8 @@ fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), Str
         ("konsole", vec!["--workdir".to_string(), dir]),
         ("xterm", Vec::new()),
     ];
-    for (program, args) in candidates {
-        let mut attempt = Command::new(program);
+    for (emulator, args) in candidates {
+        let mut attempt = program(emulator);
         attempt.args(args).current_dir(folder);
         if start(attempt).is_ok() {
             return Ok(());

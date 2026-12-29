@@ -69,12 +69,11 @@ fn probe_npm_prefix(search_path: &std::ffi::OsStr) -> Option<PathBuf> {
         env.push(("PATHEXT".into(), pathext));
     }
     let launch = super::launch::plan("npm", &env)?;
-    let mut command = std::process::Command::new(&launch.program);
+    let mut command = crate::proc::program::program(&launch.program);
     command
         .args(&launch.args)
         .args(["config", "get", "prefix"])
         .env("PATH", search_path);
-    super::hide_console(&mut command);
     let out = crate::proc::probe::run(command, Instant::now() + super::PROBE_TIMEOUT).ok()?;
     if out.timed_out || out.code != Some(0) {
         log::info!("[path] npm prefix probe gave no answer");

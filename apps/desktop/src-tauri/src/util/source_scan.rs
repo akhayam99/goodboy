@@ -39,6 +39,14 @@ fn production_lines(text: &str) -> Vec<(usize, &str)> {
     kept
 }
 
+pub(crate) fn hits_in(text: &str, needles: &[&str]) -> Vec<usize> {
+    production_lines(text)
+        .into_iter()
+        .filter(|(_, line)| needles.iter().any(|needle| line.contains(needle)))
+        .map(|(number, _)| number)
+        .collect()
+}
+
 pub(crate) fn production_hits(needles: &[&str], allowed_files: &[&str]) -> Vec<String> {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let mut files = Vec::new();
@@ -50,20 +58,18 @@ pub(crate) fn production_hits(needles: &[&str], allowed_files: &[&str]) -> Vec<S
             .strip_prefix(&src)
             .unwrap()
             .to_string_lossy()
-            .into_owned();
+            .replace('\\', "/");
         if allowed_files.contains(&relative.as_str())
             || name.ends_with("tests.rs")
             || name == "fake_cli.rs"
+            || name == "play.rs"
             || name == "source_scan.rs"
         {
             continue;
         }
         let text = std::fs::read_to_string(&path).unwrap();
-        for (line, content) in production_lines(&text) {
-            if needles.iter().any(|needle| content.contains(needle)) {
-                hits.push(format!("{relative}:{line}"));
-            }
-        }
+        let lines = hits_in(&text, needles);
+        hits.extend(lines.iter().map(|line| format!("{relative}:{line}")));
     }
     hits
 }

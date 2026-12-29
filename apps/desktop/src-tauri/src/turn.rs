@@ -1,5 +1,5 @@
 use std::io::{BufRead, BufReader};
-use std::process::{Child, ChildStderr, ChildStdout, Command};
+use std::process::{ChildStderr, ChildStdout, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -447,7 +447,7 @@ fn run_config_dir_for(
 }
 
 type SpawnedTurn = (
-    Child,
+    crate::proc::tree::Started,
     Vec<crate::worktree_writer::RunLeaseGuard>,
     crate::query_bridge::TurnProcess,
 );
@@ -979,10 +979,14 @@ pub(crate) async fn measure_quiet(
     if turns.is_empty() {
         return Ok(Vec::new());
     }
-    let pids: Vec<u32> = turns.iter().map(|turn| turn.pid).collect();
-    let cpus = tauri::async_runtime::spawn_blocking(move || crate::proc::reap::trees_cpu(&pids))
-        .await
-        .map_err(|error| TurnError::Io(std::io::Error::other(error)))?;
+    let trees: Vec<crate::proc::tree::Tree> = lock_or_recover(&registry.0)
+        .values()
+        .map(|live| live.tree().clone())
+        .collect();
+    let cpus =
+        tauri::async_runtime::spawn_blocking(move || crate::proc::tree::processor_time_of(&trees))
+            .await
+            .map_err(|error| TurnError::Io(std::io::Error::other(error)))?;
     Ok(registry.3.measure(turns, &cpus, std::time::Instant::now()))
 }
 
@@ -1135,7 +1139,7 @@ pub(crate) fn forward_lines<S: EventSink>(
                         format_limit(MAX_TURN_LINE_BYTES as u64)
                     ),
                 });
-                crate::process_group::terminate(live.pid);
+                live.tree().terminate();
                 break;
             }
             Err(err) => {

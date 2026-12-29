@@ -19,6 +19,10 @@ deadline.
 | Linux    | `/proc/net/tcp`, `tcp6` and the `/proc/<pid>/fd` socket inodes                                                |
 | Windows  | nothing, and `platform_supported: false`                                                                      |
 
+Windows waits for a version that can also list the ports. The tree of a run is
+there already (`proc/tree.rs`), but a page with runs and no ports would call a
+busy port free, so it says it is not supported instead.
+
 `processes` holds only the listener holders and every process in a process
 group the ledger knows, so the page can tell a leftover from a stranger.
 
@@ -57,8 +61,8 @@ config, and published compose ports.
    id it reads for the pid right before signalling is not the `birthId` the
    caller sampled, or is missing on either side. Nothing is signalled then.
 2. It sends SIGTERM (SIGKILL with `force`) and polls for up to 3 seconds; a
-   zombie counts as gone. On Windows the same refusals sit in front of
-   `TerminateProcess`.
+   zombie counts as gone. On Windows the same refusals come first and
+   the process is then ended at once: there is no polite stop.
 
 The Goodboy rows never call it first. `stopGoodboyRow` routes to the script
 cancel, the terminal close or the turn cancel, and falls back to

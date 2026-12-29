@@ -8,8 +8,6 @@ const GROUP_DRAIN_POLLS: u32 = 6;
 #[cfg(unix)]
 const GROUP_DRAIN_INTERVAL: Duration = Duration::from_millis(50);
 
-pub const CAN_TERMINATE: bool = cfg!(unix);
-
 #[cfg(unix)]
 pub fn isolate(command: &mut Command) {
     use std::os::unix::process::CommandExt;
@@ -35,22 +33,12 @@ pub fn terminate(pid: u32) {
     let _ = signal::send_to_group(pid, Signal::Kill);
 }
 
-#[cfg(windows)]
-pub fn terminate(pid: u32) {
-    crate::proc::job::terminate_leader(pid);
-}
-
 #[cfg(unix)]
 pub fn kill(pid: u32) {
     use crate::proc::signal::{self, Signal};
     if signal::send_to_group(pid, Signal::Kill).is_err() {
         let _ = signal::send(pid, Signal::Kill);
     }
-}
-
-#[cfg(windows)]
-pub fn kill(pid: u32) {
-    crate::proc::job::terminate_leader(pid);
 }
 
 #[cfg(all(test, unix))]

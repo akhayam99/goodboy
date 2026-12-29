@@ -15,7 +15,6 @@ use crate::proc::ledger::LedgerEntry;
 use crate::util::MessageError;
 
 #[cfg(target_os = "macos")]
-use std::process::Command;
 #[cfg(target_os = "macos")]
 use std::time::{Duration, Instant};
 
@@ -135,7 +134,7 @@ fn csv(pids: impl IntoIterator<Item = u32>) -> String {
 
 #[cfg(target_os = "macos")]
 fn run_tool(program: &str, args: &[&str]) -> Result<String, String> {
-    let mut command = Command::new(program);
+    let mut command = crate::proc::program::program(program);
     command.args(args);
     let output = crate::proc::probe::run(command, Instant::now() + TOOL_DEADLINE)
         .map_err(|error| format!("{program}: {error}"))?;

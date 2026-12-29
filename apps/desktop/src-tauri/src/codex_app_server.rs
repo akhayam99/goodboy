@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use thiserror::Error;
 
 use crate::path_env;
+use crate::proc::tree::{self, Road, StartParams};
 use crate::scratch_dir::{prepare_probe_dir, ScratchDirError};
 
 const READ_TIMEOUT: Duration = Duration::from_secs(15);
@@ -153,9 +154,11 @@ fn call_with(
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     crate::process_group::isolate(&mut command);
-    let mut child = command
-        .spawn()
-        .map_err(|e| CodexAppServerError::SpawnFailed(e.to_string()))?;
+    let mut child = tree::start(StartParams {
+        command: &mut command,
+        road: Road::Tool,
+    })
+    .map_err(|e| CodexAppServerError::SpawnFailed(e.to_string()))?;
     let result = (|| {
         let lines = spawn_line_reader(&mut child)?;
         let mut stdin = child
@@ -164,8 +167,7 @@ fn call_with(
             .ok_or_else(|| CodexAppServerError::SpawnFailed("no stdin".to_string()))?;
         converse(&mut stdin, &lines, method, params, Instant::now() + timeout)
     })();
-    crate::process_group::kill(child.id());
-    let _ = child.kill();
+    child.tree().end_now();
     let _ = child.wait();
     result
 }

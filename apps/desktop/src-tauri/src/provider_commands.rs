@@ -491,7 +491,7 @@ mod tests {
             &std::env::var_os("PATH").unwrap_or_default(),
         )))
         .expect("path");
-        let shell = crate::windows_shell::powershell().expect("powershell");
+        let shell = crate::windows_shell::powershell();
         let out = std::process::Command::new(shell)
             .args(crate::windows_shell::hidden_script_args(&script))
             .env("PATH", path)
@@ -519,7 +519,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn a_failing_windows_step_reports_its_own_exit_code() {
-        let shell = crate::windows_shell::powershell().expect("powershell");
+        let shell = crate::windows_shell::powershell();
         let out = std::process::Command::new(shell)
             .args(crate::windows_shell::hidden_script_args(
                 &powershell_script("cmd /c exit 7"),

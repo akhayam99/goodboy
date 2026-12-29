@@ -4,14 +4,18 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use portable_pty::{ExitStatus, MasterPty, PtySize};
+use portable_pty::{CommandBuilder, ExitStatus, MasterPty, PtySize, SlavePty};
 
+use crate::proc::tree::Road;
 use crate::util::lock_or_recover;
 
 #[cfg(unix)]
 use crate::proc::signal::{self, Signal};
 
+#[cfg(not(windows))]
 pub(crate) type PtyChild = Box<dyn portable_pty::Child + Send + Sync>;
+#[cfg(windows)]
+pub(crate) type PtyChild = crate::proc::console::ConsoleChild;
 pub(crate) type MasterCell = Mutex<Option<Box<dyn MasterPty + Send>>>;
 pub(crate) type MasterSlot = Arc<MasterCell>;
 
@@ -20,7 +24,7 @@ const SESSION_DRAIN_POLLS: usize = 6;
 #[cfg(unix)]
 const SESSION_DRAIN_INTERVAL: Duration = Duration::from_millis(50);
 #[cfg(windows)]
-const SESSION_DRAIN_BUDGET: Duration = Duration::from_millis(300);
+const STOP_BUDGET: Duration = Duration::from_secs(2);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CursorReply {
@@ -28,7 +32,44 @@ pub(crate) enum CursorReply {
     FromApp,
 }
 
+pub(crate) struct StartParams<'a> {
+    pub(crate) slave: &'a dyn SlavePty,
+    pub(crate) command: CommandBuilder,
+    pub(crate) road: Road,
+}
+
+#[cfg(not(windows))]
+fn spawn(
+    StartParams {
+        slave,
+        command,
+        road,
+    }: StartParams<'_>,
+) -> Result<PtyChild, String> {
+    let _ = road;
+    slave
+        .spawn_command(command)
+        .map_err(|error| error.to_string())
+}
+
+#[cfg(windows)]
+fn spawn(params: StartParams<'_>) -> Result<PtyChild, String> {
+    crate::proc::console::start(params).map_err(|error| error.to_string())
+}
+
+pub(crate) fn start(mut params: StartParams<'_>) -> Result<PtyChild, String> {
+    crate::path_env::prepare_pty(&mut params.command)?;
+    spawn(params)
+}
+
 pub(crate) struct PtyMaster(MasterSlot);
+
+#[cfg(windows)]
+impl Drop for PtyMaster {
+    fn drop(&mut self) {
+        crate::proc::console::close_apart(lock_or_recover(&self.0).take());
+    }
+}
 
 impl PtyMaster {
     pub(crate) fn resize(&self, size: PtySize) -> Result<(), String> {
@@ -77,10 +118,10 @@ pub(crate) fn attach(
     let input = PtyInput::spawn(writer);
     let slot: MasterSlot = Arc::new(Mutex::new(Some(master)));
     #[cfg(windows)]
-    let reader = crate::proc::conpty::watch(crate::proc::conpty::WatchParams {
+    let reader = crate::proc::console::watch(crate::proc::console::WatchParams {
         child,
         master: &slot,
-        reader,
+        output: reader,
         input: &input,
         cursor,
     });
@@ -139,24 +180,8 @@ pub(crate) fn terminate_session(leader_pid: u32) -> usize {
     signalled
 }
 
-#[cfg(windows)]
-pub(crate) fn terminate_session(leader_pid: u32) -> usize {
-    let Some(job) = crate::proc::job::Job::of_leader(leader_pid) else {
-        return 0;
-    };
-    let signalled = job
-        .member_pids()
-        .into_iter()
-        .filter(|pid| *pid != leader_pid)
-        .count();
-    job.terminate();
-    if !job.wait_until_empty(SESSION_DRAIN_BUDGET) {
-        log::warn!("[pty] the session of {leader_pid} still has processes after its job ended");
-    }
-    signalled
-}
-
-pub(crate) fn reap_session(leader_pid: Option<u32>, spawn_id: &str) -> usize {
+#[cfg(unix)]
+fn reap_session(leader_pid: Option<u32>, spawn_id: &str) -> usize {
     crate::proc::ledger::forget(spawn_id);
     let signalled = leader_pid.map(terminate_session).unwrap_or(0);
     let report = crate::proc::reap::reap(crate::proc::reap::ReapParams {
@@ -167,10 +192,21 @@ pub(crate) fn reap_session(leader_pid: Option<u32>, spawn_id: &str) -> usize {
     signalled + report.stopped.len()
 }
 
+#[cfg(unix)]
 pub(crate) fn stop(child: &mut PtyChild, spawn_id: &str, label: &str) -> usize {
     let signalled = reap_session(child.process_id(), spawn_id);
     crate::logging::note_kill_failure(label, child.kill());
     signalled
+}
+
+#[cfg(windows)]
+pub(crate) fn stop(child: &mut PtyChild, spawn_id: &str, label: &str) -> usize {
+    crate::proc::ledger::forget(spawn_id);
+    let stopped = child.close();
+    if !child.has_ended_within(STOP_BUDGET) {
+        log::warn!("[pty] {label}: the program is still running after it was ended");
+    }
+    stopped
 }
 
 pub(crate) fn wait_for_exit<T>(
@@ -227,6 +263,9 @@ impl PtyInput {
         }
     }
 }
+
+#[cfg(test)]
+pub(crate) mod contract_tests;
 
 #[cfg(test)]
 mod tests {

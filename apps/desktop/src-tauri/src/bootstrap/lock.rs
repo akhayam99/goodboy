@@ -24,7 +24,7 @@ fn is_alive(pid: i32) -> bool {
 #[cfg(windows)]
 fn is_alive(pid: i32) -> bool {
     match u32::try_from(pid) {
-        Ok(pid) if pid > 0 => crate::proc::job::is_pid_alive(pid),
+        Ok(pid) if pid > 0 => crate::proc::process_handle::is_pid_alive(pid),
         _ => false,
     }
 }

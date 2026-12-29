@@ -1180,6 +1180,7 @@ mod tests {
         (dir, db_path, snapshot_path, conn)
     }
 
+    #[cfg(unix)]
     fn file_names(dir: &std::path::Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
             .unwrap()

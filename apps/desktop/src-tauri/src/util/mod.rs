@@ -83,6 +83,8 @@ pub(crate) mod redact;
 pub(crate) mod scoped_path;
 #[cfg(test)]
 pub(crate) mod source_scan;
+#[cfg(test)]
+pub(crate) mod test_time;
 mod time;
 #[cfg(test)]
 pub(crate) mod wire_shape;

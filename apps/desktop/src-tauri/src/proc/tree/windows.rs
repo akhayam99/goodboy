@@ -1,0 +1,287 @@
+use std::collections::{HashMap, HashSet};
+use std::io;
+use std::os::windows::process::CommandExt;
+use std::process::{Child, Command};
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
+
+use super::{Ended, Road};
+use crate::proc::job::Job;
+use crate::proc::process_handle::{let_run, ProcessHandle, Reach};
+use crate::proc::reap::{ReapReport, StoppedProcess};
+use crate::proc::{toolhelp, visible_windows};
+
+const END_BUDGET: Duration = Duration::from_secs(2);
+const ROUND_PAUSE: Duration = Duration::from_millis(20);
+const CONSOLE_HOST: &str = "conhost.exe";
+
+#[derive(Debug, Clone)]
+pub(crate) struct Tree {
+    leader: u32,
+    road: Road,
+    job: Arc<Job>,
+}
+
+fn not_started(cause: &io::Error) -> io::Error {
+    io::Error::new(cause.kind(), format!("the program couldn't start: {cause}"))
+}
+
+fn held_in_a_job(leader: &ProcessHandle) -> io::Result<Job> {
+    let job = Job::that_ends_with_us()?;
+    job.take(leader)?;
+    Ok(job)
+}
+
+pub(super) fn start(command: &mut Command) -> io::Result<(Child, Tree)> {
+    start_in(command, held_in_a_job)
+}
+
+pub(super) fn start_in(
+    command: &mut Command,
+    hold: impl FnOnce(&ProcessHandle) -> io::Result<Job>,
+) -> io::Result<(Child, Tree)> {
+    crate::path_env::refuse_risky_batch_call(command)?;
+    command.creation_flags(CREATE_NO_WINDOW | CREATE_SUSPENDED);
+    let mut child = command.spawn()?;
+    let leader = child.id();
+    let held = ProcessHandle::of(&child)
+        .and_then(|process| hold(&process))
+        .and_then(|job| let_run(leader).map(|()| job));
+    let job = match held {
+        Ok(job) => job,
+        Err(error) => {
+            crate::logging::note_kill_failure("a program outside its job", child.kill());
+            let _ = child.wait();
+            return Err(not_started(&error));
+        }
+    };
+    let tree = Tree {
+        leader,
+        road: Road::Run,
+        job: Arc::new(job),
+    };
+    Ok((child, tree))
+}
+
+pub(crate) struct AdoptParams<'a> {
+    pub(crate) leader: u32,
+    pub(crate) process: &'a ProcessHandle,
+    pub(crate) road: Road,
+}
+
+pub(crate) fn adopt(
+    AdoptParams {
+        leader,
+        process,
+        road,
+    }: AdoptParams<'_>,
+) -> io::Result<Tree> {
+    let job = Job::that_ends_with_us().map_err(|error| not_started(&error))?;
+    if let Err(error) = job.take(process) {
+        if !process.has_ended() {
+            return Err(not_started(&error));
+        }
+    }
+    let tree = Tree {
+        leader,
+        road,
+        job: Arc::new(job),
+    };
+    tree.take_children_born_before_the_job(process);
+    Ok(tree)
+}
+
+struct Newcomer {
+    pid: u32,
+    started: u64,
+    process: ProcessHandle,
+}
+
+fn newcomers_of(family: &HashMap<u32, u64>) -> Vec<Newcomer> {
+    toolhelp::processes()
+        .into_iter()
+        .filter(|listed| !family.contains_key(&listed.pid))
+        .filter_map(|listed| {
+            let parent_started = *family.get(&listed.parent)?;
+            let process = ProcessHandle::open(listed.pid, Reach::Control).ok()?;
+            let started = process.started_at()?;
+            (started >= parent_started).then_some(Newcomer {
+                pid: listed.pid,
+                started,
+                process,
+            })
+        })
+        .collect()
+}
+
+fn described(pid: u32) -> Option<StoppedProcess> {
+    let program = ProcessHandle::open(pid, Reach::Watch).ok()?.program()?;
+    let name = program
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    Some(StoppedProcess {
+        pid,
+        name,
+        port: None,
+        path: program.to_string_lossy().into_owned(),
+    })
+}
+
+impl Tree {
+    fn take_children_born_before_the_job(&self, leader: &ProcessHandle) {
+        let mut family = HashMap::from([(self.leader, leader.started_at().unwrap_or_default())]);
+        loop {
+            let newcomers = newcomers_of(&family);
+            if newcomers.is_empty() {
+                return;
+            }
+            for newcomer in newcomers {
+                family.insert(newcomer.pid, newcomer.started);
+                if self.job.holds(&newcomer.process) {
+                    continue;
+                }
+                if let Err(error) = self.job.take(&newcomer.process) {
+                    log::warn!(
+                        "[proc] process {} of run {} stays outside its job: {error}",
+                        newcomer.pid,
+                        self.leader
+                    );
+                }
+            }
+        }
+    }
+
+    pub(super) fn take_road(&mut self, road: Road) {
+        self.road = road;
+    }
+
+    pub(super) fn kill_leader(&self, _leader: &mut Child) -> io::Result<()> {
+        self.job.end_all();
+        Ok(())
+    }
+
+    fn told(&self, ended: impl IntoIterator<Item = StoppedProcess>) -> ReapReport {
+        ReapReport {
+            stopped: ended
+                .into_iter()
+                .filter(|process| process.pid != self.leader)
+                .filter(|process| !process.name.eq_ignore_ascii_case(CONSOLE_HOST))
+                .collect(),
+            is_scanned: true,
+        }
+    }
+
+    fn end_all(&self) -> Vec<StoppedProcess> {
+        let ended = self
+            .job
+            .members()
+            .into_iter()
+            .filter_map(described)
+            .collect();
+        self.job.end_all();
+        if !self.job.is_empty_within(END_BUDGET) {
+            log::warn!(
+                "[proc] run {} still has processes after it was ended",
+                self.leader
+            );
+        }
+        ended
+    }
+
+    fn with_a_window(&self, members: &HashSet<u32>) -> HashSet<u32> {
+        let mut spared: HashSet<u32> = visible_windows::owners()
+            .into_iter()
+            .filter(|pid| *pid != self.leader && members.contains(pid))
+            .collect();
+        if spared.is_empty() {
+            return spared;
+        }
+        let listed = toolhelp::processes();
+        loop {
+            let started: Vec<u32> = listed
+                .iter()
+                .filter(|process| members.contains(&process.pid))
+                .filter(|process| spared.contains(&process.parent))
+                .filter(|process| !spared.contains(&process.pid))
+                .map(|process| process.pid)
+                .collect();
+            if started.is_empty() {
+                return spared;
+            }
+            spared.extend(started);
+        }
+    }
+
+    fn end_member(&self, pid: u32) {
+        let Ok(process) = ProcessHandle::open(pid, Reach::Control) else {
+            return;
+        };
+        if !self.job.holds(&process) {
+            return;
+        }
+        crate::logging::note_kill_failure("a program of a closed terminal", process.end());
+    }
+
+    fn end_all_but_windows(&self) -> Vec<StoppedProcess> {
+        let deadline = Instant::now() + END_BUDGET;
+        let mut ended: HashMap<u32, StoppedProcess> = HashMap::new();
+        loop {
+            let members: HashSet<u32> = self.job.members().into_iter().collect();
+            let spared = self.with_a_window(&members);
+            if spared.is_empty() {
+                ended.extend(self.end_all().into_iter().map(|one| (one.pid, one)));
+                break;
+            }
+            let others: Vec<u32> = members.difference(&spared).copied().collect();
+            if others.is_empty() || Instant::now() >= deadline {
+                self.job.let_go();
+                break;
+            }
+            for pid in others {
+                ended.extend(described(pid).map(|one| (pid, one)));
+                self.end_member(pid);
+            }
+            std::thread::sleep(ROUND_PAUSE);
+        }
+        ended.into_values().collect()
+    }
+
+    pub(crate) fn end(&self, _spawn_id: Option<&str>) -> ReapReport {
+        match self.road {
+            Road::Run | Road::Tool => self.told(self.end_all()),
+            Road::Shell => self.told(self.end_all_but_windows()),
+        }
+    }
+
+    pub(crate) fn sweep(&self, _ended: &Ended, _spawn_id: Option<&str>) -> ReapReport {
+        match self.road {
+            Road::Run => self.told(self.end_all()),
+            Road::Shell | Road::Tool => {
+                self.job.let_go();
+                ReapReport::default()
+            }
+        }
+    }
+
+    pub(crate) fn terminate(&self) {
+        self.job.end_all();
+    }
+
+    pub(crate) fn end_now(&self) {
+        self.job.end_all();
+    }
+
+    pub(crate) fn processor_time(&self) -> Option<u64> {
+        self.job.usage().map(|usage| usage.processor_time)
+    }
+}
+
+pub(crate) fn processor_time_of(trees: &[Tree]) -> HashMap<u32, u64> {
+    trees
+        .iter()
+        .filter_map(|tree| Some((tree.leader, tree.processor_time()?)))
+        .collect()
+}

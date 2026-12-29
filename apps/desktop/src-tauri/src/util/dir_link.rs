@@ -1,6 +1,5 @@
 use std::io;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::path::Path;
 
 const ERROR_PRIVILEGE_NOT_HELD: i32 = 1314;
 
@@ -12,11 +11,6 @@ pub(crate) fn link_dir(resolved: &Path, target: &Path, link: &Path) -> io::Resul
         }
         Err(error) => Err(error),
     }
-}
-
-fn cmd_exe() -> PathBuf {
-    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-    PathBuf::from(root).join("System32").join("cmd.exe")
 }
 
 fn quoted_for_cmd(path: &Path) -> io::Result<String> {
@@ -37,13 +31,12 @@ pub(crate) fn junction(target: &Path, link: &Path) -> io::Result<()> {
     let target = super::native_path::canonical(target)
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "link target is missing"))?;
     let link = super::native_path::simplified(link.to_path_buf());
-    let mut command = Command::new(cmd_exe());
+    let mut command = crate::proc::program::program(crate::path_env::system32().join("cmd.exe"));
     command.raw_arg(format!(
         "/d /v:off /c mklink /J {} {}",
         quoted_for_cmd(&link)?,
         quoted_for_cmd(&target)?
     ));
-    crate::path_env::hide_console(&mut command);
     let out = command.output()?;
     let is_linked = std::fs::symlink_metadata(&link)
         .map(|meta| meta.file_type().is_symlink())
@@ -59,6 +52,8 @@ pub(crate) fn junction(target: &Path, link: &Path) -> io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+
     use super::*;
 
     struct Scratch(PathBuf);

@@ -38,35 +38,65 @@ Every process starts and stops through `src-tauri/src/proc/`.
 - **A pty.** `proc/pty.rs` owns the wait and the stop of every pty session
   (terminal, provider login, script). `wait_for_exit` holds the session lock
   only for each `try_wait` poll, so a close or cancel is never queued behind a
-  running child. A live script `run_id` is refused (`duplicate`), and a
+  running child. `pty::start` is the only start. A live script `run_id` is refused (`duplicate`), and a
   finished run removes only its own registry entry, never a newer run under a
   reused id.
 - **Signals and opens.** `proc/signal.rs` holds the only `kill`, `killpg`,
   liveness and session lookups (R7 in `docs/rust.md`), and `proc/open.rs` the
   only OS open (`open_target`, `open_path`, refused for an executable, and
-  `reveal`). Their children are detached and reaped. Editor detection uses
+  `reveal`). A program that must outlive the app goes through
+  `proc::detach::launch`, which reaps it. Editor detection uses
   `path_env::which`, with no `which` process.
 - **The speech engine.** `proc/engine_helper.rs` starts the signed helper next
   to the app binary with a probe tag, so a leftover one is swept at the next
   launch. It records the child in the ledger, drains stderr, and stops it when
   the handle drops. The helper also ends when its stdin closes.
-- **Windows.** Each agent spawn and each pty child gets its own Job Object
-  with kill-on-close (`proc/job.rs`), held as long as the run or the session,
-  so a stop, a closed session or the app dying ends the whole tree. The
-  assignment happens right after the spawn, so a grandchild started in that
-  first instant can escape it; a failed assignment (the app runs in a job that
-  refuses nesting) is logged and the child runs without one. `proc/job.rs`
-  keeps a weak map from leader pid to job, which `process_group::terminate`,
-  `pty::terminate_session` and `reap` use.
-- **A pty on Windows.** `path_env::spawn_pty` wraps the child in
-  `proc/conpty.rs::JobChild`: exit comes from waiting on the process handle, so
-  an exit code of 259 reads as an exit, and a kill ends the job. `pty::attach`
-  starts a watcher thread that closes the pseudo console once the child exits
-  (output never ends on its own while the console is open), then waits up to 5
-  seconds for the reader to reach the end. The reader always runs on its own
-  thread and never closes the console. A script run answers the cursor
-  position query (`ESC[6n` with `ESC[1;1R`) because no terminal view reads it;
-  the terminal and the provider login leave that to xterm.js.
+
+### One owner of a process tree
+
+`proc/tree.rs` starts a program and holds everything it starts. The functions
+are the same on every system: `start`, `end` (now, the whole tree), `sweep`
+(after the leader ended), `processor_time` and the wait for the end. `sweep`
+asks for an `Ended`, which only a waited leader can give, so nothing is swept
+while its leader still runs. A caller says at the start which road the run
+takes, and the road decides what may outlive it:
+
+| Road    | Who takes it                         | The leader ends by itself   | A stop or a close                                            |
+| ------- | ------------------------------------ | --------------------------- | ------------------------------------------------------------ |
+| `Run`   | agent, chat, side job, clone, script | everything ends             | everything ends                                              |
+| `Shell` | terminal tab, provider sign in       | nothing still open is ended | everything ends, except a visible window and what it started |
+| `Tool`  | git, probes, the Codex server        | nothing still open is ended | everything ends                                              |
+
+On macOS and Linux the tree is the process group plus the spawn tag
+([Ending a spawn](#ending-a-spawn)), and a terminal ends its session as it
+always did. On Windows it is a Job Object:
+
+- The program is started suspended, joins its job, then runs, so a child born
+  in the first instant is inside too. If the join fails the program is ended
+  and the run says "the program couldn't start".
+- One job per run, never one for the app. When the app dies hard Windows
+  closes the last handle and ends every tree, so the startup sweep has nothing
+  to do there. What `proc::detach::launch` opened (an editor, a terminal, a
+  browser) is in no job and lives on.
+- The job's processor time is what the idle cap and `turn_quiet` read.
+- A child made through WMI is born outside the job and escapes. Accepted.
+
+`proc/program.rs` builds the command of every program Goodboy starts itself.
+On Windows it asks for no console window, so none flashes.
+
+### A console on Windows
+
+`portable-pty` can't start a program suspended, so `proc/console.rs` takes the
+program into its job right after the start and then brings in the children it
+already had. A grandchild whose parent ended before that is the one gap left.
+
+The output of a console never ends while the console is open, and closing it
+can wait for its output to be read. So one thread always reads, the console is
+closed on another, and 5 seconds later whatever still holds it is ended. A
+program attached to the console closes with it, a window of its own or not:
+that is Windows, not Goodboy. A script answers the question about the cursor
+(`ESC[6n`) itself because no view reads it; the terminal and the sign in leave
+it to xterm.js.
 
 Locks never hide a child: registries, slots and the turn backlog open through
 `util::lock_or_recover`, so a poisoned lock does not skip the insert, the kill
@@ -135,10 +165,9 @@ one: a signal reads as 128 plus its number (a SIGKILL is 137).
 
 ## Ending a spawn
 
-`proc/reap.rs` ends everything a spawn started. On Windows it ends the
-leader's job instead (the steps below are unix): it lists the job's members
-with their image path, terminates the job and waits up to 2 seconds for it to
-empty. A leader without a job is left alone.
+`proc/reap.rs` ends everything a spawn started on macOS and Linux, in the
+steps below. On Windows the tree lists the members of its job with their image
+path, ends the job and waits up to 2 seconds for it to empty.
 
 1. It reads one `ps` table with the start time the kernel reports per row
    (`proc/kernel.rs`), through `proc::probe::run` with a 5 second deadline.
@@ -190,7 +219,7 @@ or no network when the last thing the CLI said was that it lost it.
 
 Turns have no cap. `turn_quiet` answers, per live run, the smaller of the
 output silence (`LiveChild.activity`) and the CPU stillness of its tree, from
-one table read (`proc::reap::trees_cpu`); a run whose CPU cannot be read gets
+one table read (`proc::tree::processor_time_of`); a run whose CPU cannot be read gets
 no answer. The window asks while a turn runs (`useTurnSignals`), and a run
 quiet for 5 minutes gets an **Ask the agent what blocks it** suggestion
 (`QUIET_WINDOW_MS`). Nothing is stopped.
@@ -217,7 +246,13 @@ quiet for 5 minutes gets an **Ask the agent what blocks it** suggestion
 
 ## Tests
 
+- `proc/contract_tests.rs` and `proc/pty/contract_tests.rs` play the same
+  scenes on every system: heard to the end, nothing left behind, a quiet run
+  that works, accents, a size change while it writes. The programs in them are
+  the test binary itself (`proc/play.rs`), so no shell is needed.
 - `rust-spawn-sites.test.ts` counts `.spawn()` and `.kill()` outside `proc/`
   against `rust-spawn-sites.baseline.json`, and only falls.
+- `proc::program::tests` allows no bare `Command::new` outside
+  `proc/program.rs`, on any system.
 - `provider-commands-table-parity.test.ts` keeps `provider_commands.rs` equal
   to `PROVIDER_LIFECYCLE_COMMANDS` in `@goodboy/core`, which the UI shows.

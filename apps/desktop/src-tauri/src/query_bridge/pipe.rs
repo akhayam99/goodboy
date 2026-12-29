@@ -6,6 +6,7 @@ use windows_sys::Win32::Foundation::ERROR_PIPE_BUSY;
 use windows_sys::Win32::Storage::FileSystem::{SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT};
 
 use super::protocol::{QueryRequest, QueryResponse};
+use crate::proc::user_sid::{is_same_user, own_sid};
 use crate::proc::windows_pipe::{self, PipeServerParams, PrivateSecurity};
 
 const PIPE_PREFIX: &str = r"\\.\pipe\goodboy-";
@@ -13,7 +14,7 @@ const BUSY_WAIT_MS: u32 = 2_000;
 const BUSY_ATTEMPTS: usize = 5;
 
 pub(super) fn pipe_name(pid: u32) -> Option<String> {
-    let sid = windows_pipe::own_sid()?;
+    let sid = own_sid()?;
     Some(format!("{PIPE_PREFIX}{:016x}-query-{pid}", user_key(sid)))
 }
 
@@ -58,8 +59,7 @@ where
             continue;
         }
         let connected = std::mem::replace(&mut server, instance(false)?);
-        let Some(pid) =
-            windows_pipe::client_pid(&connected).filter(|pid| windows_pipe::is_same_user(*pid))
+        let Some(pid) = windows_pipe::client_pid(&connected).filter(|pid| is_same_user(*pid))
         else {
             log::warn!("query bridge: refused a connection from another user");
             continue;
@@ -70,7 +70,7 @@ where
 
 pub(super) fn ask(name: &OsStr, request: &QueryRequest) -> Result<QueryResponse, String> {
     let pipe = open(name)?;
-    let is_ours = windows_pipe::server_pid(&pipe).is_some_and(windows_pipe::is_same_user);
+    let is_ours = windows_pipe::server_pid(&pipe).is_some_and(is_same_user);
     if !is_ours {
         return Err(format!(
             "{} is not served by Goodboy for this user",
@@ -194,7 +194,7 @@ mod tests {
     fn a_client_outside_the_current_user_is_refused_by_the_pipe_itself() {
         let runtime = runtime();
         let open_default = unique_name("default");
-        let default_server = {
+        let _default_server = {
             let _guard = runtime.enter();
             tokio::net::windows::named_pipe::ServerOptions::new()
                 .first_pipe_instance(true)
@@ -217,7 +217,6 @@ mod tests {
                 .kind(),
             std::io::ErrorKind::PermissionDenied
         );
-        drop(default_server);
     }
 
     #[test]

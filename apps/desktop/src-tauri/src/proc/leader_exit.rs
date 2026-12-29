@@ -23,13 +23,13 @@ pub(crate) fn hold_until_exited(leader: &Child) {
 
 #[cfg(windows)]
 pub(crate) fn hold_until_exited(leader: &Child) {
-    use std::os::windows::io::AsRawHandle;
+    use crate::proc::process_handle::ProcessHandle;
 
-    if !crate::proc::job::wait_forever(leader.as_raw_handle()) {
+    let waited = ProcessHandle::of(leader).and_then(|process| process.wait_for_end());
+    if let Err(error) = waited {
         log::warn!(
-            "[reap] the end of process {} can't be waited for: {}",
-            leader.id(),
-            std::io::Error::last_os_error()
+            "[proc] the end of process {} can't be waited for: {error}",
+            leader.id()
         );
     }
 }

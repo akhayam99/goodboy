@@ -120,7 +120,7 @@ A **Fix with an agent** card can unmount or reload while the agent works, so `br
 
 ### On Windows every git call turns long paths on
 
-A path past 260 characters fails in Git for Windows unless `core.longpaths` is on, whatever the system setting. `path_env::command` adds `-c core.longpaths=true` to every git it starts; nothing writes it to a config file. A bare `Command::new("git")` loses it and also searches the app folder first, so use `path_env::command` or `proc::git::Git`.
+A path past 260 characters fails in Git for Windows unless `core.longpaths` is on, whatever the system setting. `path_env::command` puts it in the environment of every program it starts, so an agent's own git has it too; nothing writes it to a config file. A bare `Command::new("git")` loses it and also searches the app folder first, so use `path_env::command` or `proc::git::Git`.
 
 ### On Windows compare paths with `native_path`
 

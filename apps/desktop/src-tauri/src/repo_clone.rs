@@ -12,6 +12,7 @@ use crate::live_child::{kill_one, register, wait_and_remove, LiveChild, LiveChil
 use crate::proc::git::{run_with_timeout, Git, GitError, GitOutput};
 use crate::proc::ledger::LedgerContext;
 use crate::proc::rename::move_exclusive;
+use crate::proc::tree::{self, Road, StartParams};
 use crate::util::lock_or_recover;
 
 mod auth;
@@ -369,7 +370,10 @@ fn run_tracked(
         .stderr(Stdio::piped());
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Probe);
     crate::process_group::isolate(&mut command);
-    let mut child = command.spawn()?;
+    let mut child = tree::start(StartParams {
+        command: &mut command,
+        road: Road::Run,
+    })?;
     let stderr = child.stderr.take();
     let live = LiveChild::tagged(child, &tag, LedgerContext::from_command(&command));
     register(&registry.live, request_id, &live);

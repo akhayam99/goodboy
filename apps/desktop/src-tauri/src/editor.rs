@@ -1,6 +1,5 @@
 use crate::util::MessageError;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::OnceLock;
 use thiserror::Error;
 
@@ -113,11 +112,8 @@ pub(crate) fn open_in_editor_blocking(
     }
     cmd.arg("--").arg(&abs_path);
 
-    match cmd.spawn() {
-        Ok(child) => {
-            crate::proc::detach::detach(child);
-            Ok(())
-        }
+    match crate::proc::detach::launch(&mut cmd) {
+        Ok(()) => Ok(()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
             Err(EditorError::NotFound(binary))
         }
@@ -244,11 +240,8 @@ pub(crate) fn open_file_in_workspace_blocking(
         column,
     ));
 
-    match cmd.spawn() {
-        Ok(child) => {
-            crate::proc::detach::detach(child);
-            Ok(())
-        }
+    match crate::proc::detach::launch(&mut cmd) {
+        Ok(()) => Ok(()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
             Err(EditorError::NotFound(binary))
         }
@@ -456,18 +449,12 @@ pub fn chosen_browser_launch(app: &tauri::AppHandle, target: &str) -> Option<Bro
 }
 
 pub fn run_browser_launch(launch: &BrowserLaunch) -> bool {
-    let mut command = Command::new(&launch.program);
+    let mut command = crate::proc::program::program(&launch.program);
     command.args(&launch.args);
     if cfg!(target_os = "macos") {
         return command.status().map(|s| s.success()).unwrap_or(false);
     }
-    match command.spawn() {
-        Ok(child) => {
-            crate::proc::detach::detach(child);
-            true
-        }
-        Err(_) => false,
-    }
+    crate::proc::detach::launch(&mut command).is_ok()
 }
 
 fn detected_browsers(platform: Platform) -> Vec<DetectedBrowser> {

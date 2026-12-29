@@ -1,9 +1,11 @@
 use std::ffi::{OsStr, OsString};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
+
+use crate::proc::tree::{self, Road, StartParams, Started};
 
 const NON_INTERACTIVE_EDITOR: &str = "true";
 const BATCH_SSH_COMMAND: &str = "ssh -oBatchMode=yes";
@@ -411,13 +413,16 @@ impl Git {
         self.build()
     }
 
-    pub(crate) fn spawn_streaming(self) -> std::io::Result<Child> {
+    pub(crate) fn spawn_streaming(self) -> std::io::Result<Started> {
         let mut command = self.build();
         command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
-        command.spawn()
+        tree::start(StartParams {
+            command: &mut command,
+            road: Road::Tool,
+        })
     }
 }
 
@@ -495,26 +500,10 @@ impl Executed {
 }
 
 fn execute(
-    command: Command,
-    input: Option<Vec<u8>>,
-    timeout: Duration,
-    cancel_id: Option<&str>,
-) -> Executed {
-    execute_honouring(
-        command,
-        input,
-        timeout,
-        cancel_id,
-        crate::process_group::CAN_TERMINATE,
-    )
-}
-
-fn execute_honouring(
     mut command: Command,
     input: Option<Vec<u8>>,
     timeout: Duration,
     cancel_id: Option<&str>,
-    can_terminate: bool,
 ) -> Executed {
     crate::process_group::isolate(&mut command);
     command
@@ -524,11 +513,15 @@ fn execute_honouring(
         })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let mut child = match command.spawn() {
+    let started = tree::start(StartParams {
+        command: &mut command,
+        road: Road::Tool,
+    });
+    let mut child = match started {
         Ok(child) => child,
         Err(error) => return Executed::Done(Err(error)),
     };
-    let pid = child.id();
+    let tree = child.tree().clone();
     let stdin = child.stdin.take();
     let (sender, receiver) = mpsc::channel();
     std::thread::spawn(move || {
@@ -538,7 +531,7 @@ fn execute_honouring(
             }
             _ => None,
         };
-        let waited = child.wait_with_output();
+        let waited = child.into_output();
         let input_error = writer
             .and_then(|handle| handle.join().ok())
             .and_then(Result::err);
@@ -553,8 +546,8 @@ fn execute_honouring(
     loop {
         let remaining = deadline.saturating_duration_since(Instant::now());
         let slice = match cancel_id {
-            Some(_) if can_terminate => remaining.min(CANCEL_POLL),
-            _ => remaining,
+            Some(_) => remaining.min(CANCEL_POLL),
+            None => remaining,
         };
         match receiver.recv_timeout(slice) {
             Ok(result) => return Executed::Done(result),
@@ -565,15 +558,15 @@ fn execute_honouring(
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
         }
-        if can_terminate && cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
-            crate::process_group::terminate(pid);
+        if cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
+            tree.terminate();
             return match receiver.recv_timeout(KILL_GRACE) {
                 Ok(Ok(output)) if output.status.success() => Executed::Done(Ok(output)),
                 _ => Executed::Cancelled,
             };
         }
         if remaining <= slice {
-            crate::process_group::terminate(pid);
+            tree.terminate();
             let _ = receiver.recv_timeout(KILL_GRACE);
             return Executed::TimedOut;
         }
@@ -1079,27 +1072,6 @@ mod tests {
 
         assert!(canceller.join().unwrap());
         assert!(matches!(error, GitError::Cancelled), "{error:?}");
-    }
-
-    #[test]
-    fn a_platform_that_cannot_kill_lets_the_child_finish_instead_of_reporting_cancelled() {
-        let id = "proc-git-cancel-cannot-kill";
-        let _watch = crate::proc::cancel::watch(id);
-        assert!(crate::proc::cancel::request(id));
-
-        let executed = execute_honouring(
-            shell("sleep 0.5; echo pushed"),
-            None,
-            Duration::from_secs(30),
-            Some(id),
-            false,
-        );
-
-        let Executed::Done(Ok(output)) = executed else {
-            panic!("the child must run to its end when it cannot be killed");
-        };
-        assert!(output.success());
-        assert_eq!(output.stdout_lossy(), "pushed\n");
     }
 
     #[test]

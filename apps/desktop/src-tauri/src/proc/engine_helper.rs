@@ -1,10 +1,12 @@
 use std::io::{self, Read};
 use std::path::PathBuf;
-use std::process::{Child, ChildStdin, ChildStdout, Command};
+use std::process::{ChildStdin, ChildStdout};
 
 use crate::aux_spawn::{tag_spawn, SpawnKind, SpawnTag};
 use crate::proc::ledger::{self, LedgerContext};
+use crate::proc::program::program;
 use crate::proc::spawn::{spawn_command, StdinMode};
+use crate::proc::tree::Started;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct HelperCommand {
@@ -35,7 +37,7 @@ pub(crate) fn bundled_helper(name: &str, override_variable: &str) -> PathBuf {
 }
 
 pub(crate) struct HelperProcess {
-    child: Child,
+    child: Started,
     stdin: Option<ChildStdin>,
     stdout: Option<ChildStdout>,
     tag: SpawnTag,
@@ -53,7 +55,7 @@ fn drain(mut stderr: impl Read + Send + 'static) {
 }
 
 pub(crate) fn start_helper(helper: &HelperCommand) -> io::Result<HelperProcess> {
-    let mut command = Command::new(&helper.program);
+    let mut command = program(&helper.program);
     command.args(&helper.args);
     let tag = tag_spawn(&mut command, SpawnKind::Probe);
     let mut child = spawn_command(&mut command, StdinMode::Piped)?;
