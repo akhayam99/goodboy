@@ -233,8 +233,9 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
 - `formatWorkflowModelMenu` writes the menu for a step's children and for a drafted
   workflow, up to 8,000 characters. It drops prices, then profiles, then rows:
   added providers lose rows first, the longest list before the others, and each keeps
-  one. The last line says how many models are on and not listed. It never throws. A reviewer's independence still reads the
-  provider name for added models (`modelFamily`)
+  one. The last line says how many models are on and not listed. It never throws
+- A reviewer's independence still reads the provider name for added models
+  (`modelFamily`)
 - The effort is chosen after the model and never changes it. The asked effort, or
   the default of the weight (`defaultEffortForWeight`, the effort of the ladder step:
   heavy high, standard and light medium), goes through `clampEffort`: down to the
