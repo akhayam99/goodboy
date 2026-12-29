@@ -9,7 +9,6 @@ export type ColumnDoorId = Exclude<
   | 'workflows'
   | 'impact'
   | 'voice'
-  | 'mail'
   | FootDestinationId
   | RailDestinationId
 >;
@@ -17,7 +16,6 @@ export type ColumnDoorId = Exclude<
 export type ColumnPlace =
   | ColumnDoorId
   | 'impact'
-  | 'mail'
   | 'calendarMeeting'
   | 'new'
   | 'settings'
@@ -54,6 +52,7 @@ export const columnPlaceOf = ({
 const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'inbox',
   'mail',
+  'team',
   'chat',
   'calendar',
   'workspacePage',

@@ -1,5 +1,6 @@
 import type { MailHideKind } from '@goodboy/types';
 import { useMemo } from 'react';
+import { tomorrowAtNine } from '../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../store';
 import type { MailEntry } from '../../view/mailEntryTypes';
 
@@ -22,13 +23,6 @@ export type MailActions = {
   readonly hideSender: (params: SenderParams) => Promise<void>;
   readonly hide: (params: HideParams) => Promise<void>;
   readonly show: (params: HideParams) => Promise<void>;
-};
-
-const tomorrowAtNine = (): number => {
-  const day = new Date();
-  day.setDate(day.getDate() + 1);
-  day.setHours(9, 0, 0, 0);
-  return day.getTime();
 };
 
 export const useMailActions = (): MailActions =>
@@ -55,7 +49,7 @@ export const useMailActions = (): MailActions =>
         kind: 'later',
         rowHash: hash,
         lastMailAt: row.lastMailAt,
-        until: tomorrowAtNine(),
+        until: tomorrowAtNine({ now: Date.now() }),
       });
       if (!result.isOk) {
         return;

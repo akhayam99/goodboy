@@ -25,9 +25,6 @@ describe('toolUseRowsOf', () => {
   });
 
   it('reads the Slack channels from the binding, not from Tasks', () => {
-    expect(toolUseRowsOf({ tool: 'slack' }).map((row) => row.source.kind)).toEqual([
-      'channels',
-      'tasks',
-    ]);
+    expect(toolUseRowsOf({ tool: 'slack' }).map((row) => row.source.kind)).toEqual(['channels']);
   });
 });

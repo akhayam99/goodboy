@@ -33,7 +33,8 @@ export const integrationTargetOf = ({
       },
     };
   }
-  const onOpenTasks = () => openInboxStudio({ workspaceId, focus: { provider } });
+  const onOpenTasks =
+    provider === 'slack' ? null : () => openInboxStudio({ workspaceId, focus: { provider } });
   return {
     kind: 'integration',
     facts: {

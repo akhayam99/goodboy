@@ -42,7 +42,8 @@ const FEATURE_LIST = [
   'A timeline of what ran, what it cost and what was decided',
   'Ten agents for the Lead to pick from, each with one job',
   'Plans, reports and wireframes kept next to the task',
-  'GitHub, GitLab, Bitbucket, Linear, Jira, Sentry and Slack in one Tasks list',
+  'GitHub, GitLab, Bitbucket, Linear, Jira and Sentry in one Tasks list',
+  'A Team page with the Slack threads that wait for your answer',
   'Review comments resolved as commits, with replies you approve',
   'Your tasks, decisions and settings stored on your computer, no account',
 ];

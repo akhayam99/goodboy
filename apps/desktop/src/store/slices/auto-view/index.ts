@@ -42,3 +42,5 @@ export const createAutoViewSlice = ({ set, get }: SliceDeps): AutoViewSlice => {
     },
   };
 };
+
+export { autoViewInitialState } from './state';

@@ -35,4 +35,6 @@ export const usePlaceShortcuts = ({ openSettings }: Params): void => {
   useShortcut('place.6', () => openPlace({ position: 5 }));
   useShortcut('place.7', () => openPlace({ position: 6 }));
   useShortcut('place.8', () => openPlace({ position: 7 }));
+  useShortcut('place.9', () => openPlace({ position: 8 }));
+  useShortcut('place.10', () => openPlace({ position: 9 }));
 };

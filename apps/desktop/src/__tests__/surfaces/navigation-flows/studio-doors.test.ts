@@ -12,8 +12,6 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 import { describe, expect, it, vi } from 'vitest';
 import { ALL_ROWS, STUDIO_KINDS } from './allRows';
 
-const PALETTE_ONLY: ReadonlyArray<string> = ['mail'];
-
 const STUDIO_TOKEN = /^studio:(\w+)$/;
 
 describe('every studio has a door you can see', () => {
@@ -32,14 +30,14 @@ describe('every studio has a door you can see', () => {
     expect(undeclared).toEqual([]);
   });
 
-  it('has a visible door row for every studio kind but the ones that open from the palette only', () => {
+  it('has a visible door row for every studio kind', () => {
     const rows = ALL_ROWS;
     const withoutVisibleDoor = STUDIO_KINDS.filter(
       (kind) =>
         !rows.some((row) => row.door === 'visible' && row.covers.includes(`studio:${kind}`)),
     );
 
-    expect(withoutVisibleDoor).toEqual(PALETTE_ONLY);
+    expect(withoutVisibleDoor).toEqual([]);
   });
 
   it('keeps Voice out of the studios: it opens the Fido chat', () => {

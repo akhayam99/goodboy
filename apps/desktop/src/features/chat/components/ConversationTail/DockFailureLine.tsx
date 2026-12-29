@@ -3,6 +3,7 @@ import { Button } from '@goodboy/ui';
 import { DockStateLine } from '../../../../shared/components/DockStateLine';
 import { NAMES } from '../../../../shared/utils/names';
 import { formatErrorForHumans } from '../../formatErrorForHumans';
+import { useLimitContinueWords } from '../../hooks/useLimitContinueWords';
 import { useRunProvider } from '../../hooks/useRunProvider';
 import { LimitContinueAction } from '../TranscriptCards/LimitContinueAction';
 import type { DockFailure } from './dockFailureOf';
@@ -16,11 +17,16 @@ type Props = {
 
 export const DockFailureLine = ({ failure, agentId }: Props) => {
   const providerId = useRunProvider({ agentId, runId: failure.runId });
+  const continueWords = useLimitContinueWords({ runId: failure.runId });
   return failure.handoff === undefined ? (
     <DockStateLine
       state="failed"
       tone="danger"
-      sentence={formatErrorForHumans({ message: failure.message, providerId }).body ?? STOPPED}
+      sentence={
+        continueWords ??
+        formatErrorForHumans({ message: failure.message, providerId }).body ??
+        STOPPED
+      }
     >
       {failure.runId === null ? null : <LimitContinueAction runId={failure.runId} />}
       {failure.retry === null ? null : (

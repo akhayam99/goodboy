@@ -37,6 +37,7 @@ describe('fetchIssueCandidates for github', () => {
         rootPath: '/repo',
         gitlabHost: null,
         jiraConfig: null,
+        slackConfig: null,
       }),
     ).rejects.toThrow(/No GitHub repository resolved/);
     expect(h.ghAssignedIssues).not.toHaveBeenCalled();
@@ -62,6 +63,7 @@ describe('fetchIssueCandidates for github', () => {
       rootPath: '/repo',
       gitlabHost: null,
       jiraConfig: null,
+      slackConfig: null,
     });
 
     expect(rows.map((row) => row.identifier)).toEqual(['#42']);

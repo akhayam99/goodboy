@@ -15,6 +15,8 @@ const message = (ts: string, userId: string | null, text: string): SlackMessage 
   replyUserCount: 0,
   postedAt: '2026-08-05T09:00:00Z' as IsoDateTime,
   latestReplyAt: null,
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
 });
 
@@ -33,6 +35,7 @@ describe('slackConversation', () => {
       usersById: new Map([[JUN.id, JUN]]),
       userNames: new Map([[JUN.id, JUN.name]]),
       channelNames: new Map(),
+      emoji: new Map(),
     });
 
     expect(threads.map((thread) => thread.id)).toEqual(['1.0', '2.0']);
@@ -46,6 +49,7 @@ describe('slackConversation', () => {
       usersById: new Map(),
       userNames: new Map(),
       channelNames: new Map(),
+      emoji: new Map(),
     });
 
     expect(thread?.head.author.name).toBe('U9');

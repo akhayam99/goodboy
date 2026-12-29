@@ -312,7 +312,7 @@
     "apps/desktop/src/store/store.story-first-session.test.ts": 6,
     "apps/desktop/src/store/store.story-materialize-on-demand.test.ts": 21,
     "apps/desktop/src/store/store.story-worktree-cardinality.test.ts": 4,
-    "apps/desktop/src/store/store.turn-combo-identity.test.ts": 5,
+    "apps/desktop/src/store/store.turn-combo-identity.test.ts": 4,
     "apps/desktop/src/store/store.workspace-switch.test.ts": 3,
     "apps/desktop/src/test/dbMock.test.ts": 3,
     "apps/desktop/src/test/storyHarness/builders.ts": 3,

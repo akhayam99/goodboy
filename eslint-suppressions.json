@@ -2547,11 +2547,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/inbox/adapters/slack.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
   "apps/desktop/src/features/inbox/attachInboxProjects.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 11
@@ -2599,22 +2594,7 @@
   },
   "apps/desktop/src/features/inbox/components/InboxStudio/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 15
-    }
-  },
-  "apps/desktop/src/features/inbox/components/LaunchSessionPopover.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/inbox/components/LinkToSessionPicker.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/inbox/components/LinkedSessionButtons.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 14
     }
   },
   "apps/desktop/src/features/inbox/hooks/useRecordFrame/index.test.tsx": {
@@ -2672,7 +2652,7 @@
   },
   "apps/desktop/src/features/inbox/useInboxRecords/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 24
+      "count": 22
     }
   },
   "apps/desktop/src/features/inbox/useInboxSentryIssues/index.test.ts": {
@@ -3205,11 +3185,6 @@
   "apps/desktop/src/features/integrations/shared/goalBodyCap.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
     }
   },
   "apps/desktop/src/features/integrations/slack/SlackThreadDetail/index.tsx": {
@@ -8687,7 +8662,7 @@
   },
   "apps/desktop/src/store/slices/slack-threads/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 14
+      "count": 13
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -8703,7 +8678,7 @@
   },
   "apps/desktop/src/store/slices/slack-threads/state.ts": {
     "@typescript-eslint/naming-convention": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/store/slices/slots/index.test.ts": {
@@ -9598,7 +9573,7 @@
   },
   "apps/desktop/src/store/store.turn-combo-identity.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 11
     },
     "@typescript-eslint/naming-convention": {
       "count": 1

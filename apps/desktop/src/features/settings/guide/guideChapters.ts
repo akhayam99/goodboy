@@ -171,7 +171,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace name, New session, then Home, Board, Tasks, Chat, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
+        desc: 'The workspace name, New session, then Home, Board, Tasks, Chat, Mail, Team, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -377,7 +377,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.8' })} opens Home, Board, Tasks, Chat, Calendar, Workspace, Accounts and Settings, ${shortcutGlyphs('place.9')} ${NAMES.mail}, ${shortcutGlyphs('place.10')} ${NAMES.team}. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',

@@ -60,6 +60,15 @@ type DataChange =
       readonly pull?: undefined;
     }
   | {
+      readonly kind: 'team';
+      readonly key?: undefined;
+      readonly sessionId?: undefined;
+      readonly agentId?: undefined;
+      readonly workspaceId?: undefined;
+      readonly projectId?: undefined;
+      readonly pull?: undefined;
+    }
+  | {
       readonly kind: 'repo-pull';
       readonly key?: undefined;
       readonly sessionId?: undefined;

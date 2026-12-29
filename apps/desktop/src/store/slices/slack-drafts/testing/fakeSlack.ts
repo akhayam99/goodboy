@@ -51,6 +51,8 @@ const messageOf = ({ ts, userId, text }: FakeMessage) => ({
   replyUserCount: 0,
   postedAt: null,
   latestReplyAt: null,
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
 });
 

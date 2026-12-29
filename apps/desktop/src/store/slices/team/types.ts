@@ -1,0 +1,60 @@
+import type { TeamMarkPress, TeamPerson, WorkspaceId } from '@goodboy/types';
+import type { TeamSnapshot } from '../../../features/team/rows/teamSnapshot';
+import type { TeamFailure } from './state';
+
+export type TeamWorkspaceParams = {
+  readonly workspaceId: WorkspaceId;
+};
+
+export type TeamThreadParams = TeamWorkspaceParams & {
+  readonly channelId: string;
+  readonly threadTs: string;
+};
+
+export type StartTeamFeedParams = TeamWorkspaceParams & {
+  readonly person: TeamPerson;
+  readonly snapshot: TeamSnapshot;
+};
+
+export type ApplySlackSnapshotParams = TeamWorkspaceParams & {
+  readonly snapshot: TeamSnapshot;
+};
+
+export type NoteTeamFailureParams = TeamWorkspaceParams & {
+  readonly failure: TeamFailure | null;
+};
+
+export type TickTeamParams = TeamWorkspaceParams & {
+  readonly now: number;
+};
+
+type MarkParams = TeamThreadParams & {
+  readonly lastTs: string;
+};
+
+export type MarkTeamRowParams =
+  | (MarkParams & { readonly kind: 'done' })
+  | (MarkParams & { readonly kind: 'later'; readonly until: number });
+
+export type SeeTeamRowParams = MarkParams;
+
+export type UndoTeamMarkParams = TeamWorkspaceParams & {
+  readonly press: TeamMarkPress;
+};
+
+export type TeamReactionParams = TeamThreadParams & {
+  readonly messageTs: string;
+  readonly name: string;
+};
+
+export type PressTeamReactionParams = TeamReactionParams & {
+  readonly isOn: boolean;
+};
+
+export type WriteTeamReplyParams = TeamThreadParams & {
+  readonly text: string | null;
+};
+
+export type LeaveTeamChannelsParams = TeamWorkspaceParams & {
+  readonly channelIds: ReadonlyArray<string>;
+};

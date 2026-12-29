@@ -8,7 +8,6 @@ import type { GitlabMrGroup } from '../../integrations/gitlab/MergeRequest/useGi
 import type { JiraIssueGroup } from '../../integrations/jira/JiraStudio/buildIssueGroups';
 import type { LinearIssueGroup } from '../../integrations/linear/LinearStudio/buildIssueGroups';
 import type { SentryIssueRow } from '../../integrations/sentry/SentryStudio/useSentryIssues';
-import type { SlackThreadGroup } from '../../integrations/slack/SlackStudio/useSlackThreads';
 import type { BitbucketPrGroup } from '../../integrations/bitbucket/BitbucketStudio/useBitbucketPrs';
 import type { BitbucketRepo } from '../../integrations/bitbucket/client';
 
@@ -31,7 +30,6 @@ const h = vi.hoisted(() => ({
   linear: { groups: [] as LinearIssueGroup[], loading: false, error: null as string | null },
   jira: { groups: [] as JiraIssueGroup[], isLoading: false, error: null as string | null },
   sentry: { rows: [] as SentryIssueRow[], loading: false, error: null as string | null },
-  slack: { groups: [] as SlackThreadGroup[], isLoading: false, error: null as string | null },
   bitbucketRepo: null as BitbucketRepo | null,
   bitbucket: { groups: [] as BitbucketPrGroup[], loading: false, error: null as string | null },
   refetch: {
@@ -42,7 +40,6 @@ const h = vi.hoisted(() => ({
     linear: vi.fn(),
     jira: vi.fn(),
     sentry: vi.fn(),
-    slack: vi.fn(),
     bitbucket: vi.fn(),
   },
   enabled: {} as Record<string, boolean>,
@@ -129,13 +126,6 @@ vi.mock('../../integrations/sentry/SentryStudio/useSentryIssues', () => ({
   },
 }));
 
-vi.mock('../../integrations/slack/SlackStudio/useSlackThreads', () => ({
-  useSlackThreads: (params: { isEnabled: boolean }) => {
-    h.enabled.slack = params.isEnabled;
-    return { ...h.slack, refetch: h.refetch.slack };
-  },
-}));
-
 vi.mock('../../integrations/bitbucket/useWorkspaceBitbucketRepo', () => ({
   useWorkspaceBitbucketRepo: (params: { isEnabled: boolean }) => {
     h.enabled.bitbucket = params.isEnabled;
@@ -209,7 +199,6 @@ beforeEach(() => {
   h.linear = { groups: [], loading: false, error: null };
   h.jira = { groups: [], isLoading: false, error: null };
   h.sentry = { rows: [], loading: false, error: null };
-  h.slack = { groups: [], isLoading: false, error: null };
   h.bitbucketRepo = null;
   h.bitbucket = { groups: [], loading: false, error: null };
   h.enabled = {};
@@ -350,7 +339,6 @@ describe('useInboxRecords', () => {
     expect(h.enabled.gitlab).toBe(false);
     expect(h.enabled.gitlabMrs).toBe(false);
     expect(h.enabled.sentry).toBe(false);
-    expect(h.enabled.slack).toBe(false);
     expect(h.enabled.bitbucket).toBe(false);
   });
 
@@ -397,7 +385,6 @@ describe('useInboxRecords', () => {
     expect(h.refetch.linear).toHaveBeenCalledOnce();
     expect(h.refetch.jira).toHaveBeenCalledOnce();
     expect(h.refetch.sentry).toHaveBeenCalledOnce();
-    expect(h.refetch.slack).toHaveBeenCalledOnce();
     expect(h.refetch.bitbucket).toHaveBeenCalledOnce();
   });
 

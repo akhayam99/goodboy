@@ -13,6 +13,7 @@ export type DestinationId =
   | 'workflows'
   | 'chat'
   | 'mail'
+  | 'team'
   | 'calendar'
   | 'workspacePage'
   | 'voice'
@@ -67,8 +68,9 @@ export const PLACE_ORDER = [
   'home',
   'board',
   'inbox',
-  'mail',
   'chat',
+  'mail',
+  'team',
   'calendar',
   'workspacePage',
   'voice',
@@ -79,7 +81,21 @@ export const PLACE_ORDER = [
   'help',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
+export type RailBand = 'work' | 'people' | 'place';
+
 export const RAIL_ORDER = [
+  { id: 'home', band: 'work' },
+  { id: 'board', band: 'work' },
+  { id: 'inbox', band: 'work' },
+  { id: 'chat', band: 'work' },
+  { id: 'mail', band: 'people' },
+  { id: 'team', band: 'people' },
+  { id: 'calendar', band: 'people' },
+  { id: 'workspacePage', band: 'place' },
+  { id: 'connections', band: 'place' },
+] as const satisfies ReadonlyArray<{ readonly id: RailPlaceId; readonly band: RailBand }>;
+
+export const CHORD_PLACE_ORDER = [
   'home',
   'board',
   'inbox',
@@ -87,11 +103,9 @@ export const RAIL_ORDER = [
   'calendar',
   'workspacePage',
   'connections',
-] as const satisfies ReadonlyArray<RailPlaceId>;
-
-export const CHORD_PLACE_ORDER = [
-  ...RAIL_ORDER,
   'settings',
+  'mail',
+  'team',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const HELP_PLACE = {
@@ -133,17 +147,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: formerNamesOf(NAMES.tasks),
     group: 'daily',
-    meaning: 'What your tools send you: issues, pull requests, errors, threads.',
-  },
-  {
-    id: 'mail',
-    label: NAMES.mail,
-    icon: CONCEPT_ICONS.mail,
-    home: 'palette',
-    scope: 'workspace',
-    aliases: ['Email', 'Posta'],
-    group: 'daily',
-    meaning: 'The mail that needs you, apart from the rest.',
+    meaning: 'What your tools send you: issues, pull requests and errors.',
   },
   {
     id: 'chat',
@@ -155,6 +159,28 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     aliases: [],
     group: 'daily',
     meaning: 'Ask about the workspace without starting a session.',
+  },
+  {
+    id: 'mail',
+    label: NAMES.mail,
+    icon: CONCEPT_ICONS.mail,
+    menuId: 'menu.mail',
+    home: 'column',
+    scope: 'workspace',
+    aliases: ['Email', 'Posta'],
+    group: 'daily',
+    meaning: 'The mail that needs you, apart from the rest.',
+  },
+  {
+    id: 'team',
+    label: NAMES.team,
+    icon: CONCEPT_ICONS.team,
+    menuId: 'menu.team',
+    home: 'column',
+    scope: 'workspace',
+    aliases: ['Slack', 'Channels', 'Threads'],
+    group: 'daily',
+    meaning: 'The Slack threads that wait for you, and your channels.',
   },
   {
     id: 'calendar',

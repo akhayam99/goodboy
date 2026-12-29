@@ -22,7 +22,7 @@ type OpenParams = {
 };
 
 const openUse = ({ workspaceId, tool, source, onOpenChannels }: OpenParams): void => {
-  if (source.kind === 'channels') {
+  if (source.kind === 'channels' || tool === 'slack') {
     onOpenChannels();
     return;
   }

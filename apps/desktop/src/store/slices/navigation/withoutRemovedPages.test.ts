@@ -31,6 +31,25 @@ const storedAt = ({ lens }: LocationParams): Location => {
 };
 
 describe('withoutRemovedPages', () => {
+  it.each([
+    ['slack:thread:C1:1723456789.000100', { channelId: 'C1', threadTs: '1723456789.000100' }],
+    [null, null],
+  ])('opens a stored Slack task %s in Team', (recordKey, thread) => {
+    const stored: Location = JSON.parse(
+      JSON.stringify({
+        workspaceId: null,
+        place: { at: 'board' },
+        studio: {
+          kind: 'inbox',
+          focus: { provider: 'slack', kind: 'thread', recordKey, sessionId: null },
+        },
+        focus: { drawer: null, selection: {}, scroll: {}, revealed: [] },
+      }),
+    );
+
+    expect(withoutRemovedPages({ location: stored }).studio).toEqual({ kind: 'team', thread });
+  });
+
   it('lands a stored explore page on Changes, All files', () => {
     const next = withoutRemovedPages({ location: storedAt({ lens: 'explore' }) });
 

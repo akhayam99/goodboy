@@ -2,6 +2,7 @@ import { detectRepoSlug } from '@goodboy/core/github';
 import type {
   JiraIntegrationConfig,
   SessionExternalTaskProvider,
+  SlackIntegrationConfig,
   WorkspaceId,
 } from '@goodboy/types';
 import { ghAssignedIssues, tauriGhRunner } from './github/github';
@@ -37,6 +38,7 @@ type Params = {
   readonly rootPath: string | null;
   readonly gitlabHost: string | null;
   readonly jiraConfig: JiraIntegrationConfig | null;
+  readonly slackConfig: SlackIntegrationConfig | null;
   readonly sentryProjects?: ReadonlyArray<string>;
 };
 
@@ -48,6 +50,7 @@ export const fetchIssueCandidates = async ({
   rootPath,
   gitlabHost,
   jiraConfig,
+  slackConfig,
   sentryProjects = [],
 }: Params): Promise<ReadonlyArray<IssueCandidate>> => {
   switch (provider) {
@@ -101,7 +104,7 @@ export const fetchIssueCandidates = async ({
       return dedupById(issues).map(sentryIssueCandidate);
     }
     case 'slack': {
-      return slackThreadCandidates({ workspaceId });
+      return slackThreadCandidates({ workspaceId, config: slackConfig });
     }
     case 'bitbucket': {
       return [];

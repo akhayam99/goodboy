@@ -47,7 +47,6 @@
   "apps/desktop/src/features/integrations/hooks/useLinkedExternalIds/index.test.ts": 1,
   "apps/desktop/src/features/integrations/sentry/SentryProjectMap/index.test.tsx": 1,
   "apps/desktop/src/features/integrations/sentry/SentryStudio/useSentryIssues.test.ts": 1,
-  "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.test.ts": 1,
   "apps/desktop/src/features/integrations/slack/useSlackThread/index.test.ts": 1,
   "apps/desktop/src/features/integrations/slack/useSlackThreadActions/index.test.tsx": 1,
   "apps/desktop/src/features/notifications/components/NotificationCenter/index.test.tsx": 1,

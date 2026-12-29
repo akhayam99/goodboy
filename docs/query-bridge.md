@@ -52,7 +52,9 @@ They can also act on them, the same way you can from Goodboy. **What you control
 - **The connection itself.** Only you can connect, disconnect or check a connection. No agent can.
 - **Draft first.** Pull requests and merge requests an agent opens start as drafts unless it asks for ready. Slack works the same way: in Connections > Slack, set replies and reactions to Allowed, Ask first or Never. Ask first queues the message instead of posting it.
 - **A lost answer from Slack.** When Slack doesn't answer an allowed reply, Goodboy looks in the thread once. The agent hears that the reply was sent, or that it may have been sent and must not go out again.
-- **Slack channels and scope.** An agent only reads the channels you follow, never the rest of your workspace, and never starts a new conversation or sends a direct message.
+- **Slack channels and scope.** An agent only reads the channels you share with it, never the rest of your workspace, and never starts a new conversation or sends a direct message.
+- **Public channels only.** Goodboy asks Slack what a channel is before an agent reads or writes there. A private channel, a group message and a direct message are refused, and so is a channel Slack can't tell about.
+- **No crowd woken up.** In a reply of an agent, a mention of everyone, of the channel or of a group becomes plain words.
 
 ## What you see
 
@@ -84,6 +86,8 @@ That is why the bridge is not an MCP server or an injected environment variable.
 **The bridge is the boundary for acts.** The bridge never takes the caller's word for who it is. `turn_spawn` records the pid of every turn process it starts, Auto child or hand started, under one lock held across the spawn (`spawn_turn` in `query_bridge/auto_child.rs`). On each connection the listener reads the pid of the process on the other end from the socket itself (`peer_cred`), walks its parent chain and takes the first recorded turn it meets, with the start time checked so a reused pid does not count. The record holds the turn's kind, its workspace and its session. `dispatch` then refuses, before the arm for the verb's access runs: every verb with `caller_unknown` when the chain reaches no recorded turn (a process that left its turn's tree, or anything outside Goodboy), so no credential or mount verb is served to an unknown caller; every verb declared `Access::Publish` with `auto_child_act` for a descendant of an Auto child; and any request whose workspace or session is not the recorded one with `scope_mismatch`, so a turn in workspace Acme cannot use the credentials of workspace Northwind by passing `--workspace`. Only a descendant of a hand started turn publishes. `GOODBOY_RUN_ID` and `--run` play no part in this. The publishing set is not a second list: it is every `VerbSpec` declared `Access::Publish`, and a test names the 14 verbs, so a new publishing verb is a conscious addition.
 
 The socket has limits too. A line is read up to 1 MiB and a longer one is refused with an error and the connection closed. A connection from another user id than the app's effective one is dropped, at most 32 connections are served at once, and a connection that sends no complete line within 5 minutes is closed (`query_bridge/limits.rs`).
+
+**The Slack door asks before it opens.** `Door::open` in `query_bridge/slack.rs` is the one way to a channel, for reads and for writes. It checks the shared channels, then asks `conversations.info` and keeps the answer for one minute. No answer means no. What agents read comes in the frame of [untrusted-text.md](architecture/untrusted-text.md), and `query_bridge/harmless_mentions.rs` cleans a reply before it is posted or drafted. A post is noted before it goes out ([team-reader.md](architecture/team-reader.md)).
 
 **The credential stays with the person.** Connect, disconnect and validate are left out of the catalog on purpose.
 
@@ -374,6 +378,7 @@ Because of this check, the block does not appear before the listener is up or af
 
 - `apps/desktop/src-tauri/src/query_bridge/protocol.rs`: request and response types, env var names, error codes, `CATALOG`, argv parsing and help text
 - `apps/desktop/src-tauri/src/query_bridge/dispatch.rs`: checks the connection, picks the mount scope, and runs the read and write arms
+- `apps/desktop/src-tauri/src/query_bridge/slack.rs`: Slack verbs and their door, with `query_bridge/untrusted.rs` for the frame and `query_bridge/harmless_mentions.rs` for the mentions
 - `apps/desktop/src-tauri/src/query_bridge/github.rs`: GitHub verbs over `gh`, using the workspace token or the CLI login
 - `apps/desktop/src-tauri/src/query_bridge/mount.rs`: mount verbs and request creation, passed to the frontend on `query-bridge://mount-command`
 - `apps/desktop/src-tauri/src/query_bridge/series.rs`: series verbs

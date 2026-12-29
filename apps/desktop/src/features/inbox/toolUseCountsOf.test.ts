@@ -5,7 +5,7 @@ import { toolUseCountsOf } from './toolUseCountsOf';
 describe('toolUseCountsOf', () => {
   it('counts the open records of each tool by what they are, the way Tasks counts open', () => {
     const counts = toolUseCountsOf({
-      settled: ['github', 'gitlab', 'slack'],
+      settled: ['github', 'gitlab'],
       records: [
         { provider: 'github', state: 'open', payload: { kind: 'pr', role: 'author' } },
         { provider: 'github', state: 'active', payload: { kind: 'pr', role: 'author' } },
@@ -13,14 +13,12 @@ describe('toolUseCountsOf', () => {
         { provider: 'github', state: 'open', payload: { kind: 'pr', role: 'review-requested' } },
         { provider: 'github', state: 'alert', payload: { kind: 'issue' } },
         { provider: 'gitlab', state: 'open', payload: { kind: 'mr' } },
-        { provider: 'slack', state: 'open', payload: { kind: 'thread' } },
       ],
     });
 
     expect(counts).toEqual({
       github: { pullRequests: 2, reviews: 1, issues: 1 },
       gitlab: { mergeRequests: 1, issues: 0 },
-      slack: { threads: 1 },
     });
   });
 

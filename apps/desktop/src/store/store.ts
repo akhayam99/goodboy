@@ -44,6 +44,7 @@ import { createFigmaReadsSlice, figmaReadsInitialState } from './slices/figma-re
 import { createGithubSlice } from './slices/github';
 import { createMountRequestSlice, mountRequestInitialState } from './slices/mount-request';
 import { createSlackThreadsSlice, slackThreadsInitialState } from './slices/slack-threads';
+import { createTeamSlice, teamInitialState } from './slices/team';
 import { createReviewDraftsSlice, reviewDraftsInitialState } from './slices/review-drafts';
 import { createIntegrationsSlice } from './slices/integrations';
 import { createSidebarSlice } from './slices/sidebar';
@@ -62,12 +63,10 @@ import {
 import { createSessionViewSlice } from './slices/session-view';
 import { createSavedProjectModelsSlice } from './slices/saved-project-models';
 import { savedProjectModelsInitialState } from './slices/saved-project-models/state';
-import { createAutoViewSlice } from './slices/auto-view';
-import { autoViewInitialState } from './slices/auto-view/state';
-import { createWorkSlice } from './slices/work';
+import { autoViewInitialState, createAutoViewSlice } from './slices/auto-view';
+import { createWorkSlice, workInitialState } from './slices/work';
 import { createSendToLeadSlice } from './slices/send-to-lead';
 import { sendToLeadInitialState } from './slices/send-to-lead/state';
-import { workInitialState } from './slices/work/state';
 import { createSessionPinsSlice } from './slices/session-pins';
 import { createShellStageSlice } from './slices/shellStage';
 import { createRepoDivergenceSlice } from './slices/repo-divergence';
@@ -80,8 +79,7 @@ import { createTerminalSlice } from './slices/terminal';
 import { createEndedWorkSlice } from './slices/ended-work';
 import { createThreadReadsSlice } from './slices/thread-reads';
 import { threadReadsInitialState } from './slices/thread-reads/state';
-import { createScriptsSlice } from './slices/scripts';
-import { scriptsInitialState } from './slices/scripts/state';
+import { createScriptsSlice, scriptsInitialState } from './slices/scripts';
 import { createPermissionsSlice } from './slices/permissions';
 import { createProvidersSlice } from './slices/providers';
 import { createAgentsSlice } from './slices/agents';
@@ -343,6 +341,7 @@ export type AppStore = AppState &
   ReturnType<typeof createMountRequestSlice> &
   ReturnType<typeof createSlackDraftsSlice> &
   ReturnType<typeof createSlackThreadsSlice> &
+  ReturnType<typeof createTeamSlice> &
   ReturnType<typeof createIntegrationsSlice> &
   ReturnType<typeof createPrSeriesSlice> &
   ReturnType<typeof createDiffCommentsSlice> &
@@ -437,6 +436,7 @@ const initialState: AppState = {
   ...githubInitialState,
   ...mountRequestInitialState,
   ...slackThreadsInitialState,
+  ...teamInitialState,
   ...reviewDraftsInitialState,
   ...bootstrapInitialState,
   ...folderPurposeInitialState,
@@ -503,6 +503,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createGithubSlice({ set, get }),
   ...createMountRequestSlice({ set, get }),
   ...createSlackThreadsSlice({ set, get }),
+  ...createTeamSlice({ set, get }),
   ...createReviewDraftsSlice({ set, get }),
   ...createIntegrationsSlice({ set, get }),
   ...createSidebarSlice({ set, get }),

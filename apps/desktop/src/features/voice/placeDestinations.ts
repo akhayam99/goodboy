@@ -5,6 +5,7 @@ export const PLACE_DESTINATIONS = [
   'workflows',
   'chat',
   'mail',
+  'team',
   'calendar',
   'voice',
 ] as const;

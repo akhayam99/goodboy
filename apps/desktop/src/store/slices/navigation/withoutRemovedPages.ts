@@ -66,6 +66,7 @@ const KNOWN_STUDIOS = {
   connections: true,
   chat: true,
   mail: true,
+  team: true,
   calendar: true,
   workspace: true,
   calendarMeeting: true,
@@ -112,6 +113,20 @@ const connectionsOfSettings = ({ studio }: MovedStudioParams): StudioPlace => {
   };
 };
 
+const teamOfSlackTask = ({ studio }: MovedStudioParams): StudioPlace => {
+  if (studio.kind !== 'inbox' || studio.focus === null) {
+    return studio;
+  }
+  if (String(studio.focus.provider) !== 'slack') {
+    return studio;
+  }
+  const [, , channelId = '', threadTs = ''] = String(studio.focus.recordKey).split(':');
+  return {
+    kind: 'team',
+    thread: channelId === '' || threadTs === '' ? null : { channelId, threadTs },
+  };
+};
+
 const studioStillThere = ({ studio }: StudioParams): StudioPlace | null => {
   if (studio === null) {
     return null;
@@ -124,7 +139,7 @@ const studioStillThere = ({ studio }: StudioParams): StudioPlace | null => {
   if (!KNOWN_STUDIO_KINDS.has(kind)) {
     return null;
   }
-  return connectionsOfSettings({ studio });
+  return teamOfSlackTask({ studio: connectionsOfSettings({ studio }) });
 };
 
 const withoutRemovedStudio = ({ location }: Params): Location => {

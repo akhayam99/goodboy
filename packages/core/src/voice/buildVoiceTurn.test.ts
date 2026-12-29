@@ -55,6 +55,15 @@ describe('a voice round prompt', () => {
     expect(systemPrompt).toContain('A question without choices is never said');
   });
 
+  it('hands over work on a site only when it is named or open, and no wish for the world outside', () => {
+    const { systemPrompt } = buildVoiceTurn(inputOf({}));
+
+    expect(systemPrompt).toContain('act inside a website named or open now');
+    expect(systemPrompt).toContain(
+      'the world outside (trip, purchase) are never handed over: with no tool, say so',
+    );
+  });
+
   it('lets the model end a spoken phrase as not meant for it, and never a follow up', () => {
     const { systemPrompt } = buildVoiceTurn(inputOf({ isSpoken: true }));
 

@@ -1,10 +1,10 @@
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailBoard } from '../../view/mailEntryTypes';
 import type { MailPileName } from '../../view/mailViewTypes';
+import { ZoneHead } from '../../../../shared/components/ZoneHead';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailHiddenRows } from './MailHiddenRows';
 import { MailPileRow } from './MailPileRow';
-import { MailZoneHead } from './MailZoneHead';
 
 type Props = {
   readonly board: MailBoard;
@@ -28,7 +28,7 @@ export const MailAway = ({
   onTogglePile,
 }: Props) => (
   <section aria-label="Put away" className="flex min-w-0 flex-col gap-tight">
-    <MailZoneHead
+    <ZoneHead
       title="Put away"
       count={board.awayCount}
       isFolded={isFolded}

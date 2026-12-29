@@ -21,6 +21,7 @@ import { writeInboxFilters } from '../../../../../features/inbox/kindFilterStora
 import { writeTaskListView } from '../../../../../features/inbox/taskListViewStorage';
 import { storyBindingsOf } from './storyBindings';
 import { storyKnownTaskKeys } from './storyTasks';
+import { seedStoryTeam } from './storyTeam';
 import { storyMountIdOf } from './storyMountIdOf';
 import { storyWorktreePathOf } from './storyWorktreePathOf';
 import { LEDGER_ROOT } from './storyWorktrees';
@@ -402,6 +403,9 @@ export const seedStoryWorld = ({ stage }: SeedParams): void => {
     loadSetting: async () => 'true',
     phaseTemplates: {},
   });
+  if (workspace !== undefined) {
+    seedStoryTeam({ workspaceId: workspace.id });
+  }
   if (stage === 'asking') {
     seedStoryAsking();
   }

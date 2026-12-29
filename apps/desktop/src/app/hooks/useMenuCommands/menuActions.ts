@@ -71,6 +71,8 @@ export const MENU_ACTIONS = {
   'menu.home': destinationAction({ id: 'home' }),
   'menu.tasks': destinationAction({ id: 'inbox' }),
   'menu.chat': destinationAction({ id: 'chat' }),
+  'menu.mail': destinationAction({ id: 'mail' }),
+  'menu.team': destinationAction({ id: 'team' }),
   'menu.calendar': destinationAction({ id: 'calendar' }),
   'menu.workspace': destinationAction({ id: 'workspacePage' }),
   'menu.connections': destinationAction({ id: 'connections' }),

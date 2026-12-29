@@ -65,11 +65,6 @@ const TOOL_USE_ROWS: Readonly<Record<IntegrationGlyphProvider, ReadonlyArray<Too
       label: 'Followed channels',
       source: { kind: 'channels' },
     },
-    {
-      key: 'threads',
-      label: 'Threads in Tasks',
-      source: { kind: 'tasks', use: 'threads', inboxKind: 'thread' },
-    },
   ],
 };
 

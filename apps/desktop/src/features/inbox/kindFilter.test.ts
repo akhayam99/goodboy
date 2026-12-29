@@ -49,7 +49,6 @@ describe('matchesKindFilter', () => {
     ['pr-mr', 'pr', true],
     ['pr-mr', 'mr', true],
     ['pr-mr', 'issue', false],
-    ['thread', 'thread', true],
     ['error', 'error', true],
     ['error', 'issue', false],
   ] as const)('filter %s against kind %s is %s', (filter, kind, expected) => {
@@ -83,12 +82,12 @@ describe('matchesSearch', () => {
 const SESSION_ID = 'session-1' as SessionId;
 
 const github = record({ key: 'a', provider: 'github', kind: 'issue', title: 'github item' });
-const slack = record({
+const gitlab = record({
   key: 'b',
-  provider: 'slack',
-  kind: 'thread',
+  provider: 'gitlab',
+  kind: 'mr',
   state: 'active',
-  title: 'slack thread',
+  title: 'gitlab item',
 });
 const sentry = record({
   key: 'c',
@@ -117,7 +116,7 @@ const linked = record({
     sessionId: SESSION_ID,
   },
 });
-const records = [github, slack, sentry, closed, linked];
+const records = [github, gitlab, sentry, closed, linked];
 
 describe('filterInboxRecords', () => {
   it('applies view, type, source and search together', () => {
@@ -162,17 +161,17 @@ describe('inboxFacetCounts', () => {
       'with-session': 1,
       closed: 1,
     });
-    expect(counts.kind).toEqual({ issue: 3, 'pr-mr': 0, thread: 0, error: 0 });
+    expect(counts.kind).toEqual({ issue: 3, 'pr-mr': 0, error: 0 });
     expect(counts.source.github).toBe(3);
-    expect(counts.source.slack).toBe(1);
+    expect(counts.source.gitlab).toBe(1);
     expect(counts.source.sentry).toBe(1);
   });
 
   it('narrows every count by the search query', () => {
-    const counts = inboxFacetCounts({ records, query: 'slack', filters: NO_INBOX_FILTERS });
+    const counts = inboxFacetCounts({ records, query: 'gitlab', filters: NO_INBOX_FILTERS });
 
     expect(counts.view.all).toBe(1);
-    expect(counts.source.slack).toBe(1);
+    expect(counts.source.gitlab).toBe(1);
     expect(counts.source.github).toBe(0);
   });
 });
@@ -237,7 +236,7 @@ describe('project filter', () => {
   });
 
   it('keeps every item of a source with no project link', () => {
-    for (const provider of ['linear', 'jira', 'slack', 'bitbucket'] as const) {
+    for (const provider of ['linear', 'jira', 'bitbucket'] as const) {
       expect(matchesProject({ record: withProjects(provider, provider), project: ledger })).toBe(
         true,
       );

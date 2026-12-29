@@ -91,7 +91,8 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥A**            | The list of runs of the session.                                                                                                                |
 | **⌘⌥W**            | The same: Runs opens the list of runs.                                                                                                          |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
-| **⌃1** to **⌃8**   | Open a place of the sidebar, in its order, Home to Settings. **Ctrl+Shift+1** to **8** off macOS.                                               |
+| **⌃1** to **⌃8**   | Open Home, Board, Tasks, Chat, Calendar, Workspace, Accounts and Settings. **Ctrl+Shift+1** to **8** off macOS.                                 |
+| **⌃9** and **⌃0**  | Open Mail and Team. **Ctrl+Shift+9** and **0** off macOS.                                                                                       |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
 | **⌘↑** and **Esc** | Do what the back button of a session page does. On a session tab ⌘↑ goes to Home and Esc does nothing. A workflow goes to the list.             |
 | **⌥⌘↓**            | The next session that needs you.                                                                                                                |
@@ -105,8 +106,8 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 
 #### Keys in a list
 
-- **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Notifications, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
-- **/** goes to the search of a list that has one: Tasks, the Run menu, Chat, Ports and the archived chats.
+- **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Mail, Team, Notifications, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
+- **/** goes to the search of a list that has one: Tasks, Team, the Run menu, Chat, Ports and the archived chats.
 - The letters type in a field and in a terminal, and wait while a dialog or a panel is open over the list.
 
 #### Keys on a move

@@ -4,6 +4,7 @@ import type {
   IsoDateTime,
   LinearIntegrationConfig,
   ProjectId,
+  SlackIntegrationConfig,
   WorkspaceId,
   IntegrationBinding,
   IntegrationBindingId,
@@ -217,6 +218,35 @@ describe('integration bindings', () => {
     });
     expect(stored?.provider).toBe('github');
   });
+
+  it.each([true, false, undefined])(
+    'loads a slack binding whose word about being named is %s',
+    async (isToldWhenNamed) => {
+      const db = await seed();
+      await db.execute(
+        `INSERT INTO integration_credentials (id, provider, label, account, created_at, updated_at)
+         VALUES ('cred-slack', 'slack', 'Harborline', 'U1', 1, 1)`,
+      );
+      const config: SlackIntegrationConfig = {
+        teamId: 'T1',
+        teamName: 'Harborline',
+        userId: 'U1',
+        followedChannels: [{ id: 'C1', name: 'payments-api' }],
+        hasSelectedChannels: true,
+        includePrivate: false,
+        ...(isToldWhenNamed === undefined ? {} : { isToldWhenNamed }),
+        agentPolicy: { readFollowed: 'allow', readOthers: 'off', reply: 'ask', react: 'ask' },
+        signature: { agents: true, own: false, text: '' },
+      };
+      const binding = makeBinding({ credentialId: 'cred-slack' });
+      await upsertIntegrationBinding({ db, binding: { ...binding, provider: 'slack', config } });
+
+      const [stored] = await listIntegrationBindingsForWorkspace({ db, workspaceId });
+
+      expect(stored?.provider).toBe('slack');
+      expect(stored?.config).toEqual(config);
+    },
+  );
 
   it('skips a binding whose stored config is malformed instead of failing the list', async () => {
     const db = await seed();

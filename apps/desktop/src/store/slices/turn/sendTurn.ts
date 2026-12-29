@@ -10,6 +10,7 @@ import { bindTurnAgent, markTurnActive, markTurnSettled, waitTurnSettledFor } fr
 import { watchStepEnd } from '../workflows/stepEnd/watchStepEnd';
 import { admitWorkflowTurn } from './runawayBreaker/admitWorkflowTurn';
 import { resetMountContinuationChain } from './mountContinuations';
+import { sendHoldingLimitStop } from '../limitStops/sendHoldingLimitStop';
 import type { GetFn, SendTurnResult, SetFn, SendTurnInput, TurnLease } from './types';
 import { prepareTurn } from './prepareTurn';
 import { ensureFullAgents } from '../agents/ensureFullAgents';
@@ -180,9 +181,6 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
     return await settleTurn({ set, get, ctx });
   };
   const run = async (input: SendTurnInput): Promise<SendTurnResult> => {
-    if (input.retry === undefined && input.agentId !== undefined) {
-      get().clearAgentLimitStops({ agentId: input.agentId });
-    }
     if (input.origin !== 'mount-continuation') {
       resetMountContinuationChain({ sessionId: input.sessionId });
     }
@@ -280,5 +278,6 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       }
     }
   };
-  return run;
+  return (input: SendTurnInput): Promise<SendTurnResult> =>
+    sendHoldingLimitStop({ set, get, input, send: run });
 };

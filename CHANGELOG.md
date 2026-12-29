@@ -12,6 +12,62 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.71.0
+
+This release adds Team, a page for the Slack threads that wait for you, and keeps **Continue at** after a restart.
+
+This version updates your data in one direction. To go back to 0.70, restore the backup Goodboy made before updating.
+
+### New
+
+#### Team, a page for Slack
+<!-- gb area=inbox pr=3010 -->
+
+Team opens with the threads that name you or answer you, then the channels you follow. Reply, react, press **Done**, or put a thread aside until 9:00 tomorrow with **Later**. You can start a session from a thread, or link it to one you have. Slack threads moved here from Tasks.
+
+Goodboy reads the public channels you follow, about once a minute while its window is in front and every five minutes when it isn't. It never marks anything as read in Slack, and nothing leaves the page without a press.
+
+Messages stay in memory and go when you quit. On your computer, Goodboy keeps which threads you opened, finished or put aside, how far it read each channel and where an agent wrote for you. It saves the words only when you use a thread for a session or a draft.
+
+#### TrustedRouter in Accounts
+<!-- gb area=providers screen=connections pr=3006 -->
+
+Add **TrustedRouter** with your own key, under **Models with a key**. It lists hundreds of models, so the list has a search.
+
+### Improved
+
+#### Continue at survives a restart
+<!-- gb area=agents pr=3010 -->
+
+When a usage limit stops an agent, press **Continue at 18:40** once. The agent goes on after the reset even if you restart Goodboy, as long as that workspace is open, or when you next open it. **Cancel** takes it back. If it's more than 24 hours late, nothing starts and you get the button again.
+
+A Lead and the agents that work for it don't show this button. A Lead that stopped goes on with **Retry**.
+
+#### A row for each model you add
+<!-- gb area=providers screen=connections pr=3009 -->
+
+When you add your own provider, every model starts off. Turn on the ones you want: each one gets its own row in the model picker and starts as Standard. A provider you already had keeps the models it had on.
+
+All the providers you add share one pause: when one fails three times in a row, the others wait too. An older version of Goodboy shows one model for each provider you added.
+
+#### Agents stay in public Slack channels
+<!-- gb area=integrations pr=3010 -->
+
+Agents read and write in the public channels you follow. Goodboy refuses a private channel or a direct message, and a channel that Slack can't tell about. When an agent's reply mentions everyone or a whole group, the mention becomes plain words. A new Slack connection asks you first before an agent reacts, too.
+
+#### Keys for Mail and Team
+<!-- gb area=app pr=3010 -->
+
+Press `⌃9` for Mail and `⌃0` for Team. On Linux, press `Ctrl+Shift+9` and `Ctrl+Shift+0`.
+
+### Fixed
+
+- Fixed words between angle brackets, such as `<Button>`, missing from a Slack message. <!-- gb area=inbox pr=3010 -->
+- Fixed Slack messages that showed a code in place of a person or a channel Goodboy doesn't know. <!-- gb area=inbox pr=3010 -->
+- Fixed an empty band above a code block with no language in reports and pull requests. <!-- gb area=artifacts pr=3010 -->
+- Fixed Fido starting a Lead when you ask for something outside the app, such as booking a flight. It says it can't do that. <!-- gb area=app pr=3010 -->
+- Fixed turns failing when an added provider had hundreds of models on. <!-- gb area=providers pr=3009 -->
+
 ## Goodboy v0.70.1
 
 This release sends a Slack reply only once, wherever you answer it, and counts what a stopped agent spent toward your limit.

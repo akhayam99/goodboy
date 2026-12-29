@@ -33,6 +33,7 @@ export type NotificationKind =
   | 'provider-stand-in'
   | 'orphan-worktrees'
   | 'storage-reclaimable'
+  | 'team'
   | 'error';
 
 type NotificationPlaceReason = SessionAttentionReason | 'pr-opened' | 'history-stopped';

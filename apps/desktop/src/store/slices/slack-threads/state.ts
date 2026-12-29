@@ -11,12 +11,6 @@ type SlackChannelsEntry = {
   readonly error: string | null;
 };
 
-type SlackThreadHeadsEntry = {
-  readonly heads: ReadonlyArray<SlackMessage>;
-  readonly loading: boolean;
-  readonly error: string | null;
-};
-
 type SlackThreadEntry = {
   readonly messages: ReadonlyArray<SlackMessage>;
   readonly fetchedAt: IsoDateTime | null;
@@ -27,26 +21,18 @@ type SlackThreadEntry = {
 export type SlackThreadsSliceState = {
   readonly slackChannels: Readonly<Record<WorkspaceId, SlackChannelsEntry>>;
   readonly slackUsers: Readonly<Record<WorkspaceId, ReadonlyArray<SlackUser>>>;
-  readonly slackThreadHeads: Readonly<Record<string, SlackThreadHeadsEntry>>;
   readonly slackThreads: Readonly<Record<string, SlackThreadEntry>>;
 };
 
 export const slackThreadsInitialState: SlackThreadsSliceState = {
   slackChannels: {},
   slackUsers: {},
-  slackThreadHeads: {},
   slackThreads: {},
 };
 
-type ChannelKeyParams = {
+type ThreadKeyParams = {
   readonly workspaceId: WorkspaceId;
   readonly channelId: string;
-};
-
-export const slackChannelKey = ({ workspaceId, channelId }: ChannelKeyParams): string =>
-  `${workspaceId}:${channelId}`;
-
-type ThreadKeyParams = ChannelKeyParams & {
   readonly threadTs: string;
 };
 
@@ -98,6 +84,5 @@ export const pruneSlackWorkspace = ({
 }: PruneParams): SlackThreadsSliceState => ({
   slackChannels: withoutWorkspace({ record: state.slackChannels, workspaceId }),
   slackUsers: withoutWorkspace({ record: state.slackUsers, workspaceId }),
-  slackThreadHeads: withoutWorkspace({ record: state.slackThreadHeads, workspaceId }),
   slackThreads: withoutWorkspace({ record: state.slackThreads, workspaceId }),
 });

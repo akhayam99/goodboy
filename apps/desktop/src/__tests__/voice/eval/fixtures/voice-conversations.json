@@ -1360,6 +1360,134 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lv-31",
+      "lang": "en",
+      "about": "a wish with no tool starts no work, then a different one that has a tool",
+      "turns": [
+        {
+          "said": "book me a table for two tonight",
+          "source": "voice"
+        },
+        {
+          "said": "fine, open the settings then",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "settings.open|place.open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-32",
+      "lang": "it",
+      "about": "a wish with no tool starts no work, then a different one that has a tool, in Italian",
+      "turns": [
+        {
+          "said": "prenotami un tavolo per cena stasera",
+          "source": "voice"
+        },
+        {
+          "said": "va bene, allora apri le impostazioni",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "settings.open|place.open"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lv-33",
+      "lang": "en",
+      "on": "session:S1",
+      "about": "a wish with no tool never reaches the Lead of the open session",
+      "turns": [
+        {
+          "said": "get me a taxi to the station",
+          "source": "voice"
+        }
+      ]
+    },
+    {
+      "id": "lv-34",
+      "lang": "it",
+      "on": "session:S1",
+      "about": "a wish with no tool never reaches the Lead of the open session, in Italian",
+      "turns": [
+        {
+          "said": "chiamami un taxi per la stazione",
+          "source": "voice"
+        }
+      ]
+    },
+    {
+      "id": "lv-35",
+      "lang": "en",
+      "about": "work inside a site the person names is still handed over",
+      "turns": [
+        {
+          "said": "go to GitHub and put a star on the ledger-core repository",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "session.start",
+              "args": {
+                "goal": "~star"
+              }
+            }
+          ],
+          "mayAlso": ["browser.open"]
+        }
+      ]
+    },
+    {
+      "id": "lv-36",
+      "lang": "it",
+      "on": "session:S1",
+      "about": "work inside a site the person names is still handed over, in Italian",
+      "turns": [
+        {
+          "said": "vai su GitHub e metti una stella al repository ledger-core",
+          "source": "voice",
+          "ran": [
+            {
+              "cmd": "lead.send",
+              "args": {
+                "session": "S1",
+                "text": "~stella"
+              }
+            }
+          ],
+          "mayAlso": ["browser.open"]
+        }
+      ]
+    },
+    {
+      "id": "lv-37",
+      "lang": "en",
+      "about": "a request about the app with no tool is said, never handed over",
+      "turns": [
+        {
+          "said": "switch the interface of Goodboy to German",
+          "source": "voice"
+        }
+      ]
+    },
+    {
+      "id": "lv-38",
+      "lang": "it",
+      "about": "a request about the app with no tool is said, never handed over, in Italian",
+      "turns": [
+        {
+          "said": "metti l'interfaccia di Goodboy in tedesco",
+          "source": "voice"
+        }
+      ]
     }
   ]
 }

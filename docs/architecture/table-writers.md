@@ -51,7 +51,7 @@ commit.
   `browser_visits`, `budget_alerts`, `budget_rules`, `integration_bindings`,
   `integration_credentials`, `permission_audit_log`, `permission_audit_retry`,
   `permission_rules`, `project_relocations`, `session_budgets`, `skills`,
-  `step_library`, `work_events`.
+  `step_library`, `team_agent_writes`, `work_events`.
 - **Read for boot only:** `schema_version`.
 
 ## The ratchet

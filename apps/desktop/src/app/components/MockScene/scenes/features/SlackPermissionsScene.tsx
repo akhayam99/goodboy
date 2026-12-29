@@ -8,7 +8,7 @@ const CHANNELS = [
   { id: 'mock-brand-channel-oncall', name: 'payments-oncall', memberCount: 14 },
   { id: 'mock-brand-channel-ledger', name: 'ledger-dev', memberCount: 22 },
   { id: 'mock-brand-channel-releases', name: 'releases', memberCount: 41 },
-].map((channel) => ({ ...channel, isMember: true, topic: null }));
+].map((channel) => ({ ...channel, isMember: true, kind: 'public' as const, topic: null }));
 
 const withSignature = (binding: IntegrationBinding): IntegrationBinding =>
   binding.provider === 'slack'

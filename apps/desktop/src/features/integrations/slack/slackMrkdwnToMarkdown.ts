@@ -1,122 +1,87 @@
+import { maskSlackParts } from './maskSlackParts';
+import { slackCodeTextOf } from './slackCodeTextOf';
+import type { SlackEmojiTable } from '../../../shared/slackEmoji/slackEmojiOf';
+import type { SlackEntity } from './slackEntityOf';
+import { slackMarkdownLinesOf } from './slackMarkdownLinesOf';
+import { slackMarkdownWordsOf } from './slackMarkdownWordsOf';
+import { slackPiecesOf } from './slackPiecesOf';
+import { SLACK_STYLES } from './SLACK_STYLES';
+import { slackUnescaped } from './slackUnescaped';
+import { withSlackEmoji } from './withSlackEmoji';
+
 type Params = {
   readonly text: string;
   readonly userNames?: ReadonlyMap<string, string>;
   readonly channelNames?: ReadonlyMap<string, string>;
+  readonly emoji?: SlackEmojiTable;
 };
 
-const EMPTY_NAMES: ReadonlyMap<string, string> = new Map();
-
-const CODE_PATTERN = /```[\s\S]*?```|`[^`\n]*`/g;
-const PLACEHOLDER_PATTERN = /\u0000(\d+)\u0000/g;
-const ENTITY_PATTERN = /<([^<>\n]*)>/g;
-const BOLD_PATTERN = /\*([^*\n]+)\*/g;
-const STRIKE_PATTERN = /~([^~\n]+)~/g;
-const ESCAPE_PATTERN = /&(amp|lt|gt);/g;
-
-const HTML_ENTITIES: Readonly<Record<string, string>> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-};
+type WordsParams = Required<Params>;
 
 type EntityParams = {
-  readonly body: string;
-  readonly userNames: ReadonlyMap<string, string>;
-  readonly channelNames: ReadonlyMap<string, string>;
+  readonly entity: SlackEntity;
+  readonly emoji: SlackEmojiTable;
 };
 
-type PrefixedParams = {
-  readonly body: string;
-  readonly names: ReadonlyMap<string, string>;
-  readonly sigil: string;
+type ItalicParams = {
+  readonly words: string;
 };
 
-const renderPrefixed = ({ body, names, sigil }: PrefixedParams): string => {
-  const [rawId, label] = body.slice(1).split('|');
-  const id = rawId ?? '';
-  const resolved = names.get(id);
-  if (resolved != null && resolved !== '') {
-    return `${sigil}${resolved}`;
-  }
-  if (label != null && label !== '') {
-    return `${sigil}${label}`;
-  }
-  return `${sigil}${id}`;
+const NONE: ReadonlyMap<string, string> = new Map();
+const BOLD = '\u0001';
+const STRIKE = '\u0002';
+const ITALIC = '\u0003';
+const ITALIC_STAR = '\u0004';
+
+const italicOf = ({ words }: ItalicParams): string => {
+  const mark = words.includes('\u0000') && !words.includes(BOLD) ? ITALIC_STAR : ITALIC;
+  return `${mark}${words}${mark}`;
 };
 
-type CommandParams = {
-  readonly body: string;
+const entityMarkdownOf = ({ entity, emoji }: EntityParams): string => {
+  const label = withSlackEmoji({ text: entity.text, emoji });
+  if (entity.url === null) {
+    return slackUnescaped({ text: slackMarkdownWordsOf({ text: label }) });
+  }
+  const words = label.replaceAll('[', '(').replaceAll(']', ')');
+  const url = slackUnescaped({ text: entity.url })
+    .replaceAll('(', '%28')
+    .replaceAll(')', '%29')
+    .replaceAll('*', '%2A');
+  return `[${slackUnescaped({ text: slackMarkdownWordsOf({ text: words }) })}](${url})`;
 };
 
-const renderCommand = ({ body }: CommandParams): string => {
-  const [rawCommand, label] = body.slice(1).split('|');
-  if (label != null && label !== '') {
-    return label.startsWith('@') ? label : `@${label}`;
-  }
-  const command = (rawCommand ?? '').split('^')[0] ?? '';
-  return `@${command}`;
-};
-
-type LinkParams = {
-  readonly body: string;
-};
-
-const renderLink = ({ body }: LinkParams): string => {
-  const separator = body.indexOf('|');
-  if (separator < 0) {
-    return `[${body}](${body})`;
-  }
-  const url = body.slice(0, separator);
-  const label = body.slice(separator + 1);
-  if (label === '') {
-    return `[${url}](${url})`;
-  }
-  return `[${label}](${url})`;
-};
-
-const renderEntity = ({ body, userNames, channelNames }: EntityParams): string => {
-  if (body.startsWith('@')) {
-    return renderPrefixed({ body, names: userNames, sigil: '@' });
-  }
-  if (body.startsWith('#')) {
-    return renderPrefixed({ body, names: channelNames, sigil: '#' });
-  }
-  if (body.startsWith('!')) {
-    return renderCommand({ body });
-  }
-  return renderLink({ body });
+const wordsMarkdownOf = ({ text, userNames, channelNames, emoji }: WordsParams): string => {
+  const masked = maskSlackParts({
+    text,
+    userNames,
+    channelNames,
+    codeOf: ({ code }) => `\`${code}\``,
+    entityOf: ({ entity }) => entityMarkdownOf({ entity, emoji }),
+  });
+  const styled = withSlackEmoji({ text: masked.text, emoji })
+    .replace(SLACK_STYLES.bold, `${BOLD}$1${BOLD}`)
+    .replace(SLACK_STYLES.strike, `${STRIKE}$1${STRIKE}`)
+    .replace(SLACK_STYLES.italic, (_whole: string, words: string) => italicOf({ words }));
+  const lines = slackMarkdownLinesOf({ text: slackMarkdownWordsOf({ text: styled }) });
+  const marked = slackUnescaped({ text: lines })
+    .replaceAll(BOLD, '**')
+    .replaceAll(STRIKE, '~~')
+    .replaceAll(ITALIC, '_')
+    .replaceAll(ITALIC_STAR, '*');
+  return masked.restore({ text: marked });
 };
 
 export const slackMrkdwnToMarkdown = ({
   text,
-  userNames = EMPTY_NAMES,
-  channelNames = EMPTY_NAMES,
-}: Params): string => {
-  if (text === '') {
-    return '';
-  }
-
-  const fragments: string[] = [];
-  const masked = text.replace(CODE_PATTERN, (fragment: string) => {
-    fragments.push(fragment);
-    return `\u0000${fragments.length - 1}\u0000`;
-  });
-
-  const linked = masked.replace(ENTITY_PATTERN, (whole: string, body: string) => {
-    if (body === '') {
-      return whole;
-    }
-    return renderEntity({ body, userNames, channelNames });
-  });
-
-  const formatted = linked.replace(BOLD_PATTERN, '**$1**').replace(STRIKE_PATTERN, '~~$1~~');
-
-  const restored = formatted.replace(
-    PLACEHOLDER_PATTERN,
-    (whole: string, index: string) => fragments[Number(index)] ?? whole,
-  );
-
-  return restored.replace(ESCAPE_PATTERN, (whole: string, name: string) => {
-    return HTML_ENTITIES[name] ?? whole;
-  });
-};
+  userNames = NONE,
+  channelNames = NONE,
+  emoji = NONE,
+}: Params): string =>
+  slackPiecesOf({ text })
+    .map((piece) =>
+      piece.kind === 'code'
+        ? `\`\`\`\n${slackCodeTextOf({ code: piece.text, userNames, channelNames })}\n\`\`\``
+        : wordsMarkdownOf({ text: piece.text, userNames, channelNames, emoji }),
+    )
+    .join('\n');

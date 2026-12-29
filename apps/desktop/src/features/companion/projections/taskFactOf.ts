@@ -54,7 +54,6 @@ export const taskFactOf = ({ record }: Params): TaskFact => {
       };
     case 'github':
     case 'sentry':
-    case 'slack':
     case 'bitbucket':
       return { ...base, description: null, assignee: null };
     default: {
