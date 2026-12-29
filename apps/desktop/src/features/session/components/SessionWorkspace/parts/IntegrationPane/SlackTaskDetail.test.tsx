@@ -48,6 +48,8 @@ const message = (ts: string, text: string): SlackMessage => ({
   replyUserCount: 1,
   postedAt: '2026-08-05T09:00:00Z' as IsoDateTime,
   latestReplyAt: null,
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
 });
 

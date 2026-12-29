@@ -140,7 +140,14 @@ describe('InboxRow', () => {
         payload: {
           provider: 'slack',
           kind: 'thread',
-          channel: { id: 'C1', name: 'payments', isMember: true, topic: null, memberCount: 1 },
+          channel: {
+            id: 'C1',
+            name: 'payments',
+            isMember: true,
+            kind: 'public',
+            topic: null,
+            memberCount: 1,
+          },
           head: {
             ts: '1',
             threadTs: '1',
@@ -152,6 +159,8 @@ describe('InboxRow', () => {
             replyUserCount: 1,
             postedAt: null,
             latestReplyAt: null,
+            latestReplyTs: null,
+            lastRead: null,
             reactions: [],
           },
           sessionId: null,

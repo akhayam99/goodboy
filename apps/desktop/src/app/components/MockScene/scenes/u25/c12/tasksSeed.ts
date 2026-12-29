@@ -298,7 +298,14 @@ const slackRecord = ({ index, minutes }: RecordParams): InboxRecord => {
     payload: {
       provider: 'slack',
       kind: 'thread',
-      channel: { id: 'C-PAYMENTS', name: 'payments', isMember: true, topic: null, memberCount: 12 },
+      channel: {
+        id: 'C-PAYMENTS',
+        name: 'payments',
+        isMember: true,
+        kind: 'public',
+        topic: null,
+        memberCount: 12,
+      },
       head: {
         ts,
         threadTs: ts,
@@ -310,6 +317,8 @@ const slackRecord = ({ index, minutes }: RecordParams): InboxRecord => {
         replyUserCount: 2,
         postedAt: null,
         latestReplyAt: null,
+        latestReplyTs: null,
+        lastRead: null,
         reactions: [],
       },
       sessionId: null,

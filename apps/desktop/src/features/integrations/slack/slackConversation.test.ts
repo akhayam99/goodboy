@@ -15,6 +15,8 @@ const message = (ts: string, userId: string | null, text: string): SlackMessage 
   replyUserCount: 0,
   postedAt: '2026-08-05T09:00:00Z' as IsoDateTime,
   latestReplyAt: null,
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
 });
 

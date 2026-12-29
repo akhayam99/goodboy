@@ -198,7 +198,14 @@ export const INBOX_RECORD_FIXTURES: ReadonlyArray<InboxRecord> = [
     payload: {
       provider: 'slack',
       kind: 'thread',
-      channel: { id: 'C1', name: 'eng', isMember: true, topic: null, memberCount: 1 },
+      channel: {
+        id: 'C1',
+        name: 'eng',
+        isMember: true,
+        kind: 'public',
+        topic: null,
+        memberCount: 1,
+      },
       head: {
         ts: '1',
         threadTs: '1',
@@ -210,6 +217,8 @@ export const INBOX_RECORD_FIXTURES: ReadonlyArray<InboxRecord> = [
         replyUserCount: 1,
         postedAt: null,
         latestReplyAt: null,
+        latestReplyTs: null,
+        lastRead: null,
         reactions: [],
       },
       sessionId: null,

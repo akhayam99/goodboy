@@ -60,8 +60,22 @@ beforeEach(() => {
     slackChannels: {
       [WORKSPACE_ID]: {
         channels: [
-          { id: 'C1', name: 'eng-alerts', isMember: true, topic: null, memberCount: 3 },
-          { id: 'C2', name: 'product', isMember: true, topic: null, memberCount: 9 },
+          {
+            id: 'C1',
+            name: 'eng-alerts',
+            isMember: true,
+            kind: 'public',
+            topic: null,
+            memberCount: 3,
+          },
+          {
+            id: 'C2',
+            name: 'product',
+            isMember: true,
+            kind: 'public',
+            topic: null,
+            memberCount: 9,
+          },
         ],
         loading: false,
         error: null,

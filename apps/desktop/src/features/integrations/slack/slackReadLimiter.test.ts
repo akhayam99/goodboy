@@ -28,6 +28,7 @@ const CHANNELS = Array.from({ length: 50 }, (_, index) => ({
   id: `C${index}`,
   name: `channel-${index}`,
   isMember: true,
+  kind: 'public',
   topic: null,
   memberCount: 3,
 }));

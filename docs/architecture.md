@@ -85,6 +85,8 @@ People:
 
 - [team-rows.md](architecture/team-rows.md): who waits for a person in Slack,
   what is new, what the reader must give.
+- [team-reader.md](architecture/team-reader.md): how Slack is read for all
+  windows, how fast, and how an agent's post is noted.
 
 Text from outside:
 

@@ -1,0 +1,24 @@
+[
+  { "name": "everyone", "text": "<!everyone> it is out", "harmless": "everyone it is out" },
+  {
+    "name": "a channel with a label",
+    "text": "<!channel|@channel> look",
+    "harmless": "channel look"
+  },
+  { "name": "here, twice", "text": "<!here> and <!here|here>", "harmless": "here and here" },
+  {
+    "name": "a group with a name",
+    "text": "ask <!subteam^S01ABC|@payments>",
+    "harmless": "ask payments"
+  },
+  { "name": "a group with no name", "text": "ask <!subteam^S01ABC>", "harmless": "ask the group" },
+  {
+    "name": "a person, a channel, a link and a date stay",
+    "text": "<@U01> in <#C01|ledger-core>: <https://acme.test/run|the run> <!date^1700000000^{date}|today>",
+    "harmless": "<@U01> in <#C01|ledger-core>: <https://acme.test/run|the run> <!date^1700000000^{date}|today>"
+  },
+  { "name": "one mention inside another", "text": "<!<!everyone>>", "harmless": "everyone" },
+  { "name": "a mention built from a label", "text": "<!h<!subteam^S1|ere>>", "harmless": "here" },
+  { "name": "an open bracket", "text": "a <!here and no end", "harmless": "a <!here and no end" },
+  { "name": "plain words", "text": "everyone here is fine", "harmless": "everyone here is fine" }
+]

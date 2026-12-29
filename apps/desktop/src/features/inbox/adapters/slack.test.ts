@@ -9,6 +9,7 @@ const channel = (overrides: Partial<SlackChannel> = {}): SlackChannel => ({
   id: 'C1',
   name: 'eng-alerts',
   isMember: true,
+  kind: 'public',
   topic: null,
   memberCount: 5,
   ...overrides,
@@ -25,6 +26,8 @@ const head = (overrides: Partial<SlackMessage> = {}): SlackMessage => ({
   replyUserCount: 2,
   postedAt: '2026-08-01T09:00:00Z' as IsoDateTime,
   latestReplyAt: '2026-08-01T10:00:00Z' as IsoDateTime,
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
   ...overrides,
 });

@@ -20,6 +20,10 @@ run started from a comment, the push and commit fixers and the text a scribe
 gets all use it. A new builder that puts host text in a prompt calls it too,
 with a test that no host word lands outside a block.
 
+What an agent reads from Slack through the bridge gets the same frame, written in
+Rust by `apps/desktop/src-tauri/src/query_bridge/untrusted.rs`. Both tests read
+`packages/core/src/untrusted-block.fixture.json`, so the words can't drift.
+
 The resolver kickoff is the exception: it keeps the comment as `>` lines, since
 the app reads the thread back from them, and one line says that the quote only
 describes the change.

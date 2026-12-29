@@ -69,5 +69,5 @@ snapshot (`teamStartTsOf`), so a first read has no dot.
 - A number is true only when `isFirstPassOver` is true on every channel.
 
 An agent write with no `messageTs` takes the first message in my name after
-its `afterTs`. The reader settles it by the words when it can, because the
-database holds none.
+its `afterTs`. That lasts two minutes at most while Slack answers: then the
+write has its time or is gone ([team-reader.md](team-reader.md)).

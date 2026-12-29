@@ -90,7 +90,7 @@ A GitLab merge request merges from Tasks the way it does from its Branch page: w
 
 ### Slack: what agents can do
 
-Decide how far agents go in Slack. Tick the channels they follow, then set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. Replies default to **Ask first**, and agents never start new conversations or send direct messages.
+Decide how far agents go in Slack. Tick the channels they follow, then set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. Agents work in public channels only, and never start new conversations or send direct messages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-dark.webp">

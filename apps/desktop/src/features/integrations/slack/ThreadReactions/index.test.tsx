@@ -24,7 +24,7 @@ describe('ThreadReactions', () => {
     render(
       <ThreadReactions
         messageTs={TS}
-        reactions={[{ name: 'eyes', count: 2 }]}
+        reactions={[{ name: 'eyes', count: 2, users: ['U1', 'U2'] }]}
         isWriting={false}
         onReact={onReact}
       />,
@@ -40,7 +40,7 @@ describe('ThreadReactions', () => {
     render(
       <ThreadReactions
         messageTs={TS}
-        reactions={[{ name: 'eyes', count: 2 }]}
+        reactions={[{ name: 'eyes', count: 2, users: ['U1', 'U2'] }]}
         isWriting
         onReact={vi.fn()}
       />,

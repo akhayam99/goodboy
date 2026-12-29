@@ -1,10 +1,9 @@
 use tauri::State;
 
+use super::desk::SlackDesk;
+use super::line::Line;
 use super::same_text::is_same_text;
-use super::{
-    get_thread, read_token, validate_connection, SlackError, SlackMessage, SlackTokenCache,
-    API_BASE,
-};
+use super::{get_thread, person_line, SlackError, SlackMessage, SlackTokenCache};
 
 pub(super) struct ReplySearch<'a> {
     pub channel: &'a str,
@@ -13,7 +12,7 @@ pub(super) struct ReplySearch<'a> {
     pub texts: &'a [String],
 }
 
-pub(super) fn slack_time(ts: &str) -> Option<(u64, u64)> {
+fn slack_time(ts: &str) -> Option<(u64, u64)> {
     let (seconds, fraction) = ts.split_once('.')?;
     Some((seconds.parse().ok()?, fraction.parse().ok()?))
 }
@@ -26,17 +25,11 @@ fn is_after(ts: &str, since_ts: &str) -> bool {
 }
 
 pub(super) async fn find_reply(
-    base: &str,
-    token: &str,
+    line: &Line,
     search: ReplySearch<'_>,
 ) -> Result<Option<SlackMessage>, SlackError> {
-    let me = validate_connection(base, token).await?.user_id;
-    if me.is_empty() {
-        return Err(SlackError::InvalidShape(
-            "slack answered auth.test without a user".to_string(),
-        ));
-    }
-    let messages = get_thread(base, token, search.channel, search.thread_ts).await?;
+    let me = line.person().await?.user_id;
+    let messages = get_thread(line, search.channel, search.thread_ts).await?;
     Ok(messages.into_iter().find(|message| {
         message.user_id.as_deref() == Some(me.as_str())
             && is_after(&message.ts, search.since_ts)
@@ -48,6 +41,7 @@ pub(super) async fn find_reply(
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn slack_has_reply(
     workspace_id: String,
     project_id: Option<String>,
@@ -56,21 +50,23 @@ pub async fn slack_has_reply(
     since_ts: String,
     texts: Vec<String>,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<bool, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
     let search = ReplySearch {
         channel: &channel_id,
         thread_ts: &thread_ts,
         since_ts: &since_ts,
         texts: &texts,
     };
-    Ok(find_reply(API_BASE, &token, search).await?.is_some())
+    Ok(find_reply(&line, search).await?.is_some())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::integrations::http::test_support::{http_response, serve_sequence};
+    use crate::slack::testing::still_line;
 
     const SINCE: &str = "1700000000.000200";
 
@@ -93,7 +89,7 @@ mod tests {
             since_ts: SINCE,
             texts: &texts,
         };
-        find_reply(&base, "xoxp-mock", search).await.expect("read")
+        find_reply(&still_line(&base), search).await.expect("read")
     }
 
     fn stored(user: &str, ts: &str, text: &str) -> serde_json::Value {
