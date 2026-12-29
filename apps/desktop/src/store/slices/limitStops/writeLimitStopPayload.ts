@@ -24,6 +24,5 @@ export const writeLimitStopPayload = ({ stop }: Params): string => {
   return JSON.stringify({
     v: LIMIT_STOP_PAYLOAD_VERSION,
     input,
-    autoChild: stop.autoChild ?? null,
   });
 };

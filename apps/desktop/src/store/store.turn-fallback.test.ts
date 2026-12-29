@@ -550,6 +550,26 @@ describe('sendTurn, provider failure fallback', () => {
     expect(call?.prompt).toContain('WHOLE TURN');
   });
 
+  it('offers no continue on a turn of a Lead, whose work goes on through its run', async () => {
+    setup();
+    await resumableLead();
+    useAppStore.setState({ providerCooldowns: {}, limitStops: {} });
+    storySpies.runTurn.mockImplementation(async function* () {
+      throw new Error(USAGE_LIMIT_MESSAGE);
+    });
+
+    await expect(
+      useAppStore.getState().sendTurn({
+        sessionId: SESSION_ID,
+        agentId: AGENT_A,
+        content: 'WHOLE TURN: state, digest and news from Harborline',
+        origin: 'delegation',
+      }),
+    ).rejects.toThrow('usage limit');
+
+    expect(useAppStore.getState().limitStops).toEqual({});
+  });
+
   it('leaves an unclassified failure in the error state without retrying', async () => {
     setup();
     storySpies.runTurn.mockImplementation(async function* () {

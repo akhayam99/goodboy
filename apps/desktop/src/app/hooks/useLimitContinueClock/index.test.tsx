@@ -193,6 +193,18 @@ describe('useLimitContinueClock', () => {
     expect(slice().isLimitReadDue).toBe(false);
   });
 
+  it('shows the offer as soon as the sign-ins are read, with no wait and no focus', async () => {
+    await offer();
+    store.setState({ limitStops: {}, authResults: null });
+    renderHook(() => useLimitContinueClock());
+    await openWorkspace(HARBORLINE);
+    expect(slice().limitStops).toEqual({});
+
+    act(() => store.setState({ authResults: {} }));
+
+    await vi.waitFor(() => expect(Object.keys(slice().limitStops)).toEqual([RUN_ID]));
+  });
+
   it('keeps checking after a read that failed', async () => {
     renderHook(() => useLimitContinueClock());
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

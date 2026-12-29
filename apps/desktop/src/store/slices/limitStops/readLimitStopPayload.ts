@@ -2,8 +2,6 @@ import {
   brandId,
   isEffortLevel,
   type AgentId,
-  type AutoDelegationId,
-  type AutoTreeId,
   type MessageAttachment,
   type ModelSelection,
   type MountId,
@@ -24,8 +22,6 @@ type ValueParams = {
 type Origin = NonNullable<SendTurnInput['origin']>;
 
 type Retry = NonNullable<SendTurnInput['retry']>;
-
-type AutoChild = NonNullable<LimitStop['autoChild']>;
 
 const ORIGINS: ReadonlyArray<Origin> = ['operator', 'workflow', 'mount-continuation', 'delegation'];
 
@@ -131,21 +127,11 @@ const retryOf = ({ value }: ValueParams): Retry => {
   };
 };
 
-const autoChildOf = ({ value }: ValueParams): AutoChild => {
-  const record = storedPartOf({ value });
-  return {
-    delegationId: brandId<AutoDelegationId>({
-      value: storedTextOf({ value: record.delegationId }),
-    }),
-    treeId: brandId<AutoTreeId>({ value: storedTextOf({ value: record.treeId }) }),
-  };
-};
-
 type Params = {
   readonly payload: string;
 };
 
-type LimitStopPayload = Pick<LimitStop, 'input' | 'autoChild'>;
+type LimitStopPayload = Pick<LimitStop, 'input'>;
 
 const parsedPayloadOf = ({ payload }: Params): LimitStopPayload => {
   const record = storedPartOf({ value: JSON.parse(payload) });
@@ -169,7 +155,6 @@ const parsedPayloadOf = ({ payload }: Params): LimitStopPayload => {
       }),
       retry: retryOf({ value: input.retry }),
     },
-    ...(record.autoChild !== null && { autoChild: autoChildOf({ value: record.autoChild }) }),
   };
 };
 

@@ -7,7 +7,7 @@ import { isReportedError } from '../../../../../store/slices/notifications/repor
 import type { RetryRunParams } from '../../../retryRun';
 import { buildRetryOverride } from '../buildRetryOverride';
 import { findRetrySource } from '../findRetrySource';
-import { retryAsksOf } from '../retryAsksOf';
+import { retryAsksOf } from '../../../../../store/slices/permissions/retryAsksOf';
 import { missingAttachmentsMessage, readRetryAttachments } from '../readRetryAttachments';
 
 type Params = {

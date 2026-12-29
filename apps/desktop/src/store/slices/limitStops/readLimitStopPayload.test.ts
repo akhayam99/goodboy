@@ -3,8 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } fr
 import {
   brandId,
   type AgentId,
-  type AutoDelegationId,
-  type AutoTreeId,
   type MountId,
   type ProviderRunId,
   type SessionId,
@@ -24,10 +22,6 @@ const STOP = {
   provider: 'anthropic',
   resetAtMs: 1,
   isScheduled: false,
-  autoChild: {
-    delegationId: brandId<AutoDelegationId>({ value: 'delegation-1' }),
-    treeId: brandId<AutoTreeId>({ value: 'tree-1' }),
-  },
   input: {
     sessionId: SESSION,
     agentId: AGENT,
@@ -77,7 +71,6 @@ describe('the stored request of a limit stop', () => {
   it('reads back everything the turn needs', () => {
     expect(readLimitStopPayload({ payload: writeLimitStopPayload({ stop: STOP }) })).toEqual({
       input: STOP.input,
-      autoChild: STOP.autoChild,
     });
     expect(warn).not.toHaveBeenCalled();
   });
@@ -91,11 +84,11 @@ describe('the stored request of a limit stop', () => {
 
   it.each([
     ['is not JSON', 'not json'],
-    ['has another version', '{"v":2,"input":{},"autoChild":null}'],
-    ['lost its request', '{"v":1,"autoChild":null}'],
+    ['has another version', '{"v":2,"input":{}}'],
+    ['lost its request', '{"v":1}'],
     [
       'names a provider that is gone',
-      '{"v":1,"input":{"sessionId":"s","agentId":"a","content":"go","retry":{"provider":"gone","model":"m"}},"autoChild":null}',
+      '{"v":1,"input":{"sessionId":"s","agentId":"a","content":"go","retry":{"provider":"gone","model":"m"}}}',
     ],
   ])('is refused when it %s', (_reason, payload) => {
     expect(readLimitStopPayload({ payload })).toBeNull();

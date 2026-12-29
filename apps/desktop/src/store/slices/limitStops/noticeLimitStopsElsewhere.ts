@@ -2,7 +2,7 @@ import { listLimitContinuationsElsewhere } from '@goodboy/db';
 import type { LimitContinuationElsewhere, ProviderRunId, WorkspaceId } from '@goodboy/types';
 import { isMainWindow } from '../../../features/workspace/window';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { ELSEWHERE_NOTICE_AFTER_MS } from './constants';
+import { ELSEWHERE_NOTICE_AFTER_MS, LATE_START_MAX_MS } from './constants';
 import type { LimitStopsDeps } from './types';
 
 type Params = {
@@ -28,6 +28,9 @@ export const noticeLimitStopsElsewhere = async ({
   const unnoticed = waiting.filter((entry) => !noticed.has(entry.id));
   for (const entry of unnoticed.filter(isDue)) {
     noticed.add(entry.id);
+    if (Date.now() - entry.resetAtMs > LATE_START_MAX_MS) {
+      continue;
+    }
     await get().emitNotification({
       kind: 'error',
       severity: 'warning',

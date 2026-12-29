@@ -84,14 +84,17 @@ export const startDueLimitStops = ({ set, get }: LimitStopsDeps) => {
       }
     } while (isAskedAgain);
   };
-  return (): Promise<void> => {
+  const check = (): Promise<void> => {
     if (running !== null) {
       isAskedAgain = true;
       return running;
     }
-    running = sweepUntilQuiet().finally(() => {
-      running = null;
-    });
+    running = sweepUntilQuiet()
+      .finally(() => {
+        running = null;
+      })
+      .then(() => (isAskedAgain ? check() : undefined));
     return running;
   };
+  return check;
 };

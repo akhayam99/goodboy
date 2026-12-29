@@ -8,6 +8,7 @@ const CHECK_EVERY_MS = 30_000;
 export const useLimitContinueClock = (): void => {
   const startDueLimitStops = useAppStore((state) => state.startDueLimitStops);
   const isOn = useAppStore((state) => isLimitClockOn({ state }));
+  const hasSignIns = useAppStore((state) => state.authResults !== null);
   const check = (): void => {
     void startDueLimitStops();
   };
@@ -18,6 +19,11 @@ export const useLimitContinueClock = (): void => {
     gate: 'always',
     isImmediate: false,
   });
+  useEffect(() => {
+    if (hasSignIns) {
+      void startDueLimitStops();
+    }
+  }, [hasSignIns, startDueLimitStops]);
   useEffect(() => {
     if (!isOn) {
       return undefined;

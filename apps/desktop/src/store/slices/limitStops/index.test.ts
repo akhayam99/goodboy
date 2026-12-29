@@ -13,8 +13,10 @@ import {
   type AgentId,
   type ProviderRunId,
   type SessionId,
+  type TurnEvent,
   type WorkspaceId,
 } from '@goodboy/types';
+import { aWorkflowRun } from '@goodboy/types/testing';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -25,6 +27,7 @@ import {
   resetStoryStore,
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
+  STORY_NOW,
   storySqlite,
   stubStoryInvoke,
   type StoryStore,
@@ -401,6 +404,62 @@ describe('starting a scheduled continue', () => {
     ]);
   });
 
+  it('says nothing about a stop of another workspace that is too late to start', async () => {
+    await slice().recordLimitStop({ stop: stopOf({ runId: RUN_B, agentId: AGENT_B }) });
+    await slice().continueAfterLimit({ runId: RUN_B });
+    await slice().startDueLimitStops();
+    const emitNotification = vi.fn(async () => undefined);
+    useAppStore.setState({
+      emitNotification,
+      limitStops: {},
+      limitStopsWorkspaceId: NORTHWIND,
+    });
+    goTo(RESET_MS + 24 * HOUR_MS + MINUTE_MS);
+    await slice().startDueLimitStops();
+
+    expect(emitNotification).not.toHaveBeenCalled();
+    expect(slice().isLimitReadDue).toBe(false);
+  });
+
+  it('tells the agent again what the person denied, read from the chat after a restart', async () => {
+    const about = { runId: RUN_2, at: STORY_NOW };
+    const answersTo = (toolUseId: string, decision: 'allow' | 'deny'): ReadonlyArray<TurnEvent> => [
+      {
+        ...about,
+        kind: 'permission_request',
+        toolUseId,
+        toolName: 'Bash',
+        input: { command: 'pnpm db:seed' },
+      },
+      {
+        ...about,
+        kind: 'permission_decision',
+        toolUseId,
+        decision,
+        ...(decision === 'allow' ? { scope: 'once' } : { reason: 'Leave the seed alone' }),
+        ruleId: null,
+        decidedBy: 'user',
+      },
+    ];
+    const events: ReadonlyArray<TurnEvent> = [
+      ...answersTo('tool-seed', 'allow'),
+      ...answersTo('tool-migrate', 'deny'),
+      { ...about, kind: 'user_text', runId: RUN_1, text: 'finish the export' },
+    ];
+    await recordAndSchedule();
+    forgetWindow();
+    useAppStore.setState({ transcripts: { [AGENT_A]: events } });
+    goTo(DUE_MS);
+
+    await slice().loadLimitStops({ workspaceId: HARBORLINE });
+
+    const sent = sendTurn.mock.calls[0]?.[0];
+    expect(sent?.resolvedAsks?.held).toMatchObject([
+      { toolUseId: 'tool-migrate', decision: 'deny', reason: 'Leave the seed alone' },
+    ]);
+    expect(sent?.permissionOnceAllows).toBeUndefined();
+  });
+
   it('waits until the sign-in of the providers is known', async () => {
     await recordAndSchedule();
     useAppStore.setState({ authResults: null });
@@ -462,6 +521,24 @@ describe('what stops a scheduled continue', () => {
 
     expect(sendTurn).not.toHaveBeenCalled();
     expect(shown()).toEqual({});
+  });
+
+  it('starts nothing for a step of a run the person closed', async () => {
+    await recordAndSchedule();
+    const [step] = slice().sessionPhaseRuns[SESSION_ID] ?? [];
+    const run = aWorkflowRun({ orchestrationStop: { kind: 'closed', message: '' } });
+    useAppStore.setState((state) => ({
+      sessions: state.sessions.map((session) => ({ ...session, workflowRuns: [run] })),
+      sessionPhaseRuns: {
+        [SESSION_ID]: step === undefined ? [] : [{ ...step, workflowRunId: run.id }],
+      },
+    }));
+    goTo(DUE_MS);
+    await slice().startDueLimitStops();
+
+    expect(sendTurn).not.toHaveBeenCalled();
+    expect(shown()).toEqual({});
+    expect(await rows()).toEqual([]);
   });
 
   it('starts nothing for a deleted agent', async () => {

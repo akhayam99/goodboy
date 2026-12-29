@@ -12,9 +12,9 @@ import { START_WAIT_MAX_MS } from './constants';
 import { forgetLimitStop } from './forgetLimitStop';
 import { keepLimitStops } from './keepLimitStops';
 import { limitStopReads } from './limitStopReads';
-import { noticeAutoOfRefusedContinue } from './noticeAutoOfRefusedContinue';
 import { returnLimitStop } from './returnLimitStop';
 import type { LimitStop } from './state';
+import { storedDenialsOf } from './storedDenialsOf';
 import type { LimitStopsDeps } from './types';
 
 type Params = LimitStopsDeps & {
@@ -48,10 +48,6 @@ const settleUnstarted = async ({ set, get, stop, result }: SettledParams): Promi
     return;
   }
   const message = turnRefusalMessage({ refusal });
-  if (stop.autoChild !== undefined) {
-    await noticeAutoOfRefusedContinue({ get, stop, message });
-    return;
-  }
   await get().reportError({
     recovery: NOTHING_CHANGED,
     title: "Couldn't continue after the usage limit",
@@ -70,10 +66,6 @@ const settleFailed = async ({ set, get, stop, error, hasStarted }: FailedParams)
     await putBack({ set, get, stop, to: 'offered' });
   }
   if (isTold) {
-    return;
-  }
-  if (isGone && stop.autoChild !== undefined) {
-    await noticeAutoOfRefusedContinue({ get, stop, message: error.advice });
     return;
   }
   await get().reportError({
@@ -108,8 +100,14 @@ const sendStoppedTurn = async ({ set, get, stop }: Params): Promise<void> => {
     void forgetLimitStop({ set, runId: stop.runId });
     release();
   };
+  const events = get().transcripts[stop.agentId] ?? [];
   const finished = get()
-    .sendTurn({ ...stop.input, ...(stop.input.force === true && { force: false }), onStarted })
+    .sendTurn({
+      ...stop.input,
+      resolvedAsks: stop.input.resolvedAsks ?? storedDenialsOf({ events, runId: stop.runId }),
+      ...(stop.input.force === true && { force: false }),
+      onStarted,
+    })
     .then(
       (result) => (hasStarted ? undefined : settleUnstarted({ set, get, stop, result })),
       (error: unknown) => settleFailed({ set, get, stop, error, hasStarted }),

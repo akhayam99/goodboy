@@ -1,5 +1,6 @@
 import { deleteLimitContinuation, listLimitContinuations } from '@goodboy/db';
 import type { ProviderRunId, StoredLimitContinuation, WorkspaceId } from '@goodboy/types';
+import { isRunReadOnlyIn } from '../../../features/workflows/isRunReadOnlyIn';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { limitStopOf } from './limitStopOf';
 import { limitStopReads } from './limitStopReads';
@@ -65,7 +66,15 @@ export const refreshLimitStops = async ({
     if (row.state === 'starting') {
       continue;
     }
-    const stop = row.isSuperseded ? null : shownOrRead({ shown: get().limitStops[row.id], row });
+    const isRunClosed = isRunReadOnlyIn({
+      sessions: get().sessions,
+      sessionId: row.sessionId,
+      agent: get().sessionPhaseRuns[row.sessionId]?.find((agent) => agent.id === row.agentId),
+    });
+    const stop =
+      row.isSuperseded || isRunClosed
+        ? null
+        : shownOrRead({ shown: get().limitStops[row.id], row });
     if (stop === null) {
       dropped.push(row.id);
       continue;

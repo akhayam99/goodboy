@@ -397,51 +397,52 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     return await retryTurn({ provider, model: spawnModel, isSessionLost });
   }
   if (failure.kind === 'usage_limit' && !cancelledBeforeFailure) {
-    const outcome =
-      usageLimitResetAtMs === null
-        ? 'failed'
-        : await get().recordLimitStop({
-            stop: {
-              runId,
-              agentId: activeAgentId,
-              sessionId,
+    const isAutoTurn = origin === 'delegation';
+    const isOffered =
+      usageLimitResetAtMs !== null &&
+      !isAutoTurn &&
+      (await get().recordLimitStop({
+        stop: {
+          runId,
+          agentId: activeAgentId,
+          sessionId,
+          provider,
+          resetAtMs: usageLimitResetAtMs,
+          isScheduled: false,
+          input: {
+            sessionId,
+            agentId: activeAgentId,
+            content,
+            ...answersOfAsks,
+            ...confinement,
+            ...(override !== undefined && { override }),
+            ...(isForced === true ? { force: true } : {}),
+            ...(origin !== undefined && { origin }),
+            ...(ownText !== undefined && { ownText }),
+            ...(turnTarget !== null && { mountTarget: turnTarget }),
+            retry: {
+              attempt: 0,
               provider,
-              resetAtMs: usageLimitResetAtMs,
-              isScheduled: false,
-              ...(childTurn !== null && {
-                autoChild: { delegationId: childTurn.delegationId, treeId: childTurn.treeId },
-              }),
-              input: {
-                sessionId,
-                agentId: activeAgentId,
-                content,
-                ...answersOfAsks,
-                ...confinement,
-                ...(override !== undefined && { override }),
-                ...(isForced === true ? { force: true } : {}),
-                ...(origin !== undefined && { origin }),
-                ...(ownText !== undefined && { ownText }),
-                ...(turnTarget !== null && { mountTarget: turnTarget }),
-                retry: {
-                  attempt: 0,
-                  provider,
-                  model: spawnModel,
-                  attachmentRefs,
-                  ...(retry?.isSessionLost === true && { isSessionLost: true }),
-                },
-              },
+              model: spawnModel,
+              attachmentRefs,
+              ...(retry?.isSessionLost === true && { isSessionLost: true }),
             },
-          });
-    const resetWords =
-      outcome !== 'failed' && usageLimitResetAtMs !== null
-        ? limitResetWordsOf({ resetAtMs: usageLimitResetAtMs, nowMs: Date.now() })
-        : null;
+          },
+        },
+      })) === 'offered';
+    const resetWords = isOffered
+      ? limitResetWordsOf({ resetAtMs: usageLimitResetAtMs, nowMs: Date.now() })
+      : null;
     void get()
       .emitNotification({
         kind: 'error',
         severity: 'warning',
         title: 'Provider at its usage limit',
-        body: usageLimitNoticeOf({ provider, resetWords }),
+        body: usageLimitNoticeOf({
+          provider,
+          resetWords,
+          isHeldByLead: isAutoTurn && childTurn !== null,
+        }),
         sessionId,
         workspaceId: session.workspaceId,
         coalesceKey: `provider-usage-limit:${provider}`,

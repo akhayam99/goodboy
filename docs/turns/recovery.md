@@ -216,9 +216,9 @@ reset, only in a window that shows the row's workspace, and only once the
 provider sign-ins are read. So a continue starts while the app is open on that
 workspace, or when the person next opens that workspace.
 
-- The row is the only ticket to send the stopped request. The clock, **Retry**
-  and a new message to the agent all take it first (`claimLimitStop`,
-  `sendHoldingLimitStop`). `claimLimitContinuation` moves it to `starting` in one
+- The clock, **Retry** and a new message to the agent all take the row before they
+  send (`claimLimitStop`, `sendHoldingLimitStop`). When the row cannot be read, a
+  **Retry** or a message is still sent. `claimLimitContinuation` moves it to `starting` in one
   statement that also checks the agent did not run again, was not finished or
   stopped by hand, and that its session is neither deleted nor archived. A
   **Retry** that finds it `starting` sends nothing.
@@ -234,8 +234,11 @@ workspace, or when the person next opens that workspace.
   (`releaseDeadLimitStops`): the turn may have started, so a person decides.
 - More than 24 hours after the reset (or after the click, if later) the row
   goes back to `offered` with a notice.
-- The stored request never holds `force`, the one time permissions or the
-  answers to asks. A resumed turn passes the budget check like any other.
+- The stored request never holds `force` or the one time permissions. What
+  the person denied is read from the chat again (`storedDenialsOf`). A
+  resumed turn passes the budget check like any other.
+- A step of a closed or saved run (`isRunReadOnlyIn`) loses its row at the next
+  read, and a Lead or a helper never gets one.
 - The main window says once per launch when a due row belongs to another
   workspace. It learns of rows scheduled in other windows when it next reads.
 
