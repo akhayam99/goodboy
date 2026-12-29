@@ -58,11 +58,13 @@ button needs its new name in the part that presses it.
   project in `Projects\Progetti città\ledger-core`. The turn runs in a worktree
   under `.goodboy\wt`. The agent sends its reply word by word, and the whole of it is
   on screen and in the database.
+- **allow-once**: an implementer asks to run a command, a person allows it, and
+  the hook of the next run says allow once and nothing the second time.
 - **stop**: an agent, its child and its grandchild are gone five seconds after Stop.
 - **terminal**: the shell starts in the worktree, keeps the accents of its output,
   and marks a command that fails.
-- **start-again, themes**: the session is there after its window was closed, and its
-  page is drawn in the light and in the dark theme.
+- **kill-hard, start-again, themes**: a killed app leaves no process of its agent. The
+  session is there after a kill and after a close.
 - **folder-in-use**: a worktree with a file another program holds stays whole and
   the app says it is in use. Once the file is free, it is removed.
 - **install-again**: the installer closes a running app, and the app starts again.

@@ -8,7 +8,7 @@ export const startAgain = async ({ stage }) => {
   }
   await openApp({ stage });
   await openSession({ stage });
-  await stage.pictures.ofBoth({ page: stage.app.page, name: '12-started-again' });
+  await stage.pictures.ofBoth({ page: stage.app.page, name: '12-after-the-kill' });
   await closeApp({ stage });
   await openApp({ stage });
   await openSession({ stage });

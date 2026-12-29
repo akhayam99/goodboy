@@ -6,6 +6,8 @@ import { sayTool } from './sayTool.mjs';
 
 const ALLOWED = '"permissionDecision":"allow"';
 
+const CLOSING = /<<step-done id="[^"]+">>/;
+
 const answerOf = ({ hook, id }) => {
   const { status, stdout, stderr, error } = spawnSync(hook.command, hook.args, {
     encoding: 'utf8',
@@ -24,7 +26,7 @@ const answerOf = ({ hook, id }) => {
   return { status, stdout, stderr, problem: error?.message ?? null };
 };
 
-export const takeTheYes = async ({ note, hook }) => {
+export const takeTheYes = async ({ note, hook, prompt }) => {
   const id = `toolu_again_${process.pid}`;
   const answers = [answerOf({ hook, id }), answerOf({ hook, id: `${id}_twice` })];
   note({ did: 'take the yes', hook, answers });
@@ -36,7 +38,9 @@ export const takeTheYes = async ({ note, hook }) => {
     answer: isAllowed ? '48 entries checked' : 'This command requires approval',
     isError: !isAllowed,
   });
-  const text = isAllowed ? 'All 48 entries balance.' : 'The checks did not run.';
+  const said = isAllowed ? 'All 48 entries balance.' : 'The checks did not run.';
+  const closing = prompt.match(CLOSING)?.[0] ?? '';
+  const text = `<<outcome>>${said}<</outcome>>\n\n${closing}`;
   await sayText({ text });
   sayEnd({ text });
 };
