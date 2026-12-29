@@ -83,6 +83,9 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
       current.map((draft) => (draft.id === id ? { ...draft, ...patch } : draft)),
     );
 
+  const turnOnAll = () =>
+    setDrafts((current) => current.map((draft) => ({ ...draft, isEnabled: true })));
+
   const changeField = ({ field, value }: FieldParams) => {
     if (field === 'name') {
       setName(value);
@@ -107,6 +110,7 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
     testedHost,
     changeField,
     patchDraft,
+    turnOnAll,
     test,
     save,
   };

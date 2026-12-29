@@ -1,4 +1,5 @@
 import { checkCustomBaseUrl } from '@goodboy/core/providers';
+import { setSetting } from '@goodboy/db';
 import { insertCustomProvider } from '@goodboy/db/custom-provider';
 import {
   brandId,
@@ -11,6 +12,7 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { customSecretKey } from './customSecretKey';
 import { applyCustomProviders } from './applyCustomProviders';
+import { modelRowsKey } from './modelRowsKey';
 import type { GetFn, SetFn } from './types';
 
 type Deps = {
@@ -51,6 +53,7 @@ export const addCustomProvider =
     const secretKey = customSecretKey({ id: provider.id });
     await invokeCommand('secret_set', { key: secretKey, value: apiKey.trim() });
     try {
+      await setSetting(tauriDatabase, modelRowsKey({ id: provider.id }), 'true');
       await insertCustomProvider({ db: tauriDatabase, provider });
     } catch (error) {
       try {
@@ -60,7 +63,11 @@ export const addCustomProvider =
       }
       throw error;
     }
-    applyCustomProviders({ set, providers: [...get().customProviders, provider] });
+    applyCustomProviders({
+      set,
+      providers: [...get().customProviders, provider],
+      olderIds: get().olderCustomProviderIds,
+    });
     void get().refreshProviders();
     return provider;
   };
