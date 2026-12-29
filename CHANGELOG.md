@@ -19,35 +19,35 @@ This release answers questions about a Slack thread, drafts the reply for you, a
 ### New
 
 #### Ask about a Slack thread
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3016 -->
 
 Open a thread in Team and ask what it's about, or what they want from you. The answer stays in the panel until you clear it or quit Goodboy. When your code can tell more, press **Check in your code** and an agent reads it for you.
 
 Nothing is asked until you press. The question and the thread then go to the first provider in your order that can answer without tools, with keys and one-time codes covered.
 
 #### Draft a Slack reply
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3016 -->
 
 Press **Draft it** in a reply and Goodboy writes it from the thread and what you asked about it. What is yours to decide stays in square brackets, and the reply can't be sent while one is left. **Undo** brings your own words back. If someone writes in the meantime, a line tells you.
 
 #### Sessions from private channels and direct messages
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3016 -->
 
 **Start a session** and **Link to a session** now work there too. You see the text before anything starts, and the agents of that session read it. They still can't open the channel or the conversation themselves. From a direct message you can start more than one session.
 
 ### Improved
 
 #### Slack replies you type aren't signed
-<!-- gb area=settings pr=0 -->
+<!-- gb area=settings pr=3016 -->
 
 With **Sign replies** on, only a reply that Goodboy drafted ends with "Written by Goodboy". What you type yourself goes out as you wrote it.
 
 ### Fixed
 
-- Fixed GitHub's new installation keys staying readable in logs, and keys in a Slack message ending up in the name of a session or a branch. <!-- gb area=app pr=0 -->
-- Fixed a one-time code in italics not being covered before a provider reads a mail. <!-- gb area=inbox pr=0 -->
-- Fixed the focus ring around the goal of a new session being cut at the edges. <!-- gb area=sessions pr=0 -->
-- Fixed long session names running out of a narrow panel. <!-- gb area=inbox pr=0 -->
+- Fixed GitHub's new installation keys staying readable in logs, and keys in a Slack message ending up in the name of a session or a branch. <!-- gb area=app pr=3016 -->
+- Fixed a one-time code in italics not being covered before a provider reads a mail. <!-- gb area=inbox pr=3016 -->
+- Fixed the focus ring around the goal of a new session being cut at the edges. <!-- gb area=sessions pr=3016 -->
+- Fixed long session names running out of a narrow panel. <!-- gb area=inbox pr=3016 -->
 
 ## Goodboy v0.71.2
 
