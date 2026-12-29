@@ -70,8 +70,10 @@ export const useTeamThread = ({
     [workspaceId, channelId, threadTs],
   );
   const retry = useCallback(async () => {
-    await openTeamThread({ workspaceId, channelId, threadTs: null });
-    await openTeamThread({ workspaceId, channelId, threadTs });
+    await Promise.all([
+      openTeamThread({ workspaceId, channelId, threadTs: null }),
+      openTeamThread({ workspaceId, channelId, threadTs }),
+    ]);
     await retryTeamRead({ workspaceId });
   }, [workspaceId, channelId, threadTs]);
 

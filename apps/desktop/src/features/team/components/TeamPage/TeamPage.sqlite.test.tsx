@@ -485,6 +485,26 @@ describe('a thread', () => {
     ]);
   });
 
+  it('stays closed when it is left while Retry asks for it', async () => {
+    const opened = vi.fn((_args: unknown) => undefined);
+    const watched = vi.fn(() => PERSON);
+    const asked = { channelId: 'C9', threadTs: tsAt({ at: 5 }) };
+    draw({
+      channels: [readChannel({ messages: [chatter] })],
+      threadFailures: [{ ...asked, kind: 'http' }],
+      asked,
+      handlers: { slack_reader_open_thread: opened, slack_reader_watch: watched },
+    });
+    const retry = await screen.findByRole('button', { name: 'Retry' }, WAIT);
+    watched.mockClear();
+    fireEvent.click(retry);
+    press('Escape');
+
+    await waitFor(() => expect(watched).toHaveBeenCalled(), WAIT);
+    await screen.findByRole('region', { name: 'Channels' }, WAIT);
+    expect(opened.mock.lastCall).toEqual([{ workspaceId, channelId: 'C9', threadTs: null }]);
+  });
+
   it('says so when Slack never answered, and Retry reads it', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     let isAnswering = false;
