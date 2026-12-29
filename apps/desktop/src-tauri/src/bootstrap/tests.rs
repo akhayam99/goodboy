@@ -38,6 +38,7 @@ fn identity(cwd: &Path) {
     git_ok(cwd, &["config", "user.email", "dana@example.com"]);
     git_ok(cwd, &["config", "user.name", "Dana Reyes"]);
     git_ok(cwd, &["config", "commit.gpgsign", "false"]);
+    git_ok(cwd, &["config", "core.autocrlf", "false"]);
 }
 
 fn write(root: &Path, rel: &str, body: &str) {

@@ -35,6 +35,7 @@ pub(crate) fn sweep_stale_turn_dirs(
         crate::chat_images::TURN_DIR,
         crate::chat::ASK_DIR,
         crate::providers::once_allows::USED_DIR,
+        crate::providers::handover::TEXT_DIR,
     ] {
         let Ok(entries) = std::fs::read_dir(temp.join(base)) else {
             continue;

@@ -52,6 +52,6 @@ pub(crate) mod web_text;
 pub(crate) mod web_url;
 pub(crate) mod web_user_agent;
 #[cfg(windows)]
-pub(crate) mod windows_path;
+pub(crate) mod windows_registry;
 #[cfg(windows)]
 pub(crate) mod windows_version;

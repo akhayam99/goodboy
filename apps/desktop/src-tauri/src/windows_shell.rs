@@ -52,16 +52,32 @@ pub(crate) fn hidden_script_args(script: &str) -> Vec<String> {
     .to_vec()
 }
 
-pub(crate) fn terminal_args(is_marked: bool) -> Vec<String> {
-    if !is_marked {
-        return vec!["-NoLogo".to_string()];
+pub(crate) struct TerminalArgs {
+    pub(crate) is_marked: bool,
+    pub(crate) needs_policy: bool,
+}
+
+pub(crate) fn terminal_args(
+    TerminalArgs {
+        is_marked,
+        needs_policy,
+    }: TerminalArgs,
+) -> Vec<String> {
+    let mut args = vec!["-NoLogo".to_string()];
+    if needs_policy {
+        args.extend(["-ExecutionPolicy", "RemoteSigned"].map(str::to_string));
     }
-    vec![
-        "-NoLogo".to_string(),
-        "-NoExit".to_string(),
-        "-Command".to_string(),
-        on_one_line(MARK_EACH_END),
-    ]
+    if is_marked {
+        args.extend(["-NoExit", "-Command"].map(str::to_string));
+        args.push(on_one_line(MARK_EACH_END));
+    }
+    args
+}
+
+pub(crate) fn is_inbox_powershell(shell: &Path) -> bool {
+    shell
+        .file_name()
+        .is_some_and(|name| name.eq_ignore_ascii_case("powershell.exe"))
 }
 
 pub(crate) fn newest_pwsh(program_files: &Path) -> Option<PathBuf> {
@@ -132,8 +148,14 @@ pub(crate) fn git_bash() -> Option<PathBuf> {
 
 #[cfg(windows)]
 pub(crate) fn terminal_command(is_marked: bool) -> portable_pty::CommandBuilder {
-    let mut command = portable_pty::CommandBuilder::new(powershell());
-    command.args(terminal_args(is_marked));
+    let shell = powershell();
+    let needs_policy =
+        is_inbox_powershell(&shell) && !crate::platform::windows_registry::has_script_policy();
+    let mut command = portable_pty::CommandBuilder::new(shell);
+    command.args(terminal_args(TerminalArgs {
+        is_marked,
+        needs_policy,
+    }));
     command
 }
 

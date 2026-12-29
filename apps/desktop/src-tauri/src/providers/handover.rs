@@ -3,7 +3,8 @@ use std::path::{Path, PathBuf};
 
 use super::cli_args::Cli;
 
-const TEXT_DIR: &str = "goodboy-turn-text";
+pub(crate) const TEXT_DIR: &str = "goodboy-turn-text";
+const TEXT_NAME: &str = "text.txt";
 const STANDING_TEXT_FLAG: &str = "--append-system-prompt";
 const STANDING_TEXT_FILE_FLAG: &str = "--append-system-prompt-file";
 const PROMPT_FLAG: &str = "-p";
@@ -16,19 +17,19 @@ pub(crate) struct TextFile(PathBuf);
 
 impl TextFile {
     fn holding(text: &str, temp: &Path) -> std::io::Result<Self> {
-        let folder = temp.join(TEXT_DIR);
+        let folder = temp.join(TEXT_DIR).join(crate::util::uuid_v4());
         std::fs::create_dir_all(&folder)?;
-        let path = folder.join(format!("{}.txt", crate::util::uuid_v4()));
-        let mut file = std::fs::File::create_new(&path)?;
-        let kept = Self(path);
-        file.write_all(text.as_bytes())?;
+        let kept = Self(folder.join(TEXT_NAME));
+        std::fs::File::create_new(&kept.0)?.write_all(text.as_bytes())?;
         Ok(kept)
     }
 }
 
 impl Drop for TextFile {
     fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.0);
+        if let Some(folder) = self.0.parent() {
+            let _ = std::fs::remove_dir_all(folder);
+        }
     }
 }
 
@@ -235,7 +236,24 @@ mod tests {
         assert_eq!(filed.args[3..], strings(&["--effort", "high"]));
         assert_eq!(std::fs::read_to_string(&path).expect("the text"), standing);
         drop(filed);
-        assert!(!path.exists());
+        assert!(!path.parent().expect("its folder").exists());
+    }
+
+    #[test]
+    fn a_standing_text_left_by_a_crash_goes_at_the_next_start() {
+        let temp = std::env::temp_dir().join(format!("goodboy-text-{}", crate::util::uuid_v4()));
+        let left = TextFile::holding("be brief", &temp).expect("the text");
+        let folder = left.0.parent().expect("its folder").to_path_buf();
+        std::mem::forget(left);
+        let max_age = std::time::Duration::from_secs(60);
+        let sweep = |now| crate::proc::reap::sweep_stale_turn_dirs(&temp, now, max_age);
+
+        assert_eq!(sweep(std::time::SystemTime::now()), 0);
+        assert!(folder.is_dir());
+
+        assert_eq!(sweep(std::time::SystemTime::now() + max_age * 2), 1);
+        assert!(!folder.exists());
+        std::fs::remove_dir_all(temp).expect("clean up");
     }
 
     #[test]

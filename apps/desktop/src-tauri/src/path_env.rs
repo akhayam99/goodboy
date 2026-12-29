@@ -366,7 +366,7 @@ fn compute_path() -> (String, bool) {
 #[cfg(windows)]
 fn compute_path() -> (String, bool) {
     let inherited = std::env::var_os("PATH").unwrap_or_default();
-    let [computer, person] = crate::platform::windows_path::paths();
+    let [computer, person] = crate::platform::windows_registry::paths();
     let lookup = |name: &str| std::env::var(name).ok();
     let static_dirs = install_dirs::windows_install_dirs(&lookup, None);
     let search =

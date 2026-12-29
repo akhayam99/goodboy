@@ -16,7 +16,10 @@ fn touch(path: &Path) {
 
 #[test]
 fn the_exit_mark_is_short_text_that_anyone_can_read() {
-    let args = terminal_args(true);
+    let args = terminal_args(TerminalArgs {
+        is_marked: true,
+        needs_policy: false,
+    });
 
     let [no_logo, no_exit, flag, text] = args.as_slice() else {
         panic!("{args:?}");
@@ -26,7 +29,20 @@ fn the_exit_mark_is_short_text_that_anyone_can_read() {
     assert!(!text.contains(['\n', '"']), "{text}");
     assert!(text.contains("]633;D;"));
     assert!(!text.to_lowercase().contains("$profile"));
-    assert_eq!(terminal_args(false), ["-NoLogo"]);
+}
+
+#[test]
+fn a_policy_is_named_only_where_nobody_has_set_one() {
+    let plain = |needs_policy| {
+        terminal_args(TerminalArgs {
+            is_marked: false,
+            needs_policy,
+        })
+    };
+    assert_eq!(plain(false), ["-NoLogo"]);
+    assert_eq!(plain(true), ["-NoLogo", "-ExecutionPolicy", "RemoteSigned"]);
+    assert!(is_inbox_powershell(Path::new("PowerShell.exe")));
+    assert!(!is_inbox_powershell(Path::new("pwsh.exe")));
 }
 
 #[test]

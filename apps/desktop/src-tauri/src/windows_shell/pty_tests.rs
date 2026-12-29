@@ -29,9 +29,16 @@ fn every_powershell() -> [PathBuf; 2] {
     [built_in, powershell()]
 }
 
+fn marked_args() -> Vec<String> {
+    terminal_args(TerminalArgs {
+        is_marked: true,
+        needs_policy: false,
+    })
+}
+
 fn marked(shell: &Path) -> Tab {
     let mut command = portable_pty::CommandBuilder::new(shell);
-    command.args(terminal_args(true));
+    command.args(marked_args());
     let tab = Tab::with(Road::Shell, command);
     tab.wait_for("PS ");
     tab
@@ -74,7 +81,7 @@ fn a_prompt_of_the_person_still_reads_how_the_command_ended() {
         &tab,
         "function prompt { 'mine-' + $? + $LASTEXITCODE + '> ' }",
     );
-    typed(&tab, terminal_args(true).last().expect("the exit mark"));
+    typed(&tab, marked_args().last().expect("the exit mark"));
     typed(&tab, "cmd /c exit 6");
 
     tab.wait_for("mine-False6>");
@@ -94,6 +101,30 @@ fn a_terminal_without_marks_is_plain_powershell() {
     assert!(marks_of(&tab).is_empty());
     typed(&tab, "exit 0");
     assert_eq!(tab.exit_code(), 0);
+}
+
+#[test]
+fn a_script_of_npm_starts_in_the_inbox_powershell_when_nobody_set_a_policy() {
+    let [inbox, _] = every_powershell();
+    let mut command = portable_pty::CommandBuilder::new(inbox);
+    command.args(terminal_args(TerminalArgs {
+        is_marked: true,
+        needs_policy: true,
+    }));
+    let folder = std::env::temp_dir().join(format!("goodboy policy {}", crate::util::uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    std::fs::write(folder.join("harborline.ps1"), "'goodboy-' + (6 * 7)").expect("a script");
+    command.cwd(&folder);
+    let mut tab = Tab::with(Road::Shell, command);
+
+    typed(&tab, r".\harborline.ps1");
+    tab.wait_for("goodboy-42");
+    typed(&tab, "'policy-' + (Get-ExecutionPolicy -Scope Process)");
+    tab.wait_for("policy-RemoteSigned");
+
+    typed(&tab, "exit 0");
+    assert_eq!(tab.exit_code(), 0);
+    std::fs::remove_dir_all(folder).expect("clean up");
 }
 
 #[test]

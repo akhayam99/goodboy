@@ -72,7 +72,8 @@ What they contain does not matter: a file that names no hook today counts too.
   again
 - **Code from outside the repository never loads it.** `holds_outside_code`
   (`repo_trust/outside_code.rs`) answers `fork`, trusted or not, for a branch whose
-  `branch.<name>.remote` is a URL and for one `worktree_create` took from the ref
+  `branch.<name>.remote` is a URL or a whole path (on Windows also `C:/` and
+  `\\server`) and for one `worktree_create` took from the ref
   of a pull or merge request. That branch gets `branch.<name>.goodboyOutside` in
   the git config and its worktree a mark in its own git folder, so a branch cut
   from it, a detached head and a rebase in the middle count too. The copy a fix
@@ -305,7 +306,8 @@ it over for turns, the planner and the summarizer.
 - Windows ends a command line at 32,767 characters, so `providers/handover.rs`
   changes the line there, last of all, for turns, chats and side jobs. It moves
   the prompt to stdin, chats included, and writes Claude's `--append-system-prompt`
-  to a file for `--append-system-prompt-file`; the file goes when the run ends.
+  to a file for `--append-system-prompt-file`; the file goes when the run ends, and
+  `sweep_stale_turn_dirs` takes one a crash left.
   On macOS and Linux it returns the line it got. Antigravity reads stdin only as
   a stream of JSON events, which changes its output too, so it stays in argv
 - A line that is still too long never starts a program: `path_env/line_length.rs`

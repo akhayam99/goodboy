@@ -9,6 +9,8 @@ use windows_sys::Win32::System::Registry::{
 const OF_THE_PERSON: &str = "Environment";
 const OF_THE_COMPUTER: &str = r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment";
 const NAME: &str = "Path";
+const OF_POWERSHELL: &str = r"Software\Microsoft\PowerShell\1\ShellIds\Microsoft.PowerShell";
+const POLICY: &str = "ExecutionPolicy";
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain([0]).collect()
@@ -48,6 +50,12 @@ pub(crate) fn paths() -> [OsString; 2] {
         (HKEY_CURRENT_USER, OF_THE_PERSON),
     ]
     .map(|(root, key)| text_of(root, key, NAME).unwrap_or_default())
+}
+
+pub(crate) fn has_script_policy() -> bool {
+    [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE]
+        .into_iter()
+        .any(|root| text_of(root, OF_POWERSHELL, POLICY).is_some())
 }
 
 #[cfg(test)]

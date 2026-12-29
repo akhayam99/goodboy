@@ -30,8 +30,15 @@ fn query_argv(tokens: &[String]) -> Option<Vec<String>> {
     (first == SUBCOMMAND).then(|| rest.to_vec())
 }
 
+fn with_texts(argv: &[String], is_windows: bool) -> Result<Vec<String>, String> {
+    if !is_windows {
+        return Ok(argv.to_vec());
+    }
+    long_text::with_files_read(argv, long_text::bytes_of)
+}
+
 fn run(argv: &[String]) -> Result<String, String> {
-    let argv = &long_text::with_files_read(argv, long_text::bytes_of)?;
+    let argv = &with_texts(argv, cfg!(windows))?;
     let parsed = match parse_argv(argv)? {
         ArgvOutcome::Help => return Ok(help_text(help_provider(argv))),
         ArgvOutcome::Parsed(parsed) => parsed,
@@ -252,6 +259,18 @@ mod tests {
 
     fn owned(tokens: &[&str]) -> Vec<String> {
         tokens.iter().map(|token| token.to_string()).collect()
+    }
+
+    #[test]
+    fn a_text_is_read_from_a_file_on_windows_only() {
+        let argv: Vec<String> = ["linear", "comment-create", "--body-file=gone.md"]
+            .map(str::to_string)
+            .to_vec();
+
+        assert_eq!(with_texts(&argv, false), Ok(argv.clone()));
+        assert!(with_texts(&argv, true)
+            .expect_err("no such file")
+            .contains("gone.md"));
     }
 
     #[test]

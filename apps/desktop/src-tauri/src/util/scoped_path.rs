@@ -144,7 +144,7 @@ pub(crate) fn without_verbatim_disk(path: PathBuf) -> PathBuf {
 
 #[cfg(test)]
 mod tests {
-    use super::{open_within, resolve_within, ScopedPathError};
+    use super::{resolve_within, ScopedPathError};
     use std::fs;
     use std::path::PathBuf;
 
@@ -236,8 +236,8 @@ mod tests {
             .unwrap();
         std::os::unix::fs::symlink(&outside.0, fixture.0.join("escape")).unwrap();
         assert!(resolve_within(&fixture.0, &PathBuf::from("escape.txt")).is_err());
-        assert!(open_within(&fixture.0, &PathBuf::from("escape.txt")).is_err());
-        assert!(open_within(&fixture.0, &PathBuf::from("escape/out/file.txt")).is_err());
+        assert!(super::open_within(&fixture.0, &PathBuf::from("escape.txt")).is_err());
+        assert!(super::open_within(&fixture.0, &PathBuf::from("escape/out/file.txt")).is_err());
     }
 
     #[cfg(unix)]
@@ -306,7 +306,7 @@ mod tests {
     fn refuses_strict_opens_on_unsupported_platforms() {
         let fixture = Fixture::new();
         assert!(matches!(
-            open_within(&fixture.0, &PathBuf::from("out/file.txt")),
+            super::open_within(&fixture.0, &PathBuf::from("out/file.txt")),
             Err(ScopedPathError::Unsupported)
         ));
     }

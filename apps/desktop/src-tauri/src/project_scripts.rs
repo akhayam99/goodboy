@@ -101,6 +101,17 @@ fn is_option_shaped(name: &str) -> bool {
     name.starts_with('-')
 }
 
+const READ_APART_ON_WINDOWS: [char; 20] = [
+    '\'', '\u{2018}', '\u{2019}', '\u{201a}', '\u{201b}', '"', '\u{201c}', '\u{201d}', '\u{201e}',
+    '$', '`', '\\', '&', '|', '<', '>', '^', '%', '!', '@',
+];
+
+fn is_name_left_out(name: &str, is_windows: bool) -> bool {
+    let is_read_apart =
+        |letter: char| letter.is_control() || READ_APART_ON_WINDOWS.contains(&letter);
+    is_option_shaped(name) || (is_windows && name.contains(is_read_apart))
+}
+
 fn package_scripts(value: &Value, manager: &str) -> Vec<DiscoveredScript> {
     let Some(scripts) = value.get("scripts").and_then(Value::as_object) else {
         return Vec::new();
@@ -108,7 +119,7 @@ fn package_scripts(value: &Value, manager: &str) -> Vec<DiscoveredScript> {
     scripts
         .iter()
         .filter_map(|(name, entry)| {
-            if is_option_shaped(name) {
+            if is_name_left_out(name, cfg!(windows)) {
                 return None;
             }
             let body = script_body(entry)?;
@@ -128,7 +139,7 @@ fn composer_scripts(value: &Value) -> Vec<DiscoveredScript> {
     scripts
         .iter()
         .filter_map(|(name, entry)| {
-            if is_option_shaped(name) {
+            if is_name_left_out(name, cfg!(windows)) {
                 return None;
             }
             let body = script_body(entry)?;
@@ -454,6 +465,37 @@ mod tests {
             .collect()
     }
 
+    #[test]
+    fn a_name_that_two_shells_read_in_two_ways_is_left_out_on_windows_only() {
+        for name in [
+            "it's",
+            "x'; calc; '",
+            "a\u{2019}; calc; \u{2018}b",
+            "say \"hi\"",
+            "cost$HOME",
+            "$(id)",
+            "a&b",
+            "50%",
+            "@acme",
+            "a\nb",
+        ] {
+            assert!(is_name_left_out(name, true), "{name}");
+            assert!(!is_name_left_out(name, false), "{name}");
+        }
+        for name in ["build all", "test:unit", "a;b", "caff\u{e8} (prod)"] {
+            assert!(!is_name_left_out(name, true), "{name}");
+        }
+        assert!(is_name_left_out("--prefix", true) && is_name_left_out("--prefix", false));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn the_scripts_offered_on_windows_mean_the_same_in_every_shell() {
+        let commands = quoted_names_of(r#"{"scripts":{"build all":"x","it's":"x","a&b":"x"}}"#);
+        assert_eq!(commands, ["npm run 'build all'"]);
+    }
+
+    #[cfg(not(windows))]
     #[test]
     fn script_names_with_shell_syntax_are_quoted() {
         let commands = quoted_names_of(

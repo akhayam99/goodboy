@@ -22,7 +22,10 @@ pub(crate) fn is_cursor_launcher(path: &Path) -> bool {
 }
 
 fn day_of(name: &str) -> Option<[u32; 3]> {
-    let day = name.split('-').next()?;
+    let (day, build) = name.split_once('-').unwrap_or((name, ""));
+    if build.contains('.') {
+        return None;
+    }
     let numbers: Vec<u32> = day
         .split('.')
         .map(|number| number.parse().ok())
@@ -98,6 +101,24 @@ mod tests {
         let newest = installed.0.join(VERSIONS).join("2026.11.05-1b2c3d4");
         assert_eq!(behind.node, newest.join(NODE));
         assert_eq!(behind.script, newest.join(SCRIPT));
+    }
+
+    #[test]
+    fn a_copy_that_an_update_has_not_put_in_place_is_never_started() {
+        let installed = Installed::new();
+        let version = "2026.11.05-1b2c3d4";
+        for name in [
+            version.to_string(),
+            format!("{version}.previous"),
+            format!("{version}.new"),
+        ] {
+            installed.has(&name, &[NODE, SCRIPT]);
+        }
+
+        let behind = newest_behind(&installed.launcher()).expect("a version");
+
+        let in_place = installed.0.join(VERSIONS).join(version);
+        assert_eq!(behind.node, in_place.join(NODE));
     }
 
     #[test]

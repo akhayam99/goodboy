@@ -77,7 +77,7 @@ When git is missing, a git error reads "Git was not found. Install Git for
 Windows from git-scm.com, then try again." (`proc::git`).
 
 On Windows the `PATH` is the one the app was started with, then the one the
-system keeps for the computer and for the person (`platform/windows_path.rs`),
+system keeps for the computer and for the person (`platform/windows_registry.rs`),
 then the folders the installers use (`path_env/install_dirs.rs`). It is read again
 after an install or a sign in from Goodboy, and when a program isn't found, at
 most every 3 seconds (`path_env::look_again`). So a program installed while
@@ -94,9 +94,10 @@ Goodboy is open is found without a restart.
 3. An npm `.cmd` shim runs its script with `node.exe` directly. The codex shim
    runs the vendored `codex.exe`. Cursor's launcher goes through PowerShell, which
    drops quotes, so the newest whole folder under `versions` is started with its
-   own `node.exe` (`cursor_launcher.rs`); another layout is refused with a
-   sentence. Any other batch file is handed to std, which runs it through
-   `System32\cmd.exe` with its own escaping.
+   own `node.exe` (`cursor_launcher.rs`), never one an update hasn't put in place
+   (`.new`, `.previous`); another layout is refused with a sentence. Any other
+   batch file is handed to std, which runs it through `System32\cmd.exe` with its
+   own escaping.
 
 A terminal starts through `proc::pty::start`. On Windows `path_env::prepare_pty`
 gives it an absolute program, an explicit `PATH`, and an error when its folder
@@ -114,19 +115,26 @@ The shells live in `windows_shell.rs`:
   written to a profile or to disk. The person's prompt runs first, so it still
   reads `$?` and `$LASTEXITCODE` of the command. The code is 0 when `$?` holds,
   1 when the command left a new error, else `$LASTEXITCODE`. The first prompt
-  marks nothing: what ran before it is that line. `SHELL` is not set.
+  marks nothing: what ran before it is that line. `SHELL` is not set. The inbox
+  PowerShell runs no script until somebody sets a policy, so `npm` stops at its
+  own `npm.ps1`. While neither the person nor the computer has one
+  (`has_script_policy`), it starts with `-ExecutionPolicy RemoteSigned`, for that
+  terminal only. A policy of a company still wins.
 - **A command Goodboy types** into a terminal is built by `shared/utils/shellQuote`,
   `shellWord`, `cdCommand` and `commandThen`, never by hand. Windows PowerShell
   5.1 has no `&&`, so there "then" is `; if ($?) { ... }`. Several lines are
   joined with Shift+Enter (`typedCommandOf`): a pasted line end puts the next line
   above the last one. The line is cleared with Ctrl+End and Ctrl+Home
-  (`changeDirectoryInput`), because Ctrl+E and Ctrl+U print themselves.
+  (`clearLineOf`), because Ctrl+E and Ctrl+U print themselves.
   `windows_shell/pty_tests.rs` types all of it into both PowerShells.
 - **A project script** runs as `bash -c <body>` in Git Bash when it is found
   (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
   under `Git` in the Program Files folders and `%LOCALAPPDATA%\Programs`).
   Without Git Bash the script doesn't start and says "Install Git for Windows
-  to run scripts." A missing Git Bash is looked for again at every run.
+  to run scripts." A missing Git Bash is looked for again at every run. The same
+  command can be typed into PowerShell, so a script whose name holds a quote, a
+  `$`, a `&` or another mark that the two shells read in two ways is not offered
+  (`is_name_left_out`).
 - **A provider install, sign-in or sign-out** runs the row's command in
   PowerShell with `-NoProfile -ExecutionPolicy Bypass -Command` (the
   policy is for that process only, so the npm `.ps1` shims run). An npm global

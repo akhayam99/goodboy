@@ -795,6 +795,10 @@ mod tests {
     const STUCK: &str = "wait:90000";
     const FINISHES: &str = "say:out complain:err exit:3";
     const GIVEN_UP_IN_TIME: Duration = Duration::from_secs(10);
+    const TIME_TO_LEAVE_AN_HEIR: Duration = match cfg!(windows) {
+        true => Duration::from_secs(3),
+        false => Duration::from_millis(400),
+    };
 
     fn finished_as_told(result: &GhRunResult) {
         assert!(result.stdout.lines().any(|line| line == "out"));
@@ -1394,10 +1398,10 @@ mod tests {
         cmd.envs(player_env("heir:ready,wait=90000 exit:0", ready.path()));
         let started = Instant::now();
 
-        let result = run_with_timeout(cmd, at_most(Duration::from_secs(3)));
+        let result = run_with_timeout(cmd, at_most(TIME_TO_LEAVE_AN_HEIR));
 
         assert!(matches!(result, Err(GithubError::Timeout)));
-        assert!(started.elapsed() < at_most(GIVEN_UP_IN_TIME));
+        assert!(started.elapsed() < at_most(Duration::from_secs(5)));
         assert!(
             is_gone(ready.wait()),
             "the grandchild of a timed-out gh must not survive"
