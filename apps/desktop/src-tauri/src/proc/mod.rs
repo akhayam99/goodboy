@@ -9,6 +9,8 @@ pub(crate) mod engine_helper;
 pub(crate) mod file_change;
 #[cfg(windows)]
 pub(crate) mod final_path;
+#[cfg(windows)]
+pub(crate) mod folder_link;
 pub(crate) mod git;
 pub(crate) mod git_env;
 pub(crate) mod git_head;

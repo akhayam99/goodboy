@@ -3,51 +3,33 @@ use std::path::Path;
 
 const ERROR_PRIVILEGE_NOT_HELD: i32 = 1314;
 
+fn is_not_allowed(error: &io::Error) -> bool {
+    error.raw_os_error() == Some(ERROR_PRIVILEGE_NOT_HELD)
+}
+
 pub(crate) fn link_dir(resolved: &Path, target: &Path, link: &Path) -> io::Result<()> {
     match std::os::windows::fs::symlink_dir(target, link) {
-        Ok(()) => Ok(()),
-        Err(error) if error.raw_os_error() == Some(ERROR_PRIVILEGE_NOT_HELD) => {
-            junction(resolved, link)
-        }
-        Err(error) => Err(error),
+        Err(error) if is_not_allowed(&error) => junction(resolved, link),
+        linked => linked,
     }
 }
 
-fn quoted_for_cmd(path: &Path) -> io::Result<String> {
-    let text = path
-        .to_str()
-        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "path is not unicode"))?;
-    if !path.is_absolute() || text.contains(['%', '"', '\r', '\n']) {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            format!("link_path_not_plain: {text}"),
-        ));
+pub(crate) fn link_file(resolved: &Path, target: &Path, link: &Path) -> io::Result<()> {
+    match std::os::windows::fs::symlink_file(target, link) {
+        Err(error) if is_not_allowed(&error) => std::fs::copy(resolved, link).map(|_| ()),
+        linked => linked,
     }
-    Ok(format!("\"{text}\""))
 }
 
 pub(crate) fn junction(target: &Path, link: &Path) -> io::Result<()> {
-    use std::os::windows::process::CommandExt;
     let target = super::native_path::canonical(target)
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "link target is missing"))?;
-    let link = super::native_path::simplified(link.to_path_buf());
-    let mut command = crate::proc::program::program(crate::path_env::system32().join("cmd.exe"));
-    command.raw_arg(format!(
-        "/d /v:off /c mklink /J {} {}",
-        quoted_for_cmd(&link)?,
-        quoted_for_cmd(&target)?
-    ));
-    let out = command.output()?;
-    let is_linked = std::fs::symlink_metadata(&link)
-        .map(|meta| meta.file_type().is_symlink())
-        .unwrap_or(false);
-    if out.status.success() && is_linked {
-        return Ok(());
+    std::fs::create_dir(link)?;
+    let linked = crate::proc::folder_link::turn_into_link(link, &target);
+    if linked.is_err() {
+        crate::logging::note_failure("an empty folder stays", std::fs::remove_dir(link));
     }
-    Err(io::Error::other(format!(
-        "mklink /J failed: {}",
-        String::from_utf8_lossy(&out.stderr).trim()
-    )))
+    linked
 }
 
 #[cfg(test)]
@@ -94,15 +76,47 @@ mod tests {
     }
 
     #[test]
-    fn a_junction_refuses_a_percent_in_the_path() {
-        let root = scratch("percent");
-        let target = root.0.join("store");
+    fn a_junction_takes_any_name_a_folder_can_have() {
+        let root = scratch("names");
+        let target = root.0.join("100%PATH% & ^caffè (1)!");
         std::fs::create_dir_all(&target).unwrap();
-        let link = root.0.join("100%PATH%");
+        std::fs::write(target.join("a.txt"), "a").unwrap();
+        let link = root.0.join("50%TEMP% & 'più'");
+
+        junction(&target, &link).expect("junction");
+
+        assert_eq!(std::fs::read_to_string(link.join("a.txt")).unwrap(), "a");
+        assert!(std::fs::symlink_metadata(&link)
+            .unwrap()
+            .file_type()
+            .is_symlink());
+    }
+
+    #[test]
+    fn a_junction_never_takes_the_place_of_a_folder_that_is_there() {
+        let root = scratch("taken");
+        let target = root.0.join("store");
+        let link = root.0.join("kept");
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::create_dir_all(&link).unwrap();
+        std::fs::write(link.join("mine.txt"), "mine").unwrap();
 
         let error = junction(&target, &link).unwrap_err();
 
-        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(
+            std::fs::read_to_string(link.join("mine.txt")).unwrap(),
+            "mine"
+        );
+    }
+
+    #[test]
+    fn a_junction_to_a_missing_folder_leaves_nothing_behind() {
+        let root = scratch("missing");
+        let link = root.0.join("link");
+
+        assert!(junction(&root.0.join("gone"), &link).is_err());
+
         assert!(std::fs::symlink_metadata(&link).is_err());
     }
 

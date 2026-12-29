@@ -18,7 +18,7 @@ fn make_link(target: &Path, link: &Path) -> io::Result<()> {
         if source.is_dir() {
             return crate::util::dir_link::link_dir(&source, target, link);
         }
-        std::os::windows::fs::symlink_file(target, link)
+        crate::util::dir_link::link_file(&source, target, link)
     }
 }
 
