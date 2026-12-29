@@ -42,7 +42,8 @@ describe('the first start', () => {
   });
 
   it('calls new what comes a minute later, on a Mac five minutes ahead', () => {
-    const start = Number(teamStartTsOf({ channel })) - Number(tsAt({ at: 0 }));
+    const start =
+      Number(teamStartTsOf({ channel, now: nowAt({ at: 0 }) })) - Number(tsAt({ at: 0 }));
     const next = said({ at: 60, by: OMAR });
     const later = rowsAt({
       channels: [{ ...channel, messages: [next, ...channel.messages] }],
@@ -62,8 +63,8 @@ describe('the first start', () => {
         threadOf({ messages: [said({ at: 5, by: ADA }), said({ at: 901, by: ADA, thread: 5 })] }),
       ],
     });
-    expect(teamStartTsOf({ channel: answered })).toBe(tsAt({ at: 901 }));
-    expect(teamStartTsOf({ channel: channelOf({}) })).toBe('0');
+    expect(teamStartTsOf({ channel: answered, now: nowAt({ at: 0 }) })).toBe(tsAt({ at: 901 }));
+    expect(teamStartTsOf({ channel: channelOf({}), now: nowAt({ at: 0 }) })).toBe('0');
   });
 
   it('is quiet when I follow a channel again after three months', () => {

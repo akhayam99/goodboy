@@ -4,6 +4,7 @@ import { ConnectTool } from '../../../../../../features/connect/ConnectTool';
 import type { ConnectNeed } from '../../../../../../features/connect/connectNeed';
 import { integrationLabel } from '../../../../../../shared/utils/integrationLabel';
 import { useAppStore } from '../../../../../../store';
+import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { PageSheet } from '../../PageSheet';
@@ -14,6 +15,9 @@ type Props = {
   readonly tool: WorkspaceIntegrationProvider;
   readonly need?: ConnectNeed;
   readonly hasPaste?: boolean;
+  readonly pasted?: string;
+  readonly answers?: Readonly<Record<string, unknown>>;
+  readonly clicks?: ReadonlyArray<string>;
 };
 
 type FillParams = {
@@ -24,6 +28,8 @@ type FillParams = {
 const NOOP = () => undefined;
 const STAND_IN = 'stand-in-key';
 const FILL_MS = 60;
+const CLICK_MS = 300;
+const NO_CLICKS: ReadonlyArray<string> = [];
 const JIRA_FIELDS: ReadonlyArray<FillParams> = [
   { label: 'Site', value: 'harborline.atlassian.net' },
   { label: 'Email', value: 'robin@harborline.dev' },
@@ -48,17 +54,34 @@ const press = (): boolean => {
   return button !== undefined;
 };
 
-export const ToolFrameScene = ({ tool, need = 'read', hasPaste = false }: Props) => {
+export const ToolFrameScene = ({
+  tool,
+  need = 'read',
+  hasPaste = false,
+  pasted = STAND_IN,
+  answers = TOOL_FRAME_ANSWERS,
+  clicks = NO_CLICKS,
+}: Props) => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     seedBoardScene();
-    mockSceneIpc((command) => TOOL_FRAME_ANSWERS[command]);
+    mockSceneIpc((command) => {
+      const answer = answers[command];
+      return typeof answer === 'function' ? answer() : answer;
+    });
     useAppStore.setState({ workspaceIntegrations: {}, integrationCredentials: [] });
     setIsReady(true);
-  }, []);
+  }, [answers]);
 
-  useScenePaste({ isReady, text: hasPaste ? STAND_IN : null });
+  useScenePaste({ isReady, text: hasPaste ? pasted : null });
+  useSceneClicks({
+    isReady,
+    labels: clicks,
+    selector: 'button',
+    match: 'prefix',
+    intervalMs: CLICK_MS,
+  });
 
   useEffect(() => {
     if (!isReady || tool !== 'jira') {

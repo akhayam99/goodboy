@@ -1,9 +1,10 @@
 import { Button, ICON_SIZE, cn } from '@goodboy/ui';
-import { ChevronRight, Hash } from '@goodboy/ui/icons';
+import { ChevronRight } from '@goodboy/ui/icons';
 import { useState } from 'react';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import type { TeamChannelRows } from '../../rows/teamChannelsOf';
 import type { TeamOpen } from '../../view/teamGroupTypes';
+import { TeamSpotIcon } from '../TeamSpotIcon';
 
 type Props = {
   readonly quiet: ReadonlyArray<TeamChannelRows>;
@@ -35,7 +36,7 @@ export const TeamQuietChannels = ({ quiet, onOpen }: Props) => {
                   }
                 }}
               >
-                <Hash size={ICON_SIZE.row} aria-hidden className="shrink-0" />
+                <TeamSpotIcon kind={channel.kind} size={ICON_SIZE.row} />
                 <span className="truncate">{channel.name}</span>
               </Button>
             </li>

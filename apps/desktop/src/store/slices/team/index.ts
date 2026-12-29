@@ -22,6 +22,7 @@ export const createTeamSlice = ({ set, get }: SliceDeps) => {
     pressTeamReaction: later((actions) => actions.pressTeamReaction),
     sendTeamReply: later((actions) => actions.sendTeamReply),
     leaveTeamChannels: later((actions) => actions.leaveTeamChannels),
+    quietTeamCalls: later((actions) => actions.quietTeamCalls),
     writeTeamReply: writeTeamReply({ set, get }),
     lookAtTeamAgain: lookAtTeamAgain({ set }),
   };

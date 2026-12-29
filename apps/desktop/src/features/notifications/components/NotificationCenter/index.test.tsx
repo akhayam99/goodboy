@@ -686,6 +686,26 @@ describe('NotificationCenter', () => {
     expect(screen.queryByText('Harborline · Ship grouping')).toBeNull();
   });
 
+  it('says where under a line of Team, and nothing under the others', async () => {
+    state.notifications = [
+      {
+        ...buildNotification({ id: 'call', title: 'Nora named you', coalesceKey: 'call' }),
+        kind: 'team',
+        severity: 'info',
+        body: '#payments-api',
+      },
+      {
+        ...buildNotification({ id: 'other', title: 'Checks failed', coalesceKey: 'other' }),
+        body: '2 of 14',
+      },
+    ];
+    render(<NotificationCenter isCurrent={false} />);
+    await openCenter();
+
+    screen.getByText('#payments-api');
+    expect(screen.queryByText('2 of 14')).toBeNull();
+  });
+
   it('reports a notification it could not open', async () => {
     state.sessions = [{ id: 'session-1', goal: 'Ship grouping' }];
     state.navigate.mockImplementationOnce(() => {

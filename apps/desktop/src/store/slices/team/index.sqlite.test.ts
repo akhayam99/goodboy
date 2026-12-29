@@ -18,6 +18,7 @@ import {
   OMAR,
   channelOf,
   nowAt,
+  reachOf,
   reacted,
   said,
   threadOf,
@@ -25,6 +26,7 @@ import {
 } from '../../../features/team/rows/testing/teamFixtures';
 import type {
   TeamChannel,
+  TeamReach,
   TeamSnapshot,
   TeamThreadFailure,
 } from '../../../features/team/rows/teamSnapshot';
@@ -55,17 +57,20 @@ type SnapshotParams = {
   readonly channels: ReadonlyArray<TeamChannel>;
   readonly userId?: string;
   readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
+  readonly reach?: Partial<TeamReach>;
 };
 
 const snapshotOf = ({
   channels,
   userId = ME,
   threadFailures = [],
+  reach,
 }: SnapshotParams): TeamSnapshot => ({
   teamId: 'T1',
   userId,
   channels,
   threadFailures,
+  ...reachOf(reach),
 });
 
 const asked = said({ at: 0, by: ADA, text: NAMED });
@@ -85,8 +90,8 @@ const rowAt = (threadTs: string = HEAD) => feed()?.rows.find((row) => row.thread
 const start = (channels: ReadonlyArray<TeamChannel>) =>
   store().startTeamFeed({ workspaceId, person: PERSON, snapshot: snapshotOf({ channels }) });
 
-const apply = (channels: ReadonlyArray<TeamChannel>) =>
-  store().applySlackSnapshot({ workspaceId, snapshot: snapshotOf({ channels }) });
+const apply = (channels: ReadonlyArray<TeamChannel>, channelId: string = CHANNEL) =>
+  store().applySlackSnapshot({ workspaceId, channelId, snapshot: snapshotOf({ channels }) });
 
 const marks = () =>
   rowsOf<{ kind: string; thread_ts: string; last_ts: string }>({
@@ -162,6 +167,7 @@ describe('what a read of Slack leaves behind', () => {
     await start([read()]);
     await store().applySlackSnapshot({
       workspaceId,
+      channelId: CHANNEL,
       snapshot: snapshotOf({ channels: [], threadFailures: [failure] }),
     });
     expect(feed()?.threadFailures).toEqual([failure]);
@@ -238,6 +244,7 @@ describe('what a read of Slack leaves behind', () => {
     await start([read()]);
     await store().applySlackSnapshot({
       workspaceId,
+      channelId: CHANNEL,
       snapshot: snapshotOf({ userId: OMAR, channels: [read({ revision: 9, messages: [] })] }),
     });
 

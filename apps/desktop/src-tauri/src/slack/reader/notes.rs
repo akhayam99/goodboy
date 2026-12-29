@@ -18,6 +18,7 @@ struct Config {
     team_id: String,
     has_selected_channels: Option<bool>,
     followed_channels: Vec<Followed>,
+    is_told_when_named: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +56,13 @@ pub(super) fn followed_by(conn: &Connection, workspace_id: &str) -> rusqlite::Re
         Some(config) => Choice::Followed(config.followed_channels),
         None => Choice::Followed(Vec::new()),
     })
+}
+
+pub(super) fn is_told_in(conn: &Connection, workspace_id: &str) -> rusqlite::Result<bool> {
+    Ok(configs(conn)?
+        .into_iter()
+        .find(|(workspace, _)| workspace == workspace_id)
+        .is_some_and(|(_, config)| config.is_told_when_named == Some(true)))
 }
 
 pub(super) fn followed_anywhere(

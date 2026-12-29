@@ -25,7 +25,7 @@ type Params<P extends ConnectProof> = {
 };
 
 const ID = 'proof';
-const LATER: ConnectStep = { id: ID, status: 'later', title: 'What Goodboy can see' };
+const PROOF_TITLE = 'What Goodboy can see';
 
 export const proofStepOf = <P extends ConnectProof>({
   phase,
@@ -59,7 +59,7 @@ export const proofStepOf = <P extends ConnectProof>({
         title: phase.proof.canRead
           ? words.weakTitle
           : `This ${words.noun} can't read from ${words.label}`,
-        help: phase.proof.canRead ? words.weakHelp : words.deniedHelp,
+        help: phase.proof.canRead ? words.weakHelp : (words.cantReadHelp ?? words.deniedHelp),
         body: (
           <div className="flex min-w-0 flex-wrap gap-tight">
             <OpenPageButton label={words.weakOpenLabel} onOpen={onOpenWider} />
@@ -147,7 +147,7 @@ export const proofStepOf = <P extends ConnectProof>({
       return {
         id: ID,
         status: 'done',
-        title: 'What Goodboy can see',
+        title: PROOF_TITLE,
         body: <ConnectProofView proof={phase.proof} />,
       };
     case 'open':
@@ -161,7 +161,7 @@ export const proofStepOf = <P extends ConnectProof>({
     case 'noAnswer':
     case 'hostError':
     case 'waiting':
-      return LATER;
+      return { id: ID, status: 'later', title: words.proofTitle ?? PROOF_TITLE };
     default: {
       const unreachable: never = phase;
       return unreachable;

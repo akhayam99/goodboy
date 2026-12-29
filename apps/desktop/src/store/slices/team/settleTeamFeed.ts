@@ -2,8 +2,10 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { SliceDeps } from '../../slice-types';
 import { announceTeamChanged } from './announceTeamChanged';
 import { changeTeamFeed } from './changeTeamFeed';
+import { quietTeamCalls } from './quietTeamCalls';
 import { readTeamKept } from './readTeamKept';
 import { settleTeamChannels } from './settleTeamChannels';
+import { tellTeamCalls } from './tellTeamCalls';
 
 type Params = SliceDeps & {
   readonly workspaceId: WorkspaceId;
@@ -21,11 +23,16 @@ export const settleTeamFeed = async ({
     return;
   }
   const now = Date.now();
-  const hasMoved = await settleTeamChannels({ workspaceId, feed, channelIds, now });
-  if (!hasMoved) {
-    return;
+  try {
+    await tellTeamCalls({ get, workspaceId, feed, channelIds, now });
+  } catch (error: unknown) {
+    console.warn('telling who named you failed', error);
   }
-  const kept = await readTeamKept({ person: feed.person });
-  changeTeamFeed({ set, workspaceId, kept, now });
-  announceTeamChanged();
+  const hasMoved = await settleTeamChannels({ workspaceId, feed, channelIds, now });
+  if (hasMoved) {
+    const kept = await readTeamKept({ person: feed.person });
+    changeTeamFeed({ set, workspaceId, kept, now });
+    announceTeamChanged();
+  }
+  await quietTeamCalls({ get, workspaceId });
 };

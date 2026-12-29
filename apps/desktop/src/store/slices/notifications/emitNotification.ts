@@ -29,6 +29,7 @@ export type EmitNotificationParams = {
   coalesceKey?: string;
   isOnce?: boolean;
   isRead?: boolean;
+  isUnread?: boolean;
   onStored?: () => void;
 };
 
@@ -44,6 +45,7 @@ export const emitNotification = (set: SetFn, get: GetFn) => {
     coalesceKey,
     isOnce,
     isRead = false,
+    isUnread = false,
     onStored,
   }: EmitNotificationParams) => {
     const key =
@@ -63,7 +65,7 @@ export const emitNotification = (set: SetFn, get: GetFn) => {
       severity,
       sessionId: sessionId ?? null,
       workspaceId: workspaceId ?? null,
-      read: isRead || severity === 'success' || severity === 'info',
+      read: isRead || severity === 'success' || (severity === 'info' && !isUnread),
       action: action ?? null,
       coalesceKey: key,
       actedAt: null,

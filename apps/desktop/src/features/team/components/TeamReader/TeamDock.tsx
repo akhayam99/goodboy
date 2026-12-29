@@ -12,13 +12,14 @@ import { useSlackDraft } from '../../../integrations/slack/useSlackDraft';
 import { useThreadSessions } from '../../hooks/useThreadSessions';
 import type { TeamThreadMessage } from '../../rows/teamRowTypes';
 import { teamLaunchSpecOf } from '../../session/teamLaunchSpecOf';
+import type { TeamSpot } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamReplyForm } from './TeamReplyForm';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly thread: TeamThreadKey;
-  readonly channelName: string;
+  readonly spot: TeamSpot;
   readonly messages: ReadonlyArray<TeamThreadMessage>;
   readonly words: TeamWords;
   readonly replyAsks: number;
@@ -30,7 +31,7 @@ const NOTHING = (): void => undefined;
 export const TeamDock = ({
   workspaceId,
   thread,
-  channelName,
+  spot,
   messages,
   words,
   replyAsks,
@@ -70,7 +71,8 @@ export const TeamDock = ({
   }, [isWriting]);
 
   const closeForm = (): void => setIsWriting(false);
-  const spec = teamLaunchSpecOf({ thread, channelName, messages, words });
+  const isOpenToAgents = spot.kind === 'public';
+  const spec = teamLaunchSpecOf({ thread, channelName: spot.name, messages, words });
 
   return (
     <section
@@ -83,7 +85,7 @@ export const TeamDock = ({
           key={replyAsks}
           workspaceId={workspaceId}
           thread={thread}
-          channelName={channelName}
+          spot={spot}
           onClose={closeForm}
           onSent={() => {
             closeForm();
@@ -95,7 +97,8 @@ export const TeamDock = ({
           <div className="flex min-w-0 grow flex-wrap items-center gap-tight">
             {sessionIds.length > 0 ? (
               <LinkedSessionButtons sessionIds={sessionIds} onOpened={NOTHING} />
-            ) : (
+            ) : null}
+            {sessionIds.length === 0 && isOpenToAgents ? (
               <>
                 <LaunchSessionPopover
                   workspaceId={workspaceId}
@@ -107,7 +110,7 @@ export const TeamDock = ({
                 />
                 <LinkToSessionPicker workspaceId={workspaceId} task={spec.externalTask} />
               </>
-            )}
+            ) : null}
           </div>
           <Button ref={replyButtonRef} size="sm" onClick={() => setIsWriting(true)}>
             Reply

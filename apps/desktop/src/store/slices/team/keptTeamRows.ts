@@ -28,6 +28,8 @@ const ROW_FACTS = [
   'ownTs',
   'isNew',
   'hasPeople',
+  'isTitleMine',
+  'isFound',
 ] as const satisfies ReadonlyArray<keyof TeamRow>;
 
 const PERSON_FACTS = ['userId', 'robotName', 'isRobot'] as const satisfies ReadonlyArray<

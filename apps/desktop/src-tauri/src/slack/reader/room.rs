@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::super::channel_info::{SlackChannelInfo, SlackChannelKind};
-use super::super::SlackMessageRaw;
+use super::super::{Rights, SlackMessageRaw};
 use super::notes::ReadTimes;
 use super::wire::{team_message, Everyone, TeamChannel, TeamThread};
 
@@ -12,7 +12,10 @@ const FIRST_LOOK_MS: i64 = 7 * DAY_MS;
 const LIVELY_MS: i64 = DAY_MS;
 const LIVELY_EVERY_MS: i64 = 50_000;
 const QUIET_EVERY_MS: i64 = 10 * 60 * 1_000 - 10_000;
+const LIVELY_TALK_MS: i64 = 7 * DAY_MS;
+const QUIET_TALK_EVERY_MS: i64 = 30 * 60 * 1_000 - 10_000;
 const NEVER: &str = "0";
+use super::super::TALK;
 
 pub(super) fn next_revision() -> u64 {
     static REVISION: AtomicU64 = AtomicU64::new(1);
@@ -41,6 +44,13 @@ pub(super) struct Fetched {
     pub is_whole: bool,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Role {
+    Followed,
+    Talk,
+    Aside,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Now {
     pub steady_ms: i64,
@@ -51,7 +61,10 @@ pub(super) struct Room {
     pub id: String,
     pub name: String,
     pub kind: Option<SlackChannelKind>,
-    pub is_followed: bool,
+    pub role: Role,
+    pub rights: Rights,
+    pub with_user: Option<String>,
+    pub created: Option<i64>,
     pub revision: u64,
     pub is_over: bool,
     pub is_learned: bool,
@@ -90,14 +103,17 @@ fn movement_of(message: &SlackMessageRaw) -> Movement {
 }
 
 impl Room {
-    pub fn new(id: &str, name: &str, times: ReadTimes, is_followed: bool) -> Self {
+    pub fn new(id: &str, name: &str, times: ReadTimes, role: Role, rights: Rights) -> Self {
         let read_ts = known(times.read_ts);
         let start_ts = known(times.start_ts);
         Self {
             id: id.to_string(),
             name: name.to_string(),
             kind: None,
-            is_followed,
+            role,
+            rights,
+            with_user: None,
+            created: None,
             revision: next_revision(),
             is_over: false,
             is_learned: false,
@@ -120,12 +136,58 @@ impl Room {
     }
 
     pub fn is_closed_to_us(&self) -> bool {
-        self.kind
-            .is_some_and(|kind| kind != SlackChannelKind::Public)
+        self.kind.is_some_and(|kind| !self.rights.opens(kind))
+    }
+
+    pub fn is_talk(&self) -> bool {
+        matches!(
+            self.kind,
+            Some(SlackChannelKind::Direct | SlackChannelKind::Group)
+        )
+    }
+
+    pub fn allow(&mut self, rights: Rights) {
+        if self.rights == rights {
+            return;
+        }
+        let was_closed = self.is_closed_to_us();
+        self.rights = rights;
+        if self.is_closed_to_us() {
+            self.shut();
+            return;
+        }
+        if was_closed {
+            self.is_over = false;
+            self.is_learned = false;
+            self.due_at = 0;
+        }
+    }
+
+    fn shut(&mut self) {
+        self.page.clear();
+        self.threads.clear();
+        self.failure = None;
+        self.is_over = true;
     }
 
     pub fn is_due(&self, now: Now) -> bool {
-        self.is_followed && now.steady_ms >= self.due_at
+        self.role == Role::Followed && now.steady_ms >= self.due_at
+    }
+
+    pub fn is_read(&self) -> bool {
+        self.read_at.is_some()
+    }
+
+    pub fn is_lively(&self, now: Now) -> bool {
+        let within = match self.is_talk() {
+            true => LIVELY_TALK_MS,
+            false => LIVELY_MS,
+        };
+        let since = ts_before(now.wall_ms, within);
+        self.page.values().any(|message| {
+            ts_of(message) > since.as_str()
+                || message.latest_reply.as_deref() > Some(since.as_str())
+        })
     }
 
     pub fn has_failed(&self) -> bool {
@@ -162,26 +224,31 @@ impl Room {
         if !info.name.is_empty() {
             self.name = info.name;
         }
+        self.with_user = info.with_user.or(self.with_user.take());
+        self.created = info.created.or(self.created);
         if self.is_closed_to_us() {
-            self.page.clear();
-            self.threads.clear();
-            self.failure = None;
-            self.is_over = true;
+            self.shut();
         }
         is_new
     }
 
+    fn quiet_every_ms(&self) -> i64 {
+        match self.is_talk() {
+            true => QUIET_TALK_EVERY_MS,
+            false => QUIET_EVERY_MS,
+        }
+    }
+
     fn rest_until_due(&mut self, now: Now) {
-        let lively_since = ts_before(now.wall_ms, LIVELY_MS);
-        let is_lively = self.page.values().any(|message| {
-            ts_of(message) > lively_since.as_str()
-                || message.latest_reply.as_deref() > Some(lively_since.as_str())
-        });
         self.due_at = now.steady_ms
-            + match is_lively {
+            + match self.is_lively(now) {
                 true => LIVELY_EVERY_MS,
-                false => QUIET_EVERY_MS,
+                false => self.quiet_every_ms(),
             };
+    }
+
+    pub fn rest_after_failure(&mut self, now: Now) {
+        self.due_at = now.steady_ms + self.quiet_every_ms();
     }
 
     pub fn rest_closed(&mut self, now: Now) -> bool {
@@ -261,6 +328,13 @@ impl Room {
         waiting
     }
 
+    pub fn has_read(&self, thread_ts: &str) -> bool {
+        match thread_ts {
+            TALK => self.is_read(),
+            _ => self.threads.contains_key(thread_ts),
+        }
+    }
+
     pub fn thread_read_at(&self, thread_ts: &str) -> Option<i64> {
         self.threads.get(thread_ts).map(|thread| thread.read_at)
     }
@@ -338,7 +412,21 @@ impl Room {
             .max(self.read_ts.clone())
     }
 
-    pub fn snapshot(&self, everyone: &Everyone) -> TeamChannel {
+    fn with_user_ids(&self, everyone: &Everyone, me: &str) -> Vec<String> {
+        match (&self.with_user, self.kind) {
+            (Some(user_id), _) => vec![user_id.clone()],
+            (None, Some(SlackChannelKind::Group)) => everyone.of_talk(&self.name, me),
+            _ => Vec::new(),
+        }
+    }
+
+    pub fn snapshot(
+        &self,
+        everyone: &Everyone,
+        me: &str,
+        shows: impl Fn(&str) -> bool,
+        is_found: bool,
+    ) -> TeamChannel {
         let messages_of = |messages: &mut dyn Iterator<Item = &SlackMessageRaw>| {
             messages
                 .map(|message| team_message(message, everyone))
@@ -348,6 +436,9 @@ impl Room {
             channel_id: self.id.clone(),
             name: self.name.clone(),
             kind: self.kind.unwrap_or(SlackChannelKind::Private),
+            with_user_ids: self.with_user_ids(everyone, me),
+            created_ts: self.created.map(|seconds| format!("{seconds}.000000")),
+            is_found,
             revision: self.revision,
             last_read_ts: self.last_read.clone(),
             replies_read_to: self.replies_read_to(),
@@ -358,7 +449,7 @@ impl Room {
             threads: self
                 .threads
                 .iter()
-                .filter(|(_, thread)| !thread.messages.is_empty())
+                .filter(|(thread_ts, thread)| !thread.messages.is_empty() && shows(thread_ts))
                 .map(|(thread_ts, thread)| TeamThread {
                     thread_ts: thread_ts.clone(),
                     last_read_ts: thread.last_read.clone(),

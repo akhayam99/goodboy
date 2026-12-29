@@ -12,7 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 vi.mock('../../../open/openLinkOrThrow', () => ({ openLinkOrThrow: vi.fn(async () => undefined) }));
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { insertWorkspace } from '@goodboy/db';
+import { insertWorkspace, upsertIntegrationCredential } from '@goodboy/db';
 import type { SlackIntegrationConfig, TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -27,6 +27,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   rowsOf,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
@@ -39,11 +40,17 @@ import {
   OMAR,
   channelOf,
   nowAt,
+  reachOf,
   said,
   threadOf,
   tsAt,
 } from '../../rows/testing/teamFixtures';
-import type { TeamChannel, TeamMessage, TeamThreadFailure } from '../../rows/teamSnapshot';
+import type {
+  TeamChannel,
+  TeamMessage,
+  TeamReach,
+  TeamThreadFailure,
+} from '../../rows/teamSnapshot';
 import { TeamPage } from './index';
 
 const WAIT = { timeout: 10_000 };
@@ -77,14 +84,15 @@ type Handlers = Readonly<Record<string, (args: unknown) => unknown>>;
 type StubParams = {
   readonly channels: ReadonlyArray<TeamChannel>;
   readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
+  readonly reach?: Partial<TeamReach>;
   readonly handlers?: Handlers;
 };
 
-const stubSlack = ({ channels, threadFailures = [], handlers = {} }: StubParams) =>
+const stubSlack = ({ channels, threadFailures = [], reach, handlers = {} }: StubParams) =>
   stubStoryInvoke({
     slack_reader_watch: () => PERSON,
     slack_reader_open_thread: () => undefined,
-    slack_snapshot: () => ({ ...PERSON, channels, threadFailures }),
+    slack_snapshot: () => ({ ...PERSON, ...reachOf(reach), channels, threadFailures }),
     slack_list_users: () => PEOPLE,
     slack_list_channels: () => [],
     slack_get_permalink: () => 'https://harborline.slack.com/archives/C1/p1',
@@ -200,7 +208,7 @@ describe('Team at rest', () => {
 
     await screen.findByText('No open mentions or answers in recent threads.', undefined, WAIT);
     screen.getByRole('button', { name: 'Open Omar: deploy is out' });
-    screen.getByText('Public channels for now.');
+    screen.getByText('Your key reads public channels only.');
   });
 
   it.each([1, 12, 50])('draws %i channels, each busy one with three threads', async (count) => {
@@ -706,5 +714,124 @@ describe('a reply', () => {
     expect(screen.getAllByRole('button', { name: 'Open in Slack' })).toHaveLength(2);
     screen.getByRole('button', { name: 'Send again' });
     warn.mockRestore();
+  });
+});
+
+describe('Team with a key that reads more', () => {
+  const FULL = {
+    rights: {
+      canReadPrivate: true,
+      canReadDirect: true,
+      canReadGroupTalks: true,
+      canReadMyGroups: true,
+    },
+  };
+  const talkOf = (index: number, message: TeamMessage): TeamChannel =>
+    readChannel({
+      channelId: `D${index}`,
+      name: '',
+      kind: 'direct',
+      withUserIds: [index % 2 === 0 ? ADA : OMAR],
+      messages: [message],
+    });
+
+  it('draws private channels like the others, with no line about the key', async () => {
+    draw({ channels: [readChannel({ kind: 'private', messages: [chatter] })], reach: FULL });
+
+    await screen.findByRole('group', { name: '#payments-api' }, WAIT);
+    expect(screen.queryByText('Your key reads public channels only.')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Direct messages' })).toBeNull();
+  });
+
+  it('offers only a reply on a thread of a private channel', async () => {
+    draw({ channels: [{ ...threads(), kind: 'private' }], reach: FULL });
+    await openRow(/^Open Ada in #payments-api.*refund/);
+
+    await reader();
+    const dock = within(await screen.findByRole('region', { name: 'Next step' }, WAIT));
+    expect(dock.getAllByRole('button').map((button) => button.textContent)).toEqual(['Reply']);
+  });
+
+  it('puts an unanswered direct message in For you and folds the others after three', async () => {
+    const mine = Array.from({ length: 5 }, (_, index) =>
+      talkOf(index + 1, said({ at: 100 + index, by: ME, text: `answer ${index}` })),
+    );
+    draw({
+      channels: [readChannel(), talkOf(0, said({ at: 300, by: ADA, text: 'lunch?' })), ...mine],
+      reach: { ...FULL, talksRead: { done: 6, total: 312 } },
+    });
+
+    (await forYou()).getByRole('button', { name: /^Open Ada/ });
+    const talks = within(screen.getByRole('region', { name: 'Direct messages' }));
+    expect(talks.getAllByRole('listitem')).toHaveLength(3);
+    talks.getByRole('button', { name: '2 more direct messages' });
+    const mineLast = talks.getByRole('button', { name: 'Open Omar: You: answer 4' });
+    expect(mineLast.closest('li')?.textContent).toMatch(/^O/);
+    talks.getByText('Reading 6 of 312');
+  });
+
+  it('answers a direct message outside a thread, and offers agents nothing', async () => {
+    const posted = vi.fn((_args: unknown) => ({
+      ...said({ at: 7_000, by: ME, text: 'on it' }),
+      botId: null,
+    }));
+    draw({
+      channels: [readChannel(), talkOf(0, said({ at: 300, by: ADA, text: 'lunch?' }))],
+      reach: FULL,
+      handlers: { slack_post_reply: posted },
+    });
+    await openRow(/^Open Ada/);
+
+    await screen.findByRole('article', { name: 'Messages with Ada' }, WAIT);
+    expect(screen.queryByRole('button', { name: /session/i })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Reply' }, WAIT));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Reply to Ada' }), {
+      target: { value: 'on it' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send to Ada' }));
+    await waitFor(
+      () => expect(posted).toHaveBeenCalledWith(expect.objectContaining({ threadTs: '0' })),
+      WAIT,
+    );
+  });
+
+  it('follows the channel of a mention found elsewhere, and draws nothing else of it', async () => {
+    const { credentialId, createdAt, updatedAt } = aSlackBinding({ workspaceId });
+    await upsertIntegrationCredential(storySqlite(), {
+      id: credentialId,
+      provider: 'slack',
+      label: 'robin',
+      account: 'Harborline',
+      createdAt,
+      updatedAt,
+    });
+    const found = readChannel({
+      channelId: 'C9',
+      name: 'ops-alerts',
+      isFound: true,
+      threads: [threadOf({ messages: [mention] })],
+    });
+    draw({
+      channels: [readChannel({ messages: [chatter] }), found],
+      reach: FULL,
+      config: { followedChannels: [{ id: 'C1', name: 'payments-api' }] },
+    });
+
+    fireEvent.click((await forYou()).getByRole('button', { name: 'Follow #ops-alerts' }));
+    await waitFor(
+      () =>
+        expect(
+          useAppStore
+            .getState()
+            .workspaceIntegrations[workspaceId]?.flatMap(({ config }) =>
+              'followedChannels' in config ? config.followedChannels : [],
+            ),
+        ).toEqual([
+          { id: 'C1', name: 'payments-api' },
+          { id: 'C9', name: 'ops-alerts' },
+        ]),
+      WAIT,
+    );
+    expect(screen.queryByRole('group', { name: '#ops-alerts' })).toBeNull();
   });
 });

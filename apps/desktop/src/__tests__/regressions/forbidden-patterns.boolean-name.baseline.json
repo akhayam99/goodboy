@@ -101,7 +101,6 @@
     "apps/desktop/src/features/integrations/sentry/SentryStudio/useSentryIssues.ts": 3,
     "apps/desktop/src/features/integrations/slack/slackAppManifest.ts": 3,
     "apps/desktop/src/features/integrations/slack/useSlackThread/index.ts": 1,
-    "apps/desktop/src/features/notifications/facets.ts": 1,
     "apps/desktop/src/features/onboarding/onboardingSettings.ts": 1,
     "apps/desktop/src/features/palette/components/CommandsMode/paletteBodyLayout.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/index.tsx": 1,

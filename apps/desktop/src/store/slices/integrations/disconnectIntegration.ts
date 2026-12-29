@@ -6,14 +6,14 @@ import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { pruneSlackWorkspace } from '../slack-threads/state';
 import { withoutTeamWorkspace } from '../team/withoutTeamWorkspace';
-import type { SetFn } from './types';
+import type { GetFn, SetFn } from './types';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
   readonly provider: WorkspaceIntegrationProvider;
 };
 
-export const disconnectIntegration = (set: SetFn) => {
+export const disconnectIntegration = (set: SetFn, get: GetFn) => {
   return async ({ workspaceId, provider }: Params): Promise<void> => {
     await deleteIntegrationBindingsForProvider({ db: tauriDatabase, workspaceId, provider });
     const integrationCredentialUsage = await countWorkspacesPerIntegrationCredential(tauriDatabase);
@@ -28,5 +28,8 @@ export const disconnectIntegration = (set: SetFn) => {
       },
       integrationCredentialUsage,
     }));
+    if (provider === 'slack') {
+      await get().quietTeamCalls({ workspaceId });
+    }
   };
 };

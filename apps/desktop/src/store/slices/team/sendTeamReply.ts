@@ -7,6 +7,7 @@ import { isSlackRefusal } from '../../../features/integrations/slack/isSlackRefu
 import { newestSlackTsOf } from '../../../features/integrations/slack/newestSlackTsOf';
 import { slackRefusalTextOf } from '../../../features/integrations/slack/slackRefusalTextOf';
 import type { TeamMessage } from '../../../features/team/rows/teamSnapshot';
+import { TEAM_TALK } from '../../../features/team/rows/TEAM_TALK';
 import { appendAttribution, isAttributionEnabled } from '../../../shared/utils/attribution';
 import type { SliceDeps } from '../../slice-types';
 import { changeTeamFeed } from './changeTeamFeed';
@@ -45,9 +46,11 @@ type SentParams = {
 const UNSURE = "Slack didn't answer. It may have been sent.";
 
 const sinceTsOf = ({ feed, channelId, threadTs }: SinceParams): string => {
-  const thread = feed?.channels
-    .find((channel) => channel.channelId === channelId)
-    ?.threads.find((candidate) => candidate.threadTs === threadTs);
+  const channel = feed?.channels.find((candidate) => candidate.channelId === channelId);
+  if (threadTs === TEAM_TALK) {
+    return newestSlackTsOf({ messages: channel?.messages ?? [], threadTs });
+  }
+  const thread = channel?.threads.find((candidate) => candidate.threadTs === threadTs);
   return newestSlackTsOf({ messages: thread?.messages ?? [], threadTs });
 };
 
@@ -93,7 +96,7 @@ const sentMessageOf = ({ message, threadTs }: SentParams): TeamMessage => {
   const { ts, userId, text, subtype, reactions } = message;
   return {
     ts,
-    threadTs,
+    threadTs: threadTs === TEAM_TALK ? null : threadTs,
     userId,
     robotName: null,
     isRobot: false,

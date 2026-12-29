@@ -1,7 +1,7 @@
 import type { SlackIntegrationBinding, SlackIntegrationConfig, WorkspaceId } from '@goodboy/types';
-import { SlackPolicyRow } from './SlackPolicyRow';
-import { SlackSaveError } from './SlackSaveError';
-import { useSlackConfigSave } from './useSlackConfigSave';
+import { SlackPolicyRow } from '../SlackPolicyRow';
+import { SlackSaveError } from '../SlackSaveError';
+import { useSlackConfigSave } from '../useSlackConfigSave';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -43,7 +43,7 @@ export const SlackAgentPolicy = ({ workspaceId, slack }: Props) => {
         onChange={(readFollowed) => savePolicy({ policy: { readFollowed } })}
       />
       <SlackPolicyRow
-        label="Read other channels you're in"
+        label="Read other public channels"
         value={config.agentPolicy.readOthers}
         options={BINARY_OPTIONS}
         onChange={(readOthers) => savePolicy({ policy: { readOthers } })}

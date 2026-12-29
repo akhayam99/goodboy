@@ -12,6 +12,8 @@ import { installSceneTeam } from '../../team/installSceneTeam';
 import { sceneChannel } from '../../team/sceneChannel';
 import { sceneMessage } from '../../team/sceneMessage';
 import type { TeamSceneVariant } from './teamSceneTypes';
+import { seedTeamBell } from './seedTeamBell';
+import { talksReachOf, teamTalksOf } from './teamTalksSeed';
 
 type AgoParams = {
   readonly minutes: number;
@@ -49,6 +51,13 @@ const PEOPLE: ReadonlyArray<SlackUser> = [
   ['U-SAM', 'Sam Kade'],
   ['U-LONG', 'Maximiliana Featherstonehaugh-Cholmondeley (Payments, on call)'],
 ].map(([id = '', name = '']) => ({ id, name, isBot: false, isDeleted: false, avatarUrl: null }));
+
+const OTHERS = PEOPLE.map(({ id }) => id).filter((id) => id !== ME);
+
+const talksIn = ({ variant }: VariantParams): number => (variant === 'talks-many' ? 312 : 6);
+
+const hasTalks = ({ variant }: VariantParams): boolean =>
+  variant === 'talks' || variant === 'talk' || variant === 'found' || variant === 'talks-many';
 
 const tsAgo = ({ minutes }: AgoParams): string => `${Math.floor(NOW / 1000) - minutes * 60}.000100`;
 
@@ -233,9 +242,22 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'unsure':
     case 'search':
     case 'moved-note':
+    case 'bell':
       return [PAYMENTS, RELAY, LEDGER, ROBOTS, ...manyChannels({ count: 8 })];
+    case 'talks':
+    case 'talk':
+    case 'found':
+    case 'talks-many':
+      return [
+        PAYMENTS,
+        RELAY,
+        ...teamTalksOf({ me: ME, people: OTHERS, tsAgo, count: talksIn({ variant }) }),
+      ];
   }
 };
+
+const isSceneChannelFollowed = ({ kind, isFound }: TeamChannel): boolean =>
+  !isFound && (kind === 'public' || kind === 'private');
 
 const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
   id: brandId<IntegrationBindingId>({ value: 'mock-team-slack' }),
@@ -250,7 +272,10 @@ const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
     teamName: 'Harborline',
     userId: ME,
     userName: 'Robin Hale',
-    followedChannels: channels.map(({ channelId: id, name }) => ({ id, name })),
+    isToldWhenNamed: true,
+    followedChannels: channels
+      .filter(isSceneChannelFollowed)
+      .map(({ channelId: id, name }) => ({ id, name })),
     hasSelectedChannels: true,
     includePrivate: false,
     agentPolicy: { readFollowed: 'allow', readOthers: 'off', reply: 'ask', react: 'ask' },
@@ -317,6 +342,7 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
           ]
         : [],
     failure: variant === 'key' || variant === 'away' ? failure : null,
+    ...(hasTalks({ variant }) && { reach: talksReachOf({ count: talksIn({ variant }) }) }),
   });
   useAppStore.setState((state) => ({
     workspaceIntegrations: {
@@ -339,4 +365,7 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
       },
     }),
   }));
+  if (variant === 'bell') {
+    seedTeamBell({ channelId: 'C-PAYMENTS', threadTs: REFUND_TS, reasonTs: tsAgo({ minutes: 4 }) });
+  }
 };

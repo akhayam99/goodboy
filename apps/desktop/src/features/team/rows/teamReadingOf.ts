@@ -1,3 +1,4 @@
+import { isTeamTalkChannel } from './isTeamTalkChannel';
 import type { TeamChannel } from './teamSnapshot';
 
 type Params = {
@@ -11,8 +12,11 @@ type Reading = {
 };
 
 export const teamReadingOf = ({ channels }: Params): Reading => {
-  const total = channels.length;
-  const done = channels.filter(
+  const followed = channels.filter(
+    (channel) => !channel.isFound && !isTeamTalkChannel({ channel }),
+  );
+  const total = followed.length;
+  const done = followed.filter(
     (channel) => channel.isFirstPassOver || channel.failure !== null,
   ).length;
   return {

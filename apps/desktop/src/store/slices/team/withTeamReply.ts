@@ -1,3 +1,4 @@
+import { TEAM_TALK } from '../../../features/team/rows/TEAM_TALK';
 import type {
   TeamChannel,
   TeamMessage,
@@ -36,6 +37,14 @@ const threadsWithReply = ({
   );
 };
 
+const channelWithReply = ({ channel, threadTs, message }: ThreadsParams): TeamChannel => {
+  if (threadTs !== TEAM_TALK) {
+    return { ...channel, threads: threadsWithReply({ channel, threadTs, message }) };
+  }
+  const isKnown = channel.messages.some(({ ts }) => ts === message.ts);
+  return isKnown ? channel : { ...channel, messages: [...channel.messages, message] };
+};
+
 export const withTeamReply = ({
   channels,
   channelId,
@@ -43,7 +52,5 @@ export const withTeamReply = ({
   message,
 }: Params): ReadonlyArray<TeamChannel> =>
   channels.map((channel) =>
-    channel.channelId === channelId
-      ? { ...channel, threads: threadsWithReply({ channel, threadTs, message }) }
-      : channel,
+    channel.channelId === channelId ? channelWithReply({ channel, threadTs, message }) : channel,
   );

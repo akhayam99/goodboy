@@ -9,6 +9,7 @@ import type {
   TeamThreadView,
 } from './teamRowTypes';
 import type { TeamChannel, TeamMessage } from './teamSnapshot';
+import { teamThreadTsOf } from './teamThreadTsOf';
 
 type Params = {
   readonly channel: TeamChannel;
@@ -97,7 +98,7 @@ export const teamThreadsOf = ({
     ]),
   );
   channel.messages.forEach((message) => {
-    const threadTs = message.threadTs ?? message.ts;
+    const threadTs = teamThreadTsOf({ channel, message });
     const draft = drafts.get(threadTs);
     if (draft === undefined) {
       drafts.set(threadTs, {

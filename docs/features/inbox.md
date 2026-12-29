@@ -94,14 +94,14 @@ A GitLab merge request merges from Tasks the way it does from its Branch page: w
 
 ### Slack: what agents can do
 
-Decide how far agents go in Slack. They follow the channels you follow in [Team](team.md#your-channels), and you set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. Agents work in public channels only, and never start new conversations or send direct messages.
+Decide how far agents go in Slack. They follow the channels you follow in [Team](team.md#your-channels), and you set each action. **Read other public channels** opens the rest, also to replies and reactions. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. Agents work in public channels only, and never start new conversations or send direct messages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-light.webp" alt="The Slack page in Connect: the channels #payments-oncall and #ledger-dev ticked and #releases not, and under What agents can do, Read threads in followed channels Allowed, Read other channels you're in Off, Reply in threads Ask first, Add reactions Allowed, then the Signature note Written with Goodboy">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-light.webp" alt="The Slack page in Accounts: Tell me when someone names me switched off, the channels #payments-oncall and #ledger-dev ticked and #releases not, and under What agents can do, Read threads in followed channels Allowed, Read other public channels Off, Reply in threads Ask first, Add reactions Allowed, then the Signature note Written with Goodboy">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.71.2</sub>
 
 ### Reply ready for #channel
 

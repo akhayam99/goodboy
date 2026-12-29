@@ -20,4 +20,9 @@ export type TeamSceneVariant =
   | 'refused'
   | 'unsure'
   | 'search'
-  | 'moved-note';
+  | 'moved-note'
+  | 'talks'
+  | 'talks-many'
+  | 'talk'
+  | 'found'
+  | 'bell';
