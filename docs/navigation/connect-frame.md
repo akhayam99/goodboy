@@ -135,7 +135,7 @@ button comes back and the person presses it.
 | A record of a tool that was disconnected            | `FocusedTaskBody`                                                    | the record loads                                            |
 | Checks or a merge request that the token can't read | `AccessNotice`                                                       | it reads again                                              |
 | A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                              | the person pushes again                                     |
-| A Slack draft without `chat:write`                  | `SlackDraftAnswerRow`, in a chat and on the page of the thread       | the person sends again                                      |
+| A Slack draft without a right that Slack names      | `SlackDraftAnswerRow`, in a chat and on the page of the thread       | the person sends again                                      |
 
 A key leaves this Mac only after a press: a paste, **Check with** the address, Enter, or
 **Use** on a saved account. Typing, leaving a field, or coming back to the window sends

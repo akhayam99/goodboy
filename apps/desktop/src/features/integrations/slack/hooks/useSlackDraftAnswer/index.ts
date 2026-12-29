@@ -7,6 +7,7 @@ import { slackGetPermalink } from '../../client';
 import { isSlackRefusal } from '../../isSlackRefusal';
 import type { SlackSendOutcome } from '../../sendSlackDraft';
 import { slackDraftTargetOf } from '../../slackDraftTargetOf';
+import { slackMissingRightTitleOf } from '../../slackMissingRightTitleOf';
 import { slackRefusalTextOf } from '../../slackRefusalTextOf';
 
 const ALREADY_ANSWERED = 'Already answered.';
@@ -33,7 +34,7 @@ type RunParams = {
 export type SlackDraftAnswer = {
   readonly press: Press | null;
   readonly isTaken: boolean;
-  readonly isRightMissing: boolean;
+  readonly missingRightTitle: string | null;
   readonly note: string | null;
   readonly send: (params: SendParams) => Promise<void>;
   readonly discard: () => Promise<void>;
@@ -56,7 +57,7 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
   const discardSessionSlackDraft = useAppStore((state) => state.discardSessionSlackDraft);
   const isBusyRef = useRef(false);
   const [press, setPress] = useState<Press | null>(null);
-  const [isRightMissing, setIsRightMissing] = useState(false);
+  const [missingRightTitle, setMissingRightTitle] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [takenAt, setTakenAt] = useState<string | null>(null);
   const isTaken = takenAt === draft.updatedAt;
@@ -86,7 +87,7 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
           return;
         }
         if (outcome.kind !== 'sent' && isMissingSlackRight({ error: outcome.error })) {
-          setIsRightMissing(true);
+          setMissingRightTitle(slackMissingRightTitleOf({ error: outcome.error }));
           return;
         }
         setReason(sendReasonOf({ outcome }));
@@ -133,11 +134,11 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
   return {
     press,
     isTaken,
-    isRightMissing,
+    missingRightTitle,
     note: isTaken ? ALREADY_ANSWERED : reason,
     send,
     discard,
     openInSlack,
-    closeRight: () => setIsRightMissing(false),
+    closeRight: () => setMissingRightTitle(null),
   };
 };

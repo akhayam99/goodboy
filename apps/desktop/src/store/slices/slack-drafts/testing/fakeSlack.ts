@@ -57,6 +57,7 @@ const messageOf = ({ ts, userId, text }: FakeMessage) => ({
 type FakeState = {
   answer: Answer;
   refusal: Refusal;
+  readRefusal: Refusal;
   canRead: boolean;
   canLook: boolean;
   messages: Array<FakeMessage>;
@@ -69,6 +70,7 @@ export const createFakeSlack = () => {
   const slack: FakeState = {
     answer: 'yes',
     refusal: { kind: 'api', message: 'not_in_channel' },
+    readRefusal: HTTP,
     canRead: true,
     canLook: true,
     messages: [{ ts: ROOT_TS, userId: 'U-Robin', text: 'Why did the refund job skip last night?' }],
@@ -94,7 +96,7 @@ export const createFakeSlack = () => {
   const handlers = {
     slack_get_thread: () => {
       if (!slack.canRead) {
-        throw HTTP;
+        throw slack.readRefusal;
       }
       return slack.messages.map(messageOf);
     },
