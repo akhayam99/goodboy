@@ -1,51 +1,54 @@
-import { Checkbox, Input } from '@goodboy/ui';
+import { useRef } from 'react';
+import { ScrollFade } from '@goodboy/ui';
+import { useVirtualRows } from '../../../../../shared/hooks/useVirtualRows';
 import type { DraftModel } from './draftModels';
+import { ModelRow, type DraftPatchParams } from './ModelRow';
 
-type Patch = {
-  readonly id: string;
-  readonly patch: Partial<DraftModel>;
-};
+const ROW_PX = 32;
+const VIRTUAL_FROM = 60;
 
 type Props = {
   readonly drafts: ReadonlyArray<DraftModel>;
-  readonly onPatch: (params: Patch) => void;
+  readonly onPatch: (params: DraftPatchParams) => void;
 };
 
-export const ModelRows = ({ drafts, onPatch }: Props) => (
-  <div className="flex flex-col gap-1" role="group" aria-label="Models">
-    <div className="grid grid-cols-[1.5rem_1fr_6rem_6rem] items-center gap-2 text-meta text-faint-foreground">
-      <span />
-      <span>Model</span>
-      <span>In, per 1M</span>
-      <span>Out, per 1M</span>
-    </div>
-    {drafts.map((draft) => (
-      <div key={draft.id} className="grid grid-cols-[1.5rem_1fr_6rem_6rem] items-center gap-2">
-        <Checkbox
-          checked={draft.isEnabled}
-          ariaLabel={`Use ${draft.id}`}
-          onChange={(isEnabled) => onPatch({ id: draft.id, patch: { isEnabled } })}
-        />
-        <Input
-          aria-label={`Name of ${draft.id}`}
-          value={draft.label}
-          onChange={(event) => onPatch({ id: draft.id, patch: { label: event.target.value } })}
-        />
-        <Input
-          aria-label={`Input price of ${draft.id}`}
-          inputMode="decimal"
-          placeholder="unknown"
-          value={draft.input}
-          onChange={(event) => onPatch({ id: draft.id, patch: { input: event.target.value } })}
-        />
-        <Input
-          aria-label={`Output price of ${draft.id}`}
-          inputMode="decimal"
-          placeholder="unknown"
-          value={draft.output}
-          onChange={(event) => onPatch({ id: draft.id, patch: { output: event.target.value } })}
-        />
+export const ModelRows = ({ drafts, onPatch }: Props) => {
+  const listRef = useRef<HTMLDivElement>(null);
+  const isVirtual = drafts.length > VIRTUAL_FROM;
+  const { start, end } = useVirtualRows({
+    count: drafts.length,
+    rowHeight: ROW_PX,
+    anchorRef: listRef,
+    isEnabled: isVirtual,
+  });
+  return (
+    <div className="flex flex-col gap-1" role="group" aria-label="Models">
+      <div className="grid grid-cols-[1.5rem_1fr_6rem_6rem] items-center gap-tight px-0.5 text-meta text-faint-foreground">
+        <span />
+        <span>Model</span>
+        <span>In, per 1M</span>
+        <span>Out, per 1M</span>
       </div>
-    ))}
-  </div>
-);
+      <ScrollFade
+        className="max-h-96"
+        viewportClassName="p-0.5"
+        fadeFrom="subtle"
+        isPageScroller={false}
+      >
+        <div
+          ref={listRef}
+          className="flex flex-col gap-1"
+          style={
+            isVirtual
+              ? { paddingTop: start * ROW_PX, paddingBottom: (drafts.length - end) * ROW_PX }
+              : undefined
+          }
+        >
+          {drafts.slice(start, end).map((draft) => (
+            <ModelRow key={draft.id} draft={draft} onPatch={onPatch} />
+          ))}
+        </div>
+      </ScrollFade>
+    </div>
+  );
+};

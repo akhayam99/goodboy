@@ -1,3 +1,4 @@
+import type { PublicCatalog } from '@goodboy/core/providers';
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
 
 export type CustomProbeResult =
@@ -14,7 +15,17 @@ export type CustomProbeResult =
 type Params = {
   readonly baseUrl: string;
   readonly apiKey: string;
+  readonly catalog: PublicCatalog | null;
 };
 
-export const probeCustomProvider = ({ baseUrl, apiKey }: Params): Promise<CustomProbeResult> =>
-  invokeCommand<CustomProbeResult>('custom_provider_probe', { baseUrl, apiKey: apiKey.trim() });
+export const probeCustomProvider = ({
+  baseUrl,
+  apiKey,
+  catalog,
+}: Params): Promise<CustomProbeResult> =>
+  invokeCommand<CustomProbeResult>('custom_provider_probe', {
+    baseUrl,
+    apiKey: apiKey.trim(),
+    keyPath: catalog?.keyPath,
+    modelsPath: catalog?.modelsPath,
+  });

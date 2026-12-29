@@ -21,6 +21,16 @@ describe('provider presets', () => {
     }
   });
 
+  it('names a separate key check wherever the model list is public', () => {
+    const catalogs = CUSTOM_PRESETS.flatMap((preset) => preset.publicCatalog ?? []);
+    expect(catalogs.length).toBeGreaterThan(0);
+    for (const catalog of catalogs) {
+      expect(catalog.keyPath.startsWith('/')).toBe(true);
+      expect(catalog.modelsPath.startsWith('/models')).toBe(true);
+      expect(catalog.keyPath).not.toBe(catalog.modelsPath);
+    }
+  });
+
   it('has unique keys and a published source for every agent preset', () => {
     const keys = [...CUSTOM_PRESETS, ...ACP_PRESETS].map((preset) => preset.key);
     expect(new Set(keys).size).toBe(keys.length);

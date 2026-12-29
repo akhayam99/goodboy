@@ -5,7 +5,7 @@ use std::time::Duration;
 
 pub const KEY_ENV: &str = "GOODBOY_CUSTOM_PROVIDER_KEY";
 pub(crate) const CONFIG_ENV: &str = "OPENCODE_CONFIG_CONTENT";
-const MAX_MODELS: usize = 500;
+const MAX_MODELS: usize = 2000;
 const MAX_MODEL_ID: usize = 200;
 const ID_MAX: usize = 64;
 
@@ -48,8 +48,12 @@ pub fn checked_base_url(raw: &str) -> Result<reqwest::Url, &'static str> {
     Ok(url)
 }
 
-fn models_url(base: &reqwest::Url) -> String {
-    format!("{}/models", base.as_str().trim_end_matches('/'))
+fn endpoint_url(base: &reqwest::Url, path: &str) -> String {
+    format!(
+        "{}/{}",
+        base.as_str().trim_end_matches('/'),
+        path.trim_start_matches('/')
+    )
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -102,6 +106,8 @@ fn host_of(url: &reqwest::Url) -> String {
 pub async fn custom_provider_probe(
     base_url: String,
     api_key: String,
+    key_path: Option<String>,
+    models_path: Option<String>,
 ) -> Result<ProbeResult, MessageError> {
     let base = match checked_base_url(&base_url) {
         Ok(url) => url,
@@ -119,12 +125,30 @@ pub async fn custom_provider_probe(
     else {
         return Ok(ProbeResult::Unreachable { host });
     };
-    let response = client
-        .get(models_url(&base))
-        .header("authorization", format!("Bearer {}", api_key.trim()))
-        .send()
-        .await;
-    let Ok(response) = response else {
+    let bearer = format!("Bearer {}", api_key.trim());
+    let models_request = client.get(endpoint_url(
+        &base,
+        models_path.as_deref().unwrap_or("/models"),
+    ));
+    let models_request = match key_path {
+        Some(path) => {
+            let checked = client
+                .get(endpoint_url(&base, &path))
+                .header("authorization", &bearer)
+                .send()
+                .await;
+            let Ok(checked) = checked else {
+                return Ok(ProbeResult::Unreachable { host });
+            };
+            let status = checked.status().as_u16();
+            if !(200..=299).contains(&status) {
+                return Ok(ProbeResult::Refused { host, status });
+            }
+            models_request
+        }
+        None => models_request.header("authorization", &bearer),
+    };
+    let Ok(response) = models_request.send().await else {
         return Ok(ProbeResult::Unreachable { host });
     };
     let status = response.status().as_u16();
@@ -322,7 +346,7 @@ mod tests {
     #[tokio::test]
     async fn the_probe_lists_the_models_when_the_key_works() {
         let url = serve_once("200 OK", r#"{"data":[{"id":"harbor-large"}]}"#).await;
-        let result = custom_provider_probe(url, "sk-test".to_string())
+        let result = custom_provider_probe(url, "sk-test".to_string(), None, None)
             .await
             .expect("probe");
         assert_eq!(
@@ -339,7 +363,7 @@ mod tests {
     #[tokio::test]
     async fn a_refused_key_reports_the_status_and_the_host_only() {
         let url = serve_once("401 Unauthorized", r#"{"error":"sk-test is wrong"}"#).await;
-        let result = custom_provider_probe(url, "sk-test".to_string())
+        let result = custom_provider_probe(url, "sk-test".to_string(), None, None)
             .await
             .expect("probe");
         assert_eq!(
@@ -353,11 +377,95 @@ mod tests {
         assert!(!text.contains("sk-test"));
     }
 
+    async fn serve_each(
+        replies: Vec<(&'static str, &'static str)>,
+    ) -> (String, tokio::sync::mpsc::UnboundedReceiver<String>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        let (seen, requests) = tokio::sync::mpsc::unbounded_channel();
+        tokio::spawn(async move {
+            for (status_line, body) in replies {
+                let (mut socket, _) = listener.accept().await.expect("accept");
+                let mut buffer = vec![0u8; 4096];
+                let read = socket.read(&mut buffer).await.expect("read");
+                seen.send(String::from_utf8_lossy(&buffer[..read]).into_owned())
+                    .expect("record");
+                let reply = format!(
+                    "HTTP/1.1 {status_line}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                    body.len()
+                );
+                socket.write_all(reply.as_bytes()).await.expect("reply");
+            }
+        });
+        (format!("http://127.0.0.1:{port}/v1"), requests)
+    }
+
+    async fn probe_public_catalog(url: String) -> ProbeResult {
+        custom_provider_probe(
+            url,
+            "sk-test".to_string(),
+            Some("/key".to_string()),
+            Some("/models?output_modalities=text".to_string()),
+        )
+        .await
+        .expect("probe")
+    }
+
+    #[tokio::test]
+    async fn a_public_list_is_read_without_the_key_once_the_key_passed() {
+        let (url, mut requests) = serve_each(vec![
+            ("200 OK", r#"{"data":{}}"#),
+            ("200 OK", r#"{"data":[{"id":"harbor-large"}]}"#),
+        ])
+        .await;
+        let result = probe_public_catalog(url).await;
+        assert!(matches!(result, ProbeResult::Ok { models, .. } if models.len() == 1));
+        let checked = requests.recv().await.expect("key check");
+        assert!(checked.starts_with("GET /v1/key HTTP/1.1"), "{checked}");
+        assert!(checked.contains("authorization: Bearer sk-test"));
+        let listed = requests.recv().await.expect("model list");
+        assert!(
+            listed.starts_with("GET /v1/models?output_modalities=text HTTP/1.1"),
+            "{listed}"
+        );
+        assert!(!listed.contains("sk-test"));
+    }
+
+    #[tokio::test]
+    async fn a_refused_key_never_reads_the_public_list() {
+        let (url, mut requests) = serve_each(vec![
+            ("401 Unauthorized", r#"{"error":"sk-test is wrong"}"#),
+            ("200 OK", r#"{"data":[{"id":"harbor-large"}]}"#),
+        ])
+        .await;
+        let result = probe_public_catalog(url).await;
+        assert_eq!(
+            result,
+            ProbeResult::Refused {
+                host: "127.0.0.1".to_string(),
+                status: 401
+            }
+        );
+        assert!(requests.recv().await.is_some());
+        assert!(requests.try_recv().is_err());
+    }
+
+    #[test]
+    fn a_catalog_of_a_thousand_models_is_read_whole() {
+        let items: Vec<serde_json::Value> = (0..1000)
+            .map(|n| json!({ "id": format!("harbor-{n:04}") }))
+            .collect();
+        let body = json!({ "data": items }).to_string();
+        assert_eq!(parse_models(&body).expect("models").len(), 1000);
+    }
+
     #[tokio::test]
     async fn an_insecure_address_is_refused_before_any_request() {
         let result = custom_provider_probe(
             "http://llm.harborline.dev/v1".to_string(),
             "sk-test".to_string(),
+            None,
+            None,
         )
         .await
         .expect("probe");

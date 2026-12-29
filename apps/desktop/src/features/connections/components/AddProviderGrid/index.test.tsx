@@ -22,6 +22,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
 import { AcpAgentRow } from '../AcpAgents/AcpAgentRow';
 import type { AcpProbeResult } from '../AcpAgents/probeAcpAgent';
 import { AddProviderGrid } from './index';
@@ -291,7 +292,7 @@ describe('Add a provider, tiles', () => {
         .map((group) => group.textContent),
     ).toEqual([
       'Coding agentsWith their own app7',
-      'Models with a keyBilled per token8',
+      'Models with a keyBilled per token9',
       'Models on this MacNo key2',
       'Something elseYour own address or command2',
     ]);
@@ -394,6 +395,164 @@ describe('Add a provider, tiles', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(screen.queryByRole('button', { name: 'Add Groq' })).toBeNull();
+  });
+
+  it('checks a public catalog by its key address, lets the user search it and saves the ticked models', async () => {
+    const models = Array.from({ length: 25 }, (_, index) => ({ id: `harbor/model-${index + 1}` }));
+    stubStoryInvoke({
+      custom_provider_probe: (args: Record<string, unknown>) => {
+        customProbed.push(args);
+        return { kind: 'ok', host: 'api.trustedrouter.com', models };
+      },
+      secret_set: null,
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'TrustedRouter' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 25 models found.');
+    expect(customProbed).toEqual([
+      {
+        baseUrl: 'https://api.trustedrouter.com/v1',
+        apiKey: 'acme-test-key',
+        keyPath: '/key',
+        modelsPath: '/models?output_modalities=text&view=compact',
+      },
+    ]);
+    expect(screen.getByRole('button', { name: 'Add 0 models' })).toHaveProperty('disabled', true);
+
+    const search = screen.getByRole('searchbox', { name: 'Search models' });
+    await userEvent.type(search, 'harborline');
+    screen.getByText('No models match your search.');
+    await userEvent.clear(search);
+    await userEvent.type(search, 'MODEL-17');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use harbor/model-17' }));
+    await userEvent.clear(search);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(25);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
+      'harbor/model-17',
+    ]);
+  });
+
+  it('gives five models picked from a long list five rows in the picker', async () => {
+    const models = Array.from({ length: 776 }, (_, index) => ({ id: `harbor/model-${index + 1}` }));
+    stubStoryInvoke({
+      custom_provider_probe: { kind: 'ok', host: 'api.trustedrouter.com', models },
+      secret_set: null,
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'TrustedRouter' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 776 models found.');
+    expect(screen.queryByRole('button', { name: 'Turn on all' })).toBeNull();
+    expect(screen.getAllByRole('checkbox').length).toBeLessThan(60);
+
+    const picked = [7, 77, 177, 577, 776].map((index) => `harbor/model-${index}`);
+    const search = screen.getByRole('searchbox', { name: 'Search models' });
+    for (const id of picked) {
+      await userEvent.clear(search);
+      await userEvent.type(search, id);
+      await userEvent.click(screen.getByRole('checkbox', { name: `Use ${id}` }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Add 5 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    cleanup();
+
+    const saved = useAppStore.getState().customProviders[0];
+    render(
+      <RoutingPicker
+        connectedProviders={['anthropic', 'custom']}
+        provider="custom"
+        model={`custom-${saved?.id ?? ''}/${picked[0] ?? ''}`}
+        effort={{ editable: true, value: 'medium' }}
+        disabled={false}
+        ariaLabel="routing"
+        onChange={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /routing/i }));
+    expect(
+      within(screen.getByRole('group', { name: 'Model' }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(picked);
+  });
+
+  it('saves only the models that are on, and an off one with half a price never stops it', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: {
+        kind: 'ok',
+        host: 'api.groq.com',
+        models: [{ id: 'harbor-large' }, { id: 'relay-9b' }],
+      },
+      secret_set: null,
+    });
+    await add({ kind: 'Models with a key', name: 'Groq' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-large' }));
+    await userEvent.type(screen.getByLabelText('Input price of relay-9b'), '2');
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
+      'harbor-large',
+    ]);
+  });
+
+  it('names only the host and the status when the service is down during the key check', async () => {
+    stubStoryInvoke({
+      custom_provider_probe: { kind: 'refused', host: 'api.trustedrouter.com', status: 503 },
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'TrustedRouter' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('api.trustedrouter.com answered 503. Nothing was saved.');
+    screen.getByRole('button', { name: 'Retry' });
+  });
+
+  it('checks the key of a public catalog typed by hand under Custom API', async () => {
+    renderSection();
+    await add({ kind: 'Something else', name: 'Custom API' });
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Harborline gateway');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Base URL' }),
+      'https://api.trustedrouter.com/v1/',
+    );
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 1 models found.');
+    expect(customProbed).toEqual([
+      {
+        baseUrl: 'https://api.trustedrouter.com/v1/',
+        apiKey: 'acme-test-key',
+        keyPath: '/key',
+        modelsPath: '/models?output_modalities=text&view=compact',
+      },
+    ]);
+  });
+
+  it('asks for the plain model list once the address of a public catalog is changed', async () => {
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'TrustedRouter' });
+    const address = screen.getByRole('textbox', { name: 'Base URL' });
+    await userEvent.clear(address);
+    await userEvent.type(address, 'https://llm.harborline.dev/v1');
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 1 models found.');
+    expect(customProbed).toEqual([
+      { baseUrl: 'https://llm.harborline.dev/v1', apiKey: 'acme-test-key' },
+    ]);
+    screen.getByRole('button', { name: 'Add 0 models' });
+    expect(screen.queryByRole('searchbox', { name: 'Search models' })).toBeNull();
   });
 
   it('holds every field and model while it saves, and lets go when the save fails', async () => {
