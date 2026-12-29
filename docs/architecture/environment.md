@@ -64,7 +64,8 @@ Every agent and every call of ours gets two rules in its environment
 
 - `core.longpaths=true` through `GIT_CONFIG_*`, so a checkout deeper than 260
   characters works for the agent's own git too. A person who already sets
-  `GIT_CONFIG_COUNT` keeps their own list. The git config is never written and
+  `GIT_CONFIG_COUNT` keeps their own list and ours comes after it, on every
+  system (`proc/git_env.rs`). The git config is never written and
   `core.autocrlf` is left as the user set it.
 - `NoDefaultCurrentDirectoryInExePath=1`, so a `git.exe` inside a repository
   never answers in place of the real one.

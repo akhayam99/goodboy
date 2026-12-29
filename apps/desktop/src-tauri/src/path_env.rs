@@ -126,10 +126,8 @@ fn add_windows_rules(command: &mut Command) {
         command.env(key, value);
     }
     command.env("NoDefaultCurrentDirectoryInExePath", "1");
-    if std::env::var_os("GIT_CONFIG_COUNT").is_none() {
-        let long_paths = ("core.longpaths".to_string(), "true".to_string());
-        crate::proc::git_env::append_git_config(command, &[long_paths]);
-    }
+    let long_paths = ("core.longpaths".to_string(), "true".to_string());
+    crate::proc::git_env::append_git_config(command, &[long_paths]);
 }
 
 #[cfg(not(windows))]
