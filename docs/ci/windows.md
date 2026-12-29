@@ -24,14 +24,10 @@ same features as the Linux job of `rust.yml` and a stub frontend page:
   the platform, in `packages/core` and in the desktop page.
 - **windows installer**: `tauri build --bundles nsis --no-sign`, the command a
   release uses. The unsigned installer is an artifact of the run for three days.
-  Then `scripts/windows-app.mjs` uses it like a person: installs it, asks
-  `bin\goodboy.exe` for its name, version and help, starts the
-  app, sees the setup in one window with no console, closes it, starts it again
-  and uninstalls it, with the data of the person still there. It drives the app
-  from outside, through the debugging port of the web view, so the app under test
-  has nothing in it for the test. The runner opens that port with a policy of the
-  whole machine, which asks for admin rights: the environment and the registry of
-  one person are ignored. Its pictures are an artifact too.
+  Then `scripts/windows-app.mjs` uses it like a person, and each step is proved
+  by a fact outside the page: a process, a file, a row, what git says. What it
+  walks through is [below](#what-the-walk-proves). Its pictures are an artifact
+  too, each with the words and the controls that were on screen.
 
 No job keeps a cache. All caches of the repository share one space of 10 GB, and
 a full space throws out the caches of the Linux and macOS jobs, which are
@@ -43,6 +39,51 @@ The two jobs that need Node install with `--ignore-scripts`: `better-sqlite3`
 carries a ready build for Windows, and pnpm would compile it again with a Visual
 Studio its node-gyp doesn't know. No package script runs on the machine that
 makes the installer.
+
+## What the walk proves
+
+`scripts/windows-app/parts.mjs` lists the parts in order. A part that fails takes
+a picture, and the walk goes on unless the later parts need it. The app is driven
+from outside, through the debugging port of the web view, so the app under test
+has nothing in it for the test. The runner opens that port with a policy of the
+whole machine, which asks for admin rights: the environment and the registry of
+one person are ignored. A control is found by its role and its name, as a screen
+reader does, and gets a real click or key only when nothing covers it. A renamed
+button needs its new name in the part that presses it.
+
+- **install, first-start, second-start**: the installer runs without an admin
+  prompt, `bin\goodboy.exe` says its name, version and help, the setup opens in one
+  window with no console, and a second start shows the open window.
+- **first-reply**: the setup finds the agent in the `PATH` of the person and the
+  project in `Projects\Progetti città\ledger-core`. The turn runs in a worktree
+  under `.goodboy\wt`. The agent sends its reply word by word, and the whole of it is
+  on screen and in the database.
+- **allow-once**: an implementer asks to run a command, a person allows it, and
+  the hook of the next run says allow once and nothing the second time.
+- **stop**: an agent, its child and its grandchild are gone five seconds after Stop.
+- **terminal**: the shell starts in the worktree, keeps the accents of its output,
+  and marks a command that fails.
+- **kill-hard, start-again, themes**: a killed app leaves no process of its agent. The
+  session is there after a kill and after a close.
+- **folder-in-use**: a worktree with a file another program holds stays whole and
+  the app says it is in use. Once the file is free, it is removed.
+- **install-again**: the installer closes a running app, and the app starts again.
+- **uninstall**: the app is gone and the data of the person is still there.
+
+The agent is a fake `claude.cmd` with the shape npm gives it, in
+`apps/desktop/src-tauri/tests/fixtures/fake-cli/windows/`. It reads the arguments
+and the prompt, answers with the lines of the real one, runs the hook the app
+gives it, and never talks to the network.
+
+### What the runner doesn't show
+
+- the SmartScreen notice
+- a normal account without admin rights
+- an antivirus other than Defender
+- Windows 10
+- the real agent CLIs and their sign in
+- a touch screen
+- two monitors with different zoom
 
 ## Keeping it green
 
