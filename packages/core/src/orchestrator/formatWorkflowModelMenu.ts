@@ -1,4 +1,6 @@
 import type { WorkflowTaskDifficulty, WorkflowTaskType } from '@goodboy/types';
+import { catalogModelForId } from '../providers/catalogModelForId';
+import { customServiceOf } from '../providers/custom/customServiceOf';
 import { modelMenuName } from './modelMenuName';
 import type { OrchestratorModelOption } from './types';
 
@@ -98,6 +100,69 @@ const menuBody = ({ options, detail }: BodyParams): string => {
   return [LEGEND, ...rows].join('\n');
 };
 
+type OptionParams = {
+  readonly option: OrchestratorModelOption;
+};
+
+const addedServiceOf = ({ option }: OptionParams): string | null => {
+  const model = catalogModelForId({ provider: option.provider, modelId: option.model });
+  return model === null ? null : (customServiceOf({ model })?.id ?? null);
+};
+
+type TurnParams = {
+  readonly place: number;
+  readonly isAdded: boolean;
+};
+
+const turnOf = ({ place, isAdded }: TurnParams): number => {
+  if (place === 0) {
+    return 0;
+  }
+  return isAdded ? 2 : 1;
+};
+
+type CountParams = {
+  readonly count: number;
+};
+
+const leftOutLine = ({ count }: CountParams): string =>
+  `${count} more ${count === 1 ? 'model is' : 'models are'} on and not listed here.`;
+
+type CutParams = {
+  readonly options: ReadonlyArray<OrchestratorModelOption>;
+  readonly limit: number;
+};
+
+const cutMenu = ({ options, limit }: CutParams): string => {
+  const listedByService = new Map<string, number>();
+  const rows = options.map((option, index) => {
+    const added = addedServiceOf({ option });
+    const service = added ?? option.provider;
+    const place = listedByService.get(service) ?? 0;
+    listedByService.set(service, place + 1);
+    return {
+      index,
+      place,
+      turn: turnOf({ place, isAdded: added !== null }),
+      text: menuRow({ option, detail: 'identity' }),
+    };
+  });
+  let left = limit - leftOutLine({ count: options.length }).length;
+  const kept = [...rows]
+    .sort((one, other) => one.place - other.place)
+    .sort((one, other) => one.turn - other.turn)
+    .filter(({ text }) => {
+      const isFitting = text.length + 1 <= left;
+      left -= isFitting ? text.length + 1 : 0;
+      return isFitting;
+    })
+    .sort((one, other) => one.index - other.index);
+  return [
+    ...kept.map(({ text }) => text),
+    leftOutLine({ count: options.length - kept.length }),
+  ].join('\n');
+};
+
 type Params = {
   readonly options: ReadonlyArray<OrchestratorModelOption>;
   readonly budget?: number;
@@ -112,7 +177,5 @@ export const formatWorkflowModelMenu = ({ options, budget }: Params): string => 
       return rendered;
     }
   }
-  throw new Error(
-    `workflow model menu identities need ${menuBody({ options, detail: 'identity' }).length} characters, over the ${limit} character budget: revise the routing protocol rather than hiding models`,
-  );
+  return cutMenu({ options, limit });
 };

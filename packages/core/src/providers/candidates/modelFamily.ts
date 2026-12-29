@@ -1,5 +1,6 @@
 import type { ProviderId } from '@goodboy/types';
 import { catalogModelForId } from '../catalogModelForId';
+import { customServiceOf } from '../custom/customServiceOf';
 
 export type ModelFamily = string;
 
@@ -19,13 +20,14 @@ type Params = {
 };
 
 export const modelFamily = ({ provider, model }: Params): ModelFamily | null => {
-  const group = catalogModelForId({ provider, modelId: model })?.presentation.group;
-  if (group == null) {
+  const entry = catalogModelForId({ provider, modelId: model });
+  if (entry == null) {
     return null;
   }
-  const known = FAMILY_OF_GROUP[group];
+  const line = customServiceOf({ model: entry })?.name ?? entry.presentation.group;
+  const known = FAMILY_OF_GROUP[line];
   if (known !== undefined) {
     return known;
   }
-  return group.toLowerCase().replaceAll(' ', '-');
+  return line.toLowerCase().replaceAll(' ', '-');
 };

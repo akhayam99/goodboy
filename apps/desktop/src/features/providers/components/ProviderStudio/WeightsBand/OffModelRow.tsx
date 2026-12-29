@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { Button, ICON_SIZE, TruncatedText } from '@goodboy/ui';
 import { ProviderGlyph } from '../../../../../shared/components/RoutingPicker/ProviderGlyph';
 import type { ModelRowHandlers } from './modelTargetOf';
 import { weightRowLabelOf } from './weightRowLabelOf';
@@ -24,7 +24,7 @@ export const OffModelRow = ({ row, handlers }: Props) => {
   return (
     <li className="flex h-7 min-w-0 items-center gap-tight">
       <ProviderGlyph id={row.provider} size={ICON_SIZE.row} />
-      <span className="min-w-0 truncate text-ui text-muted-foreground">{label}</span>
+      <TruncatedText className="min-w-0 text-ui text-muted-foreground">{label}</TruncatedText>
       <Button
         size="xs"
         variant="ghost"

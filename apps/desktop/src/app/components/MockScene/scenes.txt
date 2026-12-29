@@ -29,6 +29,9 @@ activity-run
 activity-run-finished
 activity-run-hover
 activity-spine
+added-provider-form
+added-provider-models
+added-provider-picker
 agent-brief
 agent-brief-question
 agent-rows-asks
