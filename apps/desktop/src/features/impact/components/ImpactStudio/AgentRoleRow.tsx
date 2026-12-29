@@ -156,7 +156,7 @@ export const AgentRoleRow = ({ entry, outcomes, isOpen, onToggle }: Props) => {
               </table>
               {entry.knownTurns > 0 ? (
                 <p className="px-2 text-meta text-muted-foreground">
-                  Models you picked:{entry.pinnedTurns} turns. Lead&apos;s pick:{' '}
+                  Models you picked: {entry.pinnedTurns} turns. Lead&apos;s pick:{' '}
                   {entry.leadPickTurns} turns. Fallback: {entry.fallbackTurns} turns. Best
                   candidate: {entry.bestTurns} turns. Known for {entry.knownTurns} of {entry.turns}{' '}
                   turns.
