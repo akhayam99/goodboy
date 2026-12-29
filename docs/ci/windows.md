@@ -10,8 +10,8 @@
 `.github/workflows/windows.yml` runs on a push to `ak/windows` or an
 `ak/windows-*` branch, and by hand with
 `gh workflow run windows.yml --ref <branch>`. It never runs on a pull request.
-Two jobs run side by side on `windows-latest`, for the app crate, with the same
-features as the Linux job of `rust.yml` and a stub frontend page:
+Four jobs run side by side on `windows-latest`. The two for the app crate use the
+same features as the Linux job of `rust.yml` and a stub frontend page:
 
 - **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`.
 - **windows tests**: every test compiles, then the ones with a Windows half run
@@ -30,8 +30,12 @@ features as the Linux job of `rust.yml` and a stub frontend page:
     fake `npm.cmd`. The runner ships Git for Windows.
   - `query_bridge`, `proc::windows_pipe`: the query bridge over its named pipe.
   - `launch_smoke`: a hidden mode of the app meant for an installed build.
-- The last step runs every other Rust test too. It can't fail the job yet: it
-  lists what still needs a Windows half or a `cfg(unix)` gate.
+  - The last step runs every other Rust test too. It can't fail the job yet: it
+    lists what still needs a Windows half or a `cfg(unix)` gate.
+- **windows page tests**: the vitest folders that touch paths, permissions and
+  the platform, in `packages/core` and in the desktop page.
+- **windows installer**: `tauri build --bundles nsis --no-sign`, the command a
+  release uses. The unsigned installer is an artifact of the run for three days.
 
 All caches of the repository share one space of 10 GB, and a full space throws
 out the caches of the Linux and macOS jobs. So the Windows one stays small: only
@@ -42,6 +46,9 @@ moves it with the others.
 
 ## Keeping it green
 
+- `.gitattributes` gives every text the same line endings on every system. Git
+  for Windows would write CRLF otherwise, and the texts we bake into the app
+  (`include_str!`, prompts, migrations) would differ from the ones a Mac ships.
 - Code only unix uses (a unix socket, `ps`, a sh fake CLI) stays behind
   `cfg(unix)`. When a whole module waits for its Windows half, it carries
   `cfg_attr(not(unix), allow(dead_code))`, the pattern the macOS-only modules
