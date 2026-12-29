@@ -93,6 +93,18 @@ export const CUSTOM_PRESETS: ReadonlyArray<CustomPreset> = [
     },
   },
   {
+    key: 'martllm',
+    name: 'MartLLM',
+    domain: 'api',
+    baseUrl: 'https://api.martllm.com/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://martllm.com/docs/quickstart',
+    publicCatalog: {
+      keyPath: '/balance',
+      modelsPath: '/models',
+    },
+  },
+  {
     key: 'ollama',
     name: 'Ollama',
     domain: 'local',

@@ -438,6 +438,29 @@ describe('Add a provider, tiles', () => {
     ]);
   });
 
+  it('checks a MartLLM key at its balance address and reads its model list without the key', async () => {
+    stubStoryInvoke({
+      custom_provider_probe: (args: Record<string, unknown>) => {
+        customProbed.push(args);
+        return { kind: 'ok', host: 'api.martllm.com', models: [{ id: 'harbor/model-1' }] };
+      },
+      secret_set: null,
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'MartLLM' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 1 models found.');
+    expect(customProbed).toEqual([
+      {
+        baseUrl: 'https://api.martllm.com/v1',
+        apiKey: 'acme-test-key',
+        keyPath: '/balance',
+        modelsPath: '/models',
+      },
+    ]);
+  });
+
   it('gives five models picked from a long list five rows in the picker', async () => {
     const models = Array.from({ length: 776 }, (_, index) => ({ id: `harbor/model-${index + 1}` }));
     stubStoryInvoke({

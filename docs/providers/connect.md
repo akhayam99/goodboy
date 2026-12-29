@@ -105,8 +105,8 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 **What you need:** a service that answers like the OpenAI API (a gateway, a hosted model or a local server), its base URL and a key. It runs on top of OpenCode.
 
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
-2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **TrustedRouter**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
-3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. TrustedRouter's list is public, so Goodboy checks the key at `{base URL}/key` first and then reads the list without it. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
+2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **TrustedRouter**, **MartLLM**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
+3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. The lists of TrustedRouter and MartLLM are public, so Goodboy checks the key first, at `{base URL}/key` for TrustedRouter and `{base URL}/balance` for MartLLM, and then reads the list without it. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
 4. Every model starts off. Turn on the ones you want, or click **Turn on all** when there are 20 or fewer. A list of more than 20 has a search. Rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
 5. Click **Add n models**. Only the ones you turned on are saved: to use another one later, remove the provider and add it again
 
@@ -156,6 +156,7 @@ A preset ships only an address or a launch command its provider publishes. `CUST
 - Z.ai GLM `https://api.z.ai/api/paas/v4`: https://docs.z.ai/guides/overview/quick-start
 - Mistral `https://api.mistral.ai/v1`: https://docs.mistral.ai/api/endpoint/models
 - TrustedRouter `https://api.trustedrouter.com/v1`: https://trustedrouter.com/docs
+- MartLLM `https://api.martllm.com/v1`: https://martllm.com/docs/quickstart
 - Ollama `http://localhost:11434/v1`: https://docs.ollama.com/api/openai-compatibility
 - LM Studio `http://localhost:1234/v1`: https://lmstudio.ai/docs/developer/openai-compat
 - Junie `junie --acp true`: https://junie.jetbrains.com/docs/junie-cli-acp.html
