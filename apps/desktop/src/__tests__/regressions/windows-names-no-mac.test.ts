@@ -4,7 +4,7 @@ import { OFFERS, type SystemThing } from '../../shared/platform/offers';
 import { productTexts } from './testing/productTexts';
 
 const MAC_WORD =
-  /\bMac\b|\bFinder\b|\b(?:your|the) keychain\b|\bKeychain\b|\bSystem Settings\b|\bthe Trash\b|\bThe Trash\b|\bmacOS\b(?! (?:and|or) Linux)/;
+  /\bMac\b|\bFinder\b|\b(?:your|the) keychain\b|\bKeychain\b|\bSystem Settings\b|\bthe Trash\b|\bThe Trash\b|\bTerminal\.app\b|\bmacOS\b(?! (?:and|or) Linux)/;
 const ASKS_THE_SYSTEM = /isOffered\(|isWindows\(|currentPlatform\(|isMac \?/;
 
 const NAMES_EVERY_SYSTEM: ReadonlySet<string> = new Set([

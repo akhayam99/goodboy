@@ -15,6 +15,7 @@ import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { LinksOpenField } from './LinksOpenField';
 import { ToolChoiceField, type ToolChoice } from './ToolChoiceField';
 import { isOffered } from '../../../../shared/platform/isOffered';
+import { systemTerminalName } from '../../../../shared/platform/systemTerminalName';
 
 const EDITOR_HELP = "Opens a session's folder.";
 const TERMINAL_HELP = 'Opens projects and starts agents.';
@@ -48,7 +49,7 @@ const EDITOR_LABELS: Readonly<Record<string, string>> = {
 };
 
 const TERMINAL_LABELS: Readonly<Record<string, string>> = {
-  terminal: 'Terminal.app',
+  terminal: systemTerminalName(),
   iterm: 'iTerm',
   warp: 'Warp',
   ghostty: 'Ghostty',

@@ -6,6 +6,7 @@ use std::process::Command;
 
 pub const SETTING_TERMINAL_APP: &str = "terminal.app";
 const DEFAULT_TERMINAL: &str = "terminal";
+const WINDOWS_TERMINAL_LABEL: &str = "PowerShell";
 
 struct KnownTerminal {
     id: &'static str,
@@ -84,13 +85,20 @@ fn is_installed(terminal: &KnownTerminal) -> bool {
         .any(|dir| dir.join(&bundle).exists())
 }
 
+fn label_of(terminal: &KnownTerminal, is_windows: bool) -> &'static str {
+    if is_windows && terminal.id == DEFAULT_TERMINAL {
+        return WINDOWS_TERMINAL_LABEL;
+    }
+    terminal.label
+}
+
 fn detected_terminals() -> Vec<DetectedTerminal> {
     KNOWN_TERMINALS
         .iter()
         .filter(|terminal| is_installed(terminal))
         .map(|terminal| DetectedTerminal {
             id: terminal.id.to_string(),
-            label: terminal.label.to_string(),
+            label: label_of(terminal, cfg!(target_os = "windows")).to_string(),
             can_run_command: terminal.can_run_command,
         })
         .collect()
@@ -415,6 +423,12 @@ mod tests {
         let iterm = command_script(terminal_by_id("iterm").unwrap(), "pnpm dev");
         assert!(iterm.contains("tell application \"iTerm\""));
         assert!(iterm.contains("write text \"pnpm dev\""));
+    }
+
+    #[test]
+    fn the_system_terminal_is_named_after_the_shell_that_opens_on_windows() {
+        assert_eq!(label_of(default_terminal(), true), "PowerShell");
+        assert_eq!(label_of(default_terminal(), false), "Terminal.app");
     }
 
     #[test]
