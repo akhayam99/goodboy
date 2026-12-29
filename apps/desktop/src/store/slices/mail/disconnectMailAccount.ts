@@ -6,6 +6,7 @@ import {
   type CommitResult,
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
+import { mailChatsKeptOf } from './mailChatsKeptOf';
 import { mailInboxesKeptOf } from './mailInboxesKeptOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
@@ -33,7 +34,7 @@ export const disconnectMailAccount = ({ set, get }: SliceDeps) => {
           step: () => removeMailAccount({ db: tauriDatabase, accountId }),
           commit: () => {
             set((state) => ({
-              mailChats: {},
+              mailChats: mailChatsKeptOf({ chats: state.mailChats, accountId }),
               mailLooks: {},
               mailInboxes: mailInboxesKeptOf({
                 inboxes: state.mailInboxes,

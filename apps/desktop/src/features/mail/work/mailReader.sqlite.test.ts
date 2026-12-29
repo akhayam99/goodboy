@@ -90,6 +90,7 @@ const QUESTION = mailMessageOf({
 
 const turnOf = (question: string, answer: string | null = 'It is a question.'): MailChatTurn => ({
   id: question,
+  accountIds: [],
   question,
   status: 'done',
   answer,

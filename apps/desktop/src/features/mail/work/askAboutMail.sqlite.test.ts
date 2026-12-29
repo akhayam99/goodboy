@@ -10,6 +10,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace } from '@goodboy/db';
+import { brandId, type MailAccountId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import {
   buildStoryWorkspace,
@@ -27,6 +28,7 @@ import { askAboutMail } from './askAboutMail';
 import { stopMailQuestion } from './stopMailQuestion';
 
 const MAIL = mailMessageOf({ subject: 'Rollout', text: 'Which date works, 12 or 19 January?' });
+const OTHER_BOX = brandId<MailAccountId>({ value: 'box-other' });
 const SECRET_WORD = 'zebrafish';
 
 let useAppStore: StoryStore;
@@ -65,6 +67,7 @@ beforeEach(async () => {
   asked = [];
   cancelled = [];
   stubStoryInvoke({
+    mail_forget: undefined,
     mail_forget_logos: undefined,
     summarize_cancel: ({ runId }: { readonly runId: string }) => {
       cancelled.push(runId);
@@ -172,6 +175,25 @@ describe('askAboutMail', () => {
     await ask('What do they want?');
 
     expect(turns()).toMatchObject([{ status: 'done', answer: 'Two dates.', error: null }]);
+  });
+
+  it('forgets the chats of a mailbox you disconnect and keeps the others', async () => {
+    await ask('What do they want?');
+    answers = [held];
+    const other = askAboutMail({
+      workspaceId,
+      rowHash: 'row-2',
+      mails: [{ ...MAIL, accountId: OTHER_BOX }],
+      question: 'By when?',
+    });
+    await vi.waitFor(() => expect(answers).toHaveLength(0));
+
+    await useAppStore.getState().disconnectMailAccount({ accountId: MAIL.accountId });
+    release(said('By Friday.'));
+
+    expect(await other).toMatchObject({ status: 'done', answer: 'By Friday.' });
+    expect(turns()).toEqual([]);
+    expect(turns('row-2')).toHaveLength(1);
   });
 
   it('forgets every chat when the mail data is erased', async () => {

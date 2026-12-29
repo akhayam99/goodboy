@@ -41,9 +41,13 @@ vi.mock('../features/providers/routing', async () =>
 vi.mock('../features/budget/budget', async () =>
   (await import('./storyHarness')).budgetModuleMock(),
 );
-vi.mock('../features/worktree/worktree', async () =>
-  (await import('./storyHarness')).worktreeModuleMock(),
-);
+vi.mock('../features/worktree/worktree', async () => ({
+  ...(await import('./storyHarness')).worktreeModuleMock(),
+  worktreeStatus: async ({ worktreePath }: DiskParams) => ({
+    branch: diskBranches.get(worktreePath) ?? null,
+    workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0 },
+  }),
+}));
 vi.mock('../shared/lib/repo', async () => (await import('./storyHarness')).repoModuleMock());
 vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).plansModuleMock());
 
@@ -77,8 +81,13 @@ const payments = projectNamed('payments-api');
 const portal = projectNamed('acme-portal');
 const otherRelay = projectNamed('notify-relay', elsewhere.id);
 
+type DiskParams = {
+  readonly worktreePath: string;
+};
+
 let useAppStore: StoryStore;
 let branchNames: ReadonlyArray<string> = [];
+const diskBranches = new Map<string, string>();
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -138,18 +147,16 @@ beforeEach(async () => {
   });
   storySpies.scratchDirPrepare.mockResolvedValue('/tmp/goodboy-root/scratch/harborline');
   branchNames = [];
+  diskBranches.clear();
   storySpies.createWorktree.mockReset();
   storySpies.createWorktree.mockImplementation(async (args: unknown) => {
     const repoPath = Reflect.get(Object(args), 'repoPath');
-    const branchName = Reflect.get(Object(args), 'branchName');
-    return {
-      worktreePath: `${String(repoPath)}/.goodboy/worktrees/${
-        typeof branchName === 'string' ? branchName.replaceAll('/', '-') : 'export'
-      }`,
-      branchName: typeof branchName === 'string' ? branchName : 'goodboy/export',
-      slug: 'export',
-      reused: false,
-    };
+    const named: unknown = Reflect.get(Object(args), 'branchName');
+    const branchName = typeof named === 'string' ? named : 'goodboy/export';
+    const folder = typeof named === 'string' ? named.replaceAll('/', '-') : 'export';
+    const worktreePath = `${String(repoPath)}/.goodboy/worktrees/${folder}`;
+    diskBranches.set(worktreePath, branchName);
+    return { worktreePath, branchName, slug: 'export', reused: false };
   });
 });
 
