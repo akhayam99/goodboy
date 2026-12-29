@@ -13,8 +13,10 @@ use crate::live_child::{
     drain_tail_active, register, run_to_exit, spawn_tagged_with, Activity, LiveChild,
     LiveChildRegistry, SpawnTaggedParams, Spawned, MAX_STDERR_BYTES,
 };
+use crate::path_env::TooLong;
 use crate::proc::spawn::{spawn_command, StdinMode};
 use crate::providers::cli_args::{turn_args, turn_stdin};
+use crate::providers::handover::{hand_over, HandOverParams, Handover};
 use crate::providers::once_allows::UsedFolder;
 use crate::turn_backlog::{AttachSnapshot, TurnBacklog};
 use crate::turn_delivery::{DeliveryClaim, DeliveryRegistry, DeliveryRun};
@@ -27,7 +29,7 @@ use crate::util::limits::{format_limit, MAX_TURN_LINE_BYTES};
 #[derive(Debug, Error)]
 pub enum TurnError {
     #[error("io error: {0}")]
-    Io(#[from] std::io::Error),
+    Io(#[source] std::io::Error),
     #[error("worktree writer lease is not owned by this turn")]
     WriterLeaseNotOwned,
     #[error("turn not found: {0}")]
@@ -50,6 +52,17 @@ pub enum TurnError {
     WorkingDirMissing(String),
     #[error("{0}")]
     ShellMissing(&'static str),
+    #[error("This is more text than Windows lets this agent take: {} characters, and {} fit. Make it shorter, or use another provider.", .0.length, .0.longest)]
+    TextTooLong(TooLong),
+}
+
+impl From<std::io::Error> for TurnError {
+    fn from(error: std::io::Error) -> Self {
+        match TooLong::behind(&error) {
+            Some(found) => TurnError::TextTooLong(found),
+            None => TurnError::Io(error),
+        }
+    }
 }
 
 crate::util::impl_error_serialize!(TurnError);
@@ -69,6 +82,7 @@ impl TurnError {
             TurnError::Stopped => "stopped",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
             TurnError::ShellMissing(_) => "shell_missing",
+            TurnError::TextTooLong(_) => "text_too_long",
         }
     }
 }
@@ -640,9 +654,16 @@ fn spawn_one<E: TurnEmitter>(
         Some(args.working_dir),
     );
     cli_args.extend(trust);
-    for a in &cli_args {
-        command.arg(a);
-    }
+    let Handover {
+        args: cli_args,
+        prompt,
+        text_file,
+    } = hand_over(HandOverParams {
+        binary: args.binary,
+        args: cli_args,
+        prompt,
+    })?;
+    command.args(&cli_args);
 
     let event_app = app.clone();
     let event_holder = args
@@ -774,6 +795,7 @@ fn spawn_one<E: TurnEmitter>(
         }
         crate::live_work::end_run(&run_id_owned);
         drop(used_folder);
+        drop(text_file);
         drop(lease_guards);
         drop(turn_process);
     });

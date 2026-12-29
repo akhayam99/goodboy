@@ -8,6 +8,7 @@ use crate::proc::program::program;
 
 mod install_dirs;
 mod launch;
+mod line_length;
 mod npm_launcher;
 mod program_search;
 
@@ -16,6 +17,8 @@ mod launch_tests;
 
 #[cfg(all(test, windows))]
 mod windows_tests;
+
+pub(crate) use line_length::TooLong;
 
 struct Slot<T: 'static> {
     value: Option<&'static T>,
@@ -144,6 +147,17 @@ pub(crate) fn refuse_risky_batch_call(command: &Command) -> std::io::Result<()> 
     Err(std::io::Error::new(
         std::io::ErrorKind::InvalidInput,
         format!("a batch file cannot take the argument {arg:?}; pass it over stdin"),
+    ))
+}
+
+#[cfg(windows)]
+pub(crate) fn refuse_too_long_a_line(command: &Command) -> std::io::Result<()> {
+    let Some(found) = line_length::too_long(command) else {
+        return Ok(());
+    };
+    Err(std::io::Error::new(
+        std::io::ErrorKind::ArgumentListTooLong,
+        found,
     ))
 }
 

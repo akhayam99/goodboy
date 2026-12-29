@@ -10,6 +10,7 @@ use crate::proc::ledger::{self, LedgerContext, LedgerOwner};
 use crate::proc::reap::StoppedProcess;
 use crate::proc::spawn::{spawn_command, take_pipes, StdinMode};
 use crate::proc::tree::{Started, Tree};
+use crate::providers::handover::{hand_over, HandOverParams};
 use crate::util::lock_or_recover;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -234,6 +235,11 @@ pub fn run_side_job(
 ) -> std::io::Result<SideJobOutput> {
     crate::providers::cli_probe::ensure_config_withheld(binary, cli_args, working_dir)
         .map_err(std::io::Error::other)?;
+    let handed = hand_over(HandOverParams {
+        binary,
+        args: cli_args.to_vec(),
+        prompt,
+    })?;
     let mut command = crate::path_env::command(binary);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
     if crate::aux_spawn::is_copilot_binary(binary) {
@@ -247,7 +253,7 @@ pub fn run_side_job(
             .filter(|dir| !dir.is_empty())
             .unwrap_or(std::path::MAIN_SEPARATOR_STR),
     );
-    command.args(cli_args);
+    command.args(&handed.args);
     command.envs(env.iter().map(|(name, value)| (name, value)));
     let Spawned {
         live,
@@ -257,7 +263,7 @@ pub fn run_side_job(
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
-        prompt,
+        prompt: handed.prompt,
         is_stdin_kept: false,
         session_id: None,
         mount_path: None,

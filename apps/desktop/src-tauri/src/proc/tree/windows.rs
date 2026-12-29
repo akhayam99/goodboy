@@ -56,6 +56,7 @@ pub(super) fn start_in(
     hold: impl FnOnce(&ProcessHandle) -> io::Result<Job>,
 ) -> io::Result<(Child, Tree)> {
     crate::path_env::refuse_risky_batch_call(command)?;
+    crate::path_env::refuse_too_long_a_line(command)?;
     command.creation_flags(CREATE_NO_WINDOW | CREATE_SUSPENDED);
     let mut child = command.spawn()?;
     let leader = child.id();
