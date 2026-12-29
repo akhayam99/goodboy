@@ -80,6 +80,28 @@ pub fn reveal_main(app: &AppHandle) {
     }
 }
 
+#[cfg(windows)]
+pub fn reveal_front(app: &AppHandle) -> bool {
+    let mut windows: Vec<Window> = app
+        .windows()
+        .into_values()
+        .filter(|window| crate::app_quit::is_app_window(window.label()))
+        .collect();
+    windows.sort_by_key(|window| window.label().to_string());
+    let Some(window) = windows.first() else {
+        return false;
+    };
+    let shown = window
+        .unminimize()
+        .and_then(|()| window.show())
+        .and_then(|()| window.set_focus());
+    if let Err(error) = shown {
+        log::warn!("[window] reveal_front_failed error={error}");
+        return false;
+    }
+    true
+}
+
 #[tauri::command]
 pub fn window_close_claim(window: Window, claims: State<'_, CloseClaims>) {
     claims.claim(window.label());

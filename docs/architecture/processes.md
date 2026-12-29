@@ -88,11 +88,20 @@ On Windows it asks for no console window, so none flashes.
 
 `portable-pty` can't start a program suspended, so `proc/console.rs` takes the
 program into its job right after the start and then brings in the children it
-already had. A grandchild whose parent ended before that is the one gap left.
+already had. A process id is given out again at once, so a child counts only when
+it was born before the list was read, and its handle is held while we look. A
+grandchild whose parent ended before that is the one gap left.
+
+A tab that closes spares the programs with a window. When the open windows or the
+programs can't be listed, only the shell ends: unknown is never "no window".
+A console window opened with `start` belongs to the terminal app Windows shows it
+in, so it may count as hidden and end with the tab. Accepted.
 
 The output of a console never ends while the console is open, and closing it
 can wait for its output to be read. So one thread always reads, the console is
-closed on another, and 5 seconds later whatever still holds it is ended. A
+closed on another. When nothing more comes for 5 seconds and the console is still
+open, a script or a sign in has its tree ended. A terminal tab ends nothing: its
+output stops there. An output that waits for a slow reader still moves. A
 program attached to the console closes with it, a window of its own or not:
 that is Windows, not Goodboy. A script answers the question about the cursor
 (`ESC[6n`) itself because no view reads it; the terminal and the sign in leave
@@ -214,8 +223,9 @@ A side job is stopped after 10 minutes with no output and no CPU used by any
 process in its tree (`SIDE_JOB_IDLE`, checked every 15 seconds). Output alone
 is not enough: the Claude CLI prints its whole answer at the end, so a long
 healthy call is silent. A stopped job returns `isTimedOut: true` (`exitCode` stays
-null) and `runAuxOneShot` throws a `ProviderRunError`. Its cause is a timeout,
-or no network when the last thing the CLI said was that it lost it.
+null, on Windows it is 1, the code we end a job with) and `runAuxOneShot` throws
+a `ProviderRunError`. Its cause is a timeout, or no network when the last thing
+the CLI said was that it lost it.
 
 Turns have no cap. `turn_quiet` answers, per live run, the smaller of the
 output silence (`LiveChild.activity`) and the CPU stillness of its tree, from

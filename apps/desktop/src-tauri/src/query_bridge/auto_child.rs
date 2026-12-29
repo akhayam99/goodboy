@@ -559,6 +559,7 @@ mod tests {
         let mut grandchild = None;
         while grandchild.is_none() && std::time::Instant::now() < deadline {
             grandchild = crate::proc::toolhelp::processes()
+                .expect("the list of processes")
                 .into_iter()
                 .find(|listed| listed.parent == shell)
                 .map(|listed| listed.pid);

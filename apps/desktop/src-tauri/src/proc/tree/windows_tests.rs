@@ -3,8 +3,8 @@ use std::process::{Command, Stdio};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use super::system::start_in;
-use super::{adopt, start, AdoptParams, Road, StartParams};
+use super::system::{kinship_of, start_in, Births, Kinship};
+use super::{adopt, start, AdoptParams, Ended, Road, StartParams};
 use crate::proc::play::{self, ReadyFile};
 use crate::proc::process_handle::{ProcessHandle, Reach};
 use crate::util::test_time::at_most;
@@ -69,6 +69,43 @@ fn a_program_that_ran_before_its_job_brings_its_children_in() {
 
     assert!(play::is_gone(child));
     let _ = leader.wait();
+}
+
+#[test]
+fn only_a_program_born_after_its_parent_and_before_the_look_is_a_child() {
+    let kinship = |child| {
+        kinship_of(&Births {
+            parent: 100,
+            child,
+            before_the_look: 200,
+        })
+    };
+
+    assert_eq!(kinship(99), Kinship::Stranger);
+    assert_eq!(kinship(100), Kinship::Child);
+    assert_eq!(kinship(199), Kinship::Child);
+    assert_eq!(kinship(200), Kinship::TooYoungToTell);
+    assert_eq!(kinship(900), Kinship::TooYoungToTell);
+}
+
+#[test]
+fn what_a_shell_left_open_is_not_ended_to_free_its_console() {
+    for (road, is_ended) in [(Road::Shell, false), (Road::Tool, true)] {
+        let ready = ReadyFile::new();
+        let mut run = start(StartParams {
+            command: &mut player("loose:ready,wait=90000 exit:0", &ready),
+            road,
+        })
+        .expect("start");
+        let left = ProcessHandle::open(ready.wait(), Reach::Control).expect("what it left");
+        let ended = Ended::told_by(&run.wait().expect("the leader ends"));
+        run.tree().sweep(&ended, None);
+
+        assert_eq!(run.tree().end_what_holds_its_console(), is_ended);
+
+        assert_eq!(left.has_ended_within(LONG_ENOUGH_TO_BE_ENDED), is_ended);
+        let _ = left.end();
+    }
 }
 
 #[test]

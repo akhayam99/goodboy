@@ -2,88 +2,64 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { mergeWindowsUpdate } from './release-latest-json.mjs';
 
-const DARWIN = {
-  signature: 'darwin-signature',
-  url: 'https://api.github.com/repos/acme/ledger-core/releases/assets/1',
-};
+const signatureOf = (text) =>
+  Buffer.from(`untrusted comment: signature\n${text}\n`).toString('base64');
 
-const manifestOf = ({ platforms }) => ({
+const DOWNLOADS = 'https://github.com/acme/ledger-core/releases/download/v0.53.0';
+const MAC = { signature: signatureOf('mac'), url: `${DOWNLOADS}/ledger-core.app.tar.gz` };
+const WINDOWS = { signature: signatureOf('windows'), url: `${DOWNLOADS}/ledger-core-setup.exe` };
+const WINDOWS_KEYS = ['windows-x86_64', 'windows-x86_64-nsis'];
+
+const manifestOf = ({ platforms = { 'darwin-universal': MAC, 'darwin-aarch64': MAC } } = {}) => ({
   version: '0.53.0',
   notes: 'Harborline notes',
   pub_date: '2026-12-07T07:50:05.110Z',
   platforms,
 });
 
-const WINDOWS_URL = 'https://api.github.com/repos/acme/ledger-core/releases/assets/2';
+const merge = ({ manifest = manifestOf(), ...changed } = {}) =>
+  mergeWindowsUpdate({ manifest, ...WINDOWS, version: '0.53.0', ...changed });
 
 describe('mergeWindowsUpdate', () => {
-  it('adds both windows keys and keeps every darwin entry and the notes', () => {
-    const manifest = manifestOf({
-      platforms: { 'darwin-universal': DARWIN, 'darwin-aarch64': DARWIN },
+  it('adds both windows keys and changes nothing else', () => {
+    const manifest = manifestOf();
+    const before = structuredClone(manifest);
+    const merged = merge({ manifest, signature: `${WINDOWS.signature}\n` });
+    const { platforms, ...rest } = merged;
+    const { platforms: platformsBefore, ...restBefore } = before;
+    assert.deepEqual(rest, restBefore);
+    assert.deepEqual(platforms, {
+      ...platformsBefore,
+      ...Object.fromEntries(WINDOWS_KEYS.map((key) => [key, WINDOWS])),
     });
-    const merged = mergeWindowsUpdate({
-      manifest,
-      signature: 'windows-signature\n',
-      url: WINDOWS_URL,
-      version: '0.53.0',
-    });
-    assert.deepEqual(merged.platforms['darwin-universal'], DARWIN);
-    assert.deepEqual(merged.platforms['darwin-aarch64'], DARWIN);
-    assert.deepEqual(merged.platforms['windows-x86_64'], {
-      signature: 'windows-signature',
-      url: WINDOWS_URL,
-    });
-    assert.deepEqual(merged.platforms['windows-x86_64-nsis'], merged.platforms['windows-x86_64']);
-    assert.equal(merged.notes, manifest.notes);
-    assert.equal(merged.pub_date, manifest.pub_date);
-    assert.equal(Object.keys(manifest.platforms).length, 2);
+    assert.deepEqual(manifest, before);
   });
 
-  it('replaces an older windows entry on a rerun', () => {
-    const manifest = manifestOf({
-      platforms: {
-        'darwin-universal': DARWIN,
-        'windows-x86_64': { signature: 'old', url: WINDOWS_URL },
-      },
-    });
-    const merged = mergeWindowsUpdate({ manifest, signature: 'new', url: WINDOWS_URL });
-    assert.equal(merged.platforms['windows-x86_64'].signature, 'new');
+  it('takes the place of its own entry on a second run', () => {
+    const first = merge({ signature: signatureOf('older') });
+    assert.deepEqual(merge({ manifest: first }), merge());
   });
 
-  it('refuses a manifest that lost its darwin entries', () => {
-    assert.throws(
-      () =>
-        mergeWindowsUpdate({
-          manifest: manifestOf({ platforms: {} }),
-          signature: 'sig',
-          url: WINDOWS_URL,
-        }),
-      /manifest_without_darwin/,
-    );
+  it('refuses a list that lost its mac entries, or names no platforms', () => {
+    const only = manifestOf({ platforms: { 'windows-x86_64': WINDOWS } });
+    assert.throws(() => merge({ manifest: manifestOf({ platforms: {} }) }), /lost its Mac/);
+    assert.throws(() => merge({ manifest: only }), /lost its Mac/);
+    assert.throws(() => merge({ manifest: { version: '0.53.0' } }), /no platforms/);
+    assert.throws(() => merge({ manifest: null }), /no platforms/);
   });
 
-  it('refuses a manifest of another version', () => {
-    assert.throws(
-      () =>
-        mergeWindowsUpdate({
-          manifest: manifestOf({ platforms: { 'darwin-universal': DARWIN } }),
-          signature: 'sig',
-          url: WINDOWS_URL,
-          version: '0.52.0',
-        }),
-      /manifest_version_mismatch/,
-    );
+  it('refuses a list of another version', () => {
+    assert.throws(() => merge({ version: '0.52.0' }), /for 0\.53\.0, not for 0\.52\.0/);
   });
 
-  it('refuses an empty signature and a plain http url', () => {
-    const manifest = manifestOf({ platforms: { 'darwin-universal': DARWIN } });
-    assert.throws(
-      () => mergeWindowsUpdate({ manifest, signature: ' \n', url: WINDOWS_URL }),
-      /empty_signature/,
-    );
-    assert.throws(
-      () => mergeWindowsUpdate({ manifest, signature: 'sig', url: 'http://northwind.test/a.exe' }),
-      /url_not_https/,
-    );
+  it('refuses an entry that is not whole, because one breaks the check for everyone', () => {
+    const notWhole = /windows-x86_64 is not whole/;
+    assert.throws(() => merge({ signature: ' \n' }), notWhole);
+    assert.throws(() => merge({ signature: 'not a signature' }), notWhole);
+    assert.throws(() => merge({ signature: 'bGVkZ2VyLWNvcmU=' }), notWhole);
+    assert.throws(() => merge({ url: 'http://northwind.test/a.exe' }), notWhole);
+    assert.throws(() => merge({ url: 'https://' }), notWhole);
+    const broken = manifestOf({ platforms: { 'darwin-universal': { ...MAC, url: '' } } });
+    assert.throws(() => merge({ manifest: broken }), /darwin-universal is not whole/);
   });
 });

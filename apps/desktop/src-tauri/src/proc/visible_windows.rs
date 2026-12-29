@@ -20,7 +20,7 @@ unsafe extern "system" fn note_owner(window: HWND, found: LPARAM) -> i32 {
     KEEP_GOING
 }
 
-pub(crate) fn owners() -> HashSet<u32> {
+pub(crate) fn owners() -> Option<HashSet<u32>> {
     let mut found: HashSet<u32> = HashSet::new();
     let is_read = unsafe { EnumWindows(Some(note_owner), &raw mut found as LPARAM) } != 0;
     if !is_read {
@@ -28,6 +28,7 @@ pub(crate) fn owners() -> HashSet<u32> {
             "[proc] open_windows_not_listed reason={}",
             std::io::Error::last_os_error()
         );
+        return None;
     }
-    found
+    Some(found)
 }

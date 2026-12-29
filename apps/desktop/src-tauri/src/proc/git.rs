@@ -353,6 +353,7 @@ impl Git {
             command
                 .env("GIT_ASKPASS", "")
                 .env("SSH_ASKPASS", "")
+                .env("GCM_INTERACTIVE", "0")
                 .env("GIT_SSH_COMMAND", BATCH_SSH_COMMAND);
         }
         for (key, value) in &self.envs {
@@ -429,7 +430,7 @@ impl Git {
 }
 
 pub(crate) const GIT_MISSING_ON_WINDOWS: &str =
-    "Git was not found. Install Git for Windows from git-scm.com, then restart Goodboy.";
+    "Git was not found. Install Git for Windows from git-scm.com, then try again.";
 
 fn explain_missing_git(error: GitError) -> GitError {
     if !cfg!(windows) {
@@ -852,6 +853,7 @@ mod tests {
 
         assert_eq!(recorded_env(&fake, "GIT_ASKPASS"), "");
         assert_eq!(recorded_env(&fake, "SSH_ASKPASS"), "");
+        assert_eq!(recorded_env(&fake, "GCM_INTERACTIVE"), "0");
         assert_eq!(
             recorded_env(&fake, "GIT_SSH_COMMAND"),
             "ssh -oBatchMode=yes"

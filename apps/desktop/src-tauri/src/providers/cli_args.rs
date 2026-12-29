@@ -1819,7 +1819,11 @@ mod tests {
             claude_mcp_config: None,
             ..spawn_args("bypassPermissions", None, &allowed, &[], &[])
         };
-        let argv = turn_args("claude", &args);
+        let elsewhere = ClaudeHost {
+            is_windows: false,
+            version: None,
+        };
+        let argv = build_turn_args("claude", &args, true, &elsewhere);
         assert!(!argv.contains(&"--tools".to_string()));
         assert_eq!(
             value_after(&argv, "--permission-mode").as_deref(),
@@ -1833,6 +1837,7 @@ mod tests {
             value_after(&argv, "--disallowedTools").as_deref(),
             Some("mcp__*")
         );
+        assert_eq!(windows_denies(&args), ["mcp__*", "PowerShell"]);
     }
 
     #[test]

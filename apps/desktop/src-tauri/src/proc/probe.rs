@@ -3,7 +3,7 @@ use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use crate::proc::tree::{self, Road, StartParams, Started};
+use crate::proc::tree::{self, Ended, Road, StartParams, Started};
 
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 const DRAIN_GRACE: Duration = Duration::from_millis(300);
@@ -114,7 +114,7 @@ pub(crate) fn wait_or_kill(mut child: Started, deadline: Instant) -> ProbeOutput
     let (code, timed_out) = loop {
         match child.try_wait() {
             Ok(Some(status)) => {
-                child.tree().sweep(&child.wait_until_ended(), None);
+                child.tree().sweep(&Ended::told_by(&status), None);
                 break (status.code(), false);
             }
             Ok(None) => {

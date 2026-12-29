@@ -1,6 +1,10 @@
+use std::io::Cursor;
+use std::sync::mpsc::sync_channel;
+use std::sync::Arc;
+use std::thread;
 use std::time::Duration;
 
-use super::CursorQuestions;
+use super::{CursorQuestions, Drain, Heard, Pump};
 use crate::proc::play;
 use crate::proc::process_handle::{ProcessHandle, Reach};
 use crate::proc::pty::contract_tests::Tab;
@@ -38,6 +42,33 @@ fn a_question_about_the_cursor_is_found_across_two_reads() {
     assert_eq!(count(b"\x1b\x1b[6n"), 1);
     assert_eq!(count(b"\x1b[5n\x1b[6"), 0);
     assert_eq!(count(b"m"), 0);
+}
+
+#[test]
+fn an_output_that_waits_for_a_slow_reader_is_not_an_open_console() {
+    let still_for = Duration::from_millis(50);
+    let (heard, listener) = sync_channel(0);
+    let drain = Arc::new(Drain::default());
+    let pump = Pump {
+        output: Box::new(Cursor::new(b"the last line".to_vec())),
+        heard,
+        drain: Arc::clone(&drain),
+        answers: None,
+    };
+    thread::spawn(move || pump.run());
+    let waited = thread::spawn(move || drain.is_over_once_still_for(still_for));
+    thread::sleep(still_for * 8);
+
+    assert!(matches!(listener.recv(), Ok(Heard::Bytes(bytes)) if bytes == b"the last line"));
+    assert!(matches!(listener.recv(), Ok(Heard::Over)));
+    assert!(waited.join().expect("the wait"));
+}
+
+#[test]
+fn an_output_that_never_moves_is_an_open_console() {
+    let drain = Drain::default();
+
+    assert!(!drain.is_over_once_still_for(Duration::from_millis(50)));
 }
 
 #[test]

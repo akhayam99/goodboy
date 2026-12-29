@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { checkMock, relaunchMock, invokeMock } = vi.hoisted(() => ({
+const { checkMock, relaunchMock, invokeMock, platformMock } = vi.hoisted(() => ({
+  platformMock: vi.fn(() => 'darwin'),
   checkMock: vi.fn(),
   relaunchMock: vi.fn(async () => undefined),
   invokeMock: vi.fn(async (_command: string, _args?: unknown): Promise<unknown> => null),
@@ -10,6 +11,7 @@ const { checkMock, relaunchMock, invokeMock } = vi.hoisted(() => ({
 vi.mock('@tauri-apps/plugin-updater', () => ({ check: checkMock }));
 vi.mock('@tauri-apps/plugin-process', () => ({ relaunch: relaunchMock }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: invokeMock }));
+vi.mock('../../../shared/platform', () => ({ currentPlatform: platformMock }));
 
 import { createUpdaterSlice } from './index';
 import { updaterInitialState, type UpdaterState } from './state';
@@ -368,6 +370,102 @@ describe('updater slice', () => {
     const { slice } = harness();
     await expect(slice.relaunchApp()).rejects.toThrow('relaunch refused');
     expect(invokeMock).toHaveBeenCalledWith('restart_abort');
+  });
+
+  describe('on Windows, where the app ends inside the install', () => {
+    const stepsOf = ({ install }: { readonly install: () => Promise<void> }) => {
+      const steps: string[] = [];
+      const step = (name: string) => async (): Promise<null> => {
+        steps.push(name);
+        return null;
+      };
+      platformMock.mockReturnValue('win32');
+      invokeMock.mockImplementation(async (command: string) => {
+        if (command.startsWith('restart_')) {
+          steps.push(command);
+        }
+        return null;
+      });
+      relaunchMock.mockImplementation(async () => {
+        steps.push('relaunch');
+      });
+      checkMock.mockResolvedValue({
+        version: '0.2.0',
+        body: '',
+        download: step('download'),
+        install: async () => {
+          steps.push('install');
+          await install();
+        },
+        downloadAndInstall: step('downloadAndInstall'),
+      });
+      return steps;
+    };
+
+    afterEach(() => {
+      platformMock.mockReturnValue('darwin');
+      invokeMock.mockImplementation(async () => null);
+      relaunchMock.mockImplementation(async () => undefined);
+    });
+
+    it('downloads while the agents work and marks them for resume before it installs', async () => {
+      const steps = stepsOf({ install: async () => undefined });
+      const { slice } = harness();
+      await slice.checkForUpdates();
+      await slice.applyUpdate();
+      expect(steps).toEqual(['download', 'restart_prepare', 'install']);
+    });
+
+    it('installs what is already downloaded in the same order', async () => {
+      const steps = stepsOf({ install: async () => undefined });
+      const { slice } = harness();
+      await slice.checkForUpdates();
+      await slice.downloadUpdate();
+      await slice.applyUpdate();
+      expect(steps).toEqual(['download', 'restart_prepare', 'install']);
+    });
+
+    it('starts again when the installer is refused, so the agents come back, and says it', async () => {
+      const steps = stepsOf({ install: async () => Promise.reject(new Error('access denied')) });
+      const { slice, getState, reportError } = harness();
+      await slice.checkForUpdates();
+      await slice.applyUpdate();
+      expect(steps).toEqual(['download', 'restart_prepare', 'install', 'relaunch']);
+      expect(getState().updateFailure).toEqual({ phase: 'install', message: 'access denied' });
+      expect(reportError).toHaveBeenCalledOnce();
+      expect(reportError.mock.invocationCallOrder[0]).toBeLessThan(
+        relaunchMock.mock.invocationCallOrder[0] ?? 0,
+      );
+    });
+
+    it('touches no agent when the download fails', async () => {
+      const steps = stepsOf({ install: async () => undefined });
+      checkMock.mockResolvedValue({
+        version: '0.2.0',
+        download: vi.fn().mockRejectedValue(new Error('connection reset')),
+      });
+      const { slice, getState } = harness();
+      await slice.checkForUpdates();
+      await slice.applyUpdate();
+      expect(steps).toEqual([]);
+      expect(getState().updaterStatus).toBe('available');
+      expect(getState().updateFailure).toEqual({ phase: 'install', message: 'connection reset' });
+    });
+
+    it('never installs when the running agents could not be marked for resume', async () => {
+      const steps = stepsOf({ install: async () => undefined });
+      invokeMock.mockImplementation(async (command: string) => {
+        if (command === 'restart_prepare') {
+          throw new Error('prepare refused');
+        }
+        return null;
+      });
+      const { slice, getState } = harness();
+      await slice.checkForUpdates();
+      await slice.applyUpdate();
+      expect(steps).toEqual(['download']);
+      expect(getState().updateFailure).toEqual({ phase: 'install', message: 'prepare refused' });
+    });
   });
 
   it('relaunches the app on request', async () => {

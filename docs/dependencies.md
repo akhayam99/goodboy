@@ -97,6 +97,12 @@ Neither is new to the dependency tree: both already resolved as transitive
 deps of `tauri`/`objc2` at the exact versions now pinned directly, so this
 added zero new crates and a two-line `Cargo.lock` diff.
 
+`webview2-com` 0.39 and `windows-core` 0.62 (Windows) are direct platform-gated
+dependencies of `goodboy-desktop` for one setting of the web view that `tauri`
+does not offer: F5, Ctrl+R and Ctrl+P stay with the page
+(`platform/browser_keys.rs`). `wry` already brings both at these versions, so this
+adds zero new crates and a two-line `Cargo.lock` diff. They move with `wry`.
+
 `nix` 0.31 (unix) is a direct platform-gated dependency of `goodboy-desktop`
 with only the `net` feature, for listing network interfaces safely
 (`platform/interface_addresses.rs`, `getifaddrs`) instead of raw `libc` pointers.
