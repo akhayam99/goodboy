@@ -11,14 +11,14 @@ afterEach(() => {
 });
 
 describe('the not-installed message for an agent preset', () => {
-  it('shows no shell pipe on Windows', () => {
+  it.each(ACP_PRESETS)('gives $name a step that works on Windows', (preset) => {
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
 
-    const text = acpProbeMessage({ result: NOT_FOUND, preset: PRESET });
+    const text = acpProbeMessage({ result: NOT_FOUND, preset });
 
     expect(text).toContain('on this PC');
-    expect(text).not.toContain('curl');
-    expect(text).not.toContain('bash');
+    expect(text).toContain(preset.windowsInstallCommand ?? "from its maker's site");
+    expect(text).not.toMatch(/curl|bash/);
   });
 
   it('keeps the Mac wording and its install command', () => {

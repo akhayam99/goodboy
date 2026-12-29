@@ -24,8 +24,27 @@ pub(crate) fn link_file(resolved: &Path, target: &Path, link: &Path) -> io::Resu
 pub(crate) fn junction(target: &Path, link: &Path) -> io::Result<()> {
     let target = super::native_path::canonical(target)
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "link target is missing"))?;
+    lead_to(&target, link)
+}
+
+pub(crate) fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
+    use std::os::windows::fs::FileTypeExt;
+    let target = std::fs::read_link(from)?;
+    if std::fs::symlink_metadata(from)?
+        .file_type()
+        .is_symlink_file()
+    {
+        return std::os::windows::fs::symlink_file(target, to);
+    }
+    if target.is_relative() {
+        return std::os::windows::fs::symlink_dir(target, to);
+    }
+    lead_to(&target, to)
+}
+
+fn lead_to(target: &Path, link: &Path) -> io::Result<()> {
     std::fs::create_dir(link)?;
-    let linked = crate::proc::folder_link::turn_into_link(link, &target);
+    let linked = crate::proc::folder_link::turn_into_link(link, target);
     if linked.is_err() {
         crate::logging::note_failure("an empty folder stays", std::fs::remove_dir(link));
     }
@@ -53,6 +72,30 @@ mod tests {
         ));
         std::fs::create_dir_all(&root).expect("scratch");
         Scratch(root)
+    }
+
+    #[test]
+    fn a_copied_junction_leads_where_the_first_one_led_even_when_that_is_gone() {
+        let root = scratch("copied");
+        let target = root.0.join("store").join("ledger-core");
+        std::fs::create_dir_all(&target).unwrap();
+        let first = root.0.join("first");
+        junction(&target, &first).expect("a junction");
+
+        let second = root.0.join("second");
+        copy_link(&first, &second).expect("a copy of it");
+        std::fs::write(target.join("index.js"), "1").unwrap();
+        assert!(second.join("index.js").is_file());
+
+        std::fs::remove_dir_all(&target).unwrap();
+        let third = root.0.join("third");
+        copy_link(&second, &third).expect("a copy with no target");
+        std::fs::create_dir_all(&target).unwrap();
+        std::fs::write(target.join("index.js"), "2").unwrap();
+        assert_eq!(
+            std::fs::read_to_string(third.join("index.js")).unwrap(),
+            "2"
+        );
     }
 
     #[test]

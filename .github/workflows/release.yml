@@ -465,3 +465,137 @@ jobs:
               exit 1
             fi
           done
+
+  windows:
+    name: build the windows installer
+    runs-on: windows-latest
+    timeout-minutes: 80
+    continue-on-error: true
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.proven.outputs.sha256 }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      BUNDLE: apps/desktop/src-tauri/target/release/bundle/nsis
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup pnpm
+        uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v6.0.8
+
+      - name: setup node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: setup rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.98.1
+
+      - name: install
+        timeout-minutes: 10
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: build workspace deps
+        timeout-minutes: 5
+        run: pnpm turbo run build --filter=@goodboy/desktop^...
+
+      - name: build the installer
+        timeout-minutes: 45
+        env:
+          GOODBOY_BUILD_SHA: ${{ github.sha }}
+        run: pnpm --filter @goodboy/desktop exec tauri build --bundles nsis --no-sign -- --locked
+
+      - name: check there is one installer
+        run: |
+          set -euo pipefail
+          count=$(find "$BUNDLE" -type f -name '*-setup.exe' | wc -l | tr -d ' ')
+          if [ "$count" != "1" ]; then
+            echo "expected exactly one installer, found $count"
+            exit 1
+          fi
+
+      - name: install it, start it, remove it
+        timeout-minutes: 10
+        run: node scripts/windows-app.mjs --installer "$BUNDLE" --pictures windows-pictures
+
+      - name: upload the installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goodboy-windows-installer
+          path: apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
+      - name: name the installer that was proven
+        id: proven
+        run: |
+          set -euo pipefail
+          digest="$(sha256sum "$BUNDLE"/*-setup.exe | cut -d' ' -f1)"
+          echo "$digest"
+          echo "sha256=$digest" >> "$GITHUB_OUTPUT"
+
+  windows-attach:
+    name: attach the windows installer to the draft
+    needs: [attach, windows]
+    if: ${{ needs.windows.outputs.sha256 != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: setup node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: download the installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: goodboy-windows-installer
+          path: ${{ runner.temp }}/windows
+
+      - name: check the digest
+        env:
+          DIGEST: ${{ needs.windows.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          actual="$(sha256sum "$RUNNER_TEMP"/windows/*-setup.exe | cut -d' ' -f1)"
+          if [ -z "$DIGEST" ] || [ "$actual" != "$DIGEST" ]; then
+            echo "the installer is not the one the windows job proved" >&2
+            exit 1
+          fi
+
+      - name: fetch the tauri cli of the lock file
+        run: node scripts/fetch-tauri-cli.mjs "$RUNNER_TEMP/tauri-cli"
+
+      - name: sign the update
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version apps/desktop/src-tauri/tauri.conf.json)"
+          node "$RUNNER_TEMP/tauri-cli/node_modules/@tauri-apps/cli/tauri.js" signer sign --app-version "$version" "$RUNNER_TEMP"/windows/*-setup.exe
+
+      - name: add the installer and its update entry to the draft
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release-windows.mjs "$RUNNER_TEMP/windows"

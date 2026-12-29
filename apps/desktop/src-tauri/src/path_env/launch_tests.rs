@@ -260,7 +260,7 @@ fn batch_files_refuse_line_breaks_and_percent_signs() {
 }
 
 #[test]
-fn windows_install_dirs_cover_npm_git_volta_and_scoop() {
+fn windows_install_dirs_cover_the_managers_git_and_every_agent() {
     let vars = [
         ("APPDATA", "C:\\Users\\acme\\AppData\\Roaming"),
         ("LOCALAPPDATA", "C:\\Users\\acme\\AppData\\Local"),
@@ -290,9 +290,62 @@ fn windows_install_dirs_cover_npm_git_volta_and_scoop() {
         local.join("Volta").join("bin"),
         program_files.join("Volta"),
         home.join("scoop").join("shims"),
+        local
+            .join("Programs")
+            .join("OpenAI")
+            .join("Codex")
+            .join("bin"),
+        local.join("cursor-agent"),
+        local.join("agy").join("bin"),
+        local.join("GitHubCopilotCLI"),
+        local.join("Kiro-Cli"),
+        local.join("Microsoft").join("WinGet").join("Links"),
+        home.join(".grok").join("bin"),
+        home.join(".kimi-code").join("bin"),
+        home.join("bin"),
     ];
     for dir in expected {
         assert!(dirs.contains(&dir), "missing {}", dir.display());
     }
     assert_eq!(dirs[0], PathBuf::from("D:\\npm-prefix"));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_tool_from_npm_is_told_by_where_its_link_ends() {
+    let root = std::env::temp_dir().join(format!("goodboy-from-npm-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let package = root.join("lib/node_modules/@openai/codex/bin");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::create_dir_all(root.join("bin")).unwrap();
+    std::fs::write(package.join("codex.js"), "").unwrap();
+    std::fs::write(root.join("bin/claude"), "").unwrap();
+    std::os::unix::fs::symlink(package.join("codex.js"), root.join("bin/codex")).unwrap();
+
+    assert!(super::is_from_npm(&root.join("bin/codex")));
+    assert!(!super::is_from_npm(&root.join("bin/claude")));
+    assert!(!super::is_from_npm(&root.join("bin/gone")));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_tool_from_npm_is_told_by_what_its_windows_launcher_starts() {
+    let root = std::env::temp_dir().join(format!("goodboy-npm-cmd-{}", crate::util::uuid_v4()));
+    let package = root
+        .join("node_modules")
+        .join("@openai")
+        .join("codex")
+        .join("bin");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(package.join("codex.js"), "").unwrap();
+    std::fs::write(
+        root.join("codex.cmd"),
+        "@\"%~dp0\\node.exe\" \"%~dp0\\node_modules\\@openai\\codex\\bin\\codex.js\" %*\r\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("junie.cmd"), "@echo off\r\n").unwrap();
+
+    assert!(super::is_from_npm(&root.join("codex.cmd")));
+    assert!(!super::is_from_npm(&root.join("junie.cmd")));
+    std::fs::remove_dir_all(root).unwrap();
 }

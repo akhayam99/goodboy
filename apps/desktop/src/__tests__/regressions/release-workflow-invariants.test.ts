@@ -9,6 +9,8 @@ const RELEASE_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'release.yml');
 const HOMEBREW_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'homebrew.yml');
 const RELEASE_CACHE_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'release-cache.yml');
 const DRAFT_SCRIPT = join(REPO_ROOT, 'scripts', 'release-draft.mjs');
+const WINDOWS_SCRIPT = join(REPO_ROOT, 'scripts', 'release-windows.mjs');
+const GITHUB_SCRIPT = join(REPO_ROOT, 'scripts', 'lib', 'githubRelease.mjs');
 const TAURI_CONFIG = join(DESKTOP_SRC, '..', 'src-tauri', 'tauri.conf.json');
 
 const SIGNING_SECRETS = [
@@ -151,13 +153,22 @@ describe('release workflow guardrails', () => {
   const sign = jobBlock(blocks, 'sign');
   const linux = jobBlock(blocks, 'linux');
   const attach = jobBlock(blocks, 'attach');
+  const windows = jobBlock(blocks, 'windows');
+  const windowsAttach = jobBlock(blocks, 'windows-attach');
   const workflow = stripComments(content);
 
   const effectiveContents = (block: string): string =>
     contentsPermission(block) ?? contentsPermission(header) ?? 'write';
 
-  it('has exactly the build, sign, linux and attach jobs', () => {
-    expect([...blocks.keys()].sort()).toEqual(['attach', 'build', 'linux', 'sign']);
+  it('has exactly the build, sign, linux, attach and two windows jobs', () => {
+    expect([...blocks.keys()].sort()).toEqual([
+      'attach',
+      'build',
+      'linux',
+      'sign',
+      'windows',
+      'windows-attach',
+    ]);
   });
 
   it('builds with no secret, no token and no write scope', () => {
@@ -283,24 +294,34 @@ describe('release workflow guardrails', () => {
     const script = readFileSync(DRAFT_SCRIPT, 'utf8');
     expect(countMatches(script, /\bdraft:\s*true\b/), 'the script creates a draft').toBe(1);
     expect(/\bdraft:(?!\s*true\b)/.test(script), 'and never anything else').toBe(false);
-    expect(/PATCH|'(edit|create|delete)'|make_latest/.test(script)).toBe(false);
+    for (const path of [DRAFT_SCRIPT, WINDOWS_SCRIPT, GITHUB_SCRIPT]) {
+      const text = readFileSync(path, 'utf8');
+      expect(/PATCH|'(edit|create|delete)'|make_latest/.test(text), path).toBe(false);
+    }
+    for (const path of [WINDOWS_SCRIPT, GITHUB_SCRIPT]) {
+      expect(readFileSync(path, 'utf8'), 'only sign creates').not.toMatch(/\bdraft:/);
+    }
     expect(/--draft(=|\s+)false/.test(workflow), 'no gh call may un-draft a release').toBe(false);
     expect(/gh release (edit|create|delete)/.test(workflow), 'no gh call may publish').toBe(false);
     expect(/--latest/.test(workflow), 'no gh call may mark a release latest').toBe(false);
   });
 
-  it('lets only the sign job create the release and write latest.json and signatures', () => {
+  it('lets only sign create the release, and only windows-attach add to latest.json', () => {
     expect(countMatches(workflow, /scripts\/release-draft\.mjs/)).toBe(1);
     expect(/scripts\/release-draft\.mjs/.test(sign)).toBe(true);
     for (const [name, block] of [
       ['build', build],
       ['linux', linux],
       ['attach', attach],
+      ['windows', windows],
     ] as const) {
       expect(/TAURI_SIGNING/.test(block), `${name} must not hold updater signing keys`).toBe(false);
       expect(/APPLE_/.test(block), `${name} must not hold apple signing secrets`).toBe(false);
     }
     expect(/latest\.json/.test(linux), 'linux must not touch latest.json').toBe(false);
+    expect(countMatches(workflow, /scripts\/release-windows\.mjs/)).toBe(1);
+    expect(/scripts\/release-windows\.mjs/.test(windowsAttach)).toBe(true);
+    expect(/APPLE_/.test(windowsAttach), 'no apple secret near windows').toBe(false);
   });
 
   it('lets attach upload only the three linux bundles and nothing else', () => {
@@ -393,13 +414,13 @@ describe('release workflow guardrails', () => {
     expect(parseNeeds(attach)).toEqual(['linux', 'sign']);
   });
 
-  it('gives contents: write only to sign and attach, and keeps the rest read-only', () => {
+  it('gives contents: write only to the jobs that write the draft', () => {
     expect(contentsPermission(header)).toBe('read');
     const writers = [...blocks.entries()]
       .filter(([, block]) => canWrite(effectiveContents(block)))
       .map(([name]) => name)
       .sort();
-    expect(writers).toEqual(['attach', 'sign']);
+    expect(writers).toEqual(['attach', 'sign', 'windows-attach']);
     expect(contentsPermission(attach)).toBe('write');
     expect(contentsPermission(linux)).toBe('read');
     expect(/:\s*write/.test(linux), 'linux must not request any write scope').toBe(false);
@@ -420,6 +441,89 @@ describe('release workflow guardrails', () => {
     expect(
       sign.includes('node "$RUNNER_TEMP/tauri-cli/node_modules/@tauri-apps/cli/tauri.js" bundle'),
     ).toBe(true);
+  });
+});
+
+describe('the windows jobs of a release', () => {
+  const { jobs } = splitAtJobs(readFileSync(RELEASE_WORKFLOW, 'utf8'));
+  const blocks = extractJobBlocks(jobs);
+  const windows = jobBlock(blocks, 'windows');
+  const windowsAttach = jobBlock(blocks, 'windows-attach');
+
+  type IsInOrderParams = {
+    block: string;
+    names: readonly string[];
+  };
+
+  const isInOrder = ({ block, names }: IsInOrderParams): boolean => {
+    const places = names.map((name) => block.indexOf(`- name: ${name}\n`));
+    return places.every((place, index) => place > (places[index - 1] ?? -1));
+  };
+
+  it('can fail or be slow and stop nothing', () => {
+    for (const block of [windows, windowsAttach]) {
+      expect(/^ {4}continue-on-error: true$/m.test(block)).toBe(true);
+    }
+    for (const name of ['build', 'sign', 'linux', 'attach']) {
+      expect(parseNeeds(jobBlock(blocks, name)).join(' ')).not.toContain('windows');
+    }
+    expect(parseNeeds(windows)).toEqual([]);
+    for (const name of ['install', 'build the installer', 'install it, start it, remove it']) {
+      expect(stepBlock({ block: windows, name }), name).toMatch(/^ {8}timeout-minutes: \d+$/m);
+    }
+  });
+
+  it('builds with no secret, no token and no write scope', () => {
+    expect(/\bsecrets\b|github\.token|toJSON\(/.test(windows)).toBe(false);
+    expect(/^ {4}environment:/m.test(windows), 'an environment could bring secrets').toBe(false);
+    expect(contentsPermission(windows)).toBe('read');
+    expect(/:\s*write/.test(windows)).toBe(false);
+    expect(/tauri build --bundles nsis --no-sign -- --locked\s*$/m.test(windows)).toBe(true);
+    expect(/GOODBOY_BUILD_SHA:\s*\$\{\{\s*github\.sha\s*\}\}/.test(windows)).toBe(true);
+  });
+
+  it('names the digest only after the installer was started and handed over', () => {
+    const names = [
+      'build the installer',
+      'check there is one installer',
+      'install it, start it, remove it',
+      'upload the installer',
+      'name the installer that was proven',
+    ];
+    expect(isInOrder({ block: windows, names })).toBe(true);
+    expect(windows).toMatch(/^ {6}sha256:\s*\$\{\{\s*steps\.proven\.outputs\.sha256\s*\}\}\s*$/m);
+    expect(countMatches(windows, /GITHUB_OUTPUT/)).toBe(1);
+  });
+
+  it('touches the draft only when mac and linux are on it and the digest is there', () => {
+    expect(parseNeeds(windowsAttach)).toEqual(['attach', 'windows']);
+    expect(windowsAttach).toContain("if: ${{ needs.windows.outputs.sha256 != '' }}");
+    expect(/always\(\)|cancelled\(\)|failure\(\)/.test(windowsAttach)).toBe(false);
+    const check = stepBlock({ block: windowsAttach, name: 'check the digest' });
+    expect(/DIGEST:\s*\$\{\{\s*needs\.windows\.outputs\.sha256\s*\}\}/.test(check)).toBe(true);
+    expect(/\[ -z "\$DIGEST" \] \|\| \[ "\$actual" != "\$DIGEST" \]/.test(check)).toBe(true);
+    const names = [
+      'check the digest',
+      'fetch the tauri cli of the lock file',
+      'sign the update',
+      'add the installer and its update entry to the draft',
+    ];
+    expect(isInOrder({ block: windowsAttach, names })).toBe(true);
+  });
+
+  it('signs beside no other code, and gives each secret to one step', () => {
+    expect(/\b(pnpm|npm|npx|yarn|vite|turbo|cargo|rustc)\b/.test(windowsAttach)).toBe(false);
+    expect(/actions\/cache/.test(windowsAttach)).toBe(false);
+    expect(/package-manager-cache:\s*false/.test(windowsAttach)).toBe(true);
+    const holders = [...windowsAttach.matchAll(/- name: (.+)$/gm)]
+      .map((match) => match[1] ?? '')
+      .map((name) => [name, secretsIn(stepBlock({ block: windowsAttach, name }))] as const)
+      .filter(([, secrets]) => secrets.length > 0);
+    expect(holders).toEqual([
+      ['sign the update', ['TAURI_SIGNING_PRIVATE_KEY', 'TAURI_SIGNING_PRIVATE_KEY_PASSWORD']],
+      ['add the installer and its update entry to the draft', ['GITHUB_TOKEN']],
+    ]);
+    expect(secretsIn(windowsAttach.slice(0, windowsAttach.indexOf('- name:')))).toEqual([]);
   });
 });
 

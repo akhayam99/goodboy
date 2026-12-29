@@ -225,6 +225,54 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn token_spelling_probe() {
+        let door = TokenDoor::open("harborline-look").unwrap();
+        let native = door.address();
+        let name = native.trim_start_matches(r"\\.\pipe\").to_string();
+        let spellings = [
+            native.clone(),
+            format!(r"\\.\pipe/{name}"),
+            format!(r"\\./pipe/{name}"),
+            format!("//./pipe/{name}"),
+            format!("/proc/sys/DosDevices/Global/PIPE/{name}"),
+            format!("/proc/sys/Device/NamedPipe/{name}"),
+        ];
+        for spelling in spellings {
+            for (way, body) in [
+                (
+                    "read",
+                    format!("IFS= read -r seen < '{spelling}'; echo \"code=$? seen=$seen\""),
+                ),
+                (
+                    "head",
+                    format!("seen=$(head -n 1 '{spelling}'); echo \"code=$? seen=$seen\""),
+                ),
+            ] {
+                let begun = std::time::Instant::now();
+                let shown = Git::new()
+                    .args(["-c", &format!("alias.look=!f() {{ {body}; }}; f"), "look"])
+                    .timeout(Duration::from_secs(8))
+                    .output();
+                let text = shown.map_or_else(
+                    |error| format!("{error:?}"),
+                    |out| {
+                        format!(
+                            "{} | {}",
+                            out.stdout_lossy().trim(),
+                            out.stderr_redacted().trim()
+                        )
+                    },
+                );
+                println!(
+                    "== token {way} {spelling}: {text} in {} ms",
+                    begun.elapsed().as_millis()
+                );
+            }
+        }
+    }
+
     #[test]
     fn the_credential_helper_gets_the_token_every_time_git_asks() {
         let root = scratch("it's a helper");
@@ -257,7 +305,7 @@ mod tests {
             "the token never sits in a file"
         );
         #[cfg(windows)]
-        assert!(address.starts_with("//./pipe/"), "{address}");
+        assert!(address.starts_with(r"\\.\pipe\"), "{address}");
         drop(door);
         assert!(is_shut(&address), "{address} still answers");
         std::fs::remove_dir_all(root).unwrap();

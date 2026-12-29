@@ -29,13 +29,8 @@ fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
     std::os::unix::fs::symlink(std::fs::read_link(from)?, to)
 }
 
-#[cfg(not(unix))]
-fn copy_link(_from: &Path, _to: &Path) -> io::Result<()> {
-    Err(io::Error::new(
-        io::ErrorKind::Unsupported,
-        "copying a link is not supported on this system",
-    ))
-}
+#[cfg(windows)]
+use crate::util::dir_link::copy_link;
 
 pub(crate) fn copy_recursive(from: &Path, to: &Path) -> io::Result<()> {
     let meta = std::fs::symlink_metadata(from)?;

@@ -73,9 +73,15 @@ makes the installer.
 `tauri.conf.json` on Windows only. A list there replaces the whole list of the
 other file, so the window is written out again: same size, but solid, with the
 title bar of the system and scroll bars that float. Every web view we open there
-asks for the same scroll bars, because two styles can't share one data folder. `useHttpsScheme` stays
+asks for the same scroll bars, because two styles can't share one data folder: a
+second workspace window takes them from `windowLookOf`. `useHttpsScheme` stays
 `false` for good: the other value changes the address of the page, and what a
-person saved in it is gone (`windows-window-config.test.ts`). It builds one NSIS
+person saved in it is gone (`windows-window-config.test.ts`). The title bar follows
+the theme of the app (`matchNativeAppearance`). In a release the keys of a browser,
+like F5 and Ctrl+P, stay with the page (`platform/browser_keys.rs`). Goodboy loads
+libraries only from its own folder and from the system, and that rule is the first
+thing `main` does (`platform/library_search.rs`). A second start shows the open
+window and ends, which the walk checks with the window minimized. It builds one NSIS
 installer that installs per user (no admin prompt). `build.features` adds
 `goodboy.exe`, the program agents call, and `windows-installer-hooks.nsh` moves
 it into its own `bin` folder: a running copy is renamed first, because Windows
@@ -84,8 +90,8 @@ won't replace it, and the uninstaller removes the folder. The program lives in
 finds there to the bundles of every system. The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 
-`scripts/release-latest-json.mjs` adds the Windows entry to an updater
-manifest. No workflow calls it yet.
+How a release builds, signs and lists the installer is in
+[release.md](../release.md#how-it-works).
 
 On Windows `build.rs` embeds `windows-app-manifest.xml` (common controls v6)
 through the linker into every binary, test binaries included, and turns off

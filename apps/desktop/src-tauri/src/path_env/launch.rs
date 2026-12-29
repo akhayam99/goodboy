@@ -3,6 +3,7 @@
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
+use super::cursor_launcher::{is_cursor_launcher, newest_behind};
 use super::npm_launcher::{codex_program_behind, script_behind};
 use super::program_search::resolve;
 
@@ -38,6 +39,13 @@ pub(crate) fn refused_batch_arg<'a>(args: impl IntoIterator<Item = &'a OsStr>) -
 fn past_the_launcher(launcher: &Path, find_node: &dyn Fn() -> Option<PathBuf>) -> Option<Launch> {
     if !is_batch(launcher) {
         return None;
+    }
+    if is_cursor_launcher(launcher) {
+        let behind = newest_behind(launcher)?;
+        return Some(Launch {
+            program: behind.node,
+            args: vec![behind.script.into_os_string()],
+        });
     }
     let script = script_behind(launcher)?;
     if let Some(program) = codex_program_behind(&script) {

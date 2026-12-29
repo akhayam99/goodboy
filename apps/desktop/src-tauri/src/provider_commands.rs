@@ -6,12 +6,15 @@ const CURL_CODEX: &str =
 const CURL_COPILOT: &str = "curl -fsSL https://gh.io/copilot-install | bash";
 const CURL_CURSOR: &str = "curl https://cursor.com/install -fsS | bash";
 const CURL_GEMINI: &str = "curl -fsSL https://antigravity.google/cli/install.sh | bash";
-const IRM_GEMINI: &str =
-    "powershell -Command \"irm https://antigravity.google/cli/install.ps1 | iex\"";
+const IRM_CLAUDE: &str = "irm https://claude.ai/install.ps1 | iex";
+const IRM_CODEX: &str =
+    "$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex";
+const IRM_GEMINI: &str = "irm https://antigravity.google/cli/install.ps1 | iex";
+const WINGET_COPILOT: &str = "winget install GitHub.Copilot --source winget";
 const CURL_OPENCODE: &str = "curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6";
 const NPM_CODEX: &str = "npm install -g @openai/codex@latest";
 const NPM_COPILOT: &str = "npm install -g @github/copilot@latest";
-const NPM_OPENCODE: &str = "npm install -g opencode-ai@latest";
+const NPM_OPENCODE: &str = "npm install -g opencode-ai@1.19.6";
 
 const UPDATE_ACTION: &str = "update";
 const UPDATE_WITH_NPM: &str = "update-with-npm";
@@ -23,7 +26,7 @@ struct Row {
     action: &'static str,
     darwin: &'static str,
     linux: &'static str,
-    win32: Option<&'static str>,
+    win32: &'static str,
 }
 
 const fn same(provider: &'static str, action: &'static str, command: &'static str) -> Row {
@@ -32,17 +35,7 @@ const fn same(provider: &'static str, action: &'static str, command: &'static st
         action,
         darwin: command,
         linux: command,
-        win32: Some(command),
-    }
-}
-
-const fn unix_only(provider: &'static str, action: &'static str, command: &'static str) -> Row {
-    Row {
-        provider,
-        action,
-        darwin: command,
-        linux: command,
-        win32: None,
+        win32: command,
     }
 }
 
@@ -71,7 +64,7 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_CLAUDE,
         linux: CURL_CLAUDE,
-        win32: Some("powershell -Command \"irm https://claude.ai/install.ps1 | iex\""),
+        win32: IRM_CLAUDE,
     },
     same("anthropic", UPDATE_ACTION, "claude update"),
     same("anthropic", "login", "claude auth login --claudeai"),
@@ -81,23 +74,23 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_CURSOR,
         linux: CURL_CURSOR,
-        win32: Some("irm 'https://cursor.com/install?win32=true' | iex"),
+        win32: "irm 'https://cursor.com/install?win32=true' | iex",
     },
-    unix_only("cursor", "login", "cursor-agent login"),
-    unix_only("cursor", "logout", "cursor-agent logout"),
+    same("cursor", "login", "cursor-agent login"),
+    same("cursor", "logout", "cursor-agent logout"),
     Row {
         provider: "codex",
         action: "install",
         darwin: CURL_CODEX,
         linux: CURL_CODEX,
-        win32: Some(NPM_CODEX),
+        win32: IRM_CODEX,
     },
     Row {
         provider: "codex",
         action: UPDATE_ACTION,
         darwin: CURL_CODEX,
         linux: CURL_CODEX,
-        win32: Some(NPM_CODEX),
+        win32: IRM_CODEX,
     },
     same("codex", UPDATE_WITH_NPM, NPM_CODEX),
     same("codex", "login", "codex login"),
@@ -107,7 +100,7 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_COPILOT,
         linux: CURL_COPILOT,
-        win32: Some("winget install GitHub.Copilot"),
+        win32: WINGET_COPILOT,
     },
     same("copilot", UPDATE_ACTION, "copilot update"),
     same("copilot", UPDATE_WITH_NPM, NPM_COPILOT),
@@ -117,7 +110,7 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_GEMINI,
         linux: CURL_GEMINI,
-        win32: Some(IRM_GEMINI),
+        win32: IRM_GEMINI,
     },
     same("gemini", UPDATE_ACTION, "agy update"),
     same("gemini", "login", "agy login"),
@@ -127,14 +120,14 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_OPENCODE,
         linux: CURL_OPENCODE,
-        win32: Some(NPM_OPENCODE),
+        win32: NPM_OPENCODE,
     },
     Row {
         provider: "opencode",
         action: UPDATE_ACTION,
         darwin: CURL_OPENCODE,
         linux: CURL_OPENCODE,
-        win32: Some(NPM_OPENCODE),
+        win32: NPM_OPENCODE,
     },
     same("opencode", UPDATE_WITH_NPM, NPM_OPENCODE),
     same("opencode", "login", "opencode auth login"),
@@ -147,8 +140,6 @@ pub enum ProviderCommandError {
     Unknown { provider: String, action: String },
     #[error("environment variable not allowed: {0}")]
     EnvNotAllowed(String),
-    #[error("{action} for {provider} is unavailable on this system")]
-    Unavailable { provider: String, action: String },
 }
 
 crate::util::impl_error_serialize!(ProviderCommandError);
@@ -158,15 +149,14 @@ impl ProviderCommandError {
         match self {
             ProviderCommandError::Unknown { .. } => "unknown_command",
             ProviderCommandError::EnvNotAllowed(_) => "env_not_allowed",
-            ProviderCommandError::Unavailable { .. } => "unavailable",
         }
     }
 }
 
-fn pick(row: &Row, platform: Platform) -> Option<&'static str> {
+fn pick(row: &Row, platform: Platform) -> &'static str {
     match platform {
-        Platform::Darwin => Some(row.darwin),
-        Platform::Linux => Some(row.linux),
+        Platform::Darwin => row.darwin,
+        Platform::Linux => row.linux,
         Platform::Win32 => row.win32,
     }
 }
@@ -194,23 +184,13 @@ fn command_for(
         provider: provider.to_string(),
         action: action.to_string(),
     })?;
-    pick(row, platform).ok_or_else(|| ProviderCommandError::Unavailable {
-        provider: provider.to_string(),
-        action: action.to_string(),
-    })
-}
-
-fn is_from_npm(path: &std::path::Path) -> bool {
-    std::fs::canonicalize(path).is_ok_and(|real| {
-        real.components()
-            .any(|part| part.as_os_str() == "node_modules")
-    })
+    Ok(pick(row, platform))
 }
 
 fn is_installed_with_npm(provider: &str) -> bool {
     crate::providers::binary_of(provider)
         .and_then(crate::path_env::which)
-        .is_some_and(|path| is_from_npm(std::path::Path::new(&path)))
+        .is_some_and(|path| crate::path_env::is_from_npm(std::path::Path::new(&path)))
 }
 
 pub fn lifecycle_command(
@@ -376,24 +356,6 @@ mod tests {
         }
     }
 
-    #[cfg(unix)]
-    #[test]
-    fn a_tool_from_npm_is_told_by_where_its_link_ends() {
-        let root = std::env::temp_dir().join(format!("goodboy-from-npm-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&root);
-        let package = root.join("lib/node_modules/@openai/codex/bin");
-        std::fs::create_dir_all(&package).unwrap();
-        std::fs::create_dir_all(root.join("bin")).unwrap();
-        std::fs::write(package.join("codex.js"), "").unwrap();
-        std::fs::write(root.join("bin/claude"), "").unwrap();
-        std::os::unix::fs::symlink(package.join("codex.js"), root.join("bin/codex")).unwrap();
-
-        assert!(is_from_npm(&root.join("bin/codex")));
-        assert!(!is_from_npm(&root.join("bin/claude")));
-        assert!(!is_from_npm(&root.join("bin/gone")));
-        std::fs::remove_dir_all(root).unwrap();
-    }
-
     #[test]
     fn macos_and_linux_keep_their_rows_and_windows_gets_its_own() {
         for platform in [Platform::Darwin, Platform::Linux] {
@@ -420,6 +382,8 @@ mod tests {
             ("copilot", "update"),
             ("gemini", "login"),
             ("opencode", "login"),
+            ("cursor", "login"),
+            ("cursor", "logout"),
         ] {
             assert_eq!(
                 command_for(provider, action, false, Platform::Win32).unwrap(),
@@ -429,26 +393,19 @@ mod tests {
     }
 
     #[test]
-    fn a_step_with_no_documented_windows_command_is_unavailable_not_guessed() {
-        for action in ["login", "logout"] {
-            let refused = command_for("cursor", action, false, Platform::Win32).unwrap_err();
-            assert!(
-                matches!(refused, ProviderCommandError::Unavailable { .. }),
-                "{action}"
-            );
+    fn a_step_the_tool_does_not_have_is_told_on_every_system() {
+        for platform in [Platform::Darwin, Platform::Linux, Platform::Win32] {
+            assert!(matches!(
+                command_for("copilot", "logout", false, platform),
+                Err(ProviderCommandError::Unknown { .. })
+            ));
         }
-        assert!(matches!(
-            command_for("copilot", "logout", false, Platform::Win32),
-            Err(ProviderCommandError::Unknown { .. })
-        ));
     }
 
     #[test]
     fn no_windows_row_pipes_a_remote_script_into_bash_or_deletes_a_folder() {
         for row in ROWS {
-            let Some(command) = row.win32 else {
-                continue;
-            };
+            let command = row.win32;
             assert!(
                 !command.contains("| bash") && !command.contains("rm -rf"),
                 "{command}"
@@ -557,11 +514,10 @@ mod tests {
     #[cfg(not(target_os = "windows"))]
     #[test]
     fn every_downloaded_installer_fails_when_its_download_fails() {
-        let curled = ROWS.iter().filter_map(|row| {
-            pick(row, this_platform())
-                .filter(|command| command.starts_with("curl "))
-                .map(|command| (row, command))
-        });
+        let curled = ROWS
+            .iter()
+            .map(|row| (row, pick(row, this_platform())))
+            .filter(|(_, command)| command.starts_with("curl "));
         for (row, command) in curled {
             assert!(
                 as_script(command).starts_with("set -o pipefail\n"),

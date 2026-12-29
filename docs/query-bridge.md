@@ -89,7 +89,7 @@ The socket has limits too. A line is read up to 1 MiB and a longer one is refuse
 
 **The advertisement is a cost.** The `[integrations]` block goes into every prompt of every turn. So it names only the providers this workspace connected, one line each. The details live in the CLI's `--help`, which costs nothing until an agent asks. A workspace with no connection gets no block.
 
-**Same text for every provider.** The block reaches Claude, Codex, Cursor, Gemini, Copilot and opencode through the guard-block channel. Nothing about the bridge depends on the provider.
+**Same text for every provider.** The block reaches Claude, Codex, Cursor, Gemini, Copilot and opencode through the guard-block channel. One provider is left out on one system: on Windows Codex runs every command in a sandbox that the pipe refuses.
 
 **No verb writes an event.** There is no `session event` command. Typed actions record their own events inside the transaction that did the work. Polling records the requests it finds on the host. An agent that could write a lifecycle event could claim a merge that never happened.
 
@@ -365,6 +365,8 @@ Goodboy creates the socket when the app starts and removes it when the app stops
 Because of this check, the block does not appear before the listener is up or after it is gone, or on a platform where nothing binds.
 
 **On Windows, a named pipe.** The same newline framed JSON runs over `\\.\pipe\goodboy-query-<random id>`, and `GOODBOY_QUERY_SOCKET` holds that name. The pipe is created as the first instance of its name, rejects remote clients and carries a protected DACL that grants only the current user, so another user cannot even open it. A name someone else already holds is never served. After each connect the app reads the pid of the caller from the pipe and drops the connection unless that process runs as the same user; the CLI opens the pipe at identification level and checks the server the same way. There is no folder and no sweep: a pipe goes away with its process, and a turn gets no `--add-dir` for it. The serving check reads only the listener flag, because opening the pipe name to test it would take a connection.
+
+**Codex can't call Goodboy on Windows.** Its sandbox runs a command with a restricted token, and the DACL of the pipe names the user alone, so the call ends with `Access is denied`. Codex 0.180.0 answered this in both `read-only` and `workspace-write`. The pipe stays as narrow as it is. `canCallGoodboy` in `packages/core/src/query-call/` holds this one fact: the turn then gets no list of verbs, one line tells the agent not to run the call, and the model picker says that Codex can't use your connected tools. A report to the Lead still works, because it travels in the agent's own text.
 
 **On Windows a caller is known by its job, not by its parents.** Every run is a [Job Object](architecture/processes.md) that holds what it starts, and a caller belongs to the turn whose job it is in (`Watch` in `proc/tree/windows.rs`). A shell, a Node script or a parent that already ended makes no difference. A process in no job of a turn gets `caller_unknown`, like one outside every tree on macOS.
 

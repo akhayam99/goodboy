@@ -12,8 +12,6 @@ const SPELLING = /\$(?:env:)?GOODBOY_BIN/;
 
 const THE_ONE_FUNCTION = 'packages/core/src/query-call/queryProgramOf.ts';
 
-const WHAT_AN_AGENT_TYPED = 'packages/core/src/permissions/ownToolTokenOf.ts';
-
 const PROTOCOL = join(REPO_ROOT, 'apps/desktop/src-tauri/src/query_bridge/protocol.rs');
 
 type RootParams = {
@@ -29,10 +27,9 @@ describe('the call an agent types', () => {
   it('is spelled in one place, so no text can name a form its system does not run', () => {
     const spelled = ROOTS.flatMap((root) => sourcesOf({ root }))
       .filter((path) => SPELLING.test(readFileSync(path, 'utf8')))
-      .map((path) => relative(REPO_ROOT, path).split(sep).join('/'))
-      .sort();
+      .map((path) => relative(REPO_ROOT, path).split(sep).join('/'));
 
-    expect(spelled).toEqual([WHAT_AN_AGENT_TYPED, THE_ONE_FUNCTION].sort());
+    expect(spelled).toEqual([THE_ONE_FUNCTION]);
   });
 
   it('reads the same in the help the program prints', () => {

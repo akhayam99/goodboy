@@ -74,18 +74,29 @@ A terminal tab and a project script are the person's own shell and get neither:
 a script there may call `gradlew` with no `.\` in front.
 
 When git is missing, a git error reads "Git was not found. Install Git for
-Windows from git-scm.com, then restart Goodboy." (`proc::git`).
+Windows from git-scm.com, then try again." (`proc::git`).
+
+On Windows the `PATH` is the one the app was started with, then the one the
+system keeps for the computer and for the person (`path_env/told_by_windows.rs`),
+then the folders the installers use (`path_env/install_dirs.rs`). It is read again
+after an install or a sign in from Goodboy, and when a program isn't found, at
+most every 3 seconds (`path_env::look_again`). So a program installed while
+Goodboy is open is found without a restart.
 
 `command(binary)` resolves the program before it builds the `Command`
-(`path_env/launch.rs`, `program_search.rs` and `npm_launcher.rs`):
+(`path_env/launch.rs`, `program_search.rs`, `npm_launcher.rs` and
+`cursor_launcher.rs`):
 
 1. `PATH` and `PATHEXT` are read from the child environment in any case.
    `PATHEXT` defaults to `.COM;.EXE;.BAT;.CMD`.
 2. In each folder the name plus an extension is tried first. A bare name is
    taken only when it is a file and a native binary (`GetBinaryTypeW`).
 3. An npm `.cmd` shim runs its script with `node.exe` directly. The codex shim
-   runs the vendored `codex.exe`. Any other batch file is handed to std, which
-   runs it through `System32\cmd.exe` with its own escaping.
+   runs the vendored `codex.exe`. Cursor's launcher goes through PowerShell, which
+   drops quotes, so the newest whole folder under `versions` is started with its
+   own `node.exe` (`cursor_launcher.rs`); another layout is refused with a
+   sentence. Any other batch file is handed to std, which runs it through
+   `System32\cmd.exe` with its own escaping.
 
 A terminal starts through `proc::pty::start`. On Windows `path_env::prepare_pty`
 gives it an absolute program, an explicit `PATH`, and an error when its folder

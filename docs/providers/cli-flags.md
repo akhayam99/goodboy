@@ -148,7 +148,8 @@ codex exec --json --skip-git-repo-check --model <ID> --cd <DIR> -s <SANDBOX> -
 - `--skip-git-repo-check` is required, or codex refuses folders it does not trust
 - On Windows every run gets `-c windows.sandbox=unelevated`: a restricted token
   of the same person. The elevated sandbox runs commands as another user, who
-  may not reach our pipe or stay in our job, so no run uses it. Codex's
+  may not reach our pipe or stay in our job, so no run uses it. The plain one
+  can't open the pipe either ([query bridge](../query-bridge.md)). Codex's
   [Windows sandbox page](https://learn.chatgpt.com/docs/windows/windows-sandbox.md)
   says what the plain one gives up: it holds the network less tightly and can't
   forbid a read. So an Ask chat there runs `-s read-only` and not the read
