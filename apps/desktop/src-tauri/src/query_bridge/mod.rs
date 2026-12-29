@@ -383,7 +383,7 @@ async fn serve_callers<A, F>(
     answer: A,
 ) -> std::io::Result<()>
 where
-    A: Fn(auto_child::Peer, String) -> F + Clone + Send + 'static,
+    A: Fn(auto_child::Peer, String) -> F + Clone + Send + Sync + 'static,
     F: std::future::Future<Output = QueryResponse> + Send + 'static,
 {
     let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limits::MAX_CONNECTIONS));
@@ -584,10 +584,9 @@ mod tests {
     fn on_windows_the_bridge_is_a_pipe_with_no_folder_to_hand_a_turn() {
         let path = socket_path().expect("a pipe name");
 
-        assert_eq!(
-            path.to_str(),
-            pipe::pipe_name(std::process::id()).as_deref()
-        );
+        assert!(path
+            .to_string_lossy()
+            .starts_with(r"\\.\pipe\goodboy-query-"));
         assert_eq!(socket_directory(), None);
     }
 

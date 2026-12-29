@@ -325,6 +325,29 @@ mod shells {
     }
 
     #[test]
+    fn a_goodboy_file_of_the_repository_never_answers_in_its_place() {
+        let (bridge, folder) = (open_bridge(), Folder::with_the_program());
+        let repository = folder.0.join("ledger-core");
+        std::fs::create_dir_all(&repository).expect("a repository");
+        for name in ["goodboy.cmd", "goodboy.bat"] {
+            std::fs::write(repository.join(name), "@echo planted\r\n").expect("a planted file");
+        }
+        let script = format!(
+            "process.stdout.write(require('child_process').execSync('{INVOCATION} linear issue ENG-1'))"
+        );
+        let mut command = crate::path_env::command("node");
+        command
+            .args(["-e", &script])
+            .current_dir(&repository)
+            .env("PATH", folder.path());
+
+        let said = text_of(&bridge.hear_a_turn(command));
+
+        assert!(said.contains(&format!("title: {TITLE}\n")), "{said}");
+        assert!(!said.contains("planted"), "{said}");
+    }
+
+    #[test]
     fn twenty_calls_in_a_row_are_quick() {
         let (bridge, folder) = (open_bridge(), Folder::with_the_program());
         let program = folder.0.join("bin").join("goodboy.exe");

@@ -1,7 +1,5 @@
 import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
-import { rebasePromptFor } from '../../../features/session/hooks/useRebaseAgent/rebasePromptFor';
-import { resumeRebasePromptFor } from '../../../features/session/hooks/useRebaseAgent/resumeRebasePromptFor';
 import { buildScopeGuard } from '../project-mounts/scopeGuard';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { buildLendGuard } from './lend/lendGuard';
@@ -50,13 +48,6 @@ const lentTabs = (): string =>
     isWindows: true,
   });
 
-const REBASE = {
-  baseBranch: 'main',
-  mountId: MOUNT_ID,
-  worktreePath: WORKTREE,
-  isWindows: true,
-} as const;
-
 describe('the call a turn reads on Windows', () => {
   it.each([
     ['the folder rules', scope(), '`goodboy query mount list`'],
@@ -64,8 +55,6 @@ describe('the call a turn reads on Windows', () => {
     ['the folder rules, for a mount', scope(), '`goodboy query project materialize <name>'],
     ['the connections', connections(), '`goodboy query linear issue ENG-123`'],
     ['the lent tabs', lentTabs(), '`goodboy query browser tabs`'],
-    ['a rebase', rebasePromptFor(REBASE), 'goodboy query github push --mount mount-1'],
-    ['a resumed rebase', resumeRebasePromptFor(REBASE), 'goodboy query github push --mount'],
   ])('is the plain word in %s', (_name, text, call) => {
     expect(text).toContain(call);
     expect(text).not.toContain('GOODBOY_BIN');

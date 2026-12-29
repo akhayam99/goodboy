@@ -235,12 +235,12 @@ pub(crate) fn peer_of(peer_pid: Option<u32>) -> Peer {
     peer_from(peer_pid.and_then(|pid| turn_of(&lock(), pid)))
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) fn caller_of(peer_pid: Option<u32>) -> Caller {
     peer_of(peer_pid).caller
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) fn kind_of_pid(pid: u32) -> Option<TurnKind> {
     lock().get(&pid).map(|turn| turn.kind)
 }
