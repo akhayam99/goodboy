@@ -13,7 +13,7 @@ type FromIdsParams = {
 };
 
 export const draftsFromIds = ({ ids }: FromIdsParams): ReadonlyArray<DraftModel> =>
-  ids.map((id) => ({ id, label: id, isEnabled: true, input: '', output: '' }));
+  ids.map((id) => ({ id, label: id, isEnabled: false, input: '', output: '' }));
 
 type PriceParams = {
   readonly text: string;

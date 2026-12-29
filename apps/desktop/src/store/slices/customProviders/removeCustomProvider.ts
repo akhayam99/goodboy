@@ -23,6 +23,7 @@ export const removeCustomProvider =
     applyCustomProviders({
       set,
       providers: get().customProviders.filter((provider) => provider.id !== id),
+      olderIds: get().olderCustomProviderIds,
     });
     void get().refreshProviders();
   };

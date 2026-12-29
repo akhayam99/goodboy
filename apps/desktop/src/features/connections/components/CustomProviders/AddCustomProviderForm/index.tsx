@@ -1,10 +1,12 @@
 import { providerFlags, type CustomPreset } from '@goodboy/core/providers';
-import { Button, FormActions, Input, Notice } from '@goodboy/ui';
+import { Button, EmptyLine, FormActions, Input, Notice, SearchField } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
 import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
+
+const LONG_LIST = 20;
 
 type Props = {
   readonly preset: CustomPreset | null;
@@ -19,8 +21,11 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
         ?.connection === 'missing',
   );
   const isKeyless = preset !== null && preset.keyPlaceholder !== null;
-  const isBusy = form.phase === 'testing' || form.phase === 'saving';
+  const isSaving = form.phase === 'saving';
+  const isBusy = form.phase === 'testing' || isSaving;
   const enabledCount = form.drafts.filter((draft) => draft.isEnabled).length;
+  const isLong = form.drafts.length > LONG_LIST;
+  const canTurnOnAll = form.drafts.length > 1 && !isLong;
   const isReady =
     form.name.trim() !== '' && form.baseUrl.trim() !== '' && form.apiKey.trim() !== '';
 
@@ -53,50 +58,75 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
           }
         />
       ) : null}
-      <Field label="Name" help="Shown on every reply this provider writes.">
-        <Input
-          autoFocus
-          aria-label="Name"
-          value={form.name}
-          onChange={(event) => form.changeField({ field: 'name', value: event.target.value })}
-        />
-      </Field>
-      <Field label="Base URL" help="Use https, or http on localhost only.">
-        <Input
-          aria-label="Base URL"
-          value={form.baseUrl}
-          onChange={(event) => form.changeField({ field: 'baseUrl', value: event.target.value })}
-        />
-      </Field>
-      {isKeyless ? null : (
-        <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
+      <fieldset disabled={isSaving} className="flex min-w-0 flex-col gap-default">
+        <Field label="Name" help="Shown on every reply this provider writes.">
           <Input
-            aria-label="API key"
-            type="password"
-            value={form.apiKey}
-            onChange={(event) => form.changeField({ field: 'apiKey', value: event.target.value })}
+            autoFocus
+            aria-label="Name"
+            value={form.name}
+            onChange={(event) => form.changeField({ field: 'name', value: event.target.value })}
           />
         </Field>
-      )}
-      {form.phase === 'tested' || form.phase === 'saving' ? (
-        <>
-          <Notice
-            tone="success"
-            placement="inline"
-            title={`Connected. ${form.drafts.length} models found.`}
-            body={`${form.testedHost ?? 'The provider'} listed them. Pick the ones agents may use.`}
+        <Field label="Base URL" help="Use https, or http on localhost only.">
+          <Input
+            aria-label="Base URL"
+            value={form.baseUrl}
+            onChange={(event) => form.changeField({ field: 'baseUrl', value: event.target.value })}
           />
-          <ModelRows drafts={form.drafts} onPatch={form.patchDraft} />
-        </>
-      ) : null}
+        </Field>
+        {isKeyless ? null : (
+          <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
+            <Input
+              aria-label="API key"
+              type="password"
+              value={form.apiKey}
+              onChange={(event) => form.changeField({ field: 'apiKey', value: event.target.value })}
+            />
+          </Field>
+        )}
+        {form.phase === 'tested' || isSaving ? (
+          <>
+            <Notice
+              tone="success"
+              placement="inline"
+              title={`Connected. ${form.drafts.length} models found.`}
+              body={`${form.testedHost ?? 'The provider'} listed them. Pick the ones agents may use.`}
+              actions={
+                canTurnOnAll ? (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={enabledCount === form.drafts.length}
+                    onClick={form.turnOnAll}
+                  >
+                    Turn on all
+                  </Button>
+                ) : undefined
+              }
+            />
+            {isLong ? (
+              <SearchField
+                ariaLabel="Search models"
+                placeholder="Search models"
+                value={form.query}
+                onChange={form.setQuery}
+              />
+            ) : null}
+            <ModelRows key={form.query} drafts={form.visibleDrafts} onPatch={form.patchDraft} />
+            {form.visibleDrafts.length === 0 && form.query !== '' ? (
+              <EmptyLine>No models match your search.</EmptyLine>
+            ) : null}
+          </>
+        ) : null}
+      </fieldset>
       <FormActions error={form.error}>
         <Button variant="ghost" size="sm" onClick={onDone} disabled={isBusy}>
           Cancel
         </Button>
-        {form.phase === 'tested' || form.phase === 'saving' ? (
+        {form.phase === 'tested' || isSaving ? (
           <Button
             size="sm"
-            isBusy={form.phase === 'saving'}
+            isBusy={isSaving}
             busyLabel="Saving"
             disabled={enabledCount === 0}
             onClick={() => void form.save()}

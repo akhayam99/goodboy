@@ -488,7 +488,6 @@
     "apps/desktop/src/features/companion/components/IphonePage/PhonePreview.tsx": 2,
     "apps/desktop/src/features/companion/components/IphonePage/PhoneRow.tsx": 2,
     "apps/desktop/src/features/companion/components/IphonePage/TopBarSection/index.tsx": 1,
-    "apps/desktop/src/features/connections/components/CustomProviders/AddCustomProviderForm/ModelRows.tsx": 2,
     "apps/desktop/src/features/connections/components/IntegrationDetail/ToolSection.tsx": 1,
     "apps/desktop/src/features/context/components/ContextPanel/strips/GoalAttachmentsStrip.tsx": 2,
     "apps/desktop/src/features/context/components/QuestionsTab/DelegateAnswerRow/index.tsx": 3,
