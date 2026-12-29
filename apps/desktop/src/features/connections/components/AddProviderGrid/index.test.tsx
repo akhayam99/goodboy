@@ -506,6 +506,18 @@ describe('Add a provider, tiles', () => {
     ]);
   });
 
+  it('names only the host and the status when the service is down during the key check', async () => {
+    stubStoryInvoke({
+      custom_provider_probe: { kind: 'refused', host: 'api.trustedrouter.com', status: 503 },
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'TrustedRouter' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('api.trustedrouter.com answered 503. Nothing was saved.');
+    screen.getByRole('button', { name: 'Retry' });
+  });
+
   it('asks for the plain model list once the address of a public catalog is changed', async () => {
     renderSection();
     await add({ kind: 'Models with a key', name: 'TrustedRouter' });
