@@ -40,18 +40,6 @@ export const SlackSignature = ({ workspaceId, slack }: Props) => {
           });
         }}
       />
-      <Switch
-        label="Also under your messages sent from Goodboy"
-        checked={config.signature.own}
-        onChange={(isChecked) =>
-          slackSave.save({
-            update: ({ config: latest }) => ({
-              ...latest,
-              signature: { ...latest.signature, own: isChecked },
-            }),
-          })
-        }
-      />
       <SlackSaveError save={slackSave} />
       <div className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-default">
         <span className="text-body text-foreground">I checked the refund split.</span>

@@ -41,22 +41,26 @@ const toIntegrationDraft = (row: Row): IntegrationDraft => ({
     row.decided_at === null ? null : (new Date(row.decided_at).toISOString() as IsoDateTime),
 });
 
-type ListPendingSlackDraftsParams = {
+const IS_OPEN = `(status = 'pending'
+          OR (status = 'sent' AND decided_at IS NOT NULL
+              AND json_extract(target_json, '$.sinceTs') IS NOT NULL))`;
+
+type ListOpenSlackDraftsParams = {
   readonly db: Database;
   readonly workspaceId: WorkspaceId;
   readonly channelId: string;
   readonly threadTs: string;
 };
 
-export const listPendingSlackDrafts = async ({
+export const listOpenSlackDrafts = async ({
   db,
   workspaceId,
   channelId,
   threadTs,
-}: ListPendingSlackDraftsParams): Promise<ReadonlyArray<IntegrationDraft>> => {
+}: ListOpenSlackDraftsParams): Promise<ReadonlyArray<IntegrationDraft>> => {
   const rows = await db.select<Row>(
     `SELECT * FROM integration_drafts
-      WHERE workspace_id = ? AND provider = 'slack' AND status = 'pending'
+      WHERE workspace_id = ? AND provider = 'slack' AND ${IS_OPEN}
         AND json_extract(target_json, '$.channelId') = ?
         AND json_extract(target_json, '$.threadTs') = ?
       ORDER BY created_at ASC`,
@@ -65,18 +69,18 @@ export const listPendingSlackDrafts = async ({
   return rows.map(toIntegrationDraft);
 };
 
-type ListPendingSlackDraftsForSessionParams = {
+type ListOpenSlackDraftsForSessionParams = {
   readonly db: Database;
   readonly sessionId: SessionId;
 };
 
-export const listPendingSlackDraftsForSession = async ({
+export const listOpenSlackDraftsForSession = async ({
   db,
   sessionId,
-}: ListPendingSlackDraftsForSessionParams): Promise<ReadonlyArray<IntegrationDraft>> => {
+}: ListOpenSlackDraftsForSessionParams): Promise<ReadonlyArray<IntegrationDraft>> => {
   const rows = await db.select<Row>(
     `SELECT * FROM integration_drafts
-      WHERE session_id = ? AND provider = 'slack' AND status = 'pending'
+      WHERE session_id = ? AND provider = 'slack' AND ${IS_OPEN}
       ORDER BY created_at ASC`,
     [sessionId],
   );
@@ -101,33 +105,128 @@ export const listPendingIntegrationDraftsForWorkspace = async ({
   return rows.map(toIntegrationDraft);
 };
 
-type DecideIntegrationDraftParams = {
+type ListUnsettledSlackDraftsParams = {
   readonly db: Database;
-  readonly id: string;
-  readonly status: 'sent' | 'discarded';
-  readonly body?: string;
 };
 
-export const decideIntegrationDraft = async ({
+export const listUnsettledSlackDrafts = async ({
+  db,
+}: ListUnsettledSlackDraftsParams): Promise<ReadonlyArray<IntegrationDraft>> => {
+  const rows = await db.select<Row>(
+    `SELECT * FROM integration_drafts
+      WHERE provider = 'slack' AND status = 'sent' AND decided_at IS NULL
+        AND json_extract(target_json, '$.sinceTs') IS NOT NULL
+      ORDER BY updated_at ASC`,
+  );
+  return rows.map(toIntegrationDraft);
+};
+
+type ClaimIntegrationDraftParams = {
+  readonly db: Database;
+  readonly id: string;
+  readonly body: string;
+  readonly sinceTs: string;
+};
+
+export const claimIntegrationDraft = async ({
   db,
   id,
-  status,
   body,
-}: DecideIntegrationDraftParams): Promise<boolean> => {
+  sinceTs,
+}: ClaimIntegrationDraftParams): Promise<number | null> => {
   const now = Date.now();
-  const result =
-    body === undefined
-      ? await db.execute(
-          `UPDATE integration_drafts
-              SET status = ?, updated_at = ?, decided_at = ?
-            WHERE id = ? AND status = 'pending'`,
-          [status, now, now, id],
-        )
-      : await db.execute(
-          `UPDATE integration_drafts
-              SET status = ?, body = ?, updated_at = ?, decided_at = ?
-            WHERE id = ? AND status = 'pending'`,
-          [status, body, now, now, id],
-        );
+  const result = await db.execute(
+    `UPDATE integration_drafts
+        SET status = 'sent', body = ?, updated_at = ?, decided_at = NULL,
+            target_json = json_set(target_json, '$.sinceTs', ?)
+      WHERE id = ? AND status = 'pending'`,
+    [body, now, sinceTs, id],
+  );
+  return result.rowsAffected > 0 ? now : null;
+};
+
+type ReclaimIntegrationDraftParams = {
+  readonly db: Database;
+  readonly id: string;
+  readonly seenAt: number;
+};
+
+export const reclaimIntegrationDraft = async ({
+  db,
+  id,
+  seenAt,
+}: ReclaimIntegrationDraftParams): Promise<number | null> => {
+  const now = Date.now();
+  const result = await db.execute(
+    `UPDATE integration_drafts
+        SET updated_at = ?, decided_at = NULL
+      WHERE id = ? AND status = 'sent' AND decided_at IS NOT NULL AND updated_at = ?
+        AND json_extract(target_json, '$.sinceTs') IS NOT NULL`,
+    [now, id, seenAt],
+  );
+  return result.rowsAffected > 0 ? now : null;
+};
+
+type SettleIntegrationDraftParams = {
+  readonly db: Database;
+  readonly id: string;
+  readonly claimedAt: number;
+  readonly ending: 'sent' | 'refused' | 'unknown';
+};
+
+export const settleIntegrationDraft = async ({
+  db,
+  id,
+  claimedAt,
+  ending,
+}: SettleIntegrationDraftParams): Promise<boolean> => {
+  const now = Date.now();
+  if (ending === 'sent') {
+    const result = await db.execute(
+      `UPDATE integration_drafts
+          SET updated_at = ?, decided_at = ?, target_json = json_remove(target_json, '$.sinceTs')
+        WHERE id = ? AND status = 'sent' AND json_extract(target_json, '$.sinceTs') IS NOT NULL`,
+      [now, now, id],
+    );
+    return result.rowsAffected > 0;
+  }
+  if (ending === 'refused') {
+    const result = await db.execute(
+      `UPDATE integration_drafts
+          SET status = 'pending', updated_at = ?,
+              target_json = json_remove(target_json, '$.sinceTs')
+        WHERE id = ? AND status = 'sent' AND decided_at IS NULL AND updated_at = ?`,
+      [now, id, claimedAt],
+    );
+    return result.rowsAffected > 0;
+  }
+  const result = await db.execute(
+    `UPDATE integration_drafts
+        SET updated_at = ?, decided_at = ?
+      WHERE id = ? AND status = 'sent' AND decided_at IS NULL AND updated_at = ?`,
+    [now, now, id, claimedAt],
+  );
+  return result.rowsAffected > 0;
+};
+
+type DiscardIntegrationDraftParams = {
+  readonly db: Database;
+  readonly id: string;
+  readonly seenAt: number;
+};
+
+export const discardIntegrationDraft = async ({
+  db,
+  id,
+  seenAt,
+}: DiscardIntegrationDraftParams): Promise<boolean> => {
+  const now = Date.now();
+  const result = await db.execute(
+    `UPDATE integration_drafts
+        SET status = 'discarded', updated_at = ?, decided_at = ?,
+            target_json = json_remove(target_json, '$.sinceTs')
+      WHERE id = ? AND updated_at = ? AND ${IS_OPEN}`,
+    [now, now, id, seenAt],
+  );
   return result.rowsAffected > 0;
 };

@@ -276,9 +276,11 @@ rules, kept in `features/companion/actions/`:
   budget, whichever is lowest. A raise and an undo of one session never run at
   the same time. A run stopped at its spending limit reads as paused.
 - A stop of a run keeps its steps: it is the desktop Stop (`stopWorkflowRunNow`),
-  so Continue resumes it. Sending a Slack reply posts it to the draft's thread
-  first and marks it sent only after Slack accepted it; a retry after a failed
-  save does not post twice. An answer, a permission or a plan approval whose
+  so Continue resumes it. A Slack draft goes through the same send as on the Mac
+  (`sendSlackDraft`): it is marked before it is posted, so the Mac and the phone
+  never both post it. A draft that may have been sent is left to the Mac, and so
+  is a reaction when the phone does not send back its `verb`. An answer, a
+  permission or a plan approval whose
   delivery to the agent failed after the decision was saved is delivered again by
   the retry, without saving it twice. A transcript page is cut from the whole
   history, and absolute paths in any text, quoted, in a flag or in JSON too, are
@@ -597,7 +599,7 @@ Contract version 11 changes only the agent colors in the tokens; a phone on
 version 10 keeps its own colors and asks for nothing new. Version 12 does the
 same: the agent colors shrink to five tones. Version 13 changes only the
 status, text and chip tones and adds `nested`; a phone on version 12 keeps its
-own colors and asks for nothing new. Version 14 only adds the `landing-wash` color of the drop landing; a phone on version 13 ignores it. Version 15 changes only the colors of the calm look; a phone on version 14 keeps its own.
+own colors and asks for nothing new. Version 14 only adds the `landing-wash` color of the drop landing; a phone on version 13 ignores it. Version 15 changes only the colors of the calm look; a phone on version 14 keeps its own. Version 16 adds the optional `verb` to a Slack decision and to its answer; a phone on version 15 leaves reactions to the Mac.
 
 ### Needs you across workspaces
 

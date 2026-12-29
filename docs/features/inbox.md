@@ -101,7 +101,11 @@ Decide how far agents go in Slack. Tick the channels they follow, then set each 
 
 ### Reply ready for #channel
 
-Approve what goes out in Slack from where you already are. Under **Ask first**, the agent's reply waits in the session as a card with the message it answers and the draft. You choose **Send**, **Edit** or **Discard**.
+Approve what goes out in Slack from where you already are. Under **Ask first**, the agent's reply waits in the session as a card with the message it answers and the draft. You choose **Send**, **Edit** or **Discard**. A reaction waits the same way, with its emoji.
+
+One press sends once, even when another window or your phone presses with you. If Slack refuses, the draft stays with the reason under it.
+
+If Slack doesn't answer, Goodboy looks in the thread. When the message isn't there, the card says it may have been sent. You choose **Open in Slack**, **Send again** or **Discard**. Goodboy never sends it again without you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-reply-dark.webp">

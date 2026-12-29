@@ -1,152 +1,146 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IntegrationDraft, IntegrationDraftId, SessionId, WorkspaceId } from '@goodboy/types';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import {
+  createFakeSlack,
+  SLACK_CHANNEL,
+  SLACK_ROOT_TS,
+} from '../../../../store/slices/slack-drafts/testing/fakeSlack';
+import {
+  DRAFT_BODY,
+  DRAFT_SESSION,
+  DRAFT_WORKSPACE,
+  seedSlackDraft,
+} from '../../../../store/slices/slack-drafts/testing/seedSlackDraft';
 
-const h = vi.hoisted(() => ({
-  reply: vi.fn(async (_text: string) => undefined),
-  draft: null as IntegrationDraft | null,
-  markSent: vi.fn(async (_body: string) => undefined),
-  discard: vi.fn(),
-}));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
-vi.mock('../../../../store', () => {
-  const state = {
-    slackThreads: {},
-    slackUsers: {},
-    slackChannels: {},
-    workspaceIntegrations: {} as Record<string, ReadonlyArray<Record<string, unknown>>>,
-    refreshSlackThread: vi.fn(async () => undefined),
-    refreshSlackUsers: vi.fn(async () => undefined),
-    refreshSlackChannels: vi.fn(async () => undefined),
-    replyToSlackThread: vi.fn(async (params: { text: string }) => {
-      await h.reply(params.text);
-    }),
-    addSlackReaction: vi.fn(async () => undefined),
-  };
-  const useAppStore = <T,>(selector: (value: typeof state) => T): T => selector(state);
-  useAppStore.getState = () => state;
-  return { EMPTY_ARRAY: Object.freeze([]), useAppStore };
-});
+const SIGNED = `${DRAFT_BODY}\n\n_Written by Goodboy_`;
+const DOUBT = "Slack didn't answer. It may have been sent.";
 
-vi.mock('../client', () => ({
-  slackGetPermalink: vi.fn(async () => null),
-}));
+let useAppStore: StoryStore;
+let SlackThreadDetail: typeof import('./index').SlackThreadDetail;
+let fake: ReturnType<typeof createFakeSlack>;
 
-vi.mock('../useSlackDraft', () => ({
-  useSlackDraft: () => ({ draft: h.draft, markSent: h.markSent, discard: h.discard }),
-}));
+beforeAll(async () => {
+  useAppStore = await importStore();
+  ({ SlackThreadDetail } = await import('./index'));
+}, STORE_IMPORT_TIMEOUT_MS);
 
-vi.mock('../../../../shared/components/Conversation/useConversationPane', () => ({
-  useConversationPane: () => ({
-    composer: null,
-    section: {
-      key: 'conversation',
-      kind: 'conversation',
-      label: 'Conversation',
-      isCollapsible: false,
-      defaultOpen: true,
-      content: null,
-    },
-  }),
-}));
-
-const { SlackThreadDetail } = await import('./index');
-
-const WORKSPACE_ID = 'ws-1' as WorkspaceId;
-
-const draft: IntegrationDraft = {
-  id: 'd1' as IntegrationDraftId,
-  workspaceId: WORKSPACE_ID,
-  sessionId: 's1' as SessionId,
-  provider: 'slack',
-  verb: 'reply',
-  target: { channelId: 'C1', threadTs: '111.1' },
-  body: 'Looking into it now.',
-  status: 'pending',
-  createdAt: '2026-09-26T00:00:00.000Z',
-  updatedAt: '2026-09-26T00:00:00.000Z',
-  decidedAt: null,
-};
-
-beforeEach(() => {
-  h.draft = null;
-  h.reply.mockClear();
-  h.markSent.mockClear();
-  h.discard.mockClear();
+beforeEach(async () => {
+  await resetStoryStore();
+  fake = createFakeSlack();
+  fake.plug();
+  useAppStore.setState({ slackThreads: {}, slackUsers: {}, slackChannels: {} });
 });
 
 afterEach(cleanup);
 
-describe('SlackThreadDetail draft banner', () => {
-  it('shows nothing when there is no pending draft', () => {
-    render(
-      <SlackThreadDetail
-        workspaceId={WORKSPACE_ID}
-        channelId="C1"
-        threadTs="111.1"
-        fallbackChannelName="payments"
-        fallbackMessage={null}
-      />,
-    );
+const open = () =>
+  render(
+    <SlackThreadDetail
+      workspaceId={DRAFT_WORKSPACE}
+      channelId={SLACK_CHANNEL}
+      threadTs={SLACK_ROOT_TS}
+      fallbackChannelName="payments"
+      fallbackMessage={null}
+    />,
+  );
 
+const press = (name: string) => fireEvent.click(screen.getByText(name, { selector: 'button' }));
+const draftGone = () =>
+  waitFor(() => expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull());
+
+describe('the draft on the page of a thread', () => {
+  it('is not there when nothing waits', async () => {
+    await seedSlackDraft({ useAppStore, status: 'sent', decidedAt: 1 });
+    open();
+
+    await waitFor(() =>
+      expect(screen.getAllByText(/Why did the refund job skip/).length).toBeGreaterThan(0),
+    );
     expect(screen.queryByText('Drafted by an agent')).toBeNull();
   });
 
-  it('shows the draft body with Send and Discard', () => {
-    h.draft = draft;
-    render(
-      <SlackThreadDetail
-        workspaceId={WORKSPACE_ID}
-        channelId="C1"
-        threadTs="111.1"
-        fallbackChannelName="payments"
-        fallbackMessage={null}
-      />,
-    );
+  it('sends once and goes away', async () => {
+    await seedSlackDraft({ useAppStore });
+    open();
+    await screen.findByText('Drafted by an agent');
 
-    expect(screen.getByText('Drafted by an agent')).toBeDefined();
-    expect(screen.getByText('Looking into it now.')).toBeDefined();
+    press('Send');
+
+    await waitFor(() => expect(screen.queryByText('Drafted by an agent')).toBeNull());
+    await draftGone();
+    expect(fake.slack.posts).toEqual([SIGNED]);
   });
 
-  it('sends the draft body and marks it sent', async () => {
-    h.draft = draft;
-    render(
-      <SlackThreadDetail
-        workspaceId={WORKSPACE_ID}
-        channelId="C1"
-        threadTs="111.1"
-        fallbackChannelName="payments"
-        fallbackMessage={null}
-      />,
-    );
+  it('says why under the words when Slack refuses', async () => {
+    await seedSlackDraft({ useAppStore });
+    fake.slack.answer = 'no';
+    open();
+    await screen.findByText('Drafted by an agent');
+
+    press('Send');
+
+    await screen.findByText('Join this channel in Slack first.');
+    screen.getByText('Drafted by an agent');
+    screen.getByText('Send', { selector: 'button' });
+  });
+
+  it('says it may have been sent, then sends again once on a press', async () => {
+    await seedSlackDraft({ useAppStore });
+    fake.slack.answer = 'lost';
+    open();
+    await screen.findByText('Drafted by an agent');
+
+    press('Send');
+    await screen.findByText(DOUBT);
+    screen.getByRole('button', { name: 'Open in Slack' });
+    fake.slack.answer = 'yes';
+    press('Send again');
+
+    await draftGone();
+    expect(fake.slack.posts).toHaveLength(2);
+  });
+
+  it('discards without posting', async () => {
+    await seedSlackDraft({ useAppStore });
+    open();
+    await screen.findByText('Drafted by an agent');
+
+    press('Discard');
+
+    await draftGone();
+    expect(fake.slack.posts).toEqual([]);
+  });
+
+  it('follows an answer given in the chat or in another window', async () => {
+    const seeded = await seedSlackDraft({ useAppStore });
+    open();
+    await screen.findByText('Drafted by an agent');
 
     await act(async () => {
-      screen.getByRole('button', { name: 'Send' }).click();
+      await useAppStore
+        .getState()
+        .sendSessionSlackDraft({ draft: seeded.current(), body: DRAFT_BODY });
     });
 
-    await waitFor(() => expect(h.reply).toHaveBeenCalledWith('Looking into it now.'));
-    expect(h.markSent).toHaveBeenCalledWith('Looking into it now.');
-  });
-
-  it('discards the draft without posting', () => {
-    h.draft = draft;
-    render(
-      <SlackThreadDetail
-        workspaceId={WORKSPACE_ID}
-        channelId="C1"
-        threadTs="111.1"
-        fallbackChannelName="payments"
-        fallbackMessage={null}
-      />,
-    );
-
-    act(() => {
-      screen.getByRole('button', { name: 'Discard' }).click();
-    });
-
-    expect(h.discard).toHaveBeenCalledTimes(1);
-    expect(h.reply).not.toHaveBeenCalled();
+    await draftGone();
+    expect(useAppStore.getState().sessionSlackDrafts[DRAFT_SESSION]).toEqual([]);
   });
 });

@@ -23,5 +23,6 @@ export const slackDecisionOf = ({ scope, sessionId }: Params): SlackDecision | n
     draftId: draft.id,
     version,
     draft: safeTextOf({ text: draft.body, max: 1200 }),
+    verb: draft.verb,
   };
 };

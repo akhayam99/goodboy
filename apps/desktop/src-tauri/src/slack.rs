@@ -18,7 +18,11 @@ integration_credentials::token_cache!(SlackTokenCache);
 const API_BASE: &str = "https://slack.com/api";
 use crate::util::limits::MAX_PAGES;
 
+pub(crate) mod agent_reply;
+pub(crate) mod find_reply;
+mod same_text;
 pub(crate) mod token_proof;
+mod write_outcome;
 const PAGE_LEN: u32 = 200;
 
 const AUTH_HINT: &str = "slack rejected the token. every call is signed with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. check that the app grants channels:read, channels:history, users:read, chat:write and reactions:write under user token scopes";
@@ -39,6 +43,8 @@ pub enum SlackError {
     Api(String),
     #[error("invalid response shape: {0}")]
     InvalidShape(String),
+    #[error("Slack didn't answer. It may have been sent. ({0})")]
+    Unconfirmed(String),
     #[error("no slack token stored for workspace {0}")]
     NoToken(String),
     #[error("credential store error: {0}")]
@@ -79,6 +85,7 @@ impl SlackError {
             )),
             SlackError::Api(_)
             | SlackError::InvalidShape(_)
+            | SlackError::Unconfirmed(_)
             | SlackError::Credential(_)
             | SlackError::Secret(_) => None,
         }
@@ -93,6 +100,7 @@ impl SlackError {
             SlackError::NotFound(_) => "not_found",
             SlackError::Api(_) => "api",
             SlackError::InvalidShape(_) => "shape",
+            SlackError::Unconfirmed(_) => "unconfirmed",
             SlackError::NoToken(_) => "no_token",
             SlackError::Credential(_) => "credential",
             SlackError::Secret(_) => "secret",
@@ -864,8 +872,9 @@ async fn post_reply(
             },
         ),
     )
-    .await?;
-    posted_message(&envelope)
+    .await
+    .map_err(write_outcome::error_of_write)?;
+    posted_message(&envelope).map_err(write_outcome::error_of_write)
 }
 
 async fn add_reaction(
@@ -886,7 +895,8 @@ async fn add_reaction(
             },
         ),
     )
-    .await?;
+    .await
+    .map_err(write_outcome::error_of_write)?;
     Ok(())
 }
 

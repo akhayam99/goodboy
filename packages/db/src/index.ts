@@ -499,12 +499,7 @@ export * from './queries/plan';
 export * from './queries/project-script';
 export * from './queries/open-question';
 
-export {
-  listPendingSlackDrafts,
-  listPendingSlackDraftsForSession,
-  listPendingIntegrationDraftsForWorkspace,
-  decideIntegrationDraft,
-} from './queries/integration-draft';
+export * from './queries/integration-draft';
 
 export {
   listResolveThreads,

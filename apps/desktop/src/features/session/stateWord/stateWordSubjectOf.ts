@@ -6,6 +6,7 @@ import type { AppState } from '../../../store/types';
 import { sentenceCase } from '../../../shared/utils/sentenceCase';
 import { lendWaitingTextOf } from '../../browser/lendWords';
 import { questionParts } from '../../context/questionParts';
+import { isSlackDraftWaiting } from '../../integrations/slack/isSlackDraftWaiting';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
 import { agentNounOf } from '../agentNounOf';
@@ -147,7 +148,9 @@ const attentionSubjectOf = ({ state, session, info }: Params): StateWordSubject 
     });
   }
   if (reason === 'slack-reply-waiting') {
-    const draft = state.sessionSlackDrafts[session.id]?.find(({ status }) => status === 'pending');
+    const draft = state.sessionSlackDrafts[session.id]?.find((candidate) =>
+      isSlackDraftWaiting({ draft: candidate }),
+    );
     return agentSubjectOf({ state, agents, text: draft?.body, at: draft?.createdAt });
   }
   if (reason === 'browser-ask') {
