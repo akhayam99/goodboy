@@ -76,7 +76,8 @@ person saved in it is gone (`windows-window-config.test.ts`). The title bar foll
 the theme of the app (`matchNativeAppearance`). In a release the keys of a browser,
 like F5 and Ctrl+P, stay with the page (`platform/browser_keys.rs`). Goodboy loads
 libraries only from its own folder and from the system, and that rule is the first
-thing `main` does (`platform/library_search.rs`). It builds one NSIS
+thing `main` does (`platform/library_search.rs`). A second start shows the open
+window and ends, which the walk checks with the window minimized. It builds one NSIS
 installer that installs per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 

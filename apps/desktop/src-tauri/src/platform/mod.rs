@@ -25,6 +25,7 @@ pub(crate) mod interface_addresses;
 pub(crate) mod key_monitor;
 #[cfg(windows)]
 pub(crate) mod library_search;
+pub(crate) mod one_app;
 #[cfg(target_os = "macos")]
 pub(crate) mod passkey_enclave;
 #[cfg(target_os = "macos")]

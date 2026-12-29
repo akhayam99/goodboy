@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { factsOf } from './windows-app/factsOf.mjs';
 import { installationOf } from './windows-app/installationOf.mjs';
 import { picturesIn } from './windows-app/picturesIn.mjs';
@@ -27,6 +27,16 @@ const WINDOWS = `Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForE
   [pscustomobject]@{ id = $_.Id; name = $_.ProcessName; title = $_.MainWindowTitle }
 }`;
 const CLOSE = '(Get-Process -Id $env:APP_ID).CloseMainWindow()';
+const NATIVE = `Add-Type -Namespace Goodboy -Name Native -MemberDefinition @'
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr window, int how);
+[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
+'@
+$window = (Get-Process -Id $env:APP_ID).MainWindowHandle`;
+const MINIMIZE = `& { ${NATIVE}
+  [Goodboy.Native]::ShowWindow($window, 6) | Out-Null
+  [Goodboy.Native]::IsIconic($window) }`;
+const IS_MINIMIZED = `& { ${NATIVE}
+  [Goodboy.Native]::IsIconic($window) }`;
 const PRESS_F5 = `& {
   $shell = New-Object -ComObject WScript.Shell
   $isInFront = $shell.AppActivate([int]$env:APP_ID)
@@ -98,6 +108,23 @@ const checkBrowserKeys = async ({ app }) => {
   });
 };
 
+const startTwice = async ({ installed, app }) => {
+  const env = { APP_ID: String(app.id) };
+  check({ isTrue: factsOf({ script: MINIMIZE, env })[0], problem: 'the window did not minimize' });
+  execFileSync(installed.app, [], { timeout: END_MS, stdio: 'ignore' });
+  await waitFor({
+    step: 'bring the first window back',
+    find: () => factsOf({ script: IS_MINIMIZED, env })[0] === false,
+    timeoutMs: END_MS,
+  });
+  const name = basename(installed.app).toLowerCase();
+  const running = factsOf({ script: PROCESSES }).filter((one) => one.name.toLowerCase() === name);
+  check({
+    isTrue: running.length === 1 && running[0].id === app.id,
+    problem: `after a second start: ${listed({ processes: running })}`,
+  });
+};
+
 const closeByWindow = async ({ app }) => {
   const tree = treeOf({ processes: factsOf({ script: PROCESSES }), root: app.id });
   factsOf({ script: CLOSE, env: { APP_ID: String(app.id) } });
@@ -146,6 +173,8 @@ const walk = async ({ setup, stage }) => {
   await closeByWindow({ app: stage.app });
   say({ done: 'closing the window ends every process' });
   await open({ installed, stage, name: '02-second-start' });
+  await startTwice({ installed, app: stage.app });
+  say({ done: 'a start while it is open shows the open window and ends' });
   await closeByWindow({ app: stage.app });
   stage.app = null;
   say({ done: 'it starts again' });

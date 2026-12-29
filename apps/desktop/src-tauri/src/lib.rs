@@ -206,6 +206,10 @@ pub fn run_query_cli() -> Option<i32> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let database_path = db::resolve_db_path().unwrap_or_default();
+    let Some(place) = platform::one_app::take(&database_path) else {
+        return;
+    };
     last_crash::install_panic_hook();
     launch_stamp::record();
     boot_breadcrumb::record("process-start", Some("start"));
@@ -365,6 +369,8 @@ pub fn run() {
         .setup(move |app| {
             use tauri::Manager;
             logging::init(app.handle());
+            place.is_drawn_by(app.handle());
+            app.manage(place);
             query_bridge::start(app.handle().clone());
             let resumed = app.handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -1086,6 +1092,11 @@ pub fn run() {
                     reply.shutdown();
                 }
                 drain_child_processes(app, true);
+            }
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(place) = tauri::Manager::try_state::<platform::one_app::Place>(app) {
+                    place.leave();
+                }
             }
         });
 }
