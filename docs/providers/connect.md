@@ -112,7 +112,7 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 
 The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
 
-A model you turn on starts as Standard. Auto may use it at once while the workspace has no saved **Order** (Workspace, Models). With a saved one, the provider starts off there.
+A model you turn on starts as Standard. Auto may use it at once while the workspace has no saved **Order** (Workspace, Models). All added providers share one place there, which starts off when the **Order** was saved before the first one was added.
 
 ## An agent you run
 

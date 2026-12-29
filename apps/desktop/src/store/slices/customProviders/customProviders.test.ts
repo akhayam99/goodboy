@@ -16,7 +16,6 @@ import {
   isModelHidden,
   setCustomProviders,
 } from '@goodboy/core/providers';
-import { getSetting, setSetting } from '@goodboy/db';
 import { insertCustomProvider, listCustomProviders } from '@goodboy/db/custom-provider';
 import {
   brandId,
@@ -25,7 +24,6 @@ import {
   type CustomProviderModel,
   type IsoDateTime,
 } from '@goodboy/types';
-import { SETTING_ADDED_MODELS_KEPT_OFF } from '../../../features/settings/settings';
 import {
   importStore,
   injectDbFault,
@@ -217,7 +215,7 @@ describe('a provider saved before each model had its own row', () => {
     expect(labelsOn()).toEqual(['harbor-embed']);
   });
 
-  it('asks the old rule once, so a provider added later has every picked model on', async () => {
+  it('has every picked model on for a provider added later, also after a new start', async () => {
     await startOnSavedData();
     await add();
     expect(labelsOn()).toEqual(['harbor-embed', 'harbor-large', 'Coder']);
@@ -228,38 +226,32 @@ describe('a provider saved before each model had its own row', () => {
     expect(labelsOn()).toEqual(['harbor-embed', 'harbor-large', 'Coder']);
   });
 
-  it('keeps the models off when the write fails, and writes them on the next start', async () => {
-    await openStorySqlite();
-    await insertCustomProvider({ db: storySqlite(), provider: SAVED });
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  it('adds nothing when the mark of a new provider cannot be written', async () => {
+    await startOnSavedData();
     injectDbFault({ match: /INSERT INTO settings/, message: 'disk full' });
 
-    await useAppStore.getState().loadCustomProviders();
+    await expect(add()).rejects.toThrow('disk full');
+
+    expect(calls.map((call) => call.command)).toEqual(['secret_set', 'secret_delete']);
+    expect(await listCustomProviders({ db: storySqlite() })).toHaveLength(1);
     expect(labelsOn()).toEqual(['harbor-embed']);
-    expect(warn).toHaveBeenCalledOnce();
-    expect(await getSetting(storySqlite(), SETTING_ADDED_MODELS_KEPT_OFF)).toBeNull();
-    warn.mockRestore();
   });
 
-  it('keeps the models off when the saved list cannot be read', async () => {
+  it('keeps the old rule for a provider an older build added in between', async () => {
     await openStorySqlite();
+    await useAppStore.getState().loadCustomProviders();
     await insertCustomProvider({ db: storySqlite(), provider: SAVED });
-    await setSetting(storySqlite(), SETTING_ADDED_MODELS_KEPT_OFF, '{broken');
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     await useAppStore.getState().loadCustomProviders();
 
     expect(labelsOn()).toEqual(['harbor-embed']);
-    warn.mockRestore();
   });
 
-  it('uses the list another window wrote first', async () => {
-    await openStorySqlite();
-    await insertCustomProvider({ db: storySqlite(), provider: SAVED });
-    await setSetting(storySqlite(), SETTING_ADDED_MODELS_KEPT_OFF, '[]');
+  it('turns on the last picked model, as before, when its models are edited', async () => {
+    await startOnSavedData();
 
-    await useAppStore.getState().loadCustomProviders();
+    await useAppStore.getState().updateCustomProviderModels({ id: SAVED.id, models: MODELS });
 
-    expect(labelsOn()).toEqual(['harbor-large', 'Coder', 'harbor-embed']);
+    expect(labelsOn()).toEqual(['Coder']);
   });
 });

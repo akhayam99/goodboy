@@ -64,7 +64,6 @@ export const storyDbStubs = () => ({
   getSetting: storySpies.getSetting,
   getSettings: storySpies.getSettings,
   setSetting: storySpies.setSetting,
-  insertSettingIfAbsent: vi.fn(async () => true),
   getWorkspaceValue: storySpies.getWorkspaceValue,
   getSessionById: storySpies.getSessionById,
   setWorkspaceValue: storySpies.setWorkspaceValue,

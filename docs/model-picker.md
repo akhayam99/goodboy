@@ -90,11 +90,11 @@ legacy starts hidden. A model the user showed by hand stays shown, and a second
 boot changes nothing (`followCatalogHidden`, `followHiddenModelsCatalog`). The
 first boot after the update only records the catalog.
 
-Added models once shared one line per provider name, and without a saved list only the
-last of them was on. The first boot that gives each model a line writes the others to
-`providers.addedModelsKeptOff` (`readModelsKeptOff`, `modelsOffByOldRule`), so nothing
-turns on by itself. The key is written once: a provider added later starts with every
-picked model on. A saved `providers.hiddenModels` wins over it.
+A provider added in the form has every picked model on. Adding it writes the settings key
+`providers.modelRows.<id>` first. A saved provider without that key follows the older rule
+(`readOlderProviderIds`, `modelsOffByOldRule`): only the last picked model of each provider
+name is on, so an update turns nothing on by itself. A saved `providers.hiddenModels` wins
+over both.
 
 Hidden also means never chosen automatically. `selectableModels` and
 `isModelHidden` (`modelVisibility.ts`) are the one filter. Every automatic choice

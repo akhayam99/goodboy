@@ -80,7 +80,7 @@ Pick a tile such as **Groq**, **Ollama** or **LM Studio** and its address is fil
 
 **Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Every model starts off. Turn on the ones you want: each starts as Standard and gets its own row in the picker. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
 
-The key stays in your system keychain. If you've saved an **Order**, a provider you add starts off there.
+The key stays in your system keychain. All the providers you add share one place in **Order**. If you saved an **Order** before adding the first one, that place starts off.
 
 ### Custom agents
 
