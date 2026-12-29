@@ -22,6 +22,7 @@ export const SEARCH_HINTS: Readonly<Record<string, string>> = {
   storage: 'free disk space and clean up branches',
   support: 'report a bug from inside the app',
   switching: 'move between tasks, keep your place',
+  team: 'Slack threads that wait for you',
   voice: 'say what you want done, on your Mac',
   work: 'every Lead agent and what it needs from you',
 };
