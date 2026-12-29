@@ -12,8 +12,6 @@ import {
 } from '@goodboy/types';
 import type { Database, PlainStatement } from '../client';
 
-const STUCK_START_MS = 10 * 60_000;
-
 const IS_AGENT_LIVE = `EXISTS (
   SELECT 1 FROM live_agents a
   JOIN sessions s ON s.id = a.session_id
@@ -164,11 +162,16 @@ export const listLimitContinuationsElsewhere = async ({
   }));
 };
 
-type MoveParams = {
+type RestingState = Exclude<LimitContinuationState, 'starting'>;
+
+type OneParams = {
   readonly db: Database;
   readonly id: ProviderRunId;
-  readonly from: LimitContinuationState;
-  readonly to: Exclude<LimitContinuationState, 'starting'>;
+};
+
+type MoveParams = OneParams & {
+  readonly from: RestingState;
+  readonly to: RestingState;
   readonly nowMs: number;
 };
 
@@ -180,95 +183,85 @@ export const moveLimitContinuation = async ({
   nowMs,
 }: MoveParams): Promise<boolean> => {
   const { rowsAffected } = await db.execute(
-    `UPDATE limit_continuations
-     SET state = ?, claimed_launch = NULL, updated_at = ?
-     WHERE id = ? AND state = ?`,
+    'UPDATE limit_continuations SET state = ?, updated_at = ? WHERE id = ? AND state = ?',
     [to, nowMs, id, from],
   );
   return rowsAffected > 0;
 };
 
-type ClaimParams = {
-  readonly db: Database;
-  readonly id: ProviderRunId;
-  readonly launchId: string | null;
-  readonly nowMs: number;
+export const readLimitContinuationState = async ({
+  db,
+  id,
+}: OneParams): Promise<LimitContinuationState | null> => {
+  const rows = await db.select<Pick<ContinuationRow, 'state'>>(
+    'SELECT state FROM limit_continuations WHERE id = ?',
+    [id],
+  );
+  return LIMIT_CONTINUATION_STATES.find((state) => state === rows[0]?.state) ?? null;
+};
+
+type ClaimParams = OneParams & {
+  readonly from: RestingState;
+  readonly claimedBy: string;
 };
 
 export const claimLimitContinuation = async ({
   db,
   id,
-  launchId,
-  nowMs,
+  from,
+  claimedBy,
 }: ClaimParams): Promise<boolean> => {
   const { rowsAffected } = await db.execute(
-    `UPDATE limit_continuations
-     SET state = 'starting', claimed_launch = ?, updated_at = ?
-     WHERE id = ? AND state = 'scheduled' AND EXISTS (
+    `UPDATE limit_continuations SET state = 'starting', claimed_by = ?
+     WHERE id = ? AND state = ? AND EXISTS (
        SELECT 1 ${FROM_OPEN_SESSIONS}
          AND l.id = limit_continuations.id AND a.status <> 'running' AND NOT ${IS_SUPERSEDED}
      )`,
-    [launchId, nowMs, id],
+    [claimedBy, id, from],
   );
   return rowsAffected > 0;
 };
 
-type HandBackParams = {
-  readonly db: Database;
-  readonly id: ProviderRunId;
+type HandBackParams = OneParams & {
+  readonly to: RestingState;
 };
 
-export const handBackLimitContinuation = async ({ db, id }: HandBackParams): Promise<boolean> => {
+export const handBackLimitContinuation = async ({
+  db,
+  id,
+  to,
+}: HandBackParams): Promise<boolean> => {
   const { rowsAffected } = await db.execute(
-    `UPDATE limit_continuations SET state = 'scheduled', claimed_launch = NULL
-     WHERE id = ? AND state = 'starting'`,
-    [id],
+    "UPDATE limit_continuations SET state = ?, claimed_by = NULL WHERE id = ? AND state = 'starting'",
+    [to, id],
   );
   return rowsAffected > 0;
 };
 
 type ReleaseParams = {
   readonly db: Database;
-  readonly launchId: string | null;
+  readonly ownIds: ReadonlyArray<ProviderRunId>;
+  readonly otherClaimers: ReadonlyArray<string>;
   readonly nowMs: number;
 };
 
-export const releaseStaleLimitContinuations = async ({
+export const releaseDeadLimitContinuations = async ({
   db,
-  launchId,
+  ownIds,
+  otherClaimers,
   nowMs,
 }: ReleaseParams): Promise<number> => {
   const { rowsAffected } = await db.execute(
-    `UPDATE limit_continuations
-     SET state = 'offered', claimed_launch = NULL, updated_at = ?
-     WHERE state = 'starting'
-       AND ((? IS NOT NULL AND claimed_launch IS NOT ?) OR updated_at < ?)`,
-    [nowMs, launchId, launchId, nowMs - STUCK_START_MS],
+    `UPDATE limit_continuations SET state = 'offered', claimed_by = NULL, updated_at = ?
+     WHERE state = 'starting' AND id NOT IN (SELECT value FROM json_each(?))
+       AND (claimed_by IS NULL OR claimed_by NOT IN (SELECT value FROM json_each(?)))`,
+    [nowMs, JSON.stringify(ownIds), JSON.stringify(otherClaimers)],
   );
   return rowsAffected;
 };
 
-type DeleteParams = {
-  readonly db: Database;
-  readonly id: ProviderRunId;
-};
-
-export const deleteLimitContinuation = async ({ db, id }: DeleteParams): Promise<void> => {
+export const deleteLimitContinuation = async ({ db, id }: OneParams): Promise<void> => {
   await db.execute('DELETE FROM limit_continuations WHERE id = ?', [id]);
-};
-
-type DeleteAgentParams = {
-  readonly db: Database;
-  readonly agentId: AgentId;
-};
-
-export const deleteAgentLimitContinuations = async ({
-  db,
-  agentId,
-}: DeleteAgentParams): Promise<void> => {
-  await db.execute("DELETE FROM limit_continuations WHERE agent_id = ? AND state <> 'starting'", [
-    agentId,
-  ]);
 };
 
 type SessionStatementParams = {
@@ -281,7 +274,7 @@ export const offerSessionContinuationsStatement = ({
   nowMs,
 }: SessionStatementParams): PlainStatement => ({
   sql: `UPDATE limit_continuations
-    SET state = 'offered', claimed_launch = NULL, updated_at = ?
+    SET state = 'offered', claimed_by = NULL, updated_at = ?
     WHERE session_id = ?`,
   params: [nowMs, sessionId],
 });

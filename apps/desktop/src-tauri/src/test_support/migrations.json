@@ -1085,6 +1085,6 @@
   },
   {
     "version": 272,
-    "sql": "\nCREATE TABLE limit_continuations (\n  id TEXT PRIMARY KEY,\n  agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,\n  provider TEXT NOT NULL,\n  reset_at INTEGER NOT NULL,\n  state TEXT NOT NULL DEFAULT 'offered' CHECK (state IN ('offered', 'scheduled', 'starting')),\n  payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),\n  claimed_launch TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (agent_id)\n);\nCREATE INDEX idx_limit_continuations_session ON limit_continuations (session_id);\nCREATE INDEX idx_limit_continuations_state_reset ON limit_continuations (state, reset_at);\n"
+    "sql": "\nCREATE TABLE limit_continuations (\n  id TEXT PRIMARY KEY,\n  agent_id TEXT NOT NULL REFERENCES agents(id) ON DELETE CASCADE,\n  session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,\n  provider TEXT NOT NULL,\n  reset_at INTEGER NOT NULL,\n  state TEXT NOT NULL DEFAULT 'offered' CHECK (state IN ('offered', 'scheduled', 'starting')),\n  payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),\n  claimed_by TEXT,\n  created_at INTEGER NOT NULL,\n  updated_at INTEGER NOT NULL,\n  UNIQUE (agent_id)\n);\nCREATE INDEX idx_limit_continuations_session ON limit_continuations (session_id);\nCREATE INDEX idx_limit_continuations_state_reset ON limit_continuations (state, reset_at);\n"
   }
 ]

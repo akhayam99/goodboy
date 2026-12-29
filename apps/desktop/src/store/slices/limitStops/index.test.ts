@@ -497,16 +497,6 @@ describe('what stops a scheduled continue', () => {
 
     expect(sendTurn).not.toHaveBeenCalled();
   });
-
-  it('forgets the stops of an agent that got a new turn and leaves the others', async () => {
-    await recordAndSchedule();
-    await slice().recordLimitStop({ stop: stopOf({ runId: RUN_B, agentId: AGENT_B }) });
-
-    await slice().clearAgentLimitStops({ agentId: AGENT_A });
-
-    expect(Object.keys(shown())).toEqual(['run-b']);
-    expect(await rows()).toEqual([{ id: 'run-b', state: 'offered' }]);
-  });
 });
 
 describe('a start that does not go through', () => {
@@ -577,7 +567,7 @@ describe('a start that does not go through', () => {
   it('offers a start that an earlier launch never finished, and starts nothing alone', async () => {
     await recordAndSchedule();
     await storySqlite().execute(
-      "UPDATE limit_continuations SET state = 'starting', claimed_launch = 'launch-before'",
+      "UPDATE limit_continuations SET state = 'starting', claimed_by = 'launch-before/main'",
     );
     forgetWindow();
     goTo(DUE_MS);

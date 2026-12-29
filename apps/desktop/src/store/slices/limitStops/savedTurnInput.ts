@@ -19,6 +19,7 @@ type LeftOutKey =
   | 'resolveCopyPath'
   | 'resolveThreadIds'
   | 'resolvedAsks'
+  | 'retryOf'
   | 'rowOrigin'
   | 'runId'
   | 'sentVia'

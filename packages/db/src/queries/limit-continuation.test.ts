@@ -14,13 +14,13 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { purgeAgentForDelete } from './agent';
 import {
   claimLimitContinuation,
-  deleteAgentLimitContinuations,
   deleteLimitContinuation,
   handBackLimitContinuation,
   listLimitContinuations,
   listLimitContinuationsElsewhere,
   moveLimitContinuation,
-  releaseStaleLimitContinuations,
+  readLimitContinuationState,
+  releaseDeadLimitContinuations,
   replaceLimitContinuation,
 } from './limit-continuation';
 import { archiveSession, purgeSessionForDelete, unarchiveSession } from './session';
@@ -51,8 +51,8 @@ const states = () => db.select('SELECT id, state FROM limit_continuations');
 
 const list = () => listLimitContinuations({ db, workspaceId: HARBORLINE });
 
-const claim = (launchId: string | null = 'launch-1') =>
-  claimLimitContinuation({ db, id: RUN, launchId, nowMs: NOW_MS });
+const claim = (claimedBy = 'launch-1/main') =>
+  claimLimitContinuation({ db, id: RUN, from: 'scheduled', claimedBy });
 
 beforeEach(async () => {
   db = await makeMigratedTestDatabase();
@@ -149,50 +149,59 @@ describe('claiming a start', () => {
     expect(await list()).toMatchObject([{ isSuperseded: true, isAgentRunning: true }]);
   });
 
-  it('hands an unused claim back', async () => {
-    await claim();
+  it('takes an offer nobody scheduled, and hands it back as it was', async () => {
+    await moveLimitContinuation({ db, id: RUN, from: 'scheduled', to: 'offered', nowMs: NOW_MS });
+    const take = () =>
+      claimLimitContinuation({ db, id: RUN, from: 'offered', claimedBy: 'launch-1/main' });
 
-    expect(await handBackLimitContinuation({ db, id: RUN })).toBe(true);
-    expect(await states()).toEqual([{ id: RUN, state: 'scheduled' }]);
+    expect(await take()).toBe(true);
+    expect(await take()).toBe(false);
+    expect(await readLimitContinuationState({ db, id: RUN })).toBe('starting');
+    expect(await handBackLimitContinuation({ db, id: RUN, to: 'offered' })).toBe(true);
+    expect(await list()).toEqual([
+      { ...stopped, state: 'offered', isSuperseded: false, isAgentRunning: false },
+    ]);
+  });
+
+  it('knows no state for a stop that is gone', async () => {
+    expect(await readLimitContinuationState({ db, id: NEXT_RUN })).toBeNull();
   });
 });
 
-describe('releasing a start that never finished', () => {
+describe('releasing a start whose window is gone', () => {
   const release = ({
-    launchId,
-    nowMs,
-  }: {
-    readonly launchId: string | null;
-    readonly nowMs: number;
-  }) => releaseStaleLimitContinuations({ db, launchId, nowMs });
+    ownIds = [],
+    otherClaimers = [],
+  }: Partial<
+    Pick<Parameters<typeof releaseDeadLimitContinuations>[0], 'ownIds' | 'otherClaimers'>
+  >) => releaseDeadLimitContinuations({ db, ownIds, otherClaimers, nowMs: NOW_MS + 60 * 60_000 });
 
-  it('offers again a start of an earlier launch, and leaves the one of this launch', async () => {
-    await claim('launch-1');
+  it('leaves the start this window still holds', async () => {
+    await claim();
 
-    expect(await release({ launchId: 'launch-1', nowMs: NOW_MS + 1 })).toBe(0);
-    expect(await release({ launchId: null, nowMs: NOW_MS + 1 })).toBe(0);
-    expect(await release({ launchId: 'launch-2', nowMs: NOW_MS + 1 })).toBe(1);
-    expect(await states()).toEqual([{ id: RUN, state: 'offered' }]);
+    expect(await release({ ownIds: [RUN] })).toBe(0);
+    expect(await states()).toEqual([{ id: RUN, state: 'starting' }]);
   });
 
-  it('offers again a start of this launch once it is ten minutes old', async () => {
-    await claim('launch-1');
+  it('leaves the start another open window holds, however long it waits', async () => {
+    await claim('launch-1/win-2');
 
-    expect(await release({ launchId: 'launch-1', nowMs: NOW_MS + 11 * 60_000 })).toBe(1);
+    expect(await release({ otherClaimers: ['launch-1/win-2'] })).toBe(0);
+  });
+
+  it.each([
+    ['this window lost in a reload', 'launch-1/main'],
+    ['a closed window held', 'launch-1/win-3'],
+    ['an earlier launch held', 'launch-0/win-2'],
+  ])('offers again the start %s', async (_reason, claimedBy) => {
+    await claim(claimedBy);
+
+    expect(await release({ otherClaimers: ['launch-1/win-2'] })).toBe(1);
+    expect(await states()).toEqual([{ id: RUN, state: 'offered' }]);
   });
 });
 
 describe('forgetting a continuation', () => {
-  it('leaves a start in progress when the agent gets a new turn', async () => {
-    await claim();
-    await deleteAgentLimitContinuations({ db, agentId: AGENT });
-    expect(await states()).toHaveLength(1);
-
-    await handBackLimitContinuation({ db, id: RUN });
-    await deleteAgentLimitContinuations({ db, agentId: AGENT });
-    expect(await states()).toEqual([]);
-  });
-
   it('deletes one by id', async () => {
     await deleteLimitContinuation({ db, id: RUN });
 

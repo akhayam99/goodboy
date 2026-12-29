@@ -214,14 +214,19 @@ focus (`app/hooks/useLimitContinueClock`). It starts a `scheduled` row one minut
 its reset, only in a window that shows the row's workspace, and only once the
 provider sign-ins are read.
 
-- One window starts it. `claimLimitContinuation` moves the row to `starting`
-  in one statement that also checks the agent did not run again, was not
-  finished or stopped by hand, and that its session is neither deleted nor
-  archived.
-- `onStarted` deletes the row. A refusal or an error before that puts it back
-  to `offered` and says why. Nothing is retried on its own.
-- A row left `starting` by an earlier launch, or for 10 minutes, goes back to
-  `offered`: the turn may have started, so a person decides.
+- The row is the only ticket to send the stopped request. The clock, **Retry**
+  and a new message to the agent all take it first (`claimLimitStop`,
+  `sendHoldingLimitStop`). `claimLimitContinuation` moves it to `starting` in one
+  statement that also checks the agent did not run again, was not finished or
+  stopped by hand, and that its session is neither deleted nor archived. A
+  **Retry** that finds it `starting` sends nothing.
+- `onStarted` deletes the row. A refusal or an error before that puts it back:
+  to `offered` after a start of the clock, which says why, and to what it was
+  after a **Retry** or a message. Nothing is retried on its own.
+- `claimed_by` names the launch and the window. A row stays `starting` for as long
+  as its window waits, up to 30 minutes for a busy folder. It goes back to
+  `offered` once that window closed, reloaded or belongs to an earlier launch
+  (`releaseDeadLimitStops`): the turn may have started, so a person decides.
 - More than 24 hours after the reset (or after the click, if later) the row
   goes back to `offered` with a notice.
 - The stored request never holds `force`, the one time permissions or the

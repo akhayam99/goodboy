@@ -53,6 +53,7 @@ export const useRetryRun = ({ sessionId, agentId, events, worktreePath }: Params
           sessionId,
           agentId,
           content: source.content,
+          retryOf: runId,
           resolvedAsks: retryAsksOf({ events, runId }),
           ...(attachments.length > 0 ? { attachments } : {}),
           ...(override !== undefined ? { override } : {}),

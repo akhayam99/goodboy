@@ -1,10 +1,8 @@
-import { releaseStaleLimitContinuations } from '@goodboy/db';
 import type { ProviderRunId, WorkspaceId } from '@goodboy/types';
-import { tauriDatabase } from '../../../shared/lib/db';
-import { readLaunchId } from '../../../shared/lib/readLaunchId';
 import { LATE_START_MAX_MS, RESET_GRACE_MS } from './constants';
 import { noticeLimitStop } from './noticeLimitStop';
 import { noticeLimitStopsElsewhere } from './noticeLimitStopsElsewhere';
+import { releaseDeadLimitStops } from './releaseDeadLimitStops';
 import { refreshLimitStops, type LimitStopRow } from './refreshLimitStops';
 import { setLimitStopScheduled } from './setLimitStopScheduled';
 import { startLimitStop } from './startLimitStop';
@@ -41,11 +39,7 @@ const startOrOffer = async ({ set, get, entry }: EntryParams): Promise<void> => 
 };
 
 const sweep = async ({ set, get, workspaceId }: SweepParams): Promise<void> => {
-  await releaseStaleLimitContinuations({
-    db: tauriDatabase,
-    launchId: await readLaunchId(),
-    nowMs: Date.now(),
-  });
+  await releaseDeadLimitStops();
   const entries = await refreshLimitStops({ set, get, workspaceId });
   for (const entry of entries ?? []) {
     if (get().limitStopsWorkspaceId !== workspaceId) {

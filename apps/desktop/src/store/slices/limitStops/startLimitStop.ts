@@ -1,10 +1,3 @@
-import {
-  claimLimitContinuation,
-  deleteLimitContinuation,
-  handBackLimitContinuation,
-} from '@goodboy/db';
-import { tauriDatabase } from '../../../shared/lib/db';
-import { readLaunchId } from '../../../shared/lib/readLaunchId';
 import { limitResetWordsOf } from '../../../features/chat/limitResetWordsOf';
 import { isTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { CHECK_STATE, NOTHING_CHANGED } from '../notifications/errorRecovery';
@@ -13,11 +6,13 @@ import { sessionById } from '../sessions/sessionIndex';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
 import type { SendTurnResult } from '../turn/types';
+import { claimLimitStop } from './claimLimitStop';
 import { START_WAIT_MAX_MS } from './constants';
+import { forgetLimitStop } from './forgetLimitStop';
 import { keepLimitStops } from './keepLimitStops';
 import { limitStopReads } from './limitStopReads';
 import { noticeAutoOfRefusedContinue } from './noticeAutoOfRefusedContinue';
-import { offerLimitStopAgain } from './offerLimitStopAgain';
+import { returnLimitStop } from './returnLimitStop';
 import type { LimitStop } from './state';
 import type { LimitStopsDeps } from './types';
 
@@ -34,20 +29,19 @@ type FailedParams = Params & {
   readonly hasStarted: boolean;
 };
 
-const forget = async ({ stop }: Pick<Params, 'stop'>): Promise<void> => {
-  try {
-    await deleteLimitContinuation({ db: tauriDatabase, id: stop.runId });
-  } catch (error) {
-    console.warn('forgetting a continue that started failed', error);
-  }
+type PutBackParams = Params & {
+  readonly to: 'offered' | 'scheduled';
 };
+
+const putBack = ({ set, get, stop, to }: PutBackParams): Promise<void> =>
+  returnLimitStop({ set, get, runId: stop.runId, sessionId: stop.sessionId, to, stop });
 
 const settleUnstarted = async ({ set, get, stop, result }: SettledParams): Promise<void> => {
   if (result.isLaneQueued === true || result.isAlreadySent === true) {
-    await forget({ stop });
+    await forgetLimitStop({ set, runId: stop.runId });
     return;
   }
-  await offerLimitStopAgain({ set, get, stop });
+  await putBack({ set, get, stop, to: 'offered' });
   const refusal = turnRefusalOf({ result });
   if (refusal === null) {
     return;
@@ -67,7 +61,7 @@ const settleUnstarted = async ({ set, get, stop, result }: SettledParams): Promi
 
 const settleFailed = async ({ set, get, stop, error, hasStarted }: FailedParams): Promise<void> => {
   if (!hasStarted) {
-    await offerLimitStopAgain({ set, get, stop });
+    await putBack({ set, get, stop, to: 'offered' });
   }
   if (isTranscriptOwnedTurnError({ error })) {
     return;
@@ -85,7 +79,7 @@ const sendStoppedTurn = async ({ set, get, stop }: Params): Promise<void> => {
     await get().loadAgentTranscript(stop.sessionId, stop.agentId);
   }
   if (sessionById(get().sessions, stop.sessionId) === undefined) {
-    await handBackLimitContinuation({ db: tauriDatabase, id: stop.runId });
+    await putBack({ set, get, stop, to: 'scheduled' });
     return;
   }
   let hasStarted = false;
@@ -101,7 +95,7 @@ const sendStoppedTurn = async ({ set, get, stop }: Params): Promise<void> => {
       message: `Continued after the usage limit reset ${limitResetWordsOf({ resetAtMs: stop.resetAtMs, nowMs: Date.now() })}.`,
       at: nowIso({}),
     });
-    void forget({ stop });
+    void forgetLimitStop({ set, runId: stop.runId });
     release();
   };
   const finished = get()
@@ -116,12 +110,10 @@ const sendStoppedTurn = async ({ set, get, stop }: Params): Promise<void> => {
 };
 
 export const startLimitStop = async ({ set, get, stop }: Params): Promise<void> => {
-  const isClaimed = await claimLimitContinuation({
-    db: tauriDatabase,
-    id: stop.runId,
-    launchId: await readLaunchId(),
-    nowMs: Date.now(),
-  });
+  if (sessionById(get().sessions, stop.sessionId) === undefined) {
+    return;
+  }
+  const isClaimed = await claimLimitStop({ runId: stop.runId, from: 'scheduled' });
   if (!isClaimed) {
     return;
   }

@@ -1767,7 +1767,7 @@ CREATE TABLE limit_continuations (
   reset_at INTEGER NOT NULL,
   state TEXT NOT NULL DEFAULT 'offered' CHECK (state IN ('offered', 'scheduled', 'starting')),
   payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),
-  claimed_launch TEXT,
+  claimed_by TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
   UNIQUE (agent_id)
