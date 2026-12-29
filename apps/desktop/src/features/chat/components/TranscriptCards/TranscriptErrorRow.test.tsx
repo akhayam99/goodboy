@@ -105,9 +105,11 @@ describe('the limit panel in a stopped turn', () => {
 
     await click(`Continue ${AT}`);
 
-    expect(
-      screen.queryByText(`Continues ${AT}, or when you next open this workspace`),
-    ).not.toBeNull();
+    const words = screen.getByText(`Continues ${AT}, or when you next open this workspace.`);
+    expect(words.parentElement?.contains(screen.getByText('Stopped'))).toBe(true);
+    expect(words.parentElement?.contains(screen.getByRole('button', { name: 'Cancel' }))).toBe(
+      false,
+    );
     expect(screen.queryByRole('button', { name: `Continue ${AT}` })).toBeNull();
   });
 

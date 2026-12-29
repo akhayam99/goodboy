@@ -27,27 +27,20 @@ export const LimitContinueAction = ({ runId }: Props) => {
   const when = limitResetWordsOf({ resetAtMs: stop.resetAtMs, nowMs });
   if (stop.isScheduled) {
     return (
-      <>
-        <span className="text-meta text-muted-foreground">
-          {isReset
-            ? 'Continues in a moment'
-            : `Continues ${when}, or when you next open this workspace`}
-        </span>
-        <Button
-          size="sm"
-          variant="ghost"
-          isBusy={pending.pendingKeys.has(CANCEL_KEY)}
-          onClick={() =>
-            void pending.run({
-              key: CANCEL_KEY,
-              failureTitle: "Couldn't cancel the continuation",
-              task: () => cancelLimitContinue({ runId }),
-            })
-          }
-        >
-          Cancel
-        </Button>
-      </>
+      <Button
+        size="sm"
+        variant="ghost"
+        isBusy={pending.pendingKeys.has(CANCEL_KEY)}
+        onClick={() =>
+          void pending.run({
+            key: CANCEL_KEY,
+            failureTitle: "Couldn't cancel the continuation",
+            task: () => cancelLimitContinue({ runId }),
+          })
+        }
+      >
+        Cancel
+      </Button>
     );
   }
   return (

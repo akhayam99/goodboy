@@ -22,7 +22,7 @@ describe('limit continue scene', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Continue (\w+ )?at / }));
 
     expect(
-      screen.queryByText(/^Continues .*, or when you next open this workspace$/),
+      screen.queryByText(/^Continues .*, or when you next open this workspace\.$/),
     ).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('button', { name: /^Continue (\w+ )?at / })).not.toBeNull();
