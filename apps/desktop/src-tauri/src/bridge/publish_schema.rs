@@ -99,6 +99,20 @@ pub struct OfferedAmount {
     pub text: String,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AlwaysRuleScope {
+    Workspace,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AlwaysRule {
+    pub scope: AlwaysRuleScope,
+    pub label: String,
+    pub pattern: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum Decision {
@@ -130,6 +144,8 @@ pub enum Decision {
         tool_name: String,
         input_summary: String,
         command: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        always_rule: Option<AlwaysRule>,
     },
     #[serde(rename_all = "camelCase")]
     Limit {
@@ -145,6 +161,8 @@ pub enum Decision {
         draft_id: String,
         version: String,
         draft: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        verb: Option<String>,
     },
     #[serde(rename_all = "camelCase")]
     Run {
