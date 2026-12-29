@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { controlsOn } from './controlsOn.mjs';
 import { factsOf } from './factsOf.mjs';
 
 const SCREEN = `& {
@@ -11,14 +12,30 @@ const SCREEN = `& {
   $picture.Save($env:PICTURE, [System.Drawing.Imaging.ImageFormat]::Png)
 }`;
 
-export const picturesIn = ({ folder }) => ({
-  ofPage: async ({ page, name }) => {
+const lineOf = ({ role, name, isDisabled }) => `${role}: ${name}${isDisabled ? ' (off)' : ''}`;
+
+export const picturesIn = ({ folder }) => {
+  const ofPage = async ({ page, name }) => {
     const { data } = await page.send({
       method: 'Page.captureScreenshot',
       params: { format: 'png' },
     });
     writeFileSync(join(folder, `${name}.png`), Buffer.from(data, 'base64'));
-  },
-  ofScreen: ({ name }) =>
-    factsOf({ script: SCREEN, env: { PICTURE: join(folder, `${name}-screen.png`) } }),
-});
+  };
+  const ofWords = async ({ page, name }) => {
+    const text = await page.read({ expression: 'document.body.innerText' });
+    const controls = (await controlsOn({ page })).filter((control) => control.name !== '');
+    writeFileSync(
+      join(folder, `${name}.txt`),
+      `${text}\n\n${controls.map((control) => lineOf(control)).join('\n')}\n`,
+    );
+  };
+  const ofScreen = ({ name }) =>
+    factsOf({ script: SCREEN, env: { PICTURE: join(folder, `${name}-screen.png`) } });
+  const ofBoth = async ({ page, name }) => {
+    await ofPage({ page, name });
+    await ofWords({ page, name });
+    ofScreen({ name });
+  };
+  return { ofScreen, ofBoth };
+};
