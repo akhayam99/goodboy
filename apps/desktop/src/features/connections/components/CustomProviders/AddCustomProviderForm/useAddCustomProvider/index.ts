@@ -67,8 +67,7 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
   };
 
   const save = async () => {
-    const kept = catalog === null ? drafts : drafts.filter((draft) => draft.isEnabled);
-    const parsed = modelsOfDrafts({ drafts: kept });
+    const parsed = modelsOfDrafts({ drafts: drafts.filter((draft) => draft.isEnabled) });
     if (parsed.kind === 'invalid') {
       setError(parsed.reason);
       return;

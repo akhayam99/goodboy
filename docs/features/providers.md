@@ -78,7 +78,7 @@ Add any service that answers like the OpenAI API, such as a gateway, a hosted mo
 
 Pick a tile such as **Groq**, **Ollama** or **LM Studio** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
 
-**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Every model starts off. Turn on the ones you want: each starts as Standard and gets its own row in the picker. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
+**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Every model starts off. Turn on the ones you want: only those are saved, and each starts as Standard with its own row in the picker. A long list has a search. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
 
 The key stays in your system keychain. All the providers you add share one place in **Order**. If you saved an **Order** before adding the first one, that place starts off.
 
