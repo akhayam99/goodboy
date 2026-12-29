@@ -3,11 +3,10 @@ import type {
   PermissionDecisionOutcome,
   PermissionRequest,
   PermissionRule,
-  PermissionRulePattern,
   SessionId,
   WorkspaceId,
 } from '@goodboy/types';
-import { commandToolOf } from './commandToolOf';
+import { holdsCommand } from './holdsCommand';
 import { compiledToolMatcher, formatToolPattern } from './matcher';
 import { SCOPE_RANK, isApplicable } from './shared';
 
@@ -25,16 +24,17 @@ type RuleParams = {
   readonly rule: PermissionRule;
 };
 
-type HeldParams = RuleParams & {
+type MatchParams = RuleParams & {
   readonly toolName: string;
+  readonly input: unknown;
 };
 
-const heldPatternOf = ({ rule, toolName }: HeldParams): PermissionRulePattern => {
-  const isHeldCommand =
-    rule.decision !== 'allow' &&
-    commandToolOf({ toolName: rule.pattern.tool }) !== null &&
-    commandToolOf({ toolName }) !== null;
-  return isHeldCommand ? { ...rule.pattern, tool: toolName } : rule.pattern;
+const isMatch = ({ rule, toolName, input }: MatchParams): boolean => {
+  const { pattern, decision } = rule;
+  return (
+    compiledToolMatcher({ pattern }).matches({ toolName, input }) ||
+    (decision !== 'allow' && holdsCommand({ pattern, toolName, input }))
+  );
 };
 
 const specificity = ({ rule }: RuleParams): number =>
@@ -66,15 +66,9 @@ export class PermissionEngine {
   }
 
   decide({ request, rules, context }: DecideParams): PermissionDecision {
+    const { toolName, input } = request;
     const matched = rules.filter(
-      (rule) =>
-        isApplicable(rule, context) &&
-        compiledToolMatcher({
-          pattern: heldPatternOf({ rule, toolName: request.toolName }),
-        }).matches({
-          toolName: request.toolName,
-          input: request.input,
-        }),
+      (rule) => isApplicable(rule, context) && isMatch({ rule, toolName, input }),
     );
     const winner = [...matched].sort(compareRules)[0];
     if (winner === undefined) {

@@ -34,6 +34,10 @@ for Bash is never an allow for PowerShell. A deny holds in both.
 - A glob is matched in linear time. `*` stays inside one command and does not
   cross `/`, `:`, `;`, `&`, `|`, a backtick or a line break, so `Bash(git *)`
   matches `git status` and not `git status && rm -rf ~`. Only `**` crosses them.
+- A deny or ask rule for a command holds when any command of the line fits it
+  (`holdsCommand`), as the CLI does. Each one is read with and without its
+  redirects, `*` crosses every character, and `make *` holds for `make` alone too.
+  The lines after a here-document's first are not read.
 - A path is resolved before it is compared (`rulePathOf`), so `/work/a/../b` is
   `/work/b`. A Windows path is written `//c/work/...`, as the CLI compares it, and
   a rule finds it in any spelling and case. A name that is no plain place of this
@@ -112,6 +116,8 @@ for Bash is never an allow for PowerShell. A deny holds in both.
   rule, and the agent is told so it carries on another way. The session-wide ban
   is a separate overflow item, **Never allow "pnpm test" in this session**, which
   names the command prefix (the whole tool for an edit), never the bare tool.
+  The prefix ends at the first redirect, so a no to `make 2>&1 | tail` is a no to
+  `make`. **Always allow** is left out when a redirect cuts the prefix.
 
 ### What the card shows
 

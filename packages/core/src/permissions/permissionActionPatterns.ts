@@ -8,6 +8,8 @@ import { isPlainRuleText } from './isPlainRuleText';
 import { ownToolTokenOf } from './ownToolTokenOf';
 import { rulePathOf } from './rulePathOf';
 import { ruleRefusalOf } from './ruleRefusalOf';
+import { shellCommandsOf, type ShellCommand } from './shellCommandsOf';
+import { withoutProgramEnding } from './withoutProgramEnding';
 
 const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
 
@@ -27,11 +29,7 @@ const RUNNER_COMMANDS: ReadonlySet<string> = new Set([
   'python3',
 ]);
 
-const PROGRAM_SUFFIX = /\.(?:exe|cmd)$/;
-
 const QUERY_PREFIX_TOKENS = 4;
-
-const CHAIN_OPERATORS: ReadonlyArray<string> = ['&', '|', ';', '\n', '\r'];
 
 type StringFieldParams = {
   readonly input: unknown;
@@ -60,38 +58,26 @@ type InputOnly = {
 
 const filePathOf = ({ input }: InputOnly): string => stringField({ input, key: 'file_path' }) ?? '';
 
-type FirstSegmentParams = {
-  readonly command: string;
-};
-
-const firstSegment = ({ command }: FirstSegmentParams): string => {
-  let cut = command.trim();
-  for (const operator of CHAIN_OPERATORS) {
-    const idx = cut.indexOf(operator);
-    if (idx !== -1) {
-      cut = cut.slice(0, idx);
-    }
-  }
-  return cut.trim();
-};
-
 type WordParams = {
   readonly word: string;
 };
 
 const isRunner = ({ word }: WordParams): boolean =>
-  RUNNER_COMMANDS.has(word.toLowerCase().replace(PROGRAM_SUFFIX, ''));
+  RUNNER_COMMANDS.has(withoutProgramEnding({ name: word }).toLowerCase());
 
-export const commandPrefix = ({ command }: FirstSegmentParams): string => {
-  const segment = firstSegment({ command });
-  const tokens = segment.split(/\s+/).filter((token) => token.length > 0);
+type TextParams = {
+  readonly text: string;
+};
+
+const prefixOf = ({ text }: TextParams): string => {
+  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
   const [first, second] = tokens;
   if (first === undefined) {
-    return segment;
+    return '';
   }
   const queryTokens = tokens.slice(0, QUERY_PREFIX_TOKENS);
   if (
-    ownToolTokenOf({ command: segment }) !== null &&
+    ownToolTokenOf({ command: text }) !== null &&
     second === 'query' &&
     queryTokens.length === QUERY_PREFIX_TOKENS &&
     queryTokens.every((token) => !token.startsWith('-'))
@@ -103,6 +89,19 @@ export const commandPrefix = ({ command }: FirstSegmentParams): string => {
   }
   return first;
 };
+
+type CommandParams = {
+  readonly command: string;
+};
+
+const firstCommandOf = ({ command }: CommandParams): ShellCommand | undefined =>
+  shellCommandsOf({ command: command.trim() })[0];
+
+export const commandPrefix = ({ command }: CommandParams): string =>
+  prefixOf({ text: firstCommandOf({ command })?.head ?? '' });
+
+const isCutByRedirect = ({ command }: CommandParams): boolean =>
+  prefixOf({ text: firstCommandOf({ command })?.text ?? '' }) !== commandPrefix({ command });
 
 export type ToolClass = 'shell' | 'edit' | 'read' | 'other';
 
@@ -252,7 +251,8 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
     const subject = `"${prefix.replaceAll('"', '')}"`;
     const pattern: PermissionRulePattern = { tool: tool.name, argsMatcher: `${prefix} *` };
     const isPlain = prefix !== '' && isPlainRuleText({ text: prefix });
-    const isClear = tool.shell === 'bash' || isPlainPowerShell({ command });
+    const isClear =
+      !isCutByRedirect({ command }) && (tool.shell === 'bash' || isPlainPowerShell({ command }));
     return {
       pattern,
       subject,
@@ -260,7 +260,7 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
       sessionPattern: command.trim() === '' ? pattern : { tool: tool.name },
       sessionLabel: 'Allow all commands in this session',
       isSavable: isPlain && isClear && ruleRefusalOf({ pattern, decision: 'allow' }) === null,
-      isDeniable: isPlain && ownToolTokenOf({ command }) === null,
+      isDeniable: isPlain && ownToolTokenOf({ command: prefix }) === null,
     };
   }
   const toolClass = toolClassOf({ toolName });
