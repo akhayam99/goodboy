@@ -3,6 +3,7 @@ import { formatError } from '@goodboy/ui';
 import { isWindows } from '../../../shared/platform/isWindows';
 import { getPendingUpdate } from './pendingUpdate';
 import { progressFrom } from './downloadProgress';
+import { findUpdateAgain } from './findUpdateAgain';
 import { installAndEnd } from './installAndEnd';
 import { relaunchWithResume } from './relaunchWithResume';
 import type { GetFn, SetFn } from './types';
@@ -17,7 +18,7 @@ type FailParams = {
 
 export const applyUpdate = (set: SetFn, get: GetFn) => {
   return async (): Promise<void> => {
-    const update = getPendingUpdate();
+    const update = getPendingUpdate() ?? (await findUpdateAgain({ set, get }));
     if (update === null) {
       return;
     }

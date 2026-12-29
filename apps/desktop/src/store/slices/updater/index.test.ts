@@ -438,6 +438,26 @@ describe('updater slice', () => {
       );
     });
 
+    it('finds the update again on Retry, after the app started anew', async () => {
+      const steps = stepsOf({ install: async () => undefined });
+      const { slice, getState } = harness();
+      await slice.applyUpdate();
+      expect(steps).toEqual(['download', 'restart_prepare', 'install']);
+      expect(getState().updateVersion).toBe('0.2.0');
+    });
+
+    it('says why when Retry can not reach the list, and offers it again', async () => {
+      const steps = stepsOf({ install: async () => undefined });
+      checkMock.mockRejectedValue(new Error('offline'));
+      const { slice, getState, reportError } = harness();
+      await slice.applyUpdate();
+      expect(steps).toEqual([]);
+      expect(getState().updateFailure).toEqual({ phase: 'check', message: 'offline' });
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ recovery: { action: { kind: 'retry-update' } } }),
+      );
+    });
+
     it('touches no agent when the download fails', async () => {
       const steps = stepsOf({ install: async () => undefined });
       checkMock.mockResolvedValue({

@@ -20,6 +20,9 @@ const ANSWER_LIMIT: Duration = Duration::from_secs(20);
 const ASK_AGAIN: Duration = Duration::from_millis(500);
 const NO_ANSWER: &str = "Goodboy is open already, but it does not answer. End Goodboy in Task Manager, then open it again.";
 
+const NOT_REACHED: &str = "Goodboy is open already, as administrator. Use the window that is open, or close it and open Goodboy again.";
+const NOT_STARTED: &str = "Goodboy couldn't start. Restart the PC, then open it again.";
+
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()
 }
@@ -161,8 +164,15 @@ fn take_named(name: &str, limit: Duration, show: Show) -> io::Result<Taken> {
     })
 }
 
-fn say_no_answer() {
-    let (text, title) = (wide(NO_ANSWER), wide("Goodboy"));
+fn reason_of(error: &io::Error) -> &'static str {
+    match error.kind() {
+        io::ErrorKind::PermissionDenied => NOT_REACHED,
+        _ => NOT_STARTED,
+    }
+}
+
+fn say(sentence: &str) {
+    let (text, title) = (wide(sentence), wide("Goodboy"));
     unsafe {
         MessageBoxW(
             std::ptr::null_mut(),
@@ -183,8 +193,12 @@ pub(crate) fn take(database: &Path) -> Option<Place> {
     match take_named(&name_of(database), ANSWER_LIMIT, show) {
         Ok(Taken::First(held)) => Some(Place { held, app }),
         Ok(Taken::Shown) => None,
-        Ok(Taken::Silent) | Err(_) => {
-            say_no_answer();
+        Ok(Taken::Silent) => {
+            say(NO_ANSWER);
+            None
+        }
+        Err(error) => {
+            say(reason_of(&error));
             None
         }
     }
@@ -278,6 +292,14 @@ mod tests {
             .expect("the first");
 
         assert_eq!(start_again(&name, LIMIT).join().expect("a start"), "first");
+    }
+
+    #[test]
+    fn a_place_held_by_an_administrator_is_never_called_stuck() {
+        let refused = io::Error::from_raw_os_error(5);
+
+        assert_eq!(reason_of(&refused), NOT_REACHED);
+        assert_eq!(reason_of(&io::Error::from_raw_os_error(8)), NOT_STARTED);
     }
 
     #[test]
