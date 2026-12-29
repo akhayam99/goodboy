@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest';
-import { Microphone, TextCursorInput } from '@goodboy/ui/icons';
+import { ConciergeBell, Microphone } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from './conceptIcons';
 
 vi.hoisted(() => {
@@ -11,8 +11,8 @@ vi.hoisted(() => {
 });
 
 describe('the icons on Windows', () => {
-  it('draws Fido as typed text, since nobody can talk to it there', () => {
-    expect(CONCEPT_ICONS.voice).toBe(TextCursorInput);
+  it('draws Fido as a desk bell, since nobody can talk to it there', () => {
+    expect(CONCEPT_ICONS.voice).toBe(ConciergeBell);
   });
 
   it('draws no concept with a microphone', () => {
@@ -20,7 +20,7 @@ describe('the icons on Windows', () => {
   });
 
   it('gives Fido a glyph no other concept has', () => {
-    const owners = Object.entries(CONCEPT_ICONS).filter(([, glyph]) => glyph === TextCursorInput);
+    const owners = Object.entries(CONCEPT_ICONS).filter(([, glyph]) => glyph === ConciergeBell);
     expect(owners.map(([concept]) => concept)).toEqual(['voice']);
   });
 });

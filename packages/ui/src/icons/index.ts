@@ -59,6 +59,7 @@ export { Code as Code2 } from './generated/Code';
 export { Code as CodeXml } from './generated/Code';
 export { ShapeUnite as Combine } from './generated/ShapeUnite';
 export { Compass } from './generated/Compass';
+export { ServiceDesk as ConciergeBell } from './generated/ServiceDesk';
 export { Contrast } from './generated/Contrast';
 export { SplitScreen as Columns2 } from './generated/SplitScreen';
 export { Copy } from './generated/Copy';
