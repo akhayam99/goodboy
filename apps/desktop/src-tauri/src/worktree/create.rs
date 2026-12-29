@@ -5,6 +5,7 @@ use super::exclude::ensure_goodboy_excluded;
 use super::foreign::{add_remote_backed_worktree, attachable_source, BranchSource};
 use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
+use super::remove::forget_missing_with;
 use super::root::requested_parent;
 use super::slug::sanitize_slug;
 use super::types::{CreateArgs, CreatedWorktree, WorktreeInfo};
@@ -86,7 +87,16 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         ensure_goodboy_excluded(&repo_path);
     }
 
-    if let Some(existing) = find_existing(&repo_path, &worktree_path)? {
+    let existing = find_existing(&repo_path, &worktree_path)?;
+    let is_record_alone = cfg!(windows)
+        && existing
+            .as_ref()
+            .is_some_and(|found| found.branch.is_some())
+        && std::fs::symlink_metadata(&worktree_path).is_err();
+    if is_record_alone {
+        forget_missing_with(&repo_path, &worktree_path, &mut |cwd, args| git(cwd, args))?;
+    }
+    if let Some(existing) = existing.filter(|_| !is_record_alone) {
         return Ok(CreatedWorktree {
             worktree_path: existing.path,
             branch_name: existing.branch.unwrap_or(branch_name),

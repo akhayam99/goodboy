@@ -106,6 +106,34 @@ fn prefixed_paths(
         .collect())
 }
 
+fn folders_that_stay(
+    connection: &Connection,
+    project_id: &str,
+    short_root: Option<&str>,
+) -> Result<usize, ProjectRelocationError> {
+    let Some(short_root) = short_root else {
+        return Ok(0);
+    };
+    let mut statement = connection.prepare(
+        "SELECT worktree_path FROM session_worktrees WHERE project_id = ? AND worktree_path IS NOT NULL",
+    )?;
+    let rows = statement.query_map([project_id], |row| row.get::<_, String>(0))?;
+    Ok(rows
+        .filter_map(Result::ok)
+        .filter(|path| has_prefix(path, short_root))
+        .count())
+}
+
+fn count_folders_that_stay(db: &Db, project_id: &str) -> usize {
+    let short_root = crate::worktree::short_root().map(|root| root.to_string_lossy().into_owned());
+    db.0.lock()
+        .ok()
+        .and_then(|connection| {
+            folders_that_stay(&connection, project_id, short_root.as_deref()).ok()
+        })
+        .unwrap_or_default()
+}
+
 fn verify_move(
     tx: &Transaction<'_>,
     project_id: &str,
@@ -492,7 +520,8 @@ fn relocate_blocking(
         relocation_id: args.relocation_id.clone(),
         repaired_git_links: outcome.repair_error.is_none(),
         repair_error: outcome.repair_error,
-        restored_session_folders: worktree_paths.len(),
+        restored_session_folders: worktree_paths.len()
+            + count_folders_that_stay(db, &args.project_id),
     })
 }
 
@@ -539,7 +568,7 @@ fn undo_blocking(
         relocation_id: args.relocation_id.clone(),
         repaired_git_links: outcome.repair_error.is_none(),
         repair_error: outcome.repair_error,
-        restored_session_folders: worktree_paths.len(),
+        restored_session_folders: worktree_paths.len() + count_folders_that_stay(db, &project_id),
     })
 }
 
@@ -751,6 +780,37 @@ mod tests {
             place("SELECT worktree_path FROM session_worktrees WHERE id = 'beside'"),
             r"C:\work\ledger-core-old\task"
         );
+    }
+
+    #[test]
+    fn a_worktree_in_the_short_folder_stays_where_it_is_and_counts_as_back() {
+        let mut connection = database();
+        seed(&connection);
+        let short = r"C:\Users\Rowan Vale\.goodboy\wt";
+        let folder = r"C:\Users\Rowan Vale\.goodboy\wt\0a1b2c3d\gb-totals";
+        insert_project(&connection, "ledger", r"C:\work\ledger-core");
+        insert_mount(&connection, "short", "ledger", folder);
+
+        let paths = relocate_with_connection(
+            &mut connection,
+            &move_args("ledger", r"C:\work\ledger-core", r"D:\kept\ledger-core"),
+            2,
+        )
+        .expect("move succeeds");
+
+        assert!(paths.is_empty());
+        assert_eq!(
+            text(
+                &connection,
+                "SELECT worktree_path FROM session_worktrees WHERE id = 'short'"
+            ),
+            folder
+        );
+        let count = |root: Option<&str>| {
+            folders_that_stay(&connection, "ledger", root).expect("folders count")
+        };
+        assert_eq!(count(Some(short)), 1);
+        assert_eq!(count(None), 0);
     }
 
     #[test]

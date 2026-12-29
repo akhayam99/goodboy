@@ -11,7 +11,8 @@ use thiserror::Error;
 
 use crate::repo::{has_commit, is_repo_root};
 use crate::worktree::{
-    delete_what_git_left, discard_checkout, git, ignored_files_at_risk, in_progress_operation,
+    delete_what_git_left, discard_own_worktree, git, ignored_files_at_risk, in_progress_operation,
+    prune_what_git_left,
 };
 use clear::{
     align_main, checked_snapshot, clear_root, recover, rev, verified_worktree,
@@ -185,7 +186,7 @@ pub struct RollbackReport {
 }
 
 fn remove_worktree(root: &Path, worktree_path: &Path, left: &mut Vec<NotUndone>) {
-    if let Err(error) = discard_checkout(root, worktree_path) {
+    if let Err(error) = discard_own_worktree(root, worktree_path) {
         left.push(NotUndone::WorktreeNotRemoved {
             message: error.to_string(),
         });
@@ -195,7 +196,7 @@ fn remove_worktree(root: &Path, worktree_path: &Path, left: &mut Vec<NotUndone>)
             message: error.to_string(),
         });
     }
-    if let Err(error) = git(root, &["worktree", "prune"]) {
+    if let Err(error) = prune_what_git_left(root) {
         left.push(NotUndone::PruneFailed {
             message: error.to_string(),
         });

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 const TAG_LEN: usize = 8;
 
-fn trashed_name(folder: &str) -> Option<&str> {
+pub(super) fn trashed_name(folder: &str) -> Option<&str> {
     let (name, tag) = folder.strip_prefix(TRASH_PREFIX)?.rsplit_once('-')?;
     let is_tag = tag.len() == TAG_LEN && tag.chars().all(|c| c.is_ascii_hexdigit());
     (is_tag && !name.is_empty()).then_some(name)
