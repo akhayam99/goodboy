@@ -19,7 +19,7 @@ export const firstReply = async ({ stage }) => {
   await hands.press({ name: USE_IT });
   await hands.write({ name: /^Your task$/, text: TASK });
   await pictures.ofBoth({ page, name: '04-task' });
-  await hands.press({ name: /^Start/ });
+  await hands.press({ name: /^Start$/ });
   await hands.sees({ text: REPLY_START, timeoutMs: REPLY_MS });
   await pictures.ofBoth({ page, name: '05-reply-streams' });
   await hands.sees({ text: REPLY_END });

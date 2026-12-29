@@ -5,50 +5,68 @@ const FIND_MS = 30_000;
 const SETTLE_MS = 150;
 const LEFT = { button: 'left', clickCount: 1 };
 
-const middleOf = ([x1, y1, , , x3, y3]) => ({ x: (x1 + x3) / 2, y: (y1 + y3) / 2 });
-
-const isSamePlace = ({ first, second }) =>
-  Math.abs(first.x - second.x) < 1 && Math.abs(first.y - second.y) < 1;
+const PLACE_ON_TOP = `function () {
+  this.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  const { left, top, width, height } = this.getBoundingClientRect();
+  const place = { x: left + width / 2, y: top + height / 2 };
+  const onTop = document.elementFromPoint(place.x, place.y);
+  return this.contains(onTop) ? place : null;
+}`;
 
 export const handsOn = ({ page }) => {
   const placeOf = async ({ node }) => {
-    const { quads } = await page.send({
-      method: 'DOM.getContentQuads',
+    const { object } = await page.send({
+      method: 'DOM.resolveNode',
       params: { backendNodeId: node },
     });
-    return middleOf(quads[0]);
+    const { result } = await page.send({
+      method: 'Runtime.callFunctionOn',
+      params: { objectId: object.objectId, functionDeclaration: PLACE_ON_TOP, returnByValue: true },
+    });
+    return result.value ?? null;
   };
 
-  const find = ({ role, name, isLast = false, timeoutMs = FIND_MS }) =>
+  const placeAtRest = async ({ node }) => {
+    const first = await placeOf({ node });
+    if (first === null) {
+      return null;
+    }
+    await new Promise((done) => setTimeout(done, SETTLE_MS));
+    const second = await placeOf({ node });
+    return second?.x === first.x && second.y === first.y ? second : null;
+  };
+
+  const find = ({ role, name, timeoutMs = FIND_MS }) =>
     waitFor({
       step: `find the ${role} ${name}`,
+      find: async () =>
+        (await controlsOn({ page })).find(
+          (control) => control.role === role && name.test(control.name) && !control.isDisabled,
+        ),
+      timeoutMs,
+    });
+
+  const press = async ({ role = 'button', name, timeoutMs = FIND_MS }) => {
+    const place = await waitFor({
+      step: `press the ${role} ${name}`,
       find: async () => {
         const found = (await controlsOn({ page })).filter(
           (control) => control.role === role && name.test(control.name) && !control.isDisabled,
         );
-        return found.at(isLast ? -1 : 0);
+        for (const { node } of found) {
+          const at = await placeAtRest({ node });
+          if (at !== null) {
+            return at;
+          }
+        }
+        return null;
       },
       timeoutMs,
     });
-
-  const press = async ({ role = 'button', name, isLast, timeoutMs }) => {
-    const { node } = await find({ role, name, isLast, timeoutMs });
-    await page.send({ method: 'DOM.scrollIntoViewIfNeeded', params: { backendNodeId: node } });
-    const place = await waitFor({
-      step: `reach the ${role} ${name}`,
-      find: async () => {
-        const first = await placeOf({ node });
-        await new Promise((done) => setTimeout(done, SETTLE_MS));
-        const second = await placeOf({ node });
-        return isSamePlace({ first, second }) ? second : null;
-      },
-      timeoutMs: FIND_MS,
-    });
     for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-      const more = type === 'mouseMoved' ? {} : LEFT;
       await page.send({
         method: 'Input.dispatchMouseEvent',
-        params: { type, ...place, ...more },
+        params: { type, ...place, ...(type === 'mouseMoved' ? {} : LEFT) },
       });
     }
   };
