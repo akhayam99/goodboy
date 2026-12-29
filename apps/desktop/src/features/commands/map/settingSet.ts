@@ -3,6 +3,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { voiceSettingOf } from './voiceSettingOf';
 import { VOICE_SETTINGS } from './voiceSettings';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 type SettingArgs = {
   readonly setting: string;
@@ -43,10 +44,15 @@ export const SETTING_SET: AnyVoiceCommand = commandFromStoreWrite<SettingArgs>({
     restoredText: 'Setting restored',
     phrases: {
       it: ['spegni le notifiche quando sono via', 'imposta la lunghezza delle risposte a breve'],
-      en: ['turn off the dock badge', 'set the reply length to brief'],
-      es: ['apaga la insignia del dock'],
-      fr: ['désactive le badge du dock'],
-      de: ['schalte das Dock-Badge aus'],
+      en: [
+        ...(isOffered({ thing: 'iconNumber' }) ? ['turn off the dock badge'] : []),
+        'set the reply length to brief',
+      ],
+      ...(isOffered({ thing: 'iconNumber' }) && {
+        es: ['apaga la insignia del dock'],
+        fr: ['désactive le badge du dock'],
+        de: ['schalte das Dock-Badge aus'],
+      }),
     },
     pre: ({ args, state }) => {
       const setting = voiceSettingOf({ key: args.setting });

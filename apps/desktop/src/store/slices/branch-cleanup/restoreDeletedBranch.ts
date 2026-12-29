@@ -4,6 +4,7 @@ import { restoreDeletedBranch as restoreBranchRef } from '../../../features/work
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { GetFn, RestoreDeletedBranchParams, SetFn } from './types';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export const restoreDeletedBranch = (set: SetFn, get: GetFn) => {
   return async ({ id }: RestoreDeletedBranchParams): Promise<void> => {
@@ -37,7 +38,7 @@ export const restoreDeletedBranch = (set: SetFn, get: GetFn) => {
         severity: 'warning',
         title: `Couldn't put ${entry.branch} back on origin`,
         error: outcome.originError,
-        stays: 'The branch is back on this Mac. Push it to put it back on origin.',
+        stays: `The branch is back on this ${computerWord()}. Push it to put it back on origin.`,
         workspaceId: entry.workspaceId,
         ...(entry.sessionId === null ? {} : { sessionId: entry.sessionId }),
       });

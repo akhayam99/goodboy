@@ -1,6 +1,7 @@
 import type { CodeFolderSearch } from '@goodboy/types';
 import { joinWords } from '../../utils/joinWords';
 import { tildePath } from './tildePath';
+import { computerWord } from '../../platform/computerWord';
 
 const FOLDERS_LOOKED_AT = 200;
 
@@ -11,7 +12,7 @@ type Params = {
 
 export const lookedInLineOf = ({ search, home }: Params): string => {
   const places = joinWords({ words: search.lookedIn.map((path) => tildePath({ path, home })) });
-  const read = `Read from ${places}. Nothing leaves this Mac.`;
+  const read = `Read from ${places}. Nothing leaves this ${computerWord()}.`;
   switch (search.cut) {
     case null:
       return read;

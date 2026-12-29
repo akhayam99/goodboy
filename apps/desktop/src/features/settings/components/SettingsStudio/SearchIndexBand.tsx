@@ -8,6 +8,7 @@ import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../shared/utils/names';
 import { searchProgressLabel } from '../../../search/components/SearchMode/searchProgressLabel';
 import { SettingRow } from './SettingRow';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type SizeParams = {
   readonly status: { readonly bytes: number; readonly docs: number } | null;
@@ -99,7 +100,7 @@ export const SearchIndexBand = () => {
           label="Index"
           rowKey="search-index"
           isPageWide
-          help={progress ?? 'Kept up to date as you work. Never leaves this Mac.'}
+          help={progress ?? `Kept up to date as you work. Never leaves this ${computerWord()}.`}
         >
           <span className="text-meta text-muted-foreground">{size}</span>
         </SettingRow>

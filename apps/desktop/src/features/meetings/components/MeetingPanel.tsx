@@ -1,7 +1,7 @@
 import { SectionLabel } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
-import { isWindows } from '../../../shared/platform/isWindows';
+import { isOffered } from '../../../shared/platform/isOffered';
 import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
 import type { PrepareReportView } from '../hooks/usePrepareReport';
 import { MeetingDeleted } from './MeetingDeleted';
@@ -21,7 +21,7 @@ type Props = {
 
 export const MeetingPanel = ({ meetingId, detail, isDeleted, prepare, layout }: Props) => (
   <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-section">
-    {isWindows() ? null : <ModelStatusLine />}
+    {isOffered({ thing: 'transcripts' }) ? <ModelStatusLine /> : null}
     {isDeleted ? <MeetingDeleted meetingId={meetingId} /> : null}
     {detail === null ? null : <MeetingMerge meetingId={meetingId} />}
     {detail !== null && layout === 'tabs' ? (

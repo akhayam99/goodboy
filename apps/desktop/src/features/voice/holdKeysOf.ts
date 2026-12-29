@@ -1,5 +1,5 @@
-import { currentPlatform } from '../../shared/platform';
+import { isOffered } from '../../shared/platform/isOffered';
 import { shortcutGlyphs } from '../../shared/keyboard/registry';
 
 export const holdKeysOf = (): string =>
-  currentPlatform() === 'darwin' ? 'fn' : shortcutGlyphs('voice.talk');
+  isOffered({ thing: 'fnKey' }) ? 'fn' : shortcutGlyphs('voice.talk');

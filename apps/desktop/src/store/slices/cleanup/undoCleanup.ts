@@ -12,11 +12,15 @@ import { RESTORE_REFUSAL_COPY } from '../storage/restoreRefusalCopy';
 import type { SliceDeps } from '../../slice-types';
 import { refreshCleanupLists } from './refreshCleanupLists';
 import type { CleanupDoneEntry, CleanupUndoFailure } from './types';
+import { cleanedPlace } from '../../../shared/platform/cleanedPlace';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 const RESTORE_PLACE_COPY = {
-  'not-in-trash': 'it is not in the Trash folder this app uses',
+  'not-in-trash': isOffered({ thing: 'trash' })
+    ? 'it is not in the Trash folder this app uses'
+    : "it is not in Goodboy's folder",
   'unknown-place': 'it came from a place the cleanup does not touch',
-  'gone-from-trash': 'it is no longer in the Trash',
+  'gone-from-trash': `it is no longer in ${cleanedPlace({ at: 'middle' })}`,
   'place-taken': 'something already exists in its place',
 } as const satisfies Record<CleanupRestoreRefusal, string>;
 

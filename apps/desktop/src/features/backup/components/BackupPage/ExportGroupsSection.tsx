@@ -1,6 +1,7 @@
 import { Checkbox } from '@goodboy/ui';
 import type { ExportCounts, ExportGroups } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type GroupKey = keyof ExportGroups;
 
@@ -27,7 +28,7 @@ const GROUP_ROWS: ReadonlyArray<GroupRow> = [
   {
     key: 'folderPaths',
     label: 'Folder paths',
-    help: 'Contains your username. Found on this Mac automatically',
+    help: `Contains your username. Found on this ${computerWord()} automatically`,
   },
   {
     key: 'profile',

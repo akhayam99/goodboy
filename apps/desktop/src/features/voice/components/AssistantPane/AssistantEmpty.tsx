@@ -1,5 +1,6 @@
 import { SelectableRow } from '@goodboy/ui';
 import { EMPTY_EXAMPLES } from '../../emptyExamples';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 type Props = {
   readonly onExample: (phrase: string) => void;
@@ -12,7 +13,8 @@ export const AssistantEmpty = ({ onExample }: Props) => (
     className="flex min-w-0 flex-col gap-default"
   >
     <p className="text-prose text-foreground">
-      Say or type what you want done. You are asked before anything is sent, merged or deleted.
+      {isOffered({ thing: 'talking' }) ? 'Say or type' : 'Type'} what you want done. You are asked
+      before anything is sent, merged or deleted.
     </p>
     <div className="flex min-w-0 flex-col">
       {EMPTY_EXAMPLES.map((phrase) => (

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useAppStore } from '../../../../store';
 import type { DevicePresetId } from '../../../../store/slices/browser/types';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { browserHost } from '../../browserHost';
 import {
   DEFAULT_DEVICE_PRESET,
@@ -63,7 +63,7 @@ export const useDeviceAgent = ({ tabId, liveId, title, onNote, onError }: Params
   onErrorRef.current = onError;
 
   useEffect(() => {
-    if (tabId === null || liveId === undefined || currentPlatform() !== 'darwin') {
+    if (tabId === null || liveId === undefined || !isOffered({ thing: 'browserPageTools' })) {
       return;
     }
     if ((appliedRef.current.get(liveId) ?? DEFAULT_DEVICE_PRESET) === preset) {
@@ -98,7 +98,7 @@ export const useDeviceAgent = ({ tabId, liveId, title, onNote, onError }: Params
         return;
       }
       useAppStore.getState().setBrowserDevicePreset({ tabId, preset: next });
-      const isPlatformLimited = next !== 'desktop' && currentPlatform() !== 'darwin';
+      const isPlatformLimited = next !== 'desktop' && !isOffered({ thing: 'browserPageTools' });
       onNoteRef.current({
         note: isPlatformLimited ? DEVICE_WIDTH_PLATFORM_NOTE : deviceNoteOf({ id: next }),
       });

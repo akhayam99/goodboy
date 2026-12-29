@@ -9,6 +9,7 @@ import { sessionHasUnread } from '../../../store/slices/session-view/sessionHasU
 import type { ObjectKindDefinition, SessionsActionTarget } from '../types';
 import { lifecyclePortsOf } from './lifecyclePortsOf';
 import { countNoun } from '../../../shared/utils/countNoun';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export type SessionsFacts = {
   readonly sessions: ReadonlyArray<Session>;
@@ -122,8 +123,7 @@ export const SESSIONS_KIND: ObjectKindDefinition<SessionsActionTarget, SessionsF
         confirmLabel: countLabel({ verb: 'Delete', count: facts.sessions.length }),
         role: 'danger',
         goes: 'The sessions and their transcripts, from this device.',
-        stays:
-          'Branches and their commits. A worktree with uncommitted work is kept, under Settings › This Mac › Storage.',
+        stays: `Branches and their commits. A worktree with uncommitted work is kept, under Settings › This ${computerWord()} › Storage.`,
         items: facts.sessions.map((session) => sessionTitle({ session })),
         ...(facts.active.length > 0 && { altActionId: 'sessions.archive' }),
       }),

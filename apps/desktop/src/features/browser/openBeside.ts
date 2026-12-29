@@ -2,7 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import type { BrowserTab } from '../../store/slices/browser/types';
 import { homeFolder } from '../../shared/lib/homeFolder';
-import { isWindows } from '../../shared/platform/isWindows';
+import { isOffered } from '../../shared/platform/isOffered';
 import { OPEN_FAILED } from '../../store/slices/notifications/errorRecovery';
 import { browserPaneRequests } from './browserPaneRequests';
 import { fileKeyOf } from './fileKeyOf';
@@ -53,7 +53,7 @@ export const openBeside = async ({
   target,
   shouldReport = true,
 }: Params): Promise<OpenOutcome> => {
-  if (isWindows()) {
+  if (!isOffered({ thing: 'browserPane' })) {
     if (target.kind !== 'web') {
       return 'failed';
     }

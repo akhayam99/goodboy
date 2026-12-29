@@ -1,5 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
+import type { SystemThing } from '../../../shared/platform/offers';
 
 export type VoiceSettingReadParams = {
   readonly state: AppStore;
@@ -13,6 +14,7 @@ export type VoiceSettingWriteParams = VoiceSettingReadParams & {
 export type VoiceSetting = {
   readonly key: string;
   readonly label: string;
+  readonly needs?: SystemThing;
   readonly scope: 'app' | 'workspace';
   readonly shouldAsk: boolean;
   readonly options: ReadonlyArray<string>;

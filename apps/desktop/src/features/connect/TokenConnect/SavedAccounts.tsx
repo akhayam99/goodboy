@@ -3,6 +3,7 @@ import type { IntegrationCredential, IntegrationCredentialId } from '@goodboy/ty
 import { Button, FieldError, IconButton, formatError } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../store';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type Props = {
   readonly accounts: ReadonlyArray<IntegrationCredential>;
@@ -35,7 +36,10 @@ export const SavedAccounts = ({ accounts, noun, onUse, onMakeNew }: Props) => {
 
   return (
     <div className="flex min-w-0 flex-col items-start gap-tight">
-      <ul aria-label="Accounts on this Mac" className="flex w-full min-w-0 flex-col gap-1">
+      <ul
+        aria-label={`Accounts on this ${computerWord()}`}
+        className="flex w-full min-w-0 flex-col gap-1"
+      >
         {accounts.map((account, index) => (
           <li key={account.id} className="flex min-w-0 items-center gap-tight">
             <Button

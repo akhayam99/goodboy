@@ -4,6 +4,7 @@ import type { GoodboyIgnoreMode, WorkspaceId } from '@goodboy/types';
 import { Button, Notice, formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { GOODBOY_IGNORE_CHOICES } from '../goodboyIgnoreChoices';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -54,7 +55,7 @@ export const GoodboyIgnoreCard = ({ workspaceId }: Props) => {
       tone="info"
       placement="banner"
       title={`Git doesn't ignore .goodboy in ${pendingProjects.length} folders`}
-      body="Worktrees and attachments sit in .goodboy. It is hidden on this Mac only."
+      body={`Worktrees and attachments sit in .goodboy. It is hidden on this ${computerWord()} only.`}
       actions={
         <div className="flex items-center gap-2">
           <Button

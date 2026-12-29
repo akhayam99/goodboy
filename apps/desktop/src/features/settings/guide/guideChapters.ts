@@ -4,6 +4,10 @@ import { START_CHAPTERS } from './startChapters';
 import { WORK_CHAPTERS } from './workChapters';
 import type { RailPlaceId } from '../../../shared/navigation/destinations';
 import { NAMES } from '../../../shared/utils/names';
+import { isOffered } from '../../../shared/platform/isOffered';
+import { offeredOnly } from '../../../shared/platform/offeredOnly';
+import type { SystemThing } from '../../../shared/platform/offers';
+import { reloadPointOf } from './reloadPointOf';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../shared/keyboard/registry';
 import { workspaceStudioOf } from '../../workspace/workspaceStudioOf';
 
@@ -14,6 +18,7 @@ export type GuideExtra = 'stages' | 'shortcuts' | 'listens' | 'legend';
 type GuidePoint = {
   readonly term: string;
   readonly desc: string;
+  readonly needs?: SystemThing;
 };
 
 export type GuideChapter = {
@@ -25,6 +30,7 @@ export type GuideChapter = {
   readonly points: ReadonlyArray<GuidePoint>;
   readonly links: ReadonlyArray<GuideLink>;
   readonly extra?: GuideExtra;
+  readonly needs?: SystemThing;
 };
 
 export const GUIDE_GROUP_ORDER: ReadonlyArray<GuideGroup> = [
@@ -43,7 +49,7 @@ export const GUIDE_GROUP_LABEL: Readonly<Record<GuideGroup, string>> = {
   reference: 'Reference',
 };
 
-export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
+const EVERY_CHAPTER: ReadonlyArray<GuideChapter> = [
   ...START_CHAPTERS,
   ...PLACE_CHAPTERS,
   {
@@ -171,7 +177,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace name, New session, then Home, Board, Tasks, Chat, Mail, Team, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.',
+        desc: `The workspace name, New session, then Home, Board, Tasks, Chat, Mail, Team, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you${isOffered({ thing: 'monitoring' }) ? '; a dot on the tools means a pinned port is down' : ''}.`,
       },
       {
         term: 'Sessions',
@@ -195,7 +201,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Tools rail',
-        desc: "Terminal, Browser, Monitoring and Ask, at the right edge. In a session they build the Desk beside the overview, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.",
+        desc: `${isOffered({ thing: 'browserPane' }) ? 'Terminal, Browser, Monitoring and Ask' : 'Terminal and Ask'}, at the right edge. In a session they build the Desk beside the overview, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.`,
       },
     ],
     links: [],
@@ -372,8 +378,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Finds sessions, messages, agents, plans, decisions, issues, pull requests and branches, by type, folder or provider, and in a focused terminal its scrollback.',
       },
       {
-        term: 'Menu bar and reload',
-        desc: `The macOS menu bar carries every key. ${shortcutGlyphs('view.reload')} reloads where you are: the Browser tab when it has the keyboard, else the session. Reload Goodboy in the View menu reloads the whole app.`,
+        ...reloadPointOf(),
       },
       {
         term: 'Rail and panes',
@@ -389,7 +394,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Composer keys',
-        desc: `In a message, ${shortcutGlyphs('composer.send')} sends and ${shortcutGlyphs('composer.newLine')} adds a line; in a document, ${shortcutGlyphs('composer.submit')} saves. ${shortcutGlyphs('overlay.close')} closes the menu, panel or dialog in front, never macOS full screen.`,
+        desc: `In a message, ${shortcutGlyphs('composer.send')} sends and ${shortcutGlyphs('composer.newLine')} adds a line; in a document, ${shortcutGlyphs('composer.submit')} saves. ${shortcutGlyphs('overlay.close')} closes the menu, panel or dialog in front${isOffered({ thing: 'menuBar' }) ? ', never macOS full screen' : ''}.`,
       },
     ],
     links: [
@@ -469,3 +474,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     extra: 'legend',
   },
 ];
+
+export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = offeredOnly({
+  entries: EVERY_CHAPTER,
+}).map((chapter) => ({ ...chapter, points: offeredOnly({ entries: chapter.points }) }));

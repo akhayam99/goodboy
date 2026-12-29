@@ -6,6 +6,7 @@ import type { GithubPhase } from '../../githubPhase';
 import { OpenPageButton } from '../../TokenConnect/OpenPageButton';
 import { GithubCode } from './GithubCode';
 import { toolStepOf } from './toolStepOf';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = {
   readonly phase: GithubPhase;
@@ -73,7 +74,7 @@ export const githubStepsOf = ({
   switch (phase.kind) {
     case 'looking':
       return [
-        { id: 'get', status: 'working', title: 'Looking for GitHub on this Mac' },
+        { id: 'get', status: 'working', title: `Looking for GitHub on this ${computerWord()}` },
         ALLOW_LATER,
         SEE_LATER,
       ];

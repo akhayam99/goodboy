@@ -19,6 +19,7 @@ import { setupWorkspaceOf } from './setupWorkspaceOf';
 import { TaskStep } from './TaskStep';
 import { useLaunchAgent } from './useLaunchAgent';
 import { currentStepOf, type WizardStepId } from './wizardSteps';
+import { comingFromLine } from './comingFromLine';
 
 type Props = {
   readonly workspaceId: WorkspaceId | null;
@@ -241,7 +242,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
               </ol>
               {hasBackup || workspaceId !== null ? null : (
                 <p className="flex items-center gap-1 text-meta text-faint-foreground">
-                  Coming from another Mac?
+                  {comingFromLine()}
                   <Button
                     size="xs"
                     variant="quiet"

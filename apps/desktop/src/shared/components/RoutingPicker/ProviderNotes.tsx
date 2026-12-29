@@ -1,8 +1,7 @@
 import type { ProviderStanding } from '@goodboy/core/providers';
-import { canCallGoodboy } from '@goodboy/core/query-call';
 import { cn, tintClasses } from '@goodboy/ui';
 import type { ProviderId } from '@goodboy/types';
-import { isWindows } from '../../platform/isWindows';
+import { canCallGoodboyHere } from '../../utils/canCallGoodboyHere';
 
 type Props = {
   readonly provider: ProviderId;
@@ -12,7 +11,7 @@ type Props = {
 };
 
 export const ProviderNotes = ({ provider, label, isConnected, standing }: Props) => {
-  const canCall = canCallGoodboy({ provider, isWindows: isWindows() });
+  const canCall = canCallGoodboyHere({ provider });
 
   return (
     <>

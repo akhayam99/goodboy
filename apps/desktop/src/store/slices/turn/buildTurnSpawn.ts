@@ -11,7 +11,7 @@ import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf'
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { buildLendGuard } from './lend/lendGuard';
-import { currentPlatform } from '../../../shared/platform';
+import { isOffered } from '../../../shared/platform/isOffered';
 import { isWindows } from '../../../shared/platform/isWindows';
 import { lendAudienceOf } from './lend/lendAudienceOf';
 import { openTabsOf } from './lend/openTabsOf';
@@ -296,7 +296,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
         : [],
     open: openTabsOf({ state: get(), sessionId }),
     isBridgeServing,
-    canWork: currentPlatform() === 'darwin',
+    canWork: isOffered({ thing: 'agentsInBrowser' }),
     isWindows: isWindows(),
   });
   const tree =

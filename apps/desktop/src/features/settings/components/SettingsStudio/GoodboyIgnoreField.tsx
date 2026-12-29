@@ -3,6 +3,7 @@ import type { GoodboyIgnoreMode, Project } from '@goodboy/types';
 import { Button, FieldError, fieldErrorAriaOf, formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { GOODBOY_IGNORE_CHOICES } from '../../../workspace/components/goodboyIgnoreChoices';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly project: Project;
@@ -13,7 +14,7 @@ type ApplyMode = Exclude<GoodboyIgnoreMode, 'existing'>;
 const SOURCE_LABEL: Readonly<Record<string, string>> = {
   global: 'Ignored by your global git ignore',
   gitignore: 'Ignored by .gitignore',
-  'info-exclude': 'Hidden on this Mac only',
+  'info-exclude': `Hidden on this ${computerWord()} only`,
 };
 
 const statusLabel = ({ project }: { readonly project: Project }): string | null => {
@@ -21,7 +22,7 @@ const statusLabel = ({ project }: { readonly project: Project }): string | null 
     return project.goodboyIgnoreCheckedAt === undefined ? null : 'Not ignored';
   }
   if (project.goodboyIgnore === 'this-mac') {
-    return 'Hidden on this Mac only';
+    return `Hidden on this ${computerWord()} only`;
   }
   if (project.goodboyIgnore === 'project') {
     return "Added to the folder's .gitignore";

@@ -8,6 +8,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'app',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.newTab': {
     combo: 'cmd+KeyT',
@@ -16,6 +17,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'app',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.closeTab': {
     combo: 'cmd+KeyW',
@@ -24,6 +26,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'app',
     group: 'window',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.reopenTab': {
     combo: 'cmd+shift+KeyT',
@@ -32,6 +35,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'session',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.prevTab': {
     combo: 'cmd+shift+BracketLeft',
@@ -39,6 +43,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'session',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.nextTab': {
     combo: 'cmd+shift+BracketRight',
@@ -46,6 +51,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'session',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.pin': {
     combo: 'cmd+KeyD',
@@ -54,6 +60,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'app',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.sendToAgent': {
     combo: 'cmd+shift+KeyS',
@@ -62,6 +69,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'session',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.console': {
     combo: 'cmd+shift+KeyJ',
@@ -70,6 +78,7 @@ export const BROWSER_SHORTCUTS = {
     plane: 'session',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
   'browser.pick': {
     combo: 'cmd+shift+KeyC',
@@ -78,5 +87,6 @@ export const BROWSER_SHORTCUTS = {
     plane: 'session',
     group: 'session',
     scope: 'browser',
+    needs: 'browserPane',
   },
 } as const satisfies Record<string, ShortcutEntry>;

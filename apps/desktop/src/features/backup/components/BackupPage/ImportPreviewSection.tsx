@@ -9,6 +9,7 @@ import { replacedNamesLineOf } from './replacedNamesLineOf';
 import { ImportAllowRules } from './ImportAllowRules';
 import { ImportKeptHosts } from './ImportKeptHosts';
 import { ImportScripts } from './ImportScripts';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 const GROUP_LABEL: Readonly<Record<string, string>> = {
   workspaces: 'Workspaces',
@@ -128,7 +129,7 @@ export const ImportPreviewSection = ({
       {folders.length > 0 && (
         <div className="flex flex-col gap-2">
           <p className="text-meta text-muted-foreground">
-            Choose where these folders are on this Mac.
+            Choose where these folders are on this {computerWord()}.
           </p>
           <ul className="flex flex-col gap-1">
             {folders.map((project) => (

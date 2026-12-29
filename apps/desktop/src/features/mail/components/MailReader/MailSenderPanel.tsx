@@ -1,6 +1,6 @@
 import { ICON_SIZE, IconButton, cn } from '@goodboy/ui';
 import { CircleHelp, ShieldCheck, TriangleAlert, X } from '@goodboy/ui/icons';
-import { currentPlatform } from '../../../../shared/platform';
+import { plainComputerWord } from '../../../../shared/platform/plainComputerWord';
 import type { SenderCheckReport } from '../../view/senderCheckOf';
 import { MailCheckRow } from './MailCheckRow';
 
@@ -18,7 +18,6 @@ type Props = {
 
 export const MailSenderPanel = ({ report, shownRows, onClose }: Props) => {
   const { Icon, color } = VERDICTS[report.tone];
-  const computer = currentPlatform() === 'darwin' ? 'Mac' : 'computer';
   return (
     <section
       aria-label="Sender check"
@@ -35,7 +34,7 @@ export const MailSenderPanel = ({ report, shownRows, onClose }: Props) => {
         ))}
       </ul>
       <p className="text-meta text-faint-foreground">
-        {`Goodboy asked the public registry about the domain. Nothing from the mail left this ${computer}.`}
+        {`Goodboy asked the public registry about the domain. Nothing from the mail left this ${plainComputerWord()}.`}
       </p>
     </section>
   );

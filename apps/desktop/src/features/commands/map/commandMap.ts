@@ -35,6 +35,7 @@ import { PLAN_COMMENTS_DISCARD } from './planCommentsDiscard';
 import { WORK_BOARD_COMMANDS } from './workBoardCommands';
 import { WATCH_COMMANDS } from './watchCommands';
 import { WORKTREE_COMMANDS } from './worktreeCommands';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -57,7 +58,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...RECORD_COMMANDS,
   ...WORK_SURFACE_COMMANDS,
   ...CHAT_COMMANDS,
-  ...PORT_COMMANDS,
+  ...(isOffered({ thing: 'monitoring' }) ? PORT_COMMANDS : []),
   ...MOUNT_COMMANDS,
   ...ARTIFACT_COMMANDS,
   ...EXPLORE_FILE_COMMANDS,

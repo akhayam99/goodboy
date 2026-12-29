@@ -2,7 +2,6 @@ import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
 import {
   askVoiceTurn,
   VOICE_LOOP_LIMITS,
-  voiceToolsOf,
   type VoiceToolResult,
   type VoiceTurnAnswer,
 } from '@goodboy/core/voice';
@@ -68,6 +67,7 @@ import { closeLoopTurn } from './closeLoopTurn';
 import { REPLACED_BY_NEWER } from './replacedByNewer';
 import { stopLoop } from './stopLoop';
 import { writeTurn } from './writeTurn';
+import { offeredVoiceToolsOf } from '../../../features/voice/tools/offeredVoiceToolsOf';
 
 type Deps = {
   readonly set: SetFn;
@@ -100,7 +100,7 @@ export const runVoiceLoop =
     const sessionId = screen.sessionId;
     const phraseWorkspaceId = voiceWorkspaceIdOf({ state: get(), sessionId, workspaceId });
     const handles = handleTableOf();
-    const tools = voiceToolsOf({ doTools: commandToolsOf({ commands: ports.commands }) });
+    const tools = offeredVoiceToolsOf({ doTools: commandToolsOf({ commands: ports.commands }) });
     const listed = new Set(
       turnShortlistOf({
         state: get(),

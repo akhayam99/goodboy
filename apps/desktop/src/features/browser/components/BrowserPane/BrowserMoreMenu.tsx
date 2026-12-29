@@ -12,7 +12,7 @@ import {
 import { useEffect } from 'react';
 import { AppMenuList } from '../../../actions/AppMenuList';
 import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import type { BrowserPaneModel } from '../../types';
 import { browserClearRowsOf } from './browserClearRowsOf';
 import { browserDevelopRowsOf } from './browserDevelopRowsOf';
@@ -62,7 +62,7 @@ export const BrowserMoreMenu = ({ model }: Props) => {
     host: model.siteHost,
     extraHosts: model.siteTrail,
     workspace: model.workspaceName,
-    isWholeStore: currentPlatform() !== 'darwin',
+    isWholeStore: !isOffered({ thing: 'browserPageTools' }),
     clear: model.clearData,
   });
   const entries: ReadonlyArray<MenuEntry> = [

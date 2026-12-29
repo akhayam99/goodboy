@@ -14,6 +14,7 @@ import { DOCK_OPEN } from '../commands/map/dockOpen';
 import { destinationPaletteKeyOf } from '../palette/destinationPaletteKeyOf';
 import { goToEntries } from '../palette/sources/goToEntries';
 import { openBeside } from './openBeside';
+import { openSiteInView } from './openSiteInView';
 import { openWebLink } from './openWebLink';
 import { toggleBrowserDock } from './toggleBrowserDock';
 
@@ -104,6 +105,14 @@ describe('the browser pane on Windows', () => {
     expect(outside).toEqual([URL]);
     expect(hostCalls()).toEqual([]);
     expect(store.getState().drawer).toBeNull();
+  });
+
+  it('says a site opened when Fido sends it to the default browser', async () => {
+    useUserAgent(WINDOWS_UA);
+
+    expect(await openSiteInView({ sessionId: SESSION_ID, url: URL })).toBe(true);
+    expect(outside).toEqual([URL]);
+    expect(hostCalls()).toEqual([]);
   });
 
   it('fails a local file beside a session without touching the host', async () => {

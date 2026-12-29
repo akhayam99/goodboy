@@ -52,6 +52,7 @@ import {
   parseUnavailableModels,
   SETTING_UNAVAILABLE_MODELS,
 } from '../providers/unavailableModelsSetting';
+import { keyStoreWord } from '../../../shared/platform/keyStoreWord';
 
 const INTEGRATION_KEY_ADOPTION_COALESCE_KEY = 'boot:integration-key-adoption';
 
@@ -181,7 +182,7 @@ const loadIntegrationKeys = async ({ get }: Pick<StoreParams, 'get'>): Promise<v
     void get().reportError({
       recovery: CHECK_STATE,
       severity: 'warning',
-      title: "Couldn't move saved integration keys to the keychain",
+      title: `Couldn't move saved integration keys to ${keyStoreWord({ article: 'the' })}`,
       error: adoption.error,
       coalesceKey: INTEGRATION_KEY_ADOPTION_COALESCE_KEY,
     });

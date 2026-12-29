@@ -13,10 +13,10 @@ afterEach(() => {
 });
 
 describe('the tool rail', () => {
-  it('leaves the browser out on Windows and keeps the other tools in order', () => {
+  it('leaves the browser and monitoring out on Windows and keeps the other tools in order', () => {
     vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
 
-    expect(panes()).toEqual(['terminal', 'monitoring', 'ask', 'assistant']);
+    expect(panes()).toEqual(['terminal', 'ask', 'assistant']);
   });
 
   it.each([

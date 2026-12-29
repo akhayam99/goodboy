@@ -5,6 +5,7 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
 import { NowGroup } from './NowGroup';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly portsInUse: number | null;
@@ -15,7 +16,7 @@ type Props = {
 };
 
 export const NowThisMacGroup = ({ portsInUse, attention, iphone, onOpenPorts, onClose }: Props) => (
-  <NowGroup label="This Mac" tone="neutral">
+  <NowGroup label={`This ${computerWord()}`} tone="neutral">
     {portsInUse === null ? null : (
       <li>
         <SelectableRow

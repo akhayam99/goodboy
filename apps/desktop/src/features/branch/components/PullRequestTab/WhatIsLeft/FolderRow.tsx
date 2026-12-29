@@ -9,6 +9,7 @@ import type { BranchPrimary } from '../../../branchPrimary';
 import { branchVerbStateOf } from '../../../branchVerbStateOf';
 import type { StepVerbControls } from '../MergeBox/StepVerb';
 import { LeftRow } from './LeftRow';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 
 export type FolderSize = {
   readonly path: string;
@@ -57,7 +58,7 @@ export const FolderRow = ({ action, controls, worktreePath, isOriginGoing, onSiz
   return (
     <LeftRow
       icon={Folder}
-      title="The folder and the branch are still on this Mac"
+      title={`The folder and the branch are still on this ${computerWord()}`}
       detail={action.blockedReason ?? goes}
     >
       <Button

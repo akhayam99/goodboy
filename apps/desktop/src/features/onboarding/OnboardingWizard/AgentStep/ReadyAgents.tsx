@@ -8,6 +8,7 @@ import { accountPlanOf } from '../../../../store/slices/providers/accountPlanOf'
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
 import { weekLeftOf } from '../../../providers/weekLeftOf';
 import { accountLineOf } from '../accountLineOf';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type PickParams = {
   readonly providerId: ProviderId;
@@ -42,7 +43,7 @@ export const ReadyAgents = ({ ready, onPick }: Props) => {
           identity: providers.find((provider) => provider.id === id)?.identity ?? null,
           plan: plans[index] ?? null,
           reason: reasons[index] ?? null,
-        }) ?? 'Ready on this Mac',
+        }) ?? `Ready on this ${computerWord()}`,
       week: weeks[index] ?? null,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));

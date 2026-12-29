@@ -3,6 +3,7 @@ import { Folder } from '@goodboy/ui/icons';
 import { NAMES } from '../../../../../shared/utils/names';
 import type { BranchControls } from '../../../hooks/useBranchControls';
 import { LeftRow } from './LeftRow';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 
 type Props = {
   readonly controls: Pick<BranchControls, 'diffControls'>;
@@ -21,7 +22,7 @@ export const ClosedBranch = ({ controls }: Props) => {
       <ul className="flex min-w-0 flex-col rounded-lg border border-border-soft bg-subtle p-1">
         <LeftRow
           icon={Folder}
-          title="The branch is still on this Mac"
+          title={`The branch is still on this ${computerWord()}`}
           detail={close.blockedReason ?? 'Reopen the pull request, or close the branch here'}
         >
           <Button

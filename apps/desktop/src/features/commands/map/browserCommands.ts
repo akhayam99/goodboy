@@ -14,9 +14,9 @@ import { BROWSER_REOPEN_TAB } from './browserReopenTab';
 import { BROWSER_SEND_TO_AGENT } from './browserSendToAgent';
 import { BROWSER_SHOW_TAB } from './browserShowTab';
 import { BROWSER_TAKE_BACK } from './browserTakeBack';
+import { isOffered } from '../../../shared/platform/isOffered';
 
-export const BROWSER_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
-  BROWSER_OPEN,
+const PANE_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   BROWSER_OPEN_LINK,
   BROWSER_CLEAR_SITE,
   BROWSER_NEXT_TAB,
@@ -31,4 +31,9 @@ export const BROWSER_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   BROWSER_ALL_TABS,
   BROWSER_SHOW_TAB,
   BROWSER_TAKE_BACK,
+];
+
+export const BROWSER_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
+  BROWSER_OPEN,
+  ...(isOffered({ thing: 'browserPane' }) ? PANE_COMMANDS : []),
 ];
