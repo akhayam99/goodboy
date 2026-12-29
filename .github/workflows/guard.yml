@@ -132,9 +132,9 @@ jobs:
 
       - name: record on the version before
         run: |
-          (cd packages/core && pnpm exec vitest run -u src/permissions/macAndLinux.golden.test.ts)
-          (cd packages/db && pnpm exec vitest run -u src/queries/macAndLinux.golden.test.ts)
-          (cd apps/desktop && pnpm exec vitest run -u src/__tests__/regressions/mac-and-linux-paths.golden.test.ts src/__tests__/regressions/mac-and-linux-commands.golden.test.ts)
+          (cd packages/core && pnpm exec vitest run --update=all src/permissions/macAndLinux.golden.test.ts)
+          (cd packages/db && pnpm exec vitest run --update=all src/queries/macAndLinux.golden.test.ts)
+          (cd apps/desktop && pnpm exec vitest run --update=all src/__tests__/regressions/mac-and-linux-paths.golden.test.ts src/__tests__/regressions/mac-and-linux-commands.golden.test.ts)
 
       - name: record is stable on the version before
         run: |
@@ -151,6 +151,7 @@ jobs:
           test "$(find "$RUNNER_TEMP/texts" -name '*.txt' | wc -l)" -eq 13
 
       - name: go to the head with the texts of the version before
+        id: head
         run: |
           rm -rf "$CORE_TEXTS" "$DB_TEXTS" "$PAGE_TEXTS"
           git checkout --force --detach "$GITHUB_SHA"
@@ -163,11 +164,11 @@ jobs:
         run: cd packages/core && pnpm exec vitest run src/permissions/macAndLinux.golden.test.ts
 
       - name: compare the saved rows on the head
-        if: always()
+        if: ${{ !cancelled() && steps.head.outcome == 'success' }}
         run: cd packages/db && pnpm exec vitest run src/queries/macAndLinux.golden.test.ts
 
       - name: compare the page on the head
-        if: always()
+        if: ${{ !cancelled() && steps.head.outcome == 'success' }}
         run: cd apps/desktop && pnpm exec vitest run src/__tests__/regressions/mac-and-linux-paths.golden.test.ts src/__tests__/regressions/mac-and-linux-commands.golden.test.ts
 
       - name: show where linux and mac texts differ
