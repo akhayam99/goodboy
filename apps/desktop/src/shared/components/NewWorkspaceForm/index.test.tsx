@@ -48,6 +48,9 @@ const DENIED = '/mock/Documents/acme-web';
 const SITE = '/mock/Code/acme-site';
 const RESEARCH = '/mock/Documents/acme-research';
 const NORTHWIND_ROOT = '/mock/Code/northwind';
+const WSL = '\\\\wsl$\\Ubuntu\\work\\ledger-core';
+const SHARE = '\\\\harborline-nas\\work\\ledger-core';
+const FOREIGN = 'D:\\work\\ledger-core';
 const HANDBOOK = `${NORTHWIND_ROOT}/handbook`;
 const NORTHWIND = aWorkspace({ name: 'Northwind', slug: 'northwind' });
 const PAYMENTS = aProject({
@@ -83,7 +86,23 @@ const plainAt = ({ path }: PathParams): GitRepoCheck => ({
   errorKind: 'not_a_repository',
 });
 
+type RefusedParams = PathParams & {
+  readonly code: 'wsl_folder' | 'network_folder' | 'other_account';
+};
+
+const refusedAt = ({ path, code }: RefusedParams): GitRepoCheck => ({
+  isRepo: false,
+  rootPath: null,
+  resolvedPath: path,
+  defaultBranch: null,
+  error: code,
+  errorKind: code,
+});
+
 const CHECKS: Readonly<Record<string, GitRepoCheck>> = {
+  [WSL]: refusedAt({ path: WSL, code: 'wsl_folder' }),
+  [SHARE]: refusedAt({ path: SHARE, code: 'network_folder' }),
+  [FOREIGN]: refusedAt({ path: FOREIGN, code: 'other_account' }),
   [ACME_WEB]: repoAt({ path: ACME_WEB, branch: 'main' }),
   [HARBORLINE]: plainAt({ path: HARBORLINE }),
   [DOCS]: plainAt({ path: DOCS }),
@@ -259,6 +278,25 @@ describe('NewWorkspaceForm', () => {
     );
     expect(screen.getByText('1 folder')).toBeDefined();
   });
+
+  it.each([
+    [WSL, "Goodboy can't work in WSL folders yet. Keep the project on a Windows disk."],
+    [SHARE, "Goodboy can't work on a network folder yet. Keep the project on this computer."],
+    [FOREIGN, "Git doesn't trust this folder, because another Windows account owns it."],
+  ])(
+    'says in one sentence why %s is refused, by its name, and creates nothing',
+    async (path, line) => {
+      await renderFirstRun();
+      await chooseFolder({ path });
+
+      const row = within(screen.getByRole('list', { name: 'Projects' }));
+      row.getByText('ledger-core');
+      expect(row.getByRole('alert').textContent).toContain(line);
+      expect(document.body.textContent).not.toMatch(/wsl_folder|network_folder|other_account/);
+      expect(screen.getByRole('button', { name: /^Use/ })).toHaveProperty('disabled', true);
+      expect(createWorkspaceWithFolders).not.toHaveBeenCalled();
+    },
+  );
 
   it('creates the workspace on Create, with its name edited in place, and hands back its id', async () => {
     await renderFirstRun();

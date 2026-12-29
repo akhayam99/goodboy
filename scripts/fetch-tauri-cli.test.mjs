@@ -28,6 +28,12 @@ describe('the Tauri CLI of the signing job', () => {
     }
   });
 
+  it('finds the binary of each runner that signs or builds', () => {
+    const binaryOf = ({ platform, arch }) => tauriCliPackagesOf({ lock, platform, arch })[1].name;
+    assert.equal(binaryOf({ platform: 'linux', arch: 'x64' }), '@tauri-apps/cli-linux-x64-gnu');
+    assert.equal(binaryOf({ platform: 'win32', arch: 'x64' }), '@tauri-apps/cli-win32-x64-msvc');
+  });
+
   it('reads the compact form pnpm writes too', () => {
     const compact = [
       entryOf({ name: '@tauri-apps/cli', version: '2.0.0' }),

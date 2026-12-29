@@ -1,27 +1,15 @@
+import { placeKeyOf } from '@goodboy/types/helpers';
+
 type Params = {
   readonly root: string;
   readonly path: string;
 };
 
-const trimTrailingSlashes = (value: string): string => {
-  let end = value.length;
-  while (end > 1 && value.charCodeAt(end - 1) === 47) {
-    end -= 1;
-  }
-  return value.slice(0, end);
-};
-
 export const pathContains = ({ root, path }: Params): boolean => {
-  const base = trimTrailingSlashes(root);
-  const target = trimTrailingSlashes(path);
-  if (base.length === 0) {
+  if (root === '') {
     return false;
   }
-  if (target === base) {
-    return true;
-  }
-  if (base === '/') {
-    return target.startsWith('/');
-  }
-  return target.startsWith(`${base}/`);
+  const base = placeKeyOf({ path: root });
+  const target = placeKeyOf({ path });
+  return target === base || target.startsWith(base.endsWith('/') ? base : `${base}/`);
 };

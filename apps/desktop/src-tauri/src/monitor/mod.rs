@@ -2,6 +2,7 @@
 
 mod cpu_instant;
 pub(crate) mod disk;
+mod folder_size;
 mod mask;
 mod parse;
 pub(crate) mod stop;
@@ -14,7 +15,6 @@ use serde::Serialize;
 use crate::proc::ledger::LedgerEntry;
 use crate::util::MessageError;
 
-#[cfg(target_os = "macos")]
 #[cfg(target_os = "macos")]
 use std::time::{Duration, Instant};
 

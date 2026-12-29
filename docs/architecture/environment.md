@@ -64,7 +64,8 @@ Every agent and every call of ours gets two rules in its environment
 
 - `core.longpaths=true` through `GIT_CONFIG_*`, so a checkout deeper than 260
   characters works for the agent's own git too. A person who already sets
-  `GIT_CONFIG_COUNT` keeps their own list. The git config is never written and
+  `GIT_CONFIG_COUNT` keeps their own list and ours comes after it, on every
+  system (`proc/git_env.rs`). The git config is never written and
   `core.autocrlf` is left as the user set it.
 - `NoDefaultCurrentDirectoryInExePath=1`, so a `git.exe` inside a repository
   never answers in place of the real one.
@@ -73,7 +74,14 @@ A terminal tab and a project script are the person's own shell and get neither:
 a script there may call `gradlew` with no `.\` in front.
 
 When git is missing, a git error reads "Git was not found. Install Git for
-Windows from git-scm.com, then restart Goodboy." (`proc::git`).
+Windows from git-scm.com, then try again." (`proc::git`).
+
+On Windows the `PATH` is the one the app was started with, then the one the
+system keeps for the computer and for the person (`path_env/told_by_windows.rs`),
+then the folders the installers use (`path_env/install_dirs.rs`). It is read again
+after an install or a sign in from Goodboy, and when a program isn't found, at
+most every 3 seconds (`path_env::look_again`). So a program installed while
+Goodboy is open is found without a restart.
 
 `command(binary)` resolves the program before it builds the `Command`
 (`path_env/launch.rs`, `program_search.rs` and `npm_launcher.rs`):

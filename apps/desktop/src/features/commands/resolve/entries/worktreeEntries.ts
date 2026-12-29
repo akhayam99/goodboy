@@ -1,5 +1,6 @@
 import type { AppStore } from '../../../../store/store';
 import type { IndexEntry } from '../indexEntry';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
 
 type Params = {
   readonly state: AppStore;
@@ -7,8 +8,8 @@ type Params = {
 
 export const worktreeEntries = ({ state }: Params): ReadonlyArray<IndexEntry> =>
   state.storageFolders.map((folder): IndexEntry => {
-    const name = folder.path.split('/').at(-1) ?? folder.path;
-    const repo = folder.repoRoot.split('/').at(-1) ?? folder.repoRoot;
+    const name = folderNameOf({ path: folder.path });
+    const repo = folderNameOf({ path: folder.repoRoot });
     return {
       value: folder.path,
       label: folder.branch === '' ? name : folder.branch,

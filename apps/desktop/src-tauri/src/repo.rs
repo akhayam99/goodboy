@@ -1009,7 +1009,7 @@ mod tests {
                 "network_folder",
             ),
         ] {
-            let check = check_folder(path);
+            let check = super::check_folder(path);
             assert!(!check.is_repo);
             assert_eq!(check.error_kind, Some(kind));
             assert!(matches!(

@@ -3,6 +3,7 @@ import { processesInWorktree } from '../mount-cleanup/cleanupPolicy';
 import { storageFolderBucket, storageFolderLastChange } from '../storage/classifyStorageFolder';
 import type { StorageFolder, StorageFolderTerminals, StorageRoot } from '../storage/types';
 import type { CleanupFileItem, CleanupGroup, CleanupItem } from './types';
+import { baseNameOf } from '../../../shared/utils/nativePath/baseNameOf';
 
 export const CLEANUP_GROUP_ORDER: ReadonlyArray<CleanupGroup> = [
   'worktrees',
@@ -71,7 +72,7 @@ const whyOfFolder = ({
 
 const labelOfFolder = ({ folder, roots }: LabelParams): string => {
   const root = roots.find((candidate) => candidate.repoRoot === folder.repoRoot);
-  const project = root?.projectName ?? folder.repoRoot.split('/').filter(Boolean).at(-1) ?? '';
+  const project = root?.projectName ?? baseNameOf({ path: folder.repoRoot });
   return project === '' ? folder.branch : `${project} · ${folder.branch}`;
 };
 

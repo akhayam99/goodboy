@@ -13,6 +13,8 @@ type Params = {
 const WORKTREE_ID = /\bgb-[0-9a-z]{5,}\b/g;
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g;
 const HOME_PATH = /(?:\/(?:Users|home)\/[\w.-]+|~)\/[^\s"'`,;)]*/g;
+const WINDOWS_HOME_PATH = /(?:[a-z]:[\\/]users[\\/][^\\/:"'`<>|\n]{1,64}|~)[\\/][^\s"'`,;)]*/gi;
+const WINDOWS_WORKTREE = /[\\/]\.goodboy[\\/]wt[\\/][^\\/]+$/i;
 const BLANKS = /\s{2,}/g;
 const FALLBACK_PLACE = 'its worktree';
 
@@ -26,15 +28,21 @@ const pathLabelOf = ({ path, places }: PathParams): string => {
   if (placed !== undefined) {
     return placed.label;
   }
+  if (WINDOWS_WORKTREE.test(path)) {
+    return FALLBACK_PLACE;
+  }
   return path
-    .split('/')
-    .filter((part) => part !== '' && part !== '~')
+    .split(/[\\/]/)
+    .filter((part) => part !== '' && part !== '~' && !part.endsWith(':'))
     .slice(-2)
     .join('/');
 };
 
 export const displayTextOf = ({ text, places }: Params): string => {
-  const withoutPaths = text.replace(HOME_PATH, (path) => pathLabelOf({ path, places }));
+  const withoutPaths = [WINDOWS_HOME_PATH, HOME_PATH].reduce(
+    (shown, pattern) => shown.replace(pattern, (path) => pathLabelOf({ path, places })),
+    text,
+  );
   const named = places.reduce(
     (shown, place) => shown.split(place.key).join(place.label),
     withoutPaths,

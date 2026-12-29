@@ -129,11 +129,14 @@ A folder has one spelling inside Goodboy: `C:\work\ledger-core`.
 - `std::fs::canonicalize` returns `\\?\C:\...`, which git, cmd and most editors refuse. Only `util::native_path::canonicalize` may call it: it strips that prefix, unless the path would then name another place (a part that ends in a dot or a space, or a device name such as `nul`). A test counts raw calls outside that file and allows none.
 - Git answers `C:/work/ledger-core`. `from_git` turns it into the spelling above where the answer is read.
 - `same` and `is_inside` compare two `Path`s, `is_same_text` and `below_text` two texts, all without case for a Windows path and exactly for any other. The text ones look at the text and not at the system, so their Windows cases run on a Mac too.
-- In TypeScript, `shared/utils/nativePath/` does the same for a path in Windows form (a drive letter or `\\`); any other path is read with `/` only and compared exactly.
+- In TypeScript, `placeKeyOf` and `isAbsolutePath` in `packages/types/src/helpers/` do the same for a path in Windows form (a drive letter or `\\`); any other path is read with `/` only and compared exactly. `shared/utils/nativePath/` builds on them: `isSamePlace` and `isPathInside` compare, `folderNameOf` names, `relativePathOf` and `childPathOf` cut and join. A path inside a repository comes from git and keeps `/`.
+- The page shows the home folder as `~` with the separator of the system (`tildePath`), and `expandHome` reads both.
 
 ### On Windows some folders are refused
 
-`native_path::refusal_of` finds a folder of WSL (`\\wsl$`, `\\wsl.localhost`) or of a network share, a mapped drive included, before anything is made or cloned there. The commands answer with a code (`wsl_folder`, `network_folder`) and the page words it. A repository another account owns answers `other_account`: git refuses it as dubious ownership, and we never add it to git's trusted folders.
+`native_path::refusal_of` finds a folder of WSL (`\\wsl$`, `\\wsl.localhost`) or of a network share, a mapped drive included, before anything is made or cloned there. The commands answer with a code (`wsl_folder`, `network_folder`) and `folderRefusalLineOf` words it, once for every command and for the folder check. A repository another account owns answers `other_account`: git refuses it as dubious ownership, and we never add it to git's trusted folders.
+
+A clone goes to `~\Code\<name>` on Windows and to `~/Developer/<name>` elsewhere, until the person picks another place (`defaultCloneDestination`).
 
 ### On Windows some names can't be a folder
 

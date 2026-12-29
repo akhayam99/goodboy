@@ -131,7 +131,7 @@ fn token_failure_message(stderr: &str, exit_code: i32) -> String {
 
 #[derive(Debug, Error)]
 pub enum GithubError {
-    #[error("The gh CLI is missing. Install it from cli.github.com, then restart Goodboy.")]
+    #[error("The gh CLI is missing. Install it from cli.github.com, then try again.")]
     NotFound,
     #[error("gh command failed: {0}")]
     Spawn(#[from] std::io::Error),
@@ -1080,7 +1080,7 @@ mod tests {
         );
         assert_eq!(
             GithubError::NotFound.to_string(),
-            "The gh CLI is missing. Install it from cli.github.com, then restart Goodboy."
+            "The gh CLI is missing. Install it from cli.github.com, then try again."
         );
     }
 
@@ -1143,7 +1143,7 @@ mod tests {
     fn a_missing_gh_binary_tells_the_user_what_to_do() {
         let rendered = GithubError::NotFound.to_string();
         assert!(rendered.contains("cli.github.com"));
-        assert!(rendered.contains("restart Goodboy"));
+        assert!(rendered.contains("try again"));
     }
 
     #[test]

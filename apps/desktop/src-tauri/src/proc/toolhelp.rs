@@ -27,12 +27,12 @@ fn snapshot(flags: CREATE_TOOLHELP_SNAPSHOT_FLAGS) -> io::Result<OwnedHandle> {
     Ok(unsafe { OwnedHandle::from_raw_handle(raw) })
 }
 
-fn read_all<T: Copy>(rows: Rows<T>) -> Vec<T> {
+fn read_all<T: Copy>(rows: Rows<T>) -> Option<Vec<T>> {
     let snapshot = match snapshot(rows.flags) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             log::warn!("[proc] system_list_not_read reason={error}");
-            return Vec::new();
+            return None;
         }
     };
     let mut row = rows.blank;
@@ -42,7 +42,7 @@ fn read_all<T: Copy>(rows: Rows<T>) -> Vec<T> {
         read.push(row);
         has_row = unsafe { (rows.next)(snapshot.as_raw_handle(), &mut row) } != 0;
     }
-    read
+    Some(read)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,8 +51,8 @@ pub(crate) struct Listed {
     pub(crate) parent: u32,
 }
 
-pub(crate) fn processes() -> Vec<Listed> {
-    read_all(Rows {
+pub(crate) fn processes() -> Option<Vec<Listed>> {
+    let rows = read_all(Rows {
         flags: TH32CS_SNAPPROCESS,
         blank: PROCESSENTRY32W {
             dwSize: size_of::<PROCESSENTRY32W>() as u32,
@@ -60,13 +60,12 @@ pub(crate) fn processes() -> Vec<Listed> {
         },
         first: Process32FirstW,
         next: Process32NextW,
-    })
-    .into_iter()
-    .map(|row| Listed {
+    })?;
+    let listed = rows.into_iter().map(|row| Listed {
         pid: row.th32ProcessID,
         parent: row.th32ParentProcessID,
-    })
-    .collect()
+    });
+    Some(listed.collect())
 }
 
 pub(crate) fn threads_of(pid: u32) -> Vec<u32> {
@@ -79,6 +78,7 @@ pub(crate) fn threads_of(pid: u32) -> Vec<u32> {
         first: Thread32First,
         next: Thread32Next,
     })
+    .unwrap_or_default()
     .into_iter()
     .filter(|row| row.th32OwnerProcessID == pid)
     .map(|row| row.th32ThreadID)

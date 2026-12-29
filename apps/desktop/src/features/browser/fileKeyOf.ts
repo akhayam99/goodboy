@@ -6,7 +6,7 @@ type Params = {
   readonly home: string | null;
 };
 
-const HOME_PREFIX = '~/';
+const HOME_PREFIX = /^~[\\/]/;
 const DRIVE_PATH = /^[a-z]:[\\/]/i;
 
 const expanded = ({ path, home }: Params): string => {
@@ -14,8 +14,8 @@ const expanded = ({ path, home }: Params): string => {
   if (isFileAddress({ url: trimmed })) {
     return addressTextOf({ url: trimmed });
   }
-  if (trimmed.startsWith(HOME_PREFIX) && home !== null) {
-    return `${home}/${trimmed.slice(HOME_PREFIX.length)}`;
+  if (HOME_PREFIX.test(trimmed) && home !== null) {
+    return `${home}/${trimmed.replace(HOME_PREFIX, '')}`;
   }
   return trimmed;
 };

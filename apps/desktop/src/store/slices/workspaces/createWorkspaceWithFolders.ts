@@ -35,11 +35,13 @@ import { projectById } from '../projects/projectIndex';
 import { prepareLinkedFolder } from '../file-versions/prepareLinkedFolder';
 import { refuseAdoptionWhileAgentsRun } from '../projects/refuseAdoptionWhileAgentsRun';
 import { nowIso } from '../project-mounts/nowIso';
-import { folderName, trimTrailingSeparators } from '../terminal/terminalOwner';
+import { folderName } from '../terminal/terminalOwner';
 import { carryAnswers } from './carryAnswers';
 import { lastUsedWorkspaceOf } from './lastUsedWorkspaceOf';
 import { workspaceSlug } from './slug';
 import type { GetFn, SetFn } from './types';
+import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
+import { childPathOf } from '../../../shared/utils/nativePath/childPathOf';
 
 export type NewWorkspaceFolder =
   | {
@@ -109,9 +111,14 @@ const resumeScratchFolder = async ({
   parentPath,
   name,
 }: ScratchParams): Promise<PreparedFolder> => {
-  const path = `${trimTrailingSeparators({ path: parentPath })}/${name}`;
+  const path = childPathOf({ folder: parentPath, relPath: name });
   const check = await validateGitRepo(path);
-  if (!check.isRepo || check.rootPath === null || check.rootPath !== check.resolvedPath) {
+  const isAtItsRoot =
+    check.isRepo &&
+    check.rootPath !== null &&
+    check.resolvedPath !== null &&
+    isSamePlace({ path: check.rootPath, other: check.resolvedPath });
+  if (!isAtItsRoot || check.rootPath === null) {
     throw new Error(`${name} already exists in ${parentPath}. Pick another name.`);
   }
   return {

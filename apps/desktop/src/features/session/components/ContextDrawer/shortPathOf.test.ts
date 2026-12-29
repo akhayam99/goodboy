@@ -20,6 +20,12 @@ describe('shortPathOf', () => {
     );
   });
 
+  it('shortens a windows path with its own separator', () => {
+    expect(shortPathOf({ value: 'C:\\work\\ledger-core\\src\\webhooks\\handleDelivery.ts' })).toBe(
+      'C:\\…\\webhooks\\handleDelivery.ts',
+    );
+  });
+
   it('leaves short values, commands and identifiers whole', () => {
     expect(shortPathOf({ value: '/v2/deliveries/:id/attempts' })).toBe(
       '/v2/deliveries/:id/attempts',

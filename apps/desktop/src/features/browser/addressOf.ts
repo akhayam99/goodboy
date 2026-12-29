@@ -20,7 +20,7 @@ const NOT_WEB = 'Only web addresses and local files open here.';
 const EMPTY = 'Type an address.';
 
 const WEB_PREFIXES = ['http://', 'https://'];
-const LOCAL_PREFIXES = ['/', '~/', 'file:'];
+const LOCAL_PREFIXES = ['/', '~/', '~\\', 'file:'];
 const NETWORK_PATH = '//';
 
 const hasWebScheme = ({ text }: Params): boolean => {

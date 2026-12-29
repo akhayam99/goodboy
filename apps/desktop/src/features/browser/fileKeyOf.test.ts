@@ -25,8 +25,8 @@ describe('fileKeyOf', () => {
     const stored = fileKeyOf({ path: 'file:///C:/work/northwind/plan.html', home: null });
     expect(stored).toBe('C:/work/northwind/plan.html');
     expect(fileKeyOf({ path: 'c:\\work\\northwind\\plan.html', home: null })).toBe(stored);
-    expect(fileKeyOf({ path: '~/plan.html', home: 'C:\\Users\\acme' })).toBe(
-      'C:/Users/acme/plan.html',
-    );
+    for (const path of ['~/plan.html', '~\\plan.html']) {
+      expect(fileKeyOf({ path, home: 'C:\\Users\\acme' })).toBe('C:/Users/acme/plan.html');
+    }
   });
 });

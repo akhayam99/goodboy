@@ -126,6 +126,7 @@ mod turn_backlog;
 mod turn_delivery;
 mod turn_live;
 mod turn_quiet;
+mod update_offer;
 mod usage_probe;
 mod util;
 mod voice;
@@ -194,12 +195,21 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
 
 const WINDOW_REVEAL_FALLBACK: std::time::Duration = std::time::Duration::from_secs(3);
 
+pub fn keep_libraries_to_the_system() {
+    #[cfg(windows)]
+    platform::library_search::keep_to_our_folder_and_the_system();
+}
+
 pub fn run_query_cli() -> Option<i32> {
     providers::once_allows::dispatch().or_else(query_bridge::run_cli)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let database_path = db::resolve_db_path().unwrap_or_default();
+    let Some(place) = platform::one_app::take(&database_path) else {
+        return;
+    };
     last_crash::install_panic_hook();
     launch_stamp::record();
     boot_breadcrumb::record("process-start", Some("start"));
@@ -318,6 +328,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init());
+    #[cfg(windows)]
+    let builder = builder.plugin(platform::browser_keys::plugin());
 
     let builder = match database {
         Some(database) => builder.manage(database),
@@ -357,6 +369,8 @@ pub fn run() {
         .setup(move |app| {
             use tauri::Manager;
             logging::init(app.handle());
+            place.is_drawn_by(app.handle());
+            app.manage(place);
             query_bridge::start(app.handle().clone());
             let resumed = app.handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -432,8 +446,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(desktop)]
-            app.handle()
-                .plugin(tauri_plugin_updater::Builder::new().build())?;
+            app.handle().plugin(update_offer::plugin())?;
             let windows = app.webview_windows();
             if !windows.is_empty() {
                 boot_breadcrumb::record("window-created", Some("ok"));
@@ -1085,6 +1098,11 @@ pub fn run() {
                     reply.shutdown();
                 }
                 drain_child_processes(app, true);
+            }
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(place) = tauri::Manager::try_state::<platform::one_app::Place>(app) {
+                    place.leave();
+                }
             }
         });
 }

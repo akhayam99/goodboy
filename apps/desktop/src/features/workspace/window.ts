@@ -1,6 +1,5 @@
 import { WebviewWindow, getAllWebviewWindows } from '@tauri-apps/api/webviewWindow';
-import { getCurrentWindow, primaryMonitor, type WindowOptions } from '@tauri-apps/api/window';
-import { LogicalPosition } from '@tauri-apps/api/dpi';
+import { getCurrentWindow, primaryMonitor } from '@tauri-apps/api/window';
 import { emit, listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { WorkspaceId } from '@goodboy/types';
@@ -8,6 +7,7 @@ import { currentPlatform } from '../../shared/platform';
 import { isTauriRuntime } from '../../shared/lib/isTauriRuntime';
 import { decideWindowClose } from './decideWindowClose';
 import { currentWindowCloseGuard } from './windowCloseGuard';
+import { windowLookOf } from './windowLookOf';
 
 export const MAIN_WINDOW_LABEL = 'main';
 export const APP_WINDOW_PREFIX = 'win-';
@@ -86,12 +86,6 @@ function freshWindowLabel(): string {
   const raw = globalThis.crypto?.randomUUID?.() ?? `${performance.now()}`;
   return `${APP_WINDOW_PREFIX}${raw.replace(/[^a-z0-9]/gi, '').slice(0, 16)}`;
 }
-
-const MAC_TITLE_BAR = {
-  titleBarStyle: 'overlay',
-  hiddenTitle: true,
-  trafficLightPosition: new LogicalPosition(14, 22),
-} satisfies Pick<WindowOptions, 'titleBarStyle' | 'hiddenTitle' | 'trafficLightPosition'>;
 
 const WINDOW_WIDTH = 1280;
 const WINDOW_HEIGHT = 860;
@@ -184,7 +178,7 @@ export const spawnWorkspaceWindow = async (
     height: WINDOW_HEIGHT,
     minWidth: 1024,
     minHeight: 700,
-    ...(currentPlatform() === 'darwin' && MAC_TITLE_BAR),
+    ...windowLookOf({ platform: currentPlatform() }),
     ...(placement != null && { x: placement.x, y: placement.y }),
   });
   await new Promise<void>((resolve, reject) => {

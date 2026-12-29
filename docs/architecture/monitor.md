@@ -37,7 +37,9 @@ field is then absent on the wire. Nothing is saved to disk.
 
 `monitor_disk(paths)` (`monitor/disk.rs`) answers one
 `{ path, bytes, state: "measured" | "missing" | "timed-out" }` per folder, from
-`du -sk` with a 20 second deadline. A reading is cached in memory for 5 minutes,
+`du -sk` with a 20 second deadline. Windows has no `du`, so there `size_until`
+(`monitor/folder_size.rs`) walks the folder with the same deadline and follows no
+link. A reading is cached in memory for 5 minutes,
 and it never runs inside a snapshot, so a large `node_modules` cannot slow the
 5 second cadence.
 

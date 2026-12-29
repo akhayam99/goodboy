@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { homeFolder } from '../../../../../shared/lib/homeFolder';
+import { homeFolder } from '../../lib/homeFolder';
 
 export const useHomeFolder = (): string | null => {
   const [home, setHome] = useState<string | null>(null);

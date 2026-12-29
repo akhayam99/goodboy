@@ -4,6 +4,7 @@ import type { TerminalTab } from '../../../../shared/types/terminal';
 import { useAppStore } from '../../../../store';
 import { selectWritableMounts } from '../../../../store/slices/project-mounts/selectors';
 import { openFileLink } from '../../../explore/openFileLink';
+import { isPathInside } from '../../../../shared/utils/nativePath/isPathInside';
 
 type Params = {
   readonly tab: TerminalTab;
@@ -21,7 +22,7 @@ export const useTerminalFileLinks = ({
       (mount) =>
         mount.worktreePath !== '' &&
         cwd !== null &&
-        (cwd === mount.worktreePath || cwd.startsWith(`${mount.worktreePath}/`)),
+        isPathInside({ path: cwd, root: mount.worktreePath }),
     );
     return byId?.worktreePath ?? byCwd?.worktreePath ?? cwd;
   });

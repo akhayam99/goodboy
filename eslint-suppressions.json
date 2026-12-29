@@ -6248,11 +6248,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/shared/utils/display-path.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/shared/utils/distinctTasks.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4
@@ -9135,7 +9130,7 @@
       "count": 2
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 8
+      "count": 7
     }
   },
   "apps/desktop/src/store/slices/turn/turnStartWindow.test.ts": {

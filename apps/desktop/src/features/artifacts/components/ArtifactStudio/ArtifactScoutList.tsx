@@ -2,6 +2,7 @@ import { ChevronRight } from '@goodboy/ui/icons';
 import { cn, ICON_SIZE, SelectableRow, TruncatedText } from '@goodboy/ui';
 import type { AgentId } from '@goodboy/types';
 import type { ArtifactScoutRow, ArtifactScoutState } from '../../artifactScoutRoster';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
 
 type OpenParams = Readonly<{ agentId: AgentId }>;
 
@@ -47,17 +48,11 @@ const stateLine = ({ row }: Readonly<{ row: ArtifactScoutRow }>): string => {
   return parts.join(' · ');
 };
 
-const rootLeaf = ({ root }: Readonly<{ root: string }>): string =>
-  root
-    .split('/')
-    .filter((segment) => segment.length > 0)
-    .pop() ?? root;
-
 const whereLine = ({ row }: Readonly<{ row: ArtifactScoutRow }>): string | null => {
   if (row.root === null) {
     return null;
   }
-  const leaf = rootLeaf({ root: row.root });
+  const leaf = folderNameOf({ path: row.root });
   return row.branch === null ? leaf : `${leaf} on ${row.branch}`;
 };
 

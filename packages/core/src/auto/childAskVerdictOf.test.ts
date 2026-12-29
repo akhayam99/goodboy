@@ -28,6 +28,21 @@ describe('childAskVerdictOf', () => {
     }
   });
 
+  it('reads a windows path as the place it is', () => {
+    const kindOf = (file_path: string) =>
+      childAskVerdictOf({
+        job: 'scout',
+        toolName: 'Read',
+        input: { file_path },
+        mountRoots: ['C:\\work\\payments-api-wt'],
+      }).kind;
+    expect(kindOf('C:\\work\\ledger-core\\src\\total.ts')).toBe('read');
+    expect(kindOf('C:\\work\\payments-api-wt-old\\a.ts')).toBe('read');
+    expect(kindOf('c:/Work/payments-api-wt/src/a.ts')).toBe('card');
+    expect(kindOf('src\\a.ts')).toBe('card');
+    expect(kindOf('C:\\Users\\Rowan Vale\\.ssh\\id_ed25519')).toBe('card');
+  });
+
   it('covers the git job history commands, a sibling worktree and branch delete', () => {
     const commands = [
       'git branch -D ak/old-spike',

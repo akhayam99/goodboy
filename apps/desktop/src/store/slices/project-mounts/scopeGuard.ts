@@ -1,6 +1,7 @@
 import type { FolderPurpose, MountId, Project, SessionProjectMount } from '@goodboy/types';
 import { starredProjectLines } from './starredProjectLines';
 import { projectById } from '../projects/projectIndex';
+import { parentFolderOf } from '../../../shared/utils/nativePath/parentFolderOf';
 
 type ScopeGuardParams = {
   readonly workingDir: string;
@@ -347,16 +348,7 @@ type ChildScopeParams = {
   readonly canWrite: boolean;
 };
 
-type ParentParams = {
-  readonly path: string;
-};
-
 const GENERATED_OUTPUT = 'node_modules, dist, build, target, .next';
-
-const siblingFolderOf = ({ path }: ParentParams): string | null => {
-  const cut = path.lastIndexOf('/');
-  return cut > 0 ? path.slice(0, cut) : null;
-};
 
 const childScopeLines = ({
   workingDir,
@@ -366,7 +358,7 @@ const childScopeLines = ({
   const others = mounts.flatMap((mount) =>
     mount.worktreePath === workingDir ? [] : [mount.worktreePath],
   );
-  const parent = siblingFolderOf({ path: workingDir });
+  const parent = parentFolderOf({ path: workingDir });
   const siblings = parent === null ? 'any other worktree' : `any other worktree under ${parent}`;
   return [
     canWrite

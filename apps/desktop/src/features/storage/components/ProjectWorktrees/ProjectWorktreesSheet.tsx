@@ -9,6 +9,7 @@ import { StorageOutcomeNotice } from '../StoragePage/StorageOutcomeNotice';
 import { ProjectWorktreeRow } from './ProjectWorktreeRow';
 import { RemoveSafeWorktrees } from './RemoveSafeWorktrees';
 import { worktreesSummaryOf } from './worktreesSummaryOf';
+import { useHomeFolder } from '../../../../shared/hooks/useHomeFolder';
 
 type Props = {
   readonly worktrees: ProjectWorktreesView;
@@ -28,6 +29,7 @@ export const ProjectWorktreesSheet = ({
   const outcome = useAppStore((state) => state.storageOutcome);
   const openedOutcome = useRef(outcome);
   const now = Date.now();
+  const home = useHomeFolder();
   return (
     <div className="flex flex-col gap-2 p-2">
       <div className="flex min-w-0 items-baseline gap-2 px-2">
@@ -50,6 +52,7 @@ export const ProjectWorktreesSheet = ({
             <div role="listitem" key={track.folder.path}>
               <ProjectWorktreeRow
                 track={track}
+                home={home}
                 hostSessionId={hostSessionId}
                 now={now}
                 isMeasuring={worktrees.measuringPath === track.folder.path}
