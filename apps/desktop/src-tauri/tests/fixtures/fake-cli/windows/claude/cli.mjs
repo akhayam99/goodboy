@@ -75,7 +75,7 @@ const turn = async ({ args }) => {
     model: 'claude-sonnet-5-5',
     tools: ['Read', 'Edit', 'Write', 'Bash'],
   });
-  await turnOf({ args, prompt, hook })({ note, hook });
+  await turnOf({ args, prompt, hook })({ note, hook, prompt });
 };
 
 const main = async () => {

@@ -2,7 +2,7 @@ import { check } from '../check.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const TURN_MS = 60_000;
-const ALLOWED = 'All 48 entries balance.';
+const ALLOWED = 'The checks ran.';
 const YES = '"permissionDecision":"allow"';
 
 export const allowOnce = async ({ stage }) => {
