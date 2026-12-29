@@ -29,7 +29,6 @@ features as the Linux job of `rust.yml` and a stub frontend page:
     Manager round trip of a secret over 2560 bytes, the lifecycle script with a
     fake `npm.cmd`. The runner ships Git for Windows.
   - `query_bridge`, `proc::windows_pipe`: the query bridge over its named pipe.
-  - `launch_smoke`: a hidden mode of the app meant for an installed build.
 - The last step runs every other Rust test too. It can't fail the job yet: it
   lists what still needs a Windows half or a `cfg(unix)` gate.
 

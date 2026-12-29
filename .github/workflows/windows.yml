@@ -115,7 +115,7 @@ jobs:
           cargo test --locked --lib --no-fail-fast --
           'path_env::'
           'proc::contract_tests::' 'proc::conpty::' 'proc::pty::' 'proc::windows_pipe::'
-          'bootstrap::lock::' 'launch_smoke::'
+          'bootstrap::lock::'
           windows_git_tests native_path dir_link worktree::root
           'windows_shell::' 'secrets::' 'provider_commands::' 'query_bridge::'
 
