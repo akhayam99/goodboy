@@ -2,6 +2,8 @@ export { PermissionEngine, type PermissionEngineDeps } from './engine';
 export { formatToolPattern, parseToolPattern, type ToolMatcher } from './matcher';
 export { ruleRefusalOf } from './ruleRefusalOf';
 export { exactGrantOf } from './exactGrantOf';
+export { askedCommandOf } from './askedCommandOf';
+export { commandToolOf, type CommandTool } from './commandToolOf';
 export { grantsForTurnOf, onceGrantOf } from './onceGrantOf';
 export {
   ALLOW_ONCE_LABEL,

@@ -40,7 +40,8 @@ export const onceReachOf = ({ toolName, input, limits }: Params): OnceReach => {
   if (grant === null) {
     return 'call';
   }
-  if (toolName === 'Bash') {
+  const toolClass = toolClassOf({ toolName });
+  if (toolClass === 'shell') {
     return limits.isReadOnly && exactGrantOf({ grant }) === null ? 'turn' : 'call';
   }
   const exact = exactGrantOf({ grant });
@@ -50,13 +51,14 @@ export const onceReachOf = ({ toolName, input, limits }: Params): OnceReach => {
   if (exact.field !== WHOLE_INPUT) {
     return toolName === 'Read' ? 'call' : 'turn';
   }
-  return limits.isReadOnly && toolClassOf({ toolName }) === 'other' ? 'turn' : 'call';
+  return limits.isReadOnly && toolClass === 'other' ? 'turn' : 'call';
 };
 
 export const onceWordsOf = ({ toolName, input, limits }: Params): OnceWords => {
   const isForTurn = onceReachOf({ toolName, input, limits }) === 'turn';
-  const isFolderRead = !limits.isNameOnly && toolClassOf({ toolName }) === 'read';
-  const ownName = !limits.isNameOnly && toolName === 'Bash' ? 'this command' : toolName;
+  const toolClass = limits.isNameOnly ? null : toolClassOf({ toolName });
+  const isFolderRead = toolClass === 'read';
+  const ownName = toolClass === 'shell' ? 'this command' : toolName;
   const named = isFolderRead ? prefixRuleFor({ toolName, input }).subject : ownName;
   const subject = named.length > SUBJECT_LIMIT ? `${named.slice(0, SUBJECT_LIMIT - 1)}…` : named;
   return {

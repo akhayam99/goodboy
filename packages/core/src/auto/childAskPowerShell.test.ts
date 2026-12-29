@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { childAskCallOf, childAskVerdictOf, isSecretPath } from './childAskVerdictOf';
+import { hopelessAskFactOf } from './hopelessAskFactOf';
+
+const mountRoots = ['C:\\work\\ledger-core'];
+
+describe('a PowerShell ask of a child', () => {
+  it('reads as its command', () => {
+    const input = { command: 'git status', description: 'Look' };
+    expect(childAskCallOf({ toolName: 'PowerShell', input })).toBe('git status');
+  });
+
+  it('never counts as granted because the role may run the same words in Bash', () => {
+    const ask = { job: 'scout', input: { command: 'git status' }, mountRoots } as const;
+    expect(childAskVerdictOf({ ...ask, toolName: 'Bash' }).kind).toBe('row');
+    expect(childAskVerdictOf({ ...ask, toolName: 'PowerShell' }).kind).toBe('card');
+    expect(hopelessAskFactOf({ ...ask, toolName: 'PowerShell' })).toBe(
+      'The scout job does not have PowerShell. Give that part to the job that has it.',
+    );
+  });
+
+  it('is stopped by what a writing role may never do in Bash', () => {
+    const input = { command: 'git push origin main' };
+    const ask = { job: 'implementer', toolName: 'PowerShell', input, mountRoots } as const;
+    expect(hopelessAskFactOf(ask)).toContain('`git push origin main`');
+    expect(hopelessAskFactOf({ ...ask, input: { command: 'pnpm test' } })).toBeNull();
+  });
+});
+
+describe('a secret path', () => {
+  it.each([
+    '/home/acme/.ssh/id_rsa',
+    'C:\\Users\\acme\\.ssh\\id_rsa',
+    'C:\\Users\\acme\\.SSH\\known_hosts',
+    'C:/work/ledger-core/.env.local',
+    'C:\\work\\ledger-core\\server.PEM',
+  ])('%s is told apart in every spelling', (path) => {
+    expect(isSecretPath({ path })).toBe(true);
+  });
+
+  it.each(['/work/ledger-core/src/env.ts', 'C:\\work\\ledger-core\\src\\key.ts'])(
+    '%s is a plain file',
+    (path) => {
+      expect(isSecretPath({ path })).toBe(false);
+    },
+  );
+});

@@ -3,9 +3,11 @@ import type {
   PermissionDecisionOutcome,
   PermissionRequest,
   PermissionRule,
+  PermissionRulePattern,
   SessionId,
   WorkspaceId,
 } from '@goodboy/types';
+import { commandToolOf } from './commandToolOf';
 import { compiledToolMatcher, formatToolPattern } from './matcher';
 import { SCOPE_RANK, isApplicable } from './shared';
 
@@ -21,6 +23,18 @@ type DecideParams = {
 
 type RuleParams = {
   readonly rule: PermissionRule;
+};
+
+type HeldParams = RuleParams & {
+  readonly toolName: string;
+};
+
+const heldPatternOf = ({ rule, toolName }: HeldParams): PermissionRulePattern => {
+  const isHeldCommand =
+    rule.decision !== 'allow' &&
+    commandToolOf({ toolName: rule.pattern.tool }) !== null &&
+    commandToolOf({ toolName }) !== null;
+  return isHeldCommand ? { ...rule.pattern, tool: toolName } : rule.pattern;
 };
 
 const specificity = ({ rule }: RuleParams): number =>
@@ -55,7 +69,9 @@ export class PermissionEngine {
     const matched = rules.filter(
       (rule) =>
         isApplicable(rule, context) &&
-        compiledToolMatcher({ pattern: rule.pattern }).matches({
+        compiledToolMatcher({
+          pattern: heldPatternOf({ rule, toolName: request.toolName }),
+        }).matches({
           toolName: request.toolName,
           input: request.input,
         }),
