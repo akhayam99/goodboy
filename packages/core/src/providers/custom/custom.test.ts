@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   brandId,
   type CustomProvider,
@@ -193,6 +193,25 @@ describe('the models that are on without a saved list', () => {
     expect(MODEL_CATALOGS.custom.map((model) => weightClassOf({ model, overrides: null }))).toEqual(
       ['standard', 'standard'],
     );
+  });
+
+  it('reads a list of 300 models once, not once for each model', () => {
+    const models = Array.from(
+      { length: 300 },
+      (_entry, index) => [`relay-${index}`, `relay-${index}`] as const,
+    );
+    const northwind = providerNamed({ slug: 'prov-northwind', name: 'Northwind', models });
+    setCustomModelsKeptOff({ keys: modelsOffByOldRule({ providers: [northwind] }) });
+    setCustomProviders({ providers: [northwind] });
+    const reads = vi.spyOn(MODEL_CATALOGS, 'custom', 'get');
+
+    const off = defaultHiddenModels().custom ?? [];
+    const count = reads.mock.calls.length;
+    reads.mockRestore();
+
+    expect(off).toHaveLength(299);
+    expect(off).not.toContain('prov-northwind/relay-299');
+    expect(count).toBeLessThanOrEqual(2);
   });
 
   it('keeps off what the old rule had off: all but the last model of each name', () => {

@@ -11,11 +11,11 @@ const PROVIDERS = Object.keys(MODEL_CATALOGS).filter(
 export const defaultHiddenModels = (): HiddenModels =>
   Object.fromEntries(
     PROVIDERS.flatMap((provider) => {
-      const newest = newestModelKeys({ provider });
-      const keptOff = readCustomModelsKeptOff();
+      const newest = new Set(newestModelKeys({ provider }));
+      const keptOff = new Set(readCustomModelsKeptOff());
       const off = MODEL_CATALOGS[provider]
         .map((model) => model.key)
-        .filter((key) => !newest.includes(key) || keptOff.includes(key));
+        .filter((key) => !newest.has(key) || keptOff.has(key));
       return off.length === 0 ? [] : [[provider, off]];
     }),
   );
