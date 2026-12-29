@@ -141,3 +141,115 @@ describe('auto reservations and spend', () => {
     expect(rows[0]).toMatchObject({ state: 'released', releasedReason: 'stale_result' });
   });
 });
+
+type SettleTurnParams = {
+  readonly db: Awaited<ReturnType<typeof world>>;
+  readonly costUsd: number | null;
+  readonly atLeastUsd?: number | null;
+};
+
+const settleTurn = async ({ db, costUsd, atLeastUsd }: SettleTurnParams) => {
+  const outcome = await db.transaction({
+    statements: [
+      reconcileAutoReservationStatement({
+        treeId,
+        ownerKind: 'auto_turn',
+        ownerId: 'turn-1',
+        costUsd,
+        ...(atLeastUsd !== undefined && { atLeastUsd }),
+        nowMs: AUTO_SEED_NOW,
+        abortCode: 'reconcile',
+      }),
+    ],
+  });
+  const row = await getAutoReservation({
+    db,
+    treeId,
+    ownerKind: 'auto_turn',
+    ownerId: 'turn-1',
+  });
+  return { status: outcome.status, actualUsd: row?.actualUsd, isCostKnown: row?.isCostKnown };
+};
+
+const turnHeld = async () => {
+  const db = await world();
+  await reserve({ db, owner: 'turn-1', usd: 0.5, ownerKind: 'auto_turn' });
+  return db;
+};
+
+describe('a turn of the Lead whose last run has no cost', () => {
+  it.each([
+    { name: 'nothing', atLeastUsd: null, actualUsd: 0.5 },
+    { name: 'less than the hold', atLeastUsd: 0.2, actualUsd: 0.5 },
+    { name: 'as much as the hold', atLeastUsd: 0.5, actualUsd: 0.5 },
+    { name: 'more than the hold', atLeastUsd: 1.4, actualUsd: 1.4 },
+  ])('costs $actualUsd, as an estimate, when $name is known', async ({ atLeastUsd, actualUsd }) => {
+    const db = await turnHeld();
+
+    expect(await settleTurn({ db, costUsd: null, atLeastUsd })).toEqual({
+      status: 'committed',
+      actualUsd,
+      isCostKnown: false,
+    });
+    expect(await readAutoTreeSpend({ db, treeId })).toMatchObject({
+      settledUsd: actualUsd,
+      estimatedUsd: actualUsd,
+      reservedUsd: 0,
+    });
+  });
+
+  it('takes the late cost in place of the estimate, once', async () => {
+    const db = await turnHeld();
+    await settleTurn({ db, costUsd: null, atLeastUsd: 1.4 });
+
+    const late = { status: 'committed', actualUsd: 1.9, isCostKnown: true };
+    expect(await settleTurn({ db, costUsd: 1.9 })).toEqual(late);
+    expect(await settleTurn({ db, costUsd: 1.9 })).toEqual({ ...late, status: 'aborted' });
+    expect((await readAutoTreeSpend({ db, treeId }))?.settledUsd).toBe(1.9);
+  });
+
+  it('never falls below what was known when the late cost is of one run only', async () => {
+    const db = await turnHeld();
+    await settleTurn({ db, costUsd: null, atLeastUsd: 1.7 });
+
+    expect(await settleTurn({ db, costUsd: 1.4 })).toMatchObject({ actualUsd: 1.7 });
+  });
+
+  it('takes a late cost below the hold, which was only a guess', async () => {
+    const db = await turnHeld();
+    await settleTurn({ db, costUsd: null });
+
+    expect(await settleTurn({ db, costUsd: 0.1 })).toMatchObject({
+      actualUsd: 0.1,
+      isCostKnown: true,
+    });
+  });
+
+  it('counts once when the same end is told again, and rises when more is known', async () => {
+    const db = await turnHeld();
+    await settleTurn({ db, costUsd: null, atLeastUsd: 1.4 });
+
+    expect(await settleTurn({ db, costUsd: null, atLeastUsd: 1.4 })).toEqual({
+      status: 'aborted',
+      actualUsd: 1.4,
+      isCostKnown: false,
+    });
+    expect(await settleTurn({ db, costUsd: null, atLeastUsd: 1.7 })).toEqual({
+      status: 'committed',
+      actualUsd: 1.7,
+      isCostKnown: false,
+    });
+    expect((await readAutoTreeSpend({ db, treeId }))?.settledUsd).toBe(1.7);
+  });
+
+  it('leaves a known cost alone', async () => {
+    const db = await turnHeld();
+    await settleTurn({ db, costUsd: 0.3 });
+
+    expect(await settleTurn({ db, costUsd: null, atLeastUsd: 1.4 })).toEqual({
+      status: 'aborted',
+      actualUsd: 0.3,
+      isCostKnown: true,
+    });
+  });
+});
