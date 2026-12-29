@@ -15,6 +15,7 @@ const CURL_OPENCODE: &str = "curl -fsSL https://opencode.ai/install | bash -s --
 const NPM_CODEX: &str = "npm install -g @openai/codex@latest";
 const NPM_COPILOT: &str = "npm install -g @github/copilot@latest";
 const NPM_OPENCODE: &str = "npm install -g opencode-ai@1.19.6";
+const NPM_OPENCODE_NEWEST: &str = "npm install -g opencode-ai@latest";
 
 const UPDATE_ACTION: &str = "update";
 const UPDATE_WITH_NPM: &str = "update-with-npm";
@@ -129,7 +130,13 @@ const ROWS: &[Row] = &[
         linux: CURL_OPENCODE,
         win32: NPM_OPENCODE,
     },
-    same("opencode", UPDATE_WITH_NPM, NPM_OPENCODE),
+    Row {
+        provider: "opencode",
+        action: UPDATE_WITH_NPM,
+        darwin: NPM_OPENCODE_NEWEST,
+        linux: NPM_OPENCODE_NEWEST,
+        win32: NPM_OPENCODE,
+    },
     same("opencode", "login", "opencode auth login"),
     same("opencode", "logout", "opencode auth logout"),
 ];
@@ -341,7 +348,7 @@ mod tests {
         for (provider, with_npm, without) in [
             ("codex", NPM_CODEX, CURL_CODEX),
             ("copilot", NPM_COPILOT, "copilot update"),
-            ("openrouter", NPM_OPENCODE, CURL_OPENCODE),
+            ("openrouter", NPM_OPENCODE_NEWEST, CURL_OPENCODE),
             ("anthropic", "claude update", "claude update"),
             ("gemini", "agy update", "agy update"),
         ] {
@@ -388,6 +395,20 @@ mod tests {
             assert_eq!(
                 command_for(provider, action, false, Platform::Win32).unwrap(),
                 command_for(provider, action, false, Platform::Darwin).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn an_opencode_that_came_from_npm_goes_to_the_newest_but_on_windows() {
+        for (platform, command) in [
+            (Platform::Darwin, "npm install -g opencode-ai@latest"),
+            (Platform::Linux, "npm install -g opencode-ai@latest"),
+            (Platform::Win32, "npm install -g opencode-ai@1.19.6"),
+        ] {
+            assert_eq!(
+                command_for("opencode", UPDATE_ACTION, true, platform).unwrap(),
+                command
             );
         }
     }
