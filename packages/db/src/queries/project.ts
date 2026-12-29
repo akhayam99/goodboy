@@ -14,6 +14,7 @@ import {
   replySettingValues,
   type OverrideRow,
 } from './override-row';
+import { placeKeyOf } from '@goodboy/types/helpers';
 
 type ProjectRow = OverrideRow & {
   readonly id: string;
@@ -211,18 +212,6 @@ export const listAllProjectsForWorkspace = async ({
   return rows.map((row) => toProject({ row }));
 };
 
-type NormalizeRootPathParams = {
-  readonly path: string;
-};
-
-const normalizeRootPath = ({ path }: NormalizeRootPathParams): string => {
-  let normalized = path;
-  while (normalized.length > 1 && normalized.endsWith('/')) {
-    normalized = normalized.slice(0, -1);
-  }
-  return normalized;
-};
-
 type FindProjectByRootPathParams = {
   readonly db: Database;
   readonly rootPath: string;
@@ -232,9 +221,9 @@ export const findProjectByRootPath = async ({
   db,
   rootPath,
 }: FindProjectByRootPathParams): Promise<Project | null> => {
-  const target = normalizeRootPath({ path: rootPath });
+  const target = placeKeyOf({ path: rootPath });
   const rows = await db.select<ProjectRow>('SELECT * FROM projects', []);
-  const row = rows.find((entry) => normalizeRootPath({ path: entry.root_path }) === target);
+  const row = rows.find((entry) => placeKeyOf({ path: entry.root_path }) === target);
   return row === undefined ? null : toProject({ row });
 };
 

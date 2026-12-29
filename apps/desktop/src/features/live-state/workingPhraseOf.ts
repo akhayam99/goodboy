@@ -25,7 +25,11 @@ type TextParams = {
   readonly text: string;
 };
 
-const basenameOf = ({ text }: TextParams): string => text.split('/').filter(Boolean).at(-1) ?? text;
+const basenameOf = ({ text }: TextParams): string =>
+  text
+    .split(/[\\/]/)
+    .filter((part) => part !== '')
+    .at(-1) ?? text;
 
 export const workingPhraseOf = ({
   tool,

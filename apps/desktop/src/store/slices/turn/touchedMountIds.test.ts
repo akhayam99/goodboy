@@ -72,6 +72,17 @@ describe('touchedMountIds', () => {
     expect(touchedMountIds({ mounts, workingDir: web.worktreePath, editedPaths: [] })).toEqual([]);
   });
 
+  it('matches a Windows path by place and never a neighbour', () => {
+    const touched = (editedPath: string) =>
+      touchedMountIds({
+        mounts: [mount({ worktreePath: 'C:\\repo\\acme-web' })],
+        workingDir: 'C:\\repo\\acme-web',
+        editedPaths: [editedPath],
+      });
+    expect(touched('c:/Repo/acme-web/src/cart.ts')).toEqual([web.mountId]);
+    expect(touched('C:\\repo\\acme-web-old\\cart.ts')).toEqual([]);
+  });
+
   it('reads Windows paths with backslashes', () => {
     expect(
       touchedMountIds({

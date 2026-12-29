@@ -1,6 +1,7 @@
 import type { MonitorProcess, PortRow } from '@goodboy/core/monitoring';
 import type { SessionId } from '@goodboy/types';
 import { isLoopbackHost } from './isLoopbackHost';
+import { relativePathOf } from '../../shared/utils/nativePath/relativePathOf';
 
 type Params = {
   readonly url: string;
@@ -117,10 +118,6 @@ export const sourceFileOf = ({ url, line, sessionId, rows, processes }: Params):
     return null;
   }
   const cwd = processes.find((process) => process.pid === row.pid)?.cwd ?? null;
-  const root = withoutTrailingSlash({ path: worktree });
-  const inside =
-    cwd !== null && cwd.startsWith(`${root}/`)
-      ? withoutTrailingSlash({ path: cwd.slice(root.length + 1) })
-      : '';
+  const inside = cwd === null ? '' : (relativePathOf({ path: cwd, root: worktree }) ?? '');
   return `${inside === '' ? relative : `${inside}/${relative}`}:${line}`;
 };

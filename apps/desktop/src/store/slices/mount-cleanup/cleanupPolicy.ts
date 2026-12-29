@@ -14,7 +14,7 @@ import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsO
 import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
 import type { AppState } from '../../types';
-import { trimTrailingSeparators } from '../terminal/terminalOwner';
+import { isPathInside } from '../../../shared/utils/nativePath/isPathInside';
 import type { CleanupTarget, GetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
 
@@ -101,13 +101,11 @@ export const processesInWorktree = ({
   snapshot,
   worktreePath,
 }: WorktreeProcessesParams): ReadonlyArray<MonitorProcess> => {
-  const root = trimTrailingSeparators({ path: worktreePath });
-  if (snapshot === null || snapshot === undefined || root === '') {
+  if (snapshot === null || snapshot === undefined || worktreePath === '') {
     return [];
   }
   return snapshot.processes.filter(
-    (process) =>
-      process.cwd !== null && (process.cwd === root || process.cwd.startsWith(`${root}/`)),
+    (process) => process.cwd !== null && isPathInside({ path: process.cwd, root: worktreePath }),
   );
 };
 

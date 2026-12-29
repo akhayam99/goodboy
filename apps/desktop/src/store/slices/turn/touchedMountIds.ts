@@ -1,4 +1,6 @@
 import type { MountId, SessionProjectMount } from '@goodboy/types';
+import { isAbsolutePath } from '@goodboy/types/helpers';
+import { isPathInside } from '../../../shared/utils/nativePath/isPathInside';
 
 type TouchedParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
@@ -11,12 +13,9 @@ type PathParams = {
   readonly workingDir: string;
 };
 
-const isAbsolutePath = (path: string): boolean =>
-  path.startsWith('/') || /^[A-Za-z]:[/]/.test(path);
-
 const normalizePath = ({ path, workingDir }: PathParams): string => {
   const slashed = path.replaceAll('\\', '/');
-  const joined = isAbsolutePath(slashed)
+  const joined = isAbsolutePath({ path: slashed })
     ? slashed
     : `${workingDir.replaceAll('\\', '/')}/${slashed}`;
   const segments: Array<string> = [];
@@ -40,10 +39,9 @@ type MountForPathParams = {
 
 const mountForPath = ({ mounts, path }: MountForPathParams): SessionProjectMount | null => {
   const containing = mounts
-    .map((mount) => ({ mount, root: normalizePath({ path: mount.worktreePath, workingDir: '' }) }))
-    .filter(({ root }) => path === root || path.startsWith(`${root}/`))
-    .sort((a, b) => b.root.length - a.root.length);
-  return containing[0]?.mount ?? null;
+    .filter((mount) => isPathInside({ path, root: mount.worktreePath }))
+    .sort((a, b) => b.worktreePath.length - a.worktreePath.length);
+  return containing[0] ?? null;
 };
 
 export const touchedMountIds = ({

@@ -7,6 +7,7 @@ type Params = {
 
 const EDGE_SEPARATORS = /^[\\/]+|[\\/]+$/g;
 const TRAILING_SEPARATORS = /[\\/]+$/;
+const SEPARATORS = /[\\/]/g;
 
 export const joinPath = ({ base, parts }: Params): string => {
   if (!isWindowsPath({ path: base })) {
@@ -14,7 +15,7 @@ export const joinPath = ({ base, parts }: Params): string => {
   }
   const separator = base.includes('\\') ? '\\' : '/';
   const tail = parts
-    .map((part) => part.replace(EDGE_SEPARATORS, ''))
+    .map((part) => part.replace(EDGE_SEPARATORS, '').replace(SEPARATORS, separator))
     .filter((part) => part !== '')
     .join(separator);
   const head = base.replace(TRAILING_SEPARATORS, '');

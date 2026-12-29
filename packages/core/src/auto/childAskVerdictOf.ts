@@ -4,6 +4,8 @@ import { openedNameOf } from '../permissions/openedNameOf';
 import { bashGrantMatches } from './bashGrantMatches';
 import type { AutoJobName } from './jobs';
 import { roleToolFlagsOf } from './roleToolFlags';
+import { isAbsolutePath } from '@goodboy/types/helpers';
+import { pathContains } from '../monitoring/pathContains';
 
 export type ChildAskVerdict =
   | Readonly<{ kind: 'row'; fact: string }>
@@ -87,10 +89,7 @@ type PathParams = {
 };
 
 const isInsideMounts = ({ path, mountRoots }: PathParams): boolean =>
-  mountRoots.some((root) => {
-    const base = root.endsWith('/') ? root : `${root}/`;
-    return path === root || path.startsWith(base);
-  });
+  mountRoots.some((root) => pathContains({ root, path }));
 
 type SecretParams = {
   readonly path: string;
@@ -150,7 +149,7 @@ export const childAskVerdictOf = ({
     textOfInput({ input, key: 'file_path' }) ??
     textOfInput({ input, key: 'path' }) ??
     textOfInput({ input, key: 'pattern' });
-  if (path === null || !path.startsWith('/') || isSecretPath({ path })) {
+  if (path === null || !isAbsolutePath({ path }) || isSecretPath({ path })) {
     return { kind: 'card' };
   }
   if (isInsideMounts({ path, mountRoots })) {

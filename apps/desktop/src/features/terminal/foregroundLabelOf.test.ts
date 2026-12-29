@@ -33,6 +33,18 @@ describe('foregroundLabelOf', () => {
     expect(label.endsWith('…')).toBe(true);
   });
 
+  it.each([
+    ['C:\\tools\\pnpm.cmd dev', 'pnpm dev'],
+    [
+      'node.exe C:\\work\\payments-api\\node_modules\\vite\\bin\\vite.js --port 4310',
+      'vite --port 4310',
+    ],
+    ['python.exe .\\scripts\\seed.py', 'seed.py'],
+    ['.\\gradlew.bat build', 'gradlew build'],
+  ])('reads the windows command %s as %s', (command, label) => {
+    expect(foregroundLabelOf({ command })).toBe(label);
+  });
+
   it('is empty for an empty command', () => {
     expect(foregroundLabelOf({ command: '   ' })).toBe('');
   });

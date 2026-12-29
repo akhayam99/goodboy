@@ -39,6 +39,17 @@ describe('terminalsInFolder', () => {
     expect(find([tab({ cwd: null })])).toHaveLength(0);
   });
 
+  it('finds a shell of a windows folder whatever the spelling', () => {
+    const inFolder = (cwd: string) =>
+      terminalsInFolder({
+        tabs: { 'session-1': [tab({ cwd })] },
+        path: 'C:\\work\\ledger-core',
+        mountId: null,
+      });
+    expect(inFolder('c:/Work/ledger-core/src')).toHaveLength(1);
+    expect(inFolder('C:\\work\\ledger-core-two')).toHaveLength(0);
+  });
+
   it('counts a shell waiting for attention as live', () => {
     expect(find([tab({ status: 'attention' })])).toHaveLength(1);
   });
