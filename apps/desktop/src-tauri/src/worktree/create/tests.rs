@@ -65,8 +65,41 @@ fn a_branch_checked_out_elsewhere_is_read_from_the_worktree_listing() {
 }
 
 #[test]
+fn a_session_named_like_a_device_gets_a_folder_and_its_branch_keeps_its_name() {
+    let root = crate::util::native_path::canonicalize(init_repo("kept-names")).unwrap();
+    commit(&root, "a.txt", "a\n", "first");
+    let parent = root.join("mounts");
+    for (branch, folder) in [("ak/aux", "aux-"), ("ak/con", "con-")] {
+        let made = worktree_create_blocking(CreateArgs {
+            repo_path: root.to_string_lossy().into_owned(),
+            branch_name: branch.to_string(),
+            parent_dir: Some(parent.to_string_lossy().into_owned()),
+            existing_branch: None,
+            fallback_ref: None,
+            base_branch: None,
+            dir_name: Some(branch.replace("ak/", "")),
+        })
+        .unwrap();
+        let folder = match cfg!(windows) {
+            true => folder,
+            false => folder.trim_end_matches('-'),
+        };
+        assert_eq!(made.branch_name, branch);
+        assert_eq!(Path::new(&made.worktree_path), parent.join(folder));
+        assert_eq!(
+            git_ok(
+                Path::new(&made.worktree_path),
+                &["symbolic-ref", "--short", "HEAD"]
+            ),
+            branch
+        );
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn adopting_a_branch_another_worktree_holds_names_that_worktree() {
-    let root = std::fs::canonicalize(init_repo("adopt-in-use")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("adopt-in-use")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     let parent_dir = root.join(".goodboy").join("worktrees");
     let holder = parent_dir.join("holder");
@@ -99,8 +132,8 @@ fn adopting_a_branch_another_worktree_holds_names_that_worktree() {
     };
     assert_eq!(branch, "feature/shared");
     assert_eq!(
-        std::fs::canonicalize(&path).unwrap(),
-        std::fs::canonicalize(&holder).unwrap()
+        crate::util::native_path::canonicalize(&path).unwrap(),
+        crate::util::native_path::canonicalize(&holder).unwrap()
     );
     assert_eq!(wire["kind"], "branch_in_use");
     assert!(wire["message"]
@@ -113,7 +146,7 @@ fn adopting_a_branch_another_worktree_holds_names_that_worktree() {
 
 #[test]
 fn adopting_a_branch_that_exists_nowhere_names_the_branch() {
-    let root = std::fs::canonicalize(init_repo("adopt-missing")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("adopt-missing")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     let parent_dir = root.join(".goodboy").join("worktrees");
     std::fs::create_dir_all(&parent_dir).unwrap();
@@ -142,7 +175,7 @@ fn adopting_a_branch_that_exists_nowhere_names_the_branch() {
 
 #[test]
 fn keeps_adoption_failing_when_origin_cannot_be_reached() {
-    let root = std::fs::canonicalize(init_repo("adopt-unreachable")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("adopt-unreachable")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     git_ok(
         &root,
@@ -271,7 +304,7 @@ fn create_session_mount(root: &Path, slug: &str) -> CreatedWorktree {
 
 #[test]
 fn a_new_session_branch_does_not_track_the_base_it_was_cut_from() {
-    let root = std::fs::canonicalize(init_repo("session-no-track")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("session-no-track")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let created = create_session_mount(&root, "no-track");
@@ -283,7 +316,7 @@ fn a_new_session_branch_does_not_track_the_base_it_was_cut_from() {
 
 #[test]
 fn selected_split_keeps_the_parent_worktree_while_resolving_a_cherry_pick() {
-    let root = std::fs::canonicalize(init_repo("selected-split")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("selected-split")).unwrap();
     commit(&root, "auth.txt", "base\n", "base");
     push_to_new_remote(&root);
     let parent_dir = root.join(".goodboy").join("worktrees");
@@ -357,7 +390,7 @@ fn selected_split_keeps_the_parent_worktree_while_resolving_a_cherry_pick() {
 
 #[test]
 fn a_session_mount_lands_under_goodboy_worktrees_and_stays_out_of_status() {
-    let root = std::fs::canonicalize(init_repo("exclude-on-create")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("exclude-on-create")).unwrap();
     commit(&root, "base.txt", "base", "base");
     push_to_new_remote(&root);
 
@@ -386,7 +419,7 @@ fn a_session_mount_lands_under_goodboy_worktrees_and_stays_out_of_status() {
 
 #[test]
 fn a_prefix_with_a_slash_cuts_the_full_name_into_one_flat_folder() {
-    let root = std::fs::canonicalize(init_repo("nested-prefix")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("nested-prefix")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let parent = root.join(".goodboy").join("worktrees");
@@ -417,7 +450,7 @@ fn a_prefix_with_a_slash_cuts_the_full_name_into_one_flat_folder() {
 
 #[test]
 fn an_existing_branch_shaped_like_an_option_is_refused_before_git_runs() {
-    let root = std::fs::canonicalize(init_repo("option-branch")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("option-branch")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     let parent = root.join(".goodboy").join("worktrees");
 
@@ -443,7 +476,7 @@ fn an_existing_branch_shaped_like_an_option_is_refused_before_git_runs() {
 
 #[test]
 fn a_branch_name_the_validator_refuses_fails_before_anything_is_created() {
-    let root = std::fs::canonicalize(init_repo("invalid-branch")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("invalid-branch")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let parent = root.join(".goodboy").join("worktrees");
@@ -470,7 +503,7 @@ fn a_branch_name_the_validator_refuses_fails_before_anything_is_created() {
 
 #[test]
 fn a_pull_request_from_a_fork_branch_named_like_a_local_one_reviews_its_own_code() {
-    let root = std::fs::canonicalize(init_repo("review-fork-main")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("review-fork-main")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     push_to_new_remote(&root);
     git_ok(&root, &["checkout", "-b", "fork-work"]);
@@ -501,7 +534,7 @@ fn a_pull_request_from_a_fork_branch_named_like_a_local_one_reviews_its_own_code
 
 #[test]
 fn a_pull_request_from_a_branch_of_the_repository_keeps_the_branch_name() {
-    let root = std::fs::canonicalize(init_repo("review-same-repo")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("review-same-repo")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     push_to_new_remote(&root);
     git_ok(&root, &["checkout", "-b", "ak/fix-credit"]);
@@ -530,7 +563,7 @@ fn a_pull_request_from_a_branch_of_the_repository_keeps_the_branch_name() {
 
 #[test]
 fn a_folder_tracked_on_this_mac_cuts_session_branches_from_local_main_without_origin() {
-    let root = std::fs::canonicalize(temp_root("tracked-no-origin")).unwrap();
+    let root = crate::util::native_path::canonicalize(temp_root("tracked-no-origin")).unwrap();
     std::fs::write(root.join("index.ts"), "export {};\n").unwrap();
     crate::folder_git::make_first_commit_blocking(&crate::folder_git::FirstCommitArgs {
         path: root.to_string_lossy().into_owned(),
@@ -567,7 +600,7 @@ fn materialize(root: &Path, branch: &str, dir: &str) -> Result<CreatedWorktree, 
 
 #[test]
 fn a_mount_whose_branch_exists_only_locally_attaches_that_branch() {
-    let root = std::fs::canonicalize(init_repo("reattach-local")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("reattach-local")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     git_ok(&root, &["switch", "-c", "nw/fix-settlement-replay"]);
@@ -589,7 +622,7 @@ fn a_mount_whose_branch_exists_only_locally_attaches_that_branch() {
 
 #[test]
 fn a_mount_whose_branch_exists_only_on_origin_tracks_it() {
-    let root = std::fs::canonicalize(init_repo("reattach-remote")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("reattach-remote")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     git_ok(&root, &["switch", "-c", "nw/fix-settlement-replay"]);
@@ -609,7 +642,7 @@ fn a_mount_whose_branch_exists_only_on_origin_tracks_it() {
 
 #[test]
 fn a_mount_whose_branch_exists_nowhere_creates_it_from_the_base() {
-    let root = std::fs::canonicalize(init_repo("reattach-none")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("reattach-none")).unwrap();
     let base = commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
 

@@ -16,11 +16,12 @@ fn repo(name: &str) -> PathBuf {
         crate::util::now_nanos()
     ));
     std::fs::create_dir_all(&root).unwrap();
-    let root = std::fs::canonicalize(root).unwrap();
+    let root = crate::util::native_path::canonicalize(root).unwrap();
     git_ok(&root, &["init", "-b", "main"]);
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     std::fs::write(root.join("ledger.ts"), "main\n").unwrap();
     git_ok(&root, &["add", "."]);
     git_ok(&root, &["commit", "-m", "base"]);
@@ -105,6 +106,26 @@ fn brings_a_deleted_file_back_and_undo_deletes_it_again() {
     let done = restore(&root, "ledger.ts");
 
     assert_eq!(read(&root, "ledger.ts"), "main\n");
+    put_back(&root, "ledger.ts", done);
+    assert!(!root.join("ledger.ts").exists());
+}
+
+#[test]
+fn a_restored_script_can_be_undone_on_a_disk_that_does_not_keep_its_mark() {
+    let root = repo("script");
+    git_ok(&root, &["config", "core.fileMode", "false"]);
+    git_ok(&root, &["checkout", "--quiet", "main"]);
+    git_ok(&root, &["update-index", "--chmod=+x", "ledger.ts"]);
+    git_ok(&root, &["commit", "-m", "a script"]);
+    git_ok(&root, &["checkout", "--quiet", "-B", "hl/fix"]);
+    std::fs::remove_file(root.join("ledger.ts")).unwrap();
+
+    let done = restore(&root, "ledger.ts");
+    let text = std::fs::read(root.join("ledger.ts")).unwrap();
+    std::fs::remove_file(root.join("ledger.ts")).unwrap();
+    std::fs::write(root.join("ledger.ts"), text).unwrap();
+
+    assert_eq!(restore(&root, "ledger.ts"), FileRestoreOutcome::SameAlready);
     put_back(&root, "ledger.ts", done);
     assert!(!root.join("ledger.ts").exists());
 }

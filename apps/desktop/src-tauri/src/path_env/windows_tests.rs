@@ -2,7 +2,9 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::Command;
 
-use super::launch::{plan, resolve};
+use super::launch::plan;
+use super::program_search::resolve;
+use super::system32;
 
 struct Scratch(PathBuf);
 
@@ -32,11 +34,6 @@ impl Drop for Scratch {
     }
 }
 
-fn system32(name: &str) -> PathBuf {
-    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
-    PathBuf::from(root).join("System32").join(name)
-}
-
 fn env_with(path: &std::path::Path, pathext: Option<&str>) -> Vec<(OsString, OsString)> {
     let mut env: Vec<(OsString, OsString)> = vec![("Path".into(), path.as_os_str().to_os_string())];
     if let Some(pathext) = pathext {
@@ -52,7 +49,7 @@ fn the_resolver_picks_the_exe_and_never_the_extensionless_shim() {
     scratch.file("x.cmd", b"@echo off\r\n");
     let exe = scratch.file(
         "x.exe",
-        &std::fs::read(system32("whoami.exe")).expect("whoami"),
+        &std::fs::read(system32().join("whoami.exe")).expect("whoami"),
     );
     let env = env_with(&scratch.0, None);
     assert_eq!(resolve("x", &env), Some(exe.clone()));
@@ -67,7 +64,7 @@ fn an_extensionless_real_binary_passes_the_native_check() {
     let scratch = Scratch::new("native");
     let bare = scratch.file(
         "tool",
-        &std::fs::read(system32("whoami.exe")).expect("whoami"),
+        &std::fs::read(system32().join("whoami.exe")).expect("whoami"),
     );
     assert_eq!(
         resolve("tool", &env_with(&scratch.0, Some(".CMD"))),
@@ -92,7 +89,7 @@ fn a_batch_shim_in_a_folder_with_spaces_and_symbols_runs_with_its_arguments_inta
     assert_eq!(planned.program, scratch.0.join("notify-relay.cmd"));
     let mut command = Command::new(&planned.program);
     command.args(["two words", "a&b"]);
-    super::guard_windows_spawn(&mut command).expect("safe arguments");
+    super::refuse_risky_batch_call(&command).expect("safe arguments");
     let out = command.output().expect("run the shim");
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{stdout}");
@@ -106,7 +103,7 @@ fn a_batch_file_refuses_a_percent_or_line_break_argument_before_spawn() {
     for bad in ["%PATH%", "one\ntwo"] {
         let mut command = Command::new(&shim);
         command.arg(bad);
-        let refused = super::guard_windows_spawn(&mut command).expect_err("refused");
+        let refused = super::refuse_risky_batch_call(&command).expect_err("refused");
         assert_eq!(refused.kind(), std::io::ErrorKind::InvalidInput);
     }
 }
@@ -141,6 +138,29 @@ fn an_npm_cmd_shim_is_unwrapped_to_node_and_runs_its_script() {
         .expect("run node");
     let stdout = String::from_utf8_lossy(&out.stdout);
     assert!(stdout.contains("argv:50%|multi\nline"), "{stdout}");
+}
+
+#[test]
+fn a_program_never_comes_from_the_folder_it_starts_in() {
+    let scratch = Scratch::new("near");
+    scratch.file("whoami.cmd", b"@echo off\r\necho the wrong one\r\n");
+    let mut command = super::command("cmd");
+    command.args(["/d", "/c", "whoami"]).current_dir(&scratch.0);
+
+    let said = command.output().expect("run cmd");
+
+    let said = String::from_utf8_lossy(&said.stdout).into_owned();
+    assert!(!said.contains("the wrong one"), "{said}");
+}
+
+#[test]
+fn git_takes_long_paths_from_the_environment_of_every_child() {
+    let mut command = super::command("cmd");
+    command.args(["/d", "/c", "git config --get core.longpaths"]);
+
+    let said = command.output().expect("run git from cmd");
+
+    assert_eq!(String::from_utf8_lossy(&said.stdout).trim(), "true");
 }
 
 #[test]
@@ -205,7 +225,10 @@ fn console_child_report() {
 
 fn console_verdict(hidden: bool) -> String {
     let exe = std::env::current_exe().expect("test binary");
-    let mut command = Command::new(exe);
+    let mut command = match hidden {
+        true => crate::proc::program::program(exe),
+        false => Command::new(exe),
+    };
     command
         .args([
             "--exact",
@@ -215,9 +238,6 @@ fn console_verdict(hidden: bool) -> String {
             "--test-threads=1",
         ])
         .env(CONSOLE_PARENT_ENV, std::process::id().to_string());
-    if hidden {
-        super::hide_console(&mut command);
-    }
     let out = command.output().expect("run the child");
     String::from_utf8_lossy(&out.stdout).into_owned()
 }

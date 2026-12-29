@@ -2,11 +2,12 @@ use super::commits::Author;
 use super::plan::plan_error;
 use super::runner::git_run;
 use crate::proc::git::Git;
+use crate::proc::tree::Started;
 use crate::worktree::{git, WorktreeError};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
-use std::process::{Child, ChildStdin, ChildStdout};
+use std::process::{ChildStdin, ChildStdout};
 
 pub(super) const PREDICT_REF: &str = "refs/goodboy/predict";
 
@@ -76,7 +77,7 @@ fn commit_tree(
 }
 
 pub(super) struct MergeStream {
-    pub(super) child: Child,
+    pub(super) child: Started,
     pub(super) input: ChildStdin,
     pub(super) output: BufReader<ChildStdout>,
 }

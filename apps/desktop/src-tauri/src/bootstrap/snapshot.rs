@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use super::BootstrapError;
 use crate::proc::git::Git;
-use crate::worktree::{git, redact_credentials};
+use crate::worktree::{git, redact_credentials, DiskModes};
 
 const SNAPSHOT_MESSAGE: &str = "chore: snapshot before bootstrap";
 const SNAPSHOT_AUTHOR_NAME: &str = "Goodboy";
@@ -278,12 +278,18 @@ pub(crate) fn hash_paths(
     Ok(found)
 }
 
-pub(crate) fn matches_snapshot(change: &Change, content: &Option<Content>) -> bool {
+pub(crate) fn matches_snapshot(
+    modes: &DiskModes,
+    change: &Change,
+    content: &Option<Content>,
+) -> bool {
     match (change.change, content) {
         (FileChange::Deleted, None) => true,
         (FileChange::Deleted, Some(_)) => false,
         (_, None) => false,
-        (_, Some(found)) => found.oid == change.new_oid && found.mode == change.new_mode,
+        (_, Some(found)) => {
+            found.oid == change.new_oid && modes.are_same(&found.mode, &change.new_mode)
+        }
     }
 }
 
@@ -298,12 +304,13 @@ pub(crate) fn mismatches(
         .map(|change| change.path.clone())
         .collect();
     let hashed = hash_paths(dir, &paths)?;
+    let modes = DiskModes::of(dir);
     Ok(changes
         .iter()
         .filter(|change| !skip.contains(&change.path))
         .filter(|change| {
             let content = hashed.get(&change.path).cloned().unwrap_or(None);
-            !matches_snapshot(change, &content)
+            !matches_snapshot(&modes, change, &content)
         })
         .map(|change| change.path.clone())
         .collect())

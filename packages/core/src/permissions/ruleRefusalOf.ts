@@ -1,4 +1,8 @@
 import type { PermissionDecisionKind, PermissionRulePattern } from '@goodboy/types';
+import { commandToolOf } from './commandToolOf';
+import { isPlainPowerShell } from './isPlainPowerShell';
+import { ownToolTokenOf } from './ownToolTokenOf';
+import { withoutProgramEnding } from './withoutProgramEnding';
 
 type Params = {
   readonly pattern: PermissionRulePattern;
@@ -24,19 +28,45 @@ const RUNS_ANYTHING: ReadonlySet<string> = new Set([
   'exec',
   'nohup',
   'time',
+  'source',
+  '.',
   'powershell',
   'pwsh',
   'cmd',
   'wsl',
+  'wscript',
+  'cscript',
+  'mshta',
+  'rundll32',
+  'regsvr32',
+  'msiexec',
+  'forfiles',
+  'runas',
+  'schtasks',
+  'wmic',
+  'psexec',
+  'conhost',
+  'wt',
+  'mintty',
+  'winpty',
+  'iex',
+  'invoke-expression',
+  'start',
+  'saps',
+  'start-process',
+  'icm',
+  'invoke-command',
+  'ii',
+  'invoke-item',
 ]);
 
 const LIST_BREAKERS: ReadonlyArray<string> = ['(', ')', ',', '\n', '\r'];
 
+const HIDDEN_ACTS: ReadonlyArray<string> = ['$', '`', '<', '>', '&', '|', ';'];
+
 const QUOTES: ReadonlyArray<string> = ['"', "'"];
 
 const DRIVE_START = /^["']?[a-z]:[\\/]/i;
-
-const PROGRAM_SUFFIX = '.exe';
 
 const programWordOf = ({ text }: TextParams): string => {
   const start = text.trimStart();
@@ -52,20 +82,25 @@ const programsOf = ({ word }: WordParams): ReadonlyArray<string> => {
     joined.slice(joined.lastIndexOf('/') + 1),
     bare.slice(Math.max(bare.lastIndexOf('/'), bare.lastIndexOf('\\')) + 1),
   ];
-  return names.map((name) =>
-    name.endsWith(PROGRAM_SUFFIX) ? name.slice(0, -PROGRAM_SUFFIX.length) : name,
-  );
+  return names.map((name) => withoutProgramEnding({ name }));
 };
 
 const hasOpenQuote = ({ word }: WordParams): boolean =>
   QUOTES.some((quote) => word.split(quote).length % 2 === 0);
+
+const hasHiddenAct = ({ text }: TextParams): boolean => {
+  const own = ownToolTokenOf({ command: text }) ?? '';
+  const words = text.trimStart().slice(own.length);
+  return HIDDEN_ACTS.some((act) => words.includes(act));
+};
 
 export const ruleRefusalOf = ({ pattern, decision }: Params): string | null => {
   const text = pattern.argsMatcher ?? '';
   if (LIST_BREAKERS.some((breaker) => text.includes(breaker))) {
     return "A saved rule can't hold a bracket, a comma or a line break.";
   }
-  if (decision !== 'allow' || pattern.tool !== 'Bash' || text === '') {
+  const tool = commandToolOf({ toolName: pattern.tool });
+  if (decision !== 'allow' || tool === null || text === '') {
     return null;
   }
   const word = programWordOf({ text });
@@ -76,7 +111,12 @@ export const ruleRefusalOf = ({ pattern, decision }: Params): string | null => {
   if (hasOpenQuote({ word })) {
     return "A program with a space in its path can't be always allowed.";
   }
-  return word.includes('=')
-    ? "A command that starts by setting a variable can't be always allowed."
+  if (word.includes('=')) {
+    return "A command that starts by setting a variable can't be always allowed.";
+  }
+  const isHidden =
+    tool.shell === 'powershell' ? !isPlainPowerShell({ command: text }) : hasHiddenAct({ text });
+  return isHidden
+    ? "A command with a variable, a chain or a redirect in it can't be always allowed."
     : null;
 };

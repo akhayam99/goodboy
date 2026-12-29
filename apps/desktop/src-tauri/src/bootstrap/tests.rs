@@ -24,7 +24,7 @@ fn temp_parent(name: &str) -> PathBuf {
             .as_nanos()
     ));
     std::fs::create_dir_all(&parent).unwrap();
-    std::fs::canonicalize(parent).unwrap()
+    crate::util::native_path::canonicalize(parent).unwrap()
 }
 
 fn git_ok(cwd: &Path, args: &[&str]) -> String {
@@ -237,6 +237,37 @@ fn moving_copies_every_kind_of_change_then_clears_the_folder_by_exact_paths() {
     assert!(fixture.root.join("gone.txt").exists());
     let spawned: Vec<String> = git_argv_log::recorded().into_iter().flatten().collect();
     assert!(!spawned.iter().any(|arg| arg == "clean" || arg == "stash"));
+    finish(&fixture);
+}
+
+#[test]
+fn a_script_and_a_link_move_from_a_disk_that_keeps_neither_mark() {
+    let fixture = fixture("marks");
+    let root = &fixture.root;
+    git_ok(root, &["config", "core.fileMode", "false"]);
+    git_ok(root, &["config", "core.symlinks", "false"]);
+    write(root, "run.sh", "echo one\n");
+    write(root, "latest", "one.md");
+    git_ok(root, &["add", "."]);
+    git_ok(root, &["update-index", "--chmod=+x", "run.sh"]);
+    let target = git_ok(root, &["hash-object", "-w", "latest"]);
+    let link = format!("120000,{target},latest");
+    git_ok(root, &["update-index", "--cacheinfo", &link]);
+    git_ok(root, &["commit", "-q", "-m", "a script and a link"]);
+    git_ok(root, &["push", "-q", "origin", "main"]);
+    write(root, "run.sh", "echo two\n");
+    write(root, "latest", "two.md");
+
+    let (prepared, worktree) = moved(&fixture);
+    let report = clear_root(root, &prepared.snapshot_id, &worktree).unwrap();
+
+    assert_eq!(report.kept, Vec::<String>::new());
+    assert_eq!(report.cleared, ["latest", "run.sh"]);
+    let read = |path: PathBuf| std::fs::read_to_string(path).unwrap();
+    assert_eq!(read(worktree.join("run.sh")).trim_end(), "echo two");
+    assert_eq!(read(worktree.join("latest")), "two.md");
+    assert_eq!(read(root.join("run.sh")).trim_end(), "echo one");
+    assert_eq!(status(root), "");
     finish(&fixture);
 }
 

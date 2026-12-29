@@ -8,13 +8,13 @@ use tauri::{Manager, Runtime, Url};
 use super::guard::LABEL_PREFIX;
 use super::reason::{INVALID_ADDRESS, LOCAL_FOLDER, LOCAL_MISSING, LOCAL_TYPE};
 use super::registry::BrowserRegistry;
+use crate::util::native_path::{below_home, canonical};
 use crate::util::scoped_path;
 
 pub(crate) const LOCAL_SCHEME: &str = "gblocal";
 
 const LOCAL_HOST: &str = "localhost";
 const FILE_SCHEME: &str = "file";
-const HOME_PREFIX: &str = "~/";
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const DISK_ROOTS: &[&str] = &["/Volumes", "/media", "/mnt"];
 
@@ -94,20 +94,6 @@ fn content_type(path: &Path) -> Option<&'static str> {
     type_in(path, PAGE_TYPES).or_else(|| type_in(path, PART_TYPES))
 }
 
-#[cfg(windows)]
-fn plain(path: PathBuf) -> PathBuf {
-    scoped_path::without_verbatim_disk(path)
-}
-
-#[cfg(not(windows))]
-fn plain(path: PathBuf) -> PathBuf {
-    path
-}
-
-fn canonical(path: &Path) -> Option<PathBuf> {
-    fs::canonicalize(path).ok().map(plain)
-}
-
 fn typed_file_address(typed: &str) -> Option<Url> {
     let trimmed = typed.trim();
     if !trimmed.to_ascii_lowercase().starts_with("file:") {
@@ -119,16 +105,12 @@ fn typed_file_address(typed: &str) -> Option<Url> {
 fn typed_path(typed: &str, home: Option<&Path>) -> Option<PathBuf> {
     let trimmed = typed.trim();
     if trimmed.to_ascii_lowercase().starts_with("file:") {
-        let url = typed_file_address(trimmed)?;
-        if url
-            .host_str()
-            .is_some_and(|host| !host.is_empty() && host != LOCAL_HOST)
-        {
-            return None;
-        }
-        return url.to_file_path().ok();
+        return typed_file_address(trimmed)
+            .filter(is_file_address)?
+            .to_file_path()
+            .ok();
     }
-    if let Some(rest) = trimmed.strip_prefix(HOME_PREFIX) {
+    if let Some(rest) = below_home(trimmed) {
         return home.map(|home| home.join(rest));
     }
     let path = PathBuf::from(trimmed);
@@ -239,7 +221,10 @@ pub(crate) fn is_local_address(url: &Url) -> bool {
 }
 
 pub(crate) fn is_file_address(url: &Url) -> bool {
-    url.scheme() == FILE_SCHEME && url.to_file_path().is_ok()
+    let is_here = url
+        .host_str()
+        .is_none_or(|host| host.is_empty() || host == LOCAL_HOST);
+    url.scheme() == FILE_SCHEME && is_here && url.to_file_path().is_ok()
 }
 
 pub(crate) fn live_url(token: &str, path: &Path) -> Option<Url> {
@@ -414,6 +399,7 @@ pub(crate) fn handle<R: Runtime>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_support::on_this_disk;
 
     struct Folder {
         root: PathBuf,
@@ -445,8 +431,8 @@ mod tests {
 
     fn plan_file() -> LocalFile {
         LocalFile {
-            path: PathBuf::from("/work/harborline/plan.html"),
-            folder: PathBuf::from("/work/harborline"),
+            path: on_this_disk("/work/harborline/plan.html"),
+            folder: on_this_disk("/work/harborline"),
             is_deep: true,
             query: None,
             fragment: None,
@@ -463,6 +449,19 @@ mod tests {
 
     fn status(grant: &LocalGrant, path: &Path) -> StatusCode {
         serve(Some(grant), path).status()
+    }
+
+    #[test]
+    fn a_home_path_is_read_with_either_separator() {
+        let home = Path::new("home");
+        for typed in ["~/plan.html", "~\\plan.html"] {
+            assert_eq!(
+                typed_path(typed, Some(home)),
+                Some(home.join("plan.html")),
+                "{typed}"
+            );
+        }
+        assert_eq!(typed_path("~plan.html", Some(home)), None);
     }
 
     #[test]
@@ -504,6 +503,21 @@ mod tests {
             resolve("file://acme.example/plan.html", None),
             Err(INVALID_ADDRESS)
         );
+    }
+
+    #[test]
+    fn a_file_address_that_names_another_computer_is_not_a_file_of_this_one() {
+        for address in [
+            "file://acme.example/plan.html",
+            "file://acme.example/C:/work/plan.html",
+            "file://harborline/share/plan.html",
+        ] {
+            let url = Url::parse(address).expect("address");
+            assert!(!is_file_address(&url), "{address}");
+            assert_eq!(resolve(address, None), Err(INVALID_ADDRESS), "{address}");
+        }
+        let own = Url::from_file_path(on_this_disk("/work/harborline/plan.html")).expect("own");
+        assert!(is_file_address(&own));
     }
 
     #[test]
@@ -662,8 +676,6 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn compares_a_drive_path_the_way_a_file_address_gives_it_back() {
-        let verbatim = PathBuf::from(r"\\?\C:\work\harborline");
-        assert_eq!(plain(verbatim), PathBuf::from(r"C:\work\harborline"));
         let grant = LocalGrant {
             token: "0f1e".to_string(),
             folder: PathBuf::from(r"C:\work\harborline"),
@@ -808,16 +820,18 @@ mod tests {
 
     #[test]
     fn writes_the_path_into_a_live_address_and_reads_it_back() {
-        let path = PathBuf::from("/work/harborline/plan v2.html");
+        let path = on_this_disk("/work/harborline/plan v2.html");
         let live = live_url("0f1e-2a", &path).expect("live address");
         assert!(is_local_address(&live));
         assert_eq!(
             split_live(&live),
             Some(("0f1e-2a".to_string(), path.clone()))
         );
-        assert_eq!(
-            shown_address(&live),
-            "file:///work/harborline/plan%20v2.html"
+        let shown = shown_address(&live);
+        assert!(shown.starts_with("file:///"), "{shown}");
+        assert!(
+            shown.ends_with("/work/harborline/plan%20v2.html"),
+            "{shown}"
         );
         assert_eq!(
             shown_address(&Url::parse("https://acme.example/").expect("web")),
@@ -850,10 +864,11 @@ mod tests {
         let file = plan_file();
         let token = registry.grant_local("tab-a", &file).expect("grant");
         let page = live_url(&token, &file.path).expect("live");
-        let sibling = live_url(&token, Path::new("/work/harborline/a.html")).expect("live");
-        let asset = live_url(&token, Path::new("/work/harborline/mocks/a.css")).expect("live");
-        let sub_page = live_url(&token, Path::new("/work/harborline/mocks/a.html")).expect("live");
-        let outside = live_url(&token, Path::new("/work/northwind/a.html")).expect("live");
+        let sibling = live_url(&token, &on_this_disk("/work/harborline/a.html")).expect("live");
+        let asset = live_url(&token, &on_this_disk("/work/harborline/mocks/a.css")).expect("live");
+        let sub_page =
+            live_url(&token, &on_this_disk("/work/harborline/mocks/a.html")).expect("live");
+        let outside = live_url(&token, &on_this_disk("/work/northwind/a.html")).expect("live");
         let forged = live_url("0f1e", &file.path).expect("live");
         assert!(may_load(&registry, "tab-a", &page));
         assert!(may_load(&registry, "tab-a", &sibling));

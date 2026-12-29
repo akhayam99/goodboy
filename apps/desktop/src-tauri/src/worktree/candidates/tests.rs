@@ -36,6 +36,7 @@ fn init_repo(name: &str) -> PathBuf {
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     root
 }
 
@@ -729,7 +730,7 @@ fn resolve_copy(root: &Path, scratch: &Path, attempt: &str) -> PathBuf {
 }
 
 fn registered(root: &Path, copy: &Path) -> bool {
-    let canonical = std::fs::canonicalize(copy)
+    let canonical = crate::util::native_path::canonicalize(copy)
         .map(|path| path.to_string_lossy().to_string())
         .unwrap_or_default();
     !canonical.is_empty() && git_ok(root, &["worktree", "list", "--porcelain"]).contains(&canonical)

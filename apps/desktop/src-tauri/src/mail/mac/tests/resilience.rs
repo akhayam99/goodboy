@@ -12,6 +12,7 @@ use crate::mail::mac::test_support::{deps_of, joined, mac_account, FakeMail};
 use crate::mail::mime::parts::parts_of;
 use crate::mail::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
 use crate::mail::wire::{MailAccount, MailBoxName, MailListRequest};
+use crate::util::test_time::at_most;
 
 const LEASE: &str = "From: Mara Lin <mara@harborline.example>\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\n\nCan you sign by Friday?\n";
 
@@ -161,7 +162,10 @@ fn a_hostile_mail_is_parsed_in_a_moment() {
         let started = Instant::now();
         let (_, parts) = parts_of(mail.as_bytes());
         assert!(parts.len() <= 100, "{name}");
-        assert!(started.elapsed() < Duration::from_secs(3), "{name}");
+        assert!(
+            started.elapsed() < at_most(Duration::from_secs(3)),
+            "{name}"
+        );
     }
 }
 
@@ -200,7 +204,10 @@ async fn a_hostile_page_opens_in_a_moment() {
         let deps = deps_of(mac);
         let text = crate::mail::text::text_with(&account, MailBoxName::Inbox, 11, &deps).await;
         assert!(text.is_ok(), "{name}");
-        assert!(started.elapsed() < Duration::from_secs(3), "{name}");
+        assert!(
+            started.elapsed() < at_most(Duration::from_secs(3)),
+            "{name}"
+        );
     }
 }
 
@@ -353,7 +360,7 @@ async fn a_helper_that_hangs_does_not_hold_the_whole_list() {
         MacAccess::Ready,
         Box::new(|ask| {
             if ask.script == MacScript::Boxes {
-                std::thread::sleep(Duration::from_millis(1_500));
+                std::thread::sleep(at_most(Duration::from_millis(1_500)));
             }
             one_mail(ask)
         }),
@@ -362,7 +369,7 @@ async fn a_helper_that_hangs_does_not_hold_the_whole_list() {
     deps.limits.mac_wait = Duration::from_millis(200);
     let started = Instant::now();
     let list = list_with(request(vec![mac_account("robin@acme.example")]), &deps).await;
-    assert!(started.elapsed() < Duration::from_millis(1_200));
+    assert!(started.elapsed() < at_most(Duration::from_millis(1_200)));
     assert_eq!(list.failed_accounts[0].kind, "timeout");
 }
 

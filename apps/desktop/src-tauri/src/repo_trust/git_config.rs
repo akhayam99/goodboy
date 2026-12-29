@@ -46,7 +46,8 @@ impl Submodules {
         for entry in entries.flatten() {
             let path = entry.path();
             let is_new = path.is_dir()
-                && std::fs::canonicalize(&path).is_ok_and(|real| self.seen.insert(real));
+                && crate::util::native_path::canonicalize(&path)
+                    .is_ok_and(|real| self.seen.insert(real));
             if !is_new {
                 continue;
             }

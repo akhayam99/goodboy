@@ -4,11 +4,11 @@ use crate::proc::reap::StoppedProcess;
 
 pub(crate) fn install_root(binary: &str) -> Option<PathBuf> {
     let found = PathBuf::from(crate::path_env::which(binary)?);
-    let resolved = std::fs::canonicalize(&found).ok()?;
+    let resolved = crate::util::native_path::canonicalize(&found).ok()?;
     let root = resolved.parent()?;
     let entry = found
         .parent()
-        .and_then(|dir| std::fs::canonicalize(dir).ok());
+        .and_then(|dir| crate::util::native_path::canonicalize(dir).ok());
     if entry.as_deref() == Some(root) {
         return None;
     }
@@ -48,7 +48,7 @@ mod tests {
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create the test folder");
-        std::fs::canonicalize(&dir).expect("resolve the test folder")
+        crate::util::native_path::canonicalize(&dir).expect("resolve the test folder")
     }
 
     #[test]

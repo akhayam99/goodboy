@@ -176,32 +176,16 @@ mod platform {
 
 #[cfg(windows)]
 mod platform {
-    use windows_sys::Win32::Foundation::{CloseHandle, WAIT_TIMEOUT};
-    use windows_sys::Win32::System::Threading::{
-        OpenProcess, TerminateProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE, PROCESS_TERMINATE,
-    };
+    use crate::proc::process_handle::{is_pid_alive, ProcessHandle, Reach};
 
     pub(super) fn is_alive(pid: u32) -> bool {
-        let handle = unsafe { OpenProcess(PROCESS_SYNCHRONIZE, 0, pid) };
-        if handle.is_null() {
-            return false;
-        }
-        let waited = unsafe { WaitForSingleObject(handle, 0) };
-        unsafe { CloseHandle(handle) };
-        waited == WAIT_TIMEOUT
+        is_pid_alive(pid)
     }
 
     pub(super) fn signal(pid: u32, _force: bool) -> Result<(), String> {
-        let handle = unsafe { OpenProcess(PROCESS_TERMINATE, 0, pid) };
-        if handle.is_null() {
-            return Err("Could not open the process.".to_string());
-        }
-        let ended = unsafe { TerminateProcess(handle, 1) };
-        unsafe { CloseHandle(handle) };
-        if ended == 0 {
-            return Err("Could not terminate the process.".to_string());
-        }
-        Ok(())
+        ProcessHandle::open(pid, Reach::Control)
+            .and_then(|process| process.end())
+            .map_err(|error| format!("Could not end the process: {error}"))
     }
 
     pub(super) fn current_uid() -> u32 {

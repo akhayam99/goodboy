@@ -1,5 +1,5 @@
 use std::io::{BufRead, BufReader};
-use std::process::{Child, ChildStderr, ChildStdout, Command};
+use std::process::{ChildStderr, ChildStdout, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -48,6 +48,8 @@ pub enum TurnError {
     Stopped,
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
+    #[error("{0}")]
+    ShellMissing(&'static str),
 }
 
 crate::util::impl_error_serialize!(TurnError);
@@ -66,6 +68,7 @@ impl TurnError {
             TurnError::FolderBusy => "folder_busy",
             TurnError::Stopped => "stopped",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
+            TurnError::ShellMissing(_) => "shell_missing",
         }
     }
 }
@@ -447,7 +450,7 @@ fn run_config_dir_for(
 }
 
 type SpawnedTurn = (
-    Child,
+    crate::proc::tree::Started,
     Vec<crate::worktree_writer::RunLeaseGuard>,
     crate::query_bridge::TurnProcess,
 );
@@ -541,6 +544,9 @@ fn spawn_one<E: TurnEmitter>(
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
     ensure_working_dir(args.working_dir)?;
+    if let Some(reason) = crate::providers::one_shell::start_refusal(args.binary) {
+        return Err(TurnError::ShellMissing(reason));
+    }
     let used_folder = match args.once_allows.is_empty() {
         true => None,
         false => UsedFolder::for_run(&std::env::temp_dir(), args.run_id),
@@ -979,10 +985,14 @@ pub(crate) async fn measure_quiet(
     if turns.is_empty() {
         return Ok(Vec::new());
     }
-    let pids: Vec<u32> = turns.iter().map(|turn| turn.pid).collect();
-    let cpus = tauri::async_runtime::spawn_blocking(move || crate::proc::reap::trees_cpu(&pids))
-        .await
-        .map_err(|error| TurnError::Io(std::io::Error::other(error)))?;
+    let trees: Vec<crate::proc::tree::Tree> = lock_or_recover(&registry.0)
+        .values()
+        .map(|live| live.tree().clone())
+        .collect();
+    let cpus =
+        tauri::async_runtime::spawn_blocking(move || crate::proc::tree::processor_time_of(&trees))
+            .await
+            .map_err(|error| TurnError::Io(std::io::Error::other(error)))?;
     Ok(registry.3.measure(turns, &cpus, std::time::Instant::now()))
 }
 
@@ -1135,7 +1145,7 @@ pub(crate) fn forward_lines<S: EventSink>(
                         format_limit(MAX_TURN_LINE_BYTES as u64)
                     ),
                 });
-                crate::process_group::terminate(live.pid);
+                live.tree().terminate();
                 break;
             }
             Err(err) => {
@@ -1901,6 +1911,13 @@ mod tests {
         assert!(!cli.iter().any(|a| a == "--bare"));
     }
 
+    fn denied(rules: &[&str]) -> String {
+        crate::providers::one_shell::deny_list(
+            rules.iter().map(|rule| rule.to_string()).collect(),
+            cfg!(windows),
+        )
+    }
+
     #[test]
     fn claude_args_always_deny_mcp_tools() {
         let empty: Vec<String> = vec![];
@@ -1910,7 +1927,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "mcp__*");
+        assert_eq!(cli[idx + 1], denied(&["mcp__*"]));
     }
 
     #[test]
@@ -1924,7 +1941,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "Bash,WebFetch,mcp__*");
+        assert_eq!(cli[idx + 1], denied(&["Bash", "WebFetch", "mcp__*"]));
     }
 
     #[test]
@@ -1938,7 +1955,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "Bash,mcp__*");
+        assert_eq!(cli[idx + 1], denied(&["Bash", "mcp__*"]));
     }
 
     #[test]
@@ -1974,10 +1991,12 @@ mod tests {
     #[test]
     fn no_provider_add_dir_contains_the_goodboy_data() {
         let empty: Vec<String> = vec![];
-        let socket_directory = crate::query_bridge::socket_directory()
-            .and_then(|path| path.to_str())
-            .expect("a home directory")
-            .to_string();
+        let socket_directory = crate::query_bridge::socket_directory().map(|path| {
+            path.to_str()
+                .expect("a folder that reads as text")
+                .to_string()
+        });
+        assert_eq!(socket_directory.is_some(), cfg!(unix));
         let data = dirs::home_dir().expect("a home directory").join(".goodboy");
         let protected = [
             data.clone(),
@@ -1985,7 +2004,7 @@ mod tests {
             crate::history::reservations_dir().expect("a reservations folder"),
         ];
         let mut args = make_args(None, None, &empty);
-        args.query_socket_directory = Some(&socket_directory);
+        args.query_socket_directory = socket_directory.as_deref();
         for binary in ["claude", "codex", "cursor-agent", "agy", "opencode"] {
             for mode in ["acceptEdits", "bypassPermissions", "default"] {
                 args.permission_mode = mode;

@@ -30,6 +30,10 @@ finds one.
   never stored in the clear. A trusted repository keeps its own config, a pinned
   ssh key included
   ([cli-flags.md](../providers/cli-flags.md#a-git-config-that-runs-programs)).
+- **The local git config is read by us and parsed by git**, which gets the text on
+  its input (`repo_trust/git_config.rs`), so no spelling of a path can hide it. A
+  config that can't be read or parsed asks for trust, like one that runs a
+  program: unknown is never clean.
 - **A branch name that comes from outside** is checked by
   `ref_argument_problem` (no leading dash, no whitespace, no revision syntax)
   and sits after `END_OF_OPTIONS` (`--end-of-options`) in `git worktree add`, so
@@ -199,6 +203,10 @@ its Undo, Restore a file and its Undo. The commands live in
   first, untracked text too, then writes the version of the merge base or deletes the
   file. `worktree_put_back_file` writes the kept text back, only while the file is still
   what the restore wrote.
+- Not every disk keeps the mark of a script or a link: Windows keeps none, and git says so
+  in `core.fileMode` and `core.symlinks`. Where a file is compared with its git version,
+  here and when work moves to a worktree, `disk_modes.rs` compares only what that disk
+  can hold. The text always counts.
 - `worktree_undo_candidate` (`candidates/undo_landing.rs`) takes an applied fix back. A
   fix in the files goes back from the tree after it to the tree before it, on the paths
   of the fix only, and only while they are what the fix wrote. A fix that landed as

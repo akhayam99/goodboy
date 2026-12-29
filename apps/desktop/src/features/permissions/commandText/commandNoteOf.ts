@@ -1,3 +1,4 @@
+import { commandToolOf } from '@goodboy/core/permissions';
 import { formatDuration } from '../../../shared/utils/time/formatDuration';
 
 type Params = {
@@ -5,8 +6,8 @@ type Params = {
   readonly input: unknown;
 };
 
-export const bashNoteOf = ({ toolName, input }: Params): string | null => {
-  if (toolName !== 'Bash' || typeof input !== 'object' || input === null) {
+export const commandNoteOf = ({ toolName, input }: Params): string | null => {
+  if (commandToolOf({ toolName }) === null || typeof input !== 'object' || input === null) {
     return null;
   }
   const isInBackground = Reflect.get(input, 'run_in_background') === true;

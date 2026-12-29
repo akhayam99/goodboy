@@ -14,24 +14,9 @@ Four jobs run side by side on `windows-latest`. The two for the app crate use th
 same features as the Linux job of `rust.yml` and a stub frontend page:
 
 - **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`.
-- **windows tests**: every test compiles, then the ones with a Windows half run
-  and must pass:
-  - `proc::contract_tests`: a run is heard to its end, takes along what it
-    started, and dies whole on a stop. The same scenes run on a Mac and on
-    Linux, played by the test binary itself (`proc/play.rs`), so no shell is
-    needed.
-  - `path_env`, `proc::conpty`, `proc::pty`, `bootstrap::lock`: starting, a
-    terminal's tree, a resize and an exit, lock liveness.
-  - `windows_git_tests`, `native_path`, `dir_link`, `worktree::root`: a worktree
-    past 260 characters, a locked file during removal, the short worktree
-    folder, junctions and path compare.
-  - `windows_shell`, `secrets`, `provider_commands`: the shells, the Credential
-    Manager round trip of a secret over 2560 bytes, the lifecycle script with a
-    fake `npm.cmd`. The runner ships Git for Windows.
-  - `query_bridge`, `proc::windows_pipe`: the query bridge over its named pipe.
-  - `launch_smoke`: a hidden mode of the app meant for an installed build.
-  - The last step runs every other Rust test too. It can't fail the job yet: it
-    lists what still needs a Windows half or a `cfg(unix)` gate.
+- **windows tests**: `cargo test --locked`, whole. There is no list of tests to
+  run and no step that may fail. The runner ships Git for Windows, so the shells
+  and the hooks of git are real ones.
 - **windows page tests**: the vitest folders that touch paths, permissions and
   the platform, in `packages/core` and in the desktop page.
 - **windows installer**: `tauri build --bundles nsis --no-sign`, the command a
@@ -64,10 +49,19 @@ makes the installer.
   `cfg(unix)`. When a whole module waits for its Windows half, it carries
   `cfg_attr(not(unix), allow(dead_code))`, the pattern the macOS-only modules
   already use; the Windows half removes it.
+- A test that needs a program uses the player: the test binary itself, started
+  with a script of small steps (`proc/play.rs`: say, hear, wait, start a child,
+  exit). It never asks for `sleep`, `sh` or `ps`, so it proves the same thing on
+  every system.
 - A test that stages a sh fake CLI (`fake_cli.rs`) or calls
   `std::os::unix::fs::symlink` is gated `#[cfg(unix)]` one test at a time,
   with the imports only it uses, so the pure tests in the same module still
-  build on Windows.
+  build on Windows. A test is never gated only because it is red there.
+- A test that asserts on time takes its limit from `util/test_time.rs`:
+  `at_most` gives the runner four times as long, and `on_a_socket` makes room for
+  Windows, which asks a closed port again for two seconds before it says no.
+- A repository made by a test sets `core.autocrlf=false` in itself when the test
+  compares a file git wrote. The app never sets it.
 
 ## Bundle
 

@@ -1,4 +1,3 @@
-use std::process::Command;
 use std::time::{Duration, Instant};
 
 use super::access::access_of;
@@ -69,7 +68,7 @@ fn access_now() -> Result<MacAccess, MailError> {
 }
 
 fn has_opened(program: &str, args: &[&str]) -> bool {
-    let mut command = Command::new(program);
+    let mut command = crate::proc::program::program(program);
     command.args(args);
     probe::run(command, Instant::now() + OPEN_WAIT).is_ok_and(|done| done.code == Some(0))
 }

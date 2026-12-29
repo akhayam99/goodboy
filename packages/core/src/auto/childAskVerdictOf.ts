@@ -1,3 +1,6 @@
+import { askedCommandOf } from '../permissions/askedCommandOf';
+import { commandToolOf } from '../permissions/commandToolOf';
+import { openedNameOf } from '../permissions/openedNameOf';
 import { bashGrantMatches } from './bashGrantMatches';
 import type { AutoJobName } from './jobs';
 import { roleToolFlagsOf } from './roleToolFlags';
@@ -93,9 +96,15 @@ type SecretParams = {
   readonly path: string;
 };
 
-export const isSecretPath = ({ path }: SecretParams): boolean =>
-  SECRET_ENDINGS.some((ending) => path.endsWith(ending)) ||
-  path.split('/').some((segment) => SECRET_SEGMENTS.has(segment) || segment.startsWith('.env'));
+export const isSecretPath = ({ path }: SecretParams): boolean => {
+  const written = path.toLowerCase().split(/[\\/]/);
+  const opened = written.map((name) => openedNameOf({ name }));
+  const names = [written.at(-1) ?? '', opened.at(-1) ?? ''];
+  return (
+    SECRET_ENDINGS.some((ending) => names.some((name) => name.endsWith(ending))) ||
+    [...written, ...opened].some((name) => SECRET_SEGMENTS.has(name) || name.startsWith('.env'))
+  );
+};
 
 export type ChildAskCallParams = {
   readonly toolName: string;
@@ -103,8 +112,8 @@ export type ChildAskCallParams = {
 };
 
 export const childAskCallOf = ({ toolName, input }: ChildAskCallParams): string => {
-  const command = textOfInput({ input, key: 'command' });
-  if (toolName === 'Bash' && command !== null) {
+  const command = askedCommandOf({ toolName, input }) ?? '';
+  if (command !== '') {
     return command;
   }
   const path =
@@ -120,12 +129,13 @@ export const childAskVerdictOf = ({
   input,
   mountRoots,
 }: ChildAskVerdictParams): ChildAskVerdict => {
-  if (toolName === 'Bash') {
-    const command = textOfInput({ input, key: 'command' });
-    if (command !== null && GRAPHQL_COMMAND.test(command.trim())) {
+  const tool = commandToolOf({ toolName });
+  if (tool !== null) {
+    const command = askedCommandOf({ toolName, input }) ?? '';
+    if (GRAPHQL_COMMAND.test(command.trim())) {
       return { kind: 'bridge', fact: BRIDGE_READ_FACT };
     }
-    if (command !== null && isGrantedByRole({ job, command, mountRoots })) {
+    if (tool.shell === 'bash' && isGrantedByRole({ job, command, mountRoots })) {
       return {
         kind: 'row',
         fact: `The ${job ?? 'job'} grants cover it, so it was not run: ${command}. Continue the agent.`,

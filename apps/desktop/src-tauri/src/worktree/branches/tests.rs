@@ -62,7 +62,7 @@ fn branch_names_strip_origin_and_preserve_the_first_occurrence() {
 
 #[test]
 fn refuses_to_switch_onto_a_branch_another_worktree_holds() {
-    let root = std::fs::canonicalize(init_repo("switch-in-use")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("switch-in-use")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     let parent_dir = root.join(".goodboy").join("worktrees");
     let holder = parent_dir.join("holder");
@@ -100,7 +100,7 @@ fn refuses_to_switch_onto_a_branch_another_worktree_holds() {
 
 #[test]
 fn switches_onto_a_branch_no_other_worktree_holds() {
-    let root = std::fs::canonicalize(init_repo("switch-free")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("switch-free")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     let parent_dir = root.join(".goodboy").join("worktrees");
     let mover = parent_dir.join("mover");
@@ -135,7 +135,7 @@ fn switches_onto_a_branch_no_other_worktree_holds() {
 
 #[test]
 fn names_the_worktree_that_holds_a_branch() {
-    let root = std::fs::canonicalize(init_repo("branch-holder")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("branch-holder")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     let parent_dir = root.join(".goodboy").join("worktrees");
     let holder = parent_dir.join("holder");
@@ -152,8 +152,8 @@ fn names_the_worktree_that_holds_a_branch() {
             .expect("the held branch has a holder");
 
     assert_eq!(
-        std::fs::canonicalize(found).unwrap(),
-        std::fs::canonicalize(&holder).unwrap()
+        crate::util::native_path::canonicalize(found).unwrap(),
+        crate::util::native_path::canonicalize(&holder).unwrap()
     );
     assert_eq!(
         worktree_branch_holder_blocking(root.to_string_lossy().into_owned(), "ak/free".to_string())

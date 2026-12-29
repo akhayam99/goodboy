@@ -1,7 +1,7 @@
 import { isCutInput } from '../../../store/slices/permissions/isCutInput';
 import type { PresentText } from '../../worktree/worktreeChangeFacts';
 import { askTextOf } from './askTextOf';
-import { bashNoteOf } from './bashNoteOf';
+import { commandNoteOf } from './commandNoteOf';
 import { editChangesOf, type EditChanges } from './editChangesOf';
 import { isOutsideSandbox } from './isOutsideSandbox';
 
@@ -23,7 +23,7 @@ export const requestToReadOf = ({ toolName, input, present }: Params): RequestTo
   return {
     text: isCutInput({ input }) ? null : askTextOf({ toolName, input }),
     edit,
-    runNote: edit?.note ?? bashNoteOf({ toolName, input }),
+    runNote: edit?.note ?? commandNoteOf({ toolName, input }),
     isOutsideSandbox: isOutsideSandbox({ toolName, input }),
   };
 };

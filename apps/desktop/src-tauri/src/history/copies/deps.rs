@@ -18,7 +18,7 @@ fn make_link(target: &Path, link: &Path) -> io::Result<()> {
         if source.is_dir() {
             return crate::util::dir_link::link_dir(&source, target, link);
         }
-        std::os::windows::fs::symlink_file(target, link)
+        crate::util::dir_link::link_file(&source, target, link)
     }
 }
 
@@ -66,7 +66,7 @@ fn mirror(source: &Path, mirror_dir: &Path) -> io::Result<()> {
 }
 
 pub(super) fn link_dependencies(main: &Path, copy: &Path) {
-    let Ok(main) = std::fs::canonicalize(main) else {
+    let Ok(main) = crate::util::native_path::canonicalize(main) else {
         return;
     };
     let mut found = Vec::new();

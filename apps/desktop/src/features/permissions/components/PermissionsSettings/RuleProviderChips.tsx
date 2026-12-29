@@ -1,3 +1,4 @@
+import { commandToolOf } from '@goodboy/core/permissions';
 import type { PermissionRule, ProviderId } from '@goodboy/types';
 import { cn, tintClasses } from '@goodboy/ui';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
@@ -17,7 +18,7 @@ const ignoreCopy = ({ rule, names }: IgnoreCopyParams): string => {
   if (rule.decision !== 'deny') {
     return `${names} ignore it`;
   }
-  if (rule.pattern.tool === 'Bash') {
+  if (commandToolOf({ toolName: rule.pattern.tool }) !== null) {
     return `${names} can still run it`;
   }
   return `${names} can still do it`;

@@ -4,9 +4,12 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use crate::proc::probe;
+use crate::proc::program::program;
 
 mod install_dirs;
 mod launch;
+mod npm_launcher;
+mod program_search;
 
 #[cfg(test)]
 mod launch_tests;
@@ -56,25 +59,30 @@ pub fn resolved_path() -> &'static str {
 pub fn command(binary: &str) -> Command {
     let mut cmd = program_command(binary);
     cmd.env("PATH", resolved_path());
-    hide_console(&mut cmd);
-    add_git_bash(&mut cmd);
+    add_windows_rules(&mut cmd);
+    crate::providers::one_shell::hold_one_shell(&mut cmd, binary);
     cmd
 }
 
 #[cfg(not(windows))]
 fn program_command(binary: &str) -> Command {
-    Command::new(binary)
+    program(binary)
 }
 
 #[cfg(windows)]
 fn program_command(binary: &str) -> Command {
     let Some(planned) = launch::plan(binary, &child_env(resolved_path())) else {
-        return Command::new(binary);
+        return program(binary);
     };
-    let mut cmd = Command::new(&planned.program);
+    let mut cmd = program(&planned.program);
     cmd.args(planned.args);
-    cmd.args(launch::git_call_args(&planned.program));
     cmd
+}
+
+#[cfg(windows)]
+pub(crate) fn system32() -> std::path::PathBuf {
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    std::path::PathBuf::from(root).join("System32")
 }
 
 #[cfg(windows)]
@@ -90,35 +98,45 @@ fn child_env(path: &str) -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
 const GIT_BASH_ENV: &str = "CLAUDE_CODE_GIT_BASH_PATH";
 
 #[cfg(windows)]
-fn git_bash_env() -> Option<(&'static str, &'static std::path::Path)> {
-    if std::env::var_os(GIT_BASH_ENV).is_some() {
+fn has_own_git_bash() -> bool {
+    std::env::var_os(GIT_BASH_ENV).is_some_and(|path| std::path::Path::new(&path).is_file())
+}
+
+#[cfg(windows)]
+pub(crate) fn has_git_bash() -> bool {
+    has_own_git_bash() || crate::windows_shell::git_bash().is_some()
+}
+
+#[cfg(not(windows))]
+pub(crate) fn has_git_bash() -> bool {
+    false
+}
+
+#[cfg(windows)]
+fn git_bash_env() -> Option<(&'static str, std::path::PathBuf)> {
+    if has_own_git_bash() {
         return None;
     }
     crate::windows_shell::git_bash().map(|bash| (GIT_BASH_ENV, bash))
 }
 
 #[cfg(windows)]
-fn add_git_bash(command: &mut Command) {
+fn add_windows_rules(command: &mut Command) {
     if let Some((key, value)) = git_bash_env() {
         command.env(key, value);
+    }
+    command.env("NoDefaultCurrentDirectoryInExePath", "1");
+    if std::env::var_os("GIT_CONFIG_COUNT").is_none() {
+        let long_paths = ("core.longpaths".to_string(), "true".to_string());
+        crate::proc::git_env::append_git_config(command, &[long_paths]);
     }
 }
 
 #[cfg(not(windows))]
-fn add_git_bash(_command: &mut Command) {}
+fn add_windows_rules(_command: &mut Command) {}
 
 #[cfg(windows)]
-pub fn hide_console(command: &mut Command) {
-    use std::os::windows::process::CommandExt;
-    command.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
-}
-
-#[cfg(not(windows))]
-pub fn hide_console(_command: &mut Command) {}
-
-#[cfg(windows)]
-pub fn guard_windows_spawn(command: &mut Command) -> std::io::Result<()> {
-    hide_console(command);
+pub(crate) fn refuse_risky_batch_call(command: &Command) -> std::io::Result<()> {
     if !launch::is_batch(std::path::Path::new(command.get_program())) {
         return Ok(());
     }
@@ -138,24 +156,13 @@ pub fn home_dir() -> Option<std::path::PathBuf> {
     std::env::var("HOME").ok().map(std::path::PathBuf::from)
 }
 
-pub fn spawn_pty(
-    slave: &dyn portable_pty::SlavePty,
-    mut command: portable_pty::CommandBuilder,
-) -> Result<Box<dyn portable_pty::Child + Send + Sync>, String> {
-    prepare_pty(&mut command)?;
-    let child = slave.spawn_command(command).map_err(|e| e.to_string())?;
-    #[cfg(windows)]
-    let child = crate::proc::conpty::adopt(child);
-    Ok(child)
-}
-
 #[cfg(not(windows))]
-fn prepare_pty(_command: &mut portable_pty::CommandBuilder) -> Result<(), String> {
+pub(crate) fn prepare_pty(_command: &mut portable_pty::CommandBuilder) -> Result<(), String> {
     Ok(())
 }
 
 #[cfg(windows)]
-fn prepare_pty(command: &mut portable_pty::CommandBuilder) -> Result<(), String> {
+pub(crate) fn prepare_pty(command: &mut portable_pty::CommandBuilder) -> Result<(), String> {
     if let Some(cwd) = command.get_cwd() {
         if !std::path::Path::new(cwd).is_dir() {
             return Err(format!(
@@ -220,7 +227,7 @@ pub fn which(binary: &str) -> Option<String> {
 
 #[cfg(windows)]
 fn which_windows(binary: &str) -> Option<String> {
-    launch::resolve(binary, &child_env(resolved_path()))
+    program_search::resolve(binary, &child_env(resolved_path()))
         .map(|found| found.to_string_lossy().into_owned())
 }
 
@@ -252,8 +259,7 @@ pub fn command_with_login_env(binary: &str) -> Command {
         cmd.env(key, value);
     }
     cmd.env("PATH", resolved_path());
-    hide_console(&mut cmd);
-    add_git_bash(&mut cmd);
+    add_windows_rules(&mut cmd);
     cmd
 }
 
@@ -444,7 +450,7 @@ fn probe_login_shell_env() -> Option<String> {
 }
 
 fn run_with_timeout(bin: &str, args: &[&str]) -> Option<String> {
-    let mut command = Command::new(bin);
+    let mut command = program(bin);
     command.args(args);
     let started = Instant::now();
     let result = probe::run_in_session(command, Instant::now() + PROBE_TIMEOUT);

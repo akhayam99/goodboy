@@ -390,7 +390,12 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     }
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Terminal);
 
-    let child = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(TerminalError::Io)?;
+    let child = crate::proc::pty::start(crate::proc::pty::StartParams {
+        slave: pair.slave.as_ref(),
+        command: cmd,
+        road: crate::proc::tree::Road::Shell,
+    })
+    .map_err(TerminalError::Io)?;
     drop(pair.slave);
 
     let crate::proc::pty::Attached {

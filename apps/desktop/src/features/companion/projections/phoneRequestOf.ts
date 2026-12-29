@@ -1,6 +1,12 @@
-import { onceWordsOf, toolClassOf, type OnceLimits } from '@goodboy/core/permissions';
+import {
+  askedCommandOf,
+  onceWordsOf,
+  toolClassOf,
+  type OnceLimits,
+} from '@goodboy/core/permissions';
+import { isWindowsPath } from '../../../shared/utils/nativePath/isWindowsPath';
 import { changeCountsOf } from '../../permissions/commandText/changeCountsOf';
-import { hasUnknownBashField } from '../../permissions/commandText/hasUnknownBashField';
+import { hasUnknownCommandField } from '../../permissions/commandText/hasUnknownCommandField';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
 import { isOutsideSandbox } from '../../permissions/commandText/isOutsideSandbox';
 import { folderLabelled, folderLabelOf, type RunFolder } from './folderLabelled';
@@ -49,7 +55,7 @@ const sentFieldOf = ({ input, key }: FieldParams): string | null => {
 };
 
 const sentPathOf = ({ path, folder }: PathParams): Sent => {
-  if (folder === null) {
+  if (folder === null || isWindowsPath({ path }) || isWindowsPath({ path: folder.path })) {
     return { text: path, hasLabel: false, isExact: false };
   }
   const label = folderLabelOf({ name: folder.name });
@@ -75,10 +81,10 @@ const sentWordsOf = ({ text, folder }: WordsParams): Sent =>
   folder === null ? { text, hasLabel: false, isExact: true } : folderLabelled({ text, folder });
 
 const sentOf = ({ toolName, input, folder }: Params): Sent => {
-  const command = sentFieldOf({ input, key: 'command' });
-  if (toolName === 'Bash' && command !== null) {
+  const command = askedCommandOf({ toolName, input }) ?? '';
+  if (command !== '') {
     const sent = sentWordsOf({ text: command, folder });
-    const isAllSaid = !hasUnknownBashField({ input }) && !isOutsideSandbox({ toolName, input });
+    const isAllSaid = !hasUnknownCommandField({ input }) && !isOutsideSandbox({ toolName, input });
     return { ...sent, isExact: sent.isExact && isAllSaid };
   }
   const toolClass = toolClassOf({ toolName });

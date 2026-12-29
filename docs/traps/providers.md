@@ -15,15 +15,15 @@ A Copilot run gets `GH_TOKEN` or `GITHUB_TOKEN` only when it is fine-grained (`g
 
 ### On Windows the extensionless npm shim is never spawned
 
-An npm global folder holds `codex` (a sh script), `codex.cmd` and `codex.ps1`. A lookup that tries the bare name first, as portable-pty and a plain `is_file` check do, picks the sh script and the Windows process start fails with error 193. `path_env::launch::resolve` tries `PATHEXT` first and takes a bare file only when `GetBinaryTypeW` says it is a native binary. Directories never match.
+An npm global folder holds `codex` (a sh script), `codex.cmd` and `codex.ps1`. A lookup that tries the bare name first, as portable-pty and a plain `is_file` check do, picks the sh script and the Windows process start fails with error 193. `path_env::program_search::resolve` tries `PATHEXT` first and takes a bare file only when `GetBinaryTypeW` says it is a native binary. Directories never match.
 
 ### On Windows a batch file never takes user text
 
-Windows runs a `.cmd` or `.bat` through `cmd.exe`, where `%`, `&` and line breaks in an argument are live. Prompts go over stdin. An npm shim is unwrapped to `node.exe <script>`, so its arguments never meet cmd. For any other batch file std builds the `cmd.exe` line, and `guard_windows_spawn` refuses an argument with `%`, CR or LF before the spawn. A terminal spawn refuses a batch file outright: portable-pty quotes for the C runtime, not for cmd.
+Windows runs a `.cmd` or `.bat` through `cmd.exe`, where `%`, `&` and line breaks in an argument are live. Prompts go over stdin. An npm shim is unwrapped to `node.exe <script>`, so its arguments never meet cmd. For any other batch file std builds the `cmd.exe` line, and `path_env::refuse_risky_batch_call` refuses an argument with `%`, CR or LF before the spawn. A terminal spawn refuses a batch file outright: portable-pty quotes for the C runtime, not for cmd.
 
 ### On Windows portable-pty needs a resolved program, a PATH and a checked folder
 
-portable-pty 0.9 on Windows walks `PATH` itself (bare name first), rebuilds the environment from the registry unless `PATH` is set on the `CommandBuilder`, and starts in `%USERPROFILE%` without an error when the folder is missing. Spawn every terminal through `path_env::spawn_pty`, which fixes all three before the spawn.
+portable-pty 0.9 on Windows walks `PATH` itself (bare name first), rebuilds the environment from the registry unless `PATH` is set on the `CommandBuilder`, and starts in `%USERPROFILE%` without an error when the folder is missing. Start every terminal through `proc::pty::start`, which fixes all three first.
 
 ### On Windows a pty's output never ends while its console is open
 
@@ -31,19 +31,15 @@ The ConPTY output pipe stays open after the child exits, until the pseudo consol
 
 ### On Windows a pty child spawned without a job keeps its children alive
 
-portable-pty kills only the root process. A pty child that `path_env::spawn_pty` did not start has no job, so its node or git grandchildren outlive a stop and a crash of the app.
+portable-pty kills only the root process. A pty child that `proc::pty::start` did not start has no job, so its node or git grandchildren outlive a stop and a crash of the app.
 
 ### On Windows a pty nobody answers stalls on the cursor query
 
 portable-pty 0.9 opens ConPTY with inherit cursor, so the console asks `ESC[6n` and waits about 3 seconds (or hangs on older builds) for a reply. xterm.js answers it for the terminal and the provider login; a pty whose output no terminal view reads passes `CursorReply::FromApp` to `pty::attach`. Never pass `FromApp` to a pty a view also answers: the second reply lands in the shell as typed text.
 
-### On Windows cmd.exe does not read a C runtime command line
+### On Windows the first process of a run can still be running when its pipe closes
 
-portable-pty quotes each argument for the C runtime (`\"` inside quotes). `cmd.exe /c` keeps those backslashes, so a script body handed to it as an argument breaks on the first quote. A script without Git Bash is written to a `.cmd` file of ours and only the file path goes on the line (`windows_shell::script_launch`).
-
-### On Windows a fixed PowerShell script travels encoded
-
-A multi-line script with quotes passed after `-Command` is reparsed by PowerShell's own rules. The terminal prompt hook and the lifecycle scripts go through `-EncodedCommand` (base64 of UTF-16LE), which needs no quoting at all. Never encode text the user typed into it.
+A program can close its output and work on. Wait for the leader first, then sweep its tree. `Tree::sweep` asks for an `Ended`, so the other order doesn't compile.
 
 ### On Windows `$?` after `| Out-Null` is the pipe's, not the command's
 
@@ -55,7 +51,7 @@ Credential Manager refuses a larger blob, and keyring stores a password as UTF-1
 
 ### `creation_flags` replaces, it does not add
 
-On Windows `CommandExt::creation_flags` overwrites the flags set before it. `guard_windows_spawn` sets `CREATE_NO_WINDOW`; a flag another step needs (a suspended start for a job, say) is combined there, not set in a second call.
+On Windows `CommandExt::creation_flags` overwrites the flags set before it. `proc/program.rs` sets `CREATE_NO_WINDOW` and `proc/tree/windows.rs` sets it again together with the suspended start. A flag another step needs is combined there, not set in a second call.
 
 ### A spawned Claude never thinks it is nested
 

@@ -129,6 +129,9 @@ export const usePermissionAsk = ({
 
   const canSaveRule = isWhole && !isCutInput({ input: item.input }) && allowRefusal !== READS_ONLY;
 
+  const canAlwaysAllow = rule.isSavable && canSaveRule;
+  const canAllowSession = canSaveRule && (rule.isSavable || rule.sessionPattern !== rule.pattern);
+
   const { allowLabel } = onceWordsOf({ toolName, input: item.input, limits });
 
   const target =
@@ -145,8 +148,8 @@ export const usePermissionAsk = ({
       resolved === null ? null : resolvedLineOf({ kind: resolved, subject: askedSubject }),
     canAct: resolved === null && target !== null,
     canAllow: allowRefusal === null && isWhole,
-    canAlwaysAllow: rule.isSavable && canSaveRule,
-    canAllowSession: canSaveRule && (rule.isSavable || rule.sessionPattern !== rule.pattern),
+    canAlwaysAllow,
+    canAllowSession,
     canNeverAllow: rule.isDeniable,
     allowRefusal,
     askerNoun,
@@ -176,7 +179,7 @@ export const usePermissionAsk = ({
       }
     },
     alwaysAllow: async ({ scope }: ScopeParams): Promise<void> => {
-      if (target !== null && canSaveRule) {
+      if (target !== null && canAlwaysAllow) {
         await withBusy({
           kind: 'alwaysAllow',
           action: () => allowWithRule({ ...target, scope, pattern: rule.pattern }),
@@ -184,7 +187,7 @@ export const usePermissionAsk = ({
       }
     },
     allowSession: () => {
-      if (target !== null && canSaveRule) {
+      if (target !== null && canAllowSession) {
         void withBusy({
           kind: 'alwaysAllow',
           action: () =>

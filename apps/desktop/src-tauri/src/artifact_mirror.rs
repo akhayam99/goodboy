@@ -40,7 +40,7 @@ pub(crate) fn mirror_root(
     Ok(
         crate::app_paths::data_dir_under(crate::app_paths::DataDirUnderParams { home })
             .join("workspaces")
-            .join(slug)
+            .join(crate::util::native_path::folder_name_of(&slug))
             .join(MIRROR_DIR),
     )
 }
@@ -380,7 +380,7 @@ fn open_with_browser(app: &tauri::AppHandle, path: &Path) -> Result<(), Artifact
     #[cfg(target_os = "macos")]
     {
         if let Some(app_path) = macos_default_browser_app_path() {
-            let status = std::process::Command::new("open")
+            let status = crate::proc::program::program("open")
                 .arg("-a")
                 .arg(&app_path)
                 .arg(path)
@@ -398,7 +398,7 @@ fn open_with_browser(app: &tauri::AppHandle, path: &Path) -> Result<(), Artifact
                 true => template.replace("%1", &format!("\"{path_str}\"")),
                 false => format!("{template} \"{path_str}\""),
             };
-            let status = std::process::Command::new("cmd")
+            let status = crate::proc::program::program("cmd")
                 .args(["/C", &invocation])
                 .status();
             if status.map(|s| s.success()).unwrap_or(false) {

@@ -1,3 +1,4 @@
+use std::borrow::Borrow;
 use std::collections::HashMap;
 use std::process::Child;
 use std::sync::{Mutex, OnceLock};
@@ -134,17 +135,17 @@ pub(crate) struct SpawnTurnParams<F> {
     pub(crate) spawn: F,
 }
 
-pub(crate) fn spawn_turn<F: FnOnce() -> std::io::Result<Child>>(
+pub(crate) fn spawn_turn<C: Borrow<Child>, F: FnOnce() -> std::io::Result<C>>(
     SpawnTurnParams {
         kind,
         scope,
         role,
         spawn,
     }: SpawnTurnParams<F>,
-) -> std::io::Result<(Child, TurnProcess)> {
+) -> std::io::Result<(C, TurnProcess)> {
     let mut registered = lock();
     let child = spawn()?;
-    let pid = child.id();
+    let pid = child.borrow().id();
     let start = process_identity(pid).map(|identity| identity.start);
     registered.insert(
         pid,
@@ -557,10 +558,10 @@ mod tests {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
         let mut grandchild = None;
         while grandchild.is_none() && std::time::Instant::now() < deadline {
-            grandchild = crate::proc::kernel::process_entries()
+            grandchild = crate::proc::toolhelp::processes()
                 .into_iter()
-                .find(|(_, ppid)| *ppid == shell)
-                .map(|(pid, _)| pid);
+                .find(|listed| listed.parent == shell)
+                .map(|listed| listed.pid);
             std::thread::sleep(std::time::Duration::from_millis(20));
         }
         let grandchild = grandchild.expect("the ping started by cmd");

@@ -1,6 +1,7 @@
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::types::{WorktreeInfo, WorktreeInspection};
+use crate::util::native_path::from_git;
 use std::path::{Path, PathBuf};
 
 #[derive(Debug)]
@@ -212,7 +213,7 @@ pub(crate) fn parse_porcelain(stdout: &str) -> Vec<WorktreeInfo> {
 
         for line in block.lines() {
             if let Some(rest) = line.strip_prefix("worktree ") {
-                path = rest.to_string();
+                path = from_git(rest);
                 continue;
             }
             if let Some(rest) = line.strip_prefix("HEAD ") {
@@ -251,7 +252,7 @@ fn parse_registered_worktrees(stdout: &str) -> Vec<RegisteredWorktree> {
         let mut lock_reason = None;
         for line in block.lines() {
             if let Some(found) = line.strip_prefix("worktree ") {
-                path = Some(found.to_string());
+                path = Some(from_git(found));
                 continue;
             }
             if line == "locked" {

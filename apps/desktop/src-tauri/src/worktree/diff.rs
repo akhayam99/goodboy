@@ -207,9 +207,8 @@ fn confine_rel_path(worktree: &Path, path: &str) -> Result<String, WorktreeError
     let escapes = || WorktreeError::Git {
         message: "diff path escapes the worktree".to_string(),
     };
-    let root = worktree
-        .canonicalize()
-        .unwrap_or_else(|_| worktree.to_path_buf());
+    let root =
+        crate::util::native_path::canonicalize(worktree).unwrap_or_else(|_| worktree.to_path_buf());
     let candidate = Path::new(trimmed);
     let relative = relative_to_worktree(candidate, &root, worktree).ok_or_else(escapes)?;
     let resolved = match resolve_within(&root, relative) {

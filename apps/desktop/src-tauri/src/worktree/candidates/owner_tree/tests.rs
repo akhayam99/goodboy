@@ -53,6 +53,7 @@ fn clean_owner(name: &str) -> Owner {
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     write(&root, "ledger.ts", "export const round = 'up';\n");
     write(&root, "payments-api.ts", "export const api = 1;\n");
     git_ok(&root, &["add", "."]);

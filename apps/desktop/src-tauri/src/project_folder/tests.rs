@@ -13,7 +13,7 @@ fn temp_root(name: &str) -> PathBuf {
             .as_nanos()
     ));
     std::fs::create_dir_all(&root).unwrap();
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn git_ok(cwd: &Path, args: &[&str]) -> String {
@@ -42,6 +42,23 @@ fn a_new_project_folder_holds_a_repository_with_one_first_commit_on_main() {
         ".gitignore"
     );
     assert_eq!(git_ok(&folder, &["status", "--porcelain"]), "");
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+#[cfg(windows)]
+#[test]
+fn a_name_windows_keeps_or_a_folder_out_of_reach_is_refused_with_nothing_made() {
+    let parent = temp_root("kept-name");
+    for name in ["con", "AUX", "nul.fix", "ledger-core."] {
+        let result = create_project_folder(parent.to_str().unwrap(), name);
+        assert!(result.is_err(), "{name}");
+    }
+    assert_eq!(std::fs::read_dir(&parent).unwrap().count(), 0);
+    let away = create_project_folder(r"\\wsl.localhost\Ubuntu\home", "ledger-core");
+    assert!(matches!(
+        away,
+        Err(RepoInitError::Refused { code: "wsl_folder" })
+    ));
     std::fs::remove_dir_all(&parent).unwrap();
 }
 

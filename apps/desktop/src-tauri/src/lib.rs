@@ -55,8 +55,6 @@ mod integration_credentials;
 mod integrations;
 mod jira;
 mod last_crash;
-#[cfg(windows)]
-mod launch_smoke;
 mod launch_stamp;
 mod linear;
 mod live_child;
@@ -198,11 +196,6 @@ const WINDOW_REVEAL_FALLBACK: std::time::Duration = std::time::Duration::from_se
 
 pub fn run_query_cli() -> Option<i32> {
     providers::once_allows::dispatch().or_else(query_bridge::run_cli)
-}
-
-#[cfg(windows)]
-pub fn run_launch_smoke() -> Option<i32> {
-    launch_smoke::dispatch()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -404,6 +397,12 @@ pub fn run() {
                 );
             }
             std::thread::spawn(history::clean_stale_copies);
+            if cfg!(windows) {
+                let trash_handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    worktree::delete_left_trash(&trash_handle.state::<db::Db>().0);
+                });
+            }
             if let Some(dir) = terminal::scrollback_dir_of(app.handle()) {
                 std::thread::spawn(move || {
                     terminal_scrollback::prune_stale(

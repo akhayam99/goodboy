@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use thiserror::Error;
 
 use crate::path_env;
+use crate::proc::tree::{self, Road, StartParams};
 use crate::scratch_dir::{prepare_probe_dir, ScratchDirError};
 
 const READ_TIMEOUT: Duration = Duration::from_secs(15);
@@ -153,9 +154,11 @@ fn call_with(
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     crate::process_group::isolate(&mut command);
-    let mut child = command
-        .spawn()
-        .map_err(|e| CodexAppServerError::SpawnFailed(e.to_string()))?;
+    let mut child = tree::start(StartParams {
+        command: &mut command,
+        road: Road::Tool,
+    })
+    .map_err(|e| CodexAppServerError::SpawnFailed(e.to_string()))?;
     let result = (|| {
         let lines = spawn_line_reader(&mut child)?;
         let mut stdin = child
@@ -164,8 +167,7 @@ fn call_with(
             .ok_or_else(|| CodexAppServerError::SpawnFailed("no stdin".to_string()))?;
         converse(&mut stdin, &lines, method, params, Instant::now() + timeout)
     })();
-    crate::process_group::kill(child.id());
-    let _ = child.kill();
+    child.tree().end_now();
     let _ = child.wait();
     result
 }
@@ -212,11 +214,16 @@ pub async fn codex_consume_reset_credit(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::proc::play::player_argv;
+    use crate::util::test_time::at_most;
+
+    const PATIENCE: Duration = Duration::from_secs(20);
 
     fn temp_cwd() -> String {
         std::env::temp_dir().to_string_lossy().into_owned()
     }
 
+    #[cfg(unix)]
     const FAKE_SERVER: &str = r#"read init
 echo '{"id":1,"result":{"platformOs":"macos"}}'
 echo '{"method":"account/updated","params":{"planType":"plus"}}'
@@ -228,14 +235,32 @@ case "$request" in
 esac
 sleep 5"#;
 
+    const SERVER: &str = concat!(
+        r#"hear say:{"id":1,"result":{"platformOs":"macos"}} "#,
+        r#"say:{"method":"account/updated","params":{"planType":"plus"}} hear "#,
+        r#"answer:"account/rateLimits/read","params":{"excludeResetCreditDetails":true}"#,
+        r#";{"id":2,"result":{"rateLimits":{"limitId":"codex"}}}"#,
+        r#";{"id":2,"error":{"code":-1,"message":"unexpected-request"}} wait:90000"#,
+    );
+
+    fn ask(
+        script: &str,
+        method: &str,
+        params: Value,
+        timeout: Duration,
+    ) -> Result<Value, CodexAppServerError> {
+        let argv = player_argv(script);
+        let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+        call_with(&argv, &temp_cwd(), method, params, timeout)
+    }
+
     #[test]
     fn call_with_initializes_then_returns_the_request_result() {
-        let result = call_with(
-            &["sh", "-c", FAKE_SERVER],
-            &temp_cwd(),
+        let result = ask(
+            SERVER,
             "account/rateLimits/read",
             json!({ "excludeResetCreditDetails": true }),
-            Duration::from_secs(5),
+            at_most(PATIENCE),
         )
         .expect("fake server answers");
         assert_eq!(result["rateLimits"]["limitId"], "codex");
@@ -243,15 +268,14 @@ sleep 5"#;
 
     #[test]
     fn call_with_surfaces_an_rpc_error() {
-        let result = call_with(
-            &["sh", "-c", FAKE_SERVER],
-            &temp_cwd(),
+        let result = ask(
+            SERVER,
             "account/rateLimitResetCredit/consume",
             json!({ "idempotencyKey": "k" }),
-            Duration::from_secs(5),
+            at_most(PATIENCE),
         );
         match result {
-            Err(CodexAppServerError::Rpc(message)) => assert_eq!(message, "unexpected request"),
+            Err(CodexAppServerError::Rpc(message)) => assert_eq!(message, "unexpected-request"),
             other => panic!("expected Rpc, got {other:?}"),
         }
     }
@@ -296,9 +320,8 @@ sleep 5"#;
 
     #[test]
     fn call_with_times_out_when_nothing_answers() {
-        let result = call_with(
-            &["sh", "-c", "sleep 5"],
-            &temp_cwd(),
+        let result = ask(
+            "wait:90000",
             "account/rateLimits/read",
             json!({}),
             Duration::from_millis(200),
@@ -308,12 +331,11 @@ sleep 5"#;
 
     #[test]
     fn call_with_reports_a_closed_server() {
-        let result = call_with(
-            &["sh", "-c", "exit 0"],
-            &temp_cwd(),
+        let result = ask(
+            "exit:0",
             "account/rateLimits/read",
             json!({}),
-            Duration::from_secs(5),
+            at_most(PATIENCE),
         );
         assert!(matches!(
             result,

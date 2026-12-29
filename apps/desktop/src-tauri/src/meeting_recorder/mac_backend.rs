@@ -1,4 +1,4 @@
-use std::process::Command;
+use std::process::Stdio;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -11,8 +11,8 @@ use crate::platform::audio_system::{
     is_available, is_output_running, output_signature, start_system, OutputSignature, SystemFault,
     SystemStream,
 };
-use crate::proc::detach::detach;
-use crate::proc::spawn::{spawn_command, StdinMode};
+use crate::proc::detach::launch;
+use crate::proc::program::program;
 
 const PROMPT_WAIT: Duration = Duration::from_secs(120);
 const PROBE_PLAYER: &str = "/usr/bin/afplay";
@@ -95,11 +95,14 @@ impl Source for MicSource {
 }
 
 fn play_probe_sound() {
-    let mut command = Command::new(PROBE_PLAYER);
-    command.args(["-v", PROBE_VOLUME, PROBE_SOUND]);
-    match spawn_command(&mut command, StdinMode::Null) {
-        Ok(child) => detach(child),
-        Err(error) => log::warn!("the call audio test sound did not play: {error}"),
+    let mut command = program(PROBE_PLAYER);
+    command
+        .args(["-v", PROBE_VOLUME, PROBE_SOUND])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    if let Err(error) = launch(&mut command) {
+        log::warn!("the call audio test sound did not play: {error}");
     }
 }
 

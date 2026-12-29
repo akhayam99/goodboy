@@ -1,7 +1,9 @@
 use std::io::Read;
-use std::process::{Child, Command, Stdio};
+use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
+
+use crate::proc::tree::{self, Road, StartParams, Started};
 
 const POLL_INTERVAL: Duration = Duration::from_millis(20);
 const DRAIN_GRACE: Duration = Duration::from_millis(300);
@@ -37,29 +39,32 @@ fn pipe_stdio(command: &mut Command) {
         .stderr(Stdio::piped());
 }
 
-pub(crate) fn spawn(command: &mut Command) -> std::io::Result<Child> {
+fn start(command: &mut Command) -> std::io::Result<Started> {
+    tree::start(StartParams {
+        command,
+        road: Road::Tool,
+    })
+}
+
+pub(crate) fn spawn(command: &mut Command) -> std::io::Result<Started> {
     pipe_stdio(command);
     crate::aux_spawn::tag_spawn(command, crate::aux_spawn::SpawnKind::Probe);
     crate::process_group::isolate(command);
-    #[cfg(windows)]
-    crate::path_env::guard_windows_spawn(command)?;
-    command.spawn()
+    start(command)
 }
 
-pub(crate) fn spawn_with_stdin(command: &mut Command) -> std::io::Result<Child> {
+pub(crate) fn spawn_with_stdin(command: &mut Command) -> std::io::Result<Started> {
     command
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());
     crate::aux_spawn::tag_spawn(command, crate::aux_spawn::SpawnKind::Probe);
     crate::process_group::isolate(command);
-    #[cfg(windows)]
-    crate::path_env::guard_windows_spawn(command)?;
-    command.spawn()
+    start(command)
 }
 
 #[cfg(unix)]
-fn spawn_in_session(command: &mut Command) -> std::io::Result<Child> {
+fn spawn_in_session(command: &mut Command) -> std::io::Result<Started> {
     use std::os::unix::process::CommandExt;
     pipe_stdio(command);
     crate::aux_spawn::tag_spawn(command, crate::aux_spawn::SpawnKind::Probe);
@@ -69,15 +74,12 @@ fn spawn_in_session(command: &mut Command) -> std::io::Result<Child> {
             Ok(())
         });
     }
-    command.spawn()
+    start(command)
 }
 
 #[cfg(not(unix))]
-fn spawn_in_session(command: &mut Command) -> std::io::Result<Child> {
-    pipe_stdio(command);
-    #[cfg(windows)]
-    crate::path_env::guard_windows_spawn(command)?;
-    command.spawn()
+fn spawn_in_session(command: &mut Command) -> std::io::Result<Started> {
+    spawn(command)
 }
 
 pub(crate) fn run(mut command: Command, deadline: Instant) -> std::io::Result<ProbeOutput> {
@@ -105,13 +107,16 @@ pub(crate) fn run_retrying(
     run(build(), Instant::now() + budget.timeout)
 }
 
-pub(crate) fn wait_or_kill(mut child: Child, deadline: Instant) -> ProbeOutput {
+pub(crate) fn wait_or_kill(mut child: Started, deadline: Instant) -> ProbeOutput {
     let started = Instant::now();
     let stdout = drain(child.stdout.take());
     let stderr = drain(child.stderr.take());
     let (code, timed_out) = loop {
         match child.try_wait() {
-            Ok(Some(status)) => break (status.code(), false),
+            Ok(Some(status)) => {
+                child.tree().sweep(&child.wait_until_ended(), None);
+                break (status.code(), false);
+            }
             Ok(None) => {
                 if Instant::now() >= deadline {
                     kill_and_reap(&mut child);
@@ -135,22 +140,9 @@ pub(crate) fn wait_or_kill(mut child: Child, deadline: Instant) -> ProbeOutput {
     }
 }
 
-fn kill_and_reap(child: &mut Child) {
-    if !kill_group(child) {
-        let _ = child.kill();
-    }
+fn kill_and_reap(child: &mut Started) {
+    child.tree().end_now();
     let _ = child.wait();
-}
-
-#[cfg(unix)]
-fn kill_group(child: &Child) -> bool {
-    let group = child.id() as libc::pid_t;
-    unsafe { libc::killpg(group, libc::SIGKILL) == 0 }
-}
-
-#[cfg(not(unix))]
-fn kill_group(_child: &Child) -> bool {
-    false
 }
 
 fn drain<R: Read + Send + 'static>(reader: Option<R>) -> mpsc::Receiver<Vec<u8>> {

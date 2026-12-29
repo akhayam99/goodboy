@@ -13,7 +13,7 @@
   "apps/desktop/src-tauri/src/history/rewriter.rs": 1,
   "apps/desktop/src-tauri/src/history/run.rs": 1,
   "apps/desktop/src-tauri/src/local_image.rs": 2,
-  "apps/desktop/src-tauri/src/monitor/stop.rs": 3,
+  "apps/desktop/src-tauri/src/monitor/stop.rs": 2,
   "apps/desktop/src-tauri/src/proc/detach.rs": 1,
   "apps/desktop/src-tauri/src/provider_credentials.rs": 5,
   "apps/desktop/src-tauri/src/providers/fake_cli_tests.rs": 1,

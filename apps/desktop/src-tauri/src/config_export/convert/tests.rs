@@ -1,6 +1,20 @@
-use super::{iso_to_ms, ms_col_to_iso, workspace_projects, workspace_slug};
+use super::{iso_to_ms, ms_col_to_iso, normalized_root_path, workspace_projects, workspace_slug};
 use crate::config_export::bundle::{ProjectBundle, WorkspaceBundle, WorkspaceOverridesBundle};
 use crate::config_export::fixtures::bundled_project;
+
+#[test]
+fn one_folder_has_one_key_whatever_its_spelling() {
+    assert_eq!(
+        normalized_root_path("/work/ledger-core/"),
+        "/work/ledger-core"
+    );
+    assert_eq!(normalized_root_path("/"), "/");
+    let key = normalized_root_path(r"C:\work\ledger-core");
+    for spelled in ["C:/work/ledger-core/", r"c:\Work\ledger-core\"] {
+        assert_eq!(normalized_root_path(spelled), key, "{spelled}");
+    }
+    assert_ne!(normalized_root_path(r"C:\work\ledger-core-old"), key);
+}
 
 #[test]
 fn iso_roundtrip() {

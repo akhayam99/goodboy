@@ -1,6 +1,11 @@
-use std::process::Child;
+use std::io;
+use std::process::{Child, Command};
 
-pub(crate) fn detach(mut child: Child) {
+pub(crate) fn launch(command: &mut Command) -> io::Result<()> {
+    command.spawn().map(detach)
+}
+
+fn detach(mut child: Child) {
     let spawned = std::thread::Builder::new()
         .name("detached-child-reaper".to_string())
         .spawn(move || {
@@ -14,7 +19,6 @@ pub(crate) fn detach(mut child: Child) {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
-    use std::process::Command;
     use std::time::Duration;
 
     fn process_state(pid: u32) -> String {

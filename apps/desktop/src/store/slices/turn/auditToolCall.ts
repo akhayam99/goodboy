@@ -10,6 +10,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { PermissionAuditInsertPayload } from '../../../features/permissions/permissions';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { persistPermissionAudit } from './persistPermissionAudit';
 
 type Params = {
@@ -27,7 +28,7 @@ export const auditToolCall = async ({
   workspaceId,
   effectiveRules,
 }: Params): Promise<void> => {
-  const engine = new PermissionEngine();
+  const engine = new PermissionEngine({ isWindows: isWindows() });
   const auditRequestId = crypto.randomUUID() as PermissionRequestId;
   const request: PermissionRequest = {
     id: auditRequestId,

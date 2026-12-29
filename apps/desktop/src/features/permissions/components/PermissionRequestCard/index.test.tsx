@@ -320,7 +320,7 @@ describe('PermissionRequestCard', () => {
     );
   });
 
-  it('never says edits or commands on a read tool, and says edits only for an edit tool', () => {
+  it('offers no lasting yes for a search that names no folder, in words that say reads', () => {
     render(
       <PermissionRequestCard
         item={makeItem({ over: { toolName: 'Glob', input: { pattern: '*.ts' } } })}
@@ -330,12 +330,8 @@ describe('PermissionRequestCard', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'More permission actions' }));
     const labels = screen.getAllByRole('menuitem').map((item) => item.textContent ?? '');
-    expect(labels.slice(0, 3)).toEqual([
-      'Allow reads in this session',
-      'Always allow reads everywhere',
-      'Never allow reads in this session',
-    ]);
-    expect(labels.join(' ')).not.toMatch(/edits|commands/);
+    expect(labels).toEqual(['Never allow reads in this session', 'Deny and tell Implementer why…']);
+    expect(screen.queryByRole('button', { name: /^Always allow/ })).toBeNull();
   });
 
   it('writes the global prefix rule only after its popover confirm, anchored to the overflow', async () => {

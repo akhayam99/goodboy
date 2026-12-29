@@ -988,8 +988,16 @@ mod tests {
     #[test]
     fn scan_keeps_a_branch_whose_name_holds_a_pipe() {
         let root = init_repo("scan-pipe");
-        feature_branch(&root, "goodboy/fx|rates");
+        feature_branch(&root, "goodboy/fx-rates");
         feature_branch(&root, "goodboy/plain");
+        git_ok(&root, &["pack-refs", "--all"]);
+        let packed = root.join(".git").join("packed-refs");
+        let refs = std::fs::read_to_string(&packed).unwrap();
+        std::fs::write(
+            &packed,
+            refs.replace("goodboy/fx-rates", "goodboy/fx|rates"),
+        )
+        .unwrap();
 
         let scan =
             scan_project_branches(&root.to_string_lossy(), Some("main"), &HashMap::new()).unwrap();

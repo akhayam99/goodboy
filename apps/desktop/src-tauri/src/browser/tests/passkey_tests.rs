@@ -31,6 +31,7 @@ use crate::browser::passkey_store::test_support::scratch_store;
 use crate::browser::reason::{BROWSER_CALLER, TAB_GONE};
 use crate::browser::registry::{PasskeyAsk, TabFacts};
 use crate::util::source_scan::production_hits;
+use crate::util::test_time::at_most;
 use crate::util::{lock_or_recover, MessageError};
 
 const SESSION: &str = "harborline";
@@ -164,7 +165,7 @@ impl Bench {
             if is_waiting_bar(&self.facts(tab_id).passkey_ask) {
                 break Ok(self.ask_kind(tab_id));
             }
-            assert!(started.elapsed() < PATIENCE, "the wait ran out");
+            assert!(started.elapsed() < at_most(PATIENCE), "the wait ran out");
             std::thread::sleep(Duration::from_millis(2));
         };
         let line = match waiting {
@@ -294,20 +295,20 @@ fn four_asks(pace: Pace, leave: Leave, accounts: usize) -> Vec<Told> {
 fn wait_until(is_done: impl Fn() -> bool) {
     let started = Instant::now();
     while !is_done() {
-        assert!(started.elapsed() < PATIENCE, "the wait ran out");
+        assert!(started.elapsed() < at_most(PATIENCE), "the wait ran out");
         std::thread::sleep(Duration::from_millis(5));
     }
 }
 
 fn answer(answers: &Receiver<String>) -> Value {
     let text = answers
-        .recv_timeout(PATIENCE)
+        .recv_timeout(at_most(PATIENCE))
         .expect("the page is answered");
     serde_json::from_str(&text).expect("the answer is json")
 }
 
 fn is_left_unanswered(answers: &Receiver<String>) -> bool {
-    answers.recv_timeout(PATIENCE) == Err(RecvTimeoutError::Disconnected)
+    answers.recv_timeout(at_most(PATIENCE)) == Err(RecvTimeoutError::Disconnected)
 }
 
 fn refusal(result: Result<impl std::fmt::Debug, MessageError>) -> String {

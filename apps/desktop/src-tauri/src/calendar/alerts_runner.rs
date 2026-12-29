@@ -240,7 +240,7 @@ mod tests {
         alerts.wake_chip();
         let started = std::time::Instant::now();
         wait_for_wake(&alerts.chip_wake, Duration::from_secs(30));
-        assert!(started.elapsed() < Duration::from_secs(5));
+        assert!(started.elapsed() < crate::util::test_time::at_most(Duration::from_secs(5)));
     }
 
     #[test]

@@ -1,5 +1,5 @@
 use super::error::WorktreeError;
-use super::git::{git_english, RunGit};
+use super::git::{git, git_english, RunGit};
 use super::ignored::ignored_files_at_risk_with;
 use super::inspect::{common_git_dir_with, inspect_worktree_with};
 use super::status::{in_progress_operation, parse_working_tree};
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const REMOVE_RETRY_DELAY: Duration = Duration::from_millis(300);
-const TRASH_PREFIX: &str = ".trash-";
+pub(super) const TRASH_PREFIX: &str = ".trash-";
 
 pub(super) const LOCKED_RETRY_DELAYS: &[Duration] = &[
     Duration::from_millis(250),
@@ -111,6 +111,35 @@ pub(super) fn remove_through_trash(
     Ok(WorktreeRemovalResult::Removed {
         path: target_string,
     })
+}
+
+fn discard_checkout_with(
+    repo_path: &Path,
+    checkout: &Path,
+    is_by_rename: bool,
+    run_git: RunGit<'_>,
+) -> Result<(), WorktreeError> {
+    if !is_by_rename {
+        let path = checkout.to_string_lossy();
+        return run_git(repo_path, &["worktree", "remove", "--force", path.as_ref()]).map(|_| ());
+    }
+    if std::fs::symlink_metadata(checkout).is_err() {
+        return run_git(repo_path, &["worktree", "prune"]).map(|_| ());
+    }
+    remove_through_trash(repo_path, checkout, LOCKED_RETRY_DELAYS, run_git).map(|_| ())
+}
+
+pub(crate) fn discard_checkout(repo_path: &Path, checkout: &Path) -> Result<(), WorktreeError> {
+    discard_checkout_with(repo_path, checkout, cfg!(windows), &mut |cwd, args| {
+        git(cwd, args)
+    })
+}
+
+pub(crate) fn delete_what_git_left(checkout: &Path) -> std::io::Result<()> {
+    if cfg!(windows) || !checkout.exists() {
+        return Ok(());
+    }
+    std::fs::remove_dir_all(checkout)
 }
 
 pub(super) fn foreign_directory_reason_with(

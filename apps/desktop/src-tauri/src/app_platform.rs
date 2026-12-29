@@ -39,7 +39,7 @@ fn clean_version(raw: &str) -> Option<String> {
 
 #[cfg(target_os = "macos")]
 pub(crate) fn os_version() -> Option<String> {
-    let output = std::process::Command::new("/usr/bin/sw_vers")
+    let output = crate::proc::program::program("/usr/bin/sw_vers")
         .arg("-productVersion")
         .output()
         .ok()?;
@@ -51,7 +51,7 @@ pub(crate) fn os_version() -> Option<String> {
 
 #[cfg(target_os = "linux")]
 fn os_version() -> Option<String> {
-    let output = std::process::Command::new("uname")
+    let output = crate::proc::program::program("uname")
         .arg("-r")
         .output()
         .ok()?;

@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::path::Path;
-use std::process::Command;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -60,7 +59,7 @@ fn measure(path: &str, deadline: Duration) -> DiskUsage {
     if !Path::new(path).is_dir() {
         return DiskUsage::of(path, None, DiskState::Missing);
     }
-    let mut command = Command::new("du");
+    let mut command = crate::proc::program::program("du");
     command.args(["-sk", path]);
     match crate::proc::probe::run(command, Instant::now() + deadline) {
         Ok(output) => usage_of_output(path, output.timed_out, &output.stdout),

@@ -1,4 +1,5 @@
 use super::once_allows::{is_one_rule, once_allows_of, used_folder_in, OnceAllows};
+use super::one_shell::{deny_list, ClaudeHost};
 use super::read_only_hold::{agy_settings_args, is_read_only, OPENCODE_READ_ONLY_AGENT};
 use super::role_tools::{grant_only, prompt_with_query_bin, with_query_bin, RoleToolsArgs};
 use super::spec::{cli_of_binary_name, spec_of};
@@ -39,6 +40,7 @@ pub(crate) fn prompt_on_stdin(cli: Cli) -> bool {
 
 pub(crate) const CURSOR_TRUST_FLAG: &str = "--trust";
 
+const CLAUDE_DENY_FLAG: &str = "--disallowedTools";
 const CLAUDE_STRICT_MCP_FLAG: &str = "--strict-mcp-config";
 const CLAUDE_NO_SLASH_FLAG: &str = "--disable-slash-commands";
 const CLAUDE_NO_SETTING_SOURCES: &str = "";
@@ -155,7 +157,7 @@ pub(crate) fn read_only_policy(cli: Cli, job: Job) -> Policy {
             prompt_on_stdin: true,
         },
         (Cli::Claude, Job::Summarizer) => Policy {
-            pairs: &[("--disallowedTools", "mcp__*"), ("--tools", "")],
+            pairs: &[(CLAUDE_DENY_FLAG, "mcp__*"), ("--tools", "")],
             switches: &["--no-session-persistence", "--disable-slash-commands"],
             forbidden: &["--dangerously-skip-permissions", "--allowedTools"],
             prompt_after_separator: false,
@@ -259,9 +261,11 @@ pub(crate) fn read_only_violations(cli: Cli, job: Job, argv: &[String]) -> Vec<S
         }
     }
     for (flag, value) in policy.pairs {
-        let present = flags
-            .windows(2)
-            .any(|pair| pair[0] == *flag && pair[1] == *value);
+        let is_list = *flag == CLAUDE_DENY_FLAG;
+        let present = flags.windows(2).any(|pair| {
+            pair[0] == *flag
+                && (pair[1] == *value || is_list && pair[1].split(',').any(|rule| rule == *value))
+        });
         if !present {
             found.push(format!("{flag} must be {value:?}"));
         }
@@ -297,6 +301,10 @@ fn add_read_dirs(argv: &mut Vec<String>, side: &SideJob<'_>) {
 }
 
 pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError> {
+    side_job_args_on(side, cfg!(windows))
+}
+
+fn side_job_args_on(side: &SideJob<'_>, is_windows: bool) -> Result<Vec<String>, ArgsError> {
     let cli = Cli::of_provider(side.provider_id)
         .ok_or_else(|| ArgsError::UnknownProvider(side.provider_id.to_string()))?;
     let combined = format!("{}\n\n{}", side.system_prompt, side.user_message);
@@ -332,8 +340,11 @@ pub(crate) fn side_job_args(side: &SideJob<'_>) -> Result<Vec<String>, ArgsError
             v.push("--tools".to_string());
             v.push(tools.to_string());
             denied.push("mcp__*");
-            v.push("--disallowedTools".to_string());
-            v.push(denied.join(","));
+            v.push(CLAUDE_DENY_FLAG.to_string());
+            v.push(deny_list(
+                denied.iter().map(|rule| rule.to_string()).collect(),
+                is_windows,
+            ));
             add_read_dirs(&mut v, side);
             v.extend(effort);
             v
@@ -548,8 +559,12 @@ fn is_scoped_read_grant(grant: &str) -> bool {
     !scope.is_empty() && !scope.contains([',', '(', ')'])
 }
 
-fn claude_once_allows(args: &SpawnOneArgs<'_>, access: Option<RoleAccess>) -> OnceAllows {
-    let mut allows = once_allows_of(args.once_allows);
+fn claude_once_allows(
+    args: &SpawnOneArgs<'_>,
+    access: Option<RoleAccess>,
+    host: &ClaudeHost,
+) -> OnceAllows {
+    let mut allows = once_allows_of(args.once_allows, host.is_windows);
     if access == Some(RoleAccess::ReadOnly) {
         allows.keep_reads();
     }
@@ -633,14 +648,23 @@ fn effective_permission_mode<'a>(
 }
 
 pub(crate) fn turn_args(binary: &str, args: &SpawnOneArgs<'_>) -> Vec<String> {
-    build_turn_args(binary, args, true)
+    build_turn_args(binary, args, true, &host_of(binary, args))
 }
 
 pub(crate) fn turn_args_with_prompt(binary: &str, args: &SpawnOneArgs<'_>) -> Vec<String> {
-    build_turn_args(binary, args, false)
+    build_turn_args(binary, args, false, &host_of(binary, args))
 }
 
-fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool) -> Vec<String> {
+fn host_of(binary: &str, args: &SpawnOneArgs<'_>) -> ClaudeHost {
+    ClaudeHost::here(binary, !args.once_allows.is_empty())
+}
+
+fn build_turn_args(
+    binary: &str,
+    args: &SpawnOneArgs<'_>,
+    is_stdin_allowed: bool,
+    host: &ClaudeHost,
+) -> Vec<String> {
     let Some(cli) = Cli::of_binary(binary) else {
         return Vec::new();
     };
@@ -901,9 +925,9 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                     None => claude_read_tools(args).to_string(),
                 });
             }
-            let once = claude_once_allows(args, access);
+            let once = claude_once_allows(args, access, host);
             let used = used_folder_in(&std::env::temp_dir(), args.run_id);
-            if let Some(settings) = once.hook_settings(query_bin(), &used) {
+            if let Some(settings) = once.hook_settings(query_bin(), &used, host) {
                 v.push("--settings".to_string());
                 v.push(settings);
             }
@@ -948,8 +972,8 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 true => disallowed_tools.extend(crate::mcp_read_allowlist::claude_deny_rules()),
                 false => disallowed_tools.push("mcp__*".to_string()),
             }
-            v.push("--disallowedTools".to_string());
-            v.push(disallowed_tools.join(","));
+            v.push(CLAUDE_DENY_FLAG.to_string());
+            v.push(deny_list(disallowed_tools, host.is_windows));
             v
         }
     }
@@ -1360,6 +1384,124 @@ mod tests {
         let settings =
             value_after(&turn_args("claude", &reading), "--settings").expect("hook settings");
         assert!(settings.contains(r#""matcher":"Read""#));
+    }
+
+    fn windows_host() -> ClaudeHost {
+        ClaudeHost {
+            is_windows: true,
+            version: Some("2.1.354".to_string()),
+        }
+    }
+
+    fn windows_denies(args: &SpawnOneArgs<'_>) -> Vec<String> {
+        let on_stdin = build_turn_args("claude", args, true, &windows_host());
+        let with_prompt = build_turn_args("claude", args, false, &windows_host());
+        let denied = value_after(&on_stdin, "--disallowedTools").expect("deny list");
+        assert_eq!(
+            value_after(&with_prompt, "--disallowedTools"),
+            Some(denied.clone())
+        );
+        denied.split(',').map(str::to_string).collect()
+    }
+
+    fn assert_held_in_both_shells(denied: &[String], place: &str) {
+        assert!(denied.contains(&"PowerShell".to_string()), "{place}");
+        for rule in denied {
+            let Some(rest) = rule.strip_prefix("Bash") else {
+                continue;
+            };
+            assert!(
+                denied.contains(&format!("PowerShell{rest}")),
+                "{place}: {rule}"
+            );
+        }
+    }
+
+    #[test]
+    fn on_windows_what_an_agent_may_never_do_holds_in_both_shells() {
+        let own = strings(&["Bash(terraform apply *)", "Bash(rm *)"]);
+        let guard = crate::providers::launch_guard::LaunchGuardArgs {
+            denied_tools: strings(&["Bash(pnpm add:*)", "Bash(pnpm add *)"]),
+            ..Default::default()
+        };
+        let role = RoleToolsArgs {
+            tools: strings(&["Read", "Bash"]),
+            allowed: strings(&["Bash(git diff:*)"]),
+            denied: strings(&["Bash(gh pr merge:*)", "Bash(git commit *)"]),
+            is_grant_only: true,
+        };
+        let person = spawn_args("bypassPermissions", None, &[], &own, &[]);
+        let denied = windows_denies(&person);
+        assert!(denied.contains(&"PowerShell(terraform apply *)".to_string()));
+        assert_held_in_both_shells(&denied, "the person");
+
+        let mut child = spawn_args("acceptEdits", Some("implementer"), &[], &own, &[]);
+        child.is_auto_child = true;
+        child.launch_guard = Some(&guard);
+        let denied = windows_denies(&child);
+        for rule in [
+            "PowerShell(git push:*)",
+            "PowerShell(git push *)",
+            "PowerShell(*--no-verify*)",
+            "PowerShell(pnpm add:*)",
+        ] {
+            assert!(denied.contains(&rule.to_string()), "{rule}");
+        }
+        assert_held_in_both_shells(&denied, "a child of a Lead");
+
+        let mut reviewer = spawn_args("default", Some("reviewer"), &[], &[], &[]);
+        reviewer.role_tools = Some(&role);
+        let denied = windows_denies(&reviewer);
+        assert!(!denied.contains(&"Bash".to_string()));
+        assert!(denied.contains(&"PowerShell(gh pr merge:*)".to_string()));
+        assert_held_in_both_shells(&denied, "a role");
+
+        for name in ["scout", "auto"] {
+            let reading = spawn_args("default", Some(name), &[], &[], &[]);
+            assert_held_in_both_shells(&windows_denies(&reading), name);
+        }
+        let bare = spawn_args("bypassPermissions", None, &[], &[], &[]);
+        assert_held_in_both_shells(&windows_denies(&bare), "a turn with no rule");
+    }
+
+    #[test]
+    fn on_windows_a_side_job_never_gets_the_second_shell() {
+        for job in [Job::Summarizer, Job::Turn] {
+            for tools_disabled in [true, false] {
+                let mut side = side("anthropic", job);
+                side.tools_disabled = tools_disabled;
+                let Ok(argv) = side_job_args_on(&side, true) else {
+                    continue;
+                };
+                let denied = value_after(&argv, "--disallowedTools").expect("deny list");
+                let denied: Vec<String> = denied.split(',').map(str::to_string).collect();
+                assert_held_in_both_shells(&denied, "a side job");
+                assert!(denied.contains(&"mcp__*".to_string()));
+            }
+        }
+        assert!(side_job_args_on(&side("anthropic", Job::Summarizer), true).is_ok());
+        let argv = side_job_args_on(&side("anthropic", Job::Summarizer), false).expect("argv");
+        assert_eq!(
+            value_after(&argv, "--disallowedTools").as_deref(),
+            Some("mcp__*")
+        );
+    }
+
+    #[test]
+    fn an_allow_for_bash_never_becomes_an_allow_for_powershell() {
+        let saved = strings(&["Bash(pnpm test *)", "Bash"]);
+        let once = strings(&["Bash(git status)"]);
+        for mode in ["default", "plan", "bypassPermissions"] {
+            let mut args = spawn_args(mode, None, &saved, &[], &[]);
+            args.once_allows = &once;
+            let argv = build_turn_args("claude", &args, true, &windows_host());
+            assert!(!allowed_of(&argv)
+                .iter()
+                .any(|rule| rule.contains("PowerShell")));
+            let settings = value_after(&argv, "--settings").expect("hook settings");
+            assert!(settings.contains(r#""matcher":"Bash""#));
+            assert!(settings.contains(r#""onFailure":"block""#));
+        }
     }
 
     #[test]

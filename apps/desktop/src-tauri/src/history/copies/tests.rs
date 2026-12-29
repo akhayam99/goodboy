@@ -101,13 +101,16 @@ fn forged_owner(l: &Ledger, name: &str) -> (PathBuf, PathBuf, String) {
             &l.base,
         ],
     );
-    let review_admin =
-        std::fs::canonicalize(git_ok(&other, &["rev-parse", "--absolute-git-dir"])).unwrap();
+    let review_admin = crate::util::native_path::canonicalize(git_ok(
+        &other,
+        &["rev-parse", "--absolute-git-dir"],
+    ))
+    .unwrap();
     let review_gitdir = std::fs::read_to_string(review_admin.join("gitdir"))
         .unwrap()
         .trim()
         .to_string();
-    let common = std::fs::canonicalize(l.root.join(".git")).unwrap();
+    let common = crate::util::native_path::canonicalize(l.root.join(".git")).unwrap();
     let text = format!(
         "{RESERVATION_HEADER}\n{}\n1\n{}\n{review_gitdir}\n",
         common.to_string_lossy(),
@@ -302,7 +305,7 @@ fn the_copy_git_dirs_are_its_own_admin_folder_and_the_objects_only() {
     let copy = copy_path_of(&slug("copy-git-dirs")).unwrap();
     let guard = create_copy(&l.root, &copy, &l.base).unwrap();
     let dirs = copy_git_dirs(&copy).unwrap();
-    let common = std::fs::canonicalize(l.root.join(".git")).unwrap();
+    let common = crate::util::native_path::canonicalize(l.root.join(".git")).unwrap();
     assert_eq!(PathBuf::from(&dirs.objects_dir), common.join("objects"));
     assert!(PathBuf::from(&dirs.git_dir).starts_with(common.join("worktrees")));
     assert_ne!(
@@ -334,8 +337,11 @@ fn a_copy_whose_git_file_becomes_a_link_never_reaches_another_worktree() {
             &l.base,
         ],
     );
-    let review_admin =
-        std::fs::canonicalize(git_ok(&other, &["rev-parse", "--absolute-git-dir"])).unwrap();
+    let review_admin = crate::util::native_path::canonicalize(git_ok(
+        &other,
+        &["rev-parse", "--absolute-git-dir"],
+    ))
+    .unwrap();
     let copy = copy_path_of(&slug("copy-git-link")).unwrap();
     let mut guard = create_copy(&l.root, &copy, &l.base).unwrap();
     guard.is_kept = true;
@@ -368,8 +374,11 @@ fn a_copy_whose_git_file_names_another_admin_dir_keeps_its_recorded_one() {
             &l.base,
         ],
     );
-    let review_admin =
-        std::fs::canonicalize(git_ok(&other, &["rev-parse", "--absolute-git-dir"])).unwrap();
+    let review_admin = crate::util::native_path::canonicalize(git_ok(
+        &other,
+        &["rev-parse", "--absolute-git-dir"],
+    ))
+    .unwrap();
     let copy = copy_path_of(&slug("copy-git-retarget")).unwrap();
     let mut guard = create_copy(&l.root, &copy, &l.base).unwrap();
     guard.is_kept = true;

@@ -249,7 +249,7 @@ fn add_candidate(root: &Path, relative: &Path, candidates: &mut BTreeSet<String>
         return;
     }
     let candidate = root.join(relative);
-    let Ok(canonical) = candidate.canonicalize() else {
+    let Ok(canonical) = crate::util::native_path::canonicalize(&candidate) else {
         return;
     };
     if !canonical.starts_with(root) || !canonical.join("package.json").is_file() {
@@ -335,8 +335,7 @@ fn package_group(path: &Path, rel_dir: &str, manager: &str) -> Option<ScriptGrou
 }
 
 fn scan(root: &Path) -> Result<Vec<ScriptGroup>, ScriptScanError> {
-    let root = root
-        .canonicalize()
+    let root = crate::util::native_path::canonicalize(root)
         .map_err(|error| ScriptScanError::Io(error.to_string()))?;
     let manager = detect_manager(&root);
     let root_manifest = read_json(&root.join("package.json"));

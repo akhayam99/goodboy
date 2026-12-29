@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use super::{CloneError, CloneRegistry};
 use crate::util::lock_or_recover;
+use crate::util::native_path::refusal_of;
 
 pub(crate) const MAX_CANCEL_MARKERS: usize = 32;
 const MAX_ID_CHARS: usize = 64;
@@ -99,7 +100,7 @@ pub(crate) struct Staged {
 }
 
 pub(crate) fn is_intact(staged: &Staged) -> bool {
-    let Ok(parent) = staged.parent.canonicalize() else {
+    let Ok(parent) = crate::util::native_path::canonicalize(&staged.parent) else {
         return false;
     };
     if parent != staged.parent {
@@ -124,6 +125,11 @@ pub(crate) fn check_destination(destination: &Path) -> Result<(), CloneError> {
     if !destination.is_absolute() {
         return Err(CloneError::DestinationNotAFolder);
     }
+    if let Some(refusal) = refusal_of(destination) {
+        return Err(CloneError::Refused {
+            code: refusal.code(),
+        });
+    }
     match std::fs::symlink_metadata(destination) {
         Ok(metadata) if metadata.is_file() => Err(CloneError::DestinationNotAFolder),
         Ok(_) => Err(CloneError::DestinationNotEmpty),
@@ -147,7 +153,7 @@ pub(crate) fn admit(
         .parent()
         .ok_or(CloneError::DestinationNotAFolder)?;
     std::fs::create_dir_all(parent)?;
-    let parent = parent.canonicalize()?;
+    let parent = crate::util::native_path::canonicalize(parent)?;
     let staging = parent.join(staging_name(name, request_id));
     let mut admission = lock_or_recover(&registry.admission);
     if admission.generation != generation || admission.is_cancelled(request_id) {
@@ -169,7 +175,10 @@ pub(crate) fn admit(
 }
 
 fn is_gone(staged: &Staged) -> bool {
-    staged.parent.canonicalize().ok().as_ref() == Some(&staged.parent)
+    crate::util::native_path::canonicalize(&staged.parent)
+        .ok()
+        .as_ref()
+        == Some(&staged.parent)
         && matches!(
             std::fs::symlink_metadata(&staged.path),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound

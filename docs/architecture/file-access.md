@@ -17,15 +17,21 @@ A command that reads or deletes a file under a root uses
   On Windows it first refuses, by its text alone, a path that names a host, a
   device or another disk (`native_path::is_off_disk`): looking it up would
   contact that host with the person's sign in.
-- **`open_within`** also walks the path with `openat` and `O_NOFOLLOW`, so a
-  file swapped for a symlink after the check is refused. This is unix only;
-  other platforms refuse, and `open_file_within` falls back to
-  `resolve_within` where an attachment must still work.
+- **`open_within`** also refuses a file swapped for a symlink after the check.
+  On macOS and Linux it walks the path with `openat` and `O_NOFOLLOW`. On
+  Windows it opens the file and asks the system for the real path of the open
+  handle, which has to be the one that was checked.
 
 `local_image_read`, `attachment_read`, `attachment_write`,
 `attachment_delete`, `explore_*` and the single-file diff all go through it. A
 new command that takes a path must too. Opening a file in the editor resolves
 its own path and asks `is_off_disk` first.
+
+The commands that take a whole folder (open in the editor or in a terminal,
+show in the file manager, add a project) go through
+`native_path::canonicalize` or ask `names_another_computer`, and both refuse a
+path of another computer by its text. A symlink inside a repository that points
+to a network share is still followed.
 
 ## Dropped files
 

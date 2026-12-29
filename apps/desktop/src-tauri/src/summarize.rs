@@ -237,7 +237,7 @@ mod tests {
         let cli = build_cli_args(&make_args("anthropic")).expect("anthropic args");
         assert!(cli
             .windows(2)
-            .any(|pair| pair[0] == "--disallowedTools" && pair[1] == "mcp__*"));
+            .any(|pair| pair[0] == "--disallowedTools" && pair[1].starts_with("mcp__*")));
     }
 
     #[test]
@@ -246,7 +246,7 @@ mod tests {
             let cli = build_cli_args(&make_args(provider_id)).expect("provider args");
             assert!(!cli
                 .windows(2)
-                .any(|pair| pair[0] == "--disallowedTools" && pair[1] == "mcp__*"));
+                .any(|pair| pair[0] == "--disallowedTools" && pair[1].starts_with("mcp__*")));
         }
     }
 

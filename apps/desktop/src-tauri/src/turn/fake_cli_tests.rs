@@ -338,8 +338,8 @@ fn assert_recorded_stream_reaches_the_sink(binary: &str, stream: &str) -> Run {
     assert!(events.iter().all(|event| event["runId"] == "run-1"));
     assert_eq!(argv_of(&run), expected_argv(binary, &run));
     assert_eq!(
-        std::fs::canonicalize(env_of(&run, "cwd")).unwrap(),
-        std::fs::canonicalize(run.fake.work_dir()).unwrap()
+        crate::util::native_path::canonicalize(env_of(&run, "cwd")).unwrap(),
+        crate::util::native_path::canonicalize(run.fake.work_dir()).unwrap()
     );
     assert!(live_run_ids(&run.registry).is_empty());
     let snapshot = run.wait_until_backlog_finishes("run-1");
@@ -1094,9 +1094,11 @@ fn an_auto_child_whose_rows_ask_starts_with_the_deny_rules_and_offline_managers(
         if binary == "claude" {
             let denied = denied_of(&argv);
             for rule in &rules {
+                let twin = rule.replacen("Bash(", "PowerShell(", 1);
                 assert!(denied.contains(&rule.to_string()), "{rule}");
+                assert!(denied.contains(&twin), "{twin}");
             }
-            assert_eq!(denied.last().map(String::as_str), Some("mcp__*"));
+            assert!(denied.contains(&"mcp__*".to_string()));
             continue;
         }
         assert!(!argv.iter().any(|arg| arg == CODEX_NETWORK), "{argv:?}");
