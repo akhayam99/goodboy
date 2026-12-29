@@ -2,6 +2,7 @@ import { brandId, type IntegrationBindingId, type IntegrationCredentialId } from
 import type { SlackIntegrationBinding, TeamPerson } from '@goodboy/types';
 import type { SlackUser } from '../../../../../../features/integrations/slack/client';
 import type { TeamChannel, TeamMessage } from '../../../../../../features/team/rows/teamSnapshot';
+import { tomorrowAtNine } from '../../../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../../../store';
 import { teamThreadKeyOf } from '../../../../../../store/slices/team/teamThreadKeyOf';
 import { sceneClock } from '../../../sceneClock';
@@ -296,7 +297,7 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
               threadTs: tsAgo({ minutes: 300 }),
               kind: 'later',
               lastTs: tsAgo({ minutes: 300 }),
-              until: NOW + 17.5 * 3_600_000,
+              until: tomorrowAtNine({ now: NOW }),
               createdAt: NOW,
               updatedAt: NOW,
             },

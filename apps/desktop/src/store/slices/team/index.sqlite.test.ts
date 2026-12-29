@@ -149,6 +149,15 @@ describe('what a read of Slack leaves behind', () => {
     expect(feed()?.waiting).toEqual({ count: 1, hasNew: false });
   });
 
+  it('keeps a first pass that was cut in the middle as not read', async () => {
+    await start([read({ isFirstPassOver: false, repliesReadTo: null })]);
+
+    expect(await rowsOf({ sql: 'SELECT start_ts, read_ts FROM team_channels' })).toEqual([
+      { start_ts: HEAD, read_ts: '0' },
+    ]);
+    expect(await marks()).toEqual([]);
+  });
+
   it('gives no number when Slack answered for no channel', async () => {
     await start([read({ isFirstPassOver: false, readAt: null, failure: 'auth', messages: [] })]);
 
@@ -318,6 +327,25 @@ describe('the presses', () => {
 
     expect(rowAt()?.place).toBe('channel');
   });
+
+  it('is pressed once for one person in two workspaces', async () => {
+    const other = nextWorkspaceId();
+    const startOther = () =>
+      store().startTeamFeed({
+        workspaceId: other,
+        person: PERSON,
+        snapshot: snapshotOf({ channels: [read()] }),
+      });
+    const otherPlace = () => store().teamFeeds[other]?.rows[0]?.place;
+    await start([read()]);
+    await startOther();
+    expect(otherPlace()).toBe('forYou');
+
+    await store().markTeamRow({ workspaceId, ...thread, kind: 'done', lastTs: HEAD });
+    await startOther();
+
+    expect(otherPlace()).toBe('channel');
+  });
 });
 
 describe('a reaction', () => {
@@ -480,6 +508,31 @@ describe('a reply I wrote', () => {
     expect(await send()).toBe(true);
     expect(asks).toEqual(['post', 'look', 'look']);
     expect(reply()).toBeUndefined();
+  });
+
+  it('moves its own row when I left for another workspace while it was on its way', async () => {
+    await start([read()]);
+    const other = nextWorkspaceId();
+    await store().startTeamFeed({
+      workspaceId: other,
+      person: PERSON,
+      snapshot: snapshotOf({ channels: [read()] }),
+    });
+    const before = store().teamFeeds[other];
+    let answer: () => void = () => undefined;
+    const wait = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stubStoryInvoke({ slack_post_reply: () => wait.then(posted) });
+    write('On it.');
+
+    const sent = send();
+    useAppStore.setState({ currentWorkspaceId: other });
+    answer();
+
+    expect(await sent).toBe(true);
+    expect(rowAt()).toMatchObject({ place: 'channel', repliesCount: 1 });
+    expect(store().teamFeeds[other]).toBe(before);
   });
 
   it('sends one reply for two presses', async () => {

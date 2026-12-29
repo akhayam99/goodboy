@@ -227,6 +227,34 @@ describe('Team at rest', () => {
     );
   });
 
+  it('counts what waits and draws no dot when all is read', async () => {
+    draw({ channels: [readChannel({ messages: [mention, chatter] })] });
+
+    const zone = await forYou();
+    zone.getByRole('button', { name: /^Open Ada in #payments-api/ });
+    zone.getByText('1');
+    expect(screen.queryByRole('img', { name: 'New' })).toBeNull();
+    expect(screen.queryByLabelText('New')).toBeNull();
+  });
+
+  it('draws a channel of robots last and calls nobody', async () => {
+    const builds = Array.from({ length: 23 }, (_, at) =>
+      said({ at: 5_000 + at, by: null, text: `build ${at} passed` }),
+    );
+    draw({
+      channels: [
+        readChannel({ channelId: 'C2', name: 'builds', messages: builds }),
+        readChannel({ messages: [chatter] }),
+      ],
+    });
+
+    await screen.findByText('No open mentions or answers in recent threads.', undefined, WAIT);
+    expect(
+      screen.getAllByRole('group', { name: /^#/ }).map((group) => group.getAttribute('aria-label')),
+    ).toEqual(['#payments-api', '#builds']);
+    screen.getByRole('button', { name: '20 more in #builds' });
+  });
+
   it('keeps the rows of a channel that was not read and offers Retry', async () => {
     const watched = vi.fn(() => PERSON);
     draw({
