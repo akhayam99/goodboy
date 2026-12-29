@@ -19,6 +19,7 @@ export type AutoChildTurnResult =
   | Readonly<{ kind: 'plain' }>
   | Readonly<{
       kind: 'refused';
+      code?: string;
       message: string;
       restore?: Readonly<{ mountId: string; mountName: string }>;
     }>;

@@ -78,7 +78,8 @@ Until the runs are read the state is a skeleton (`LeadHeadState`).
 - Its popover, **Spend**, reads top down: `leadLimitFiguresOf` (spent of the limit,
   left, reserved for the running turn, this request, turns), then the Lead with its
   share and the three costliest agents with the rest folded into "n more"
-  (`leadSpendRowsOf`, this request only), then the raise steps
+  (`leadSpendRowsOf`, this request only), then, on a Lead with a limit, how many turns
+  have no price (`CoverageNotice`), then the raise steps
   (`LeadBudgetRaiseForm`) and the **Change limit** form (`LeadLimitForm`). A share
   above a quarter on a request above 0.50 USD reads in the warning tone.
 - The box is the text and one row of settings, at one height in every state. What needs an
@@ -247,7 +248,8 @@ plan's agents). The trace numbers nothing itself.
   nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask is a turn group.
 - It draws the head and the rows of a turn group. The head counts steps, "1 of 3 done, 1
-  failed" (`traceHeadOf`, `traceCountsOf`). A plan with no agent
+  failed" (`traceHeadOf`, `traceCountsOf`): one that needs you, failed or was stopped
+  has its own number (`traceProgressStateOf`). A plan with no agent
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval" (`traceFactsOf`).
@@ -292,7 +294,8 @@ Everything that asks the person has one shape, in `features/decisions`.
 - A next step waits behind a plan that waits. One that revises the plan is the one
   decision, because the plan is on hold then.
 - When a decision leaves the list, its line stays where it was, with the answer given in
-  this window, or **not asked any more** when it was answered elsewhere (`DecisionPast`).
+  this window (`DecisionPast`). One that went away by itself, because the run went on or
+  another window answered, leaves no line.
   The plan, a question and a permission keep a line of their own, from what is stored.
 - A decision shows while the transcript still loads, and when it could not be read. Being
   sent to a question from another page opens that one, though an older ask waits.
@@ -363,7 +366,7 @@ marks nothing.
 | Drop     | The card **Drop the plan?** with the reason of the Lead, **Approve and build**, **Drop plan 1**, no key                                                            |
 | Approved | The line "You approved the plan", which opens the steps, and **Read**                                                                                              |
 | Replaced | The line "Plan 1 replaced by plan 2", at the place of the old version                                                                                              |
-| Level 4+ | Nothing. The plan is consumed, and the steps are pinned by `LeadSteps`                                                                                             |
+| Level 4+ | Nothing. The plan is consumed, and `LeadSteps` counts its steps                                                                                                    |
 
 A plan page at that level shows the badge "No approval needed" and no **Approve** or **Ask for changes** button (`AutoPlanToolbar`); the Lead starts the Build on its own.
 

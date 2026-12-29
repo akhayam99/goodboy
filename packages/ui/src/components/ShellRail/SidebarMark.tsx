@@ -1,5 +1,3 @@
-import { countTextOf } from '../../countTextOf';
-import { ICON_SIZE } from '../../iconSize';
 import { CountBadge } from '../CountBadge';
 import { StatusDot } from '../StatusDot';
 import type { ShellRailMark } from './shellRailMark';
@@ -16,26 +14,10 @@ export const SidebarMark = ({ mark }: Props) => {
     if (mark.count <= 0) {
       return null;
     }
-    const tone = mark.tone ?? 'warning';
-    const Icon = mark.icon;
-    if (Icon !== undefined) {
-      return (
-        <span
-          aria-hidden
-          data-count-badge={tone}
-          data-count-chip=""
-          className="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md border border-border-soft px-1 text-chip tabular-nums text-muted-foreground"
-        >
-          <StatusDot tone="unread" size="sm" />
-          <Icon size={ICON_SIZE.row} aria-hidden />
-          {countTextOf({ count: mark.count })}
-        </span>
-      );
-    }
     return (
       <CountBadge
         count={mark.count}
-        tone={tone}
+        tone={mark.tone ?? 'warning'}
         isAnnounced={false}
         className="text-meta text-faint-foreground"
       />

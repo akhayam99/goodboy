@@ -1,6 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
 import { readRepoDivergence } from './readRepoDivergence';
+import { withoutPassedRefusals } from './withoutPassedRefusals';
 import { workspaceReposOf } from './workspaceReposOf';
 import type { CheckOutcome, GetFn, SetFn } from './types';
 
@@ -38,7 +39,10 @@ export const checkRepoDivergence = (set: SetFn, get: GetFn) => {
         tasks: projects.map((project) => () => readRepoDivergence({ set, get, project, maxAgeMs })),
         limit: CHECK_CONCURRENCY,
       });
-      set((state) => ({ repoCheckedAt: { ...state.repoCheckedAt, [workspaceId]: Date.now() } }));
+      set((state) => ({
+        repoCheckedAt: { ...state.repoCheckedAt, [workspaceId]: Date.now() },
+        repoPull: withoutPassedRefusals({ state, projects }),
+      }));
     } finally {
       setInFlight({ set, workspaceId, isInFlight: false });
     }

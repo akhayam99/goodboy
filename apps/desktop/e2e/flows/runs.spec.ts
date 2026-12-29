@@ -31,7 +31,7 @@ test('answer a question with another option and get the plan', async ({ page }) 
   const question = page.getByRole('article', { name: QUESTION });
 
   await expect(page.locator(READY_QUESTION)).toBeVisible();
-  await question.getByRole('button', { name: /Reject it with a 409/ }).click();
+  await pressReady({ control: question.getByRole('button', { name: /Reject it with a 409/ }) });
 
   await expect(question).toHaveCount(0);
   const plan = page.getByRole('group', { name: 'Approve the plan?' });
@@ -41,10 +41,11 @@ test('answer a question with another option and get the plan', async ({ page }) 
 test('read a plan, approve it and see the agents finish the work', async ({ page }) => {
   await openScene({ page, scene: 'story-run', isPlayed: true });
   await expect(page.locator(READY_QUESTION)).toBeVisible();
-  await page
-    .getByRole('article', { name: QUESTION })
-    .getByRole('button', { name: /Return the original credit/ })
-    .click();
+  await pressReady({
+    control: page
+      .getByRole('article', { name: QUESTION })
+      .getByRole('button', { name: /Return the original credit/ }),
+  });
   const card = page.getByRole('group', { name: 'Approve the plan?' });
 
   await pressReady({ control: card.getByRole('button', { name: 'Read the plan' }) });
@@ -64,7 +65,7 @@ test('allow the command an agent asks for', async ({ page }) => {
   await openScene({ page, scene: 'lead-permission-wait', isPlayed: true });
   const allow = page.getByRole('button', { name: 'Allow and continue' });
 
-  await expect(page.getByText('pnpm test in ledger-core')).toBeVisible();
+  await expect(page.getByText('pnpm test in ledger-core', { exact: true })).toBeVisible();
   await pressReady({ control: allow });
   await expect(allow).toHaveCount(0);
 });

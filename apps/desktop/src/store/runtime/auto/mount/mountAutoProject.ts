@@ -1,6 +1,7 @@
-import { formatError } from '@goodboy/ui';
 import { materializationGate } from '../../../slices/project-mounts/materializationGate';
+import { isFolderOnBranch } from './isFolderOnBranch';
 import { mountOnBranchOf } from './mountOnBranchOf';
+import { openProjectBranch } from './openProjectBranch';
 import { sessionById } from '../../../slices/sessions/sessionIndex';
 import type { GetFn } from '../../../slice-types';
 import type { MountProjectOutcome, MountProjectParams } from '../ports';
@@ -36,15 +37,10 @@ export const mountAutoProject = async ({ get, params }: Params): Promise<MountPr
     projectId: project.id,
     branch,
   });
-  if (existing.kind === 'elsewhere' && branch !== null) {
-    return {
-      kind: 'elsewhere',
-      name: project.name,
-      branch: existing.mount.branch,
-      requested: branch,
-    };
-  }
-  if (existing.kind === 'match') {
+  if (
+    existing.kind === 'match' &&
+    (branch === null || (await isFolderOnBranch({ folder: existing.mount })))
+  ) {
     return { kind: 'mounted', name: project.name, branch: existing.mount.branch };
   }
   if (mode === 'ask') {
@@ -61,32 +57,5 @@ export const mountAutoProject = async ({ get, params }: Params): Promise<MountPr
       return { kind: 'ask', name: project.name };
     }
   }
-  try {
-    await get().ensureProjectMounted({
-      sessionId,
-      projectId: project.id,
-      reason,
-      isReadyForAgent: true,
-      ...(branch === null ? {} : { branch }),
-    });
-  } catch (error) {
-    return { kind: 'failed', name: project.name, error: formatError(error) };
-  }
-  const created = mountOnBranchOf({
-    mounts: get().sessionProjectMounts[sessionId] ?? [],
-    projectId: project.id,
-    branch,
-  });
-  if (created.kind === 'elsewhere' && branch !== null) {
-    return {
-      kind: 'elsewhere',
-      name: project.name,
-      branch: created.mount.branch,
-      requested: branch,
-    };
-  }
-  if (created.kind === 'match') {
-    return { kind: 'mounted', name: project.name, branch: created.mount.branch };
-  }
-  return { kind: 'mounted', name: project.name, branch: branch ?? '' };
+  return openProjectBranch({ get, sessionId, project, branch, reason });
 };

@@ -1,6 +1,7 @@
-import { getSessionById, type Database } from '@goodboy/db';
+import type { Database } from '@goodboy/db';
 import type { AgentId, SessionId, WorkspaceId } from '@goodboy/types';
 import { canReachPullRequest } from '../../slices/turn/reach/canReachPullRequest';
+import { readOwnGoal } from '../outsideText/readOwnGoal';
 import { readRunGuidance } from '../runGuidance/readRunGuidance';
 import { readPullRequestRequestText } from './readPullRequestRequestText';
 
@@ -18,17 +19,14 @@ export const readIsPullRequestAsked = ({
   agentId,
 }: Params): Promise<boolean> =>
   Promise.all([
-    getSessionById(db, sessionId),
+    readOwnGoal({ db, sessionId }),
     readRunGuidance({ db, workspaceId, agentId }),
     readPullRequestRequestText({ db, sessionId }),
   ])
-    .then(([session, guidance, content]) => {
+    .then(([goal, guidance, content]) => {
       const isRefusedInChat =
         content !== '' &&
         !canReachPullRequest({ goal: '', content, guidance: null, merging: 'goal' });
-      return (
-        !isRefusedInChat &&
-        canReachPullRequest({ goal: session?.goal ?? '', content, guidance, merging: 'goal' })
-      );
+      return !isRefusedInChat && canReachPullRequest({ goal, content, guidance, merging: 'goal' });
     })
     .catch((): boolean => false);

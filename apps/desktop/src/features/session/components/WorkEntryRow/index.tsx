@@ -102,7 +102,7 @@ export const WorkEntryRow = ({
           {isOpen && full !== null ? <div className="min-w-0">{full}</div> : null}
         </div>
         {results === null && tail === null ? null : (
-          <div className="flex min-w-0 flex-wrap items-center gap-tight">
+          <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
             {results === null ? null : (
               <div className="flex min-w-0 flex-1 flex-wrap items-center gap-tight">{results}</div>
             )}

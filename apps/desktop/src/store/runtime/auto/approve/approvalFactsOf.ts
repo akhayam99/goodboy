@@ -1,4 +1,5 @@
 import {
+  storedOwnTextOf,
   storedUserOriginOf,
   type ApprovalMessageFact,
   type ApprovalPlanFact,
@@ -36,6 +37,7 @@ export const approvalFactsOf = async ({ db, tree, artifactId }: Params): Promise
     id: String(row.id),
     kind: row.kind,
     origin: storedUserOriginOf({ value: row.payload }),
+    hasOwnWords: storedOwnTextOf({ value: row.payload }) !== '',
     createdAt: row.createdAt,
     acceptedRunId: row.acceptedRunId,
   }));

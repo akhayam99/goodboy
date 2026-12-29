@@ -160,7 +160,7 @@ Above the prompt, the terminal suggests one command at a time, such as the faili
 
 A new worktree is a clean checkout, so the folder settings carry what it lacks.
 
-- **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**. A new folder an agent asked for installs its dependencies before the agent starts.
+- **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**. In a project you allowed, a new folder an agent asked for installs its dependencies before the agent starts.
 - The ticked files are copied into every new worktree, only when git ignores them and never over a file that is already there.
 - **Copy setup files** brings the ticked files into a branch you already have. It is in the **⋯** menu of the branch page and in the command palette, or say "copy the env files into this branch". One line names what was copied and what was left. Only you can start it, never an agent.
 - **Setup after creation** is prefilled from the lockfile (`pnpm install`) and says where it came from.
@@ -173,19 +173,22 @@ See which repos have something to pull, on **Workspace › Projects**.
 
 Every 5 minutes Goodboy fetches origin for each repo. It compares the local base branch (the folder's base branch, else the remote default branch) with its upstream. Fetching never moves a local branch.
 
-- A repo that is behind adds to a small count on **Workspace** in the sidebar. Hover it to read which one. Click it and **Projects** opens.
+- A repo that is behind adds to a small count beside **Workspace** in the sidebar. Hover it to read which one. Click it to pull right there. With the sidebar hidden, the count sits beside the workspace in the top bar.
+- The list that opens holds only the projects behind, starred first. Each has **Pull**, and **Pull all** is on top for two or more.
+- A project that is pulled says **Up to date**, then leaves the list. You can close the list while a pull runs. If one fails after that, the count turns amber and the bell tells you.
+- **Open projects** at the bottom goes to **Projects**, and so does a click on **Workspace**.
 - Its row reads **3 behind**, with **Pull**, on **Projects** and on the **Projects** card of the Overview.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so its row opens the terminal there for you to merge or rebase.
 - When origin can't be reached, its row has **Retry**, and there is no toast.
 
-The line on top of **Workspace › Projects** says how many repositories are behind and when origin was last checked. **Check now** checks again. The button beside it pulls the one that is behind by name, or says **Pull all** for two or more. It says **Pulling** until every pull ends.
+The line on top of **Workspace › Projects** says how many repositories are behind and when origin was last checked. **Check now** checks again. The button beside it pulls the one that is behind by name, or says **Pull all** for two or more. Each row says **Pulling** until its own pull ends.
 
 - A behind project has **Pull** on its row.
 - A diverged one says why under its row, with **Open in Terminal**.
 - A failed check has **Retry**.
 - The projects that need something come first. One that is up to date shows nothing. Click its row to read its git state.
 
-A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again. A pull that stops halfway says so in the same place.
+A pull leaves a checkout on a feature branch where it is. Your changed files stay as they are. When the new commits touch the same files, nothing moves. The row names the files in the way and offers **Open in Terminal**, and **Pull** stays there to try again. A pull that stops halfway says so in the same place, and the other projects still go on. For any other failure, **What git said** opens the words of git. A project waits while an agent works in its folder on the base branch.
 
 **Settings › This Mac › Editor, terminal, git › Git** sets how often it checks (Off, 5, 15 or 30 minutes).
 
@@ -320,6 +323,8 @@ This part is for contributors and agents who change the feature.
 - One level: m266 (`packages/db/src/migrations/m266-one-level.ts`) removes `autonomy` from `workspaces.workflow_rules` and keeps the Lead's `auto.level`. `changeStopsLevel` is one `changeAutoLevel` write, `useStopsLevel` reads `auto.level`, and `packages/db/src/migrations/m266-one-level.test.ts` and `apps/desktop/src/store/slices/settings/changeStopsLevel.sqlite.test.ts` prove them.
 - Overview rows: `OverviewRow` wraps `InteractiveRow`, so a row is one button. A repository that is behind adds the **Pull** of `RepoStateAction` and the reason of `RepoStateNote` on top of it. `useOverviewLinks` holds each row link. `openProject` pushes a Workspace address whose section is `projectSectionOf` (`apps/desktop/src/features/workspace/projectSection.ts`).
 - Project focus: `ProjectsTab` passes the project of the section to `ProjectLinkList` as `focusedProjectId`. That row opens, scrolls into view and takes focus. An unknown id focuses nothing. `entryStudioOf` (`apps/desktop/src/store/slices/navigation/history.ts`) makes the section its own history entry, so Back returns to Overview.
+- Pull list: `RepoPullBadge` (`features/workspace/components/RepoPullBadge/`) draws the count and the list. It reads `useRepoStatus`, like the Projects tab, and its rows use the same `RepoStateMark`, `RepoStateAction` and `RepoStateNote`.
+- Pull results: `pullRepoBases` settles each project by itself. `checkoutWriterOf` refuses a folder where an agent writes on the base branch, and `pullReasonOf` words the git error. `reportPullFailures` writes the bell line. Test: `RepoPullBadge/index.test.tsx`.
 - Overview rows have no right-click menu: `PROJECT_KIND` needs a session id.
 - Overview row tests: `apps/desktop/src/app/components/WorkspacePage/projectRowFromOverview.test.tsx` and `apps/desktop/src/app/components/WorkspacePage/OverviewTab/overviewCardsInvite.test.tsx`, which fails on an inviting text outside a button or link.
 - Overview links: pull requests come from `sessionPullRequestOf`, which carries no reviewer. `RULES_LINK_TARGET` (`rulesLinkTarget.ts`) is the one place that says where **Open rules** goes. The head line is `workspaceDetailsLineOf`.

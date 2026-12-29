@@ -95,6 +95,20 @@ describe('PaneShell', () => {
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 
+  it('leaves 8 between a pinned lead and the edge of the head it sits under', () => {
+    render(
+      <UnderTrailContext.Provider value>
+        <PaneShell title="Release checks" lead={<p>Push failed</p>}>
+          <p>Body copy</p>
+        </PaneShell>
+      </UnderTrailContext.Provider>,
+    );
+
+    expect(pageColumnOf(screen.getByText('Push failed'))?.className.split(' ')).toContain(
+      'pb-tight',
+    );
+  });
+
   it('keeps its own top inset outside a session trail band', () => {
     const { container } = render(
       <PaneShell title="Workflows">

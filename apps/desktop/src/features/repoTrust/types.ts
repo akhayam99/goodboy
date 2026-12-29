@@ -5,6 +5,7 @@ export type RepoInspection = {
   readonly state: RepoTrustState;
   readonly files: ReadonlyArray<string>;
   readonly digest: string | null;
+  readonly isOutside: boolean;
 };
 
 export type TrustEntry = {

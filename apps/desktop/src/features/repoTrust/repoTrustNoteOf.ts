@@ -10,7 +10,7 @@ export const repoTrustNoteOf = ({ inspection }: Params): string | null => {
     return `This repository's agent config didn't load. Trust it in Workspace, Rules, to load it.`;
   }
   if (state === 'fork') {
-    return "A fork branch never loads its repository's agent config.";
+    return "This branch holds code from outside this repository, so its agent config didn't load.";
   }
   return null;
 };

@@ -238,6 +238,7 @@ export type {
   EffortAxisLevel,
   GeminiModel,
   ModelAxes,
+  ModelAxisOption,
   ModelCatalogs,
   ModelKey,
   ModelPresentation,

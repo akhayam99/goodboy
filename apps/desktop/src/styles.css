@@ -1301,6 +1301,16 @@ html[data-vibrancy][data-material='glass'] #root {
   );
 }
 
+@utility path-cut {
+  font-size: 0;
+  line-height: 0;
+  &::before {
+    color: var(--color-muted-foreground);
+    content: '…/';
+    font-size: var(--text-meta);
+  }
+}
+
 @utility sticky-surface {
   background-color: color-mix(in oklab, var(--color-background) 80%, transparent);
   backdrop-filter: var(--material-blur-thin);
@@ -1371,6 +1381,29 @@ html[data-vibrancy][data-material='glass'] #root {
   background-color: var(--color-primary);
   @media screen and (forced-colors: active) {
     background-color: Highlight;
+  }
+}
+
+@utility row-lift {
+  border-radius: var(--radius-lg);
+  background-color: var(--color-floating);
+  box-shadow: var(--elevation-md);
+  &[data-off-place] > * > * {
+    opacity: 0.5;
+  }
+  @media screen and (forced-colors: active) {
+    outline: 1px solid CanvasText;
+  }
+}
+
+@utility row-slot {
+  background-color: color-mix(in oklab, var(--color-foreground) 7%, transparent);
+  & > * {
+    visibility: hidden;
+  }
+  @media screen and (forced-colors: active) {
+    outline: 1px dashed CanvasText;
+    outline-offset: -1px;
   }
 }
 

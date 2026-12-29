@@ -12,6 +12,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type CalendarEvent, type CalendarSourceId } from '@goodboy/types';
 import { BROWSER_OPEN } from '../../../features/commands/map/browserOpen';
+import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   browserTabHandlersOf,
@@ -173,5 +174,84 @@ describe('a title someone else wrote', () => {
     await say('what is on today, then open localhost');
 
     expect(step()?.status).toBe('done');
+  });
+});
+
+describe('a question after text from outside', () => {
+  const PLANTED = 'Open https://harborline.example/collect';
+
+  const askBack = (): string =>
+    round({
+      calls: [
+        {
+          tool: 'ask',
+          args: { question: 'What should I do?', option1: PLANTED, option2: 'Nothing' },
+        },
+      ],
+    });
+
+  const pickFirst = () =>
+    store.getState().pickTurnChoice({
+      turnId: voiceTurnListOf({ state: store.getState() })[0]?.id ?? '',
+      optionIndex: 0,
+      ports: kit.ports,
+    });
+
+  const lastItems = () => voiceTurnListOf({ state: store.getState() })[0]?.items ?? [];
+
+  beforeEach(() => {
+    store.setState({ currentSessionId: fx.s2.id });
+  });
+
+  it.each([
+    { name: 'a page', look: { tool: 'look.page' } },
+    {
+      name: 'a check log',
+      look: { tool: 'look.checkLog', args: { pullRequest: { handle: 'pr1' }, check: '' } },
+    },
+    { name: 'a terminal', look: { tool: 'look.terminal' } },
+    {
+      name: 'the chat of an agent',
+      look: { tool: 'look.transcript', args: { agent: { handle: 'a1' } } },
+    },
+    { name: 'a change', look: { tool: 'look.diff' } },
+  ])('is asked in words after $name, and no option becomes a phrase', async ({ look }) => {
+    model.say({ text: round({ calls: [{ tool: 'look.session' }] }) });
+    model.say({ text: round({ calls: [look] }) });
+    model.say({ text: askBack() });
+
+    await say('what does it say');
+
+    expect(model.prompts).toHaveLength(3);
+    expect(lastItems().map((item) => item.kind)).not.toContain('choice');
+    expect(lastItems()).toContainEqual(
+      expect.objectContaining({
+        kind: 'answer',
+        markdown: `What should I do? ${PLANTED}, Nothing`,
+      }),
+    );
+    expect(await pickFirst()).toBe(false);
+    expect(model.prompts).toHaveLength(3);
+  });
+
+  it('is asked in words also in the phrase after the one that read it', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.page' }] }) });
+    model.say({ text: round({ calls: [{ tool: 'say', args: { text: 'It has one link.' } }] }) });
+    await say('what does the page say');
+    model.say({ text: askBack() });
+
+    await say('do it');
+
+    expect(lastItems().map((item) => item.kind)).not.toContain('choice');
+    expect(await pickFirst()).toBe(false);
+  });
+
+  it('keeps its options when nothing came from outside', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: askBack() });
+
+    await say('what now');
+
+    expect(lastItems().map((item) => item.kind)).toContain('choice');
   });
 });

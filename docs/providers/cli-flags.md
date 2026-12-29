@@ -70,8 +70,19 @@ What they contain does not matter: a file that names no hook today counts too.
   (`seedRepoTrust`), and `repo_trust.notice` shows a notice until it is
   dismissed. A failed inspection leaves seeding open, so the next launch tries
   again
-- **A fork's branch never loads it.** A branch whose `branch.<name>.remote` is a
-  URL (what a fork pull request checkout sets) is `fork`, trusted or not
+- **Code from outside the repository never loads it.** `holds_outside_code`
+  (`repo_trust/outside_code.rs`) answers `fork`, trusted or not, for a branch whose
+  `branch.<name>.remote` is a URL and for one `worktree_create` took from the ref
+  of a pull or merge request. That branch gets `branch.<name>.goodboyOutside` in
+  the git config and its worktree a mark in its own git folder, so a branch cut
+  from it, a detached head and a rebase in the middle count too. The copy a fix
+  agent works in and the folder of a check take the mark of their source
+  (`carry_mark`). Changing the folder to a branch that is not outside takes the
+  mark off the folder. A branch that
+  follows a named remote of the repository does not. A request whose branch is on
+  `origin` with the same commit opens as that branch and gets no mark
+- **Outside code runs no git hook.** Every git command Goodboy runs there, and a
+  CLI started there, gets `core.hooksPath=/dev/null`, `.husky` included
 - **Held back, per CLI:** Claude gets `--setting-sources ""` and
   `--strict-mcp-config`; opencode gets `OPENCODE_DISABLE_PROJECT_CONFIG=1`, for
   a root `opencode.json` or `opencode.jsonc`;

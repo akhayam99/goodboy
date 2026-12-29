@@ -1,4 +1,5 @@
 import type { TurnEffortCount, TurnRoleEntry } from '@goodboy/db';
+import type { ModelOutcomeRow } from '@goodboy/db/model-outcomes';
 import { ChevronRight } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, cn, formatUsd } from '@goodboy/ui';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
@@ -7,9 +8,11 @@ import { UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
 import { EFFORT_LABEL } from '../../../chat/utils/chat-constants';
 import { ROLE_LABEL, kindForRole } from '../../../session/agent-kind';
 import { turnShareOf } from '../../lib';
+import { firstGreenTextOf } from '../../utils/firstGreenTextOf';
 
 type Props = {
   readonly entry: TurnRoleEntry;
+  readonly outcomes: ReadonlyArray<ModelOutcomeRow>;
   readonly isOpen: boolean;
   readonly onToggle: () => void;
 };
@@ -45,11 +48,13 @@ const effortText = ({ efforts }: EffortParams): string => {
 const usdText = ({ value }: UsdParams): string =>
   value === null ? UNKNOWN_VALUE : formatUsd(value);
 
-export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
+export const AgentRoleRow = ({ entry, outcomes, isOpen, onToggle }: Props) => {
   const name = ROLE_NAMES.get(entry.role) ?? entry.role;
   const isKnownRole = ROLE_NAMES.has(entry.role);
   const top = entry.models[0];
   const more = entry.models.length - 1;
+  const roleOutcomes = outcomes.filter((outcome) => outcome.role === entry.role);
+  const hasOutcomes = roleOutcomes.length > 0;
   return (
     <>
       <tr data-role={entry.role} className="hover:[&>*]:bg-hover">
@@ -112,6 +117,9 @@ export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
                     <th className={CELL}>Effort</th>
                     <th className={cn(CELL, 'text-right')}>Cost</th>
                     <th className={cn(CELL, 'text-right')}>Failed</th>
+                    {hasOutcomes ? (
+                      <th className={cn(CELL, 'text-right')}>Green first time</th>
+                    ) : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -137,13 +145,18 @@ export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
                       >
                         {model.failedTurns}
                       </td>
+                      {hasOutcomes ? (
+                        <td className={cn(NUMBER_CELL, 'text-foreground')}>
+                          {firstGreenTextOf({ outcomes: roleOutcomes, model })}
+                        </td>
+                      ) : null}
                     </tr>
                   ))}
                 </tbody>
               </table>
               {entry.knownTurns > 0 ? (
                 <p className="px-2 text-meta text-muted-foreground">
-                  Models you picked:{entry.pinnedTurns} turns. Lead&apos;s pick:{' '}
+                  Models you picked: {entry.pinnedTurns} turns. Lead&apos;s pick:{' '}
                   {entry.leadPickTurns} turns. Fallback: {entry.fallbackTurns} turns. Best
                   candidate: {entry.bestTurns} turns. Known for {entry.knownTurns} of {entry.turns}{' '}
                   turns.

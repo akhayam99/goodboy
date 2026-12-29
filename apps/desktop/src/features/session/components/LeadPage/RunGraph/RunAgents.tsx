@@ -18,7 +18,10 @@ export const RunAgents = ({ groupKey, agents, page }: Props) => {
   const isOpen =
     page.folds.chosenOf({ key: foldKey }) ?? hasAgentRow({ agents: folded, rowKey: page.storyKey });
   const listId = `agents-${foldKey}`;
-  const foldedCount = folded.reduce((total, { helpers }) => total + 1 + helpers.length, 0);
+  const foldedRows = folded.flatMap(({ row, helpers }) => [
+    row,
+    ...helpers.map((helper) => helper.row),
+  ]);
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <ul className="flex min-w-0 flex-col">
@@ -30,11 +33,12 @@ export const RunAgents = ({ groupKey, agents, page }: Props) => {
         <>
           <div className="flex">
             <RunFoldButton
+              rows={foldedRows}
               isOpen={isOpen}
               controls={listId}
               onToggle={() => page.folds.setFold({ key: foldKey, isOpen: !isOpen })}
             >
-              <span className="tabular-nums">{`${foldedCount} done`}</span>
+              <span className="tabular-nums">{`${foldedRows.length} done`}</span>
             </RunFoldButton>
           </div>
           {isOpen ? (

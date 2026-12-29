@@ -32,6 +32,14 @@ describe('permissionRowOf', () => {
     });
   });
 
+  it('is a plain no only when every answer of the batch is a no', () => {
+    const no = ask({ decision: 'deny' });
+
+    expect(permissionRowOf({ held: [no], isNo: true }).isPermissionNo).toBe(true);
+    expect(permissionRowOf({ held: [no, ask({})], isNo: true }).isPermissionNo).toBeUndefined();
+    expect(permissionRowOf({ held: [no] }).isPermissionNo).toBeUndefined();
+  });
+
   it('keeps the held reasons when the batch ends in an allow', () => {
     const held = [ask({ decision: 'deny', reason: 'not that file' })];
 

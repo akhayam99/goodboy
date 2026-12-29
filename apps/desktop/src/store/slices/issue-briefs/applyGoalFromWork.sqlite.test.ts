@@ -22,6 +22,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../storyHarness';
+import { readOwnGoal } from '../../runtime/outsideText/readOwnGoal';
 import { applyGoalFromWork } from './applyGoalFromWork';
 
 let store: StoryStore;
@@ -71,6 +72,33 @@ describe('title and goal writes with real SQLite', () => {
     expect(store.getState().sessions.find((candidate) => candidate.id === other.id)?.goal).toBe(
       other.goal,
     );
+  });
+  it('takes the goal out of my words, and Undo gives them back', async () => {
+    const own = () => readOwnGoal({ db: storySqlite(), sessionId: session.id });
+    expect(await own()).toBe(originalGoal);
+
+    await applyGoalFromWork(next);
+    expect(await own()).toBe('');
+
+    await store.getState().undoLastOperation({});
+    expect(await own()).toBe(originalGoal);
+  });
+  it('reads my words again when I edit the goal, and keeps the old ones when that fails', async () => {
+    const own = () => readOwnGoal({ db: storySqlite(), sessionId: session.id });
+    await applyGoalFromWork(next);
+    const edited = `${next.goal}\nThen open a draft PR.`;
+
+    await store.getState().upsertSessionSlot(session.id, 'goal', edited);
+    expect(await own()).toBe('Then open a draft PR.');
+
+    injectDbFault({ match: /INSERT INTO context_slot_history/ });
+    await expect(
+      store.getState().upsertSessionSlot(session.id, 'goal', next.goal),
+    ).rejects.toThrow();
+    expect(await own()).toBe('Then open a draft PR.');
+
+    await store.getState().upsertSessionSlot(session.id, 'goal', next.goal);
+    expect(await own()).toBe('');
   });
   it('keeps later edits when Undo would overwrite them', async () => {
     await applyGoalFromWork(next);

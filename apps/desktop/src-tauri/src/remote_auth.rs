@@ -59,7 +59,31 @@ pub(crate) fn run_git_authenticated_cancellable(
     timeout: Option<Duration>,
     cancel_id: Option<&str>,
 ) -> Result<GhRunResult, GitError> {
-    let mut git = Git::new().login_env().cancel_id(cancel_id);
+    run_authenticated(
+        Git::new().login_env().cancel_id(cancel_id),
+        args,
+        cwd,
+        token,
+        timeout,
+    )
+}
+
+pub(crate) fn fetch_in_english(
+    args: &[&str],
+    cwd: &str,
+    token: Option<&str>,
+    timeout: Option<Duration>,
+) -> Result<GhRunResult, GitError> {
+    run_authenticated(Git::new().login_env().english(), args, cwd, token, timeout)
+}
+
+fn run_authenticated(
+    mut git: Git,
+    args: &[&str],
+    cwd: &str,
+    token: Option<&str>,
+    timeout: Option<Duration>,
+) -> Result<GhRunResult, GitError> {
     if let Some(limit) = timeout {
         git = git.timeout(limit);
     }

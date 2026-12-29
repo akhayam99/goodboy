@@ -1,3 +1,4 @@
+import { loadOutsideGoal } from '../../runtime/outsideText/loadOutsideGoal';
 import { prepareNewWorktree } from './prepareNewWorktree';
 import { runMountSetup } from './prepareNewWorktree/runMountSetup';
 import {
@@ -134,6 +135,7 @@ export const createProjectMount = async ({
           ...(taskIdentifiers === undefined ? {} : { taskIdentifiers }),
         });
       }
+      await loadOutsideGoal({ get, sessionId });
       const plan = mountPlan({
         state: get(),
         sessionId,

@@ -749,6 +749,7 @@ describe('report actions', () => {
     expect(createSession).toHaveBeenCalledWith({
       workspaceId,
       goal: 'Write the release note for notify-relay',
+      outsideTexts: [{ source: 'a meeting', text: ' Write the release note for notify-relay ' }],
       autoRun: false,
     });
   });

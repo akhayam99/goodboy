@@ -158,3 +158,98 @@ describe('allowWithRule', () => {
     expect(followUps).toEqual([]);
   });
 });
+
+type AskParams = {
+  readonly toolUseId: string;
+  readonly toolName: string;
+  readonly input: unknown;
+};
+
+const asked = ({ toolUseId, toolName, input }: AskParams) => ({
+  kind: 'permission_request' as const,
+  runId: RUN_ID,
+  toolUseId,
+  toolName,
+  input,
+  at: STORY_NOW,
+});
+
+const pictures = Array.from({ length: 8 }, (_, index) =>
+  asked({
+    toolUseId: `tu-${index + 1}`,
+    toolName: 'Read',
+    input: { file_path: `/work/pictures/step-${index + 1}.png` },
+  }),
+);
+
+const decidedIds = (): ReadonlyArray<string> =>
+  (useAppStore.getState().transcripts[AGENT_ID] ?? []).flatMap((event) =>
+    event.kind === 'permission_decision' && event.decision === 'allow' ? [event.toolUseId] : [],
+  );
+
+describe('a rule answers what else it covers', () => {
+  it('closes the seven other reads of one folder and continues the agent once', async () => {
+    useAppStore.setState({ transcripts: { [AGENT_ID]: pictures } });
+
+    await useAppStore.getState().allowWithRule({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      toolUseId: 'tu-2',
+      toolName: 'Read',
+      runId: RUN_ID,
+      scope: 'workspace',
+      pattern: { tool: 'Read', argsMatcher: '//work/pictures/**' },
+    });
+
+    expect(new Set(decidedIds())).toEqual(new Set(pictures.map((ask) => ask.toolUseId)));
+    expect(followUps).toHaveLength(1);
+  });
+
+  it('leaves a key and a secret file of the same folder to the person', async () => {
+    const paths = ['a.ts', 'b.ts', '.env', '.env.local', 'server.pem', 'id_ed25519'];
+    const reads = paths.map((name) =>
+      asked({
+        toolUseId: name,
+        toolName: 'Read',
+        input: { file_path: `/work/payments-api/${name}` },
+      }),
+    );
+    useAppStore.setState({ transcripts: { [AGENT_ID]: reads } });
+
+    await useAppStore.getState().allowWithRule({
+      sessionId: SESSION_ID,
+      agentId: AGENT_ID,
+      toolUseId: 'a.ts',
+      toolName: 'Read',
+      runId: RUN_ID,
+      scope: 'session',
+      pattern: { tool: 'Read', argsMatcher: '//work/payments-api/**' },
+    });
+
+    expect(new Set(decidedIds())).toEqual(new Set(['a.ts', 'b.ts']));
+    expect(followUps).toEqual([]);
+  });
+
+  it('leaves another folder, another command and a chained command to the person', async () => {
+    useAppStore.setState({
+      transcripts: {
+        [AGENT_ID]: [
+          asked({ toolUseId: 'tu-1', toolName: 'Bash', input: { command: 'pnpm test a' } }),
+          asked({ toolUseId: 'tu-2', toolName: 'Bash', input: { command: 'pnpm test b' } }),
+          asked({ toolUseId: 'tu-3', toolName: 'Bash', input: { command: 'pnpm publish' } }),
+          asked({
+            toolUseId: 'tu-4',
+            toolName: 'Bash',
+            input: { command: 'pnpm test c\ngit push origin ak/retry' },
+          }),
+          asked({ toolUseId: 'tu-5', toolName: 'Bash', input: TURN_EVENT_CUT_MARK }),
+        ],
+      },
+    });
+
+    await allow();
+
+    expect(new Set(decidedIds())).toEqual(new Set(['tu-1', 'tu-2']));
+    expect(followUps).toEqual([]);
+  });
+});

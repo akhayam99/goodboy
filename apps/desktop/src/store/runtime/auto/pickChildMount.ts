@@ -8,6 +8,7 @@ import {
   type PickableMount,
 } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
+import { pickBranchMount } from './mount/pickBranchMount';
 import type { AutoPorts } from './ports';
 
 const ASK_FIRST =
@@ -43,9 +44,11 @@ type Params = {
   readonly sessionId: SessionId;
   readonly role: AutoDelegationRole;
   readonly requested: string | null;
+  readonly branch?: string;
   readonly mounts: ReadonlyArray<PickableMount>;
   readonly primaryMountId: string | null;
   readonly task: string;
+  readonly reason?: string;
 };
 
 export const pickChildMount = async ({
@@ -55,10 +58,15 @@ export const pickChildMount = async ({
   sessionId,
   role,
   requested,
+  branch,
   mounts,
   primaryMountId,
   task,
+  reason = '',
 }: Params): Promise<ChildMountPick> => {
+  if (branch !== undefined) {
+    return pickBranchMount({ ports, addProject, sessionId, role, requested, branch, reason });
+  }
   const first = pickAutoMount({ role, requested, mounts, primaryMountId });
   const gone = canRestore && first.kind === 'refused' ? goneMountOf({ requested, mounts }) : null;
   if (gone !== null) {

@@ -131,6 +131,7 @@ export const deliverQueuedTurn = async ({
       content: turn.content,
       origin: 'operator',
       deliveryId,
+      ...(turn.ownText !== undefined && { ownText: turn.ownText }),
       ...(turn.attachments.length > 0 && {
         attachments: turn.attachments.map(storedToAttachmentInput),
       }),

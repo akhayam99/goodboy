@@ -12,6 +12,7 @@ import {
 } from '@goodboy/core/auto';
 import {
   getAutoAttempt,
+  getAutoDelegation,
   getAutoTree,
   listAutoAttemptsOfDelegation,
   listOpenAutoDelegations,
@@ -46,10 +47,12 @@ import { readLaunchPermissions } from './level/readLaunchPermissions';
 import type { ChildMountTarget, ChildStartOutcome, ChildTurnEnded } from './ports';
 import { routedModelOf } from '../../slices/turn/childTurn/routedModelOf';
 import { dropOrphanHelpers } from './slots/dropOrphanHelpers';
-import { queuedStartableOf } from './slots/queuedStartableOf';
-import { readFreeSlots } from './slots/readFreeSlots';
-import { readLiveDelegationIds } from './slots/readLiveDelegationIds';
+import { launchingIds } from './slots/launchingIds';
+import { pausedWorkNoteOf } from './slots/pausedWorkNoteOf';
+import { readNextToStart } from './slots/readNextToStart';
 import { startQueuedAttempt } from './slots/startQueuedAttempt';
+import { composeWithMessages } from './talk/composeWithMessages';
+import { queuedMessagesOf } from './talk/queuedMessagesOf';
 import { permissionGrantsOf } from './talk/permissionGrantsOf';
 import { readSnapshot } from './readSnapshot';
 import { recheckQueuedRouting } from './childRouting/recheckQueuedRouting';
@@ -66,22 +69,7 @@ export type LaunchChildrenOutcome = Readonly<{
   done: Promise<void>;
 }>;
 
-const launching = new Set<string>();
-
 const LAUNCH_PHASES: ReadonlyArray<AutoTree['phase']> = ['delegating', 'waiting', 'merging'];
-
-type QueuedParams = {
-  readonly open: ReadonlyArray<AutoDelegation>;
-  readonly free: number;
-  readonly liveIds: ReadonlySet<string>;
-};
-
-const queuedToStartOf = ({ open, free, liveIds }: QueuedParams): ReadonlyArray<AutoDelegation> => {
-  const claiming = open.filter(
-    (delegation) => delegation.state === 'accepted' && launching.has(delegation.id),
-  ).length;
-  return queuedStartableOf({ open, liveIds, launching }).slice(0, Math.max(0, free - claiming));
-};
 
 type LaunchTarget = ChildMountTarget & Readonly<{ branch: string | null }>;
 
@@ -208,7 +196,13 @@ const kickoffTextOf = ({ delegation, attempt }: TextParams): string => {
   const guard = storedLaunchGuardOf({ writeSet: attempt.writeSet });
   const guardBrief =
     guard === null ? null : launchGuardBriefOf({ guard, childAgentId: delegation.childAgentId });
-  const stored = typeof kickoff === 'string' ? kickoff : '';
+  const setupFact = delegation.request['setupFact'];
+  const stored = composeWithMessages({
+    text: [kickoff, setupFact, delegation.request['folderNote']]
+      .filter((part) => typeof part === 'string')
+      .join('\n\n'),
+    messages: queuedMessagesOf({ delegation }),
+  });
   const brief = guardBrief === null ? stored : `${stored}\n\n${guardBrief}`;
   if (failover !== null) {
     const answered = resume ?? nudge?.answered ?? null;
@@ -275,6 +269,28 @@ const briefVersionField = ({
   return typeof stored === 'number' ? { briefVersion: stored } : {};
 };
 
+type SetupFactParams = {
+  readonly delegation: AutoDelegation;
+  readonly setupFact: string | null;
+};
+
+const withSetupFact = ({ delegation, setupFact }: SetupFactParams): AutoDelegation => {
+  const kickoff = delegation.request['kickoff'];
+  return setupFact === null || (typeof kickoff === 'string' && kickoff.includes(setupFact))
+    ? delegation
+    : { ...delegation, request: { ...delegation.request, setupFact } };
+};
+
+type FolderNoteParams = {
+  readonly delegation: AutoDelegation;
+  readonly folderNote: string | null;
+};
+
+const withFolderNote = ({ delegation, folderNote }: FolderNoteParams): AutoDelegation =>
+  folderNote === null
+    ? delegation
+    : { ...delegation, request: { ...delegation.request, folderNote } };
+
 type LaunchOneParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -312,6 +328,11 @@ const startTurn = async ({
     return { kind: 'refused', reason: 'kickoff_failed', message: 'The work was stopped.' };
   }
   const grants = permissionGrantsOf({ delegation });
+  const latest = await getAutoDelegation({ db: ctx.db, delegationId: delegation.id });
+  const briefed = {
+    ...delegation,
+    request: { ...delegation.request, ...(latest !== null && messagesFieldOf({ latest })) },
+  };
   try {
     return await ctx.ports.startChildTurn({
       treeId: tree.id,
@@ -323,7 +344,7 @@ const startTurn = async ({
       role,
       ...routedModelOf({ delegation }),
       ...(grants.length > 0 && { permissionOnceAllows: grants }),
-      text: kickoffTextOf({ delegation, attempt }),
+      text: kickoffTextOf({ delegation: briefed, attempt }),
       images: await imagesOf({ ctx, tree, delegation, attempt }),
       mountTarget: {
         mountId: target.mountId,
@@ -345,6 +366,15 @@ const startTurn = async ({
   } catch (error) {
     return { kind: 'refused', reason: 'kickoff_failed', message: formatError(error) };
   }
+};
+
+type MessagesFieldParams = {
+  readonly latest: AutoDelegation;
+};
+
+const messagesFieldOf = ({ latest }: MessagesFieldParams) => {
+  const messages = latest.request['messages'];
+  return messages === undefined ? {} : { messages };
 };
 
 type ReasonParams = {
@@ -383,10 +413,19 @@ const launchOne = async ({
   if (target === null) {
     return;
   }
+  const setupFact = await ctx.ports.waitForMount({ mountId: target.mountId });
   const rechecked = (await isFirstQueuedStart({ ctx, delegation: queued }))
     ? await recheckQueuedRouting({ ctx, tree, delegation: queued, role })
     : { kind: 'ready' as const, delegation: queued };
-  const delegation = rechecked.kind === 'ready' ? rechecked.delegation : queued;
+  const routed = rechecked.kind === 'ready' ? rechecked.delegation : queued;
+  const folderNote = pausedWorkNoteOf({
+    delegation: routed,
+    open: await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id }),
+  });
+  const delegation = withFolderNote({
+    delegation: withSetupFact({ delegation: routed, setupFact }),
+    folderNote,
+  });
   const attempt = await attemptToLaunch({ ctx, tree, delegation, role, target });
   if (attempt === null) {
     return;
@@ -502,11 +541,10 @@ export const launchChildren = async ({
     open: await listOpenAutoDelegations({ db: ctx.db, treeId }),
     nowMs: ctx.now(),
   });
+  const next = await readNextToStart({ db: ctx.db, treeId, open });
   const starting: AutoDelegation[] = [];
-  for (const delegation of open) {
+  for (const delegation of next.starting) {
     if (
-      delegation.state === 'starting' &&
-      !launching.has(delegation.id) &&
       !(await isFailoverWaiting({
         ctx,
         tree,
@@ -517,22 +555,15 @@ export const launchChildren = async ({
       starting.push(delegation);
     }
   }
-  const launchable = [
-    ...starting,
-    ...queuedToStartOf({
-      open,
-      free: await readFreeSlots({ db: ctx.db, treeId }),
-      liveIds: await readLiveDelegationIds({ db: ctx.db, treeId }),
-    }),
-  ];
+  const launchable = [...starting, ...next.queued];
   for (const delegation of launchable) {
-    launching.add(delegation.id);
+    launchingIds.add(delegation.id);
   }
   const launchGuarded = async (delegation: AutoDelegation): Promise<void> => {
     try {
       await launchOne({ ctx, tree, delegation, onChildEnded });
     } finally {
-      launching.delete(delegation.id);
+      launchingIds.delete(delegation.id);
     }
   };
   return {

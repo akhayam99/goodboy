@@ -1,11 +1,6 @@
-import type { MountId, ProjectId, ResolveThread, SessionId } from '@goodboy/types';
-import {
-  mountRequestOf,
-  sessionMountViews,
-  type MountRequestView,
-  type MountRowState,
-} from '../../project-mounts/mountRowModel';
-import { storedRequestOf } from '../../project-mounts/workRecord/storedRequestOf';
+import type { ProjectId, ResolveThread, SessionId } from '@goodboy/types';
+import { sessionMountViews, type MountRowState } from '../../project-mounts/mountRowModel';
+import { branchRequestOf } from '../../project-mounts/workRecord/branchRequestOf';
 
 export type LiveThreadsState = Pick<
   MountRowState,
@@ -18,20 +13,6 @@ type Params<Thread extends LiveThread> = {
   readonly state: LiveThreadsState;
   readonly sessionId: SessionId;
   readonly threads: ReadonlyArray<Thread>;
-};
-
-type RequestParams = {
-  readonly state: LiveThreadsState;
-  readonly mountId: MountId;
-};
-
-const requestIn = ({ state, mountId }: RequestParams): MountRequestView | null => {
-  const request = mountRequestOf({ state, mountId });
-  if (request !== null) {
-    return request;
-  }
-  const storedLink = state.mountPrLinks?.[mountId];
-  return storedLink === undefined ? null : storedRequestOf({ link: storedLink });
 };
 
 type Holder = {
@@ -51,7 +32,7 @@ export const liveThreadsOf = <Thread extends LiveThread>({
   const holders = sessionMountViews({ state, sessionId })
     .filter((view) => view.branch !== '')
     .flatMap((view): ReadonlyArray<Holder> => {
-      const request = requestIn({ state, mountId: view.id });
+      const request = branchRequestOf({ state, view });
       if (request === null) {
         return [];
       }

@@ -68,13 +68,13 @@ export const describeMounts = ({ mounts }: DescribeParams): string =>
         .map((mount) => `${mount.id} (${mount.mountName ?? 'unnamed'}, branch ${mount.branch})`)
         .join('; ')}.`;
 
-type RefuseParams = {
+export type MountRefusalParams = {
   readonly code: MountPickRefusalCode;
   readonly message: string;
   readonly mounts: ReadonlyArray<PickableMount>;
 };
 
-const refuse = ({ code, message, mounts }: RefuseParams): MountPickOutcome => {
+export const mountRefusalOf = ({ code, message, mounts }: MountRefusalParams): MountPickOutcome => {
   const allowed = mounts.filter((mount) => isUsableMount({ mount }));
   return {
     kind: 'refused',
@@ -108,7 +108,7 @@ export const pickAutoMount = ({
     const matches = namedMatches({ requested, mounts });
     const first = matches[0];
     if (first === undefined) {
-      return refuse({
+      return mountRefusalOf({
         code: 'mount_missing',
         message: `There is no mount ${requested} in this conversation.`,
         mounts,
@@ -124,15 +124,24 @@ export const pickAutoMount = ({
         note: `more than one mount is called ${requested}; the one with a folder on disk, ${onlyUsable.id}, was used`,
       };
     }
+    const primaryMatch = usableMatches.find((mount) => mount.id === primaryMountId);
+    if (matches.length > 1 && primaryMatch !== undefined && !isAutoWriterRole({ role })) {
+      return {
+        kind: 'picked',
+        mount: primaryMatch,
+        source: 'primary',
+        note: `more than one mount is called ${requested}; the main one, ${primaryMatch.id} on branch ${primaryMatch.branch}, was read`,
+      };
+    }
     if (matches.length > 1) {
-      return refuse({
+      return mountRefusalOf({
         code: 'mount_ambiguous',
         message: `More than one mount is called ${requested}. Name one by its id.`,
         mounts: matches,
       });
     }
     if (!isUsableMount({ mount: first })) {
-      return refuse({
+      return mountRefusalOf({
         code: 'mount_missing',
         message: `The mount ${requested} has no folder on disk right now.`,
         mounts,
@@ -147,13 +156,13 @@ export const pickAutoMount = ({
       return { kind: 'picked', mount: only, source: 'only' };
     }
     if (usable.length > 1) {
-      return refuse({
+      return mountRefusalOf({
         code: 'mount_ambiguous',
         message: `A ${role} works in a mount and more than one mount fits, so name the one it works in. If the request does not say which, ask the user.`,
         mounts,
       });
     }
-    return refuse({
+    return mountRefusalOf({
       code: 'mount_missing',
       message: `A ${role} works in a mount and no folder is attached yet. The project the task names is attached, or the user picks the folder.`,
       mounts,
@@ -175,7 +184,7 @@ export const pickAutoMount = ({
     };
   }
   if (primary === undefined || !isUsableMount({ mount: primary })) {
-    return refuse({
+    return mountRefusalOf({
       code: 'mount_missing',
       message:
         'No folder is attached yet for this read. Name a mount, or send a mount block to attach a project.',

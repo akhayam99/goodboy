@@ -11,30 +11,33 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { insertWorkspace } from '@goodboy/db';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { insertProject, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
-  type AgentId,
   type MailAccount,
   type MailAccountId,
   type MailMessage,
-  type SessionId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { nextWorkspaceId } from '@goodboy/types/testing';
+import { nextProjectId, nextWorkspaceId } from '@goodboy/types/testing';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { AppStore } from '../../../../store/store';
 import {
   STORE_IMPORT_TIMEOUT_MS,
+  buildStoryProject,
   buildStoryWorkspace,
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { registerChatBackend } from '../../../workspace-chat/activeChatBackend';
+import type { ChatBackend } from '../../../workspace-chat/chatBackend';
+import { tauriChatBackend } from '../../../workspace-chat/tauriChatBackend';
 import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
 import { MailBridge } from '../MailBridge';
 import { MailPage } from './index';
@@ -80,7 +83,10 @@ const REPLY = nora({ subject: 'Dates for the rollout', text: DATES });
 
 const prompts: Array<string> = [];
 const drafts: Array<unknown> = [];
-let answer = '{"question": "Does the refund round once?", "project": null}';
+const ANSWER = '{"answer": "Nora asks about Friday.", "isReplyAsked": false}';
+let answer = ANSWER;
+let isHeld = false;
+let stopRun: () => void = () => undefined;
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
 
@@ -101,12 +107,19 @@ const show = async ({ items }: OpenParams) => {
       isBusy: false,
       waitMs: 0,
     },
+    chat_attachments_remove: undefined,
     mail_sender_logo: { domain: 'x', logo: null },
     mail_put_draft: (args: unknown) => {
       drafts.push(args);
     },
-    summarize_session: (params: { readonly args: { readonly userMessage: string } }) => {
+    summarize_cancel: () => stopRun(),
+    summarize_session: async (params: { readonly args: { readonly userMessage: string } }) => {
       prompts.push(params.args.userMessage);
+      if (isHeld) {
+        await new Promise((_resolve, reject) => {
+          stopRun = () => reject(new Error('stopped'));
+        });
+      }
       return {
         stdout: JSON.stringify({ type: 'result', subtype: 'success', result: answer }),
         stderr: '',
@@ -130,6 +143,15 @@ const show = async ({ items }: OpenParams) => {
 
 const open = () => fireEvent.click(screen.getByRole('button', { name: /^Open Nora Vale/ }));
 const dock = () => within(screen.getByRole('region', { name: 'Next step' }));
+const box = () => dock().getByRole<HTMLInputElement>('textbox', { name: 'Ask about this mail' });
+
+const askFor = (question: string) => {
+  fireEvent.change(box(), { target: { value: question } });
+  fireEvent.keyDown(box(), { key: 'Enter' });
+};
+
+const answersShown = (count: number) =>
+  waitFor(() => expect(screen.getAllByText('Nora asks about Friday.')).toHaveLength(count), WAIT);
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -158,7 +180,8 @@ beforeEach(async () => {
   });
   prompts.length = 0;
   drafts.length = 0;
-  answer = '{"question": "Does the refund round once?", "project": null}';
+  answer = ANSWER;
+  isHeld = false;
 });
 
 afterEach(() => {
@@ -176,50 +199,164 @@ describe('the next step of a mail', () => {
     expect(prompts).toEqual([]);
   });
 
-  it('asks for a question once when the row button is pressed', async () => {
+  it('answers a question in the panel and starts no session', async () => {
+    const createSession = vi.fn<AppStore['createSession']>();
     await show({ items: [ASK] });
+    useAppStore.setState({ createSession });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Check first' }));
+    askFor('What do they want?');
 
-    await waitFor(
-      () =>
-        expect(dock().getByRole<HTMLInputElement>('textbox').value).toBe(
-          'Does the refund round once?',
-        ),
-      WAIT,
-    );
+    await screen.findByText('Nora asks about Friday.', undefined, WAIT);
+    dock().getByText('What do they want?');
+    dock().getByText('1 question');
+    expect(box().value).toBe('');
+    expect(prompts).toHaveLength(1);
+    expect(createSession).not.toHaveBeenCalled();
+    expect(useAppStore.getState().sessions).toEqual([]);
+  });
+
+  it('stops an answer and gives the question back to the box', async () => {
+    isHeld = true;
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    askFor('What do they want?');
+
+    fireEvent.click(await dock().findByRole('button', { name: 'Stop' }, WAIT));
+
+    await waitFor(() => expect(box().value).toBe('What do they want?'), WAIT);
+    dock().getByRole('button', { name: 'Ask' });
+    expect(dock().queryByText('1 question')).toBeNull();
     expect(prompts).toHaveLength(1);
   });
 
-  it('gives the finding of the check to the reply', async () => {
-    answer = '{"reply": "It lands today."}';
+  it('folds the chat to one line when the mail is opened again, and clears it', async () => {
     await show({ items: [ASK] });
-    const hash = useAppStore.getState().mailChecks;
-    expect(hash).toEqual({});
-    const start = vi.fn<AppStore['startMailCheck']>(async ({ rowHash }) => {
-      useAppStore.setState({
-        mailChecks: {
-          [rowHash]: {
-            status: 'done',
-            finding: 'The fix is merged.',
-            sessionId: brandId<SessionId>({ value: 'check-session' }),
-            agentId: brandId<AgentId>({ value: 'check-agent' }),
-          },
-        },
-      });
-      return { isOk: true, sessionId: brandId<SessionId>({ value: 'check-session' }) };
-    });
-    useAppStore.setState({ startMailCheck: start });
     open();
     await screen.findByRole('region', { name: 'Next step' }, WAIT);
-    fireEvent.change(dock().getByRole('textbox'), { target: { value: 'Is the fix merged?' } });
-    fireEvent.click(dock().getByRole('button', { name: 'Check' }));
-    await screen.findByText('The fix is merged.', undefined, WAIT);
+    askFor('What do they want?');
+    await screen.findByText('Nora asks about Friday.', undefined, WAIT);
+    askFor('By when?');
+    await answersShown(2);
 
-    fireEvent.click(dock().getByRole('button', { name: 'Draft a reply' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mail' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT));
+    const line = { name: '2 questions, last: By when?' };
+    const folded = await screen.findByRole('button', line, WAIT);
+    expect(screen.queryByText('Nora asks about Friday.')).toBeNull();
+    fireEvent.click(folded);
+    await answersShown(2);
+    fireEvent.click(dock().getByRole('button', { name: 'Clear' }));
 
-    await screen.findByText('Draft by Claude, from this mail and the check', undefined, WAIT);
-    expect(prompts.at(-1)).toContain('Checked in the code: The fix is merged.');
+    expect(dock().queryByText('By when?')).toBeNull();
+    expect(useAppStore.getState().mailChats).toEqual({});
+  });
+
+  it('writes the draft when the person asks for one, from what they said', async () => {
+    await show({ items: [REPLY] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    answer = '{"answer": "A polite no.", "isReplyAsked": true, "reply": "Sorry, we cannot."}';
+
+    askFor('Say no politely');
+
+    await screen.findByDisplayValue('Sorry, we cannot.', undefined, WAIT);
+    screen.getByText('Draft by Claude, from this mail and what you asked');
+    expect(prompts.at(-1)).toContain('The person asked: "Say no politely"');
+    expect(drafts).toEqual([]);
+  });
+
+  it('opens the mail and writes the draft asked with the voice, and saves nothing', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "12 January works for us."}';
+    await useAppStore.getState().loadMailLook({ workspaceId, rowHash: null });
+    const rowHash = useAppStore.getState().mailLooks[workspaceId]?.rows[0]?.row.hash ?? '';
+
+    act(() => useAppStore.getState().askMailDraft({ workspaceId, rowHash, goal: 'The 12th' }));
+
+    await screen.findByDisplayValue('12 January works for us.', undefined, WAIT);
+    screen.getByText('Draft by Claude, from this mail and what you asked');
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain('The person asked: "The 12th"');
+    expect(useAppStore.getState().mailAsks).toEqual({});
+    expect(useAppStore.getState().mailOnScreen[workspaceId]).toBe(rowHash);
+    expect(drafts).toEqual([]);
+  });
+
+  it('keeps a draft the person edited when another one is asked', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "The 12th works."}';
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a reply' }));
+    const draft = await screen.findByDisplayValue('The 12th works.', undefined, WAIT);
+    fireEvent.change(draft, { target: { value: 'My own words' } });
+    const rowHash = useAppStore.getState().mailOnScreen[workspaceId] ?? '';
+
+    act(() => useAppStore.getState().askMailDraft({ workspaceId, rowHash, goal: 'The 19th' }));
+
+    await screen.findByText(/^Your edits are kept/, undefined, WAIT);
+    screen.getByDisplayValue('My own words');
+    expect(prompts).toHaveLength(1);
+    expect(useAppStore.getState().mailAsks).toEqual({});
+  });
+
+  it('keeps the words typed while a draft is being saved', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "The 12th works."}';
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a reply' }));
+    const draft = await screen.findByDisplayValue('The 12th works.', undefined, WAIT);
+
+    fireEvent.click(dock().getByRole('button', { name: 'Put it in drafts' }));
+    fireEvent.change(draft, { target: { value: 'The 12th works for all.' } });
+
+    await waitFor(() => expect(drafts).toHaveLength(1), WAIT);
+    await waitFor(
+      () =>
+        expect(
+          dock().getByRole('button', { name: 'Put it in drafts' }).getAttribute('aria-busy'),
+        ).not.toBe('true'),
+      WAIT,
+    );
+    screen.getByDisplayValue('The 12th works for all.');
+  });
+
+  it('keeps the words typed when a failed question is tried again', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    answer = 'not an answer';
+    askFor('What do they want?');
+    const retry = await screen.findByRole('button', { name: 'Retry' }, WAIT);
+    fireEvent.change(box(), { target: { value: 'By when?' } });
+    answer = ANSWER;
+
+    fireEvent.click(retry);
+
+    await answersShown(1);
+    expect(box().value).toBe('By when?');
+  });
+
+  it('offers a question, and no reply, on a mail nobody waits an answer for', async () => {
+    await show({ items: [nora({ subject: 'Thanks', text: 'All done, thanks for the help!' })] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+
+    expect(box().value).toBe('');
+    expect(dock().queryByRole('button', { name: 'Draft a reply' })).toBeNull();
+    askFor('What do they want?');
+    await screen.findByText('Nora asks about Friday.', undefined, WAIT);
+    dock().getByRole('button', { name: 'Draft a reply' });
+  });
+
+  it('names who can read a mail when nobody is connected', async () => {
+    await show({ items: [ASK] });
+    useAppStore.setState({ providers: [] });
+    open();
+
+    const line = 'Connect Claude, Copilot or OpenCode to ask about a mail';
+    await screen.findByText(line, undefined, WAIT);
+    expect(dock().queryByRole('textbox')).toBeNull();
   });
 
   it('names the address a draft goes to and saves it there', async () => {
@@ -234,6 +371,49 @@ describe('the next step of a mail', () => {
     await screen.findByText('In your drafts, to nora.team@northwind.example', undefined, WAIT);
     expect(JSON.stringify(drafts)).toContain('nora.team@northwind.example');
     expect(drafts).toMatchObject([{ request: { inReplyTo: reply.id, inReplyToUid: reply.uid } }]);
+  });
+
+  it('checks in the code only on a press, and shows what the agent gets first', async () => {
+    const runTurn = vi.fn<ChatBackend['runTurn']>(async ({ onText }) => {
+      onText('Answer: Yes, it rounds twice.');
+      return { status: 'done' };
+    });
+    registerChatBackend({ backend: { ...tauriChatBackend, runTurn } });
+    const project = buildStoryProject({ id: nextProjectId(), workspaceId, name: 'ledger-core' });
+    await insertProject({ db: storySqlite(), project });
+    useAppStore.setState({ projects: [project] });
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    answer = '{"answer": "They say so.", "isReplyAsked": false, "check": "A refund is off."}';
+
+    askFor('Is the bug real?');
+
+    await screen.findByText('A refund is off.', undefined, WAIT);
+    dock().getByText('The agent gets your question and this, and only reads');
+    expect(runTurn).not.toHaveBeenCalled();
+    fireEvent.click(dock().getByRole('button', { name: 'Check in your code' }));
+
+    await screen.findByText('Yes, it rounds twice.', undefined, WAIT);
+    dock().getByText('Claude, from your code');
+    expect(dock().queryByRole('button', { name: 'Check in your code' })).toBeNull();
+    expect(useAppStore.getState().sessions).toEqual([]);
+    registerChatBackend({ backend: tauriChatBackend });
+  });
+
+  it('attaches the mail to a new session, and lets the person leave it out', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+
+    fireEvent.click(dock().getByRole('button', { name: 'Start a session' }));
+
+    const attach = dock().getByRole<HTMLInputElement>('checkbox', {
+      name: 'Add the text of the mail',
+    });
+    expect(attach.checked).toBe(true);
+    fireEvent.click(attach);
+    expect(attach.checked).toBe(false);
   });
 
   it('starts a session only from the line the person wrote', async () => {

@@ -20,6 +20,10 @@ import type { RunRouteResult } from './runRouteOf';
 import { runRoutesKey, writeRunRoute } from './runRoutesSetting';
 import { soleTurnMountIdOf } from './soleTurnMountIdOf';
 import { parseAutoLevelSetting } from '../../../store/runtime/auto/level/parseAutoLevelSetting';
+import { framedTextOf } from '../../../store/runtime/outsideText/framedTextOf';
+import { OUTSIDE_LEAD } from '../../../store/runtime/outsideText/OUTSIDE_LEAD';
+import { rememberOutsideText } from '../../../store/runtime/outsideText/rememberOutsideText';
+import type { OutsideText } from '../../../store/runtime/outsideText/types';
 import { restoreStartLevel } from './restoreStartLevel';
 
 const COMMENT_RUN = 'comment_run' satisfies AgentSourceKind;
@@ -36,6 +40,8 @@ type Params = {
   readonly sourceThreadIds?: ReadonlyArray<string>;
   readonly sourceMountId?: MountId | null;
   readonly mountId?: MountId | null;
+  readonly outsideTexts?: ReadonlyArray<OutsideText>;
+  readonly ownAsk?: string;
 };
 
 export type RoutedRun = Readonly<{ kind: 'lead'; agentId: AgentId }>;
@@ -52,6 +58,8 @@ export const startRoutedRun = async ({
   sourceThreadIds = [],
   sourceMountId = null,
   mountId = null,
+  outsideTexts = [],
+  ownAsk,
 }: Params): Promise<RoutedRun> => {
   const state = useAppStore.getState();
   const session = sessionById(state.sessions, sessionId);
@@ -73,7 +81,13 @@ export const startRoutedRun = async ({
   }
   const { ask, preset } = result;
   const route = { ...result.route, ask };
-  const work = findings === '' ? ask : `${ask}\n\n${findings}`;
+  const outside = await rememberOutsideText({
+    get: useAppStore.getState,
+    sessionId,
+    texts: outsideTexts,
+  });
+  const said = framedTextOf({ text: ask, texts: outside?.texts ?? [], bareLead: OUTSIDE_LEAD });
+  const work = findings === '' ? said.text : `${said.text}\n\n${findings}`;
   if (attachments.length > 0) {
     await state.addGoalAttachments({ type: 'session', id: sessionId }, attachments);
   }
@@ -100,6 +114,7 @@ export const startRoutedRun = async ({
     .spawnAgent(sessionId, {
       kindOverride: 'auto',
       ...(leadMountId !== null && { mountId: leadMountId }),
+      ownWords: ownAsk ?? said.own,
       initialPrompt: preset === null ? work : workflowNotesOf({ work, preset }),
       runRoute: route,
       focus: 'agent',

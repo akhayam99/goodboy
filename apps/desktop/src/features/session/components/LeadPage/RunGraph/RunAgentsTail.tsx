@@ -2,7 +2,6 @@ import { agentsCountOf } from '../../../work/agentsCountOf';
 import { isLeftNotOk } from '../../../work/isLeftNotOk';
 import type { WorkEntry } from '../../../work/workTypes';
 import { RunFoldButton } from './RunFoldButton';
-import { RunRings } from './RunRings';
 
 type Props = {
   readonly entry: Pick<WorkEntry, 'rows'>;
@@ -14,8 +13,7 @@ export const RunAgentsTail = ({ entry, isOpen, onToggle }: Props) => {
   const { rows } = entry;
   const wrong = rows.filter((agent) => isLeftNotOk({ agent })).length;
   return (
-    <RunFoldButton isOpen={isOpen} onToggle={onToggle}>
-      {isOpen ? null : <RunRings rows={rows.map(({ row }) => row)} />}
+    <RunFoldButton rows={rows.map(({ row }) => row)} isOpen={isOpen} onToggle={onToggle}>
       <span className="tabular-nums">{agentsCountOf({ entry })}</span>
       {wrong === 0 ? null : <span className="text-danger tabular-nums">{`${wrong} not ok`}</span>}
     </RunFoldButton>

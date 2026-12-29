@@ -29,7 +29,12 @@ export const FactCardBody = ({ card }: Props) => {
     <div className="flex flex-col gap-default">
       <FactCardHeader glyph={card.glyph} title={card.title} sub={card.sub} />
       {card.task === undefined ? null : (
-        <FactCardTask task={card.task} state={card.state} stateGlyph={stateGlyph} />
+        <FactCardTask
+          task={card.task}
+          isShort={card.isTaskShort === true}
+          state={card.state}
+          stateGlyph={stateGlyph}
+        />
       )}
       {card.task !== undefined || card.state === undefined ? null : (
         <FactCardState glyph={stateGlyph} words={card.state.words} />

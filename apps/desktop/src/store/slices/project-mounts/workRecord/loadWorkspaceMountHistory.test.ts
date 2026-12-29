@@ -88,6 +88,24 @@ describe('loadWorkspaceMountHistory', () => {
     expect(history.mountPrLinks[GONE]?.prNumber).toBe(41);
   });
 
+  it('keeps the request of the branch the mount is on, not the last one seen', async () => {
+    storySpies.listSessionMounts.mockResolvedValue([mountOf({ id: GONE, projectId: PROJECT })]);
+    vi.mocked(db.listMountPullRequestLinks).mockResolvedValue([
+      linkOf({ id: GONE }),
+      {
+        ...linkOf({ id: GONE }),
+        id: 'link-older-branch',
+        prNumber: 40,
+        headBranch: 'harborline/older-branch',
+        lastObservedAt: at('2026-10-08T09:00:00.000Z'),
+      },
+    ]);
+
+    const history = await loadWorkspaceMountHistory({ projects, sessionIds: [SESSION] });
+
+    expect(history.mountPrLinks[GONE]?.prNumber).toBe(41);
+  });
+
   it('is empty when no mount was removed', async () => {
     storySpies.listSessionMounts.mockResolvedValue([]);
     vi.mocked(db.listMountPullRequestLinks).mockResolvedValue([]);

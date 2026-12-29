@@ -10,11 +10,10 @@ export type DraftModel = {
 
 type FromIdsParams = {
   readonly ids: ReadonlyArray<string>;
-  readonly isEnabled: boolean;
 };
 
-export const draftsFromIds = ({ ids, isEnabled }: FromIdsParams): ReadonlyArray<DraftModel> =>
-  ids.map((id) => ({ id, label: id, isEnabled, input: '', output: '' }));
+export const draftsFromIds = ({ ids }: FromIdsParams): ReadonlyArray<DraftModel> =>
+  ids.map((id) => ({ id, label: id, isEnabled: false, input: '', output: '' }));
 
 type PriceParams = {
   readonly text: string;

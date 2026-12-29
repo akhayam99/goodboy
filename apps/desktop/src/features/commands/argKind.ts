@@ -29,6 +29,7 @@ export type ArgKind =
   | 'file'
   | 'notification'
   | 'task'
+  | 'mail'
   | 'text'
   | 'number'
   | 'money'

@@ -75,6 +75,8 @@ const harness = ({
     sessionExternalTasks: {},
     workspaceOverrides: {},
     providerLimits: {},
+    sessionSlotsLoad: {},
+    ensureSessionSlots: vi.fn(async () => []),
     mountGithub: {
       [MOUNT_ID]: {
         pr: hasPr
@@ -828,6 +830,7 @@ describe('scribeKickoff', () => {
       branch: 'fix/ledger-postings',
       baseBranch: 'main',
       goal: 'Make ledger postings idempotent',
+      isGoalOutside: false,
       decisions: '',
       summary: '',
       issues: [],

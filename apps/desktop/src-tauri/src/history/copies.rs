@@ -7,6 +7,7 @@ use super::reservation::{
 };
 use super::trial::TRIAL_SLUG_PREFIX;
 use crate::app_paths::AppPathsError;
+use crate::repo_trust::outside_code;
 use crate::worktree::{git, owner_tree_on, resolve_commit, WorktreeError};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -147,6 +148,7 @@ pub(super) fn create_copy(
     if !recorded {
         return Err(plan_error("couldn't record the temporary copy"));
     }
+    outside_code::carry_mark(cwd, copy)?;
     Ok(guard)
 }
 

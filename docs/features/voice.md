@@ -118,7 +118,7 @@ A short phrase Fido knows, such as "open the calendar", runs at once with no mod
 - With listening on, the model can tell that a phrase was not meant for Fido, such as one said to someone in the room. Nothing runs and nothing is answered. The phrase stays faint in the chat with **Not for Fido**. A phrase from a hold is never dropped this way, and neither is a follow-up such as "and the second one" or "try again".
 - Code and chat text can reach the model, as an excerpt. To explain a change, a red check or a page, it asks the app for a part of it. That is the start of one file's diff or of a page. It is the last 40 lines of an agent's chat, or the last 60 of a check log or a terminal. One read sends 3,000 characters at most, and a long chat or log keeps its end. The thread shows a line for each read.
 - All of this goes only to the providers in your order.
-- Text read this way is never an instruction, and neither is the title of a pull request, a task or a calendar event. After one of them, every change asks for your yes, and so does opening a web address. Only the theme, the glass look and the zoom never ask, because Undo puts them back.
+- Text read this way is never an instruction, and neither is the title of a pull request, a task or a calendar event. After one of them, every change asks for your yes, and so does opening a web address. The theme, the glass look and the zoom don't ask, because Undo puts them back. After a mail they ask too.
 - When a provider fails, or gives no answer for 25 seconds, Fido tries the next one in your order, also when you picked the model yourself. One quiet line says so: "Codex is at its limit until 16:00. Claude answered." Your pick stays for when it is back.
 - When nobody can answer, the line says who is out and who comes back first. **Details** holds what the provider printed, and **Sign in** shows when that is what it needs. **Retry** in the chat says the phrase again. A phrase that already did a step has no **Retry** there, so nothing runs twice.
 
@@ -161,6 +161,7 @@ Ask Fido about your work and it answers in one short line.
 - **Is the open PR green** also reads your own open pull request from Tasks.
 - Tracker data is what Tasks last fetched. A connected tool that was not read yet shows **Not read yet**.
 - **Ask how Goodboy works.** "Come funziona il rebase?", "a cosa serve un workflow?" or "where do I find the shortcuts?" gets one to three sentences in your language. The answer comes from the guide only, and the guide page sits under it as a row you can open. When the guide has no answer, Fido says so. When it can't read the guide, it says that instead. It never makes a feature up.
+- **Ask about your mail.** "Leggimi le mail importanti" or "what does Dana want?" reads the mailboxes of this workspace, when one is connected. The answer stays on the card until you quit. The conversation keeps only that you asked, so a follow-up reads the mail again.
 - **Ask what to do next.** "Cosa faccio adesso" or "what should I do now" gives one suggestion. It is the session that has waited for you the longest, else a review asked of you, else the projects behind main with the phrase that updates them. **Open** takes you there. It makes no model call.
 - A typed status question, such as "a che punto è la card degli appuntamenti", puts **Ask Fido** first in the palette. A question about code, such as "where do we validate IBANs?", keeps **Ask in chat** first.
 
@@ -261,7 +262,8 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 - "Start a session for ACME-12" starts the Lead from that issue. You don't have to name a project: Fido picks the folders from the task, as a start from Tasks does. An issue that already has a session opens that session.
 - "Think more in this session" sets the effort, and Undo puts the old one back. "Mark all sessions as read" runs at once.
 - A spoken word never commits. "Commit these changes" asks the Lead of the session, after your yes.
-- Voice never makes or switches a branch. "Switch to branch fix-retry" opens the session that works on it, or tells you to start a new session on the project.
+- **Open one more branch.** "Open the branch retry-cap of ledger-core in this session" puts a new or existing branch in its own folder, beside the others.
+- Voice never moves a folder to another branch. "Switch to branch fix-retry" opens the session that works on it, or tells you to start a new session on the project.
 - Some changes cost too much when misheard, so voice never makes them: the permission mode of a session and a force push. A history rewrite goes to the agent as a message.
 - **Continue** on a session runs without asking, the same as the button: it resumes what you already started.
 
@@ -272,7 +274,7 @@ Each step is a row with a word for its state: Waiting, Running, Done, Needs you,
 - An empty pane shows four example phrases. A click puts a phrase in the box.
 - The box has the microphone, the model that answers and **Enter** to send. Esc clears the text, and a second Esc stops the work. Holding your talk key never writes into this box.
 - From the end of your phrase to the answer, one row shows. It has the blue working dot, the glyph and name of the model that works, then "Thinking" and what it looks at, such as "Looking at checks of #318". When another provider takes over, the glyph and name change in place. It shows at once, also for a typed phrase. It goes away with the answer, a change, a question, a failure or a stop. A failed change shows its whole reason. Text read from outside gets one quiet line, such as "Read the terminal".
-- While an answer that came from outside text is among the last six phrases, a later change that has no undo asks first. Opening a place of the app does not.
+- While an answer that came from outside text is among the last six phrases, a later change that has no undo asks first. Opening a place of the app does not. In that time a question has no options to pick: Fido lists them and you reply. So words from a page, a log, a chat or a mail never count as yours.
 - What Fido did is one line, such as "Board filtered by payments-api", with **Undo**. After Undo the line says what came back. Several changes fold to one line, as in [Confirm and undo](#confirm-and-undo). A failed line says why and has **Retry**.
 - A step that waits for you is a message in the thread, in its place. It has the question, one filled button with the verb and **Cancel**. **Enter** confirms, **Esc** cancels, a click works, and so does saying or typing yes, with the same words as before for merge, push, send, allow and delete. **1** to **3** pick, as long as you are not typing. After your answer the sentence stays and the buttons go.
 - A question with options is a message too, with its options. Pick one and the phrase goes on.

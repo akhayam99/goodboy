@@ -21,6 +21,8 @@ export type PaneDragStartParams = {
   readonly id: string;
   readonly title: string;
   readonly isShowingAll?: boolean;
+  readonly holder?: HTMLElement;
+  readonly canStart?: () => boolean;
   readonly isYielded?: (params: PointParams) => boolean;
   readonly onFinish?: () => void;
 };
@@ -292,11 +294,19 @@ export const usePaneDrag = (): PaneDrag => {
   );
 
   const start = useCallback(
-    ({ event, id, title, isShowingAll = false, isYielded, onFinish }: PaneDragStartParams) => {
+    ({
+      event,
+      id,
+      title,
+      holder = event.currentTarget,
+      isShowingAll = false,
+      canStart,
+      isYielded,
+      onFinish,
+    }: PaneDragStartParams) => {
       if (event.button !== 0 || pressRef.current !== null) {
         return;
       }
-      const holder = event.currentTarget;
       pressRef.current = {
         id,
         title,
@@ -328,6 +338,10 @@ export const usePaneDrag = (): PaneDrag => {
           pointRef.current = { x: move.clientX, y: move.clientY };
           if (!press.isActive) {
             if (Math.hypot(move.clientX - press.x, move.clientY - press.y) < DRAG_THRESHOLD_PX) {
+              return;
+            }
+            if (canStart?.() === false) {
+              finish();
               return;
             }
             try {

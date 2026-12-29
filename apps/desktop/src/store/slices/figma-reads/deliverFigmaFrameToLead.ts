@@ -28,6 +28,7 @@ export const deliverFigmaFrameToLead = async ({ get, sessionId, url }: Params): 
       id: `figma-frame:${sessionId}:${url}:${crypto.randomUUID()}`,
       agentId,
       content: FOLLOW_UP_TEXT,
+      ownText: '',
       attachments: [],
       override: undefined,
     },

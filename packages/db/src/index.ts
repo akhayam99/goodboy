@@ -495,27 +495,11 @@ export {
   type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
 export * from './queries/artifact-provenance';
-export {
-  listPlansForSession,
-  upsertPlan,
-  updatePlanStatus,
-  updatePlanBodyIfRevision,
-  deletePlan,
-  addPlanConsumption,
-  listConsumptionsForPlan,
-  type UpsertPlanInput,
-  type UpdatePlanBodyResult,
-  type AddPlanConsumptionInput,
-} from './queries/plan';
+export * from './queries/plan';
 export * from './queries/project-script';
 export * from './queries/open-question';
 
-export {
-  listPendingSlackDrafts,
-  listPendingSlackDraftsForSession,
-  listPendingIntegrationDraftsForWorkspace,
-  decideIntegrationDraft,
-} from './queries/integration-draft';
+export * from './queries/integration-draft';
 
 export {
   listResolveThreads,
@@ -703,11 +687,12 @@ export {
   insertAutoReservationStatement,
   listAutoReservations,
   readAutoTreeSpend,
+  readAutoTurnUsd,
   reconcileAutoReservationStatement,
   reserveAutoReservationStatement,
+  reconcileStoppedAutoReservationsStatement,
   releaseAutoReservationStatement,
   type AutoReservation,
-  type AutoReservationOwnerKind,
   type AutoTreeSpend,
 } from './queries/auto-reservations';
 export {

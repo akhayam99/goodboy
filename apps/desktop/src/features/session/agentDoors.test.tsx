@@ -143,6 +143,7 @@ const DOORS: ReadonlyArray<Door> = [
     name: 'the Board card, for the agent whose reply is unread',
     open: (agentId) => {
       useAppStore.setState((state) => ({
+        currentWorkspaceId: state.sessions[0]?.workspaceId ?? null,
         sessionPhaseRuns: {
           ...state.sessionPhaseRuns,
           [SESSION]: (state.sessionPhaseRuns[SESSION] ?? []).map((agent) =>

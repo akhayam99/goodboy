@@ -112,7 +112,7 @@ fn settings_from_git(path: &Path) -> Option<Vec<GitSetting>> {
     })
 }
 
-fn settings_of(path: &Path) -> Vec<GitSetting> {
+pub(super) fn settings_of(path: &Path) -> Vec<GitSetting> {
     settings_read_by(path, settings_from_git)
 }
 

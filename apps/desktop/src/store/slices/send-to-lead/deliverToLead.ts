@@ -103,6 +103,7 @@ const deliver = async ({ set, get, entry }: DeliverParams): Promise<Delivered | 
       id: entry.messageId,
       agentId: rootAgentId,
       content: entry.text,
+      ownText: entry.note.trim(),
       attachments: entry.attachments ?? [],
       override: entry.override,
       ...(entry.threadId !== null && { sourceThreadId: entry.threadId }),

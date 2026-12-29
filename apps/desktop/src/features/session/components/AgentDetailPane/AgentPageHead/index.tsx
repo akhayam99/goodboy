@@ -13,6 +13,7 @@ type Props = {
   readonly place: string | null;
   readonly isLead: boolean;
   readonly facts?: ReactNode;
+  readonly steps?: ReactNode;
 };
 
 export const AgentPageHead = ({
@@ -24,6 +25,7 @@ export const AgentPageHead = ({
   place,
   isLead,
   facts = null,
+  steps = null,
 }: Props) => {
   const routing = useHeadRouting({ session, agent });
   return (
@@ -38,6 +40,7 @@ export const AgentPageHead = ({
             provider={routing.provider}
             isProviderNamed={!isLead}
             place={place}
+            steps={steps}
           />
         )
       }

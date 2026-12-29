@@ -252,6 +252,7 @@ const childSession = async ({ kind, goal = GOAL }: ChildSessionParams) => {
     ).toEqual(expect.arrayContaining([rootAgentId, agentId])),
   );
   runTurnSpy.mockClear();
+  storySpies.getSessionById.mockResolvedValue(session);
   return { sessionId: session.id, rootAgentId, agentId };
 };
 

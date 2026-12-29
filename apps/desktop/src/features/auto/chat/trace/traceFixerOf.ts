@@ -1,3 +1,4 @@
+import { traceIsOwedOf } from './traceIsOwedOf';
 import type { TraceNode } from './traceTypes';
 
 type Params = {
@@ -9,6 +10,7 @@ export const traceFixerOf = ({ node, all }: Params): TraceNode | null =>
   all.find(
     (other) =>
       other.state === 'done' &&
+      !traceIsOwedOf({ node: other }) &&
       other.isNumbered &&
       node.settledAt !== null &&
       other.createdAt >= node.settledAt &&

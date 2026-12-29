@@ -33,6 +33,7 @@ type Props = {
     readonly onKeyDown: KeyboardEventHandler<HTMLElement>;
   };
   readonly rowKey?: string;
+  readonly dragLook?: 'slot' | 'lifted' | null;
 };
 
 export const PinnedRow = ({
@@ -52,9 +53,10 @@ export const PinnedRow = ({
   onKeyDown,
   menu,
   rowKey,
+  dragLook = null,
 }: Props) => (
   <SelectableRow
-    selected={isCurrent}
+    selected={isCurrent && dragLook !== 'slot'}
     selectedLook="place"
     ariaCurrent={isCurrent ? 'page' : undefined}
     ariaLabel={ariaLabel}
@@ -65,6 +67,7 @@ export const PinnedRow = ({
       'data-session-row': kind,
       'data-on-stage': isOnStage,
       'data-row': rowKey,
+      'data-row-slot': dragLook === 'slot' ? '' : undefined,
     }}
     {...(menu !== undefined && { menu })}
     {...(onKeyDown !== undefined && { onKeyDown })}
@@ -76,7 +79,12 @@ export const PinnedRow = ({
       onSelect();
     }}
     onPointerDown={onDragStart}
-    className={cn(SIDEBAR_TEXT_ROW_CLASS, isOnStage && !isCurrent && 'bg-hover')}
+    className={cn(
+      SIDEBAR_TEXT_ROW_CLASS,
+      isOnStage && !isCurrent && dragLook === null && 'bg-hover',
+      dragLook === 'slot' && 'row-slot',
+      dragLook === 'lifted' && 'row-lift',
+    )}
   >
     <span className="min-w-0 flex-1 truncate">{title}</span>
     {place === null ? null : <PinnedPlaceGlyph place={place} />}

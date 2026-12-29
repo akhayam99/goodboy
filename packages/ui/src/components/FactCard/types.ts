@@ -37,6 +37,7 @@ export type FactCardSpec = {
   readonly title: string;
   readonly sub?: string;
   readonly task?: string;
+  readonly isTaskShort?: boolean;
   readonly state?: FactState;
   readonly stateGlyph?: ReactNode;
   readonly models?: ReadonlyArray<FactModel>;

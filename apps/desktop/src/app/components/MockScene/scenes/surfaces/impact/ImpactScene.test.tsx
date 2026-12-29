@@ -6,7 +6,7 @@ vi.mock('@tauri-apps/api/core', () => ({
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -45,6 +45,7 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
 describe('the secondary Impact scenes', () => {
   it('registers every scene for the capture', () => {
     expect(Object.keys(U26S_IMPACT_SCENES).sort()).toEqual([
+      'u26s-impact-agents',
       'u26s-impact-empty',
       'u26s-impact-overview',
       'u26s-impact-spend',
@@ -74,6 +75,15 @@ describe('the secondary Impact scenes', () => {
     expect(screen.getByText('By model')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'How cost is counted, in the Guide' })).toBeNull();
     expect(screen.queryByText(/\bcap\b/i)).toBeNull();
+  });
+
+  it('agents opens a role to its models and their first checks', async () => {
+    mount({ id: 'u26s-impact-agents' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Implementer models' }, WAIT));
+    const table = screen.getByRole('table', { name: 'Implementer models' });
+    within(table).getByRole('columnheader', { name: 'Green first time' });
+    within(table).getByText('24 of 31 jobs');
   });
 
   it('empty is one EmptyState that says what fills Impact', async () => {

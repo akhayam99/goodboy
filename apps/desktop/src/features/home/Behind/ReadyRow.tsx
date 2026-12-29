@@ -3,7 +3,7 @@ import { useAppStore } from '../../../store';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { pullRequestStateToneOf } from '../../branch/pullRequestStateToneOf';
 import type { WaitingItem } from '../model/waitingOf';
-import { openAttention } from '../openAttention';
+import { openAttention } from '../../session/openAttention';
 import { HomeRow } from './HomeRow';
 
 type Props = {
@@ -21,7 +21,7 @@ export const ReadyRow = ({ item }: Props) => {
       label={`Open ${item.title}, ready to merge`}
       onOpen={() => {
         if (session !== null) {
-          openAttention({ session, reason: item.reason });
+          void openAttention({ session, reason: item.reason });
         }
       }}
     />

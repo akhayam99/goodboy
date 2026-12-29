@@ -50,6 +50,25 @@ describe('what happens when an Auto turn ends', () => {
     ]);
   });
 
+  it.each([
+    { name: 'below the hold', atLeastUsd: 0.2, actualUsd: 0.5 },
+    { name: 'at the hold', atLeastUsd: 0.5, actualUsd: 0.5 },
+    { name: 'above the hold', atLeastUsd: 1.4, actualUsd: 1.4 },
+  ])(
+    'charges $actualUsd as an estimate when what is known of the turn is $name',
+    async ({ atLeastUsd, actualUsd }) => {
+      const state = await makeDeliveryWorld();
+      const runId = await startTurn(state);
+
+      await settle(state, runId, { costUsd: null, atLeastUsd });
+      await settle(state, runId, { costUsd: null, atLeastUsd });
+
+      expect(await listAutoReservations({ db: state.world.db, treeId: WORLD_TREE })).toMatchObject([
+        { state: 'reconciled', actualUsd, isCostKnown: false },
+      ]);
+    },
+  );
+
   it('keeps the tree delegating after a turn that handed work over, and clears the run', async () => {
     const state = await makeDeliveryWorld();
     const runId = await startTurn(state);

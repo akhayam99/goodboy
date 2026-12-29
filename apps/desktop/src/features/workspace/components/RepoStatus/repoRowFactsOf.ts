@@ -18,6 +18,7 @@ export type RepoRowFacts = {
   readonly isRefused: boolean;
   readonly hasTerminal: boolean;
   readonly note: string | null;
+  readonly gitWords: string | null;
 };
 
 type Params = {
@@ -42,6 +43,7 @@ const quiet = ({ word, tooltip, tone }: QuietParams): RepoRowFacts => ({
   isRefused: false,
   hasTerminal: false,
   note: null,
+  gitWords: null,
 });
 
 type BehindParams = {
@@ -158,7 +160,7 @@ export const repoRowFactsOf = ({ report, pull }: Params): RepoRowFacts => {
         })
       : reportFacts({ report });
   if (pull?.kind === 'pulling') {
-    return { ...facts, word: 'Pulling…', isPullable: false, isPulling: true };
+    return { ...facts, isPullable: false, isPulling: true, note: null };
   }
   if (pull?.kind === 'refused' && isRefusalOpen({ report })) {
     return {
@@ -166,6 +168,7 @@ export const repoRowFactsOf = ({ report, pull }: Params): RepoRowFacts => {
       isRefused: true,
       hasTerminal: report?.state !== 'fetch-failed' && report?.state !== 'missing',
       note: pull.reason,
+      gitWords: pull.gitWords,
     };
   }
   return facts;

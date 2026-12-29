@@ -9,6 +9,7 @@ import {
   Undo2,
 } from '@goodboy/ui/icons';
 import type { MountId, MountPullRequestProvider, SessionId, WorktreeStatus } from '@goodboy/types';
+import { branchLinkOf } from '../../../store/slices/project-mounts/workRecord/branchLinkOf';
 import { recoveryAttachOptionsOf } from '../../../store/slices/project-mounts/workRecord/recoveryAttachOptionsOf';
 import { fetchableRequestOf } from '../../../store/slices/project-mounts/workRecord/fetchableRequestOf';
 import type { AppStore } from '../../../store/store';
@@ -534,7 +535,9 @@ export const mountFactsFor = ({
     isBranchGone: state.mountBranchGone[mountId] !== undefined,
     canRestoreBranch: (state.mountBranchGone[mountId]?.restorableBranchId ?? null) !== null,
     request,
-    fetchableRequest: fetchableRequestOf({ link: state.mountPrLinks[mountId] ?? null }),
+    fetchableRequest: fetchableRequestOf({
+      link: branchLinkOf({ links: state.mountPrLinks, view }),
+    }),
     status,
     remoteKind,
     comments:

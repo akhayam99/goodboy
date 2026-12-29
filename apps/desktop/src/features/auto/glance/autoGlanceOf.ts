@@ -4,7 +4,7 @@ import { NAMES } from '../../../shared/utils/names';
 import { planNeedsApprovalOf } from '../../../shared/utils/planNeedsApprovalOf';
 import { glanceOf, type Glance } from '../../session/glance/glanceOf';
 import { autoTreeWordOf } from '../autoTreeWordOf';
-import { MERGED_HOLD_WORDS } from '../mergedHoldWords';
+import { mergedHoldSentenceOf } from '../mergedHoldSentenceOf';
 import { projectAskOf } from '../chat/projectAskOf';
 import { autoStepCountsOf } from '../autoStepCountsOf';
 import { stepsCountTextOf } from '../stepsCountTextOf';
@@ -61,8 +61,7 @@ export const autoGlanceOf = ({ view, rootTurn, isEnded, isRunAsking }: Params): 
   if (lead.stop === 'waitsForYou' && view.mergedHold != null) {
     return glanceOf({
       state: 'waiting',
-      sentence:
-        view.mergedHold.endedAs === 'closed' ? MERGED_HOLD_WORDS.closed : MERGED_HOLD_WORDS.merged,
+      sentence: mergedHoldSentenceOf({ hold: view.mergedHold }),
     });
   }
   const isNamedAsk =

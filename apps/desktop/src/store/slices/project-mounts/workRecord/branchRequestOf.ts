@@ -1,6 +1,7 @@
 import type { SessionMountView } from '@goodboy/types';
 import type { AppState } from '../../../types';
 import { mountRequestOf, type MountRequestState, type MountRequestView } from '../mountRowModel';
+import { branchLinkOf } from './branchLinkOf';
 import { storedRequestOf } from './storedRequestOf';
 
 type BranchRequestState = MountRequestState & Partial<Pick<AppState, 'mountPrLinks'>>;
@@ -15,9 +16,6 @@ export const branchRequestOf = ({ state, view }: Params): MountRequestView | nul
   if (live !== null) {
     return live;
   }
-  const link = state.mountPrLinks?.[view.id];
-  if (link === undefined || link.headBranch !== view.branch) {
-    return null;
-  }
-  return storedRequestOf({ link });
+  const link = branchLinkOf({ links: state.mountPrLinks, view });
+  return link === null ? null : storedRequestOf({ link });
 };

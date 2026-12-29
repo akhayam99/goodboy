@@ -14,7 +14,6 @@ type Props = {
   readonly row: TrailItemRow;
   readonly isFirst: boolean;
   readonly isLast: boolean;
-  readonly label: string | undefined;
   readonly onOpen: (() => void) | undefined;
 };
 
@@ -33,7 +32,7 @@ const wordOfRow = ({ row }: WordParams) => {
     : null;
 };
 
-export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }: Props) => {
+export const TrailRowView = ({ sessionId, row, isFirst, isLast, onOpen }: Props) => {
   const agentId = row.agentId === null ? null : brandId<AgentId>({ value: row.agentId });
   const word = wordOfRow({ row });
   return (
@@ -42,7 +41,6 @@ export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }:
         <SelectableRow
           selected={false}
           onClick={onOpen}
-          title={label}
           {...(menu !== null && { menu })}
           dataAttributes={{ 'data-trail-row': row.kind }}
           className="relative -left-3 h-10 w-[calc(100%+24px)] min-w-0 shrink-0 items-center gap-default px-3"
@@ -53,7 +51,11 @@ export const TrailRowView = ({ sessionId, row, isFirst, isLast, label, onOpen }:
             <span className={cn(LINE, !isLast && 'bg-border')} />
           </span>
           <span className="flex min-w-0 flex-1 items-baseline gap-tight">
-            <TruncatedText className="min-w-0 text-ui text-foreground">{row.text}</TruncatedText>
+            <TruncatedText
+              className={cn('min-w-0 text-ui text-foreground', row.outcome !== null && 'max-w-3/5')}
+            >
+              {row.text}
+            </TruncatedText>
             {word === null ? null : (
               <span
                 data-trail-word=""

@@ -5,6 +5,7 @@ import type {
   EffortAxis,
   EffortLevel,
   ModelAxes,
+  ModelAxisOption,
   ModelSelection,
   ToggleAxis,
   VariantAxis,
@@ -12,6 +13,7 @@ import type {
 import { MODEL_CATALOGS } from './catalogs';
 import { ANTHROPIC_CATALOG } from './claude/catalog';
 import { resolveCursorCombo } from './cursorCombo';
+import { customServiceOf } from './custom/customServiceOf';
 import { EFFORT_ORDER } from './effortOrder';
 
 const CURSOR_EFFORT_ORDER = [
@@ -65,9 +67,40 @@ const effortAxis = ({ label, efforts }: EffortParams): EffortAxis | null => {
   };
 };
 
+const inShownOrder = ({
+  model,
+  catalog: shown,
+}: SelectionAxesParams): ReadonlyArray<CatalogModel> => {
+  const catalog = shown ?? MODEL_CATALOGS[model.provider];
+  if (customServiceOf({ model }) !== null) {
+    return catalog;
+  }
+  return [...catalog].sort((left, right) => left.presentation.order - right.presentation.order);
+};
+
+type ModelOptionParams = {
+  readonly group: string;
+  readonly model: CatalogModel;
+  readonly hasManyServices: boolean;
+};
+
+const modelOptionOf = ({ group, model, hasManyServices }: ModelOptionParams): ModelAxisOption => {
+  const service = customServiceOf({ model });
+  if (service === null) {
+    return { id: group, label: group, modelKey: model.key };
+  }
+  return {
+    id: group,
+    label: model.label,
+    modelKey: model.key,
+    ...(hasManyServices && { detail: service.title }),
+  };
+};
+
 const selectionAxes = ({ model, catalog: shown }: SelectionAxesParams) => {
-  const catalog: ReadonlyArray<CatalogModel> = [...(shown ?? MODEL_CATALOGS[model.provider])].sort(
-    (left, right) => left.presentation.order - right.presentation.order,
+  const catalog = inShownOrder({ model, ...(shown != null && { catalog: shown }) });
+  const services = new Set(
+    catalog.map((candidate) => customServiceOf({ model: candidate })?.id ?? candidate.provider),
   );
   const groupModels = new Map<string, CatalogModel>();
   for (const candidate of catalog) {
@@ -98,11 +131,9 @@ const selectionAxes = ({ model, catalog: shown }: SelectionAxesParams) => {
   return {
     model: {
       label: 'Model',
-      options: [...groupModels.entries()].map(([label, candidate]) => ({
-        id: label,
-        label,
-        modelKey: candidate.key,
-      })),
+      options: [...groupModels.entries()].map(([group, candidate]) =>
+        modelOptionOf({ group, model: candidate, hasManyServices: services.size > 1 }),
+      ),
       activeId: activeGroup,
     },
     version:

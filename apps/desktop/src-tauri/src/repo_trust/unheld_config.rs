@@ -50,7 +50,7 @@ pub fn unheld_config_problem(binary: &str, dir: &Path) -> Option<String> {
     }
     let label = loader.label;
     if inspection.state == TrustState::Fork {
-        return Some(format!("This fork branch ships agent config that {label} would load, so nothing started. Pick another provider for this branch."));
+        return Some(format!("This branch holds code from outside this repository, and {label} would load its agent config, so nothing started. Pick another provider for this branch."));
     }
     Some(format!("This repository's agent config is not trusted, and {label} would load it, so nothing started. Trust it in Workspace, Rules, or pick another provider."))
 }

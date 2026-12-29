@@ -35,7 +35,7 @@ export const SidebarSection = ({
     className={cn('flex flex-col gap-0.5', scroll === 'fill' && 'min-h-24 flex-1')}
   >
     {isLabelShown ? (
-      <div className="px-3 pb-1 pt-default">
+      <div data-sidebar-heading="" className="px-3 pb-1 pt-default">
         <Eyebrow label={label} muted />
       </div>
     ) : (

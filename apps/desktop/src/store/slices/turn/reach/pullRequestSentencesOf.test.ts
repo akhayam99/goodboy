@@ -28,7 +28,12 @@ describe('pullRequestSentencesOf', () => {
     expect(decisiveOf(text)).toBe(false);
   });
 
-  it('still reads a refusal that starts with do as a refusal', () => {
-    expect(pullRequestSentencesOf({ text: 'Do not open a PR' })[0]?.isRefused).toBe(true);
+  it.each([
+    'Do not open a PR',
+    'non aprire una PR',
+    'Non creare mai una pull request',
+    'crea il branch senza aprire una PR',
+  ])('reads a refusal as a refusal: %s', (text) => {
+    expect(pullRequestSentencesOf({ text })[0]?.isRefused).toBe(true);
   });
 });

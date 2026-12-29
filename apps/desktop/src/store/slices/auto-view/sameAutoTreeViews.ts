@@ -30,6 +30,7 @@ const signatureOf = (view: AutoTreeView): string =>
       verifiedChecksOf({ result: delegation.result }),
     ]),
     view.runSlots,
+    view.preparingMountIds ?? [],
     view.hiddenChildIds,
     view.artifacts.map((row) => [
       row.artifact.artifactId,

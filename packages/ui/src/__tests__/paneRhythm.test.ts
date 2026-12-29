@@ -109,6 +109,11 @@ describe('PANE_RHYTHM', () => {
       expect(PANE_RHYTHM.pinnedInset).toBe('pt-inset pb-default');
       expect(PANE_RHYTHM.pinnedUnderBand).toBe('pb-default');
     });
+
+    it('ends a row under the head with the 8 of the head itself', () => {
+      expect(PANE_RHYTHM.leadUnderBand).toBe('pb-tight');
+      expect(PANE_RHYTHM.head.inset).toContain('pb-tight');
+    });
   });
 
   describe('the board', () => {

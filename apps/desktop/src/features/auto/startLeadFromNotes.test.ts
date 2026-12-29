@@ -72,10 +72,10 @@ describe('startLeadFromNotes', () => {
       goal: 'Add invoices to Harborline.',
       projectIds: ['project-a', 'project-b'],
     });
-    const ask = startLead.mock.calls[0]?.[0].ask ?? '';
-    expect(ask.startsWith('Add invoices to Harborline.')).toBe(true);
-    expect(ask).toContain('- D1 Webhook carries paused');
-    expect(ask).not.toContain('Pause a subscription in payments-api');
+    const { ask, carried = '' } = startLead.mock.calls[0]?.[0] ?? {};
+    expect(ask).toBe('Add invoices to Harborline.');
+    expect(carried).toContain('- D1 Webhook carries paused');
+    expect(carried).not.toContain('Pause a subscription in payments-api');
   });
 
   it('opens the task already made on a second tap', async () => {

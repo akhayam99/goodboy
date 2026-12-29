@@ -12,8 +12,8 @@ type Props = {
 export const FactCardFacts = ({ facts, lead = null }: Props) => (
   <dl className="grid grid-cols-[fit-content(40%)_minmax(0,1fr)] gap-x-3 gap-y-1 text-meta">
     {lead}
-    {facts.map((fact) => (
-      <div key={fact.label} className="contents">
+    {facts.map((fact, index) => (
+      <div key={`${index}-${fact.label}`} className="contents">
         <dt className="truncate text-muted-foreground">{fact.label}</dt>
         <dd className="flex min-w-0 items-baseline justify-between gap-2">
           <span

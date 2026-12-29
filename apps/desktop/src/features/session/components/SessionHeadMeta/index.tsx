@@ -11,9 +11,17 @@ type Props = {
   readonly provider: ProviderId | null;
   readonly isProviderNamed: boolean;
   readonly place: string | null;
+  readonly steps?: ReactNode;
 };
 
-export const SessionHeadMeta = ({ state, model, provider, isProviderNamed, place }: Props) => (
+export const SessionHeadMeta = ({
+  state,
+  model,
+  provider,
+  isProviderNamed,
+  place,
+  steps = null,
+}: Props) => (
   <span className="flex min-w-0 items-center gap-1 whitespace-nowrap">
     {state}
     {model === null || model === '' ? null : (
@@ -29,6 +37,7 @@ export const SessionHeadMeta = ({ state, model, provider, isProviderNamed, place
         </span>
       </>
     )}
+    {steps}
     {place === null || place === '' ? null : (
       <span
         data-head-place=""

@@ -83,6 +83,8 @@ describe('the pull summary', () => {
           projectId: PAYMENTS.id,
           name: 'payments-api',
           reason: '2 uncommitted files',
+          gitWords: null,
+          isPassing: false,
         },
       ],
     });

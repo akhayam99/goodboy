@@ -290,7 +290,7 @@ describe('the updates on the list of projects', () => {
     ]);
   });
 
-  it('keeps Pull all mounted, busy and focused until its request settles', async () => {
+  it('says Pulling once per row, and keeps Pull all mounted, busy and focused until its request settles', async () => {
     const finishers: Array<() => void> = [];
     await mount({
       projects: [PAYMENTS, RELAY],
@@ -311,15 +311,20 @@ describe('the updates on the list of projects', () => {
     fireEvent.click(button);
 
     await waitFor(() => expect(callsOf({ command: 'checkout_update_base' })).toHaveLength(2));
-    const busy = within(line()).getByRole('button', { name: 'Pulling' });
+    const busy = within(line()).getByRole('button', { name: 'Pull all' });
     expect(busy).toBe(button);
+    expect(busy.getAttribute('aria-busy')).toBe('true');
+    expect(screen.getAllByText(/Pulling/)).toHaveLength(2);
+    within(rowOf({ name: 'payments-api' })).getByText('3 behind');
     expect(document.activeElement).toBe(button);
 
     await act(async () => {
       finishers.forEach((finish) => finish());
     });
     await waitFor(() =>
-      expect(within(line()).queryByRole('button', { name: 'Pulling' })).toBeNull(),
+      expect(
+        within(line()).getByRole('button', { name: 'Pull all' }).getAttribute('aria-busy'),
+      ).toBeNull(),
     );
   });
 

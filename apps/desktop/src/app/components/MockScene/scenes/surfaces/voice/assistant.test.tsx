@@ -57,6 +57,7 @@ const EXPECTED: ReadonlyArray<readonly [SceneId, string]> = [
   ['assistant-failed', '2 tests failed in ledger.spec'],
   ['assistant-answer', 'wait on you.'],
   ['assistant-failover', 'wait on you.'],
+  ['assistant-mail', 'Nora chiede se'],
   ['assistant-conversation', 'Read the terminal'],
   ['assistant-interrupted', 'Replaced by a newer phrase.'],
 ];

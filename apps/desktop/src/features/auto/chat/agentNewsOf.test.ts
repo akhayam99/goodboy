@@ -70,6 +70,15 @@ describe('agentNewsOf', () => {
     );
   });
 
+  it('says that a starting agent waits for its folder, never only that it starts', () => {
+    const starting = aDelegation({ key: 'impl', role: 'implementer', state: 'starting' });
+
+    expect(newsOf({ delegation: starting, isFolderHeld: true })).toBe(
+      'Waits for its folder: another agent writes there now',
+    );
+    expect(newsOf({ delegation: starting })).not.toContain('folder');
+  });
+
   it('says what a done agent found, and Done when it said nothing', () => {
     expect(newsOf({ delegation: settledOf({ outcome: 'completed', summary: 'One guard.' }) })).toBe(
       'One guard.',

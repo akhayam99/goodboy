@@ -455,3 +455,35 @@ fn reads_a_rejected_ref_in_any_language() {
         "fatal: unable to access the remote: Could not resolve host\n"
     ));
 }
+
+#[cfg(unix)]
+#[test]
+fn every_fetch_of_a_pull_asks_git_for_english_words() {
+    use std::os::unix::fs::PermissionsExt;
+    let fixture = fixture("update-base-english");
+    let seen = fixture.parent.join("seen.txt");
+    let pack = fixture.parent.join("upload-pack");
+    std::fs::write(
+        &pack,
+        format!(
+            "#!/bin/sh\necho \"[$LC_ALL]\" >> '{}'\nexec git upload-pack \"$@\"\n",
+            seen.display()
+        ),
+    )
+    .unwrap();
+    std::fs::set_permissions(&pack, std::fs::Permissions::from_mode(0o755)).unwrap();
+    git_ok(
+        &fixture.copy,
+        &["config", "remote.origin.uploadpack", pack.to_str().unwrap()],
+    );
+    let path = path_of(&fixture);
+
+    checkout_update_base_blocking(path.clone(), Some("main".to_string()), None).unwrap();
+    git_ok(&fixture.copy, &["checkout", "-b", "mara/ledger-export"]);
+    checkout_update_base_blocking(path.clone(), Some("main".to_string()), None).unwrap();
+    crate::worktree::base_divergence::fetch_base_remote(&path, "origin", None).unwrap();
+
+    let words = std::fs::read_to_string(&seen).unwrap();
+    assert_eq!(words.lines().collect::<Vec<_>>(), ["[C]", "[C]", "[C]"]);
+    clean_up(fixture);
+}

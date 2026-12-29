@@ -12,6 +12,7 @@ const kickoffFor = (branch: string): string =>
     branch,
     baseBranch: 'main',
     goal: 'Make postings idempotent',
+    isGoalOutside: false,
     decisions: '',
     summary: '',
     issues: [],

@@ -9,6 +9,7 @@ const kickoffOf = ({ isDraft, baseBranch }: { isDraft: boolean; baseBranch: stri
     branch: 'fix/ledger-postings',
     baseBranch,
     goal: 'Stop double postings in ledger-core',
+    isGoalOutside: false,
     decisions: '',
     summary: '',
     issues: [],

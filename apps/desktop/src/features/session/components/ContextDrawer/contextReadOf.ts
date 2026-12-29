@@ -1,4 +1,5 @@
 import type { ContextSlot } from '@goodboy/types';
+import { framedSlotsOf } from '../../../../store/runtime/outsideText/framedSlotsOf';
 import { sharedContextOf } from '../../../../store/slices/turn/sharedContext/sharedContextOf';
 import { shownTokensOf } from '../../../../shared/utils/shownTokensOf';
 import type { ContextReader } from './contextReadersOf';
@@ -21,7 +22,7 @@ type KeyParams = {
 
 export const contextReadOf = ({ reader, slots }: Params): ContextRead => {
   const { text, parts } = sharedContextOf({
-    slots,
+    slots: framedSlotsOf({ slots }),
     slotFilter: reader.slots,
     isLead: reader.isLead,
   });

@@ -37,6 +37,7 @@ export const wakeOnFailure = async ({ fact, agents, wakes, pending }: Params): P
     id: `pr-watch:${key}:${fact.headSha}:${count + 1}`,
     agentId,
     content: wakeMessageOf({ fact }),
+    ownText: '',
     attachments: [],
     override: undefined,
   };

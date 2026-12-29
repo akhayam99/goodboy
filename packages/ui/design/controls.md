@@ -29,6 +29,11 @@ One ladder of control heights runs through every register: **24** (`xs`),
 | `Checkbox`                           | 16 box, 4px radius, inside a 24 hit area                                                                     | A disabled box takes the quiet fill only while unchecked; a checked one keeps the primary fill so its tick reads in both themes. `look="round"` is an 18 circle that fills with success: it ticks a thing off a list, and never picks a row.                                                                                                                                                                                                                                                                                                                  |
 | `Switch`                             | 16 by 28 track inside a 24 target                                                                            | The label names the setting and never says On or Off: the setting goes in `ariaLabel`. The thumb moves on `translate` (`switch-thumb`), stretches while pressed and settles on `--ease-settle`.                                                                                                                                                                                                                                                                                                                                                               |
 
+**Flush buttons.** A text button that stands on the edge of a column takes `isFlush`: its words,
+face or chevron keep the edge at rest, and one shape 8px past them on each side draws the hover, the
+focus ring and the busy ring. Never write `px-0` on a button that has a hover shape.
+Two flush buttons on one line sit 16px apart, so their shapes never meet.
+
 A bar has one control height. Every control in the top bar is 28 and
 round: the history arrows, the command centre, the Now pill and the bell
 all take `TOP_BAR_CONTROL` (height `h-7`, square
@@ -312,4 +317,4 @@ optional `status` at the end edge (`role="status"`, truncated). The palette
 never writes its own row of key chips. A footer has no divider and no fill, and
 it lists only the keys the current row can use.
 
-**A word in a sentence.** `SentenceWord` (`packages/ui/src/components/SentenceWord.tsx`) is the one button inside running text: the word that opens a list, in the colour of the state it names, underlined so colour is never the only sign. It takes its size from the sentence. Home uses it in its two sentences. It is a `Button` with the variant and the size `word`, which exist only for it.
+**A word in a sentence.** `SentenceWord` (`packages/ui/src/components/SentenceWord.tsx`) is the one button inside running text: the word that opens a list, in the colour of the state it names, underlined so colour is never the only sign. It takes its size from the sentence. Home uses it in its two sentences, and the head of a session for its state. With a `card` it shows that `FactCard` on hover and on keyboard focus, and the press still acts. It is a `Button` with the variant and the size `word`, which exist only for it.

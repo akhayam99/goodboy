@@ -1,3 +1,4 @@
+import { quotedWordsOf } from '@goodboy/core/quotedWordsOf';
 import type { TurnEvent } from '@goodboy/types';
 import type { TranscriptItem } from './transcript-items';
 
@@ -9,7 +10,7 @@ type UserTextItemParams = {
 export const userTextItemOf = ({ event, stamp }: UserTextItemParams): TranscriptItem => ({
   kind: 'user_text',
   key: `user-${stamp}`,
-  text: event.text,
+  text: quotedWordsOf({ text: event.text }),
   ...(event.attachments != null && event.attachments.length > 0
     ? { attachments: event.attachments }
     : {}),

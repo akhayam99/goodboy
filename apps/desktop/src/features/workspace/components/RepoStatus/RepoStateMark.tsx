@@ -5,6 +5,7 @@ import type { RepoRowFacts, RepoRowGlyph, RepoRowTone } from './repoRowFactsOf';
 
 type Props = {
   readonly facts: RepoRowFacts;
+  readonly isFocusable?: boolean;
 };
 
 const TONE_CLASS: Readonly<Record<RepoRowTone, string>> = {
@@ -24,12 +25,12 @@ const GLYPH: Readonly<Record<RepoRowGlyph, IconGlyph | null>> = {
   none: null,
 };
 
-export const RepoStateMark = ({ facts }: Props) => {
+export const RepoStateMark = ({ facts, isFocusable = true }: Props) => {
   const Glyph = GLYPH[facts.glyph];
   return (
     <Tooltip content={facts.tooltip}>
       <span
-        tabIndex={0}
+        tabIndex={isFocusable ? 0 : undefined}
         className={cn('flex shrink-0 items-center gap-1 text-meta', TONE_CLASS[facts.tone])}
       >
         {Glyph === null ? null : <Glyph size={ICON_SIZE.mark} aria-hidden />}
