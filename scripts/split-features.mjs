@@ -82,6 +82,11 @@ const AREAS = [
   ],
   ['mail', 'Mail', ['What needs you', 'Reading a mail', 'Check sender', 'Connect a mailbox']],
   [
+    'team',
+    'Team',
+    ['Threads that wait for you', 'Your channels', 'Reading a thread', 'Reply and react'],
+  ],
+  [
     'meetings',
     'Meetings',
     ['The Meetings page', 'The meeting page', 'Notes', 'Transcript', 'Copy and delete', 'Settings'],

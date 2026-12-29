@@ -33,7 +33,6 @@ export const sendSessionSlackDraft = ({ get }: Pick<SliceDeps, 'get'>) => {
     if (outcome.kind === 'sent' && target?.kind === 'reply') {
       const { channelId, threadTs } = target;
       void get().refreshSlackThread({ workspaceId, channelId, threadTs }, { force: true });
-      void get().refreshSlackThreadHeads({ workspaceId, channelId });
     }
     return outcome;
   };

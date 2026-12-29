@@ -4,6 +4,7 @@ import { Button, EmptyLine, EmptyState, ListGrid, Skeleton } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { TASK_COLUMNS } from './taskColumns';
+import { TasksMovedNote } from './TasksMovedNote';
 import { TaskToolRows } from './TaskToolRows';
 
 type Props = {
@@ -34,6 +35,7 @@ export const InboxList = ({
   const isAsking = isToolOpen || (!isShowingSkeleton && connectedCount === 0 && totalCount === 0);
   return (
     <div className="flex flex-col gap-section">
+      <TasksMovedNote workspaceId={workspaceId} />
       {isShowingSkeleton ? (
         <div className="flex flex-col" role="status" aria-label="Loading tasks">
           {Array.from({ length: 6 }).map((_, index) => (

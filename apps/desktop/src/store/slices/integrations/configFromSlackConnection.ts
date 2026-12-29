@@ -17,7 +17,7 @@ export const configFromSlackConnection = ({ connection }: Params): SlackIntegrat
     readFollowed: 'allow',
     readOthers: 'off',
     reply: 'ask',
-    react: 'allow',
+    react: 'ask',
   },
   signature: {
     agents: true,

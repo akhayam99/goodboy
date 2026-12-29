@@ -184,6 +184,7 @@
         "The board",
         "Calendar and reminders",
         "Mail",
+        "Team",
         "Notes and reminders",
         "Meetings",
         "Meeting report",
@@ -215,6 +216,10 @@
         {
           "area": "mail",
           "label": "Mail"
+        },
+        {
+          "area": "team",
+          "label": "Team"
         },
         {
           "area": "capture",
@@ -427,6 +432,42 @@
           "text": "Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.",
           "group": "Mail",
           "also": "connect a mailbox"
+        },
+        {
+          "title": "Threads that wait for you",
+          "text": "Team puts the Slack threads that name you or answer you on top, under For you.",
+          "group": "Team",
+          "also": "team"
+        },
+        {
+          "title": "Your channels",
+          "text": "Each Slack channel you follow shows its three newest threads, and a line opens the rest.",
+          "group": "Team",
+          "also": "Slack channels"
+        },
+        {
+          "title": "Reading a thread",
+          "text": "A thread opens beside the list it came from, with its names, links, lists, code and reactions.",
+          "group": "Team",
+          "also": "read a thread"
+        },
+        {
+          "title": "Reply and react",
+          "text": "Reply in a thread or press a reaction. The button names the channel it goes to.",
+          "group": "Team",
+          "also": "reply in Slack"
+        },
+        {
+          "title": "From a thread to a session",
+          "text": "Start a session with the thread already in its goal, or link the thread to one you have.",
+          "group": "Team",
+          "also": "session from a thread"
+        },
+        {
+          "title": "Connect Slack",
+          "text": "Paste your own Slack key, then pick the public channels you want to read.",
+          "group": "Team",
+          "also": "connect Slack"
         },
         {
           "title": "Your day and your week",
@@ -1245,7 +1286,7 @@
       "items": [
         {
           "title": "Supported tools",
-          "text": "Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in Settings. Each one feeds Tasks and can start a session with its brief drafted.",
+          "text": "Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in Accounts. Slack has its own page, Team. The others feed Tasks.",
           "group": "Tasks and your tools",
           "also": "supported tools",
           "shown": true
@@ -1278,7 +1319,7 @@
         },
         {
           "title": "Start from any item",
-          "text": "Start from an issue, a Slack thread or an error in one press. The session begins with its brief already drafted.",
+          "text": "Start from an issue, a pull request or an error in one press. The session begins with its brief already drafted.",
           "group": "Tasks and your tools",
           "also": "start from an item"
         },

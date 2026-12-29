@@ -25,7 +25,6 @@ const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
   linear: null,
   jira: null,
   sentry: null,
-  slack: null,
   bitbucket: null,
 };
 
@@ -35,7 +34,6 @@ const NOT_LOADING: Readonly<Record<InboxProvider, boolean>> = {
   linear: false,
   jira: false,
   sentry: false,
-  slack: false,
   bitbucket: false,
 };
 
@@ -203,15 +201,6 @@ const RECORDS: ReadonlyArray<InboxRecord> = [
     context: 'cascadia/notify-relay',
   }),
   record({
-    provider: 'slack',
-    kind: 'thread',
-    identifier: '#payments-oncall',
-    title: 'Anyone else seeing webhook retries pile up since the deploy?',
-    state: 'open',
-    ago: 2 * HOUR,
-    context: 'payments-oncall',
-  }),
-  record({
     provider: 'jira',
     kind: 'issue',
     identifier: 'FIN-91',
@@ -269,7 +258,7 @@ const RECORDS: ReadonlyArray<InboxRecord> = [
 
 const CURSOR_KEY = orderInboxRecords({ records: RECORDS })[0]?.key ?? null;
 
-const CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'jira', 'sentry', 'slack'];
+const CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'jira', 'sentry'];
 
 type Props = {
   readonly isDrawerClosed?: boolean;

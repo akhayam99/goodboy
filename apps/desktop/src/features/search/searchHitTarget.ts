@@ -1,4 +1,5 @@
 import { NAMES } from '../../shared/utils/names';
+import type { InboxProvider } from '../inbox/types';
 import {
   isSessionExternalTaskProvider,
   type AgentId,
@@ -58,7 +59,7 @@ export type SearchHitTarget =
   | {
       readonly kind: 'inbox';
       readonly workspaceId: WorkspaceId;
-      readonly provider: SessionExternalTaskProvider;
+      readonly provider: InboxProvider;
       readonly recordKey: string;
       readonly label: string;
     }
@@ -101,14 +102,13 @@ const PROVIDER_NAME: Readonly<Record<SessionExternalTaskProvider, string>> = {
   slack: 'Slack',
 };
 
-const RECORD_KIND: Readonly<Record<SessionExternalTaskProvider, string>> = {
+const RECORD_KIND: Readonly<Record<InboxProvider, string>> = {
   linear: 'issue',
   jira: 'issue',
   github: 'issue',
   gitlab: 'issue',
   bitbucket: 'pr',
   sentry: 'error',
-  slack: 'thread',
 };
 
 type Params = {
@@ -219,7 +219,8 @@ export const searchHitTarget = ({ hit }: Params): SearchHitTarget => {
     if (
       hit.workspaceId === null ||
       hit.provider === null ||
-      !isSessionExternalTaskProvider(hit.provider)
+      !isSessionExternalTaskProvider(hit.provider) ||
+      hit.provider === 'slack'
     ) {
       return viaUrl({ hit });
     }

@@ -792,6 +792,21 @@ describe('notification queries', () => {
     });
   });
 
+  it('loads a line about a thread of the team, its unknown action as none', async () => {
+    const db = await seed({});
+    await insertNotification(db, buildNotification({ id: 'named', kind: 'team', read: false }));
+    await db.execute('UPDATE notifications SET action = ? WHERE id = ?', [
+      JSON.stringify({ kind: 'open-team-thread', channelId: 'C1', threadTs: '1.000100' }),
+      'named',
+    ]);
+
+    const [row] = await listNotifications({ db, workspaceId: null });
+    const [bucket] = await countNotifications({ db, workspaceId: null });
+
+    expect(row).toMatchObject({ kind: 'team', read: false, action: null });
+    expect(bucket).toMatchObject({ kind: 'team', read: false, actionKind: null, count: 1 });
+  });
+
   describe('deleteOlderNotificationsOfKey', () => {
     it('keeps the named row and drops the older rows of the key only', async () => {
       const db = await seed({});

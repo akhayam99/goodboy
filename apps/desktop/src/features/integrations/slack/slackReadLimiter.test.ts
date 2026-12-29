@@ -1,16 +1,11 @@
-// @vitest-environment happy-dom
-
-import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   stubStoryInvoke,
-  type StoryStore,
 } from '../../../store/storyHarness';
-import { aSlackBinding } from './testing/aSlackBinding';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -24,29 +19,18 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
-const CHANNELS = Array.from({ length: 50 }, (_, index) => ({
-  id: `C${index}`,
-  name: `channel-${index}`,
-  isMember: true,
-  topic: null,
-  memberCount: 3,
-}));
+const CHANNEL_IDS = Array.from({ length: 50 }, (_, index) => `C${index}`);
 
-let useAppStore: StoryStore;
-let useSlackThreads: typeof import('./SlackStudio/useSlackThreads').useSlackThreads;
 let client: typeof import('./client');
 
 beforeAll(async () => {
-  useAppStore = await importStore();
-  ({ useSlackThreads } = await import('./SlackStudio/useSlackThreads'));
+  await importStore();
   client = await import('./client');
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
 });
-
-afterEach(cleanup);
 
 type Seen = {
   running: number;
@@ -78,34 +62,19 @@ const createWatch = () => {
 };
 
 describe('the reads of Slack', () => {
-  it('never run more than two together, with fifty channels and the inbox mounted four times', async () => {
+  it('never run more than two together, with fifty channels asked for at once', async () => {
     const { seen, read } = createWatch();
-    stubStoryInvoke({
-      slack_list_channels: read({ answer: CHANNELS }),
-      slack_list_users: read({ answer: [] }),
-      slack_list_thread_heads: read({ answer: [] }),
-    });
-    useAppStore.setState({
-      slackChannels: {},
-      slackUsers: {},
-      slackThreadHeads: {},
-      workspaceIntegrations: {
-        [HARBORLINE]: [
-          aSlackBinding({ workspaceId: HARBORLINE, config: { followedChannels: CHANNELS } }),
-        ],
-      },
-    });
+    stubStoryInvoke({ slack_list_thread_heads: read({ answer: [] }) });
 
-    await act(async () => {
-      for (let mount = 0; mount < 4; mount += 1) {
-        renderHook(() => useSlackThreads({ workspaceId: HARBORLINE, isEnabled: true }));
-      }
-    });
-    await waitFor(() => expect(new Set(seen.started).size).toBe(CHANNELS.length + 1));
-    await waitFor(() => expect(seen.running).toBe(0));
+    await Promise.all(
+      CHANNEL_IDS.map((channelId) =>
+        client.slackListThreadHeads({ workspaceId: HARBORLINE, channelId }),
+      ),
+    );
 
     expect(seen.most).toBe(2);
-    expect(seen.started).toHaveLength(CHANNELS.length + 2);
+    expect(seen.running).toBe(0);
+    expect(seen.started).toEqual(CHANNEL_IDS);
   });
 
   it('lets the thread on screen pass before the channels that wait', async () => {

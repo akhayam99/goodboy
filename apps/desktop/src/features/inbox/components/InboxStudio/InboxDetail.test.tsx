@@ -63,21 +63,6 @@ vi.mock('../../../integrations/sentry/SentryIssueDetail', () => ({
   ),
 }));
 
-vi.mock('../../../integrations/slack/SlackThreadDetail', () => ({
-  SlackThreadDetail: ({
-    fallbackMessage,
-    frame,
-  }: {
-    fallbackMessage: { text: string };
-    frame: TestFrame;
-  }) => (
-    <div data-testid="panel">
-      slack-thread:{fallbackMessage.text}
-      {frame.primary}
-    </div>
-  ),
-}));
-
 vi.mock('../../../integrations/bitbucket/BitbucketStudio/PrDetailPanel', () => ({
   PrDetailPanel: ({
     pullRequest,
@@ -116,7 +101,6 @@ const baseErrors = {
   linear: null,
   jira: null,
   sentry: null,
-  slack: null,
   bitbucket: null,
 };
 
@@ -365,42 +349,6 @@ describe('InboxDetail', () => {
     });
 
     expect(screen.getByTestId('panel').textContent).toContain('sentry-error:sentry item');
-  });
-
-  it('renders the slack thread panel', () => {
-    renderDetail({
-      key: 'slack:thread:1',
-      provider: 'slack',
-      kind: 'thread',
-      identifier: '#eng',
-      title: 'slack item',
-      state: 'active',
-      updatedAt: '2026-08-01T10:00:00Z',
-      url: '',
-      stateLabel: 'Open',
-      context: '1 replies',
-      payload: {
-        provider: 'slack',
-        kind: 'thread',
-        channel: { id: 'C1', name: 'eng', isMember: true, topic: null, memberCount: 1 },
-        head: {
-          ts: '1',
-          threadTs: '1',
-          userId: null,
-          botId: null,
-          text: 'slack item',
-          subtype: null,
-          replyCount: 1,
-          replyUserCount: 1,
-          postedAt: null,
-          latestReplyAt: null,
-          reactions: [],
-        },
-        sessionId: null,
-      },
-    });
-
-    expect(screen.getByTestId('panel').textContent).toContain('slack-thread:slack item');
   });
 
   it('renders the bitbucket pr panel', () => {

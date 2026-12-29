@@ -2,9 +2,9 @@ import { Button } from '@goodboy/ui';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailEntry } from '../../view/mailEntryTypes';
+import { ZoneHead } from '../../../../shared/components/ZoneHead';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailKnowCard } from './MailKnowCard';
-import { MailZoneHead } from './MailZoneHead';
 
 type Props = {
   readonly entries: ReadonlyArray<MailEntry>;
@@ -19,7 +19,7 @@ export const MailKnow = ({ entries, isFolded, cursor, actions, onOpen, onToggle 
   const { pressedKey, press } = usePressed();
   return (
     <section aria-label="Good to know" className="flex min-w-0 flex-col gap-tight">
-      <MailZoneHead
+      <ZoneHead
         title="Good to know"
         count={entries.length}
         isFolded={isFolded}

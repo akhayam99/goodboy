@@ -75,7 +75,16 @@ describe('useSlackThread', () => {
     h.state.slackUsers = { [WORKSPACE_ID]: [] };
     h.state.slackChannels = {
       [WORKSPACE_ID]: {
-        channels: [{ id: 'C1', name: 'eng-alerts', isMember: true, topic: null, memberCount: 2 }],
+        channels: [
+          {
+            id: 'C1',
+            name: 'eng-alerts',
+            isMember: true,
+            kind: 'public',
+            topic: null,
+            memberCount: 2,
+          },
+        ],
         loading: false,
         error: null,
       },

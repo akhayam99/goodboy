@@ -109,13 +109,22 @@ Copilot's words are not known, so there the error shows.
 
 ### Usage limit with no fallback
 
-A usage limit with no fallback notifies. When the provider names its reset
-time, it records a limit stop (`store/slices/limitStops/`) holding the
-request, and the error row offers **Continue at** that time next to **Retry**.
-Nothing is scheduled until the person clicks: `continueAfterLimit` starts one
-timer that sends the stored request once on the same model, and
-`cancelLimitContinue` stops it. A new message to the same agent, or a newer
-stop, drops the offer.
+Claude's limit texts ("You've hit your session limit") count as a usage limit,
+the ones of a single model too. The cooldown covers the whole provider.
+
+A usage limit with no fallback notifies. The reset time is the latest reset of
+the full windows Goodboy last read for that provider, else the time in the
+error text (`limitResetAtOf`), and the provider cooldown uses the same one.
+With a reset time, `recordLimitStop` (`store/slices/limitStops/`) saves the
+request in `limit_continuations`, and only once it is saved the error row
+offers **Continue at** that time next to **Retry**. Nothing is scheduled until
+the person clicks. Starting it, and what drops it, is in
+[recovery.md](recovery.md#a-continue-after-a-usage-limit).
+
+A turn that the run of a Lead owns records no stop: `origin: 'delegation'`, or the
+turn that follows a project a Lead or a working helper asked for. A turn sent beside
+the tree would reach neither its budget nor its results. What a helper does instead is in
+[providers.md](../auto/providers.md#a-provider-that-stops-mid-work).
 
 Any other failure leaves the agent in `error` with a retryable error event.
 

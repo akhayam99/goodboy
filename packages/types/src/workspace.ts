@@ -269,6 +269,7 @@ export type SlackIntegrationConfig = Readonly<{
   >;
   hasSelectedChannels: boolean;
   includePrivate: boolean;
+  isToldWhenNamed?: boolean;
   agentPolicy: Readonly<{
     readFollowed: 'allow' | 'off';
     readOthers: 'allow' | 'off';

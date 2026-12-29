@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { brandId, type AgentId, type ProviderRunId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { TranscriptErrorRow } from '../../../../../features/chat/components/TranscriptCards/TranscriptErrorRow';
+import type { LimitStop } from '../../../../../store/slices/limitStops/state';
 import { sceneClock } from '../../sceneClock';
 
 const ANCHOR = '2026-09-07T13:15:00.000Z';
@@ -13,24 +14,32 @@ const SESSION_ID = brandId<SessionId>({ value: 'mock-session-harborline-export' 
 
 const MESSAGE = "You've hit your usage limit. Try again at 18:40.";
 
+const stopAt = ({ isScheduled }: Pick<LimitStop, 'isScheduled'>): LimitStop => ({
+  runId: RUN_ID,
+  agentId: AGENT_ID,
+  sessionId: SESSION_ID,
+  provider: 'anthropic',
+  resetAtMs: sceneClock({ anchor: ANCHOR }).ms({ at: RESET_AT }),
+  isScheduled,
+  input: {
+    sessionId: SESSION_ID,
+    agentId: AGENT_ID,
+    content: 'finish the Harborline export',
+  },
+});
+
+const show = ({ isScheduled }: Pick<LimitStop, 'isScheduled'>): void =>
+  useAppStore.setState({ limitStops: { [RUN_ID]: stopAt({ isScheduled }) } });
+
 export const LimitContinueStage = () => {
   useEffect(() => {
-    useAppStore.getState().recordLimitStop({
-      stop: {
-        runId: RUN_ID,
-        agentId: AGENT_ID,
-        sessionId: SESSION_ID,
-        provider: 'anthropic',
-        resetAtMs: sceneClock({ anchor: ANCHOR }).ms({ at: RESET_AT }),
-        isScheduled: false,
-        input: {
-          sessionId: SESSION_ID,
-          agentId: AGENT_ID,
-          content: 'finish the Harborline export',
-        },
-      },
+    const { continueAfterLimit, cancelLimitContinue } = useAppStore.getState();
+    useAppStore.setState({
+      continueAfterLimit: async () => show({ isScheduled: true }),
+      cancelLimitContinue: async () => show({ isScheduled: false }),
     });
-    return () => useAppStore.getState().clearAgentLimitStops({ agentId: AGENT_ID });
+    show({ isScheduled: false });
+    return () => useAppStore.setState({ limitStops: {}, continueAfterLimit, cancelLimitContinue });
   }, []);
 
   return (

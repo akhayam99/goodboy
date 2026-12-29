@@ -14,6 +14,8 @@ import { slackThreadTitle } from '../threadFormulas';
 import { useConversationPane } from '../../../../shared/components/Conversation/useConversationPane';
 import type { ConversationSource } from '../../../../shared/components/Conversation/types';
 import { SLACK_THREAD_CAPABILITIES, slackConversation } from '../slackConversation';
+import { useSlackEmoji } from '../../../../shared/hooks/useSlackEmoji';
+import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { ThreadReactions } from '../ThreadReactions';
 import { useSlackDraft } from '../useSlackDraft';
 import { useSlackThread } from '../useSlackThread';
@@ -30,6 +32,8 @@ type Props = {
   readonly frame?: RecordFrame | null;
 };
 
+const NO_EMOJI: SlackEmojiTable = new Map();
+
 export const SlackThreadDetail = ({
   workspaceId,
   channelId,
@@ -43,6 +47,7 @@ export const SlackThreadDetail = ({
   const isEnabled = channelId !== '' && threadTs !== '';
   const thread = useSlackThread({ workspaceId, channelId, threadTs, isEnabled });
   const actions = useSlackThreadActions({ workspaceId, channelId, threadTs, isEnabled });
+  const emoji = useSlackEmoji() ?? NO_EMOJI;
   const draft = useSlackDraft({ workspaceId, channelId, threadTs });
 
   useEffect(() => {
@@ -100,6 +105,7 @@ export const SlackThreadDetail = ({
         usersById: new Map(users.map((user) => [user.id, user])),
         userNames,
         channelNames: slackChannelNames({ channels }),
+        emoji,
       }),
       capabilities: SLACK_THREAD_CAPABILITIES,
       isLoading: thread.isLoading,
@@ -119,8 +125,11 @@ export const SlackThreadDetail = ({
           <ThreadReactions
             messageTs={original.ts}
             reactions={original.reactions}
-            isWriting={isWriting}
-            onReact={react}
+            selfUserId={selfUserId}
+            userNames={userNames}
+            emoji={emoji}
+            isDisabled={isWriting || react === null}
+            onPress={(press) => react?.(press)}
           />
         );
       },
@@ -136,6 +145,8 @@ export const SlackThreadDetail = ({
     reply,
     react,
     isWriting,
+    emoji,
+    selfUserId,
   ]);
   const conversation = useConversationPane({ source, resetKey: `${channelId}:${threadTs}` });
   const rootText = messages[0]?.text ?? '';
@@ -164,7 +175,7 @@ export const SlackThreadDetail = ({
         <Notice
           tone="danger"
           placement="inline"
-          title="Slack refused the reaction"
+          title="Slack didn't take the reaction"
           body={actions.error}
         />
       )}

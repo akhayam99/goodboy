@@ -12,6 +12,7 @@ export const GUIDE_PAGES = {
   workflows: { chapterId: 'workflows', name: NAMES.workflows },
   chat: { chapterId: 'chat', name: NAMES.chat },
   mail: { chapterId: 'mail', name: NAMES.mail },
+  team: { chapterId: 'team', name: NAMES.team },
   calendar: { chapterId: 'calendar', name: NAMES.calendar },
   meetings: { chapterId: 'calendar', name: NAMES.meetings },
   connections: { chapterId: 'providers', name: NAMES.accounts },

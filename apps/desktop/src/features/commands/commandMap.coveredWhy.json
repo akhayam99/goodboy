@@ -18,6 +18,8 @@
   "shortcut:place.6": "the key opens a page; place.open opens it by name",
   "shortcut:place.7": "the key opens a page; place.open opens it by name",
   "shortcut:place.8": "the key opens a page; place.open opens it by name",
+  "shortcut:place.9": "the key opens a page; place.open opens it by name",
+  "shortcut:place.10": "the key opens a page; place.open opens it by name",
   "shortcut:session.switcher": "the switcher picks a session; session.open names it",
   "shortcut:session.switcherBack": "the switcher picks a session; session.open names it",
   "shortcut:settings.shortcuts": "the shortcuts list is a section of settings.open",

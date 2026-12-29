@@ -162,6 +162,7 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   chat: ['features/workspace-chat/components/ChatRoom/index.tsx'],
   connections: ['features/connections/components/ConnectionsIndex/index.tsx'],
   mail: ['features/mail/components/MailPage/index.tsx'],
+  team: ['features/team/components/TeamPage/TeamPane.tsx'],
   calendar: ['features/calendar/components/CalendarPage/index.tsx'],
   workspace: ['app/components/WorkspacePage/index.tsx'],
   calendarMeeting: [
@@ -189,6 +190,7 @@ const SPLIT_DETAIL_FILES: Readonly<Partial<Record<StudioKind, ReadonlyArray<stri
   chat: ['features/workspace-chat/components/ChatStudio.tsx'],
   inbox: ['features/inbox/components/InboxStudio/InboxStudioLayout.tsx'],
   mail: ['features/mail/components/MailPage/index.tsx'],
+  team: ['features/team/components/TeamPage/index.tsx'],
   settings: ['features/settings/components/SettingsStudio/index.tsx'],
 };
 

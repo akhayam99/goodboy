@@ -7,12 +7,6 @@ import { goalFromMergeRequest } from '../integrations/gitlab/gitlabGoalFromMerge
 import { goalFromIssue as goalFromLinearIssue } from '../integrations/linear/linearGoalFromIssue';
 import { goalFromIssue as goalFromJiraIssue } from '../integrations/jira/jiraGoalFromIssue';
 import { goalFromSentry } from '../integrations/sentry/goalFromSentry';
-import { goalFromThread } from '../integrations/slack/goalFromThread';
-import {
-  slackThreadExternalId,
-  slackThreadIdentifier,
-  slackThreadTitle,
-} from '../integrations/slack/threadFormulas';
 import { goalFromPullRequest } from '../integrations/bitbucket/bitbucketGoalFromPullRequest';
 import { bitbucketPrIdentifier } from '../integrations/bitbucket/bitbucketPrIdentifier';
 import { bitbucketPrUrl } from '../integrations/bitbucket/bitbucketPrUrl';
@@ -152,29 +146,6 @@ export const launchSpecFor = ({ record }: Params): LaunchSpec | null => {
         goalSeed,
         externalTask,
         briefSource: issueBriefSourceFor({ task: externalTask, body: goalSeed }),
-      };
-    }
-    case 'slack': {
-      const threadTs = payload.head.threadTs ?? payload.head.ts;
-      const goalSeed = goalFromThread({
-        channelName: payload.channel.name,
-        messages: [payload.head],
-      });
-      const externalTask = {
-        provider: 'slack',
-        externalId: slackThreadExternalId({ channelId: payload.channel.id, threadTs }),
-        identifier: slackThreadIdentifier({
-          channelName: payload.channel.name,
-          text: payload.head.text,
-        }),
-        url: record.url,
-        title: slackThreadTitle({ text: payload.head.text }),
-      } satisfies LaunchExternalTask;
-      return {
-        linkedSessionId,
-        goalSeed,
-        externalTask,
-        briefSource: issueBriefSourceFor({ task: externalTask, body: goalSeed, noun: 'thread' }),
       };
     }
     case 'bitbucket': {

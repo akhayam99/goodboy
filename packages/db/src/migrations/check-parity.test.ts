@@ -8,6 +8,7 @@ import {
   EXTERNAL_TASK_RELATIONS,
   EXTERNAL_TASK_SCOPES,
   HISTORY_PLAN_STATES,
+  LIMIT_CONTINUATION_STATES,
   MAIL_ACCOUNT_SOURCES,
   MAIL_HIDE_KINDS,
   MAIL_MARK_KINDS,
@@ -20,6 +21,8 @@ import {
   SESSION_DECISION_AUTHORS,
   SESSION_DECISION_STATUSES,
   SESSION_EVENT_KINDS,
+  TEAM_AGENT_WRITE_KINDS,
+  TEAM_MARK_KINDS,
   WORKSPACE_AUDIENCES,
 } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
@@ -56,6 +59,7 @@ const CHECKED_CONSTANTS: Readonly<Record<string, Values>> = {
   'chat_messages.status': CHAT_MESSAGE_STATUSES,
   'chat_session_links.kind': CHAT_SESSION_LINK_KINDS,
   'history_plans.state': HISTORY_PLAN_STATES,
+  'limit_continuations.state': LIMIT_CONTINUATION_STATES,
   'mail_accounts.source': MAIL_ACCOUNT_SOURCES,
   'mail_hides.kind': MAIL_HIDE_KINDS,
   'mail_marks.kind': MAIL_MARK_KINDS,
@@ -70,6 +74,8 @@ const CHECKED_CONSTANTS: Readonly<Record<string, Values>> = {
   'session_events.kind': SESSION_EVENT_KINDS,
   'session_external_tasks.relation': EXTERNAL_TASK_RELATIONS,
   'session_external_tasks.scope': EXTERNAL_TASK_SCOPES,
+  'team_agent_writes.kind': TEAM_AGENT_WRITE_KINDS,
+  'team_marks.kind': TEAM_MARK_KINDS,
   'workspaces.audience': WORKSPACE_AUDIENCES,
   'workspaces.default_permission_mode': CLAUDE_PERMISSION_MODES,
 };

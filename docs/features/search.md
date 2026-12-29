@@ -9,16 +9,17 @@ Move between your places from the rail on the left, in one even column, with set
 #### The rail
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
-- **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
+- **Home**, **Board**, **Tasks** and **Chat** are your work: what waits for you, your sessions, what your tools send you and a quick question.
+- After a small space, **Mail**, **Team** and **Calendar** are your people and your time. **Workspace** follows after another one.
 - The run rules, once called **Lead and workflows**, are **Rules › Initiative** on the Workspace page. **Impact** opens from **This month** on the same page, or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
-- At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
+- At the foot sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
 - **Reset panel layout**, in the menu bar and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
 - If your saved layout cannot be read, the default one starts and the note says so.
-- An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
+- An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks. The number on **Team** counts the threads that wait for you, with a dot when one is new.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 
-The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its number, **⌃1** to **⌃8** in the order of the sidebar.
+The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its key: **⌃1** to **⌃8**, **⌃9** for **Mail** and **⌃0** for **Team**.
 
 #### Find a session
 
@@ -101,7 +102,7 @@ Right click a session, agent, run, artifact, pull request, file or message to se
 ## Under the hood
 
 - **Places rail**: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders New, the places and the foot. `apps/desktop/src/shared/navigation/destinations.ts` owns their order, their full names and Ports' menu home. `apps/desktop/src/shared/navigation/railRowOf.ts` gives every page the one row it lights.
-- **Places rail signals**: `apps/desktop/src/app/components/ShellLeft/railMarkOf.ts` selects Board's count and Tasks' dot from `apps/desktop/src/app/components/ShellLeft/useDoorSignals/index.ts`. New's draft mark is derived in `apps/desktop/src/app/components/ShellLeft/index.tsx`.
+- **Places rail signals**: `apps/desktop/src/app/components/ShellLeft/railMarkOf.ts` selects Board's count, Tasks' dot and Team's number with its dot from `apps/desktop/src/app/components/ShellLeft/useDoorSignals/index.ts`. New's draft mark is derived in `apps/desktop/src/app/components/ShellLeft/index.tsx`.
 - **Places rail size**: `apps/desktop/src/App.tsx` supplies the rail to `packages/ui/src/components/AppShell.tsx` without a fold control, and `AppShell` draws its resize handle. `packages/ui/src/components/ShellRail/useShellRailForm/index.ts`, `packages/ui/src/components/ShellRail/shellRailGeometry.ts` and `packages/ui/src/components/ShellRail/ShellRailItem.tsx` own the width breakpoint, words and tooltips.
 
 - **Tools rail and grid**: `apps/desktop/src/app/components/ShellToolRail.tsx` draws the five tools in the footer bar through `ToolbarPortal`, and `apps/desktop/src/features/session/components/SessionTools/sessionTools.ts` lists the five tools. `apps/desktop/src/store/slices/drawer/gridAfterOpen.ts` places a new tool, `packages/ui/src/dockLayout.ts` lays out the page, detail, grid and rail, and `apps/desktop/src/features/workspace/hooks/useWindowDockGrid/watchWindowDockGrid.ts` saves and restores the grid per workspace window.

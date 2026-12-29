@@ -26,7 +26,6 @@ const ITEM_NOUN: Readonly<Record<InboxProvider, string>> = {
   linear: 'issues',
   jira: 'issues',
   sentry: 'errors',
-  slack: 'threads',
   bitbucket: 'pull requests',
 };
 

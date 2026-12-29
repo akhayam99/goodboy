@@ -50,7 +50,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Now pill',
-        desc: 'Counts running sessions and scripts from any screen. A click lists them. Sessions that need you put an amber number on Board in the rail.',
+        desc: 'Counts running sessions and scripts from any screen. A click lists them.',
       },
     ],
     links: [{ label: 'Open board', target: { kind: 'board' } }],
@@ -69,7 +69,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.tasks,
-        desc: 'Issues, pull requests, threads and errors in one list, opening on For you: assigned to you, starred or linked to your sessions. Filters narrows by source, type and folder.',
+        desc: 'Issues, pull requests and errors in one list, opening on For you: assigned to you, starred or linked to your sessions. Filters narrows by source, type and folder.',
       },
       {
         term: 'Start from anything',
@@ -81,7 +81,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Integration pages',
-        desc: `Each tool has a page in ${NAMES.accounts}, and a missing key gets Paste a new key. On Slack's, pick the channels and what agents may do; replies default to Ask first.`,
+        desc: `Each tool has a page in ${NAMES.accounts}; a missing key gets Paste a new key. Slack's says what agents may do, Ask first by default.`,
       },
     ],
     links: [
@@ -96,11 +96,33 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
   },
   {
+    id: 'chat',
+    group: 'places',
+    place: 'chat',
+    title: NAMES.chat,
+    lead: `${placeMeaning({ id: 'chat' })} It reads every project and never changes a file.`,
+    points: [
+      {
+        term: 'Chats',
+        desc: 'The list groups Pinned, Today, This week and Idle, with Archived at the foot.',
+      },
+      {
+        term: 'Ask is Chat',
+        desc: 'Ask, on the Tools rail, is a chat beside the page you are on. It lands in this list.',
+      },
+      {
+        term: 'Start work from chat',
+        desc: 'Drafts a session from an answer. It opens Start a run with the brief.',
+      },
+    ],
+    links: [],
+  },
+  {
     id: 'mail',
     group: 'places',
     place: 'mail',
     title: NAMES.mail,
-    lead: `${placeMeaning({ id: 'mail' })} Open it from Search or run. Nothing in your mailbox is sent, moved or deleted.`,
+    lead: `${placeMeaning({ id: 'mail' })} Nothing in your mailbox is sent, moved or deleted.`,
     points: [
       {
         term: 'For you',
@@ -122,26 +144,31 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     links: [],
   },
   {
-    id: 'chat',
+    id: 'team',
     group: 'places',
-    place: 'chat',
-    title: NAMES.chat,
-    lead: `${placeMeaning({ id: 'chat' })} It reads every project and never changes a file.`,
+    place: 'team',
+    title: NAMES.team,
+    lead: `${placeMeaning({ id: 'team' })} It reads public channels, about once a minute.`,
     points: [
       {
-        term: 'Chats',
-        desc: 'The list groups Pinned, Today, This week and Idle, with Archived at the foot.',
+        term: 'For you',
+        desc: 'Threads that name you or answer you. A reply, a reaction or Done clears one.',
       },
       {
-        term: 'Ask is Chat',
-        desc: 'Ask, on the Tools rail, is a chat in a side panel. It follows where you are, the workspace or a session, and lands in this list.',
+        term: 'Later',
+        desc: 'Aside until 9:00 tomorrow, or until someone writes.',
       },
       {
-        term: 'Start work from chat',
-        desc: 'Drafts a session from an answer. It opens Start a run with the brief.',
+        term: 'In a thread',
+        desc: 'Reply, react or start a session. Nothing leaves without a press.',
       },
     ],
-    links: [],
+    links: [
+      {
+        label: `Open ${NAMES.accounts}`,
+        target: { kind: 'studio', studio: { kind: 'connections', focus: null } },
+      },
+    ],
   },
   {
     id: 'calendar',
@@ -152,7 +179,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Day and Week',
-        desc: 'Week shows seven days from today and Day shows today, and each workspace remembers which. Previous steps back, Next forward and Today returns.',
+        desc: 'Week shows seven days from today, Day shows today, and each workspace remembers which.',
       },
       {
         term: 'Now and next',
@@ -160,7 +187,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Before a call',
-        desc: 'A click on a meeting opens a drawer beside the week with Join call and Copy link.',
+        desc: 'A click on a meeting opens Join call and Copy link.',
       },
       {
         term: 'Meetings',
@@ -347,7 +374,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Its rail lists the pages of this Mac. Rules and models are in Workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens on the page you used last. Rules and models are in Workspace; providers and integrations are in ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',

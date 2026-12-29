@@ -142,7 +142,7 @@
   "apps/desktop/src/features/inbox/components/InboxStudio/InboxStarredGroup.test.tsx": 3,
   "apps/desktop/src/features/inbox/components/InboxStudio/InboxStudioLayout.test.tsx": 3,
   "apps/desktop/src/features/inbox/components/InboxStudio/index.reply.test.tsx": 1,
-  "apps/desktop/src/features/inbox/components/InboxStudio/index.test.tsx": 24,
+  "apps/desktop/src/features/inbox/components/InboxStudio/index.test.tsx": 21,
   "apps/desktop/src/features/inbox/components/InboxStudio/TaskGroupRows.test.tsx": 3,
   "apps/desktop/src/features/inbox/hooks/useRecordFrame/index.test.tsx": 2,
   "apps/desktop/src/features/integrations/bitbucket/BitbucketStudio/usePrVerbs/index.test.tsx": 1,

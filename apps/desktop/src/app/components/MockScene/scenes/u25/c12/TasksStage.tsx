@@ -44,7 +44,6 @@ const NOT_LOADING: Readonly<Record<InboxProvider, boolean>> = {
   linear: false,
   jira: false,
   sentry: false,
-  slack: false,
   bitbucket: false,
 };
 
@@ -80,7 +79,7 @@ export const TasksStage = ({
   lookup = null,
   drawer = null,
   full = null,
-  connected = ['github', 'linear', 'jira', 'sentry', 'slack'],
+  connected = ['github', 'linear', 'jira', 'sentry'],
   onSeed,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);

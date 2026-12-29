@@ -281,60 +281,17 @@ const sentryRecord = ({ index, minutes }: RecordParams): InboxRecord => {
   };
 };
 
-const slackRecord = ({ index, minutes }: RecordParams): InboxRecord => {
-  const ts = `1760600${String(index).padStart(3, '0')}.000100`;
-  const text = `Can someone look at ${topicOf({ index: index + 1 }).toLowerCase()}?`;
-  return {
-    key: `slack:thread:${ts}`,
-    provider: 'slack',
-    kind: 'thread',
-    identifier: '#payments',
-    title: text,
-    state: 'active',
-    stateLabel: 'Open',
-    updatedAt: isoAgo({ minutes }),
-    url: `https://example.invalid/slack/${ts}`,
-    context: 'payments',
-    payload: {
-      provider: 'slack',
-      kind: 'thread',
-      channel: { id: 'C-PAYMENTS', name: 'payments', isMember: true, topic: null, memberCount: 12 },
-      head: {
-        ts,
-        threadTs: ts,
-        userId: null,
-        botId: null,
-        text,
-        subtype: null,
-        replyCount: 2,
-        replyUserCount: 2,
-        postedAt: null,
-        latestReplyAt: null,
-        reactions: [],
-      },
-      sessionId: null,
-    },
-  };
-};
-
 type CountParams = {
   readonly linear: number;
   readonly github: number;
   readonly jira: number;
   readonly sentry: number;
-  readonly slack: number;
 };
 
 const range = ({ count }: RangeParams): ReadonlyArray<number> =>
   Array.from({ length: count }, (_, index) => index);
 
-const tasksOf = ({
-  linear,
-  github,
-  jira,
-  sentry,
-  slack,
-}: CountParams): ReadonlyArray<InboxRecord> => [
+const tasksOf = ({ linear, github, jira, sentry }: CountParams): ReadonlyArray<InboxRecord> => [
   LEDGER_RECORD,
   ...range({ count: linear - 1 }).map((index) =>
     linearRecord({
@@ -346,7 +303,6 @@ const tasksOf = ({
   ...range({ count: github }).map((index) => githubRecord({ index, minutes: 12 + index * 9 })),
   ...range({ count: jira }).map((index) => jiraRecord({ index, minutes: 30 + index * 11 })),
   ...range({ count: sentry }).map((index) => sentryRecord({ index, minutes: 6 + index * 13 })),
-  ...range({ count: slack }).map((index) => slackRecord({ index, minutes: 20 + index * 17 })),
 ];
 
 export const WORKSPACE_TASKS = tasksOf({
@@ -354,5 +310,4 @@ export const WORKSPACE_TASKS = tasksOf({
   github: 12,
   jira: 380,
   sentry: 172,
-  slack: 48,
 });

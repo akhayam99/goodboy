@@ -36,8 +36,6 @@ const startKindOf = ({ record }: Params): StartKind | null => {
       return payload.role === 'review-requested' ? 'review' : 'panel';
     case 'gitlab':
       return payload.kind === 'issue' ? 'kickoff' : 'panel';
-    case 'slack':
-      return 'panel';
     case 'bitbucket':
       return payload.repo == null ? null : 'panel';
   }

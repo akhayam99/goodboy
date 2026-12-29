@@ -27,7 +27,6 @@ describe('startFromRecord', () => {
     ['linear:issue:1', 'kickoff', 'Start from ENG-1'],
     ['jira:issue:1', 'kickoff', 'Start from GBY-1'],
     ['sentry:error:1', 'kickoff', 'Start from GBY-1'],
-    ['slack:thread:1', 'panel', 'Start from #eng'],
     ['bitbucket:pr:1', 'panel', 'Start from #1'],
     ['gitlab:mr:1', 'panel', 'Start from !1'],
   ] as const)('sends %s to %s with the label %s', (key, kind, label) => {

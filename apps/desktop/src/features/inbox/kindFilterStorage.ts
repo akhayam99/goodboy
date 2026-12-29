@@ -37,10 +37,11 @@ const storedSource = ({ source, providers }: SourceParams): InboxProvider | null
     return undefined;
   }
   const legacy: ReadonlyArray<unknown> = providers;
-  if (!legacy.every((provider) => isInboxProvider(provider))) {
+  const known = legacy.filter(isInboxProvider);
+  if (legacy.length > 0 && known.length === 0) {
     return undefined;
   }
-  return INBOX_PROVIDERS.find((provider) => legacy.includes(provider)) ?? null;
+  return INBOX_PROVIDERS.find((provider) => known.includes(provider)) ?? null;
 };
 
 const inboxFiltersPref = ({ workspaceId }: Params) =>

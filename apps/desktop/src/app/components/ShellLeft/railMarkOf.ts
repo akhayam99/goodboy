@@ -19,6 +19,15 @@ export const railMarkOf = ({ id, signal }: Params): ShellRailMark | null => {
       tone: signal.tone === 'danger' ? 'danger' : 'warning',
     };
   }
+  if (id === 'team') {
+    return {
+      kind: 'count',
+      count: signal.count,
+      name: signal.fact,
+      tone: 'neutral',
+      isUnread: signal.isUnread,
+    };
+  }
   if (id === 'inbox' && signal.isUnread) {
     return { kind: 'dot', name: signal.fact };
   }

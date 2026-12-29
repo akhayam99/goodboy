@@ -11,13 +11,12 @@ const NONE: Readonly<Record<InboxProvider, number>> = {
   linear: 0,
   jira: 0,
   sentry: 0,
-  slack: 0,
   bitbucket: 0,
 };
 
 const COUNTS: InboxFacetCounts = {
   view: { all: 7, assigned: 5, starred: 1, 'in-progress': 2, 'with-session': 1, closed: 0 },
-  kind: { issue: 5, 'pr-mr': 0, thread: 0, error: 2 },
+  kind: { issue: 5, 'pr-mr': 0, error: 2 },
   source: { ...NONE, github: 5, sentry: 2 },
   project: () => 0,
   hasProjectMapping: true,
@@ -29,7 +28,6 @@ const NOT_LOADING: Readonly<Record<InboxProvider, boolean>> = {
   linear: false,
   jira: false,
   sentry: false,
-  slack: false,
   bitbucket: false,
 };
 
@@ -73,7 +71,6 @@ describe('InboxFacetRail', () => {
     const type = section('Type');
     expect(within(type).getByRole('button', { name: /Issues/ })).toBeDefined();
     expect(within(type).getByRole('button', { name: /Errors/ })).toBeDefined();
-    expect(within(type).queryByRole('button', { name: /Threads/ })).toBeNull();
     expect(within(type).getByRole('button', { name: /Pull requests/ })).toBeDefined();
   });
 

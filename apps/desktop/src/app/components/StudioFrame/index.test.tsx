@@ -44,6 +44,7 @@ const STUDIO_KINDS: ReadonlyArray<StudioKind> = [
   'addWorkspace',
   'inbox',
   'mail',
+  'team',
   'impact',
   'changelog',
   'notifications',

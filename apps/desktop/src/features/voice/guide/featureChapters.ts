@@ -21,6 +21,7 @@ export const FEATURE_CHAPTERS: Readonly<Record<string, string>> = {
   storage: 'storage',
   support: 'help',
   switching: 'shell',
+  team: 'team',
   transcription: 'calendar',
   voice: 'voice',
   workflows: 'workflows',

@@ -93,6 +93,7 @@ describe('useRetryRun', () => {
     expect(sendTurn).toHaveBeenCalledWith(
       expect.objectContaining({
         content: 'Go on.',
+        retryOf: FAILED_RUN,
         resolvedAsks: {
           denied: [],
           held: [expect.objectContaining({ toolUseId: 'tool-migrate', scope: 'once' })],

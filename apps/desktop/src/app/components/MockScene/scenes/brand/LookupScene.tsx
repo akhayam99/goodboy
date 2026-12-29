@@ -9,7 +9,6 @@ import { InboxDetail } from '../../../../../features/inbox/components/InboxStudi
 import { InboxLookupGroup } from '../../../../../features/inbox/components/InboxStudio/InboxLookupGroup';
 import { adaptLinearIssues } from '../../../../../features/inbox/adapters/linear';
 import { adaptSentryIssues } from '../../../../../features/inbox/adapters/sentry';
-import { adaptSlackThreads } from '../../../../../features/inbox/adapters/slack';
 import { adaptGithubIssues } from '../../../../../features/inbox/adapters/github';
 import { NO_INBOX_FILTERS, filterInboxRecords } from '../../../../../features/inbox/kindFilter';
 import type { InboxProvider, InboxRecord } from '../../../../../features/inbox/types';
@@ -27,7 +26,6 @@ import { WORKSPACE_ID } from '../BoardScene';
 import { TasksStage } from '../u25/c12/TasksStage';
 import { BRAND_PEOPLE, BRAND_PROJECTS, BRAND_SESSION, BRAND_WORKSPACE_NAME } from './canon';
 import { HBL_398, HBL_412, kickoffIsoAgo, linearBindingOf } from './kickoffIssues';
-import { SLACK_HEAD, SLACK_ONCALL_CHANNEL } from './slackThread';
 import { LINEAR_PICKER_ANSWERS } from '../linearPickerAnswers';
 
 const noop = () => undefined;
@@ -92,17 +90,6 @@ const SENTRY_ISSUE: SentryIssue = {
 };
 
 const [SENTRY_RECORD] = adaptSentryIssues({ rows: [{ issue: SENTRY_ISSUE, sessionId: null }] });
-
-const SLACK_RECORDS = adaptSlackThreads({
-  groups: [
-    {
-      key: SLACK_ONCALL_CHANNEL.id,
-      label: SLACK_ONCALL_CHANNEL.name,
-      rows: [{ channel: SLACK_ONCALL_CHANNEL, head: SLACK_HEAD, sessionId: null }],
-    },
-  ],
-  now: new Date(),
-});
 
 const HBL_414: LinearIssue = {
   ...HBL_398,
@@ -215,7 +202,6 @@ const other = ({ provider, kind, identifier, title, state, ago }: OtherParams): 
   }) as unknown as InboxRecord;
 
 const INBOX: ReadonlyArray<InboxRecord> = [
-  ...SLACK_RECORDS,
   ...(HBL_414_RECORD === undefined ? [] : [HBL_414_RECORD]),
   ...(HBL_398_RECORD === undefined ? [] : [HBL_398_RECORD]),
   other({
@@ -266,22 +252,6 @@ const INBOX: ReadonlyArray<InboxRecord> = [
     state: 'alert',
     ago: 2 * DAY,
   }),
-  other({
-    provider: 'slack',
-    kind: 'thread',
-    identifier: '#ledger',
-    title: 'Snapshot diff for Friday is attached',
-    state: 'open',
-    ago: 3 * HOUR,
-  }),
-  other({
-    provider: 'slack',
-    kind: 'thread',
-    identifier: '#releases',
-    title: 'notify-relay 4.12 is out',
-    state: 'open',
-    ago: DAY,
-  }),
 ];
 
 const STARRED_KEYS = new Set(
@@ -306,7 +276,7 @@ const VISIBLE = filterInboxRecords({
   filters: NO_INBOX_FILTERS,
 });
 
-const CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'sentry', 'slack'];
+const CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'sentry'];
 
 const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
   github: null,
@@ -314,7 +284,6 @@ const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
   linear: null,
   jira: null,
   sentry: null,
-  slack: null,
   bitbucket: null,
 };
 
@@ -324,7 +293,6 @@ const NOT_LOADING: Readonly<Record<InboxProvider, boolean>> = {
   linear: false,
   jira: false,
   sentry: false,
-  slack: false,
   bitbucket: false,
 };
 

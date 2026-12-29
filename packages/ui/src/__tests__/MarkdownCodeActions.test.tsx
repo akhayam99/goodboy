@@ -20,7 +20,9 @@ describe('Markdown code block header', () => {
     const { container } = render(<Markdown text={TEXT} />);
     expect(container.querySelectorAll('pre')).toHaveLength(2);
     const langs = [...container.querySelectorAll('[data-slot="code-block-lang"]')];
-    expect(langs.map((lang) => lang.textContent)).toEqual(['bash', '']);
+    expect(langs.map((lang) => lang.textContent)).toEqual(['bash']);
+    const plain = [...container.querySelectorAll('[data-block="code"]')].at(-1);
+    expect(plain?.querySelector('[data-slot="code-block-header"]')).toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 

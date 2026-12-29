@@ -5,12 +5,15 @@ mod browser_act;
 mod cli;
 mod dispatch;
 mod github;
+mod harmless_mentions;
 mod limits;
 pub mod mount;
 pub mod project;
 pub mod protocol;
 mod series;
+mod slack;
 pub mod tool_need;
+mod untrusted;
 
 use std::path::{Path, PathBuf};
 use std::process::Command;

@@ -550,6 +550,29 @@ describe('sendTurn, provider failure fallback', () => {
     expect(call?.prompt).toContain('WHOLE TURN');
   });
 
+  it.each(['delegation', 'mount-continuation'] as const)(
+    'offers no continue on a %s turn of a Lead, whose work goes on through its run',
+    async (origin) => {
+      setup();
+      await resumableLead();
+      useAppStore.setState({ providerCooldowns: {}, limitStops: {} });
+      storySpies.runTurn.mockImplementation(async function* () {
+        throw new Error(USAGE_LIMIT_MESSAGE);
+      });
+
+      await expect(
+        useAppStore.getState().sendTurn({
+          sessionId: SESSION_ID,
+          agentId: AGENT_A,
+          content: 'WHOLE TURN: state, digest and news from Harborline',
+          origin,
+        }),
+      ).rejects.toThrow('usage limit');
+
+      expect(useAppStore.getState().limitStops).toEqual({});
+    },
+  );
+
   it('leaves an unclassified failure in the error state without retrying', async () => {
     setup();
     storySpies.runTurn.mockImplementation(async function* () {
@@ -598,7 +621,7 @@ describe('sendTurn, provider failure fallback', () => {
       severity: 'warning',
       title: 'Provider at its usage limit',
     });
-    expect(notification?.body).toContain('Claude is at its usage limit. You can continue it at');
+    expect(notification?.body).toContain('Claude is at its usage limit. You can continue it ');
     const resetAtMs = parseUsageLimitResetAt({ message: USAGE_LIMIT_MESSAGE }) ?? 0;
     const untilReset = resetAtMs - Date.now();
     expect(scheduled.some((delay) => Math.abs(delay - untilReset) < 5_000)).toBe(false);

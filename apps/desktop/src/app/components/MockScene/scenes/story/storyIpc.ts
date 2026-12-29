@@ -143,6 +143,8 @@ export const storyIpcAnswer = ({ command, payload }: AnswerParams): unknown => {
       const channelId = fieldOf({ payload, key: 'channelId' });
       return typeof channelId === 'string' ? storySlackHeads({ channelId }) : [];
     }
+    case 'slack_reader_open_thread':
+      return null;
     case 'slack_get_thread': {
       const channelId = fieldOf({ payload, key: 'channelId' });
       const threadTs = fieldOf({ payload, key: 'threadTs' });

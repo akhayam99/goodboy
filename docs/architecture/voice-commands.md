@@ -640,6 +640,12 @@ whole phrase.
   match the words (`lookToolsOf`) with their argument lines, and the loop adds
   them to the list of the next rounds. `parseVoiceTurn` still checks a call
   against the full registry, and the gates of `runVoicePlan` do not change.
+- **Handing work over.** `turnShortlistOf` always offers the one hand over tool
+  that fits the place (`lead.send`, `session.startRun` or `session.start`), so
+  the shortlist never says whether a phrase is work. The rule in
+  `buildVoiceTurn` does: source code, a look through a project, or acting inside
+  a website the person named or has open. A request about the app or a wish for
+  the world outside with no tool gets a sentence that says so.
 - **Compact lines.** A do line is name, args with types and one summary, no
   example phrases. The examples stay in the command map, where the fast lane
   and the match read them.

@@ -4,7 +4,6 @@
   "apps/desktop/src/features/integrations/gitlab/MergeRequest/useGitlabIssues.ts": 1,
   "apps/desktop/src/features/integrations/jira/JiraStudio/useJiraIssues.ts": 1,
   "apps/desktop/src/features/integrations/linear/LinearStudio/useLinearIssues.ts": 2,
-  "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.ts": 1,
   "apps/desktop/src/features/monitoring/hooks/useMonitoringModel/index.ts": 1,
   "apps/desktop/src/features/palette/hooks/useCommandEntries/index.ts": 2,
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/SavedModelsNotice.tsx": 1,

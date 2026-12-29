@@ -1,4 +1,4 @@
-import type { ChatId, MeetingId, SessionId } from '@goodboy/types';
+import type { ChatId, MeetingId, SessionId, TeamThreadKey } from '@goodboy/types';
 import type { ImpactScope } from '../../../features/impact/lib';
 import type { InboxKind, InboxProvider } from '../../../features/inbox/types';
 import type { SettingsFlow, SettingsFocus } from '../../../features/settings/settingsFocus';
@@ -23,6 +23,7 @@ export type StudioPlace =
   | { readonly kind: 'connections'; readonly focus?: ConnectionsFocus | null }
   | { readonly kind: 'chat'; readonly chatId: ChatId | null }
   | { readonly kind: 'mail' }
+  | { readonly kind: 'team'; readonly thread?: TeamThreadKey | null }
   | { readonly kind: 'calendar' }
   | {
       readonly kind: 'workspace';
@@ -69,6 +70,8 @@ export const studioKey = ({ studio }: KeyParams): string => {
     case 'mail':
     case 'calendar':
       return studio.kind;
+    case 'team':
+      return joined(['team', studio.thread?.channelId, studio.thread?.threadTs]);
     case 'calendarMeeting':
       return joined(['calendarMeeting', studio.meetingId]);
     default: {

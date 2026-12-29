@@ -22,6 +22,8 @@ const scopesOf = ({ place }: Params): ReadonlyArray<ShortcutScope> => {
     case 'calendar':
     case 'calendarMeeting':
       return ['calendarPage'];
+    case 'team':
+      return ['list'];
     case null:
       return ['composer', 'codeSession'];
     case 'inbox':

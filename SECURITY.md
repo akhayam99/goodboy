@@ -45,11 +45,13 @@ Goodboy runs on your machine with no server in the middle, and the app you downl
 
 ### Network requests
 
-Apart from signing in to a provider, Goodboy goes online in seven cases:
+Apart from signing in to a provider, Goodboy goes online in eight cases:
 
 - A calendar link you added is read over https from its own host, at most once every 15 minutes while Calendar needs it. See **Your calendar**
 
 - A mailbox you connected with an app password is read over TLS from its own server while Goodboy is open on a workspace that shows it. An account of the Mail app is read through that app. See **Your mail**
+
+- The public channels you follow in a Slack you connected are read over https from Slack while Goodboy is open. See **Your Slack**
 
 - A release build checks for its own updates against a published list of versions (the manifest). This, the speech model download and a mail sender's logo below are the only requests Goodboy makes without you asking, and the update check only when no provider is connected. Goodboy verifies an update before it installs it, and downloads that release's changelog pictures in the background at the same time, cached under `~/.goodboy/cache/changelog` (30 MB cap, oldest release evicted first)
 - Some actions send one request each, and only because you clicked them. These are opening **What's new** (it fetches release dates only, and downloads a picture for the release you are viewing if it is not already cached; the notes themselves are packaged with the app), pressing **Load image** on an image inside rendered Markdown, and sending a bug report. A reviewer's or commenter's picture is the one exception to "only because you clicked": Goodboy fetches it from Rust, never from the page's webview, over https only, from the address your provider's own data names, and only once per address per run. A refused or failed picture shows a letter on a colour instead, and Goodboy does not ask again until the next run. While you type a report with GitHub connected, the sheet also searches the open Goodboy issues for a match, half a second after you stop typing
@@ -88,6 +90,16 @@ For both:
 - **Start session** sends the goal you write. The mail, and what fits of its conversation, goes with it as untrusted text unless you turn off **Add the text of the mail**, and the session asks before it does something risky
 - A sender logo and the age of a domain send a domain name and nothing else. A logo is asked by itself only for the companies the app lists and for domains you wrote to; for others only when you press **Check sender**. See **Network requests**
 - **Disconnect** removes a mailbox and its password, and **Erase mail data** removes every mailbox, your marks and the sender logos kept on disk
+
+### Your Slack
+
+Slack is off until you paste your own key. Goodboy reads the public channels you follow, about once a minute while it is open.
+
+- Messages stay in memory and go when you quit. The database keeps which threads you opened, finished or put aside, how far each channel was read and where an agent wrote for you, by id and time, never the words
+- Text is saved only in what you turn into work: a draft or a session
+- On the Team page a reply or a reaction leaves only when you press its button
+- Agents in a session follow what you allow in **Accounts**. They cannot open a private channel or a direct message, and a channel that Slack doesn't answer for counts as private
+- When you disconnect Slack from the last workspace that uses your key, what the database keeps about your threads goes too
 
 ### Your calendar
 

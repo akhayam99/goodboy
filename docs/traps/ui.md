@@ -88,6 +88,10 @@ An open fence (`isClosed: false`) stays plain text until its closing fence, so a
 
 Models write `<<</decision>>`. `stripHtml` in `parseMarkdown.ts` would drop `</decision>` as html and nest every later block, so it reads a run of `<` before `/` as `<<`. Keep new tag stripping behind that branch.
 
+### Words of others are escaped before they reach Markdown
+
+`Markdown` drops a tag it does not know and loads `<img src>`, so a message that spells `<Button>` would lose words and one that spells an image would fetch it. `slackMrkdwnToMarkdown` writes `\<` for a bracket that opens a tag, and `stripHtml` leaves an escaped `<` alone. It also escapes the marks Slack reads as plain text (two stars, two underscores, a typed link, a leading `#`). A new source of outside words does the same (`slackMarkdownWordsOf`); `slackMarkdownDrawn.test.tsx` draws them.
+
 ### Explore decides text from content, not the extension
 
 `explore_read` sends an image or PDF extension as a data URL and reads the first 8 KB of anything else: a NUL byte or invalid UTF-8 returns `Binary { size }` with no payload, while a multibyte sequence cut at 8 KB still counts as text. Bring back no extension list and widen no data URL list: `.mts`, `.jsonc` and extensionless files stay readable.

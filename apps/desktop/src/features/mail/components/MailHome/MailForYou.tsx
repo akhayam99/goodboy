@@ -2,10 +2,10 @@ import { EmptyState, ICON_SIZE } from '@goodboy/ui';
 import { CircleCheck } from '@goodboy/ui/icons';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailEntry } from '../../view/mailEntryTypes';
+import { ZoneHead } from '../../../../shared/components/ZoneHead';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailWarningRow } from './MailWarningRow';
 import { MailYouRow } from './MailYouRow';
-import { MailZoneHead } from './MailZoneHead';
 
 type Props = {
   readonly entries: ReadonlyArray<MailEntry>;
@@ -27,7 +27,7 @@ export const MailForYou = ({
   onOpen,
 }: Props) => (
   <section aria-label="For you" className="flex min-w-0 flex-col gap-tight">
-    <MailZoneHead title="For you" count={entries.length} />
+    <ZoneHead title="For you" count={entries.length} />
     {entries.length === 0 && !isReadWhole ? null : (
       <div className="flex min-w-0 flex-col rounded-lg bg-subtle p-tight">
         {entries.length === 0 ? (

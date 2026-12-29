@@ -45,7 +45,7 @@ const RECORDS: ReadonlyArray<InboxRecord> = [
   }),
 ];
 
-const CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'sentry', 'slack'];
+const CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'sentry', 'bitbucket'];
 
 type ItemsParams = {
   readonly records: ReadonlyArray<{ readonly record: InboxRecord }>;
