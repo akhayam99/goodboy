@@ -11,7 +11,7 @@ describe('launchSpecFor', () => {
   it('gives every tool a primary: launch, or open the linked session', () => {
     const specs = RECORDS.map((record) => [record.key, launchSpecFor({ record })] as const);
 
-    expect(specs.length).toBe(9);
+    expect(specs.length).toBe(8);
     for (const [key, spec] of specs) {
       expect(spec, key).not.toBeNull();
       expect(spec?.externalTask.identifier, key).not.toBe('');

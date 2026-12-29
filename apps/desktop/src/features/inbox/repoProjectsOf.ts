@@ -1,4 +1,4 @@
-import type { Project, ProjectId } from '@goodboy/types';
+import type { Project, ProjectId, SessionExternalTaskProvider } from '@goodboy/types';
 import { classifyRemoteHost, projectPathFromRemoteUrl } from '../../shared/utils/remoteHost';
 import { remoteHostNameOf } from '../../shared/lib/remoteHostNameOf';
 import type { InboxProvider } from './types';
@@ -12,7 +12,7 @@ export type RepoProject = {
 };
 
 type HostParams = {
-  readonly provider: InboxProvider;
+  readonly provider: InboxProvider | SessionExternalTaskProvider;
 };
 
 type RecordRepoParams = {

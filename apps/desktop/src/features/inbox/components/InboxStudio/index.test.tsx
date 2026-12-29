@@ -15,7 +15,6 @@ const ALL_PROVIDERS: ReadonlyArray<InboxProvider> = [
   'bitbucket',
   'linear',
   'jira',
-  'slack',
   'sentry',
 ];
 
@@ -29,7 +28,6 @@ const h = vi.hoisted(() => ({
     linear: null as string | null,
     jira: null as string | null,
     sentry: null as string | null,
-    slack: null as string | null,
     bitbucket: null as string | null,
   },
   refetch: vi.fn(),
@@ -73,6 +71,8 @@ vi.mock('../../../../store', () => ({
         readonly workspaces: ReadonlyArray<never>;
         readonly sessions: ReadonlyArray<never>;
         readonly sessionExternalTasks: Readonly<Record<string, never>>;
+        readonly workspaceIntegrations: Readonly<Record<string, never>>;
+        readonly navigate: () => void;
         readonly bugReportDraft: {
           readonly issueType: string;
           readonly title: string;
@@ -84,6 +84,8 @@ vi.mock('../../../../store', () => ({
         workspaces: [],
         sessions: [],
         sessionExternalTasks: {},
+        workspaceIntegrations: {},
+        navigate: h.navigate,
         bugReportDraft: { issueType: 'bug', title: '', description: '' },
       }),
     { getState: () => ({ navigate: h.navigate }) },
@@ -132,7 +134,6 @@ vi.mock('../../useInboxRecords', () => ({
       linear: false,
       jira: false,
       sentry: false,
-      slack: false,
       bitbucket: false,
     },
     errors: h.errors,
@@ -201,35 +202,14 @@ const githubIssue = record({
   updatedAt: '2026-08-01T10:00:00Z',
 });
 
-const slackThread = record({
-  key: 'slack:thread:1',
-  provider: 'slack',
-  kind: 'thread',
-  identifier: '#eng',
+const reviewRequest = record({
+  key: 'bitbucket:pr:7',
+  provider: 'bitbucket',
+  kind: 'pr',
+  identifier: '#7',
   title: 'ping the team',
   state: 'active',
   updatedAt: '2026-08-02T10:00:00Z',
-  payload: {
-    provider: 'slack',
-    kind: 'thread',
-    channel: { id: 'C1', name: 'eng', isMember: true, kind: 'public', topic: null, memberCount: 1 },
-    head: {
-      ts: '1',
-      threadTs: '1',
-      userId: null,
-      botId: null,
-      text: 'ping the team',
-      subtype: null,
-      replyCount: 1,
-      replyUserCount: 1,
-      postedAt: null,
-      latestReplyAt: null,
-      latestReplyTs: null,
-      lastRead: null,
-      reactions: [],
-    },
-    sessionId: null,
-  },
 });
 
 const linearIssue = record({
@@ -365,7 +345,7 @@ const saveView = (view: { readonly scope: 'for-me' | 'all'; readonly groupBy: st
 beforeEach(() => {
   localStorage.clear();
   saveView({ scope: 'all', groupBy: 'none' });
-  h.records = [sentryError, linearIssue, slackThread, githubIssue];
+  h.records = [sentryError, linearIssue, reviewRequest, githubIssue];
   h.isLoading = false;
   h.connected = ALL_PROVIDERS;
   h.errors = {
@@ -374,7 +354,6 @@ beforeEach(() => {
     linear: null,
     jira: null,
     sentry: null,
-    slack: null,
     bitbucket: null,
   };
   h.refetch.mockReset();
@@ -400,13 +379,13 @@ describe('InboxStudio', () => {
     h.records = [
       sentryError,
       linearIssue,
-      slackThread,
+      reviewRequest,
       { ...githubIssue, updatedAt: '2026-08-09T10:00:00Z' },
     ];
 
     renderStudio();
 
-    expect(rowOrder().map((text) => text.split(' ')[0])).toEqual(['#1', 'GBY-1', 'ENG-1', '#eng']);
+    expect(rowOrder().map((text) => text.split(' ')[0])).toEqual(['#1', 'GBY-1', 'ENG-1', '#7']);
   });
 
   it('filters rows by the search query', () => {
@@ -438,7 +417,6 @@ describe('InboxStudio', () => {
     openFilters();
 
     expect(screen.queryByRole('group', { name: 'Type' })).not.toBeNull();
-    expect(() => facet('Type', /Threads/)).toThrow();
     expect(() => facet('Type', /Errors/)).toThrow();
   });
 
@@ -522,10 +500,10 @@ describe('InboxStudio', () => {
 
     press('list.next');
     expect(detailText()).toBe('none');
-    expect(cursorKeys()).toEqual([slackThread.key]);
+    expect(cursorKeys()).toEqual([reviewRequest.key]);
 
     press('list.open');
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
   });
 
   it('moves the cursor with the next and previous keys and opens nothing', () => {
@@ -539,7 +517,7 @@ describe('InboxStudio', () => {
 
     press('list.previous');
     expect(detailText()).toBe('none');
-    expect(cursorKeys()).toEqual([slackThread.key]);
+    expect(cursorKeys()).toEqual([reviewRequest.key]);
   });
 
   it('makes the drawer follow the cursor once one is open', () => {
@@ -552,7 +530,7 @@ describe('InboxStudio', () => {
     expect(detailText()).toBe('ENG-1');
 
     press('list.next');
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
 
     press('list.previous');
     expect(detailText()).toBe('ENG-1');
@@ -607,11 +585,11 @@ describe('InboxStudio', () => {
     expect(document.activeElement).toBe(row);
 
     press('list.next', row);
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
 
     press('list.open', openRow(/ping the team/));
     expect(screen.getByTestId('detail').getAttribute('data-launch-request')).toBe('1');
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
   });
 
   it('leaves the keys to the search field while typing in it', () => {
@@ -764,6 +742,19 @@ describe('InboxStudio', () => {
     expect(screen.queryByText('ping the team')).toBeNull();
   });
 
+  it('opens every task when the saved filter is the Slack threads of an older version', () => {
+    localStorage.setItem(
+      'goodboy:inbox-kind-filter:workspace-1',
+      JSON.stringify({ kindFilter: 'thread', source: 'slack' }),
+    );
+
+    renderStudio();
+
+    expect(screen.getByText('Ship the inbox')).toBeDefined();
+    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    expect(screen.queryByText('No tasks match.')).toBeNull();
+  });
+
   it('shows the has a session view', () => {
     h.records = [linkedSentryError, sentryError, linearIssue];
 
@@ -886,9 +877,9 @@ const linearMany = (count: number): ReadonlyArray<InboxRecord> =>
   }));
 
 describe('InboxStudio at scale', () => {
-  it('opens on For me: assigned issues and linked work, not every error and thread', () => {
+  it('opens on For me: assigned issues and linked work, not every error and pull request', () => {
     localStorage.removeItem(VIEW_KEY);
-    h.records = [sentryError, linkedSentryError, linearIssue, slackThread, githubIssue];
+    h.records = [sentryError, linkedSentryError, linearIssue, reviewRequest, githubIssue];
 
     renderStudio();
 

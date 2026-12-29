@@ -18,6 +18,7 @@ type Props = {
   readonly openRequest: number;
   readonly onLaunched: () => void;
   readonly mount?: LaunchMount | null;
+  readonly look?: 'record' | 'dock';
 };
 
 export const LaunchSessionPopover = ({
@@ -27,6 +28,7 @@ export const LaunchSessionPopover = ({
   openRequest,
   onLaunched,
   mount = null,
+  look = 'record',
 }: Props) => {
   const dropdown = useDropdown({ align: 'start', width: 'w-96', expectedHeight: 320 });
   const [focusRequest, setFocusRequest] = useState(0);
@@ -51,6 +53,7 @@ export const LaunchSessionPopover = ({
       trigger={
         <Button
           size="sm"
+          variant={look === 'dock' ? 'secondary' : 'primary'}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           onClick={() => {
@@ -60,9 +63,11 @@ export const LaunchSessionPopover = ({
         >
           <Rocket size={ICON_SIZE.row} aria-hidden />
           {label}
-          <Kbd look="inline" isOnTone aria-hidden>
-            {shortcutGlyphs('list.open')}
-          </Kbd>
+          {look === 'dock' ? null : (
+            <Kbd look="inline" isOnTone aria-hidden>
+              {shortcutGlyphs('list.open')}
+            </Kbd>
+          )}
         </Button>
       }
     >

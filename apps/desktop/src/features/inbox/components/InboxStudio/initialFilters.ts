@@ -14,8 +14,6 @@ const kindToFilter = ({ kind }: KindToFilterParams): InboxKindFilter => {
     case 'pr':
     case 'mr':
       return 'pr-mr';
-    case 'thread':
-      return 'thread';
     case 'error':
       return 'error';
     default: {

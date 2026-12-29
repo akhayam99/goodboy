@@ -129,49 +129,6 @@ describe('InboxRow', () => {
     }
   });
 
-  it('names a thread with no status by its title alone', () => {
-    renderRow({
-      record: {
-        ...issue,
-        provider: 'slack',
-        identifier: '#payments',
-        stateLabel: 'Open',
-        kind: 'thread',
-        payload: {
-          provider: 'slack',
-          kind: 'thread',
-          channel: {
-            id: 'C1',
-            name: 'payments',
-            isMember: true,
-            kind: 'public',
-            topic: null,
-            memberCount: 1,
-          },
-          head: {
-            ts: '1',
-            threadTs: '1',
-            userId: null,
-            botId: null,
-            text: 'Ledger export times out over 10k rows',
-            subtype: null,
-            replyCount: 1,
-            replyUserCount: 1,
-            postedAt: null,
-            latestReplyAt: null,
-            latestReplyTs: null,
-            lastRead: null,
-            reactions: [],
-          },
-          sessionId: null,
-        },
-      },
-    });
-
-    screen.getByRole('option', { name: '#payments Ledger export times out over 10k rows' });
-    expect(cell('status').childElementCount).toBe(0);
-  });
-
   it('keeps an empty priority cell for a source without priorities, so columns stay aligned', () => {
     renderRow({
       record: {

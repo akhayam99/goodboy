@@ -21,7 +21,6 @@ export const candidateOfRecord = (record: InboxRecord): IssueCandidate | null =>
       return jiraIssueCandidate(payload.issue);
     case 'sentry':
       return sentryIssueCandidate(payload.issue);
-    case 'slack':
     case 'bitbucket':
       return null;
   }

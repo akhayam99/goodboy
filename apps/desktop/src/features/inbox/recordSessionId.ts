@@ -19,8 +19,6 @@ const payloadSessionId = ({ record }: Params): SessionId | null => {
       return payload.sessionId;
     case 'sentry':
       return payload.sessionId;
-    case 'slack':
-      return payload.sessionId;
     case 'bitbucket':
       return null;
     default: {

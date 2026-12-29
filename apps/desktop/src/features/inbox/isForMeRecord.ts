@@ -20,7 +20,6 @@ export const isAssignedRecord = ({ record }: AssignedParams): boolean => {
     case 'gitlab':
       return record.kind === 'issue';
     case 'sentry':
-    case 'slack':
     case 'bitbucket':
       return false;
     default: {

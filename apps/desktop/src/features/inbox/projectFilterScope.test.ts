@@ -32,16 +32,16 @@ const CASES: ReadonlyArray<Case> = [
     note: "Project filter applies to Sentry. Linear and Jira issues aren't tied to a project, so they stay listed.",
   },
   {
-    name: 'GitHub, Sentry and Slack',
-    connected: ['github', 'sentry', 'slack'],
+    name: 'GitHub, Sentry and Bitbucket',
+    connected: ['github', 'sentry', 'bitbucket'],
     mapped: ['github', 'sentry'],
-    note: "Project filter applies to GitHub and Sentry. Slack threads aren't tied to a project, so they stay listed.",
+    note: "Project filter applies to GitHub and Sentry. Bitbucket pull requests aren't tied to a project, so they stay listed.",
   },
   {
-    name: 'Sentry, Linear and Slack',
-    connected: ['linear', 'sentry', 'slack'],
+    name: 'Sentry, Linear and Bitbucket',
+    connected: ['linear', 'sentry', 'bitbucket'],
     mapped: ['sentry'],
-    note: "Project filter applies to Sentry. Linear and Slack items aren't tied to a project, so they stay listed.",
+    note: "Project filter applies to Sentry. Linear and Bitbucket items aren't tied to a project, so they stay listed.",
   },
   {
     name: 'GitLab and GitHub',

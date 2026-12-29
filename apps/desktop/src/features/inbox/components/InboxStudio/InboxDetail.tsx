@@ -7,7 +7,6 @@ import { LinearIssueDetail } from '../../../integrations/linear/LinearIssueDetai
 import { JiraIssueDetail } from '../../../integrations/jira/JiraIssueDetail';
 import { SentryIssueDetail } from '../../../integrations/sentry/SentryIssueDetail';
 import { useSentryIssueDetail } from '../../../integrations/sentry/useSentryIssueDetail';
-import { SlackThreadDetail } from '../../../integrations/slack/SlackThreadDetail';
 import { PrDetailPanel } from '../../../integrations/bitbucket/BitbucketStudio/PrDetailPanel';
 import type { InboxProvider, InboxRecord } from '../../types';
 import { useRecordFrame } from '../../hooks/useRecordFrame';
@@ -125,18 +124,6 @@ export const InboxDetail = ({
           detail={sentryDetail.detail?.issueId === payload.issue.id ? sentryDetail.detail : null}
           isLoading={sentryDetail.isLoading}
           error={sentryDetail.error}
-          frame={frame}
-        />
-      );
-    case 'slack':
-      return (
-        <SlackThreadDetail
-          workspaceId={workspaceId}
-          channelId={payload.channel.id}
-          threadTs={payload.head.threadTs ?? payload.head.ts}
-          fallbackChannelName={payload.channel.name}
-          fallbackMessage={payload.head}
-          fallbackUrl={record.url}
           frame={frame}
         />
       );

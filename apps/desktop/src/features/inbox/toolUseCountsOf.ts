@@ -29,8 +29,6 @@ const useOf = ({ record }: UseParams): ToolUse => {
       return payload.role === 'review-requested' ? 'reviews' : 'pullRequests';
     case 'mr':
       return 'mergeRequests';
-    case 'thread':
-      return 'threads';
     case 'issue':
     case 'error':
       return 'issues';

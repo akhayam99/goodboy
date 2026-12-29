@@ -1,5 +1,6 @@
 import type { SessionExternalTask, WorkspaceId } from '@goodboy/types';
-import { EmptyState, PaneShell } from '@goodboy/ui';
+import { Button, EmptyState, PaneShell } from '@goodboy/ui';
+import { useAppStore } from '../../../../../../store';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../../shared/components/conceptIcons';
 import { SlackThreadDetail } from '../../../../../integrations/slack/SlackThreadDetail';
 import { parseSlackThreadExternalId } from '../../../../../integrations/slack/threadFormulas';
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export const SlackTaskDetail = ({ workspaceId, task }: Props) => {
+  const navigate = useAppStore((state) => state.navigate);
   const parsed = parseSlackThreadExternalId({ externalId: task.externalId });
 
   if (parsed == null) {
@@ -38,6 +40,20 @@ export const SlackTaskDetail = ({ workspaceId, task }: Props) => {
       fallbackChannelName={task.identifier.replace(/^#/, '')}
       fallbackMessage={null}
       fallbackUrl={task.url}
+      frame={{
+        primary: (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => navigate({ studio: { kind: 'team', thread: parsed } })}
+          >
+            Open in Team
+          </Button>
+        ),
+        sessionVerbs: [],
+        onRefresh: null,
+        onClose: null,
+      }}
     />
   );
 };

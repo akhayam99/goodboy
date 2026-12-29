@@ -7,9 +7,6 @@ type Params = {
 const KEY_SEPARATOR = '-';
 
 export const taskKeyOf = ({ record }: Params): string => {
-  if (record.provider === 'slack') {
-    return '';
-  }
   if (record.provider !== 'sentry') {
     return record.identifier;
   }

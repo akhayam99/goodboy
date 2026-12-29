@@ -38,7 +38,7 @@ type MatchParams = {
   readonly tokens: ReadonlyArray<string>;
 };
 
-const NO_TASK_PROVIDERS: ReadonlySet<InboxProvider> = new Set(['slack', 'bitbucket']);
+const NO_TASK_PROVIDERS: ReadonlySet<InboxProvider> = new Set(['bitbucket']);
 
 const TASK_PROVIDERS = INBOX_PROVIDERS.filter((provider) => !NO_TASK_PROVIDERS.has(provider));
 

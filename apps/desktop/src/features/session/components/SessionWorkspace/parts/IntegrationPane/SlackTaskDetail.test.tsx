@@ -2,19 +2,27 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IsoDateTime, SessionExternalTask, WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type SessionExternalTask,
+  type WorkspaceId,
+} from '@goodboy/types';
 import type { SlackMessage } from '../../../../../integrations/slack/client';
 
 const h = vi.hoisted(() => ({
   messages: [] as ReadonlyArray<SlackMessage>,
   reply: vi.fn(async (_params: Record<string, unknown>) => undefined),
   react: vi.fn(async (_params: Record<string, unknown>) => undefined),
+  navigate: vi.fn(),
 }));
 
 vi.mock('../../../../../../store', () => {
   const state = {
     replyToSlackThread: (params: Record<string, unknown>) => h.reply(params),
     addSlackReaction: (params: Record<string, unknown>) => h.react(params),
+    removeSlackReaction: (params: Record<string, unknown>) => h.react(params),
+    navigate: h.navigate,
     workspaceIntegrations: {},
   };
   return {
@@ -86,6 +94,18 @@ describe('SlackTaskDetail', () => {
         threadTs: '1723456789.123456',
         text: 'on it',
       });
+    });
+  });
+
+  it('opens the thread of a session made in Tasks on the Team page', () => {
+    render(
+      <SlackTaskDetail workspaceId={brandId<WorkspaceId>({ value: 'workspace-1' })} task={TASK} />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open in Team' }));
+
+    expect(h.navigate).toHaveBeenCalledWith({
+      studio: { kind: 'team', thread: { channelId: 'C1', threadTs: '1723456789.123456' } },
     });
   });
 

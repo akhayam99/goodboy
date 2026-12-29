@@ -13,7 +13,7 @@ import { TaskPriorityMark } from './TaskPriorityMark';
 import { TaskStatusMark } from './TaskStatusMark';
 import { taskKeyOf } from '../../taskKeyOf';
 import { taskPriorityOf } from '../../taskPriorityOf';
-import { taskHasStatus, taskRowLabelOf } from '../../taskRowLabelOf';
+import { taskRowLabelOf } from '../../taskRowLabelOf';
 
 type Props = {
   readonly record: InboxRecord;
@@ -101,7 +101,7 @@ const InboxRowView = ({
           ) : null}
           <TruncatedText className="min-w-0">{record.title}</TruncatedText>
         </span>,
-        taskHasStatus({ record }) ? <TaskStatusMark key="status" record={record} /> : null,
+        <TaskStatusMark key="status" record={record} />,
         priority === null ? null : <TaskPriorityMark key="priority" priority={priority} />,
         formatAge({ from: record.updatedAt, now }),
       ]}

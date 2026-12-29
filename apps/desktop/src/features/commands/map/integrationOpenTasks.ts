@@ -9,6 +9,8 @@ import { SEEN_CHANGED } from './seenChanged';
 
 const GONE = "That tool isn't available.";
 
+const SLACK_IS_IN_TEAM = 'Slack threads are on the Team page.';
+
 export const INTEGRATION_OPEN_TASKS: AnyVoiceCommand = commandFromStoreWrite<IntegrationArg>({
   command: {
     id: 'integration.openTasks',
@@ -30,6 +32,9 @@ export const INTEGRATION_OPEN_TASKS: AnyVoiceCommand = commandFromStoreWrite<Int
       if (tool === null || state.currentWorkspaceId === null) {
         return { reason: GONE };
       }
+      if (tool === 'slack') {
+        return { reason: SLACK_IS_IN_TEAM };
+      }
       const facts = integrationFactsOf({ state, workspaceId: state.currentWorkspaceId, tool });
       return facts.isConnected ? null : { reason: `${facts.label} isn't connected.` };
     },
@@ -43,6 +48,9 @@ export const INTEGRATION_OPEN_TASKS: AnyVoiceCommand = commandFromStoreWrite<Int
       }
       if (workspaceId === null) {
         return { isOk: false, reason: SEEN_CHANGED };
+      }
+      if (tool === 'slack') {
+        return { isOk: false, reason: SLACK_IS_IN_TEAM };
       }
       openInboxStudio({ workspaceId, focus: { provider: tool } });
       return { isOk: true, touched: [{ kind: 'setting', id: tool }] };

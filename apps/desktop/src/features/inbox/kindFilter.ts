@@ -3,24 +3,22 @@ import { isAssignedRecord } from './isForMeRecord';
 import { recordSessionId } from './recordSessionId';
 import type { InboxKind, InboxProvider, InboxRecord } from './types';
 
-export type InboxKindFilter = 'all' | 'issue' | 'pr-mr' | 'thread' | 'error';
+export type InboxKindFilter = 'all' | 'issue' | 'pr-mr' | 'error';
 
 export const INBOX_KIND_FILTERS: ReadonlyArray<InboxKindFilter> = [
   'all',
   'issue',
   'pr-mr',
-  'thread',
   'error',
 ];
 
 export type InboxTypeFacet = Exclude<InboxKindFilter, 'all'>;
 
-const INBOX_TYPE_FACETS: ReadonlyArray<InboxTypeFacet> = ['issue', 'pr-mr', 'thread', 'error'];
+const INBOX_TYPE_FACETS: ReadonlyArray<InboxTypeFacet> = ['issue', 'pr-mr', 'error'];
 
 export const INBOX_KIND_PROVIDERS: Record<InboxTypeFacet, ReadonlyArray<InboxProvider>> = {
   issue: ['github', 'gitlab', 'linear', 'jira'],
   'pr-mr': ['github', 'gitlab', 'bitbucket'],
-  thread: ['slack'],
   error: ['sentry'],
 };
 
@@ -88,8 +86,6 @@ export const matchesKindFilter = ({ kind, filter }: MatchesKindParams): boolean 
       return kind === 'issue';
     case 'pr-mr':
       return kind === 'pr' || kind === 'mr';
-    case 'thread':
-      return kind === 'thread';
     case 'error':
       return kind === 'error';
     default: {
@@ -202,7 +198,6 @@ const sourceCounts = ({ records }: SourceCountsParams): Record<InboxProvider, nu
     linear: 0,
     jira: 0,
     sentry: 0,
-    slack: 0,
     bitbucket: 0,
   };
   for (const record of records) {
@@ -246,7 +241,6 @@ export const inboxFacetCounts = ({
     kind: {
       issue: kindCount('issue'),
       'pr-mr': kindCount('pr-mr'),
-      thread: kindCount('thread'),
       error: kindCount('error'),
     },
     source: sourceCounts({ records: forSource }),
