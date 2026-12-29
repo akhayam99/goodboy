@@ -1,4 +1,5 @@
 import { openQuestionAnswerLineOf, stripControlMarkers } from '@goodboy/core/context';
+import { askedCommandOf, commandToolOf } from '@goodboy/core/permissions';
 import { listTurnEventEntriesForAgent } from '@goodboy/db';
 import type { TurnEvent } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -44,8 +45,8 @@ type ToolParams = {
 
 const toolSummaryOf = ({ toolName, input }: ToolParams): string => {
   const path = stringFieldOf({ input, key: 'file_path' }) ?? stringFieldOf({ input, key: 'path' });
-  if (toolName === 'Bash') {
-    const command = stringFieldOf({ input, key: 'command' }) ?? '';
+  if (commandToolOf({ toolName }) !== null) {
+    const command = askedCommandOf({ toolName, input }) ?? '';
     return withoutAbsolutePaths({ text: command.split('\n')[0] ?? '' }).slice(
       0,
       MAX_SUMMARY_LENGTH,

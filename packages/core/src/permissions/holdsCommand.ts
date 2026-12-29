@@ -1,0 +1,37 @@
+import type { PermissionRulePattern } from '@goodboy/types';
+import { askedCommandOf } from './askedCommandOf';
+import { commandToolOf } from './commandToolOf';
+import { compiledToolMatcher } from './matcher';
+import { shellCommandsOf } from './shellCommandsOf';
+
+type Params = {
+  readonly pattern: PermissionRulePattern;
+  readonly toolName: string;
+  readonly input: unknown;
+};
+
+type CommandParams = {
+  readonly command: string;
+};
+
+const STARS = /\*+/g;
+
+const textsOf = ({ command }: CommandParams): ReadonlyArray<string> => [
+  command,
+  ...shellCommandsOf({ command })
+    .flatMap(({ text, words }) => [text, words])
+    .filter((text) => text !== '')
+    .flatMap((text) => [text, `${text} `]),
+];
+
+export const holdsCommand = ({ pattern, toolName, input }: Params): boolean => {
+  const tool = commandToolOf({ toolName });
+  if (tool === null || commandToolOf({ toolName: pattern.tool }) === null) {
+    return false;
+  }
+  const argsMatcher = (pattern.argsMatcher ?? '').replaceAll(STARS, '**');
+  const { matches } = compiledToolMatcher({ pattern: { tool: toolName, argsMatcher } });
+  return textsOf({ command: askedCommandOf({ toolName, input }) ?? '' }).some((text) =>
+    matches({ toolName, input: { [tool.field]: text } }),
+  );
+};

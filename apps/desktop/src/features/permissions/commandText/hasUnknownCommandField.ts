@@ -10,5 +10,5 @@ type Params = {
   readonly input: unknown;
 };
 
-export const hasUnknownBashField = ({ input }: Params): boolean =>
+export const hasUnknownCommandField = ({ input }: Params): boolean =>
   typeof input === 'object' && input !== null && Object.keys(input).some((key) => !KNOWN.has(key));

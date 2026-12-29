@@ -1,4 +1,4 @@
-import { commandPrefix } from '@goodboy/core/permissions';
+import { askedCommandOf, commandPrefix, commandToolOf } from '@goodboy/core/permissions';
 import type { SessionId } from '@goodboy/types';
 import { EmptyLine, ErrorStrip, cn, tintClasses } from '@goodboy/ui';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
@@ -19,19 +19,12 @@ type WhatParams = {
   readonly decision: RecentDecision;
 };
 
-const commandIn = ({ input }: { readonly input: unknown }): string => {
-  if (typeof input !== 'object' || input === null) {
-    return '';
-  }
-  const value: unknown = Reflect.get(input, 'command');
-  return typeof value === 'string' ? value : '';
-};
-
 const whatOf = ({ decision }: WhatParams): string => {
-  if (decision.toolName !== 'Bash') {
-    return decision.toolName;
+  const { toolName, input } = decision;
+  if (commandToolOf({ toolName }) === null) {
+    return toolName;
   }
-  const prefix = commandPrefix({ command: commandIn({ input: decision.input }) });
+  const prefix = commandPrefix({ command: askedCommandOf({ toolName, input }) ?? '' });
   return prefix === '' ? 'a command' : prefix;
 };
 

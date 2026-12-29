@@ -1,4 +1,4 @@
-import { prefixRuleFor } from '@goodboy/core/permissions';
+import { commandToolOf, prefixRuleFor } from '@goodboy/core/permissions';
 import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
 import { READS_ONLY, onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
@@ -119,7 +119,8 @@ export const answerPermission = async ({
     return refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' });
   }
   const isRuleExact =
-    ask.toolName !== 'Bash' || safeTextOf({ text: rule.label, max: 160 }) === rule.label;
+    commandToolOf({ toolName: ask.toolName }) === null ||
+    safeTextOf({ text: rule.label, max: 160 }) === rule.label;
   const onceRefusal = onceRefusalOf({ state: store, ...target, input: ask.input });
   const refusal = {
     allow: onceRefusal ?? unread,

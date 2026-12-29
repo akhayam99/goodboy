@@ -1,5 +1,6 @@
+import { commandToolOf } from '@goodboy/core/permissions';
 import { askTextOf } from '../../permissions/commandText/askTextOf';
-import { bashNoteOf } from '../../permissions/commandText/bashNoteOf';
+import { commandNoteOf } from '../../permissions/commandText/commandNoteOf';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
 import { isOutsideSandbox } from '../../permissions/commandText/isOutsideSandbox';
 import { wholeOnPage } from '../../permissions/commandText/wholeOnPage';
@@ -17,9 +18,9 @@ export const isAskReadWhole = ({ ask }: Params): boolean => {
     return true;
   }
   const isWholeWhenSaid =
-    toolName === 'Bash' &&
+    commandToolOf({ toolName }) !== null &&
     askInputText({ input }) === text &&
-    bashNoteOf({ toolName, input }) === null &&
+    commandNoteOf({ toolName, input }) === null &&
     !isOutsideSandbox({ toolName, input }) &&
     !hasUnseenCharacters({ text });
   return isWholeWhenSaid || wholeOnPage.has({ id: toolUseId, text });

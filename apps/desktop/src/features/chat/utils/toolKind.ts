@@ -1,3 +1,5 @@
+import { commandToolOf } from '@goodboy/core/permissions';
+
 export type ToolKind = 'command' | 'read' | 'edit' | 'search' | 'web' | 'plan' | 'other';
 
 const KIND_BY_NAME: ReadonlyMap<string, ToolKind> = new Map<string, ToolKind>([
@@ -45,4 +47,6 @@ type Params = {
 };
 
 export const toolKind = ({ toolName }: Params): ToolKind =>
-  KIND_BY_NAME.get(toolName.toLowerCase()) ?? 'other';
+  commandToolOf({ toolName }) === null
+    ? (KIND_BY_NAME.get(toolName.toLowerCase()) ?? 'other')
+    : 'command';

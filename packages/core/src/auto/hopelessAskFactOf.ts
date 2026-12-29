@@ -1,3 +1,5 @@
+import { askedCommandOf } from '../permissions/askedCommandOf';
+import { commandToolOf } from '../permissions/commandToolOf';
 import { toolClassOf } from '../permissions/permissionActionPatterns';
 import { bashGrantMatches } from './bashGrantMatches';
 import { childAskVerdictOf } from './childAskVerdictOf';
@@ -27,23 +29,23 @@ const isStopped = ({ part, flags }: PartParams): boolean =>
   (flags.isGrantOnly && !flags.allowed.some((grant) => bashGrantMatches({ grant, command: part })));
 
 export const hopelessAskFactOf = ({ job, toolName, input, mountRoots }: Params): string | null => {
-  const toolClass = toolClassOf({ toolName });
-  if (job === null || toolClass === 'read') {
+  if (job === null || toolClassOf({ toolName }) === 'read') {
     return null;
   }
   const flags = roleToolFlagsOf({ role: job, mountRoots });
-  if (toolClass !== 'shell') {
-    return flags.isGrantOnly
-      ? `The ${job} job does not have ${toolName}. Give that part to the job that has it.`
-      : null;
+  const shell = commandToolOf({ toolName })?.shell ?? null;
+  if (flags.isGrantOnly && shell !== 'bash') {
+    return `The ${job} job does not have ${toolName}. Give that part to the job that has it.`;
+  }
+  if (shell === null) {
+    return null;
   }
   const verdict = childAskVerdictOf({ job, toolName, input, mountRoots });
   if (verdict.kind === 'bridge' || verdict.kind === 'row') {
     return verdict.fact;
   }
-  const command: unknown =
-    typeof input === 'object' && input !== null ? Reflect.get(input, 'command') : null;
-  if (typeof command !== 'string') {
+  const command = askedCommandOf({ toolName, input });
+  if (command === null) {
     return null;
   }
   const parts = shellPartsOf({ command });

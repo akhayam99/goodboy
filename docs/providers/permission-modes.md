@@ -60,8 +60,18 @@ still runs shell commands.
   would break older CLIs
 - **Allow and deny rules** reach Claude only (`--allowedTools`,
   `--disallowedTools`). An Auto child's launch guard deny rules
-  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. A turn with no generated MCP config (a side job) ends it with `mcp__*`.
+  (`launchGuard.deniedTools`) join `--disallowedTools`. A turn with no generated MCP config (a side job) adds `mcp__*`.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
+- **One shell for Claude**: Claude has a second command tool, `PowerShell`, on by
+  default on Windows, and a `Bash` rule does not hold it. `deny_list` in
+  `providers/one_shell.rs` writes every Claude deny list. On every system it adds
+  `PowerShell(...)` for each `Bash(...)`, `Bash(...)` for each `PowerShell(...)`,
+  and `PowerShell` for `Bash`. A deny of the whole `PowerShell` leaves Bash alone,
+  and on Windows it is always there. An allow is never copied. On every system
+  `path_env::command` also starts Claude with `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`.
+  The deny is the lock, the variable the convenience. On Windows without Git Bash
+  the variable stays unset: a turn does not start (`shell_missing`), and a chat or a
+  side job has no command tool
 
 ### opencode
 
@@ -263,6 +273,17 @@ allows apart from the saved rules (`onceAllows` in `turn_spawn`):
   turn only. The hook runs the app's own binary (`allow-once-hook`) with one
   SHA-256 per act. It answers `allow` only when the tool and the whole command or
   path match, and stays silent otherwise, so the CLI decides as it always does
+- On macOS and Linux the hook is one shell line. On Windows it is the program with
+  its `args` and no shell between, which Claude reads from 2.1.139, and from
+  2.1.295 it also carries `onFailure: "block"`, so a hook that breaks stops the
+  call. With an older Claude, or a version that can't be read, Windows keeps the
+  shell line, which Git Bash runs: a hook that breaks there allows nothing, and
+  the card comes back
+- On Windows a path is compared by place (`text_key` in `util/native_path.rs`):
+  either slash, any case, `/c/` for a drive, with or without `\\?\`. A path with
+  `..` in it matches only as it was written, and so does a `\\?\` path with a part
+  that ends in a dot or a space or names a device: without the prefix it is
+  another place
 - A yes is used up by the first call it matches: the hook makes a file for it in
   the turn's own folder (`goodboy-once/<run>` in the temp folder), and only the
   process that makes it allows. A second identical call asks again, and so does

@@ -124,7 +124,7 @@ A path past 260 characters fails in Git for Windows unless `core.longpaths` is o
 
 ### On Windows compare paths with `native_path`
 
-`std::fs::canonicalize` returns `\\?\C:\...`, which is not equal to `C:\...` and which git and the frontend do not expect. `util::native_path::canonical` strips that prefix, and `same` and `is_inside` compare without case on Windows only. On macOS and Linux they are `==` and `starts_with`. In TypeScript, `shared/utils/nativePath/` does the same for a path in Windows form (a drive letter or `\\`); any other path is read with `/` only and compared exactly.
+`std::fs::canonicalize` returns `\\?\C:\...`, which is not equal to `C:\...` and which git and the frontend do not expect. `util::native_path::canonical` strips that prefix, unless the path would then name another place (a part that ends in a dot or a space, or a device name such as `nul`), and `same` and `is_inside` compare without case on Windows only. On macOS and Linux they are `==` and `starts_with`. In TypeScript, `shared/utils/nativePath/` does the same for a path in Windows form (a drive letter or `\\`); any other path is read with `/` only and compared exactly.
 
 ### On Windows a dependency link falls back to a junction
 

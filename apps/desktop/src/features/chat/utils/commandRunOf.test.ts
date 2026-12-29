@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextProviderRunId } from '@goodboy/types/testing';
-import { commandToolOf } from './commandToolOf';
+import { commandRunOf } from './commandRunOf';
 import type { TranscriptItem } from './transcript-items';
 
 type ToolItem = Extract<TranscriptItem, { kind: 'tool_call' }>;
@@ -22,9 +22,9 @@ const toolOf = (overrides: Partial<ToolItem>): ToolItem => ({
   ...overrides,
 });
 
-describe('commandToolOf', () => {
+describe('commandRunOf', () => {
   it('reads a Bash call whose result is a string', () => {
-    expect(commandToolOf({ item: toolOf({ output: 'FAIL settlement.test.ts\n' }) })).toEqual({
+    expect(commandRunOf({ item: toolOf({ output: 'FAIL settlement.test.ts\n' }) })).toEqual({
       command: 'pnpm --filter payments-api test',
       output: 'FAIL settlement.test.ts\n',
       exitCode: null,
@@ -38,7 +38,7 @@ describe('commandToolOf', () => {
         { type: 'text', text: 'two' },
       ],
     });
-    expect(commandToolOf({ item })?.output).toBe('one\ntwo');
+    expect(commandRunOf({ item })?.output).toBe('one\ntwo');
   });
 
   it('reads the output and exit code of a shell call', () => {
@@ -48,7 +48,7 @@ describe('commandToolOf', () => {
       output: { aggregated_output: 'FAIL postings\n', exit_code: 1 },
       isError: true,
     });
-    expect(commandToolOf({ item })).toEqual({
+    expect(commandRunOf({ item })).toEqual({
       command: 'pnpm test',
       output: 'FAIL postings\n',
       exitCode: 1,
@@ -57,7 +57,7 @@ describe('commandToolOf', () => {
 
   it('puts stdout before stderr', () => {
     const item = toolOf({ output: { stdout: 'built', stderr: 'warn: slow', exitCode: 0 } });
-    expect(commandToolOf({ item })).toEqual({
+    expect(commandRunOf({ item })).toEqual({
       command: 'pnpm --filter payments-api test',
       output: 'built\nwarn: slow',
       exitCode: 0,
@@ -66,11 +66,11 @@ describe('commandToolOf', () => {
 
   it('removes color codes from the output', () => {
     const item = toolOf({ output: '\u001B[31mFAIL\u001B[0m postings' });
-    expect(commandToolOf({ item })?.output).toBe('FAIL postings');
+    expect(commandRunOf({ item })?.output).toBe('FAIL postings');
   });
 
   it('has no output text for a call that has not ended', () => {
-    expect(commandToolOf({ item: toolOf({ ended: false, endedAt: null }) })).toEqual({
+    expect(commandRunOf({ item: toolOf({ ended: false, endedAt: null }) })).toEqual({
       command: 'pnpm --filter payments-api test',
       output: null,
       exitCode: null,
@@ -78,16 +78,16 @@ describe('commandToolOf', () => {
   });
 
   it('has no output text for a result it cannot read as text', () => {
-    expect(commandToolOf({ item: toolOf({ output: { rows: [1, 2] } }) })?.output).toBeNull();
+    expect(commandRunOf({ item: toolOf({ output: { rows: [1, 2] } }) })?.output).toBeNull();
   });
 
   it('treats an ended call with no result as empty output', () => {
-    expect(commandToolOf({ item: toolOf({ output: null }) })?.output).toBe('');
+    expect(commandRunOf({ item: toolOf({ output: null }) })?.output).toBe('');
   });
 
   it('is nothing for a tool that is not a command or has no command text', () => {
-    expect(commandToolOf({ item: toolOf({ toolName: 'Read', input: { path: '/a' } }) })).toBeNull();
-    expect(commandToolOf({ item: toolOf({ input: { command: '  ' } }) })).toBeNull();
-    expect(commandToolOf({ item: toolOf({ input: 'ls' }) })).toBeNull();
+    expect(commandRunOf({ item: toolOf({ toolName: 'Read', input: { path: '/a' } }) })).toBeNull();
+    expect(commandRunOf({ item: toolOf({ input: { command: '  ' } }) })).toBeNull();
+    expect(commandRunOf({ item: toolOf({ input: 'ls' }) })).toBeNull();
   });
 });
