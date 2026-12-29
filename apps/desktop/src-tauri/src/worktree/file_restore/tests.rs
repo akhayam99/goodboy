@@ -111,6 +111,26 @@ fn brings_a_deleted_file_back_and_undo_deletes_it_again() {
 }
 
 #[test]
+fn a_restored_script_can_be_undone_on_a_disk_that_does_not_keep_its_mark() {
+    let root = repo("script");
+    git_ok(&root, &["config", "core.fileMode", "false"]);
+    git_ok(&root, &["checkout", "--quiet", "main"]);
+    git_ok(&root, &["update-index", "--chmod=+x", "ledger.ts"]);
+    git_ok(&root, &["commit", "-m", "a script"]);
+    git_ok(&root, &["checkout", "--quiet", "-B", "hl/fix"]);
+    std::fs::remove_file(root.join("ledger.ts")).unwrap();
+
+    let done = restore(&root, "ledger.ts");
+    let text = std::fs::read(root.join("ledger.ts")).unwrap();
+    std::fs::remove_file(root.join("ledger.ts")).unwrap();
+    std::fs::write(root.join("ledger.ts"), text).unwrap();
+
+    assert_eq!(restore(&root, "ledger.ts"), FileRestoreOutcome::SameAlready);
+    put_back(&root, "ledger.ts", done);
+    assert!(!root.join("ledger.ts").exists());
+}
+
+#[test]
 fn undo_refuses_when_the_file_changed_after_the_restore() {
     let root = repo("raced");
     std::fs::write(root.join("ledger.ts"), "branch\n").unwrap();
