@@ -84,15 +84,19 @@ most every 3 seconds (`path_env::look_again`). So a program installed while
 Goodboy is open is found without a restart.
 
 `command(binary)` resolves the program before it builds the `Command`
-(`path_env/launch.rs`, `program_search.rs` and `npm_launcher.rs`):
+(`path_env/launch.rs`, `program_search.rs`, `npm_launcher.rs` and
+`cursor_launcher.rs`):
 
 1. `PATH` and `PATHEXT` are read from the child environment in any case.
    `PATHEXT` defaults to `.COM;.EXE;.BAT;.CMD`.
 2. In each folder the name plus an extension is tried first. A bare name is
    taken only when it is a file and a native binary (`GetBinaryTypeW`).
 3. An npm `.cmd` shim runs its script with `node.exe` directly. The codex shim
-   runs the vendored `codex.exe`. Any other batch file is handed to std, which
-   runs it through `System32\cmd.exe` with its own escaping.
+   runs the vendored `codex.exe`. Cursor's launcher goes through PowerShell, which
+   drops quotes, so the newest whole folder under `versions` is started with its
+   own `node.exe` (`cursor_launcher.rs`); another layout is refused with a
+   sentence. Any other batch file is handed to std, which runs it through
+   `System32\cmd.exe` with its own escaping.
 
 A terminal starts through `proc::pty::start`. On Windows `path_env::prepare_pty`
 gives it an absolute program, an explicit `PATH`, and an error when its folder

@@ -11,10 +11,16 @@ type PresetParams = {
   readonly preset: AcpPreset;
 };
 
-const installStepOf = ({ preset }: PresetParams): string =>
-  preset.installCommand === null
-    ? 'Install it, then try again.'
-    : `Install it with ${preset.installCommand}, then try again.`;
+const installStepOf = ({ preset }: PresetParams): string => {
+  if (!isWindows()) {
+    return preset.installCommand === null
+      ? 'Install it, then try again.'
+      : `Install it with ${preset.installCommand}, then try again.`;
+  }
+  return preset.windowsInstallCommand === null
+    ? "Install it from its maker's site, then try again."
+    : `In PowerShell run ${preset.windowsInstallCommand}, then try again.`;
+};
 
 const signInStepOf = ({ preset }: PresetParams): string =>
   preset.signInStep === null
@@ -24,14 +30,9 @@ const signInStepOf = ({ preset }: PresetParams): string =>
 export const acpProbeMessage = ({ result, preset }: Params): string => {
   switch (result.kind) {
     case 'notFound':
-      if (isWindows()) {
-        return preset === null
-          ? "That command wasn't found on this PC. Nothing was saved."
-          : `${preset.name} isn't installed on this PC. Install it from its maker's site, then try again. Nothing was saved.`;
-      }
       return preset === null
-        ? "That command wasn't found on this Mac. Nothing was saved."
-        : `${preset.name} isn't installed on this Mac. ${installStepOf({ preset })} Nothing was saved.`;
+        ? `That command wasn't found on this ${isWindows() ? 'PC' : 'Mac'}. Nothing was saved.`
+        : `${preset.name} isn't installed on this ${isWindows() ? 'PC' : 'Mac'}. ${installStepOf({ preset })} Nothing was saved.`;
     case 'notAcp':
       return "It started, but it doesn't speak the Agent Client Protocol. Nothing was saved.";
     case 'neverAsks':

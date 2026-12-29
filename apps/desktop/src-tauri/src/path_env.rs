@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use crate::proc::probe;
 use crate::proc::program::program;
 
+mod cursor_launcher;
 mod install_dirs;
 mod launch;
 mod npm_launcher;
@@ -123,6 +124,17 @@ fn program_command(binary: &str) -> Command {
     cmd
 }
 
+pub(crate) fn is_from_npm(program: &std::path::Path) -> bool {
+    let behind = match launch::is_batch(program) {
+        true => npm_launcher::script_behind(program),
+        false => std::fs::canonicalize(program).ok(),
+    };
+    behind.is_some_and(|real| {
+        real.components()
+            .any(|part| part.as_os_str().eq_ignore_ascii_case("node_modules"))
+    })
+}
+
 #[cfg(windows)]
 pub(crate) fn system32() -> std::path::PathBuf {
     let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
@@ -179,8 +191,15 @@ fn add_windows_rules(_command: &mut Command) {}
 
 #[cfg(windows)]
 pub(crate) fn refuse_risky_batch_call(command: &Command) -> std::io::Result<()> {
-    if !launch::is_batch(std::path::Path::new(command.get_program())) {
+    let program = std::path::Path::new(command.get_program());
+    if !launch::is_batch(program) {
         return Ok(());
+    }
+    if cursor_launcher::is_cursor_launcher(program) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            cursor_launcher::UNKNOWN_SHAPE,
+        ));
     }
     let Some(arg) = launch::refused_batch_arg(command.get_args()) else {
         return Ok(());

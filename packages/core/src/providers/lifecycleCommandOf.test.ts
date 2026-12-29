@@ -35,17 +35,17 @@ describe('lifecycleCommandOf', () => {
     });
     expect(lifecycleCommandOf({ id: 'moonshot', action: 'install', platform: 'win32' })).toEqual({
       kind: 'run',
-      command: 'npm install -g opencode-ai@latest',
+      command: 'npm install -g opencode-ai@1.19.6',
     });
   });
 
-  it('marks a step with no documented Windows command unavailable', () => {
-    expect(lifecycleCommandOf({ id: 'cursor', action: 'login', platform: 'win32' })).toEqual({
-      kind: 'unavailable',
-    });
-    expect(lifecycleCommandOf({ id: 'cursor', action: 'logout', platform: 'win32' })).toEqual({
-      kind: 'unavailable',
-    });
+  it('signs in and out of Cursor with the same words on Windows', () => {
+    for (const action of ['login', 'logout'] as const) {
+      expect(lifecycleCommandOf({ id: 'cursor', action, platform: 'win32' })).toEqual({
+        kind: 'run',
+        command: `cursor-agent ${action}`,
+      });
+    }
   });
 
   it('reports a step the provider does not have as missing on every platform', () => {
