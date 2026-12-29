@@ -378,6 +378,29 @@ fn a_config_is_read_once_until_it_changes() {
 }
 
 #[test]
+fn a_config_put_back_to_its_old_size_and_date_is_still_read_again() {
+    let path = folder().join("config");
+    fs::write(&path, "one").unwrap();
+    let written = fs::metadata(&path).unwrap().modified().unwrap();
+    let reads = std::cell::Cell::new(0);
+    let read = |_: &Path| {
+        reads.set(reads.get() + 1);
+        Some(Vec::new())
+    };
+    settings_read_by(&path, read);
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    fs::write(&path, "two").unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(written)
+        .unwrap();
+    settings_read_by(&path, read);
+    assert_eq!(reads.get(), 2);
+}
+
+#[test]
 fn an_agent_gets_the_same_programs_turned_off_until_the_folder_is_trusted() {
     let dir = repo_with("core.fsmonitor", "./watch.sh");
     let keys = || {
