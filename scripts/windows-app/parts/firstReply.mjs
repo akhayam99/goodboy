@@ -1,15 +1,19 @@
-import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { check } from '../check.mjs';
+import { DATA_FOLDER } from '../dataFolder.mjs';
 import { readRows } from '../readRows.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const READY_MS = 90_000;
 const REPLY_MS = 60_000;
 const USE_IT = /^Use Progetti città$/;
-const TASK = 'Explain the entry format of ledger-core in the docs';
+const TASK = 'Explain the entry format of ledger-core';
 const REPLY_START = 'Done: every entry of ledger-core';
 const REPLY_END = 'Così è più chiaro.';
-const HAS_REPLY = 'SELECT count(*) AS found FROM turn_events WHERE instr(payload, ?) > 0';
+const SAID = `SELECT group_concat(json_extract(payload, '$.delta'), '') AS text FROM (
+  SELECT payload FROM turn_events
+  WHERE json_extract(payload, '$.kind') = 'assistant_text' ORDER BY created_at, rowid
+)`;
 
 export const firstReply = async ({ stage }) => {
   const { app, agent, project, pictures } = stage;
@@ -25,17 +29,20 @@ export const firstReply = async ({ stage }) => {
   await hands.sees({ text: REPLY_END });
   await waitFor({
     step: 'keep the reply in the database',
-    find: () => readRows({ query: HAS_REPLY, values: [REPLY_END] })[0].found > 0,
+    find: () => readRows({ query: SAID })[0].text?.includes(REPLY_END),
     timeoutMs: REPLY_MS,
   });
   await pictures.ofBoth({ page, name: '06-reply' });
   const turn = agent.calls().find(({ did }) => did === 'explain');
   check({ isTrue: turn !== undefined, problem: 'the agent noted no turn' });
-  check({ isTrue: existsSync(turn.file), problem: `the agent wrote no ${turn.file}` });
-  check({ isTrue: project.changes() === '', problem: `in the project: ${project.changes()}` });
+  check({
+    isTrue: turn.folder.startsWith(join(DATA_FOLDER, 'wt')),
+    problem: `the agent worked in ${turn.folder}`,
+  });
   check({
     isTrue: project.worktrees().includes(turn.folder),
     problem: `${turn.folder} is not one of ${project.worktrees().join(', ')}`,
   });
+  stage.worktree = turn.folder;
   return `a turn ran in ${turn.folder}, and its reply is on screen and in the database`;
 };

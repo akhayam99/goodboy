@@ -54,7 +54,8 @@ const withinTime = ({ promise, limitMs }) => {
 };
 
 const walk = async ({ stage }) => {
-  for (const { name, run, limitMs } of PARTS) {
+  let isDone = true;
+  for (const { name, run, limitMs, isNeeded } of PARTS) {
     const start = Date.now();
     try {
       const done = await withinTime({ promise: run({ stage }), limitMs });
@@ -64,10 +65,13 @@ const walk = async ({ stage }) => {
       await explain({ stage, part: name }).catch((reason) =>
         process.stderr.write(`${reason.message}\n`),
       );
-      return false;
+      isDone = false;
+      if (isNeeded === true) {
+        return false;
+      }
     }
   }
-  return true;
+  return isDone;
 };
 
 const run = async ({ installers, pictures }) => {

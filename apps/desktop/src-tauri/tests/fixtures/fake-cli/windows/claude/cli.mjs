@@ -1,5 +1,6 @@
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { answerAside } from './answerAside.mjs';
 import { askFirst } from './askFirst.mjs';
 import { explain } from './explain.mjs';
 import { keepChildren } from './keepChildren.mjs';
@@ -50,8 +51,7 @@ const turn = async ({ args }) => {
     appendFileSync(CALLS, `${JSON.stringify(call)}\n`);
   };
   if (!isStream) {
-    note({ did: 'answer' });
-    process.stdout.write('ledger-core\n');
+    await answerAside({ note, args, prompt });
     return;
   }
   say({
