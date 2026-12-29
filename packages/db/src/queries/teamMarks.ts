@@ -10,6 +10,7 @@ import { putTeamMarkStatement } from './putTeamMarkStatement';
 
 const MARK_COLUMNS =
   'id, channel_id, thread_ts, kind, last_ts, until, created_at, updated_at' as const;
+const TEAM_MIGRATION = 273;
 const OF_PERSON = 'source = ? AND team_id = ? AND user_id = ?';
 const OF_THREAD = `${OF_PERSON} AND channel_id = ? AND thread_ts = ?`;
 
@@ -67,6 +68,18 @@ const threadValues = ({ person, channelId, threadTs }: ThreadParams): ReadonlyAr
   channelId,
   threadTs,
 ];
+
+type TeamCameParams = {
+  readonly db: Database;
+};
+
+export const teamCameAt = async ({ db }: TeamCameParams): Promise<number | null> => {
+  const [row] = await db.select<{ readonly applied_at: number }>(
+    'SELECT applied_at FROM schema_version WHERE version = ?',
+    [TEAM_MIGRATION],
+  );
+  return row?.applied_at ?? null;
+};
 
 export const listTeamMarks = async ({
   db,

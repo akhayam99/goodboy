@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type IsoDateTime, type WorkspaceId } from '@goodboy/types';
 import {
@@ -49,7 +49,8 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const settled = () => act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+const settled = () =>
+  waitFor(() => expect(useAppStore.getState().teamCameAt).toBe(Date.parse(TEAM_CAME)));
 
 describe('TasksMovedNote', () => {
   it('says where the Slack threads went and opens Team', async () => {
@@ -85,9 +86,9 @@ describe('TasksMovedNote', () => {
   });
 
   it('says nothing to a workspace without Slack', async () => {
+    await useAppStore.getState().loadTeamCameAt();
     useAppStore.setState({ workspaceIntegrations: {} });
     render(<TasksMovedNote workspaceId={HARBORLINE} />);
-    await settled();
 
     expect(screen.queryByText(TITLE)).toBeNull();
   });

@@ -1,14 +1,10 @@
-import { migrationAppliedAt } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
-import { useEffect, useState } from 'react';
-import { tauriDatabase } from '../../../../../../shared/lib/db';
+import { useEffect } from 'react';
 import { useAppStore } from '../../../../../../store';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
 };
-
-const TEAM_MIGRATION = 273;
 
 export const useHadSlackBeforeTeam = ({ workspaceId }: Params): boolean => {
   const connectedAt = useAppStore(
@@ -16,25 +12,18 @@ export const useHadSlackBeforeTeam = ({ workspaceId }: Params): boolean => {
       state.workspaceIntegrations[workspaceId]?.find(({ provider }) => provider === 'slack')
         ?.createdAt ?? null,
   );
-  const [teamCameAt, setTeamCameAt] = useState<number | null>(null);
-  const hasSlack = connectedAt !== null;
+  const teamCameAt = useAppStore((state) => state.teamCameAt);
+  const loadTeamCameAt = useAppStore((state) => state.loadTeamCameAt);
+  const isAsking = connectedAt !== null && teamCameAt === null;
 
   useEffect(() => {
-    if (!hasSlack) {
+    if (!isAsking) {
       return;
     }
-    let isLive = true;
-    migrationAppliedAt({ db: tauriDatabase, version: TEAM_MIGRATION })
-      .then((appliedAt) => {
-        if (isLive) {
-          setTeamCameAt(appliedAt);
-        }
-      })
-      .catch((error: unknown) => console.warn('reading when Team arrived failed', error));
-    return () => {
-      isLive = false;
-    };
-  }, [hasSlack]);
+    loadTeamCameAt().catch((error: unknown) =>
+      console.warn('reading when Team arrived failed', error),
+    );
+  }, [isAsking, loadTeamCameAt]);
 
   return connectedAt !== null && teamCameAt !== null && Date.parse(connectedAt) < teamCameAt;
 };

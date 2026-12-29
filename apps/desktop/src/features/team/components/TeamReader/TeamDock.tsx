@@ -1,6 +1,7 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
 import { useEffect, useRef, useState } from 'react';
+import { focusedElement } from '../../../../shared/utils/focusedElement';
 import { useAppStore } from '../../../../store';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import { LaunchSessionPopover } from '../../../inbox/LaunchSessionPopover';
@@ -59,8 +60,7 @@ export const TeamDock = ({
   }
 
   useEffect(() => {
-    const isFocusLost = document.activeElement === null || document.activeElement === document.body;
-    if (!isWriting && wasWriting.current && isFocusLost) {
+    if (!isWriting && wasWriting.current && focusedElement() === null) {
       replyButtonRef.current?.focus();
     }
     wasWriting.current = isWriting;

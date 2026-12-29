@@ -157,7 +157,6 @@ export { clearWorkflowRunStop } from './queries/clear-workflow-run-stop';
 export { updateGeneratedWorkflowRunTitle } from './queries/generated-workflow-run-title';
 export { cleanWorkflowRunTitle } from './queries/workflow-run-title';
 export { heuristicAgentTitle } from './queries/heuristic-agent-title';
-export { migrationAppliedAt } from './queries/migrationAppliedAt';
 export { titleInTag } from './queries/title-in-tag';
 export * from './queries/workflow-run-history';
 export { insertMessage, listMessagesForAgent, listMessagesForSession } from './queries/message';

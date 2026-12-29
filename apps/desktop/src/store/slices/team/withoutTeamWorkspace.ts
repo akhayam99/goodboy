@@ -1,8 +1,10 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { TeamState } from './state';
 
+type TeamWorkspaceState = Omit<TeamState, 'teamCameAt'>;
+
 type Params = {
-  readonly state: TeamState;
+  readonly state: TeamWorkspaceState;
   readonly workspaceId: WorkspaceId;
 };
 
@@ -21,7 +23,7 @@ const others = <Value>({
     ),
   );
 
-export const withoutTeamWorkspace = ({ state, workspaceId }: Params): TeamState => ({
+export const withoutTeamWorkspace = ({ state, workspaceId }: Params): TeamWorkspaceState => ({
   teamFeeds: others({ record: state.teamFeeds, workspaceId }),
   teamFailures: others({ record: state.teamFailures, workspaceId }),
   teamLooks: others({ record: state.teamLooks, workspaceId }),

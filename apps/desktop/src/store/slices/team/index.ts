@@ -12,6 +12,7 @@ export const createTeamSlice = ({ set, get }: SliceDeps) => {
   return {
     startTeamFeed: later((actions) => actions.startTeamFeed),
     applySlackSnapshot: later((actions) => actions.applySlackSnapshot),
+    loadTeamCameAt: later((actions) => actions.loadTeamCameAt),
     loadTeamMarks: later((actions) => actions.loadTeamMarks),
     tickTeam: later((actions) => actions.tickTeam),
     noteTeamFailure: later((actions) => actions.noteTeamFailure),

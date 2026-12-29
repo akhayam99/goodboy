@@ -40,6 +40,7 @@ export type TeamReply = Readonly<{
 export type TeamState = {
   readonly teamFeeds: Readonly<Partial<Record<WorkspaceId, TeamFeed>>>;
   readonly teamFailures: Readonly<Partial<Record<WorkspaceId, TeamFailure>>>;
+  readonly teamCameAt: number | null;
   readonly teamLooks: Readonly<Partial<Record<WorkspaceId, number>>>;
   readonly teamReplies: Readonly<Partial<Record<string, TeamReply>>>;
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
@@ -48,6 +49,7 @@ export type TeamState = {
 export const teamInitialState: TeamState = {
   teamFeeds: {},
   teamFailures: {},
+  teamCameAt: null,
   teamLooks: {},
   teamReplies: {},
   teamReactions: {},

@@ -8,6 +8,7 @@ import {
   markTeamThreadsSeen,
   pressTeamMark,
   pruneTeamMarks,
+  teamCameAt,
   undoTeamMarkPress,
 } from './teamMarks';
 
@@ -26,6 +27,13 @@ beforeEach(async () => {
 });
 
 describe('team marks', () => {
+  it('knows when Team came to this Mac', async () => {
+    await db.execute('UPDATE schema_version SET applied_at = 1 WHERE version <> 273');
+    await db.execute('UPDATE schema_version SET applied_at = 500 WHERE version = 273');
+
+    expect(await teamCameAt({ db })).toBe(500);
+  });
+
   it('keeps the newest message that was seen, whoever writes last', async () => {
     const seen = (lastTs: string) =>
       markTeamThreadsSeen({ db, person: ME, threads: [{ ...THREAD, lastTs }], now: 1 });

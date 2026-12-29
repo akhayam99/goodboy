@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type FocusEvent, type RefObject } from 'react';
+import { focusedElement } from '../../../../shared/utils/focusedElement';
 
 type Params = {
   readonly contentRef: RefObject<HTMLElement | null>;
@@ -16,10 +17,7 @@ type TeamFocus = {
 
 const ROW = '[data-team-row]';
 
-const isFocusLost = (): boolean =>
-  document.activeElement === null || document.activeElement === document.body;
-
-const focusRow = ({ contentRef, key }: RowParams): void => {
+const focusTeamRow = ({ contentRef, key }: RowParams): void => {
   const rows = [...(contentRef.current?.querySelectorAll<HTMLElement>(ROW) ?? [])];
   rows
     .find((row) => row.dataset.teamRow === key)
@@ -38,18 +36,18 @@ export const useTeamFocus = ({ contentRef, rowKeys, leftKey }: Params): TeamFocu
   }, []);
 
   useEffect(() => {
-    if (leftKey !== null && isFocusLost()) {
-      focusRow({ contentRef, key: leftKey });
+    if (leftKey !== null && focusedElement() === null) {
+      focusTeamRow({ contentRef, key: leftKey });
     }
   }, [leftKey, contentRef]);
 
   useEffect(() => {
     const last = focused.current;
-    if (last === null || !isFocusLost() || rowKeys.includes(last.key)) {
+    if (last === null || focusedElement() !== null || rowKeys.includes(last.key)) {
       return;
     }
     focused.current = null;
-    focusRow({ contentRef, key: rowKeys[Math.min(last.index, rowKeys.length - 1)] });
+    focusTeamRow({ contentRef, key: rowKeys[Math.min(last.index, rowKeys.length - 1)] });
   }, [rowKeys, contentRef]);
 
   return { noteFocus };
