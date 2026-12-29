@@ -149,7 +149,7 @@ pub(crate) fn agent_name_of(conn: &Connection, run_id: Option<&str>) -> String {
         return NO_NAME.to_string();
     };
     conn.query_row(
-        "SELECT name FROM agents WHERE provider_run_id = ?1 LIMIT 1",
+        "SELECT name FROM live_agents WHERE provider_run_id = ?1 LIMIT 1",
         [run_id],
         |row| row.get(0),
     )
