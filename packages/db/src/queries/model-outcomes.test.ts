@@ -338,6 +338,19 @@ describe('the first checks of a job, by model', () => {
     ]);
   });
 
+  it('goes by when the work ended, not by when a slower helper let the batch close', async () => {
+    const db = await worldOf({
+      jobs: [
+        { id: 'before', at: NOW - 8 * DAY, settledAt: NOW - 6 * DAY },
+        { id: 'inside', at: NOW - 3 * DAY, settledAt: NOW - 2 * DAY },
+      ],
+    });
+
+    expect(await read({ db, sinceMs: NOW - 7 * DAY })).toEqual([
+      sonnetWith({ checkedJobs: 1, firstGreenJobs: 1 }),
+    ]);
+  });
+
   it('keeps the jobs of a deleted session, after 200 days of cleanups, and never another workspace', async () => {
     const db = await worldOf({
       jobs: [

@@ -12,7 +12,11 @@ const RUNS = 25;
 const MINUTE_MS = 60_000;
 const P95_BUDGET_MS = 150;
 
-const seedHeavyHistory = async (): Promise<Database> => {
+type SeedParams = {
+  readonly branches: number;
+};
+
+const seedHeavyHistory = async ({ branches }: SeedParams): Promise<Database> => {
   const db = await makeMigratedTestDatabase();
   await seedAutoSession({ db });
   await seedAutoTree({ db });
@@ -25,7 +29,7 @@ const seedHeavyHistory = async (): Promise<Database> => {
      SELECT 'd-' || i, 'tree-1', 1, 'r-' || i, 'h', 'b-' || i, 0, 'c-' || i, 'd-' || i || '-1',
             CASE i % 4 WHEN 0 THEN 'tester' WHEN 1 THEN 'docs' ELSE 'implementer' END,
             json_object('task', ?, 'difficulty', 'standard'),
-            json_object('mountId', 'mount-ledger-core', 'branch', 'fix/' || (i % 200)),
+            json_object('mountId', 'mount-ledger-core', 'branch', 'fix/' || (i % ?)),
             json_object('provider', 'anthropic',
                         'model', CASE i % 3 WHEN 0 THEN 'opus' ELSE 'sonnet' END),
             'settled', 'completed', ? + i * ?,
@@ -37,6 +41,7 @@ const seedHeavyHistory = async (): Promise<Database> => {
     [
       JOBS,
       'x'.repeat(BRIEF_CHARS),
+      branches,
       AUTO_SEED_NOW,
       MINUTE_MS,
       AUTO_SEED_NOW,
@@ -64,8 +69,11 @@ const seedHeavyHistory = async (): Promise<Database> => {
 };
 
 describe('the first checks by model on a long history', () => {
-  it('reads 5k jobs with long briefs within its p95 budget', async () => {
-    const db = await seedHeavyHistory();
+  it.each([
+    { name: '200 branches', branches: 200 },
+    { name: 'one long lived branch', branches: 1 },
+  ])('reads 5k jobs on $name within its p95 budget', async ({ branches }) => {
+    const db = await seedHeavyHistory({ branches });
     const params = { db, workspaceId: WORKSPACE, sinceMs: null };
     await getModelOutcomes(params);
 

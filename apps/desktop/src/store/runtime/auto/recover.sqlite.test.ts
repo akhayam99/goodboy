@@ -126,6 +126,35 @@ describe('recovering a delivery that was claimed', () => {
   });
 });
 
+describe('what a turn of the Lead cost when the window closed in the middle', () => {
+  it('counts the run it moved to, which the tree never heard of', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
+    const { db } = world.state.world;
+    const firstId = world.state.ports.autoTurns[0]?.runId ?? '';
+    await spendOfRun({ db, runId: firstId, usd: 0.4 });
+    await spendOfRun({ db, runId: 'run-moved', usd: 1 });
+    await db.execute(
+      `UPDATE agents SET provider_run_id = 'run-moved'
+       WHERE id = (SELECT root_agent_id FROM auto_trees WHERE id = ?)`,
+      [world.treeId],
+    );
+
+    const restarted = restartedWorld({ world });
+    restarted.state.ports.runOutcomes.set(firstId, {
+      assistantText: '',
+      exit: 'error',
+      costUsd: 0.4,
+    });
+    await restarted.runtime.recover(world.treeId);
+    await restarted.runtime.settled();
+
+    const spend = await readAutoTreeSpend({ db, treeId: world.treeId });
+    expect(spend?.settledUsd).toBeCloseTo(1.4, 9);
+    expect(spend?.estimatedUsd).toBeCloseTo(1.4, 9);
+  });
+});
+
 describe('recovering the children of a tree', () => {
   it('charges an interrupted child at what its run had spent', async () => {
     const world = await runningChildren();

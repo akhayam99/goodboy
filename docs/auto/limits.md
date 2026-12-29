@@ -99,9 +99,11 @@ spent so far (`autoLiveUsdSql`).
   the limit can't stop it. The **Spend** popover of a Lead with a limit says how many
   turns that is, of the Lead and the agents under it (`useLeadTurnCoverage`).
 - A Lead's turn that goes on with another provider or a new chat costs the sum of its
-  runs (`earlierRunIds`). When the last run has no cost, the turn is charged its hold or
-  what is known of the other runs (`atLeastUsd`), the higher of the two, with `cost_known` 0. A
-  cost that arrives later replaces it and never goes below what was known.
+  runs (`earlierRunIds`). When one of them has no cost, the turn is charged its hold or
+  what is known of the others (`atLeastUsd`), the higher of the two, with `cost_known` 0. A
+  cost that arrives later replaces it and never goes below what was known. A stop and a
+  restart find the runs of the turn from the agent of the Lead since the hold
+  (`readAutoTurnUsd`), because the tree names only the first.
 - A reservation stored on an attempt row is read as holding nothing.
 
 The prompt tells Auto the spend left (`autoBudgetPromptLine`), never a count of

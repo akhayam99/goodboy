@@ -688,6 +688,7 @@ export {
   insertAutoReservationStatement,
   listAutoReservations,
   readAutoTreeSpend,
+  readAutoTurnUsd,
   reconcileAutoReservationStatement,
   reserveAutoReservationStatement,
   reconcileStoppedAutoReservationsStatement,
