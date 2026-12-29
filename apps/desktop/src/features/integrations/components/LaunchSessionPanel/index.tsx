@@ -78,6 +78,7 @@ export const LaunchSessionPanel = ({
   const [projectId, setProjectId] = useState<ProjectId | null>(mountSeed);
   const [isProjectPicked, setIsProjectPicked] = useState(false);
   const goalSeedRef = useRef(seed);
+  const outsideRef = useRef<ReadonlySet<string>>(new Set());
   const sectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -99,6 +100,15 @@ export const LaunchSessionPanel = ({
     goalSeedRef.current = seed;
     setGoal((current) => (current === previousSeed ? seed : current));
   }, [seed]);
+
+  useEffect(() => {
+    outsideRef.current = new Set([
+      ...outsideRef.current,
+      goalSeed,
+      briefGoal ?? '',
+      briefTitle ?? '',
+    ]);
+  }, [goalSeed, briefGoal, briefTitle]);
 
   const briefSourceRef = useRef(briefSource);
   briefSourceRef.current = briefSource;
@@ -142,7 +152,9 @@ export const LaunchSessionPanel = ({
         ...(briefTitle !== null && { title: briefTitle }),
         ...(mount !== null && projectId !== null && { projectId, projectReason: mount.reason }),
         externalTasks: [externalTask],
-        outsideTexts: [goalSeed, briefGoal ?? '', briefTitle ?? '']
+        outsideTexts: [
+          ...new Set([goalSeed, briefGoal ?? '', briefTitle ?? '', ...outsideRef.current]),
+        ]
           .filter((text) => text !== '')
           .map((text) => ({
             source: taskSourceOf({ identifier: externalTask.identifier }),
@@ -171,7 +183,7 @@ export const LaunchSessionPanel = ({
     <section
       ref={sectionRef}
       aria-label={startLabel}
-      className="flex flex-col gap-1 rounded-md bg-subtle p-2 ring-1 ring-border-soft motion-safe:transition-shadow focus-within:ring-2 focus-within:ring-focus-ring"
+      className="flex flex-col gap-1 rounded-md border border-border-soft bg-subtle p-2"
     >
       {briefSource !== null && brief !== null && brief.status !== 'unavailable' && (
         <BriefStrip

@@ -76,7 +76,10 @@ export const TeamReaderPane = ({
     [messages, arrival, isWhole, thread.threadTs],
   );
   const people = new Set(messages.map(({ userId, robotName }) => userId ?? robotName));
-  const spot = teamSpotOf({ channelId: thread.channelId, words });
+  const spot = useMemo(
+    () => teamSpotOf({ channelId: thread.channelId, words }),
+    [thread.channelId, words],
+  );
   const isWholeTalk = thread.threadTs === TEAM_TALK;
   const earlier = isWholeTalk
     ? { one: 'earlier message', many: 'earlier messages' }
@@ -163,6 +166,7 @@ export const TeamReaderPane = ({
             spot={spot}
             messages={messages}
             words={words}
+            isWholeRead={failure === null && !isReadingReplies && messages.length > 0}
             replyAsks={replyAsks}
             onSent={readAgain}
           />

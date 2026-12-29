@@ -141,7 +141,7 @@ describe('slack-threads slice', () => {
       workspaceId: WORKSPACE_ID,
       channelId: CHANNEL_ID,
       threadTs: THREAD_TS,
-      text: `on it\n\n_Written by Goodboy_`,
+      text: 'on it',
     });
     expect(getThreadSpy).toHaveBeenCalledWith({
       workspaceId: WORKSPACE_ID,

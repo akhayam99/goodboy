@@ -160,7 +160,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'In a thread',
-        desc: 'Reply, react or start a session. Nothing leaves without a press.',
+        desc: 'Ask, reply, react or start sessions. Nothing leaves without a press.',
       },
     ],
     links: [

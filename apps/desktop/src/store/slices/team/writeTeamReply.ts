@@ -10,15 +10,21 @@ export const writeTeamReply = ({ set, get }: SliceDeps) => {
     if (known?.step === 'sending') {
       return;
     }
-    if (known?.step === 'unsure' && text !== null) {
-      putTeamReply({ set, key, reply: { ...known, text } });
+    if (text === null) {
+      putTeamReply({ set, key, reply: null });
       return;
     }
-    const isEmpty = text === null || text === '';
+    const isOwn = known === undefined || known.text === '';
+    const draft = isOwn ? null : known.draft;
+    if (known?.step === 'unsure') {
+      putTeamReply({ set, key, reply: { ...known, text, draft } });
+      return;
+    }
+    const isGone = text === '' && (draft === null || draft.before === null);
     putTeamReply({
       set,
       key,
-      reply: isEmpty ? null : { text, step: 'writing', reason: null, sinceTs: null },
+      reply: isGone ? null : { text, step: 'writing', reason: null, sinceTs: null, draft },
     });
   };
 };

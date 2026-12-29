@@ -102,6 +102,12 @@ Slack is off until you paste your own key. Goodboy reads the channels you follow
 - Messages stay in memory and go when you quit. The database keeps which threads you opened, finished or put aside, how far each channel was read and where an agent wrote for you, by id and time, never the words
 - Text is saved only in what you turn into work: a draft or a session
 - On the Team page a reply or a reaction leaves only when you press its button
+- Opening a thread sends nothing to a provider
+- **Ask about this thread** and **Draft it** send the first message of the thread and the newest ones that fit, with the names of the people and of the files, your name, and what you asked before about it with the answers and what was found in your code, after Goodboy covers the codes, keys and sign-in links it finds. A question also sends the names of your projects. This holds for private channels and direct messages too. The call has no tools and no folder. Only providers that can run without tools read a thread: Claude, Copilot, OpenCode and the ones that run through it, in the order you set. Claude gets the text on its standard input and saves no session. The others get it as an argument, which other programs of your user can see while the call runs, and may keep it in their own history
+- What you ask and the answers stay in memory until you press **Clear** or quit. A draft is only shown: it leaves when you press send, and not while a choice in square brackets is left
+- **Check in your code** starts an agent only when you press it. It gets your question and the short account of the thread that the panel shows you, never the thread itself. It reads your projects like Chat does, with no command, no network and no writing, and it leaves no session and no chat behind
+- **Start a session** shows the goal with the text of the thread before anything starts, with the codes and keys it finds covered. For a public channel a provider is asked for a short brief of that text as soon as the goal opens. For a private channel or a direct message nothing is sent until you press the button under the text
+- A session you start from a private message holds its text, and the agents of that session read it. It is the only way private text reaches a session
 - Agents in a session follow what you allow in **Accounts**. They cannot open a private channel or a direct message, and a channel that Slack doesn't answer for counts as private
 - When you disconnect Slack from the last workspace that uses your key, what the database keeps about your threads goes too
 

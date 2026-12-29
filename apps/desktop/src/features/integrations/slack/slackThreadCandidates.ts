@@ -1,4 +1,5 @@
 import type { SlackIntegrationConfig, WorkspaceId } from '@goodboy/types';
+import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 import type { IssueCandidate } from '../fetchIssueCandidates';
 import {
   slackGetPermalink,
@@ -74,16 +75,17 @@ export const slackThreadCandidates = async ({
         channelId: channel.id,
         messageTs: threadTs,
       }).catch(() => '');
-      const goal = goalFromThread({ channelName: channel.name, messages: [head], userNames });
+      const goal = goalFromThread({ place: `#${channel.name}`, messages: [head], userNames });
+      const text = maskMailSecrets({ text: head.text });
       return {
         provider: 'slack',
         externalId: slackThreadExternalId({ channelId: channel.id, threadTs }),
-        identifier: slackThreadIdentifier({ channelName: channel.name, text: head.text }),
-        title: slackThreadTitle({ text: head.text }),
+        identifier: slackThreadIdentifier({ channelName: channel.name, text }),
+        title: slackThreadTitle({ text }),
         url,
         goal,
         body: goal,
-        branchSlug: slackThreadBranchSlug({ text: head.text }),
+        branchSlug: slackThreadBranchSlug({ text }),
       } satisfies IssueCandidate;
     }),
   );

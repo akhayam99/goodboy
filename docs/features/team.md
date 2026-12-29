@@ -59,17 +59,27 @@ When Slack doesn't give the thread, the page says so, with **Retry** and **Open 
 | **/**           | Opens the search.                                         |
 | **Esc**         | Closes the search or the reply, or goes back to the list. |
 
+### Ask about a thread
+
+**Ask about this thread** answers a question about the messages on screen, such as what they want from you.
+
+The answer stays in the panel. It names the provider that read the thread, and says **the first and the last 48 messages** when a long thread didn't fit. **Stop** ends a question, and **Clear** forgets them all. They also go when you quit Goodboy.
+
+When your code can tell more, the answer offers **Check in your code**. The panel shows the short account the agent gets with your question. The agent only reads.
+
+Your question goes to the first provider in your order that can read without tools: Claude, Copilot, OpenCode or one that runs through it. Nothing is asked until you press.
+
 ### Reply and react
 
 Press **Reply**, write, then press the button that names the channel it goes to.
 
-Your words stay in the field when you leave the thread, until you send them, press **Discard**, connect another person's Slack or quit Goodboy. While **Sign replies** is on for the workspace, the message ends with **Written by Goodboy**.
+**Draft it** writes the reply for you, from the thread and what you asked about it. The line above the field says so, and **Undo** brings your own words back. What is yours to decide stays in square brackets, and the reply can't be sent while one is left. A draft never wakes a whole channel. When someone writes after it was started, the draft stays and a line says that newer messages came.
+
+Your words stay in the field when you leave the thread, until you send them, press **Discard**, connect another person's Slack or quit Goodboy. While **Sign replies** is on for the workspace, a drafted reply ends with **Written by Goodboy**, also after you edit it. A reply you write yourself ends with nothing.
 
 If Slack refuses, the text stays with the reason under it. If Slack doesn't answer, Goodboy looks for your message in the thread first. When it isn't there, the page says that it may have been sent. **Send again** looks once more, and posts only when Slack says the message is not there.
 
 Press a reaction to add yours or take it back, and hover it to see who reacted. The button beside them adds a new one.
-
-In a private channel or a direct message only **Reply** is offered. Agents can't open those.
 
 When an agent has a reply ready for the thread, its draft waits here too, with **Send**, **Edit** and **Discard**.
 
@@ -77,7 +87,9 @@ When an agent has a reply ready for the thread, its draft waits here too, with *
 
 **Start a session** opens the goal with the thread already in it, and you can edit it first.
 
-**Link to a session** ties the thread to work you already have. After that, the thread shows a button that opens the session. A session made from a thread opens that thread in Team.
+In a private channel or a direct message the goal holds those words too, and the agents of the session read them. Nothing is sent before you press the button under the text. A long direct message gives its newest messages, and the first line says how many.
+
+**Link to a session** ties the thread to work you already have. After that, the thread shows a button that opens the session. A direct message shows its three newest sessions and keeps **Start a session** beside them. A session made from a thread opens that thread in Team.
 
 ### Connect Slack
 
@@ -89,7 +101,7 @@ A key from an older version keeps working, and reads public channels only. To ad
 
 When your company has to approve the app, choose **Public channels only** or ask your admin.
 
-What agents may do is a separate choice, under [Slack: what agents can do](inbox.md#slack-what-agents-can-do). They never see private channels or direct messages.
+What agents may do is a separate choice, under [Slack: what agents can do](inbox.md#slack-what-agents-can-do). They can't open a private channel or a direct message. They read one only in the goal of a session you start from it.
 
 ## Under the hood
 
@@ -99,5 +111,7 @@ What agents may do is a separate choice, under [Slack: what agents can do](inbox
 - **Connect Slack**: `SlackConnect` in `apps/desktop/src/features/connect/tools/` holds the steps, and `slackScopesOf` turns the choices into permissions. `slackPermissions.test.ts` holds them together with the texts and with `SECURITY.md`.
 - **Your channels**: `teamBoardOf` in `apps/desktop/src/features/team/view/` splits busy and quiet channels and answers the search. `useTeamSteady` keeps the order while the pointer is over the list. How Slack is read is in [Team reader](../architecture/team-reader.md).
 - **Reading a thread**: `teamBlocksOf` picks what is drawn of a long thread. `useTeamSeen` writes the newest message on screen only when the window has the focus and Slack gave the thread. `TeamThreadProblem` says why it didn't, and `retryTeamRead` asks again. `slackMrkdwnToMarkdown` draws the text, and `slackPlainTextOf` makes the one line titles.
+- **Ask about a thread**: `useTeamDock` over the functions in `apps/desktop/src/features/team/work/`. `threadQuoteOf` puts each message in an untrusted block: the first one, then the newest that fit 14,000 characters, each masked before it is cut. `askAboutThread` keeps the questions in `teamChats`, in memory only, and calls `readMailAnswer`, the reader without tools that Mail uses. `checkThreadInCode` gives the agent the question and the account, never the thread.
+- **Reply and react**, the draft: `draftThreadReply` cleans the text with `harmlessMentionsOf` and refuses a link you didn't give. `putTeamDraft` drops a draft when the text changed since the press, and `hasNewerMessages` compares the thread with what the draft read. `sendTeamReply` refuses a draft with an open bracket (`hasOpenChoice`) and signs drafts only. Tests: `apps/desktop/src/features/team/work/threadWork.sqlite.test.ts`.
 - **Reply and react**: `sendTeamReply` posts and `pressTeamReaction` toggles. Drafts of agents come from `useSlackDraft`. Tests: `apps/desktop/src/store/slices/team/index.sqlite.test.ts`.
-- **From a thread to a session**: `teamLaunchSpecOf` in `apps/desktop/src/features/team/session/` writes the goal, and `useThreadSessions` finds the linked sessions.
+- **From a thread to a session**: `teamLaunchSpecOf` in `apps/desktop/src/features/team/session/` writes the goal and covers codes and keys in it. A thread that isn't public asks no provider for a brief, and its words stay out of the name of the session's task. `useThreadSessions` finds the linked sessions.

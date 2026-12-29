@@ -1,15 +1,15 @@
 import { Input, useEscapeLayer } from '@goodboy/ui';
 import { useRef, useState } from 'react';
-import { SendStopControl } from '../../../../../shared/components/SendStopControl';
-import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
+import { SendStopControl } from '../components/SendStopControl';
+import type { DockAskState } from './dockTypes';
 
 type Props = {
-  readonly state: MailDockState;
+  readonly state: DockAskState;
+  readonly label: string;
+  readonly noReader: string;
 };
 
-const LABEL = 'Ask about this mail';
-
-export const MailDockAsk = ({ state: dock }: Props) => {
+export const DockAsk = ({ state: dock, label, noReader }: Props) => {
   const boxRef = useRef<HTMLDivElement>(null);
   const [isFocused, setIsFocused] = useState(false);
   useEscapeLayer(() => boxRef.current?.querySelector('input')?.blur(), isFocused);
@@ -20,19 +20,15 @@ export const MailDockAsk = ({ state: dock }: Props) => {
     }
   };
   if (dock.reader === null) {
-    return (
-      <span className="min-w-0 text-ui text-muted-foreground">
-        Connect Claude, Copilot or OpenCode to ask about a mail
-      </span>
-    );
+    return <span className="min-w-0 text-ui text-muted-foreground">{noReader}</span>;
   }
   return (
     <div ref={boxRef} className="flex min-w-0 items-center gap-tight">
       <Input
         size="md"
         value={dock.question}
-        aria-label={LABEL}
-        placeholder={LABEL}
+        aria-label={label}
+        placeholder={label}
         className="min-w-0 flex-1"
         onChange={(event) => dock.setQuestion(event.target.value)}
         onFocus={() => setIsFocused(true)}

@@ -17,6 +17,12 @@
       "keeps": []
     },
     {
+      "name": "github installation token with a web token inside",
+      "input": "clone with ghs_<+>123456_eyJ<+>hbGciOiJIUzI1NiJ9.eyJ<+>pc3MiOiIxMjM0NTYifQ.c2lnbmF0dXJl-_MTIzNDU2 failed",
+      "leaks": ["hbGciOiJIUzI1NiJ9", "pc3MiOiIxMjM0NTYifQ", "c2lnbmF0dXJl", "MTIzNDU2"],
+      "keeps": ["clone with", "failed"]
+    },
+    {
       "name": "github fine grained token",
       "input": "token github_pat_<+>11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV end",
       "leaks": ["github_pat_<+>11ABCDEFG0abcdefghij_ABCDEFGHIJKLMNOPQRSTUV"],

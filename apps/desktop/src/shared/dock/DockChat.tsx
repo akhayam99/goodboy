@@ -1,13 +1,16 @@
-import { appScrollTo, Button, Disclosure, ScrollFade } from '@goodboy/ui';
+import { appScrollTo, Button, Disclosure, ScrollFade, type ButtonIntent } from '@goodboy/ui';
 import { useLayoutEffect, useRef } from 'react';
-import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
-import { MailDockTurn } from './MailDockTurn';
+import type { DockChatState } from './dockTypes';
+import { DockTurn } from './DockTurn';
 
 type Props = {
-  readonly state: MailDockState;
+  readonly state: DockChatState;
+  readonly label: string;
+  readonly readingLabel: string;
+  readonly stopIntent: ButtonIntent;
 };
 
-export const MailDockChat = ({ state: dock }: Props) => {
+export const DockChat = ({ state: dock, label, readingLabel, stopIntent }: Props) => {
   const { turns, isChatOpen } = dock;
   const viewportRef = useRef<HTMLDivElement>(null);
   const last = turns.at(-1);
@@ -44,12 +47,14 @@ export const MailDockChat = ({ state: dock }: Props) => {
         viewportRef={viewportRef}
         fadeFrom="elevated"
       >
-        <ol aria-label="Questions about this mail" className="flex min-w-0 flex-col gap-default">
+        <ol aria-label={label} className="flex min-w-0 flex-col gap-default">
           {turns.map((turn, index) => (
-            <MailDockTurn
+            <DockTurn
               key={turn.id}
               turn={turn}
               isReaderShown={turns[index + 1]?.readBy?.label !== turn.readBy?.label}
+              readingLabel={readingLabel}
+              stopIntent={stopIntent}
               onRetry={() => void dock.ask({ asked: turn.question })}
               onCheck={() => dock.checkCode({ turnId: turn.id })}
               onStop={() => dock.stopCheck({ turnId: turn.id })}
