@@ -13,7 +13,7 @@ export const bothThemes = async ({ stage }) => {
   for (const { name, press, after } of THEMES) {
     await hands.press({ name: press });
     await hands.find({ role: 'button', name: after });
-    await pictures.ofBoth({ page, name: `15-${name}` });
+    await pictures.ofBoth({ page, name: `13-${name}` });
     grounds.push(await page.read({ expression: GROUND }));
   }
   check({ isTrue: grounds[0] !== grounds[1], problem: `one ground for both: ${grounds[0]}` });

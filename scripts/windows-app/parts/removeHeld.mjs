@@ -24,7 +24,7 @@ export const removeHeld = async ({ stage }) => {
     await hands.press({ role: 'option', name: /^Worktrees in ledger-core/ });
     await removeOnScreen({ hands });
     await hands.sees({ text: IN_USE, timeoutMs: REMOVE_MS });
-    await pictures.ofBoth({ page, name: '16-folder-in-use' });
+    await pictures.ofBoth({ page, name: '14-folder-in-use' });
   } finally {
     await held.letGo();
   }
@@ -43,6 +43,6 @@ export const removeHeld = async ({ stage }) => {
     find: () => !existsSync(worktree) && !project.worktrees().includes(worktree),
     timeoutMs: REMOVE_MS,
   });
-  await pictures.ofBoth({ page, name: '17-folder-removed' });
+  await pictures.ofBoth({ page, name: '15-folder-removed' });
   return `the app says ${worktree} is in use and leaves it whole, then removes it once it is free`;
 };
