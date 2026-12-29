@@ -17,7 +17,7 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. An agent that would load that config anyway doesn't start: Cursor on Full access, or OpenCode, Copilot and Antigravity when the repository ships plugins or hooks for them.
 
-**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+**Workspace › Rules › Permissions › Trusted repositories** lists each repository that ships one. **Look and trust** shows the files first, and **Stop trusting** takes it back. If the config changes, Goodboy asks again, and it never loads the config of a pull request from outside the repository. Trust also lets Goodboy run the project's setup, such as `pnpm install`, in a new folder. In a project you have not allowed, the setup waits on the Branch page until you press **Run**. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
 A copied folder whose own git settings run a program asks the same question. Goodboy runs none of those programs before your yes.
 
@@ -25,7 +25,7 @@ A copied folder whose own git settings run a program asks the same question. Goo
 
 Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Workspace › Rules › Initiative › Pull requests** saves each choice at once.
 
-**Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
+**Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. When you ask for a pull request in words, it opens at any level; the text of a linked task never counts as your ask. The level menu says, level by level, whether the Lead opens a pull request by itself.
 
 Merging is set separately:
 

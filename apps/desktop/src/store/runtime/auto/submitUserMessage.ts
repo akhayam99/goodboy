@@ -6,7 +6,9 @@ import {
   waitingPlanOf,
   type UserFacts,
   type UserOrigin,
+  type UserPayload,
 } from '@goodboy/core/auto';
+import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import { AUTO_BRANCH_MERGED_REASON } from '@goodboy/core/auto/branch-merged-reason';
 import {
   getAutoOutboxByJoinKey,
@@ -18,7 +20,6 @@ import {
 import { brandId, type AutoOutboxId, type MessageAttachment } from '@goodboy/types';
 import { finishedMountsOf } from './branchFacts/finishedMountsOf';
 import { isMergedWaivedOf } from './branchFacts/isMergedWaivedOf';
-import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import { liftRunHoldStatement } from '../runGuide/liftRunHoldStatement';
 import { isArtifactReferenced } from './ambiguity/isArtifactReferenced';
 import { readSessionReach } from './level/readSessionReach';
@@ -35,6 +36,7 @@ export type SubmitUserMessageParams = Readonly<{
   deliveryId?: string;
   origin?: UserOrigin;
   userText?: string;
+  ownText?: string;
 }>;
 
 export type SubmitUserMessageOutcome =
@@ -54,7 +56,9 @@ type HeldParams = {
   readonly origin: UserOrigin | undefined;
 };
 
-const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<PullRequestEnd | null> => {
+type HeldEnd = Required<Pick<UserPayload, 'endedAs' | 'endedNumbers'>>;
+
+const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<HeldEnd | null> => {
   if (origin !== undefined && origin !== 'operator') {
     return null;
   }
@@ -75,7 +79,10 @@ const endHeldOf = async ({ ctx, tree, origin }: HeldParams): Promise<PullRequest
   if (await isMergedWaivedOf({ db: ctx.db, tree })) {
     return null;
   }
-  return finished.some((entry) => entry.end === 'merged') ? 'merged' : 'closed';
+  return {
+    endedAs: finished.some(({ end }) => end.state === 'merged') ? 'merged' : 'closed',
+    endedNumbers: [...new Set(finished.map(({ end }) => end.number))],
+  };
 };
 
 const MAX_ATTEMPTS = 3;
@@ -88,9 +95,17 @@ type FactsParams = {
   readonly given: SubmitUserMessageParams['facts'];
   readonly origin: UserOrigin | undefined;
   readonly text: string;
+  readonly ownText: string;
 };
 
-const factsOf = async ({ ctx, tree, given, origin, text }: FactsParams): Promise<UserFacts> => {
+const factsOf = async ({
+  ctx,
+  tree,
+  given,
+  origin,
+  text,
+  ownText,
+}: FactsParams): Promise<UserFacts> => {
   const entries = await treeArtifacts({ db: ctx.db, treeId: tree.id });
   const live = entries.filter(
     (entry) => entry.status === 'active' && entry.openReviseDelegationId === null,
@@ -108,7 +123,7 @@ const factsOf = async ({ ctx, tree, given, origin, text }: FactsParams): Promise
   const attached = given?.attachedArtifacts ?? [];
   const isBare = focus === null && attached.length === 0;
   const explicit = given?.explicitChange ?? null;
-  const isOwnerWords = origin === undefined || origin === 'operator';
+  const isOwnerWords = (origin === undefined || origin === 'operator') && ownText !== '';
   const waiting =
     isBare && explicit === null && isOwnerWords
       ? waitingPlanOf({
@@ -138,6 +153,7 @@ export const submitUserMessage = async ({
   deliveryId,
   origin,
   userText,
+  ownText,
 }: SubmitUserMessageParams): Promise<SubmitUserMessageOutcome> => {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
     const tree = await getAutoTree({ db: ctx.db, treeId });
@@ -155,8 +171,8 @@ export const submitUserMessage = async ({
       }
     }
     const rowId = ctx.ports.newId();
-    const endedAs = await endHeldOf({ ctx, tree, origin });
-    const isHeld = endedAs !== null;
+    const held = await endHeldOf({ ctx, tree, origin });
+    const isHeld = held !== null;
     const outcome = await ctx.db.transaction({
       statements: [
         {
@@ -175,12 +191,20 @@ export const submitUserMessage = async ({
             payload: {
               kind: 'user',
               text,
-              facts: await factsOf({ ctx, tree, given: facts, origin, text }),
+              facts: await factsOf({
+                ctx,
+                tree,
+                given: facts,
+                origin,
+                text,
+                ownText: ownText ?? ownWordsOf({ text: userText ?? text }),
+              }),
               ...(images.length > 0 && { images }),
               ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
               ...(origin !== undefined && { origin }),
               ...(userText !== undefined && { userText }),
-              ...(endedAs !== null && { endedAs }),
+              ...(ownText !== undefined && { ownText }),
+              ...(held !== null && held),
             },
             nowMs: ctx.now(),
             ...(isHeld && { droppedReason: AUTO_BRANCH_MERGED_REASON }),

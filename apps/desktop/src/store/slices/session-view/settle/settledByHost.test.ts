@@ -71,7 +71,7 @@ const sceneOf = ({ host, state, failedAt }: SceneParams) => {
     session,
     requests: [{ host, project: paymentsApi, state, number: 301 }],
   });
-  const mountId = replayMountViewOf({ session, project: paymentsApi }).id;
+  const { id: mountId, branch } = replayMountViewOf({ session, project: paymentsApi });
   useAppStore.setState((current) => ({
     mountGithub: Object.fromEntries(
       Object.entries(current.mountGithub).map(([id, entry]) => [
@@ -90,7 +90,7 @@ const sceneOf = ({ host, state, failedAt }: SceneParams) => {
       ]),
     ),
     mountPrLinks: {
-      [mountId]: linkOf({ mountId, host, state }),
+      [mountId]: linkOf({ mountId, branch, host, state }),
     },
   }));
   const failed = replayAgent({
@@ -112,18 +112,19 @@ const sceneOf = ({ host, state, failedAt }: SceneParams) => {
 
 type LinkParams = {
   readonly mountId: MountId;
+  readonly branch: string;
   readonly host: ReplayHost;
   readonly state: ReplayRequestState;
 };
 
-const linkOf = ({ mountId, host, state }: LinkParams): MountPullRequestLink => ({
+const linkOf = ({ mountId, branch, host, state }: LinkParams): MountPullRequestLink => ({
   id: 'link-retry',
   mountId,
   provider: host,
   host: `${host}.example.test`,
   repoSlug: 'harborline/payments-api',
   prNumber: 301,
-  headBranch: 'harborline/retry',
+  headBranch: branch,
   baseBranch: 'main',
   url: 'https://example.test/301',
   state,

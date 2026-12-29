@@ -1,7 +1,19 @@
-import { extractAuxOutput, getDefaultBinary, runAuxOneShot } from '@goodboy/core/providers';
+import {
+  extractAuxOutput,
+  getDefaultBinary,
+  providerFlags,
+  runAuxOneShot,
+} from '@goodboy/core/providers';
 import type { VoiceComplete, VoicePrompt } from '@goodboy/core/voice';
-import type { SessionId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
+import {
+  PROVIDER_IDS,
+  type SessionId,
+  type TaskModelPreference,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
+import { mailReaderModelsOf } from '../../../features/mail/work/mailReaderModelsOf';
+import { NO_MAIL_READER } from '../../../features/mail/work/NO_MAIL_READER';
 import {
   providersCoolingDown,
   withProviderCooldown,
@@ -12,6 +24,7 @@ import { runHelperTask } from '../providerLimits/runHelperTask';
 import { withCallLimit } from './call/withCallLimit';
 import type { GetFn, SetFn } from './types';
 import { voiceModelOf } from './voiceModelOf';
+import { voiceWorkspaceIdOf } from './voiceWorkspaceIdOf';
 import type { VoicePhrase } from './warm/createVoicePhrase';
 import type { WarmTiming } from './warm/warmTypes';
 
@@ -25,6 +38,7 @@ type Params = {
   readonly sessionId: SessionId | null;
   readonly workspaceId: WorkspaceId | null;
   readonly shouldStop: () => boolean;
+  readonly isMailRead?: () => boolean;
   readonly onRun: (params: RunStartParams) => void;
   readonly phrase?: VoicePhrase;
   readonly onTiming?: (params: TimingParams) => void;
@@ -55,6 +69,8 @@ type AskParams = {
   readonly runId: string;
 };
 
+type ProviderParams = Pick<TaskModelPreference, 'providerId'>;
+
 type LimitedParams = AskParams & {
   readonly isExpired: () => boolean;
 };
@@ -79,6 +95,7 @@ export const voiceModelComplete = ({
   sessionId,
   workspaceId,
   shouldStop,
+  isMailRead = () => false,
   onRun,
   phrase,
   onTiming,
@@ -86,7 +103,23 @@ export const voiceModelComplete = ({
   onAttempt,
   onStandIn,
 }: Params): VoiceComplete => {
-  const first = voiceModelOf({ state: get(), sessionId, workspaceId });
+  const usual = voiceModelOf({ state: get(), sessionId, workspaceId });
+  const hasNoTools = ({ providerId }: ProviderParams): boolean =>
+    providerFlags({ id: providerId }).canRunWithoutTools;
+  const firstOf = (): TaskModelPreference => {
+    if (!isMailRead() || hasNoTools(usual)) {
+      return usual;
+    }
+    const readerOf = voiceWorkspaceIdOf({ state: get(), sessionId, workspaceId });
+    const reader =
+      readerOf === null
+        ? undefined
+        : mailReaderModelsOf({ state: get(), workspaceId: readerOf })[0];
+    if (reader === undefined) {
+      throw new Error(NO_MAIL_READER);
+    }
+    return reader;
+  };
   const answerOf = async ({ model, prompt, runId, isExpired }: LimitedParams): Promise<string> => {
     const warm = phrase === undefined ? null : await phrase.ask({ model, prompt, runId });
     if (isExpired()) {
@@ -117,13 +150,18 @@ export const voiceModelComplete = ({
       get,
       sessionId,
       workspaceId,
-      first,
+      first: firstOf(),
       budgetMs: VOICE_MODEL_BUDGET_MS,
       shouldStop,
       isStandInShown: onStandIn !== undefined,
-      avoid: () =>
-        providersCoolingDown({ cooldowns: get().voiceSilentProviders, nowMs: Date.now() }),
-      run: ({ ...model }) => {
+      avoid: () => [
+        ...providersCoolingDown({ cooldowns: get().voiceSilentProviders, nowMs: Date.now() }),
+        ...(isMailRead() ? PROVIDER_IDS.filter((providerId) => !hasNoTools({ providerId })) : []),
+      ],
+      run: async ({ ...model }) => {
+        if (isMailRead() && !hasNoTools(model)) {
+          throw new Error(NO_MAIL_READER);
+        }
         const runId = crypto.randomUUID();
         onRun({ runId });
         onAttempt?.({ model });

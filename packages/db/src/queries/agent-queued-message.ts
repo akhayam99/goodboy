@@ -12,6 +12,7 @@ export type AgentQueuedMessageRecord = Readonly<{
   holdReason?: string | null;
   writtenTexts?: number;
   sourceThreadId?: string | null;
+  ownText?: string | null;
 }>;
 
 type Row = {
@@ -27,6 +28,7 @@ type QueueState = Readonly<{
   holdReason: string | null;
   writtenTexts: number;
   sourceThreadId: string | null;
+  ownText: string | null;
 }>;
 
 type SplitOverride = Readonly<{
@@ -48,7 +50,12 @@ type MessageParams = Readonly<{
 
 const QUEUE_STATE_KEY = 'queueState';
 
-const NO_STATE: QueueState = { holdReason: null, writtenTexts: 0, sourceThreadId: null };
+const NO_STATE: QueueState = {
+  holdReason: null,
+  writtenTexts: 0,
+  sourceThreadId: null,
+  ownText: null,
+};
 
 const isOverride = (value: unknown): value is Readonly<Record<string, unknown>> | null =>
   value === null || isJsonRecord(value);
@@ -57,7 +64,7 @@ const queueStateOf = ({ value }: ValueParams): QueueState => {
   if (!isJsonRecord(value)) {
     return NO_STATE;
   }
-  const { holdReason, writtenTexts, sourceThreadId } = value;
+  const { holdReason, writtenTexts, sourceThreadId, ownText } = value;
   return {
     holdReason: typeof holdReason === 'string' ? holdReason : null,
     writtenTexts:
@@ -65,6 +72,7 @@ const queueStateOf = ({ value }: ValueParams): QueueState => {
         ? writtenTexts
         : 0,
     sourceThreadId: typeof sourceThreadId === 'string' ? sourceThreadId : null,
+    ownText: typeof ownText === 'string' ? ownText : null,
   };
 };
 
@@ -84,7 +92,8 @@ const overrideColumnOf = ({ message }: MessageParams): string | null => {
   const holdReason = message.holdReason ?? null;
   const writtenTexts = message.writtenTexts ?? 0;
   const sourceThreadId = message.sourceThreadId ?? null;
-  if (holdReason === null && writtenTexts === 0 && sourceThreadId === null) {
+  const ownText = message.ownText ?? null;
+  if (holdReason === null && writtenTexts === 0 && sourceThreadId === null && ownText === null) {
     return message.override === null ? null : JSON.stringify(message.override);
   }
   return JSON.stringify({
@@ -93,6 +102,7 @@ const overrideColumnOf = ({ message }: MessageParams): string | null => {
       holdReason,
       writtenTexts,
       ...(sourceThreadId !== null && { sourceThreadId }),
+      ...(ownText !== null && { ownText }),
     },
   });
 };
@@ -113,6 +123,7 @@ const toRecord = (row: Row): AgentQueuedMessageRecord => {
     holdReason: state.holdReason,
     writtenTexts: state.writtenTexts,
     sourceThreadId: state.sourceThreadId,
+    ownText: state.ownText,
   };
 };
 

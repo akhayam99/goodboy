@@ -28,6 +28,9 @@ export const QUESTION = {
 export const DRAFT = {
   id: DRAFT_ID,
   workspaceId: WORKSPACE,
+  verb: 'reply',
+  status: 'pending',
+  decidedAt: null,
   target: { channelId: 'C-harborline', threadTs: '1700000000.000100' },
   sessionId: SESSION,
   body: 'Shipping the fix to payments-api today.',
@@ -50,13 +53,13 @@ export type FakeActions = {
   readonly setSessionBudget: ReturnType<typeof vi.fn>;
   readonly stopWorkflowRunNow: ReturnType<typeof vi.fn>;
   readonly setWorkflowRunSpendLimit: ReturnType<typeof vi.fn>;
-  readonly replyToSlackThread: ReturnType<typeof vi.fn>;
   readonly retryOpenQuestionDelivery: ReturnType<typeof vi.fn>;
   readonly continueWorkflowRun: ReturnType<typeof vi.fn>;
   readonly cancelTurnConfirmed: ReturnType<typeof vi.fn>;
   readonly continueStoppedAgent: ReturnType<typeof vi.fn>;
   readonly sendTurn: ReturnType<typeof vi.fn>;
-  readonly decideSessionSlackDraft: ReturnType<typeof vi.fn>;
+  readonly sendSessionSlackDraft: ReturnType<typeof vi.fn>;
+  readonly discardSessionSlackDraft: ReturnType<typeof vi.fn>;
   readonly loadAgentTranscript: ReturnType<typeof vi.fn>;
 };
 
@@ -81,13 +84,13 @@ export const buildTestStore = ({ state = {} }: BuildParams = {}): TestStore => {
     setSessionBudget: vi.fn(async () => undefined),
     stopWorkflowRunNow: vi.fn(async () => 'stopped'),
     setWorkflowRunSpendLimit: vi.fn(async () => undefined),
-    replyToSlackThread: vi.fn(async () => undefined),
     retryOpenQuestionDelivery: vi.fn(async () => undefined),
     continueWorkflowRun: vi.fn(async () => undefined),
     cancelTurnConfirmed: vi.fn(async () => ({ outcome: 'exited', exitedAt: AT })),
     continueStoppedAgent: vi.fn(async () => undefined),
     sendTurn: vi.fn(async () => ({ blockedOverBudget: false })),
-    decideSessionSlackDraft: vi.fn(async () => undefined),
+    sendSessionSlackDraft: vi.fn(async () => ({ kind: 'sent' })),
+    discardSessionSlackDraft: vi.fn(async () => true),
     loadAgentTranscript: vi.fn(async () => undefined),
   };
   const approvePlan = vi.fn<DecidePorts['approvePlan']>(async () => ({

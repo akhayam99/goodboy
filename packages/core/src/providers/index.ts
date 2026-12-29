@@ -46,6 +46,7 @@ export { CLI_CREDENTIAL } from './provider-credential';
 export { PROVIDER_API_KEY_ENV } from './provider-api-key-env';
 
 export { parseStreamJsonLine, type ParseContext } from './claude/parser';
+export { unreportedUsageOf } from './shared/unreportedUsageOf';
 
 export { parseCodexRateLimits } from './limits/parseCodexRateLimits';
 

@@ -212,6 +212,14 @@ export const resolveDelegateChild = async ({
     return refuse({ slot, code: 'spec_invalid', message: step.message });
   }
   const stepNumber = child.step ?? chainStep;
+  if (isProposal && child.branch !== undefined) {
+    return refuse({
+      slot,
+      code: 'spec_invalid',
+      message:
+        'a proposal cannot name a "branch": its folder is made when the work starts. Propose without it, then delegate with the "branch" once the user chose',
+    });
+  }
   const { addProject } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
   const picked = await pickChildMount({
     canRestore: retry !== null,
@@ -220,6 +228,8 @@ export const resolveDelegateChild = async ({
     sessionId: grant.sessionId,
     role,
     requested: child.mount ?? revise?.producerMountId ?? null,
+    ...(child.branch !== undefined && { branch: child.branch }),
+    reason: child.reason,
     mounts,
     primaryMountId: tree.primaryMountId,
     task: child.task,
@@ -389,6 +399,7 @@ export const resolveDelegateChild = async ({
           },
         }),
         mountLabel: mountLabelOf({ mount }),
+        ...(child.branch !== undefined && { branch: child.branch }),
         artifactIds: child.artifactIds,
         ...(child.attachmentNames !== undefined && { attachments: child.attachmentNames }),
         changeFrom: child.changeFrom,

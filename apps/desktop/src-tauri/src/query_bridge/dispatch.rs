@@ -1116,19 +1116,19 @@ async fn run_write(
                     },
                 ),
                 "never" => Err("Slack replies are disabled for agents".to_string()),
-                "allow" => encode(
-                    crate::slack::slack_post_reply(
-                        scope.workspace.to_string(),
-                        scope.project.clone(),
+                "allow" => crate::slack::agent_reply::post_agent_reply(
+                    scope.workspace,
+                    scope.project_id(),
+                    crate::slack::agent_reply::AgentReply {
                         channel,
                         thread_ts,
-                        body,
-                        slack_signature(&settings),
-                        app.state(),
-                    )
-                    .await
-                    .map_err(|error| error.to_string())?,
-                ),
+                        text: body,
+                        signature: slack_signature(&settings),
+                    },
+                    app.state(),
+                )
+                .await
+                .map_err(|error| error.to_string()),
                 value => Err(format!("unknown Slack reply policy: {}", value)),
             }
         }

@@ -141,6 +141,29 @@ describe('choosing the mount of a delegation', () => {
   });
 });
 
+describe('an area with more than one folder', () => {
+  const twin = mount({ id: 'mount-ledger-2' });
+  const pick = (role: 'scout' | 'implementer') =>
+    pickAutoMount({
+      role,
+      requested: 'ledger-core',
+      mounts: [ledger, twin],
+      primaryMountId: 'mount-ledger',
+    });
+
+  it('lets a reader read the main one, and says which', () => {
+    expect(pick('scout')).toMatchObject({
+      kind: 'picked',
+      mount: { id: 'mount-ledger' },
+      note: expect.stringContaining('mount-ledger'),
+    });
+  });
+
+  it('never picks one for a writer', () => {
+    expect(pick('implementer')).toMatchObject({ kind: 'refused', code: 'mount_ambiguous' });
+  });
+});
+
 describe('choosing the primary mount of a Lead', () => {
   it('takes the mount the Lead was started on, not the oldest one', () => {
     expect(primaryMountIdOf({ agentMountId: 'mount-notify', mounts: [ledger, notify] })).toBe(

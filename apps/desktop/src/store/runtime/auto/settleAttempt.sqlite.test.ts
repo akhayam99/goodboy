@@ -155,7 +155,7 @@ describe('settling an attempt', () => {
 });
 
 describe('late results are dropped', () => {
-  it('drops a success that arrives after the generation changed and frees its reservation', async () => {
+  it('drops a success that arrives after the generation changed and still charges what it cost', async () => {
     const world = await runningWorld();
     await world.scheduler.transition({
       treeId: WORLD_TREE,
@@ -174,10 +174,11 @@ describe('late results are dropped', () => {
     });
     const reservations = await listAutoReservations({ db: world.db, treeId: WORLD_TREE });
     expect(reservations.find((row) => row.ownerId === 'attempt-a')).toMatchObject({
-      state: 'released',
-      releasedReason: 'stale_result',
+      state: 'reconciled',
+      actualUsd: 0.3,
+      isCostKnown: true,
     });
-    expect((await readAutoTreeSpend({ db: world.db, treeId: WORLD_TREE }))?.settledUsd).toBe(0);
+    expect((await readAutoTreeSpend({ db: world.db, treeId: WORLD_TREE }))?.settledUsd).toBe(0.3);
   });
 
   it('drops a failure that arrives after the attempt already ended, without a second charge', async () => {

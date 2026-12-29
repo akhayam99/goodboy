@@ -1,3 +1,4 @@
+import { NOT_AVAILABLE } from './NOT_AVAILABLE';
 import type { UntrustedRead } from './untrustedRead';
 
 type Params = {
@@ -9,5 +10,5 @@ export const notAvailableOf = ({ source, reason }: Params): UntrustedRead => ({
   text: reason,
   source,
   isTruncated: false,
-  concluded: `Not available: ${reason}`,
+  concluded: `${NOT_AVAILABLE}${reason}`,
 });

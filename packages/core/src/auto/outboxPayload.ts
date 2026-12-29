@@ -1,5 +1,6 @@
 import type { MessageAttachment } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
+import { ownWordsOf } from '../ownWordsOf';
 import type { AutoRefusalCode } from './refusals';
 import type { AutoDelegationRole } from './roles';
 import type { AutoSubstepRole } from './substep';
@@ -51,8 +52,10 @@ export type UserPayload = Readonly<{
   permissionOnceAllows?: ReadonlyArray<string>;
   origin?: UserOrigin;
   userText?: string;
+  ownText?: string;
   isMergedWaived?: boolean;
   endedAs?: 'merged' | 'closed';
+  endedNumbers?: ReadonlyArray<number>;
 }>;
 
 export type MountNote = Readonly<{
@@ -160,6 +163,23 @@ export const storedUserTextOf = ({ value }: ValueParams): string | null => {
   }
   const userText = value['userText'];
   return typeof userText === 'string' ? userText : null;
+};
+
+export const markedOwnTextOf = ({ value }: ValueParams): string | null => {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const ownText = value['ownText'];
+  return typeof ownText === 'string' ? ownText : null;
+};
+
+export const storedOwnTextOf = ({ value }: ValueParams): string => {
+  const marked = markedOwnTextOf({ value });
+  if (marked !== null) {
+    return marked;
+  }
+  const said = storedUserTextOf({ value }) ?? (isUserPayload(value) ? value.text : '');
+  return ownWordsOf({ text: said });
 };
 
 export const isRefusalPayload = (value: unknown): value is RefusalPayload =>

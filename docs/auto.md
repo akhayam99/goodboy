@@ -232,8 +232,8 @@ or a second Planner beside the first in the same block, starts anyway and the
 Lead is told it was more agents than the work needs (`crew_too_big`,
 `floorRefusalsOf`, [advice](auto/blocks.md#what-the-app-changes)); the floor reads one
 block, never a later one, a replay or a propose block.
-No level forces a Planner: the Lead writes its own plan for work with ordered
-parts, two repos or two writers, and a Planner is only for a deep plan the user
+No level forces a Planner: the Lead writes its own plan for three or more
+jobs in order, two repos or two writers, and a Planner is only for a deep plan the user
 asks for. When that agent completes,
 `joinReady` settles it without a results row and `advancePhase` moves the tree
 to `done`, or to `finished` when the Lead closes the work
@@ -265,9 +265,10 @@ its writer exists, so a Reviewer asked before it is judged on the lines alone.
 
 ### The Lead's own plan
 
-The Lead writes a plan only when the work has parts: ordered parts, two repos,
-two writers, or when you ask for one. One area of work and a small change take
-none. The plan is a `plan` block with a short approach and at least 2 steps,
+The Lead writes a plan only for three or more jobs in order, two repos, two
+writers, or when you ask for one. Code and its tests in one area are one job. One
+job, and one look followed by one job, take none. If you ask for the plan before anything
+changes, it sends the plan alone and waits for your yes. The plan is a `plan` block with a short approach and at least 2 steps,
 each with a number id ("1", "3a"). The app keeps it as a plan artifact of the Lead,
 so the dock, **Approve** and the plan gate read it like any other plan
 ([auto/workflows-and-plans.md](auto/workflows-and-plans.md#the-leads-own-plan)).

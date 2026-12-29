@@ -41,6 +41,7 @@ describe('the message held for a merged branch', () => {
     expect((await viewOf(world)).mergedHold).toEqual({
       messages: [{ rowId, text: 'add the csv header', hasAttachments: false }],
       endedAs: 'merged',
+      endedNumbers: [421],
     });
   });
 
@@ -69,6 +70,7 @@ describe('the message held for a merged branch', () => {
     const hold = (await viewOf(world)).mergedHold;
 
     expect(hold?.endedAs).toBe('closed');
+    expect(hold?.endedNumbers).toEqual([421]);
     expect(hold?.messages.map((message) => message.text)).toEqual([
       'add the csv header',
       'and a footer',

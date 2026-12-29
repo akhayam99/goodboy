@@ -48,6 +48,7 @@ type DeliveredTurnEnded = Readonly<{
   failure: string | null;
   providerFailure: ProviderFailureClass | null;
   costUsd: number | null;
+  atLeastUsd: number | null;
   filesTouched: ReadonlyArray<string>;
   durationMs: number;
 }>;
@@ -72,6 +73,8 @@ type Captured = Readonly<{
   failure: string | null;
   providerFailure: ProviderFailureClass | null;
   filesTouched: ReadonlyArray<string>;
+  runId: string;
+  earlierRunIds: ReadonlyArray<string>;
 }>;
 
 type ExitParams = {
@@ -87,9 +90,17 @@ const exitOf = ({ hasFailed, wasCancelled }: ExitParams): TurnExit => {
 };
 
 type CostOfParams = {
-  readonly deps: DeliveredTurnDeps;
+  readonly deps: Pick<DeliveredTurnDeps, 'readRunCostUsd'>;
   readonly runId: string;
 };
+
+type DeliveryCostParams = CostOfParams & {
+  readonly earlierRunIds: ReadonlyArray<string>;
+};
+
+type DeliveryCost = Pick<DeliveredTurnEnded, 'costUsd' | 'atLeastUsd'>;
+
+const NO_COST: DeliveryCost = { costUsd: null, atLeastUsd: null };
 
 const costOf = async ({ deps, runId }: CostOfParams): Promise<number | null> => {
   try {
@@ -97,6 +108,24 @@ const costOf = async ({ deps, runId }: CostOfParams): Promise<number | null> => 
   } catch {
     return null;
   }
+};
+
+const deliveryCostOf = async ({
+  deps,
+  runId,
+  earlierRunIds,
+}: DeliveryCostParams): Promise<DeliveryCost> => {
+  const costs = await Promise.all(
+    [runId, ...earlierRunIds].map((id) => costOf({ deps, runId: id })),
+  );
+  const known = costs.filter((usd) => usd !== null);
+  if (known.length === 0) {
+    return NO_COST;
+  }
+  const knownUsd = known.reduce((sum, usd) => sum + usd, 0);
+  return known.length < costs.length
+    ? { costUsd: null, atLeastUsd: knownUsd }
+    : { costUsd: knownUsd, atLeastUsd: null };
 };
 
 export const startDeliveredTurn = async ({
@@ -121,7 +150,14 @@ export const startDeliveredTurn = async ({
       return;
     }
     isEndReported = true;
-    const costUsd = runId === undefined ? null : await costOf({ deps, runId });
+    const cost =
+      runId === undefined
+        ? NO_COST
+        : await deliveryCostOf({
+            deps,
+            runId: captured?.runId ?? runId,
+            earlierRunIds: captured?.earlierRunIds ?? [],
+          });
     const failure =
       captured === null ? (sendFailure ?? held.refusal?.message ?? null) : captured.failure;
     onEnded({
@@ -129,7 +165,7 @@ export const startDeliveredTurn = async ({
       exit: captured?.exit ?? (failure === null ? 'ok' : 'error'),
       failure,
       providerFailure: captured?.providerFailure ?? null,
-      costUsd,
+      ...cost,
       filesTouched: captured?.filesTouched ?? [],
       durationMs: Math.max(0, deps.nowMs() - startedAt),
     });
@@ -146,6 +182,8 @@ export const startDeliveredTurn = async ({
           failure: settled.failureReason ?? null,
           providerFailure: settled.providerFailure ?? null,
           filesTouched: settled.filesTouched,
+          runId: settled.runId,
+          earlierRunIds: settled.earlierRunIds ?? [],
         };
         void reportEnd();
       },

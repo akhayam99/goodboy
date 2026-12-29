@@ -10,6 +10,7 @@ use crate::history::reservation::{
     RESERVATION_FILE, RESERVATION_HEADER, RESERVATION_LOCK,
 };
 use crate::history::trial::{trial, TRIAL_SLUG_PREFIX};
+use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
 
 fn clean_released(dir: &Path, trial_after: u64, other_after: u64) -> usize {
@@ -21,6 +22,23 @@ fn clean_released(dir: &Path, trial_after: u64, other_after: u64) -> usize {
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
     0
+}
+
+#[test]
+fn a_copy_counts_as_outside_code_when_its_source_does() {
+    let l = ledger("outside-copy");
+    let copies = temp_root("outside-copy-copies");
+    let branch = git_ok(&l.root, &["branch", "--show-current"]);
+    for (name, is_outside) in [("own", false), ("outside", true)] {
+        if is_outside {
+            outside_code::mark_branch(&l.root, &branch).unwrap();
+        }
+        let copy = copies.join(format!("{COPY_PREFIX}{name}")).join(COPY_DIR);
+        let guard = create_copy(&l.root, &copy, &l.base).unwrap();
+        assert_eq!(outside_code::holds_outside_code(&l.root), is_outside);
+        assert_eq!(outside_code::holds_outside_code(&copy), is_outside);
+        drop(guard);
+    }
 }
 
 #[test]

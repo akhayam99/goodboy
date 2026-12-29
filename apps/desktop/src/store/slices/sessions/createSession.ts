@@ -37,6 +37,9 @@ import { mountTaskFolders } from '../project-mounts/mountTaskFolders';
 import { taskLinkedProjectIds } from './taskLinkedProjectIds';
 import { resolveSessionProject } from './resolveSessionProject';
 import type { GetFn, SetFn } from './types';
+import { createdOutsideGoalOf } from '../../runtime/outsideText/createdOutsideGoalOf';
+import type { OutsideText } from '../../runtime/outsideText/types';
+import { writeOutsideGoal } from '../../runtime/outsideText/writeOutsideGoal';
 import { resolveScopedSettings } from '../overrides/selectResolvedSettings';
 import { scopedKindRouting } from '../agents/scopedKindRouting';
 
@@ -71,6 +74,7 @@ type Input = {
   attachmentInputs?: ReadonlyArray<AttachmentInput>;
   omitGoalSlot?: boolean;
   shouldPickFolders?: boolean;
+  outsideTexts?: ReadonlyArray<OutsideText>;
 };
 
 export const createSession = (set: SetFn, get: GetFn) => {
@@ -96,6 +100,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
     attachmentInputs,
     omitGoalSlot = false,
     shouldPickFolders = false,
+    outsideTexts,
   }: Input): Promise<{ session: Session }> => {
     const [workspace, projects] = await Promise.all([
       getWorkspaceById({ db: tauriDatabase, id: workspaceId }),
@@ -178,7 +183,21 @@ export const createSession = (set: SetFn, get: GetFn) => {
       createdAt: now,
       updatedAt: now,
     };
+    const outside = createdOutsideGoalOf({
+      goal,
+      title: title ?? '',
+      tasks: externalTasks ?? [],
+      outsideTexts,
+    });
     await insertSession(tauriDatabase, session);
+    if (outside !== null) {
+      try {
+        await writeOutsideGoal({ sessionId, outside });
+      } catch (error) {
+        await discardUncreatedSession({ set, sessionId });
+        throw error;
+      }
+    }
     set((state) => ({
       sessions:
         state.currentWorkspaceId === workspaceId ? [session, ...state.sessions] : state.sessions,

@@ -1,0 +1,7 @@
+{
+  "folder": "code",
+  "project": "ledger-core",
+  "workspace": "Ledger core",
+  "goal": "Explain the entry format of ledger-core.",
+  "reply": "Done: the ledger-core README explains the entry format."
+}

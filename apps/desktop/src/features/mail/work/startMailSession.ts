@@ -2,9 +2,9 @@ import type { MailMessage, ProjectId, SessionId, WorkspaceId } from '@goodboy/ty
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { discardUncreatedSession } from '../../../store/slices/sessions/discardUncreatedSession';
-import { isPrivateMail } from './isPrivateMail';
 import { MAIL_PRIVATE_LINE } from './MAIL_PRIVATE_LINE';
 import { mailSessionPromptOf } from './mailSessionPromptOf';
+import { mailThreadReadableOf } from './mailThreadReadableOf';
 import type { MailWorkResult } from './mailWorkTypes';
 import { maskMailSecrets } from './maskMailSecrets';
 
@@ -12,7 +12,7 @@ type Params = {
   readonly workspaceId: WorkspaceId;
   readonly projectId: ProjectId | null;
   readonly goal: string;
-  readonly message: MailMessage;
+  readonly mails: ReadonlyArray<MailMessage>;
   readonly isQuoted: boolean;
 };
 
@@ -23,10 +23,11 @@ export const startMailSession = async ({
   workspaceId,
   projectId,
   goal,
-  message,
+  mails,
   isQuoted,
 }: Params): Promise<MailWorkResult<{ readonly sessionId: SessionId }>> => {
-  if (isPrivateMail({ message })) {
+  const readable = mailThreadReadableOf({ mails });
+  if (readable.length === 0) {
     return { isOk: false, message: MAIL_PRIVATE_LINE };
   }
   const line = maskMailSecrets({ text: goal.trim() });
@@ -44,7 +45,7 @@ export const startMailSession = async ({
     });
     sessionId = session.id;
     await store.changeAutoLevel({ workspaceId, sessionId: session.id, level: START_LEVEL });
-    const prompt = mailSessionPromptOf({ goal: line, message, isQuoted });
+    const prompt = mailSessionPromptOf({ goal: line, mails: readable, isQuoted });
     await store.spawnAgent(session.id, {
       kindOverride: 'auto',
       initialPrompt: prompt,

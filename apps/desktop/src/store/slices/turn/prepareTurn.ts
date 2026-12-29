@@ -1,3 +1,4 @@
+import { ownWordsOf } from '@goodboy/core/ownWordsOf';
 import { isFallbackStepOutputSummary } from '@goodboy/core/summarizer';
 import { type HandoffEarlierStep } from '@goodboy/core/handoff';
 import {
@@ -59,7 +60,7 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
   if (!session) {
     throw new Error(`session not found: ${sessionId}`);
   }
-  const operatorAnchor = content.trim();
+  const operatorAnchor = (input.ownText ?? ownWordsOf({ text: content })).trim();
   if (origin === 'operator' && operatorAnchor.length > 0) {
     set((state) => ({
       sessionLanguageAnchor: {

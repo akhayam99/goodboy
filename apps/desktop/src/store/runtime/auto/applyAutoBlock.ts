@@ -3,6 +3,7 @@ import {
   describeAutoRefusal,
   parseAutoBlock,
   parseAutoCloseBlocks,
+  parseAutoMountBlocks,
   parseAutoNoteBlocks,
   parseAutoPlanBlocks,
   parseDelegateSpec,
@@ -223,6 +224,30 @@ const runEarlierPlans = async ({ ctx, tree, ended }: GrantParams): Promise<void>
   }
 };
 
+const runEarlierMounts = async ({ ctx, tree, ended }: GrantParams): Promise<void> => {
+  const outcomes = parseAutoMountBlocks({ text: ended.assistantText });
+  for (const [index, parsed] of outcomes.entries()) {
+    const joinKey = `refusal:${ended.runId}:mount-${index}`;
+    if (parsed.kind === 'block' && parsed.block.action === 'mount') {
+      await applyMountBlock({ ctx, tree, ended, block: parsed.block, joinKey });
+      continue;
+    }
+    await writeRefusal({
+      ctx,
+      tree,
+      runId: ended.runId,
+      action: 'mount',
+      code: INVALID_BLOCK_CODE,
+      text: describeAutoRefusal({
+        code: INVALID_BLOCK_CODE,
+        ...(parsed.kind === 'invalid' && { message: parsed.reason }),
+      }),
+      roles: [],
+      joinKey,
+    });
+  }
+};
+
 type RunBlockParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -366,6 +391,7 @@ export const applyAutoBlock = async ({
   await runEarlierCloses({ ctx, tree, ended });
   await runEarlierNotes({ ctx, tree, ended });
   await runEarlierPlans({ ctx, tree, ended });
+  await runEarlierMounts({ ctx, tree, ended });
   const parsed = parseAutoBlock({ text: ended.assistantText });
   if (parsed.kind === 'none') {
     return { kind: 'skipped', reason: 'no_block' };

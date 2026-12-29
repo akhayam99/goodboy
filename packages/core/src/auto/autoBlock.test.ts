@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseDelegateSpec } from './delegateSpec';
-import { parseAutoBlock, parseAutoCloseBlocks } from './autoBlock';
+import { parseAutoBlock, parseAutoCloseBlocks, parseAutoMountBlocks } from './autoBlock';
 
 const CHILD = { role: 'scout', task: 'Find the retry limit.', reason: 'Reading code.' };
 
@@ -147,6 +147,25 @@ describe('parseAutoBlock', () => {
       block: { action: 'delegate' },
     });
     expect(parseAutoCloseBlocks({ text: block(closeScout) })).toEqual([]);
+  });
+
+  it('reads the mount blocks that come before the last block', () => {
+    const mountOf = (branch: string) => ({
+      action: 'mount',
+      project: 'ledger-core',
+      branch,
+      reason: 'The user asked for it.',
+    });
+    const text = [mountOf('ak/export-totals'), mountOf('ak/retry-cap'), mountOf('ak/audit-log')]
+      .map((json) => block(json))
+      .join('\n');
+
+    expect(parseAutoMountBlocks({ text })).toMatchObject([
+      { kind: 'block', block: { action: 'mount', branch: 'ak/export-totals' } },
+      { kind: 'block', block: { action: 'mount', branch: 'ak/retry-cap' } },
+    ]);
+    expect(parseAutoBlock({ text })).toMatchObject({ block: { branch: 'ak/audit-log' } });
+    expect(parseAutoMountBlocks({ text: block(mountOf('ak/retry-cap')) })).toEqual([]);
   });
 
   it('is invalid for an unknown action, a missing field and a non-object', () => {

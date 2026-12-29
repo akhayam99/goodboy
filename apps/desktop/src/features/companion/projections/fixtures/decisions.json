@@ -1,0 +1,78 @@
+[
+  {
+    "kind": "question",
+    "actionId": "act:answerQuestion:question-1:2026-11-25T10:00:00.000Z",
+    "questionId": "question-1",
+    "version": "2026-11-25T10:00:00.000Z",
+    "text": "Which currency does the ledger use?",
+    "options": [
+      "EUR",
+      "USD"
+    ],
+    "recommended": null
+  },
+  {
+    "kind": "plan",
+    "actionId": "act:approvePlan:plan-1:3",
+    "planId": "plan-1",
+    "planVersion": 3,
+    "summary": "Retry window plan",
+    "steps": [
+      "Add the retry window to src/webhook/retry.ts",
+      "Cover it with a test in src/webhook/retry.test.ts",
+      "Read notes.md first"
+    ],
+    "touches": [
+      "src/webhook/retry.ts",
+      "src/webhook/retry.test.ts"
+    ],
+    "requestChangesActionId": "act:requestPlanChanges:plan-1:3"
+  },
+  {
+    "kind": "permission",
+    "actionId": "act:answerPermission:tool-use-1:2566ae3a79387446",
+    "agentId": "agent-implementer",
+    "requestId": "tool-use-1",
+    "inputHash": "2566ae3a79387446",
+    "toolName": "Bash",
+    "inputSummary": "cat notes.md",
+    "command": "cat notes.md",
+    "alwaysRule": {
+      "scope": "workspace",
+      "label": "Always allow \"cat\"",
+      "pattern": "Bash(cat *)"
+    }
+  },
+  {
+    "kind": "limit",
+    "actionId": "act:raiseLimit:run-1:10",
+    "runId": "run-1",
+    "currentLimit": 10,
+    "currentLimitText": "$10.00",
+    "offers": [
+      {
+        "amount": 15,
+        "text": "$15.00"
+      },
+      {
+        "amount": 20,
+        "text": "$20.00"
+      }
+    ]
+  },
+  {
+    "kind": "slack",
+    "actionId": "act:answerSlackReply:draft-1:71acd3cd187bddd5",
+    "draftId": "draft-1",
+    "version": "71acd3cd187bddd5",
+    "draft": "eyes",
+    "verb": "reaction-add"
+  },
+  {
+    "kind": "run",
+    "actionId": "act:continueRun:run-1:paused",
+    "runId": "run-1",
+    "seenState": "paused",
+    "stopActionId": null
+  }
+]

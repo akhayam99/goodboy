@@ -1,15 +1,14 @@
 import {
   brandId,
-  type AgentId,
   type MailAccount,
   type MailAccountFailure,
   type MailAccountId,
   type MailHide,
   type MailMark,
   type MailMessage,
-  type SessionId,
 } from '@goodboy/types';
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
+import { mailChatKeyOf } from '../../../../../../features/mail/work/mailChatKeyOf';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
 import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
 import type { MailConnectDraft } from '../../../../../../store/slices/mail/state';
@@ -26,6 +25,7 @@ import {
   OFFER_FORMATTED,
   OFFER_PLAIN,
 } from './mailLetterSeed';
+import { MAIL_CHATS } from './mailChatSeed';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
@@ -38,7 +38,14 @@ export type MailSceneVariant =
   | 'letter-offer'
   | 'letter-warning'
   | 'draft'
-  | 'finding'
+  | 'answer'
+  | 'questions'
+  | 'chat-folded'
+  | 'chat-draft'
+  | 'chat-long'
+  | 'chat-failed'
+  | 'code-offer'
+  | 'code-found'
   | 'session'
   | 'check'
   | 'imitation'
@@ -498,12 +505,14 @@ const READER: ProviderDisplayInfo = {
 const DRAFTED = JSON.stringify({
   reply:
     'Hi Dana,\n\nthanks. [12 or 19 January] works for us. I will send you the list of who joins.\n\nRobin',
-  question: 'Does the refund round once per invoice?',
-  project: 'payments-api',
+});
+const DRAFTED_FOR_NORA = JSON.stringify({
+  reply:
+    'Hi Nora,\n\nthanks for the two invoices. [The fix lands by Friday / Please correct them by hand.]\n\nRobin',
 });
 
 const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
-  const checkedHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
+  const chatHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
   const marks: ReadonlyArray<MailMark> = await Promise.all(
     SEEN_KEYS.map(async (key): Promise<MailMark> => ({
       rowHash: await mailRowHashOf({ key }),
@@ -513,20 +522,13 @@ const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
       createdAt: NOW,
     })),
   );
+  const chat = MAIL_CHATS[variant];
   useAppStore.setState({
     mailMarks: marks,
-    mailChecks:
-      variant === 'finding'
-        ? {
-            [checkedHash]: {
-              status: 'done',
-              finding:
-                'The rounding fix is in payments-api and its checks pass. It is not released yet, so both invoices still show the old total.',
-              sessionId: brandId<SessionId>({ value: 'scene-mail-check' }),
-              agentId: brandId<AgentId>({ value: 'scene-mail-checker' }),
-            },
-          }
-        : {},
+    mailChats:
+      chat === undefined
+        ? {}
+        : { [mailChatKeyOf({ workspaceId: WORKSPACE_ID, rowHash: chatHash })]: chat },
   });
 };
 
@@ -588,7 +590,10 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     }
     if (command === 'summarize_session') {
       return {
-        stdout: JSON.stringify({ type: 'result', result: DRAFTED }),
+        stdout: JSON.stringify({
+          type: 'result',
+          result: variant === 'chat-draft' ? DRAFTED_FOR_NORA : DRAFTED,
+        }),
         stderr: '',
         exitCode: 0,
       };

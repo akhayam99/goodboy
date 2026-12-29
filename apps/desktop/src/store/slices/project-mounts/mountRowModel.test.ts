@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type {
   IsoDateTime,
   MountId,
+  MountPullRequestLink,
   Project,
   ProjectId,
   PullRequestStateKind,
@@ -202,6 +203,37 @@ describe('buildMountRows', () => {
     ).toEqual([true, false, false]);
     expect(rows.find((row) => row.mountId === FIRST)?.request?.mergedHeadSha).toBe(`sha-${FIRST}`);
     expect(rows.find((row) => row.mountId === THIRD)?.request?.mergedHeadSha).toBeNull();
+  });
+
+  it('shows a stored pull request only on the branch it was opened from', () => {
+    const linkOn = (headBranch: string): MountPullRequestLink => ({
+      id: 'link-1',
+      mountId: FIRST,
+      provider: 'github',
+      host: 'github.com',
+      repoSlug: 'acme/ledger-core',
+      prNumber: 41,
+      headBranch,
+      baseBranch: 'main',
+      url: 'https://github.com/acme/ledger-core/pull/41',
+      state: 'closed',
+      snapshot: null,
+      mergedAt: null,
+      lastObservedAt: NOW,
+      createdAt: NOW,
+      updatedAt: NOW,
+    });
+    const requestOn = (headBranch: string): number | null => {
+      const [group] = buildMountRows({
+        state: { ...makeState(), mountPrLinks: { [FIRST]: linkOn(headBranch) } },
+        sessionId: SESSION_ID,
+      });
+      const rows = [...(group?.rows ?? []), ...(group?.finishedRows ?? [])];
+      return rows.find((row) => row.mountId === FIRST)?.request?.number ?? null;
+    };
+
+    expect(requestOn('ak/part-one')).toBe(41);
+    expect(requestOn('ak/an-older-branch')).toBeNull();
   });
 
   it('names the mount that already holds the observed branch', () => {

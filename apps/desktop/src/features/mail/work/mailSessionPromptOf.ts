@@ -1,11 +1,11 @@
 import type { MailMessage } from '@goodboy/types';
-import { mailQuoteOf } from './mailQuoteOf';
+import { mailThreadQuoteOf } from './mailThreadQuoteOf';
 
 type Params = {
   readonly goal: string;
-  readonly message: MailMessage;
+  readonly mails: ReadonlyArray<MailMessage>;
   readonly isQuoted: boolean;
 };
 
-export const mailSessionPromptOf = ({ goal, message, isQuoted }: Params): string =>
-  isQuoted ? `${goal}\n\n${mailQuoteOf({ message })}` : goal;
+export const mailSessionPromptOf = ({ goal, mails, isQuoted }: Params): string =>
+  isQuoted ? `${goal}\n\n${mailThreadQuoteOf({ mails })}` : goal;

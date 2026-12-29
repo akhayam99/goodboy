@@ -35,6 +35,9 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
     );
     return open.length === 1 ? (open[0]?.id ?? null) : null;
   }
+  if (kind === 'mail') {
+    return workspaceId == null ? null : (state.mailOnScreen[workspaceId] ?? null);
+  }
   if (kind === 'chat') {
     return state.appStudio?.kind === 'chat' ? state.appStudio.chatId : null;
   }

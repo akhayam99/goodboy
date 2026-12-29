@@ -1,5 +1,9 @@
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { mergeOutsideTexts } from '../../runtime/outsideText/mergeOutsideTexts';
+import { readOutsideGoal } from '../../runtime/outsideText/readOutsideGoal';
+import { writeOutsideGoal } from '../../runtime/outsideText/writeOutsideGoal';
 import { sessionById } from '../sessions/sessionIndex';
 
 type WriteParams = { readonly sessionId: SessionId; readonly title: string; readonly goal: string };
@@ -34,7 +38,23 @@ export const applyGoalFromWork = async ({ sessionId, title, goal }: Params): Pro
   const previousTitle = session.goal;
   const previousGoal =
     state.sessionSlots[sessionId]?.find((slot) => slot.key === 'goal')?.value ?? '';
-  await replace({ sessionId, title, goal });
+  const before = await readOutsideGoal({ db: tauriDatabase, sessionId });
+  await writeOutsideGoal({
+    sessionId,
+    outside: {
+      own: '',
+      texts: mergeOutsideTexts({
+        texts: [...(before?.texts ?? []), { source: 'the linked work', text: `${goal}\n${title}` }],
+      }),
+    },
+  });
+  try {
+    await replace({ sessionId, title, goal });
+  } catch (error) {
+    await writeOutsideGoal({ sessionId, outside: before });
+    await state.loadSessionSlots(sessionId);
+    throw error;
+  }
   const appliedTitle = sessionById(useAppStore.getState().sessions, sessionId)?.goal;
   state.undoable({
     title: 'Title and goal updated',
@@ -49,6 +69,8 @@ export const applyGoalFromWork = async ({ sessionId, title, goal }: Params): Pro
         return false;
       }
       await replace({ sessionId, title: previousTitle, goal: previousGoal });
+      await writeOutsideGoal({ sessionId, outside: before });
+      await useAppStore.getState().loadSessionSlots(sessionId);
       return true;
     },
   });

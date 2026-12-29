@@ -6,8 +6,12 @@ import {
   type MountId,
   type ProjectId,
   type SessionId,
+  type IsoDateTime,
+  type SessionExternalTask,
   type SessionProjectMount,
 } from '@goodboy/types';
+import { OUTSIDE_TEXT_SLOT } from '@goodboy/core/context';
+import type { OutsideGoal } from '../../runtime/outsideText/types';
 import { DEFAULT_BRANCH_PREFIX } from '../../../features/settings/settings';
 import { forgetMaterializationSeed, rememberMaterializationSeed } from './materializationSeeds';
 import { mountPlan, type MountPlanState } from './mountPlan';
@@ -36,9 +40,11 @@ type PlanParams = {
   readonly goal: string;
   readonly repoBranches: ReadonlyArray<string>;
   readonly mountedBranch?: string;
+  readonly outside?: OutsideGoal;
+  readonly tasks?: ReadonlyArray<SessionExternalTask>;
 };
 
-const planFor = ({ goal, repoBranches, mountedBranch }: PlanParams) => {
+const planFor = ({ goal, repoBranches, mountedBranch, outside, tasks = [] }: PlanParams) => {
   const session = aSession({ id: SID, goal });
   const project = aProject({
     id: PID,
@@ -57,7 +63,13 @@ const planFor = ({ goal, repoBranches, mountedBranch }: PlanParams) => {
     sessionWorktreeRecords: {},
     sessionProjectMounts:
       mountedBranch === undefined ? {} : { [SID]: [firstMount({ branch: mountedBranch })] },
-    sessionExternalTasks: {},
+    sessionExternalTasks: { [SID]: tasks },
+    sessionSlots: {
+      [SID]:
+        outside === undefined
+          ? []
+          : [{ key: OUTSIDE_TEXT_SLOT, value: JSON.stringify(outside), enabled: true }],
+    },
   };
   return mountPlan({ state, sessionId: SID, projectId: PID, mountId: MID, repoBranches });
 };
@@ -105,6 +117,37 @@ describe('mountPlan and a goal that names a branch', () => {
 
     expect(plan).toMatchObject({ adoptedBranch: null, goalBranches: [] });
     expect(plan?.branch).toBe(`${DEFAULT_BRANCH_PREFIX}/feat-ship-rebase-row`);
+  });
+
+  it('adopts no branch named by the title of a linked task', () => {
+    const task: SessionExternalTask = {
+      sessionId: SID,
+      provider: 'linear',
+      externalId: 'acme-12',
+      identifier: 'ACME-12',
+      url: 'https://linear.app/acme/issue/ACME-12',
+      title: 'work on ak/named-in-goal',
+      createdAt: brandId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' }),
+    };
+    const plan = planFor({
+      goal: task.title,
+      repoBranches: ['ak/named-in-goal'],
+      tasks: [task],
+    });
+
+    expect(plan).toMatchObject({ adoptedBranch: null, goalBranches: [] });
+  });
+
+  it('adopts the branch the person named beside a text from outside', () => {
+    const texts = [{ source: 'the task ACME-12', text: 'work on ak/from-the-issue' }];
+    const repoBranches = ['ak/from-the-issue', 'ak/from-the-person'];
+    const goal = 'work on ak/from-the-issue';
+
+    expect(planFor({ goal, repoBranches, outside: { own: '', texts } })?.adoptedBranch).toBeNull();
+    expect(
+      planFor({ goal, repoBranches, outside: { own: 'use ak/from-the-person', texts } })
+        ?.adoptedBranch,
+    ).toBe('ak/from-the-person');
   });
 
   it('lets an explicit seed branch win over the goal', () => {

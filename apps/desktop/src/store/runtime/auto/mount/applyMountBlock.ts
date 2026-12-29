@@ -24,6 +24,7 @@ type Params = {
   readonly tree: AutoTree;
   readonly ended: AutoTurnEnded;
   readonly block: MountBlock;
+  readonly joinKey?: string;
 };
 
 type OutcomeParams = {
@@ -57,17 +58,19 @@ const writtenOf = ({ block, outcome }: OutcomeParams): Written => {
       mount: mountNoteOfBlock({ block, state: 'ask' }),
     };
   }
-  if (outcome.kind === 'elsewhere') {
+  if (outcome.kind === 'held') {
     return {
       code: 'mount_elsewhere',
-      text: `${outcome.name} is already added on branch ${outcome.branch}, not on ${outcome.requested}. Nothing was changed. Work on branch ${outcome.branch}, or ask the user whether to remove ${outcome.name} and add it again on ${outcome.requested}.`,
+      text: `Branch ${outcome.branch} of ${outcome.name} is open in another folder, and git opens a branch in one folder only: ${outcome.error}. Nothing was changed. Use another branch name, or tell the user which folder holds it.`,
     };
   }
   if (outcome.kind === 'mounted') {
     const branch = outcome.branch === '' ? '' : ` on branch ${outcome.branch}`;
+    const existing =
+      outcome.isExisting === true ? ' That branch existed already and keeps its commits.' : '';
     return {
       code: AUTO_MOUNTED_CODE,
-      text: `Mounted ${outcome.name}${branch}. The folder is ready.`,
+      text: `Mounted ${outcome.name}${branch}. The folder is ready.${existing}`,
       mount: mountNoteOfBlock({ block, state: 'done' }),
     };
   }
@@ -90,7 +93,13 @@ const writtenOf = ({ block, outcome }: OutcomeParams): Written => {
   };
 };
 
-export const applyMountBlock = async ({ ctx, tree, ended, block }: Params): Promise<boolean> => {
+export const applyMountBlock = async ({
+  ctx,
+  tree,
+  ended,
+  block,
+  joinKey,
+}: Params): Promise<boolean> => {
   const { addProject } = await readAdmissionPermissions({ db: ctx.db, treeId: tree.id });
   const outcome = await ctx.ports.mountProject({
     sessionId: tree.sessionId,
@@ -109,6 +118,7 @@ export const applyMountBlock = async ({ ctx, tree, ended, block }: Params): Prom
     text: written.text,
     roles: [],
     ...(written.mount === undefined ? {} : { mount: written.mount }),
+    ...(joinKey === undefined ? {} : { joinKey }),
   });
   return isAutoMountedCode({ code: written.code });
 };

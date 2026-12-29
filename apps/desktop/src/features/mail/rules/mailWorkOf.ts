@@ -14,14 +14,11 @@ type MailsParams = { readonly mails: ReadonlyArray<MailItem>; readonly context: 
 
 type LinkedParams = MailsParams & { readonly hasSession: boolean };
 
-type AskParams = MailsParams & { readonly items: ReadonlyArray<string> };
-
-type Params = LinkedParams &
-  AskParams & {
-    readonly kind: MailKind;
-    readonly turn: MailTurn;
-    readonly isLocked: boolean;
-  };
+type Params = LinkedParams & {
+  readonly kind: MailKind;
+  readonly turn: MailTurn;
+  readonly isLocked: boolean;
+};
 
 const HOST_WORK: ReadonlyMap<HostEventKind, MailWork> = new Map([
   ['review', 'review'],
@@ -44,7 +41,7 @@ const codeWorkOf = ({ mails, context, hasSession }: LinkedParams): MailWork => {
   return HOST_WORK.get(event.kind) ?? 'openItem';
 };
 
-const personWorkOf = ({ mails, context, items }: AskParams): MailWork => {
+const personWorkOf = ({ mails, context }: MailsParams): MailWork => {
   const text = mails
     .filter((mail) => !context.myAddresses.includes(mail.from.address))
     .map((mail) => ownTextOf({ text: mail.text }))
@@ -53,20 +50,13 @@ const personWorkOf = ({ mails, context, items }: AskParams): MailWork => {
     return 'openMail';
   }
   const isAboutTime = MAIL_WORDS.time.test(`${mails[0]?.subject ?? ''}\n${text}`);
-  if (isAboutTime && MAIL_WORDS.clock.test(text)) {
-    return 'time';
-  }
-  const hasProject = context.projects.some((project) =>
-    text.includes(project.split('/').at(-1) ?? project),
-  );
-  return items.length > 0 || hasProject || MAIL_WORDS.work.test(text) ? 'check' : 'reply';
+  return isAboutTime && MAIL_WORDS.clock.test(text) ? 'time' : 'reply';
 };
 
 export const mailWorkOf = ({
   kind,
   turn,
   mails,
-  items,
   context,
   hasSession,
   isLocked,
@@ -90,7 +80,7 @@ export const mailWorkOf = ({
     return codeWorkOf({ mails, context, hasSession });
   }
   if (kind === 'person') {
-    return personWorkOf({ mails, context, items });
+    return personWorkOf({ mails, context });
   }
   return MAIL_WORDS.alarm.test(mails.at(-1)?.subject ?? '') ? 'cause' : 'openMail';
 };

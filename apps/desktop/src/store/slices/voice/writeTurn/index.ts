@@ -1,4 +1,8 @@
 import { saveVoiceTurn } from '@goodboy/db/voice-turns';
+import { historyOutcomeOf } from '../../../../features/voice/historyOutcomeOf';
+import { hasMailRead } from '../../../../features/voice/thread/hasMailRead';
+import { keptItemsOf } from '../../../../features/voice/thread/keptItemsOf';
+import { keptStepsOf } from '../../../../features/voice/thread/keptStepsOf';
 import { tauriDatabase } from '../../../../shared/lib/db';
 import { NOTHING_CHANGED } from '../../notifications/errorRecovery';
 import type { VoiceTurnEntry } from '../state';
@@ -12,14 +16,21 @@ type Params = {
 };
 
 export const writeTurn = async ({ set, get, entry }: Params): Promise<boolean> => {
-  const { steps, ...rest } = entry;
+  const { steps, items, ...rest } = entry;
   const write = turnWrites.begin({ id: entry.id });
+  const keptSteps = keptStepsOf({ steps, items });
+  const isReasonHidden =
+    hasMailRead({ items }) && keptSteps.some(({ status }) => status === 'failed');
   try {
     await saveVoiceTurn({
       db: tauriDatabase,
       record: {
         ...rest,
-        steps: steps.map((step) => ({
+        outcome: isReasonHidden
+          ? historyOutcomeOf({ status: entry.status, steps: keptSteps })
+          : entry.outcome,
+        items: keptItemsOf({ items }),
+        steps: keptSteps.map((step) => ({
           index: step.index,
           commandId: step.commandId,
           text: step.text,

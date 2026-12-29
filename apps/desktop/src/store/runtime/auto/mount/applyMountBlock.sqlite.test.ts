@@ -6,6 +6,7 @@ import { writeAutoLevel } from '../level/writeAutoLevel';
 import type { MountProjectOutcome } from '../ports';
 import {
   autoDelegates,
+  autoTurnEnds,
   autoTurnEndsWithBlock,
   makeRuntimeWorld,
   userSays,
@@ -137,22 +138,48 @@ describe('the mount action of the block', () => {
     expect((await refusalOf(world)).payload.code).toBe('mounted');
   });
 
-  it('tells Auto the real branch when the project is already added on another one', async () => {
+  it('tells Auto which folder holds the branch when git cannot open it twice', async () => {
     const world = await mountTurn({
       level: 4,
       outcome: {
-        kind: 'elsewhere',
+        kind: 'held',
         name: 'ledger-core',
-        branch: 'ak/old-branch',
-        requested: 'ak/feat-new-explore',
+        branch: 'ak/feat-new-explore',
+        error: 'already checked out at /work/harborline/other',
       },
     });
 
     const refusal = await refusalOf(world);
     expect(refusal.payload.code).toBe('mount_elsewhere');
     expect(refusal.mount).toBeNull();
-    expect(refusal.payload.text).toContain('already added on branch ak/old-branch');
-    expect(refusal.payload.text).toContain('not on ak/feat-new-explore');
+    expect(refusal.payload.text).toContain('Branch ak/feat-new-explore of ledger-core is open');
+    expect(refusal.payload.text).toContain('already checked out at /work/harborline/other');
+  });
+
+  it('opens every branch of one reply, each with a line of its own', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level: 5,
+    });
+    world.state.ports.setMountProjectOutcome({
+      kind: 'mounted',
+      name: 'ledger-core',
+      branch: 'ak/feat-new-explore',
+    });
+    await userSays({ world, id: 'outbox-user-1', text: 'open three branches of ledger-core' });
+    const branches = ['ak/export-totals', 'ak/retry-cap', 'ak/audit-log'];
+    await autoTurnEnds({
+      world,
+      text: branches
+        .map((branch) => `<<auto>>${JSON.stringify({ ...MOUNT, branch })}<</auto>>`)
+        .join('\n'),
+    });
+
+    expect(world.state.ports.mountProjectCalls.map((call) => call.branch)).toEqual(branches);
+    expect((await refusalOf(world)).count).toBe(3);
+    expect(world.errors).toEqual([]);
   });
 
   it('writes exactly one row for the turn', async () => {

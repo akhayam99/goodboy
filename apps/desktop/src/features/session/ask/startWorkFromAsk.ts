@@ -31,5 +31,9 @@ export const startWorkFromAsk = async ({
     target: { kind: 'add', sessionId },
     createSession,
   });
-  openStartRun({ sessionId: started.sessionId, text: started.ask });
+  openStartRun({
+    sessionId: started.sessionId,
+    text: started.ask,
+    outsideTexts: started.outsideTexts,
+  });
 };

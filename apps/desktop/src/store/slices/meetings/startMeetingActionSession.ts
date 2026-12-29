@@ -27,6 +27,7 @@ export const startMeetingActionSession = ({ get }: SliceDeps) => {
         const { session } = await get().createSession({
           workspaceId,
           goal: line.trim(),
+          outsideTexts: [{ source: 'a meeting', text: line }],
           autoRun: false,
         });
         return session;

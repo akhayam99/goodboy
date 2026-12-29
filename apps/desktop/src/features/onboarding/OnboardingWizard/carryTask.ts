@@ -40,5 +40,8 @@ export const carryTask = ({ from, to }: Params): void => {
   if (Object.values(text).every((value) => value === '')) {
     return;
   }
-  patchSessionDraft({ workspaceId: to, patch: text });
+  patchSessionDraft({
+    workspaceId: to,
+    patch: { ...text, outsideTexts: left.outsideTexts },
+  });
 };

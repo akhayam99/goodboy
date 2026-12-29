@@ -8,6 +8,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { taskSourceOf } from '../../../../store/runtime/outsideText/taskSourceOf';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { issueBriefKey } from '../../../../store/slices/issue-briefs/issueBriefKey';
@@ -141,6 +142,12 @@ export const LaunchSessionPanel = ({
         ...(briefTitle !== null && { title: briefTitle }),
         ...(mount !== null && projectId !== null && { projectId, projectReason: mount.reason }),
         externalTasks: [externalTask],
+        outsideTexts: [goalSeed, briefGoal ?? '', briefTitle ?? '']
+          .filter((text) => text !== '')
+          .map((text) => ({
+            source: taskSourceOf({ identifier: externalTask.identifier }),
+            text,
+          })),
       });
       followSession({
         title: 'Session started',

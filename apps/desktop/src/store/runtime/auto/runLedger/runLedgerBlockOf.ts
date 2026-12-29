@@ -17,7 +17,9 @@ import {
   type AutoTree,
   type Database,
 } from '@goodboy/db';
+import { isStepOwedOf } from '../../../../features/auto/isStepOwedOf';
 import { readLeadPlan } from '../plan/readLeadPlan';
+import { runLedgerStepStateOf } from './runLedgerStepStateOf';
 
 export type RunLedgerBlockOfParams = Readonly<{
   db: Database;
@@ -25,26 +27,6 @@ export type RunLedgerBlockOfParams = Readonly<{
   delegations?: ReadonlyArray<AutoDelegation>;
   currentRowIds?: ReadonlyArray<string>;
 }>;
-
-type StepStateParams = {
-  readonly stepId: string;
-  readonly delegations: ReadonlyArray<AutoDelegation>;
-};
-
-const stepStateOf = ({ stepId, delegations }: StepStateParams): RunLedgerStep['state'] => {
-  const own = delegations.filter(
-    (delegation) =>
-      delegation.request['step'] === stepId &&
-      typeof delegation.request['planRevision'] === 'number',
-  );
-  if (own.length === 0) {
-    return 'not started';
-  }
-  if (own.some((delegation) => delegation.state !== 'settled')) {
-    return 'running';
-  }
-  return own.some((delegation) => delegation.outcome === 'completed') ? 'done' : 'blocked';
-};
 
 type DoneParams = {
   readonly db: Database;
@@ -67,7 +49,7 @@ const doneEntryOf = async ({ db, delegation }: DoneParams): Promise<RunLedgerDon
     .map((attempt) => storedResultOf({ value: attempt.resultSnapshot }))
     .find((stored) => stored !== null);
   const said = result?.declared.summary ?? '';
-  const outcome = delegation.outcome ?? 'settled';
+  const outcome = isStepOwedOf({ delegation }) ? 'not finished' : (delegation.outcome ?? 'settled');
   return {
     delegationId: delegation.id,
     role: delegation.role,
@@ -106,7 +88,7 @@ export const runLedgerBlockOf = async ({
           ...record.plan.steps.map((step): RunLedgerStep => ({
             id: step.id,
             title: step.title,
-            state: stepStateOf({ stepId: step.id, delegations: own }),
+            state: runLedgerStepStateOf({ stepId: step.id, delegations: own }),
           })),
           ...(record.plan.dropped ?? []).map((entry): RunLedgerStep => ({
             id: entry.id,

@@ -139,7 +139,16 @@ export const parseDecideAction = ({ raw }: ParseParams): DecideAction | null => 
       if (verdict === null || draftId === null || seenVersion === null || text === null) {
         return null;
       }
-      return { kind: 'answerSlackReply', ...base, verdict, draftId, seenVersion, text };
+      const verb = read.id({ name: 'verb' });
+      return {
+        kind: 'answerSlackReply',
+        ...base,
+        verdict,
+        draftId,
+        seenVersion,
+        text,
+        ...(verb === null ? {} : { verb }),
+      };
     }
     default:
       return null;

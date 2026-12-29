@@ -159,6 +159,7 @@ describe('lazy boundaries', () => {
       join(DESKTOP_SRC, 'features', 'voice', 'components', 'AssistantPane'),
       join(DESKTOP_SRC, 'features', 'connect', 'tools', 'GithubConnect'),
       join(DESKTOP_SRC, 'features', 'integrations', 'starred', 'refreshStarredIssues'),
+      join(DESKTOP_SRC, 'features', 'mail', 'look', 'mailViewNowOf'),
       ...[
         'artifacts/artifactAgentActions',
         'ask/askActions',
@@ -169,6 +170,8 @@ describe('lazy boundaries', () => {
         'github/createPrForSession',
         'history/historyActions',
         'history/applyHistoryDraft',
+        'mail/loadMailLook',
+        'mail/mailLookActions',
         'resolve/publication/publicationActions',
         'resolve/publication/publishConversations',
         'storage/storageActions',

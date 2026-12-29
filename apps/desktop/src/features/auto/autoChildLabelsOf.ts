@@ -1,7 +1,6 @@
-import { parseAutoDelegationRole } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
-import { AGENT_KIND_META, kindForRole, type AgentKind } from '../session/agent-kind';
+import { delegationNounOf } from './delegationNounOf';
 import { taskTitleOf } from './taskTitleOf';
 
 type Params = {
@@ -17,16 +16,6 @@ type Child = Readonly<{
   createdAt: number;
 }>;
 
-type NounParams = {
-  readonly role: string;
-};
-
-const nounOf = ({ role }: NounParams): string => {
-  const parsed = parseAutoDelegationRole({ role });
-  const kind: AgentKind = parsed === null ? 'generic' : kindForRole({ role: parsed });
-  return AGENT_KIND_META[kind].noun;
-};
-
 export const autoChildLabelsOf = ({ delegations }: Params): ReadonlyMap<AgentId, string> => {
   const firstByChild = new Map<AgentId, Child>();
   for (const delegation of delegations) {
@@ -39,7 +28,7 @@ export const autoChildLabelsOf = ({ delegations }: Params): ReadonlyMap<AgentId,
     }
     firstByChild.set(delegation.childAgentId, {
       childAgentId: delegation.childAgentId,
-      noun: nounOf({ role: delegation.role }),
+      noun: delegationNounOf({ role: delegation.role }),
       title: taskTitleOf({ request: delegation.request }),
       createdAt: delegation.createdAt,
     });
@@ -64,7 +53,7 @@ export const autoChildLabelsOf = ({ delegations }: Params): ReadonlyMap<AgentId,
     if (delegation.isAdopted && !labels.has(delegation.childAgentId)) {
       labels.set(
         delegation.childAgentId,
-        taskTitleOf({ request: delegation.request }) ?? nounOf({ role: delegation.role }),
+        taskTitleOf({ request: delegation.request }) ?? delegationNounOf({ role: delegation.role }),
       );
     }
   }

@@ -1,4 +1,5 @@
 import { traceFixerOf } from './traceFixerOf';
+import { traceIsOwedOf } from './traceIsOwedOf';
 import type { TraceNode } from './traceTypes';
 
 type Params = {
@@ -6,5 +7,7 @@ type Params = {
   readonly all: ReadonlyArray<TraceNode>;
 };
 
-export const traceIsSettledOkOf = ({ node, all }: Params): boolean =>
-  node.state === 'done' || (node.state === 'notOk' && traceFixerOf({ node, all }) !== null);
+export const traceIsSettledOkOf = ({ node, all }: Params): boolean => {
+  const isOpen = node.state === 'notOk' || traceIsOwedOf({ node });
+  return isOpen ? traceFixerOf({ node, all }) !== null : node.state === 'done';
+};

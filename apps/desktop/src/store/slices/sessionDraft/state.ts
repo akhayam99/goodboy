@@ -6,6 +6,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { IssueCandidate } from '../../../features/integrations/fetchIssueCandidates';
+import type { OutsideText } from '../../runtime/outsideText/types';
 import type { AgentKindRouting } from '../../../features/session/agent-kind';
 
 export type StartKind = 'workflow' | 'auto';
@@ -30,6 +31,7 @@ export type SessionDraft = {
   readonly pickedIssues: ReadonlyArray<IssueCandidate>;
   readonly workflowGoal: string;
   readonly heldGoal: string;
+  readonly outsideTexts: ReadonlyArray<OutsideText>;
   readonly workflowId: WorkflowId | null;
   readonly agentPrompt: string;
   readonly projectIds: ReadonlyArray<ProjectId>;
@@ -49,6 +51,7 @@ export const EMPTY_SESSION_DRAFT: SessionDraft = {
   pickedIssues: [],
   workflowGoal: '',
   heldGoal: '',
+  outsideTexts: [],
   workflowId: null,
   agentPrompt: '',
   projectIds: [],

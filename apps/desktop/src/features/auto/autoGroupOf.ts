@@ -20,6 +20,7 @@ import { isAutoLeadActiveOf } from './isAutoLeadActiveOf';
 import { isAutoChildGone } from './isAutoChildGone';
 import { isAutoChildNeverStarted } from './isAutoChildNeverStarted';
 import { autoStartableSinceOf } from './autoStartableSinceOf';
+import { folderWaitOf } from './folderWaitOf';
 
 export type AutoChildState =
   | 'running'
@@ -259,6 +260,7 @@ export const autoGroupOf = ({ view, agents, now }: Params): AutoGroup | null => 
           tree: view.tree,
           runSlots: view.runSlots,
           delegation,
+          isFolderBusy: folderWaitOf({ delegation, view }) !== null,
         }),
         results: view.deliveredResults,
         labels,

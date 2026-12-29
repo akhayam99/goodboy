@@ -19,10 +19,13 @@ type Params = {
 
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
+const MAIL_TOOL = 'look.mail';
+const MAIL_LIMIT_MS = 8000;
 const GUIDE_TOOL = 'look.guide';
 const PORTS_TOOL = 'look.ports';
 const WORKFLOWS_TOOL = 'look.workflows';
 const STORAGE_TOOL = 'look.storage';
+const MAILS_TOOL = 'look.mails';
 const STORAGE_FRESH_MS = 10 * 60_000;
 
 export const warmLooks = async ({ looks, state, workspaceId, handles }: Params): Promise<void> => {
@@ -47,15 +50,23 @@ export const warmLooks = async ({ looks, state, workspaceId, handles }: Params):
   if (workspaceId !== null && tools.includes(WORKFLOWS_TOOL)) {
     reads.push(withinLimit({ read: state.loadPhaseTemplates(workspaceId) }));
   }
+  if (workspaceId !== null && tools.includes(MAILS_TOOL)) {
+    reads.push(
+      withinLimit({
+        read: state.loadMailLook({ workspaceId, rowHash: null }),
+        limitMs: MAIL_LIMIT_MS,
+      }),
+    );
+  }
   const checkedAt = state.storageStats?.checkedAt ?? 0;
   if (tools.includes(STORAGE_TOOL) && Date.now() - checkedAt > STORAGE_FRESH_MS) {
     reads.push(withinLimit({ read: state.loadStorage({ shouldMeasureAll: false }) }));
   }
   if (handles !== undefined) {
     for (const { tool, args = {} } of looks) {
-      const read = warmNamedLook({ tool, args, state, handles, now: Date.now() });
+      const read = warmNamedLook({ tool, args, state, workspaceId, handles, now: Date.now() });
       if (read !== null) {
-        reads.push(withinLimit({ read }));
+        reads.push(withinLimit({ read, ...(tool === MAIL_TOOL && { limitMs: MAIL_LIMIT_MS }) }));
       }
     }
   }

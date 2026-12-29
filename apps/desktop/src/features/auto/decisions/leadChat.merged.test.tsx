@@ -50,11 +50,12 @@ const HELD_PICTURE = {
 type HoldParams = {
   readonly messages: ReadonlyArray<typeof HELD>;
   readonly endedAs?: 'merged' | 'closed';
+  readonly endedNumbers?: ReadonlyArray<number>;
 };
 
-const holdOf = ({ messages, endedAs = 'merged' }: HoldParams): AutoTreeView => ({
+const holdOf = ({ messages, endedAs = 'merged', endedNumbers = [] }: HoldParams): AutoTreeView => ({
   ...aView(),
-  mergedHold: { messages, endedAs },
+  mergedHold: { messages, endedAs, endedNumbers },
 });
 
 const viewOf = (isHeld: boolean): AutoTreeView =>
@@ -180,6 +181,19 @@ describe('the merged branch in the chat', () => {
     renderDock(holdOf({ messages: [HELD], endedAs: 'closed' }));
 
     screen.getByRole('group', { name: 'This pull request is closed. Where should the work go?' });
+  });
+
+  it.each([
+    { endedNumbers: [421], sentence: 'Pull request #421 is closed.' },
+    { endedNumbers: [421, 96], sentence: 'Pull requests #421 and #96 are closed.' },
+    {
+      endedNumbers: [421, 96, 41, 40, 39],
+      sentence: 'Pull requests #421, #96, #41 and 2 more are closed.',
+    },
+  ])('names what was closed: $sentence', ({ endedNumbers, sentence }) => {
+    renderDock(holdOf({ messages: [HELD], endedAs: 'closed', endedNumbers }));
+
+    screen.getByRole('group', { name: `${sentence} Where should the work go?` });
   });
 
   it('continues every held message of the generation, oldest first', async () => {

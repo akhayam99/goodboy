@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import type { ScribeTask } from './types';
 
 type Params = {
@@ -5,6 +6,7 @@ type Params = {
   readonly branch: string;
   readonly baseBranch: string;
   readonly goal: string;
+  readonly isGoalOutside: boolean;
   readonly decisions: string;
   readonly summary: string;
   readonly issues: ReadonlyArray<string>;
@@ -13,14 +15,32 @@ type Params = {
 
 const contextLines = ({
   goal,
+  isGoalOutside,
   decisions,
   summary,
   issues,
-}: Pick<Params, 'goal' | 'decisions' | 'summary' | 'issues'>): ReadonlyArray<string> => [
-  `Session goal: ${goal.trim() === '' ? 'not set' : goal.trim()}`,
+}: Pick<
+  Params,
+  'goal' | 'isGoalOutside' | 'decisions' | 'summary' | 'issues'
+>): ReadonlyArray<string> => [
+  ...(goal.trim() === ''
+    ? ['Session goal: not set']
+    : [
+        'Session goal:',
+        isGoalOutside
+          ? untrustedBlock({ source: 'the linked work', text: goal.trim() })
+          : goal.trim(),
+      ]),
   ...(decisions.trim() === '' ? [] : ['Decisions so far:', decisions.trim()]),
   ...(summary.trim() === '' ? [] : ['Latest summary:', summary.trim()]),
-  ...(issues.length === 0 ? [] : ['Linked issues:', ...issues.map((issue) => `- ${issue}`)]),
+  ...(issues.length === 0
+    ? []
+    : [
+        untrustedBlock({
+          source: 'the linked issues',
+          text: issues.map((issue) => `- ${issue}`).join('\n'),
+        }),
+      ]),
 ];
 
 const taskLines = ({
@@ -66,6 +86,7 @@ export const scribeKickoff = ({
   branch,
   baseBranch,
   goal,
+  isGoalOutside,
   decisions,
   summary,
   issues,
@@ -74,6 +95,6 @@ export const scribeKickoff = ({
   [
     ...taskLines({ task, branch, baseBranch }),
     '',
-    ...contextLines({ goal, decisions, summary, issues }),
+    ...contextLines({ goal, isGoalOutside, decisions, summary, issues }),
     ...(hint === undefined || hint.trim() === '' ? [] : ['', `Notes: ${hint.trim()}`]),
   ].join('\n');

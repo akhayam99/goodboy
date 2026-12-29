@@ -6,6 +6,7 @@ import type {
   ProviderRunId,
   SessionId,
 } from '@goodboy/types';
+import { answerCoveredAsks } from './answerCoveredAsks';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { askedCallOf } from './askedCallOf';
 import { isCutInput } from './isCutInput';
@@ -48,6 +49,7 @@ export const allowWithRule = ({ get }: Deps) => {
       scope,
       pattern,
     });
+    answerCoveredAsks({ get, sessionId, agentId, toolUseId, pattern, scope });
     const { isWaiting } = askBatchAfterAnswer({
       transcripts: get().transcripts,
       agentId,

@@ -43,6 +43,7 @@ import { refusalGateOf } from './refusals/refusalGateOf';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
 import { userOnceAllowsOf } from '../../slices/permissions/userOnceAllowsOf';
 import { userImagesOf } from './userImagesOf';
+import { ownTextOfRows } from './talk/ownTextOfRows';
 import { userTextOfRows } from './talk/userTextOfRows';
 import type { AgentVerbContext } from './verbContext';
 
@@ -384,6 +385,7 @@ export const deliverNext = async ({
       text,
       ...(resumeText !== undefined && { resumeText }),
       titleText: userTextOfRows({ rows }),
+      ownText: ownTextOfRows({ rows }),
       images: userImagesOf({ rows }),
       permissionOnceAllows: userOnceAllowsOf({ rows }),
       onEnded,

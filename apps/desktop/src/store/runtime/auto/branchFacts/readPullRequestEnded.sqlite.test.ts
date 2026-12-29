@@ -70,7 +70,7 @@ describe('a pull request that ended, on every host', () => {
         getState: noState,
         params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: LEDGER_MOUNT.branch },
       }),
-    ).toBe('merged');
+    ).toEqual({ state: 'merged', number: 12 });
   });
 
   it.each(HOSTS)('reads a closed $provider pull request as closed', async (host) => {
@@ -88,7 +88,7 @@ describe('a pull request that ended, on every host', () => {
         getState: noState,
         params: { sessionId: AUTO_SEED_SESSION, mountId: MOUNT, branch: LEDGER_MOUNT.branch },
       }),
-    ).toBe('closed');
+    ).toEqual({ state: 'closed', number: 12 });
   });
 
   it('is not ended while a later pull request of the branch is open', async () => {

@@ -1,21 +1,17 @@
-import type { RecalledDecision } from '../decisionDesk';
+import type { DecisionAnswer } from '../decisionDesk';
 import { DecisionLine } from './DecisionLine';
 
 type Props = {
   readonly id: string;
-  readonly recalled: RecalledDecision;
+  readonly question: string;
+  readonly answer: DecisionAnswer;
 };
 
-export const DecisionPast = ({ id, recalled }: Props) => {
-  const { told, answer } = recalled;
-  return answer === null ? (
-    <DecisionLine id={id} kind="gone" text={told.question} note="not asked any more" />
-  ) : (
-    <DecisionLine
-      id={id}
-      kind={answer.isNo ? 'declined' : 'done'}
-      text={told.question}
-      answer={answer.text}
-    />
-  );
-};
+export const DecisionPast = ({ id, question, answer }: Props) => (
+  <DecisionLine
+    id={id}
+    kind={answer.isNo ? 'declined' : 'done'}
+    text={question}
+    answer={answer.text}
+  />
+);

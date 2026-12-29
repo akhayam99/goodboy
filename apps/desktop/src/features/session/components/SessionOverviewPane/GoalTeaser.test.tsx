@@ -104,6 +104,7 @@ beforeEach(async () => {
     ],
   });
   stubStoryInvoke({
+    db_execute: { rowsAffected: 1, lastInsertId: 0 },
     linear_fetch_issue: {
       id: 'issue-204',
       identifier: 'HL-204',

@@ -40,6 +40,9 @@ type WorldParams = {
   readonly world: RuntimeWorld;
 };
 
+const closedAsksOf = ({ world }: WorldParams) =>
+  world.state.ports.retiredAsks.filter((retired) => retired.isHopelessOnly !== true);
+
 const childOf = async (world: RuntimeWorld) => {
   const [first] = await listAutoDelegations({ db: world.state.world.db, treeId: world.treeId });
   if (first === undefined) {
@@ -123,7 +126,7 @@ describe('a permission answer continues the child that asked', () => {
     const outcome = await allow(world);
 
     expect(outcome).toMatchObject({ kind: 'refused', code: 'tree_over' });
-    expect(world.state.ports.retiredAsks.map((retired) => retired.agentId)).toContain(
+    expect(closedAsksOf({ world }).map((retired) => retired.agentId)).toContain(
       await childOf(world),
     );
     expect(world.state.ports.childTurns).toHaveLength(1);
@@ -142,7 +145,7 @@ describe('a permission answer continues the child that asked', () => {
     });
     await autoTurnEnds({ world, text: 'The hook is in.' });
 
-    expect(world.state.ports.retiredAsks.map((retired) => retired.agentId)).toContain(id);
+    expect(closedAsksOf({ world }).map((retired) => retired.agentId)).toContain(id);
   });
 
   it('tells the Lead the exact command of an ask that was denied, with the job that asked', async () => {
@@ -163,7 +166,7 @@ describe('a permission answer continues the child that asked', () => {
     });
     await autoTurnEnds({ world, text: 'The hook is in.' });
 
-    expect(world.state.ports.retiredAsks.find((retired) => retired.agentId === id)?.job).toBe(
+    expect(closedAsksOf({ world }).find((retired) => retired.agentId === id)?.job).toBe(
       'implementer',
     );
     const facts = (
@@ -173,6 +176,42 @@ describe('a permission answer continues the child that asked', () => {
     expect(facts.map((fact) => fact.text).join('\n')).toContain(
       'git push --force origin ak/notify-hook',
     );
+  });
+
+  it('refuses what no yes can reach as the child stops, and tells the Lead in the same wake', async () => {
+    const world = await makeRuntimeWorld();
+    await userSays({ world, id: 'outbox-user-1', text: 'open a branch' });
+    await autoDelegates({ world, spec: { children: [NOTIFY] } });
+    await autoTurnEnds({ world });
+    world.state.ports.deniedAsks.push({
+      runId: 'run-notify-1',
+      toolUseId: 'toolu-fork',
+      call: 'query mount fork',
+      fact: 'Send a mount block with the project and the branch.',
+    });
+    await childTurnEnds({ world, index: 0, text: blockedText({ world }) });
+    await world.runtime.settled();
+
+    expect(world.state.ports.retiredAsks[0]).toMatchObject({
+      agentId: await childOf(world),
+      job: 'implementer',
+      isHopelessOnly: true,
+    });
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('no yes of the user can reach');
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('Send a mount block');
+  });
+
+  it('closes the ask of a returned child once the Lead let it go', async () => {
+    const world = await blockedChild();
+    const id = await childOf(world);
+    expect(closedAsksOf({ world }).map((retired) => retired.agentId)).not.toContain(id);
+    await world.state.ctx.db.execute(
+      'UPDATE auto_delegations SET request_json = json_set(request_json, \'$.released\', json(\'{"runId":"run-lead","reason":"not needed"}\'))',
+    );
+    await userSays({ world, id: 'outbox-user-2', text: 'go on' });
+    await autoTurnEnds({ world, text: 'Skipped it.' });
+
+    expect(closedAsksOf({ world }).map((retired) => retired.agentId)).toContain(id);
   });
 
   it('wakes the Lead for an undecided return once more, and no further', async () => {

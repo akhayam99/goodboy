@@ -6,6 +6,7 @@ import { currentStack } from '../../../store/slices/navigation/currentStack';
 import { dispatchAfterNavigation } from '../../actions/dispatchAfterNavigation';
 import type { StartRunFile } from './startRunFileOf';
 import { startRunEventName } from './startRunEventName';
+import type { OutsideText } from '../../../store/runtime/outsideText/types';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -13,6 +14,7 @@ type Params = {
   readonly file?: StartRunFile | null;
   readonly mountId?: MountId | null;
   readonly workflowId?: WorkflowId | null;
+  readonly outsideTexts?: ReadonlyArray<OutsideText>;
 };
 
 export const openStartRun = ({
@@ -21,6 +23,7 @@ export const openStartRun = ({
   file = null,
   mountId = null,
   workflowId = null,
+  outsideTexts = [],
 }: Params): void => {
   useAppStore.getState().navigate({ to: sessionPlace({ sessionId, lens: 'workflows' }) });
   const landed = useAppStore.getState();
@@ -34,6 +37,7 @@ export const openStartRun = ({
       ...(file !== null && { file }),
       ...(mountId !== null && { mountId }),
       ...(workflowId !== null && { workflowId }),
+      ...(outsideTexts.length > 0 && { outsideTexts }),
     },
   });
 };

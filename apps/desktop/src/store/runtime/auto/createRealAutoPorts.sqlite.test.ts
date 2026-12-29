@@ -99,7 +99,8 @@ const childTurn = (
 describe('the ports of Auto on the real store', () => {
   it('lists the mounts of a conversation the way mount picking reads them', async () => {
     const { ports } = await worldWithPorts({
-      getState: () => Object.assign(Object.create(null), { mountSetupFacts: {} }),
+      getState: () =>
+        Object.assign(Object.create(null), { mountSetupFacts: {}, loadSetting: async () => null }),
     });
 
     expect(await ports.loadMounts({ sessionId: AUTO_SEED_SESSION })).toEqual([
@@ -121,7 +122,10 @@ describe('the ports of Auto on the real store', () => {
     const fact = '**Setup** The app ran `pnpm install` in this mount and it failed (exit 1).';
     const { ports } = await worldWithPorts({
       getState: () =>
-        Object.assign(Object.create(null), { mountSetupFacts: { 'mount-ledger-core': fact } }),
+        Object.assign(Object.create(null), {
+          mountSetupFacts: { 'mount-ledger-core': fact },
+          loadSetting: async () => null,
+        }),
     });
 
     const mounts = await ports.loadMounts({ sessionId: AUTO_SEED_SESSION });

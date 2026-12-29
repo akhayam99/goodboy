@@ -78,7 +78,8 @@ Until the runs are read the state is a skeleton (`LeadHeadState`).
 - Its popover, **Spend**, reads top down: `leadLimitFiguresOf` (spent of the limit,
   left, reserved for the running turn, this request, turns), then the Lead with its
   share and the three costliest agents with the rest folded into "n more"
-  (`leadSpendRowsOf`, this request only), then the raise steps
+  (`leadSpendRowsOf`, this request only), then, on a Lead with a limit, how many turns
+  have no price (`CoverageNotice`), then the raise steps
   (`LeadBudgetRaiseForm`) and the **Change limit** form (`LeadLimitForm`). A share
   above a quarter on a request above 0.50 USD reads in the warning tone.
 - The box is the text and one row of settings, at one height in every state. What needs an
@@ -293,7 +294,8 @@ Everything that asks the person has one shape, in `features/decisions`.
 - A next step waits behind a plan that waits. One that revises the plan is the one
   decision, because the plan is on hold then.
 - When a decision leaves the list, its line stays where it was, with the answer given in
-  this window, or **not asked any more** when it was answered elsewhere (`DecisionPast`).
+  this window (`DecisionPast`). One that went away by itself, because the run went on or
+  another window answered, leaves no line.
   The plan, a question and a permission keep a line of their own, from what is stored.
 - A decision shows while the transcript still loads, and when it could not be read. Being
   sent to a question from another page opens that one, though an older ask waits.
