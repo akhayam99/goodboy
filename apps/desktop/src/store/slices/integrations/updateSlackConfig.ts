@@ -43,6 +43,13 @@ export const updateSlackConfig = ({ set, get }: SliceDeps) => {
             ),
           },
         }));
+        const followed = new Set(updated.config.followedChannels.map(({ id }) => id));
+        const channelIds = binding.config.followedChannels
+          .map(({ id }) => id)
+          .filter((id) => !followed.has(id));
+        if (channelIds.length > 0) {
+          await get().leaveTeamChannels({ workspaceId, channelIds });
+        }
       },
     });
 };

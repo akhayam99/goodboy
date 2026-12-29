@@ -7,6 +7,7 @@ import { VoiceControlBridge } from '../../features/voice/components/VoiceControl
 import { AwayChipBridges } from './AwayChipBridges';
 import { HeldAnswerBridge } from './HeldAnswerBridge';
 import { LimitContinueClock } from './LimitContinueClock';
+import { TeamFeed } from './TeamFeed';
 import { TrackerFeed } from './TrackerFeed';
 
 export const ShellBridges = () => (
@@ -16,6 +17,7 @@ export const ShellBridges = () => (
     <VoiceCardHost />
     <MailBridge />
     <TrackerFeed />
+    <TeamFeed />
     <HeldAnswerBridge />
     <LimitContinueClock />
     <AwayChipBridges />

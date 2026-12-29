@@ -44,6 +44,7 @@ import { createFigmaReadsSlice, figmaReadsInitialState } from './slices/figma-re
 import { createGithubSlice } from './slices/github';
 import { createMountRequestSlice, mountRequestInitialState } from './slices/mount-request';
 import { createSlackThreadsSlice, slackThreadsInitialState } from './slices/slack-threads';
+import { createTeamSlice, teamInitialState } from './slices/team';
 import { createReviewDraftsSlice, reviewDraftsInitialState } from './slices/review-drafts';
 import { createIntegrationsSlice } from './slices/integrations';
 import { createSidebarSlice } from './slices/sidebar';
@@ -343,6 +344,7 @@ export type AppStore = AppState &
   ReturnType<typeof createMountRequestSlice> &
   ReturnType<typeof createSlackDraftsSlice> &
   ReturnType<typeof createSlackThreadsSlice> &
+  ReturnType<typeof createTeamSlice> &
   ReturnType<typeof createIntegrationsSlice> &
   ReturnType<typeof createPrSeriesSlice> &
   ReturnType<typeof createDiffCommentsSlice> &
@@ -437,6 +439,7 @@ const initialState: AppState = {
   ...githubInitialState,
   ...mountRequestInitialState,
   ...slackThreadsInitialState,
+  ...teamInitialState,
   ...reviewDraftsInitialState,
   ...bootstrapInitialState,
   ...folderPurposeInitialState,
@@ -503,6 +506,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createGithubSlice({ set, get }),
   ...createMountRequestSlice({ set, get }),
   ...createSlackThreadsSlice({ set, get }),
+  ...createTeamSlice({ set, get }),
   ...createReviewDraftsSlice({ set, get }),
   ...createIntegrationsSlice({ set, get }),
   ...createSidebarSlice({ set, get }),

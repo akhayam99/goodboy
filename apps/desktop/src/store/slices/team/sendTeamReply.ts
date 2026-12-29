@@ -1,0 +1,150 @@
+import {
+  slackHasReply,
+  slackPostReply,
+  type SlackMessage,
+} from '../../../features/integrations/slack/client';
+import { isSlackRefusal } from '../../../features/integrations/slack/isSlackRefusal';
+import { newestSlackTsOf } from '../../../features/integrations/slack/newestSlackTsOf';
+import { slackRefusalTextOf } from '../../../features/integrations/slack/slackRefusalTextOf';
+import type { TeamMessage } from '../../../features/team/rows/teamSnapshot';
+import { appendAttribution, isAttributionEnabled } from '../../../shared/utils/attribution';
+import type { SliceDeps } from '../../slice-types';
+import { changeTeamFeed } from './changeTeamFeed';
+import { putTeamReply } from './putTeamReply';
+import type { TeamFeed } from './state';
+import { teamThreadKeyOf } from './teamThreadKeyOf';
+import type { TeamThreadParams } from './types';
+import { withTeamReply } from './withTeamReply';
+
+type Outcome =
+  | { readonly kind: 'sent'; readonly message: SlackMessage | null }
+  | { readonly kind: 'refused'; readonly reason: string }
+  | { readonly kind: 'unsure' };
+
+type LookParams = TeamThreadParams & {
+  readonly text: string;
+  readonly signedText: string;
+  readonly sinceTs: string;
+};
+
+type PostParams = LookParams & {
+  readonly isAgain: boolean;
+};
+
+type SinceParams = Pick<TeamThreadParams, 'channelId' | 'threadTs'> & {
+  readonly feed: TeamFeed | undefined;
+};
+
+type SentParams = {
+  readonly message: SlackMessage;
+  readonly threadTs: string;
+};
+
+const UNSURE = "Slack didn't answer. It may have been sent.";
+
+const sinceTsOf = ({ feed, channelId, threadTs }: SinceParams): string => {
+  const thread = feed?.channels
+    .find((channel) => channel.channelId === channelId)
+    ?.threads.find((candidate) => candidate.threadTs === threadTs);
+  return newestSlackTsOf({ messages: thread?.messages ?? [], threadTs });
+};
+
+const isThere = async ({
+  workspaceId,
+  channelId,
+  threadTs,
+  text,
+  signedText,
+  sinceTs,
+}: LookParams): Promise<boolean> => {
+  try {
+    const texts = [text, signedText];
+    return await slackHasReply({ workspaceId, channelId, threadTs, sinceTs, texts });
+  } catch (error: unknown) {
+    console.warn('looking for a Slack reply failed', error);
+    return false;
+  }
+};
+
+const post = async ({ isAgain, ...look }: PostParams): Promise<Outcome> => {
+  const { workspaceId, channelId, threadTs, signedText } = look;
+  if (isAgain && (await isThere(look))) {
+    return { kind: 'sent', message: null };
+  }
+  try {
+    const message = await slackPostReply({ workspaceId, channelId, threadTs, text: signedText });
+    return { kind: 'sent', message };
+  } catch (error: unknown) {
+    if (isSlackRefusal({ error })) {
+      return { kind: 'refused', reason: slackRefusalTextOf({ error }) };
+    }
+    return (await isThere(look)) ? { kind: 'sent', message: null } : { kind: 'unsure' };
+  }
+};
+
+const sentMessageOf = ({ message, threadTs }: SentParams): TeamMessage => {
+  const { ts, userId, text, subtype, reactions } = message;
+  return {
+    ts,
+    threadTs,
+    userId,
+    robotName: null,
+    isRobot: false,
+    text,
+    fileNames: [],
+    subtype,
+    replyCount: 0,
+    latestReplyTs: null,
+    reactions,
+  };
+};
+
+export const sendTeamReply = ({ set, get }: SliceDeps) => {
+  return async ({ workspaceId, channelId, threadTs }: TeamThreadParams): Promise<boolean> => {
+    const key = teamThreadKeyOf({ workspaceId, channelId, threadTs });
+    const { teamReplies, teamFeeds, workspaceOverrides } = get();
+    const reply = teamReplies[key];
+    const text = reply?.text.trim() ?? '';
+    if (reply === undefined || reply.step === 'sending' || text === '') {
+      return false;
+    }
+    const sinceTs =
+      reply.sinceTs ?? sinceTsOf({ feed: teamFeeds[workspaceId], channelId, threadTs });
+    putTeamReply({ set, key, reply: { ...reply, step: 'sending', reason: null, sinceTs } });
+    const outcome = await post({
+      workspaceId,
+      channelId,
+      threadTs,
+      text,
+      signedText: appendAttribution({
+        body: text,
+        isEnabled: isAttributionEnabled({ overrides: workspaceOverrides[workspaceId] }),
+        syntax: 'mrkdwn',
+      }),
+      sinceTs,
+      isAgain: reply.step === 'unsure',
+    });
+    if (outcome.kind !== 'sent') {
+      const reason = outcome.kind === 'refused' ? outcome.reason : UNSURE;
+      putTeamReply({ set, key, reply: { ...reply, step: outcome.kind, reason, sinceTs } });
+      return false;
+    }
+    const { message } = outcome;
+    if (message !== null) {
+      changeTeamFeed({
+        set,
+        workspaceId,
+        now: Date.now(),
+        channels: ({ channels }) =>
+          withTeamReply({
+            channels,
+            channelId,
+            threadTs,
+            message: sentMessageOf({ message, threadTs }),
+          }),
+      });
+    }
+    putTeamReply({ set, key, reply: null });
+    return true;
+  };
+};
