@@ -100,11 +100,11 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   }),
   look({
     name: 'look.ports',
-    description: 'The ports in use on this computer: process, kind, project and session.',
+    description: 'The ports in use: process, kind, project and session.',
   }),
   look({
     name: 'look.workflows',
-    description: 'The saved workflows of the workspace: count, names.',
+    description: 'The saved workflows: count, names.',
   }),
   look({
     name: 'look.usage',
