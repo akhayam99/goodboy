@@ -21,7 +21,7 @@ This version updates your data in one direction. To go back to 0.70, restore the
 ### New
 
 #### Team, a page for Slack
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3010 -->
 
 Team opens with the threads that name you or answer you, then the channels you follow. Reply, react, press **Done**, or put a thread aside until 9:00 tomorrow with **Later**. You can start a session from a thread, or link it to one you have. Slack threads moved here from Tasks.
 
@@ -37,7 +37,7 @@ Add **TrustedRouter** with your own key, under **Models with a key**. It lists h
 ### Improved
 
 #### Continue at survives a restart
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=3010 -->
 
 When a usage limit stops an agent, press **Continue at 18:40** once. The agent goes on after the reset even if you restart Goodboy, as long as that workspace is open, or when you next open it. **Cancel** takes it back. If it's more than 24 hours late, nothing starts and you get the button again.
 
@@ -51,21 +51,21 @@ When you add your own provider, every model starts off. Turn on the ones you wan
 All the providers you add share one pause: when one fails three times in a row, the others wait too. An older version of Goodboy shows one model for each provider you added.
 
 #### Agents stay in public Slack channels
-<!-- gb area=integrations pr=0 -->
+<!-- gb area=integrations pr=3010 -->
 
 Agents read and write in the public channels you follow. Goodboy refuses a private channel or a direct message, and a channel that Slack can't tell about. When an agent's reply mentions everyone or a whole group, the mention becomes plain words. A new Slack connection asks you first before an agent reacts, too.
 
 #### Keys for Mail and Team
-<!-- gb area=app pr=0 -->
+<!-- gb area=app pr=3010 -->
 
 Press `⌃9` for Mail and `⌃0` for Team. On Linux, press `Ctrl+Shift+9` and `Ctrl+Shift+0`.
 
 ### Fixed
 
-- Fixed words between angle brackets, such as `<Button>`, missing from a Slack message. <!-- gb area=inbox pr=0 -->
-- Fixed Slack messages that showed a code in place of a person or a channel Goodboy doesn't know. <!-- gb area=inbox pr=0 -->
-- Fixed an empty band above a code block with no language in reports and pull requests. <!-- gb area=artifacts pr=0 -->
-- Fixed Fido starting a Lead when you ask for something outside the app, such as booking a flight. It says it can't do that. <!-- gb area=app pr=0 -->
+- Fixed words between angle brackets, such as `<Button>`, missing from a Slack message. <!-- gb area=inbox pr=3010 -->
+- Fixed Slack messages that showed a code in place of a person or a channel Goodboy doesn't know. <!-- gb area=inbox pr=3010 -->
+- Fixed an empty band above a code block with no language in reports and pull requests. <!-- gb area=artifacts pr=3010 -->
+- Fixed Fido starting a Lead when you ask for something outside the app, such as booking a flight. It says it can't do that. <!-- gb area=app pr=3010 -->
 - Fixed turns failing when an added provider had hundreds of models on. <!-- gb area=providers pr=3009 -->
 
 ## Goodboy v0.70.1
