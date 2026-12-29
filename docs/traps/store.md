@@ -178,7 +178,7 @@ Each is a list written by hand beside an exhaustive type. A new type member forc
 | `sent`, with `sinceTs` and `decided_at` | nobody knows, the card asks (`isSlackDraftUnsure`)     |
 | `sent`, without `sinceTs`               | sent, and every row of 0.70.0                          |
 
-So never read `status = 'sent'` alone as proof that Slack has the message. `sendSlackDraft` is the only code that posts a draft: it claims the row before the post, and `updated_at` is the token of that claim. `checkSentSlackDrafts` runs when a window starts, waits until a claim is two minutes old, looks in the thread and never posts.
+So never read `status = 'sent'` alone as proof that Slack has the message. `sendSlackDraft` is the only code that posts a draft: it claims the row before the post, and `updated_at` is the token of that claim. `checkSentSlackDrafts` runs when a window starts and when it comes to the front, once a minute at most and one at a time (`useSlackDraftCheck`). It waits until a claim is two minutes old, looks in the thread and never posts.
 
 ### Slack reads wait in line
 
