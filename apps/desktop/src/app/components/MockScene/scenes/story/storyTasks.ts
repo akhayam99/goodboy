@@ -389,7 +389,4 @@ export const storyKnownTaskKeys = (): ReadonlyArray<string> => [
   'github:issue:96',
   ...storyGitlabMrs().map((mr) => `gitlab:mr:${mr.id}`),
   'sentry:error:7002',
-  ...storySlackHeads({ channelId: 'demo-story-channel-releases' }).map(
-    (head) => `slack:thread:demo-story-channel-releases:${head.threadTs ?? head.ts}`,
-  ),
 ];

@@ -1,0 +1,68 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '../../../../../../shared/components/Toast';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+} from '../../../../../../store/storyHarness';
+import { TEAM_PLACE_SCENES } from './place';
+
+const WAIT = { timeout: 15_000 };
+
+beforeAll(async () => {
+  await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+});
+
+afterEach(cleanup);
+
+type DrawParams = {
+  readonly id: keyof typeof TEAM_PLACE_SCENES;
+};
+
+const draw = ({ id }: DrawParams) => {
+  const Scene = TEAM_PLACE_SCENES[id];
+  return render(<Scene />, { wrapper: ToastProvider });
+};
+
+describe('the Team scenes', () => {
+  it.each([
+    ['team-connect', 'Connect your Slack'],
+    ['team-channels-none', 'Pick the channels you want to read'],
+    ['team-all-read', 'No open mentions or answers in recent threads.'],
+    ['team-key', 'Slack asks you to connect again'],
+    ['team-away', "Slack doesn't answer"],
+    ['team-reading', 'Reading 12 of 50'],
+    ['team-refused', 'Join this channel in Slack first.'],
+    ['team-unsure', "Slack didn't answer. It may have been sent."],
+    ['team-moved-note', 'Slack threads moved to Team'],
+  ] as const)('draws %s', async (id, text) => {
+    draw({ id });
+
+    await screen.findByText(text, undefined, WAIT);
+  });
+
+  it('puts a row away in the home scene', async () => {
+    draw({ id: 'team-home' });
+    const forYou = within(await screen.findByRole('region', { name: 'For you' }, WAIT));
+    expect(forYou.getAllByRole('listitem')).toHaveLength(2);
+    fireEvent.click(forYou.getAllByRole('button', { name: 'Done' })[0] ?? document.body);
+
+    await waitFor(() => expect(forYou.getAllByRole('listitem')).toHaveLength(1), WAIT);
+  });
+
+  it('opens the thread in the thread scene', async () => {
+    draw({ id: 'team-thread' });
+
+    await screen.findByRole('article', { name: 'Thread in #payments-api' }, WAIT);
+    screen.getByText('northwind-invoices.pdf');
+  });
+});

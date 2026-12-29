@@ -12,13 +12,10 @@ import {
 } from './storyTasks';
 
 describe('the Harborline task seed', () => {
-  it('leaves the Sentry error and the payments thread out of the known keys so they read as new', () => {
+  it('leaves the Sentry error out of the known keys so it reads as new', () => {
     const known = storyKnownTaskKeys();
-    expect(known).toHaveLength(11 - 2);
+    expect(known).toHaveLength(9 - 1);
     expect(known).not.toContain('sentry:error:7001');
-    expect(known.some((key) => key.startsWith('slack:thread:demo-story-channel-payments'))).toBe(
-      false,
-    );
   });
 
   it('keeps acme-web and Cascadia out of every answer', () => {
