@@ -405,14 +405,16 @@ from its start until the end fits.
   - The records come from `trackerSources` first. A host is asked only when nothing
     held fits, when that tracker was never read, or when the state asked for is not
     `open`, which is all the feed keeps. Each host has six seconds and they run side
-    by side, so a slow one costs only its own rows.
+    by side, so a slow one costs only its own rows. The repositories of one host stop half a
+    second earlier (`timeUp`), so one that never answers doesn't cost the rows of the others.
   - The commands are read only and use the hosts the trackers already have:
     `linear_search_issues`, `jira_search_issues`, `gitlab_search_issues`,
     `sentry_fetch_issues` (the message, then the file, then the route),
     `bitbucket_list_pull_requests` and `searchIssues` for GitHub, one repository at a
     time. GitHub and GitLab search issues only, and the line of `searched` says so.
   - A word that looks like a code (`NW-42`, `#57`) is looked up first, for three
-    seconds. When no task has it, the words are searched as usual, so `utf-8` is no
+    seconds. A project the person names narrows it, a state does not: a number names one
+    task, done or not. When no task has it, the words are searched as usual, so `utf-8` is no
     dead end.
   - Linear and Jira tasks name no Goodboy project. When a project is asked and none
     of their rows holds it, the rows stay and `searched` says the project was not
@@ -431,7 +433,7 @@ from its start until the end fits.
 - `maskKnownSecrets` covers keys and tokens in the words of a task before they are
   cut (`taskTextOf`), and in the title a topic or a step keeps.
 - A record found this way has no row in `inboxRecordIndex`. `knownRecordOf` reads
-  both, so `record.open`, `record.launch` and the Tasks page find it. Two workspaces
+  both, and `newestRecordOf` picks the later version of one key, so `record.open`, `record.launch` and the Tasks page find it. Two workspaces
   can hold one key, so `indexedRecordOf` looks in the current one first. A focus on
   such a record that the model calls `task.open` moves to `record.open`
   (`retargetIssueStep`).

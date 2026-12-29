@@ -15,6 +15,7 @@ import { useWorkspaceIssueLookup } from '../../../integrations/hooks/useWorkspac
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { recordSessionId } from '../../recordSessionId';
 import { recordCanReply } from '../../recordCanReply';
+import { newestRecordOf } from '../../newestRecordOf';
 import { useInboxRecords } from '../../useInboxRecords';
 import { attachLinkedSession } from '../../attachLinkedSession';
 import { useInboxLinkedSessions } from '../../useInboxLinkedSessions';
@@ -214,17 +215,14 @@ export const InboxStudio = ({
   const orderedKeys = listedRecords.map((record) => record.key);
   const columns = useTaskColumns({ records: listedRecords });
   const foundRecords = useAppStore((state) => state.taskFinds[workspaceId]?.records) ?? [];
-
   const openable = [...scopedRecords, ...starred.records, ...lookupRecords, ...foundRecords];
-  const openRecord = openable.find((record) => record.key === openKey) ?? null;
-  const fullRecord = openable.find((record) => record.key === fullKey) ?? null;
+  const openRecord = newestRecordOf({ records: openable, key: openKey });
+  const fullRecord = newestRecordOf({ records: openable, key: fullKey });
   const activeCursorKey = cursorKey ?? orderedKeys[0] ?? null;
   const cursorRecord =
     openRecord?.key === activeCursorKey
       ? openRecord
-      : ([...orderedRecords, ...lookupRecords, ...allListed].find(
-          (record) => record.key === activeCursorKey,
-        ) ?? null);
+      : newestRecordOf({ records: [...listedRecords, ...allListed], key: activeCursorKey });
   const canReply = recordCanReply({ record: cursorRecord });
 
   const starOf = (record: InboxRecord): boolean | undefined =>

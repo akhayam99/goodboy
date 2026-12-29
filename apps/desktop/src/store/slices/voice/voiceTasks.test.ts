@@ -176,6 +176,33 @@ describe('a question about the errors', () => {
     });
   });
 
+  it('says the state the host gave last, not the older one of the list', async () => {
+    await askAboutTheCard();
+    const old = trackerRecordOf({
+      sentry: aSentryIssue({
+        id: '9',
+        title: 'Total is undefined',
+        status: 'resolved',
+        lastSeen: '2026-12-01T09:00:00.000Z',
+      }),
+    });
+    const here = store.getState().currentWorkspaceId;
+    if (here === null) {
+      throw new Error('no workspace is open');
+    }
+    store.setState({
+      trackerSources: { [here]: { sentry: { fetchedAt: 1, records: [old] } } },
+    });
+
+    const row = refRowOf({
+      ref: { kind: 'task', id: FOUND, label: 'Total is undefined' },
+      state: store.getState(),
+      now: Date.now(),
+    });
+
+    expect(row.word).toBe('Unresolved');
+  });
+
   it.each(['this one', 'that error', "quell'errore"])('starts from "%s"', async (spoken) => {
     await askAboutTheCard();
     model.say({ text: round({ tool: 'record.launch', args: { record: { spoken } } }) });

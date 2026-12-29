@@ -9,7 +9,12 @@ import { wordingsOf } from './wordingsOf';
 
 const PAGE = 25;
 
-export const githubTasksOf = async ({ scope, ask, isMine }: HostParams): Promise<HostRead> => {
+export const githubTasksOf = async ({
+  scope,
+  ask,
+  isMine,
+  timeUp,
+}: HostParams): Promise<HostRead> => {
   const places = await repoPathsOf({ projects: scope.projects, host: 'github', gitlabHost: null });
   return firstFound({
     wordings: wordingsOf({ phrases: ask.phrases }),
@@ -17,6 +22,7 @@ export const githubTasksOf = async ({ scope, ask, isMine }: HostParams): Promise
       const { found, isPartial, unread } = await readPlaces({
         places,
         pageSize: PAGE,
+        timeUp,
         read: ({ place: repo }) =>
           ghSearchIssues({
             repo,

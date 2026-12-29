@@ -486,6 +486,15 @@ describe('InboxStudio', () => {
     expect(screen.queryByRole('option', { name: /#1\b/ })).toBeNull();
   });
 
+  it('opens the newer version when the host gave one after the list was read', () => {
+    h.records = [githubIssue];
+    h.found = [{ ...githubIssue, identifier: '#1 now', updatedAt: '2027-01-01T10:00:00Z' }];
+
+    renderStudio({ initialRecordKey: 'github:issue:1' });
+
+    expect(detailText()).toBe('#1 now');
+  });
+
   it('puts the cursor on the first row once the records arrive, with no drawer', () => {
     h.records = [];
     const view = renderStudio();

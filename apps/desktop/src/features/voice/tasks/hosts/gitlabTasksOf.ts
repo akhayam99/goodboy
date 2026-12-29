@@ -8,7 +8,12 @@ import { repoPathsOf } from './repoPathsOf';
 
 const PAGE = 25;
 
-export const gitlabTasksOf = async ({ scope, ask, isMine }: HostParams): Promise<HostRead> => {
+export const gitlabTasksOf = async ({
+  scope,
+  ask,
+  isMine,
+  timeUp,
+}: HostParams): Promise<HostRead> => {
   const host = scope.gitlabHost;
   if (host === null) {
     throw new NoPlaceError('GitLab has no host here');
@@ -20,6 +25,7 @@ export const gitlabTasksOf = async ({ scope, ask, isMine }: HostParams): Promise
       const { found, isPartial, unread } = await readPlaces({
         places,
         pageSize: PAGE,
+        timeUp,
         read: ({ place: projectPath }) =>
           gitlabSearchIssues({
             workspaceId: scope.workspaceId,

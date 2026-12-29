@@ -5,11 +5,13 @@ import { attachInboxProjects } from '../../inbox/attachInboxProjects';
 import { attachLinkedSession } from '../../inbox/attachLinkedSession';
 import { isAssignedRecord } from '../../inbox/isForMeRecord';
 import type { InboxProvider, InboxRecord } from '../../inbox/types';
+import { canTellProject } from './canTellProject';
 import { askHost } from './hosts/askHost';
 import { isDefaultList } from './isDefaultList';
 import { isRecordInState } from './isRecordInState';
 import { isRecordOfProject } from './isRecordOfProject';
 import { KNOWS_MINE } from './KNOWS_MINE';
+import { recordsOfAskedProject } from './recordsOfAskedProject';
 import { taskFitOf } from './taskFitOf';
 import type { TaskAsk, TaskScope, TrackerRead } from './types';
 
@@ -31,11 +33,6 @@ type RecordParams = {
   readonly record: InboxRecord;
 };
 
-type RecordsParams = {
-  readonly records: ReadonlyArray<InboxRecord>;
-};
-
-const HOLDS_NO_PROJECT: ReadonlySet<InboxProvider> = new Set<InboxProvider>(['linear', 'jira']);
 const PAGE: Readonly<Record<InboxProvider, number>> = {
   github: 50,
   gitlab: 50,
@@ -55,15 +52,13 @@ export const ownTasksOf = async ({
   const held = state.trackerSources[workspaceId]?.[provider];
   const isPlain = ask.phrases.length === 0 && ask.project.length === 0;
   const isMine = (ask.whose ?? (isPlain && KNOWS_MINE.has(provider) ? 'mine' : 'all')) === 'mine';
-  const canTellProject =
-    ask.project.length === 0 || (scope.hasNamedProject && !HOLDS_NO_PROJECT.has(provider));
+  const isProjectTold = canTellProject({ provider, ask, scope });
   const isInProject = ({ record }: RecordParams): boolean =>
     isRecordOfProject({ record, stems: ask.project, projects: scope.allProjects });
-  const inProjectOf = ({ records }: RecordsParams): ReadonlyArray<InboxRecord> => {
-    const own = records.filter((record) => isInProject({ record }));
-    return own.length > 0 || canTellProject ? own : records;
-  };
-  const pool = inProjectOf({
+  const pool = recordsOfAskedProject({
+    provider,
+    ask,
+    scope,
     records: (held?.records ?? []).filter((record) =>
       isRecordInState({ record, state: ask.state }),
     ),
@@ -78,6 +73,7 @@ export const ownTasksOf = async ({
     held !== undefined &&
     ask.state === 'open' &&
     isWholeFeed &&
+    (ask.project.length === 0 || fits.length > 0) &&
     (isMine ? provider !== 'sentry' : !KNOWS_MINE.has(provider));
   const isAnswered =
     ask.phrases.length === 0
@@ -88,7 +84,7 @@ export const ownTasksOf = async ({
     heldCount: own.length,
     isHeldPartial: (held?.records.length ?? 0) >= PAGE[provider],
     isHeldMineOnly: !isMine && KNOWS_MINE.has(provider),
-    isProjectUnread: !canTellProject && !fits.some((record) => isInProject({ record })),
+    isProjectUnread: !isProjectTold && !fits.some((record) => isInProject({ record })),
     hostCount: null,
     isHostPartial: false,
     failure: null,
@@ -119,7 +115,7 @@ export const ownTasksOf = async ({
       linked: scope.linked,
     });
   });
-  const found = inProjectOf({ records: fresh });
+  const found = recordsOfAskedProject({ records: fresh, provider, ask, scope });
   const freshKeys = new Set(fresh.map(({ key }) => key));
   const rows = [...fits.filter(({ key }) => !freshKeys.has(key)), ...found];
   return {
@@ -127,7 +123,7 @@ export const ownTasksOf = async ({
     pool,
     tracker: {
       ...tracker,
-      isProjectUnread: !canTellProject && !rows.some((record) => isInProject({ record })),
+      isProjectUnread: !isProjectTold && !rows.some((record) => isInProject({ record })),
       hostCount: found.length,
       isHostPartial: answer.read.isPartial,
       failure: answer.read.unread,

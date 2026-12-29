@@ -1,3 +1,4 @@
+import { beforeTimeUp } from '../beforeTimeUp';
 import { trackerFailureOf } from '../trackerFailureOf';
 import type { TrackerFailure } from '../types';
 
@@ -15,6 +16,7 @@ type Params<Found> = {
   readonly places: ReadonlyArray<string>;
   readonly read: (params: PlaceParams) => Promise<ReadonlyArray<Found>>;
   readonly pageSize: number;
+  readonly timeUp: Promise<void>;
 };
 
 const MAX_PLACES = 6;
@@ -23,9 +25,10 @@ export const readPlaces = async <Found>({
   places,
   read,
   pageSize,
+  timeUp,
 }: Params<Found>): Promise<Read<Found>> => {
   const settled = await Promise.allSettled(
-    places.slice(0, MAX_PLACES).map((place) => read({ place })),
+    places.slice(0, MAX_PLACES).map((place) => beforeTimeUp({ read: read({ place }), timeUp })),
   );
   const pages = settled.flatMap((page) => (page.status === 'fulfilled' ? [page.value] : []));
   const failed = settled.find((page) => page.status === 'rejected');

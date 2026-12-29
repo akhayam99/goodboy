@@ -47,6 +47,7 @@ export type HostParams = {
   readonly scope: TaskScope;
   readonly ask: TaskAsk;
   readonly isMine: boolean;
+  readonly timeUp: Promise<void>;
 };
 
 export type HostRead = {

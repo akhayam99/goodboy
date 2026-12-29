@@ -2,6 +2,7 @@ import { knownRecordOf } from '../../../features/inbox/knownRecordOf';
 import { readTask } from '../../../features/voice/tasks/readTask';
 import type { SliceDeps } from '../../slice-types';
 import { newestEntries } from './newestEntries';
+import { taskFindReads } from './taskFindReads';
 import type { LoadTaskReadParams } from './types';
 
 const MAX_READS = 10;
@@ -13,7 +14,11 @@ export const loadTaskRead = ({ set, get }: SliceDeps) => {
     if (record === null) {
       return;
     }
+    const claim = taskFindReads.reads.claim({ key: `${workspaceId}:${recordKey}` });
     const read = await readTask({ state: get(), workspaceId, record });
+    if (!claim.isCurrent()) {
+      return;
+    }
     set((state) => {
       const held = state.taskFinds[workspaceId] ?? NOTHING;
       return {

@@ -19,7 +19,12 @@ const STATES: Readonly<Record<TaskStateAsk, ReadonlyArray<BitbucketPullRequestSt
   all: ['OPEN', 'MERGED', 'DECLINED'],
 };
 
-export const bitbucketTasksOf = async ({ scope, ask, isMine }: HostParams): Promise<HostRead> => {
+export const bitbucketTasksOf = async ({
+  scope,
+  ask,
+  isMine,
+  timeUp,
+}: HostParams): Promise<HostRead> => {
   const config = scope.bitbucket;
   if (config === null) {
     throw new NoPlaceError('Bitbucket has no account here');
@@ -34,6 +39,7 @@ export const bitbucketTasksOf = async ({ scope, ask, isMine }: HostParams): Prom
       readPlaces({
         places: paths,
         pageSize: PAGE,
+        timeUp,
         read: async ({ place: projectPath }) => {
           const repo = {
             workspaceId: scope.workspaceId,

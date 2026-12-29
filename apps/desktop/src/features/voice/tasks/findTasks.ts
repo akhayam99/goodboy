@@ -1,5 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
+import { attachInboxProjects } from '../../inbox/attachInboxProjects';
 import { attachLinkedSession } from '../../inbox/attachLinkedSession';
 import { INBOX_PROVIDERS } from '../../inbox/types';
 import { codeTasksOf } from './codeTasksOf';
@@ -8,6 +9,7 @@ import { isTaskOfCode } from './isTaskOfCode';
 import { KNOWS_MINE } from './KNOWS_MINE';
 import { orderTasks } from './orderTasks';
 import { ownTasksOf } from './ownTasksOf';
+import { recordsOfAskedProject } from './recordsOfAskedProject';
 import { taskFitOf } from './taskFitOf';
 import { taskScopeOf } from './taskScopeOf';
 import { trackerNamedOf } from './trackerNamedOf';
@@ -49,16 +51,36 @@ export const findTasks = async ({ state, workspaceId, ask }: Params): Promise<Ta
   const readAt = heldAts.length === 0 ? null : Math.min(...heldAts);
   const { code } = ask;
   if (code !== null) {
-    const pool = wanted.flatMap((provider) => sources[provider]?.records ?? []);
-    const heldRows = pool.filter((record) => isTaskOfCode({ record, code }));
+    const heldRows = wanted.flatMap((provider) =>
+      recordsOfAskedProject({
+        records: (sources[provider]?.records ?? []).filter((record) =>
+          isTaskOfCode({ record, code }),
+        ),
+        provider,
+        ask,
+        scope,
+      }),
+    );
     if (heldRows.length > 0) {
       return { ...base, rows: heldRows, nearest: [], trackers: [], readAt };
     }
     const byCode = await codeTasksOf({ scope, code, wanted });
-    if (byCode.records.length > 0) {
-      const rows = byCode.records.map((record) =>
-        attachLinkedSession({ record, linked: scope.linked }),
-      );
+    const placed = attachInboxProjects({
+      records: byCode.records,
+      projects: scope.allProjects,
+      links: scope.links,
+      gitlabHosts: scope.gitlabHost === null ? [] : [scope.gitlabHost],
+    });
+    const codeRows = wanted.flatMap((provider) =>
+      recordsOfAskedProject({
+        records: placed.filter((record) => record.provider === provider),
+        provider,
+        ask,
+        scope,
+      }),
+    );
+    if (codeRows.length > 0) {
+      const rows = codeRows.map((record) => attachLinkedSession({ record, linked: scope.linked }));
       return { ...base, rows, nearest: [], trackers: byCode.trackers, readAt: null };
     }
   }

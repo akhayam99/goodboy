@@ -117,4 +117,60 @@ describe('the finds of the task search', () => {
 
     expect(Object.keys(store.getState().taskFinds)).toEqual([fx.workspace.id]);
   });
+
+  it('drops an answer that ends after a newer one to the same question', async () => {
+    const releases: Array<(value: unknown) => void> = [];
+    stubStoryInvoke({
+      sentry_fetch_issues: () => new Promise((resolve) => releases.push(resolve)),
+    });
+    const older = load({ query: 'payout' });
+    await vi.waitFor(() => expect(releases).toHaveLength(1));
+    const newer = load({ query: 'payout' });
+    await vi.waitFor(() => expect(releases).toHaveLength(2));
+
+    releases[1]?.({ issues: [aSentryIssue({ id: '1', title: 'Payout now' })], next_cursor: null });
+    await newer;
+    releases[0]?.({ issues: [aSentryIssue({ id: '1', title: 'Payout old' })], next_cursor: null });
+    await older;
+
+    expect(held()?.records.map(({ title }) => title)).toEqual(['Payout now']);
+  });
+
+  it('keeps the newer version of a record that two questions return', async () => {
+    answerWith([aSentryIssue({ id: '1', title: 'Payout total', status: 'resolved' })]);
+    await load({ query: 'payout' });
+    answerWith([
+      aSentryIssue({ id: '1', title: 'Payout total', lastSeen: '2026-12-01T09:00:00.000Z' }),
+    ]);
+    await load({ query: 'total' });
+
+    expect(held()?.records.map(({ stateLabel }) => stateLabel)).toEqual(['Resolved']);
+  });
+
+  it('drops the text of a task that arrives after a newer read of it', async () => {
+    answerWith([aSentryIssue({ id: '1', title: 'Payout failed' })]);
+    await load({ query: 'payout' });
+    const recordKey = held()?.records[0]?.key ?? '';
+    const releases: Array<(value: unknown) => void> = [];
+    stubStoryInvoke({
+      sentry_fetch_issue_detail: () => new Promise((resolve) => releases.push(resolve)),
+    });
+    const read = () => store.getState().loadTaskRead({ workspaceId: fx.workspace.id, recordKey });
+    const detailOf = (filename: string) => ({
+      title: '',
+      culprit: null,
+      frames: [{ filename, line_no: 1, function: null, in_app: true }],
+    });
+    const older = read();
+    await vi.waitFor(() => expect(releases).toHaveLength(1));
+    const newer = read();
+    await vi.waitFor(() => expect(releases).toHaveLength(2));
+
+    releases[1]?.(detailOf('now.ts'));
+    await newer;
+    releases[0]?.(detailOf('old.ts'));
+    await older;
+
+    expect(held()?.reads[recordKey]?.stack).toEqual(['now.ts:1']);
+  });
 });

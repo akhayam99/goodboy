@@ -17,7 +17,12 @@ const STATE_WORD: Readonly<Record<TaskStateAsk, string>> = {
   all: '',
 };
 
-export const sentryTasksOf = async ({ scope, ask, isMine }: HostParams): Promise<HostRead> => {
+export const sentryTasksOf = async ({
+  scope,
+  ask,
+  isMine,
+  timeUp,
+}: HostParams): Promise<HostRead> => {
   if (scope.sentryProjects.length === 0) {
     throw new NoPlaceError('Sentry has no project here');
   }
@@ -41,6 +46,7 @@ export const sentryTasksOf = async ({ scope, ask, isMine }: HostParams): Promise
           readPlaces({
             places: scope.sentryProjects,
             pageSize: PAGE,
+            timeUp,
             read: async ({ place: project }) =>
               (await sentryFetchIssues(scope.workspaceId, query, undefined, undefined, project))
                 .issues,

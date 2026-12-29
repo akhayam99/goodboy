@@ -93,6 +93,28 @@ const answerTo = (answers: Answers): void => {
 
 const askedOf = (command: string) => asked.filter((call) => call.command === command);
 
+const hostIssueOf = (repo: string) => ({
+  number: 57,
+  title: `Issue of ${repo}`,
+  body: null,
+  html_url: `https://github.com/northwind/${repo}/issues/57`,
+  state: 'open',
+  updated_at: '2026-12-15T09:00:00Z',
+});
+
+const heldIssueOf = (repo: string) =>
+  trackerRecordOf({
+    github: {
+      number: 57,
+      title: `Issue of ${repo}`,
+      body: '',
+      url: `https://github.com/northwind/${repo}/issues/57`,
+      state: 'OPEN',
+      labels: [],
+      updatedAt: '2026-12-15T09:00:00Z',
+    },
+  });
+
 beforeEach(async () => {
   await resetStoryStore();
   fx = northwindFixture();
@@ -428,6 +450,68 @@ describe('look.tasks at the host', () => {
     const read = await kit.tasks({ tracker: 'sentry', project: 'notify relay' });
 
     expect(read.tasks?.map(({ title }) => title)).toEqual(['Relay failed']);
+  });
+
+  it('asks the host for a project whose tasks the list never held', async () => {
+    kit.hold({ records: [heldIssueOf('ledger-core')], providers: ['github'] });
+    answerTo({ github: [hostIssueOf('payments-api')] });
+
+    const read = await kit.tasks({ tracker: 'github', project: 'payments api', whose: 'mine' });
+
+    expect(String(askedOf('gh_run')[0]?.args.args)).toContain('repo:northwind/payments-api');
+    expect(read.tasks?.map(({ title }) => title)).toEqual(['Issue of payments-api']);
+  });
+
+  it('keeps a number to the project the person names', async () => {
+    kit.hold({ records: [heldIssueOf('ledger-core')], providers: ['github'] });
+    answerTo({});
+
+    const other = await kit.tasks({ query: '#57', tracker: 'github', project: 'payments api' });
+    const any = await kit.tasks({ query: '#57', tracker: 'github' });
+
+    expect(other.tasks).toEqual([]);
+    expect(any.tasks?.map(({ title }) => title)).toEqual(['Issue of ledger-core']);
+  });
+
+  it('finds a number that is done, whatever state is asked', async () => {
+    kit.hold({ records: [{ ...heldIssueOf('ledger-core'), state: 'done' }] });
+    answerTo({});
+
+    const read = await kit.tasks({ query: '#57', tracker: 'github' });
+
+    expect(read.total).toBe(1);
+  });
+
+  it('keeps what one repository found when another never answers', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    store.setState((state) => ({
+      projects: state.projects.map((project) => ({
+        ...project,
+        remoteUrl: `git@github.com:northwind/${project.name}.git`,
+      })),
+    }));
+    stubStoryInvoke({
+      gh_run: (args: unknown) =>
+        JSON.stringify(args).includes('ledger-core')
+          ? new Promise(() => undefined)
+          : {
+              stdout: JSON.stringify({
+                items: JSON.stringify(args).includes('payments-api')
+                  ? [hostIssueOf('payments-api')]
+                  : [],
+              }),
+              stderr: '',
+              exitCode: 0,
+            },
+    });
+    kit.hold({ records: [], providers: ['github'] });
+
+    const pending = kit.tasks({ query: 'issue payments', tracker: 'github' });
+    await vi.advanceTimersByTimeAsync(6100);
+    const read = await pending;
+
+    expect(read.tasks?.map(({ title }) => title)).toEqual(['Issue of payments-api']);
+    expect(read.notSearched).toEqual(["A part of GitHub: it didn't answer in time"]);
   });
 
   it('fits the longest rows in what one read may hold', async () => {

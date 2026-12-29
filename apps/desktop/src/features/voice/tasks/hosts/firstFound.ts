@@ -1,7 +1,12 @@
+import { trackerFailureOf } from '../trackerFailureOf';
 import type { HostRead } from '../types';
 
 type WordingParams<Wording> = {
   readonly wording: Wording;
+};
+
+type LaterParams<Wording> = Params<Wording> & {
+  readonly last: HostRead;
 };
 
 type Params<Wording> = {
@@ -11,21 +16,34 @@ type Params<Wording> = {
 
 const NOTHING: HostRead = { records: [], isPartial: false, unread: null };
 
-export const firstFound = async <Wording>({
+const laterFound = async <Wording>({
   wordings,
   read,
-}: Params<Wording>): Promise<HostRead> => {
-  let last = NOTHING;
+  last,
+}: LaterParams<Wording>): Promise<HostRead> => {
+  let kept = last;
   for (const wording of wordings) {
-    const page = await read({ wording });
-    last = {
-      records: page.records,
-      isPartial: page.isPartial || last.isPartial,
-      unread: page.unread ?? last.unread,
-    };
-    if (page.records.length > 0) {
-      return last;
+    if (kept.records.length > 0) {
+      return kept;
+    }
+    try {
+      const page = await read({ wording });
+      kept = {
+        records: page.records,
+        isPartial: page.isPartial || kept.isPartial,
+        unread: page.unread ?? kept.unread,
+      };
+    } catch (error) {
+      return { ...kept, unread: trackerFailureOf({ error }) };
     }
   }
-  return last;
+  return kept;
 };
+
+export const firstFound = async <Wording>({
+  wordings: [first, ...later],
+  read,
+}: Params<Wording>): Promise<HostRead> =>
+  first === undefined
+    ? NOTHING
+    : laterFound({ wordings: later, read, last: await read({ wording: first }) });
