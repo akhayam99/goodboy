@@ -135,6 +135,7 @@ impl LifecycleError {
 }
 
 fn refresh_provider(provider_id: &str) -> (ProviderStatus, AuthState) {
+    crate::path_env::look_again();
     let status = detect_provider_status(provider_id);
     let auth = check_provider_auth_blocking(provider_id);
     (status, auth)
