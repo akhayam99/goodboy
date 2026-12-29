@@ -3,6 +3,7 @@ import { Button, Notice } from '@goodboy/ui';
 import { useState } from 'react';
 import { STORAGE_KEYS, persistedPref } from '../../../../../shared/lib/storage-keys';
 import { useAppStore } from '../../../../../store';
+import { useHadSlackBeforeTeam } from './useHadSlackBeforeTeam';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -15,14 +16,10 @@ const HIDDEN = persistedPref<boolean>({
 });
 
 export const TasksMovedNote = ({ workspaceId }: Props) => {
-  const hasSlack = useAppStore(
-    (state) =>
-      state.workspaceIntegrations[workspaceId]?.some(({ provider }) => provider === 'slack') ===
-      true,
-  );
+  const hasOldSlack = useHadSlackBeforeTeam({ workspaceId });
   const navigate = useAppStore((state) => state.navigate);
   const [isHidden, setIsHidden] = useState(() => HIDDEN.read());
-  if (!hasSlack || isHidden) {
+  if (!hasOldSlack || isHidden) {
     return null;
   }
   const hide = (): void => {
