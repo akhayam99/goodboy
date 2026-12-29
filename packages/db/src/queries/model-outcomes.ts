@@ -28,7 +28,6 @@ type DelegationRow = {
   readonly revise_of: string | null;
   readonly adopted: number;
   readonly created_at: number;
-  readonly settled_at: number | null;
   readonly provider: string | null;
   readonly model: string | null;
   readonly failovers: number;
@@ -49,7 +48,7 @@ type SelectDelegationsParams = Pick<ModelOutcomesParams, 'db' | 'workspaceId'>;
 const selectDelegations = ({ db, workspaceId }: SelectDelegationsParams) =>
   db.select<DelegationRow>(
     `SELECT d.id, d.role, d.outcome, d.retry_of, d.revise_of, d.adopted,
-            d.created_at, d.settled_at,
+            d.created_at,
             turns.provider, turns.model,
             COALESCE(json_array_length(d.routing_json, '$.failovers'), 0) AS failovers,
             json_extract(d.target_json, '$.mountId') AS mount_id,
@@ -107,6 +106,14 @@ type RowsParams = {
 
 type RowGroups = ReadonlyMap<string, ReadonlyArray<DelegationRow>>;
 
+type CheckedEnd = Readonly<{
+  id: string;
+  endedAt: number;
+  verdict: string | null;
+}>;
+
+type VerdictGroups = ReadonlyMap<string, ReadonlyArray<CheckedEnd>>;
+
 const followersOf = ({ rows }: RowsParams): RowGroups => {
   const followers = new Map<string, Array<DelegationRow>>();
   for (const row of rows) {
@@ -120,18 +127,40 @@ const followersOf = ({ rows }: RowsParams): RowGroups => {
   return followers;
 };
 
-const verdictsOf = ({ rows }: RowsParams): RowGroups => {
-  const verdicts = new Map<string, Array<DelegationRow>>();
+const verdictsOf = ({ rows }: RowsParams): VerdictGroups => {
+  const verdicts = new Map<string, Array<CheckedEnd>>();
   for (const row of rows) {
     const key = branchKeyOf({ row });
-    if (key === null || !hasVerdict({ row })) {
+    if (key === null || row.ended_at === null || !hasVerdict({ row })) {
       continue;
     }
     const group = verdicts.get(key) ?? [];
-    group.push(row);
+    group.push({ id: row.id, endedAt: row.ended_at, verdict: row.verdict });
     verdicts.set(key, group);
   }
+  for (const group of verdicts.values()) {
+    group.sort((left, right) => left.endedAt - right.endedAt);
+  }
   return verdicts;
+};
+
+type EndedByParams = {
+  readonly ends: ReadonlyArray<CheckedEnd>;
+  readonly at: number;
+};
+
+const countEndedBy = ({ ends, at }: EndedByParams): number => {
+  let low = 0;
+  let high = ends.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if ((ends[middle]?.endedAt ?? Number.POSITIVE_INFINITY) <= at) {
+      low = middle + 1;
+      continue;
+    }
+    high = middle;
+  }
+  return low;
 };
 
 type FirstRunParams = RowParams & {
@@ -153,7 +182,7 @@ const firstRunOf = ({ row, followers }: FirstRunParams): DelegationRow | undefin
 };
 
 type StartedRedParams = RowParams & {
-  readonly verdicts: RowGroups;
+  readonly verdicts: VerdictGroups;
 };
 
 const hasStartedRed = ({ row, verdicts }: StartedRedParams): boolean => {
@@ -161,17 +190,11 @@ const hasStartedRed = ({ row, verdicts }: StartedRedParams): boolean => {
   if (startedAt === null) {
     return false;
   }
-  const last = (verdicts.get(branchKeyOf({ row }) ?? '') ?? []).reduce<DelegationRow | null>(
-    (latest, other) => {
-      const endedAt = other.ended_at;
-      if (other.id === row.id || endedAt === null || endedAt > startedAt) {
-        return latest;
-      }
-      return latest === null || endedAt >= (latest.ended_at ?? 0) ? other : latest;
-    },
-    null,
-  );
-  return last?.verdict === 'red';
+  const ends = verdicts.get(branchKeyOf({ row }) ?? '') ?? [];
+  const count = countEndedBy({ ends, at: startedAt });
+  const last = ends[count - 1];
+  const other = last?.id === row.id ? ends[count - 2] : last;
+  return other?.verdict === 'red';
 };
 
 type CheckedJob = Readonly<{
@@ -191,8 +214,8 @@ const checkedJobOf = ({ row, followers, verdicts, sinceMs }: JobParams): Checked
   const first = firstRunOf({ row, followers });
   if (
     first === undefined ||
-    first.settled_at === null ||
-    first.settled_at < (sinceMs ?? 0) ||
+    first.ended_at === null ||
+    first.ended_at < (sinceMs ?? 0) ||
     first.outcome !== 'completed' ||
     first.failovers > 0 ||
     first.replaces !== null ||

@@ -133,7 +133,7 @@ Set a monthly cap per provider and hear about it before you reach it. In **Spend
 
 This part is for contributors and agents who change the feature.
 
-- Green first time: `getModelOutcomes` (`packages/db/src/queries/model-outcomes.ts`) reads `auto_delegations` and `auto_attempts` and returns counts only. A job is the first delegation that ran of a `retry_of` chain, so a later fix never turns its red green. Its provider and model come from the turn (`agent_turn_spans`), because a delegation stores the catalog key and a turn the name the CLI got. A start that never got a run id is not a job.
+- Green first time: `getModelOutcomes` (`packages/db/src/queries/model-outcomes.ts`) reads `auto_delegations` and `auto_attempts` and returns counts only. A job is the first delegation that ran of a `retry_of` chain, so a later fix never turns its red green. Its provider and model come from the turn (`agent_turn_spans`), because a delegation stores the catalog key and a turn the name the CLI got. A start that never got a run id is not a job. The window counts a job by the end of its last attempt, never by `settled_at`.
 - What it leaves out: jobs that did not complete, revisions, adopted chats, work taken over from another agent and a job a provider failover moved. `MODEL_OUTCOME_ROLES` equals the jobs with `set: 'write'`, pinned by `modelOutcomeRoles.test.ts`.
 - A branch already red: the last verdict on the same mount and branch whose attempt ended before the job started. It compares attempts, because the delegations of one batch settle together.
 - `useImpactRead` reads once per window and drops a late answer, for the roles and for this column.
