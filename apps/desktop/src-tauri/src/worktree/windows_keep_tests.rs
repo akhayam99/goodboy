@@ -231,3 +231,28 @@ fn a_folder_on_its_way_out_is_never_a_left_one() {
         ["gb-left"]
     );
 }
+
+#[test]
+fn a_worktree_whose_folder_was_deleted_by_hand_is_made_again() {
+    let mut place = Place::new("again");
+    let repo = place.repo("ledger-core");
+    let path = worktree(&repo, "gb-totals");
+    let away = worktree(&repo, "gb-away");
+    std::fs::remove_dir_all(&path).unwrap();
+    std::fs::rename(&away, place.root.join("aside")).unwrap();
+
+    let again = worktree_create_blocking(CreateArgs {
+        repo_path: text(&repo),
+        branch_name: "feature/gb-totals".to_string(),
+        parent_dir: None,
+        existing_branch: Some("feature/gb-totals".to_string()),
+        fallback_ref: None,
+        base_branch: None,
+        dir_name: Some("gb-totals".to_string()),
+    })
+    .expect("made again");
+
+    assert!(!again.reused);
+    assert!(path.join("README.md").exists());
+    assert!(has(&listed(&repo), &away));
+}

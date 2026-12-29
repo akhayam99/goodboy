@@ -37,18 +37,97 @@ fn windows_data_dir() -> Option<PathBuf> {
     crate::app_paths::data_dir().ok()
 }
 
-pub(crate) fn worktrees_parent(repo_path: &Path) -> PathBuf {
-    match windows_data_dir() {
-        Some(data) => short_parent_under(&data, repo_path),
-        None => in_repo_parent(repo_path),
+pub(crate) fn short_root() -> Option<PathBuf> {
+    windows_data_dir().map(|data| short_root_under(&data))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Holding {
+    Own,
+    OtherKey,
+}
+
+pub(crate) struct WorktreeHome {
+    pub(crate) repo_path: PathBuf,
+    pub(crate) parent: PathBuf,
+    pub(crate) is_by_rename: bool,
+    owner: PathBuf,
+    short_root: Option<PathBuf>,
+}
+
+fn is_repo_key(name: &str) -> bool {
+    name.len() == REPO_KEY_LEN && name.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+impl WorktreeHome {
+    pub(crate) fn of(repo_path: &Path) -> Self {
+        match windows_data_dir() {
+            Some(data) => Self::short_under(&data, repo_path),
+            None => Self {
+                repo_path: repo_path.to_path_buf(),
+                parent: in_repo_parent(repo_path),
+                is_by_rename: cfg!(windows),
+                owner: repo_path.to_path_buf(),
+                short_root: None,
+            },
+        }
+    }
+
+    pub(crate) fn short_under(data_dir: &Path, repo_path: &Path) -> Self {
+        let root = short_root_under(data_dir);
+        Self {
+            repo_path: repo_path.to_path_buf(),
+            parent: short_parent_under(data_dir, repo_path),
+            is_by_rename: true,
+            owner: root.clone(),
+            short_root: Some(root),
+        }
+    }
+
+    pub(crate) fn own_parent(&self) -> Option<PathBuf> {
+        let owner = native_path::canonical(&self.owner)?;
+        let parent = native_path::canonical(&self.parent)?;
+        parent.starts_with(&owner).then_some(parent)
+    }
+
+    pub(crate) fn is_there(&self) -> bool {
+        self.own_parent().is_some() || self.short_root.as_deref().is_some_and(Path::is_dir)
+    }
+
+    pub(crate) fn holding_of(&self, parent: &Path) -> Option<Holding> {
+        if self.own_parent().as_deref() == Some(parent) {
+            return Some(Holding::Own);
+        }
+        let root = native_path::canonical(self.short_root.as_deref()?)?;
+        let is_key = parent
+            .file_name()
+            .is_some_and(|name| is_repo_key(&name.to_string_lossy()));
+        (is_key && parent.parent() == Some(root.as_path())).then_some(Holding::OtherKey)
+    }
+
+    pub(crate) fn is_beside(&self, parent: &Path) -> bool {
+        native_path::canonical(parent)
+            .is_some_and(|found| self.holding_of(&found) == Some(Holding::OtherKey))
+    }
+
+    pub(crate) fn parent_wanted_by(&self, target: &Path) -> PathBuf {
+        let wanted = target.parent().filter(|parent| {
+            let is_key = parent
+                .file_name()
+                .is_some_and(|name| is_repo_key(&name.to_string_lossy()));
+            let is_below = self.short_root.as_deref().is_some_and(|root| {
+                parent
+                    .parent()
+                    .is_some_and(|above| native_path::same(above, root))
+            });
+            is_key && is_below
+        });
+        wanted.unwrap_or(&self.parent).to_path_buf()
     }
 }
 
-pub(crate) fn worktrees_owner(repo_path: &Path) -> PathBuf {
-    match windows_data_dir() {
-        Some(data) => short_root_under(&data),
-        None => repo_path.to_path_buf(),
-    }
+pub(crate) fn worktrees_parent(repo_path: &Path) -> PathBuf {
+    WorktreeHome::of(repo_path).parent
 }
 
 pub(crate) fn requested_parent(repo_path: &Path, requested: Option<PathBuf>) -> PathBuf {
@@ -72,7 +151,10 @@ mod tests {
             worktrees_parent(repo),
             PathBuf::from("/repos/ledger-core/.goodboy/worktrees")
         );
-        assert_eq!(worktrees_owner(repo), PathBuf::from("/repos/ledger-core"));
+        assert_eq!(
+            WorktreeHome::of(repo).owner,
+            PathBuf::from("/repos/ledger-core")
+        );
         assert_eq!(
             requested_parent(repo, None),
             PathBuf::from("/repos/ledger-core/.goodboy/worktrees")
@@ -111,7 +193,10 @@ mod tests {
         let data = crate::app_paths::data_dir().expect("data dir");
         let parent = worktrees_parent(&repo);
         assert_eq!(parent, short_parent_under(&data, &repo));
-        assert!(native_path::is_inside(&parent, &worktrees_owner(&repo)));
+        assert!(native_path::is_inside(
+            &parent,
+            &WorktreeHome::of(&repo).owner
+        ));
         assert!(!native_path::is_inside(&parent, &repo));
         let typed = PathBuf::from(format!("{}/.goodboy/worktrees", repo.display()));
         assert_eq!(requested_parent(&repo, Some(typed)), parent);

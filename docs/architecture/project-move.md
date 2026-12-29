@@ -50,6 +50,16 @@ What could not be carried over (git links, saved versions) comes back as
 `repairError` and shows under the success notice. `Undo move` reverses the same
 rewrite through `project_relocation_undo`.
 
+### On Windows
+
+The worktrees live outside the repository ([mounts.md](../mounts.md)), so a
+move leaves them where they are and `git worktree repair` links them to the new
+place. Their paths are not rewritten. New worktrees go to a new short folder,
+because its name comes from the place of the repository. The old ones stay in
+the old one and count as the project's own as long as git lists them there
+(`WorktreeHome::holding_of`), so Cleanup, Undo and the list of left folders work
+on both. A leftover without a `.git` in the old short folder is in no list.
+
 ### Which paths it rewrites
 
 - **Folder boundary only.** A path matches as the path itself or the path plus

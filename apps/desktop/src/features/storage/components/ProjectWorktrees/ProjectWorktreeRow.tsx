@@ -9,6 +9,7 @@ import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { openSessionTerminal } from '../../../terminal/openSessionTerminal';
 import type { WorktreeTrack, WorktreeVerdict } from '../../../track/tracksOfWorkspace';
+import { isOfAnotherRepository } from '../../isOfAnotherRepository';
 import { folderWhyLine } from '../../storageCopy';
 import { worktreeStateLabel } from '../../worktreeStateLabel';
 import { FolderNode } from '../StoragePage/FolderNode';
@@ -26,18 +27,16 @@ type Props = {
 
 const TerminalIcon = CONCEPT_ICONS.terminal;
 
-type IntentParams = {
-  readonly verdict: WorktreeVerdict;
-};
+type IntentParams = Pick<WorktreeTrack, 'folder' | 'verdict'>;
 
-const removeIntentOf = ({ verdict }: IntentParams): RemoveIntent | null => {
+const removeIntentOf = ({ folder, verdict }: IntentParams): RemoveIntent | null => {
   if (verdict === 'safe') {
     return 'safe';
   }
   if (verdict === 'dirty' || verdict === 'unavailable') {
     return 'force';
   }
-  return verdict === 'not-tracked' ? 'untracked' : null;
+  return verdict === 'not-tracked' && !isOfAnotherRepository({ folder }) ? 'untracked' : null;
 };
 
 const STATE_TONE = {
@@ -58,7 +57,7 @@ export const ProjectWorktreeRow = ({ track, hostSessionId, now, isMeasuring, onL
   const { folder, verdict, lastChangeAt } = track;
   const title = folder.branch === '' ? folderNameOf({ path: folder.path }) : folder.branch;
   const stateLabel = isRemoving ? 'Removing…' : worktreeStateLabel({ track });
-  const removeIntent = isRemoving ? null : removeIntentOf({ verdict });
+  const removeIntent = isRemoving ? null : removeIntentOf({ folder, verdict });
   const sessionId = folder.sessionId;
   const canOpenSession =
     sessionId !== null && folder.why !== 'deleted-session' && folder.why !== 'no-session';

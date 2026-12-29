@@ -1,7 +1,7 @@
 use super::restore_worktree_folder_with;
 use crate::worktree::folder::remove_worktree_folder_allowing;
 use crate::worktree::git::git;
-use crate::worktree::root::worktrees_parent;
+use crate::worktree::root::{worktrees_parent, WorktreeHome};
 use crate::worktree::types::{
     WorktreeRemovalMode, WorktreeRemovalResult, WorktreeRestoreRefusal, WorktreeRestoreResult,
 };
@@ -200,5 +200,36 @@ fn the_restore_result_reads_the_same_on_the_wire() {
             reason: WorktreeRestoreRefusal::BranchInUse,
         },
         json!({ "kind": "refused", "path": "/r/w", "reason": "branch-in-use" }),
+    );
+}
+
+#[test]
+fn a_project_that_moved_gets_its_folder_back_where_it_was() {
+    let data = crate::util::native_path::canonicalize(temp_root("short-restore")).unwrap();
+    let old_place = PathBuf::from("/work/ledger-core");
+    let was_at = WorktreeHome::short_under(&data, &old_place)
+        .parent
+        .join("gb-totals");
+    let home = WorktreeHome::short_under(&data, &PathBuf::from("/kept/ledger-core"));
+
+    assert_eq!(
+        super::restore_destination_in(&home, &was_at),
+        Ok(was_at.clone())
+    );
+    for outside in [
+        data.join("wt").join("notes").join("gb-totals"),
+        data.join("0a1b2c3d").join("gb-totals"),
+        was_at.join("inner"),
+    ] {
+        assert_eq!(
+            super::restore_destination_in(&home, &outside),
+            Err(WorktreeRestoreRefusal::OutsideWorktreeFolder),
+            "{outside:?}"
+        );
+    }
+    std::fs::create_dir_all(&was_at).unwrap();
+    assert_eq!(
+        super::restore_destination_in(&home, &was_at),
+        Err(WorktreeRestoreRefusal::PathTaken)
     );
 }

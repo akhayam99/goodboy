@@ -6,8 +6,8 @@ use crate::history::fixtures::{
     git_ok, ledger, ledger_plan, picks, slug, temp_root, worktree_count, Ledger,
 };
 use crate::history::reservation::{
-    copy_path_of, discard_copy, take_held, try_lock_exclusive, COPY_DIR, COPY_PREFIX,
-    RESERVATION_FILE, RESERVATION_HEADER, RESERVATION_LOCK,
+    copy_path_of, discard_copy, remove_reservation_with, take_held, try_lock_exclusive, COPY_DIR,
+    COPY_PREFIX, RESERVATION_FILE, RESERVATION_HEADER, RESERVATION_LOCK,
 };
 use crate::history::trial::{trial, TRIAL_SLUG_PREFIX};
 use crate::repo_trust::outside_code;
@@ -606,4 +606,53 @@ fn a_copy_with_a_file_in_use_stays_whole_and_goes_at_the_next_try() {
     discard_our_copy(cwd, &path).unwrap();
     assert!(!copy.parent().unwrap().exists());
     assert_eq!(worktree_count(&b.root), before - 1);
+}
+
+fn kept_copy(l: &Ledger, scratch: &Path) -> PathBuf {
+    let root = scratch.join(format!("{COPY_PREFIX}mount-1"));
+    let mut guard = create_copy(&l.root, &root.join(COPY_DIR), &l.base).unwrap();
+    guard.is_kept = true;
+    drop(guard);
+    drop(take_held(&root));
+    root
+}
+
+#[test]
+fn a_copy_goes_whole_by_rename_and_leaves_its_name_free() {
+    let l = ledger("rename-copy");
+    let scratch = temp_root("rename-copy-copies");
+    let before = worktree_count(&l.root);
+    for _ in 0..2 {
+        let root = kept_copy(&l, &scratch);
+        assert_eq!(worktree_count(&l.root), before + 1);
+
+        assert!(remove_reservation_with(&root, None, true));
+
+        assert_eq!(std::fs::read_dir(&scratch).unwrap().count(), 0);
+        assert_eq!(worktree_count(&l.root), before);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_copy_that_cannot_be_renamed_stays_whole_and_goes_at_the_next_try() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let l = ledger("rename-refused");
+    let scratch = temp_root("rename-refused-copies");
+    let root = kept_copy(&l, &scratch);
+    let before = worktree_count(&l.root);
+    let allow = |mode: u32| {
+        std::fs::set_permissions(&scratch, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    allow(0o500);
+
+    assert!(!remove_reservation_with(&root, None, true));
+
+    allow(0o700);
+    assert!(root.join(RESERVATION_FILE).exists());
+    assert!(root.join(COPY_DIR).join(".git").exists());
+    assert_eq!(worktree_count(&l.root), before);
+    assert!(remove_reservation_with(&root, None, true));
+    assert!(!root.exists());
 }

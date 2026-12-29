@@ -1,6 +1,6 @@
 use super::error::WorktreeError;
 use super::git::{git, resolve_commit};
-use super::remove::{delete_what_git_left, discard_checkout};
+use super::remove::{delete_what_git_left, discard_checkout, prune_what_git_left};
 use super::slug::sanitize_slug;
 use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
@@ -58,7 +58,7 @@ fn discard_scratch(cwd: &Path, path: &str) {
     let checkout = Path::new(path);
     crate::logging::note_failure("scratch checkout discard", discard_checkout(cwd, checkout));
     crate::logging::note_failure("scratch folder delete", delete_what_git_left(checkout));
-    crate::logging::note_failure("scratch worktree prune", git(cwd, &["worktree", "prune"]));
+    crate::logging::note_failure("scratch worktree prune", prune_what_git_left(cwd));
 }
 
 fn worktree_scratch_add_blocking(

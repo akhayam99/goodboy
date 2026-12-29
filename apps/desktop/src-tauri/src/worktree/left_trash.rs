@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 const TAG_LEN: usize = 8;
 
-fn trashed_name(folder: &str) -> Option<&str> {
+pub(super) fn trashed_name(folder: &str) -> Option<&str> {
     let (name, tag) = folder.strip_prefix(TRASH_PREFIX)?.rsplit_once('-')?;
     let is_tag = tag.len() == TAG_LEN && tag.chars().all(|c| c.is_ascii_hexdigit());
     (is_tag && !name.is_empty()).then_some(name)
@@ -53,6 +53,10 @@ fn delete_left_trash_in(data_dir: &Path, temp_dir: &Path, recorded: &[PathBuf]) 
     for parent in own_parents {
         deleted += delete_trash_in(&parent.path(), &|_| true);
     }
+    deleted += delete_trash_in(
+        &crate::history::reservations_under(data_dir),
+        &crate::history::is_copy_name,
+    );
     let names: HashSet<String> = recorded
         .iter()
         .filter_map(|path| Some(path.file_name()?.to_string_lossy().into_owned()))

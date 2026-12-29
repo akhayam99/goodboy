@@ -10,6 +10,7 @@ import type {
 } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { terminalsInFolder } from '../../../features/terminal/terminalsInFolder';
+import { ANOTHER_REPOSITORY_REASON } from '../../../features/worktree/anotherRepositoryReason';
 import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { removeWorktreeChecked } from '../../../features/worktree/worktree';
@@ -140,6 +141,7 @@ type RemovalReasonParams = {
 const REASON_WORDS: Readonly<Partial<Record<WorktreeRemovalReason, string>>> = {
   'ignored-files': IGNORED_FILES_REASON,
   'commits-on-no-branch': COMMITS_ON_NO_BRANCH_REASON,
+  'different-repository': ANOTHER_REPOSITORY_REASON,
 };
 
 const removalReasonOf = ({ reasons }: RemovalReasonParams): string =>
