@@ -38,6 +38,9 @@ describe('findSecretMatches', () => {
   it.each([
     ['a refresh token', `xoxe-1-${'a1B2'.repeat(5)}`],
     ['an app-level token', `xapp-1-${'A1'.repeat(5)}-${'12'.repeat(5)}-${'a1b2'.repeat(4)}`],
+    ['a browser session', `xoxc-${'12'.repeat(5)}-${'a1b2'.repeat(8)}`],
+    ['the cookie of a browser session', `xoxd-${'aB3%2F'.repeat(8)}`],
+    ['a workflow token', `xwfp-1-${'a1B2'.repeat(5)}`],
   ])('finds %s of slack', (_, value) => {
     expect(findSecretMatches({ text: `use ${value}, thanks` })).toEqual([
       { kind: 'generic-secret', value },
@@ -64,6 +67,7 @@ describe('findSecretMatches', () => {
     'sk-proj-harborline-migration-notes-for-2027',
     'The desk-project-board-of-harborline-2027 is open',
     'xapp-release-notes-harborline and xoxe-notes-for-harborline',
+    'xoxc-notes-for-harborline, xoxd-notes-for-harborline and xwfp-notes-for-harborline',
     'ghs_and_ghr_are_prefixes_of_github and gho_harborline',
     'task-admin-Harborline-2027-settlement-Report',
   ])('keeps the plain words of %s', (text) => {

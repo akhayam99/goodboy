@@ -32,6 +32,14 @@ const PATTERN_RULES: ReadonlyArray<PatternRule> = [
     kind: 'generic-secret',
     pattern: /(?<![A-Za-z0-9])(xapp-[0-9]-[A-Za-z0-9-]{9,}[A-Za-z0-9])/g,
   },
+  {
+    kind: 'generic-secret',
+    pattern: /(?<![A-Za-z0-9])((?:xoxc|xwfp)-[0-9][A-Za-z0-9-]{8,}[A-Za-z0-9])/g,
+  },
+  {
+    kind: 'generic-secret',
+    pattern: /(?<![A-Za-z0-9])(xoxd-(?=[A-Za-z%+/=_-]{0,60}[0-9])[A-Za-z0-9%+/=_-]{20,})/g,
+  },
   { kind: 'linear-api-key', pattern: /(?<![A-Za-z0-9])lin_api_[A-Za-z0-9]{20,}/g },
   { kind: 'gitlab-token', pattern: /(?<![A-Za-z0-9])glpat-[A-Za-z0-9_-]{20,}\b/g },
   { kind: 'aws-access-key', pattern: /(?<![A-Za-z0-9])AKIA[0-9A-Z]{16}(?![A-Za-z0-9])/g },
