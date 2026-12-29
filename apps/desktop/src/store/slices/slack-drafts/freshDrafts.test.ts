@@ -8,11 +8,11 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 
-const { announceDataChanged, decideSlackDraft, loadPendingSlackDraftsForSession } = vi.hoisted(
+const { announceDataChanged, discardSlackDraft, loadOpenSlackDraftsForSession } = vi.hoisted(
   () => ({
     announceDataChanged: vi.fn(async (_params: unknown) => undefined),
-    decideSlackDraft: vi.fn(),
-    loadPendingSlackDraftsForSession: vi.fn(),
+    discardSlackDraft: vi.fn(),
+    loadOpenSlackDraftsForSession: vi.fn(),
   }),
 );
 
@@ -28,18 +28,14 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 vi.mock('../../../features/integrations/slack/drafts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../features/integrations/slack/drafts')>()),
-  decideSlackDraft,
-  loadPendingSlackDraftsForSession,
+  discardSlackDraft,
+  loadOpenSlackDraftsForSession,
 }));
 vi.mock('../../../shared/lib/dataChanged', () => ({
   announceDataChanged,
   listenDataChanged: vi.fn(async () => () => undefined),
 }));
 
-import { answerSlackReply } from '../../../features/companion/actions/answerSlackReply';
-import { clearPosted } from '../../../features/companion/actions/postedSlackDrafts';
-import { parseDecideAction } from '../../../features/companion/actions/parseDecideAction';
-import { slackDraftVersionOf } from '../../../features/companion/actions/versions';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -48,11 +44,10 @@ import {
 } from '../../storyHarness';
 
 const sessionId = brandId<SessionId>({ value: 'ses-ledger-core' });
-const workspaceId = brandId<WorkspaceId>({ value: 'ws-harborline' });
 
 const draftOf = (id: string): IntegrationDraft => ({
   id: brandId<IntegrationDraftId>({ value: id }),
-  workspaceId,
+  workspaceId: brandId<WorkspaceId>({ value: 'ws-harborline' }),
   sessionId,
   provider: 'slack',
   verb: 'reply',
@@ -66,8 +61,6 @@ const draftOf = (id: string): IntegrationDraft => ({
 
 const announced = (): ReadonlyArray<unknown> =>
   announceDataChanged.mock.calls.map((call) => Reflect.get(Object(call[0]), 'change'));
-
-const SLACK_DRAFT_CHANGE = { kind: 'slack-draft', sessionId };
 
 const deferred = <Value>() => {
   let resolve: (value: Value) => void = () => undefined;
@@ -86,19 +79,18 @@ beforeAll(async () => {
 beforeEach(async () => {
   await resetStoryStore();
   vi.clearAllMocks();
-  loadPendingSlackDraftsForSession.mockReset();
-  loadPendingSlackDraftsForSession.mockResolvedValue([]);
-  clearPosted();
+  loadOpenSlackDraftsForSession.mockReset();
+  loadOpenSlackDraftsForSession.mockResolvedValue([]);
 });
 
 const idsOf = (): ReadonlyArray<string> =>
   (useAppStore.getState().sessionSlackDrafts[sessionId] ?? []).map((draft) => draft.id);
 
-describe('loadSessionSlackDrafts, two loads that overlap', () => {
+describe('loading the drafts of a session', () => {
   it('keeps the newer list when the older request settles last', async () => {
     const older = deferred<ReadonlyArray<IntegrationDraft>>();
-    loadPendingSlackDraftsForSession.mockReturnValueOnce(older.promise);
-    loadPendingSlackDraftsForSession.mockResolvedValueOnce([draftOf('new')]);
+    loadOpenSlackDraftsForSession.mockReturnValueOnce(older.promise);
+    loadOpenSlackDraftsForSession.mockResolvedValueOnce([draftOf('new')]);
     const load = useAppStore.getState().loadSessionSlackDrafts;
 
     const first = load(sessionId);
@@ -108,112 +100,55 @@ describe('loadSessionSlackDrafts, two loads that overlap', () => {
 
     expect(idsOf()).toEqual(['new']);
   });
+
+  it('leaves the session as it was when the load fails', async () => {
+    useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draftOf('d1')] } });
+    loadOpenSlackDraftsForSession.mockRejectedValueOnce(new Error('database is locked'));
+
+    await useAppStore.getState().loadSessionSlackDrafts(sessionId);
+
+    expect(idsOf()).toEqual(['d1']);
+  });
 });
 
-describe('deciding a draft', () => {
-  const decide = () =>
-    useAppStore
-      .getState()
-      .decideSessionSlackDraft({ sessionId, draftId: draftOf('d1').id, status: 'sent' });
+describe('discarding a draft', () => {
+  const discard = () => useAppStore.getState().discardSessionSlackDraft({ draft: draftOf('d1') });
 
-  it('keeps a draft that arrived while the write ran, and announces after it (state changed since)', async () => {
+  it('keeps a draft that arrived meanwhile, and tells the other windows after the write', async () => {
     useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draftOf('d1')] } });
-    decideSlackDraft.mockImplementationOnce(async () => {
+    discardSlackDraft.mockImplementationOnce(async () => {
       expect(announced()).toEqual([]);
-      useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draftOf('d1'), draftOf('d3')] } });
       return true;
     });
-    loadPendingSlackDraftsForSession.mockResolvedValueOnce([draftOf('d3')]);
+    loadOpenSlackDraftsForSession.mockResolvedValueOnce([draftOf('d3')]);
 
-    await decide();
+    await discard();
 
     expect(idsOf()).toEqual(['d3']);
-    expect(announced()).toEqual([SLACK_DRAFT_CHANGE]);
+    expect(announced()).toEqual([{ kind: 'slack-draft', sessionId }]);
   });
 
-  it('is not undone by a load that started before the decision', async () => {
+  it('is not undone by a load that started before it', async () => {
     const older = deferred<ReadonlyArray<IntegrationDraft>>();
     useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draftOf('d1')] } });
-    loadPendingSlackDraftsForSession.mockReturnValueOnce(older.promise);
-    decideSlackDraft.mockResolvedValueOnce(true);
+    loadOpenSlackDraftsForSession.mockReturnValueOnce(older.promise);
+    discardSlackDraft.mockResolvedValueOnce(true);
     const load = useAppStore.getState().loadSessionSlackDrafts(sessionId);
 
-    await decide();
+    await discard();
     older.resolve([draftOf('d1')]);
     await load;
 
     expect(idsOf()).toEqual([]);
   });
 
-  it('keeps the draft and announces nothing when the write fails (outcome uncertain)', async () => {
+  it('keeps the draft and announces nothing when the write fails', async () => {
     useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draftOf('d1')] } });
-    decideSlackDraft.mockRejectedValueOnce(new Error('database is locked'));
+    discardSlackDraft.mockRejectedValueOnce(new Error('database is locked'));
 
-    await expect(decide()).rejects.toThrow('database is locked');
+    await expect(discard()).rejects.toThrow('database is locked');
 
     expect(idsOf()).toEqual(['d1']);
     expect(announced()).toEqual([]);
-  });
-});
-
-describe('answering a draft from the phone', () => {
-  const answerOf = ({ draft }: { readonly draft: IntegrationDraft }) => {
-    const action = parseDecideAction({
-      raw: {
-        kind: 'answerSlackReply',
-        actionId: 'phone-action-1',
-        workspaceId,
-        sessionId,
-        verdict: 'send',
-        draftId: draft.id,
-        seenVersion: slackDraftVersionOf({ draft }),
-        text: draft.body,
-      },
-    });
-    if (action === null || action.kind !== 'answerSlackReply') {
-      throw new Error('test action did not parse');
-    }
-    return action;
-  };
-
-  const runAnswer = (draft: IntegrationDraft) =>
-    answerSlackReply({
-      action: answerOf({ draft }),
-      getStore: useAppStore.getState,
-      ports: { approvePlan: vi.fn(), setTreeCap: vi.fn() },
-    });
-
-  it('tells the other windows once the draft is sent', async () => {
-    const draft = draftOf('d1');
-    const replyToSlackThread = vi.fn(async () => undefined);
-    useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draft] }, replyToSlackThread });
-    decideSlackDraft.mockResolvedValueOnce(true);
-
-    const result = await runAnswer(draft);
-
-    expect(result.kind).toBe('done');
-    expect(replyToSlackThread).toHaveBeenCalledOnce();
-    expect(announced()).toEqual([SLACK_DRAFT_CHANGE]);
-    expect(idsOf()).toEqual([]);
-  });
-
-  it('posts once and announces on the retry when the first save failed (part succeeded)', async () => {
-    const draft = draftOf('d1');
-    const replyToSlackThread = vi.fn(async () => undefined);
-    useAppStore.setState({ sessionSlackDrafts: { [sessionId]: [draft] }, replyToSlackThread });
-    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    decideSlackDraft.mockRejectedValueOnce(new Error('database is locked'));
-    decideSlackDraft.mockResolvedValueOnce(true);
-
-    const first = await runAnswer(draft);
-    errorSpy.mockRestore();
-    expect(first.kind).toBe('failed');
-    expect(announced()).toEqual([]);
-    expect(idsOf()).toEqual(['d1']);
-
-    const second = await runAnswer(draft);
-    expect(second.kind).toBe('done');
-    expect(replyToSlackThread).toHaveBeenCalledOnce();
-    expect(announced()).toEqual([SLACK_DRAFT_CHANGE]);
   });
 });

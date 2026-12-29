@@ -407,6 +407,7 @@ export const NON_SESSION_STATE_KEYS = [
   'slackUsers',
   'slackThreadHeads',
   'slackThreads',
+  'slackDraftsRevision',
   'retainedWorktreePaths',
   'prWriteClaims',
   'actionRuns',

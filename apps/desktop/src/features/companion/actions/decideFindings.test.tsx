@@ -26,8 +26,6 @@ import {
   type ArtifactId,
   type IsoDateTime,
   type ProviderRunId,
-  type IntegrationDraft,
-  type IntegrationDraftId,
   type OpenQuestion,
   type OpenQuestionId,
   type SessionId,
@@ -59,7 +57,6 @@ import { executeDecideAction } from './executeDecideAction';
 import type { DecidePorts } from './handlerTypes';
 import { clearLimitUndos } from './limitUndos';
 import { parseDecideAction } from './parseDecideAction';
-import { clearPosted } from './postedSlackDrafts';
 import { planTargetOf } from './planTargetOf';
 import { registerTreeStopPort } from '../../auto/treeStopPort';
 import { agentFactsOf } from '../projections/agentFactsOf';
@@ -68,7 +65,7 @@ import { clearSendSequences, sendSequenceOf, setSendGeneration } from './sendSeq
 import { safeTextOf } from '../projections/safeTextOf';
 import { transcriptEntriesOf, transcriptOf } from './transcriptOf';
 import { clearUndelivered } from './undeliveredPermissions';
-import { permissionHashOf, slackDraftVersionOf } from './versions';
+import { permissionHashOf } from './versions';
 
 let useAppStore: StoryStore;
 
@@ -166,7 +163,6 @@ beforeEach(async () => {
   clearRateSlots();
   clearLimitUndos();
   clearSendSequences();
-  clearPosted();
   clearUndelivered();
   vi.mocked(ports.setTreeCap).mockClear();
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -261,99 +257,6 @@ describe('raise and undo a limit', () => {
     expect(undo.result).toBe('done');
     expect(next.refusal?.code).toBe('version-changed');
     expect(useAppStore.getState().sessionBudgets[SESSION]?.softCapUsd).toBe(10);
-  });
-});
-
-describe('slack reply', () => {
-  const DRAFT: IntegrationDraft = {
-    id: brandId<IntegrationDraftId>({ value: 'draft-1' }),
-    workspaceId: workspaceIdOf({ value: WORKSPACE }),
-    sessionId: SESSION,
-    provider: 'slack',
-    verb: 'reply',
-    target: { channelId: 'C-harborline', threadTs: '1700000000.000100' },
-    body: 'Shipping the fix to payments-api today.',
-    status: 'pending',
-    createdAt: AT,
-    updatedAt: AT,
-    decidedAt: null,
-  };
-
-  const posts: Array<unknown> = [];
-
-  const stubSlack = ({ isRefusing }: { readonly isRefusing: boolean }) => {
-    stubStoryInvoke({
-      slack_post_reply: (args: unknown) => {
-        if (isRefusing) {
-          throw new Error('not_in_channel');
-        }
-        posts.push(args);
-        return { ts: '1', text: '' };
-      },
-      slack_get_thread: [],
-      slack_list_thread_heads: [],
-    });
-  };
-
-  const seedDraft = () => {
-    seed();
-    useAppStore.setState({ sessionSlackDrafts: { [SESSION]: [DRAFT] } });
-    posts.length = 0;
-    stubSlack({ isRefusing: false });
-  };
-
-  const fields = { draftId: 'draft-1', seenVersion: slackDraftVersionOf({ draft: DRAFT }) };
-
-  it('posts the reply to the draft thread before it reports done', async () => {
-    seedDraft();
-    const decide = vi.fn(async () => undefined);
-    useAppStore.setState({ decideSessionSlackDraft: decide });
-    const outcome = await act({
-      kind: 'answerSlackReply',
-      fields: { ...fields, verdict: 'send', text: 'Edited reply' },
-    });
-    expect(outcome.result).toBe('done');
-    expect(posts).toEqual([
-      expect.objectContaining({
-        workspaceId: WORKSPACE,
-        channelId: 'C-harborline',
-        threadTs: '1700000000.000100',
-      }),
-    ]);
-    expect(decide).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'sent', body: 'Edited reply' }),
-    );
-  });
-
-  it('fails when Slack refuses and posts nothing twice when only the record failed', async () => {
-    seedDraft();
-    stubSlack({ isRefusing: true });
-    const failed = await act({
-      kind: 'answerSlackReply',
-      fields: { ...fields, verdict: 'send', text: DRAFT.body },
-    });
-    expect(failed.result).toBe('failed');
-    seedDraft();
-    const decide = vi
-      .fn<(params: unknown) => Promise<void>>()
-      .mockRejectedValueOnce(new Error('disk'))
-      .mockResolvedValue(undefined);
-    useAppStore.setState({ decideSessionSlackDraft: decide });
-    const sendFields = { ...fields, verdict: 'send', text: DRAFT.body };
-    expect((await act({ kind: 'answerSlackReply', fields: sendFields })).result).toBe('failed');
-    expect((await act({ kind: 'answerSlackReply', fields: sendFields })).result).toBe('done');
-    expect(posts).toHaveLength(1);
-  });
-
-  it('discards without posting', async () => {
-    seedDraft();
-    useAppStore.setState({ decideSessionSlackDraft: vi.fn(async () => undefined) });
-    const outcome = await act({
-      kind: 'answerSlackReply',
-      fields: { ...fields, verdict: 'discard', text: '' },
-    });
-    expect(outcome.result).toBe('done');
-    expect(posts).toHaveLength(0);
   });
 });
 

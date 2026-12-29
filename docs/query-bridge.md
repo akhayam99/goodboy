@@ -51,6 +51,7 @@ They can also act on them, the same way you can from Goodboy. **What you control
 - **A lent tab.** The Scout and the Reviewer of an Auto run read a browser tab only after you press the button that opens it on the Lead's card, and only that tab, only while it is on that site and only until you press **Take back**, close it, or the Lead finishes or stops. They read its text, its console and its controls, with keys and tokens hidden. The Scout, and no other role, can also click, type, choose, press Enter and scroll there, and asks you first before anything that sends, buys or deletes. The tab shows the last act. See [SECURITY.md](../SECURITY.md).
 - **The connection itself.** Only you can connect, disconnect or check a connection. No agent can.
 - **Draft first.** Pull requests and merge requests an agent opens start as drafts unless it asks for ready. Slack works the same way: in Connections > Slack, set replies and reactions to Allowed, Ask first or Never. Ask first queues the message instead of posting it.
+- **A lost answer from Slack.** When Slack doesn't answer an allowed reply, Goodboy looks in the thread once. The agent hears that the reply was sent, or that it may have been sent and must not go out again.
 - **Slack channels and scope.** An agent only reads the channels you follow, never the rest of your workspace, and never starts a new conversation or sends a direct message.
 
 ## What you see

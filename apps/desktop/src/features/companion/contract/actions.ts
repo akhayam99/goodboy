@@ -99,6 +99,7 @@ export type AnswerSlackReplyAction = SessionActionBase & {
   readonly draftId: string;
   readonly seenVersion: ObjectVersion;
   readonly text: string;
+  readonly verb?: string;
 };
 
 export type MergePrAction = SessionActionBase & {

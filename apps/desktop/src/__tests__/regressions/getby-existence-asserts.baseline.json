@@ -164,7 +164,6 @@
   "apps/desktop/src/features/integrations/jira/TransitionMenu.test.tsx": 1,
   "apps/desktop/src/features/integrations/linear/LinearIssueDetail/index.test.tsx": 13,
   "apps/desktop/src/features/integrations/sentry/SentryIssueDetail/index.test.tsx": 15,
-  "apps/desktop/src/features/integrations/slack/SlackThreadDetail/index.test.tsx": 2,
   "apps/desktop/src/features/notifications/components/NotificationCenter/index.test.tsx": 9,
   "apps/desktop/src/features/notifications/components/NotificationsStudio/index.test.tsx": 18,
   "apps/desktop/src/features/permissions/components/PermissionModePicker/index.test.tsx": 9,

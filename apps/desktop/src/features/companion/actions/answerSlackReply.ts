@@ -1,9 +1,13 @@
+import { isSlackDraftUnsure } from '../../integrations/slack/isSlackDraftUnsure';
+import { slackDraftTargetOf } from '../../integrations/slack/slackDraftTargetOf';
+import { slackRefusalTextOf } from '../../integrations/slack/slackRefusalTextOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
 import type { DecideActionOf } from './decideAction';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
-import { dropPosted, markPosted, postedBodyOf } from './postedSlackDrafts';
 import { slackDraftVersionOf } from './versions';
 import { sessionIdOf } from './ids';
+
+const LOOK_ON_THE_MAC = 'It may have been sent. Look at it on your Mac.';
 
 export const answerSlackReply = async ({
   action,
@@ -17,6 +21,9 @@ export const answerSlackReply = async ({
   if (draft === undefined) {
     return refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' });
   }
+  if (isSlackDraftUnsure({ draft })) {
+    return refusedResult({ code: 'already-decided', message: LOOK_ON_THE_MAC });
+  }
   if (slackDraftVersionOf({ draft }) !== action.seenVersion) {
     return refusedResult({
       code: 'version-changed',
@@ -26,31 +33,38 @@ export const answerSlackReply = async ({
   }
   try {
     if (action.verdict === 'discard') {
-      await store.decideSessionSlackDraft({ sessionId, draftId: draft.id, status: 'discarded' });
-      return doneResult();
+      const isDiscarded = await store.discardSessionSlackDraft({ draft });
+      return isDiscarded
+        ? doneResult()
+        : refusedResult({ code: 'already-decided', message: 'Already answered.' });
     }
-    const channelId = draft.target.channelId ?? '';
-    const threadTs = draft.target.threadTs ?? '';
-    if (channelId === '' || threadTs === '') {
+    const target = slackDraftTargetOf({ draft });
+    if (target === null) {
       return refusedResult({ code: 'unknown-target', message: 'This draft has no Slack thread.' });
     }
-    const alreadyPosted = postedBodyOf({ draftId: draft.id });
-    const typed = action.text.trim();
-    const body = alreadyPosted ?? (typed === '' ? draft.body : typed);
-    if (alreadyPosted === null) {
-      await store.replyToSlackThread({
-        workspaceId: draft.workspaceId,
-        channelId,
-        threadTs,
-        text: body,
+    if (target.kind === 'reaction' && action.verb !== draft.verb) {
+      return refusedResult({
+        code: 'unknown-target',
+        message: 'This is a reaction. Add it on your Mac.',
       });
-      markPosted({ draftId: draft.id, body });
     }
-    await store.decideSessionSlackDraft({ sessionId, draftId: draft.id, status: 'sent', body });
-    dropPosted({ draftId: draft.id });
+    const typed = target.kind === 'reaction' ? '' : action.text.trim();
+    const outcome = await store.sendSessionSlackDraft({
+      draft,
+      body: typed === '' ? draft.body : typed,
+    });
+    if (outcome.kind === 'sent') {
+      return doneResult();
+    }
+    if (outcome.kind === 'taken') {
+      return refusedResult({ code: 'already-decided', message: 'Already answered.' });
+    }
+    if (outcome.kind === 'unknown') {
+      return failedResult({ error: `Slack didn't answer. ${LOOK_ON_THE_MAC}` });
+    }
+    return failedResult({ error: slackRefusalTextOf({ error: outcome.error }) });
   } catch (error) {
     console.error('[bridge] answerSlackReply failed', error);
-    return failedResult({ error: "Couldn't answer the draft. Reconnect Slack on your Mac." });
+    return failedResult({ error: "Couldn't answer the draft. Look at it on your Mac." });
   }
-  return doneResult();
 };
