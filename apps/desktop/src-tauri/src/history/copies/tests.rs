@@ -580,3 +580,30 @@ fn a_failed_review_record_keeps_the_copy_and_can_be_retried() {
     assert_eq!(clean_stale_copies_in(&scratch, 0, 0), 0);
     discard_copy(&copy.to_string_lossy());
 }
+
+#[cfg(windows)]
+#[test]
+fn a_copy_with_a_file_in_use_stays_whole_and_goes_at_the_next_try() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let b = crate::history::fixtures::branch("held-copy");
+    let copy = copy_path_of(&slug("held-copy")).unwrap();
+    prepare_resolve_copy_at(&b.root, &copy, None, false).unwrap();
+    let before = worktree_count(&b.root);
+    let held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(copy.join("policy.txt"))
+        .unwrap();
+    let path = copy.to_string_lossy().into_owned();
+    let cwd = b.root.to_string_lossy().into_owned();
+
+    assert!(discard_our_copy(cwd.clone(), &path).is_err());
+
+    assert_eq!(worktree_count(&b.root), before);
+    assert!(copy.join("notes.txt").exists());
+    drop(held);
+    discard_our_copy(cwd, &path).unwrap();
+    assert!(!copy.parent().unwrap().exists());
+    assert_eq!(worktree_count(&b.root), before - 1);
+}

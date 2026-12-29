@@ -46,6 +46,8 @@ mod update_base;
 mod viewed;
 #[cfg(all(test, windows))]
 mod windows_git_tests;
+#[cfg(all(test, windows))]
+mod windows_keep_tests;
 
 pub(crate) use base::*;
 pub(crate) use base_divergence::*;
