@@ -75,8 +75,8 @@ person saved in it is gone (`windows-window-config.test.ts`). It builds one NSIS
 installer that installs per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 
-`scripts/release-latest-json.mjs` adds the Windows entry to an updater
-manifest. No workflow calls it yet.
+How a release builds, signs and lists the installer is in
+[release.md](../release.md#how-it-works).
 
 On Windows `build.rs` embeds `windows-app-manifest.xml` (common controls v6)
 through the linker into every binary, test binaries included, and turns off
