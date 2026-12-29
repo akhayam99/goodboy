@@ -16,7 +16,7 @@ type TokenParams = {
 const TOKEN_PATTERN = /\{([a-z_]{1,20})\}/g;
 const SECONDS_PATTERN = /^\d{1,12}$/;
 
-const wordsOf = ({ token, at }: TokenParams): string | null => {
+const dateTokenTextOf = ({ token, at }: TokenParams): string | null => {
   if (token.startsWith('date')) {
     return formatDate({ at });
   }
@@ -42,6 +42,6 @@ export const slackDateTextOf = ({ seconds, format }: Params): string | null => {
   }
   return format.replace(
     TOKEN_PATTERN,
-    (whole: string, token: string) => wordsOf({ token, at }) ?? whole,
+    (whole: string, token: string) => dateTokenTextOf({ token, at }) ?? whole,
   );
 };

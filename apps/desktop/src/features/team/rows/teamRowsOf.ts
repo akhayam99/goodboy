@@ -52,14 +52,14 @@ const PLACE_ORDER = { forYou: 0, later: 1, channel: 2 } as const satisfies Recor
   number
 >;
 
-const kindOf = ({ channel, repliesCount }: KindParams): TeamRow['kind'] => {
+const teamRowKindOf = ({ channel, repliesCount }: KindParams): TeamRow['kind'] => {
   if (channel.kind === 'direct' || channel.kind === 'group') {
     return 'direct';
   }
   return repliesCount > 0 ? 'thread' : 'message';
 };
 
-const rowOf = ({
+const teamRowOf = ({
   workspaceId,
   now,
   userId,
@@ -103,7 +103,7 @@ const rowOf = ({
       workspaceId,
       channelId: channel.channelId,
       threadTs: thread.threadTs,
-      kind: kindOf({ channel, repliesCount }),
+      kind: teamRowKindOf({ channel, repliesCount }),
       reasonText: caller?.text ?? null,
       until: placed.place === 'later' ? (marks.later?.until ?? null) : null,
       person: {
@@ -162,7 +162,7 @@ export const teamRowsOf = ({
     const agentReplies = teamAgentRepliesOf({ channel, userId, writes: agentWrites });
     const startTs = startByChannel.get(channelId) ?? teamStartTsOf({ channel });
     return teamThreadsOf({ channel, userId, writes: agentWrites, agentReplies }).flatMap((thread) =>
-      rowOf({
+      teamRowOf({
         workspaceId,
         now,
         userId,

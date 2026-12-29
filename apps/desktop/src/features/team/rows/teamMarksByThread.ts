@@ -14,7 +14,7 @@ type MarksLookup = (params: KeyParams) => TeamThreadMarks;
 
 const NO_MARKS: TeamThreadMarks = { seen: null, done: null, later: null };
 
-const keyOf = ({ channelId, threadTs }: KeyParams): string => `${channelId}:${threadTs}`;
+const threadKeyOf = ({ channelId, threadTs }: KeyParams): string => `${channelId}:${threadTs}`;
 
 export const teamMarksByThread = ({ marks }: Params): MarksLookup => {
   const byThread = new Map<string, TeamThreadMarks>();
@@ -22,8 +22,8 @@ export const teamMarksByThread = ({ marks }: Params): MarksLookup => {
     if (mark.kind === 'waiting') {
       return;
     }
-    const key = keyOf(mark);
+    const key = threadKeyOf(mark);
     byThread.set(key, { ...(byThread.get(key) ?? NO_MARKS), [mark.kind]: mark });
   });
-  return (thread) => byThread.get(keyOf(thread)) ?? NO_MARKS;
+  return (thread) => byThread.get(threadKeyOf(thread)) ?? NO_MARKS;
 };

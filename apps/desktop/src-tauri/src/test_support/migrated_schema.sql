@@ -2808,7 +2808,8 @@ BEGIN
 END;
 
 CREATE TRIGGER team_rows_leave AFTER DELETE ON integration_bindings
-WHEN OLD.provider = 'slack' BEGIN
+WHEN OLD.provider = 'slack'
+BEGIN
   DELETE FROM team_marks
   WHERE source = OLD.provider
     AND team_id = json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.teamId')

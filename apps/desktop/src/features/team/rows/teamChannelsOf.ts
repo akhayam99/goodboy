@@ -28,7 +28,7 @@ type OrderParams = {
 
 const NO_ROWS: ReadonlyArray<TeamRow> = [];
 
-const groupOf = ({ channel, rows }: GroupParams): TeamChannelRows => {
+const channelRowsOf = ({ channel, rows }: GroupParams): TeamChannelRows => {
   const drawn = rows.filter((row) => row.place === 'channel');
   return {
     channel,
@@ -41,7 +41,7 @@ const groupOf = ({ channel, rows }: GroupParams): TeamChannelRows => {
   };
 };
 
-const stepOf = ({ entry }: OrderParams): number => {
+const channelStepOf = ({ entry }: OrderParams): number => {
   if (entry.isRobotsOnly) {
     return 2;
   }
@@ -59,9 +59,9 @@ export const teamChannelsOf = ({ channels, rows }: Params): ReadonlyArray<TeamCh
     known.push(row);
   });
   return channels
-    .map((channel) => groupOf({ channel, rows: byChannel.get(channel.channelId) ?? NO_ROWS }))
+    .map((channel) => channelRowsOf({ channel, rows: byChannel.get(channel.channelId) ?? NO_ROWS }))
     .sort((left, right) => {
-      const steps = stepOf({ entry: left }) - stepOf({ entry: right });
+      const steps = channelStepOf({ entry: left }) - channelStepOf({ entry: right });
       if (steps !== 0) {
         return steps;
       }

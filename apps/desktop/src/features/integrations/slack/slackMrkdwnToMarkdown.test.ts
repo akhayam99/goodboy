@@ -134,4 +134,8 @@ describe('slackMrkdwnToMarkdown', () => {
     expect(markdownOf({ text: '' })).toBe('');
     expect(markdownOf({ text: '``````' })).toBe('');
   });
+
+  it('leaves twenty thousand brackets that open nothing as they are', () => {
+    expect(markdownOf({ text: '[a'.repeat(20_000) })).toBe('[a'.repeat(20_000));
+  });
 });

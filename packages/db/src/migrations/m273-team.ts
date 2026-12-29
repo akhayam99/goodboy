@@ -65,7 +65,8 @@ CREATE TABLE team_agent_writes (
 CREATE INDEX idx_team_agent_writes_channel
   ON team_agent_writes (source, team_id, user_id, channel_id);
 CREATE TRIGGER team_rows_leave AFTER DELETE ON integration_bindings
-WHEN OLD.provider = 'slack' BEGIN${['team_marks', 'team_channels', 'team_agent_writes']
+WHEN OLD.provider = 'slack'
+BEGIN${['team_marks', 'team_channels', 'team_agent_writes']
   .map((table) => leave({ table }))
   .join('')}
 END;

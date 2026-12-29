@@ -418,21 +418,9 @@ export {
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
 export * from './queries/mail';
-export { listTeamAgentWrites } from './queries/teamAgentWrites';
-export {
-  leaveTeamChannel,
-  listTeamChannelReads,
-  settleTeamChannelRead,
-  startTeamChannel,
-} from './queries/teamChannels';
-export {
-  endTeamLater,
-  listTeamMarks,
-  markTeamThreadsSeen,
-  pressTeamMark,
-  pruneTeamMarks,
-  undoTeamMarkPress,
-} from './queries/teamMarks';
+export * from './queries/teamAgentWrites';
+export * from './queries/teamChannels';
+export * from './queries/teamMarks';
 export * from './queries/reminder';
 export {
   deleteNudgeEvent,
@@ -577,11 +565,7 @@ export {
   markOverlappingResolveCandidatesStale,
   finalizeResolveCandidateIntegration,
 } from './queries/resolve-candidate';
-export {
-  insertResolveCheckRun,
-  listResolveCheckRuns,
-  listResolveCheckRunsForCandidate,
-} from './queries/resolve-check-run';
+export * from './queries/resolve-check-run';
 export {
   insertResolvePublication,
   setResolvePublicationPhase,

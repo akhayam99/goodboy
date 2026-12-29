@@ -1,12 +1,12 @@
 import {
   TEAM_MARK_KINDS,
   type TeamMark,
-  type TeamMarkKind,
   type TeamMarkPress,
   type TeamPerson,
   type TeamThreadKey,
 } from '@goodboy/types';
 import type { Database, PlainStatement, StatementResult } from '../client';
+import { putTeamMarkStatement } from './putTeamMarkStatement';
 
 const MARK_COLUMNS =
   'id, channel_id, thread_ts, kind, last_ts, until, created_at, updated_at' as const;
@@ -28,7 +28,7 @@ type RowParams = {
   readonly row: MarkRow;
 };
 
-const markOf = ({ row }: RowParams): ReadonlyArray<TeamMark> => {
+const teamMarkOf = ({ row }: RowParams): ReadonlyArray<TeamMark> => {
   const kind = TEAM_MARK_KINDS.find((candidate) => candidate === row.kind);
   if (kind === undefined) {
     return [];
@@ -77,32 +77,8 @@ export const listTeamMarks = async ({
      ORDER BY channel_id, thread_ts, kind`,
     personValues({ person }),
   );
-  return rows.flatMap((row) => markOf({ row }));
+  return rows.flatMap((row) => teamMarkOf({ row }));
 };
-
-type PutParams = ThreadParams & {
-  readonly kind: TeamMarkKind;
-  readonly lastTs: string;
-  readonly until?: number | null;
-  readonly now: number;
-};
-
-export const putTeamMarkStatement = ({
-  kind,
-  lastTs,
-  until = null,
-  now,
-  ...thread
-}: PutParams): PlainStatement => ({
-  sql: `INSERT INTO team_marks
-      (id, source, team_id, user_id, channel_id, thread_ts, kind, last_ts, until, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ON CONFLICT (source, team_id, user_id, channel_id, thread_ts, kind) DO UPDATE SET
-      last_ts = max(team_marks.last_ts, excluded.last_ts),
-      until = excluded.until,
-      updated_at = max(team_marks.updated_at + 1, excluded.updated_at)`,
-  params: [crypto.randomUUID(), ...threadValues(thread), kind, lastTs, until, now, now],
-});
 
 type SeenParams = PersonParams & {
   readonly threads: ReadonlyArray<TeamThreadKey & { readonly lastTs: string }>;
@@ -154,7 +130,7 @@ const pressedMarksOf = ({ result }: PressedParams): ReadonlyArray<TeamMark> =>
     ) {
       return [];
     }
-    return markOf({
+    return teamMarkOf({
       row: {
         id,
         channel_id,

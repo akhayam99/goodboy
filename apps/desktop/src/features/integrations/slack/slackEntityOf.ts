@@ -34,7 +34,7 @@ type WordsParams = {
 const WEB_LINK_PATTERN = /^https?:/i;
 const SCHEME_PATTERN = /^(?:mailto|tel):/i;
 
-const partsOf = ({ body }: PartsParams): Parts => {
+const entityPartsOf = ({ body }: PartsParams): Parts => {
   const bar = body.indexOf('|');
   if (bar < 0) {
     return { target: body, label: '' };
@@ -42,9 +42,9 @@ const partsOf = ({ body }: PartsParams): Parts => {
   return { target: body.slice(0, bar), label: body.slice(bar + 1) };
 };
 
-const plain = ({ text }: WordsParams): SlackEntity => ({ text, url: null });
+const withoutLink = ({ text }: WordsParams): SlackEntity => ({ text, url: null });
 
-const commandOf = ({ parts: { target, label } }: CommandParams): SlackEntity => {
+const commandEntityOf = ({ parts: { target, label } }: CommandParams): SlackEntity => {
   const [command = '', argument = '', format = '', link = ''] = target.slice(1).split('^');
   if (command === 'date') {
     const text = slackDateTextOf({ seconds: argument, format }) ?? label;
@@ -54,24 +54,24 @@ const commandOf = ({ parts: { target, label } }: CommandParams): SlackEntity => 
     };
   }
   if (label !== '') {
-    return plain({ text: label.startsWith('@') ? label : `@${label}` });
+    return withoutLink({ text: label.startsWith('@') ? label : `@${label}` });
   }
-  return plain({ text: command === 'subteam' ? 'a group' : `@${command}` });
+  return withoutLink({ text: command === 'subteam' ? 'a group' : `@${command}` });
 };
 
 export const slackEntityOf = ({ body, userNames, channelNames }: Params): SlackEntity => {
-  const parts = partsOf({ body });
+  const parts = entityPartsOf({ body });
   const { target, label } = parts;
   if (target.startsWith('@')) {
     const name = userNames.get(target.slice(1)) ?? label;
-    return plain({ text: name === '' ? 'someone' : `@${name}` });
+    return withoutLink({ text: name === '' ? 'someone' : `@${name}` });
   }
   if (target.startsWith('#')) {
     const name = channelNames.get(target.slice(1)) ?? label;
-    return plain({ text: name === '' ? 'a channel' : `#${name}` });
+    return withoutLink({ text: name === '' ? 'a channel' : `#${name}` });
   }
   if (target.startsWith('!')) {
-    return commandOf({ parts });
+    return commandEntityOf({ parts });
   }
   return {
     text: label === '' ? target.replace(SCHEME_PATTERN, '') : label,

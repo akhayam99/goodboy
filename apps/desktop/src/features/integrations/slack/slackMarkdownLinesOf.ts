@@ -24,7 +24,7 @@ const HEADING_PATTERN = /^(?=#{1,6}\s)/;
 const INDENT_PATTERN = /^[ \t]/;
 const HARD_BREAK = '  ';
 
-const lineOf = ({ line }: LineParams): Line => {
+const markdownLineOf = ({ line }: LineParams): Line => {
   if (line.trim() === '') {
     return { kind: 'blank', text: '' };
   }
@@ -40,7 +40,7 @@ const lineOf = ({ line }: LineParams): Line => {
   return { kind: 'plain', text: line.replace(HEADING_PATTERN, '\\') };
 };
 
-const joined = ({ line, next }: JoinParams): string => {
+const withLineEnd = ({ line, next }: JoinParams): string => {
   const canContinue = line.kind === 'item' || line.kind === 'plain';
   if (!canContinue || next?.kind !== 'plain') {
     return line.text;
@@ -56,10 +56,10 @@ export const slackMarkdownLinesOf = ({ text }: Params): string => {
   const longQuoteAt = raws.findIndex((line) => line.startsWith(LONG_QUOTE));
   const lines = raws.map((line, index): Line => {
     if (longQuoteAt < 0 || index < longQuoteAt) {
-      return lineOf({ line });
+      return markdownLineOf({ line });
     }
     const words = index === longQuoteAt ? line.slice(LONG_QUOTE.length).trimStart() : line;
     return { kind: 'quote', text: `> ${words}`.trimEnd() };
   });
-  return lines.map((line, index) => joined({ line, next: lines[index + 1] })).join('\n');
+  return lines.map((line, index) => withLineEnd({ line, next: lines[index + 1] })).join('\n');
 };

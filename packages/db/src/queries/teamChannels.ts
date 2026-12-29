@@ -1,6 +1,6 @@
 import type { TeamChannelRead, TeamPerson } from '@goodboy/types';
 import type { Database } from '../client';
-import { putTeamMarkStatement } from './teamMarks';
+import { putTeamMarkStatement } from './putTeamMarkStatement';
 
 const OF_PERSON = 'source = ? AND team_id = ? AND user_id = ?';
 const OF_CHANNEL = `${OF_PERSON} AND channel_id = ?`;
