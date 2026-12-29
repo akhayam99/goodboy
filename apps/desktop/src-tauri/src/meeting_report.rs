@@ -193,10 +193,14 @@ mod tests {
 
     #[test]
     fn the_call_denies_every_mcp_tool() {
+        let denied = match cfg!(windows) {
+            true => "mcp__*,PowerShell",
+            false => "mcp__*",
+        };
         let cli = claude_args();
         assert!(cli
             .windows(2)
-            .any(|pair| pair[0] == "--disallowedTools" && pair[1].starts_with("mcp__*")));
+            .any(|pair| pair[0] == "--disallowedTools" && pair[1] == denied));
     }
 
     #[test]
