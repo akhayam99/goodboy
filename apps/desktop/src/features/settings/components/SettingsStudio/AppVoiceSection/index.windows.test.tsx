@@ -42,7 +42,7 @@ describe('the Meetings page on Windows', () => {
   it('leaves the word Meetings to the title of the page', () => {
     render(<AppVoiceSection />);
 
-    expect(screen.getByRole('region', { name: 'Meetings' })).toBeTruthy();
+    screen.getByRole('region', { name: 'Meetings' });
     expect(screen.queryByRole('heading')).toBeNull();
   });
 });
