@@ -57,6 +57,9 @@ export const TeamDock = ({
     if (lastStep === 'sending' && step === null) {
       setIsWriting(false);
     }
+    if (step === 'refused' || step === 'unsure') {
+      setIsWriting(true);
+    }
   }
 
   useEffect(() => {

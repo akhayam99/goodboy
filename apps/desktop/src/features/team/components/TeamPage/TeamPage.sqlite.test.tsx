@@ -31,6 +31,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
+import { deferred } from '../../../integrations/testing/deferred';
 import { openLinkOrThrow } from '../../../open/openLinkOrThrow';
 import {
   ADA,
@@ -653,6 +654,23 @@ describe('a reply', () => {
     expect(field).toHaveProperty('value', 'on it');
     const reason = document.getElementById(field.getAttribute('aria-describedby') ?? '');
     expect(reason?.textContent).toContain('Join this channel in Slack first.');
+  });
+
+  it('opens again with the reason when Slack refuses it after it was closed', async () => {
+    const answer = deferred<never>();
+    await write({ slack_post_reply: () => answer.promise });
+    const field = screen.getByRole('textbox', { name: 'Reply in #payments-api' });
+    await waitFor(() => expect(field).toHaveProperty('readOnly', true), WAIT);
+    press('Escape');
+    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull(), WAIT);
+
+    answer.reject(REFUSED);
+
+    await screen.findByRole('button', { name: 'Send again' }, WAIT);
+    expect(screen.getByRole('textbox', { name: 'Reply in #payments-api' })).toHaveProperty(
+      'value',
+      'on it',
+    );
   });
 
   it('says it may have been sent, and offers to look in Slack', async () => {
