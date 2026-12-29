@@ -325,6 +325,57 @@ mod shells {
     }
 
     #[test]
+    #[ignore = "needs the codex program"]
+    fn codex_sandbox_probe() {
+        let (bridge, folder) = (open_bridge(), Folder::with_the_program());
+        let program = folder.0.join("bin").join("goodboy.exe");
+        let work = folder.0.join("work");
+        std::fs::create_dir_all(&work).expect("a work folder");
+        let codex = std::env::var_os("CODEX_EXE").expect("CODEX_EXE");
+        let program = program.display().to_string();
+        let inner: [(&str, Vec<&str>); 5] = [
+            ("who", vec!["whoami.exe", "/all"]),
+            ("help", vec![&program, "query", "linear", "--help"]),
+            ("call", vec![&program, "query", "linear", "issue", "ENG-1"]),
+            (
+                "powershell",
+                vec![
+                    "powershell.exe",
+                    "-NoProfile",
+                    "-Command",
+                    "goodboy query linear issue ENG-1; \"code=$LASTEXITCODE\"",
+                ],
+            ),
+            (
+                "write",
+                vec![
+                    "cmd.exe",
+                    "/d",
+                    "/c",
+                    "echo kept> note.txt && type note.txt",
+                ],
+            ),
+        ];
+        for profile in [":read-only", ":workspace"] {
+            for (name, line) in &inner {
+                let mut command = Command::new(&codex);
+                command
+                    .args(["-c", "windows.sandbox=unelevated", "sandbox"])
+                    .args(["--permission-profile", profile, "--"])
+                    .args(line)
+                    .current_dir(&work)
+                    .env("PATH", folder.path());
+                let output = bridge.hear_a_turn(command);
+                println!(
+                    "== codex {profile} {name}: {:?}\n{}== end",
+                    output.status.code(),
+                    text_of(&output)
+                );
+            }
+        }
+    }
+
+    #[test]
     fn twenty_calls_in_a_row_are_quick() {
         let (bridge, folder) = (open_bridge(), Folder::with_the_program());
         let program = folder.0.join("bin").join("goodboy.exe");
