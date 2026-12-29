@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
+use crate::util::native_path;
+
 #[derive(Debug, Error)]
 pub enum SessionDirError {
     #[error("home directory is unavailable")]
@@ -64,7 +66,7 @@ fn expand_home(path: &str) -> Result<PathBuf, SessionDirError> {
     if trimmed == "~" {
         return dirs::home_dir().ok_or(SessionDirError::HomeUnavailable);
     }
-    if let Some(rest) = trimmed.strip_prefix("~/") {
+    if let Some(rest) = native_path::below_home(trimmed) {
         return Ok(dirs::home_dir()
             .ok_or(SessionDirError::HomeUnavailable)?
             .join(rest));

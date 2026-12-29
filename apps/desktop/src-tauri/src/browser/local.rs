@@ -8,14 +8,13 @@ use tauri::{Manager, Runtime, Url};
 use super::guard::LABEL_PREFIX;
 use super::reason::{INVALID_ADDRESS, LOCAL_FOLDER, LOCAL_MISSING, LOCAL_TYPE};
 use super::registry::BrowserRegistry;
-use crate::util::native_path::canonical;
+use crate::util::native_path::{below_home, canonical};
 use crate::util::scoped_path;
 
 pub(crate) const LOCAL_SCHEME: &str = "gblocal";
 
 const LOCAL_HOST: &str = "localhost";
 const FILE_SCHEME: &str = "file";
-const HOME_PREFIX: &str = "~/";
 const MAX_FILE_BYTES: u64 = 64 * 1024 * 1024;
 const DISK_ROOTS: &[&str] = &["/Volumes", "/media", "/mnt"];
 
@@ -111,7 +110,7 @@ fn typed_path(typed: &str, home: Option<&Path>) -> Option<PathBuf> {
             .to_file_path()
             .ok();
     }
-    if let Some(rest) = trimmed.strip_prefix(HOME_PREFIX) {
+    if let Some(rest) = below_home(trimmed) {
         return home.map(|home| home.join(rest));
     }
     let path = PathBuf::from(trimmed);
@@ -450,6 +449,19 @@ mod tests {
 
     fn status(grant: &LocalGrant, path: &Path) -> StatusCode {
         serve(Some(grant), path).status()
+    }
+
+    #[test]
+    fn a_home_path_is_read_with_either_separator() {
+        let home = Path::new("home");
+        for typed in ["~/plan.html", "~\\plan.html"] {
+            assert_eq!(
+                typed_path(typed, Some(home)),
+                Some(home.join("plan.html")),
+                "{typed}"
+            );
+        }
+        assert_eq!(typed_path("~plan.html", Some(home)), None);
     }
 
     #[test]

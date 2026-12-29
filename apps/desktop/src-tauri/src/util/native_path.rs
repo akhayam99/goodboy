@@ -362,6 +362,10 @@ pub(crate) fn folder_name_of(name: &str) -> String {
     }
 }
 
+pub(crate) fn below_home(text: &str) -> Option<&str> {
+    text.strip_prefix("~/").or_else(|| text.strip_prefix("~\\"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
