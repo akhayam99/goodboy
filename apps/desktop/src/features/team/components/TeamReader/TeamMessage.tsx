@@ -33,12 +33,32 @@ export const TeamMessage = memo(
       () => slackMrkdwnToMarkdown({ text: message.text, userNames, channelNames, emoji }),
       [message.text, userNames, channelNames, emoji],
     );
+    const hasReactions = message.reactions.length > 0;
+    const reactions = (
+      <ThreadReactions
+        messageTs={message.ts}
+        reactions={message.reactions}
+        held={held}
+        selfUserId={selfUserId}
+        userNames={userNames}
+        emoji={emoji}
+        onPress={({ messageTs, name, isOn }) => {
+          void pressTeamReaction({ workspaceId, ...thread, messageTs, name, isOn }).then(
+            (isDone) => {
+              if (isDone) {
+                onReacted();
+              }
+            },
+          );
+        }}
+      />
+    );
     return (
       <div
         role="article"
         aria-label={`Message from ${face.name}`}
         data-team-message={message.ts}
-        className="group/message relative grid min-w-0 grid-cols-[32px_minmax(0,1fr)] gap-x-tight"
+        className="grid min-w-0 grid-cols-[32px_minmax(0,1fr)_28px] items-start gap-x-tight"
       >
         {isJoined ? <span aria-hidden /> : <TeamAvatar face={face} size="xl" />}
         <div className="flex min-w-0 flex-col gap-1">
@@ -63,24 +83,9 @@ export const TeamMessage = memo(
               <span className="min-w-0 truncate">{name}</span>
             </span>
           ))}
-          <ThreadReactions
-            messageTs={message.ts}
-            reactions={message.reactions}
-            held={held}
-            selfUserId={selfUserId}
-            userNames={userNames}
-            emoji={emoji}
-            onPress={({ messageTs, name, isOn }) => {
-              void pressTeamReaction({ workspaceId, ...thread, messageTs, name, isOn }).then(
-                (isDone) => {
-                  if (isDone) {
-                    onReacted();
-                  }
-                },
-              );
-            }}
-          />
+          {hasReactions ? reactions : null}
         </div>
+        {hasReactions ? null : reactions}
       </div>
     );
   },

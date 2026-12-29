@@ -108,15 +108,6 @@ describe('the reactions of a message', () => {
     screen.getByText('No emoji with this name');
   });
 
-  it('takes a row of its own only when there is a reaction to show', () => {
-    draw({ reactions: [] });
-    expect(document.querySelector('[data-thread-reactions]')?.classList).toContain('absolute');
-    cleanup();
-
-    draw({ reactions: [{ name: 'eyes', count: 1, users: ['U1'] }] });
-    expect(document.querySelector('[data-thread-reactions]')?.classList).not.toContain('absolute');
-  });
-
   it('takes no press while a write runs', () => {
     draw({ reactions: [{ name: 'eyes', count: 1, users: ['U1'] }], isDisabled: true });
 

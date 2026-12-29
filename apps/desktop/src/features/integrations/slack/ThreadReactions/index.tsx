@@ -1,4 +1,3 @@
-import { cn } from '@goodboy/ui';
 import type { SlackReaction } from '../client';
 import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { AddReactionButton } from './AddReactionButton';
@@ -33,13 +32,7 @@ export const ThreadReactions = ({
   isDisabled = false,
   onPress,
 }: Props) => (
-  <div
-    data-thread-reactions=""
-    className={cn(
-      'flex min-w-0 flex-wrap items-center gap-1',
-      reactions.length === 0 && 'absolute right-0 top-0',
-    )}
-  >
+  <div data-thread-reactions="" className="flex min-w-0 flex-wrap items-center gap-1">
     {reactions.map((reaction) => (
       <ReactionPill
         key={reaction.name}

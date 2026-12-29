@@ -420,6 +420,28 @@ describe('a thread', () => {
     );
   });
 
+  it('gives a message no row of its own for a reaction nobody left', async () => {
+    const liked = said({
+      at: 110,
+      by: OMAR,
+      thread: 100,
+      text: 'looking now',
+      reactions: [{ name: 'eyes', count: 1, users: [ADA] }],
+    });
+    draw({
+      channels: [
+        readChannel({ messages: [mention], threads: [threadOf({ messages: [mention, liked] })] }),
+      ],
+    });
+    await openRow(/^Open Ada in #payments-api.*refund/);
+    const thread = within(await reader());
+    const isBesideText = (article: HTMLElement) =>
+      article.querySelector('[data-thread-reactions]')?.parentElement === article;
+
+    expect(thread.getAllByRole('article').map(isBesideText)).toEqual([true, false]);
+    expect(thread.getAllByRole('button', { name: 'Add a reaction' })).toHaveLength(2);
+  });
+
   it('opens in Slack with O', async () => {
     draw({ channels: [threads()] });
     await openRow(/^Open Ada in #payments-api.*refund/);
