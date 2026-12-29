@@ -29,6 +29,23 @@ describe('redactReport pathological input', () => {
     expect(elapsedMs({ text: 'a@'.repeat(PATHOLOGICAL_LENGTH) })).toBeLessThan(REDACT_BUDGET_MS);
   });
 
+  it.each([
+    ['homes', '/Users/'],
+    ['homes with spaces', 'C:\\Users\\Rowan Vale '],
+    ['open quotes', "'D:\\"],
+    ['words after a folder', 'D:\\a b c d e '],
+    ['disks and spaces', 'D:\\ '],
+    ['backslashes', '\\'],
+    ['system folders', 'C:\\Windows\\'],
+    ['file addresses', 'file:///C:/a b/'],
+    ['brackets', '/tmp/)'],
+  ])('redacts a run of %s under budget', (_label, part) => {
+    expect(elapsedMs({ text: part.repeat(PATHOLOGICAL_LENGTH) })).toBeLessThan(REDACT_BUDGET_MS);
+    expect(elapsedMs({ text: `D:\\${part.repeat(PATHOLOGICAL_LENGTH)}` })).toBeLessThan(
+      REDACT_BUDGET_MS,
+    );
+  });
+
   it('still redacts ordinary addresses', () => {
     const redacted = redactReport({ text: 'mail rowan@mail.harborline.example.com now' });
     expect(redacted).not.toContain('rowan@');
