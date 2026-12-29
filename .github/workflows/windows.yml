@@ -1,156 +1,100 @@
 name: windows
 
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - 'ak/windows'
-      - 'ak/windows-*'
+    branches: ['ak/windows-agents']
 
 permissions:
   contents: read
 
-concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  CARGO_INCREMENTAL: 0
-  CARGO_PROFILE_DEV_DEBUG: 0
-
-defaults:
-  run:
-    shell: bash
-
 jobs:
-  lint:
-    name: windows clippy
+  agents:
+    name: agent ${{ matrix.name }}
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: claude
+            file: claude
+            install: irm https://claude.ai/install.ps1 | iex
+          - name: codex
+            file: codex
+            install: $env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex
+          - name: cursor
+            file: cursor-agent
+            install: irm 'https://cursor.com/install?win32=true' | iex
+          - name: gemini
+            file: agy
+            install: irm https://antigravity.google/cli/install.ps1 | iex
+          - name: copilot
+            file: copilot
+            install: winget install GitHub.Copilot
+          - name: opencode
+            file: opencode
+            install: npm install -g opencode-ai@1.19.6
+          - name: grok
+            file: grok
+            install: irm https://x.ai/cli/unified/install.ps1 | iex
+          - name: droid
+            file: droid
+            install: irm https://app.factory.ai/cli/windows | iex
+          - name: kimi
+            file: kimi
+            install: irm https://code.kimi.ai/kimi-code/install.ps1 | iex
+          - name: junie
+            file: junie
+            install: irm https://junie.jetbrains.com/install.ps1 | iex
+          - name: qwen
+            file: qwen
+            install: npm install -g @qwen-code/qwen-code
+          - name: kiro
+            file: kiro-cli
+            install: irm https://cli.kiro.dev/install.ps1 | iex
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
-        with:
-          toolchain: 1.98.1
-          components: clippy
-
-      - name: stub frontend dist
+      - name: install as goodboy does
+        shell: pwsh
+        timeout-minutes: 8
+        env:
+          INSTALL: ${{ matrix.install }}
+          FILE: ${{ matrix.file }}
         run: |
-          mkdir -p apps/desktop/dist
-          echo '<!doctype html>' > apps/desktop/dist/index.html
-
-      - name: clippy
-        working-directory: apps/desktop/src-tauri
-        run: cargo clippy --locked --all-targets -- -D warnings
-
-  test:
-    name: windows tests
-    runs-on: windows-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: stub frontend dist
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: the shape of a launcher
+        if: matrix.name == 'cursor'
+        shell: pwsh
         run: |
-          mkdir -p apps/desktop/dist
-          echo '<!doctype html>' > apps/desktop/dist/index.html
-
-      - name: test build
-        working-directory: apps/desktop/src-tauri
-        run: cargo test --locked --no-run
-
-      - name: every rust test
-        working-directory: apps/desktop/src-tauri
-        run: cargo test --locked --no-fail-fast
-
-  page:
-    name: windows page tests
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - name: install
-        run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: core rules, roles and slugs
-        run: pnpm --filter @goodboy/core exec vitest run --project unit src/permissions src/auto src/slug
-
-      - name: page paths, platform and permissions
-        if: ${{ !cancelled() }}
-        run: >-
-          pnpm --filter @goodboy/desktop exec vitest run --project unit
-          src/shared/platform src/shared/utils src/shared/lib
-          src/features/permissions src/features/explore src/features/terminal
-          src/store/slices/permissions src/store/slices/project-mounts src/store/slices/turn
-
-  installer:
-    name: windows installer
-    runs-on: windows-latest
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
-      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
-        with:
-          toolchain: 1.98.1
-
-      - name: install
-        run: pnpm install --frozen-lockfile --ignore-scripts
-
-      - name: build workspace deps
-        run: pnpm turbo run build --filter=@goodboy/desktop^...
-
-      - name: build the installer
-        run: pnpm --filter @goodboy/desktop exec tauri build --bundles nsis --no-sign -- --locked
-
-      - name: sizes
-        run: ls -la apps/desktop/src-tauri/target/release/*.exe apps/desktop/src-tauri/target/release/bundle/nsis
-
-      - name: upload the installer
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: goodboy-windows-installer
-          if-no-files-found: error
-          retention-days: 3
-          path: apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
-
-      - name: install it, start it, remove it
-        run: >-
-          node scripts/windows-app.mjs
-          --installer apps/desktop/src-tauri/target/release/bundle/nsis
-          --pictures windows-pictures
-
-      - name: upload the pictures
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: goodboy-windows-pictures
-          if-no-files-found: ignore
-          retention-days: 3
-          path: windows-pictures/*.png
+          $root = "$env:LOCALAPPDATA\cursor-agent"
+          Get-ChildItem $root -Recurse -Depth 2 | ForEach-Object { Write-Host "FACT file=$($_.FullName.Substring($root.Length))" } | Select-Object -First 60
+          Get-ChildItem $root -File | Where-Object { $_.Extension -in '.cmd', '.ps1' } | ForEach-Object {
+            $name = $_.Name
+            Select-String -LiteralPath $_.FullName -Pattern 'node\.exe|index\.js|versions|env:|^\s*set ' |
+              Select-Object -First 25 | ForEach-Object { Write-Host "FACT $name $($_.LineNumber): $($_.Line.Trim())" }
+          }
