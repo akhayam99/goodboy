@@ -444,6 +444,25 @@ fn fallback_keeps_a_target_that_changes_before_revalidation() {
 }
 
 #[test]
+fn work_that_comes_back_while_git_forgets_the_folder_is_never_deleted() {
+    let root = init_repo("remove-came-back");
+    let target = add_worktree(&root, "came-back");
+    let link = std::fs::read_to_string(target.join(".git")).unwrap();
+
+    let result = super::remove_through_trash(&root, &target, &[], &mut |cwd, args| {
+        if args.starts_with(&["worktree", "remove"]) {
+            std::fs::create_dir_all(&target).unwrap();
+            std::fs::write(target.join(".git"), &link).unwrap();
+            std::fs::write(target.join("precious.txt"), "keep").unwrap();
+        }
+        git(cwd, args)
+    });
+
+    assert!(result.is_err(), "{result:?}");
+    assert!(target.join("precious.txt").exists());
+}
+
+#[test]
 fn safe_removal_never_passes_force_to_git() {
     let root = init_repo("remove-no-force");
     let target = add_worktree(&root, "no-force");
