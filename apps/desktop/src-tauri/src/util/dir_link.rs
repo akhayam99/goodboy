@@ -111,6 +111,40 @@ mod tests {
     }
 
     #[test]
+    fn a_junction_leads_to_a_folder_whose_name_windows_would_change() {
+        let root = scratch("odd-names");
+        let whole = std::fs::canonicalize(&root.0).unwrap();
+        for name in ["aux", "ends in a dot."] {
+            let target = whole.join(name);
+            std::fs::create_dir_all(&target).unwrap();
+            std::fs::write(target.join("a.txt"), name).unwrap();
+            let link = root.0.join(format!("link {}", name.len()));
+
+            junction(&target, &link).expect("junction");
+
+            assert_eq!(std::fs::read_to_string(link.join("a.txt")).unwrap(), name);
+            std::fs::remove_dir(&link).unwrap();
+            std::fs::remove_dir_all(&target).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_junction_to_another_computer_is_an_error_and_not_a_dead_link() {
+        let root = scratch("share");
+        let target = root.0.join("store");
+        std::fs::create_dir_all(&target).unwrap();
+        let there = target.to_str().unwrap().replacen(':', "$", 1);
+        let share = PathBuf::from(format!(r"\\localhost\{there}"));
+        assert!(share.is_dir(), "the runner shares its own disk");
+        let link = root.0.join("link");
+
+        let error = junction(&share, &link).unwrap_err();
+
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert!(std::fs::symlink_metadata(&link).is_err());
+    }
+
+    #[test]
     fn a_junction_to_a_missing_folder_leaves_nothing_behind() {
         let root = scratch("missing");
         let link = root.0.join("link");
