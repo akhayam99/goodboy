@@ -239,6 +239,7 @@ fn switch_to_existing(
         }
     }
     if switch_to_remote_branch(repo_path, wt, trimmed)? {
+        outside_code::unmark_folder(wt)?;
         return Ok(ChangedBranch { adopted: true });
     }
     if outside_code::is_branch_outside(repo_path, trimmed) {

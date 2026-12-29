@@ -79,7 +79,10 @@ fn worktree_scratch_add_blocking(
         p,
         &["worktree", "add", "--detach", "--quiet", &dir_path, &commit],
     )?;
-    outside_code::carry_mark(p, &dir)?;
+    if let Err(err) = outside_code::carry_mark(p, &dir) {
+        discard_scratch(p, &dir_path);
+        return Err(err.into());
+    }
     Ok(dir_path)
 }
 

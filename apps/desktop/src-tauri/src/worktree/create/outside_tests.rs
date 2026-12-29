@@ -2,8 +2,8 @@ use super::worktree_create_blocking;
 use crate::repo_trust::{
     add_entry_for_test, inspect, loads_config, untrusted_git_config, GitUse, TrustEntry, TrustState,
 };
-use crate::worktree::git::git;
 use crate::worktree::branches::worktree_change_branch_blocking;
+use crate::worktree::git::git;
 use crate::worktree::types::{ChangeBranchArgs, CreateArgs, CreatedWorktree};
 use std::path::{Path, PathBuf};
 
@@ -152,6 +152,20 @@ fn a_branch_of_the_person_is_not_outside_code_in_a_review_folder() {
     assert_eq!(state_in(&created.worktree_path), TrustState::Trusted);
     change_branch(&root, &created.worktree_path, "ak/on-top", false);
     assert_eq!(state_in(&created.worktree_path), TrustState::Fork);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_branch_that_was_only_on_the_remote_takes_the_mark_off_a_review_folder() {
+    let root = repo("outside-remote-switch");
+    git_ok(&root, &["push", "origin", "main:refs/heads/ak/theirs"]);
+    push_request(&root, "pull/7/head");
+    let created = open_request(&root, "outside-work", "pull/7/head");
+
+    change_branch(&root, &created.worktree_path, "ak/theirs", false);
+    assert_eq!(state_in(&created.worktree_path), TrustState::Trusted);
+    change_branch(&root, &created.worktree_path, "ak/after", true);
+    assert_eq!(state_in(&created.worktree_path), TrustState::Trusted);
     std::fs::remove_dir_all(root).unwrap();
 }
 
