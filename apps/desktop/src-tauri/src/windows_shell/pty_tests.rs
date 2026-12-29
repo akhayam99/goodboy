@@ -118,3 +118,64 @@ fn the_agent_env_points_claude_at_git_bash() {
 
     assert_eq!(named, git_bash());
 }
+
+fn probe_shells() -> Vec<(&'static str, PathBuf)> {
+    vec![
+        (
+            "five",
+            crate::path_env::system32()
+                .join("WindowsPowerShell")
+                .join("v1.0")
+                .join("powershell.exe"),
+        ),
+        ("seven", powershell()),
+    ]
+}
+
+fn probe_run(shell: &str, program: &Path, name: &str, sent: &[&str]) {
+    let mut command = portable_pty::CommandBuilder::new(program);
+    command.args(terminal_args(true));
+    let tab = Tab::with(Road::Shell, command);
+    std::thread::sleep(std::time::Duration::from_secs(6));
+    let mut before = tab.text().len();
+    for (step, keys) in sent.iter().enumerate() {
+        tab.attached
+            .input
+            .send(keys.as_bytes().to_vec())
+            .expect("type");
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        let text = tab.text();
+        let new: String = text.get(before..).unwrap_or(&text).to_string();
+        before = text.len();
+        println!("FACT {shell} {name} step={step} {new:?}");
+    }
+    let marks: Vec<String> = marks_of(&tab)
+        .iter()
+        .map(|mark| format!("{}:{:?}", mark.code, mark.command))
+        .collect();
+    println!("FACT {shell} {name} marks={marks:?}");
+}
+
+#[test]
+fn probe_keys() {
+    let shift_enter = "\u{1b}[13;28;13;1;16;1_\u{1b}[13;28;13;0;16;1_";
+    let two = |between: &str| {
+        format!("Write-Output one-$(1+1){between}Write-Output two-$(1+1)")
+    };
+    let pasted = format!("\u{1b}[200~{}\u{1b}[201~", two("\n"));
+    let fed = two("\n");
+    let shifted = two(shift_enter);
+    for (shell, program) in probe_shells() {
+        let run = |name: &str, sent: &[&str]| probe_run(shell, &program, name, sent);
+        run("cancel", &["leftover words", "\u{3}cd 'C:\\Windows'\r"]);
+        run("home-end", &["leftover words", "\u{1b}[1;5F\u{1b}[1;5Hcd 'C:\\Windows'\r"]);
+        run("unix-kill", &["leftover words", "\u{5}\u{15}cd 'C:\\Windows'\r"]);
+        run("paste", &[&pasted, "\r"]);
+        run("feed", &[&fed, "\r"]);
+        run("shift-enter", &[&shifted, "\r"]);
+        run("then", &["cd 'C:\\Windows'; if ($?) { cmd /c exit 3 }\r"]);
+        run("then-not", &["cd 'C:\\nope'; if ($?) { Write-Output ran-$(1+1) }\r"]);
+        run("and", &["cd 'C:\\Windows' && Write-Output ran-$(1+1)\r"]);
+        run("quotes", &["Write-Output 'Acme''s \u{e8} & 50% $x'\r", "Write-Output 'Acme\u{2019}\u{2019}s'\r"]);
+    }
+}
