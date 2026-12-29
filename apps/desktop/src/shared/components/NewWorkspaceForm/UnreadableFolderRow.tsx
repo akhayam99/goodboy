@@ -18,6 +18,9 @@ const STATUS_LABEL = {
   permission_denied: "Can't read",
   not_found: 'Not found',
   not_a_directory: 'Not a folder',
+  wsl_folder: 'WSL folder',
+  network_folder: 'Network folder',
+  other_account: 'Not trusted',
   git_failed: "Can't read",
 } as const satisfies Record<FolderProblem, string>;
 
@@ -28,8 +31,8 @@ type PlaceParams = {
 };
 
 const protectedPlace = ({ shown }: PlaceParams): string => {
-  const top = shown.startsWith('~/') ? shown.slice(2).split('/')[0] : undefined;
-  return top !== undefined && PROTECTED_FOLDERS.includes(top)
+  const [home, top] = shown.split(/[\\/]/);
+  return home === '~' && top !== undefined && PROTECTED_FOLDERS.includes(top)
     ? `your ${top} folder`
     : 'this folder';
 };
@@ -37,6 +40,7 @@ const protectedPlace = ({ shown }: PlaceParams): string => {
 export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailing }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const shown = tildePath({ path: folder.path, home });
+  const isMac = currentPlatform() === 'darwin';
   const retry = (
     <Button
       variant="ghost"
@@ -64,10 +68,10 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
           <FolderNotice
             tone="danger"
             title={`Allow access to ${shown}.`}
-            body={`Access to ${protectedPlace({ shown })} was turned down in macOS.`}
+            body={`Access to ${protectedPlace({ shown })} was turned down${isMac ? ' in macOS' : ''}.`}
             actions={
               <>
-                {currentPlatform() !== 'darwin' ? null : (
+                {!isMac ? null : (
                   <Button
                     variant="secondary"
                     size="xs"
@@ -111,6 +115,22 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
             tone="danger"
             title={`${folder.name} is a file, not a folder.`}
             actions={another}
+          />
+        );
+      case 'wsl_folder':
+      case 'network_folder':
+        return <FolderNotice tone="danger" title={folder.detail} actions={another} />;
+      case 'other_account':
+        return (
+          <FolderNotice
+            tone="danger"
+            title={folder.detail}
+            actions={
+              <>
+                {retry}
+                {another}
+              </>
+            }
           />
         );
       case 'git_failed':

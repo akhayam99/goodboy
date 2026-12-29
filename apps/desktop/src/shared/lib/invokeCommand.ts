@@ -4,6 +4,7 @@ import type { HostFailure } from './hostFailure';
 import { hostFailureOf } from './hostFailureOf';
 import { raiseWorktreeFilesChanged } from './worktreeFiles/raiseWorktreeFilesChanged';
 import { worktreeWritePathsOf } from './worktreeFiles/worktreeWritePathsOf';
+import { folderRefusalLineOf } from './folderRefusalLineOf';
 
 const UNKNOWN_KIND = 'unknown';
 
@@ -42,9 +43,10 @@ export const toCommandError = (rejection: unknown): CommandError => {
   if (rejection instanceof CommandError) {
     return rejection;
   }
+  const kind = kindOf(rejection);
   return new CommandError({
-    kind: kindOf(rejection),
-    message: formatError(rejection),
+    kind,
+    message: folderRefusalLineOf({ code: kind }) ?? formatError(rejection),
     cause: rejection,
     failure: hostFailureOf({ rejection }),
   });

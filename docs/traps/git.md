@@ -134,7 +134,9 @@ A folder has one spelling inside Goodboy: `C:\work\ledger-core`.
 
 ### On Windows some folders are refused
 
-`native_path::refusal_of` finds a folder of WSL (`\\wsl$`, `\\wsl.localhost`) or of a network share, a mapped drive included, before anything is made or cloned there. The commands answer with a code (`wsl_folder`, `network_folder`) and the page words it. A repository another account owns answers `other_account`: git refuses it as dubious ownership, and we never add it to git's trusted folders.
+`native_path::refusal_of` finds a folder of WSL (`\\wsl$`, `\\wsl.localhost`) or of a network share, a mapped drive included, before anything is made or cloned there. The commands answer with a code (`wsl_folder`, `network_folder`) and `folderRefusalLineOf` words it, once for every command and for the folder check. A repository another account owns answers `other_account`: git refuses it as dubious ownership, and we never add it to git's trusted folders.
+
+A clone goes to `~\Code\<name>` on Windows and to `~/Developer/<name>` elsewhere, until the person picks another place (`defaultCloneDestination`).
 
 ### On Windows some names can't be a folder
 
