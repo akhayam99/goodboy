@@ -25,8 +25,7 @@ impl DiskModes {
         let is_kept = |key: &str| {
             told.lines()
                 .filter_map(|line| line.split_once(' '))
-                .filter(|(name, _)| *name == key)
-                .last()
+                .rfind(|(name, _)| *name == key)
                 .is_none_or(|(_, value)| value.trim() != "false")
         };
         Self {
