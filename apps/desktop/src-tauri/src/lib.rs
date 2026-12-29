@@ -195,6 +195,11 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
 
 const WINDOW_REVEAL_FALLBACK: std::time::Duration = std::time::Duration::from_secs(3);
 
+pub fn keep_libraries_to_the_system() {
+    #[cfg(windows)]
+    platform::library_search::keep_to_our_folder_and_the_system();
+}
+
 pub fn run_query_cli() -> Option<i32> {
     providers::once_allows::dispatch().or_else(query_bridge::run_cli)
 }
@@ -319,6 +324,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init());
+    #[cfg(windows)]
+    let builder = builder.plugin(platform::browser_keys::plugin());
 
     let builder = match database {
         Some(database) => builder.manage(database),

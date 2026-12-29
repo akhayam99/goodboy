@@ -69,9 +69,14 @@ makes the installer.
 `tauri.conf.json` on Windows only. A list there replaces the whole list of the
 other file, so the window is written out again: same size, but solid, with the
 title bar of the system and scroll bars that float. Every web view we open there
-asks for the same scroll bars, because two styles can't share one data folder. `useHttpsScheme` stays
+asks for the same scroll bars, because two styles can't share one data folder: a
+second workspace window takes them from `windowLookOf`. `useHttpsScheme` stays
 `false` for good: the other value changes the address of the page, and what a
-person saved in it is gone (`windows-window-config.test.ts`). It builds one NSIS
+person saved in it is gone (`windows-window-config.test.ts`). The title bar follows
+the theme of the app (`matchNativeAppearance`). In a release the keys of a browser,
+like F5 and Ctrl+P, stay with the page (`platform/browser_keys.rs`). Goodboy loads
+libraries only from its own folder and from the system, and that rule is the first
+thing `main` does (`platform/library_search.rs`). It builds one NSIS
 installer that installs per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 

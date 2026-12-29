@@ -98,7 +98,7 @@ pub(crate) fn adopt(
 }
 
 fn a_tick_ago() -> u64 {
-    let since_1601 = FROM_1601_TO_1970.as_nanos() + crate::util::time::now_nanos();
+    let since_1601 = FROM_1601_TO_1970.as_nanos() + crate::util::now_nanos();
     u64::try_from((since_1601 - CLOCK_TICK.as_nanos()) / 100).unwrap_or(u64::MAX)
 }
 

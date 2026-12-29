@@ -27,6 +27,17 @@ const WINDOWS = `Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForE
   [pscustomobject]@{ id = $_.Id; name = $_.ProcessName; title = $_.MainWindowTitle }
 }`;
 const CLOSE = '(Get-Process -Id $env:APP_ID).CloseMainWindow()';
+const PRESS_F5 = `& {
+  $shell = New-Object -ComObject WScript.Shell
+  $isInFront = $shell.AppActivate([int]$env:APP_ID)
+  Start-Sleep -Milliseconds 500
+  $shell.SendKeys('{F5}')
+  $isInFront
+}`;
+const NOTE_KEYS = `window.goodboyKeys = [];
+  addEventListener('keydown', ({ key }) => window.goodboyKeys.push(key), true)`;
+const HAS_F5 = `window.goodboyKeys?.includes('F5') === true`;
+const RELOAD_MS = 3_000;
 
 const argumentOf = ({ name }) => {
   const index = process.argv.indexOf(name);
@@ -69,6 +80,21 @@ const checkWindows = ({ app, before }) => {
   check({
     isTrue: others.length === 0,
     problem: `other windows: ${listed({ processes: others })}`,
+  });
+};
+
+const checkBrowserKeys = async ({ app }) => {
+  await app.page.read({ expression: NOTE_KEYS });
+  factsOf({ script: PRESS_F5, env: { APP_ID: String(app.id) } });
+  await waitFor({
+    step: 'give F5 to the page',
+    find: () => app.page.read({ expression: HAS_F5 }),
+    timeoutMs: DRAWN_MS,
+  });
+  await new Promise((done) => setTimeout(done, RELOAD_MS));
+  check({
+    isTrue: await app.page.read({ expression: HAS_F5 }),
+    problem: 'F5 loaded the page again',
   });
 };
 
@@ -115,6 +141,8 @@ const walk = async ({ setup, stage }) => {
   await open({ installed, stage, name: '01-first-start' });
   checkWindows({ app: stage.app, before });
   say({ done: 'the first start draws the setup, in one window' });
+  await checkBrowserKeys({ app: stage.app });
+  say({ done: 'F5 goes to the page and loads nothing again' });
   await closeByWindow({ app: stage.app });
   say({ done: 'closing the window ends every process' });
   await open({ installed, stage, name: '02-second-start' });
