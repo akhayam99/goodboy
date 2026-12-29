@@ -26,7 +26,7 @@ jobs:
   lint:
     name: windows clippy
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,7 +49,7 @@ jobs:
   test:
     name: windows tests
     runs-on: windows-latest
-    timeout-minutes: 75
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,26 +65,12 @@ jobs:
           echo '<!doctype html>' > apps/desktop/dist/index.html
 
       - name: test build
-        id: build
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --no-run
 
-      - name: windows tests
+      - name: every rust test
         working-directory: apps/desktop/src-tauri
-        run: >-
-          cargo test --locked --lib --no-fail-fast --
-          'path_env::'
-          'proc::contract_tests::' 'proc::conpty::' 'proc::pty::' 'proc::windows_pipe::'
-          'bootstrap::lock::'
-          windows_git_tests native_path dir_link worktree::root
-          'windows_shell::' 'secrets::' 'provider_commands::' 'query_bridge::'
-
-      - name: every rust test, to list what is left
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        continue-on-error: true
-        timeout-minutes: 20
-        working-directory: apps/desktop/src-tauri
-        run: cargo test --locked --lib --no-fail-fast
+        run: cargo test --locked --no-fail-fast
 
   page:
     name: windows page tests
