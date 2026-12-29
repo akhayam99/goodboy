@@ -54,6 +54,7 @@ const reconcileTurnCost = async ({ ctx, ended }: ReconcileParams): Promise<void>
         ownerKind: 'auto_turn',
         ownerId: ended.deliveryId,
         costUsd: ended.costUsd,
+        ...(ended.atLeastUsd !== undefined && { atLeastUsd: ended.atLeastUsd }),
         nowMs: ctx.now(),
         abortCode: 'turn_reservation',
       }),

@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { isSlackDraftWaiting } from '../../../../features/integrations/slack/isSlackDraftWaiting';
 import type { AppState } from '../../../types';
 import { waitingLendsOf } from '../../browser-lend/waitingLendsOf';
 
@@ -17,8 +18,8 @@ type Params = {
 };
 
 export const outsideWaitsOf = ({ state, sessionId }: Params): OutsideWaits => {
-  const drafts = (state.sessionSlackDrafts?.[sessionId] ?? []).filter(
-    (draft) => draft.status === 'pending',
+  const drafts = (state.sessionSlackDrafts?.[sessionId] ?? []).filter((draft) =>
+    isSlackDraftWaiting({ draft }),
   );
   const times = drafts
     .map((draft) => Date.parse(draft.createdAt))

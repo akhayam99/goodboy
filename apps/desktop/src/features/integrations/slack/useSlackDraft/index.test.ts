@@ -1,81 +1,67 @@
 // @vitest-environment happy-dom
 
-import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IntegrationDraft, IntegrationDraftId, SessionId, WorkspaceId } from '@goodboy/types';
+import { renderHook, waitFor } from '@testing-library/react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import {
+  SLACK_CHANNEL,
+  SLACK_ROOT_TS,
+} from '../../../../store/slices/slack-drafts/testing/fakeSlack';
+import {
+  DRAFT_ID,
+  DRAFT_WORKSPACE,
+  seedSlackDraft,
+} from '../../../../store/slices/slack-drafts/testing/seedSlackDraft';
 
-const { decideSlackDraft, loadPendingSlackDrafts } = vi.hoisted(() => ({
-  decideSlackDraft: vi.fn(),
-  loadPendingSlackDrafts: vi.fn(),
-}));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
 
-vi.mock('../drafts', () => ({ decideSlackDraft, loadPendingSlackDrafts }));
+let useAppStore: StoryStore;
+let useSlackDraft: typeof import('./index').useSlackDraft;
 
-const { useSlackDraft } = await import('./index');
+beforeAll(async () => {
+  useAppStore = await importStore();
+  ({ useSlackDraft } = await import('./index'));
+}, STORE_IMPORT_TIMEOUT_MS);
 
-const WORKSPACE_ID = 'ws-1' as WorkspaceId;
-const PARAMS = { workspaceId: WORKSPACE_ID, channelId: 'C1', threadTs: '111.1' };
-
-const draft: IntegrationDraft = {
-  id: 'd1' as IntegrationDraftId,
-  workspaceId: WORKSPACE_ID,
-  sessionId: 's1' as SessionId,
-  provider: 'slack',
-  verb: 'reply',
-  target: { channelId: 'C1', threadTs: '111.1' },
-  body: 'Looking into it now.',
-  status: 'pending',
-  createdAt: '2026-09-26T00:00:00.000Z',
-  updatedAt: '2026-09-26T00:00:00.000Z',
-  decidedAt: null,
-};
-
-beforeEach(() => {
-  decideSlackDraft.mockReset();
-  loadPendingSlackDrafts.mockReset();
+beforeEach(async () => {
+  await resetStoryStore();
 });
 
+const HERE = { workspaceId: DRAFT_WORKSPACE, channelId: SLACK_CHANNEL, threadTs: SLACK_ROOT_TS };
+
 describe('useSlackDraft', () => {
-  it('loads the first pending draft for the thread', async () => {
-    loadPendingSlackDrafts.mockResolvedValueOnce([draft]);
+  it('finds the draft of this thread, and drops it at once on another thread', async () => {
+    await seedSlackDraft({ useAppStore });
+    const { result, rerender } = renderHook((props) => useSlackDraft(props), {
+      initialProps: HERE,
+    });
+    await waitFor(() => expect(result.current?.id).toBe(DRAFT_ID));
 
-    const { result } = renderHook(() => useSlackDraft(PARAMS));
+    rerender({ ...HERE, threadTs: '1700000099.000100' });
 
-    await waitFor(() => expect(result.current.draft).toEqual(draft));
-    expect(loadPendingSlackDrafts).toHaveBeenCalledWith(PARAMS);
+    expect(result.current).toBeNull();
   });
 
-  it('marks the draft sent and clears it', async () => {
-    loadPendingSlackDrafts.mockResolvedValueOnce([draft]);
-    decideSlackDraft.mockResolvedValueOnce(true);
+  it('reads again when a draft was answered somewhere else', async () => {
+    const seeded = await seedSlackDraft({ useAppStore });
+    const { result } = renderHook(() => useSlackDraft(HERE));
+    await waitFor(() => expect(result.current?.id).toBe(DRAFT_ID));
 
-    const { result } = renderHook(() => useSlackDraft(PARAMS));
-    await waitFor(() => expect(result.current.draft).toEqual(draft));
+    await useAppStore.getState().discardSessionSlackDraft({ draft: seeded.current() });
 
-    await act(async () => {
-      await result.current.markSent('edited text');
-    });
-
-    expect(decideSlackDraft).toHaveBeenCalledWith({
-      id: 'd1',
-      status: 'sent',
-      body: 'edited text',
-    });
-    expect(result.current.draft).toBeNull();
-  });
-
-  it('discards the draft and clears it', async () => {
-    loadPendingSlackDrafts.mockResolvedValueOnce([draft]);
-    decideSlackDraft.mockResolvedValueOnce(true);
-
-    const { result } = renderHook(() => useSlackDraft(PARAMS));
-    await waitFor(() => expect(result.current.draft).toEqual(draft));
-
-    act(() => {
-      result.current.discard();
-    });
-
-    await waitFor(() => expect(result.current.draft).toBeNull());
-    expect(decideSlackDraft).toHaveBeenCalledWith({ id: 'd1', status: 'discarded' });
+    await waitFor(() => expect(result.current).toBeNull());
   });
 });

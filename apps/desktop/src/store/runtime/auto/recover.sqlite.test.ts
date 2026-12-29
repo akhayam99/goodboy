@@ -4,11 +4,13 @@ import {
   getAutoTree,
   listAutoAttemptsOfTree,
   listAutoDelegations,
+  readAutoTreeSpend,
 } from '@goodboy/db';
 import { brandId, type AutoOutboxId } from '@goodboy/types';
 import { deliverNext } from './deliver';
 import { addUserRow } from './testing/deliveryWorld';
 import { GITLAB_MOUNT, LEDGER_MOUNT, NOTIFY_MOUNT } from './testing/fakePorts';
+import { spendOfRun } from './testing/spendOfRun';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -124,7 +126,59 @@ describe('recovering a delivery that was claimed', () => {
   });
 });
 
+describe('what a turn of the Lead cost when the window closed in the middle', () => {
+  it('counts the run it moved to, which the tree never heard of', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
+    const { db } = world.state.world;
+    const firstId = world.state.ports.autoTurns[0]?.runId ?? '';
+    await spendOfRun({ db, runId: firstId, usd: 0.4 });
+    await spendOfRun({ db, runId: 'run-moved', usd: 1 });
+    await db.execute(
+      `UPDATE agents SET provider_run_id = 'run-moved'
+       WHERE id = (SELECT root_agent_id FROM auto_trees WHERE id = ?)`,
+      [world.treeId],
+    );
+
+    const restarted = restartedWorld({ world });
+    restarted.state.ports.runOutcomes.set(firstId, {
+      assistantText: '',
+      exit: 'error',
+      costUsd: 0.4,
+    });
+    await restarted.runtime.recover(world.treeId);
+    await restarted.runtime.settled();
+
+    const spend = await readAutoTreeSpend({ db, treeId: world.treeId });
+    expect(spend?.settledUsd).toBeCloseTo(1.4, 9);
+    expect(spend?.estimatedUsd).toBeCloseTo(1.4, 9);
+  });
+});
+
 describe('recovering the children of a tree', () => {
+  it('charges an interrupted child at what its run had spent', async () => {
+    const world = await runningChildren();
+    const spendNow = () => readAutoTreeSpend({ db: world.state.world.db, treeId: world.treeId });
+    const before = (await spendNow())?.settledUsd ?? 0;
+    const turn = world.state.ports.childTurns[0];
+    if (turn === undefined) {
+      throw new Error('a child turn was expected');
+    }
+    await spendOfRun({ db: world.state.world.db, runId: turn.runId, usd: 1.25 });
+    world.state.ports.liveRuns.delete(turn.runId);
+    world.state.ports.runOutcomes.set(turn.runId, {
+      assistantText: '',
+      exit: 'error',
+      costUsd: 1.25,
+    });
+
+    const restarted = restartedWorld({ world });
+    await restarted.runtime.recover(world.treeId);
+    await restarted.runtime.settled();
+
+    expect((await spendNow())?.settledUsd).toBeCloseTo(before + 1.25, 9);
+  });
+
   it('finishes a child that ended while the window was away and joins the batch', async () => {
     const world = await runningChildren();
     const turns = world.state.ports.childTurns;

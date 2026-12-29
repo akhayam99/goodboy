@@ -21,6 +21,7 @@ import { failAttempt } from './failAttempt';
 import { finishAttempt } from './finishAttempt';
 import { landAttemptRevision } from './reviseFailure/landAttemptRevision';
 import type { ChildTurnEnded, RunOutcome } from './ports';
+import { recoveredTurnCostOf } from './runLedger/recoveredTurnCostOf';
 import { pushSettledPublish } from './settledPush/pushSettledPublish';
 import { settleAutoTurn } from './settleAutoTurn';
 import type { SleepParams } from './startDeliveredTurn';
@@ -90,7 +91,12 @@ const watchAutoRun = async ({
       agentId: tree.rootAgentId,
       assistantText: watched.outcome?.assistantText ?? '',
       exit: watched.outcome?.exit ?? 'error',
-      costUsd: watched.outcome?.costUsd ?? null,
+      ...(await recoveredTurnCostOf({
+        db: ctx.db,
+        treeId: tree.id,
+        deliveryId,
+        runUsd: watched.outcome?.costUsd ?? null,
+      })),
     },
   });
 };
@@ -186,7 +192,12 @@ const recoverAutoTurn = async (params: ClaimedParams): Promise<void> => {
       agentId: tree.rootAgentId,
       assistantText: outcome?.assistantText ?? '',
       exit: outcome?.exit ?? 'error',
-      costUsd: outcome?.costUsd ?? null,
+      ...(await recoveredTurnCostOf({
+        db: ctx.db,
+        treeId: tree.id,
+        deliveryId,
+        runUsd: outcome?.costUsd ?? null,
+      })),
     },
   });
 };
@@ -213,6 +224,7 @@ const closeChild = async ({ ctx, tree, attempt, outcome }: ChildEndParams): Prom
       attempt,
       generation: tree.generation,
       reason: 'interrupted',
+      costUsd: outcome?.costUsd ?? null,
     });
     return;
   }

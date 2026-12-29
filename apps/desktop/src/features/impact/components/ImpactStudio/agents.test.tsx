@@ -298,6 +298,8 @@ describe('Impact, Agents tab', () => {
 
     await waitFor(() => expect(tileText('Models you picked')).toContain('Known for 1 of 3 turns'));
     expect(screen.getByText(COVERAGE_LINE).textContent).toContain('not known');
+    fireEvent.click(screen.getByRole('button', { name: 'Implementer models' }));
+    screen.getByText(/^Models you picked: 1 turns\./);
 
     await seedPick({ db, runId: 'run-codex', source: 'fallback' });
     fireEvent.click(screen.getByRole('tab', { name: '7 days' }));

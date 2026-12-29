@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { autoBudgetOf, autoBudgetLabel, autoBudgetPromptLine } from '@goodboy/core/auto';
 import { getAutoTree, listAutoReservations, setAutoTreeCapIfUnchanged } from '@goodboy/db';
-import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import {
   brandId,
   type AutoAttemptId,
@@ -14,10 +13,10 @@ import {
   childInput,
   makeAutoWorld,
   startNewTurn,
-  WORLD_NOW,
   WORLD_TREE,
   type AutoWorld,
 } from './testing/autoWorld';
+import { spendOfRun } from './testing/spendOfRun';
 
 type StartParams = {
   readonly world: AutoWorld;
@@ -71,22 +70,8 @@ type SpendLiveParams = {
   readonly usd: number;
 };
 
-const spendLive = async ({ world, key, usd }: SpendLiveParams): Promise<void> => {
-  const runId = `run-${key}`;
-  await world.db.execute(
-    `INSERT OR IGNORE INTO provider_runs
-      (id, session_id, provider, model, status_kind, status_payload, created_at)
-     VALUES (?, ?, 'anthropic', 'claude-sonnet-5-5', 'succeeded', '{}', ?)`,
-    [runId, AUTO_SEED_SESSION, WORLD_NOW],
-  );
-  await world.db.execute(
-    `INSERT INTO telemetry_records
-      (id, run_id, session_id, kind, provider, model, input_tokens, output_tokens,
-       estimated_cost_usd, recorded_at)
-     VALUES (?, ?, ?, 'turn', 'anthropic', 'claude-sonnet-5-5', 1, 1, ?, ?)`,
-    [`telemetry-${key}-${usd}`, runId, AUTO_SEED_SESSION, usd, WORLD_NOW],
-  );
-};
+const spendLive = ({ world, key, usd }: SpendLiveParams): Promise<void> =>
+  spendOfRun({ db: world.db, runId: `run-${key}`, usd });
 
 type NextTurnParams = {
   readonly world: AutoWorld;

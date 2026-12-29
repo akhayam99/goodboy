@@ -12,6 +12,40 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.70.1
+
+This release sends a Slack reply only once, wherever you answer it, and counts what a stopped agent spent toward your limit.
+
+### New
+
+#### Green first time in Impact
+<!-- gb area=providers screen=impact pr=3008 -->
+
+See for each model on how many jobs your checks were green when the agent first handed in the work. In **Agents**, open a role that changes files to read it, such as "8 of 12 jobs". A dash means there is no result for that model.
+
+### Improved
+
+#### Slack replies go out once
+<!-- gb area=inbox pr=3008 -->
+
+Press **Send** and the reply goes out once, even when you also press it in another window or on your phone. If Slack refuses, the draft stays, with the reason under it.
+
+If Slack doesn't answer, Goodboy looks for the message in the thread. When it can't find it, you choose **Open in Slack**, **Send again** or **Discard**. Goodboy 0.70.0 doesn't show a reply in that state, so answer it before you go back to that version.
+
+#### Turns that a limit can't count
+<!-- gb area=agents pr=3008 -->
+
+Some turns have no price, such as the ones on Copilot. When the Lead has a limit, its **Spend** says how many turns that is.
+
+### Fixed
+
+- Fixed a run limit that forgot what a stopped agent had cost. It now counts what the agent had reported until then. <!-- gb area=agents pr=3008 -->
+- Fixed a run limit that counted only a part of what the Lead had reported in a turn that moved to another provider. <!-- gb area=agents pr=3008 -->
+- Fixed **Send** doing nothing on a Slack reaction that waits for your yes. <!-- gb area=inbox pr=3008 -->
+- Fixed an agent that could post the same Slack reply again when Slack didn't answer. Goodboy looks in the thread and tells the agent not to repeat it. <!-- gb area=inbox pr=3008 -->
+- Fixed Slack turning Goodboy away when you follow many channels. It now reads two things at a time. <!-- gb area=inbox pr=3008 -->
+- Fixed two switches in the Slack settings that changed nothing, for private channels and for a note under your own messages. They are gone. <!-- gb area=integrations pr=3008 -->
+
 ## Goodboy v0.70.0
 
 This release lets a Lead work on several branches of one project at once, and answers your questions about a mail right under it.

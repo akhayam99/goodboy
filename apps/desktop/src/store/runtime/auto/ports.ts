@@ -136,6 +136,7 @@ export type AutoTurnEnded = Readonly<{
   assistantText: string;
   exit: TurnExit;
   costUsd: number | null;
+  atLeastUsd?: number;
 }>;
 
 export type StartAutoTurnParams = Readonly<{

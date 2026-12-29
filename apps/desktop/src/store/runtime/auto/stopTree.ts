@@ -8,6 +8,7 @@ import {
   listAutoDelegations,
   listAutoOutbox,
   listLiveAutoAttempts,
+  reconcileStoppedAutoReservationsStatement,
   type AutoTree,
   type Statement,
 } from '@goodboy/db';
@@ -144,14 +145,7 @@ const closeStatements = ({ ctx, tree }: CloseStatementsParams): ReadonlyArray<St
       abortWhen: 'noRows',
       abortCode: ABORT_CONFIRM,
     },
-    {
-      sql: `UPDATE auto_reservations
-        SET state = 'reconciled', actual_usd = reserved_usd, cost_known = 0, updated_at = ?
-        WHERE tree_id = ? AND state = 'reserved'
-          AND (owner_kind = 'auto_turn'
-            OR owner_id IN (SELECT id FROM auto_attempts WHERE tree_id = ? AND run_id IS NOT NULL))`,
-      params: [nowMs, tree.id, tree.id],
-    },
+    reconcileStoppedAutoReservationsStatement({ treeId: tree.id, nowMs }),
     {
       sql: `UPDATE auto_reservations
         SET state = 'released', released_reason = 'stopped', updated_at = ?

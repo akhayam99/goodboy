@@ -132,6 +132,59 @@ describe('runTurn', () => {
     expect(onSpawned).not.toHaveBeenCalled();
   });
 
+  it('reports what a Claude turn used when it is stopped before its result', async () => {
+    const runId = brandId<ProviderRunId>({ value: 'stopped-run' });
+    const requestLine = (id: string, cached: number): string =>
+      JSON.stringify({
+        type: 'assistant',
+        message: {
+          id,
+          content: [{ type: 'text', text: 'Reading.' }],
+          usage: {
+            input_tokens: 10,
+            output_tokens: 100,
+            cache_read_input_tokens: cached,
+            cache_creation_input_tokens: 1_000,
+          },
+        },
+      });
+    invokeMock.mockImplementation(async (command: string) => {
+      if (command === 'turn_spawn') {
+        const listener = capturedListeners[0];
+        listener?.({ runId, type: 'line', line: requestLine('msg_a', 20_000) });
+        listener?.({ runId, type: 'line', line: requestLine('msg_a', 20_000) });
+        listener?.({ runId, type: 'line', line: requestLine('msg_b', 30_000) });
+        listener?.({ runId, type: 'end', exit_code: null, stderr: '' });
+      }
+      return runId;
+    });
+
+    const usages = [];
+    for await (const event of runTurn({
+      runId,
+      provider: 'anthropic',
+      model: 'claude-opus-5-6',
+      workingDir: '/tmp/worktree',
+      writableRoots: [],
+      prompt: 'hello',
+    })) {
+      if (event.kind === 'usage') {
+        usages.push(event.usage);
+      }
+    }
+
+    expect(usages).toEqual([
+      {
+        inputTokens: 20,
+        outputTokens: 200,
+        cachedInputTokens: 50_000,
+        cacheCreationInputTokens: 2_000,
+        contextTokens: 31_110,
+        estimatedCostUsd: 0,
+      },
+    ]);
+  });
+
   it('surfaces an error when a provider exits successfully without events', async () => {
     const runId = 'mute-provider-run' as ProviderRunId;
     invokeMock.mockImplementation(async (command: string) => {

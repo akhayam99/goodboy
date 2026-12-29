@@ -1,1 +1,1 @@
-export type ImpactSceneMode = 'overview' | 'spend' | 'empty';
+export type ImpactSceneMode = 'overview' | 'spend' | 'agents' | 'empty';

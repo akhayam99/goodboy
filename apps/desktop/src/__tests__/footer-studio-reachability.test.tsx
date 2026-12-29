@@ -241,6 +241,9 @@ vi.mock('../features/monitoring/hooks/useMonitoringSignalRefresh', () => ({
 }));
 vi.mock('../features/updater/hooks/useUpdaterPolling', () => ({ useUpdaterPolling: vi.fn() }));
 vi.mock('../features/artifacts/hooks/useArtifactMirror', () => ({ useArtifactMirror: vi.fn() }));
+vi.mock('../features/integrations/slack/hooks/useSlackDraftCheck', () => ({
+  useSlackDraftCheck: vi.fn(),
+}));
 
 import { App } from '../App';
 import { openImpactStudio } from '../features/impact/openImpactStudio';

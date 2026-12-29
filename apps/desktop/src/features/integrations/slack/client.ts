@@ -1,5 +1,7 @@
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import type { IntegrationCredentialId, IsoDateTime, WorkspaceId } from '@goodboy/types';
+import { createJoinedReads } from './createJoinedReads';
+import { limitSlackRead } from './slackReadLimiter';
 
 export type SlackConnection = {
   readonly teamId: string;
@@ -67,15 +69,32 @@ type WorkspaceParams = {
   readonly workspaceId: WorkspaceId;
 };
 
+const channelReads = createJoinedReads<ReadonlyArray<SlackChannel>>();
+const userReads = createJoinedReads<ReadonlyArray<SlackUser>>();
+const headReads = createJoinedReads<ReadonlyArray<SlackMessage>>();
+
 export const slackListChannels = async ({
   workspaceId,
 }: WorkspaceParams): Promise<ReadonlyArray<SlackChannel>> =>
-  invokeCommand<ReadonlyArray<SlackChannel>>('slack_list_channels', { workspaceId });
+  channelReads.join({
+    key: workspaceId,
+    read: () =>
+      limitSlackRead({
+        read: () =>
+          invokeCommand<ReadonlyArray<SlackChannel>>('slack_list_channels', { workspaceId }),
+      }),
+  });
 
 export const slackListUsers = async ({
   workspaceId,
 }: WorkspaceParams): Promise<ReadonlyArray<SlackUser>> =>
-  invokeCommand<ReadonlyArray<SlackUser>>('slack_list_users', { workspaceId });
+  userReads.join({
+    key: workspaceId,
+    read: () =>
+      limitSlackRead({
+        read: () => invokeCommand<ReadonlyArray<SlackUser>>('slack_list_users', { workspaceId }),
+      }),
+  });
 
 type ChannelParams = WorkspaceParams & {
   readonly channelId: string;
@@ -85,7 +104,17 @@ export const slackListThreadHeads = async ({
   workspaceId,
   channelId,
 }: ChannelParams): Promise<ReadonlyArray<SlackMessage>> =>
-  invokeCommand<ReadonlyArray<SlackMessage>>('slack_list_thread_heads', { workspaceId, channelId });
+  headReads.join({
+    key: `${workspaceId}:${channelId}`,
+    read: () =>
+      limitSlackRead({
+        read: () =>
+          invokeCommand<ReadonlyArray<SlackMessage>>('slack_list_thread_heads', {
+            workspaceId,
+            channelId,
+          }),
+      }),
+  });
 
 type ThreadParams = ChannelParams & {
   readonly threadTs: string;
@@ -96,10 +125,38 @@ export const slackGetThread = async ({
   channelId,
   threadTs,
 }: ThreadParams): Promise<ReadonlyArray<SlackMessage>> =>
-  invokeCommand<ReadonlyArray<SlackMessage>>('slack_get_thread', {
-    workspaceId,
-    channelId,
-    threadTs,
+  limitSlackRead({
+    isFirst: true,
+    read: () =>
+      invokeCommand<ReadonlyArray<SlackMessage>>('slack_get_thread', {
+        workspaceId,
+        channelId,
+        threadTs,
+      }),
+  });
+
+type HasReplyParams = ThreadParams & {
+  readonly sinceTs: string;
+  readonly texts: ReadonlyArray<string>;
+};
+
+export const slackHasReply = async ({
+  workspaceId,
+  channelId,
+  threadTs,
+  sinceTs,
+  texts,
+}: HasReplyParams): Promise<boolean> =>
+  limitSlackRead({
+    isFirst: true,
+    read: () =>
+      invokeCommand<boolean>('slack_has_reply', {
+        workspaceId,
+        channelId,
+        threadTs,
+        sinceTs,
+        texts,
+      }),
   });
 
 type MessageParams = ChannelParams & {
@@ -111,7 +168,9 @@ export const slackGetPermalink = async ({
   channelId,
   messageTs,
 }: MessageParams): Promise<string> =>
-  invokeCommand<string>('slack_get_permalink', { workspaceId, channelId, messageTs });
+  limitSlackRead({
+    read: () => invokeCommand<string>('slack_get_permalink', { workspaceId, channelId, messageTs }),
+  });
 
 type ReplyParams = ThreadParams & {
   readonly text: string;
@@ -122,8 +181,18 @@ export const slackPostReply = async ({
   channelId,
   threadTs,
   text,
-}: ReplyParams): Promise<SlackMessage> =>
-  invokeCommand<SlackMessage>('slack_post_reply', { workspaceId, channelId, threadTs, text });
+}: ReplyParams): Promise<SlackMessage> => {
+  try {
+    return await invokeCommand<SlackMessage>('slack_post_reply', {
+      workspaceId,
+      channelId,
+      threadTs,
+      text,
+    });
+  } finally {
+    headReads.forget();
+  }
+};
 
 type ReactionParams = MessageParams & {
   readonly name: string;

@@ -5,6 +5,7 @@ import {
   extractAuxOutput,
   classifyProviderError,
   createJsonLineAssembler,
+  unreportedUsageOf,
   type AcpRun,
   type CustomRun,
   type ParseContext,
@@ -347,6 +348,10 @@ async function* streamTurn({
         resultWatch.clear();
         for (const line of assembler.flush()) {
           handleLine({ line });
+        }
+        const unreported = unreportedUsageOf({ ctx });
+        if (unreported !== null) {
+          push({ event: unreported });
         }
         const reported = extractAuxOutput({
           providerId: provider,

@@ -379,6 +379,8 @@ mod tests {
         include_str!("../../../src/features/companion/projections/fixtures/tasks.json");
     const CHATS: &str =
         include_str!("../../../src/features/companion/projections/fixtures/chats.json");
+    const DECISIONS: &str =
+        include_str!("../../../src/features/companion/projections/fixtures/decisions.json");
 
     fn fixture(text: &str) -> Value {
         serde_json::from_str(text).expect("fixture parses")
@@ -437,6 +439,35 @@ mod tests {
         for entry in all_fixtures() {
             let stored = validate(&entry).unwrap_or_else(|e| panic!("{}: {e}", entry.key));
             assert!(same(&stored.value, &entry.projection), "{}", entry.key);
+        }
+    }
+
+    #[test]
+    fn every_kind_of_decision_passes_unchanged() {
+        let decisions = fixture(DECISIONS);
+        for decision in decisions.as_array().expect("a list of decisions") {
+            let mut needs = fixture(NEEDS_YOU);
+            needs["rows"][0]["decision"] = decision.clone();
+            let stored = validate(&item("needsYou", Kind::NeedsYou, needs)).expect("valid");
+            let sent = &stored.value["rows"][0]["decision"];
+            assert!(same(sent, decision), "{sent} is not {decision}");
+        }
+    }
+
+    #[test]
+    fn a_slack_decision_with_no_verb_and_a_permission_with_no_rule_stay_without() {
+        let decisions = fixture(DECISIONS);
+        for (kind, field) in [("slack", "verb"), ("permission", "alwaysRule")] {
+            let mut decision = decisions
+                .as_array()
+                .and_then(|all| all.iter().find(|entry| entry["kind"] == kind))
+                .expect("a decision of this kind")
+                .clone();
+            decision.as_object_mut().expect("fields").remove(field);
+            let mut needs = fixture(NEEDS_YOU);
+            needs["rows"][0]["decision"] = decision.clone();
+            let stored = validate(&item("needsYou", Kind::NeedsYou, needs)).expect("valid");
+            assert!(same(&stored.value["rows"][0]["decision"], &decision));
         }
     }
 

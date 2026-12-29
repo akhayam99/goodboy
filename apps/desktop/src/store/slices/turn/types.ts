@@ -37,6 +37,7 @@ export type TurnFailureReason = 'model_not_available' | 'authentication' | 'app_
 
 type TurnSettledInfo = Readonly<{
   runId: ProviderRunId;
+  earlierRunIds?: ReadonlyArray<ProviderRunId>;
   assistantText: string;
   hasFailed: boolean;
   failureReason?: TurnFailureReason;

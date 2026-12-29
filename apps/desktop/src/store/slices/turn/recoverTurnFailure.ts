@@ -301,7 +301,10 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         ...(copyPath !== null && { resolveCopyPath: copyPath }),
         ...(onStarted !== undefined && !progress.hasSpawned && { onStarted }),
         ...(onWritingUserText !== undefined && !progress.hasSpawned && { onWritingUserText }),
-        ...(onSettled !== undefined && { onSettled }),
+        ...(onSettled !== undefined && {
+          onSettled: ({ earlierRunIds = [], ...settled }) =>
+            onSettled({ ...settled, earlierRunIds: [runId, ...earlierRunIds] }),
+        }),
         retry: {
           attempt: (retry?.attempt ?? 0) + (isSessionLost ? 0 : 1),
           provider: retryProvider,
