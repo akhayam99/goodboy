@@ -29,6 +29,11 @@ export const SlackChannelPicker = ({ workspaceId, slack, onPicked }: Props) => {
       ? config.followedChannels
       : channels.filter(({ id }) => suggested.has(id)).map(({ id, name }) => ({ id, name }));
   const chosen = touched ?? offered;
+  const hasNothingToFollow = channels.length === 0 && !isLoading && !hasFailed;
+  const followLabel =
+    chosen.length === 0
+      ? 'Follow channels'
+      : `Follow ${countNoun({ count: chosen.length, one: 'channel', many: 'channels' })}`;
 
   return (
     <div className="flex min-w-0 max-w-[var(--form)] flex-col gap-default">
@@ -48,7 +53,7 @@ export const SlackChannelPicker = ({ workspaceId, slack, onPicked }: Props) => {
       <SlackSaveError save={slackSave} />
       <div className="flex">
         <Button
-          disabled={chosen.length === 0}
+          disabled={chosen.length === 0 && !hasNothingToFollow}
           isBusy={slackSave.isSaving}
           onClick={() =>
             slackSave.save({
@@ -62,9 +67,7 @@ export const SlackChannelPicker = ({ workspaceId, slack, onPicked }: Props) => {
             })
           }
         >
-          {chosen.length === 0
-            ? 'Follow channels'
-            : `Follow ${countNoun({ count: chosen.length, one: 'channel', many: 'channels' })}`}
+          {hasNothingToFollow ? 'Continue without channels' : followLabel}
         </Button>
       </div>
     </div>

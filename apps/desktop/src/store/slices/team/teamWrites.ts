@@ -6,5 +6,6 @@ export const teamWrites = {
   presses: createLatestOnly(),
   settled: new Map<string, string>(),
   told: new Map<string, string>(),
+  owed: new Map<string, string>(),
   prunedKey: 'pruned',
 };

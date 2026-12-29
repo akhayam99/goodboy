@@ -30,6 +30,7 @@ import type { TeamChannel } from '../../../features/team/rows/teamSnapshot';
 import {
   buildStoryWorkspace,
   importStore,
+  injectDbFault,
   openStorySqlite,
   resetStoryStore,
   rowsOf,
@@ -265,6 +266,31 @@ describe('who named me, in the bell', () => {
     expect(await lines()).toEqual([]);
   });
 
+  it('is told at the next read when the line was not saved, also from another channel', async () => {
+    const other = read({ channelId: 'C2', name: 'ledger-core' });
+    await start([read(), other]);
+    injectDbFault({ match: /INSERT INTO notifications/, message: 'disk full' });
+    await apply(read({ revision: 2, messages: [ask({ at: 450 }), quiet] }));
+    expect(await lines()).toEqual([]);
+
+    await apply({ ...other, revision: 3 });
+    expect((await lines()).map(({ title }) => title)).toEqual(['Nora Vale named you']);
+
+    await apply({ ...other, revision: 4 });
+    expect(await lines()).toHaveLength(1);
+    expect(bell()).toBe(1);
+  });
+
+  it('goes out when I leave its channel, while its row is still on the page', async () => {
+    await start([read()]);
+    await apply(read({ revision: 2, messages: [ask({ at: 450 }), quiet] }));
+    await store().leaveTeamChannels({ workspaceId, channelIds: ['C1'] });
+
+    expect(store().teamFeeds[workspaceId]?.waiting?.count).toBe(1);
+    expect((await lines()).map((line) => line.read)).toEqual([1]);
+    expect(bell()).toBe(0);
+  });
+
   it('says nothing with the switch off, and an old key has it off', async () => {
     connect({ id: workspaceId, config: { isToldWhenNamed: undefined } });
     await start([read()]);
@@ -329,6 +355,38 @@ describe('named in a channel I do not follow', () => {
     expect(store().teamFeeds[workspaceId]?.channels.map(({ channelId }) => channelId)).toEqual([
       'C1',
     ]);
+    expect((await lines()).map((line) => line.read)).toEqual([1]);
+    expect(bell()).toBe(0);
+  });
+
+  it('keeps the bell lit while another thread of the channel goes', async () => {
+    const [asked, other] = [ask({ at: 450 }), ask({ at: 460, by: OMAR })];
+    const threads = [asked, other].map((message) => threadOf({ messages: [message] }));
+    await start([read()]);
+    await apply(found({ threads }));
+    expect(bell()).toBe(2);
+
+    await apply(found({ revision: 2, threads: threads.slice(1) }));
+    expect(bell()).toBe(1);
+  });
+
+  it('keeps the bell lit when I follow its channel, before that is read', async () => {
+    await start([read()]);
+    await apply(found());
+    await apply(
+      found({ revision: 2, isFound: false, threads: [], readAt: null, isFirstPassOver: false }),
+    );
+
+    expect(bell()).toBe(1);
+  });
+
+  it('is not taken away by an answer older than the one on screen', async () => {
+    await start([read()]);
+    await apply(found({ revision: 5 }));
+    await apply(found({ revision: 4, threads: [] }));
+
+    expect(store().teamFeeds[workspaceId]?.rows.map(({ channelId }) => channelId)).toContain('C9');
+    expect(bell()).toBe(1);
   });
 });
 

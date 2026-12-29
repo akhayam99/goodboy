@@ -272,7 +272,7 @@ const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
     teamName: 'Harborline',
     userId: ME,
     userName: 'Robin Hale',
-    isToldWhenNamed: true,
+    isToldWhenNamed: channels.length === 0 ? undefined : true,
     followedChannels: channels
       .filter(isSceneChannelFollowed)
       .map(({ channelId: id, name }) => ({ id, name })),
