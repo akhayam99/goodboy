@@ -2,7 +2,8 @@
 
 > **Read this when** you change what waits for a person in Slack: who counts
 > as someone, what is new, where a row goes, or what the reader of Slack hands
-> over. **Not for** the tables ([architecture.md](../architecture.md)) or how
+> over. **Not for** what the page shows
+> ([team.md](../features/team.md)), the tables ([architecture.md](../architecture.md)) or how
 > a message is drawn ([traps/ui.md](../traps/ui.md)).
 
 Every row and every number of Team comes from the pure functions in

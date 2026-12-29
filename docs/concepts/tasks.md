@@ -7,9 +7,9 @@
 > ([vocabulary.md](vocabulary.md)).
 
 Tasks is the workspace's queue of incoming work from every connected source:
-issues, pull and merge requests, Slack threads and Sentry errors, one record and
-one line each on the shared task grid (`taskColumns`). Its stored keys, events
-and scene ids say `inbox`.
+issues, pull and merge requests and Sentry errors, one record and one line each on
+the shared task grid (`taskColumns`). Slack threads live in
+[Team](../features/team.md). Its stored keys, events and scene ids say `inbox`.
 
 ## The list
 
@@ -55,7 +55,7 @@ falls back to the fields read from the URL.
 Start in Tasks mounts the item's project when it maps to one (`launchMountFor`).
 A Sentry error reads the projects linked to its Sentry project and those a code
 mapping points at; a GitHub or GitLab item reads the project whose remote is its
-repo; Linear, Jira and Slack items never mount one. One match is mounted,
+repo; Linear and Jira items never mount one. One match is mounted,
 several preselect the best (linked and mapped, then a name equal to the Sentry
 project) in a popover that allows another or none, and no match mounts nothing.
 The mount keeps the reason the popover names ("from Sentry project
@@ -84,8 +84,8 @@ GitHub, GitLab) and a record there belongs to one.
   suggested from Sentry code mappings and wait for your Link. A project that
   reads Sentry shows the Sentry glyph in Settings.
 - The filter applies to mapped sources only: a Sentry, GitHub or GitLab record
-  of another project, or of none, leaves the list, while every Linear, Jira,
-  Slack or Bitbucket record stays. In a mixed view one quiet line says so
+  of another project, or of none, leaves the list, while every Linear, Jira
+  or Bitbucket record stays. In a mixed view one quiet line says so
   (`projectFilterNote`).
 - A view of only unmapped sources shows no Project section, and a pick that
   leaves no mapped source drops the filter.

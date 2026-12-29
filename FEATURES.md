@@ -24,7 +24,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 
 ## Tasks and your tools
 
-Connect your trackers, code hosts and Slack once. Their work lands in one list called Tasks, and agents can read and act on it without leaving Goodboy.
+Connect your trackers and code hosts once. Their work lands in one list called Tasks, and agents can read and act on it without leaving Goodboy.
 
 - **Tasks**: Work from one list instead of seven tabs.
 - **Trackers**: Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and filter them by project.
@@ -277,6 +277,20 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 - **Connect a mailbox**: Connect a mailbox with one button on a Mac, from the accounts you already have in the Mail app.
 
 [More on mail](docs/features/mail.md)
+
+<a id="threads-that-wait-for-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="reply-and-react"></a><a id="from-a-thread-to-a-session"></a><a id="connect-slack"></a>
+
+## Team
+
+The Slack threads that wait for you, then the channels you follow. Nothing leaves this page without a press.
+
+- **Threads that wait for you**: Team puts the threads that name you or answer you on top, under For you.
+- **Your channels**: Each channel you follow shows its three newest threads, and a line opens the rest.
+- **Reading a thread**: A thread opens beside the list it came from, with its names, links, lists, code and reactions.
+- **Reply and react**: Press Reply, write, then press the button that names the channel it goes to.
+- **From a thread to a session**: Start a session opens the goal with the thread already in it, and you can edit it first.
+
+[More on team](docs/features/team.md)
 
 <a id="the-meetings-page"></a><a id="the-meeting-page"></a><a id="notes"></a><a id="transcript"></a><a id="copy-and-delete"></a><a id="settings"></a>
 
