@@ -35,8 +35,9 @@ version cannot live with:
 the database for as long as another writer works there. A build before 0.70.0 reads the same
 row as ready, tries to start it at once and is refused, because the folder is taken.
 
-The release after it that ships m272 is a minor because of that migration. It adds the table
-`limit_continuations`, for a turn that continues after a usage limit.
+0.71.0 is a minor because of two migrations. m272 adds the table `limit_continuations`, for a turn
+that continues after a usage limit. m273 adds `team_marks`, `team_channels` and `team_agent_writes`,
+for the page Team. Neither touches a row that was there.
 
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
