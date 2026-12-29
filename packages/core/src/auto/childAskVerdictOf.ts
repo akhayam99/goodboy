@@ -1,5 +1,6 @@
 import { askedCommandOf } from '../permissions/askedCommandOf';
 import { commandToolOf } from '../permissions/commandToolOf';
+import { openedNameOf } from '../permissions/openedNameOf';
 import { bashGrantMatches } from './bashGrantMatches';
 import type { AutoJobName } from './jobs';
 import { roleToolFlagsOf } from './roleToolFlags';
@@ -96,11 +97,12 @@ type SecretParams = {
 };
 
 export const isSecretPath = ({ path }: SecretParams): boolean => {
-  const segments = path.toLowerCase().split(/[\\/]/);
-  const name = segments.at(-1) ?? '';
+  const written = path.toLowerCase().split(/[\\/]/);
+  const opened = written.map((name) => openedNameOf({ name }));
+  const names = [written.at(-1) ?? '', opened.at(-1) ?? ''];
   return (
-    SECRET_ENDINGS.some((ending) => name.endsWith(ending)) ||
-    segments.some((segment) => SECRET_SEGMENTS.has(segment) || segment.startsWith('.env'))
+    SECRET_ENDINGS.some((ending) => names.some((name) => name.endsWith(ending))) ||
+    [...written, ...opened].some((name) => SECRET_SEGMENTS.has(name) || name.startsWith('.env'))
   );
 };
 

@@ -34,6 +34,13 @@ describe('a secret path', () => {
     'C:\\Users\\acme\\.SSH\\known_hosts',
     'C:/work/ledger-core/.env.local',
     'C:\\work\\ledger-core\\server.PEM',
+    'C:\\Users\\acme\\keys\\id_rsa.',
+    'C:\\Users\\acme\\keys\\id_rsa::$DATA',
+    'C:\\Users\\acme\\.ssh.\\config',
+    'C:\\Users\\acme\\.aws \\config',
+    'C:\\work\\ledger-core\\server.pem ',
+    'C:/work/ledger-core/server.pem. .',
+    '/work/ledger-core/note:server.pem',
   ])('%s is told apart in every spelling', (path) => {
     expect(isSecretPath({ path })).toBe(true);
   });
