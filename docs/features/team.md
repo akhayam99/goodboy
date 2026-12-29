@@ -95,7 +95,7 @@ In a private channel or a direct message the goal holds those words too, and the
 
 **Create a task** writes a Linear, Jira, GitLab or GitHub task from the thread, and you read it before it exists.
 
-Goodboy drafts the title and the text, and you change what you want. You pick the team, project or repository, and a person if you like. From a private channel or a direct message Goodboy chooses no place for you. When GitHub or GitLab says that the place is public, a line under it tells you. Under the text you see how the task ends, with the link of the thread. The task holds what is on the sheet and nothing else.
+Goodboy drafts the title and the text, and you change what you want. You pick the team, project or repository. In Linear, Jira and GitLab you can also pick a person. From a private channel or a direct message Goodboy chooses no place for you. When GitHub or GitLab says that the place is public, a line under it tells you. Under the text you see how the task ends, with the link of the thread. The task holds what is on the sheet and nothing else.
 
 Press the button that names the place, such as **Create in Linear**. The thread then shows the key of the task, which opens it, until you quit Goodboy. **Share it in the thread** puts the link in the reply field, and you send it.
 

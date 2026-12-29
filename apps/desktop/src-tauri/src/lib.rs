@@ -891,7 +891,6 @@ pub fn run() {
             github::gh_run,
             github::create_issue::github_create_issue,
             github::create_issue::github_issue_places,
-            github::create_issue::github_issue_people,
             github::git_push,
             github::git_push_with_lease,
             proc::cancel::proc_cancel,

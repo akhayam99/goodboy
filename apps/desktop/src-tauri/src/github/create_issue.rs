@@ -1,6 +1,5 @@
 use std::future::Future;
 
-use serde::de::IgnoredAny;
 use serde::Deserialize;
 
 use super::{classify_token_failure, read_token, run_gh, GhRunResult, GithubError, TokenFailure};
@@ -8,19 +7,17 @@ use crate::gh_allowlist;
 use crate::integrations::new_issue::error::reason_of;
 use crate::integrations::new_issue::flight::create_once;
 use crate::integrations::new_issue::{
-    is_public, mentions, short_key, CreatedIssue, IssueContainer, IssueDraft, IssuePerson,
-    IssuePlaces, NewIssueError, NEWEST,
+    is_public, mentions, short_key, CreatedIssue, IssueContainer, IssueDraft, IssuePlaces,
+    NewIssueError, NEWEST,
 };
 
 const PLACES: usize = 200;
-const COLLABORATORS_JQ: &str = ".[] | [.login, .avatar_url] | @tsv";
-const SAID_NO_MARKERS: [&str; 6] = [
+const SAID_NO_MARKERS: [&str; 5] = [
     "graphql:",
     "http 403",
     "http 404",
     "http 422",
     "has disabled issues",
-    "assign user:",
 ];
 const NO_ADDRESS: &str = "GitHub gave no address for the task.";
 
@@ -30,8 +27,6 @@ struct Newest {
     url: String,
     #[serde(default)]
     body: String,
-    #[serde(default)]
-    assignees: Option<Vec<IgnoredAny>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -110,7 +105,7 @@ where
             "--limit",
             &limit,
             "--json",
-            "number,url,body,assignees",
+            "number,url,body",
         ],
     )
     .await?;
@@ -121,8 +116,8 @@ where
     Ok(hits
         .map(|issue| CreatedIssue {
             key: short_key(&draft.container, issue.number),
-            is_person_lost: draft.lost_its_person(issue.assignees.as_deref()),
             url: issue.url,
+            is_person_lost: false,
         })
         .collect())
 }
@@ -145,7 +140,7 @@ where
     Run: Fn(Vec<String>) -> Ran,
     Ran: Future<Output = Result<GhRunResult, GithubError>>,
 {
-    let mut args = vec![
+    let args = [
         "issue",
         "create",
         "--repo",
@@ -155,36 +150,9 @@ where
         "--body",
         &draft.body,
     ];
-    if let Some(assignee) = draft.assignee() {
-        args.extend(["--assignee", assignee]);
-    }
-    let stdout = match ask(run, &args).await {
-        Ok(stdout) => stdout,
-        Err(failure) => return after_a_failure(run, draft, failure).await,
-    };
+    let stdout = ask(run, &args).await?;
     issue_in(&stdout, &draft.container)
         .ok_or_else(|| NewIssueError::Unconfirmed(NO_ADDRESS.to_string()))
-}
-
-async fn after_a_failure<Run, Ran>(
-    run: &Run,
-    draft: &IssueDraft,
-    failure: NewIssueError,
-) -> Result<CreatedIssue, NewIssueError>
-where
-    Run: Fn(Vec<String>) -> Ran,
-    Ran: Future<Output = Result<GhRunResult, GithubError>>,
-{
-    if draft.assignee().is_none() || matches!(failure, NewIssueError::Unconfirmed(_)) {
-        return Err(failure);
-    }
-    let Ok(found) = find(run, draft).await else {
-        return Err(NewIssueError::Unconfirmed(failure.to_string()));
-    };
-    found
-        .into_iter()
-        .find(|issue| !draft.known_urls.contains(&issue.url))
-        .ok_or(failure)
 }
 
 async fn create<Run, Ran>(run: &Run, draft: &IssueDraft) -> Result<CreatedIssue, NewIssueError>
@@ -218,27 +186,6 @@ where
         })
         .collect();
     Ok(IssuePlaces { places, is_cut })
-}
-
-async fn people<Run, Ran>(run: &Run, container: &str) -> Result<Vec<IssuePerson>, NewIssueError>
-where
-    Run: Fn(Vec<String>) -> Ran,
-    Ran: Future<Output = Result<GhRunResult, GithubError>>,
-{
-    let path = format!("repos/{container}/collaborators?per_page=100");
-    let stdout = ask(run, &["api", &path, "--jq", COLLABORATORS_JQ])
-        .await
-        .map_err(NewIssueError::before_the_write)?;
-    Ok(stdout
-        .lines()
-        .filter_map(|line| line.split('\t').next())
-        .map(str::trim)
-        .filter(|login| !login.is_empty())
-        .map(|login| IssuePerson {
-            id: login.to_string(),
-            name: login.to_string(),
-        })
-        .collect())
 }
 
 async fn run_apart(args: Vec<String>, token: Option<String>) -> Result<GhRunResult, GithubError> {
@@ -279,16 +226,6 @@ pub async fn github_issue_places(
 ) -> Result<IssuePlaces, NewIssueError> {
     let token = token_of(workspace_id, project_id).await?;
     places(&|args| run_apart(args, token.clone())).await
-}
-
-#[tauri::command]
-pub async fn github_issue_people(
-    workspace_id: String,
-    project_id: Option<String>,
-    container: String,
-) -> Result<Vec<IssuePerson>, NewIssueError> {
-    let token = token_of(workspace_id, project_id).await?;
-    people(&|args| run_apart(args, token.clone()), &container).await
 }
 
 #[cfg(test)]
@@ -355,8 +292,7 @@ mod tests {
             said("[]"),
             said("\nhttps://github.com/harborline/ledger-core/issues/12\n"),
         ]);
-        let mut draft = task_from("https://slack.example/github-body");
-        draft.assignee_id = Some("luca-prim".to_string());
+        let draft = task_from("https://slack.example/github-body");
 
         let issue = create(&|args| gh.run(args), &draft).await.expect("made");
 
@@ -376,8 +312,6 @@ mod tests {
                 draft.title.as_str(),
                 "--body",
                 draft.body.as_str(),
-                "--assignee",
-                "luca-prim",
             ]
         );
     }
@@ -398,50 +332,6 @@ mod tests {
         assert_eq!(issue.key, "ledger-core#13");
     }
 
-    #[tokio::test]
-    async fn a_person_github_refuses_after_the_task_is_there_does_not_hide_the_task() {
-        let no_person = "GraphQL: Could not resolve to a User with the login of 'luca-prim'. (replaceActorsForAssignable)";
-        let mut draft = task_from("https://slack.example/github-no-person");
-        draft.assignee_id = Some("luca-prim".to_string());
-        let held = |assignees: serde_json::Value| {
-            serde_json::json!([
-                { "number": 14, "url": "link/14", "body": draft.body, "assignees": assignees }
-            ])
-            .to_string()
-        };
-        let lost = held(serde_json::json!([]));
-        let kept = held(serde_json::json!([{ "login": "luca-prim" }]));
-        let gh = FakeGh::new(vec![said("[]"), failed(no_person), said(&lost)]);
-        let issue = create(&|args| gh.run(args), &draft).await.expect("found");
-        assert_eq!(issue.key, "ledger-core#14");
-        assert!(issue.is_person_lost);
-
-        draft.source = "https://slack.example/github-person-kept".to_string();
-        let kept = kept.replace("github-no-person", "github-person-kept");
-        let gh = FakeGh::new(vec![said("[]"), Err(GithubError::Timeout), said(&kept)]);
-        let issue = create(&|args| gh.run(args), &draft).await.expect("found");
-        assert!(!issue.is_person_lost);
-
-        draft.source = "https://slack.example/github-no-task".to_string();
-        let gh = FakeGh::new(vec![said("[]"), failed(no_person), said("[]")]);
-        let error = create(&|args| gh.run(args), &draft)
-            .await
-            .expect_err("refused");
-        assert_eq!(error.kind(), "refused");
-
-        draft.source = "https://slack.example/github-no-look".to_string();
-        let gh = FakeGh::new(vec![
-            said("[]"),
-            failed(no_person),
-            Err(GithubError::Timeout),
-            Err(GithubError::Timeout),
-        ]);
-        let error = create(&|args| gh.run(args), &draft)
-            .await
-            .expect_err("doubt");
-        assert_eq!(error.kind(), "unconfirmed");
-    }
-
     #[test]
     fn each_sentence_of_gh_reads_as_one_answer() {
         for (stderr, kind) in [
@@ -455,7 +345,6 @@ mod tests {
                 "the 'harborline/ledger-core' repository has disabled issues",
                 "refused",
             ),
-            ("could not assign user: 'luca-prim' not found", "refused"),
             ("API rate limit exceeded", "rate_limited"),
             ("error connecting to api.github.com", "unconfirmed"),
             ("HTTP 502", "unconfirmed"),
@@ -483,13 +372,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_fields_offer_repositories_that_take_issues_and_their_people() {
-        let gh = FakeGh::new(vec![
-            said(
-                r#"[{"nameWithOwner":"harborline/ledger-core","hasIssuesEnabled":true,"isArchived":false,"visibility":"PUBLIC"},{"nameWithOwner":"harborline/notes","hasIssuesEnabled":true,"isArchived":false,"visibility":"INTERNAL"},{"nameWithOwner":"harborline/odd","hasIssuesEnabled":true,"isArchived":false},{"nameWithOwner":"harborline/old","hasIssuesEnabled":true,"isArchived":true},{"nameWithOwner":"harborline/mute","hasIssuesEnabled":false,"isArchived":false}]"#,
-            ),
-            said("luca-prim\thttps://avatars.example/1\n\n"),
-        ]);
+    async fn the_field_offers_repositories_that_take_issues() {
+        let gh = FakeGh::new(vec![said(
+            r#"[{"nameWithOwner":"harborline/ledger-core","hasIssuesEnabled":true,"isArchived":false,"visibility":"PUBLIC"},{"nameWithOwner":"harborline/notes","hasIssuesEnabled":true,"isArchived":false,"visibility":"INTERNAL"},{"nameWithOwner":"harborline/odd","hasIssuesEnabled":true,"isArchived":false},{"nameWithOwner":"harborline/old","hasIssuesEnabled":true,"isArchived":true},{"nameWithOwner":"harborline/mute","hasIssuesEnabled":false,"isArchived":false}]"#,
+        )]);
         let found = places(&|args| gh.run(args)).await.expect("places");
         assert!(!found.is_cut);
         let read: Vec<_> = found
@@ -505,11 +391,6 @@ mod tests {
                 ("harborline/odd", None),
             ]
         );
-        let faces = people(&|args| gh.run(args), "harborline/ledger-core")
-            .await
-            .expect("people");
-        assert_eq!(faces.len(), 1);
-        assert_eq!(faces[0].name, "luca-prim");
     }
 
     #[tokio::test]

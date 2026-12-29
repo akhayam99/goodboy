@@ -3,7 +3,7 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import type { TaskHostId, TaskPerson } from '../trackerCreateTypes';
 
 type Params = {
-  readonly hostId: TaskHostId;
+  readonly hostId: Exclude<TaskHostId, 'github'>;
   readonly workspaceId: WorkspaceId;
   readonly projectId: ProjectId | null;
   readonly placeId: string;
@@ -25,8 +25,6 @@ export const readTaskPeople = async ({
       return invokeCommand<People>('jira_issue_people', args);
     case 'gitlab':
       return invokeCommand<People>('gitlab_issue_people', args);
-    case 'github':
-      return invokeCommand<People>('github_issue_people', args);
     default: {
       const unreachable: never = hostId;
       return unreachable;

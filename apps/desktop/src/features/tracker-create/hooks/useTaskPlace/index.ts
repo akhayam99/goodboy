@@ -40,6 +40,7 @@ export type TaskPlaceState = {
   readonly host: TaskHost | null;
   readonly place: TaskPlace | null;
   readonly isPlacePublic: boolean;
+  readonly hasPeople: boolean;
   readonly personId: string | null;
   readonly places: KeyedRead<TaskPlaces>;
   readonly people: KeyedRead<ReadonlyArray<TaskPerson>>;
@@ -77,12 +78,13 @@ export const useTaskPlace = ({ source, hosts }: Params): TaskPlaceState => {
       .find((found) => found !== undefined) ?? null;
   const spot = host === null || place === null ? null : `${host.id}|${projectId ?? ''}|${place.id}`;
 
+  const peopleHostId = host === null || host.id === 'github' ? null : host.id;
   const people = useKeyedRead<ReadonlyArray<TaskPerson>>({
-    key: spot,
+    key: peopleHostId === null ? null : spot,
     run: async () =>
-      host === null || place === null
+      peopleHostId === null || place === null
         ? []
-        : readTaskPeople({ hostId: host.id, workspaceId, projectId, placeId: place.id }),
+        : readTaskPeople({ hostId: peopleHostId, workspaceId, projectId, placeId: place.id }),
   });
   const visibility = useKeyedRead({
     key: host?.id === 'github' && place?.isPublic === null ? spot : null,
@@ -97,6 +99,7 @@ export const useTaskPlace = ({ source, hosts }: Params): TaskPlaceState => {
     host,
     place,
     isPlacePublic: (place?.isPublic ?? visibility.value) === true,
+    hasPeople: peopleHostId !== null,
     personId: pickedPerson !== null && pickedPerson.spot === spot ? pickedPerson.id : null,
     places,
     people,

@@ -43,7 +43,6 @@ export const taskAnswers = {
   linear_issue_people: () => PEOPLE,
   jira_issue_people: () => PEOPLE,
   gitlab_issue_people: () => PEOPLE,
-  github_issue_people: () => PEOPLE,
   jira_issue_kind: () => ({
     typeId: '10001',
     typeName: 'Task',

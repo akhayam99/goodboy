@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { FieldError, Listbox, ScrollFade, SegmentedTabs } from '@goodboy/ui';
+import { FieldError, Listbox, ScrollFade, SegmentedTabs, cn } from '@goodboy/ui';
 import { IntegrationGlyph } from '../../../shared/components/IntegrationGlyph';
 import type { TaskPlaceState } from '../hooks/useTaskPlace';
 import { TASK_HOST_COPY } from '../TASK_HOST_COPY';
@@ -44,7 +44,9 @@ export const TaskWhere = ({ hosts, where, stop, isCreating }: Props) => {
           />
         </ScrollFade>
       )}
-      <div className="grid min-w-0 grid-cols-1 gap-tight sm:grid-cols-2">
+      <div
+        className={cn('grid min-w-0 grid-cols-1 gap-tight', where.hasPeople && 'sm:grid-cols-2')}
+      >
         <div className="flex min-w-0 flex-col gap-1">
           <span className="text-meta text-muted-foreground">{copy.place}</span>
           <Listbox
@@ -75,28 +77,30 @@ export const TaskWhere = ({ hosts, where, stop, isCreating }: Props) => {
             </span>
           ) : null}
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-meta text-muted-foreground">Person</span>
-          <Listbox
-            ariaLabel="Person"
-            size="md"
-            isBlock
-            disabled={isCreating || place === null || people.status === 'failed'}
-            isBusy={people.status === 'loading'}
-            noun="person"
-            options={[
-              { value: NOBODY, label: 'Nobody' },
-              ...(people.value ?? []).map(({ id, name }) => ({ value: id, label: name })),
-            ]}
-            value={where.personId ?? NOBODY}
-            {...(isPersonMissing && { errorId: personErrorId })}
-            onChange={(id) => where.pickPerson({ id: id === NOBODY ? null : id })}
-          />
-          <FieldError
-            id={personErrorId}
-            error={isPersonMissing ? `${place?.name ?? copy.place} needs a person.` : null}
-          />
-        </div>
+        {where.hasPeople ? (
+          <div className="flex min-w-0 flex-col gap-1">
+            <span className="text-meta text-muted-foreground">Person</span>
+            <Listbox
+              ariaLabel="Person"
+              size="md"
+              isBlock
+              disabled={isCreating || place === null || people.status === 'failed'}
+              isBusy={people.status === 'loading'}
+              noun="person"
+              options={[
+                { value: NOBODY, label: 'Nobody' },
+                ...(people.value ?? []).map(({ id, name }) => ({ value: id, label: name })),
+              ]}
+              value={where.personId ?? NOBODY}
+              {...(isPersonMissing && { errorId: personErrorId })}
+              onChange={(id) => where.pickPerson({ id: id === NOBODY ? null : id })}
+            />
+            <FieldError
+              id={personErrorId}
+              error={isPersonMissing ? `${place?.name ?? copy.place} needs a person.` : null}
+            />
+          </div>
+        ) : null}
       </div>
       {places.status === 'failed' ? <ReadFailed text={noAnswer} onRetry={places.retry} /> : null}
       {people.status === 'failed' && kind.status !== 'failed' ? (

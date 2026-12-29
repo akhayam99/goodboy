@@ -456,6 +456,40 @@ describe('when the host does not say yes', () => {
 });
 
 describe('where it goes', () => {
+  it('offers no person on GitHub, and asks for nobody', async () => {
+    const asked: Array<string> = [];
+    const heard = ({ command }: { readonly command: string }) => {
+      asked.push(command);
+      return taskAnswers.gitlab_issue_people();
+    };
+    show({
+      bindings: [taskBindingOf({ provider: 'gitlab', workspaceId })],
+      hasGithub: true,
+      answers: {
+        gitlab_issue_people: () => heard({ command: 'gitlab_issue_people' }),
+        github_issue_people: () => heard({ command: 'github_issue_people' }),
+        gh_run: () => heard({ command: 'gh_run' }),
+        github_create_issue: (args: Sent) => {
+          sent.push(args);
+          return taskAnswers.github_create_issue();
+        },
+      },
+    });
+    await pick({ field: 'Project', name: 'harborline/ledger-core' });
+    await pick({ field: 'Person', name: 'Luca Prim' });
+    fireEvent.click(screen.getByRole('tab', { name: /GitHub/ }));
+    await pick({ field: 'Repository', name: 'harborline/ledger-core' });
+    await waitFor(() => expect(createButton()).toHaveProperty('disabled', false), WAIT);
+    expect(screen.queryByRole('combobox', { name: 'Person' })).toBeNull();
+    expect(screen.queryByText('Person')).toBeNull();
+    await press();
+
+    await screen.findByText('ledger-core#15 is created', undefined, WAIT);
+    expect(screen.queryByText(/assigned/)).toBeNull();
+    expect(sent.map(({ draft }) => draft['assigneeId'])).toEqual([null]);
+    expect(asked).toEqual(['gitlab_issue_people']);
+  });
+
   it('shows the tasks this thread already has', async () => {
     show({
       answers: {

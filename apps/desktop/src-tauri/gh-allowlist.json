@@ -147,8 +147,7 @@
       "flags": [
         { "name": "--repo", "slot": "slug" },
         { "name": "--title", "slot": "text" },
-        { "name": "--body", "slot": "text" },
-        { "name": "--assignee", "slot": "word" }
+        { "name": "--body", "slot": "text" }
       ]
     },
     {
