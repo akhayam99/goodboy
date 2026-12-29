@@ -1,7 +1,7 @@
-import { Fragment, useMemo } from 'react';
+import { Fragment } from 'react';
 import { AnchoredPopover, Button, cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
-import type { AutoTreeId, Session } from '@goodboy/types';
+import type { AgentId, AutoTreeId, Session } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { autoLimitOpenEvent } from '../../chat/autoLimitOpenEvent';
 import { leadBudgetStepsOf } from '../../chat/leadBudgetStepsOf';
@@ -11,17 +11,18 @@ import { leadLimitFiguresOf } from '../../chat/leadLimitFiguresOf';
 import { spentOfLimitTextOf } from '../../chat/spentOfLimitTextOf';
 import { leadSpendToneOf } from '../leadSpendToneOf';
 import { CoverageNotice } from '../../../../shared/components/CoverageNotice';
-import { turnCoverageOf } from '../../../budget/turnCoverageOf';
+import { useLeadTurnCoverage } from '../../hooks/useLeadTurnCoverage';
 import type { LeadSpendFigures } from '../../../session/glance/leadSpendRowsOf';
 
 type Props = {
   readonly session: Session;
   readonly treeId: AutoTreeId;
+  readonly rootAgentId: AgentId;
   readonly facts: AutoBudgetFacts;
   readonly figures: LeadSpendFigures;
 };
 
-export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
+export const LeadSpendChip = ({ session, treeId, rootAgentId, facts, figures }: Props) => {
   const sessionId = session.id;
   const dropdown = useDropdown({
     expectedHeight: 320,
@@ -34,8 +35,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
       (state.autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)?.tree
         .turnsUsed ?? 0,
   );
-  const telemetry = useAppStore((state) => state.sessionTelemetry[sessionId]);
-  const coverage = useMemo(() => turnCoverageOf({ records: telemetry ?? [] }), [telemetry]);
+  const coverage = useLeadTurnCoverage({ sessionId, rootAgentId });
   const chipText = spentOfLimitTextOf({ facts });
   const tone = leadSpendToneOf({ facts });
 

@@ -92,11 +92,14 @@ spent so far (`autoLiveUsdSql`).
   recorded nothing, with `cost_known` 0.
 - **Stop run** and a restart keep what was spent. A stopped child settles at what
   its run recorded, and the Lead's turn at the same or, with nothing recorded, at
-  its hold (`reconcileStoppedAutoReservationsStatement`). A cost that arrives after
+  its hold (`reconcileStoppedAutoReservationsStatement`). A turn whose CLI reports
+  only at the end has recorded nothing when the app quits in the middle of it. A cost that arrives after
   the stop replaces that figure once (`chargeLateAttempt`).
 - A turn with no price (Copilot, or a model with no known price) counts 0, so
   the limit can't stop it. The **Spend** popover of a Lead with a limit says how many
-  turns that is (`CoverageNotice`).
+  turns that is, of the Lead and the agents under it (`useLeadTurnCoverage`).
+- A Lead's turn that goes on with another provider or a new chat costs the sum of its
+  runs (`earlierRunIds`).
 - A reservation stored on an attempt row is read as holding nothing.
 
 The prompt tells Auto the spend left (`autoBudgetPromptLine`), never a count of

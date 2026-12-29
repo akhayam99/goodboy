@@ -16,6 +16,7 @@ import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import {
   brandId,
+  type AgentId,
   type AutoTreeId,
   type IsoDateTime,
   type ProviderName,
@@ -24,7 +25,7 @@ import {
   type TelemetryRecordId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { aSession } from '@goodboy/types/testing';
+import { aSession, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -92,10 +93,39 @@ const CLAUDE_TURN = turnOf({
 
 const COPILOT_TURN = turnOf({ id: 'copilot', provider: 'copilot', model: 'gpt-5.6', usd: 0 });
 
+const OTHER_TURN = turnOf({ id: 'other', provider: 'copilot', model: 'gpt-5.6', usd: 0 });
+
+const LEAD = anAgent({
+  id: brandId<AgentId>({ value: 'agent-lead' }),
+  sessionId: AUTO_SEED_SESSION,
+  runId: CLAUDE_TURN.runId,
+});
+
+const HELPER = anAgent({
+  id: brandId<AgentId>({ value: 'agent-helper' }),
+  sessionId: AUTO_SEED_SESSION,
+  parentAgentId: LEAD.id,
+  runId: COPILOT_TURN.runId,
+});
+
+const OTHER = anAgent({
+  id: brandId<AgentId>({ value: 'agent-other' }),
+  sessionId: AUTO_SEED_SESSION,
+  runId: OTHER_TURN.runId,
+});
+
 let useAppStore: StoryStore;
 
 const show = () => {
-  render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
+  render(
+    <LeadSpendChip
+      session={SESSION}
+      treeId={TREE_ID}
+      rootAgentId={LEAD.id}
+      facts={FACTS}
+      figures={FIGURES}
+    />,
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Spent $0.85 of $5.00' }));
   return screen.getByRole('dialog', { name: 'Spend' });
 };
@@ -112,7 +142,15 @@ afterEach(cleanup);
 
 describe('the spend chip of a run', () => {
   it('says what is spent of the limit on the chip, never a request', () => {
-    render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
+    render(
+      <LeadSpendChip
+        session={SESSION}
+        treeId={TREE_ID}
+        rootAgentId={LEAD.id}
+        facts={FACTS}
+        figures={FIGURES}
+      />,
+    );
 
     screen.getByRole('button', { name: 'Spent $0.85 of $5.00' });
     expect(screen.getByRole('button', { name: /Spent/ }).textContent).toBe('$0.85 of $5.00');
@@ -140,16 +178,20 @@ describe('the spend chip of a run', () => {
     ).toEqual(['Lead$0.60 · 70%', 'Implementer$0.20', '2 more$0.05']);
   });
 
-  it('says the limit leaves out the turns of a provider with no price', () => {
+  it('says the limit leaves out the turns of this Lead that have no price', () => {
     useAppStore.setState({
-      sessionTelemetry: { [AUTO_SEED_SESSION]: [CLAUDE_TURN, COPILOT_TURN] },
+      sessionPhaseRuns: { [AUTO_SEED_SESSION]: [LEAD, HELPER, OTHER] },
+      sessionTelemetry: { [AUTO_SEED_SESSION]: [CLAUDE_TURN, COPILOT_TURN, OTHER_TURN] },
     });
 
     within(show()).getByText("No price for 1 of 2 turns, so a limit can't include them");
   });
 
   it('says nothing about prices when every turn has one', () => {
-    useAppStore.setState({ sessionTelemetry: { [AUTO_SEED_SESSION]: [CLAUDE_TURN] } });
+    useAppStore.setState({
+      sessionPhaseRuns: { [AUTO_SEED_SESSION]: [LEAD, OTHER] },
+      sessionTelemetry: { [AUTO_SEED_SESSION]: [CLAUDE_TURN, OTHER_TURN] },
+    });
 
     expect(within(show()).queryByText(/No price for/)).toBeNull();
   });
@@ -168,6 +210,7 @@ describe('the spend chip of a run', () => {
       <LeadSpendChip
         session={SESSION}
         treeId={TREE_ID}
+        rootAgentId={LEAD.id}
         facts={{ ...FACTS, capUsd: null, remainingUsd: null }}
         figures={FIGURES}
       />,
@@ -188,6 +231,7 @@ describe('the spend chip of a run', () => {
       <LeadSpendChip
         session={SESSION}
         treeId={TREE_ID}
+        rootAgentId={LEAD.id}
         facts={{ ...FACTS, remainingUsd: left }}
         figures={FIGURES}
       />,
@@ -199,7 +243,15 @@ describe('the spend chip of a run', () => {
   });
 
   it('opens from the limit event that the dock and the queue send', () => {
-    render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
+    render(
+      <LeadSpendChip
+        session={SESSION}
+        treeId={TREE_ID}
+        rootAgentId={LEAD.id}
+        facts={FACTS}
+        figures={FIGURES}
+      />,
+    );
     expect(screen.queryByRole('dialog', { name: 'Spend' })).toBeNull();
 
     act(() => {

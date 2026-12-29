@@ -161,6 +161,25 @@ describe('sendTurn, provider failure fallback', () => {
     ],
   });
 
+  it('names the failed run when the retry settles, so both can be paid for', async () => {
+    setup();
+    storySpies.runTurn.mockImplementationOnce(async function* () {
+      throw new Error('rate limit exceeded for this account');
+    });
+    const onSettled = vi.fn();
+
+    await useAppStore
+      .getState()
+      .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go', onSettled });
+
+    const [failed, retried] = storySpies.runTurn.mock.calls.map(([input]) => input?.runId);
+    expect(failed).not.toBe(retried);
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    expect(onSettled).toHaveBeenCalledWith(
+      expect.objectContaining({ runId: retried, earlierRunIds: [failed] }),
+    );
+  });
+
   it('retries a usage-limit failure once on a cheaper model of the same provider', async () => {
     setup();
     storySpies.runTurn.mockImplementationOnce(async function* () {
