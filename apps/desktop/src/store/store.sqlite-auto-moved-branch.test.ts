@@ -158,6 +158,20 @@ describe('a branch whose folder was moved to another branch', () => {
     expect(child).toMatchObject({ kind: 'forked', mountId: own?.id, branch: FIRST });
   });
 
+  it('is opened in a folder of its own when git names no branch in the old one', async () => {
+    const sessionId = await bootWithFirst();
+    const [first] = await foldersOf(sessionId);
+    diskBranches.delete(first?.worktree_path ?? '');
+
+    const mounted = await open({ sessionId, branch: FIRST });
+    const child = await fork({ sessionId, branch: FIRST });
+
+    expect(mounted).toMatchObject({ kind: 'mounted', branch: FIRST });
+    const own = (await foldersOf(sessionId)).find((folder) => folder.id !== first?.id);
+    expect(diskBranches.get(own?.worktree_path ?? '')).toBe(FIRST);
+    expect(child).toMatchObject({ kind: 'forked', mountId: own?.id, branch: FIRST });
+  });
+
   it('gets a new folder when the session already follows the move', async () => {
     const sessionId = await bootWithFirst();
     const made = await fork({ sessionId, branch: OTHER });

@@ -11,9 +11,12 @@ type Params = {
 
 export const isFolderOnBranch = async ({ folder }: Params): Promise<boolean> => {
   const { worktreePath, branch, isAttached = true } = folder;
+  if (worktreePath === null || !isAttached) {
+    return true;
+  }
   const onDisk = await diskBranchOf({
     view: { worktreePath, isAttached },
     readStatus: worktreeStatus,
   });
-  return onDisk === null || onDisk === undefined || onDisk === branch;
+  return onDisk === branch;
 };
