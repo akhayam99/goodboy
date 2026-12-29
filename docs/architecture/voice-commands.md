@@ -415,7 +415,8 @@ from its start until the end fits.
 - `look.mails` takes an optional query. It lists at most 10 mails of `mailLooks`,
   the rows **For you** or the ones that match, never a closed mail or an imitator.
 - `look.mail` takes the handle of a mail. `warmNamedLook` calls `loadMailLook`,
-  which reads the whole mail and judges it again before any text goes out.
+  which reads the whole mail and judges it again before any text goes out. Its
+  code and its locks load together on the first mail read (`mailLookActions`).
 
 A mail read changes four more things, all from `isMailLook`:
 

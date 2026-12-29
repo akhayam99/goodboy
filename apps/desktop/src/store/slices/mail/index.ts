@@ -1,3 +1,4 @@
+import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 import { askMailDraft } from './askMailDraft';
 import { clearMailChat } from './clearMailChat';
@@ -14,7 +15,6 @@ import { keepMailMarks } from './keepMailMarks';
 import { leaveMail } from './leaveMail';
 import { loadMail } from './loadMail';
 import { loadMailAccounts } from './loadMailAccounts';
-import { loadMailLook } from './loadMailLook';
 import { markMailRow } from './markMailRow';
 import { noteMailOnScreen } from './noteMailOnScreen';
 import { beginMailTurn } from './beginMailTurn';
@@ -25,32 +25,39 @@ import { takeMailAsk } from './takeMailAsk';
 import { undoMailMark } from './undoMailMark';
 import { unhideMail } from './unhideMail';
 
-export const createMailSlice = ({ set, get }: SliceDeps) => ({
-  loadMailAccounts: loadMailAccounts({ set, get }),
-  connectMailAccount: connectMailAccount({ set, get }),
-  connectMacMail: connectMacMail({ set, get }),
-  disconnectMailAccount: disconnectMailAccount({ set, get }),
-  keepMailConnect: keepMailConnect({ set }),
-  keepMailMarks: keepMailMarks({ set, get }),
-  dismissMailConnected: dismissMailConnected({ set }),
-  dismissMailWelcome: dismissMailWelcome({ set }),
-  showMailAccount: showMailAccount({ set, get }),
-  leaveMail: leaveMail(),
-  loadMail: loadMail({ set, get }),
-  markMailRow: markMailRow({ set, get }),
-  undoMailMark: undoMailMark({ set, get }),
-  hideMail: hideMail({ set, get }),
-  unhideMail: unhideMail({ set, get }),
-  sealMail: sealMail({ set }),
-  eraseMailData: eraseMailData({ set, get }),
-  beginMailTurn: beginMailTurn({ set, get }),
-  settleMailTurn: settleMailTurn({ set, get }),
-  dropMailTurn: dropMailTurn({ set }),
-  clearMailChat: clearMailChat({ set }),
-  loadMailLook: loadMailLook({ set, get }),
-  askMailDraft: askMailDraft({ set }),
-  takeMailAsk: takeMailAsk({ set, get }),
-  noteMailOnScreen: noteMailOnScreen({ set }),
-});
+export const createMailSlice = ({ set, get }: SliceDeps) => {
+  const later = onDemandActions({
+    get,
+    title: "Couldn't read your mail",
+    load: async () => (await import('./mailLookActions')).createMailLookActions({ set, get }),
+  });
+  return {
+    loadMailAccounts: loadMailAccounts({ set, get }),
+    connectMailAccount: connectMailAccount({ set, get }),
+    connectMacMail: connectMacMail({ set, get }),
+    disconnectMailAccount: disconnectMailAccount({ set, get }),
+    keepMailConnect: keepMailConnect({ set }),
+    keepMailMarks: keepMailMarks({ set, get }),
+    dismissMailConnected: dismissMailConnected({ set }),
+    dismissMailWelcome: dismissMailWelcome({ set }),
+    showMailAccount: showMailAccount({ set, get }),
+    leaveMail: leaveMail(),
+    loadMail: loadMail({ set, get }),
+    markMailRow: markMailRow({ set, get }),
+    undoMailMark: undoMailMark({ set, get }),
+    hideMail: hideMail({ set, get }),
+    unhideMail: unhideMail({ set, get }),
+    sealMail: sealMail({ set }),
+    eraseMailData: eraseMailData({ set, get }),
+    beginMailTurn: beginMailTurn({ set, get }),
+    settleMailTurn: settleMailTurn({ set, get }),
+    dropMailTurn: dropMailTurn({ set }),
+    clearMailChat: clearMailChat({ set }),
+    loadMailLook: later((actions) => actions.loadMailLook),
+    askMailDraft: askMailDraft({ set }),
+    takeMailAsk: takeMailAsk({ set, get }),
+    noteMailOnScreen: noteMailOnScreen({ set }),
+  };
+};
 
 export { mailInitialState } from './state';
