@@ -58,11 +58,6 @@ provider, session or model row sums its own records through `totalUsd` in the
 same file. The overview empty state says in one line what fills it, whatever
 was spent today.
 
-Impact's **Results by model** has its own owner: `modelOutcomeFigures`
-(`features/impact/utils/modelOutcomeFigures.ts`) turns the counts of
-`getModelOutcomes` into its shares and its cost per green job. That cost sums the
-results of the Lead's jobs, so it never adds up to a spend number.
-
 `classify_spend` (`src-tauri/src/budget/standing.rs`) alone says where spend
 stands against a limit: clear, near or over. Spend equal to the limit is over,
 and a zero limit is always over. The provider status, the provider alerts and the
@@ -104,10 +99,10 @@ A deleted session shows in Impact with a **Deleted** label and does not open.
 The store reads the archived and deleted spend once when the workspace opens
 (`dormantSpend`) and adds the live sessions on top.
 
-The **Agents** tab reads two histories of different length. **By role** reads agent
-turns, which go after 30 days, so All time shows no more than that. **Results by
-model** reads the Lead's delegations, which no cleanup removes by age, so its All
-time goes back to the first one.
+The **Agents** tab reads two histories of different length. Turns and costs come from
+agent turns, which go after 30 days, so All time shows no more than that. **Green first
+time** reads the Lead's delegations, which no cleanup removes by age, so its All time
+goes back to the first one.
 
 When Impact opens it asks the host before it trusts a stored state:
 

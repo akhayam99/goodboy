@@ -156,9 +156,9 @@ patch of the attempt (`patchLineCountsOf`); a binary file counts as a file only.
 `changedTotals` come from one parser.
 `verified.changedTotals` sums files, added and removed over the attempt's files.
 
-Impact's **Results by model** reads `verified.checksRun.verdict`,
-`verified.changedTotals.files`, `verified.changedLines` and `cost.usd` in SQL
-(`getModelOutcomes`), so renaming one empties its columns with no type error.
+Impact's **Green first time** reads `verified.checksRun.verdict`,
+`verified.changedTotals.files` and `verified.changedLines` in SQL
+(`getModelOutcomes`), so renaming one empties the column with no type error.
 
 ## A move to another provider
 

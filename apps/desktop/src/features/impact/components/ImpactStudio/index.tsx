@@ -132,7 +132,6 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
         return (
           <AgentsPanel
             frame={frame}
-            windowId={windowId}
             routing={routing}
             outcomes={outcomes}
             historyStartMs={turnsStartMs}

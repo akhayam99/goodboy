@@ -54,22 +54,34 @@ const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const DAY_MS = 86_400_000;
 const NOW = Date.now();
 const OUTCOMES_SQL = /FROM auto_delegations d/;
-const TABLE = { name: 'Job results by model' } as const;
-const RANKING_NOTE = /This isn't a ranking/;
-const HISTORY_NOTE = /Agent turns are kept for 30 days/;
+const COLUMN = { name: 'Green first time' } as const;
 
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
+
+type SpanSeed = {
+  readonly db: Database;
+  readonly id: string;
+  readonly model: string;
+  readonly role?: string;
+};
+
+const seedSpan = async ({ db, id, model, role = 'implementer' }: SpanSeed): Promise<void> => {
+  await db.execute(
+    `INSERT INTO agent_turn_spans
+       (run_id, workspace_id, step_role, provider, model, effort, started_at, ended_at,
+        end_reason, cost_usd)
+     VALUES (?, ?, ?, 'anthropic', ?, 'medium', ?, ?, 'succeeded', 0.5)`,
+    [id, WORKSPACE_ID, role, model, NOW - 120_000, NOW - 60_000],
+  );
+};
 
 type JobsSeed = {
   readonly db: Database;
   readonly prefix: string;
   readonly model: string;
   readonly count: number;
-  readonly green?: number;
+  readonly green: number;
   readonly endedAt?: number;
-  readonly hasChecks?: boolean;
-  readonly hasMoved?: boolean;
-  readonly costUsd?: number;
 };
 
 const seedJobs = async ({
@@ -77,11 +89,8 @@ const seedJobs = async ({
   prefix,
   model,
   count,
-  green = count,
+  green,
   endedAt = NOW - 60_000,
-  hasChecks = true,
-  hasMoved = false,
-  costUsd = 0.5,
 }: JobsSeed): Promise<void> => {
   for (let index = 0; index < count; index += 1) {
     const id = `${prefix}-${index}`;
@@ -99,28 +108,13 @@ const seedJobs = async ({
         id,
         `${id}-1`,
         JSON.stringify({ mountId: 'mount-ledger-core', branch: `fix/${id}` }),
+        JSON.stringify({ provider: 'anthropic', model }),
         JSON.stringify({
-          provider: 'anthropic',
-          model,
-          ...(hasMoved && { failovers: ['Moved to Codex'] }),
-        }),
-        JSON.stringify({
-          verified: {
-            changedLines: 20,
-            ...(hasChecks && { checksRun: { verdict: index < green ? 'green' : 'red' } }),
-          },
-          cost: { usd: costUsd },
+          verified: { changedLines: 20, checksRun: { verdict: index < green ? 'green' : 'red' } },
         }),
         endedAt - 60_000,
         endedAt,
       ],
-    );
-    await db.execute(
-      `INSERT INTO auto_attempts
-         (id, delegation_id, tree_id, generation, ordinal, state, outcome, run_id, started_at,
-          ended_at)
-       VALUES (?, ?, 'tree-1', 1, 1, 'ended', 'completed', ?, ?, ?)`,
-      [`${id}-1`, id, `run-${id}`, endedAt - 60_000, endedAt],
     );
   }
 };
@@ -136,6 +130,9 @@ beforeEach(async () => {
   const db = await openStorySqlite();
   await seedAutoSession({ db });
   await seedAutoTree({ db });
+  await seedSpan({ db, id: 'run-sonnet', model: 'claude-sonnet-5-5' });
+  await seedSpan({ db, id: 'run-haiku', model: 'claude-haiku-5-5' });
+  await seedSpan({ db, id: 'run-scout', model: 'claude-haiku-5-5', role: 'scout' });
   useAppStore.setState({ workspaces: [workspace], currentWorkspaceId: WORKSPACE_ID });
 });
 
@@ -144,101 +141,61 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+type OpenParams = {
+  readonly role: 'Implementer' | 'Scout';
+};
+
+const openRole = async ({ role }: OpenParams): Promise<HTMLElement> => {
+  const toggle = await screen.findByRole('button', { name: `${role} models` });
+  if (toggle.getAttribute('aria-expanded') === 'false') {
+    fireEvent.click(toggle);
+  }
+  return screen.findByRole('table', { name: `${role} models` });
+};
+
 const openAgents = (): void => {
   render(<ImpactStudio workspaceId={WORKSPACE_ID} onClose={vi.fn()} />);
   fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
 };
 
-type RowParams = {
-  readonly table: HTMLElement;
-  readonly model: string;
-};
+const lastCellsOf = (table: HTMLElement): ReadonlyArray<string | null | undefined> =>
+  within(table)
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent)
+    .sort();
 
-const cellsOf = ({ table, model }: RowParams): ReadonlyArray<string> => {
-  const row = table.querySelector<HTMLElement>(`[data-outcome="implementer//${model}"]`);
-  return row === null
-    ? []
-    : within(row)
-        .getAllByRole('cell')
-        .slice(1)
-        .map((cell) => cell.textContent ?? '');
-};
-
-describe('Impact, Results by model', () => {
-  it('shows a share with its count and range from ten jobs, and says when there are too few', async () => {
+describe('Impact, the first checks of each model', () => {
+  it('shows how many jobs were green first time, and a dash where nothing was checked', async () => {
     const db = storySqlite();
-    await seedJobs({ db, prefix: 'a', model: 'claude-sonnet-5-5', count: 10, green: 8 });
-    await seedJobs({ db, prefix: 'b', model: 'claude-haiku-5-5', count: 9 });
+    await seedJobs({ db, prefix: 'a', model: 'claude-sonnet-5-5', count: 12, green: 8 });
     openAgents();
 
-    const table = await screen.findByRole('table', TABLE);
-    expect(cellsOf({ table, model: 'claude-sonnet-5-5' })).toEqual([
-      '10',
-      '80%8 of 10, likely 49% to 94%',
-      '0%0 of 10',
-      '0',
-      '$0.6310 jobs',
-    ]);
-    expect(cellsOf({ table, model: 'claude-haiku-5-5' })).toEqual([
-      '9',
-      'Not enough data9 of 10 jobs needed',
-      'Not enough data9 of 10 jobs needed',
-      '0',
-      'Not enough data9 of 10 jobs needed',
-    ]);
-    screen.getByText(RANKING_NOTE);
-    screen.getByText('Checks count for 19 of 19 jobs.');
+    const table = await openRole({ role: 'Implementer' });
+    await within(table).findByRole('columnheader', COLUMN);
+    expect(lastCellsOf(table)).toEqual(['-', '8 of 12 jobs']);
   });
 
-  it('never shows an unknown cost as zero', async () => {
+  it('has no column for a role with no checked job', async () => {
     const db = storySqlite();
-    await seedJobs({ db, prefix: 'a', model: 'claude-sonnet-5-5', count: 12, costUsd: 0 });
+    await seedJobs({ db, prefix: 'a', model: 'claude-haiku-5-5', count: 1, green: 1 });
     openAgents();
+    await within(await openRole({ role: 'Implementer' })).findByText('1 of 1 job');
 
-    const table = await screen.findByRole('table', TABLE);
-    expect(cellsOf({ table, model: 'claude-sonnet-5-5' })[4]).toBe(
-      'Not enough data0 of 10 jobs needed',
-    );
+    const table = await openRole({ role: 'Scout' });
+
+    expect(within(table).queryByRole('columnheader', COLUMN)).toBeNull();
   });
 
-  it('says where to tick checks only when no job has a verdict, and counts the moved jobs apart', async () => {
+  it('reads nothing before the tab opens, draws no figure while it reads, and drops a late answer', async () => {
     const db = storySqlite();
-    await seedJobs({ db, prefix: 'a', model: 'claude-sonnet-5-5', count: 2, hasChecks: false });
-    await seedJobs({ db, prefix: 'm', model: 'claude-sonnet-5-5', count: 1, hasMoved: true });
-    openAgents();
-
-    await screen.findByText(
-      'Checks count for 0 of 2 jobs. Tick scripts as Auto checks in the project settings to measure this. 1 job moved between models and is left out.',
-    );
-  });
-
-  it('shows an empty state when no job finished in the window', async () => {
-    await seedJobs({
-      db: storySqlite(),
-      prefix: 'old',
-      model: 'claude-sonnet-5-5',
-      count: 1,
-      endedAt: NOW - 40 * DAY_MS,
-    });
-    openAgents();
-
-    await screen.findByText('No finished jobs in this window');
-    expect(screen.queryByRole('table', TABLE)).toBeNull();
-    expect(screen.queryByText(HISTORY_NOTE)).toBeNull();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
-    await screen.findByRole('table', TABLE);
-    screen.getByText(HISTORY_NOTE);
-  });
-
-  it('reads nothing before the tab opens, shows no figure while it reads, and drops a late answer', async () => {
-    const db = storySqlite();
-    await seedJobs({ db, prefix: 'new', model: 'claude-sonnet-5-5', count: 1 });
+    await seedJobs({ db, prefix: 'new', model: 'claude-sonnet-5-5', count: 1, green: 1 });
     await seedJobs({
       db,
       prefix: 'old',
-      model: 'claude-haiku-5-5',
+      model: 'claude-sonnet-5-5',
       count: 1,
+      green: 0,
       endedAt: NOW - 20 * DAY_MS,
     });
     const select = db.select.bind(db);
@@ -255,35 +212,36 @@ describe('Impact, Results by model', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
     await waitFor(() => expect(held).toHaveLength(1));
-    screen.getByRole('status', { name: 'Loading job results' });
-    expect(screen.queryByText(/Not enough data|No finished jobs|Checks count for/)).toBeNull();
+    const reading = await openRole({ role: 'Implementer' });
+    expect(within(reading).queryByRole('columnheader', COLUMN)).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: '7 days' }));
     await waitFor(() => expect(held).toHaveLength(2));
     held[1]?.();
-    const table = await screen.findByRole('table', TABLE);
+    const table = await openRole({ role: 'Implementer' });
+    await within(table).findByText('1 of 1 job');
     held[0]?.();
     await act(async () => undefined);
 
-    expect(cellsOf({ table, model: 'claude-sonnet-5-5' })[0]).toBe('1');
-    expect(cellsOf({ table, model: 'claude-haiku-5-5' })).toEqual([]);
+    expect(lastCellsOf(await openRole({ role: 'Implementer' }))).toEqual(['-', '1 of 1 job']);
   });
 
-  it('keeps By role when the job results fail, and reads them again on retry', async () => {
+  it('keeps the roles when the check results fail, and reads them again on retry', async () => {
     await seedJobs({
       db: storySqlite(),
       prefix: 'a',
       model: 'claude-sonnet-5-5',
       count: 1,
+      green: 1,
     });
     injectDbFault({ match: OUTCOMES_SQL });
     openAgents();
 
     const retry = await screen.findByRole('button', { name: /retry/i });
-    await screen.findByText('No agent turns in this window');
-    expect(screen.queryByText(/Not enough data|No finished jobs/)).toBeNull();
+    const table = await openRole({ role: 'Implementer' });
+    expect(within(table).queryByRole('columnheader', COLUMN)).toBeNull();
     fireEvent.click(retry);
 
-    await screen.findByRole('table', TABLE);
+    await within(table).findByText('1 of 1 job');
   });
 });

@@ -95,7 +95,6 @@ export const ImpactSceneBody = ({ mode }: Props) => {
           {mode === 'agents' ? (
             <AgentsPanel
               frame={frame}
-              windowId="last30"
               routing={AGENTS_SCENE_ROUTING}
               outcomes={AGENTS_SCENE_READ}
               historyStartMs={null}

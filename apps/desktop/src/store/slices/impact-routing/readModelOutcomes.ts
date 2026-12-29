@@ -1,4 +1,4 @@
-import type { ModelOutcomes } from '@goodboy/db/model-outcomes';
+import type { ModelOutcomeRow } from '@goodboy/db/model-outcomes';
 import type { WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 
@@ -10,7 +10,7 @@ type Params = {
 export const readModelOutcomes = async ({
   workspaceId,
   sinceMs,
-}: Params): Promise<ModelOutcomes> => {
+}: Params): Promise<ReadonlyArray<ModelOutcomeRow>> => {
   const { getModelOutcomes } = await import('@goodboy/db/model-outcomes');
   return getModelOutcomes({ db: tauriDatabase, workspaceId, sinceMs });
 };

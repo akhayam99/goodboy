@@ -20,7 +20,7 @@ import {
 } from '../test-helpers/auto-seeds';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { insertAutoDelegationStatement, type AutoOutcome } from './auto-delegations';
-import { getModelOutcomes, type ModelOutcomeRow, type ModelOutcomes } from './model-outcomes';
+import { getModelOutcomes, type ModelOutcomeRow } from './model-outcomes';
 import { purgeSessionForDelete } from './session';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -41,12 +41,10 @@ type JobSeed = {
   readonly verdict?: Verdict | null;
   readonly files?: number;
   readonly lines?: number;
-  readonly costUsd?: number | null;
   readonly attempts?: number;
   readonly runs?: number;
   readonly settledAt?: number;
   readonly branch?: string;
-  readonly difficulty?: string;
   readonly replaces?: string;
   readonly retryOf?: string;
   readonly from?: 'auto' | 'auto-message' | 'user';
@@ -79,7 +77,6 @@ const seedJob = async ({ db, job }: SeedParams): Promise<void> => {
       role: job.role ?? 'implementer',
       request: {
         task: 'Round ledger-core totals',
-        ...(job.difficulty !== undefined && { difficulty: job.difficulty }),
         ...(job.replaces !== undefined && { replaces: job.replaces }),
         ...(job.from !== undefined && { continueWith: { from: job.from, text: 'Go on' } }),
       },
@@ -138,7 +135,6 @@ const seedJob = async ({ db, job }: SeedParams): Promise<void> => {
           ...(job.lines !== undefined && { changedLines: job.lines }),
           ...(verdict !== null && { checksRun: { verdict, reason: null, commit: 'abc123' } }),
         },
-        cost: { usd: job.costUsd === undefined ? 0.5 : job.costUsd, basis: 'reported' },
       }),
       job.id,
     ],
@@ -164,145 +160,89 @@ type ReadParams = {
   readonly sinceMs?: number | null;
 };
 
-const read = ({ db, sinceMs = null }: ReadParams): Promise<ModelOutcomes> =>
+const read = ({ db, sinceMs = null }: ReadParams): Promise<ReadonlyArray<ModelOutcomeRow>> =>
   getModelOutcomes({ db, workspaceId: WORKSPACE, sinceMs });
 
-const outcomesOf = async ({ jobs }: WorldParams): Promise<ModelOutcomes> =>
+const outcomesOf = async ({ jobs }: WorldParams): Promise<ReadonlyArray<ModelOutcomeRow>> =>
   read({ db: await worldOf({ jobs }) });
 
-const onlyRow = (outcomes: ModelOutcomes): ModelOutcomeRow | undefined => {
-  expect(outcomes.rows).toHaveLength(1);
-  return outcomes.rows[0];
-};
+const sonnetWith = (counts: Pick<ModelOutcomeRow, 'checkedJobs' | 'firstGreenJobs'>) => ({
+  role: 'implementer',
+  provider: 'anthropic',
+  model: 'claude-sonnet-5-5',
+  ...counts,
+});
 
-describe('job results by model', () => {
+describe('the first checks of a job, by model', () => {
   it('returns no rows for a workspace with no jobs', async () => {
-    expect(await outcomesOf({ jobs: [] })).toEqual({
-      jobs: 0,
-      verdictJobs: 0,
-      checkedJobs: 0,
-      movedJobs: 0,
-      rows: [],
-    });
+    expect(await outcomesOf({ jobs: [] })).toEqual([]);
   });
 
-  it('counts each role, provider and model on its own row, in role order then by jobs', async () => {
+  it('counts each role, provider and model on its own row', async () => {
     const outcomes = await outcomesOf({
       jobs: [
         { id: 'a', at: NOW, role: 'docs' },
-        { id: 'b', at: NOW, model: 'claude-opus-5-5', verdict: 'red', costUsd: 2 },
+        { id: 'b', at: NOW, model: 'claude-opus-5-5', verdict: 'red' },
         { id: 'c', at: NOW },
-        { id: 'd', at: NOW, verdict: 'red', costUsd: 1.25 },
+        { id: 'd', at: NOW, verdict: 'red' },
         { id: 'e', at: NOW, provider: 'cursor' },
       ],
     });
 
     expect(
-      outcomes.rows.map((row) => [row.role, row.provider, row.model, row.jobs, row.firstGreenJobs]),
+      outcomes.map((row) => [
+        row.role,
+        row.provider,
+        row.model,
+        row.firstGreenJobs,
+        row.checkedJobs,
+      ]),
     ).toEqual([
-      ['implementer', 'anthropic', 'claude-sonnet-5-5', 2, 1],
-      ['implementer', 'anthropic', 'claude-opus-5-5', 1, 0],
-      ['implementer', 'cursor', 'claude-sonnet-5-5', 1, 1],
       ['docs', 'anthropic', 'claude-sonnet-5-5', 1, 1],
+      ['implementer', 'anthropic', 'claude-opus-5-5', 0, 1],
+      ['implementer', 'anthropic', 'claude-sonnet-5-5', 1, 2],
+      ['implementer', 'cursor', 'claude-sonnet-5-5', 1, 1],
     ]);
-    expect(outcomes).toMatchObject({ jobs: 5, verdictJobs: 5, checkedJobs: 5, movedJobs: 0 });
-    expect(outcomes.rows[0]).toMatchObject({
-      pricedJobs: 2,
-      pricedGreenJobs: 1,
-      pricedCostUsd: 1.75,
-    });
   });
 
-  it('keeps a job with no verdict in the count and out of the checked jobs', async () => {
+  it('leaves out a job with no verdict and one that changed no file, and keeps one known by its lines', async () => {
     const outcomes = await outcomesOf({
       jobs: [
         { id: 'a', at: NOW },
         { id: 'b', at: NOW, verdict: 'not_checked' },
         { id: 'c', at: NOW, verdict: null },
+        { id: 'd', at: NOW, files: 0 },
+        { id: 'e', at: NOW, files: 0, lines: 0 },
+        { id: 'f', at: NOW, files: 0, lines: 12 },
       ],
     });
 
-    expect(onlyRow(outcomes)).toMatchObject({ jobs: 3, checkedJobs: 1, firstGreenJobs: 1 });
-    expect(outcomes.verdictJobs).toBe(1);
+    expect(outcomes).toEqual([sonnetWith({ checkedJobs: 2, firstGreenJobs: 2 })]);
   });
 
-  it('leaves out of the checked jobs one that changed no file, and keeps one known by its lines', async () => {
-    const outcomes = await outcomesOf({
-      jobs: [
-        { id: 'a', at: NOW, files: 0 },
-        { id: 'b', at: NOW, files: 0, lines: 0 },
-        { id: 'c', at: NOW, files: 0, lines: 12 },
-      ],
-    });
-
-    expect(onlyRow(outcomes)).toMatchObject({ jobs: 3, checkedJobs: 1 });
-    expect(outcomes.verdictJobs).toBe(3);
-  });
-
-  it('reads a red fixed by a continuation as red first, continued, and green at the end', async () => {
-    const outcomes = await outcomesOf({
-      jobs: [
-        { id: 'a', at: NOW, verdict: 'red', costUsd: 0.75, branch: 'fix/rounding' },
-        {
-          id: 'b',
-          at: NOW + 20 * MINUTE,
-          retryOf: 'a',
-          from: 'auto',
-          costUsd: 0.25,
-          branch: 'fix/rounding',
-        },
-      ],
-    });
-
-    expect(onlyRow(outcomes)).toMatchObject({
-      jobs: 1,
-      checkedJobs: 1,
-      firstGreenJobs: 0,
-      completedJobs: 1,
-      continuedJobs: 1,
-      pricedJobs: 1,
-      pricedGreenJobs: 1,
-      pricedCostUsd: 1,
-    });
-  });
-
-  it('counts a user message, a Lead message after the end and a plain retry as continued, not one sent mid-work', async () => {
+  it('keeps a red as red after a continuation or another model fixed it', async () => {
     const later = NOW + 20 * MINUTE;
     const outcomes = await outcomesOf({
       jobs: [
-        { id: 'a', at: NOW },
-        { id: 'a2', at: later, retryOf: 'a', from: 'user' },
-        { id: 'b', at: NOW },
-        { id: 'b2', at: later, retryOf: 'b', from: 'auto' },
-        { id: 'c', at: NOW },
-        { id: 'c2', at: later, retryOf: 'c' },
-        { id: 'd', at: NOW },
-        { id: 'd2', at: later, retryOf: 'd', from: 'auto-message' },
-        { id: 'e', at: NOW },
+        { id: 'a', at: NOW, verdict: 'red', branch: 'fix/rounding' },
+        { id: 'a2', at: later, retryOf: 'a', from: 'auto', branch: 'fix/rounding' },
+        { id: 'b', at: NOW, verdict: 'red', branch: 'fix/export' },
+        { id: 'b2', at: later, retryOf: 'b', model: 'claude-opus-5-5', branch: 'fix/export' },
       ],
     });
 
-    expect(onlyRow(outcomes)).toMatchObject({ jobs: 5, completedJobs: 5, continuedJobs: 3 });
+    expect(outcomes).toEqual([sonnetWith({ checkedJobs: 2, firstGreenJobs: 0 })]);
   });
 
-  it('leaves a job that moved between models out of every row and counts it apart', async () => {
+  it('leaves out a job that moved to another model before its checks', async () => {
     const outcomes = await outcomesOf({
       jobs: [
         { id: 'a', at: NOW },
         { id: 'b', at: NOW, failovers: ['Moved to Codex'] },
-        { id: 'c', at: NOW },
-        {
-          id: 'c2',
-          at: NOW + 20 * MINUTE,
-          retryOf: 'c',
-          from: 'auto',
-          failovers: ['Moved to Codex'],
-        },
       ],
     });
 
-    expect(onlyRow(outcomes)?.jobs).toBe(1);
-    expect(outcomes).toMatchObject({ jobs: 1, movedJobs: 2 });
+    expect(outcomes).toEqual([sonnetWith({ checkedJobs: 1, firstGreenJobs: 1 })]);
   });
 
   it('does not blame a job for a branch whose last checks were red when it started', async () => {
@@ -316,40 +256,28 @@ describe('job results by model', () => {
       ],
     });
 
-    const sonnet = outcomes.rows.find((row) => row.model === 'claude-sonnet-5-5');
-    expect(sonnet).toMatchObject({ jobs: 3, checkedJobs: 2, firstGreenJobs: 1 });
+    expect(outcomes).toContainEqual(sonnetWith({ checkedJobs: 2, firstGreenJobs: 1 }));
   });
 
   it('knows a branch was red even when both jobs settled together after the second one ended', async () => {
     const settledAt = NOW + DAY;
+    const red = { verdict: 'red', branch: 'fix/rounding', settledAt } as const;
     const outcomes = await outcomesOf({
       jobs: [
-        {
-          id: 'a',
-          at: NOW,
-          model: 'claude-haiku-5-5',
-          verdict: 'red',
-          branch: 'fix/rounding',
-          settledAt,
-        },
-        { id: 'b', at: NOW + 30 * MINUTE, verdict: 'red', branch: 'fix/rounding', settledAt },
+        { ...red, id: 'a', at: NOW, model: 'claude-haiku-5-5' },
+        { ...red, id: 'b', at: NOW + 30 * MINUTE },
       ],
     });
 
-    const sonnet = outcomes.rows.find((row) => row.model === 'claude-sonnet-5-5');
-    expect(sonnet).toMatchObject({ jobs: 1, checkedJobs: 0 });
+    expect(outcomes.map((row) => row.model)).toEqual(['claude-haiku-5-5']);
   });
 
-  it('keeps a job that takes over the work of another out of the checked jobs', async () => {
-    const outcomes = await outcomesOf({ jobs: [{ id: 'b', at: NOW, replaces: 'gone' }] });
-
-    expect(onlyRow(outcomes)).toMatchObject({ jobs: 1, checkedJobs: 0, completedJobs: 1 });
-  });
-
-  it('ignores stopped jobs, revisions, adopted chats, other roles, open jobs and unknown models', async () => {
+  it('ignores work that was stopped, unfinished, handed over, revised, adopted, read only or unknown', async () => {
     const outcomes = await outcomesOf({
       jobs: [
         { id: 'stopped', at: NOW, outcome: 'stopped' },
+        { id: 'failed', at: NOW, outcome: 'failed' },
+        { id: 'handed-over', at: NOW, replaces: 'gone' },
         { id: 'revision', at: NOW, reviseOf: 'plan-1' },
         { id: 'adopted', at: NOW, isAdopted: true },
         { id: 'after-adopted', at: NOW + DAY, retryOf: 'adopted', from: 'user' },
@@ -363,21 +291,7 @@ describe('job results by model', () => {
       ],
     });
 
-    expect(outcomes.rows).toEqual([]);
-    expect(outcomes.jobs).toBe(0);
-  });
-
-  it('counts failed, timed out and blocked jobs as unfinished', async () => {
-    const outcomes = await outcomesOf({
-      jobs: [
-        { id: 'a', at: NOW, outcome: 'failed', verdict: null },
-        { id: 'b', at: NOW, outcome: 'timed_out', verdict: null },
-        { id: 'c', at: NOW, outcome: 'blocked', verdict: null },
-        { id: 'd', at: NOW },
-      ],
-    });
-
-    expect(onlyRow(outcomes)).toMatchObject({ jobs: 4, completedJobs: 1, unfinishedJobs: 3 });
+    expect(outcomes).toEqual([]);
   });
 
   it('starts a job at the first agent that ran, never at a start that failed', async () => {
@@ -386,97 +300,26 @@ describe('job results by model', () => {
         { id: 'a', at: NOW, outcome: 'failed', runs: 0, provider: 'codex', model: 'gpt-5.5' },
         { id: 'b', at: NOW, outcome: 'failed', runs: 0, provider: 'codex', model: 'gpt-5.5' },
         { id: 'b2', at: NOW + 20 * MINUTE, retryOf: 'b' },
-        { id: 'c', at: NOW },
-        { id: 'c2', at: NOW + 20 * MINUTE, retryOf: 'c', outcome: 'stopped', attempts: 0 },
       ],
     });
 
-    expect(onlyRow(outcomes)).toMatchObject({
-      provider: 'anthropic',
-      jobs: 2,
-      continuedJobs: 0,
-      unfinishedJobs: 0,
-      pricedJobs: 2,
-    });
+    expect(outcomes).toEqual([sonnetWith({ checkedJobs: 1, firstGreenJobs: 1 })]);
   });
 
-  it('prices only a job whose whole cost is known: one attempt, no zero', async () => {
-    const later = NOW + 20 * MINUTE;
-    const outcomes = await outcomesOf({
-      jobs: [
-        { id: 'known', at: NOW, costUsd: 0.4 },
-        { id: 'two-attempts', at: NOW, attempts: 2 },
-        { id: 'no-cost', at: NOW, costUsd: null },
-        { id: 'zero-cost', at: NOW, costUsd: 0 },
-        { id: 'zero-after', at: NOW },
-        {
-          id: 'zero-after-2',
-          at: later,
-          retryOf: 'zero-after',
-          from: 'auto',
-          outcome: 'failed',
-          verdict: null,
-          costUsd: 0,
-        },
-        { id: 'still-open', at: NOW },
-        { id: 'still-open-2', at: later, retryOf: 'still-open', from: 'user', outcome: null },
-      ],
-    });
-
-    expect(onlyRow(outcomes)).toMatchObject({
-      jobs: 6,
-      checkedJobs: 6,
-      continuedJobs: 2,
-      pricedJobs: 1,
-      pricedGreenJobs: 1,
-      pricedCostUsd: 0.4,
-    });
-  });
-
-  it('charges a red job redone by another model to the model that failed it', async () => {
-    const outcomes = await outcomesOf({
-      jobs: [
-        { id: 'a', at: NOW, verdict: 'red', costUsd: 0.2 },
-        { id: 'a2', at: NOW + 20 * MINUTE, retryOf: 'a', verdict: 'red', costUsd: 0.1 },
-        { id: 'a3', at: NOW + 40 * MINUTE, retryOf: 'a2', model: 'opus', costUsd: 3 },
-        { id: 'b', at: NOW, costUsd: 0.5 },
-      ],
-    });
-
-    const row = onlyRow(outcomes);
-    expect(row).toMatchObject({ jobs: 2, pricedJobs: 2, pricedGreenJobs: 1 });
-    expect(row?.pricedCostUsd).toBeCloseTo(0.8);
-  });
-
-  it('counts the difficulty the Lead gave only where it is one of the three known ones', async () => {
-    const outcomes = await outcomesOf({
-      jobs: [
-        { id: 'a', at: NOW, difficulty: 'heavy' },
-        { id: 'b', at: NOW, difficulty: 'light' },
-        { id: 'c', at: NOW, difficulty: 'unknown' },
-        { id: 'd', at: NOW },
-      ],
-    });
-
-    expect(onlyRow(outcomes)).toMatchObject({ jobs: 4, knownDifficultyJobs: 2, heavyJobs: 1 });
-  });
-
-  it('puts a job in the window it finished in, with its later work counted whenever it came', async () => {
+  it('puts a job in the window it finished in', async () => {
     const db = await worldOf({
       jobs: [
         { id: 'old', at: NOW - 40 * DAY },
         { id: 'old-2', at: NOW - DAY, retryOf: 'old', from: 'user' },
         { id: 'recent', at: NOW - 3 * DAY },
-        { id: 'recent-2', at: NOW, retryOf: 'recent', from: 'user' },
         { id: 'edge', at: NOW - 7 * DAY - 10 * MINUTE },
       ],
     });
 
-    expect(onlyRow(await read({ db }))).toMatchObject({ jobs: 3, continuedJobs: 2 });
-    expect(onlyRow(await read({ db, sinceMs: NOW - 7 * DAY }))).toMatchObject({
-      jobs: 2,
-      continuedJobs: 1,
-    });
+    expect(await read({ db })).toEqual([sonnetWith({ checkedJobs: 3, firstGreenJobs: 3 })]);
+    expect(await read({ db, sinceMs: NOW - 7 * DAY })).toEqual([
+      sonnetWith({ checkedJobs: 2, firstGreenJobs: 2 }),
+    ]);
   });
 
   it('keeps the jobs of a deleted session, after 200 days of cleanups, and never another workspace', async () => {
@@ -486,20 +329,18 @@ describe('job results by model', () => {
         { id: 'b', at: NOW },
       ],
     });
-    const before = await read({ db });
 
     await purgeSessionForDelete({ db, id: AUTO_SEED_SESSION });
     await runDatabaseHygiene({ db, now: NOW + 200 * DAY });
 
-    expect(before.jobs).toBe(2);
-    expect(await read({ db })).toEqual(before);
+    expect(await read({ db })).toEqual([sonnetWith({ checkedJobs: 2, firstGreenJobs: 1 })]);
     expect(
       await getModelOutcomes({
         db,
         workspaceId: brandId<WorkspaceId>({ value: 'workspace-northwind' }),
         sinceMs: null,
       }),
-    ).toMatchObject({ jobs: 0, rows: [] });
+    ).toEqual([]);
   });
 
   it('ends on delegations that point at each other', async () => {
@@ -512,6 +353,6 @@ describe('job results by model', () => {
     });
     await db.execute(`UPDATE auto_delegations SET retry_of = 'b' WHERE id = 'a'`);
 
-    expect((await read({ db })).jobs).toBe(1);
+    expect(await read({ db })).toEqual([sonnetWith({ checkedJobs: 1, firstGreenJobs: 1 })]);
   });
 });
