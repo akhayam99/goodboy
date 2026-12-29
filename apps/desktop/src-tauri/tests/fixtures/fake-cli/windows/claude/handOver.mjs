@@ -11,7 +11,7 @@ const BLOCK = {
       title: 'Check every entry',
       task: 'Check every entry of ledger-core with the script.',
       reason: 'The user asked for the checks.',
-      weight: 'standard',
+      weight: 'light',
       userAsked: true,
     },
   ],
