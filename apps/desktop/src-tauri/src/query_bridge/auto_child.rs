@@ -545,6 +545,7 @@ mod tests {
         let (mut child, guard) = spawn_turn(SpawnTurnParams {
             kind: TurnKind::AutoChild,
             scope: acme(),
+            role: Some("scout".to_string()),
             spawn: || {
                 std::process::Command::new("cmd.exe")
                     .args(["/D", "/C", "ping -n 6 127.0.0.1 >NUL"])
