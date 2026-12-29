@@ -72,6 +72,53 @@ describe('a started turn that the provider refused', () => {
   });
 });
 
+type CostCase = Readonly<{
+  name: string;
+  costs: Readonly<Record<string, number>>;
+  expected: number | null;
+}>;
+
+const COST_CASES: ReadonlyArray<CostCase> = [
+  { name: 'both runs', costs: { 'run-first': 0.05, 'run-second': 1 }, expected: 1.05 },
+  { name: 'only the second run', costs: { 'run-second': 1 }, expected: 1 },
+  { name: 'only the first run', costs: { 'run-first': 0.05 }, expected: null },
+];
+
+describe('the cost of a turn that went on with a second run', () => {
+  it.each(COST_CASES)('with a cost known for $name is $expected', async ({ costs, expected }) => {
+    const onEnded = vi.fn();
+    const first = brandId<ProviderRunId>({ value: 'run-first' });
+    await startDeliveredTurn({
+      deps: {
+        sendTurn: async (input) => {
+          input.onSettled?.({
+            runId: brandId<ProviderRunId>({ value: 'run-second' }),
+            earlierRunIds: [first],
+            assistantText: 'Done',
+            hasFailed: false,
+            wasCancelled: false,
+            filesTouched: [],
+          });
+          return { blockedOverBudget: false };
+        },
+        lookupDeliveryRun: vi.fn(async () => ({ runId: first, isLive: true })),
+        readRunCostUsd: vi.fn(async ({ runId }) => costs[runId] ?? null),
+        sleep: async () => undefined,
+        nowMs: () => 0,
+      },
+      input: { sessionId: brandId<SessionId>({ value: 'session-northwind' }), content: 'Go' },
+      runId: first,
+      deliveryId: 'delivery-northwind',
+      acceptTimeoutMs: 1_000,
+      onEnded,
+    });
+
+    await vi.waitFor(() =>
+      expect(onEnded).toHaveBeenCalledWith(expect.objectContaining({ costUsd: expected })),
+    );
+  });
+});
+
 describe('how often the registry is asked whether a turn started', () => {
   it('asks quickly at first, so a normal start is seen at once', async () => {
     const sleeps = await waitedMs({ acceptTimeoutMs: 2_000 });

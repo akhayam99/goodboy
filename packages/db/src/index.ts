@@ -495,18 +495,7 @@ export {
   type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
 export * from './queries/artifact-provenance';
-export {
-  listPlansForSession,
-  upsertPlan,
-  updatePlanStatus,
-  updatePlanBodyIfRevision,
-  deletePlan,
-  addPlanConsumption,
-  listConsumptionsForPlan,
-  type UpsertPlanInput,
-  type UpdatePlanBodyResult,
-  type AddPlanConsumptionInput,
-} from './queries/plan';
+export * from './queries/plan';
 export * from './queries/project-script';
 export * from './queries/open-question';
 
@@ -705,6 +694,7 @@ export {
   readAutoTreeSpend,
   reconcileAutoReservationStatement,
   reserveAutoReservationStatement,
+  reconcileStoppedAutoReservationsStatement,
   releaseAutoReservationStatement,
   type AutoReservation,
   type AutoReservationOwnerKind,

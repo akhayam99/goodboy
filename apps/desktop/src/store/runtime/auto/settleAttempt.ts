@@ -11,7 +11,6 @@ import {
   insertAutoOutboxStatement,
   pauseAutoAttemptStatement,
   reconcileAutoReservationStatement,
-  releaseAutoReservationStatement,
   type AutoAttempt,
   type AutoOutcome,
   type Database,
@@ -21,6 +20,7 @@ import {
 } from '@goodboy/db';
 import type { AutoAttemptId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
+import { chargeLateAttempt } from './finish/chargeLateAttempt';
 import {
   reviseFailureStatements,
   type ReviseFailure,
@@ -88,22 +88,6 @@ const diagnoseDrop = async ({ params, attempt }: DiagnoseDropParams): Promise<Se
     return 'generation';
   }
   return 'attempt_state';
-};
-
-type ReleaseLateParams = {
-  readonly params: SettleAttemptParams;
-  readonly attempt: AutoAttempt;
-};
-
-const releaseLateReservation = async ({ params, attempt }: ReleaseLateParams): Promise<void> => {
-  const release = releaseAutoReservationStatement({
-    treeId: attempt.treeId,
-    ownerKind: 'attempt',
-    ownerId: attempt.id,
-    reason: 'stale_result',
-    nowMs: params.nowMs,
-  });
-  await params.db.execute(release.sql, release.params);
 };
 
 type EffectiveEndingParams = {
@@ -269,7 +253,12 @@ export const settleAttempt = async (params: SettleAttemptParams): Promise<Settle
   }
   const reason = await diagnoseDrop({ params, attempt });
   if (reason !== 'not_owner' && reason !== 'unknown_attempt') {
-    await releaseLateReservation({ params, attempt });
+    await chargeLateAttempt({
+      db: params.db,
+      attempt,
+      costUsd: ending.costUsd,
+      nowMs: params.nowMs,
+    });
   }
   return { kind: 'dropped', reason };
 };
