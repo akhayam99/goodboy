@@ -60,16 +60,18 @@ still runs shell commands.
   would break older CLIs
 - **Allow and deny rules** reach Claude only (`--allowedTools`,
   `--disallowedTools`). An Auto child's launch guard deny rules
-  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. A turn with no generated MCP config (a side job) ends it with `mcp__*`.
+  (`launchGuard.deniedTools`) join `--disallowedTools`. A turn with no generated MCP config (a side job) adds `mcp__*`.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
 - **One shell for Claude**: Claude has a second command tool, `PowerShell`, on by
-  default on Windows, and a `Bash` rule does not hold it. On Windows `deny_list`
-  in `providers/one_shell.rs` writes every Claude deny list: it adds `PowerShell`,
-  and `PowerShell(...)` for each `Bash(...)`. An allow is never copied. On every
-  system `path_env::command` also starts Claude with
-  `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. The deny is the lock, the variable the
-  convenience. On Windows without Git Bash the variable stays unset: a turn does
-  not start (`shell_missing`), and a chat or a side job has no command tool
+  default on Windows, and a `Bash` rule does not hold it. `deny_list` in
+  `providers/one_shell.rs` writes every Claude deny list. On every system it adds
+  `PowerShell(...)` for each `Bash(...)`, `Bash(...)` for each `PowerShell(...)`,
+  and `PowerShell` for `Bash`. A deny of the whole `PowerShell` leaves Bash alone,
+  and on Windows it is always there. An allow is never copied. On every system
+  `path_env::command` also starts Claude with `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`.
+  The deny is the lock, the variable the convenience. On Windows without Git Bash
+  the variable stays unset: a turn does not start (`shell_missing`), and a chat or a
+  side job has no command tool
 
 ### opencode
 

@@ -13,7 +13,8 @@ workspace, project or session, and the most specific rule that fits wins.
 
 `commandToolOf` names the tools that run a command, `Bash` and `PowerShell`, and
 `askedCommandOf` reads the command of a call. A rule belongs to one tool: an allow
-for Bash is never an allow for PowerShell. A deny holds in both.
+for Bash is never an allow for PowerShell. A denied command is denied in both,
+whichever one the rule names, on every system (`deny_list`).
 
 ## What a rule reaches
 
