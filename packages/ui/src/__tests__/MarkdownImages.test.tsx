@@ -24,6 +24,9 @@ describe('Markdown images', () => {
     'javascript:chart.png',
     'custom:chart.png',
     '//example.com/chart.png',
+    '\\\\harborline\\share\\chart.png',
+    '/\\harborline/share/chart.png',
+    '\\/harborline/share/chart.png',
   ])('degrades a non-path URL to alt text: %s', (url) => {
     const load = vi.fn();
     const { container } = render(

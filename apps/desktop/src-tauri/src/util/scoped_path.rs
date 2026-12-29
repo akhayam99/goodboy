@@ -20,6 +20,9 @@ fn canonical_pair(root: &Path, path: &Path) -> Result<(PathBuf, PathBuf), Scoped
     if !root.is_absolute() || has_parent_component(root) || has_parent_component(path) {
         return Err(ScopedPathError::Escapes);
     }
+    if super::native_path::is_off_disk(root, path) {
+        return Err(ScopedPathError::Escapes);
+    }
     let canonical_root = fs::canonicalize(root).map_err(|_| ScopedPathError::Unavailable)?;
     let canonical_path =
         fs::canonicalize(root.join(path)).map_err(|_| ScopedPathError::Unavailable)?;
@@ -187,6 +190,22 @@ mod tests {
             resolve_within(&fixture.0, &outside.0.join("out/file.txt")),
             Err(ScopedPathError::Escapes)
         ));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_path_on_another_computer_is_refused_before_it_is_looked_up() {
+        let fixture = Fixture::new();
+        for path in [
+            r"\\harborline.invalid\share\logo.png",
+            "//harborline.invalid/share/logo.png",
+            r"\\?\UNC\harborline.invalid\share\logo.png",
+        ] {
+            assert!(matches!(
+                resolve_within(&fixture.0, &PathBuf::from(path)),
+                Err(ScopedPathError::Escapes)
+            ));
+        }
     }
 
     #[test]
