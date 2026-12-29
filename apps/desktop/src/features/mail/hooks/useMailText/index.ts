@@ -76,20 +76,27 @@ export const useMailText = ({ message }: Params): MailTextRead => {
   const own = answer !== null && answer.key === key ? answer : null;
   const whole = own?.whole ?? null;
   const isLate = key !== null && lateKey === key;
-  const shown = useMemo(
-    () => (message === null ? null : shownMailOf({ message, whole })),
-    [message, whole],
-  );
   const listed = message ?? NOTHING;
   const full = whole?.formatted ?? whole?.text ?? listed;
   const isLonger =
     listed.isTextCut && whole?.text.text.startsWith(listed.text.replace(LAST_WORD, '')) === true;
   const grown = isLonger ? whole.text : listed;
   const late = listed.text.trim() === '' ? full : grown;
+  const linkHosts = whole?.linkHosts ?? message?.linkHosts ?? NO_HOSTS;
+  const shown = useMemo(() => {
+    if (message === null) {
+      return null;
+    }
+    if (!isLate) {
+      return shownMailOf({ message, whole });
+    }
+    const { text, spans, isTextCut } = late;
+    return { ...message, text, spans, isTextCut, linkHosts };
+  }, [message, whole, isLate, late, linkHosts]);
   return {
     read: isLate ? late : full,
     shown,
-    linkHosts: whole?.linkHosts ?? message?.linkHosts ?? NO_HOSTS,
+    linkHosts,
     isReading: key !== null && own === null && !isLate,
     isJudged: key === null || own !== null,
     error: own?.error ?? null,
