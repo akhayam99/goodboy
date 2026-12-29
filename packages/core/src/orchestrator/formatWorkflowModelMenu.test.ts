@@ -1,4 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { brandId, type CustomProviderId, type IsoDateTime } from '@goodboy/types';
+import { setCustomProviders } from '../providers/custom/customCatalog';
+import { defaultHiddenModels } from '../providers/weights/defaultHiddenModels';
 import {
   formatWorkflowModelMenu,
   UNASSESSED_PROFILE_LABEL,
@@ -7,6 +10,11 @@ import {
 import { orchestratorModelPool } from './orchestratorModelPool';
 import type { OrchestratorModelOption } from './types';
 import type { WorkflowRoutingAvailabilitySnapshot } from './workflowRoutingAvailability';
+
+type MissingParams = {
+  readonly options: ReadonlyArray<OrchestratorModelOption>;
+  readonly menu: string;
+};
 
 const everythingConnected: WorkflowRoutingAvailabilitySnapshot = {
   connectedProviders: [
@@ -35,6 +43,10 @@ const option = (overrides: Partial<OrchestratorModelOption> = {}): OrchestratorM
   contextWindow: 200000,
   price: null,
   ...overrides,
+});
+
+afterEach(() => {
+  setCustomProviders({ providers: [] });
 });
 
 describe('formatWorkflowModelMenu', () => {
@@ -109,13 +121,64 @@ describe('formatWorkflowModelMenu', () => {
     expect(menu).not.toContain('$0');
   });
 
-  it('fails loudly rather than fencing models off when identities alone exceed the budget', () => {
+  it('cuts the rows over the budget and says how many it left out', () => {
     const options = Array.from({ length: 40 }, (_entry, index) =>
       option({ model: `model-with-a-long-identity-${index}` }),
     );
 
-    expect(() => formatWorkflowModelMenu({ options, budget: 200 })).toThrow(
-      /over the 200 character budget/,
-    );
+    const menu = formatWorkflowModelMenu({ options, budget: 200 });
+    const lines = menu.split('\n');
+
+    expect(menu.length).toBeLessThanOrEqual(200);
+    expect(lines[0]).toBe('anthropic/model-with-a-long-identity-0 efforts low,high');
+    expect(lines.at(-1)).toBe(`${40 - (lines.length - 1)} more models are on and not listed here.`);
+  });
+
+  it('takes the rows out of the longest list, so 200 added models never push out the others', () => {
+    const provider = {
+      id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
+      name: 'Harborline gateway',
+      baseUrl: 'https://llm.harborline.dev/v1',
+      createdAt: brandId<IsoDateTime>({ value: '2026-12-05T09:00:00.000Z' }),
+      models: Array.from({ length: 200 }, (_entry, index) => ({
+        id: `harborline-internal/settlement-reconciliation-large-${index}`,
+        label: `Settlement ${index}`,
+        isEnabled: true,
+        inputPerMtok: null,
+        outputPerMtok: null,
+      })),
+    };
+    const small = {
+      ...provider,
+      id: brandId<CustomProviderId>({ value: 'prov-northwind' }),
+      name: 'Northwind',
+      models: [{ ...provider.models[0]!, id: 'northwind-small', label: 'northwind-small' }],
+    };
+    setCustomProviders({ providers: [provider, small] });
+    const availability = {
+      ...everythingConnected,
+      connectedProviders: [...everythingConnected.connectedProviders, 'custom' as const],
+    };
+    const usual = orchestratorModelPool({ availability, hidden: defaultHiddenModels() });
+    const allOn = orchestratorModelPool({ availability, hidden: null });
+
+    const usualMenu = formatWorkflowModelMenu({ options: usual });
+    const allOnMenu = formatWorkflowModelMenu({ options: allOn });
+
+    const isBig = (entry: OrchestratorModelOption) => entry.model.startsWith('prov-harborline/');
+    const missing = ({ options, menu }: MissingParams) =>
+      options.filter(
+        (entry) => !isBig(entry) && !menu.includes(`${entry.provider}/${entry.model} efforts`),
+      );
+    expect(usual.filter(isBig)).toHaveLength(200);
+    expect(usual.some((entry) => entry.model === 'prov-northwind/northwind-small')).toBe(true);
+    expect(missing({ options: usual, menu: usualMenu })).toEqual([]);
+    expect(
+      new Set(missing({ options: allOn, menu: allOnMenu }).map((entry) => entry.provider)),
+    ).toEqual(new Set(['cursor', 'openrouter']));
+    for (const menu of [usualMenu, allOnMenu]) {
+      expect(menu.length).toBeLessThanOrEqual(WORKFLOW_MODEL_MENU_BUDGET);
+      expect(menu).toMatch(/\n\d+ more models are on and not listed here\.$/);
+    }
   });
 });

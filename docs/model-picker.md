@@ -72,6 +72,10 @@ search field above its rows. Models are rows. The picked row shows its version a
 under it, its Version, Checkpoint and Variant chips. A model with five versions is
 one row; the Version chips show the versions of the picked model only.
 
+Each model of a provider the user added is a line of its own, so five models on are five
+rows, in the order the provider listed them (`customModelsOf`). With two or more added
+providers, each row names its provider on the right, and the search reads that name too.
+
 ## Models in the picker
 
 Which models the list shows is a per app choice, stored in the settings key
@@ -85,6 +89,12 @@ then, hides the model of the same line it replaces. A model that ships already
 legacy starts hidden. A model the user showed by hand stays shown, and a second
 boot changes nothing (`followCatalogHidden`, `followHiddenModelsCatalog`). The
 first boot after the update only records the catalog.
+
+Added models once shared one line per provider name, and without a saved list only the
+last of them was on. The first boot that gives each model a line writes the others to
+`providers.addedModelsKeptOff` (`readModelsKeptOff`, `modelsOffByOldRule`), so nothing
+turns on by itself. The key is written once: a provider added later starts with every
+picked model on. A saved `providers.hiddenModels` wins over it.
 
 Hidden also means never chosen automatically. `selectableModels` and
 `isModelHidden` (`modelVisibility.ts`) are the one filter. Every automatic choice

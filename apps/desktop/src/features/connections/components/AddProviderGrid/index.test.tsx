@@ -363,9 +363,37 @@ describe('Add a provider, tiles', () => {
     expect(customProbed).toEqual([
       { baseUrl: 'https://api.groq.com/openai/v1', apiKey: 'acme-test-key' },
     ]);
+    expect(screen.getByRole('button', { name: 'Add 0 models' })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'Turn on all' })).toBeNull();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use harbor-large' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(screen.queryByRole('button', { name: 'Add Groq' })).toBeNull();
+  });
+
+  it('starts with every model off, turns five on at once and saves them on', async () => {
+    renderSection();
+    const ids = ['harbor-large', 'harbor-coder', 'relay-9b', 'relay-14b', 'notify-small'];
+    stubStoryInvoke({
+      custom_provider_probe: {
+        kind: 'ok',
+        host: 'api.groq.com',
+        models: ids.map((id) => ({ id })),
+      },
+      secret_set: null,
+    });
+    await add({ kind: 'Models with a key', name: 'Groq' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+
+    await screen.findByRole('button', { name: 'Add 0 models' });
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on all' }));
+    expect(screen.getByRole('button', { name: 'Turn on all' })).toHaveProperty('disabled', true);
+    await userEvent.click(screen.getByRole('button', { name: 'Add 5 models' }));
+
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    const saved = useAppStore.getState().customProviders[0]?.models ?? [];
+    expect(saved.filter((model) => model.isEnabled).map((model) => model.id)).toEqual(ids);
   });
 
   it('asks for no key on a local model and keeps the old state when the check fails', async () => {

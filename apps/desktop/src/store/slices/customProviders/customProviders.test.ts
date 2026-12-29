@@ -10,9 +10,22 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MODEL_CATALOGS, customRunOf } from '@goodboy/core/providers';
-import { listCustomProviders } from '@goodboy/db/custom-provider';
-import type { CustomProviderModel } from '@goodboy/types';
+import {
+  MODEL_CATALOGS,
+  customRunOf,
+  isModelHidden,
+  setCustomProviders,
+} from '@goodboy/core/providers';
+import { getSetting, setSetting } from '@goodboy/db';
+import { insertCustomProvider, listCustomProviders } from '@goodboy/db/custom-provider';
+import {
+  brandId,
+  type CustomProvider,
+  type CustomProviderId,
+  type CustomProviderModel,
+  type IsoDateTime,
+} from '@goodboy/types';
+import { SETTING_ADDED_MODELS_KEPT_OFF } from '../../../features/settings/settings';
 import {
   importStore,
   injectDbFault,
@@ -23,6 +36,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
 } from '../../storyHarness';
+import { selectHiddenModels } from '../settings/selectHiddenModels';
 
 type Call = { readonly command: string; readonly args: Record<string, unknown> };
 
@@ -171,5 +185,81 @@ describe('custom providers in the real store', () => {
     ).rejects.toThrow('Pick at least one model.');
 
     expect(MODEL_CATALOGS.custom).toHaveLength(2);
+  });
+});
+
+const SAVED: CustomProvider = {
+  id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
+  name: 'Harborline gateway',
+  baseUrl: 'https://llm.harborline.dev/v1',
+  createdAt: brandId<IsoDateTime>({ value: '2026-12-05T09:00:00.000Z' }),
+  models: MODELS.map((model) => ({ ...model, isEnabled: true })),
+};
+
+const labelsOn = (): ReadonlyArray<string> => {
+  const hidden = selectHiddenModels({ state: useAppStore.getState() });
+  return MODEL_CATALOGS.custom
+    .filter((model) => !isModelHidden({ provider: 'custom', hidden, key: model.key }))
+    .map((model) => model.label);
+};
+
+const startOnSavedData = async (): Promise<void> => {
+  await openStorySqlite();
+  await insertCustomProvider({ db: storySqlite(), provider: SAVED });
+  await useAppStore.getState().loadCustomProviders();
+};
+
+describe('a provider saved before each model had its own row', () => {
+  it('keeps the same model on, and the others off, after the update', async () => {
+    await startOnSavedData();
+
+    expect(MODEL_CATALOGS.custom).toHaveLength(3);
+    expect(labelsOn()).toEqual(['harbor-embed']);
+  });
+
+  it('asks the old rule once, so a provider added later has every picked model on', async () => {
+    await startOnSavedData();
+    await add();
+    expect(labelsOn()).toEqual(['harbor-embed', 'harbor-large', 'Coder']);
+
+    setCustomProviders({ providers: [] });
+    await useAppStore.getState().loadCustomProviders();
+
+    expect(labelsOn()).toEqual(['harbor-embed', 'harbor-large', 'Coder']);
+  });
+
+  it('keeps the models off when the write fails, and writes them on the next start', async () => {
+    await openStorySqlite();
+    await insertCustomProvider({ db: storySqlite(), provider: SAVED });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    injectDbFault({ match: /INSERT INTO settings/, message: 'disk full' });
+
+    await useAppStore.getState().loadCustomProviders();
+    expect(labelsOn()).toEqual(['harbor-embed']);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(await getSetting(storySqlite(), SETTING_ADDED_MODELS_KEPT_OFF)).toBeNull();
+    warn.mockRestore();
+  });
+
+  it('keeps the models off when the saved list cannot be read', async () => {
+    await openStorySqlite();
+    await insertCustomProvider({ db: storySqlite(), provider: SAVED });
+    await setSetting(storySqlite(), SETTING_ADDED_MODELS_KEPT_OFF, '{broken');
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    await useAppStore.getState().loadCustomProviders();
+
+    expect(labelsOn()).toEqual(['harbor-embed']);
+    warn.mockRestore();
+  });
+
+  it('uses the list another window wrote first', async () => {
+    await openStorySqlite();
+    await insertCustomProvider({ db: storySqlite(), provider: SAVED });
+    await setSetting(storySqlite(), SETTING_ADDED_MODELS_KEPT_OFF, '[]');
+
+    await useAppStore.getState().loadCustomProviders();
+
+    expect(labelsOn()).toEqual(['harbor-large', 'Coder', 'harbor-embed']);
   });
 });

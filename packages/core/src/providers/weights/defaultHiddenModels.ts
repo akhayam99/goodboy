@@ -1,5 +1,6 @@
 import type { ProviderId } from '@goodboy/types';
 import { MODEL_CATALOGS } from '../catalogs';
+import { readCustomModelsKeptOff } from '../custom/customCatalog';
 import type { HiddenModels } from '../modelVisibility';
 import { newestModelKeys } from './newestModelKeys';
 
@@ -11,9 +12,10 @@ export const defaultHiddenModels = (): HiddenModels =>
   Object.fromEntries(
     PROVIDERS.flatMap((provider) => {
       const newest = newestModelKeys({ provider });
-      const older = MODEL_CATALOGS[provider]
+      const keptOff = readCustomModelsKeptOff();
+      const off = MODEL_CATALOGS[provider]
         .map((model) => model.key)
-        .filter((key) => !newest.includes(key));
-      return older.length === 0 ? [] : [[provider, older]];
+        .filter((key) => !newest.includes(key) || keptOff.includes(key));
+      return off.length === 0 ? [] : [[provider, off]];
     }),
   );

@@ -61,7 +61,7 @@ move, then the shipped exception, then its cost). A model has one place: a colum
   shipped weights** drops every move
 - **Off** starts closed with its count. Older versions wait behind **Show 9 older
   versions**, because only the newest version of a line starts on
-  (`defaultHiddenModels`)
+  (`defaultHiddenModels`). A model of an added provider is its own line
 - Only connected providers that run the Lead show models. The page of a provider in
   Accounts counts its models and opens this list (`ModelsLine`), and so does the gear in
   a model picker (`ModelVisibilityLink`)

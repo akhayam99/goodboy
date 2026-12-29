@@ -11,6 +11,8 @@ type Props = {
   readonly onDone: () => void;
 };
 
+const TURN_ON_ALL_LIMIT = 20;
+
 export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
   const form = useAddCustomProvider({ preset, onDone });
   const isOpencodeMissing = useAppStore(
@@ -21,6 +23,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
   const isKeyless = preset !== null && preset.keyPlaceholder !== null;
   const isBusy = form.phase === 'testing' || form.phase === 'saving';
   const enabledCount = form.drafts.filter((draft) => draft.isEnabled).length;
+  const canTurnOnAll = form.drafts.length > 1 && form.drafts.length <= TURN_ON_ALL_LIMIT;
   const isReady =
     form.name.trim() !== '' && form.baseUrl.trim() !== '' && form.apiKey.trim() !== '';
 
@@ -85,6 +88,18 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
             placement="inline"
             title={`Connected. ${form.drafts.length} models found.`}
             body={`${form.testedHost ?? 'The provider'} listed them. Pick the ones agents may use.`}
+            actions={
+              canTurnOnAll ? (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={enabledCount === form.drafts.length}
+                  onClick={form.turnOnAll}
+                >
+                  Turn on all
+                </Button>
+              ) : undefined
+            }
           />
           <ModelRows drafts={form.drafts} onPatch={form.patchDraft} />
         </>
