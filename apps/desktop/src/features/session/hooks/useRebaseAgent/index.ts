@@ -17,6 +17,8 @@ import { useToast } from '../../../../shared/components/Toast';
 import { taskModelAgentSpawnConfig } from '../../taskModelAgentSpawnConfig';
 import { useResolution } from '../../../providers/hooks/useResolution';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
+import { rebasePromptFor } from './rebasePromptFor';
+import { resumeRebasePromptFor } from './resumeRebasePromptFor';
 
 type Params = {
   readonly sessionId: SessionId | null;
@@ -97,47 +99,6 @@ const rebasingAgentIdsFor = ({ events, mountId }: RebasingAgentIdsParams): Reado
   }
   return ids;
 };
-
-const mountLineFor = ({
-  mountId,
-  worktreePath,
-}: {
-  readonly mountId: MountId;
-  readonly worktreePath: string;
-}): string =>
-  `- This rebase belongs to mount ${mountId} at ${worktreePath}. Run every git command there and never in a sibling mount.`;
-
-export const rebasePromptFor = ({
-  baseBranch,
-  mountId,
-  worktreePath,
-}: {
-  readonly baseBranch: string;
-  readonly mountId: MountId;
-  readonly worktreePath: string;
-}): string =>
-  [
-    `Rebase this session branch onto origin/${baseBranch}.`,
-    mountLineFor({ mountId, worktreePath }),
-    `- Fetch origin ${baseBranch} before rebasing.`,
-    `- Rebase the session branch onto origin/${baseBranch} and resolve conflicts by favoring the branch's intent.`,
-    "- Run the repository's typecheck to confirm nothing broke.",
-    `- Push the rebased branch with "$GOODBOY_BIN" query github push --mount ${mountId} --force-with-lease; fall back to git push --force-with-lease only if the bridge is unavailable.`,
-    '- Never merge and never touch other branches.',
-    '- If a conflict cannot be resolved confidently, stop and report the conflicting files.',
-  ].join('\n');
-
-const resumeRebasePromptFor = ({ baseBranch, mountId, worktreePath }: PromptParams): string =>
-  [
-    `A rebase of this session branch onto origin/${baseBranch} stopped halfway. Finish it.`,
-    mountLineFor({ mountId, worktreePath }),
-    '- Read git status to find the conflicting files.',
-    "- Resolve each conflict by favoring the branch's intent, stage it, and run git rebase --continue until the rebase finishes.",
-    "- Run the repository's typecheck to confirm nothing broke.",
-    `- Push the rebased branch with "$GOODBOY_BIN" query github push --mount ${mountId} --force-with-lease; fall back to git push --force-with-lease only if the bridge is unavailable.`,
-    '- Never merge and never touch other branches.',
-    '- If a conflict cannot be resolved confidently, stop and report the conflicting files.',
-  ].join('\n');
 
 export const useRebaseAgent = ({ sessionId, mountId, status, onError }: Params): Result => {
   const [isStarting, setIsStarting] = useState(false);

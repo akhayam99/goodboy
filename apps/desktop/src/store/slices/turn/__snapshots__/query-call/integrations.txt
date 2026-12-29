@@ -1,0 +1,40 @@
+[integrations]
+This workspace has live connections you can query by running the Goodboy binary at $GOODBOY_BIN with its `query` subcommand. Goodboy runs the call for you, so there is nothing to authenticate and no MCP server to reach.
+linear: issue, issues-assigned, comments, comment-create, issue-update
+sentry: issues, issue, issue-detail
+github: prs, pr, pr-for-branch, pr-diff, pr-checks, pr-comments, issues-assigned, issue, issue-comments, pr-comment-create, pr-thread-reply, pr-thread-resolve, pr-ready, pr-merge, issue-comment-create, push, pr-create
+gitlab: issues-assigned, issue, issue-notes, issue-discussions, issue-update, issue-note-create, issue-discussion-reply, mrs-assigned, mrs, mr-for-branch, mr-diff, mr-discussions, mr-approval-state, mr-note-create, mr-discussion-reply, mr-discussion-resolve, mr-approve, mr-unapprove, mr-merge, mr-create
+jira: issues, issue, comments, transitions, comment-create, issue-update, transition
+bitbucket: prs, pr, pr-diff, pr-comments, pr-statuses, pr-for-branch, pr-comment-create, pr-comment-reply, pr-approve, pr-unapprove, pr-request-changes, pr-unrequest-changes, pr-merge, pr-decline
+slack: channels, thread-heads, thread, permalink, users, reply, reaction-add
+Call it as `"$GOODBOY_BIN" query <provider> <verb> [arguments]`, for example `"$GOODBOY_BIN" query linear issue ENG-123`. Keep the quotes around it: the path can contain spaces.
+Run `"$GOODBOY_BIN" query <provider> --help` for the exact arguments of a verb. Output is plain text; add --json for the raw payload.
+The verbs that read or write a checkout (push, pr-create, mr-create) act on ONE mount. `push` defaults to the mount this turn is bound to; pass `--mount <id>` to reach another one. `github pr-create` and `gitlab mr-create` always need an explicit `--mount <id>`.
+Prefer it over scraping a web UI, and never invent a verb that is not listed here.
+[/integrations]
+
+---
+
+[integrations]
+This workspace has live connections you can query by running the Goodboy binary at $GOODBOY_BIN with its `query` subcommand. Goodboy runs the call for you, so there is nothing to authenticate and no MCP server to reach.
+linear: issue, issues-assigned, comments, comment-create, issue-update
+sentry: issues, issue, issue-detail
+github: prs, pr, pr-for-branch, pr-diff, pr-checks, pr-comments, issues-assigned, issue, issue-comments, pr-comment-create, pr-thread-reply, pr-thread-resolve, issue-comment-create
+gitlab: issues-assigned, issue, issue-notes, issue-discussions, issue-update, issue-note-create, issue-discussion-reply, mrs-assigned, mrs, mr-for-branch, mr-diff, mr-discussions, mr-approval-state, mr-note-create, mr-discussion-reply, mr-discussion-resolve
+jira: issues, issue, comments, transitions, comment-create, issue-update, transition
+bitbucket: prs, pr, pr-diff, pr-comments, pr-statuses, pr-for-branch, pr-comment-create, pr-comment-reply, pr-unapprove
+slack: channels, thread-heads, thread, permalink, users, reply, reaction-add
+Call it as `"$GOODBOY_BIN" query <provider> <verb> [arguments]`, for example `"$GOODBOY_BIN" query linear issue ENG-123`. Keep the quotes around it: the path can contain spaces.
+Run `"$GOODBOY_BIN" query <provider> --help` for the exact arguments of a verb. Output is plain text; add --json for the raw payload.
+Prefer it over scraping a web UI, and never invent a verb that is not listed here.
+[/integrations]
+
+---
+
+[integrations]
+This workspace has live connections you can query by running the Goodboy binary at $GOODBOY_BIN with its `query` subcommand. Goodboy runs the call for you, so there is nothing to authenticate and no MCP server to reach.
+linear: issue, issues-assigned, comments, comment-create, issue-update
+Call it as `"$GOODBOY_BIN" query <provider> <verb> [arguments]`, for example `"$GOODBOY_BIN" query linear issue ENG-123`. Keep the quotes around it: the path can contain spaces.
+Run `"$GOODBOY_BIN" query <provider> --help` for the exact arguments of a verb. Output is plain text; add --json for the raw payload.
+Prefer it over scraping a web UI, and never invent a verb that is not listed here.
+[/integrations]
