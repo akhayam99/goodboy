@@ -19,12 +19,15 @@ keeps what it read in memory. It writes nothing: the page saves how far it got.
 - `onChanged` hears `slack-changed` with a revision, then `snapshot` gives that
   channel. Revisions only grow in one run of the app: drop an older one.
 - `openThread` names the thread on screen. It is read at once, then again with
-  the ones that wait.
+  the ones that wait. When it can't be read, `threadFailures` of the snapshot
+  holds the kind of the error, `not_found` when Slack says the thread is gone,
+  until the thread is read or closed.
 - Call `watch` again after the followed channels change. Without it the change
-  arrives with the next pass.
+  arrives with the next pass. The same call reads a channel that failed at once.
 
 A closed window takes its workspace and its thread away. With no window left the
-reader stops asking.
+reader stops before its next call. The channel it was reading is read again when
+a window comes back.
 
 ## What a pass reads
 
@@ -32,8 +35,11 @@ A pass starts every minute while a window is in front, every five when none is.
 
 - **The first time** (`read_ts` missing or `0`): the newest 200 messages of each
   channel with `conversations.info` beside them, then the threads that moved in
-  the last seven days, newest first.
-- **Every later start**: back in pages of 999 until `read_ts` or 90 days, then
+  the last seven days, newest first. When that pass was cut (`start_ts` is there,
+  `read_ts` is `0`), the next start goes back to `start_ts`, and takes the threads
+  that moved from seven days before it.
+- **Every later start**: `conversations.info` once for each channel, because only
+  Slack knows what was read elsewhere. Back in pages of 999 until `read_ts` or 90 days, then
   the threads with a `later` or `waiting` mark by their own id, then the ones that
   moved after `read_ts`, oldest first.
 - **While it runs**: the newest 200 again, then each thread that moved. A channel
@@ -78,7 +84,8 @@ out, because it carries the key of the person and Slack cannot tell them apart.
 4. No answer: the note stays open.
 
 An open note is checked at once, two minutes later, in each pass, and before the
-person posts in that thread. The words are in memory only. After a restart the
+person posts in that thread. Only the notes of the person whose key asks are
+checked. The words are in memory only. After a restart the
 first message of that person sent through an app is taken as the agent's. A note
 whose message is not there after two minutes is deleted, so the next message of
 the person counts as theirs.

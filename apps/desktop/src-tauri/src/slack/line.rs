@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -20,6 +20,7 @@ pub(crate) struct Line {
     share: Share,
     patience_ms: Option<u64>,
     waited_ms: AtomicU64,
+    is_needed: Option<Arc<AtomicBool>>,
 }
 
 fn method_of(call: &SlackCall) -> &str {
@@ -49,6 +50,7 @@ impl Line {
             share: Share::Person,
             patience_ms: Some(PATIENCE_MS),
             waited_ms: AtomicU64::new(0),
+            is_needed: None,
         }
     }
 
@@ -58,6 +60,20 @@ impl Line {
             share: Share::Reader,
             patience_ms: None,
             ..Self::of_person(token, pace)
+        }
+    }
+
+    pub(super) fn while_needed(self, is_needed: &Arc<AtomicBool>) -> Self {
+        Self {
+            is_needed: Some(Arc::clone(is_needed)),
+            ..self
+        }
+    }
+
+    fn check_need(&self) -> Result<(), SlackError> {
+        match &self.is_needed {
+            Some(is_needed) if !is_needed.load(Ordering::SeqCst) => Err(SlackError::Unneeded),
+            _ => Ok(()),
         }
     }
 
@@ -84,11 +100,13 @@ impl Line {
                 return Err(busy(wait_ms));
             }
             self.pace.clock().rest(wait_ms).await;
+            self.check_need()?;
         }
         Ok(())
     }
 
     async fn ask(&self, call: &SlackCall) -> Result<Value, SlackError> {
+        self.check_need()?;
         let mut request = http::client()
             .request(call.method.clone(), &call.url)
             .bearer_auth(&self.token)
@@ -125,10 +143,14 @@ impl Line {
         let answer = self.ask(&call).await;
         let is_asked_again = call.method == reqwest::Method::GET
             && matches!(answer, Err(SlackError::RateLimited(_)));
-        if !is_asked_again || self.take_place(method_of(&call)).await.is_err() {
+        if !is_asked_again {
             return answer;
         }
-        self.ask(&call).await
+        match self.take_place(method_of(&call)).await {
+            Ok(()) => self.ask(&call).await,
+            Err(SlackError::Unneeded) => Err(SlackError::Unneeded),
+            Err(_) => answer,
+        }
     }
 
     pub(super) async fn send_from_its_place(&self, call: SlackCall) -> Result<Value, SlackError> {

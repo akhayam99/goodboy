@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::super::channel_info::{SlackChannelInfo, SlackChannelKind};
 use super::super::SlackMessageRaw;
+use super::notes::ReadTimes;
 use super::wire::{team_message, Everyone, TeamChannel, TeamThread};
 
 const DAY_MS: i64 = 24 * 60 * 60 * 1_000;
@@ -53,15 +54,28 @@ pub(super) struct Room {
     pub is_followed: bool,
     pub revision: u64,
     pub is_over: bool,
+    pub is_learned: bool,
     pub last_read: Option<String>,
     read_ts: Option<String>,
     reach: Option<String>,
     floor: Option<String>,
     read_at: Option<i64>,
     failure: Option<&'static str>,
-    due_at: i64,
+    pub due_at: i64,
     page: BTreeMap<String, SlackMessageRaw>,
     threads: BTreeMap<String, ThreadHeld>,
+}
+
+fn first_look_before(start_ts: &str) -> String {
+    let seconds = start_ts.split('.').next().unwrap_or_default();
+    ts_before(
+        seconds.parse::<i64>().unwrap_or_default() * 1_000,
+        FIRST_LOOK_MS,
+    )
+}
+
+fn known(ts: String) -> Option<String> {
+    Some(ts).filter(|ts| !ts.is_empty() && ts != NEVER)
 }
 
 fn ts_of(message: &SlackMessageRaw) -> &str {
@@ -76,8 +90,9 @@ fn movement_of(message: &SlackMessageRaw) -> Movement {
 }
 
 impl Room {
-    pub fn new(id: &str, name: &str, read_ts: Option<String>, is_followed: bool) -> Self {
-        let read_ts = read_ts.filter(|ts| ts != NEVER);
+    pub fn new(id: &str, name: &str, times: ReadTimes, is_followed: bool) -> Self {
+        let read_ts = known(times.read_ts);
+        let start_ts = known(times.start_ts);
         Self {
             id: id.to_string(),
             name: name.to_string(),
@@ -85,9 +100,12 @@ impl Room {
             is_followed,
             revision: next_revision(),
             is_over: false,
+            is_learned: false,
             last_read: None,
-            reach: read_ts.clone(),
-            floor: read_ts.clone(),
+            floor: read_ts
+                .clone()
+                .or_else(|| start_ts.as_deref().map(first_look_before)),
+            reach: read_ts.clone().or(start_ts),
             read_ts,
             read_at: None,
             failure: None,
@@ -108,6 +126,10 @@ impl Room {
 
     pub fn is_due(&self, now: Now) -> bool {
         self.is_followed && now.steady_ms >= self.due_at
+    }
+
+    pub fn has_failed(&self) -> bool {
+        self.failure.is_some()
     }
 
     pub fn reach(&self) -> Option<&str> {
@@ -135,6 +157,7 @@ impl Room {
             || self.last_read != info.last_read
             || (self.name != info.name && !info.name.is_empty());
         self.kind = Some(info.kind);
+        self.is_learned = true;
         self.last_read = info.last_read;
         if !info.name.is_empty() {
             self.name = info.name;
@@ -339,6 +362,11 @@ impl Room {
                 .map(|(thread_ts, thread)| TeamThread {
                     thread_ts: thread_ts.clone(),
                     last_read_ts: thread.last_read.clone(),
+                    read_to_ts: thread
+                        .seen
+                        .latest
+                        .clone()
+                        .or_else(|| thread.messages.last().and_then(|last| last.ts.clone())),
                     messages: messages_of(&mut thread.messages.iter()),
                 })
                 .collect(),

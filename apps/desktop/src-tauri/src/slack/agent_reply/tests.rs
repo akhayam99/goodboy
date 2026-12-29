@@ -245,6 +245,18 @@ async fn before_i_post_in_that_thread_the_open_write_is_settled() {
 }
 
 #[tokio::test]
+async fn before_i_post_the_open_write_of_someone_else_stays() {
+    let shop = Shop::open().await;
+    shop.slack.once("chat.postMessage", Trouble::NeverGetsIt);
+    open_write_of(shop.post().await);
+    shop.clock.pass(A_POST_MAY_STILL_LAND_MS);
+    shop.slack.give_key("xoxp-robin", "UROBIN", false);
+    let theirs = Line::of_test(&shop.slack.base, "xoxp-robin", Arc::clone(&shop.desk.pace));
+    check_before_the_person(&theirs, &shop.desk, &shop.db, "C1", &shop.head).await;
+    assert_eq!(shop.rows(), vec![shop.row(None)]);
+}
+
+#[tokio::test]
 async fn a_write_is_not_dropped_when_slack_does_not_let_us_look() {
     let shop = Shop::open().await;
     shop.slack.once("chat.postMessage", Trouble::NeverGetsIt);

@@ -68,6 +68,7 @@ fn is_refusal(error: &SlackError) -> bool {
         | SlackError::NotFound(_)
         | SlackError::NoToken(_)
         | SlackError::NotNoted(_)
+        | SlackError::Unneeded
         | SlackError::Credential(_)
         | SlackError::Secret(_) => true,
         SlackError::Api(detail) => {

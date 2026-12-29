@@ -69,16 +69,26 @@ pub(super) fn followed_anywhere(
         .collect())
 }
 
+#[derive(Debug, Clone, Default)]
+pub(super) struct ReadTimes {
+    pub start_ts: String,
+    pub read_ts: String,
+}
+
 pub(super) fn read_times(
     conn: &Connection,
     person: &SlackConnection,
-) -> rusqlite::Result<HashMap<String, String>> {
+) -> rusqlite::Result<HashMap<String, ReadTimes>> {
     conn.prepare(
-        "SELECT channel_id, read_ts FROM team_channels
+        "SELECT channel_id, start_ts, read_ts FROM team_channels
          WHERE source = 'slack' AND team_id = ?1 AND user_id = ?2",
     )?
     .query_map([&person.team_id, &person.user_id], |row| {
-        Ok((row.get(0)?, row.get(1)?))
+        let times = ReadTimes {
+            start_ts: row.get(1)?,
+            read_ts: row.get(2)?,
+        };
+        Ok((row.get(0)?, times))
     })?
     .collect()
 }

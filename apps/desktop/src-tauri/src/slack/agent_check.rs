@@ -117,7 +117,7 @@ async fn check(
     line: &Line,
     desk: &SlackDesk,
     db: &Mutex<Connection>,
-    writes: Vec<OpenWrite>,
+    mut writes: Vec<OpenWrite>,
 ) -> Vec<String> {
     if writes.is_empty() {
         return Vec::new();
@@ -125,6 +125,7 @@ async fn check(
     let Ok(me) = line.person().await else {
         return Vec::new();
     };
+    writes.retain(|write| write.team_id == me.team_id && write.user_id == me.user_id);
     let threads: BTreeSet<(String, String)> = writes
         .iter()
         .map(|write| (write.channel.clone(), place_of(write)))

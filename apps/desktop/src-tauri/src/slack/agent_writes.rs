@@ -32,6 +32,8 @@ pub(super) struct NewWrite<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct OpenWrite {
     pub id: String,
+    pub team_id: String,
+    pub user_id: String,
     pub channel: String,
     pub thread_ts: String,
     pub after_ts: String,
@@ -41,7 +43,8 @@ pub(super) struct OpenWrite {
 }
 
 const NO_NAME: &str = "agent";
-const OPEN: &str = "SELECT id, channel_id, thread_ts, after_ts, kind, emoji, created_at
+const OPEN: &str = "SELECT id, channel_id, thread_ts, after_ts, kind, emoji, created_at, team_id,
+     user_id
      FROM team_agent_writes WHERE source = 'slack' AND message_ts IS NULL";
 
 fn open_write_of(row: &Row<'_>) -> rusqlite::Result<OpenWrite> {
@@ -57,6 +60,8 @@ fn open_write_of(row: &Row<'_>) -> rusqlite::Result<OpenWrite> {
         },
         emoji: row.get(5)?,
         created_at: row.get(6)?,
+        team_id: row.get(7)?,
+        user_id: row.get(8)?,
     })
 }
 

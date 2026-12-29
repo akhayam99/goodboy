@@ -42,6 +42,7 @@ pub struct TeamMessage {
 pub struct TeamThread {
     pub thread_ts: String,
     pub last_read_ts: Option<String>,
+    pub read_to_ts: Option<String>,
     pub messages: Vec<TeamMessage>,
 }
 
@@ -61,12 +62,21 @@ pub struct TeamChannel {
     pub threads: Vec<TeamThread>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ThreadFailure {
+    pub channel_id: String,
+    pub thread_ts: String,
+    pub kind: String,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TeamSnapshot {
     pub team_id: String,
     pub user_id: String,
     pub channels: Vec<TeamChannel>,
+    pub thread_failures: Vec<ThreadFailure>,
 }
 
 #[derive(Default)]

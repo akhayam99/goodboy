@@ -69,6 +69,8 @@ pub enum SlackError {
     Unconfirmed(String),
     #[error("nothing was sent, because the note of it was not kept: {0}")]
     NotNoted(String),
+    #[error("nobody needs this any more, so slack was not asked")]
+    Unneeded,
     #[error("no slack token stored for workspace {0}")]
     NoToken(String),
     #[error("credential store error: {0}")]
@@ -111,6 +113,7 @@ impl SlackError {
             | SlackError::InvalidShape(_)
             | SlackError::Unconfirmed(_)
             | SlackError::NotNoted(_)
+            | SlackError::Unneeded
             | SlackError::Credential(_)
             | SlackError::Secret(_) => None,
         }
@@ -127,6 +130,7 @@ impl SlackError {
             SlackError::InvalidShape(_) => "shape",
             SlackError::Unconfirmed(_) => "unconfirmed",
             SlackError::NotNoted(_) => "not_noted",
+            SlackError::Unneeded => "unneeded",
             SlackError::NoToken(_) => "no_token",
             SlackError::Credential(_) => "credential",
             SlackError::Secret(_) => "secret",

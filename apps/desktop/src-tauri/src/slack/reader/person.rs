@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -15,9 +15,10 @@ use super::super::{
 };
 use super::notes::{
     followed_anywhere, followed_by, held_threads, read_times, Choice, Followed, HeldThread,
+    ReadTimes,
 };
 use super::room::{next_revision, ts_before, Fetched, Now, Room, LOOKS_BACK_MS};
-use super::wire::{Everyone, SlackChanged, TeamSnapshot};
+use super::wire::{Everyone, SlackChanged, TeamSnapshot, ThreadFailure};
 use super::world::World;
 use crate::util::lock_or_recover;
 
@@ -28,6 +29,8 @@ const NEW_FACE_EVERY_MS: i64 = 10 * 60_000;
 const LONG_PAGE_LEN: u32 = 999;
 const THREADS_AGAIN: usize = 10;
 const CHANNELS_WITHOUT_A_CHOICE: usize = 12;
+const GONE: &str = "not_found";
+const PRIVATE: &str = "private";
 
 type ThreadKey = (String, String);
 
@@ -41,6 +44,7 @@ struct State {
     joined: Option<Vec<SlackChannel>>,
     opened: HashMap<String, ThreadKey>,
     wanted: Vec<ThreadKey>,
+    thread_failures: BTreeMap<ThreadKey, &'static str>,
 }
 
 pub(super) struct PersonReader {
@@ -48,10 +52,15 @@ pub(super) struct PersonReader {
     world: Arc<dyn World>,
     state: Mutex<State>,
     wake: Notify,
-    is_hurried: AtomicBool,
+    pub(super) is_hurried: AtomicBool,
+    is_needed: Arc<AtomicBool>,
 }
 
-pub(super) struct Stopped;
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Stopped {
+    KeyRefused,
+    NobodyNeedsIt,
+}
 
 pub(super) fn wait_for_next(started_ms: i64, now_ms: i64, is_in_front: bool) -> Option<u64> {
     let every = match is_in_front {
@@ -138,6 +147,7 @@ impl PersonReader {
             state: Mutex::default(),
             wake: Notify::new(),
             is_hurried: AtomicBool::new(false),
+            is_needed: Arc::new(AtomicBool::new(true)),
         }
     }
 
@@ -167,40 +177,86 @@ impl PersonReader {
     }
 
     pub(super) fn serve(&self, workspaces: Vec<String>) {
+        self.is_needed
+            .store(!workspaces.is_empty(), Ordering::SeqCst);
         if workspaces.is_empty() {
             lock_or_recover(&self.state).workspaces.clear();
             return;
         }
-        let is_new = {
+        let is_urgent = {
             let mut state = lock_or_recover(&self.state);
             let is_new = workspaces
                 .iter()
                 .any(|workspace| !state.workspaces.contains(workspace));
             state.workspaces = workspaces;
-            is_new
+            is_new || state.rooms.values().any(Room::has_failed)
         };
         let has_new_channel = self.follow();
-        if is_new || has_new_channel {
+        if is_urgent || has_new_channel {
             self.is_hurried.store(true, Ordering::SeqCst);
         }
         self.wake();
     }
 
     pub(super) fn open_thread(&self, window: &str, thread: Option<ThreadKey>) {
-        let mut state = lock_or_recover(&self.state);
-        match thread {
-            None => {
-                state.opened.remove(window);
-                return;
-            }
-            Some(thread) => {
-                state.opened.insert(window.to_string(), thread.clone());
-                state.wanted.retain(|wanted| *wanted != thread);
-                state.wanted.push(thread);
-            }
+        let Some(thread) = thread else {
+            lock_or_recover(&self.state).opened.remove(window);
+            self.forget_closed_threads();
+            return;
+        };
+        {
+            let mut state = lock_or_recover(&self.state);
+            state.opened.insert(window.to_string(), thread.clone());
+            state.wanted.retain(|wanted| *wanted != thread);
+            state.wanted.push(thread);
         }
-        drop(state);
+        self.forget_closed_threads();
         self.wake();
+    }
+
+    fn forget_closed_threads(&self) {
+        let closed: Vec<ThreadKey> = {
+            let mut state = lock_or_recover(&self.state);
+            let opened: HashSet<ThreadKey> = state.opened.values().cloned().collect();
+            let closed = state
+                .thread_failures
+                .keys()
+                .filter(|thread| !opened.contains(*thread))
+                .cloned()
+                .collect();
+            state
+                .thread_failures
+                .retain(|thread, _| opened.contains(thread));
+            closed
+        };
+        for (channel, _) in closed {
+            self.tell(&channel, next_revision());
+        }
+    }
+
+    fn note_thread(&self, thread: &ThreadKey, kind: Option<&'static str>) {
+        let has_changed = {
+            let mut state = lock_or_recover(&self.state);
+            let is_opened = state.opened.values().any(|opened| opened == thread);
+            let failure = kind.filter(|_| is_opened);
+            let before = match failure {
+                Some(kind) => state.thread_failures.insert(thread.clone(), kind),
+                None => state.thread_failures.remove(thread),
+            };
+            before != failure
+        };
+        if has_changed {
+            self.tell(&thread.0, next_revision());
+        }
+    }
+
+    fn tell(&self, channel: &str, revision: u64) {
+        self.world.tell(SlackChanged {
+            team_id: self.person.team_id.clone(),
+            user_id: self.person.user_id.clone(),
+            channel_id: channel.to_string(),
+            revision,
+        });
     }
 
     fn change<T>(&self, channel: &str, apply: impl FnOnce(&mut Room) -> (bool, T)) -> Option<T> {
@@ -213,12 +269,7 @@ impl PersonReader {
         room.revision = next_revision();
         let revision = room.revision;
         drop(state);
-        self.world.tell(SlackChanged {
-            team_id: self.person.team_id.clone(),
-            user_id: self.person.user_id.clone(),
-            channel_id: channel.to_string(),
-            revision,
-        });
+        self.tell(channel, revision);
         Some(result)
     }
 
@@ -277,7 +328,7 @@ impl PersonReader {
                     Room::new(
                         &channel.id,
                         &channel.name,
-                        read_times.get(&channel.id).cloned(),
+                        read_times.get(&channel.id).cloned().unwrap_or_default(),
                         true,
                     ),
                 );
@@ -293,6 +344,9 @@ impl PersonReader {
 
     async fn line(&self) -> Result<Line, SlackError> {
         let workspaces = lock_or_recover(&self.state).workspaces.clone();
+        if workspaces.is_empty() {
+            return Err(SlackError::Unneeded);
+        }
         let mut last = SlackError::NoToken(workspaces.join(", "));
         for workspace in workspaces {
             let token = match self.world.token_of(&workspace) {
@@ -306,7 +360,8 @@ impl PersonReader {
                 self.world.base(),
                 token,
                 Arc::clone(&self.world.desk().pace),
-            );
+            )
+            .while_needed(&self.is_needed);
             match line.person().await {
                 Ok(person)
                     if person.team_id == self.person.team_id
@@ -322,6 +377,9 @@ impl PersonReader {
     }
 
     fn fail_everywhere(&self, error: &SlackError) {
+        if matches!(error, SlackError::Unneeded) {
+            return;
+        }
         let order = lock_or_recover(&self.state).order.clone();
         for channel in order {
             self.change(&channel, |room| (room.fail(error.kind(), false), ()));
@@ -395,57 +453,76 @@ impl PersonReader {
         Ok(())
     }
 
-    fn missed(&self, channel: &str, error: &SlackError) -> Result<(), Stopped> {
+    fn go_on_after(&self, error: &SlackError) -> Result<(), Stopped> {
+        if matches!(error, SlackError::Unneeded) {
+            return Err(Stopped::NobodyNeedsIt);
+        }
         if is_key_refused(error) {
             self.fail_everywhere(error);
-            return Err(Stopped);
+            return Err(Stopped::KeyRefused);
         }
+        Ok(())
+    }
+
+    fn missed_thread(&self, thread: &ThreadKey, error: &SlackError) -> Result<(), Stopped> {
+        if !matches!(error, SlackError::Unneeded) {
+            self.note_thread(thread, Some(error.kind()));
+        }
+        self.go_on_after(error)
+    }
+
+    fn missed(&self, channel: &str, error: &SlackError) -> Result<(), Stopped> {
+        self.go_on_after(error)?;
         let is_lasting = is_lasting(error);
         self.change(channel, |room| (room.fail(error.kind(), is_lasting), ()));
         Ok(())
     }
 
-    async fn read_thread(&self, line: &Line, thread: &ThreadKey) -> Result<bool, Stopped> {
+    async fn read_thread(&self, line: &Line, thread: &ThreadKey) -> Result<(), Stopped> {
         let (channel, thread_ts) = thread;
         let messages = match thread_messages(line, channel, thread_ts).await {
             Ok(messages) => messages,
             Err(SlackError::NotFound(_)) => Vec::new(),
-            Err(error) if is_key_refused(&error) => {
-                self.fail_everywhere(&error);
-                return Err(Stopped);
-            }
-            Err(_) => return Ok(false),
+            Err(error) => return self.missed_thread(thread, &error),
         };
         let now = self.now();
+        let failure = messages.is_empty().then_some(GONE);
         self.change(channel, |room| {
             (room.take_thread(thread_ts, messages, now), ())
         });
-        Ok(true)
+        self.note_thread(thread, failure);
+        Ok(())
     }
 
-    async fn enter(&self, line: &Line, channel: &str) -> bool {
+    async fn enter(&self, line: &Line, channel: &str) -> Result<bool, SlackError> {
         if self.room(channel, |_| ()).is_none() {
-            let is_public = matches!(
-                channel_info(line, channel).await,
-                Ok(info) if info.kind == SlackChannelKind::Public
-            );
-            if !is_public {
-                return false;
+            if channel_info(line, channel).await?.kind != SlackChannelKind::Public {
+                return Ok(false);
             }
             lock_or_recover(&self.state)
                 .rooms
                 .entry(channel.to_string())
-                .or_insert_with(|| Room::new(channel, "", None, false))
+                .or_insert_with(|| Room::new(channel, "", ReadTimes::default(), false))
                 .is_over = true;
         }
         let is_known = self
             .room(channel, |room| room.kind.is_some())
             .unwrap_or(false);
-        if !is_known && self.learn_channel(line, channel).await.is_err() {
-            return false;
+        if !is_known {
+            self.learn_channel(line, channel).await?;
         }
-        self.room(channel, |room| !room.is_closed_to_us())
-            .unwrap_or(false)
+        Ok(self.room(channel, Room::is_closed_to_us) == Some(false))
+    }
+
+    async fn read_opened(&self, line: &Line, thread: &ThreadKey) -> Result<(), Stopped> {
+        match self.enter(line, &thread.0).await {
+            Ok(true) => self.read_thread(line, thread).await,
+            Ok(false) => {
+                self.note_thread(thread, Some(PRIVATE));
+                Ok(())
+            }
+            Err(error) => self.missed_thread(thread, &error),
+        }
     }
 
     pub(super) async fn read_wanted(&self, line: &Line) -> Result<(), Stopped> {
@@ -453,9 +530,11 @@ impl PersonReader {
             let Some(thread) = lock_or_recover(&self.state).wanted.pop() else {
                 return Ok(());
             };
-            if self.enter(line, &thread.0).await {
-                self.read_thread(line, &thread).await?;
+            let outcome = self.read_opened(line, &thread).await;
+            if outcome == Err(Stopped::NobodyNeedsIt) {
+                lock_or_recover(&self.state).wanted.push(thread);
             }
+            outcome?;
         }
     }
 
@@ -484,8 +563,13 @@ impl PersonReader {
                     room.thread_read_at(&held.thread_ts).is_some()
                 })
                 .unwrap_or(false);
-            if is_read || !self.enter(line, &held.channel).await {
+            if is_read {
                 continue;
+            }
+            match self.enter(line, &held.channel).await {
+                Ok(true) => {}
+                Err(SlackError::Unneeded) => return Err(Stopped::NobodyNeedsIt),
+                _ => continue,
             }
             self.read_wanted(line).await?;
             self.read_thread(line, &(held.channel, held.thread_ts))
@@ -495,12 +579,12 @@ impl PersonReader {
     }
 
     async fn read_page(&self, line: &Line, channel: &str) -> Result<bool, SlackError> {
-        let Some((reach, is_first_time, newest, is_known)) = self.room(channel, |room| {
+        let Some((reach, newest, is_known, is_learned)) = self.room(channel, |room| {
             (
                 room.reach().map(str::to_string),
-                room.is_first_time(),
                 room.newest_ts().or(room.reach()).map(str::to_string),
                 room.kind.is_some(),
+                room.is_learned,
             )
         }) else {
             return Ok(false);
@@ -515,7 +599,7 @@ impl PersonReader {
         }
         let now = self.now();
         let history = read_history(line, channel, reach.as_deref(), now);
-        let fetched = match is_first_time && is_known {
+        let fetched = match is_known && !is_learned {
             true => {
                 let (fetched, info) = tokio::join!(history, channel_info(line, channel));
                 if let Ok(info) = info {
@@ -532,9 +616,11 @@ impl PersonReader {
         let has_new_message = self
             .room(channel, |room| room.newest_ts() > newest.as_deref())
             .unwrap_or(false);
-        if has_new_message && !is_first_time && is_known {
+        if has_new_message && is_learned {
             match self.learn_channel(line, channel).await {
-                Err(error) if is_key_refused(&error) => return Err(error),
+                Err(error) if is_key_refused(&error) || matches!(error, SlackError::Unneeded) => {
+                    return Err(error)
+                }
                 _ => {}
             }
         }
@@ -542,6 +628,17 @@ impl PersonReader {
     }
 
     async fn read_channel(&self, line: &Line, channel: &str) -> Result<(), Stopped> {
+        let outcome = self.read_page_and_threads(line, channel).await;
+        if outcome.is_err() {
+            self.change(channel, |room| {
+                room.due_at = 0;
+                (false, ())
+            });
+        }
+        outcome
+    }
+
+    async fn read_page_and_threads(&self, line: &Line, channel: &str) -> Result<(), Stopped> {
         let is_newest_first = self.room(channel, Room::is_first_time).unwrap_or_default();
         let has_page = match self.read_page(line, channel).await {
             Ok(has_page) => has_page,
@@ -638,7 +735,7 @@ impl PersonReader {
             Ok(line) => line,
             Err(error) => return self.fail_everywhere(&error),
         };
-        if self.read_all(&line, started_ms).await.is_err() {
+        if self.read_all(&line, started_ms).await == Err(Stopped::KeyRefused) {
             log::warn!("[slack] the key was refused while reading");
         }
     }
@@ -654,7 +751,13 @@ impl PersonReader {
                     Ok(line) => {
                         let _ = self.read_wanted(&line).await;
                     }
-                    Err(_) => lock_or_recover(&self.state).wanted.clear(),
+                    Err(SlackError::Unneeded) => {}
+                    Err(error) => {
+                        let wanted = std::mem::take(&mut lock_or_recover(&self.state).wanted);
+                        for thread in wanted {
+                            let _ = self.missed_thread(&thread, &error);
+                        }
+                    }
                 }
             }
             let is_in_front = self.world.is_in_front();
@@ -710,6 +813,15 @@ impl PersonReader {
             team_id: self.person.team_id.clone(),
             user_id: self.person.user_id.clone(),
             channels,
+            thread_failures: state
+                .thread_failures
+                .iter()
+                .map(|((channel_id, thread_ts), kind)| ThreadFailure {
+                    channel_id: channel_id.clone(),
+                    thread_ts: thread_ts.clone(),
+                    kind: (*kind).to_string(),
+                })
+                .collect(),
         }
     }
 }
