@@ -30,7 +30,7 @@ See for each model on how many jobs your checks were green when the agent first 
 
 Press **Send** and the reply goes out once, even when you also press it in another window or on your phone. If Slack refuses, the draft stays, with the reason under it.
 
-If Slack doesn't answer, Goodboy looks for the message in the thread. When it isn't there, you choose **Open in Slack**, **Send again** or **Discard**. Goodboy 0.70.0 doesn't show a reply in that state, so answer it before you go back to that version.
+If Slack doesn't answer, Goodboy looks for the message in the thread. When it can't find it, you choose **Open in Slack**, **Send again** or **Discard**. Goodboy 0.70.0 doesn't show a reply in that state, so answer it before you go back to that version.
 
 #### Turns that a limit can't count
 <!-- gb area=agents pr=3008 -->
