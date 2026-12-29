@@ -83,7 +83,7 @@ const run = async ({ installers, pictures }) => {
     setup: join(resolve(installers), setup),
     pictures: picturesIn({ folder: resolve(pictures) }),
     windowsBefore: windowsNow(),
-    agent: stageAgent({ root }),
+    agent: await stageAgent({ root }),
     project: stageProject(),
     installed: null,
     app: null,

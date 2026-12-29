@@ -1,4 +1,5 @@
-import { cpSync, existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { check } from './check.mjs';
 import { factsOf } from './factsOf.mjs';
@@ -18,9 +19,9 @@ const ASK_IT = `& {
   claude.cmd --version
 }`;
 
-export const stageAgent = ({ root }) => {
+export const stageAgent = async ({ root }) => {
   const folder = join(root, 'npm di città');
-  cpSync(FAKE_AGENT, folder, { recursive: true });
+  await cp(FAKE_AGENT, folder, { recursive: true });
   factsOf({ script: ADD_TO_PATH, env: { NPM_FOLDER: folder } });
   const [found, version] = factsOf({ script: ASK_IT });
   check({
