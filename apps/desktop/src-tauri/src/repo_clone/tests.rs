@@ -320,7 +320,8 @@ fn clone_argv_names_its_target() {
     let dest = Path::new("/mock/Developer/payments-api");
     let argv = |route| -> Vec<String> {
         let command = clone_command(&source, route, dest);
-        std::iter::once(command.get_program())
+        let program = Path::new(command.get_program()).file_stem().unwrap();
+        std::iter::once(program)
             .chain(command.get_args())
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect()

@@ -341,7 +341,7 @@ mod tests {
             }
         }
         assert_eq!(refused, Some(InputError::Backlogged));
-        assert!(started.elapsed() < Duration::from_secs(2));
+        assert!(started.elapsed() < crate::util::test_time::at_most(Duration::from_secs(2)));
         drop(release);
     }
 

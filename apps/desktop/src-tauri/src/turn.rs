@@ -1978,10 +1978,12 @@ mod tests {
     #[test]
     fn no_provider_add_dir_contains_the_goodboy_data() {
         let empty: Vec<String> = vec![];
-        let socket_directory = crate::query_bridge::socket_directory()
-            .and_then(|path| path.to_str())
-            .expect("a home directory")
-            .to_string();
+        let socket_directory = crate::query_bridge::socket_directory().map(|path| {
+            path.to_str()
+                .expect("a folder that reads as text")
+                .to_string()
+        });
+        assert_eq!(socket_directory.is_some(), cfg!(unix));
         let data = dirs::home_dir().expect("a home directory").join(".goodboy");
         let protected = [
             data.clone(),
@@ -1989,7 +1991,7 @@ mod tests {
             crate::history::reservations_dir().expect("a reservations folder"),
         ];
         let mut args = make_args(None, None, &empty);
-        args.query_socket_directory = Some(&socket_directory);
+        args.query_socket_directory = socket_directory.as_deref();
         for binary in ["claude", "codex", "cursor-agent", "agy", "opencode"] {
             for mode in ["acceptEdits", "bypassPermissions", "default"] {
                 args.permission_mode = mode;

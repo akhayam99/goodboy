@@ -21,6 +21,7 @@ fn repo(name: &str) -> PathBuf {
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     std::fs::write(root.join("ledger.ts"), "main\n").unwrap();
     git_ok(&root, &["add", "."]);
     git_ok(&root, &["commit", "-m", "base"]);

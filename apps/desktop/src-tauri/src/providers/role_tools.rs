@@ -75,6 +75,16 @@ pub(crate) fn grant_only(role_tools: Option<&RoleToolsArgs>) -> Option<&RoleTool
 mod tests {
     use super::*;
 
+    #[cfg(not(windows))]
+    fn shell() -> std::process::Command {
+        std::process::Command::new("sh")
+    }
+
+    #[cfg(windows)]
+    fn shell() -> std::process::Command {
+        std::process::Command::new(crate::windows_shell::git_bash().expect("git bash"))
+    }
+
     #[test]
     fn a_grant_only_set_needs_a_tool_list() {
         let empty = RoleToolsArgs {
@@ -152,7 +162,7 @@ mod tests {
             prompt_with_query_bin("Run `\"$GOODBOY_BIN\" query github pr`.", exe),
             format!("Run `{spelled} query github pr`.")
         );
-        let words = std::process::Command::new("sh")
+        let words = shell()
             .arg("-c")
             .arg(format!("printf %s {spelled}"))
             .env("QUERY_SUFFIX", "elsewhere")

@@ -1,6 +1,7 @@
 use super::*;
 use crate::mail::imap::bodystructure::Leaf;
 use crate::mail::mime::invite::InviteMethod;
+use crate::util::test_time::at_most;
 
 const HOST: &str = "imap.gmail.com";
 
@@ -259,7 +260,7 @@ fn a_very_long_references_header_is_read_once() {
     let started = std::time::Instant::now();
     let mail = read(&header, "text/plain", "7bit", "");
     assert_eq!(mail.refs.len(), MAX_REFS);
-    assert!(started.elapsed() < std::time::Duration::from_secs(1));
+    assert!(started.elapsed() < at_most(std::time::Duration::from_secs(1)));
 }
 
 #[test]

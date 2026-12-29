@@ -40,16 +40,32 @@ fn write(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn age(path: &Path, days: u64) {
-    let when = SystemTime::UNIX_EPOCH + Duration::from_millis(NOW_MS as u64)
-        - Duration::from_secs(days * DAY);
+#[cfg(not(windows))]
+fn to_date(path: &Path) -> std::fs::File {
     std::fs::File::options()
         .write(true)
         .open(path)
         .or_else(|_| std::fs::File::open(path))
         .unwrap()
-        .set_modified(when)
-        .unwrap();
+}
+
+#[cfg(windows)]
+fn to_date(path: &Path) -> std::fs::File {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_ATTRIBUTES,
+    };
+    std::fs::File::options()
+        .access_mode(FILE_WRITE_ATTRIBUTES)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(path)
+        .unwrap()
+}
+
+fn age(path: &Path, days: u64) {
+    let when = SystemTime::UNIX_EPOCH + Duration::from_millis(NOW_MS as u64)
+        - Duration::from_secs(days * DAY);
+    to_date(path).set_modified(when).unwrap();
 }
 
 fn ids(found: &[CleanupCandidate]) -> Vec<String> {

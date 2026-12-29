@@ -32,6 +32,7 @@ pub(super) fn init_repo(name: &str) -> PathBuf {
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     root
 }
 

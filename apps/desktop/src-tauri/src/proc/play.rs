@@ -8,6 +8,7 @@ use crate::util::test_time::at_most;
 
 const SCRIPT_ENV: &str = "GOODBOY_PLAY";
 const READY_ENV: &str = "GOODBOY_PLAY_READY";
+const SCRIPT_ARG: &str = "play=";
 const PLAYER_TEST: &str = "proc::play::player";
 const CHILD_MARK: &str = "child-pid=";
 pub(crate) const HEARD_MARK: &str = "heard=";
@@ -25,6 +26,19 @@ pub(crate) fn player_args() -> Vec<String> {
     ["--exact", PLAYER_TEST, "--nocapture", "--test-threads=1"]
         .map(str::to_string)
         .to_vec()
+}
+
+pub(crate) fn player_argv(script: &str) -> Vec<String> {
+    std::iter::once(player_binary())
+        .chain(player_args())
+        .chain([format!("{SCRIPT_ARG}{script}")])
+        .collect()
+}
+
+pub(crate) fn player_command(script: &str) -> Command {
+    let mut command = Command::new(player_binary());
+    command.args(player_args()).env(SCRIPT_ENV, script);
+    command
 }
 
 pub(crate) fn player_env(script: &str, ready: &Path) -> Vec<(String, String)> {
@@ -102,11 +116,18 @@ impl Drop for ReadyFile {
     }
 }
 
+fn script_to_play() -> Option<String> {
+    std::env::var(SCRIPT_ENV).ok().or_else(|| {
+        std::env::args().find_map(|arg| arg.strip_prefix(SCRIPT_ARG).map(str::to_string))
+    })
+}
+
 #[test]
 fn player() {
-    let Ok(script) = std::env::var(SCRIPT_ENV) else {
+    let Some(script) = script_to_play() else {
         return;
     };
+    say("");
     script.split_whitespace().for_each(play);
 }
 
@@ -115,6 +136,8 @@ fn play(step: &str) {
     match verb {
         "wait" => std::thread::sleep(millis(value)),
         "say" => say(value),
+        "complain" => eprintln!("{value}"),
+        "answer" => answer(value),
         "hear" => say(&format!("{HEARD_MARK}{}", hear())),
         "burn" => while_it_lasts(millis(value), || {
             std::hint::black_box((0..10_000_u64).sum::<u64>());
@@ -123,6 +146,7 @@ fn play(step: &str) {
         "child" => say(&format!("{CHILD_MARK}{}", start_child(value))),
         "run" => say(&format!("{CHILD_MARK}{}", start_run(value))),
         "loose" => start_loose(value),
+        "heir" => start_heir(value),
         #[cfg(windows)]
         "window" => window::open(),
         "ready" => std::fs::write(
@@ -139,6 +163,16 @@ fn say(text: &str) {
     let mut out = std::io::stdout();
     writeln!(out, "{text}").expect("write a line");
     out.flush().expect("flush the line");
+}
+
+fn answer(value: &str) {
+    let mut parts = value.split(';');
+    let mut next = || parts.next().expect("what to hear, a yes and a no");
+    let (wanted, yes, no) = (next(), next(), next());
+    if hear().contains(wanted) {
+        return say(yes);
+    }
+    say(no);
 }
 
 fn millis(value: &str) -> Duration {
@@ -159,10 +193,8 @@ fn hear() -> String {
 }
 
 fn another_player(script: &str) -> Command {
-    let mut command = Command::new(player_binary());
+    let mut command = player_command(script);
     command
-        .args(player_args())
-        .env(SCRIPT_ENV, script)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
@@ -189,8 +221,19 @@ fn start_run(lifetime: &str) -> u32 {
     pid
 }
 
+fn inner(script: &str) -> String {
+    script.replace(',', " ").replace('=', ":")
+}
+
+fn start_heir(script: &str) {
+    let heir = player_command(&inner(script))
+        .spawn()
+        .expect("start a program that keeps our output open");
+    std::mem::forget(heir);
+}
+
 fn start_loose(script: &str) {
-    let mut command = another_player(&script.replace(',', " ").replace('=', ":"));
+    let mut command = another_player(&inner(script));
     without_our_console(&mut command);
     crate::proc::detach::launch(&mut command).expect("start a loose program");
 }

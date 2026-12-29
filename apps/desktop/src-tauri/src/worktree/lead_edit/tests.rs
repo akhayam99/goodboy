@@ -31,6 +31,7 @@ fn repo_with(name: &str, file: &str, body: &str) -> PathBuf {
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     std::fs::write(root.join(file), body).unwrap();
     git_ok(&root, &["add", file]);
     git_ok(&root, &["commit", "-m", "base"]);
