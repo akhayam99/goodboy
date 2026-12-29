@@ -6,14 +6,12 @@ import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
 
-const SEARCH_FROM = 20;
+const LONG_LIST = 20;
 
 type Props = {
   readonly preset: CustomPreset | null;
   readonly onDone: () => void;
 };
-
-const TURN_ON_ALL_LIMIT = 20;
 
 export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
   const form = useAddCustomProvider({ preset, onDone });
@@ -26,7 +24,8 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
   const isSaving = form.phase === 'saving';
   const isBusy = form.phase === 'testing' || isSaving;
   const enabledCount = form.drafts.filter((draft) => draft.isEnabled).length;
-  const canTurnOnAll = form.drafts.length > 1 && form.drafts.length <= TURN_ON_ALL_LIMIT;
+  const isLong = form.drafts.length > LONG_LIST;
+  const canTurnOnAll = form.drafts.length > 1 && !isLong;
   const isReady =
     form.name.trim() !== '' && form.baseUrl.trim() !== '' && form.apiKey.trim() !== '';
 
@@ -105,7 +104,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
                 ) : undefined
               }
             />
-            {form.drafts.length > SEARCH_FROM ? (
+            {isLong ? (
               <SearchField
                 ariaLabel="Search models"
                 placeholder="Search models"
@@ -113,7 +112,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
                 onChange={form.setQuery}
               />
             ) : null}
-            <ModelRows drafts={form.visibleDrafts} onPatch={form.patchDraft} />
+            <ModelRows key={form.query} drafts={form.visibleDrafts} onPatch={form.patchDraft} />
             {form.visibleDrafts.length === 0 && form.query !== '' ? (
               <EmptyLine>No models match your search.</EmptyLine>
             ) : null}

@@ -22,6 +22,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
 import { AcpAgentRow } from '../AcpAgents/AcpAgentRow';
 import type { AcpProbeResult } from '../AcpAgents/probeAcpAgent';
 import { AddProviderGrid } from './index';
@@ -434,6 +435,74 @@ describe('Add a provider, tiles', () => {
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
       'harbor/model-17',
+    ]);
+  });
+
+  it('gives five models picked from a long list five rows in the picker', async () => {
+    const models = Array.from({ length: 776 }, (_, index) => ({ id: `harbor/model-${index + 1}` }));
+    stubStoryInvoke({
+      custom_provider_probe: { kind: 'ok', host: 'api.trustedrouter.com', models },
+      secret_set: null,
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'TrustedRouter' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 776 models found.');
+    expect(screen.queryByRole('button', { name: 'Turn on all' })).toBeNull();
+    expect(screen.getAllByRole('checkbox').length).toBeLessThan(60);
+
+    const picked = [7, 77, 177, 577, 776].map((index) => `harbor/model-${index}`);
+    const search = screen.getByRole('searchbox', { name: 'Search models' });
+    for (const id of picked) {
+      await userEvent.clear(search);
+      await userEvent.type(search, id);
+      await userEvent.click(screen.getByRole('checkbox', { name: `Use ${id}` }));
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'Add 5 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    cleanup();
+
+    const saved = useAppStore.getState().customProviders[0];
+    render(
+      <RoutingPicker
+        connectedProviders={['anthropic', 'custom']}
+        provider="custom"
+        model={`custom-${saved?.id ?? ''}/${picked[0] ?? ''}`}
+        effort={{ editable: true, value: 'medium' }}
+        disabled={false}
+        ariaLabel="routing"
+        onChange={vi.fn()}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: /routing/i }));
+    expect(
+      within(screen.getByRole('group', { name: 'Model' }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(picked);
+  });
+
+  it('saves only the models that are on, and an off one with half a price never stops it', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: {
+        kind: 'ok',
+        host: 'api.groq.com',
+        models: [{ id: 'harbor-large' }, { id: 'relay-9b' }],
+      },
+      secret_set: null,
+    });
+    await add({ kind: 'Models with a key', name: 'Groq' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-large' }));
+    await userEvent.type(screen.getByLabelText('Input price of relay-9b'), '2');
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
+      'harbor-large',
     ]);
   });
 
