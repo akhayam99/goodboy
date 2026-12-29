@@ -730,10 +730,13 @@ fn resolve_copy(root: &Path, scratch: &Path, attempt: &str) -> PathBuf {
 }
 
 fn registered(root: &Path, copy: &Path) -> bool {
-    let canonical = crate::util::native_path::canonicalize(copy)
-        .map(|path| path.to_string_lossy().to_string())
-        .unwrap_or_default();
-    !canonical.is_empty() && git_ok(root, &["worktree", "list", "--porcelain"]).contains(&canonical)
+    let Ok(copy) = crate::util::native_path::canonicalize(copy) else {
+        return false;
+    };
+    git_ok(root, &["worktree", "list", "--porcelain"])
+        .lines()
+        .filter_map(|line| line.strip_prefix("worktree "))
+        .any(|listed| crate::util::native_path::same(Path::new(listed), &copy))
 }
 
 #[test]

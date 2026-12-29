@@ -970,10 +970,14 @@ mod tests {
     fn a_repository_of_another_windows_account_is_never_called_no_repository() {
         let root = test_root("repo-other-account");
         git_run(&root, &["init", "-b", "main"]);
+        let empty_config = root.join("empty-config");
+        std::fs::write(&empty_config, "").unwrap();
         let output = crate::path_env::command("git")
             .args(["rev-parse", "--show-toplevel"])
             .current_dir(&root)
             .env("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+            .env("GIT_CONFIG_NOSYSTEM", "1")
+            .env("GIT_CONFIG_GLOBAL", &empty_config)
             .env("LC_ALL", "C")
             .output()
             .unwrap();

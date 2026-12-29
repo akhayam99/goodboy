@@ -326,12 +326,8 @@ fn clone_argv_names_its_target() {
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect()
     };
-    let long_paths = "core.longpaths=true";
-    let git: Vec<String> = argv(CloneRoute::Git);
-    assert_eq!(git.contains(&long_paths.to_string()), cfg!(windows));
-    let without_long_paths = git.join("\n").replace(&format!("-c\n{long_paths}\n"), "");
     assert_eq!(
-        without_long_paths.lines().collect::<Vec<_>>(),
+        argv(CloneRoute::Git),
         [
             "git",
             "-c",

@@ -3,6 +3,7 @@ use crate::ignore_file::GOODBOY_IGNORE_ENTRY;
 use crate::worktree::create::worktree_create_blocking;
 use crate::worktree::git::git;
 use crate::worktree::remove::remove_worktree_checked_with;
+use crate::worktree::root::worktrees_parent;
 use crate::worktree::types::{CreateArgs, CreatedWorktree, WorktreeRemovalMode};
 use std::path::{Path, PathBuf};
 
@@ -60,6 +61,10 @@ fn remove_checked(root: &Path, worktree_path: &str) {
     .unwrap();
 }
 
+fn entries_with_a_mount(root: &Path) -> usize {
+    usize::from(worktrees_parent(root).starts_with(root))
+}
+
 fn create_session_mount(root: &Path, slug: &str) -> CreatedWorktree {
     let parent = root.join(".goodboy").join("worktrees");
     worktree_create_blocking(CreateArgs {
@@ -90,7 +95,7 @@ fn the_exclude_entry_is_written_once_and_survives_a_detach() {
             .lines()
             .filter(|line| *line == GOODBOY_IGNORE_ENTRY)
             .count(),
-        1
+        entries_with_a_mount(&root)
     );
 
     remove_checked(&root, &created.worktree_path);
@@ -102,7 +107,7 @@ fn the_exclude_entry_is_written_once_and_survives_a_detach() {
             .lines()
             .filter(|line| *line == GOODBOY_IGNORE_ENTRY)
             .count(),
-        1
+        entries_with_a_mount(&root)
     );
     std::fs::remove_dir_all(root).unwrap();
 }
@@ -149,7 +154,7 @@ fn tidy_keeps_the_goodboy_dir_and_the_exclude_entry_while_another_mount_remains(
             .lines()
             .filter(|line| *line == GOODBOY_IGNORE_ENTRY)
             .count(),
-        1
+        entries_with_a_mount(&root)
     );
     std::fs::remove_dir_all(root).unwrap();
 }

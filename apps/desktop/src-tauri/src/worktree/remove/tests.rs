@@ -176,6 +176,7 @@ fn a_failed_read_of_the_ignored_files_keeps_the_worktree() {
     assert!(target.exists());
 }
 
+#[cfg(not(windows))]
 #[test]
 fn an_ignored_file_written_while_git_retries_stops_the_fallback_delete() {
     let root = init_repo("remove-ignored-late");
@@ -371,6 +372,7 @@ fn a_released_lease_no_longer_keeps_the_worktree() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
+#[cfg(not(windows))]
 #[test]
 fn fallback_removes_only_the_revalidated_registered_target() {
     let root = init_repo("remove-fallback");
@@ -406,6 +408,7 @@ fn fallback_removes_only_the_revalidated_registered_target() {
     assert!(neighbor.exists());
 }
 
+#[cfg(not(windows))]
 #[test]
 fn fallback_keeps_a_target_that_changes_before_revalidation() {
     let root = init_repo("remove-fallback-swap");
@@ -496,7 +499,11 @@ fn confirmed_removal_forces_a_dirty_worktree_that_safe_mode_keeps() {
         ]
     );
     assert!(matches!(confirmed, WorktreeRemovalResult::Removed { .. }));
-    assert!(seen.iter().any(|arg| arg == "--force"), "{seen:?}");
+    assert_eq!(
+        seen.iter().any(|arg| arg == "--force"),
+        !cfg!(windows),
+        "{seen:?}"
+    );
     assert!(!target.exists());
     assert_eq!(
         git_ok(&root, &["rev-parse", "--verify", "test/confirmed"]).len(),

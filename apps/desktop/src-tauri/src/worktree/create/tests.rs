@@ -2,6 +2,7 @@ use super::{branch_checkout_path_with, with_fetch_cause, worktree_create_blockin
 use crate::ignore_file::GOODBOY_IGNORE_ENTRY;
 use crate::worktree::error::WorktreeError;
 use crate::worktree::git::git;
+use crate::worktree::root::worktrees_parent;
 use crate::worktree::status::resolve_upstream;
 use crate::worktree::types::{CreateArgs, CreatedWorktree};
 use std::path::{Path, PathBuf};
@@ -65,33 +66,33 @@ fn a_branch_checked_out_elsewhere_is_read_from_the_worktree_listing() {
 }
 
 #[test]
-fn a_session_named_like_a_device_gets_a_folder_and_its_branch_keeps_its_name() {
+fn a_session_named_like_a_device_gets_a_folder_and_a_branch() {
     let root = crate::util::native_path::canonicalize(init_repo("kept-names")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
     let parent = root.join("mounts");
-    for (branch, folder) in [("ak/aux", "aux-"), ("ak/con", "con-")] {
+    for name in ["aux", "con"] {
         let made = worktree_create_blocking(CreateArgs {
             repo_path: root.to_string_lossy().into_owned(),
-            branch_name: branch.to_string(),
+            branch_name: format!("ak/{name}"),
             parent_dir: Some(parent.to_string_lossy().into_owned()),
             existing_branch: None,
             fallback_ref: None,
             base_branch: None,
-            dir_name: Some(branch.replace("ak/", "")),
+            dir_name: Some(name.to_string()),
         })
         .unwrap();
-        let folder = match cfg!(windows) {
-            true => folder,
-            false => folder.trim_end_matches('-'),
+        let kept = match cfg!(windows) {
+            true => format!("{name}-"),
+            false => name.to_string(),
         };
-        assert_eq!(made.branch_name, branch);
-        assert_eq!(Path::new(&made.worktree_path), parent.join(folder));
+        assert_eq!(made.branch_name, format!("ak/{kept}"));
+        assert_eq!(Path::new(&made.worktree_path), parent.join(kept));
         assert_eq!(
             git_ok(
                 Path::new(&made.worktree_path),
                 &["symbolic-ref", "--short", "HEAD"]
             ),
-            branch
+            made.branch_name
         );
     }
     std::fs::remove_dir_all(root).unwrap();
@@ -398,8 +399,7 @@ fn a_session_mount_lands_under_goodboy_worktrees_and_stays_out_of_status() {
 
     assert_eq!(
         created.worktree_path,
-        root.join(".goodboy")
-            .join("worktrees")
+        worktrees_parent(&root)
             .join("goal-abc12345")
             .to_string_lossy()
     );
@@ -409,7 +409,7 @@ fn a_session_mount_lands_under_goodboy_worktrees_and_stays_out_of_status() {
             .lines()
             .filter(|line| *line == GOODBOY_IGNORE_ENTRY)
             .count(),
-        1
+        usize::from(worktrees_parent(&root).starts_with(&root))
     );
     let status = git_ok(&root, &["status", "--porcelain"]);
     assert!(!status.contains(".goodboy"), "{status}");
@@ -422,7 +422,7 @@ fn a_prefix_with_a_slash_cuts_the_full_name_into_one_flat_folder() {
     let root = crate::util::native_path::canonicalize(init_repo("nested-prefix")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
-    let parent = root.join(".goodboy").join("worktrees");
+    let parent = worktrees_parent(&root);
 
     let created = worktree_create_blocking(CreateArgs {
         repo_path: root.to_string_lossy().into_owned(),

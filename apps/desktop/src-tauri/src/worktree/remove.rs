@@ -107,7 +107,7 @@ pub(super) fn remove_through_trash(
         });
     }
     crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
-    crate::logging::note_failure("worktree trash delete", remove_dir_all_with(&trash, delays));
+    crate::logging::note_failure("worktree trash delete", remove_dir_all_retrying(&trash));
     Ok(WorktreeRemovalResult::Removed {
         path: target_string,
     })
@@ -314,6 +314,39 @@ fn validate_removal_with(
     }
 }
 
+fn remove_by_rename_with(
+    repo_path: &Path,
+    target: &Path,
+    mode: WorktreeRemovalMode,
+    run_git: RunGit<'_>,
+    is_lease_live: &mut dyn FnMut(&Path) -> bool,
+) -> Result<WorktreeRemovalResult, WorktreeError> {
+    let mut waits = LOCKED_RETRY_DELAYS.iter();
+    loop {
+        let refused = match remove_through_trash(repo_path, target, &[], run_git) {
+            Err(error) => error,
+            done => return done,
+        };
+        let Some(delay) = waits.next() else {
+            return Err(refused);
+        };
+        std::thread::sleep(*delay);
+        match validate_removal_with(repo_path, target, mode, run_git) {
+            Ok(_) => {}
+            Err(WorktreeRemovalResult::Missing { path }) => {
+                return Ok(WorktreeRemovalResult::Removed { path });
+            }
+            Err(result) => return Ok(result),
+        }
+        if is_lease_live(target) {
+            return Ok(WorktreeRemovalResult::Kept {
+                path: target.to_string_lossy().into_owned(),
+                reasons: vec![WorktreeRemovalReason::WriterLeaseHeld],
+            });
+        }
+    }
+}
+
 pub(crate) fn remove_worktree_checked_with(
     repo_path: &Path,
     worktree_path: &Path,
@@ -334,7 +367,7 @@ pub(crate) fn remove_worktree_checked_with(
         return Ok(leased);
     }
     if cfg!(windows) {
-        return remove_through_trash(repo_path, &target, LOCKED_RETRY_DELAYS, run_git);
+        return remove_by_rename_with(repo_path, &target, mode, run_git, is_lease_live);
     }
     let remove_args: Vec<&str> = match mode {
         WorktreeRemovalMode::Safe => vec!["worktree", "remove", target_string.as_str()],

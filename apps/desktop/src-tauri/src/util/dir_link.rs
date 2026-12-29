@@ -22,9 +22,7 @@ pub(crate) fn link_file(resolved: &Path, target: &Path, link: &Path) -> io::Resu
 }
 
 pub(crate) fn junction(target: &Path, link: &Path) -> io::Result<()> {
-    let target = super::native_path::canonical(target)
-        .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "link target is missing"))?;
-    lead_to(&target, link)
+    lead_to(&super::native_path::canonicalize(target)?, link)
 }
 
 pub(crate) fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
@@ -183,7 +181,7 @@ mod tests {
 
         let error = junction(&share, &link).unwrap_err();
 
-        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert_eq!(error.kind(), io::ErrorKind::Unsupported);
         assert!(std::fs::symlink_metadata(&link).is_err());
     }
 

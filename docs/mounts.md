@@ -39,6 +39,12 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   path. The app still asks for `<repo>/.goodboy/worktrees` and Rust moves that
   request to the short folder (`worktree/root.rs`); the Path row in the mount
   preview shows the in-repository path until the worktree exists.
+  Windows keeps names like `aux` and `con` for itself, so a session with one of
+  them gets the folder and the branch `aux-` (`folder_name_of`).
+- On Windows a worktree goes by a rename, then a delete, since a folder a program
+  still uses can't be renamed. While the rename waits, the checks run again
+  before each new try, so a file written meanwhile keeps the folder
+  (`remove_by_rename_with`).
 - Branch and directory names come from one slug rule: ASCII letters and digits,
   everything else becomes a dash, at most 48 characters, and a short hash when
   nothing is left. `slugify` in `@goodboy/core` and `slugify` in `worktree/slug.rs`

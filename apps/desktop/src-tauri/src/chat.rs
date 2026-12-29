@@ -2522,9 +2522,10 @@ mod tests {
             std::fs::read_to_string(root.join("agents/A2.md")).unwrap(),
             "Implementer"
         );
-        assert!(std::fs::write(root.join("new.md"), "x").is_err());
+        assert!(std::fs::write(root.join("session.md"), "x").is_err());
         #[cfg(unix)]
         {
+            assert!(std::fs::write(root.join("new.md"), "x").is_err());
             use std::os::unix::fs::PermissionsExt;
             let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
             assert_eq!(mode(&root), 0o500);

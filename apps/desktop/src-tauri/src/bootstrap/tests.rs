@@ -5,7 +5,7 @@ use super::{
     PrepareArgs, RollbackReport,
 };
 use crate::project_folder::create_project_folder;
-use crate::worktree::{git, git_argv_log};
+use crate::worktree::{git, git_argv_log, worktrees_parent};
 use std::path::{Path, PathBuf};
 
 struct Fixture {
@@ -92,11 +92,7 @@ fn status(root: &Path) -> String {
 }
 
 fn worktree_for(fixture: &Fixture, prepared: &BootstrapPrepared) -> PathBuf {
-    let path = fixture
-        .root
-        .join(".goodboy")
-        .join("worktrees")
-        .join("bootstrap");
+    let path = worktrees_parent(&fixture.root).join("bootstrap");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     git_ok(
         &fixture.root,
@@ -341,12 +337,7 @@ fn a_folder_with_its_own_repository_is_refused_before_a_worktree_is_made() {
         git_ok(&fixture.root, &["branch", "--list", "ak/bootstrap"]),
         ""
     );
-    assert!(!fixture
-        .root
-        .join(".goodboy")
-        .join("worktrees")
-        .join("bootstrap")
-        .exists());
+    assert!(!worktrees_parent(&fixture.root).join("bootstrap").exists());
     assert_eq!(git_ok(&fixture.root, &["for-each-ref", "refs/goodboy"]), "");
     finish(&fixture);
 }

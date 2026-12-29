@@ -1,6 +1,7 @@
 use super::restore_worktree_folder_with;
 use crate::worktree::folder::remove_worktree_folder_allowing;
 use crate::worktree::git::git;
+use crate::worktree::root::worktrees_parent;
 use crate::worktree::types::{
     WorktreeRemovalMode, WorktreeRemovalResult, WorktreeRestoreRefusal, WorktreeRestoreResult,
 };
@@ -38,7 +39,7 @@ fn init_repo(name: &str) -> PathBuf {
 }
 
 fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
-    let target = root.join(".goodboy").join("worktrees").join(name);
+    let target = worktrees_parent(root).join(name);
     git_ok(
         root,
         &[
@@ -139,7 +140,7 @@ fn undo_is_refused_when_another_folder_holds_the_branch() {
     let root = init_repo("restore-branch-held");
     let target = add_goodboy_worktree(&root, "receipt-retry");
     remove_folder(&root, &target);
-    let other = root.join(".goodboy").join("worktrees").join("other");
+    let other = worktrees_parent(&root).join("other");
     git_ok(
         &root,
         &[
@@ -174,7 +175,7 @@ fn undo_is_refused_outside_the_goodboy_worktree_folder() {
 #[test]
 fn undo_is_refused_for_a_branch_name_git_would_read_as_an_option() {
     let root = init_repo("restore-option");
-    let target = root.join(".goodboy").join("worktrees").join("opt");
+    let target = worktrees_parent(&root).join("opt");
 
     let result = restore(&root, &target, "--detach");
 

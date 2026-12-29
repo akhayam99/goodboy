@@ -32,6 +32,11 @@ pub(super) fn branch_checkout_path_with(
         .map(|entry| entry.path)
 }
 
+fn branch_name_kept_here(name: &str) -> String {
+    let segments: Vec<String> = name.split('/').map(folder_name_of).collect();
+    segments.join("/")
+}
+
 pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktree, WorktreeError> {
     let repo_path = PathBuf::from(&args.repo_path);
     if !repo_path.exists() {
@@ -44,7 +49,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         return Err(WorktreeError::NoCommit(args.repo_path.clone()));
     }
 
-    let new_branch_name = args.branch_name.trim().to_string();
+    let new_branch_name = branch_name_kept_here(args.branch_name.trim());
     let existing_branch = args
         .existing_branch
         .as_deref()

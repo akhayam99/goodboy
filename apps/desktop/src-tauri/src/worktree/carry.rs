@@ -154,7 +154,7 @@ fn kept_out_of(repo: &Path, secrets: &[PathBuf]) -> Vec<String> {
     let mut names: Vec<String> = secrets
         .iter()
         .filter_map(|file| file.strip_prefix(repo).ok())
-        .map(|file| file.to_string_lossy().into_owned())
+        .map(crate::util::native_path::relative_text)
         .collect();
     names.sort();
     names
