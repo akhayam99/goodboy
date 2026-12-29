@@ -68,7 +68,8 @@ still runs shell commands.
   and `PowerShell(...)` for each `Bash(...)`. An allow is never copied. On every
   system `path_env::command` also starts Claude with
   `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`. The deny is the lock, the variable the
-  convenience. A turn on Windows without Git Bash does not start (`shell_missing`)
+  convenience. On Windows without Git Bash the variable stays unset: a turn does
+  not start (`shell_missing`), and a chat or a side job has no command tool
 
 ### opencode
 
