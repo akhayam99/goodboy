@@ -156,11 +156,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Later',
-        desc: 'Aside until 9:00 tomorrow, or until someone writes.',
+        desc: 'Aside until 9:00 tomorrow or someone writes.',
       },
       {
         term: 'In a thread',
-        desc: 'Ask, reply, react or start sessions. Nothing leaves without a press.',
+        desc: 'Ask, reply, react, start sessions, create tasks. Nothing leaves without a press.',
       },
     ],
     links: [

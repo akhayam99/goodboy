@@ -36,6 +36,8 @@ import {
 } from '../../../../store/storyHarness';
 import { MAIL_NOW, mailMessageOf } from '../../view/testing/mailMessageOf';
 import { spannedTextOf } from '../../view/testing/spannedTextOf';
+import { taskAnswers } from '../../../tracker-create/testing/taskAnswers';
+import { taskBindingOf } from '../../../tracker-create/testing/taskBindingOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
 import { MailPage } from '../MailPage';
 
@@ -62,6 +64,7 @@ let harborline: WorkspaceId;
 type OpenParams = {
   readonly message: Partial<Omit<MailMessage, 'from' | 'at' | 'uid'>>;
   readonly whole?: () => MailWhole | Promise<MailWhole>;
+  readonly answers?: Readonly<Record<string, unknown>>;
 };
 
 type WholeParams = {
@@ -85,7 +88,11 @@ const wholeOf = ({
   linkHosts: ['northwind.example'],
 });
 
-const openMail = async ({ message, whole = () => wholeOf({ text: LETTER }) }: OpenParams) => {
+const openMail = async ({
+  message,
+  whole = () => wholeOf({ text: LETTER }),
+  answers = {},
+}: OpenParams) => {
   const item = mailMessageOf({
     from: 'nora@northwind.example',
     name: 'Nora Vale',
@@ -123,6 +130,7 @@ const openMail = async ({ message, whole = () => wholeOf({ text: LETTER }) }: Op
         exitCode: 0,
       };
     },
+    ...answers,
   });
   await useAppStore.getState().connectMailAccount({
     workspaceId: harborline,
@@ -153,6 +161,76 @@ afterEach(() => {
   cleanup();
   reads.mockClear();
   prompts.mockClear();
+});
+
+describe('a task from a mail', () => {
+  const ID = 'plan-7@northwind.example';
+  const LINK = 'message:%3Cplan-7%40northwind.example%3E';
+  const TO = [BOX.address];
+
+  beforeEach(() => {
+    useAppStore.setState({
+      ...connectedAnthropicState(),
+      githubStatus: null,
+      githubWorkspaceStatus: { [harborline]: null },
+      workspaceIntegrations: {
+        [harborline]: [taskBindingOf({ provider: 'linear', workspaceId: harborline })],
+      },
+    });
+  });
+
+  it('shows the link of the mail before the press and sends it, without its codes', async () => {
+    const sent: Array<unknown> = [];
+    await openMail({
+      message: {
+        id: ID,
+        to: TO,
+        text: 'Refunds are off. key ghp_a1B2c3D4e5a1B2c3D4e5a1B2c3D4e5a1B2c3',
+      },
+      whole: () => wholeOf({ text: { ...PLAIN, text: 'Refunds are off.' } }),
+      answers: {
+        ...taskAnswers,
+        summarize_session: ({ args }: { readonly args: { readonly userMessage: string } }) => {
+          prompts(args.userMessage);
+          return taskAnswers.summarize_session();
+        },
+        linear_create_issue: (args: unknown) => {
+          sent.push(args);
+          return taskAnswers.linear_create_issue();
+        },
+      },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Create a task' }, WAIT));
+
+    await screen.findByText('Draft by Claude, from this mail', undefined, WAIT);
+    screen.getByText(LINK);
+    expect(prompts.mock.calls[0]?.[0]).toContain('Refunds are off.');
+    expect(prompts.mock.calls[0]?.[0]).not.toContain('ghp_');
+    fireEvent.click(screen.getByRole('combobox', { name: 'Team' }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Ledger' }, WAIT));
+    const create = screen.getByRole('button', { name: 'Create in Linear' });
+    await waitFor(() => expect(create).toHaveProperty('disabled', false), WAIT);
+    fireEvent.click(create);
+
+    await screen.findByText('LED-12 is created', undefined, WAIT);
+    expect(screen.queryByRole('button', { name: 'Share it in the thread' })).toBeNull();
+    expect(sent).toEqual([
+      expect.objectContaining({
+        workspaceId: harborline,
+        draft: expect.objectContaining({
+          source: LINK,
+          body: expect.stringContaining(`\n\n${LINK}\n\n*Written by Goodboy*`),
+        }),
+      }),
+    ]);
+  });
+
+  it('offers none for a mail with no Message-ID', async () => {
+    await openMail({ message: { id: 'uid:inbox:1', to: TO, text: 'Can you check?' } });
+
+    await screen.findByRole('textbox', { name: 'Ask about this mail' }, WAIT);
+    expect(screen.queryByRole('button', { name: 'Create a task' })).toBeNull();
+  });
 });
 
 describe('the reader', () => {

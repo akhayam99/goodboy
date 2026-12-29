@@ -44,7 +44,15 @@ describe('findSecretMatches', () => {
     ]);
   });
 
+  it('finds a key of anthropic whole', () => {
+    const value = `sk-ant-api03-${'aB3_x-9Z'.repeat(8)}`;
+    expect(findSecretMatches({ text: `use ${value}, thanks` })).toEqual([
+      { kind: 'generic-secret', value },
+    ]);
+  });
+
   it.each([
+    `sk-ant-api03-${'a1B2'.repeat(9)}`,
     `ghp_${'a1B2'.repeat(9)}`,
     `gho_${'a1B2'.repeat(9)}`,
     `sk-proj-${'aB3x9Z'.repeat(8)}`,
@@ -66,6 +74,7 @@ describe('findSecretMatches', () => {
     'xapp-release-notes-harborline and xoxe-notes-for-harborline',
     'ghs_and_ghr_are_prefixes_of_github and gho_harborline',
     'task-admin-Harborline-2027-settlement-Report',
+    'task-ant-colony-of-harborline-2027 and sk-ant-notes',
   ])('keeps the plain words of %s', (text) => {
     expect(findSecretMatches({ text })).toEqual([]);
   });

@@ -12,6 +12,28 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.71.4
+
+This release creates a task from a Slack thread or a mail, in Linear, Jira, GitLab or GitHub.
+
+### New
+
+#### Create a task from a Slack thread
+<!-- gb area=inbox pr=0 -->
+
+Press **Create a task** in a thread and Goodboy drafts the title and the text. You read them, change what you want, pick where the task goes and press **Create**. The task ends with the link of the thread, and its key shows at the top of the thread until you quit Goodboy. **Share it in the thread** puts the link in your reply, and you send it.
+
+From a private channel or a direct message you always pick the place yourself. When GitHub or GitLab says that it's public, a line tells you.
+
+#### Create a task from a mail
+<!-- gb area=inbox pr=0 -->
+
+**Create a task** is under a mail too. You pick the place, and the task ends with a link that opens the mail in the Mail app of your Mac.
+
+### Fixed
+
+- Fixed Anthropic keys in a Slack message or a mail staying readable for the provider. <!-- gb area=app pr=0 -->
+
 ## Goodboy v0.71.3
 
 This release answers questions about a Slack thread, drafts the reply for you, and starts a session from a direct message.

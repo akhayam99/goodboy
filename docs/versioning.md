@@ -49,6 +49,9 @@ know it, so it shows the line without its button.
 doesn't have. 0.71.2 opens the session, but its Slack panel says it couldn't load the conversation.
 **Open in Team** there still shows the messages.
 
+0.71.4 is a patch. The key of a task made from a thread or a mail stays in memory, so 0.71.3 finds
+nothing new in the data.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

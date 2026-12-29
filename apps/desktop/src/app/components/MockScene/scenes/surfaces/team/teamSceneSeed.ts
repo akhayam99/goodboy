@@ -16,6 +16,7 @@ import type { TeamSceneVariant } from './teamSceneTypes';
 import { seedTalkSessions } from './seedTalkSessions';
 import { seedTeamBell } from './seedTeamBell';
 import { TEAM_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
+import { seedTeamTasks, teamTaskAnswerOf } from './teamTaskSeed';
 import { talksReachOf, teamTalksOf } from './teamTalksSeed';
 
 type AgoParams = {
@@ -240,6 +241,7 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'long':
     case 'thread-long':
     case 'ask-many':
+    case 'task-long':
       return [LONG, PAYMENTS];
     case 'robots':
       return [ROBOTS];
@@ -277,6 +279,10 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'draft-newer':
     case 'draft-slow':
     case 'draft-failed':
+    case 'task':
+    case 'task-no-link':
+    case 'task-made':
+    case 'task-share':
       return [PAYMENTS, RELAY, LEDGER, ROBOTS, ...manyChannels({ count: 8 })];
     case 'talks':
     case 'talk':
@@ -326,6 +332,10 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'db_select' && JSON.stringify(payload).includes('schema_version')) {
       return [{ applied_at: NOW + 1 }];
+    }
+    const taskAnswer = teamTaskAnswerOf({ variant, command });
+    if (taskAnswer !== null) {
+      return taskAnswer;
     }
     if (command === 'summarize_session') {
       return teamSceneAnswerOf({ variant });
@@ -397,6 +407,7 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
   if (variant === 'talk-session' || variant === 'talk-sessions') {
     seedTalkSessions({ channelId: 'D-SCENE-0', count: variant === 'talk-session' ? 1 : 12 });
   }
+  seedTeamTasks({ variant });
   if (variant === 'bell') {
     seedTeamBell({ channelId: 'C-PAYMENTS', threadTs: REFUND_TS, reasonTs: tsAgo({ minutes: 4 }) });
   }

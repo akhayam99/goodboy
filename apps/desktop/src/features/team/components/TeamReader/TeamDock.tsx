@@ -1,5 +1,5 @@
-import { Button } from '@goodboy/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, SkeletonText } from '@goodboy/ui';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DockAsk } from '../../../../shared/dock/DockAsk';
 import { DockChat } from '../../../../shared/dock/DockChat';
 import { DockFrame } from '../../../../shared/dock/DockFrame';
@@ -13,12 +13,14 @@ import { LinkedSessionButtons } from '../../../inbox/LinkedSessionButtons';
 import { LinkToSessionPicker } from '../../../inbox/LinkToSessionPicker';
 import { SlackThreadDraft } from '../../../integrations/slack/SlackThreadDetail/SlackThreadDraft';
 import { useSlackDraft } from '../../../integrations/slack/useSlackDraft';
+import type { TaskShareParams } from '../../../tracker-create/trackerCreateTypes';
 import { useTeamDock } from '../../hooks/useTeamDock';
 import { useThreadSessions } from '../../hooks/useThreadSessions';
 import { teamLaunchSpecOf } from '../../session/teamLaunchSpecOf';
 import type { TeamSpot } from '../../view/teamSpotOf';
 import { NO_THREAD_READER } from '../../work/NO_THREAD_READER';
 import type { TeamThreadText } from '../../work/teamChatTypes';
+import { LazyTeamTaskSheet } from './LazyTeamTaskSheet';
 import { TeamReplyForm } from './TeamReplyForm';
 
 type Props = TeamThreadText & {
@@ -47,10 +49,12 @@ export const TeamDock = ({
   const sessionIds = useThreadSessions({ workspaceId, thread });
   const dock = useTeamDock({ workspaceId, thread, messages, words });
   const [isWriting, setIsWriting] = useState(replyAsks > 0 || step !== null);
+  const [isTaskOpen, setIsTaskOpen] = useState(false);
   const [seenAsks, setSeenAsks] = useState(replyAsks);
   const [lastStep, setLastStep] = useState(step);
   const replyButtonRef = useRef<HTMLButtonElement>(null);
-  const wasWriting = useRef(isWriting);
+  const isResting = !isWriting && !isTaskOpen;
+  const wasResting = useRef(isResting);
   if (replyAsks !== seenAsks) {
     setSeenAsks(replyAsks);
     if (replyAsks > 0) {
@@ -68,13 +72,29 @@ export const TeamDock = ({
   }
 
   useEffect(() => {
-    if (!isWriting && wasWriting.current && focusedElement() === null) {
+    if (isResting && !wasResting.current && focusedElement() === null) {
       replyButtonRef.current?.focus();
     }
-    wasWriting.current = isWriting;
-  }, [isWriting]);
+    wasResting.current = isResting;
+  }, [isResting]);
 
   const closeForm = (): void => setIsWriting(false);
+  const openTask = (): void => {
+    dock.foldChat();
+    setIsTaskOpen(true);
+  };
+  const share = ({ text }: TaskShareParams): void => {
+    const { teamReplies, writeTeamReply } = useAppStore.getState();
+    const typed = teamReplies[key]?.text.trimEnd() ?? '';
+    writeTeamReply({
+      workspaceId,
+      channelId,
+      threadTs,
+      text: typed === '' ? text : `${typed}\n${text}`,
+    });
+    setIsTaskOpen(false);
+    setIsWriting(true);
+  };
   const hasQuestion = dock.reader !== null && isWholeRead && dock.question.trim() !== '';
   const spec = useMemo(
     () => teamLaunchSpecOf({ thread, spot, messages, words }),
@@ -90,9 +110,26 @@ export const TeamDock = ({
         readingLabel="Reading the thread"
         stopIntent={actionIntentOf({ verb: NAMES.stop })}
       />
-      {isWriting || !isWholeRead ? null : (
+      {!isResting || !isWholeRead ? null : (
         <DockAsk state={dock} label="Ask about this thread" noReader={NO_THREAD_READER} />
       )}
+      {isTaskOpen ? (
+        <div className={isWriting ? 'hidden' : 'contents'}>
+          <Suspense fallback={<SkeletonText lines={3} label="Opening the task" />}>
+            <LazyTeamTaskSheet
+              workspaceId={workspaceId}
+              thread={thread}
+              messages={messages}
+              words={words}
+              onClose={() => setIsTaskOpen(false)}
+              onMade={({ task }) =>
+                useAppStore.getState().noteTeamTask({ workspaceId, channelId, threadTs, task })
+              }
+              onShare={share}
+            />
+          </Suspense>
+        </div>
+      ) : null}
       {isWriting ? (
         <TeamReplyForm
           key={replyAsks}
@@ -109,7 +146,8 @@ export const TeamDock = ({
             onSent();
           }}
         />
-      ) : (
+      ) : null}
+      {isResting ? (
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
           <div className="flex min-w-0 grow flex-wrap items-center gap-tight">
             {sessionIds.length > 0 ? (
@@ -128,6 +166,16 @@ export const TeamDock = ({
             {isWholeRead && sessionIds.length === 0 ? (
               <LinkToSessionPicker workspaceId={workspaceId} task={spec.externalTask} />
             ) : null}
+            {isWholeRead ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="min-w-0 max-w-full"
+                onClick={openTask}
+              >
+                <span className="min-w-0 truncate">Create a task</span>
+              </Button>
+            ) : null}
           </div>
           <Button
             ref={replyButtonRef}
@@ -138,7 +186,7 @@ export const TeamDock = ({
             Reply
           </Button>
         </div>
-      )}
+      ) : null}
     </DockFrame>
   );
 };

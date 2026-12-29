@@ -91,6 +91,16 @@ In a private channel or a direct message the goal holds those words too, and the
 
 **Link to a session** ties the thread to work you already have. After that, the thread shows a button that opens the session. A direct message shows its three newest sessions and keeps **Start a session** beside them. A session made from a thread opens that thread in Team.
 
+### From a thread to a task
+
+**Create a task** writes a Linear, Jira, GitLab or GitHub task from the thread, and you read it before it exists.
+
+Goodboy drafts the title and the text, and you change what you want. You pick the team, project or repository, and a person if you like. From a private channel or a direct message Goodboy chooses no place for you. When GitHub or GitLab says that the place is public, a line under it tells you. Under the text you see how the task ends, with the link of the thread. The task holds what is on the sheet and nothing else.
+
+Press the button that names the place, such as **Create in Linear**. The thread then shows the key of the task, which opens it, until you quit Goodboy. **Share it in the thread** puts the link in the reply field, and you send it.
+
+A second press for the same thread says **This thread already has a task**. When the answer gets lost, the sheet says that the task may be there and opens the place, so you can look first.
+
 ### Connect Slack
 
 Press **Connect Slack** on the page, or open **Accounts**. Choose what your key may read: private channels, direct messages and your groups are on until you switch them off. Slack then makes a private app for you, and you paste its key here.
@@ -115,3 +125,4 @@ What agents may do is a separate choice, under [Slack: what agents can do](inbox
 - **Reply and react**, the draft: `draftThreadReply` cleans the text with `harmlessMentionsOf` and refuses a link you didn't give. `putTeamDraft` drops a draft when the text changed since the press, and `hasNewerMessages` compares the thread with what the draft read. `sendTeamReply` refuses a draft with an open bracket (`hasOpenChoice`) and signs drafts only. Tests: `apps/desktop/src/features/team/work/threadWork.sqlite.test.ts`.
 - **Reply and react**: `sendTeamReply` posts and `pressTeamReaction` toggles. Drafts of agents come from `useSlackDraft`. Tests: `apps/desktop/src/store/slices/team/index.sqlite.test.ts`.
 - **From a thread to a session**: `teamLaunchSpecOf` in `apps/desktop/src/features/team/session/` writes the goal and covers codes and keys in it. A thread that isn't public asks no provider for a brief, and its words stay out of the name of the session's task. `useThreadSessions` finds the linked sessions.
+- **From a thread to a task**: `TeamTaskSheet` asks Slack for the link of the first message, or of the newest one in a direct message with no thread. `threadTaskSourceOf` in `apps/desktop/src/features/team/work/` builds the source over `threadQuoteOf`. The sheet is `TaskSheet` in `apps/desktop/src/features/tracker-create/`, and [hosts.md](../hosts.md#create-a-task-on-a-host) holds how a task is written once. `noteTeamTask` keeps the key in `teamTasks`, in memory only. Tests: `apps/desktop/src/features/team/components/TeamReader/TeamTaskSheet/index.test.tsx`.

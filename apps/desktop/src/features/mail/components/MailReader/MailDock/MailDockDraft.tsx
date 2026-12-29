@@ -1,4 +1,5 @@
-import { Button, Textarea } from '@goodboy/ui';
+import { Button } from '@goodboy/ui';
+import { DraftField } from '../../../../../shared/components/DraftField';
 import { DockDraftBy } from '../../../../../shared/dock/DockDraftBy';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
@@ -15,13 +16,12 @@ export const MailDockDraft = ({ state: dock }: Props) => {
   return (
     <>
       <DockDraftBy readBy={draft.readBy} sources={draft.sources} />
-      <Textarea
-        aria-label="Draft"
-        autoGrow
+      <DraftField
+        label="Draft"
         minRows={3}
         maxRows={8}
         value={draft.text}
-        onChange={(event) => dock.setDraftText({ text: event.target.value })}
+        onChange={dock.setDraftText}
       />
       <div className="flex min-w-0 items-center justify-end gap-tight">
         <span className="min-w-0 flex-1 truncate text-meta text-faint-foreground">

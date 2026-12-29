@@ -13,6 +13,7 @@ import type {
   TeamThreadFailure,
 } from '../../../features/team/rows/teamSnapshot';
 import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
+import type { CreatedTask } from '../../../features/tracker-create/trackerCreateTypes';
 
 export type TeamWaiting = Readonly<{
   count: number;
@@ -60,6 +61,7 @@ export type TeamState = {
   readonly teamReplies: Readonly<Partial<Record<string, TeamReply>>>;
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
   readonly teamChats: Readonly<Partial<Record<string, ReadonlyArray<TeamChatTurn>>>>;
+  readonly teamTasks: Readonly<Partial<Record<string, CreatedTask>>>;
 };
 
 export const teamInitialState: TeamState = {
@@ -70,4 +72,5 @@ export const teamInitialState: TeamState = {
   teamReplies: {},
   teamReactions: {},
   teamChats: {},
+  teamTasks: {},
 };

@@ -22,6 +22,7 @@ const PATTERN_RULES: ReadonlyArray<PatternRule> = [
     pattern:
       /(?<![A-Za-z0-9])sk-(?:proj|svcacct|admin)-(?=[A-Za-z_-]{0,60}[0-9])(?=[a-z0-9_-]{0,60}[A-Z])[A-Za-z0-9_-]{40,}\b/g,
   },
+  { kind: 'generic-secret', pattern: /(?<![A-Za-z0-9])(sk-ant-[A-Za-z0-9_-]{12,})/g },
   { kind: 'slack-bot-token', pattern: /(?<![A-Za-z0-9])xoxb-[A-Za-z0-9-]{9,}[A-Za-z0-9]/g },
   { kind: 'slack-user-token', pattern: /(?<![A-Za-z0-9])xoxp-[A-Za-z0-9-]{9,}[A-Za-z0-9]/g },
   {

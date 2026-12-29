@@ -10,6 +10,7 @@ use crate::proc::git::GitError;
 use crate::secrets;
 
 pub(crate) mod account_proof;
+pub(crate) mod create_issue;
 pub(crate) mod install;
 pub(crate) mod sign_in;
 
