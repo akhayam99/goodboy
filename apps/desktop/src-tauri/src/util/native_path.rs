@@ -22,7 +22,7 @@ pub(crate) fn simplified(path: PathBuf) -> PathBuf {
 }
 
 pub(crate) fn canonical(path: &Path) -> Option<PathBuf> {
-    std::fs::canonicalize(path).ok().map(simplified)
+    canonicalize(path).ok()
 }
 
 fn component_key(component: Component<'_>) -> String {
@@ -103,9 +103,156 @@ pub(crate) fn is_off_disk(root: &Path, path: &Path) -> bool {
     cfg!(windows) && leaves_the_disk(&root.to_string_lossy(), &path.to_string_lossy())
 }
 
+pub(crate) fn names_another_computer(path: &Path) -> bool {
+    cfg!(windows) && place_of(&path.to_string_lossy()) == Place::Elsewhere
+}
+
+pub(crate) fn canonicalize(path: impl AsRef<Path>) -> std::io::Result<PathBuf> {
+    let path = path.as_ref();
+    if names_another_computer(path) {
+        return Err(std::io::ErrorKind::Unsupported.into());
+    }
+    std::fs::canonicalize(path).map(simplified)
+}
+
+fn is_on_a_drive(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    bytes.len() >= 3
+        && bytes[0].is_ascii_alphabetic()
+        && bytes[1] == b':'
+        && matches!(bytes[2], b'/' | b'\\')
+}
+
+pub(crate) fn from_git(text: &str) -> String {
+    match is_on_a_drive(text) {
+        true => text.replace('/', r"\"),
+        false => text.to_string(),
+    }
+}
+
+pub(crate) fn with_slashes(text: &str) -> String {
+    match is_on_a_drive(text) {
+        true => text.replace('\\', "/"),
+        false => text.to_string(),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum FolderRefusal {
+    Wsl,
+    Network,
+}
+
+fn refusal_in(text: &str) -> Option<FolderRefusal> {
+    let text = text.replace('/', r"\");
+    let named = text
+        .strip_prefix(r"\\?\UNC\")
+        .or_else(|| text.strip_prefix(r"\\"))?;
+    let host = named.split('\\').next().unwrap_or_default();
+    if host.is_empty() || host == "?" || host == "." {
+        return None;
+    }
+    let is_wsl = ["wsl$", "wsl.localhost"]
+        .iter()
+        .any(|known| host.eq_ignore_ascii_case(known));
+    match is_wsl {
+        true => Some(FolderRefusal::Wsl),
+        false => Some(FolderRefusal::Network),
+    }
+}
+
+pub(crate) fn refusal_of(path: &Path) -> Option<FolderRefusal> {
+    if !cfg!(windows) {
+        return None;
+    }
+    refusal_in(&path.to_string_lossy()).or_else(|| {
+        let real = canonicalize(path).ok()?;
+        refusal_in(&real.to_string_lossy())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_path_git_gives_is_spelled_the_way_the_system_does() {
+        assert_eq!(
+            from_git("C:/Users/Rowan Vale/ledger-core"),
+            r"C:\Users\Rowan Vale\ledger-core"
+        );
+        assert_eq!(from_git("c:/"), r"c:\");
+        for as_it_is in ["/work/ledger-core", "src/a.ts", "C:", "//work/a", ""] {
+            assert_eq!(from_git(as_it_is), as_it_is);
+        }
+        assert_eq!(from_git(r"/work/odd\name"), r"/work/odd\name");
+    }
+
+    #[test]
+    fn a_path_for_a_rule_has_forward_slashes() {
+        assert_eq!(
+            with_slashes(r"C:\Users\Rowan Vale\.ssh"),
+            "C:/Users/Rowan Vale/.ssh"
+        );
+        assert_eq!(with_slashes(r"/work/odd\name"), r"/work/odd\name");
+    }
+
+    #[test]
+    fn a_folder_of_wsl_or_of_the_network_is_told_apart() {
+        for wsl in [
+            r"\\wsl$\Ubuntu\home\rowan",
+            r"\\WSL.localhost\Ubuntu\home\rowan",
+            "//wsl.localhost/Ubuntu/home/rowan",
+            r"\\?\UNC\wsl.localhost\Ubuntu\home",
+        ] {
+            assert_eq!(refusal_in(wsl), Some(FolderRefusal::Wsl), "{wsl}");
+        }
+        for network in [
+            r"\\harborline\share\ledger-core",
+            "//harborline/share",
+            r"\\?\UNC\harborline\share\ledger-core",
+        ] {
+            assert_eq!(
+                refusal_in(network),
+                Some(FolderRefusal::Network),
+                "{network}"
+            );
+        }
+        for here in [
+            r"C:\work\ledger-core",
+            r"\\?\C:\work\ledger-core",
+            r"C:\work\wsl$\ledger-core",
+            "/work/ledger-core",
+        ] {
+            assert_eq!(refusal_in(here), None, "{here}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn no_unix_folder_is_refused() {
+        assert_eq!(refusal_of(Path::new("//wsl.localhost/work")), None);
+    }
+
+    #[test]
+    fn a_folder_without_a_real_place_still_answers() {
+        let gone = std::env::temp_dir().join("goodboy-gone-ledger-core");
+        assert!(canonicalize(&gone).is_err());
+        assert_eq!(refusal_of(&gone), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn another_computer_is_never_asked_for_a_path() {
+        for path in [
+            r"\\harborline.invalid\share\a",
+            "//harborline.invalid/share/a",
+            r"\\?\UNC\harborline.invalid\share",
+        ] {
+            let error = canonicalize(path).unwrap_err();
+            assert_eq!(error.kind(), std::io::ErrorKind::Unsupported, "{path}");
+        }
+    }
 
     const ROOT: &str = r"C:\Users\Rowan Vale\ledger-core";
 

@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use rusqlite::Connection;
 
 const MIGRATED_SCHEMA: &str = include_str!("migrated_schema.sql");
@@ -11,6 +13,13 @@ pub(crate) fn migrated_connection() -> Connection {
     let conn = Connection::open_in_memory().expect("memory database opens");
     apply_migrated_schema(&conn);
     conn
+}
+
+pub(crate) fn on_this_disk(path: &str) -> PathBuf {
+    if !cfg!(windows) {
+        return PathBuf::from(path);
+    }
+    PathBuf::from(format!("C:{}", path.replace('/', "\\")))
 }
 
 #[cfg(test)]

@@ -94,6 +94,45 @@ fn an_exact_edit_is_written_and_committed_with_the_subject_the_lead_gave() {
 }
 
 #[test]
+fn an_edit_of_several_lines_lands_in_a_file_with_windows_line_ends() {
+    let body = README.replace('\n', "\r\n");
+    let root = repo_with("lead-edit-crlf", "README.md", &body);
+
+    lead_edit_apply_blocking(args(
+        &root,
+        vec![part(
+            "README.md",
+            "# notify-relay\n\nWe recieve",
+            "# notify-relay\n\nNew here.\nWe receive",
+        )],
+    ))
+    .unwrap();
+
+    assert_eq!(
+        std::fs::read_to_string(root.join("README.md")).unwrap(),
+        "# notify-relay\r\n\r\nNew here.\r\nWe receive webhooks from payments-api.\r\n"
+    );
+}
+
+#[test]
+fn a_file_with_mixed_line_ends_is_matched_as_written() {
+    let root = repo_with("lead-edit-mixed", "a.md", "one\r\ntwo\nthree\n");
+
+    lead_edit_apply_blocking(args(&root, vec![part("a.md", "two\nthree", "two\nfour")])).unwrap();
+    let error = lead_edit_apply_blocking(LeadEditApplyArgs {
+        edit_key: "lead-edit:run-2".to_string(),
+        ..args(&root, vec![part("a.md", "one\ntwo", "uno\ntwo")])
+    })
+    .unwrap_err();
+
+    assert_eq!(code_of(error), "stale");
+    assert_eq!(
+        std::fs::read_to_string(root.join("a.md")).unwrap(),
+        "one\r\ntwo\nfour\n"
+    );
+}
+
+#[test]
 fn old_text_that_no_longer_matches_is_refused_and_nothing_is_written() {
     let root = repo_with("lead-edit-stale", "README.md", README);
     let head = git_ok(&root, &["rev-parse", "HEAD"]);

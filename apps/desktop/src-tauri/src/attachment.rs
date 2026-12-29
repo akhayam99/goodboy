@@ -13,6 +13,7 @@ use thiserror::Error;
 
 use crate::db::Db;
 use crate::dropped_paths::DroppedPaths;
+use crate::util::native_path::same as same_place;
 use crate::util::scoped_path::{open_file_within, resolve_within, ScopedPathError};
 
 const ATTACH_SUBDIR: &str = ".goodboy/attachments";
@@ -340,7 +341,11 @@ fn cleanup_orphans(db: &Mutex<Connection>, now: SystemTime) -> Result<u64, Attac
         }
         let referenced = {
             let conn = db.lock().map_err(|_| AttachmentError::Poisoned)?;
-            referenced_paths(&conn, &worktree_path)?
+            let mut referenced = HashSet::new();
+            for spelling in spellings_of(&conn, &worktree_path)? {
+                referenced.extend(referenced_paths(&conn, &spelling)?);
+            }
+            referenced
         };
         removed += remove_unreferenced(stored, &referenced)?;
     }
@@ -356,6 +361,23 @@ fn attached_worktrees(conn: &Connection) -> Result<Vec<String>, rusqlite::Error>
     )?
     .query_map([], |row| row.get(0))?
     .collect()
+}
+
+fn spellings_of(conn: &Connection, worktree_path: &str) -> Result<Vec<String>, rusqlite::Error> {
+    let known = conn
+        .prepare(
+            "SELECT worktree_path FROM session_worktrees WHERE worktree_path IS NOT NULL
+             UNION
+             SELECT last_worktree_path FROM session_worktrees WHERE last_worktree_path IS NOT NULL",
+        )?
+        .query_map([], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok(known
+        .into_iter()
+        .filter(|path| {
+            path == worktree_path || same_place(Path::new(path), Path::new(worktree_path))
+        })
+        .collect())
 }
 
 fn referenced_paths(
@@ -445,10 +467,7 @@ fn settled_files(
         }
         files.push(StoredFile {
             path: entry.path(),
-            rel_path: Path::new(ATTACH_SUBDIR)
-                .join(entry.file_name())
-                .to_string_lossy()
-                .into_owned(),
+            rel_path: format!("{ATTACH_SUBDIR}/{}", entry.file_name().to_string_lossy()),
         });
     }
     Ok(files)
@@ -655,6 +674,48 @@ mod tests {
         assert!(dir.join(of_goal).is_file());
         assert!(dir.join(of_message).is_file());
         assert!(!dir.join(orphan).exists());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_stored_file_is_named_the_way_a_message_names_it() {
+        let dir = scoped_worktree("stored-name");
+        let written = store(&dir, "goal.png");
+
+        let files = settled_files(&dir, a_week_from_now()).unwrap();
+
+        assert_eq!(
+            files
+                .iter()
+                .map(|file| file.rel_path.as_str())
+                .collect::<Vec<_>>(),
+            [written.as_str()]
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn cleanup_keeps_a_file_another_session_names_under_another_spelling_of_the_folder() {
+        let dir = scoped_worktree("cleanup-spelling");
+        let db = session_in(&dir);
+        let of_goal = store(&dir, "goal.png");
+        let spelled = dir.to_string_lossy().replace('\\', "/").to_lowercase();
+        db.lock()
+            .unwrap()
+            .execute_batch(&format!(
+                "INSERT INTO sessions (id, workspace_id, goal, state_kind, created_at, updated_at)
+                 VALUES ('s2', 'harborline', 'Check the retry', 'idle', 1, 1);
+                 INSERT INTO session_worktrees (id, session_id, worktree_path, branch, created_at)
+                 VALUES ('w2', 's2', '{spelled}', 'fix/check', 1);
+                 INSERT INTO goal_attachments (id, session_id, rel_path, kind, file_name, mime_type, created_at)
+                 VALUES ('g2', 's2', '{of_goal}', 'image', 'goal.png', 'image/png', 1);"
+            ))
+            .unwrap();
+
+        assert_eq!(cleanup_orphans(&db, a_week_from_now()).unwrap(), 0);
+
+        assert!(dir.join(of_goal).is_file());
         let _ = fs::remove_dir_all(&dir);
     }
 
