@@ -19,14 +19,14 @@ This release connects Slack in three short steps, reads your private channels an
 ### New
 
 #### The bell tells you who named you in Slack
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3015 -->
 
 Turn on **Tell me when someone names me** and the bell gets one line for each thread that names you, and for each direct message. It says who and where, never the words. Press it to open the thread. It counts as new until you open the thread, or until Slack says you read it.
 
 Goodboy then also looks in the public channels you joined and don't follow. A thread that names you there comes to **For you** in Team, with a **Follow** button.
 
 #### Private channels and direct messages in Team
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3015 -->
 
 Team can show the private channels you follow, marked with a lock, and your direct messages in a section of their own. You choose what the key reads when you connect. Agents never see private channels or direct messages.
 
@@ -35,14 +35,14 @@ A key you already have keeps working, and reads public channels only. To add the
 ### Improved
 
 #### Connect Slack in three steps
-<!-- gb area=integrations pr=0 -->
+<!-- gb area=integrations pr=3015 -->
 
 Choose what Goodboy may read, and Slack makes a private app for you. Paste its key, then pick your channels from a list. The ones named like a project are ticked for you. If your company has to approve the app, you can start with public channels only.
 
 ### Fixed
 
-- Fixed the switch for what agents read in Slack: it now says **Read other public channels**, because it opens all of them, joined or not. <!-- gb area=integrations pr=0 -->
-- Fixed the keys of a Slack browser session staying readable in logs and reports. <!-- gb area=app pr=0 -->
+- Fixed the switch for what agents read in Slack: it now says **Read other public channels**, because it opens all of them, joined or not. <!-- gb area=integrations pr=3015 -->
+- Fixed the keys of a Slack browser session staying readable in logs and reports. <!-- gb area=app pr=3015 -->
 
 ## Goodboy v0.71.1
 
