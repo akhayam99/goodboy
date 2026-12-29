@@ -48,12 +48,16 @@ fn a_policy_is_named_only_where_nobody_has_set_one() {
 #[test]
 fn a_hidden_script_skips_profiles_and_stays_readable() {
     assert_eq!(
-        hidden_script_args("claude update"),
+        hidden_script_args("claude update", false),
+        ["-NoLogo", "-NoProfile", "-Command", "claude update"]
+    );
+    assert_eq!(
+        hidden_script_args("claude update", true),
         [
             "-NoLogo",
             "-NoProfile",
             "-ExecutionPolicy",
-            "Bypass",
+            "RemoteSigned",
             "-Command",
             "claude update"
         ]

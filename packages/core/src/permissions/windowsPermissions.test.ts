@@ -22,6 +22,8 @@ describe('an ask whose target can not be read', () => {
     ['Read', { file_path: '\\\\harborline\\share\\a.md' }],
     ['Read', { file_path: '//harborline/share/a.md' }],
     ['Read', { file_path: 'C:\\notes.md' }],
+    ['Read', { file_path: '/work/ledger-core/a.md' }],
+    ['Read', { file_path: 'C:\\work\\LEDGER~1\\a.md' }],
     ['Grep', { pattern: 'x' }],
     ['Grep', { pattern: 'x', path: 'src' }],
     ['Glob', { pattern: '*', path: '/' }],
@@ -269,14 +271,14 @@ describe('one place on the disk, in every spelling', () => {
   });
 
   it('leaves a step up out of a folder before the rule is read', () => {
-    const { matches } = parseToolPattern({ pattern: 'Read(//work/ledger-core/**)', isWindows });
-    const out = { file_path: '/work/ledger-core/../notify-relay/a.ts' };
-    const back = { file_path: '/work/notify-relay/../ledger-core/a.ts' };
+    const { matches } = parseToolPattern({ pattern: 'Read(//c/work/ledger-core/**)', isWindows });
+    const out = { file_path: '/c/work/ledger-core/../notify-relay/a.ts' };
+    const back = { file_path: '/c/work/notify-relay/../ledger-core/a.ts' };
     expect(matches({ toolName: 'Read', input: out })).toBe(false);
     expect(matches({ toolName: 'Read', input: back })).toBe(true);
     expect(prefixRuleFor({ toolName: 'Read', input: out, isWindows }).pattern).toEqual({
       tool: 'Read',
-      argsMatcher: '//work/notify-relay/**',
+      argsMatcher: '//c/work/notify-relay/**',
     });
   });
 });

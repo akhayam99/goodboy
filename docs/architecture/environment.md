@@ -119,13 +119,15 @@ The shells live in `windows_shell.rs`:
   PowerShell runs no script until somebody sets a policy, so `npm` stops at its
   own `npm.ps1`. While neither the person nor the computer has one
   (`has_script_policy`), it starts with `-ExecutionPolicy RemoteSigned`, for that
-  terminal only. A policy of a company still wins.
+  terminal only (`needs_policy`). A policy that somebody set, the person or a
+  company, always wins.
 - **A command Goodboy types** into a terminal is built by `shared/utils/shellQuote`,
   `shellWord`, `cdCommand` and `commandThen`, never by hand. Windows PowerShell
   5.1 has no `&&`, so there "then" is `; if ($?) { ... }`. Several lines are
   joined with Shift+Enter (`typedCommandOf`): a pasted line end puts the next line
   above the last one. The line is cleared with Ctrl+End and Ctrl+Home
-  (`clearLineOf`), because Ctrl+E and Ctrl+U print themselves.
+  (`clearLineOf`), because Ctrl+E and Ctrl+U print themselves. A profile that
+  picks the Emacs keys of PSReadLine may not know these two.
   `windows_shell/pty_tests.rs` types all of it into both PowerShells.
 - **A project script** runs as `bash -c <body>` in Git Bash when it is found
   (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
@@ -136,8 +138,9 @@ The shells live in `windows_shell.rs`:
   `$`, a `&` or another mark that the two shells read in two ways is not offered
   (`is_name_left_out`).
 - **A provider install, sign-in or sign-out** runs the row's command in
-  PowerShell with `-NoProfile -ExecutionPolicy Bypass -Command` (the
-  policy is for that process only, so the npm `.ps1` shims run). An npm global
+  PowerShell with `-NoProfile -Command`, hidden or in a window of its own. The
+  npm `.ps1` shims run under the same rule as in the embedded terminal
+  (`policy_args`). An npm global
   install keeps the public registry retry, written in PowerShell
   (`provider_commands::powershell_script`).
 - **Git Bash for agents.** When Git Bash is found and the user's own

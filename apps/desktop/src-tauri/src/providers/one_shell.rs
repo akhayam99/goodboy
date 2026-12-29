@@ -25,32 +25,44 @@ impl ClaudeHost {
     }
 }
 
-fn twin_of(rule: &str) -> Option<String> {
-    let rule = rule.trim();
-    if rule == BASH_TOOL {
-        return Some(POWERSHELL_TOOL.to_string());
+fn bash_twin_of(rule: &str) -> Option<String> {
+    let command = rule
+        .trim()
+        .strip_prefix(POWERSHELL_TOOL)?
+        .strip_prefix('(')?;
+    Some(format!("{BASH_TOOL}({command}"))
+}
+
+fn exe_twin_of(rule: &str) -> Option<String> {
+    let command = rule.trim().strip_prefix(BASH_TOOL)?.strip_prefix('(')?;
+    let end = command.find([' ', ':', ')', '*'])?;
+    let (program, rest) = command.split_at(end);
+    let is_plain = !program.is_empty()
+        && !rest.starts_with('*')
+        && program
+            .chars()
+            .all(|letter| letter.is_ascii_alphanumeric() || "-_".contains(letter));
+    is_plain.then(|| format!("{BASH_TOOL}({program}.exe{rest}"))
+}
+
+fn with_twins(mut rules: Vec<String>, twin_of: fn(&str) -> Option<String>) -> Vec<String> {
+    let twins: Vec<String> = rules.iter().filter_map(|rule| twin_of(rule)).collect();
+    for twin in twins {
+        if !rules.contains(&twin) {
+            rules.push(twin);
+        }
     }
-    let (tool, command) = rule.split_once('(')?;
-    match tool {
-        BASH_TOOL => Some(format!("{POWERSHELL_TOOL}({command}")),
-        POWERSHELL_TOOL => Some(format!("{BASH_TOOL}({command}")),
-        _ => None,
-    }
+    rules
 }
 
 pub(crate) fn deny_list(mut rules: Vec<String>, is_windows: bool) -> String {
     if !is_windows {
         return rules.join(",");
     }
-    let twins: Vec<String> = std::iter::once(POWERSHELL_TOOL.to_string())
-        .chain(rules.iter().filter_map(|rule| twin_of(rule)))
-        .collect();
-    for twin in twins {
-        if !rules.contains(&twin) {
-            rules.push(twin);
-        }
+    if !rules.iter().any(|rule| rule == POWERSHELL_TOOL) {
+        rules.push(POWERSHELL_TOOL.to_string());
     }
-    rules.join(",")
+    with_twins(with_twins(rules, bash_twin_of), exe_twin_of).join(",")
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -121,11 +133,11 @@ mod tests {
     }
 
     #[test]
-    fn on_windows_every_denied_bash_rule_is_denied_in_powershell_too() {
+    fn on_windows_the_second_shell_is_denied_whole_after_the_rules_it_was_given() {
         let rules = strings(&["Bash", "Bash(git push:*)", "Bash(*--no-verify*)", "mcp__*"]);
         assert_eq!(
             deny_list(rules, true),
-            "Bash,Bash(git push:*),Bash(*--no-verify*),mcp__*,PowerShell,PowerShell(git push:*),PowerShell(*--no-verify*)"
+            "Bash,Bash(git push:*),Bash(*--no-verify*),mcp__*,PowerShell,Bash(git.exe push:*)"
         );
     }
 
@@ -139,17 +151,27 @@ mod tests {
     }
 
     #[test]
-    fn on_windows_a_denied_command_is_denied_in_the_other_shell_both_ways() {
+    fn on_windows_a_command_denied_in_powershell_is_denied_in_bash() {
+        assert_eq!(
+            deny_list(strings(&["PowerShell(git push *)", "mcp__*"]), true),
+            "PowerShell(git push *),mcp__*,PowerShell,Bash(git push *),Bash(git.exe push *)"
+        );
+    }
+
+    #[test]
+    fn on_windows_a_denied_program_is_denied_under_its_file_name_too() {
         for (rule, twin) in [
-            ("Bash(git push *)", "PowerShell(git push *)"),
-            ("PowerShell(git push *)", "Bash(git push *)"),
-            ("Bash(*)", "PowerShell(*)"),
-            ("Bash", "PowerShell"),
+            ("Bash(git push *)", Some("Bash(git.exe push *)")),
+            ("Bash(rm:*)", Some("Bash(rm.exe:*)")),
+            ("Bash(make)", Some("Bash(make.exe)")),
+            ("Bash(git*)", None),
+            ("Bash(*--no-verify*)", None),
+            ("Bash(./build.sh *)", None),
+            ("Bash(git.exe push *)", None),
+            ("Bash", None),
+            ("Read(//c/work/**)", None),
         ] {
-            let list = deny_list(strings(&[rule, "mcp__*"]), true);
-            let denied: Vec<&str> = list.split(',').collect();
-            assert!(denied.contains(&rule), "{rule}: {list}");
-            assert!(denied.contains(&twin), "{rule}: {list}");
+            assert_eq!(exe_twin_of(rule).as_deref(), twin, "{rule}");
         }
     }
 

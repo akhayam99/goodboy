@@ -37,6 +37,8 @@ describe('rulePathOf on Windows', () => {
     ['/c/work/secret./a.md'],
     ['/c/work/secret /a.md'],
     ['/c/work/notes.md:stream'],
+    ['C:\\work\\SECRET~1\\a.md'],
+    ['/c/work/SECRET~1/a.md'],
   ])('answers nothing for %j, which names no plain place of this computer', (path) => {
     expect(rulePathOf({ path, isWindows: true })).toBeNull();
   });

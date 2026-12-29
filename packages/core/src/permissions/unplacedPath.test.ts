@@ -12,6 +12,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { PermissionEngine } from './engine';
+import { parseToolPattern } from './matcher';
 
 const AT = brandId<IsoDateTime>({ value: '2024-01-01T00:00:00.000Z' });
 const context = {
@@ -83,6 +84,10 @@ describe('a path that can not be placed', () => {
     'secret.\\x.ts',
     'C:secret\\x.ts',
     '../work/secret/x.ts',
+    '/work/secret/x.ts',
+    '/work/ledger-core/x.ts',
+    'C:\\work\\SECRET~1\\x.ts',
+    '/c/work/SECRET~1/x.ts',
   ])('%s is never recorded as allowed while the tool has a deny on a path', (path) => {
     const allowPriority = 9;
     const read = { toolName: 'Read', input: { file_path: path }, allowPriority };
@@ -117,6 +122,22 @@ describe('a path that can not be placed', () => {
   });
 });
 
+describe('a path with a short name in it', () => {
+  it('fits no allow, since nobody can tell which folder it is', () => {
+    const { matches } = parseToolPattern({ pattern: 'Read(//c/work/**)', isWindows: true });
+    const ask = { toolName: 'Read' };
+    expect(matches({ ...ask, input: { file_path: 'C:\\work\\SECRET~1\\x.ts' } })).toBe(false);
+    expect(matches({ ...ask, input: { file_path: 'C:\\work\\secret\\x.ts' } })).toBe(true);
+  });
+});
+
+describe('a deny on the whole disk', () => {
+  it.each(['C:\\work\\x.ts', '/c/work/x.ts', '/work/x.ts'])('holds for %s', (file_path) => {
+    const denied = { tool: 'Read', argsMatcher: '//**' };
+    expect(decide({ toolName: 'Read', input: { file_path }, denied })).toBe('deny');
+  });
+});
+
 describe('upper and lower case in a denied path', () => {
   const denied = { tool: 'Read', argsMatcher: '//x/Acme/**' };
 
@@ -134,9 +155,9 @@ describe('upper and lower case in a denied path', () => {
     expect(decide({ ...ask, input: { file_path: 'X:\\acme\\a.ts' } })).toBe('deny');
   });
 
-  it('still counts in a Windows path that names no drive', () => {
-    const work = { tool: 'Read', argsMatcher: '//work/Acme/**' };
-    const input = { file_path: '/work/acme/a.ts' };
-    expect(decide({ toolName: 'Read', input, denied: work })).toBe('allow');
+  it('is ignored too when a rule names every drive', () => {
+    const everywhere = { tool: 'Read', argsMatcher: '//*/Acme/**' };
+    const input = { file_path: 'X:\\acme\\a.ts' };
+    expect(decide({ toolName: 'Read', input, denied: everywhere })).toBe('deny');
   });
 });

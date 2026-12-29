@@ -52,16 +52,20 @@ describe('a secret path on Windows', () => {
     'C:\\work\\ledger-core\\server.pem ',
     'C:/work/ledger-core/server.pem. .',
     '/work/ledger-core/note:server.pem',
+    'C:\\work\\ledger-core\\ENV~1',
+    'C:\\work\\ledger-core\\CREDEN~1.JSO',
+    'C:/Users/acme/SSH~1/config',
   ])('%s is told apart in every spelling', (path) => {
     expect(isSecretPath({ path, isWindows: true })).toBe(true);
   });
 
-  it.each(['/work/ledger-core/src/env.ts', 'C:\\work\\ledger-core\\src\\key.ts'])(
-    '%s is a plain file',
-    (path) => {
-      expect(isSecretPath({ path, isWindows: true })).toBe(false);
-    },
-  );
+  it.each([
+    '/work/ledger-core/src/env.ts',
+    'C:\\work\\ledger-core\\src\\key.ts',
+    'C:\\work\\ledger-core\\notes~.md',
+  ])('%s is a plain file', (path) => {
+    expect(isSecretPath({ path, isWindows: true })).toBe(false);
+  });
 });
 
 describe('a secret path on a Mac and on Linux', () => {
@@ -77,6 +81,7 @@ describe('a secret path on a Mac and on Linux', () => {
     '/work/ledger-core/src/note:server.pem.ts',
     '/work/ledger-core/server.PEM',
     '/work/ledger-core/id_rsa.',
+    '/work/ledger-core/ENV~1',
   ])('%s stays a plain file, as before', (path) => {
     expect(isSecretPath({ path, isWindows: false })).toBe(false);
   });

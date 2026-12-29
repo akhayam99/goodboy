@@ -167,20 +167,15 @@ fn start(mut command: Command) -> Result<(), String> {
     crate::proc::detach::launch(&mut command).map_err(|error| error.to_string())
 }
 
-fn outside_shell_args(command: Option<&str>) -> Vec<String> {
+fn outside_shell_args(command: Option<&str>, needs_policy: bool) -> Vec<String> {
+    let mut args = vec!["-NoLogo".to_string()];
     let Some(command) = command else {
-        return vec!["-NoLogo".to_string()];
+        return args;
     };
-    [
-        "-NoLogo",
-        "-NoExit",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-Command",
-        command,
-    ]
-    .map(str::to_string)
-    .to_vec()
+    args.push("-NoExit".to_string());
+    args.extend(crate::windows_shell::policy_args(needs_policy));
+    args.extend(["-Command", command].map(str::to_string));
+    args
 }
 
 #[cfg(windows)]
@@ -188,10 +183,12 @@ fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
     use std::os::windows::process::CommandExt;
     use windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE;
 
-    let mut shell = program(crate::windows_shell::powershell());
+    let powershell = crate::windows_shell::powershell();
+    let needs_policy = crate::windows_shell::needs_policy(&powershell);
+    let mut shell = program(powershell);
     shell
         .creation_flags(CREATE_NEW_CONSOLE)
-        .args(outside_shell_args(command))
+        .args(outside_shell_args(command, needs_policy))
         .current_dir(folder);
     shell
 }
@@ -199,7 +196,9 @@ fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
 #[cfg(not(windows))]
 fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
     let mut shell = program("pwsh");
-    shell.args(outside_shell_args(command)).current_dir(folder);
+    shell
+        .args(outside_shell_args(command, false))
+        .current_dir(folder);
     shell
 }
 
@@ -375,6 +374,26 @@ mod tests {
         let empty = outside_shell(folder, None);
         assert_eq!(empty.get_current_dir(), Some(folder));
         assert_eq!(empty.get_args().collect::<Vec<_>>(), ["-NoLogo"]);
+    }
+
+    #[test]
+    fn a_window_names_a_policy_only_where_nobody_has_set_one() {
+        assert_eq!(
+            outside_shell_args(Some("claude login"), false),
+            ["-NoLogo", "-NoExit", "-Command", "claude login"]
+        );
+        assert_eq!(
+            outside_shell_args(Some("claude login"), true),
+            [
+                "-NoLogo",
+                "-NoExit",
+                "-ExecutionPolicy",
+                "RemoteSigned",
+                "-Command",
+                "claude login"
+            ]
+        );
+        assert_eq!(outside_shell_args(None, true), ["-NoLogo"]);
     }
 
     #[cfg(windows)]

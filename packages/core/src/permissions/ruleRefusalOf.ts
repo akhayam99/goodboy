@@ -71,6 +71,16 @@ const RUNS_ANYTHING_ON_WINDOWS: ReadonlySet<string> = new Set([
   'invoke-command',
   'ii',
   'invoke-item',
+  'dash',
+  'ash',
+  'git-bash',
+  'git-cmd',
+  'busybox',
+  'command',
+  'builtin',
+  'call',
+  'explorer',
+  'pcalua',
 ]);
 
 const LIST_BREAKERS: ReadonlyArray<string> = ['(', ')', ',', '\n', '\r'];

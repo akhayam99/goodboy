@@ -31,6 +31,9 @@ describe('a command typed for a person', () => {
     expect(cdCommand({ word: shellWord({ text: 'app\\[id]' }) })).toBe(
       "cd -LiteralPath 'app\\[id]'",
     );
+    expect(cdCommand({ word: shellWord({ text: 'C:\\work\\a`b' }) })).toBe(
+      "cd -LiteralPath 'C:\\work\\a`b'",
+    );
     expect(cdCommand({ word: shellWord({ text: 'C:\\work\\ledger-core' }) })).toBe(
       'cd C:\\work\\ledger-core',
     );

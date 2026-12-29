@@ -44,6 +44,16 @@ describe('a program that runs anything on Windows, under any ending', () => {
     'schtasks /create /tr x',
     'wmic process call create x',
     'wt x',
+    'dash -c x',
+    'ash -c x',
+    'git-bash.exe -c x',
+    'git-cmd --command=x',
+    'busybox sh -c x',
+    'command git push',
+    'builtin eval x',
+    'call x',
+    'explorer x.exe',
+    'pcalua -a x.exe',
   ])('%s is never always allowed, and can be denied', (command) => {
     for (const toolName of ['Bash', 'PowerShell']) {
       const { pattern, isSavable, isDeniable } = prefixRuleFor({

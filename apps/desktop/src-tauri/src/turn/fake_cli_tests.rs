@@ -1095,14 +1095,11 @@ fn an_auto_child_whose_rows_ask_starts_with_the_deny_rules_and_offline_managers(
             let denied = denied_of(&argv);
             for rule in &rules {
                 assert!(denied.contains(&rule.to_string()), "{rule}");
-                #[cfg(windows)]
-                assert!(
-                    denied.contains(&rule.replacen("Bash(", "PowerShell(", 1)),
-                    "{rule}"
-                );
             }
             #[cfg(windows)]
-            assert!(denied.contains(&"mcp__*".to_string()));
+            for always in ["mcp__*", "PowerShell"] {
+                assert!(denied.contains(&always.to_string()), "{always}");
+            }
             #[cfg(not(windows))]
             assert_eq!(denied.last().map(String::as_str), Some("mcp__*"));
             continue;

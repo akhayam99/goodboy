@@ -39,17 +39,20 @@ fn on_one_line(script: &str) -> String {
     lines.join(" ").trim().to_string()
 }
 
-pub(crate) fn hidden_script_args(script: &str) -> Vec<String> {
-    [
-        "-NoLogo",
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-Command",
-        script,
-    ]
-    .map(str::to_string)
-    .to_vec()
+pub(crate) fn policy_args(needs_policy: bool) -> Vec<String> {
+    needs_policy
+        .then_some(["-ExecutionPolicy", "RemoteSigned"])
+        .into_iter()
+        .flatten()
+        .map(str::to_string)
+        .collect()
+}
+
+pub(crate) fn hidden_script_args(script: &str, needs_policy: bool) -> Vec<String> {
+    let mut args = ["-NoLogo", "-NoProfile"].map(str::to_string).to_vec();
+    args.extend(policy_args(needs_policy));
+    args.extend(["-Command", script].map(str::to_string));
+    args
 }
 
 pub(crate) struct TerminalArgs {
@@ -64,9 +67,7 @@ pub(crate) fn terminal_args(
     }: TerminalArgs,
 ) -> Vec<String> {
     let mut args = vec!["-NoLogo".to_string()];
-    if needs_policy {
-        args.extend(["-ExecutionPolicy", "RemoteSigned"].map(str::to_string));
-    }
+    args.extend(policy_args(needs_policy));
     if is_marked {
         args.extend(["-NoExit", "-Command"].map(str::to_string));
         args.push(on_one_line(MARK_EACH_END));
@@ -147,10 +148,14 @@ pub(crate) fn git_bash() -> Option<PathBuf> {
 }
 
 #[cfg(windows)]
+pub(crate) fn needs_policy(shell: &Path) -> bool {
+    is_inbox_powershell(shell) && !crate::platform::windows_registry::has_script_policy()
+}
+
+#[cfg(windows)]
 pub(crate) fn terminal_command(is_marked: bool) -> portable_pty::CommandBuilder {
     let shell = powershell();
-    let needs_policy =
-        is_inbox_powershell(&shell) && !crate::platform::windows_registry::has_script_policy();
+    let needs_policy = needs_policy(&shell);
     let mut command = portable_pty::CommandBuilder::new(shell);
     command.args(terminal_args(TerminalArgs {
         is_marked,
@@ -168,7 +173,9 @@ pub(crate) fn script_command(body: &str) -> Option<portable_pty::CommandBuilder>
 
 #[cfg(windows)]
 pub(crate) fn hidden_script_command(script: &str) -> portable_pty::CommandBuilder {
-    let mut command = portable_pty::CommandBuilder::new(powershell());
-    command.args(hidden_script_args(script));
+    let shell = powershell();
+    let args = hidden_script_args(script, needs_policy(&shell));
+    let mut command = portable_pty::CommandBuilder::new(shell);
+    command.args(args);
     command
 }

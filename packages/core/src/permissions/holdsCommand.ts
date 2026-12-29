@@ -2,6 +2,7 @@ import type { PermissionRulePattern } from '@goodboy/types';
 import { askedCommandOf } from './askedCommandOf';
 import { commandToolOf } from './commandToolOf';
 import { compiledToolMatcher } from './matcher';
+import { programNamesOf } from './programNamesOf';
 import { shellCommandsOf } from './shellCommandsOf';
 
 type Params = {
@@ -19,7 +20,11 @@ const STARS = /\*+/g;
 const textsOf = ({ command }: CommandParams): ReadonlyArray<string> => [
   command,
   ...shellCommandsOf({ command })
-    .flatMap(({ text, words }) => [text, words])
+    .flatMap(({ text, words, program }) => [
+      text,
+      words,
+      ...programNamesOf({ word: program }).map((name) => `${name}${words.slice(program.length)}`),
+    ])
     .filter((text) => text !== '')
     .flatMap((text) => [text, `${text} `]),
 ];

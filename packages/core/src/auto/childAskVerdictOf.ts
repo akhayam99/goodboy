@@ -1,5 +1,6 @@
 import { askedCommandOf } from '../permissions/askedCommandOf';
 import { commandToolOf } from '../permissions/commandToolOf';
+import { isShortName } from '../permissions/isShortName';
 import { openedNameOf } from '../permissions/openedNameOf';
 import { bashGrantMatches } from './bashGrantMatches';
 import { queryCallOf } from '../query-call/queryCallOf';
@@ -126,7 +127,7 @@ export const isSecretPath = ({ path, isWindows }: SystemPathParams): boolean => 
   const opened = written.map((name) => openedNameOf({ name }));
   return (
     [written.at(-1) ?? '', opened.at(-1) ?? ''].some((name) => hasSecretEnding({ name })) ||
-    [...written, ...opened].some((name) => isSecretName({ name }))
+    [...written, ...opened].some((name) => isSecretName({ name }) || isShortName({ name }))
   );
 };
 

@@ -1,5 +1,6 @@
 import type { PermissionRulePattern } from '@goodboy/types';
 import { askedFieldOf } from './askedFieldOf';
+import { askedPlaceOf } from './askedPlaceOf';
 import { askedCommandOf } from './askedCommandOf';
 import { commandToolOf, type CommandTool } from './commandToolOf';
 import { editFieldOf } from './editFieldOf';
@@ -7,7 +8,6 @@ import { exactGrantText, WHOLE_INPUT } from './exactGrantText';
 import { isPlainPowerShell } from './isPlainPowerShell';
 import { isPlainRuleText } from './isPlainRuleText';
 import { ownToolTokenOf } from './ownToolTokenOf';
-import { rulePathOf } from './rulePathOf';
 import { ruleRefusalOf } from './ruleRefusalOf';
 import { shellCommandsOf, type ShellCommand } from './shellCommandsOf';
 import { withoutProgramEnding } from './withoutProgramEnding';
@@ -178,7 +178,7 @@ const isWholeDisk = ({ path, isWindows }: SystemPathParams): boolean =>
 const scopeText = ({ path }: PathParams): string => `//${path.slice(1)}`;
 
 const readScopeOf = ({ toolName, input, isWindows = false }: ActionTarget): string | null => {
-  const path = rulePathOf({ path: pathFieldOf({ toolName, input }), isWindows });
+  const path = askedPlaceOf({ path: pathFieldOf({ toolName, input }), isWindows });
   if (path === null) {
     return null;
   }
@@ -217,7 +217,7 @@ export const oncePatternText = ({
     if (path === '') {
       return placelessReadText({ toolName, input, isWindows });
     }
-    const rulePath = rulePathOf({ path, isWindows });
+    const rulePath = askedPlaceOf({ path, isWindows });
     const ruleText = rulePath === null ? path : `/${rulePath}`;
     return isPlainRuleText({ text: ruleText }) && (rulePath !== null || !isWindows)
       ? `${toolName}(${ruleText})`
@@ -229,7 +229,7 @@ export const oncePatternText = ({
       return placelessReadText({ toolName, input, isWindows });
     }
     const path = pathFieldOf({ toolName, input });
-    return isPlainRuleText({ text: rulePathOf({ path, isWindows }) ?? path })
+    return isPlainRuleText({ text: askedPlaceOf({ path, isWindows }) ?? path })
       ? `Read(${scope})`
       : exactGrantText({ tool: toolName, field: 'path', value: path });
   }

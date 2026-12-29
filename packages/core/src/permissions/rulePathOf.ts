@@ -1,3 +1,5 @@
+import { isOnSlashedDrive } from './isOnSlashedDrive';
+import { isShortName } from './isShortName';
 import { openedNameOf } from './openedNameOf';
 
 type Params = {
@@ -16,7 +18,6 @@ type PlaceParams = {
 
 const VERBATIM = '\\\\?\\';
 const DRIVE_ROOT = /^[a-z]:[\\/]/i;
-const POSIX_DRIVE = /^\/[a-z](?:\/|$)/i;
 
 const STEPS: ReadonlySet<string> = new Set(['', '.', '..']);
 
@@ -24,7 +25,11 @@ const isPlainOnWindows = ({ rest }: RestParams): boolean =>
   !rest.includes('\\') &&
   rest
     .split('/')
-    .every((segment) => STEPS.has(segment) || openedNameOf({ name: segment }) === segment);
+    .every(
+      (segment) =>
+        STEPS.has(segment) ||
+        (openedNameOf({ name: segment }) === segment && !isShortName({ name: segment })),
+    );
 
 const resolvedPathOf = ({ root, rest }: PlaceParams): string => {
   const segments = rest.split('/');
@@ -48,7 +53,7 @@ export const rulePathOf = ({ path, isWindows }: Params): string | null => {
   }
   if (path.startsWith('/')) {
     const rest = path.slice(1);
-    const isPlain = !POSIX_DRIVE.test(path) || isPlainOnWindows({ rest });
+    const isPlain = !isOnSlashedDrive({ path }) || isPlainOnWindows({ rest });
     return isPlain && !rest.startsWith('/') ? resolvedPathOf({ root: '/', rest }) : null;
   }
   const plain = path.startsWith(VERBATIM) ? path.slice(VERBATIM.length) : path;

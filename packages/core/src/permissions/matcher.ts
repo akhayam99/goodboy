@@ -2,6 +2,7 @@ import type { PermissionRulePattern } from '@goodboy/types';
 import { askedCommandOf } from './askedCommandOf';
 import { askedFieldOf } from './askedFieldOf';
 import { askedPathOf } from './askedPathOf';
+import { askedPlaceOf } from './askedPlaceOf';
 import { commandToolOf } from './commandToolOf';
 import { editFieldOf } from './editFieldOf';
 import { rulePathOf } from './rulePathOf';
@@ -138,16 +139,6 @@ const pathGlobTest = ({ pathGlob, text, isFolded }: PathGlobTestParams): boolean
     ? globTest({ tokens: pathGlob.folded, text: text.toLowerCase() })
     : globTest({ tokens: pathGlob.exact, text });
 
-const SLASHED_DRIVE = /^\/[a-z](?:\/|$)/i;
-
-type CaseParams = {
-  readonly path: string;
-  readonly isWindows: boolean;
-};
-
-const isCaseIgnored = ({ path, isWindows }: CaseParams): boolean =>
-  isWindows && (!path.startsWith('/') || SLASHED_DRIVE.test(path));
-
 type SystemGlobParams = GlobParams & {
   readonly isWindows: boolean;
 };
@@ -157,20 +148,19 @@ const placeInRuleOf = ({ glob, isWindows }: SystemGlobParams): string | null =>
 
 const readMatcherOf = ({ glob, isWindows }: SystemGlobParams): ToolMatcher => {
   const isOfTheProject = glob.startsWith('/') && !glob.startsWith('//');
-  const place = isOfTheProject ? null : placeInRuleOf({ glob, isWindows });
-  const pathGlob = pathGlobOf({ glob: place === null ? glob : `/${place}` });
+  const held = isOfTheProject ? null : placeInRuleOf({ glob, isWindows });
+  const pathGlob = pathGlobOf({ glob: held === null ? glob : `/${held}` });
   return {
     matches: ({ toolName, input }) => {
       const path = READ_TOOLS.has(toolName) ? askedPathOf({ toolName, input }) : null;
-      const rulePath = path === null ? null : rulePathOf({ path, isWindows });
-      if (path === null || rulePath === null) {
+      const place = path === null ? null : askedPlaceOf({ path, isWindows });
+      if (place === null) {
         return false;
       }
-      const isFolded = isCaseIgnored({ path, isWindows });
-      const text = `/${rulePath}`;
+      const text = `/${place}`;
       return (
-        pathGlobTest({ pathGlob, text, isFolded }) ||
-        pathGlobTest({ pathGlob, text: `${text}/`, isFolded })
+        pathGlobTest({ pathGlob, text, isFolded: isWindows }) ||
+        pathGlobTest({ pathGlob, text: `${text}/`, isFolded: isWindows })
       );
     },
   };
@@ -189,16 +179,12 @@ const windowsEditMatcherOf = ({ tool, glob }: EditMatcherParams): ToolMatcher =>
         return false;
       }
       const path = askedPathOf({ toolName, input });
-      const rulePath = path === null ? null : rulePathOf({ path, isWindows });
-      if (path === null || rulePath === null) {
+      const place = path === null ? null : askedPlaceOf({ path, isWindows });
+      if (place === null) {
         const text = path ?? stringifyInput({ toolName, input, isWindows });
         return pathGlobTest({ pathGlob, text, isFolded: false });
       }
-      return pathGlobTest({
-        pathGlob,
-        text: rulePath,
-        isFolded: isCaseIgnored({ path, isWindows }),
-      });
+      return pathGlobTest({ pathGlob, text: place, isFolded: true });
     },
   };
 };

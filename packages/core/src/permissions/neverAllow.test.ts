@@ -106,6 +106,26 @@ describe('never allow on Windows', () => {
   );
 
   it.each([
+    'git.exe push origin',
+    'GIT.EXE push',
+    '"git" push origin',
+    '/mingw64/bin/git push',
+    '"C:/Program Files/Git/cmd/git.exe" push 2>&1',
+    'cd apps && git.exe push',
+  ])('for "git push" catches it as %j', (command) => {
+    const { pattern } = bash({ command: 'git push origin' });
+    expect(isHeld({ pattern, command })).toBe(true);
+  });
+
+  it.each(['git.exe pull', 'mygit push', 'git.exe-old push', 'echo git.exe push'])(
+    'for "git push" leaves %j alone',
+    (command) => {
+      const { pattern } = bash({ command: 'git push origin' });
+      expect(isHeld({ pattern, command })).toBe(false);
+    },
+  );
+
+  it.each([
     'cmake .',
     'maker 2>&1',
     'echo make',

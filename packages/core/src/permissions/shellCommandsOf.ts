@@ -6,6 +6,7 @@ export type ShellCommand = Readonly<{
   text: string;
   head: string;
   words: string;
+  program: string;
 }>;
 
 type TakeParams = {
@@ -37,6 +38,7 @@ export const shellCommandsOf = ({ command }: Params): ReadonlyArray<ShellCommand
       text: command.slice(start, at).trim(),
       head: words.slice(0, headLength ?? words.length).join(' '),
       words: words.join(' '),
+      program: words[0] ?? '',
     });
   };
 

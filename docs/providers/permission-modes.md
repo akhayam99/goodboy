@@ -64,10 +64,12 @@ still runs shell commands.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
 - **One shell for Claude**: Claude has a second command tool, `PowerShell`, on by
   default on Windows, and a `Bash` rule does not hold it. `deny_list` in
-  `providers/one_shell.rs` writes every Claude deny list. On Windows it adds
-  `PowerShell(...)` for each `Bash(...)`, `Bash(...)` for each `PowerShell(...)`,
-  and `PowerShell` for `Bash`. A deny of the whole `PowerShell` leaves Bash alone,
-  and the whole `PowerShell` is always denied. An allow is never copied.
+  `providers/one_shell.rs` writes every Claude deny list. On Windows it
+  always denies the whole `PowerShell`, adds `Bash(...)` for each
+  `PowerShell(...)`, and `Bash(git.exe push *)` for `Bash(git push *)`
+  (`exe_twin_of`). It never names one command twice for the shell that is off: a
+  role's list is 6 KB, and a command line there ends at 32,767 characters. An
+  allow is never copied.
   `path_env::command` also starts Claude there with `CLAUDE_CODE_USE_POWERSHELL_TOOL=0`.
   The deny is the lock, the variable the convenience. Without Git Bash
   the variable stays unset: a turn does not start (`shell_missing`), and a chat or a

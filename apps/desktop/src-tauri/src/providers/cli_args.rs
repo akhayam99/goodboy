@@ -1407,11 +1407,11 @@ mod tests {
     fn assert_held_in_both_shells(denied: &[String], place: &str) {
         assert!(denied.contains(&"PowerShell".to_string()), "{place}");
         for rule in denied {
-            let Some(rest) = rule.strip_prefix("Bash") else {
+            let Some(rest) = rule.strip_prefix("Bash(git ") else {
                 continue;
             };
             assert!(
-                denied.contains(&format!("PowerShell{rest}")),
+                denied.contains(&format!("Bash(git.exe {rest}")),
                 "{place}: {rule}"
             );
         }
@@ -1432,7 +1432,7 @@ mod tests {
         };
         let person = spawn_args("bypassPermissions", None, &[], &own, &[]);
         let denied = windows_denies(&person);
-        assert!(denied.contains(&"PowerShell(terraform apply *)".to_string()));
+        assert!(denied.contains(&"Bash(terraform.exe apply *)".to_string()));
         assert_held_in_both_shells(&denied, "the person");
 
         let mut child = spawn_args("acceptEdits", Some("implementer"), &[], &own, &[]);
@@ -1440,10 +1440,10 @@ mod tests {
         child.launch_guard = Some(&guard);
         let denied = windows_denies(&child);
         for rule in [
-            "PowerShell(git push:*)",
-            "PowerShell(git push *)",
-            "PowerShell(*--no-verify*)",
-            "PowerShell(pnpm add:*)",
+            "Bash(git.exe push:*)",
+            "Bash(git.exe push *)",
+            "Bash(*--no-verify*)",
+            "Bash(pnpm.exe add:*)",
         ] {
             assert!(denied.contains(&rule.to_string()), "{rule}");
         }
@@ -1453,7 +1453,7 @@ mod tests {
         reviewer.role_tools = Some(&role);
         let denied = windows_denies(&reviewer);
         assert!(!denied.contains(&"Bash".to_string()));
-        assert!(denied.contains(&"PowerShell(gh pr merge:*)".to_string()));
+        assert!(denied.contains(&"Bash(gh.exe pr merge:*)".to_string()));
         assert_held_in_both_shells(&denied, "a role");
 
         for name in ["scout", "auto"] {

@@ -1,7 +1,7 @@
 import type { PermissionRulePattern } from '@goodboy/types';
 import { askedPathOf } from './askedPathOf';
+import { askedPlaceOf } from './askedPlaceOf';
 import { isPlainRelativePath } from './isPlainRelativePath';
-import { rulePathOf } from './rulePathOf';
 
 type Params = {
   readonly pattern: PermissionRulePattern;
@@ -18,7 +18,7 @@ export const holdsUnplacedPath = ({ pattern, toolName, input }: Params): boolean
   const hasPath = (pattern.argsMatcher ?? '') !== '';
   const isUnplaced =
     path !== null &&
-    rulePathOf({ path, isWindows: true }) === null &&
+    askedPlaceOf({ path, isWindows: true }) === null &&
     !isPlainRelativePath({ path });
   return isOfTool && hasPath && isUnplaced;
 };

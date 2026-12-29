@@ -229,15 +229,18 @@ is read like this:
   CLI).
 - **A deny reads the whole line.** It holds when any command of the line fits it,
   with and without its redirects, and `make *` holds for `make` alone too. The
-  lines after a here-document's first are not read.
+  lines after a here-document's first are not read. The program counts under any
+  spelling: a deny on `git push` holds for `git.exe push` and for its whole path,
+  and the CLI is told about `git.exe` too (`exe_twin_of`).
 - **One place, every spelling.** `rulePathOf` resolves a path before it is
   compared: `C:\work\a\..\b` is `//c/work/b`, in any case. A share, a stream, a
-  relative path or a part that ends in a dot names no plain place, so it matches no
+  relative path, a path with no drive (`/work`, `askedPlaceOf`), a short name
+  (`SECRET~1`) or a part that ends in a dot names no plain place, so it matches no
   allow. While its tool has a deny on a path, that call is recorded as denied
   (`holdsUnplacedPath`). A plain name inside the folder of the run (`src`) is left
   to the other rules (`isPlainRelativePath`).
 - **Fewer rules to save.** None for a program that can run any other, such as
-  `cmd`, `pwsh`, `winpty` or `rundll32`, by name or by path, under any ending
+  `cmd`, `pwsh`, `git-bash` or `rundll32`, by name or by path, under any ending
   (`withoutProgramEnding`) and in any case. None for a program with a space in its
   path, or for words that hold a variable, a chain or a redirect
   (`ruleRefusalOf`). A PowerShell command has to be plain as a whole
