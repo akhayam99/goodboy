@@ -7,13 +7,16 @@ import { isSlackDraftUnsure } from '../../../integrations/slack/isSlackDraftUnsu
 import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import { slackUnsureTextOf } from '../../../integrations/slack/slackUnsureTextOf';
 import { slackThreadFirstLine } from '../../../integrations/slack/threadFormulas';
-import { reactionEmoji } from '../../../integrations/slack/ThreadReactions/quickReactions';
+import { useSlackEmoji } from '../../../integrations/slack/hooks/useSlackEmoji';
+import { slackEmojiOf, type SlackEmojiTable } from '../../../integrations/slack/slackEmojiOf';
 import { useSlackThread } from '../../../integrations/slack/useSlackThread';
 import { TranscriptShell } from '../TranscriptShell';
 
 type Props = {
   readonly draft: IntegrationDraft;
 };
+
+const NO_EMOJI: SlackEmojiTable = new Map();
 
 export const SlackDraftCard = ({ draft }: Props) => {
   const isReaction = draft.verb === 'reaction-add';
@@ -26,6 +29,7 @@ export const SlackDraftCard = ({ draft }: Props) => {
     threadTs,
     isEnabled,
   });
+  const emoji = useSlackEmoji() ?? NO_EMOJI;
   const isUnsure = isSlackDraftUnsure({ draft });
   const [typed, setTyped] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -73,7 +77,7 @@ export const SlackDraftCard = ({ draft }: Props) => {
         />
       ) : (
         <p className="text-meta text-foreground">
-          {isReaction ? reactionEmoji({ name: body }) : body}
+          {isReaction ? (slackEmojiOf({ name: body, emoji }) ?? `:${body}:`) : body}
         </p>
       )}
       {isUnsure ? (

@@ -1479,7 +1479,6 @@
     "apps/desktop/src/store/slices/slack-threads/addSlackReaction.ts": 1,
     "apps/desktop/src/store/slices/slack-threads/refreshSlackChannels.ts": 1,
     "apps/desktop/src/store/slices/slack-threads/refreshSlackThread.ts": 1,
-    "apps/desktop/src/store/slices/slack-threads/refreshSlackThreadHeads.ts": 1,
     "apps/desktop/src/store/slices/slack-threads/refreshSlackUsers.ts": 1,
     "apps/desktop/src/store/slices/slack-threads/replyToSlackThread.ts": 1,
     "apps/desktop/src/store/slices/slack-threads/state.ts": 1,

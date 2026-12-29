@@ -46,7 +46,6 @@ type OrderParams = {
   readonly rows: ReadonlyArray<TeamRow>;
 };
 
-const GROUP_CALL_PATTERN = /<!(?:here|channel|everyone|subteam\^)/;
 const PLACE_ORDER = { forYou: 0, later: 1, channel: 2 } as const satisfies Record<
   TeamRow['place'],
   number
@@ -122,7 +121,6 @@ const teamRowOf = ({
       ownTs: teamOwnTsOf({ thread }),
       isNew: isTeamRowNew({ thread, readUpToTs, now }),
       hasPeople: thread.messages.some((message) => message.author !== 'robot'),
-      hasGroupCall: GROUP_CALL_PATTERN.test(opening.text),
     },
   ];
 };

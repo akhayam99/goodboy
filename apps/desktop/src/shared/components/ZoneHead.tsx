@@ -4,17 +4,17 @@ import type { ReactNode } from 'react';
 
 type Props = {
   readonly title: string;
-  readonly count: number;
+  readonly count: number | null;
   readonly isFolded?: boolean;
   readonly onToggle?: () => void;
   readonly trailing?: ReactNode;
 };
 
-export const MailZoneHead = ({ title, count, isFolded = false, onToggle, trailing }: Props) => {
+export const ZoneHead = ({ title, count, isFolded = false, onToggle, trailing }: Props) => {
   const name = (
     <span className="flex items-center gap-tight">
       <h2 className="whitespace-nowrap text-heading text-foreground">{title}</h2>
-      <MutedCount count={count} className="text-meta" />
+      {count === null ? null : <MutedCount count={count} className="text-meta" />}
     </span>
   );
   return (

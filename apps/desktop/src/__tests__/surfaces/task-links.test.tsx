@@ -61,7 +61,6 @@ const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
   linear: null,
   jira: null,
   sentry: null,
-  slack: null,
   bitbucket: null,
 };
 

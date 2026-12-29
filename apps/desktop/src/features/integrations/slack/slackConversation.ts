@@ -3,6 +3,7 @@ import type {
   ConversationThread,
 } from '../../../shared/components/Conversation/types';
 import type { SlackMessage, SlackUser } from './client';
+import type { SlackEmojiTable } from './slackEmojiOf';
 import { slackMrkdwnToMarkdown } from './slackMrkdwnToMarkdown';
 
 export const SLACK_THREAD_CAPABILITIES = {
@@ -17,6 +18,7 @@ type Params = {
   readonly usersById: ReadonlyMap<string, SlackUser>;
   readonly userNames: ReadonlyMap<string, string>;
   readonly channelNames: ReadonlyMap<string, string>;
+  readonly emoji: SlackEmojiTable;
 };
 
 export const slackConversation = ({
@@ -24,6 +26,7 @@ export const slackConversation = ({
   usersById,
   userNames,
   channelNames,
+  emoji,
 }: Params): ReadonlyArray<ConversationThread> =>
   messages.map((message) => {
     const author = message.userId == null ? null : (usersById.get(message.userId) ?? null);
@@ -37,7 +40,7 @@ export const slackConversation = ({
           handle: null,
         },
         createdAt: message.postedAt ?? '',
-        body: slackMrkdwnToMarkdown({ text: message.text, userNames, channelNames }),
+        body: slackMrkdwnToMarkdown({ text: message.text, userNames, channelNames, emoji }),
         status: 'sent',
       },
       replies: [],

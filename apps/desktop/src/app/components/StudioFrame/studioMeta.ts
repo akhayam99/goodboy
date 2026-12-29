@@ -116,6 +116,16 @@ export const STUDIO_META = {
     skeleton: { shape: 'rows', hasRail: false },
     canHostDrawer: true,
   },
+  team: {
+    icon: CONCEPT_ICONS.team,
+    tone: CONCEPT_TONE.team,
+    title: NAMES.team,
+    close: 'none',
+    tier: 'column',
+    page: 'team',
+    skeleton: { shape: 'rows', hasRail: false },
+    canHostDrawer: true,
+  },
   calendar: {
     icon: CONCEPT_ICONS.calendar,
     tone: CONCEPT_TONE.calendar,

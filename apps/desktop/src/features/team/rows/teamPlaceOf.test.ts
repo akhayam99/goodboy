@@ -98,7 +98,7 @@ describe('teamPlaceOf, who waits for me', () => {
     });
     expect(
       rowOfThread({ said: [said({ at: 0, by: ADA, text: '<!here> look' })], now: HOUR }),
-    ).toMatchObject({ place: 'channel', hasGroupCall: true });
+    ).toMatchObject({ place: 'channel' });
   });
 
   it.each([

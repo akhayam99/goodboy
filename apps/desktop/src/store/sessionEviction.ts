@@ -405,7 +405,6 @@ export const NON_SESSION_STATE_KEYS = [
   'terminalFolderOverrides',
   'slackChannels',
   'slackUsers',
-  'slackThreadHeads',
   'slackThreads',
   'teamFeeds',
   'teamFailures',

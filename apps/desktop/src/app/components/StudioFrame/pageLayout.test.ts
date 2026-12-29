@@ -50,6 +50,10 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
     files: ['features/mail/components/MailPage/index.tsx'],
   },
   {
+    page: 'team',
+    files: ['features/team/components/TeamPage/TeamPane.tsx'],
+  },
+  {
     page: 'notifications',
     files: ['features/notifications/components/NotificationsStudio/index.tsx'],
   },
@@ -120,6 +124,7 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   settings: 'form',
   storage: 'column',
   mail: 'column',
+  team: 'column',
   calendar: 'full',
   calendarMeeting: 'column',
   workspace: 'column',
@@ -171,6 +176,7 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   chat: 'room',
   connections: 'cards',
   mail: 'rows',
+  team: 'rows',
   calendar: 'rows',
   workspace: 'rows',
   calendarMeeting: 'rows',

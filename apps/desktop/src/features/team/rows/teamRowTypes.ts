@@ -59,5 +59,4 @@ export type TeamRow = {
   readonly ownTs: string | null;
   readonly isNew: boolean;
   readonly hasPeople: boolean;
-  readonly hasGroupCall: boolean;
 };

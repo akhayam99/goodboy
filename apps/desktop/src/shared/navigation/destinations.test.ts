@@ -26,8 +26,9 @@ describe('the destination list', () => {
       'Home',
       'Board',
       'Tasks',
-      'Mail',
       'Chat',
+      'Mail',
+      'Team',
       'Calendar',
       'Workspace',
       'Fido',
@@ -135,28 +136,24 @@ describe('the destination list', () => {
     expect(notes.home).toBe('topBar');
   });
 
-  it('takes Mail, Voice and Monitoring off the places rail and the Go menu and keeps them in the palette', () => {
+  it('takes Voice and Monitoring off the places rail and the Go menu and keeps them in the palette', () => {
     const palette = DESTINATIONS.filter((destination) => destination.home === 'palette');
 
-    expect(palette.map((destination) => destination.id)).toEqual(['mail', 'voice', 'monitoring']);
-    expect(palette.map((destination) => destination.menuId)).toEqual([
-      undefined,
-      undefined,
-      undefined,
-    ]);
+    expect(palette.map((destination) => destination.id)).toEqual(['voice', 'monitoring']);
+    expect(palette.map((destination) => destination.menuId)).toEqual([undefined, undefined]);
   });
 
-  it('gives every place but Mail and Voice a door and a menu bar entry, and the column a shortcut', () => {
+  it('gives every place but Voice a door and a menu bar entry, and the column a shortcut', () => {
     const menuIds = new Set(
       [...readFileSync(MENU_SOURCE, 'utf8').matchAll(/\bcommand\(\s*"([^"]+)"/g)].map(
         ([, id = '']) => id,
       ),
     );
     const places = PLACE_ORDER.flatMap((id) =>
-      id === 'help' || id === 'mail' || id === 'voice' ? [] : [destinationOf({ id })],
+      id === 'help' || id === 'voice' ? [] : [destinationOf({ id })],
     );
 
-    expect(places).toHaveLength(10);
+    expect(places).toHaveLength(12);
     places.forEach((destination) => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
@@ -175,7 +172,7 @@ describe('the destination list', () => {
     });
   });
 
-  it('numbers the places as the column lists them, Home first and Settings last', () => {
+  it('keeps the number each place had, then gives Mail nine and Team zero', () => {
     expect(CHORD_PLACE_ORDER).toEqual([
       'home',
       'board',
@@ -185,6 +182,8 @@ describe('the destination list', () => {
       'workspacePage',
       'connections',
       'settings',
+      'mail',
+      'team',
     ]);
     expect(CHORD_PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
       'place.1',
@@ -195,6 +194,8 @@ describe('the destination list', () => {
       'place.6',
       'place.7',
       'place.8',
+      'place.9',
+      'place.10',
     ]);
     expect(placeShortcutOf({ id: 'workflows' })).toBeUndefined();
     expect(placeShortcutOf({ id: 'impact' })).toBeUndefined();
@@ -219,7 +220,7 @@ describe('the destination list', () => {
   });
 
   it('draws the column doors from the list, in rail order', () => {
-    const inColumn = RAIL_ORDER.flatMap((id) =>
+    const inColumn = RAIL_ORDER.flatMap(({ id }) =>
       DESTINATIONS.filter((destination) => destination.home === 'column' && destination.id === id),
     );
 
@@ -256,13 +257,14 @@ describe('the destination list', () => {
     expect(destinationOf({ id: 'terminal' }).meaning).toBe('A shell on this branch or workspace.');
   });
 
-  it('orders the places Home, Board, Tasks, Mail, Chat, Calendar, Workspace, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
+  it('orders the places Home, Board, Tasks, Chat, Mail, Team, Calendar, Workspace, Voice, Workflows, Impact, Accounts, Settings, Help', () => {
     expect(PLACE_ORDER).toEqual([
       'home',
       'board',
       'inbox',
-      'mail',
       'chat',
+      'mail',
+      'team',
       'calendar',
       'workspacePage',
       'voice',
@@ -280,6 +282,7 @@ describe('the destination list', () => {
     const groups = PLACE_ORDER.map(groupOf);
 
     expect(groups).toEqual([
+      'daily',
       'daily',
       'daily',
       'daily',

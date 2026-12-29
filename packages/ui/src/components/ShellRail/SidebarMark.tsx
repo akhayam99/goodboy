@@ -1,3 +1,4 @@
+import { countTextOf } from '../../countTextOf';
 import { CountBadge } from '../CountBadge';
 import { StatusDot } from '../StatusDot';
 import type { ShellRailMark } from './shellRailMark';
@@ -13,6 +14,17 @@ export const SidebarMark = ({ mark }: Props) => {
   if (mark.kind === 'count') {
     if (mark.count <= 0) {
       return null;
+    }
+    if (mark.isUnread !== undefined) {
+      return (
+        <span
+          aria-hidden
+          className="flex shrink-0 items-center gap-1 text-meta tabular-nums text-faint-foreground"
+        >
+          {mark.isUnread ? <StatusDot tone="unread" size="sm" /> : null}
+          {countTextOf({ count: mark.count })}
+        </span>
+      );
     }
     return (
       <CountBadge

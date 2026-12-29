@@ -330,15 +330,16 @@ describe('the palette Go to rows', () => {
 
     const places = result.current
       .filter((entry) => entry.kind === 'goto' && entry.key.startsWith('goto:'))
-      .slice(0, 8)
+      .slice(0, 9)
       .map((entry) => [entry.label, entry.shortcut]);
 
     expect(places).toEqual([
       ['Home', 'place.1'],
       ['Board', 'place.2'],
       ['Tasks', 'place.3'],
-      ['Mail', undefined],
       ['Chat', 'place.4'],
+      ['Mail', 'place.9'],
+      ['Team', 'place.10'],
       ['Calendar', 'place.5'],
       ['Workspace', 'place.6'],
       ['Fido', undefined],

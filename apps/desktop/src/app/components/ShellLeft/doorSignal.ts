@@ -31,6 +31,16 @@ type ChatParams = {
   readonly quietReasons?: undefined;
 };
 
+type TeamParams = {
+  readonly kind: 'team';
+  readonly count: number;
+  readonly hasUnread: boolean;
+  readonly reasons?: undefined;
+  readonly tone?: undefined;
+  readonly quietCount?: undefined;
+  readonly quietReasons?: undefined;
+};
+
 type BoardParams = {
   readonly kind: 'board';
   readonly count: number;
@@ -51,7 +61,7 @@ type ConnectionsParams = {
   readonly quietReasons?: undefined;
 };
 
-type Params = InboxParams | ChatParams | BoardParams | ConnectionsParams;
+type Params = InboxParams | ChatParams | TeamParams | BoardParams | ConnectionsParams;
 
 type FactParams = {
   readonly lead: string;
@@ -107,6 +117,17 @@ export const doorSignalOf = ({
       tone: 'warning',
       fact:
         reasons.length === 1 ? onlyReason : factOf({ lead: `${reasons.length} need you`, reasons }),
+    };
+  }
+  if (kind === 'team') {
+    if (count === 0) {
+      return undefined;
+    }
+    return {
+      count,
+      isWarning: false,
+      isUnread: hasUnread,
+      fact: hasUnread ? `${count} for you, unread` : `${count} for you`,
     };
   }
   if (kind === 'inbox') {

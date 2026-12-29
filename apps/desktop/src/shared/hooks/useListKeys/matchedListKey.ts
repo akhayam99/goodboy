@@ -9,6 +9,7 @@ const LIST_KEY_IDS = [
   'list.reply',
   'list.star',
   'list.dismiss',
+  'list.later',
   'list.search',
 ] as const satisfies ReadonlyArray<ShortcutId>;
 

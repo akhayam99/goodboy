@@ -7,7 +7,7 @@ const UNKNOWN_AUTHOR = 'Someone';
 
 type Params = {
   readonly channelName: string;
-  readonly messages: ReadonlyArray<SlackMessage>;
+  readonly messages: ReadonlyArray<Pick<SlackMessage, 'userId' | 'text'>>;
   readonly userNames?: ReadonlyMap<string, string>;
 };
 

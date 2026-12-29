@@ -12,6 +12,7 @@ type Params = {
   readonly onSelect: (key: string) => void;
   readonly onActivate: (key: string) => void;
   readonly onDismiss?: (key: string) => void;
+  readonly onLater?: (key: string) => void;
   readonly onOpenInTool?: KeyHandler;
   readonly onReply?: KeyHandler;
   readonly onStar?: KeyHandler;
@@ -87,6 +88,11 @@ export const useListKeys = (params: Params): void => {
       if (id === 'list.dismiss' && current.onDismiss != null) {
         event.preventDefault();
         current.onDismiss(selected);
+        return;
+      }
+      if (id === 'list.later' && current.onLater != null) {
+        event.preventDefault();
+        current.onLater(selected);
         return;
       }
       if (id === 'list.open' && !isOtherButton(event.target)) {

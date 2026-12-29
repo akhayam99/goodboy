@@ -1,0 +1,88 @@
+import { ICON_SIZE, IconButton } from '@goodboy/ui';
+import { ArrowLeft, Check, Clock, Hash, SquareArrowOutUpRight } from '@goodboy/ui/icons';
+import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
+import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { usePressed } from '../../../../shared/hooks/usePressed';
+import { countNoun } from '../../../../shared/utils/countNoun';
+import type { TeamActions } from '../../hooks/useTeamActions';
+import { useOpenInSlack } from '../../hooks/useOpenInSlack';
+import type { TeamRow } from '../../rows/teamRowTypes';
+
+type Props = {
+  readonly workspaceId: WorkspaceId;
+  readonly thread: TeamThreadKey;
+  readonly row: TeamRow | null;
+  readonly channelName: string;
+  readonly peopleCount: number;
+  readonly actions: TeamActions;
+  readonly onLeave: () => void;
+  readonly onBack: () => void;
+};
+
+type LeaveParams = {
+  readonly press: 'done' | 'later';
+};
+
+export const TeamReaderBar = ({
+  workspaceId,
+  thread,
+  row,
+  channelName,
+  peopleCount,
+  actions,
+  onLeave,
+  onBack,
+}: Props) => {
+  const { pressedKey, press } = usePressed();
+  const openInSlack = useOpenInSlack({ workspaceId, thread });
+  const putAway = async ({ press: kind }: LeaveParams): Promise<void> => {
+    if (row !== null && (await actions[kind]({ row }))) {
+      onLeave();
+    }
+  };
+  return (
+    <div className="flex h-12 shrink-0 items-center justify-between gap-default px-default">
+      <div className="flex min-w-0 items-center gap-tight">
+        <span className="flex @min-[720px]:hidden">
+          <IconButton icon={ArrowLeft} label="Back to Team" onClick={onBack} />
+        </span>
+        <span className="flex min-w-0 items-center gap-1">
+          <Hash size={ICON_SIZE.control} aria-hidden className="shrink-0 text-faint-foreground" />
+          <h2 className="min-w-0 truncate text-ui text-foreground">{channelName}</h2>
+        </span>
+        {peopleCount === 0 ? null : (
+          <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
+            {countNoun({ count: peopleCount, one: 'person', many: 'people' })}
+          </span>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-0.5">
+        <IconButton
+          icon={SquareArrowOutUpRight}
+          label="Open in Slack"
+          shortcut={shortcutGlyphs('list.openInTool')}
+          busy={pressedKey === 'open'}
+          onClick={() => void press({ key: 'open', task: openInSlack })}
+        />
+        {row === null ? null : (
+          <>
+            <IconButton
+              icon={Clock}
+              label="Later"
+              shortcut={shortcutGlyphs('list.later')}
+              busy={pressedKey === 'later'}
+              onClick={() => void press({ key: 'later', task: () => putAway({ press: 'later' }) })}
+            />
+            <IconButton
+              icon={Check}
+              label="Done"
+              shortcut={shortcutGlyphs('list.dismiss')}
+              busy={pressedKey === 'done'}
+              onClick={() => void press({ key: 'done', task: () => putAway({ press: 'done' }) })}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+};

@@ -35,6 +35,7 @@ describe('slackConversation', () => {
       usersById: new Map([[JUN.id, JUN]]),
       userNames: new Map([[JUN.id, JUN.name]]),
       channelNames: new Map(),
+      emoji: new Map(),
     });
 
     expect(threads.map((thread) => thread.id)).toEqual(['1.0', '2.0']);
@@ -48,6 +49,7 @@ describe('slackConversation', () => {
       usersById: new Map(),
       userNames: new Map(),
       channelNames: new Map(),
+      emoji: new Map(),
     });
 
     expect(thread?.head.author.name).toBe('U9');
