@@ -1,10 +1,38 @@
 use std::path::{Component, Path, PathBuf};
 
+const DEVICES: [&str; 6] = ["con", "prn", "aux", "nul", "conin$", "conout$"];
+const PORTS: [&str; 2] = ["com", "lpt"];
+
+fn is_port_number(text: &str) -> bool {
+    let mut chars = text.chars();
+    let is_digit = matches!(
+        chars.next(),
+        Some('1'..='9' | '\u{b9}' | '\u{b2}' | '\u{b3}')
+    );
+    is_digit && chars.next().is_none()
+}
+
+fn is_device_name(part: &str) -> bool {
+    let stem = part.split(['.', ':']).next().unwrap_or(part);
+    let stem = stem.trim_end_matches(' ').to_ascii_lowercase();
+    DEVICES.contains(&stem.as_str())
+        || PORTS
+            .iter()
+            .any(|port| stem.strip_prefix(port).is_some_and(is_port_number))
+}
+
+fn needs_verbatim(part: &str) -> bool {
+    part.ends_with(['.', ' ']) || is_device_name(part)
+}
+
 fn without_verbatim(text: &str) -> Option<String> {
-    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
-        return Some(format!(r"\\{rest}"));
-    }
     let rest = text.strip_prefix(r"\\?\")?;
+    if rest.split('\\').any(needs_verbatim) {
+        return None;
+    }
+    if let Some(share) = rest.strip_prefix(r"UNC\") {
+        return Some(format!(r"\\{share}"));
+    }
     let bytes = rest.as_bytes();
     let is_disk = bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':';
     is_disk.then(|| rest.to_string())
@@ -20,11 +48,19 @@ pub(crate) fn simplified(path: PathBuf) -> PathBuf {
     }
 }
 
+fn from_slashed_drive(path: &str) -> Option<String> {
+    let mut chars = path.strip_prefix('/')?.chars();
+    let letter = chars.next().filter(char::is_ascii_alphabetic)?;
+    let rest = chars.as_str();
+    (rest.is_empty() || rest.starts_with('/')).then(|| format!(r"{letter}:\{rest}"))
+}
+
 pub(crate) fn text_key(path: &str, is_windows: bool) -> String {
     if !is_windows {
         return path.to_string();
     }
-    let text = without_verbatim(path)
+    let text = from_slashed_drive(path)
+        .or_else(|| without_verbatim(path))
         .unwrap_or_else(|| path.to_string())
         .replace('/', r"\");
     let parts: Vec<&str> = text
@@ -271,6 +307,81 @@ mod tests {
             text_key(r"\harborline\share", true)
         );
         assert_ne!(text_key("\u{212a}.txt", true), text_key("k.txt", true));
+    }
+
+    #[test]
+    fn a_verbatim_path_loses_its_prefix_only_when_it_stays_the_same_place() {
+        for (path, plain) in [
+            (r"\\?\C:\work\a.ts", Some(r"C:\work\a.ts")),
+            (r"\\?\C:\work\", Some(r"C:\work\")),
+            (r"\\?\C:", Some("C:")),
+            (r"\\?\c:\Work\ a\.env", Some(r"c:\Work\ a\.env")),
+            (r"\\?\C:\work\a.ts:note", Some(r"C:\work\a.ts:note")),
+            (
+                r"\\?\C:\console\com\com10\nullable.txt",
+                Some(r"C:\console\com\com10\nullable.txt"),
+            ),
+            (
+                r"\\?\UNC\harborline\share\a.ts",
+                Some(r"\\harborline\share\a.ts"),
+            ),
+            (r"\\?\C:\work\notes.md.", None),
+            (r"\\?\C:\work\notes.md ", None),
+            (r"\\?\C:\work.\notes.md", None),
+            (r"\\?\C:\work\nul", None),
+            (r"\\?\C:\work\NUL.txt", None),
+            (r"\\?\C:\con\a.ts", None),
+            (r"\\?\C:\work\Com1", None),
+            (r"\\?\C:\work\lpt9.log", None),
+            ("\\\\?\\C:\\work\\com\u{b9}", None),
+            (r"\\?\UNC\harborline\share\notes.", None),
+            (r"\\?\Volume{4c1b02c1}\a.ts", None),
+            (r"\\.\C:\work\a.ts", None),
+            ("//?/C:/work/a.ts", None),
+            (r"C:\work\notes.md.", None),
+            ("/work/a.ts", None),
+        ] {
+            assert_eq!(without_verbatim(path).as_deref(), plain, "{path}");
+        }
+    }
+
+    #[test]
+    fn two_windows_places_have_two_keys() {
+        for (left, right) in [
+            (r"\\?\C:\work\notes.md.", r"C:\work\notes.md."),
+            (r"\\?\C:\work\notes.md.", r"C:\work\notes.md"),
+            (r"\\?\C:\work\notes.md ", r"C:\work\notes.md "),
+            (r"\\?\C:\work\nul", r"C:\work\nul"),
+            (r"\\?\UNC\harborline\share\a.", r"\\harborline\share\a."),
+            ("/c/work/a.ts", r"\c\work\a.ts"),
+            ("/c/work/a.ts", "/d/work/a.ts"),
+            ("/cc/work/a.ts", "C:/work/a.ts"),
+            ("/c", r"\c"),
+        ] {
+            assert_ne!(
+                text_key(left, true),
+                text_key(right, true),
+                "{left} {right}"
+            );
+        }
+        for (left, right) in [
+            ("/c/work/a.ts", r"C:\work\a.ts"),
+            ("/C/Work/a.ts", r"\\?\C:\work\a.ts"),
+            ("/c", r"C:\"),
+            ("/c/", r"C:\"),
+            ("/cc/work/a.ts", r"\cc\work\a.ts"),
+        ] {
+            assert_eq!(
+                text_key(left, true),
+                text_key(right, true),
+                "{left} {right}"
+            );
+        }
+        assert_eq!(
+            text_inside("/c/work/ledger-core/a.ts", r"C:\work\ledger-core", true).as_deref(),
+            Some("a.ts")
+        );
+        assert_eq!(text_key("/c/Work/a.ts", false), "/c/Work/a.ts");
     }
 
     #[test]

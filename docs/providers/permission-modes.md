@@ -280,8 +280,10 @@ allows apart from the saved rules (`onceAllows` in `turn_spawn`):
   shell line, which Git Bash runs: a hook that breaks there allows nothing, and
   the card comes back
 - On Windows a path is compared by place (`text_key` in `util/native_path.rs`):
-  either slash, any case, with or without `\\?\`. A path with `..` in it matches
-  only as it was written
+  either slash, any case, `/c/` for a drive, with or without `\\?\`. A path with
+  `..` in it matches only as it was written, and so does a `\\?\` path with a part
+  that ends in a dot or a space or names a device: without the prefix it is
+  another place
 - A yes is used up by the first call it matches: the hook makes a file for it in
   the turn's own folder (`goodboy-once/<run>` in the temp folder), and only the
   process that makes it allows. A second identical call asks again, and so does
