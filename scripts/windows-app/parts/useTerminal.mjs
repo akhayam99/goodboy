@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { check } from '../check.mjs';
+import { controlsOn } from '../controlsOn.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const SHELL_MS = 60_000;
@@ -28,6 +29,16 @@ export const useTerminal = async ({ stage }) => {
   await hands.key(ENTER);
   await hands.find({ role: 'image', name: /^Last command failed, exit 3$/, timeoutMs: SHELL_MS });
   await pictures.ofBoth({ page, name: '11-terminal' });
+  await hands.press({ name: /^Close shell$/ });
+  await hands.press({ name: /^Terminal$/ });
+  await waitFor({
+    step: 'put the terminal away',
+    find: async () =>
+      !(await controlsOn({ page })).some(
+        ({ role, name }) => role === 'region' && name === 'Terminal',
+      ),
+    timeoutMs: SHELL_MS,
+  });
   check({ isTrue: project.changes() === '', problem: `in the project: ${project.changes()}` });
   return `the shell starts in the worktree, writes ${NOTE} there only, and exit 3 is marked`;
 };

@@ -24,6 +24,10 @@ const ACCOUNT = {
   subscriptionType: 'max',
   loginExpiresAt: '2027-12-12T09:00:00Z',
 };
+const ASKS = [
+  { words: 'Watch the ledger', run: keepChildren },
+  { words: 'Run the checks', run: handOver },
+];
 const CALLS = join(import.meta.dirname, 'calls.jsonl');
 
 const heard = async () => {
@@ -40,20 +44,20 @@ const isLead = ({ args }) =>
 const hasHandedOver = () =>
   existsSync(CALLS) && readFileSync(CALLS, 'utf8').includes('"did":"hand over"');
 
+const lastAskedOf = ({ prompt }) =>
+  ASKS.map(({ words, run }) => ({ run, at: prompt.lastIndexOf(words) }))
+    .filter(({ at }) => at >= 0)
+    .sort((one, other) => other.at - one.at)[0]?.run ?? explain;
+
 const turnOf = ({ args, prompt, hook }) => {
   if (hook !== null) {
     return takeTheYes;
   }
-  if (prompt.includes('Watch the ledger')) {
-    return keepChildren;
-  }
   if (!isLead({ args })) {
     return askFirst;
   }
-  if (hasHandedOver()) {
-    return sumUp;
-  }
-  return prompt.includes('Run the checks') ? handOver : explain;
+  const asked = lastAskedOf({ prompt });
+  return asked === handOver && hasHandedOver() ? sumUp : asked;
 };
 
 const turn = async ({ args }) => {
