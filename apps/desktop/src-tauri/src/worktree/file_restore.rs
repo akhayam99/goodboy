@@ -1,5 +1,6 @@
 use super::base::{normalized_base, resolve_base};
 use super::candidates::TempIndex;
+use super::disk_modes::DiskModes;
 use super::error::WorktreeError;
 use super::file_sides::confined_path;
 use super::git::{git, resolve_commit};
@@ -119,6 +120,18 @@ fn version_on_disk(root: &Path, rel: &str) -> Result<Option<FileVersion>, Worktr
     }))
 }
 
+fn is_same_version(root: &Path, left: &Option<FileVersion>, right: &Option<FileVersion>) -> bool {
+    match (left, right) {
+        (None, None) => true,
+        (Some(left), Some(right)) => {
+            left.oid == right.oid
+                && (left.mode == right.mode
+                    || DiskModes::of(root).are_same(&left.mode, &right.mode))
+        }
+        _ => false,
+    }
+}
+
 fn is_object_kept(root: &Path, rel: &str, version: &FileVersion) -> Result<bool, WorktreeError> {
     let input = match version.mode == LINK_MODE {
         true => std::fs::read_link(root.join(rel))?
@@ -175,7 +188,7 @@ fn replace(
     before: Option<FileVersion>,
     after: Option<FileVersion>,
 ) -> Result<FileRestoreOutcome, WorktreeError> {
-    if before == after {
+    if is_same_version(root, &before, &after) {
         return Ok(FileRestoreOutcome::SameAlready);
     }
     if let Some(version) = before.as_ref() {
@@ -183,7 +196,7 @@ fn replace(
             return Ok(FileRestoreOutcome::ChangedSince);
         }
     }
-    if version_on_disk(root, rel)? != before {
+    if !is_same_version(root, &version_on_disk(root, rel)?, &before) {
         return Ok(FileRestoreOutcome::ChangedSince);
     }
     write_version(root, rel, after.as_ref())?;
@@ -221,7 +234,7 @@ pub(super) fn put_back_file(args: &PutBackFileArgs) -> Result<FileRestoreOutcome
     if branch_name(&root).as_deref() != Some(args.branch.as_str()) {
         return Ok(FileRestoreOutcome::BranchMoved);
     }
-    if version_on_disk(&root, &rel)? != args.after {
+    if !is_same_version(&root, &version_on_disk(&root, &rel)?, &args.after) {
         return Ok(FileRestoreOutcome::ChangedSince);
     }
     if let Some(version) = args.before.as_ref() {

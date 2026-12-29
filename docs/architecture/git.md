@@ -203,6 +203,10 @@ its Undo, Restore a file and its Undo. The commands live in
   first, untracked text too, then writes the version of the merge base or deletes the
   file. `worktree_put_back_file` writes the kept text back, only while the file is still
   what the restore wrote.
+- Not every disk keeps the mark of a script or a link: Windows keeps none, and git says so
+  in `core.fileMode` and `core.symlinks`. Where a file is compared with its git version,
+  here and when work moves to a worktree, `disk_modes.rs` compares only what that disk
+  can hold. The text always counts.
 - `worktree_undo_candidate` (`candidates/undo_landing.rs`) takes an applied fix back. A
   fix in the files goes back from the tree after it to the tree before it, on the paths
   of the fix only, and only while they are what the fix wrote. A fix that landed as
