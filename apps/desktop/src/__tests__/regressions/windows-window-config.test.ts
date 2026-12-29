@@ -13,7 +13,6 @@ const SHARED = [
   'width',
   'height',
   'minWidth',
-  'minHeight',
   'center',
   'resizable',
   'fullscreen',
@@ -37,6 +36,11 @@ describe('the window on Windows', () => {
     }
   });
 
+  it('fits a laptop of 1920 by 1080 at 150 percent, taskbar and title bar taken off', () => {
+    expect(windows.preventOverflow).toBe(true);
+    expect(windows.minHeight).toBeLessThanOrEqual(1080 / 1.5 - 48 - 32);
+  });
+
   it('is solid, with no effect of a Mac', () => {
     expect(windows.transparent).toBe(false);
     expect(windows).not.toHaveProperty('windowEffects');
@@ -55,8 +59,13 @@ describe('the window on Windows', () => {
   });
 
   it('opens a second window with the same page settings, or the web view refuses it', () => {
-    const { scrollBarStyle, useHttpsScheme } = windows;
-    expect(windowLookOf({ platform: 'win32' })).toEqual({ scrollBarStyle, useHttpsScheme });
+    const { scrollBarStyle, useHttpsScheme, minHeight, preventOverflow } = windows;
+    expect(windowLookOf({ platform: 'win32' })).toEqual({
+      scrollBarStyle,
+      useHttpsScheme,
+      minHeight,
+      preventOverflow,
+    });
   });
 
   it('gives a second window on a Mac the title bar of the first', () => {

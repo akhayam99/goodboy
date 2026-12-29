@@ -5,7 +5,12 @@ import type { ProviderPlatform } from '@goodboy/types';
 
 type WindowLook = Pick<
   WindowOptions,
-  'titleBarStyle' | 'hiddenTitle' | 'trafficLightPosition' | 'scrollBarStyle'
+  | 'titleBarStyle'
+  | 'hiddenTitle'
+  | 'trafficLightPosition'
+  | 'scrollBarStyle'
+  | 'minHeight'
+  | 'preventOverflow'
 > &
   Pick<WebviewOptions, 'useHttpsScheme'>;
 
@@ -26,7 +31,15 @@ const LOOKS = new Map<ProviderPlatform, WindowLook>([
       trafficLightPosition: new LogicalPosition(14, 22),
     },
   ],
-  ['win32', { scrollBarStyle: FLUENT_OVERLAY, useHttpsScheme: false }],
+  [
+    'win32',
+    {
+      scrollBarStyle: FLUENT_OVERLAY,
+      useHttpsScheme: false,
+      minHeight: 600,
+      preventOverflow: true,
+    },
+  ],
 ]);
 
 export const windowLookOf = ({ platform }: Params): WindowLook => LOOKS.get(platform) ?? PLAIN;
