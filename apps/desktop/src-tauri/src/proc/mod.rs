@@ -6,6 +6,8 @@ mod contract_tests;
 pub(crate) mod detach;
 pub(crate) mod engine_helper;
 #[cfg(windows)]
+pub(crate) mod file_change;
+#[cfg(windows)]
 pub(crate) mod final_path;
 pub(crate) mod git;
 pub(crate) mod git_env;
