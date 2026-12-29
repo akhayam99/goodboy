@@ -47,7 +47,7 @@ impl Door {
         listeners.push(first);
         let line: Arc<str> = line.into();
         Ok(Self {
-            address: name.to_string_lossy().replace('\\', "/"),
+            address: name.to_string_lossy().into_owned(),
             ends: listeners
                 .into_iter()
                 .map(|listener| runtime.spawn(answer_everyone(listener, Arc::clone(&line))))

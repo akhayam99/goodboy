@@ -257,7 +257,7 @@ mod tests {
             "the token never sits in a file"
         );
         #[cfg(windows)]
-        assert!(address.starts_with("//./pipe/"), "{address}");
+        assert!(address.starts_with(r"\\.\pipe\"), "{address}");
         drop(door);
         assert!(is_shut(&address), "{address} still answers");
         std::fs::remove_dir_all(root).unwrap();
