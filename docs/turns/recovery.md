@@ -208,11 +208,13 @@ rest.
 
 The offer and the click live in `limit_continuations`, one row per agent
 (`offered`, `scheduled`, `starting`), so they survive a restart, a sleep and a
-workspace switch. No timer waits for the reset: `startDueLimitStops` looks at
-the clock when a workspace loads, every 30 seconds and when the window gets
-focus (`app/hooks/useLimitContinueClock`). It starts a `scheduled` row one minute after
-its reset, only in a window that shows the row's workspace, and only once the
-provider sign-ins are read.
+workspace switch. `startDueLimitStops` looks at the clock when a workspace
+loads and, only while a stop waits (`isLimitClockOn`), every 30 seconds and when
+the window gets focus (`app/hooks/useLimitContinueClock`). With no stop waiting
+there is no timer and no read. It starts a `scheduled` row one minute after its
+reset, only in a window that shows the row's workspace, and only once the
+provider sign-ins are read. So a continue starts while the app is open on that
+workspace, or when the person next opens that workspace.
 
 - The row is the only ticket to send the stopped request. The clock, **Retry**
   and a new message to the agent all take it first (`claimLimitStop`,
@@ -235,7 +237,7 @@ provider sign-ins are read.
 - The stored request never holds `force`, the one time permissions or the
   answers to asks. A resumed turn passes the budget check like any other.
 - The main window says once per launch when a due row belongs to another
-  workspace.
+  workspace. It learns of rows scheduled in other windows when it next reads.
 
 ### An Auto child never gets a plain turn
 

@@ -236,16 +236,15 @@ describe('forgetting a continuation', () => {
 });
 
 describe('continuations of other workspaces', () => {
-  const elsewhere = ({ dueBeforeMs }: { readonly dueBeforeMs: number }) =>
-    listLimitContinuationsElsewhere({ db, workspaceId: NORTHWIND, dueBeforeMs });
+  const elsewhere = () => listLimitContinuationsElsewhere({ db, workspaceId: NORTHWIND });
 
-  it('names the agent and the workspace once the reset passed', async () => {
-    expect(await elsewhere({ dueBeforeMs: RESET_MS - 1 })).toEqual([]);
-    expect(await elsewhere({ dueBeforeMs: RESET_MS })).toEqual([
+  it('names the agent, the workspace and the reset', async () => {
+    expect(await elsewhere()).toEqual([
       {
         id: RUN,
         sessionId: SESSION,
         agentName: 'implementer',
+        resetAtMs: RESET_MS,
         workspaceId: HARBORLINE,
         workspaceName: 'Harborline',
       },
@@ -253,18 +252,12 @@ describe('continuations of other workspaces', () => {
   });
 
   it('leaves out an offer, an archived session and the open workspace', async () => {
-    expect(
-      await listLimitContinuationsElsewhere({
-        db,
-        workspaceId: HARBORLINE,
-        dueBeforeMs: RESET_MS,
-      }),
-    ).toEqual([]);
+    expect(await listLimitContinuationsElsewhere({ db, workspaceId: HARBORLINE })).toEqual([]);
 
     await archiveSession(db, SESSION);
-    expect(await elsewhere({ dueBeforeMs: RESET_MS })).toEqual([]);
+    expect(await elsewhere()).toEqual([]);
 
     await unarchiveSession(db, SESSION);
-    expect(await elsewhere({ dueBeforeMs: RESET_MS })).toEqual([]);
+    expect(await elsewhere()).toEqual([]);
   });
 });

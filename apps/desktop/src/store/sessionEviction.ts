@@ -459,6 +459,7 @@ export const NON_SESSION_STATE_KEYS = [
   'startHintRevision',
   'limitStops',
   'limitStopsWorkspaceId',
+  'isLimitReadDue',
   'taskArrivals',
   'taskNewKeys',
   'taskNewRows',

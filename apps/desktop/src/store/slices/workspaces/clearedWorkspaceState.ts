@@ -45,6 +45,7 @@ export const clearedWorkspaceState = () => ({
   boardReady: false,
   limitStops: {},
   limitStopsWorkspaceId: null,
+  isLimitReadDue: false,
   workspaceDetailError: null,
   unplacedSessions: new Map<SessionId, UnplacedLane>(),
 });

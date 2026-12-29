@@ -38,17 +38,21 @@ const startOrOffer = async ({ set, get, entry }: EntryParams): Promise<void> => 
   await startLimitStop({ set, get, stop });
 };
 
-const sweep = async ({ set, get, workspaceId }: SweepParams): Promise<void> => {
+const sweep = async ({ set, get, workspaceId }: SweepParams): Promise<boolean> => {
   await releaseDeadLimitStops();
-  const entries = await refreshLimitStops({ set, get, workspaceId });
-  for (const entry of entries ?? []) {
+  const refreshed = await refreshLimitStops({ set, get, workspaceId });
+  if (refreshed === null) {
+    return true;
+  }
+  for (const entry of refreshed.entries) {
     if (get().limitStopsWorkspaceId !== workspaceId) {
-      return;
+      return true;
     }
     await startOrOffer({ set, get, entry }).catch((error: unknown) =>
       console.warn('a due continue could not be started, the next check tries again', error),
     );
   }
+  return refreshed.isStartingElsewhere;
 };
 
 export const startDueLimitStops = ({ set, get }: LimitStopsDeps) => {
@@ -62,13 +66,22 @@ export const startDueLimitStops = ({ set, get }: LimitStopsDeps) => {
       if (workspaceId === null || authResults === null) {
         return;
       }
-      await sweep({ set, get, workspaceId }).catch((error: unknown) =>
-        console.warn('reading the due continues failed, the next check tries again', error),
-      );
-      await noticeLimitStopsElsewhere({ get, workspaceId, noticed: noticedElsewhere }).catch(
-        (error: unknown) =>
-          console.warn('reading the due continues of other workspaces failed', error),
-      );
+      const isDueHere = await sweep({ set, get, workspaceId }).catch((error: unknown) => {
+        console.warn('reading the due continues failed, the next check tries again', error);
+        return true;
+      });
+      const isDueElsewhere = await noticeLimitStopsElsewhere({
+        get,
+        workspaceId,
+        noticed: noticedElsewhere,
+      }).catch((error: unknown) => {
+        console.warn('reading the due continues of other workspaces failed', error);
+        return true;
+      });
+      const isLimitReadDue = isDueHere || isDueElsewhere;
+      if (get().limitStopsWorkspaceId === workspaceId && get().isLimitReadDue !== isLimitReadDue) {
+        set({ isLimitReadDue });
+      }
     } while (isAskedAgain);
   };
   return (): Promise<void> => {

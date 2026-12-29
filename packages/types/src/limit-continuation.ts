@@ -25,6 +25,7 @@ export type LimitContinuationElsewhere = Readonly<{
   id: ProviderRunId;
   sessionId: SessionId;
   agentName: string;
+  resetAtMs: number;
   workspaceId: WorkspaceId;
   workspaceName: string;
 }>;

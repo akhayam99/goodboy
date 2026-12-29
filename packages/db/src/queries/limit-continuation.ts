@@ -46,6 +46,7 @@ type ContinuationRow = {
 type ElsewhereRow = {
   readonly id: string;
   readonly session_id: string;
+  readonly reset_at: number;
   readonly agent_name: string;
   readonly workspace_id: string;
   readonly workspace_name: string;
@@ -132,31 +133,28 @@ export const listLimitContinuations = async ({
   });
 };
 
-type ElsewhereParams = WorkspaceParams & {
-  readonly dueBeforeMs: number;
-};
-
 export const listLimitContinuationsElsewhere = async ({
   db,
   workspaceId,
-  dueBeforeMs,
-}: ElsewhereParams): Promise<ReadonlyArray<LimitContinuationElsewhere>> => {
+}: WorkspaceParams): Promise<ReadonlyArray<LimitContinuationElsewhere>> => {
   const rows = await db.select<ElsewhereRow>(
-    `SELECT l.id, l.session_id, a.name AS agent_name, w.id AS workspace_id, w.name AS workspace_name
+    `SELECT l.id, l.session_id, l.reset_at, a.name AS agent_name,
+       w.id AS workspace_id, w.name AS workspace_name
      FROM limit_continuations l
      JOIN live_agents a ON a.id = l.agent_id
      JOIN sessions s ON s.id = l.session_id
      JOIN workspaces w ON w.id = s.workspace_id
      WHERE s.deleted_at IS NULL AND s.archived_at IS NULL AND w.deleted_at IS NULL
-       AND s.workspace_id <> ? AND l.state = 'scheduled' AND l.reset_at <= ?
+       AND s.workspace_id <> ? AND l.state = 'scheduled'
        AND NOT ${IS_SUPERSEDED}
      ORDER BY l.reset_at, l.id`,
-    [workspaceId, dueBeforeMs],
+    [workspaceId],
   );
   return rows.map((row) => ({
     id: brandId<ProviderRunId>({ value: row.id }),
     sessionId: brandId<SessionId>({ value: row.session_id }),
     agentName: row.agent_name,
+    resetAtMs: row.reset_at,
     workspaceId: brandId<WorkspaceId>({ value: row.workspace_id }),
     workspaceName: row.workspace_name,
   }));

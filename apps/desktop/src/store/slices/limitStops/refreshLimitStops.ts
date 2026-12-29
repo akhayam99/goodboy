@@ -3,6 +3,7 @@ import type { ProviderRunId, StoredLimitContinuation, WorkspaceId } from '@goodb
 import { tauriDatabase } from '../../../shared/lib/db';
 import { limitStopOf } from './limitStopOf';
 import { limitStopReads } from './limitStopReads';
+import { ownStarts } from './ownStarts';
 import type { LimitStop } from './state';
 import type { LimitStopsDeps } from './types';
 
@@ -42,11 +43,16 @@ export type LimitStopRow = {
   readonly stop: LimitStop;
 };
 
+export type RefreshedLimitStops = Readonly<{
+  entries: ReadonlyArray<LimitStopRow>;
+  isStartingElsewhere: boolean;
+}>;
+
 export const refreshLimitStops = async ({
   set,
   get,
   workspaceId,
-}: Params): Promise<ReadonlyArray<LimitStopRow> | null> => {
+}: Params): Promise<RefreshedLimitStops | null> => {
   const claimed = limitStopReads.claim();
   const rows = await listLimitContinuations({ db: tauriDatabase, workspaceId });
   if (!claimed.isCurrent() || get().limitStopsWorkspaceId !== workspaceId) {
@@ -71,5 +77,10 @@ export const refreshLimitStops = async ({
   for (const id of dropped) {
     await deleteLimitContinuation({ db: tauriDatabase, id });
   }
-  return read;
+  return {
+    entries: read,
+    isStartingElsewhere: rows.some(
+      (row) => row.state === 'starting' && !ownStarts.has({ runId: row.id }),
+    ),
+  };
 };

@@ -23,9 +23,11 @@ export type LimitStop = Readonly<{
 export type LimitStopsState = {
   readonly limitStops: Readonly<Record<ProviderRunId, LimitStop>>;
   readonly limitStopsWorkspaceId: WorkspaceId | null;
+  readonly isLimitReadDue: boolean;
 };
 
 export const limitStopsInitialState: LimitStopsState = {
   limitStops: {},
   limitStopsWorkspaceId: null,
+  isLimitReadDue: false,
 };

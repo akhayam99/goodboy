@@ -1,5 +1,5 @@
 import { listLimitContinuationsElsewhere } from '@goodboy/db';
-import type { ProviderRunId, WorkspaceId } from '@goodboy/types';
+import type { LimitContinuationElsewhere, ProviderRunId, WorkspaceId } from '@goodboy/types';
 import { isMainWindow } from '../../../features/workspace/window';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { ELSEWHERE_NOTICE_AFTER_MS } from './constants';
@@ -15,19 +15,18 @@ export const noticeLimitStopsElsewhere = async ({
   get,
   workspaceId,
   noticed,
-}: Params): Promise<void> => {
+}: Params): Promise<boolean> => {
   if (!isMainWindow()) {
-    return;
+    return false;
   }
   const waiting = await listLimitContinuationsElsewhere({
     db: tauriDatabase,
     workspaceId,
-    dueBeforeMs: Date.now() - ELSEWHERE_NOTICE_AFTER_MS,
   });
-  for (const entry of waiting) {
-    if (noticed.has(entry.id)) {
-      continue;
-    }
+  const isDue = ({ resetAtMs }: LimitContinuationElsewhere): boolean =>
+    resetAtMs <= Date.now() - ELSEWHERE_NOTICE_AFTER_MS;
+  const unnoticed = waiting.filter((entry) => !noticed.has(entry.id));
+  for (const entry of unnoticed.filter(isDue)) {
     noticed.add(entry.id);
     await get().emitNotification({
       kind: 'error',
@@ -39,4 +38,5 @@ export const noticeLimitStopsElsewhere = async ({
       coalesceKey: `limit-continue:${entry.id}`,
     });
   }
+  return unnoticed.some((entry) => !noticed.has(entry.id));
 };
