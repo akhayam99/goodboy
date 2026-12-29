@@ -25,7 +25,7 @@ Version 1.1. The licence text sits beside the fonts in
 ## Emoji names
 
 The names Slack gives its standard emoji, with the character of each, ship in
-`apps/desktop/src/features/integrations/slack/slackEmoji.generated.json`. The
+`apps/desktop/src/shared/slackEmoji/slackEmoji.generated.json`. The
 file is written by `node scripts/generate-slack-emoji.mjs <emoji.json>` from
 the `emoji.json` of `emoji-datasource` 16.0.0
 (https://github.com/iamcal/emoji-data). Only names and characters are taken, no
