@@ -59,18 +59,6 @@ jobs:
         with:
           toolchain: 1.98.1
 
-      - name: restore cargo cache
-        id: cargo
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            apps/desktop/src-tauri/target
-          key: windows-test-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock', 'rust-toolchain.toml') }}
-          restore-keys: |
-            windows-test-
-
       - name: stub frontend dist
         run: |
           mkdir -p apps/desktop/dist
@@ -97,23 +85,6 @@ jobs:
         timeout-minutes: 20
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib --no-fail-fast
-
-      - name: leave our own crate out of the cache
-        if: ${{ !cancelled() }}
-        working-directory: apps/desktop/src-tauri
-        run: |
-          cargo clean --locked -p goodboy-desktop
-          du -sh target ~/.cargo/registry
-
-      - name: save cargo cache
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && github.ref == 'refs/heads/ak/windows' && steps.cargo.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            apps/desktop/src-tauri/target
-          key: ${{ steps.cargo.outputs.cache-primary-key }}
 
   page:
     name: windows page tests

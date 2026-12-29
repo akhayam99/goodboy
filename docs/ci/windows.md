@@ -44,10 +44,9 @@ same features as the Linux job of `rust.yml` and a stub frontend page:
   whole machine, which asks for admin rights: the environment and the registry of
   one person are ignored. Its pictures are an artifact too.
 
-All caches of the repository share one space of 10 GB, and a full space throws
-out the caches of the Linux and macOS jobs. So the Windows one stays small: only
-the test job has it, without debug info and without our own crate, and only a
-push to `ak/windows` saves it. Another branch starts cold. The
+No job keeps a cache. All caches of the repository share one space of 10 GB, and
+a full space throws out the caches of the Linux and macOS jobs, which are
+required. A cold test build takes under five minutes here. The
 `toolchain pin` step of `rust.yml` reads this workflow too, so a toolchain bump
 moves it with the others.
 
