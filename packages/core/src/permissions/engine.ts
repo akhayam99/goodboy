@@ -32,7 +32,7 @@ type MatchParams = RuleParams & {
   readonly isWindows: boolean;
 };
 
-const isMatch = ({ rule, toolName, input, isWindows }: MatchParams): boolean => {
+const isRuleFor = ({ rule, toolName, input, isWindows }: MatchParams): boolean => {
   const { pattern, decision } = rule;
   return (
     compiledToolMatcher({ pattern }).matches({ toolName, input, isWindows }) ||
@@ -81,7 +81,7 @@ export class PermissionEngine {
     const matched =
       unplaced.length > 0
         ? unplaced
-        : applicable.filter((rule) => isMatch({ rule, toolName, input, isWindows }));
+        : applicable.filter((rule) => isRuleFor({ rule, toolName, input, isWindows }));
     const winner = [...matched].sort(compareRules)[0];
     if (winner === undefined) {
       return {
