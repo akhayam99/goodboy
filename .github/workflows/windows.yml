@@ -15,22 +15,14 @@ concurrency:
 
 defaults:
   run:
-    shell: bash
+    shell: pwsh
 
 jobs:
   drive:
     name: windows drive
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: goodboy-windows-installer
@@ -38,14 +30,33 @@ jobs:
           github-token: ${{ github.token }}
           path: installer
 
-      - name: install it, start it, remove it
-        run: node scripts/windows-app.mjs --installer installer --pictures windows-pictures
-
-      - name: upload the pictures
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: goodboy-windows-pictures
-          if-no-files-found: ignore
-          retention-days: 3
-          path: windows-pictures/*.png
+      - name: which way opens the port
+        run: |
+          Start-Process -Wait -FilePath (Get-ChildItem installer/*-setup.exe).FullName -ArgumentList '/S'
+          $app = "$env:LOCALAPPDATA\Goodboy\goodboy-desktop.exe"
+          function Show-Way($way) {
+            Start-Sleep 12
+            Write-Host "== $way"
+            Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" |
+              Where-Object { $_.CommandLine -notmatch '--type=' } |
+              ForEach-Object { Write-Host $_.ProcessId $_.CommandLine }
+            try { (Invoke-WebRequest http://127.0.0.1:9333/json/list -TimeoutSec 5).Content | Write-Host } catch { Write-Host "no port: $_" }
+            Get-Process goodboy-desktop, msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep 3
+          }
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'
+          Start-Process $app
+          Show-Way 'environment only'
+          $env:WEBVIEW2_USER_DATA_FOLDER = "$env:RUNNER_TEMP\page"
+          Start-Process $app
+          Show-Way 'environment with its own data folder'
+          Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS
+          Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER
+          foreach ($root in 'HKCU:', 'HKLM:') {
+            $key = "$root\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+            New-Item -Force $key | Out-Null
+            Set-ItemProperty $key 'goodboy-desktop.exe' '--remote-debugging-port=9333'
+            Start-Process $app
+            Show-Way "registry $root"
+            Remove-Item $key
+          }
