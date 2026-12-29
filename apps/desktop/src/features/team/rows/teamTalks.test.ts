@@ -64,6 +64,19 @@ describe('a direct message', () => {
     expect(row).toMatchObject({ place: 'channel' });
   });
 
+  it('names the person who waits, not the robot that wrote after them', () => {
+    const [row] = rowsAt({
+      now: 100,
+      channels: [talkOf({ messages: [said({ at: 40, by: null }), said({ at: 30, by: ADA })] })],
+    });
+
+    expect(row).toMatchObject({
+      place: 'forYou',
+      reasonTs: tsAt({ at: 30 }),
+      person: { userId: ADA, isRobot: false },
+    });
+  });
+
   it('gives a thread inside it a row of its own', () => {
     const head = said({ at: 10, by: ADA, replyCount: 1, latestReply: 50 });
     const answer = said({ at: 50, by: ADA, thread: 10 });

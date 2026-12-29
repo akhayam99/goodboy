@@ -105,7 +105,7 @@ A second press for the same thread says **This thread already has a task**. When
 
 Press **Connect Slack** on the page, or open **Accounts**. Choose what your key may read: private channels, direct messages and your groups are on until you switch them off. Slack then makes a private app for you, and you paste its key here.
 
-Then pick your channels. The ones named like a project are ticked for you.
+Then pick your channels. The ones named like a project are ticked for you. If you joined none, press **Continue without channels**.
 
 A key from an older version keeps working, and reads public channels only. To add the rest, connect again: the old key stays until Slack accepts the new one, and your channels stay ticked.
 

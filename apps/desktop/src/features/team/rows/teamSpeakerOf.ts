@@ -12,7 +12,8 @@ type Params = {
 export const teamSpeakerOf = ({ channel, thread, message }: Params): TeamRowPerson => {
   const isWholeTalk = thread.threadTs === TEAM_TALK;
   const other = isWholeTalk
-    ? newestMessageOf({ thread, isWanted: ({ message: said }) => said.author !== 'me' })
+    ? (newestMessageOf({ thread, isWanted: ({ message: said }) => said.author === 'person' }) ??
+      newestMessageOf({ thread, isWanted: ({ message: said }) => said.author === 'robot' }))
     : null;
   const [withUserId] = channel.withUserIds;
   if (isWholeTalk && other === null && withUserId !== undefined) {

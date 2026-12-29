@@ -2,6 +2,7 @@ import { listTeamAlerts, type Notification } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
 import { isTeamCallFresh } from '../../../features/team/alerts/isTeamCallFresh';
 import { teamAlertOf, type TeamAlert } from '../../../features/team/alerts/teamAlertOf';
+import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { GetFn } from '../../slice-types';
 import { isTeamToldWhenNamed } from './isTeamToldWhenNamed';
@@ -15,6 +16,11 @@ type Params = {
   readonly feed: TeamFeed;
   readonly channelIds: ReadonlyArray<string>;
   readonly now: number;
+};
+
+type Call = {
+  readonly row: TeamRow;
+  readonly alert: TeamAlert;
 };
 
 type ToldParams = {
@@ -31,6 +37,9 @@ const toldLinesOf = ({ told, alert: { action } }: ToldParams): ReadonlyArray<Not
       line.action.reasonTs >= action.reasonTs,
   );
 
+const isOwed = ({ alert: { coalesceKey, action } }: Pick<ToldParams, 'alert'>): boolean =>
+  (teamWrites.owed.get(coalesceKey) ?? '') >= action.reasonTs;
+
 export const tellTeamCalls = async ({
   get,
   workspaceId,
@@ -43,29 +52,42 @@ export const tellTeamCalls = async ({
   }
   const { person, marks, channelReads } = feed;
   const byId = new Map(feed.channels.map((channel) => [channel.channelId, channel]));
-  const rows = feed.rows
-    .filter(
-      ({ channelId, isNew, place }) =>
-        isNew && place === 'forYou' && channelIds.includes(channelId),
-    )
-    .sort((left, right) => Number(left.reasonTs ?? 0) - Number(right.reasonTs ?? 0));
-  if (rows.length === 0) {
+  const calls = feed.rows
+    .filter(({ isNew, place }) => isNew && place === 'forYou')
+    .sort((left, right) => Number(left.reasonTs ?? 0) - Number(right.reasonTs ?? 0))
+    .flatMap((row): ReadonlyArray<Call> => {
+      const channel = byId.get(row.channelId);
+      const alert = channel === undefined ? null : teamAlertOf({ row, person, channel });
+      if (channel === undefined || alert === null) {
+        return [];
+      }
+      if (isOwed({ alert })) {
+        return [{ row, alert }];
+      }
+      if (!channelIds.includes(row.channelId)) {
+        return [];
+      }
+      if (isTeamCallFresh({ row, channel, marks, channelReads, now })) {
+        teamWrites.owed.set(alert.coalesceKey, alert.action.reasonTs);
+      }
+      return [{ row, alert }];
+    });
+  if (calls.length === 0) {
     return;
   }
   const told = await listTeamAlerts({ db: tauriDatabase });
-  for (const row of rows) {
-    const channel = byId.get(row.channelId);
-    const alert = channel === undefined ? null : teamAlertOf({ row, person, channel });
-    if (channel === undefined || alert === null) {
-      continue;
-    }
+  for (const { row, alert } of calls) {
     const { coalesceKey, action } = alert;
     const lines = toldLinesOf({ told, alert });
     const isTold =
       (teamWrites.told.get(coalesceKey) ?? '') >= action.reasonTs ||
       lines.some((line) => line.coalesceKey === coalesceKey);
     const isTwin = lines.some((line) => !line.read);
-    if (isTold || !(isTwin || isTeamCallFresh({ row, channel, marks, channelReads, now }))) {
+    if (isTold) {
+      teamWrites.owed.delete(coalesceKey);
+      continue;
+    }
+    if (!isTwin && !isOwed({ alert })) {
       continue;
     }
     const { did, body } = alert;
@@ -79,7 +101,10 @@ export const tellTeamCalls = async ({
       body,
       coalesceKey,
       action,
+      onStored: () => {
+        teamWrites.told.set(coalesceKey, action.reasonTs);
+        teamWrites.owed.delete(coalesceKey);
+      },
     });
-    teamWrites.told.set(coalesceKey, action.reasonTs);
   }
 };

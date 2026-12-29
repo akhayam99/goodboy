@@ -141,6 +141,22 @@ describe('Team before there is something to read', () => {
     expect(screen.queryByRole('region', { name: 'For you' })).toBeNull();
   });
 
+  it('shows my direct messages when I chose to follow no channel', async () => {
+    const talk = readChannel({
+      channelId: 'D1',
+      name: '',
+      kind: 'direct',
+      withUserIds: [ADA],
+      messages: [said({ at: 100, by: ADA, text: 'any news?' })],
+    });
+    draw({ channels: [talk], config: { followedChannels: [], isToldWhenNamed: true } });
+
+    (await forYou()).getByText('any news?');
+    expect(
+      screen.queryByRole('heading', { name: 'Pick the channels you want to read' }),
+    ).toBeNull();
+  });
+
   it('counts the channels it has read and never says that nobody waits', async () => {
     const channels = Array.from({ length: 50 }, (_, index) =>
       readChannel({
