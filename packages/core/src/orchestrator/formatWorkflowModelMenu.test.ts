@@ -134,7 +134,7 @@ describe('formatWorkflowModelMenu', () => {
     expect(lines.at(-1)).toBe(`${40 - (lines.length - 1)} more models are on and not listed here.`);
   });
 
-  it('takes the rows out of the longest list, so 200 added models never push out the others', () => {
+  it('takes the rows out of the longest added list, so 200 models never push out the others', () => {
     const provider = {
       id: brandId<CustomProviderId>({ value: 'prov-harborline' }),
       name: 'Harborline gateway',
@@ -173,9 +173,8 @@ describe('formatWorkflowModelMenu', () => {
     expect(usual.filter(isBig)).toHaveLength(200);
     expect(usual.some((entry) => entry.model === 'prov-northwind/northwind-small')).toBe(true);
     expect(missing({ options: usual, menu: usualMenu })).toEqual([]);
-    expect(
-      new Set(missing({ options: allOn, menu: allOnMenu }).map((entry) => entry.provider)),
-    ).toEqual(new Set(['cursor', 'openrouter']));
+    expect(missing({ options: allOn, menu: allOnMenu })).toEqual([]);
+    expect(allOnMenu).toContain('custom/prov-harborline/');
     for (const menu of [usualMenu, allOnMenu]) {
       expect(menu.length).toBeLessThanOrEqual(WORKFLOW_MODEL_MENU_BUDGET);
       expect(menu).toMatch(/\n\d+ more models are on and not listed here\.$/);

@@ -104,10 +104,21 @@ type OptionParams = {
   readonly option: OrchestratorModelOption;
 };
 
-const serviceOf = ({ option }: OptionParams): string => {
+const addedServiceOf = ({ option }: OptionParams): string | null => {
   const model = catalogModelForId({ provider: option.provider, modelId: option.model });
-  const service = model === null ? null : customServiceOf({ model });
-  return service?.id ?? option.provider;
+  return model === null ? null : (customServiceOf({ model })?.id ?? null);
+};
+
+type TurnParams = {
+  readonly place: number;
+  readonly isAdded: boolean;
+};
+
+const turnOf = ({ place, isAdded }: TurnParams): number => {
+  if (place === 0) {
+    return 0;
+  }
+  return isAdded ? 2 : 1;
 };
 
 type CountParams = {
@@ -125,14 +136,21 @@ type CutParams = {
 const cutMenu = ({ options, limit }: CutParams): string => {
   const listedByService = new Map<string, number>();
   const rows = options.map((option, index) => {
-    const service = serviceOf({ option });
+    const added = addedServiceOf({ option });
+    const service = added ?? option.provider;
     const place = listedByService.get(service) ?? 0;
     listedByService.set(service, place + 1);
-    return { index, place, text: menuRow({ option, detail: 'identity' }) };
+    return {
+      index,
+      place,
+      turn: turnOf({ place, isAdded: added !== null }),
+      text: menuRow({ option, detail: 'identity' }),
+    };
   });
   let left = limit - leftOutLine({ count: options.length }).length;
   const kept = [...rows]
     .sort((one, other) => one.place - other.place)
+    .sort((one, other) => one.turn - other.turn)
     .filter(({ text }) => {
       const isFitting = text.length + 1 <= left;
       left -= isFitting ? text.length + 1 : 0;
