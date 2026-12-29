@@ -9,5 +9,20 @@ type Params = {
   readonly records: ReadonlyArray<TelemetryRecord>;
 };
 
+const turnsOf = ({ records }: Params): ReadonlyArray<TelemetryRecord> => {
+  const turns = new Map<string, TelemetryRecord>();
+  for (const record of records) {
+    if (record.kind !== 'turn') {
+      continue;
+    }
+    const known = turns.get(record.runId);
+    turns.set(record.runId, {
+      ...record,
+      estimatedCostUsd: (known?.estimatedCostUsd ?? 0) + record.estimatedCostUsd,
+    });
+  }
+  return [...turns.values()];
+};
+
 export const turnCoverageOf = ({ records }: Params): CoverageTurnCounts =>
-  coverageTurnCounts(buildModelBreakdown(records.filter((record) => record.kind === 'turn')));
+  coverageTurnCounts(buildModelBreakdown(turnsOf({ records })));
