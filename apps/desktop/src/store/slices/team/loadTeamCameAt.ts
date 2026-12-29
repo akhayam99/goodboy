@@ -4,5 +4,7 @@ import type { SliceDeps } from '../../slice-types';
 
 export const loadTeamCameAt =
   ({ set }: Pick<SliceDeps, 'set'>) =>
-  async (): Promise<void> =>
-    set({ teamCameAt: await teamCameAt({ db: tauriDatabase }) });
+  async (): Promise<void> => {
+    const cameAt = await teamCameAt({ db: tauriDatabase });
+    set({ teamCameAt: cameAt });
+  };
