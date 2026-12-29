@@ -1,4 +1,5 @@
 import type { PermissionRulePattern } from '@goodboy/types';
+import { askedFieldOf } from './askedFieldOf';
 import { askedCommandOf } from './askedCommandOf';
 import { commandToolOf, type CommandTool } from './commandToolOf';
 import { editFieldOf } from './editFieldOf';
@@ -31,22 +32,6 @@ const RUNNER_COMMANDS: ReadonlySet<string> = new Set([
 
 const QUERY_PREFIX_TOKENS = 4;
 
-type StringFieldParams = {
-  readonly input: unknown;
-  readonly key: string;
-};
-
-const stringField = ({ input, key }: StringFieldParams): string | null => {
-  if (input === null || typeof input !== 'object') {
-    return null;
-  }
-  if (!(key in input)) {
-    return null;
-  }
-  const value: unknown = Reflect.get(input, key);
-  return typeof value === 'string' ? value : null;
-};
-
 export type ActionTarget = {
   readonly toolName: string;
   readonly input: unknown;
@@ -57,7 +42,8 @@ type InputOnly = {
   readonly input: unknown;
 };
 
-const filePathOf = ({ input }: InputOnly): string => stringField({ input, key: 'file_path' }) ?? '';
+const filePathOf = ({ input }: InputOnly): string =>
+  askedFieldOf({ input, key: 'file_path' }) ?? '';
 
 type WordParams = {
   readonly word: string;
@@ -156,7 +142,7 @@ export const actionNounOf = ({ toolName, isWindows = false }: ToolParams): strin
 };
 
 const pathFieldOf = ({ toolName, input }: ActionTarget): string =>
-  toolName === 'Read' ? filePathOf({ input }) : (stringField({ input, key: 'path' }) ?? '');
+  toolName === 'Read' ? filePathOf({ input }) : (askedFieldOf({ input, key: 'path' }) ?? '');
 
 type PathParams = {
   readonly path: string;
@@ -210,7 +196,7 @@ const readScopeOf = ({ toolName, input, isWindows = false }: ActionTarget): stri
 
 const hasEditPath = ({ toolName, input }: ActionTarget): boolean => {
   const field = editFieldOf({ toolName });
-  return field !== null && (stringField({ input, key: field }) ?? '') !== '';
+  return field !== null && (askedFieldOf({ input, key: field }) ?? '') !== '';
 };
 
 const NAMEABLE_TOOL = /^[\w-]+$/;

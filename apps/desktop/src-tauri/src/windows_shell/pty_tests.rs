@@ -111,7 +111,7 @@ fn a_script_of_npm_starts_in_the_inbox_powershell_when_nobody_set_a_policy() {
         is_marked: true,
         needs_policy: true,
     }));
-    let folder = std::env::temp_dir().join(format!("goodboy policy {}", crate::util::uuid_v4()));
+    let folder = std::env::temp_dir().join(format!("harborline policy {}", crate::util::uuid_v4()));
     std::fs::create_dir_all(&folder).expect("a folder");
     std::fs::write(folder.join("harborline.ps1"), "'goodboy-' + (6 * 7)").expect("a script");
     command.cwd(&folder);

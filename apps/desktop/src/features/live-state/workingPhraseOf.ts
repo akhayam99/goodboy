@@ -27,7 +27,7 @@ type TextParams = {
   readonly text: string;
 };
 
-const fileNameOf = ({ text }: TextParams): string => {
+const shownNameOf = ({ text }: TextParams): string => {
   const name = baseNameOf({ path: text });
   return name === '' ? text : name;
 };
@@ -59,10 +59,10 @@ export const workingPhraseOf = ({
     return words === null ? `Running a command${where}` : `Running ${words}${where}`;
   }
   if (READ_TOOLS.has(name) && tool.path !== null) {
-    return `Reading ${fileNameOf({ text: tool.path })}`;
+    return `Reading ${shownNameOf({ text: tool.path })}`;
   }
   if (EDIT_TOOLS.has(name) && tool.path !== null) {
-    return `Editing ${fileNameOf({ text: tool.path })}`;
+    return `Editing ${shownNameOf({ text: tool.path })}`;
   }
   if (SEARCH_TOOLS.has(name)) {
     return 'Searching the code';

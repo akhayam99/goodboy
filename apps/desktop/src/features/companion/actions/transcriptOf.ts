@@ -23,7 +23,7 @@ type TextParams = {
   readonly text: string;
 };
 
-const fileNameOf = ({ text }: TextParams): string =>
+const sentNameOf = ({ text }: TextParams): string =>
   isWindowsPath({ path: text })
     ? baseNameOf({ path: text })
     : text.slice(text.lastIndexOf('/') + 1);
@@ -59,7 +59,7 @@ const toolSummaryOf = ({ toolName, input }: ToolParams): string => {
   }
   if (path !== null) {
     const verb = toolName === 'Read' ? 'Read' : 'Edited';
-    return `${verb} ${fileNameOf({ text: path })}`;
+    return `${verb} ${sentNameOf({ text: path })}`;
   }
   return toolName;
 };

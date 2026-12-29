@@ -1,5 +1,6 @@
 import type { PermissionRulePattern } from '@goodboy/types';
 import { askedCommandOf } from './askedCommandOf';
+import { askedFieldOf } from './askedFieldOf';
 import { askedPathOf } from './askedPathOf';
 import { commandToolOf } from './commandToolOf';
 import { editFieldOf } from './editFieldOf';
@@ -96,16 +97,6 @@ const globTest = ({ tokens, text }: GlobTestParams): boolean => {
   return reach[text.length] === 1;
 };
 
-type FieldParams = {
-  readonly input: object;
-  readonly key: string;
-};
-
-const stringField = ({ input, key }: FieldParams): string | null => {
-  const value: unknown = Reflect.get(input, key);
-  return typeof value === 'string' ? value : null;
-};
-
 type SystemMatchParams = MatchParams & {
   readonly isWindows: boolean;
 };
@@ -120,7 +111,7 @@ const stringifyInput = ({ toolName, input, isWindows }: SystemMatchParams): stri
   const text =
     editFieldOf({ toolName }) === null
       ? askedCommandOf({ toolName, input, isWindows })
-      : stringField({ input, key: 'file_path' });
+      : askedFieldOf({ input, key: 'file_path' });
   return text ?? JSON.stringify(input);
 };
 
