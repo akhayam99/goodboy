@@ -57,7 +57,7 @@ impl Job {
 
     pub(crate) fn let_go(&self) {
         if let Err(error) = self.limit(NO_LIMIT) {
-            log::warn!("[proc] what a run left open will close with it: {error}");
+            log::warn!("[proc] job_not_let_go reason={error}");
         }
     }
 
@@ -79,10 +79,7 @@ impl Job {
 
     pub(crate) fn end_all(&self) {
         if unsafe { TerminateJobObject(self.0.as_raw_handle(), ENDED_BY_US) } == 0 {
-            log::warn!(
-                "[proc] a run could not be ended: {}",
-                io::Error::last_os_error()
-            );
+            log::warn!("[proc] job_not_ended reason={}", io::Error::last_os_error());
         }
     }
 
@@ -122,7 +119,7 @@ impl Job {
                 Ok(()) => return pids_in(&words),
                 Err(error) if error.raw_os_error() == Some(ERROR_MORE_DATA as i32) => room *= 2,
                 Err(error) => {
-                    log::warn!("[proc] the processes of a run can't be listed: {error}");
+                    log::warn!("[proc] job_not_listed reason={error}");
                     return Vec::new();
                 }
             }

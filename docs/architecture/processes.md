@@ -73,7 +73,7 @@ always did. On Windows it is a Job Object:
 
 - The program is started suspended, joins its job, then runs, so a child born
   in the first instant is inside too. If the join fails the program is ended
-  and the run says "the program couldn't start".
+  and the start fails with the reason of the system, like a missing program.
 - One job per run, never one for the app. When the app dies hard Windows
   closes the last handle and ends every tree, so the startup sweep has nothing
   to do there. What `proc::detach::launch` opened (an editor, a terminal, a

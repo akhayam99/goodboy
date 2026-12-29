@@ -31,7 +31,7 @@ fn read_all<T: Copy>(rows: Rows<T>) -> Vec<T> {
     let snapshot = match snapshot(rows.flags) {
         Ok(snapshot) => snapshot,
         Err(error) => {
-            log::warn!("[proc] the system list can't be read: {error}");
+            log::warn!("[proc] system_list_not_read reason={error}");
             return Vec::new();
         }
     };

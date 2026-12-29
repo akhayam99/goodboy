@@ -32,7 +32,7 @@ fn first_child_named_by(output: impl std::io::Read) -> u32 {
 }
 
 #[test]
-fn a_program_that_joins_no_job_never_runs_and_the_run_says_so() {
+fn a_program_that_joins_no_job_never_runs_and_the_start_fails() {
     let ready = ReadyFile::new();
     let kept = Mutex::new(None);
 
@@ -46,7 +46,7 @@ fn a_program_that_joins_no_job_never_runs_and_the_run_says_so() {
     let program = kept.lock().expect("the program").take().expect("started");
     assert!(program.has_ended_within(at_most(ENDED_AT_ONCE)));
     assert!(!ready.path().exists());
-    assert!(refused.to_string().contains("the program couldn't start"));
+    assert_eq!(refused.kind(), std::io::ErrorKind::PermissionDenied);
 }
 
 #[test]

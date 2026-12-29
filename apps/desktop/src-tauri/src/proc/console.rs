@@ -212,7 +212,7 @@ struct Closing {
 impl Closing {
     fn run(self) {
         if let Err(error) = self.process.wait_for_end() {
-            log::warn!("[pty] the end of a program can't be waited for: {error}");
+            log::warn!("[pty] end_not_watched reason={error}");
             return;
         }
         if let Some(ended) = Ended::seen(&self.process) {
@@ -224,12 +224,12 @@ impl Closing {
         if self.is_drained.is_up_within(CLOSE_BUDGET) {
             return;
         }
-        log::warn!("[pty] a console stays open after its program ended, ending what holds it");
+        log::warn!("[pty] console_open_after_its_program step=end_the_tree");
         self.tree.end(None);
         if self.is_drained.is_up_within(CLOSE_BUDGET) {
             return;
         }
-        log::warn!("[pty] a console never closed, its output ends here");
+        log::warn!("[pty] console_open_after_its_program step=end_the_output");
         let _ = self.heard.send(Heard::Over);
     }
 }

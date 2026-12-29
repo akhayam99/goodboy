@@ -24,8 +24,9 @@ pub(crate) struct Tree {
     job: Arc<Job>,
 }
 
-fn not_started(cause: &io::Error) -> io::Error {
-    io::Error::new(cause.kind(), format!("the program couldn't start: {cause}"))
+fn not_started(cause: io::Error) -> io::Error {
+    log::warn!("[proc] program_ended_outside_its_job reason={cause}");
+    cause
 }
 
 fn held_in_a_job(leader: &ProcessHandle) -> io::Result<Job> {
@@ -54,7 +55,7 @@ pub(super) fn start_in(
         Err(error) => {
             crate::logging::note_kill_failure("a program outside its job", child.kill());
             let _ = child.wait();
-            return Err(not_started(&error));
+            return Err(not_started(error));
         }
     };
     let tree = Tree {
@@ -78,10 +79,10 @@ pub(crate) fn adopt(
         road,
     }: AdoptParams<'_>,
 ) -> io::Result<Tree> {
-    let job = Job::that_ends_with_us().map_err(|error| not_started(&error))?;
+    let job = Job::that_ends_with_us().map_err(not_started)?;
     if let Err(error) = job.take(process) {
         if !process.has_ended() {
-            return Err(not_started(&error));
+            return Err(not_started(error));
         }
     }
     let tree = Tree {
@@ -145,7 +146,7 @@ impl Tree {
                 }
                 if let Err(error) = self.job.take(&newcomer.process) {
                     log::warn!(
-                        "[proc] process {} of run {} stays outside its job: {error}",
+                        "[proc] child_outside_its_job pid={} leader={} reason={error}",
                         newcomer.pid,
                         self.leader
                     );
@@ -187,10 +188,7 @@ impl Tree {
         let is_over = self.job.is_empty_within(left())
             && members.iter().all(|member| member.has_ended_within(left()));
         if !is_over {
-            log::warn!(
-                "[proc] run {} still has processes after it was ended",
-                self.leader
-            );
+            log::warn!("[proc] run_not_empty_after_its_end leader={}", self.leader);
         }
     }
 
