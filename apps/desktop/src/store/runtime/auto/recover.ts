@@ -213,6 +213,7 @@ const closeChild = async ({ ctx, tree, attempt, outcome }: ChildEndParams): Prom
       attempt,
       generation: tree.generation,
       reason: 'interrupted',
+      costUsd: outcome?.costUsd ?? null,
     });
     return;
   }

@@ -261,6 +261,13 @@ export type { OpenCodeRouting, ProviderKind } from './provider-catalog';
 export type { ProviderCredential } from './provider-credential';
 export type * from './custom-provider';
 export type * from './acp-agent';
+export {
+  LIMIT_CONTINUATION_STATES,
+  type LimitContinuation,
+  type LimitContinuationElsewhere,
+  type LimitContinuationState,
+  type StoredLimitContinuation,
+} from './limit-continuation';
 export type * from './voice-history';
 export type * from './voice-thread';
 export type * from './provider-commands';

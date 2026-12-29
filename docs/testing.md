@@ -217,6 +217,17 @@ Layer two runs the product path with the real provider CLI: control words, the f
 - To refresh the files after a vendor release, run `GOODBOY_RECORD_ARGV=1 cargo test --locked --lib argv_fixture` by hand, check each diff against the vendor's `--help`, and commit them with the new version in the fake script. The recorder refuses to run when `CI` is set.
 - Adding a provider or a stream shape ([add-a-provider](recipes/add-a-provider.md)): add a script and a `streams/` file, then a test that asserts the argv and the lines. Prove it can fail: break the code it covers, see the test go red, restore it.
 
+## App smoke: the real page on the real backend
+
+Every other suite stops at the Tauri boundary. The desktop tests and the mock scenes answer `invoke` with a fake, the Rust tests call the code behind a command with no page, and the `launch` job of `macos-pr.yml` starts the binary on a stub page. The app smoke is the one test where the shipped page and the shipped commands run together.
+
+- `apps/desktop/smoke/tauri.conf.json` is merged over `tauri.conf.json` by the Tauri CLI. It embeds a page built with `apps/desktop/smoke/vite.config.ts`, which is the app's own Vite config plus one script tag for `smoke/driver.ts`. Nothing under `src/` or `src-tauri/` knows the driver exists, and neither `vite.config.ts` nor `release.yml` reads the `smoke/` folder, so a shipped build holds no driver, port or test command.
+- `scripts/app-smoke.mjs` starts that binary in a new home folder that holds one Git repository, with a copy of the fake `claude` first on the path. The driver clicks through the first launch as a user does: one agent is ready and picked by itself, use the folder it found, write the first task, start. Then it waits for the recorded reply on screen and saves its result in the `smoke.result` setting.
+- The script passes when the driver reports `ok` and the database file says the same: migrations ran, `projects` holds the one project and `turn_events` holds the reply. On a failure it prints the step that timed out, the text on the page, the boot breadcrumbs and the end of the app's output.
+- Steps wait on a condition and never on a fixed time. The goal and the reply live in `smoke/expected.json`. A renamed button or field on that path fails the smoke: change the name in the driver in the same commit.
+- It runs in CI on Linux in `app-smoke.yml`, under `xvfb`. To run it on a Linux machine: `pnpm --filter @goodboy/desktop exec tauri build --debug --no-bundle --no-sign --config smoke/tauri.conf.json`, then `xvfb-run node scripts/app-smoke.mjs --app apps/desktop/src-tauri/target/debug/goodboy-desktop`. The script turns the session bus off, so the app cannot write its bridge key to your keyring, and passes on only the variables a window needs (`KEPT_ENV`), so no token of yours reaches the app. It refuses to start on a Mac or on Windows: their credential stores do not follow `HOME`.
+- It proves one path. It does not check the other providers, a signed or release build, or what the window looks like. The window gate below stays by hand.
+
 ## Rust repository fixtures
 
 - A repository fixture reserves a unique directory before Git initialization, because timestamp-only names collide in parallel tests. The helper in `apps/desktop/src-tauri/src/worktree/file_sides/tests.rs` combines a per-process counter with a timestamp and uses `create_dir` to reject reuse.

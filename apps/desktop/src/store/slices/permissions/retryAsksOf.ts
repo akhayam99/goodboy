@@ -1,7 +1,7 @@
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
-import { askBatchOf, type AnsweredAsk } from '../../../permissions/askBatchOf';
-import { answersLeftOf } from '../../../../store/slices/permissions/answersLeftOf';
-import type { ResolvedAsks } from '../../../../store/slices/turn/types';
+import { askBatchOf, type AnsweredAsk } from '../../../features/permissions/askBatchOf';
+import { answersLeftOf } from './answersLeftOf';
+import type { ResolvedAsks } from '../turn/types';
 
 type Params = {
   readonly events: ReadonlyArray<TurnEvent>;

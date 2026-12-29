@@ -1,8 +1,7 @@
 import { Notice } from '@goodboy/ui';
-import type { CoverageTurnCounts } from './lib';
 
 type Props = {
-  readonly counts: CoverageTurnCounts;
+  readonly counts: { readonly total: number; readonly unpriced: number };
 };
 
 export const CoverageNotice = ({ counts }: Props) => {

@@ -4,6 +4,7 @@ import type { ProviderName } from '@goodboy/types';
 import { ProviderPanel } from '../../../../../../../features/budget/components/spend/ProviderPanel';
 import { useWorkspaceSpend } from '../../../../../../../features/budget/hooks/useWorkspaceSpend';
 import { spendFigures } from '../../../../../../../features/budget/spendFigures';
+import { AgentsPanel } from '../../../../../../../features/impact/components/ImpactStudio/AgentsPanel';
 import { ImpactTabs } from '../../../../../../../features/impact/components/ImpactStudio/ImpactTabs';
 import { OverviewPanel } from '../../../../../../../features/impact/components/ImpactStudio/OverviewPanel';
 import { impactMeta } from '../../../../../../../features/impact/impactMeta';
@@ -12,6 +13,7 @@ import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../../../shared/compone
 import { StudioShell } from '../../../../../../../shared/components/StudioShell';
 import type { PaneFrame } from '../../../../../../../shared/types/paneFrame';
 import { OVERVIEW, overviewMetricsOf } from '../../../features/ImpactOverviewScene';
+import { AGENTS_SCENE_READ, AGENTS_SCENE_ROUTING } from './agentsSceneSeed';
 import type { ImpactSceneMode } from './impactSceneMode';
 
 type Props = {
@@ -57,7 +59,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
     }),
     actions: null,
     toolbar: windowPicker,
-    tabs: <ImpactTabs value="overview" onChange={noop} />,
+    tabs: <ImpactTabs value={mode === 'agents' ? 'agents' : 'overview'} onChange={noop} />,
   };
 
   return (
@@ -89,7 +91,16 @@ export const ImpactSceneBody = ({ mode }: Props) => {
               onRetryTelemetry={noop}
               onOpenSession={noop}
             />
-          ) : (
+          ) : null}
+          {mode === 'agents' ? (
+            <AgentsPanel
+              frame={frame}
+              routing={AGENTS_SCENE_ROUTING}
+              outcomes={AGENTS_SCENE_READ}
+              historyStartMs={null}
+            />
+          ) : null}
+          {mode === 'overview' || mode === 'empty' ? (
             <OverviewPanel
               frame={frame}
               requestNoun="pull requests"
@@ -97,7 +108,7 @@ export const ImpactSceneBody = ({ mode }: Props) => {
               onOpenSession={noop}
               onStartSession={noop}
             />
-          )}
+          ) : null}
         </div>
       )}
     </StudioShell>

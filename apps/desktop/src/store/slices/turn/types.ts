@@ -37,6 +37,7 @@ export type TurnFailureReason = 'model_not_available' | 'authentication' | 'app_
 
 type TurnSettledInfo = Readonly<{
   runId: ProviderRunId;
+  earlierRunIds?: ReadonlyArray<ProviderRunId>;
   assistantText: string;
   hasFailed: boolean;
   failureReason?: TurnFailureReason;
@@ -74,6 +75,7 @@ export type SendTurnInput = Readonly<{
   isPermissionNo?: boolean;
   userText?: string;
   ownText?: string;
+  retryOf?: ProviderRunId;
   handoff?: HandoffDraft;
   sentVia?: UserTurnSentVia;
   permissionOnceAllows?: ReadonlyArray<string>;

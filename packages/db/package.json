@@ -61,6 +61,10 @@
       "types": "./src/queries/turn-role-insight.ts",
       "default": "./src/queries/turn-role-insight.ts"
     },
+    "./model-outcomes": {
+      "types": "./src/queries/model-outcomes.ts",
+      "default": "./src/queries/model-outcomes.ts"
+    },
     "./custom-provider": {
       "types": "./src/queries/custom-provider.ts",
       "default": "./src/queries/custom-provider.ts"

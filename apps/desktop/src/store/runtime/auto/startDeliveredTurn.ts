@@ -72,6 +72,8 @@ type Captured = Readonly<{
   failure: string | null;
   providerFailure: ProviderFailureClass | null;
   filesTouched: ReadonlyArray<string>;
+  runId: string;
+  earlierRunIds: ReadonlyArray<string>;
 }>;
 
 type ExitParams = {
@@ -87,8 +89,12 @@ const exitOf = ({ hasFailed, wasCancelled }: ExitParams): TurnExit => {
 };
 
 type CostOfParams = {
-  readonly deps: DeliveredTurnDeps;
+  readonly deps: Pick<DeliveredTurnDeps, 'readRunCostUsd'>;
   readonly runId: string;
+};
+
+type DeliveryCostParams = CostOfParams & {
+  readonly earlierRunIds: ReadonlyArray<string>;
 };
 
 const costOf = async ({ deps, runId }: CostOfParams): Promise<number | null> => {
@@ -97,6 +103,21 @@ const costOf = async ({ deps, runId }: CostOfParams): Promise<number | null> => 
   } catch {
     return null;
   }
+};
+
+const deliveryCostOf = async ({
+  deps,
+  runId,
+  earlierRunIds,
+}: DeliveryCostParams): Promise<number | null> => {
+  const lastUsd = await costOf({ deps, runId });
+  if (lastUsd === null) {
+    return null;
+  }
+  const earlier = await Promise.all(
+    earlierRunIds.map((earlierId) => costOf({ deps, runId: earlierId })),
+  );
+  return earlier.reduce<number>((sum, usd) => sum + (usd ?? 0), lastUsd);
 };
 
 export const startDeliveredTurn = async ({
@@ -121,7 +142,14 @@ export const startDeliveredTurn = async ({
       return;
     }
     isEndReported = true;
-    const costUsd = runId === undefined ? null : await costOf({ deps, runId });
+    const costUsd =
+      runId === undefined
+        ? null
+        : await deliveryCostOf({
+            deps,
+            runId: captured?.runId ?? runId,
+            earlierRunIds: captured?.earlierRunIds ?? [],
+          });
     const failure =
       captured === null ? (sendFailure ?? held.refusal?.message ?? null) : captured.failure;
     onEnded({
@@ -146,6 +174,8 @@ export const startDeliveredTurn = async ({
           failure: settled.failureReason ?? null,
           providerFailure: settled.providerFailure ?? null,
           filesTouched: settled.filesTouched,
+          runId: settled.runId,
+          earlierRunIds: settled.earlierRunIds ?? [],
         };
         void reportEnd();
       },

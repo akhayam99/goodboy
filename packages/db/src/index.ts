@@ -1,6 +1,4 @@
 export type {
-  AbortedTransaction,
-  CommittedTransaction,
   Database,
   GuardedStatement,
   PlainStatement,
@@ -21,8 +19,6 @@ export {
   purgeExcludedSearchDocs,
   rebuildSearchIndex,
   runSearchBackfillStep,
-  type SearchBackfillProgress,
-  type SearchBackfillStep,
 } from './maintenance/searchBackfill';
 
 export {
@@ -285,6 +281,17 @@ export {
   stopGhostAgents,
 } from './queries/turn-admission';
 export {
+  claimLimitContinuation,
+  deleteLimitContinuation,
+  handBackLimitContinuation,
+  listLimitContinuations,
+  listLimitContinuationsElsewhere,
+  moveLimitContinuation,
+  readLimitContinuationState,
+  releaseDeadLimitContinuations,
+  replaceLimitContinuation,
+} from './queries/limit-continuation';
+export {
   listAgentsForSessions,
   listProviderSessionIds,
   purgeAgentForDelete,
@@ -485,28 +492,12 @@ export {
   restoreArtifactToRevision,
   writeArtifactRevision,
   type RestoreArtifactToRevisionOutcome,
-  type ArtifactRevisionWriteOutcome,
-  type ArtifactRevisionWriteParams,
   type ArtifactRevision,
   type ArtifactRevisionAuthor,
   type ArtifactRevisionNote,
-  type ArtifactRevisionPin,
-  type ArtifactRevisionPinnedNode,
-  type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
 export * from './queries/artifact-provenance';
-export {
-  listPlansForSession,
-  upsertPlan,
-  updatePlanStatus,
-  updatePlanBodyIfRevision,
-  deletePlan,
-  addPlanConsumption,
-  listConsumptionsForPlan,
-  type UpsertPlanInput,
-  type UpdatePlanBodyResult,
-  type AddPlanConsumptionInput,
-} from './queries/plan';
+export * from './queries/plan';
 export * from './queries/project-script';
 export * from './queries/open-question';
 
@@ -705,9 +696,8 @@ export {
   readAutoTreeSpend,
   reconcileAutoReservationStatement,
   reserveAutoReservationStatement,
+  reconcileStoppedAutoReservationsStatement,
   releaseAutoReservationStatement,
-  type AutoReservation,
-  type AutoReservationOwnerKind,
   type AutoTreeSpend,
 } from './queries/auto-reservations';
 export {

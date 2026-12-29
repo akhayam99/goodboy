@@ -25,7 +25,13 @@ export const ComposerSpend = ({ session, agentId, tree }: Props) => {
   const facts = tree === null ? null : tree.view.budget;
   if (tree !== null && facts !== null) {
     return (
-      <LeadSpendChip session={session} treeId={tree.view.tree.id} facts={facts} figures={figures} />
+      <LeadSpendChip
+        session={session}
+        treeId={tree.view.tree.id}
+        rootAgentId={tree.view.tree.rootAgentId}
+        facts={facts}
+        figures={figures}
+      />
     );
   }
   if (tree !== null || !hasReadRuns || !hasReadSpend) {

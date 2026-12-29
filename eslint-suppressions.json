@@ -9626,7 +9626,7 @@
   },
   "apps/desktop/src/store/store.turn-combo-identity.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 11
     },
     "@typescript-eslint/naming-convention": {
       "count": 1

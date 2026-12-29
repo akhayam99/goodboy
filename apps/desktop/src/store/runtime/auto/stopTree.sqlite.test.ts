@@ -5,6 +5,7 @@ import {
   listAutoDelegations,
   listAutoOutbox,
   listAutoReservations,
+  readAutoTreeSpend,
 } from '@goodboy/db';
 import { createAutoRuntime } from './createAutoRuntime';
 import { stopTree } from './stopTree';
@@ -12,6 +13,7 @@ import { submitUserMessage } from './submitUserMessage';
 import { secondScheduler } from './testing/autoWorld';
 import { addOutboxRow } from './testing/deliveryWorld';
 import { GITLAB_MOUNT, LEDGER_MOUNT, NOTIFY_MOUNT } from './testing/fakePorts';
+import { spendOfRun } from './testing/spendOfRun';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -251,5 +253,74 @@ describe('stopping a tree', () => {
 
     expect(outcome).toEqual({ kind: 'idle', reason: 'not_owner' });
     expect((await treeOf(world))?.stopState).toBe('none');
+  });
+});
+
+type SpendOfChildParams = {
+  readonly world: RuntimeWorld;
+  readonly index: number;
+  readonly usd: number;
+};
+
+const spendOfChild = ({ world, index, usd }: SpendOfChildParams): Promise<void> =>
+  spendOfRun({
+    db: world.state.world.db,
+    runId: world.state.ports.childTurns[index]?.runId ?? '',
+    usd,
+  });
+
+const spendNow = (world: RuntimeWorld) =>
+  readAutoTreeSpend({ db: world.state.world.db, treeId: world.treeId });
+
+describe('what a stopped tree spent', () => {
+  it('keeps what every running child had spent when the stop came', async () => {
+    const world = await running();
+    const before = (await spendNow(world))?.settledUsd ?? 0;
+    await spendOfChild({ world, index: 0, usd: 1.25 });
+    await spendOfChild({ world, index: 1, usd: 0.75 });
+
+    await stop(world);
+
+    const spend = await spendNow(world);
+    expect(spend?.settledUsd).toBeCloseTo(before + 2, 9);
+    expect(spend?.estimatedUsd).toBeCloseTo(2, 9);
+    expect(spend).toMatchObject({ liveUsd: 0, reservedUsd: 0 });
+  });
+
+  it('charges a child once when its cost arrives after the stop', async () => {
+    const world = await running();
+    const before = (await spendNow(world))?.settledUsd ?? 0;
+    await stop(world);
+
+    const late = { exit: 'cancelled', costUsd: 1.5 } as const;
+    await childTurnEnds({ world, index: 0, text: '', overrides: late });
+    await childTurnEnds({ world, index: 0, text: '', overrides: late });
+
+    const spend = await spendNow(world);
+    expect(spend?.settledUsd).toBeCloseTo(before + 1.5, 9);
+    expect(spend?.estimatedUsd).toBe(0);
+  });
+
+  it('charges the stopped turn of the Lead at what it spent, not at its hold', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
+    await spendOfRun({
+      db: world.state.world.db,
+      runId: world.state.ports.autoTurns[0]?.runId ?? '',
+      usd: 1.4,
+    });
+
+    await stop(world);
+
+    expect((await spendNow(world))?.settledUsd).toBeCloseTo(1.4, 9);
+  });
+
+  it('charges the stopped turn of the Lead at its hold when nothing was measured', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 10 });
+    await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
+
+    await stop(world);
+
+    expect((await spendNow(world))?.settledUsd).toBeCloseTo(0.5, 9);
   });
 });

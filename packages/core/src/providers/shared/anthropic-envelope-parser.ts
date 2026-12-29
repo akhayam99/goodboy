@@ -18,6 +18,7 @@ import {
   takeStreamedBlock,
   type StreamedTextState,
 } from './streamedText';
+import { unreportedUsageOf } from './unreportedUsageOf';
 
 export type ParseContext = {
   readonly runId: ProviderRunId;
@@ -27,6 +28,7 @@ export type ParseContext = {
   readonly onProviderLimits?: (limits: ProviderLimits) => void;
   lastAssistantContextTokens?: number;
   largeRequests?: Map<string, RequestUsage>;
+  openRequests?: Map<string, RequestUsage>;
 };
 
 export type AnthropicEnvelopeParserOptions = {
@@ -165,13 +167,14 @@ type CacheCreationParams = {
 const cacheCreationTokens = ({ usage }: CacheCreationParams): number | undefined =>
   usage.cache_creation_input_tokens ?? usage.cacheCreationInputTokens ?? usage.cacheWriteTokens;
 
-type LargeRequestParams = {
+type RecordRequestParams = {
   readonly ctx: ParseContext;
   readonly messageId: string | undefined;
   readonly usage: UsagePayload | undefined;
+  readonly isMainAgent: boolean;
 };
 
-const recordLargeRequest = ({ ctx, messageId, usage }: LargeRequestParams): void => {
+const recordRequest = ({ ctx, messageId, usage, isMainAgent }: RecordRequestParams): void => {
   if (usage == null) {
     return;
   }
@@ -183,6 +186,11 @@ const recordLargeRequest = ({ ctx, messageId, usage }: LargeRequestParams): void
     cacheCreationInputTokens: cacheCreationTokens({ usage }) ?? 0,
     ...(longCacheWrite !== undefined && { longCacheWriteInputTokens: longCacheWrite }),
   };
+  if (isMainAgent) {
+    const open = ctx.openRequests ?? new Map<string, RequestUsage>();
+    open.set(messageId ?? `request-${open.size}`, request);
+    ctx.openRequests = open;
+  }
   if (requestPromptTokens({ request, isCacheInInput: false }) <= LARGE_REQUEST_MIN_PROMPT_TOKENS) {
     return;
   }
@@ -323,7 +331,12 @@ export const parseAnthropicEnvelopeValue = ({
       if (contextTokens != null) {
         ctx.lastAssistantContextTokens = contextTokens;
       }
-      recordLargeRequest({ ctx, messageId: message?.id, usage: message?.usage });
+      recordRequest({
+        ctx,
+        messageId: message?.id,
+        usage: message?.usage,
+        isMainAgent: payload.parent_tool_use_id == null,
+      });
       return parseAssistant({
         message,
         ctx,
@@ -342,18 +355,20 @@ export const parseAnthropicEnvelopeValue = ({
       const cached = usage.cache_read_input_tokens ?? usage.cacheReadTokens;
       const cacheCreation = cacheCreationTokens({ usage });
       const longCacheWrite = longCacheWriteTokensOf({ usage });
+      const hasUsage = [input, output, cached, cacheCreation].some(
+        (tokens) => typeof tokens === 'number',
+      );
+      const unreported = hasUsage ? null : unreportedUsageOf({ ctx });
       const contextTokens = ctx.lastAssistantContextTokens;
       delete ctx.lastAssistantContextTokens;
       const largeRequests = [...(ctx.largeRequests?.values() ?? [])];
       delete ctx.largeRequests;
+      delete ctx.openRequests;
       const events: TurnEvent[] = [];
-      if (
-        typeof input === 'number' ||
-        typeof output === 'number' ||
-        typeof cached === 'number' ||
-        typeof cacheCreation === 'number' ||
-        contextTokens != null
-      ) {
+      if (unreported !== null) {
+        events.push(unreported);
+      }
+      if (unreported === null && (hasUsage || contextTokens != null)) {
         events.push({
           kind: 'usage',
           runId: ctx.runId,

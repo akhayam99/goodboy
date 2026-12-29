@@ -1,11 +1,4 @@
-import type {
-  AgentId,
-  AutoDelegationId,
-  AutoTreeId,
-  ProviderId,
-  ProviderRunId,
-  SessionId,
-} from '@goodboy/types';
+import type { AgentId, ProviderId, ProviderRunId, SessionId, WorkspaceId } from '@goodboy/types';
 import type { SendTurnInput } from '../turn/types';
 
 export type LimitStop = Readonly<{
@@ -16,13 +9,16 @@ export type LimitStop = Readonly<{
   resetAtMs: number;
   isScheduled: boolean;
   input: SendTurnInput;
-  autoChild?: Readonly<{ delegationId: AutoDelegationId; treeId: AutoTreeId }>;
 }>;
 
 export type LimitStopsState = {
   readonly limitStops: Readonly<Record<ProviderRunId, LimitStop>>;
+  readonly limitStopsWorkspaceId: WorkspaceId | null;
+  readonly isLimitReadDue: boolean;
 };
 
 export const limitStopsInitialState: LimitStopsState = {
   limitStops: {},
+  limitStopsWorkspaceId: null,
+  isLimitReadDue: false,
 };

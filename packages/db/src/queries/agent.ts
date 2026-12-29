@@ -175,6 +175,7 @@ export const agentPurgeStatements = ({
     },
     { sql: `${prefix} DELETE FROM messages WHERE agent_id ${agentMatch}`, params },
     { sql: `${prefix} DELETE FROM turn_events WHERE agent_id ${agentMatch}`, params },
+    { sql: `${prefix} DELETE FROM limit_continuations WHERE agent_id ${agentMatch}`, params },
     {
       sql: `${prefix} UPDATE agents
           SET deleted_at = COALESCE(deleted_at, ?), output_summary = NULL

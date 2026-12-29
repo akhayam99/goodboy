@@ -32,6 +32,7 @@ export type DatabaseHygieneResult = {
   readonly providerRunsDeleted: number;
   readonly settledAutoRowsDeleted: number;
   readonly handoffPromptsDeleted: number;
+  readonly limitContinuationsDeleted: number;
   readonly orphanedWorkflowAgentsDeleted: number;
   readonly orphanedWorkflowQuestions: ReadonlyArray<RemovedOpenQuestion>;
 };
@@ -45,8 +46,14 @@ export const runDatabaseHygiene = async ({
   now,
   batchRows = PRUNE_BATCH_ROWS,
 }: Params): Promise<DatabaseHygieneResult> => {
-  const { permissionAuditLog, turnEvents, providerRuns, inFlightProviderRuns, settledAutoRows } =
-    DATABASE_RETENTION;
+  const {
+    permissionAuditLog,
+    turnEvents,
+    providerRuns,
+    inFlightProviderRuns,
+    settledAutoRows,
+    limitContinuations,
+  } = DATABASE_RETENTION;
   const oldPermissionRows = await pruneInBatches({
     db,
     table: 'permission_audit_log',
@@ -105,6 +112,18 @@ export const runDatabaseHygiene = async ({
     batchRows: Math.min(batchRows, HANDOFF_PROMPT_BATCH_ROWS),
   });
 
+  const oldLimitContinuations = await pruneInBatches({
+    db,
+    table: 'limit_continuations',
+    selectRowids: `SELECT rowid FROM limit_continuations
+       WHERE state = 'offered' AND reset_at < ? AND updated_at < ? LIMIT ?`,
+    params: [
+      now - limitContinuations.maxAgeDays * DAY_MS,
+      now - limitContinuations.maxAgeDays * DAY_MS,
+    ],
+    batchRows,
+  });
+
   const githubPrCacheRows = await db.execute(
     `DELETE FROM github_pr_cache
      WHERE NOT EXISTS (
@@ -161,6 +180,7 @@ export const runDatabaseHygiene = async ({
     providerRunsDeleted: orphanProviderRuns,
     settledAutoRowsDeleted: settledOutboxRows + releasedReservationRows,
     handoffPromptsDeleted: unusedHandoffPrompts,
+    limitContinuationsDeleted: oldLimitContinuations,
     orphanedWorkflowAgentsDeleted: orphanedWorkflowAgents.agentsDeleted,
     orphanedWorkflowQuestions: orphanedWorkflowAgents.removedQuestions,
   };

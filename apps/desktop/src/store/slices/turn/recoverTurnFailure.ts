@@ -25,6 +25,7 @@ import {
   providersCoolingDown,
   withProviderCooldown,
 } from '../../../features/providers/taskModelRouting';
+import { limitResetAtOf } from '../../../features/chat/limitResetAtOf';
 import {
   createTranscriptOwnedTurnError,
   isTranscriptOwnedTurnError,
@@ -41,19 +42,17 @@ import { learnFromCliRefusal } from './learnFromCliRefusal';
 import { isLostSessionError } from './lostSession/isLostSessionError';
 import { turnFailureReasonOf } from './turnFailure/turnFailureReasonOf';
 import { fallbackNoticeMessage } from './fallbackNoticeMessage';
+import { usageLimitNoticeOf } from '../limitStops/usageLimitNoticeOf';
 import { cursorMaxModeMessage, matchCursorMaxModeFailure } from './matchCursorMaxModeFailure';
 import { recordTurnSpan } from './recordTurnSpan';
 import { selectResolvedSettings } from '../overrides/selectResolvedSettings';
 import { selectBlockedModels } from '../providers/selectBlockedModels';
 import { selectNoAccessModels } from '../providers/selectNoAccessModels';
 import type { GetFn, SendTurnResult, SetFn, SendTurnInput, TurnLease } from './types';
-import { formatClock } from '../../../shared/utils/time/formatClock';
+import { limitResetWordsOf } from '../../../features/chat/limitResetWordsOf';
 import type { TurnContext } from './turnContext';
 import { liveEnabledProviders } from '../../runtime/models/liveEnabledProviders';
 import { withProviderStrike } from '../providerLimits/providerStrikes';
-
-const formatResetTime = ({ resetAtMs }: { readonly resetAtMs: number }): string =>
-  formatClock({ at: resetAtMs });
 
 type RetryTarget = Readonly<{ provider: ProviderId; model: string; isSessionLost?: boolean }>;
 
@@ -184,7 +183,14 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
   if (!cancelledBeforeFailure && !isShownInStream && !isOwnFailure) {
     feedAuthRefusal({ set, get, providerId: provider, runId, message: rawMessage });
   }
-  const usageLimitResetAtMs = failure.kind === 'usage_limit' ? (failure.resetAtMs ?? null) : null;
+  const usageLimitResetAtMs =
+    failure.kind === 'usage_limit' && failure.isOutOfCredit !== true
+      ? limitResetAtOf({
+          saidResetAtMs: failure.resetAtMs ?? null,
+          limits: get().providerLimits[provider],
+          nowMs: Date.now(),
+        })
+      : null;
   if (failure.kind === 'usage_limit') {
     set((state) => ({
       providerCooldowns: withProviderCooldown({
@@ -301,7 +307,10 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         ...(copyPath !== null && { resolveCopyPath: copyPath }),
         ...(onStarted !== undefined && !progress.hasSpawned && { onStarted }),
         ...(onWritingUserText !== undefined && !progress.hasSpawned && { onWritingUserText }),
-        ...(onSettled !== undefined && { onSettled }),
+        ...(onSettled !== undefined && {
+          onSettled: ({ earlierRunIds = [], ...settled }) =>
+            onSettled({ ...settled, earlierRunIds: [runId, ...earlierRunIds] }),
+        }),
         retry: {
           attempt: (retry?.attempt ?? 0) + (isSessionLost ? 0 : 1),
           provider: retryProvider,
@@ -388,24 +397,11 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     return await retryTurn({ provider, model: spawnModel, isSessionLost });
   }
   if (failure.kind === 'usage_limit' && !cancelledBeforeFailure) {
-    const resetLabel =
-      usageLimitResetAtMs != null ? formatResetTime({ resetAtMs: usageLimitResetAtMs }) : null;
-    void get()
-      .emitNotification({
-        kind: 'error',
-        severity: 'warning',
-        title: 'Provider at its usage limit',
-        body:
-          resetLabel != null
-            ? `${PROVIDER_LABEL[provider]} is at its usage limit. You can continue it at ${resetLabel} from the session.`
-            : `${PROVIDER_LABEL[provider]} is at its usage limit. Retry it when the limit resets.`,
-        sessionId,
-        workspaceId: session.workspaceId,
-        coalesceKey: `provider-usage-limit:${provider}`,
-      })
-      .catch(() => undefined);
-    if (usageLimitResetAtMs != null) {
-      get().recordLimitStop({
+    const isAutoTurn = origin === 'delegation';
+    const isOffered =
+      usageLimitResetAtMs !== null &&
+      !isAutoTurn &&
+      (await get().recordLimitStop({
         stop: {
           runId,
           agentId: activeAgentId,
@@ -413,9 +409,6 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
           provider,
           resetAtMs: usageLimitResetAtMs,
           isScheduled: false,
-          ...(childTurn !== null && {
-            autoChild: { delegationId: childTurn.delegationId, treeId: childTurn.treeId },
-          }),
           input: {
             sessionId,
             agentId: activeAgentId,
@@ -432,11 +425,29 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
               provider,
               model: spawnModel,
               attachmentRefs,
+              ...(retry?.isSessionLost === true && { isSessionLost: true }),
             },
           },
         },
-      });
-    }
+      })) === 'offered';
+    const resetWords = isOffered
+      ? limitResetWordsOf({ resetAtMs: usageLimitResetAtMs, nowMs: Date.now() })
+      : null;
+    void get()
+      .emitNotification({
+        kind: 'error',
+        severity: 'warning',
+        title: 'Provider at its usage limit',
+        body: usageLimitNoticeOf({
+          provider,
+          resetWords,
+          isHeldByLead: isAutoTurn && childTurn !== null,
+        }),
+        sessionId,
+        workspaceId: session.workspaceId,
+        coalesceKey: `provider-usage-limit:${provider}`,
+      })
+      .catch(() => undefined);
   }
   const errorState: TurnState = {
     kind: 'error',

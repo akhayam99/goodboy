@@ -161,6 +161,25 @@ describe('sendTurn, provider failure fallback', () => {
     ],
   });
 
+  it('names the failed run when the retry settles, so both can be paid for', async () => {
+    setup();
+    storySpies.runTurn.mockImplementationOnce(async function* () {
+      throw new Error('rate limit exceeded for this account');
+    });
+    const onSettled = vi.fn();
+
+    await useAppStore
+      .getState()
+      .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go', onSettled });
+
+    const [failed, retried] = storySpies.runTurn.mock.calls.map(([input]) => input?.runId);
+    expect(failed).not.toBe(retried);
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    expect(onSettled).toHaveBeenCalledWith(
+      expect.objectContaining({ runId: retried, earlierRunIds: [failed] }),
+    );
+  });
+
   it('retries a usage-limit failure once on a cheaper model of the same provider', async () => {
     setup();
     storySpies.runTurn.mockImplementationOnce(async function* () {
@@ -531,6 +550,26 @@ describe('sendTurn, provider failure fallback', () => {
     expect(call?.prompt).toContain('WHOLE TURN');
   });
 
+  it('offers no continue on a turn of a Lead, whose work goes on through its run', async () => {
+    setup();
+    await resumableLead();
+    useAppStore.setState({ providerCooldowns: {}, limitStops: {} });
+    storySpies.runTurn.mockImplementation(async function* () {
+      throw new Error(USAGE_LIMIT_MESSAGE);
+    });
+
+    await expect(
+      useAppStore.getState().sendTurn({
+        sessionId: SESSION_ID,
+        agentId: AGENT_A,
+        content: 'WHOLE TURN: state, digest and news from Harborline',
+        origin: 'delegation',
+      }),
+    ).rejects.toThrow('usage limit');
+
+    expect(useAppStore.getState().limitStops).toEqual({});
+  });
+
   it('leaves an unclassified failure in the error state without retrying', async () => {
     setup();
     storySpies.runTurn.mockImplementation(async function* () {
@@ -579,7 +618,7 @@ describe('sendTurn, provider failure fallback', () => {
       severity: 'warning',
       title: 'Provider at its usage limit',
     });
-    expect(notification?.body).toContain('Claude is at its usage limit. You can continue it at');
+    expect(notification?.body).toContain('Claude is at its usage limit. You can continue it ');
     const resetAtMs = parseUsageLimitResetAt({ message: USAGE_LIMIT_MESSAGE }) ?? 0;
     const untilReset = resetAtMs - Date.now();
     expect(scheduled.some((delay) => Math.abs(delay - untilReset) < 5_000)).toBe(false);
