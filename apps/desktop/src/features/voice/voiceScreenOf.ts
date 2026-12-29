@@ -1,5 +1,5 @@
 import type { VoiceScreen } from '@goodboy/core/voice';
-import type { SessionId } from '@goodboy/types';
+import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import { siteHostOf } from '../browser/siteHostOf';
 import { browserLiveTabOf } from '../commands/map/browserLiveTabOf';
 import { threadRowsOf } from '../resolve/reviewRows';
@@ -29,6 +29,13 @@ const titleLineOf = ({ text }: TextParams): string => {
   return line.length > MAX_TITLE_LENGTH ? line.slice(0, MAX_TITLE_LENGTH) : line;
 };
 
+type TaskParams = {
+  readonly task: Pick<SessionExternalTask, 'provider' | 'identifier' | 'title'>;
+};
+
+const linkedTaskLineOf = ({ task: { provider, identifier, title } }: TaskParams): string =>
+  provider === 'slack' ? 'Linked task: a Slack thread' : `Linked task ${identifier}: ${title}`;
+
 const titlesOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
   const session = sessionId === null ? undefined : sessionById(state.sessions, sessionId);
   if (sessionId !== null && session !== undefined) {
@@ -36,7 +43,7 @@ const titlesOf = ({ state, sessionId }: Params): ReadonlyArray<string> => {
     const tasks = state.sessionExternalTasks[sessionId] ?? [];
     return [
       `Session open now: ${sessionTitle({ session })}`,
-      ...tasks.map((task) => `Linked task ${task.identifier}: ${task.title}`),
+      ...tasks.map((task) => linkedTaskLineOf({ task })),
       ...agents.map((agent) => agent.name),
     ];
   }

@@ -10,6 +10,7 @@ vi.mock('../../shared/lib/db', async () =>
   (await import('../../store/storyHarness')).dbLibModuleMock(),
 );
 
+import { brandId, type SessionExternalTask } from '@goodboy/types';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -23,6 +24,8 @@ import {
   seedResolveScene,
 } from '../../app/components/MockScene/scenes/resolveSeed';
 import { voiceScreenOf } from './voiceScreenOf';
+
+type LinkedParams = Pick<SessionExternalTask, 'provider' | 'identifier' | 'title'>;
 
 let store: StoryStore;
 
@@ -56,5 +59,38 @@ describe('the review comments the model is told about', () => {
     seedResolveScene({ expandedThreadId: null });
 
     expect(commentLinesOf().some((line) => line.includes('open now'))).toBe(false);
+  });
+});
+
+describe('a session that was started from a Slack thread', () => {
+  const linkedLinesOf = ({ provider, identifier, title }: LinkedParams): ReadonlyArray<string> => {
+    seedResolveScene({ expandedThreadId: null });
+    const task: SessionExternalTask = {
+      sessionId: SESSION_ID,
+      provider,
+      externalId: 'linked',
+      identifier,
+      title,
+      url: '',
+      createdAt: brandId({ value: '2026-12-01T00:00:00.000Z' }),
+    };
+    store.setState({ sessionExternalTasks: { [SESSION_ID]: [task] } });
+    return voiceScreenOf({ state: store.getState(), sessionId: SESSION_ID }).titles.filter((line) =>
+      line.startsWith('Linked task'),
+    );
+  };
+
+  it.each([
+    { identifier: '#acme-layoffs', title: 'Thread in #acme-layoffs' },
+    { identifier: 'Ada', title: 'Messages with Ada' },
+    { identifier: '#payments-api: can the refund', title: 'can the refund wait?' },
+  ])('never tells the model where it is or what it says: $title', (named) => {
+    expect(linkedLinesOf({ provider: 'slack', ...named })).toEqual(['Linked task: a Slack thread']);
+  });
+
+  it('still names a task of a tracker', () => {
+    expect(
+      linkedLinesOf({ provider: 'linear', identifier: 'ACME-12', title: 'Retry cap' }),
+    ).toEqual(['Linked task ACME-12: Retry cap']);
   });
 });
