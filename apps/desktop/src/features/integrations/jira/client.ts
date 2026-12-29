@@ -129,6 +129,34 @@ export const jiraListIssues = async ({
     assignedOnly,
   });
 
+type SearchIssuesParams = JiraSite & {
+  readonly projectKey: string;
+  readonly phrases: ReadonlyArray<ReadonlyArray<string>>;
+  readonly state: 'open' | 'done' | 'all';
+  readonly isMine: boolean;
+};
+
+export const jiraSearchIssues = async ({
+  workspaceId,
+  projectId,
+  siteUrl,
+  email,
+  projectKey,
+  phrases,
+  state,
+  isMine,
+}: SearchIssuesParams): Promise<ReadonlyArray<JiraIssue>> =>
+  invokeCommand<ReadonlyArray<JiraIssue>>('jira_search_issues', {
+    workspaceId,
+    ...(projectId != null ? { projectId } : {}),
+    siteUrl,
+    email,
+    projectKey,
+    phrases,
+    state,
+    isMine,
+  });
+
 export const jiraGetIssue = async ({
   workspaceId,
   projectId,

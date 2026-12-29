@@ -1,3 +1,4 @@
+import { maskKnownSecrets } from '../../../shared/utils/maskKnownSecrets';
 import { starIdentityOf } from '../../integrations/starred/starredIssueOf';
 import { indexedRecordOf } from '../../inbox/indexedRecordOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
@@ -42,7 +43,8 @@ export const RECORD_STAR: AnyVoiceCommand = commandFromStoreWrite<RecordArg>({
         return 'Star the issue';
       }
       const isStarred = recordStarredOf({ state, ...indexed }) === true;
-      return `${isStarred ? 'Unstar' : 'Star'} ${indexed.record.identifier} ${indexed.record.title}`;
+      const title = maskKnownSecrets({ text: indexed.record.title });
+      return `${isStarred ? 'Unstar' : 'Star'} ${indexed.record.identifier} ${title}`;
     },
     run: async ({ args, env }) => {
       const state = env.getState();

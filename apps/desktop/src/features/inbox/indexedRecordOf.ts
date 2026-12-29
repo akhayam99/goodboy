@@ -1,5 +1,6 @@
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
+import { knownRecordOf } from './knownRecordOf';
 import type { InboxRecord } from './types';
 
 type Params = {
@@ -13,10 +14,16 @@ export type IndexedRecord = {
 };
 
 export const indexedRecordOf = ({ state, recordKey }: Params): IndexedRecord | null => {
-  for (const [workspaceId, records] of Object.entries(state.inboxRecordIndex)) {
-    const record = records.find((candidate) => candidate.key === recordKey);
-    if (record !== undefined) {
-      return { workspaceId: brandId<WorkspaceId>({ value: workspaceId }), record };
+  const ids = new Set<string>([
+    ...(state.currentWorkspaceId === null ? [] : [state.currentWorkspaceId]),
+    ...Object.keys(state.inboxRecordIndex),
+    ...Object.keys(state.taskFinds),
+  ]);
+  for (const id of ids) {
+    const workspaceId = brandId<WorkspaceId>({ value: id });
+    const record = knownRecordOf({ state, workspaceId, recordKey });
+    if (record !== null) {
+      return { workspaceId, record };
     }
   }
   return null;

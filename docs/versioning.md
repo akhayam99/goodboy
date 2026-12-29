@@ -39,6 +39,9 @@ row as ready, tries to start it at once and is refused, because the folder is ta
 that continues after a usage limit. m273 adds `team_marks`, `team_channels` and `team_agent_writes`,
 for the page Team. Neither touches a row that was there.
 
+0.71.1 is a patch. The new grouping of Tasks is stored as `source` with a flag beside it, so 0.71.0
+reads the view and shows Source.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

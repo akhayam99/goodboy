@@ -345,20 +345,20 @@ keeps them stable.
   declared here. Their handlers belong to the loop.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
-  `look.transcript`, `look.page`, `look.diff`, `look.mails`, `look.mail`). After one of them, the loop asks
+  `look.transcript`, `look.page`, `look.diff`, `look.tasks`, `look.task`, `look.mails`, `look.mail`). After one of them, the loop asks
   for a yes before every write. The one exception is `canRunAfterOutsideText`,
   set on the theme, the glass look and the zoom commands only.
   `commandMap.confirmGate.test.ts` lists them. After a mail (`PlanRun.isMailRead`)
-  they ask too.
+  or a task (`PlanRun.isTaskRead`) they ask too.
 - **`hasOutsideTitle`** marks a read that found a title somebody else may have
-  written: `look.pullRequest`, `look.session`, `look.tasks` and `look.calendar`
+  written: `look.pullRequest`, `look.session` and `look.calendar`
   when they return a pull request, a task or an event. Those titles and the
   place of an event come back fenced, and the phrase counts as one that read
   text from outside.
 
 The look tools are pure readers of the store snapshot they are given, one file
 each in `features/voice/tools/look/`: `lookScreen`, `lookSessions`,
-`lookSession`, `lookPullRequest`, `lookBoard`, `lookTasks`, `lookCalendar`, `lookSettings`,
+`lookSession`, `lookPullRequest`, `lookBoard`, `lookCalendar`, `lookSettings`,
 `lookWatches`, `lookTerminals`, `lookProjects`, `lookWorkflows`, `lookUsage`,
 `lookStorage` and `lookGuide`. Before a look that needs a
 fresh fact, `warmLooks` reads it once, bounded in time: the terminal facts for
@@ -374,7 +374,7 @@ row that opens the chapter and which never joins the focus. A guide that did not
 load fails the look with "The guide can't be read right now", never with "the guide
 has nothing" (`runLookTool`). A fact nobody could read comes
 back as `unknown` or `null`, never as no or zero. They reuse the answer builders (`pullRequestReadOf`,
-`boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`, `trackerTasksOf`) so a
+`boardLanesOf`, `needsYouOf`, `spendOf`, `workLinksOf`) so a
 number is computed once. A row of `lookSessions` carries the pull request with its
 checks and whether the Lead works or has finished, so "the session with the
 failing checks" takes one look. A list holds at most 12 rows. A store with nothing in
@@ -384,7 +384,7 @@ caller, because neither lives in the store. The settings reader also lists
 every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
 sees the current value of each setting it can change from one source.
 
-The seven untrusted readers live in `features/voice/tools/look/untrusted/`. Each
+The nine untrusted readers live in `features/voice/tools/look/untrusted/`. Each
 returns `{ text, source, isTruncated, concluded }`. `text` is cleaned of ANSI
 codes and control characters, cut to its cap and goes to the model only inside
 `untrustedBlock`, because the loop fences every result of an untrusted tool.
@@ -395,6 +395,46 @@ never as a throw. The caps are in `UNTRUSTED_CAPS`. The prompt keeps the first
 `VOICE_LOOP_LIMITS.resultChars` of a read, so `tailReadOf` cuts a log or a chat
 from its start until the end fits.
 
+- `look.tasks` searches the tasks, issues and errors of every connected tracker. No
+  tracker has a path of its own above `features/voice/tasks/hosts/askHost.ts`.
+  `warmLooks` runs `loadTaskFind`, and the reader prints what `taskFinds` holds.
+  - The words become stems: noise words go, a plural or a final vowel goes, and
+    a name in camel case, a file name and a route split into the same parts (`taskPhraseOf`). A record fits when every stem of `query` or of
+    `gloss`, its English form, starts one of its words. A title match comes before
+    one in the text, then the newest.
+  - The records come from `trackerSources` first. A host is asked only when nothing
+    held fits, when that tracker was never read, or when the state asked for is not
+    `open`, which is all the feed keeps. Each host has six seconds and they run side
+    by side, so a slow one costs only its own rows.
+  - The commands are read only and use the hosts the trackers already have:
+    `linear_search_issues`, `jira_search_issues`, `gitlab_search_issues`,
+    `sentry_fetch_issues` (the message, then the file, then the route),
+    `bitbucket_list_pull_requests` and `searchIssues` for GitHub, one repository at a
+    time. GitHub and GitLab search issues only, and the line of `searched` says so.
+  - A word that looks like a code (`NW-42`, `#57`) is looked up first, for three
+    seconds. When no task has it, the words are searched as usual, so `utf-8` is no
+    dead end.
+  - Linear and Jira tasks name no Goodboy project. When a project is asked and none
+    of their rows holds it, the rows stay and `searched` says the project was not
+    applied.
+  - `searched` names each tracker with how many records were read, and `notSearched`
+    each one that failed and why, one repository of a host included. `nearest` holds up to three records that fit in
+    part. So a partial read never sounds like "none".
+  - With no words it lists the open ones assigned to the person, and `alsoOpen`
+    counts the errors and pull requests that have no assignee to match.
+  - Slack is no tracker. A question that names it gets `SLACK_IS_IN_TEAM`, which
+    points at the Team page.
+- `look.task` opens one by its handle: state, person, age, the first 900 characters
+  of the text and the last three comments. For an error it gives the count, the
+  people, the place and the top of the stack, the frames of the app first
+  (`taskStackOf`). A host that fails leaves what is held and says what was not read.
+- `maskKnownSecrets` covers keys and tokens in the words of a task before they are
+  cut (`taskTextOf`), and in the title a topic or a step keeps.
+- A record found this way has no row in `inboxRecordIndex`. `knownRecordOf` reads
+  both, so `record.open`, `record.launch` and the Tasks page find it. Two workspaces
+  can hold one key, so `indexedRecordOf` looks in the current one first. A focus on
+  such a record that the model calls `task.open` moves to `record.open`
+  (`retargetIssueStep`).
 - `look.checkLog` takes a pull request handle and a check name. It reads the
   lines the PR page already keeps in `checkLogs`, at most 60. When the log was
   never loaded it calls `readCheckLog`, the loader the PR page uses, and says to

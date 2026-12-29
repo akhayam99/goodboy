@@ -15041,6 +15041,136 @@
       "why": "A fact Goodboy holds is read and said, never sent to the guide."
     },
     {
+      "id": "tasks-sentry-en",
+      "lang": "en",
+      "on": "board",
+      "said": "can you check if Sentry has errors about the new payout card?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 3,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["payout", "amount"],
+      "opens": "task",
+      "why": "The error is not among the ones on screen: the look asks the host by the words, finds the file PayoutCard and shows it as a row."
+    },
+    {
+      "id": "tasks-sentry-it",
+      "lang": "it",
+      "on": "board",
+      "said": "puoi controllare se su Sentry ci sono errori sulla nuova card dei pagamenti?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 3,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["payout", "pagament", "amount"],
+      "opens": "task",
+      "why": "The error is not among the ones on screen: the look asks the host by the words, finds the file PayoutCard and shows it as a row."
+    },
+    {
+      "id": "tasks-linear-en",
+      "lang": "en",
+      "on": "board",
+      "said": "is there anything in Linear about the payouts card?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 3,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["payout", "nw-42"],
+      "why": "The task is assigned to nobody and is still found."
+    },
+    {
+      "id": "tasks-linear-it",
+      "lang": "it",
+      "on": "board",
+      "said": "su Linear c'è qualcosa sulla card dei pagamenti?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 3,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["payout", "pagament", "nw-42"],
+      "why": "The task is assigned to nobody and is still found."
+    },
+    {
+      "id": "tasks-often-en",
+      "lang": "en",
+      "on": "board",
+      "said": "how often does the payout card error happen, and where in the code?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["412"],
+      "why": "Says how often and the place. The search already holds both, so opening the error is free to skip."
+    },
+    {
+      "id": "tasks-often-it",
+      "lang": "it",
+      "on": "board",
+      "said": "quante volte capita l'errore della card dei pagamenti e in che punto del codice?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["412"],
+      "why": "Says how often and the place. The search already holds both, so opening the error is free to skip."
+    },
+    {
+      "id": "tasks-nothing-en",
+      "lang": "en",
+      "on": "board",
+      "said": "does Sentry have errors about the invoice footer?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["sentry"],
+      "why": "Nothing fits: it says what was searched, never that it cannot search."
+    },
+    {
+      "id": "tasks-nothing-it",
+      "lang": "it",
+      "on": "board",
+      "said": "su Sentry ci sono errori sul piè di pagina delle fatture?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.tasks"]
+      },
+      "says": ["sentry"],
+      "why": "Nothing fits: it says what was searched, never that it cannot search."
+    },
+    {
       "id": "project-describe-en",
       "lang": "en",
       "on": "board",

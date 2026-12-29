@@ -3,6 +3,8 @@ import { useAppStore } from '../../store';
 import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import { openDestination } from '../../shared/navigation/openDestination';
 import { openGuideChapter } from '../../shared/navigation/openGuideChapter';
+import { indexedRecordOf } from '../inbox/indexedRecordOf';
+import { openInboxStudio } from '../inbox/openInboxStudio';
 import { entriesOf } from '../commands/resolve/entriesOf';
 import { OBJECT_ARG_KINDS } from '../commands/resolve/objectArgKinds';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
@@ -51,7 +53,15 @@ export const openFocusRef = ({ ref }: Params): void => {
     return;
   }
   if (kind === 'task') {
-    openDestination({ id: 'inbox' });
+    const indexed = indexedRecordOf({ state, recordKey: ref.id });
+    if (indexed === null) {
+      openDestination({ id: 'inbox' });
+      return;
+    }
+    openInboxStudio({
+      focus: { provider: null, kind: null, recordKey: indexed.record.key, sessionId: null },
+      workspaceId: indexed.workspaceId,
+    });
     return;
   }
   if (kind === 'meeting') {

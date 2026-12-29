@@ -139,4 +139,50 @@ describe('attachLinkedSession', () => {
     expect(record.linkedSessionIds).toEqual([SESSION, OTHER]);
     expect(recordSessionId({ record })).toBe(SESSION);
   });
+
+  it('gives a GitHub issue only the session of its own repository', () => {
+    const issueOf = (repo: string): InboxRecord => {
+      const url = `https://github.com/northwind/${repo}/issues/5`;
+      return {
+        ...LINEAR,
+        key: `github:issue:${repo}`,
+        provider: 'github',
+        identifier: '#5',
+        url,
+        payload: {
+          provider: 'github',
+          kind: 'issue',
+          sessionId: null,
+          issue: {
+            number: 5,
+            title: 'Card',
+            body: '',
+            url,
+            state: 'OPEN',
+            labels: [],
+            updatedAt: '',
+          },
+        },
+      };
+    };
+    const linked = indexLinkedSessions({
+      sessionIds: [SESSION],
+      sessionExternalTasks: {
+        [SESSION]: [
+          task({
+            provider: 'github',
+            externalId: '5',
+            identifier: '#5',
+            url: 'https://github.com/northwind/ledger-core/issues/5',
+          }),
+        ],
+      },
+    });
+
+    expect(
+      ['ledger-core', 'payments-api'].map((repo) =>
+        recordSessionId({ record: attachLinkedSession({ record: issueOf(repo), linked }) }),
+      ),
+    ).toEqual([SESSION, null]);
+  });
 });

@@ -285,7 +285,7 @@ describe('the tool loop', () => {
       text: round({ calls: Array.from({ length: 5 }, () => ({ tool: 'look.board' })) }),
     });
     model.say({
-      text: round({ calls: Array.from({ length: 4 }, () => ({ tool: 'look.tasks' })) }),
+      text: round({ calls: Array.from({ length: 4 }, () => ({ tool: 'look.settings' })) }),
     });
 
     await say('look at everything');
@@ -494,7 +494,7 @@ describe('the tool loop', () => {
   it('ends a fourth round of plain dos as done, not as a stop after four rounds', async () => {
     const mark = { tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } };
     model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });
-    model.say({ text: round({ calls: [{ tool: 'look.tasks' }] }) });
+    model.say({ text: round({ calls: [{ tool: 'look.settings' }] }) });
     model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
     model.say({ text: round({ calls: [mark] }) });
 

@@ -1,4 +1,5 @@
 import type { HandleTable } from '@goodboy/core/voice';
+import { argTextOf } from './argTextOf';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { useThemeStore } from '../../../shared/lib/theme';
 import type { AppStore } from '../../../store/store';
@@ -19,7 +20,6 @@ import { lookPorts } from './look/lookPorts';
 import { lookProjects } from './look/lookProjects';
 import { lookSettings } from './look/lookSettings';
 import { lookStorage } from './look/lookStorage';
-import { lookTasks } from './look/lookTasks';
 import { lookTerminals } from './look/lookTerminals';
 import { lookUsage } from './look/lookUsage';
 import { lookWatches } from './look/lookWatches';
@@ -30,8 +30,11 @@ import { lookMail } from './look/untrusted/lookMail';
 import { lookMails } from './look/untrusted/lookMails';
 import { MAIL_ARG_KIND } from './look/untrusted/mailArgKind';
 import { lookPage } from './look/untrusted/lookPage';
+import { lookTask } from './look/untrusted/lookTask';
+import { lookTasks } from './look/untrusted/lookTasks';
 import { lookTerminal } from './look/untrusted/lookTerminal';
 import { lookTranscript } from './look/untrusted/lookTranscript';
+import { taskAskOf } from '../tasks/taskAskOf';
 
 type Params = {
   readonly tool: string;
@@ -46,18 +49,8 @@ export type LookRun =
   | { readonly isOk: true; readonly data: unknown }
   | { readonly isOk: false; readonly reason: string };
 
-type TextParams = {
-  readonly args: RawArgs;
-  readonly name: string;
-};
-
 const NOT_YET = "That read isn't available yet.";
 const GUIDE_UNREAD = "The guide can't be read right now. Say so, and make nothing up.";
-
-const argTextOf = ({ args, name }: TextParams): string | undefined => {
-  const raw = args[name];
-  return typeof raw === 'string' ? raw : undefined;
-};
 
 type ValueParams = {
   readonly value: ResolvedValue | null;
@@ -113,7 +106,16 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
     return { isOk: true, data: lookBoard({ ...base, now }) };
   }
   if (tool === 'look.tasks') {
-    return { isOk: true, data: lookTasks({ ...base, now }) };
+    return {
+      isOk: true,
+      data: lookTasks({ ...base, workspaceId, ask: taskAskOf({ args }), now }),
+    };
+  }
+  if (tool === 'look.task') {
+    const value = handleValueOf({ args, name: 'task', handles, kind: 'record' });
+    return typeof value === 'string'
+      ? { isOk: true, data: lookTask({ state, workspaceId, recordKey: value, now }) }
+      : { isOk: false, reason: "That handle isn't a task." };
   }
   if (tool === 'look.watches') {
     return { isOk: true, data: lookWatches({ state, now, workspaceId }) };

@@ -1,3 +1,4 @@
+import type { VoiceFocusRef } from '@goodboy/types';
 import { isConfirmVerbMiss } from './isConfirmVerbMiss';
 import type { PlanInputStep } from './plan';
 import { currentStepOf } from './currentStepOf';
@@ -15,6 +16,7 @@ type Params = {
   readonly state: AppStore;
   readonly shouldDedupe?: boolean;
   readonly answerTo?: AnswerTo | undefined;
+  readonly focus?: ReadonlyArray<VoiceFocusRef>;
 };
 
 type StepParams = {
@@ -31,6 +33,7 @@ export const settleGuessedSteps = ({
   state,
   shouldDedupe = true,
   answerTo,
+  focus = [],
 }: Params): ReadonlyArray<PlanInputStep> | null => {
   const once = retargetSiteSteps({
     text,
@@ -43,7 +46,7 @@ export const settleGuessedSteps = ({
         index === 0 ||
         stepIdentityOf({ step }) !== stepIdentityOf({ step: all[index - 1] ?? step }),
     )
-    .map((step) => retargetIssueStep({ step, state, text }));
+    .map((step) => retargetIssueStep({ step, state, text, focus }));
   return isConfirmVerbMiss({ text, steps: once, commands })
     ? null
     : withOwnWords({ steps: once, commands, said: text, answerTo });

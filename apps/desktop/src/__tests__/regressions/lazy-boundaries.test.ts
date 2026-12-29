@@ -177,6 +177,7 @@ describe('lazy boundaries', () => {
         'resolve/publication/publicationActions',
         'resolve/publication/publishConversations',
         'storage/storageActions',
+        'task-finds/taskFindActions',
         'team/teamActions',
         'workflowStudio/workflowDraftActions',
       ].map((path) => join(DESKTOP_SRC, 'store', 'slices', ...path.split('/'))),

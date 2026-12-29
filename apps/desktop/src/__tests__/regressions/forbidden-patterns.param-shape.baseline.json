@@ -351,7 +351,7 @@
     "apps/desktop/src/features/inbox/attachLinkedSession.ts": 1,
     "apps/desktop/src/features/inbox/components/InboxStudio/InboxFacetRail.tsx": 1,
     "apps/desktop/src/features/inbox/components/InboxStudio/InboxProjectFacets.tsx": 1,
-    "apps/desktop/src/features/inbox/components/InboxStudio/index.tsx": 8,
+    "apps/desktop/src/features/inbox/components/InboxStudio/index.tsx": 6,
     "apps/desktop/src/features/inbox/components/InboxStudio/TasksGroupByMenu.tsx": 1,
     "apps/desktop/src/features/inbox/kindFilter.ts": 3,
     "apps/desktop/src/features/inbox/kindFilterStorage.ts": 4,

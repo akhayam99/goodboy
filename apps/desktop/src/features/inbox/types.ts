@@ -75,6 +75,7 @@ type Payload =
       readonly kind: 'pr';
       readonly pullRequest: BitbucketPullRequest;
       readonly repo: BitbucketRepo | null;
+      readonly accountId: string | null;
     };
 
 export type InboxRecord = {

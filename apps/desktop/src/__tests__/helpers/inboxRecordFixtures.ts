@@ -198,6 +198,7 @@ export const INBOX_RECORD_FIXTURES: ReadonlyArray<InboxRecord> = [
     payload: {
       provider: 'bitbucket',
       kind: 'pr',
+      accountId: null,
       pullRequest: {
         id: 1,
         title: 'bitbucket item',

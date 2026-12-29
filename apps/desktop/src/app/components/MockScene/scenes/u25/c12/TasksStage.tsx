@@ -21,7 +21,9 @@ import { TasksCountChip } from '../../../../../../features/inbox/components/Inbo
 import { taskGroupTotalsOf } from '../../../../../../features/inbox/taskGroupTotalsOf';
 import { NAMES } from '../../../../../../shared/utils/names';
 import { sourceFailureOf } from '../../../../../../features/inbox/sourceFailureOf';
-import { taskGroupsOf, type TaskGroupBy } from '../../../../../../features/inbox/taskGroups';
+import type { TaskGroupBy } from '../../../../../../features/inbox/taskGroups';
+import { OLD_TASKS_KEY, taskListGroupsOf } from '../../../../../../features/inbox/taskListGroupsOf';
+import { taskColumnsOf } from '../../../../../../features/inbox/components/InboxStudio/taskColumns';
 import type { TaskScope } from '../../../../../../features/inbox/taskListViewStorage';
 import {
   INBOX_PROVIDERS,
@@ -53,6 +55,7 @@ type Props = {
   readonly groupBy: TaskGroupBy;
   readonly starredKeys?: ReadonlyArray<string>;
   readonly expandedKey?: string | null;
+  readonly isOldOpen?: boolean;
   readonly selectedKey?: string | null;
   readonly cursorKey?: string | null;
   readonly newKeys?: ReadonlySet<string>;
@@ -71,6 +74,7 @@ export const TasksStage = ({
   groupBy,
   starredKeys = [],
   expandedKey = null,
+  isOldOpen = false,
   selectedKey = null,
   cursorKey = null,
   newKeys = NO_NEW_KEYS,
@@ -83,6 +87,7 @@ export const TasksStage = ({
   onSeed,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
+  const [isOldShown, setIsOldShown] = useState(isOldOpen);
   const projects = useAppStore((state) => state.projects);
   const searchRef = useRef<HTMLInputElement | null>(null);
 
@@ -112,10 +117,20 @@ export const TasksStage = ({
     isStarred,
   });
   const starred = matching.filter(isStarred);
-  const groups = taskGroupsOf({
+  const groups = taskListGroupsOf({
     records: matching.filter((record) => !isStarred(record)),
     groupBy,
     projectNames,
+    query,
+    now: Date.now(),
+  });
+  const columns = taskColumnsOf({
+    records: [
+      ...starred,
+      ...groups.flatMap((group) =>
+        group.key === OLD_TASKS_KEY && !isOldShown ? [] : group.records,
+      ),
+    ],
   });
   const totals = taskGroupTotalsOf({ records: matching, groupBy, projectNames });
   const failing = INBOX_PROVIDERS.filter((provider) => failures[provider] !== undefined);
@@ -180,6 +195,8 @@ export const TasksStage = ({
     >
       <InboxList
         workspaceId={BRAND_WORKSPACE_ID}
+        columns={columns}
+        onPointerChange={noop}
         totalCount={records.length}
         visibleCount={inScope.length}
         connectedCount={connected.length}
@@ -209,6 +226,23 @@ export const TasksStage = ({
           />
         )}
         {groups.map((group) => {
+          if (group.key === OLD_TASKS_KEY) {
+            return (
+              <TaskGroupRows
+                key={group.key}
+                label={group.label}
+                records={isOldShown ? group.records : []}
+                total={group.records.length}
+                isExpanded={isOldShown}
+                canCollapse={false}
+                fold={{
+                  label: isOldShown ? 'Hide' : 'Show',
+                  onToggle: () => setIsOldShown((isOpen) => !isOpen),
+                }}
+                {...handlers}
+              />
+            );
+          }
           const failed = failing.find((provider) => group.key === `source:${provider}`);
           return (
             <TaskGroupRows
@@ -217,7 +251,11 @@ export const TasksStage = ({
               name={group.name}
               provider={group.provider}
               records={group.records}
-              total={totals.get(group.key) ?? group.records.length}
+              total={
+                groupBy === 'people'
+                  ? group.records.length
+                  : (totals.get(group.key) ?? group.records.length)
+              }
               isExpanded={groupBy === 'none' || expandedKey === group.key}
               canCollapse={groupBy !== 'none'}
               lines={failed === undefined ? [] : [lineOf(failed)]}
