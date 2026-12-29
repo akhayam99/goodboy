@@ -1,4 +1,4 @@
-import type { ProviderRunId } from '@goodboy/types';
+import type { MailAccountId, ProviderRunId } from '@goodboy/types';
 import type { MailReader } from './mailWorkTypes';
 
 export type MailChatStatus = 'running' | 'done' | 'failed';
@@ -14,6 +14,7 @@ export type MailCodeCheck = {
 
 export type MailChatTurn = {
   readonly id: string;
+  readonly accountIds: ReadonlyArray<MailAccountId>;
   readonly question: string;
   readonly status: MailChatStatus;
   readonly runId: string | null;
