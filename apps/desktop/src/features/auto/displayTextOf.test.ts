@@ -1,8 +1,12 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { displayTextOf } from './displayTextOf';
 
 const HOME = ['', 'Users', 'robinhale', 'work', 'ledger-core'].join('/');
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('displayTextOf', () => {
   const places = [{ key: 'gb-9r7w8o', label: 'ledger-core on ak/retry' }];
@@ -31,7 +35,9 @@ describe('displayTextOf', () => {
     ['Edit c:/Users/robin/work/ledger-core/README.md', 'Edit ledger-core/README.md'],
     ['Edit ~\\notes.md', 'Edit notes.md'],
     ['Left C:\\Users\\robin\\.goodboy\\wt\\a1b2c3d4 clean', 'Left its worktree clean'],
+    ['cwd:/Users/robin/work/ledger-core/README.md', 'cwd:ledger-core/README.md'],
   ])('cuts a windows home prefix too: %s', (text, shown) => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
     expect(displayTextOf({ text, places: [] })).toBe(shown);
   });
 

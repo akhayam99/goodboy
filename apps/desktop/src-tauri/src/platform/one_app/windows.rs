@@ -18,10 +18,10 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 const ANSWER_LIMIT: Duration = Duration::from_secs(20);
 const ASK_AGAIN: Duration = Duration::from_millis(500);
-const NO_ANSWER: &str = "Goodboy is open already, but it does not answer. End Goodboy in Task Manager, then open it again.";
+const NO_ANSWER: &str = "The app is open already, but it does not answer. End Goodboy in Task Manager, then open it again.";
 
-const NOT_REACHED: &str = "Goodboy is open already, as administrator. Use the window that is open, or close it and open Goodboy again.";
-const NOT_STARTED: &str = "Goodboy couldn't start. Restart the PC, then open it again.";
+const NOT_REACHED: &str = "The app is open already, as administrator. Use the window that is open, or close it and start it again.";
+const NOT_STARTED: &str = "The app did not start. Restart the PC, then open it again.";
 
 fn wide(text: &str) -> Vec<u16> {
     text.encode_utf16().chain(std::iter::once(0)).collect()

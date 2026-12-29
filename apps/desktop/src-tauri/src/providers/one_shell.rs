@@ -39,9 +39,10 @@ fn twin_of(rule: &str) -> Option<String> {
 }
 
 pub(crate) fn deny_list(mut rules: Vec<String>, is_windows: bool) -> String {
-    let twins: Vec<String> = is_windows
-        .then(|| POWERSHELL_TOOL.to_string())
-        .into_iter()
+    if !is_windows {
+        return rules.join(",");
+    }
+    let twins: Vec<String> = std::iter::once(POWERSHELL_TOOL.to_string())
         .chain(rules.iter().filter_map(|rule| twin_of(rule)))
         .collect();
     for twin in twins {
@@ -72,7 +73,8 @@ impl HostShells {
 }
 
 fn switch_for(binary: &str, facts: HostShells) -> Option<(&'static str, &'static str)> {
-    let is_held = Cli::of_binary(binary) == Some(Cli::Claude) && !facts.is_bash_missing();
+    let has_one_shell = facts.is_windows && facts.has_git_bash;
+    let is_held = Cli::of_binary(binary) == Some(Cli::Claude) && has_one_shell;
     is_held.then_some((POWERSHELL_SWITCH, "0"))
 }
 
@@ -137,22 +139,18 @@ mod tests {
     }
 
     #[test]
-    fn a_denied_command_is_denied_in_the_other_shell_both_ways_on_every_system() {
+    fn on_windows_a_denied_command_is_denied_in_the_other_shell_both_ways() {
         for (rule, twin) in [
             ("Bash(git push *)", "PowerShell(git push *)"),
             ("PowerShell(git push *)", "Bash(git push *)"),
             ("Bash(*)", "PowerShell(*)"),
             ("Bash", "PowerShell"),
         ] {
-            for is_windows in [true, false] {
-                let list = deny_list(strings(&[rule, "mcp__*"]), is_windows);
-                let denied: Vec<&str> = list.split(',').collect();
-                assert!(denied.contains(&rule), "{rule}: {list}");
-                assert!(denied.contains(&twin), "{rule}: {list}");
-            }
+            let list = deny_list(strings(&[rule, "mcp__*"]), true);
+            let denied: Vec<&str> = list.split(',').collect();
+            assert!(denied.contains(&rule), "{rule}: {list}");
+            assert!(denied.contains(&twin), "{rule}: {list}");
         }
-        let both = strings(&["Bash(rm *)", "PowerShell(rm *)"]);
-        assert_eq!(deny_list(both, false), "Bash(rm *),PowerShell(rm *)");
     }
 
     #[test]
@@ -162,18 +160,21 @@ mod tests {
     }
 
     #[test]
-    fn elsewhere_a_list_that_names_no_command_is_the_one_it_was_given() {
-        let rules = strings(&["WebFetch", "Read(~/.ssh/**)", "mcp__*"]);
-        assert_eq!(deny_list(rules, false), "WebFetch,Read(~/.ssh/**),mcp__*");
+    fn elsewhere_the_list_is_the_one_it_was_given() {
+        let rules = strings(&["Bash", "Bash(git push:*)", "Read(~/.ssh/**)", "mcp__*"]);
+        assert_eq!(
+            deny_list(rules, false),
+            "Bash,Bash(git push:*),Read(~/.ssh/**),mcp__*"
+        );
         assert_eq!(deny_list(Vec::new(), false), "");
     }
 
     #[test]
-    fn claude_starts_with_its_second_shell_off_and_no_other_agent_is_touched() {
+    fn on_windows_claude_starts_with_its_second_shell_off_and_nothing_else_is_touched() {
         let off = Some(("CLAUDE_CODE_USE_POWERSHELL_TOOL", "0"));
         for binary in ["claude", "claude.exe", "claude.cmd"] {
             assert_eq!(switch_for(binary, WINDOWS), off, "{binary}");
-            assert_eq!(switch_for(binary, MAC), off, "{binary}");
+            assert_eq!(switch_for(binary, MAC), None, "{binary}");
             assert_eq!(switch_for(binary, WINDOWS_WITHOUT_GIT), None, "{binary}");
         }
         for binary in ["codex", "cursor-agent", "git"] {
@@ -182,12 +183,12 @@ mod tests {
     }
 
     #[test]
-    fn the_switch_is_on_every_claude_command_we_make() {
+    fn on_windows_the_switch_is_on_every_claude_command_we_make() {
         let command = crate::path_env::command("claude");
         let has_switch = command
             .get_envs()
             .any(|(name, value)| name == POWERSHELL_SWITCH && value == Some("0".as_ref()));
-        assert_eq!(has_switch, !HostShells::here().is_bash_missing());
+        assert_eq!(has_switch, cfg!(windows) && HostShells::here().has_git_bash);
         let other = crate::path_env::command("codex");
         assert!(!other.get_envs().any(|(name, _)| name == POWERSHELL_SWITCH));
     }

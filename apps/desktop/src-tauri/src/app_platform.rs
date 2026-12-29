@@ -68,17 +68,7 @@ fn os_version() -> Option<String> {
 
 #[cfg(windows)]
 fn os_version() -> Option<String> {
-    use windows_sys::Wdk::System::SystemServices::RtlGetVersion;
-    use windows_sys::Win32::System::SystemInformation::OSVERSIONINFOW;
-
-    let mut told = OSVERSIONINFOW {
-        dwOSVersionInfoSize: u32::try_from(size_of::<OSVERSIONINFOW>()).ok()?,
-        ..Default::default()
-    };
-    if unsafe { RtlGetVersion(&mut told) } != 0 {
-        return None;
-    }
-    let numbers = [told.dwMajorVersion, told.dwMinorVersion, told.dwBuildNumber];
+    let numbers = crate::platform::windows_version::numbers()?;
     clean_version(&numbers.map(|number| number.to_string()).join("."))
 }
 

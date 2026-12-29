@@ -52,8 +52,10 @@ pub(crate) fn worktrees_owner(repo_path: &Path) -> PathBuf {
 }
 
 pub(crate) fn requested_parent(repo_path: &Path, requested: Option<PathBuf>) -> PathBuf {
+    let is_moved_here =
+        |dir: &PathBuf| cfg!(windows) && native_path::same(dir, &in_repo_parent(repo_path));
     match requested {
-        Some(dir) if !native_path::same(&dir, &in_repo_parent(repo_path)) => dir,
+        Some(dir) if !is_moved_here(&dir) => dir,
         _ => worktrees_parent(repo_path),
     }
 }

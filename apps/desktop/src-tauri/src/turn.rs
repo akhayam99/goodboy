@@ -1911,11 +1911,11 @@ mod tests {
         assert!(!cli.iter().any(|a| a == "--bare"));
     }
 
-    fn denied(rules: &[&str]) -> String {
-        crate::providers::one_shell::deny_list(
-            rules.iter().map(|rule| rule.to_string()).collect(),
-            cfg!(windows),
-        )
+    fn denied(list: &str) -> String {
+        match cfg!(windows) {
+            true => format!("{list},PowerShell"),
+            false => list.to_string(),
+        }
     }
 
     #[test]
@@ -1927,7 +1927,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], denied(&["mcp__*"]));
+        assert_eq!(cli[idx + 1], denied("mcp__*"));
     }
 
     #[test]
@@ -1941,7 +1941,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], denied(&["Bash", "WebFetch", "mcp__*"]));
+        assert_eq!(cli[idx + 1], denied("Bash,WebFetch,mcp__*"));
     }
 
     #[test]
@@ -1955,7 +1955,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], denied(&["Bash", "mcp__*"]));
+        assert_eq!(cli[idx + 1], denied("Bash,mcp__*"));
     }
 
     #[test]

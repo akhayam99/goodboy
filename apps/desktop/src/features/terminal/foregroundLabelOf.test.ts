@@ -1,6 +1,10 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { foregroundLabelOf } from './foregroundLabelOf';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('foregroundLabelOf', () => {
   it('keeps a package manager command as typed', () => {
@@ -42,6 +46,7 @@ describe('foregroundLabelOf', () => {
     ['python.exe .\\scripts\\seed.py', 'seed.py'],
     ['.\\gradlew.bat build', 'gradlew build'],
   ])('reads the windows command %s as %s', (command, label) => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
     expect(foregroundLabelOf({ command })).toBe(label);
   });
 

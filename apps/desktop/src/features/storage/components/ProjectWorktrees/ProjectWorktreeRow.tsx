@@ -15,11 +15,9 @@ import { FolderNode } from '../StoragePage/FolderNode';
 import type { RemoveIntent } from '../../folderRemoveCopyOf';
 import { RowRemoveConfirm } from './RowRemoveConfirm';
 import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
-import { tildePath } from '../../../../shared/components/NewWorkspaceForm/tildePath';
 
 type Props = {
   readonly track: WorktreeTrack;
-  readonly home: string | null;
   readonly hostSessionId: SessionId;
   readonly now: number;
   readonly isMeasuring: boolean;
@@ -53,14 +51,7 @@ const STATE_TONE = {
   unavailable: 'text-foreground',
 } as const satisfies Record<WorktreeVerdict, string>;
 
-export const ProjectWorktreeRow = ({
-  track,
-  home,
-  hostSessionId,
-  now,
-  isMeasuring,
-  onLeave,
-}: Props) => {
+export const ProjectWorktreeRow = ({ track, hostSessionId, now, isMeasuring, onLeave }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const isRemoving = useAppStore((state) => state.storageRemovingPaths[track.folder.path] === true);
   const [intent, setIntent] = useState<RemoveIntent | null>(null);
@@ -88,7 +79,7 @@ export const ProjectWorktreeRow = ({
   return (
     <div data-worktree-row={folder.path} data-verdict={verdict} className={rowClass}>
       <FolderNode status={verdict} label={stateLabel} />
-      <Tooltip content={tildePath({ path: folder.path, home })}>
+      <Tooltip content={folder.path}>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-code text-foreground">{title}</span>
           <span className="truncate text-meta text-faint-foreground">

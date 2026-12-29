@@ -77,7 +77,7 @@ When git is missing, a git error reads "Git was not found. Install Git for
 Windows from git-scm.com, then try again." (`proc::git`).
 
 On Windows the `PATH` is the one the app was started with, then the one the
-system keeps for the computer and for the person (`path_env/told_by_windows.rs`),
+system keeps for the computer and for the person (`platform/windows_path.rs`),
 then the folders the installers use (`path_env/install_dirs.rs`). It is read again
 after an install or a sign in from Goodboy, and when a program isn't found, at
 most every 3 seconds (`path_env::look_again`). So a program installed while

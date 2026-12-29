@@ -19,11 +19,9 @@ import { STORAGE_COLUMN } from './storageColumns';
 import { WorktreeRowActions } from './WorktreeRowActions';
 import type { ToggleFolder } from './types';
 import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
-import { tildePath } from '../../../../shared/components/NewWorkspaceForm/tildePath';
 
 type Props = {
   readonly folder: StorageFolder;
-  readonly home: string | null;
   readonly now: number;
   readonly suggestAfterDays: number;
   readonly isSelected: boolean;
@@ -47,7 +45,6 @@ const STATUS_TONE = {
 
 export const WorktreeRow = ({
   folder,
-  home,
   now,
   suggestAfterDays,
   isSelected,
@@ -109,7 +106,7 @@ export const WorktreeRow = ({
           <FolderNode status={status} label={statusLabel} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <Tooltip content={tildePath({ path: folder.path, home })}>
+          <Tooltip content={folder.path}>
             <span className="truncate text-code text-foreground">{title}</span>
           </Tooltip>
           <span className="truncate text-meta text-faint-foreground">

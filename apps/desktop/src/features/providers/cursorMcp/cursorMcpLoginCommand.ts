@@ -9,6 +9,6 @@ type Params = {
 
 export const cursorMcpLoginCommand = ({ repoPath, server }: Params): string =>
   commandThen({
-    first: cdCommand({ path: repoPath }),
+    first: cdCommand({ word: shellWord({ text: repoPath }) }),
     next: `cursor-agent mcp login ${shellWord({ text: server })}`,
   });

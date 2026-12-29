@@ -1,0 +1,504 @@
+claude default plain: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude default rules: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--allowedTools", "Bash(git status *),Read(//work/ledger-core/**),Edit", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__*"]
+  stdin: Some("say hi")
+claude default once: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--settings", "{\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"command\":\"'{exe}' allow-once-hook '{temp}/goodboy-once/run-1' d21009a5936055af08221136bf2a4961aecd6e502dc2a9dc3eb6800c5607c62d 85a285dc09b7233bad4dca64f8c757718f891ec350669db3111dc4ddfe08f1a2 9c3a009c6b0f845ce5f86bc268216abcdc928a11fb09a870adaaf16e436ffb99 ba04efe3b9bcc9c21154971d90146baf7ab521c1faa54de9ce519c741ed49347\",\"timeout\":10,\"type\":\"command\"}],\"matcher\":\"Bash|Edit|mcp__payments__refund\"}]}}", "--allowedTools", "Bash(git status *),Read(//work/ledger-core/**),Edit,Read(//work/notify-relay/README.md)", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude default once in a reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--allowedTools", "Read(//work/ledger-core/**),Read(//work/notify-relay/README.md)", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude default folders: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude default writer: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "Task,Agent,Bash(git push:*),Bash(git push *),Bash(*--no-verify*),Bash(gh pr merge:*),mcp__*"]
+  stdin: Some("say hi")
+claude default lead: ["--resume", "resume-1", "-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--append-system-prompt", "You lead.", "--effort", "high", "--tools", "Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude default shell role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob,Bash", "--allowedTools", "Bash(\"$GOODBOY_BIN\" query github pr:*),Bash('{exe}' query github pr:*),Bash({exe} query github pr:*),Bash(git log:*)", "--disallowedTools", "Task,Agent,Edit,Write,MultiEdit,NotebookEdit,Bash(git push:*),WebFetch,mcp__*"]
+  stdin: Some("run '{exe}' query github pr")
+claude default reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,Bash,mcp__*"]
+  stdin: Some("say hi")
+claude default with servers: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--mcp-config", "/work/.goodboy/mcp.json", "--strict-mcp-config", "--add-dir", "/work/.goodboy/query", "--allowedTools", "mcp__figma__create_session,mcp__figma__get_screenshot,mcp__figma__get_metadata,mcp__figma__get_design_context,mcp__figma__get_variable_defs,mcp__figma__whoami,mcp__plugin_figma_figma__create_session,mcp__plugin_figma_figma__get_screenshot,mcp__plugin_figma_figma__get_metadata,mcp__plugin_figma_figma__get_design_context,mcp__plugin_figma_figma__get_variable_defs,mcp__plugin_figma_figma__whoami", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__figma__add_code_connect_map,mcp__figma__create_branch,mcp__figma__create_generative_plugin,mcp__figma__create_new_file,mcp__figma__create_shader,mcp__figma__generate_diagram,mcp__figma__generate_figma_design,mcp__figma__generate_image,mcp__figma__generate_vector_illustration,mcp__figma__html_to_figma,mcp__figma__send_code_to_figma,mcp__figma__send_code_connect_mappings,mcp__figma__update_generative_plugin,mcp__figma__update_shader,mcp__figma__upload_assets,mcp__figma__use_figma,mcp__figma__weave_upload_asset,mcp__figma__weave_run_tool,mcp__figma__weave_cancel_tool_run,mcp__figma__weave_run_model,mcp__plugin_figma_figma__add_code_connect_map,mcp__plugin_figma_figma__create_branch,mcp__plugin_figma_figma__create_generative_plugin,mcp__plugin_figma_figma__create_new_file,mcp__plugin_figma_figma__create_shader,mcp__plugin_figma_figma__generate_diagram,mcp__plugin_figma_figma__generate_figma_design,mcp__plugin_figma_figma__generate_image,mcp__plugin_figma_figma__generate_vector_illustration,mcp__plugin_figma_figma__html_to_figma,mcp__plugin_figma_figma__send_code_to_figma,mcp__plugin_figma_figma__send_code_connect_mappings,mcp__plugin_figma_figma__update_generative_plugin,mcp__plugin_figma_figma__update_shader,mcp__plugin_figma_figma__upload_assets,mcp__plugin_figma_figma__use_figma,mcp__plugin_figma_figma__weave_upload_asset,mcp__plugin_figma_figma__weave_run_tool,mcp__plugin_figma_figma__weave_cancel_tool_run,mcp__plugin_figma_figma__weave_run_model"]
+  stdin: Some("say hi")
+claude default prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+claude acceptEdits plain: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "acceptEdits", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits rules: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "acceptEdits", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--allowedTools", "Bash(git status *),Read(//work/ledger-core/**),Edit", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits once: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "acceptEdits", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--settings", "{\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"command\":\"'{exe}' allow-once-hook '{temp}/goodboy-once/run-1' d21009a5936055af08221136bf2a4961aecd6e502dc2a9dc3eb6800c5607c62d 85a285dc09b7233bad4dca64f8c757718f891ec350669db3111dc4ddfe08f1a2 9c3a009c6b0f845ce5f86bc268216abcdc928a11fb09a870adaaf16e436ffb99 ba04efe3b9bcc9c21154971d90146baf7ab521c1faa54de9ce519c741ed49347\",\"timeout\":10,\"type\":\"command\"}],\"matcher\":\"Bash|Edit|mcp__payments__refund\"}]}}", "--allowedTools", "Bash(git status *),Read(//work/ledger-core/**),Edit,Read(//work/notify-relay/README.md)", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits once in a reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--allowedTools", "Read(//work/ledger-core/**),Read(//work/notify-relay/README.md)", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits folders: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits writer: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "acceptEdits", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "Task,Agent,Bash(git push:*),Bash(git push *),Bash(*--no-verify*),Bash(gh pr merge:*),mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits lead: ["--resume", "resume-1", "-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--append-system-prompt", "You lead.", "--effort", "high", "--tools", "Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits shell role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob,Bash", "--allowedTools", "Bash(\"$GOODBOY_BIN\" query github pr:*),Bash('{exe}' query github pr:*),Bash({exe} query github pr:*),Bash(git log:*)", "--disallowedTools", "Task,Agent,Edit,Write,MultiEdit,NotebookEdit,Bash(git push:*),WebFetch,mcp__*"]
+  stdin: Some("run '{exe}' query github pr")
+claude acceptEdits reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,Bash,mcp__*"]
+  stdin: Some("say hi")
+claude acceptEdits with servers: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "acceptEdits", "--setting-sources", "project,local", "--mcp-config", "/work/.goodboy/mcp.json", "--strict-mcp-config", "--add-dir", "/work/.goodboy/query", "--allowedTools", "mcp__figma__create_session,mcp__figma__get_screenshot,mcp__figma__get_metadata,mcp__figma__get_design_context,mcp__figma__get_variable_defs,mcp__figma__whoami,mcp__plugin_figma_figma__create_session,mcp__plugin_figma_figma__get_screenshot,mcp__plugin_figma_figma__get_metadata,mcp__plugin_figma_figma__get_design_context,mcp__plugin_figma_figma__get_variable_defs,mcp__plugin_figma_figma__whoami", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__figma__add_code_connect_map,mcp__figma__create_branch,mcp__figma__create_generative_plugin,mcp__figma__create_new_file,mcp__figma__create_shader,mcp__figma__generate_diagram,mcp__figma__generate_figma_design,mcp__figma__generate_image,mcp__figma__generate_vector_illustration,mcp__figma__html_to_figma,mcp__figma__send_code_to_figma,mcp__figma__send_code_connect_mappings,mcp__figma__update_generative_plugin,mcp__figma__update_shader,mcp__figma__upload_assets,mcp__figma__use_figma,mcp__figma__weave_upload_asset,mcp__figma__weave_run_tool,mcp__figma__weave_cancel_tool_run,mcp__figma__weave_run_model,mcp__plugin_figma_figma__add_code_connect_map,mcp__plugin_figma_figma__create_branch,mcp__plugin_figma_figma__create_generative_plugin,mcp__plugin_figma_figma__create_new_file,mcp__plugin_figma_figma__create_shader,mcp__plugin_figma_figma__generate_diagram,mcp__plugin_figma_figma__generate_figma_design,mcp__plugin_figma_figma__generate_image,mcp__plugin_figma_figma__generate_vector_illustration,mcp__plugin_figma_figma__html_to_figma,mcp__plugin_figma_figma__send_code_to_figma,mcp__plugin_figma_figma__send_code_connect_mappings,mcp__plugin_figma_figma__update_generative_plugin,mcp__plugin_figma_figma__update_shader,mcp__plugin_figma_figma__upload_assets,mcp__plugin_figma_figma__use_figma,mcp__plugin_figma_figma__weave_upload_asset,mcp__plugin_figma_figma__weave_run_tool,mcp__plugin_figma_figma__weave_cancel_tool_run,mcp__plugin_figma_figma__weave_run_model"]
+  stdin: Some("say hi")
+claude acceptEdits prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "acceptEdits", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+claude plan plain: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude plan rules: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--allowedTools", "Read(//work/ledger-core/**)", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__*"]
+  stdin: Some("say hi")
+claude plan once: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--settings", "{\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"command\":\"'{exe}' allow-once-hook '{temp}/goodboy-once/run-1' d21009a5936055af08221136bf2a4961aecd6e502dc2a9dc3eb6800c5607c62d 85a285dc09b7233bad4dca64f8c757718f891ec350669db3111dc4ddfe08f1a2 9c3a009c6b0f845ce5f86bc268216abcdc928a11fb09a870adaaf16e436ffb99 ba04efe3b9bcc9c21154971d90146baf7ab521c1faa54de9ce519c741ed49347\",\"timeout\":10,\"type\":\"command\"}],\"matcher\":\"Bash|Edit|mcp__payments__refund\"}]}}", "--allowedTools", "Read(//work/ledger-core/**),Bash(pnpm test --filter ledger-core),Read(//work/notify-relay/README.md),mcp__payments__refund", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude plan once in a reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--allowedTools", "Read(//work/ledger-core/**),Read(//work/notify-relay/README.md)", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude plan folders: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude plan writer: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "Task,Agent,Bash(git push:*),Bash(git push *),Bash(*--no-verify*),Bash(gh pr merge:*),mcp__*"]
+  stdin: Some("say hi")
+claude plan lead: ["--resume", "resume-1", "-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--append-system-prompt", "You lead.", "--effort", "high", "--tools", "Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude plan shell role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob,Bash", "--allowedTools", "Bash(\"$GOODBOY_BIN\" query github pr:*),Bash('{exe}' query github pr:*),Bash({exe} query github pr:*),Bash(git log:*)", "--disallowedTools", "Task,Agent,Edit,Write,MultiEdit,NotebookEdit,Bash(git push:*),WebFetch,mcp__*"]
+  stdin: Some("run '{exe}' query github pr")
+claude plan reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,Bash,mcp__*"]
+  stdin: Some("say hi")
+claude plan with servers: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--mcp-config", "/work/.goodboy/mcp.json", "--strict-mcp-config", "--add-dir", "/work/.goodboy/query", "--allowedTools", "mcp__figma__create_session,mcp__figma__get_screenshot,mcp__figma__get_metadata,mcp__figma__get_design_context,mcp__figma__get_variable_defs,mcp__figma__whoami,mcp__plugin_figma_figma__create_session,mcp__plugin_figma_figma__get_screenshot,mcp__plugin_figma_figma__get_metadata,mcp__plugin_figma_figma__get_design_context,mcp__plugin_figma_figma__get_variable_defs,mcp__plugin_figma_figma__whoami", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__figma__add_code_connect_map,mcp__figma__create_branch,mcp__figma__create_generative_plugin,mcp__figma__create_new_file,mcp__figma__create_shader,mcp__figma__generate_diagram,mcp__figma__generate_figma_design,mcp__figma__generate_image,mcp__figma__generate_vector_illustration,mcp__figma__html_to_figma,mcp__figma__send_code_to_figma,mcp__figma__send_code_connect_mappings,mcp__figma__update_generative_plugin,mcp__figma__update_shader,mcp__figma__upload_assets,mcp__figma__use_figma,mcp__figma__weave_upload_asset,mcp__figma__weave_run_tool,mcp__figma__weave_cancel_tool_run,mcp__figma__weave_run_model,mcp__plugin_figma_figma__add_code_connect_map,mcp__plugin_figma_figma__create_branch,mcp__plugin_figma_figma__create_generative_plugin,mcp__plugin_figma_figma__create_new_file,mcp__plugin_figma_figma__create_shader,mcp__plugin_figma_figma__generate_diagram,mcp__plugin_figma_figma__generate_figma_design,mcp__plugin_figma_figma__generate_image,mcp__plugin_figma_figma__generate_vector_illustration,mcp__plugin_figma_figma__html_to_figma,mcp__plugin_figma_figma__send_code_to_figma,mcp__plugin_figma_figma__send_code_connect_mappings,mcp__plugin_figma_figma__update_generative_plugin,mcp__plugin_figma_figma__update_shader,mcp__plugin_figma_figma__upload_assets,mcp__plugin_figma_figma__use_figma,mcp__plugin_figma_figma__weave_upload_asset,mcp__plugin_figma_figma__weave_run_tool,mcp__plugin_figma_figma__weave_cancel_tool_run,mcp__plugin_figma_figma__weave_run_model"]
+  stdin: Some("say hi")
+claude plan prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+claude bypassPermissions plain: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions rules: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--allowedTools", "Bash(git status *),Read(//work/ledger-core/**),Edit", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions once: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--settings", "{\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"command\":\"'{exe}' allow-once-hook '{temp}/goodboy-once/run-1' d21009a5936055af08221136bf2a4961aecd6e502dc2a9dc3eb6800c5607c62d 85a285dc09b7233bad4dca64f8c757718f891ec350669db3111dc4ddfe08f1a2 9c3a009c6b0f845ce5f86bc268216abcdc928a11fb09a870adaaf16e436ffb99 ba04efe3b9bcc9c21154971d90146baf7ab521c1faa54de9ce519c741ed49347\",\"timeout\":10,\"type\":\"command\"}],\"matcher\":\"Bash|Edit|mcp__payments__refund\"}]}}", "--allowedTools", "Bash(git status *),Read(//work/ledger-core/**),Edit,Read(//work/notify-relay/README.md)", "--disallowedTools", "mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions once in a reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--allowedTools", "Read(//work/ledger-core/**),Read(//work/notify-relay/README.md)", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions folders: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions writer: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "Task,Agent,Bash(git push:*),Bash(git push *),Bash(*--no-verify*),Bash(gh pr merge:*),mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions lead: ["--resume", "resume-1", "-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--append-system-prompt", "You lead.", "--effort", "high", "--tools", "Grep,Glob", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions shell role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "default", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep,Glob,Bash", "--allowedTools", "Bash(\"$GOODBOY_BIN\" query github pr:*),Bash('{exe}' query github pr:*),Bash({exe} query github pr:*),Bash(git log:*)", "--disallowedTools", "Task,Agent,Edit,Write,MultiEdit,NotebookEdit,Bash(git push:*),WebFetch,mcp__*"]
+  stdin: Some("run '{exe}' query github pr")
+claude bypassPermissions reading role: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "plan", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--tools", "Read,Grep", "--disallowedTools", "Task,Agent,Bash,Edit,Write,MultiEdit,NotebookEdit,Bash,mcp__*"]
+  stdin: Some("say hi")
+claude bypassPermissions with servers: ["-p", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--mcp-config", "/work/.goodboy/mcp.json", "--strict-mcp-config", "--add-dir", "/work/.goodboy/query", "--allowedTools", "mcp__figma__create_session,mcp__figma__get_screenshot,mcp__figma__get_metadata,mcp__figma__get_design_context,mcp__figma__get_variable_defs,mcp__figma__whoami,mcp__plugin_figma_figma__create_session,mcp__plugin_figma_figma__get_screenshot,mcp__plugin_figma_figma__get_metadata,mcp__plugin_figma_figma__get_design_context,mcp__plugin_figma_figma__get_variable_defs,mcp__plugin_figma_figma__whoami", "--disallowedTools", "Bash,Bash(git push *),WebFetch,mcp__figma__add_code_connect_map,mcp__figma__create_branch,mcp__figma__create_generative_plugin,mcp__figma__create_new_file,mcp__figma__create_shader,mcp__figma__generate_diagram,mcp__figma__generate_figma_design,mcp__figma__generate_image,mcp__figma__generate_vector_illustration,mcp__figma__html_to_figma,mcp__figma__send_code_to_figma,mcp__figma__send_code_connect_mappings,mcp__figma__update_generative_plugin,mcp__figma__update_shader,mcp__figma__upload_assets,mcp__figma__use_figma,mcp__figma__weave_upload_asset,mcp__figma__weave_run_tool,mcp__figma__weave_cancel_tool_run,mcp__figma__weave_run_model,mcp__plugin_figma_figma__add_code_connect_map,mcp__plugin_figma_figma__create_branch,mcp__plugin_figma_figma__create_generative_plugin,mcp__plugin_figma_figma__create_new_file,mcp__plugin_figma_figma__create_shader,mcp__plugin_figma_figma__generate_diagram,mcp__plugin_figma_figma__generate_figma_design,mcp__plugin_figma_figma__generate_image,mcp__plugin_figma_figma__generate_vector_illustration,mcp__plugin_figma_figma__html_to_figma,mcp__plugin_figma_figma__send_code_to_figma,mcp__plugin_figma_figma__send_code_connect_mappings,mcp__plugin_figma_figma__update_generative_plugin,mcp__plugin_figma_figma__update_shader,mcp__plugin_figma_figma__upload_assets,mcp__plugin_figma_figma__use_figma,mcp__plugin_figma_figma__weave_upload_asset,mcp__plugin_figma_figma__weave_run_tool,mcp__plugin_figma_figma__weave_cancel_tool_run,mcp__plugin_figma_figma__weave_run_model"]
+  stdin: Some("say hi")
+claude bypassPermissions prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--verbose", "--model", "model-1", "--permission-mode", "bypassPermissions", "--setting-sources", "project,local", "--add-dir", "/work/.goodboy/query", "--disallowedTools", "mcp__*"]
+cursor-agent default plain: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default rules: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default once: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default once in a reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default folders: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default writer: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default lead: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default with servers: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent default prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+cursor-agent acceptEdits plain: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits rules: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits once: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits once in a reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits folders: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits writer: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits lead: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits with servers: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent acceptEdits prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+cursor-agent plan plain: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan rules: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan once: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan once in a reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan folders: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan writer: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan lead: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan with servers: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent plan prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+cursor-agent bypassPermissions plain: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--force"]
+  stdin: None
+cursor-agent bypassPermissions rules: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--force"]
+  stdin: None
+cursor-agent bypassPermissions once: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--force"]
+  stdin: None
+cursor-agent bypassPermissions once in a reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent bypassPermissions folders: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent bypassPermissions writer: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--force"]
+  stdin: None
+cursor-agent bypassPermissions lead: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent bypassPermissions shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent bypassPermissions reading role: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--mode", "plan"]
+  stdin: None
+cursor-agent bypassPermissions with servers: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--force"]
+  stdin: None
+cursor-agent bypassPermissions prompt in the words: ["-p", "say hi", "--output-format", "stream-json", "--workspace", "/work/ledger-core", "--model", "model-1", "--force"]
+codex default plain: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default rules: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default once: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default once in a reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default folders: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default writer: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default lead: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-c", "model_reasoning_effort=\"high\"", "-"]
+  stdin: Some("say hi")
+codex default shell role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("run \"$GOODBOY_BIN\" query github pr")
+codex default reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default with servers: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex default prompt in the words: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "--", "say hi"]
+codex acceptEdits plain: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex acceptEdits rules: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex acceptEdits once: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex acceptEdits once in a reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex acceptEdits folders: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex acceptEdits writer: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.exclude_tmpdir_env_var=true", "-c", "sandbox_workspace_write.exclude_slash_tmp=true", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex acceptEdits lead: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-c", "model_reasoning_effort=\"high\"", "-"]
+  stdin: Some("say hi")
+codex acceptEdits shell role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("run \"$GOODBOY_BIN\" query github pr")
+codex acceptEdits reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex acceptEdits with servers: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex acceptEdits prompt in the words: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "--", "say hi"]
+codex plan plain: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan rules: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan once: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan once in a reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan folders: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan writer: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan lead: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-c", "model_reasoning_effort=\"high\"", "-"]
+  stdin: Some("say hi")
+codex plan shell role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("run \"$GOODBOY_BIN\" query github pr")
+codex plan reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan with servers: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex plan prompt in the words: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "--", "say hi"]
+codex bypassPermissions plain: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions rules: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions once: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions once in a reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions folders: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions writer: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.exclude_tmpdir_env_var=true", "-c", "sandbox_workspace_write.exclude_slash_tmp=true", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions lead: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-c", "model_reasoning_effort=\"high\"", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions shell role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("run \"$GOODBOY_BIN\" query github pr")
+codex bypassPermissions reading role: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "read-only", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions with servers: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "-"]
+  stdin: Some("say hi")
+codex bypassPermissions prompt in the words: ["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "--cd", "/work/ledger-core", "-s", "workspace-write", "-c", "sandbox_workspace_write.network_access=true", "--add-dir", "/work/.goodboy/query", "--", "say hi"]
+agy default plain: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default rules: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default once: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default once in a reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default folders: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default writer: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default lead: ["-p", "say hi", "--model", "model-1", "--effort", "high", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default with servers: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy default prompt in the words: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+agy acceptEdits plain: ["-p", "say hi", "--model", "model-1", "--mode", "accept-edits", "--sandbox"]
+  stdin: None
+agy acceptEdits rules: ["-p", "say hi", "--model", "model-1", "--mode", "accept-edits", "--sandbox"]
+  stdin: None
+agy acceptEdits once: ["-p", "say hi", "--model", "model-1", "--mode", "accept-edits", "--sandbox"]
+  stdin: None
+agy acceptEdits once in a reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy acceptEdits folders: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy acceptEdits writer: ["-p", "say hi", "--model", "model-1", "--mode", "accept-edits", "--sandbox"]
+  stdin: None
+agy acceptEdits lead: ["-p", "say hi", "--model", "model-1", "--effort", "high", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy acceptEdits shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy acceptEdits reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy acceptEdits with servers: ["-p", "say hi", "--model", "model-1", "--mode", "accept-edits", "--sandbox"]
+  stdin: None
+agy acceptEdits prompt in the words: ["-p", "say hi", "--model", "model-1", "--mode", "accept-edits", "--sandbox"]
+agy plan plain: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan rules: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan once: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan once in a reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan folders: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan writer: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan lead: ["-p", "say hi", "--model", "model-1", "--effort", "high", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan with servers: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+  stdin: None
+agy plan prompt in the words: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox", "--settings", "{\"permissions\":{\"allow\":[],\"deny\":[\"command(*)\",\"write_file(*)\",\"mcp(*)\",\"execute_url(*)\"]}}"]
+agy bypassPermissions plain: ["-p", "say hi", "--model", "model-1", "--dangerously-skip-permissions"]
+  stdin: None
+agy bypassPermissions rules: ["-p", "say hi", "--model", "model-1", "--dangerously-skip-permissions"]
+  stdin: None
+agy bypassPermissions once: ["-p", "say hi", "--model", "model-1", "--dangerously-skip-permissions"]
+  stdin: None
+agy bypassPermissions once in a reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy bypassPermissions folders: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy bypassPermissions writer: ["-p", "say hi", "--model", "model-1", "--dangerously-skip-permissions"]
+  stdin: None
+agy bypassPermissions lead: ["-p", "say hi", "--model", "model-1", "--effort", "high", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy bypassPermissions shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy bypassPermissions reading role: ["-p", "say hi", "--model", "model-1", "--mode", "plan", "--sandbox"]
+  stdin: None
+agy bypassPermissions with servers: ["-p", "say hi", "--model", "model-1", "--dangerously-skip-permissions"]
+  stdin: None
+agy bypassPermissions prompt in the words: ["-p", "say hi", "--model", "model-1", "--dangerously-skip-permissions"]
+copilot default plain: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default rules: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default once: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default once in a reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default folders: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default writer: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default lead: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query", "--reasoning-effort", "high", "--resume=resume-1"]
+  stdin: None
+copilot default shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default with servers: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot default prompt in the words: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+copilot acceptEdits plain: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=shell", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits rules: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=shell", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits once: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=shell", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits once in a reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits folders: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits writer: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=shell", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits lead: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query", "--reasoning-effort", "high", "--resume=resume-1"]
+  stdin: None
+copilot acceptEdits shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits with servers: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=shell", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot acceptEdits prompt in the words: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=shell", "--add-dir", "/work/.goodboy/query"]
+copilot plan plain: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan rules: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan once: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan once in a reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan folders: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan writer: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan lead: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query", "--reasoning-effort", "high", "--resume=resume-1"]
+  stdin: None
+copilot plan shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan with servers: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot plan prompt in the words: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+copilot bypassPermissions plain: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--allow-all-urls", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions rules: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--allow-all-urls", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions once: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--allow-all-urls", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions once in a reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions folders: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/café", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions writer: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--allow-all-urls", "--add-dir", "/work/notify relay", "--add-dir", "/work/payments-api/", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions lead: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query", "--reasoning-effort", "high", "--resume=resume-1"]
+  stdin: None
+copilot bypassPermissions shell role: ["-p", "run \"$GOODBOY_BIN\" query github pr", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions reading role: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions with servers: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--allow-all-urls", "--add-dir", "/work/.goodboy/query"]
+  stdin: None
+copilot bypassPermissions prompt in the words: ["-p", "say hi", "--model", "model-1", "-C", "/work/ledger-core", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--allow-all-urls", "--add-dir", "/work/.goodboy/query"]
+opencode default plain: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default rules: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default once: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default once in a reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default folders: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default writer: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default lead: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "high", "--session", "resume-1", "--", "say hi"]
+  stdin: None
+opencode default shell role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "run \"$GOODBOY_BIN\" query github pr"]
+  stdin: None
+opencode default reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default with servers: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode default prompt in the words: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+opencode acceptEdits plain: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits rules: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits once: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits once in a reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits folders: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits writer: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits lead: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "high", "--session", "resume-1", "--", "say hi"]
+  stdin: None
+opencode acceptEdits shell role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "run \"$GOODBOY_BIN\" query github pr"]
+  stdin: None
+opencode acceptEdits reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits with servers: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode acceptEdits prompt in the words: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+opencode plan plain: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan rules: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan once: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan once in a reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan folders: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan writer: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan lead: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--variant", "high", "--session", "resume-1", "--", "say hi"]
+  stdin: None
+opencode plan shell role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "run \"$GOODBOY_BIN\" query github pr"]
+  stdin: None
+opencode plan reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan with servers: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+  stdin: None
+opencode plan prompt in the words: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "goodboy-read-only", "--", "say hi"]
+opencode bypassPermissions plain: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--dangerously-skip-permissions", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions rules: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--dangerously-skip-permissions", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions once: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--dangerously-skip-permissions", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions once in a reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions folders: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions writer: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--dangerously-skip-permissions", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions lead: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "high", "--session", "resume-1", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions shell role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "run \"$GOODBOY_BIN\" query github pr"]
+  stdin: None
+opencode bypassPermissions reading role: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions with servers: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--dangerously-skip-permissions", "--", "say hi"]
+  stdin: None
+opencode bypassPermissions prompt in the words: ["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--dangerously-skip-permissions", "--", "say hi"]

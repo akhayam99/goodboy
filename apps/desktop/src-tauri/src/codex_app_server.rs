@@ -217,6 +217,10 @@ mod tests {
     use crate::proc::play::player_argv;
     use crate::util::test_time::at_most;
 
+    #[cfg(not(windows))]
+    const PATIENCE: Duration = Duration::from_secs(5);
+
+    #[cfg(windows)]
     const PATIENCE: Duration = Duration::from_secs(20);
 
     fn temp_cwd() -> String {

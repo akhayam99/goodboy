@@ -1,6 +1,10 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { withoutAbsolutePaths } from './pathText';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('withoutAbsolutePaths', () => {
   it.each([
@@ -11,6 +15,7 @@ describe('withoutAbsolutePaths', () => {
     ['type "C:\\Users\\Rowan Vale\\ledger-core\\a.ts"', 'type "a.ts"'],
     ['keep src/a.ts', 'keep src/a.ts'],
   ])('%s reads %s', (text, sent) => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
     expect(withoutAbsolutePaths({ text })).toBe(sent);
   });
 });

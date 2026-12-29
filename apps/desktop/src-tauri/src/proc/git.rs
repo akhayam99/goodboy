@@ -353,8 +353,10 @@ impl Git {
             command
                 .env("GIT_ASKPASS", "")
                 .env("SSH_ASKPASS", "")
-                .env("GCM_INTERACTIVE", "0")
                 .env("GIT_SSH_COMMAND", BATCH_SSH_COMMAND);
+        }
+        if self.batch_auth && cfg!(windows) {
+            command.env("GCM_INTERACTIVE", "0");
         }
         for (key, value) in &self.envs {
             command.env(key, value);
@@ -853,7 +855,7 @@ mod tests {
 
         assert_eq!(recorded_env(&fake, "GIT_ASKPASS"), "");
         assert_eq!(recorded_env(&fake, "SSH_ASKPASS"), "");
-        assert_eq!(recorded_env(&fake, "GCM_INTERACTIVE"), "0");
+        assert_eq!(recorded_env(&fake, "GCM_INTERACTIVE") == "0", cfg!(windows));
         assert_eq!(
             recorded_env(&fake, "GIT_SSH_COMMAND"),
             "ssh -oBatchMode=yes"

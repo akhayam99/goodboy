@@ -62,6 +62,8 @@ mod live_work;
 mod local_image;
 mod local_model;
 mod logging;
+#[cfg(all(test, unix))]
+mod mac_and_linux_tests;
 mod mail;
 mod mail_sender;
 mod mcp_claude_config;

@@ -9,7 +9,7 @@ const PLAIN = /^[\w@%+=:,./-]+$/;
 const PLAIN_IN_POWERSHELL = /^[\w./\\:][\w+=:./\\-]*$/;
 
 export const shellWord = ({ text }: Params): string => {
-  const clean = text.replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+  const clean = text.replace(/[\u0000-\u001F\u007F]/g, ' ');
   const plain = isWindows() ? PLAIN_IN_POWERSHELL : PLAIN;
   return plain.test(clean) ? clean : shellQuote({ value: clean });
 };

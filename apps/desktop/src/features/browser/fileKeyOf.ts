@@ -6,7 +6,8 @@ type Params = {
   readonly home: string | null;
 };
 
-const HOME_PREFIX = /^~[\\/]/;
+const HOME_PREFIX = /^~[/]/;
+const WINDOWS_HOME_PREFIX = /^~[\\/]/;
 const DRIVE_PATH = /^[a-z]:[\\/]/i;
 
 const expanded = ({ path, home }: Params): string => {
@@ -14,10 +15,11 @@ const expanded = ({ path, home }: Params): string => {
   if (isFileAddress({ url: trimmed })) {
     return addressTextOf({ url: trimmed });
   }
-  if (HOME_PREFIX.test(trimmed) && home !== null) {
-    return `${home}/${trimmed.replace(HOME_PREFIX, '')}`;
+  if (home === null) {
+    return trimmed;
   }
-  return trimmed;
+  const prefix = DRIVE_PATH.test(home) ? WINDOWS_HOME_PREFIX : HOME_PREFIX;
+  return prefix.test(trimmed) ? `${home}/${trimmed.replace(prefix, '')}` : trimmed;
 };
 
 export const fileKeyOf = ({ path, home }: Params): string => {

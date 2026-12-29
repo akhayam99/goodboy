@@ -10,7 +10,7 @@ afterEach(() => {
 describe('changeDirectoryInput', () => {
   it('clears whatever is typed on the prompt before the cd, and presses Enter after it', () => {
     expect(changeDirectoryInput({ path: '/repos/notify-relay' })).toBe(
-      `${KILL_LINE}cd /repos/notify-relay\r`,
+      `${KILL_LINE}cd '/repos/notify-relay'\r`,
     );
   });
 

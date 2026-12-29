@@ -1,3 +1,4 @@
+import { isWindows } from '../../shared/platform/isWindows';
 import { withoutReasonCodesOf } from './withoutReasonCodesOf';
 
 export type DisplayPlace = Readonly<{
@@ -13,8 +14,10 @@ type Params = {
 const WORKTREE_ID = /\bgb-[0-9a-z]{5,}\b/g;
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g;
 const HOME_PATH = /(?:\/(?:Users|home)\/[\w.-]+|~)\/[^\s"'`,;)]*/g;
-const WINDOWS_HOME_PATH = /(?:[a-z]:[\\/]users[\\/][^\\/:"'`<>|\n]{1,64}|~)[\\/][^\s"'`,;)]*/gi;
+const WINDOWS_HOME_PATH =
+  /(?:(?<![a-z0-9])[a-z]:[\\/]users[\\/][^\\/:"'`<>|\n]{1,64}|~)[\\/][^\s"'`,;)]*/gi;
 const WINDOWS_WORKTREE = /[\\/]\.goodboy[\\/]wt[\\/][^\\/]+$/i;
+const DRIVE = /^[a-z]:$/i;
 const BLANKS = /\s{2,}/g;
 const FALLBACK_PLACE = 'its worktree';
 
@@ -28,18 +31,19 @@ const pathLabelOf = ({ path, places }: PathParams): string => {
   if (placed !== undefined) {
     return placed.label;
   }
-  if (WINDOWS_WORKTREE.test(path)) {
+  if (isWindows() && WINDOWS_WORKTREE.test(path)) {
     return FALLBACK_PLACE;
   }
   return path
-    .split(/[\\/]/)
-    .filter((part) => part !== '' && part !== '~' && !part.endsWith(':'))
+    .split(isWindows() ? /[\\/]/ : '/')
+    .filter((part) => part !== '' && part !== '~' && !(isWindows() && DRIVE.test(part)))
     .slice(-2)
     .join('/');
 };
 
 export const displayTextOf = ({ text, places }: Params): string => {
-  const withoutPaths = [WINDOWS_HOME_PATH, HOME_PATH].reduce(
+  const patterns = isWindows() ? [WINDOWS_HOME_PATH, HOME_PATH] : [HOME_PATH];
+  const withoutPaths = patterns.reduce(
     (shown, pattern) => shown.replace(pattern, (path) => pathLabelOf({ path, places })),
     text,
   );

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { redactReport } from './redactReport';
 
 const REDACT_BUDGET_MS = 250;
@@ -14,6 +14,10 @@ const elapsedMs = ({ text }: TimedParams): number => {
   redactReport({ text });
   return performance.now() - startedAt;
 };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('redactReport pathological input', () => {
   it('redacts a dotted local part with no at sign under budget', () => {
@@ -40,10 +44,13 @@ describe('redactReport pathological input', () => {
     ['file addresses', 'file:///C:/a b/'],
     ['brackets', '/tmp/)'],
   ])('redacts a run of %s under budget', (_label, part) => {
-    expect(elapsedMs({ text: part.repeat(PATHOLOGICAL_LENGTH) })).toBeLessThan(REDACT_BUDGET_MS);
-    expect(elapsedMs({ text: `D:\\${part.repeat(PATHOLOGICAL_LENGTH)}` })).toBeLessThan(
-      REDACT_BUDGET_MS,
-    );
+    for (const system of ['Macintosh; Intel Mac OS X 10_15_7', 'Windows NT 10.0; Win64; x64']) {
+      vi.stubGlobal('navigator', { userAgent: `Mozilla/5.0 (${system})` });
+      expect(elapsedMs({ text: part.repeat(PATHOLOGICAL_LENGTH) })).toBeLessThan(REDACT_BUDGET_MS);
+      expect(elapsedMs({ text: `D:\\${part.repeat(PATHOLOGICAL_LENGTH)}` })).toBeLessThan(
+        REDACT_BUDGET_MS,
+      );
+    }
   });
 
   it('still redacts ordinary addresses', () => {

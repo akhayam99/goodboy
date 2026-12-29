@@ -1,0 +1,14 @@
+claude: ("claude", [("PATH", Some("{path}"))], None)
+cursor-agent: ("cursor-agent", [("PATH", Some("{path}"))], None)
+codex: ("codex", [("PATH", Some("{path}"))], None)
+agy: ("agy", [("PATH", Some("{path}"))], None)
+copilot: ("copilot", [("PATH", Some("{path}"))], None)
+opencode: ("opencode", [("PATH", Some("{path}"))], None)
+/opt/tools/claude: ("/opt/tools/claude", [("PATH", Some("{path}"))], None)
+git: ("git", [("PATH", Some("{path}"))], None)
+gh: ("gh", [("PATH", Some("{path}"))], None)
+node: ("node", [("PATH", Some("{path}"))], None)
+goodboy-acp: ("goodboy-acp", [("PATH", Some("{path}"))], None)
+the login path has no doubles: true
+a program with a slash: Some("/opt/x/y")
+sh: true

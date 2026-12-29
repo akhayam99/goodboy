@@ -11,7 +11,7 @@ export const prepareRestart = async ({ reason }: Params): Promise<void> => {
   try {
     await invokeCommand<ReadonlyArray<string>>('restart_prepare');
   } catch (error) {
-    await invokeCommand('restart_abort').catch(() => undefined);
+    await invokeCommand('restart_abort');
     throw error;
   }
 };

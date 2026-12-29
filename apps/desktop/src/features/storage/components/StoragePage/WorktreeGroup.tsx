@@ -9,7 +9,6 @@ import type { StorageFolderTerminals } from '../../../../store/slices/storage/ty
 import type { StorageFolderGroup } from '../../groupStorageFolders';
 import { WorktreeRow } from './WorktreeRow';
 import type { ToggleFolder } from './types';
-import { useHomeFolder } from '../../../../shared/hooks/useHomeFolder';
 
 const VISIBLE_ROWS = 4;
 
@@ -35,7 +34,6 @@ export const WorktreeGroup = ({
   onToggle,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
-  const home = useHomeFolder();
   const removing = useAppStore((state) => state.storageRemovingPaths);
   const measuringPath = useAppStore((state) => state.storageMeasuringPath);
   const visible = isOpen ? group.folders : group.folders.slice(0, VISIBLE_ROWS);
@@ -67,7 +65,6 @@ export const WorktreeGroup = ({
           <WorktreeRow
             key={folder.path}
             folder={folder}
-            home={home}
             now={now}
             suggestAfterDays={suggestAfterDays}
             isSelected={selected.has(folder.path)}

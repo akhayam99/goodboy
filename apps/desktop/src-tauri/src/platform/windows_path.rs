@@ -42,7 +42,7 @@ fn text_of(root: HKEY, key: &str, name: &str) -> Option<OsString> {
     Some(OsString::from_wide(&text[..end]))
 }
 
-pub(super) fn paths() -> [OsString; 2] {
+pub(crate) fn paths() -> [OsString; 2] {
     [
         (HKEY_LOCAL_MACHINE, OF_THE_COMPUTER),
         (HKEY_CURRENT_USER, OF_THE_PERSON),

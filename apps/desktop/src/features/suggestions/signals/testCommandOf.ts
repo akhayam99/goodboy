@@ -9,7 +9,7 @@ type Params = {
 };
 
 export const testCommandOf = ({ base, manager, target, cwd }: Params): MoveCommand => ({
-  text: `${base}${manager === 'npm' ? ' --' : ''} ${shellWord({ text: target })}`,
+  text: `${base}${manager === 'npm' ? ' --' : ''} ${shellWord({ text: target.trim() })}`,
   cwd,
   mode: 'type',
   scriptId: null,

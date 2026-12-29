@@ -1,0 +1,69 @@
+# Edit /Users/rowan/repos/ledger-core/src/index.ts now
+agent: Edit src/index.ts now
+phone: Edit index.ts now
+report: Edit ~/…/index.ts now
+
+# Edit /Users/rowan/repos/ledger-core/src/index.ts: the total is wrong
+agent: Edit src/index.ts: the total is wrong
+phone: Edit index.ts: the total is wrong
+report: Edit ~/…/index.ts: the total is wrong
+
+# /Users/rowan/repos/ledger-core: 3 files changed
+agent: repos/ledger-core: 3 files changed
+phone: ledger-core: 3 files changed
+report: ~/… 3 files changed
+
+# Read ~/repos/ledger-core/README.md, then stop
+agent: Read ledger-core/README.md, then stop
+phone: Read README.md, then stop
+report: Read ~/… then stop
+
+# Look in ~/repos/ledger-core: it holds the total
+agent: Look in repos/ledger-core: it holds the total
+phone: Look in ledger-core: it holds the total
+report: Look in ~/… it holds the total
+
+# Run it in /Users/rowan/repos/ledger-core then git status
+agent: Run it in repos/ledger-core then git status
+phone: Run it in ledger-core then git status
+report: Run it in ~/… then git status
+
+# cd /Users/rowan/repos/ledger-core && pnpm test
+agent: cd repos/ledger-core && pnpm test
+phone: cd ledger-core && pnpm test
+report: cd ~/… && pnpm test
+
+# cwd:/Users/rowan/repos/ledger-core/src/index.ts
+agent: cwd:src/index.ts
+phone: cwd:index.ts
+report: cw~/…/index.ts
+
+# Copy /Users/rowan/repos/ledger-core/a.ts to /Users/rowan/repos/ledger-core/b.ts
+agent: Copy ledger-core/a.ts to ledger-core/b.ts
+phone: Copy a.ts to b.ts
+report: Copy ~/…/a.ts to ~/…/b.ts
+
+# Keep src/a.ts and docs/b.md
+agent: Keep src/a.ts and docs/b.md
+phone: Keep src/a.ts and docs/b.md
+report: Keep src/a.ts and docs/b.md
+
+# Compare /tmp/refund.txt with /etc/hosts
+agent: Compare /tmp/refund.txt with /etc/hosts
+phone: Compare refund.txt with hosts
+report: Compare /tmp/refund.txt with /etc/hosts
+
+# spawn in /Users/rowan/repos/ledger-core failed with code 1
+agent: spawn in repos/ledger-core failed with code 1
+phone: spawn in ledger-core failed with code 1
+report: spawn in ~/… failed with code 1
+
+# ENOENT: no such file or directory, open '/Users/rowan/repos/ledger-core/a folder/a.ts'
+agent: ENOENT: no such file or directory, open 'ledger-core/a folder/a.ts'
+phone: ENOENT: no such file or directory, open 'a folder/a.ts'
+report: ENOENT: no such file or directory, open '~/… folder/a.ts'
+
+# It took 10:30 minutes
+agent: It took 10:30 minutes
+phone: It took 10:30 minutes
+report: It took 10:30 minutes

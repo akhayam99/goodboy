@@ -280,7 +280,7 @@ fn home_forms(home: &Path) -> Vec<PathBuf> {
 }
 
 fn read_rules(base: &Path, below: &str) -> Vec<String> {
-    let text = format!("{}/{below}", base.to_string_lossy());
+    let text = base.join(below).to_string_lossy().into_owned();
     let mut spellings = vec![with_slashes(&text), from_git(&text)];
     spellings.dedup();
     spellings

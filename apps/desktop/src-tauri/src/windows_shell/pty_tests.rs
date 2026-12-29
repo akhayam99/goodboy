@@ -158,7 +158,7 @@ fn a_typed_command_goes_on_only_after_the_folder() {
         typed(&tab, ran);
         wait_for_code(&tab, 3, ran);
 
-        let kept = "cd 'C:\\goodboy no'; if ($?) { Write-Output ran-$(6*7) }";
+        let kept = "cd 'C:\\acme no'; if ($?) { Write-Output ran-$(6*7) }";
         typed(&tab, kept);
         wait_for_code(&tab, 1, kept);
         assert!(!tab.text().contains("ran-42"), "{}", shell.display());

@@ -1,3 +1,5 @@
+import { isWindows } from '../../shared/platform/isWindows';
+
 const SEGMENT = String.raw`[^\s/\\'"\x60,;:()<>{}\[\]]+`;
 const SEPARATED = String.raw`[\\/]${SEGMENT}`;
 const PATH_PATTERN = new RegExp(
@@ -7,7 +9,7 @@ const PATH_PATTERN = new RegExp(
 
 const SYSTEM_PATH = /^[/](?:dev|tmp|usr|bin|etc|opt|var)[/]/;
 
-const WINDOWS_HOME = /[a-z]:[\\/]+users[\\/]+[^\\/:"'\x60<>|\n]{1,64}(?=[\\/])/gi;
+const WINDOWS_HOME = /(?<![a-z0-9])[a-z]:[\\/]+users[\\/]+[^\\/:"'\x60<>|\n]{1,64}(?=[\\/])/gi;
 
 type Params = {
   readonly text: string;
@@ -23,8 +25,6 @@ const leafOf = ({ text }: Params): string => {
 };
 
 export const withoutAbsolutePaths = ({ text, isSystemKept = false }: KeepParams): string =>
-  text
-    .replace(WINDOWS_HOME, '~')
-    .replace(PATH_PATTERN, (path) =>
-      isSystemKept && path !== text && SYSTEM_PATH.test(path) ? path : leafOf({ text: path }),
-    );
+  (isWindows() ? text.replace(WINDOWS_HOME, '~') : text).replace(PATH_PATTERN, (path) =>
+    isSystemKept && path !== text && SYSTEM_PATH.test(path) ? path : leafOf({ text: path }),
+  );

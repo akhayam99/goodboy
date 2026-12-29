@@ -5,7 +5,7 @@ export const relaunchPrepared = async (): Promise<void> => {
   try {
     await relaunch();
   } catch (error) {
-    await invokeCommand('restart_abort').catch(() => undefined);
+    await invokeCommand('restart_abort');
     throw error;
   }
 };

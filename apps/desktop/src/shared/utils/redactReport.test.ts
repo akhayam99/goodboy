@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { redactReport } from './redactReport';
 
 type CorpusCase = {
@@ -127,116 +127,6 @@ const CORPUS: ReadonlyArray<CorpusCase> = [
     label: 'tmp folder',
     text: 'lock /tmp/goodboy-rowan/lockfile',
     expected: 'lock /tmp/…',
-  },
-  {
-    label: 'windows home with a space in the name',
-    text: 'open C:\\Users\\Rowan Vale\\cascadia\\.env failed for Rowan',
-    expected: 'open ~/…/.env failed for [user]',
-  },
-  {
-    label: 'windows home with a space, alone and in quotes',
-    text: "cwd 'C:\\Users\\Rowan Vale' is not a repository",
-    expected: "cwd '~' is not a repository",
-  },
-  {
-    label: 'windows home with a space, alone',
-    text: 'directory not found: C:\\Users\\Rowan Vale',
-    expected: 'directory not found: ~',
-  },
-  {
-    label: 'windows home with a quote, a comma and brackets in the name',
-    text: "at C:\\Users\\O'Neil, Rowan (Acme)\\cascadia\\App.tsx:12:4",
-    expected: 'at ~/…/App.tsx:12:4',
-  },
-  {
-    label: 'mac home with a space in the name',
-    text: 'open /Users/Rowan Vale/cascadia/.env failed for Vale',
-    expected: 'open ~/…/.env failed for [user]',
-  },
-  {
-    label: 'mac folder with spaces that ends the path',
-    text: 'spawn in /Users/rowan/Harborline Site Notes failed with code 1',
-    expected: 'spawn in ~/… failed with code 1',
-  },
-  {
-    label: 'windows project on another disk',
-    text: 'open D:\\work\\cascadia\\.env failed',
-    expected: 'open D:/…/.env failed',
-  },
-  {
-    label: 'windows project on another disk with spaces and forward slashes',
-    text: 'worktree d:/Acme Work/cascadia site is locked',
-    expected: 'worktree d:/… is locked',
-  },
-  {
-    label: 'windows project outside the home folder',
-    text: 'open C:\\work\\cascadia\\App.tsx',
-    expected: 'open C:/…/App.tsx',
-  },
-  {
-    label: 'verbatim windows path',
-    text: 'canonicalize \\\\?\\C:\\Users\\Rowan Vale\\cascadia: denied',
-    expected: 'canonicalize ~/…: denied',
-  },
-  {
-    label: 'verbatim windows path on another disk',
-    text: 'read \\\\?\\D:\\work\\cascadia\\a.ts',
-    expected: 'read D:/…/a.ts',
-  },
-  {
-    label: 'windows path written twice escaped',
-    text: 'Os { path: "C:\\\\Users\\\\Rowan Vale\\\\cascadia\\\\.env" }',
-    expected: 'Os { path: "~/…/.env" }',
-  },
-  {
-    label: 'network share',
-    text: 'open \\\\harborline-nas\\Rowan Vale\\cascadia\\.env failed',
-    expected: 'open //…/.env failed',
-  },
-  {
-    label: 'verbatim network share',
-    text: 'open \\\\?\\UNC\\harborline-nas\\work\\.env failed',
-    expected: 'open //…/.env failed',
-  },
-  {
-    label: 'file name with spaces',
-    text: 'open "C:\\Users\\rowan\\Rowan Vale salary.xlsx"',
-    expected: 'open "~/…"',
-  },
-  {
-    label: 'two windows paths in one line',
-    text: 'rename D:\\work\\Acme Site to C:\\Users\\Rowan Vale\\b.ts',
-    expected: 'rename D:/… ~/b.ts',
-  },
-  {
-    label: 'a folder, then a second path with a space in the user name',
-    text: 'copy /Users/Rowan Vale/Acme Site to /Users/Rowan Vale/Acme Notes',
-    expected: 'copy ~/… ~/…',
-  },
-  {
-    label: 'file address of a windows folder with a space',
-    text: 'loaded file:///C:/Users/Rowan Vale/cascadia/index.html for Vale',
-    expected: 'loaded [url] for [user]',
-  },
-  {
-    label: 'file address with the space written as a code',
-    text: 'loaded file:///C:/Users/Rowan%20Vale/cascadia/index.html for Rowan',
-    expected: 'loaded [url] for [user]',
-  },
-  {
-    label: 'volume without a letter',
-    text: 'open \\\\?\\Volume{1a2b}\\Users\\Rowan Vale\\cascadia\\.env failed',
-    expected: 'open //…/.env failed',
-  },
-  {
-    label: 'list of folders where a private one follows a system one',
-    text: 'PATH C:\\Windows\\system32;C:\\Users\\Rowan Vale\\bin\\a.exe',
-    expected: 'PATH C:\\Windows\\system32;~/…/a.exe',
-  },
-  {
-    label: 'windows system path stays',
-    text: 'spawn C:\\Program Files\\nodejs\\node.exe ENOENT',
-    expected: 'spawn C:\\Program Files\\nodejs\\node.exe ENOENT',
   },
   {
     label: 'system path stays',
@@ -396,22 +286,156 @@ const CORPUS: ReadonlyArray<CorpusCase> = [
   },
 ];
 
+const WINDOWS_CORPUS: ReadonlyArray<CorpusCase> = [
+  {
+    label: 'windows home with a space in the name',
+    text: 'open C:\\Users\\Rowan Vale\\cascadia\\.env failed for Rowan',
+    expected: 'open ~/…/.env failed for [user]',
+  },
+  {
+    label: 'windows home with a space, alone and in quotes',
+    text: "cwd 'C:\\Users\\Rowan Vale' is not a repository",
+    expected: "cwd '~' is not a repository",
+  },
+  {
+    label: 'windows home with a space, alone',
+    text: 'directory not found: C:\\Users\\Rowan Vale',
+    expected: 'directory not found: ~',
+  },
+  {
+    label: 'windows home with a quote, a comma and brackets in the name',
+    text: "at C:\\Users\\O'Neil, Rowan (Acme)\\cascadia\\App.tsx:12:4",
+    expected: 'at ~/…/App.tsx:12:4',
+  },
+  {
+    label: 'home with a space as Git Bash writes it',
+    text: 'open /c/Users/Rowan Vale/cascadia/.env failed for Vale',
+    expected: 'open ~/…/.env failed for [user]',
+  },
+  {
+    label: 'folder with spaces that ends a path of Git Bash',
+    text: 'spawn in /c/Users/rowan/Harborline Site Notes failed with code 1',
+    expected: 'spawn in ~/… failed with code 1',
+  },
+  {
+    label: 'windows project on another disk',
+    text: 'open D:\\work\\cascadia\\.env failed',
+    expected: 'open D:/…/.env failed',
+  },
+  {
+    label: 'windows project on another disk with spaces and forward slashes',
+    text: 'worktree d:/Acme Work/cascadia site is locked',
+    expected: 'worktree d:/… is locked',
+  },
+  {
+    label: 'windows project outside the home folder',
+    text: 'open C:\\work\\cascadia\\App.tsx',
+    expected: 'open C:/…/App.tsx',
+  },
+  {
+    label: 'verbatim windows path',
+    text: 'canonicalize \\\\?\\C:\\Users\\Rowan Vale\\cascadia: denied',
+    expected: 'canonicalize ~/…: denied',
+  },
+  {
+    label: 'verbatim windows path on another disk',
+    text: 'read \\\\?\\D:\\work\\cascadia\\a.ts',
+    expected: 'read D:/…/a.ts',
+  },
+  {
+    label: 'windows path written twice escaped',
+    text: 'Os { path: "C:\\\\Users\\\\Rowan Vale\\\\cascadia\\\\.env" }',
+    expected: 'Os { path: "~/…/.env" }',
+  },
+  {
+    label: 'network share',
+    text: 'open \\\\harborline-nas\\Rowan Vale\\cascadia\\.env failed',
+    expected: 'open //…/.env failed',
+  },
+  {
+    label: 'verbatim network share',
+    text: 'open \\\\?\\UNC\\harborline-nas\\work\\.env failed',
+    expected: 'open //…/.env failed',
+  },
+  {
+    label: 'file name with spaces',
+    text: 'open "C:\\Users\\rowan\\Rowan Vale salary.xlsx"',
+    expected: 'open "~/…"',
+  },
+  {
+    label: 'two windows paths in one line',
+    text: 'rename D:\\work\\Acme Site to C:\\Users\\Rowan Vale\\b.ts',
+    expected: 'rename D:/… ~/b.ts',
+  },
+  {
+    label: 'a folder, then a second path with a space in the user name',
+    text: 'copy /c/Users/Rowan Vale/Acme Site to /c/Users/Rowan Vale/Acme Notes',
+    expected: 'copy ~/… ~/…',
+  },
+  {
+    label: 'file address of a windows folder with a space',
+    text: 'loaded file:///C:/Users/Rowan Vale/cascadia/index.html for Vale',
+    expected: 'loaded [url] for [user]',
+  },
+  {
+    label: 'file address with the space written as a code',
+    text: 'loaded file:///C:/Users/Rowan%20Vale/cascadia/index.html for Rowan',
+    expected: 'loaded [url] for [user]',
+  },
+  {
+    label: 'volume without a letter',
+    text: 'open \\\\?\\Volume{1a2b}\\Users\\Rowan Vale\\cascadia\\.env failed',
+    expected: 'open //…/.env failed',
+  },
+  {
+    label: 'list of folders where a private one follows a system one',
+    text: 'PATH C:\\Windows\\system32;C:\\Users\\Rowan Vale\\bin\\a.exe',
+    expected: 'PATH C:\\Windows\\system32;~/…/a.exe',
+  },
+  {
+    label: 'windows system path stays',
+    text: 'spawn C:\\Program Files\\nodejs\\node.exe ENOENT',
+    expected: 'spawn C:\\Program Files\\nodejs\\node.exe ENOENT',
+  },
+];
+
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)';
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const holds = ({ text, names, expected, absent = [], present = [] }: CorpusCase): void => {
+  const redacted = redactReport({ text, names });
+  if (expected !== undefined) {
+    expect(redacted).toBe(expected);
+  }
+  absent.forEach((fragment) => expect(redacted).not.toContain(fragment));
+  present.forEach((fragment) => expect(redacted).toContain(fragment));
+};
+
 describe('redactReport corpus', () => {
   it('holds at least forty cases', () => {
     expect(CORPUS.length).toBeGreaterThanOrEqual(40);
   });
 
-  it.each(CORPUS)('$label', ({ text, names, expected, absent = [], present = [] }) => {
-    const redacted = redactReport({ text, names });
-    if (expected !== undefined) {
-      expect(redacted).toBe(expected);
-    }
-    absent.forEach((fragment) => expect(redacted).not.toContain(fragment));
-    present.forEach((fragment) => expect(redacted).toContain(fragment));
+  it.each(CORPUS)('$label', (entry) => {
+    vi.stubGlobal('navigator', { userAgent: MAC });
+    holds(entry);
   });
 
-  it('is idempotent on its own output', () => {
-    CORPUS.forEach(({ text, names }) => {
+  it.each([...CORPUS, ...WINDOWS_CORPUS])('on windows, $label', (entry) => {
+    vi.stubGlobal('navigator', { userAgent: WINDOWS });
+    holds(entry);
+  });
+
+  it.each([
+    { userAgent: MAC, corpus: CORPUS },
+    { userAgent: WINDOWS, corpus: [...CORPUS, ...WINDOWS_CORPUS] },
+  ])('is idempotent on its own output: $userAgent', ({ userAgent, corpus }) => {
+    vi.stubGlobal('navigator', { userAgent });
+    corpus.forEach(({ text, names }) => {
       const once = redactReport({ text, names });
       expect(redactReport({ text: once, names })).toBe(once);
     });

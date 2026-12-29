@@ -15,6 +15,8 @@ pub(crate) mod audio_system;
 pub(crate) mod browser_keys;
 #[cfg(target_os = "macos")]
 pub(crate) mod contacts;
+#[cfg(windows)]
+pub(crate) mod disk_space;
 #[cfg(target_os = "macos")]
 pub(crate) mod dns_sd;
 #[cfg(target_os = "macos")]
@@ -49,3 +51,7 @@ pub(crate) mod web_snapshot;
 pub(crate) mod web_text;
 pub(crate) mod web_url;
 pub(crate) mod web_user_agent;
+#[cfg(windows)]
+pub(crate) mod windows_path;
+#[cfg(windows)]
+pub(crate) mod windows_version;

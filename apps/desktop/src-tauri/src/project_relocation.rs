@@ -590,7 +590,6 @@ impl<T> OptionalRow<T> for Result<T, rusqlite::Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::util::native_path;
 
     fn test_root(name: &str) -> std::path::PathBuf {
         let root = std::env::temp_dir().join(format!(
@@ -827,7 +826,14 @@ mod tests {
         assert_eq!(messages[4], "folder not found");
     }
 
+    #[cfg(unix)]
     fn lists(output: &std::process::Output, folder: &std::path::Path) -> bool {
+        String::from_utf8_lossy(&output.stdout).contains(folder.to_string_lossy().as_ref())
+    }
+
+    #[cfg(windows)]
+    fn lists(output: &std::process::Output, folder: &std::path::Path) -> bool {
+        use crate::util::native_path;
         let wanted = native_path::canonicalize(folder).expect("folder is there");
         String::from_utf8_lossy(&output.stdout)
             .lines()

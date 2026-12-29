@@ -10,10 +10,14 @@ export const tildePath = ({ path, home }: Params): string => {
   if (home === null || home === '') {
     return path;
   }
-  const below = relativePathOf({ path, root: home });
-  if (below === null) {
-    return path;
+  if (path === home) {
+    return '~';
   }
-  const separator = isWindowsPath({ path }) ? '\\' : '/';
-  return ['~', ...below.split('/').filter((part) => part !== '')].join(separator);
+  if (!isWindowsPath({ path: home })) {
+    return path.startsWith(`${home}/`) ? `~${path.slice(home.length)}` : path;
+  }
+  const below = relativePathOf({ path, root: home });
+  return below === null
+    ? path
+    : ['~', ...below.split('/').filter((part) => part !== '')].join('\\');
 };

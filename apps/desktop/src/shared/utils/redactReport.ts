@@ -1,3 +1,4 @@
+import { isWindows } from '../platform/isWindows';
 import { redactPaths } from './redactPaths/redactPaths';
 import { redactSecrets } from './redactSecrets';
 
@@ -83,7 +84,7 @@ const redactUrl = ({ scheme, rest }: RedactUrlParams): string => {
     return `${lowerScheme}://${host}${path}`;
   }
   if (lowerScheme === 'file') {
-    return `${scheme}://${rest}`;
+    return isWindows() ? `${scheme}://${rest}` : REDACTED_URL;
   }
   if (host === '' || isPrivateHost({ host })) {
     return REDACTED_URL;
@@ -130,15 +131,6 @@ type RedactReportParams = {
   readonly names?: ReadonlyArray<string>;
 };
 
-type UserParams = {
-  readonly users: ReadonlyArray<string>;
-};
-
-const userWordsOf = ({ users }: UserParams): ReadonlyArray<string> =>
-  [...new Set(users.flatMap((user) => [user, ...user.split(/(?:[\s,]|%20)+/)]))]
-    .filter((word) => word.length >= MIN_NAME_LENGTH)
-    .sort((left, right) => right.length - left.length);
-
 export const redactReport = ({ text, names = [] }: RedactReportParams): string => {
   const withoutUrls = text.replace(URL_PATTERN, (_match, scheme: string, rest: string) =>
     redactUrl({ scheme, rest }),
@@ -147,11 +139,11 @@ export const redactReport = ({ text, names = [] }: RedactReportParams): string =
   const withoutEmails = withoutSecrets
     .replace(SCP_REMOTE_PATTERN, REDACTED_URL)
     .replace(EMAIL_PATTERN, REDACTED_EMAIL);
-  const { text: withoutPaths, users } = redactPaths({ text: withoutEmails });
+  const { text: withoutPaths, users } = redactPaths({ text: withoutEmails, source: text });
   const withoutIds = withoutPaths.replace(UUID_PATTERN, REDACTED_ID);
   const withoutIps = withoutIds.replace(IPV4_PATTERN, REDACTED_IP);
   const withoutNames = redactNames({ text: withoutIps, names });
-  return userWordsOf({ users }).reduce(
+  return users.reduce(
     (carried, user) => replaceWord({ text: carried, word: user, replacement: REDACTED_USER }),
     withoutNames,
   );

@@ -11,8 +11,6 @@ mod install_dirs;
 mod launch;
 mod npm_launcher;
 mod program_search;
-#[cfg(windows)]
-mod told_by_windows;
 
 #[cfg(test)]
 mod launch_tests;
@@ -354,7 +352,7 @@ fn compute_path() -> (String, bool) {
 #[cfg(windows)]
 fn compute_path() -> (String, bool) {
     let inherited = std::env::var_os("PATH").unwrap_or_default();
-    let [computer, person] = told_by_windows::paths();
+    let [computer, person] = crate::platform::windows_path::paths();
     let lookup = |name: &str| std::env::var(name).ok();
     let static_dirs = install_dirs::windows_install_dirs(&lookup, None);
     let search =

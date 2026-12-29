@@ -9,7 +9,7 @@ const NODE: &str = "node.exe";
 const SCRIPT: &str = "index.js";
 
 pub(crate) const UNKNOWN_SHAPE: &str =
-    "Goodboy can't start this version of Cursor. Update Cursor, then try again.";
+    "This version of Cursor doesn't start from here. Update Cursor, then try again.";
 
 pub(crate) struct Behind {
     pub node: PathBuf,
