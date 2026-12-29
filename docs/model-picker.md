@@ -66,7 +66,9 @@ lives in the Lead's **⋯** menu and in a workflow step's own field, never in th
 Every provider is an icon button in one row. Its name is the accessible name and the
 tooltip, never visible text. The row ends with an add button and, for a CLI provider,
 the settings icon. The arrow keys move along the provider row, down the model rows
-and across the effort levels, and each arrow picks what it lands on. A model axis with more
+and across the effort levels, and each arrow picks what it lands on. A muted line under
+the row says when the provider in view is not a plain choice (`useProviderStanding`) and,
+on Windows, that Codex can't use your connected tools (`canCallGoodboy`). A model axis with more
 than `ROUTING_PICKER_CONSTANTS.modelListThreshold` options (Cursor, OpenRouter) gets a
 search field above its rows. Models are rows. The picked row shows its version and,
 under it, its Version, Checkpoint and Variant chips. A model with five versions is
