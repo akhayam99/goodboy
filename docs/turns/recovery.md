@@ -238,7 +238,8 @@ workspace, or when the person next opens that workspace.
   the person denied is read from the chat again (`storedDenialsOf`). A
   resumed turn passes the budget check like any other.
 - A step of a closed or saved run (`isRunReadOnlyIn`) loses its row at the next
-  read, and a Lead or a helper never gets one.
+  read. A turn that the run of a Lead owns never gets one, while a helper of a
+  finished tree that a person writes to does.
 - The main window says once per launch when a due row belongs to another
   workspace. It learns of rows scheduled in other windows when it next reads.
 

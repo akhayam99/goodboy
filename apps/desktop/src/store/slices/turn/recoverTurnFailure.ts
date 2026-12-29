@@ -397,7 +397,9 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     return await retryTurn({ provider, model: spawnModel, isSessionLost });
   }
   if (failure.kind === 'usage_limit' && !cancelledBeforeFailure) {
-    const isAutoTurn = origin === 'delegation';
+    const isAutoTurn =
+      origin === 'delegation' ||
+      (origin === 'mount-continuation' && (childTurn !== null || earlyAgentKind === 'auto'));
     const isOffered =
       usageLimitResetAtMs !== null &&
       !isAutoTurn &&
@@ -441,7 +443,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         body: usageLimitNoticeOf({
           provider,
           resetWords,
-          isHeldByLead: isAutoTurn && childTurn !== null,
+          isHeldByLead: origin === 'delegation' && childTurn !== null,
         }),
         sessionId,
         workspaceId: session.workspaceId,

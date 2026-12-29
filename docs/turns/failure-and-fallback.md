@@ -121,9 +121,10 @@ offers **Continue at** that time next to **Retry**. Nothing is scheduled until
 the person clicks. Starting it, and what drops it, is in
 [recovery.md](recovery.md#a-continue-after-a-usage-limit).
 
-A turn of a Lead or of its helpers (`origin: 'delegation'`) records no stop. A
-turn sent beside the tree would reach neither its budget nor its results, and a
-helper that no provider can take already waits in its attempt for the reset.
+A turn that the run of a Lead owns records no stop: `origin: 'delegation'`, or the
+turn that follows a project a Lead or a working helper asked for. A turn sent beside
+the tree would reach neither its budget nor its results. What a helper does instead is in
+[providers.md](../auto/providers.md#a-provider-that-stops-mid-work).
 
 Any other failure leaves the agent in `error` with a retryable error event.
 
