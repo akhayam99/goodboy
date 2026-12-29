@@ -317,7 +317,7 @@ impl Desk {
             "conversations.history" => self.history(asked),
             "conversations.replies" => self.replies(asked),
             "chat.getPermalink" => {
-                json!({"ok": true, "permalink": "https://harborline.slack.test/p1"})
+                json!({"ok": true, "permalink": "https://slack.com/archives/C1/p1"})
             }
             "chat.postMessage" => self.post(asked),
             "reactions.add" => self.react(asked),

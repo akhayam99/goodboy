@@ -1,7 +1,6 @@
 use std::collections::{HashMap, VecDeque};
+use std::hash::{BuildHasher, RandomState};
 use std::sync::{Arc, Mutex};
-
-use sha2::{Digest, Sha256};
 
 use super::clock::{Clock, MacClock};
 use super::SlackConnection;
@@ -26,6 +25,7 @@ struct Lane {
 
 #[derive(Default)]
 struct Lanes {
+    seed_of_this_run: RandomState,
     known: HashMap<String, SlackConnection>,
     lanes: HashMap<(String, String), Lane>,
 }
@@ -44,13 +44,6 @@ fn calls_a_minute(method: &str, share: Share) -> usize {
         Share::Person => most,
         Share::Reader => most - most / READER_LEAVES_ONE_IN,
     }
-}
-
-fn token_key(token: &str) -> String {
-    Sha256::digest(token.as_bytes())
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
 }
 
 fn person_key(person: &SlackConnection) -> String {
@@ -85,8 +78,12 @@ impl Lane {
 }
 
 impl Lanes {
+    fn token_key(&self, token: &str) -> String {
+        format!("{:016x}", self.seed_of_this_run.hash_one(token))
+    }
+
     fn lane(&mut self, token: &str, method: &str) -> &mut Lane {
-        let token = token_key(token);
+        let token = self.token_key(token);
         let owner = self.known.get(&token).map(person_key).unwrap_or(token);
         self.lanes.entry((owner, method.to_string())).or_default()
     }
@@ -127,16 +124,14 @@ impl Pace {
     }
 
     pub(super) fn person_of(&self, token: &str) -> Option<SlackConnection> {
-        lock_or_recover(&self.lanes)
-            .known
-            .get(&token_key(token))
-            .cloned()
+        let lanes = lock_or_recover(&self.lanes);
+        lanes.known.get(&lanes.token_key(token)).cloned()
     }
 
     pub(super) fn learn(&self, token: &str, person: &SlackConnection) {
-        let token = token_key(token);
         let owner = person_key(person);
         let mut lanes = lock_or_recover(&self.lanes);
+        let token = lanes.token_key(token);
         if lanes.known.contains_key(&token) {
             return;
         }

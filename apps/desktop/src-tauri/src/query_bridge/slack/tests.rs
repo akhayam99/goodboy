@@ -228,7 +228,7 @@ async fn words_from_slack_come_in_a_frame_they_cannot_close() {
     assert!(bridge.text("users", json!({})).await.starts_with(FRAME));
     assert_eq!(
         bridge.text("permalink", args).await,
-        "https://harborline.slack.test/p1"
+        "https://slack.com/archives/C1/p1"
     );
 }
 
