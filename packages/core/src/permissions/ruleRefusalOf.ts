@@ -9,6 +9,10 @@ type WordParams = {
   readonly word: string;
 };
 
+type TextParams = {
+  readonly text: string;
+};
+
 const RUNS_ANYTHING: ReadonlySet<string> = new Set([
   'bash',
   'sh',
@@ -20,14 +24,41 @@ const RUNS_ANYTHING: ReadonlySet<string> = new Set([
   'exec',
   'nohup',
   'time',
+  'powershell',
+  'pwsh',
+  'cmd',
+  'wsl',
 ]);
 
 const LIST_BREAKERS: ReadonlyArray<string> = ['(', ')', ',', '\n', '\r'];
 
-const programOf = ({ word }: WordParams): string => {
-  const bare = word.replaceAll('"', '').replaceAll("'", '').replaceAll('\\', '');
-  return bare.slice(bare.lastIndexOf('/') + 1);
+const QUOTES: ReadonlyArray<string> = ['"', "'"];
+
+const DRIVE_START = /^["']?[a-z]:[\\/]/i;
+
+const PROGRAM_SUFFIX = '.exe';
+
+const firstWordOf = ({ text }: TextParams): string => {
+  const start = text.trimStart();
+  const from = DRIVE_START.test(start) ? start.indexOf(':') + 1 : 0;
+  const end = start.slice(from).search(/[\s:]/);
+  return end === -1 ? start : start.slice(0, from + end);
 };
+
+const programsOf = ({ word }: WordParams): ReadonlyArray<string> => {
+  const bare = word.replaceAll('"', '').replaceAll("'", '').toLowerCase();
+  const joined = bare.replaceAll('\\', '');
+  const names = [
+    joined.slice(joined.lastIndexOf('/') + 1),
+    bare.slice(Math.max(bare.lastIndexOf('/'), bare.lastIndexOf('\\')) + 1),
+  ];
+  return names.map((name) =>
+    name.endsWith(PROGRAM_SUFFIX) ? name.slice(0, -PROGRAM_SUFFIX.length) : name,
+  );
+};
+
+const hasOpenQuote = ({ word }: WordParams): boolean =>
+  QUOTES.some((quote) => word.split(quote).length % 2 === 0);
 
 export const ruleRefusalOf = ({ pattern, decision }: Params): string | null => {
   const text = pattern.argsMatcher ?? '';
@@ -37,10 +68,13 @@ export const ruleRefusalOf = ({ pattern, decision }: Params): string | null => {
   if (decision !== 'allow' || pattern.tool !== 'Bash' || text === '') {
     return null;
   }
-  const word = text.trimStart().split(/[\s:]/, 1)[0] ?? '';
-  const program = programOf({ word });
-  if (RUNS_ANYTHING.has(program)) {
-    return `"${program}" can run any command, so it can't be always allowed.`;
+  const word = firstWordOf({ text });
+  const runner = programsOf({ word }).find((program) => RUNS_ANYTHING.has(program));
+  if (runner !== undefined) {
+    return `"${runner}" can run any command, so it can't be always allowed.`;
+  }
+  if (hasOpenQuote({ word })) {
+    return "A program with a space in its path can't be always allowed.";
   }
   return word.includes('=')
     ? "A command that starts by setting a variable can't be always allowed."

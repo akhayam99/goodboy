@@ -1,4 +1,5 @@
 import type { PermissionRulePattern } from '@goodboy/types';
+import { rulePathOf } from './rulePathOf';
 
 type MatchParams = {
   readonly toolName: string;
@@ -121,23 +122,90 @@ const stringifyInput = ({ toolName, input }: MatchParams): string => {
   if (toolName === 'Bash') {
     return stringField({ input, key: 'command' }) ?? JSON.stringify(input);
   }
-  if (FILE_PATH_TOOLS.has(toolName)) {
-    return stringField({ input, key: 'file_path' }) ?? JSON.stringify(input);
-  }
   return JSON.stringify(input);
 };
+
+const SEARCH_TOOLS: ReadonlySet<string> = new Set(['Grep', 'Glob']);
 
 const readTargetOf = ({ toolName, input }: MatchParams): string | null => {
   if (input === null || typeof input !== 'object') {
     return null;
   }
-  const path =
-    toolName === 'Read'
-      ? stringField({ input, key: 'file_path' })
-      : toolName === 'Grep' || toolName === 'Glob'
-        ? stringField({ input, key: 'path' })
-        : null;
-  return path !== null && path.startsWith('/') ? path : null;
+  if (toolName === 'Read') {
+    return stringField({ input, key: 'file_path' });
+  }
+  return SEARCH_TOOLS.has(toolName) ? stringField({ input, key: 'path' }) : null;
+};
+
+const editTargetOf = ({ toolName, input }: MatchParams): string | null => {
+  if (!FILE_PATH_TOOLS.has(toolName) || input === null || typeof input !== 'object') {
+    return null;
+  }
+  return stringField({ input, key: 'file_path' });
+};
+
+type PathGlob = {
+  readonly exact: ReadonlyArray<GlobToken>;
+  readonly folded: ReadonlyArray<GlobToken>;
+};
+
+const pathGlobOf = ({ glob }: GlobParams): PathGlob => ({
+  exact: tokenizeGlob({ glob }),
+  folded: tokenizeGlob({ glob: glob.toLowerCase() }),
+});
+
+type PathGlobTestParams = {
+  readonly pathGlob: PathGlob;
+  readonly text: string;
+  readonly isFolded: boolean;
+};
+
+const pathGlobTest = ({ pathGlob, text, isFolded }: PathGlobTestParams): boolean =>
+  isFolded
+    ? globTest({ tokens: pathGlob.folded, text: text.toLowerCase() })
+    : globTest({ tokens: pathGlob.exact, text });
+
+const readMatcherOf = ({ glob }: GlobParams): ToolMatcher => {
+  const spelled = glob.startsWith('/') ? null : rulePathOf({ path: glob });
+  const pathGlob = pathGlobOf({ glob: spelled === null ? glob : `/${spelled}` });
+  return {
+    matches: ({ toolName, input }) => {
+      const path = readTargetOf({ toolName, input });
+      const rulePath = path === null ? null : rulePathOf({ path });
+      if (rulePath === null) {
+        return false;
+      }
+      const isFolded = rulePath !== path;
+      const text = `/${rulePath}`;
+      return (
+        pathGlobTest({ pathGlob, text, isFolded }) ||
+        pathGlobTest({ pathGlob, text: `${text}/`, isFolded })
+      );
+    },
+  };
+};
+
+type EditMatcherParams = GlobParams & {
+  readonly tool: string;
+};
+
+const editMatcherOf = ({ tool, glob }: EditMatcherParams): ToolMatcher => {
+  const pathGlob = pathGlobOf({ glob: rulePathOf({ path: glob }) ?? glob });
+  return {
+    matches: ({ toolName, input }) => {
+      if (toolName !== tool) {
+        return false;
+      }
+      const path = editTargetOf({ toolName, input });
+      const text = path ?? stringifyInput({ toolName, input });
+      const rulePath = path === null ? null : rulePathOf({ path });
+      return pathGlobTest({
+        pathGlob,
+        text: rulePath ?? text,
+        isFolded: rulePath !== null && rulePath !== path,
+      });
+    },
+  };
 };
 
 type PatternTextParams = {
@@ -154,19 +222,14 @@ export const parseToolPattern = ({ pattern }: PatternTextParams): ToolMatcher =>
     return { matches: ({ toolName }) => toolName === tool };
   }
   const tool = pattern.slice(0, parenIdx).trim();
-  const tokens = tokenizeGlob({ glob: pattern.slice(parenIdx + 1, pattern.lastIndexOf(')')) });
+  const glob = pattern.slice(parenIdx + 1, pattern.lastIndexOf(')'));
   if (tool === 'Read') {
-    return {
-      matches: ({ toolName, input }) => {
-        const path = readTargetOf({ toolName, input });
-        if (path === null) {
-          return false;
-        }
-        const text = `//${path.slice(1)}`;
-        return globTest({ tokens, text }) || globTest({ tokens, text: `${text}/` });
-      },
-    };
+    return readMatcherOf({ glob });
   }
+  if (FILE_PATH_TOOLS.has(tool)) {
+    return editMatcherOf({ tool, glob });
+  }
+  const tokens = tokenizeGlob({ glob });
   return {
     matches: ({ toolName, input }) =>
       toolName === tool && globTest({ tokens, text: stringifyInput({ toolName, input }) }),

@@ -159,16 +159,38 @@ describe('oncePatternText', () => {
     ).toEqual({ tool: 'Read', argsMatcher: '//work/ledger-core/**' });
   });
 
-  it('keeps the bare tool name for a Grep with no absolute path', () => {
-    expect(oncePatternText({ toolName: 'Grep', input: { pattern: 'x' } })).toBe('Grep');
-    expect(oncePatternText({ toolName: 'Grep', input: { pattern: 'x', path: 'src' } })).toBe(
-      'Grep',
-    );
-    expect(oncePatternText({ toolName: 'Glob', input: { pattern: 'x', path: '/' } })).toBe('Glob');
+  it.each([
+    ['Grep', { pattern: 'x' }],
+    ['Grep', { pattern: 'x', path: 'src' }],
+    ['Glob', { pattern: 'x', path: '/' }],
+    ['Grep', { pattern: 'x', path: '\\\\harborline\\share' }],
+    ['Read', {}],
+  ])('allows that %s alone when no folder can be read from %j', (toolName, input) => {
+    const grant = oncePatternText({ toolName, input });
+    expect(exactGrantOf({ grant: grant ?? '' })).toEqual({
+      tool: toolName,
+      field: '*',
+      value: JSON.stringify(input),
+    });
   });
 
-  it('falls back to the bare tool name of a read when the field is missing', () => {
-    expect(oncePatternText({ toolName: 'Read', input: {} })).toBe('Read');
+  it.each([
+    ['Read', { file_path: 'C:\\work\\ledger-core\\README.md' }, '//c/work/ledger-core/README.md'],
+    ['Read', { file_path: 'c:/work/ledger-core/README.md' }, '//c/work/ledger-core/README.md'],
+    ['Grep', { pattern: 'x', path: 'C:\\work\\ledger-core\\src' }, '//c/work/ledger-core/src/**'],
+    ['Glob', { pattern: 'x', path: 'C:\\work\\ledger-core\\' }, '//c/work/ledger-core/**'],
+  ])('scopes a %s of %j to its place on the disk', (toolName, input, scope) => {
+    expect(oncePatternText({ toolName, input })).toBe(`Read(${scope})`);
+  });
+
+  it('never writes a Windows path with rule syntax in it as a rule', () => {
+    const page = 'C:\\work\\ledger-core\\app\\[id]\\page.tsx';
+    const read = oncePatternText({ toolName: 'Read', input: { file_path: page } });
+    expect(exactGrantOf({ grant: read ?? '' })).toEqual({
+      tool: 'Read',
+      field: 'file_path',
+      value: page,
+    });
   });
 
   it('grants nothing when a command or an edit names no target', () => {
@@ -237,6 +259,32 @@ describe('what a saved rule may hold', () => {
     );
   });
 
+  it.each([
+    'powershell -Command "ls"',
+    'PowerShell.exe -c ls',
+    'pwsh -c ls',
+    'cmd /c dir',
+    'CMD.EXE /c dir',
+    'wsl ls',
+    '/c/Windows/System32/cmd.exe /c dir',
+    'C:/Windows/System32/cmd.exe /c dir',
+    '"C:\\Windows\\System32\\cmd.exe" /c dir',
+    '"C:/Program Files/PowerShell/7/pwsh.exe" -c ls',
+    '"/Applications/Acme Tools/run" --all',
+  ])('never always allows %s', (command) => {
+    const { isSavable } = prefixRuleFor({ toolName: 'Bash', input: { command } });
+    expect(isSavable).toBe(false);
+  });
+
+  it.each(['powershell *', 'cmd.exe:*', 'C:/Windows/System32/cmd.exe *', '"C:\\bin\\pwsh.exe" *'])(
+    'refuses the typed rule %s',
+    (argsMatcher) => {
+      const pattern = { tool: 'Bash', argsMatcher };
+      expect(ruleRefusalOf({ pattern, decision: 'allow' })).toContain('can run any command');
+      expect(ruleRefusalOf({ pattern, decision: 'deny' })).toBeNull();
+    },
+  );
+
   it('never offers to forbid the app its own tool', () => {
     for (const bin of ['"$GOODBOY_BIN"', '$GOODBOY_BIN']) {
       const command = `${bin} query mount fork --mount m-1`;
@@ -294,6 +342,16 @@ describe('prefixRuleFor read tools', () => {
     });
     expect(rule.pattern).toEqual({ tool: 'Read', argsMatcher: '//work/notify-relay/docs/**' });
     expect(rule.label).toBe('Always allow reads in notify-relay/docs');
+  });
+
+  it('names the folder of a Windows path and never all reads', () => {
+    const rule = prefixRuleFor({
+      toolName: 'Read',
+      input: { file_path: 'C:\\work\\notify-relay\\docs\\README.md' },
+    });
+    expect(rule.pattern).toEqual({ tool: 'Read', argsMatcher: '//c/work/notify-relay/docs/**' });
+    expect(rule.label).toBe('Always allow reads in notify-relay/docs');
+    expect(rule.isSavable).toBe(true);
   });
 
   it('keeps a bare read rule when no absolute path is asked', () => {

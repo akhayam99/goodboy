@@ -14,6 +14,8 @@ describe('an allow once', () => {
       { file_path: '/work/a.ts', old_string: '1', new_string: '3' },
     ],
     ['Bash', { command: 'pnpm test' }, { command: 'pnpm test --all' }],
+    ['Glob', { pattern: '*.ts' }, { pattern: '**' }],
+    ['Grep', { pattern: 'x', path: 'src' }, { pattern: 'x', path: '\\\\harborline\\share' }],
   ])('of %s covers the call that was shown and not another', (toolName, shown, other) => {
     expect(onceReachOf({ toolName, input: shown, limits: NO_ONCE_LIMITS })).toBe('call');
     expect(oncePatternText({ toolName, input: other })).not.toBe(
@@ -23,7 +25,7 @@ describe('an allow once', () => {
 
   it.each([
     ['Grep', { pattern: 'refund', path: '/work/ledger-core/src' }],
-    ['Glob', { pattern: '*.ts' }],
+    ['Glob', { pattern: '*.ts', path: 'C:\\work\\ledger-core' }],
     ['Odd tool (x)', { a: 1 }],
   ])('of %s lasts until the turn ends, since no rule names that call', (toolName, input) => {
     expect(onceReachOf({ toolName, input, limits: NO_ONCE_LIMITS })).toBe('turn');

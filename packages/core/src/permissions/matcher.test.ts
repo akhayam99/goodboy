@@ -122,6 +122,43 @@ describe('compiledToolMatcher', () => {
   });
 });
 
+describe('rules on Windows paths', () => {
+  it.each([
+    'Read(//c/work/ledger-core/**)',
+    'Read(//C/Work/Ledger-Core/**)',
+    'Read(C:\\work\\ledger-core\\**)',
+    'Read(c:/work/ledger-core/**)',
+  ])('%s holds for the same folder in every spelling', (pattern) => {
+    const m = parseToolPattern({ pattern });
+    for (const path of [
+      'C:\\work\\ledger-core\\src\\a.ts',
+      'c:/Work/ledger-core/src/a.ts',
+      '\\\\?\\C:\\work\\ledger-core\\a.ts',
+    ]) {
+      expect(m.matches({ toolName: 'Read', input: { file_path: path } }), path).toBe(true);
+    }
+    for (const path of ['C:\\work\\ledger-core-old\\a.ts', 'D:\\work\\ledger-core\\a.ts']) {
+      expect(m.matches({ toolName: 'Read', input: { file_path: path } }), path).toBe(false);
+    }
+  });
+
+  it.each(['Edit(/c/work/**)', 'Edit(C:\\work\\**)', 'Edit(C:/work/**)'])(
+    '%s holds for an edit in that folder',
+    (pattern) => {
+      const m = parseToolPattern({ pattern });
+      expect(m.matches({ toolName: 'Edit', input: { file_path: 'c:\\Work\\a\\b.ts' } })).toBe(true);
+      expect(m.matches({ toolName: 'Edit', input: { file_path: 'c:\\other\\b.ts' } })).toBe(false);
+    },
+  );
+
+  it('leaves the case of a path that is not of Windows alone', () => {
+    const m = parseToolPattern({ pattern: 'Read(//work/ledger-core/**)' });
+    expect(m.matches({ toolName: 'Read', input: { file_path: '/Work/ledger-core/a.ts' } })).toBe(
+      false,
+    );
+  });
+});
+
 describe('scoped read rules', () => {
   const matcher = parseToolPattern({ pattern: 'Read(//work/ledger-core/apps/billing/**)' });
 

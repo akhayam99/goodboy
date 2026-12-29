@@ -67,9 +67,10 @@ workspace, project or session, and the most specific rule that fits wins.
   Allow and says in one sentence what to do instead. The phone and the voice
   command get the same sentence.
 - No rule is saved for `bash`, `sh`, `zsh`, `env`, `sudo`, `xargs`, `eval`,
-  `exec`, `nohup` or `time`, for a command that starts by setting a variable, or
-  with a bracket, a comma or a line break in it, since each would allow far more
-  than it says (`ruleRefusalOf`). The card leaves out **Always allow** there, and
+  `exec`, `nohup`, `time`, `powershell`, `pwsh`, `cmd` or `wsl`, by name or by
+  path, for a program with a space in its path, for a command that starts by
+  setting a variable, or with a bracket, a comma or a line break in it, since
+  each would allow far more than it says (`ruleRefusalOf`). The card leaves out **Always allow** there, and
   the Add rule form says why. A rule saved before this stays until you remove it,
   unless it would split the CLI's list.
 - On an agent that Auto started, the grant travels with the continue into the
@@ -87,8 +88,10 @@ workspace, project or session, and the most specific rule that fits wins.
   always allow whose turn never started (`useIsStoppedBeforeAnswer`).
 - A once allow of a Read is scoped to its file: `Read(//absolute/path)`; one of a
   Grep or Glob with an absolute `path` is scoped to that folder
-  (`Read(//absolute/dir/**)`), and without one it stays the bare tool, which a
-  read-only role drops. On the
+  (`Read(//absolute/dir/**)`). When the call names no folder that can be read
+  from it, the allow covers that whole call and nothing more. A Windows path is
+  written `//c/work/...`, as the CLI compares it (`rulePathOf`), and a rule finds
+  it in any spelling and case. On the
   Lead it goes through the `permissionOnceAllows` of the `user` outbox row, since
   the Lead's turn starts from the runtime, not the message.
 - **Deny**, and **Deny and tell why**, answer this call only: a once decision, no

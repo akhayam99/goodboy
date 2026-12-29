@@ -1,6 +1,7 @@
 import type { PermissionRulePattern } from '@goodboy/types';
 import { exactGrantText, WHOLE_INPUT } from './exactGrantText';
 import { isPlainRuleText } from './isPlainRuleText';
+import { rulePathOf } from './rulePathOf';
 import { ruleRefusalOf } from './ruleRefusalOf';
 
 type OwnToolParams = {
@@ -159,8 +160,8 @@ const parentFolderOf = ({ path }: PathParams): string => {
 const scopeText = ({ path }: PathParams): string => `//${path.slice(1)}`;
 
 const readScopeOf = ({ toolName, input }: ActionTarget): string | null => {
-  const path = pathFieldOf({ toolName, input });
-  if (!path.startsWith('/')) {
+  const path = rulePathOf({ path: pathFieldOf({ toolName, input }) });
+  if (path === null) {
     return null;
   }
   if (toolName === 'Read') {
@@ -184,20 +185,21 @@ export const oncePatternText = ({ toolName, input }: ActionTarget): string | nul
   if (toolName === 'Read') {
     const path = filePathOf({ input });
     if (path === '') {
-      return toolName;
+      return wholeCallText({ toolName, input });
     }
-    if (!isPlainRuleText({ text: path })) {
+    const rulePath = rulePathOf({ path });
+    if (!isPlainRuleText({ text: rulePath ?? path })) {
       return exactGrantText({ tool: toolName, field: 'file_path', value: path });
     }
-    return `${toolName}(${path.startsWith('/') ? `/${path}` : path})`;
+    return `${toolName}(${rulePath === null ? path : `/${rulePath}`})`;
   }
   if (toolName === 'Grep' || toolName === 'Glob') {
     const scope = readScopeOf({ toolName, input });
     if (scope === null) {
-      return toolName;
+      return wholeCallText({ toolName, input });
     }
     const path = pathFieldOf({ toolName, input });
-    return isPlainRuleText({ text: path })
+    return isPlainRuleText({ text: rulePathOf({ path }) ?? path })
       ? `Read(${scope})`
       : exactGrantText({ tool: toolName, field: 'path', value: path });
   }
