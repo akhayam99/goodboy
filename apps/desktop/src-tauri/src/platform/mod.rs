@@ -11,6 +11,8 @@ pub(crate) mod audio_permission;
 pub(crate) mod audio_process;
 #[cfg(target_os = "macos")]
 pub(crate) mod audio_system;
+#[cfg(windows)]
+pub(crate) mod browser_keys;
 #[cfg(target_os = "macos")]
 pub(crate) mod contacts;
 #[cfg(target_os = "macos")]
@@ -21,6 +23,9 @@ pub(crate) mod fn_hold;
 pub(crate) mod interface_addresses;
 #[cfg(target_os = "macos")]
 pub(crate) mod key_monitor;
+#[cfg(windows)]
+pub(crate) mod library_search;
+pub(crate) mod one_app;
 #[cfg(target_os = "macos")]
 pub(crate) mod passkey_enclave;
 #[cfg(target_os = "macos")]

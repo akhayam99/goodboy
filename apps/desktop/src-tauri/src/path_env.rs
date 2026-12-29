@@ -6,11 +6,14 @@ use std::time::{Duration, Instant};
 use crate::proc::probe;
 use crate::proc::program::program;
 
+mod cursor_launcher;
 mod install_dirs;
 mod launch;
 mod line_length;
 mod npm_launcher;
 mod program_search;
+#[cfg(windows)]
+mod told_by_windows;
 
 #[cfg(test)]
 mod launch_tests;
@@ -36,6 +39,8 @@ static RESOLVED_ENV: Mutex<Slot<Vec<(String, String)>>> = Mutex::new(Slot {
 
 const PROBE_TIMEOUT: Duration = Duration::from_secs(3);
 const MAX_PROBE_FAILURES: u8 = 3;
+#[cfg(windows)]
+const BETWEEN_LOOKS: Duration = Duration::from_secs(3);
 
 fn resolve<T: 'static>(slot: &Mutex<Slot<T>>, compute: impl FnOnce() -> (T, bool)) -> &'static T {
     let mut guard = slot.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -59,6 +64,46 @@ pub fn resolved_path() -> &'static str {
     resolve(&RESOLVED_PATH, compute_path).as_str()
 }
 
+#[cfg(not(windows))]
+pub(crate) fn look_again() {}
+
+#[cfg(windows)]
+pub(crate) fn look_again() {
+    let (fresh, _) = compute_path();
+    let mut slot = RESOLVED_PATH
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if slot.value.is_some_and(|known| *known == fresh) {
+        return;
+    }
+    slot.value = Some(Box::leak(Box::new(fresh)));
+}
+
+#[cfg(windows)]
+fn is_time_to_look_again() -> bool {
+    static LAST_LOOK: Mutex<Option<Instant>> = Mutex::new(None);
+    let mut last = LAST_LOOK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if last.is_some_and(|at| at.elapsed() < BETWEEN_LOOKS) {
+        return false;
+    }
+    *last = Some(Instant::now());
+    true
+}
+
+#[cfg(windows)]
+fn on_the_path<T>(
+    find: impl Fn(&[(std::ffi::OsString, std::ffi::OsString)]) -> Option<T>,
+) -> Option<T> {
+    let found = find(&child_env(resolved_path()));
+    if found.is_some() || !is_time_to_look_again() {
+        return found;
+    }
+    look_again();
+    find(&child_env(resolved_path()))
+}
+
 pub fn command(binary: &str) -> Command {
     let mut cmd = program_command(binary);
     cmd.env("PATH", resolved_path());
@@ -74,12 +119,23 @@ fn program_command(binary: &str) -> Command {
 
 #[cfg(windows)]
 fn program_command(binary: &str) -> Command {
-    let Some(planned) = launch::plan(binary, &child_env(resolved_path())) else {
+    let Some(planned) = on_the_path(|env| launch::plan(binary, env)) else {
         return program(binary);
     };
     let mut cmd = program(&planned.program);
     cmd.args(planned.args);
     cmd
+}
+
+pub(crate) fn is_from_npm(program: &std::path::Path) -> bool {
+    let behind = match launch::is_batch(program) {
+        true => npm_launcher::script_behind(program),
+        false => std::fs::canonicalize(program).ok(),
+    };
+    behind.is_some_and(|real| {
+        real.components()
+            .any(|part| part.as_os_str().eq_ignore_ascii_case("node_modules"))
+    })
 }
 
 #[cfg(windows)]
@@ -138,8 +194,15 @@ fn add_windows_rules(_command: &mut Command) {}
 
 #[cfg(windows)]
 pub(crate) fn refuse_risky_batch_call(command: &Command) -> std::io::Result<()> {
-    if !launch::is_batch(std::path::Path::new(command.get_program())) {
+    let program = std::path::Path::new(command.get_program());
+    if !launch::is_batch(program) {
         return Ok(());
+    }
+    if cursor_launcher::is_cursor_launcher(program) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::Unsupported,
+            cursor_launcher::UNKNOWN_SHAPE,
+        ));
     }
     let Some(arg) = launch::refused_batch_arg(command.get_args()) else {
         return Ok(());
@@ -239,7 +302,7 @@ pub fn which(binary: &str) -> Option<String> {
 
 #[cfg(windows)]
 fn which_windows(binary: &str) -> Option<String> {
-    program_search::resolve(binary, &child_env(resolved_path()))
+    on_the_path(|env| program_search::resolve(binary, env))
         .map(|found| found.to_string_lossy().into_owned())
 }
 
@@ -305,6 +368,7 @@ fn compute_path() -> (String, bool) {
 #[cfg(windows)]
 fn compute_path() -> (String, bool) {
     let inherited = std::env::var_os("PATH").unwrap_or_default();
+    let [computer, person] = told_by_windows::paths();
     let lookup = |name: &str| std::env::var(name).ok();
     let static_dirs = install_dirs::windows_install_dirs(&lookup, None);
     let search =
@@ -316,7 +380,10 @@ fn compute_path() -> (String, bool) {
         .filter(|dir| dir.is_dir())
         .collect();
     let extra = std::env::join_paths(extra).unwrap_or_default();
-    (merge_path_sources(&[inherited, extra]), true)
+    (
+        merge_path_sources(&[inherited, computer, person, extra]),
+        true,
+    )
 }
 
 fn path_key(segment: &str) -> String {

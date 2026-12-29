@@ -2,6 +2,7 @@
 
 mod cpu_instant;
 pub(crate) mod disk;
+mod folder_size;
 mod mask;
 mod parse;
 pub(crate) mod stop;

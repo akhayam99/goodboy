@@ -3,6 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { draftIdOf, ghJson, replaceAsset } from './lib/githubRelease.mjs';
+import { requiredEnv } from './lib/requiredEnv.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const UPDATER_PLATFORMS = [
@@ -38,16 +40,6 @@ export const updaterManifestOf = ({ version, notes, publishedAt, signature, url 
   ),
 });
 
-const gh = ({ args, input }) =>
-  execFileSync('gh', args, {
-    encoding: 'utf8',
-    input,
-    maxBuffer: 64 * 1024 * 1024,
-    stdio: ['pipe', 'pipe', 'inherit'],
-  });
-
-const ghJson = ({ args, input }) => JSON.parse(gh({ args, input }));
-
 const createDraft = ({ repo, tag, sha, name, notes }) =>
   ghJson({
     args: ['api', '--method', 'POST', `repos/${repo}/releases`, '--input', '-'],
@@ -60,55 +52,6 @@ const createDraft = ({ repo, tag, sha, name, notes }) =>
       prerelease: false,
     }),
   }).id;
-
-const draftIdOf = ({ repo, tag, sha, name, notes }) => {
-  const releases = ghJson({
-    args: ['release', 'list', '--repo', repo, '--limit', '1000', '--json', 'tagName,isDraft'],
-  }).filter(({ tagName }) => tagName === tag);
-  if (releases.length === 0) {
-    return createDraft({ repo, tag, sha, name, notes });
-  }
-  if (releases.length > 1) {
-    throw new Error(`expected at most one release for ${tag}, found ${releases.length}`);
-  }
-  if (releases[0].isDraft !== true) {
-    throw new Error(`the release for ${tag} is already published`);
-  }
-  return ghJson({ args: ['release', 'view', tag, '--repo', repo, '--json', 'databaseId'] })
-    .databaseId;
-};
-
-const replaceAsset = ({ repo, releaseId, name, path }) => {
-  const assets = ghJson({
-    args: ['api', `repos/${repo}/releases/${releaseId}/assets?per_page=100`],
-  });
-  for (const asset of assets.filter((entry) => entry.name === name)) {
-    gh({ args: ['api', '--method', 'DELETE', `repos/${repo}/releases/assets/${asset.id}`] });
-  }
-  const label = encodeURIComponent(name);
-  const uploaded = ghJson({
-    args: [
-      'api',
-      '--method',
-      'POST',
-      `https://uploads.github.com/repos/${repo}/releases/${releaseId}/assets?name=${label}&label=${label}`,
-      '-H',
-      'Content-Type: application/octet-stream',
-      '--input',
-      path,
-    ],
-  });
-  console.log(`uploaded ${name}`);
-  return uploaded.id;
-};
-
-const requiredEnv = ({ name }) => {
-  const value = process.env[name];
-  if (value === undefined || value === '') {
-    throw new Error(`${name} is not set`);
-  }
-  return value;
-};
 
 const main = () => {
   const folder = process.argv[2];
@@ -132,7 +75,8 @@ const main = () => {
     encoding: 'utf8',
   }).trim();
 
-  const releaseId = draftIdOf({ repo, tag, sha, name: `${product} ${tag}`, notes });
+  const releaseId =
+    draftIdOf({ repo, tag }) ?? createDraft({ repo, tag, sha, name: `${product} ${tag}`, notes });
   replaceAsset({ repo, releaseId, ...dmg });
   replaceAsset({ repo, releaseId, ...archive });
   replaceAsset({ repo, releaseId, ...signature });

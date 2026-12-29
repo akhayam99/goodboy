@@ -27,6 +27,9 @@ pub(crate) fn windows_install_dirs(
     }
     if let Some(home) = windows_home(lookup) {
         dirs.push(home.join(".local").join("bin"));
+        dirs.push(home.join(".grok").join("bin"));
+        dirs.push(home.join(".kimi-code").join("bin"));
+        dirs.push(home.join("bin"));
     }
     let local_programs = var("LOCALAPPDATA").map(|local| local.join("Programs"));
     dirs.extend(local_programs.clone());
@@ -42,6 +45,18 @@ pub(crate) fn windows_install_dirs(
     }
     if let Some(local) = var("LOCALAPPDATA") {
         dirs.push(local.join("Volta").join("bin"));
+        dirs.push(
+            local
+                .join("Programs")
+                .join("OpenAI")
+                .join("Codex")
+                .join("bin"),
+        );
+        dirs.push(local.join("cursor-agent"));
+        dirs.push(local.join("agy").join("bin"));
+        dirs.push(local.join("GitHubCopilotCLI"));
+        dirs.push(local.join("Kiro-Cli"));
+        dirs.push(local.join("Microsoft").join("WinGet").join("Links"));
     }
     if let Some(program_files) = var("ProgramFiles") {
         dirs.push(program_files.join("Volta"));

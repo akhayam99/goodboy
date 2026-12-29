@@ -3,7 +3,7 @@ use std::io;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command};
 use std::sync::{Arc, Weak};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant};
 
 use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
 
@@ -108,11 +108,8 @@ pub(crate) fn adopt(
 }
 
 fn a_tick_ago() -> u64 {
-    let since_1970 = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default();
-    let since_1601 = (since_1970 + FROM_1601_TO_1970).saturating_sub(CLOCK_TICK);
-    u64::try_from(since_1601.as_nanos() / 100).unwrap_or(u64::MAX)
+    let since_1601 = FROM_1601_TO_1970.as_nanos() + crate::util::now_nanos();
+    u64::try_from((since_1601 - CLOCK_TICK.as_nanos()) / 100).unwrap_or(u64::MAX)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

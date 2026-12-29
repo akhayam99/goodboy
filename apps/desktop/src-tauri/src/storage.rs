@@ -268,11 +268,19 @@ pub(crate) fn disk_free_blocking(path: &Path) -> DiskFree {
     }
 }
 
-#[cfg(not(unix))]
-pub(crate) fn disk_free_blocking(_path: &Path) -> DiskFree {
+#[cfg(windows)]
+pub(crate) fn disk_free_blocking(path: &Path) -> DiskFree {
+    use std::os::windows::ffi::OsStrExt;
+    use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+
+    let folder: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
+    let (mut free, mut total) = (0_u64, 0_u64);
+    let is_known = unsafe {
+        GetDiskFreeSpaceExW(folder.as_ptr(), &mut free, &mut total, std::ptr::null_mut())
+    } != 0;
     DiskFree {
-        free_bytes: None,
-        total_bytes: None,
+        free_bytes: is_known.then_some(free),
+        total_bytes: is_known.then_some(total),
     }
 }
 

@@ -39,8 +39,8 @@ finds one.
   and sits after `END_OF_OPTIONS` (`--end-of-options`) in `git worktree add`, so
   git reads it as a name and never as a flag. `worktree_create` runs the check
   on an existing branch too.
-- **`batch_auth()`** also blanks the askpass helpers and puts ssh in batch
-  mode. `worktree::git` uses it; the other callers keep their own auth.
+- **`batch_auth()`** also blanks the askpass helpers, puts ssh in batch mode and
+  keeps Git Credential Manager from opening a window (`GCM_INTERACTIVE=0`). `worktree::git` uses it; the other callers keep their own auth.
 - **`login_env()`** starts git with the login environment, for the one caller
   whose `pre-push` hook needs it (`remote_auth::run_git_authenticated`, which
   returns `GitError`).

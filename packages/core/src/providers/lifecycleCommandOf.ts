@@ -8,9 +8,7 @@ import type {
 import { PROVIDER_LIFECYCLE_COMMANDS } from './provider-commands';
 
 export type LifecycleCommand =
-  | { readonly kind: 'run'; readonly command: string }
-  | { readonly kind: 'unavailable' }
-  | { readonly kind: 'missing' };
+  { readonly kind: 'run'; readonly command: string } | { readonly kind: 'missing' };
 
 type Params = {
   readonly id: ProviderId;
@@ -42,9 +40,5 @@ export const lifecycleCommandOf = ({ id, action, platform }: Params): LifecycleC
   if (command === undefined) {
     return { kind: 'missing' };
   }
-  const picked = typeof command === 'string' ? command : command[platform];
-  if (picked === null) {
-    return { kind: 'unavailable' };
-  }
-  return { kind: 'run', command: picked };
+  return { kind: 'run', command: typeof command === 'string' ? command : command[platform] };
 };
