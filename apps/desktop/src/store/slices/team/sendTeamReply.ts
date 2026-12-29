@@ -11,7 +11,7 @@ import { appendAttribution, isAttributionEnabled } from '../../../shared/utils/a
 import type { SliceDeps } from '../../slice-types';
 import { changeTeamFeed } from './changeTeamFeed';
 import { putTeamReply } from './putTeamReply';
-import type { TeamFeed } from './state';
+import type { TeamFeed, TeamReply } from './state';
 import { teamThreadKeyOf } from './teamThreadKeyOf';
 import type { TeamThreadParams } from './types';
 import { withTeamReply } from './withTeamReply';
@@ -117,7 +117,8 @@ export const sendTeamReply = ({ set, get }: SliceDeps) => {
     }
     const sinceTs =
       reply.sinceTs ?? sinceTsOf({ feed: teamFeeds[workspaceId], channelId, threadTs });
-    putTeamReply({ set, key, reply: { ...reply, step: 'sending', reason: null, sinceTs } });
+    const sending: TeamReply = { ...reply, step: 'sending', reason: null, sinceTs };
+    putTeamReply({ set, key, reply: sending });
     const outcome = await post({
       workspaceId,
       channelId,
@@ -131,6 +132,9 @@ export const sendTeamReply = ({ set, get }: SliceDeps) => {
       sinceTs,
       isAgain: reply.step === 'unsure',
     });
+    if (get().teamReplies[key] !== sending) {
+      return outcome.kind === 'sent';
+    }
     if (outcome.kind !== 'sent') {
       const reason = outcome.kind === 'refused' ? outcome.reason : UNSURE;
       putTeamReply({ set, key, reply: { ...reply, step: outcome.kind, reason, sinceTs } });

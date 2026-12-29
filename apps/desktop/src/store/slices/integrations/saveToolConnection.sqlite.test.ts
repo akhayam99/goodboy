@@ -120,6 +120,25 @@ describe('saveToolConnection', () => {
     expect(looks()).toBe(before + 1);
   });
 
+  it.each([
+    ['keeps a reply I was writing when Slack is still the same person', {}, 1],
+    ['drops a reply I was writing when Slack is now somebody else', { userId: 'U-OMAR' }, 0],
+    ['drops a reply I was writing when it is another Slack', { teamId: 'T-northwind' }, 0],
+  ])('%s', async (_what, change, kept) => {
+    stubStoryInvoke({ slack_connect: null, integration_binding_replace_secret: null });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    await save({ provider: 'slack', config });
+    const thread = { workspaceId: WORKSPACE_ID, channelId: 'C1', threadTs: '1.0' };
+    useAppStore.getState().writeTeamReply({ ...thread, text: 'half a line' });
+    useAppStore.setState({ teamReactions: { [`${WORKSPACE_ID}:C1:1.0:1.0:tada`]: true } });
+
+    await save({ provider: 'slack', config: { ...config, ...change }, key: renewKey() });
+
+    const { teamReplies, teamReactions } = useAppStore.getState();
+    expect(Object.keys(teamReplies)).toHaveLength(kept);
+    expect(Object.keys(teamReactions)).toHaveLength(kept);
+  });
+
   it('leaves no row behind when the keychain refuses, and a retry saves', async () => {
     stubStoryInvoke({
       gitlab_connect: () => {

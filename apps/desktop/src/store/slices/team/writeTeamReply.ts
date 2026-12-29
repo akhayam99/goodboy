@@ -10,10 +10,15 @@ export const writeTeamReply = ({ set, get }: SliceDeps) => {
     if (known?.step === 'sending') {
       return;
     }
-    const reply =
-      known?.step === 'unsure'
-        ? { ...known, text }
-        : ({ text, step: 'writing', reason: null, sinceTs: null } as const);
-    putTeamReply({ set, key, reply: text === '' ? null : reply });
+    if (known?.step === 'unsure' && text !== null) {
+      putTeamReply({ set, key, reply: { ...known, text } });
+      return;
+    }
+    const isEmpty = text === null || text === '';
+    putTeamReply({
+      set,
+      key,
+      reply: isEmpty ? null : { text, step: 'writing', reason: null, sinceTs: null },
+    });
   };
 };

@@ -41,7 +41,7 @@ export const TeamReplyForm = ({ workspaceId, thread, channelName, onClose, onSen
     }
   };
   const discard = (): void => {
-    writeTeamReply({ workspaceId, channelId, threadTs, text: '' });
+    writeTeamReply({ workspaceId, channelId, threadTs, text: null });
     onClose();
   };
 

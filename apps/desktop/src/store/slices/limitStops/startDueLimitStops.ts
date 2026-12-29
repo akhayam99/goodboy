@@ -12,11 +12,11 @@ type SweepParams = LimitStopsDeps & {
   readonly workspaceId: WorkspaceId;
 };
 
-type EntryParams = LimitStopsDeps & {
+type EntryParams = SweepParams & {
   readonly entry: LimitStopRow;
 };
 
-const startOrOffer = async ({ set, get, entry }: EntryParams): Promise<void> => {
+const startOrOffer = async ({ set, get, workspaceId, entry }: EntryParams): Promise<void> => {
   const { row, stop } = entry;
   const nowMs = Date.now();
   if (row.state !== 'scheduled' || row.isAgentRunning || nowMs < row.resetAtMs + RESET_GRACE_MS) {
@@ -28,6 +28,7 @@ const startOrOffer = async ({ set, get, entry }: EntryParams): Promise<void> => 
     if (hasMoved) {
       await noticeLimitStop({
         get,
+        workspaceId,
         stop,
         title: 'Missed the usage limit reset',
         ending: 'could not start within a day of the reset. Continue it from the session.',
@@ -48,7 +49,7 @@ const sweep = async ({ set, get, workspaceId }: SweepParams): Promise<boolean> =
     if (get().limitStopsWorkspaceId !== workspaceId) {
       return true;
     }
-    await startOrOffer({ set, get, entry }).catch((error: unknown) =>
+    await startOrOffer({ set, get, workspaceId, entry }).catch((error: unknown) =>
       console.warn('a due continue could not be started, the next check tries again', error),
     );
   }

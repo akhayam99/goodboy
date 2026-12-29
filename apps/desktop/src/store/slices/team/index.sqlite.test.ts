@@ -602,6 +602,57 @@ describe('a reply I wrote', () => {
     warned.mockRestore();
   });
 
+  it('still looks first when the field was emptied after a send nobody answered', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await start([read()]);
+    const asks = lost();
+    write('On it.');
+    await send();
+    write('');
+    expect(reply()).toMatchObject({ step: 'unsure', text: '', sinceTs: HEAD });
+    write('On it.');
+
+    expect(await send()).toBe(false);
+
+    expect(asks).toEqual(['post', 'look', 'look']);
+    warned.mockRestore();
+  });
+
+  it('forgets a send nobody answered when I press Discard', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await start([read()]);
+    lost();
+    write('On it.');
+    await send();
+
+    store().writeTeamReply({ workspaceId, ...thread, text: null });
+
+    expect(reply()).toBeUndefined();
+    warned.mockRestore();
+  });
+
+  it('does not bring back a reply that was dropped while it was on its way', async () => {
+    await start([read()]);
+    let answer: () => void = () => undefined;
+    const wait = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stubStoryInvoke({
+      slack_post_reply: async () => {
+        await wait;
+        throw Object.assign(new Error('is_archived'), { kind: 'api' });
+      },
+    });
+    write('On it.');
+
+    const sent = send();
+    await store().disconnectIntegration({ workspaceId, provider: 'slack' });
+    answer();
+
+    expect(await sent).toBe(false);
+    expect(store().teamReplies).toEqual({});
+  });
+
   it('moves its own row when I left for another workspace while it was on its way', async () => {
     await start([read()]);
     const other = nextWorkspaceId();

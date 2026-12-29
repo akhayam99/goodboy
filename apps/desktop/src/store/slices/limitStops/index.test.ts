@@ -341,6 +341,26 @@ describe('starting a scheduled continue', () => {
     ]);
   });
 
+  it('files the notice of a late start under its own workspace when the person leaves meanwhile', async () => {
+    await recordAndSchedule();
+    const emitNotification = vi.fn(async () => undefined);
+    useAppStore.setState({ emitNotification });
+    const stopWatching = useAppStore.subscribe((state) => {
+      const hasMoved = state.limitStops[RUN_1]?.isScheduled === false;
+      if (hasMoved && state.limitStopsWorkspaceId === HARBORLINE) {
+        useAppStore.setState({ limitStopsWorkspaceId: NORTHWIND });
+      }
+    });
+    goTo(RESET_MS + 24 * HOUR_MS + MINUTE_MS);
+    await slice().startDueLimitStops();
+    stopWatching();
+
+    expect(slice().limitStopsWorkspaceId).toBe(NORTHWIND);
+    expect(emitNotification).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Missed the usage limit reset', workspaceId: HARBORLINE }),
+    );
+  });
+
   it('starts once when two windows check at the same moment', async () => {
     await recordAndSchedule();
     const other = secondWindow();

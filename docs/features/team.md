@@ -51,7 +51,7 @@ When Slack doesn't give the thread, the page says so, with **Retry** and **Open 
 
 Press **Reply**, write, then press the button that names the channel it goes to.
 
-Your words stay in the field when you leave the thread, until you send them, press **Discard** or quit Goodboy. While **Sign replies** is on for the workspace, the message ends with **Written by Goodboy**.
+Your words stay in the field when you leave the thread, until you send them, press **Discard**, connect another person's Slack or quit Goodboy. While **Sign replies** is on for the workspace, the message ends with **Written by Goodboy**.
 
 If Slack refuses, the text stays with the reason under it. If Slack doesn't answer, Goodboy looks for your message in the thread first. When it isn't there, the page says that it may have been sent. **Send again** looks once more, and posts only when Slack says the message is not there.
 

@@ -52,7 +52,7 @@ export type PressTeamReactionParams = TeamReactionParams & {
 };
 
 export type WriteTeamReplyParams = TeamThreadParams & {
-  readonly text: string;
+  readonly text: string | null;
 };
 
 export type LeaveTeamChannelsParams = TeamWorkspaceParams & {
