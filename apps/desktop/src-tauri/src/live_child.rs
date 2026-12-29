@@ -340,30 +340,6 @@ pub fn shutdown(registry: &LiveChildRegistry) {
     });
 }
 
-#[cfg(unix)]
-fn hold_until_exited(pid: u32) {
-    loop {
-        let mut info: libc::siginfo_t = unsafe { std::mem::zeroed() };
-        let result = unsafe {
-            libc::waitid(
-                libc::P_PID,
-                pid as libc::id_t,
-                &mut info,
-                libc::WEXITED | libc::WNOWAIT,
-            )
-        };
-        if result == 0 {
-            return;
-        }
-        if std::io::Error::last_os_error().kind() != std::io::ErrorKind::Interrupted {
-            return;
-        }
-    }
-}
-
-#[cfg(not(unix))]
-fn hold_until_exited(_pid: u32) {}
-
 pub fn wait_and_remove(live: &LiveChild, registry: &LiveChildRegistry, key: &str) -> Exited {
     let exited = wait_and_reap(live);
     if let Some(spawn_id) = live.spawn_id.as_deref() {
@@ -378,7 +354,7 @@ fn wait_and_reap(live: &LiveChild) -> Exited {
     let Some(child) = guard.as_mut() else {
         return Exited::default();
     };
-    hold_until_exited(child.id());
+    crate::proc::leader_exit::hold_until_exited(child);
     let report = reap(ReapParams {
         leader_pid: Some(child.id()),
         is_leader_exited: true,

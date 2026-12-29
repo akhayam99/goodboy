@@ -14,6 +14,7 @@ pub(crate) mod helper_frames;
 #[cfg(windows)]
 pub(crate) mod job;
 pub(crate) mod kernel;
+pub(crate) mod leader_exit;
 pub(crate) mod ledger;
 #[cfg(unix)]
 pub(crate) mod named_pipe;
