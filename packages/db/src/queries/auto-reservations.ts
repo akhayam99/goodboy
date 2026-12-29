@@ -248,9 +248,9 @@ const TURN_MEASURED_USD_SQL = `(
     JOIN telemetry_records ON telemetry_records.run_id IN (
       SELECT auto_trees.active_run_id
       UNION
-      SELECT provider_runs.id FROM agents
-        JOIN provider_runs ON provider_runs.id = agents.provider_run_id
-        WHERE agents.id = auto_trees.root_agent_id
+      SELECT provider_runs.id FROM live_agents
+        JOIN provider_runs ON provider_runs.id = live_agents.provider_run_id
+        WHERE live_agents.id = auto_trees.root_agent_id
           AND provider_runs.created_at >= auto_reservations.updated_at
       UNION
       SELECT agent_turn_spans.run_id FROM agent_turn_spans
