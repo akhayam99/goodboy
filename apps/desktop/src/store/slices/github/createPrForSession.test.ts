@@ -625,6 +625,38 @@ describe('createPrForSession, pushing the branch first', () => {
     );
   });
 
+  it('names the agent that works in the folder and opens nothing, with no failed push', async () => {
+    const error = 'Add the retry cap works in this folder. Stop it or wait.';
+    const state = buildState({
+      pushBranch: vi.fn(async () => ({ ok: false, error, reason: 'busy' })),
+    });
+
+    await expect(
+      buildCreate(state)({ sessionId: SESSION_ID, title: 'Fix cards', body: '' }),
+    ).rejects.toThrow(new Error(error));
+
+    expect(h.run).not.toHaveBeenCalled();
+    expect(state.emitNotification).not.toHaveBeenCalled();
+  });
+
+  it('pushes while an agent works when an agent asked for the request', async () => {
+    const state = buildState();
+
+    await buildCreate(state)({
+      sessionId: SESSION_ID,
+      title: 'Fix cards',
+      body: '',
+      canPushWhileAgentWorks: true,
+    });
+
+    expect(state.pushBranch).toHaveBeenCalledExactlyOnceWith({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      canPushWhileAgentWorks: true,
+      mode: 'plain',
+    });
+  });
+
   it('hands the cancel key to the push and to gh, so one Stop reaches either process', async () => {
     const state = buildState();
 

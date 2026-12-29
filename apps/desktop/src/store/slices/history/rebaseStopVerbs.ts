@@ -86,6 +86,7 @@ export const rebaseStopVerbs = ({ get, sessionId, mountId }: Params): RebaseStop
       planId: run.planId,
       expectedRemoteSha: run.remoteSha,
       identity: run.identity,
+      shouldWaitForFolder: true,
     });
     await state.loadHistoryDraft({ sessionId, mountId });
   },

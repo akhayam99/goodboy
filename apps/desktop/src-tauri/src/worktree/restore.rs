@@ -6,6 +6,7 @@ use super::git::{git, RunGit};
 use super::inspect::canonical_path;
 use super::orphans::worktrees_parent;
 use super::types::{WorktreeRestoreRefusal, WorktreeRestoreResult};
+use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
 
 fn refused(path: &Path, reason: WorktreeRestoreRefusal) -> WorktreeRestoreResult {
@@ -79,6 +80,9 @@ pub(crate) fn restore_worktree_folder_with(
             branch,
         ],
     )?;
+    if outside_code::is_branch_outside(repo_path, branch) {
+        outside_code::mark_folder(&destination)?;
+    }
     Ok(WorktreeRestoreResult::Restored {
         path: destination.to_string_lossy().into_owned(),
     })

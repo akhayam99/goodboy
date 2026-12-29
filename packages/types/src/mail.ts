@@ -32,6 +32,8 @@ export type MailConnectRequest = Readonly<{
 
 export const MAIL_FAILURE_KINDS = [
   'sign_in_refused',
+  'imap_off',
+  'org_refused',
   'host_refused',
   'network',
   'timeout',
@@ -69,6 +71,26 @@ export type MailAttachment = Readonly<{
   size: number;
 }>;
 
+export type MailTextSpan = Readonly<{
+  kind: 'link' | 'title';
+  from: number;
+  to: number;
+  end: number;
+}>;
+
+export type MailText = Readonly<{
+  text: string;
+  spans: ReadonlyArray<MailTextSpan> | null;
+  isTextCut: boolean;
+}>;
+
+export type MailWhole = Readonly<{
+  text: MailText;
+  formatted: MailText | null;
+  undrawn: string | null;
+  linkHosts: ReadonlyArray<string>;
+}>;
+
 export type MailMessage = Readonly<{
   id: string;
   accountId: MailAccountId;
@@ -81,7 +103,9 @@ export type MailMessage = Readonly<{
   subject: string;
   at: number;
   text: string;
+  spans: ReadonlyArray<MailTextSpan> | null;
   isTextCut: boolean;
+  hasFormatted: boolean;
   headers: Readonly<Record<string, string>>;
   refs: ReadonlyArray<string>;
   invite: MailInvite | null;

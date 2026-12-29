@@ -1,8 +1,8 @@
 import { GitMerge } from '@goodboy/ui/icons';
-import { dirtyTreeSentence } from '../../../shared/lib/dirtyTreeCopy';
 import { countNoun } from '../../../shared/utils/countNoun';
 import type { ActionDefinition } from '../types';
 import type { DiffFacts } from './diff';
+import { folderBlockedReasonOf } from './folderBlockedReasonOf';
 import { rebaseMount } from './gitRuns';
 
 export const RESOLVE_CONFLICTS_ACTION: ActionDefinition<DiffFacts> = {
@@ -19,8 +19,7 @@ export const RESOLVE_CONFLICTS_ACTION: ActionDefinition<DiffFacts> = {
     !facts.isRebasing &&
     facts.worktreePath !== null &&
     facts.isLeadPushing !== true,
-  blockedReason: ({ facts }) =>
-    facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null,
+  blockedReason: folderBlockedReasonOf,
   isBusy: ({ facts }) => facts.isRebaseRunning === true,
   slot: () => 'primary',
   pendingLabel: () => 'Reading the conflicts…',

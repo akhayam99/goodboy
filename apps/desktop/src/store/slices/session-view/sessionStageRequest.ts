@@ -1,4 +1,4 @@
-import type { SessionId, SessionStageInfo } from '@goodboy/types';
+import type { MountId, SessionId, SessionStageInfo } from '@goodboy/types';
 import {
   sessionMountViews,
   type MountRequestState,
@@ -14,10 +14,12 @@ import type { StagePullRequest } from './attentionFactsOf';
 export type StageRequest = Readonly<{
   pr: StagePullRequest;
   requestLabel: string;
+  title: string;
+  mountId: MountId;
   requests: NonNullable<SessionStageInfo['requests']>;
 }>;
 
-type SessionStageRequestState = MountRequestState &
+export type SessionStageRequestState = MountRequestState &
   Pick<AppState, 'sessionMounts' | 'sessionProjectMounts'> &
   Partial<Pick<AppState, 'mountPrLinks'>>;
 
@@ -25,6 +27,11 @@ type Params = {
   readonly state: SessionStageRequestState;
   readonly sessionId: SessionId;
 };
+
+type BranchRequest = Readonly<{
+  request: MountRequestView;
+  mountId: MountId;
+}>;
 
 type RankParams = {
   readonly request: MountRequestView;
@@ -52,7 +59,7 @@ const rankOf = ({ request }: RankParams): number => {
   return 3;
 };
 
-const branchRequestsOf = ({ state, sessionId }: Params): ReadonlyArray<MountRequestView> => {
+const branchRequestsOf = ({ state, sessionId }: Params): ReadonlyArray<BranchRequest> => {
   const seen = new Set<string>();
   return sessionMountViews({ state, sessionId }).flatMap((view) => {
     const request = branchRequestOf({ state, view });
@@ -64,13 +71,18 @@ const branchRequestsOf = ({ state, sessionId }: Params): ReadonlyArray<MountRequ
       return [];
     }
     seen.add(key);
-    return [request];
+    return [{ request, mountId: view.id }];
   });
 };
 
 export const sessionStageRequestOf = ({ state, sessionId }: Params): StageRequest | null => {
   const ranked = branchRequestsOf({ state, sessionId })
-    .map((request, index) => ({ request, index, rank: rankOf({ request }) }))
+    .map(({ request, mountId }, index) => ({
+      request,
+      mountId,
+      index,
+      rank: rankOf({ request }),
+    }))
     .sort((first, second) =>
       second.rank === first.rank ? first.index - second.index : second.rank - first.rank,
     );
@@ -82,6 +94,8 @@ export const sessionStageRequestOf = ({ state, sessionId }: Params): StageReques
   return {
     pr,
     requestLabel: worst.request.label,
+    title: worst.request.title,
+    mountId: worst.mountId,
     requests: ranked.map(({ request }) => ({
       key: requestIdentityKeyOf({ request }),
       number: request.number,

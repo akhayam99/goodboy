@@ -4,10 +4,12 @@ import type {
   MailConnectRequest,
   MailFailureKind,
   MailHideKind,
+  MailMessage,
   MailMarkKind,
-  ProjectId,
   WorkspaceId,
 } from '@goodboy/types';
+import type { MailLock } from '../../../features/mail/rules/mailRuleTypes';
+import type { MailChatTurn } from '../../../features/mail/work/mailChatTypes';
 
 export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
@@ -78,9 +80,30 @@ export type MailHideParams = {
   readonly value: string;
 };
 
-export type StartMailCheckParams = {
+export type SealMailParams = {
+  readonly message: MailMessage;
+  readonly lock: MailLock;
+};
+
+export type MailChatParams = {
   readonly workspaceId: WorkspaceId;
   readonly rowHash: string;
-  readonly projectId: ProjectId | null;
-  readonly question: string;
+};
+
+export type MailTurnParams = MailChatParams & {
+  readonly turn: MailChatTurn;
+};
+
+export type LoadMailLookParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly rowHash: string | null;
+};
+
+export type AskMailDraftParams = MailChatParams & {
+  readonly goal: string;
+};
+
+export type NoteMailOnScreenParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly rowHash: string | null;
 };

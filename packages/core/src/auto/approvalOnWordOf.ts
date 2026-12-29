@@ -4,6 +4,7 @@ export type ApprovalMessageFact = Readonly<{
   id: string;
   kind: string;
   origin: StoredUserOrigin;
+  hasOwnWords: boolean;
   createdAt: number;
   acceptedRunId: string | null;
 }>;
@@ -40,7 +41,7 @@ type MessageParams = {
 };
 
 const isOwnerMessage = ({ message }: MessageParams): boolean =>
-  message.kind === 'user' && message.origin === 'operator';
+  message.kind === 'user' && message.origin === 'operator' && message.hasOwnWords;
 
 export const approvalOnWordOf = ({
   artifactId,

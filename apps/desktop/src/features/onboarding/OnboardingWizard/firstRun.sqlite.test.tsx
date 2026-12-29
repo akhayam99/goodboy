@@ -126,6 +126,7 @@ beforeEach(async () => {
     workflow_list: [],
     step_def_list: [],
     worktree_list_branch_names: [],
+    worktree_repo_default_base_branch: 'main',
     session_dir_exists: false,
     worktree_setup_proposal: null,
     worktree_deps_check: {

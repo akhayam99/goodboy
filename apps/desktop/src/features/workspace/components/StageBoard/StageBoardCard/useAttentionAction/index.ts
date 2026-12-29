@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
 import type { Session, SessionStageInfo } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
-import { useAppStore } from '../../../../../../store';
 import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
-import { attentionPlace } from '../../../../../session/attentionPlace';
+import { openAttention } from '../../../../../session/openAttention';
 import { ATTENTION_REASON_META, attentionWordsOf } from '../../../../../session/session-stage';
 import type { DynamicAction } from '../useDynamicActions';
 
@@ -24,8 +23,6 @@ const actionToneOf = ({ tone }: ToneParams): DynamicAction['tone'] => {
 };
 
 export const useAttentionAction = ({ session, info }: Params): DynamicAction | null => {
-  const navigate = useAppStore((state) => state.navigate);
-  const sessionId = session.id;
   const reason = info.stage === 'attention' ? info.attention : null;
   const label = reason === null ? '' : attentionWordsOf({ reason, counts: info });
   return useMemo((): DynamicAction | null => {
@@ -38,8 +35,9 @@ export const useAttentionAction = ({ session, info }: Params): DynamicAction | n
       icon: CONCEPT_ICONS[meta.icon],
       tone: actionToneOf({ tone: meta.tone }),
       label,
-      onClick: () =>
-        navigate({ to: attentionPlace({ state: useAppStore.getState(), sessionId, reason }) }),
+      onClick: () => {
+        void openAttention({ session, reason });
+      },
     };
-  }, [label, navigate, reason, sessionId]);
+  }, [label, reason, session]);
 };

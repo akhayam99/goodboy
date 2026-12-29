@@ -1,3 +1,5 @@
+import { closedFrameOf } from '../closedFrameOf';
+
 const EMPTY_PLACEHOLDER = '·';
 const CUT_MARK = '\n- ...';
 const BETWEEN = '\n\n';
@@ -76,7 +78,10 @@ const sentPartOf = <Key extends string>({ part, room }: CutParams<Key>): SentPar
   const sent = isNewestLast ? kept.reverse() : kept;
   return {
     key,
-    text: titledPartOf({ title, body: `${sent.join('\n')}${CUT_MARK}` }),
+    text: titledPartOf({
+      title,
+      body: closedFrameOf({ text: `${sent.join('\n')}${CUT_MARK}` }),
+    }),
     sent,
     leftOut: isNewestLast ? rest.reverse() : rest,
   };

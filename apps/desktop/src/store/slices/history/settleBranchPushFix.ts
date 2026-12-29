@@ -82,10 +82,17 @@ export const settleBranchPushFix = ({ set, get }: SliceDeps) => {
         ? {
             sessionId,
             mountId,
+            canPushWhileAgentWorks: true,
             mode: 'lease',
             guard: { kind: 'confirmed', confirmedOnlyOnline, confirmedRemoteSha },
           }
-        : { sessionId, mountId, mode: 'plain', expectedWorktreePath: identity.worktreePath },
+        : {
+            sessionId,
+            mountId,
+            canPushWhileAgentWorks: true,
+            mode: 'plain',
+            expectedWorktreePath: identity.worktreePath,
+          },
     );
     if (!result.ok) {
       recordPushFixOutcome({

@@ -48,6 +48,7 @@ export type CreatePrInput = {
   readonly pushSha?: string;
   readonly onPushed?: () => void;
   readonly cancelKey?: string;
+  readonly canPushWhileAgentWorks?: true;
 };
 
 export type CreatedPr = {
@@ -123,6 +124,7 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     pushSha,
     onPushed,
     cancelKey,
+    canPushWhileAgentWorks,
   }: CreatePrInput): Promise<CreatedPr> => {
     const target = resolveSessionPrFetch({
       state: get(),
@@ -221,18 +223,21 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     }
 
     const stopKey = forcePush === undefined ? cancelKey : undefined;
+    const owner = {
+      sessionId,
+      mountId: mount.id,
+      ...(canPushWhileAgentWorks === true && { canPushWhileAgentWorks }),
+    };
     const pushed = await get().pushBranch(
       forcePush === undefined
         ? {
-            sessionId,
-            mountId: mount.id,
+            ...owner,
             mode: 'plain',
             ...(pushSha === undefined ? {} : { sha: pushSha, expectedBranch: mount.branch }),
             ...(stopKey === undefined ? {} : { cancelKey: stopKey }),
           }
         : {
-            sessionId,
-            mountId: mount.id,
+            ...owner,
             mode: 'lease',
             guard: {
               kind: 'confirmed',
@@ -243,6 +248,9 @@ export const createPrForSession = (_set: SetFn, get: GetFn) => {
     );
     if (!pushed.ok && pushed.reason === 'cancelled') {
       throw new CancelledError();
+    }
+    if (!pushed.ok && pushed.reason === 'busy') {
+      throw new Error(pushed.error);
     }
     if (!pushed.ok) {
       void get().emitNotification({

@@ -13,6 +13,7 @@ fn leaf(section: &str, mime_type: &str, encoding: &str, size: usize) -> Leaf {
         size: size as u64,
         is_attached: false,
         disposition_params: Vec::new(),
+        version_of: None,
     }
 }
 
@@ -100,7 +101,7 @@ fn real_looking_mails_read_in_italian_and_english() {
 #[test]
 fn people_threads_and_the_allowed_headers_are_carried() {
     let mail = read(
-        "Message-ID: <three@acme.example>\r\nIn-Reply-To: <two@acme.example>\r\nReferences: <one@acme.example>\r\n <two@acme.example>\r\nFrom: ana@acme.example\r\nTo: Bo <bo@northwind.example>, kim@cascadia.example\r\nCc: ops@acme.example\r\nReply-To: Desk <desk@acme.example>\r\nList-Id: Ops <ops.acme.example>\r\nList-Unsubscribe: <mailto:leave@acme.example>\r\nPrecedence: bulk\r\nAuto-Submitted: auto-generated\r\nX-GitHub-Reason: review_requested\r\nX-GitLab-Project-Path: acme/payments-api\r\nX-GitLab-Reply-Key: secret-reply-key\r\nX-Other: no\r\nReceived: from somewhere\r\nAuthentication-Results: mx.google.com; dmarc=pass header.from=acme.example\r\n",
+        "Message-ID: <three@acme.example>\r\nIn-Reply-To: <two@acme.example>\r\nReferences: <one@acme.example>\r\n <two@acme.example>\r\nFrom: ana@acme.example\r\nTo: Bo <bo@northwind.example>, kim@cascadia.example\r\nCc: ops@acme.example\r\nReply-To: Desk <desk@acme.example>\r\nList-Id: Ops <ops.acme.example>\r\nList-Unsubscribe: <mailto:leave@acme.example>\r\nPrecedence: bulk\r\nAuto-Submitted: auto-generated\r\nFeedback-ID: 7:winter:acme\r\nX-Auto-Response-Suppress: All\r\nX-Campaign-Id: winter\r\nX-CampaignID: winter\r\nX-GitHub-Reason: review_requested\r\nX-GitLab-Project-Path: acme/payments-api\r\nX-GitLab-Reply-Key: secret-reply-key\r\nX-Other: no\r\nReceived: from somewhere\r\nAuthentication-Results: mx.google.com; dmarc=pass header.from=acme.example\r\n",
         "text/plain",
         "7bit",
         "ok https://ci.acme.example/1",
@@ -117,9 +118,13 @@ fn people_threads_and_the_allowed_headers_are_carried() {
         mail.headers.keys().map(String::as_str).collect::<Vec<_>>(),
         vec![
             "auto-submitted",
+            "feedback-id",
             "list-id",
             "list-unsubscribe",
             "precedence",
+            "x-auto-response-suppress",
+            "x-campaign-id",
+            "x-campaignid",
             "x-github-reason",
             "x-gitlab-project-path",
         ]
@@ -255,4 +260,18 @@ fn a_very_long_references_header_is_read_once() {
     let mail = read(&header, "text/plain", "7bit", "");
     assert_eq!(mail.refs.len(), MAX_REFS);
     assert!(started.elapsed() < std::time::Duration::from_secs(1));
+}
+
+#[test]
+fn a_cut_text_keeps_only_the_spans_it_still_holds() {
+    let html = "<h1>Uno</h1><a href=\"https://acme.example/1\">due</a>";
+    let found = body_text(
+        &leaf("1", "text/html", "7bit", html.len()),
+        html.as_bytes(),
+        12,
+    );
+    assert_eq!(found.text, "Uno\n\ndue (ht");
+    assert_eq!(found.spans.map(|spans| spans.len()), Some(1));
+    let plain = body_text(&leaf("1", "text/plain", "7bit", 2), b"ok", 12);
+    assert_eq!(plain.spans, None);
 }

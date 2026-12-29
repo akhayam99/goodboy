@@ -1,0 +1,60 @@
+import { toolClassOf } from '../permissions/permissionActionPatterns';
+import { bashGrantMatches } from './bashGrantMatches';
+import { childAskVerdictOf } from './childAskVerdictOf';
+import type { AutoJobName } from './jobs';
+import { roleToolFlagsOf, type RoleToolFlags } from './roleToolFlags';
+import { shellPartsOf } from './shellPartsOf';
+
+type Params = {
+  readonly job: AutoJobName | null;
+  readonly toolName: string;
+  readonly input: unknown;
+  readonly mountRoots: ReadonlyArray<string>;
+};
+
+type PartParams = {
+  readonly part: string;
+  readonly flags: RoleToolFlags;
+};
+
+const BRANCH_VERBS: ReadonlyArray<string> = ['fork', 'switch', 'attach'];
+
+const isDenied = ({ part, flags }: PartParams): boolean =>
+  flags.denied.some((grant) => bashGrantMatches({ grant, command: part }));
+
+const isStopped = ({ part, flags }: PartParams): boolean =>
+  isDenied({ part, flags }) ||
+  (flags.isGrantOnly && !flags.allowed.some((grant) => bashGrantMatches({ grant, command: part })));
+
+export const hopelessAskFactOf = ({ job, toolName, input, mountRoots }: Params): string | null => {
+  const toolClass = toolClassOf({ toolName });
+  if (job === null || toolClass === 'read') {
+    return null;
+  }
+  const flags = roleToolFlagsOf({ role: job, mountRoots });
+  if (toolClass !== 'shell') {
+    return flags.isGrantOnly
+      ? `The ${job} job does not have ${toolName}. Give that part to the job that has it.`
+      : null;
+  }
+  const verdict = childAskVerdictOf({ job, toolName, input, mountRoots });
+  if (verdict.kind === 'bridge' || verdict.kind === 'row') {
+    return verdict.fact;
+  }
+  const command: unknown =
+    typeof input === 'object' && input !== null ? Reflect.get(input, 'command') : null;
+  if (typeof command !== 'string') {
+    return null;
+  }
+  const parts = shellPartsOf({ command });
+  const part = parts.find((candidate) => isStopped({ part: candidate, flags }));
+  if (part === undefined) {
+    return flags.isGrantOnly
+      ? `The ${job} job may run every part of it, but not in one line. Continue the agent and tell it to run one command at a time.`
+      : null;
+  }
+  if (BRANCH_VERBS.some((verb) => part.includes(` query mount ${verb}`))) {
+    return 'An agent never opens or moves a folder. Send a mount block with the project and the branch: the app opens the folder.';
+  }
+  return `The ${job} job may not run this part: \`${part}\`. Continue the agent without it, or give that part to the job that has it.`;
+};

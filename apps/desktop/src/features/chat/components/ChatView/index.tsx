@@ -134,9 +134,8 @@ export const ChatView = ({
   useMarkAgentViewed({
     sessionId: session.id,
     agentId: selectedAgentId,
+    agents: phaseRuns,
     isActive,
-    lastFinishedAt: selectedRun?.lastFinishedAt ?? null,
-    lastViewedAt: selectedRun?.lastViewedAt ?? null,
   });
 
   const worktreePath = useAppStore((s) => (s.sessionWorktrees[session.id] ?? [])[0] ?? null);

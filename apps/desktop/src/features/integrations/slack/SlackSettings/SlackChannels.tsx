@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Checkbox, SkeletonRow, Switch } from '@goodboy/ui';
+import { Checkbox, SkeletonRow } from '@goodboy/ui';
 import type { SlackIntegrationBinding, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { SlackSaveError } from './SlackSaveError';
@@ -61,15 +61,6 @@ export const SlackChannels = ({ workspaceId, slack }: Props) => {
         ))}
         {channels.length === 0 ? <SkeletonRow label="Loading channels" /> : null}
       </div>
-      <Switch
-        label="Private channels and direct messages"
-        checked={config.includePrivate}
-        onChange={(isChecked) =>
-          slackSave.save({
-            update: ({ config: latest }) => ({ ...latest, includePrivate: isChecked }),
-          })
-        }
-      />
       <SlackSaveError save={slackSave} />
     </div>
   );

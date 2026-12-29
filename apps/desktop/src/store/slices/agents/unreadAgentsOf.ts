@@ -16,4 +16,7 @@ const finishedAtOf = ({ agent }: AgentParams): number =>
 export const unreadAgentsOf = ({ agents, viewedAgentId = null }: Params): ReadonlyArray<Agent> =>
   (agents ?? [])
     .filter((agent) => agentHasUnread(agent, agent.id === viewedAgentId))
-    .sort((a, b) => finishedAtOf({ agent: b }) - finishedAtOf({ agent: a }));
+    .sort((a, b) => {
+      const byFinish = finishedAtOf({ agent: b }) - finishedAtOf({ agent: a });
+      return byFinish === 0 ? b.ordinal - a.ordinal : byFinish;
+    });

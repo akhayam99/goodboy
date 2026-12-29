@@ -39,6 +39,7 @@ const BASE: ReviewCommentFacts = {
   hasFixOnBranch: false,
   laneAcceptCount: 1,
   laneAcceptNotes: 0,
+  folderWait: null,
   lane: null,
   canStartRun: false,
   runAgentId: null,

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ArrowDownToLine, Inbox } from '../../icons';
 import { PinnedRow } from './PinnedRow';
+import { RailCountButton } from './RailCountButton';
 import { ShellRailItem } from './ShellRailItem';
 import { SidebarSection } from './SidebarSection';
 import { SHELL_RAIL_WIDTH_PX } from './shellRailGeometry';
@@ -160,31 +161,30 @@ describe('a quiet count mark', () => {
     expect(mark?.firstElementChild?.textContent).toBe('');
   });
 
-  it('draws a count with an icon as a chip holding the icon and the number', () => {
+  it('draws a count of its own beside a row as a named button', () => {
+    const onSelect = vi.fn();
     const { container } = render(
       <ShellRail label="Places" form="sidebar">
-        <ShellRailItem
-          id="workspace"
-          icon={Inbox}
-          label="Switch workspace: Acme"
-          mark={{
-            kind: 'count',
-            count: 7,
-            tone: 'neutral',
-            icon: ArrowDownToLine,
-            name: '7 projects to pull',
-          }}
-          onSelect={vi.fn()}
+        <RailCountButton
+          id="repo-pull"
+          icon={ArrowDownToLine}
+          count={7}
+          label="7 repositories behind"
+          tooltip="7 repositories behind: ledger-core"
+          tone="warning"
+          isRunning
+          isExpanded={false}
+          onSelect={onSelect}
         />
       </ShellRail>,
     );
 
-    const chip = container.querySelector('[data-count-chip]');
-    expect(chip?.textContent).toBe('7');
-    expect(chip?.querySelector('svg')).not.toBeNull();
-    expect(chip?.querySelector('.rounded-full')).not.toBeNull();
-    expect(
-      screen.queryByRole('button', { name: 'Switch workspace: Acme, 7 projects to pull' }),
-    ).not.toBeNull();
+    const button = screen.getByRole('button', { name: '7 repositories behind' });
+    expect(button.textContent).toBe('7');
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('[data-count-chip="warning"] svg')).not.toBeNull();
+    fireEvent.click(button);
+    expect(onSelect).toHaveBeenCalledOnce();
   });
 });

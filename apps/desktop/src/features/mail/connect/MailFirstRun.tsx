@@ -1,9 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { Button } from '@goodboy/ui';
-import { useState } from 'react';
+import { useAppStore } from '../../../store';
 import { useMailMacWay } from '../hooks/useMailMacWay';
-import { MailConnectFacts } from './MailConnectFacts';
-import { MailConnectForm } from './MailConnectForm';
+import { MailConnectGuide } from './MailConnectGuide';
 import { MailMacConnect } from './MailMacConnect';
 import { MailMacUnread } from './MailMacUnread';
 
@@ -13,10 +11,10 @@ type Props = {
 
 export const MailFirstRun = ({ workspaceId }: Props) => {
   const { way, readAgain } = useMailMacWay();
-  const [isOtherOpen, setIsOtherOpen] = useState(false);
+  const isGuided = useAppStore(
+    (state) => (state.mailConnects[workspaceId]?.mailbox ?? null) !== null,
+  );
   const isMacOffered = way !== 'reading' && way !== 'unread' && way !== 'unsupported';
-  const isOtherOffered = isMacOffered || way === 'unread';
-  const isFormShown = way === 'unsupported' || (isOtherOffered && isOtherOpen);
 
   return (
     <div className="flex min-w-0 max-w-120 flex-col gap-section">
@@ -26,7 +24,7 @@ export const MailFirstRun = ({ workspaceId }: Props) => {
           What needs you comes first. Nothing in your mailbox changes.
         </p>
       </div>
-      {isMacOffered ? (
+      {isMacOffered && !isGuided ? (
         <MailMacConnect
           key={workspaceId}
           workspaceId={workspaceId}
@@ -35,28 +33,10 @@ export const MailFirstRun = ({ workspaceId }: Props) => {
           hasHint
         />
       ) : null}
-      {way === 'unread' ? <MailMacUnread onRetry={readAgain} /> : null}
-      {isOtherOffered ? (
-        <div className="flex">
-          <Button
-            variant="quiet"
-            isFlush
-            aria-expanded={isOtherOpen}
-            onClick={() => setIsOtherOpen((isOpen) => !isOpen)}
-          >
-            Connect another way
-          </Button>
-        </div>
-      ) : null}
-      {isFormShown ? (
-        <>
-          <MailConnectForm
-            workspaceId={workspaceId}
-            submitVariant={isOtherOffered ? 'secondary' : 'primary'}
-          />
-          <MailConnectFacts />
-        </>
-      ) : null}
+      {way === 'unread' && !isGuided ? <MailMacUnread onRetry={readAgain} /> : null}
+      {way === 'reading' && !isGuided ? null : (
+        <MailConnectGuide key={`guide-${workspaceId}`} workspaceId={workspaceId} way={way} />
+      )}
     </div>
   );
 };

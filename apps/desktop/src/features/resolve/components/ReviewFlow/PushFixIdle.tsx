@@ -1,5 +1,5 @@
 import type { MountId, SessionId } from '@goodboy/types';
-import { PushFixStatus } from '../../../history/pushFix/PushFixStatus';
+import { usePushFix } from '../../../../shared/hooks/usePushFix';
 import { useAppStore } from '../../../../store';
 import type { ReviewPush } from './useReviewPush';
 import { selectActiveMountId } from '../../../../store/slices/project-mounts/selectors';
@@ -12,9 +12,6 @@ type Props = {
 
 export const PushFixIdle = ({ sessionId, mountId, onSettled }: Props) => {
   const activeMountId = useAppStore((state) => selectActiveMountId({ state, sessionId }));
-  const target = mountId ?? activeMountId;
-  if (target === null) {
-    return null;
-  }
-  return <PushFixStatus sessionId={sessionId} mountId={target} onSettled={onSettled} />;
+  usePushFix({ sessionId, mountId: mountId ?? activeMountId, onSettled });
+  return null;
 };

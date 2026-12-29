@@ -62,6 +62,7 @@ const WAIT = { timeout: 8_000 };
 const TICK_MS = 10;
 const TICKS_TO_WAKE = 30;
 const NO_TICK_MS = 600_000;
+const QUIET_MS = 150;
 
 type Handler = (payload: unknown) => void;
 
@@ -253,7 +254,14 @@ const crash = async (): Promise<void> => {
   second.stop();
   runs.live.clear();
   bus = memoryBus();
-  await storySqlite().execute('UPDATE auto_trees SET owner_lease_expires_at = 0');
+  await vi.waitFor(
+    async () => {
+      const tree = await getAutoTreeByRootAgent({ db: storySqlite(), rootAgentId: leadId });
+      await lapseLease();
+      expect(tree?.ownerLeaseExpiresAt).toBe(0);
+    },
+    { ...WAIT, interval: QUIET_MS },
+  );
 };
 
 beforeAll(async () => {

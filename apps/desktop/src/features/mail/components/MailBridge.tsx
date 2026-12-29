@@ -16,7 +16,10 @@ export const MailBridge = () => {
   );
 
   useEffect(() => {
-    void useAppStore.getState().loadMailAccounts();
+    const read = (): void => void useAppStore.getState().loadMailAccounts();
+    read();
+    window.addEventListener('focus', read);
+    return () => window.removeEventListener('focus', read);
   }, []);
 
   if (workspaceId === null || shownKey === '') {

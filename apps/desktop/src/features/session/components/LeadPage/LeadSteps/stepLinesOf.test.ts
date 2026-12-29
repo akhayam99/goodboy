@@ -71,7 +71,6 @@ describe('stepLinesOf', () => {
 
     expect(lines).toHaveLength(5);
     expect(lines[4]).toMatchObject({
-      ordinal: '+',
       name: 'Add a rounding mode flag',
       state: 'added',
       reason: 'Added: Both modes are needed.',

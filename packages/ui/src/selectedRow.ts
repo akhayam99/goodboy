@@ -6,3 +6,6 @@ export const PLACE_ROW_CLASSES =
 
 export const CHECKED_ROW_CLASSES =
   'data-[checked=true]:bg-selected data-[checked=true]:hover:bg-selected';
+
+export const ON_PLACE_CHIP_CLASSES =
+  'place-pill [--elevation-pill:0_0_#0000] border-current/20 group-hover/count:border-current/50';

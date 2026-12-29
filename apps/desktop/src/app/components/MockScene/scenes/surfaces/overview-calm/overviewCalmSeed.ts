@@ -22,6 +22,7 @@ import { seedActivityRunScene } from '../../activityRunSeed';
 import { installSceneDatabase } from '../../sceneDatabase';
 import {
   CALM_BRANCHES,
+  CALM_LONG_BRANCHES,
   CALM_MORE_BRANCHES,
   calmGithubOf,
   calmMountIdOf,
@@ -31,7 +32,8 @@ import {
   type CalmBranch,
 } from './overviewCalmMounts';
 
-export type OverviewCalmKind = 'one' | 'nothing' | 'five' | 'running' | 'offline' | 'repositories';
+export type OverviewCalmKind =
+  'one' | 'nothing' | 'five' | 'running' | 'offline' | 'repositories' | 'long';
 
 type KindParams = {
   readonly kind: OverviewCalmKind;
@@ -242,9 +244,15 @@ const liveRowOf = ({ key, branch, command, minutes }: LiveParams) => ({
 
 type SeedParams = KindParams;
 
+const branchesOf = ({ kind }: KindParams): ReadonlyArray<CalmBranch> => {
+  if (kind === 'long') {
+    return CALM_LONG_BRANCHES;
+  }
+  return kind === 'repositories' ? [...CALM_BRANCHES, ...CALM_MORE_BRANCHES] : CALM_BRANCHES;
+};
+
 export const seedOverviewCalm = ({ kind }: SeedParams): void => {
-  const branches =
-    kind === 'repositories' ? [...CALM_BRANCHES, ...CALM_MORE_BRANCHES] : CALM_BRANCHES;
+  const branches = branchesOf({ kind });
   const byPath = new Map(
     branches.map((branch) => [
       calmMountOf({ branch, sessionId: CALM_SESSION_ID }).worktreePath,
@@ -261,7 +269,10 @@ export const seedOverviewCalm = ({ kind }: SeedParams): void => {
       if (command === 'worktree_changed_files' && branch !== undefined) {
         return {
           paths: Array.from(
-            { length: Math.max(1, Math.round((branch.additions + branch.deletions) / 24)) },
+            {
+              length:
+                branch.files ?? Math.max(1, Math.round((branch.additions + branch.deletions) / 24)),
+            },
             (_, index) => `src/credits/part${index}.ts`,
           ),
           additions: branch.additions,
@@ -297,7 +308,11 @@ export const seedOverviewCalm = ({ kind }: SeedParams): void => {
   }
   const names = [...new Set(branches.map((branch) => branch.project))];
   const mounts = branches.map((branch) => calmMountOf({ branch, sessionId: CALM_SESSION_ID }));
-  const agents = agentsOf({ kind });
+  const agents = agentsOf({ kind }).map((agent) =>
+    kind === 'long' && agent.completedAt !== undefined
+      ? { ...agent, lastFinishedAt: agent.completedAt }
+      : agent,
+  );
   const now = agoOf({ minutes: 0 });
   const session: Session = {
     id: CALM_SESSION_ID,

@@ -78,6 +78,83 @@ async fn a_refused_sign_in_keeps_nothing_and_names_only_the_host() {
 }
 
 #[tokio::test]
+async fn a_refusal_names_what_is_off_and_never_repeats_the_server() {
+    for (refusal, kind) in [
+        (
+            "[ALERT] Application-specific password required (Failure)",
+            "sign_in_refused",
+        ),
+        (
+            "[AUTHENTICATIONFAILED] Invalid credentials (Failure)",
+            "sign_in_refused",
+        ),
+        (
+            "[ALERT] Your account is not enabled for IMAP use. (Failure)",
+            "imap_off",
+        ),
+        (
+            "[ALERT] IMAP access is disabled for your domain. (Failure)",
+            "org_refused",
+        ),
+        ("[CONTACTADMIN] ask them", "org_refused"),
+    ] {
+        let server = FakeServer::start(Script {
+            refusal,
+            ..Script::default()
+        })
+        .await;
+        let (deps, vault) = server.deps();
+        let mut request = connect_request();
+        request.password = "wrong-secret".to_string();
+        let error = connect_with(request, &deps).await.unwrap_err();
+        assert_eq!(error.kind(), kind, "{refusal}");
+        assert!(!error.to_string().contains("ALERT"));
+        assert!(!error.to_string().contains("wrong-secret"));
+        assert!(vault.keys().is_empty());
+    }
+}
+
+#[tokio::test]
+async fn icloud_takes_the_name_before_the_at_when_it_refuses_the_whole_address() {
+    let server = FakeServer::start(Script {
+        user: "ana",
+        ..mailbox()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let mut request = connect_request();
+    request.host = "imap.mail.me.com".to_string();
+    let account = connect_with(request, &deps).await.unwrap();
+    assert_eq!(account.address, ADDRESS);
+    assert_eq!(
+        server.commands(),
+        vec![
+            "CAPABILITY",
+            "LOGIN ? ?",
+            "CAPABILITY",
+            "LOGIN ? ?",
+            "EXAMINE ?"
+        ]
+    );
+    let list = listed(&account, &deps).await;
+    assert!(list.failed_accounts.is_empty());
+    assert_eq!(list.items.len(), 3);
+}
+
+#[tokio::test]
+async fn another_server_never_gets_the_password_a_second_time() {
+    let server = FakeServer::start(Script {
+        user: "ana",
+        ..Script::default()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let error = connect_with(connect_request(), &deps).await.unwrap_err();
+    assert_eq!(error.kind(), "sign_in_refused");
+    assert_eq!(server.commands(), vec!["CAPABILITY", "LOGIN ? ?"]);
+}
+
+#[tokio::test]
 async fn a_password_with_a_line_break_never_reaches_the_server() {
     let server = FakeServer::start(Script::default()).await;
     let (deps, vault) = server.deps();
@@ -193,11 +270,57 @@ async fn a_long_body_comes_in_part_and_mail_text_reads_it_whole() {
     let whole = text_with(&account, MailBoxName::Inbox, 1, &deps)
         .await
         .unwrap();
-    assert_eq!(whole.len(), 200 * 1024);
+    assert_eq!(whole.text.text.len(), 200 * 1024);
+    assert!(whole.text.is_text_cut);
+    assert_eq!(whole.text.spans, None);
     let gone = text_with(&account, MailBoxName::Inbox, 77, &deps)
         .await
         .unwrap_err();
     assert_eq!(gone.kind(), "failed");
+}
+
+#[tokio::test]
+async fn the_formatted_part_comes_with_the_press_and_the_list_only_says_it_is_there() {
+    let plain = "Your parcel is on its way.";
+    let html = "<h1>Your parcel</h1><p>is on <a href=\"https://acme.example/t\">its way</a>.</p>";
+    let part = |kind: &str, body: &str| {
+        format!(
+            "(\"text\" \"{kind}\" (\"charset\" \"utf-8\") NIL NIL \"7bit\" {} 1 NIL NIL NIL NIL)",
+            body.len()
+        )
+    };
+    let mail = FakeMail {
+        structure: format!(
+            "({} {} \"alternative\" NIL NIL NIL)",
+            part("plain", plain),
+            part("html", html)
+        ),
+        parts: vec![("1", plain.to_string()), ("2", html.to_string())],
+        ..plain_mail(1, "Parcel", plain)
+    };
+    let server = FakeServer::start(Script {
+        inbox: vec![mail],
+        ..Script::default()
+    })
+    .await;
+    let (deps, _) = server.deps();
+    let account = connected(&deps).await;
+    let list = listed(&account, &deps).await;
+    assert!(list.items[0].has_formatted);
+    assert_eq!(list.items[0].text, plain);
+    assert!(!server
+        .commands()
+        .iter()
+        .any(|command| command.contains("BODY.PEEK[2]")));
+    let whole = text_with(&account, MailBoxName::Inbox, 1, &deps)
+        .await
+        .unwrap();
+    assert_eq!(whole.text.text, plain);
+    assert_eq!(
+        whole.formatted.unwrap().text,
+        "Your parcel\n\nis on its way (https://acme.example/t)."
+    );
+    assert_eq!(whole.link_hosts, ["acme.example"]);
 }
 
 #[tokio::test]

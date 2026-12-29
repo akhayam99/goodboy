@@ -94,6 +94,13 @@ describe('Copy on an assistant message', () => {
     expect(block).toContain('&:focus-within');
   });
 
+  it('keeps a strip of its own at the right, so it never lies over the first line', () => {
+    const { container } = mount();
+    const root = container.querySelector('[data-message-meta]')?.parentElement;
+
+    expect(root?.className.split(' ')).toContain('pr-8');
+  });
+
   it('is a real button that Tab reaches and a press copies the message', async () => {
     mount();
     const copy = screen.getByRole('button', { name: 'copy message' });

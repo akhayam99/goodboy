@@ -156,6 +156,10 @@ patch of the attempt (`patchLineCountsOf`); a binary file counts as a file only.
 `changedTotals` come from one parser.
 `verified.changedTotals` sums files, added and removed over the attempt's files.
 
+Impact's **Green first time** reads `verified.checksRun.verdict`,
+`verified.changedTotals.files` and `verified.changedLines` in SQL
+(`getModelOutcomes`), so renaming one empties the column with no type error.
+
 ## A move to another provider
 
 `failovers` in the envelope holds one line per time the helper moved to another

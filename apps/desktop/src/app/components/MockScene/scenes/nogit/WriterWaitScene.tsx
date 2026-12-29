@@ -217,7 +217,7 @@ export const WriterWaitScene = ({ theme }: Props) => {
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
       navigate: studioOnlyNavigate(),
-      markAgentViewed: async () => undefined,
+      markAgentSeen: async () => undefined,
       refreshProviders: async () => undefined,
       ensureProjectMounted: async () => ({ status: 'in-place', mountIds: [] }),
       recordSessionEvent: async () => undefined,

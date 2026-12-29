@@ -31,6 +31,9 @@ queued in its outbox, so Auto's first turn is a delivery like every later one. A
 start that loses the message says "The Lead didn't start" and keeps no
 half-started turn.
 
+The text of a task or a comment reaches the Lead in a frame that names its source,
+after the words the person typed (`framedTextOf`, in `startRoutedRun`).
+
 A new Lead is named from what the person wrote. The delivery text opens with the
 artifact ledger, so the title, the generated title and its language read only the
 user rows of the delivery (`userTextOfRows`, passed as `titleSource`). A turn with

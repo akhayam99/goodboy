@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { leadPlanDroppedOf } from './leadPlanText';
+import { LEAD_PLAN_NONE_TEXT, leadPlanDroppedOf } from './leadPlanText';
+
+describe('LEAD_PLAN_NONE_TEXT', () => {
+  it('counts code and its tests in one area as one job, which takes no plan', () => {
+    expect(LEAD_PLAN_NONE_TEXT).toContain('three or more jobs in order');
+    expect(LEAD_PLAN_NONE_TEXT).toContain('Code and its tests in one area are one job');
+  });
+
+  it('starts no writer when the user wants the plan before anything changes', () => {
+    expect(LEAD_PLAN_NONE_TEXT).toContain(
+      'send the plan alone and start no writer until they approve it',
+    );
+  });
+});
 
 describe('leadPlanDroppedOf', () => {
   it('reads each dropped step under its heading', () => {

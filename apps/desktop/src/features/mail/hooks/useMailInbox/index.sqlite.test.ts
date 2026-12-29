@@ -67,6 +67,7 @@ const show = ({ workspaceId, items, isPartial }: ShowParams): void =>
       [workspaceId]: {
         readAt: Date.now(),
         error: null,
+        isStopped: false,
         list: {
           items,
           failedAccounts: [],

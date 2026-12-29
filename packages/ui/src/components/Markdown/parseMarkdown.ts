@@ -33,7 +33,7 @@ export type KitEntry = {
 
 export type TaskState = 'open' | 'done' | 'partial';
 
-type ListItem = {
+export type ListItem = {
   readonly content: string;
   readonly task: TaskState | null;
   readonly children: ReadonlyArray<Block>;

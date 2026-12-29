@@ -15,13 +15,12 @@ import { CommentThread } from './CommentThread';
 type Props = {
   readonly text: string;
   readonly section: ProseSection;
-  readonly hasLead?: boolean;
   readonly measure?: 'reading' | 'full';
 };
 
 const NO_COMMENTS: ReadonlyArray<ArtifactComment> = [];
 
-export const PlanProse = ({ text, section, hasLead = true, measure = 'reading' }: Props) => {
+export const PlanProse = ({ text, section, measure = 'reading' }: Props) => {
   const api = usePlanCommentsApi();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const comments = api?.comments ?? NO_COMMENTS;
@@ -89,7 +88,7 @@ export const PlanProse = ({ text, section, hasLead = true, measure = 'reading' }
       onMouseUp={onMouseUp}
       onKeyUp={onKeyUp}
     >
-      <ArtifactProse text={text} hasLead={hasLead} measure={measure} />
+      <ArtifactProse text={text} measure={measure} />
       {hover === null || selection !== null ? null : (
         <div className="absolute right-0" style={{ top: hover.top }}>
           <CommentButton

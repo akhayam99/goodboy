@@ -12,6 +12,7 @@ mod config_files;
 mod file_stamp;
 mod git_config;
 mod git_program;
+pub(crate) mod outside_code;
 mod unheld_config;
 
 pub(crate) use acts_by_itself::acts_by_itself;
@@ -30,6 +31,7 @@ const UNTRUSTED_GIT_CONFIG: [&str; 6] = [
     "-c",
     "core.hooksPath=/dev/null",
 ];
+const NO_HOOKS: (&str, &str) = ("core.hooksPath", "/dev/null");
 const MAX_ENTRIES_PER_REPO: usize = 24;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -57,6 +59,7 @@ pub struct Inspection {
     pub state: TrustState,
     pub files: Vec<String>,
     pub digest: Option<String>,
+    pub is_outside: bool,
 }
 
 static ENTRIES: Mutex<Vec<TrustEntry>> = Mutex::new(Vec::new());
@@ -101,31 +104,6 @@ pub fn repo_key_of(dir: &Path) -> String {
         .into_owned()
 }
 
-fn is_remote_a_url(remote: &str) -> bool {
-    remote.contains("://") || remote.contains('@') || remote.starts_with('/')
-}
-
-fn is_fork_branch(dir: &Path) -> bool {
-    use crate::proc::git::Git;
-    let Ok(branch) = Git::new()
-        .cwd(dir)
-        .args(["symbolic-ref", "--short", "-q", "HEAD"])
-        .stdout()
-    else {
-        return false;
-    };
-    let branch = branch.trim();
-    if branch.is_empty() {
-        return false;
-    }
-    Git::new()
-        .cwd(dir)
-        .args(["config", "--get", &format!("branch.{branch}.remote")])
-        .stdout()
-        .map(|remote| is_remote_a_url(remote.trim()))
-        .unwrap_or(false)
-}
-
 fn entry_for(repo_key: &str, digest: &str) -> Option<TrustEntry> {
     lock_or_recover(&ENTRIES)
         .iter()
@@ -138,15 +116,17 @@ pub fn inspect(dir: &Path) -> Inspection {
     let found = ConfigFiles::find(dir);
     let files = found.shown();
     let repo_key = repo_key_of(dir);
+    let is_outside = outside_code::holds_outside_code(dir);
     let Some(digest) = found.digest(dir) else {
         return Inspection {
             repo_key,
             state: TrustState::None,
             files,
             digest: None,
+            is_outside,
         };
     };
-    let state = match (is_fork_branch(dir), entry_for(&repo_key, &digest)) {
+    let state = match (is_outside, entry_for(&repo_key, &digest)) {
         (true, _) => TrustState::Fork,
         (false, Some(entry)) if entry.is_trusted => TrustState::Trusted,
         (false, Some(_)) => TrustState::Declined,
@@ -157,6 +137,7 @@ pub fn inspect(dir: &Path) -> Inspection {
         state,
         files,
         digest: Some(digest),
+        is_outside,
     }
 }
 
@@ -183,6 +164,12 @@ pub fn untrusted_git_config(dir: &Path, git_use: GitUse) -> GitOverrides {
         envs: Vec::new(),
     };
     if !withholds_git_config(dir) {
+        if outside_code::holds_outside_code(dir) {
+            let (key, value) = NO_HOOKS;
+            overrides
+                .args
+                .extend(["-c".to_string(), format!("{key}={value}")]);
+        }
         return overrides;
     }
     overrides
@@ -207,10 +194,14 @@ pub fn untrusted_git_config(dir: &Path, git_use: GitUse) -> GitOverrides {
 
 fn withhold_git_programs(command: &mut Command, dir: &str) {
     let dir = Path::new(dir);
-    if !withholds_git_config(dir) {
-        return;
+    let mut settings = match withholds_git_config(dir) {
+        true => git_config::settings_without_programs(dir, GitUse::Write),
+        false => Vec::new(),
+    };
+    if outside_code::holds_outside_code(dir) {
+        let (key, value) = NO_HOOKS;
+        settings.push((key.to_string(), value.to_string()));
     }
-    let settings = git_config::settings_without_programs(dir, GitUse::Write);
     if !settings.is_empty() {
         crate::proc::git_env::append_git_config(command, &settings);
     }
@@ -263,9 +254,13 @@ pub fn hydrate(conn: &Connection) {
 
 #[tauri::command]
 pub async fn repo_trust_inspect(path: String) -> Result<Inspection, MessageError> {
-    tauri::async_runtime::spawn_blocking(move || inspect(Path::new(&path)))
-        .await
-        .map_err(|error| MessageError::Failed(error.to_string()))
+    tauri::async_runtime::spawn_blocking(move || {
+        let dir = Path::new(&path);
+        crate::logging::note_failure("outside branch mark", outside_code::keep_mark(dir));
+        inspect(dir)
+    })
+    .await
+    .map_err(|error| MessageError::Failed(error.to_string()))
 }
 
 #[tauri::command]

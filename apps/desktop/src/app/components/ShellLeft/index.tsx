@@ -2,6 +2,7 @@ import { ShellRail, ShellRailItem, SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { OpenSessions } from '../../../features/workspace/components/OpenSessions';
 import { PinnedSessions } from '../../../features/workspace/components/PinnedSessions';
+import { RepoPullBadge } from '../../../features/workspace/components/RepoPullBadge';
 import { PinDropGhost } from '../../../features/workspace/pinDrag/PinDropGhost';
 import { WorkspaceIdentityRow } from '../../../features/workspace/components/WorkspaceIdentityRow';
 import { useCurrentSession } from '../../../store';
@@ -62,6 +63,16 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
                 place={place}
                 signal={signals[door.id]}
                 actions={actions}
+                badge={
+                  door.id === 'workspacePage' && workspaceId !== null ? (
+                    <RepoPullBadge
+                      key={workspaceId}
+                      workspaceId={workspaceId}
+                      place="sidebar"
+                      isOnPill={place === 'workspacePage'}
+                    />
+                  ) : null
+                }
               />
             ))}
           </SidebarSection>

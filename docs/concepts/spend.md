@@ -31,6 +31,10 @@ provider prices; session events (start, reset, limit, provider change, end); a
 monthly budget per provider across all workspaces on your local calendar month;
 and a per-session limit that pauses workflows or only warns.
 
+- A Claude turn stopped before its result, or whose result carries no usage, counts
+  the requests its CLI had already reported (`unreportedUsageOf`). That is a floor: a request cut midway, and helpers
+  the CLI started itself, are missing. Codex, Cursor, Gemini and Copilot report nothing
+  before the end, so a turn stopped there counts 0.
 - Only a session limit that pauses caps a Lead run; one that only warns caps
   nothing (`pausingSessionCapOf` in `apps/desktop/src/features/budget/`).
 - **Spend and limit** on a session's menu opens it with its limit editor open

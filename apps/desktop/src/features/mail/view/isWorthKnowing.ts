@@ -1,9 +1,9 @@
-import { MAIL_WORDS } from '../rules/mailWords';
+import { isOutreachMail } from '../rules/isOutreachMail';
+import { ownTextOf } from '../rules/ownTextOf';
 import { isParcelMail } from './isParcelMail';
 import { isPaymentMail } from './isPaymentMail';
 import { lastHostEventOf } from './lastHostEventOf';
 import type { MailViewRow } from './mailViewTypes';
-import { mailWordingOf } from './mailWordingOf';
 
 type Params = {
   readonly row: MailViewRow;
@@ -30,6 +30,8 @@ export const isWorthKnowing = ({ row, now }: Params): boolean => {
   if (row.kind === 'money' || isParcelMail({ message }) || isPaymentMail({ message })) {
     return true;
   }
-  const isOutreach = row.isFirstContact && MAIL_WORDS.outreach.test(mailWordingOf({ message }));
+  const isOutreach =
+    row.isFirstContact &&
+    isOutreachMail({ subject: message.subject, text: ownTextOf({ text: message.text }) });
   return row.kind === 'person' && message.box === 'inbox' && !isOutreach;
 };

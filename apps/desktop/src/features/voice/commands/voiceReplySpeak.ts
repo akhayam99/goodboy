@@ -5,7 +5,14 @@ type Params = {
   readonly replyId: string;
   readonly language: string;
   readonly text: string;
+  readonly isAsk: boolean;
 };
 
-export const voiceReplySpeak = ({ windowLabel, replyId, language, text }: Params): Promise<void> =>
-  invokeCommand<void>('voice_reply_speak', { windowLabel, replyId, language, text });
+export const voiceReplySpeak = ({
+  windowLabel,
+  replyId,
+  language,
+  text,
+  isAsk,
+}: Params): Promise<void> =>
+  invokeCommand<void>('voice_reply_speak', { windowLabel, replyId, language, text, isAsk });

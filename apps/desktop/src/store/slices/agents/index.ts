@@ -8,7 +8,6 @@ import { keepWorkingOnStep } from './keepWorkingOnStep';
 import { loadSessionRunHistory } from './loadSessionRunHistory';
 import { markAgentSeen } from './markAgentSeen';
 import { markAgentUnviewed } from './markAgentUnviewed';
-import { markAgentViewed } from './markAgentViewed';
 import { markAllAgentsSeen } from './markAllAgentsSeen';
 import { markSessionUnread } from './markSessionUnread';
 import { markSessionsRead } from './markSessionsRead';
@@ -34,7 +33,6 @@ export const createAgentsSlice = ({ set, get }: SliceDeps) => {
     clearAgentAttachments: clearAgentAttachments(set),
     selectAgent: selectAgent(set, get),
     loadAgentTranscript: selectAgent(set, get),
-    markAgentViewed: markAgentViewed(set, get),
     markAgentSeen: markAgentSeen(set, get),
     markAgentUnviewed: markAgentUnviewed({ set, get }),
     markAllAgentsSeen: markAllAgentsSeen(set, get),

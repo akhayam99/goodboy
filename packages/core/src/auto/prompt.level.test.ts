@@ -70,7 +70,7 @@ describe('Auto prompt levels', () => {
       expect(prompt).toContain('A reviewer always joins a force push');
       expect(prompt).toContain('NEVER STOP AT "I CANNOT"');
       expect(prompt).toContain('"action":"mount"');
-      expect(prompt).toContain('a project on a branch the user named, written as given');
+      expect(prompt).toContain('branch, new or existing, as given');
     });
   }
 });

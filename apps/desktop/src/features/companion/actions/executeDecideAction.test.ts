@@ -147,7 +147,7 @@ const CASES: ReadonlyArray<Case> = [
     kind: 'answerSlackReply',
     fields: { verdict: 'send', draftId: DRAFT_ID, seenVersion: DRAFT_VERSION, text: DRAFT.body },
     stale: { seenVersion: 'old' },
-    called: (kit) => kit.actions.decideSessionSlackDraft,
+    called: (kit) => kit.actions.sendSessionSlackDraft,
   },
 ];
 

@@ -51,7 +51,6 @@
   "apps/desktop/src/store/slices/pull-request-view/loadPullRequestView.ts": 1,
   "apps/desktop/src/store/slices/rebaseAll/rebaseAll.ts": 1,
   "apps/desktop/src/store/slices/repo-divergence/checkRepoDivergence.ts": 1,
-  "apps/desktop/src/store/slices/repo-divergence/pullRepoBases.ts": 1,
   "apps/desktop/src/store/slices/repo-divergence/readRepoDivergence.ts": 1,
   "apps/desktop/src/store/slices/resolve/recheckThread.ts": 1,
   "apps/desktop/src/store/slices/review-drafts/reviewSubmission.ts": 1,

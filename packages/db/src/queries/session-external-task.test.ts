@@ -1,16 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import type {
-  IsoDateTime,
-  ProjectId,
-  SessionExternalTask,
-  SessionId,
-  WorkspaceId,
+import {
+  brandId,
+  type IsoDateTime,
+  type ProjectId,
+  type SessionExternalTask,
+  type SessionId,
+  type WorkspaceId,
 } from '@goodboy/types';
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from '../migrations';
 import {
   deleteSessionExternalTask,
+  hasSessionExternalTask,
   listExternalTasksForWorkspace,
   upsertSessionExternalTask,
 } from './session-external-task';
@@ -185,6 +187,24 @@ describe('session_external_tasks queries', () => {
 
     const tasks = await listSessionTasks({ db });
     expect(tasks.map((task) => task.identifier)).toEqual(['GOODBOY-42']);
+  });
+
+  it('says whether a session has a link', async () => {
+    const TASK: SessionExternalTask = {
+      sessionId,
+      provider: 'linear',
+      externalId: 'acme-12',
+      identifier: 'ACME-12',
+      url: 'https://linear.app/acme/issue/ACME-12',
+      title: 'Fix the totals',
+      createdAt: brandId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' }),
+    };
+    const db = await seed({});
+    expect(await hasSessionExternalTask({ db, sessionId })).toBe(false);
+
+    await upsertSessionExternalTask({ db, task: TASK });
+
+    expect(await hasSessionExternalTask({ db, sessionId })).toBe(true);
   });
 
   it('cascade deletes every link with its session', async () => {

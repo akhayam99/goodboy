@@ -28,6 +28,7 @@ export type AutoTreeView = Readonly<{
   tree: AutoTree;
   delegations: ReadonlyArray<AutoDelegation>;
   runSlots: AutoRunSlots;
+  preparingMountIds?: ReadonlyArray<string>;
   hiddenChildIds: ReadonlyArray<AgentId>;
   artifacts: ReadonlyArray<AutoArtifactLedgerRow>;
   budget: AutoBudgetFacts | null;
@@ -82,6 +83,7 @@ export type AutoMergedHoldMessage = Readonly<{
 export type AutoMergedHold = Readonly<{
   messages: ReadonlyArray<AutoMergedHoldMessage>;
   endedAs: 'merged' | 'closed';
+  endedNumbers: ReadonlyArray<number>;
 }>;
 
 export type AutoHold = Readonly<{

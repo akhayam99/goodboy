@@ -4,12 +4,14 @@ import { usePressed } from '../../../../../shared/hooks/usePressed';
 import type { MailActions } from '../../../hooks/useMailActions';
 import { useMailDock } from '../../../hooks/useMailDock';
 import type { MailProjectRef } from '../../../inbox/mailProjectsOf';
+import { isAutomaticMail } from '../../../rules/isAutomaticMail';
 import type { MailEntry } from '../../../view/mailEntryTypes';
 import { dockJobOf } from './dockJobOf';
-import { MailDockCheck } from './MailDockCheck';
+import { MailDockActions } from './MailDockActions';
+import { MailDockAsk } from './MailDockAsk';
+import { MailDockChat } from './MailDockChat';
 import { MailDockDraft } from './MailDockDraft';
 import { MailDockFrame } from './MailDockFrame';
-import { MailDockJob } from './MailDockJob';
 import { MailDockSession } from './MailDockSession';
 
 type Props = {
@@ -65,25 +67,32 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
       </MailDockFrame>
     );
   }
-  if (row.kind === 'private') {
+  if (row.kind === 'private' || entry.isLocked) {
     return null;
   }
-  if (dock.draft !== null) {
-    return <MailDockDraft state={dock} />;
-  }
-  if (dock.session !== null) {
-    return <MailDockSession state={dock} form={dock.session} />;
-  }
-  if (row.turn !== 'yours') {
-    return null;
-  }
-  if (row.work === 'check') {
-    return <MailDockCheck state={dock} />;
-  }
+  const isAsking = dock.draft === null && dock.session === null;
   const job = dockJobOf({
-    work: row.work,
+    work: row.turn === 'yours' ? row.work : 'none',
     name: entry.title.split(' ')[0] ?? entry.title,
     freeLabel: dock.freeLabel,
   });
-  return job === null ? null : <MailDockJob job={job} state={dock} />;
+  return (
+    <MailDockFrame error={dock.error}>
+      <MailDockChat state={dock} />
+      <MailDockDraft state={dock} />
+      {dock.draft === null && dock.session !== null ? (
+        <MailDockSession state={dock} form={dock.session} />
+      ) : null}
+      {isAsking ? (
+        <>
+          <MailDockAsk state={dock} />
+          <MailDockActions
+            state={dock}
+            job={job}
+            canReply={message.box === 'inbox' && !isAutomaticMail({ mail: message })}
+          />
+        </>
+      ) : null}
+    </MailDockFrame>
+  );
 };

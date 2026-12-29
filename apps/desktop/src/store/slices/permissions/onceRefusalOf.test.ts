@@ -120,5 +120,6 @@ describe('a yes for an agent that only reads', () => {
   it('stays for a read, and for an agent that writes', () => {
     expect(refusalIn({ role: 'reviewer', toolName: 'Read' })).toBeNull();
     expect(refusalIn({ role: 'implementer', toolName: 'mcp__tracker__get_issue' })).toBeNull();
+    expect(refusalIn({ role: 'ci-fixer', toolName: 'mcp__tracker__get_issue' })).toBeNull();
   });
 });

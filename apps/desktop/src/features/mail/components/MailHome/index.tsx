@@ -11,6 +11,7 @@ import { MailKnow } from './MailKnow';
 type Props = {
   readonly board: MailBoard;
   readonly isReadWhole: boolean;
+  readonly hasMail: boolean;
   readonly folded: ReadonlyArray<MailZone>;
   readonly openPile: MailPileName | null;
   readonly cursor: string | null;
@@ -23,6 +24,7 @@ type Props = {
 export const MailHome = ({
   board,
   isReadWhole,
+  hasMail,
   folded,
   openPile,
   cursor,
@@ -40,6 +42,7 @@ export const MailHome = ({
           entries={board.you}
           warnings={board.warnings}
           isReadWhole={isReadWhole}
+          hasMail={hasMail}
           cursor={cursor}
           actions={actions}
           onOpen={onOpen}

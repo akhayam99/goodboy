@@ -26,6 +26,8 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.workflows': 'Workflows',
   'look.usage': 'Provider usage',
   'look.storage': 'Storage',
+  'look.mails': 'Mail',
+  'look.mail': 'Mail',
 };
 
 export const lookLabelOf = ({ tool }: Params): string => {

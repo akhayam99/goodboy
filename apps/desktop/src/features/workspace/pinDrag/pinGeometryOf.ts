@@ -1,48 +1,48 @@
-import type { PaneRect } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
 
-export type PinRow = {
-  readonly id: SessionId;
-  readonly rect: PaneRect;
+type Params = {
+  readonly sessionId: SessionId;
 };
 
 export type PinGeometry = {
-  readonly sidebar: PaneRect | null;
-  readonly pinned: PaneRect | null;
-  readonly rows: ReadonlyArray<PinRow>;
-  readonly sessions: PaneRect | null;
+  readonly otherIds: ReadonlyArray<SessionId>;
+  readonly pinnedTop: number;
+  readonly pinnedBottom: number;
+  readonly listTop: number;
+  readonly pitch: number;
+  readonly rowHeight: number;
+  readonly sessionsBottom: number;
 };
 
-type RectOfParams = {
-  readonly element: Element | null;
-};
+const ROW_GAP_PX = 2;
+const ROW_HEIGHT_PX = 32;
 
-const pinRectOf = ({ element }: RectOfParams): PaneRect | null => {
-  if (element === null) {
+export const pinGeometryOf = ({ sessionId }: Params): PinGeometry | null => {
+  const pinned = document.querySelector('[data-sidebar-section="Pinned"]');
+  const viewport = pinned?.querySelector('[data-scroll-viewport]') ?? null;
+  const sessions = document.querySelector('[data-sidebar-section="Sessions"]');
+  if (pinned === null || viewport === null) {
     return null;
   }
-  const { x, y, width, height } = element.getBoundingClientRect();
-  return { x, y, width, height };
-};
-
-export const pinGeometryOf = (): PinGeometry => {
-  const pinnedElement = document.querySelector('[data-sidebar-section="Pinned"]');
-  const rows =
-    pinnedElement === null
-      ? []
-      : Array.from(
-          pinnedElement.querySelectorAll<HTMLElement>('[data-session-row="pinned"]'),
-        ).flatMap((element): ReadonlyArray<PinRow> => {
-          const id = element.getAttribute('data-row');
-          const rect = pinRectOf({ element });
-          return id === null || rect === null
-            ? []
-            : [{ id: brandId<SessionId>({ value: id }), rect }];
-        });
+  const otherIds = Array.from(pinned.querySelectorAll('[data-session-row="pinned"]')).flatMap(
+    (element) => {
+      const id = element.getAttribute('data-row');
+      return id === null || id === sessionId ? [] : [brandId<SessionId>({ value: id })];
+    },
+  );
+  const row = pinned.querySelector('[data-session-row="pinned"], [data-pin-empty]');
+  const rowHeight = row?.getBoundingClientRect().height ?? ROW_HEIGHT_PX;
+  const pitch = rowHeight + ROW_GAP_PX;
+  const { top } = viewport.getBoundingClientRect();
+  const cap = Number.parseFloat(getComputedStyle(viewport).maxHeight);
+  const listHeight = (otherIds.length + 1) * pitch;
   return {
-    sidebar: pinRectOf({ element: document.querySelector('[data-shell-rail]') }),
-    pinned: pinRectOf({ element: pinnedElement }),
-    rows,
-    sessions: pinRectOf({ element: document.querySelector('[data-sidebar-section="Sessions"]') }),
+    otherIds,
+    pinnedTop: pinned.getBoundingClientRect().top,
+    pinnedBottom: top + (Number.isNaN(cap) ? listHeight : Math.min(cap, listHeight)),
+    listTop: top - viewport.scrollTop,
+    pitch,
+    rowHeight,
+    sessionsBottom: sessions?.getBoundingClientRect().bottom ?? 0,
   };
 };

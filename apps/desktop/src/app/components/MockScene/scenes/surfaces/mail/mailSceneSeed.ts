@@ -1,48 +1,110 @@
 import {
   brandId,
-  type AgentId,
   type MailAccount,
   type MailAccountFailure,
   type MailAccountId,
   type MailHide,
   type MailMark,
   type MailMessage,
-  type SessionId,
 } from '@goodboy/types';
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
+import { mailChatKeyOf } from '../../../../../../features/mail/work/mailChatKeyOf';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
 import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
+import type { MailConnectDraft } from '../../../../../../store/slices/mail/state';
+import type { MailConnectOutcome } from '../../../../../../store/slices/mail/types';
 import { useAppStore } from '../../../../../../store';
 import type { CommitResult } from '../../../../../../store/runtime/state-writes/commitAfterConfirm';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
+import {
+  LETTER_FORMATTED,
+  LETTER_PLAIN,
+  NOTICE_FORMATTED,
+  NOTICE_PLAIN,
+  OFFER_FORMATTED,
+  OFFER_PLAIN,
+} from './mailLetterSeed';
+import { MAIL_CHATS } from './mailChatSeed';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
   | 'home'
   | 'open'
+  | 'letter'
+  | 'letter-question'
+  | 'letter-plain'
+  | 'letter-notice'
+  | 'letter-offer'
+  | 'letter-warning'
   | 'draft'
-  | 'finding'
+  | 'answer'
+  | 'questions'
+  | 'chat-folded'
+  | 'chat-draft'
+  | 'chat-long'
+  | 'chat-failed'
+  | 'code-offer'
+  | 'code-found'
   | 'session'
   | 'check'
   | 'imitation'
   | 'unsigned'
   | 'pile'
+  | 'notices'
+  | 'locked'
+  | 'closed'
+  | 'account'
   | 'folded'
   | 'empty'
   | 'connect'
   | 'connect-none'
   | 'connect-denied'
   | 'connect-exposed'
+  | 'connect-address'
+  | 'connect-work'
+  | 'connect-make'
+  | 'connect-reasons'
+  | 'connect-paste'
+  | 'connect-trying'
+  | 'connect-refused'
+  | 'connect-other'
+  | 'connected'
+  | 'moved'
   | 'accounts-one'
   | 'accounts-three'
   | 'accounts-seven'
   | 'waking'
   | 'failed'
   | 'unread'
-  | 'sent-missing';
+  | 'sent-missing'
+  | 'reading'
+  | 'busy'
+  | 'busy-some'
+  | 'no-mail';
+
+type DraftSeed = Pick<MailConnectDraft, 'mailbox' | 'step'> & Partial<MailConnectDraft>;
+
+const DRAFTS: Readonly<Partial<Record<MailSceneVariant, DraftSeed>>> = {
+  'connect-address': { mailbox: 'gmail', step: 'address', address: '' },
+  'connect-work': { mailbox: 'gmail', step: 'address', address: 'robin@harborline.example' },
+  'connect-make': { mailbox: 'gmail', step: 'make' },
+  'connect-reasons': { mailbox: 'gmail', step: 'make' },
+  'connect-paste': { mailbox: 'gmail', step: 'password' },
+  'connect-trying': { mailbox: 'gmail', step: 'password' },
+  'connect-refused': { mailbox: 'gmail', step: 'password' },
+  'connect-other': {
+    mailbox: 'other',
+    step: 'server',
+    address: 'robin@harborline.example',
+    host: 'imap.harborline.example',
+  },
+};
+
+const PASTED = 'abcd efgh ijkl mnop';
 
 const HOUR_MS = 3_600_000;
+const BUSY_WAIT_MS = 60_000;
 const NOW = Date.now();
 
 const ACCOUNT: MailAccount = {
@@ -81,6 +143,9 @@ const accountsOf = ({ variant }: VariantParams): ReadonlyArray<MailAccount> => {
     'accounts-seven': 7,
     waking: 1,
     unread: 1,
+    reading: 3,
+    busy: 1,
+    'busy-some': 1,
   };
   const count = counts[variant];
   return count === undefined ? [ACCOUNT] : MAC_ACCOUNTS.slice(0, count);
@@ -105,7 +170,9 @@ const mail = ({ uid, from, name = '', hoursAgo, ...rest }: MailParams): MailMess
   subject: '',
   at: NOW - hoursAgo * HOUR_MS,
   text: '',
+  spans: null,
   isTextCut: false,
+  hasFormatted: false,
   headers: {},
   refs: [],
   invite: null,
@@ -166,6 +233,14 @@ const YOU: ReadonlyArray<MailMessage> = [
     subject: 'Invoice 2026-118',
     hoursAgo: 26,
     text: 'Your invoice 2026-118 is ready.\n\nTotal 340.00 €, due on 4 January.',
+  }),
+  mail({
+    uid: 10,
+    from: 'no-reply-dev@apps.acmepay.example',
+    name: 'Acme Pay Developers',
+    subject: '[Action Required by January 3] Verify your developer account',
+    hoursAgo: 16,
+    text: 'Hello Robin,\n\nthis is a reminder to verify your identity by 3 January. Until then no new app can be published.\n\nPlease do not reply to this message.',
   }),
 ];
 
@@ -228,6 +303,10 @@ const KNOW: ReadonlyArray<MailMessage> = [
   }),
 ];
 
+const JOB_LINKS = [1, 2, 3, 4]
+  .map((index) => `https://search.acmepay.example/view/42${index}?otpToken=MTk0${index}f8`)
+  .join('\n');
+
 const NEWS_FROM = [
   ['news@northwind.example', 'Northwind Weekly', 'What changed in December'],
   ['news@acme.example', 'Acme Cloud', 'Two new regions are open'],
@@ -272,6 +351,38 @@ const PILED: ReadonlyArray<MailMessage> = [
     text: 'The nightly run finished.',
   }),
   mail({
+    uid: 37,
+    from: 'jobs-noreply@northwindjobs.example',
+    name: 'Northwind Jobs',
+    subject: 'Frontend developer at Cascadia, and 4 more',
+    hoursAgo: 5,
+    headers: UNSUBSCRIBE,
+    text: `Five new jobs near you.\n\n${JOB_LINKS}`,
+  }),
+  mail({
+    uid: 38,
+    from: 'search-noreply@acmepay.example',
+    name: 'Acme Search Team',
+    subject: 'Your December search performance',
+    hoursAgo: 9,
+    text: `Your site had 120 clicks in December.\n\n${JOB_LINKS}`,
+  }),
+  mail({
+    uid: 39,
+    from: 'assistenza@acmepay.example',
+    subject: 'Terms of use, what changes',
+    hoursAgo: 12,
+    text: 'The terms change on 1 February. Please do not reply to this mail.',
+  }),
+  mail({
+    uid: 41,
+    from: 'assistenza@acmepay.example',
+    name: 'Acme Pay',
+    subject: 'Your yearly summary is ready',
+    hoursAgo: 20,
+    text: 'See the summary in the app. Please do not reply to this mail.',
+  }),
+  mail({
     uid: 34,
     from: 'no-reply@harborline.example',
     name: 'Harborline sign in',
@@ -307,14 +418,54 @@ const SENT: ReadonlyArray<MailMessage> = [
   sent({ uid: 94, to: 'help@cascadiabank.example' }),
 ];
 
+const LETTERS: ReadonlyArray<MailMessage> = [
+  mail({
+    uid: 62,
+    from: 'registry@cascadia.example',
+    name: 'Cascadia Registry',
+    subject: 'Can you change the address of your registry by 9 March?',
+    hoursAgo: 0.1,
+    text: NOTICE_PLAIN,
+    hasFormatted: true,
+  }),
+  mail({
+    uid: 63,
+    from: 'offers@northwindshop.example',
+    name: 'Northwind Shop',
+    subject: 'Can you use 60 free days?',
+    hoursAgo: 0.2,
+    text: OFFER_PLAIN,
+    hasFormatted: true,
+  }),
+  mail({
+    uid: 60,
+    from: 'service@northwindpay.example',
+    name: 'Northwind Pay',
+    subject: 'Receipt for your payment to Acme Cloud',
+    hoursAgo: 0.3,
+    text: LETTER_FORMATTED.text,
+    spans: LETTER_FORMATTED.spans,
+  }),
+  mail({
+    uid: 61,
+    from: 'hello@cascadianotes.example',
+    name: 'Cascadia Weekly',
+    subject: 'New year, new notes',
+    hoursAgo: 0.5,
+    headers: UNSUBSCRIBE,
+    text: LETTER_PLAIN.text,
+  }),
+];
+
 type VariantParams = { readonly variant: MailSceneVariant };
 
 const messagesOf = ({ variant }: VariantParams) => {
   if (variant === 'empty') {
     return [WARNING, ...PILED, ...SENT];
   }
+  const letters = variant.startsWith('letter') ? LETTERS : [];
   const suspect = variant === 'unsigned' ? UNSIGNED : WARNING;
-  return [...YOU, suspect, ...KNOW, ...PILED, ...SENT];
+  return [...letters, ...YOU, suspect, ...KNOW, ...PILED, ...SENT];
 };
 
 const LOGOS: Readonly<Record<string, string>> = {
@@ -354,12 +505,14 @@ const READER: ProviderDisplayInfo = {
 const DRAFTED = JSON.stringify({
   reply:
     'Hi Dana,\n\nthanks. [12 or 19 January] works for us. I will send you the list of who joins.\n\nRobin',
-  question: 'Does the refund round once per invoice?',
-  project: 'payments-api',
+});
+const DRAFTED_FOR_NORA = JSON.stringify({
+  reply:
+    'Hi Nora,\n\nthanks for the two invoices. [The fix lands by Friday / Please correct them by hand.]\n\nRobin',
 });
 
 const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
-  const checkedHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
+  const chatHash = await mailRowHashOf({ key: 'talk:scene-mail-1' });
   const marks: ReadonlyArray<MailMark> = await Promise.all(
     SEEN_KEYS.map(async (key): Promise<MailMark> => ({
       rowHash: await mailRowHashOf({ key }),
@@ -369,20 +522,13 @@ const seedHashedRows = async ({ variant }: VariantParams): Promise<void> => {
       createdAt: NOW,
     })),
   );
+  const chat = MAIL_CHATS[variant];
   useAppStore.setState({
     mailMarks: marks,
-    mailChecks:
-      variant === 'finding'
-        ? {
-            [checkedHash]: {
-              status: 'done',
-              finding:
-                'The rounding fix is in payments-api and its checks pass. It is not released yet, so both invoices still show the old total.',
-              sessionId: brandId<SessionId>({ value: 'scene-mail-check' }),
-              agentId: brandId<AgentId>({ value: 'scene-mail-checker' }),
-            },
-          }
-        : {},
+    mailChats:
+      chat === undefined
+        ? {}
+        : { [mailChatKeyOf({ workspaceId: WORKSPACE_ID, rowHash: chatHash })]: chat },
   });
 };
 
@@ -400,6 +546,18 @@ const failuresOf = ({ variant }: VariantParams): ReadonlyArray<MailAccountFailur
   return [];
 };
 
+const EMPTY_LISTS: ReadonlySet<MailSceneVariant> = new Set([
+  'waking',
+  'unread',
+  'reading',
+  'busy',
+  'no-mail',
+]);
+
+const BUSY_LISTS: ReadonlySet<MailSceneVariant> = new Set(['busy', 'busy-some']);
+
+const PARTIAL_LISTS: ReadonlySet<MailSceneVariant> = new Set(['reading', 'busy', 'busy-some']);
+
 export const installMailScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'mail_mac_state') {
@@ -410,6 +568,15 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     }
     if (command === 'mail_mac_accounts') {
       return [];
+    }
+    if (command === 'mail_text') {
+      const isNotice = payload !== undefined && 'uid' in payload && payload.uid === 62;
+      return {
+        text: { text: isNotice ? NOTICE_PLAIN : OFFER_PLAIN, spans: null, isTextCut: false },
+        formatted: isNotice ? NOTICE_FORMATTED : OFFER_FORMATTED,
+        undrawn: null,
+        linkHosts: [],
+      };
     }
     if (command === 'mail_sender_logo') {
       const domain = payloadString({ payload, key: 'domain' }) ?? '';
@@ -423,7 +590,10 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     }
     if (command === 'summarize_session') {
       return {
-        stdout: JSON.stringify({ type: 'result', result: DRAFTED }),
+        stdout: JSON.stringify({
+          type: 'result',
+          result: variant === 'chat-draft' ? DRAFTED_FOR_NORA : DRAFTED,
+        }),
         stderr: '',
         exitCode: 0,
       };
@@ -437,7 +607,15 @@ export const installMailScene = ({ variant }: VariantParams): void => {
           { kind: 'zone', value: 'away', createdAt: NOW },
         ]
       : [];
-  const accounts = variant.startsWith('connect') ? [] : accountsOf({ variant });
+  const isConnected = variant === 'connected' || variant === 'moved';
+  const draft = DRAFTS[variant];
+  if (variant === 'connect-trying' || variant === 'connect-refused') {
+    Object.defineProperty(window.navigator, 'clipboard', {
+      configurable: true,
+      value: { readText: async () => PASTED },
+    });
+  }
+  const accounts = variant.startsWith('connect') && !isConnected ? [] : accountsOf({ variant });
   useAppStore.setState((state) => ({
     settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Robin Hale' },
     projects: state.projects.map((project) =>
@@ -452,27 +630,52 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     })),
     mailWelcomes:
       accounts.length > 1 ? { [WORKSPACE_ID]: accounts.map((account) => account.id) } : {},
+    mailConnects:
+      draft === undefined
+        ? {}
+        : {
+            [WORKSPACE_ID]: {
+              picked: draft.mailbox,
+              address: ACCOUNT.address,
+              host: '',
+              port: '993',
+              failure: null,
+              ...draft,
+            },
+          },
+    mailConnected: isConnected
+      ? { [WORKSPACE_ID]: { accountId: ACCOUNT.id, wasOnMac: variant === 'moved' } }
+      : {},
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {
-          items: variant === 'waking' || variant === 'unread' ? [] : messagesOf({ variant }),
+          items: EMPTY_LISTS.has(variant) ? [] : messagesOf({ variant }),
           failedAccounts: failuresOf({ variant }),
           sentMissing: variant === 'sent-missing' ? [ACCOUNT.id] : [],
           isCut: false,
-          isPartial: false,
+          isPartial: PARTIAL_LISTS.has(variant),
           missed: variant === 'accounts-seven' ? 2 : 0,
           isWaking: variant === 'waking',
-          isBusy: false,
-          waitMs: 0,
+          isBusy: BUSY_LISTS.has(variant),
+          waitMs: BUSY_LISTS.has(variant) ? BUSY_WAIT_MS : 0,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,
+        isStopped: false,
       },
     },
     providers: [READER],
     mailChecks: {},
     mailMarks: [],
     mailHides: hides,
+    connectMailAccount: (): Promise<MailConnectOutcome> =>
+      variant === 'connect-trying'
+        ? new Promise(() => undefined)
+        : Promise.resolve({
+            isOk: false,
+            kind: 'sign_in_refused',
+            message: 'The sign in was refused',
+          }),
     loadMail: async () => undefined,
     loadMailAccounts: async () => undefined,
     markMailRow: async (): Promise<CommitResult<void>> => ({ isOk: true, value: undefined }),

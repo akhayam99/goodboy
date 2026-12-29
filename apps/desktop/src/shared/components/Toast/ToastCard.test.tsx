@@ -95,6 +95,19 @@ describe('ToastCard', () => {
     expect(screen.queryByRole('button', { name: 'Show all' })).toBeNull();
   });
 
+  it('lets a cut error be read whole', () => {
+    const message = 'The branch moved under this fix.\nThe folder is on another branch now.';
+    render(
+      <ToastCard
+        toast={{ ...TOAST, kind: 'error', title: "Couldn't apply the fix", message }}
+        onDismiss={() => undefined}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+
+    expect(document.querySelector('[data-toast-whole]')?.textContent).toBe(message);
+  });
+
   it('puts the title first, one line of context, then the actions in one row', () => {
     render(
       <ToastCard

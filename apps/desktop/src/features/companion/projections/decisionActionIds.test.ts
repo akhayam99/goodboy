@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import type { IntegrationDraft } from '@goodboy/types';
 import type { NeedsYouMove } from '../../board/needsYou/needsYouOf';
 import { expectedActionIdOf } from '../actions/actionIds';
 import {
@@ -122,6 +123,10 @@ const moveOf = (reason: NeedsYouMove['reason'], questionId: string | null): Need
       since: 1,
     },
   });
+
+const REACTION = fixtureOf<IntegrationDraft>({
+  value: { ...DRAFT, status: 'pending', verb: 'reaction-add', body: 'eyes' },
+});
 
 const base = { actionId: '', workspaceId: WORKSPACE, sessionId: SESSION };
 
@@ -322,6 +327,33 @@ describe('every decision carries an id the executor accepts', () => {
           seenState: decision.seenState,
         },
       }),
+    );
+  });
+});
+
+describe('the golden file of decisions that the Rust side of the bridge reads too', () => {
+  it('holds one decision of every kind with every field the Mac sends', async () => {
+    const scope = scopeOf();
+    const reaction = { ...scope, slackDrafts: { [SESSION]: [REACTION] } };
+    const decisions = [
+      { move: moveOf('open-question', QUESTION.id), scope },
+      { move: moveOf('plan-approval', null), scope },
+      { move: moveOf('needs-approval', null), scope },
+      { move: moveOf('run-paused-at-limit', null), scope },
+      { move: moveOf('slack-reply-waiting', null), scope: reaction },
+      { move: moveOf('run-waits-for-go', null), scope },
+    ].map((entry) => decisionOfMove({ ...entry, question: fixtureOf({ value: QUESTION }) }));
+
+    expect(decisions.map((decision) => decision?.kind)).toEqual([
+      'question',
+      'plan',
+      'permission',
+      'limit',
+      'slack',
+      'run',
+    ]);
+    await expect(`${JSON.stringify(decisions, null, 2)}\n`).toMatchFileSnapshot(
+      './fixtures/decisions.json',
     );
   });
 });

@@ -11,6 +11,7 @@ import {
   TRANSCRIPTION_LANGUAGE_HELP,
   TRANSCRIPTION_LANGUAGE_LABEL,
 } from './transcriptionLanguageHelp';
+import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
 import { SETTING_WORDS } from './settingWords';
 import { SPEECH_LANGUAGE_HELP } from './speechLanguageHelp';
@@ -291,6 +292,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: VOICE,
     band: `Talking to ${NAMES.assistant}`,
     formerNames: [...formerNamesOf(NAMES.replyVoice), 'Spoken answers'],
+  }),
+  row({
+    key: REPLY_IN_CALLS_ROW.key,
+    label: REPLY_IN_CALLS_ROW.label,
+    help: REPLY_IN_CALLS_ROW.help,
+    page: VOICE,
+    band: `Talking to ${NAMES.assistant}`,
   }),
   row({
     key: 'pair-iphone',

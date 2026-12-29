@@ -1,12 +1,9 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { AutoGuideView } from '../../../../../store/slices/auto-view/state';
 
-export type StepState =
-  'done' | 'running' | 'attention' | 'skipped' | 'dropped' | 'queued' | 'added';
+export type StepState = 'done' | 'running' | 'attention' | 'skipped' | 'queued' | 'added';
 
 export type StepLine = Readonly<{
-  key: string;
-  ordinal: string;
   name: string;
   state: StepState;
   reason: string | null;
@@ -85,7 +82,7 @@ const HELD_REASON = 'Stopped at the first check';
 
 export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepLine> => {
   const roleSeen = new Map<string, number>();
-  const base = guide.steps.map((step, index): StepLine => {
+  const base = guide.steps.map((step): StepLine => {
     const skipped = guide.deviations.find(
       (deviation) =>
         deviation.change === 'skipped' && stepKeyOf({ name: deviation.step }) === stepKeyOf(step),
@@ -99,8 +96,6 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
       roleSeen.set(step.role, turn + 1);
     }
     return {
-      key: `step-${index}`,
-      ordinal: String(index + 1),
       name: step.name,
       state:
         skipped !== undefined
@@ -116,9 +111,7 @@ export const stepLinesOf = ({ guide, delegations }: Params): ReadonlyArray<StepL
   });
   const added = guide.deviations
     .filter((deviation) => deviation.change === 'added')
-    .map((deviation, index): StepLine => ({
-      key: `added-${index}`,
-      ordinal: '+',
+    .map((deviation): StepLine => ({
       name: deviation.step,
       state: 'added',
       reason: deviationLineOf({ deviation }),

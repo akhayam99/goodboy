@@ -32,6 +32,28 @@ const firstStepOf = ({ said }: FirstParams) => {
   return verdict.kind === 'match' ? (verdict.groups[0]?.[0] ?? null) : null;
 };
 
+describe('the voice in calls', () => {
+  it.each([
+    ['Parla anche in call.', 'on'],
+    ['rispondi a voce anche in chiamata', 'on'],
+    ['speak in calls too', 'on'],
+    ['habla también en las llamadas', 'on'],
+    ['parle aussi en appel', 'on'],
+    ['sprich auch in Anrufen', 'on'],
+    ['In call stai zitto.', 'off'],
+    ['stai zitto in chiamata', 'off'],
+    ["don't speak in calls", 'off'],
+    ['no hables en las llamadas', 'off'],
+    ['ne parle pas en appel', 'off'],
+    ['sprich nicht in Anrufen', 'off'],
+  ])('reads "%s" as %s', (said, value) => {
+    expect(firstStepOf({ said })).toEqual({
+      commandId: 'setting.set',
+      args: { setting: 'replyInCalls', value },
+    });
+  });
+});
+
 describe('words the fast lane read wrong', () => {
   it.each([
     'porta tutti i progetti su main',

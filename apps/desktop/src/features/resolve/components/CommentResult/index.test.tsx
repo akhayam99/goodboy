@@ -6,9 +6,10 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
-import type { ResolveCandidate, ResolveThread } from '@goodboy/types';
+import { brandId, type AgentId, type ResolveCandidate, type ResolveThread } from '@goodboy/types';
+import { anAgent } from '@goodboy/types/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -394,5 +395,125 @@ describe('CommentResult', () => {
     expect(card.queryByRole('radio')).toBeNull();
     card.getByRole('textbox', { name: 'Your answer' });
     expect(card.queryByRole('textbox', { name: 'Or tell it something else' })).toBeNull();
+  });
+});
+
+const PUSH_FIXER_ID = brandId<AgentId>({ value: 'push-fixer' });
+
+const seatPushFixer = ({ status }: { readonly status: 'running' | 'completed' }): void =>
+  act(() =>
+    stub({
+      sessionProjectMounts: {
+        [CTX_SESSION_ID]: (useAppStore.getState().sessionProjectMounts[CTX_SESSION_ID] ?? [])
+          .slice(0, 1)
+          .map((held) => ({
+            ...held,
+            mountId: MOUNT_TARGET.mountId,
+            worktreePath: MOUNT_TARGET.worktreePath,
+          })),
+      },
+      sessionPhaseRuns: {
+        [CTX_SESSION_ID]: [
+          anAgent({
+            id: PUSH_FIXER_ID,
+            sessionId: CTX_SESSION_ID,
+            name: 'Fix the push',
+            kind: 'implementer',
+            status,
+            mountId: MOUNT_TARGET.mountId,
+          }),
+        ],
+      },
+    }),
+  );
+
+const readyFix = (): void => {
+  patchThread({ key: 'ready', patch: { replyDraft: ANSWER, commitShas: ['e37b92c05a1f'] } });
+  seedCandidate({ keys: ['ready'], state: 'ready' });
+};
+
+const refuseWith = ({ message }: { readonly message: string }) => {
+  const reportError = vi.fn<StoreState['reportError']>(async () => undefined);
+  stub({
+    reportError,
+    acceptReviewComments: async () => ({
+      acceptedCount: 0,
+      failures: [{ threadId: threadOf({ key: 'ready' }), message }],
+    }),
+  });
+  return reportError;
+};
+
+describe('a ready fix while an agent works in its folder', () => {
+  it('holds Apply with the reason beside it, and gives it back when the agent ends', async () => {
+    readyFix();
+    const acceptReviewComments = vi.fn<StoreState['acceptReviewComments']>(async () => ({
+      acceptedCount: 1,
+      failures: [],
+    }));
+    stub({ acceptReviewComments });
+    seatPushFixer({ status: 'running' });
+    mount({ key: 'ready' });
+
+    const apply = () => within(block()).getByRole<HTMLButtonElement>('button', { name: 'Apply' });
+    expect(apply().disabled).toBe(true);
+    within(block()).getByText('Available when Fix the push finishes.');
+    expect(
+      within(block()).getByRole<HTMLButtonElement>('button', { name: 'Discard' }).disabled,
+    ).toBe(false);
+
+    seatPushFixer({ status: 'completed' });
+
+    expect(apply().disabled).toBe(false);
+    expect(within(block()).queryByText(/Available when/)).toBeNull();
+    fireEvent.click(apply());
+    await waitFor(() => expect(acceptReviewComments).toHaveBeenCalledOnce());
+  });
+
+  it('says a refusal whole beside the fix and nothing in the corner', async () => {
+    const message = 'Something else writes in this folder now. Try again in a moment.';
+    readyFix();
+    const reportError = refuseWith({ message });
+    mount({ key: 'ready' });
+
+    fireEvent.click(within(block()).getByRole('button', { name: 'Apply' }));
+
+    const alert = await within(block()).findByRole('alert');
+    expect(alert.textContent).toBe(message);
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it('drops the refusal once the reason to wait is on the page', async () => {
+    readyFix();
+    refuseWith({ message: 'Fix the push works in this folder. Stop it or wait.' });
+    mount({ key: 'ready' });
+    fireEvent.click(within(block()).getByRole('button', { name: 'Apply' }));
+    await within(block()).findByRole('alert');
+
+    seatPushFixer({ status: 'running' });
+    expect(within(block()).queryByRole('alert')).toBeNull();
+    seatPushFixer({ status: 'completed' });
+
+    expect(within(block()).queryByRole('alert')).toBeNull();
+  });
+
+  it('reports the refusal when the fix is no longer on the page', async () => {
+    readyFix();
+    const reportError = vi.fn<StoreState['reportError']>(async () => undefined);
+    let refuse: (reason: Error) => void = () => undefined;
+    stub({
+      reportError,
+      acceptReviewComments: () =>
+        new Promise((_, reject) => {
+          refuse = reject;
+        }),
+    });
+    mount({ key: 'ready' });
+    fireEvent.click(within(block()).getByRole('button', { name: 'Apply' }));
+    cleanup();
+
+    refuse(new Error('The folder is gone.'));
+
+    await waitFor(() => expect(reportError).toHaveBeenCalledOnce());
   });
 });

@@ -23,7 +23,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 vi.mock('@goodboy/db', async () =>
   (await import('../../../../store/storyHarness')).dbModuleMock({
-    listPendingSlackDraftsForSession: async () => [],
+    listOpenSlackDraftsForSession: async () => [],
     listArtifactComments: async () => [],
   }),
 );

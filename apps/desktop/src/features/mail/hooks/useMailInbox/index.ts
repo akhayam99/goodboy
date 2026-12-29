@@ -3,14 +3,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { useAppStore } from '../../../../store';
+import { movedMailMarksOf } from '../../../../store/slices/mail/movedMailMarksOf';
 import { SETTING_PROFILE_NAME } from '../../../settings/settings';
 import { mailContextOf } from '../../inbox/mailContextOf';
+import { mailOpenLinksOf } from '../../inbox/mailOpenLinksOf';
 import { mailOpenWorkOf } from '../../inbox/mailOpenWorkOf';
 import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf';
 import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
+import { mailRowsIn } from '../../view/mailRowsIn';
 import { mailViewOf } from '../../view/mailViewOf';
+import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import type { MailView } from '../../view/mailViewTypes';
+import { sealedMailViewOf } from '../../view/sealedMailViewOf';
 
 type Params = { readonly workspaceId: WorkspaceId };
 
@@ -18,21 +23,25 @@ type Computed = {
   readonly workspaceId: WorkspaceId;
   readonly view: MailView;
   readonly isListWhole: boolean;
+  readonly isListReading: boolean;
 };
 
 export type MailInboxRead = {
   readonly accounts: ReadonlyArray<MailAccount> | null;
+  readonly shownAddresses: ReadonlyArray<string>;
   readonly shownCount: number;
   readonly messages: ReadonlyArray<MailMessage>;
   readonly projects: ReadonlyArray<MailProjectRef>;
   readonly view: MailView | null;
   readonly now: number;
   readonly isCut: boolean;
+  readonly isStopped: boolean;
   readonly missed: number;
   readonly isWaking: boolean;
   readonly isBusy: boolean;
+  readonly waitMs: number;
+  readonly isReading: boolean;
   readonly isReadWhole: boolean;
-  readonly isPartial: boolean;
   readonly hasFailed: boolean;
   readonly sentMissing: ReadonlyArray<MailAccountId>;
   readonly reload: () => Promise<void>;
@@ -55,21 +64,23 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
+  const moves = useAppStore((state) => state.mailMoves);
+  const sealed = useAppStore(
+    useShallow((state) =>
+      Object.fromEntries(
+        (state.mailInboxes[workspaceId]?.list?.items ?? NO_MESSAGES).flatMap((message) => {
+          const key = mailUidKeyOf({ message });
+          const lock = state.mailSealed[key];
+          return lock === undefined ? [] : [[key, lock] as const];
+        }),
+      ),
+    ),
+  );
   const profileName = useAppStore((state) => state.settings[SETTING_PROFILE_NAME] ?? '');
   const workspaceProjects = useAppStore(
     useShallow((state) => state.projects.filter((project) => project.workspaceId === workspaceId)),
   );
-  const links = useAppStore(
-    useShallow((state) =>
-      state.sessions
-        .filter((session) => session.workspaceId === workspaceId && session.archivedAt == null)
-        .flatMap((session) =>
-          (state.sessionExternalTasks[session.id] ?? []).map(
-            (task) => `${session.id}\n${task.identifier}\n${task.url}`,
-          ),
-        ),
-    ),
-  );
+  const links = useAppStore(useShallow((state) => mailOpenLinksOf({ state, workspaceId })));
   const projects = useMemo(
     () => mailProjectsOf({ projects: workspaceProjects }),
     [workspaceProjects],
@@ -86,6 +97,19 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     (inbox?.error ?? null) !== null || (inbox?.list?.failedAccounts.length ?? 0) > 0;
   const isListWhole =
     !hasFailed && inbox?.list?.isPartial === false && !inbox.list.isWaking && missed === 0;
+
+  const isStopped = inbox?.isStopped === true;
+  const hasStopped = isStopped || (inbox?.error ?? null) !== null;
+  const isListReading =
+    !hasStopped &&
+    (inbox === undefined || inbox.list === null || inbox.list.isPartial || inbox.list.isWaking);
+  const shownAddresses = useMemo(
+    () =>
+      (accounts ?? [])
+        .filter((account) => shownIds.includes(account.id))
+        .map((account) => account.address),
+    [accounts, shownIds],
+  );
 
   const [computed, setComputed] = useState<Computed | null>(null);
   const imitated = useMemo(() => imitatedMailsOf({ messages }), [messages]);
@@ -106,30 +130,55 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
       return;
     }
     let isLatest = true;
-    void mailViewOf({ messages, context, marks, hides, now, imitated }).then((view) => {
-      if (isLatest) {
-        setComputed({ workspaceId, view, isListWhole });
+    void mailViewOf({ messages, context, marks, hides, now, imitated }).then(async (view) => {
+      const moved = movedMailMarksOf({ moves, marks, rows: mailRowsIn({ view }) });
+      if (isLatest && moved.length > 0) {
+        await useAppStore.getState().keepMailMarks({ marks: moved });
+      }
+      const isMarked = useAppStore.getState().mailMarks !== marks;
+      if (isLatest && !isMarked) {
+        setComputed({ workspaceId, view, isListWhole, isListReading });
       }
     });
     return () => {
       isLatest = false;
     };
-  }, [workspaceId, isListRead, isListWhole, messages, context, marks, hides, now, imitated]);
+  }, [
+    workspaceId,
+    isListRead,
+    isListWhole,
+    isListReading,
+    messages,
+    context,
+    marks,
+    moves,
+    hides,
+    now,
+    imitated,
+  ]);
 
-  const hasInboxMail = messages.some((message) => message.box === 'inbox');
+  const drawn = computed?.workspaceId === workspaceId ? computed : null;
+  const ownView = drawn?.view ?? null;
+  const view = useMemo(
+    () => (ownView === null ? null : sealedMailViewOf({ view: ownView, sealed })),
+    [ownView, sealed],
+  );
 
   return {
     accounts,
+    shownAddresses,
     shownCount: shownIds.length,
     messages,
     projects,
-    view: computed?.workspaceId === workspaceId ? computed.view : null,
+    view,
     now,
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
-    isWaking: inbox?.list?.isWaking === true && !hasInboxMail && !hasFailed,
+    isStopped,
+    isWaking: inbox?.list?.isWaking === true,
     isBusy: inbox?.list?.isBusy === true,
-    isReadWhole: isListWhole && computed?.workspaceId === workspaceId && computed.isListWhole,
-    isPartial: inbox?.list?.isPartial === true,
+    waitMs: inbox?.list?.waitMs ?? 0,
+    isReading: isListReading || drawn?.isListReading === true,
+    isReadWhole: isListWhole && drawn?.isListWhole === true,
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,
     missed,

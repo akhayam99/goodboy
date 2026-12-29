@@ -14,6 +14,7 @@ import {
   addMailAccount,
   addMailAccounts,
   addMailHide,
+  advanceMailMark,
   dropMailHide,
   dropMailMark,
   eraseMailData,
@@ -25,6 +26,7 @@ import {
   pruneMailMarks,
   putMailMark,
   removeMailAccount,
+  replaceMailAccount,
   showMailAccount,
 } from './mail';
 
@@ -114,6 +116,34 @@ describe('mail account queries', () => {
     ]);
   });
 
+  it('puts one account in the place of another and keeps its workspaces', async () => {
+    const db = await seed();
+    const old: MailAccount = { ...WORK, port: 0, source: 'mac', macId: 'mail-1' };
+    await addMailAccount({ db, account: old, workspaceId: NORTHWIND });
+    const account = { ...WORK, id: brandId<MailAccountId>({ value: 'box-new' }) };
+
+    await replaceMailAccount({ db, account, workspaceId: HARBORLINE, replacedId: old.id });
+
+    expect(await listMailAccounts({ db })).toEqual([account]);
+    expect(await listMailWorkspaceAccounts({ db })).toEqual([
+      { workspaceId: HARBORLINE, accountId: account.id },
+      { workspaceId: NORTHWIND, accountId: account.id },
+    ]);
+  });
+
+  it('keeps the old account when the new one cannot take its place', async () => {
+    const db = await seed();
+    const old: MailAccount = { ...WORK, port: 0, source: 'mac', macId: 'mail-1' };
+    await addMailAccount({ db, account: old, workspaceId: NORTHWIND });
+    await addMailAccount({ db, account: HOME, workspaceId: NORTHWIND });
+
+    await expect(
+      replaceMailAccount({ db, account: HOME, workspaceId: HARBORLINE, replacedId: old.id }),
+    ).rejects.toThrow();
+
+    expect(await listMailAccounts({ db })).toEqual([old, HOME]);
+  });
+
   it('shows and hides one account of one workspace and skips an unknown one', async () => {
     const db = await seed();
     await addMailAccount({ db, account: WORK, workspaceId: HARBORLINE });
@@ -156,6 +186,24 @@ describe('mail mark queries', () => {
       { ...MARK, lastMailAt: 9 },
       { ...MARK, kind: 'seen' },
     ]);
+  });
+
+  it('moves a mark forward only while it is the same mark', async () => {
+    const db = await seed();
+    const later = { ...MARK, lastMailAt: MARK.lastMailAt + 5 };
+
+    await advanceMailMark({ db, mark: later, now: NOW });
+    expect(await listMailMarks({ db })).toEqual([]);
+
+    await putMailMark({ db, mark: MARK });
+    await advanceMailMark({ db, mark: later, now: NOW });
+    await advanceMailMark({ db, mark: MARK, now: NOW });
+    expect(await listMailMarks({ db })).toEqual([later]);
+
+    const again = { ...MARK, createdAt: MARK.createdAt + 1 };
+    await putMailMark({ db, mark: again });
+    await advanceMailMark({ db, mark: later, now: NOW });
+    expect(await listMailMarks({ db })).toEqual([again]);
   });
 
   it('drops one kind of one row', async () => {

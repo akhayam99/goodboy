@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import type { ConversationDecision } from '../../conversationDecision';
-import type { DecisionDesk, RecalledDecision } from '../../decisionDesk';
+import type { DecisionAnswer, DecisionDesk } from '../../decisionDesk';
 import type { DecisionList } from '../../decisionListContext';
 import { orderedDecisionsOf } from '../../orderedDecisionsOf';
 import { DecisionPast } from '../../components/DecisionPast';
@@ -20,7 +20,8 @@ type Result = Readonly<{
 type Past = Readonly<{
   id: string;
   beforeMs: number;
-  recalled: RecalledDecision;
+  question: string;
+  answer: DecisionAnswer;
 }>;
 
 type BeforeParams = {
@@ -48,9 +49,11 @@ export const useDecisionRows = ({ desk, decisions, wantedId = null }: Params): R
     }
     const gone = [...previous].flatMap(([id, beforeMs]): ReadonlyArray<Past> => {
       const recalled = shown.current.has(id) ? null : desk.recall({ id });
-      return recalled === null || recalled.told.hasOwnFold
-        ? []
-        : [{ id, beforeMs: beforeMs ?? recalled.toldAtMs, recalled }];
+      if (recalled === null || recalled.answer === null || recalled.told.hasOwnFold) {
+        return [];
+      }
+      const { told, toldAtMs, answer } = recalled;
+      return [{ id, beforeMs: beforeMs ?? toldAtMs, question: told.question, answer }];
     });
     setPast((current) => {
       const kept = current.filter((entry) => !shown.current.has(entry.id));
@@ -78,7 +81,7 @@ export const useDecisionRows = ({ desk, decisions, wantedId = null }: Params): R
       ...past.map((entry) => ({
         key: `decision-past:${entry.id}`,
         beforeMs: entry.beforeMs,
-        node: <DecisionPast id={entry.id} recalled={entry.recalled} />,
+        node: <DecisionPast id={entry.id} question={entry.question} answer={entry.answer} />,
       })),
       ...ordered.flatMap((decision): ReadonlyArray<TranscriptInsertion> =>
         decision.node === null

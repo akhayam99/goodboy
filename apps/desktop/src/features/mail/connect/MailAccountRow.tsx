@@ -3,17 +3,25 @@ import { Button, ICON_SIZE, InlineConfirm } from '@goodboy/ui';
 import { Plug } from '@goodboy/ui/icons';
 import { useState } from 'react';
 import { useAppStore } from '../../../store';
+import { isMailRefused } from '../../../store/slices/mail/isMailRefused';
 import { MailAccountSwitch } from './MailAccountSwitch';
+import { mailConnectDraftOf } from './mailConnectDraftOf';
 import { MAIL_MAC_COPY } from './mailMacCopy';
 
 type Props = {
   readonly account: MailAccount;
   readonly workspaceId: WorkspaceId | null;
+  readonly onGuide: (() => void) | null;
 };
 
-export const MailAccountRow = ({ account, workspaceId }: Props) => {
+export const MailAccountRow = ({ account, workspaceId, onGuide }: Props) => {
   const [isAsking, setIsAsking] = useState(false);
   const isMac = account.source === 'mac';
+  const isRefused = useAppStore((state) =>
+    isMailRefused({ inboxes: state.mailInboxes, accountId: account.id }),
+  );
+  const draft = isMac || isRefused ? mailConnectDraftOf({ account }) : null;
+  const guideLabel = isMac ? 'Read without Mail' : 'Connect again';
 
   return (
     <li className="flex min-w-0 flex-col gap-tight">
@@ -23,6 +31,21 @@ export const MailAccountRow = ({ account, workspaceId }: Props) => {
           <span className="truncate text-meta text-faint-foreground">
             {isMac ? MAIL_MAC_COPY.server : `App password, ${account.host}`}
           </span>
+          {workspaceId === null || draft === null || onGuide === null ? null : (
+            <Button
+              size="sm"
+              variant="quiet"
+              isFlush
+              className="self-start"
+              aria-label={`${guideLabel}, ${account.address}`}
+              onClick={() => {
+                useAppStore.getState().keepMailConnect({ workspaceId, draft });
+                onGuide();
+              }}
+            >
+              {guideLabel}
+            </Button>
+          )}
         </span>
         {workspaceId === null ? null : (
           <MailAccountSwitch account={account} workspaceId={workspaceId} />

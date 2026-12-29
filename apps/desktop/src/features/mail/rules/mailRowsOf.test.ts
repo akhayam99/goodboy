@@ -85,7 +85,7 @@ describe('mailRowsOf, what becomes one row', () => {
     expect(rowsOf({ mails })).toMatchObject([{ reason: 'meeting', work: 'calendar' }]);
   });
 
-  it('puts all newsletters in one row that asks nothing', () => {
+  it('gives each newsletter its own row, that asks nothing', () => {
     const mails = ['northwind', 'acme'].map((name) =>
       mailOf({
         id: name,
@@ -94,7 +94,8 @@ describe('mailRowsOf, what becomes one row', () => {
         headers: { 'list-unsubscribe': '<https://news.example/u>' },
       }),
     );
-    expect(rowsOf({ mails })).toMatchObject([{ kind: 'news', turn: 'done', work: 'none' }]);
+    const row = { kind: 'news', turn: 'done', work: 'none' };
+    expect(rowsOf({ mails })).toMatchObject([row, row]);
   });
 
   it('joins the same alert of a day when only its numbers change', () => {
@@ -213,7 +214,7 @@ describe('mailRowsOf, whose turn and which work', () => {
   });
 
   it.each([
-    ['check', 'Will the export fix land by the end of the month?'],
+    ['reply', 'Will the export fix land by the end of the month?'],
     ['reply', 'Which of the two logos do you prefer?'],
     ['time', 'Could we move the call to 15:00?'],
   ])('picks %s', (work, text) => {
@@ -222,7 +223,7 @@ describe('mailRowsOf, whose turn and which work', () => {
 
   it('ties a person who names a known issue to its session', () => {
     const mails = [mailOf({ text: 'Is HBL-412 ready?' })];
-    expect(rowsOf({ mails })).toMatchObject([{ kind: 'person', sessionId: 's1', work: 'check' }]);
+    expect(rowsOf({ mails })).toMatchObject([{ kind: 'person', sessionId: 's1', work: 'reply' }]);
   });
 
   it('only opens Mail for a project that is not in the workspace', () => {

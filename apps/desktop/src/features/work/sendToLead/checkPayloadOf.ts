@@ -1,3 +1,5 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
+
 export type CheckPayload = Readonly<{
   name: string;
   detailsUrl: string | null;
@@ -17,7 +19,7 @@ const MAX_PATHS = 20;
 
 const evidenceOf = ({ payload }: Params): ReadonlyArray<string> => {
   if (payload.logTail !== null && payload.logTail.trim() !== '') {
-    return ['The end of the failed log:', '```', payload.logTail.trimEnd(), '```'];
+    return ['The end of the failed log:', payload.logTail.trimEnd()];
   }
   const paths = payload.changedPaths.slice(0, MAX_PATHS);
   return [
@@ -35,9 +37,15 @@ export const checkPayloadOf = ({ payload }: Params): string => {
     payload.prUrl,
   ].filter((part): part is string => part !== null && part !== '');
   return [
-    `The check ${payload.name} failed. Find why and fix it on this branch.`,
-    where.length === 0 ? null : `Where: ${where.join(', ')}.`,
-    evidenceOf({ payload }).join('\n'),
+    'A check failed. Find why and fix it on this branch.',
+    untrustedBlock({
+      source: 'the host of the check',
+      text: [
+        `The check ${payload.name} failed.`,
+        ...(where.length === 0 ? [] : [`Where: ${where.join(', ')}.`]),
+        ...evidenceOf({ payload }),
+      ].join('\n'),
+    }),
     payload.note.trim() === '' ? null : `A note from me: ${payload.note.trim()}`,
   ]
     .filter((part): part is string => part !== null)

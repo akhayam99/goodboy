@@ -182,7 +182,7 @@ For speed, `packages/db/src/migrations/registry.test.ts` tests a sample of the i
 
 A recording is not a run of the provider CLI. The Lead system text and the message were given as input to a cheap agent for one turn with no tools, and its final text was saved. The eval proves the first decision the prompt leads to, not how the CLI behaves, and the model is not necessarily the one a Lead runs on.
 
-To re-record, run `node scripts/lead-eval-dump.mjs <dir>`: it writes `<case>.system.txt`, `<case>.message.txt` and `<case>.sha256` for every case. Give each pair to a cheap model with no tools, save its final text over the recording and copy the hash, the model and the date into the manifest, and drop its `staleSince`. Re-record every case in one go after a change to the shared prompt. Never paste the hash from a failing run without re-recording: the hash only proves the prompt, the recording is what the eval reads. The typo scenario passes with one writer or with an `edit` block, which the eval reads as the Lead doing the work itself: solo, no agent.
+To re-record, run `node scripts/lead-eval-dump.mjs <dir>`: it writes `<case>.system.txt`, `<case>.message.txt` and `<case>.sha256` for every case. Give each pair to a cheap model with no tools and none of your own notes, save its final text over the recording and copy the hash, the model and the date into the manifest, and drop its `staleSince`. With Claude, pass `--tools "" --setting-sources ""` and `--settings '{"autoMemoryEnabled":false}'`: without the last one the memory of the folder you run from joins the prompt, and your own rules end up in a recording. Read every reply before you keep it. Re-record every case in one go after a change to the shared prompt. Never paste the hash from a failing run without re-recording: the hash only proves the prompt, the recording is what the eval reads. The typo scenario passes with one writer or with an `edit` block, which the eval reads as the Lead doing the work itself: solo, no agent.
 
 ## The Lead eval matrix is a baseline that fails on purpose
 
@@ -216,6 +216,17 @@ Layer two runs the product path with the real provider CLI: control words, the f
 - `fixtures/fake-cli/argv/<provider>.<scenario>.txt` holds the argv a turn must spawn, one argument per line, with `{work_dir}` and `{prompt}` as placeholders. Scenarios are `simple-turn`, `resume` and `write-access-with-tools`. The first line is `cli-version: <version>` and must equal what the fake script prints for `--version`, so a flag change and a version bump travel together. `turn/argv_fixture_tests.rs` spawns every cell through `spawn_one` and fails with one line per cell, naming the provider and the scenario. The expected argv is a file, never computed by `turn_args`, so the code under test cannot agree with itself.
 - To refresh the files after a vendor release, run `GOODBOY_RECORD_ARGV=1 cargo test --locked --lib argv_fixture` by hand, check each diff against the vendor's `--help`, and commit them with the new version in the fake script. The recorder refuses to run when `CI` is set.
 - Adding a provider or a stream shape ([add-a-provider](recipes/add-a-provider.md)): add a script and a `streams/` file, then a test that asserts the argv and the lines. Prove it can fail: break the code it covers, see the test go red, restore it.
+
+## App smoke: the real page on the real backend
+
+Every other suite stops at the Tauri boundary. The desktop tests and the mock scenes answer `invoke` with a fake, the Rust tests call the code behind a command with no page, and the `launch` job of `macos-pr.yml` starts the binary on a stub page. The app smoke is the one test where the shipped page and the shipped commands run together.
+
+- `apps/desktop/smoke/tauri.conf.json` is merged over `tauri.conf.json` by the Tauri CLI. It embeds a page built with `apps/desktop/smoke/vite.config.ts`, which is the app's own Vite config plus one script tag for `smoke/driver.ts`. Nothing under `src/` or `src-tauri/` knows the driver exists, and neither `vite.config.ts` nor `release.yml` reads the `smoke/` folder, so a shipped build holds no driver, port or test command.
+- `scripts/app-smoke.mjs` starts that binary in a new home folder that holds one Git repository, with a copy of the fake `claude` first on the path. The driver clicks through the first launch as a user does: one agent is ready and picked by itself, use the folder it found, write the first task, start. Then it waits for the recorded reply on screen and saves its result in the `smoke.result` setting.
+- The script passes when the driver reports `ok` and the database file says the same: migrations ran, `projects` holds the one project and `turn_events` holds the reply. On a failure it prints the step that timed out, the text on the page, the boot breadcrumbs and the end of the app's output.
+- Steps wait on a condition and never on a fixed time. The goal and the reply live in `smoke/expected.json`. A renamed button or field on that path fails the smoke: change the name in the driver in the same commit.
+- It runs in CI on Linux in `app-smoke.yml`, under `xvfb`. To run it on a Linux machine: `pnpm --filter @goodboy/desktop exec tauri build --debug --no-bundle --no-sign --config smoke/tauri.conf.json`, then `xvfb-run node scripts/app-smoke.mjs --app apps/desktop/src-tauri/target/debug/goodboy-desktop`. The script turns the session bus off, so the app cannot write its bridge key to your keyring, and passes on only the variables a window needs (`KEPT_ENV`), so no token of yours reaches the app. It refuses to start on a Mac or on Windows: their credential stores do not follow `HOME`.
+- It proves one path. It does not check the other providers, a signed or release build, or what the window looks like. The window gate below stays by hand.
 
 ## Rust repository fixtures
 
@@ -309,7 +320,9 @@ The runs share every test between Chrome and WebKit, so a test asks for nothing 
 one engine knows. The clipboard is a stand-in (`support/standInClipboard.ts`), since
 WebKit has no permission for it. "Still" is counted in painted frames, never in
 milliseconds alone: a slow machine paints once a second. A test presses a button that
-sends an answer only once it has kept its place (`support/pressReady.ts`).
+sends an answer only once it has kept its place (`support/pressReady.ts`). On a Mac a
+pressed button takes no focus, and WebKit on Linux gives it one: `support/pressLikeMac.ts`
+makes a page act as the Mac does.
 
 There are no retries: a test that fails now and then is a defect of the app or
 of the test, and both get fixed. `browser-tests.yml` runs the walk and the rest as two

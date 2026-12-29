@@ -50,7 +50,7 @@ export const RepoTrustRow = ({ row, onDecided }: Props) => {
       label={project.name}
       help={
         isLooking ? (
-          <>It ships {files}. Trust it only if you know who wrote them.</>
+          <>It ships {files}. Trust loads them and lets new folders set themselves up.</>
         ) : (
           <>
             <span>{line}</span> {files}

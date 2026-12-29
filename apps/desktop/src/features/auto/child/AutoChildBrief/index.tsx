@@ -93,13 +93,13 @@ export const AutoChildBrief = ({ headTitle, card, routing, images, given }: Prop
         </Reveal>
       )}
       {isFoldable || given !== null ? (
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-meta text-muted-foreground">
           {isFoldable ? (
             <Button
               variant="quiet"
               size="xs"
               aria-expanded={isOpen}
-              className="px-0"
+              isFlush
               onClick={() => setIsOpen((wasOpen) => !wasOpen)}
             >
               {isOpen ? 'Less' : 'More'}

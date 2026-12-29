@@ -70,7 +70,6 @@ export const dockJobOf = ({ work, name, freeLabel }: Params): DockJob | null => 
       });
     case 'openItem':
       return job({ line: 'It asks you to look at the thread', verb: 'Open the thread' });
-    case 'check':
     case 'openMail':
     case 'none':
       return null;

@@ -5,16 +5,13 @@ import {
   type SettleRequest,
   type SettleRequestState,
 } from '@goodboy/core/attention';
-import type { MountId, ResolveThread, SessionId } from '@goodboy/types';
+import type { ResolveThread, SessionId, SessionMountView } from '@goodboy/types';
 import type { AppState } from '../../../types';
 import { liveThreadsOf, type LiveThread } from '../../resolve/liveThreads/liveThreadsOf';
 import { gitlabMountOf } from '../../mount-request/requestOf';
-import {
-  mountRequestOf,
-  sessionMountViews,
-  type MountRowState,
-} from '../../project-mounts/mountRowModel';
-import { storedRequestOf } from '../../project-mounts/workRecord/storedRequestOf';
+import { sessionMountViews, type MountRowState } from '../../project-mounts/mountRowModel';
+import { branchLinkOf } from '../../project-mounts/workRecord/branchLinkOf';
+import { branchRequestOf } from '../../project-mounts/workRecord/branchRequestOf';
 
 export type SessionSettleState = Pick<
   MountRowState,
@@ -39,38 +36,33 @@ type Params = {
 
 type MountParams = {
   readonly state: SessionSettleState;
-  readonly mountId: MountId;
+  readonly view: Pick<SessionMountView, 'id' | 'branch'>;
 };
 
 const NOT_SETTLED: SessionSettle = { isSettled: false, settledAt: null };
 
-const mergedAtOf = ({ state, mountId }: MountParams): number | null =>
+const mergedAtOf = ({ state, view }: MountParams): number | null =>
   msOf({
     value:
-      state.mountGithub?.[mountId]?.pr?.mergedAt ??
-      gitlabMountOf({ state, mountId })?.mr?.mergedAt ??
-      state.mountPrLinks?.[mountId]?.mergedAt,
+      state.mountGithub?.[view.id]?.pr?.mergedAt ??
+      gitlabMountOf({ state, mountId: view.id })?.mr?.mergedAt ??
+      branchLinkOf({ links: state.mountPrLinks, view })?.mergedAt,
   });
 
-const storedRequestIn = ({ state, mountId }: MountParams) => {
-  const storedLink = state.mountPrLinks?.[mountId];
-  return storedLink === undefined ? null : storedRequestOf({ link: storedLink });
-};
-
-const settleRequestOf = ({ state, mountId }: MountParams): SettleRequest => {
-  const request = mountRequestOf({ state, mountId }) ?? storedRequestIn({ state, mountId });
+const settleRequestOf = ({ state, view }: MountParams): SettleRequest => {
+  const request = branchRequestOf({ state, view });
   if (request === null) {
     return { state: 'unknown', mergedAt: null };
   }
   const kind: SettleRequestState =
     request.state === 'merged' || request.state === 'closed' ? request.state : 'open';
-  return { state: kind, mergedAt: kind === 'merged' ? mergedAtOf({ state, mountId }) : null };
+  return { state: kind, mergedAt: kind === 'merged' ? mergedAtOf({ state, view }) : null };
 };
 
 export const sessionSettleOf = ({ state, sessionId }: Params): SessionSettle => {
   const requests = sessionMountViews({ state, sessionId })
     .filter((view) => view.branch !== '')
-    .map((view) => settleRequestOf({ state, mountId: view.id }));
+    .map((view) => settleRequestOf({ state, view }));
   if (requests.length === 0) {
     return NOT_SETTLED;
   }

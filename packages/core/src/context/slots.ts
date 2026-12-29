@@ -19,6 +19,8 @@ export const LEAD_SLOT_KEYS = [
 
 export const LEAD_LOCKS_SLOT = 'lead_locked_headings';
 
+export const OUTSIDE_TEXT_SLOT = 'outside_text';
+
 export const LEAD_SUMMARY_HEADINGS = {
   constraints: 'Constraints',
   failed: 'Failed',

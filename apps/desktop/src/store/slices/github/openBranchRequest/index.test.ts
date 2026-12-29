@@ -23,6 +23,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../../storyHarness';
+import { PrPushFailedError } from '../PrPushFailedError';
 import type { ScribeWork } from '../../scribe/types';
 import type { OpenBranchRequestParams } from '.';
 
@@ -211,5 +212,21 @@ describe('openBranchRequest', () => {
     expect(pushBranch).toHaveBeenLastCalledWith(
       expect.objectContaining({ sha: HEAD, expectedBranch: MOUNT.branch }),
     );
+  });
+});
+
+describe('openBranchRequest while an agent works in the folder', () => {
+  it('says who works there and never calls it a failed push', async () => {
+    pushBranch.mockResolvedValue({
+      ok: false,
+      error: 'Add the retry cap works in this folder. Stop it or wait.',
+      reason: 'busy',
+    });
+
+    const refusal = open({ provider: 'gitlab' });
+
+    await expect(refusal).rejects.toThrow('Add the retry cap works in this folder');
+    await expect(refusal).rejects.not.toBeInstanceOf(PrPushFailedError);
+    expect(createMrForSession).not.toHaveBeenCalled();
   });
 });

@@ -54,7 +54,7 @@ export const realLeadStartPorts: LeadStartPorts = {
     });
     return session.id;
   },
-  startLead: async ({ sessionId, ask, carry }) => {
+  startLead: async ({ sessionId, ask, carried, carry }) => {
     const created = sessionById(useAppStore.getState().sessions, sessionId);
     if (created !== undefined && created !== null) {
       await holdSessionMode({ session: created, mode: carry.mode });
@@ -66,6 +66,7 @@ export const realLeadStartPorts: LeadStartPorts = {
         ask,
         preset: null,
       },
+      findings: carried,
       level: carry.level,
       limit: carry.limitUsd === null ? null : { usd: carry.limitUsd, source: 'run' },
       ...(carry.guidance !== null && { guidance: carry.guidance }),

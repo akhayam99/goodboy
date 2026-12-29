@@ -12,12 +12,13 @@ export const MAIL_FACT_WORDS = {
   window:
     /(?:between|from|tra le|fra le|dalle)\s{1,2}(\d{1,2}[:.]\d{2})\s{1,2}(?:and|to|e le|alle|-)\s{1,2}(\d{1,2}[:.]\d{2})/i,
   payment:
-    /(?<![\p{L}])(?:payment|paid|pagamento|pagato|sent you|you(?:'ve| have)? received|hai ricevuto|ti ha inviato|refund|rimborso|addebito|accredito)(?![\p{L}])/iu,
-  incoming:
-    /(?<![\p{L}])(?:sent you|you(?:'ve| have)? received|hai ricevuto|ti ha inviato|refund|rimborso|accredito)(?![\p{L}])/iu,
+    /(?<!\p{L})(?:payments?|paid|payout|refund|pagamento|pagato|bonifico|rimborso|addebito|accredito|zahlung|bezahlt|paiement|virement|remboursement|pago|transferencia|reembolso)(?!\p{L})/iu,
   paidTo:
-    /(?:[Pp]aid|[Pp]ayment|[Ss]ent|[Pp]agato|[Pp]agamento)[^\n]{0,40}?\s(?:to|a)\s(\p{Lu}[\p{L}\d&'-]{0,30}(?: \p{Lu}[\p{L}\d&'-]{0,30}){0,3})/u,
-  sentBy: /(\p{Lu}[\p{L}'-]{0,30}(?: \p{Lu}[\p{L}'-]{0,30}){0,3}) (?:sent you|ti ha inviato)/u,
+    /(?:[Pp]aid|[Pp]ayment|[Ss]ent|[Tt]ransfer|[Pp]agato|[Pp]agamento|[Ii]nviato|[Bb]onifico|[Zz]ahlung|[Ee]nvoyé|[Pp]ayé|[Pp]aiement|[Vv]irement|[Ee]nviado|[Pp]agado|[Pp]ago)[^\n]{0,40}?\s(?:to|a|an|à|a favore di|en faveur de)\s(\p{Lu}[\p{L}\d&'-]{0,30}(?: \p{Lu}[\p{L}\d&'-]{0,30}){0,3})/u,
+  sentBy:
+    /(\p{Lu}[\p{L}'-]{0,30}(?: \p{Lu}[\p{L}'-]{0,30}){0,3}) (?:sent you|paid you|ti ha (?:inviato|mandato|pagato)|hat (?:[Ii]hnen|dir)|vous a|te ha (?:enviado|pagado)|te envi[oó])/u,
+  gotFrom:
+    /(?:[Rr]eceived|[Rr]icevuto|[Ee]rhalten|[Rr]eçu|[Rr]ecibido|€|EUR|USD|GBP|CHF)[^\n]{0,40}?\s(?:from|da|von|de)\s(\p{Lu}[\p{L}'-]{0,30}(?: \p{Lu}[\p{L}'-]{0,30}){0,3})/u,
   meetingTime:
     /(?<![\p{L}])(today|tomorrow|oggi|domani|(?:mon|tues|wednes|thurs|fri|satur|sun)day|luned[iì]|marted[iì]|mercoled[iì]|gioved[iì]|venerd[iì]|sabato|domenica)(?![\p{L}])[^\n]{0,30}?(?<!\d)([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/iu,
   merged: /(?<![\p{L}])merged(?![\p{L}])/iu,

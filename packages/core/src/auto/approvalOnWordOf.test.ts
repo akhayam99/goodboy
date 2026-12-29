@@ -20,6 +20,7 @@ const messageOf = ({ patch = {} }: MessageParams): ApprovalMessageFact => ({
   id: 'msg-approve',
   kind: 'user',
   origin: 'operator',
+  hasOwnWords: true,
   createdAt: 2_000,
   acceptedRunId: 'run-now',
   ...patch,
@@ -40,6 +41,13 @@ const run = ({
 }: RunParams) => approvalOnWordOf({ artifactId: 'plan-1', revision, messageId, plan, messages });
 
 describe('approvalOnWordOf', () => {
+  it('refuses a message that carries only the words of somebody else', () => {
+    expect(run({ messages: [messageOf({ patch: { hasOwnWords: false } })] })).toEqual({
+      kind: 'refused',
+      reason: 'not_owner_message',
+    });
+  });
+
   it('accepts the owner message written after the version was ready', () => {
     expect(run({})).toEqual({ kind: 'ok' });
   });

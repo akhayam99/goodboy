@@ -291,7 +291,7 @@ export const ChangesScene = ({ theme, view }: Props) => {
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
       navigate: studioOnlyNavigate(),
-      markAgentViewed: async () => undefined,
+      markAgentSeen: async () => undefined,
       refreshProviders: async () => undefined,
       recordSessionEvent: async () => undefined,
     });

@@ -166,7 +166,7 @@ describe('executeMountRequest', () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.error).toContain("doesn't fork");
+    expect(result.error).toContain('needs="branch"');
     expect(state.forkMount).not.toHaveBeenCalled();
   });
 
@@ -456,7 +456,7 @@ describe('executeMountRequest', () => {
       mountId: 'mount-2',
     });
     expect(state.createPrForSession).toHaveBeenCalledWith(
-      expect.objectContaining({ mountId: 'mount-1' }),
+      expect.objectContaining({ mountId: 'mount-1', canPushWhileAgentWorks: true }),
     );
   });
 

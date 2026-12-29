@@ -4,34 +4,41 @@ import { Search } from '@goodboy/ui/icons';
 import { useCallback, useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
-import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useMailActions } from '../../hooks/useMailActions';
+import { useMailAsk } from '../../hooks/useMailAsk';
 import { useMailInbox } from '../../hooks/useMailInbox';
 import { useMailOpening } from '../../hooks/useMailOpening';
 import { useMailSelection } from '../../hooks/useMailSelection';
+import { hasMailOnBoard } from '../../view/hasMailOnBoard';
 import { mailBoardOf } from '../../view/mailBoardOf';
-import type { MailPileName, MailZone } from '../../view/mailViewTypes';
+import { mailReadingLineOf } from '../../view/mailReadingLineOf';
+import type { MailKnownSender, MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailAccountsButton } from '../../connect/MailAccountsButton';
+import { MailConnectedNote } from '../../connect/MailConnectedNote';
 import { MailFirstRun } from '../../connect/MailFirstRun';
 import { MailWelcome } from '../../connect/MailWelcome';
 import { MailHome } from '../MailHome';
 import { MailWrittenDomainsContext } from '../MailWrittenDomainsContext';
 import { MailReader } from '../MailReader';
 import { mailGroupsOf } from '../../view/mailGroupsOf';
+import { mailHiddenGroupsOf } from '../../view/mailHiddenGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
 import { MailProblems } from './MailProblems';
+import { MailMissing } from './MailMissing';
 import { MailSentMissing } from './MailSentMissing';
-import { MailWait } from './MailWait';
+import { MailReading } from './MailReading';
+import { MailReadingBadge } from './MailReadingBadge';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
 const NO_ZONES: ReadonlyArray<MailZone> = [];
+const NO_SENDERS: ReadonlyMap<string, MailKnownSender> = new Map();
 
 export const MailPage = ({ workspaceId }: Props) => {
   const read = useMailInbox({ workspaceId });
@@ -53,11 +60,18 @@ export const MailPage = ({ workspaceId }: Props) => {
     [read.messages],
   );
   const groups = useMemo(() => (board === null ? [] : mailGroupsOf({ board })), [board]);
+  const hiddenGroups = useMemo(() => mailHiddenGroupsOf({ board }), [board]);
   const selection = useMailSelection({
     groups,
+    hiddenGroups,
+    senders: read.view?.senders ?? NO_SENDERS,
+    hides,
+    now: read.now,
     onSeen: actions.seen,
   });
   const folded = read.view?.hidden.zones ?? NO_ZONES;
+  useMailAsk({ workspaceId, groups, hiddenGroups, selection });
+
   useEscapeLayer(() => setSearch(null), search !== null && selection.entry === null);
 
   const onHome =
@@ -96,12 +110,12 @@ export const MailPage = ({ workspaceId }: Props) => {
   );
   const dismissAt = useCallback(
     (key: string) => {
-      const entry = entryOf(key);
+      const entry = selection.entry?.key === key ? selection.entry : entryOf(key);
       if (entry !== undefined) {
         void actions.done({ entry });
       }
     },
-    [entryOf, actions],
+    [entryOf, actions, selection],
   );
   const startSearch = useCallback(() => setSearch((current) => current ?? ''), []);
 
@@ -115,11 +129,8 @@ export const MailPage = ({ workspaceId }: Props) => {
   });
 
   const isUnconnected = read.accounts !== null && read.accounts.length === 0;
-  const isUnread = read.hasFailed && read.messages.length === 0;
-  const isLoading =
-    !isUnread &&
-    (board === null ||
-      (!read.isBusy && (read.isWaking || (read.isPartial && read.messages.length === 0))));
+  const isUnread = read.hasFailed && !read.isReading && read.messages.length === 0;
+  const isLoading = !isUnread && (board === null || (read.isReading && !hasMailOnBoard({ board })));
   const isUnshown = !isUnconnected && read.accounts !== null && read.shownCount === 0;
 
   const toggleZone = useCallback(
@@ -158,11 +169,7 @@ export const MailPage = ({ workspaceId }: Props) => {
         page="mail"
         title={NAMES.mail}
         badge={
-          read.isPartial && !read.isBusy && !isLoading ? (
-            <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
-              Reading the last 30 days
-            </span>
-          ) : null
+          read.isReading && !isLoading ? <MailReadingBadge count={read.messages.length} /> : null
         }
         guide={<PageGuideButton />}
         actions={
@@ -203,6 +210,7 @@ export const MailPage = ({ workspaceId }: Props) => {
           ) : null}
           {isUnconnected || isUnshown || read.accounts === null ? null : (
             <div className="flex min-w-0 flex-col gap-section">
+              <MailConnectedNote workspaceId={workspaceId} />
               <MailWelcome workspaceId={workspaceId} />
               <div className="flex min-w-0 flex-col gap-default">
                 <MailProblems
@@ -211,36 +219,34 @@ export const MailPage = ({ workspaceId }: Props) => {
                   isReading={isOpening}
                   onRetry={read.reload}
                 />
-                <MailWait isBusy={read.isBusy} isWaking={read.isWaking} />
-                {isLoading ? <SkeletonRows label="Reading your mail" count={4} /> : null}
+                {isLoading ? (
+                  <MailReading
+                    line={mailReadingLineOf({
+                      addresses: read.shownAddresses,
+                      isWaking: read.isWaking,
+                      isBusy: read.isBusy,
+                      waitMs: read.waitMs,
+                    })}
+                  />
+                ) : null}
                 {board === null || isLoading || isUnread ? null : (
                   <MailWrittenDomainsContext.Provider value={writtenDomains}>
-                    <>
-                      <MailHome
-                        board={board}
-                        isReadWhole={read.isReadWhole}
-                        folded={folded}
-                        openPile={openPile}
-                        cursor={cursor}
-                        actions={actions}
-                        onOpen={selection.open}
-                        onToggleZone={toggleZone}
-                        onTogglePile={(name) =>
-                          setOpenPile((current) => (current === name ? null : name))
-                        }
-                      />
-                      <MailSentMissing accountIds={read.sentMissing} />
-                      {read.missed > 0 ? (
-                        <p role="status" className="text-meta text-muted-foreground">
-                          {`${countNoun({ count: read.missed, one: 'mail', many: 'mails' })} not here yet. The next read asks again.`}
-                        </p>
-                      ) : null}
-                      {read.isCut ? (
-                        <p className="text-meta text-muted-foreground">
-                          Older mail of the last 30 days isn't shown
-                        </p>
-                      ) : null}
-                    </>
+                    <MailHome
+                      board={board}
+                      isReadWhole={read.isReadWhole}
+                      hasMail={read.messages.length > 0}
+                      folded={folded}
+                      openPile={openPile}
+                      cursor={cursor}
+                      actions={actions}
+                      onOpen={selection.open}
+                      onToggleZone={toggleZone}
+                      onTogglePile={(name) =>
+                        setOpenPile((current) => (current === name ? null : name))
+                      }
+                    />
+                    <MailSentMissing accountIds={read.sentMissing} />
+                    <MailMissing read={read} />
                   </MailWrittenDomainsContext.Provider>
                 )}
               </div>

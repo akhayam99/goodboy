@@ -1,4 +1,7 @@
 import type { ContextSlot, Session } from '@goodboy/types';
+import { outsideGoalOfSlots } from '../../store/runtime/outsideText/outsideGoalOfSlots';
+import { framedTextOf } from '../../store/runtime/outsideText/framedTextOf';
+import type { OutsideGoal } from '../../store/runtime/outsideText/types';
 import { redactSecrets } from '../../shared/utils/redactSecrets';
 import { formatBriefCount } from './artifactBrief';
 
@@ -24,20 +27,30 @@ type Params = Readonly<{
 
 type PackParams = Readonly<{
   text: string;
+  outside: OutsideGoal | null;
 }>;
 
-const packValue = ({ text }: PackParams): Pick<SessionGoalText, 'packText' | 'isClipped'> => {
+const packValue = ({
+  text,
+  outside,
+}: PackParams): Pick<SessionGoalText, 'packText' | 'isClipped'> => {
+  const texts = (outside?.texts ?? []).map((entry) => ({
+    ...entry,
+    text: redactSecrets({ text: entry.text }),
+  }));
   const redacted = redactSecrets({ text });
   if (redacted.length <= SESSION_GOAL_LIMITS.chars) {
-    return { packText: redacted, isClipped: false };
+    return { packText: framedTextOf({ text: redacted, texts }).text, isClipped: false };
   }
-  return { packText: redacted.slice(0, SESSION_GOAL_LIMITS.chars), isClipped: true };
+  const clipped = redacted.slice(0, SESSION_GOAL_LIMITS.chars);
+  return { packText: framedTextOf({ text: clipped, texts }).text, isClipped: true };
 };
 
 export const sessionGoalText = ({ slots, session }: Params): SessionGoalText => {
+  const outside = outsideGoalOfSlots({ slots });
   const title: SessionGoalText = {
     editorText: session.goal,
-    ...packValue({ text: session.goal }),
+    ...packValue({ text: session.goal, outside }),
     isDetailed: false,
   };
   const slot = slots.find((entry) => entry.key === 'goal');
@@ -50,7 +63,7 @@ export const sessionGoalText = ({ slots, session }: Params): SessionGoalText => 
   }
   return {
     editorText: detailed,
-    ...packValue({ text: detailed }),
+    ...packValue({ text: detailed, outside }),
     isDetailed: true,
   };
 };

@@ -13,7 +13,11 @@ export const mailRowStateOf = ({ row, marks, now }: Params): 'open' | 'done' | '
     return 'done';
   }
   const isWaiting = theirs.some(
-    (mark) => mark.kind === 'later' && mark.until !== null && mark.until > now,
+    (mark) =>
+      mark.kind === 'later' &&
+      mark.until !== null &&
+      mark.until > now &&
+      mark.lastMailAt >= row.lastMailAt,
   );
   return isWaiting ? 'later' : 'open';
 };

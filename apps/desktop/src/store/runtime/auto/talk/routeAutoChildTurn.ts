@@ -50,6 +50,8 @@ const CHILD_BUSY: SendTurnResult = { blockedOverBudget: false, isChildBusy: true
 
 const PERMISSION_WAIT_MS = 60_000;
 
+const CLOSED_CODES: ReadonlySet<string> = new Set(['tree_over', 'superseded']);
+
 const PERMISSION_PENDING_MESSAGE =
   'This agent is still finishing its turn, so it cannot take your answer yet. Answer again in a moment.';
 
@@ -187,9 +189,14 @@ export const routeAutoChildTurn = async ({
     return CHILD_BUSY;
   }
   if (result.kind === 'refused') {
+    const isClosed = result.code !== undefined && CLOSED_CODES.has(result.code);
+    if (isAnswer && isClosed && input.isPermissionNo === true) {
+      return DROPPED;
+    }
     return refuseChildTurn({
       ...refusal,
       message: result.message,
+      ...(isAnswer && isClosed && { title: 'That request is already closed' }),
       ...(result.restore === undefined ? {} : { restore: result.restore }),
     });
   }

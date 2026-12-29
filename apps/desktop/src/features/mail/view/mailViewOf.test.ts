@@ -114,7 +114,7 @@ describe('mailViewOf, the three zones', () => {
     ).toEqual(
       expect.arrayContaining([
         [2, 'Arrives today', '9:00 to 13:00', 3],
-        [3, '24.90 €', 'Paid to Acme Cloud', null],
+        [3, '\u221224.90 €', 'Paid to Acme Cloud', null],
         [7, 'Tue, 16:00', 'Rollout check', null],
       ]),
     );

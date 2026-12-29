@@ -12,6 +12,7 @@ import type {
   MailMacPane,
   MailMacState,
   MailSenderLogo,
+  MailWhole,
 } from '@goodboy/types';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import { isTauriRuntime } from '../../shared/lib/isTauriRuntime';
@@ -67,8 +68,8 @@ export const mailCommands = {
   forgetLogos: (): Promise<void> => invokeCommand<void>('mail_forget_logos'),
   list: ({ request }: ListParams): Promise<MailList> =>
     invokeCommand<MailList>('mail_list', { request }),
-  text: ({ account, box, uid }: TextParams): Promise<string> =>
-    invokeCommand<string>('mail_text', { account, box, uid }),
+  text: ({ account, box, uid }: TextParams): Promise<MailWhole> =>
+    invokeCommand<MailWhole>('mail_text', { account, box, uid }),
   watch: ({ accounts }: WatchParams): Promise<void> =>
     invokeCommand<void>('mail_watch', { accounts }),
   putDraft: ({ request }: DraftParams): Promise<void> =>

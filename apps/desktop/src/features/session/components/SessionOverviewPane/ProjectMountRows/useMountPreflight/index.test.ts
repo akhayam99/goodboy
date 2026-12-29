@@ -105,6 +105,8 @@ beforeEach(async () => {
     sessionWorktreeRecords: {},
     sessionProjectMounts: {},
     sessionExternalTasks: {},
+    sessionSlots: { [SID]: [] },
+    sessionSlotsLoad: { [SID]: 'loaded' },
   });
 });
 

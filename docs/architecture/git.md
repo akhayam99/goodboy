@@ -47,7 +47,9 @@ finds one.
   the pipe on purpose can still read it.
 - **`english()`** forces `LC_ALL=C`. A caller that matches git's error text
   (the worktree removal retry, the fetch that tells a missing branch from an
-  outage) must use it, because git translates its messages.
+  outage) must use it, because git translates its messages. The fetches of a
+  pull and of the origin check go through `fetch_in_english`, because
+  `pullReasonOf` matches their words. Pushes and commits keep your language.
 
 Every call has a deadline set by its class (`GitClass`), and a caller can set
 its own with `.timeout()`. When it fires, git and its children are killed and

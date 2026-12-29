@@ -238,7 +238,7 @@ describe('autoGlanceOf', () => {
       throw new Error('no plan trace');
     }
 
-    const head = traceHeadOf({ trace: plan.model, isPlanStarted: true });
+    const head = traceHeadOf({ trace: plan.model, isPlanStarted: true, askingIds: [] });
     const glance = autoGlanceOf({ view, rootTurn: null, isEnded: false, isRunAsking: false });
 
     expect(glance.sentence).toBe('2 of 3 steps');

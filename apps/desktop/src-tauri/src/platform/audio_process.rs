@@ -10,12 +10,12 @@ use objc2::runtime::AnyObject;
 
 use super::process_owner::{Owner, OwnerMemo, OwnerSource, SystemOwners};
 
-const fn code(tag: &[u8; 4]) -> u32 {
+pub(super) const fn code(tag: &[u8; 4]) -> u32 {
     u32::from_be_bytes(*tag)
 }
 
-const SYSTEM_OBJECT: u32 = 1;
-const SCOPE_GLOBAL: u32 = code(b"glob");
+pub(super) const SYSTEM_OBJECT: u32 = 1;
+pub(super) const SCOPE_GLOBAL: u32 = code(b"glob");
 const ELEMENT_MAIN: u32 = 0;
 const PROCESS_OBJECT_LIST: u32 = code(b"prs#");
 const PROCESS_PID: u32 = code(b"ppid");
@@ -166,7 +166,14 @@ fn address(selector: u32) -> PropertyAddress {
 }
 
 fn read_value<T>(object: u32, selector: u32, initial: T) -> Option<T> {
-    let address = address(selector);
+    read_scoped(object, selector, SCOPE_GLOBAL, initial)
+}
+
+pub(super) fn read_scoped<T>(object: u32, selector: u32, scope: u32, initial: T) -> Option<T> {
+    let address = PropertyAddress {
+        scope,
+        ..address(selector)
+    };
     let mut value = initial;
     let mut size = size_of::<T>() as u32;
     let status = unsafe {

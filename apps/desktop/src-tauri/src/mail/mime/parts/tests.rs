@@ -1,5 +1,5 @@
 use super::*;
-use crate::mail::imap::bodystructure::text_leaf;
+use crate::mail::imap::bodystructure::{formatted_leaf, text_leaf};
 
 fn leaves_of(raw: &str) -> Vec<Leaf> {
     parts_of(raw.as_bytes())
@@ -31,6 +31,11 @@ fn a_nested_mail_gives_its_text_its_html_and_its_files() {
         text_leaf(&leaves).map(|leaf| leaf.section.as_str()),
         Some("1.1")
     );
+    assert_eq!(
+        formatted_leaf(&leaves).map(|leaf| leaf.section.as_str()),
+        Some("1.2")
+    );
+    assert!(formatted_leaf(&leaves_of(&raw.replace("alternative", "mixed"))).is_none());
 }
 
 #[test]

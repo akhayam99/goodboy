@@ -56,6 +56,7 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
           }),
           readAt: now,
           error: null,
+          isStopped: false,
         },
       },
     }));
@@ -71,6 +72,7 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
           list: state.mailInboxes[workspaceId]?.list ?? null,
           readAt: state.mailInboxes[workspaceId]?.readAt ?? null,
           error: formatError(error),
+          isStopped: false,
         },
       },
     }));
@@ -84,6 +86,16 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
     return false;
   }
 };
+
+type StopParams = Pick<SliceDeps, 'set'> & Pick<LoadMailParams, 'workspaceId'>;
+
+const stopReading = ({ set, workspaceId }: StopParams): void =>
+  set((state) => {
+    const inbox = state.mailInboxes[workspaceId];
+    return inbox === undefined
+      ? {}
+      : { mailInboxes: { ...state.mailInboxes, [workspaceId]: { ...inbox, isStopped: true } } };
+  });
 
 export const loadMail =
   ({ set, get }: SliceDeps) =>
@@ -114,12 +126,17 @@ export const loadMail =
             await breathe();
           }
           const isGoingOn = next.isAgain || (hasMore && read < MAX_READS);
+          if (hasMore && !next.isLeft && !isGoingOn) {
+            stopReading({ set, workspaceId });
+          }
           if (next.isLeft || !isGoingOn) {
             return;
           }
         }
       } finally {
-        fillings.delete(workspaceId);
+        if (fillings.get(workspaceId) === next) {
+          fillings.delete(workspaceId);
+        }
       }
     })();
     return next.done;

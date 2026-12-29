@@ -1,5 +1,7 @@
 import type { AgentId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { loadOutsideGoal } from '../../runtime/outsideText/loadOutsideGoal';
+import type { OutsideGoal } from '../../runtime/outsideText/types';
 import { stopAgentForDelete } from '../agents/stopAgentForDelete';
 import { scribeModelConfig } from './scribeModelConfig';
 import { selectMountById } from '../project-mounts/selectors';
@@ -69,22 +71,6 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
       throw new Error('No provider is connected to write this text.');
     }
     const slots = state.sessionSlots[sessionId] ?? [];
-    const kickoff = scribeKickoff({
-      task,
-      branch: mount.branch,
-      baseBranch:
-        (task.kind === 'pr' ? task.base : null) ??
-        mount.baseBranch ??
-        project?.baseBranch ??
-        'main',
-      goal: session?.goal ?? '',
-      decisions: slotValue({ slots, key: 'decisions' }),
-      summary: slotValue({ slots, key: 'last_output_summary' }),
-      issues: (state.sessionExternalTasks[sessionId] ?? []).map((issue) =>
-        `${issue.identifier} ${issue.title}`.trim(),
-      ),
-      ...(hint !== undefined && { hint }),
-    });
     const requestId = crypto.randomUUID();
     set((current) => ({
       scribeAgents: Object.fromEntries(
@@ -109,6 +95,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
     }));
     const isCurrent = (): boolean => get().scribeWork[key]?.requestId === requestId;
     let agentId: AgentId;
+    let outside: OutsideGoal | null;
     try {
       agentId = await get().spawnAgent(sessionId, {
         mountId,
@@ -119,6 +106,7 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
         effort: config.effort,
         focus: 'none',
       });
+      outside = await loadOutsideGoal({ get, sessionId });
     } catch (error) {
       if (!isCurrent()) {
         return key;
@@ -132,6 +120,23 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
     }
     set((current) => ({ scribeAgents: { ...current.scribeAgents, [agentId]: key } }));
     patchScribeWork({ set, key, patch: { agentId } });
+    const kickoff = scribeKickoff({
+      task,
+      branch: mount.branch,
+      baseBranch:
+        (task.kind === 'pr' ? task.base : null) ??
+        mount.baseBranch ??
+        project?.baseBranch ??
+        'main',
+      goal: session?.goal ?? '',
+      isGoalOutside: outside !== null || (state.sessionExternalTasks[sessionId] ?? []).length > 0,
+      decisions: slotValue({ slots, key: 'decisions' }),
+      summary: slotValue({ slots, key: 'last_output_summary' }),
+      issues: (state.sessionExternalTasks[sessionId] ?? []).map((issue) =>
+        `${issue.identifier} ${issue.title}`.trim(),
+      ),
+      ...(hint !== undefined && { hint }),
+    });
     void get()
       .sendTurn({
         sessionId,

@@ -164,6 +164,8 @@ type AttentionCounts = Pick<
   | 'pushFailedCount'
   | 'noteNeedsYouCount'
   | 'noteCouldntFixCount'
+  | 'unreadCount'
+  | 'unreadFrom'
 >;
 
 type WordsParams = {
@@ -184,6 +186,19 @@ const fixCountsOf = ({
   (notes ?? 0) > 0
     ? { comments: comments ?? 0, notes: notes ?? 0 }
     : { comments: countOf({ count: comments }), notes: 0 };
+
+type UnreadParams = {
+  readonly counts: AttentionCounts;
+};
+
+const unreadWordsOf = ({ counts }: UnreadParams): string => {
+  const { words } = ATTENTION_REASON_META['unread-reply'];
+  const count = counts.unreadCount ?? 1;
+  if (count > 1) {
+    return `${count} new replies`;
+  }
+  return counts.unreadFrom === undefined ? words : `${words} from ${counts.unreadFrom}`;
+};
 
 export const attentionWordsOf = ({ reason, counts = {} }: WordsParams): string => {
   if (reason === 'open-question') {
@@ -206,6 +221,9 @@ export const attentionWordsOf = ({ reason, counts = {} }: WordsParams): string =
   }
   if (reason === 'push-failed') {
     return pushFailedWords({ count: countOf({ count: counts.pushFailedCount }) });
+  }
+  if (reason === 'unread-reply') {
+    return unreadWordsOf({ counts });
   }
   return ATTENTION_REASON_META[reason].words;
 };

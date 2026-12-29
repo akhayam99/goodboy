@@ -157,6 +157,21 @@ describe('the calm Overview scenes', () => {
     ).toHaveLength(3);
   });
 
+  it('says a long branch, its project and its big numbers whole in the name of the row', async () => {
+    const branches = await show({ name: 'overview-calm-long' });
+
+    await branches.findByRole(
+      'button',
+      {
+        name: /^hl\/split-settlement-reconcile-per-market, notify-relay, .*128 behind main, 12345 added, 9876 removed/,
+      },
+      WAIT,
+    );
+    branches.getByRole('button', {
+      name: /^hl\/event-id-backfill, northwind-merchant-statement-export-service, /,
+    });
+  });
+
   it('folds the merged branches of five repositories', async () => {
     const branches = await show({ name: 'overview-calm-repositories' });
 

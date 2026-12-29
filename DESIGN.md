@@ -179,7 +179,7 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   on: the page shown just before in this session, else the parent. Esc and ⌘↑ do
   the same. Nothing sits left of the title, a tab has no back button, and the page is named
   once, on one line. Under it sits one quiet line of plain text (state, model,
-  number, kind, date), never a chip or a button. A page inside a studio wears the
+  progress, number, kind, date), never a chip or a button. A page inside a studio wears the
   same head, and its word is the parent's name. Close is drawn on a tab and in a split pane.
 - **A document is named once.** An artifact page (a report, a plan, a
   wireframe) draws its title in the page head only. The document below starts
@@ -436,7 +436,8 @@ about its effect is a worse defect than one that reads badly.
   in shows `FieldError` under it: a danger glyph and the cause in plain text,
   with `aria-invalid` on the field and `aria-describedby` pointing at the
   error. A one-click action (a row verb, a chip, a menu row, a switch) calls
-  `reportError`, and the row stays as it was. A load that failed is
+  `reportError`, and the row stays as it was. Apply and Discard on a ready fix
+  keep a refusal beside the fix instead, as `FieldError`. A load that failed is
   `ErrorStrip`. A form the user is still looking at (link project, create
   merge request, confirm notes) keeps its error next to its actions, through
   `FormActions`. A red sentence is none of these: `red-alert-text.test.ts`

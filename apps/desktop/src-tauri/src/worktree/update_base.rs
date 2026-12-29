@@ -98,10 +98,11 @@ pub(super) fn checkout_update_base_blocking(
         .strip_prefix(&format!("{remote}/"))
         .unwrap_or(&base);
     let refspec = format!("{remote_branch}:{base}");
-    let fetched = crate::remote_auth::run_git_authenticated(
+    let fetched = crate::remote_auth::fetch_in_english(
         &["fetch", "--no-tags", &remote, &refspec],
         &checkout_path,
         token,
+        None,
     )
     .map_err(|error| git_error(error.to_string()))?;
     if fetched.exit_code != 0

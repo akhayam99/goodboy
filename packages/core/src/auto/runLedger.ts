@@ -3,7 +3,8 @@ import { oneLine } from './oneLine';
 
 export const RUN_LEDGER_HEADER = 'RUN LEDGER';
 
-export type RunLedgerStepState = 'done' | 'running' | 'blocked' | 'dropped' | 'not started';
+export type RunLedgerStepState =
+  'done' | 'running' | 'blocked' | 'not finished' | 'dropped' | 'not started';
 
 export type RunLedgerStep = Readonly<{
   id: string;

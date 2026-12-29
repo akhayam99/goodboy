@@ -135,13 +135,16 @@ button comes back and the person presses it.
 | A record of a tool that was disconnected            | `FocusedTaskBody`                                                    | the record loads                                            |
 | Checks or a merge request that the token can't read | `AccessNotice`                                                       | it reads again                                              |
 | A push that GitHub refuses for `workflow`           | `PushRightNotice`, `missingPushRightOf`                              | the person pushes again                                     |
-| A Slack reply without `chat:write`                  | `SlackDraftCard`                                                     | the person sends again                                      |
+| A Slack draft without a right that Slack names      | `SlackDraftAnswerRow`, in a chat and on the page of the thread       | the person sends again                                      |
 
 A key leaves this Mac only after a press: a paste, **Check with** the address, Enter, or
 **Use** on a saved account. Typing, leaving a field, or coming back to the window sends
 nothing. A paste waits for the button when the address was edited and not confirmed
 (`useHostField`). An edit cancels the check that runs and any wait. The one thing that
 goes again by itself is a check the host asked to delay, with the same key and address.
+
+Mail uses the frame with steps of its own (`MailConnectGuide`), and there a whole app
+password is tried without a press, once ([mail.md](../features/mail.md)).
 
 A saved account brings its own address: the site, the email or the server of the binding
 that uses it (`savedBindingOf`). When nothing uses it, the frame asks. Rust checks the

@@ -59,6 +59,7 @@ const STATES: ReadonlyArray<ItemWorkState> = [
   'queued',
   'analyzing',
   'fixing',
+  'fixingPush',
   'resolving',
   'inRun',
   'causeFound',

@@ -73,6 +73,7 @@ const threadQuoteOf = ({ row, body }: QuoteParams): string => {
   return commentRunQuoteOf({
     comments: [
       {
+        isOwn: isNote,
         source: isNote
           ? COMMENT_RUN_COPY.localNoteSource
           : COMMENT_RUN_COPY.hostSource({ label: commentRunSourceLabelOf({ thread: row.thread }) }),

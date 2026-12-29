@@ -156,7 +156,7 @@ pub(crate) fn mac_id_of(account: &MailAccount) -> Result<&str, MailError> {
 pub(crate) async fn sign_in(
     deps: &Deps,
     endpoint: &Endpoint,
-    address: &str,
+    user: &str,
     password: &str,
 ) -> Result<Session<BoxStream>, MailError> {
     let step = deps.limits.step;
@@ -164,7 +164,7 @@ pub(crate) async fn sign_in(
         .await
         .map_err(|_| MailError::Timeout(endpoint.host.clone()))??;
     let mut session = Session::greet(stream, &endpoint.host, step).await?;
-    session.login(address, password).await?;
+    session.login(user, password).await?;
     Ok(session)
 }
 
@@ -194,5 +194,5 @@ pub(crate) async fn open(
             "this account does not match the one that was connected".to_string(),
         ));
     }
-    sign_in(deps, &endpoint, &secret.address, &secret.password).await
+    sign_in(deps, &endpoint, secret.user(), &secret.password).await
 }

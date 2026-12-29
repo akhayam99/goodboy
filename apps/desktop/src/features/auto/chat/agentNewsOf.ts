@@ -22,6 +22,7 @@ type Params = {
   readonly phrase: string | null;
   readonly moreWork: string | null;
   readonly helperCount: number;
+  readonly isFolderHeld?: boolean;
 };
 
 type CardParams = {
@@ -36,9 +37,10 @@ type JoinParams = {
 
 type LiveParams = Pick<
   Params,
-  'card' | 'revision' | 'phrase' | 'moreWork' | 'helperCount' | 'places'
+  'card' | 'revision' | 'phrase' | 'moreWork' | 'helperCount' | 'places' | 'isFolderHeld'
 >;
 
+const FOLDER_HELD = 'Waits for its folder: another agent writes there now';
 const ON_IT = 'The Lead is on it.';
 const PLAIN_STOP = 'It was stopped.';
 const WORK_KEPT = 'What it wrote is kept.';
@@ -79,7 +81,11 @@ const liveTextOf = ({
   moreWork,
   helperCount,
   places,
+  isFolderHeld = false,
 }: LiveParams): string => {
+  if (isFolderHeld) {
+    return FOLDER_HELD;
+  }
   if (card.status.state !== 'running') {
     return card.status.word;
   }
@@ -105,9 +111,10 @@ export const agentNewsOf = ({
   phrase,
   moreWork,
   helperCount,
+  isFolderHeld = false,
 }: Params): string => {
   if (state === 'running') {
-    return liveTextOf({ card, revision, phrase, moreWork, helperCount, places });
+    return liveTextOf({ card, revision, phrase, moreWork, helperCount, places, isFolderHeld });
   }
   if (closed !== null) {
     const text = displayTextOf({ text: closedSentenceOf({ mark: closed }), places });

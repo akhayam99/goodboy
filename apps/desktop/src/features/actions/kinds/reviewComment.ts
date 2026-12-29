@@ -81,6 +81,7 @@ export type ReviewCommentFacts = {
   readonly hasFixOnBranch: boolean;
   readonly laneAcceptCount: number;
   readonly laneAcceptNotes: number;
+  readonly folderWait: string | null;
 } & ReviewCommentRunFacts;
 
 const DRAFTED: ReadonlySet<ReviewCommentState> = new Set(['ready', 'edited', 'outdated']);
@@ -391,6 +392,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       shortcut: 'review.accept',
       when: ({ facts }) =>
         DRAFTED.has(facts.state) && facts.state !== 'outdated' && !hasOverlay({ facts }),
+      blockedReason: ({ facts }) => facts.folderWait,
       slot: () => 'primary',
       run: accept,
     },
@@ -566,6 +568,7 @@ export const REVIEW_COMMENT_KIND: ObjectKindDefinition<
       group: 'act',
       shortcut: 'review.undo',
       when: ({ facts }) => DECIDED.has(facts.state),
+      blockedReason: ({ facts }) => facts.folderWait,
       slot: () => 'secondary',
       run: undoReviewComment,
     },

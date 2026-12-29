@@ -14,7 +14,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { startFooterOf } from '../../../../../__tests__/helpers/startFooterOf';
 import { brandId, type AgentId, type MountId } from '@goodboy/types';
-import { anAgent } from '@goodboy/types/testing';
+import { insertSession, insertWorkspace } from '@goodboy/db';
+import { anAgent, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -47,7 +48,9 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  await openStorySqlite();
+  const db = await openStorySqlite();
+  await insertWorkspace({ db, workspace: aWorkspace({ id: SESSION.workspaceId }) });
+  await insertSession(db, SESSION);
   stubStoryInvoke({ worktree_diff_range: '' });
 });
 

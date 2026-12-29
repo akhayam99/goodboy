@@ -49,7 +49,7 @@ export const leadDecisionNodeOf = ({
           id={id}
           sessionId={sessionId}
           view={view}
-          endedAs={decision.endedAs}
+          sentence={decision.sentence}
           actions={actions}
         />
       );

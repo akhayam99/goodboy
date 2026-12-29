@@ -2,7 +2,6 @@ import { cn } from '@goodboy/ui';
 import type { WorkStep } from '../../../work/workTypes';
 import { RunAgents } from './RunAgents';
 import { RunFoldButton } from './RunFoldButton';
-import { RunRings } from './RunRings';
 import { hasAgentRow } from './hasAgentRow';
 import { isSettledAgent } from './isSettledAgent';
 import { runFoldKeys } from './runFoldKeys';
@@ -39,10 +38,10 @@ export const RunStep = ({ entryKey, step, isLive, page }: Props) => {
         </h2>
         {canFold ? (
           <RunFoldButton
+            rows={rows}
             isOpen={isOpen}
             onToggle={() => folds.setFold({ key: foldKey, isOpen: !isOpen })}
           >
-            {isOpen ? null : <RunRings rows={rows} />}
             <span className="tabular-nums">{`${rows.length} done`}</span>
           </RunFoldButton>
         ) : null}

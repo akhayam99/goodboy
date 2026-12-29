@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn, ScrollFade, appScrollIntoView } from '@goodboy/ui';
 import type { ReportArtifact, SessionId } from '@goodboy/types';
+import { useAppStore } from '../../../../store';
+import { isLongReport } from '../../isLongReport';
 import { buildReportOutline } from '../../reportOutline';
 import { ArtifactDocument } from '../../../artifacts/components/ArtifactDocument';
 import { dropLeadingTitleHeading } from '../../../../shared/utils/dropLeadingTitleHeading';
@@ -25,6 +27,9 @@ export const ReportStudio = ({ sessionId, artifact, headSlot }: Props) => {
     [artifact.sourceText, artifact.title],
   );
   const outline = useMemo(() => buildReportOutline({ markdown: text }), [text]);
+  const author = useAppStore(
+    (s) => s.sessionPhaseRuns[sessionId]?.find((agent) => agent.id === artifact.agentId)?.name,
+  );
 
   useEffect(() => {
     setActiveHeadingId(null);
@@ -42,16 +47,13 @@ export const ReportStudio = ({ sessionId, artifact, headSlot }: Props) => {
     appScrollIntoView({ element: heading, block: 'start' });
   };
 
-  const hasOutline = outline.length > 0;
+  const hasOutline = isLongReport({ outline, text });
 
   return (
     <div
       ref={layoutRef}
       data-testid="report-studio"
-      className={cn(
-        'flex min-w-0',
-        hasOutline && isOutlineAside ? 'gap-section' : 'flex-col gap-default',
-      )}
+      className={cn('flex min-w-0', hasOutline && isOutlineAside ? 'gap-section' : 'flex-col')}
     >
       {hasOutline && isOutlineAside ? (
         <aside
@@ -69,17 +71,23 @@ export const ReportStudio = ({ sessionId, artifact, headSlot }: Props) => {
           </ScrollFade>
         </aside>
       ) : null}
-      {hasOutline && !isOutlineAside ? (
-        <ReportContentsMenu
-          entries={outline}
-          activeId={activeHeadingId}
-          onSelect={scrollToHeading}
-        />
-      ) : null}
       <div ref={bodyRef} className="flex min-w-0 flex-1 flex-col gap-default">
         <ReportRegenerateBar sessionId={sessionId} artifact={artifact} headSlot={headSlot} />
         <div className="print-sheet" data-medium="screen">
-          <ArtifactDocument artifact={artifact} medium="screen" />
+          <ArtifactDocument
+            artifact={artifact}
+            medium="screen"
+            author={author}
+            contents={
+              hasOutline && !isOutlineAside ? (
+                <ReportContentsMenu
+                  entries={outline}
+                  activeId={activeHeadingId}
+                  onSelect={scrollToHeading}
+                />
+              ) : null
+            }
+          />
         </div>
       </div>
     </div>

@@ -38,7 +38,7 @@ describe('voice tool registry', () => {
     }
   });
 
-  it('declares the five untrusted reads as untrusted and the rest as trusted', () => {
+  it('declares the seven untrusted reads as untrusted and the rest as trusted', () => {
     const untrusted = tools.filter((tool) => tool.isUntrusted).map((tool) => tool.name);
     expect(untrusted).toEqual([
       'look.checkLog',
@@ -46,6 +46,8 @@ describe('voice tool registry', () => {
       'look.transcript',
       'look.page',
       'look.diff',
+      'look.mails',
+      'look.mail',
     ]);
     expect(tools.filter((tool) => tool.isUntrusted).every((tool) => tool.access === 'look')).toBe(
       true,

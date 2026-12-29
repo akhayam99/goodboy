@@ -15,9 +15,54 @@ text in a fence longer than any backtick run inside it, so the text cannot
 close its own block. It frames the text; the boundary stays the permission
 mode.
 
-The issue brief and the check analysis builders use it, with a test per
-builder that fails when a host word lands outside a block. A new builder that
-puts host text in a prompt calls it too.
+The issue brief, the check analysis, a comment or a check sent to the Lead, a
+run started from a comment, the push and commit fixers and the text a scribe
+gets all use it. A new builder that puts host text in a prompt calls it too,
+with a test that no host word lands outside a block.
+
+The resolver kickoff is the exception: it keeps the comment as `>` lines, since
+the app reads the thread back from them, and one line says that the quote only
+describes the change.
+
+## Whose words they are
+
+The frame is also the mark. `ownWordsOf` in `packages/core` takes out every
+frame and every `>` line, and what is left is what the person wrote. Whatever
+decides something from words (a pull request asked for, a draft, a yes in the
+chat, a branch named in the goal, the token of a turn) reads those words only,
+never a stored text as it is.
+
+The goal of a session may be the text of a task. `createSession` keeps where it
+came from in the context slot `outside_text` of the session (never shown, never
+sent): the outside texts with a source, and the part the person wrote (`store/runtime/outsideText/`).
+
+- A door that fills a goal passes `outsideTexts`. With a linked task and no
+  texts given, the whole goal counts as outside.
+- `readOwnGoal` is the goal for a decision. A session linked to a task before
+  this record existed has no own goal, so the app asks once more.
+- `framedTextOf` splits a text for a prompt: the words the person typed first,
+  then each outside text in its frame. Whole lines and sentences are compared, so
+  words typed around a task stay the person's. A sentence that mixes both is never
+  cut: it stays in the prompt as typed, the outside words are framed too, and it
+  decides nothing. The known texts are matched before any frame is read, so a
+  frame head written in an issue hides nothing below it, and a frame it opens is
+  framed again as text from an unknown source. A no to a pull request always
+  counts, even in words the task holds too: it can only stop.
+- Saving the goal reads the person's part again (`rewriteOutsideGoal`): an ask
+  taken out stops counting, one written there counts, and a line an agent had
+  put in the goal stays nobody's.
+- One reader takes the whole goal: `mountTaskFolders` picks folders of the
+  workspace by name from the text of a task too, up to the folder gate, since the
+  issue is often what names the project.
+- The draft of a new session keeps its outside texts with the text, over a
+  reload too, and drops them when the text is empty.
+- A message to the Lead stores `ownText` beside its text, and the turn that
+  delivers it reads that. The note typed under a
+  comment is `ownText`; the comment is not.
+- The frame says who speaks. It does not confine an agent: that stays the
+  permission mode.
+
+## Mail and meetings
 
 A meeting transcript is stranger text too. The meeting report quotes it with
 `untrustedBlock` and sends it on stdin to a call that has no tools, no read

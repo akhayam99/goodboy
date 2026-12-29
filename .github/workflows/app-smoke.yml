@@ -1,0 +1,54 @@
+name: app smoke
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/desktop/**'
+      - 'packages/**'
+      - 'pnpm-lock.yaml'
+      - 'rust-toolchain.toml'
+      - 'scripts/app-smoke.mjs'
+      - '.github/actions/**'
+      - '.github/workflows/app-smoke.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-smoke-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  smoke:
+    name: real app, real backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: tauri linux setup
+        uses: ./.github/actions/tauri-linux-setup
+        with:
+          extra-packages: xvfb xauth
+          cache-key-prefix: cargo-app-smoke
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+      - name: read rust toolchain
+        id: toolchain
+        run: |
+          set -euo pipefail
+          channel=$(sed -n 's/^channel *= *"\(.*\)"$/\1/p' rust-toolchain.toml)
+          test -n "$channel"
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
+      - name: setup rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - name: build the app with the driver in its page
+        run: pnpm --filter @goodboy/desktop exec tauri build --debug --no-bundle --no-sign --config smoke/tauri.conf.json -- --locked
+      - name: first run to the reply of a turn
+        timeout-minutes: 6
+        run: xvfb-run --auto-servernum node scripts/app-smoke.mjs --app apps/desktop/src-tauri/target/debug/goodboy-desktop

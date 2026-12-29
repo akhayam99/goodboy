@@ -202,7 +202,7 @@ const satisfiesBranch = ({
   branch.endsWith(`/${requested.replace(/\/+/g, '-')}`);
 
 const LEAD_FORK_REFUSAL =
-  "A Lead run doesn't fork: the Lead mounts one folder per area before the job starts. Work in the mount you have, or close and say which area the work needs.";
+  'The Lead opens the branches of its run, each in its own folder. Work in the mount you have. If the task needs another branch, close with needs="branch" and name the branch on the next line.';
 
 const forkFrom = async ({ request }: InspectParams): Promise<MountBridgeOutcome> => {
   const get = useAppStore.getState;
@@ -439,6 +439,7 @@ const requestHost = ({ request }: InspectParams): RequestHost | null => {
             body,
             draft,
             referenceMode,
+            canPushWhileAgentWorks: true,
             ...(base === '' ? {} : { base }),
           });
         },

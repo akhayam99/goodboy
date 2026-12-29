@@ -211,6 +211,7 @@ export const routeAutoUserTurn = async ({
     ...(input.focusArtifactId !== undefined && { focusArtifactId: input.focusArtifactId }),
     origin,
     ...(userText !== undefined && { userText }),
+    ...(input.ownText !== undefined && { ownText: input.ownText }),
     onQueued: ({ rowId, isRepeat = false, isHeld = false }) => {
       queued.outboxId = rowId;
       queued.isRepeat = isRepeat;

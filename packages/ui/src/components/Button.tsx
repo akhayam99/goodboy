@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 import { cn } from '../cn';
-import { FOCUS_RING } from '../focusRing';
+import { FOCUS_RING, FOCUS_RING_FLUSH } from '../focusRing';
 import { PRESS_MOTION } from '../pressMotion';
 import { BUSY, BUSY_FLUSH, BUSY_ON_EDGE, BUSY_ON_FILL } from '../busyStyle';
 import { busyClickOf } from '../busyClickOf';
@@ -58,8 +58,7 @@ export const BUTTON_SIZE_CLASSES = {
   word: 'inline p-0 whitespace-normal',
 } as const satisfies Record<ButtonSize, string>;
 
-export const BUTTON_FLUSH_CLASS =
-  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-full hover:bg-none hover:bg-transparent hover:before:bg-hover';
+export const BUTTON_FLUSH_CLASS = `relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-full hover:bg-none hover:bg-transparent hover:before:bg-hover ${FOCUS_RING_FLUSH}`;
 
 export const BUTTON_INTENT_CLASSES = {
   caution: {

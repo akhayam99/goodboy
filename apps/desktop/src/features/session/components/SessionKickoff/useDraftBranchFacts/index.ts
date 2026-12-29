@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+import { framedTextOf } from '../../../../../store/runtime/outsideText/framedTextOf';
 import { projectById } from '../../../../../store/slices/projects/projectIndex';
 import { draftBranchFactsOf } from '../../../../../store/slices/sessionDraft/draftBranchFactsOf';
 import type { DraftBranchChoice } from '../../../../../store/slices/sessionDraft/state';
@@ -40,6 +41,13 @@ export const useDraftBranchFacts = ({ workspaceId }: Params): Result => {
   const choice = useAppStore((state) => selectSessionDraft({ state, workspaceId }).branchChoice);
   const project = useAppStore((state) => projectById(state.projects, projectId) ?? null);
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
+  const outsideTexts = useAppStore(
+    (state) => selectSessionDraft({ state, workspaceId }).outsideTexts,
+  );
+  const ownGoal = useMemo(
+    () => framedTextOf({ text: goal, texts: outsideTexts }).own,
+    [goal, outsideTexts],
+  );
   const [read, setRead] = useState<Read>(NOTHING);
   const repoPath = project?.kind === 'repo' ? project.rootPath : null;
   const baseBranch = project?.baseBranch ?? null;
@@ -61,7 +69,7 @@ export const useDraftBranchFacts = ({ workspaceId }: Params): Result => {
     const timer = setTimeout(() => {
       void listBranchNames({ repoPath })
         .then(async (branches): Promise<Read> => {
-          const found = draftBranchFactsOf({ goal, branches, baseBranch, choice: pick });
+          const found = draftBranchFactsOf({ goal: ownGoal, branches, baseBranch, choice: pick });
           if (found === null) {
             return NOTHING;
           }
@@ -93,7 +101,7 @@ export const useDraftBranchFacts = ({ workspaceId }: Params): Result => {
       isCurrent = false;
       clearTimeout(timer);
     };
-  }, [repoPath, baseBranch, goal, pick]);
+  }, [repoPath, baseBranch, goal, ownGoal, pick]);
 
   const choose = useCallback(
     ({ pick: next }: ChooseParams) => {

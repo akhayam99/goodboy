@@ -13,6 +13,7 @@ export const ITEM_WORK_WORDS = {
     queued: { word: NAMES.queued, node: 'queued', hasClock: false },
     analyzing: { word: 'Analyzing', node: 'running', hasClock: true },
     fixing: { word: 'Fixing', node: 'running', hasClock: true },
+    fixingPush: { word: 'Fixing the push', node: 'running', hasClock: true },
     resolving: { word: 'Resolving', node: 'running', hasClock: true },
     inRun: { word: 'In a run', node: 'running', hasClock: false },
     causeFound: { word: NAMES.causeFound, node: 'ready', hasClock: false },

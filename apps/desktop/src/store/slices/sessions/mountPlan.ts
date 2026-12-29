@@ -7,6 +7,8 @@ import { branchNamedInGoal, type GoalBranchMatch } from './branchNamedInGoal';
 import { materializationSeedFor } from './materializationSeeds';
 import { sessionBranchNaming, type BranchNaming } from './sessionBranchNaming';
 import type { AppStore } from '../../store';
+import { outsideGoalOfSlots } from '../../runtime/outsideText/outsideGoalOfSlots';
+import { ownGoalOf } from '../../runtime/outsideText/ownGoalOf';
 import { sessionById } from './sessionIndex';
 import { projectById } from '../projects/projectIndex';
 
@@ -21,6 +23,7 @@ export type MountPlanState = Pick<
   | 'sessionWorktreeRecords'
   | 'sessionProjectMounts'
   | 'sessionExternalTasks'
+  | 'sessionSlots'
 >;
 
 export type MountPlan = {
@@ -127,7 +130,11 @@ export const mountPlan = ({
     seed?.isGoalBranchIgnored !== true &&
     !hasRepoMount
       ? branchNamedInGoal({
-          goal: session.goal,
+          goal: ownGoalOf({
+            goal: session.goal,
+            outside: outsideGoalOfSlots({ slots: state.sessionSlots[sessionId] ?? [] }),
+            hasLinkedTask: storedIdentifiers.length > 0,
+          }),
           branches: knownBranches ?? repoBranches,
           baseBranch: project.baseBranch ?? null,
         })

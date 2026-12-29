@@ -22,9 +22,11 @@ import {
   buildSessionLanguageGuard,
   resolveSessionLanguageGoal,
   sessionTranscriptOf,
+  goalAnchorOf,
   type SessionLanguageAnchor,
 } from './sessionLanguage';
 import { beginTurnFileVersionCapture } from '../file-versions/captureTurnFileVersions';
+import { readOutsideGoal } from '../../runtime/outsideText/readOutsideGoal';
 import { applyHeuristicTitle } from './applyHeuristicTitle';
 import { loadPreferredLanguage } from '../settings/loadPreferredLanguage';
 import { fanOutChildKind } from '../agents/fanOutChildKind';
@@ -172,24 +174,28 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
 
   const preferredLanguage = await loadPreferredLanguage({ get, workspaceId: session.workspaceId });
   const anchorText = get().sessionLanguageAnchor[sessionId] ?? '';
+  const languageTranscript = sessionTranscriptOf({
+    state: get(),
+    sessionId,
+    isLastTextMachine: origin !== 'operator',
+  });
+  const outsideGoal = await readOutsideGoal({ db: tauriDatabase, sessionId });
   const languageAnchor: SessionLanguageAnchor =
     anchorText.length > 0
       ? { source: 'message', text: anchorText }
-      : {
-          source: 'goal',
+      : goalAnchorOf({
+          transcript: languageTranscript,
+          outside: outsideGoal,
+          hasLinkedTask: (get().sessionExternalTasks[sessionId] ?? []).length > 0,
           text: resolveSessionLanguageGoal({
             session,
-            transcript: sessionTranscriptOf({
-              state: get(),
-              sessionId,
-              isLastTextMachine: origin !== 'operator',
-            }),
+            transcript: languageTranscript,
             workflows: get().phaseTemplates[session.workspaceId] ?? [],
             ...(agentRowEarly?.workflowRunId != null && {
               workflowRunId: agentRowEarly.workflowRunId,
             }),
           }),
-        };
+        });
 
   const kindSystemPrompt =
     earlyAgentKind === 'auto'

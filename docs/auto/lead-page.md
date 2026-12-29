@@ -49,7 +49,8 @@ request to the last, like the chat.
 - **After a Stop** every request stays, from every generation of the tree (`requestMessagesOf`),
   and so does the one that starts the run again.
 - **What an agent wrote for the Lead** stays inside its opened `AgentStory`. The line under an
-  agent holds the app's own words, its live phrase or its question (`agentLineOf`). One
+  agent holds the app's own words, its live phrase or its question (`agentLineOf`), and one that
+  waits for a folder says who uses it, as in the chat (`folderWaitTextOf`). One
   exception says why an agent ended not ok when nothing tried it again: the first plain
   sentence of what it said (`plainSentenceOf`), or nothing.
 - **A request nobody answered** has its own line under the state (`RunAgentUnanswered`) and

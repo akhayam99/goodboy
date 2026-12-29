@@ -2,6 +2,7 @@ import { Reveal, SelectableRow, cn } from '@goodboy/ui';
 import { AgentLivePhrase } from '../../../../auto/chat/AgentLivePhrase';
 import { AgentRowHead } from '../../../../auto/chat/AgentRowHead';
 import { DelegationClock } from '../../../../auto/chat/DelegationClock';
+import { folderWaitTextOf } from '../../../../auto/chat/folderWaitTextOf';
 import { shortPathsOf } from '../../../../auto/chat/shortPathsOf';
 import { rowConditionOf } from '../../../work/rowConditionOf';
 import { EMPTY_ARRAY } from '../../../../../store';
@@ -45,6 +46,9 @@ export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
   const isModelTold = row.story.model !== null && row.story.model !== page.usualModel;
   const delegation =
     row.delegationId === null ? null : (page.delegationById.get(row.delegationId) ?? null);
+  const folderWait =
+    delegation === null ? null : folderWaitTextOf({ delegation, view: page.view, graph });
+  const stateText = folderWait ?? word.text;
   const line = agentLineOf({
     row,
     graph,
@@ -62,7 +66,7 @@ export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
             selected={false}
             isExpanded={isOpen}
             ariaControls={storyId}
-            ariaLabel={`${row.number} ${row.title}, ${word.text}`}
+            ariaLabel={`${row.number} ${row.title}, ${stateText}`}
             onClick={() => page.folds.setStory({ storyKey: isOpen ? null : row.key })}
             dataAttributes={{ 'data-run-head': row.key }}
             {...(menu !== null && { menu })}
@@ -91,7 +95,7 @@ export const RunAgent = ({ agent, page, helperPlace = null }: Props) => {
                 }
                 time={
                   isWaiting ? (
-                    word.text
+                    stateText
                   ) : agentId === null ? null : (
                     <DelegationClock agentId={agentId} isLive={condition === 'running'} />
                   )

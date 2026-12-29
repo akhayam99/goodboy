@@ -110,6 +110,7 @@ beforeEach(async () => {
     createSession,
     spawnAgent,
     setSessionPermissionMode: setToolMode,
+    ensureSessionSlots: async () => [],
   });
 });
 

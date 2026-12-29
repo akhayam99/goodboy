@@ -994,6 +994,7 @@ pub fn run() {
             slack::slack_list_thread_heads,
             slack::slack_get_thread,
             slack::slack_get_permalink,
+            slack::find_reply::slack_has_reply,
             slack::slack_list_users,
             slack::slack_post_reply,
             slack::slack_add_reaction,

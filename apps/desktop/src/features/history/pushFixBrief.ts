@@ -1,3 +1,4 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import { withOperatorNotes } from '../chat/utils/withOperatorNotes';
 import type { OriginOnlyCommit } from '../../store/slices/history/types';
 
@@ -29,9 +30,12 @@ const keptLines = ({ branch, kept }: KeptParams): ReadonlyArray<string> => {
   }
   return [
     `Origin moved after the push was confirmed. origin/${branch} is now at ${kept.remoteSha} and has commits this branch lacks:`,
-    ...kept.commits.map(
-      (commit) => `- ${commit.sha.slice(0, SHORT_SHA)} ${commit.subject} (${commit.author})`,
-    ),
+    untrustedBlock({
+      source: 'commits on the remote',
+      text: kept.commits
+        .map((commit) => `- ${commit.sha.slice(0, SHORT_SHA)} ${commit.subject} (${commit.author})`)
+        .join('\n'),
+    }),
     `Nobody confirmed dropping them, so keep them: rebase this branch onto ${kept.remoteSha} and resolve any conflict so both sides survive. Never force push them away.`,
     '',
   ];
@@ -53,8 +57,7 @@ export const pushFixBrief = ({
     '',
     ...keptLines({ branch, kept }),
     `Command: ${command}`,
-    'Output:',
-    shown === '' ? '(no output)' : shown,
+    untrustedBlock({ source: 'the push output', text: shown === '' ? '(no output)' : shown }),
     '',
     'If a hook stopped the push (pre-push, commitlint, lint, tests), fix what it reports and commit the fix on this branch.',
     'Never skip a hook: no --no-verify, no disabled check, no edited hook config. If dependencies are missing or stale, install them in this worktree with its package manager.',

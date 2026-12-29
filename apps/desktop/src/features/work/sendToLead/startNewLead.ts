@@ -51,6 +51,7 @@ export const startNewLead = async ({ item }: Params): Promise<void> => {
       ask: item.text,
       preset: null,
     },
+    ownAsk: item.note.trim(),
     attachments: (item.attachments ?? []).map(storedToAttachmentInput),
     sourceThreadIds: item.threadId === null ? [] : [item.threadId],
     sourceMountId: item.mountId,

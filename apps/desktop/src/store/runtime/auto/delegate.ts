@@ -9,7 +9,12 @@ import {
   type AutoDelegationRole,
   type RefusalChild,
 } from '@goodboy/core/auto';
-import { getAutoTree, insertAutoOutboxStatement, listAutoDelegationsOfRequest } from '@goodboy/db';
+import {
+  getAutoTree,
+  insertAutoOutboxStatement,
+  listAutoDelegationsOfRequest,
+  listOpenAutoDelegations,
+} from '@goodboy/db';
 import {
   brandId,
   type AutoBatchId,
@@ -32,6 +37,7 @@ import { resolveDelegateChild } from './resolveDelegateChild';
 import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
 import { batchNoteOutboxesOf } from './refusals/batchNoteOutboxesOf';
 import { recordedBatchNotesOf } from './refusals/recordedBatchNotesOf';
+import { sharedFolderNotesOf } from './refusals/sharedFolderNotesOf';
 import type { AgentVerbContext } from './verbContext';
 
 export type DelegateParams = Readonly<{
@@ -342,8 +348,12 @@ export const delegate = async ({
   let admitting: ReadonlyArray<AdmitChildInput> = inputs;
   let admittingSlots: ReadonlyArray<number> = inputSlots;
   let leftOut: ReadonlyArray<ChildRefusal> = refusals;
+  const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
   for (;;) {
-    const notes = admittingSlots.flatMap((slot) => notesBySlot.get(slot) ?? []);
+    const notes = [
+      ...admittingSlots.flatMap((slot) => notesBySlot.get(slot) ?? []),
+      ...sharedFolderNotesOf({ children: admitting, slots: admittingSlots, open }),
+    ];
     const outboxes = await batchNoteOutboxesOf({
       ctx,
       tree,

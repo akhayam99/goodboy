@@ -1,9 +1,12 @@
+import { useContext } from 'react';
 import { Notice } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { ActionConfirmPanel } from '../../actions/components/ActionControls/ActionConfirmPanel';
 import { ActionStatusLine } from '../../actions/components/ActionControls/ActionStatusLine';
 import { pushFailureOf } from '../../actions/kinds/pushFailureOf';
 import { PushFixStatus } from '../../history/pushFix/PushFixStatus';
+import { PushFixPageContext } from '../../../shared/hooks/useIsPushFixShown/pushFixPageContext';
+import { useIsPushFixShown } from '../../../shared/hooks/useIsPushFixShown';
 import { StaleDepsNotice } from '../../../shared/components/StaleDepsNotice';
 import { useAppStore } from '../../../store';
 import { selectActiveMountId } from '../../../store/slices/project-mounts/selectors';
@@ -27,6 +30,8 @@ export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferS
   const shownIds = isStepHidden ? [] : branchShownIdsOf(controls);
   const pushFailure = pushFailureOf({ error: controls.diffControls.failure?.error });
   const activeMountId = useAppStore((state) => selectActiveMountId({ state, sessionId }));
+  const fixMountId = useContext(PushFixPageContext)?.mountId ?? activeMountId;
+  const isFixShown = useIsPushFixShown({ at: 'line' });
   const pushSlots = usePushFailureSlots({ sessionId, controls: controls.diffControls });
   return (
     <>
@@ -43,8 +48,8 @@ export const BranchNotices = ({ sessionId, controls, isStepHidden, isSetupOfferS
       {isSetupOfferShown && activeMountId !== null && (
         <BranchSetupOffer sessionId={sessionId} mountId={activeMountId} />
       )}
-      {pushFailure === null && activeMountId !== null && (
-        <PushFixStatus sessionId={sessionId} mountId={activeMountId} />
+      {isFixShown && fixMountId !== null && (
+        <PushFixStatus sessionId={sessionId} mountId={fixMountId} />
       )}
       {controls.fixError !== null && (
         <Notice

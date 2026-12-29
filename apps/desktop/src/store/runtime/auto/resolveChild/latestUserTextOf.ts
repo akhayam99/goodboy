@@ -1,4 +1,4 @@
-import { isUserPayload } from '@goodboy/core/auto';
+import { isUserPayload, storedOwnTextOf } from '@goodboy/core/auto';
 import { listAutoOutbox, type AutoTree } from '@goodboy/db';
 import type { AgentVerbContext } from '../verbContext';
 
@@ -18,5 +18,7 @@ export const latestUserTextOf = async ({
     states: ['pending', 'claimed', 'accepted'],
   });
   const latest = rows.at(-1);
-  return latest !== undefined && isUserPayload(latest.payload) ? latest.payload.text : null;
+  return latest !== undefined && isUserPayload(latest.payload)
+    ? storedOwnTextOf({ value: latest.payload })
+    : null;
 };

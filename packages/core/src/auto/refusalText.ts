@@ -36,7 +36,7 @@ export const AUTO_REFUSAL_TEXT = {
   no_provider: 'No model is available for that role right now.',
   mount_missing: 'That mount cannot be used.',
   mount_ambiguous: 'More than one mount matches.',
-  mount_elsewhere: 'That project is already added on another branch.',
+  mount_elsewhere: 'That branch is open in another folder.',
   delegation_unknown: 'That agent does not belong to this conversation.',
   question_unknown: 'That agent asked no such question.',
   not_paused: 'That agent is not waiting for an answer.',
@@ -54,7 +54,8 @@ export const AUTO_REFUSAL_TEXT = {
   not_returned: 'That agent did not come back to you, or you already decided about it.',
   message_limit:
     'That agent got too many messages. Stop it with a stop block, or continue it with "retryOf" and a "task" once it is done.',
-  not_running: 'That agent is waiting for an answer, not working. Answer it with an answer block.',
+  not_running:
+    'That agent is not working now: it waits for an answer or for the user. Answer its question with an answer block, or wait until it runs.',
   check_pending:
     'The first check of the workflow is not reported yet. Do the check, then send a follow block when it passes or a hold block when it fails. Agents that change files start after the follow block.',
   held: 'You stopped this run with a hold block. Nothing new starts until the user answers.',

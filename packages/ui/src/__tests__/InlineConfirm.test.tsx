@@ -31,6 +31,23 @@ describe('InlineConfirm', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
+  it('fills Cancel and keeps the confirm quiet when staying is the safe answer', () => {
+    render(
+      <InlineConfirm
+        role="caution"
+        icon={null}
+        title="Open acme.example?"
+        confirmLabel="Open link"
+        isCancelLeading
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Cancel' }).dataset['variant']).toBe('primary');
+    expect(screen.getByRole('button', { name: 'Open link' }).dataset['variant']).toBe('quiet');
+  });
+
   it('locks both controls while the confirmation is pending', async () => {
     let finish: () => void = () => undefined;
     const pending = new Promise<void>((resolve) => {

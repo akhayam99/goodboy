@@ -32,6 +32,11 @@ one click prepares the preview.
 cancelled. Nothing changed.`
 - `Publish N replies` and `Retry N` stay the primary of their state; a blocked
   primary stays visible, disabled, with its reason.
+- While an agent works in the folder every push waits, and the header's `Push`, `Retry
+push` and `Push fix` name the agent (`folderWait`). The open panel can still be closed.
+  `pushBranch` asks `ensureFolderFree` and answers `busy`, which is never a failed push.
+  It asks again once the merge guard has answered, since an agent can start in between.
+  A push that an agent asked for, or that ends a rewrite, passes `canPushWhileAgentWorks`.
 - The `Push` row of `Branch actions` takes the header's route (`pushFromMenu`): with
   an accepted fix waiting it is the review push, so the replies go with the commit.
 
@@ -53,9 +58,9 @@ A commit of somebody else leads the header instead: `Add it under yours` runs
 
 ## The banners
 
-**The push banner** (`PushBanner`, the only push one) sits in the page's `lead`,
-pinned under the session head above the title, so it never scrolls or steps away.
-**The rebase job banner** sits under it (`JobBanner`, `features/history/JobBanner`):
+**The push banner** (`PushBanner`, the only push one) sits first in `BranchBodyTop`,
+under the tabs and above the scroller, so it never scrolls or steps away.
+**The rebase job banner** sits under it, one gap below (`JobBanner`, `features/history/JobBanner`):
 one strip for a rebase on main, on every tab.
 
 The job banner reads the branch's stop (`rebaseStopOf`, through `useRebaseStop` and
@@ -90,7 +95,9 @@ After a rebase a failed push offers:
 3. **`Retry push`**.
 
 While the agent works the panel stays (`fixing-push` is a stop panel state) with the
-push fix line, Stop and Open transcript, and no Retry push.
+push fix line, Stop and Open transcript, and no Retry push. A `push-failed` panel does
+the same for a push fixer no branch fix tracks (`rebaseFixerIdOf`): the agent before it
+is linked to the rebase, or one found again after a reload.
 
 The same two actions sit beside Retry on the header Push failure line
 (`PushFailureActions`, when the error is a push failure, `pushFailedError`):
@@ -151,21 +158,28 @@ that failure, never `Nothing is waiting for the push` (`failedPushPublication`).
 Every push surface draws the state with `usePushFix` and one line,
 `PushFixStatusLine` (`features/history/pushFix/`, on `ItemWorkLine`):
 
-| State   | Line                                                                           |
-| ------- | ------------------------------------------------------------------------------ |
-| working | Fixing, the agent's step and active time, Stop and Open transcript             |
-| pushed  | Pushed, the follow up, Open transcript                                         |
-| stopped | Stopped ("Nothing was pushed; its edits stay on the branch."), Open transcript |
-| failed  | Failed, the reason, Open transcript                                            |
+| State   | Line                                                                                                        |
+| ------- | ----------------------------------------------------------------------------------------------------------- |
+| working | Fixing, or Fixing the push on a line of its own, the agent's step and active time, Stop and Open transcript |
+| pushed  | Pushed, the follow up, Open transcript                                                                      |
+| stopped | Stopped ("Nothing was pushed; its edits stay on the branch."), Open transcript                              |
+| failed  | Failed, the reason, Open transcript                                                                         |
 
 - On the header's push failure card (`usePushFailureSlots`) the line sits under Push
   failed, above the hook output. While the agent works the card has no Retry, no hint
   box and no Fix with an agent; after Failed or Stopped the agent button reads Retry
   and is the only Retry.
 - The Comments failure card and the create form show the same line with Retry.
-- The Comments banner (`PushFixIdle`), the header (`PushFixStatus`) and the create
-  form (`CreateNotices`) show it with no failure on screen, so coming back shows the
-  agent, its progress and its result.
+- With no failure on screen `BranchNotices` shows it (`PushFixStatus`), so coming back
+  shows the agent, its progress and its result.
+
+**A push fix shows once on the Branch page.** `pushFixPlaceOf` picks its one place for
+every tab: the rebase panel for the agent it names, else the header's failure card, else
+the Comments failure card, else the line of `BranchNotices`. `PushFixScope` hands that
+place down and `useIsPushFixShown` reads it, so a new surface asks it instead of drawing
+the fix itself. The create form gives way to the page and shows the line only outside it.
+Two push fixers on one branch keep two lines. The Comments banner draws none while idle:
+`PushFixIdle` only takes a result nobody took.
 
 ## Stale dependencies
 
@@ -195,5 +209,6 @@ The header also holds the worktree setup line (`BranchSetupOffer` around
 `WorktreeSetupOffer`): **Run** and **Not now** while offered, **Running** while it
 works, and on a failure the error's last line with **Retry**; a setup that ran fine
 shows nothing, and so does one still waiting once an agent has worked in that
-folder. On Changes it is a slim row under the toolbar
+folder, unless it is held for the person
+([mounts.md](../mounts.md#a-new-worktree-starts-usable)). On Changes it is a slim row under the toolbar
 ([branch-changes.md](branch-changes.md#the-toolbar)).

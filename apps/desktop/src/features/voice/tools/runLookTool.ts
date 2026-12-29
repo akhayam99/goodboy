@@ -26,6 +26,9 @@ import { lookWatches } from './look/lookWatches';
 import { lookWorkflows } from './look/lookWorkflows';
 import { lookCheckLog } from './look/untrusted/lookCheckLog';
 import { lookDiff } from './look/untrusted/lookDiff';
+import { lookMail } from './look/untrusted/lookMail';
+import { lookMails } from './look/untrusted/lookMails';
+import { MAIL_ARG_KIND } from './look/untrusted/mailArgKind';
 import { lookPage } from './look/untrusted/lookPage';
 import { lookTerminal } from './look/untrusted/lookTerminal';
 import { lookTranscript } from './look/untrusted/lookTranscript';
@@ -190,6 +193,16 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
       isOk: true,
       data: lookTranscript({ state, agentId: typeof value === 'string' ? value : null }),
     };
+  }
+  if (tool === 'look.mails') {
+    const query = argTextOf({ args, name: 'query' }) ?? '';
+    return { isOk: true, data: lookMails({ state, workspaceId, handles, query, now }) };
+  }
+  if (tool === 'look.mail') {
+    const value = handleValueOf({ args, name: 'mail', handles, kind: MAIL_ARG_KIND });
+    return typeof value === 'string'
+      ? { isOk: true, data: lookMail({ state, workspaceId, rowHash: value }) }
+      : { isOk: false, reason: "That handle isn't a mail." };
   }
   if (tool === 'look.page') {
     return { isOk: true, data: lookPage({ state, sessionId: state.currentSessionId, now }) };

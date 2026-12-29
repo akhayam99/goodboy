@@ -32,7 +32,7 @@ const { state, openQuestions, answeredQuestions, transcriptItems } = vi.hoisted(
     requestQuestionFocus: vi.fn(),
     loadSessionArtifacts: vi.fn(async () => undefined),
     advanceClusterImplementation: vi.fn(async () => undefined),
-    markAgentViewed: vi.fn(async () => undefined),
+    markAgentSeen: vi.fn(async () => undefined),
     sessionPhaseRuns: {} as Record<string, ReadonlyArray<unknown>>,
     sessionOpenQuestions: noQuestions,
     heldAnswers: [],

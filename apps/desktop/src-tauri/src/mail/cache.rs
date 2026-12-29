@@ -7,7 +7,7 @@ use super::error::MailError;
 use super::mac::busy::Busy;
 use super::mac::kept::Kept;
 use super::mac::pace::Pace;
-use super::wire::{MailAccount, MailBoxName, MailMessage};
+use super::wire::{MailAccount, MailBoxName, MailMessage, TextSpan};
 use crate::util::lock_or_recover;
 
 const MAX_TRIES: u8 = 2;
@@ -229,6 +229,10 @@ fn weight_of(mail: &MailMessage) -> usize {
         + mail.from.address.len()
         + mail.subject.len()
         + mail.text.len()
+        + mail
+            .spans
+            .as_ref()
+            .map_or(0, |spans| spans.len() * size_of::<TextSpan>())
         + lists
             .iter()
             .flat_map(|list| list.iter())

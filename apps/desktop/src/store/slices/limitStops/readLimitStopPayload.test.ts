@@ -33,6 +33,7 @@ const STOP: LimitStop = {
     content: 'finish the export',
     confinedRole: 'scout',
     origin: 'workflow',
+    ownText: 'then open a pull request',
     override: {
       providerId: 'anthropic',
       explicit: true,
@@ -78,6 +79,14 @@ describe('the stored request of a limit stop', () => {
       autoChild: STOP.autoChild,
     });
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('remembers that none of the words were written by the person', () => {
+    const stop: LimitStop = { ...STOP, input: { ...STOP.input, ownText: '' } };
+
+    expect(readLimitStopPayload({ payload: writeLimitStopPayload({ stop }) })?.input.ownText).toBe(
+      '',
+    );
   });
 
   it.each([

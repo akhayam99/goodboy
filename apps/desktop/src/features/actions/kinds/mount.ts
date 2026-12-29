@@ -9,12 +9,15 @@ import {
   Undo2,
 } from '@goodboy/ui/icons';
 import type { MountId, MountPullRequestProvider, SessionId, WorktreeStatus } from '@goodboy/types';
+import { branchLinkOf } from '../../../store/slices/project-mounts/workRecord/branchLinkOf';
 import { recoveryAttachOptionsOf } from '../../../store/slices/project-mounts/workRecord/recoveryAttachOptionsOf';
 import { fetchableRequestOf } from '../../../store/slices/project-mounts/workRecord/fetchableRequestOf';
 import type { AppStore } from '../../../store/store';
 import type { RemoteHostKind } from '../../../shared/utils/remoteHost';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
-import { dirtyTreeSentence } from '../../../shared/lib/dirtyTreeCopy';
+import { folderWaitLineOf } from '../../../store/slices/folder-writes/folderWaitLineOf';
+import { folderWriterAtOf } from '../../branch/folderWriterAtOf';
+import { folderBlockedReasonOf } from './folderBlockedReasonOf';
 import { openFolderAction } from '../openFolderAction';
 import { openInConfiguredTerminal } from '../../../shared/lib/terminalApp';
 import { NAMES } from '../../../shared/utils/names';
@@ -225,8 +228,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
       !facts.isRebasing &&
       !isAsking({ facts }) &&
       facts.isLeadPushing !== true,
-    blockedReason: ({ facts }) =>
-      facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null,
+    blockedReason: folderBlockedReasonOf,
     isBusy: ({ facts }) => facts.isRebaseRunning === true,
     slot: ({ facts }) => (facts.pr === 'merged' ? 'menu' : 'inline'),
     pendingLabel: ({ facts }) => `Rebasing on ${facts.baseBranch}…`,
@@ -344,7 +346,7 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
       if (facts.isRebasing) {
         return 'Finish or abort the rebase first.';
       }
-      return facts.dirty > 0 ? dirtyTreeSentence({ count: facts.dirty }) : null;
+      return folderBlockedReasonOf({ facts });
     },
     run: ({ facts, env }) => env.getState().openRewriteHistory(facts.sessionId, facts.worktreePath),
   },
@@ -506,6 +508,7 @@ export const mountFactsFor = ({
   const github = mountReviewGithub({ state, sessionId, mountId });
   const isAttached = view.isAttached && view.worktreePath !== null;
   const path = view.worktreePath ?? view.lastWorktreePath ?? '';
+  const writer = folderWriterAtOf({ state, sessionId, mountId, worktreePath: path });
   const label = view.branch === '' ? (project?.name ?? view.mountName) : view.branch;
   return mountFacts({
     sessionId,
@@ -532,7 +535,9 @@ export const mountFactsFor = ({
     isBranchGone: state.mountBranchGone[mountId] !== undefined,
     canRestoreBranch: (state.mountBranchGone[mountId]?.restorableBranchId ?? null) !== null,
     request,
-    fetchableRequest: fetchableRequestOf({ link: state.mountPrLinks[mountId] ?? null }),
+    fetchableRequest: fetchableRequestOf({
+      link: branchLinkOf({ links: state.mountPrLinks, view }),
+    }),
     status,
     remoteKind,
     comments:
@@ -554,6 +559,7 @@ export const mountFactsFor = ({
       views: state.autoTreeViews[sessionId] ?? [],
       mountId,
     }),
+    folderWait: writer === null ? null : folderWaitLineOf({ writer }),
     isRebaseRunning: isRebaseRunningOf({ run: state.historyRuns[mountId] ?? null }),
     overlapCount:
       overlapGroupOf({ mounts: liveMounts.snapshot().mounts, mountId })?.sharedPaths.length ?? 0,

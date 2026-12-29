@@ -265,6 +265,7 @@ impl Shared {
     }
 
     fn start_channels(&self, tx: &SyncSender<Message>) -> Started {
+        self.events.before_capture();
         let sink = sink_for(tx);
         let mut channels = Channels::OFF;
         let mut captures: Captures = Vec::new();

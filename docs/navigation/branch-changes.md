@@ -236,7 +236,11 @@ a comment that waits. On a merged or closed branch it only moves.
 
 The code of a file is one Tab stop (`LineGrid`). Up and Down move by line, Shift
 marks lines on the same side, `C` or Enter opens the comment, Esc goes back to the
-file's header. Line numbers are never Tab stops.
+file's header. Line numbers are never Tab stops. A press inside the code never moves
+the focus to a line: on a Mac a pressed button takes no focus, so the grid around it
+does, and going to a line there would scroll the button away before the click
+(`apps/desktop/e2e/flows/diffPress.spec.ts`). An arrow then goes to the line
+you were on, or to the first.
 
 ## Loading
 

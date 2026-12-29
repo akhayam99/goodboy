@@ -17,6 +17,7 @@ mod mime;
 mod text;
 mod vault;
 pub(crate) mod watch;
+mod whole;
 mod wire;
 
 #[cfg(test)]
