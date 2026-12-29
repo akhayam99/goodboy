@@ -153,4 +153,4 @@ jobs:
           name: goodboy-windows-pictures
           if-no-files-found: ignore
           retention-days: 3
-          path: windows-pictures/*.png
+          path: windows-pictures/*
