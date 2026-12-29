@@ -6,8 +6,9 @@ type Params = {
 };
 
 export const permissionAskTitleOf = ({ asker, toolName }: Params): string => {
-  if (toolClassOf({ toolName }) === 'edit') {
+  const toolClass = toolClassOf({ toolName });
+  if (toolClass === 'edit') {
     return `${asker} wants to change a file`;
   }
-  return `${asker} wants to run ${toolName === 'Bash' ? 'a command' : toolName}`;
+  return `${asker} wants to run ${toolClass === 'shell' ? 'a command' : toolName}`;
 };

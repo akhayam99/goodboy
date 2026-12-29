@@ -1,19 +1,15 @@
 import type { PermissionRulePattern } from '@goodboy/types';
+import { askedCommandOf } from './askedCommandOf';
+import { commandToolOf } from './commandToolOf';
+import { editFieldOf } from './editFieldOf';
 import { exactGrantText, WHOLE_INPUT } from './exactGrantText';
+import { isPlainPowerShell } from './isPlainPowerShell';
 import { isPlainRuleText } from './isPlainRuleText';
+import { ownToolTokenOf } from './ownToolTokenOf';
 import { rulePathOf } from './rulePathOf';
 import { ruleRefusalOf } from './ruleRefusalOf';
-
-type OwnToolParams = {
-  readonly command: string;
-};
-
-const FILE_PATH_TOOLS: ReadonlySet<string> = new Set([
-  'Edit',
-  'Write',
-  'MultiEdit',
-  'NotebookEdit',
-]);
+import { shellCommandsOf, type ShellCommand } from './shellCommandsOf';
+import { withoutProgramEnding } from './withoutProgramEnding';
 
 const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
 
@@ -33,14 +29,7 @@ const RUNNER_COMMANDS: ReadonlySet<string> = new Set([
   'python3',
 ]);
 
-const QUERY_BIN_TOKENS: ReadonlySet<string> = new Set(['"$GOODBOY_BIN"', '$GOODBOY_BIN']);
-
 const QUERY_PREFIX_TOKENS = 4;
-
-const isOwnTool = ({ command }: OwnToolParams): boolean =>
-  QUERY_BIN_TOKENS.has(command.trim().split(/\s/, 1)[0] ?? '');
-
-const CHAIN_OPERATORS: ReadonlyArray<string> = ['&&', '||', ';', '|'];
 
 type StringFieldParams = {
   readonly input: unknown;
@@ -67,46 +56,52 @@ type InputOnly = {
   readonly input: unknown;
 };
 
-const commandOf = ({ input }: InputOnly): string => stringField({ input, key: 'command' }) ?? '';
-
 const filePathOf = ({ input }: InputOnly): string => stringField({ input, key: 'file_path' }) ?? '';
 
-type FirstSegmentParams = {
-  readonly command: string;
+type WordParams = {
+  readonly word: string;
 };
 
-const firstSegment = ({ command }: FirstSegmentParams): string => {
-  let cut = command.trim();
-  for (const operator of CHAIN_OPERATORS) {
-    const idx = cut.indexOf(operator);
-    if (idx !== -1) {
-      cut = cut.slice(0, idx);
-    }
-  }
-  return cut.trim();
+const isRunner = ({ word }: WordParams): boolean =>
+  RUNNER_COMMANDS.has(withoutProgramEnding({ name: word }).toLowerCase());
+
+type TextParams = {
+  readonly text: string;
 };
 
-export const commandPrefix = ({ command }: FirstSegmentParams): string => {
-  const segment = firstSegment({ command });
-  const tokens = segment.split(/\s+/).filter((token) => token.length > 0);
+const prefixOf = ({ text }: TextParams): string => {
+  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
   const [first, second] = tokens;
   if (first === undefined) {
-    return segment;
+    return '';
   }
   const queryTokens = tokens.slice(0, QUERY_PREFIX_TOKENS);
   if (
-    QUERY_BIN_TOKENS.has(first) &&
+    ownToolTokenOf({ command: text }) !== null &&
     second === 'query' &&
     queryTokens.length === QUERY_PREFIX_TOKENS &&
     queryTokens.every((token) => !token.startsWith('-'))
   ) {
     return queryTokens.join(' ');
   }
-  if (RUNNER_COMMANDS.has(first) && second !== undefined && !second.startsWith('-')) {
+  if (isRunner({ word: first }) && second !== undefined && !second.startsWith('-')) {
     return `${first} ${second}`;
   }
   return first;
 };
+
+type CommandParams = {
+  readonly command: string;
+};
+
+const firstCommandOf = ({ command }: CommandParams): ShellCommand | undefined =>
+  shellCommandsOf({ command: command.trim() })[0];
+
+export const commandPrefix = ({ command }: CommandParams): string =>
+  prefixOf({ text: firstCommandOf({ command })?.head ?? '' });
+
+const isCutByRedirect = ({ command }: CommandParams): boolean =>
+  prefixOf({ text: firstCommandOf({ command })?.text ?? '' }) !== commandPrefix({ command });
 
 export type ToolClass = 'shell' | 'edit' | 'read' | 'other';
 
@@ -115,10 +110,10 @@ type ToolNameParams = {
 };
 
 export const toolClassOf = ({ toolName }: ToolNameParams): ToolClass => {
-  if (toolName === 'Bash') {
+  if (commandToolOf({ toolName }) !== null) {
     return 'shell';
   }
-  if (FILE_PATH_TOOLS.has(toolName)) {
+  if (editFieldOf({ toolName }) !== null) {
     return 'edit';
   }
   return READ_TOOLS.has(toolName) ? 'read' : 'other';
@@ -157,6 +152,10 @@ const parentFolderOf = ({ path }: PathParams): string => {
   return trimmed.slice(0, trimmed.lastIndexOf('/'));
 };
 
+const DRIVE_FOLDER = /^\/[a-z]$/i;
+
+const isWholeDisk = ({ path }: PathParams): boolean => path === '' || DRIVE_FOLDER.test(path);
+
 const scopeText = ({ path }: PathParams): string => `//${path.slice(1)}`;
 
 const readScopeOf = ({ toolName, input }: ActionTarget): string | null => {
@@ -166,14 +165,19 @@ const readScopeOf = ({ toolName, input }: ActionTarget): string | null => {
   }
   if (toolName === 'Read') {
     const parent = parentFolderOf({ path });
-    return parent === '' ? null : `${scopeText({ path: parent })}/**`;
+    return isWholeDisk({ path: parent }) ? null : `${scopeText({ path: parent })}/**`;
   }
   const trimmed = trimmedSlashes({ path });
-  if (trimmed === '') {
+  if (isWholeDisk({ path: trimmed })) {
     return null;
   }
   const isFile = !path.endsWith('/') && toolName === 'Grep' && hasFileName({ path: trimmed });
   return isFile ? scopeText({ path: trimmed }) : `${scopeText({ path: trimmed })}/**`;
+};
+
+const hasEditPath = ({ toolName, input }: ActionTarget): boolean => {
+  const field = editFieldOf({ toolName });
+  return field !== null && (stringField({ input, key: field }) ?? '') !== '';
 };
 
 const NAMEABLE_TOOL = /^[\w-]+$/;
@@ -188,10 +192,9 @@ export const oncePatternText = ({ toolName, input }: ActionTarget): string | nul
       return wholeCallText({ toolName, input });
     }
     const rulePath = rulePathOf({ path });
-    if (!isPlainRuleText({ text: rulePath ?? path })) {
-      return exactGrantText({ tool: toolName, field: 'file_path', value: path });
-    }
-    return `${toolName}(${rulePath === null ? path : `/${rulePath}`})`;
+    return rulePath !== null && isPlainRuleText({ text: rulePath })
+      ? `${toolName}(/${rulePath})`
+      : exactGrantText({ tool: toolName, field: 'file_path', value: path });
   }
   if (toolName === 'Grep' || toolName === 'Glob') {
     const scope = readScopeOf({ toolName, input });
@@ -203,19 +206,18 @@ export const oncePatternText = ({ toolName, input }: ActionTarget): string | nul
       ? `Read(${scope})`
       : exactGrantText({ tool: toolName, field: 'path', value: path });
   }
-  if (toolName === 'Bash') {
-    const command = commandOf({ input });
+  const tool = commandToolOf({ toolName });
+  if (tool !== null) {
+    const command = askedCommandOf({ toolName, input }) ?? '';
     if (command.trim() === '') {
       return null;
     }
-    return isPlainRuleText({ text: command })
-      ? `${toolName}(${command})`
-      : exactGrantText({ tool: toolName, field: 'command', value: command });
+    return tool.shell === 'bash' && isPlainRuleText({ text: command })
+      ? `${tool.name}(${command})`
+      : exactGrantText({ tool: tool.name, field: tool.field, value: command });
   }
-  if (FILE_PATH_TOOLS.has(toolName)) {
-    const field = toolName === 'NotebookEdit' ? 'notebook_path' : 'file_path';
-    const path = stringField({ input, key: field }) ?? '';
-    return path === '' ? null : wholeCallText({ toolName, input });
+  if (editFieldOf({ toolName }) !== null) {
+    return hasEditPath({ toolName, input }) ? wholeCallText({ toolName, input }) : null;
   }
   return NAMEABLE_TOOL.test(toolName) ? wholeCallText({ toolName, input }) : toolName;
 };
@@ -242,23 +244,26 @@ const shortFolderOf = ({ scope }: ScopeParams): string =>
     .join('/');
 
 export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => {
-  const toolClass = toolClassOf({ toolName });
-  if (toolClass === 'shell') {
-    const command = commandOf({ input });
+  const tool = commandToolOf({ toolName });
+  if (tool !== null) {
+    const command = askedCommandOf({ toolName, input }) ?? '';
     const prefix = commandPrefix({ command });
     const subject = `"${prefix.replaceAll('"', '')}"`;
-    const pattern: PermissionRulePattern = { tool: 'Bash', argsMatcher: `${prefix} *` };
+    const pattern: PermissionRulePattern = { tool: tool.name, argsMatcher: `${prefix} *` };
     const isPlain = prefix !== '' && isPlainRuleText({ text: prefix });
+    const isClear =
+      !isCutByRedirect({ command }) && (tool.shell === 'bash' || isPlainPowerShell({ command }));
     return {
       pattern,
       subject,
       label: `Always allow ${subject}`,
-      sessionPattern: { tool: 'Bash' },
+      sessionPattern: command.trim() === '' ? pattern : { tool: tool.name },
       sessionLabel: 'Allow all commands in this session',
-      isSavable: isPlain && ruleRefusalOf({ pattern, decision: 'allow' }) === null,
-      isDeniable: isPlain && !isOwnTool({ command }),
+      isSavable: isPlain && isClear && ruleRefusalOf({ pattern, decision: 'allow' }) === null,
+      isDeniable: isPlain && ownToolTokenOf({ command: prefix }) === null,
     };
   }
+  const toolClass = toolClassOf({ toolName });
   if (toolClass === 'read') {
     const scope = readScopeOf({ toolName, input });
     const pattern: PermissionRulePattern =
@@ -273,18 +278,20 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
       label: `Always allow ${subject}`,
       sessionPattern: pattern,
       sessionLabel: `Allow ${subject} in this session`,
-      isSavable: isPlain,
+      isSavable: scope !== null && isPlain,
       isDeniable: isPlain,
     };
   }
   if (toolClass === 'edit') {
+    const pattern: PermissionRulePattern = { tool: toolName };
+    const isSavable = hasEditPath({ toolName, input });
     return {
-      pattern: { tool: toolName },
+      pattern,
       subject: 'edits',
       label: 'Always allow edits',
-      sessionPattern: { tool: toolName },
+      sessionPattern: isSavable ? { tool: toolName } : pattern,
       sessionLabel: 'Allow all edits in this session',
-      isSavable: true,
+      isSavable,
       isDeniable: true,
     };
   }
@@ -299,5 +306,5 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
   };
 };
 
-export const isFilePathTool = ({ toolName }: { readonly toolName: string }): boolean =>
-  FILE_PATH_TOOLS.has(toolName);
+export const isFilePathTool = ({ toolName }: ToolNameParams): boolean =>
+  editFieldOf({ toolName }) !== null;

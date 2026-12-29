@@ -45,9 +45,6 @@ describe('oncePatternText', () => {
     expect(
       oncePatternText({ toolName: 'Read', input: { file_path: '/notify-relay/README.md' } }),
     ).toBe('Read(//notify-relay/README.md)');
-    expect(oncePatternText({ toolName: 'Read', input: { file_path: 'docs/notes.md' } })).toBe(
-      'Read(docs/notes.md)',
-    );
   });
 
   it('renders the exact bash command', () => {
@@ -354,11 +351,13 @@ describe('prefixRuleFor read tools', () => {
     expect(rule.isSavable).toBe(true);
   });
 
-  it('keeps a bare read rule when no absolute path is asked', () => {
+  it('offers no saved rule when no absolute path is asked', () => {
     const rule = prefixRuleFor({ toolName: 'Glob', input: { pattern: '*.ts' } });
     expect(rule.pattern).toEqual({ tool: 'Glob' });
     expect(rule.label).toBe('Always allow reads');
     expect(rule.sessionLabel).toBe('Allow reads in this session');
+    expect(rule.isSavable).toBe(false);
+    expect(rule.isDeniable).toBe(true);
   });
 });
 

@@ -44,8 +44,7 @@ pub(crate) fn shell_name_of(shell: ToolShell) -> Option<&'static str> {
 fn current_facts() -> ShellFacts {
     ShellFacts {
         is_windows: true,
-        has_git_bash: std::env::var_os("CLAUDE_CODE_GIT_BASH_PATH").is_some()
-            || crate::windows_shell::git_bash().is_some(),
+        has_git_bash: crate::path_env::has_git_bash(),
     }
 }
 

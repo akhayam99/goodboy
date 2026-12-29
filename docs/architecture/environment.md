@@ -112,9 +112,12 @@ The shells live in `windows_shell.rs`:
   policy is for that process only, so the npm `.ps1` shims run). An npm global
   install keeps the public registry retry, written in PowerShell
   (`provider_commands::powershell_script`).
-- **Git Bash for agents.** When Git Bash is found and the user has not set it,
-  `command`, `command_with_login_env` and `prepare_pty` set
-  `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe`.
+- **Git Bash for agents.** When Git Bash is found and the user's own
+  `CLAUDE_CODE_GIT_BASH_PATH` names no file, `command`, `command_with_login_env`
+  and `prepare_pty` set it to that `bash.exe`. A missing Git Bash is looked for
+  again each time, so a new install counts at once. Why Claude gets no other
+  shell is in
+  [permission-modes.md](../providers/permission-modes.md#per-cli).
 
 The lifecycle rows have a Windows column (`win32` in
 `packages/core/src/providers/provider-commands.ts` and in

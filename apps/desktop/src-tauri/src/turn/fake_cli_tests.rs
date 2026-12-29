@@ -1094,9 +1094,11 @@ fn an_auto_child_whose_rows_ask_starts_with_the_deny_rules_and_offline_managers(
         if binary == "claude" {
             let denied = denied_of(&argv);
             for rule in &rules {
+                let twin = rule.replacen("Bash(", "PowerShell(", 1);
                 assert!(denied.contains(&rule.to_string()), "{rule}");
+                assert!(denied.contains(&twin), "{twin}");
             }
-            assert_eq!(denied.last().map(String::as_str), Some("mcp__*"));
+            assert!(denied.contains(&"mcp__*".to_string()));
             continue;
         }
         assert!(!argv.iter().any(|arg| arg == CODEX_NETWORK), "{argv:?}");
