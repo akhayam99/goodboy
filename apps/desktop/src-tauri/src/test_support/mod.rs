@@ -3,7 +3,7 @@ use rusqlite::Connection;
 const MIGRATED_SCHEMA: &str = include_str!("migrated_schema.sql");
 
 pub(crate) fn apply_migrated_schema(conn: &Connection) {
-    conn.execute_batch(MIGRATED_SCHEMA)
+    conn.execute_batch(&format!("BEGIN;\n{MIGRATED_SCHEMA}\nCOMMIT;"))
         .expect("migrated schema fixture applies");
 }
 

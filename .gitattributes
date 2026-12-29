@@ -1,3 +1,4 @@
+* text=auto eol=lf
 *.baseline.json linguist-generated=true
 apps/desktop/src/app/components/MockScene/scenes.txt linguist-generated=true
 pnpm-lock.yaml linguist-generated=true

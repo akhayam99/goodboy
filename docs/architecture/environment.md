@@ -126,8 +126,15 @@ running a guess.
 ### Saved secrets on Windows
 
 Credential Manager holds at most 2560 bytes per credential. `secrets::set`
-stores a larger value as `<key>.part1` to `<key>.partN` plus a marker in
-`<key>`, writes the parts before the marker, and removes parts left from a
-longer value; `read` joins them and fails when a part is missing; `clear`
-removes the marker first (`secrets/chunked.rs`). Writes are serialized. macOS
-and Linux store one entry as before.
+stores a larger value in numbered parts plus a marker in `<key>`
+(`secrets/chunked.rs`). There are two sets of parts, `a` and `b`, and the marker
+names the one in use:
+
+1. The new value goes to the set that is not in use.
+2. The marker flips to it.
+3. The old set is removed.
+
+A save that fails before step 2 returns its error and the old value is still
+there, whole. `read` fails when a part is missing, never with a short value.
+`clear` removes the marker first and says so when a part is left. One read or
+write runs at a time. macOS and Linux store one entry.

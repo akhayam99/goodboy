@@ -10,14 +10,15 @@ pub(super) struct FileStamp {
 }
 
 #[cfg(unix)]
-fn changed_of(metadata: &Metadata) -> (i64, i64, u64) {
+fn changed_of(_path: &Path, metadata: &Metadata) -> (i64, i64, u64) {
     use std::os::unix::fs::MetadataExt;
     (metadata.ctime(), metadata.ctime_nsec(), metadata.ino())
 }
 
-#[cfg(not(unix))]
-fn changed_of(_metadata: &Metadata) -> (i64, i64, u64) {
-    (0, 0, 0)
+#[cfg(windows)]
+fn changed_of(path: &Path, _metadata: &Metadata) -> (i64, i64, u64) {
+    crate::proc::file_change::last_change_of(path)
+        .map_or((0, 0, 0), |change| (change.time, 0, change.file_id))
 }
 
 impl FileStamp {
@@ -29,7 +30,7 @@ impl FileStamp {
         Some(Self {
             size: metadata.len(),
             modified: metadata.modified().ok(),
-            changed: changed_of(&metadata),
+            changed: changed_of(path, &metadata),
         })
     }
 }

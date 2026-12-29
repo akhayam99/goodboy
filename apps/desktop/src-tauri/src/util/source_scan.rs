@@ -73,3 +73,16 @@ pub(crate) fn production_hits(needles: &[&str], allowed_files: &[&str]) -> Vec<S
     }
     hits
 }
+
+#[test]
+fn a_checkout_has_the_same_line_endings_on_every_system() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for file in [
+        "src/lib.rs",
+        "tauri.conf.json",
+        "../../../packages/core/src/auto/roles.ts",
+    ] {
+        let text = std::fs::read_to_string(root.join(file)).unwrap();
+        assert!(!text.contains('\r'), "{file}");
+    }
+}

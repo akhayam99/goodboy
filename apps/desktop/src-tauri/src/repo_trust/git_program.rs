@@ -28,6 +28,8 @@ const GIT_LFS_VALUES: [(&str, &str); 5] = [
     ("process", "git-lfs filter-process --skip"),
 ];
 
+const UNREAD_KEY: &str = "goodboy.unread";
+
 const PLAIN_MERGE: &str = "git merge-file --marker-size=%L %A %O %B";
 
 fn parts_of(key: &str) -> Option<KeyParts<'_>> {
@@ -70,6 +72,13 @@ pub(super) fn is_include(key: &str) -> bool {
 }
 
 impl GitSetting {
+    pub(super) fn unread(text: &[u8]) -> Self {
+        Self {
+            key: UNREAD_KEY.to_string(),
+            value: String::from_utf8_lossy(text).into_owned(),
+        }
+    }
+
     pub(super) fn runs_a_program(&self) -> bool {
         let Some(key) = parts_of(&self.key) else {
             return false;
@@ -102,6 +111,7 @@ impl GitSetting {
             ("trailer", Some(_), "command" | "cmd") => true,
             ("remote", Some(_), "uploadpack" | "receivepack" | "vcs") => true,
             ("hook", Some(_), "command") => true,
+            ("goodboy", None, "unread") => true,
             ("lfs", Some(owner), "path") => owner.starts_with("customtransfer."),
             ("lfs", Some(owner), "clean" | "smudge") => owner.starts_with("extension."),
             _ => false,
@@ -145,7 +155,7 @@ impl GitSetting {
             }
             ("lfs", _, "path") => same("false"),
             ("lfs", _, _) => same("cat"),
-            ("alias" | "include" | "includeif", _, _) => Vec::new(),
+            ("alias" | "include" | "includeif" | "goodboy", _, _) => Vec::new(),
             _ => same(""),
         }
     }

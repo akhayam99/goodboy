@@ -38,7 +38,7 @@ const DRIVE_START = /^["']?[a-z]:[\\/]/i;
 
 const PROGRAM_SUFFIX = '.exe';
 
-const firstWordOf = ({ text }: TextParams): string => {
+const programWordOf = ({ text }: TextParams): string => {
   const start = text.trimStart();
   const from = DRIVE_START.test(start) ? start.indexOf(':') + 1 : 0;
   const end = start.slice(from).search(/[\s:]/);
@@ -68,7 +68,7 @@ export const ruleRefusalOf = ({ pattern, decision }: Params): string | null => {
   if (decision !== 'allow' || pattern.tool !== 'Bash' || text === '') {
     return null;
   }
-  const word = firstWordOf({ text });
+  const word = programWordOf({ text });
   const runner = programsOf({ word }).find((program) => RUNS_ANYTHING.has(program));
   if (runner !== undefined) {
     return `"${runner}" can run any command, so it can't be always allowed.`;

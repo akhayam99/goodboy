@@ -84,7 +84,7 @@ pub fn clear(key: &str) -> Result<(), SecretError> {
 }
 
 #[cfg(windows)]
-static WRITES: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[cfg(windows)]
 const KEYRING: chunked::Store = chunked::Store {
@@ -95,18 +95,19 @@ const KEYRING: chunked::Store = chunked::Store {
 
 #[cfg(windows)]
 pub fn read(key: &str) -> Result<Option<String>, SecretError> {
+    let _turn = crate::util::lock_or_recover(&ONE_AT_A_TIME);
     chunked::read(&KEYRING, key)
 }
 
 #[cfg(windows)]
 pub fn set(key: &str, value: &str) -> Result<(), SecretError> {
-    let _turn = crate::util::lock_or_recover(&WRITES);
+    let _turn = crate::util::lock_or_recover(&ONE_AT_A_TIME);
     chunked::set(&KEYRING, key, value, chunked::WINDOWS_BLOB_BYTES)
 }
 
 #[cfg(windows)]
 pub fn clear(key: &str) -> Result<(), SecretError> {
-    let _turn = crate::util::lock_or_recover(&WRITES);
+    let _turn = crate::util::lock_or_recover(&ONE_AT_A_TIME);
     chunked::clear(&KEYRING, key)
 }
 

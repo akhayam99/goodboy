@@ -28,7 +28,7 @@ pub(crate) fn hold_until_exited(leader: &Child) {
     let waited = ProcessHandle::of(leader).and_then(|process| process.wait_for_end());
     if let Err(error) = waited {
         log::warn!(
-            "[proc] the end of process {} can't be waited for: {error}",
+            "[reap] leader_wait_failed pid={} reason={error}",
             leader.id()
         );
     }

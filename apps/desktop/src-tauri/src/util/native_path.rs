@@ -64,9 +64,111 @@ pub(crate) fn is_inside(path: &Path, root: &Path) -> bool {
     path.len() >= root.len() && path[..root.len()] == root[..]
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Place {
+    BelowTheRoot,
+    Disk(char),
+    Elsewhere,
+}
+
+fn place_of(text: &str) -> Place {
+    let text = text.replace('/', r"\");
+    let named = text.strip_prefix(r"\\?\");
+    let body = named.unwrap_or(&text);
+    let mut chars = body.chars();
+    let (letter, colon, separator) = (chars.next(), chars.next(), chars.next());
+    if colon == Some(':') {
+        return match (letter, separator) {
+            (Some(letter), Some('\\')) if letter.is_ascii_alphabetic() => {
+                Place::Disk(letter.to_ascii_uppercase())
+            }
+            _ => Place::Elsewhere,
+        };
+    }
+    if named.is_some() || body.starts_with(r"\\") || body.starts_with(r"\??\") {
+        return Place::Elsewhere;
+    }
+    Place::BelowTheRoot
+}
+
+fn leaves_the_disk(root: &str, path: &str) -> bool {
+    match place_of(path) {
+        Place::BelowTheRoot => false,
+        Place::Elsewhere => true,
+        Place::Disk(_) => place_of(path) != place_of(root),
+    }
+}
+
+pub(crate) fn is_off_disk(root: &Path, path: &Path) -> bool {
+    cfg!(windows) && leaves_the_disk(&root.to_string_lossy(), &path.to_string_lossy())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ROOT: &str = r"C:\Users\Rowan Vale\ledger-core";
+
+    #[test]
+    fn a_path_that_names_a_host_or_a_device_leaves_the_disk() {
+        let elsewhere = [
+            r"\\harborline\share\logo.png",
+            "//harborline/share/logo.png",
+            r"/\harborline\share\logo.png",
+            r"\/harborline/share/logo.png",
+            r"\\?\UNC\harborline\share\logo.png",
+            "//?/UNC/harborline/share/logo.png",
+            r"\??\UNC\harborline\share\logo.png",
+            r"\\.\pipe\goodboy",
+            r"\\?\Volume{4c1b02c1}\logo.png",
+        ];
+        for path in elsewhere {
+            assert!(leaves_the_disk(ROOT, path), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_path_on_another_disk_or_without_its_folder_leaves_the_disk() {
+        for path in [
+            r"D:\logo.png",
+            "d:/logo.png",
+            r"\\?\D:\logo.png",
+            "C:logo.png",
+            "C:",
+        ] {
+            assert!(leaves_the_disk(ROOT, path), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_path_of_the_same_disk_or_below_the_root_stays() {
+        let here = [
+            "docs/logo.png",
+            r"docs\logo.png",
+            "logo.png",
+            r"\Users\Rowan Vale\ledger-core\logo.png",
+            r"C:\Users\Rowan Vale\ledger-core\logo.png",
+            "c:/users/rowan vale/ledger-core/logo.png",
+            r"\\?\C:\Users\Rowan Vale\ledger-core\logo.png",
+            "",
+        ];
+        for path in here {
+            assert!(!leaves_the_disk(ROOT, path), "{path}");
+        }
+        assert!(!leaves_the_disk(
+            &format!(r"\\?\{ROOT}"),
+            r"c:\Users\logo.png"
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_unix_path_never_leaves_the_disk() {
+        assert!(!is_off_disk(
+            Path::new("/work"),
+            Path::new("//work/logo.png")
+        ));
+    }
 
     #[cfg(unix)]
     #[test]
