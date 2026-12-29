@@ -18,7 +18,9 @@ type Params = {
   readonly platform: ProviderPlatform;
 };
 
-const FLUENT_OVERLAY = 'fluentOverlay' as ScrollBarStyle;
+const [FLUENT_OVERLAY] = ['fluentOverlay'].filter(
+  (style): style is ScrollBarStyle => style === 'fluentOverlay',
+);
 
 const PLAIN: WindowLook = {};
 
