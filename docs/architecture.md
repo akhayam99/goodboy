@@ -81,6 +81,11 @@ Data:
 - [backup.md](architecture/backup.md): what a backup bundle carries and how an
   import applies.
 
+People:
+
+- [team-rows.md](architecture/team-rows.md): who waits for a person in Slack,
+  what is new, what the reader must give.
+
 Text from outside:
 
 - [artifact-frames.md](architecture/artifact-frames.md): the wireframe frame

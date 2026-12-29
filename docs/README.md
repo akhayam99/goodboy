@@ -105,6 +105,7 @@ The recipe column links the steps for the change you are about to make: [recipes
 | security       | `apps/desktop/src/features/backup/**`                                 | [features/security.md](features/security.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | calendar       | `apps/desktop/src/features/calendar/**`                               | [features/calendar.md](features/calendar.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | mail           | `apps/desktop/src/features/mail/**`                                   | [features/mail.md](features/mail.md)                               | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| team           | `apps/desktop/src/features/team/**`                                   | [architecture/team-rows.md](architecture/team-rows.md)             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | meetings       | `apps/desktop/src/features/meetings/**`                               | [features/meetings.md](features/meetings.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | meeting-report | `apps/desktop/src/features/meetings/report/**`                        | [features/meeting-report.md](features/meeting-report.md)           | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | transcription  | `apps/desktop/src/features/transcribe/**`                             | [features/transcription.md](features/transcription.md)             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
@@ -326,7 +327,7 @@ only when your task reaches the case it covers.
   [Auto tree registry](architecture/auto-tree-registry.md),
   [data layout](architecture/data-layout.md),
   [project move](architecture/project-move.md),
-  [backup](architecture/backup.md),
+  [backup](architecture/backup.md), [Team rows](architecture/team-rows.md),
   [artifact frames](architecture/artifact-frames.md) and
   [untrusted text](architecture/untrusted-text.md).
 - [privacy/meetings-copy.md](privacy/meetings-copy.md): when you write or

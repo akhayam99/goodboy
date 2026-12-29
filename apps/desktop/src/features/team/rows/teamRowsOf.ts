@@ -1,0 +1,178 @@
+import type { TeamAgentWrite, TeamChannelRead, TeamMark, WorkspaceId } from '@goodboy/types';
+import { isTeamRowNew } from './isTeamRowNew';
+import { newestTsOf } from './newestTsOf';
+import { teamAgentRepliesOf } from './teamAgentRepliesOf';
+import { teamMarksByThread } from './teamMarksByThread';
+import { teamOwnTsOf } from './teamOwnTsOf';
+import { teamPlaceOf } from './teamPlaceOf';
+import { teamReadUpToOf } from './teamReadUpToOf';
+import { teamReasonOf } from './teamReasonOf';
+import type {
+  TeamAgentReplies,
+  TeamRow,
+  TeamThreadMarks,
+  TeamThreadMessage,
+  TeamThreadView,
+} from './teamRowTypes';
+import type { TeamChannel, TeamSnapshot } from './teamSnapshot';
+import { teamStartTsOf } from './teamStartTsOf';
+import { teamThreadsOf } from './teamThreadsOf';
+import { teamTouchOf } from './teamTouchOf';
+
+type Params = {
+  readonly workspaceId: WorkspaceId;
+  readonly snapshot: TeamSnapshot;
+  readonly marks: ReadonlyArray<TeamMark>;
+  readonly channelReads: ReadonlyArray<TeamChannelRead>;
+  readonly agentWrites: ReadonlyArray<TeamAgentWrite>;
+  readonly now: number;
+};
+
+type RowParams = Pick<Params, 'workspaceId' | 'now'> & {
+  readonly userId: string;
+  readonly channel: TeamChannel;
+  readonly thread: TeamThreadView;
+  readonly marks: TeamThreadMarks;
+  readonly startTs: string;
+  readonly agentReplies: TeamAgentReplies;
+};
+
+type KindParams = {
+  readonly channel: TeamChannel;
+  readonly repliesCount: number;
+};
+
+type OrderParams = {
+  readonly rows: ReadonlyArray<TeamRow>;
+};
+
+const GROUP_CALL_PATTERN = /<!(?:here|channel|everyone|subteam\^)/;
+const PLACE_ORDER = { forYou: 0, later: 1, channel: 2 } as const satisfies Record<
+  TeamRow['place'],
+  number
+>;
+
+const kindOf = ({ channel, repliesCount }: KindParams): TeamRow['kind'] => {
+  if (channel.kind === 'direct' || channel.kind === 'group') {
+    return 'direct';
+  }
+  return repliesCount > 0 ? 'thread' : 'message';
+};
+
+const rowOf = ({
+  workspaceId,
+  now,
+  userId,
+  channel,
+  thread,
+  marks,
+  startTs,
+  agentReplies,
+}: RowParams): ReadonlyArray<TeamRow> => {
+  const [opening] = thread.messages;
+  if (opening === undefined) {
+    return [];
+  }
+  const readUpToTs = teamReadUpToOf({
+    thread,
+    marks,
+    channelReadTs: channel.lastReadTs,
+    startTs,
+    agentReplies,
+  });
+  const reason = teamReasonOf({ thread, userId });
+  const placed = teamPlaceOf({
+    thread,
+    marks,
+    reason,
+    touchTs: teamTouchOf({ thread }),
+    readUpToTs,
+    now,
+  });
+  const caller: TeamThreadMessage | undefined = thread.messages.find(
+    (message) => message.ts === placed.reasonTs,
+  );
+  const speaker = caller ?? opening;
+  const repliesCount = Math.max(
+    thread.head?.replyCount ?? 0,
+    thread.messages.filter((message) => message.ts !== thread.threadTs).length,
+  );
+  return [
+    {
+      ...placed,
+      workspaceId,
+      channelId: channel.channelId,
+      threadTs: thread.threadTs,
+      kind: kindOf({ channel, repliesCount }),
+      reasonText: caller?.text ?? null,
+      until: placed.place === 'later' ? (marks.later?.until ?? null) : null,
+      person: {
+        userId: speaker.userId,
+        robotName: speaker.robotName,
+        isRobot: speaker.author === 'robot',
+      },
+      title: opening.text,
+      titleFiles: opening.fileNames,
+      repliesCount,
+      lastTs:
+        newestTsOf({
+          times: [thread.messages.at(-1)?.ts, thread.head?.latestReplyTs],
+        }) ?? thread.threadTs,
+      readUpToTs,
+      ownTs: teamOwnTsOf({ thread }),
+      isNew: isTeamRowNew({ thread, readUpToTs, now }),
+      hasPeople: thread.messages.some((message) => message.author !== 'robot'),
+      hasGroupCall: GROUP_CALL_PATTERN.test(opening.text),
+    },
+  ];
+};
+
+const inOrder = ({ rows }: OrderParams): ReadonlyArray<TeamRow> =>
+  [...rows].sort((left, right) => {
+    const places = PLACE_ORDER[left.place] - PLACE_ORDER[right.place];
+    if (places !== 0) {
+      return places;
+    }
+    if (left.place === 'later' && left.until !== right.until) {
+      return (left.until ?? 0) - (right.until ?? 0);
+    }
+    if (left.place === 'channel' && left.isNew !== right.isNew) {
+      return left.isNew ? -1 : 1;
+    }
+    const leftTs = left.reasonTs ?? left.lastTs;
+    const rightTs = right.reasonTs ?? right.lastTs;
+    if (leftTs !== rightTs) {
+      return leftTs > rightTs ? -1 : 1;
+    }
+    return left.channelId < right.channelId ? -1 : 1;
+  });
+
+export const teamRowsOf = ({
+  workspaceId,
+  snapshot: { userId, channels },
+  marks,
+  channelReads,
+  agentWrites,
+  now,
+}: Params): ReadonlyArray<TeamRow> => {
+  const marksOf = teamMarksByThread({ marks });
+  const startByChannel = new Map(channelReads.map((read) => [read.channelId, read.startTs]));
+  const rows = channels.flatMap((channel) => {
+    const { channelId } = channel;
+    const agentReplies = teamAgentRepliesOf({ channel, userId, writes: agentWrites });
+    const startTs = startByChannel.get(channelId) ?? teamStartTsOf({ channel });
+    return teamThreadsOf({ channel, userId, writes: agentWrites, agentReplies }).flatMap((thread) =>
+      rowOf({
+        workspaceId,
+        now,
+        userId,
+        channel,
+        thread,
+        marks: marksOf({ channelId, threadTs: thread.threadTs }),
+        startTs,
+        agentReplies,
+      }),
+    );
+  });
+  return inOrder({ rows });
+};
