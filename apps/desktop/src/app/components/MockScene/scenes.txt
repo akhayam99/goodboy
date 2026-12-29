@@ -1064,6 +1064,15 @@ tasks-cursor
 tasks-rail
 tasks-source-failure
 tasks-source-failure-dark
+tasks-tidy
+tasks-tidy-all-old
+tasks-tidy-failed
+tasks-tidy-long
+tasks-tidy-many
+tasks-tidy-no-priority
+tasks-tidy-none
+tasks-tidy-nothing-old
+tasks-tidy-old-open
 team-all-read
 team-away
 team-channel-failed

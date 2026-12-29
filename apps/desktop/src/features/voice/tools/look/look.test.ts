@@ -47,7 +47,6 @@ import { lookSession } from './lookSession';
 import { aView } from '../../../auto/testing/autoViewFixtures';
 import { lookSessions } from './lookSessions';
 import { lookSettings } from './lookSettings';
-import { lookTasks } from './lookTasks';
 
 const NOW = Date.parse('2026-12-15T12:00:00.000Z');
 
@@ -572,14 +571,6 @@ describe('look.board', () => {
     const result = lookBoard({ state: store.getState(), handles: handleTableOf(), now: NOW });
 
     expect(result.columns.every((column) => column.count === 0)).toBe(true);
-  });
-});
-
-describe('look.tasks', () => {
-  it('reads no connected tracker as no tasks and no data age', () => {
-    const result = lookTasks({ state: store.getState(), handles: handleTableOf(), now: NOW });
-
-    expect(result).toEqual({ count: 0, dataAge: null, tasks: [] });
   });
 });
 

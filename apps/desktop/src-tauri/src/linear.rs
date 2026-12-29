@@ -5,6 +5,7 @@ use thiserror::Error;
 use crate::integration_credentials::{self, IntegrationCredentialError};
 use crate::integrations::failure::{self, HostFailure, HostFailureKind};
 use crate::integrations::http::{self, TransportFailure};
+use crate::integrations::task_search::{TaskSearch, TaskState};
 use crate::secrets;
 
 pub(crate) mod key_proof;
@@ -583,6 +584,67 @@ pub async fn linear_fetch_assigned_issues(
     Ok(resp.issues.nodes)
 }
 
+fn search_filter(search: &TaskSearch) -> serde_json::Value {
+    let mut clauses: Vec<serde_json::Value> = Vec::new();
+    let phrases: Vec<serde_json::Value> = search
+        .plain_phrases()
+        .iter()
+        .map(|words| {
+            let all: Vec<serde_json::Value> = words
+                .iter()
+                .map(|word| {
+                    serde_json::json!({ "or": [
+                        { "title": { "containsIgnoreCaseAndAccent": word } },
+                        { "description": { "containsIgnoreCaseAndAccent": word } }
+                    ] })
+                })
+                .collect();
+            serde_json::json!({ "and": all })
+        })
+        .collect();
+    if !phrases.is_empty() {
+        clauses.push(serde_json::json!({ "or": phrases }));
+    }
+    match search.state {
+        TaskState::Open => clauses
+            .push(serde_json::json!({ "state": { "type": { "nin": ["completed", "canceled"] } } })),
+        TaskState::Done => clauses
+            .push(serde_json::json!({ "state": { "type": { "in": ["completed", "canceled"] } } })),
+        TaskState::All => {}
+    }
+    if search.is_mine {
+        clauses.push(serde_json::json!({ "assignee": { "isMe": { "eq": true } } }));
+    }
+    match clauses.is_empty() {
+        true => serde_json::json!({}),
+        false => serde_json::json!({ "and": clauses }),
+    }
+}
+
+#[tauri::command]
+pub async fn linear_search_issues(
+    workspace_id: String,
+    project_id: Option<String>,
+    phrases: Vec<Vec<String>>,
+    state: TaskState,
+    is_mine: bool,
+    cache: State<'_, LinearTokenCache>,
+) -> Result<Vec<LinearIssue>, LinearError> {
+    let search = TaskSearch {
+        phrases,
+        state,
+        is_mine,
+    };
+    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
+    let resp: IssuesResponse = graphql(
+        &token,
+        ISSUES_QUERY,
+        Some(serde_json::json!({ "filter": search_filter(&search) })),
+    )
+    .await?;
+    Ok(resp.issues.nodes)
+}
+
 #[tauri::command]
 pub async fn linear_fetch_issue(
     workspace_id: String,
@@ -974,6 +1036,55 @@ mod wire_shape;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn search_of(phrases: &[&[&str]], state: TaskState, is_mine: bool) -> TaskSearch {
+        TaskSearch {
+            phrases: phrases
+                .iter()
+                .map(|words| words.iter().map(|word| word.to_string()).collect())
+                .collect(),
+            state,
+            is_mine,
+        }
+    }
+
+    #[test]
+    fn search_filter_wants_every_word_of_one_phrase_in_the_title_or_the_text() {
+        let filter = search_filter(&search_of(
+            &[&["scheda", "pagament"], &["payout", "card"]],
+            TaskState::Open,
+            false,
+        ));
+
+        let phrases = &filter["and"][0]["or"];
+        assert_eq!(phrases.as_array().unwrap().len(), 2);
+        assert_eq!(phrases[1]["and"].as_array().unwrap().len(), 2);
+        assert_eq!(
+            phrases[1]["and"][0]["or"][0]["title"]["containsIgnoreCaseAndAccent"],
+            "payout"
+        );
+        assert_eq!(
+            phrases[1]["and"][1]["or"][1]["description"]["containsIgnoreCaseAndAccent"],
+            "card"
+        );
+        assert_eq!(
+            filter["and"][1]["state"]["type"]["nin"],
+            serde_json::json!(["completed", "canceled"])
+        );
+        assert_eq!(filter["and"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn search_filter_without_words_keeps_only_the_scope() {
+        assert_eq!(
+            search_filter(&search_of(&[], TaskState::All, true)),
+            serde_json::json!({ "and": [{ "assignee": { "isMe": { "eq": true } } }] })
+        );
+        assert_eq!(
+            search_filter(&search_of(&[], TaskState::Done, false)),
+            serde_json::json!({ "and": [{ "state": { "type": { "in": ["completed", "canceled"] } } }] })
+        );
+    }
 
     #[test]
     fn comment_create_variables_nest_the_issue_and_the_body_under_input() {

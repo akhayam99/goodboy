@@ -29,6 +29,7 @@ import { mountWorld } from './worlds/mountWorld';
 import { nextMoveWorld } from './worlds/nextMoveWorld';
 import { reviewWorld } from './worlds/reviewWorld';
 import { sessionWorld } from './worlds/sessionWorld';
+import { taskSeenWorld } from './worlds/taskSeenWorld';
 import { terminalSeenWorld } from './worlds/terminalSeenWorld';
 import { workWorld } from './worlds/workWorld';
 
@@ -85,7 +86,7 @@ const PART_TITLES = [
 export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
   const commandIds = evalCase.plan.map((step) => step.cmd);
   const [commandId] = commandIds;
-  const seenWorld = terminalSeenWorld({ fx, evalCase });
+  const seenWorld = terminalSeenWorld({ fx, evalCase }) ?? taskSeenWorld({ fx, evalCase });
   if (seenWorld !== null) {
     return seenWorld;
   }

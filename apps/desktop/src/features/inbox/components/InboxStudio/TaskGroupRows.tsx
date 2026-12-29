@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ListGridGroup } from '@goodboy/ui';
+import { ListGridGroup, type ListGridGroupProps } from '@goodboy/ui';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
 import { useVirtualRows } from '../../../../shared/hooks/useVirtualRows';
 import { TASK_GROUP_CAP, TASK_VIRTUAL_MIN, shownTaskRecords } from '../../shownTaskRecords';
@@ -24,6 +24,7 @@ type Props = {
   readonly canCollapse: boolean;
   readonly lines?: ReadonlyArray<TaskLine>;
   readonly action?: ReactNode;
+  readonly fold?: ListGridGroupProps['fold'];
   readonly selectedKey: string | null;
   readonly cursorKey: string | null;
   readonly newKeys?: ReadonlySet<string>;
@@ -45,6 +46,7 @@ export const TaskGroupRows = ({
   canCollapse,
   lines = [],
   action,
+  fold,
   selectedKey,
   cursorKey,
   newKeys = NO_NEW_KEYS,
@@ -98,6 +100,7 @@ export const TaskGroupRows = ({
       headingLevel={2}
       isSticky={isVirtual}
       action={action}
+      {...(fold === undefined ? {} : { fold })}
       count={total}
       {...(cursorRow === undefined
         ? {}

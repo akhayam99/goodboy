@@ -11,6 +11,7 @@ const READ_NOUNS: Readonly<{ [tool: string]: string }> = {
   'look.pullRequest': 'the pull request',
   'look.board': 'the board',
   'look.tasks': 'the tasks',
+  'look.task': 'the task',
   'look.calendar': 'the calendar',
   'look.settings': 'the settings',
   'look.watches': 'the watches',

@@ -13,17 +13,37 @@ the shared task grid (`taskColumns`). Slack threads live in
 
 ## The list
 
-- It opens on For you (`isForMeRecord`: tracker issues with an assignee, pull
-  requests, starred records, records linked to a session) and switches to All in
-  the header. The title is the open count. The choice and the grouping are kept
-  per workspace (`taskListViewStorage`).
+- It opens on All, grouped by People, and switches to For you in the header
+  (`isForMeRecord`: tracker issues with an assignee, everything from GitHub and
+  GitLab, starred records, records linked to a session). Bitbucket sends every
+  open request of the repo: yours are the ones whose author or reviewer is the
+  account of the connection (`accountId` in the record). Without that account,
+  and for Sentry, which sends no assignee, they count as the others'. The title is the open count. The choice and the grouping are kept per
+  workspace (`taskListViewStorage`). People is stored as `source` with a flag
+  beside it, because an older build throws away a view whose grouping it does not
+  know.
+- People is two groups, For you and Others in your projects. Each is
+  sorted by `taskStepOf` (in progress, in review, to do, done), then newest
+  first. A draft pull request counts as in progress.
+- `taskListGroupsOf` moves what did not change in 60 days (`isOldTask`) into one
+  closed group at the end, only under People and only without a search.
+  A record of yours that is in progress, in review or linked to a session never
+  goes there, and a record without a date is not old.
+- The rows hold their order while the pointer is on the list
+  (`heldTaskGroupsOf`): a refresh adds new rows at the end of their group, a row
+  that is gone leaves at once, and the list sorts again when the pointer leaves,
+  the view changes or the window is no longer in front. Nothing is held until
+  every tool answered once (`useIsFirstLoad`), so the first tool to answer does
+  not decide the order.
+- `taskColumnsOf` leaves out the key, priority or age column when no shown row
+  fills it.
 - A record is new when it was first seen after the look the visit began with
   (`arrivedKeysOf`); the first visit marks nothing. The stamps live in
   `taskArrivalsStorage` (the `taskArrivals` slice), and the sidebar door reads
   `taskNewKeys` (and Home `taskNewRows`), filled by every `useInboxRecords`
   caller, so nothing is fetched for it.
-- `taskGroupsOf` groups by source, by source and status word, by project or not
-  at all, largest group first and newest first inside. A status group heads
+- `taskGroupsOf` also groups by source, by source and status word, by project or
+  not at all, largest group first and newest first inside. A status group heads
   with the tool's mark and the status word, and its list is named by both
   (`TaskGroup.name`). A group shows five rows
   and a Show all row (`TaskGroupFoot`); an expanded group of 60 rows or more

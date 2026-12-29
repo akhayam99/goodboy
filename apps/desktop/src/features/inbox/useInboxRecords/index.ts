@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Project, WorkspaceId } from '@goodboy/types';
+import type { BitbucketIntegrationBinding, Project, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
 import { useGithubIssues } from '../../integrations/github/components/PullRequest/useGithubIssues';
 import { useGithubPrs } from '../../integrations/github/components/PullRequest/useGithubPrs';
@@ -65,6 +65,10 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
   });
   const bitbucketRepo = useWorkspaceBitbucketRepo({ workspaceId, isEnabled: has('bitbucket') });
   const bitbucket = useBitbucketPrs({ repo: bitbucketRepo });
+  const bitbucketAccountId =
+    integrations.find(
+      (binding): binding is BitbucketIntegrationBinding => binding.provider === 'bitbucket',
+    )?.config.accountId ?? null;
   const adapted = useMemo(
     () =>
       orderInboxRecords({
@@ -79,7 +83,11 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
           ...adaptLinearIssues({ groups: linear.groups }),
           ...adaptJiraIssues({ groups: jira.groups }),
           ...adaptSentryIssues({ rows: sentry.rows }),
-          ...adaptBitbucketPrs({ groups: bitbucket.groups, repo: bitbucketRepo }),
+          ...adaptBitbucketPrs({
+            groups: bitbucket.groups,
+            repo: bitbucketRepo,
+            accountId: bitbucketAccountId,
+          }),
         ],
       }),
     [
@@ -93,6 +101,7 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
       sentry.rows,
       bitbucket.groups,
       bitbucketRepo,
+      bitbucketAccountId,
     ],
   );
   const records = useMemo(

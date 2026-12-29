@@ -2640,11 +2640,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/inbox/orderInboxRecords.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/inbox/taskGroups.ts": {
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 2

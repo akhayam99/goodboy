@@ -366,6 +366,7 @@ describe('InboxDetail', () => {
       payload: {
         provider: 'bitbucket',
         kind: 'pr',
+        accountId: null,
         pullRequest: {
           id: 1,
           title: 'bitbucket item',

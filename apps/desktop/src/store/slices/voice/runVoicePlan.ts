@@ -211,7 +211,10 @@ const gateStep = ({
     run.said !== undefined &&
     command.isSaid?.({ args, state, said: run.said }) === true;
   const isFree =
-    risk === 'read' || (command.canRunAfterOutsideText === true && run.isMailRead?.() !== true);
+    risk === 'read' ||
+    (command.canRunAfterOutsideText === true &&
+      run.isMailRead?.() !== true &&
+      run.isTaskRead?.() !== true);
   const isForcedNow = run.isTainted?.() === true && (!isFree || isLeaving);
   const isForcedByMemory =
     run.isMemoryTainted?.() === true && ((!isFree && command.undo === 'none') || isLeaving);
