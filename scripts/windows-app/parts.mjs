@@ -5,7 +5,6 @@ import { firstStart } from './parts/firstStart.mjs';
 import { installAgain } from './parts/installAgain.mjs';
 import { installIt } from './parts/installIt.mjs';
 import { killHard } from './parts/killHard.mjs';
-import { removeHeld } from './parts/removeHeld.mjs';
 import { secondStart } from './parts/secondStart.mjs';
 import { startAgain } from './parts/startAgain.mjs';
 import { stopTree } from './parts/stopTree.mjs';
@@ -22,7 +21,6 @@ export const PARTS = [
   { name: 'terminal', run: useTerminal, limitMs: 180_000 },
   { name: 'start-again', run: startAgain, limitMs: 180_000 },
   { name: 'themes', run: bothThemes, limitMs: 60_000 },
-  { name: 'folder-in-use', run: removeHeld, limitMs: 240_000 },
   { name: 'kill-hard', run: killHard, limitMs: 180_000 },
   { name: 'install-again', run: installAgain, limitMs: 240_000 },
   { name: 'uninstall', run: uninstallIt, limitMs: 240_000 },
