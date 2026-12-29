@@ -332,6 +332,31 @@ describe('Add a provider, tiles', () => {
     });
   });
 
+  it('starts with every model off, turns five on at once and saves them on', async () => {
+    renderSection();
+    const ids = ['harbor-large', 'harbor-coder', 'relay-9b', 'relay-14b', 'notify-small'];
+    stubStoryInvoke({
+      custom_provider_probe: {
+        kind: 'ok',
+        host: 'api.groq.com',
+        models: ids.map((id) => ({ id })),
+      },
+      secret_set: null,
+    });
+    await add({ kind: 'Models with a key', name: 'Groq' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+
+    await screen.findByRole('button', { name: 'Add 0 models' });
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on all' }));
+    expect(screen.getByRole('button', { name: 'Turn on all' })).toHaveProperty('disabled', true);
+    await userEvent.click(screen.getByRole('button', { name: 'Add 5 models' }));
+
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    const saved = useAppStore.getState().customProviders[0]?.models ?? [];
+    expect(saved.filter((model) => model.isEnabled).map((model) => model.id)).toEqual(ids);
+  });
+
   it('turns a tile into the setup with Check connection, and sets Junie up as an ACP agent', async () => {
     renderSection();
     await add({ kind: 'Coding agents', name: 'Junie' });
@@ -363,6 +388,9 @@ describe('Add a provider, tiles', () => {
     expect(customProbed).toEqual([
       { baseUrl: 'https://api.groq.com/openai/v1', apiKey: 'acme-test-key' },
     ]);
+    expect(screen.getByRole('button', { name: 'Add 0 models' })).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'Turn on all' })).toBeNull();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use harbor-large' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(screen.queryByRole('button', { name: 'Add Groq' })).toBeNull();
@@ -421,8 +449,55 @@ describe('Add a provider, tiles', () => {
     expect(customProbed).toEqual([
       { baseUrl: 'https://llm.harborline.dev/v1', apiKey: 'acme-test-key' },
     ]);
-    screen.getByRole('button', { name: 'Add 1 models' });
+    screen.getByRole('button', { name: 'Add 0 models' });
     expect(screen.queryByRole('searchbox', { name: 'Search models' })).toBeNull();
+  });
+
+  it('holds every field and model while it saves, and lets go when the save fails', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: {
+        kind: 'ok',
+        host: 'api.groq.com',
+        models: [{ id: 'harbor-large' }, { id: 'relay-9b' }],
+      },
+      secret_set: null,
+    });
+    await add({ kind: 'Models with a key', name: 'Groq' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-large' }));
+    let refuse: (reason: Error) => void = () => undefined;
+    const addCustomProvider = vi.fn(
+      () =>
+        new Promise<never>((_, reject) => {
+          refuse = reject;
+        }),
+    );
+    const original = useAppStore.getState().addCustomProvider;
+    useAppStore.setState({ addCustomProvider });
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(addCustomProvider).toHaveBeenCalledOnce());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on all' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use relay-9b' }));
+    await userEvent.type(screen.getByLabelText('Name of harbor-large'), ' two');
+    await userEvent.type(screen.getByLabelText('Input price of harbor-large'), '2');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), ' two');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Base URL' }), '/two');
+    await userEvent.type(screen.getByLabelText('API key'), '-two');
+    refuse(new Error('disk full'));
+    useAppStore.setState({ addCustomProvider: original });
+
+    await screen.findByText('disk full');
+    screen.getByRole('button', { name: 'Add 1 models' });
+    expect(screen.getByRole('checkbox', { name: 'Use relay-9b' })).toHaveProperty('checked', false);
+    expect(screen.getByLabelText('Name of harbor-large')).toHaveProperty('value', 'harbor-large');
+    expect(screen.getByLabelText('Input price of harbor-large')).toHaveProperty('value', '');
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Groq');
+    expect(screen.getByLabelText('API key')).toHaveProperty('value', 'acme-test-key');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use relay-9b' }));
+    screen.getByRole('button', { name: 'Add 2 models' });
   });
 
   it('asks for no key on a local model and keeps the old state when the check fails', async () => {

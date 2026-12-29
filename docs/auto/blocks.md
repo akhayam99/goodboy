@@ -46,10 +46,10 @@ markers; the delegation lines show what it did.
 | `follow`, `hold`, `deviate` | see [workflows-and-plans.md](workflows-and-plans.md#the-blocks) | Only on a run that follows a workflow                                                                    |
 | `mount`                     | `project`, `branch`, `reason`                                   | Attaches a project ([projects.md](projects.md))                                                          |
 
-`close`, `follow`, `deviate` and `plan` may also come before the last block
-(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`, `parseAutoPlanBlocks`), and
-`applyAutoBlock` runs them first, so a plan can come before the delegate block
-that starts its first steps. `hold` is the last block of its turn.
+`close`, `follow`, `deviate`, `plan` and `mount` may also come before the last block
+(`parseAutoCloseBlocks`, `parseAutoNoteBlocks`, `parseAutoPlanBlocks`,
+`parseAutoMountBlocks`), and `applyAutoBlock` runs them first, so a plan or a new
+branch can come before the delegate block that uses it. `hold` is the last block of its turn.
 
 ### Child spec fields
 
@@ -106,7 +106,8 @@ that starts its first steps. `hold` is the last block of its turn.
   works in the browser at a time: a second one is refused `browser_busy` with the name of
   the first (`childBrowserOf`). A continue keeps the address and starts at once while its
   tab is still lent.
-- `title` is in [children.md](children.md#names); `replaces` and `decisions` in
+- `branch` gives a writer a folder of its own
+  ([projects.md](projects.md#a-branch-of-its-own)). `title` is in [children.md](children.md#names); `replaces` and `decisions` in
   [returns.md](returns.md); `facts` in
   [roles.md](roles.md#branch-facts-for-a-scout); `forQuestion` in
   [returns.md](returns.md#substeps); `publish` in
@@ -142,8 +143,9 @@ next turn when the current one ends, never mid-turn (`messageChild`). A child th
 already settled is continued with the text, as a `retryOf` delegate does
 (`resumeSettled`, request id from the run and the delegation, so a replay adds
 nothing), and the same admission can refuse it. Only a started delegation answers
-`resumed`: a refusal or a landed revise version comes back as its own receipt. A child that waits for an answer
-is refused `not_running`. The queue id is the delegation and Auto's
+`resumed`: a refusal or a landed revise version comes back as its own receipt. A child that has not started
+gets the text in its brief (`request.messages`, `messageQueuedChild`), on every provider. A child that waits
+for an answer is refused `not_running`. The queue id is the delegation and Auto's
 turn, so a recovered turn that applies the block again replays it without
 queueing or counting twice.
 
@@ -483,7 +485,10 @@ is attached yet and that a writer is still delegated. A usable mount that is
 both ahead of and behind origin adds a `DIVERGED BRANCHES:` line
 (`divergedLineOf`): no agent can push it over origin, so
 a Lead the user asked to push says in one line that the user has **Push over
-origin** under Next, and plans no push.
+origin** under Next, and plans no push. A usable mount that is ten commits or more behind
+its base adds a `BEHIND THE BASE:` line (`behindBaseLineOf`): the Lead opens a new branch,
+which starts from the newest base, or has the branch brought up to date before it hands out
+work there.
 
 ### A turn is news and the ledger
 
@@ -569,7 +574,8 @@ already holds carries an empty `resumedText`.
 - The RUN LEDGER is the last part of every delivery (`runLedgerOf`, the
   `runLedger` part, built from the tables by `runLedgerBlockOf`): GOAL (the first
   message of the user, left out while it is in this delivery), PLAN (each step
-  done, running, blocked, dropped or not started), DONE (one line per settled
+  done, running, blocked, not finished, dropped or not started, by the rule of
+  the page: `runLedgerStepStateOf`), DONE (one line per settled
   agent with id, job, title, its outcome line and artifact ids), DECIDED (the
   active decisions of the conversation), OPEN (a paused agent's question) and
   REFUSED (the last `AUTO_RUN_LEDGER_REFUSED_MAX` refusals that are not

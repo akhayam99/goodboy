@@ -47,33 +47,27 @@ export const OverviewTrail = ({ session, isWorkTold, isAskTold }: Props) => {
   if (drawnSessionId !== sessionId || (!spine.isLoaded && spine.all.length === 0)) {
     return <SkeletonRows label="Loading the activity" count={SKELETON_ROWS} />;
   }
-  const openOf = ({ row }: OpenParams) => {
+  const openOf = ({ row }: OpenParams): (() => void) | undefined => {
     if (row.kind === 'request') {
-      return {
-        label: 'Open run',
-        open: () =>
-          openAgentStory({
-            sessionId,
-            leadAgentId: brandId<AgentId>({ value: row.leadAgentId }),
-            storyAgentId: null,
-            requestIndex: row.work.index,
-          }),
-      };
+      return () =>
+        openAgentStory({
+          sessionId,
+          leadAgentId: brandId<AgentId>({ value: row.leadAgentId }),
+          storyAgentId: null,
+          requestIndex: row.work.index,
+        });
     }
     const target = row.entry === null ? null : targetOf({ entry: row.entry });
     if (target !== null) {
-      return target;
+      return target.open;
     }
     const { agentId } = row;
     return agentId === null
-      ? null
-      : {
-          label: 'Open agent',
-          open: () =>
-            navigate({
-              to: agentPlace({ sessionId, agentId: brandId<AgentId>({ value: agentId }) }),
-            }),
-        };
+      ? undefined
+      : () =>
+          navigate({
+            to: agentPlace({ sessionId, agentId: brandId<AgentId>({ value: agentId }) }),
+          });
   };
   return (
     <div data-overview-recent="" className="@container/trail flex min-w-0 flex-col">
@@ -89,7 +83,6 @@ export const OverviewTrail = ({ session, isWorkTold, isAskTold }: Props) => {
             </span>
           );
         }
-        const target = openOf({ row });
         const before = rows[index - 1];
         const after = rows[index + 1];
         return (
@@ -99,8 +92,7 @@ export const OverviewTrail = ({ session, isWorkTold, isAskTold }: Props) => {
             row={row}
             isFirst={before === undefined || before.kind === 'day'}
             isLast={after === undefined || after.kind === 'day'}
-            label={target?.label}
-            onOpen={target?.open}
+            onOpen={openOf({ row })}
           />
         );
       })}

@@ -1,5 +1,5 @@
 import type { HandleTable } from '@goodboy/core/voice';
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
 import type { AppStore } from '../../../store/store';
 import { pullRequestAtOf } from '../../commands/answers/pullRequestAtOf';
@@ -8,6 +8,7 @@ import type { ResolvedValue } from '../../commands/resolvedArgs';
 import { agentHandleOf } from './agentHandleOf';
 import { handleValueOf } from './handleValueOf';
 import { diffKeyOf } from './look/untrusted/diffKeyOf';
+import { MAIL_ARG_KIND } from './look/untrusted/mailArgKind';
 import { untrustedCache } from './look/untrusted/untrustedCache';
 import { warmDiff } from './look/untrusted/warmDiff';
 
@@ -15,6 +16,7 @@ type Params = {
   readonly tool: string;
   readonly args: RawArgs;
   readonly state: AppStore;
+  readonly workspaceId: WorkspaceId | null;
   readonly handles: HandleTable<ResolvedValue>;
   readonly now: number;
 };
@@ -72,12 +74,27 @@ const diffReadFor = ({ args, state, handles, now }: NamedParams): Promise<unknow
       });
 };
 
+const mailReadFor = ({
+  args,
+  state,
+  workspaceId,
+  handles,
+}: NamedParams): Promise<unknown> | null => {
+  const rowHash = handleValueOf({ args, name: 'mail', handles, kind: MAIL_ARG_KIND });
+  return workspaceId === null || typeof rowHash !== 'string'
+    ? null
+    : state.loadMailLook({ workspaceId, rowHash });
+};
+
 export const warmNamedLook = ({ tool, ...params }: Params): Promise<unknown> | null => {
   if (tool === 'look.pullRequest') {
     return pullRequestReadFor(params);
   }
   if (tool === 'look.transcript') {
     return transcriptReadFor(params);
+  }
+  if (tool === 'look.mail') {
+    return mailReadFor(params);
   }
   return tool === 'look.diff' ? diffReadFor(params) : null;
 };

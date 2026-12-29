@@ -7,13 +7,16 @@ import type { FactState } from './types';
 
 type Props = {
   readonly task: string;
+  readonly isShort?: boolean;
   readonly state?: FactState;
   readonly stateGlyph: ReactNode;
 };
 
-export const FactCardTask = ({ task, state, stateGlyph }: Props) => (
+export const FactCardTask = ({ task, isShort = false, state, stateGlyph }: Props) => (
   <div className="flex flex-col gap-2">
-    <p className="line-clamp-4 text-ui text-foreground">{task}</p>
+    <p className={cn('text-ui text-foreground', isShort ? 'line-clamp-2' : 'line-clamp-4')}>
+      {task}
+    </p>
     {state === undefined ? null : (
       <FactCardState
         glyph={stateGlyph}

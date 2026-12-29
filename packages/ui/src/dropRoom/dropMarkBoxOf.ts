@@ -27,7 +27,7 @@ export const dropMarkBoxOf = ({ mark, isArmed }: Params): PaneRect => {
   if (mark.kind === 'replace') {
     return insetOf({ rect, amount: REPLACE_INSET_PX });
   }
-  if (mark.kind === 'insert') {
+  if (mark.kind === 'insert' && rect.width <= rect.height) {
     return {
       x: rect.x,
       y: rect.y + (rect.height - INSERT_HEIGHT_PX) / 2,

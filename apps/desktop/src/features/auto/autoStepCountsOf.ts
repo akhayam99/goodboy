@@ -15,7 +15,7 @@ export type AutoStepCounts = Readonly<{
 export const autoStepCountsOf = ({ view }: Params): AutoStepCounts => {
   const plan = traceSegmentsOf({ view }).find((segment) => segment.model.isPlan);
   if (plan !== undefined) {
-    const { done, total } = traceCountsOf({ trace: plan.model });
+    const { done, total } = traceCountsOf({ trace: plan.model, askingIds: [] });
     return { done, total };
   }
   return {

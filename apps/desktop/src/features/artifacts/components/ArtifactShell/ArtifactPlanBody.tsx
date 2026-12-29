@@ -53,12 +53,7 @@ export const ArtifactPlanBody = ({
           )}
         />
         {body.rest.trim().length === 0 ? null : (
-          <PlanProse
-            text={body.rest}
-            section="rest"
-            hasLead={!hasLead && !hasRows}
-            measure={measure}
-          />
+          <PlanProse text={body.rest} section="rest" measure={measure} />
         )}
       </div>
     </PlanCommentsProvider>

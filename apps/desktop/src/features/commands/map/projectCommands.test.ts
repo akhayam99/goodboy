@@ -10,12 +10,13 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { brandId, type MountId, type SessionProjectMount } from '@goodboy/types';
+import { brandId, type IsoDateTime, type MountId, type SessionProjectMount } from '@goodboy/types';
 import { aProject, aSession, nextProjectId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   voiceTestKit,
   type StoryStore,
 } from '../../../store/storyHarness';
@@ -25,6 +26,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 const session = aSession({ goal: 'Retry webhooks' });
 const PROJECT_ID = nextProjectId();
 const OTHER_ID = nextProjectId();
+const AT = brandId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' });
 
 const MOUNT: SessionProjectMount = {
   mountId: brandId<MountId>({ value: 'mount-payments-api' }),
@@ -87,8 +89,45 @@ describe('the project commands', () => {
     expect(navigate).toHaveBeenCalledTimes(1);
   });
 
-  it('has no command that makes a branch, because a session owns its branch', () => {
-    expect(commandMap.some((command) => command.id === 'project.newBranch')).toBe(false);
+  it('opens a second branch of a project beside the first', async () => {
+    const forkMount = vi.fn(async () => ({
+      ...MOUNT,
+      id: brandId<MountId>({ value: 'mount-retry-cap' }),
+      branch: 'ak/retry-cap',
+      repoSlug: null,
+      createdAt: AT,
+      updatedAt: AT,
+    }));
+    stubStoryInvoke({ worktree_list_branch_names: ['main', 'fix/webhooks'] });
+    store.setState({ forkMount, loadSessionMounts: async () => [] });
+
+    const step = await runStep({
+      step: {
+        commandId: 'project.newBranch',
+        args: { session: session.id, project: PROJECT_ID, branch: 'retry-cap' },
+      },
+    });
+
+    expect(step?.describe).toBe('Open the branch retry-cap of payments-api in Retry webhooks');
+    expect(step?.status).toBe('done');
+    expect(forkMount).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: PROJECT_ID, branch: 'retry-cap' }),
+    );
+  });
+
+  it('opens no branch of a project that is not in the session', async () => {
+    const forkMount = vi.fn();
+    store.setState({ forkMount });
+
+    const step = await runStep({
+      step: {
+        commandId: 'project.newBranch',
+        args: { session: session.id, project: OTHER_ID, branch: 'retry-cap' },
+      },
+    });
+
+    expect(step?.status).toBe('failed');
+    expect(forkMount).not.toHaveBeenCalled();
   });
 
   it('refuses a folder that is not in the session and moves nothing', async () => {

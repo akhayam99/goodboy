@@ -19,7 +19,7 @@ import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useAppStore } from '../../../../store';
 import type { ChatHandoff } from '../../chatHandoff';
 import { resolveWorkDrafter } from '../../resolveWorkDrafter';
-import { startWorkFromChat } from '../../startWorkFromChat';
+import { startWorkFromChat, type StartedWork } from '../../startWorkFromChat';
 import { openStartRun } from '../../../session/startRun/openStartRun';
 import {
   serializeWorkDrafter,
@@ -66,9 +66,7 @@ const MODE_COPY = {
 
 export const TURN_INTO_WORK_LABEL = NAMES.startWorkFromChat;
 
-type Landed = {
-  readonly sessionId: SessionId;
-  readonly ask: string;
+type Landed = StartedWork & {
   readonly title: string;
   readonly label: string;
 };
@@ -189,7 +187,11 @@ export const TurnIntoWorkPanel = ({
       title: landed.title,
       sessionId: landed.sessionId,
     });
-    openStartRun({ sessionId: landed.sessionId, text: landed.ask });
+    openStartRun({
+      sessionId: landed.sessionId,
+      text: landed.ask,
+      outsideTexts: landed.outsideTexts,
+    });
   };
 
   const linkThenFinish = async (landed: Landed): Promise<void> => {
@@ -231,8 +233,7 @@ export const TurnIntoWorkPanel = ({
         }),
       });
       const landed: Landed = {
-        sessionId: started.sessionId,
-        ask: started.ask,
+        ...started,
         title,
         label:
           mode === 'add' && target !== null
@@ -350,16 +351,10 @@ export const TurnIntoWorkPanel = ({
                 }
               />
               {mode === 'new' ? (
-                <>
-                  <div className="flex flex-col gap-tight">
-                    <span className="text-meta text-muted-foreground">Folder</span>
-                    <ProjectPicker
-                      projects={projects}
-                      value={projectIds}
-                      onChange={setProjectIds}
-                    />
-                  </div>
-                </>
+                <div className="flex flex-col gap-tight">
+                  <span className="text-meta text-muted-foreground">Folder</span>
+                  <ProjectPicker projects={projects} value={projectIds} onChange={setProjectIds} />
+                </div>
               ) : null}
             </>
           )}

@@ -9498,22 +9498,74 @@
       "risk": "read"
     },
     {
-      "id": "neg-branch-it",
+      "id": "project-new-branch-it",
       "lang": "it",
       "on": "session:S2",
       "said": "aggiungi un branch a ledger-core in questa sessione",
-      "plan": [],
-      "expect": "notUnderstood",
-      "why": "a session owns its branch: no command adds one (exclusions)"
+      "plan": [
+        {
+          "cmd": "project.newBranch",
+          "args": {
+            "project": {
+              "spoken": "ledger-core"
+            }
+          }
+        }
+      ],
+      "why": "A session holds several branches of one project, each in its own folder."
     },
     {
-      "id": "neg-branch-en",
+      "id": "project-new-branch-en",
       "lang": "en",
       "on": "session:S2",
       "said": "create one more branch for notify-relay here",
-      "plan": [],
-      "expect": "notUnderstood",
-      "why": "a session owns its branch: no command adds one (exclusions)"
+      "plan": [
+        {
+          "cmd": "project.newBranch",
+          "args": {
+            "project": {
+              "spoken": "notify-relay"
+            }
+          }
+        }
+      ],
+      "why": "A session holds several branches of one project, each in its own folder."
+    },
+    {
+      "id": "mail-draft-reply-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi alla mail di Dana che va bene venerdì",
+      "plan": [
+        {
+          "cmd": "mail.draftReply",
+          "args": {
+            "mail": {
+              "spoken": "Dana"
+            },
+            "goal": "va bene venerdì"
+          }
+        }
+      ],
+      "why": "The draft shows under the mail and nothing is sent."
+    },
+    {
+      "id": "mail-draft-reply-en",
+      "lang": "en",
+      "on": "home",
+      "said": "reply to the mail of Dana that Friday works",
+      "plan": [
+        {
+          "cmd": "mail.draftReply",
+          "args": {
+            "mail": {
+              "spoken": "Dana"
+            },
+            "goal": "Friday works"
+          }
+        }
+      ],
+      "why": "The draft shows under the mail and nothing is sent."
     },
     {
       "id": "para-project.detach-it",

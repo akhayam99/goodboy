@@ -353,6 +353,7 @@ export {
   type ResultSetAside,
   type ResultQuestion,
   type ResultRemote,
+  DELIVERED_WITH_NOTE_REASON,
 } from './result';
 
 export {
@@ -403,7 +404,9 @@ export {
   isUserOrigin,
   isUserPayload,
   mountNoteOf,
+  markedOwnTextOf,
   storedDeliveryOf,
+  storedOwnTextOf,
   storedUserOriginOf,
   storedUserTextOf,
   USER_ORIGINS,
@@ -436,6 +439,7 @@ export {
   AUTO_CLOSE_SHAPE,
   parseAutoBlock,
   parseAutoCloseBlocks,
+  parseAutoMountBlocks,
   parseAutoNoteBlocks,
   parseAutoPlanBlocks,
   type AutoCloseAs,
@@ -467,6 +471,7 @@ export {
   type RunLedgerDone,
   type RunLedgerRefusal,
   type RunLedgerStep,
+  type RunLedgerStepState,
 } from './runLedger';
 
 export {
@@ -519,6 +524,7 @@ export { leadExchangesBlockOf, type LeadExchange } from './leadExchangesBlockOf'
 export {
   describeMounts,
   isUsableMount,
+  mountRefusalOf,
   pickAutoMount,
   primaryMountIdOf,
   type MountPickOutcome,
@@ -590,13 +596,7 @@ export {
   type ScopeAction,
   type ScopeVerdict,
 } from './jobScope';
-export {
-  childAskCallOf,
-  childAskVerdictOf,
-  type ChildAskCallParams,
-  type ChildAskVerdict,
-  type ChildAskVerdictParams,
-} from './childAskVerdictOf';
+export { childAskCallOf, childAskVerdictOf, isSecretPath } from './childAskVerdictOf';
 export {
   AUTO_DEPENDENCIES_RULE,
   jobBriefOf,

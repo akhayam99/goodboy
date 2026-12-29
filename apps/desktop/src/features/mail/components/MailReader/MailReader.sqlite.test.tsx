@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -27,6 +27,7 @@ import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryWorkspace,
+  connectedAnthropicState,
   importStore,
   openStorySqlite,
   resetStoryStore,
@@ -71,6 +72,7 @@ type WholeParams = {
 
 const PLAIN: MailText = { text: 'Glued words of a notice.', spans: null, isTextCut: false };
 const reads = vi.fn();
+const prompts = vi.fn<(prompt: string) => void>();
 
 const wholeOf = ({
   text = PLAIN,
@@ -112,6 +114,15 @@ const openMail = async ({ message, whole = () => wholeOf({ text: LETTER }) }: Op
       return whole();
     },
     mail_sender_logo: () => ({ domain: 'x', logo: null }),
+    summarize_session: ({ args }: { readonly args: { readonly userMessage: string } }) => {
+      prompts(args.userMessage);
+      const result = JSON.stringify({ answer: 'A check.', isReplyAsked: false });
+      return {
+        stdout: JSON.stringify({ type: 'result', subtype: 'success', result }),
+        stderr: '',
+        exitCode: 0,
+      };
+    },
   });
   await useAppStore.getState().connectMailAccount({
     workspaceId: harborline,
@@ -141,6 +152,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   reads.mockClear();
+  prompts.mockClear();
 });
 
 describe('the reader', () => {
@@ -183,7 +195,7 @@ describe('the reader', () => {
     expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
     await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
     screen.getByText('This mail holds a code');
-    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    const params = { workspaceId: harborline, mails: [item], turns: [], freeTime: null };
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
     await screen.findByText(text.split(' ')[0] ?? '', { exact: false, selector: 'span' }, WAIT);
@@ -197,7 +209,7 @@ describe('the reader', () => {
     });
 
     await screen.findByText('This mail holds a code', undefined, WAIT);
-    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    const params = { workspaceId: harborline, mails: [item], turns: [], freeTime: null };
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Show text' }));
     await screen.findByText(PLAIN.text, undefined, WAIT);
@@ -221,7 +233,7 @@ describe('the reader', () => {
     expect(screen.queryByRole('button', { name: 'Draft a reply' })).toBeNull();
     await useAppStore.getState().loadMail({ workspaceId: harborline, canOpenMail: false });
     screen.getByText('No agent reads this mail');
-    const params = { workspaceId: harborline, message: item, finding: null, freeTime: null };
+    const params = { workspaceId: harborline, mails: [item], turns: [], freeTime: null };
     expect((await mailReplyDraftOf(params)).isOk).toBe(false);
   });
 
@@ -320,6 +332,25 @@ describe('the reader', () => {
       await screen.findByRole('region', DOCK, WAIT);
       screen.getByText('Can you check?');
       expect(screen.queryByRole('heading', { name: 'Notice' })).toBeNull();
+    });
+
+    it('sends a question with the text on screen and not the late one', async () => {
+      useAppStore.setState(connectedAnthropicState());
+      const slow = await openSlow({
+        message: { to: [BOX.address], text: 'Can you check?', hasFormatted: true },
+      });
+      await slow.wait();
+      await slow.answer(wholeOf({ formatted: NOTICE }));
+      const dock = within(await screen.findByRole('region', DOCK, WAIT));
+
+      const box = dock.getByRole('textbox', { name: 'Ask about this mail' });
+      fireEvent.change(box, { target: { value: 'What do they want?' } });
+      fireEvent.keyDown(box, { key: 'Enter' });
+      await screen.findByText('A check.', undefined, WAIT);
+
+      expect(prompts).toHaveBeenCalledTimes(1);
+      expect(prompts.mock.calls[0]?.[0]).toContain('Can you check?\n');
+      expect(prompts.mock.calls[0]?.[0]).not.toContain('Notice');
     });
 
     it('keeps the formatted part when the wait ends after the answer', async () => {

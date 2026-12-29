@@ -1,8 +1,8 @@
 import {
-  isUserPayload,
+  markedOwnTextOf,
   pullRequestOfResult,
+  storedOwnTextOf,
   storedUserOriginOf,
-  storedUserTextOf,
 } from '@goodboy/core/auto';
 import {
   listAutoDelegations,
@@ -26,15 +26,10 @@ type RowParams = {
 
 const isOperatorRow = ({ row }: RowParams): boolean => {
   const origin = storedUserOriginOf({ value: row.payload });
-  return row.kind === 'user' && (origin === null || origin === 'operator');
-};
-
-const textOfRow = ({ row }: RowParams): string => {
-  const userText = storedUserTextOf({ value: row.payload });
-  if (userText !== null) {
-    return userText;
-  }
-  return isUserPayload(row.payload) ? row.payload.text : '';
+  return (
+    row.kind === 'user' &&
+    (origin === null || origin === 'operator' || markedOwnTextOf({ value: row.payload }) !== null)
+  );
 };
 
 export const readOperatorTexts = async ({
@@ -64,6 +59,7 @@ export const readOperatorTexts = async ({
     .flatMap(({ outbox }) => outbox)
     .filter((row) => isOperatorRow({ row }) && row.createdAt > openedAt)
     .sort((left, right) => left.createdAt - right.createdAt)
-    .slice(-OPERATOR_TEXT_WINDOW)
-    .map((row) => textOfRow({ row }));
+    .map((row) => storedOwnTextOf({ value: row.payload }))
+    .filter((text) => text !== '')
+    .slice(-OPERATOR_TEXT_WINDOW);
 };

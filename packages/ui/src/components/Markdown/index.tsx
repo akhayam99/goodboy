@@ -1,5 +1,4 @@
 import { Fragment, memo, useMemo, useRef, type ReactNode } from 'react';
-import { Square, SquareCheck, SquareMinus, type IconGlyph } from '../../icons';
 import { cn } from '../../cn';
 import { EYEBROW_CLASS, Eyebrow } from '../Eyebrow';
 import { COMMENT_IMAGE_CLASS } from '../RemoteImage/imageClass';
@@ -11,11 +10,22 @@ import { ctxStyleForTag, ctxTagLabel } from './ctxTagStyle';
 import { InlineLink } from './InlineLink';
 import { MarkdownReference } from './MarkdownReference';
 import { parseInline, type InlineNode } from './parseInline';
-import { type Block, type KitEntry, type TaskState } from './parseMarkdown';
+import { type Block } from './parseMarkdown';
 import { parseStableMarkdown, type BlockCache } from './parseStableMarkdown';
 import { CodeBlockContent } from './CodeBlockContent';
 import { CodeBlockFrame } from './CodeBlockFrame';
+import { firstMeaningfulLine } from './firstMeaningfulLine';
+import { PREVIEW_LINE_CLASS } from './previewLineClass';
+import { renderKitPreview } from './renderKitPreview';
 import { renderTable } from './renderTable';
+import { renderTaskMark } from './renderTaskMark';
+import { FoldFrame } from './FoldFrame';
+import { FOLDED_ITEM_CLASS } from './foldedItemClass';
+import { barMagnitude } from './barMagnitude';
+import { isLongPathList } from './isLongPathList';
+import type { PathTails } from './pathTailsOf';
+import { renderCellCode } from './renderCellCode';
+import { withSlashBreaks } from './withSlashBreaks';
 import { freshenNode, type FreshTail } from './freshenNode';
 import { ICON_SIZE } from '../../iconSize';
 
@@ -32,22 +42,32 @@ const CHIP_CLASS = `mx-0.5 inline-flex items-center gap-1 rounded-sm px-2 py-0.5
 
 const INLINE_CODE_CLASS = 'font-mono text-[0.9em] text-foreground wrap-anywhere';
 
+const LIST_SHOWN_WHEN_FOLDED = 6;
+
 type InlineRenderParams = {
   readonly nodes: ReadonlyArray<InlineNode>;
   readonly keyPrefix: string;
   readonly variant: MarkdownVariant;
+  readonly tails?: PathTails | undefined;
 };
 
-const renderInlineNodes = ({ nodes, keyPrefix, variant }: InlineRenderParams): ReactNode => {
+const renderInlineNodes = ({ nodes, keyPrefix, variant, tails }: InlineRenderParams): ReactNode => {
   const out: ReactNode[] = nodes.map((node, index) => {
     const key = `${keyPrefix}-${index}`;
     if (node.kind === 'text') {
-      return node.value;
+      return tails === undefined ? (
+        node.value
+      ) : (
+        <Fragment key={key}>{withSlashBreaks({ text: node.value })}</Fragment>
+      );
     }
     if (node.kind === 'code') {
+      if (tails !== undefined) {
+        return renderCellCode({ text: node.value, key, tails });
+      }
       return (
         <code key={key} className={INLINE_CODE_CLASS}>
-          {node.value}
+          {withSlashBreaks({ text: node.value, isCode: true })}
         </code>
       );
     }
@@ -74,21 +94,21 @@ const renderInlineNodes = ({ nodes, keyPrefix, variant }: InlineRenderParams): R
     if (node.kind === 'strong') {
       return (
         <strong key={key} className="font-semibold">
-          {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-b`, variant })}
+          {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-b`, variant, tails })}
         </strong>
       );
     }
     if (node.kind === 'em') {
       return (
         <em key={key}>
-          {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-i`, variant })}
+          {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-i`, variant, tails })}
         </em>
       );
     }
     if (node.kind === 'del') {
       return (
         <del key={key} className="text-muted-foreground">
-          {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-s`, variant })}
+          {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-s`, variant, tails })}
         </del>
       );
     }
@@ -100,7 +120,7 @@ const renderInlineNodes = ({ nodes, keyPrefix, variant }: InlineRenderParams): R
     }
     return (
       <InlineLink key={key} url={node.url}>
-        {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-l`, variant })}
+        {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-l`, variant, tails })}
       </InlineLink>
     );
   });
@@ -147,74 +167,14 @@ const HEADING_CLASS: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
   6: 'text-meta text-muted-foreground',
 };
 
-const TASK_ICON: Record<TaskState, IconGlyph> = {
-  open: Square,
-  done: SquareCheck,
-  partial: SquareMinus,
-};
-
-const TASK_LABEL: Record<TaskState, string> = {
-  open: 'open task',
-  done: 'done task',
-  partial: 'partly done task',
-};
-
-const TASK_ICON_CLASS: Record<TaskState, string> = {
-  open: 'text-muted-foreground',
-  done: 'text-success',
-  partial: 'text-warning',
-};
-
-type TaskMarkParams = {
-  readonly task: TaskState;
-};
-
-const renderTaskMark = ({ task }: TaskMarkParams): ReactNode => {
-  const Icon = TASK_ICON[task];
-  return (
-    <Icon
-      size={ICON_SIZE.row}
-      role="img"
-      aria-label={TASK_LABEL[task]}
-      data-block="task-mark"
-      className={cn('absolute -left-5 top-[0.3em]', TASK_ICON_CLASS[task])}
-    />
-  );
-};
-
-const PREVIEW_LINE_CLASS = 'truncate text-code text-muted-foreground';
-
-type KitPreviewParams = {
-  readonly key: string;
-  readonly entries: ReadonlyArray<KitEntry>;
-};
-
-const renderKitPreview = ({ key, entries }: KitPreviewParams): ReactNode => (
-  <div key={key} className={PREVIEW_LINE_CLASS}>
-    {entries
-      .map((entry) => (entry.label.length > 0 ? `${entry.label}: ${entry.value}` : entry.value))
-      .join(' · ')}
-  </div>
-);
-
-const firstMeaningfulLine = (value: string): string => {
-  const line = value.split('\n').find((candidate) => candidate.trim().length > 0);
-  return line === undefined ? '' : line.trim();
-};
-
-const BAR_NUMBER_RE = /-?\d+(?:\.\d+)?/;
-
-const barMagnitude = (value: string): number => {
-  const match = value.match(BAR_NUMBER_RE);
-  return match === null ? 0 : Math.abs(Number(match[0]));
-};
-
 type RenderParams = {
   readonly block: Block;
   readonly id: string;
   readonly variant: MarkdownVariant;
   readonly depth: number;
 };
+
+const TWO_DIGIT_LIST_CLASS = 'pl-8';
 
 const listClass = (variant: MarkdownVariant, depth: number): string => {
   if (variant === 'preview') {
@@ -231,7 +191,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
   switch (block.kind) {
     case 'code': {
       if (variant === 'preview') {
-        const line = firstMeaningfulLine(block.content);
+        const line = firstMeaningfulLine({ text: block.content });
         return (
           <div key={key} className={PREVIEW_LINE_CLASS}>
             {line.length > 0 ? line : (block.lang ?? 'code')}
@@ -269,17 +229,26 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
       );
     case 'list': {
       const Tag = block.ordered ? 'ol' : 'ul';
-      return (
+      const isFoldable = variant === 'document' && isLongPathList({ items: block.items });
+      const list = (
         <Tag
           key={key}
           start={block.ordered && block.start !== 1 ? block.start : undefined}
-          className={cn(block.ordered ? 'list-decimal' : 'list-disc', listClass(variant, depth))}
+          className={cn(
+            block.ordered ? 'list-decimal' : 'list-disc',
+            listClass(variant, depth),
+            block.ordered && block.start + block.items.length > 10 && TWO_DIGIT_LIST_CLASS,
+          )}
         >
           {block.items.map((item, j) => (
             <li
               key={`${key}-${j}`}
               data-task={item.task ?? undefined}
-              className={cn('wrap-anywhere', item.task !== null && 'relative list-none')}
+              className={cn(
+                'wrap-anywhere',
+                item.task !== null && 'relative list-none',
+                isFoldable && j >= LIST_SHOWN_WHEN_FOLDED && FOLDED_ITEM_CLASS,
+              )}
             >
               {item.task !== null && renderTaskMark({ task: item.task })}
               {item.children.length === 0 ? (
@@ -302,6 +271,13 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
             </li>
           ))}
         </Tag>
+      );
+      return isFoldable ? (
+        <FoldFrame key={key} hiddenCount={block.items.length - LIST_SHOWN_WHEN_FOLDED}>
+          {list}
+        </FoldFrame>
+      ) : (
+        list
       );
     }
     case 'quote':
@@ -328,7 +304,8 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
         headers: block.headers,
         alignments: block.align,
         rows: block.rows,
-        renderCell: ({ text, keyPrefix }) => renderInline(text, keyPrefix, variant),
+        renderCell: ({ text, keyPrefix, tails }) =>
+          renderInlineNodes({ nodes: parseInline({ text }), keyPrefix, variant, tails }),
       });
     }
     case 'callout': {
@@ -348,7 +325,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
               {label}
             </span>
             <span className="min-w-0 truncate text-muted-foreground">
-              {firstMeaningfulLine(block.content)}
+              {firstMeaningfulLine({ text: block.content })}
             </span>
           </div>
         );
@@ -371,7 +348,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
             className="inline-flex items-center gap-2 text-meta text-muted-foreground"
           >
             <Icon size={ICON_SIZE.mark} aria-hidden className={style.iconClass} />
-            {label}
+            <span className="inline-block first-letter:uppercase">{label}</span>
           </div>
           <div
             data-block="callout-body"
@@ -501,7 +478,11 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
         );
       }
       return (
-        <div key={key} data-block="compare" className="grid grid-cols-2 gap-default">
+        <div
+          key={key}
+          data-block="compare"
+          className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-default"
+        >
           <div data-block="compare-col" data-side="before" className="flex min-w-0 flex-col gap-2">
             <Eyebrow label="Before" />
             <div className="flex flex-col gap-2">
@@ -525,11 +506,17 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
       if (variant === 'preview') {
         return renderKitPreview({ key, entries: block.entries });
       }
-      const max = Math.max(1, ...block.entries.map((entry) => barMagnitude(entry.value)));
+      const max = Math.max(
+        1,
+        ...block.entries.map((entry) => barMagnitude({ value: entry.value })),
+      );
       return (
         <div key={key} data-block="bars" className="flex flex-col gap-default">
           {block.entries.map((entry, ei) => {
-            const width = Math.max(4, Math.round((barMagnitude(entry.value) / max) * 300));
+            const width = Math.max(
+              4,
+              Math.round((barMagnitude({ value: entry.value }) / max) * 300),
+            );
             return (
               <div key={`${key}-ba${ei}`} data-block="bar" className="flex flex-col gap-1">
                 <span className="text-meta text-muted-foreground">

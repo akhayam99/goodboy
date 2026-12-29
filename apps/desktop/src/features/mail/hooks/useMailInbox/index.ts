@@ -6,6 +6,7 @@ import { useAppStore } from '../../../../store';
 import { movedMailMarksOf } from '../../../../store/slices/mail/movedMailMarksOf';
 import { SETTING_PROFILE_NAME } from '../../../settings/settings';
 import { mailContextOf } from '../../inbox/mailContextOf';
+import { mailOpenLinksOf } from '../../inbox/mailOpenLinksOf';
 import { mailOpenWorkOf } from '../../inbox/mailOpenWorkOf';
 import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf';
 import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
@@ -79,17 +80,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   const workspaceProjects = useAppStore(
     useShallow((state) => state.projects.filter((project) => project.workspaceId === workspaceId)),
   );
-  const links = useAppStore(
-    useShallow((state) =>
-      state.sessions
-        .filter((session) => session.workspaceId === workspaceId && session.archivedAt == null)
-        .flatMap((session) =>
-          (state.sessionExternalTasks[session.id] ?? []).map(
-            (task) => `${session.id}\n${task.identifier}\n${task.url}`,
-          ),
-        ),
-    ),
-  );
+  const links = useAppStore(useShallow((state) => mailOpenLinksOf({ state, workspaceId })));
   const projects = useMemo(
     () => mailProjectsOf({ projects: workspaceProjects }),
     [workspaceProjects],

@@ -56,6 +56,7 @@ const stateWith = (overrides: Partial<MountPlanState> = {}): MountPlanState =>
     sessionWorktreeRecords: {},
     sessionProjectMounts: {},
     sessionExternalTasks: {},
+    sessionSlots: {},
     ...overrides,
   }) as MountPlanState;
 

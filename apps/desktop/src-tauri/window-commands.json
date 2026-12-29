@@ -450,6 +450,7 @@
     "slack_connect",
     "slack_get_permalink",
     "slack_get_thread",
+    "slack_has_reply",
     "slack_list_channels",
     "slack_list_thread_heads",
     "slack_list_users",

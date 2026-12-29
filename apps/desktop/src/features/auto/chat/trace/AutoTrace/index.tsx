@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
+import { useAskingAgentIds } from '../../../../../shared/hooks/useAskingAgentIds';
 import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
 import { AgentPush } from '../../AgentPush';
 import { AgentRow } from '../../AgentRow';
@@ -11,11 +12,11 @@ import { agentRowStateOf } from '../../agentRowStateOf';
 import { AgentsGroup } from '../../AgentsGroup';
 import { askOwnersOf } from '../../askOwnersOf';
 import { delegationArtifactsOf } from '../../delegationArtifactsOf';
+import { folderWaitTextOf } from '../../folderWaitTextOf';
 import { groupDetailOf } from '../../groupDetailOf';
 import { groupFactsOf } from '../../groupFactsOf';
 import { groupTriesOf } from '../../groupTriesOf';
 import { useAgentsTime } from '../../hooks/useAgentsTime';
-import { useAskingAgentIds } from '../../hooks/useAskingAgentIds';
 import { isGroupFoldableOf } from '../../isGroupFoldableOf';
 import { leadCard } from '../../leadCard';
 import { moreWorkOf } from '../../moreWorkOf';
@@ -75,7 +76,11 @@ export const AutoTrace = ({
       ...askingIds.flatMap((agentId) => askOwners.get(agentId) ?? []),
     ]),
   });
-  const head = traceHeadOf({ trace, isPlanStarted: isAutoPlanStartedOf({ view }) });
+  const head = traceHeadOf({
+    trace,
+    isPlanStarted: isAutoPlanStartedOf({ view }),
+    askingIds,
+  });
   const hasHead = trace.nodes.length > 1;
   const facts = groupFactsOf({ delegations, all: view.delegations, hasHead });
   const tries = groupTriesOf({ delegations, all: view.delegations });
@@ -94,7 +99,8 @@ export const AutoTrace = ({
     }
     const { node } = item;
     const { delegation, card } = node;
-    const waitText = traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
+    const folderWait = delegation === null ? null : folderWaitTextOf({ delegation, view });
+    const waitText = folderWait ?? traceWaitsForOf({ node, all: trace.nodes }) ?? 'Not started';
     if (delegation === null || card === null) {
       return {
         key: item.key,

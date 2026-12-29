@@ -39,7 +39,7 @@ When the check fails, the run stops and the Lead page shows one card:
 - **Continue with Fix a bug** keeps this workflow. Any message to the Lead does the same.
 - **Stop the run** ends it.
 
-On the Board the stopped run is one card, and clicking it opens this choice. Under the Lead page header, **Usual steps** marks each step done, running, skipped, added or moved.
+On the Board the stopped run is one card, and clicking it opens this choice. Under the title of the run, **Usual steps** says how many are done. Hover it for the steps and each change.
 
 ### Preset and Custom
 
@@ -115,6 +115,8 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 Cap what a run or a session can spend. A run pauses at its limit. For a session you choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50` or `2,50`, and Enter applies them. An amount that reads two ways, such as `1,000`, is not saved: the field asks for `1000` or `1`. A paused run offers **Raise limit**.
 
 A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. Clear the amount to choose No limit.
+
+Agents already running finish, so a run can end above its limit. Copilot turns have no price, so a limit can't count them. The spend chip of the Lead says how many turns that leaves out.
 
 ### Open questions
 

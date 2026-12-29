@@ -4,7 +4,8 @@ import { useAppStore, type LensKind } from '../../../../../store';
 import { lensPlace } from '../../../../../store/slices/navigation/canonicalLocation';
 import { openFolder } from '../../../../open/openFolder';
 import { openReview } from '../../../../review/openReview';
-import { attentionPlace } from '../../../../session/attentionPlace';
+import { attentionAgentsOf } from '../../../../session/attentionAgentsOf';
+import { openAttention } from '../../../../session/openAttention';
 import { openAgentRevealEvent } from '../../../../../shared/utils/openAgentReveal';
 
 export type BoardNavigation = {
@@ -47,13 +48,12 @@ export const useBoardNavigation = (): BoardNavigation => {
     };
 
     const openUnreadReply = (session: Session): void => {
-      navigate({
-        to: attentionPlace({
-          state: useAppStore.getState(),
-          sessionId: sessionIdOf({ session }),
-          reason: 'unread-reply',
-        }),
+      const [replied] = attentionAgentsOf({
+        state: useAppStore.getState(),
+        sessionId: sessionIdOf({ session }),
+        reason: 'unread-reply',
       });
+      void openAttention({ session, reason: null, agentId: replied?.id ?? null });
       window.dispatchEvent(openAgentRevealEvent());
     };
 
@@ -73,14 +73,9 @@ export const useBoardNavigation = (): BoardNavigation => {
       selectCard,
       openUnreadReply,
       openIDE,
-      openQuestions: (session) =>
-        navigate({
-          to: attentionPlace({
-            state: useAppStore.getState(),
-            sessionId: sessionIdOf({ session }),
-            reason: 'open-question',
-          }),
-        }),
+      openQuestions: (session) => {
+        void openAttention({ session, reason: 'open-question' });
+      },
       openPullRequest: (session) => openLens({ session, lens: 'pr' }),
       openReview: openReviewOf,
     };

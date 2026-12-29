@@ -31,6 +31,10 @@ version cannot live with:
   read
 - a higher minimum version for an agent CLI
 
+0.70.0 is a minor with no migration. A writer that waits for a folder now stays queued in
+the database for as long as another writer works there. A build before 0.70.0 reads the same
+row as ready, tries to start it at once and is refused, because the folder is taken.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

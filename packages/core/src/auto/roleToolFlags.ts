@@ -48,7 +48,7 @@ const READ_COMMAND_GRANTS: ReadonlyArray<string> = withBash({
     'git remote',
     'git remote -v',
     'git remote show:*',
-    'git config --get:*',
+    ...['--get', '--get-all', '--get-regexp'].map((flag) => `git config ${flag}:*`),
     'git config --list',
     ...['--list', '-l'].map((flag) => `git tag ${flag}:*`),
     'git worktree list:*',

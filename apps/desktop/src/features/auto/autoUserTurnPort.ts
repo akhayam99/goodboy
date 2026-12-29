@@ -19,6 +19,7 @@ export type AutoUserTurnParams = Readonly<{
   focusArtifactId?: string;
   origin?: UserOrigin;
   userText?: string;
+  ownText?: string;
   onQueued?: (queued: AutoUserTurnQueued) => void;
 }>;
 

@@ -25,6 +25,19 @@ const report = {
   updatedAt: '2026-09-15T10:00:00.000Z',
 };
 
+const LONG_TEXT = 'one rounding per batch keeps the ledger straight. '.repeat(40);
+
+const LONG_SOURCE = [
+  '# Outcome',
+  LONG_TEXT,
+  '## Risks',
+  'first.',
+  '## Risks',
+  'second.',
+  '## Next',
+  'none.',
+].join('\n\n');
+
 const renderStudio = (overrides: Record<string, unknown> = {}) =>
   render(
     <ReportStudio
@@ -37,18 +50,26 @@ const renderStudio = (overrides: Record<string, unknown> = {}) =>
 afterEach(cleanup);
 
 describe('ReportStudio', () => {
-  it('renders the heading outline beside the readable body', () => {
+  it('leaves a short report without an outline', () => {
     renderStudio();
+    expect(screen.queryByRole('navigation', { name: 'Report outline' })).toBeNull();
+    expect(screen.queryByTestId('report-outline-toggle')).toBeNull();
+  });
+
+  it('renders the heading outline beside the readable body of a long report', () => {
+    renderStudio({ sourceText: LONG_SOURCE });
     const outline = screen.getByRole('navigation', { name: 'Report outline' });
     expect([...outline.querySelectorAll('button')].map((node) => node.textContent)).toEqual([
       'Outcome',
       'Risks',
+      'Risks',
+      'Next',
     ]);
     expect(screen.getByRole('heading', { level: 1, name: 'Outcome' })).toBeDefined();
   });
 
   it('pins the outline rail below the pinned zone so it survives the body scroll', () => {
-    renderStudio();
+    renderStudio({ sourceText: LONG_SOURCE });
     const rail = screen.getByTestId('report-outline-rail');
     expect(rail.className).toMatch(/(^| )sticky top-0( |$)/);
     expect(rail.className).not.toContain('--reveal-inset');
@@ -66,8 +87,7 @@ describe('ReportStudio', () => {
   it('draws no title of its own, the pane head owns it, and the body heading is dropped', () => {
     renderStudio({
       title: 'Rounding drift in ledger-core postings',
-      sourceText:
-        '# Rounding drift in ledger-core postings\n\nlead.\n\n## What was wrong\n\ndrift.',
+      sourceText: `# Rounding drift in ledger-core postings\n\n${LONG_SOURCE.replace('# Outcome', '## What was wrong')}`,
     });
     expect(
       screen.queryAllByRole('heading', { name: 'Rounding drift in ledger-core postings' }),
@@ -76,6 +96,9 @@ describe('ReportStudio', () => {
     const outline = screen.getByRole('navigation', { name: 'Report outline' });
     expect([...outline.querySelectorAll('button')].map((node) => node.textContent)).toEqual([
       'What was wrong',
+      'Risks',
+      'Risks',
+      'Next',
     ]);
   });
 
@@ -91,7 +114,7 @@ describe('ReportStudio', () => {
     Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
       scrolled.push(this);
     };
-    renderStudio({ sourceText: '# Outcome\n\n## Risks\n\nfirst.\n\n## Risks\n\nsecond.' });
+    renderStudio({ sourceText: LONG_SOURCE });
     const outline = screen.getByRole('navigation', { name: 'Report outline' });
     const entries = [...outline.querySelectorAll('button')];
     fireEvent.click(entries[2]!);

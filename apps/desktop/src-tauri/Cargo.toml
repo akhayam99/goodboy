@@ -1,6 +1,6 @@
 [package]
 name = "goodboy-desktop"
-version = "0.69.4"
+version = "0.70.1"
 description = "Goodboy desktop app"
 authors = ["Amin Khayam"]
 license = "MIT"

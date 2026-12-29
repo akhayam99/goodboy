@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import type { SessionArtifact } from '@goodboy/types';
 import { Markdown } from '@goodboy/ui';
-import { artifactMetaFields } from './artifactMetaFields';
+import { artifactFactsOf } from './artifactFactsOf';
 import { CONTENTS_MIN_SECTIONS, documentOutline } from './documentOutline';
 import { dropLeadingTitleHeading } from '../../../../shared/utils/dropLeadingTitleHeading';
 import { PrintContents } from './PrintContents';
@@ -13,16 +14,17 @@ type ArtifactDocumentMedium = 'screen' | 'file';
 type Props = {
   readonly artifact: SessionArtifact;
   readonly medium: ArtifactDocumentMedium;
+  readonly author?: string | undefined;
+  readonly contents?: ReactNode;
 };
 
-export const ArtifactDocument = ({ artifact, medium }: Props) => {
+export const ArtifactDocument = ({ artifact, medium, author, contents }: Props) => {
   const body = dropLeadingTitleHeading({
     sourceText: artifact.sourceText,
     title: artifact.title,
   });
   const { lead, rest } = splitLead({ sourceText: body });
   const sections = documentOutline({ sourceText: rest });
-  const meta = artifactMetaFields({ artifact });
   return (
     <article
       data-testid="artifact-document"
@@ -32,8 +34,8 @@ export const ArtifactDocument = ({ artifact, medium }: Props) => {
       className="print-document"
     >
       <PrintLetterhead
-        eyebrowLabel={meta.eyebrowLabel}
-        dateLabel={meta.dateLabel}
+        facts={artifactFactsOf({ artifact, author })}
+        contents={contents}
         title={medium === 'file' ? artifact.title : null}
       />
       {lead.length > 0 ? (

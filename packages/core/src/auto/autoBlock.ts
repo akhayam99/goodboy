@@ -425,6 +425,16 @@ export const parseAutoNoteBlocks = ({
       return parsed['action'] === 'deviate' ? [deviateOf({ fields: parsed })] : [];
     });
 
+export const parseAutoMountBlocks = ({
+  text,
+}: ParseAutoBlockParams): ReadonlyArray<AutoBlockOutcome> =>
+  completeSlices({ text })
+    .slice(0, -1)
+    .flatMap((slice): ReadonlyArray<AutoBlockOutcome> => {
+      const parsed = parseJson({ value: slice });
+      return isRecord(parsed) && parsed['action'] === 'mount' ? [mountOf({ fields: parsed })] : [];
+    });
+
 const PLAN_HEAD_RE = /^\{\s*"action"\s*:\s*"plan"/;
 const MARKED_RE = /<<auto>>[\s\S]*?(?:<<\/auto>>|$)/g;
 

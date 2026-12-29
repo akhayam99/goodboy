@@ -1,5 +1,6 @@
 import { emit, listen, type UnlistenFn } from '@tauri-apps/api/event';
-import type { AgentId, SessionId, WorkspaceId } from '@goodboy/types';
+import type { AgentId, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import type { RepoPull } from '../../../store/slices/repo-divergence/state';
 import { isTauriRuntime } from '../isTauriRuntime';
 
 const DATA_CHANGED_EVENT = 'goodboy:data-changed';
@@ -28,6 +29,8 @@ type DataChange =
       readonly sessionId?: undefined;
       readonly agentId?: undefined;
       readonly workspaceId?: undefined;
+      readonly projectId?: undefined;
+      readonly pull?: undefined;
     }
   | {
       readonly kind: 'agent-turn';
@@ -35,6 +38,8 @@ type DataChange =
       readonly sessionId: SessionId;
       readonly agentId: AgentId;
       readonly workspaceId?: undefined;
+      readonly projectId?: undefined;
+      readonly pull?: undefined;
     }
   | {
       readonly kind: 'workspace';
@@ -42,6 +47,8 @@ type DataChange =
       readonly sessionId?: undefined;
       readonly agentId?: undefined;
       readonly workspaceId: WorkspaceId;
+      readonly projectId?: undefined;
+      readonly pull?: undefined;
     }
   | {
       readonly kind: SessionFactKind;
@@ -49,6 +56,17 @@ type DataChange =
       readonly sessionId: SessionId;
       readonly agentId?: undefined;
       readonly workspaceId?: undefined;
+      readonly projectId?: undefined;
+      readonly pull?: undefined;
+    }
+  | {
+      readonly kind: 'repo-pull';
+      readonly key?: undefined;
+      readonly sessionId?: undefined;
+      readonly agentId?: undefined;
+      readonly workspaceId?: undefined;
+      readonly projectId: ProjectId;
+      readonly pull: RepoPull | null;
     };
 
 type Announcement = DataChange & {

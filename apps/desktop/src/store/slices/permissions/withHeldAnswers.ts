@@ -24,4 +24,4 @@ const answerLineOf = ({ ask }: LineParams): string => {
 };
 
 export const withHeldAnswers = ({ held, prompt }: Params): string =>
-  [...held.map((ask) => answerLineOf({ ask })), prompt].join('\n');
+  [...new Set(held.map((ask) => answerLineOf({ ask }))), prompt].join('\n');

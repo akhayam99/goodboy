@@ -62,12 +62,7 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
       return;
     }
     setTestedHost(result.host);
-    setDrafts(
-      draftsFromIds({
-        ids: result.models.map((model) => model.id),
-        isEnabled: catalog === null,
-      }),
-    );
+    setDrafts(draftsFromIds({ ids: result.models.map((model) => model.id) }));
     setPhase('tested');
   };
 
@@ -94,6 +89,9 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
     setDrafts((current) =>
       current.map((draft) => (draft.id === id ? { ...draft, ...patch } : draft)),
     );
+
+  const turnOnAll = () =>
+    setDrafts((current) => current.map((draft) => ({ ...draft, isEnabled: true })));
 
   const changeField = ({ field, value }: FieldParams) => {
     if (field === 'name') {
@@ -122,6 +120,7 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
     changeField,
     setQuery,
     patchDraft,
+    turnOnAll,
     test,
     save,
   };

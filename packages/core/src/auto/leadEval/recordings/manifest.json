@@ -1,52 +1,52 @@
 {
   "answer.3": {
-    "sha256": "4266a5d7bfc33a4b340d0a288f382b6d4ebf168bf0770e5d213dc0c68b1f527b",
+    "sha256": "582d001bda9562ac9a6acb600552dd395e5a139d73970124ce31877430539a01",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "typo.3": {
-    "sha256": "2dab51afb8946e7ca7e696065e11475965fca442b35e43a59974d5e61762215c",
+    "sha256": "ab02c469424fa1426b4a1fa4bdd453ecba7df40a0d1d6e342f4c36884eb0b98d",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "small.3": {
-    "sha256": "4045d9b30c4b5a7c2473cd3ca8db09c1e75ccf0b720ae2bdd6e71d22b1a3335d",
+    "sha256": "134d18b8db8a26d8d059492f0c33bac410bcd317a069c62103a8c2f264386c91",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "small.4": {
-    "sha256": "c003bc469bebc21cd0bbe975d65d2cf738d31d6fb0a57135c14247b35ac3908a",
+    "sha256": "547a3ee3d85809dc3d7e846bdfdfe5e475d77a4f2c0ad6aa35d0f264637c1873",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "area.3": {
-    "sha256": "9fc77a02fdd54e72553f94ce842ee19e636fc9fa2eb9b985f78dac9ddc1887f6",
+    "sha256": "4fe6738b22d0842088890803f694970a772a784ab2690db7e5a82aa22204b0f3",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "area.4": {
-    "sha256": "2b4aafa7ae2b5020bd6ee6928d5128b1b088de44a78ce01509dc38d90ba68149",
+    "sha256": "12e0589fe8daeda91cfaa3e12bf6d508c248c6ffcd626463956056208927d25b",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "chain.3": {
-    "sha256": "5e5fe7d739caaebf6b9d75da8f13df51d0c7381fde5776f8d6cd11bf30703cc6",
+    "sha256": "d158709f6d0fbc87c76bb2b403ad20ffec03b192101539718936195178103633",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "ordered.3": {
-    "sha256": "3f18c73a845c82c90f98258760e8c67191866ae70c79978ec8d36864fb71ec12",
+    "sha256": "9ecd23a89f949c7c8371fd43e89b62c10366bf99e126204346891c711b72e310",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "threads.5": {
-    "sha256": "8a56b9760ea3f4d86000f05444f2c579875e8d7c1167895684b93597e60bf713",
+    "sha256": "e223f8ccf6e963262af06eec0999a4b889450cbf6d28eeef051607e6e37571e3",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   },
   "generalist.5": {
-    "sha256": "dd3b4d5c911dc9bd8b757694db981241defc0cdfe28abed85d9bed6c5f0defb3",
+    "sha256": "79d68276243750c4fa95fb9332e0397dd354b8bb911fdedd7d54a5bbcbb82a26",
     "model": "claude-haiku-5-5, claude -p with no tools and no settings, prompt read from a file",
-    "date": "2026-12-22"
+    "date": "2026-12-28"
   }
 }

@@ -1,6 +1,7 @@
 use super::error::WorktreeError;
 use super::git::{git, resolve_commit};
 use super::slug::sanitize_slug;
+use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -78,6 +79,10 @@ fn worktree_scratch_add_blocking(
         p,
         &["worktree", "add", "--detach", "--quiet", &dir_path, &commit],
     )?;
+    if let Err(err) = outside_code::carry_mark(p, &dir) {
+        discard_scratch(p, &dir_path);
+        return Err(err.into());
+    }
     Ok(dir_path)
 }
 
@@ -109,12 +114,42 @@ fn worktree_scratch_remove_blocking(
 #[cfg(test)]
 mod tests {
     use super::{
-        confine_scratch_path, scratch_path_of, worktree_scratch_remove_blocking, SCRATCH_PREFIX,
+        confine_scratch_path, discard_scratch, git, outside_code, scratch_path_of,
+        worktree_scratch_add_blocking, worktree_scratch_remove_blocking, SCRATCH_PREFIX,
     };
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     fn temp_dir_named(name: &str) -> PathBuf {
         std::env::temp_dir().join(format!("{name}-{}", rand::random::<u64>()))
+    }
+
+    #[test]
+    fn a_check_of_outside_code_runs_in_a_folder_that_counts_as_outside() {
+        let root = temp_dir_named("goodboy-scratch-outside");
+        std::fs::create_dir_all(&root).unwrap();
+        git(&root, &["init", "-b", "main"]).unwrap();
+        git(&root, &["config", "user.email", "test@example.com"]).unwrap();
+        git(&root, &["config", "user.name", "test"]).unwrap();
+        git(&root, &["config", "commit.gpgsign", "false"]).unwrap();
+        git(&root, &["commit", "--allow-empty", "-m", "first"]).unwrap();
+        let add = || {
+            worktree_scratch_add_blocking(
+                root.to_string_lossy().into_owned(),
+                "HEAD".to_string(),
+                format!("acme-{}", rand::random::<u64>()),
+            )
+            .unwrap()
+        };
+
+        let own = add();
+        assert!(!outside_code::holds_outside_code(Path::new(&own)));
+        outside_code::mark_branch(&root, "main").unwrap();
+        let outside = add();
+        assert!(outside_code::holds_outside_code(Path::new(&outside)));
+
+        discard_scratch(&root, &own);
+        discard_scratch(&root, &outside);
+        std::fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

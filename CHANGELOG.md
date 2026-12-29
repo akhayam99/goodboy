@@ -12,6 +12,126 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.70.1
+
+This release sends a Slack reply only once, wherever you answer it, and counts what a stopped agent spent toward your limit.
+
+### New
+
+#### Green first time in Impact
+<!-- gb area=providers screen=impact pr=3008 -->
+
+See for each model on how many jobs your checks were green when the agent first handed in the work. In **Agents**, open a role that changes files to read it, such as "8 of 12 jobs". A dash means there is no result for that model.
+
+### Improved
+
+#### Slack replies go out once
+<!-- gb area=inbox pr=3008 -->
+
+Press **Send** and the reply goes out once, even when you also press it in another window or on your phone. If Slack refuses, the draft stays, with the reason under it.
+
+If Slack doesn't answer, Goodboy looks for the message in the thread. When it can't find it, you choose **Open in Slack**, **Send again** or **Discard**. Goodboy 0.70.0 doesn't show a reply in that state, so answer it before you go back to that version.
+
+#### Turns that a limit can't count
+<!-- gb area=agents pr=3008 -->
+
+Some turns have no price, such as the ones on Copilot. When the Lead has a limit, its **Spend** says how many turns that is.
+
+### Fixed
+
+- Fixed a run limit that forgot what a stopped agent had cost. It now counts what the agent had reported until then. <!-- gb area=agents pr=3008 -->
+- Fixed a run limit that counted only a part of what the Lead had reported in a turn that moved to another provider. <!-- gb area=agents pr=3008 -->
+- Fixed **Send** doing nothing on a Slack reaction that waits for your yes. <!-- gb area=inbox pr=3008 -->
+- Fixed an agent that could post the same Slack reply again when Slack didn't answer. Goodboy looks in the thread and tells the agent not to repeat it. <!-- gb area=inbox pr=3008 -->
+- Fixed Slack turning Goodboy away when you follow many channels. It now reads two things at a time. <!-- gb area=inbox pr=3008 -->
+- Fixed two switches in the Slack settings that changed nothing, for private channels and for a note under your own messages. They are gone. <!-- gb area=integrations pr=3008 -->
+
+## Goodboy v0.70.0
+
+This release lets a Lead work on several branches of one project at once, and answers your questions about a mail right under it.
+
+### New
+
+#### Several branches of one project, side by side
+<!-- gb area=agents pr=3007 -->
+
+Ask the Lead for more branches of one project, new or existing, and each opens in its own folder, with agents at work side by side. Two agents that write in the same folder take turns, and the one that waits says who uses it. Fido can open one more branch too: say "open the branch retry-cap of ledger-core in this session".
+
+#### Ask about a mail
+<!-- gb area=inbox pr=3007 -->
+
+Write a question under a mail, such as what they want or by when, and the answer comes in the same panel, from the whole conversation. Ask again, or press **Stop** to end an answer. When your code can settle the question, **Check in your code** has an agent read your projects. It changes nothing.
+
+#### Fido reads your mail
+<!-- gb area=inbox pr=3007 -->
+
+Say "read me the important mails" or "what does Dana want?". Say "reply that Friday works", and a draft shows under the mail, ready to edit. Goodboy never sends it.
+
+### Improved
+
+#### Fewer permission requests from agents
+<!-- gb area=agents pr=3007 -->
+
+When an agent asks to read several files in one folder, or asks for the same command twice, you get one card with one answer, such as **Allow all 8**. A command that the job of an agent can't run never asks you: the Lead hears why and goes on another way.
+
+#### Your words shape the reply
+<!-- gb area=inbox pr=3007 -->
+
+**Draft a reply** follows what you asked in the panel, so "say no politely" is enough. **Start a session** takes the text of the mail with it, unless you turn that off.
+
+#### A new project asks before its setup runs
+<!-- gb area=sessions pr=3007 -->
+
+In a project you just added, the setup of a new folder waits on the Branch page until you press **Run**. After that it runs by itself. Your current projects keep working as before, except one whose agent config you haven't trusted: its setup waits for you too.
+
+#### Your own words decide
+<!-- gb area=agents pr=3007 -->
+
+Start from a task and add "then open a PR", and the Lead does it without asking again. The text of the task, a comment or a log describes the work, and only what you write asks for a pull request, a draft or a branch.
+
+### Fixed
+
+- Fixed a plan step marked done when its agent left something to finish. It reads **Not finished**, and the Lead reads the same. <!-- gb area=agents pr=3007 -->
+- Fixed an agent that still showed as waiting for a permission after Goodboy had closed its request. <!-- gb area=agents pr=3007 -->
+- Fixed a Lead that didn't notice a blocked agent until you wrote again. <!-- gb area=agents pr=3007 -->
+- Fixed a CI fixer agent whose requests you couldn't allow, because Goodboy took it for one that only reads. <!-- gb area=agents pr=3007 -->
+- Fixed a Lead that could start work when you asked for the plan first. It is told to send the plan and wait for your yes. <!-- gb area=agents pr=3007 -->
+- Fixed a closed pull request showing on a branch it didn't come from. When the Lead holds your message, its card names the pull request that closed. <!-- gb area=review pr=3007 -->
+- Fixed a question about a mail starting a session with an agent that couldn't see the mail. <!-- gb area=inbox pr=3007 -->
+- Fixed Fido offering answers to pick right after it read a page, a log or a chat. It lists them, and you reply in your own words. <!-- gb area=app pr=3007 -->
+
+## Goodboy v0.69.5
+
+This release says what a session needs and takes you there, lets you pull projects from the sidebar, and makes reports and plans easier to read.
+
+### Improved
+
+#### The state of a session says what it is about
+<!-- gb area=sessions pr=3005 -->
+
+Under the title you read **New reply from Scribe**, **1 question for you** or **Checks failed**. Point at it to see more, such as who wrote, when and the first lines. Press it to go to the reply, the question or the checks of that branch.
+
+#### Pull projects from the sidebar
+<!-- gb area=sessions pr=3005 -->
+
+Click the count beside **Workspace** to see the projects that are behind, each with **Pull**, and **Pull all** for two or more. Each project finishes on its own, and one that fails says why in its row. You can close the list while a pull runs. A project waits while an agent works in its folder on the base branch.
+
+#### Reports and plans that are easier to read
+<!-- gb area=artifacts pr=3005 -->
+
+A file name stays whole, and a path in a table shows its last folders. Hover it to read all of it. A wide table scrolls with its first column in place, or turns each row into a block in a narrow panel. Long lists of files fold. A report starts with one line of facts, and agents are asked to put the answer first.
+
+### Fixed
+
+- Fixed the blue bar that covered names while you drag a session in the sidebar. The row now follows the pointer and the others make room for it. <!-- gb area=sessions pr=3005 -->
+- Fixed the state of a session opening the last agent you added instead of the one that replied last. <!-- gb area=sessions pr=3005 -->
+- Fixed a reply staying unread when an agent finished while the page of the agent that started it was open. <!-- gb area=sessions pr=3005 -->
+- Fixed failed checks opening the wrong branch in a session with several. <!-- gb area=review pr=3005 -->
+- Fixed the agents button of a request touching the edges of its hover shape. It shows the faces of its agents, open or closed. <!-- gb area=agents pr=3005 -->
+- Fixed **Pulling** staying on every project until the slowest one ended. <!-- gb area=sessions pr=3005 -->
+- Fixed a saved report losing width to extra margins when you print it. <!-- gb area=artifacts pr=3005 -->
+- Fixed the plan touching the bottom edge of a run's head. The head says how far it is, such as "1 of 6 done", with the steps on hover. <!-- gb area=agents pr=3005 -->
+
 ## Goodboy v0.69.4
 
 This release connects a mailbox step by step, lets Fido speak in a call when you turn it on, and helps when a site asks for a passkey this Mac doesn't hold.

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { TriangleAlert } from '@goodboy/ui/icons';
 import type { Project } from '@goodboy/types';
 import { Button, Checkbox, EmptyLine, Eyebrow, ICON_SIZE, formatError } from '@goodboy/ui';
+import { trustSetup } from '../../repoTrust/trustSetup';
 import { useAppStore } from '../../../store';
 import { formatBytes } from '../../../shared/utils/formatBytes';
 import {
@@ -111,6 +112,9 @@ export const NewWorktreesField = ({ project }: Props) => {
         value: setup.trim(),
       });
       setIsSetupSaved(true);
+      if (setup.trim() !== '') {
+        await trustSetup({ path: project.rootPath });
+      }
     } catch (failure) {
       if (previousCarry !== undefined) {
         try {
@@ -200,7 +204,8 @@ export const NewWorktreesField = ({ project }: Props) => {
           <span className="text-faint-foreground">proposed from {loaded.proposal.source}</span>
         ) : null}
         <span className="text-faint-foreground">
-          Shown on the branch and run only when you click Run.
+          Runs in a new folder before an agent starts there. In a folder you open, only when you
+          click Run.
         </span>
       </label>
       <div className="flex items-center gap-2">

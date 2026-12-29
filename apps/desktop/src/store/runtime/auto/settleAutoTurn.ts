@@ -19,13 +19,15 @@ import {
 import { retireAsks } from './asks/retireAsks';
 import { applyAutoBlock } from './applyAutoBlock';
 import { canSettleEnding } from './close/canSettleEnding';
-import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
+import { isStepRunning } from './returns/isStepRunning';
+import { rowsOfSettledStep } from './returns/rowsOfSettledStep';
 import { returnIdsOfRow } from './returns/returnIdsOfRow';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
 import { repeatReturnStatements } from './returns/repeatReturnStatements';
 import { requeueStatements } from './requeueStatements';
 import { undecidedReturnsOf } from './returns/undecidedReturnsOf';
 import type { AutoTurnEnded } from './ports';
+import { readNextToStart } from './slots/readNextToStart';
 import type { AgentVerbContext } from './verbContext';
 
 export type SettleAutoTurnParams = Readonly<{
@@ -52,6 +54,7 @@ const reconcileTurnCost = async ({ ctx, ended }: ReconcileParams): Promise<void>
         ownerKind: 'auto_turn',
         ownerId: ended.deliveryId,
         costUsd: ended.costUsd,
+        ...(ended.atLeastUsd !== undefined && { atLeastUsd: ended.atLeastUsd }),
         nowMs: ctx.now(),
         abortCode: 'turn_reservation',
       }),
@@ -194,7 +197,10 @@ const settleOnce = async ({
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
   const pending = rowsOfSettledStep({
     pending: await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] }),
-    isRunning: isStepRunning({ open }),
+    isRunning: isStepRunning({
+      open,
+      next: await readNextToStart({ db: ctx.db, treeId: tree.id, open }),
+    }),
   });
   const deliveredRefusals =
     open.length > 0

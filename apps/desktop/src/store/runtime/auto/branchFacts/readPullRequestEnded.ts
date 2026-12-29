@@ -16,8 +16,13 @@ export const readPullRequestEnded = async ({
   params,
 }: Params): Promise<PullRequestEnd | null> => {
   const known = await pullRequestsOfBranch({ db, getState, params });
-  if (known.length === 0 || known.some((pullRequest) => isPullRequestLive({ pullRequest }))) {
+  if (known.some((pullRequest) => isPullRequestLive({ pullRequest }))) {
     return null;
   }
-  return known.some((pullRequest) => pullRequest.state === 'merged') ? 'merged' : 'closed';
+  const merged = known.filter((pullRequest) => pullRequest.state === 'merged').at(-1);
+  if (merged !== undefined) {
+    return { state: 'merged', number: merged.number };
+  }
+  const closed = known.at(-1);
+  return closed === undefined ? null : { state: 'closed', number: closed.number };
 };

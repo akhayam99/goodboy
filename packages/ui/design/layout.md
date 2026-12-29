@@ -483,7 +483,7 @@ written as member expressions such as `<CONCEPT_ICONS.agents />`.
 
 **Role card.** A role chip opens the one role card, a `FactCard` that also
 takes a `task`, a `stateGlyph` and `models`. Under the header the task reads
-in full in `text-ui`, four lines at most (`FactCardTask`), with the state line
+in full in `text-ui`, four lines at most, two with `isTaskShort` (`FactCardTask`), with the state line
 under it: the caller's node, the word in its tone (muted when quiet) and the
 time in faint. The facts start with one line per model (`FactCardModels`): the
 provider mark, the name, then an `EffortMeter` and the effort word in faint on

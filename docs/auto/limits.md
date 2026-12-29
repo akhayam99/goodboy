@@ -79,10 +79,31 @@ The cap is checked against real spend: settled cost plus what running children
 spent so far (`autoLiveUsdSql`).
 
 - No money is held for a child and no child has a ceiling: it is admitted while
-  money is left (or there is no limit) and runs until done.
+  money is left (or there is no limit) and runs until done. Children admitted
+  together can therefore pass the limit by all they cost: with 0.10 USD left, four
+  that cost 1.50 USD each end 5.90 USD over.
+- What a running child spent is known when its CLI reports usage. Only the
+  OpenCode CLI (OpenCode, OpenRouter, Moonshot, custom services) reports each step.
+  Claude, Cursor, Codex, Gemini and Copilot report when the turn ends, so until then
+  their children count as nothing spent.
 - Only Auto's own answer holds `AUTO_TURN_CEILING_USD` (an aux job
   `AUTO_AUX_RESERVATION_USD`), so its turn never starts with less left.
-- A child that reports no cost settles at 0, marked "cost unknown".
+- A child that reports no cost settles at what its run recorded, 0 when it
+  recorded nothing, with `cost_known` 0.
+- **Stop run** and a restart keep what was spent. A stopped child settles at what
+  its run recorded, and the Lead's turn at the same or, with nothing recorded, at
+  its hold (`reconcileStoppedAutoReservationsStatement`). A turn whose CLI reports
+  only at the end has recorded nothing when the app quits in the middle of it. A cost that arrives after
+  the stop replaces that figure once (`chargeLateAttempt`).
+- A turn with no price (Copilot, or a model with no known price) counts 0, so
+  the limit can't stop it. The **Spend** popover of a Lead with a limit says how many
+  turns that is, of the Lead and the agents under it (`useLeadTurnCoverage`).
+- A Lead's turn that goes on with another provider or a new chat costs the sum of its
+  runs (`earlierRunIds`). When one of them has no cost, the turn is charged its hold or
+  what is known of the others (`atLeastUsd`), the higher of the two, with `cost_known` 0. A
+  cost that arrives later replaces it and never goes below what was known. A stop and a
+  restart find the runs of the turn from the agent of the Lead since the hold
+  (`readAutoTurnUsd`), because the tree names only the first.
 - A reservation stored on an attempt row is read as holding nothing.
 
 The prompt tells Auto the spend left (`autoBudgetPromptLine`), never a count of

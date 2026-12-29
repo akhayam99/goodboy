@@ -22,6 +22,8 @@ export type DigestDelegation = Readonly<{
   createdAt: number;
   question: DigestQuestion | null;
   parentId?: string;
+  folderHolderId?: string;
+  isEnded?: boolean;
 }>;
 
 type SubstepNeedsParams = {
@@ -68,6 +70,12 @@ const openLine = ({ delegation, nowMs }: OpenLineParams): string => {
   }
   const age = ageLabel({ ms: nowMs - delegation.createdAt });
   const substep = delegation.parentId === undefined ? '' : ` (helps ${delegation.parentId})`;
+  if (delegation.folderHolderId !== undefined) {
+    return `- ${delegation.id} ${delegation.role}${substep}, not started: ${delegation.folderHolderId} writes in the same folder now, it starts after: ${task}`;
+  }
+  if (delegation.isEnded === true) {
+    return `- ${delegation.id} ${delegation.role}${substep}, finished, its result comes with the rest of the step: ${task}`;
+  }
   return `- ${delegation.id} ${delegation.role}${substep}, ${delegation.state.replace('_', ' ')} for ${age}: ${task}`;
 };
 

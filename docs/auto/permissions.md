@@ -176,8 +176,8 @@ Merging is the workspace's own row, never a level row.
 
 The pull request row is decided by one function, `pullRequestRowOf`
 (`packages/core/src/auto/pullRequestReach.ts`), through `leadPermissionsOf`:
-allow when the goal, the run guidance or the user's
-chat asks for a pull request in words (`readIsPullRequestAsked`, the same words
+allow when the person's own words in the goal, the run guidance or the user's
+chat ask for a pull request in words (`readIsPullRequestAsked`, the same words
 as `canReachPullRequest`), then allow when the run's level is at or above the
 workspace threshold (`reach.pullRequest`, a JSON level 1 to 5 or `"never"`,
 default 3, `readPullRequestFrom`), otherwise ask. A failed read of the setting
@@ -190,6 +190,8 @@ asks and the level menu all read this one function; no second computation.
 
 The chat counts through `readOperatorTexts`: the user's own messages in the
 Lead outbox (origin `operator` or none, never an agent's or a permission note),
+without the text of a task, a comment or a log they carry
+([untrusted-text.md](../architecture/untrusted-text.md) → Whose words they are),
 the last five of them, and only those newer than the latest scribe whose record
 is `opened`. The latest sentence that asks for or refuses a pull request decides
 (`pullRequestRequestTextOf`): a sentence that only mentions one decides nothing,
@@ -322,6 +324,30 @@ fact line carries the exact command and says it was denied (a `noted` row,
 `joinKey` `ask-denied:<id>`), so a force push is carded or handed over, never
 lost. A real grant of a covered command or an outside read comes later. The level
 does not change this check.
+
+No ask waits for a yes that can't work. When a child's turn ends, `refuseHopelessAsks`
+closes at once every ask that `hopelessAskFactOf`
+(`packages/core/src/auto/hopelessAskFactOf.ts`) knows no yes can serve: a command its
+job denies, a command outside the grants of a job that only has grants, or a file change
+of a job that changes no file. A chained command is read part by part, and the fact line
+names the part that stopped it. A `query mount fork`, `switch` or `attach` sends the Lead
+to its own mount block. The line reaches the Lead in the wake of that child. It only ever
+refuses, so a push, a merge, a delete and a path outside the mounts are as strict as before.
+
+An ask closes when its agent is done, replaced or let go by the Lead
+(`isAutoReturnDecided`). A no to a closed ask passes in silence; a yes says that the
+request is already closed.
+Once the closed ask is saved and the turn has settled, `refreshClosedAsks` reads the
+agent again here and in the other windows, so it stops showing as waiting for a permission.
+
+Reads of one folder by one agent, and the very same command asked twice, are one card with
+one answer (`sameAskKeyOf`). The card lists every file. A key or an `.env` file, a command
+that differs and a request kept only in part stay on their own. A saved rule also answers
+the open asks of that agent that it covers, never a chained command, and a yes never a key
+or an `.env` file (`answerCoveredAsks`, `isSecretPath`).
+In later turns the provider applies a saved read rule, and there it covers every file of that
+folder, a key and an `.env` too.
+The app's own `query` tool can't be forbidden from a card, because every agent reads through it.
 
 ### A remote branch delete
 

@@ -15,6 +15,7 @@ import { refuseOutcome } from '../refuseOutcome';
 import type { AgentVerbContext } from '../verbContext';
 import { autoMessageCountOf } from './autoMessageCountOf';
 import { delegationDeliveryIdOf } from './delegationDeliveryIdOf';
+import { messageQueuedChild } from './messageQueuedChild';
 import { QUEUE_DELIVERY_PREFIX } from '../../../slices/agentQueue/QUEUE_DELIVERY_PREFIX';
 
 export type MessageChildParams = Readonly<{
@@ -158,7 +159,14 @@ export const messageChild = async ({
   if (delegation.state === 'settled') {
     return resumeSettled({ ctx, command, delegation, text });
   }
-  if (!WORKING_STATES.includes(delegation.state)) {
+  const held =
+    delegation.state === 'accepted'
+      ? await messageQueuedChild({ ctx, grant, delegation, text })
+      : 'started';
+  if (held !== 'started') {
+    return held;
+  }
+  if (delegation.state !== 'accepted' && !WORKING_STATES.includes(delegation.state)) {
     return refuseOutcome({ code: 'not_running' });
   }
   const isQueued = await ctx.ports.queueChildMessage({

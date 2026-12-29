@@ -19,10 +19,6 @@
   > :where([data-block='metrics'], [data-block='timeline'], [data-block='code']) {
   max-width: none;
 }
-.artifact-prose[data-lead='true'] > div > div:first-child > p:first-child {
-  font-size: var(--text-title);
-  line-height: 28px;
-}
 .artifact-prose :where(table) {
   font-size: var(--text-ui);
   line-height: var(--text-ui--line-height);
@@ -30,8 +26,4 @@
 .artifact-prose :where(pre) {
   font-size: var(--text-meta);
   line-height: 20px;
-}
-.artifact-prose :where([data-tone='summary'], [data-tone='goal']) [data-block='callout-body'] {
-  font-size: var(--text-title);
-  line-height: 28px;
 }

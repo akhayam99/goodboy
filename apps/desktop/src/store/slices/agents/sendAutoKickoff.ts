@@ -12,6 +12,7 @@ type Params = {
   readonly agentId: AgentId;
   readonly text: string;
   readonly userText: string;
+  readonly ownText: string | undefined;
   readonly onKickoffAccepted: (() => void) | undefined;
 };
 
@@ -26,9 +27,18 @@ export const sendAutoKickoff = ({
   agentId,
   text,
   userText,
+  ownText,
   onKickoffAccepted,
 }: Params): void => {
-  void port({ agentId, sessionId, workspaceId, text, userText, origin: 'system' })
+  void port({
+    agentId,
+    sessionId,
+    workspaceId,
+    text,
+    userText,
+    ...(ownText !== undefined && { ownText }),
+    origin: 'system',
+  })
     .then((result) => {
       if (result === 'queued') {
         onKickoffAccepted?.();

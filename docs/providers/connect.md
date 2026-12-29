@@ -107,12 +107,12 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
 2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **TrustedRouter**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
 3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. TrustedRouter's list is public, so Goodboy checks the key at `{base URL}/key` first and then reads the list without it. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
-4. Untick the models you do not want. TrustedRouter lists hundreds, so you tick the ones you want instead, and only those are saved. A list of more than 20 has a search. Rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
+4. Every model starts off. Turn on the ones you want, or click **Turn on all** when there are 20 or fewer. A list of more than 20 has a search. For TrustedRouter only the ones you turn on are saved. Rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
 5. Click **Add n models**
 
 The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
 
-A provider you add is off for Auto until you turn it on in **Order** on Workspace, Models.
+A model you turn on starts as Standard. Auto may use it at once while the workspace has no saved **Order** (Workspace, Models). All added providers share one place there, which starts off when the **Order** was saved before the first one was added.
 
 ## An agent you run
 

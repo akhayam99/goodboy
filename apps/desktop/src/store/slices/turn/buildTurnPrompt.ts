@@ -38,6 +38,7 @@ import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathO
 import { buildGoalAttachmentsBlock } from './turnHelpers';
 import { hintImagesForStep } from './hintImages/hintImagesForStep';
 import { resolveTurnAudience } from './turnAudience';
+import { framedSlotsOf } from '../../runtime/outsideText/framedSlotsOf';
 import { briefSlotsOf } from './sharedContext/briefSlotsOf';
 import { AUTO_CONFINED_ROLE, confinedRoleOf } from './confinedRoleOf';
 import { isAutoChildTurn } from './isAutoChildTurn';
@@ -120,7 +121,7 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     claudeFlags = { permissionMode, allowedTools: permissionOnceAllows };
   }
 
-  const sharedSlots = get().sessionSlots[sessionId] ?? [];
+  const sharedSlots = framedSlotsOf({ slots: get().sessionSlots[sessionId] ?? [] });
 
   const agentRowEarly =
     (get().sessionPhaseRuns[sessionId] ?? []).find((s) => s.id === activeAgentId) ?? null;

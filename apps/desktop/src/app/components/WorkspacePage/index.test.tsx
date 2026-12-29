@@ -187,7 +187,17 @@ describe('the Workspace page', () => {
       checkRepoDivergence: async () => 'skipped',
       loadProjectGitStatus: async () => undefined,
       pullRepoBases: async () => {
-        useAppStore.setState({ repoPull: { [project.id]: { kind: 'refused', reason: refusal } } });
+        useAppStore.setState({
+          repoPull: {
+            [project.id]: {
+              kind: 'refused',
+              behind: 1,
+              reason: refusal,
+              gitWords: null,
+              isPassing: false,
+            },
+          },
+        });
         return [];
       },
       repoDivergence: {

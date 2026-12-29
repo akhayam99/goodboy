@@ -1,6 +1,7 @@
 import type { SessionAttentionReason, SessionId } from '@goodboy/types';
 import { agentPlace, sessionPlace, useAppStore } from '../../store';
 import { openAskedTab } from '../browser/openAskedTab';
+import { askedQuestionsOf } from '../../store/slices/open-questions/held/askedQuestionsOf';
 import { createLatestOnly } from '../../store/runtime/state-writes/latestOnly';
 import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
 import { selectSessionById } from '../../store/slices/sessions/selectSessionById';
@@ -9,6 +10,8 @@ import { ATTENTION_HANDLED_EVENT } from './attentionHandledEvent';
 import { attentionPlace } from './attentionPlace';
 import type { AttentionTarget } from './attentionTarget';
 import { landExactPlace } from './landExactPlace';
+import { requestMountIdOf } from './requestMountIdOf';
+import { waitingQuestionsOf } from './waitingQuestionsOf';
 
 export type AttentionLanding = 'landed' | 'handled';
 
@@ -23,15 +26,43 @@ type LandParams = Params & {
 
 const LANDING_KEY = 'landing';
 
-type ShowTabParams = {
+type ShowParams = {
   readonly sessionId: SessionId;
   readonly reason: SessionAttentionReason;
 };
 
-const showTabOf = ({ sessionId, reason }: ShowTabParams): void => {
+const showSubjectOf = ({ sessionId, reason }: ShowParams): void => {
   if (reason === 'browser-ask') {
     openAskedTab({ sessionId });
+    return;
   }
+  if (reason !== 'open-question') {
+    return;
+  }
+  const state = useAppStore.getState();
+  const [question] = waitingQuestionsOf({
+    questions: askedQuestionsOf({ state, sessionId }),
+    agents: state.sessionPhaseRuns[sessionId] ?? [],
+  });
+  if (question?.createdByAgentId != null) {
+    state.requestOpenQuestionScroll({
+      agentId: question.createdByAgentId,
+      questionId: question.id,
+    });
+  }
+};
+
+const goTo = ({ sessionId, reason }: ShowParams): void => {
+  const state = useAppStore.getState();
+  state.navigate({
+    to: attentionPlace({
+      state,
+      sessionId,
+      reason,
+      mountId: requestMountIdOf({ state, sessionId, reason }),
+    }),
+  });
+  showSubjectOf({ sessionId, reason });
 };
 
 const latestLanding = createLatestOnly();
@@ -64,8 +95,7 @@ const landOf = async ({
     return 'landed';
   }
   if (isFreshOpen) {
-    state.navigate({ to: attentionPlace({ state, sessionId, reason }) });
-    showTabOf({ sessionId, reason });
+    goTo({ sessionId, reason });
     return 'landed';
   }
   const info = stageInfoOf(state, session);
@@ -74,8 +104,7 @@ const landOf = async ({
     state.navigate({ to: restingPlace });
     return 'handled';
   }
-  state.navigate({ to: attentionPlace({ state, sessionId, reason }) });
-  showTabOf({ sessionId, reason });
+  goTo({ sessionId, reason });
   return 'landed';
 };
 

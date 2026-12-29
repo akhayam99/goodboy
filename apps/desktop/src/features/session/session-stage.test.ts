@@ -150,6 +150,22 @@ describe('the reason table', () => {
 });
 
 describe('attentionWordsOf', () => {
+  it('says who wrote the one new reply, and counts several', () => {
+    expect(
+      attentionWordsOf({
+        reason: 'unread-reply',
+        counts: { unreadCount: 1, unreadFrom: 'Scribe' },
+      }),
+    ).toBe('New reply from Scribe');
+    expect(
+      attentionWordsOf({
+        reason: 'unread-reply',
+        counts: { unreadCount: 3, unreadFrom: 'Scribe' },
+      }),
+    ).toBe('3 new replies');
+    expect(attentionWordsOf({ reason: 'unread-reply' })).toBe('New reply');
+  });
+
   it('pluralises from the count', () => {
     expect(attentionWordsOf({ reason: 'open-question', counts: { openQuestionCount: 1 } })).toBe(
       '1 question for you',

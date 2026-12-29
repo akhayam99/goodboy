@@ -52,7 +52,6 @@ const ALLOWED_REASONS: ReadonlyArray<string> = [
   'acts on a selection inside an open view; say the command that opens it and use the keys there',
   'opens a system dialog, nothing to say aloud',
   'records a call: start, pause and stop it on the call chip, where the recording shows',
-  'a session owns its branch: say the session, or start a new one on the project',
   NOT_BY_VOICE,
 ];
 

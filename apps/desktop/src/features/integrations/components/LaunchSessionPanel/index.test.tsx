@@ -45,6 +45,8 @@ import type { IssueBriefSource } from '../../../../store/slices/issue-briefs/typ
 
 const WORKSPACE_ID = 'workspace-1' as WorkspaceId;
 
+const SOURCE = 'the task acme/web#7';
+
 const EXTERNAL_TASK = {
   provider: 'gitlab' as const,
   externalId: '71',
@@ -120,6 +122,7 @@ describe('LaunchSessionPanel', () => {
       workspaceId: WORKSPACE_ID,
       goal: 'Fix the flake',
       externalTasks: [EXTERNAL_TASK],
+      outsideTexts: [{ source: SOURCE, text: 'Fix the flake' }],
     });
   });
 
@@ -231,6 +234,7 @@ describe('LaunchSessionPanel', () => {
       workspaceId: WORKSPACE_ID,
       goal: 'Fix the flake',
       externalTasks: [EXTERNAL_TASK],
+      outsideTexts: [{ source: SOURCE, text: 'Fix the flake' }],
     });
   });
 
@@ -250,6 +254,10 @@ describe('LaunchSessionPanel', () => {
       goal: BRIEF_GOAL,
       title: 'Stabilize the checkout test',
       externalTasks: [EXTERNAL_TASK],
+      outsideTexts: ['Fix the flake', BRIEF_GOAL, 'Stabilize the checkout test'].map((text) => ({
+        source: SOURCE,
+        text,
+      })),
     });
   });
 

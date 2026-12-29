@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { TurnRoleInsight } from '@goodboy/db';
+import type { ModelOutcomeRow } from '@goodboy/db/model-outcomes';
 import {
   EmptyState,
   ErrorStrip,
@@ -13,6 +14,7 @@ import { HistoryStartNote } from '../../../../shared/components/HistoryStartNote
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
 import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
+import type { ImpactRead } from '../../hooks/useImpactRead';
 import type { ImpactRouting } from '../../hooks/useImpactRouting';
 import { turnShareOf } from '../../lib';
 import { AgentRoleRow } from './AgentRoleRow';
@@ -46,22 +48,29 @@ const HEAD = 'px-2 py-2';
 
 const HEAD_RIGHT = 'px-2 py-2 text-right';
 
+const NO_OUTCOMES: ReadonlyArray<ModelOutcomeRow> = [];
+
 type Props = {
   readonly frame: PaneFrame;
   readonly routing: ImpactRouting;
+  readonly outcomes: ImpactRead<ReadonlyArray<ModelOutcomeRow>>;
   readonly historyStartMs: number | null;
 };
 
-export const AgentsPanel = ({ frame, routing, historyStartMs }: Props) => {
+export const AgentsPanel = ({ frame, routing, outcomes, historyStartMs }: Props) => {
   const [openRole, setOpenRole] = useState<string | null>(null);
   const insight = routing.insight.data;
+  const failed = [
+    { label: 'agent turns', error: routing.insight.error, retry: routing.retry },
+    { label: 'check results', error: outcomes.result.error, retry: outcomes.retry },
+  ].filter((read) => read.error !== null);
   return (
     <PaneShell scroll="body" page="impact" {...frame}>
       <HistoryStartNote startMs={historyStartMs} kept="turns" />
       <ErrorStrip
-        labels={routing.insight.error === null ? [] : ['agent turns']}
-        error={routing.insight.error}
-        onRetry={routing.retry}
+        labels={failed.map((read) => read.label)}
+        error={failed[0]?.error ?? null}
+        onRetry={() => failed.forEach((read) => read.retry())}
       />
       {routing.isLoading ? <StatCardsSkeleton label="Loading agent turns" /> : null}
       <div className="grid grid-cols-2 gap-default lg:grid-cols-3">
@@ -114,6 +123,7 @@ export const AgentsPanel = ({ frame, routing, historyStartMs }: Props) => {
                 <AgentRoleRow
                   key={entry.role}
                   entry={entry}
+                  outcomes={outcomes.result.data ?? NO_OUTCOMES}
                   isOpen={openRole === entry.role}
                   onToggle={() => setOpenRole(openRole === entry.role ? null : entry.role)}
                 />

@@ -9,6 +9,7 @@ import { AgentRowList, type AgentRowItem } from './AgentRowList';
 import { agentRowsOf } from './agentRowsOf';
 import { askOwnersOf } from './askOwnersOf';
 import { delegationArtifactsOf } from './delegationArtifactsOf';
+import { folderWaitTextOf } from './folderWaitTextOf';
 import { groupFactsOf } from './groupFactsOf';
 import { groupTriesOf } from './groupTriesOf';
 import { useRowArrivals } from './hooks/useRowArrivals';
@@ -73,7 +74,9 @@ export const AutoDelegationLines = ({
           revision={row.revision}
           isNotOk={false}
           handoff={row.handoff?.sentence ?? null}
-          waitText="Waiting"
+          waitText={
+            folderWaitTextOf({ delegation, view, graph: model?.graph ?? null }) ?? 'Waiting'
+          }
           moreWork={moreWorkOf({ delegation, delegations: view.delegations })}
           project={facts.projectOf({ delegation })}
           tries={tries.byDelegation.get(delegation.id) ?? []}

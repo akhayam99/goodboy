@@ -372,7 +372,7 @@ export const BrandLimitsScene = () => {
       loadSessionDismissedQuestions: async () => undefined,
       loadAgentTranscript: async () => undefined,
       navigate: studioOnlyNavigate(),
-      markAgentViewed: async () => undefined,
+      markAgentSeen: async () => undefined,
       ensureProjectMounted: async () => undefined,
       recordSessionEvent: async () => undefined,
     } as never);

@@ -1,8 +1,9 @@
-import { autoJobOfName, AUTO_NOTED_CODE } from '@goodboy/core/auto';
+import { autoJobOfName } from '@goodboy/core/auto';
 import { getAutoTree, listAutoDelegations, type AutoDelegation, type AutoTree } from '@goodboy/db';
 import { delegationReplacesOf } from '../../../../features/auto/delegationReplacesOf';
-import { writeRefusal } from '../mount/writeRefusal';
+import { isAutoReturnDecided } from '../../../../features/auto/isAutoReturnDecided';
 import type { AgentVerbContext } from '../verbContext';
+import { noteDeniedAsks } from './noteDeniedAsks';
 
 export type RetireAsksParams = Readonly<{
   ctx: AgentVerbContext;
@@ -33,12 +34,12 @@ export const retireAsks = async ({ ctx, tree }: RetireAsksParams): Promise<void>
     }
   }
   for (const delegation of latest.values()) {
-    const isSettled = delegation.state === 'settled';
-    if (
-      isOver ||
-      (isSettled &&
-        (delegation.outcome !== 'blocked' || isReplacedByOther({ delegation, delegations })))
-    ) {
+    const isClosed =
+      delegation.state === 'settled' &&
+      (delegation.outcome !== 'blocked' ||
+        isAutoReturnDecided({ delegation, delegations }) ||
+        isReplacedByOther({ delegation, delegations }));
+    if (isOver || isClosed) {
       const job = autoJobOfName({ name: delegation.role });
       const denied = ctx.ports.retireAsks({
         sessionId: tree.sessionId,
@@ -50,21 +51,7 @@ export const retireAsks = async ({ ctx, tree }: RetireAsksParams): Promise<void>
       if (full === null) {
         continue;
       }
-      for (const ask of denied) {
-        await writeRefusal({
-          ctx,
-          tree: full,
-          runId: ask.runId,
-          action: 'ask',
-          code: AUTO_NOTED_CODE,
-          text:
-            ask.fact === undefined
-              ? `App fact: the ${delegation.role} asked to run \`${ask.call}\` and nobody answered, so it was denied and not run. Ask the user, or give it to the job whose row covers it.`
-              : `App fact: the ${delegation.role} asked to run \`${ask.call}\` and nobody answered. ${ask.fact}`,
-          roles: [],
-          joinKey: `ask-denied:${ask.toolUseId}`,
-        });
-      }
+      await noteDeniedAsks({ ctx, tree: full, delegation, denied });
     }
   }
 };

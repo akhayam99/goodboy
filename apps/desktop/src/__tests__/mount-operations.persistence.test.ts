@@ -53,6 +53,7 @@ vi.mock('../features/worktree/worktree', () => ({
 
 import { insertSessionMount, listMountOperations, listSessionMounts } from '@goodboy/db';
 import { createProjectMountsSlice } from '../store/slices/project-mounts/index';
+import { plannedMountId } from '../store/slices/project-mounts/mountOperations';
 import {
   createMountRecoveryDatabase,
   mountRecoveryFixture,
@@ -198,6 +199,25 @@ describe('mount operations against a real database', () => {
     expect(h.createWorktree).toHaveBeenCalledTimes(1);
     const rows = await listSessionMounts({ db, sessionId: RECOVERY_SESSION_ID });
     expect(rows).toHaveLength(1);
+  });
+
+  it('keeps the id it planned when the folder failed and the request comes again', async () => {
+    const { slice } = makeSlice();
+    const request = {
+      sessionId: RECOVERY_SESSION_ID,
+      projectId: RECOVERY_PROJECT_ID,
+      branch: 'ak/first',
+      requestId: 'request-1',
+    };
+    h.createWorktree.mockRejectedValueOnce(new Error('No space left on device'));
+    await expect(slice.forkMount(request)).rejects.toThrow();
+    const [operation] = await journal();
+
+    const mount = await slice.forkMount(request);
+
+    expect(operation).toBeDefined();
+    expect(mount.id).toBe(operation === undefined ? null : plannedMountId({ operation }));
+    expect(await listSessionMounts({ db, sessionId: RECOVERY_SESSION_ID })).toHaveLength(1);
   });
 
   it('never replays a settled request onto a fork of another branch', async () => {

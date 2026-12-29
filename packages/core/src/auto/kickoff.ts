@@ -177,7 +177,7 @@ const NEEDS_RULE =
   'When you cannot finish without a scout or an investigator, add `needs="scout"` or `needs="investigator"` to that question block: the Lead may start one and answers you with its report.';
 
 const RETURN_NEEDS_RULE =
-  '`needs` is one of: `shell` (a command must run), `writer` (files must change), `role:<role>` (another role must do a part, for example `role:planner`), `decision` (the Lead must choose between options) or `user` (only the user can give it).';
+  '`needs` is one of: `shell` (a command must run), `writer` (files must change), `branch` (the work belongs on another branch or a newer base), `role:<role>` (another role must do a part, for example `role:planner`), `decision` (the Lead must choose between options) or `user` (only the user can give it).';
 
 const READING_REPORT_RULE =
   'You read only: write your report in this reply, as the expected output above, also when you return. Never write it to a plan file.';

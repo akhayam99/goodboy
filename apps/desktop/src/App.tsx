@@ -52,6 +52,7 @@ import { useKeepFullScreenOnEscape } from './shared/hooks/useKeepFullScreenOnEsc
 import { useTitlebarInset } from './shared/hooks/useTitlebarInset';
 import { useUnhandledRejectionNotice } from './shared/hooks/useUnhandledRejectionNotice';
 import { useArtifactMirror } from './features/artifacts/hooks/useArtifactMirror';
+import { useSlackDraftCheck } from './features/integrations/slack/hooks/useSlackDraftCheck';
 import { useMonitoringSignalRefresh } from './features/monitoring/hooks/useMonitoringSignalRefresh';
 import { useAppStore, useCurrentSession, useCurrentWorkspace } from './store';
 import { useGithubPolling } from './features/integrations/github/hooks/useGithubPolling';
@@ -139,6 +140,7 @@ export const App = () => {
   useWindowLayout();
   useBrowserWindowShortcuts();
   useArtifactMirror({ isReady: hydrated });
+  useSlackDraftCheck({ isReady: hydrated });
   useMonitoringSignalRefresh({ isReady: hydrated });
   useTitlebarInset();
   useKeepFullScreenOnEscape();

@@ -12,27 +12,27 @@
   --print-rule: var(--color-border-soft);
   --print-accent: var(--color-primary);
   --print-wash: var(--color-subtle);
-  --print-eyebrow-size: 11px;
+  --print-eyebrow-size: 12px;
   --print-eyebrow-line: 16px;
-  --print-title-size: 32px;
-  --print-title-line: 38px;
-  --print-lead-size: 18px;
-  --print-lead-line: 28px;
-  --print-metric-size: 26px;
-  --print-metric-line: 30px;
-  --print-h2-size: 21px;
-  --print-h2-line: 28px;
+  --print-title-size: 28px;
+  --print-title-line: 34px;
+  --print-lead-size: 15px;
+  --print-lead-line: 25px;
+  --print-metric-size: 18px;
+  --print-metric-line: 24px;
+  --print-h2-size: 18px;
+  --print-h2-line: 26px;
   --print-h3-size: 15px;
   --print-h3-line: 24px;
   --print-body-size: 15px;
   --print-body-line: 25px;
   --print-small-size: 13px;
   --print-small-line: 20px;
-  --print-caption-size: 11px;
+  --print-caption-size: 12px;
   --print-caption-line: 16px;
   --print-measure: 660px;
-  --print-lead-measure: 600px;
-  --print-h2-gap: 48px;
+  --print-lead-measure: 660px;
+  --print-h2-gap: 36px;
   --print-h3-gap: 24px;
   background: none;
   color: var(--print-ink);
@@ -46,7 +46,8 @@
 .print-sheet[data-medium='file'] {
   background: var(--print-paper);
   margin: 0 auto;
-  max-width: 760px;
+  box-sizing: border-box;
+  max-width: 960px;
   padding: 48px 56px 64px;
 }
 .print-sheet[data-page='landscape'] {
@@ -54,15 +55,15 @@
 }
 @media print {
   .print-sheet {
-    --print-eyebrow-size: 7.5pt;
+    --print-eyebrow-size: 8.5pt;
     --print-eyebrow-line: 9.75pt;
     --print-title-size: 22pt;
     --print-title-line: 25pt;
-    --print-lead-size: 11.5pt;
-    --print-lead-line: 17pt;
-    --print-metric-size: 17pt;
-    --print-metric-line: 19.5pt;
-    --print-h2-size: 14pt;
+    --print-lead-size: 10pt;
+    --print-lead-line: 15pt;
+    --print-metric-size: 13pt;
+    --print-metric-line: 17pt;
+    --print-h2-size: 13pt;
     --print-h2-line: 17.5pt;
     --print-h3-size: 10.5pt;
     --print-h3-line: 13pt;
@@ -70,7 +71,7 @@
     --print-body-line: 15pt;
     --print-small-size: 8.5pt;
     --print-small-line: 11pt;
-    --print-caption-size: 7.5pt;
+    --print-caption-size: 8.5pt;
     --print-caption-line: 9.75pt;
     --print-measure: 150mm;
     --print-lead-measure: 150mm;
@@ -95,20 +96,21 @@
   gap: 10px;
 }
 .print-sheet .print-eyebrow {
-  align-items: baseline;
+  align-items: center;
   display: flex;
   gap: 16px;
   justify-content: space-between;
+  min-width: 0;
 }
-.print-sheet .print-kind,
-.print-sheet .print-date,
+.print-sheet .print-facts {
+  min-width: 0;
+}
+.print-sheet .print-facts,
 .print-sheet .print-contents-label {
   color: var(--print-muted);
   font-size: var(--print-eyebrow-size);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 400;
   line-height: var(--print-eyebrow-line);
-  text-transform: uppercase;
 }
 .print-sheet .print-title {
   color: var(--print-ink);
@@ -191,14 +193,6 @@
 .print-sheet .print-body > div > div:has(> h3) {
   margin-top: var(--print-h3-gap);
 }
-.print-sheet .print-body > div > div > h2 {
-  border-top: 0.5pt solid var(--print-rule);
-  padding-top: 16px;
-}
-.print-sheet .print-body > div > div:first-child > h2 {
-  border-top: 0;
-  padding-top: 0;
-}
 .print-sheet
   .print-body
   > div
@@ -260,19 +254,15 @@
 .print-sheet .print-body h4 {
   font-size: var(--print-body-size);
   letter-spacing: normal;
-  text-transform: none;
 }
 .print-sheet .print-body h5 {
   color: var(--print-muted);
   font-size: var(--print-caption-size);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .print-sheet .print-body h6 {
   color: var(--print-muted);
   font-size: var(--print-small-size);
   letter-spacing: normal;
-  text-transform: none;
 }
 .print-sheet .print-body :is(ul, ol) {
   break-inside: auto;
@@ -394,7 +384,7 @@
   letter-spacing: -0.01em;
   padding: 0;
 }
-.print-sheet .print-body pre {
+.print-sheet[data-medium='file'] .print-body pre {
   background: var(--print-wash);
   border: 0;
   border-radius: 4px;
@@ -412,24 +402,24 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-.print-sheet .print-body pre code {
+.print-sheet[data-medium='file'] .print-body pre code {
   font-size: inherit;
 }
-.print-sheet .print-body pre span {
+.print-sheet[data-medium='file'] .print-body pre span {
   color: var(--print-ink);
 }
-.print-sheet .print-body pre .text-syntax-comment {
+.print-sheet[data-medium='file'] .print-body pre .text-syntax-comment {
   color: var(--print-muted);
   font-style: italic;
 }
-.print-sheet .print-body pre :is(.text-syntax-keyword, .text-success) {
+.print-sheet[data-medium='file'] .print-body pre :is(.text-syntax-keyword, .text-success) {
   font-weight: 700;
 }
-.print-sheet .print-body pre .text-danger {
+.print-sheet[data-medium='file'] .print-body pre .text-danger {
   text-decoration: line-through;
 }
-.print-sheet .print-body div:has(> table) {
-  overflow: visible;
+.print-sheet[data-medium='file'] .print-body div:has(> table) {
+  overflow-x: auto;
   min-width: 0;
 }
 .print-sheet .print-body table {
@@ -440,19 +430,19 @@
   table-layout: auto;
   width: 100%;
 }
-.print-sheet .print-body thead {
+.print-sheet[data-medium='file'] .print-body thead {
   display: table-header-group;
 }
-.print-sheet .print-body tr {
+.print-sheet[data-medium='file'] .print-body tr {
   break-inside: avoid;
   page-break-inside: avoid;
   border: 0;
 }
-.print-sheet .print-body tbody tr:nth-child(even) {
+.print-sheet[data-medium='file'] .print-body tbody tr:nth-child(even) {
   background: var(--print-wash);
 }
-.print-sheet .print-body th,
-.print-sheet .print-body td {
+.print-sheet[data-medium='file'] .print-body th,
+.print-sheet[data-medium='file'] .print-body td {
   border: 0;
   font-size: inherit;
   font-variant-numeric: tabular-nums;
@@ -461,19 +451,18 @@
   padding: 6px 12px;
   vertical-align: top;
 }
-.print-sheet .print-body td:first-child,
-.print-sheet .print-body th:first-child {
+.print-sheet[data-medium='file'] .print-body td:first-child,
+.print-sheet[data-medium='file'] .print-body th:first-child {
   padding-left: 4px;
 }
-.print-sheet .print-body td code {
-  overflow-wrap: anywhere;
-}
-.print-sheet .print-body th {
+.print-sheet[data-medium='file'] .print-body th {
   color: var(--print-muted);
   font-size: var(--print-caption-size);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  text-align: left;
+}
+.print-sheet[data-medium='file'] .print-body [data-block='path-line'] {
+  display: block;
 }
 .print-sheet .print-body blockquote {
   border-left: 1pt solid var(--print-rule);
@@ -522,6 +511,7 @@
   display: block;
   font-size: var(--print-body-size);
   line-height: var(--print-body-line);
+  max-width: var(--print-measure);
   padding: 8px 11px 9px;
 }
 .print-sheet .print-body [data-block='callout'][data-color='muted'] {
@@ -536,12 +526,10 @@
   color: var(--print-muted);
   display: flex;
   font-size: var(--print-caption-size);
-  font-weight: 600;
+  font-weight: 500;
   gap: 4px;
-  letter-spacing: 0.08em;
   line-height: 1.3;
   margin-bottom: 4px;
-  text-transform: uppercase;
 }
 .print-sheet .print-body [data-block='callout-label'] svg {
   color: var(--print-tone);
@@ -580,18 +568,15 @@
   display: inline-block;
   font-size: var(--print-caption-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
   line-height: 1.5;
   margin: 0 1px;
   padding: 0 4px;
-  text-transform: uppercase;
   vertical-align: 0.08em;
   white-space: nowrap;
 }
 .print-sheet .print-body [data-block='chip'][data-labelled] {
   font-size: var(--print-small-size);
   letter-spacing: 0;
-  text-transform: none;
   vertical-align: 0.02em;
 }
 .print-sheet .print-body [data-block='chip'] svg {
@@ -615,11 +600,9 @@
 .print-sheet .print-body [data-block='facts'] dt {
   color: var(--print-muted);
   font-size: var(--print-caption-size);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  line-height: calc(var(--print-body-size) * 1.45);
+  font-weight: 500;
+  line-height: var(--print-body-line);
   padding: 0;
-  text-transform: uppercase;
 }
 .print-sheet .print-body [data-block='facts'] dd {
   color: var(--print-ink);
@@ -648,10 +631,8 @@
 .print-sheet .print-body [data-block='metric'] > span:first-child {
   color: var(--print-muted);
   font-size: var(--print-caption-size);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-weight: 500;
   line-height: 1.3;
-  text-transform: uppercase;
 }
 .print-sheet .print-body [data-block='metric-value'] {
   color: var(--print-ink);
@@ -728,8 +709,6 @@
   color: var(--print-muted);
   font-size: var(--print-caption-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .print-sheet .print-body [data-block='compare-col'][data-side='after'] > span:first-child {
   color: var(--print-ink);
@@ -749,8 +728,6 @@
   color: var(--print-muted);
   font-size: var(--print-caption-size);
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 .print-sheet .print-body [data-block='bar'] svg {
   display: block;
@@ -824,7 +801,7 @@
 }
 .print-sheet .print-body div:has(> .lucide-image-off) > div > span:last-child,
 .print-sheet .print-body .lucide-image-off,
-.print-sheet .print-body button {
+.print-sheet[data-medium='file'] .print-body button {
   display: none;
 }
 @media print {
@@ -832,6 +809,13 @@
     max-width: none;
     min-height: 0;
     padding: 0;
+  }
+  .print-sheet[data-medium='file'] {
+    max-width: none;
+    padding: 0;
+  }
+  .print-sheet[data-medium='file'] .print-body div:has(> table) {
+    overflow: visible;
   }
   .print-sheet[data-page='landscape'] {
     max-width: none;

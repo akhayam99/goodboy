@@ -59,10 +59,11 @@ fn fetch_remote_authenticated(
     remote: &str,
     token: Option<&str>,
 ) -> Result<(), WorktreeError> {
-    let result = crate::remote_auth::run_git_authenticated(
+    let result = crate::remote_auth::fetch_in_english(
         &["fetch", "--no-tags", remote],
         checkout_path,
         token,
+        None,
     )
     .map_err(|error| WorktreeError::Git {
         message: error.to_string(),

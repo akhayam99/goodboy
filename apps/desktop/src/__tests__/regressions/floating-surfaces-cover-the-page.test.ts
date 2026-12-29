@@ -56,10 +56,6 @@ const EXEMPT: ReadonlyMap<string, string> = new Map([
     'follows the pointer inside the workflow editor',
   ],
   [
-    'apps/desktop/src/features/workspace/pinDrag/PinDropGhost.tsx',
-    'marks a drop place in the sidebar',
-  ],
-  [
     'apps/desktop/src/features/workspace/components/SessionSwitcher/index.tsx',
     'SwitcherPanel draws the box and marks itself',
   ],

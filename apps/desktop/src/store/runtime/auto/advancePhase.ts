@@ -10,10 +10,9 @@ import {
 } from '@goodboy/db';
 import { readLatestUserAt } from './returns/readLatestUserAt';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
-import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
-import { queuedStartableOf } from './slots/queuedStartableOf';
-import { readFreeSlots } from './slots/readFreeSlots';
-import { readLiveDelegationIds } from './slots/readLiveDelegationIds';
+import { isStepRunning } from './returns/isStepRunning';
+import { rowsOfSettledStep } from './returns/rowsOfSettledStep';
+import { readNextToStart } from './slots/readNextToStart';
 import type { AgentVerbContext } from './verbContext';
 
 export type AdvancePhaseParams = Readonly<{
@@ -81,18 +80,6 @@ const targetPhaseOf = ({
   }
 };
 
-type LaunchableParams = {
-  readonly open: ReadonlyArray<AutoDelegation>;
-  readonly free: number;
-  readonly liveIds: ReadonlySet<string>;
-};
-
-const launchableCountOf = ({ open, free, liveIds }: LaunchableParams): number => {
-  const starting = open.filter((delegation) => delegation.state === 'starting').length;
-  const queued = queuedStartableOf({ open, liveIds, launching: new Set() }).length;
-  return starting + Math.min(queued, free);
-};
-
 type SoloPhaseParams = {
   readonly ctx: AgentVerbContext;
   readonly tree: AutoTree;
@@ -157,18 +144,15 @@ export const advancePhase = async ({ ctx, treeId }: AdvancePhaseParams): Promise
   const waiting = (await listAutoOutbox({ db: ctx.db, treeId, states: ['pending'] })).filter(
     (row) => row.generation === tree.generation,
   );
+  const next = await readNextToStart({ db: ctx.db, treeId, open });
   const pending = rowsOfSettledStep({
     pending: waiting,
-    isRunning: isStepRunning({ open }),
+    isRunning: isStepRunning({ open, next }),
   });
   const target = targetPhaseOf({
     tree,
     openCount: open.length,
-    launchableCount: launchableCountOf({
-      open,
-      free: await readFreeSlots({ db: ctx.db, treeId }),
-      liveIds: await readLiveDelegationIds({ db: ctx.db, treeId }),
-    }),
+    launchableCount: next.starting.length + next.queued.length,
     pendingResultsCount: pending.filter((row) => row.kind === 'results').length,
     pendingCount: pending.length,
     hasDelegations: all.length > 0,

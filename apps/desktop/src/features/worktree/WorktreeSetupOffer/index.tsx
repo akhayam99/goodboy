@@ -8,9 +8,9 @@ import {
 import { useEffect, useState } from 'react';
 import type { Agent, MountId, SessionId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
+import { trustSetup } from '../../repoTrust/trustSetup';
 import { actionIntentOf } from '../../actions/actionIntentOf';
 import { useAppStore } from '../../../store';
-import { pluralize } from '../../../shared/utils/pluralize';
 import { formatDuration } from '../../../shared/utils/time/formatDuration';
 import { useElapsedMs } from '../../../shared/hooks/useElapsedMs';
 import {
@@ -19,6 +19,7 @@ import {
   setupOfferValueOf,
   type SetupOffer,
 } from '../newWorktreeSettings';
+import { carriedLineOf } from './carriedLineOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -39,21 +40,6 @@ type SaveParams = {
   readonly next: SetupOffer;
   readonly title: string;
   readonly recovery: ErrorRecovery;
-};
-
-type LineParams = {
-  readonly offer: SetupOffer;
-};
-
-const carriedLine = ({ offer }: LineParams): string => {
-  if (offer.carried === 0 && offer.skipped === 0) {
-    return '';
-  }
-  const copied =
-    offer.carried === 0 ? 'Copied no file.' : `Copied ${pluralize(offer.carried, 'file')}.`;
-  return offer.skipped === 0
-    ? copied
-    : `${copied} ${pluralize(offer.skipped, 'file')} left where they were.`;
 };
 
 type TextParams = {
@@ -111,7 +97,12 @@ export const WorktreeSetupOffer = ({
 
   useEffect(() => {
     const stored = setupOfferOf({ raw });
-    if (!hasAgentWorked || stored === null || stored.state !== 'offered') {
+    if (
+      !hasAgentWorked ||
+      stored === null ||
+      stored.state !== 'offered' ||
+      stored.isHeld === true
+    ) {
       return;
     }
     saveSetting(key, setupOfferValueOf({ offer: { ...stored, state: 'done' } })).catch(
@@ -145,6 +136,14 @@ export const WorktreeSetupOffer = ({
       return;
     }
     setIsRunning(true);
+    void trustSetup({ path: worktreePath }).catch((error: unknown) =>
+      reportError({
+        recovery: NOTHING_CHANGED,
+        title: "Couldn't remember this project's setup",
+        error,
+        sessionId,
+      }),
+    );
     try {
       const result = await runDiscoveredScript({
         sessionId,
@@ -229,11 +228,12 @@ export const WorktreeSetupOffer = ({
       />
     );
   }
-  if (hasAgentWorked) {
+  if (hasAgentWorked && offer.isHeld !== true) {
     return null;
   }
-  const carried = carriedLine({ offer });
-  const proposed = command === null ? '' : `Setup proposed: ${command}.`;
+  const carried = carriedLineOf({ offer });
+  const wait = offer.isHeld === true ? 'waits for you' : 'proposed';
+  const proposed = command === null ? '' : `Setup ${wait}: ${command}.`;
   const detail = [carried, proposed].filter((part) => part !== '').join(' ');
   return (
     <Notice

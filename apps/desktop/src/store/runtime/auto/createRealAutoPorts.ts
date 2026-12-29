@@ -1,12 +1,7 @@
 import { deniedCallsOf } from './asks/deniedCallsOf';
-import { askBatchOf } from '../../../features/permissions/askBatchOf';
-import {
-  childAskCallOf,
-  childAskVerdictOf,
-  isUsableMount,
-  pathsOfPatch,
-  type PickableMount,
-} from '@goodboy/core/auto';
+import { refreshClosedAsks } from './asks/refreshClosedAsks';
+import { retireOpenAsks } from './asks/retireOpenAsks';
+import { isUsableMount, pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
   brandId,
@@ -36,7 +31,6 @@ import type {
   AutoPorts,
   CancelRunParams,
   ChildStartOutcome,
-  DeniedAsk,
   LookupDeliveryRunParams,
   ReadMountSnapshotParams,
   StartChildTurnParams,
@@ -44,7 +38,10 @@ import type {
 import { listAutoChecks } from './listAutoChecks';
 import { applyLeadEditPortOf } from './edit/applyLeadEditPortOf';
 import { attachAutoMount } from './mount/attachAutoMount';
+import { forkAutoBranch } from './mount/forkAutoBranch';
 import { mountAutoProject } from './mount/mountAutoProject';
+import { readMountSetupFact } from '../../slices/project-mounts/prepareNewWorktree/readMountSetupFact';
+import { waitForAutoMount } from './mount/waitForAutoMount';
 import { mountAutoTaskFolders } from './mountAutoTaskFolders';
 import {
   makeBranchFactsReaders,
@@ -98,9 +95,13 @@ export type RealAutoPortsDeps = Readonly<{
   worktreeDiffFromMergeBase: HostChangeReaders['diffFromMergeBase'];
   worktreeCommitRange: MakeBranchFactsReadersParams['commitRange'];
   repoDefaultBaseBranch: DefaultBranchReader;
-  worktreeStatus: (
-    params: BranchOfParams,
-  ) => Promise<Readonly<{ branch: string | null; upstreamDistance?: GitDistance }>>;
+  worktreeStatus: (params: StatusParams) => Promise<
+    Readonly<{
+      branch: string | null;
+      upstreamDistance?: GitDistance;
+      mainDistance?: GitDistance;
+    }>
+  >;
   worktreeRemoteHead: RemoteHeadReaders['remoteHeadOf'];
   listLiveRunIds: () => Promise<ReadonlySet<string>>;
   isPlanApprovalRequired: () => boolean;
@@ -108,6 +109,10 @@ export type RealAutoPortsDeps = Readonly<{
   nowMs: () => number;
   newId: () => string;
 }>;
+
+type StatusParams = BranchOfParams & {
+  readonly baseBranch?: string | null;
+};
 
 type PickableOfParams = {
   readonly view: SessionMountView;
@@ -230,40 +235,13 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       });
     },
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
-    retireAsks: ({ sessionId, agentId, job = null }) => {
-      const state = deps.getState();
-      const mountRoots = (state.sessionMounts[sessionId] ?? []).flatMap((view) =>
-        view.worktreePath === null ? [] : [view.worktreePath],
-      );
-      const denied: DeniedAsk[] = [];
-      for (const ask of askBatchOf({ events: state.transcripts[agentId] ?? [] }).open) {
-        const verdict = childAskVerdictOf({
-          job,
-          toolName: ask.toolName,
-          input: ask.input,
-          mountRoots,
-        });
-        const call = childAskCallOf({ toolName: ask.toolName, input: ask.input });
-        state.appendTurnEvent(agentId, sessionId, {
-          kind: 'permission_decision',
-          runId: ask.runId,
-          toolUseId: ask.toolUseId,
-          decision: 'deny',
-          scope: 'once',
-          ruleId: null,
-          decidedBy: 'engine',
-          reason: verdict.kind === 'card' ? `Not run, nobody answered: ${call}` : verdict.fact,
-          ...(verdict.kind === 'card' && { isUnanswered: true }),
-          at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
-        });
-        denied.push({
-          runId: ask.runId,
-          toolUseId: ask.toolUseId,
-          call,
-          ...(verdict.kind === 'card' ? {} : { fact: verdict.fact }),
-        });
+    retireAsks: ({ ...params }) => {
+      const closed = retireOpenAsks({ state: deps.getState(), nowMs: deps.nowMs(), params });
+      if (closed.length > 0) {
+        const { sessionId, agentId } = params;
+        refreshClosedAsks({ getState: deps.getState, sessionId, agentId });
       }
-      return denied;
+      return closed;
     },
     noteApproval: ({ sessionId, agentId, runId, message }) => {
       deps.getState().appendTurnEvent(agentId, sessionId, {
@@ -321,16 +299,20 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           pickableOf({
             view,
             diskBranch: await diskBranchOf({ view, readStatus: deps.worktreeStatus }),
-            setupFact: deps.getState().mountSetupFacts[view.id] ?? null,
+            setupFact: await readMountSetupFact({ get: deps.getState, mountId: view.id }),
           }),
         ),
       ),
     readDeniedCalls: ({ agentId, runId }) =>
       deniedCallsOf({ events: deps.getState().transcripts[agentId] ?? [], runId }),
-    readDivergedLine: async ({ mounts }) =>
-      (await import('./mount/divergedLineOf')).divergedLineOf({
+    readBranchLines: async ({ sessionId, mounts }) =>
+      (await import('./mount/branchLinesOf')).branchLinesOf({
         mounts: mounts.filter((mount) => isUsableMount({ mount })),
-        readStatus: deps.worktreeStatus,
+        readStatus: async ({ worktreePath }) =>
+          deps.worktreeStatus({
+            worktreePath,
+            baseBranch: await baseBranchOf({ sessionId, worktreePath }),
+          }),
       }),
     mountTaskFolders: (params) => mountAutoTaskFolders({ get: deps.getState, params }),
     attachMount: ({ sessionId, mountId }) =>
@@ -340,6 +322,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         get: deps.getState,
         params: { sessionId, name, branch, reason, mode },
       }),
+    forkBranch: ({ sessionId, projectId, branch, isNameExact = false }) =>
+      forkAutoBranch({
+        get: deps.getState,
+        params: { sessionId, projectId, branch, isNameExact },
+      }),
+    waitForMount: ({ mountId }) => waitForAutoMount({ get: deps.getState, params: { mountId } }),
     resolveRouting: async (request) => {
       await deps.getState().ensureFreshAvailability();
       return resolveChildRouting({ state: deps.getState(), request, nowMs: deps.nowMs() });

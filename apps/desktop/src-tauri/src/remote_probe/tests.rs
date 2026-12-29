@@ -176,10 +176,16 @@ fn a_remote_that_does_not_answer_in_time_is_unreachable() {
     let remote = bare_remote(&root, "main");
     link(&repo, &remote);
     git_ok(&repo, &["push", "--quiet", "origin", "main"]);
+    git_ok(&repo, &["config", "remote.origin.uploadpack", "sleep 3 #"]);
 
-    let outcome = probe_with(&repo, None, Duration::from_millis(1));
+    let outcome = probe_with(&repo, None, Duration::from_millis(200));
 
-    assert!(matches!(outcome, RemoteProbe::Unreachable { .. }));
+    assert_eq!(
+        outcome,
+        RemoteProbe::Unreachable {
+            reason: "the remote did not answer in time".to_string()
+        }
+    );
     std::fs::remove_dir_all(&root).unwrap();
 }
 

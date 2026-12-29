@@ -1,5 +1,6 @@
 import type { MailHide, MailMark, MailMessage } from '@goodboy/types';
 import { useCallback, useRef, useState } from 'react';
+import { useAppStore } from '../../../../store';
 import { isFromHiddenSender } from '../../view/isFromHiddenSender';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import type { MailGroup } from '../../view/mailGroupsOf';
@@ -14,7 +15,6 @@ type Params = {
   readonly groups: ReadonlyArray<MailGroup>;
   readonly hiddenGroups: ReadonlyArray<MailGroup>;
   readonly senders: ReadonlyMap<string, MailKnownSender>;
-  readonly marks: ReadonlyArray<MailMark>;
   readonly hides: ReadonlyArray<MailHide>;
   readonly now: number;
   readonly onSeen: (params: SeenParams) => Promise<void>;
@@ -46,7 +46,10 @@ const pickedOf = ({ held, isChecking = false }: PickParams): Picked | null => {
   return message === null ? null : { ...held, message, isChecking };
 };
 
-type SettleParams = Omit<Params, 'onSeen'> & { readonly picked: Picked };
+type SettleParams = Omit<Params, 'onSeen'> & {
+  readonly picked: Picked;
+  readonly marks: ReadonlyArray<MailMark>;
+};
 
 const settledOf = ({
   picked,
@@ -84,11 +87,11 @@ export const useMailSelection = ({
   groups,
   hiddenGroups,
   senders,
-  marks,
   hides,
   now,
   onSeen,
 }: Params): MailSelection => {
+  const marks = useAppStore((state) => state.mailMarks);
   const [stored, setStored] = useState<Picked | null>(null);
   const hasAct = useRef(false);
   const takeAct = useCallback(() => {

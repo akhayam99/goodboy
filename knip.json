@@ -2,7 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["package.json", "scripts/boot-timing.mjs", "scripts/make-perf-fixture.mjs"],
+      "entry": [
+        "package.json",
+        "scripts/app-smoke.mjs",
+        "scripts/boot-timing.mjs",
+        "scripts/make-perf-fixture.mjs"
+      ],
       "ignore": ["scripts/rules/forbiddenPatterns.d.mts"]
     },
     "apps/desktop": {
@@ -30,7 +35,6 @@
         "src/features/companion/actions/phonePermissionScope.ts": ["exports"],
         "src/features/companion/actions/startState.ts": ["exports"],
         "src/features/companion/actions/sendSequence.ts": ["exports"],
-        "src/features/companion/actions/postedSlackDrafts.ts": ["exports"],
         "src/features/companion/actions/undeliveredPermissions.ts": ["exports"],
         "src/features/companion/contract/contractVersion.ts": ["files"],
         "src/features/companion/contract/projections.ts": ["types"],

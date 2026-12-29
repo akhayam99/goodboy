@@ -235,6 +235,23 @@ describe('agent queued messages', () => {
     expect(plain?.sourceThreadId).toBeNull();
   });
 
+  it('keeps the own words of a message, empty ones too', async () => {
+    const db = await seed();
+
+    await saveAgentQueuedMessages({
+      db,
+      agentId: AGENT,
+      messages: [message('sent', { ownText: '' }), message('plain')],
+      removedIds: [],
+      savedIds: [],
+      unchangedIds: [],
+    });
+
+    const [sent, plain] = await listAgentQueuedMessages(db, [AGENT]);
+    expect(sent?.ownText).toBe('');
+    expect(plain?.ownText).toBeNull();
+  });
+
   it('reads nothing for no agents', async () => {
     const db = await seed();
 

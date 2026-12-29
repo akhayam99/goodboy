@@ -22,10 +22,26 @@ describe('repoEntryFactsOf', () => {
   it('counts the projects that are behind or diverged, one each', () => {
     const facts = repoEntryFactsOf({
       entries: [
-        { project: { name: 'ledger-core' }, report: reportOf({ state: 'behind', behind: 3 }) },
-        { project: { name: 'payments-api' }, report: reportOf({ state: 'diverged', behind: 2 }) },
-        { project: { name: 'notify-relay' }, report: reportOf({ state: 'up-to-date' }) },
-        { project: { name: 'acme-infra' }, report: reportOf({ state: 'fetch-failed' }) },
+        {
+          project: { name: 'ledger-core' },
+          report: reportOf({ state: 'behind', behind: 3 }),
+          pull: undefined,
+        },
+        {
+          project: { name: 'payments-api' },
+          report: reportOf({ state: 'diverged', behind: 2 }),
+          pull: undefined,
+        },
+        {
+          project: { name: 'notify-relay' },
+          report: reportOf({ state: 'up-to-date' }),
+          pull: undefined,
+        },
+        {
+          project: { name: 'acme-infra' },
+          report: reportOf({ state: 'fetch-failed' }),
+          pull: undefined,
+        },
       ],
     });
 
@@ -36,7 +52,11 @@ describe('repoEntryFactsOf', () => {
   it('says the singular for one project', () => {
     const facts = repoEntryFactsOf({
       entries: [
-        { project: { name: 'ledger-core' }, report: reportOf({ state: 'behind', behind: 1 }) },
+        {
+          project: { name: 'ledger-core' },
+          report: reportOf({ state: 'behind', behind: 1 }),
+          pull: undefined,
+        },
       ],
     });
 
@@ -46,16 +66,45 @@ describe('repoEntryFactsOf', () => {
 
   it('counts nothing before any report arrived', () => {
     const facts = repoEntryFactsOf({
-      entries: [{ project: { name: 'ledger-core' }, report: undefined }],
+      entries: [{ project: { name: 'ledger-core' }, report: undefined, pull: undefined }],
     });
 
     expect(facts.behindCount).toBe(0);
   });
 
+  it('keeps a project whose pull stopped offline in the count, and one that was never behind out', () => {
+    const refused = {
+      kind: 'refused',
+      reason: 'offline',
+      gitWords: null,
+      isPassing: true,
+    } as const;
+    const facts = repoEntryFactsOf({
+      entries: [
+        {
+          project: { name: 'ledger-core' },
+          report: reportOf({ state: 'fetch-failed' }),
+          pull: { ...refused, behind: 3 },
+        },
+        {
+          project: { name: 'payments-api' },
+          report: reportOf({ state: 'fetch-failed' }),
+          pull: { ...refused, behind: 0 },
+        },
+      ],
+    });
+
+    expect(facts.sentence).toBe('1 repository behind: ledger-core');
+  });
+
   it('names three repositories and counts the rest', () => {
     const facts = repoEntryFactsOf({
       entries: ['ledger-core', 'payments-api', 'notify-relay', 'acme-infra', 'cascadia-web'].map(
-        (name) => ({ project: { name }, report: reportOf({ state: 'behind', behind: 1 }) }),
+        (name) => ({
+          project: { name },
+          report: reportOf({ state: 'behind', behind: 1 }),
+          pull: undefined,
+        }),
       ),
     });
 

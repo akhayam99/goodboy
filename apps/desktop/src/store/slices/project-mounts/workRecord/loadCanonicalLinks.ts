@@ -17,8 +17,12 @@ export const loadCanonicalLinks = async ({
       listMountPullRequestLinks({ db: tauriDatabase, sessionId, mountId: view.id }),
     ),
   );
-  return linkLists.flatMap((links) => {
-    const canonical = canonicalPullRequestLinkOf({ links });
+  return linkLists.flatMap((links, index) => {
+    const branch = views[index]?.branch;
+    const canonical = canonicalPullRequestLinkOf({
+      links,
+      ...(branch !== undefined && { branch }),
+    });
     return canonical === null ? [] : [canonical];
   });
 };

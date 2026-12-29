@@ -86,6 +86,35 @@ describe('parsing the spec of an agent delegate call', () => {
     ).toMatchObject({ kind: 'ok', children: [{ shouldConfirm: false }] });
   });
 
+  it('reads the branch a writer gets for itself and includes it in the request identity', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'its own branch' };
+    const plain = parseDelegateSpec({ text: spec([child]) });
+    const own = parseDelegateSpec({ text: spec([{ ...child, branch: ' fix/export-totals ' }]) });
+
+    expect(own).toMatchObject({ kind: 'ok', children: [{ branch: 'fix/export-totals' }] });
+    expect(plain.kind === 'ok' && own.kind === 'ok' && plain.hash !== own.hash).toBe(true);
+    expect(parseDelegateSpec({ text: spec([{ ...child, branch: '' }]) })).toEqual(plain);
+  });
+
+  it('refuses a branch git would not take', () => {
+    const child = { role: 'implementer', task: 'fix ledger-core', reason: 'its own branch' };
+    for (const branch of ['two words', '../up', '-x', 7]) {
+      expect(parseDelegateSpec({ text: spec([{ ...child, branch }]) })).toMatchObject({
+        kind: 'refused',
+        code: 'spec_invalid',
+      });
+    }
+  });
+
+  it('refuses a branch on a continue and says how to move the work', () => {
+    expect(
+      parseDelegateSpec({ text: spec([{ continue: 'delegation-acme', branch: 'fix/totals' }]) }),
+    ).toMatchObject({
+      kind: 'refused',
+      message: expect.stringContaining('"replaces":"delegation-acme"'),
+    });
+  });
+
   it('keeps the confirmation flag on a retry request', () => {
     expect(
       parseDelegateSpec({

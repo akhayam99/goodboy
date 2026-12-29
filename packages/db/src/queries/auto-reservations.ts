@@ -237,38 +237,116 @@ export const reserveAutoReservationStatement = ({
   abortCode,
 });
 
+const ATTEMPT_MEASURED_USD_SQL = `(
+  SELECT COALESCE(SUM(telemetry_records.estimated_cost_usd), 0) FROM auto_attempts
+    JOIN telemetry_records ON telemetry_records.run_id = auto_attempts.run_id
+    WHERE auto_attempts.id = auto_reservations.owner_id
+      AND auto_attempts.tree_id = auto_reservations.tree_id)`;
+
+const TURN_MEASURED_USD_SQL = `(
+  SELECT SUM(telemetry_records.estimated_cost_usd) FROM auto_trees
+    JOIN telemetry_records ON telemetry_records.run_id IN (
+      SELECT auto_trees.active_run_id
+      UNION
+      SELECT provider_runs.id FROM live_agents
+        JOIN provider_runs ON provider_runs.id = live_agents.provider_run_id
+        WHERE live_agents.id = auto_trees.root_agent_id
+          AND provider_runs.created_at >= auto_reservations.updated_at
+      UNION
+      SELECT agent_turn_spans.run_id FROM agent_turn_spans
+        WHERE agent_turn_spans.agent_id = auto_trees.root_agent_id
+          AND agent_turn_spans.started_at >= auto_reservations.updated_at)
+    WHERE auto_trees.id = auto_reservations.tree_id)`;
+
+type ReadAutoTurnUsdParams = {
+  readonly db: Database;
+  readonly treeId: AutoTreeId;
+  readonly deliveryId: string;
+};
+
+export const readAutoTurnUsd = async ({
+  db,
+  treeId,
+  deliveryId,
+}: ReadAutoTurnUsdParams): Promise<number | null> => {
+  const rows = await db.select<{ readonly usd: number | null }>(
+    `SELECT ${TURN_MEASURED_USD_SQL} AS usd FROM auto_reservations
+     WHERE tree_id = ? AND owner_kind = 'auto_turn' AND owner_id = ? AND state = 'reserved'`,
+    [treeId, deliveryId],
+  );
+  return rows[0]?.usd ?? null;
+};
+
 type ReconcileReservationStatementParams = {
   readonly treeId: AutoTreeId;
   readonly ownerKind: AutoReservationOwnerKind;
   readonly ownerId: string;
   readonly costUsd: number | null;
+  readonly atLeastUsd?: number | null;
   readonly nowMs: number;
   readonly abortCode: string;
 };
+
+const TURN_IS_ABOVE_HOLD_SQL = `(owner_kind = 'auto_turn' AND state = 'reconciled'
+  AND actual_usd > reserved_usd)`;
 
 export const reconcileAutoReservationStatement = ({
   treeId,
   ownerKind,
   ownerId,
   costUsd,
+  atLeastUsd = null,
   nowMs,
   abortCode,
 }: ReconcileReservationStatementParams): GuardedStatement => ({
   sql: `UPDATE auto_reservations
     SET state = 'reconciled',
-        actual_usd = CASE WHEN ? IS NOT NULL THEN ?
-          WHEN owner_kind = 'attempt' THEN (
-            SELECT COALESCE(SUM(telemetry_records.estimated_cost_usd), 0) FROM auto_attempts
-              JOIN telemetry_records ON telemetry_records.run_id = auto_attempts.run_id
-              WHERE auto_attempts.id = auto_reservations.owner_id
-                AND auto_attempts.tree_id = auto_reservations.tree_id)
-          ELSE reserved_usd END,
+        actual_usd = CASE
+          WHEN ? IS NOT NULL AND ${TURN_IS_ABOVE_HOLD_SQL} THEN MAX(?, actual_usd)
+          WHEN ? IS NOT NULL THEN ?
+          WHEN owner_kind = 'attempt' THEN ${ATTEMPT_MEASURED_USD_SQL}
+          ELSE MAX(COALESCE(actual_usd, reserved_usd), COALESCE(?, 0)) END,
         cost_known = CASE WHEN ? IS NULL THEN 0 ELSE 1 END,
         updated_at = ?
-    WHERE tree_id = ? AND owner_kind = ? AND owner_id = ? AND state = 'reserved'`,
-  params: [costUsd, costUsd, costUsd, nowMs, treeId, ownerKind, ownerId],
+    WHERE tree_id = ? AND owner_kind = ? AND owner_id = ?
+      AND (state = 'reserved' OR (state = 'reconciled' AND cost_known = 0
+        AND (? IS NOT NULL OR (owner_kind = 'auto_turn' AND ? > actual_usd))))`,
+  params: [
+    costUsd,
+    costUsd,
+    costUsd,
+    costUsd,
+    atLeastUsd,
+    costUsd,
+    nowMs,
+    treeId,
+    ownerKind,
+    ownerId,
+    costUsd,
+    atLeastUsd,
+  ],
   abortWhen: 'noChanges',
   abortCode,
+});
+
+type ReconcileStoppedStatementParams = {
+  readonly treeId: AutoTreeId;
+  readonly nowMs: number;
+};
+
+export const reconcileStoppedAutoReservationsStatement = ({
+  treeId,
+  nowMs,
+}: ReconcileStoppedStatementParams): PlainStatement => ({
+  sql: `UPDATE auto_reservations
+    SET state = 'reconciled',
+        actual_usd = CASE WHEN owner_kind = 'attempt' THEN ${ATTEMPT_MEASURED_USD_SQL}
+          ELSE COALESCE(${TURN_MEASURED_USD_SQL}, reserved_usd) END,
+        cost_known = 0, updated_at = ?
+    WHERE tree_id = ? AND state = 'reserved'
+      AND (owner_kind = 'auto_turn'
+        OR owner_id IN (SELECT id FROM auto_attempts WHERE tree_id = ? AND run_id IS NOT NULL))`,
+  params: [nowMs, treeId, treeId],
 });
 
 type ReleaseReservationStatementParams = {

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { cn } from '../cn';
 import { DURATION_QUICK_MS } from '../motionTimings';
 import { prefersReducedMotion } from '../prefersReducedMotion';
+import { DROP_EASE } from './dropEase';
 import { dropMarkBoxOf } from './dropMarkBoxOf';
 import type { DropMarkShape } from './dropMarkShape';
 
@@ -10,7 +11,6 @@ type Props = {
   readonly isArmed: boolean;
 };
 
-const FADE_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const REPLACE_RADIUS = 'calc(var(--radius-frame) - 4px)';
 
 const classOf = ({ mark, isArmed }: Props): string => {
@@ -32,7 +32,7 @@ export const DropMark = ({ mark, isArmed }: Props) => {
     }
     element.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: DURATION_QUICK_MS,
-      easing: FADE_EASING,
+      easing: DROP_EASE,
     });
   }, []);
   const box = dropMarkBoxOf({ mark, isArmed });

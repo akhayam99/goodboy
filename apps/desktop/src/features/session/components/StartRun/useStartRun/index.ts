@@ -37,6 +37,8 @@ import { askWithFileOf } from '../../../startRun/askWithFileOf';
 import { draftStartOf } from '../../../startRun/draftStartOf';
 import type { StartRunFile } from '../../../startRun/startRunFileOf';
 import type { StartRunSources } from '../../../startRun/startRunSources';
+import { mergeOutsideTexts } from '../../../../../store/runtime/outsideText/mergeOutsideTexts';
+import type { OutsideText } from '../../../../../store/runtime/outsideText/types';
 
 export type UseStartRunParams = {
   readonly workspaceId: WorkspaceId;
@@ -58,6 +60,10 @@ type TakeWorkflowParams = {
   readonly workflowId: WorkflowId;
 };
 
+type AddOutsideParams = {
+  readonly texts: ReadonlyArray<OutsideText>;
+};
+
 export type StartRunModel = Readonly<{
   text: string;
   setText: (text: string) => void;
@@ -72,6 +78,7 @@ export type StartRunModel = Readonly<{
   runAs: RunAs;
   setRunAs: (runAs: RunAs) => void;
   takeWorkflow: (params: TakeWorkflowParams) => void;
+  addOutsideTexts: (params: AddOutsideParams) => void;
   route: RunRouteResult;
   suggestion: Workflow | null;
   level: AutoLevel;
@@ -89,6 +96,8 @@ export type StartRunModel = Readonly<{
 const NO_WORKFLOWS: ReadonlyArray<Workflow> = [];
 
 const NO_ISSUES: ReadonlyArray<IssueCandidate> = [];
+
+const NO_TEXTS: ReadonlyArray<OutsideText> = [];
 
 const DRAFT_KEY = 'draft';
 
@@ -201,6 +210,12 @@ export const useStartRun = ({
     }
     setLocalText('');
   }, [discardSessionDraft, sessionId, workspaceId]);
+  const [outsideTexts, setOutsideTexts] = useState(NO_TEXTS);
+  const addOutsideTexts = useCallback(({ texts }: AddOutsideParams): void => {
+    if (texts.length > 0) {
+      setOutsideTexts((current) => mergeOutsideTexts({ texts: [...current, ...texts] }));
+    }
+  }, []);
   const [file, setFile] = useState<StartRunFile | null>(null);
   const [mountId, setMountId] = useState<MountId | null>(seedMountId);
   const [isStarting, setIsStarting] = useState(false);
@@ -286,6 +301,7 @@ export const useStartRun = ({
     }
     targetRef.current = { sessionId, workspaceId };
     setLocalText(seedRef.current.text);
+    setOutsideTexts(NO_TEXTS);
     setFile(null);
     setMountId(seedRef.current.mountId);
     setRunAs(seedRef.current.runAs);
@@ -399,15 +415,18 @@ export const useStartRun = ({
             ...(guidanceNow !== null && { guidance: guidanceNow }),
             ...pinned,
             mountId: branchMountId,
+            outsideTexts,
             ...(sources !== null && {
               sourceThreadIds: sources.threadIds,
               sourceMountId: sources.mountId,
               findings: sources.quote,
+              outsideTexts: [...outsideTexts, ...(sources.outsideTexts ?? [])],
             }),
           }));
       onLaunched?.();
       if (claim.isCurrent()) {
         clearAsked({ asked });
+        setOutsideTexts((current) => (current === outsideTexts ? NO_TEXTS : current));
         setFile((current) => (current === file ? null : current));
         setMountId((current) => (current === mountId ? null : current));
         setRunAs(seedRef.current.runAs);
@@ -437,6 +456,7 @@ export const useStartRun = ({
     mount,
     onLaunched,
     onStarted,
+    outsideTexts,
     pickedLevel,
     pickedGuidance,
     pinFor,
@@ -467,6 +487,7 @@ export const useStartRun = ({
     runAs,
     setRunAs,
     takeWorkflow,
+    addOutsideTexts,
     route,
     suggestion,
     level: pickedLevel ?? appliedLevel,

@@ -24,7 +24,7 @@ A stop trips one shared signal and every live connection leaves at once, so chec
 
 The phone reads what the main window publishes, never the database: the bridge keeps the last projection per key and has no other source. When the window reloads or closes, nothing arrives for 10 seconds and the phone is told `isOpen: false`. The next window starts a new epoch and the bridge drops the old keys.
 
-A new projection kind needs the contract type, the struct in `bridge/publish_schema.rs` and its builder, together. The Rust tests read the golden files in `features/companion/projections/fixtures/`, so a field the schema lacks fails there instead of vanishing on the wire. A frame is capped at 65535 bytes, so a projection is capped at 56,000 and lists are cut before it.
+A new projection kind needs the contract type, the struct in `bridge/publish_schema.rs` and its builder, together. The Rust tests read the golden files in `features/companion/projections/fixtures/`, so a field the schema lacks fails there instead of vanishing on the wire. `decisions.json` holds one decision of every kind: a new kind or a new optional field goes in it too. A frame is capped at 65535 bytes, so a projection is capped at 56,000 and lists are cut before it.
 
 ### The pairing identity is owner-only
 
