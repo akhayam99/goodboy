@@ -4,7 +4,6 @@ import { useAppStore } from '../../../../store';
 import { useSessionRunHistory } from '../../../../shared/hooks/useSessionRunHistory';
 import { runIdsUnderAgent } from '../../../../shared/utils/runIdsUnderAgent';
 import { turnCoverageOf } from '../../../budget/turnCoverageOf';
-import type { CoverageTurnCounts } from '../../../budget/components/spend/lib';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -14,7 +13,7 @@ type Params = {
 const NO_AGENTS: ReadonlyArray<Agent> = [];
 const NO_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
 
-export const useLeadTurnCoverage = ({ sessionId, rootAgentId }: Params): CoverageTurnCounts => {
+export const useLeadTurnCoverage = ({ sessionId, rootAgentId }: Params) => {
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? NO_AGENTS);
   const telemetry = useAppStore((state) => state.sessionTelemetry[sessionId] ?? NO_TELEMETRY);
   const agentRunHistory = useSessionRunHistory({ sessionId });
