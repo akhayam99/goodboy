@@ -27,7 +27,7 @@ pub(crate) fn hold_until_exited(leader: &Child) {
 
     if !crate::proc::job::wait_forever(leader.as_raw_handle()) {
         log::warn!(
-            "[reap] the end of process {} can't be waited for: {}",
+            "[reap] leader_wait_failed pid={} reason={}",
             leader.id(),
             std::io::Error::last_os_error()
         );
