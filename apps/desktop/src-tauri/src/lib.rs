@@ -126,6 +126,7 @@ mod turn_backlog;
 mod turn_delivery;
 mod turn_live;
 mod turn_quiet;
+mod update_offer;
 mod usage_probe;
 mod util;
 mod voice;
@@ -426,8 +427,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(desktop)]
-            app.handle()
-                .plugin(tauri_plugin_updater::Builder::new().build())?;
+            app.handle().plugin(update_offer::plugin())?;
             let windows = app.webview_windows();
             if !windows.is_empty() {
                 boot_breadcrumb::record("window-created", Some("ok"));
