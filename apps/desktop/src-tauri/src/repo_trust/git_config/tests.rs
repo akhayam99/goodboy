@@ -2,6 +2,7 @@ use super::{settings_read_by, GitSetting};
 #[cfg(unix)]
 use crate::proc::git::Git;
 use crate::repo_trust::{add_entry_for_test, inspect, withhold_config_env, TrustEntry, TrustState};
+use crate::util::native_path::simplified;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -182,7 +183,7 @@ fn the_config_of_a_linked_worktree_and_of_a_submodule_counts() {
             "worktree",
             "add",
             "-q",
-            linked.to_str().unwrap(),
+            simplified(linked.clone()).to_str().unwrap(),
             "-b",
             "hl",
         ],
