@@ -19,20 +19,20 @@ This release creates a task from a Slack thread or a mail, in Linear, Jira, GitL
 ### New
 
 #### Create a task from a Slack thread
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3017 -->
 
 Press **Create a task** in a thread and Goodboy drafts the title and the text. You read them, change what you want, pick where the task goes and press **Create**. The task ends with the link of the thread, and its key shows at the top of the thread until you quit Goodboy. **Share it in the thread** puts the link in your reply, and you send it.
 
 From a private channel or a direct message you always pick the place yourself. When GitHub or GitLab says that it's public, a line tells you.
 
 #### Create a task from a mail
-<!-- gb area=inbox pr=0 -->
+<!-- gb area=inbox pr=3017 -->
 
 **Create a task** is under a mail too. You pick the place, and the task ends with a link that opens the mail in the Mail app of your Mac.
 
 ### Fixed
 
-- Fixed Anthropic keys in a Slack message or a mail staying readable for the provider. <!-- gb area=app pr=0 -->
+- Fixed Anthropic keys in a Slack message or a mail staying readable for the provider. <!-- gb area=app pr=3017 -->
 
 ## Goodboy v0.71.3
 
