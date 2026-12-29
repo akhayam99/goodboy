@@ -128,6 +128,58 @@ mod tests {
         assert!(too_long(&batch).is_some_and(|found| found.longest == LONGEST_BATCH_LINE));
     }
 
+    #[cfg(windows)]
+    fn with_a_text(begun: &dyn Fn() -> Command, count: usize) -> Command {
+        let mut command = begun();
+        command.arg("x".repeat(count));
+        command
+    }
+
+    #[cfg(windows)]
+    fn longest_text(begun: &dyn Fn() -> Command) -> usize {
+        let over = too_long(&with_a_text(begun, LONGEST_LINE)).expect("a line that is too long");
+        LONGEST_LINE + over.longest - over.length
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_takes_the_longest_line_we_let_through_and_one_letter_more_starts_nothing() {
+        use crate::proc::tree::{start, Road, StartParams};
+
+        let node = || {
+            let mut command = Command::new("node.exe");
+            command.args(["-e", "process.stdout.write(`${process.argv[1].length}`)"]);
+            command
+        };
+        let count = longest_text(&node);
+
+        let output = with_a_text(&node, count).output().expect("a start");
+        let refused = start(StartParams {
+            command: &mut with_a_text(&node, count + 1),
+            road: Road::Run,
+        });
+
+        assert_eq!(String::from_utf8_lossy(&output.stdout), count.to_string());
+        let reason = refused.err().and_then(|error| TooLong::behind(&error));
+        assert_eq!(reason.map(|found| found.length), Some(LONGEST_LINE + 1));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_batch_file_runs_with_the_longest_line_we_let_through() {
+        let folder = std::env::temp_dir().join(format!("goodboy è {}", crate::util::uuid_v4()));
+        std::fs::create_dir_all(&folder).expect("a folder");
+        let file = folder.join("ledger.cmd");
+        std::fs::write(&file, "@exit /b 7\r\n").expect("a batch file");
+        let batch = || Command::new(&file);
+        let count = longest_text(&batch);
+
+        let status = with_a_text(&batch, count).status().expect("a start");
+
+        assert_eq!(status.code(), Some(7), "{count} letters");
+        std::fs::remove_dir_all(folder).expect("clean up");
+    }
+
     #[test]
     fn the_reason_is_found_again_behind_the_error() {
         let found = TooLong {
