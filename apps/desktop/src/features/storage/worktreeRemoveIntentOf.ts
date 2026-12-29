@@ -1,5 +1,6 @@
 import type { StorageFolder, StorageFolderStatus } from '../../store/slices/storage/types';
 import type { WorktreeRemoveIntent } from '../actions/kinds/worktree';
+import { isOfAnotherRepository } from './isOfAnotherRepository';
 
 type Params = {
   readonly folder: StorageFolder;
@@ -13,5 +14,5 @@ export const worktreeRemoveIntentOf = ({ folder, status }: Params): WorktreeRemo
   if (status === 'dirty' || status === 'unavailable') {
     return 'force';
   }
-  return status === 'not-tracked' ? 'untracked' : null;
+  return status === 'not-tracked' && !isOfAnotherRepository({ folder }) ? 'untracked' : null;
 };

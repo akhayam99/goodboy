@@ -318,6 +318,25 @@ describe('the worktrees of a project', () => {
     expect(storySpies.removeWorktreeChecked).not.toHaveBeenCalled();
   });
 
+  it('offers no removal of a folder that may belong to another repository', async () => {
+    folderFacts.mockImplementation(async (request: FactsRequest) =>
+      factsFor(request).map((fact) => ({
+        ...fact,
+        isRegistered: false,
+        reasons: ['different-repository'],
+        verdict: 'not-tracked',
+      })),
+    );
+    await show();
+    const sheet = await openSheet();
+    await within(sheet).findByText('May belong to another repository');
+
+    const remove = within(sheet).getByRole('button', {
+      name: `Remove worktree: ${EXPORT.branchName}`,
+    });
+    expect(remove.hasAttribute('disabled')).toBe(true);
+  });
+
   it('keeps only the list and the cleanup in the sheet', async () => {
     await show();
     const sheet = await openSheet();
