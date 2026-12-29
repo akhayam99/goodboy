@@ -1,3 +1,5 @@
+#[cfg(unix)]
+use super::worktree_orphans;
 use super::{allocated_bytes, collect_orphans, worktree_directory_size_blocking};
 use crate::worktree::git::git;
 use crate::worktree::remove::remove_worktree_checked_with;
@@ -255,4 +257,23 @@ fn a_moved_project_finds_its_worktrees_and_the_new_repository_does_not_claim_the
         names(&new_home, &[folder.to_string_lossy().into_owned()]),
         [("gb-totals".to_string(), true)]
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn a_left_folder_is_listed_when_the_worktrees_folder_leads_out_of_the_repository() {
+    let repo = init_repo("orphan-link");
+    let elsewhere = temp_root("orphan-link-elsewhere");
+    std::fs::create_dir_all(repo.join(".goodboy")).unwrap();
+    std::os::unix::fs::symlink(&elsewhere, worktrees_parent(&repo)).unwrap();
+    make_worktree_dir(&worktrees_parent(&repo), "gb-totals", 16);
+
+    let listed = tauri::async_runtime::block_on(worktree_orphans(
+        repo.to_string_lossy().into_owned(),
+        Vec::new(),
+    ))
+    .unwrap();
+
+    let names: Vec<&str> = listed.iter().map(|found| found.name.as_str()).collect();
+    assert_eq!(names, vec!["gb-totals"]);
 }

@@ -204,7 +204,8 @@ pub async fn worktree_orphans(
 ) -> Result<Vec<OrphanWorktree>, WorktreeError> {
     tauri::async_runtime::spawn_blocking(move || {
         let repo = Path::new(&repo_path);
-        if !WorktreeHome::of(repo).is_there() {
+        let home = WorktreeHome::of(repo);
+        if !home.parent.is_dir() && !home.is_there() {
             return Ok(Vec::new());
         }
         let registered: Vec<String> = git(repo, &["worktree", "list", "--porcelain"])
