@@ -2,6 +2,7 @@ import type { TeamAgentWrite, TeamChannelRead, TeamMark, WorkspaceId } from '@go
 import { isTeamRowNew } from './isTeamRowNew';
 import { newestTsOf } from './newestTsOf';
 import { teamAgentRepliesOf } from './teamAgentRepliesOf';
+import { teamFetchedTsOf } from './teamFetchedTsOf';
 import { teamMarksByThread } from './teamMarksByThread';
 import { teamOwnTsOf } from './teamOwnTsOf';
 import { teamPlaceOf } from './teamPlaceOf';
@@ -117,6 +118,7 @@ const teamRowOf = ({
         newestTsOf({
           times: [thread.messages.at(-1)?.ts, thread.head?.latestReplyTs],
         }) ?? thread.threadTs,
+      fetchedTs: teamFetchedTsOf({ thread, repliesReadTo: channel.repliesReadTo }),
       readUpToTs,
       ownTs: teamOwnTsOf({ thread }),
       isNew: isTeamRowNew({ thread, readUpToTs, now }),

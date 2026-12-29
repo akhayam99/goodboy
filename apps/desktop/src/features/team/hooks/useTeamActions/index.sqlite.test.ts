@@ -23,13 +23,16 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { ADA, ME, channelOf, said } from '../../rows/testing/teamFixtures';
+import { ADA, ME, channelOf, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { useTeamFeed } from '../useTeamFeed';
 import { useTeamActions } from './index';
 
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
+
+const PERSON = { teamId: 'T1', userId: ME };
+const QUESTION = said({ at: 0, by: ADA, text: `<@${ME}> can you look?` });
 
 const rowNow = (): TeamRow => {
   const row = useAppStore.getState().teamFeeds[workspaceId]?.rows[0];
@@ -55,11 +58,11 @@ beforeEach(async () => {
   workspaceId = nextWorkspaceId();
   const channel = channelOf({
     readAt: 1,
-    messages: [said({ at: 0, by: ADA, text: `<@${ME}> can you look?` })],
+    messages: [QUESTION],
   });
   stubStoryInvoke({
-    slack_reader_watch: () => ({ teamId: 'T1', userId: ME }),
-    slack_snapshot: () => ({ teamId: 'T1', userId: ME, channels: [channel] }),
+    slack_reader_watch: () => PERSON,
+    slack_snapshot: () => ({ ...PERSON, channels: [channel] }),
   });
 });
 
@@ -78,6 +81,34 @@ describe('useTeamActions', () => {
 
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
     expect(rowNow().place).toBe('forYou');
+  });
+
+  it.each([
+    { kind: 'done', place: 'channel' },
+    { kind: 'later', place: 'later' },
+  ] as const)('brings a row back after $kind when a mention nobody read arrives', async (press) => {
+    const actions = await ready();
+    const moved = { ...QUESTION, replyCount: 1, latestReplyTs: tsAt({ at: 300 }) };
+    const apply = (channel: Parameters<typeof channelOf>[0]) =>
+      useAppStore.getState().applySlackSnapshot({
+        workspaceId,
+        snapshot: {
+          ...PERSON,
+          channels: [channelOf({ readAt: 1, messages: [moved], ...channel })],
+        },
+      });
+    await apply({ revision: 2, repliesReadTo: tsAt({ at: 0 }) });
+
+    expect(await actions[press.kind]({ row: rowNow() })).toBe(true);
+    expect(rowNow()).toMatchObject({ place: press.place, isNew: true });
+
+    const mention = said({ at: 300, by: ADA, thread: 0, text: `<@${ME}> it broke again` });
+    await apply({
+      revision: 3,
+      repliesReadTo: mention.ts,
+      threads: [threadOf({ messages: [moved, mention] })],
+    });
+    expect(rowNow()).toMatchObject({ place: 'forYou', reasonTs: mention.ts, isNew: true });
   });
 
   it('keeps the row and offers no undo when the press was not saved', async () => {

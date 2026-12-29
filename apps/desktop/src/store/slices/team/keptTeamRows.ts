@@ -22,6 +22,7 @@ const ROW_FACTS = [
   'title',
   'repliesCount',
   'lastTs',
+  'fetchedTs',
   'readUpToTs',
   'ownTs',
   'isNew',

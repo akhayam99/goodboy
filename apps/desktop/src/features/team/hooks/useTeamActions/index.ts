@@ -16,12 +16,12 @@ export const useTeamActions = (): TeamActions =>
   useMemo<TeamActions>(() => {
     const store = () => useAppStore.getState();
     const done = async ({ row }: RowParams): Promise<boolean> => {
-      const { workspaceId, channelId, threadTs, lastTs } = row;
+      const { workspaceId, channelId, threadTs, fetchedTs } = row;
       const result = await store().markTeamRow({
         workspaceId,
         channelId,
         threadTs,
-        lastTs,
+        lastTs: fetchedTs,
         kind: 'done',
       });
       if (!result.isOk) {
@@ -35,12 +35,12 @@ export const useTeamActions = (): TeamActions =>
       return true;
     };
     const later = async ({ row }: RowParams): Promise<boolean> => {
-      const { workspaceId, channelId, threadTs, lastTs } = row;
+      const { workspaceId, channelId, threadTs, fetchedTs } = row;
       const result = await store().markTeamRow({
         workspaceId,
         channelId,
         threadTs,
-        lastTs,
+        lastTs: fetchedTs,
         kind: 'later',
         until: tomorrowAtNine({ now: Date.now() }),
       });

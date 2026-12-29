@@ -55,6 +55,7 @@ export type TeamRow = {
   readonly titleFiles: ReadonlyArray<string>;
   readonly repliesCount: number;
   readonly lastTs: string;
+  readonly fetchedTs: string;
   readonly readUpToTs: string;
   readonly ownTs: string | null;
   readonly isNew: boolean;
