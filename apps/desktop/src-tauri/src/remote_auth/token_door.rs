@@ -73,7 +73,7 @@ impl TokenDoor {
         Ok(door)
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(super) fn folder(&self) -> &Path {
         &self.folder
     }

@@ -54,6 +54,7 @@ fn trust(dir: &Path) {
     });
 }
 
+#[cfg(unix)]
 fn run(dir: &Path, args: &[&str]) -> String {
     Git::new()
         .cwd(dir)
