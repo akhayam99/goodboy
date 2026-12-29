@@ -7,7 +7,7 @@ import { waitFor } from './waitFor.mjs';
 const TURN_MS = 60_000;
 const GENERATIONS = 3;
 
-export const startThree = async ({ stage }) => {
+export const startThree = async ({ stage, ask }) => {
   const { app, agent } = stage;
   await waitFor({
     step: 'let the last turn end',
@@ -18,8 +18,7 @@ export const startThree = async ({ stage }) => {
     timeoutMs: TURN_MS,
   });
   const callsBefore = agent.calls().length;
-  await app.hands.write({ name: /^Message to the agent$/, text: 'Watch the ledger' });
-  await app.hands.press({ name: /^Send$/ });
+  await ask({ hands: app.hands, text: 'Watch the ledger' });
   const { ids } = await waitFor({
     step: 'start three generations',
     find: () =>

@@ -1,15 +1,15 @@
+import { askInChat } from '../askInChat.mjs';
 import { check } from '../check.mjs';
 import { waitFor } from '../waitFor.mjs';
 
 const TURN_MS = 60_000;
-const ALLOWED = 'The checks ran.';
+const ALLOWED = 'All 48 entries balance.';
 const YES = '"permissionDecision":"allow"';
 
 export const allowOnce = async ({ stage }) => {
   const { app, agent, pictures } = stage;
   const { hands, page } = app;
-  await hands.write({ name: /^Message to the agent$/, text: 'Run the checks' });
-  await hands.press({ name: /^Send$/ });
+  await askInChat({ hands, text: 'Run the checks' });
   await hands.find({ role: 'button', name: /^Allow and continue/, timeoutMs: TURN_MS });
   await pictures.ofBoth({ page, name: '07-permission' });
   await hands.press({ name: /^Allow and continue/ });

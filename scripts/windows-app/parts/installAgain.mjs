@@ -14,6 +14,8 @@ const GONE_MS = 10_000;
 export const installAgain = async ({ stage }) => {
   if (stage.app === null) {
     await openApp({ stage });
+    await openSession({ stage });
+    await stage.pictures.ofBoth({ page: stage.app.page, name: '16-after-the-kill' });
   }
   const { app } = stage;
   const tree = treeOf({ processes: processesNow(), root: app.id }).map(({ id }) => id);
@@ -29,6 +31,6 @@ export const installAgain = async ({ stage }) => {
   });
   await openApp({ stage });
   await openSession({ stage });
-  await stage.pictures.ofBoth({ page: stage.app.page, name: '14-after-an-install' });
+  await stage.pictures.ofBoth({ page: stage.app.page, name: '17-after-an-install' });
   return 'an install over the running app closes it, and it starts again with its session';
 };

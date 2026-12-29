@@ -176,7 +176,13 @@ const removeHeldFree = async ({
       sessionId: folder.sessionId,
       mountId: folder.mountId,
       isByHand: true,
-    })) ?? (await storageFolderBlockOf({ get, path: folder.path, mountId: folder.mountId }));
+    })) ??
+    (await storageFolderBlockOf({
+      get,
+      path: folder.path,
+      mountId: folder.mountId,
+      isMovedWhole: true,
+    }));
   if (blocked !== null) {
     return keptFor({ folder, message: blocked });
   }
