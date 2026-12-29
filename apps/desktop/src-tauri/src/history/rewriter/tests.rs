@@ -5,9 +5,7 @@ use crate::history::copies::create_copy;
 use crate::history::fixtures::{
     branch, commit, git_ok, init_repo, ledger, plan, slug, step, subjects, temp_root,
 };
-#[cfg(unix)]
-use crate::history::reservation::copy_path_of;
-use crate::history::reservation::discard_copy;
+use crate::history::reservation::{copy_path_of, discard_copy};
 use crate::history::runner::git_run;
 use crate::history::trial::trial;
 use crate::history::types::{HistoryVerb, ShaMove};

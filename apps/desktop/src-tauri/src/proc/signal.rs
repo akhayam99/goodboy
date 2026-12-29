@@ -190,7 +190,6 @@ mod tests {
         ("fullscreen_escape.rs", 12),
         ("history/reservation.rs", 1),
         ("lib.rs", 1),
-        ("live_child.rs", 2),
         ("monitor/mod.rs", 2),
         ("monitor/stop.rs", 6),
         ("query_bridge/limits.rs", 1),

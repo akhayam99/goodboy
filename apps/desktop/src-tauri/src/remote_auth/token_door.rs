@@ -15,11 +15,20 @@ fn private_folder() -> std::io::Result<PathBuf> {
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
-    let mut builder = std::fs::DirBuilder::new();
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-    builder.create(&folder)?;
+    folder_builder().create(&folder)?;
     Ok(folder)
+}
+
+#[cfg(unix)]
+fn folder_builder() -> std::fs::DirBuilder {
+    let mut builder = std::fs::DirBuilder::new();
+    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+    builder
+}
+
+#[cfg(not(unix))]
+fn folder_builder() -> std::fs::DirBuilder {
+    std::fs::DirBuilder::new()
 }
 
 #[cfg(unix)]
@@ -64,7 +73,7 @@ impl TokenDoor {
         Ok(door)
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(super) fn folder(&self) -> &Path {
         &self.folder
     }

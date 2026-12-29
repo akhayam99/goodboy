@@ -30,6 +30,10 @@ finds one.
   never stored in the clear. A trusted repository keeps its own config, a pinned
   ssh key included
   ([cli-flags.md](../providers/cli-flags.md#a-git-config-that-runs-programs)).
+- **The local git config is read by us and parsed by git**, which gets the text on
+  its input (`repo_trust/git_config.rs`), so no spelling of a path can hide it. A
+  config that can't be read or parsed asks for trust, like one that runs a
+  program: unknown is never clean.
 - **A branch name that comes from outside** is checked by
   `ref_argument_problem` (no leading dash, no whitespace, no revision syntax)
   and sits after `END_OF_OPTIONS` (`--end-of-options`) in `git worktree add`, so

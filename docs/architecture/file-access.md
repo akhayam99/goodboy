@@ -14,6 +14,9 @@ A command that reads or deletes a file under a root uses
 - **`resolve_within`** returns the canonical path of a file below a root. It
   refuses a relative root, a `..` component and a path or symlink that resolves
   outside the root.
+  On Windows it first refuses, by its text alone, a path that names a host, a
+  device or another disk (`native_path::is_off_disk`): looking it up would
+  contact that host with the person's sign in.
 - **`open_within`** also walks the path with `openat` and `O_NOFOLLOW`, so a
   file swapped for a symlink after the check is refused. This is unix only;
   other platforms refuse, and `open_file_within` falls back to
@@ -21,7 +24,8 @@ A command that reads or deletes a file under a root uses
 
 `local_image_read`, `attachment_read`, `attachment_write`,
 `attachment_delete`, `explore_*` and the single-file diff all go through it. A
-new command that takes a path must too.
+new command that takes a path must too. Opening a file in the editor resolves
+its own path and asks `is_off_disk` first.
 
 ## Dropped files
 

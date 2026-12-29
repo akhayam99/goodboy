@@ -214,6 +214,9 @@ pub async fn open_file_in_workspace(
 }
 
 fn confined_file(workspace_path: &str, file_path: &str) -> Result<(String, String), EditorError> {
+    if crate::util::native_path::is_off_disk(Path::new(workspace_path), Path::new(file_path)) {
+        return Err(EditorError::OutsideWorkspace(file_path.to_string()));
+    }
     let workspace = std::fs::canonicalize(workspace_path)?;
     let file = std::fs::canonicalize(workspace.join(file_path))?;
     if !file.starts_with(&workspace) {
@@ -883,6 +886,23 @@ mod tests {
             confined_file(workspace.to_str().unwrap(), "src/rounding.ts").unwrap();
         assert!(resolved_file.starts_with(&resolved_workspace));
         assert!(resolved_file.ends_with("src/rounding.ts"));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_on_another_computer_is_refused_before_it_is_looked_up() {
+        let root = workspace_fixture("elsewhere");
+        let workspace = root.join("ledger-core");
+        for path in [
+            r"\\harborline.invalid\share\rounding.ts",
+            "//harborline.invalid/share/rounding.ts",
+        ] {
+            assert!(matches!(
+                confined_file(workspace.to_str().unwrap(), path),
+                Err(EditorError::OutsideWorkspace(_))
+            ));
+        }
         let _ = std::fs::remove_dir_all(root);
     }
 

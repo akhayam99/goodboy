@@ -5,6 +5,14 @@ fn test_key() -> String {
     format!("goodboy-test.{:016x}", rand::random::<u64>())
 }
 
+fn assert_no_part_is_left(key: &str) {
+    for generation in super::GENERATIONS {
+        let first = super::part_key(key, generation, 1);
+        let part = keyring::Entry::new(SERVICE, &first).expect("entry");
+        assert!(matches!(part.get_password(), Err(keyring::Error::NoEntry)));
+    }
+}
+
 #[test]
 fn credential_manager_refuses_a_single_blob_over_the_cap() {
     let key = test_key();
@@ -25,11 +33,10 @@ fn a_secret_above_the_cap_round_trips_through_credential_manager() {
 
     set(&key, "small").expect("shrink");
     assert_eq!(read(&key).expect("read").as_deref(), Some("small"));
-    let part = keyring::Entry::new(SERVICE, &format!("{key}.part1")).expect("entry");
-    assert!(matches!(part.get_password(), Err(keyring::Error::NoEntry)));
+    assert_no_part_is_left(&key);
 
     set(&key, &value).expect("grow again");
     clear(&key).expect("clear");
     assert_eq!(read(&key).expect("read"), None);
-    assert!(matches!(part.get_password(), Err(keyring::Error::NoEntry)));
+    assert_no_part_is_left(&key);
 }

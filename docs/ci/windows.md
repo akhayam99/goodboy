@@ -10,44 +10,56 @@
 `.github/workflows/windows.yml` runs on a push to `ak/windows` or an
 `ak/windows-*` branch, and by hand with
 `gh workflow run windows.yml --ref <branch>`. It never runs on a pull request.
-It runs on `windows-latest` for the app crate, with the same features as the
-Linux job of `rust.yml` and a stub frontend page:
+Four jobs run side by side on `windows-latest`. The two for the app crate use the
+same features as the Linux job of `rust.yml` and a stub frontend page:
 
-- `cargo check --locked`
-- `cargo clippy --locked --all-targets -- -D warnings`
-- `cargo test --locked --no-run`: every test compiles.
-- `cargo test --locked --lib 'path_env::'`: the spawn tests run, the Windows
-  ones included (`path_env/windows_tests.rs`).
-- `cargo test --locked --lib -- 'proc::conpty::' 'bootstrap::lock::' 'proc::pty::'`:
-  the process lifecycle tests (a pty tree ended by a close and by a dropped
-  job, an interactive cmd echo with resize and exit, exit code 259, lock
-  liveness).
-- `cargo test --locked --lib` filtered to `windows_git_tests`, `native_path`,
-  `dir_link` and `worktree::root`: a worktree past 260 characters, a locked
-  file during removal, the short worktree folder, junctions and path compare.
-- `cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'`:
-  the shells (PowerShell terminal marks, the terminal without marks, a cmd
-  terminal, a script in Git Bash and in a `.cmd` file, the Git Bash env), the
-  Credential Manager round trip of a secret over 2560 bytes, and the
-  PowerShell lifecycle script with a fake `npm.cmd`. The runner ships Git for
-  Windows, so the Git Bash test fails if it is not found.
-- `cargo test --locked --lib -- 'query_bridge::' 'proc::windows_pipe::'`: the
-  query bridge over its named pipe (a round trip, an anonymous client
-  refused, a squatted name never served, a turn's grandchild found by its
-  ancestry).
-  Other modules' tests run here once their Windows half lands; add their
-  filter as a step of its own.
-- `cargo test --locked --lib -- 'launch_smoke::'`: the launch smoke, a hidden
-  mode of the app meant for an installed build (a fake npm agent shim answers one
-  pty turn, a wrong answer and a failing exit are caught, the database opens
-  in WAL mode).
+- **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`.
+- **windows tests**: every test compiles, then the ones with a Windows half run
+  and must pass:
+  - `proc::contract_tests`: a run is heard to its end, takes along what it
+    started, and dies whole on a stop. The same scenes run on a Mac and on
+    Linux, played by the test binary itself (`proc/play.rs`), so no shell is
+    needed.
+  - `path_env`, `proc::conpty`, `proc::pty`, `bootstrap::lock`: starting, a
+    terminal's tree, a resize and an exit, lock liveness.
+  - `windows_git_tests`, `native_path`, `dir_link`, `worktree::root`: a worktree
+    past 260 characters, a locked file during removal, the short worktree
+    folder, junctions and path compare.
+  - `windows_shell`, `secrets`, `provider_commands`: the shells, the Credential
+    Manager round trip of a secret over 2560 bytes, the lifecycle script with a
+    fake `npm.cmd`. The runner ships Git for Windows.
+  - `query_bridge`, `proc::windows_pipe`: the query bridge over its named pipe.
+  - `launch_smoke`: a hidden mode of the app meant for an installed build.
+  - The last step runs every other Rust test too. It can't fail the job yet: it
+    lists what still needs a Windows half or a `cfg(unix)` gate.
+- **windows page tests**: the vitest folders that touch paths, permissions and
+  the platform, in `packages/core` and in the desktop page.
+- **windows installer**: `tauri build --bundles nsis --no-sign`, the command a
+  release uses. The unsigned installer is an artifact of the run for three days.
+  Then `scripts/windows-app.mjs` uses it like a person: installs it, starts the
+  app, sees the setup in one window with no console, closes it, starts it again
+  and uninstalls it, with the data of the person still there. It drives the app
+  from outside, through the debugging port of the web view, so the app under test
+  has nothing in it for the test. The runner opens that port with a policy of the
+  whole machine, which asks for admin rights: the environment and the registry of
+  one person are ignored. Its pictures are an artifact too.
 
-The cargo cache is keyed on `Cargo.lock` and the toolchain, like the Linux
-one. The `toolchain pin` step of `rust.yml` reads this workflow too, so a
-toolchain bump moves it with the others.
+No job keeps a cache. All caches of the repository share one space of 10 GB, and
+a full space throws out the caches of the Linux and macOS jobs, which are
+required. A cold test build takes under five minutes here. The
+`toolchain pin` step of `rust.yml` reads this workflow too, so a toolchain bump
+moves it with the others.
+
+The two jobs that need Node install with `--ignore-scripts`: `better-sqlite3`
+carries a ready build for Windows, and pnpm would compile it again with a Visual
+Studio its node-gyp doesn't know. No package script runs on the machine that
+makes the installer.
 
 ## Keeping it green
 
+- `.gitattributes` gives every text the same line endings on every system. Git
+  for Windows would write CRLF otherwise, and the texts we bake into the app
+  (`include_str!`, prompts, migrations) would differ from the ones a Mac ships.
 - Code only unix uses (a unix socket, `ps`, a sh fake CLI) stays behind
   `cfg(unix)`. When a whole module waits for its Windows half, it carries
   `cfg_attr(not(unix), allow(dead_code))`, the pattern the macOS-only modules
@@ -60,8 +72,13 @@ toolchain bump moves it with the others.
 ## Bundle
 
 `apps/desktop/src-tauri/tauri.windows.conf.json` is merged over
-`tauri.conf.json` on Windows only. It builds one NSIS installer that installs
-per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
+`tauri.conf.json` on Windows only. A list there replaces the whole list of the
+other file, so the window is written out again: same size, but solid, with the
+title bar of the system and scroll bars that float. Every web view we open there
+asks for the same scroll bars, because two styles can't share one data folder. `useHttpsScheme` stays
+`false` for good: the other value changes the address of the page, and what a
+person saved in it is gone (`windows-window-config.test.ts`). It builds one NSIS
+installer that installs per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 
 `scripts/release-latest-json.mjs` adds the Windows entry to an updater
