@@ -6,18 +6,30 @@ import {
   type VoiceToolResult,
   type VoiceTurnAnswer,
 } from '@goodboy/core/voice';
-import type { VoiceFocusRef, VoiceHistoryStatus, VoiceTurnItem } from '@goodboy/types';
 import { standInLineOf } from '../../../features/providers/failure/standInLineOf';
-import type { PlanInputStep } from '../../../features/commands/plan';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
 import { siteStepOf } from '../../../features/commands/site/siteStepOf';
 import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
+import { afterMailOf } from '../../../features/voice/loop/afterMailOf';
+import { afterOutsideTextOf } from '../../../features/voice/loop/afterOutsideTextOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
+import type {
+  AnswerParams,
+  AskedParams,
+  CallsParams,
+  EndParams,
+  ItemsParams,
+  SaveParams,
+  SettledParams,
+  StartParams,
+} from '../../../features/voice/loop/loopRunTypes';
 import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
+import { hasMailRead } from '../../../features/voice/thread/hasMailRead';
+import { keptTurnOf } from '../../../features/voice/thread/keptTurnOf';
 import { rowsShownOf } from '../../../features/voice/thread/rowsShownOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
@@ -67,45 +79,6 @@ type Deps = {
 
 type Phase = 'thinking' | 'acting' | 'over';
 
-type EndParams = {
-  readonly status: 'done' | 'failed' | 'waiting';
-  readonly text: string | null;
-  readonly outcome: string;
-  readonly headline: string;
-  readonly refs?: ReadonlyArray<VoiceFocusRef>;
-  readonly asked?: AskedParams;
-};
-
-type ItemsParams = {
-  readonly items: ReadonlyArray<VoiceTurnItem>;
-};
-
-type CallsParams = {
-  readonly answer: Extract<VoiceTurnAnswer, { kind: 'calls' }>;
-};
-
-type AnswerParams = {
-  readonly answer: VoiceTurnAnswer;
-};
-
-type StartParams = {
-  readonly steps: ReadonlyArray<PlanInputStep>;
-};
-
-type SettledParams = {
-  readonly settledPlanId: string;
-};
-
-type SaveParams = {
-  readonly status: VoiceHistoryStatus;
-  readonly outcome: string | null;
-};
-
-type AskedParams = {
-  readonly question: string;
-  readonly options: ReadonlyArray<string>;
-};
-
 export const runVoiceLoop =
   ({ set, get, latest, planPorts, runs }: Deps) =>
   async ({
@@ -144,6 +117,7 @@ export const runVoiceLoop =
     let doCount = 0;
     let reportedUpTo = 0;
     let isTainted = false;
+    let isMailRead = false;
     let isFinal = false;
     let lastLookAt: number | null = null;
     let planId: string | null = null;
@@ -158,6 +132,7 @@ export const runVoiceLoop =
       sessionId,
       workspaceId,
       shouldStop: () => !claim.isCurrent(),
+      isMailRead: () => isMailRead,
       onRun: ({ runId }) => {
         activeRunId = runId;
       },
@@ -244,16 +219,20 @@ export const runVoiceLoop =
       await get().recordVoiceTurn({
         workspaceId,
         threadId: topicId,
-        turn: {
-          id: planId ?? heardId,
-          said: shown,
-          headline,
-          isTainted,
-          outcome,
-          refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
-          ...turnMemoryOf({ items, plan }),
-          ...(asked === undefined ? {} : { asked: { ...asked, picked: null } }),
-        },
+        turn: keptTurnOf({
+          plan,
+          isMailRead: hasMailRead({ items }),
+          turn: {
+            id: planId ?? heardId,
+            said: shown,
+            headline,
+            isTainted,
+            outcome,
+            refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
+            ...(asked === undefined ? {} : { asked: { ...asked, picked: null } }),
+            ...turnMemoryOf({ items, plan }),
+          },
+        }),
       });
     };
 
@@ -308,6 +287,7 @@ export const runVoiceLoop =
           now,
         });
         isTainted = isTainted || look.isOutside;
+        isMailRead = isMailRead || look.isMail;
         lastLookAt = look.isRead ? now : lastLookAt;
         results.push(look.result);
         add({ items: [look.item] });
@@ -400,6 +380,7 @@ export const runVoiceLoop =
           isCurrent: planClaim.isCurrent,
           isTainted: () => isTainted,
           isMemoryTainted: () => isMemoryTainted,
+          isMailRead: () => isMailRead,
           said,
           isOpenMic,
           focus,
@@ -472,12 +453,14 @@ export const runVoiceLoop =
 
     const answerStep = async ({ answer: given }: AnswerParams): Promise<StepsResult> => {
       const isFirst = round === 1 && planId === null && calls === 0;
-      const answer = lateQuestionOf({ answer: given, isFirst });
+      const late = lateQuestionOf({ answer: given, isFirst });
+      const told = isTainted || isMemoryTainted ? afterOutsideTextOf({ answer: late }) : late;
+      const answer = isMailRead ? afterMailOf({ answer: told }) : told;
       if (answer.kind === 'calls') {
         return callsStep({ answer });
       }
       const site =
-        doCount > 0 || answer.kind === 'notForMe' || answer.kind === 'ask'
+        doCount > 0 || answer.kind === 'notForMe' || late.kind === 'ask'
           ? null
           : siteStepOf({ text: said, commands: ports.commands, isWholePhrase: false });
       if (site !== null) {

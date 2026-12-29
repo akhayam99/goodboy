@@ -237,6 +237,13 @@ describe('what a saved rule may hold', () => {
     );
   });
 
+  it('never offers to forbid the app its own tool', () => {
+    for (const bin of ['"$GOODBOY_BIN"', '$GOODBOY_BIN']) {
+      const command = `${bin} query mount fork --mount m-1`;
+      expect(prefixRuleFor({ toolName: 'Bash', input: { command } }).isDeniable).toBe(false);
+    }
+  });
+
   it('refuses a prefix or a folder that the rule list would read as something else', () => {
     for (const command of ['x),Bash( y', 'r* y', '']) {
       const rule = prefixRuleFor({ toolName: 'Bash', input: { command } });

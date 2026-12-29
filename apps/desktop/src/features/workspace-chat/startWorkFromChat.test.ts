@@ -104,7 +104,7 @@ describe('turn a chat into work', () => {
       createSession,
     });
 
-    expect(started).toEqual({ sessionId: 'session-new', ask: goal });
+    expect(started).toMatchObject({ sessionId: 'session-new', ask: goal });
     expect(summarize).toHaveBeenCalledWith(
       expect.objectContaining({ provider: 'anthropic', model: 'sonnet-5' }),
     );
@@ -113,6 +113,13 @@ describe('turn a chat into work', () => {
       projectId: PROJECT_ID,
       title: 'Send notify-relay messages once on a failure',
       goal,
+      outsideTexts: [
+        {
+          source: 'the chat',
+          text: `${goal}\nSend notify-relay messages once on a failure`,
+          isDraft: true,
+        },
+      ],
     });
   });
 

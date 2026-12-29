@@ -24,12 +24,14 @@ const READ_NOUNS: Readonly<{ [tool: string]: string }> = {
   'look.workflows': 'the workflows',
   'look.usage': 'the provider usage',
   'look.storage': 'the storage',
+  'look.mails': 'the mail',
+  'look.mail': 'the mail',
 };
 
 export const readLineOf = ({ tools }: Params): string => {
-  const nouns = [...new Set(tools)].map(
-    (tool) => READ_NOUNS[tool] ?? `the ${plainToolNameOf({ tool })}`,
-  );
+  const nouns = [
+    ...new Set(tools.map((tool) => READ_NOUNS[tool] ?? `the ${plainToolNameOf({ tool })}`)),
+  ];
   const last = nouns[nouns.length - 1] ?? 'the app';
   return nouns.length <= 1 ? `Read ${last}` : `Read ${nouns.slice(0, -1).join(', ')} and ${last}`;
 };

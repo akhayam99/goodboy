@@ -3,6 +3,7 @@ import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { StartRunFromSources } from '../../../../session/startRun/StartRunFromSources';
 import type { StartRunSources } from '../../../../session/startRun/startRunSources';
+import type { OutsideText } from '../../../../../store/runtime/outsideText/types';
 import { COMMENT_RUN_COPY } from '../../../commentRunCopy';
 import { commentRunQuoteOf } from '../../../commentRunQuoteOf';
 import { commentRunSourceLabelOf } from '../../../commentRunSourceLabelOf';
@@ -65,6 +66,7 @@ const quoteOf = ({ picked }: PickedParams): string =>
       const label = commentRunSourceLabelOf({ thread: entry.row.thread });
       return [
         {
+          isOwn: isNoteEntry({ entry }),
           source: isNoteEntry({ entry })
             ? COMMENT_RUN_COPY.localNoteSource
             : COMMENT_RUN_COPY.hostSource({ label }),
@@ -76,6 +78,23 @@ const quoteOf = ({ picked }: PickedParams): string =>
       ];
     }),
   });
+
+const outsideTextsOf = ({ picked }: PickedParams): ReadonlyArray<OutsideText> => {
+  const others = picked.filter((entry) => !isNoteEntry({ entry }));
+  const findings = picked.flatMap(({ row }) => {
+    const finding = NEEDS_RUN_REASON.reasonOf({ stateReason: row.thread.stateReason }) ?? '';
+    return finding === '' ? [] : [{ source: 'the fix agent', text: finding, isDraft: true }];
+  });
+  return [
+    ...(others.length === 0
+      ? []
+      : [
+          { source: 'a review comment', text: goalOf({ picked }) },
+          { source: 'a review comment', text: goalOf({ picked: others }) },
+        ]),
+    ...findings,
+  ];
+};
 
 export const CommentRunStart = ({ sessionId, workspaceId, mountId, entry, entries }: Props) => {
   const threadId = entry.threadId;
@@ -107,6 +126,7 @@ export const CommentRunStart = ({ sessionId, workspaceId, mountId, entry, entrie
       threadIds: sources.picked.map((picked) => picked.threadId),
       mountId,
       quote: quoteOf({ picked: sources.picked }),
+      outsideTexts: outsideTextsOf({ picked: sources.picked }),
     }),
     [mountId, sources.picked],
   );

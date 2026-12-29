@@ -316,6 +316,7 @@ describe('ChatRoom', () => {
       goal: expect.stringContaining(
         'Ask for consent again when the policy version changes.\n\nWhat we know:\n- Consent is step 4, in steps.ts:88.',
       ),
+      outsideTexts: [expect.objectContaining({ source: 'the chat', isDraft: true })],
     });
     expect(store.createSession.mock.calls[0]?.[0]).not.toHaveProperty('firstAgentKind');
     expect(store.createSession.mock.calls[0]?.[0]).not.toHaveProperty('kickoffPrompt');

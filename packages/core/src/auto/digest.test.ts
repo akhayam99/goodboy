@@ -141,3 +141,27 @@ describe('buildArtifactBodiesBlock', () => {
     expect(text).toContain('v2\n[text not shown');
   });
 });
+
+describe('an open agent the Lead asks about', () => {
+  it('says whose work a queued writer waits for', () => {
+    const text = buildStateDigest({
+      delegations: [
+        delegation({ id: 'd1', role: 'implementer' }),
+        delegation({ id: 'd2', role: 'implementer', state: 'accepted', folderHolderId: 'd1' }),
+      ],
+      nowMs: NOW,
+    });
+
+    expect(text).toContain(
+      '- d2 implementer, not started: d1 writes in the same folder now, it starts after: Find the retry limit.',
+    );
+    expect(text).toContain('- d1 implementer, running for 4 min');
+  });
+
+  it('says that an agent finished while the rest of its step still works', () => {
+    const text = buildStateDigest({ delegations: [delegation({ isEnded: true })], nowMs: NOW });
+
+    expect(text).toContain('- d1 scout, finished, its result comes with the rest of the step');
+    expect(text).not.toContain('running for');
+  });
+});

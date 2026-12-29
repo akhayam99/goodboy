@@ -1,5 +1,8 @@
+import { untrustedBlock } from '@goodboy/core/untrustedBlock';
+
 export type CommentRunQuote = {
   readonly source: string;
+  readonly isOwn: boolean;
   readonly author: string;
   readonly body: string;
   readonly path: string | null;
@@ -27,6 +30,12 @@ const locationOf = ({ comment }: QuoteParams): string => {
 };
 
 const quoteOf = ({ comment }: QuoteParams): string => {
+  if (!comment.isOwn) {
+    return untrustedBlock({
+      source: 'a review comment',
+      text: `${comment.source} from ${comment.author} on ${locationOf({ comment })}:\n\n${comment.body.trimEnd()}`,
+    });
+  }
   const lines = comment.body
     .trimEnd()
     .split('\n')

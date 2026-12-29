@@ -9,6 +9,10 @@ import {
 import { discardUncreatedSession } from '../sessions/discardUncreatedSession';
 import { branchChoiceInputOf } from './branchChoiceInputOf';
 import { draftGoalText } from './draftGoalText';
+import { framedTextOf } from '../../runtime/outsideText/framedTextOf';
+import { OUTSIDE_LEAD } from '../../runtime/outsideText/OUTSIDE_LEAD';
+import { loadOutsideGoal } from '../../runtime/outsideText/loadOutsideGoal';
+import { outsideTextsOfIssues } from './outsideTextsOfIssues';
 import { EMPTY_SESSION_DRAFT, type SessionDraft } from './state';
 import type { GetFn, SetFn } from './types';
 
@@ -113,9 +117,12 @@ const spawnStartAgent = async ({
   prompt,
   routing,
 }: SpawnStartAgentParams) => {
+  const outside = await loadOutsideGoal({ get, sessionId: session.id });
+  const said = framedTextOf({ text: prompt, texts: outside?.texts ?? [], bareLead: OUTSIDE_LEAD });
   await get().spawnAgent(session.id, {
     kindOverride: agentKind,
-    initialPrompt: prompt,
+    initialPrompt: said.text,
+    ...(said.text !== prompt && { ownWords: said.own }),
     focus: 'agent',
     ...(routing !== null && {
       provider: routing.provider,
@@ -174,6 +181,7 @@ type TextLeftParams = {
 };
 
 const textLeftOf = ({ draft, shouldKeepOtherText }: TextLeftParams): Partial<SessionDraft> => ({
+  ...(draft.outsideTexts.length > 0 && { outsideTexts: draft.outsideTexts }),
   ...(draft.heldGoal !== '' && { workflowGoal: draft.heldGoal }),
   ...(shouldKeepOtherText && draft.agentPrompt !== '' && { agentPrompt: draft.agentPrompt }),
   ...(shouldKeepOtherText && draft.autoGoal !== '' && { autoGoal: draft.autoGoal }),
@@ -201,12 +209,14 @@ const runStart = (set: SetFn, get: GetFn) => {
           })
         : {};
     const attachmentInputs = start.kind === 'workflow-run' ? [] : (start.attachmentInputs ?? []);
+    const outsideTexts = [...draft.outsideTexts, ...outsideTextsOfIssues({ issues: candidates })];
     const { session } = await get().createSession({
       workspaceId,
       shouldPickFolders: true,
       ...(attachmentInputs.length > 0 && { attachmentInputs }),
       goal: goal === '' ? title : goal,
       title,
+      ...(outsideTexts.length > 0 && { outsideTexts }),
       omitGoalSlot: goal === '',
       ...(projectId !== null && { projectId }),
       ...(projectId !== null && mount !== null && { projectReason: mount.reason }),

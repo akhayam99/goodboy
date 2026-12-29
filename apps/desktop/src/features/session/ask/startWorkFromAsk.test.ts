@@ -123,9 +123,11 @@ describe('Start work from chat inside the Ask drawer', () => {
   it('adds the brief to the session the drawer is scoped to, without a new session', async () => {
     const createSession = vi.fn();
     const texts: string[] = [];
+    const outside: unknown[] = [];
     window.addEventListener(startRunEventName({ sessionId: SESSION }), (event) => {
       if (event instanceof CustomEvent && typeof event.detail?.text === 'string') {
         texts.push(event.detail.text);
+        outside.push(event.detail.outsideTexts);
       }
     });
     await run({ anchorMessageId: REPLY.id, createSession });
@@ -133,5 +135,6 @@ describe('Start work from chat inside the Ask drawer', () => {
     expect(createSession).not.toHaveBeenCalled();
     expect(texts[0]).toContain('notify-relay');
     expect(texts[0]).not.toContain('A later answer');
+    expect(outside[0]).toMatchObject([{ source: 'the chat', isDraft: true }]);
   });
 });

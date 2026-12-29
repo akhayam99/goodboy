@@ -6,6 +6,7 @@ use super::git::git;
 use super::inspect::{canonical_path, parse_porcelain};
 use super::merge_state::{branch_merge_state, BranchMergeState};
 use super::types::{BranchInfo, ChangeBranchArgs, ChangedBranch, WorktreeInfo};
+use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -194,6 +195,7 @@ pub(super) fn worktree_change_branch_blocking(
         });
     }
     let repo_path = PathBuf::from(&args.repo_path);
+    outside_code::keep_mark(wt)?;
     if args.create_new {
         return match remote_backed_source(&repo_path, trimmed)? {
             Some(BranchSource::RemoteOnly) => {
@@ -207,11 +209,13 @@ pub(super) fn worktree_change_branch_blocking(
                         &format!("origin/{trimmed}"),
                     ],
                 )?;
+                outside_code::unmark_folder(wt)?;
                 Ok(ChangedBranch { adopted: true })
             }
             Some(_) => switch_to_existing(&repo_path, wt, trimmed),
             None => {
                 git(wt, &["switch", "-c", trimmed])?;
+                outside_code::keep_mark(wt)?;
                 Ok(ChangedBranch { adopted: false })
             }
         };
@@ -235,9 +239,25 @@ fn switch_to_existing(
         }
     }
     if switch_to_remote_branch(repo_path, wt, trimmed)? {
+        outside_code::unmark_folder(wt)?;
+        return Ok(ChangedBranch { adopted: true });
+    }
+    if outside_code::is_branch_outside(repo_path, trimmed) {
+        git(
+            wt,
+            &[
+                "-c",
+                "core.hooksPath=/dev/null",
+                "switch",
+                "--no-guess",
+                trimmed,
+            ],
+        )?;
+        outside_code::mark_folder(wt)?;
         return Ok(ChangedBranch { adopted: true });
     }
     git(wt, &["switch", "--no-guess", trimmed])?;
+    outside_code::unmark_folder(wt)?;
     Ok(ChangedBranch { adopted: true })
 }
 

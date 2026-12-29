@@ -107,6 +107,7 @@ const installFakes = ({ sessionId }: Ctx): void => {
           candidate.id === session.id ? session : candidate,
         ),
         currentSessionId: session.id,
+        sessionSlotsLoad: { ...current.sessionSlotsLoad, [session.id]: 'loaded' },
       }));
       newSessionId = session.id;
       return { session };

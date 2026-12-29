@@ -9,7 +9,12 @@ import type {
   ContextDrawerView,
 } from '../../../../store/slices/drawer/state';
 import { aDecision } from '../../../../test/aDecision';
-import { importStore, resetStoryStore, type StoryStore } from '../../../../store/storyHarness';
+import {
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
 import {
   SESSION_ID,
   seedActivityRunScene,
@@ -346,6 +351,7 @@ describe('the Context page', () => {
 
   it('keeps a goal draft after failure and saves it on retry', async () => {
     h.saveSlot.mockRejectedValueOnce(new Error('disk full'));
+    stubStoryInvoke({ db_execute: { rowsAffected: 1, lastInsertId: 0 } });
     mount();
     fireEvent.click(screen.getByRole('button', { name: 'Goal actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Edit' }));

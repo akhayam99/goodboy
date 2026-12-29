@@ -7449,7 +7449,7 @@
   },
   "apps/desktop/src/store/slices/project-mounts/forkMount.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 4
+      "count": 3
     },
     "@typescript-eslint/naming-convention": {
       "count": 3

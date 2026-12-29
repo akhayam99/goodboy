@@ -13,6 +13,7 @@ import { projectAskOf, type ProjectAsk } from '../chat/projectAskOf';
 import { pushDecisionIdOf } from '../chat/pushDecisionIdOf';
 import { waitingPushesOf } from '../chat/waitingPushesOf';
 import { dockPlanOf, type DockPlan } from '../dockPlanOf';
+import { mergedHoldSentenceOf } from '../mergedHoldSentenceOf';
 import { planAskedAtOf } from './planAskedAtOf';
 
 type Base = Readonly<{
@@ -23,7 +24,7 @@ type Base = Readonly<{
 }>;
 
 export type LeadDecision =
-  | (Base & Readonly<{ kind: 'merged'; endedAs: 'merged' | 'closed' }>)
+  | (Base & Readonly<{ kind: 'merged'; sentence: string }>)
   | (Base & Readonly<{ kind: 'breaker'; card: BreakerCard }>)
   | (Base & Readonly<{ kind: 'blocked'; phrase: string; canRetry: boolean }>)
   | (Base & Readonly<{ kind: 'hold'; card: HoldCard }>)
@@ -89,7 +90,7 @@ const leadBlockersOf = ({
             ...base,
             id: `merged:${view.tree.id}`,
             kind: 'merged' as const,
-            endedAs: view.mergedHold.endedAs,
+            sentence: mergedHoldSentenceOf({ hold: view.mergedHold }),
           },
         ]),
     ...(breaker === null

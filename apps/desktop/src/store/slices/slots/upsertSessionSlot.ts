@@ -1,11 +1,18 @@
 import type { ContextSlot, ContextSlotHistoryEntry, SessionId } from '@goodboy/types';
-import { loadDecisionLedger, reconcileDecisionsText, type SlotKey } from '@goodboy/core/context';
+import {
+  loadDecisionLedger,
+  OUTSIDE_TEXT_SLOT,
+  reconcileDecisionsText,
+  type SlotKey,
+} from '@goodboy/core/context';
 import {
   countContextSlotHistoryForSession,
   listContextSlotHistory,
   upsertContextSlot,
 } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { rewriteOutsideGoal } from '../../runtime/outsideText/rewriteOutsideGoal';
+import { writeOutsideGoal } from '../../runtime/outsideText/writeOutsideGoal';
 import { mergeSlots, type GetFn, type SetFn } from './types';
 
 export const upsertSessionSlot = (set: SetFn, get: GetFn) => {
@@ -22,9 +29,21 @@ export const upsertSessionSlot = (set: SetFn, get: GetFn) => {
     const existing = get().sessionSlots[sessionId] ?? [];
     const prev = existing.find((s) => s.key === key);
     const next: ContextSlot = { key, value, enabled: prev?.enabled ?? true };
+    const rewritten = key === 'goal' ? await rewriteOutsideGoal({ sessionId, goal: value }) : null;
     if (key !== 'decisions') {
-      await upsertContextSlot(tauriDatabase, sessionId, next, 'user');
+      try {
+        await upsertContextSlot(tauriDatabase, sessionId, next, 'user');
+      } catch (error) {
+        if (rewritten !== null) {
+          await writeOutsideGoal({ sessionId, outside: rewritten.before });
+        }
+        throw error;
+      }
     }
+    const written: ReadonlyArray<ContextSlot> =
+      rewritten === null
+        ? [next]
+        : [next, { key: OUTSIDE_TEXT_SLOT, value: JSON.stringify(rewritten.after), enabled: true }];
     const [counts, refreshedHistory] = await Promise.all([
       countContextSlotHistoryForSession(tauriDatabase, sessionId),
       wasHistoryLoaded
@@ -37,7 +56,7 @@ export const upsertSessionSlot = (set: SetFn, get: GetFn) => {
           ? state.sessionSlots
           : {
               ...state.sessionSlots,
-              [sessionId]: mergeSlots(state.sessionSlots[sessionId] ?? [], next),
+              [sessionId]: written.reduce(mergeSlots, state.sessionSlots[sessionId] ?? []),
             },
       slotHistory:
         refreshedHistory === null

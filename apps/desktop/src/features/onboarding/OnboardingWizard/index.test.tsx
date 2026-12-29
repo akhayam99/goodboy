@@ -342,7 +342,13 @@ describe('the first launch', () => {
     });
     storedSessionDraftText.write({
       workspaceId: old.id,
-      text: { workflowGoal: 'Move the ledger', heldGoal: '', agentPrompt: 'Read it', autoGoal: '' },
+      text: {
+        workflowGoal: 'Move the ledger',
+        heldGoal: '',
+        agentPrompt: 'Read it',
+        autoGoal: '',
+        outsideTexts: [],
+      },
     });
     await mount();
     await press({ name: /^Use Harborline/ });

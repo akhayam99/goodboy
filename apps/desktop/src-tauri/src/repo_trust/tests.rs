@@ -215,13 +215,6 @@ fn a_branch_that_tracks_a_fork_url_never_loads_config() {
 }
 
 #[test]
-fn a_branch_that_tracks_a_named_remote_is_not_a_fork() {
-    assert!(is_remote_a_url("git@example.invalid:acme/ledger-core.git"));
-    assert!(!is_remote_a_url("origin"));
-    assert!(!is_remote_a_url("upstream"));
-}
-
-#[test]
 fn an_untrusted_repository_runs_git_with_the_safe_config_and_a_trusted_one_does_not() {
     let dir = repo(&[(".claude/settings.json", HOOKS)]);
     assert_eq!(

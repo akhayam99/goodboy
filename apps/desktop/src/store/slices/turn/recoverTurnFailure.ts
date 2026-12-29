@@ -77,6 +77,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
     override,
     force: isForced,
     origin,
+    ownText,
     retry,
     onStarted,
     onWritingUserText,
@@ -295,6 +296,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         ...(override !== undefined && { override }),
         ...(isForced === true ? { force: true } : {}),
         ...(origin !== undefined && { origin }),
+        ...(ownText !== undefined && { ownText }),
         ...(turnTarget !== null && { mountTarget: turnTarget }),
         ...(copyPath !== null && { resolveCopyPath: copyPath }),
         ...(onStarted !== undefined && !progress.hasSpawned && { onStarted }),
@@ -423,6 +425,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
             ...(override !== undefined && { override }),
             ...(isForced === true ? { force: true } : {}),
             ...(origin !== undefined && { origin }),
+            ...(ownText !== undefined && { ownText }),
             ...(turnTarget !== null && { mountTarget: turnTarget }),
             retry: {
               attempt: 0,

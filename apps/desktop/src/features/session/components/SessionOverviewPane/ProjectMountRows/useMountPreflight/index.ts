@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { MountId, Project, SessionId } from '@goodboy/types';
 import { listBranchNames, worktreeBranchHolder } from '../../../../../worktree/worktree';
+import { loadOutsideGoal } from '../../../../../../store/runtime/outsideText/loadOutsideGoal';
 import { useAppStore } from '../../../../../../store';
 import { allocateMountDirName } from '../../../../../../store/slices/project-mounts/allocateMountDirName';
 import { mountPlan } from '../../../../../../store/slices/sessions/mountPlan';
@@ -78,13 +79,14 @@ export const useMountPreflight = ({
         get: useAppStore.getState,
         sessionId,
       }),
+      loadOutsideGoal({ get: useAppStore.getState, sessionId }),
     ])
       .then(([scan, dirName]) => {
         if (!isCurrent) {
           return;
         }
         const allocated = mountPlan({
-          state: planningState,
+          state: { ...planningState, sessionSlots: useAppStore.getState().sessionSlots },
           sessionId,
           projectId,
           mountId: plan.mountId,

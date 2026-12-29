@@ -14,9 +14,9 @@ export const AUTO_DEPENDENCIES_RULE =
 const SET_LINES = {
   read: 'You read, search and run checks, and you change no file.',
   text: 'You read, search and run checks, and you change no file. The app publishes the text you mark.',
-  write: `You change files only in the mount named below. ${AUTO_DEPENDENCIES_RULE}`,
+  write: `You change files only in the mount named below. It is already on its branch: commit there, never create or switch one. If the task needs another branch or a newer base, change nothing and return with \`needs="branch"\`. ${AUTO_DEPENDENCIES_RULE}`,
   history:
-    'You run every history and branch command yourself in your shell: rebase, squash, reword, reset, cherry-pick, branch create, move and delete. You change commits and branches, never file contents. The app does what git cannot do from here: push, force push, retarget, close and remote branch delete, through the marked actions of your expected output.',
+    'You run every history and branch command yourself in your shell: rebase, squash, reword, reset, cherry-pick, branch create, move and delete. You change commits and branches, never file contents. Never switch the folder to another branch: the Lead opens a folder for it. The app does what git cannot do from here: push, force push, retarget, close and remote branch delete, through the marked actions of your expected output.',
 } as const satisfies Readonly<Record<AutoPermissionSet, string>>;
 
 const SET_MENU = {

@@ -81,11 +81,11 @@ describe('the notice of a refused hand over', () => {
     ).not.toMatch(/refused|Not started|Not added/);
   });
 
-  it('says a project on another branch as a project, never as an agent', () => {
+  it('says a branch held by another folder as a project, never as an agent', () => {
     expect(
       refusalNoticeOf({ refusal: { action: 'mount', code: 'mount_elsewhere', roles: [] } }),
     ).toBe(
-      'The Lead tried to add a project. Not added: that project is already added on another branch. The Lead is choosing again.',
+      'The Lead tried to add a project. Not added: that branch is open in another folder. The Lead is choosing again.',
     );
   });
 

@@ -8,6 +8,7 @@ import { HOME_COMMANDS } from './homeCommands';
 import { INTEGRATION_COMMANDS } from './integrationCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
+import { MAIL_COMMANDS } from './mailCommands';
 import { MENU_COMMANDS } from './menuCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { RECORD_COMMANDS } from './recordCommands';
@@ -71,4 +72,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...WORK_BOARD_COMMANDS,
   ...WATCH_COMMANDS,
   ...PROJECT_COMMANDS,
+  ...MAIL_COMMANDS,
 ];

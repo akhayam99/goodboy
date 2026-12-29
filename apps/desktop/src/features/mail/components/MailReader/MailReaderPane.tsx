@@ -46,7 +46,7 @@ export const MailReaderPane = ({
   const message = mailOpenedOf({ row: entry.row });
   const [shownId, setShownId] = useState<string | null>(null);
   const errorId = useId();
-  const { read, linkHosts, isReading, isJudged, error } = useMailText({ message });
+  const { read, shown, linkHosts, isReading, isJudged, error } = useMailText({ message });
   const check = useSenderCheck({
     message: message === null ? null : { ...message, linkHosts },
     messages,
@@ -143,11 +143,11 @@ export const MailReaderPane = ({
         </PageColumn>
       </ScrollFade>
       <PageColumn width="measure" className="flex shrink-0 flex-col pb-default empty:hidden">
-        {!isJudged ? null : (
+        {!isJudged || shown === null ? null : (
           <MailDock
             workspaceId={workspaceId}
             entry={entry}
-            message={message}
+            message={shown}
             projects={projects}
             actions={actions}
             takeAct={takeAct}

@@ -19,6 +19,7 @@ const seedListening = (): void => installAssistantScene({ variant: 'listening' }
 const seedPaused = (): void => installAssistantScene({ variant: 'listening-paused' });
 const seedStopped = (): void => installAssistantScene({ variant: 'listening-stopped' });
 const seedConversation = (): void => installAssistantScene({ variant: 'conversation' });
+const seedMail = (): void => installAssistantScene({ variant: 'mail' });
 const seedAction = (): void => installAssistantScene({ variant: 'action' });
 
 export const ASSISTANT_SCENES = {
@@ -36,6 +37,7 @@ export const ASSISTANT_SCENES = {
   'assistant-failover': () => <AnswerScene variant="failover" />,
   'assistant-interrupted': () => <AnswerScene variant="interrupted" />,
   'assistant-answer': () => <AnswerScene variant="answer" />,
+  'assistant-mail': () => <BoardShellScene afterSeed={seedMail} />,
   'assistant-thinking': () => <BoardShellScene afterSeed={seedThinking} />,
   'assistant-action': () => <BoardShellScene afterSeed={seedAction} />,
   'assistant-conversation': () => <BoardShellScene afterSeed={seedConversation} />,

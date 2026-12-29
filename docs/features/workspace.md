@@ -160,7 +160,7 @@ Above the prompt, the terminal suggests one command at a time, such as the faili
 
 A new worktree is a clean checkout, so the folder settings carry what it lacks.
 
-- **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**. A new folder an agent asked for installs its dependencies before the agent starts.
+- **Worktree setup**, under a repository folder in Settings, lists its git-ignored files (`.env.local`, `config/local.json`), none ticked. A secret is marked **secret: only when ticked**. In a project you allowed, a new folder an agent asked for installs its dependencies before the agent starts.
 - The ticked files are copied into every new worktree, only when git ignores them and never over a file that is already there.
 - **Copy setup files** brings the ticked files into a branch you already have. It is in the **⋯** menu of the branch page and in the command palette, or say "copy the env files into this branch". One line names what was copied and what was left. Only you can start it, never an agent.
 - **Setup after creation** is prefilled from the lockfile (`pnpm install`) and says where it came from.

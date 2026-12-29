@@ -310,9 +310,9 @@ describe('a light writer that ends while an earlier agent still runs', () => {
         children: [
           {
             role: 'implementer',
-            task: 'add the export in ledger-core',
+            task: 'add the export in notify-relay',
             reason: 'a code change',
-            mount: 'mount-ledger-core',
+            mount: 'mount-notify-relay',
           },
         ],
       },

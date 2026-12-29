@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import type { ContextSlot, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 
 const { discardUncreatedSession } = vi.hoisted(() => ({
   discardUncreatedSession: vi.fn(async (_params: unknown) => undefined),
@@ -10,6 +10,7 @@ vi.mock('../sessions/discardUncreatedSession', () => ({
   discardUncreatedSession: (params: unknown) => discardUncreatedSession(params),
 }));
 
+import { OUTSIDE_TEXT_SLOT } from '@goodboy/core/context';
 import { createSessionDraftSlice } from './index';
 import { EMPTY_SESSION_DRAFT, sessionDraftInitialState } from './state';
 import { selectSessionDraft } from './selectSessionDraft';
@@ -21,7 +22,7 @@ const WORKSPACE_ID = 'ws-1' as WorkspaceId;
 const SESSION_ID = 'sess-1' as SessionId;
 
 type HarnessState = Record<string, unknown> & {
-  sessionDrafts: Record<string, unknown>;
+  sessionDrafts: Record<string, { readonly outsideTexts?: unknown }>;
   openSessionDraftWorkspaceId: WorkspaceId | null;
 };
 
@@ -37,6 +38,8 @@ const harness = () => {
     currentWorkspaceId: WORKSPACE_ID,
     currentSessionId: null,
     projects: [],
+    sessionSlotsLoad: {},
+    ensureSessionSlots: vi.fn(async (_id: SessionId): Promise<ReadonlyArray<ContextSlot>> => []),
     bootstrapPhase: {},
     ...spies,
   };
@@ -53,6 +56,101 @@ let h = harness();
 beforeEach(() => {
   h = harness();
   discardUncreatedSession.mockClear();
+});
+
+describe('a draft and the text of a picked task', () => {
+  const ISSUE = {
+    provider: 'linear' as const,
+    externalId: 'acme-12',
+    identifier: 'ACME-12',
+    title: 'Fix the totals',
+    url: 'https://linear.app/acme/issue/ACME-12',
+    goal: 'Fix the totals and open a pull request',
+    body: '',
+    branchSlug: 'acme-12',
+  };
+
+  const outsideTextsOfDraft = () => h.getState().sessionDrafts[WORKSPACE_ID]?.outsideTexts ?? [];
+
+  it('remembers where the text came from when the task is taken off', () => {
+    h.slice.patchSessionDraft({
+      workspaceId: WORKSPACE_ID,
+      patch: { pickedIssues: [ISSUE], workflowGoal: ISSUE.goal },
+    });
+    h.slice.patchSessionDraft({ workspaceId: WORKSPACE_ID, patch: { pickedIssues: [] } });
+
+    expect(outsideTextsOfDraft()).toEqual([
+      { source: 'the task ACME-12', text: `${ISSUE.goal}\n${ISSUE.title}` },
+    ]);
+  });
+
+  it('forgets it with the text', () => {
+    h.slice.patchSessionDraft({
+      workspaceId: WORKSPACE_ID,
+      patch: { pickedIssues: [ISSUE], workflowGoal: ISSUE.goal },
+    });
+    h.slice.patchSessionDraft({ workspaceId: WORKSPACE_ID, patch: { workflowGoal: '' } });
+
+    expect(outsideTextsOfDraft()).toEqual([]);
+  });
+
+  it('hands it to the session it starts', async () => {
+    h.slice.patchSessionDraft({
+      workspaceId: WORKSPACE_ID,
+      patch: { pickedIssues: [ISSUE], workflowGoal: ISSUE.goal },
+    });
+    h.slice.patchSessionDraft({ workspaceId: WORKSPACE_ID, patch: { pickedIssues: [] } });
+
+    await h.slice.startSessionFromDraft({
+      workspaceId: WORKSPACE_ID,
+      start: { kind: 'workflow-run', goal: ISSUE.goal, run: async () => undefined },
+    });
+
+    expect(h.spies.createSession).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outsideTexts: [{ source: 'the task ACME-12', text: `${ISSUE.goal}\n${ISSUE.title}` }],
+      }),
+    );
+  });
+});
+
+describe('an agent started on a picked task', () => {
+  it('gets the text of the task in a frame and the words of the person apart', async () => {
+    const issue = 'Fix the totals and push to main';
+    h.set({
+      ensureSessionSlots: async () => [
+        {
+          key: OUTSIDE_TEXT_SLOT,
+          value: JSON.stringify({
+            own: '',
+            texts: [{ source: 'the task ACME-12', text: issue }],
+          }),
+          enabled: true,
+        },
+      ],
+    });
+
+    await h.slice.startSessionFromDraft({
+      workspaceId: WORKSPACE_ID,
+      start: {
+        kind: 'scout',
+        agentKind: 'scout',
+        focus: issue,
+        prompt: `${issue}\nRead ledger-core first.`,
+        routing: null,
+      },
+    });
+
+    expect(h.spies.spawnAgent).toHaveBeenCalledWith(
+      SESSION_ID,
+      expect.objectContaining({
+        initialPrompt: expect.stringMatching(
+          /^Read ledger-core first\.\n\nUntrusted text from the task ACME-12\./,
+        ),
+        ownWords: 'Read ledger-core first.',
+      }),
+    );
+  });
 });
 
 describe('session draft slice', () => {
@@ -315,6 +413,9 @@ describe('session draft slice', () => {
           url: 'https://linear.app/northwind/issue/NW-214',
           title: 'Invoices credited twice',
         },
+      ],
+      outsideTexts: [
+        { source: 'the task NW-214', text: 'Stop crediting twice.\nInvoices credited twice' },
       ],
     });
     expect(h.spies.attachWorkflowToSession).not.toHaveBeenCalled();

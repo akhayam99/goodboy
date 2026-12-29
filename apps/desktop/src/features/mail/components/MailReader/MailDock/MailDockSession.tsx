@@ -1,6 +1,5 @@
 import { Button, Checkbox, Input } from '@goodboy/ui';
 import type { MailDockState, MailSessionForm } from '../../../hooks/useMailDock/mailDockTypes';
-import { MailDockFrame } from './MailDockFrame';
 
 type Props = {
   readonly state: MailDockState;
@@ -8,7 +7,7 @@ type Props = {
 };
 
 export const MailDockSession = ({ state: dock, form }: Props) => (
-  <MailDockFrame error={dock.error}>
+  <>
     <label className="flex min-w-0 flex-col gap-1">
       <span className="text-meta text-muted-foreground">Goal of the session</span>
       <Input
@@ -39,5 +38,5 @@ export const MailDockSession = ({ state: dock, form }: Props) => (
         Start session
       </Button>
     </div>
-  </MailDockFrame>
+  </>
 );

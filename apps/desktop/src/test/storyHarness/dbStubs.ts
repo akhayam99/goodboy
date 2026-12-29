@@ -159,6 +159,7 @@ export const storyDbStubs = () => ({
   replaceSessionTaskLinks: vi.fn(async () => true),
   deleteSessionExternalTask: vi.fn(async () => undefined),
   listExternalTasksForWorkspace: vi.fn(async () => []),
+  hasSessionExternalTask: vi.fn(async () => false),
   listIntegrationBindingsForWorkspace: storySpies.listIntegrationBindingsForWorkspace,
   listProjectSentryLinks: storySpies.listProjectSentryLinks,
   getIntegrationBinding: storySpies.getIntegrationBinding,

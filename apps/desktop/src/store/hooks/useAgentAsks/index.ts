@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { AgentId, OpenQuestion, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../index';
+import { firstOfSameAsks } from '../../../features/permissions/firstOfSameAsks';
 import { openPermissionAsksOf } from '../../../features/permissions/openPermissionAsksOf';
 import type { ConversationPermissionAsk } from '../useConversationAsks';
 
@@ -51,9 +52,11 @@ export const useAgentAsks = ({ sessionId, agentIds }: Params): AgentAsks => {
     () => ({
       permissions: agentIds
         .flatMap((agentId, index) =>
-          openPermissionAsksOf({
-            events: transcripts[index] ?? EMPTY_ARRAY,
-            turnState: turns[index],
+          firstOfSameAsks({
+            asks: openPermissionAsksOf({
+              events: transcripts[index] ?? EMPTY_ARRAY,
+              turnState: turns[index],
+            }),
           }).map((item) => ({ agentId, item })),
         )
         .sort((first, second) => first.item.at.localeCompare(second.item.at)),

@@ -15,6 +15,7 @@ import { useAskerNoun } from '../../../../store/hooks/useAskerNoun';
 import { modeCopyOf } from '../../../../shared/copy/modeCopy';
 import type { OpenPermissionAsk } from '../../openPermissionAsksOf';
 import { permissionSubjectOf } from '../../permissionSubjectOf';
+import { useSameAsks } from '../useSameAsks';
 import { permissionAskTitleOf } from '../../permissionAskTitleOf';
 
 type Params = {
@@ -97,6 +98,7 @@ export const usePermissionAsk = ({
   const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
+  const same = useSameAsks({ item, agentId });
   const askedSubject =
     permissionSubjectOf({ toolName, input: item.input })?.replace(/\s+/g, ' ') ?? rule.subject;
 
@@ -150,7 +152,7 @@ export const usePermissionAsk = ({
     askerNoun,
     title: permissionAskTitleOf({ asker: askerNoun ?? 'The agent', toolName }),
     modeLabel: toolMode === null ? null : modeCopyOf({ mode: toolMode }).label,
-    allowLabel,
+    allowLabel: same.length === 0 ? allowLabel : `Allow all ${same.length + 1}`,
     ruleLabel: rule.label,
     sessionLabel: rule.sessionLabel,
     alwaysAllowLabel: isFilePathTool({ toolName }) ? place : rule.label,
@@ -159,7 +161,17 @@ export const usePermissionAsk = ({
       if (target !== null && allowRefusal === null && isWhole) {
         void withBusy({
           kind: 'allow',
-          action: () => allowAndContinue({ ...target, input: item.input }),
+          action: async () => {
+            for (const ask of [...same, item]) {
+              await allowAndContinue({
+                ...target,
+                toolUseId: ask.toolUseId,
+                toolName: ask.toolName,
+                runId: ask.runId,
+                input: ask.input,
+              });
+            }
+          },
         });
       }
     },
@@ -192,12 +204,22 @@ export const usePermissionAsk = ({
       if (target !== null) {
         void withBusy({
           kind: 'deny',
-          action: async () =>
-            denyWithReason({
+          action: async () => {
+            for (const ask of same) {
+              await denyWithReason({
+                ...target,
+                toolUseId: ask.toolUseId,
+                toolName: ask.toolName,
+                runId: ask.runId,
+                reason: '',
+              });
+            }
+            await denyWithReason({
               ...target,
               reason,
               attachments: await toAttachmentInputs(attachments),
-            }),
+            });
+          },
         });
       }
     },

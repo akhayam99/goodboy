@@ -47,7 +47,9 @@ lease while a window shows its session. The tick reads such messages from the da
 
 A `user` row is delivered in every phase that takes a turn, `waiting` included
 (`chooseDeliveryRows`, `isMessageAtOnce` in `deliverNext`), all pending rows in
-one turn, while the agents keep running.
+one turn, while the agents keep running or wait to start. A start in flight, one
+that waits for a busy folder for example, does not hold the tree in `delegating`
+(`launchingIds`, `readNextToStart`).
 
 - The turn moves the tree to `deciding`. Results that settle meanwhile send it to
   `merging` (`settleAutoTurn`), so they all go together in the next turn, once
@@ -159,17 +161,17 @@ new Lead, which starts a run with the item as its ask and no form
 When every usable mount of the session has an ended pull request on its current
 branch (`finishedMountsOf`: merged or closed, with no live one after it, on GitHub,
 GitLab or Bitbucket), an operator message is saved as a `dropped` row with reason
-`branch_merged` and `endedAs` (`merged`, or `closed` when none was merged)
-(`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
+`branch_merged`, `endedAs` (`merged`, or `closed` when none was merged) and
+`endedNumbers` (the ended pull requests) (`submitUserMessage`). No turn starts and the hold of a run is not lifted. A note,
 an answer or a message of origin `continue`, `permission`, `answers` or `system` is
 never held. The row stays in the database, so the card survives a restart.
 
 `readAutoTreeViews` reads every held row of the current generation, oldest first,
 as `mergedHold`, and `LeadMerged` asks "This branch is merged. Where should the work
-go?" (or "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
+go?" (or "Pull request #421 is closed.", `mergedHoldSentenceOf`; a row saved without
+numbers reads "This pull request is closed.") with two rows. The hold is also an ask: `leadAsksOf` lists it as `branch_ended`,
 `autoTreeWordOf` passes it to `leadStopOf` as held, so the session reads **Needs you**
-with the same title as its reason (`MERGED_HOLD_WORDS`,
-`autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
+with the same title as its reason (`autoGlanceOf`) and the row opens the Lead. Every caller reads the outcome:
 `routeAutoUserTurn` returns `isBranchHeld` and writes no echo, `deliverToLead` marks
 the entry `waiting` instead of `sent` (it reads "Your message is waiting. Choose where
 it goes." until the hold is gone), `handRebaseToLead` leaves the conflict unhanded
@@ -184,7 +186,7 @@ while it waits, and the phone answer says the message waits.
 - **A new run, on a new branch** first takes each held message without a picture off this
   branch through the withdraw port (which takes `branch_merged` rows like `stopped`
   ones), then runs `startLeadFromNotes` with the texts it took as the goal and opens
-  the new task. A message that already went to the Lead is not carried. If a withdraw
+  the new task. The notes of the old run go beside the goal, not into your words. A message that already went to the Lead is not carried. If a withdraw
   fails, no Lead starts. If the new Lead fails to start, `putBack` sends each taken
   text to this Lead again, so it is held again, and the error says so ("Your messages
   are held on this branch again."), or says they were taken off and could not be put

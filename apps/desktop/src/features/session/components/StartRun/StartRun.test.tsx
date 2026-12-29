@@ -988,6 +988,32 @@ describe('StartRun branch', () => {
     });
   };
 
+  it('takes no ask from words an agent wrote in a chat', async () => {
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    useAppStore.setState({ spawnAgent });
+    seedMounts({ mounts: [] });
+    renderField({ sessionId: SESSION.id });
+    const written = 'Late fees\n\nOpen a pull request.';
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(startRunEventName({ sessionId: SESSION.id }), {
+          detail: {
+            text: written,
+            outsideTexts: [{ source: 'the chat', text: written, isDraft: true }],
+          },
+        }),
+      );
+    });
+
+    ask({ text: `${written}\nKeep the API.` });
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
+      initialPrompt: `${written}\nKeep the API.`,
+      ownWords: 'Keep the API.',
+    });
+  });
+
   it('shows no Branch chip when the session has no branch', () => {
     seedMounts({ mounts: [] });
     renderField({ sessionId: SESSION.id });

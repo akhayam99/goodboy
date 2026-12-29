@@ -150,7 +150,7 @@ A Lead turns its conversation into notes: the goal, what was decided, what you s
 
 The Lead knows what changed. When its pull request is merged or closed, or a branch is switched, rebased or detached, it reads one plain line about it on its next turn, once.
 
-When every branch of the Lead is merged or closed and you write to it, a card says **This branch is merged.** (or **This pull request is closed.**) and that your message is waiting, before any helper starts. The session reads **Needs you** with the same words until you choose. A message sent from a review thread, a rebase conflict or the phone says it is waiting, never that it was sent. **Start a new Lead** starts one with your messages as its goal and the notes carried over. **Continue here** sends every waiting message to this Lead, tells it to do the work here in a new pull request, and the card does not ask again.
+When every branch of the Lead is merged or closed and you write to it, a card says **This branch is merged.** (or **Pull request #421 is closed.**) and that your message is waiting, before any helper starts. The session reads **Needs you** with the same words until you choose. A message sent from a review thread, a rebase conflict or the phone says it is waiting, never that it was sent. **Start a new Lead** starts one with your messages as its goal and the notes carried over. **Continue here** sends every waiting message to this Lead, tells it to do the work here in a new pull request, and the card does not ask again.
 
 A Lead has no side column: its page is the chat. The agents it starts in one turn are one group of rows, in the order they started. A turn runs from your message to your next one. The head says the work, the projects and "1 of 4 done".
 
@@ -229,7 +229,7 @@ Everything that needs you is a card in the chat, at the place where it came up. 
 - One card is open at a time, and each other one is one line at its own place. Click that line to answer it first.
 - What stops the whole run comes first: the limit, a held run, a merged branch, nothing that could start. Then the oldest.
 - Scroll away from the card, and one line over the message box says what waits. Click it to go back.
-- Your answer folds into one line, such as **You approved the plan**. A question somebody answered in another window says **not asked any more**.
+- Your answer folds into one line, such as **You approved the plan**. A question that went away by itself leaves no line.
 
 With an empty message box you can answer a permission, a plan or a next step from the keyboard, once the card has been on screen for almost a second.
 
@@ -246,6 +246,8 @@ With an empty message box you can answer a permission, a plan or a next step fro
 - On a Lead, a permission, a question or a push of an agent opens in the row of that agent, and names it and its project. When two wait, one is open and the other is one line in its own row. An answer folds to one line there. **Open agent** goes to its page.
 - **Allow and continue** covers the one command or file on the card and nothing else. If it can't be allowed that way, the button is gone and a sentence says what to do instead. Where only the tool can be allowed, the button says so: "Allow reads in apps/billing until this turn ends".
 - Goodboy never offers **Always allow** for a command that can run any other, such as `bash` or `sudo`.
+- Several reads in one folder, or the same command twice, are one card with one answer, such as **Allow all 8**.
+- A command that the job of an agent can't run never asks you. The Lead hears why and goes on another way.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
 - An **Always allow** that couldn't resume reads **Stopped before your answer** with a filled **Continue**.
 
@@ -405,7 +407,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### Its agents in the chat
 
 - Each agent has a short name for what it does, such as **Review the payments-api side**. The Lead gives the name, or the first sentence of the task stands in. The role is the glyph beside it. The same name shows in the chat lines, the result cards and what the Lead reads.
-- A Lead can hand work to as many agents as it wants, and four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. **Stop** clears the queued ones too.
+- A Lead can hand work to as many agents as it wants, and four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. Two that write in the same folder take turns, and the one that waits says who uses the folder. **Stop** clears the queued ones too.
 - An agent takes two lines. The first is its name. The second is its role, then who asked for it when another agent did ("from Planner"), then its time.
 - In the list of all conversations, a finished conversation keeps its helpers behind one line under it, such as "3 helpers". The most urgent state of those helpers sits beside the count. An agent with helpers of its own folds the same way, and a fold opens by itself when a hidden helper needs you.
 

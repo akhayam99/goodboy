@@ -263,6 +263,17 @@ describe('starting the turn of Auto through the store', () => {
     expect(state.inputs[0]).toMatchObject({ outboxIds: ['outbox-1', 'outbox-2'] });
   });
 
+  it('hands the words of the person to the turn, an empty text too', async () => {
+    const state = harness({
+      lookups: [{ runId: 'run-planned', isLive: true }],
+      send: async () => NOT_BLOCKED,
+    });
+
+    await state.start({ ...state.params, text: 'ACME-12 Open a pull request', ownText: '' });
+
+    expect(state.inputs[0]).toMatchObject({ ownText: '' });
+  });
+
   it('gives up when the turn never shows up in the registry', async () => {
     const state = harness({ lookups: [null], send: () => new Promise(() => undefined) });
 

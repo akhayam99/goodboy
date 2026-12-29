@@ -202,13 +202,11 @@ describe('the decisions of a chat', () => {
     expect(line?.closest('[data-row]')?.getAttribute('data-before')).toBe('5');
   });
 
-  it('says it is not asked any more when another window answered', () => {
+  it('leaves no line for a question that went away without an answer here', () => {
     const { rerender } = render(<Chat given={[stepOf({ askedAtMs: 5 })]} />);
     rerender(<Chat given={NONE} />);
 
-    expect(document.querySelector('[data-decision-line="next:1"]')?.textContent).toBe(
-      'What comes next? not asked any more',
-    );
+    expect(document.querySelector('[data-decision-line="next:1"]')).toBeNull();
   });
 
   it('is read aloud once, not again on a poll', () => {

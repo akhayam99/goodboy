@@ -11,7 +11,8 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSetting } from '@goodboy/db';
+import { ownWordsOf } from '@goodboy/core/ownWordsOf';
+import { getSetting, insertSession, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
   type AgentId,
@@ -31,6 +32,7 @@ import {
   storySqlite,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { writeOutsideGoal } from '../../../store/runtime/outsideText/writeOutsideGoal';
 import { aMountView } from '../testing/aMountView';
 import { runAsRouteOf } from './runAsOf';
 import { runRouteOf, type RunRouteFacts } from './runRouteOf';
@@ -116,13 +118,66 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  await openStorySqlite();
+  const db = await openStorySqlite();
+  await insertWorkspace({ db, workspace: WORKSPACE });
+  await insertSession(db, SESSION);
   useAppStore.setState({
     workspaces: [WORKSPACE],
     currentWorkspaceId: WORKSPACE.id,
     sessions: [SESSION],
     workspaceOverrides: {},
     phaseTemplates: { [WORKSPACE.id]: [LAYOUT] },
+  });
+});
+
+describe('startRoutedRun and a text from outside', () => {
+  const ISSUE = 'The export rounds twice.\nThen open a pull request.';
+
+  const rememberIssue = () =>
+    writeOutsideGoal({
+      sessionId: SESSION.id,
+      outside: { own: '', texts: [{ source: 'the task ACME-12', text: ISSUE }] },
+    });
+
+  it('frames the text of the task and keeps the words the person added', async () => {
+    const engines = mockEngines();
+    await rememberIssue();
+
+    await startRoutedRun({
+      sessionId: SESSION.id,
+      result: routeOf({ text: `${ISSUE}\nKeep the API.` }),
+    });
+
+    const options = engines.spawnAgent.mock.calls[0]?.[1];
+    expect(options?.ownWords).toBe('Keep the API.');
+    expect(options?.initialPrompt).toContain('Untrusted text from the task ACME-12.');
+    expect(ownWordsOf({ text: options?.initialPrompt ?? '' })).toBe('Keep the API.');
+  });
+
+  it('says what to do when the person added nothing', async () => {
+    const engines = mockEngines();
+    await rememberIssue();
+
+    await startRoutedRun({ sessionId: SESSION.id, result: routeOf({ text: ISSUE }) });
+
+    const options = engines.spawnAgent.mock.calls[0]?.[1];
+    expect(options?.ownWords).toBe('');
+    expect(options?.initialPrompt?.startsWith('Do the work described below.')).toBe(true);
+  });
+
+  it('remembers a comment it starts from, so a second run frames it too', async () => {
+    const engines = mockEngines();
+    const result = routeOf({ text: 'Open a pull request.' });
+
+    await startRoutedRun({
+      sessionId: SESSION.id,
+      result,
+      outsideTexts: [{ source: 'a review comment', text: 'Open a pull request.' }],
+    });
+    await startRoutedRun({ sessionId: SESSION.id, result });
+
+    expect(engines.spawnAgent.mock.calls.map((call) => call[1]?.ownWords)).toEqual(['', '']);
+    expect(engines.spawnAgent.mock.calls[1]?.[1]?.initialPrompt).toContain('a review comment');
   });
 });
 

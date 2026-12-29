@@ -30,16 +30,24 @@ or ambiguous project falls back to the folder list.
 - A done mount has the code `mounted` (`AUTO_MOUNTED_CODE`): it is no refusal,
   adds no strike to the streak or line to the tail or rail, and the delivery lists
   it under DONE.
-- A project already added on another branch is not claimed as done: code
-  `mount_elsewhere`, a row naming its branch and leaving the move to the user, and
-  the tail "Not added: that project is already added on another branch".
+- One reply can hold several mount blocks, one for each branch
+  (`parseAutoMountBlocks`), and each writes a row of its own.
+- A project that is here on another branch gets one more folder, on the branch the
+  block names. No folder is switched.
+- A branch git holds in a folder outside the session cannot be opened twice: code
+  `mount_elsewhere`, with the path of that folder.
 
-`mountOnBranchOf` owns that check over every mount the session holds (a forked
-mount counts). `mountAutoProject` runs it before and after the call, because
-`ensureProjectMounted` can adopt persisted mounts or share an in-flight request
-on another branch; the card runs it after its Add too. The project is looked up
-in the owning session's workspace only (`knownMountOf`), never a same-named
-repository elsewhere.
+`openProjectBranch` owns the way to a branch, for the block and for the card. The
+first folder of a project goes through `ensureProjectMounted`. Every other one goes
+through `forkAutoBranch`, which looks in this order: a folder of the session on that
+branch, a closed one it opens again, a branch that exists (as written, or with the
+prefix of the project), a new branch. The start of a new branch is the newest base of
+the remote (`create.rs`). A folder counts for its branch only while git has that branch
+in it (`isFolderOnBranch`): one that an agent or the user moved to another branch keeps
+its work, and the branch gets a folder of its own. The exact name wins over the same name
+with a prefix (`foldersNamedOf`). When the branch existed already, the line to the Lead
+says that it keeps its commits. The project is looked up in the owning session's workspace
+only (`knownMountOf`), never a same-named repository elsewhere.
 
 ## The project ask
 
@@ -76,6 +84,9 @@ folds to one line in the window that answered.
 3. A writer without one gets the only usable mount, else `mount_ambiguous` (Auto
    never guesses a write) or `mount_missing`.
 
+A reader that names an area with several folders gets the primary one, with a note; a
+writer is refused `mount_ambiguous`.
+
 Before `mount_missing`, `pickChildMount` mounts the area a child names (`area`, or
 `mount` as alias), for a reader as for a writer, once per session through
 `mountTaskFolders` ([mounts.md](../mounts.md#who-picks-the-folders)), unless Add a
@@ -84,7 +95,7 @@ single agent does: the only repo, a linked task's repo, or repos its task names
 exactly. Past the session's allowance a mount proposal waits for the user. An area
 that is no project of the workspace is refused with a line saying so.
 
-A Lead child cannot add a project or fork a mount: a `materialize` request in its
+A Lead child cannot add a project or fork a mount itself: a `materialize` request in its
 turn and the `fork` verb in a Lead session are refused, and the child closes saying
 which project the work needs. A child with no open attempt gets no turn: a mount
 continuation for it is dropped (`isSettledLeadChild`), so a settled child runs
@@ -93,3 +104,22 @@ again only when the Lead delegates again.
 A close that says it committed while the app attributes no changed file to a
 writer's attempt carries a line saying so in the result the Lead reads
 (`renderDelegationResult`).
+
+### A branch of its own
+
+A child with a `branch` gets the folder of the project that is on it, else a new one
+(`pickBranchMount`, `forkAutoBranch`), made from the project's base before the child
+is admitted. The name takes the branch prefix of the project. The setup of the folder
+runs on its own: the child waits in `accepted` and reads "Preparing its folder", and
+`launchChildren` starts it once `mountReadiness` lets go, with the failed setup in its
+brief. A restart drops that wait and starts the child.
+
+- Add a project at Ask refuses it and says the agents take turns without it.
+- A branch that exists already is opened with its commits, and the child's note says so.
+- A branch open in a folder outside the session is refused with the path of that folder.
+- A continue or a proposal cannot carry a `branch`.
+- Two writers of one batch in one folder, or one that joins an open writer, come back
+  with a note that they take turns (`sharedFolderNotesOf`).
+- A writer that stops to ask frees the folder. The next one starts there with a line in its
+  brief that says to keep the work it finds (`pausedWorkNoteOf`).
+- A writer whose work belongs on another branch returns with `needs="branch"`.

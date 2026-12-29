@@ -1,4 +1,9 @@
-const CONFINED_WRITER_ROLES: ReadonlySet<string> = new Set(['implementer', 'tester', 'docs']);
+const CONFINED_WRITER_ROLES: ReadonlySet<string> = new Set([
+  'implementer',
+  'tester',
+  'docs',
+  'ci-fixer',
+]);
 
 type Params = Readonly<{
   role: string | undefined;

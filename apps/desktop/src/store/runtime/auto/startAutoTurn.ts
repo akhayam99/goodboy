@@ -44,6 +44,7 @@ export const makeStartAutoTurn =
         content: params.text,
         ...(params.resumeText !== undefined && { leadResumeContent: params.resumeText }),
         ...(params.titleText !== undefined && { titleSource: params.titleText }),
+        ...(params.ownText !== undefined && { ownText: params.ownText }),
         ...(params.images !== undefined &&
           params.images.length > 0 && { storedAttachments: params.images }),
         ...(params.rowIds !== undefined && { outboxIds: params.rowIds }),

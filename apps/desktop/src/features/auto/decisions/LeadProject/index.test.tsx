@@ -9,13 +9,22 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { AgentId, MountId, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import type {
+  AgentId,
+  IsoDateTime,
+  MountId,
+  ProjectId,
+  SessionId,
+  SessionMountView,
+  WorkspaceId,
+} from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import { brandedId } from '../../../history/testing/brandedId';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { LeadProject } from '.';
@@ -37,6 +46,27 @@ const ASK: ProjectAsk = {
     branch: BRANCH,
     reason: 'The user asked for a worktree on this branch.',
   },
+};
+
+const AT = brandedId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' });
+
+const FORKED: SessionMountView = {
+  id: NEW_MOUNT,
+  sessionId: SESSION_ID,
+  projectId: PROJECT_ID,
+  mountName: 'notify-relay',
+  worktreePath: '/work/harborline/notify-relay/.goodboy/worktrees/new',
+  lastWorktreePath: null,
+  repoRoot: '/work/harborline/notify-relay',
+  branch: BRANCH,
+  baseBranch: 'main',
+  parallelIndex: 1,
+  repoSlug: null,
+  isAttached: true,
+  diskState: 'present',
+  revision: 0,
+  createdAt: AT,
+  updatedAt: AT,
 };
 
 let useAppStore: StoryStore;
@@ -113,11 +143,15 @@ describe('the mount card of the Lead', () => {
     );
   });
 
-  it('keeps the card with a conflict when another window added the project on a different branch', async () => {
+  it('opens the asked branch beside one that another window added', async () => {
     const sendTurn = vi.fn(async () => ({ blockedOverBudget: false }));
+    const forkMount = vi.fn(async () => FORKED);
+    stubStoryInvoke({ worktree_list_branch_names: ['main', 'ak/other-window'] });
     act(() => {
       useAppStore.setState({
         sendTurn,
+        forkMount,
+        loadSessionMounts: async () => [],
         ensureProjectMounted: async () => {
           useAppStore.setState({
             sessionProjectMounts: {
@@ -148,16 +182,9 @@ describe('the mount card of the Lead', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Mount notify-relay' }));
 
-    await screen.findByText(
-      `notify-relay is already added on branch ak/other-window, not on ${BRANCH}.`,
-    );
-    expect(sendTurn).not.toHaveBeenCalled();
-    expect(screen.queryByText(`Mounted notify-relay on ${BRANCH}`)).toBeNull();
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Mount notify-relay' })).toHaveProperty(
-        'disabled',
-        false,
-      ),
+    await waitFor(() => expect(sendTurn).toHaveBeenCalledTimes(1));
+    expect(forkMount).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: SESSION_ID, projectId: PROJECT_ID, branch: BRANCH }),
     );
   });
 

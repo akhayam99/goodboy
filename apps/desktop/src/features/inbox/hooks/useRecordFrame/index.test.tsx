@@ -314,6 +314,7 @@ describe('useRecordFrame', () => {
             title: 'Stop retried webhooks posting a second credit',
           },
         ],
+        outsideTexts: [expect.objectContaining({ source: 'the task #318' })],
       }),
     );
   });

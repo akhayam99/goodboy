@@ -230,6 +230,7 @@ export const startAutoRuntime = async ({
       if (outcome.kind === 'refused') {
         return {
           kind: 'refused',
+          code: outcome.code,
           message: outcome.message,
           ...(outcome.restore === undefined ? {} : { restore: outcome.restore }),
         };
@@ -249,6 +250,7 @@ export const startAutoRuntime = async ({
       focusArtifactId,
       origin,
       userText,
+      ownText,
       onQueued,
     }) => {
       const mountIds = await mountsOfLeadOf({ db, sessionId, agentId });
@@ -273,6 +275,7 @@ export const startAutoRuntime = async ({
             ...(focusArtifactId !== undefined && { facts: { focusArtifactId } }),
             ...(origin !== undefined && { origin }),
             ...(userText !== undefined && { userText }),
+            ...(ownText !== undefined && { ownText }),
           });
           return { said, treeId: started.tree.id };
         },

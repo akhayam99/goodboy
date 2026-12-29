@@ -180,7 +180,7 @@ const storyInvokeHandlers = {
   boot_breadcrumb: null,
   voice_window_release: null,
   voice_listen_wait: null,
-  repo_trust_inspect: { repoKey: '', state: 'none', files: [], digest: null },
+  repo_trust_inspect: { repoKey: '', state: 'none', files: [], digest: null, isOutside: false },
   repo_trust_apply: null,
   process_launch_stamp: 0,
   log_provider_standing: null,

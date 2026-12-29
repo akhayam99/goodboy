@@ -4,6 +4,7 @@ export {
   InvalidSlotKeyError,
   isSlotKey,
   LEAD_LOCKS_SLOT,
+  OUTSIDE_TEXT_SLOT,
   LEAD_SLOT_KEYS,
   LEAD_SUMMARY_HEADINGS,
   serializeSlots,

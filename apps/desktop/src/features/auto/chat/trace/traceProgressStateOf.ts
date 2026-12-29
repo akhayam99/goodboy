@@ -1,9 +1,17 @@
 import type { AgentId } from '@goodboy/types';
+import { traceIsOwedOf } from './traceIsOwedOf';
 import { traceIsSettledOkOf } from './traceIsSettledOkOf';
 import type { TraceNode } from './traceTypes';
 
 export type TraceProgressState =
-  'done' | 'running' | 'waiting' | 'needsYou' | 'failed' | 'stopped' | 'leadHandling';
+  | 'done'
+  | 'running'
+  | 'waiting'
+  | 'needsYou'
+  | 'failed'
+  | 'stopped'
+  | 'leadHandling'
+  | 'notFinished';
 
 type Params = {
   readonly node: TraceNode;
@@ -21,6 +29,9 @@ export const traceProgressStateOf = ({ node, all, askingIds }: Params): TracePro
   const status = node.card?.status.state ?? null;
   if (status === 'returned') {
     return 'needsYou';
+  }
+  if (traceIsOwedOf({ node })) {
+    return 'notFinished';
   }
   if (node.state === 'notOk') {
     return status === 'stopped' ? 'stopped' : 'failed';

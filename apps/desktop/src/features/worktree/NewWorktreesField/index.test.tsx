@@ -6,7 +6,10 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+const insertSettingIfAbsent = vi.hoisted(() => vi.fn(async (_params: unknown) => true));
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../store/storyHarness')).dbModuleMock({ insertSettingIfAbsent }),
+);
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -111,6 +114,11 @@ describe('NewWorktreesField', () => {
 
     await waitFor(() => expect(stored.get(SETUP_KEY)).toBe('pnpm install --frozen-lockfile'));
     expect(JSON.parse(stored.get(CARRY_KEY) ?? '[]')).toEqual(['.env.local']);
+    await waitFor(() =>
+      expect(insertSettingIfAbsent).toHaveBeenCalledWith(
+        expect.objectContaining({ value: expect.stringContaining('"digest":"setup"') }),
+      ),
+    );
   });
 
   it('reads what was saved, shows a path that is gone and saves an empty setup as off', async () => {
@@ -136,6 +144,7 @@ describe('NewWorktreesField', () => {
       expect(JSON.parse(stored.get(CARRY_KEY) ?? '[]')).toEqual(['config/local.json']),
     );
     expect(stored.get(SETUP_KEY)).toBe('');
+    expect(insertSettingIfAbsent).not.toHaveBeenCalled();
   });
 
   it('puts the carry list back when the setup write fails after it', async () => {

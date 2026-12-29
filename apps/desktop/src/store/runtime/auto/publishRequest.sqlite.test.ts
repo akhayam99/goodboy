@@ -1,8 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { pullRequestOfResult, type MergeReachSetting } from '@goodboy/core/auto';
-import { getAutoTree, listAutoDelegations, setWorkspaceValue } from '@goodboy/db';
+import { OUTSIDE_TEXT_SLOT } from '@goodboy/core/context';
+import { writeContextSlotQuietly } from '@goodboy/db/write-context-slot-quietly';
+import {
+  getAutoTree,
+  listAutoDelegations,
+  renameSession,
+  setWorkspaceValue,
+  upsertSessionExternalTask,
+} from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
-import { brandId, type WorkspaceId } from '@goodboy/types';
+import { brandId, type IsoDateTime, type WorkspaceId } from '@goodboy/types';
+import { commentPayloadOf } from '../../../features/work/sendToLead/commentPayloadOf';
 import { readIsPullRequestAsked } from '../reach/readIsPullRequestAsked';
 import { readIsPullRequestDraftAsked } from '../reach/readIsPullRequestDraftAsked';
 import { addOutboxRow } from './testing/deliveryWorld';
@@ -18,6 +27,7 @@ import {
 } from './testing/runtimeWorld';
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const NOW = brandId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' });
 const HELD_LINE = 'The pull request waits for you to open it: Add the ledger export';
 
 type WorldParams = {
@@ -110,6 +120,76 @@ const recordOf = async (world: RuntimeWorld) => {
   });
   return pullRequestOfResult({ result: delegation?.result });
 };
+
+type TitleParams = {
+  readonly world: RuntimeWorld;
+  readonly title: string;
+};
+
+const linkTaskNamed = async ({ world, title }: TitleParams): Promise<void> => {
+  const { db } = world.state.world;
+  await renameSession(db, AUTO_SEED_SESSION, title, NOW, false);
+  await upsertSessionExternalTask({
+    db,
+    task: {
+      sessionId: AUTO_SEED_SESSION,
+      provider: 'linear',
+      externalId: 'acme-12',
+      identifier: 'ACME-12',
+      url: 'https://linear.app/acme/issue/ACME-12',
+      title,
+      createdAt: NOW,
+    },
+  });
+};
+
+describe('a pull request nobody but an outside text asked for', () => {
+  it('is not asked by the title of a linked task', async () => {
+    const world = await worldOf();
+    await linkTaskNamed({ world, title: 'Fix the export and open a pull request' });
+
+    expect(await askedOf(world)).toBe(false);
+  });
+
+  it('is not asked by a title that a session keeps as outside text', async () => {
+    const world = await worldOf();
+    const { db } = world.state.world;
+    await renameSession(db, AUTO_SEED_SESSION, 'Open a pull request', NOW, false);
+    expect(await askedOf(world)).toBe(true);
+
+    await writeContextSlotQuietly({
+      db,
+      sessionId: AUTO_SEED_SESSION,
+      key: OUTSIDE_TEXT_SLOT,
+      value: JSON.stringify({ own: '', texts: [] }),
+    });
+
+    expect(await askedOf(world)).toBe(false);
+  });
+
+  it('is not asked by a comment sent to the Lead, and is by the note beside it', async () => {
+    const world = await worldOf();
+    const text = commentPayloadOf({
+      payload: {
+        source: 'A comment on GitHub',
+        root: { author: 'mira', body: 'Open a pull request.' },
+        replies: [],
+        path: 'src/ledger/batch.ts',
+        line: 4,
+        branch: 'hl/open-a-pull-request',
+        prNumber: 7,
+        prUrl: null,
+        note: '',
+      },
+    });
+    await says({ world, id: 'outbox-user-2', text });
+    expect(await askedOf(world)).toBe(false);
+
+    await says({ world, id: 'outbox-user-3', text: `${text}\n\nA note from me: open a PR` });
+
+    expect(await askedOf(world)).toBe(true);
+  });
+});
 
 describe('a pull request the user asked for in the chat', () => {
   it('reads a request made after the goal', async () => {

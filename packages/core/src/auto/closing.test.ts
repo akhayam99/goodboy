@@ -27,6 +27,7 @@ describe('reading how a child closed its work', () => {
     const cases = [
       ['shell', { kind: 'shell' }],
       ['writer', { kind: 'writer' }],
+      ['branch', { kind: 'branch' }],
       ['role:planner', { kind: 'role', role: 'planner' }],
       ['decision', { kind: 'decision' }],
       ['user', { kind: 'user' }],
