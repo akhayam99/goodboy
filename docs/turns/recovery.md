@@ -223,6 +223,9 @@ provider sign-ins are read.
 - `onStarted` deletes the row. A refusal or an error before that puts it back:
   to `offered` after a start of the clock, which says why, and to what it was
   after a **Retry** or a message. Nothing is retried on its own.
+- When the folder of the turn moved or is gone (`TurnTargetGone`, or
+  `working_dir_missing` at the spawn) the row is deleted, since every start would
+  fail the same way. One line says so, and **Retry** works in the current folder.
 - `claimed_by` names the launch and the window. A row stays `starting` for as long
   as its window waits, up to 30 minutes for a busy folder. It goes back to
   `offered` once that window closed, reloaded or belongs to an earlier launch

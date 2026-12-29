@@ -3,6 +3,7 @@ import { isTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { CHECK_STATE, NOTHING_CHANGED } from '../notifications/errorRecovery';
 import { nowIso } from '../project-mounts/nowIso';
 import { sessionById } from '../sessions/sessionIndex';
+import { TurnTargetGone } from '../turn/ownFailure/TurnTargetGone';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
 import type { SendTurnResult } from '../turn/types';
@@ -60,16 +61,25 @@ const settleUnstarted = async ({ set, get, stop, result }: SettledParams): Promi
 };
 
 const settleFailed = async ({ set, get, stop, error, hasStarted }: FailedParams): Promise<void> => {
-  if (!hasStarted) {
+  const isTold = isTranscriptOwnedTurnError({ error });
+  const isGone = error instanceof TurnTargetGone;
+  if (!hasStarted && (isTold || isGone)) {
+    await forgetLimitStop({ set, runId: stop.runId });
+  }
+  if (!hasStarted && !isTold && !isGone) {
     await putBack({ set, get, stop, to: 'offered' });
   }
-  if (isTranscriptOwnedTurnError({ error })) {
+  if (isTold) {
+    return;
+  }
+  if (isGone && stop.autoChild !== undefined) {
+    await noticeAutoOfRefusedContinue({ get, stop, message: error.advice });
     return;
   }
   await get().reportError({
     recovery: CHECK_STATE,
     title: "Couldn't continue after the usage limit",
-    error,
+    error: isGone ? error.advice : error,
     sessionId: stop.sessionId,
   });
 };

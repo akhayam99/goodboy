@@ -1,7 +1,14 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace } from '@goodboy/db';
 import { nextWorkspaceId } from '@goodboy/types/testing';
-import { brandId, type AgentId, type ProviderRunId, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type MountId,
+  type ProviderRunId,
+  type SessionId,
+} from '@goodboy/types';
+import { CommandError } from '../../../shared/lib/invokeCommand';
 import {
   buildStoryWorkspace,
   connectedAnthropicState,
@@ -339,5 +346,57 @@ describe('a start that waits a long time', () => {
     await slice().startDueLimitStops();
     expect(slice().limitStops[STOPPED_RUN]?.isScheduled).toBe(false);
     expect(storySpies.runTurn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a stop whose folder moved or is gone', () => {
+  const GONE = {
+    mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
+    mountRevision: 1,
+    worktreePath: '/repo/ledger-core/.goodboy/worktrees/export',
+  };
+  const goneStop = (): LimitStop => ({
+    ...stop(),
+    input: { ...stop().input, mountTarget: GONE },
+  });
+
+  it('says so once, drops the button and leaves the turn to Retry', async () => {
+    const reportError = vi.fn(async (_report: unknown) => undefined);
+    useAppStore.setState({ reportError });
+    await slice().recordLimitStop({ stop: goneStop() });
+    vi.setSystemTime(DUE_MS);
+    await slice().continueAfterLimit({ runId: STOPPED_RUN });
+    await vi.waitFor(() => expect(reportError).toHaveBeenCalledOnce());
+    await slice().startDueLimitStops();
+
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: 'The folder this turn used moved or is gone. Retry sends it again.',
+        sessionId,
+      }),
+    );
+    expect(slice().limitStops).toEqual({});
+    expect(await rows()).toEqual([]);
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+
+    await retry();
+    expect(storySpies.runTurn).toHaveBeenCalledOnce();
+  });
+
+  it('drops the button when the folder is missing at the spawn', async () => {
+    storySpies.turnSpawn.mockRejectedValueOnce(
+      new CommandError({ kind: 'working_dir_missing', message: 'no such directory' }),
+    );
+    await offer();
+    vi.setSystemTime(DUE_MS);
+    await slice().continueAfterLimit({ runId: STOPPED_RUN });
+    await vi.waitFor(async () => expect(await rows()).toEqual([]));
+    await slice().startDueLimitStops();
+
+    expect(slice().limitStops).toEqual({});
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+    expect(slice().transcripts[agentId]).toContainEqual(
+      expect.objectContaining({ kind: 'error', message: expect.stringContaining('gone') }),
+    );
   });
 });
