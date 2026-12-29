@@ -15,6 +15,9 @@ compile_error!("keyring/windows-native is off, so Windows falls back to keyring'
 
 const SERVICE: &str = "com.goodboy.desktop";
 
+#[cfg_attr(not(windows), allow(dead_code))]
+mod chunked;
+
 #[derive(Debug, Error)]
 pub enum SecretError {
     #[error("keyring backend error: {0}")]
@@ -23,12 +26,15 @@ pub enum SecretError {
     Io(#[from] std::io::Error),
     #[error("secret key is outside the allowed grammar")]
     InvalidKey,
+    #[error("a saved secret is missing part {0}")]
+    Incomplete(usize),
 }
 
 impl SecretError {
     fn kind(&self) -> &'static str {
         match self {
             SecretError::InvalidKey => "invalid_key",
+            SecretError::Incomplete(_) => "incomplete",
             SecretError::Backend(_) => "backend",
             SecretError::Io(_) => "io",
         }
@@ -41,7 +47,7 @@ fn entry(key: &str) -> Result<Entry, SecretError> {
     Ok(Entry::new(SERVICE, key)?)
 }
 
-pub fn read(key: &str) -> Result<Option<String>, SecretError> {
+fn read_one(key: &str) -> Result<Option<String>, SecretError> {
     match entry(key)?.get_password() {
         Ok(value) => Ok(Some(value)),
         Err(keyring::Error::NoEntry) => Ok(None),
@@ -49,17 +55,59 @@ pub fn read(key: &str) -> Result<Option<String>, SecretError> {
     }
 }
 
-pub fn set(key: &str, value: &str) -> Result<(), SecretError> {
+fn set_one(key: &str, value: &str) -> Result<(), SecretError> {
     entry(key)?.set_password(value)?;
     Ok(())
 }
 
-pub fn clear(key: &str) -> Result<(), SecretError> {
+fn clear_one(key: &str) -> Result<(), SecretError> {
     match entry(key)?.delete_credential() {
         Ok(()) => Ok(()),
         Err(keyring::Error::NoEntry) => Ok(()),
         Err(err) => Err(err.into()),
     }
+}
+
+#[cfg(not(windows))]
+pub fn read(key: &str) -> Result<Option<String>, SecretError> {
+    read_one(key)
+}
+
+#[cfg(not(windows))]
+pub fn set(key: &str, value: &str) -> Result<(), SecretError> {
+    set_one(key, value)
+}
+
+#[cfg(not(windows))]
+pub fn clear(key: &str) -> Result<(), SecretError> {
+    clear_one(key)
+}
+
+#[cfg(windows)]
+static WRITES: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(windows)]
+const KEYRING: chunked::Store = chunked::Store {
+    read: read_one,
+    write: set_one,
+    remove: clear_one,
+};
+
+#[cfg(windows)]
+pub fn read(key: &str) -> Result<Option<String>, SecretError> {
+    chunked::read(&KEYRING, key)
+}
+
+#[cfg(windows)]
+pub fn set(key: &str, value: &str) -> Result<(), SecretError> {
+    let _turn = crate::util::lock_or_recover(&WRITES);
+    chunked::set(&KEYRING, key, value, chunked::WINDOWS_BLOB_BYTES)
+}
+
+#[cfg(windows)]
+pub fn clear(key: &str) -> Result<(), SecretError> {
+    let _turn = crate::util::lock_or_recover(&WRITES);
+    chunked::clear(&KEYRING, key)
 }
 
 const WEBVIEW_KEY_PREFIX: &str = "provider_credential.";

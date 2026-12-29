@@ -1,4 +1,5 @@
 import type { AcpPreset } from '@goodboy/core/providers';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import type { AcpProbeResult } from './probeAcpAgent';
 
 type Params = {
@@ -23,6 +24,11 @@ const signInStepOf = ({ preset }: PresetParams): string =>
 export const acpProbeMessage = ({ result, preset }: Params): string => {
   switch (result.kind) {
     case 'notFound':
+      if (isWindows()) {
+        return preset === null
+          ? "That command wasn't found on this PC. Nothing was saved."
+          : `${preset.name} isn't installed on this PC. Install it from its maker's site, then try again. Nothing was saved.`;
+      }
       return preset === null
         ? "That command wasn't found on this Mac. Nothing was saved."
         : `${preset.name} isn't installed on this Mac. ${installStepOf({ preset })} Nothing was saved.`;

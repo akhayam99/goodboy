@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { toggleBrowserDock } from '../../browser/toggleBrowserDock';
 import { toggleTerminalDock } from '../../terminal/toggleTerminalDock';
 import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
@@ -33,6 +34,9 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     pre: ({ args, state }) => {
       if (state.currentWorkspaceId === null) {
         return { reason: 'Open a workspace first.' };
+      }
+      if (args.tool === 'browser' && isWindows()) {
+        return { reason: "The browser panel isn't on Windows yet." };
       }
       if (args.tool === 'ask' && args.session === undefined) {
         return { reason: 'Say which session to ask about.' };

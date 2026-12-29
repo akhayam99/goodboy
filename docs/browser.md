@@ -76,6 +76,10 @@ rule and live tabs ([pane.md](browser/pane.md)); the overlay rule is in
 workspace's own tabs, which no agent is handed
 ([pane.md](browser/pane.md)).
 
+The pane is not offered on Windows. There the rail, the palette and the menu
+leave Browser out, and `openPlaceOf` and `openBeside` send every link to the
+default browser.
+
 ## Popups
 
 A window a page opens becomes a tab in front, and on macOS the two pages can

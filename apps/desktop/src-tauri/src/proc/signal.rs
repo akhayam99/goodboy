@@ -193,7 +193,6 @@ mod tests {
         ("live_child.rs", 2),
         ("monitor/mod.rs", 2),
         ("monitor/stop.rs", 6),
-        ("process_group.rs", 8),
         ("query_bridge/limits.rs", 1),
         ("query_bridge/protocol.rs", 1),
         ("scroller_style.rs", 1),

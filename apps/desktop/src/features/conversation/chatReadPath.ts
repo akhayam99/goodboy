@@ -1,4 +1,5 @@
 import type { TurnEvent } from '@goodboy/types';
+import { baseNameOf } from '../../shared/utils/nativePath/baseNameOf';
 
 type Params = {
   readonly event: TurnEvent;
@@ -189,7 +190,7 @@ const listArgs = ({ args }: ArgsParams): ReadonlyArray<string> =>
 
 const readsOfSegment = ({ args: segment }: ArgsParams): ReadonlyArray<string> => {
   const [program = '', ...args] = segment;
-  const name = program.split('/').at(-1) ?? '';
+  const name = baseNameOf({ path: program });
   if (WHOLE_FILE_COMMANDS.has(name)) {
     return wholeFileArgs({ args });
   }

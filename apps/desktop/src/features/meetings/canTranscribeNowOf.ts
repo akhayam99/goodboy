@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '@goodboy/types';
+import { isWindows } from '../../shared/platform/isWindows';
 
 type Params = {
   readonly event: CalendarEvent;
@@ -6,6 +7,7 @@ type Params = {
 };
 
 export const canTranscribeNowOf = ({ event, now }: Params): boolean =>
+  !isWindows() &&
   !event.isAllDay &&
   !event.isBusyOnly &&
   event.status !== 'cancelled' &&

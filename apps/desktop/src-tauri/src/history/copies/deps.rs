@@ -16,7 +16,7 @@ fn make_link(target: &Path, link: &Path) -> io::Result<()> {
     {
         let source = link.parent().unwrap_or(link).join(target);
         if source.is_dir() {
-            return std::os::windows::fs::symlink_dir(target, link);
+            return crate::util::dir_link::link_dir(&source, target, link);
         }
         std::os::windows::fs::symlink_file(target, link)
     }

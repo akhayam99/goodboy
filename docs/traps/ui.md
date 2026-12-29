@@ -109,3 +109,7 @@ A fixed full-window cover (`opacity` only, 100ms in, 200ms out) waits on a WebKi
 ### The window shell caps itself at its box
 
 `AppShell` sizes its root with `h-screen w-screen` and also `max-h-full max-w-full overflow-clip`, and `#root` is `overflow: clip`. Viewport units can go stale for a frame after a webview zoom or a display move, and `overflow: hidden` still scrolls under focus or `scrollIntoView`. Without the cap the shell outgrows the window and the stage lays its cells out against that size. Keep all three.
+
+### The platform comes from the user agent, and darwin contains win
+
+`currentPlatform` reads `navigator.userAgent`. A test runner on a Mac reports `darwin`, which holds the letters `win`, so a loose `win` match read it as Windows and hid Browser in unrelated tests. It matches `windows` only. Gate a Windows difference with `isWindows`, and stub `navigator.userAgent` in a test that needs a platform.

@@ -23,7 +23,7 @@ struct Row {
     action: &'static str,
     darwin: &'static str,
     linux: &'static str,
-    win32: &'static str,
+    win32: Option<&'static str>,
 }
 
 const fn same(provider: &'static str, action: &'static str, command: &'static str) -> Row {
@@ -32,8 +32,35 @@ const fn same(provider: &'static str, action: &'static str, command: &'static st
         action,
         darwin: command,
         linux: command,
-        win32: command,
+        win32: Some(command),
     }
+}
+
+const fn unix_only(provider: &'static str, action: &'static str, command: &'static str) -> Row {
+    Row {
+        provider,
+        action,
+        darwin: command,
+        linux: command,
+        win32: None,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Platform {
+    Darwin,
+    Linux,
+    Win32,
+}
+
+const fn this_platform() -> Platform {
+    if cfg!(target_os = "macos") {
+        return Platform::Darwin;
+    }
+    if cfg!(target_os = "windows") {
+        return Platform::Win32;
+    }
+    Platform::Linux
 }
 
 const OPENCODE_FAMILY: [&str; 4] = ["opencode", "openrouter", "moonshot", "custom"];
@@ -44,7 +71,7 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_CLAUDE,
         linux: CURL_CLAUDE,
-        win32: "powershell -Command \"irm https://claude.ai/install.ps1 | iex\"",
+        win32: Some("powershell -Command \"irm https://claude.ai/install.ps1 | iex\""),
     },
     same("anthropic", UPDATE_ACTION, "claude update"),
     same("anthropic", "login", "claude auth login --claudeai"),
@@ -54,23 +81,23 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_CURSOR,
         linux: CURL_CURSOR,
-        win32: "powershell -Command \"irm https://cursor.com/install.ps1 | iex\"",
+        win32: Some("irm 'https://cursor.com/install?win32=true' | iex"),
     },
-    same("cursor", "login", "cursor-agent login"),
-    same("cursor", "logout", "cursor-agent logout"),
+    unix_only("cursor", "login", "cursor-agent login"),
+    unix_only("cursor", "logout", "cursor-agent logout"),
     Row {
         provider: "codex",
         action: "install",
         darwin: CURL_CODEX,
         linux: CURL_CODEX,
-        win32: NPM_CODEX,
+        win32: Some(NPM_CODEX),
     },
     Row {
         provider: "codex",
         action: UPDATE_ACTION,
         darwin: CURL_CODEX,
         linux: CURL_CODEX,
-        win32: NPM_CODEX,
+        win32: Some(NPM_CODEX),
     },
     same("codex", UPDATE_WITH_NPM, NPM_CODEX),
     same("codex", "login", "codex login"),
@@ -80,7 +107,7 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_COPILOT,
         linux: CURL_COPILOT,
-        win32: "winget install GitHub.Copilot",
+        win32: Some("winget install GitHub.Copilot"),
     },
     same("copilot", UPDATE_ACTION, "copilot update"),
     same("copilot", UPDATE_WITH_NPM, NPM_COPILOT),
@@ -90,7 +117,7 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_GEMINI,
         linux: CURL_GEMINI,
-        win32: IRM_GEMINI,
+        win32: Some(IRM_GEMINI),
     },
     same("gemini", UPDATE_ACTION, "agy update"),
     same("gemini", "login", "agy login"),
@@ -100,14 +127,14 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: CURL_OPENCODE,
         linux: CURL_OPENCODE,
-        win32: NPM_OPENCODE,
+        win32: Some(NPM_OPENCODE),
     },
     Row {
         provider: "opencode",
         action: UPDATE_ACTION,
         darwin: CURL_OPENCODE,
         linux: CURL_OPENCODE,
-        win32: NPM_OPENCODE,
+        win32: Some(NPM_OPENCODE),
     },
     same("opencode", UPDATE_WITH_NPM, NPM_OPENCODE),
     same("opencode", "login", "opencode auth login"),
@@ -120,6 +147,8 @@ pub enum ProviderCommandError {
     Unknown { provider: String, action: String },
     #[error("environment variable not allowed: {0}")]
     EnvNotAllowed(String),
+    #[error("{action} for {provider} is unavailable on this system")]
+    Unavailable { provider: String, action: String },
 }
 
 crate::util::impl_error_serialize!(ProviderCommandError);
@@ -129,24 +158,24 @@ impl ProviderCommandError {
         match self {
             ProviderCommandError::Unknown { .. } => "unknown_command",
             ProviderCommandError::EnvNotAllowed(_) => "env_not_allowed",
+            ProviderCommandError::Unavailable { .. } => "unavailable",
         }
     }
 }
 
-fn pick(row: &Row) -> &'static str {
-    if cfg!(target_os = "macos") {
-        return row.darwin;
+fn pick(row: &Row, platform: Platform) -> Option<&'static str> {
+    match platform {
+        Platform::Darwin => Some(row.darwin),
+        Platform::Linux => Some(row.linux),
+        Platform::Win32 => row.win32,
     }
-    if cfg!(target_os = "windows") {
-        return row.win32;
-    }
-    row.linux
 }
 
 fn command_for(
     provider: &str,
     action: &str,
     is_from_npm: bool,
+    platform: Platform,
 ) -> Result<&'static str, ProviderCommandError> {
     let owner = match OPENCODE_FAMILY.contains(&provider) {
         true => "opencode",
@@ -155,14 +184,17 @@ fn command_for(
     let row_of = |action: &str| {
         ROWS.iter()
             .find(|row| row.provider == owner && row.action == action)
-            .map(pick)
     };
     let found = match action {
         UPDATE_WITH_NPM => None,
         UPDATE_ACTION if is_from_npm => row_of(UPDATE_WITH_NPM).or_else(|| row_of(UPDATE_ACTION)),
         _ => row_of(action),
     };
-    found.ok_or_else(|| ProviderCommandError::Unknown {
+    let row = found.ok_or_else(|| ProviderCommandError::Unknown {
+        provider: provider.to_string(),
+        action: action.to_string(),
+    })?;
+    pick(row, platform).ok_or_else(|| ProviderCommandError::Unavailable {
         provider: provider.to_string(),
         action: action.to_string(),
     })
@@ -189,14 +221,17 @@ pub fn lifecycle_command(
         provider,
         action,
         action == UPDATE_ACTION && is_installed_with_npm(provider),
+        this_platform(),
     )
 }
 
 const NPM_GLOBAL_INSTALL: &str = "npm install -g ";
 const PUBLIC_NPM_REGISTRY: &str = "https://registry.npmjs.org/";
 
+#[cfg(not(windows))]
 const PIPED_TO_A_SHELL: [&str; 3] = ["| bash", "| sh", "| CODEX_NON_INTERACTIVE=1 sh"];
 
+#[cfg(not(windows))]
 pub fn as_script(command: &str) -> String {
     if PIPED_TO_A_SHELL.iter().any(|pipe| command.contains(pipe)) {
         return format!("set -o pipefail\n{command}");
@@ -214,6 +249,45 @@ pub fn as_script(command: &str) -> String {
          {command} --registry={PUBLIC_NPM_REGISTRY} && exit 0\n\
          exit 1",
     )
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn powershell_script(command: &str) -> String {
+    if !command.starts_with(NPM_GLOBAL_INSTALL) {
+        return format!(
+            r#"{command}
+if ($?) {{ exit 0 }}
+if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {{ exit $LASTEXITCODE }}
+exit 1
+"#
+        );
+    }
+    format!(
+        r#"if ($null -eq (Get-Command npm -ErrorAction SilentlyContinue)) {{
+  Write-Host 'npm was not found. Install Node.js from nodejs.org, then try again.'
+  exit 1
+}}
+{command}
+if ($?) {{ exit 0 }}
+$status = 1
+if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {{ $status = $LASTEXITCODE }}
+$registry = "$(npm config get registry)".Trim()
+if ($registry.StartsWith('{PUBLIC_NPM_REGISTRY}')) {{ exit $status }}
+npm ping --fetch-timeout=10000 --fetch-retries=0 | Out-Null
+if ($LASTEXITCODE -eq 0) {{ exit $status }}
+Write-Host ''
+Write-Host "npm did not reach the registry it is set to use ($registry). Installing from the public npm registry for this install only. Your npm settings stay as they are."
+Write-Host ''
+{command} --registry={PUBLIC_NPM_REGISTRY}
+if ($?) {{ exit 0 }}
+exit 1
+"#,
+    )
+}
+
+#[cfg(windows)]
+pub fn as_script(command: &str) -> String {
+    powershell_script(command)
 }
 
 pub fn checked_env(
@@ -246,11 +320,13 @@ mod tests {
     #[test]
     fn every_listed_row_resolves() {
         for row in ROWS.iter().filter(|row| row.action != UPDATE_WITH_NPM) {
-            assert!(command_for(row.provider, row.action, false).is_ok());
+            for platform in [Platform::Darwin, Platform::Linux] {
+                assert!(command_for(row.provider, row.action, false, platform).is_ok());
+            }
         }
         for provider in OPENCODE_FAMILY {
             for action in ["install", UPDATE_ACTION, "login", "logout"] {
-                assert!(command_for(provider, action, false).is_ok());
+                assert!(command_for(provider, action, false, this_platform()).is_ok());
             }
         }
     }
@@ -290,11 +366,11 @@ mod tests {
             ("gemini", "agy update", "agy update"),
         ] {
             assert_eq!(
-                command_for(provider, UPDATE_ACTION, true).unwrap(),
+                command_for(provider, UPDATE_ACTION, true, this_platform()).unwrap(),
                 with_npm
             );
             assert_eq!(
-                command_for(provider, UPDATE_ACTION, false).unwrap(),
+                command_for(provider, UPDATE_ACTION, false, this_platform()).unwrap(),
                 without
             );
         }
@@ -319,6 +395,142 @@ mod tests {
     }
 
     #[test]
+    fn macos_and_linux_keep_their_rows_and_windows_gets_its_own() {
+        for platform in [Platform::Darwin, Platform::Linux] {
+            assert_eq!(
+                command_for("cursor", "install", false, platform).unwrap(),
+                "curl https://cursor.com/install -fsS | bash"
+            );
+            assert_eq!(
+                command_for("cursor", "login", false, platform).unwrap(),
+                "cursor-agent login"
+            );
+            assert_eq!(
+                command_for("gemini", "install", false, platform).unwrap(),
+                CURL_GEMINI
+            );
+        }
+        assert_eq!(
+            command_for("cursor", "install", false, Platform::Win32).unwrap(),
+            "irm 'https://cursor.com/install?win32=true' | iex"
+        );
+        for (provider, action) in [
+            ("anthropic", "login"),
+            ("codex", "logout"),
+            ("copilot", "update"),
+            ("gemini", "login"),
+            ("opencode", "login"),
+        ] {
+            assert_eq!(
+                command_for(provider, action, false, Platform::Win32).unwrap(),
+                command_for(provider, action, false, Platform::Darwin).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn a_step_with_no_documented_windows_command_is_unavailable_not_guessed() {
+        for action in ["login", "logout"] {
+            let refused = command_for("cursor", action, false, Platform::Win32).unwrap_err();
+            assert!(
+                matches!(refused, ProviderCommandError::Unavailable { .. }),
+                "{action}"
+            );
+        }
+        assert!(matches!(
+            command_for("copilot", "logout", false, Platform::Win32),
+            Err(ProviderCommandError::Unknown { .. })
+        ));
+    }
+
+    #[test]
+    fn no_windows_row_pipes_a_remote_script_into_bash_or_deletes_a_folder() {
+        for row in ROWS {
+            let Some(command) = row.win32 else {
+                continue;
+            };
+            assert!(
+                !command.contains("| bash") && !command.contains("rm -rf"),
+                "{command}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_windows_script_keeps_the_exit_code_and_the_npm_fallback() {
+        let plain = powershell_script("claude update");
+        assert!(plain.starts_with("claude update\nif ($?) { exit 0 }\n"));
+        assert!(plain.contains("exit $LASTEXITCODE"));
+        let install = powershell_script(NPM_CODEX);
+        assert!(install.contains("Get-Command npm"));
+        assert!(install.contains(
+            "npm install -g @openai/codex@latest --registry=https://registry.npmjs.org/"
+        ));
+        assert!(!install.contains("npm config set"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_windows_install_retries_once_on_the_public_registry_through_powershell() {
+        let dir = std::env::temp_dir().join(format!(
+            "goodboy-fake-npm-win-{:016x}",
+            rand::random::<u64>()
+        ));
+        std::fs::create_dir_all(&dir).expect("fake npm dir");
+        let calls = dir.join("calls");
+        std::fs::write(
+            dir.join("npm.cmd"),
+            format!(
+                "@echo off\r\n>>\"{calls}\" echo %*\r\nif \"%1\"==\"config\" (echo https://npm.acme.test/& exit /b 0)\r\nif \"%1\"==\"ping\" exit /b 1\r\necho %* | findstr /c:\"registry.npmjs.org\" >nul && exit /b 0\r\nexit /b 1\r\n",
+                calls = calls.display()
+            ),
+        )
+        .expect("fake npm");
+        let script = as_script(NPM_CODEX);
+        let path = std::env::join_paths(std::iter::once(dir.clone()).chain(std::env::split_paths(
+            &std::env::var_os("PATH").unwrap_or_default(),
+        )))
+        .expect("path");
+        let shell = crate::windows_shell::powershell().expect("powershell");
+        let out = std::process::Command::new(shell)
+            .args(crate::windows_shell::hidden_script_args(&script))
+            .env("PATH", path)
+            .output()
+            .expect("run powershell");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(out.status.code(), Some(0), "{stdout}");
+        assert!(stdout.contains("https://npm.acme.test/"), "{stdout}");
+        let logged: Vec<String> = std::fs::read_to_string(&calls)
+            .unwrap_or_default()
+            .lines()
+            .map(|line| line.trim().to_string())
+            .collect();
+        assert_eq!(
+            logged,
+            vec![
+                "install -g @openai/codex@latest",
+                "config get registry",
+                "ping --fetch-timeout=10000 --fetch-retries=0",
+                "install -g @openai/codex@latest --registry=https://registry.npmjs.org/",
+            ]
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_failing_windows_step_reports_its_own_exit_code() {
+        let shell = crate::windows_shell::powershell().expect("powershell");
+        let out = std::process::Command::new(shell)
+            .args(crate::windows_shell::hidden_script_args(
+                &powershell_script("cmd /c exit 7"),
+            ))
+            .output()
+            .expect("run powershell");
+        assert_eq!(out.status.code(), Some(7));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
     fn only_a_global_npm_install_gets_the_registry_fallback() {
         assert_eq!(as_script("claude update"), "claude update");
         let npm = as_script(NPM_CODEX);
@@ -334,7 +546,7 @@ mod tests {
     #[test]
     fn no_install_or_update_of_codex_asks_a_question() {
         for action in ["install", UPDATE_ACTION] {
-            let command = command_for("codex", action, false).unwrap();
+            let command = command_for("codex", action, false, this_platform()).unwrap();
             assert!(
                 command.ends_with("| CODEX_NON_INTERACTIVE=1 sh"),
                 "{command}"
@@ -345,9 +557,14 @@ mod tests {
     #[cfg(not(target_os = "windows"))]
     #[test]
     fn every_downloaded_installer_fails_when_its_download_fails() {
-        for row in ROWS.iter().filter(|row| pick(row).starts_with("curl ")) {
+        let curled = ROWS.iter().filter_map(|row| {
+            pick(row, this_platform())
+                .filter(|command| command.starts_with("curl "))
+                .map(|command| (row, command))
+        });
+        for (row, command) in curled {
             assert!(
-                as_script(pick(row)).starts_with("set -o pipefail\n"),
+                as_script(command).starts_with("set -o pipefail\n"),
                 "{} {}",
                 row.provider,
                 row.action

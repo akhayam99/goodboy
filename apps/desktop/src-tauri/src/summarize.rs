@@ -184,9 +184,11 @@ mod eval_one_shot;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::live_child::LiveChild;
     use std::collections::HashMap;
     use std::sync::Mutex;
+    #[cfg(unix)]
     use std::thread;
 
     fn make_args(provider_id: &str) -> SummarizeArgs {

@@ -8,8 +8,9 @@
 An app opened from Finder or the Dock on macOS or Linux gets a bare
 environment, without the variables your terminal has. The Rust shell asks your
 login shell for the real environment and passes it on to the processes it
-starts (`apps/desktop/src-tauri/src/path_env.rs`). This layer runs on macOS and
-Linux.
+starts (`apps/desktop/src-tauri/src/path_env.rs`). On Windows there is no login
+shell to ask; the app adds the usual install folders instead (see
+[On Windows](#on-windows)).
 
 ## Which helper to use
 
@@ -43,3 +44,83 @@ built-in terminal and the environment check always agree.
 
 The probe runs in its own session and is killed and reaped on its deadline
 (`apps/desktop/src-tauri/src/proc/probe.rs`).
+
+`PATH` is split and joined with `std::env::split_paths` and `join_paths`, never
+on a hard-coded `:`. On unix that is the same colon split; a test compares the
+merge with the old one.
+
+## On Windows
+
+The login shell probe is skipped. The child `PATH` is the app's own `PATH`
+plus, when the folder exists: the npm global prefix (`npm config get prefix`,
+asked once), `%APPDATA%\npm`, `%USERPROFILE%\.local\bin`,
+`%LOCALAPPDATA%\Programs`, Git for Windows (`Git\cmd` and `Git\bin` under the
+Program Files folders and `%LOCALAPPDATA%\Programs`), the GitHub CLI
+(`GitHub CLI` under the same folders), Volta and Scoop shims.
+Home is `%USERPROFILE%`, never `HOME` (`path_env::home_dir`).
+
+Every git call made through `command` starts with `-c core.longpaths=true`
+(`launch::git_call_args`), so a checkout deeper than 260 characters works. The
+user's git config is never written and `core.autocrlf` is left as the user set
+it. When git is missing, a git error reads "Git was not found. Install Git for
+Windows from git-scm.com, then restart Goodboy." (`proc::git`).
+
+`command(binary)` resolves the program before it builds the `Command`
+(`path_env/launch.rs`):
+
+1. `PATH` and `PATHEXT` are read from the child environment in any case.
+   `PATHEXT` defaults to `.COM;.EXE;.BAT;.CMD`.
+2. In each folder the name plus an extension is tried first. A bare name is
+   taken only when it is a file and a native binary (`GetBinaryTypeW`).
+3. An npm `.cmd` shim runs its script with `node.exe` directly. The codex shim
+   runs the vendored `codex.exe`. Any other batch file is handed to std, which
+   runs it through `System32\cmd.exe` with its own escaping.
+4. Every `command` and every spawn through `proc::spawn` or `proc::probe` gets
+   `CREATE_NO_WINDOW`, so no console window flashes.
+
+A terminal spawn goes through `path_env::spawn_pty`. On Windows it gets an
+absolute program, an explicit `PATH`, and an error when its folder is missing.
+
+### Shells on Windows
+
+The shells live in `windows_shell.rs`:
+
+- **The embedded terminal** runs the newest `pwsh.exe` under the Program Files
+  folders, then `pwsh` on `PATH`, then the inbox `powershell.exe`, then
+  `System32\cmd.exe`. With `terminal.exitStatus` on, PowerShell starts with
+  `-NoExit -EncodedCommand` and a script that wraps the user's `prompt`
+  function to print the same `633;D;<code>;<command>` mark the zsh hook prints.
+  Nothing is written to a profile or to disk. The code is 0 when `$?` holds, 1
+  when a cmdlet of that history entry failed, else `$LASTEXITCODE`. cmd gets no
+  marks. `SHELL` is not set.
+- **A project script** runs as `bash -c <body>` in Git Bash when it is found
+  (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
+  under `Git` in the Program Files folders and `%LOCALAPPDATA%\Programs`).
+  Without Git Bash the body is written to `%TEMP%\goodboy-scripts\<random>.cmd`
+  and run with `cmd.exe /d /c`, after a note in the output that bash syntax may
+  not work. The file is removed when the run ends, and only a `.cmd` in that
+  folder is ever removed.
+- **A provider install, sign-in or sign-out** runs the row's command in
+  PowerShell with `-NoProfile -ExecutionPolicy Bypass -EncodedCommand` (the
+  policy is for that process only, so the npm `.ps1` shims run). An npm global
+  install keeps the public registry retry, written in PowerShell
+  (`provider_commands::powershell_script`).
+- **Git Bash for agents.** When Git Bash is found and the user has not set it,
+  `command`, `command_with_login_env` and `spawn_pty` set
+  `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe`.
+
+The lifecycle rows have a Windows column (`win32` in
+`packages/core/src/providers/provider-commands.ts` and in
+`provider_commands.rs`). A vendor's own documented Windows command goes there.
+When none is documented the column is `null` (`None` in Rust): the step is
+refused as `unavailable` and the card shows the provider's docs link instead of
+running a guess.
+
+### Saved secrets on Windows
+
+Credential Manager holds at most 2560 bytes per credential. `secrets::set`
+stores a larger value as `<key>.part1` to `<key>.partN` plus a marker in
+`<key>`, writes the parts before the marker, and removes parts left from a
+longer value; `read` joins them and fails when a part is missing; `clear`
+removes the marker first (`secrets/chunked.rs`). Writes are serialized. macOS
+and Linux store one entry as before.

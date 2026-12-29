@@ -474,6 +474,7 @@ fn ssh_remotes_keep_the_validated_host() {
     assert_eq!(url.https_remote, "https://gitlab.com/acme/payments-api.git");
 }
 
+#[cfg(unix)]
 fn script(body: &str, dest: &Path) -> Command {
     let mut command = Command::new("sh");
     command.arg("-c").arg(body).arg(dest);
@@ -489,10 +490,12 @@ fn admit_now(
     admit(registry, request_id, dest, generation)
 }
 
+#[cfg(unix)]
 fn stage(registry: &CloneRegistry, request_id: &str, dest: &Path) -> Staged {
     admit_now(registry, request_id, dest).unwrap()
 }
 
+#[cfg(unix)]
 fn run(
     registry: &CloneRegistry,
     request_id: &str,
@@ -511,6 +514,7 @@ fn run(
     )
 }
 
+#[cfg(unix)]
 fn write_clone(staged: &Staged) -> Command {
     script("echo content > \"$0/file\"; exit 0", &staged.path)
 }

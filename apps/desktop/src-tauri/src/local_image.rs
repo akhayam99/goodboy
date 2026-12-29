@@ -123,7 +123,9 @@ fn scoped_error_message(error: ScopedPathError) -> String {
 mod tests {
     #[cfg(not(unix))]
     use super::scoped_error_message;
-    use super::{read_image, resolve_root, MAX_LOCAL_IMAGE_BYTES};
+    #[cfg(unix)]
+    use super::MAX_LOCAL_IMAGE_BYTES;
+    use super::{read_image, resolve_root};
     #[cfg(not(unix))]
     use crate::util::scoped_path::ScopedPathError;
     use rusqlite::Connection;

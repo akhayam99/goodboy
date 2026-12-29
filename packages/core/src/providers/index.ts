@@ -11,6 +11,8 @@ export {
 
 export { PROVIDER_LIFECYCLE_COMMANDS, canLogout } from './provider-commands';
 
+export { lifecycleCommandOf, type LifecycleCommand } from './lifecycleCommandOf';
+
 export { cleanCliVersion, isCliVersionBelow, newestCliVersion } from './cliVersion';
 
 export {

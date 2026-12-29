@@ -55,6 +55,8 @@ mod integration_credentials;
 mod integrations;
 mod jira;
 mod last_crash;
+#[cfg(windows)]
+mod launch_smoke;
 mod launch_stamp;
 mod linear;
 mod live_child;
@@ -132,6 +134,7 @@ mod voice;
 mod voice_warm;
 mod window_close;
 mod window_heartbeat;
+mod windows_shell;
 mod work_ledger;
 mod workflows;
 mod worktree;
@@ -195,6 +198,11 @@ const WINDOW_REVEAL_FALLBACK: std::time::Duration = std::time::Duration::from_se
 
 pub fn run_query_cli() -> Option<i32> {
     providers::once_allows::dispatch().or_else(query_bridge::run_cli)
+}
+
+#[cfg(windows)]
+pub fn run_launch_smoke() -> Option<i32> {
+    launch_smoke::dispatch()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -757,6 +765,7 @@ pub fn run() {
             worktree_writer::worktree_write_set_acquire,
             worktree_writer::worktree_write_set_release,
             query_bridge::query_bridge_serving,
+            query_bridge::query_bridge_invocation,
             query_bridge::project::project_materialize_result,
             query_bridge::tool_need::tool_need_answer,
             query_bridge::mount::mount_command_result,

@@ -30,6 +30,8 @@ pub(crate) struct Pipes {
 }
 
 pub(crate) fn spawn_command(command: &mut Command, stdin: StdinMode) -> io::Result<Child> {
+    #[cfg(windows)]
+    crate::path_env::guard_windows_spawn(command)?;
     command
         .stdin(stdin.stdio())
         .stdout(Stdio::piped())

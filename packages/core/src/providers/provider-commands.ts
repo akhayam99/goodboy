@@ -1,4 +1,4 @@
-import type { ProviderId, ProviderLifecycleCommands } from '@goodboy/types';
+import type { ProviderId, ProviderLifecycleCommands, ProviderPlatform } from '@goodboy/types';
 
 const OPENCODE_INSTALL = {
   darwin: 'curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6',
@@ -47,10 +47,10 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     install: {
       darwin: 'curl https://cursor.com/install -fsS | bash',
       linux: 'curl https://cursor.com/install -fsS | bash',
-      win32: 'powershell -Command "irm https://cursor.com/install.ps1 | iex"',
+      win32: "irm 'https://cursor.com/install?win32=true' | iex",
     },
-    login: 'cursor-agent login',
-    logout: 'cursor-agent logout',
+    login: { darwin: 'cursor-agent login', linux: 'cursor-agent login', win32: null },
+    logout: { darwin: 'cursor-agent logout', linux: 'cursor-agent logout', win32: null },
   },
   codex: {
     installSourceUrl: 'https://learn.chatgpt.com/docs/codex/cli',
@@ -88,7 +88,16 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
 
 type LogoutParams = {
   readonly id: ProviderId;
+  readonly platform: ProviderPlatform;
 };
 
-export const canLogout = ({ id }: LogoutParams): boolean =>
-  PROVIDER_LIFECYCLE_COMMANDS[id]?.logout !== undefined;
+export const canLogout = ({ id, platform }: LogoutParams): boolean => {
+  const logout = PROVIDER_LIFECYCLE_COMMANDS[id]?.logout;
+  if (logout === undefined) {
+    return false;
+  }
+  if (typeof logout === 'string') {
+    return true;
+  }
+  return logout[platform] !== null;
+};
