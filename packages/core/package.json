@@ -125,6 +125,10 @@
       "types": "./src/providers/failure/testing/providerRunEnds.ts",
       "default": "./src/providers/failure/testing/providerRunEnds.ts"
     },
+    "./query-call": {
+      "types": "./src/query-call/index.ts",
+      "default": "./src/query-call/index.ts"
+    },
     "./review-source": {
       "types": "./src/review-source/index.ts",
       "default": "./src/review-source/index.ts"

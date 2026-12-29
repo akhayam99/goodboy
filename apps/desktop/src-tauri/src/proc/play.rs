@@ -149,6 +149,8 @@ fn play(step: &str) {
         "heir" => start_heir(value),
         #[cfg(windows)]
         "window" => window::open(),
+        #[cfg(windows)]
+        "ask" => ask_goodboy(value),
         "ready" => std::fs::write(
             std::env::var(READY_ENV).expect("a ready file"),
             std::process::id().to_string(),
@@ -173,6 +175,12 @@ fn answer(value: &str) {
         return say(yes);
     }
     say(no);
+}
+
+#[cfg(windows)]
+fn ask_goodboy(value: &str) {
+    let argv: Vec<String> = value.split(';').map(str::to_string).collect();
+    say(&crate::query_bridge::said_to(&argv));
 }
 
 fn millis(value: &str) -> Duration {

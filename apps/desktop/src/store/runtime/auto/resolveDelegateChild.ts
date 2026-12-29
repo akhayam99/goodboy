@@ -31,6 +31,7 @@ import { reviewGateRefusalOf } from './reviewGateRefusalOf';
 import { movedMountRefusalOf } from './mount/movedMountRefusalOf';
 import { restoreRefusalOf } from './mount/restoreRefusalOf';
 import type { AgentGrant } from './ports';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { textFieldOf } from '../../../shared/utils/textFieldOf';
 import { storedRoutingOf } from './childRouting/storedRoutingOf';
 import { failedStartsOf } from './childRouting/failedStartsOf';
@@ -354,6 +355,7 @@ export const resolveDelegateChild = async ({
     inputs: inputs.bodies,
     revise: revise === null ? null : revise.revise,
     mountLabel: mountLabelOf({ mount }),
+    isWindows: isWindows(),
     facts: factsText === '' ? null : factsText,
     decisions,
     retryNote:
@@ -390,7 +392,7 @@ export const resolveDelegateChild = async ({
         kickoff:
           browserAsk === null || lentTabId === null
             ? kickoff
-            : `${kickoff}\n\n${browserActLineOf({ tabId: lentTabId, site: browserAsk.site })}`,
+            : `${kickoff}\n\n${browserActLineOf({ tabId: lentTabId, site: browserAsk.site, isWindows: isWindows() })}`,
         ...(browserAsk !== null && {
           browser: {
             url: browserAsk.url,

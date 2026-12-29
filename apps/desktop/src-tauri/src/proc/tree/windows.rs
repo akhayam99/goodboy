@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::io;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command};
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
@@ -27,6 +27,15 @@ pub(crate) struct Tree {
     job: Arc<Job>,
 }
 
+#[derive(Debug, Clone)]
+pub(crate) struct Watch(Weak<Job>);
+
+impl Watch {
+    pub(crate) fn holds(&self, process: &ProcessHandle) -> bool {
+        self.0.upgrade().is_some_and(|job| job.holds(process))
+    }
+}
+
 fn not_started(cause: io::Error) -> io::Error {
     log::warn!("[proc] program_ended_outside_its_job reason={cause}");
     cause
@@ -47,6 +56,7 @@ pub(super) fn start_in(
     hold: impl FnOnce(&ProcessHandle) -> io::Result<Job>,
 ) -> io::Result<(Child, Tree)> {
     crate::path_env::refuse_risky_batch_call(command)?;
+    crate::path_env::refuse_too_long_a_line(command)?;
     command.creation_flags(CREATE_NO_WINDOW | CREATE_SUSPENDED);
     let mut child = command.spawn()?;
     let leader = child.id();
@@ -146,6 +156,10 @@ fn described(pid: u32) -> Option<StoppedProcess> {
 }
 
 impl Tree {
+    pub(crate) fn watch(&self) -> Watch {
+        Watch(Arc::downgrade(&self.job))
+    }
+
     fn look_for_children(&self, family: &HashMap<u32, ProcessHandle>) -> Option<Look> {
         let before_the_look = a_tick_ago();
         let mut look = Look::default();

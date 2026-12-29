@@ -616,7 +616,7 @@
     "apps/desktop/src/features/session/drift-detection.ts": 2,
     "apps/desktop/src/features/session/hooks/taskDragStore.ts": 2,
     "apps/desktop/src/features/session/hooks/useGoalHint/index.ts": 1,
-    "apps/desktop/src/features/session/hooks/useRebaseAgent/index.ts": 5,
+    "apps/desktop/src/features/session/hooks/useRebaseAgent/index.ts": 3,
     "apps/desktop/src/features/session/hooks/useResolveActivity/index.ts": 1,
     "apps/desktop/src/features/session/hooks/useSessionTitleRename/index.ts": 1,
     "apps/desktop/src/features/session/hooks/useTaskDrag/index.ts": 2,

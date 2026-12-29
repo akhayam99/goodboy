@@ -32,13 +32,16 @@ const catalogVerbs = (): Record<string, ReadonlyArray<string>> => {
 
 describe('buildIntegrationsGuard', () => {
   it('says nothing when the workspace has no connection', () => {
-    expect(buildIntegrationsGuard({ providers: [], isBridgeServing: true })).toBe('');
+    expect(buildIntegrationsGuard({ providers: [], isBridgeServing: true, isWindows: false })).toBe(
+      '',
+    );
   });
 
   it('says nothing while the bridge is not serving, connections or not', () => {
     const guard = buildIntegrationsGuard({
       providers: ['linear', 'jira'],
       isBridgeServing: false,
+      isWindows: false,
     });
 
     expect(guard).toBe('');
@@ -46,7 +49,11 @@ describe('buildIntegrationsGuard', () => {
   });
 
   it('lists only the providers the workspace actually connected', () => {
-    const guard = buildIntegrationsGuard({ providers: ['linear'], isBridgeServing: true });
+    const guard = buildIntegrationsGuard({
+      providers: ['linear'],
+      isBridgeServing: true,
+      isWindows: false,
+    });
 
     expect(guard).toContain('[integrations]');
     expect(guard).toContain('linear: issue,');
@@ -59,6 +66,7 @@ describe('buildIntegrationsGuard', () => {
       providers: ['github', 'gitlab'],
       isBridgeServing: true,
       isAutoChild: true,
+      isWindows: false,
     });
 
     expect(child).toContain('pr-checks');
@@ -67,20 +75,32 @@ describe('buildIntegrationsGuard', () => {
       expect(child).not.toMatch(new RegExp(`[ ,]${verb}(,|$)`, 'm'));
     }
     expect(child).not.toContain('act on ONE mount');
-    const hand = buildIntegrationsGuard({ providers: ['github'], isBridgeServing: true });
+    const hand = buildIntegrationsGuard({
+      providers: ['github'],
+      isBridgeServing: true,
+      isWindows: false,
+    });
     expect(hand).toContain('push,');
     expect(hand).toContain('act on ONE mount');
   });
 
   it('names the command an agent has to type', () => {
-    const guard = buildIntegrationsGuard({ providers: ['linear'], isBridgeServing: true });
+    const guard = buildIntegrationsGuard({
+      providers: ['linear'],
+      isBridgeServing: true,
+      isWindows: false,
+    });
 
     expect(guard).toContain('"$GOODBOY_BIN" query linear issue ENG-123');
     expect(guard).toContain('"$GOODBOY_BIN" query <provider> --help');
   });
 
   it('quotes the binary so a path with a space still runs', () => {
-    const guard = buildIntegrationsGuard({ providers: ['linear'], isBridgeServing: true });
+    const guard = buildIntegrationsGuard({
+      providers: ['linear'],
+      isBridgeServing: true,
+      isWindows: false,
+    });
 
     expect(guard).not.toMatch(/[^"]\$GOODBOY_BIN" query/);
     expect(guard).toContain('Keep the quotes');
@@ -90,6 +110,7 @@ describe('buildIntegrationsGuard', () => {
     const guard = buildIntegrationsGuard({
       providers: ['linear', 'sentry', 'github', 'gitlab', 'jira', 'bitbucket', 'slack'],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).not.toMatch(/token|api[_ -]?key|secret|credential_id/i);
@@ -99,6 +120,7 @@ describe('buildIntegrationsGuard', () => {
     const guard = buildIntegrationsGuard({
       providers: ['linear', 'linear'],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard.split('\n').filter((line) => line.startsWith('linear:'))).toHaveLength(1);
@@ -108,6 +130,7 @@ describe('buildIntegrationsGuard', () => {
     const guard = buildIntegrationsGuard({
       providers: ['linear', 'sentry', 'github', 'gitlab', 'jira', 'bitbucket', 'slack'],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard.split('\n')).toHaveLength(14);
@@ -117,10 +140,12 @@ describe('buildIntegrationsGuard', () => {
     const withRequests = buildIntegrationsGuard({
       providers: ['linear', 'github'],
       isBridgeServing: true,
+      isWindows: false,
     });
     const withoutRequests = buildIntegrationsGuard({
       providers: ['linear', 'slack'],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(withRequests).toContain('act on ONE mount');
@@ -133,6 +158,7 @@ describe('buildIntegrationsGuard', () => {
     const guard = buildIntegrationsGuard({
       providers: ['sourcehut' as IntegrationBindingProvider, 'linear'],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).not.toContain('sourcehut');
@@ -140,7 +166,11 @@ describe('buildIntegrationsGuard', () => {
   });
 
   it('lists github with its verbs when the workspace has a working gh connection', () => {
-    const guard = buildIntegrationsGuard({ providers: ['github'], isBridgeServing: true });
+    const guard = buildIntegrationsGuard({
+      providers: ['github'],
+      isBridgeServing: true,
+      isWindows: false,
+    });
 
     expect(guard).toContain('[integrations]');
     expect(guard).toContain(`github: ${QUERY_BRIDGE_VERBS.github.join(', ')}`);
@@ -152,6 +182,7 @@ describe('buildIntegrationsGuard', () => {
     const guard = buildIntegrationsGuard({
       providers: ['linear', 'slack'],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).not.toContain('github');
@@ -167,6 +198,7 @@ describe('buildIntegrationsGuard', () => {
         'linear',
       ],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).not.toContain('toString');
@@ -242,9 +274,9 @@ describe('the advertised verbs', () => {
       isSessionDirScope: false,
       canWrite: true,
     };
-    const guard = buildScopeGuard({ ...base, isBridgeServing: true });
+    const guard = buildScopeGuard({ ...base, isBridgeServing: true, isWindows: false });
     expect(guard).toContain('query project materialize');
-    const silent = buildScopeGuard({ ...base, isBridgeServing: false });
+    const silent = buildScopeGuard({ ...base, isBridgeServing: false, isWindows: false });
     expect(silent).not.toContain('GOODBOY_BIN');
     expect(silent).toContain('<<materialize:');
   });

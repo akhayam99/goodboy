@@ -11,7 +11,12 @@ describe('a PowerShell ask of a child', () => {
   });
 
   it('never counts as granted because the role may run the same words in Bash', () => {
-    const ask = { job: 'scout', input: { command: 'git status' }, mountRoots } as const;
+    const ask = {
+      job: 'scout',
+      input: { command: 'git status' },
+      mountRoots,
+      isWindows: true,
+    } as const;
     expect(childAskVerdictOf({ ...ask, toolName: 'Bash' }).kind).toBe('row');
     expect(childAskVerdictOf({ ...ask, toolName: 'PowerShell' }).kind).toBe('card');
     expect(hopelessAskFactOf({ ...ask, toolName: 'PowerShell' })).toBe(
@@ -21,7 +26,13 @@ describe('a PowerShell ask of a child', () => {
 
   it('is stopped by what a writing role may never do in Bash', () => {
     const input = { command: 'git push origin main' };
-    const ask = { job: 'implementer', toolName: 'PowerShell', input, mountRoots } as const;
+    const ask = {
+      job: 'implementer',
+      toolName: 'PowerShell',
+      input,
+      mountRoots,
+      isWindows: true,
+    } as const;
     expect(hopelessAskFactOf(ask)).toContain('`git push origin main`');
     expect(hopelessAskFactOf({ ...ask, input: { command: 'pnpm test' } })).toBeNull();
   });

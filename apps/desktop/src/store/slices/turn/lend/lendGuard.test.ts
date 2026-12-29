@@ -13,6 +13,7 @@ const guardOf = (overrides: GuardOverrides = {}): string =>
     open: [],
     isBridgeServing: true,
     canWork: true,
+    isWindows: false,
     ...overrides,
   });
 

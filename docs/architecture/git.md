@@ -46,9 +46,11 @@ finds one.
   returns `GitError`).
 - **The saved GitHub token reaches the credential helper only.** Git and its
   hooks start without it. The helper reads it from a private pipe that lasts as
-  long as the call (`TokenDoor` in `remote_auth/token_door.rs`), so on macOS and
-  Linux it is never written to a file. A hook runs as you, so one that looks for
-  the pipe on purpose can still read it.
+  long as the call (`TokenDoor` in `remote_auth/token_door.rs`): a fifo on macOS
+  and Linux, a named pipe only you can open on Windows. It is never written to a
+  file. A hook runs as you, so one that looks for the pipe on purpose can still
+  read it. The Windows address keeps its backslashes, because Git's own shell
+  finds no pipe behind `//./pipe/name`.
 - **`english()`** forces `LC_ALL=C`. A caller that matches git's error text
   (the worktree removal retry, the fetch that tells a missing branch from an
   outage) must use it, because git translates its messages. The fetches of a

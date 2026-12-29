@@ -71,9 +71,9 @@ This matters only where `--add-dir` confines: Codex in `workspace-write` and Cla
 
 A named pipe created without security attributes gets a default DACL that lets Everyone and the anonymous account read it, so the pipe in `proc/windows_pipe.rs` carries a protected DACL for the current user's SID only; a test opens it with an anonymous token and expects access denied. Do not check that the pipe exists with `Path::exists` or any other file call: opening the name takes a pipe instance, so `serving` on Windows reads only the listener flag.
 
-### On Windows the prompt writes the call for the shell of the provider
+### On Windows the call is one word on the PATH
 
-`"$GOODBOY_BIN" query` only expands in bash. In PowerShell it runs nothing, and a quoted path needs `& "$env:GOODBOY_BIN" query`. `apps/desktop/src-tauri/src/query_bridge/invocation.rs` picks the form from the provider and whether Git Bash is found, and a test pins each provider on each platform. A provider whose shell is not read from its docs stays on the bash form: add its row to the test when you read it. The rebase prompt in `useRebaseAgent` still writes the bash form and falls back to `git push`.
+`"$GOODBOY_BIN" query` only expands in bash, and a path with a space needs a different spelling in each shell. So on Windows every prompt and rule says `goodboy query`, from `queryCallOf` in `packages/core/src/query-call/`. Never write the call by hand, and never pick it by provider: one CLI can use two shells in the same turn. The program is `bin\goodboy.exe` and not the app: PowerShell and cmd do not wait for a windowed program, so its answer and its exit code would be lost.
 
 ### Codex needs the own git folder of a linked worktree, not only the common one
 

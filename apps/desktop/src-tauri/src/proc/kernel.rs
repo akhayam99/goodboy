@@ -54,24 +54,6 @@ pub(crate) fn identity(_pid: u32) -> Option<Identity> {
     None
 }
 
-#[cfg(windows)]
-pub(crate) fn lineage(pid: u32) -> Option<Identity> {
-    use crate::proc::process_handle::{ProcessHandle, Reach};
-
-    let start = ProcessHandle::open(pid, Reach::Watch).ok()?.started_at()?;
-    let ppid = crate::proc::toolhelp::processes()?
-        .into_iter()
-        .find(|listed| listed.pid == pid)
-        .map(|listed| listed.parent)?;
-    Some(Identity {
-        start,
-        ppid,
-        pgid: 0,
-        uid: 0,
-        is_zombie: false,
-    })
-}
-
 #[cfg(target_os = "macos")]
 pub(crate) fn environ(pid: u32) -> Option<Vec<String>> {
     let mut mib = [libc::CTL_KERN, libc::KERN_PROCARGS2, pid as libc::c_int];

@@ -368,7 +368,10 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     if let Some(locale) = locale_fallback(&inherited) {
         cmd.env("LANG", locale);
     }
-    cmd.env("PATH", crate::path_env::resolved_path());
+    cmd.env(
+        "PATH",
+        crate::query_bridge::path_with_program(crate::path_env::resolved_path().as_ref()),
+    );
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
     if cfg!(not(windows)) {

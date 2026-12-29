@@ -143,6 +143,18 @@ describe('a command whose words can not be read', () => {
     const command = '"$GOODBOY_BIN" query github pr-comments --number 7';
     expect(prefixRuleFor({ toolName: 'Bash', input: { command } }).isSavable).toBe(true);
   });
+
+  it.each(['Bash', 'PowerShell'])(
+    'allows one verb of the call an agent types on Windows, never all of them, in %s',
+    (toolName) => {
+      const command = 'goodboy query linear issue ENG-7';
+      const rule = prefixRuleFor({ toolName, input: { command } });
+
+      expect(rule.pattern).toEqual({ tool: toolName, argsMatcher: 'goodboy query linear issue *' });
+      expect(rule.isSavable).toBe(true);
+      expect(rule.isDeniable).toBe(false);
+    },
+  );
 });
 
 describe('a program that can run anything', () => {

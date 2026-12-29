@@ -82,7 +82,9 @@ always did. On Windows it is a Job Object:
 - A child made through WMI is born outside the job and escapes. Accepted.
 
 `proc/program.rs` builds the command of every program Goodboy starts itself.
-On Windows it asks for no console window, so none flashes.
+On Windows it asks for no console window, so none flashes, and a command line
+longer than the system takes is refused before the start, with its length
+([Prompt on stdin](../providers/cli-flags.md#prompt-on-stdin)).
 
 ### A console on Windows
 

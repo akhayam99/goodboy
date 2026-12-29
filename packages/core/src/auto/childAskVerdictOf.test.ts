@@ -10,6 +10,7 @@ describe('childAskVerdictOf', () => {
       toolName: 'Read',
       input: { file_path: '/work/ledger-core/src/total.ts' },
       mountRoots: MOUNTS,
+      isWindows: false,
     });
     expect(verdict.kind).toBe('read');
   });
@@ -23,7 +24,13 @@ describe('childAskVerdictOf', () => {
     ];
     for (const input of asks) {
       expect(
-        childAskVerdictOf({ job: 'scout', toolName: 'Grep', input, mountRoots: MOUNTS }).kind,
+        childAskVerdictOf({
+          job: 'scout',
+          toolName: 'Grep',
+          input,
+          mountRoots: MOUNTS,
+          isWindows: false,
+        }).kind,
       ).toBe('card');
     }
   });
@@ -56,6 +63,7 @@ describe('childAskVerdictOf', () => {
         toolName: 'Bash',
         input: { command },
         mountRoots: MOUNTS,
+        isWindows: false,
       });
       expect(verdict.kind, command).toBe('row');
     }
@@ -73,6 +81,7 @@ describe('childAskVerdictOf', () => {
         toolName: 'Bash',
         input: { command },
         mountRoots: MOUNTS,
+        isWindows: false,
       });
       expect(verdict.kind, command).toBe('card');
     }
@@ -84,6 +93,7 @@ describe('childAskVerdictOf', () => {
       toolName: 'Bash',
       input: { command: 'gh api graphql -f query=@threads.graphql' },
       mountRoots: MOUNTS,
+      isWindows: false,
     });
     expect(verdict.kind).toBe('bridge');
     expect('fact' in verdict ? verdict.fact : '').toContain('`pr-comments`');
@@ -99,7 +109,13 @@ describe('childAskVerdictOf', () => {
     ] as const;
     for (const { job, command } of asks) {
       expect(
-        childAskVerdictOf({ job, toolName: 'Bash', input: { command }, mountRoots: MOUNTS }).kind,
+        childAskVerdictOf({
+          job,
+          toolName: 'Bash',
+          input: { command },
+          mountRoots: MOUNTS,
+          isWindows: false,
+        }).kind,
         command,
       ).toBe('card');
     }

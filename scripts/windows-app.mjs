@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
+import { agentProgramOf } from './windows-app/agentProgramOf.mjs';
 import { factsOf } from './windows-app/factsOf.mjs';
 import { installationOf } from './windows-app/installationOf.mjs';
 import { picturesIn } from './windows-app/picturesIn.mjs';
@@ -69,6 +70,18 @@ const install = ({ setup }) => {
   check({ isTrue: installed.isForOnePerson, problem: 'the app is not installed for one person' });
   check({ isTrue: installed.app !== null, problem: `no app in ${installed.files.join(', ')}` });
   return installed;
+};
+
+const checkAgentProgram = ({ installed }) => {
+  const program = agentProgramOf({ folder: installed.folder });
+  check({ isTrue: program !== null, problem: 'the program agents call is not installed' });
+  const { files, name, version, help } = program;
+  check({ isTrue: files.length === 1, problem: `beside that program: ${files.join(', ')}` });
+  check({
+    isTrue: name === NAME && version === installed.version,
+    problem: `that program says it is ${name} ${version}`,
+  });
+  check({ isTrue: help.includes('goodboy query linear'), problem: `its help says: ${help}` });
 };
 
 const open = async ({ installed, stage, name }) => {
@@ -165,6 +178,8 @@ const walk = async ({ setup, stage }) => {
   const before = factsOf({ script: WINDOWS });
   const installed = install({ setup });
   say({ done: `installed for one person: ${installed.version}, ${installed.files.join(', ')}` });
+  checkAgentProgram({ installed });
+  say({ done: 'the program agents call has our name and version, and answers' });
   await open({ installed, stage, name: '01-first-start' });
   checkWindows({ app: stage.app, before });
   say({ done: 'the first start draws the setup, in one window' });

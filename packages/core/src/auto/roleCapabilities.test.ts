@@ -86,11 +86,11 @@ describe('the capabilities of a permission set', () => {
 
 describe('the tool flags of a role', () => {
   it('gives the scribe a read-only shell and no write to the host', () => {
-    const flags = roleToolFlagsOf({ role: 'scribe' });
+    const flags = roleToolFlagsOf({ role: 'scribe', isWindows: false });
     expect(flags.isGrantOnly).toBe(true);
     expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
     expect(flags.allowed).toEqual(
-      roleToolFlagsOf({ role: 'reviewer' }).allowed.filter(
+      roleToolFlagsOf({ role: 'reviewer', isWindows: false }).allowed.filter(
         (grant) => !grant.includes('query browser'),
       ),
     );
@@ -106,7 +106,7 @@ describe('the tool flags of a role', () => {
 
   it('grants every read command the matcher classifies as a read, and no mutating verb', () => {
     for (const role of ['reviewer', 'scout', 'investigator'] as const) {
-      const { allowed } = roleToolFlagsOf({ role });
+      const { allowed } = roleToolFlagsOf({ role, isWindows: false });
       for (const grant of [
         'git fetch',
         'git rev-parse',
@@ -130,7 +130,7 @@ describe('the tool flags of a role', () => {
   });
 
   it('gives the reviewer git diff and gh pr view and no write to the host', () => {
-    const flags = roleToolFlagsOf({ role: 'reviewer' });
+    const flags = roleToolFlagsOf({ role: 'reviewer', isWindows: false });
     expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
     expect(flags.allowed).toContain('Bash(git diff:*)');
     expect(flags.allowed).toContain('Bash(gh pr view:*)');
@@ -141,7 +141,7 @@ describe('the tool flags of a role', () => {
   });
 
   it('lets the git agent run history commands and never a raw push, an interactive rebase or the host', () => {
-    const flags = roleToolFlagsOf({ role: 'git' });
+    const flags = roleToolFlagsOf({ role: 'git', isWindows: false });
     expect(flags.isGrantOnly).toBe(true);
     expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
     for (const verb of ['commit', 'rebase', 'reset', 'cherry-pick', 'add']) {
@@ -166,7 +166,7 @@ describe('the tool flags of a role', () => {
 
   it('lets a planner and an investigator read git history and never write it', () => {
     for (const role of ['planner', 'investigator'] as const) {
-      const flags = roleToolFlagsOf({ role });
+      const flags = roleToolFlagsOf({ role, isWindows: false });
       expect(flags.tools).toEqual(['Read', 'Grep', 'Glob', 'Bash']);
       for (const verb of ['diff', 'log', 'show', 'status', 'merge-base']) {
         expect(flags.allowed, `${role} git ${verb}`).toContain(`Bash(git ${verb}:*)`);
@@ -180,7 +180,7 @@ describe('the tool flags of a role', () => {
   });
 
   it('leaves a writer its tools and denies it the merge and the host', () => {
-    const flags = roleToolFlagsOf({ role: 'implementer' });
+    const flags = roleToolFlagsOf({ role: 'implementer', isWindows: false });
     expect(flags.isGrantOnly).toBe(false);
     expect(flags.tools).toEqual([]);
     expect(flags.allowed).toEqual([]);
@@ -192,7 +192,7 @@ describe('the tool flags of a role', () => {
 
   it('never grants a role a merge or a raw push', () => {
     for (const role of AUTO_DELEGATION_ROLES) {
-      const { allowed } = roleToolFlagsOf({ role });
+      const { allowed } = roleToolFlagsOf({ role, isWindows: false });
       expect(allowed.some((grant) => /gh pr merge|git push/.test(grant))).toBe(false);
     }
   });
@@ -214,7 +214,7 @@ type RunParams = {
 };
 
 const verdictOf = ({ role, command }: RunParams): 'deny' | 'allow' | 'ask' => {
-  const flags = roleToolFlagsOf({ role });
+  const flags = roleToolFlagsOf({ role, isWindows: false });
   if (flags.denied.some((pattern) => globOf({ pattern }).test(command))) {
     return 'deny';
   }
@@ -313,7 +313,7 @@ describe("the app's own query tool through the flags", () => {
   });
 
   it.each(READ_ROLES)('lets a %s run every read verb, quoted or not, with no ask', (role) => {
-    const flags = roleToolFlagsOf({ role });
+    const flags = roleToolFlagsOf({ role, isWindows: false });
     for (const { provider, verb } of bridgeVerbs().filter(
       (entry) => entry.isRead && !isBrowserOffFor({ role, provider: entry.provider }),
     )) {
@@ -333,7 +333,7 @@ describe("the app's own query tool through the flags", () => {
   });
 
   it.each(READ_ROLES)('denies a %s every verb that writes or publishes', (role) => {
-    const flags = roleToolFlagsOf({ role });
+    const flags = roleToolFlagsOf({ role, isWindows: false });
     for (const { provider, verb } of bridgeVerbs().filter(
       (entry) =>
         !entry.isRead &&
@@ -355,16 +355,18 @@ describe("the app's own query tool through the flags", () => {
 
   it('leaves a writer without a grant of the query tool', () => {
     for (const role of ['implementer', 'tester'] as const) {
-      expect(roleToolFlagsOf({ role }).allowed.some((grant) => grant.includes('query'))).toBe(
-        false,
-      );
+      expect(
+        roleToolFlagsOf({ role, isWindows: false }).allowed.some((grant) =>
+          grant.includes('query'),
+        ),
+      ).toBe(false);
     }
   });
 });
 
 describe('the lent browser tab through the flags', () => {
   it.each(['scout', 'reviewer'] as const)('lets a %s read a lent tab, quoted or not', (role) => {
-    const flags = roleToolFlagsOf({ role });
+    const flags = roleToolFlagsOf({ role, isWindows: false });
     for (const bin of BINS) {
       for (const verb of BROWSER_VERBS) {
         const command = `${bin} query browser ${verb} --tab t1`;
@@ -384,7 +386,7 @@ describe('the lent browser tab through the flags', () => {
   it.each(['planner', 'investigator', 'scribe', 'git', 'implementer', 'tester', 'docs'] as const)(
     'grants a %s no browser verb and denies it every one',
     (role) => {
-      const flags = roleToolFlagsOf({ role });
+      const flags = roleToolFlagsOf({ role, isWindows: false });
       expect(flags.allowed.some((grant) => grant.includes('query browser'))).toBe(false);
       for (const bin of BINS) {
         for (const verb of [...BROWSER_VERBS, ...BROWSER_ACT_VERBS]) {
@@ -402,7 +404,7 @@ describe('the lent browser tab through the flags', () => {
   );
 
   it('keeps the browser verbs read-only for the reviewer', () => {
-    const { allowed } = roleToolFlagsOf({ role: 'reviewer' });
+    const { allowed } = roleToolFlagsOf({ role: 'reviewer', isWindows: false });
     const granted = allowed.filter((grant) => grant.includes('query browser'));
     expect(granted.length).toBeGreaterThan(0);
     for (const grant of granted) {
@@ -411,7 +413,7 @@ describe('the lent browser tab through the flags', () => {
   });
 
   it('lets only a scout click, type, choose, press Enter, scroll and wait', () => {
-    const scout = roleToolFlagsOf({ role: 'scout' });
+    const scout = roleToolFlagsOf({ role: 'scout', isWindows: false });
     for (const bin of BINS) {
       for (const verb of BROWSER_ACT_VERBS) {
         const command = `${bin} query browser ${verb} --tab t1`;
@@ -428,7 +430,7 @@ describe('the lent browser tab through the flags', () => {
   });
 
   it('denies the reviewer every acting verb and grants it controls', () => {
-    const reviewer = roleToolFlagsOf({ role: 'reviewer' });
+    const reviewer = roleToolFlagsOf({ role: 'reviewer', isWindows: false });
     for (const bin of BINS) {
       for (const verb of BROWSER_ACT_VERBS) {
         const command = `${bin} query browser ${verb} --tab t1`;

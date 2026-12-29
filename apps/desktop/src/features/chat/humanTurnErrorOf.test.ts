@@ -14,6 +14,14 @@ describe('humanTurnErrorOf', () => {
     );
   });
 
+  it('says what to do when Windows takes no text that long', () => {
+    const message =
+      'This is more text than Windows lets this agent take: 42900 characters, and 32766 fit. Make it shorter, or use another provider.';
+    expect(humanTurnErrorOf({ message, agent: { providerSessionProviderId: 'cursor' } })).toBe(
+      message,
+    );
+  });
+
   it('names the provider of the agent', () => {
     expect(
       humanTurnErrorOf({

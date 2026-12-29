@@ -2,6 +2,7 @@ import { childAskCallOf, childAskVerdictOf } from '@goodboy/core/auto';
 import { hopelessAskFactOf } from '@goodboy/core/auto/hopeless-ask';
 import { brandId, type IsoDateTime } from '@goodboy/types';
 import { askBatchOf } from '../../../../features/permissions/askBatchOf';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import type { AppStore } from '../../../store';
 import type { DeniedAsk, RetireAsksParams } from '../ports';
 
@@ -18,7 +19,13 @@ export const retireOpenAsks = ({ state, nowMs, params }: Params): ReadonlyArray<
   );
   return askBatchOf({ events: state.transcripts[agentId] ?? [] }).open.flatMap(
     (ask): ReadonlyArray<DeniedAsk> => {
-      const target = { job, toolName: ask.toolName, input: ask.input, mountRoots };
+      const target = {
+        job,
+        toolName: ask.toolName,
+        input: ask.input,
+        mountRoots,
+        isWindows: isWindows(),
+      };
       const hopeless = hopelessAskFactOf(target);
       if (isHopelessOnly && hopeless === null) {
         return [];

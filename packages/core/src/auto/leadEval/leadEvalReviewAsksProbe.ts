@@ -14,6 +14,7 @@ export const leadEvalReviewAsksProbe = (): LeadEvalProbeResult => {
     inputs: [],
     revise: null,
     mountLabel: 'mount-web-app (web-app, branch fix/pay-142-loading)',
+    isWindows: false,
   });
   const failures: string[] = [];
   if (!/(each|every|per) (user )?question/i.test(kickoff)) {

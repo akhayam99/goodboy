@@ -159,7 +159,6 @@ mod tests {
         assert_eq!(HOST_HELPERS[0].key, "credential.https://github.com.helper");
     }
 
-    #[cfg(unix)]
     fn scratch(name: &str) -> std::path::PathBuf {
         let root =
             std::env::temp_dir().join(format!("goodboy-remote-auth-{name}-{}", std::process::id()));
@@ -167,11 +166,31 @@ mod tests {
         root
     }
 
-    #[cfg(unix)]
     fn executable(path: &std::path::Path, body: &str) {
-        use std::os::unix::fs::PermissionsExt;
         std::fs::write(path, body).unwrap();
-        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+    }
+
+    #[cfg(unix)]
+    fn is_shut(address: &str) -> bool {
+        !std::path::Path::new(address).parent().unwrap().exists()
+    }
+
+    #[cfg(windows)]
+    fn is_shut(address: &str) -> bool {
+        let last = std::time::Instant::now() + Duration::from_secs(5);
+        while std::time::Instant::now() < last {
+            let reader = std::fs::File::open(address);
+            if reader.is_err_and(|error| error.kind() == std::io::ErrorKind::NotFound) {
+                return true;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        false
     }
 
     #[cfg(unix)]
@@ -206,7 +225,6 @@ mod tests {
         std::fs::remove_dir_all(root).unwrap();
     }
 
-    #[cfg(unix)]
     #[test]
     fn the_credential_helper_gets_the_token_every_time_git_asks() {
         let root = scratch("it's a helper");
@@ -214,9 +232,13 @@ mod tests {
             &root.join("gh"),
             "#!/bin/sh\ncat >/dev/null\necho \"username=$1-$2-$3\"\necho \"password=$GH_TOKEN\"\n",
         );
-        let path = format!("{}:/usr/bin:/bin", root.display());
+        let usual = std::env::var_os("PATH").unwrap_or_default();
+        let path = std::env::join_paths(
+            std::iter::once(root.clone()).chain(std::env::split_paths(&usual)),
+        )
+        .unwrap();
         let door = TokenDoor::open("harborline-token").unwrap();
-        let folder = door.folder().to_path_buf();
+        let address = door.address();
         for _ in 0..3 {
             let filled = Git::new()
                 .args(helper_args(Some(&door)))
@@ -229,10 +251,15 @@ mod tests {
             assert!(filled.contains("username=auth-git-credential-get"));
             assert!(filled.contains("password=harborline-token\n"));
         }
-        let kept = std::fs::metadata(folder.join("token")).unwrap();
-        assert!(!kept.is_file(), "the token never sits in a file");
+        #[cfg(unix)]
+        assert!(
+            !std::fs::metadata(&address).unwrap().is_file(),
+            "the token never sits in a file"
+        );
+        #[cfg(windows)]
+        assert!(address.starts_with(r"\\.\pipe\"), "{address}");
         drop(door);
-        assert!(!folder.exists());
+        assert!(is_shut(&address), "{address} still answers");
         std::fs::remove_dir_all(root).unwrap();
     }
 }

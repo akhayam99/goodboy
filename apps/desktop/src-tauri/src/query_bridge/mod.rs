@@ -7,11 +7,12 @@ mod browser_act;
 mod cli;
 mod dispatch;
 mod github;
-mod invocation;
 mod limits;
+mod long_text;
 pub mod mount;
 #[cfg(windows)]
 mod pipe;
+mod program;
 pub mod project;
 pub mod protocol;
 mod series;
@@ -23,7 +24,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
 use protocol::{
-    QueryRequest, QueryResponse, BIN_ENV, MOUNT_ENV, RUN_ENV, SESSION_ENV, SHELL_ENV, SOCKET_ENV,
+    QueryRequest, QueryResponse, BIN_ENV, MOUNT_ENV, RUN_ENV, SESSION_ENV, SOCKET_ENV,
     SOCKET_PREFIX, SOCKET_SUFFIX, WORKSPACE_ENV,
 };
 
@@ -31,9 +32,17 @@ pub(crate) use auto_child::{
     spawn_turn, SpawnTurnParams, TurnId, TurnKind, TurnProcess, TurnScope,
 };
 pub(crate) use cli::dispatch as run_cli;
+#[cfg(feature = "query-program")]
+pub(crate) use cli::explain;
+pub(crate) use program::{exe_path, lead_path_with_program, path_with_program};
 
 #[cfg(all(test, unix))]
 pub(crate) use auto_child::{caller_of, kind_of_pid, Caller};
+#[cfg(all(test, windows))]
+pub(crate) use cli::said_to;
+
+#[cfg(all(test, windows))]
+mod windows_tests;
 
 #[cfg(all(test, not(windows)))]
 use crate::app_paths::APP_DIR;
@@ -41,7 +50,6 @@ const SOCKET_DIR: &str = "query";
 const SWEEP_SUFFIX: &str = ".sweep-";
 
 static SOCKET_PATH: OnceLock<Option<PathBuf>> = OnceLock::new();
-static EXE_PATH: OnceLock<Option<PathBuf>> = OnceLock::new();
 static LISTENING: AtomicBool = AtomicBool::new(false);
 
 fn socket_file_name(pid: u32) -> String {
@@ -70,7 +78,7 @@ fn bridge_address() -> Option<PathBuf> {
 
 #[cfg(windows)]
 fn bridge_address() -> Option<PathBuf> {
-    pipe::pipe_name(std::process::id()).map(PathBuf::from)
+    Some(crate::proc::windows_pipe::fresh_name("query").into())
 }
 
 #[cfg(not(windows))]
@@ -107,12 +115,6 @@ fn abandoned_staged_files<'a>(
         .collect()
 }
 
-pub(crate) fn exe_path() -> Option<&'static Path> {
-    EXE_PATH
-        .get_or_init(|| std::env::current_exe().ok())
-        .as_deref()
-}
-
 #[cfg(not(windows))]
 fn serving(is_listening: bool, socket: Option<&Path>) -> bool {
     is_listening && socket.map(Path::exists).unwrap_or(false)
@@ -120,7 +122,7 @@ fn serving(is_listening: bool, socket: Option<&Path>) -> bool {
 
 #[cfg(windows)]
 fn serving(is_listening: bool, socket: Option<&Path>) -> bool {
-    is_listening && socket.is_some()
+    is_listening && socket.is_some() && exe_path().is_some()
 }
 
 pub(crate) fn is_serving() -> bool {
@@ -132,17 +134,11 @@ pub fn query_bridge_serving() -> bool {
     is_serving()
 }
 
-#[tauri::command]
-pub async fn query_bridge_invocation(provider: String) -> String {
-    invocation::invocation_for_provider(&provider).to_string()
-}
-
 pub(crate) struct TurnBinding<'a> {
     pub(crate) workspace_id: Option<&'a str>,
     pub(crate) session_id: Option<&'a str>,
     pub(crate) mount_id: Option<&'a str>,
     pub(crate) run_id: Option<&'a str>,
-    pub(crate) cli: Option<crate::providers::cli_args::Cli>,
 }
 
 pub(crate) fn apply_turn_env(command: &mut Command, binding: TurnBinding<'_>) {
@@ -168,10 +164,7 @@ pub(crate) fn apply_turn_env(command: &mut Command, binding: TurnBinding<'_>) {
     if let Some(exe) = exe_path() {
         command.env(BIN_ENV, exe);
     }
-    let shell = invocation::tool_shell_of(binding.cli);
-    if let Some(name) = invocation::shell_name_of(shell) {
-        command.env(SHELL_ENV, name);
-    }
+    lead_path_with_program(command);
 }
 
 #[cfg(unix)]
@@ -368,29 +361,47 @@ pub(crate) fn start(app: tauri::AppHandle) {
         return;
     };
     tauri::async_runtime::spawn(async move {
-        let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limits::MAX_CONNECTIONS));
-        let outcome = pipe::serve(pipe::ServeParams {
-            name,
-            on_ready: || LISTENING.store(true, Ordering::SeqCst),
-            handle: |stream, pid| {
-                let Some(slot) = limits::acquire_slot(&slots) else {
-                    log::warn!("query bridge: refused a connection over the limit");
-                    return;
-                };
-                let app = app.clone();
-                tauri::async_runtime::spawn(async move {
-                    let peer = auto_child::peer_of(Some(pid));
-                    serve_lines(stream, |line| answer_line(app.clone(), peer.clone(), line)).await;
-                    drop(slot);
-                });
-            },
-        })
-        .await;
-        if let Err(error) = outcome {
-            log::warn!("query bridge: pipe unavailable: {error}");
+        let listener = match crate::proc::windows_pipe::Listener::open(name) {
+            Ok(listener) => listener,
+            Err(error) => {
+                log::warn!("query bridge: pipe unavailable: {error}");
+                return;
+            }
+        };
+        LISTENING.store(true, Ordering::SeqCst);
+        let answer = move |peer, line| answer_line(app.clone(), peer, line);
+        if let Err(error) = serve_callers(listener, answer).await {
+            log::warn!("query bridge: pipe lost: {error}");
         }
         LISTENING.store(false, Ordering::SeqCst);
     });
+}
+
+#[cfg(windows)]
+async fn serve_callers<A, F>(
+    mut listener: crate::proc::windows_pipe::Listener,
+    answer: A,
+) -> std::io::Result<()>
+where
+    A: Fn(auto_child::Peer, String) -> F + Clone + Send + Sync + 'static,
+    F: std::future::Future<Output = QueryResponse> + Send + 'static,
+{
+    let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limits::MAX_CONNECTIONS));
+    loop {
+        let Some(caller) = listener.next().await? else {
+            continue;
+        };
+        let Some(slot) = limits::acquire_slot(&slots) else {
+            log::warn!("query bridge: refused a connection over the limit");
+            continue;
+        };
+        let answer = answer.clone();
+        tokio::spawn(async move {
+            let peer = auto_child::peer_of(Some(caller.pid));
+            serve_lines(caller.stream, |line| answer(peer.clone(), line)).await;
+            drop(slot);
+        });
+    }
 }
 
 #[cfg(not(any(unix, windows)))]
@@ -573,10 +584,9 @@ mod tests {
     fn on_windows_the_bridge_is_a_pipe_with_no_folder_to_hand_a_turn() {
         let path = socket_path().expect("a pipe name");
 
-        assert_eq!(
-            path.to_str(),
-            pipe::pipe_name(std::process::id()).as_deref()
-        );
+        assert!(path
+            .to_string_lossy()
+            .starts_with(r"\\.\pipe\goodboy-query-"));
         assert_eq!(socket_directory(), None);
     }
 
@@ -858,7 +868,6 @@ mod tests {
                 session_id,
                 mount_id: None,
                 run_id: None,
-                cli: None,
             },
         );
     }
@@ -931,6 +940,7 @@ mod tests {
         let _ = std::fs::remove_file(&file);
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn the_advertised_binary_is_the_running_executable_by_absolute_path() {
         let exe = exe_path().expect("a current executable");

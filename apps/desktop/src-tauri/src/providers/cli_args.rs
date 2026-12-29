@@ -1711,6 +1711,7 @@ mod tests {
         }
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn a_reading_role_may_run_the_query_tool_by_its_path_and_is_told_the_path() {
         let exe = query_bin().expect("test binary path").to_string();

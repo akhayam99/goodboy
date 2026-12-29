@@ -151,7 +151,6 @@ const storyInvokeHandlers = {
   ...storyWarmHandlers,
   gh_status: GH_STATUS_ABSENT,
   query_bridge_serving: false,
-  query_bridge_invocation: '"$GOODBOY_BIN" query',
   folder_git_author_name: null,
   browser_tab_lends: [],
   bridge_phones: [],

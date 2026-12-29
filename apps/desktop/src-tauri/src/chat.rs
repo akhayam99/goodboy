@@ -15,7 +15,9 @@ use crate::live_child::{
     drain_tail_lossy, register, run_to_exit, spawn_tagged, LiveChildRegistry, SpawnTaggedParams,
     Spawned, MAX_STDERR_BYTES,
 };
+use crate::path_env::TooLong;
 use crate::providers::cli_args::{read_only_violations, turn_args_with_prompt, Cli, Job};
+use crate::providers::handover::{hand_over, HandOverParams, Handover};
 use crate::turn::{forward_lines, EventSink, SpawnOneArgs, TurnEventPayload};
 use crate::util::native_path::{
     below_text, is_folder_here, is_same_text, is_whole_text, is_windows_text, join_text,
@@ -116,7 +118,7 @@ const WRITE_FLAGS: [&str; 17] = [
 #[derive(Debug, Error)]
 pub enum ChatError {
     #[error("io error: {0}")]
-    Io(#[from] std::io::Error),
+    Io(#[source] std::io::Error),
     #[error("database error: {0}")]
     Database(#[from] rusqlite::Error),
     #[error("chat registry mutex poisoned")]
@@ -141,6 +143,17 @@ pub enum ChatError {
     InvalidDossier(String),
     #[error("{}", .0.code())]
     CursorConfig(CursorBlock),
+    #[error("This is more text than Windows lets this agent take: {} characters, and {} fit. Make it shorter, or use another provider.", .0.length, .0.longest)]
+    TextTooLong(TooLong),
+}
+
+impl From<std::io::Error> for ChatError {
+    fn from(error: std::io::Error) -> Self {
+        match TooLong::behind(&error) {
+            Some(found) => ChatError::TextTooLong(found),
+            None => ChatError::Io(error),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -180,6 +193,7 @@ impl ChatError {
             ChatError::Images(_) => "images",
             ChatError::InvalidDossier(_) => "invalid_dossier",
             ChatError::CursorConfig(block) => block.code(),
+            ChatError::TextTooLong(_) => "text_too_long",
         }
     }
 }
@@ -250,9 +264,9 @@ fn parse_cli_version(raw: &str) -> Option<(u64, u64, u64)> {
     })
 }
 
-fn codex_sandbox_for(version: Option<&str>) -> CodexSandbox {
+fn codex_sandbox_for(version: Option<&str>, is_windows: bool) -> CodexSandbox {
     match version.and_then(parse_cli_version) {
-        Some(found) if found >= CODEX_PROFILE_SINCE => CodexSandbox::Profile,
+        Some(found) if found >= CODEX_PROFILE_SINCE && !is_windows => CodexSandbox::Profile,
         _ => CodexSandbox::ReadOnly,
     }
 }
@@ -261,7 +275,10 @@ fn detect_codex_sandbox(provider: &str) -> CodexSandbox {
     if provider != "codex" {
         return CodexSandbox::ReadOnly;
     }
-    codex_sandbox_for(crate::providers::cli_probe::version_cached("codex").as_deref())
+    codex_sandbox_for(
+        crate::providers::cli_probe::version_cached("codex").as_deref(),
+        cfg!(windows),
+    )
 }
 
 fn toml_string(value: &str) -> String {
@@ -968,6 +985,7 @@ fn spawn_chat_turn(
     ));
     let cli = with_partial_output(prepared.cli, &partial);
     let mut command = crate::path_env::command(prepared.binary);
+    crate::query_bridge::lead_path_with_program(&mut command);
     if prepared.binary == CURSOR_BINARY {
         let config_dir = cursor_chat_config(&prepared.project_roots, prepared.is_cursor_max_mode)?;
         assert_cursor_flags(&cli[..cli.len().saturating_sub(2)])?;
@@ -983,6 +1001,15 @@ fn spawn_chat_turn(
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Chat);
     crate::process_group::isolate(&mut command);
     crate::turn::apply_push_block(&mut command);
+    let Handover {
+        args: cli,
+        prompt,
+        text_file,
+    } = hand_over(HandOverParams {
+        binary: prepared.binary,
+        args: cli,
+        prompt: None,
+    })?;
     command.args(&cli);
     let Spawned {
         live,
@@ -992,7 +1019,7 @@ fn spawn_chat_turn(
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
-        prompt: None,
+        prompt,
         is_stdin_kept: false,
         session_id: None,
         mount_path: None,
@@ -1016,6 +1043,7 @@ fn spawn_chat_turn(
         if let Some(root) = cleanup_root.as_deref() {
             remove_staged_root(root);
         }
+        drop(text_file);
         sink.send(TurnEventPayload::End {
             exit_code: exited.code,
             stderr: stderr_buf,
@@ -2289,20 +2317,28 @@ mod tests {
             "v0.172",
         ] {
             assert_eq!(
-                codex_sandbox_for(Some(version)),
+                codex_sandbox_for(Some(version), false),
                 CodexSandbox::Profile,
                 "{version}"
             );
         }
         for version in ["codex-cli 0.159.9", "codex-cli 0.98.0", "codex-cli", ""] {
             assert_eq!(
-                codex_sandbox_for(Some(version)),
+                codex_sandbox_for(Some(version), false),
                 CodexSandbox::ReadOnly,
                 "{version}"
             );
         }
-        assert_eq!(codex_sandbox_for(None), CodexSandbox::ReadOnly);
+        assert_eq!(codex_sandbox_for(None, false), CodexSandbox::ReadOnly);
         assert_eq!(detect_codex_sandbox("anthropic"), CodexSandbox::ReadOnly);
+    }
+
+    #[test]
+    fn on_windows_codex_asks_under_its_plain_read_only_sandbox() {
+        assert_eq!(
+            codex_sandbox_for(Some("codex-cli 0.172.0"), true),
+            CodexSandbox::ReadOnly
+        );
     }
 
     #[test]

@@ -146,6 +146,14 @@ codex exec --json --skip-git-repo-check --model <ID> --cd <DIR> -s <SANDBOX> -
   except for an Auto child whose launch guard asks before dependencies
   (`launchGuard.isNetworkOff`, [the launch guard](../auto.md#launch-guard))
 - `--skip-git-repo-check` is required, or codex refuses folders it does not trust
+- On Windows every run gets `-c windows.sandbox=unelevated`: a restricted token
+  of the same person. The elevated sandbox runs commands as another user, who
+  may not reach our pipe or stay in our job, so no run uses it. The plain one
+  can't open the pipe either ([query bridge](../query-bridge.md)). Codex's
+  [Windows sandbox page](https://learn.chatgpt.com/docs/windows/windows-sandbox.md)
+  says what the plain one gives up: it holds the network less tightly and can't
+  forbid a read. So an Ask chat there runs `-s read-only` and not the read
+  profile, and a company that allows only the elevated sandbox makes Codex refuse
 - codex v0.130 writes `codex login status` to stderr without a TTY, and Tauri
   processes never have one. The check reads both streams through
   `ProbeOutput::primary_text()` in `apps/desktop/src-tauri/src/proc/probe.rs`
@@ -186,7 +194,8 @@ copilot -p <PROMPT> --model <MODEL> -C <DIR> --output-format=json --disable-clie
   forbidden, and a turn must not replace the CLI under a run
 - `--disable-builtin-mcps` turns off the default GitHub MCP server; user MCP
   servers stay on
-- The prompt travels in argv: no run has confirmed `-p` reads stdin
+- The prompt travels in argv on macOS and Linux. On Windows it goes on stdin with no
+  `-p`: GitHub documents a piped prompt, and says one is ignored beside `-p`
 - A side job runs the read-only flags. One without tools adds
   `--deny-tool=read`, `--deny-tool=url` and an empty `--available-tools=`, which
   leaves the model no tool to call. A name the CLI does not know there works
@@ -275,26 +284,33 @@ A provider id that is not built in reads as a generic agent (`acp`, `providerIdO
 
 ## Prompt on stdin
 
-## Prompt on stdin
-
 Any local user can read a command line with `ps`, so a prompt that holds a pasted
 key must not travel in argv. `prompt_on_stdin` in `providers/cli_args.rs` names
 the CLIs that read stdin, and `turn_stdin`, `side_job_stdin` and `feed_stdin` hand
 it over for turns, the planner and the summarizer.
 
-| CLI             | Prompt                              | Status                    |
+| CLI             | macOS and Linux                     | Windows                   |
 | --------------- | ----------------------------------- | ------------------------- |
-| Claude          | `-p` with no value, prompt on stdin | on stdin                  |
-| Codex           | trailing `-`, prompt on stdin       | on stdin                  |
+| Claude          | `-p` with no value, prompt on stdin | the same                  |
+| Codex           | trailing `-`, prompt on stdin       | the same                  |
+| Copilot         | `-p <prompt>`                       | on stdin, without `-p`    |
+| opencode family | `-- <prompt>`                       | on stdin, without `--`    |
 | Cursor          | `-p <prompt>`                       | argv, stdin not confirmed |
-| Copilot         | `-p <prompt>`                       | argv, stdin not confirmed |
 | Antigravity     | `-p <prompt>`                       | argv, stdin not confirmed |
-| opencode family | `-- <prompt>`                       | argv, stdin not confirmed |
 
-- A CLI moves to stdin only after its help or a real run confirms it
+- A CLI moves to stdin only after its own pages, its source or a real run confirm it
 - Chat and ask turns in `chat.rs` keep the prompt in argv (`turn_args_with_prompt`),
   because their hardening reads it at the end of the list. A `--system-prompt` or
   `--append-system-prompt` stays in argv too
+- Windows ends a command line at 32,767 characters, so `providers/handover.rs`
+  changes the line there, last of all, for turns, chats and side jobs. It moves
+  the prompt to stdin, chats included, and writes Claude's `--append-system-prompt`
+  to a file for `--append-system-prompt-file`; the file goes when the run ends.
+  On macOS and Linux it returns the line it got. Antigravity reads stdin only as
+  a stream of JSON events, which changes its output too, so it stays in argv
+- A line that is still too long never starts a program: `path_env/line_length.rs`
+  measures it as Windows will (8,191 characters for a batch file) and the turn
+  says how much text fits
 - `monitor/mask.rs` masks what stays in argv: the text after `-p`, `--prompt`, the
   system prompt flags and a bare `--`, plus `--token`, `--password`, `--secret`,
   `--api-key`, bearer values and web address credentials (`util/redact.rs`)

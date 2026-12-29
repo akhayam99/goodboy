@@ -1,3 +1,4 @@
+import { queryCallOf } from '../query-call/queryCallOf';
 import {
   AUTO_JOBS,
   AUTO_MARKER_LINES,
@@ -7,6 +8,7 @@ import {
   type AutoPermissionSet,
 } from './jobs';
 import { autoJobOf, type AutoDelegationRole } from './roles';
+import { threadsNoteOf } from './threadsNoteOf';
 
 export const AUTO_DEPENDENCIES_RULE =
   "The app installs this mount from its lockfile before you start, unless a fact line says that failed. If a check still reports missing dependencies, install them from the lockfile with the project's package manager in this mount, even if the task or the guidance says not to install: this line wins, and you write one note line saying so. Never link or copy node_modules or other files from another checkout, and never copy a .env. Commit with the repo's git hooks active: never pass --no-verify.";
@@ -35,15 +37,19 @@ const SET_NEVER_LINES = {
     " Never run git push, gh pr edit or gh api to write: the app pushes your commits when the Lead asked for it, with a backup and the user's confirmation for a force push.",
 } as const satisfies Readonly<Record<AutoPermissionSet, string>>;
 
-const READ_RUNS =
-  'git reads (log, diff, show, status, blame, grep, ls-files, rev-parse, fetch), gh reads (pr, issue, run, repo), the project checks (test, lint, typecheck, build) and `"$GOODBOY_BIN" query` reads. Read a pull request, its checks and its review threads with `query github pr`, `pr-checks` and `pr-comments`, never with `gh api graphql`';
+type SystemParams = {
+  readonly isWindows: boolean;
+};
 
-const SET_RUNS = {
-  read: `You can run: ${READ_RUNS}.`,
-  text: `You can run: ${READ_RUNS}.`,
-  write: `You can run: ${READ_RUNS}, plus \`git add\` and \`git commit\`. You never run \`git push\`: to hand a push over, commit, then say in your report which branch should be pushed and the app pushes it after its checks.`,
-  history: `You can run: ${READ_RUNS}, plus every history and branch command. You never run \`git push\`: to hand a push over, finish the history, then say in your report which branch should be pushed, or write the marked action.`,
-} as const satisfies Readonly<Record<AutoPermissionSet, string>>;
+const readRunsOf = ({ isWindows }: SystemParams): string =>
+  `git reads (log, diff, show, status, blame, grep, ls-files, rev-parse, fetch), gh reads (pr, issue, run, repo), the project checks (test, lint, typecheck, build) and \`${queryCallOf({ isWindows })}\` reads. Read a pull request, its checks and its review threads with \`query github pr\`, \`pr-checks\` and \`pr-comments\`, never with \`gh api graphql\``;
+
+const setRunsOf = ({ isWindows }: SystemParams): Readonly<Record<AutoPermissionSet, string>> => ({
+  read: `You can run: ${readRunsOf({ isWindows })}.`,
+  text: `You can run: ${readRunsOf({ isWindows })}.`,
+  write: `You can run: ${readRunsOf({ isWindows })}, plus \`git add\` and \`git commit\`. You never run \`git push\`: to hand a push over, commit, then say in your report which branch should be pushed and the app pushes it after its checks.`,
+  history: `You can run: ${readRunsOf({ isWindows })}, plus every history and branch command. You never run \`git push\`: to hand a push over, finish the history, then say in your report which branch should be pushed, or write the marked action.`,
+});
 
 const NO_SHELL_NEED_LINE =
   'Never close with `needs="shell"` for a command listed in "You can run". If a command outside it is needed, name that command in the line after the close.';
@@ -67,15 +73,16 @@ const NO_DESKTOP_APP_LINE =
 type BriefParams = {
   readonly job: AutoJobName;
   readonly area: string | null;
+  readonly isWindows: boolean;
 };
 
-export const jobBriefOf = ({ job, area }: BriefParams): string => {
+export const jobBriefOf = ({ job, area, isWindows }: BriefParams): string => {
   const record = JOBS[job];
   return [
     `Job: ${job}${area === null ? '' : ` in ${area}`}. Yours: ${record.yours}.`,
     `Not yours: ${record.notYours}.`,
     SET_LINES[record.set],
-    SET_RUNS[record.set],
+    setRunsOf({ isWindows })[record.set],
     NO_SHELL_NEED_LINE,
     NO_DESKTOP_APP_LINE,
     crossingLineOf({ job }),
@@ -84,7 +91,9 @@ export const jobBriefOf = ({ job, area }: BriefParams): string => {
 
 export const jobDoneWhenOf = ({ role }: RoleParams): string => JOBS[autoJobOf({ role })].doneWhen;
 
-export const jobExpectedOf = ({ role }: RoleParams): string => {
+type ExpectedParams = RoleParams & SystemParams;
+
+export const jobExpectedOf = ({ role, isWindows }: ExpectedParams): string => {
   const job = autoJobOf({ role });
   const record = JOBS[job];
   const markers = markersOfJob({ job });
@@ -92,7 +101,8 @@ export const jobExpectedOf = ({ role }: RoleParams): string => {
     markers.length === 0
       ? ''
       : ` To act, write a marked action and the app performs it: ${markers.map((kind) => AUTO_MARKER_LINES[kind]).join('; ')}.`;
-  return `${record.expected}${actions}${SET_NEVER_LINES[record.set]}`;
+  const threads = job === 'scribe' ? ` ${threadsNoteOf({ isWindows })}` : '';
+  return `${record.expected}${threads}${actions}${SET_NEVER_LINES[record.set]}`;
 };
 
 export const jobsMenuOf = (): string =>

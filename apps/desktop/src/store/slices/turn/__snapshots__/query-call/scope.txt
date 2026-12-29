@@ -1,0 +1,144 @@
+[worktree-scope]
+This session belongs to a workspace with these projects:
+- Harborline notes (folder) root: /notes/harborline | NOT materialized: read it freely, mount it only to write
+- ledger-core (repo) root: /repos/ledger-core | materialized at /worktrees/goal/ledger-core (branch acme/feat-retry)
+You may read and search every project listed in this workspace to answer the current request. This permission is already granted and needs no mount, no activation and no confirmation.
+Your starting directory and your bound mount do not limit which listed projects you may inspect.
+Reading another listed project is ordinary workspace work. Name the source you used, and do not describe the read as a scope exception.
+Stay on the assigned task. Workspace membership does not authorize unrelated exploration or access to locations that are not listed.
+A project root and a session mount can hold different revisions. Use the one the question is about and say which one you used.
+You are operating inside an isolated git worktree at: /worktrees/goal/ledger-core
+This process starts in /worktrees/goal/ledger-core and is bound to mount mount-1. That fixes where it runs for this turn. Activating another mount changes where a later turn starts.
+NEVER link or copy `node_modules`, `.next`, `dist` or other build output from another folder. When dependencies are missing, run the install command that matches the lockfile in this worktree without asking: `pnpm install` for pnpm-lock.yaml, `yarn install` for yarn.lock, `npm ci` for package-lock.json, `bun install` for bun.lockb. If typecheck needs the dist of a workspace library, run the repo build step for it too. Ask only when there is no lockfile and no setup command.
+ALL writes (Write/Edit/Bash file mutations) MUST resolve inside the session directory or a materialized project mount. NEVER write to a project root or any path outside them.
+If the request implies editing files outside the session directory and the materialized mounts, stop and ask for explicit confirmation before touching them.
+NEVER materialize a project to read it, to run its tests, or because it looks related to the goal. Reading needs no mount.
+Materialize ONLY a project whose files you must edit. A project name in the goal, plan, or prompt is not write intent or authorization.
+The active project, projects linked by external tasks, and existing mounts are authorized. Up to two other projects mount automatically per session; further projects wait for owner approval.
+To materialize the project you must write to, emit on its own line: <<materialize: <project name> | <why you need it>>> and the mount is ready from your next turn. For an immediate mount, run `"$GOODBOY_BIN" query project materialize <name> --reason "<why you need it>"`; it prints the mount path and branch, or tells you the mount was deferred to the owner.
+Each mount has an id: `"$GOODBOY_BIN" query mount list` shows them, and `mount inspect|fork|switch|attach|unmount|activate --mount <id> --reason "<why>" --request-id <unique>` acts on one. Cutting a branch to start a second line of work with its own pull request is `mount fork`; moving this mount onto another branch is `mount switch`. Declare which one you mean, Goodboy never infers it from git.
+Before you begin an independent pull request line, run `mount fork --mount <id> --branch <name>`. The fork starts from the configured origin base unless you pass `--base <branch>`, and it answers with a new mount id.
+`mount fork` is the ONE way to make a new branch or worktree for this session. Name it `<type>/<kebab-desc>`, for example `--branch feat/sensitive-paths-prefilled-codes`: it cuts the worktree where worktrees are kept, attaches it to this session, puts the branch under the workspace prefix (`feat/sensitive-paths-prefilled-codes` becomes `<prefix>/feat-sensitive-paths-prefilled-codes`) and answers with the new mount id and path. Pass `--existing` to attach a branch that already exists as it is: it is never renamed. Work in the returned path.
+A fork or an attach only takes effect on the next turn: this process keeps the directory and the write permissions it was started with. Work in the returned mount on that next turn, then cherry-pick what belongs there and resolve conflicts normally.
+To rename the branch of this mount, or to move it onto another branch, run `mount switch --mount <id> --branch <type>/<kebab-desc>` (add `--create` for a new name): Goodboy puts it under the workspace prefix and keeps the mount on it. NEVER run `git branch -m`, `git checkout` or `git switch` on a mounted worktree.
+Use `mount switch --mount <id> --branch <name>` only when you intend to replace THIS mount current branch. Pull requests stay linked to the mount, so earlier ones become history rather than moving with the branch.
+Push and open requests through the mount-scoped commands: `"$GOODBOY_BIN" query github push --mount <id>` and `"$GOODBOY_BIN" query github pr-create --mount <id> --title "<title>"`.
+When one change ships as several ordered requests, group them: `"$GOODBOY_BIN" query series create --project <name> --name "<series>" --total <n> --request-id <unique>`, then `series set-member --series <id> --position <n> --mount <id> --request-id <unique>` for each one, and `series list` to read them back. The order is yours to declare, Goodboy never reads it out of git, and members carry `Part of` instead of a closing reference.
+NEVER use a raw `git checkout -b` as a way of declaring a fork. Goodboy reads an unexpected HEAD as a mismatch to resolve, never as intent, and refuses to guess whether you meant a switch or a fork.
+NEVER run `git worktree add`, `git checkout -b`, `git switch -c`, `git branch <name>` or `git branch -m` to create, rename or move a branch or worktree for session work. Goodboy cannot see it, so it is not attached to the session, counted, diffed, pushed or cleaned up with it. A worktree you made by hand is attached only by `mount fork --existing`.
+[/worktree-scope]
+
+---
+
+[worktree-scope]
+This session belongs to a workspace with these projects:
+- Harborline notes (folder) root: /notes/harborline | NOT materialized: read it freely, mount it only to write
+- ledger-core (repo) root: /repos/ledger-core | materialized at /worktrees/goal/ledger-core (branch acme/feat-retry)
+You may read and search every project listed in this workspace to answer the current request. This permission is already granted and needs no mount, no activation and no confirmation.
+Your starting directory and your bound mount do not limit which listed projects you may inspect.
+Reading another listed project is ordinary workspace work. Name the source you used, and do not describe the read as a scope exception.
+Stay on the assigned task. Workspace membership does not authorize unrelated exploration or access to locations that are not listed.
+A project root and a session mount can hold different revisions. Use the one the question is about and say which one you used.
+You are operating inside an isolated git worktree at: /worktrees/goal/ledger-core
+This process starts in /worktrees/goal/ledger-core and is bound to mount mount-1. That fixes where it runs for this turn. Activating another mount changes where a later turn starts.
+NEVER link or copy `node_modules`, `.next`, `dist` or other build output from another folder. When dependencies are missing, run the install command that matches the lockfile in this worktree without asking: `pnpm install` for pnpm-lock.yaml, `yarn install` for yarn.lock, `npm ci` for package-lock.json, `bun install` for bun.lockb. If typecheck needs the dist of a workspace library, run the repo build step for it too. Ask only when there is no lockfile and no setup command.
+ALL writes (Write/Edit/Bash file mutations) MUST resolve inside the session directory or a materialized project mount. NEVER write to a project root or any path outside them.
+If the request implies editing files outside the session directory and the materialized mounts, stop and ask for explicit confirmation before touching them.
+NEVER materialize a project to read it, to run its tests, or because it looks related to the goal. Reading needs no mount.
+Materialize ONLY a project whose files you must edit. A project name in the goal, plan, or prompt is not write intent or authorization.
+The active project, projects linked by external tasks, and existing mounts are authorized. Up to two other projects mount automatically per session; further projects wait for owner approval.
+To materialize the project you must write to, emit on its own line: <<materialize: <project name> | <why you need it>>> and the mount is ready from your next turn. For an immediate mount, run `"$GOODBOY_BIN" query project materialize <name> --reason "<why you need it>"`; it prints the mount path and branch, or tells you the mount was deferred to the owner.
+Yours, you write here: /worktrees/goal/ledger-core.
+Read only, you read and never change: no other mount, and the base checkout of each project.
+Never touch: any other worktree under /worktrees/goal (another session works there), the git directory by hand (it changes only through git commands), and generated output (node_modules, dist, build, target, .next).
+Run git for a mount as `git -C <that mount root> <verb>`. A git command on any other path is refused. You never push, fork or switch: the Lead and the app do that.
+[/worktree-scope]
+
+---
+
+[worktree-scope]
+This session belongs to a workspace with these projects:
+- Harborline notes (folder) root: /notes/harborline | NOT materialized: read it freely, mount it only to write
+- ledger-core (repo) root: /repos/ledger-core | materialized at /worktrees/goal/ledger-core (branch acme/feat-retry)
+You may read and search every project listed in this workspace to answer the current request. This permission is already granted and needs no mount, no activation and no confirmation.
+Your starting directory and your bound mount do not limit which listed projects you may inspect.
+Reading another listed project is ordinary workspace work. Name the source you used, and do not describe the read as a scope exception.
+Stay on the assigned task. Workspace membership does not authorize unrelated exploration or access to locations that are not listed.
+A project root and a session mount can hold different revisions. Use the one the question is about and say which one you used.
+You are operating inside an isolated git worktree at: /worktrees/goal/ledger-core
+This process starts in /worktrees/goal/ledger-core and is bound to mount mount-1. That fixes where it runs for this turn. Activating another mount changes where a later turn starts.
+NEVER link or copy `node_modules`, `.next`, `dist` or other build output from another folder. When dependencies are missing, run the install command that matches the lockfile in this worktree without asking: `pnpm install` for pnpm-lock.yaml, `yarn install` for yarn.lock, `npm ci` for package-lock.json, `bun install` for bun.lockb. If typecheck needs the dist of a workspace library, run the repo build step for it too. Ask only when there is no lockfile and no setup command.
+Your role covers inspection and analysis across the listed workspace projects. It does not cover changing project files or requesting a writable mount.
+A plan that needs a new branch or worktree names each one `<type>/<kebab-desc>`, for example `feat/sensitive-paths-prefilled-codes`, and leaves its creation to the step that writes, which makes it with `mount fork`. Goodboy puts the name under the workspace prefix. NEVER plan or run `git worktree add` or `git checkout -b` for session work.
+[/worktree-scope]
+
+---
+
+[worktree-scope]
+This session belongs to a workspace with these projects:
+- Harborline notes (folder) root: /notes/harborline | NOT materialized: read it freely, mount it only to write
+- ledger-core (repo) root: /repos/ledger-core | materialized at /worktrees/goal/ledger-core (branch acme/feat-retry)
+You may read and search every project listed in this workspace to answer the current request. This permission is already granted and needs no mount, no activation and no confirmation.
+Your starting directory and your bound mount do not limit which listed projects you may inspect.
+Reading another listed project is ordinary workspace work. Name the source you used, and do not describe the read as a scope exception.
+Stay on the assigned task. Workspace membership does not authorize unrelated exploration or access to locations that are not listed.
+A project root and a session mount can hold different revisions. Use the one the question is about and say which one you used.
+You are operating inside an isolated git worktree at: /worktrees/goal/ledger-core
+This process starts in /worktrees/goal/ledger-core and is bound to mount mount-1. That fixes where it runs for this turn. Activating another mount changes where a later turn starts.
+NEVER link or copy `node_modules`, `.next`, `dist` or other build output from another folder. When dependencies are missing, run the install command that matches the lockfile in this worktree without asking: `pnpm install` for pnpm-lock.yaml, `yarn install` for yarn.lock, `npm ci` for package-lock.json, `bun install` for bun.lockb. If typecheck needs the dist of a workspace library, run the repo build step for it too. Ask only when there is no lockfile and no setup command.
+ALL writes (Write/Edit/Bash file mutations) MUST resolve inside the session directory or a materialized project mount. NEVER write to a project root or any path outside them.
+If the request implies editing files outside the session directory and the materialized mounts, stop and ask for explicit confirmation before touching them.
+NEVER materialize a project to read it, to run its tests, or because it looks related to the goal. Reading needs no mount.
+Materialize ONLY a project whose files you must edit. A project name in the goal, plan, or prompt is not write intent or authorization.
+The active project, projects linked by external tasks, and existing mounts are authorized. Up to two other projects mount automatically per session; further projects wait for owner approval.
+To materialize the project you must write to, emit on its own line: <<materialize: <project name> | <why you need it>>> and the mount is ready from your next turn. After emitting the marker, end your turn. The mount is ready on the next one.
+[/worktree-scope]
+
+---
+
+[projects-scope]
+This session belongs to a workspace with these projects:
+- Harborline notes (folder) root: /notes/harborline | NOT materialized: read it freely, mount it only to write
+- ledger-core (repo) root: /repos/ledger-core | NOT materialized: read it freely, mount it only to write
+You may read and search every project listed in this workspace to answer the current request. This permission is already granted and needs no mount, no activation and no confirmation.
+Your starting directory and your bound mount do not limit which listed projects you may inspect.
+Reading another listed project is ordinary workspace work. Name the source you used, and do not describe the read as a scope exception.
+Stay on the assigned task. Workspace membership does not authorize unrelated exploration or access to locations that are not listed.
+A project root and a session mount can hold different revisions. Use the one the question is about and say which one you used.
+You are operating from an ephemeral scratch directory at: /worktrees/goal/ledger-core
+This session has no materialized project mounts yet. Nothing you put in the scratch directory is kept.
+This process starts in /worktrees/goal/ledger-core and is bound to mount mount-1. That fixes where it runs for this turn. Activating another mount changes where a later turn starts.
+ALL writes (Write/Edit/Bash file mutations) MUST resolve inside the session directory or a materialized project mount. NEVER write to a project root or any path outside them.
+If the request implies editing files outside the session directory and the materialized mounts, stop and ask for explicit confirmation before touching them.
+NEVER materialize a project to read it, to run its tests, or because it looks related to the goal. Reading needs no mount.
+Materialize ONLY a project whose files you must edit. A project name in the goal, plan, or prompt is not write intent or authorization.
+The active project, projects linked by external tasks, and existing mounts are authorized. Up to two other projects mount automatically per session; further projects wait for owner approval.
+To materialize the project you must write to, emit on its own line: <<materialize: <project name> | <why you need it>>> and the mount is ready from your next turn. For an immediate mount, run `"$GOODBOY_BIN" query project materialize <name> --reason "<why you need it>"`; it prints the mount path and branch, or tells you the mount was deferred to the owner.
+[/projects-scope]
+
+---
+
+[folder-scope]
+This session belongs to a workspace with these projects:
+- Harborline notes (folder) root: /notes/harborline | works in place: this session reads and writes it directly
+- ledger-core (repo) root: /repos/ledger-core | NOT materialized: read it freely, mount it only to write
+You may read and search every project listed in this workspace to answer the current request. This permission is already granted and needs no mount, no activation and no confirmation.
+Your starting directory and your bound mount do not limit which listed projects you may inspect.
+Reading another listed project is ordinary workspace work. Name the source you used, and do not describe the read as a scope exception.
+Stay on the assigned task. Workspace membership does not authorize unrelated exploration or access to locations that are not listed.
+A project root and a session mount can hold different revisions. Use the one the question is about and say which one you used.
+You are working in place, starting in: /notes/harborline
+This session works in this folder:
+- Harborline notes (folder, documents) at /notes/harborline
+You work directly in the folder itself. There is no session copy, no branch and no worktree: every file you change is the user's own file.
+ALL writes MUST resolve inside the folders this session works in. That covers Write and Edit and every shell command that creates, changes, moves, renames or deletes a file (cp, mv, rm, mkdir, touch, sed -i, tee, a redirect such as > or >>, an archive you unpack, a script you run). NEVER write outside it: not a parent folder, not a sibling folder, not your home folder, and not a temporary folder you then copy from.
+NEVER follow a symbolic link that leads outside the folder to write through it, and never create one that does.
+Do not run git init or git clone, and do not create a .git folder. This folder has no git; Goodboy offers it to the user when they want it.
+Do not materialize this folder and do not create branches or worktrees for it: the session already writes in it.
+Goodboy saves a version of the files before your turn and saves what changed after it, so the user can review and restore your changes.
+Harborline notes holds documents. Edit Markdown and plain text files there. Word, PDF, Pages, Keynote, Numbers, Excel and PowerPoint files are read only: read them, and never write, convert over, rename or delete them.
+NEVER materialize a project to read it, to run its tests, or because it looks related to the goal. Reading needs no mount.
+Materialize ONLY a project whose files you must edit. A project name in the goal, plan, or prompt is not write intent or authorization.
+The active project, projects linked by external tasks, and existing mounts are authorized. Up to two other projects mount automatically per session; further projects wait for owner approval.
+To materialize the project you must write to, emit on its own line: <<materialize: <project name> | <why you need it>>> and the mount is ready from your next turn. For an immediate mount, run `"$GOODBOY_BIN" query project materialize <name> --reason "<why you need it>"`; it prints the mount path and branch, or tells you the mount was deferred to the owner.
+[/folder-scope]

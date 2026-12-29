@@ -14,6 +14,7 @@ pub(crate) mod auth_reason;
 pub(crate) mod claude_version;
 pub(crate) mod cli_args;
 pub(crate) mod cli_probe;
+pub(crate) mod handover;
 pub(crate) mod launch_guard;
 pub(crate) mod once_allows;
 pub(crate) mod one_shell;
