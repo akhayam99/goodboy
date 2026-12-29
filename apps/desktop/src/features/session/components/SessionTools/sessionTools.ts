@@ -1,9 +1,11 @@
+import type { SystemThing } from '../../../../shared/platform/offers';
 import { NAMES } from '../../../../shared/utils/names';
 import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { ShortcutId } from '../../../../shared/keyboard/registry';
 import type { ClusterPane } from '../../panes/clusterPane';
 import { ASSISTANT_NAME } from '../../../voice/ASSISTANT_NAME';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 export type RailToolId = ClusterPane | 'ask' | 'assistant';
 
@@ -13,6 +15,7 @@ export type SessionTool = {
   readonly label: string;
   readonly meaning: string;
   readonly shortcut?: ShortcutId;
+  readonly needs?: SystemThing;
 };
 
 export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
@@ -29,12 +32,14 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
     label: NAMES.browser,
     meaning: 'A page you keep open next to your work.',
     shortcut: 'browser.address',
+    needs: 'browserPane',
   },
   {
     pane: 'monitoring',
     icon: CONCEPT_ICONS.monitoring,
     label: NAMES.monitoring,
     meaning: 'What your sessions run: processes, ports, CPU, memory and disk.',
+    needs: 'monitoring',
   },
   {
     pane: 'ask',
@@ -47,7 +52,7 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
     pane: 'assistant',
     icon: CONCEPT_ICONS.voice,
     label: ASSISTANT_NAME,
-    meaning: 'Tell the app what to do, in words or by voice.',
+    meaning: `Tell the app what to do, in words${isOffered({ thing: 'talking' }) ? ' or by voice' : ''}.`,
     shortcut: 'assistant.open',
   },
 ];

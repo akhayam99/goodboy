@@ -7,6 +7,7 @@ import { useSettingSave } from '../../../../hooks/useSettingSave';
 import { settingRowKey } from '../../../../settingRowKey';
 import { SWITCH_SETTING } from '../../../../switchSetting';
 import { SettingRow } from '../../SettingRow';
+import { isOffered } from '../../../../../../shared/platform/isOffered';
 
 type WriteParams<Value> = {
   readonly value: Value;
@@ -48,9 +49,11 @@ export const CallPromptRow = () => {
           onChange={(isNext) => void callChip.save({ value: isNext })}
         />
       </SettingRow>
-      <SettingsFold label="What it looks at">
-        <p className="text-meta text-muted-foreground">{CALL_CHIP_DETAILS}</p>
-      </SettingsFold>
+      {isOffered({ thing: 'transcripts' }) ? (
+        <SettingsFold label="What it looks at">
+          <p className="text-meta text-muted-foreground">{CALL_CHIP_DETAILS}</p>
+        </SettingsFold>
+      ) : null}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { isWindows } from '../../shared/platform/isWindows';
+import { isOffered } from '../../shared/platform/isOffered';
 import type { OpenPlace, OpenPlaceParams } from './types';
 
 export const openPlaceOf = ({
@@ -13,7 +13,7 @@ export const openPlaceOf = ({
   if (target.kind === 'saved-copy' && target.copy === 'wireframe') {
     return 'your-browser';
   }
-  if (isWindows()) {
+  if (!isOffered({ thing: 'browserPane' })) {
     return 'your-browser';
   }
   return isOwnClick || mode === 'browser' || sessionId === null ? 'your-browser' : 'beside-session';

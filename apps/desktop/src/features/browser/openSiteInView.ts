@@ -2,6 +2,7 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { isSiteInView } from './isSiteInView';
 import { openBeside } from './openBeside';
+import { isOffered } from '../../shared/platform/isOffered';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -14,5 +15,8 @@ export const openSiteInView = async ({ sessionId, url }: Params): Promise<boolea
     target: { kind: 'web', url },
     shouldReport: false,
   });
+  if (!isOffered({ thing: 'browserPane' })) {
+    return outcome === 'opened';
+  }
   return outcome === 'opened' && isSiteInView({ state: useAppStore.getState(), sessionId, url });
 };

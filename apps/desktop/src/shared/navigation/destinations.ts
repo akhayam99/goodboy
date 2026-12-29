@@ -1,8 +1,10 @@
 import type { IconGlyph } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../components/conceptIcons';
 import type { ShortcutId } from '../keyboard/registry';
+import type { SystemThing } from '../platform/offers';
 import { NAMES, formerNamesOf } from '../utils/names';
 import { ACCOUNT_WORDS } from './accountWords';
+import { isOffered } from '../platform/isOffered';
 
 export type FootDestinationId = 'settings' | 'guide' | 'whatsNew';
 
@@ -51,6 +53,7 @@ type DestinationBase = {
   readonly scope: DestinationScope;
   readonly aliases: ReadonlyArray<string>;
   readonly shortcutId?: ShortcutId;
+  readonly needs?: SystemThing;
 };
 
 export type PlacedDestination = DestinationBase &
@@ -184,9 +187,9 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     icon: CONCEPT_ICONS.voice,
     home: 'palette',
     scope: 'workspace',
-    aliases: ['Voice', 'voce', 'Goodboy'],
+    aliases: [...(isOffered({ thing: 'talking' }) ? ['Voice', 'voce'] : []), 'Goodboy'],
     group: 'daily',
-    meaning: 'Say or type what you want done, then confirm or undo.',
+    meaning: `${isOffered({ thing: 'talking' }) ? 'Say or type' : 'Type'} what you want done, then confirm or undo.`,
   },
   {
     id: 'notes',
@@ -246,6 +249,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     aliases: formerNamesOf(NAMES.monitoring),
     group: 'reference',
     meaning: 'What your sessions run: processes, ports, CPU, memory and disk.',
+    needs: 'monitoring',
   },
   {
     id: 'notifications',
@@ -276,6 +280,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     scope: 'workspace',
     aliases: ['Go to Browser'],
     meaning: 'A page you keep open next to your work.',
+    needs: 'browserPane',
   },
   {
     id: 'settings',

@@ -4770,11 +4770,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/settings/components/SettingsStudio/shortcutRows.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/settings/hooks/useWorkspaceField/index.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 1

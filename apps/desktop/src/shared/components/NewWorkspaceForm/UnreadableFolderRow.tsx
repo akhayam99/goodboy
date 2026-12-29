@@ -3,12 +3,12 @@ import { Lock } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, ICON_WEIGHT, StatusDot } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { openPrivacySettings } from '../../lib/privacySettings';
-import { currentPlatform } from '../../platform';
 import type { FolderProblem, UnreadableFolder } from './folderEntry';
 import { FolderNotice } from './FolderNotice';
 import type { FolderRowContext } from './folderRowContext';
 import { FolderRowFrame } from './FolderRowFrame';
 import { tildePath } from './tildePath';
+import { isOffered } from '../../platform/isOffered';
 
 type Props = FolderRowContext & {
   readonly folder: UnreadableFolder;
@@ -40,7 +40,7 @@ const protectedPlace = ({ shown }: PlaceParams): string => {
 export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailing }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const shown = tildePath({ path: folder.path, home });
-  const isMac = currentPlatform() === 'darwin';
+  const hasPrivacySettings = isOffered({ thing: 'folderPrivacy' });
   const retry = (
     <Button
       variant="ghost"
@@ -68,10 +68,10 @@ export const UnreadableFolderRow = ({ folder, draft, home, isBusy, lead, trailin
           <FolderNotice
             tone="danger"
             title={`Allow access to ${shown}.`}
-            body={`Access to ${protectedPlace({ shown })} was turned down${isMac ? ' in macOS' : ''}.`}
+            body={`Access to ${protectedPlace({ shown })} was turned down${hasPrivacySettings ? ' in macOS' : ''}.`}
             actions={
               <>
-                {!isMac ? null : (
+                {!hasPrivacySettings ? null : (
                   <Button
                     variant="secondary"
                     size="xs"

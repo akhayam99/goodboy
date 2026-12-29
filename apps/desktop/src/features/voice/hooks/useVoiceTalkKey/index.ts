@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import { registerHoldShortcut } from '../../../../shared/keyboard/dispatcher';
 import { toCommandError } from '../../../../shared/lib/invokeCommand';
@@ -142,7 +142,7 @@ export const useVoiceTalkKey = ({
     const cancelFn = (): void => fn.cancel();
     let isCurrent = true;
     let stopFn: () => void = () => undefined;
-    if (currentPlatform() === 'darwin' && isTauriRuntime()) {
+    if (isOffered({ thing: 'fnKey' }) && isTauriRuntime()) {
       window.addEventListener('blur', cancelFn);
       void listenFnHold({ onPhase: fn.phase }).then(
         (off) => {

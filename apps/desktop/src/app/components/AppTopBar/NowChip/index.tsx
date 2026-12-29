@@ -31,6 +31,7 @@ import { monitoringAttentionOf } from '../../../../features/monitoring/monitorin
 import { openMonitoringPane } from '../../../../features/monitoring/openMonitoringPane';
 import { monitoringSignalOf } from '../../../../features/monitoring/monitoringSignalOf';
 import { useIsMainWindow } from '../../../../features/workspace/useIsMainWindow';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -65,7 +66,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
   const { running } = useNowSessions({});
   const scripts = useRunningScripts();
   const navigate = useAppStore((state) => state.navigate);
-  const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? null);
+  const portsInUse = useAppStore((state) =>
+    isOffered({ thing: 'monitoring' }) ? (monitoringSignalOf({ state })?.inUse ?? null) : null,
+  );
   const attention = useAppStore((state) =>
     alertSummaryOf({ alerts: monitoringAttentionOf({ state }) }),
   );

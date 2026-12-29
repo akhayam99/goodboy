@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import { SETTING_SHORTCUT_OVERRIDES } from '../../../settings/settings';
 import { SHORTCUTS, platformCombo } from '../../../../shared/keyboard/registry';
@@ -58,7 +58,7 @@ const replayPageKey = ({ payload }: PayloadParams): void => {
   replayCombo({ combo: key.combo });
 };
 
-const isMonitored = (): boolean => currentPlatform() === 'darwin' && isTauriRuntime();
+const isMonitored = (): boolean => isOffered({ thing: 'browserPageTools' }) && isTauriRuntime();
 
 export const usePageKeys = (): void => {
   const overrides = useAppStore((state) => state.settings[SETTING_SHORTCUT_OVERRIDES]);

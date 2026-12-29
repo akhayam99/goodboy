@@ -1,6 +1,8 @@
 import { switchContrast, useContrastStore } from '../../../shared/lib/contrast';
 import { NAMES } from '../../../shared/utils/names';
+import { CALL_CHIP_LABEL } from '../../settings/callChipHelp';
 import { REPLY_IN_CALLS_ROW } from '../../settings/replyInCallsRow';
+import type { SystemThing } from '../../../shared/platform/offers';
 import { hasReplyVoiceOf } from '../../voice/reply/hasReplyVoiceOf';
 import { isReplyInCallsOn } from '../../voice/reply/isReplyInCallsOn';
 import { isReplyVoiceOn } from '../../voice/reply/isReplyVoiceOn';
@@ -40,6 +42,7 @@ type KeptParams = {
 type SwitchParams = {
   readonly key: string;
   readonly label: string;
+  readonly needs?: SystemThing;
   readonly read: (params: ReadParams) => boolean;
   readonly write: (params: WriteParams) => Promise<void>;
 };
@@ -62,9 +65,10 @@ const storedFlag = ({ state, key }: StoredParams): boolean => state.settings[key
 const saveFlag = ({ state, key, value }: StoredWriteParams): Promise<void> =>
   state.saveSetting(key, value);
 
-const switchOf = ({ key, label, read, write }: SwitchParams): VoiceSetting => ({
+const switchOf = ({ key, label, needs, read, write }: SwitchParams): VoiceSetting => ({
   key,
   label,
+  ...(needs !== undefined && { needs }),
   scope: 'app',
   shouldAsk: false,
   options: ['on', 'off'],
@@ -85,13 +89,14 @@ export const APP_VOICE_SETTINGS: ReadonlyArray<VoiceSetting> = [
   switchOf({
     key: 'dockBadge',
     label: 'Dock badge',
+    needs: 'iconNumber',
     read: () => useAwayAlertsStore.getState().isBadgeOn,
     write: async ({ isOn }) =>
       keepOrThrow({ isKept: useAwayAlertsStore.getState().setBadge({ isOn }) }),
   }),
   switchOf({
     key: 'callChip',
-    label: 'Offer to transcribe when a call starts',
+    label: CALL_CHIP_LABEL,
     read: () => useAwayAlertsStore.getState().isCallChipOn,
     write: async ({ isOn }) =>
       keepOrThrow({ isKept: useAwayAlertsStore.getState().setCallChip({ isOn }) }),
@@ -100,6 +105,7 @@ export const APP_VOICE_SETTINGS: ReadonlyArray<VoiceSetting> = [
     ...switchOf({
       key: 'replyInCalls',
       label: REPLY_IN_CALLS_ROW.label,
+      needs: 'replyVoice',
       read: ({ state }) => isReplyInCallsOn({ state }),
       write: async ({ state, isOn }) =>
         keepOrThrow({ isKept: await state.setReplyInCalls({ isOn }) }),

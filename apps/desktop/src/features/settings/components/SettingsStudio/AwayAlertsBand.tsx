@@ -5,6 +5,7 @@ import { useSettingSave } from '../../hooks/useSettingSave';
 import { settingRowKey } from '../../settingRowKey';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 const BANNER_LABEL = 'Banner';
 const BANNER_HELP = 'Only while you work in another app.';
@@ -70,19 +71,21 @@ export const AwayAlertsBand = () => {
             onChange={(isNext) => void banner.save({ value: isNext })}
           />
         </SettingRow>
-        <SettingRow
-          label={BADGE_LABEL}
-          rowKey="dock-badge"
-          isChanged={!badge.value}
-          onReset={() => void badge.save({ value: true })}
-          save={badge}
-        >
-          <Switch
-            ariaLabel={BADGE_LABEL}
-            checked={badge.value}
-            onChange={(isNext) => void badge.save({ value: isNext })}
-          />
-        </SettingRow>
+        {isOffered({ thing: 'iconNumber' }) ? (
+          <SettingRow
+            label={BADGE_LABEL}
+            rowKey="dock-badge"
+            isChanged={!badge.value}
+            onReset={() => void badge.save({ value: true })}
+            save={badge}
+          >
+            <Switch
+              ariaLabel={BADGE_LABEL}
+              checked={badge.value}
+              onChange={(isNext) => void badge.save({ value: isNext })}
+            />
+          </SettingRow>
+        ) : null}
       </div>
     </Band>
   );

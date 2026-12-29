@@ -264,6 +264,7 @@ its folders. `scripts/spacing-codemod.mjs` does the mechanical part.
 | `hand-written-tauri-mocks.baseline.json`                 | tests with their own Tauri core mock                                                                      |
 | `hand-written-db-mocks.baseline.json`                    | tests with their own `@goodboy/db` mock                                                                   |
 | `provider-id-comparisons.baseline.json`                  | `=== 'cursor'` and the like: branches on a provider id                                                    |
+| `screens-ask-for-the-thing.test.ts`                      | a `.tsx` that asks which system it runs on, where `isOffered` belongs; no baseline, it stays at zero      |
 | `no-layout-by-attribute.elsewhere.baseline.json`         | the same claims outside `__tests__/surfaces`                                                              |
 | `file-lines.baseline.json`                               | a component past 250 lines or another module past 600                                                     |
 | `test-file-lines.baseline.json`                          | a test file past 1,000 lines                                                                              |

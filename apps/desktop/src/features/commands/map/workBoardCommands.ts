@@ -18,6 +18,7 @@ import { SAVED_COMMAND_DELETE } from './savedCommandDelete';
 import { TASK_COMMANDS } from './taskCommands';
 import { TASK_LIST_REFRESH } from './taskListRefresh';
 import { TERMINAL_SEND_LAST_OUTPUT } from './terminalSendLastOutput';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 export const WORK_BOARD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   BOARD_FILTER,
@@ -29,8 +30,7 @@ export const WORK_BOARD_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [
   CAPTURE_ADD,
   REMINDER_CREATE,
   ...REMINDER_COMMANDS,
-  MEETING_DELETE,
-  MEETING_MERGE,
+  ...(isOffered({ thing: 'transcripts' }) ? [MEETING_DELETE, MEETING_MERGE] : []),
   ...NOTIFICATION_COMMANDS,
   ...TASK_COMMANDS,
   TASK_LIST_REFRESH,

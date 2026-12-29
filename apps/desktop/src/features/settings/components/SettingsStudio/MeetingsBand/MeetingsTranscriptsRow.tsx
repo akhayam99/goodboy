@@ -4,6 +4,7 @@ import { Trash2 } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../../store';
 import { countNoun } from '../../../../../shared/utils/countNoun';
 import { deleteForGoodConfirmOf } from '../../../../meetings/copy/deleteForGoodConfirmOf';
+import { isOffered } from '../../../../../shared/platform/isOffered';
 
 const DELETE_ALL_TITLE = 'Delete every transcript for good?';
 
@@ -20,7 +21,7 @@ export const MeetingsTranscriptsRow = () => {
       ? 'No transcripts yet.'
       : `${countNoun({ count: transcriptCount, one: 'transcript' })}, ${totalMinutes} min, on this Mac.`;
 
-  if (list === null) {
+  if (list === null || (transcriptCount === 0 && !isOffered({ thing: 'transcripts' }))) {
     return null;
   }
 

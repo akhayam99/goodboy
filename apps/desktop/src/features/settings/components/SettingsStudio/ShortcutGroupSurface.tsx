@@ -1,5 +1,5 @@
 import { Band, KeyHint, TruncatedText } from '@goodboy/ui';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { HOLD_TO_TALK_ROW, isHoldToTalkRowShown } from './holdToTalkRow';
 import { ShortcutRowKeys } from './ShortcutRowKeys';
 import { shortcutRowsMatching } from './shortcutRows';
@@ -20,7 +20,7 @@ export const ShortcutGroupSurface = ({ domain, query, overrides, recorder }: Pro
   const isHoldShown = isHoldToTalkRowShown({
     domain,
     query,
-    isMac: currentPlatform() === 'darwin',
+    hasFnKey: isOffered({ thing: 'fnKey' }),
   });
   if (entry === undefined || (rows.length === 0 && !isHoldShown)) {
     return null;

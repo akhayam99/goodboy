@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import { isWindows } from '../../shared/platform/isWindows';
+import { isOffered } from '../../shared/platform/isOffered';
 import { useAppStore } from '../../store';
 import { scopeWorkspaceOf } from '../../store/slices/browser/scopeWorkspaceOf';
 import { selectDockDrawer } from '../../store/slices/drawer/selectDockDrawer';
@@ -9,7 +9,7 @@ type Params = {
 };
 
 export const showBrowser = ({ sessionId }: Params): void => {
-  if (isWindows()) {
+  if (!isOffered({ thing: 'browserPane' })) {
     return;
   }
   const state = useAppStore.getState();

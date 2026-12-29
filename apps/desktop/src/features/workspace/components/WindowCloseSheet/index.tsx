@@ -4,7 +4,7 @@ import { endedWaitingRunsOf } from '../../../../store/runtime/live-work/endedWai
 import { liveWorkCountOf } from '../../../../store/runtime/live-work/liveWorkCountOf';
 import { startingAnswers } from '../../../../store/slices/open-questions/startingAnswers';
 import { stopWork } from '../../../../store/runtime/live-work/stopWork';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { closeWindowNow, isMainWindow } from '../../window';
 import { setWindowCloseGuard } from '../../windowCloseGuard';
 import { LeaveSheet } from './LeaveSheet';
@@ -27,7 +27,7 @@ export const WindowCloseSheet = ({ initialAsk = null }: Props) => {
     () =>
       setWindowCloseGuard({
         guard: async () => {
-          if (isMainWindow() && currentPlatform() === 'darwin') {
+          if (isMainWindow() && isOffered({ thing: 'runningWithNoWindow' })) {
             return 'hide';
           }
           await useAppStore.getState().settleHeldAnswers();

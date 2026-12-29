@@ -1,10 +1,21 @@
 import type { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import type { SystemThing } from '../../../shared/platform/offers';
 import { formerNamesOf, NAMES } from '../../../shared/utils/names';
+import { isOffered } from '../../../shared/platform/isOffered';
+import { offeredOnly } from '../../../shared/platform/offeredOnly';
 
 export type AppSection =
   'general' | 'voice' | 'devtools' | 'shortcuts' | 'storage' | 'backup' | 'iphone';
 
-export const APP_SECTIONS = [
+type AppSectionEntry = {
+  readonly id: AppSection;
+  readonly label: string;
+  readonly concept: keyof typeof CONCEPT_ICONS;
+  readonly searchAliases: ReadonlyArray<string>;
+  readonly needs?: SystemThing;
+};
+
+const EVERY_SECTION: ReadonlyArray<AppSectionEntry> = [
   {
     id: 'general',
     label: NAMES.lookAndAlerts,
@@ -13,9 +24,14 @@ export const APP_SECTIONS = [
   },
   {
     id: 'voice',
-    label: 'Voice and meetings',
+    label: isOffered({ thing: 'talking' }) ? 'Voice and meetings' : 'Meetings',
     concept: 'voice',
-    searchAliases: ['Voice', 'Speech', 'Microphone', 'Meetings', 'Transcripts', NAMES.assistant],
+    searchAliases: [
+      ...(isOffered({ thing: 'talking' }) ? ['Voice', 'Speech', 'Microphone'] : []),
+      'Meetings',
+      'Transcripts',
+      ...(isOffered({ thing: 'talking' }) ? [NAMES.assistant] : []),
+    ],
   },
   {
     id: 'devtools',
@@ -36,13 +52,10 @@ export const APP_SECTIONS = [
     concept: 'backup',
     searchAliases: ['Updates', ...formerNamesOf(NAMES.backupAndReset)],
   },
-  { id: 'iphone', label: NAMES.iphone, concept: 'iphone', searchAliases: [] },
-] as const satisfies ReadonlyArray<{
-  readonly id: AppSection;
-  readonly label: string;
-  readonly concept: keyof typeof CONCEPT_ICONS;
-  readonly searchAliases: ReadonlyArray<string>;
-}>;
+  { id: 'iphone', label: NAMES.iphone, concept: 'iphone', searchAliases: [], needs: 'phone' },
+];
+
+export const APP_SECTIONS = offeredOnly({ entries: EVERY_SECTION });
 
 const DEFAULT_APP_SECTION: AppSection = 'general';
 

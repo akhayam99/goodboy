@@ -5,6 +5,7 @@ import { placeMeaning } from '../../../shared/navigation/placeMeaning';
 import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
 import { NAMES } from '../../../shared/utils/names';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
@@ -172,7 +173,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Connect a calendar',
-        desc: "With none connected, the page asks right there: Use this Mac's calendars or Add a link.",
+        desc: `With none connected, the page asks right there: ${isOffered({ thing: 'menuBar' }) ? "Use this Mac's calendars or Add a link" : 'Add a link'}.`,
       },
     ],
     links: [],
@@ -201,11 +202,12 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     group: 'places',
     place: 'voice',
     title: NAMES.assistant,
-    lead: `${placeMeaning({ id: 'voice' })} The sound never leaves your Mac and is never saved.`,
+    lead: `${placeMeaning({ id: 'voice' })}${isOffered({ thing: 'talking' }) ? ' The sound never leaves your Mac and is never saved.' : ''}`,
     points: [
       {
         term: NAMES.startListening,
         desc: `Click the microphone or tap ${shortcutGlyphs('voice.talk')} to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold ${holdKeysOf()} for one phrase.`,
+        needs: 'talking',
       },
       {
         term: 'Confirm and pick',
@@ -355,7 +357,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'This Mac pages',
-        desc: `${NAMES.lookAndAlerts}, with Updates at its end, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}. ${NAMES.iphone} shows once a phone is paired.`,
+        desc: `${NAMES.lookAndAlerts}, with Updates at its end, ${NAMES.editorTerminalGit}, ${NAMES.keyboardShortcuts}, ${NAMES.storageAndSearch} and ${NAMES.backupAndReset}.${isOffered({ thing: 'phone' }) ? ` ${NAMES.iphone} shows once a phone is paired.` : ''}`,
       },
       {
         term: 'Export and import',
@@ -397,7 +399,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Check for Updates',
-        desc: `In the Goodboy menu of the macOS menu bar, or on Settings, ${NAMES.backupAndReset}.`,
+        desc: `${isOffered({ thing: 'menuBar' }) ? 'In the Goodboy menu of the macOS menu bar, or on' : 'On'} Settings, ${NAMES.backupAndReset}.`,
       },
       {
         term: NAMES.whatsNew,

@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import { currentPlatform } from '../../../shared/platform';
+import { isOffered } from '../../../shared/platform/isOffered';
 import type { AppStore } from '../../../store/store';
 import { browserFailureText } from '../../browser/browserFailureText';
 import { browserHost } from '../../browser/browserHost';
@@ -91,7 +91,7 @@ const CLEAR_SITE = commandFromStoreWrite<SiteArgs>({
       en: ['clear the site data of github', 'sign me out of github in the browser'],
     },
     pre: ({ args, state }) => {
-      if (currentPlatform() !== 'darwin') {
+      if (!isOffered({ thing: 'browserPageTools' })) {
         return { reason: MAC_ONLY };
       }
       return siteTabFor({ args, state }) === null ? { reason: missOf({ args }) } : null;

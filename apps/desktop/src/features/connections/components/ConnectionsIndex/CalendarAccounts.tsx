@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { EmptyLine } from '@goodboy/ui';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { useAppStore } from '../../../../store';
 import { CalendarConnectActions } from '../../../calendar/connect/CalendarConnectActions';
 import { AccountsSection } from './AccountsSection';
@@ -39,7 +39,9 @@ export const CalendarAccounts = () => {
       }
     >
       {isLoaded && sources.length === 0 ? <EmptyLine>{NO_CALENDAR}</EmptyLine> : null}
-      <CalendarConnectActions isMacOffered={currentPlatform() === 'darwin' && !hasMacSource} />
+      <CalendarConnectActions
+        isMacOffered={isOffered({ thing: 'systemCalendar' }) && !hasMacSource}
+      />
     </AccountsSection>
   );
 };

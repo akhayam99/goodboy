@@ -42,6 +42,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
   },
   {
     id: 'monitoring',
+    needs: 'monitoring',
     group: 'daily',
     title: NAMES.monitoring,
     lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',

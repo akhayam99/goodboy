@@ -5,7 +5,7 @@ import {
   type RailPlaceId,
 } from '../../../shared/navigation/destinations';
 import { placeShortcutOf } from '../../../shared/navigation/placeShortcutOf';
-import { isWindows } from '../../../shared/platform/isWindows';
+import { offeredOnly } from '../../../shared/platform/offeredOnly';
 import { destinationPaletteKeyOf } from '../destinationPaletteKeyOf';
 import { footDestinationEntryOf } from '../footDestinationEntryOf';
 import { runDestination } from '../runDestination';
@@ -58,7 +58,7 @@ export const goToEntries = ({ hasWorkspace }: Params): ReadonlyArray<PaletteEntr
   }
   return [
     ...ORDER.flatMap((id) => (id === 'help' ? [] : [placeRowOf({ id })])),
-    ...DOCK_IDS.filter((id) => id !== 'browser' || !isWindows()).map((id) =>
+    ...offeredOnly({ entries: DOCK_IDS.map((id) => destinationOf({ id })) }).map(({ id }) =>
       goToRowOf({ id, kind: 'goto' }),
     ),
     ...TYPED_ONLY_IDS.map((id) => goToRowOf({ id, kind: 'page' })),

@@ -1,3 +1,5 @@
+import { isOffered } from '../../shared/platform/isOffered';
+
 export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'place.open': 'Open a named place in the app such as the calendar, tasks or home.',
   'nav.back':
@@ -122,13 +124,15 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'theme.set': 'Switch the app theme between light, dark or system.',
   'window.translucent': 'Make window surfaces translucent or solid.',
   'sidebar.toggle': 'Show or hide the sidebar.',
-  'dock.open': 'Show a dock panel as it is, such as monitoring or the browser, with no site named.',
+  'dock.open': isOffered({ thing: 'browserPane' })
+    ? 'Show a dock panel as it is, such as monitoring or the browser, with no site named.'
+    : 'Show a dock panel as it is, such as the terminal.',
   'dock.close': 'Close an open dock panel.',
   'dock.maximize': 'Make a dock panel fill the whole window area.',
   'zoom.in': 'Increase the interface zoom by one step.',
   'zoom.out': 'Decrease the interface zoom by one step.',
   'zoom.reset': 'Reset the interface zoom to its default, when no percentage is said.',
-  'zoom.set': 'Set the interface zoom to a percentage said aloud, 100 included.',
+  'zoom.set': `Set the interface zoom to a percentage${isOffered({ thing: 'talking' }) ? ' said aloud' : ''}, 100 included.`,
   'help.toggle': 'Open or close the help panel.',
   'innerColumn.toggle': 'Show or hide the inner column of the current page.',
   'menu.resetPanels': 'Reset the panel layout of the window to its default.',

@@ -44,7 +44,7 @@ import { useSiteRecords } from '../useSiteRecords';
 import { usePaneError } from '../usePaneError';
 import { usePasskeys } from '../usePasskeys';
 import { recordsClearedText } from '../../recordsClearedText';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -215,12 +215,12 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
   const siteTrail = useSiteTrail({
     tabId: shownLiveId,
     host: siteHost,
-    isReadable: hasShownView && currentPlatform() === 'darwin',
+    isReadable: hasShownView && isOffered({ thing: 'browserPageTools' }),
     mark: loadMark,
   });
   const siteRecords = useSiteRecords({
     tabId: hasShownView ? shownLiveId : undefined,
-    isReadable: currentPlatform() === 'darwin',
+    isReadable: isOffered({ thing: 'browserPageTools' }),
     onClearing: () => {
       setError(null);
       setNotice(null);

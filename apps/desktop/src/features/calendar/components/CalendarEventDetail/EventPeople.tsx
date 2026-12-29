@@ -1,7 +1,7 @@
 import { SectionLabel } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { guestsSortedOf } from '../../guestsSortedOf';
 import { useGuestPhotos } from '../../hooks/useGuestPhotos';
 import { GuestRow } from './GuestRow';
@@ -17,7 +17,7 @@ export const EventPeople = ({ event }: Props) => {
   );
   const { photos } = useGuestPhotos({
     event,
-    isOffered: isEventKit && currentPlatform() === 'darwin',
+    isOffered: isEventKit && isOffered({ thing: 'systemContacts' }),
   });
   const guests = guestsSortedOf({ guests: event.attendees });
   return (

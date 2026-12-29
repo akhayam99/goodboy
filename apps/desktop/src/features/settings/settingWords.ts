@@ -1,5 +1,6 @@
 import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
+import { isOffered } from '../../shared/platform/isOffered';
 
 export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   theme: ['dark mode', 'light mode', 'colour', 'color', 'appearance'],
@@ -8,7 +9,13 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'away-banner': ['notifications off', 'notify', 'alert', 'turn off notifications'],
   'dock-badge': ['notifications off', 'badge', 'count', 'red number'],
   'reopen-last': ['reopen last workspace', 'launch', 'startup', 'start up'],
-  'call-chip': ['transcribe calls', 'meeting', 'record', 'zoom', 'meet'],
+  'call-chip': [
+    ...(isOffered({ thing: 'transcripts' }) ? ['transcribe calls'] : []),
+    'meeting',
+    ...(isOffered({ thing: 'transcripts' }) ? ['record'] : []),
+    'zoom',
+    'meet',
+  ],
   'transcribe-language': ['transcribe calls', 'meeting language'],
   'open-editor': ['vs code', 'vscode', 'open in cursor', 'ide', 'zed'],
   'open-terminal': ['iterm', 'warp', 'shell'],
@@ -79,6 +86,6 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   'lead-model': ['which model', 'use opus', 'orchestrator'],
   'new-chats': ['which model', 'chat model'],
-  'voice-model': ['which model', 'voice'],
+  'voice-model': ['which model', ...(isOffered({ thing: 'talking' }) ? ['voice'] : [])],
   'models-in-workflows': ['plan', 'workflow models'],
 };

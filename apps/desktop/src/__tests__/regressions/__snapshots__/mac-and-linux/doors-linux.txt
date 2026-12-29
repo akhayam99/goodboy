@@ -1,0 +1,186 @@
+rail: Monitoring
+rail: What your sessions run: processes, ports, CPU, memory and disk.
+rail: Tell the app what to do, in words or by voice.
+palette goto:voice: Voice
+palette goto:browser: Go to Browser
+palette goto:monitoring: Monitoring
+palette goto:monitoring: Ports
+palette setting:row:dock-badge: Number on the Dock icon
+palette setting:row:dock-badge: Dock badge
+palette setting:row:dock-badge: badge
+palette setting:row:dock-badge: red number
+palette setting:row:call-chip: Offer to transcribe when a call starts
+palette setting:row:call-chip: Voice and meetings · Meetings
+palette setting:row:call-chip: transcribe calls
+palette setting:row:call-chip: Nothing is recorded until you press Start transcribing.
+palette setting:row:transcribe-language: Voice and meetings · Meetings
+palette setting:row:transcribe-language: transcribe calls
+palette setting:row:transcribe-language: Auto finds the language once someone speaks.
+palette setting:row:search-index: Kept up to date as you work. Never leaves this Mac.
+palette setting:row:speech-language: You speak
+palette setting:row:speech-language: Voice and meetings · Talking to Fido
+palette setting:row:speech-language: Speech language
+palette setting:row:speech-language: Voice language
+palette setting:row:speech-language: Language of the voice
+palette setting:row:speech-language: Speech language
+palette setting:row:speech-language: voice
+palette setting:row:speech-language: microphone
+palette setting:row:speech-language: dictation
+palette setting:row:voice-model: Fido, when you speak
+palette setting:row:voice-model: Voice model
+palette setting:row:voice-model: voice
+palette setting:row:voice-model: The model that answers when you speak to Fido.
+palette setting:app:voice: Settings: Voice and meetings
+palette setting:app:voice: Voice
+palette setting:app:voice: Speech
+palette setting:app:voice: Microphone
+palette setting:app:iphone: Settings: iPhone
+palette action:pair-device: Pair an iPhone
+palette action:pair-device: Pair your iPhone
+palette guide:monitoring: Guide: Monitoring
+settings voice: Voice and meetings
+settings voice: Voice
+settings voice: Speech
+settings voice: Microphone
+settings iphone: iPhone
+setting dock-badge: Number on the Dock icon
+setting dock-badge: badge
+setting dock-badge: red number
+setting call-chip: Offer to transcribe when a call starts
+setting call-chip: Nothing is recorded until you press Start transcribing.
+setting call-chip: transcribe calls
+setting transcribe-language: Auto finds the language once someone speaks.
+setting transcribe-language: transcribe calls
+setting search-index: Kept up to date as you work. Never leaves this Mac.
+setting speech-language: You speak
+setting speech-language: voice
+setting speech-language: microphone
+setting speech-language: dictation
+setting voice-reply: Read answers aloud
+setting voice-reply: Reads aloud the answers to what you say.
+setting voice-reply: read aloud
+setting voice-reply: speak
+setting voice-reply: voice
+setting voice-reply-in-calls: Read aloud in calls
+setting voice-reply-in-calls: Others can hear it, by microphone or shared Mac sound.
+setting voice-reply-in-calls: speak
+setting pair-iphone: Pair an iPhone
+setting pair-iphone: Goodboy for iPhone runs in private testing only.
+setting pair-iphone: phone app
+setting voice-model: Fido, when you speak
+setting voice-model: The model that answers when you speak to Fido.
+setting voice-model: voice
+shortcut voice.talk: Start listening, or hold to talk
+shortcut voice.confirmStep: Confirm the voice step
+shortcut voice.pickFirst: Pick the first voice choice
+shortcut voice.pickSecond: Pick the second voice choice
+shortcut voice.pickThird: Pick the third voice choice
+shortcut browser.newTab: New browser tab
+shortcut browser.reopenTab: Reopen closed browser tab
+shortcut browser.prevTab: Previous browser tab
+shortcut browser.nextTab: Next browser tab
+shortcut browser.pin: Pin or unpin browser tab
+shortcut browser.closeTab: Close browser tab
+guide calendar: With none connected, the page asks right there: Use this Mac's calendars or Add a link.
+guide voice: Say or type what you want done, then confirm or undo. The sound never leaves your Mac and is never saved.
+guide voice: Start listening
+guide voice: Click the microphone or tap Ctrl+Shift+Alt+Space to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold Ctrl+Shift+Alt+Space for one phrase.
+guide providers: Stored in your keychain.
+guide settings: How Goodboy behaves on this Mac and in this workspace.
+guide settings: Settings, or Ctrl+,, opens on the page you used last. Its rail lists the pages of this Mac. Rules and models are in Workspace; providers and integrations are in Accounts. Search or run finds any setting, and a dot marks a page that needs you.
+guide settings: This Mac pages
+guide settings: Look and alerts, with Updates at its end, Editor, terminal, git, Keyboard shortcuts, Storage and Updates and backup. iPhone shows once a phone is paired.
+guide help: In the Goodboy menu of the macOS menu bar, or on Settings, Updates and backup.
+guide shell: The workspace name, New session, then Home, Board, Tasks, Chat, Calendar and Workspace; your sessions; Accounts and Settings. An amber number on Board counts sessions that need you; a dot on the tools means a pinned port is down.
+guide shell: Terminal, Browser, Monitoring and Ask, at the right edge. In a session they build the Desk beside the overview, folding into tabs when they don't fit. Each panel can move to the bottom, maximize or close.
+guide monitoring: Monitoring
+guide monitoring: The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.
+guide monitoring: Pinned holds ports you add with Pin a port, with your description. Run by Goodboy, From workspace and Listening on this Mac follow; a port shows in one only.
+guide monitoring: A pinned port down
+guide monitoring: When a pinned port stops listening, Monitoring on the right rail names the port when you rest on it.
+guide monitoring: Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason.
+guide monitoring: Hidden ports
+guide monitoring: Hide takes a row out of the list, and Show hidden ports shows them again.
+guide monitoring: Open Monitoring
+guide storage: Under Worktrees, the branches safe to delete; Recently deleted restores one. Workspace, Branches keeps Naming and After merge: Ask first, Delete on this Mac or Also on origin. A branch with later commits stays.
+guide storage: The Claude Code, Codex and Cursor folders on this Mac, read only, with how much came from Goodboy sessions.
+guide storage: A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your Mac; Not a secret dismisses a finding, and Flag again restores it.
+guide keyboard: Menu bar and reload
+guide keyboard: The macOS menu bar carries every key. Ctrl+R reloads where you are: the Browser tab when it has the keyboard, else the session. Reload Goodboy in the View menu reloads the whole app.
+guide keyboard: In a message, Enter sends and Shift+Enter adds a line; in a document, Ctrl+Enter saves. Esc closes the menu, panel or dialog in front, never macOS full screen.
+fido setting.set: turn off the dock badge
+fido dock.open: Show a dock panel as it is, such as monitoring or the browser, with no site named.
+fido dock.open: open the browser panel
+fido dock.open: open the monitoring panel
+fido dock.close: close the browser panel
+fido dock.maximize: maximize the browser
+fido zoom.set: Set the interface zoom to a percentage said aloud, 100 included.
+fido home.read: On Home, read the open request aloud: read me the request.
+fido home.read: read this request to me
+fido port.stop: Stop what listens on a port, gently: close it, shut it down. For kill use port.forceStop.
+fido port.stop: stop port 3000
+fido port.stop: stop the server on port 3000
+fido port.forceStop: Kill the process on a port by force: kill 3000, force stop, it is stuck.
+fido port.forceStop: force stop port 3000
+fido port.forceStop: kill what runs on port 3000
+fido port.editDescription: Change the label text of a pinned port.
+fido port.editDescription: describe port 3000 as api server
+fido port.editDescription: change the description of port 3000
+fido port.showCommand: Answer: show the command line of the process holding a port.
+fido port.showCommand: what command runs on port 3000
+fido port.showCommand: show the command line of port 3000
+fido port.openInBrowser: Open, load or show a listening port named by its number, such as port 3000, in a browser tab.
+fido port.openInBrowser: open port 3000 in the browser
+fido port.reveal: Show the folder of a port process in the file manager.
+fido port.reveal: show the folder of port 3000
+fido port.goToSession: Open the session that owns a port.
+fido port.goToSession: go to the session of port 3000
+fido port.pin: Pin a port so it stays on top of the list.
+fido port.pin: pin port 3000
+fido port.pin: keep port 3000 on top
+fido port.unpin: Unpin a pinned port.
+fido port.unpin: unpin port 3000
+fido port.hide: Hide a port from the list.
+fido port.hide: hide port 3000
+fido artifact.showInFinder: Show a document, plan or report in Finder. For a file use exploreFile.reveal.
+fido exploreFile.reveal: Show this file in Finder or its folder. For a document use artifact.showInFinder.
+fido browser.openLink: Open a link, video or result on the browser page, by its position or its words.
+fido browser.clearSite: Clear the cookies and data of one site in the browser, to sign out or log in again.
+fido browser.clearSite: clear the site data of github
+fido browser.nextTab: Switch to the next tab in the browser panel.
+fido browser.nextTab: go to the next browser tab
+fido browser.prevTab: Switch to the previous tab in the browser panel.
+fido browser.prevTab: go to the previous browser tab
+fido browser.closeTab: Close the browser tab on screen, pinned or not, without showing it first.
+fido browser.closeTab: close the browser tab
+fido browser.reopenTab: Reopen the browser tab closed last.
+fido browser.reopenTab: reopen the closed browser tab
+fido browser.pin: Pin or unpin the current browser tab.
+fido browser.pin: pin the browser tab
+fido browserTab.sendToAgent: Add the current browser page to the agent message, after confirmation.
+fido browser.reload: Reload the page in the browser panel of the session.
+fido browser.reload: reload the browser page
+fido browser.back: Go back one page in the browser panel; not app navigation.
+fido browser.forward: Go forward one page in the browser panel; not app navigation.
+fido browser.allTabs: List every browser tab of this workspace, grouped by session.
+fido browser.allTabs: show all browser tabs
+fido browser.allTabs: list every browser tab
+fido browser.showTab: Find a browser tab by the words of its title or address and show it, only when asked to show.
+fido browser.takeBack: Take the lent browser tab back from the Lead.
+fido browser.takeBack: take back the browser tab
+fido meeting.delete: Delete a meeting transcript after confirmation.
+fido meeting.delete: delete the meeting transcript
+fido meeting.merge: Merge a meeting transcript into an earlier meeting after confirmation.
+fido setting dockBadge: Dock badge
+fido setting callChip: Offer to transcribe when a call starts
+fido setting replyInCalls: Read aloud in calls
+fido section voice: voice
+fido section voice: Voice and meetings
+fido section iphone: iphone
+fido section iphone: iPhone
+fido panels: monitoring
+fido looks: - look.ports() The ports in use on this computer: process, kind, project and session.
+fido looks: - look.page() [untrusted text] The text of the open browser page.
+fido box: Tell or ask Fido. Tap Ctrl Shift Alt Space to talk.
+fido box: Ask for anything, or hold Ctrl Shift Alt Space and speak
+lead lead: Working in the browser is not available on this computer. When the person asks for it, say so.

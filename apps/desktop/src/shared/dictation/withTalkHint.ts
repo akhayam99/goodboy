@@ -1,5 +1,5 @@
-import { currentPlatform } from '../platform';
 import { shortcutKeysOf } from '../keyboard/shortcutKeysOf';
+import { isOffered } from '../platform/isOffered';
 
 type Params = {
   readonly text: string;
@@ -8,7 +8,11 @@ type Params = {
 const TRAILING = /[.…]+$/;
 
 export const withTalkHint = ({ text }: Params): string => {
-  const keys =
-    currentPlatform() === 'darwin' ? 'fn' : shortcutKeysOf({ id: 'voice.talk' }).join(' ');
+  if (!isOffered({ thing: 'talking' })) {
+    return text;
+  }
+  const keys = isOffered({ thing: 'fnKey' })
+    ? 'fn'
+    : shortcutKeysOf({ id: 'voice.talk' }).join(' ');
   return `${text.replace(TRAILING, '')}, or hold ${keys} and speak`;
 };

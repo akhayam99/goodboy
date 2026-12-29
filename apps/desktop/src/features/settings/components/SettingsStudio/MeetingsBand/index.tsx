@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Band } from '@goodboy/ui';
-import { isWindows } from '../../../../../shared/platform/isWindows';
+import { isOffered } from '../../../../../shared/platform/isOffered';
 import { useAppStore } from '../../../../../store';
 import { ModelSettingsRow } from '../../../../transcribe/ModelSettingsRow';
 import { CallPromptRow } from './CallPromptRow';
@@ -17,13 +17,13 @@ export const MeetingsBand = () => {
   return (
     <Band inset="content" label="Meetings" headingLevel={2}>
       <div className="flex flex-col">
-        {isWindows() ? null : (
+        <CallPromptRow />
+        {isOffered({ thing: 'transcripts' }) ? (
           <>
-            <CallPromptRow />
             <ModelSettingsRow />
             <TranscriptionLanguageRow />
           </>
-        )}
+        ) : null}
         <MeetingsTranscriptsRow />
       </div>
     </Band>

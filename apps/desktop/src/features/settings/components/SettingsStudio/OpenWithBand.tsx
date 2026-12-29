@@ -14,6 +14,7 @@ import { useAppStore } from '../../../../store';
 import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { LinksOpenField } from './LinksOpenField';
 import { ToolChoiceField, type ToolChoice } from './ToolChoiceField';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 const EDITOR_HELP = "Opens a session's folder.";
 const TERMINAL_HELP = 'Opens projects and starts agents.';
@@ -192,7 +193,7 @@ export const OpenWithBand = () => {
             title={`${missingBrowserLabel} is gone. Links use the system browser.`}
           />
         )}
-        <LinksOpenField />
+        {isOffered({ thing: 'browserPane' }) ? <LinksOpenField /> : null}
       </div>
     </Band>
   );
