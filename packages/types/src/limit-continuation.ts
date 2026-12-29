@@ -12,7 +12,6 @@ export type LimitContinuation = Readonly<{
   resetAtMs: number;
   state: LimitContinuationState;
   payload: string;
-  automaticStarts: number;
   updatedAtMs: number;
 }>;
 

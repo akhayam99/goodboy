@@ -42,13 +42,12 @@ const stopped: LimitContinuation = {
   resetAtMs: RESET_MS,
   state: 'scheduled',
   payload: '{"v":1}',
-  automaticStarts: 2,
   updatedAtMs: NOW_MS,
 };
 
 let db: Database;
 
-const states = () => db.select('SELECT id, state, automatic_starts FROM limit_continuations');
+const states = () => db.select('SELECT id, state FROM limit_continuations');
 
 const list = () => listLimitContinuations({ db, workspaceId: HARBORLINE });
 
@@ -84,11 +83,11 @@ describe('storing a continuation', () => {
   it('keeps only the newest stop of an agent', async () => {
     const isStored = await replaceLimitContinuation({
       db,
-      continuation: { ...stopped, id: NEXT_RUN, state: 'offered', automaticStarts: 0 },
+      continuation: { ...stopped, id: NEXT_RUN, state: 'offered' },
     });
 
     expect(isStored).toBe(true);
-    expect(await states()).toEqual([{ id: NEXT_RUN, state: 'offered', automatic_starts: 0 }]);
+    expect(await states()).toEqual([{ id: NEXT_RUN, state: 'offered' }]);
   });
 
   it('stores nothing for a session deleted while the turn was failing', async () => {
@@ -150,11 +149,11 @@ describe('claiming a start', () => {
     expect(await list()).toMatchObject([{ isSuperseded: true, isAgentRunning: true }]);
   });
 
-  it('hands an unused claim back with its count', async () => {
+  it('hands an unused claim back', async () => {
     await claim();
 
     expect(await handBackLimitContinuation({ db, id: RUN })).toBe(true);
-    expect(await states()).toEqual([{ id: RUN, state: 'scheduled', automatic_starts: 2 }]);
+    expect(await states()).toEqual([{ id: RUN, state: 'scheduled' }]);
   });
 });
 
@@ -173,7 +172,7 @@ describe('releasing a start that never finished', () => {
     expect(await release({ launchId: 'launch-1', nowMs: NOW_MS + 1 })).toBe(0);
     expect(await release({ launchId: null, nowMs: NOW_MS + 1 })).toBe(0);
     expect(await release({ launchId: 'launch-2', nowMs: NOW_MS + 1 })).toBe(1);
-    expect(await states()).toEqual([{ id: RUN, state: 'offered', automatic_starts: 0 }]);
+    expect(await states()).toEqual([{ id: RUN, state: 'offered' }]);
   });
 
   it('offers again a start of this launch once it is ten minutes old', async () => {
@@ -215,7 +214,7 @@ describe('forgetting a continuation', () => {
     expect(await list()).toEqual([]);
 
     await unarchiveSession(db, SESSION);
-    expect(await list()).toMatchObject([{ id: RUN, state: 'offered', automaticStarts: 0 }]);
+    expect(await list()).toMatchObject([{ id: RUN, state: 'offered' }]);
   });
 
   it('prunes an offer two weeks after its reset and keeps a scheduled one', async () => {

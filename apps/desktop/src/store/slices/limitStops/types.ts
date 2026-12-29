@@ -7,7 +7,7 @@ export type RecordLimitStopParams = {
   readonly stop: LimitStop;
 };
 
-export type LimitStopOutcome = 'offered' | 'scheduled' | 'failed';
+export type LimitStopOutcome = 'offered' | 'failed';
 
 export type LimitStopRunParams = {
   readonly runId: ProviderRunId;

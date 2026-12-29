@@ -895,7 +895,6 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
         resetAtMs: 0,
         state: 'scheduled',
         payload: '',
-        automaticStarts: 0,
         updatedAtMs: Date.now(),
         isSuperseded: false,
         isAgentRunning: false,

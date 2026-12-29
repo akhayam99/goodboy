@@ -3,8 +3,6 @@ import type { ProviderRunId, WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { readLaunchId } from '../../../shared/lib/readLaunchId';
 import { LATE_START_MAX_MS, RESET_GRACE_MS } from './constants';
-import { isContinueOnResetOn } from './isContinueOnResetOn';
-import { limitStopOf } from './limitStopOf';
 import { noticeLimitStop } from './noticeLimitStop';
 import { noticeLimitStopsElsewhere } from './noticeLimitStopsElsewhere';
 import { refreshLimitStops, type LimitStopRow } from './refreshLimitStops';
@@ -23,11 +21,6 @@ type EntryParams = LimitStopsDeps & {
 const startOrOffer = async ({ set, get, entry }: EntryParams): Promise<void> => {
   const { row, stop } = entry;
   const nowMs = Date.now();
-  const isAutomatic = row.state === 'scheduled' && row.automaticStarts > 0;
-  if (isAutomatic && !(await isContinueOnResetOn())) {
-    await setLimitStopScheduled({ set, get, runId: row.id, isScheduled: false });
-    return;
-  }
   if (row.state !== 'scheduled' || row.isAgentRunning || nowMs < row.resetAtMs + RESET_GRACE_MS) {
     return;
   }
@@ -44,11 +37,7 @@ const startOrOffer = async ({ set, get, entry }: EntryParams): Promise<void> => 
     }
     return;
   }
-  const stopToSend = isAutomatic ? limitStopOf({ row }) : stop;
-  if (stopToSend === null) {
-    return;
-  }
-  await startLimitStop({ set, get, stop: stopToSend, automaticCount: row.automaticStarts });
+  await startLimitStop({ set, get, stop });
 };
 
 const sweep = async ({ set, get, workspaceId }: SweepParams): Promise<void> => {

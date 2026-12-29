@@ -4,7 +4,6 @@ import {
   insertAgent,
   insertSession,
   insertWorkspace,
-  setSetting,
   listAgentsForSessions,
   purgeAgentForDelete,
   purgeSessionForDelete,
@@ -30,7 +29,6 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
-import { SETTING_LIMIT_CONTINUE_ON_RESET } from '../../../features/settings/settings';
 import type { SendTurnInput, SendTurnResult } from '../turn/types';
 import type { AppStore } from '../../store';
 import { createLimitStopsSlice } from '.';
@@ -588,122 +586,5 @@ describe('a start that does not go through', () => {
     warn.mockRestore();
     expect(sendTurn).not.toHaveBeenCalled();
     expect(shown()).toEqual({});
-  });
-});
-
-describe('continuing on its own', () => {
-  const turnOn = () => setSetting(storySqlite(), SETTING_LIMIT_CONTINUE_ON_RESET, 'true');
-
-  const countOf = async () => {
-    const [row] = await rowsOf<{ automatic_starts: number }>({
-      sql: 'SELECT automatic_starts FROM limit_continuations',
-    });
-    return row?.automatic_starts;
-  };
-
-  const hitLimitAgain = (index: number) => async (input: SendTurnInput) => {
-    input.onStarted?.();
-    const runId = brandId<ProviderRunId>({ value: `run-again-${index}` });
-    await moveAgentToRun(runId);
-    await slice().recordLimitStop({
-      stop: { ...stopOf({ runId }), resetAtMs: Date.now() + HOUR_MS },
-    });
-    return SENT;
-  };
-
-  it('is scheduled without a click and starts at the reset when the setting is on', async () => {
-    await turnOn();
-    const outcome = await slice().recordLimitStop({ stop: stopOf({ runId: RUN_1 }) });
-
-    expect(outcome).toBe('scheduled');
-    expect(shown()[RUN_1]?.isScheduled).toBe(true);
-    goTo(DUE_MS);
-    await slice().startDueLimitStops();
-    expect(sendTurn).toHaveBeenCalledOnce();
-  });
-
-  it('waits for the person when the setting is turned off before the reset', async () => {
-    await turnOn();
-    await slice().recordLimitStop({ stop: stopOf({ runId: RUN_1 }) });
-    await setSetting(storySqlite(), SETTING_LIMIT_CONTINUE_ON_RESET, 'false');
-    await slice().startDueLimitStops();
-    expect(await rows()).toEqual([{ id: 'run-1', state: 'offered' }]);
-    expect(shown()[RUN_1]?.isScheduled).toBe(false);
-    goTo(DUE_MS);
-    await slice().startDueLimitStops();
-    expect(sendTurn).not.toHaveBeenCalled();
-
-    await clickContinue();
-
-    expect(sendTurn).toHaveBeenCalledOnce();
-  });
-
-  it('never carries a forced start or a one time permission into its own start', async () => {
-    await turnOn();
-    const stop = stopOf({ runId: RUN_1 });
-    await slice().recordLimitStop({
-      stop: { ...stop, input: { ...stop.input, force: true, permissionOnceAllows: ['Bash'] } },
-    });
-    goTo(DUE_MS);
-    await slice().startDueLimitStops();
-
-    expect(sendTurn.mock.calls[0]?.[0].force).toBeUndefined();
-    expect(sendTurn.mock.calls[0]?.[0].permissionOnceAllows).toBeUndefined();
-  });
-
-  it('starts at most 3 times in a row, then waits for the person', async () => {
-    await turnOn();
-    await slice().recordLimitStop({ stop: stopOf({ runId: RUN_1 }) });
-    goTo(DUE_MS);
-    for (const index of [1, 2, 3]) {
-      expect(await countOf()).toBe(index);
-      sendTurn.mockImplementationOnce(hitLimitAgain(index));
-      await slice().startDueLimitStops();
-      await vi.waitFor(() => expect(Object.keys(shown())).toEqual([`run-again-${index}`]));
-      goTo(Date.now() + HOUR_MS + MINUTE_MS);
-    }
-    await slice().startDueLimitStops();
-
-    expect(sendTurn).toHaveBeenCalledTimes(3);
-    expect(await rows()).toEqual([{ id: 'run-again-3', state: 'offered' }]);
-    expect(slice().notifications).toMatchObject([
-      {
-        title: 'Stopped after 3 usage limits in a row',
-        body: 'implementer waits for you. Continue it from the session.',
-      },
-    ]);
-  });
-
-  it('counts again from the start after a click', async () => {
-    await turnOn();
-    await slice().recordLimitStop({ stop: stopOf({ runId: RUN_1 }) });
-    await slice().cancelLimitContinue({ runId: RUN_1 });
-    await clickContinue();
-    expect(await countOf()).toBe(0);
-  });
-
-  it('starts nothing after the person cancels it', async () => {
-    await turnOn();
-    await slice().recordLimitStop({ stop: stopOf({ runId: RUN_1 }) });
-    await slice().cancelLimitContinue({ runId: RUN_1 });
-    goTo(DUE_MS);
-    await slice().startDueLimitStops();
-
-    expect(sendTurn).not.toHaveBeenCalled();
-  });
-
-  it.each<readonly [string, Partial<LimitStop>]>([
-    ['more than a day away', { resetAtMs: NOW_MS + 24 * HOUR_MS + 1 }],
-    [
-      'of an agent that works for the Lead',
-      { input: { ...stopOf({ runId: RUN_1 }).input, origin: 'delegation' } },
-    ],
-  ])('waits for a click for a limit %s', async (_case, change) => {
-    await turnOn();
-    const outcome = await slice().recordLimitStop({
-      stop: { ...stopOf({ runId: RUN_1 }), ...change },
-    });
-
-    expect(outcome).toBe('offered');
   });
 });

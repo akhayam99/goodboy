@@ -13,7 +13,6 @@ import { sessionById } from '../sessions/sessionIndex';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
 import type { SendTurnResult } from '../turn/types';
-import { automaticStarts } from './automaticStarts';
 import { START_WAIT_MAX_MS } from './constants';
 import { keepLimitStops } from './keepLimitStops';
 import { limitStopReads } from './limitStopReads';
@@ -24,10 +23,6 @@ import type { LimitStopsDeps } from './types';
 
 type Params = LimitStopsDeps & {
   readonly stop: LimitStop;
-};
-
-type StartParams = Params & {
-  readonly automaticCount: number;
 };
 
 type SettledParams = Params & {
@@ -85,7 +80,7 @@ const settleFailed = async ({ set, get, stop, error, hasStarted }: FailedParams)
   });
 };
 
-const sendStoppedTurn = async ({ set, get, stop, automaticCount }: StartParams): Promise<void> => {
+const sendStoppedTurn = async ({ set, get, stop }: Params): Promise<void> => {
   if (get().transcripts[stop.agentId] === undefined) {
     await get().loadAgentTranscript(stop.sessionId, stop.agentId);
   }
@@ -109,25 +104,18 @@ const sendStoppedTurn = async ({ set, get, stop, automaticCount }: StartParams):
     void forget({ stop });
     release();
   };
-  automaticStarts.open({ agentId: stop.agentId, count: automaticCount });
   const finished = get()
     .sendTurn({ ...stop.input, ...(stop.input.force === true && { force: false }), onStarted })
     .then(
       (result) => (hasStarted ? undefined : settleUnstarted({ set, get, stop, result })),
       (error: unknown) => settleFailed({ set, get, stop, error, hasStarted }),
-    )
-    .finally(() => automaticStarts.close({ agentId: stop.agentId }));
+    );
   const timer = setTimeout(release, START_WAIT_MAX_MS);
   await Promise.race([started, finished]);
   clearTimeout(timer);
 };
 
-export const startLimitStop = async ({
-  set,
-  get,
-  stop,
-  automaticCount,
-}: StartParams): Promise<void> => {
+export const startLimitStop = async ({ set, get, stop }: Params): Promise<void> => {
   const isClaimed = await claimLimitContinuation({
     db: tauriDatabase,
     id: stop.runId,
@@ -142,7 +130,7 @@ export const startLimitStop = async ({
     limitStops: keepLimitStops({ stops: state.limitStops, withoutRunId: stop.runId }),
   }));
   try {
-    await sendStoppedTurn({ set, get, stop, automaticCount });
+    await sendStoppedTurn({ set, get, stop });
   } catch (error) {
     await settleFailed({ set, get, stop, error, hasStarted: false });
   }

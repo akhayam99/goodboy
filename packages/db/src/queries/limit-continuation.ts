@@ -40,7 +40,6 @@ type ContinuationRow = {
   readonly reset_at: number;
   readonly state: string;
   readonly payload_json: string;
-  readonly automatic_starts: number;
   readonly updated_at: number;
   readonly is_superseded: number;
   readonly is_agent_running: number;
@@ -71,7 +70,6 @@ const continuationOf = ({ row }: RowParams): StoredLimitContinuation | null => {
     resetAtMs: row.reset_at,
     state,
     payload: row.payload_json,
-    automaticStarts: row.automatic_starts,
     updatedAtMs: row.updated_at,
     isSuperseded: row.is_superseded === 1,
     isAgentRunning: row.is_agent_running === 1,
@@ -93,9 +91,9 @@ export const replaceLimitContinuation = async ({
       { sql: 'DELETE FROM limit_continuations WHERE agent_id = ?', params: [agentId] },
       {
         sql: `INSERT INTO limit_continuations
-            (id, agent_id, session_id, provider, reset_at, state, payload_json, automatic_starts,
+            (id, agent_id, session_id, provider, reset_at, state, payload_json,
              created_at, updated_at)
-          SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${IS_AGENT_LIVE}`,
+          SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${IS_AGENT_LIVE}`,
         params: [
           id,
           agentId,
@@ -104,7 +102,6 @@ export const replaceLimitContinuation = async ({
           continuation.resetAtMs,
           continuation.state,
           continuation.payload,
-          continuation.automaticStarts,
           updatedAtMs,
           updatedAtMs,
           agentId,
@@ -184,7 +181,7 @@ export const moveLimitContinuation = async ({
 }: MoveParams): Promise<boolean> => {
   const { rowsAffected } = await db.execute(
     `UPDATE limit_continuations
-     SET state = ?, automatic_starts = 0, claimed_launch = NULL, updated_at = ?
+     SET state = ?, claimed_launch = NULL, updated_at = ?
      WHERE id = ? AND state = ?`,
     [to, nowMs, id, from],
   );
@@ -243,7 +240,7 @@ export const releaseStaleLimitContinuations = async ({
 }: ReleaseParams): Promise<number> => {
   const { rowsAffected } = await db.execute(
     `UPDATE limit_continuations
-     SET state = 'offered', automatic_starts = 0, claimed_launch = NULL, updated_at = ?
+     SET state = 'offered', claimed_launch = NULL, updated_at = ?
      WHERE state = 'starting'
        AND ((? IS NOT NULL AND claimed_launch IS NOT ?) OR updated_at < ?)`,
     [nowMs, launchId, launchId, nowMs - STUCK_START_MS],
@@ -284,7 +281,7 @@ export const offerSessionContinuationsStatement = ({
   nowMs,
 }: SessionStatementParams): PlainStatement => ({
   sql: `UPDATE limit_continuations
-    SET state = 'offered', automatic_starts = 0, claimed_launch = NULL, updated_at = ?
+    SET state = 'offered', claimed_launch = NULL, updated_at = ?
     WHERE session_id = ?`,
   params: [nowMs, sessionId],
 });

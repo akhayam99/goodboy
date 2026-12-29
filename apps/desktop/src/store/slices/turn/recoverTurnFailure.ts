@@ -441,7 +441,7 @@ export const recoverTurnFailure = async ({ set, get, lease, ctx, err, runOnce }:
         kind: 'error',
         severity: 'warning',
         title: 'Provider at its usage limit',
-        body: usageLimitNoticeOf({ provider, outcome, resetWords }),
+        body: usageLimitNoticeOf({ provider, resetWords }),
         sessionId,
         workspaceId: session.workspaceId,
         coalesceKey: `provider-usage-limit:${provider}`,

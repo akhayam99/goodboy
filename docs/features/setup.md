@@ -198,7 +198,6 @@ Its pages sit in their own list at its left, which folds. Each page is one thing
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
 - **Glass** lets your desktop show through the left column, the bars and the menus. The page you read stays solid. Search or run has it too: **Turn on glass** and **Turn off glass**. The choice is remembered on this Mac.
 - **When an agent needs you** holds **Banner** and **Number on the Dock icon**. The banner asks once and the number starts on. Both are remembered on this Mac.
-- **Usage limits** holds **Continue after a usage limit**, off at first. It starts a stopped agent again when its limit resets, up to 3 times in a row.
 - **When the app opens** holds **Go back to the last workspace**.
 
 #### Voice and meetings

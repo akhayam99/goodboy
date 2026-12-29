@@ -46,9 +46,7 @@ describe('m272 limit continuations', () => {
     await migrate(db, migrations);
 
     await insert({ db, id: 'run-1' });
-    expect(await db.select('SELECT id, automatic_starts FROM limit_continuations')).toEqual([
-      { id: 'run-1', automatic_starts: 0 },
-    ]);
+    expect(await db.select('SELECT id FROM limit_continuations')).toEqual([{ id: 'run-1' }]);
     expect(await db.select('SELECT id FROM agents')).toEqual([{ id: 'a1' }]);
   });
 

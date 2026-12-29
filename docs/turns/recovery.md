@@ -226,13 +226,6 @@ provider sign-ins are read.
   goes back to `offered` with a notice.
 - The stored request never holds `force`, the one time permissions or the
   answers to asks. A resumed turn passes the budget check like any other.
-- With `limits.continue_on_reset` on (**Continue after a usage limit**, off by
-  default), `recordLimitStop` writes the row `scheduled` at once when the reset
-  is within 24 hours. The Lead and the agents it started stay `offered`
-  (`isStartedOnItsOwn`). `automatic_starts` counts the starts in a row without
-  a click; after 3 the row is `offered` with a notice. Every check reads the
-  setting again, and with it off these rows go back to `offered`. These starts always send
-  the stored request, never the fuller one still in memory.
 - The main window says once per launch when a due row belongs to another
   workspace.
 

@@ -204,7 +204,6 @@ describe('sendTurn keeps the executed combo across a retry', () => {
         resetAtMs: 0,
         state: 'scheduled',
         payload: '',
-        automaticStarts: 0,
         updatedAtMs: Date.now(),
         isSuperseded: false,
         isAgentRunning: false,

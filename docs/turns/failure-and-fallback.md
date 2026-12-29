@@ -118,7 +118,7 @@ error text (`limitResetAtOf`), and the provider cooldown uses the same one.
 With a reset time, `recordLimitStop` (`store/slices/limitStops/`) saves the
 request in `limit_continuations`, and only once it is saved the error row
 offers **Continue at** that time next to **Retry**. Nothing is scheduled until
-the person clicks, unless `limits.continue_on_reset` is on. Starting it, and what drops it, is in
+the person clicks. Starting it, and what drops it, is in
 [recovery.md](recovery.md#a-continue-after-a-usage-limit).
 
 Any other failure leaves the agent in `error` with a retryable error event.
