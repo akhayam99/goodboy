@@ -10,14 +10,16 @@ mod pty_tests;
 
 const MARK_EACH_END: &str = r"
 $global:GoodboyPrompt = $function:prompt;
-$global:GoodboySeen = [int](Get-History -Count 1 | ForEach-Object Id);
+$global:GoodboySeen = -1;
 $global:GoodboyFault = $Error | Select-Object -First 1;
 $global:LASTEXITCODE = 0;
 function global:prompt {
   $was = @($?, $global:LASTEXITCODE, $global:Error.ToArray(), (& $global:GoodboyPrompt));
   Set-StrictMode -Off;
   $ran = Get-History -Count 1;
-  if ($ran.Id -gt $global:GoodboySeen) {
+  if ($global:GoodboySeen -lt 0) {
+    $global:GoodboySeen = [int]$ran.Id
+  } elseif ($ran.Id -gt $global:GoodboySeen) {
     $global:GoodboySeen = $ran.Id;
     $fault = $was[2][0];
     $isOld = [object]::ReferenceEquals($fault, $global:GoodboyFault);

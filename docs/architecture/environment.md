@@ -113,7 +113,15 @@ The shells live in `windows_shell.rs`:
   print the same `633;D;<code>;<command>` mark the zsh hook prints. Nothing is
   written to a profile or to disk. The person's prompt runs first, so it still
   reads `$?` and `$LASTEXITCODE` of the command. The code is 0 when `$?` holds,
-  1 when the command left a new error, else `$LASTEXITCODE`. `SHELL` is not set.
+  1 when the command left a new error, else `$LASTEXITCODE`. The first prompt
+  marks nothing: what ran before it is that line. `SHELL` is not set.
+- **A command Goodboy types** into a terminal is built by `shared/utils/shellQuote`,
+  `shellWord`, `cdCommand` and `commandThen`, never by hand. Windows PowerShell
+  5.1 has no `&&`, so there "then" is `; if ($?) { ... }`. Several lines are
+  joined with Shift+Enter (`typedCommandOf`): a pasted line end puts the next line
+  above the last one. The line is cleared with Ctrl+End and Ctrl+Home
+  (`changeDirectoryInput`), because Ctrl+E and Ctrl+U print themselves.
+  `windows_shell/pty_tests.rs` types all of it into both PowerShells.
 - **A project script** runs as `bash -c <body>` in Git Bash when it is found
   (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
   under `Git` in the Program Files folders and `%LOCALAPPDATA%\Programs`).
@@ -133,10 +141,9 @@ The shells live in `windows_shell.rs`:
 
 The lifecycle rows have a Windows column (`win32` in
 `packages/core/src/providers/provider-commands.ts` and in
-`provider_commands.rs`). A vendor's own documented Windows command goes there.
-When none is documented the column is `null` (`None` in Rust): the step is
-refused as `unavailable` and the card shows the provider's docs link instead of
-running a guess.
+`provider_commands.rs`). A vendor's own documented Windows command goes there,
+run once on a clean Windows machine first, and the folder it installs into goes
+in `path_env/install_dirs.rs`.
 
 ### Saved secrets on Windows
 

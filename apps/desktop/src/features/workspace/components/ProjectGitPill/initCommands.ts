@@ -1,4 +1,6 @@
 import type { WorkspaceGitState } from '@goodboy/types';
+import { commandThen } from '../../../../shared/utils/commandThen';
+import { shellQuote } from '../../../../shared/utils/shellQuote';
 
 export type InitCommand = {
   readonly title: string;
@@ -12,12 +14,15 @@ type Params = {
 };
 
 export const initCommands = ({ rootPath, state }: Params): ReadonlyArray<InitCommand> => {
-  const at = `git -C "${rootPath}"`;
+  const at = `git -C ${shellQuote({ value: rootPath })}`;
   const commit: InitCommand = {
     title: 'Make the first commit',
     detail:
       'Write a .gitignore first so secrets and build output stay out. A session branches off this commit, so what you commit is what an agent starts from.',
-    command: `${at} add -A && ${at} commit -m "chore: initial commit"`,
+    command: commandThen({
+      first: `${at} add -A`,
+      next: `${at} commit -m "chore: initial commit"`,
+    }),
   };
   const remote: InitCommand = {
     title: 'Add a remote (optional)',

@@ -1,3 +1,4 @@
+import { commandThen } from '../../shared/utils/commandThen';
 import { shellQuote } from '../../shared/utils/shellQuote';
 import { pushFixCommand } from './pushFixCommand';
 
@@ -7,4 +8,7 @@ type Params = {
 };
 
 export const keepOriginCommand = ({ branch, remoteSha }: Params): string =>
-  `git rebase ${shellQuote({ value: remoteSha })} && ${pushFixCommand({ branch, remoteSha: null })}`;
+  commandThen({
+    first: `git rebase ${shellQuote({ value: remoteSha })}`,
+    next: pushFixCommand({ branch, remoteSha: null }),
+  });

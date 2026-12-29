@@ -18,6 +18,25 @@ fn typed(tab: &Tab, line: &str) {
         .expect("type a line");
 }
 
+const CLEAR_LINE: &str = "\u{1b}[1;5F\u{1b}[1;5H";
+const SHIFT_ENTER: &str = "\u{1b}[13;28;13;1;16;1_\u{1b}[13;28;13;0;16;1_";
+
+fn every_powershell() -> [PathBuf; 2] {
+    let built_in = crate::path_env::system32()
+        .join("WindowsPowerShell")
+        .join("v1.0")
+        .join("powershell.exe");
+    [built_in, powershell()]
+}
+
+fn marked(shell: &Path) -> Tab {
+    let mut command = portable_pty::CommandBuilder::new(shell);
+    command.args(terminal_args(true));
+    let tab = Tab::with(Road::Shell, command);
+    tab.wait_for("PS ");
+    tab
+}
+
 fn wait_for_code(tab: &Tab, code: i32, command: &str) {
     tab.wait_until(command, |tab| {
         marks_of(tab)
@@ -117,4 +136,68 @@ fn the_agent_env_points_claude_at_git_bash() {
         .and_then(|(_, value)| value.map(PathBuf::from));
 
     assert_eq!(named, git_bash());
+}
+
+#[test]
+fn the_first_mark_is_the_first_command_of_the_person() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+        typed(&tab, "cmd /c exit 3");
+        wait_for_code(&tab, 3, "cmd /c exit 3");
+
+        assert_eq!(marks_of(&tab).len(), 1, "{}", shell.display());
+    }
+}
+
+#[test]
+fn a_typed_command_goes_on_only_after_the_folder() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+
+        let ran = "cd 'C:\\Windows'; if ($?) { cmd /c exit 3 }";
+        typed(&tab, ran);
+        wait_for_code(&tab, 3, ran);
+
+        let kept = "cd 'C:\\goodboy no'; if ($?) { Write-Output ran-$(6*7) }";
+        typed(&tab, kept);
+        wait_for_code(&tab, 1, kept);
+        assert!(!tab.text().contains("ran-42"), "{}", shell.display());
+    }
+}
+
+#[test]
+fn lines_typed_together_keep_their_order_and_wait_for_enter() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+        let both =
+            format!("Write-Output one-$(6*7){SHIFT_ENTER}Write-Output two-$(6*7); cmd /c exit 4");
+
+        tab.attached
+            .input
+            .send(both.into_bytes())
+            .expect("type two lines");
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        assert!(!tab.text().contains("one-42"), "{}", shell.display());
+
+        typed(&tab, "");
+        tab.wait_for("two-42");
+        let text = tab.text();
+        assert!(text.find("one-42") < text.find("two-42"), "{text:?}");
+    }
+}
+
+#[test]
+fn a_folder_change_clears_what_was_typed() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+
+        tab.attached
+            .input
+            .send(b"leftover words".to_vec())
+            .expect("type some words");
+        tab.wait_for("words");
+        typed(&tab, &format!("{CLEAR_LINE}cd 'C:\\Windows'"));
+
+        wait_for_code(&tab, 0, "cd 'C:\\Windows'");
+    }
 }
