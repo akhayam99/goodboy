@@ -1,6 +1,8 @@
 pub(crate) mod cancel;
 #[cfg(windows)]
 pub(crate) mod conpty;
+#[cfg(test)]
+mod contract_tests;
 pub(crate) mod detach;
 pub(crate) mod engine_helper;
 #[cfg(windows)]
@@ -18,6 +20,8 @@ pub(crate) mod named_pipe;
 #[cfg(windows)]
 pub(crate) mod native_binary;
 pub(crate) mod open;
+#[cfg(test)]
+pub(crate) mod play;
 pub(crate) mod probe;
 pub(crate) mod provider_helpers;
 pub(crate) mod pty;

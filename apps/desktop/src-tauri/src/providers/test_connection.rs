@@ -394,6 +394,7 @@ mod tests {
         assert!(copilot_config_models(&text).is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn each_cli_answers_through_its_own_list_command() {
         let fake = FakeCli::stage("ok");
@@ -422,6 +423,7 @@ mod tests {
         }
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_cli_that_lists_nothing_returns_no_models() {
         let fake = FakeCli::stage("empty-models");

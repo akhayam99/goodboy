@@ -10,41 +10,32 @@
 `.github/workflows/windows.yml` runs on a push to `ak/windows` or an
 `ak/windows-*` branch, and by hand with
 `gh workflow run windows.yml --ref <branch>`. It never runs on a pull request.
-It runs on `windows-latest` for the app crate, with the same features as the
-Linux job of `rust.yml` and a stub frontend page:
+Two jobs run side by side on `windows-latest`, for the app crate, with the same
+features as the Linux job of `rust.yml` and a stub frontend page:
 
-- `cargo check --locked`
-- `cargo clippy --locked --all-targets -- -D warnings`
-- `cargo test --locked --no-run`: every test compiles.
-- `cargo test --locked --lib 'path_env::'`: the spawn tests run, the Windows
-  ones included (`path_env/windows_tests.rs`).
-- `cargo test --locked --lib -- 'proc::conpty::' 'bootstrap::lock::' 'proc::pty::'`:
-  the process lifecycle tests (a pty tree ended by a close and by a dropped
-  job, an interactive cmd echo with resize and exit, exit code 259, lock
-  liveness).
-- `cargo test --locked --lib` filtered to `windows_git_tests`, `native_path`,
-  `dir_link` and `worktree::root`: a worktree past 260 characters, a locked
-  file during removal, the short worktree folder, junctions and path compare.
-- `cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'`:
-  the shells (PowerShell terminal marks, the terminal without marks, a cmd
-  terminal, a script in Git Bash and in a `.cmd` file, the Git Bash env), the
-  Credential Manager round trip of a secret over 2560 bytes, and the
-  PowerShell lifecycle script with a fake `npm.cmd`. The runner ships Git for
-  Windows, so the Git Bash test fails if it is not found.
-- `cargo test --locked --lib -- 'query_bridge::' 'proc::windows_pipe::'`: the
-  query bridge over its named pipe (a round trip, an anonymous client
-  refused, a squatted name never served, a turn's grandchild found by its
-  ancestry).
-  Other modules' tests run here once their Windows half lands; add their
-  filter as a step of its own.
-- `cargo test --locked --lib -- 'launch_smoke::'`: the launch smoke, a hidden
-  mode of the app meant for an installed build (a fake npm agent shim answers one
-  pty turn, a wrong answer and a failing exit are caught, the database opens
-  in WAL mode).
+- **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`.
+- **windows tests**: every test compiles, then the ones with a Windows half run
+  and must pass:
+  - `proc::contract_tests`: a run is heard to its end, takes along what it
+    started, and dies whole on a stop. The same scenes run on a Mac and on
+    Linux, played by the test binary itself (`proc/play.rs`), so no shell is
+    needed.
+  - `path_env`, `proc::conpty`, `proc::pty`, `bootstrap::lock`: starting, a
+    terminal's tree, a resize and an exit, lock liveness.
+  - `windows_git_tests`, `native_path`, `dir_link`, `worktree::root`: a worktree
+    past 260 characters, a locked file during removal, the short worktree
+    folder, junctions and path compare.
+  - `windows_shell`, `secrets`, `provider_commands`: the shells, the Credential
+    Manager round trip of a secret over 2560 bytes, the lifecycle script with a
+    fake `npm.cmd`. The runner ships Git for Windows.
+  - `query_bridge`, `proc::windows_pipe`: the query bridge over its named pipe.
+  - `launch_smoke`: a hidden mode of the app meant for an installed build.
+- The last step runs every other Rust test too. It can't fail the job yet: it
+  lists what still needs a Windows half or a `cfg(unix)` gate.
 
-The cargo cache is keyed on `Cargo.lock` and the toolchain, like the Linux
-one. The `toolchain pin` step of `rust.yml` reads this workflow too, so a
-toolchain bump moves it with the others.
+The cargo cache is keyed on `Cargo.lock` and the toolchain and is saved even
+when a test fails. The `toolchain pin` step of `rust.yml` reads this workflow
+too, so a toolchain bump moves it with the others.
 
 ## Keeping it green
 
