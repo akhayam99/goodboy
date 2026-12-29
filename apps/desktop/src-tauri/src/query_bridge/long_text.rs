@@ -69,7 +69,7 @@ pub(super) fn with_files_read(
         let source = source
             .or_else(|| tokens.next().map(String::as_str))
             .ok_or_else(|| format!("--{name}-file needs a path, or - for stdin"))?;
-        let bytes = read(source).map_err(|error| format!("cannot read {source}: {error}"))?;
+        let bytes = read(source).map_err(|error| format!("reading {source} failed: {error}"))?;
         let text = text_of(bytes).ok_or_else(|| format!("{source} is not UTF-8 text"))?;
         out.push(format!("--{name}={text}"));
     }

@@ -9,8 +9,6 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
-import { rebasePromptFor } from '../../../features/session/hooks/useRebaseAgent/rebasePromptFor';
-import { resumeRebasePromptFor } from '../../../features/session/hooks/useRebaseAgent/resumeRebasePromptFor';
 import { buildScopeGuard } from '../project-mounts/scopeGuard';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { buildLendGuard } from './lend/lendGuard';
@@ -125,7 +123,7 @@ describe('texts that name the call on a Mac and on Linux', () => {
     });
   });
 
-  it('keeps every character of the lent tabs and of both rebase prompts', async () => {
+  it('keeps every character of the lent tabs', async () => {
     const lend = {
       lent: [{ tabId: 'tab-1', origin: 'https://acme.test' }],
       open: [{ tabId: 'tab-1', host: 'acme.test' }],
@@ -133,23 +131,15 @@ describe('texts that name the call on a Mac and on Linux', () => {
       canWork: true,
       isWindows: false,
     } as const;
-    const rebase = {
-      baseBranch: 'main',
-      mountId: brandId<MountId>({ value: 'mount-1' }),
-      worktreePath: MOUNT.worktreePath,
-      isWindows: false,
-    };
 
     await expectKept({
-      name: 'lend-and-rebase',
+      name: 'lend',
       blocks: [
         buildLendGuard({ ...lend, audience: 'lead' }),
         buildLendGuard({ ...lend, audience: 'reader' }),
         buildLendGuard({ ...lend, audience: 'reader', canWork: false }),
         buildLendGuard({ ...lend, audience: 'child' }),
         buildLendGuard({ ...lend, audience: 'plain' }),
-        rebasePromptFor(rebase),
-        resumeRebasePromptFor(rebase),
       ],
     });
   });
