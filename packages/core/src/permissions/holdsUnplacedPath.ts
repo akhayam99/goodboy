@@ -17,6 +17,8 @@ export const holdsUnplacedPath = ({ pattern, toolName, input }: Params): boolean
     pattern.tool === toolName || (pattern.tool === 'Read' && SEARCH_TOOLS.has(toolName));
   const hasPath = (pattern.argsMatcher ?? '') !== '';
   const isUnplaced =
-    path !== null && rulePathOf({ path }) === null && !isPlainRelativePath({ path });
+    path !== null &&
+    rulePathOf({ path, isWindows: true }) === null &&
+    !isPlainRelativePath({ path });
   return isOfTool && hasPath && isUnplaced;
 };

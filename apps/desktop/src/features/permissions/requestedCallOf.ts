@@ -1,4 +1,4 @@
-import { askedCommandOf } from '@goodboy/core/permissions';
+import { askReader } from '../../shared/platform/askReader';
 import { toolFilePath } from '../chat/utils/toolFilePath';
 
 type Params = {
@@ -7,6 +7,6 @@ type Params = {
 };
 
 export const requestedCallOf = ({ toolName, input }: Params): string | null => {
-  const command = askedCommandOf({ toolName, input })?.trim() ?? '';
+  const command = askReader().askedCommandOf({ toolName, input })?.trim() ?? '';
   return command === '' ? toolFilePath({ input }) : command;
 };

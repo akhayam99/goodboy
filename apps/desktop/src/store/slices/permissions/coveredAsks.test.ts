@@ -12,7 +12,7 @@ vi.mock('../../../features/permissions/permissions', async () =>
   (await import('../../storyHarness')).permissionsModuleMock(),
 );
 
-import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { brandId, type AgentId, type ProviderRunId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -60,7 +60,14 @@ beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 beforeEach(async () => {
+  vi.stubGlobal('navigator', {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+  });
   await resetStoryStore();
   useAppStore.setState({
     sessions: [session],
@@ -68,7 +75,7 @@ beforeEach(async () => {
   });
 });
 
-it('a PowerShell rule answers only the asks whose whole command it can read', async () => {
+it('on Windows a PowerShell rule answers only the asks whose whole command it can read', async () => {
   const toolName = 'PowerShell';
   ask({ toolUseId: 'tu-1', toolName, command: 'git status' });
   ask({ toolUseId: 'tu-2', toolName, command: 'git status --short' });

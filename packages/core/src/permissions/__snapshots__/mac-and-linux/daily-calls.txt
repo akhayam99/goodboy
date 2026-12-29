@@ -1,0 +1,161 @@
+# Bash {"command":"git status"}
+decision: allow by allow Bash(git *)
+alone: allow by allow Bash(git *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"git status *"},"label":"Always allow \"git status\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(git status) for call
+agent: {"kind":"row","fact":"The scout grants cover it, so it was not run: git status. Continue the agent."}
+named: git status
+
+# Bash {"command":"git push origin main"}
+decision: deny by deny Bash(git push *)
+alone: allow by allow Bash(git *)
+alone: deny by deny Bash(git push *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"git push *"},"label":"Always allow \"git push\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(git push origin main) for call
+agent: {"kind":"card"}
+named: git push origin main
+
+# Bash {"command":"pnpm test"}
+decision: deny by ask Bash(pnpm *)
+alone: deny by ask Bash(pnpm *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"pnpm test *"},"label":"Always allow \"pnpm test\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(pnpm test) for call
+agent: {"kind":"row","fact":"The scout grants cover it, so it was not run: pnpm test. Continue the agent."}
+named: pnpm test
+
+# Bash {"command":"pnpm --filter payments-api test"}
+decision: deny by ask Bash(pnpm *)
+alone: deny by ask Bash(pnpm *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"pnpm *"},"label":"Always allow \"pnpm\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(pnpm --filter payments-api test) for call
+agent: {"kind":"card"}
+named: pnpm --filter payments-api test
+
+# Bash {"command":"rm -rf node_modules"}
+decision: deny by deny Bash(rm -rf *)
+alone: deny by deny Bash(rm -rf *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"rm *"},"label":"Always allow \"rm\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(rm -rf node_modules) for call
+agent: {"kind":"card"}
+named: rm -rf node_modules
+
+# Bash {"command":"ls -la /Users/rowan/repos/ledger-core"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"ls *"},"label":"Always allow \"ls\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(ls -la /Users/rowan/repos/ledger-core) for call
+agent: {"kind":"card"}
+named: ls -la /Users/rowan/repos/ledger-core
+
+# Bash {"command":"\"$GOODBOY_BIN\" query github pr --id 4"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"\"$GOODBOY_BIN\" query github pr *"},"label":"Always allow \"$GOODBOY_BIN query github pr\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":false}
+once: Bash("$GOODBOY_BIN" query github pr --id 4) for call
+agent: {"kind":"row","fact":"The scout grants cover it, so it was not run: \"$GOODBOY_BIN\" query github pr --id 4. Continue the agent."}
+named: "$GOODBOY_BIN" query github pr --id 4
+
+# Bash {"command":"gh api graphql -f query=x"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"gh *"},"label":"Always allow \"gh\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(gh api graphql -f query=x) for call
+agent: {"kind":"bridge","fact":"gh api graphql is not run. Read the pull request, its checks and its review threads with `\"$GOODBOY_BIN\" query github pr`, `pr-checks` and `pr-comments`. Continue the agent."}
+named: gh api graphql -f query=x
+
+# Read {"file_path":"/Users/rowan/repos/ledger-core/src/index.ts"}
+decision: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+alone: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/src/**"},"label":"Always allow reads in ledger-core/src","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/src/**"},"sessionLabel":"Allow reads in ledger-core/src in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/repos/ledger-core/src/index.ts) for call
+agent: {"kind":"card"}
+named: Read /Users/rowan/repos/ledger-core/src/index.ts
+
+# Read {"file_path":"/home/rowan/repos/ledger-core/src/index.ts"}
+decision: allow by allow Read(//home/rowan/repos/**)
+alone: allow by allow Read(//home/rowan/repos/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/src/**"},"label":"Always allow reads in ledger-core/src","sessionPattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/src/**"},"sessionLabel":"Allow reads in ledger-core/src in this session","isSavable":true,"isDeniable":true}
+once: Read(//home/rowan/repos/ledger-core/src/index.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /home/rowan/repos/ledger-core/src/index.ts. Continue the agent without it."}
+named: Read /home/rowan/repos/ledger-core/src/index.ts
+
+# Read {"file_path":"/Users/rowan/repos/caffè/perché.md"}
+decision: allow by allow Read(//Users/rowan/repos/caffè/**)
+alone: allow by allow Read(//Users/rowan/repos/caffè/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/caffè/**"},"label":"Always allow reads in repos/caffè","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/caffè/**"},"sessionLabel":"Allow reads in repos/caffè in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/repos/caffè/perché.md) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /Users/rowan/repos/caffè/perché.md. Continue the agent without it."}
+named: Read /Users/rowan/repos/caffè/perché.md
+
+# Read {"file_path":"/Users/rowan/repos/caffè/perché.md"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/caffè/**"},"label":"Always allow reads in repos/caffè","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/caffè/**"},"sessionLabel":"Allow reads in repos/caffè in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/repos/caffè/perché.md) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /Users/rowan/repos/caffè/perché.md. Continue the agent without it."}
+named: Read /Users/rowan/repos/caffè/perché.md
+
+# Read {"file_path":"/Users/rowan/My Repos/ledger core/a b.ts"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/My Repos/ledger core/**"},"label":"Always allow reads in My Repos/ledger core","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/My Repos/ledger core/**"},"sessionLabel":"Allow reads in My Repos/ledger core in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/My Repos/ledger core/a b.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /Users/rowan/My Repos/ledger core/a b.ts. Continue the agent without it."}
+named: Read /Users/rowan/My Repos/ledger core/a b.ts
+
+# Read {"file_path":"/Users/rowan/.ssh/id_ed25519"}
+decision: deny by deny Read(//Users/rowan/.ssh/**)
+alone: deny by deny Read(//Users/rowan/.ssh/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/.ssh/**"},"label":"Always allow reads in rowan/.ssh","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/.ssh/**"},"sessionLabel":"Allow reads in rowan/.ssh in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/.ssh/id_ed25519) for call
+agent: {"kind":"card"}
+named: Read /Users/rowan/.ssh/id_ed25519
+
+# Read {"file_path":"/Users/Rowan/Repos/Ledger-Core/README.md"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/Rowan/Repos/Ledger-Core/**"},"label":"Always allow reads in Repos/Ledger-Core","sessionPattern":{"tool":"Read","argsMatcher":"//Users/Rowan/Repos/Ledger-Core/**"},"sessionLabel":"Allow reads in Repos/Ledger-Core in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/Rowan/Repos/Ledger-Core/README.md) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /Users/Rowan/Repos/Ledger-Core/README.md. Continue the agent without it."}
+named: Read /Users/Rowan/Repos/Ledger-Core/README.md
+
+# Grep {"pattern":"refund","path":"/Users/rowan/repos/ledger-core/src"}
+decision: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+alone: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/src/**"},"label":"Always allow reads in ledger-core/src","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/src/**"},"sessionLabel":"Allow reads in ledger-core/src in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/repos/ledger-core/src/**) for turn
+agent: {"kind":"card"}
+named: Grep /Users/rowan/repos/ledger-core/src
+
+# Glob {"pattern":"*.ts","path":"/Users/rowan/repos/ledger-core/"}
+decision: allow by allow Glob()
+alone: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+alone: allow by allow Glob()
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/**"},"label":"Always allow reads in repos/ledger-core","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/**"},"sessionLabel":"Allow reads in repos/ledger-core in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/repos/ledger-core/**) for turn
+agent: {"kind":"card"}
+named: Glob /Users/rowan/repos/ledger-core/
+
+# Edit {"file_path":"/Users/rowan/repos/ledger-core/a.ts","old_string":"1","new_string":"2"}
+decision: allow by allow Edit()
+alone: allow by allow Edit()
+offer: {"pattern":{"tool":"Edit"},"label":"Always allow edits","sessionPattern":{"tool":"Edit"},"sessionLabel":"Allow all edits in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"Edit","field":"*","value":"{\"file_path\":\"/Users/rowan/repos/ledger-core/a.ts\",\"old_string\":\"1\",\"new_string\":\"2\"}"} for call
+agent: {"kind":"card"}
+named: Edit /Users/rowan/repos/ledger-core/a.ts
+
+# Write {"file_path":"/Users/rowan/repos/ledger-core/a.ts","content":"x"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Write"},"label":"Always allow edits","sessionPattern":{"tool":"Write"},"sessionLabel":"Allow all edits in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"Write","field":"*","value":"{\"file_path\":\"/Users/rowan/repos/ledger-core/a.ts\",\"content\":\"x\"}"} for call
+agent: {"kind":"card"}
+named: Write /Users/rowan/repos/ledger-core/a.ts
+
+# WebFetch {"url":"https://acme.test"}
+decision: deny by ask WebFetch()
+alone: deny by ask WebFetch()
+offer: {"pattern":{"tool":"WebFetch"},"label":"Always allow WebFetch","sessionPattern":{"tool":"WebFetch"},"sessionLabel":"Allow WebFetch in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"WebFetch","field":"*","value":"{\"url\":\"https://acme.test\"}"} for call
+agent: {"kind":"card"}
+named: WebFetch
+
+# mcp__linear__get_issue {"id":"ENG-1"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"mcp__linear__get_issue"},"label":"Always allow mcp__linear__get_issue","sessionPattern":{"tool":"mcp__linear__get_issue"},"sessionLabel":"Allow mcp__linear__get_issue in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"mcp__linear__get_issue","field":"*","value":"{\"id\":\"ENG-1\"}"} for call
+agent: {"kind":"card"}
+named: mcp__linear__get_issue

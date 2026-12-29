@@ -42,7 +42,7 @@ type HeldParams = {
 };
 
 const isHeld = ({ pattern, command, toolName = 'Bash' }: HeldParams): boolean =>
-  new PermissionEngine().decide({
+  new PermissionEngine({ isWindows: true }).decide({
     request: {
       id: brandId<PermissionRequestId>({ value: 'req-1' }),
       runId: brandId<ProviderRunId>({ value: 'run-1' }),
@@ -63,9 +63,9 @@ type CommandParams = {
 };
 
 const bash = ({ command }: CommandParams) =>
-  prefixRuleFor({ toolName: 'Bash', input: { command } });
+  prefixRuleFor({ toolName: 'Bash', input: { command }, isWindows: true });
 
-describe('never allow', () => {
+describe('never allow on Windows', () => {
   it.each([
     ['make 2>&1', 'make *', 'make'],
     ['make 2>&1 | tail -20', 'make *', 'make'],
@@ -121,7 +121,11 @@ describe('never allow', () => {
   it.each(['git status >out', 'git status 2>&1 | Select-Object x', 'git status *>out'])(
     'holds for the PowerShell command %j in both shells',
     (command) => {
-      const { pattern } = prefixRuleFor({ toolName: 'PowerShell', input: { command } });
+      const { pattern } = prefixRuleFor({
+        toolName: 'PowerShell',
+        input: { command },
+        isWindows: true,
+      });
       expect(pattern).toEqual({ tool: 'PowerShell', argsMatcher: 'git status *' });
       for (const toolName of ['PowerShell', 'Bash']) {
         expect(isHeld({ pattern, command, toolName }), toolName).toBe(true);
@@ -136,7 +140,7 @@ describe('never allow', () => {
   });
 });
 
-describe('always allow on a command with a redirect', () => {
+describe('always allow on Windows, on a command with a redirect', () => {
   it.each([
     'make 2>&1',
     'make 2>&1 | tail -20',
@@ -146,6 +150,7 @@ describe('always allow on a command with a redirect', () => {
     '>out make',
     'pnpm 2>&1',
     'cargo 2>&1 | tail',
+    'cargo &>out',
     'make 2>nul',
     'ls>out',
     'make test>out',
@@ -153,16 +158,12 @@ describe('always allow on a command with a redirect', () => {
     expect(bash({ command }).isSavable).toBe(false);
   });
 
-  it('is no longer offered for a redirect of both streams that cuts the words', () => {
-    expect(bash({ command: 'cargo &>out' }).isSavable).toBe(false);
-  });
-
   it.each([
     ['pnpm test 2>&1 | tail -5', 'pnpm test *'],
     ['make test >out', 'make test *'],
     ['ls 2>&1', 'ls *'],
     ['make -j4 >out', 'make *'],
-  ])('for %j saves the words before it, as it always did', (command, argsMatcher) => {
+  ])('for %j saves the words before it', (command, argsMatcher) => {
     const { pattern, isSavable } = bash({ command });
     expect(isSavable).toBe(true);
     expect(pattern).toEqual({ tool: 'Bash', argsMatcher });

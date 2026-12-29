@@ -36,11 +36,11 @@ export const hopelessAskFactOf = ({
   mountRoots,
   isWindows,
 }: Params): string | null => {
-  if (job === null || toolClassOf({ toolName }) === 'read') {
+  if (job === null || toolClassOf({ toolName, isWindows }) === 'read') {
     return null;
   }
   const flags = roleToolFlagsOf({ role: job, mountRoots, isWindows });
-  const shell = commandToolOf({ toolName })?.shell ?? null;
+  const shell = commandToolOf({ toolName, isWindows })?.shell ?? null;
   if (flags.isGrantOnly && shell !== 'bash') {
     return `The ${job} job does not have ${toolName}. Give that part to the job that has it.`;
   }
@@ -51,7 +51,7 @@ export const hopelessAskFactOf = ({
   if (verdict.kind === 'bridge' || verdict.kind === 'row') {
     return verdict.fact;
   }
-  const command = askedCommandOf({ toolName, input });
+  const command = askedCommandOf({ toolName, input, isWindows });
   if (command === null) {
     return null;
   }

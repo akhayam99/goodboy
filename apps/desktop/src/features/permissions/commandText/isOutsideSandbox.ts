@@ -1,4 +1,4 @@
-import { commandToolOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 
 type Params = {
   readonly toolName: string;
@@ -6,7 +6,7 @@ type Params = {
 };
 
 export const isOutsideSandbox = ({ toolName, input }: Params): boolean =>
-  commandToolOf({ toolName }) !== null &&
+  askReader().commandToolOf({ toolName }) !== null &&
   typeof input === 'object' &&
   input !== null &&
   Reflect.get(input, 'dangerouslyDisableSandbox') === true;

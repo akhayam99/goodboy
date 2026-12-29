@@ -1,7 +1,7 @@
-import { onceReachOf } from '@goodboy/core/permissions';
 import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { AgentId, SessionId, TurnEvent } from '@goodboy/types';
+import { askReader } from '../../../../shared/platform/askReader';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { onceLimitsOf } from '../../../../store/slices/permissions/onceLimitsOf';
 import { DecisionCommand, DecisionLine } from '../../../decisions/decisionSurfaces';
@@ -65,7 +65,7 @@ export const AnsweredPermission = ({ sessionId, agentId, item }: Props) => {
   if (decision === null || decision.decidedBy !== 'user') {
     return null;
   }
-  const isOneCall = onceReachOf({ toolName, input, limits }) === 'call';
+  const isOneCall = askReader().onceReachOf({ toolName, input, limits }) === 'call';
   const subject = permissionSubjectOf({ toolName, input }) ?? toolName;
   return (
     <DecisionLine

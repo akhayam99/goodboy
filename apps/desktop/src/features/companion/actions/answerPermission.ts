@@ -1,4 +1,4 @@
-import { commandToolOf, prefixRuleFor } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
 import { READS_ONLY, onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
@@ -100,7 +100,7 @@ export const answerPermission = async ({
     toolName: ask.toolName,
     runId: ask.runId,
   };
-  const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
+  const rule = askReader().prefixRuleFor({ toolName: ask.toolName, input: ask.input });
   const isWhole = phoneRequestOf({
     toolName: ask.toolName,
     input: ask.input,
@@ -119,7 +119,7 @@ export const answerPermission = async ({
     return refusedResult({ code: 'already-decided', message: 'Decided on your Mac.' });
   }
   const isRuleExact =
-    commandToolOf({ toolName: ask.toolName }) === null ||
+    askReader().commandToolOf({ toolName: ask.toolName }) === null ||
     safeTextOf({ text: rule.label, max: 160 }) === rule.label;
   const onceRefusal = onceRefusalOf({ state: store, ...target, input: ask.input });
   const refusal = {

@@ -5,11 +5,15 @@ type Params = {
   readonly text: string;
 };
 
-type CommandParams = Params & {
-  readonly isPowerShell?: boolean;
+type SystemParams = Params & {
+  readonly isWindows: boolean;
 };
 
-type StepsParams = Params & {
+type CommandParams = SystemParams & {
+  readonly isPowerShell: boolean;
+};
+
+type StepsParams = SystemParams & {
   readonly depth: number;
 };
 
@@ -17,23 +21,13 @@ type UnwrapParams = {
   readonly tokens: ReadonlyArray<string>;
 };
 
-const SETUP_PROGRAMS: ReadonlySet<string> = new Set([
-  'cd',
-  'export',
-  'source',
-  'set',
-  'unset',
-  'set-location',
-]);
-const SHELLS: ReadonlySet<string> = new Set([
-  'sh',
-  'bash',
-  'zsh',
-  'fish',
-  'dash',
-  'powershell',
-  'pwsh',
-]);
+type PayloadParams = UnwrapParams & {
+  readonly isWindows: boolean;
+};
+
+const SETUP_PROGRAMS: ReadonlySet<string> = new Set(['cd', 'export', 'source', 'set', 'unset']);
+const SETUP_PROGRAMS_ON_WINDOWS: ReadonlySet<string> = new Set([...SETUP_PROGRAMS, 'set-location']);
+const SHELLS: ReadonlySet<string> = new Set(['sh', 'bash', 'zsh', 'fish', 'dash']);
 const SCRIPT_RUNNERS: ReadonlySet<string> = new Set([
   'pnpm',
   'npm',
@@ -70,10 +64,14 @@ const SEPARATOR = /^(?:&&|\|\||[;|&\n])$/;
 const SCRIPT_WORD = /^\w[\w.:@+-]*$/;
 const UNESCAPE = /\\(.)/g;
 
-const programNameOf = ({ text }: Params): string => {
-  const name = withoutProgramEnding({ name: baseNameOf({ path: text }) });
+const programNameOf = ({ text, isWindows }: SystemParams): string => {
+  const file = baseNameOf({ path: text });
+  const name = isWindows ? withoutProgramEnding({ name: file }) : file;
   return name === '' ? text : name;
 };
+
+const isSetup = ({ text, isWindows }: SystemParams): boolean =>
+  isWindows ? SETUP_PROGRAMS_ON_WINDOWS.has(text.toLowerCase()) : SETUP_PROGRAMS.has(text);
 
 const unquotedShellWord = ({ text }: Params): string =>
   Array.from(text.matchAll(WORD_PART), (part) =>
@@ -93,7 +91,10 @@ const shellTokensOf = ({ text }: Params): ReadonlyArray<string> => {
   return tokens;
 };
 
-const commandStepsOf = ({ text }: Params): ReadonlyArray<ReadonlyArray<string>> => {
+const commandStepsOf = ({
+  text,
+  isWindows,
+}: SystemParams): ReadonlyArray<ReadonlyArray<string>> => {
   const steps: Array<Array<string>> = [[]];
   for (const token of shellTokensOf({ text })) {
     if (SEPARATOR.test(token)) {
@@ -103,7 +104,7 @@ const commandStepsOf = ({ text }: Params): ReadonlyArray<ReadonlyArray<string>> 
     steps.at(-1)?.push(token);
   }
   return steps.map((step) => {
-    if (step[0]?.startsWith('$') === true && step[1] === '=') {
+    if (isWindows && step[0]?.startsWith('$') === true && step[1] === '=') {
       return [];
     }
     const start = step.findIndex((token) => !token.includes('='));
@@ -111,14 +112,16 @@ const commandStepsOf = ({ text }: Params): ReadonlyArray<ReadonlyArray<string>> 
   });
 };
 
-const shellPayloadOf = ({ tokens }: UnwrapParams): string | null => {
+const shellPayloadOf = ({ tokens, isWindows }: PayloadParams): string | null => {
   const [program, ...rest] = tokens;
-  const shell = program === undefined ? '' : programNameOf({ text: program }).toLowerCase();
-  if (!SHELLS.has(shell)) {
+  const name = program === undefined ? '' : programNameOf({ text: program, isWindows });
+  const shell = isWindows ? name.toLowerCase() : name;
+  const isPowerShell = isWindows && POWERSHELLS.has(shell);
+  if (!isPowerShell && !SHELLS.has(shell)) {
     return null;
   }
   const flag = rest.findIndex((token) =>
-    POWERSHELLS.has(shell)
+    isPowerShell
       ? POWERSHELL_FLAGS.has(token.toLowerCase())
       : SHORT_FLAGS.test(token) && token.includes('c'),
   );
@@ -149,26 +152,26 @@ const scriptWordsOf = ({ tokens }: UnwrapParams): ReadonlyArray<string> => {
   return words;
 };
 
-const wordsOfSteps = ({ text, depth }: StepsParams): string | null => {
-  const steps = commandStepsOf({ text });
+const wordsOfSteps = ({ text, depth, isWindows }: StepsParams): string | null => {
+  const steps = commandStepsOf({ text, isWindows });
   const tokens =
-    steps.find((step) => step.length > 0 && !SETUP_PROGRAMS.has(step[0]?.toLowerCase() ?? '')) ??
+    steps.find((step) => step.length > 0 && !isSetup({ text: step[0] ?? '', isWindows })) ??
     steps.find((step) => step.length > 0) ??
     [];
-  const payload = shellPayloadOf({ tokens });
+  const payload = shellPayloadOf({ tokens, isWindows });
   if (payload !== null && depth < MAX_SHELL_DEPTH) {
-    return wordsOfSteps({ text: payload, depth: depth + 1 });
+    return wordsOfSteps({ text: payload, depth: depth + 1, isWindows });
   }
   const [program, ...rest] = tokens;
   if (program === undefined) {
     return null;
   }
-  const name = programNameOf({ text: program });
+  const name = programNameOf({ text: program, isWindows });
   if (!SCRIPT_RUNNERS.has(name)) {
     return name;
   }
   return [name, ...scriptWordsOf({ tokens: rest })].join(' ');
 };
 
-export const commandWordsOf = ({ text, isPowerShell = false }: CommandParams): string | null =>
-  wordsOfSteps({ text: isPowerShell ? text.replaceAll('\\', '/') : text, depth: 0 });
+export const commandWordsOf = ({ text, isPowerShell, isWindows }: CommandParams): string | null =>
+  wordsOfSteps({ text: isPowerShell ? text.replaceAll('\\', '/') : text, depth: 0, isWindows });

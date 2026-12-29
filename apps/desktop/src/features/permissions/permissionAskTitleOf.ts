@@ -1,4 +1,4 @@
-import { toolClassOf } from '@goodboy/core/permissions';
+import { askReader } from '../../shared/platform/askReader';
 
 type Params = {
   readonly asker: string;
@@ -6,7 +6,7 @@ type Params = {
 };
 
 export const permissionAskTitleOf = ({ asker, toolName }: Params): string => {
-  const toolClass = toolClassOf({ toolName });
+  const toolClass = askReader().toolClassOf({ toolName });
   if (toolClass === 'edit') {
     return `${asker} wants to change a file`;
   }

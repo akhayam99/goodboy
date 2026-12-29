@@ -1,14 +1,19 @@
 import { queryProgramOf } from '../query-call/queryProgramOf';
+import { programNamesOf } from './programNamesOf';
 
 type Params = {
   readonly command: string;
+  readonly isWindows: boolean;
 };
 
-const OWN_TOOL_TOKENS: ReadonlySet<string> = new Set(
-  [true, false].flatMap((isWindows) => Object.values(queryProgramOf({ isWindows }))),
-);
+const TOKENS: ReadonlySet<string> = new Set(Object.values(queryProgramOf({ isWindows: false })));
 
-export const ownToolTokenOf = ({ command }: Params): string | null => {
+const WINDOWS_NAME = queryProgramOf({ isWindows: true }).bare;
+
+export const ownToolTokenOf = ({ command, isWindows }: Params): string | null => {
   const first = command.trim().split(/\s/, 1)[0] ?? '';
-  return OWN_TOOL_TOKENS.has(first) ? first : null;
+  if (TOKENS.has(first)) {
+    return first;
+  }
+  return isWindows && programNamesOf({ word: first }).includes(WINDOWS_NAME) ? first : null;
 };

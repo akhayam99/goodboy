@@ -1,7 +1,8 @@
+import { askReader } from '../../../../shared/platform/askReader';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { isFilePathTool, onceWordsOf, prefixRuleFor } from '@goodboy/core/permissions';
+import { isFilePathTool } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
@@ -95,7 +96,7 @@ export const usePermissionAsk = ({
     useShallow((state) => onceLimitsOf({ state, sessionId, agentId, runId: item.runId })),
   );
 
-  const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
+  const rule = askReader().prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
   const same = useSameAsks({ item, agentId });
@@ -132,7 +133,7 @@ export const usePermissionAsk = ({
   const canAlwaysAllow = rule.isSavable && canSaveRule;
   const canAllowSession = canSaveRule && (rule.isSavable || rule.sessionPattern !== rule.pattern);
 
-  const { allowLabel } = onceWordsOf({ toolName, input: item.input, limits });
+  const { allowLabel } = askReader().onceWordsOf({ toolName, input: item.input, limits });
 
   const target =
     sessionId === null || agentId === null

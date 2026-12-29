@@ -7,7 +7,7 @@ const mountRoots = ['C:\\work\\ledger-core'];
 describe('a PowerShell ask of a child', () => {
   it('reads as its command', () => {
     const input = { command: 'git status', description: 'Look' };
-    expect(childAskCallOf({ toolName: 'PowerShell', input })).toBe('git status');
+    expect(childAskCallOf({ toolName: 'PowerShell', input, isWindows: true })).toBe('git status');
   });
 
   it('never counts as granted because the role may run the same words in Bash', () => {
@@ -38,7 +38,7 @@ describe('a PowerShell ask of a child', () => {
   });
 });
 
-describe('a secret path', () => {
+describe('a secret path on Windows', () => {
   it.each([
     '/home/acme/.ssh/id_rsa',
     'C:\\Users\\acme\\.ssh\\id_rsa',
@@ -53,13 +53,31 @@ describe('a secret path', () => {
     'C:/work/ledger-core/server.pem. .',
     '/work/ledger-core/note:server.pem',
   ])('%s is told apart in every spelling', (path) => {
-    expect(isSecretPath({ path })).toBe(true);
+    expect(isSecretPath({ path, isWindows: true })).toBe(true);
   });
 
   it.each(['/work/ledger-core/src/env.ts', 'C:\\work\\ledger-core\\src\\key.ts'])(
     '%s is a plain file',
     (path) => {
-      expect(isSecretPath({ path })).toBe(false);
+      expect(isSecretPath({ path, isWindows: true })).toBe(false);
     },
   );
+});
+
+describe('a secret path on a Mac and on Linux', () => {
+  it.each(['/home/rowan/.ssh/id_rsa', '/work/ledger-core/.env.local', '/work/server.pem'])(
+    '%s is told apart',
+    (path) => {
+      expect(isSecretPath({ path, isWindows: false })).toBe(true);
+    },
+  );
+
+  it.each([
+    '/work/ledger-core/src/Credentials/form.ts',
+    '/work/ledger-core/src/note:server.pem.ts',
+    '/work/ledger-core/server.PEM',
+    '/work/ledger-core/id_rsa.',
+  ])('%s stays a plain file, as before', (path) => {
+    expect(isSecretPath({ path, isWindows: false })).toBe(false);
+  });
 });

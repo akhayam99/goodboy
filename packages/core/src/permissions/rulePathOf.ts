@@ -2,6 +2,7 @@ import { openedNameOf } from './openedNameOf';
 
 type Params = {
   readonly path: string;
+  readonly isWindows: boolean;
 };
 
 type RestParams = {
@@ -41,7 +42,10 @@ const resolvedPathOf = ({ root, rest }: PlaceParams): string => {
   return `${root}${kept.join('/')}${isFolder ? '/' : ''}`;
 };
 
-export const rulePathOf = ({ path }: Params): string | null => {
+export const rulePathOf = ({ path, isWindows }: Params): string | null => {
+  if (!isWindows) {
+    return path.startsWith('/') ? path : null;
+  }
   if (path.startsWith('/')) {
     const rest = path.slice(1);
     const isPlain = !POSIX_DRIVE.test(path) || isPlainOnWindows({ rest });

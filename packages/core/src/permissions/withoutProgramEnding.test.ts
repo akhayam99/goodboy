@@ -23,7 +23,7 @@ describe('withoutProgramEnding', () => {
   });
 });
 
-describe('a program that runs anything, under any ending', () => {
+describe('a program that runs anything on Windows, under any ending', () => {
   it.each([
     'pwsh.cmd -c x',
     'powershell.cmd -c x',
@@ -46,10 +46,16 @@ describe('a program that runs anything, under any ending', () => {
     'wt x',
   ])('%s is never always allowed, and can be denied', (command) => {
     for (const toolName of ['Bash', 'PowerShell']) {
-      const { pattern, isSavable, isDeniable } = prefixRuleFor({ toolName, input: { command } });
+      const { pattern, isSavable, isDeniable } = prefixRuleFor({
+        toolName,
+        input: { command },
+        isWindows: true,
+      });
       expect(isSavable).toBe(false);
       expect(isDeniable).toBe(true);
-      expect(ruleRefusalOf({ pattern, decision: 'allow' })).toContain('can run any command');
+      expect(ruleRefusalOf({ pattern, decision: 'allow', isWindows: true })).toContain(
+        'can run any command',
+      );
     }
   });
 
@@ -57,7 +63,7 @@ describe('a program that runs anything, under any ending', () => {
     ['npm.bat run build', 'npm.bat run *'],
     ['PNPM.EXE. test x', 'PNPM.EXE. test *'],
   ])('%s is read as its runner', (command, argsMatcher) => {
-    const { pattern } = prefixRuleFor({ toolName: 'Bash', input: { command } });
+    const { pattern } = prefixRuleFor({ toolName: 'Bash', input: { command }, isWindows: true });
     expect(pattern.argsMatcher).toBe(argsMatcher);
   });
 });

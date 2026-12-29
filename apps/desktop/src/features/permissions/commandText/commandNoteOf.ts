@@ -1,4 +1,4 @@
-import { commandToolOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { formatDuration } from '../../../shared/utils/time/formatDuration';
 
 type Params = {
@@ -7,7 +7,11 @@ type Params = {
 };
 
 export const commandNoteOf = ({ toolName, input }: Params): string | null => {
-  if (commandToolOf({ toolName }) === null || typeof input !== 'object' || input === null) {
+  if (
+    askReader().commandToolOf({ toolName }) === null ||
+    typeof input !== 'object' ||
+    input === null
+  ) {
     return null;
   }
   const isInBackground = Reflect.get(input, 'run_in_background') === true;

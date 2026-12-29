@@ -1,5 +1,4 @@
-import { childAskCallOf, isSecretPath } from '@goodboy/core/auto';
-import { prefixRuleFor, toolClassOf } from '@goodboy/core/permissions';
+import { isSecretPath } from '@goodboy/core/auto';
 import {
   brandId,
   type AgentId,
@@ -9,6 +8,8 @@ import {
   type PermissionScope,
   type SessionId,
 } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { toolFilePath } from '../../../features/chat/utils/toolFilePath';
 import { askBatchOf } from '../../../features/permissions/askBatchOf';
 import type { OpenPermissionAsk } from '../../../features/permissions/openPermissionAsksOf';
@@ -38,17 +39,21 @@ const isCoveredByRule = ({ ask, pattern, decision }: CoverParams): boolean => {
   if (isCutInput({ input })) {
     return false;
   }
-  const path = toolClassOf({ toolName }) === 'read' ? toolFilePath({ input }) : null;
-  if (decision === 'allow' && path !== null && isSecretPath({ path })) {
+  const path = askReader().toolClassOf({ toolName }) === 'read' ? toolFilePath({ input }) : null;
+  if (decision === 'allow' && path !== null && isSecretPath({ path, isWindows: isWindows() })) {
     return false;
   }
   if (pattern.argsMatcher == null) {
     return toolName === pattern.tool;
   }
-  if (toolClassOf({ toolName }) === 'shell' && CHAIN.test(childAskCallOf({ toolName, input }))) {
+  const { toolClassOf, askedCommandOf } = askReader();
+  if (
+    toolClassOf({ toolName }) === 'shell' &&
+    CHAIN.test(askedCommandOf({ toolName, input }) ?? '')
+  ) {
     return false;
   }
-  const { pattern: own, isSavable } = prefixRuleFor({ toolName, input });
+  const { pattern: own, isSavable } = askReader().prefixRuleFor({ toolName, input });
   if (decision === 'allow' && !isSavable) {
     return false;
   }

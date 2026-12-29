@@ -3,6 +3,7 @@ export { formatToolPattern, parseToolPattern, type ToolMatcher } from './matcher
 export { ruleRefusalOf } from './ruleRefusalOf';
 export { exactGrantOf } from './exactGrantOf';
 export { askedCommandOf } from './askedCommandOf';
+export { askReaderOf } from './askReaderOf';
 export { commandToolOf } from './commandToolOf';
 export { grantsForTurnOf, onceGrantOf } from './onceGrantOf';
 export {

@@ -1,4 +1,4 @@
-import { commandToolOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { askTextOf } from '../../permissions/commandText/askTextOf';
 import { commandNoteOf } from '../../permissions/commandText/commandNoteOf';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
@@ -18,7 +18,7 @@ export const isAskReadWhole = ({ ask }: Params): boolean => {
     return true;
   }
   const isWholeWhenSaid =
-    commandToolOf({ toolName }) !== null &&
+    askReader().commandToolOf({ toolName }) !== null &&
     askInputText({ input }) === text &&
     commandNoteOf({ toolName, input }) === null &&
     !isOutsideSandbox({ toolName, input }) &&

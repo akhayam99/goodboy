@@ -35,8 +35,8 @@ type MatchParams = RuleParams & {
 const isRuleFor = ({ rule, toolName, input, isWindows }: MatchParams): boolean => {
   const { pattern, decision } = rule;
   return (
-    compiledToolMatcher({ pattern }).matches({ toolName, input, isWindows }) ||
-    (decision !== 'allow' && holdsCommand({ pattern, toolName, input }))
+    compiledToolMatcher({ pattern, isWindows }).matches({ toolName, input }) ||
+    (isWindows && decision !== 'allow' && holdsCommand({ pattern, toolName, input }))
   );
 };
 
@@ -76,7 +76,7 @@ export class PermissionEngine {
     const applicable = rules.filter((rule) => isApplicable(rule, context));
     const unplaced = applicable.filter(
       ({ decision, pattern }) =>
-        decision !== 'allow' && holdsUnplacedPath({ pattern, toolName, input }),
+        isWindows && decision !== 'allow' && holdsUnplacedPath({ pattern, toolName, input }),
     );
     const matched =
       unplaced.length > 0

@@ -1,4 +1,4 @@
-import { askedCommandOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { formatRequestInput } from '../formatRequestInput';
 import { hasUnknownCommandField } from './hasUnknownCommandField';
 
@@ -8,5 +8,5 @@ type Params = {
 };
 
 export const askTextOf = ({ toolName, input }: Params): string | null =>
-  (hasUnknownCommandField({ input }) ? null : askedCommandOf({ toolName, input })) ??
+  (hasUnknownCommandField({ input }) ? null : askReader().askedCommandOf({ toolName, input })) ??
   formatRequestInput({ input });

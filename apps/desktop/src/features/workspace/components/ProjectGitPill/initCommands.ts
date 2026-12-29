@@ -1,6 +1,7 @@
 import type { WorkspaceGitState } from '@goodboy/types';
 import { commandThen } from '../../../../shared/utils/commandThen';
 import { shellQuote } from '../../../../shared/utils/shellQuote';
+import { isWindows } from '../../../../shared/platform/isWindows';
 
 export type InitCommand = {
   readonly title: string;
@@ -14,7 +15,8 @@ type Params = {
 };
 
 export const initCommands = ({ rootPath, state }: Params): ReadonlyArray<InitCommand> => {
-  const at = `git -C ${shellQuote({ value: rootPath })}`;
+  const folder = isWindows() ? shellQuote({ value: rootPath }) : `"${rootPath}"`;
+  const at = `git -C ${folder}`;
   const commit: InitCommand = {
     title: 'Make the first commit',
     detail:

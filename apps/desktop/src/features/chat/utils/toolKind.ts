@@ -1,4 +1,4 @@
-import { commandToolOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 
 export type ToolKind = 'command' | 'read' | 'edit' | 'search' | 'web' | 'plan' | 'other';
 
@@ -47,6 +47,6 @@ type Params = {
 };
 
 export const toolKind = ({ toolName }: Params): ToolKind =>
-  commandToolOf({ toolName }) === null
+  askReader().commandToolOf({ toolName }) === null
     ? (KIND_BY_NAME.get(toolName.toLowerCase()) ?? 'other')
     : 'command';

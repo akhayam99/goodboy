@@ -8,7 +8,6 @@ import { rulePathOf } from './rulePathOf';
 type MatchParams = {
   readonly toolName: string;
   readonly input: unknown;
-  readonly isWindows?: boolean;
 };
 
 export type ToolMatcher = {
@@ -97,14 +96,32 @@ const globTest = ({ tokens, text }: GlobTestParams): boolean => {
   return reach[text.length] === 1;
 };
 
-const stringifyInput = ({ toolName, input }: MatchParams): string => {
+type FieldParams = {
+  readonly input: object;
+  readonly key: string;
+};
+
+const stringField = ({ input, key }: FieldParams): string | null => {
+  const value: unknown = Reflect.get(input, key);
+  return typeof value === 'string' ? value : null;
+};
+
+type SystemMatchParams = MatchParams & {
+  readonly isWindows: boolean;
+};
+
+const stringifyInput = ({ toolName, input, isWindows }: SystemMatchParams): string => {
   if (input === null || input === undefined) {
     return '';
   }
   if (typeof input !== 'object') {
     return JSON.stringify(input);
   }
-  return askedCommandOf({ toolName, input }) ?? JSON.stringify(input);
+  const text =
+    editFieldOf({ toolName }) === null
+      ? askedCommandOf({ toolName, input, isWindows })
+      : stringField({ input, key: 'file_path' });
+  return text ?? JSON.stringify(input);
 };
 
 const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
@@ -138,19 +155,23 @@ type CaseParams = {
 };
 
 const isCaseIgnored = ({ path, isWindows }: CaseParams): boolean =>
-  !path.startsWith('/') || (isWindows && SLASHED_DRIVE.test(path));
+  isWindows && (!path.startsWith('/') || SLASHED_DRIVE.test(path));
 
-const placeInRuleOf = ({ glob }: GlobParams): string | null =>
-  rulePathOf({ path: glob.startsWith('//') ? glob.slice(1) : glob });
+type SystemGlobParams = GlobParams & {
+  readonly isWindows: boolean;
+};
 
-const readMatcherOf = ({ glob }: GlobParams): ToolMatcher => {
+const placeInRuleOf = ({ glob, isWindows }: SystemGlobParams): string | null =>
+  rulePathOf({ path: glob.startsWith('//') ? glob.slice(1) : glob, isWindows });
+
+const readMatcherOf = ({ glob, isWindows }: SystemGlobParams): ToolMatcher => {
   const isOfTheProject = glob.startsWith('/') && !glob.startsWith('//');
-  const place = isOfTheProject ? null : placeInRuleOf({ glob });
+  const place = isOfTheProject ? null : placeInRuleOf({ glob, isWindows });
   const pathGlob = pathGlobOf({ glob: place === null ? glob : `/${place}` });
   return {
-    matches: ({ toolName, input, isWindows = false }) => {
+    matches: ({ toolName, input }) => {
       const path = READ_TOOLS.has(toolName) ? askedPathOf({ toolName, input }) : null;
-      const rulePath = path === null ? null : rulePathOf({ path });
+      const rulePath = path === null ? null : rulePathOf({ path, isWindows });
       if (path === null || rulePath === null) {
         return false;
       }
@@ -168,17 +189,18 @@ type EditMatcherParams = GlobParams & {
   readonly tool: string;
 };
 
-const editMatcherOf = ({ tool, glob }: EditMatcherParams): ToolMatcher => {
-  const pathGlob = pathGlobOf({ glob: placeInRuleOf({ glob }) ?? glob });
+const windowsEditMatcherOf = ({ tool, glob }: EditMatcherParams): ToolMatcher => {
+  const isWindows = true;
+  const pathGlob = pathGlobOf({ glob: placeInRuleOf({ glob, isWindows }) ?? glob });
   return {
-    matches: ({ toolName, input, isWindows = false }) => {
+    matches: ({ toolName, input }) => {
       if (toolName !== tool) {
         return false;
       }
       const path = askedPathOf({ toolName, input });
-      const rulePath = path === null ? null : rulePathOf({ path });
+      const rulePath = path === null ? null : rulePathOf({ path, isWindows });
       if (path === null || rulePath === null) {
-        const text = path ?? stringifyInput({ toolName, input });
+        const text = path ?? stringifyInput({ toolName, input, isWindows });
         return pathGlobTest({ pathGlob, text, isFolded: false });
       }
       return pathGlobTest({
@@ -192,9 +214,13 @@ const editMatcherOf = ({ tool, glob }: EditMatcherParams): ToolMatcher => {
 
 type PatternTextParams = {
   readonly pattern: string;
+  readonly isWindows?: boolean;
 };
 
-export const parseToolPattern = ({ pattern }: PatternTextParams): ToolMatcher => {
+export const parseToolPattern = ({
+  pattern,
+  isWindows = false,
+}: PatternTextParams): ToolMatcher => {
   const parenIdx = pattern.indexOf('(');
   if (parenIdx === -1) {
     const tool = pattern.trim();
@@ -206,19 +232,19 @@ export const parseToolPattern = ({ pattern }: PatternTextParams): ToolMatcher =>
   const tool = pattern.slice(0, parenIdx).trim();
   const glob = pattern.slice(parenIdx + 1, pattern.lastIndexOf(')'));
   if (tool === 'Read') {
-    return readMatcherOf({ glob });
+    return readMatcherOf({ glob, isWindows });
   }
-  if (editFieldOf({ toolName: tool }) !== null) {
-    return editMatcherOf({ tool, glob });
+  if (isWindows && editFieldOf({ toolName: tool }) !== null) {
+    return windowsEditMatcherOf({ tool, glob });
   }
-  const isFolded = commandToolOf({ toolName: tool })?.shell === 'powershell';
+  const isFolded = commandToolOf({ toolName: tool, isWindows })?.shell === 'powershell';
   const tokens = tokenizeGlob({ glob: isFolded ? glob.toLowerCase() : glob });
   return {
     matches: ({ toolName, input }) => {
       if (toolName !== tool) {
         return false;
       }
-      const text = stringifyInput({ toolName, input });
+      const text = stringifyInput({ toolName, input, isWindows });
       return globTest({ tokens, text: isFolded ? text.toLowerCase() : text });
     },
   };
@@ -237,13 +263,23 @@ export const formatToolPattern = ({ pattern }: RulePatternParams): string => {
 
 const COMPILED_MATCHERS = new Map<string, ToolMatcher>();
 
-export const compiledToolMatcher = ({ pattern }: RulePatternParams): ToolMatcher => {
+const COMPILED_WINDOWS_MATCHERS = new Map<string, ToolMatcher>();
+
+type CompiledParams = RulePatternParams & {
+  readonly isWindows?: boolean;
+};
+
+export const compiledToolMatcher = ({
+  pattern,
+  isWindows = false,
+}: CompiledParams): ToolMatcher => {
+  const compiled = isWindows ? COMPILED_WINDOWS_MATCHERS : COMPILED_MATCHERS;
   const formatted = formatToolPattern({ pattern });
-  const cached = COMPILED_MATCHERS.get(formatted);
+  const cached = compiled.get(formatted);
   if (cached !== undefined) {
     return cached;
   }
-  const matcher = parseToolPattern({ pattern: formatted });
-  COMPILED_MATCHERS.set(formatted, matcher);
+  const matcher = parseToolPattern({ pattern: formatted, isWindows });
+  compiled.set(formatted, matcher);
   return matcher;
 };

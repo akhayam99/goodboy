@@ -42,6 +42,7 @@ describe('childAskVerdictOf', () => {
         toolName: 'Read',
         input: { file_path },
         mountRoots: ['C:\\work\\payments-api-wt'],
+        isWindows: true,
       }).kind;
     expect(kindOf('C:\\work\\ledger-core\\src\\total.ts')).toBe('read');
     expect(kindOf('C:\\work\\payments-api-wt-old\\a.ts')).toBe('read');

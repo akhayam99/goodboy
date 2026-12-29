@@ -32,15 +32,15 @@ export const ALLOW_ONCE_LABEL = 'Allow and continue';
 
 export const NO_ONCE_LIMITS: OnceLimits = { isReadOnly: false, isNameOnly: false };
 
-export const onceReachOf = ({ toolName, input, limits }: Params): OnceReach => {
+export const onceReachOf = ({ toolName, input, limits, isWindows = false }: Params): OnceReach => {
   if (limits.isNameOnly) {
     return 'turn';
   }
-  const grant = oncePatternText({ toolName, input });
+  const grant = oncePatternText({ toolName, input, isWindows });
   if (grant === null) {
     return 'call';
   }
-  const toolClass = toolClassOf({ toolName });
+  const toolClass = toolClassOf({ toolName, isWindows });
   if (toolClass === 'shell') {
     return limits.isReadOnly && exactGrantOf({ grant }) === null ? 'turn' : 'call';
   }
@@ -54,12 +54,12 @@ export const onceReachOf = ({ toolName, input, limits }: Params): OnceReach => {
   return limits.isReadOnly && toolClass === 'other' ? 'turn' : 'call';
 };
 
-export const onceWordsOf = ({ toolName, input, limits }: Params): OnceWords => {
-  const isForTurn = onceReachOf({ toolName, input, limits }) === 'turn';
-  const toolClass = limits.isNameOnly ? null : toolClassOf({ toolName });
+export const onceWordsOf = ({ toolName, input, limits, isWindows = false }: Params): OnceWords => {
+  const isForTurn = onceReachOf({ toolName, input, limits, isWindows }) === 'turn';
+  const toolClass = limits.isNameOnly ? null : toolClassOf({ toolName, isWindows });
   const isFolderRead = toolClass === 'read';
   const ownName = toolClass === 'shell' ? 'this command' : toolName;
-  const named = isFolderRead ? prefixRuleFor({ toolName, input }).subject : ownName;
+  const named = isFolderRead ? prefixRuleFor({ toolName, input, isWindows }).subject : ownName;
   const subject = named.length > SUBJECT_LIMIT ? `${named.slice(0, SUBJECT_LIMIT - 1)}…` : named;
   return {
     isForTurn,

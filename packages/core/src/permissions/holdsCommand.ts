@@ -25,13 +25,16 @@ const textsOf = ({ command }: CommandParams): ReadonlyArray<string> => [
 ];
 
 export const holdsCommand = ({ pattern, toolName, input }: Params): boolean => {
-  const tool = commandToolOf({ toolName });
-  if (tool === null || commandToolOf({ toolName: pattern.tool }) === null) {
+  const tool = commandToolOf({ toolName, isWindows: true });
+  if (tool === null || commandToolOf({ toolName: pattern.tool, isWindows: true }) === null) {
     return false;
   }
   const argsMatcher = (pattern.argsMatcher ?? '').replaceAll(STARS, '**');
-  const { matches } = compiledToolMatcher({ pattern: { tool: toolName, argsMatcher } });
-  return textsOf({ command: askedCommandOf({ toolName, input }) ?? '' }).some((text) =>
-    matches({ toolName, input: { [tool.field]: text } }),
+  const { matches } = compiledToolMatcher({
+    pattern: { tool: toolName, argsMatcher },
+    isWindows: true,
+  });
+  return textsOf({ command: askedCommandOf({ toolName, input, isWindows: true }) ?? '' }).some(
+    (text) => matches({ toolName, input: { [tool.field]: text } }),
   );
 };

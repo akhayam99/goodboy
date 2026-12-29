@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { NO_ONCE_LIMITS } from '@goodboy/core/permissions';
 import { brandId, type IsoDateTime, type ProviderRunId } from '@goodboy/types';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { toolKind } from '../chat/utils/toolKind';
 import { transcriptEntriesOf } from '../companion/actions/transcriptOf';
 import { phoneRequestOf } from '../companion/projections/phoneRequestOf';
@@ -12,7 +12,17 @@ import { permissionSubjectOf } from './permissionSubjectOf';
 import { requestedCallOf } from './requestedCallOf';
 import { describeRule } from './utils/describeRule';
 
-describe.each(['Bash', 'PowerShell'])('an ask of %s reads as a command', (toolName) => {
+beforeEach(() => {
+  vi.stubGlobal('navigator', {
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe.each(['Bash', 'PowerShell'])('an ask of %s on Windows reads as a command', (toolName) => {
   const input = { command: 'git status', description: 'Look', timeout: 5000 };
 
   it('in its title, its text and its line in the chat', () => {
@@ -106,4 +116,34 @@ describe('a Windows path on the phone', () => {
       expect(request.isWhole).toBe(false);
     },
   );
+});
+
+describe('on a Mac and on Linux', () => {
+  beforeEach(() => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
+  });
+
+  it('a tool called PowerShell reads as a tool of its own, as before', () => {
+    const toolName = 'PowerShell';
+    const input = { command: 'git status' };
+    expect(permissionAskTitleOf({ asker: 'The Scout', toolName })).toBe(
+      'The Scout wants to run PowerShell',
+    );
+    expect(requestedCallOf({ toolName, input })).toBeNull();
+    expect(toolKind({ toolName })).toBe('other');
+    expect(describeRule({ pattern: { tool: toolName, argsMatcher: 'git *' } })).toBe(
+      'PowerShell(git *)',
+    );
+  });
+
+  it.each([
+    ['./acme.com --all', 'Running acme.com'],
+    ['PNPM run build', 'Running PNPM'],
+    ['pwsh -c "pnpm lint"', 'Running pwsh'],
+    ['Set-Location app; pnpm test', 'Running Set-Location'],
+  ])('%s reads %s, as before', (command, phrase) => {
+    expect(workingPhraseOf({ tool: { name: 'Bash', command, path: null }, project: null })).toBe(
+      phrase,
+    );
+  });
 });

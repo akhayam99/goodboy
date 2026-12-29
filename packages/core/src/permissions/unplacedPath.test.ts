@@ -47,7 +47,7 @@ const decide = ({
   toolName,
   input,
   denied,
-  isWindows = false,
+  isWindows = true,
   allowPriority = 0,
 }: DecideParams): PermissionDecision['decision'] =>
   new PermissionEngine({ isWindows }).decide({
@@ -103,6 +103,12 @@ describe('a path that can not be placed', () => {
     },
   );
 
+  it('is read by no rule on a Mac and on Linux, as before', () => {
+    const edit = { toolName: 'Edit', input: { file_path: '../work/secret/x.ts' } };
+    expect(decide({ ...edit, denied: SECRET_EDITS, isWindows: false })).toBe('allow');
+    expect(decide({ ...edit, denied: SECRET_EDITS })).toBe('deny');
+  });
+
   it('leaves a path with a place, and a call that names none, to the rules', () => {
     const plain = { toolName: 'Read', input: { file_path: 'C:\\work\\ledger-core\\x.ts' } };
     expect(decide({ ...plain, denied: SECRET_READS })).toBe('allow');
@@ -116,20 +122,21 @@ describe('upper and lower case in a denied path', () => {
 
   it('makes two folders off Windows, as it did before', () => {
     const ask = { toolName: 'Read', denied };
-    expect(decide({ ...ask, input: { file_path: '/x/acme/a.ts' } })).toBe('allow');
-    expect(decide({ ...ask, input: { file_path: '/x/Acme/a.ts' } })).toBe('deny');
+    const read = { ...ask, isWindows: false };
+    expect(decide({ ...read, input: { file_path: '/x/acme/a.ts' } })).toBe('allow');
+    expect(decide({ ...read, input: { file_path: '/x/Acme/a.ts' } })).toBe('deny');
   });
 
-  it('is ignored for a call from Windows and for a path with a drive letter', () => {
+  it('is ignored on a drive of Windows, however the path is written', () => {
     const ask = { toolName: 'Read', denied };
     const slashed = { file_path: '/x/acme/a.ts' };
-    expect(decide({ ...ask, input: slashed, isWindows: true })).toBe('deny');
+    expect(decide({ ...ask, input: slashed })).toBe('deny');
     expect(decide({ ...ask, input: { file_path: 'X:\\acme\\a.ts' } })).toBe('deny');
   });
 
   it('still counts in a Windows path that names no drive', () => {
     const work = { tool: 'Read', argsMatcher: '//work/Acme/**' };
     const input = { file_path: '/work/acme/a.ts' };
-    expect(decide({ toolName: 'Read', input, denied: work, isWindows: true })).toBe('allow');
+    expect(decide({ toolName: 'Read', input, denied: work })).toBe('allow');
   });
 });

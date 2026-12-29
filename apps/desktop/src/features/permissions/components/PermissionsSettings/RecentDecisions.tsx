@@ -1,6 +1,6 @@
-import { askedCommandOf, commandPrefix, commandToolOf } from '@goodboy/core/permissions';
 import type { SessionId } from '@goodboy/types';
 import { EmptyLine, ErrorStrip, cn, tintClasses } from '@goodboy/ui';
+import { askReader } from '../../../../shared/platform/askReader';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import type { RecentDecisions as RecentDecisionReads } from '../../../../shared/hooks/useRecentDecisions';
 import type { RecentDecision } from '../../../../shared/lib/permissionAuditList';
@@ -21,10 +21,12 @@ type WhatParams = {
 
 const whatOf = ({ decision }: WhatParams): string => {
   const { toolName, input } = decision;
-  if (commandToolOf({ toolName }) === null) {
+  if (askReader().commandToolOf({ toolName }) === null) {
     return toolName;
   }
-  const prefix = commandPrefix({ command: askedCommandOf({ toolName, input }) ?? '' });
+  const prefix = askReader().commandPrefix({
+    command: askReader().askedCommandOf({ toolName, input }) ?? '',
+  });
   return prefix === '' ? 'a command' : prefix;
 };
 

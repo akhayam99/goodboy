@@ -58,6 +58,42 @@ export const UNTYPED_TWINS = [
   'packages/ui/src/__tests__/useDropdown.test.tsx',
 ];
 
+const ASK_READER = 'apps/desktop/src/shared/platform/askReader.ts';
+
+const ASK_READERS = [
+  'actionNounOf',
+  'askedCommandOf',
+  'askReaderOf',
+  'commandPrefix',
+  'commandToolOf',
+  'onceGrantOf',
+  'oncePatternText',
+  'onceReachOf',
+  'onceWordsOf',
+  'prefixRuleFor',
+  'ruleRefusalOf',
+  'toolClassOf',
+];
+
+const readAsksThroughOneDoor = {
+  files: ['apps/desktop/src/**/*.{ts,tsx}'],
+  ignores: [ASK_READER, '**/*.test.{ts,tsx}'],
+  rules: {
+    'no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@goodboy/core/permissions',
+            importNames: ASK_READERS,
+            message: 'Take it from askReader(), which knows whether this is Windows.',
+          },
+        ],
+      },
+    ],
+  },
+};
+
 export default [
   { ignores: UNTYPED_TWINS },
   ...lintTsConfig({
@@ -69,4 +105,5 @@ export default [
     ],
     tsconfigRootDir: import.meta.dirname,
   }),
+  readAsksThroughOneDoor,
 ];

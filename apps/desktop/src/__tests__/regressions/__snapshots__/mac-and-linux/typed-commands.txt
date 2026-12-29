@@ -1,0 +1,90 @@
+# "/Users/rowan/repos/ledger-core"
+enter: "\u0005\u0015cd '/Users/rowan/repos/ledger-core'\r"
+script: "cd '/Users/rowan/repos/ledger-core' && pnpm test\r"
+prompt: "cd /Users/rowan/repos/ledger-core && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd /Users/rowan/repos/ledger-core && cursor-agent mcp login acme
+git: git -C "/Users/rowan/repos/ledger-core" add -A && git -C "/Users/rowan/repos/ledger-core" commit -m "chore: initial commit"
+git: git -C "/Users/rowan/repos/ledger-core" remote add origin <your-remote-url>
+
+# "/Users/rowan/My Repos/payments api"
+enter: "\u0005\u0015cd '/Users/rowan/My Repos/payments api'\r"
+script: "cd '/Users/rowan/My Repos/payments api' && pnpm test\r"
+prompt: "cd '/Users/rowan/My Repos/payments api' && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd '/Users/rowan/My Repos/payments api' && cursor-agent mcp login acme
+git: git -C "/Users/rowan/My Repos/payments api" add -A && git -C "/Users/rowan/My Repos/payments api" commit -m "chore: initial commit"
+git: git -C "/Users/rowan/My Repos/payments api" remote add origin <your-remote-url>
+
+# "/Users/rowan/repos/caffè"
+enter: "\u0005\u0015cd '/Users/rowan/repos/caffè'\r"
+script: "cd '/Users/rowan/repos/caffè' && pnpm test\r"
+prompt: "cd '/Users/rowan/repos/caffè' && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd '/Users/rowan/repos/caffè' && cursor-agent mcp login acme
+git: git -C "/Users/rowan/repos/caffè" add -A && git -C "/Users/rowan/repos/caffè" commit -m "chore: initial commit"
+git: git -C "/Users/rowan/repos/caffè" remote add origin <your-remote-url>
+
+# "/Users/rowan/repos/Harborline's ledger"
+enter: "\u0005\u0015cd '/Users/rowan/repos/Harborline'\\''s ledger'\r"
+script: "cd '/Users/rowan/repos/Harborline'\\''s ledger' && pnpm test\r"
+prompt: "cd '/Users/rowan/repos/Harborline'\\''s ledger' && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd '/Users/rowan/repos/Harborline'\''s ledger' && cursor-agent mcp login acme
+git: git -C "/Users/rowan/repos/Harborline's ledger" add -A && git -C "/Users/rowan/repos/Harborline's ledger" commit -m "chore: initial commit"
+git: git -C "/Users/rowan/repos/Harborline's ledger" remote add origin <your-remote-url>
+
+# "/Users/rowan/repos/ledger-core/"
+enter: "\u0005\u0015cd '/Users/rowan/repos/ledger-core/'\r"
+script: "cd '/Users/rowan/repos/ledger-core/' && pnpm test\r"
+prompt: "cd /Users/rowan/repos/ledger-core/ && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd /Users/rowan/repos/ledger-core/ && cursor-agent mcp login acme
+git: git -C "/Users/rowan/repos/ledger-core/" add -A && git -C "/Users/rowan/repos/ledger-core/" commit -m "chore: initial commit"
+git: git -C "/Users/rowan/repos/ledger-core/" remote add origin <your-remote-url>
+
+# "/Users/rowan/repos/ends with a space "
+enter: "\u0005\u0015cd '/Users/rowan/repos/ends with a space '\r"
+script: "cd '/Users/rowan/repos/ends with a space ' && pnpm test\r"
+prompt: "cd '/Users/rowan/repos/ends with a space' && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd '/Users/rowan/repos/ends with a space ' && cursor-agent mcp login acme
+git: git -C "/Users/rowan/repos/ends with a space " add -A && git -C "/Users/rowan/repos/ends with a space " commit -m "chore: initial commit"
+git: git -C "/Users/rowan/repos/ends with a space " remote add origin <your-remote-url>
+
+# "/home/rowan/$HOME/`acme`"
+enter: "\u0005\u0015cd '/home/rowan/$HOME/`acme`'\r"
+script: "cd '/home/rowan/$HOME/`acme`' && pnpm test\r"
+prompt: "cd '/home/rowan/$HOME/`acme`' && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd '/home/rowan/$HOME/`acme`' && cursor-agent mcp login acme
+git: git -C "/home/rowan/$HOME/`acme`" add -A && git -C "/home/rowan/$HOME/`acme`" commit -m "chore: initial commit"
+git: git -C "/home/rowan/$HOME/`acme`" remote add origin <your-remote-url>
+
+# "/"
+enter: "\u0005\u0015cd '/'\r"
+script: "cd '/' && pnpm test\r"
+prompt: "cd / && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd / && cursor-agent mcp login acme
+git: git -C "/" add -A && git -C "/" commit -m "chore: initial commit"
+git: git -C "/" remote add origin <your-remote-url>
+
+# "packages/ledger-core"
+enter: "\u0005\u0015cd 'packages/ledger-core'\r"
+script: "cd 'packages/ledger-core' && pnpm test\r"
+prompt: "cd packages/ledger-core && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd packages/ledger-core && cursor-agent mcp login acme
+git: git -C "packages/ledger-core" add -A && git -C "packages/ledger-core" commit -m "chore: initial commit"
+git: git -C "packages/ledger-core" remote add origin <your-remote-url>
+
+# "-dash"
+enter: "\u0005\u0015cd '-dash'\r"
+script: "cd '-dash' && pnpm test\r"
+prompt: "cd -dash && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd -dash && cursor-agent mcp login acme
+git: git -C "-dash" add -A && git -C "-dash" commit -m "chore: initial commit"
+git: git -C "-dash" remote add origin <your-remote-url>
+
+# "~acme"
+enter: "\u0005\u0015cd '~acme'\r"
+script: "cd '~acme' && pnpm test\r"
+prompt: "cd '~acme' && \u001b[200~pnpm build\npnpm test\u001b[201~"
+sign in: cd '~acme' && cursor-agent mcp login acme
+git: git -C "~acme" add -A && git -C "~acme" commit -m "chore: initial commit"
+git: git -C "~acme" remote add origin <your-remote-url>
+
+rebase: git rebase 'a1b2c3d' && git push origin 'ak/refunds'
+rebase: git rebase 'a1b2c3d' && git push origin 'ak/it'\''s'

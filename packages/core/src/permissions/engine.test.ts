@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { brandId } from '@goodboy/types';
 import type {
   IsoDateTime,
   PermissionRequest,
@@ -260,24 +259,5 @@ describe('PermissionEngine.decide', () => {
     });
     expect(result.decision).toBe('allow');
     expect(result.ruleId).toBe('specific-allow');
-  });
-
-  it('holds a denied command in every shell, and an allowed one only in its own', () => {
-    const any = makeRule({ id: brandId<PermissionRuleId>({ value: 'any' }), decision: 'allow' });
-    const push = { tool: 'Bash', argsMatcher: 'git push *' };
-    const denied = makeRule({
-      id: brandId<PermissionRuleId>({ value: 'push-deny' }),
-      decision: 'deny',
-      priority: 5,
-      pattern: push,
-    });
-    const allowed = makeRule({
-      id: brandId<PermissionRuleId>({ value: 'push-allow' }),
-      decision: 'allow',
-      pattern: push,
-    });
-    const request = makeRequest('PowerShell', { command: 'Git push origin' });
-    expect(engine.decide({ request, rules: [any, denied], context: CTX }).ruleId).toBe('push-deny');
-    expect(engine.decide({ request, rules: [allowed], context: CTX }).ruleId).toBeNull();
   });
 });

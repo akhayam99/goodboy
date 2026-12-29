@@ -95,30 +95,53 @@ type PathParams = {
   readonly mountRoots: ReadonlyArray<string>;
 };
 
+type SystemPathParams = {
+  readonly path: string;
+  readonly isWindows: boolean;
+};
+
+const hasPlace = ({ path, isWindows }: SystemPathParams): boolean =>
+  isWindows ? isAbsolutePath({ path }) : path.startsWith('/');
+
 const isInsideMounts = ({ path, mountRoots }: PathParams): boolean =>
   mountRoots.some((root) => pathContains({ root, path }));
 
-type SecretParams = {
-  readonly path: string;
+type NameParams = {
+  readonly name: string;
 };
 
-export const isSecretPath = ({ path }: SecretParams): boolean => {
+const isSecretName = ({ name }: NameParams): boolean =>
+  SECRET_SEGMENTS.has(name) || name.startsWith('.env');
+
+const hasSecretEnding = ({ name }: NameParams): boolean =>
+  SECRET_ENDINGS.some((ending) => name.endsWith(ending));
+
+export const isSecretPath = ({ path, isWindows }: SystemPathParams): boolean => {
+  if (!isWindows) {
+    return (
+      hasSecretEnding({ name: path }) || path.split('/').some((name) => isSecretName({ name }))
+    );
+  }
   const written = path.toLowerCase().split(/[\\/]/);
   const opened = written.map((name) => openedNameOf({ name }));
-  const names = [written.at(-1) ?? '', opened.at(-1) ?? ''];
   return (
-    SECRET_ENDINGS.some((ending) => names.some((name) => name.endsWith(ending))) ||
-    [...written, ...opened].some((name) => SECRET_SEGMENTS.has(name) || name.startsWith('.env'))
+    [written.at(-1) ?? '', opened.at(-1) ?? ''].some((name) => hasSecretEnding({ name })) ||
+    [...written, ...opened].some((name) => isSecretName({ name }))
   );
 };
 
 export type ChildAskCallParams = {
   readonly toolName: string;
   readonly input: unknown;
+  readonly isWindows?: boolean;
 };
 
-export const childAskCallOf = ({ toolName, input }: ChildAskCallParams): string => {
-  const command = askedCommandOf({ toolName, input }) ?? '';
+export const childAskCallOf = ({
+  toolName,
+  input,
+  isWindows = false,
+}: ChildAskCallParams): string => {
+  const command = askedCommandOf({ toolName, input, isWindows }) ?? '';
   if (command !== '') {
     return command;
   }
@@ -136,13 +159,14 @@ export const childAskVerdictOf = ({
   mountRoots,
   isWindows,
 }: ChildAskVerdictParams): ChildAskVerdict => {
-  const tool = commandToolOf({ toolName });
+  const tool = commandToolOf({ toolName, isWindows });
   if (tool !== null) {
-    const command = askedCommandOf({ toolName, input }) ?? '';
+    const command = askedCommandOf({ toolName, input, isWindows }) ?? '';
     if (GRAPHQL_COMMAND.test(command.trim())) {
       return { kind: 'bridge', fact: bridgeReadFactOf({ isWindows }) };
     }
-    if (tool.shell === 'bash' && isGrantedByRole({ job, command, mountRoots, isWindows })) {
+    const canBeGranted = tool.shell === 'bash' && command !== '';
+    if (canBeGranted && isGrantedByRole({ job, command, mountRoots, isWindows })) {
       return {
         kind: 'row',
         fact: `The ${job ?? 'job'} grants cover it, so it was not run: ${command}. Continue the agent.`,
@@ -157,7 +181,7 @@ export const childAskVerdictOf = ({
     textOfInput({ input, key: 'file_path' }) ??
     textOfInput({ input, key: 'path' }) ??
     textOfInput({ input, key: 'pattern' });
-  if (path === null || !isAbsolutePath({ path }) || isSecretPath({ path })) {
+  if (path === null || !hasPlace({ path, isWindows }) || isSecretPath({ path, isWindows })) {
     return { kind: 'card' };
   }
   if (isInsideMounts({ path, mountRoots })) {

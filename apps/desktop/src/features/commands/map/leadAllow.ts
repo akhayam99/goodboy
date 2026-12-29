@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
-import { onceWordsOf } from '@goodboy/core/permissions';
 import { onceLimitsOf } from '../../../store/slices/permissions/onceLimitsOf';
 import { onceRefusalOf } from '../../../store/slices/permissions/onceRefusalOf';
 import { agentNameOf } from './agentNameOf';
@@ -62,7 +62,7 @@ export const LEAD_ALLOW: AnyVoiceCommand = commandFromStoreWrite<AllowArgs>({
       const forWho = who === null ? '' : ` for ${who}`;
       const where = sessionLabelOf({ state, sessionId: args.session });
       const { ask, agentId } = found;
-      const { isForTurn } = onceWordsOf({
+      const { isForTurn } = askReader().onceWordsOf({
         toolName: ask.toolName,
         input: ask.input,
         limits: onceLimitsOf({ state, sessionId: args.session, agentId, runId: ask.runId }),

@@ -10,6 +10,6 @@ type Params = {
 
 export const promptTextOf = ({ text, cwd }: Params): string =>
   commandThen({
-    first: cdCommand({ word: shellWord({ text: cwd }) }),
+    first: cdCommand({ word: shellWord({ text: cwd.trim() }) }),
     next: typedCommandOf({ text }),
   });

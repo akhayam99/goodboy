@@ -7,14 +7,9 @@
 > sit among other settings ([settings.md](settings.md)).
 
 A **permission rule** matches a tool and says **allow**, **deny** or **ask**. It
-matches the whole tool or, for a command, its first words ("pnpm test"), so
-approving one command never approves the rest of the shell. It can be global or on a
+matches the whole tool or, for Bash, a command prefix ("pnpm test"), so
+approving one command never approves the rest of Bash. It can be global or on a
 workspace, project or session, and the most specific rule that fits wins.
-
-`commandToolOf` names the tools that run a command, `Bash` and `PowerShell`, and
-`askedCommandOf` reads the command of a call. A rule belongs to one tool: an allow
-for Bash is never an allow for PowerShell. A denied command is denied in both,
-whichever one the rule names, on every system (`deny_list`).
 
 ## What a rule reaches
 
@@ -35,25 +30,12 @@ whichever one the rule names, on every system (`deny_list`).
 - A glob is matched in linear time. `*` stays inside one command and does not
   cross `/`, `:`, `;`, `&`, `|`, a backtick or a line break, so `Bash(git *)`
   matches `git status` and not `git status && rm -rf ~`. Only `**` crosses them.
-- A deny or ask rule for a command holds when any command of the line fits it
-  (`holdsCommand`), as the CLI does. Each one is read with and without its
-  redirects, `*` crosses every character, and `make *` holds for `make` alone too.
-  The lines after a here-document's first are not read.
-- A path is resolved before it is compared (`rulePathOf`), so `/work/a/../b` is
-  `/work/b`. A Windows path is written `//c/work/...`, as the CLI compares it, and
-  a rule finds it in any spelling and case. `/c/Work` is read without its case only
-  in a call from Windows (`isWindows` of the engine): elsewhere it is a folder.
-- A name that is no plain place of this computer (a share, a relative path, a
-  stream, a part that ends in a dot) matches no allow with a path. While its tool
-  has a deny on a path, the call is recorded as denied (`holdsUnplacedPath`),
-  whatever the other rules say. A plain name inside the folder of the run (`src`)
-  is left to the other rules (`isPlainRelativePath`).
 
 ## Answering an ask
 
 - **Allow and continue** grants that exact call once and resumes the turn by
   itself. The "Always allow" actions (this workspace, everywhere, this session)
-  write a rule and resume the same way: a command prefix for a command (the provider
+  write a rule and resume the same way: a command prefix for Bash (the provider
   and the verb too for the app's own query tool, so one verb is allowed at a
   time, and the label drops the shell quotes), the whole tool
   for an edit, a scoped read of the folder for Read, Grep and Glob
@@ -79,30 +61,24 @@ whichever one the rule names, on every system (`deny_list`).
   no Allow and says why (`isReadingAgentOf`).
 - After an allowed edit the agent is told to make exactly that change, since
   another one asks again.
-  A command call with no command or an edit with no path is never granted.
+  A Bash call with no command or an edit with no path is never granted.
 - When an act can't be allowed (`onceRefusalOf`: it names no target, or the
   session is Read only, where a hook can't allow a change), the card has no
   Allow and says in one sentence what to do instead. The phone and the voice
   command get the same sentence.
-- No rule is saved for a program that can run any other, such as `bash`, `sudo`,
-  `cmd`, `winpty` or `rundll32` (`RUNS_ANYTHING`), by name or by path, under any
-  ending a program has on Windows (`withoutProgramEnding`), in any case. None for a program with a space in its path, for a command
-  that starts by setting a variable, for words that hold a variable, a chain or a
-  redirect, or with a bracket, a comma or a line break in it, since each would
-  allow far more than it says (`ruleRefusalOf`). In PowerShell the whole command
-  has to be plain (`isPlainPowerShell`). The card leaves out **Always allow**
-  there, and the Add rule form says why. A rule saved before this stays until you
-  remove it, unless it would split the CLI's list.
-- When the command, the file or the folder of an ask can't be read, no rule is
-  offered for it: not for the workspace, not for the session. The whole disk
-  (`/`, `C:\`) counts as no folder.
+- No rule is saved for `bash`, `sh`, `zsh`, `env`, `sudo`, `xargs`, `eval`,
+  `exec`, `nohup` or `time`, for a command that starts by setting a variable, or
+  with a bracket, a comma or a line break in it, since each would allow far more
+  than it says (`ruleRefusalOf`). The card leaves out **Always allow** there, and
+  the Add rule form says why. A rule saved before this stays until you remove it,
+  unless it would split the CLI's list.
 - On an agent that Auto started, the grant travels with the continue into the
   retried child's start (`permissionOnceAllows`), and the answer counts as a
   retry: after `returnsPerDelegation` it is refused and the card stays with the
   reason. The decision is written once the turn is accepted, so a refused turn
   leaves the card open. A card of a run that finished, or of an agent a later
   attempt took over, is closed by the app (`retireAsks`).
-- The words follow the tool (`toolClassOf`): "commands" only for a shell, "edits"
+- The words follow the tool (`toolClassOf`): "commands" only for Bash, "edits"
   only for an edit tool, "reads in <folder>" for Read, Grep and Glob, the tool
   name for the rest.
 - Only when the turn could not resume does the card say "Stopped before your
@@ -111,19 +87,14 @@ whichever one the rule names, on every system (`deny_list`).
   always allow whose turn never started (`useIsStoppedBeforeAnswer`).
 - A once allow of a Read is scoped to its file: `Read(//absolute/path)`; one of a
   Grep or Glob with an absolute `path` is scoped to that folder
-  (`Read(//absolute/dir/**)`). A relative file is an exact act, since the CLI
-  reads `Read(notes.md)` as that name at any depth. When the call names no folder
-  that can be read from it, the allow covers that whole call and nothing more. A
-  PowerShell command is always an exact act, since the CLI reads `ls` and `dir` in
-  a rule as one. On the
+  (`Read(//absolute/dir/**)`), and without one it stays the bare tool, which a
+  read-only role drops. On the
   Lead it goes through the `permissionOnceAllows` of the `user` outbox row, since
   the Lead's turn starts from the runtime, not the message.
 - **Deny**, and **Deny and tell why**, answer this call only: a once decision, no
   rule, and the agent is told so it carries on another way. The session-wide ban
   is a separate overflow item, **Never allow "pnpm test" in this session**, which
   names the command prefix (the whole tool for an edit), never the bare tool.
-  The prefix ends at the first redirect, so a no to `make 2>&1 | tail` is a no to
-  `make`. **Always allow** is left out when a redirect cuts the prefix.
 
 ### What the card shows
 
@@ -134,12 +105,12 @@ and the asks of the Lead for a package, a protected file or a branch
 can allow. `allow-shows-what-runs.test.ts` lists each place that allows, so a
 new one can't skip it.
 
-- The text is the one that runs (`requestToReadOf`): the command for a shell, the
+- The text is the one that runs (`requestToReadOf`): the command for Bash, the
   whole input for any other tool. Nothing is trimmed. Above it stand the folder
-  and the branch (`runSpotOf`). Under it one line says that a command runs
+  and the branch (`runSpotOf`). Under it one line says that a Bash command runs
   in the background or with a timeout (`commandNoteOf`), and one in the warning
-  colour that it runs outside the sandbox. A command call with a field nobody
-  knows shows its whole input.
+  colour that it runs outside the sandbox. A Bash call with a field nobody knows
+  shows its whole input.
 - `drawnLinesOf` cuts the text into lines as drawn, so one line of 1,200
   characters is long too. A wrapped line has a mark at its start.
 - Up to 12 drawn lines show whole. A longer request shows its first 5 lines, how
@@ -243,6 +214,37 @@ read at the write are `resolvedAsks`, which the fallback and limit retries of
 once grants. If the failed attempt already called a tool, the once grants stay
 behind and the card asks again (`answersLeftOf`). The answer paths and the Lead's delivered turn pass
 `NO_RESOLVED_ASKS`, since their text already says it.
+
+## On Windows
+
+The rules above are those of a Mac and of Linux. The page reads an ask through
+`askReader()` (`shared/platform/askReader.ts`), which picks the reading of this
+system from `askReaderOf`. A lint rule keeps it the only way in. On Windows an ask
+is read like this:
+
+- **Two shells.** `commandToolOf` names `Bash` and `PowerShell` there, and an ask of
+  either reads as a command. An allow belongs to one tool. A deny or an ask rule
+  holds in both, whichever one it names (`holdsCommand`, and `deny_list` for the
+  CLI).
+- **A deny reads the whole line.** It holds when any command of the line fits it,
+  with and without its redirects, and `make *` holds for `make` alone too. The
+  lines after a here-document's first are not read.
+- **One place, every spelling.** `rulePathOf` resolves a path before it is
+  compared: `C:\work\a\..\b` is `//c/work/b`, in any case. A share, a stream, a
+  relative path or a part that ends in a dot names no plain place, so it matches no
+  allow. While its tool has a deny on a path, that call is recorded as denied
+  (`holdsUnplacedPath`). A plain name inside the folder of the run (`src`) is left
+  to the other rules (`isPlainRelativePath`).
+- **Fewer rules to save.** None for a program that can run any other, such as
+  `cmd`, `pwsh`, `winpty` or `rundll32`, by name or by path, under any ending
+  (`withoutProgramEnding`) and in any case. None for a program with a space in its
+  path, or for words that hold a variable, a chain or a redirect
+  (`ruleRefusalOf`). A PowerShell command has to be plain as a whole
+  (`isPlainPowerShell`). The app's own tool is known in any spelling, and only
+  one verb of it can be saved.
+- **An ask that names no place.** When the command, the file or the folder can't be
+  read, no rule is offered, and an allow covers that whole call and nothing more.
+  The whole disk (`C:\`) counts as no folder.
 
 ## The Permissions page
 

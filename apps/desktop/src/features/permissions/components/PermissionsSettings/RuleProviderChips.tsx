@@ -1,6 +1,6 @@
-import { commandToolOf } from '@goodboy/core/permissions';
 import type { PermissionRule, ProviderId } from '@goodboy/types';
 import { cn, tintClasses } from '@goodboy/ui';
+import { askReader } from '../../../../shared/platform/askReader';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
 import { RULE_PROVIDERS, splitRuleProviders } from '../../utils/providerSupport';
 
@@ -18,7 +18,7 @@ const ignoreCopy = ({ rule, names }: IgnoreCopyParams): string => {
   if (rule.decision !== 'deny') {
     return `${names} ignore it`;
   }
-  if (commandToolOf({ toolName: rule.pattern.tool }) !== null) {
+  if (askReader().commandToolOf({ toolName: rule.pattern.tool }) !== null) {
     return `${names} can still run it`;
   }
   return `${names} can still do it`;

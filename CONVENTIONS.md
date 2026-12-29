@@ -149,7 +149,7 @@ Never use `vitest related` in the quick gate: it transforms the import graph of 
 
 ## Typed lint
 
-`eslint.config.mjs` at the root is a flat config, type-aware (`projectService`), over `apps/desktop/src`, `packages/*/src` and `website/src`. `pnpm run lint:ts` runs it. It checks eight rules in one pass; formatting stays with prettier and the forbidden patterns with `check:rules`:
+`eslint.config.mjs` at the root is a flat config, type-aware (`projectService`), over `apps/desktop/src`, `packages/*/src` and `website/src`. `pnpm run lint:ts` runs it. It checks nine rules in one pass; formatting stays with prettier and the forbidden patterns with `check:rules`:
 
 - `@typescript-eslint/strict-boolean-expressions` with no bare string, number, nullable object, nullable string, nullable number or nullable boolean as a condition.
 - `eqeqeq` with `null: 'ignore'`: `x == null` stays legal, every other loose comparison fails.
@@ -159,6 +159,7 @@ Never use `vitest related` in the quick gate: it transforms the import graph of 
 - `@typescript-eslint/consistent-type-assertions` with `assertionStyle: 'never'`: `as const` is the only assertion.
 - `react-hooks/exhaustive-deps`.
 - `regexp/no-super-linear-backtracking`.
+- `no-restricted-imports` in `apps/desktop/src`, tests aside: what a permission ask means is read through `askReader()` (`shared/platform/askReader.ts`), which knows the system, never through the bare functions of `@goodboy/core/permissions`.
 
 The debt that existed when the lint arrived sits in `eslint-suppressions.json`, ESLint's bulk suppressions: one count per file and rule. A new violation fails, a suppressed one passes. The file only falls, and `check:baselines` fails when a count grows like any other baseline. When you fix a suppressed violation ESLint fails with "suppressions left that do not occur" until you run `pnpm run lint:ts --prune-suppressions` and commit the smaller file. Never run `--suppress-all` again. A comment directive is not an option: comments are forbidden. Four test files that share a basename with a `.test.ts` twin (`index.test.tsx` and `useDropdown.test.tsx`) are outside the TypeScript program, so `UNTYPED_TWINS` in the config skips them.
 

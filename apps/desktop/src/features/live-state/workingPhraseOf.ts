@@ -1,5 +1,7 @@
-import { commandToolOf } from '@goodboy/core/permissions';
+import { askReader } from '../../shared/platform/askReader';
 import { NAMES } from '../../shared/utils/names';
+import { baseNameOf } from '../../shared/utils/nativePath/baseNameOf';
+import { isWindows } from '../../shared/platform/isWindows';
 import { commandWordsOf } from './commandWordsOf';
 
 export type LastTool = Readonly<{
@@ -25,11 +27,10 @@ type TextParams = {
   readonly text: string;
 };
 
-const basenameOf = ({ text }: TextParams): string =>
-  text
-    .split(/[\\/]/)
-    .filter((part) => part !== '')
-    .at(-1) ?? text;
+const fileNameOf = ({ text }: TextParams): string => {
+  const name = baseNameOf({ path: text });
+  return name === '' ? text : name;
+};
 
 export const workingPhraseOf = ({
   tool,
@@ -45,19 +46,23 @@ export const workingPhraseOf = ({
   }
   const name = tool.name.toLowerCase();
   const where = project === null ? '' : ` in ${project}`;
-  const shell = commandToolOf({ toolName: tool.name })?.shell ?? null;
+  const shell = askReader().commandToolOf({ toolName: tool.name })?.shell ?? null;
   if (shell !== null || SHELL_TOOLS.has(name)) {
     const words =
       tool.command === null
         ? null
-        : commandWordsOf({ text: tool.command, isPowerShell: shell === 'powershell' });
+        : commandWordsOf({
+            text: tool.command,
+            isPowerShell: shell === 'powershell',
+            isWindows: isWindows(),
+          });
     return words === null ? `Running a command${where}` : `Running ${words}${where}`;
   }
   if (READ_TOOLS.has(name) && tool.path !== null) {
-    return `Reading ${basenameOf({ text: tool.path })}`;
+    return `Reading ${fileNameOf({ text: tool.path })}`;
   }
   if (EDIT_TOOLS.has(name) && tool.path !== null) {
-    return `Editing ${basenameOf({ text: tool.path })}`;
+    return `Editing ${fileNameOf({ text: tool.path })}`;
   }
   if (SEARCH_TOOLS.has(name)) {
     return 'Searching the code';

@@ -1,4 +1,5 @@
-import { NO_ONCE_LIMITS, prefixRuleFor } from '@goodboy/core/permissions';
+import { NO_ONCE_LIMITS, type PrefixRule } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { openPermissionAsksOf } from '../../permissions/openPermissionAsksOf';
 import type { PermissionDecision } from '../contract/decisions';
 import { permissionHashOf } from '../actions/versions';
@@ -13,7 +14,7 @@ type Params = {
 };
 
 type RuleParams = {
-  readonly rule: ReturnType<typeof prefixRuleFor>;
+  readonly rule: PrefixRule;
 };
 
 const patternTextOf = ({ rule }: RuleParams): string =>
@@ -39,7 +40,7 @@ export const permissionDecisionOf = ({ scope, sessionId }: Params): PermissionDe
       folder: folder?.path,
       limits,
     });
-    const rule = prefixRuleFor({ toolName: ask.toolName, input: ask.input });
+    const rule = askReader().prefixRuleFor({ toolName: ask.toolName, input: ask.input });
     const command = phoneRequestOf({
       toolName: ask.toolName,
       input: ask.input,

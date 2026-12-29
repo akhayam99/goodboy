@@ -1,5 +1,6 @@
-import { NO_ONCE_LIMITS, onceReachOf, type OnceLimits } from '@goodboy/core/permissions';
+import { NO_ONCE_LIMITS, type OnceLimits } from '@goodboy/core/permissions';
 import type { IntegrationDraft } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
 
 const FNV_OFFSET = 0xcbf29ce484222325n;
 const FNV_PRIME = 0x100000001b3n;
@@ -52,7 +53,9 @@ export const permissionHashOf = ({
     toolName,
     stableJsonOf({ value: input }),
     ...(folder === null ? [] : [folder]),
-    ...(onceReachOf({ toolName, input, limits }) === 'turn' ? ['until this turn ends'] : []),
+    ...(askReader().onceReachOf({ toolName, input, limits }) === 'turn'
+      ? ['until this turn ends']
+      : []),
   ];
   return digestOf({ text: parts.join('\u0000') });
 };
