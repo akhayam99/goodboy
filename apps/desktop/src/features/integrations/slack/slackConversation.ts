@@ -3,7 +3,7 @@ import type {
   ConversationThread,
 } from '../../../shared/components/Conversation/types';
 import type { SlackMessage, SlackUser } from './client';
-import type { SlackEmojiTable } from './slackEmojiOf';
+import type { SlackEmojiTable } from '../../../shared/slackEmoji/slackEmojiOf';
 import { slackMrkdwnToMarkdown } from './slackMrkdwnToMarkdown';
 
 export const SLACK_THREAD_CAPABILITIES = {

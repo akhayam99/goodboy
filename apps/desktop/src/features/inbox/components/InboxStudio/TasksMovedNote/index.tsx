@@ -1,8 +1,8 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
 import { useState } from 'react';
-import { STORAGE_KEYS, persistedPref } from '../../../../shared/lib/storage-keys';
-import { useAppStore } from '../../../../store';
+import { STORAGE_KEYS, persistedPref } from '../../../../../shared/lib/storage-keys';
+import { useAppStore } from '../../../../../store';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

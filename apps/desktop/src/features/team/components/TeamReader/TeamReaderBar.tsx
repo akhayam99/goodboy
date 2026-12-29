@@ -1,9 +1,10 @@
-import { ICON_SIZE, IconButton } from '@goodboy/ui';
-import { ArrowLeft, Check, Clock, Hash, SquareArrowOutUpRight } from '@goodboy/ui/icons';
+import { DrawerBackLink, ICON_SIZE, IconButton } from '@goodboy/ui';
+import { Check, Clock, Hash, SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { countNoun } from '../../../../shared/utils/countNoun';
+import { NAMES } from '../../../../shared/utils/names';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useOpenInSlack } from '../../hooks/useOpenInSlack';
 import type { TeamRow } from '../../rows/teamRowTypes';
@@ -41,47 +42,51 @@ export const TeamReaderBar = ({
     }
   };
   return (
-    <div className="flex h-12 shrink-0 items-center justify-between gap-default px-default">
-      <div className="flex min-w-0 items-center gap-tight">
-        <span className="flex @min-[720px]:hidden">
-          <IconButton icon={ArrowLeft} label="Back to Team" onClick={onBack} />
-        </span>
-        <span className="flex min-w-0 items-center gap-1">
-          <Hash size={ICON_SIZE.control} aria-hidden className="shrink-0 text-faint-foreground" />
-          <h2 className="min-w-0 truncate text-ui text-foreground">{channelName}</h2>
-        </span>
-        {peopleCount === 0 ? null : (
-          <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
-            {countNoun({ count: peopleCount, one: 'person', many: 'people' })}
-          </span>
-        )}
+    <div className="flex min-w-0 shrink-0 flex-col">
+      <div className="flex @min-[720px]:hidden">
+        <DrawerBackLink back={{ label: NAMES.team, onBack }} />
       </div>
-      <div className="flex shrink-0 items-center gap-0.5">
-        <IconButton
-          icon={SquareArrowOutUpRight}
-          label="Open in Slack"
-          shortcut={shortcutGlyphs('list.openInTool')}
-          busy={pressedKey === 'open'}
-          onClick={() => void press({ key: 'open', task: openInSlack })}
-        />
-        {row === null ? null : (
-          <>
-            <IconButton
-              icon={Clock}
-              label="Later"
-              shortcut={shortcutGlyphs('list.later')}
-              busy={pressedKey === 'later'}
-              onClick={() => void press({ key: 'later', task: () => putAway({ press: 'later' }) })}
-            />
-            <IconButton
-              icon={Check}
-              label="Done"
-              shortcut={shortcutGlyphs('list.dismiss')}
-              busy={pressedKey === 'done'}
-              onClick={() => void press({ key: 'done', task: () => putAway({ press: 'done' }) })}
-            />
-          </>
-        )}
+      <div className="flex h-12 shrink-0 items-center justify-between gap-default px-default">
+        <div className="flex min-w-0 items-center gap-tight">
+          <span className="flex min-w-0 items-center gap-1">
+            <Hash size={ICON_SIZE.control} aria-hidden className="shrink-0 text-faint-foreground" />
+            <h2 className="min-w-0 truncate text-ui text-foreground">{channelName}</h2>
+          </span>
+          {peopleCount === 0 ? null : (
+            <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
+              {countNoun({ count: peopleCount, one: 'person', many: 'people' })}
+            </span>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <IconButton
+            icon={SquareArrowOutUpRight}
+            label="Open in Slack"
+            shortcut={shortcutGlyphs('list.openInTool')}
+            busy={pressedKey === 'open'}
+            onClick={() => void press({ key: 'open', task: openInSlack })}
+          />
+          {row === null ? null : (
+            <>
+              <IconButton
+                icon={Clock}
+                label="Later"
+                shortcut={shortcutGlyphs('list.later')}
+                busy={pressedKey === 'later'}
+                onClick={() =>
+                  void press({ key: 'later', task: () => putAway({ press: 'later' }) })
+                }
+              />
+              <IconButton
+                icon={Check}
+                label="Done"
+                shortcut={shortcutGlyphs('list.dismiss')}
+                busy={pressedKey === 'done'}
+                onClick={() => void press({ key: 'done', task: () => putAway({ press: 'done' }) })}
+              />
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

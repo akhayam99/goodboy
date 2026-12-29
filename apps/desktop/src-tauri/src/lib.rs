@@ -1005,8 +1005,6 @@ pub fn run() {
             slack::slack_post_reply,
             slack::slack_add_reaction,
             slack::remove_reaction::slack_remove_reaction,
-            slack::channel_info::slack_channel_info,
-            slack::history::slack_list_channel_messages,
             slack::reader::slack_reader_watch,
             slack::reader::slack_reader_open_thread,
             slack::reader::slack_snapshot,

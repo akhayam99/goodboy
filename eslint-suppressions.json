@@ -2597,21 +2597,6 @@
       "count": 14
     }
   },
-  "apps/desktop/src/features/inbox/components/LaunchSessionPopover.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/inbox/components/LinkToSessionPicker.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/inbox/components/LinkedSessionButtons.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/inbox/hooks/useRecordFrame/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 4

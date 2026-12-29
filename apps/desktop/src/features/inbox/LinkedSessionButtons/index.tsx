@@ -27,7 +27,7 @@ export const LinkedSessionButtons = ({ sessionIds, onOpened }: Props) => {
     return <OpenSessionButton sessionId={first} onOpened={onOpened} />;
   }
   return (
-    <div role="group" aria-label="Sessions on this task" className="flex flex-wrap gap-2">
+    <div role="group" aria-label="Sessions on this task" className="flex flex-wrap gap-tight">
       {sessionIds.map((sessionId, index) => (
         <OpenSessionButton
           key={sessionId}

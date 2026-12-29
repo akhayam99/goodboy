@@ -1,4 +1,4 @@
-import { slackEmojiOf, type SlackEmojiTable } from './slackEmojiOf';
+import { slackEmojiOf, type SlackEmojiTable } from '../../../shared/slackEmoji/slackEmojiOf';
 
 type Params = {
   readonly text: string;

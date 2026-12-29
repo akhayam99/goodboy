@@ -24,12 +24,13 @@ export const useTeamFeed = ({ workspaceId, slackKey }: Params): void => {
     }
     const again = (): void => setAttempt((count) => count + 1);
     window.addEventListener('focus', again);
-    const timer = failure === 'away' ? window.setInterval(again, EVERY_MINUTE_MS) : null;
+    const stop =
+      failure === 'away'
+        ? startPoll({ run: again, everyMs: EVERY_MINUTE_MS, gate: 'always', isImmediate: false })
+        : null;
     return () => {
       window.removeEventListener('focus', again);
-      if (timer !== null) {
-        window.clearInterval(timer);
-      }
+      stop?.();
     };
   }, [failure]);
 

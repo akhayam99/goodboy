@@ -22,7 +22,7 @@ type LabelParams = {
   readonly channelName: string;
 };
 
-const groupLabelOf = ({ group, channelName }: LabelParams): string => {
+const readerListLabelOf = ({ group, channelName }: LabelParams): string => {
   if (group === 'forYou') {
     return 'For you';
   }
@@ -38,7 +38,7 @@ export const TeamReader = ({ workspaceId, thread, selection, words, now, actions
   return (
     <div data-team-reader="" className="flex h-full min-h-0 min-w-0 flex-1">
       <TeamReaderList
-        label={groupLabelOf({ group, channelName })}
+        label={readerListLabelOf({ group, channelName })}
         position={at >= 0 && listed.length > 1 ? `${at + 1} of ${listed.length}` : null}
         rows={listed}
         group={group ?? 'forYou'}

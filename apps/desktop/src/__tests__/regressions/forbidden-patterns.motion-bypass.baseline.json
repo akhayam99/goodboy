@@ -55,7 +55,6 @@
     "apps/desktop/src/features/integrations/components/LinkedWorkRow/index.tsx": 2,
     "apps/desktop/src/features/integrations/github/components/PullRequest/CheckRunRow.tsx": 1,
     "apps/desktop/src/features/integrations/linear/LinkedPrChip/index.tsx": 1,
-    "apps/desktop/src/features/integrations/slack/ThreadReactions/index.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationCenter/BellButton.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationRow/index.tsx": 2,
     "apps/desktop/src/features/notifications/components/NotificationRow/NotificationRowDetail.tsx": 1,

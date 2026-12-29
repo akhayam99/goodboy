@@ -1,9 +1,7 @@
 use serde::Serialize;
-use tauri::State;
 
-use super::desk::SlackDesk;
 use super::line::Line;
-use super::{person_line, slack_call, SlackCallSpec, SlackChannelRaw, SlackError, SlackTokenCache};
+use super::{slack_call, SlackCallSpec, SlackChannelRaw, SlackError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "lowercase")]
@@ -14,8 +12,7 @@ pub enum SlackChannelKind {
     Group,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SlackChannelInfo {
     pub id: String,
     pub name: String,
@@ -56,23 +53,11 @@ pub(crate) async fn channel_info(
     })
 }
 
-#[tauri::command]
-pub async fn slack_channel_info(
-    workspace_id: String,
-    channel_id: String,
-    cache: State<'_, SlackTokenCache>,
-    desk: State<'_, SlackDesk>,
-) -> Result<SlackChannelInfo, SlackError> {
-    let line = person_line(&workspace_id, None, &cache, &desk)?;
-    channel_info(&line, &channel_id).await
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::integrations::http::test_support::{http_response, serve_once};
     use crate::slack::testing::still_line;
-    use crate::util::wire_shape::assert_wire_value;
 
     async fn info_of(channel: &str) -> Result<SlackChannelInfo, SlackError> {
         let body = format!(r#"{{"ok":true,"channel":{channel}}}"#);
@@ -104,14 +89,14 @@ mod tests {
         )
         .await
         .expect("an answer");
-        assert_wire_value(
-            &info,
-            serde_json::json!({
-                "id": "C1",
-                "name": "ledger-core",
-                "kind": "public",
-                "lastRead": "1700000000.000100"
-            }),
+        assert_eq!(
+            info,
+            SlackChannelInfo {
+                id: "C1".to_string(),
+                name: "ledger-core".to_string(),
+                kind: SlackChannelKind::Public,
+                last_read: Some("1700000000.000100".to_string()),
+            },
         );
     }
 

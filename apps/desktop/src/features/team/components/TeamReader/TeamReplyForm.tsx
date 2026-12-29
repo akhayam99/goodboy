@@ -3,6 +3,7 @@ import { Button, FieldError, Textarea } from '@goodboy/ui';
 import { useId } from 'react';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { useAppStore } from '../../../../store';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
@@ -67,7 +68,13 @@ export const TeamReplyForm = ({ workspaceId, thread, channelName, onClose, onSen
       />
       <FieldError id={errorId} error={reply?.reason ?? null} />
       <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
-        <Button variant="ghost" size="sm" disabled={isSending} onClick={discard}>
+        <Button
+          variant="ghost"
+          size="sm"
+          intent={actionIntentOf({ verb: 'discard' })}
+          disabled={isSending}
+          onClick={discard}
+        >
           Discard
         </Button>
         {reply?.step === 'unsure' ? (

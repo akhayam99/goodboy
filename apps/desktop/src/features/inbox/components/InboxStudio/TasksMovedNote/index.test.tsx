@@ -8,29 +8,31 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
+} from '../../../../../store/storyHarness';
+import { aSlackBinding } from '../../../../integrations/slack/testing/aSlackBinding';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbModuleMock(),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'ws-harborline' });
 const TITLE = 'Slack threads moved to Team';
 
 let useAppStore: StoryStore;
-let TasksMovedNote: typeof import('./TasksMovedNote').TasksMovedNote;
+let TasksMovedNote: typeof import('./index').TasksMovedNote;
 
 beforeAll(async () => {
   useAppStore = await importStore();
-  ({ TasksMovedNote } = await import('./TasksMovedNote'));
+  ({ TasksMovedNote } = await import('./index'));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {

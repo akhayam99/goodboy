@@ -1,12 +1,9 @@
 import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
+import { teamRowKeyOf } from '../../../features/team/view/teamRowKeyOf';
 
 type Params = {
   readonly previous: ReadonlyArray<TeamRow>;
   readonly next: ReadonlyArray<TeamRow>;
-};
-
-type RowParams = {
-  readonly row: TeamRow;
 };
 
 type PairParams = {
@@ -35,8 +32,6 @@ const PERSON_FACTS = ['userId', 'robotName', 'isRobot'] as const satisfies Reado
   keyof TeamRow['person']
 >;
 
-const keyOf = ({ row }: RowParams): string => `${row.channelId}:${row.threadTs}`;
-
 const isSameRow = ({ left, right }: PairParams): boolean =>
   ROW_FACTS.every((fact) => left[fact] === right[fact]) &&
   PERSON_FACTS.every((fact) => left.person[fact] === right.person[fact]) &&
@@ -44,9 +39,9 @@ const isSameRow = ({ left, right }: PairParams): boolean =>
   left.titleFiles.every((name, index) => name === right.titleFiles[index]);
 
 export const keptTeamRows = ({ previous, next }: Params): ReadonlyArray<TeamRow> => {
-  const known = new Map(previous.map((row) => [keyOf({ row }), row]));
+  const known = new Map(previous.map((row) => [teamRowKeyOf(row), row]));
   const rows = next.map((row) => {
-    const before = known.get(keyOf({ row }));
+    const before = known.get(teamRowKeyOf(row));
     return before !== undefined && isSameRow({ left: before, right: row }) ? before : row;
   });
   const isUnmoved =

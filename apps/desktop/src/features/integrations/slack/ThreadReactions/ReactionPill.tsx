@@ -1,6 +1,6 @@
 import { Chip } from '@goodboy/ui';
 import type { SlackReaction } from '../client';
-import { slackEmojiOf, type SlackEmojiTable } from '../slackEmojiOf';
+import { slackEmojiOf, type SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { reactionTextOf } from './reactionTextOf';
 
 type PressParams = {

@@ -38,6 +38,7 @@
     "gate:quick": "bash scripts/gate.sh --quick",
     "check:doc-refs": "node scripts/check-doc-refs.mjs && node scripts/check-feature-docs.mjs && node scripts/check-feature-anchors.mjs && node scripts/check-figure-versions.mjs && node scripts/check-event-names.mjs && node scripts/check-doc-budget.mjs",
     "icons:glyphs": "node scripts/generate-glyphs.mjs",
+    "icons:slack-emoji": "node scripts/generate-slack-emoji.mjs",
     "check:glyphs": "node scripts/generate-glyphs.mjs --check",
     "release:kind": "node scripts/release-kind.mjs",
     "changelog:shots": "node scripts/changelog-shots.mjs",

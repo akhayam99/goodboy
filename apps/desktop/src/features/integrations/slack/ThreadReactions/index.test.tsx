@@ -66,7 +66,7 @@ describe('the reactions of a message', () => {
   it('keeps the name of a team emoji it has no picture for', () => {
     draw({ reactions: [{ name: 'northwind-ship', count: 1, users: [] }] });
 
-    expect(screen.getByText(':northwind-ship:')).toBeDefined();
+    screen.getByText(':northwind-ship:');
   });
 
   it('shows a held press before Slack answers', () => {
@@ -105,7 +105,16 @@ describe('the reactions of a message', () => {
       target: { value: 'qqq' },
     });
 
-    expect(screen.getByText('No emoji with this name')).toBeDefined();
+    screen.getByText('No emoji with this name');
+  });
+
+  it('takes a row of its own only when there is a reaction to show', () => {
+    draw({ reactions: [] });
+    expect(document.querySelector('[data-thread-reactions]')?.classList).toContain('absolute');
+    cleanup();
+
+    draw({ reactions: [{ name: 'eyes', count: 1, users: ['U1'] }] });
+    expect(document.querySelector('[data-thread-reactions]')?.classList).not.toContain('absolute');
   });
 
   it('takes no press while a write runs', () => {

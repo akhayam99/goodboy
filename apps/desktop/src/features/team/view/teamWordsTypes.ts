@@ -1,4 +1,4 @@
-import type { SlackEmojiTable } from '../../integrations/slack/slackEmojiOf';
+import type { SlackEmojiTable } from '../../../shared/slackEmoji/slackEmojiOf';
 
 export type TeamPersonFace = {
   readonly name: string;

@@ -536,12 +536,7 @@ export {
   setResolveAttemptFailureCause,
 } from './queries/resolve-attempt';
 export { insertResolveBatch, listResolveBatches } from './queries/resolve-batch';
-export {
-  listResolveThreadFacts,
-  setResolveThreadGitState,
-  setResolveThreadVerdict,
-  setResolveThreadSourceSnapshot,
-} from './queries/resolve-thread-facts';
+export * from './queries/resolve-thread-facts';
 export {
   keepResolveDraftCurrent,
   repairLaggingResolveQueueItems,

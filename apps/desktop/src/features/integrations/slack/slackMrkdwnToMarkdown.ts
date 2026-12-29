@@ -1,6 +1,6 @@
 import { maskSlackParts } from './maskSlackParts';
 import { slackCodeTextOf } from './slackCodeTextOf';
-import type { SlackEmojiTable } from './slackEmojiOf';
+import type { SlackEmojiTable } from '../../../shared/slackEmoji/slackEmojiOf';
 import type { SlackEntity } from './slackEntityOf';
 import { slackMarkdownLinesOf } from './slackMarkdownLinesOf';
 import { slackMarkdownWordsOf } from './slackMarkdownWordsOf';

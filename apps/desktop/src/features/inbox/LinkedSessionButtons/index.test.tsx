@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import type { SessionId } from '@goodboy/types';
+import { brandId, type SessionId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -17,12 +17,15 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { LinkedSessionButtons } from './LinkedSessionButtons';
+import { LinkedSessionButtons } from './index';
 
 let useAppStore: StoryStore;
 
-const RETRY = aSession({ id: 's-retry' as SessionId, goal: 'Retry failed payments' });
-const COPY = aSession({ id: 's-copy' as SessionId, goal: 'Show retry attempts' });
+const RETRY = aSession({
+  id: brandId<SessionId>({ value: 's-retry' }),
+  goal: 'Retry failed payments',
+});
+const COPY = aSession({ id: brandId<SessionId>({ value: 's-copy' }), goal: 'Show retry attempts' });
 
 beforeAll(async () => {
   useAppStore = await importStore();

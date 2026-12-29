@@ -2,7 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../store';
-import { useSlackEmoji } from '../../../integrations/slack/hooks/useSlackEmoji';
+import { useSlackEmoji } from '../../../../shared/hooks/useSlackEmoji';
 import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import type { TeamWords } from '../../view/teamWordsTypes';
 

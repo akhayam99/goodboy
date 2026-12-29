@@ -1,6 +1,6 @@
 import { AnchoredPopover, IconButton, useDropdown } from '@goodboy/ui';
 import { SmilePlus } from '@goodboy/ui/icons';
-import type { SlackEmojiTable } from '../slackEmojiOf';
+import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { EmojiGrid } from './EmojiGrid';
 
 type PickParams = {
@@ -18,7 +18,6 @@ const EXPECTED_WIDTH_PX = 320;
 
 export const AddReactionButton = ({ emoji, isDisabled = false, onPick }: Props) => {
   const dropdown = useDropdown({
-    align: 'end',
     width: 'w-80',
     expectedWidth: EXPECTED_WIDTH_PX,
     expectedHeight: EXPECTED_HEIGHT_PX,

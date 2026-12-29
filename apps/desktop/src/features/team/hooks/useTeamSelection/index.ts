@@ -40,7 +40,7 @@ const NO_ROWS: ReadonlyArray<TeamRow> = [];
 const pickedOf = ({ asked }: AskedParams): Picked | null =>
   asked === null ? null : { ...asked, group: `channel:${asked.channelId}`, keys: [], replyAsks: 0 };
 
-const listedOf = ({ rows, picked }: ListParams): ReadonlyArray<TeamRow> => {
+const readerRowsOf = ({ rows, picked }: ListParams): ReadonlyArray<TeamRow> => {
   const openKey = teamRowKeyOf(picked);
   const inGroup = teamGroupRowsOf({ rows, group: picked.group });
   const grouped = new Set(inGroup.map((row) => teamRowKeyOf(row)));
@@ -61,14 +61,14 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
       setPicked(pickedOf({ asked }));
     }
   }
-  const listed = picked === null ? NO_ROWS : listedOf({ rows, picked });
+  const listed = picked === null ? NO_ROWS : readerRowsOf({ rows, picked });
 
   const open = useCallback<TeamOpen>(
     ({ row: { channelId, threadTs }, group, isReplying = false }) =>
       setPicked((current) => {
         const inOrder =
           current?.group === group
-            ? listedOf({ rows, picked: current })
+            ? readerRowsOf({ rows, picked: current })
             : teamGroupRowsOf({ rows, group });
         const keys = inOrder.map((row) => teamRowKeyOf(row));
         const replyAsks = isReplying ? (current?.replyAsks ?? 0) + 1 : 0;

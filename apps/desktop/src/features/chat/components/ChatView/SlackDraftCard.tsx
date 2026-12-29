@@ -7,8 +7,8 @@ import { isSlackDraftUnsure } from '../../../integrations/slack/isSlackDraftUnsu
 import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import { slackUnsureTextOf } from '../../../integrations/slack/slackUnsureTextOf';
 import { slackThreadFirstLine } from '../../../integrations/slack/threadFormulas';
-import { useSlackEmoji } from '../../../integrations/slack/hooks/useSlackEmoji';
-import { slackEmojiOf, type SlackEmojiTable } from '../../../integrations/slack/slackEmojiOf';
+import { useSlackEmoji } from '../../../../shared/hooks/useSlackEmoji';
+import { slackEmojiOf, type SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { useSlackThread } from '../../../integrations/slack/useSlackThread';
 import { TranscriptShell } from '../TranscriptShell';
 

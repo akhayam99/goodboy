@@ -21,13 +21,6 @@ export type SlackChannel = {
   readonly memberCount: number | null;
 };
 
-export type SlackChannelInfo = {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: SlackChannelKind;
-  readonly lastRead: string | null;
-};
-
 export type SlackReaction = {
   readonly name: string;
   readonly count: number;
@@ -127,26 +120,6 @@ export const slackListThreadHeads = async ({
             channelId,
           }),
       }),
-  });
-
-export const slackListChannelMessages = async ({
-  workspaceId,
-  channelId,
-}: ChannelParams): Promise<ReadonlyArray<SlackMessage>> =>
-  limitSlackRead({
-    read: () =>
-      invokeCommand<ReadonlyArray<SlackMessage>>('slack_list_channel_messages', {
-        workspaceId,
-        channelId,
-      }),
-  });
-
-export const slackChannelInfo = async ({
-  workspaceId,
-  channelId,
-}: ChannelParams): Promise<SlackChannelInfo> =>
-  limitSlackRead({
-    read: () => invokeCommand<SlackChannelInfo>('slack_channel_info', { workspaceId, channelId }),
   });
 
 type ThreadParams = ChannelParams & {

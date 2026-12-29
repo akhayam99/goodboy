@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { loadSlackEmoji } from '../../loadSlackEmoji';
-import type { SlackEmojiTable } from '../../slackEmojiOf';
+import { loadSlackEmoji } from '../../slackEmoji/loadSlackEmoji';
+import type { SlackEmojiTable } from '../../slackEmoji/slackEmojiOf';
 
 const NO_EMOJI: SlackEmojiTable = new Map();
 const kept: { table: SlackEmojiTable | null } = { table: null };

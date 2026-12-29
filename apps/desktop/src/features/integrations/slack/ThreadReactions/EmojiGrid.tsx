@@ -1,6 +1,6 @@
-import { Button, SearchField } from '@goodboy/ui';
+import { Button, EmptyLine, SearchField } from '@goodboy/ui';
 import { useMemo, useState } from 'react';
-import type { SlackEmojiTable } from '../slackEmojiOf';
+import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { FREQUENT_EMOJI } from './FREQUENT_EMOJI';
 
 type PickParams = {
@@ -45,9 +45,9 @@ export const EmojiGrid = ({ emoji, onPick }: Props) => {
         autoFocus
       />
       {names.length === 0 ? (
-        <p role="status" className="px-2 text-meta text-muted-foreground">
-          No emoji with this name
-        </p>
+        <div role="status" className="px-2">
+          <EmptyLine>No emoji with this name</EmptyLine>
+        </div>
       ) : (
         <div className="grid grid-cols-8 gap-0.5">
           {names.map((name) => (

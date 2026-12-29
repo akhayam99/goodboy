@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { slackEmojiNamesOf } from './slackEmojiNamesOf.mjs';
 
 const TABLE = new URL(
-  '../../apps/desktop/src/features/integrations/slack/slackEmoji.generated.json',
+  '../../apps/desktop/src/shared/slackEmoji/slackEmoji.generated.json',
   import.meta.url,
 );
 

@@ -395,7 +395,7 @@ describe('InboxStudio', () => {
       target: { value: 'flaky' },
     });
 
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('Ship the inbox')).toBeNull();
   });
 
@@ -425,7 +425,7 @@ describe('InboxStudio', () => {
 
     fireEvent.click(facet('Source', /GitHub/));
 
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('Ship the inbox')).toBeNull();
 
     fireEvent.click(facet('Source', /Linear/));
@@ -714,7 +714,7 @@ describe('InboxStudio', () => {
     const [clear] = screen.getAllByRole('button', { name: 'Clear filters' });
     fireEvent.click(clear as HTMLElement);
 
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
   });
 
   it('persists the source per workspace', () => {
@@ -751,7 +751,7 @@ describe('InboxStudio', () => {
     renderStudio();
 
     expect(screen.getByText('Ship the inbox')).toBeDefined();
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('No tasks match.')).toBeNull();
   });
 
@@ -835,7 +835,7 @@ describe('InboxStudio', () => {
     fireEvent.click(facet('Source', /GitHub/));
 
     expect(screen.getByRole('button', { name: 'Filters, 1 active' })).toBeDefined();
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('Ship the inbox')).toBeNull();
   });
 

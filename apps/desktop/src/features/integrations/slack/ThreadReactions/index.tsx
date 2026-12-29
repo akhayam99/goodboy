@@ -1,6 +1,6 @@
 import { cn } from '@goodboy/ui';
 import type { SlackReaction } from '../client';
-import type { SlackEmojiTable } from '../slackEmojiOf';
+import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { AddReactionButton } from './AddReactionButton';
 import { ReactionPill } from './ReactionPill';
 
@@ -52,12 +52,10 @@ export const ThreadReactions = ({
         onPress={({ name, isOn }) => onPress({ messageTs, name, isOn })}
       />
     ))}
-    <span className="rounded-md bg-elevated opacity-0 focus-within:opacity-100 group-hover/message:opacity-100 has-[[aria-expanded=true]]:opacity-100">
-      <AddReactionButton
-        emoji={emoji}
-        isDisabled={isDisabled}
-        onPick={({ name }) => onPress({ messageTs, name, isOn: true })}
-      />
-    </span>
+    <AddReactionButton
+      emoji={emoji}
+      isDisabled={isDisabled}
+      onPick={({ name }) => onPress({ messageTs, name, isOn: true })}
+    />
   </div>
 );

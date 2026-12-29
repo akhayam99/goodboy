@@ -1,17 +1,22 @@
-import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { CHECK_STATE } from '../../store/slices/notifications/errorRecovery';
 import { useMemo, useState } from 'react';
 import { Link2 } from '@goodboy/ui/icons';
 import { useShallow } from 'zustand/react/shallow';
-import type { IsoDateTime, SessionId, WorkspaceId } from '@goodboy/types';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { isoNow } from '@goodboy/types/helpers';
 import { ICON_SIZE, Listbox, type ListboxOption } from '@goodboy/ui';
 
-import { useAppStore } from '../../../store';
-import { sessionTitle } from '../../../shared/utils/sessionTitle';
-import type { LaunchExternalTask } from '../launchSpecFor';
+import { useAppStore } from '../../store';
+import { sessionTitle } from '../../shared/utils/sessionTitle';
+import type { LaunchExternalTask } from './launchSpecFor';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly task: LaunchExternalTask;
+};
+
+type LinkParams = {
+  readonly sessionId: SessionId;
 };
 
 export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
@@ -22,7 +27,7 @@ export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const [isLinking, setIsLinking] = useState(false);
   const options = useMemo(
-    (): ReadonlyArray<ListboxOption<string>> =>
+    (): ReadonlyArray<ListboxOption<SessionId>> =>
       [...sessions]
         .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
         .map((session) => ({ value: session.id, label: sessionTitle({ session }) })),
@@ -33,12 +38,12 @@ export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
     return null;
   }
 
-  const link = async (sessionId: SessionId) => {
+  const link = async ({ sessionId }: LinkParams): Promise<void> => {
     setIsLinking(true);
     try {
       await linkSessionExternalTask(sessionId, {
         ...task,
-        createdAt: new Date().toISOString() as IsoDateTime,
+        createdAt: isoNow(),
       });
     } catch (error: unknown) {
       void reportError({ recovery: CHECK_STATE, title: "Couldn't link the session", error });
@@ -65,7 +70,7 @@ export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
           <span className="truncate">Link to a session</span>
         </>
       }
-      onChange={(value) => void link(value as SessionId)}
+      onChange={(sessionId) => void link({ sessionId })}
     />
   );
 };

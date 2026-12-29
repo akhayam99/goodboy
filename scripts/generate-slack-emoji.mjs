@@ -6,7 +6,7 @@ import { slackEmojiNamesOf } from './lib/slackEmojiNamesOf.mjs';
 const REPOSITORY_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TABLE_PATH = resolve(
   REPOSITORY_DIRECTORY,
-  'apps/desktop/src/features/integrations/slack/slackEmoji.generated.json',
+  'apps/desktop/src/shared/slackEmoji/slackEmoji.generated.json',
 );
 
 const [sourcePath] = process.argv.slice(2);

@@ -3,11 +3,11 @@ import { Rocket } from '@goodboy/ui/icons';
 import { AnchoredPopover, Button, ICON_SIZE, Kbd, useDropdown } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 
-import { shortcutGlyphs } from '../../../shared/keyboard/registry';
-import { NAMES } from '../../../shared/utils/names';
-import { LaunchSessionPanel } from '../../integrations/components/LaunchSessionPanel';
-import type { LaunchMount } from '../launchMountFor';
-import type { LaunchSpec } from '../launchSpecFor';
+import { shortcutGlyphs } from '../../shared/keyboard/registry';
+import { NAMES } from '../../shared/utils/names';
+import { LaunchSessionPanel } from '../integrations/components/LaunchSessionPanel';
+import type { LaunchMount } from './launchMountFor';
+import type { LaunchSpec } from './launchSpecFor';
 
 const startASessionLabel = `${NAMES.start} a session`;
 
@@ -30,17 +30,20 @@ export const LaunchSessionPopover = ({
   mount = null,
   look = 'record',
 }: Props) => {
-  const dropdown = useDropdown({ align: 'start', width: 'w-96', expectedHeight: 320 });
+  const [isOpen, setIsOpen] = useState(false);
   const [focusRequest, setFocusRequest] = useState(0);
-  const { open: isOpen, toggle } = dropdown;
+  const dropdown = useDropdown({
+    control: { isOpen, onChange: ({ isOpen: isNextOpen }) => setIsOpen(isNextOpen) },
+    align: 'start',
+    width: 'w-96',
+    expectedHeight: 320,
+  });
 
   useEffect(() => {
     if (openRequest === 0) {
       return;
     }
-    if (!isOpen) {
-      toggle();
-    }
+    setIsOpen(true);
     setFocusRequest((current) => current + 1);
   }, [openRequest]);
 
@@ -57,7 +60,7 @@ export const LaunchSessionPopover = ({
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           onClick={() => {
-            toggle();
+            dropdown.toggle();
             setFocusRequest((current) => current + 1);
           }}
         >

@@ -27,7 +27,7 @@ export const TeamProblem = ({ workspaceId, failure, channels }: Props) => {
       placement="inline"
       role="status"
       title="Slack doesn't answer"
-      body="Goodboy tries again every minute."
+      body="A new try starts every minute."
     />
   );
 };
