@@ -13,11 +13,11 @@ type TakeParams = {
   readonly from: number;
 };
 
-const REDIRECT = /(?:\d+|\*|\{\w+\})?(?:&>>?|<<<|<<-?|<>|<&|<(?!\()|>>|>&|>\||>(?!\())[^\S\r\n]*/y;
-const BREAK = /[;|&\r\n]/y;
-const SPACE = /[^\S\r\n]+/y;
+const REDIRECT = /^(?:\d+|\*|\{\w+\})?(?:&>>?|<<<|<<-?|<>|<&|<(?!\()|>>|>&|>\||>(?!\())[^\S\r\n]*/;
+const BREAK = /^[;|&\r\n]/;
+const SPACE = /^[^\S\r\n]+/;
 const WORD =
-  /(?:\\(?:[\s\S]|$)|"(?:\\[\s\S]|[^"\\])*(?:"|\\?$)|'[^']*(?:'|$)|[<>]\(|[^\s\\"'<>&|;])+/y;
+  /^(?:\\(?:[\s\S]|$)|"(?:\\[\s\S]|[^"\\])*(?:"|\\?$)|'[^']*(?:'|$)|[<>]\(|[^\s\\"'<>&|;])+/;
 const HERE_DOC = '<<';
 const HERE_STRING = '<<<';
 const LINE_ENDS: ReadonlySet<string> = new Set(['\n', '\r']);
@@ -30,10 +30,8 @@ export const shellCommandsOf = ({ command }: Params): ReadonlyArray<ShellCommand
   let start = 0;
   let at = 0;
 
-  const take = ({ pattern, from }: TakeParams): string => {
-    pattern.lastIndex = from;
-    return pattern.exec(command)?.[0] ?? '';
-  };
+  const take = ({ pattern, from }: TakeParams): string =>
+    pattern.exec(command.slice(from))?.[0] ?? '';
   const close = (): void => {
     commands.push({
       text: command.slice(start, at).trim(),

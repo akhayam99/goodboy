@@ -59,12 +59,14 @@ fn what_an_earlier_removal_left_is_deleted_and_nothing_else() {
 
     assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 4);
 
-    for gone in [own, check, copy, beside] {
-        assert!(!gone.exists(), "{gone:?}");
-    }
-    for kept in [live, other, foreign, stranger] {
-        assert!(kept.exists(), "{kept:?}");
-    }
+    assert_eq!(
+        [own, check, copy, beside].map(|gone| gone.exists()),
+        [false; 4]
+    );
+    assert_eq!(
+        [live, other, foreign, stranger].map(|kept| kept.exists()),
+        [true; 4]
+    );
     assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 0);
 }
 

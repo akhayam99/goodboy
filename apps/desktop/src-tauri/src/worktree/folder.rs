@@ -10,7 +10,7 @@ use super::types::{
     WorktreeInspection, WorktreeRemovalMode, WorktreeRemovalReason, WorktreeRemovalResult,
 };
 use std::path::Path;
-#[cfg(test)]
+#[cfg(all(test, unix))]
 use std::path::PathBuf;
 
 fn kept_folder(path: &Path, reason: WorktreeRemovalReason) -> WorktreeRemovalResult {
@@ -20,7 +20,7 @@ fn kept_folder(path: &Path, reason: WorktreeRemovalReason) -> WorktreeRemovalRes
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) fn contained_worktrees_parent(repo_path: &Path) -> Option<PathBuf> {
     WorktreeHome::of(repo_path).own_parent()
 }
