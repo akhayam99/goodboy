@@ -1,17 +1,13 @@
-import { checkCustomBaseUrl, type CustomPreset, type PublicCatalog } from '@goodboy/core/providers';
+import { CUSTOM_PRESETS, checkCustomBaseUrl, type PublicCatalog } from '@goodboy/core/providers';
 
 type Params = {
-  readonly preset: CustomPreset | null;
   readonly baseUrl: string;
 };
 
-export const publicCatalogOf = ({ preset, baseUrl }: Params): PublicCatalog | null => {
-  if (preset === null) {
-    return null;
-  }
+export const publicCatalogOf = ({ baseUrl }: Params): PublicCatalog | null => {
   const checked = checkCustomBaseUrl({ value: baseUrl });
-  if (checked.kind === 'invalid' || checked.url !== preset.baseUrl) {
+  if (checked.kind === 'invalid') {
     return null;
   }
-  return preset.publicCatalog ?? null;
+  return CUSTOM_PRESETS.find((preset) => preset.baseUrl === checked.url)?.publicCatalog ?? null;
 };
