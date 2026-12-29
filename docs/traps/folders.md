@@ -25,9 +25,9 @@ Moving a legacy marker file into `.goodboy/session.json`:
 
 `session_dir_remove` refuses a folder whose marker names another session or that has no marker, so a legacy folder that lost its marker is kept and the error shown. A test that removes one builds it with `session_dir_create_blocking` and the same session id.
 
-### Windows has no list of processes for a cleanup
+### Windows moves a folder whole or keeps it
 
-The monitor answers `isPlatformSupported: false` there, so `storageFolderBlockOf` can't say who works in a folder. A worktree is still removed (`isMovedWhole`), because `remove_through_trash` moves it whole and Windows refuses while a program holds a file or sits in it. Any other cleanup keeps the folder. Never pass `isMovedWhole` for a removal that deletes file by file.
+The monitor lists no processes there (`isPlatformSupported: false`), so `storageFolderBlockOf` can't say who works in a folder. Windows says it instead: it refuses to move a folder while a program holds a file in it or sits in it. So every removal there starts with a move of the whole folder (`remove_through_trash`, `move_or_copy`), and a refused move keeps it. Never delete a folder file by file on Windows: half of it would be gone before the first refusal.
 
 ## Turns in a folder that is gone
 

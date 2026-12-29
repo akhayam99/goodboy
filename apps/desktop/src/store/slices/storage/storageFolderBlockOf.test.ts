@@ -7,12 +7,13 @@ const UNREADABLE = 'Could not check for running processes, so this folder was ke
 
 type StateParams = {
   readonly isPlatformSupported: boolean;
+  readonly monitorError?: string;
 };
 
-const getOf = ({ isPlatformSupported }: StateParams) => {
+const getOf = ({ isPlatformSupported, monitorError }: StateParams) => {
   useAppStore.setState({
     monitorSnapshot: { listeners: [], processes: [], takenAt: 1, isPlatformSupported },
-    monitorError: null,
+    monitorError: monitorError ?? null,
     refreshMonitorSnapshot: async () => undefined,
     terminalTabs: {},
   });
@@ -20,23 +21,16 @@ const getOf = ({ isPlatformSupported }: StateParams) => {
 };
 
 describe('storageFolderBlockOf', () => {
-  it('keeps a folder nobody can vouch for when the system has no list of processes', async () => {
-    const get = getOf({ isPlatformSupported: false });
+  it('keeps a folder when the check of the processes fails', async () => {
+    const get = getOf({ isPlatformSupported: true, monitorError: 'monitor_snapshot failed' });
 
     expect(await storageFolderBlockOf({ get, path: PATH, mountId: null })).toBe(UNREADABLE);
   });
 
-  it('leaves a folder that is moved whole to the system that refuses to move it', async () => {
+  it('leaves the refusal to a system that has no list of processes', async () => {
     const get = getOf({ isPlatformSupported: false });
 
-    const block = await storageFolderBlockOf({
-      get,
-      path: PATH,
-      mountId: null,
-      isMovedWhole: true,
-    });
-
-    expect(block).toBeNull();
+    expect(await storageFolderBlockOf({ get, path: PATH, mountId: null })).toBeNull();
   });
 
   it('frees a folder no process runs in where the processes are listed', async () => {

@@ -722,6 +722,28 @@ describe('cleaning files', () => {
     expect(itemsOf().cleanupDone).toBeNull();
   });
 
+  it('cleans on a system that has no list of processes, and shows what it refused', async () => {
+    const moves = [{ from: SNAPSHOT_PATHS[0], to: '/data/trash/a.bak' }];
+    stub({ offered, trash: [{ status: 'moved', id: ID, moves }] });
+    useAppStore.setState({
+      monitorSnapshot: { listeners: [], processes: [], takenAt: 1, isPlatformSupported: false },
+    });
+    await useAppStore.getState().loadCleanup();
+    await useAppStore.getState().runCleanup({ ids: [ID] });
+
+    expect(itemsOf().cleanupDone?.entries.map((entry) => entry.id)).toEqual([ID]);
+
+    const message = 'a program is using it, so it stayed. Close that program and try again';
+    stub({
+      offered,
+      trash: [{ status: 'failed', id: ID, message, moved: [], stayed: [SNAPSHOT_PATHS[0]] }],
+    });
+    await useAppStore.getState().loadCleanup();
+    await useAppStore.getState().runCleanup({ ids: [ID] });
+
+    expect(itemsOf().cleanupFailures[ID]?.message).toBe(message);
+  });
+
   it('moves nothing while a process runs in the folder', async () => {
     const scratch = candidate({
       id: 'scratch:orphan-session',

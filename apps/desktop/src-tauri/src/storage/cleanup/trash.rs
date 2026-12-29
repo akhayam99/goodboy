@@ -1,10 +1,14 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::worktree::{is_locked, rename_retrying};
+
 #[cfg(windows)]
 const CLEANED_PLACE: &str = "Goodboy's folder";
 #[cfg(not(windows))]
 const CLEANED_PLACE: &str = "the Trash";
+
+const HELD: &str = "a program is using it, so it stayed. Close that program and try again";
 
 pub(crate) fn trash_dir_under(home: Option<&Path>, data: &Path) -> PathBuf {
     match (cfg!(target_os = "macos"), home) {
@@ -83,8 +87,11 @@ impl MoveFailure {
 }
 
 pub(crate) fn move_or_copy(from: &Path, to: &Path) -> Result<(), MoveFailure> {
-    if std::fs::rename(from, to).is_ok() {
+    let Err(refused) = rename_retrying(from, to) else {
         return Ok(());
+    };
+    if cfg!(windows) && is_locked(&refused) {
+        return Err(MoveFailure::NotMoved(io::Error::new(refused.kind(), HELD)));
     }
     if let Err(error) = copy_recursive(from, to) {
         let _ = remove_any(to);

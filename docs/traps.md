@@ -216,7 +216,7 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [A session marker has two shapes](traps/folders.md#a-plain-folder-session-marker-has-two-shapes)
 - [A session marker is never missing](traps/folders.md#a-session-marker-is-never-missing)
 - [Only its own session removes a folder](traps/folders.md#a-session-folder-is-removed-only-by-its-own-session)
-- [Windows has no process list for a cleanup](traps/folders.md#windows-has-no-list-of-processes-for-a-cleanup)
+- [Windows moves a folder whole or keeps it](traps/folders.md#windows-moves-a-folder-whole-or-keeps-it)
 - [Before copies keep their old place](traps/folders.md#the-before-copies-keep-their-old-place)
 - [Folder history is not where agents write](traps/folders.md#history-of-a-folder-is-not-where-an-agent-may-write)
 - [Materialize needs the saved copy](traps/folders.md#the-materialize-bridge-needs-the-folders-saved-copy)

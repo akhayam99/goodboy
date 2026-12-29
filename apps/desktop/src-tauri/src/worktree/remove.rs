@@ -78,6 +78,10 @@ fn rename_with(from: &Path, to: &Path, delays: &[Duration]) -> std::io::Result<(
     }
 }
 
+pub(crate) fn rename_retrying(from: &Path, to: &Path) -> std::io::Result<()> {
+    rename_with(from, to, LOCKED_DELETE_DELAYS)
+}
+
 pub(crate) fn trash_name_for(target: &Path) -> Option<PathBuf> {
     let parent = target.parent()?;
     let name = target.file_name()?.to_string_lossy().into_owned();

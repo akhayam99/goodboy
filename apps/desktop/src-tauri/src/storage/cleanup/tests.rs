@@ -336,6 +336,53 @@ fn a_move_that_fails_half_way_lists_what_moved_and_what_stayed() {
     );
 }
 
+#[cfg(windows)]
+#[test]
+fn a_folder_a_program_holds_stays_whole_and_leaves_no_copy() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let root = temp_root("held");
+    let roots = roots_in(&root, "data.db");
+    let folder = roots.data.join("scratch").join(SESSION_A);
+    write(&folder.join("a.md"), "a");
+    write(&folder.join("notes.md"), "notes");
+    let held = std::fs::File::options()
+        .read(true)
+        .share_mode(0)
+        .open(folder.join("notes.md"))
+        .unwrap();
+    let request = CleanupTrashRequest {
+        ids: vec![format!("scratch:{SESSION_A}")],
+        protected_session_ids: Vec::new(),
+    };
+
+    let refused = trash_ids(&roots, NOW_MS, &request);
+
+    let CleanupOutcome::Failed {
+        message,
+        moved,
+        stayed,
+        ..
+    } = &refused[0]
+    else {
+        panic!("expected a refusal, got {refused:?}");
+    };
+    assert!(message.contains("a program is using it"), "{message}");
+    assert!(moved.is_empty());
+    assert_eq!(stayed, &vec![text_of(&folder)]);
+    assert!(folder.join("a.md").is_file());
+    assert_eq!(child_names(&roots.trash), Vec::<String>::new());
+
+    drop(held);
+    let done = trash_ids(&roots, NOW_MS, &request);
+
+    assert!(
+        matches!(done[0], CleanupOutcome::Moved { .. }),
+        "{:?}",
+        done[0]
+    );
+    assert!(!folder.exists());
+}
+
 #[test]
 fn a_copy_left_in_the_trash_stays_listed_for_undo() {
     let root = temp_root("copy-left");
