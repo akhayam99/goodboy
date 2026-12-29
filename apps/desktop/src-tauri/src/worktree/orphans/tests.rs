@@ -1,7 +1,7 @@
 use super::{allocated_bytes, collect_orphans, worktree_directory_size_blocking};
 use crate::worktree::git::git;
 use crate::worktree::remove::remove_worktree_checked_with;
-use crate::worktree::root::worktrees_parent;
+use crate::worktree::root::{worktrees_parent, WorktreeHome};
 use crate::worktree::types::{WorktreeRemovalMode, WorktreeRemovalResult};
 use std::path::{Path, PathBuf};
 
@@ -220,4 +220,39 @@ fn unreadable_child_marks_a_partial_size() {
     assert_eq!(result.size_bytes, Some(readable));
     assert!(result.is_partial);
     assert!(result.exists);
+}
+
+#[test]
+fn a_moved_project_finds_its_worktrees_and_the_new_repository_does_not_claim_them() {
+    let data = crate::util::native_path::canonicalize(temp_root("short-orphans")).unwrap();
+    let old_place = init_repo("short-orphans-repo");
+    let old_home = WorktreeHome::short_under(&data, &old_place);
+    std::fs::create_dir_all(&old_home.parent).unwrap();
+    let folder = old_home.parent.join("gb-totals");
+    git_ok(
+        &old_place,
+        &["worktree", "add", "-b", "totals", folder.to_str().unwrap()],
+    );
+    let new_place = old_place.with_extension("kept");
+    std::fs::rename(&old_place, &new_place).unwrap();
+    std::fs::create_dir_all(&old_place).unwrap();
+    git_ok(&old_place, &["init", "-b", "main"]);
+    let names = |home: &WorktreeHome, registered: &[String]| {
+        super::collect_orphans_in(home, registered, &[])
+            .into_iter()
+            .map(|orphan| (orphan.name, orphan.is_registered))
+            .collect::<Vec<_>>()
+    };
+
+    assert_eq!(names(&old_home, &[]), [("gb-totals".to_string(), false)]);
+    git_ok(&new_place, &["worktree", "repair"]);
+    std::fs::create_dir_all(old_home.parent.join("gb-left")).unwrap();
+    std::fs::create_dir_all(old_home.parent.join(".trash-gb-old-0a1b2c3d")).unwrap();
+
+    assert_eq!(names(&old_home, &[]), [("gb-left".to_string(), false)]);
+    let new_home = WorktreeHome::short_under(&data, &new_place);
+    assert_eq!(
+        names(&new_home, &[folder.to_string_lossy().into_owned()]),
+        [("gb-totals".to_string(), true)]
+    );
 }

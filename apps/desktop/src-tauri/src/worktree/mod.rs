@@ -27,6 +27,7 @@ mod ignored;
 mod inspect;
 mod lead_edit;
 mod left_trash;
+mod link;
 mod merge_state;
 mod orphans;
 mod person_commit;
@@ -46,6 +47,8 @@ mod update_base;
 mod viewed;
 #[cfg(all(test, windows))]
 mod windows_git_tests;
+#[cfg(all(test, windows))]
+mod windows_keep_tests;
 
 pub(crate) use base::*;
 pub(crate) use base_divergence::*;
@@ -80,7 +83,7 @@ pub(crate) use orphans::*;
 pub(crate) use person_commit::*;
 pub(crate) use remove::*;
 pub(crate) use restore::*;
-pub(crate) use root::worktrees_parent;
+pub(crate) use root::{short_root, worktrees_parent, WorktreeHome};
 pub(crate) use scratch::*;
 pub(crate) use setup_proposal::*;
 pub(crate) use slug::*;

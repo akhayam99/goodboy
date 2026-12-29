@@ -3,6 +3,7 @@ import type { StorageFolder } from '../../store/slices/storage/types';
 import type { WorktreeFolderFacts } from '../worktree/worktree';
 import { folderRemoveCopyOf } from './folderRemoveCopyOf';
 import { folderStatusLabel, keptReasonPhrase } from './storageCopy';
+import { worktreeRemoveIntentOf } from './worktreeRemoveIntentOf';
 
 const PATH = '/repos/ledger-core/.goodboy/worktrees/fx-rates';
 
@@ -92,5 +93,29 @@ describe('why a folder with ignored files stays', () => {
     expect(keptReasonPhrase({ reasons: ['ignored-files'], message: null })).toBe(
       'it has files git ignores that exist only there',
     );
+  });
+});
+
+describe('a folder that may belong to another repository', () => {
+  const foreign = folderWith({
+    facts: { isRegistered: false, reasons: ['different-repository'], verdict: 'not-tracked' },
+  });
+
+  it('says so in the row and in the notice', () => {
+    expect(folderStatusLabel({ folder: foreign, status: 'not-tracked', liveTerminals: 0 })).toBe(
+      'May belong to another repository',
+    );
+    expect(keptReasonPhrase({ reasons: ['different-repository'], message: null })).toBe(
+      'the folder may belong to another repository',
+    );
+  });
+
+  it('is never offered for removal, while one git forgot still is', () => {
+    const forgotten = folderWith({
+      facts: { isRegistered: false, reasons: ['not-registered'], verdict: 'not-tracked' },
+    });
+
+    expect(worktreeRemoveIntentOf({ folder: foreign, status: 'not-tracked' })).toBeNull();
+    expect(worktreeRemoveIntentOf({ folder: forgotten, status: 'not-tracked' })).toBe('untracked');
   });
 });
