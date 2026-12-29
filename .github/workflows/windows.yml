@@ -9,57 +9,415 @@ permissions:
 
 jobs:
   agents:
-    name: agent ${{ matrix.name }}
+    name: agents
     runs-on: windows-latest
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: claude
-            file: claude
-            install: irm https://claude.ai/install.ps1 | iex
-          - name: codex
-            file: codex
-            install: $env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex
-          - name: cursor
-            file: cursor-agent
-            install: irm 'https://cursor.com/install?win32=true' | iex
-          - name: gemini
-            file: agy
-            install: irm https://antigravity.google/cli/install.ps1 | iex
-          - name: copilot
-            file: copilot
-            install: winget install GitHub.Copilot
-          - name: opencode
-            file: opencode
-            install: npm install -g opencode-ai@1.19.6
-          - name: grok
-            file: grok
-            install: irm https://x.ai/cli/unified/install.ps1 | iex
-          - name: droid
-            file: droid
-            install: irm https://app.factory.ai/cli/windows | iex
-          - name: kimi
-            file: kimi
-            install: irm https://code.kimi.ai/kimi-code/install.ps1 | iex
-          - name: junie
-            file: junie
-            install: irm https://junie.jetbrains.com/install.ps1 | iex
-          - name: qwen
-            file: qwen
-            install: npm install -g @qwen-code/qwen-code
-          - name: kiro
-            file: kiro-cli
-            install: irm https://cli.kiro.dev/install.ps1 | iex
+    timeout-minutes: 45
     steps:
-      - name: install as goodboy does
+      - name: claude
         shell: pwsh
-        timeout-minutes: 8
+        continue-on-error: true
+        timeout-minutes: 5
         env:
-          INSTALL: ${{ matrix.install }}
-          FILE: ${{ matrix.file }}
+          INSTALL: irm https://claude.ai/install.ps1 | iex
+          FILE: claude
         run: |
+          Write-Host 'FACT agent claude'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: codex
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: $env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex
+          FILE: codex
+        run: |
+          Write-Host 'FACT agent codex'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: cursor
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm 'https://cursor.com/install?win32=true' | iex
+          FILE: cursor-agent
+        run: |
+          Write-Host 'FACT agent cursor'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: gemini
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm https://antigravity.google/cli/install.ps1 | iex
+          FILE: agy
+        run: |
+          Write-Host 'FACT agent gemini'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: copilot
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: winget install GitHub.Copilot
+          FILE: copilot
+        run: |
+          Write-Host 'FACT agent copilot'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: opencode
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: npm install -g opencode-ai@1.19.6
+          FILE: opencode
+        run: |
+          Write-Host 'FACT agent opencode'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: grok
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm https://x.ai/cli/unified/install.ps1 | iex
+          FILE: grok
+        run: |
+          Write-Host 'FACT agent grok'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: droid
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm https://app.factory.ai/cli/windows | iex
+          FILE: droid
+        run: |
+          Write-Host 'FACT agent droid'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: kimi
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm https://code.kimi.ai/kimi-code/install.ps1 | iex
+          FILE: kimi
+        run: |
+          Write-Host 'FACT agent kimi'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: junie
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm https://junie.jetbrains.com/install.ps1 | iex
+          FILE: junie
+        run: |
+          Write-Host 'FACT agent junie'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: qwen
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: npm install -g @qwen-code/qwen-code
+          FILE: qwen
+        run: |
+          Write-Host 'FACT agent qwen'
+          $ErrorActionPreference = 'Continue'
+          $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $begin = Get-Date
+          $windows = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+          & $windows -NoLogo -NoProfile -ExecutionPolicy Bypass -Command $env:INSTALL
+          Write-Host "FACT exit=$LASTEXITCODE seconds=$([int]((Get-Date) - $begin).TotalSeconds)"
+          $after = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
+          $added = @($after | Where-Object { $before -notcontains $_ })
+          Write-Host "FACT user path added=$($added -join ' | ')"
+          $places = @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin", "$env:LOCALAPPDATA\cursor-agent",
+            "$env:LOCALAPPDATA\agy\bin", "$env:LOCALAPPDATA\GitHubCopilotCLI",
+            "$env:LOCALAPPDATA\Microsoft\WinGet\Links", "$env:USERPROFILE\.grok\bin", "$env:USERPROFILE\bin",
+            "$env:USERPROFILE\.kimi-code\bin", "$env:USERPROFILE\.local\bin", "$env:APPDATA\npm",
+            "$env:ProgramFiles\Kiro-Cli") + $added + @((npm config get prefix))
+          $found = @($places | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { Get-ChildItem -LiteralPath $_ -Filter "$env:FILE*" -ErrorAction SilentlyContinue })
+          $found | ForEach-Object { Write-Host "FACT found=$($_.FullName) bytes=$($_.Length)" }
+          $start = $found | Sort-Object { @('.exe', '.cmd', '.ps1').IndexOf($_.Extension) } |
+            Where-Object { $_.Extension -in '.exe', '.cmd' } | Select-Object -First 1
+          if ($null -eq $start) {
+            Write-Host 'FACT nothing to start'
+            Get-ChildItem $env:LOCALAPPDATA, $env:USERPROFILE -Directory -Force |
+              Where-Object { $_.CreationTime -gt $begin } | ForEach-Object { Write-Host "FACT new folder=$($_.FullName)" }
+            exit 0
+          }
+          $told = & $start.FullName --version 2>&1 | Select-Object -First 3
+          Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
+      - name: kiro
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          INSTALL: irm https://cli.kiro.dev/install.ps1 | iex
+          FILE: kiro-cli
+        run: |
+          Write-Host 'FACT agent kiro'
           $ErrorActionPreference = 'Continue'
           $before = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';')
           $begin = Get-Date
@@ -88,7 +446,7 @@ jobs:
           $told = & $start.FullName --version 2>&1 | Select-Object -First 3
           Write-Host "FACT version=$($told -join ' / ') exit=$LASTEXITCODE"
       - name: the shape of a launcher
-        if: matrix.name == 'cursor'
+        if: always()
         shell: pwsh
         run: |
           $root = "$env:LOCALAPPDATA\cursor-agent"
