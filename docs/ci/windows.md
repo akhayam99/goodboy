@@ -33,9 +33,12 @@ features as the Linux job of `rust.yml` and a stub frontend page:
 - The last step runs every other Rust test too. It can't fail the job yet: it
   lists what still needs a Windows half or a `cfg(unix)` gate.
 
-The cargo cache is keyed on `Cargo.lock` and the toolchain and is saved even
-when a test fails. The `toolchain pin` step of `rust.yml` reads this workflow
-too, so a toolchain bump moves it with the others.
+All caches of the repository share one space of 10 GB, and a full space throws
+out the caches of the Linux and macOS jobs. So the Windows one stays small: only
+the test job has it, without debug info and without our own crate, and only a
+push to `ak/windows` saves it. Another branch starts cold. The
+`toolchain pin` step of `rust.yml` reads this workflow too, so a toolchain bump
+moves it with the others.
 
 ## Keeping it green
 
