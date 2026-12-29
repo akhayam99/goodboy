@@ -7,9 +7,9 @@ export const stopTree = async ({ stage }) => {
   const { app, pictures } = stage;
   const { hands, page } = app;
   const ids = await startThree({ stage });
-  await hands.sees({ text: 'I stay until you stop me.' });
+  await hands.sees({ text: 'Writing the answer' });
   await pictures.ofBoth({ page, name: '09-working' });
-  await hands.press({ name: /^Stop$/ });
+  await hands.press({ name: /^Stop( run)?$/ });
   await waitGone({ step: 'end the whole tree', ids, timeoutMs: GONE_MS });
   await hands.find({ role: 'button', name: /^Add to message$/ });
   await pictures.ofBoth({ page, name: '10-stopped' });

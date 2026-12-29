@@ -1,4 +1,5 @@
 import { check } from './check.mjs';
+import { controlsOn } from './controlsOn.mjs';
 import { listed } from './listed.mjs';
 import { processesNow } from './processesNow.mjs';
 import { waitFor } from './waitFor.mjs';
@@ -8,6 +9,14 @@ const GENERATIONS = 3;
 
 export const startThree = async ({ stage }) => {
   const { app, agent } = stage;
+  await waitFor({
+    step: 'let the last turn end',
+    find: async () =>
+      !(await controlsOn({ page: app.page })).some(
+        ({ role, name }) => role === 'button' && /^Stop( run)?$/.test(name),
+      ),
+    timeoutMs: TURN_MS,
+  });
   const callsBefore = agent.calls().length;
   await app.hands.write({ name: /^Message to the agent$/, text: 'Watch the ledger' });
   await app.hands.press({ name: /^Send$/ });
