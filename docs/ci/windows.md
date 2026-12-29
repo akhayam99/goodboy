@@ -66,8 +66,13 @@ makes the installer.
 ## Bundle
 
 `apps/desktop/src-tauri/tauri.windows.conf.json` is merged over
-`tauri.conf.json` on Windows only. It builds one NSIS installer that installs
-per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
+`tauri.conf.json` on Windows only. A list there replaces the whole list of the
+other file, so the window is written out again: same size, but solid, with the
+title bar of the system and scroll bars that float. Every web view we open there
+asks for the same scroll bars, because two styles can't share one data folder. `useHttpsScheme` stays
+`false` for good: the other value changes the address of the page, and what a
+person saved in it is gone (`windows-window-config.test.ts`). It builds one NSIS
+installer that installs per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
 
 `scripts/release-latest-json.mjs` adds the Windows entry to an updater

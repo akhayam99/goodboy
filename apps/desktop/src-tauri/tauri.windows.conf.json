@@ -1,5 +1,23 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "app": {
+    "windows": [
+      {
+        "title": "Goodboy",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 700,
+        "transparent": false,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false,
+        "scrollBarStyle": "fluentOverlay",
+        "useHttpsScheme": false
+      }
+    ]
+  },
   "bundle": {
     "targets": ["nsis"],
     "windows": {
