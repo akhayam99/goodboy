@@ -8,6 +8,7 @@ use crate::integrations::http::{
     self, require_secure_scheme, send_retrying, Paged, SchemeRefusal, TransportFailure,
 };
 use crate::integrations::request_state::RequestState;
+use crate::integrations::task_search::TaskState;
 use crate::secrets;
 use crate::util::percent_encode;
 
@@ -578,6 +579,56 @@ pub async fn gitlab_fetch_issues(
     let token = read_bound_token(&workspace_id, project_id.as_deref(), &host, &cache)?;
     let path = issues_by_iids_path(&project_path, &issue_iids);
     get_json_paged(&host, &token, &path).await
+}
+
+struct IssueSearch {
+    project_path: String,
+    text: String,
+    state: TaskState,
+    is_mine: bool,
+}
+
+fn issue_search_path(search: &IssueSearch) -> String {
+    let scope = match search.is_mine {
+        true => "assigned_to_me",
+        false => "all",
+    };
+    let state = match search.state {
+        TaskState::Open => "opened",
+        TaskState::Done => "closed",
+        TaskState::All => "all",
+    };
+    let text = search.text.trim();
+    let words = match text.is_empty() {
+        true => String::new(),
+        false => format!("&in=title,description&search={}", percent_encode(text)),
+    };
+    format!(
+        "/projects/{}/issues?scope={scope}&state={state}&order_by=updated_at&per_page=25{words}",
+        encode_project_path(&search.project_path)
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn gitlab_search_issues(
+    workspace_id: String,
+    project_id: Option<String>,
+    host: String,
+    project_path: String,
+    text: String,
+    state: TaskState,
+    is_mine: bool,
+    cache: State<'_, GitlabTokenCache>,
+) -> Result<Vec<GitlabIssue>, GitlabError> {
+    let search = IssueSearch {
+        project_path,
+        text,
+        state,
+        is_mine,
+    };
+    let token = read_bound_token(&workspace_id, project_id.as_deref(), &host, &cache)?;
+    get_json(&host, &token, &issue_search_path(&search)).await
 }
 
 #[tauri::command]
@@ -1903,6 +1954,34 @@ mod tests {
         assert_eq!(
             issues_by_iids_path("payments/api", &[12, 44]),
             "/projects/payments%2Fapi/issues?iids[]=12&iids[]=44"
+        );
+    }
+
+    #[test]
+    fn issue_search_path_asks_one_project_for_the_words_in_title_and_text() {
+        let search = IssueSearch {
+            project_path: "payments/api".to_string(),
+            text: " payout card ".to_string(),
+            state: TaskState::Open,
+            is_mine: false,
+        };
+        assert_eq!(
+            issue_search_path(&search),
+            "/projects/payments%2Fapi/issues?scope=all&state=opened&order_by=updated_at&per_page=25&in=title,description&search=payout%20card"
+        );
+    }
+
+    #[test]
+    fn issue_search_path_without_words_lists_the_state_asked() {
+        let search = IssueSearch {
+            project_path: "payments/api".to_string(),
+            text: String::new(),
+            state: TaskState::Done,
+            is_mine: true,
+        };
+        assert_eq!(
+            issue_search_path(&search),
+            "/projects/payments%2Fapi/issues?scope=assigned_to_me&state=closed&order_by=updated_at&per_page=25"
         );
     }
 

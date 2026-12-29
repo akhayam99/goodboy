@@ -71,7 +71,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.tasks,
-        desc: 'Issues, pull requests and errors in one list, opening on For you: assigned to you, starred or linked to your sessions. Filters narrows by source, type and folder.',
+        desc: 'Issues, pull requests and errors in one list, yours first: assigned to you, starred or linked to your sessions. For you hides the others. Filters narrows by source, type and folder.',
       },
       {
         term: 'Start from anything',

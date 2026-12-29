@@ -9,7 +9,17 @@ export type TaskListView = {
   readonly groupBy: TaskGroupBy;
 };
 
-const DEFAULT_TASK_LIST_VIEW: TaskListView = { scope: 'for-me', groupBy: 'source' };
+type StoredTaskListView = {
+  readonly scope: TaskScope;
+  readonly groupBy: Exclude<TaskGroupBy, 'people'>;
+  readonly isByPeople?: true;
+};
+
+const DEFAULT_STORED_VIEW: StoredTaskListView = {
+  scope: 'all',
+  groupBy: 'source',
+  isByPeople: true,
+};
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -25,9 +35,9 @@ const isTaskGroupBy = (value: unknown): value is TaskGroupBy =>
   typeof value === 'string' && TASK_GROUP_BYS.some((candidate) => candidate === value);
 
 const taskListViewPref = ({ workspaceId }: Params) =>
-  persistedPref<TaskListView>({
+  persistedPref<StoredTaskListView>({
     key: `${STORAGE_PREFIXES.taskListView}${workspaceId}`,
-    fallback: DEFAULT_TASK_LIST_VIEW,
+    fallback: DEFAULT_STORED_VIEW,
     parse: (raw) => {
       const parsed: unknown = JSON.parse(raw);
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
@@ -35,15 +45,23 @@ const taskListViewPref = ({ workspaceId }: Params) =>
       }
       const scope: unknown = Reflect.get(parsed, 'scope');
       const groupBy: unknown = Reflect.get(parsed, 'groupBy');
-      if (!isTaskScope(scope) || !isTaskGroupBy(groupBy)) {
+      if (!isTaskScope(scope) || !isTaskGroupBy(groupBy) || groupBy === 'people') {
         return undefined;
       }
-      return { scope, groupBy };
+      return Reflect.get(parsed, 'isByPeople') === true
+        ? { scope, groupBy, isByPeople: true }
+        : { scope, groupBy };
     },
   });
 
-export const readTaskListView = ({ workspaceId }: Params): TaskListView =>
-  taskListViewPref({ workspaceId }).read();
+export const readTaskListView = ({ workspaceId }: Params): TaskListView => {
+  const { scope, groupBy, isByPeople } = taskListViewPref({ workspaceId }).read();
+  return { scope, groupBy: isByPeople === true ? 'people' : groupBy };
+};
 
-export const writeTaskListView = ({ workspaceId, view }: WriteParams): void =>
-  taskListViewPref({ workspaceId }).write(view);
+export const writeTaskListView = ({ workspaceId, view }: WriteParams): void => {
+  const { scope, groupBy } = view;
+  taskListViewPref({ workspaceId }).write(
+    groupBy === 'people' ? { scope, groupBy: 'source', isByPeople: true } : { scope, groupBy },
+  );
+};

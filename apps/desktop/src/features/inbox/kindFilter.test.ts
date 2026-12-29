@@ -130,7 +130,7 @@ describe('filterInboxRecords', () => {
     expect(keys({ ...NO_INBOX_FILTERS, kind: 'error' })).toEqual(['c']);
     expect(keys({ ...NO_INBOX_FILTERS, source: 'github' })).toEqual(['a', 'd', 'e']);
     expect(keys({ ...NO_INBOX_FILTERS, source: 'github' }, 'linked')).toEqual(['e']);
-    expect(keys({ ...NO_INBOX_FILTERS, view: 'assigned' })).toEqual(['a', 'd', 'e']);
+    expect(keys({ ...NO_INBOX_FILTERS, view: 'assigned' })).toEqual(['a', 'b', 'd', 'e']);
   });
 
   it('keeps only the starred records under the starred view', () => {

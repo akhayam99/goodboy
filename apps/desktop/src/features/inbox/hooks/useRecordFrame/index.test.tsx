@@ -180,6 +180,7 @@ const BITBUCKET_WITHOUT_REPO = {
   payload: {
     provider: 'bitbucket',
     kind: 'pr',
+    accountId: null,
     pullRequest: {
       id: 42,
       title: 'Fix launch',

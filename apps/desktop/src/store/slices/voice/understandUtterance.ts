@@ -30,7 +30,7 @@ export const understandUtterance = async ({
   if (verdict.kind === 'match' && !isSiteSearch) {
     const state = ports.env.getState();
     const groups = verdict.groups.map((group) => {
-      const moved = group.map((step) => retargetIssueStep({ step, state, text }));
+      const moved = group.map((step) => retargetIssueStep({ step, state, text, focus }));
       return moved.filter(
         (step, index) => moved.findIndex((other) => other.commandId === step.commandId) === index,
       );
@@ -63,6 +63,7 @@ export const understandUtterance = async ({
     commands: ports.commands,
     state: ports.env.getState(),
     answerTo,
+    focus,
   });
   return settled === null
     ? { kind: 'notUnderstood' }

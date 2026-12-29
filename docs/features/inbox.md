@@ -12,13 +12,17 @@ Agents on any provider can read and act on the tools you connected, without hold
 
 ### Tasks
 
-Work from one list instead of seven tabs. Issues, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
+Work from one list instead of seven tabs. Issues, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on everything your tools sent, yours first. **For you** in the header leaves only yours: issues and merge requests assigned to you, and GitHub or Bitbucket pull requests you wrote or review. What you starred and what is linked to your sessions counts as yours too.
 
 #### Read the list
 
-Goodboy groups tasks by source unless you pick **Status**, **Project** or **None** from the grouping button. Tasks tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row with the total.
+Tasks sit in two groups, **For you** and **Others in your projects**. In each, work in progress comes first, then what is in review, then what is to do, newest first. Each group names its total, shows its first five rows and a **Show all** row with the total.
 
-Every row has the same columns: source, key, title, status, priority and age. The row is the button, and rows carry no other buttons.
+What did not change in 60 days waits in one closed line at the end, with its count. A task of yours in progress never goes there.
+
+Pick **Source**, **Status**, **Project** or **None** from the grouping button for another order, and **People** to come back. Goodboy keeps your choice. Tasks tied to no project sit under **No project**.
+
+A row shows its source, key, title, status, priority and age. A column that is empty in every row is not drawn. Once the list has loaded, rows keep their order while your pointer is on it.
 
 #### Narrow the list
 

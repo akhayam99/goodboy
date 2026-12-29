@@ -11,7 +11,6 @@ type FieldParams = {
 const TITLE_FIELDS: ReadonlyMap<string, ReadonlyArray<string>> = new Map([
   ['look.pullRequest', ['pullRequest']],
   ['look.session', ['task', 'pullRequest']],
-  ['look.tasks', ['tasks']],
   ['look.calendar', ['days']],
 ]);
 

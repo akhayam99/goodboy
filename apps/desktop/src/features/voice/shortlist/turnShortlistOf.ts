@@ -43,7 +43,9 @@ export const turnShortlistOf = ({
     utterance,
     place: voiceScreenOf({ state, sessionId }).place,
     isSessionOpen: sessionId !== null,
-    focusKinds: (context?.focus ?? []).map((ref) => ref.kind),
+    focusKinds: (context?.focus ?? []).flatMap(({ kind }) =>
+      kind === 'task' ? ['record', kind] : [kind],
+    ),
     names: snapTargetsOf({ state }),
   });
   const hasLead =

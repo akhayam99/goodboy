@@ -13,24 +13,22 @@ import { openLink } from '../../../open/openLink';
 import { useAppStore, useSessionById, type InboxStudioFocus } from '../../../../store';
 import { useWorkspaceIssueLookup } from '../../../integrations/hooks/useWorkspaceIssueLookup';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
-import { placeholderRecordOf } from '../../../integrations/starred/placeholderRecordOf';
 import { recordSessionId } from '../../recordSessionId';
 import { recordCanReply } from '../../recordCanReply';
+import { newestRecordOf } from '../../newestRecordOf';
 import { useInboxRecords } from '../../useInboxRecords';
 import { attachLinkedSession } from '../../attachLinkedSession';
 import { useInboxLinkedSessions } from '../../useInboxLinkedSessions';
-import { orderInboxRecords } from '../../orderInboxRecords';
 import { isForMeRecord } from '../../isForMeRecord';
-import { shownTaskRecords } from '../../shownTaskRecords';
 import { TasksCountChip } from './TasksCountChip';
-import { taskGroupTotalsOf } from '../../taskGroupTotalsOf';
-import { taskGroupsOf, type TaskGroup } from '../../taskGroups';
+import { OLD_TASKS_KEY } from '../../taskListGroupsOf';
+import { useTaskListGroups } from '../../hooks/useTaskListGroups';
+import { useTaskColumns } from '../../hooks/useTaskColumns';
 import { readTaskListView, writeTaskListView, type TaskListView } from '../../taskListViewStorage';
 import { INBOX_PROVIDERS, type InboxKind, type InboxProvider, type InboxRecord } from '../../types';
 import {
   NO_INBOX_FILTERS,
   activeFilterCount,
-  filterInboxRecords,
   inboxFacetCounts,
   type InboxFilters,
 } from '../../kindFilter';
@@ -52,8 +50,6 @@ import { useTaskVisit } from '../../hooks/useTaskVisit';
 import { InboxStudioLayout } from './InboxStudioLayout';
 
 const REPLY_FOCUS_FRAMES = 30;
-
-const STARRED_GROUP_KEY = 'starred';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -114,7 +110,6 @@ export const InboxStudio = ({
       isDeepLinked: initialRecordKey !== null || initialSessionId !== null,
     }),
   );
-  const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(initialRecordKey);
   const [fullKey, setFullKey] = useState<string | null>(null);
   const [cursorKey, setCursorKey] = useState<string | null>(initialRecordKey);
@@ -132,7 +127,7 @@ export const InboxStudio = ({
 
   const changeView = (next: TaskListView): void => {
     setView(next);
-    setExpandedKey(null);
+    taskList.expand({ key: null });
     writeTaskListView({ workspaceId, view: next });
   };
 
@@ -177,62 +172,19 @@ export const InboxStudio = ({
     () => Object.fromEntries(projects.map((project) => [project.id, project.name] as const)),
     [projects],
   );
-  const groups = useMemo(
-    () =>
-      taskGroupsOf({
-        records: filterInboxRecords({ records: inScope, query, filters, isStarred }).filter(
-          (record) => !isStarred(record),
-        ),
-        groupBy: view.groupBy,
-        projectNames,
-      }),
-    [inScope, query, filters, isStarred, view.groupBy, projectNames],
-  );
-  const groupTotals = useMemo(
-    () =>
-      taskGroupTotalsOf({
-        records: filterInboxRecords({ records: inScope, query, filters, isStarred }),
-        groupBy: view.groupBy,
-        projectNames,
-      }),
-    [inScope, query, filters, isStarred, view.groupBy, projectNames],
-  );
-  const starredRows = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return stars.rows.filter((row) =>
-      row.record === null
-        ? needle === '' ||
-          row.issue.identifier.toLowerCase().includes(needle) ||
-          row.issue.title.toLowerCase().includes(needle)
-        : filterInboxRecords({ records: [row.record], query, filters, isStarred }).length > 0,
-    );
-  }, [stars.rows, query, filters, isStarred]);
-  const starredRecords = useMemo(
-    () =>
-      orderInboxRecords({
-        records: starredRows.flatMap((row) => {
-          if (row.record !== null) {
-            return [row.record];
-          }
-          const placeholder = placeholderRecordOf(row.issue);
-          return placeholder === null
-            ? []
-            : [attachLinkedSession({ record: placeholder, linked: linkedSessions })];
-        }),
-      }),
-    [starredRows, linkedSessions],
-  );
-  const isGroupExpanded = (group: TaskGroup): boolean =>
-    view.groupBy === 'none' || expandedKey === group.key;
-  const shownStarred = shownTaskRecords({
-    records: starredRecords,
-    isExpanded: expandedKey === STARRED_GROUP_KEY,
+  const taskList = useTaskListGroups({
+    records: inScope,
+    isLoading,
+    query,
+    filters,
+    view,
+    sessionFilter,
+    projectNames,
+    starredRows: stars.rows,
+    isStarred,
+    linkedSessions,
   });
-  const shownGroups = groups.map((group) =>
-    shownTaskRecords({ records: group.records, isExpanded: isGroupExpanded(group) }),
-  );
-  const orderedRecords = [...shownStarred, ...shownGroups.flat()];
-  const allListed = [...starredRecords, ...groups.flatMap((group) => group.records)];
+  const { groups, starred, shownRecords: orderedRecords, allRecords: allListed } = taskList;
   const counts = useMemo(
     () => inboxFacetCounts({ records: inScope, query, filters, isStarred }),
     [inScope, query, filters, isStarred],
@@ -259,24 +211,18 @@ export const InboxStudio = ({
         : [],
     [lookup.state, linkedSessions],
   );
-  const orderedKeys = [...lookupRecords, ...orderedRecords].map((record) => record.key);
-
-  const recordByKey = (key: string | null): InboxRecord | null =>
-    key === null
-      ? null
-      : (scopedRecords.find((record) => record.key === key) ??
-        starredRecords.find((record) => record.key === key) ??
-        lookupRecords.find((record) => record.key === key) ??
-        null);
-  const openRecord = recordByKey(openKey);
-  const fullRecord = recordByKey(fullKey);
+  const listedRecords = [...lookupRecords, ...orderedRecords];
+  const orderedKeys = listedRecords.map((record) => record.key);
+  const columns = useTaskColumns({ records: listedRecords });
+  const foundRecords = useAppStore((state) => state.taskFinds[workspaceId]?.records) ?? [];
+  const openable = [...scopedRecords, ...starred.records, ...lookupRecords, ...foundRecords];
+  const openRecord = newestRecordOf({ records: openable, key: openKey });
+  const fullRecord = newestRecordOf({ records: openable, key: fullKey });
   const activeCursorKey = cursorKey ?? orderedKeys[0] ?? null;
   const cursorRecord =
     openRecord?.key === activeCursorKey
       ? openRecord
-      : ([...orderedRecords, ...lookupRecords, ...allListed].find(
-          (record) => record.key === activeCursorKey,
-        ) ?? null);
+      : newestRecordOf({ records: [...listedRecords, ...allListed], key: activeCursorKey });
   const canReply = recordCanReply({ record: cursorRecord });
 
   const starOf = (record: InboxRecord): boolean | undefined =>
@@ -312,9 +258,7 @@ export const InboxStudio = ({
 
   const deselect = (): void => setOpenKey(null);
 
-  const closeFull = (): void => {
-    setFullKey(null);
-  };
+  const closeFull = (): void => setFullKey(null);
 
   useEscapeLayer(deselect, openRecord != null && fullRecord == null);
   useEscapeLayer(closeFull, fullRecord != null);
@@ -512,6 +456,8 @@ export const InboxStudio = ({
     >
       <InboxList
         workspaceId={workspaceId}
+        columns={columns}
+        onPointerChange={taskList.hold}
         totalCount={scopedRecords.length}
         visibleCount={allListed.length + lookupRecords.length}
         connectedCount={connected.length}
@@ -542,13 +488,13 @@ export const InboxStudio = ({
           />
         ) : null}
         <InboxStarredGroup
-          rows={starredRows}
-          records={starredRecords}
-          isExpanded={expandedKey === STARRED_GROUP_KEY}
+          rows={starred.rows}
+          records={starred.records}
+          isExpanded={taskList.expandedKey === starred.key}
           selectedKey={openKey}
           cursorKey={activeCursorKey}
-          onExpand={() => setExpandedKey(STARRED_GROUP_KEY)}
-          onCollapse={() => setExpandedKey(null)}
+          onExpand={() => taskList.expand({ key: starred.key })}
+          onCollapse={() => taskList.expand({ key: null })}
           onSelect={selectRecord}
           onActivate={launchRecord}
           onUnstar={(record) => {
@@ -565,6 +511,21 @@ export const InboxStudio = ({
           onUnstarClosed={() => void unstarClosed()}
         />
         {groups.map((group) => {
+          const isExpanded = taskList.isExpanded({ group });
+          if (group.key === OLD_TASKS_KEY) {
+            return (
+              <TaskGroupRows
+                key={group.key}
+                label={group.label}
+                records={isExpanded ? group.records : []}
+                total={group.records.length}
+                isExpanded={isExpanded}
+                canCollapse={false}
+                fold={{ label: isExpanded ? 'Hide' : 'Show', onToggle: taskList.toggleOld }}
+                {...groupHandlers}
+              />
+            );
+          }
           const provider = group.key.startsWith('source:')
             ? failingProviders.find((candidate) => group.key === `source:${candidate}`)
             : undefined;
@@ -575,12 +536,12 @@ export const InboxStudio = ({
               name={group.name}
               provider={group.provider}
               records={group.records}
-              total={groupTotals.get(group.key) ?? group.records.length}
-              isExpanded={isGroupExpanded(group)}
+              total={taskList.totalOf({ group })}
+              isExpanded={isExpanded}
               canCollapse={view.groupBy !== 'none'}
               lines={provider === undefined ? [] : [failureLineOf(provider)]}
-              onExpand={() => setExpandedKey(group.key)}
-              onCollapse={() => setExpandedKey(null)}
+              onExpand={() => taskList.expand({ key: group.key })}
+              onCollapse={() => taskList.expand({ key: null })}
               {...groupHandlers}
             />
           );
@@ -649,6 +610,7 @@ export const InboxStudio = ({
                 onOpenFull={() => {
                   setFullKey(openRecord.key);
                   setOpenKey(null);
+                  taskList.hold({ isOver: false });
                 }}
                 star={
                   canStar(openRecord)

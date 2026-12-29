@@ -40,7 +40,7 @@ describe('adaptBitbucketPrs', () => {
       { key: 'Open', label: 'Open', rows: [pullRequest()] },
     ];
 
-    const [record] = adaptBitbucketPrs({ groups, repo });
+    const [record] = adaptBitbucketPrs({ groups, repo, accountId: 'robin' });
 
     expect(record).toEqual({
       key: 'bitbucket:pr:55',
@@ -53,7 +53,13 @@ describe('adaptBitbucketPrs', () => {
       url: 'https://bitbucket.org/goodboy/goodboy/pull-requests/55',
       stateLabel: 'Open',
       context: 'goodboy/goodboy',
-      payload: { provider: 'bitbucket', kind: 'pr', pullRequest: pullRequest(), repo },
+      payload: {
+        provider: 'bitbucket',
+        kind: 'pr',
+        pullRequest: pullRequest(),
+        repo,
+        accountId: 'robin',
+      },
     });
   });
 
@@ -62,7 +68,7 @@ describe('adaptBitbucketPrs', () => {
       { key: 'Open', label: 'goodboy/legacy', rows: [pullRequest()] },
     ];
 
-    const [record] = adaptBitbucketPrs({ groups, repo: null });
+    const [record] = adaptBitbucketPrs({ groups, repo: null, accountId: null });
 
     expect(record?.context).toBe('goodboy/legacy');
   });
@@ -77,7 +83,7 @@ describe('adaptBitbucketPrs', () => {
       { key: 'g', label: 'g', rows: [pullRequest({ state })] },
     ];
 
-    const [record] = adaptBitbucketPrs({ groups, repo: null });
+    const [record] = adaptBitbucketPrs({ groups, repo: null, accountId: null });
 
     expect(record?.state).toBe(expected);
   });
@@ -87,7 +93,7 @@ describe('adaptBitbucketPrs', () => {
       { key: 'g', label: 'g', rows: [pullRequest({ webUrl: null })] },
     ];
 
-    const [record] = adaptBitbucketPrs({ groups, repo: null });
+    const [record] = adaptBitbucketPrs({ groups, repo: null, accountId: null });
 
     expect(record?.url).toBe('');
   });

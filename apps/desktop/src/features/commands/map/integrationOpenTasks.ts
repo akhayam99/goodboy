@@ -6,10 +6,9 @@ import { integrationFactsOf } from './integrationFactsOf';
 import { integrationSeenOf, seenWorkspaceOf } from './integrationSeenOf';
 import { INTEGRATION_CHOICES, integrationToolOf } from './integrationTools';
 import { SEEN_CHANGED } from './seenChanged';
+import { SLACK_IS_IN_TEAM } from './SLACK_IS_IN_TEAM';
 
 const GONE = "That tool isn't available.";
-
-const SLACK_IS_IN_TEAM = 'Slack threads are on the Team page.';
 
 export const INTEGRATION_OPEN_TASKS: AnyVoiceCommand = commandFromStoreWrite<IntegrationArg>({
   command: {

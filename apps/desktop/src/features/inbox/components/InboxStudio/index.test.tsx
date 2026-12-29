@@ -40,6 +40,7 @@ const h = vi.hoisted(() => ({
   newKeys: new Set<string>(),
   stars: null as unknown,
   projects: new Array<never>(),
+  found: new Array<InboxRecord>(),
 }));
 
 vi.mock('../../../../shared/components/StudioShell', () => ({
@@ -78,6 +79,10 @@ vi.mock('../../../../store', () => ({
           readonly title: string;
           readonly description: string;
         };
+        readonly inboxRecordIndex: Readonly<Record<string, never>>;
+        readonly taskFinds: Readonly<
+          Record<string, { readonly records: ReadonlyArray<InboxRecord> }>
+        >;
       }) => T,
     ) =>
       selector({
@@ -87,6 +92,8 @@ vi.mock('../../../../store', () => ({
         workspaceIntegrations: {},
         navigate: h.navigate,
         bugReportDraft: { issueType: 'bug', title: '', description: '' },
+        inboxRecordIndex: {},
+        taskFinds: { 'workspace-1': { records: h.found } },
       }),
     { getState: () => ({ navigate: h.navigate }) },
   ),
@@ -361,6 +368,7 @@ beforeEach(() => {
   h.toggleStar.mockClear();
   h.orderCalls = 0;
   h.newKeys = new Set();
+  h.found = [];
 });
 
 afterEach(() => {
@@ -466,6 +474,25 @@ describe('InboxStudio', () => {
     renderStudio({ initialRecordKey: 'github:issue:1' });
 
     expect(detailText()).toBe('#1');
+  });
+
+  it('opens a record Fido found at its host, which no list holds', () => {
+    h.records = [linearIssue];
+    h.found = [githubIssue];
+
+    renderStudio({ initialRecordKey: 'github:issue:1' });
+
+    expect(detailText()).toBe('#1');
+    expect(screen.queryByRole('option', { name: /#1\b/ })).toBeNull();
+  });
+
+  it('opens the newer version when the host gave one after the list was read', () => {
+    h.records = [githubIssue];
+    h.found = [{ ...githubIssue, identifier: '#1 now', updatedAt: '2027-01-01T10:00:00Z' }];
+
+    renderStudio({ initialRecordKey: 'github:issue:1' });
+
+    expect(detailText()).toBe('#1 now');
   });
 
   it('puts the cursor on the first row once the records arrive, with no drawer', () => {
@@ -877,25 +904,25 @@ const linearMany = (count: number): ReadonlyArray<InboxRecord> =>
   }));
 
 describe('InboxStudio at scale', () => {
-  it('opens on For me: assigned issues and linked work, not every error and pull request', () => {
+  it('opens on every task, yours first, and For you leaves the others out', () => {
     localStorage.removeItem(VIEW_KEY);
-    h.records = [sentryError, linkedSentryError, linearIssue, reviewRequest, githubIssue];
+    const updatedAt = new Date().toISOString();
+    h.records = [sentryError, linkedSentryError, linearIssue, reviewRequest, githubIssue].map(
+      (item) => ({ ...item, updatedAt }),
+    );
 
     renderStudio();
 
-    expect(screen.getByRole('tab', { name: 'For you' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('RangeError boom')).toBeDefined();
-    expect(screen.getByText('Ship the inbox')).toBeDefined();
+    expect(screen.getByRole('tab', { name: 'All' }).getAttribute('aria-selected')).toBe('true');
+    expect(groupNames()).toEqual(['For you', 'Others in your projects']);
+    screen.getByText('TypeError boom');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'For you' }));
+
+    expect(groupNames()).toEqual(['For you']);
+    screen.getByText('RangeError boom');
     expect(screen.queryByText('TypeError boom')).toBeNull();
     expect(screen.queryByText('ping the team')).toBeNull();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
-
-    expect(screen.getByText('TypeError boom')).toBeDefined();
-    expect(JSON.parse(localStorage.getItem(VIEW_KEY) ?? '')).toEqual({
-      scope: 'all',
-      groupBy: 'source',
-    });
   });
 
   it('groups by source, largest first, and caps a group at five rows with Show all', () => {
@@ -923,7 +950,7 @@ describe('InboxStudio at scale', () => {
     expect(screen.getByRole('menuitemradio', { name: 'Source' }).getAttribute('aria-checked')).toBe(
       'true',
     );
-    expect(document.activeElement?.textContent).toBe('Source');
+    expect(document.activeElement?.textContent).toBe('People');
     fireEvent.keyDown(screen.getByRole('menu', { name: 'Group tasks by' }), { key: 'End' });
     expect(document.activeElement?.textContent).toBe('None');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Status' }));

@@ -179,12 +179,14 @@ older members and Report this error).
 Tasks uses the rows and the list keys, but no day grouping and no rail.
 
 - Its facets (source, show, type, project) sit in one Filter menu of the tool
-  row, after the search and the For you and All switch and before `Group by:
-Source`. `⋯` in the title row holds Refresh and Manage tools (the `taskList`
+  row, after the search and the For you and All switch and before the grouping
+  button. `⋯` in the title row holds Refresh and Manage tools (the `taskList`
   kind).
-- Its rows are one `ListGrid` with a group per source, status or project
-  (`taskGroupsOf`), the total on the label (`taskGroupTotalsOf`, starred rows
-  included), five rows each until Show all; each group is its own listbox.
+- Its rows are one `ListGrid` with a group for you and one for the others, or a
+  group per source, status or project (`taskGroupsOf`), the total on the label
+  (`taskGroupTotalsOf`, starred rows included; the two default groups count their
+  own rows), five rows each until Show all; each group is its own listbox. The
+  old tasks are a closed group at the end that Show and Hide open and close.
 - Tasks opens with a quiet cursor on its first row (`data-cursor`,
   `aria-selected="false"`) and no pane, so nothing opens by itself. A click, Enter
   or a record asked for on open (`initialRecordKey`) opens the pane

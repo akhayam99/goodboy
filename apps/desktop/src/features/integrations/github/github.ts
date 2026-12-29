@@ -11,9 +11,16 @@ import {
   listInboxPullRequests,
   listIssueComments,
   listOpenPrBranches,
+  searchIssues,
   updateIssueBody,
 } from '@goodboy/core/github';
-import type { GhRunner, GhResult, GhRunOptions, OpenPrBranch } from '@goodboy/core/github';
+import type {
+  GhRunner,
+  GhResult,
+  GhRunOptions,
+  IssueSearchState,
+  OpenPrBranch,
+} from '@goodboy/core/github';
 import type {
   GhTokenStatus,
   GithubInboxPullRequest,
@@ -251,6 +258,39 @@ export const ghUpdateIssueBody = async ({
     opts: { cwd, workspaceId },
   });
 };
+
+type SearchIssuesParams = {
+  readonly repo: string;
+  readonly words: string;
+  readonly state: IssueSearchState;
+  readonly isMine: boolean;
+  readonly workspaceId: string;
+};
+
+export const ghSearchIssues = ({
+  repo,
+  workspaceId,
+  ...search
+}: SearchIssuesParams): Promise<ReadonlyArray<GithubIssue>> =>
+  searchIssues({ runner: tauriGhRunner, repoSlug: repo, ...search, opts: { workspaceId } });
+
+type CommentsInRepoParams = {
+  readonly repo: string;
+  readonly issueNumber: number;
+  readonly workspaceId: string;
+};
+
+export const ghCommentsInRepo = ({
+  repo,
+  issueNumber,
+  workspaceId,
+}: CommentsInRepoParams): Promise<ReadonlyArray<GithubIssueComment>> =>
+  listIssueComments({
+    runner: tauriGhRunner,
+    repoSlug: repo,
+    issueNumber,
+    opts: { workspaceId },
+  });
 
 type IssueCommentsParams = {
   readonly cwd: string;

@@ -318,6 +318,7 @@ const CASES: ReadonlyArray<ProviderCase> = [
       payload: {
         provider: 'bitbucket',
         kind: 'pr',
+        accountId: null,
         pullRequest: BITBUCKET_PR,
         repo: BITBUCKET_REPO,
       },

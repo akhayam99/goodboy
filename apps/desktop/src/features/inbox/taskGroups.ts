@@ -1,13 +1,21 @@
 import { integrationLabel } from '../../shared/utils/integrationLabel';
+import { isForMeRecord } from './isForMeRecord';
 import { orderInboxRecords } from './orderInboxRecords';
 import type { InboxProvider, InboxRecord, InboxState } from './types';
 import { NAMES } from '../../shared/utils/names';
 
-export type TaskGroupBy = 'source' | 'status' | 'project' | 'none';
+export type TaskGroupBy = 'people' | 'source' | 'status' | 'project' | 'none';
 
-export const TASK_GROUP_BYS: ReadonlyArray<TaskGroupBy> = ['source', 'status', 'project', 'none'];
+export const TASK_GROUP_BYS: ReadonlyArray<TaskGroupBy> = [
+  'people',
+  'source',
+  'status',
+  'project',
+  'none',
+];
 
 export const TASK_GROUP_BY_LABEL = {
+  people: 'People',
   source: 'Source',
   status: 'Status',
   project: NAMES.project,
@@ -67,6 +75,10 @@ type BucketParams = {
 
 const bucketOf = ({ record, groupBy, projectNames }: BucketParams): Bucket => {
   switch (groupBy) {
+    case 'people':
+      return isForMeRecord({ record, isStarred: false })
+        ? plainBucket({ key: 'people:you', label: 'For you', rank: 0 })
+        : plainBucket({ key: 'people:others', label: 'Others in your projects', rank: 1 });
     case 'source':
       return plainBucket({
         key: `source:${record.provider}`,
@@ -128,6 +140,6 @@ export const taskGroupsOf = ({
       label: entry.bucket.label,
       name: entry.bucket.name,
       provider: entry.bucket.provider,
-      records: orderInboxRecords({ records: entry.records }),
+      records: orderInboxRecords({ records: entry.records, isByStep: groupBy === 'people' }),
     }));
 };

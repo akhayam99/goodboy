@@ -1,4 +1,5 @@
 import type { Project, ProjectId } from '@goodboy/types';
+import { maskKnownSecrets } from '../../../shared/utils/maskKnownSecrets';
 import { projectById } from '../../../store/slices/projects/projectIndex';
 import type { AppStore } from '../../../store/store';
 import { indexedRecordOf } from '../../inbox/indexedRecordOf';
@@ -68,7 +69,7 @@ const launchableOf = ({ state, args }: ReadParams): Launchable | Blocked => {
 const startTextOf = ({ found }: TextParams): string => {
   const { identifier, title } = found.indexed.record;
   const where = found.project === null ? '' : ` on ${found.project.name}`;
-  return `Start the Lead${where} from ${identifier}: ${title}`;
+  return `Start the Lead${where} from ${identifier}: ${maskKnownSecrets({ text: title })}`;
 };
 
 export const recordLaunchOf = ({ ports }: Params): AnyVoiceCommand =>
