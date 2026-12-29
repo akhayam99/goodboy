@@ -30,7 +30,6 @@ export const useTerminal = async ({ stage }) => {
   await hands.find({ role: 'image', name: /^Last command failed, exit 3$/, timeoutMs: SHELL_MS });
   await pictures.ofBoth({ page, name: '11-terminal' });
   await hands.press({ name: /^Close shell$/ });
-  await hands.press({ name: /^Terminal$/ });
   await waitFor({
     step: 'put the terminal away',
     find: async () =>
