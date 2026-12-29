@@ -12,9 +12,6 @@ type Params = Pick<LimitStopsDeps, 'set'> & {
 
 export const forgetLimitStop = async ({ set, runId }: Params): Promise<void> => {
   limitStopReads.claim();
-  set((state) => ({
-    limitStops: keepLimitStops({ stops: state.limitStops, withoutRunId: runId }),
-  }));
   try {
     await deleteLimitContinuation({ db: tauriDatabase, id: runId });
   } catch (error) {
@@ -22,4 +19,8 @@ export const forgetLimitStop = async ({ set, runId }: Params): Promise<void> => 
   } finally {
     ownStarts.close({ runId });
   }
+  limitStopReads.claim();
+  set((state) => ({
+    limitStops: keepLimitStops({ stops: state.limitStops, withoutRunId: runId }),
+  }));
 };
