@@ -1,0 +1,32 @@
+import { LogicalPosition } from '@tauri-apps/api/dpi';
+import type { WebviewOptions } from '@tauri-apps/api/webview';
+import type { ScrollBarStyle, WindowOptions } from '@tauri-apps/api/window';
+import type { ProviderPlatform } from '@goodboy/types';
+
+type WindowLook = Pick<
+  WindowOptions,
+  'titleBarStyle' | 'hiddenTitle' | 'trafficLightPosition' | 'scrollBarStyle'
+> &
+  Pick<WebviewOptions, 'useHttpsScheme'>;
+
+type Params = {
+  readonly platform: ProviderPlatform;
+};
+
+const FLUENT_OVERLAY = 'fluentOverlay' as ScrollBarStyle;
+
+const PLAIN: WindowLook = {};
+
+const LOOKS = new Map<ProviderPlatform, WindowLook>([
+  [
+    'darwin',
+    {
+      titleBarStyle: 'overlay',
+      hiddenTitle: true,
+      trafficLightPosition: new LogicalPosition(14, 22),
+    },
+  ],
+  ['win32', { scrollBarStyle: FLUENT_OVERLAY, useHttpsScheme: false }],
+]);
+
+export const windowLookOf = ({ platform }: Params): WindowLook => LOOKS.get(platform) ?? PLAIN;

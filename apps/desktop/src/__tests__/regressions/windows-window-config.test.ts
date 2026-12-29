@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { windowLookOf } from '../../features/workspace/windowLookOf';
 
 type WindowConfig = Readonly<Record<string, unknown>>;
 type Config = { readonly app: { readonly windows: readonly WindowConfig[] } };
@@ -45,5 +46,22 @@ describe('the window on Windows', () => {
 
   it('keeps the address its saved page data belongs to', () => {
     expect(windows.useHttpsScheme).toBe(false);
+  });
+
+  it('opens a second window with the same page settings, or the web view refuses it', () => {
+    const { scrollBarStyle, useHttpsScheme } = windows;
+    expect(windowLookOf({ platform: 'win32' })).toEqual({ scrollBarStyle, useHttpsScheme });
+  });
+
+  it('gives a second window on a Mac the title bar of the first', () => {
+    const { titleBarStyle, hiddenTitle, trafficLightPosition } = mac;
+    const look = windowLookOf({ platform: 'darwin' });
+    expect(String(titleBarStyle).toLowerCase()).toBe(look.titleBarStyle);
+    expect(hiddenTitle).toBe(look.hiddenTitle);
+    expect(trafficLightPosition).toEqual({
+      x: look.trafficLightPosition?.x,
+      y: look.trafficLightPosition?.y,
+    });
+    expect(windowLookOf({ platform: 'linux' })).toEqual({});
   });
 });
