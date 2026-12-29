@@ -115,16 +115,15 @@ const deliveryCostOf = async ({
   runId,
   earlierRunIds,
 }: DeliveryCostParams): Promise<DeliveryCost> => {
-  const lastUsd = await costOf({ deps, runId });
-  const earlier = await Promise.all(
-    earlierRunIds.map((earlierId) => costOf({ deps, runId: earlierId })),
+  const costs = await Promise.all(
+    [runId, ...earlierRunIds].map((id) => costOf({ deps, runId: id })),
   );
-  const known = [lastUsd, ...earlier].filter((usd) => usd !== null);
+  const known = costs.filter((usd) => usd !== null);
   if (known.length === 0) {
     return NO_COST;
   }
   const knownUsd = known.reduce((sum, usd) => sum + usd, 0);
-  return lastUsd === null
+  return known.length < costs.length
     ? { costUsd: null, atLeastUsd: knownUsd }
     : { costUsd: knownUsd, atLeastUsd: null };
 };

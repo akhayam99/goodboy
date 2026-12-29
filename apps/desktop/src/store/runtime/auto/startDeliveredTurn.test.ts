@@ -87,7 +87,7 @@ const COST_CASES: ReadonlyArray<CostCase> = [
   {
     name: 'only the second run',
     costs: { 'run-second': 1 },
-    expected: { costUsd: 1, atLeastUsd: null },
+    expected: { costUsd: null, atLeastUsd: 1 },
   },
   {
     name: 'only the first run',

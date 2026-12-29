@@ -687,12 +687,12 @@ export {
   insertAutoReservationStatement,
   listAutoReservations,
   readAutoTreeSpend,
+  readAutoTurnUsd,
   reconcileAutoReservationStatement,
   reserveAutoReservationStatement,
   reconcileStoppedAutoReservationsStatement,
   releaseAutoReservationStatement,
   type AutoReservation,
-  type AutoReservationOwnerKind,
   type AutoTreeSpend,
 } from './queries/auto-reservations';
 export {
