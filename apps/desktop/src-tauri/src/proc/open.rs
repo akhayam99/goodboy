@@ -2,6 +2,8 @@ use std::io;
 use std::path::Path;
 use std::process::Command;
 
+use crate::proc::detach::launch;
+use crate::proc::program::program;
 use crate::util::open_guard::{refuse_executable, ExecutableRefused};
 
 #[derive(Debug, thiserror::Error)]
@@ -20,7 +22,7 @@ enum Intent {
 
 #[cfg(target_os = "macos")]
 fn command_for(target: &Path, intent: Intent) -> Command {
-    let mut command = Command::new("open");
+    let mut command = program("open");
     if intent == Intent::Reveal {
         command.arg("-R");
     }
@@ -30,7 +32,7 @@ fn command_for(target: &Path, intent: Intent) -> Command {
 
 #[cfg(target_os = "linux")]
 fn command_for(target: &Path, intent: Intent) -> Command {
-    let mut command = Command::new("xdg-open");
+    let mut command = program("xdg-open");
     match intent {
         Intent::Reveal => command.arg(target.parent().unwrap_or(target)),
         Intent::Open => command.arg(target),
@@ -42,34 +44,30 @@ fn command_for(target: &Path, intent: Intent) -> Command {
 fn command_for(target: &Path, intent: Intent) -> Command {
     match intent {
         Intent::Reveal => {
-            let mut command = Command::new("explorer.exe");
+            let mut command = program("explorer.exe");
             command.arg(format!("/select,{}", target.to_string_lossy()));
             command
         }
         Intent::Open => {
-            let mut command = Command::new("rundll32.exe");
+            let mut command = program("rundll32.exe");
             command.arg("url.dll,FileProtocolHandler").arg(target);
             command
         }
     }
 }
 
-fn launch(mut command: Command) -> io::Result<()> {
-    command.spawn().map(crate::proc::detach::detach)
-}
-
 pub(crate) fn open_target(target: &str) -> io::Result<()> {
-    launch(command_for(Path::new(target), Intent::Open))
+    launch(&mut command_for(Path::new(target), Intent::Open))
 }
 
 pub(crate) fn open_path(path: &Path) -> Result<(), OpenError> {
     refuse_executable(path)?;
-    launch(command_for(path, Intent::Open))?;
+    launch(&mut command_for(path, Intent::Open))?;
     Ok(())
 }
 
 pub(crate) fn reveal(path: &Path) -> io::Result<()> {
-    launch(command_for(path, Intent::Reveal))
+    launch(&mut command_for(path, Intent::Reveal))
 }
 
 #[cfg(test)]

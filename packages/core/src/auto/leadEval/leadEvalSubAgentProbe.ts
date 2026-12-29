@@ -15,6 +15,7 @@ export const leadEvalSubAgentProbe = (): LeadEvalProbeResult => {
     inputs: [],
     revise: null,
     mountLabel: 'mount-ledger-core (ledger-core, branch ak/fix-retry)',
+    isWindows: false,
   });
   const admission = leadEvalAdmissionOf({ level: 3, callerAgentId: CHILD, roles: ['scout'] });
   const failures: string[] = [];

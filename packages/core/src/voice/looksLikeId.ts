@@ -1,3 +1,5 @@
+import { isAbsolutePath } from '@goodboy/types/helpers';
+
 const UUID_HEAD = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/i;
 const LONG_TOKEN = 16;
 
@@ -23,7 +25,7 @@ export const looksLikeId = ({ value }: Params): boolean => {
   if (UUID_HEAD.test(text)) {
     return true;
   }
-  if (text.startsWith('/') || text.startsWith('~/')) {
+  if (isAbsolutePath({ path: text }) || text.startsWith('~/') || text.startsWith('~\\')) {
     return true;
   }
   return text.split(' ').some((word) => isMixedToken({ word }));

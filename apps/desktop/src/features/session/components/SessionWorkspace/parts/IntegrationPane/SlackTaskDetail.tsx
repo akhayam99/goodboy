@@ -3,6 +3,7 @@ import { EmptyState, PaneShell } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../../shared/components/conceptIcons';
 import { SlackThreadDetail } from '../../../../../integrations/slack/SlackThreadDetail';
 import { parseSlackThreadExternalId } from '../../../../../integrations/slack/threadFormulas';
+import { OpenInTeamButton } from './OpenInTeamButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -38,6 +39,12 @@ export const SlackTaskDetail = ({ workspaceId, task }: Props) => {
       fallbackChannelName={task.identifier.replace(/^#/, '')}
       fallbackMessage={null}
       fallbackUrl={task.url}
+      frame={{
+        primary: <OpenInTeamButton thread={parsed} />,
+        sessionVerbs: [],
+        onRefresh: null,
+        onClose: null,
+      }}
     />
   );
 };

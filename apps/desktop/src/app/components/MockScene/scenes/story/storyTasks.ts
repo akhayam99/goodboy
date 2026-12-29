@@ -286,6 +286,7 @@ export const STORY_SLACK_CHANNELS: ReadonlyArray<SlackChannel> = [
     id: 'demo-story-channel-payments',
     name: 'payments',
     isMember: true,
+    kind: 'public',
     topic: null,
     memberCount: 14,
   },
@@ -293,6 +294,7 @@ export const STORY_SLACK_CHANNELS: ReadonlyArray<SlackChannel> = [
     id: 'demo-story-channel-releases',
     name: 'releases',
     isMember: true,
+    kind: 'public',
     topic: null,
     memberCount: 31,
   },
@@ -322,6 +324,8 @@ const slackHeadOf = ({ userId, text, replyCount, ago }: ThreadParams): SlackMess
   replyUserCount: replyCount,
   postedAt: brandId<IsoDateTime>({ value: isoAgo({ ms: ago }) }),
   latestReplyAt: null,
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
 });
 
@@ -385,7 +389,4 @@ export const storyKnownTaskKeys = (): ReadonlyArray<string> => [
   'github:issue:96',
   ...storyGitlabMrs().map((mr) => `gitlab:mr:${mr.id}`),
   'sentry:error:7002',
-  ...storySlackHeads({ channelId: 'demo-story-channel-releases' }).map(
-    (head) => `slack:thread:demo-story-channel-releases:${head.threadTs ?? head.ts}`,
-  ),
 ];

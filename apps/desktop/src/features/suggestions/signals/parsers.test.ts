@@ -6,7 +6,7 @@ import { hostOf } from './hostOf';
 import { isDestructiveScript } from './isDestructiveScript';
 import { isTimeoutLog } from './isTimeoutLog';
 import { nextScriptRulesOf } from './nextScriptRulesOf';
-import { shellQuote } from './shellQuote';
+import { shellWord } from '../../../shared/utils/shellWord';
 
 describe('failingTestOf', () => {
   it('reads a vitest or jest file from a FAIL line', () => {
@@ -101,8 +101,8 @@ describe('small helpers', () => {
   });
 
   it('quotes anything that is not a plain word and drops control characters', () => {
-    expect(shellQuote({ text: 'src/a.test.ts' })).toBe('src/a.test.ts');
-    expect(shellQuote({ text: 'a b' })).toBe("'a b'");
-    expect(shellQuote({ text: 'a\nb' })).toBe("'a b'");
+    expect(shellWord({ text: 'src/a.test.ts' })).toBe('src/a.test.ts');
+    expect(shellWord({ text: 'a b' })).toBe("'a b'");
+    expect(shellWord({ text: 'a\nb' })).toBe("'a b'");
   });
 });

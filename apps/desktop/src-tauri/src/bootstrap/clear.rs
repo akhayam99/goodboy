@@ -10,7 +10,7 @@ use super::snapshot::{
 };
 use super::BootstrapError;
 use crate::proc::git::Git;
-use crate::worktree::git;
+use crate::worktree::{git, DiskModes};
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -143,11 +143,12 @@ pub(crate) fn clear_root(
     }
     let paths: Vec<String> = changes.iter().map(|change| change.path.clone()).collect();
     let current = hash_paths(root, &paths)?;
+    let modes = DiskModes::of(root);
     let mut clear: Vec<&Change> = Vec::new();
     let mut kept: Vec<String> = Vec::new();
     for change in &changes {
         let content = current.get(&change.path).cloned().unwrap_or(None);
-        if matches_snapshot(change, &content) {
+        if matches_snapshot(&modes, change, &content) {
             clear.push(change);
             continue;
         }

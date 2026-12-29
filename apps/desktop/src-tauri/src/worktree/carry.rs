@@ -3,6 +3,7 @@ use super::git::git;
 use super::inspect::inspect_worktree_with;
 use super::types::WorktreeInspection;
 use crate::folder_git::is_secret_name;
+use crate::util::native_path::relative_text;
 use serde::Serialize;
 use std::path::{Component, Path, PathBuf};
 
@@ -90,7 +91,7 @@ fn is_dependency_path(relative: &Path) -> bool {
 fn is_ignored(repo: &Path, relative: &Path) -> bool {
     git(
         repo,
-        &["check-ignore", "-q", "--", &relative.to_string_lossy()],
+        &["check-ignore", "-q", "--", &relative_text(relative)],
     )
     .is_ok()
 }
@@ -153,7 +154,7 @@ fn kept_out_of(repo: &Path, secrets: &[PathBuf]) -> Vec<String> {
     let mut names: Vec<String> = secrets
         .iter()
         .filter_map(|file| file.strip_prefix(repo).ok())
-        .map(|file| file.to_string_lossy().into_owned())
+        .map(crate::util::native_path::relative_text)
         .collect();
     names.sort();
     names

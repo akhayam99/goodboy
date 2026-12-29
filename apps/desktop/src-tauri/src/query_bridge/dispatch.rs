@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use rusqlite::OptionalExtension;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Manager};
 
@@ -44,6 +44,7 @@ pub(super) struct Scope<'a> {
     pub(super) session: &'a str,
     pub(super) project: Option<String>,
     pub(super) mount: Option<String>,
+    pub(super) run_id: Option<&'a str>,
     pub(super) args: &'a Args,
     pub(super) resolved: Option<MountRow>,
 }
@@ -95,116 +96,15 @@ fn config_field(provider: &str, scope: &Scope<'_>, key: &str) -> Result<String, 
         .ok_or_else(|| format!("the {} connection stores no {}", provider, key))
 }
 
-#[derive(Clone, Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct SlackChannelSetting {
-    id: String,
+pub(super) struct IntegrationDraftParams<'a> {
+    pub(super) workspace_id: &'a str,
+    pub(super) session_id: &'a str,
+    pub(super) verb: &'a str,
+    pub(super) target: Value,
+    pub(super) body: &'a str,
 }
 
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct SlackAgentPolicy {
-    read_followed: Option<String>,
-    read_others: Option<String>,
-    reply: Option<String>,
-    react: Option<String>,
-}
-
-#[derive(Clone, Debug, Default, Deserialize)]
-struct SlackSignature {
-    agents: Option<bool>,
-    text: Option<String>,
-}
-
-#[derive(Clone, Debug, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct SlackBridgeSettings {
-    followed_channels: Vec<SlackChannelSetting>,
-    has_selected_channels: Option<bool>,
-    agent_policy: SlackAgentPolicy,
-    signature: SlackSignature,
-}
-
-fn slack_settings(scope: &Scope<'_>) -> Result<SlackBridgeSettings, String> {
-    let raw = crate::integration_credentials::config_for_binding(
-        "slack",
-        scope.workspace,
-        scope.project_id(),
-    )
-    .map_err(|error| error.to_string())?
-    .ok_or_else(|| "slack is not connected in this workspace".to_string())?;
-    serde_json::from_str(&raw).map_err(|error| error.to_string())
-}
-
-fn slack_channel_allowed(settings: &SlackBridgeSettings, channel: &str) -> bool {
-    if settings.has_selected_channels != Some(true) {
-        return true;
-    }
-    let is_followed = settings
-        .followed_channels
-        .iter()
-        .any(|candidate| candidate.id == channel);
-    if is_followed {
-        return settings.agent_policy.read_followed.as_deref() == Some("allow");
-    }
-    settings.agent_policy.read_others.as_deref() == Some("allow")
-}
-
-fn ensure_slack_channel(settings: &SlackBridgeSettings, channel: &str) -> Result<(), String> {
-    if slack_channel_allowed(settings, channel) {
-        return Ok(());
-    }
-    Err(format!(
-        "this channel has not been shared with Goodboy: {}",
-        channel
-    ))
-}
-
-fn slack_signature(settings: &SlackBridgeSettings) -> Option<String> {
-    if settings.signature.agents != Some(true) {
-        return None;
-    }
-    settings
-        .signature
-        .text
-        .clone()
-        .filter(|value| !value.trim().is_empty())
-}
-
-fn filter_slack_channels(
-    settings: &SlackBridgeSettings,
-    channels: Vec<crate::slack::SlackChannel>,
-) -> Vec<crate::slack::SlackChannel> {
-    if settings.has_selected_channels != Some(true) {
-        return channels.into_iter().take(12).collect();
-    }
-    channels
-        .into_iter()
-        .filter(|channel| slack_channel_allowed(settings, &channel.id))
-        .collect()
-}
-
-struct IntegrationDraftParams<'a> {
-    workspace_id: &'a str,
-    session_id: &'a str,
-    verb: &'a str,
-    target: Value,
-    body: &'a str,
-}
-
-fn save_integration_draft(
-    app: &AppHandle,
-    params: IntegrationDraftParams<'_>,
-) -> Result<Value, String> {
-    let state = app.state::<Db>();
-    let conn = state
-        .0
-        .lock()
-        .map_err(|_| "db mutex poisoned".to_string())?;
-    insert_integration_draft(&conn, params)
-}
-
-fn insert_integration_draft(
+pub(super) fn insert_integration_draft(
     conn: &rusqlite::Connection,
     params: IntegrationDraftParams<'_>,
 ) -> Result<Value, String> {
@@ -303,6 +203,7 @@ pub async fn dispatch(
             "" => None,
             id => Some(id.to_string()),
         },
+        run_id: request.run_id.as_deref(),
         args: &request.args,
         resolved: None,
     };
@@ -681,70 +582,7 @@ async fn run_read(
             .await
             .map_err(|error| error.to_string())?,
         ),
-        ("slack", "channels") => {
-            let settings = slack_settings(scope)?;
-            let channels = crate::slack::slack_list_channels(
-                scope.workspace.to_string(),
-                scope.project.clone(),
-                app.state(),
-            )
-            .await
-            .map_err(|error| error.to_string())?;
-            encode(filter_slack_channels(&settings, channels))
-        }
-        ("slack", "thread-heads") => {
-            let channel = text(args, "channel")?;
-            ensure_slack_channel(&slack_settings(scope)?, &channel)?;
-            encode(
-                crate::slack::slack_list_thread_heads(
-                    scope.workspace.to_string(),
-                    scope.project.clone(),
-                    channel,
-                    app.state(),
-                )
-                .await
-                .map_err(|error| error.to_string())?,
-            )
-        }
-        ("slack", "thread") => {
-            let channel = text(args, "channel")?;
-            ensure_slack_channel(&slack_settings(scope)?, &channel)?;
-            encode(
-                crate::slack::slack_get_thread(
-                    scope.workspace.to_string(),
-                    scope.project.clone(),
-                    channel,
-                    text(args, "ts")?,
-                    app.state(),
-                )
-                .await
-                .map_err(|error| error.to_string())?,
-            )
-        }
-        ("slack", "permalink") => {
-            let channel = text(args, "channel")?;
-            ensure_slack_channel(&slack_settings(scope)?, &channel)?;
-            encode(
-                crate::slack::slack_get_permalink(
-                    scope.workspace.to_string(),
-                    scope.project.clone(),
-                    channel,
-                    text(args, "ts")?,
-                    app.state(),
-                )
-                .await
-                .map_err(|error| error.to_string())?,
-            )
-        }
-        ("slack", "users") => encode(
-            crate::slack::slack_list_users(
-                scope.workspace.to_string(),
-                scope.project.clone(),
-                app.state(),
-            )
-            .await
-            .map_err(|error| error.to_string())?,
-        ),
+        ("slack", _) => super::slack::run(app, verb, scope).await,
         _ => Err(format!("unhandled read command: {} {}", provider, verb)),
     }
 }
@@ -1095,79 +933,7 @@ async fn run_write(
             .await
             .map_err(|error| error.to_string())?,
         ),
-        ("slack", "reply") => {
-            let settings = slack_settings(scope)?;
-            let channel = text(args, "channel")?;
-            let thread_ts = text(args, "ts")?;
-            let body = text(args, "text")?;
-            ensure_slack_channel(&settings, &channel)?;
-            match settings.agent_policy.reply.as_deref().unwrap_or("ask") {
-                "ask" => save_integration_draft(
-                    app,
-                    IntegrationDraftParams {
-                        workspace_id: scope.workspace,
-                        session_id: scope.session,
-                        verb: "reply",
-                        target: serde_json::json!({
-                            "channelId": channel,
-                            "threadTs": thread_ts
-                        }),
-                        body: &body,
-                    },
-                ),
-                "never" => Err("Slack replies are disabled for agents".to_string()),
-                "allow" => crate::slack::agent_reply::post_agent_reply(
-                    scope.workspace,
-                    scope.project_id(),
-                    crate::slack::agent_reply::AgentReply {
-                        channel,
-                        thread_ts,
-                        text: body,
-                        signature: slack_signature(&settings),
-                    },
-                    app.state(),
-                )
-                .await
-                .map_err(|error| error.to_string()),
-                value => Err(format!("unknown Slack reply policy: {}", value)),
-            }
-        }
-        ("slack", "reaction-add") => {
-            let settings = slack_settings(scope)?;
-            let channel = text(args, "channel")?;
-            let message_ts = text(args, "ts")?;
-            let name = text(args, "name")?;
-            ensure_slack_channel(&settings, &channel)?;
-            match settings.agent_policy.react.as_deref().unwrap_or("allow") {
-                "ask" => save_integration_draft(
-                    app,
-                    IntegrationDraftParams {
-                        workspace_id: scope.workspace,
-                        session_id: scope.session,
-                        verb: "reaction-add",
-                        target: serde_json::json!({
-                            "channelId": channel,
-                            "messageTs": message_ts
-                        }),
-                        body: &name,
-                    },
-                ),
-                "never" => Err("Slack reactions are disabled for agents".to_string()),
-                "allow" => encode(
-                    crate::slack::slack_add_reaction(
-                        scope.workspace.to_string(),
-                        scope.project.clone(),
-                        channel,
-                        message_ts,
-                        name,
-                        app.state(),
-                    )
-                    .await
-                    .map_err(|error| error.to_string())?,
-                ),
-                value => Err(format!("unknown Slack reaction policy: {}", value)),
-            }
-        }
+        ("slack", _) => super::slack::run(app, verb, scope).await,
         _ => Err(format!("unhandled write command: {} {}", provider, verb)),
     }
 }
@@ -1222,29 +988,6 @@ mod tests {
     fn an_absent_flag_reads_as_false() {
         assert!(!flag(&args(&[]), "all"));
         assert!(flag(&args(&[("all", Value::from(true))]), "all"));
-    }
-
-    #[test]
-    fn slack_channel_access_follows_the_saved_policy() {
-        let settings: SlackBridgeSettings = serde_json::from_value(serde_json::json!({
-            "followedChannels": [{"id": "C1"}],
-            "hasSelectedChannels": true,
-            "agentPolicy": {
-                "readFollowed": "allow",
-                "readOthers": "off",
-                "reply": "ask",
-                "react": "allow"
-            },
-            "signature": {"agents": true, "text": "Written with Goodboy"}
-        }))
-        .expect("settings");
-
-        assert!(slack_channel_allowed(&settings, "C1"));
-        assert!(!slack_channel_allowed(&settings, "C2"));
-        assert_eq!(
-            slack_signature(&settings).as_deref(),
-            Some("Written with Goodboy")
-        );
     }
 
     #[test]

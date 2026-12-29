@@ -31,6 +31,7 @@ pub(crate) use rebase::*;
 pub(crate) use remote::*;
 #[cfg(test)]
 pub(crate) use reservation::{discard_copy, reservations_dir};
+pub(crate) use reservation::{is_copy_name, reservations_under};
 pub(crate) use rewriter::*;
 pub(crate) use run::*;
 pub(crate) use runner::*;

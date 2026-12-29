@@ -1,12 +1,12 @@
+import { cdCommand } from '../../shared/utils/cdCommand';
+import { shellQuote } from '../../shared/utils/shellQuote';
+import { clearLineOf } from './clearLineOf';
+
 type Params = {
   readonly path: string;
 };
 
-const END_OF_LINE = '\x05';
-
-const KILL_LINE = '\x15';
-
-const quoted = ({ path }: Params): string => `'${path.split("'").join("'\\''")}'`;
+const CLEAR_LINE = '\x05\x15';
 
 export const changeDirectoryInput = ({ path }: Params): string =>
-  `${END_OF_LINE}${KILL_LINE}cd ${quoted({ path })}\r`;
+  `${clearLineOf({ keys: CLEAR_LINE })}${cdCommand({ word: shellQuote({ value: path }) })}\r`;

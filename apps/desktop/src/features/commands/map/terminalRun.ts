@@ -1,5 +1,6 @@
 import type { ProjectId, SessionId } from '@goodboy/types';
 import { runnableOfSaved } from '../../scripts/runnableOfSaved';
+import { clearLineOf } from '../../terminal/clearLineOf';
 import { openSessionTerminal } from '../../terminal/openSessionTerminal';
 import { openWorkspaceTerminalAt } from '../../terminal/openWorkspaceTerminalAt';
 import { startScriptRun } from '../../terminal/startScriptRun';
@@ -87,7 +88,7 @@ export const TERMINAL_RUN: AnyVoiceCommand = commandFromStoreWrite<Args>({
       if (place.kind === 'tab') {
         await invokeTerminalWrite(
           place.tab.id,
-          stringToBase64({ value: `${LINE_KILL}${target.line}\r` }),
+          stringToBase64({ value: `${clearLineOf({ keys: LINE_KILL })}${target.line}\r` }),
         );
         return { isOk: true, touched: [{ kind: 'terminalTab', id: place.tab.id }] };
       }

@@ -1,4 +1,5 @@
 import { browserActLineOf, type BrowserAsk } from '@goodboy/core/auto';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 
 type Params = {
@@ -22,6 +23,6 @@ export const startedRequestOf = ({
   kickoff: [
     textFieldOf({ source: request, key: 'kickoff' }) ?? '',
     ...(ask.isRestarted ? [RESTARTED_NOTE] : []),
-    browserActLineOf({ tabId, site }),
+    browserActLineOf({ tabId, site, isWindows: isWindows() }),
   ].join('\n\n'),
 });

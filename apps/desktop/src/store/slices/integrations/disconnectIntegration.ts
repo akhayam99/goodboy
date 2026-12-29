@@ -5,6 +5,7 @@ import {
 import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { pruneSlackWorkspace } from '../slack-threads/state';
+import { withoutTeamWorkspace } from '../team/withoutTeamWorkspace';
 import type { SetFn } from './types';
 
 type Params = {
@@ -18,6 +19,7 @@ export const disconnectIntegration = (set: SetFn) => {
     const integrationCredentialUsage = await countWorkspacesPerIntegrationCredential(tauriDatabase);
     set((state) => ({
       ...(provider === 'slack' && pruneSlackWorkspace({ state, workspaceId })),
+      ...(provider === 'slack' && withoutTeamWorkspace({ state, workspaceId })),
       workspaceIntegrations: {
         ...state.workspaceIntegrations,
         [workspaceId]: (state.workspaceIntegrations[workspaceId] ?? []).filter(

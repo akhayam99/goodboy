@@ -16,33 +16,36 @@ type Props = {
 export const CodeBlockFrame = ({ content, lang, isClosed, children }: Props) => {
   const Actions = useContext(CodeBlockActionsContext);
   const [isWrapped, setIsWrapped] = useState(false);
+  const hasHead = Actions !== null || (lang !== null && lang !== '');
   return (
     <div
       data-block="code"
       className="flex min-w-0 flex-col gap-1 overflow-hidden rounded-md bg-muted px-3 py-2"
     >
-      <div data-slot="code-block-header" className="flex h-6 items-center justify-between gap-2">
-        <span
-          data-slot="code-block-lang"
-          className="min-w-0 truncate text-meta text-muted-foreground"
-        >
-          {lang ?? ''}
-        </span>
-        {isClosed && Actions !== null ? (
-          <div data-slot="code-block-actions" className="flex items-center gap-1">
-            <Button
-              variant="quiet"
-              size="xs"
-              aria-pressed={isWrapped}
-              onClick={() => setIsWrapped((wasWrapped) => !wasWrapped)}
-            >
-              <WrapText size={ICON_SIZE.row} aria-hidden />
-              Wrap
-            </Button>
-            <Actions content={content} lang={lang} />
-          </div>
-        ) : null}
-      </div>
+      {hasHead ? (
+        <div data-slot="code-block-header" className="flex h-6 items-center justify-between gap-2">
+          <span
+            data-slot="code-block-lang"
+            className="min-w-0 truncate text-meta text-muted-foreground"
+          >
+            {lang ?? ''}
+          </span>
+          {isClosed && Actions !== null ? (
+            <div data-slot="code-block-actions" className="flex items-center gap-1">
+              <Button
+                variant="quiet"
+                size="xs"
+                aria-pressed={isWrapped}
+                onClick={() => setIsWrapped((wasWrapped) => !wasWrapped)}
+              >
+                <WrapText size={ICON_SIZE.row} aria-hidden />
+                Wrap
+              </Button>
+              <Actions content={content} lang={lang} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <ScrollFade orientation="horizontal" fadeEdges="end" fadeSize="w-4">
         <pre
           className={cn(

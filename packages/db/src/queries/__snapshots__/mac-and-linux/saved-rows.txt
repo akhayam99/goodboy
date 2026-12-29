@@ -1,0 +1,50 @@
+# projects
+{"id":"project-0","root_path":"/Users/rowan/repos/ledger-core","kind":"repo"}
+{"id":"project-1","root_path":"/Users/rowan/repos/Notify-Relay","kind":"repo"}
+{"id":"project-2","root_path":"/Users/rowan/repos/caffè","kind":"repo"}
+{"id":"project-3","root_path":"/Users/rowan/repos/perché","kind":"repo"}
+{"id":"project-4","root_path":"/Users/rowan/My Repos/payments api/","kind":"repo"}
+{"id":"project-5","root_path":"/home/rowan/repos//payments-api","kind":"repo"}
+{"id":"project-6","root_path":"/private/var/work/cascadia","kind":"repo"}
+{"id":"project-7","root_path":"/w/acme","kind":"repo"}
+# session_worktrees
+{"id":"mount-0","worktree_path":"/Users/rowan/repos/ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3","last_worktree_path":null,"branch":"ak/work-0","is_attached":1,"disk_state":"unchecked"}
+{"id":"mount-1","worktree_path":"/Users/rowan/repos/ledger-core//wt/ak-refunds-gb-a1b2c4","last_worktree_path":null,"branch":"ak/work-1","is_attached":1,"disk_state":"unchecked"}
+{"id":"mount-2","worktree_path":"/Users/rowan/repos/caffè/.goodboy/worktrees/ak-totals-gb-a1b2c5","last_worktree_path":null,"branch":"ak/work-2","is_attached":1,"disk_state":"unchecked"}
+{"id":"mount-3","worktree_path":"/private/var/work/cascadia/.goodboy/worktrees/ak-totals-gb-a1b2c6","last_worktree_path":null,"branch":"ak/work-3","is_attached":1,"disk_state":"unchecked"}
+{"id":"mount-ledger-core","worktree_path":null,"last_worktree_path":null,"branch":"main","is_attached":1,"disk_state":"unchecked"}
+# permission_rules
+{"id":"rule-0","pattern_tool":"Bash","pattern_args_matcher":"git push *","decision":"deny"}
+{"id":"rule-1","pattern_tool":"Read","pattern_args_matcher":"//Users/rowan/repos/ledger-core/**","decision":"allow"}
+{"id":"rule-2","pattern_tool":"Read","pattern_args_matcher":"//home/rowan/repos/caffè/**","decision":"allow"}
+{"id":"rule-3","pattern_tool":"Edit","pattern_args_matcher":null,"decision":"allow"}
+# project found by its folder
+"/Users/rowan/repos/ledger-core": project-0
+"/Users/rowan/repos/Notify-Relay": project-1
+"/Users/rowan/repos/caffè": project-2
+"/Users/rowan/repos/perché": project-3
+"/Users/rowan/My Repos/payments api/": project-4
+"/home/rowan/repos//payments-api": project-5
+"/private/var/work/cascadia": project-6
+"/w/acme": project-7
+"/Users/rowan/repos/ledger-core/": project-0
+"/Users/rowan/repos/notify-relay": no project
+"/Users/rowan/repos/caffè": no project
+"/Users/rowan/My Repos/payments api": project-4
+"/home/rowan/repos/payments-api": no project
+"/var/work/cascadia": no project
+"w:/acme": no project
+"/": no project
+"": no project
+# worktrees of the session
+{"id":"mount-0","sessionId":"session-harborline","worktreePath":"/Users/rowan/repos/ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3","branch":"ak/work-0","parallelIndex":1,"projectId":"project-0","revision":0,"createdAt":1700000000000}
+{"id":"mount-1","sessionId":"session-harborline","worktreePath":"/Users/rowan/repos/ledger-core//wt/ak-refunds-gb-a1b2c4","branch":"ak/work-1","parallelIndex":2,"projectId":"project-0","revision":0,"createdAt":1700000000000}
+{"id":"mount-2","sessionId":"session-harborline","worktreePath":"/Users/rowan/repos/caffè/.goodboy/worktrees/ak-totals-gb-a1b2c5","branch":"ak/work-2","parallelIndex":3,"projectId":"project-0","revision":0,"createdAt":1700000000000}
+{"id":"mount-3","sessionId":"session-harborline","worktreePath":"/private/var/work/cascadia/.goodboy/worktrees/ak-totals-gb-a1b2c6","branch":"ak/work-3","parallelIndex":4,"projectId":"project-0","revision":0,"createdAt":1700000000000}
+# who owns a folder
+{"mountId":"mount-2","sessionId":"session-harborline","workspaceId":"workspace-harborline","projectId":"project-0","worktreePath":"/Users/rowan/repos/caffè/.goodboy/worktrees/ak-totals-gb-a1b2c5","branch":"ak/work-2","revision":0,"isSessionDeleted":false,"isSessionArchived":false}
+{"mountId":"mount-0","sessionId":"session-harborline","workspaceId":"workspace-harborline","projectId":"project-0","worktreePath":"/Users/rowan/repos/ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3","branch":"ak/work-0","revision":0,"isSessionDeleted":false,"isSessionArchived":false}
+{"mountId":"mount-1","sessionId":"session-harborline","workspaceId":"workspace-harborline","projectId":"project-0","worktreePath":"/Users/rowan/repos/ledger-core//wt/ak-refunds-gb-a1b2c4","branch":"ak/work-1","revision":0,"isSessionDeleted":false,"isSessionArchived":false}
+{"mountId":"mount-3","sessionId":"session-harborline","workspaceId":"workspace-harborline","projectId":"project-0","worktreePath":"/private/var/work/cascadia/.goodboy/worktrees/ak-totals-gb-a1b2c6","branch":"ak/work-3","revision":0,"isSessionDeleted":false,"isSessionArchived":false}
+# trust
+[{"repoKey":"/Users/rowan/repos/ledger-core","digest":"a1b2c3","isTrusted":true}]

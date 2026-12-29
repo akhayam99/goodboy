@@ -1,0 +1,59 @@
+# ["/Users/rowan/repos/ledger-core"]
+shown: ~/repos/ledger-core
+terminal: /Users/rowan/repos
+chat: {"workingDir":"/Users/rowan/repos/ledger-core","readRoots":[]}
+
+# ["/Users/rowan/repos/ledger-core/"]
+shown: ~/repos/ledger-core/
+terminal: /Users/rowan/repos
+chat: {"workingDir":"/Users/rowan/repos/ledger-core","readRoots":[]}
+
+# ["/Users/rowan/repos/ledger-core","/Users/rowan/repos/notify-relay"]
+shown: ~/repos
+terminal: /Users/rowan/repos
+chat: {"workingDir":"/Users/rowan/repos/ledger-core","readRoots":["/Users/rowan/repos/notify-relay"]}
+
+# ["/Users/rowan/repos/ledger-core","/Users/rowan/repos/ledger-core/packages/api"]
+shown: ~/repos/ledger-core
+terminal: /Users/rowan/repos
+chat: {"workingDir":"/Users/rowan/repos/ledger-core","readRoots":[]}
+
+# ["/Users/rowan/repos/ledger-core/packages/api","/Users/rowan/repos/ledger-core"]
+shown: ~/repos/ledger-core
+terminal: /Users/rowan/repos
+chat: {"workingDir":"/Users/rowan/repos/ledger-core/packages/api","readRoots":["/Users/rowan/repos/ledger-core"]}
+
+# ["/Users/rowan/repos/ledger-core","/Users/rowan/repos/ledger-core/"]
+shown: ~/repos/ledger-core
+terminal: /Users/rowan/repos
+chat: {"workingDir":"/Users/rowan/repos/ledger-core","readRoots":[]}
+
+# ["/Users/rowan/ledger-core","/Users/rowan/notify-relay"]
+shown: ~/ledger-core
+terminal: /Users/rowan/ledger-core
+chat: {"workingDir":"/Users/rowan/ledger-core","readRoots":["/Users/rowan/notify-relay"]}
+
+# ["/Users/rowan/ledger-core","/opt/notify-relay"]
+shown: ~/ledger-core
+terminal: /Users/rowan/ledger-core
+chat: {"workingDir":"/Users/rowan/ledger-core","readRoots":["/opt/notify-relay"]}
+
+# ["/srv/ledger-core","/srv/notify-relay"]
+shown: /srv
+terminal: /srv/ledger-core
+chat: {"workingDir":"/srv/ledger-core","readRoots":["/srv/notify-relay"]}
+
+# ["/ledger-core"]
+shown: /ledger-core
+terminal: /ledger-core
+chat: {"workingDir":"/ledger-core","readRoots":[]}
+
+# ["/"]
+shown: /
+terminal: /
+chat: null
+
+# []
+shown: null
+terminal: null
+chat: null

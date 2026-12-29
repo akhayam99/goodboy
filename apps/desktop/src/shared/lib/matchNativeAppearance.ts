@@ -10,11 +10,12 @@ type Params = {
 };
 
 export const matchNativeAppearance = async ({ preference }: Params): Promise<void> => {
-  if (currentPlatform() !== 'darwin' || !isTauriRuntime()) {
+  const platform = currentPlatform();
+  if (platform === 'linux' || !isTauriRuntime()) {
     return;
   }
   const win = getCurrentWindow();
-  if (win.label !== MAIN_WINDOW) {
+  if (platform === 'darwin' && win.label !== MAIN_WINDOW) {
     return;
   }
   try {

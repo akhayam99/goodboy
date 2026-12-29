@@ -23,5 +23,8 @@ describe('joinPath', () => {
       'C:/repos/payments-api/gb-1',
     );
     expect(joinPath({ base: 'C:\\', parts: ['repos'] })).toBe('C:\\repos');
+    expect(joinPath({ base: 'C:\\repos', parts: ['.goodboy/files/a.png'] })).toBe(
+      'C:\\repos\\.goodboy\\files\\a.png',
+    );
   });
 });

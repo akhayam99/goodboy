@@ -1,11 +1,11 @@
 import type { AgentId, SessionId } from '@goodboy/types';
-import type { CommandTool } from '../../utils/commandToolOf';
+import type { CommandRun } from '../../utils/commandRunOf';
 import { CommandBlock } from './CommandBlock';
 import { CommandOutput } from './CommandOutput';
 import { CommandVerbs } from './CommandVerbs';
 
 type Props = {
-  readonly tool: CommandTool;
+  readonly tool: CommandRun;
   readonly isError: boolean;
   readonly sessionId: SessionId | null;
   readonly agentId: AgentId | null;

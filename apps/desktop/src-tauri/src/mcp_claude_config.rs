@@ -6,6 +6,7 @@ use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 
 use crate::mcp_read_allowlist::{claude_plugins, claude_server_names};
+use crate::util::native_path::is_same_text;
 
 const KEPT_KEYS: [&str; 4] = ["type", "url", "command", "args"];
 const CONFIG_DIR: &str = "goodboy-claude-mcp";
@@ -45,7 +46,7 @@ fn entry_of(servers: Option<&Value>, name: &str) -> Option<Value> {
 }
 
 fn owner_keys_of(working_dir: &str) -> Vec<String> {
-    let Ok(cwd) = fs::canonicalize(working_dir) else {
+    let Ok(cwd) = crate::util::native_path::canonicalize(working_dir) else {
         return Vec::new();
     };
     let Some(linked) = crate::proc::git_head::linked_repo_of(&cwd) else {
@@ -64,8 +65,10 @@ pub(crate) fn servers_of(root: &Value, working_dir: &str) -> Map<String, Value> 
     let projects = root.get("projects");
     let project_servers = |key: &str| {
         projects
-            .and_then(|projects| projects.get(key))
-            .and_then(|project| project.get("mcpServers"))
+            .and_then(Value::as_object)?
+            .iter()
+            .find(|(folder, _)| is_same_text(folder, key))
+            .and_then(|(_, project)| project.get("mcpServers"))
     };
     let mut lookup_keys = vec![working_dir.to_string()];
     for key in owner_keys_of(working_dir) {
@@ -276,6 +279,23 @@ mod tests {
     }
 
     #[test]
+    fn a_project_is_found_whatever_way_its_windows_folder_is_written() {
+        let root = json!({ "projects": {
+            "C:/work/ledger-core-old": { "mcpServers": {
+                "figma": { "type": "http", "url": "https://old.example.test/mcp" }
+            } },
+            "C:/work/ledger-core": { "mcpServers": {
+                "figma": { "type": "http", "url": "https://mcp.example.test/mcp" }
+            } }
+        } });
+        for working_dir in [r"C:\work\ledger-core", "c:/Work/ledger-core"] {
+            let found = servers_of(&root, working_dir);
+            assert_eq!(found["figma"]["url"], "https://mcp.example.test/mcp");
+        }
+        assert!(servers_of(&root, r"C:\work\notify-relay").is_empty());
+    }
+
+    #[test]
     fn only_the_allowlisted_server_is_copied_and_only_its_target_keys() {
         let source = source_with(&json!({
             "oauthAccount": { "token": "never-copied" },
@@ -337,7 +357,7 @@ mod tests {
             format!("gitdir: {}\n", admin.to_string_lossy()),
         )
         .expect("pointer");
-        let owner = fs::canonicalize(&main).expect("main");
+        let owner = crate::util::native_path::canonicalize(&main).expect("main");
         let own_url =
             |url: &str| json!({ "mcpServers": { "figma": { "type": "http", "url": url } } });
         let source = source_with(&json!({

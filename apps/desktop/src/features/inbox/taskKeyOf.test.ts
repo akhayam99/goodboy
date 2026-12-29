@@ -12,8 +12,4 @@ describe('taskKeyOf', () => {
       '7000',
     );
   });
-
-  it('leaves the key empty for a Slack thread, which has no short key', () => {
-    expect(taskKeyOf({ record: { provider: 'slack', identifier: '#payments-ops' } })).toBe('');
-  });
 });

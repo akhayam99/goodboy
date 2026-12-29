@@ -24,6 +24,24 @@ describe('chatWorkingFolder', () => {
     ).toEqual({ workingDir: '/Users/mara/code/storefront-web', readRoots: [] });
   });
 
+  it('runs in a windows project and reads each other place once', () => {
+    expect(
+      chatWorkingFolder({
+        roots: [
+          'C:\\Users\\Mara Vale\\harborline\\payments-api\\',
+          'c:/users/mara vale/harborline/payments-api/packages/web',
+          'D:\\work\\ledger-core',
+          'd:/Work/ledger-core',
+          'C:\\Users\\Mara Vale\\harborline\\payments-api-old',
+          'C:\\',
+        ],
+      }),
+    ).toEqual({
+      workingDir: 'C:\\Users\\Mara Vale\\harborline\\payments-api',
+      readRoots: ['D:\\work\\ledger-core', 'C:\\Users\\Mara Vale\\harborline\\payments-api-old'],
+    });
+  });
+
   it('has no folder for a workspace without projects', () => {
     expect(chatWorkingFolder({ roots: [] })).toBeNull();
     expect(chatWorkingFolder({ roots: ['  ', '/'] })).toBeNull();

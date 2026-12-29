@@ -1,10 +1,10 @@
 # Tasks and your tools
 
-Connect your trackers, code hosts and Slack once. Their work lands in one list called Tasks, and agents can read and act on it without leaving Goodboy.
+Connect your trackers and code hosts once. Their work lands in one list called Tasks, and agents can read and act on it without leaving Goodboy.
 
 ### Supported tools
 
-Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in **Accounts**, a place of the rail. Each one feeds Tasks and can start a session with its brief drafted.
+Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in **Accounts**, a place of the rail. Slack threads have their own page, [Team](team.md). The others feed Tasks and can start a session with its brief drafted.
 
 ### Agents use your tools
 
@@ -12,13 +12,13 @@ Agents on any provider can read and act on the tools you connected, without hold
 
 ### Tasks
 
-Work from one list instead of seven tabs. Issues, Slack threads, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
+Work from one list instead of seven tabs. Issues, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
 
 #### Read the list
 
 Goodboy groups tasks by source unless you pick **Status**, **Project** or **None** from the grouping button. Tasks tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row with the total.
 
-Every row has the same columns: source, key, title, status, priority and age. A Slack thread has no key and no status. The row is the button, and rows carry no other buttons.
+Every row has the same columns: source, key, title, status, priority and age. The row is the button, and rows carry no other buttons.
 
 #### Narrow the list
 
@@ -90,7 +90,7 @@ A GitLab merge request merges from Tasks the way it does from its Branch page: w
 
 ### Slack: what agents can do
 
-Decide how far agents go in Slack. Tick the channels they follow, then set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. Replies default to **Ask first**, and agents never start new conversations or send direct messages.
+Decide how far agents go in Slack. They follow the channels you follow in [Team](team.md#your-channels), and you set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. Agents work in public channels only, and never start new conversations or send direct messages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-dark.webp">

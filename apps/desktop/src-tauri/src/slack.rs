@@ -1,13 +1,15 @@
 use std::collections::HashSet;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 use thiserror::Error;
 
+use crate::db::Db;
 use crate::integration_credentials::{self, IntegrationCredentialError};
 use crate::integrations::failure::{self, HostFailure, HostFailureKind};
-use crate::integrations::http::{self, TransportFailure};
+use crate::integrations::http::TransportFailure;
 use crate::secrets;
 
 const PROVIDER: &str = "slack";
@@ -18,11 +20,31 @@ integration_credentials::token_cache!(SlackTokenCache);
 const API_BASE: &str = "https://slack.com/api";
 use crate::util::limits::MAX_PAGES;
 
-pub(crate) mod agent_reply;
+pub(crate) mod agent_check;
+mod agent_reaction;
+mod agent_reply;
+pub(crate) mod agent_writes;
+pub(crate) mod channel_info;
+pub(crate) mod clock;
+pub(crate) mod desk;
 pub(crate) mod find_reply;
+pub(crate) mod history;
+pub(crate) mod line;
+pub(crate) mod pace;
+pub(crate) mod reader;
+pub(crate) mod remove_reaction;
 mod same_text;
+#[cfg(test)]
+pub(crate) mod testing;
 pub(crate) mod token_proof;
 mod write_outcome;
+
+pub(crate) use agent_reaction::{add_agent_reaction, AgentReaction};
+pub(crate) use agent_reply::{post_agent_reply, AgentAnswer, AgentReply, AgentWay};
+use channel_info::{kind_of, SlackChannelKind};
+use desk::SlackDesk;
+use line::Line;
+
 const PAGE_LEN: u32 = 200;
 
 const AUTH_HINT: &str = "slack rejected the token. every call is signed with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. check that the app grants channels:read, channels:history, users:read, chat:write and reactions:write under user token scopes";
@@ -45,6 +67,10 @@ pub enum SlackError {
     InvalidShape(String),
     #[error("Slack didn't answer. It may have been sent. ({0})")]
     Unconfirmed(String),
+    #[error("nothing was sent, because the note of it was not kept: {0}")]
+    NotNoted(String),
+    #[error("nobody needs this any more, so slack was not asked")]
+    Unneeded,
     #[error("no slack token stored for workspace {0}")]
     NoToken(String),
     #[error("credential store error: {0}")]
@@ -86,6 +112,8 @@ impl SlackError {
             SlackError::Api(_)
             | SlackError::InvalidShape(_)
             | SlackError::Unconfirmed(_)
+            | SlackError::NotNoted(_)
+            | SlackError::Unneeded
             | SlackError::Credential(_)
             | SlackError::Secret(_) => None,
         }
@@ -101,6 +129,8 @@ impl SlackError {
             SlackError::Api(_) => "api",
             SlackError::InvalidShape(_) => "shape",
             SlackError::Unconfirmed(_) => "unconfirmed",
+            SlackError::NotNoted(_) => "not_noted",
+            SlackError::Unneeded => "unneeded",
             SlackError::NoToken(_) => "no_token",
             SlackError::Credential(_) => "credential",
             SlackError::Secret(_) => "secret",
@@ -131,8 +161,12 @@ enum SlackCallSpec<'a> {
     Users {
         cursor: Option<&'a str>,
     },
+    ChannelInfo {
+        channel: &'a str,
+    },
     History {
         channel: &'a str,
+        limit: u32,
         cursor: Option<&'a str>,
     },
     Replies {
@@ -155,6 +189,11 @@ enum SlackCallSpec<'a> {
         message_ts: &'a str,
         name: &'a str,
     },
+    RemoveReaction {
+        channel: &'a str,
+        message_ts: &'a str,
+        name: &'a str,
+    },
 }
 
 fn with_cursor(url: String, cursor: Option<&str>) -> String {
@@ -162,6 +201,14 @@ fn with_cursor(url: String, cursor: Option<&str>) -> String {
         return url;
     };
     format!("{}&cursor={}", url, percent_encode(value))
+}
+
+fn reaction_body(channel: &str, message_ts: &str, name: &str) -> Value {
+    serde_json::json!({
+        "channel": channel,
+        "timestamp": message_ts,
+        "name": name
+    })
 }
 
 fn slack_call(base: &str, spec: &SlackCallSpec<'_>) -> SlackCall {
@@ -174,7 +221,7 @@ fn slack_call(base: &str, spec: &SlackCallSpec<'_>) -> SlackCall {
         SlackCallSpec::Channels { cursor } => SlackCall {
             method: reqwest::Method::GET,
             url: with_cursor(
-                format!("{base}/conversations.list?types=public_channel&exclude_archived=true&limit={PAGE_LEN}"),
+                format!("{base}/users.conversations?types=public_channel&exclude_archived=true&limit={PAGE_LEN}"),
                 *cursor,
             ),
             body: None,
@@ -184,11 +231,23 @@ fn slack_call(base: &str, spec: &SlackCallSpec<'_>) -> SlackCall {
             url: with_cursor(format!("{base}/users.list?limit={PAGE_LEN}"), *cursor),
             body: None,
         },
-        SlackCallSpec::History { channel, cursor } => SlackCall {
+        SlackCallSpec::ChannelInfo { channel } => SlackCall {
+            method: reqwest::Method::GET,
+            url: format!(
+                "{base}/conversations.info?channel={}",
+                percent_encode(channel)
+            ),
+            body: None,
+        },
+        SlackCallSpec::History {
+            channel,
+            limit,
+            cursor,
+        } => SlackCall {
             method: reqwest::Method::GET,
             url: with_cursor(
                 format!(
-                    "{base}/conversations.history?channel={}&limit={PAGE_LEN}",
+                    "{base}/conversations.history?channel={}&limit={limit}",
                     percent_encode(channel)
                 ),
                 *cursor,
@@ -240,63 +299,16 @@ fn slack_call(base: &str, spec: &SlackCallSpec<'_>) -> SlackCall {
         } => SlackCall {
             method: reqwest::Method::POST,
             url: format!("{base}/reactions.add"),
-            body: Some(serde_json::json!({
-                "channel": channel,
-                "timestamp": message_ts,
-                "name": name
-            })),
+            body: Some(reaction_body(channel, message_ts, name)),
         },
-    }
-}
-
-fn collection_field(spec: &SlackCallSpec<'_>) -> &'static str {
-    match spec {
-        SlackCallSpec::Channels { .. } => "channels",
-        SlackCallSpec::Users { .. } => "members",
-        SlackCallSpec::History { .. } | SlackCallSpec::Replies { .. } => "messages",
-        _ => "",
-    }
-}
-
-fn with_cursor_spec<'a>(spec: &SlackCallSpec<'a>, cursor: Option<&'a str>) -> SlackCallSpec<'a> {
-    match spec {
-        SlackCallSpec::Channels { .. } => SlackCallSpec::Channels { cursor },
-        SlackCallSpec::Users { .. } => SlackCallSpec::Users { cursor },
-        SlackCallSpec::History { channel, .. } => SlackCallSpec::History { channel, cursor },
-        SlackCallSpec::Replies {
-            channel, thread_ts, ..
-        } => SlackCallSpec::Replies {
-            channel,
-            thread_ts,
-            cursor,
-        },
-        SlackCallSpec::AuthTest => SlackCallSpec::AuthTest,
-        SlackCallSpec::Permalink {
-            channel,
-            message_ts,
-        } => SlackCallSpec::Permalink {
-            channel,
-            message_ts,
-        },
-        SlackCallSpec::PostReply {
-            channel,
-            thread_ts,
-            text,
-            signature,
-        } => SlackCallSpec::PostReply {
-            channel,
-            thread_ts,
-            text,
-            signature: *signature,
-        },
-        SlackCallSpec::AddReaction {
+        SlackCallSpec::RemoveReaction {
             channel,
             message_ts,
             name,
-        } => SlackCallSpec::AddReaction {
-            channel,
-            message_ts,
-            name,
+        } => SlackCall {
+            method: reqwest::Method::POST,
+            url: format!("{base}/reactions.remove"),
+            body: Some(reaction_body(channel, message_ts, name)),
         },
     }
 }
@@ -384,31 +396,6 @@ fn decode_slack_envelope(envelope: &Value) -> Result<(), SlackError> {
     }
 }
 
-async fn send_call(token: &str, call: SlackCall) -> Result<Value, SlackError> {
-    let mut request = http::client()
-        .request(call.method, &call.url)
-        .bearer_auth(token)
-        .header("Accept", "application/json");
-    if let Some(payload) = call.body {
-        request = request.json(&payload);
-    }
-    let res = request.send().await?;
-    let status = res.status().as_u16();
-    let retry_after = res
-        .headers()
-        .get("Retry-After")
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_string);
-    let body = res.text().await?;
-    if let Some(error) = error_for_status(status, retry_after.as_deref(), &body) {
-        return Err(error);
-    }
-    let envelope: Value =
-        serde_json::from_str(&body).map_err(|e| SlackError::InvalidShape(e.to_string()))?;
-    decode_slack_envelope(&envelope)?;
-    Ok(envelope)
-}
-
 struct Pager {
     seen: HashSet<String>,
     pages: u32,
@@ -460,19 +447,16 @@ impl Pager {
 }
 
 async fn fetch_paged<T: serde::de::DeserializeOwned>(
-    base: &str,
-    token: &str,
-    spec: SlackCallSpec<'_>,
+    line: &Line,
+    field: &str,
+    spec_at: impl for<'c> Fn(Option<&'c str>) -> SlackCallSpec<'c>,
 ) -> Result<Vec<T>, SlackError> {
-    let field = collection_field(&spec);
     let mut pager = Pager::new();
     let mut collected: Vec<T> = Vec::new();
     let mut cursor: Option<String> = None;
     loop {
-        let page = {
-            let scoped = with_cursor_spec(&spec, cursor.as_deref());
-            send_call(token, slack_call(base, &scoped)).await?
-        };
+        let call = slack_call(&line.base, &spec_at(cursor.as_deref()));
+        let page = line.send(call).await?;
         let Some(next) = pager.absorb(&page, field, &mut collected)? else {
             break;
         };
@@ -512,9 +496,11 @@ struct SlackAuthTestRaw {
     user: Option<String>,
     #[serde(default)]
     user_id: Option<String>,
+    #[serde(default)]
+    bot_id: Option<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SlackConnection {
     pub team_id: String,
@@ -523,15 +509,25 @@ pub struct SlackConnection {
     pub user_name: String,
 }
 
-fn map_connection(raw: SlackAuthTestRaw) -> SlackConnection {
+fn map_connection(raw: SlackAuthTestRaw) -> Result<SlackConnection, SlackError> {
+    if raw.bot_id.is_some_and(|bot_id| !bot_id.is_empty()) {
+        return Err(SlackError::Auth(
+            "this is the key of an app, not of a person. use the user token, the one that starts with xoxp-".to_string(),
+        ));
+    }
     let team_id = raw.team_id.unwrap_or_default();
     let user_id = raw.user_id.unwrap_or_default();
-    SlackConnection {
+    if user_id.is_empty() {
+        return Err(SlackError::InvalidShape(
+            "slack answered auth.test without a user".to_string(),
+        ));
+    }
+    Ok(SlackConnection {
         team_name: raw.team.clone().unwrap_or_else(|| team_id.clone()),
         team_id,
         user_name: raw.user.unwrap_or_else(|| user_id.clone()),
         user_id,
-    }
+    })
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -547,9 +543,15 @@ struct SlackChannelRaw {
     #[serde(default)]
     name: Option<String>,
     #[serde(default)]
-    is_member: bool,
-    #[serde(default)]
     is_archived: bool,
+    #[serde(default)]
+    is_private: Option<bool>,
+    #[serde(default)]
+    is_im: Option<bool>,
+    #[serde(default)]
+    is_mpim: Option<bool>,
+    #[serde(default)]
+    last_read: Option<String>,
     #[serde(default)]
     topic: Option<SlackTopicRaw>,
     #[serde(default)]
@@ -562,11 +564,13 @@ pub struct SlackChannel {
     pub id: String,
     pub name: String,
     pub is_member: bool,
+    pub kind: SlackChannelKind,
     pub topic: Option<String>,
     pub member_count: Option<u64>,
 }
 
 fn map_channel(raw: SlackChannelRaw) -> SlackChannel {
+    let kind = kind_of(&raw).unwrap_or(SlackChannelKind::Private);
     let topic = raw
         .topic
         .unwrap_or_default()
@@ -575,31 +579,55 @@ fn map_channel(raw: SlackChannelRaw) -> SlackChannel {
     SlackChannel {
         id: raw.id.unwrap_or_default(),
         name: raw.name.unwrap_or_default(),
-        is_member: raw.is_member,
+        is_member: true,
+        kind,
         topic,
         member_count: raw.num_members,
     }
 }
 
 fn keeps_channel(raw: &SlackChannelRaw) -> bool {
-    raw.is_member && !raw.is_archived
+    !raw.is_archived
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 struct SlackReactionRaw {
     #[serde(default)]
     name: Option<String>,
     #[serde(default)]
     count: u64,
+    #[serde(default)]
+    users: Vec<String>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct SlackReaction {
     pub name: String,
     pub count: u64,
+    pub users: Vec<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+struct SlackFileRaw {
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    title: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+struct SlackAttachmentRaw {
+    #[serde(default)]
+    fallback: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+struct SlackBotProfileRaw {
+    #[serde(default)]
+    name: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 struct SlackMessageRaw {
     #[serde(default)]
     ts: Option<String>,
@@ -620,10 +648,20 @@ struct SlackMessageRaw {
     #[serde(default)]
     latest_reply: Option<String>,
     #[serde(default)]
+    last_read: Option<String>,
+    #[serde(default)]
+    username: Option<String>,
+    #[serde(default)]
+    bot_profile: Option<SlackBotProfileRaw>,
+    #[serde(default)]
+    files: Vec<SlackFileRaw>,
+    #[serde(default)]
+    attachments: Vec<SlackAttachmentRaw>,
+    #[serde(default)]
     reactions: Vec<SlackReactionRaw>,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SlackMessage {
     pub ts: String,
@@ -636,7 +674,17 @@ pub struct SlackMessage {
     pub reply_user_count: u64,
     pub posted_at: Option<String>,
     pub latest_reply_at: Option<String>,
+    pub latest_reply_ts: Option<String>,
+    pub last_read: Option<String>,
     pub reactions: Vec<SlackReaction>,
+}
+
+fn map_reaction(raw: SlackReactionRaw) -> SlackReaction {
+    SlackReaction {
+        name: raw.name.unwrap_or_default(),
+        count: raw.count,
+        users: raw.users,
+    }
 }
 
 fn map_message(raw: SlackMessageRaw) -> SlackMessage {
@@ -644,6 +692,8 @@ fn map_message(raw: SlackMessageRaw) -> SlackMessage {
     SlackMessage {
         posted_at: iso_from_slack_ts(&ts),
         latest_reply_at: raw.latest_reply.as_deref().and_then(iso_from_slack_ts),
+        latest_reply_ts: raw.latest_reply,
+        last_read: raw.last_read,
         ts,
         thread_ts: raw.thread_ts,
         user_id: raw.user,
@@ -652,14 +702,7 @@ fn map_message(raw: SlackMessageRaw) -> SlackMessage {
         subtype: raw.subtype,
         reply_count: raw.reply_count,
         reply_user_count: raw.reply_users_count,
-        reactions: raw
-            .reactions
-            .into_iter()
-            .map(|reaction| SlackReaction {
-                name: reaction.name.unwrap_or_default(),
-                count: reaction.count,
-            })
-            .collect(),
+        reactions: raw.reactions.into_iter().map(map_reaction).collect(),
     }
 }
 
@@ -764,16 +807,22 @@ fn reject_bot_token(token: &str) -> Result<(), SlackError> {
     Ok(())
 }
 
-async fn validate_connection(base: &str, token: &str) -> Result<SlackConnection, SlackError> {
-    let envelope = send_call(token, slack_call(base, &SlackCallSpec::AuthTest)).await?;
+async fn validate_connection(line: &Line) -> Result<SlackConnection, SlackError> {
+    let envelope = line
+        .send(slack_call(&line.base, &SlackCallSpec::AuthTest))
+        .await?;
     let raw: SlackAuthTestRaw =
         serde_json::from_value(envelope).map_err(|e| SlackError::InvalidShape(e.to_string()))?;
-    Ok(map_connection(raw))
+    let person = map_connection(raw)?;
+    line.pace().learn(&line.token, &person);
+    Ok(person)
 }
 
-async fn list_channels(base: &str, token: &str) -> Result<Vec<SlackChannel>, SlackError> {
-    let raw: Vec<SlackChannelRaw> =
-        fetch_paged(base, token, SlackCallSpec::Channels { cursor: None }).await?;
+pub(crate) async fn list_channels(line: &Line) -> Result<Vec<SlackChannel>, SlackError> {
+    let raw: Vec<SlackChannelRaw> = fetch_paged(line, "channels", |cursor| {
+        SlackCallSpec::Channels { cursor }
+    })
+    .await?;
     Ok(raw
         .into_iter()
         .filter(keeps_channel)
@@ -781,123 +830,140 @@ async fn list_channels(base: &str, token: &str) -> Result<Vec<SlackChannel>, Sla
         .collect())
 }
 
-async fn list_thread_heads(
-    base: &str,
-    token: &str,
+pub(crate) async fn list_thread_heads(
+    line: &Line,
     channel: &str,
 ) -> Result<Vec<SlackMessage>, SlackError> {
-    let envelope = send_call(
-        token,
-        slack_call(
-            base,
-            &SlackCallSpec::History {
-                channel,
-                cursor: None,
-            },
-        ),
-    )
-    .await?;
-    let raw: Vec<SlackMessageRaw> = serde_json::from_value(
-        envelope
-            .get("messages")
-            .cloned()
-            .unwrap_or(Value::Array(Vec::new())),
-    )
-    .map_err(|e| SlackError::InvalidShape(e.to_string()))?;
-    Ok(thread_heads(raw))
+    let page = history::history_page(line, channel, PAGE_LEN, None).await?;
+    Ok(thread_heads(page.messages))
 }
 
-async fn get_thread(
-    base: &str,
-    token: &str,
+async fn thread_messages(
+    line: &Line,
+    channel: &str,
+    thread_ts: &str,
+) -> Result<Vec<SlackMessageRaw>, SlackError> {
+    let mut pager = Pager::new();
+    let mut collected: Vec<SlackMessageRaw> = Vec::new();
+    let mut cursor: Option<String> = None;
+    loop {
+        let spec = SlackCallSpec::Replies {
+            channel,
+            thread_ts,
+            cursor: cursor.as_deref(),
+        };
+        let page = line.send(slack_call(&line.base, &spec)).await?;
+        let Some(next) = pager.absorb(&page, "messages", &mut collected)? else {
+            return Ok(collected);
+        };
+        cursor = Some(next);
+    }
+}
+
+pub(crate) async fn get_thread(
+    line: &Line,
     channel: &str,
     thread_ts: &str,
 ) -> Result<Vec<SlackMessage>, SlackError> {
-    let raw: Vec<SlackMessageRaw> = fetch_paged(
-        base,
-        token,
-        SlackCallSpec::Replies {
-            channel,
-            thread_ts,
-            cursor: None,
-        },
-    )
-    .await?;
+    let raw = thread_messages(line, channel, thread_ts).await?;
     Ok(raw.into_iter().map(map_message).collect())
 }
 
-async fn get_permalink(
-    base: &str,
-    token: &str,
+pub(crate) async fn get_permalink(
+    line: &Line,
     channel: &str,
     message_ts: &str,
 ) -> Result<String, SlackError> {
-    let envelope = send_call(
-        token,
-        slack_call(
-            base,
-            &SlackCallSpec::Permalink {
-                channel,
-                message_ts,
-            },
-        ),
-    )
-    .await?;
-    permalink_of(&envelope)
+    let spec = SlackCallSpec::Permalink {
+        channel,
+        message_ts,
+    };
+    permalink_of(&line.send(slack_call(&line.base, &spec)).await?)
 }
 
-async fn list_users(base: &str, token: &str) -> Result<Vec<SlackUser>, SlackError> {
+pub(crate) async fn list_users(line: &Line) -> Result<Vec<SlackUser>, SlackError> {
     let raw: Vec<SlackUserRaw> =
-        fetch_paged(base, token, SlackCallSpec::Users { cursor: None }).await?;
+        fetch_paged(line, "members", |cursor| SlackCallSpec::Users { cursor }).await?;
     Ok(raw.into_iter().map(map_user).collect())
 }
 
-async fn post_reply(
-    base: &str,
-    token: &str,
-    channel: &str,
-    thread_ts: &str,
-    text: &str,
-    signature: Option<&str>,
-) -> Result<SlackMessage, SlackError> {
-    let envelope = send_call(
-        token,
-        slack_call(
-            base,
-            &SlackCallSpec::PostReply {
-                channel,
-                thread_ts,
-                text,
-                signature,
-            },
-        ),
-    )
-    .await
-    .map_err(write_outcome::error_of_write)?;
+struct Post<'a> {
+    channel: &'a str,
+    thread_ts: &'a str,
+    text: &'a str,
+    signature: Option<&'a str>,
+}
+
+const POST_METHOD: &str = "chat.postMessage";
+const REACT_METHOD: &str = "reactions.add";
+
+async fn post_from_its_place(line: &Line, post: Post<'_>) -> Result<SlackMessage, SlackError> {
+    let spec = SlackCallSpec::PostReply {
+        channel: post.channel,
+        thread_ts: post.thread_ts,
+        text: post.text,
+        signature: post.signature,
+    };
+    let envelope = line
+        .send_from_its_place(slack_call(&line.base, &spec))
+        .await
+        .map_err(write_outcome::error_of_write)?;
     posted_message(&envelope).map_err(write_outcome::error_of_write)
 }
 
-async fn add_reaction(
-    base: &str,
-    token: &str,
+async fn post_reply(line: &Line, post: Post<'_>) -> Result<SlackMessage, SlackError> {
+    line.take_place(POST_METHOD).await?;
+    post_from_its_place(line, post).await
+}
+
+async fn react_from_its_place(
+    line: &Line,
     channel: &str,
     message_ts: &str,
     name: &str,
 ) -> Result<(), SlackError> {
-    send_call(
-        token,
-        slack_call(
-            base,
-            &SlackCallSpec::AddReaction {
-                channel,
-                message_ts,
-                name,
-            },
-        ),
-    )
-    .await
-    .map_err(write_outcome::error_of_write)?;
+    let spec = SlackCallSpec::AddReaction {
+        channel,
+        message_ts,
+        name,
+    };
+    line.send_from_its_place(slack_call(&line.base, &spec))
+        .await
+        .map_err(write_outcome::error_of_write)?;
     Ok(())
+}
+
+async fn add_reaction(
+    line: &Line,
+    channel: &str,
+    message_ts: &str,
+    name: &str,
+) -> Result<(), SlackError> {
+    line.take_place(REACT_METHOD).await?;
+    react_from_its_place(line, channel, message_ts, name).await
+}
+
+fn person_line(
+    workspace_id: &str,
+    project_id: Option<&str>,
+    cache: &SlackTokenCache,
+    desk: &SlackDesk,
+) -> Result<Line, SlackError> {
+    let token = read_token(workspace_id, project_id, cache)?;
+    Ok(Line::of_person(token, Arc::clone(&desk.pace)))
+}
+
+pub(crate) fn line_of_workspace(
+    app: &AppHandle,
+    workspace_id: &str,
+    project_id: Option<&str>,
+) -> Result<Line, SlackError> {
+    person_line(
+        workspace_id,
+        project_id,
+        &app.state::<SlackTokenCache>(),
+        &app.state::<SlackDesk>(),
+    )
 }
 
 #[tauri::command]
@@ -905,11 +971,12 @@ pub async fn slack_validate_connection(
     credential_id: String,
     user_token: Option<String>,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<SlackConnection, SlackError> {
     let user_token =
         integration_credentials::secret_to_verify(PROVIDER, &credential_id, user_token, cache.0)?;
     reject_bot_token(&user_token)?;
-    validate_connection(API_BASE, &user_token).await
+    validate_connection(&Line::of_person(user_token, Arc::clone(&desk.pace))).await
 }
 
 #[tauri::command]
@@ -929,9 +996,10 @@ pub async fn slack_list_channels(
     workspace_id: String,
     project_id: Option<String>,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<Vec<SlackChannel>, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
-    list_channels(API_BASE, &token).await
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    list_channels(&line).await
 }
 
 #[tauri::command]
@@ -940,9 +1008,10 @@ pub async fn slack_list_thread_heads(
     project_id: Option<String>,
     channel_id: String,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<Vec<SlackMessage>, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
-    list_thread_heads(API_BASE, &token, &channel_id).await
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    list_thread_heads(&line, &channel_id).await
 }
 
 #[tauri::command]
@@ -952,9 +1021,10 @@ pub async fn slack_get_thread(
     channel_id: String,
     thread_ts: String,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<Vec<SlackMessage>, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
-    get_thread(API_BASE, &token, &channel_id, &thread_ts).await
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    get_thread(&line, &channel_id, &thread_ts).await
 }
 
 #[tauri::command]
@@ -964,9 +1034,10 @@ pub async fn slack_get_permalink(
     channel_id: String,
     message_ts: String,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<String, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
-    get_permalink(API_BASE, &token, &channel_id, &message_ts).await
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    get_permalink(&line, &channel_id, &message_ts).await
 }
 
 #[tauri::command]
@@ -974,12 +1045,14 @@ pub async fn slack_list_users(
     workspace_id: String,
     project_id: Option<String>,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<Vec<SlackUser>, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
-    list_users(API_BASE, &token).await
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    list_users(&line).await
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn slack_post_reply(
     workspace_id: String,
     project_id: Option<String>,
@@ -988,20 +1061,25 @@ pub async fn slack_post_reply(
     text: String,
     signature: Option<String>,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
+    db: State<'_, Db>,
 ) -> Result<SlackMessage, SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    agent_check::check_before_the_person(&line, &desk, &db.0, &channel_id, &thread_ts).await;
     post_reply(
-        API_BASE,
-        &token,
-        &channel_id,
-        &thread_ts,
-        &text,
-        signature.as_deref(),
+        &line,
+        Post {
+            channel: &channel_id,
+            thread_ts: &thread_ts,
+            text: &text,
+            signature: signature.as_deref(),
+        },
     )
     .await
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub async fn slack_add_reaction(
     workspace_id: String,
     project_id: Option<String>,
@@ -1009,9 +1087,12 @@ pub async fn slack_add_reaction(
     message_ts: String,
     name: String,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
+    db: State<'_, Db>,
 ) -> Result<(), SlackError> {
-    let token = read_token(&workspace_id, project_id.as_deref(), &cache)?;
-    add_reaction(API_BASE, &token, &channel_id, &message_ts, &name).await
+    let line = person_line(&workspace_id, project_id.as_deref(), &cache, &desk)?;
+    agent_check::check_before_the_person(&line, &desk, &db.0, &channel_id, &message_ts).await;
+    add_reaction(&line, &channel_id, &message_ts, &name).await
 }
 
 #[cfg(test)]
@@ -1106,6 +1187,10 @@ mod tests {
             assert_eq!(taken.len(), 1, "expected exactly one request");
             taken[0].clone()
         }
+    }
+
+    fn line_to(server: &MockSlack) -> Line {
+        testing::still_line(&server.base)
     }
 
     fn render_response(response: &MockResponse) -> String {
@@ -1251,6 +1336,7 @@ mod tests {
                 BASE,
                 &SlackCallSpec::History {
                     channel: "C1",
+                    limit: PAGE_LEN,
                     cursor: None
                 }
             )
@@ -1287,7 +1373,7 @@ mod tests {
         let call = slack_call(BASE, &SlackCallSpec::Channels { cursor: None });
         assert_eq!(
             call.url,
-            "https://slack.com/api/conversations.list?types=public_channel&exclude_archived=true&limit=200"
+            "https://slack.com/api/users.conversations?types=public_channel&exclude_archived=true&limit=200"
         );
         assert!(call.body.is_none());
     }
@@ -1492,21 +1578,34 @@ mod tests {
     #[tokio::test]
     async fn the_connection_probe_posts_to_auth_test_with_a_bearer_token() {
         let server = MockSlack::start(vec![ok_body(
-            r#"{"ok":true,"team":"Acme","team_id":"T01","user":"goodboy","user_id":"U09","bot_id":"B77"}"#,
+            r#"{"ok":true,"team":"Acme","team_id":"T01","user":"goodboy","user_id":"U09"}"#,
         )])
         .await;
 
-        let connection = validate_connection(&server.base, "xoxp-secret")
-            .await
-            .unwrap();
+        let connection = validate_connection(&line_to(&server)).await.unwrap();
 
         let request = server.only();
         assert_eq!(request.method, "POST");
         assert_eq!(request.path(), "/auth.test");
-        assert_eq!(request.authorization.as_deref(), Some("Bearer xoxp-secret"));
+        assert_eq!(request.authorization.as_deref(), Some("Bearer xoxp-mock"));
         assert_eq!(connection.team_id, "T01");
         assert_eq!(connection.team_name, "Acme");
         assert_eq!(connection.user_id, "U09");
+    }
+
+    #[tokio::test]
+    async fn the_key_of_a_robot_and_an_answer_with_no_person_are_refused() {
+        for (body, kind) in [
+            (
+                r#"{"ok":true,"team_id":"T01","user_id":"U09","bot_id":"B77"}"#,
+                "auth",
+            ),
+            (r#"{"ok":true,"team_id":"T01"}"#, "shape"),
+        ] {
+            let server = MockSlack::start(vec![ok_body(body)]).await;
+            let error = validate_connection(&line_to(&server)).await.unwrap_err();
+            assert_eq!(error.kind(), kind);
+        }
     }
 
     #[tokio::test]
@@ -1518,9 +1617,7 @@ mod tests {
         }])
         .await;
 
-        let error = validate_connection(&server.base, "xoxp-secret")
-            .await
-            .unwrap_err();
+        let error = validate_connection(&line_to(&server)).await.unwrap_err();
 
         let SlackError::RateLimited(detail) = error else {
             panic!("a 429 whose body decodes as a success must still be a rate limit error");
@@ -1537,9 +1634,7 @@ mod tests {
         }])
         .await;
 
-        let error = validate_connection(&server.base, "xoxp-secret")
-            .await
-            .unwrap_err();
+        let error = validate_connection(&line_to(&server)).await.unwrap_err();
 
         assert!(matches!(error, SlackError::RateLimited(_)));
     }
@@ -1551,33 +1646,33 @@ mod tests {
         )])
         .await;
 
-        let error = list_channels(&server.base, "xoxp-secret")
-            .await
-            .unwrap_err();
+        let error = list_channels(&line_to(&server)).await.unwrap_err();
 
         assert!(matches!(error, SlackError::Auth(ref m) if m.contains("channels:history")));
     }
 
     #[tokio::test]
-    async fn the_channel_list_gets_conversations_list_and_keeps_member_channels_only() {
+    async fn the_channel_list_gets_the_joined_channels_and_needs_no_member_field() {
         let server = MockSlack::start(vec![ok_body(
             r#"{"ok":true,"channels":[
-                {"id":"C1","name":"eng-alerts","is_member":true,"num_members":12,"topic":{"value":"alerts"}},
-                {"id":"C2","name":"random","is_member":false},
-                {"id":"C3","name":"old","is_member":true,"is_archived":true}
+                {"id":"C1","name":"eng-alerts","is_private":false,"num_members":12,"topic":{"value":"alerts"}},
+                {"id":"C2","name":"random"},
+                {"id":"C3","name":"old","is_archived":true}
             ]}"#,
         )])
         .await;
 
-        let channels = list_channels(&server.base, "xoxp-secret").await.unwrap();
+        let channels = list_channels(&line_to(&server)).await.unwrap();
 
         let request = server.only();
         assert_eq!(request.method, "GET");
-        assert_eq!(request.path(), "/conversations.list");
+        assert_eq!(request.path(), "/users.conversations");
         assert!(request.query().contains("types=public_channel"));
-        assert_eq!(channels.len(), 1);
+        assert_eq!(channels.len(), 2);
         assert_eq!(channels[0].id, "C1");
+        assert_eq!(channels[0].kind, SlackChannelKind::Public);
         assert_eq!(channels[0].topic.as_deref(), Some("alerts"));
+        assert_eq!(channels[1].kind, SlackChannelKind::Private);
     }
 
     #[tokio::test]
@@ -1591,9 +1686,7 @@ mod tests {
         )])
         .await;
 
-        let heads = list_thread_heads(&server.base, "xoxp-secret", "C0EN")
-            .await
-            .unwrap();
+        let heads = list_thread_heads(&line_to(&server), "C0EN").await.unwrap();
 
         let request = server.only();
         assert_eq!(request.method, "GET");
@@ -1602,6 +1695,10 @@ mod tests {
         assert_eq!(heads.len(), 2);
         assert_eq!(heads[0].ts, "1723456999.000300");
         assert_eq!(heads[1].reply_count, 3);
+        assert_eq!(
+            heads[1].latest_reply_ts.as_deref(),
+            Some("1723460000.000200")
+        );
     }
 
     #[tokio::test]
@@ -1609,12 +1706,12 @@ mod tests {
         let server = MockSlack::start(vec![ok_body(
             r#"{"ok":true,"messages":[
                 {"ts":"1723456789.123456","thread_ts":"1723456789.123456","user":"U01","text":"billing webhook fails","reply_count":1},
-                {"ts":"1723460000.000200","thread_ts":"1723456789.123456","user":"U02","text":"on it","reactions":[{"name":"eyes","count":2}]}
+                {"ts":"1723460000.000200","thread_ts":"1723456789.123456","user":"U02","text":"on it","reactions":[{"name":"eyes","count":2,"users":["U01","U03"]}]}
             ]}"#,
         )])
         .await;
 
-        let thread = get_thread(&server.base, "xoxp-secret", "C0EN", "1723456789.123456")
+        let thread = get_thread(&line_to(&server), "C0EN", "1723456789.123456")
             .await
             .unwrap();
 
@@ -1625,6 +1722,7 @@ mod tests {
         assert_eq!(thread.len(), 2);
         assert_eq!(thread[0].posted_at.as_deref(), Some("2024-08-12T09:59:49Z"));
         assert_eq!(thread[1].reactions[0].name, "eyes");
+        assert_eq!(thread[1].reactions[0].users, ["U01", "U03"]);
     }
 
     #[tokio::test]
@@ -1634,7 +1732,7 @@ mod tests {
         )])
         .await;
 
-        let permalink = get_permalink(&server.base, "xoxp-secret", "C0EN", "1723456789.123456")
+        let permalink = get_permalink(&line_to(&server), "C0EN", "1723456789.123456")
             .await
             .unwrap();
 
@@ -1658,7 +1756,7 @@ mod tests {
         )])
         .await;
 
-        let users = list_users(&server.base, "xoxp-secret").await.unwrap();
+        let users = list_users(&line_to(&server)).await.unwrap();
 
         let request = server.only();
         assert_eq!(request.method, "GET");
@@ -1680,12 +1778,13 @@ mod tests {
         .await;
 
         let message = post_reply(
-            &server.base,
-            "xoxp-secret",
-            "C0EN",
-            "1723456789.123456",
-            "on it",
-            None,
+            &line_to(&server),
+            Post {
+                channel: "C0EN",
+                thread_ts: "1723456789.123456",
+                text: "on it",
+                signature: None,
+            },
         )
         .await
         .unwrap();
@@ -1693,7 +1792,7 @@ mod tests {
         let request = server.only();
         assert_eq!(request.method, "POST");
         assert_eq!(request.path(), "/chat.postMessage");
-        assert_eq!(request.authorization.as_deref(), Some("Bearer xoxp-secret"));
+        assert_eq!(request.authorization.as_deref(), Some("Bearer xoxp-mock"));
         assert_eq!(request.json()["thread_ts"], "1723456789.123456");
         assert_eq!(request.json()["text"], "on it");
         assert_eq!(message.ts, "1723460000.000200");
@@ -1704,15 +1803,9 @@ mod tests {
     async fn a_reaction_posts_json_to_reactions_add() {
         let server = MockSlack::start(vec![ok_body(r#"{"ok":true}"#)]).await;
 
-        add_reaction(
-            &server.base,
-            "xoxp-secret",
-            "C0EN",
-            "1723456789.123456",
-            "eyes",
-        )
-        .await
-        .unwrap();
+        add_reaction(&line_to(&server), "C0EN", "1723456789.123456", "eyes")
+            .await
+            .unwrap();
 
         let request = server.only();
         assert_eq!(request.method, "POST");
@@ -1726,15 +1819,9 @@ mod tests {
         let server =
             MockSlack::start(vec![ok_body(r#"{"ok":false,"error":"already_reacted"}"#)]).await;
 
-        let error = add_reaction(
-            &server.base,
-            "xoxp-secret",
-            "C0EN",
-            "1723456789.123456",
-            "eyes",
-        )
-        .await
-        .unwrap_err();
+        let error = add_reaction(&line_to(&server), "C0EN", "1723456789.123456", "eyes")
+            .await
+            .unwrap_err();
 
         assert!(matches!(error, SlackError::Api(ref m) if m == "already_reacted"));
     }
@@ -1751,7 +1838,7 @@ mod tests {
         ])
         .await;
 
-        let channels = list_channels(&server.base, "xoxp-secret").await.unwrap();
+        let channels = list_channels(&line_to(&server)).await.unwrap();
 
         let taken = server.taken();
         assert_eq!(taken.len(), 2);
@@ -1831,20 +1918,6 @@ mod tests {
     }
 
     #[test]
-    fn the_membership_filter_rejects_non_member_and_archived_channels() {
-        let member: SlackChannelRaw =
-            serde_json::from_str(r#"{"id":"C1","name":"a","is_member":true}"#).unwrap();
-        let guest: SlackChannelRaw =
-            serde_json::from_str(r#"{"id":"C2","name":"b","is_member":false}"#).unwrap();
-        let archived: SlackChannelRaw =
-            serde_json::from_str(r#"{"id":"C3","name":"c","is_member":true,"is_archived":true}"#)
-                .unwrap();
-        assert!(keeps_channel(&member));
-        assert!(!keeps_channel(&guest));
-        assert!(!keeps_channel(&archived));
-    }
-
-    #[test]
     fn a_posted_message_falls_back_to_the_envelope_timestamp() {
         let envelope = serde_json::json!({
             "ok": true,
@@ -1868,24 +1941,19 @@ mod tests {
             assert_error_shape, silent_server, within_bound,
         };
         let server = silent_server();
+        let line = testing::still_line(&server.base);
         let (read, write) = within_bound(async {
             tokio::join!(
-                send_call(
-                    "token",
-                    SlackCall {
-                        method: reqwest::Method::GET,
-                        url: format!("{}/auth.test", server.base),
-                        body: None,
-                    },
-                ),
-                send_call(
-                    "token",
-                    SlackCall {
-                        method: reqwest::Method::POST,
-                        url: format!("{}/chat.postMessage", server.base),
-                        body: Some(serde_json::json!({})),
-                    },
-                ),
+                line.send(SlackCall {
+                    method: reqwest::Method::GET,
+                    url: format!("{}/auth.test", server.base),
+                    body: None,
+                }),
+                line.send(SlackCall {
+                    method: reqwest::Method::POST,
+                    url: format!("{}/chat.postMessage", server.base),
+                    body: Some(serde_json::json!({})),
+                }),
             )
         })
         .await;
@@ -1899,14 +1967,12 @@ mod tests {
             assert_error_shape, closed_base, within_bound,
         };
         let base = closed_base();
-        let error = within_bound(send_call(
-            "token",
-            SlackCall {
-                method: reqwest::Method::GET,
-                url: format!("{base}/auth.test"),
-                body: None,
-            },
-        ))
+        let line = testing::still_line(&base);
+        let error = within_bound(line.send(SlackCall {
+            method: reqwest::Method::GET,
+            url: format!("{base}/auth.test"),
+            body: None,
+        }))
         .await
         .unwrap_err();
         assert_error_shape(&error, "http");

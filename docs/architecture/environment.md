@@ -59,62 +59,99 @@ Program Files folders and `%LOCALAPPDATA%\Programs`), the GitHub CLI
 (`GitHub CLI` under the same folders), Volta and Scoop shims.
 Home is `%USERPROFILE%`, never `HOME` (`path_env::home_dir`).
 
-Every git call made through `command` starts with `-c core.longpaths=true`
-(`launch::git_call_args`), so a checkout deeper than 260 characters works. The
-user's git config is never written and `core.autocrlf` is left as the user set
-it. When git is missing, a git error reads "Git was not found. Install Git for
-Windows from git-scm.com, then restart Goodboy." (`proc::git`).
+Every agent and every call of ours gets two rules in its environment
+(`path_env::add_windows_rules`), and what they start inherits them:
+
+- `core.longpaths=true` through `GIT_CONFIG_*`, so a checkout deeper than 260
+  characters works for the agent's own git too. A person who already sets
+  `GIT_CONFIG_COUNT` keeps their own list and ours comes after it, on every
+  system (`proc/git_env.rs`). The git config is never written and
+  `core.autocrlf` is left as the user set it.
+- `NoDefaultCurrentDirectoryInExePath=1`, so a `git.exe` inside a repository
+  never answers in place of the real one.
+
+A terminal tab and a project script are the person's own shell and get neither:
+a script there may call `gradlew` with no `.\` in front.
+
+When git is missing, a git error reads "Git was not found. Install Git for
+Windows from git-scm.com, then try again." (`proc::git`).
+
+On Windows the `PATH` is the one the app was started with, then the one the
+system keeps for the computer and for the person (`platform/windows_registry.rs`),
+then the folders the installers use (`path_env/install_dirs.rs`). It is read again
+after an install or a sign in from Goodboy, and when a program isn't found, at
+most every 3 seconds (`path_env::look_again`). So a program installed while
+Goodboy is open is found without a restart.
 
 `command(binary)` resolves the program before it builds the `Command`
-(`path_env/launch.rs`):
+(`path_env/launch.rs`, `program_search.rs`, `npm_launcher.rs` and
+`cursor_launcher.rs`):
 
 1. `PATH` and `PATHEXT` are read from the child environment in any case.
    `PATHEXT` defaults to `.COM;.EXE;.BAT;.CMD`.
 2. In each folder the name plus an extension is tried first. A bare name is
    taken only when it is a file and a native binary (`GetBinaryTypeW`).
 3. An npm `.cmd` shim runs its script with `node.exe` directly. The codex shim
-   runs the vendored `codex.exe`. Any other batch file is handed to std, which
-   runs it through `System32\cmd.exe` with its own escaping.
-4. Every `command` and every spawn through `proc::spawn` or `proc::probe` gets
-   `CREATE_NO_WINDOW`, so no console window flashes.
+   runs the vendored `codex.exe`. Cursor's launcher goes through PowerShell, which
+   drops quotes, so the newest whole folder under `versions` is started with its
+   own `node.exe` (`cursor_launcher.rs`), never one an update hasn't put in place
+   (`.new`, `.previous`); another layout is refused with a sentence. Any other
+   batch file is handed to std, which runs it through `System32\cmd.exe` with its
+   own escaping.
 
-A terminal spawn goes through `path_env::spawn_pty`. On Windows it gets an
-absolute program, an explicit `PATH`, and an error when its folder is missing.
+A terminal starts through `proc::pty::start`. On Windows `path_env::prepare_pty`
+gives it an absolute program, an explicit `PATH`, and an error when its folder
+is missing.
 
 ### Shells on Windows
 
 The shells live in `windows_shell.rs`:
 
 - **The embedded terminal** runs the newest `pwsh.exe` under the Program Files
-  folders, then `pwsh` on `PATH`, then the inbox `powershell.exe`, then
-  `System32\cmd.exe`. With `terminal.exitStatus` on, PowerShell starts with
-  `-NoExit -EncodedCommand` and a script that wraps the user's `prompt`
-  function to print the same `633;D;<code>;<command>` mark the zsh hook prints.
-  Nothing is written to a profile or to disk. The code is 0 when `$?` holds, 1
-  when a cmdlet of that history entry failed, else `$LASTEXITCODE`. cmd gets no
-  marks. `SHELL` is not set.
+  folders, then `pwsh` on `PATH`, then the inbox `powershell.exe`, with the
+  person's profile. With `terminal.exitStatus` on, it starts with
+  `-NoExit -Command` and one readable line that wraps the person's `prompt` to
+  print the same `633;D;<code>;<command>` mark the zsh hook prints. Nothing is
+  written to a profile or to disk. The person's prompt runs first, so it still
+  reads `$?` and `$LASTEXITCODE` of the command. The code is 0 when `$?` holds,
+  1 when the command left a new error, else `$LASTEXITCODE`. The first prompt
+  marks nothing: what ran before it is that line. `SHELL` is not set. The inbox
+  PowerShell runs no script until somebody sets a policy, so `npm` stops at its
+  own `npm.ps1`. While neither the person nor the computer has one
+  (`has_script_policy`), it starts with `-ExecutionPolicy RemoteSigned`, for that
+  terminal only. A policy of a company still wins.
+- **A command Goodboy types** into a terminal is built by `shared/utils/shellQuote`,
+  `shellWord`, `cdCommand` and `commandThen`, never by hand. Windows PowerShell
+  5.1 has no `&&`, so there "then" is `; if ($?) { ... }`. Several lines are
+  joined with Shift+Enter (`typedCommandOf`): a pasted line end puts the next line
+  above the last one. The line is cleared with Ctrl+End and Ctrl+Home
+  (`clearLineOf`), because Ctrl+E and Ctrl+U print themselves.
+  `windows_shell/pty_tests.rs` types all of it into both PowerShells.
 - **A project script** runs as `bash -c <body>` in Git Bash when it is found
   (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
   under `Git` in the Program Files folders and `%LOCALAPPDATA%\Programs`).
-  Without Git Bash the body is written to `%TEMP%\goodboy-scripts\<random>.cmd`
-  and run with `cmd.exe /d /c`, after a note in the output that bash syntax may
-  not work. The file is removed when the run ends, and only a `.cmd` in that
-  folder is ever removed.
+  Without Git Bash the script doesn't start and says "Install Git for Windows
+  to run scripts." A missing Git Bash is looked for again at every run. The same
+  command can be typed into PowerShell, so a script whose name holds a quote, a
+  `$`, a `&` or another mark that the two shells read in two ways is not offered
+  (`is_name_left_out`).
 - **A provider install, sign-in or sign-out** runs the row's command in
-  PowerShell with `-NoProfile -ExecutionPolicy Bypass -EncodedCommand` (the
+  PowerShell with `-NoProfile -ExecutionPolicy Bypass -Command` (the
   policy is for that process only, so the npm `.ps1` shims run). An npm global
   install keeps the public registry retry, written in PowerShell
   (`provider_commands::powershell_script`).
-- **Git Bash for agents.** When Git Bash is found and the user has not set it,
-  `command`, `command_with_login_env` and `spawn_pty` set
-  `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe`.
+- **Git Bash for agents.** When Git Bash is found and the user's own
+  `CLAUDE_CODE_GIT_BASH_PATH` names no file, `command`, `command_with_login_env`
+  and `prepare_pty` set it to that `bash.exe`. A missing Git Bash is looked for
+  again each time, so a new install counts at once. Why Claude gets no other
+  shell is in
+  [permission-modes.md](../providers/permission-modes.md#per-cli).
 
 The lifecycle rows have a Windows column (`win32` in
 `packages/core/src/providers/provider-commands.ts` and in
-`provider_commands.rs`). A vendor's own documented Windows command goes there.
-When none is documented the column is `null` (`None` in Rust): the step is
-refused as `unavailable` and the card shows the provider's docs link instead of
-running a guess.
+`provider_commands.rs`). A vendor's own documented Windows command goes there,
+run once on a clean Windows machine first, and the folder it installs into goes
+in `path_env/install_dirs.rs`.
 
 ### Saved secrets on Windows
 

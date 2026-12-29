@@ -1,5 +1,4 @@
 import { PROVIDER_CONNECT_CAPABILITIES, canLogout, isApiProvider } from '@goodboy/core/providers';
-import { currentPlatform } from '../../../shared/platform';
 import type { ProviderId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
@@ -35,6 +34,6 @@ export const providerFactsOf = ({ state, id }: Params): ProviderFacts | null => 
     isChecking: state.providerConnectionTests[id]?.isTesting === true,
     canReauth: isReady && !isApi && capability.tier !== 'manual',
     willSignOutOnReauth: capability.reauthSignsOut === true,
-    canDisconnect: isReady && !isApi && canLogout({ id, platform: currentPlatform() }),
+    canDisconnect: isReady && !isApi && canLogout({ id }),
   };
 };

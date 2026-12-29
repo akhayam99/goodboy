@@ -2,6 +2,9 @@ export { PermissionEngine, type PermissionEngineDeps } from './engine';
 export { formatToolPattern, parseToolPattern, type ToolMatcher } from './matcher';
 export { ruleRefusalOf } from './ruleRefusalOf';
 export { exactGrantOf } from './exactGrantOf';
+export { askedCommandOf } from './askedCommandOf';
+export { askReaderOf } from './askReaderOf';
+export { commandToolOf } from './commandToolOf';
 export { grantsForTurnOf, onceGrantOf } from './onceGrantOf';
 export {
   ALLOW_ONCE_LABEL,
@@ -20,6 +23,7 @@ export {
   type ModeSupportLevel,
 } from './modeSupport';
 export { stricterModeOf } from './stricterModeOf';
+export { withoutProgramEnding } from './withoutProgramEnding';
 export {
   actionNounOf,
   commandPrefix,

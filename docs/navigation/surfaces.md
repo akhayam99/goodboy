@@ -98,8 +98,8 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
    it. ⌘O or a click opens the popover with the workspaces under it, and that is
    all it does; ⌘1 to ⌘9 switch without it.
-2. **The places** (the Places group, with no label on screen): Home (⌃1), Board (⌘⇧H), Tasks, Chat, Calendar and Accounts,
-   one row each, the same gap, never a line. Each place declares its `group` and its
+2. **The places** (the Places group, with no label on screen): Home (⌃1), Board (⌃2), Tasks, Chat, then Mail, Team and Calendar, then Workspace,
+   one row each, a wider gap between the bands, never a line. Accounts sits at the foot. Each place declares its `group` and its
    `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
    top bar.

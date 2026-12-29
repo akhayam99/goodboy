@@ -31,6 +31,7 @@ import { inPlaceFoldersOf } from '../project-mounts/inPlaceFoldersOf';
 import { turnsBeforeRequest } from './priorTurns/turnsBeforeRequest';
 import { turnDone, turnReady } from './turnPhase';
 import { NOT_BLOCKED } from './notBlocked';
+import { TurnTargetGone } from './ownFailure/TurnTargetGone';
 
 type Params = Readonly<{
   set: SetFn;
@@ -115,7 +116,9 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
       (view) => view.id === aimedMountId,
     )?.branch;
     if (explicitMountId !== undefined || goneBranch === undefined || stepAgent === undefined) {
-      throw new Error('The branch mount this turn was aimed at is no longer in the session.');
+      throw new TurnTargetGone({
+        message: 'The branch mount this turn was aimed at is no longer in the session.',
+      });
     }
     await blockRunStepOnGoneMount({ set, agentId: stepAgent.id, branch: goneBranch });
   }
@@ -125,7 +128,9 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
       aimedMount.worktreePath === mountTarget.worktreePath &&
       aimedMount.revision === mountTarget.mountRevision);
   if (!isFrozenTargetHeld) {
-    throw new Error('the branch mount this turn was queued on changed before it could start');
+    throw new TurnTargetGone({
+      message: 'the branch mount this turn was queued on changed before it could start',
+    });
   }
   const rewriterAgentId = agentId ?? before.selectedAgentId[sessionId] ?? null;
   const rewriterCopy =
@@ -179,9 +184,10 @@ export const prepareTurn = async ({ set, get, input }: Params) => {
   if (isPlainSessionDir) {
     const exists = await sessionDirExists({ path: workingDir });
     if (exists === false) {
-      throw new Error(
-        'Session directory not found. It may have been moved outside the workspace folder.',
-      );
+      throw new TurnTargetGone({
+        message:
+          'Session directory not found. It may have been moved outside the workspace folder.',
+      });
     }
   }
 

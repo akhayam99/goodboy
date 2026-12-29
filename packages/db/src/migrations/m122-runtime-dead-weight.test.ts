@@ -8,6 +8,12 @@ import { migrate } from './runner';
 
 const through165 = migrations.filter((migration) => migration.version <= 165);
 
+const LIMIT_CONTINUATIONS_VERSION = 272;
+
+const withTablesTheReorderClears = migrations.filter(
+  ({ version }) => version <= 165 || version === LIMIT_CONTINUATIONS_VERSION,
+);
+
 const NOW = 1_775_000_000_123;
 const ACTIVITY_AT = '2026-04-01T10:20:30.456Z';
 
@@ -176,7 +182,7 @@ describe('m122 runtime dead weight', () => {
 
   it('preserves every surviving workflow-run field through reordering', async () => {
     const db = await seedThrough121();
-    await migrate(db, through165);
+    await migrate(db, withTablesTheReorderClears);
 
     await updateWorkflowOrder(
       db,

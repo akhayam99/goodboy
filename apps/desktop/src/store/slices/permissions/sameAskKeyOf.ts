@@ -1,5 +1,6 @@
-import { prefixRuleFor, toolClassOf } from '@goodboy/core/permissions';
 import { isSecretPath } from '@goodboy/core/auto';
+import { askReader } from '../../../shared/platform/askReader';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { toolFilePath } from '../../../features/chat/utils/toolFilePath';
 import type { OpenPermissionAsk } from '../../../features/permissions/openPermissionAsksOf';
 import { isCutInput } from './isCutInput';
@@ -11,12 +12,14 @@ export const sameAskKeyOf = ({ toolUseId, toolName, input }: Params): string => 
     return toolUseId;
   }
   const own = JSON.stringify([toolName, input]);
-  if (toolClassOf({ toolName }) !== 'read') {
+  if (askReader().toolClassOf({ toolName }) !== 'read') {
     return own;
   }
   const path = toolFilePath({ input });
-  const { pattern } = prefixRuleFor({ toolName, input });
-  return pattern.argsMatcher == null || path === null || isSecretPath({ path })
+  const { pattern } = askReader().prefixRuleFor({ toolName, input });
+  return pattern.argsMatcher == null ||
+    path === null ||
+    isSecretPath({ path, isWindows: isWindows() })
     ? own
     : JSON.stringify(['read', pattern.argsMatcher]);
 };

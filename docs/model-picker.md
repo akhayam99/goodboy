@@ -66,11 +66,17 @@ lives in the Lead's **⋯** menu and in a workflow step's own field, never in th
 Every provider is an icon button in one row. Its name is the accessible name and the
 tooltip, never visible text. The row ends with an add button and, for a CLI provider,
 the settings icon. The arrow keys move along the provider row, down the model rows
-and across the effort levels, and each arrow picks what it lands on. A model axis with more
+and across the effort levels, and each arrow picks what it lands on. A muted line under
+the row says when the provider in view is not a plain choice (`useProviderStanding`) and,
+on Windows, that Codex can't use your connected tools (`canCallGoodboy`). A model axis with more
 than `ROUTING_PICKER_CONSTANTS.modelListThreshold` options (Cursor, OpenRouter) gets a
 search field above its rows. Models are rows. The picked row shows its version and,
 under it, its Version, Checkpoint and Variant chips. A model with five versions is
 one row; the Version chips show the versions of the picked model only.
+
+Each model of a provider the user added is a line of its own, so five models on are five
+rows, in the order the provider listed them (`customModelsOf`). With two or more added
+providers, each row names its provider on the right, and the search reads that name too.
 
 ## Models in the picker
 
@@ -85,6 +91,12 @@ then, hides the model of the same line it replaces. A model that ships already
 legacy starts hidden. A model the user showed by hand stays shown, and a second
 boot changes nothing (`followCatalogHidden`, `followHiddenModelsCatalog`). The
 first boot after the update only records the catalog.
+
+A provider added in the form has every picked model on. Adding it writes the settings key
+`providers.modelRows.<id>` first. A saved provider without that key follows the older rule
+(`readOlderProviderIds`, `modelsOffByOldRule`): only the last picked model of each provider
+name is on, so an update turns nothing on by itself. A saved `providers.hiddenModels` wins
+over both.
 
 Hidden also means never chosen automatically. `selectableModels` and
 `isModelHidden` (`modelVisibility.ts`) are the one filter. Every automatic choice

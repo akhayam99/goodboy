@@ -28,7 +28,6 @@ fn short_sha(raw: Option<&str>) -> Option<String> {
     Some(trimmed.chars().take(SHORT_SHA_LENGTH).collect())
 }
 
-#[cfg_attr(not(any(target_os = "macos", target_os = "linux")), allow(dead_code))]
 fn clean_version(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() || !trimmed.chars().all(|c| c.is_ascii_digit() || c == '.') {
@@ -39,7 +38,7 @@ fn clean_version(raw: &str) -> Option<String> {
 
 #[cfg(target_os = "macos")]
 pub(crate) fn os_version() -> Option<String> {
-    let output = std::process::Command::new("/usr/bin/sw_vers")
+    let output = crate::proc::program::program("/usr/bin/sw_vers")
         .arg("-productVersion")
         .output()
         .ok()?;
@@ -51,7 +50,7 @@ pub(crate) fn os_version() -> Option<String> {
 
 #[cfg(target_os = "linux")]
 fn os_version() -> Option<String> {
-    let output = std::process::Command::new("uname")
+    let output = crate::proc::program::program("uname")
         .arg("-r")
         .output()
         .ok()?;
@@ -67,7 +66,13 @@ fn os_version() -> Option<String> {
     clean_version(&numeric)
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+#[cfg(windows)]
+fn os_version() -> Option<String> {
+    let numbers = crate::platform::windows_version::numbers()?;
+    clean_version(&numbers.map(|number| number.to_string()).join("."))
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
 fn os_version() -> Option<String> {
     None
 }
@@ -100,10 +105,16 @@ mod tests {
 
     #[cfg(windows)]
     #[test]
-    fn windows_reports_its_os_and_spawns_no_unix_tool() {
+    fn windows_tells_its_real_version_with_the_build() {
         let platform = app_platform();
         assert_eq!(platform.os, "windows");
-        assert_eq!(platform.os_version, None);
+        let version = platform.os_version.expect("a version");
+        let numbers: Vec<u32> = version
+            .split('.')
+            .map(|number| number.parse().expect("a number"))
+            .collect();
+        assert_eq!(numbers.len(), 3);
+        assert!(numbers[0] >= 10 && numbers[2] >= 10_240);
     }
 
     #[test]

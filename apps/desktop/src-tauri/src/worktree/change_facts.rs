@@ -3,6 +3,7 @@ use super::git::git;
 use crate::folder_git::{is_ignored, is_secret_name};
 use crate::repo_trust::acts_by_itself;
 use crate::util::disk_name::as_the_disk_reads;
+use crate::util::native_path::relative_text;
 use crate::util::scoped_path::{nearest_real, open_file_within};
 use serde::Serialize;
 use std::io::Read;
@@ -53,7 +54,7 @@ fn relative_of(root: &Path, path: &Path) -> Option<PathBuf> {
 
 fn top_of(folder: &Path) -> Option<PathBuf> {
     let raw = git(folder, &["rev-parse", "--show-toplevel"]).ok()?;
-    std::fs::canonicalize(raw.trim_end_matches(['\r', '\n'])).ok()
+    crate::util::native_path::canonicalize(raw.trim_end_matches(['\r', '\n'])).ok()
 }
 
 fn is_of_this_repository(root: &Path, relative: &Path) -> bool {
@@ -106,7 +107,7 @@ fn change_facts(worktree: &Path, path: &Path, is_replaced: bool) -> ChangeFacts 
         is_saved: false,
         present: PresentText::Unread,
     };
-    let Ok(root) = std::fs::canonicalize(worktree) else {
+    let Ok(root) = crate::util::native_path::canonicalize(worktree) else {
         return nothing;
     };
     let Some(relative) = relative_of(&root, path) else {
@@ -119,7 +120,7 @@ fn change_facts(worktree: &Path, path: &Path, is_replaced: bool) -> ChangeFacts 
     let is_git_own = relative
         .components()
         .any(|part| as_the_disk_reads(&part.as_os_str().to_string_lossy()) == ".git");
-    let name = relative.to_string_lossy();
+    let name = relative_text(&relative);
     let is_there = std::fs::symlink_metadata(root.join(&relative)).is_ok();
     let is_saved = !is_there || has_git_this_text(&root, &name);
     let is_kept = !is_git_own

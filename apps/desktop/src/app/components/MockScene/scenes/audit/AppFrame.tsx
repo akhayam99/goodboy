@@ -63,6 +63,8 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
       openChat: overlays.openChat,
       openNewChat: overlays.openNewChat,
       openConnections: overlays.openConnections,
+      openMail: () => openDestination({ id: 'mail' }),
+      openTeam: () => openDestination({ id: 'team' }),
       openCalendar: () => openDestination({ id: 'calendar' }),
       openWorkspacePage: () => openDestination({ id: 'workspacePage' }),
       openSettings: overlays.openSettings,

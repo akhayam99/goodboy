@@ -32,6 +32,7 @@ export const LIST_SHORTCUTS = {
     scope: 'list',
   },
   'list.dismiss': { combo: 'KeyE', label: 'Dismiss', plane: 'pane', group: 'lists', scope: 'list' },
+  'list.later': { combo: 'KeyL', label: 'Later', plane: 'pane', group: 'lists', scope: 'list' },
   'list.search': {
     combo: 'Slash',
     label: 'Search the list',

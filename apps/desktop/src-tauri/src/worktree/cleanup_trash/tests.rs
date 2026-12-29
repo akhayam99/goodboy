@@ -1,5 +1,6 @@
 use super::*;
 use crate::util::wire_shape::assert_wire_value;
+use crate::worktree::root::worktrees_parent;
 use serde_json::json;
 
 fn temp_root(name: &str) -> PathBuf {
@@ -31,11 +32,11 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join(".gitignore"), "node_modules\n").unwrap();
     git_ok(&root, &["add", "tracked.txt", ".gitignore"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn add_worktree(root: &Path, name: &str) -> PathBuf {
-    let target = root.join(".goodboy").join("worktrees").join(name);
+    let target = worktrees_parent(root).join(name);
     git_ok(
         root,
         &[
@@ -46,7 +47,7 @@ fn add_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    let folder = std::fs::canonicalize(target).unwrap();
+    let folder = crate::util::native_path::canonicalize(target).unwrap();
     std::fs::create_dir_all(folder.join("node_modules")).unwrap();
     std::fs::write(folder.join("node_modules").join("dep.js"), "ignored").unwrap();
     folder
@@ -181,7 +182,7 @@ fn a_worktree_with_an_ignored_file_of_its_own_is_never_copied() {
 #[test]
 fn a_folder_git_does_not_list_as_a_worktree_is_never_copied() {
     let repo = init_repo("unregistered");
-    let folder = repo.join(".goodboy").join("worktrees").join("loose");
+    let folder = worktrees_parent(&repo).join("loose");
     std::fs::create_dir_all(&folder).unwrap();
     std::fs::write(folder.join("notes.md"), "keep\n").unwrap();
     let trash = temp_root("unregistered-trash");

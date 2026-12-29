@@ -368,7 +368,10 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     if let Some(locale) = locale_fallback(&inherited) {
         cmd.env("LANG", locale);
     }
-    cmd.env("PATH", crate::path_env::resolved_path());
+    cmd.env(
+        "PATH",
+        crate::query_bridge::path_with_program(crate::path_env::resolved_path().as_ref()),
+    );
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
     if cfg!(not(windows)) {
@@ -390,7 +393,12 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     }
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Terminal);
 
-    let child = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(TerminalError::Io)?;
+    let child = crate::proc::pty::start(crate::proc::pty::StartParams {
+        slave: pair.slave.as_ref(),
+        command: cmd,
+        road: crate::proc::tree::Road::Shell,
+    })
+    .map_err(TerminalError::Io)?;
     drop(pair.slave);
 
     let crate::proc::pty::Attached {

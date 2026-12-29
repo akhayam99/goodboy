@@ -72,7 +72,8 @@ vi.mock('../../taskModelAgentSpawnConfig', () => ({
   }),
 }));
 
-import { rebasePromptFor, useRebaseAgent } from './index';
+import { useRebaseAgent } from './index';
+import { rebasePromptFor } from './rebasePromptFor';
 
 const sessionId = 'session-1' as SessionId;
 const mountId = 'mount-1' as MountId;
@@ -334,6 +335,7 @@ describe('useRebaseAgent', () => {
       baseBranch: 'main',
       mountId: 'mount-a' as never,
       worktreePath: '/wt/app',
+      isWindows: false,
     });
 
     expect(prompt).toContain('This rebase belongs to mount mount-a at /wt/app.');

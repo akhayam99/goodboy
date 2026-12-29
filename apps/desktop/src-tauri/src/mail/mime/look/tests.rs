@@ -1,6 +1,7 @@
 use super::{Facts, Look};
 use crate::mail::mime::html::{seen_text_of_html, text_of_html};
 use crate::mail::mime::sheet::MAX_WORK;
+use crate::util::test_time::at_most;
 
 fn seen(html: &str) -> Option<String> {
     seen_text_of_html(html).map(|page| page.text)
@@ -188,7 +189,7 @@ fn a_huge_or_deep_page_is_read_or_given_up() {
         let found = seen(&page);
         assert!(found.is_none_or(|text| text.len() <= page.len() * 2));
     }
-    assert!(started.elapsed().as_secs() < 120);
+    assert!(started.elapsed() < at_most(std::time::Duration::from_secs(120)));
     assert_eq!(seen(&format!("{}x", "<div>".repeat(300))), None);
 }
 

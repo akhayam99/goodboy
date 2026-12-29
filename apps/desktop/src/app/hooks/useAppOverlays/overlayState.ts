@@ -13,6 +13,7 @@ export const isAppScopeOverlay = ({ overlay }: { readonly overlay: StudioPlace }
     case 'notifications':
     case 'chat':
     case 'mail':
+    case 'team':
     case 'calendar':
     case 'workspace':
     case 'calendarMeeting':

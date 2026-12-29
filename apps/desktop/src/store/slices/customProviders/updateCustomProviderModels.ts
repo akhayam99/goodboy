@@ -29,5 +29,6 @@ export const updateCustomProviderModels =
     applyCustomProviders({
       set,
       providers: get().customProviders.map((provider) => (provider.id === id ? next : provider)),
+      olderIds: get().olderCustomProviderIds,
     });
   };

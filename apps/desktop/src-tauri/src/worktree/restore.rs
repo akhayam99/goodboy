@@ -1,10 +1,10 @@
 use super::branch_name::branch_name_problem;
 use super::create::branch_checkout_path_with;
 use super::error::WorktreeError;
-use super::folder::contained_worktrees_parent;
 use super::git::{git, RunGit};
 use super::inspect::canonical_path;
-use super::root::worktrees_parent;
+use super::remove::forget_missing_with;
+use super::root::WorktreeHome;
 use super::types::{WorktreeRestoreRefusal, WorktreeRestoreResult};
 use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
@@ -20,9 +20,17 @@ pub(super) fn restore_destination(
     repo_path: &Path,
     target: &Path,
 ) -> Result<PathBuf, WorktreeRestoreRefusal> {
-    std::fs::create_dir_all(worktrees_parent(repo_path))
-        .map_err(|_| WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
-    let parent = contained_worktrees_parent(repo_path)
+    restore_destination_in(&WorktreeHome::of(repo_path), target)
+}
+
+fn restore_destination_in(
+    home: &WorktreeHome,
+    target: &Path,
+) -> Result<PathBuf, WorktreeRestoreRefusal> {
+    let wanted = home.parent_wanted_by(target);
+    std::fs::create_dir_all(&wanted).map_err(|_| WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
+    let parent = canonical_path(&wanted)
+        .filter(|found| home.holding_of(found).is_some())
         .ok_or(WorktreeRestoreRefusal::OutsideWorktreeFolder)?;
     let lexical_parent = target.parent().and_then(canonical_path);
     let name = target
@@ -69,7 +77,11 @@ pub(crate) fn restore_worktree_folder_with(
     if let Some(reason) = restore_branch_refusal(repo_path, branch, run_git) {
         return Ok(refused(target, reason));
     }
-    crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
+    let forgotten = match cfg!(windows) {
+        true => forget_missing_with(repo_path, &destination, run_git),
+        false => run_git(repo_path, &["worktree", "prune"]).map(|_| ()),
+    };
+    crate::logging::note_failure("worktree prune", forgotten);
     run_git(
         repo_path,
         &[

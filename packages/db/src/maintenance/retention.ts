@@ -6,6 +6,7 @@ export const DATABASE_RETENTION = {
   providerRuns: { maxAgeDays: 90 },
   inFlightProviderRuns: { cancelAfterDays: 1 },
   settledAutoRows: { maxAgeDays: 30 },
+  limitContinuations: { maxAgeDays: 14 },
 } as const;
 
 export const PRUNE_BATCH_ROWS = 5000;

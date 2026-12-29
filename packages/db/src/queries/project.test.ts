@@ -111,6 +111,35 @@ describe('project queries', () => {
     expect(await findProjectByRootPath({ db, rootPath: '/tmp/ghost/' })).toBeNull();
   });
 
+  it('finds a windows project by its place, whatever the spelling', async () => {
+    const db = await makeDb();
+    const project = makeProject({
+      id: 'windows',
+      overrides: { rootPath: 'C:\\work\\ledger-core' },
+    });
+    await insertProject({ db, project });
+
+    for (const rootPath of [
+      'C:/work/ledger-core',
+      'c:\\Work\\Ledger-Core\\',
+      '\\\\?\\C:\\work\\ledger-core',
+    ]) {
+      expect((await findProjectByRootPath({ db, rootPath }))?.id, rootPath).toBe(project.id);
+    }
+    expect(
+      await findProjectByRootPath({ db, rootPath: 'C:\\work\\ledger-core-secret' }),
+    ).toBeNull();
+  });
+
+  it('keeps two unix folders that differ by case apart', async () => {
+    const db = await makeDb();
+    await insertProject({
+      db,
+      project: makeProject({ id: 'lower', overrides: { rootPath: '/work/ledger-core' } }),
+    });
+    expect(await findProjectByRootPath({ db, rootPath: '/work/Ledger-Core' })).toBeNull();
+  });
+
   it('lists only the active projects of a container', async () => {
     const db = await makeDb();
     const active = makeProject({ id: 'active' });

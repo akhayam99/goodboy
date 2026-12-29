@@ -8,6 +8,7 @@ import {
 import { tauriDatabase } from '../../../shared/lib/db';
 import { storageFolderBlockOf } from '../storage/storageFolderBlockOf';
 import type { CleanupDoneEntry, CleanupFailure, CleanupFileItem, GetFn } from './types';
+import { folderNameOf } from '../../../shared/utils/nativePath/folderNameOf';
 
 const REFUSAL_COPY = {
   'not-offered': 'Goodboy no longer offers it, so it stayed',
@@ -44,12 +45,6 @@ const stayFailure = ({ message }: MessageParams): CleanupFailure => ({
   stayed: [],
 });
 
-type PathParams = {
-  readonly path: string;
-};
-
-const leafOfPath = ({ path }: PathParams): string => path.split('/').at(-1) ?? path;
-
 const resultOfOutcome = ({ item, outcome }: OutcomeParams): OutcomeResult => {
   if (outcome.status === 'refused') {
     return { done: [], failure: stayFailure({ message: REFUSAL_COPY[outcome.reason] }) };
@@ -81,8 +76,8 @@ const resultOfOutcome = ({ item, outcome }: OutcomeParams): OutcomeResult => {
           ],
     failure: {
       message: outcome.message,
-      moved: outcome.moved.map((move) => leafOfPath({ path: move.from })),
-      stayed: outcome.stayed.map((path) => leafOfPath({ path })),
+      moved: outcome.moved.map((move) => folderNameOf({ path: move.from })),
+      stayed: outcome.stayed.map((path) => folderNameOf({ path })),
     },
   };
 };

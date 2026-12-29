@@ -1695,7 +1695,7 @@ dependencies = [
 
 [[package]]
 name = "goodboy-desktop"
-version = "0.70.1"
+version = "0.71.0"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -1736,6 +1736,8 @@ dependencies = [
  "tokio",
  "tokio-rustls",
  "webpki-roots",
+ "webview2-com",
+ "windows-core",
  "windows-sys 0.61.2",
 ]
 

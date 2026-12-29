@@ -5,6 +5,7 @@ import {
   RAIL_ORDER,
   type DestinationGroup,
   type PlacedDestination,
+  type RailBand,
 } from '../../../shared/navigation/destinations';
 import type { ColumnDoorId } from '../../../shared/navigation/columnPlace';
 import { placeShortcutOf } from '../../../shared/navigation/placeShortcutOf';
@@ -14,6 +15,7 @@ export type ColumnDoor = {
   readonly label: string;
   readonly icon: IconGlyph;
   readonly group: DestinationGroup;
+  readonly band: RailBand;
   readonly meaning: string;
   readonly shortcutId?: ShortcutId;
 };
@@ -22,15 +24,17 @@ type DoorDestination = PlacedDestination & { readonly id: ColumnDoorId; readonly
 
 type DoorParams = {
   readonly destination: DoorDestination;
+  readonly band: RailBand;
 };
 
-const doorOf = ({ destination }: DoorParams): ColumnDoor => {
+const doorOf = ({ destination, band }: DoorParams): ColumnDoor => {
   const shortcutId = placeShortcutOf({ id: destination.id });
   return {
     id: destination.id,
     label: destination.label,
     icon: destination.icon,
     group: destination.group,
+    band,
     meaning: destination.meaning,
     ...(shortcutId !== undefined && { shortcutId }),
   };
@@ -40,9 +44,9 @@ const DOOR_DESTINATIONS = DESTINATIONS.filter(
   (destination): destination is DoorDestination => destination.home === 'column',
 );
 
-export const COLUMN_DOORS: ReadonlyArray<ColumnDoor> = RAIL_ORDER.flatMap((id) => {
+export const COLUMN_DOORS: ReadonlyArray<ColumnDoor> = RAIL_ORDER.flatMap(({ id, band }) => {
   const destination = DOOR_DESTINATIONS.find((candidate) => candidate.id === id);
-  return destination === undefined ? [] : [doorOf({ destination })];
+  return destination === undefined ? [] : [doorOf({ destination, band })];
 });
 
 export type ColumnActions = {
@@ -51,6 +55,8 @@ export type ColumnActions = {
   readonly openInbox: () => void;
   readonly openChat: () => void;
   readonly openNewChat: () => void;
+  readonly openMail: () => void;
+  readonly openTeam: () => void;
   readonly openCalendar: () => void;
   readonly openWorkspacePage: () => void;
   readonly openConnections: () => void;
@@ -76,6 +82,12 @@ export const openColumnDoor = ({ id, actions }: OpenDoorParams): void => {
       return;
     case 'chat':
       actions.openChat();
+      return;
+    case 'mail':
+      actions.openMail();
+      return;
+    case 'team':
+      actions.openTeam();
       return;
     case 'calendar':
       actions.openCalendar();

@@ -23,7 +23,6 @@ fn major_of(version: &str) -> Option<u32> {
 #[cfg(target_os = "macos")]
 mod helper {
     use std::path::{Path, PathBuf};
-    use std::process::Command;
     use std::sync::{LazyLock, Mutex};
     use std::time::Instant;
 
@@ -119,7 +118,7 @@ mod helper {
         if !is_signed_as(app, rule) {
             return None;
         }
-        let mut command = Command::new(app.join("Contents/MacOS/goodboy-mail"));
+        let mut command = crate::proc::program::program(app.join("Contents/MacOS/goodboy-mail"));
         command.arg("--status");
         let said = probe::run(command, Instant::now() + limit).ok()?;
         if said.code != Some(0) {

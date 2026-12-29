@@ -1,6 +1,6 @@
 import type { IntegrationBindingProvider } from '@goodboy/types';
 
-export type ToolUse = 'pullRequests' | 'reviews' | 'mergeRequests' | 'issues' | 'threads';
+export type ToolUse = 'pullRequests' | 'reviews' | 'mergeRequests' | 'issues';
 
 export type ToolUseCounts = Readonly<
   Partial<Record<IntegrationBindingProvider, Readonly<Partial<Record<ToolUse, number>>>>>
@@ -13,5 +13,5 @@ export const TOOL_USES: Readonly<Record<IntegrationBindingProvider, ReadonlyArra
   linear: ['issues'],
   jira: ['issues'],
   sentry: ['issues'],
-  slack: ['threads'],
+  slack: [],
 };

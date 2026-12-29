@@ -204,6 +204,45 @@ instead of a fan-out container with an unfinished child, skips an agent a
 second click is already resuming, and reports a failure only after trying the
 rest.
 
+### A continue after a usage limit
+
+The offer and the click live in `limit_continuations`, one row per agent
+(`offered`, `scheduled`, `starting`), so they survive a restart, a sleep and a
+workspace switch. `startDueLimitStops` looks at the clock when a workspace
+loads and, only while a stop waits (`isLimitClockOn`), every 30 seconds and when
+the window gets focus (`app/hooks/useLimitContinueClock`). With no stop waiting
+there is no timer and no read. It starts a `scheduled` row one minute after its
+reset, only in a window that shows the row's workspace, and only once the
+provider sign-ins are read. So a continue starts while the app is open on that
+workspace, or when the person next opens that workspace.
+
+- The clock, **Retry** and a new message to the agent all take the row before they
+  send (`claimLimitStop`, `sendHoldingLimitStop`). When the row cannot be read, a
+  **Retry** or a message is still sent. `claimLimitContinuation` moves it to `starting` in one
+  statement that also checks the agent did not run again, was not finished or
+  stopped by hand, and that its session is neither deleted nor archived. A
+  **Retry** that finds it `starting` sends nothing.
+- `onStarted` deletes the row. A refusal or an error before that puts it back:
+  to `offered` after a start of the clock, which says why, and to what it was
+  after a **Retry** or a message. Nothing is retried on its own.
+- When the folder of the turn moved or is gone (`TurnTargetGone`, or
+  `working_dir_missing` at the spawn) the row is deleted, since every start would
+  fail the same way. One line says so, and **Retry** works in the current folder.
+- `claimed_by` names the launch and the window. A row stays `starting` for as long
+  as its window waits, up to 30 minutes for a busy folder. It goes back to
+  `offered` once that window closed, reloaded or belongs to an earlier launch
+  (`releaseDeadLimitStops`): the turn may have started, so a person decides.
+- More than 24 hours after the reset (or after the click, if later) the row
+  goes back to `offered` with a notice.
+- The stored request never holds `force` or the one time permissions. What
+  the person denied is read from the chat again (`storedDenialsOf`). A
+  resumed turn passes the budget check like any other.
+- A step of a closed or saved run (`isRunReadOnlyIn`) loses its row at the next
+  read. A turn that the run of a Lead owns never gets one, while a helper of a
+  finished tree that a person writes to does.
+- The main window says once per launch when a due row belongs to another
+  workspace. It learns of rows scheduled in other windows when it next reads.
+
 ### An Auto child never gets a plain turn
 
 Continue on an agent Auto started goes through Auto (`autoRetryRouteOf`): it

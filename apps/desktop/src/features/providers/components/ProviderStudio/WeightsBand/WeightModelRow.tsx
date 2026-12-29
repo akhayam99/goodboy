@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react';
-import { cn, FOCUS_RING, ICON_SIZE } from '@goodboy/ui';
+import { cn, FOCUS_RING, ICON_SIZE, TruncatedText } from '@goodboy/ui';
 import { ProviderGlyph } from '../../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { ObjectMenuTrigger } from '../../../../actions/ObjectMenuTrigger';
 import { ObjectOverflowMenu } from '../../../../actions/ObjectOverflowMenu';
@@ -58,7 +58,7 @@ export const WeightModelRow = ({ row, handlers }: Props) => {
         >
           <ProviderGlyph id={row.provider} size={ICON_SIZE.row} />
           <span className="flex min-w-0 flex-1 items-center gap-tight">
-            <span className="min-w-0 truncate text-ui text-foreground">{label}</span>
+            <TruncatedText className="min-w-0 text-ui text-foreground">{label}</TruncatedText>
             {row.isMoved ? (
               <span className="shrink-0 text-meta text-faint-foreground">moved</span>
             ) : null}

@@ -2,6 +2,7 @@ import type { LedgerRow } from '@goodboy/core/monitoring';
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { TerminalOwner, TerminalTabId } from '../../../shared/types/terminal';
 import type { AppState } from '../../types';
+import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
 
 type RouteState = Pick<
   AppState,
@@ -27,7 +28,11 @@ const scriptRoute = ({ entry, state }: Params): GoodboyStopRoute | null => {
     return null;
   }
   const mountIds = (state.sessionMounts[sessionId] ?? [])
-    .filter((mount) => entry.mountPath === null || mount.worktreePath === entry.mountPath)
+    .filter(
+      ({ worktreePath }) =>
+        entry.mountPath === null ||
+        (worktreePath !== null && isSamePlace({ path: worktreePath, other: entry.mountPath })),
+    )
     .map((mount) => mount.id);
   const pending = Object.entries(state.scriptRuns[sessionId] ?? {}).filter(
     ([, record]) =>
@@ -43,7 +48,11 @@ const scriptRoute = ({ entry, state }: Params): GoodboyStopRoute | null => {
 const terminalRoute = ({ entry, state }: Params): GoodboyStopRoute | null => {
   const tabs = entry.sessionId === null ? [] : (state.terminalTabs[entry.sessionId] ?? []);
   const tab = tabs.find(
-    (candidate) => candidate.status === 'running' && candidate.cwd === entry.cwd,
+    ({ status, cwd }) =>
+      status === 'running' &&
+      (cwd === null || entry.cwd === null
+        ? cwd === entry.cwd
+        : isSamePlace({ path: cwd, other: entry.cwd })),
   );
   return tab === undefined ? null : { kind: 'terminal', owner: tab.owner, tabId: tab.id };
 };

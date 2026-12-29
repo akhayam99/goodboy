@@ -1,0 +1,57 @@
+/bin/zsh -l: zsh -l
+-zsh: zsh
+node /opt/homebrew/bin/vite --port 5173: vite --port 5173
+node ./scripts/a.mjs: a
+./gradlew bootRun: gradlew bootRun
+python3 -m http.server: python3 -m http.server
+/Users/rowan/repos/ledger-core/run.sh --all: run.sh --all
+python tools\a.py: python tools\a.py
+notes.exe --help: notes.exe --help
+anthropic install darwin: curl -fsSL https://claude.ai/install.sh | bash
+anthropic install linux: curl -fsSL https://claude.ai/install.sh | bash
+anthropic update darwin: claude update
+anthropic update linux: claude update
+anthropic login darwin: claude auth login --claudeai
+anthropic login linux: claude auth login --claudeai
+anthropic logout darwin: claude auth logout
+anthropic logout linux: claude auth logout
+cursor install darwin: curl https://cursor.com/install -fsS | bash
+cursor install linux: curl https://cursor.com/install -fsS | bash
+cursor update darwin: none
+cursor update linux: none
+cursor login darwin: cursor-agent login
+cursor login linux: cursor-agent login
+cursor logout darwin: cursor-agent logout
+cursor logout linux: cursor-agent logout
+codex install darwin: curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+codex install linux: curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+codex update darwin: curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+codex update linux: curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+codex login darwin: codex login
+codex login linux: codex login
+codex logout darwin: codex logout
+codex logout linux: codex logout
+copilot install darwin: curl -fsSL https://gh.io/copilot-install | bash
+copilot install linux: curl -fsSL https://gh.io/copilot-install | bash
+copilot update darwin: copilot update
+copilot update linux: copilot update
+copilot login darwin: copilot login
+copilot login linux: copilot login
+copilot logout darwin: none
+copilot logout linux: none
+gemini install darwin: curl -fsSL https://antigravity.google/cli/install.sh | bash
+gemini install linux: curl -fsSL https://antigravity.google/cli/install.sh | bash
+gemini update darwin: agy update
+gemini update linux: agy update
+gemini login darwin: agy login
+gemini login linux: agy login
+gemini logout darwin: agy logout
+gemini logout linux: agy logout
+opencode install darwin: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6
+opencode install linux: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6
+opencode update darwin: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6
+opencode update linux: curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6
+opencode login darwin: opencode auth login
+opencode login linux: opencode auth login
+opencode logout darwin: opencode auth logout
+opencode logout linux: opencode auth logout

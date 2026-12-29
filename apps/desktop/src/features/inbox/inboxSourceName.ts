@@ -6,6 +6,5 @@ export const INBOX_SOURCE_NAME: Readonly<Record<InboxProvider, string>> = {
   linear: 'Linear',
   jira: 'Jira',
   sentry: 'Sentry',
-  slack: 'Slack',
   bitbucket: 'Bitbucket',
 };

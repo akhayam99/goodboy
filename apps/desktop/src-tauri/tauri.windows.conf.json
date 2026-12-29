@@ -1,5 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "build": {
+    "features": ["query-program"]
+  },
   "app": {
     "windows": [
       {
@@ -7,8 +10,10 @@
         "width": 1440,
         "height": 900,
         "minWidth": 1024,
-        "minHeight": 700,
+        "minHeight": 600,
+        "preventOverflow": true,
         "transparent": false,
+        "backgroundColor": "#0d0e10",
         "center": true,
         "resizable": true,
         "fullscreen": false,
@@ -22,7 +27,8 @@
     "targets": ["nsis"],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "windows-installer-hooks.nsh"
       }
     }
   }

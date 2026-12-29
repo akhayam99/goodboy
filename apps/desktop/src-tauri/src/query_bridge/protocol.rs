@@ -14,27 +14,10 @@ pub const SOCKET_PREFIX: &str = "query-";
 pub const SOCKET_SUFFIX: &str = ".sock";
 pub const BIN_ENV: &str = "GOODBOY_BIN";
 pub const SUBCOMMAND: &str = "query";
-pub const INVOCATION: &str = "\"$GOODBOY_BIN\" query";
-pub const POWERSHELL_INVOCATION: &str = "& \"$env:GOODBOY_BIN\" query";
-pub const SHELL_ENV: &str = "GOODBOY_QUERY_SHELL";
-pub const SHELL_POWERSHELL: &str = "powershell";
-
-pub fn invocation_named(shell: Option<&str>) -> &'static str {
-    match shell {
-        Some(SHELL_POWERSHELL) => POWERSHELL_INVOCATION,
-        _ => INVOCATION,
-    }
-}
-
 #[cfg(windows)]
-pub fn invocation() -> &'static str {
-    invocation_named(std::env::var(SHELL_ENV).ok().as_deref())
-}
-
+pub const INVOCATION: &str = "goodboy query";
 #[cfg(not(windows))]
-pub fn invocation() -> &'static str {
-    INVOCATION
-}
+pub const INVOCATION: &str = "\"$GOODBOY_BIN\" query";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QueryRequest {
@@ -1009,7 +992,7 @@ pub fn requires_explicit_mount(provider: &str, verb: &str) -> bool {
 }
 
 pub fn usage(spec: &VerbSpec) -> String {
-    let mut line = format!("{} {} {}", invocation(), spec.provider, spec.verb);
+    let mut line = format!("{} {} {}", INVOCATION, spec.provider, spec.verb);
     if requires_explicit_mount(spec.provider, spec.verb) {
         line.push_str(" --mount <id>");
     }
@@ -1090,16 +1073,13 @@ pub fn parse_argv(argv: &[String]) -> Result<ArgvOutcome, String> {
     let Some(verb) = positional.get(1) else {
         return Err(format!(
             "missing verb. try: {} {} --help",
-            invocation(),
-            provider
+            INVOCATION, provider
         ));
     };
     let Some(spec) = spec_for(provider, verb) else {
         return Err(format!(
             "unknown command: {} {}. try: {} --help",
-            provider,
-            verb,
-            invocation()
+            provider, verb, INVOCATION
         ));
     };
 
@@ -1172,17 +1152,14 @@ pub fn help_text(provider: Option<&str>) -> String {
     let mut lines: Vec<String> = Vec::new();
     match provider {
         Some(provider) => {
-            lines.push(format!("{} {} commands", invocation(), provider));
+            lines.push(format!("{} {} commands", INVOCATION, provider));
             for spec in specs_for_provider(provider) {
                 lines.push(format!("  {}", usage(spec)));
                 lines.push(format!("      {}", spec.summary));
             }
         }
         None => {
-            lines.push(format!(
-                "usage: {} <provider> <verb> [options]",
-                invocation()
-            ));
+            lines.push(format!("usage: {} <provider> <verb> [options]", INVOCATION));
             lines.push(String::new());
             lines.push("providers:".to_string());
             for provider in providers() {
@@ -1192,7 +1169,7 @@ pub fn help_text(provider: Option<&str>) -> String {
             lines.push(String::new());
             lines.push(format!(
                 "run `{} <provider> --help` for that provider's commands",
-                invocation()
+                INVOCATION
             ));
             lines.push(format!(
                 "the workspace comes from {}; override it with --workspace <id>",
@@ -1205,6 +1182,9 @@ pub fn help_text(provider: Option<&str>) -> String {
                 "name the mount a verb acts on with --mount <id>, from `mount list`".to_string(),
             );
         }
+    }
+    if cfg!(windows) {
+        lines.push(super::long_text::HELP.to_string());
     }
     lines.join("\n")
 }
@@ -1687,26 +1667,48 @@ mod tests {
         assert_eq!(parsed.args["strategy"], serde_json::json!("squash"));
     }
 
+    #[cfg(windows)]
     #[test]
-    fn the_advertised_invocation_quotes_a_binary_path_that_may_hold_spaces() {
-        assert_eq!(INVOCATION, format!("\"${}\" {}", BIN_ENV, SUBCOMMAND));
-        assert!(help_text(Some("linear")).contains("\"$GOODBOY_BIN\" query linear issue"));
+    fn the_call_is_one_plain_word_that_every_shell_of_windows_runs() {
+        assert_eq!(INVOCATION, format!("goodboy {SUBCOMMAND}"));
+        assert!(help_text(Some("linear")).contains("  goodboy query linear issue --id <id>"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn every_page_of_the_help_says_how_a_long_text_goes_in() {
+        for page in [None, Some("github")] {
+            assert!(help_text(page).ends_with(super::super::long_text::HELP));
+        }
     }
 
     #[test]
-    fn the_powershell_shell_name_swaps_the_advertised_invocation() {
-        assert_eq!(invocation_named(None), INVOCATION);
-        assert_eq!(invocation_named(Some("posix")), INVOCATION);
-        assert_eq!(
-            invocation_named(Some(SHELL_POWERSHELL)),
-            "& \"$env:GOODBOY_BIN\" query"
-        );
+    fn no_argument_of_the_catalog_takes_the_name_of_a_file_flag() {
+        let taken = CATALOG
+            .iter()
+            .flat_map(|spec| spec.params)
+            .find(|param| param.name.ends_with("-file"));
+
+        assert!(taken.is_none());
     }
 
     #[cfg(not(windows))]
     #[test]
-    fn on_macos_and_linux_the_help_never_reads_the_shell_variable() {
-        assert_eq!(invocation(), INVOCATION);
+    fn the_call_quotes_a_binary_path_that_may_hold_spaces() {
+        assert_eq!(INVOCATION, format!("\"${BIN_ENV}\" {SUBCOMMAND}"));
+        assert!(help_text(Some("linear")).contains("\"$GOODBOY_BIN\" query linear issue"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn on_macos_and_linux_every_character_of_the_help_stays() {
+        let pages = std::iter::once(None).chain(providers().into_iter().map(Some));
+        let text: Vec<String> = pages.map(help_text).collect();
+
+        assert_eq!(
+            text.join("\n\n---\n\n") + "\n",
+            include_str!("help_on_macos_and_linux.txt")
+        );
     }
 
     #[test]

@@ -165,7 +165,7 @@
   "apps/desktop/src/store/slices/turn/recoverTurnFailure.ts": 1,
   "apps/desktop/src/store/slices/turn/settleTurn.ts": 2,
   "apps/desktop/src/store/slices/turn/turnHelpers.ts": 3,
-  "apps/desktop/src/store/slices/updater/prepareRestart.ts": 3,
+  "apps/desktop/src/store/slices/updater/prepareRestart.ts": 1,
   "apps/desktop/src/store/slices/workflows/budgetBlock.ts": 1,
   "apps/desktop/src/store/slices/workflows/clusterImplementation.ts": 3,
   "apps/desktop/src/store/slices/workflows/holdForUserQuestion.ts": 1,

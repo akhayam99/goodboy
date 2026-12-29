@@ -290,6 +290,37 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
+    name: 'column: mail',
+    covers: ['studio:mail'],
+    door: 'visible',
+    open: () => click(doorIn('mail')),
+    lands: both(
+      () => studio('Mail'),
+      async () => expect(doorIn('mail').getAttribute('aria-current')).toBe('page'),
+    ),
+  },
+  {
+    name: 'column: team',
+    covers: ['studio:team'],
+    door: 'visible',
+    open: () => click(doorIn('team')),
+    lands: both(
+      () => studio('Team'),
+      () => heading('Team'),
+      async () => expect(doorIn('team').getAttribute('aria-current')).toBe('page'),
+    ),
+  },
+  {
+    name: 'palette: Go to Team opens the Team page',
+    covers: ['studio:team', 'palette:Team'],
+    door: 'palette',
+    open: () => openPalette(/^Team$/, 'team'),
+    lands: both(
+      () => studio('Team'),
+      () => heading('Team'),
+    ),
+  },
+  {
     name: 'palette: Go to Fido opens the Fido chat, wide',
     covers: ['palette:Fido'],
     open: () => openPalette(/^Fido$/, 'voice'),

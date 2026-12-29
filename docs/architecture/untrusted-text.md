@@ -20,6 +20,10 @@ run started from a comment, the push and commit fixers and the text a scribe
 gets all use it. A new builder that puts host text in a prompt calls it too,
 with a test that no host word lands outside a block.
 
+What an agent reads from Slack through the bridge gets the same frame, written in
+Rust by `apps/desktop/src-tauri/src/query_bridge/untrusted.rs`. Both tests read
+`packages/core/src/untrusted-block.fixture.json`, so the words can't drift.
+
 The resolver kickoff is the exception: it keeps the comment as `>` lines, since
 the app reads the thread back from them, and one line says that the quote only
 describes the change.
@@ -100,7 +104,11 @@ A mail is stranger text. The builders in
 - **A throw.** `Markdown` logs it and shows that block's raw text in a `<pre>`;
   the rest of the window stays alive, and the next text parses again.
 - **Redaction.** The `redactReport` patterns over a stranger's text (URL
-  scheme, scp remote, email) bound every repeat.
+  scheme, scp remote, email) bound every repeat. On macOS and Linux
+  `redactUnixPaths` ends a path at the first space. On Windows a user name holds
+  spaces, so `redactWindowsPaths` reads the text once with no regex over the
+  length of a path: a space goes on when a separator follows, and a last name
+  that isn't a file takes the words after it, so a doubt hides more.
 
 A new pattern over untrusted text bounds its repeats and gets a
 pathological-input case in a perf test (`MarkdownDepth.test.tsx`,

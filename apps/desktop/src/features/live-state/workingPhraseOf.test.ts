@@ -25,6 +25,11 @@ describe('workingPhraseOf', () => {
       null,
       'Editing export.ts',
     ],
+    [
+      tool({ name: 'Edit', command: null, path: 'C:\\work\\ledger-core\\src\\export.ts' }),
+      null,
+      'Editing export.ts',
+    ],
     [tool({ name: 'Grep', command: null, path: null }), null, 'Searching the code'],
     [tool({ name: 'WebSearch', command: null, path: null }), null, 'Searching the web'],
     [tool({ name: 'TodoWrite', command: null, path: null }), null, 'Using TodoWrite'],

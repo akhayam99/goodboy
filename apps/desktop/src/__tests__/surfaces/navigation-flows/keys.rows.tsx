@@ -257,6 +257,8 @@ const PLACE_IDS = [
   'place.6',
   'place.7',
   'place.8',
+  'place.9',
+  'place.10',
 ] as const satisfies ReadonlyArray<ShortcutId>;
 
 export const KEY_ROWS: ReadonlyArray<Row> = [
@@ -308,6 +310,10 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
         await pressed(requireValue({ value: PLACE_IDS[index + 2] }), document.body);
         await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe(kind));
       }
+      await pressed('place.9', document.body);
+      await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe('mail'));
+      await pressed('place.10', document.body);
+      await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe('team'));
       await pressed('place.1', document.body);
       await waitFor(() => expect(useAppStore.getState().appStudio).toBeNull());
       await pressed('place.8', document.body);

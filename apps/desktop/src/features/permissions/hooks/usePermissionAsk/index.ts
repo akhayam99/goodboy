@@ -1,7 +1,8 @@
+import { askReader } from '../../../../shared/platform/askReader';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { isFilePathTool, onceWordsOf, prefixRuleFor } from '@goodboy/core/permissions';
+import { isFilePathTool } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { toAttachmentInputs, type PendingAttachment } from '../../../attachments/pendingAttachment';
@@ -95,7 +96,7 @@ export const usePermissionAsk = ({
     useShallow((state) => onceLimitsOf({ state, sessionId, agentId, runId: item.runId })),
   );
 
-  const rule = prefixRuleFor({ toolName: item.toolName, input: item.input });
+  const rule = askReader().prefixRuleFor({ toolName: item.toolName, input: item.input });
   const place = workspaceName === null ? rule.label : `${rule.label} in ${workspaceName}`;
   const { toolUseId, toolName, runId } = item;
   const same = useSameAsks({ item, agentId });
@@ -129,7 +130,10 @@ export const usePermissionAsk = ({
 
   const canSaveRule = isWhole && !isCutInput({ input: item.input }) && allowRefusal !== READS_ONLY;
 
-  const { allowLabel } = onceWordsOf({ toolName, input: item.input, limits });
+  const canAlwaysAllow = rule.isSavable && canSaveRule;
+  const canAllowSession = canSaveRule && (rule.isSavable || rule.sessionPattern !== rule.pattern);
+
+  const { allowLabel } = askReader().onceWordsOf({ toolName, input: item.input, limits });
 
   const target =
     sessionId === null || agentId === null
@@ -145,8 +149,8 @@ export const usePermissionAsk = ({
       resolved === null ? null : resolvedLineOf({ kind: resolved, subject: askedSubject }),
     canAct: resolved === null && target !== null,
     canAllow: allowRefusal === null && isWhole,
-    canAlwaysAllow: rule.isSavable && canSaveRule,
-    canAllowSession: canSaveRule && (rule.isSavable || rule.sessionPattern !== rule.pattern),
+    canAlwaysAllow,
+    canAllowSession,
     canNeverAllow: rule.isDeniable,
     allowRefusal,
     askerNoun,
@@ -176,7 +180,7 @@ export const usePermissionAsk = ({
       }
     },
     alwaysAllow: async ({ scope }: ScopeParams): Promise<void> => {
-      if (target !== null && canSaveRule) {
+      if (target !== null && canAlwaysAllow) {
         await withBusy({
           kind: 'alwaysAllow',
           action: () => allowWithRule({ ...target, scope, pattern: rule.pattern }),
@@ -184,7 +188,7 @@ export const usePermissionAsk = ({
       }
     },
     allowSession: () => {
-      if (target !== null && canSaveRule) {
+      if (target !== null && canAllowSession) {
         void withBusy({
           kind: 'alwaysAllow',
           action: () =>

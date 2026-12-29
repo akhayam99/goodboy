@@ -1,18 +1,18 @@
-import { isPathInside } from './nativePath/isPathInside';
+import { isAbsolutePath } from '@goodboy/types/helpers';
 import { isWindowsPath } from './nativePath/isWindowsPath';
-import { pathSegmentsOf } from './nativePath/pathSegmentsOf';
+import { relativePathOf } from './nativePath/relativePathOf';
 
 export const displayPath = (absPath: string, workingDir: string | null | undefined): string => {
-  if (!workingDir) {
+  if (workingDir == null || workingDir === '') {
     return absPath;
   }
-  if (isWindowsPath({ path: absPath }) && isWindowsPath({ path: workingDir })) {
-    const rest = pathSegmentsOf({ path: absPath }).slice(
-      pathSegmentsOf({ path: workingDir }).length,
-    );
-    const isBelow = rest.length > 0 && isPathInside({ path: absPath, root: workingDir });
-    return isBelow ? rest.join('/') : absPath;
+  if (!isWindowsPath({ path: workingDir })) {
+    const root = workingDir.endsWith('/') ? workingDir : `${workingDir}/`;
+    return absPath.startsWith(root) ? absPath.slice(root.length) : absPath;
   }
-  const root = workingDir.endsWith('/') ? workingDir : `${workingDir}/`;
-  return absPath.startsWith(root) ? absPath.slice(root.length) : absPath;
+  if (!isAbsolutePath({ path: absPath })) {
+    return absPath.replaceAll('\\', '/');
+  }
+  const relative = relativePathOf({ path: absPath, root: workingDir });
+  return relative === null || relative === '' ? absPath : relative;
 };

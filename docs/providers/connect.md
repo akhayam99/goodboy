@@ -17,8 +17,9 @@ tool, on its page, in setup and under a run that needs it:
    seconds and a terminal after two minutes
 3. **The proof**: your account, your plan and how much of the week is left
 
-No installer needs Node on a Mac or on Linux. Each command, with the official page it was
-read on, is in `PROVIDER_LIFECYCLE_COMMANDS`.
+No installer needs Node on a Mac or on Linux. On Windows only OpenCode does. Each
+command, with the official page it was read on, is in `PROVIDER_LIFECYCLE_COMMANDS`. On
+Windows the commands run in PowerShell.
 
 **Disconnect** sits in the page menu and asks you to **Confirm**. It removes the
 sign-in from your machine only; your account with the vendor stays as it is.
@@ -35,10 +36,14 @@ account.
 
 **What you need:** a Cursor Pro plan on cursor.com, or a Cursor API key.
 
-- Goodboy installs `cursor-agent` into `~/.local/bin` and opens a tab on cursor.com.
+- Goodboy installs `cursor-agent` into `~/.local/bin`, or into
+  `%LOCALAPPDATA%\cursor-agent` on Windows, and opens a tab on cursor.com.
   Cursor's own pages now send people to another product, but its installer still answers
-- You stay signed in until you sign out. If Goodboy doesn't find `cursor-agent`
-  after the install, restart Goodboy so it sees the new `PATH`
+- You stay signed in until you sign out. On a Mac or on Linux, if Goodboy doesn't find
+  `cursor-agent` after the install, restart Goodboy so it sees the new `PATH`
+- On Windows Goodboy starts Cursor's own program, not its `.cmd` launcher, which would
+  change a quote in a message. If Cursor changes its folders, Goodboy says it can't
+  start this version
 
 ## Codex
 
@@ -105,14 +110,14 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 **What you need:** a service that answers like the OpenAI API (a gateway, a hosted model or a local server), its base URL and a key. It runs on top of OpenCode.
 
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
-2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
-3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
-4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
-5. Click **Add n models**
+2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **TrustedRouter**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
+3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. TrustedRouter's list is public, so Goodboy checks the key at `{base URL}/key` first and then reads the list without it. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
+4. Every model starts off. Turn on the ones you want, or click **Turn on all** when there are 20 or fewer. A list of more than 20 has a search. Rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
+5. Click **Add n models**. Only the ones you turned on are saved: to use another one later, remove the provider and add it again
 
 The key goes to your system keychain under `provider_credential.<id>` and nowhere else. The database keeps the name, the address and the models. The mark on its replies is the first letter of the name. Remove the provider to delete the key and its models.
 
-A provider you add is off for Auto until you turn it on in **Order** on Workspace, Models.
+A model you turn on starts as Standard. Auto may use it at once while the workspace has no saved **Order** (Workspace, Models). All added providers share one place there, which starts off when the **Order** was saved before the first one was added.
 
 ## An agent you run
 
@@ -129,19 +134,19 @@ An agent you add is off for Auto until you turn it on in **Order** on Workspace,
 
 ## Grok Build
 
-**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. You pick Grok Build's model in its own tool, with its `-m` flag or `~/.grok/config.toml`.
+**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash`, or on Windows `irm https://x.ai/cli/unified/install.ps1 | iex`, and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. You pick Grok Build's model in its own tool, with its `-m` flag or `~/.grok/config.toml`.
 
 ## Droid
 
-**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. You pick Droid's model in its own tool.
+**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, or on Windows `irm https://app.factory.ai/cli/windows | iex`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. You pick Droid's model in its own tool.
 
 ## Kimi Code
 
-**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code takes its default model from its own config. Moonshot with a key is a separate provider, under [OpenRouter and Moonshot](#openrouter-and-moonshot).
+**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code`, or on Windows `irm https://code.kimi.ai/kimi-code/install.ps1 | iex`, and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code takes its default model from its own config. Moonshot with a key is a separate provider, under [OpenRouter and Moonshot](#openrouter-and-moonshot).
 
 ## Junie, Qwen Code, Kiro and Mistral Vibe
 
-These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash` and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Mistral Vibe installs with `curl -LsSf https://mistral.ai/vibe/install.sh | bash` and signs in from `vibe`, with the browser or an API key. You pick each agent's model in its own tool.
+These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash`, or on Windows `irm https://junie.jetbrains.com/install.ps1 | iex`, and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`; on Windows Kiro installs with `irm https://cli.kiro.dev/install.ps1 | iex`. Mistral Vibe installs with `curl -LsSf https://mistral.ai/vibe/install.sh | bash` and signs in from `vibe`, with the browser or an API key. On Windows, take Mistral Vibe from its maker's page. You pick each agent's model in its own tool.
 
 ## Preset sources
 
@@ -155,6 +160,7 @@ A preset ships only an address or a launch command its provider publishes. `CUST
 - Cerebras `https://api.cerebras.ai/v1`: https://inference-docs.cerebras.ai/resources/openai
 - Z.ai GLM `https://api.z.ai/api/paas/v4`: https://docs.z.ai/guides/overview/quick-start
 - Mistral `https://api.mistral.ai/v1`: https://docs.mistral.ai/api/endpoint/models
+- TrustedRouter `https://api.trustedrouter.com/v1`: https://trustedrouter.com/docs
 - Ollama `http://localhost:11434/v1`: https://docs.ollama.com/api/openai-compatibility
 - LM Studio `http://localhost:1234/v1`: https://lmstudio.ai/docs/developer/openai-compat
 - Junie `junie --acp true`: https://junie.jetbrains.com/docs/junie-cli-acp.html
@@ -188,7 +194,8 @@ pays for every turn.
 
 - **Provider not detected**: Goodboy looks for CLIs on your `PATH`. Find the CLI
   (`which claude`, `npm root -g`), add its folder to your shell profile, open a new
-  shell and restart Goodboy
+  shell and restart Goodboy. On Windows find it with `where.exe claude` and add its
+  folder to your `Path`; Goodboy reads it again by itself
 - **Can't check**: the CLI didn't answer three times in 10 minutes. Goodboy shows
   what it last knew and asks again on the next focus or **Check again**
 - **Refused your runs**: three runs in 10 minutes were turned down for

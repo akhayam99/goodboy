@@ -132,14 +132,6 @@ export const buildGoalAttachmentsBlock = (
   });
 };
 
-export const toRelPath = (absPath: string, workingDir: string): string => {
-  if (!workingDir) {
-    return absPath;
-  }
-  const root = workingDir.endsWith('/') ? workingDir : `${workingDir}/`;
-  return absPath.startsWith(root) ? absPath.slice(root.length) : absPath;
-};
-
 export type SummarizerQueueEntry = {
   readonly turnInput: string;
   readonly turnOutput: string;

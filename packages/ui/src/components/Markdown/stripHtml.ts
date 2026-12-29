@@ -36,6 +36,12 @@ export const stripHtml = ({ input }: Params): string => {
 
     const ch = input[i];
 
+    if (ch === '\\' && (input[i + 1] === '\\' || input[i + 1] === '<')) {
+      out += input.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+
     if (ch === '`') {
       const end = input.indexOf('`', i + 1);
       if (end !== -1) {

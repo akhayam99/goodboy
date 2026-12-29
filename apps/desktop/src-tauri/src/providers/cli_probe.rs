@@ -36,7 +36,8 @@ fn versions() -> &'static Mutex<HashMap<BinaryId, String>> {
 
 fn binary_id(binary: &str) -> Option<BinaryId> {
     let found = crate::path_env::which(binary)?;
-    let path = std::fs::canonicalize(&found).unwrap_or_else(|_| PathBuf::from(&found));
+    let path =
+        crate::util::native_path::canonicalize(&found).unwrap_or_else(|_| PathBuf::from(&found));
     let meta = std::fs::metadata(&path).ok()?;
     Some(BinaryId {
         path,

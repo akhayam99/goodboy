@@ -17,6 +17,7 @@ export const SLACK_ONCALL_CHANNEL: SlackChannel = {
   id: 'C0MOCKONCALL',
   name: 'payments-oncall',
   isMember: true,
+  kind: 'public',
   topic: 'Paging for payments-api and ledger-core',
   memberCount: 14,
 };
@@ -66,6 +67,8 @@ const message = ({
   replyUserCount: replyCount === 0 ? 0 : 3,
   postedAt: isoAgo(ago),
   latestReplyAt: latestAgo === undefined ? null : isoAgo(latestAgo),
+  latestReplyTs: null,
+  lastRead: null,
   reactions: [],
 });
 

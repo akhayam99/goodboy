@@ -15,8 +15,8 @@ pub(crate) struct ReapReport {
     pub(crate) is_scanned: bool,
 }
 
+#[cfg(unix)]
 #[derive(Debug, Clone, Copy)]
-#[cfg_attr(windows, allow(dead_code))]
 pub(crate) struct ReapParams<'a> {
     pub(crate) leader_pid: Option<u32>,
     pub(crate) is_leader_exited: bool,
@@ -35,6 +35,7 @@ pub(crate) fn sweep_stale_turn_dirs(
         crate::chat_images::TURN_DIR,
         crate::chat::ASK_DIR,
         crate::providers::once_allows::USED_DIR,
+        crate::providers::handover::TEXT_DIR,
     ] {
         let Ok(entries) = std::fs::read_dir(temp.join(base)) else {
             continue;
@@ -56,58 +57,9 @@ pub(crate) fn sweep_stale_turn_dirs(
     removed
 }
 
-#[cfg(windows)]
-const JOB_KILL_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
-
-#[cfg(windows)]
-pub(crate) fn reap(params: ReapParams<'_>) -> ReapReport {
-    let Some(leader) = params.leader_pid else {
-        return ReapReport::default();
-    };
-    let Some(job) = crate::proc::job::Job::of_leader(leader) else {
-        return ReapReport::default();
-    };
-    let stopped: Vec<StoppedProcess> = job
-        .member_pids()
-        .into_iter()
-        .filter(|pid| *pid != leader)
-        .map(|pid| {
-            let path = crate::proc::job::image_path(pid).unwrap_or_default();
-            let name = std::path::Path::new(&path)
-                .file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            StoppedProcess {
-                pid,
-                name,
-                port: None,
-                path,
-            }
-        })
-        .collect();
-    job.terminate();
-    if !job.wait_until_empty(JOB_KILL_GRACE) {
-        log::warn!("[reap] the job of {leader} still has processes after it was ended");
-    }
-    ReapReport {
-        stopped,
-        is_scanned: true,
-    }
-}
-
 #[cfg(not(unix))]
 pub(crate) fn sweep_orphans() -> usize {
     0
-}
-
-#[cfg(not(unix))]
-pub(crate) fn tree_cpu(_leader_pid: u32) -> Option<u64> {
-    None
-}
-
-#[cfg(not(unix))]
-pub(crate) fn trees_cpu(_leader_pids: &[u32]) -> std::collections::HashMap<u32, u64> {
-    std::collections::HashMap::new()
 }
 
 #[cfg(unix)]
@@ -122,6 +74,7 @@ pub(crate) mod unix {
     use super::{ReapParams, ReapReport, StoppedProcess};
     use crate::aux_spawn::{SpawnKind, APP_PID_ENV, APP_START_ENV, SPAWN_ID_ENV, SPAWN_KIND_ENV};
     use crate::proc::kernel::{self, Identity};
+    use crate::proc::program::program;
 
     const TERM_GRACE: Duration = Duration::from_millis(300);
     const KILL_GRACE: Duration = Duration::from_millis(200);
@@ -251,8 +204,8 @@ pub(crate) mod unix {
 
     fn ps() -> Command {
         match std::path::Path::new("/bin/ps").exists() {
-            true => Command::new("/bin/ps"),
-            false => Command::new("ps"),
+            true => program("/bin/ps"),
+            false => program("ps"),
         }
     }
 

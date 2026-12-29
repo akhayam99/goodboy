@@ -129,9 +129,19 @@ fn token_failure_message(stderr: &str, exit_code: i32) -> String {
     }
 }
 
+fn after_gh_is_installed() -> &'static str {
+    match cfg!(windows) {
+        true => "try again",
+        false => "restart Goodboy",
+    }
+}
+
 #[derive(Debug, Error)]
 pub enum GithubError {
-    #[error("The gh CLI is missing. Install it from cli.github.com, then restart Goodboy.")]
+    #[error(
+        "The gh CLI is missing. Install it from cli.github.com, then {}.",
+        after_gh_is_installed()
+    )]
     NotFound,
     #[error("gh command failed: {0}")]
     Spawn(#[from] std::io::Error),
@@ -724,6 +734,10 @@ mod tests {
         CERTIFICATE_MESSAGE, EMPTY_TOKEN_MESSAGE, EXPIRED_MESSAGE, GH_PROBE_TIMEOUT, GH_TIMEOUT,
         MISSING_SCOPE_MESSAGE, NETWORK_MESSAGE, RATE_LIMIT_MESSAGE, UNVERIFIED_MESSAGE,
     };
+    use crate::proc::play::{
+        is_gone, player_args, player_argv, player_binary, player_command, player_env, ReadyFile,
+    };
+    use crate::util::test_time::at_most;
     use std::process::Command;
     use std::time::{Duration, Instant};
 
@@ -778,36 +792,45 @@ mod tests {
         assert!(matches!(error, GithubError::Spawn(_)));
     }
 
+    const STUCK: &str = "wait:90000";
+    const FINISHES: &str = "say:out complain:err exit:3";
+    const GIVEN_UP_IN_TIME: Duration = Duration::from_secs(10);
+    const TIME_TO_LEAVE_AN_HEIR: Duration = match cfg!(windows) {
+        true => Duration::from_secs(3),
+        false => Duration::from_millis(400),
+    };
+
+    fn finished_as_told(result: &GhRunResult) {
+        assert!(result.stdout.lines().any(|line| line == "out"));
+        assert_eq!(result.stderr.trim(), "err");
+        assert_eq!(result.exit_code, 3);
+    }
+
+    fn run_player(
+        script: &str,
+        timeout: Duration,
+        cancel_id: Option<&str>,
+    ) -> Result<GhRunResult, GithubError> {
+        let argv = player_argv(script);
+        let args: Vec<&str> = argv[1..].iter().map(String::as_str).collect();
+        super::run_binary_cancellable(&argv[0], timeout, &args, None, Some("ghp_token"), cancel_id)
+    }
+
     #[test]
     fn the_gh_call_path_gives_up_on_a_command_that_never_returns() {
         let started = Instant::now();
-        let outcome = run_binary(
-            "sleep",
-            Duration::from_millis(150),
-            &["30"],
-            None,
-            Some("ghp_token"),
-        );
+        let outcome = run_player(STUCK, Duration::from_millis(150), None);
         assert!(
             matches!(outcome, Err(GithubError::Timeout)),
             "every gh call runs under the timeout, not a bare wait"
         );
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(started.elapsed() < at_most(GIVEN_UP_IN_TIME));
     }
 
     #[test]
     fn the_gh_call_path_still_returns_output_for_a_command_that_finishes() {
-        let outcome = run_binary(
-            "sh",
-            GH_TIMEOUT,
-            &["-c", "printf out; printf err >&2; exit 3"],
-            None,
-            None,
-        )
-        .expect("the command runs");
-        assert_eq!(outcome.stdout, "out");
-        assert_eq!(outcome.stderr, "err");
-        assert_eq!(outcome.exit_code, 3);
+        let outcome = run_player(FINISHES, GH_TIMEOUT, None).expect("the command runs");
+        finished_as_told(&outcome);
     }
 
     #[test]
@@ -818,28 +841,28 @@ mod tests {
 
     #[test]
     fn the_availability_probe_gives_up_rather_than_hanging_the_boot_path() {
-        let mut cmd = Command::new("sleep");
-        cmd.arg("30");
         let started = Instant::now();
-        assert!(!command_succeeds(cmd, Duration::from_millis(150)));
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(!command_succeeds(
+            player_command(STUCK),
+            Duration::from_millis(150)
+        ));
+        assert!(started.elapsed() < at_most(GIVEN_UP_IN_TIME));
     }
 
     #[test]
     fn the_availability_probe_still_reports_a_binary_that_answers() {
-        let mut cmd = Command::new("sh");
-        cmd.args(["-c", "exit 0"]);
-        assert!(command_succeeds(cmd, GH_PROBE_TIMEOUT));
+        assert!(command_succeeds(
+            player_command("exit:0"),
+            at_most(GH_PROBE_TIMEOUT)
+        ));
     }
 
     #[test]
     fn a_hanging_gh_call_is_killed_once_the_timeout_passes() {
-        let mut cmd = Command::new("sleep");
-        cmd.arg("30");
         let started = Instant::now();
-        let result = run_with_timeout(cmd, Duration::from_millis(150));
+        let result = run_with_timeout(player_command(STUCK), Duration::from_millis(150));
         assert!(matches!(result, Err(GithubError::Timeout)));
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(started.elapsed() < at_most(GIVEN_UP_IN_TIME));
     }
 
     #[test]
@@ -850,17 +873,16 @@ mod tests {
             std::thread::sleep(Duration::from_millis(200));
             crate::proc::cancel::request(id)
         });
-        let mut cmd = Command::new("sleep");
-        cmd.arg("30");
         let started = Instant::now();
 
-        let result = super::run_with_timeout_cancellable(cmd, GH_TIMEOUT, Some(id));
+        let result =
+            super::run_with_timeout_cancellable(player_command(STUCK), GH_TIMEOUT, Some(id));
 
         assert!(canceller.join().unwrap());
         let error = result.unwrap_err();
         assert!(matches!(error, GithubError::Cancelled), "{error:?}");
         assert_eq!(error.kind(), "cancelled");
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(started.elapsed() < at_most(GIVEN_UP_IN_TIME));
     }
 
     #[test]
@@ -873,13 +895,11 @@ mod tests {
         });
         let started = Instant::now();
 
-        let result = super::watched(Some(watch), || {
-            super::run_binary_cancellable("sleep", GH_TIMEOUT, &["30"], None, None, Some(id))
-        });
+        let result = super::watched(Some(watch), || run_player(STUCK, GH_TIMEOUT, Some(id)));
 
         assert!(canceller.join().unwrap());
         assert!(matches!(result, Err(GithubError::Cancelled)), "{result:?}");
-        assert!(started.elapsed() < Duration::from_secs(10));
+        assert!(started.elapsed() < at_most(GIVEN_UP_IN_TIME));
         assert!(!crate::proc::cancel::request(id));
     }
 
@@ -904,9 +924,7 @@ mod tests {
 
     #[test]
     fn a_timed_out_call_reports_it_rather_than_pretending_the_command_ran() {
-        let mut cmd = Command::new("sleep");
-        cmd.arg("30");
-        let message = run_with_timeout(cmd, Duration::from_millis(150))
+        let message = run_with_timeout(player_command(STUCK), Duration::from_millis(150))
             .err()
             .map(|err| err.to_string())
             .unwrap_or_default();
@@ -915,12 +933,9 @@ mod tests {
 
     #[test]
     fn a_command_that_finishes_keeps_its_output_and_exit_code() {
-        let mut cmd = Command::new("sh");
-        cmd.args(["-c", "printf out; printf err >&2; exit 3"]);
-        let result = run_with_timeout(cmd, GH_TIMEOUT).expect("command should run");
-        assert_eq!(result.stdout, "out");
-        assert_eq!(result.stderr, "err");
-        assert_eq!(result.exit_code, 3);
+        let result =
+            run_with_timeout(player_command(FINISHES), GH_TIMEOUT).expect("command should run");
+        finished_as_told(&result);
     }
 
     #[test]
@@ -1079,7 +1094,11 @@ mod tests {
         );
         assert_eq!(
             GithubError::NotFound.to_string(),
-            "The gh CLI is missing. Install it from cli.github.com, then restart Goodboy."
+            match cfg!(windows) {
+                true => "The gh CLI is missing. Install it from cli.github.com, then try again.",
+                false =>
+                    "The gh CLI is missing. Install it from cli.github.com, then restart Goodboy.",
+            }
         );
     }
 
@@ -1142,7 +1161,10 @@ mod tests {
     fn a_missing_gh_binary_tells_the_user_what_to_do() {
         let rendered = GithubError::NotFound.to_string();
         assert!(rendered.contains("cli.github.com"));
-        assert!(rendered.contains("restart Goodboy"));
+        assert!(rendered.contains(match cfg!(windows) {
+            true => "try again",
+            false => "restart Goodboy",
+        }));
     }
 
     #[test]
@@ -1370,43 +1392,19 @@ mod tests {
 
     #[test]
     fn a_grandchild_holding_the_pipe_cannot_outlive_the_timeout() {
-        let pid_file = std::env::temp_dir().join(format!(
-            "goodboy-gh-grandchild-{}-{}.pid",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
-        let script = format!(
-            "sleep 30 & echo $! > {}; echo started; exit 0",
-            pid_file.display()
-        );
-        let mut cmd = Command::new("sh");
-        cmd.args(["-c", &script]);
+        let ready = ReadyFile::new();
+        let mut cmd = Command::new(player_binary());
+        cmd.args(player_args());
+        cmd.envs(player_env("heir:ready,wait=90000 exit:0", ready.path()));
         let started = Instant::now();
 
-        let result = run_with_timeout(cmd, Duration::from_millis(400));
+        let result = run_with_timeout(cmd, at_most(TIME_TO_LEAVE_AN_HEIR));
 
         assert!(matches!(result, Err(GithubError::Timeout)));
-        assert!(started.elapsed() < Duration::from_secs(5));
-        let sleeper = std::fs::read_to_string(&pid_file)
-            .expect("the grandchild wrote its pid")
-            .trim()
-            .to_string();
-        let _ = std::fs::remove_file(&pid_file);
-        let mut alive = true;
-        for _ in 0..60 {
-            let probe = Command::new("kill")
-                .args(["-0", &sleeper])
-                .output()
-                .unwrap();
-            if !probe.status.success() {
-                alive = false;
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(50));
-        }
-        assert!(!alive, "the grandchild of a timed-out gh must not survive");
+        assert!(started.elapsed() < at_most(Duration::from_secs(5)));
+        assert!(
+            is_gone(ready.wait()),
+            "the grandchild of a timed-out gh must not survive"
+        );
     }
 }

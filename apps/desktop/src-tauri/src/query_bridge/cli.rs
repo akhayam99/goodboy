@@ -1,3 +1,4 @@
+use super::long_text;
 use super::protocol::{
     self, help_text, parse_argv, ArgvOutcome, QueryRequest, QueryResponse, MOUNT_ENV, RUN_ENV,
     SESSION_ENV, SUBCOMMAND, WORKSPACE_ENV,
@@ -6,8 +7,6 @@ use super::protocol::{
 pub(crate) fn dispatch() -> Option<i32> {
     let tokens: Vec<String> = std::env::args().skip(1).collect();
     let argv = query_argv(&tokens)?;
-    #[cfg(windows)]
-    crate::proc::windows_pipe::attach_parent_console_when_detached();
     match run(&argv) {
         Ok(out) => {
             println!("{}", out);
@@ -20,12 +19,26 @@ pub(crate) fn dispatch() -> Option<i32> {
     }
 }
 
+#[cfg(feature = "query-program")]
+pub(crate) fn explain() -> i32 {
+    eprintln!("{}", help_text(None));
+    2
+}
+
 fn query_argv(tokens: &[String]) -> Option<Vec<String>> {
     let (first, rest) = tokens.split_first()?;
     (first == SUBCOMMAND).then(|| rest.to_vec())
 }
 
+fn with_texts(argv: &[String], is_windows: bool) -> Result<Vec<String>, String> {
+    if !is_windows {
+        return Ok(argv.to_vec());
+    }
+    long_text::with_files_read(argv, long_text::bytes_of)
+}
+
 fn run(argv: &[String]) -> Result<String, String> {
+    let argv = &with_texts(argv, cfg!(windows))?;
     let parsed = match parse_argv(argv)? {
         ArgvOutcome::Help => return Ok(help_text(help_provider(argv))),
         ArgvOutcome::Parsed(parsed) => parsed,
@@ -40,6 +53,7 @@ fn run(argv: &[String]) -> Result<String, String> {
         ));
     }
     let project = project_scope(&parsed.args, argv);
+    let receipt = long_text::receipt_of(&parsed).filter(|_| cfg!(windows));
     let args = parsed.args;
     let request = QueryRequest {
         workspace_id: workspace_id.trim().to_string(),
@@ -60,9 +74,24 @@ fn run(argv: &[String]) -> Result<String, String> {
     }
     let data = response.data.unwrap_or(serde_json::Value::Null);
     if named_flag(argv, "json") {
-        return serde_json::to_string_pretty(&data).map_err(|error| error.to_string());
+        return serde_json::to_string_pretty(&with_receipt(data, receipt))
+            .map_err(|error| error.to_string());
     }
-    Ok(render(&data))
+    let answer = std::iter::once(render(&data)).chain(receipt);
+    let said: Vec<String> = answer.filter(|part| !part.is_empty()).collect();
+    Ok(said.join("\n"))
+}
+
+#[cfg(all(test, windows))]
+pub(crate) fn said_to(argv: &[String]) -> String {
+    run(argv).unwrap_or_else(|refusal| refusal)
+}
+
+fn with_receipt(mut data: serde_json::Value, receipt: Option<String>) -> serde_json::Value {
+    if let (Some(fields), Some(receipt)) = (data.as_object_mut(), receipt) {
+        fields.insert("received".to_string(), receipt.into());
+    }
+    data
 }
 
 fn bound_value(argv: &[String], name: &str, variable: &str) -> String {
@@ -230,6 +259,18 @@ mod tests {
 
     fn owned(tokens: &[&str]) -> Vec<String> {
         tokens.iter().map(|token| token.to_string()).collect()
+    }
+
+    #[test]
+    fn a_text_is_read_from_a_file_on_windows_only() {
+        let argv: Vec<String> = ["linear", "comment-create", "--body-file=gone.md"]
+            .map(str::to_string)
+            .to_vec();
+
+        assert_eq!(with_texts(&argv, false), Ok(argv.clone()));
+        assert!(with_texts(&argv, true)
+            .expect_err("no such file")
+            .contains("gone.md"));
     }
 
     #[test]
@@ -412,6 +453,24 @@ mod tests {
         assert_eq!(
             outcome.expect_err("no answer"),
             "Goodboy closed the connection without answering"
+        );
+    }
+
+    #[test]
+    fn the_receipt_joins_an_answer_that_has_fields_and_no_other() {
+        let receipt = || Some("received body: 2 characters".to_string());
+
+        assert_eq!(
+            with_receipt(serde_json::json!({ "id": 1 }), receipt()),
+            serde_json::json!({ "id": 1, "received": "received body: 2 characters" })
+        );
+        assert_eq!(
+            with_receipt(serde_json::json!([1]), receipt()),
+            serde_json::json!([1])
+        );
+        assert_eq!(
+            with_receipt(serde_json::json!({ "id": 1 }), None),
+            serde_json::json!({ "id": 1 })
         );
     }
 

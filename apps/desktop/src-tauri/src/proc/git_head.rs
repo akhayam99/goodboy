@@ -110,7 +110,7 @@ pub(crate) fn linked_repo_of(path: &Path) -> Option<LinkedRepo> {
         if dirs.head_dir == dirs.common_dir {
             return None;
         }
-        let common = std::fs::canonicalize(&dirs.common_dir).ok()?;
+        let common = crate::util::native_path::canonicalize(&dirs.common_dir).ok()?;
         if common.file_name()? != ".git" {
             return None;
         }
@@ -649,7 +649,7 @@ mod tests {
             linked_repo_of(&linked.join("src")),
             Some(LinkedRepo {
                 checkout: linked.clone(),
-                main: std::fs::canonicalize(&main).expect("main")
+                main: crate::util::native_path::canonicalize(&main).expect("main")
             })
         );
         assert_eq!(linked_repo_of(&main), None);

@@ -30,21 +30,27 @@ finds one.
   never stored in the clear. A trusted repository keeps its own config, a pinned
   ssh key included
   ([cli-flags.md](../providers/cli-flags.md#a-git-config-that-runs-programs)).
+- **The local git config is read by us and parsed by git**, which gets the text on
+  its input (`repo_trust/git_config.rs`), so no spelling of a path can hide it. A
+  config that can't be read or parsed asks for trust, like one that runs a
+  program: unknown is never clean.
 - **A branch name that comes from outside** is checked by
   `ref_argument_problem` (no leading dash, no whitespace, no revision syntax)
   and sits after `END_OF_OPTIONS` (`--end-of-options`) in `git worktree add`, so
   git reads it as a name and never as a flag. `worktree_create` runs the check
   on an existing branch too.
-- **`batch_auth()`** also blanks the askpass helpers and puts ssh in batch
-  mode. `worktree::git` uses it; the other callers keep their own auth.
+- **`batch_auth()`** also blanks the askpass helpers, puts ssh in batch mode and, on
+  Windows, keeps Git Credential Manager from opening a window (`GCM_INTERACTIVE=0`). `worktree::git` uses it; the other callers keep their own auth.
 - **`login_env()`** starts git with the login environment, for the one caller
   whose `pre-push` hook needs it (`remote_auth::run_git_authenticated`, which
   returns `GitError`).
 - **The saved GitHub token reaches the credential helper only.** Git and its
   hooks start without it. The helper reads it from a private pipe that lasts as
-  long as the call (`TokenDoor` in `remote_auth/token_door.rs`), so on macOS and
-  Linux it is never written to a file. A hook runs as you, so one that looks for
-  the pipe on purpose can still read it.
+  long as the call (`TokenDoor` in `remote_auth/token_door.rs`): a fifo on macOS
+  and Linux, a named pipe only you can open on Windows. It is never written to a
+  file. A hook runs as you, so one that looks for the pipe on purpose can still
+  read it. The Windows address keeps its backslashes, because Git's own shell
+  finds no pipe behind `//./pipe/name`.
 - **`english()`** forces `LC_ALL=C`. A caller that matches git's error text
   (the worktree removal retry, the fetch that tells a missing branch from an
   outage) must use it, because git translates its messages. The fetches of a
@@ -71,14 +77,10 @@ from "already ended", so the webview closes that gap: `stopCancellable` sends th
 Stop again every 100 ms while its action still holds the key, and stops sending when
 the action ends. A Stop that lands before Rust registered the id is heard on the
 next send, and a Stop after the end sends nothing. The wait
-loop in `proc::git` polls the flag every 25 ms, kills the child's whole process
-group the way a timeout does and returns `GitError::Cancelled`, which the wire
-shows as kind `cancelled` (`GithubError::Cancelled`). A child that exits with
-success while the kill lands counts as finished, never as cancelled.
-
-Stop kills on unix only (`process_group::CAN_TERMINATE`). Where the group cannot be
-killed, the wait loop ignores the flag and the push or the create runs to its own
-end and reports its own result, never a false `cancelled`.
+loop in `proc::git` polls the flag every 25 ms, ends the whole tree of the child
+the way a timeout does, on every system, and returns `GitError::Cancelled`,
+which the wire shows as kind `cancelled` (`GithubError::Cancelled`). A child that
+exits with success while the kill lands counts as finished, never as cancelled.
 
 A cancel cannot leave half a state: git moves the remote ref in its last step, so a
 killed push leaves the remote as it was or fully pushed. The tracking ref in the
@@ -199,6 +201,10 @@ its Undo, Restore a file and its Undo. The commands live in
   first, untracked text too, then writes the version of the merge base or deletes the
   file. `worktree_put_back_file` writes the kept text back, only while the file is still
   what the restore wrote.
+- Not every disk keeps the mark of a script or a link: Windows keeps none, and git says so
+  in `core.fileMode` and `core.symlinks`. Where a file is compared with its git version,
+  here and when work moves to a worktree, `disk_modes.rs` compares only what that disk
+  can hold. The text always counts.
 - `worktree_undo_candidate` (`candidates/undo_landing.rs`) takes an applied fix back. A
   fix in the files goes back from the tree after it to the tree before it, on the paths
   of the fix only, and only while they are what the fix wrote. A fix that landed as

@@ -4,8 +4,8 @@
 > not ours, or a lawyer asks what the app carries. **Not for** the dependency
 > rules, which live in [docs/dependencies.md](docs/dependencies.md).
 
-Goodboy's speech engine helper (`apps/desktop/src-tauri/helpers/transcribe`)
-and the fonts the app bundles carry the components below. The app ships this file inside its bundle, with
+Goodboy's speech engine helper (`apps/desktop/src-tauri/helpers/transcribe`),
+the fonts and the emoji names the app bundles carry the components below. The app ships this file inside its bundle, with
 the licence texts. The models are never bundled: the app downloads each one
 after install from Goodboy's own release tags, which carry the licence text of
 each model beside its file.
@@ -21,6 +21,39 @@ The terminal font. Two latin subsets, regular and bold, ship in
 Authors (https://github.com/JetBrains/JetBrainsMono). SIL Open Font License,
 Version 1.1. The licence text sits beside the fonts in
 `JetBrainsMono.LICENSE.txt`.
+
+## Emoji names
+
+The names Slack gives its standard emoji, with the character of each, ship in
+`apps/desktop/src/shared/slackEmoji/slackEmoji.generated.json`. The
+file is written by `node scripts/generate-slack-emoji.mjs <emoji.json>` from
+the `emoji.json` of `emoji-datasource` 16.0.0
+(https://github.com/iamcal/emoji-data). Only names and characters are taken, no
+picture. MIT.
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2013 Cal Henderson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## whisper.cpp and ggml
 

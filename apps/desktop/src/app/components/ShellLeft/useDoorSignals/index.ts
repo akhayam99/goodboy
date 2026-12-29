@@ -19,6 +19,11 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       : (state.taskNewKeys[state.currentWorkspaceId]?.length ?? 0),
   );
   const currentWorkspaceId = useAppStore((state) => state.currentWorkspaceId);
+  const teamWaiting = useAppStore((state) =>
+    state.currentWorkspaceId === null
+      ? null
+      : (state.teamFeeds[state.currentWorkspaceId]?.waiting ?? null),
+  );
   const sessions = useSessions();
   const attention = useWorkspaceAttention({ workspaceId: currentWorkspaceId, sessions });
   const nowMs = useNow(PROVIDER_CLOCK_MS);
@@ -37,11 +42,16 @@ export const useDoorSignals = ({}: Params): Partial<Record<ColumnDoorId, DoorSig
       }),
       inbox: doorSignalOf({ kind: 'inbox', count: taskNewCount }),
       chat: doorSignalOf({ kind: 'chat', count: runningCount, hasUnread }),
+      team: doorSignalOf({
+        kind: 'team',
+        count: teamWaiting?.count ?? 0,
+        hasUnread: teamWaiting?.hasNew === true,
+      }),
       connections: doorSignalOf({
         kind: 'connections',
         reasons: connectionsAttention === null ? [] : [connectionsAttention],
       }),
     }),
-    [attention, taskNewCount, runningCount, hasUnread, connectionsAttention],
+    [attention, taskNewCount, runningCount, hasUnread, teamWaiting, connectionsAttention],
   );
 };

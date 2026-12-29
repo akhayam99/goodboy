@@ -55,8 +55,6 @@ mod integration_credentials;
 mod integrations;
 mod jira;
 mod last_crash;
-#[cfg(windows)]
-mod launch_smoke;
 mod launch_stamp;
 mod linear;
 mod live_child;
@@ -64,6 +62,8 @@ mod live_work;
 mod local_image;
 mod local_model;
 mod logging;
+#[cfg(all(test, unix))]
+mod mac_and_linux_tests;
 mod mail;
 mod mail_sender;
 mod mcp_claude_config;
@@ -128,6 +128,7 @@ mod turn_backlog;
 mod turn_delivery;
 mod turn_live;
 mod turn_quiet;
+mod update_offer;
 mod usage_probe;
 mod util;
 mod voice;
@@ -196,17 +197,26 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
 
 const WINDOW_REVEAL_FALLBACK: std::time::Duration = std::time::Duration::from_secs(3);
 
+pub fn keep_libraries_to_the_system() {
+    #[cfg(windows)]
+    platform::library_search::keep_to_our_folder_and_the_system();
+}
+
 pub fn run_query_cli() -> Option<i32> {
     providers::once_allows::dispatch().or_else(query_bridge::run_cli)
 }
 
-#[cfg(windows)]
-pub fn run_launch_smoke() -> Option<i32> {
-    launch_smoke::dispatch()
+#[cfg(feature = "query-program")]
+pub fn run_agent_program() -> i32 {
+    run_query_cli().unwrap_or_else(query_bridge::explain)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let database_path = db::resolve_db_path().unwrap_or_default();
+    let Some(place) = platform::one_app::take(&database_path) else {
+        return;
+    };
     last_crash::install_panic_hook();
     launch_stamp::record();
     boot_breadcrumb::record("process-start", Some("start"));
@@ -268,6 +278,9 @@ pub fn run() {
             if let tauri::WindowEvent::Focused(is_focused) = event {
                 voice::fn_key_focus_changed(window.app_handle(), window.label(), *is_focused);
                 calendar::alerts_window::on_main_focus_changed(window);
+                if *is_focused {
+                    slack::reader::window_came_front(window.app_handle());
+                }
                 return;
             }
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
@@ -282,6 +295,7 @@ pub fn run() {
                 .state::<window_close::CloseClaims>()
                 .forget(window.label());
             browser::forget_window(window.app_handle(), window.label());
+            slack::reader::window_left(window.app_handle(), window.label());
             if let Some(presence) = window
                 .app_handle()
                 .try_state::<meeting_recorder::presence::PresenceService>()
@@ -325,6 +339,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_notification::init());
+    #[cfg(windows)]
+    let builder = builder.plugin(platform::browser_keys::plugin());
 
     let builder = match database {
         Some(database) => builder.manage(database),
@@ -349,6 +365,8 @@ pub fn run() {
         .manage(jira_token_cache)
         .manage(bitbucket_token_cache)
         .manage(slack_token_cache)
+        .manage(slack::desk::SlackDesk::default())
+        .manage(slack::reader::SlackReaders::default())
         .manage(frame_protocol::FrameStages::default())
         .manage(dropped_paths::DroppedPaths::default())
         .manage(window_close::CloseClaims::default())
@@ -364,6 +382,8 @@ pub fn run() {
         .setup(move |app| {
             use tauri::Manager;
             logging::init(app.handle());
+            place.is_drawn_by(app.handle());
+            app.manage(place);
             query_bridge::start(app.handle().clone());
             let resumed = app.handle().clone();
             tauri::async_runtime::spawn(async move {
@@ -404,6 +424,12 @@ pub fn run() {
                 );
             }
             std::thread::spawn(history::clean_stale_copies);
+            if cfg!(windows) {
+                let trash_handle = app.handle().clone();
+                std::thread::spawn(move || {
+                    worktree::delete_left_trash(&trash_handle.state::<db::Db>().0);
+                });
+            }
             if let Some(dir) = terminal::scrollback_dir_of(app.handle()) {
                 std::thread::spawn(move || {
                     terminal_scrollback::prune_stale(
@@ -433,8 +459,7 @@ pub fn run() {
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(desktop)]
-            app.handle()
-                .plugin(tauri_plugin_updater::Builder::new().build())?;
+            app.handle().plugin(update_offer::plugin())?;
             let windows = app.webview_windows();
             if !windows.is_empty() {
                 boot_breadcrumb::record("window-created", Some("ok"));
@@ -765,7 +790,6 @@ pub fn run() {
             worktree_writer::worktree_write_set_acquire,
             worktree_writer::worktree_write_set_release,
             query_bridge::query_bridge_serving,
-            query_bridge::query_bridge_invocation,
             query_bridge::project::project_materialize_result,
             query_bridge::tool_need::tool_need_answer,
             query_bridge::mount::mount_command_result,
@@ -1007,6 +1031,10 @@ pub fn run() {
             slack::slack_list_users,
             slack::slack_post_reply,
             slack::slack_add_reaction,
+            slack::remove_reaction::slack_remove_reaction,
+            slack::reader::slack_reader_watch,
+            slack::reader::slack_reader_open_thread,
+            slack::reader::slack_snapshot,
             browser::commands::browser_tab_open,
             browser::commands::browser_tab_open_local,
             browser::commands::browser_tab_place,
@@ -1086,6 +1114,11 @@ pub fn run() {
                     reply.shutdown();
                 }
                 drain_child_processes(app, true);
+            }
+            if matches!(event, tauri::RunEvent::Exit) {
+                if let Some(place) = tauri::Manager::try_state::<platform::one_app::Place>(app) {
+                    place.leave();
+                }
             }
         });
 }

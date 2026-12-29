@@ -31,6 +31,7 @@ fn repo_with(name: &str, file: &str, body: &str) -> PathBuf {
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);
     git_ok(&root, &["config", "commit.gpgsign", "false"]);
+    git_ok(&root, &["config", "core.autocrlf", "false"]);
     std::fs::write(root.join(file), body).unwrap();
     git_ok(&root, &["add", file]);
     git_ok(&root, &["commit", "-m", "base"]);
@@ -90,6 +91,45 @@ fn an_exact_edit_is_written_and_committed_with_the_subject_the_lead_gave() {
         "docs: fix receive"
     );
     assert_eq!(git_ok(&root, &["status", "--porcelain"]), "");
+}
+
+#[test]
+fn an_edit_of_several_lines_lands_in_a_file_with_windows_line_ends() {
+    let body = README.replace('\n', "\r\n");
+    let root = repo_with("lead-edit-crlf", "README.md", &body);
+
+    lead_edit_apply_blocking(args(
+        &root,
+        vec![part(
+            "README.md",
+            "# notify-relay\n\nWe recieve",
+            "# notify-relay\n\nNew here.\nWe receive",
+        )],
+    ))
+    .unwrap();
+
+    assert_eq!(
+        std::fs::read_to_string(root.join("README.md")).unwrap(),
+        "# notify-relay\r\n\r\nNew here.\r\nWe receive webhooks from payments-api.\r\n"
+    );
+}
+
+#[test]
+fn a_file_with_mixed_line_ends_is_matched_as_written() {
+    let root = repo_with("lead-edit-mixed", "a.md", "one\r\ntwo\nthree\n");
+
+    lead_edit_apply_blocking(args(&root, vec![part("a.md", "two\nthree", "two\nfour")])).unwrap();
+    let error = lead_edit_apply_blocking(LeadEditApplyArgs {
+        edit_key: "lead-edit:run-2".to_string(),
+        ..args(&root, vec![part("a.md", "one\ntwo", "uno\ntwo")])
+    })
+    .unwrap_err();
+
+    assert_eq!(code_of(error), "stale");
+    assert_eq!(
+        std::fs::read_to_string(root.join("a.md")).unwrap(),
+        "one\r\ntwo\nfour\n"
+    );
 }
 
 #[test]

@@ -15,13 +15,23 @@ describe('inbox filter storage', () => {
   });
 
   it('round-trips the type and the single source', () => {
-    writeInboxFilters({ workspaceId, kind: 'thread', source: 'slack' });
+    writeInboxFilters({ workspaceId, kind: 'error', source: 'sentry' });
 
-    expect(readInboxFilters({ workspaceId })).toEqual({ kind: 'thread', source: 'slack' });
+    expect(readInboxFilters({ workspaceId })).toEqual({ kind: 'error', source: 'sentry' });
     expect(JSON.parse(localStorage.getItem(KEY) ?? '')).toEqual({
-      kindFilter: 'thread',
-      source: 'slack',
+      kindFilter: 'error',
+      source: 'sentry',
     });
+  });
+
+  it.each([
+    { kindFilter: 'thread', source: 'slack' },
+    { kindFilter: 'thread', providers: ['slack'] },
+  ])('reads the Slack threads of an older version, %o, as every task', (saved) => {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+
+    expect(readInboxFilters({ workspaceId })?.source ?? null).toBeNull();
+    expect(readInboxFilters({ workspaceId })?.kind ?? 'all').toBe('all');
   });
 
   it('scopes the persisted filters per workspace', () => {
@@ -45,7 +55,7 @@ describe('inbox filter storage', () => {
   it('keeps the first provider of a legacy multi-select as the source', () => {
     localStorage.setItem(
       KEY,
-      JSON.stringify({ kindFilter: 'all', providers: ['slack', 'github'] }),
+      JSON.stringify({ kindFilter: 'all', providers: ['linear', 'github'] }),
     );
 
     expect(readInboxFilters({ workspaceId })).toEqual({ kind: 'all', source: 'github' });

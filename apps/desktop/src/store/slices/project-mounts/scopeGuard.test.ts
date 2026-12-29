@@ -148,6 +148,7 @@ const guardFor = ({
     workingDir: entry.mounts[0]?.worktreePath ?? SCRATCH_DIR,
     projects: entry.projects,
     mounts: entry.mounts,
+    isWindows: false,
   });
 
 const DEPENDENCY_LINE =
@@ -230,7 +231,12 @@ describe('buildScopeGuard', () => {
       starredAt: NOW,
       description: 'Checkout pages for Harborline',
     };
-    const guard = buildScopeGuard({ ...base, projects: [app, starredWeb], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app, starredWeb],
+      mounts: [appMount],
+      isWindows: false,
+    });
     const lines = guard.split('\n');
     const webLine = lines.findIndex((line) => line.startsWith('- web '));
     const appLine = lines.findIndex((line) => line.startsWith('- app '));
@@ -244,12 +250,22 @@ describe('buildScopeGuard', () => {
   });
 
   it('leaves the starred-first rule out when nothing is starred', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app, web], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app, web],
+      mounts: [appMount],
+      isWindows: false,
+    });
     expect(guard).not.toContain('starred');
   });
 
   it('teaches the inventory and the marker while another project stays unmounted', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app, web], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app, web],
+      mounts: [appMount],
+      isWindows: false,
+    });
 
     expect(guard).toContain('[worktree-scope]');
     expect(guard).toContain(
@@ -276,7 +292,12 @@ describe('buildScopeGuard', () => {
   });
 
   it('puts the reading entitlement before the execution context', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app, web], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app, web],
+      mounts: [appMount],
+      isWindows: false,
+    });
     const lines = guard.split('\n');
 
     expect(lines.indexOf(READING_ENTITLEMENT)).toBeGreaterThan(-1);
@@ -297,6 +318,7 @@ describe('buildScopeGuard', () => {
       projects: [app, web],
       mounts: [appMount],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     const materializeLines = guard
@@ -313,6 +335,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [appMount],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     const lines = guard.split('\n').filter((line) => line.includes('query mount list'));
@@ -322,13 +345,23 @@ describe('buildScopeGuard', () => {
   });
 
   it('says nothing about mount verbs while the bridge is silent', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app],
+      mounts: [appMount],
+      isWindows: false,
+    });
 
     expect(guard).not.toContain('query mount list');
   });
 
   it('keeps the inventory and the reading entitlement once every project is mounted', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app],
+      mounts: [appMount],
+      isWindows: false,
+    });
 
     expect(guard).toContain('[worktree-scope]');
     expect(guard).toContain(
@@ -346,6 +379,7 @@ describe('buildScopeGuard', () => {
       workingDir: webMount.worktreePath,
       projects: [app, web],
       mounts: [appMount, webMount],
+      isWindows: false,
     });
 
     expect(guard).toContain('[projects-scope]');
@@ -370,6 +404,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [appMount, appFork],
       activeMountId: appMount.mountId ?? null,
+      isWindows: false,
     });
 
     expect(guard).toContain(
@@ -390,6 +425,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [appMount],
       activeMountId: appMount.mountId ?? null,
+      isWindows: false,
     });
 
     expect(guard).toContain(
@@ -398,7 +434,12 @@ describe('buildScopeGuard', () => {
   });
 
   it('drops the mount half of the execution line when no mount is active', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app],
+      mounts: [appMount],
+      isWindows: false,
+    });
 
     expect(guard).toContain(
       'This process starts in /tmp/app/.goodboy/worktrees/goal. That fixes where it runs for this turn.',
@@ -414,6 +455,7 @@ describe('buildScopeGuard', () => {
         { ...appMount, isAttached: false },
         { ...appFork, diskState: 'missing' },
       ],
+      isWindows: false,
     });
 
     expect(guard).toContain('at /tmp/app/.goodboy/worktrees/goal (detached)');
@@ -428,6 +470,7 @@ describe('buildScopeGuard', () => {
       workingDir: appMount.worktreePath,
       isBridgeServing: true,
       isAutoChild: true,
+      isWindows: false,
     });
 
     expect(guard).toContain(`Yours, you write here: ${appMount.worktreePath}.`);
@@ -437,7 +480,13 @@ describe('buildScopeGuard', () => {
   });
 
   it('leaves the push, fork and switch lines out of a child and keeps them for a hand turn', () => {
-    const input = { ...base, projects: [app], mounts: [appMount], isBridgeServing: true };
+    const input = {
+      ...base,
+      projects: [app],
+      mounts: [appMount],
+      isBridgeServing: true,
+      isWindows: false,
+    };
     const child = buildScopeGuard({ ...input, isAutoChild: true });
     for (const phrase of ['mount fork', 'mount switch', 'query github push', 'pr-create']) {
       expect(child).not.toContain(phrase);
@@ -456,6 +505,7 @@ describe('buildScopeGuard', () => {
       canWrite: false,
       isBridgeServing: true,
       isAutoChild: true,
+      isWindows: false,
     });
     expect(guard).toContain('Yours: nothing to write.');
     expect(guard).not.toContain('mount fork');
@@ -467,6 +517,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [appMount],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).toContain(
@@ -487,6 +538,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [appMount],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).toContain('`mount fork` is the ONE way to make a new branch or worktree');
@@ -511,6 +563,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [appMount],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(guard).toContain('names each one `<type>/<kebab-desc>`');
@@ -520,7 +573,12 @@ describe('buildScopeGuard', () => {
   });
 
   it('leaves the branch rules out while the bridge is silent for a writer', () => {
-    const guard = buildScopeGuard({ ...base, projects: [app], mounts: [appMount] });
+    const guard = buildScopeGuard({
+      ...base,
+      projects: [app],
+      mounts: [appMount],
+      isWindows: false,
+    });
 
     expect(guard).not.toContain('`mount fork` is the ONE way');
     expect(guard).not.toContain('NEVER run `git worktree add`');
@@ -532,6 +590,7 @@ describe('buildScopeGuard', () => {
       canWrite: false,
       projects: [app],
       mounts: [appMount],
+      isWindows: false,
     });
     const mountless = buildScopeGuard({
       ...base,
@@ -539,6 +598,7 @@ describe('buildScopeGuard', () => {
       projects: [app],
       mounts: [],
       isBridgeServing: true,
+      isWindows: false,
     });
 
     expect(silent).not.toContain('<kebab-desc>');
@@ -551,6 +611,7 @@ describe('buildScopeGuard', () => {
       workingDir: SCRATCH_DIR,
       projects: [app, web],
       mounts: [],
+      isWindows: false,
     });
 
     expect(guard).toContain('[projects-scope]');
@@ -595,6 +656,7 @@ describe('buildScopeGuard', () => {
       projects: [folder],
       mounts: [folderMount],
       isSessionDirScope: true,
+      isWindows: false,
     });
 
     expect(guard).toContain('[session-directory-scope]');
@@ -618,6 +680,7 @@ describe('buildScopeGuard during the first lap', () => {
       isSessionDirScope: false,
       firstLapProject: app,
       canWrite,
+      isWindows: false,
     });
 
   it('tells a writing agent it works on main in the project folder and commits nothing', () => {
@@ -665,6 +728,7 @@ describe('buildScopeGuard for a plain folder that works in place', () => {
         .filter((project) => project.kind === 'folder')
         .map((folder) => ({ folder, purpose: folder.id === acmeNotes.id ? purpose : null })),
       canWrite,
+      isWindows: false,
     });
 
   it('tags the turn folder-scope and names the folder it writes in', () => {

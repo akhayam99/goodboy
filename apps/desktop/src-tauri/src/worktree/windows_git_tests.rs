@@ -3,12 +3,14 @@ use super::folder::remove_worktree_folder_allowing;
 use super::git::{git, git_english};
 use super::remove::{remove_through_trash, remove_worktree_checked_with};
 use super::root::worktrees_parent;
-use super::types::{CreateArgs, WorktreeRemovalMode, WorktreeRemovalResult};
+use super::types::{CreateArgs, WorktreeRemovalMode, WorktreeRemovalReason, WorktreeRemovalResult};
 use crate::util::native_path;
 use std::os::windows::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::time::Duration;
+
+const FILE_SHARE_READ: u32 = 1;
 
 struct Scratch(PathBuf);
 
@@ -161,6 +163,47 @@ fn a_worktree_with_a_locked_file_is_removed_once_the_lock_goes_then_pruned() {
         .filter(|entry| entry.file_name().to_string_lossy().starts_with(".trash-"))
         .collect();
     assert!(leftovers.is_empty(), "trash left behind");
+}
+
+#[test]
+fn a_file_written_while_the_removal_waits_keeps_the_worktree() {
+    let root = scratch("late");
+    let repo = repo_in(&root.0);
+    let worktree = root.0.join("late");
+    git(
+        &repo,
+        &["worktree", "add", "-q", "-b", "late", &text(&worktree)],
+    )
+    .expect("worktree add");
+    let held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(worktree.join("README.md"))
+        .expect("hold the file");
+    let late = worktree.join("notes.md");
+    let written = late.clone();
+    let writer = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(100));
+        std::fs::write(written, "keep\n").expect("a late file");
+        std::thread::sleep(Duration::from_millis(1100));
+        drop(held);
+    });
+
+    let result = remove_worktree_checked_with(
+        &repo,
+        &worktree,
+        WorktreeRemovalMode::Safe,
+        &mut |cwd, args| git_english(cwd, args),
+        &mut |_| false,
+    )
+    .expect("an answer");
+    writer.join().expect("writer thread");
+
+    let WorktreeRemovalResult::Kept { reasons, .. } = result else {
+        panic!("expected kept result, found {result:?}");
+    };
+    assert_eq!(reasons, vec![WorktreeRemovalReason::UntrackedFiles]);
+    assert_eq!(std::fs::read_to_string(late).unwrap(), "keep\n");
 }
 
 #[test]

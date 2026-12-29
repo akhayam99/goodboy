@@ -57,7 +57,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the place chords', () => {
-  it('opens the page of each place on its number, in rail order', () => {
+  it('opens the page of each place on its number', () => {
     render(<Harness />);
 
     pressShortcut({ id: 'place.3' });
@@ -71,6 +71,12 @@ describe('the place chords', () => {
 
     pressShortcut({ id: 'place.7' });
     expect(useAppStore.getState().appStudio?.kind).toBe('connections');
+
+    pressShortcut({ id: 'place.9' });
+    expect(useAppStore.getState().appStudio?.kind).toBe('mail');
+
+    pressShortcut({ id: 'place.10' });
+    expect(useAppStore.getState().appStudio?.kind).toBe('team');
   });
 
   it('opens Home on the first number and the board on the second, over an open page', () => {

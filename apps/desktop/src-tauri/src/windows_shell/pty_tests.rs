@@ -1,235 +1,234 @@
-use std::io::Read;
-use std::sync::mpsc::{channel, Receiver};
-use std::sync::{Arc, Mutex};
-use std::thread;
-use std::time::{Duration, Instant};
-
-use portable_pty::{native_pty_system, CommandBuilder, PtySize};
-
 use super::*;
-use crate::proc::pty::{attach, Attached, CursorReply, PtyChild};
+use crate::proc::pty::contract_tests::Tab;
+use crate::proc::tree::Road;
 use crate::terminal_exit_mark::{ExitMark, ExitMarks};
 
-const EOF_BUDGET: Duration = Duration::from_secs(15);
-
-struct Session {
-    child: PtyChild,
-    attached: Attached,
-    output: Arc<Mutex<Vec<u8>>>,
-    ended: Receiver<()>,
-}
-
-fn open(mut command: CommandBuilder) -> Session {
-    let pair = native_pty_system()
-        .openpty(PtySize {
-            rows: 24,
-            cols: 100,
-            pixel_width: 0,
-            pixel_height: 0,
-        })
-        .expect("open pty");
-    command.cwd(std::env::temp_dir());
-    command.env("PATH", crate::path_env::resolved_path());
-    let child = crate::path_env::spawn_pty(pair.slave.as_ref(), command).expect("spawn");
-    drop(pair.slave);
-    let mut attached = attach(pair.master, &child, CursorReply::FromApp).expect("attach");
-    let mut reader = std::mem::replace(&mut attached.reader, Box::new(std::io::empty()));
-    let output = Arc::new(Mutex::new(Vec::new()));
-    let (done, ended) = channel();
-    let sink = Arc::clone(&output);
-    thread::spawn(move || {
-        let mut buffer = [0u8; 4096];
-        loop {
-            match reader.read(&mut buffer) {
-                Ok(0) | Err(_) => break,
-                Ok(count) => sink.lock().unwrap().extend_from_slice(&buffer[..count]),
-            }
-        }
-        let _ = done.send(());
-    });
-    Session {
-        child,
-        attached,
-        output,
-        ended,
-    }
-}
-
-fn text_of(session: &Session) -> String {
-    String::from_utf8_lossy(&session.output.lock().unwrap()).into_owned()
-}
-
-fn marks_of(session: &Session) -> Vec<ExitMark> {
-    let bytes = session.output.lock().unwrap().clone();
+fn marks_of(tab: &Tab) -> Vec<ExitMark> {
     let mut marks = ExitMarks::default();
-    bytes
+    tab.heard()
         .chunks(512)
         .filter_map(|chunk| marks.feed(chunk))
         .collect()
 }
 
-fn wait_for(session: &Session, what: &str, check: impl Fn(&Session) -> bool) {
-    let deadline = Instant::now() + Duration::from_secs(60);
-    while !check(session) {
-        assert!(
-            Instant::now() < deadline,
-            "{what} never came: {:?}",
-            text_of(session)
-        );
-        thread::sleep(Duration::from_millis(50));
-    }
-}
-
-fn send(session: &Session, line: &str) {
-    session
-        .attached
+fn typed(tab: &Tab, line: &str) {
+    tab.attached
         .input
         .send(format!("{line}\r").into_bytes())
-        .expect("send");
+        .expect("type a line");
 }
 
-fn resize(session: &Session) {
-    session
-        .attached
-        .master
-        .resize(PtySize {
-            rows: 40,
-            cols: 132,
-            pixel_width: 0,
-            pixel_height: 0,
-        })
-        .expect("resize");
+const CLEAR_LINE: &str = "\u{1b}[1;5F\u{1b}[1;5H";
+const SHIFT_ENTER: &str = "\u{1b}[13;28;13;1;16;1_\u{1b}[13;28;13;0;16;1_";
+
+fn every_powershell() -> [PathBuf; 2] {
+    let built_in = crate::path_env::system32()
+        .join("WindowsPowerShell")
+        .join("v1.0")
+        .join("powershell.exe");
+    [built_in, powershell()]
 }
 
-fn exit_code_after(mut session: Session, line: &str) -> u32 {
-    send(&session, line);
-    let deadline = Instant::now() + Duration::from_secs(30);
-    let status = loop {
-        if let Some(status) = session.child.try_wait().expect("try wait") {
-            break status;
-        }
-        assert!(Instant::now() < deadline, "the shell never exited");
-        thread::sleep(Duration::from_millis(20));
-    };
-    drop(session.attached);
-    assert!(
-        session.ended.recv_timeout(EOF_BUDGET).is_ok(),
-        "the reader hung after a clean exit"
+fn marked_args() -> Vec<String> {
+    terminal_args(TerminalArgs {
+        is_marked: true,
+        needs_policy: false,
+    })
+}
+
+fn marked(shell: &Path) -> Tab {
+    let mut command = portable_pty::CommandBuilder::new(shell);
+    command.args(marked_args());
+    let tab = Tab::with(Road::Shell, command);
+    tab.wait_for("PS ");
+    tab
+}
+
+fn wait_for_code(tab: &Tab, code: i32, command: &str) {
+    tab.wait_until(command, |tab| {
+        marks_of(tab)
+            .iter()
+            .any(|mark| mark.code == code && mark.command.as_deref() == Some(command))
+    });
+}
+
+#[test]
+fn the_terminal_is_powershell_and_marks_how_each_command_ended() {
+    let mut tab = Tab::with(Road::Shell, terminal_command(true));
+
+    for (command, code) in [
+        ("cmd /c exit 3", 3),
+        ("Write-Output goodboy-$(6*7)", 0),
+        ("Get-Item C:\\goodboy\\no\\such\\file", 1),
+        ("cmd /c exit 5", 5),
+        ("Write-Output caff\u{e8}", 0),
+    ] {
+        typed(&tab, command);
+        wait_for_code(&tab, code, command);
+    }
+
+    assert!(tab.text().contains("goodboy-42"));
+    typed(&tab, "exit 0");
+    assert_eq!(tab.exit_code(), 0);
+    assert!(tab.is_heard_to_its_end());
+}
+
+#[test]
+fn a_prompt_of_the_person_still_reads_how_the_command_ended() {
+    let mut tab = Tab::with(Road::Shell, terminal_command(true));
+
+    typed(
+        &tab,
+        "function prompt { 'mine-' + $? + $LASTEXITCODE + '> ' }",
     );
-    status.exit_code()
+    typed(&tab, marked_args().last().expect("the exit mark"));
+    typed(&tab, "cmd /c exit 6");
+
+    tab.wait_for("mine-False6>");
+    wait_for_code(&tab, 6, "cmd /c exit 6");
+    typed(&tab, "exit 0");
+    assert_eq!(tab.exit_code(), 0);
 }
 
 #[test]
-fn the_terminal_runs_powershell_and_marks_each_exit_code() {
-    let command = terminal_command(true);
-    let program = command.get_argv()[0].to_string_lossy().to_lowercase();
+fn a_terminal_without_marks_is_plain_powershell() {
+    let mut tab = Tab::with(Road::Shell, terminal_command(false));
+
+    typed(&tab, "cmd /c exit 4");
+    typed(&tab, "Write-Output goodboy-$(2*21)");
+    tab.wait_for("goodboy-42");
+
+    assert!(marks_of(&tab).is_empty());
+    typed(&tab, "exit 0");
+    assert_eq!(tab.exit_code(), 0);
+}
+
+#[test]
+fn a_script_of_npm_starts_in_the_inbox_powershell_when_nobody_set_a_policy() {
+    let [inbox, _] = every_powershell();
+    let mut command = portable_pty::CommandBuilder::new(inbox);
+    command.args(terminal_args(TerminalArgs {
+        is_marked: true,
+        needs_policy: true,
+    }));
+    let folder = std::env::temp_dir().join(format!("harborline policy {}", crate::util::uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("a folder");
+    let script = folder.join("harborline.ps1");
+    std::fs::write(&script, "'goodboy-' + (6 * 7)").expect("a script");
+    let mut tab = Tab::with(Road::Shell, command);
+
+    typed(&tab, &format!("& '{}'", script.display()));
+    tab.wait_for("goodboy-42");
+    typed(&tab, "'policy-' + (Get-ExecutionPolicy -Scope Process)");
+    tab.wait_for("policy-RemoteSigned");
+
+    typed(&tab, "exit 0");
+    assert_eq!(tab.exit_code(), 0);
+    std::fs::remove_dir_all(folder).expect("clean up");
+}
+
+#[test]
+fn a_script_runs_in_git_bash() {
+    let bash = git_bash().expect("the runner has Git for Windows");
+    assert!(bash.ends_with("bin\\bash.exe"), "{}", bash.display());
+    let script = "echo \"goodboy-$((40+2))\"\nexit 5";
+
+    let mut tab = Tab::with(Road::Run, script_command(script).expect("git bash"));
+
+    assert_eq!(tab.exit_code(), 5);
+    assert!(tab.is_heard_to_its_end());
+    assert!(tab.text().contains("goodboy-42"), "{:?}", tab.text());
+}
+
+#[test]
+fn a_hidden_script_arrives_whole_with_its_quotes_and_lines() {
+    let script = "$word = 'good'\nWrite-Output \"$word boy, 50% \u{e8}\"\nexit 9";
+
+    let mut tab = Tab::with(Road::Shell, hidden_script_command(script));
+
+    assert_eq!(tab.exit_code(), 9);
+    assert!(tab.is_heard_to_its_end());
     assert!(
-        program.ends_with("pwsh.exe") || program.ends_with("powershell.exe"),
-        "got {program}"
+        tab.text().contains("good boy, 50% \u{e8}"),
+        "{:?}",
+        tab.text()
     );
-    let session = open(command);
-    send(&session, "cmd /c exit 3");
-    wait_for(&session, "the exit 3 mark", |session| {
-        marks_of(session).iter().any(|mark| mark.code == 3)
-    });
-    resize(&session);
-    send(&session, "Write-Output goodboy-$(6*7)");
-    wait_for(&session, "the echo and its mark", |session| {
-        text_of(session).contains("goodboy-42")
-            && marks_of(session).iter().any(|mark| {
-                mark.code == 0 && mark.command.as_deref() == Some("Write-Output goodboy-$(6*7)")
-            })
-    });
-    send(&session, "Get-Item C:\\goodboy\\no\\such\\file");
-    wait_for(&session, "the cmdlet failure mark", |session| {
-        marks_of(session).last().is_some_and(|mark| mark.code == 1)
-    });
-    assert_eq!(exit_code_after(session, "exit 0"), 0);
-}
-
-#[test]
-fn the_terminal_without_marks_runs_powershell_with_no_injected_prompt() {
-    let session = open(terminal_command(false));
-    send(&session, "cmd /c exit 4");
-    send(&session, "Write-Output goodboy-$(2*21)");
-    wait_for(&session, "the echo", |session| {
-        text_of(session).contains("goodboy-42")
-    });
-    assert!(marks_of(&session).is_empty());
-    assert_eq!(exit_code_after(session, "exit 0"), 0);
-}
-
-#[test]
-fn a_cmd_terminal_echoes_resizes_and_exits_cleanly() {
-    let session = open(CommandBuilder::new(cmd_exe()));
-    send(&session, "echo goodboy-%COMSPEC:~0,0%ok");
-    wait_for(&session, "the echo", |session| {
-        text_of(session).contains("goodboy-ok")
-    });
-    resize(&session);
-    assert_eq!(exit_code_after(session, "exit 0"), 0);
-}
-
-fn run_script(launch: ScriptLaunch) -> (u32, String) {
-    let mut session = open(launch.command);
-    let deadline = Instant::now() + Duration::from_secs(60);
-    let status = loop {
-        if let Some(status) = session.child.try_wait().expect("try wait") {
-            break status;
-        }
-        assert!(Instant::now() < deadline, "the script never exited");
-        thread::sleep(Duration::from_millis(20));
-    };
-    drop(session.attached);
-    let _ = session.ended.recv_timeout(EOF_BUDGET);
-    let text = String::from_utf8_lossy(&session.output.lock().unwrap()).into_owned();
-    (status.exit_code(), text)
-}
-
-#[test]
-fn a_script_runs_in_git_bash_when_it_is_installed() {
-    let Some(bash) = git_bash() else {
-        panic!("the windows runner ships Git for Windows, so Git Bash must be found");
-    };
-    assert!(bash.ends_with("bin\\bash.exe"), "got {}", bash.display());
-    let launch = script_launch("echo \"goodboy-$((40+2))\"\nexit 5").expect("launch");
-    assert!(launch.note.is_none() && launch.file.is_none());
-    let (code, text) = run_script(launch);
-    assert_eq!(code, 5);
-    assert!(text.contains("goodboy-42"), "{text:?}");
-}
-
-#[test]
-fn a_cmd_script_file_runs_keeps_its_exit_code_and_is_removed() {
-    let dir = std::env::temp_dir();
-    let file = write_script_file(&dir, "echo goodboy-%COMSPEC:~0,0%ok\nexit /b 4").expect("write");
-    let mut command = CommandBuilder::new(cmd_exe());
-    command.args(["/d", "/c"]);
-    command.arg(&file);
-    let (code, text) = run_script(ScriptLaunch {
-        command,
-        note: Some(CMD_SCRIPT_NOTE),
-        file: Some(file.clone()),
-    });
-    assert_eq!(code, 4);
-    assert!(text.contains("goodboy-ok"), "{text:?}");
-    assert!(
-        !text.contains("echo goodboy"),
-        "the script echoed its lines: {text:?}"
-    );
-    remove_script_file(&dir, &file);
-    assert!(!file.exists());
 }
 
 #[test]
 fn the_agent_env_points_claude_at_git_bash() {
-    let command = crate::path_env::command("git");
-    let set = command
-        .get_envs()
-        .find(|(key, _)| *key == std::ffi::OsStr::new("CLAUDE_CODE_GIT_BASH_PATH"))
-        .and_then(|(_, value)| value.map(PathBuf::from));
     if std::env::var_os("CLAUDE_CODE_GIT_BASH_PATH").is_some() {
         return;
     }
-    assert_eq!(set.as_deref(), git_bash());
+    let command = crate::path_env::command("git");
+    let named = command
+        .get_envs()
+        .find(|(key, _)| *key == "CLAUDE_CODE_GIT_BASH_PATH")
+        .and_then(|(_, value)| value.map(PathBuf::from));
+
+    assert_eq!(named, git_bash());
+}
+
+#[test]
+fn the_first_mark_is_the_first_command_of_the_person() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+        typed(&tab, "cmd /c exit 3");
+        wait_for_code(&tab, 3, "cmd /c exit 3");
+
+        assert_eq!(marks_of(&tab).len(), 1, "{}", shell.display());
+    }
+}
+
+#[test]
+fn a_typed_command_goes_on_only_after_the_folder() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+
+        let ran = "cd 'C:\\Windows'; if ($?) { cmd /c exit 3 }";
+        typed(&tab, ran);
+        wait_for_code(&tab, 3, ran);
+
+        let kept = "cd 'C:\\acme no'; if ($?) { Write-Output ran-$(6*7) }";
+        typed(&tab, kept);
+        wait_for_code(&tab, 1, kept);
+        assert!(!tab.text().contains("ran-42"), "{}", shell.display());
+    }
+}
+
+#[test]
+fn lines_typed_together_keep_their_order_and_wait_for_enter() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+        let both =
+            format!("Write-Output one-$(6*7){SHIFT_ENTER}Write-Output two-$(6*7); cmd /c exit 4");
+
+        tab.attached
+            .input
+            .send(both.into_bytes())
+            .expect("type two lines");
+        std::thread::sleep(std::time::Duration::from_secs(2));
+        assert!(!tab.text().contains("one-42"), "{}", shell.display());
+
+        typed(&tab, "");
+        tab.wait_for("two-42");
+        let text = tab.text();
+        assert!(text.find("one-42") < text.find("two-42"), "{text:?}");
+    }
+}
+
+#[test]
+fn a_folder_change_clears_what_was_typed() {
+    for shell in every_powershell() {
+        let tab = marked(&shell);
+
+        tab.attached
+            .input
+            .send(b"leftover words".to_vec())
+            .expect("type some words");
+        tab.wait_for("words");
+        typed(&tab, &format!("{CLEAR_LINE}cd 'C:\\Windows'"));
+
+        wait_for_code(&tab, 0, "cd 'C:\\Windows'");
+    }
 }

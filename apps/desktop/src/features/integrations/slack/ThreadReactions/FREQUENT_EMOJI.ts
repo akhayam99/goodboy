@@ -1,0 +1,18 @@
+export const FREQUENT_EMOJI: ReadonlyArray<string> = [
+  '+1',
+  'eyes',
+  'white_check_mark',
+  'tada',
+  'heart',
+  'joy',
+  'pray',
+  'raised_hands',
+  'fire',
+  'thinking_face',
+  'rocket',
+  'ok_hand',
+  'clap',
+  'wave',
+  '100',
+  '-1',
+];

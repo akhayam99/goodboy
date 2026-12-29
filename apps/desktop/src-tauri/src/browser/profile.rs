@@ -64,7 +64,7 @@ fn macos_has_stores(version: &str) -> bool {
 pub(crate) fn isolation() -> Isolation {
     static CACHED: std::sync::OnceLock<Isolation> = std::sync::OnceLock::new();
     *CACHED.get_or_init(|| {
-        let version = std::process::Command::new("/usr/bin/sw_vers")
+        let version = crate::proc::program::program("/usr/bin/sw_vers")
             .arg("-productVersion")
             .output()
             .ok()

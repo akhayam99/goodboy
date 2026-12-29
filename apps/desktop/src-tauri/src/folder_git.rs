@@ -24,6 +24,8 @@ static SCRATCH_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 pub enum FolderGitError {
     #[error("folder not found: {0}")]
     NotFound(String),
+    #[error("{code}")]
+    Refused { code: &'static str },
     #[error("{0} is already tracked with git")]
     AlreadyTracked(String),
     #[error("this folder is inside the git repository at {0}")]
@@ -50,6 +52,7 @@ impl FolderGitError {
     fn kind(&self) -> &'static str {
         match self {
             FolderGitError::NotFound(_) => "not_found",
+            FolderGitError::Refused { code } => code,
             FolderGitError::AlreadyTracked(_) => "already_tracked",
             FolderGitError::InsideRepository(_) => "inside_repository",
             FolderGitError::UnknownEntry(_) => "unknown_entry",
@@ -162,15 +165,21 @@ pub async fn folder_git_probe(path: String) -> Result<FolderGitProbe, FolderGitE
 fn canonical_folder(path: &str) -> Result<PathBuf, FolderGitError> {
     let trimmed = path.trim();
     let candidate = Path::new(trimmed);
+    if let Some(refusal) = crate::util::native_path::refusal_of(candidate) {
+        return Err(FolderGitError::Refused {
+            code: refusal.code(),
+        });
+    }
     if !candidate.is_absolute() || !candidate.is_dir() {
         return Err(FolderGitError::NotFound(trimmed.to_string()));
     }
-    Ok(std::fs::canonicalize(candidate)?)
+    Ok(crate::util::native_path::canonicalize(candidate)?)
 }
 
 fn state_of(root: &Path) -> Result<RepoState, FolderGitError> {
     repo_state(root).map_err(|error| match error {
         crate::repo::RepoInitError::AlreadyRepo(found) => FolderGitError::AlreadyTracked(found),
+        crate::repo::RepoInitError::Refused { code } => FolderGitError::Refused { code },
         other => FolderGitError::Git {
             message: other.to_string(),
         },

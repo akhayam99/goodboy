@@ -2,25 +2,9 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use super::install_dirs::windows_install_dirs;
-use super::launch::{
-    codex_native, env_value, extensions_of, git_call_args, is_batch, plan_resolved,
-    refused_batch_arg, resolve_in, shim_target, Launch,
-};
-
-#[test]
-fn only_a_git_program_gets_long_paths_turned_on_per_call() {
-    let tools = Path::new("Program Files").join("Git").join("cmd");
-    for git in ["git.exe", "GIT.EXE", "git", "git.cmd"] {
-        assert_eq!(
-            git_call_args(&tools.join(git)),
-            ["-c", "core.longpaths=true"],
-            "{git}"
-        );
-    }
-    for other in ["gh.exe", "git-lfs.exe", "gitk.exe", "node.exe"] {
-        assert!(git_call_args(&tools.join(other)).is_empty(), "{other}");
-    }
-}
+use super::launch::{is_batch, plan_resolved, refused_batch_arg, Launch};
+use super::npm_launcher::{codex_program_behind, script_behind};
+use super::program_search::{env_value, extensions_of, resolve_in};
 
 struct Scratch(PathBuf);
 
@@ -154,7 +138,7 @@ fn an_npm_cmd_shim_is_parsed_to_its_script() {
         "npm/fake.cmd",
         &npm_cmd_shim("node_modules\\fake-cli\\bin\\cli.js"),
     );
-    assert_eq!(shim_target(&shim), Some(script));
+    assert_eq!(script_behind(&shim), Some(script));
 }
 
 #[test]
@@ -164,9 +148,9 @@ fn a_shim_pointing_outside_its_folder_or_at_a_missing_script_is_not_unwrapped() 
     let escaping = scratch.file("npm/up.cmd", &npm_cmd_shim("..\\outside.js"));
     let missing = scratch.file("npm/gone.cmd", &npm_cmd_shim("node_modules\\gone\\cli.js"));
     let variable = scratch.file("npm/var.cmd", &npm_cmd_shim("%HOME%\\cli.js"));
-    assert_eq!(shim_target(&escaping), None);
-    assert_eq!(shim_target(&missing), None);
-    assert_eq!(shim_target(&variable), None);
+    assert_eq!(script_behind(&escaping), None);
+    assert_eq!(script_behind(&missing), None);
+    assert_eq!(script_behind(&variable), None);
 }
 
 #[test]
@@ -250,7 +234,7 @@ fn the_codex_shim_runs_the_vendored_codex_binary() {
 fn the_codex_shim_falls_back_to_node_when_no_vendored_binary_exists() {
     let scratch = Scratch::new("codex-node");
     let launcher = scratch.file("npm/node_modules/@openai/codex/bin/codex.js", "");
-    assert_eq!(codex_native(&launcher), None);
+    assert_eq!(codex_program_behind(&launcher), None);
     let shim = scratch.file(
         "npm/codex.cmd",
         &npm_cmd_shim("node_modules\\@openai\\codex\\bin\\codex.js"),
@@ -276,7 +260,7 @@ fn batch_files_refuse_line_breaks_and_percent_signs() {
 }
 
 #[test]
-fn windows_install_dirs_cover_npm_git_volta_and_scoop() {
+fn windows_install_dirs_cover_the_managers_git_and_every_agent() {
     let vars = [
         ("APPDATA", "C:\\Users\\acme\\AppData\\Roaming"),
         ("LOCALAPPDATA", "C:\\Users\\acme\\AppData\\Local"),
@@ -306,9 +290,62 @@ fn windows_install_dirs_cover_npm_git_volta_and_scoop() {
         local.join("Volta").join("bin"),
         program_files.join("Volta"),
         home.join("scoop").join("shims"),
+        local
+            .join("Programs")
+            .join("OpenAI")
+            .join("Codex")
+            .join("bin"),
+        local.join("cursor-agent"),
+        local.join("agy").join("bin"),
+        local.join("GitHubCopilotCLI"),
+        local.join("Kiro-Cli"),
+        local.join("Microsoft").join("WinGet").join("Links"),
+        home.join(".grok").join("bin"),
+        home.join(".kimi-code").join("bin"),
+        home.join("bin"),
     ];
     for dir in expected {
         assert!(dirs.contains(&dir), "missing {}", dir.display());
     }
     assert_eq!(dirs[0], PathBuf::from("D:\\npm-prefix"));
+}
+
+#[cfg(unix)]
+#[test]
+fn a_tool_from_npm_is_told_by_where_its_link_ends() {
+    let root = std::env::temp_dir().join(format!("goodboy-from-npm-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let package = root.join("lib/node_modules/@openai/codex/bin");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::create_dir_all(root.join("bin")).unwrap();
+    std::fs::write(package.join("codex.js"), "").unwrap();
+    std::fs::write(root.join("bin/claude"), "").unwrap();
+    std::os::unix::fs::symlink(package.join("codex.js"), root.join("bin/codex")).unwrap();
+
+    assert!(super::is_from_npm(&root.join("bin/codex")));
+    assert!(!super::is_from_npm(&root.join("bin/claude")));
+    assert!(!super::is_from_npm(&root.join("bin/gone")));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_tool_from_npm_is_told_by_what_its_windows_launcher_starts() {
+    let root = std::env::temp_dir().join(format!("goodboy-npm-cmd-{}", crate::util::uuid_v4()));
+    let package = root
+        .join("node_modules")
+        .join("@openai")
+        .join("codex")
+        .join("bin");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(package.join("codex.js"), "").unwrap();
+    std::fs::write(
+        root.join("codex.cmd"),
+        "@\"%~dp0\\node.exe\" \"%~dp0\\node_modules\\@openai\\codex\\bin\\codex.js\" %*\r\n",
+    )
+    .unwrap();
+    std::fs::write(root.join("junie.cmd"), "@echo off\r\n").unwrap();
+
+    assert!(super::is_from_npm(&root.join("codex.cmd")));
+    assert!(!super::is_from_npm(&root.join("junie.cmd")));
+    std::fs::remove_dir_all(root).unwrap();
 }

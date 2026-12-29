@@ -1,5 +1,6 @@
-import { exactGrantOf, oncePatternText, toolClassOf } from '@goodboy/core/permissions';
+import { exactGrantOf } from '@goodboy/core/permissions';
 import type { AgentId, SessionId } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
 import type { AppStore } from '../../store';
 import { isCutInput } from './isCutInput';
 import { isReadingAgentOf } from './isReadingAgentOf';
@@ -52,11 +53,11 @@ export const onceRefusalOf = ({
   if (isCutInput({ input })) {
     return CUT;
   }
-  const grant = oncePatternText({ toolName, input });
+  const grant = askReader().oncePatternText({ toolName, input });
   if (grant === null) {
     return NO_TARGET;
   }
-  const toolClass = toolClassOf({ toolName });
+  const toolClass = askReader().toolClassOf({ toolName });
   if (toolClass !== 'read' && isReadingAgentOf({ state, sessionId, agentId })) {
     return READS_ONLY;
   }

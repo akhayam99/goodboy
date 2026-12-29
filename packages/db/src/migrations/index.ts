@@ -127,6 +127,8 @@ import { m268Mail } from './m268-mail';
 import { m269ReminderRepeat } from './m269-reminder-repeat';
 import { m270AnswerClaim } from './m270-answer-claim';
 import { m271MailOfThisMac } from './m271-mail-of-this-mac';
+import { m272LimitContinuations } from './m272-limit-continuations';
+import { m273Team } from './m273-team';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
 import { m003SessionProvider } from './m003-session-provider';
@@ -547,4 +549,6 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 269, sql: m269ReminderRepeat },
   { version: 270, sql: m270AnswerClaim },
   { version: 271, sql: m271MailOfThisMac },
+  { version: 272, sql: m272LimitContinuations },
+  { version: 273, sql: m273Team },
 ];

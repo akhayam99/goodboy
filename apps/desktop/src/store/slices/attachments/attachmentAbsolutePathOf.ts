@@ -1,4 +1,5 @@
 import { attachmentDirOf } from './attachmentDirOf';
+import { childPathOf } from '../../../shared/utils/nativePath/childPathOf';
 
 type Params = {
   readonly relPath: string;
@@ -15,5 +16,5 @@ export const attachmentAbsolutePathOf = ({
   if (dir == null) {
     return null;
   }
-  return `${dir.endsWith('/') ? dir : `${dir}/`}${relPath}`;
+  return childPathOf({ folder: dir, relPath });
 };

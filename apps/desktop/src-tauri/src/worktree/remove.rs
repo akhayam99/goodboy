@@ -1,5 +1,5 @@
 use super::error::WorktreeError;
-use super::git::{git_english, RunGit};
+use super::git::{git, git_english, RunGit};
 use super::ignored::ignored_files_at_risk_with;
 use super::inspect::{common_git_dir_with, inspect_worktree_with};
 use super::status::{in_progress_operation, parse_working_tree};
@@ -7,13 +7,14 @@ use super::types::{
     FolderVerdict, GitWorkingTree, WorktreeInspection, WorktreeRemovalMode, WorktreeRemovalReason,
     WorktreeRemovalResult,
 };
+use crate::util::native_path;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const REMOVE_RETRY_DELAY: Duration = Duration::from_millis(300);
-const TRASH_PREFIX: &str = ".trash-";
+pub(super) const TRASH_PREFIX: &str = ".trash-";
 
-pub(super) const LOCKED_RETRY_DELAYS: &[Duration] = &[
+pub(crate) const LOCKED_RETRY_DELAYS: &[Duration] = &[
     Duration::from_millis(250),
     Duration::from_millis(500),
     Duration::from_millis(1000),
@@ -38,7 +39,7 @@ fn is_directory_not_empty(error: &WorktreeError) -> bool {
     lowered.contains("directory not empty") || lowered.contains("failed to delete")
 }
 
-fn is_locked(error: &std::io::Error) -> bool {
+pub(crate) fn is_locked(error: &std::io::Error) -> bool {
     matches!(
         error.raw_os_error(),
         Some(ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION | ERROR_DIR_NOT_EMPTY)
@@ -59,7 +60,7 @@ fn remove_dir_all_with(path: &Path, delays: &[Duration]) -> std::io::Result<()> 
     }
 }
 
-pub(super) fn remove_dir_all_retrying(path: &Path) -> std::io::Result<()> {
+pub(crate) fn remove_dir_all_retrying(path: &Path) -> std::io::Result<()> {
     remove_dir_all_with(path, LOCKED_DELETE_DELAYS)
 }
 
@@ -77,13 +78,80 @@ fn rename_with(from: &Path, to: &Path, delays: &[Duration]) -> std::io::Result<(
     }
 }
 
-fn trash_name_for(target: &Path) -> Option<PathBuf> {
+pub(crate) fn trash_name_for(target: &Path) -> Option<PathBuf> {
     let parent = target.parent()?;
     let name = target.file_name()?.to_string_lossy().into_owned();
     Some(parent.join(format!(
         "{TRASH_PREFIX}{name}-{:08x}",
         rand::random::<u32>()
     )))
+}
+
+struct Record {
+    text: String,
+    is_locked: bool,
+}
+
+fn place_of(path: &Path) -> PathBuf {
+    if let Some(found) = native_path::canonical(path) {
+        return found;
+    }
+    let parent = path.parent().and_then(native_path::canonical);
+    match (parent, path.file_name()) {
+        (Some(parent), Some(name)) => parent.join(name),
+        _ => path.to_path_buf(),
+    }
+}
+
+fn record_of_with(
+    repo_path: &Path,
+    checkout: &Path,
+    run_git: RunGit<'_>,
+) -> Result<Option<Record>, WorktreeError> {
+    let raw = run_git(repo_path, &["worktree", "list", "--porcelain"])?;
+    let wanted = place_of(checkout);
+    let found = raw.split("\n\n").skip(1).find_map(|block| {
+        let text = block
+            .lines()
+            .find_map(|line| line.strip_prefix("worktree "))?;
+        let place = place_of(Path::new(&native_path::from_git(text)));
+        native_path::same(&place, &wanted).then(|| Record {
+            text: text.to_string(),
+            is_locked: block
+                .lines()
+                .any(|line| line == "locked" || line.starts_with("locked ")),
+        })
+    });
+    Ok(found)
+}
+
+fn forget_with(
+    repo_path: &Path,
+    record: &Record,
+    run_git: RunGit<'_>,
+) -> Result<(), WorktreeError> {
+    run_git(repo_path, &["worktree", "remove", record.text.as_str()]).map(|_| ())
+}
+
+pub(super) fn forget_missing_with(
+    repo_path: &Path,
+    checkout: &Path,
+    run_git: RunGit<'_>,
+) -> Result<(), WorktreeError> {
+    if std::fs::symlink_metadata(checkout).is_ok() {
+        return Ok(());
+    }
+    match record_of_with(repo_path, checkout, run_git)? {
+        Some(record) => forget_with(repo_path, &record, run_git),
+        None => Ok(()),
+    }
+}
+
+pub(crate) fn prune_what_git_left(repo_path: &Path) -> Result<(), WorktreeError> {
+    if cfg!(windows) {
+        return Ok(());
+    }
+    git(repo_path, &["worktree", "prune"]).map(|_| ())
 }
 
 pub(super) fn remove_through_trash(
@@ -93,12 +161,17 @@ pub(super) fn remove_through_trash(
     run_git: RunGit<'_>,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
     let target_string = target.to_string_lossy().into_owned();
-    let Some(trash) = trash_name_for(target) else {
-        return Ok(WorktreeRemovalResult::Kept {
-            path: target_string,
-            reasons: vec![WorktreeRemovalReason::UnexpectedDirectory],
-        });
+    let kept = |reason: WorktreeRemovalReason| WorktreeRemovalResult::Kept {
+        path: target_string.clone(),
+        reasons: vec![reason],
     };
+    let Some(trash) = trash_name_for(target) else {
+        return Ok(kept(WorktreeRemovalReason::UnexpectedDirectory));
+    };
+    let record = record_of_with(repo_path, target, run_git)?;
+    if record.as_ref().is_some_and(|found| found.is_locked) {
+        return Ok(kept(WorktreeRemovalReason::Locked));
+    }
     if let Err(error) = rename_with(target, &trash, delays) {
         return Err(WorktreeError::Git {
             message: format!(
@@ -106,18 +179,98 @@ pub(super) fn remove_through_trash(
             ),
         });
     }
-    crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
-    crate::logging::note_failure("worktree trash delete", remove_dir_all_with(&trash, delays));
+    let forgotten = match &record {
+        Some(found) => forget_with(repo_path, found, run_git),
+        None => Ok(()),
+    };
+    if let Err(error) = forgotten {
+        let is_forgotten = record_of_with(repo_path, target, run_git)
+            .is_ok_and(|still_there| still_there.is_none());
+        if !is_forgotten {
+            rename_with(&trash, target, LOCKED_RETRY_DELAYS)?;
+            return Err(error);
+        }
+    }
+    crate::logging::note_failure("worktree trash delete", remove_dir_all_retrying(&trash));
     Ok(WorktreeRemovalResult::Removed {
         path: target_string,
     })
 }
 
+fn discard_checkout_with(
+    repo_path: &Path,
+    checkout: &Path,
+    is_by_rename: bool,
+    run_git: RunGit<'_>,
+) -> Result<(), WorktreeError> {
+    if !is_by_rename {
+        let path = checkout.to_string_lossy();
+        return run_git(repo_path, &["worktree", "remove", "--force", path.as_ref()]).map(|_| ());
+    }
+    if std::fs::symlink_metadata(checkout).is_err() {
+        return forget_missing_with(repo_path, checkout, run_git);
+    }
+    match remove_through_trash(repo_path, checkout, LOCKED_RETRY_DELAYS, run_git)? {
+        WorktreeRemovalResult::Kept { path, .. } => Err(WorktreeError::Git {
+            message: format!("git keeps this worktree: {path}"),
+        }),
+        _ => Ok(()),
+    }
+}
+
+pub(crate) fn discard_checkout(repo_path: &Path, checkout: &Path) -> Result<(), WorktreeError> {
+    discard_checkout_with(repo_path, checkout, cfg!(windows), &mut |cwd, args| {
+        git(cwd, args)
+    })
+}
+
+fn refuse_another_repository_with(
+    repo_path: &Path,
+    folder: &Path,
+    run_git: RunGit<'_>,
+) -> Result<(), WorktreeError> {
+    let is_ours = matches!(
+        inspect_worktree_with(repo_path, folder, run_git),
+        WorktreeInspection::Registered { is_main: false, .. }
+    );
+    if is_ours || !has_git_link(folder) {
+        return Ok(());
+    }
+    Err(WorktreeError::Git {
+        message: format!(
+            "the folder stays, it may belong to another repository: {}",
+            folder.to_string_lossy()
+        ),
+    })
+}
+
+pub(crate) fn discard_own_worktree(repo_path: &Path, folder: &Path) -> Result<(), WorktreeError> {
+    if cfg!(windows) {
+        refuse_another_repository_with(repo_path, folder, &mut |cwd, args| git(cwd, args))?;
+    }
+    discard_checkout(repo_path, folder)
+}
+
+pub(crate) fn delete_what_git_left(checkout: &Path) -> std::io::Result<()> {
+    if cfg!(windows) || !checkout.exists() {
+        return Ok(());
+    }
+    std::fs::remove_dir_all(checkout)
+}
+
+pub(crate) fn has_git_link(folder: &Path) -> bool {
+    std::fs::symlink_metadata(folder.join(".git")).is_ok()
+}
+
 pub(super) fn foreign_directory_reason_with(
     repo_path: &Path,
     target_path: &Path,
+    is_by_rename: bool,
     run_git: RunGit<'_>,
 ) -> WorktreeRemovalReason {
+    if is_by_rename && has_git_link(target_path) {
+        return WorktreeRemovalReason::DifferentRepository;
+    }
     let repository_common = common_git_dir_with(repo_path, run_git);
     let target_common = common_git_dir_with(target_path, run_git);
     if repository_common.is_some() && target_common.is_some() && repository_common != target_common
@@ -206,7 +359,9 @@ pub(crate) fn folder_verdict(
     {
         return FolderVerdict::Operation;
     }
-    if has(&WorktreeRemovalReason::NotRegistered) {
+    if has(&WorktreeRemovalReason::NotRegistered)
+        || has(&WorktreeRemovalReason::DifferentRepository)
+    {
         return FolderVerdict::NotTracked;
     }
     if changed_files > 0
@@ -236,7 +391,8 @@ fn validate_removal_with(
         }),
         WorktreeInspection::Missing { path } => Err(WorktreeRemovalResult::Missing { path }),
         WorktreeInspection::ForeignDirectory { path } => {
-            let reason = foreign_directory_reason_with(repo_path, worktree_path, run_git);
+            let reason =
+                foreign_directory_reason_with(repo_path, worktree_path, cfg!(windows), run_git);
             Err(WorktreeRemovalResult::Kept {
                 path,
                 reasons: vec![reason],
@@ -285,6 +441,28 @@ fn validate_removal_with(
     }
 }
 
+pub(super) fn remove_by_rename_with(
+    repo_path: &Path,
+    target: &Path,
+    run_git: RunGit<'_>,
+    refusal: &mut dyn FnMut(RunGit<'_>) -> Option<WorktreeRemovalResult>,
+) -> Result<WorktreeRemovalResult, WorktreeError> {
+    let mut waits = LOCKED_RETRY_DELAYS.iter();
+    loop {
+        let refused = match remove_through_trash(repo_path, target, &[], run_git) {
+            Err(error) => error,
+            done => return done,
+        };
+        let Some(delay) = waits.next() else {
+            return Err(refused);
+        };
+        std::thread::sleep(*delay);
+        if let Some(result) = refusal(run_git) {
+            return Ok(result);
+        }
+    }
+}
+
 pub(crate) fn remove_worktree_checked_with(
     repo_path: &Path,
     worktree_path: &Path,
@@ -305,7 +483,19 @@ pub(crate) fn remove_worktree_checked_with(
         return Ok(leased);
     }
     if cfg!(windows) {
-        return remove_through_trash(repo_path, &target, LOCKED_RETRY_DELAYS, run_git);
+        return remove_by_rename_with(repo_path, &target, run_git, &mut |run_git| {
+            match validate_removal_with(repo_path, &target, mode, run_git) {
+                Ok(_) if is_lease_live(&target) => Some(WorktreeRemovalResult::Kept {
+                    path: target.to_string_lossy().into_owned(),
+                    reasons: vec![WorktreeRemovalReason::WriterLeaseHeld],
+                }),
+                Ok(_) => None,
+                Err(WorktreeRemovalResult::Missing { path }) => {
+                    Some(WorktreeRemovalResult::Removed { path })
+                }
+                Err(result) => Some(result),
+            }
+        });
     }
     let remove_args: Vec<&str> = match mode {
         WorktreeRemovalMode::Safe => vec!["worktree", "remove", target_string.as_str()],

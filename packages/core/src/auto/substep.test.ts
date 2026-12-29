@@ -91,6 +91,7 @@ describe('what Auto and the child read about substeps', () => {
       inputs: [],
       revise: null,
       mountLabel: null,
+      isWindows: false,
     } as const;
     expect(composeDelegationKickoff(params)).toContain('needs="scout"');
     expect(composeDelegationKickoff({ ...params, isSubstep: true })).not.toContain('needs="scout"');

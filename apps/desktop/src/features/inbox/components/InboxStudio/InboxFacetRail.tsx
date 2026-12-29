@@ -5,7 +5,6 @@ import {
   Contrast,
   GitPullRequest,
   Inbox,
-  MessagesSquare,
   Star,
   type IconGlyph,
 } from '@goodboy/ui/icons';
@@ -60,7 +59,6 @@ const SHOWN_VIEWS: ReadonlyArray<Exclude<InboxView, 'all' | 'assigned'>> = [
 const TYPE_PRESENTATION = {
   issue: { label: 'Issues', icon: CircleDot },
   'pr-mr': { label: 'Pull requests', icon: GitPullRequest },
-  thread: { label: 'Threads', icon: MessagesSquare },
   error: { label: 'Errors', icon: Bug },
 } satisfies Record<InboxTypeFacet, Presentation>;
 

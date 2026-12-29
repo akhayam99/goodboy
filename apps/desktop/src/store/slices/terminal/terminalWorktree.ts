@@ -2,6 +2,7 @@ import { brandId, type SessionId, type SessionProjectMount } from '@goodboy/type
 import type { TerminalTab } from '../../../shared/types/terminal';
 import type { AppStore } from '../../store';
 import { terminalOwnerKey } from './terminalOwner';
+import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
 
 const WORKSPACE_KEY_PREFIX = 'ws:';
 const MOUNT_SEGMENT = '#m:';
@@ -21,13 +22,14 @@ export const mountOfTab = ({ tab, mounts }: MountOfTabParams): SessionProjectMou
     tab.mountId === undefined
       ? undefined
       : mounts.find((candidate) => candidate.mountId === tab.mountId);
-  if (byId !== undefined && (tab.cwd === null || tab.cwd === byId.worktreePath)) {
+  const { cwd } = tab;
+  if (cwd === null) {
+    return byId ?? null;
+  }
+  if (byId !== undefined && isSamePlace({ path: cwd, other: byId.worktreePath })) {
     return byId;
   }
-  if (tab.cwd === null) {
-    return null;
-  }
-  return mounts.find((candidate) => candidate.worktreePath === tab.cwd) ?? null;
+  return mounts.find(({ worktreePath }) => isSamePlace({ path: worktreePath, other: cwd })) ?? null;
 };
 
 export const terminalWorktreeKey = ({ tab, mounts }: MountOfTabParams): string => {

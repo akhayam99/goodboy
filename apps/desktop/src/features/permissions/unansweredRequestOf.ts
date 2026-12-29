@@ -1,4 +1,5 @@
-import { toolClassOf, type ToolClass } from '@goodboy/core/permissions';
+import type { ToolClass } from '@goodboy/core/permissions';
+import { askReader } from '../../shared/platform/askReader';
 import { denialReasonOf } from './denialReasonOf';
 
 type Request = Readonly<{
@@ -30,9 +31,11 @@ export const unansweredRequestOf = ({ requests }: Params): UnansweredWords | nul
   if (first === undefined) {
     return null;
   }
-  const kind = toolClassOf({ toolName: first.toolName });
+  const kind = askReader().toolClassOf({ toolName: first.toolName });
   const more = requests.length - 1;
-  const isOneKind = requests.every(({ toolName }) => toolClassOf({ toolName }) === kind);
+  const isOneKind = requests.every(
+    ({ toolName }) => askReader().toolClassOf({ toolName }) === kind,
+  );
   const others = more === 0 ? '' : ` and ${more} more`;
   const notDone = `${more === 0 ? 'was' : 'were'} not ${isOneKind ? VERB[kind].done : 'done'}.`;
   const it = more === 0 ? 'it' : 'they';

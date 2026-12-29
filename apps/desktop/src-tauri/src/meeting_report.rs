@@ -196,7 +196,7 @@ mod tests {
         let cli = claude_args();
         assert!(cli
             .windows(2)
-            .any(|pair| pair[0] == "--disallowedTools" && pair[1] == "mcp__*"));
+            .any(|pair| pair[0] == "--disallowedTools" && pair[1].starts_with("mcp__*")));
     }
 
     #[test]

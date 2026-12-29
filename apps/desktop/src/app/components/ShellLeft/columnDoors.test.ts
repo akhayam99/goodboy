@@ -23,12 +23,14 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the seven places in rail order, Home first, with no Workflows, Impact, tool or Ports door', () => {
+  it('lists the nine places in rail order, Home first, with no Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
       'Home',
       'Board',
       'Tasks',
       'Chat',
+      'Mail',
+      'Team',
       'Calendar',
       'Workspace',
       'Accounts',
@@ -37,6 +39,8 @@ describe('the column doors', () => {
 
   it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
+      'daily',
+      'daily',
       'daily',
       'daily',
       'daily',
@@ -58,11 +62,15 @@ describe('the column doors', () => {
     expect(COLUMN_DOORS.every((entry) => !('word' in entry))).toBe(true);
   });
 
-  it('puts Calendar after Chat with its own glyph, in the daily group', () => {
+  it('puts Mail, Team and Calendar after Chat, Calendar with its own glyph, in the daily group', () => {
     const ids = COLUMN_DOORS.map((entry) => entry.id);
     const door = COLUMN_DOORS.find((entry) => entry.id === 'calendar');
 
-    expect(ids.indexOf('calendar')).toBe(ids.indexOf('chat') + 1);
+    expect(ids.slice(ids.indexOf('chat') + 1, ids.indexOf('calendar') + 1)).toEqual([
+      'mail',
+      'team',
+      'calendar',
+    ]);
     expect(door?.icon).toBe(CONCEPT_ICONS.calendar);
     expect(door?.group).toBe('daily');
   });
@@ -74,6 +82,8 @@ describe('the column doors', () => {
       openInbox: vi.fn(),
       openChat: vi.fn(),
       openNewChat: vi.fn(),
+      openMail: vi.fn(),
+      openTeam: vi.fn(),
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
@@ -103,6 +113,8 @@ describe('the column doors', () => {
       openInbox: vi.fn(),
       openChat: vi.fn(),
       openNewChat: vi.fn(),
+      openMail: vi.fn(),
+      openTeam: vi.fn(),
       openCalendar: vi.fn(),
       openWorkspacePage: vi.fn(),
       openConnections: vi.fn(),
@@ -129,12 +141,14 @@ describe('the column doors', () => {
     expect(door?.shortcutId).toBe('place.7');
   });
 
-  it('gives each door the place chord of its position in the column', () => {
+  it('keeps the chord each door had, with nine for Mail and zero for Team', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
       'place.1',
       'place.2',
       'place.3',
       'place.4',
+      'place.9',
+      'place.10',
       'place.5',
       'place.6',
       'place.7',

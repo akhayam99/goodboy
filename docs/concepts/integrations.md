@@ -44,8 +44,8 @@ is integrated when you can:
   into sessions, never resolves, ignores or assigns, and never follows the
   merge; Goodboy asks it for no write, and the connect page says so. A Sentry
   item meets See it and Route it, not Act on it.
-- **Slack**: threads into sessions with the goal filled in, and replies, posted
-  as the connected user. Each workspace has its own Slack connection.
+- **Slack**: threads read, answered and turned into sessions on the page
+  [Team](../features/team.md), as the connected user. Each workspace has its own Slack connection.
 
 Every tool connects in [the connect frame](../navigation/connect-frame.md): an
 account this Mac already has, or a new key, a paste, and the proof. Jira and Sentry

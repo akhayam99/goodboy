@@ -1,4 +1,5 @@
 use crate::config_export::bundle::{ProjectBundle, WorkspaceBundle};
+use crate::util::native_path::{is_windows_text, text_key, without_end};
 
 pub(super) fn ms_col_to_iso(ms: i64) -> String {
     crate::util::ms_to_iso(ms)
@@ -78,11 +79,8 @@ fn normalized_kind(kind: &str) -> String {
 }
 
 pub(super) fn normalized_root_path(path: &str) -> String {
-    let mut normalized = path.to_string();
-    while normalized.len() > 1 && normalized.ends_with('/') {
-        normalized.pop();
-    }
-    normalized
+    let path = without_end(path);
+    text_key(path, is_windows_text(path))
 }
 
 #[cfg(test)]

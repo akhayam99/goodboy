@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatError } from '@goodboy/ui';
-import type { GitlabIntegrationBinding, WorkspaceId } from '@goodboy/types';
+import type {
+  GitlabIntegrationBinding,
+  SlackIntegrationBinding,
+  WorkspaceId,
+} from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import {
   fetchIssueCandidates,
@@ -38,6 +42,12 @@ export const useFirstIssues = ({ workspaceId }: Params): FirstIssues => {
     return binding?.config.host ?? null;
   });
   const jiraConfig = useJiraConfig({ workspaceId });
+  const slackConfig = useAppStore((state) => {
+    const binding = (state.workspaceIntegrations[workspaceId] ?? []).find(
+      (entry): entry is SlackIntegrationBinding => entry.provider === 'slack',
+    );
+    return binding?.config ?? null;
+  });
   const sources = useMemo(
     () =>
       resolveIssueSources({
@@ -62,6 +72,7 @@ export const useFirstIssues = ({ workspaceId }: Params): FirstIssues => {
           rootPath,
           gitlabHost,
           jiraConfig,
+          slackConfig,
         }),
       ),
     ).then((results) => {
@@ -81,7 +92,7 @@ export const useFirstIssues = ({ workspaceId }: Params): FirstIssues => {
     return () => {
       isDisposed = true;
     };
-  }, [gitlabHost, jiraConfig, rootPath, sources, workspaceId]);
+  }, [gitlabHost, jiraConfig, rootPath, slackConfig, sources, workspaceId]);
 
   return { hasSources: sources.length > 0, isLoaded, rows, failure };
 };

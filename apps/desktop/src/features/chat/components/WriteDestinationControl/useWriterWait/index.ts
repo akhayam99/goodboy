@@ -1,7 +1,7 @@
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
-import { trimTrailingSeparators } from '../../../../../store/slices/terminal/terminalOwner';
+import { isSamePlace } from '../../../../../shared/utils/nativePath/isSamePlace';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { queueEstimate } from '../queueEstimate';
 
@@ -33,11 +33,10 @@ export const useWriterWait = ({ sessionId, agentId }: Params): WriterWaitView | 
     if (wait === undefined) {
       return null;
     }
-    const blocked = trimTrailingSeparators({ path: wait.blockedPath });
     for (const project of state.projects) {
       if (
         project.kind === 'folder' &&
-        trimTrailingSeparators({ path: project.rootPath }) === blocked
+        isSamePlace({ path: project.rootPath, other: wait.blockedPath })
       ) {
         return project.name;
       }

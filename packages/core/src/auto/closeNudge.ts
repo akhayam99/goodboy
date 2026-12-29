@@ -30,14 +30,15 @@ type ReplyParams = {
 const replyOf = ({ childAgentId }: ReplyParams): string =>
   `Reply with your \`<<outcome>>\` line, only what your report still misses, and \`<<step-done id="${childAgentId}">>\` on its own line. If you cannot finish, end with \`<<step-done id="${childAgentId}" status="returned" needs="shell">>\` instead and one line after it: what you need. \`needs\` is \`shell\`, \`writer\`, \`role:<role>\`, \`decision\` or \`user\`.`;
 
-type RoleParams = {
+type OwedParams = {
   readonly role: AutoDelegationRole;
+  readonly isWindows: boolean;
 };
 
-const owedOutputOf = ({ role }: RoleParams): ReadonlyArray<string> =>
+const owedOutputOf = ({ role, isWindows }: OwedParams): ReadonlyArray<string> =>
   autoRoleArtifactOf({ role }) === null && role !== 'scribe' && role !== 'git'
     ? []
-    : [`**Expected output** Only this reply is read. ${jobExpectedOf({ role })}`];
+    : [`**Expected output** Only this reply is read. ${jobExpectedOf({ role, isWindows })}`];
 
 export type CloseNudgeAnswered = Readonly<{
   question: string;
@@ -48,6 +49,7 @@ export type CloseNudgeAnswered = Readonly<{
 export type CloseNudgeKickoffParams = Readonly<{
   role: AutoDelegationRole;
   childAgentId: string;
+  isWindows: boolean;
   memory?: Readonly<{
     brief: string;
     tail: string | null;
@@ -75,6 +77,7 @@ const answeredSectionsOf = ({ answered }: AnsweredParams): ReadonlyArray<string>
 export const composeCloseNudgeKickoff = ({
   role,
   childAgentId,
+  isWindows,
   memory = null,
 }: CloseNudgeKickoffParams): string => {
   const sections = [REMINDER];
@@ -85,7 +88,7 @@ export const composeCloseNudgeKickoff = ({
       sections.push(`**Where you stopped** ${memory.tail}`);
     }
   }
-  sections.push(...owedOutputOf({ role }), replyOf({ childAgentId }));
+  sections.push(...owedOutputOf({ role, isWindows }), replyOf({ childAgentId }));
   return sections.join('\n\n');
 };
 

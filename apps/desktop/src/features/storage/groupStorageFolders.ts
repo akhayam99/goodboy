@@ -6,6 +6,7 @@ import type {
   StorageScope,
 } from '../../store/slices/storage/types';
 import { filterFoldersByScope } from './filterFoldersByScope';
+import { folderNameOf } from '../../shared/utils/nativePath/folderNameOf';
 
 export type StorageFolderGroup = {
   readonly root: StorageRoot;
@@ -23,11 +24,7 @@ type Params = {
 
 const fallbackRoot = (repoRoot: string): StorageRoot => ({
   repoRoot,
-  projectName:
-    repoRoot
-      .split('/')
-      .filter((part) => part !== '')
-      .at(-1) ?? repoRoot,
+  projectName: folderNameOf({ path: repoRoot }),
   workspaceId: null,
   workspaceName: null,
   isDisconnected: false,

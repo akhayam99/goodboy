@@ -6,6 +6,8 @@ use tauri::{AppHandle, Manager, State, Window};
 
 use crate::util::lock_or_recover;
 
+#[cfg(windows)]
+const REVEAL_LIMIT: Duration = Duration::from_secs(2);
 pub(crate) const CLOSE_FALLBACK: Duration = Duration::from_secs(2);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -78,6 +80,38 @@ pub fn reveal_main(app: &AppHandle) {
     if let Err(error) = window.set_focus() {
         log::warn!("[window] focus_main_failed error={error}");
     }
+}
+
+#[cfg(windows)]
+pub fn reveal_front(app: &AppHandle) -> bool {
+    let (told, seen) = std::sync::mpsc::channel();
+    let shown_by = app.clone();
+    let asked = app.run_on_main_thread(move || {
+        let _ = told.send(reveal_now(&shown_by));
+    });
+    asked.is_ok() && seen.recv_timeout(REVEAL_LIMIT).unwrap_or(false)
+}
+
+#[cfg(windows)]
+fn reveal_now(app: &AppHandle) -> bool {
+    let mut windows: Vec<Window> = app
+        .windows()
+        .into_values()
+        .filter(|window| crate::app_quit::is_app_window(window.label()))
+        .collect();
+    windows.sort_by_key(|window| window.label().to_string());
+    let Some(window) = windows.first() else {
+        return false;
+    };
+    let shown = window
+        .unminimize()
+        .and_then(|()| window.show())
+        .and_then(|()| window.set_focus());
+    if let Err(error) = shown {
+        log::warn!("[window] reveal_front_failed error={error}");
+        return false;
+    }
+    true
 }
 
 #[tauri::command]

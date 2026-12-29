@@ -115,6 +115,22 @@ describe('release draft', () => {
     assert.ok(uploads.every((url) => url.pathname === `/repos/${REPO}/releases/9/assets`));
   });
 
+  it('takes the windows files of an older build off the draft it finds', () => {
+    const run = runDraft({
+      releases: [{ tagName: TAG, isDraft: true }],
+      assets: [
+        { id: 31, name: `${product}_${version}_x64-setup.exe` },
+        { id: 32, name: `${product}_${version}_x64-setup.exe.sig` },
+        { id: 33, name: `${product}_${version}_amd64.deb` },
+      ],
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const dropped = run.calls
+      .filter(({ args }) => args.includes('DELETE'))
+      .map(({ args }) => args.at(-1).split('/').at(-1));
+    assert.deepEqual(dropped, ['31', '32']);
+  });
+
   it('writes the manifest installed apps read', () => {
     const run = runDraft({ releases: [] });
     const manifest = JSON.parse(readFileSync(join(run.folder, 'latest.json'), 'utf8'));

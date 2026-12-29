@@ -61,7 +61,7 @@
 ### One list names every destination
 
 `DESTINATIONS` (`shared/navigation/destinations.ts`) owns, for Home, Board, Tasks,
-Workflows, Chat, Calendar, Workspace, Fido, Accounts, Impact, Ports, Notifications, Terminal, Browser,
+Workflows, Chat, Mail, Team, Calendar, Workspace, Fido, Accounts, Impact, Ports, Notifications, Terminal, Browser,
 Settings, Guide and What's new, in one order: the name, the glyph, the shortcut, the
 menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 `rail`, `palette`, `topBar` or `foot`).
@@ -77,9 +77,10 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   Rust menu against it; the Go menu starts with Home, holds no Ports row, and keeps a
   separator after Notifications. The shortcut sheet keeps registry order, and
   `destinations.test.ts` checks its Navigate group follows the list.
-- A place has three entrances: a door, a Go menu row and a shortcut. `CHORD_PLACE_ORDER`
-  numbers the shortcuts as the column lists the places: `place.1` to `place.8` (⌃1 to ⌃8) empty the main cell for Home, open the Board, Tasks,
-  Chat, Calendar, Workspace, Accounts and Settings, through
+- A place has three entrances: a door, a Go menu row and a shortcut. `RAIL_ORDER`
+  lists the column, and a gap stands where its `band` changes (work, people, place). `CHORD_PLACE_ORDER`
+  is a list of its own, so a new place never moves an old key: `place.1` to `place.8` (⌃1 to ⌃8) empty the main cell for Home, open the Board, Tasks,
+  Chat, Calendar, Workspace, Accounts and Settings, `place.9` Mail and `place.10` (⌃0) Team, through
   `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Workflows, Impact and Fido have no number: they open from Workspace, the Go menu or ⌘K;
   hold fn, or ⌃ Space (`voice.talk`), to talk anywhere in the app, except that a focused terminal keeps ⌃ Space. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
@@ -144,7 +145,7 @@ B gets no second copy.
   tab: its back button and Esc (`studioUpSlot`) go up to the list, and the `workflows`
   destination opens the tab (`WORKFLOWS_TAB_PLACE`), never a second home.
   An app page (Settings, Help, New workspace) shows Back to app; a workspace page
-  (Tasks, Workflows, Chat, Calendar, Workspace, Fido, Accounts, Impact, Terminal, Browser, Ports,
+  (Tasks, Workflows, Chat, Mail, Team, Calendar, Workspace, Fido, Accounts, Impact, Terminal, Browser, Ports,
   Notifications) shows no exit control. Nothing has a Close button.
 
 ### One selected sign

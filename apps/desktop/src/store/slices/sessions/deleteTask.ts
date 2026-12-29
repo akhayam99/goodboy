@@ -36,6 +36,7 @@ import { stopSessionForDelete } from './stopSessionForDelete';
 import { stopStoredRuns } from './stopStoredRuns';
 import { projectById } from '../projects/projectIndex';
 import { slotAfterSessionGone } from '../drawer/slotAfterSessionGone';
+import { parentFolderOf } from '../../../shared/utils/nativePath/parentFolderOf';
 
 type RemovePersistedDirectoryParams = {
   readonly sessionId: SessionId;
@@ -46,8 +47,7 @@ const removePersistedDirectory = async ({
   sessionId,
   path,
 }: RemovePersistedDirectoryParams): Promise<void> => {
-  const parent = path.slice(0, path.lastIndexOf('/'));
-  if (parent === '') {
+  if (parentFolderOf({ path }) === null) {
     throw new Error(`session path has no parent: ${path}`);
   }
   await removeSessionDirectory({ sessionId, path });

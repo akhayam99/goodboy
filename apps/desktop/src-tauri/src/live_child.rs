@@ -1,14 +1,16 @@
 use std::collections::HashMap;
 use std::io::Read;
-use std::process::{Child, ChildStderr, ChildStdin, ChildStdout, Command};
+use std::process::{ChildStderr, ChildStdin, ChildStdout, Command};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{channel, RecvTimeoutError};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use crate::proc::ledger::{self, LedgerContext, LedgerOwner};
-use crate::proc::reap::{reap, tree_cpu, ReapParams, StoppedProcess};
+use crate::proc::reap::StoppedProcess;
 use crate::proc::spawn::{spawn_command, take_pipes, StdinMode};
+use crate::proc::tree::{Started, Tree};
+use crate::providers::handover::{hand_over, HandOverParams};
 use crate::util::lock_or_recover;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -54,7 +56,7 @@ impl Default for Activity {
     }
 }
 
-pub type ChildSlot = Arc<Mutex<Option<Child>>>;
+pub type ChildSlot = Arc<Mutex<Option<Started>>>;
 
 #[derive(Clone)]
 pub struct LiveChild {
@@ -63,8 +65,7 @@ pub struct LiveChild {
     pub spawn_id: Option<String>,
     pub activity: Activity,
     pub is_timed_out: Arc<AtomicBool>,
-    #[cfg(windows)]
-    job: Option<Arc<crate::proc::job::Job>>,
+    tree: Tree,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -79,11 +80,11 @@ pub type LiveChildRegistry = Arc<Mutex<HashMap<String, LiveChild>>>;
 static ANONYMOUS_KEYS: AtomicU64 = AtomicU64::new(0);
 
 impl LiveChild {
-    pub fn new(child: Child) -> Self {
+    pub fn new(child: impl Into<Started>) -> Self {
+        let child = child.into();
         Self {
             pid: child.id(),
-            #[cfg(windows)]
-            job: crate::proc::job::Job::assign(&child),
+            tree: child.tree().clone(),
             slot: Arc::new(Mutex::new(Some(child))),
             spawn_id: None,
             activity: Activity::new(),
@@ -91,7 +92,11 @@ impl LiveChild {
         }
     }
 
-    pub fn tagged(child: Child, tag: &crate::aux_spawn::SpawnTag, context: LedgerContext) -> Self {
+    pub fn tagged(
+        child: impl Into<Started>,
+        tag: &crate::aux_spawn::SpawnTag,
+        context: LedgerContext,
+    ) -> Self {
         let live = Self {
             spawn_id: Some(tag.id.clone()),
             ..Self::new(child)
@@ -103,44 +108,14 @@ impl LiveChild {
     pub fn kill(&self) {
         let live = self.clone();
         std::thread::spawn(move || live.terminate_tree());
-        self.kill_leader_fallback();
-    }
-
-    fn terminate_now(&self) {
-        self.terminate_tree();
-        self.kill_leader_fallback();
     }
 
     fn terminate_tree(&self) {
-        reap(ReapParams {
-            leader_pid: Some(self.pid),
-            is_leader_exited: false,
-            spawn_id: self.spawn_id.as_deref(),
-        });
-        self.terminate_job();
+        self.tree.end(self.spawn_id.as_deref());
     }
 
-    #[cfg(windows)]
-    fn terminate_job(&self) {
-        let Some(job) = self.job.as_ref() else {
-            return;
-        };
-        job.terminate();
-    }
-
-    #[cfg(not(windows))]
-    fn terminate_job(&self) {}
-
-    #[cfg(unix)]
-    fn kill_leader_fallback(&self) {}
-
-    #[cfg(not(unix))]
-    fn kill_leader_fallback(&self) {
-        if let Ok(mut guard) = self.slot.try_lock() {
-            if let Some(child) = guard.as_mut() {
-                crate::logging::note_kill_failure("live child kill", child.kill());
-            }
-        }
+    pub(crate) fn tree(&self) -> &Tree {
+        &self.tree
     }
 }
 
@@ -187,7 +162,7 @@ pub fn spawn_tagged_with<X, E, L>(
 ) -> Result<(Spawned, X), E>
 where
     E: From<std::io::Error>,
-    L: FnOnce(&mut Command, StdinMode) -> Result<(Child, X), E>,
+    L: FnOnce(&mut Command, StdinMode) -> Result<(Started, X), E>,
 {
     let stdin = match is_stdin_kept {
         true => StdinMode::Piped,
@@ -260,6 +235,11 @@ pub fn run_side_job(
 ) -> std::io::Result<SideJobOutput> {
     crate::providers::cli_probe::ensure_config_withheld(binary, cli_args, working_dir)
         .map_err(std::io::Error::other)?;
+    let handed = hand_over(HandOverParams {
+        binary,
+        args: cli_args.to_vec(),
+        prompt,
+    })?;
     let mut command = crate::path_env::command(binary);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
     if crate::aux_spawn::is_copilot_binary(binary) {
@@ -273,7 +253,7 @@ pub fn run_side_job(
             .filter(|dir| !dir.is_empty())
             .unwrap_or(std::path::MAIN_SEPARATOR_STR),
     );
-    command.args(cli_args);
+    command.args(&handed.args);
     command.envs(env.iter().map(|(name, value)| (name, value)));
     let Spawned {
         live,
@@ -283,7 +263,7 @@ pub fn run_side_job(
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
-        prompt,
+        prompt: handed.prompt,
         is_stdin_kept: false,
         session_id: None,
         mount_path: None,
@@ -335,7 +315,7 @@ pub fn shutdown(registry: &LiveChildRegistry) {
         .collect();
     std::thread::scope(|scope| {
         for live in &drained {
-            scope.spawn(move || live.terminate_now());
+            scope.spawn(move || live.terminate_tree());
         }
     });
 }
@@ -354,12 +334,8 @@ fn wait_and_reap(live: &LiveChild) -> Exited {
     let Some(child) = guard.as_mut() else {
         return Exited::default();
     };
-    crate::proc::leader_exit::hold_until_exited(child);
-    let report = reap(ReapParams {
-        leader_pid: Some(child.id()),
-        is_leader_exited: true,
-        spawn_id: live.spawn_id.as_deref(),
-    });
+    let ended = child.wait_until_ended();
+    let report = live.tree.sweep(&ended, live.spawn_id.as_deref());
     if !report.stopped.is_empty() {
         log::info!(
             "[reap] pid {}: stopped {} processes the run left running",
@@ -393,12 +369,12 @@ pub fn wait_with_idle_cap(
 }
 
 fn watch_idle(live: &LiveChild, watch: &std::sync::mpsc::Receiver<()>, policy: IdlePolicy) {
-    let mut last_cpu = tree_cpu(live.pid);
+    let mut last_cpu = live.tree.processor_time();
     loop {
         if watch.recv_timeout(policy.poll) != Err(RecvTimeoutError::Timeout) {
             return;
         }
-        let cpu = tree_cpu(live.pid);
+        let cpu = live.tree.processor_time();
         if cpu != last_cpu {
             live.activity.touch();
             last_cpu = cpu;

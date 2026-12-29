@@ -135,6 +135,7 @@ impl LifecycleError {
 }
 
 fn refresh_provider(provider_id: &str) -> (ProviderStatus, AuthState) {
+    crate::path_env::look_again();
     let status = detect_provider_status(provider_id);
     let auth = check_provider_auth_blocking(provider_id);
     (status, auth)
@@ -261,8 +262,12 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
             cmd.env(key, value);
         }
 
-        let child =
-            crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(LifecycleError::Io)?;
+        let child = crate::proc::pty::start(crate::proc::pty::StartParams {
+            slave: pair.slave.as_ref(),
+            command: cmd,
+            road: crate::proc::tree::Road::Shell,
+        })
+        .map_err(LifecycleError::Io)?;
         drop(pair.slave);
 
         let crate::proc::pty::Attached {

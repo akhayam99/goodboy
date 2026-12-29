@@ -39,7 +39,7 @@ fn replace_with(path: &Path, bytes: &[u8], is_private: bool) -> std::io::Result<
         let _ = std::fs::remove_file(&temp);
         return Err(error);
     }
-    if let Err(error) = std::fs::rename(&temp, path) {
+    if let Err(error) = crate::proc::rename::replace(&temp, path) {
         let _ = std::fs::remove_file(&temp);
         return Err(error);
     }

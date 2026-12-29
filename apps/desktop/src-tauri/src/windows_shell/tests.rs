@@ -14,52 +14,50 @@ fn touch(path: &Path) {
     std::fs::write(path, b"").expect("file");
 }
 
-fn decoded(encoded: &str) -> String {
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(encoded)
-        .expect("base64");
-    let units: Vec<u16> = bytes
-        .as_chunks::<2>()
-        .0
-        .iter()
-        .map(|pair| u16::from_le_bytes(*pair))
-        .collect();
-    String::from_utf16(&units).expect("utf16")
+#[test]
+fn the_exit_mark_is_short_text_that_anyone_can_read() {
+    let args = terminal_args(TerminalArgs {
+        is_marked: true,
+        needs_policy: false,
+    });
+
+    let [no_logo, no_exit, flag, text] = args.as_slice() else {
+        panic!("{args:?}");
+    };
+    assert_eq!([no_logo, no_exit, flag], ["-NoLogo", "-NoExit", "-Command"]);
+    assert!(text.len() < 1_200, "{}", text.len());
+    assert!(!text.contains(['\n', '"']), "{text}");
+    assert!(text.contains("]633;D;"));
+    assert!(!text.to_lowercase().contains("$profile"));
 }
 
 #[test]
-fn an_encoded_command_is_utf16_little_endian_base64() {
-    assert_eq!(encoded_command("ab"), "YQBiAA==");
-    assert_eq!(decoded(&encoded_command("Write-Host é")), "Write-Host é");
+fn a_policy_is_named_only_where_nobody_has_set_one() {
+    let plain = |needs_policy| {
+        terminal_args(TerminalArgs {
+            is_marked: false,
+            needs_policy,
+        })
+    };
+    assert_eq!(plain(false), ["-NoLogo"]);
+    assert_eq!(plain(true), ["-NoLogo", "-ExecutionPolicy", "RemoteSigned"]);
+    assert!(is_inbox_powershell(Path::new("PowerShell.exe")));
+    assert!(!is_inbox_powershell(Path::new("pwsh.exe")));
 }
 
 #[test]
-fn the_marked_terminal_wraps_the_prompt_without_touching_any_profile_file() {
-    let args = terminal_args(true);
-    assert_eq!(args[..3], ["-NoLogo", "-NoExit", "-EncodedCommand"]);
-    let script = decoded(&args[3]);
-    assert_eq!(script, EXIT_MARK_PROMPT);
-    assert!(script.contains("]633;D;$__goodboy_code;$__goodboy_line"));
-    assert!(script.contains("$__goodboy_ok = $global:?"));
-    assert!(!script.to_lowercase().contains("$profile"));
-    assert!(!script.contains("Set-Content") && !script.contains("Out-File"));
-    assert_eq!(terminal_args(false), ["-NoLogo"]);
-}
-
-#[test]
-fn a_hidden_script_skips_profiles_and_carries_the_script_encoded() {
-    let args = hidden_script_args("claude update");
+fn a_hidden_script_skips_profiles_and_stays_readable() {
     assert_eq!(
-        args[..5],
+        hidden_script_args("claude update"),
         [
             "-NoLogo",
             "-NoProfile",
             "-ExecutionPolicy",
             "Bypass",
-            "-EncodedCommand"
+            "-Command",
+            "claude update"
         ]
     );
-    assert_eq!(decoded(&args[5]), "claude update");
 }
 
 #[test]
@@ -112,30 +110,4 @@ fn git_bash_falls_back_to_the_install_roots_and_never_to_another_bash() {
         git_bash_in(None, &[root.join("missing"), installed.clone()]),
         Some(installed.join("bin").join("bash.exe"))
     );
-}
-
-#[test]
-fn a_cmd_script_file_is_quiet_utf8_and_keeps_every_line() {
-    let text = batch_text("npm install\nnpm run dev\n");
-    assert_eq!(
-        text,
-        "@echo off\r\nchcp 65001 >nul\r\nnpm install\r\nnpm run dev\r\n"
-    );
-}
-
-#[test]
-fn only_a_script_file_we_wrote_is_removed() {
-    let dir = scratch("files");
-    let file = write_script_file(&dir, "echo acme").expect("write");
-    assert!(file.starts_with(dir.join(SCRIPT_DIR)));
-    let foreign = dir.join("ledger-core.cmd");
-    std::fs::write(&foreign, b"echo keep").expect("foreign");
-
-    remove_script_file(&dir, &foreign);
-    remove_script_file(&dir.join("elsewhere"), &file);
-    assert!(foreign.is_file());
-    assert!(file.is_file());
-
-    remove_script_file(&dir, &file);
-    assert!(!file.exists());
 }

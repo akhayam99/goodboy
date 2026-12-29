@@ -104,6 +104,7 @@ export type CustomModel = BaseModel & {
   readonly efforts: ReadonlyArray<EffortLevel>;
   readonly defaultEffort: EffortLevel;
   readonly customProviderId: string;
+  readonly customProviderTitle: string;
   readonly price: ModelPrice | null;
 };
 
@@ -158,9 +159,10 @@ export type VariantAxis = {
   readonly activeId: string | null;
 };
 
-type ModelAxisOption = {
+export type ModelAxisOption = {
   readonly id: string;
   readonly label: string;
+  readonly detail?: string;
   readonly modelKey: ModelKey;
 };
 

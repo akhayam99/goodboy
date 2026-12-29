@@ -10,7 +10,13 @@ type AskParams = {
 };
 
 const factOf = ({ job, command }: AskParams): string | null =>
-  hopelessAskFactOf({ job, toolName: 'Bash', input: { command }, mountRoots: MOUNTS });
+  hopelessAskFactOf({
+    job,
+    toolName: 'Bash',
+    input: { command },
+    mountRoots: MOUNTS,
+    isWindows: false,
+  });
 
 describe('hopelessAskFactOf', () => {
   it('sends the branch of a git agent to the Lead, because the app opens folders', () => {
@@ -63,6 +69,7 @@ describe('hopelessAskFactOf', () => {
         toolName: 'Read',
         input: { file_path: '/work/pictures/before.png' },
         mountRoots: MOUNTS,
+        isWindows: false,
       }),
     ).toBeNull();
   });
@@ -70,7 +77,9 @@ describe('hopelessAskFactOf', () => {
   it('refuses a file change of a job that changes no file', () => {
     const ask = { toolName: 'Edit', input: { file_path: '/a' }, mountRoots: MOUNTS };
 
-    expect(hopelessAskFactOf({ ...ask, job: 'scout' })).toContain('does not have Edit');
-    expect(hopelessAskFactOf({ ...ask, job: 'implementer' })).toBeNull();
+    expect(hopelessAskFactOf({ ...ask, job: 'scout', isWindows: false })).toContain(
+      'does not have Edit',
+    );
+    expect(hopelessAskFactOf({ ...ask, job: 'implementer', isWindows: false })).toBeNull();
   });
 });

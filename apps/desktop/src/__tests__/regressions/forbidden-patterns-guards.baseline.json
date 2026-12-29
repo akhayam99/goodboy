@@ -131,7 +131,6 @@
     "apps/desktop/src/features/integrations/linear/useLinearIssueDescription.ts": 1,
     "apps/desktop/src/features/integrations/sentry/SentryStudio/useSentryIssues.ts": 1,
     "apps/desktop/src/features/integrations/sentry/useSentryIssueDetail.ts": 1,
-    "apps/desktop/src/features/integrations/slack/SlackStudio/useSlackThreads.ts": 1,
     "apps/desktop/src/features/integrations/useToolConnections.ts": 1,
     "apps/desktop/src/features/plans/components/PlanParts/usePlanPartRows.ts": 1,
     "apps/desktop/src/features/providers/components/ProviderConnect/useDelayedReveal.ts": 1,

@@ -18,6 +18,8 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { repoIdentity, validateGitRepo } from '../../../shared/lib/repo';
 import { prepareLinkedFolder } from '../file-versions/prepareLinkedFolder';
 import type { GetFn, SetFn } from './types';
+import { baseNameOf } from '../../../shared/utils/nativePath/baseNameOf';
+import { folderRefusalLineOf } from '../../../shared/lib/folderRefusalLineOf';
 
 export type ProjectAttachConflict = {
   readonly project: Project;
@@ -92,6 +94,10 @@ export const addProject = (set: SetFn, get: GetFn) => {
       throw new Error(`workspace not found: ${workspaceId}`);
     }
     const check = await validateGitRepo(rootPath);
+    const refusal = folderRefusalLineOf({ code: check.errorKind });
+    if (refusal !== null) {
+      throw new Error(refusal);
+    }
     const isRepo = check.isRepo && check.rootPath != null && check.rootPath !== '';
     if (requireRepo && !isRepo) {
       throw new Error(
@@ -144,13 +150,7 @@ export const addProject = (set: SetFn, get: GetFn) => {
       }
       throw new Error(`${existing.name} is already linked to this workspace`);
     }
-    const projectName =
-      name?.trim() ||
-      resolvedRoot
-        .split('/')
-        .filter((part) => part.length > 0)
-        .at(-1) ||
-      'project';
+    const projectName = name?.trim() || baseNameOf({ path: resolvedRoot }) || 'project';
     const now = new Date().toISOString() as IsoDateTime;
     const project: Project = {
       id: crypto.randomUUID() as ProjectId,

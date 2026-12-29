@@ -15,7 +15,6 @@ import {
   resolveLifecycleCommand,
   type LifecycleExitPayload,
 } from '../../../features/providers/provider-lifecycle';
-import { unavailableStepLine } from '../../../features/providers/unavailableStepLine';
 import { requestOpenLink } from '../../../shared/lib/requestOpenLink';
 import { clearStallTimer, disposeConnectRun, getConnectRun, openConnectRun } from './connectRuns';
 import type { ConnectRun } from './connectRuns';
@@ -178,15 +177,6 @@ const armStall = ({ set, get, providerId, run }: StepParams): void => {
 
 const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<boolean> => {
   const picked = resolveLifecycleCommand(providerId, 'install');
-  if (picked.kind === 'unavailable') {
-    disposeConnectRun({ providerId });
-    patchConnect({
-      set,
-      providerId,
-      patch: { phase: 'failed', errorTail: unavailableStepLine({ providerId }) },
-    });
-    return false;
-  }
   const command = picked.command;
   const kindBefore = get().providers.find((provider) => provider.id === providerId)?.errorKind;
   const wasBroken = kindBefore === 'timeout' || kindBefore === 'exit';
@@ -362,15 +352,6 @@ const enterHandoff = ({ set, get, providerId, run, url }: EnterHandoffParams): v
 
 const runLogin = async ({ set, get, providerId, run, capability }: LoginParams): Promise<void> => {
   const picked = resolveLifecycleCommand(providerId, 'login');
-  if (picked.kind === 'unavailable') {
-    disposeConnectRun({ providerId });
-    patchConnect({
-      set,
-      providerId,
-      patch: { phase: 'failed', errorTail: unavailableStepLine({ providerId }) },
-    });
-    return;
-  }
   const command = picked.command;
   patchConnect({
     set,

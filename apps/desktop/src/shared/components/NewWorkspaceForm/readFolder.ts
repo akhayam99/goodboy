@@ -38,6 +38,9 @@ const problemOf = ({ check }: CheckParams): FolderProblem | null => {
     case 'permission_denied':
     case 'not_found':
     case 'not_a_directory':
+    case 'wsl_folder':
+    case 'network_folder':
+    case 'other_account':
     case 'git_failed':
       return check.errorKind;
     case 'not_a_repository':

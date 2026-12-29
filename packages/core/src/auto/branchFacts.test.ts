@@ -208,6 +208,7 @@ describe('the facts section of a kickoff', () => {
     inputs: [],
     revise: null,
     mountLabel: 'mount-ledger-core',
+    isWindows: false,
   } as const;
 
   it('sits after the mount and before the task', () => {

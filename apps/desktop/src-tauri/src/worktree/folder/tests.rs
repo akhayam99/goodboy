@@ -1,5 +1,6 @@
 use super::{remove_worktree_folder_allowing, remove_worktree_folder_with};
 use crate::worktree::git::git;
+use crate::worktree::root::{worktrees_parent, WorktreeHome};
 use crate::worktree::types::{WorktreeRemovalMode, WorktreeRemovalReason, WorktreeRemovalResult};
 use std::path::{Path, PathBuf};
 
@@ -32,7 +33,7 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
     git_ok(&root, &["add", ".gitignore", "tracked.txt"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn kept_reasons(result: WorktreeRemovalResult) -> Vec<WorktreeRemovalReason> {
@@ -50,7 +51,7 @@ fn make_worktree_dir(parent: &Path, name: &str, bytes: usize) -> PathBuf {
 }
 
 fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
-    let target = root.join(".goodboy").join("worktrees").join(name);
+    let target = worktrees_parent(root).join(name);
     git_ok(
         root,
         &[
@@ -61,7 +62,7 @@ fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    std::fs::canonicalize(target).unwrap()
+    crate::util::native_path::canonicalize(target).unwrap()
 }
 
 fn remove_folder(root: &Path, target: &Path, mode: WorktreeRemovalMode) -> WorktreeRemovalResult {
@@ -307,7 +308,7 @@ fn folder_removal_keeps_a_worktree_an_agent_is_writing_in() {
 #[test]
 fn folder_removal_keeps_an_unregistered_folder_until_confirmed() {
     let root = init_repo("folder-unregistered");
-    let parent = root.join(".goodboy").join("worktrees");
+    let parent = worktrees_parent(&root);
     std::fs::create_dir_all(&parent).unwrap();
     let ghost = make_worktree_dir(&parent, "gb-ghost", 64);
 
@@ -329,14 +330,10 @@ fn folder_removal_keeps_an_unregistered_folder_until_confirmed() {
 #[test]
 fn folder_removal_refuses_a_path_outside_the_goodboy_worktrees_folder() {
     let root = init_repo("folder-confine");
-    std::fs::create_dir_all(root.join(".goodboy").join("worktrees")).unwrap();
+    std::fs::create_dir_all(worktrees_parent(&root)).unwrap();
     let claude = make_worktree_dir(&root.join(".claude").join("worktrees"), "x", 16);
     let outside = make_worktree_dir(&root, "precious", 16);
-    let nested = make_worktree_dir(
-        &root.join(".goodboy").join("worktrees").join("gb-a"),
-        "inner",
-        16,
-    );
+    let nested = make_worktree_dir(&worktrees_parent(&root).join("gb-a"), "inner", 16);
 
     for target in [&claude, &outside, &nested, &root] {
         let result = remove_folder(&root, target, WorktreeRemovalMode::Confirmed);
@@ -356,7 +353,7 @@ fn folder_removal_refuses_a_path_outside_the_goodboy_worktrees_folder() {
 #[test]
 fn folder_removal_refuses_a_symlink_that_escapes_the_worktrees_folder() {
     let root = init_repo("folder-symlink");
-    let parent = root.join(".goodboy").join("worktrees");
+    let parent = worktrees_parent(&root);
     std::fs::create_dir_all(&parent).unwrap();
     let precious = make_worktree_dir(&temp_root("folder-symlink-target"), "precious", 16);
     let link = parent.join("gb-link");
@@ -386,7 +383,7 @@ fn folder_removal_refuses_when_the_worktrees_folder_itself_escapes_the_repositor
 
     let result = remove_folder(
         &root,
-        &root.join(".goodboy").join("worktrees").join("gb-victim"),
+        &worktrees_parent(&root).join("gb-victim"),
         WorktreeRemovalMode::Confirmed,
     );
 
@@ -400,7 +397,7 @@ fn folder_removal_refuses_when_the_worktrees_folder_itself_escapes_the_repositor
 #[test]
 fn folder_removal_refuses_a_clone_of_another_repository() {
     let root = init_repo("folder-foreign");
-    let parent = root.join(".goodboy").join("worktrees");
+    let parent = worktrees_parent(&root);
     std::fs::create_dir_all(&parent).unwrap();
     let other = init_repo("folder-foreign-other");
     let clone = parent.join("gb-clone");
@@ -421,11 +418,11 @@ fn folder_removal_refuses_a_clone_of_another_repository() {
 #[test]
 fn folder_removal_reports_an_absent_folder_as_missing() {
     let root = init_repo("folder-missing");
-    std::fs::create_dir_all(root.join(".goodboy").join("worktrees")).unwrap();
+    std::fs::create_dir_all(worktrees_parent(&root)).unwrap();
 
     let result = remove_folder(
         &root,
-        &root.join(".goodboy").join("worktrees").join("gb-gone"),
+        &worktrees_parent(&root).join("gb-gone"),
         WorktreeRemovalMode::Safe,
     );
 
@@ -441,4 +438,150 @@ fn publish_repo(root: &Path) {
     git_ok(root, &["remote", "add", "origin", bare.to_str().unwrap()]);
     git_ok(root, &["push", "-u", "origin", "main"]);
     git_ok(root, &["remote", "set-head", "origin", "main"]);
+}
+
+struct Moved {
+    data: PathBuf,
+    old_place: PathBuf,
+    new_place: PathBuf,
+    folder: PathBuf,
+}
+
+fn short_home(data: &Path, repo: &Path) -> WorktreeHome {
+    WorktreeHome::short_under(data, repo)
+}
+
+fn moved_with_a_draft(name: &str) -> Moved {
+    let data = crate::util::native_path::canonicalize(temp_root(name)).unwrap();
+    let repo = init_repo(&format!("{name}-repo"));
+    let folder = short_home(&data, &repo).parent.join("gb-totals");
+    std::fs::create_dir_all(folder.parent().unwrap()).unwrap();
+    git_ok(
+        &repo,
+        &[
+            "worktree",
+            "add",
+            "-b",
+            "goodboy/totals",
+            folder.to_str().unwrap(),
+        ],
+    );
+    std::fs::write(folder.join("draft.md"), "never committed\n").unwrap();
+    let new_place = repo.with_extension("kept");
+    std::fs::rename(&repo, &new_place).unwrap();
+    Moved {
+        data,
+        old_place: repo,
+        new_place,
+        folder: crate::util::native_path::canonicalize(folder).unwrap(),
+    }
+}
+
+fn second_repository_at(place: &Path) {
+    std::fs::create_dir_all(place).unwrap();
+    git_ok(place, &["init", "-b", "main"]);
+    git_ok(place, &["config", "user.email", "test@example.com"]);
+    git_ok(place, &["config", "user.name", "test"]);
+    git_ok(place, &["commit", "--allow-empty", "-m", "other"]);
+}
+
+fn remove_in(home: &WorktreeHome, target: &Path) -> WorktreeRemovalResult {
+    super::remove_folder_in(
+        home,
+        target,
+        WorktreeRemovalMode::Confirmed,
+        true,
+        &mut |cwd, args| git(cwd, args),
+        &mut |_| false,
+    )
+    .unwrap()
+}
+
+#[test]
+fn a_new_repository_at_the_old_place_keeps_a_worktree_of_the_one_that_moved() {
+    let moved = moved_with_a_draft("short-hand");
+    second_repository_at(&moved.old_place);
+    let home = short_home(&moved.data, &moved.old_place);
+
+    for _ in 0..2 {
+        assert_eq!(
+            kept_reasons(remove_in(&home, &moved.folder)),
+            vec![WorktreeRemovalReason::DifferentRepository]
+        );
+        assert!(moved.folder.join("draft.md").exists());
+        git_ok(&moved.new_place, &["worktree", "repair"]);
+    }
+}
+
+#[test]
+fn a_same_named_record_of_the_new_repository_does_not_make_the_old_folder_its_own() {
+    let moved = moved_with_a_draft("short-same-name");
+    second_repository_at(&moved.old_place);
+    let elsewhere = temp_root("short-same-name-elsewhere").join("gb-totals");
+    git_ok(
+        &moved.old_place,
+        &["worktree", "add", "-b", "mine", elsewhere.to_str().unwrap()],
+    );
+    git_ok(&moved.folder, &["status", "--porcelain"]);
+
+    let result = remove_in(&short_home(&moved.data, &moved.old_place), &moved.folder);
+
+    assert_eq!(
+        kept_reasons(result),
+        vec![WorktreeRemovalReason::DifferentRepository]
+    );
+    assert!(moved.folder.join("draft.md").exists());
+}
+
+#[test]
+fn a_project_that_moved_still_removes_its_worktree_and_no_folder_beside_it() {
+    let moved = moved_with_a_draft("short-moved");
+    git_ok(&moved.new_place, &["worktree", "repair"]);
+    let home = short_home(&moved.data, &moved.new_place);
+    let beside = moved.folder.with_file_name("gb-beside");
+    std::fs::create_dir_all(&beside).unwrap();
+    let loose = moved.data.join("wt").join("notes").join("gb-loose");
+    std::fs::create_dir_all(&loose).unwrap();
+
+    assert_eq!(
+        kept_reasons(remove_in(&home, &beside)),
+        vec![WorktreeRemovalReason::DifferentRepository]
+    );
+    assert_eq!(
+        kept_reasons(remove_in(&home, &loose)),
+        vec![WorktreeRemovalReason::OutsideWorktreeFolder]
+    );
+    let result = remove_in(&home, &moved.folder);
+
+    assert!(
+        matches!(result, WorktreeRemovalResult::Removed { .. }),
+        "{result:?}"
+    );
+    assert!(!moved.folder.exists());
+    assert!(beside.exists());
+}
+
+#[test]
+fn a_left_folder_without_git_goes_once_confirmed_and_forgets_nothing_else() {
+    let root = init_repo("short-left");
+    let data = crate::util::native_path::canonicalize(temp_root("short-left-data")).unwrap();
+    let home = short_home(&data, &root);
+    std::fs::create_dir_all(&home.parent).unwrap();
+    let away = home.parent.join("gb-away");
+    git_ok(
+        &root,
+        &["worktree", "add", "-b", "away", away.to_str().unwrap()],
+    );
+    std::fs::rename(&away, data.join("aside")).unwrap();
+    let left = make_worktree_dir(&home.parent, "gb-left", 64);
+
+    let result = remove_in(&home, &left);
+
+    assert!(
+        matches!(result, WorktreeRemovalResult::Removed { .. }),
+        "{result:?}"
+    );
+    assert!(!left.exists());
+    assert!(git_ok(&root, &["worktree", "list"]).contains("gb-away"));
+    assert_eq!(std::fs::read_dir(&home.parent).unwrap().count(), 0);
 }

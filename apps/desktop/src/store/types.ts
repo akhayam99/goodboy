@@ -36,6 +36,7 @@ import type {
   PullRequestState,
 } from '@goodboy/types';
 import type { SlackThreadsSliceState } from './slices/slack-threads/state';
+import type { TeamState } from './slices/team/state';
 import type { BudgetSliceState } from './slices/budget/state';
 import type { BrowserState } from './slices/browser/state';
 import type { BrowserHostState } from './slices/browser-host/state';
@@ -188,6 +189,7 @@ type AppSliceState = ArtifactsState &
   UpdaterState &
   ChangelogState &
   SlackThreadsSliceState &
+  TeamState &
   BugReportDraftState &
   HelpState &
   VoiceState &
