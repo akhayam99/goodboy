@@ -8,7 +8,7 @@ import {
   realpathSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { DATA_FOLDER } from './windows-app/dataFolder.mjs';
 import { listed } from './windows-app/listed.mjs';
 import { PARTS } from './windows-app/parts.mjs';
@@ -23,6 +23,7 @@ const USAGE = 'usage: node scripts/windows-app.mjs --installer <its folder> --pi
 const RUNNER_ONLY =
   'windows-app installs and removes the real app, so it runs on a Windows runner of GitHub only';
 const LOG_TAIL = 4_000;
+const APP_LOG = join(process.env.LOCALAPPDATA ?? '', 'com.goodboy.desktop', 'logs', 'goodboy.log');
 
 const argumentOf = ({ name }) => {
   const index = process.argv.indexOf(name);
@@ -30,8 +31,11 @@ const argumentOf = ({ name }) => {
 };
 
 const explain = async ({ stage, part }) => {
-  const notes = join(DATA_FOLDER, 'boot-breadcrumbs.log');
-  process.stderr.write(existsSync(notes) ? readFileSync(notes, 'utf8').slice(-LOG_TAIL) : '');
+  for (const log of [join(DATA_FOLDER, 'boot-breadcrumbs.log'), APP_LOG]) {
+    const text = existsSync(log) ? readFileSync(log, 'utf8').slice(-LOG_TAIL) : 'nothing\n';
+    process.stderr.write(`${basename(log)}: ${text}`);
+  }
+  process.stderr.write(`the agent was called: ${stage.agent.calls().map(({ did }) => did)}\n`);
   if (stage.app === null) {
     stage.pictures.ofScreen({ name: `failure-${part}` });
     return;
