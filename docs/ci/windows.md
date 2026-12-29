@@ -36,6 +36,11 @@ same features as the Linux job of `rust.yml` and a stub frontend page:
   the platform, in `packages/core` and in the desktop page.
 - **windows installer**: `tauri build --bundles nsis --no-sign`, the command a
   release uses. The unsigned installer is an artifact of the run for three days.
+  Then `scripts/windows-app.mjs` uses it like a person: installs it, starts the
+  app, sees the setup in one window with no console, closes it, starts it again
+  and uninstalls it, with the data of the person still there. It drives the app
+  from outside, through the debugging port of the web view, so the app under test
+  has nothing in it for the test. Its pictures are an artifact too.
 
 All caches of the repository share one space of 10 GB, and a full space throws
 out the caches of the Linux and macOS jobs. So the Windows one stays small: only
