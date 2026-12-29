@@ -301,6 +301,19 @@ describe('starting a scheduled continue', () => {
     expect(sendTurn.mock.calls[0]?.[0].force).toBeUndefined();
   });
 
+  it('keeps the words of the person apart from the message after a restart', async () => {
+    const stop = stopOf({ runId: RUN_1 });
+    const input = { ...stop.input, content: 'Notes.\n\ngo on', ownText: 'go on' };
+    await slice().recordLimitStop({ stop: { ...stop, input } });
+    await clickContinue();
+    forgetWindow();
+    goTo(DUE_MS);
+
+    await slice().loadLimitStops({ workspaceId: HARBORLINE });
+
+    expect(sendTurn.mock.calls[0]?.[0]).toMatchObject(input);
+  });
+
   it('starts on the first check after a sleep jumped over the reset', async () => {
     await recordAndSchedule();
     goTo(RESET_MS + 20 * HOUR_MS);

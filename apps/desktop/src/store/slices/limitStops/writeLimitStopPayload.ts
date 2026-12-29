@@ -1,3 +1,4 @@
+import type { SavedTurnInput } from './savedTurnInput';
 import type { LimitStop } from './state';
 
 type Params = {
@@ -7,11 +8,22 @@ type Params = {
 export const LIMIT_STOP_PAYLOAD_VERSION = 1;
 
 export const writeLimitStopPayload = ({ stop }: Params): string => {
-  const { sessionId, agentId, content, confinedRole, origin, override, mountTarget, retry } =
+  const { sessionId, agentId, content, ownText, confinedRole, origin, override, mountTarget } =
     stop.input;
+  const input: SavedTurnInput = {
+    sessionId,
+    agentId,
+    content,
+    ownText,
+    confinedRole,
+    origin,
+    override,
+    mountTarget,
+    retry: stop.input.retry,
+  };
   return JSON.stringify({
     v: LIMIT_STOP_PAYLOAD_VERSION,
-    input: { sessionId, agentId, content, confinedRole, origin, override, mountTarget, retry },
+    input,
     autoChild: stop.autoChild ?? null,
   });
 };

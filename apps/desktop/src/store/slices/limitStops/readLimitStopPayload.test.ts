@@ -10,13 +10,14 @@ import {
   type SessionId,
 } from '@goodboy/types';
 import { readLimitStopPayload } from './readLimitStopPayload';
+import type { SavedTurnInput } from './savedTurnInput';
 import type { LimitStop } from './state';
 import { writeLimitStopPayload } from './writeLimitStopPayload';
 
 const SESSION = brandId<SessionId>({ value: 'session-ledger' });
 const AGENT = brandId<AgentId>({ value: 'agent-implementer' });
 
-const STOP: LimitStop = {
+const STOP = {
   runId: brandId<ProviderRunId>({ value: 'run-stopped' }),
   agentId: AGENT,
   sessionId: SESSION,
@@ -30,7 +31,8 @@ const STOP: LimitStop = {
   input: {
     sessionId: SESSION,
     agentId: AGENT,
-    content: 'finish the export',
+    content: 'Context from the Lead.\n\nfinish the export',
+    ownText: 'finish the export',
     confinedRole: 'scout',
     origin: 'workflow',
     override: {
@@ -58,8 +60,8 @@ const STOP: LimitStop = {
         },
       ],
     },
-  },
-};
+  } satisfies Required<SavedTurnInput>,
+} satisfies LimitStop;
 
 describe('the stored request of a limit stop', () => {
   let warn: MockInstance<typeof console.warn>;
@@ -78,6 +80,13 @@ describe('the stored request of a limit stop', () => {
       autoChild: STOP.autoChild,
     });
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('leaves the words of the person out when the turn had none', () => {
+    const { ownText: _left, ...input } = STOP.input;
+    const payload = writeLimitStopPayload({ stop: { ...STOP, input } });
+
+    expect(readLimitStopPayload({ payload })?.input).not.toHaveProperty('ownText');
   });
 
   it.each([

@@ -158,6 +158,7 @@ const parsedPayloadOf = ({ payload }: Params): LimitStopPayload => {
       sessionId: brandId<SessionId>({ value: storedTextOf({ value: input.sessionId }) }),
       agentId: brandId<AgentId>({ value: storedTextOf({ value: input.agentId }) }),
       content: contentOf({ value: input.content }),
+      ...(input.ownText !== undefined && { ownText: contentOf({ value: input.ownText }) }),
       ...(input.confinedRole !== undefined && {
         confinedRole: storedTextOf({ value: input.confinedRole }),
       }),
