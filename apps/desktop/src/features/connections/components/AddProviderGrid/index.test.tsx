@@ -396,6 +396,53 @@ describe('Add a provider, tiles', () => {
     expect(screen.queryByRole('button', { name: 'Add Groq' })).toBeNull();
   });
 
+  it('holds every field and model while it saves, and lets go when the save fails', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: {
+        kind: 'ok',
+        host: 'api.groq.com',
+        models: [{ id: 'harbor-large' }, { id: 'relay-9b' }],
+      },
+      secret_set: null,
+    });
+    await add({ kind: 'Models with a key', name: 'Groq' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-large' }));
+    let refuse: (reason: Error) => void = () => undefined;
+    const addCustomProvider = vi.fn(
+      () =>
+        new Promise<never>((_, reject) => {
+          refuse = reject;
+        }),
+    );
+    const original = useAppStore.getState().addCustomProvider;
+    useAppStore.setState({ addCustomProvider });
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(addCustomProvider).toHaveBeenCalledOnce());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Turn on all' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use relay-9b' }));
+    await userEvent.type(screen.getByLabelText('Name of harbor-large'), ' two');
+    await userEvent.type(screen.getByLabelText('Input price of harbor-large'), '2');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), ' two');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Base URL' }), '/two');
+    await userEvent.type(screen.getByLabelText('API key'), '-two');
+    refuse(new Error('disk full'));
+    useAppStore.setState({ addCustomProvider: original });
+
+    await screen.findByText('disk full');
+    screen.getByRole('button', { name: 'Add 1 models' });
+    expect(screen.getByRole('checkbox', { name: 'Use relay-9b' })).toHaveProperty('checked', false);
+    expect(screen.getByLabelText('Name of harbor-large')).toHaveProperty('value', 'harbor-large');
+    expect(screen.getByLabelText('Input price of harbor-large')).toHaveProperty('value', '');
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Groq');
+    expect(screen.getByLabelText('API key')).toHaveProperty('value', 'acme-test-key');
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use relay-9b' }));
+    screen.getByRole('button', { name: 'Add 2 models' });
+  });
+
   it('asks for no key on a local model and keeps the old state when the check fails', async () => {
     renderSection();
     await add({ kind: 'Models on this Mac', name: 'Ollama' });
