@@ -75,6 +75,9 @@ export const TeamBoardPage = ({ workspaceId, slack, asked }: Props) => {
       />
     );
   }
+  const followed = (feed?.channels ?? []).filter(({ channelId }) =>
+    isTeamChannelFollowed({ config, channelId }),
+  );
   const reading = teamReadingOf({ channels: feed?.channels ?? [] });
   const isReading = feed !== null && !reading.isOver && reading.total > 0;
   return (
@@ -110,7 +113,7 @@ export const TeamBoardPage = ({ workspaceId, slack, asked }: Props) => {
         )
       }
     >
-      <TeamProblem workspaceId={workspaceId} failure={failure} channels={feed?.channels ?? []} />
+      <TeamProblem workspaceId={workspaceId} failure={failure} channels={followed} />
       {board === null && failure === null ? <TeamReading /> : null}
       {board === null ? null : (
         <TeamHome
@@ -121,6 +124,7 @@ export const TeamBoardPage = ({ workspaceId, slack, asked }: Props) => {
           isOver={reading.isOver}
           isSearching={(search ?? '').trim() !== ''}
           cursor={cursor}
+          leftKey={selection.leftKey}
           actions={actions}
           onOpen={selection.open}
         />

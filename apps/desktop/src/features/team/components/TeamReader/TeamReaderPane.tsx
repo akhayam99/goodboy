@@ -1,16 +1,19 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { Button, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
 import { useMemo, useState } from 'react';
+import { usePressed } from '../../../../shared/hooks/usePressed';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useTeamSeen } from '../../hooks/useTeamSeen';
 import { useTeamThread } from '../../hooks/useTeamThread';
+import { newestTsOf } from '../../rows/newestTsOf';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { teamBlocksOf } from '../../view/teamBlocksOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamDock } from './TeamDock';
 import { TeamMessage } from './TeamMessage';
 import { TeamReaderBar } from './TeamReaderBar';
+import { TeamThreadProblem } from './TeamThreadProblem';
 import { TeamThreadRule } from './TeamThreadRule';
 
 type Props = {
@@ -43,17 +46,20 @@ export const TeamReaderPane = ({
   onLeave,
   onBack,
 }: Props) => {
-  const { channel, view, readAgain } = useTeamThread({ workspaceId, thread });
+  const { channel, view, failure, readAgain, retry } = useTeamThread({ workspaceId, thread });
+  const { pressedKey, press } = usePressed();
   const [isWhole, setIsWhole] = useState(false);
   const [arrival, setArrival] = useState<Arrival | null>(null);
   if (arrival === null && row !== null) {
     setArrival({ readUpToTs: row.readUpToTs, reasonTs: row.reasonTs });
   }
   const messages = view?.messages ?? NO_MESSAGES;
-  const repliesRead = messages.filter((message) => message.ts !== thread.threadTs).length;
-  const isReadingReplies = view === null || (view.head?.replyCount ?? 0) > repliesRead;
-  const failure = channel?.failure ?? null;
-  const shownTs = isReadingReplies ? null : (messages.at(-1)?.ts ?? null);
+  const isReadingReplies =
+    view === null || (view.readToTs === null && (view.head?.replyCount ?? 0) > 0);
+  const oldSince = channel === null || channel.failure === null ? null : channel.readAt;
+  const shownTs = isReadingReplies
+    ? null
+    : newestTsOf({ times: [messages.at(-1)?.ts, view.readToTs] });
   useTeamSeen({ workspaceId, thread, shownTs });
   const blocks = useMemo(
     () =>
@@ -87,13 +93,25 @@ export const TeamReaderPane = ({
             className="flex w-full min-w-0 max-w-150 flex-col gap-default"
           >
             {failure === null ? null : (
+              <TeamThreadProblem
+                workspaceId={workspaceId}
+                thread={thread}
+                failure={failure}
+                onRetry={retry}
+              />
+            )}
+            {failure !== null || isReadingReplies || oldSince === null ? null : (
               <div role="status" className="flex min-w-0 items-center gap-tight">
                 <span className="min-w-0 truncate text-meta text-warning">
-                  {channel?.readAt == null
-                    ? "Slack didn't give this thread"
-                    : `Not updated since ${formatClock({ at: channel.readAt })}`}
+                  {`Not updated since ${formatClock({ at: oldSince })}`}
                 </span>
-                <Button variant="quiet" size="xs" onClick={readAgain}>
+                <Button
+                  variant="quiet"
+                  size="xs"
+                  isBusy={pressedKey === 'retry'}
+                  busyLabel="Retrying"
+                  onClick={() => void press({ key: 'retry', task: retry })}
+                >
                   Retry
                 </Button>
               </div>

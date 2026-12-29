@@ -1,5 +1,4 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
-import { useEscapeLayer } from '@goodboy/ui';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import type { TeamSelection } from '../../hooks/useTeamSelection';
 import type { TeamGroupKey } from '../../view/teamGroupTypes';
@@ -31,7 +30,6 @@ const readerListLabelOf = ({ group, channelName }: LabelParams): string => {
 
 export const TeamReader = ({ workspaceId, thread, selection, words, now, actions }: Props) => {
   const { group, listed, replyAsks, open, leave, close } = selection;
-  useEscapeLayer(close);
   const openKey = teamRowKeyOf(thread);
   const at = listed.findIndex((row) => teamRowKeyOf(row) === openKey);
   const channelName = words.channelNames.get(thread.channelId) ?? '';

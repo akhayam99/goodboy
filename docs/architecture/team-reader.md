@@ -24,6 +24,8 @@ keeps what it read in memory. It writes nothing: the page saves how far it got.
   until the thread is read or closed.
 - Call `watch` again after the followed channels change. Without it the change
   arrives with the next pass. The same call reads a channel that failed at once.
+- `lookAtTeamAgain` in the store starts the watch of a window over: a new key,
+  **Retry** with nothing read yet, and each try after a failure go through it.
 
 A closed window takes its workspace and its thread away. With no window left the
 reader stops before its next call. The channel it was reading is read again when

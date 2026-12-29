@@ -6,7 +6,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
-import type { TeamChannel } from '../../../features/team/rows/teamSnapshot';
+import type { TeamChannel, TeamThreadFailure } from '../../../features/team/rows/teamSnapshot';
 
 export type TeamWaiting = Readonly<{
   count: number;
@@ -23,6 +23,7 @@ export type TeamFeed = TeamKept &
   Readonly<{
     person: TeamPerson;
     channels: ReadonlyArray<TeamChannel>;
+    threadFailures: ReadonlyArray<TeamThreadFailure>;
     rows: ReadonlyArray<TeamRow>;
     waiting: TeamWaiting | null;
   }>;
@@ -39,6 +40,7 @@ export type TeamReply = Readonly<{
 export type TeamState = {
   readonly teamFeeds: Readonly<Partial<Record<WorkspaceId, TeamFeed>>>;
   readonly teamFailures: Readonly<Partial<Record<WorkspaceId, TeamFailure>>>;
+  readonly teamLooks: Readonly<Partial<Record<WorkspaceId, number>>>;
   readonly teamReplies: Readonly<Partial<Record<string, TeamReply>>>;
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
 };
@@ -46,6 +48,7 @@ export type TeamState = {
 export const teamInitialState: TeamState = {
   teamFeeds: {},
   teamFailures: {},
+  teamLooks: {},
   teamReplies: {},
   teamReactions: {},
 };

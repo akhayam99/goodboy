@@ -16,6 +16,7 @@ export type TeamThreadView = {
   readonly head: TeamMessage | null;
   readonly messages: ReadonlyArray<TeamThreadMessage>;
   readonly lastReadTs: string | null;
+  readonly readToTs: string | null;
   readonly unreadReplyTs: string | null;
 };
 
@@ -57,6 +58,7 @@ export type TeamRow = {
   readonly lastTs: string;
   readonly fetchedTs: string;
   readonly readUpToTs: string;
+  readonly readInSlackTs: string | null;
   readonly ownTs: string | null;
   readonly isNew: boolean;
   readonly hasPeople: boolean;

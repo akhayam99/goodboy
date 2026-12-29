@@ -14,6 +14,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type IntegrationCredentialId, type WorkspaceId } from '@goodboy/types';
 import { insertWorkspace } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
+import { aSlackBinding } from '../../../features/integrations/slack/testing/aSlackBinding';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -99,6 +100,24 @@ describe('saveToolConnection', () => {
         status,
       ]),
     ).toEqual([[credentialId, 'works']]);
+  });
+
+  it('asks Team for a new look when the key of Slack is renewed in its place', async () => {
+    stubStoryInvoke({
+      slack_connect: null,
+      gitlab_connect: null,
+      integration_binding_replace_secret: null,
+    });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    await save({ provider: 'slack', config });
+    const looks = () => useAppStore.getState().teamLooks[WORKSPACE_ID] ?? 0;
+    const before = looks();
+
+    await save({ provider: 'slack', config, key: renewKey() });
+
+    expect(looks()).toBe(before + 1);
+    await save();
+    expect(looks()).toBe(before + 1);
   });
 
   it('leaves no row behind when the keychain refuses, and a retry saves', async () => {

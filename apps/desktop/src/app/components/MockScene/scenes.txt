@@ -1079,6 +1079,8 @@ team-reply
 team-robots
 team-search
 team-thread
+team-thread-failed
+team-thread-gone
 team-thread-long
 team-unsure
 terminal-drawer-session

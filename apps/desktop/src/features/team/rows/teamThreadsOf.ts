@@ -25,12 +25,13 @@ type AuthorParams = Pick<MessageParams, 'message' | 'userId' | 'agentReplies'>;
 
 type UnreadParams = {
   readonly head: TeamMessage | null;
-  readonly newestTs: string | null;
+  readonly fetchedTs: string | null;
   readonly agentReplies: TeamAgentReplies;
 };
 
 type Draft = {
   readonly lastReadTs: string | null;
+  readonly readToTs: string | null;
   readonly messages: Map<string, TeamMessage>;
 };
 
@@ -67,9 +68,9 @@ const threadMessageOf = ({
   };
 };
 
-const unreadReplyTsOf = ({ head, newestTs, agentReplies }: UnreadParams): string | null => {
+const unreadReplyTsOf = ({ head, fetchedTs, agentReplies }: UnreadParams): string | null => {
   let ts = head?.latestReplyTs ?? null;
-  while (ts !== null && ts > (newestTs ?? '')) {
+  while (ts !== null && ts > (fetchedTs ?? '')) {
     const write = agentReplies.get(ts);
     if (write === undefined || write.afterTs >= ts) {
       return ts;
@@ -90,6 +91,7 @@ export const teamThreadsOf = ({
       thread.threadTs,
       {
         lastReadTs: thread.lastReadTs,
+        readToTs: thread.readToTs,
         messages: new Map(thread.messages.map((message) => [message.ts, message])),
       },
     ]),
@@ -98,7 +100,11 @@ export const teamThreadsOf = ({
     const threadTs = message.threadTs ?? message.ts;
     const draft = drafts.get(threadTs);
     if (draft === undefined) {
-      drafts.set(threadTs, { lastReadTs: null, messages: new Map([[message.ts, message]]) });
+      drafts.set(threadTs, {
+        lastReadTs: null,
+        readToTs: null,
+        messages: new Map([[message.ts, message]]),
+      });
       return;
     }
     draft.messages.set(message.ts, message);
@@ -110,11 +116,12 @@ export const teamThreadsOf = ({
       .filter((message) => isTeamTalk({ message }))
       .sort((left, right) => (left.ts < right.ts ? -1 : 1))
       .map((message) => threadMessageOf({ message, userId, writes: ownWrites, agentReplies }));
-    const newestTs = newestTsOf({ times: [threadTs, messages.at(-1)?.ts] });
-    const unreadReplyTs = unreadReplyTsOf({ head, newestTs, agentReplies });
+    const { lastReadTs, readToTs } = draft;
+    const fetchedTs = newestTsOf({ times: [threadTs, messages.at(-1)?.ts, readToTs] });
+    const unreadReplyTs = unreadReplyTsOf({ head, fetchedTs, agentReplies });
     if (messages.length === 0) {
       return [];
     }
-    return [{ threadTs, head, messages, lastReadTs: draft.lastReadTs, unreadReplyTs }];
+    return [{ threadTs, head, messages, lastReadTs, readToTs, unreadReplyTs }];
   });
 };

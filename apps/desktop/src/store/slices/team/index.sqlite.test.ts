@@ -23,7 +23,11 @@ import {
   threadOf,
   tsAt,
 } from '../../../features/team/rows/testing/teamFixtures';
-import type { TeamChannel, TeamSnapshot } from '../../../features/team/rows/teamSnapshot';
+import type {
+  TeamChannel,
+  TeamSnapshot,
+  TeamThreadFailure,
+} from '../../../features/team/rows/teamSnapshot';
 import {
   buildStoryWorkspace,
   importStore,
@@ -50,12 +54,18 @@ let workspaceId: WorkspaceId;
 type SnapshotParams = {
   readonly channels: ReadonlyArray<TeamChannel>;
   readonly userId?: string;
+  readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
 };
 
-const snapshotOf = ({ channels, userId = ME }: SnapshotParams): TeamSnapshot => ({
+const snapshotOf = ({
+  channels,
+  userId = ME,
+  threadFailures = [],
+}: SnapshotParams): TeamSnapshot => ({
   teamId: 'T1',
   userId,
   channels,
+  threadFailures,
 });
 
 const asked = said({ at: 0, by: ADA, text: NAMED });
@@ -123,6 +133,44 @@ describe('what a read of Slack leaves behind', () => {
       { start_ts: tsAt({ at: 300 }), read_ts: tsAt({ at: 400 }) },
     ]);
     expect(feed()?.waiting).toEqual({ count: 1, hasNew: false });
+  });
+
+  it('keeps what I read in Slack, so the dot stays away after a restart', async () => {
+    await start([read()]);
+    const answer = said({ at: 450, by: OMAR, thread: 0 });
+    const withAnswer = (lastRead?: number) => [
+      read({
+        repliesReadTo: tsAt({ at: 450 }),
+        threads: [
+          threadOf({ messages: [asked, answer], ...(lastRead !== undefined && { lastRead }) }),
+        ],
+      }),
+    ];
+    await apply(withAnswer());
+    expect(rowAt()?.isNew).toBe(true);
+    expect(await kinds()).not.toContain('seen');
+
+    await apply(withAnswer(450));
+    expect(rowAt()?.isNew).toBe(false);
+    await apply(withAnswer());
+
+    expect(rowAt()?.isNew).toBe(false);
+  });
+
+  it('holds why a thread was not read until the next snapshot says otherwise', async () => {
+    const failure = { channelId: 'C9', threadTs: tsAt({ at: 3 }), kind: 'not_found' };
+    await start([read()]);
+    await store().applySlackSnapshot({
+      workspaceId,
+      snapshot: snapshotOf({ channels: [], threadFailures: [failure] }),
+    });
+    expect(feed()?.threadFailures).toEqual([failure]);
+
+    await store().tickTeam({ workspaceId, now: nowAt({ at: NOW }) });
+    expect(feed()?.threadFailures).toEqual([failure]);
+
+    await apply([read()]);
+    expect(feed()?.threadFailures).toEqual([]);
   });
 
   it('starts no channel that was never read, and gives no number before the first pass is over', async () => {

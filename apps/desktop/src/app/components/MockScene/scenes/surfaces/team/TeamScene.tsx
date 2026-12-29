@@ -5,7 +5,7 @@ import { AppFrame } from '../../audit/AppFrame';
 import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
-import { installTeamScene } from './teamSceneSeed';
+import { installTeamScene, LOST_THREAD } from './teamSceneSeed';
 import type { TeamSceneVariant } from './teamSceneTypes';
 
 type Props = {
@@ -29,6 +29,7 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
 export const TeamScene = ({ variant }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const isTasks = variant === 'moved-note';
+  const isLost = variant === 'thread-gone' || variant === 'thread-failed';
 
   useEffect(() => {
     seedBoardScene();
@@ -41,11 +42,13 @@ export const TeamScene = ({ variant }: Props) => {
       },
     }));
     installTeamScene({ variant });
-    useAppStore
-      .getState()
-      .navigate({ studio: isTasks ? { kind: 'inbox', focus: null } : { kind: 'team' } });
+    useAppStore.getState().navigate({
+      studio: isTasks
+        ? { kind: 'inbox', focus: null }
+        : { kind: 'team', thread: isLost ? LOST_THREAD : null },
+    });
     setIsReady(true);
-  }, [variant, isTasks]);
+  }, [variant, isTasks, isLost]);
 
   useSceneClicks({
     isReady,

@@ -1,5 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { listenDataChanged } from '../../../../shared/lib/dataChanged';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
 import { useAppStore } from '../../../../store';
@@ -14,15 +14,16 @@ const EVERY_MINUTE_MS = 60_000;
 
 export const useTeamFeed = ({ workspaceId, slackKey }: Params): void => {
   const failure = useAppStore((state) => state.teamFailures[workspaceId] ?? null);
-  const [attempt, setAttempt] = useState(0);
+  const looks = useAppStore((state) => state.teamLooks[workspaceId] ?? 0);
+  const lookAtTeamAgain = useAppStore((state) => state.lookAtTeamAgain);
 
-  useEffect(() => startTeamWatch({ workspaceId }), [workspaceId, slackKey, attempt]);
+  useEffect(() => startTeamWatch({ workspaceId }), [workspaceId, slackKey, looks]);
 
   useEffect(() => {
     if (failure === null) {
       return;
     }
-    const again = (): void => setAttempt((count) => count + 1);
+    const again = (): void => lookAtTeamAgain({ workspaceId });
     window.addEventListener('focus', again);
     const stop =
       failure === 'away'
@@ -32,7 +33,7 @@ export const useTeamFeed = ({ workspaceId, slackKey }: Params): void => {
       window.removeEventListener('focus', again);
       stop?.();
     };
-  }, [failure]);
+  }, [failure, lookAtTeamAgain, workspaceId]);
 
   useEffect(() => {
     const tick = (): void => void useAppStore.getState().tickTeam({ workspaceId, now: Date.now() });

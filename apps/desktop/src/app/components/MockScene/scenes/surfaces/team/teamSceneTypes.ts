@@ -14,6 +14,8 @@ export type TeamSceneVariant =
   | 'reading'
   | 'thread'
   | 'thread-long'
+  | 'thread-gone'
+  | 'thread-failed'
   | 'reply'
   | 'refused'
   | 'unsure'

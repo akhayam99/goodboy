@@ -50,6 +50,7 @@ const seedTeam = (): void => {
         workspaceId,
         person,
         channels: [channel],
+        threadFailures: [],
         kept: {
           marks: [],
           channelReads: [{ channelId: channel.channelId, startTs: ASKED_TS, readTs: '0' }],

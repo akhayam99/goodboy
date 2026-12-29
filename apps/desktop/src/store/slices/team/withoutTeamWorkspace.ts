@@ -24,6 +24,7 @@ const others = <Value>({
 export const withoutTeamWorkspace = ({ state, workspaceId }: Params): TeamState => ({
   teamFeeds: others({ record: state.teamFeeds, workspaceId }),
   teamFailures: others({ record: state.teamFailures, workspaceId }),
+  teamLooks: others({ record: state.teamLooks, workspaceId }),
   teamReplies: others({ record: state.teamReplies, workspaceId }),
   teamReactions: others({ record: state.teamReactions, workspaceId }),
 });

@@ -1,5 +1,5 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
-import { Button, FieldError, Textarea } from '@goodboy/ui';
+import { Button, FieldError, Textarea, useEscapeLayer } from '@goodboy/ui';
 import { useId } from 'react';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
@@ -26,6 +26,7 @@ export const TeamReplyForm = ({ workspaceId, thread, channelName, onClose, onSen
   const openInSlack = useOpenInSlack({ workspaceId, thread });
   const { pressedKey, press } = usePressed();
   const errorId = useId();
+  useEscapeLayer(onClose);
   const text = reply?.text ?? '';
   const isSending = reply?.step === 'sending';
   const hasFailed = reply?.step === 'refused' || reply?.step === 'unsure';

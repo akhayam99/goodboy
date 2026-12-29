@@ -75,11 +75,13 @@ export const reacted = ({ name, by }: ReactedParams): TeamReaction => ({
 type ThreadParams = {
   readonly messages: ReadonlyArray<TeamMessage>;
   readonly lastRead?: number;
+  readonly readTo?: number;
 };
 
-export const threadOf = ({ messages, lastRead }: ThreadParams): TeamThread => ({
+export const threadOf = ({ messages, lastRead, readTo }: ThreadParams): TeamThread => ({
   threadTs: messages[0]?.threadTs ?? messages[0]?.ts ?? '',
   lastReadTs: lastRead === undefined ? null : tsAt({ at: lastRead }),
+  readToTs: readTo === undefined ? (messages.at(-1)?.ts ?? null) : tsAt({ at: readTo }),
   messages,
 });
 
@@ -161,7 +163,7 @@ export const rowsAt = ({
 }: RowsParams): ReadonlyArray<TeamRow> =>
   teamRowsOf({
     workspaceId: WORKSPACE,
-    snapshot: { teamId: 'T1', userId, channels },
+    snapshot: { userId, channels },
     marks,
     channelReads: reads,
     agentWrites: writes,

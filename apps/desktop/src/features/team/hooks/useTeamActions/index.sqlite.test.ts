@@ -95,6 +95,7 @@ describe('useTeamActions', () => {
         snapshot: {
           ...PERSON,
           channels: [channelOf({ readAt: 1, messages: [moved], ...channel })],
+          threadFailures: [],
         },
       });
     await apply({ revision: 2, repliesReadTo: tsAt({ at: 0 }) });

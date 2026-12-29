@@ -1,4 +1,5 @@
 import { newestTsOf } from './newestTsOf';
+import { teamOwnReadOf } from './teamOwnReadOf';
 import { teamOwnTsOf } from './teamOwnTsOf';
 import type { TeamAgentReplies, TeamThreadMarks, TeamThreadView } from './teamRowTypes';
 
@@ -10,24 +11,7 @@ type Params = {
   readonly agentReplies: TeamAgentReplies;
 };
 
-type OwnReadParams = {
-  readonly lastReadTs: string | null;
-  readonly agentReplies: TeamAgentReplies;
-};
-
 const NOTHING_READ = '0';
-
-const ownReadOf = ({ lastReadTs, agentReplies }: OwnReadParams): string | null => {
-  let ts = lastReadTs;
-  while (ts !== null) {
-    const write = agentReplies.get(ts);
-    if (write === undefined) {
-      return ts;
-    }
-    ts = write.readTs < ts ? write.readTs : null;
-  }
-  return null;
-};
 
 export const teamReadUpToOf = ({
   thread,
@@ -36,11 +20,11 @@ export const teamReadUpToOf = ({
   startTs,
   agentReplies,
 }: Params): string => {
-  const channelRead = ownReadOf({ lastReadTs: channelReadTs, agentReplies }) ?? NOTHING_READ;
+  const channelRead = teamOwnReadOf({ lastReadTs: channelReadTs, agentReplies }) ?? NOTHING_READ;
   return (
     newestTsOf({
       times: [
-        ownReadOf({ lastReadTs: thread.lastReadTs, agentReplies }),
+        teamOwnReadOf({ lastReadTs: thread.lastReadTs, agentReplies }),
         marks.seen?.lastTs,
         marks.done?.lastTs,
         teamOwnTsOf({ thread }),

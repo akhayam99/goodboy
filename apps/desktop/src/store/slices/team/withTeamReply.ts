@@ -23,7 +23,10 @@ const threadsWithReply = ({
   const known = channel.threads.find((thread) => thread.threadTs === threadTs);
   if (known === undefined) {
     const head = channel.messages.filter(({ ts }) => ts === threadTs);
-    return [...channel.threads, { threadTs, lastReadTs: null, messages: [...head, message] }];
+    return [
+      ...channel.threads,
+      { threadTs, lastReadTs: null, readToTs: null, messages: [...head, message] },
+    ];
   }
   if (known.messages.some(({ ts }) => ts === message.ts)) {
     return channel.threads;

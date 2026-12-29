@@ -4,6 +4,7 @@ import { newestTsOf } from './newestTsOf';
 import { teamAgentRepliesOf } from './teamAgentRepliesOf';
 import { teamFetchedTsOf } from './teamFetchedTsOf';
 import { teamMarksByThread } from './teamMarksByThread';
+import { teamOwnReadOf } from './teamOwnReadOf';
 import { teamOwnTsOf } from './teamOwnTsOf';
 import { teamPlaceOf } from './teamPlaceOf';
 import { teamReadUpToOf } from './teamReadUpToOf';
@@ -22,7 +23,7 @@ import { teamTouchOf } from './teamTouchOf';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
-  readonly snapshot: TeamSnapshot;
+  readonly snapshot: Pick<TeamSnapshot, 'userId' | 'channels'>;
   readonly marks: ReadonlyArray<TeamMark>;
   readonly channelReads: ReadonlyArray<TeamChannelRead>;
   readonly agentWrites: ReadonlyArray<TeamAgentWrite>;
@@ -120,6 +121,7 @@ const teamRowOf = ({
         }) ?? thread.threadTs,
       fetchedTs: teamFetchedTsOf({ thread, repliesReadTo: channel.repliesReadTo }),
       readUpToTs,
+      readInSlackTs: teamOwnReadOf({ lastReadTs: thread.lastReadTs, agentReplies }),
       ownTs: teamOwnTsOf({ thread }),
       isNew: isTeamRowNew({ thread, readUpToTs, now }),
       hasPeople: thread.messages.some((message) => message.author !== 'robot'),

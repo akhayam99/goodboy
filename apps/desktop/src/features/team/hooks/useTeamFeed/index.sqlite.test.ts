@@ -22,7 +22,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import type { WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
-import { renderHook, waitFor } from '@testing-library/react';
+import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -75,11 +75,17 @@ beforeEach(async () => {
       asked.push(args.workspaceId === null ? 'none' : `watch after ${listeners()} listening`);
       return args.workspaceId === null ? null : watchAnswer();
     },
-    slack_snapshot: () => ({ teamId: 'T1', userId: ME, channels: [channel] }),
+    slack_snapshot: () => ({
+      teamId: 'T1',
+      userId: ME,
+      channels: [channel],
+      threadFailures: [],
+    }),
   });
 });
 
 afterEach(() => {
+  cleanup();
   Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
   vi.useRealTimers();
 });
@@ -115,6 +121,15 @@ describe('useTeamFeed', () => {
     await waitFor(() => expect(asked).toHaveLength(3));
     expect(asked[1]).toBe('none');
     await waitFor(() => expect(listeners()).toBe(1));
+  });
+
+  it('watches again when somebody asks for a new look', async () => {
+    renderHook(() => useTeamFeed({ workspaceId, slackKey: 'a' }));
+    await waitFor(() => expect(feed()).toBeDefined());
+
+    useAppStore.getState().lookAtTeamAgain({ workspaceId });
+
+    await waitFor(() => expect(asked).toHaveLength(3));
   });
 
   it('tells the reader when the window shows no workspace', async () => {

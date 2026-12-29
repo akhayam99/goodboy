@@ -37,6 +37,7 @@ export const applySlackSnapshot = ({ set, get }: SliceDeps) => {
           workspaceId,
           kept,
           now: Date.now(),
+          threadFailures: snapshot.threadFailures,
           channels: ({ channels }) =>
             mergedChannelsOf({ known: channels, fresh: snapshot.channels }),
         });

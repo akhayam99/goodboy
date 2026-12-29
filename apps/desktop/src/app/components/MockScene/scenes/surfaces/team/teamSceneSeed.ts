@@ -1,5 +1,5 @@
 import { brandId, type IntegrationBindingId, type IntegrationCredentialId } from '@goodboy/types';
-import type { SlackIntegrationBinding, TeamPerson } from '@goodboy/types';
+import type { SlackIntegrationBinding, TeamPerson, TeamThreadKey } from '@goodboy/types';
 import type { SlackUser } from '../../../../../../features/integrations/slack/client';
 import type { TeamChannel, TeamMessage } from '../../../../../../features/team/rows/teamSnapshot';
 import { tomorrowAtNine } from '../../../../../../shared/later/tomorrowAtNine';
@@ -53,6 +53,10 @@ const PEOPLE: ReadonlyArray<SlackUser> = [
 const tsAgo = ({ minutes }: AgoParams): string => `${Math.floor(NOW / 1000) - minutes * 60}.000100`;
 
 const REFUND_TS = tsAgo({ minutes: 95 });
+export const LOST_THREAD = {
+  channelId: 'C-PAYMENTS',
+  threadTs: tsAgo({ minutes: 40 * DAY }),
+} as const satisfies TeamThreadKey;
 const RETRY_TS = tsAgo({ minutes: 3 * 60 });
 const LONG_TS = tsAgo({ minutes: 5 * DAY });
 
@@ -222,6 +226,8 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'key':
     case 'away':
     case 'thread':
+    case 'thread-gone':
+    case 'thread-failed':
     case 'reply':
     case 'refused':
     case 'unsure':
@@ -255,7 +261,10 @@ const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
 export const installTeamScene = ({ variant }: VariantParams): void => {
   const channels = channelsOf({ variant });
   const isFirstLook = variant === 'first-look';
-  mockSceneIpc((command) => {
+  mockSceneIpc((command, payload) => {
+    if (command === 'db_select' && JSON.stringify(payload).includes('schema_version')) {
+      return [{ applied_at: NOW + 1 }];
+    }
     if (command === 'slack_list_channels') {
       return manyChannels({ count: 9 }).map(({ channelId: id, name }) => ({
         id,
@@ -283,6 +292,10 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     person: PERSON,
     people: PEOPLE,
     channels,
+    threadFailures:
+      variant === 'thread-gone' || variant === 'thread-failed'
+        ? [{ ...LOST_THREAD, kind: variant === 'thread-gone' ? 'not_found' : 'http' }]
+        : [],
     channelReads: channels.map(({ channelId }) => ({
       channelId,
       startTs: variant === 'all-read' ? tsAgo({ minutes: 0 }) : tsAgo({ minutes: 20 }),

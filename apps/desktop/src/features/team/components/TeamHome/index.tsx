@@ -19,6 +19,7 @@ type Props = {
   readonly isOver: boolean;
   readonly isSearching: boolean;
   readonly cursor: string | null;
+  readonly leftKey: string | null;
   readonly actions: TeamActions;
   readonly onOpen: TeamOpen;
 };
@@ -31,6 +32,7 @@ export const TeamHome = ({
   isOver,
   isSearching,
   cursor,
+  leftKey,
   actions,
   onOpen,
 }: Props) => {
@@ -40,7 +42,7 @@ export const TeamHome = ({
     () => [...arriving.forYou, ...arriving.later].map((row) => teamRowKeyOf(row)),
     [arriving],
   );
-  const { noteFocus } = useTeamFocus({ contentRef, rowKeys });
+  const { noteFocus } = useTeamFocus({ contentRef, rowKeys, leftKey });
   if (words === null) {
     return null;
   }

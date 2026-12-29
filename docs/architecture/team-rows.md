@@ -37,7 +37,11 @@ message only) and the start of the channel.
 
 An agent posts with my key, so Slack may move my read time to its message. A
 read time that is exactly an agent's message is replaced by the `read_ts` of
-that write, again and again until it is really mine.
+that write, again and again until it is really mine (`teamOwnReadOf`).
+
+Slack says how far I read a thread only with the thread itself. That time is
+saved as `seen` when it is there, so a restart draws no dot for what I read in
+Slack.
 
 A channel with no row in `team_channels` starts at the newest time in the
 snapshot (`teamStartTsOf`), so a first read has no dot.
@@ -61,6 +65,9 @@ snapshot (`teamStartTsOf`), so a first read has no dot.
 - `threads` holds only threads whose replies were read, whole, the first message
   included. For any other thread `latestReplyTs` on the first message is enough:
   an answer known only by its time counts as somebody else's.
+- `readToTs` of a thread is how far its replies were read. It can be newer than
+  the last message, because a message Goodboy hides or a deleted one still moves
+  it. A thread with a `readToTs` is read, whatever `replyCount` says.
 - `latestReplyTs`, `lastReadTs` and `ts` are the text of Slack, never a date.
 - `isRobot` is true for a message with no user or whose user is a robot in
   `users.list`. A `bot_id` alone does not say it: a person who posts with a key

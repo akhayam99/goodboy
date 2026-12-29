@@ -1,6 +1,9 @@
 import type { TeamChannelRead, TeamMark, TeamPerson, WorkspaceId } from '@goodboy/types';
 import type { SlackUser } from '../../../../../features/integrations/slack/client';
-import type { TeamChannel } from '../../../../../features/team/rows/teamSnapshot';
+import type {
+  TeamChannel,
+  TeamThreadFailure,
+} from '../../../../../features/team/rows/teamSnapshot';
 import { useAppStore } from '../../../../../store';
 import type { TeamFailure } from '../../../../../store/slices/team/state';
 import { teamFeedOf } from '../../../../../store/slices/team/teamFeedOf';
@@ -10,6 +13,7 @@ type Params = {
   readonly person: TeamPerson;
   readonly people: ReadonlyArray<SlackUser>;
   readonly channels: ReadonlyArray<TeamChannel>;
+  readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
   readonly channelReads: ReadonlyArray<TeamChannelRead>;
   readonly marks?: ReadonlyArray<TeamMark>;
   readonly failure?: TeamFailure | null;
@@ -26,6 +30,7 @@ export const installSceneTeam = ({
   person,
   people,
   channels,
+  threadFailures = [],
   channelReads,
   marks: firstMarks = [],
   failure = null,
@@ -37,6 +42,7 @@ export const installSceneTeam = ({
         workspaceId,
         person,
         channels: previous?.channels ?? channels,
+        threadFailures,
         kept: { marks, channelReads, agentWrites: [] },
         now: Date.now(),
         previous,

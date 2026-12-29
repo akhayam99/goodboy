@@ -42,7 +42,7 @@ import {
   threadOf,
   tsAt,
 } from '../../rows/testing/teamFixtures';
-import type { TeamChannel, TeamMessage } from '../../rows/teamSnapshot';
+import type { TeamChannel, TeamMessage, TeamThreadFailure } from '../../rows/teamSnapshot';
 import { TeamPage } from './index';
 
 const WAIT = { timeout: 10_000 };
@@ -75,14 +75,15 @@ type Handlers = Readonly<Record<string, (args: unknown) => unknown>>;
 
 type StubParams = {
   readonly channels: ReadonlyArray<TeamChannel>;
+  readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
   readonly handlers?: Handlers;
 };
 
-const stubSlack = ({ channels, handlers = {} }: StubParams) =>
+const stubSlack = ({ channels, threadFailures = [], handlers = {} }: StubParams) =>
   stubStoryInvoke({
     slack_reader_watch: () => PERSON,
     slack_reader_open_thread: () => undefined,
-    slack_snapshot: () => ({ ...PERSON, channels }),
+    slack_snapshot: () => ({ ...PERSON, channels, threadFailures }),
     slack_list_users: () => PEOPLE,
     slack_list_channels: () => [],
     slack_get_permalink: () => 'https://harborline.slack.com/archives/C1/p1',
@@ -293,6 +294,39 @@ describe('Team at rest', () => {
     warn.mockRestore();
   });
 
+  it('asks to connect again when a channel I left did not fail with the others', async () => {
+    draw({
+      channels: [
+        readChannel({ failure: 'auth' }),
+        readChannel({ channelId: 'C2', name: 'notify-relay' }),
+      ],
+      config: { followedChannels: [{ id: 'C1', name: 'payments-api' }] },
+    });
+
+    await screen.findByText('Slack asks you to connect again', undefined, WAIT);
+  });
+
+  it('asks for the names again when Slack did not give them', async () => {
+    let isAnswering = false;
+    draw({
+      channels: [threads()],
+      handlers: {
+        slack_list_users: () => {
+          if (!isAnswering) {
+            throw { kind: 'http', message: 'no answer' };
+          }
+          return PEOPLE;
+        },
+      },
+    });
+    await screen.findAllByRole('button', { name: /^Open Someone in #payments-api/ }, WAIT);
+
+    isAnswering = true;
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    await screen.findAllByRole('button', { name: /^Open Ada in #payments-api/ }, WAIT);
+  });
+
   it('finds a thread by person, channel or word', async () => {
     draw({ channels: [threads()] });
     await forYou();
@@ -384,8 +418,22 @@ describe('the keys', () => {
     press('e', field);
     press('j', field);
     await reader();
+    fireEvent.change(field, { target: { value: 'on it' } });
+
+    fireEvent.keyDown(field, { key: 'Escape', code: 'Escape' });
+    await reader();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    const reply = screen.getByRole('button', { name: 'Reply' });
+    expect(document.activeElement).toBe(reply);
+    fireEvent.click(reply);
+    expect(screen.getByRole('textbox')).toHaveProperty('value', 'on it');
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
 
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    await waitFor(
+      () => expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Open /),
+      WAIT,
+    );
     await screen.findByRole('region', { name: 'Channels' }, WAIT);
     fireEvent.keyDown(document.body, { key: '/', code: 'Slash' });
     expect(document.activeElement).toBe(await screen.findByRole('searchbox', undefined, WAIT));
@@ -404,6 +452,86 @@ describe('a thread', () => {
     const thread = within(await reader());
     await thread.findByRole('article', { name: 'Message from Omar' }, WAIT);
     expect(opened).toHaveBeenCalledWith({ workspaceId, channelId: 'C1', threadTs: chatter.ts });
+  });
+
+  it.each([
+    ['not_found', 'Slack says this thread is gone'],
+    ['http', "Slack didn't give this thread"],
+  ])('says why it is not here for %s, with Retry and Open in Slack', async (kind, words) => {
+    const opened = vi.fn((_args: unknown) => undefined);
+    const watched = vi.fn(() => PERSON);
+    const asked = { channelId: 'C9', threadTs: tsAt({ at: 5 }) };
+    draw({
+      channels: [readChannel({ messages: [chatter] })],
+      threadFailures: [{ ...asked, kind }],
+      asked,
+      handlers: { slack_reader_open_thread: opened, slack_reader_watch: watched },
+    });
+
+    const status = within(await screen.findByRole('status', undefined, WAIT));
+    await status.findByText(words, undefined, WAIT);
+    expect(screen.queryByLabelText('Reading this thread')).toBeNull();
+    fireEvent.click(status.getByRole('button', { name: 'Open in Slack' }));
+    await waitFor(() => expect(openLinkOrThrow).toHaveBeenCalled(), WAIT);
+
+    opened.mockClear();
+    watched.mockClear();
+    fireEvent.click(status.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(watched).toHaveBeenCalled(), WAIT);
+    expect(opened.mock.calls).toEqual([
+      [{ workspaceId, channelId: 'C9', threadTs: null }],
+      [{ workspaceId, ...asked }],
+    ]);
+  });
+
+  it('says so when Slack never answered, and Retry reads it', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    let isAnswering = false;
+    draw({
+      channels: [threads()],
+      asked: { channelId: 'C1', threadTs: mention.ts },
+      handlers: {
+        slack_reader_watch: () => {
+          if (!isAnswering) {
+            throw { kind: 'http', message: 'no answer' };
+          }
+          return PERSON;
+        },
+      },
+    });
+    await screen.findByText("Slack didn't give this thread", undefined, WAIT);
+    warn.mockRestore();
+
+    isAnswering = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByRole('article', { name: 'Message from Ada' }, WAIT);
+    expect(screen.queryByText("Slack didn't give this thread")).toBeNull();
+  });
+
+  it('is read when Slack gave it, whatever its count says', async () => {
+    const head = { ...mention, replyCount: 3, latestReplyTs: tsAt({ at: 140 }) };
+    const answer = said({ at: 120, by: OMAR, thread: 100, text: 'looking now' });
+    draw({
+      channels: [
+        readChannel({
+          messages: [head],
+          threads: [threadOf({ messages: [head, answer], readTo: 140 })],
+        }),
+      ],
+    });
+    await openRow(/^Open Ada in #payments-api.*refund/);
+    const thread = within(await reader());
+    await thread.findByText('looking now', undefined, WAIT);
+
+    expect(thread.queryByLabelText('Reading this thread')).toBeNull();
+    await waitFor(
+      async () =>
+        expect(await rowsOf({ sql: "SELECT last_ts FROM team_marks WHERE kind = 'seen'" })).toEqual(
+          [{ last_ts: tsAt({ at: 140 }) }],
+        ),
+      WAIT,
+    );
   });
 
   it('takes the dot away once it was on screen, and marks nothing else', async () => {

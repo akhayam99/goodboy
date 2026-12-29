@@ -408,6 +408,7 @@ export const NON_SESSION_STATE_KEYS = [
   'slackThreads',
   'teamFeeds',
   'teamFailures',
+  'teamLooks',
   'teamReplies',
   'teamReactions',
   'slackDraftsRevision',

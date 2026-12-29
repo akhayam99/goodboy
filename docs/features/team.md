@@ -32,18 +32,20 @@ A thread opens beside the list it came from, with its names, links, lists, code 
 
 A long thread shows its first message, the one that is about you and what is new. The rest folds into one line that opens. A line marked **New** says where you stopped. A message an agent sent with your key says **by an agent**. Files show their name.
 
+When Slack doesn't give the thread, the page says so, with **Retry** and **Open in Slack**. A thread that is gone from Slack says that instead.
+
 **Open in Slack** opens the same thread there. Goodboy never marks anything as read in Slack.
 
-| Key             | What it does                                 |
-| --------------- | -------------------------------------------- |
-| **J** and **K** | The next and the previous row, or thread.    |
-| **Enter**       | Opens the row.                               |
-| **E**           | **Done**.                                    |
-| **L**           | **Later**.                                   |
-| **R**           | Opens the thread with the reply field ready. |
-| **O**           | Opens the thread in Slack.                   |
-| **/**           | Opens the search.                            |
-| **Esc**         | Closes the search, or goes back to the list. |
+| Key             | What it does                                              |
+| --------------- | --------------------------------------------------------- |
+| **J** and **K** | The next and the previous row, or thread.                 |
+| **Enter**       | Opens the row.                                            |
+| **E**           | **Done**.                                                 |
+| **L**           | **Later**.                                                |
+| **R**           | Opens the thread with the reply field ready.              |
+| **O**           | Opens the thread in Slack.                                |
+| **/**           | Opens the search.                                         |
+| **Esc**         | Closes the search or the reply, or goes back to the list. |
 
 ### Reply and react
 
@@ -74,6 +76,6 @@ Then pick the channels you want to read. Team reads public channels. What agents
 - **Threads that wait for you**: `teamRowsOf` in `apps/desktop/src/features/team/rows/` gives every row and number. [Team rows](../architecture/team-rows.md) holds the rules and their words. `TeamFeed` in `apps/desktop/src/app/components/TeamFeed/` keeps the number beside Team true while the page is closed.
 - **Threads that wait for you**, the marks: `markTeamRow` and `undoTeamMark` in `apps/desktop/src/store/slices/team/` write one transaction each. A press takes the newest message that was read (`teamFetchedTsOf`), so an answer known only by its time still counts when it is read. `useTeamActions` sets the hour of Later with `tomorrowAtNine`. `useTeamFocus` moves the focus after a row leaves.
 - **Your channels**: `teamBoardOf` in `apps/desktop/src/features/team/view/` splits busy and quiet channels and answers the search. `useTeamSteady` keeps the order while the pointer is over the list. How Slack is read is in [Team reader](../architecture/team-reader.md).
-- **Reading a thread**: `teamBlocksOf` picks what is drawn of a long thread. `useTeamSeen` writes the newest message on screen only when the window has the focus and every reply was read. `slackMrkdwnToMarkdown` draws the text, and `slackPlainTextOf` makes the one line titles.
+- **Reading a thread**: `teamBlocksOf` picks what is drawn of a long thread. `useTeamSeen` writes the newest message on screen only when the window has the focus and Slack gave the thread. `TeamThreadProblem` says why it didn't, and `retryTeamRead` asks again. `slackMrkdwnToMarkdown` draws the text, and `slackPlainTextOf` makes the one line titles.
 - **Reply and react**: `sendTeamReply` posts and `pressTeamReaction` toggles. Drafts of agents come from `useSlackDraft`. Tests: `apps/desktop/src/store/slices/team/index.sqlite.test.ts`.
 - **From a thread to a session**: `teamLaunchSpecOf` in `apps/desktop/src/features/team/session/` writes the goal, and `useThreadSessions` finds the linked sessions.

@@ -1,5 +1,6 @@
 import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
+import { lookAtTeamAgain } from './lookAtTeamAgain';
 import { writeTeamReply } from './writeTeamReply';
 
 export const createTeamSlice = ({ set, get }: SliceDeps) => {
@@ -21,6 +22,7 @@ export const createTeamSlice = ({ set, get }: SliceDeps) => {
     sendTeamReply: later((actions) => actions.sendTeamReply),
     leaveTeamChannels: later((actions) => actions.leaveTeamChannels),
     writeTeamReply: writeTeamReply({ set, get }),
+    lookAtTeamAgain: lookAtTeamAgain({ set }),
   };
 };
 

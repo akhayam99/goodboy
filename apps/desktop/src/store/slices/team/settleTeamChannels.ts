@@ -5,6 +5,7 @@ import {
   startTeamChannel,
 } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
+import { newestTsOf } from '../../../features/team/rows/newestTsOf';
 import { teamAgeOf } from '../../../features/team/rows/teamAgeOf';
 import { teamStartTsOf } from '../../../features/team/rows/teamStartTsOf';
 import { TEAM_DAYS } from '../../../features/team/rows/TEAM_DAYS';
@@ -43,13 +44,14 @@ const seenThreadsOf = ({
       .filter((mark) => mark.kind === 'seen' && mark.channelId === channelId)
       .map((mark) => [mark.threadTs, mark.lastTs]),
   );
-  return rows.flatMap(({ threadTs, ownTs }) => {
+  return rows.flatMap(({ threadTs, ownTs, readInSlackTs }) => {
+    const readTs = newestTsOf({ times: [ownTs, readInSlackTs] });
     const isKnown =
-      ownTs === null ||
-      ownTs <= startTs ||
-      ownTs <= (seenByThread.get(threadTs) ?? '') ||
-      teamAgeOf({ ts: ownTs, now }) >= TEAM_DAYS.forgottenAfterMs;
-    return isKnown ? [] : [{ channelId, threadTs, lastTs: ownTs }];
+      readTs === null ||
+      readTs <= startTs ||
+      readTs <= (seenByThread.get(threadTs) ?? '') ||
+      teamAgeOf({ ts: readTs, now }) >= TEAM_DAYS.forgottenAfterMs;
+    return isKnown ? [] : [{ channelId, threadTs, lastTs: readTs }];
   });
 };
 

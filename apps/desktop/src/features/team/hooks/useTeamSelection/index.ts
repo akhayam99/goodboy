@@ -26,6 +26,7 @@ export type TeamSelection = {
   readonly group: TeamGroupKey | null;
   readonly listed: ReadonlyArray<TeamRow>;
   readonly replyAsks: number;
+  readonly leftKey: string | null;
   readonly open: TeamOpen;
   readonly leave: () => void;
   readonly close: () => void;
@@ -55,6 +56,7 @@ const readerRowsOf = ({ rows, picked }: ListParams): ReadonlyArray<TeamRow> => {
 export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
   const [picked, setPicked] = useState(() => pickedOf({ asked }));
   const [answered, setAnswered] = useState(asked);
+  const [leftKey, setLeftKey] = useState<string | null>(null);
   if (asked !== answered) {
     setAnswered(asked);
     if (asked !== null) {
@@ -93,13 +95,18 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
     });
   }, [picked, listed]);
 
-  const close = useCallback(() => setPicked(null), []);
+  const openKey = picked === null ? null : teamRowKeyOf(picked);
+  const close = useCallback(() => {
+    setLeftKey(openKey);
+    setPicked(null);
+  }, [openKey]);
 
   return {
     thread: picked,
     group: picked?.group ?? null,
     listed,
     replyAsks: picked?.replyAsks ?? 0,
+    leftKey,
     open,
     leave,
     close,

@@ -5,7 +5,8 @@ import { teamAgentRepliesOf } from '../../rows/teamAgentRepliesOf';
 import type { TeamThreadView } from '../../rows/teamRowTypes';
 import type { TeamChannel } from '../../rows/teamSnapshot';
 import { teamThreadsOf } from '../../rows/teamThreadsOf';
-import { teamReader } from '../../teamReader';
+import { openTeamThread } from '../../openTeamThread';
+import { retryTeamRead } from '../../retryTeamRead';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -15,19 +16,9 @@ type Params = {
 type ThreadRead = {
   readonly channel: TeamChannel | null;
   readonly view: TeamThreadView | null;
+  readonly failure: string | null;
   readonly readAgain: () => void;
-};
-
-type OpenParams = {
-  readonly workspaceId: WorkspaceId;
-  readonly channelId: string;
-  readonly threadTs: string | null;
-};
-
-const openThread = ({ workspaceId, channelId, threadTs }: OpenParams): void => {
-  void teamReader
-    .openThread({ workspaceId, channelId, threadTs })
-    .catch((error: unknown) => console.warn('opening a Slack thread failed', error));
+  readonly retry: () => Promise<void>;
 };
 
 export const useTeamThread = ({
@@ -42,15 +33,23 @@ export const useTeamThread = ({
   );
   const userId = useAppStore((state) => state.teamFeeds[workspaceId]?.person.userId ?? '');
   const writes = useAppStore((state) => state.teamFeeds[workspaceId]?.agentWrites ?? null);
-  const hasFeed = writes !== null;
+  const teamFailure = useAppStore((state) => state.teamFailures[workspaceId] ?? null);
+  const threadFailure = useAppStore(
+    (state) =>
+      state.teamFeeds[workspaceId]?.threadFailures.find(
+        (failed) => failed.channelId === channelId && failed.threadTs === threadTs,
+      )?.kind ?? null,
+  );
+  const isWatched = writes !== null && teamFailure === null;
+  const isHeld = channel?.threads.some((held) => held.threadTs === threadTs) === true;
 
   useEffect(() => {
-    if (!hasFeed) {
+    if (!isWatched) {
       return;
     }
-    openThread({ workspaceId, channelId, threadTs });
-    return () => openThread({ workspaceId, channelId, threadTs: null });
-  }, [workspaceId, channelId, threadTs, hasFeed]);
+    void openTeamThread({ workspaceId, channelId, threadTs });
+    return () => void openTeamThread({ workspaceId, channelId, threadTs: null });
+  }, [workspaceId, channelId, threadTs, isWatched]);
 
   const view = useMemo(() => {
     if (channel === null || writes === null) {
@@ -67,9 +66,20 @@ export const useTeamThread = ({
   }, [channel, writes, userId, threadTs]);
 
   const readAgain = useCallback(
-    () => openThread({ workspaceId, channelId, threadTs }),
+    () => void openTeamThread({ workspaceId, channelId, threadTs }),
     [workspaceId, channelId, threadTs],
   );
+  const retry = useCallback(async () => {
+    await openTeamThread({ workspaceId, channelId, threadTs: null });
+    await openTeamThread({ workspaceId, channelId, threadTs });
+    await retryTeamRead({ workspaceId });
+  }, [workspaceId, channelId, threadTs]);
 
-  return { channel, view, readAgain };
+  return {
+    channel,
+    view,
+    failure: isHeld ? null : (threadFailure ?? teamFailure),
+    readAgain,
+    retry,
+  };
 };

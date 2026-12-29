@@ -93,6 +93,9 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
   return async (params: Params): Promise<void> => {
     await save(params);
     const { workspaceId, provider: tool } = params;
+    if (tool === 'slack') {
+      get().lookAtTeamAgain({ workspaceId });
+    }
     void get().meetToolNeeds({ workspaceId, tool });
   };
 };

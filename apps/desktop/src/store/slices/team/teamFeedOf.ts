@@ -2,7 +2,7 @@ import type { TeamPerson, WorkspaceId } from '@goodboy/types';
 import { teamReadingOf } from '../../../features/team/rows/teamReadingOf';
 import { teamRowsOf } from '../../../features/team/rows/teamRowsOf';
 import { teamWaitingOf } from '../../../features/team/rows/teamWaitingOf';
-import type { TeamChannel } from '../../../features/team/rows/teamSnapshot';
+import type { TeamChannel, TeamThreadFailure } from '../../../features/team/rows/teamSnapshot';
 import { keptTeamRows } from './keptTeamRows';
 import type { TeamFeed, TeamKept, TeamWaiting } from './state';
 
@@ -10,6 +10,7 @@ type Params = {
   readonly workspaceId: WorkspaceId;
   readonly person: TeamPerson;
   readonly channels: ReadonlyArray<TeamChannel>;
+  readonly threadFailures: ReadonlyArray<TeamThreadFailure>;
   readonly kept: TeamKept;
   readonly now: number;
   readonly previous: TeamFeed | null;
@@ -36,16 +37,17 @@ export const teamFeedOf = ({
   workspaceId,
   person,
   channels,
+  threadFailures,
   kept: { marks, channelReads, agentWrites },
   now,
   previous,
 }: Params): TeamFeed => {
-  const { teamId, userId } = person;
+  const { userId } = person;
   const rows = keptTeamRows({
     previous: previous?.rows ?? NO_ROWS,
     next: teamRowsOf({
       workspaceId,
-      snapshot: { teamId, userId, channels },
+      snapshot: { userId, channels },
       marks,
       channelReads,
       agentWrites,
@@ -56,5 +58,5 @@ export const teamFeedOf = ({
     previous,
     next: teamReadingOf({ channels }).isOver ? teamWaitingOf({ rows }) : null,
   });
-  return { person, channels, marks, channelReads, agentWrites, rows, waiting };
+  return { person, channels, threadFailures, marks, channelReads, agentWrites, rows, waiting };
 };

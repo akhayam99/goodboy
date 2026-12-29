@@ -50,7 +50,16 @@ export const startTeamFeed = ({ set, get }: SliceDeps) => {
             before?.person.teamId === person.teamId && before.person.userId === person.userId;
           const previous = isSamePerson ? before : null;
           const channels = newerChannelsOf({ previous, channels: snapshot.channels });
-          const feed = teamFeedOf({ workspaceId, person, channels, kept, now, previous });
+          const { threadFailures } = snapshot;
+          const feed = teamFeedOf({
+            workspaceId,
+            person,
+            channels,
+            threadFailures,
+            kept,
+            now,
+            previous,
+          });
           return { teamFeeds: { ...state.teamFeeds, [workspaceId]: feed } };
         });
         await settleTeamFeed({

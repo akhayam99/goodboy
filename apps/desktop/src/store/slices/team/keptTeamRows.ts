@@ -24,6 +24,7 @@ const ROW_FACTS = [
   'lastTs',
   'fetchedTs',
   'readUpToTs',
+  'readInSlackTs',
   'ownTs',
   'isNew',
   'hasPeople',

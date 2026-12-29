@@ -4,7 +4,7 @@ import { Hash } from '@goodboy/ui/icons';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import type { TeamChannelRows } from '../../rows/teamChannelsOf';
-import { teamReader } from '../../teamReader';
+import { retryTeamRead } from '../../retryTeamRead';
 import { TEAM_ROWS_SHOWN } from '../../view/TEAM_ROWS_SHOWN';
 import type { TeamGroupKey, TeamOpen } from '../../view/teamGroupTypes';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
@@ -30,11 +30,6 @@ export const TeamChannelSection = ({ workspaceId, entry, words, now, cursor, onO
     ...(forYouCount > 0 ? [`${forYouCount} in For you`] : []),
   ].join(', ');
   const more = rows[TEAM_ROWS_SHOWN];
-  const retry = async (): Promise<void> => {
-    await teamReader
-      .watch({ workspaceId })
-      .catch((error: unknown) => console.warn('reading Slack again failed', error));
-  };
   return (
     <div
       role="group"
@@ -63,7 +58,7 @@ export const TeamChannelSection = ({ workspaceId, entry, words, now, cursor, onO
             size="xs"
             isBusy={pressedKey === 'retry'}
             busyLabel="Retrying"
-            onClick={() => void press({ key: 'retry', task: retry })}
+            onClick={() => void press({ key: 'retry', task: () => retryTeamRead({ workspaceId }) })}
           >
             Retry
           </Button>

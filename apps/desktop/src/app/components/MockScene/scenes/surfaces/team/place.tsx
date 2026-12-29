@@ -16,6 +16,8 @@ export const TEAM_PLACE_SCENES = {
   'team-reading': () => <TeamScene variant="reading" />,
   'team-thread': () => <TeamScene variant="thread" />,
   'team-thread-long': () => <TeamScene variant="thread-long" />,
+  'team-thread-gone': () => <TeamScene variant="thread-gone" />,
+  'team-thread-failed': () => <TeamScene variant="thread-failed" />,
   'team-reply': () => <TeamScene variant="reply" />,
   'team-refused': () => <TeamScene variant="refused" />,
   'team-unsure': () => <TeamScene variant="unsure" />,

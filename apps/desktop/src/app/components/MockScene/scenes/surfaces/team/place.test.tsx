@@ -43,6 +43,8 @@ describe('the Team scenes', () => {
     ['team-reading', 'Reading 12 of 50'],
     ['team-refused', 'Join this channel in Slack first.'],
     ['team-unsure', "Slack didn't answer. It may have been sent."],
+    ['team-thread-gone', 'Slack says this thread is gone'],
+    ['team-thread-failed', "Slack didn't give this thread"],
     ['team-moved-note', 'Slack threads moved to Team'],
   ] as const)('draws %s', async (id, text) => {
     draw({ id });

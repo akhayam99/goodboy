@@ -3,6 +3,11 @@ import { useCallback, useEffect, useRef, type FocusEvent, type RefObject } from 
 type Params = {
   readonly contentRef: RefObject<HTMLElement | null>;
   readonly rowKeys: ReadonlyArray<string>;
+  readonly leftKey: string | null;
+};
+
+type RowParams = Pick<Params, 'contentRef'> & {
+  readonly key: string | undefined;
 };
 
 type TeamFocus = {
@@ -11,7 +16,18 @@ type TeamFocus = {
 
 const ROW = '[data-team-row]';
 
-export const useTeamFocus = ({ contentRef, rowKeys }: Params): TeamFocus => {
+const isFocusLost = (): boolean =>
+  document.activeElement === null || document.activeElement === document.body;
+
+const focusRow = ({ contentRef, key }: RowParams): void => {
+  const rows = [...(contentRef.current?.querySelectorAll<HTMLElement>(ROW) ?? [])];
+  rows
+    .find((row) => row.dataset.teamRow === key)
+    ?.querySelector<HTMLElement>('button')
+    ?.focus();
+};
+
+export const useTeamFocus = ({ contentRef, rowKeys, leftKey }: Params): TeamFocus => {
   const focused = useRef<{ readonly key: string; readonly index: number } | null>(null);
   const keysRef = useRef(rowKeys);
   keysRef.current = rowKeys;
@@ -22,18 +38,18 @@ export const useTeamFocus = ({ contentRef, rowKeys }: Params): TeamFocus => {
   }, []);
 
   useEffect(() => {
+    if (leftKey !== null && isFocusLost()) {
+      focusRow({ contentRef, key: leftKey });
+    }
+  }, [leftKey, contentRef]);
+
+  useEffect(() => {
     const last = focused.current;
-    const isFocusLost = document.activeElement === null || document.activeElement === document.body;
-    if (last === null || !isFocusLost || rowKeys.includes(last.key)) {
+    if (last === null || !isFocusLost() || rowKeys.includes(last.key)) {
       return;
     }
     focused.current = null;
-    const nextKey = rowKeys[Math.min(last.index, rowKeys.length - 1)];
-    const rows = [...(contentRef.current?.querySelectorAll<HTMLElement>(ROW) ?? [])];
-    rows
-      .find((row) => row.dataset.teamRow === nextKey)
-      ?.querySelector<HTMLElement>('button')
-      ?.focus();
+    focusRow({ contentRef, key: rowKeys[Math.min(last.index, rowKeys.length - 1)] });
   }, [rowKeys, contentRef]);
 
   return { noteFocus };

@@ -21,6 +21,7 @@ export type TeamMessage = {
 export type TeamThread = {
   readonly threadTs: string;
   readonly lastReadTs: string | null;
+  readonly readToTs: string | null;
   readonly messages: ReadonlyArray<TeamMessage>;
 };
 
@@ -40,8 +41,15 @@ export type TeamChannel = {
   readonly threads: ReadonlyArray<TeamThread>;
 };
 
+export type TeamThreadFailure = {
+  readonly channelId: string;
+  readonly threadTs: string;
+  readonly kind: string;
+};
+
 export type TeamSnapshot = {
   readonly teamId: string;
   readonly userId: string;
   readonly channels: ReadonlyArray<TeamChannel>;
+  readonly threadFailures: ReadonlyArray<TeamThreadFailure>;
 };

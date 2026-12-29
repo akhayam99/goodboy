@@ -36,6 +36,7 @@ export const sceneChannel = ({
   threads: threads.map(({ head, replies = [], lastReadTs }) => ({
     threadTs: head.ts,
     lastReadTs: lastReadTs ?? null,
+    readToTs: replies.at(-1)?.ts ?? head.ts,
     messages: [head, ...replies],
   })),
 });

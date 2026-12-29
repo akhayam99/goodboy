@@ -7,13 +7,15 @@ type Params = {
 };
 
 export const teamFetchedTsOf = ({
-  thread: { threadTs, head, messages },
+  thread: { threadTs, head, messages, readToTs },
   repliesReadTo,
 }: Params): string => {
   const latestReplyTs = head?.latestReplyTs ?? null;
   const isLatestFetched =
     latestReplyTs !== null && repliesReadTo !== null && latestReplyTs <= repliesReadTo;
   return (
-    newestTsOf({ times: [messages.at(-1)?.ts, isLatestFetched ? latestReplyTs : null] }) ?? threadTs
+    newestTsOf({
+      times: [messages.at(-1)?.ts, readToTs, isLatestFetched ? latestReplyTs : null],
+    }) ?? threadTs
   );
 };
