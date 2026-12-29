@@ -76,7 +76,7 @@ fn create_session_mount(root: &Path, slug: &str) -> CreatedWorktree {
 
 #[test]
 fn the_exclude_entry_is_written_once_and_survives_a_detach() {
-    let root = std::fs::canonicalize(init_repo("exclude-lifecycle")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("exclude-lifecycle")).unwrap();
     commit(&root, "base.txt", "base", "base");
     push_to_new_remote(&root);
     let created = create_session_mount(&root, "goal-def67890");
@@ -109,7 +109,7 @@ fn the_exclude_entry_is_written_once_and_survives_a_detach() {
 
 #[test]
 fn deleting_the_last_mount_tidies_the_goodboy_dir_and_the_exclude_entry() {
-    let root = std::fs::canonicalize(init_repo("tidy-last-mount")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("tidy-last-mount")).unwrap();
     commit(&root, "base.txt", "base", "base");
     push_to_new_remote(&root);
     let created = create_session_mount(&root, "goal-tidy0001");
@@ -132,7 +132,7 @@ fn deleting_the_last_mount_tidies_the_goodboy_dir_and_the_exclude_entry() {
 
 #[test]
 fn tidy_keeps_the_goodboy_dir_and_the_exclude_entry_while_another_mount_remains() {
-    let root = std::fs::canonicalize(init_repo("tidy-shared-repo")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("tidy-shared-repo")).unwrap();
     commit(&root, "base.txt", "base", "base");
     push_to_new_remote(&root);
     let removed = create_session_mount(&root, "goal-tidy0002");

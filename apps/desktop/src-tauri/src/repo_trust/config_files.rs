@@ -109,7 +109,7 @@ impl ConfigFiles {
     }
 
     fn add_link_outside(&mut self, name: &str, folder: &Path, walk: &Walk) -> bool {
-        let Ok(real) = std::fs::canonicalize(folder) else {
+        let Ok(real) = crate::util::native_path::canonicalize(folder) else {
             return false;
         };
         if real.starts_with(&walk.root) {
@@ -127,7 +127,8 @@ impl ConfigFiles {
         if self.add_link_outside(name, folder, walk) {
             return true;
         }
-        let is_new = std::fs::canonicalize(folder).is_ok_and(|real| walk.seen.insert(real));
+        let is_new =
+            crate::util::native_path::canonicalize(folder).is_ok_and(|real| walk.seen.insert(real));
         if !is_new {
             return false;
         }
@@ -192,7 +193,8 @@ impl ConfigFiles {
         let folders = repository_folders(dir);
         let root = folders.last().map_or(dir, |(_, folder)| folder);
         let mut walk = Walk {
-            root: std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf()),
+            root: crate::util::native_path::canonicalize(root)
+                .unwrap_or_else(|_| root.to_path_buf()),
             seen: HashSet::new(),
         };
         for (prefix, folder) in &folders {

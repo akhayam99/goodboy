@@ -201,7 +201,7 @@ fn command_for(
 }
 
 fn is_from_npm(path: &std::path::Path) -> bool {
-    std::fs::canonicalize(path).is_ok_and(|real| {
+    crate::util::native_path::canonicalize(path).is_ok_and(|real| {
         real.components()
             .any(|part| part.as_os_str() == "node_modules")
     })

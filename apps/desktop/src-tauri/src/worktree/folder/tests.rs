@@ -32,7 +32,7 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
     git_ok(&root, &["add", ".gitignore", "tracked.txt"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn kept_reasons(result: WorktreeRemovalResult) -> Vec<WorktreeRemovalReason> {
@@ -61,7 +61,7 @@ fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    std::fs::canonicalize(target).unwrap()
+    crate::util::native_path::canonicalize(target).unwrap()
 }
 
 fn remove_folder(root: &Path, target: &Path, mode: WorktreeRemovalMode) -> WorktreeRemovalResult {

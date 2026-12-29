@@ -276,7 +276,7 @@ fn toml_string(value: &str) -> String {
 }
 
 fn canonical_root(root: &str) -> String {
-    std::fs::canonicalize(root)
+    crate::util::native_path::canonicalize(root)
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_else(|_| root.to_string())
 }
@@ -1236,7 +1236,7 @@ fn write_dossier(root: &Path, files: &[AskDossierFile]) -> Result<PathBuf, ChatE
         }
     }
     crate::chat_images::set_mode(root, 0o500)?;
-    Ok(std::fs::canonicalize(root)?)
+    Ok(crate::util::native_path::canonicalize(root)?)
 }
 
 fn remove_staged_root(root: &Path) {

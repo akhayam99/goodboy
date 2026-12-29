@@ -16,7 +16,7 @@ fn temp_root(name: &str) -> PathBuf {
             .as_nanos()
     ));
     std::fs::create_dir_all(&root).unwrap();
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn write(root: &Path, relative: &str, body: &str) {

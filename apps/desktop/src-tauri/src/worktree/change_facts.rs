@@ -53,7 +53,7 @@ fn relative_of(root: &Path, path: &Path) -> Option<PathBuf> {
 
 fn top_of(folder: &Path) -> Option<PathBuf> {
     let raw = git(folder, &["rev-parse", "--show-toplevel"]).ok()?;
-    std::fs::canonicalize(raw.trim_end_matches(['\r', '\n'])).ok()
+    crate::util::native_path::canonicalize(raw.trim_end_matches(['\r', '\n'])).ok()
 }
 
 fn is_of_this_repository(root: &Path, relative: &Path) -> bool {
@@ -106,7 +106,7 @@ fn change_facts(worktree: &Path, path: &Path, is_replaced: bool) -> ChangeFacts 
         is_saved: false,
         present: PresentText::Unread,
     };
-    let Ok(root) = std::fs::canonicalize(worktree) else {
+    let Ok(root) = crate::util::native_path::canonicalize(worktree) else {
         return nothing;
     };
     let Some(relative) = relative_of(&root, path) else {

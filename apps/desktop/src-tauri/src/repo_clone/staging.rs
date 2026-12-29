@@ -99,7 +99,7 @@ pub(crate) struct Staged {
 }
 
 pub(crate) fn is_intact(staged: &Staged) -> bool {
-    let Ok(parent) = staged.parent.canonicalize() else {
+    let Ok(parent) = crate::util::native_path::canonicalize(&staged.parent) else {
         return false;
     };
     if parent != staged.parent {
@@ -147,7 +147,7 @@ pub(crate) fn admit(
         .parent()
         .ok_or(CloneError::DestinationNotAFolder)?;
     std::fs::create_dir_all(parent)?;
-    let parent = parent.canonicalize()?;
+    let parent = crate::util::native_path::canonicalize(parent)?;
     let staging = parent.join(staging_name(name, request_id));
     let mut admission = lock_or_recover(&registry.admission);
     if admission.generation != generation || admission.is_cancelled(request_id) {
@@ -169,7 +169,10 @@ pub(crate) fn admit(
 }
 
 fn is_gone(staged: &Staged) -> bool {
-    staged.parent.canonicalize().ok().as_ref() == Some(&staged.parent)
+    crate::util::native_path::canonicalize(&staged.parent)
+        .ok()
+        .as_ref()
+        == Some(&staged.parent)
         && matches!(
             std::fs::symlink_metadata(&staged.path),
             Err(error) if error.kind() == std::io::ErrorKind::NotFound

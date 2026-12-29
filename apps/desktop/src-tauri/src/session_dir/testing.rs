@@ -29,7 +29,7 @@ pub struct CreatedSessionDir {
 fn create_absolute_dir(path: PathBuf) -> Result<PathBuf, SessionDirError> {
     let absolute = absolute_path(path)?;
     std::fs::create_dir_all(&absolute)?;
-    Ok(std::fs::canonicalize(absolute)?)
+    Ok(crate::util::native_path::canonicalize(absolute)?)
 }
 
 fn marker_write(
@@ -109,7 +109,7 @@ pub(crate) fn session_dir_create_blocking(
         if marker.session_id != args.session_id {
             return Err(SessionDirError::SessionDirectoryConflict);
         }
-        let resolved = std::fs::canonicalize(target)?;
+        let resolved = crate::util::native_path::canonicalize(target)?;
         return Ok(CreatedSessionDir {
             worktree_path: resolved.to_string_lossy().into_owned(),
             branch_name: String::new(),

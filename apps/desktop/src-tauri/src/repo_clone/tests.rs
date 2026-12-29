@@ -536,7 +536,11 @@ fn a_clone_is_staged_then_moved_into_the_destination() {
     assert_eq!(name, ".ledger-core.clone-req-ok");
     assert_eq!(
         staged.path.parent(),
-        Some(root.canonicalize().unwrap().as_path())
+        Some(
+            crate::util::native_path::canonicalize(&root)
+                .unwrap()
+                .as_path()
+        )
     );
     assert!(!dest.exists());
     let result = run(&registry, "req-ok", write_clone(&staged), &staged);
@@ -923,7 +927,9 @@ fn the_published_path_is_the_one_the_clone_landed_in() {
     let done = done_of(&staged);
     assert_eq!(
         Path::new(&done.path),
-        real.canonicalize().unwrap().join("ledger-core")
+        crate::util::native_path::canonicalize(&real)
+            .unwrap()
+            .join("ledger-core")
     );
     assert!(Path::new(&done.path).join("file").exists());
     assert!(!other.join("ledger-core").exists());

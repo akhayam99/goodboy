@@ -185,7 +185,7 @@ fn existing_parents(home: &Path, home_facts: &Metadata) -> Vec<Folder> {
             if !is_real_local_folder(&facts, home_facts) {
                 return None;
             }
-            let resolved = std::fs::canonicalize(&path).ok()?;
+            let resolved = crate::util::native_path::canonicalize(&path).ok()?;
             let path = home.join(resolved.file_name()?);
             seen.insert(resolved).then(|| Folder {
                 path,

@@ -15,7 +15,7 @@ pub struct OrphanWorktree {
 }
 
 fn canonical_key(path: &Path) -> String {
-    std::fs::canonicalize(path)
+    crate::util::native_path::canonicalize(path)
         .unwrap_or_else(|_| path.to_path_buf())
         .to_string_lossy()
         .into_owned()

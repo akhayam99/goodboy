@@ -124,7 +124,7 @@ fn session_dir_remove_blocking(args: RemoveArgs) -> Result<(), SessionDirError> 
     let (Some(parent), Some(name)) = (target.parent(), target.file_name()) else {
         return Err(SessionDirError::OutsideWorkspace);
     };
-    let parent = match std::fs::canonicalize(parent) {
+    let parent = match crate::util::native_path::canonicalize(parent) {
         Ok(parent) => parent,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(error) => return Err(error.into()),

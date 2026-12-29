@@ -45,7 +45,7 @@ fn world(name: &str) -> World {
     write(&repo, "tracked.txt", "tracked\n");
     git_ok(&repo, &["add", "-A"]);
     git_ok(&repo, &["commit", "-q", "-m", "first"]);
-    let repo = std::fs::canonicalize(repo).unwrap();
+    let repo = crate::util::native_path::canonicalize(repo).unwrap();
     let worktree = repo
         .join(".goodboy")
         .join("worktrees")
@@ -62,7 +62,7 @@ fn world(name: &str) -> World {
         ],
     );
     World {
-        worktree: std::fs::canonicalize(worktree).unwrap(),
+        worktree: crate::util::native_path::canonicalize(worktree).unwrap(),
         repo,
     }
 }

@@ -165,7 +165,7 @@ fn canonical_folder(path: &str) -> Result<PathBuf, FolderGitError> {
     if !candidate.is_absolute() || !candidate.is_dir() {
         return Err(FolderGitError::NotFound(trimmed.to_string()));
     }
-    Ok(std::fs::canonicalize(candidate)?)
+    Ok(crate::util::native_path::canonicalize(candidate)?)
 }
 
 fn state_of(root: &Path) -> Result<RepoState, FolderGitError> {

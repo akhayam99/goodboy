@@ -31,7 +31,7 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join(".gitignore"), "node_modules\n").unwrap();
     git_ok(&root, &["add", "tracked.txt", ".gitignore"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn add_worktree(root: &Path, name: &str) -> PathBuf {
@@ -46,7 +46,7 @@ fn add_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    let folder = std::fs::canonicalize(target).unwrap();
+    let folder = crate::util::native_path::canonicalize(target).unwrap();
     std::fs::create_dir_all(folder.join("node_modules")).unwrap();
     std::fs::write(folder.join("node_modules").join("dep.js"), "ignored").unwrap();
     folder

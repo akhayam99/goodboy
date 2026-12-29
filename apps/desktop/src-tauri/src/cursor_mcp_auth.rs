@@ -497,7 +497,7 @@ pub(crate) fn carry_for(binary: &str, working_dir: &str) -> Option<Carry> {
     if !is_cursor_agent(binary) {
         return None;
     }
-    let cwd = fs::canonicalize(working_dir).ok()?;
+    let cwd = crate::util::native_path::canonicalize(working_dir).ok()?;
     let linked = crate::proc::git_head::linked_repo_of(&cwd)?;
     let relative = cwd.strip_prefix(&linked.checkout).ok()?;
     let main_cwd = linked.main.join(relative);

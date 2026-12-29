@@ -31,7 +31,7 @@ pub(crate) fn create_project_folder(
     if !parent_path.is_dir() {
         return Err(RepoInitError::DirNotFound(parent.to_string()));
     }
-    let parent_path = std::fs::canonicalize(&parent_path)?;
+    let parent_path = crate::util::native_path::canonicalize(&parent_path)?;
     match repo_state(&parent_path)? {
         RepoState::Absent => {}
         RepoState::AtRoot => {

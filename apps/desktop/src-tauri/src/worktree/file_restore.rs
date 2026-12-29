@@ -91,8 +91,7 @@ fn refused(message: &str) -> WorktreeError {
 }
 
 fn root_of(path: &str) -> Result<PathBuf, WorktreeError> {
-    Path::new(path)
-        .canonicalize()
+    crate::util::native_path::canonicalize(path)
         .map_err(|_| WorktreeError::RepoNotFound(path.to_string()))
 }
 

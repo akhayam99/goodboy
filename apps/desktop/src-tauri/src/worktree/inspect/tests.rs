@@ -34,7 +34,7 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
     git_ok(&root, &["add", ".gitignore", "tracked.txt"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn add_worktree(root: &Path, name: &str) -> PathBuf {
@@ -49,7 +49,7 @@ fn add_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    std::fs::canonicalize(target).unwrap()
+    crate::util::native_path::canonicalize(target).unwrap()
 }
 
 #[test]
@@ -130,7 +130,10 @@ fn a_linked_worktree_has_its_own_git_dir_inside_the_common_one() {
     let own = worktree_git_dir_with(&target, &mut run_git).unwrap();
     let main_own = worktree_git_dir_with(&root, &mut run_git).unwrap();
 
-    assert_eq!(common, std::fs::canonicalize(root.join(".git")).unwrap());
+    assert_eq!(
+        common,
+        crate::util::native_path::canonicalize(root.join(".git")).unwrap()
+    );
     assert_eq!(own, common.join("worktrees").join("linked"));
     assert_eq!(main_own, common);
 }

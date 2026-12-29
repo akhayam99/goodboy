@@ -218,7 +218,7 @@ fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), Str
 }
 
 fn folder_of(path: &str) -> Result<PathBuf, MessageError> {
-    let canonical = std::fs::canonicalize(path)
+    let canonical = crate::util::native_path::canonicalize(path)
         .map_err(|error| MessageError::Refused(format!("cannot open {path}: {error}")))?;
     if !canonical.is_dir() {
         return Err(MessageError::Refused(format!("{path} is not a folder")));

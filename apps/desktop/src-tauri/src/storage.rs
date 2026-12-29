@@ -402,7 +402,7 @@ mod tests {
         std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
         git_ok(&root, &["add", "tracked.txt"]);
         git_ok(&root, &["commit", "-m", "base"]);
-        std::fs::canonicalize(root).unwrap()
+        crate::util::native_path::canonicalize(root).unwrap()
     }
 
     fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
@@ -417,7 +417,7 @@ mod tests {
                 target.to_str().unwrap(),
             ],
         );
-        std::fs::canonicalize(target).unwrap()
+        crate::util::native_path::canonicalize(target).unwrap()
     }
 
     fn facts(root: &Path, path: &Path, leased: bool) -> super::WorktreeFolderFacts {

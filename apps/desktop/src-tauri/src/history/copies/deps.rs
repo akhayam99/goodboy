@@ -66,7 +66,7 @@ fn mirror(source: &Path, mirror_dir: &Path) -> io::Result<()> {
 }
 
 pub(super) fn link_dependencies(main: &Path, copy: &Path) {
-    let Ok(main) = std::fs::canonicalize(main) else {
+    let Ok(main) = crate::util::native_path::canonicalize(main) else {
         return;
     };
     let mut found = Vec::new();

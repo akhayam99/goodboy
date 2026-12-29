@@ -17,7 +17,7 @@ fn folder() -> PathBuf {
         NEXT.fetch_add(1, Ordering::SeqCst)
     ));
     fs::create_dir_all(&dir).unwrap();
-    fs::canonicalize(dir).unwrap()
+    crate::util::native_path::canonicalize(dir).unwrap()
 }
 
 fn setup(dir: &Path, args: &[&str]) {

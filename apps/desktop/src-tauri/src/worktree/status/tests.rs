@@ -414,7 +414,7 @@ fn create_session_mount(root: &Path, slug: &str) -> CreatedWorktree {
 
 #[test]
 fn eight_pushed_commits_read_as_on_origin_with_nothing_to_push() {
-    let root = std::fs::canonicalize(init_repo("session-pushed-eight")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("session-pushed-eight")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let created = create_session_mount(&root, "pushed-eight");

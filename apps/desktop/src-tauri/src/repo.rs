@@ -195,7 +195,7 @@ fn check_folder(path: &str) -> GitRepoCheck {
     if let Some((kind, message)) = folder_problem(candidate, path) {
         return GitRepoCheck::failed(None, kind, message);
     }
-    let resolved_path = std::fs::canonicalize(candidate)
+    let resolved_path = crate::util::native_path::canonicalize(candidate)
         .map(|found| found.to_string_lossy().into_owned())
         .ok();
     let output = match Git::new()
@@ -446,7 +446,7 @@ fn scan_child_repos_blocking(path: String) -> Vec<ChildRepo> {
         if name.starts_with('.') {
             continue;
         }
-        let Ok(resolved) = std::fs::canonicalize(entry.path()) else {
+        let Ok(resolved) = crate::util::native_path::canonicalize(entry.path()) else {
             continue;
         };
         if !resolved.is_dir() || !resolved.join(".git").exists() {
@@ -582,8 +582,10 @@ pub(crate) fn is_repo_root(root: &Path) -> bool {
     let Some(toplevel) = check.root_path.filter(|found| !found.is_empty()) else {
         return false;
     };
-    let resolved = std::fs::canonicalize(&toplevel).unwrap_or_else(|_| PathBuf::from(&toplevel));
-    let canonical_root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    let resolved = crate::util::native_path::canonicalize(&toplevel)
+        .unwrap_or_else(|_| PathBuf::from(&toplevel));
+    let canonical_root =
+        crate::util::native_path::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     resolved == canonical_root
 }
 
@@ -640,7 +642,7 @@ pub(crate) fn init_repo_at(path: &str) -> Result<InitializedRepo, RepoInitError>
     if !root.is_dir() {
         return Err(RepoInitError::DirNotFound(path.to_string()));
     }
-    let root = std::fs::canonicalize(&root)?;
+    let root = crate::util::native_path::canonicalize(&root)?;
 
     match repo_state(&root)? {
         RepoState::Nested(toplevel) => Err(RepoInitError::NestedRepo(toplevel)),
@@ -659,7 +661,8 @@ pub(crate) fn repo_state(root: &Path) -> Result<RepoState, RepoInitError> {
         }
         return Ok(RepoState::Absent);
     };
-    let resolved = std::fs::canonicalize(&toplevel).unwrap_or_else(|_| PathBuf::from(&toplevel));
+    let resolved = crate::util::native_path::canonicalize(&toplevel)
+        .unwrap_or_else(|_| PathBuf::from(&toplevel));
     if resolved == root {
         return Ok(RepoState::AtRoot);
     }
@@ -1273,7 +1276,7 @@ mod tests {
 
         let names: Vec<&str> = found.iter().map(|repo| repo.name.as_str()).collect();
         assert_eq!(names, vec!["alpha", "beta"]);
-        let canonical_alpha = std::fs::canonicalize(root.join("alpha")).unwrap();
+        let canonical_alpha = crate::util::native_path::canonicalize(root.join("alpha")).unwrap();
         assert_eq!(found[0].path, canonical_alpha.to_string_lossy());
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -1305,7 +1308,7 @@ mod tests {
 
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].name, "linked");
-        let canonical_target = std::fs::canonicalize(&target).unwrap();
+        let canonical_target = crate::util::native_path::canonicalize(&target).unwrap();
         assert_eq!(found[0].path, canonical_target.to_string_lossy());
         std::fs::remove_dir_all(root).unwrap();
         std::fs::remove_dir_all(target).unwrap();

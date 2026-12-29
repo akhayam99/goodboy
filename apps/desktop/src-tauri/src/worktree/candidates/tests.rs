@@ -730,7 +730,7 @@ fn resolve_copy(root: &Path, scratch: &Path, attempt: &str) -> PathBuf {
 }
 
 fn registered(root: &Path, copy: &Path) -> bool {
-    let canonical = std::fs::canonicalize(copy)
+    let canonical = crate::util::native_path::canonicalize(copy)
         .map(|path| path.to_string_lossy().to_string())
         .unwrap_or_default();
     !canonical.is_empty() && git_ok(root, &["worktree", "list", "--porcelain"]).contains(&canonical)

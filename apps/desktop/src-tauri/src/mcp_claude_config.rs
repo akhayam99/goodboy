@@ -45,7 +45,7 @@ fn entry_of(servers: Option<&Value>, name: &str) -> Option<Value> {
 }
 
 fn owner_keys_of(working_dir: &str) -> Vec<String> {
-    let Ok(cwd) = fs::canonicalize(working_dir) else {
+    let Ok(cwd) = crate::util::native_path::canonicalize(working_dir) else {
         return Vec::new();
     };
     let Some(linked) = crate::proc::git_head::linked_repo_of(&cwd) else {
@@ -337,7 +337,7 @@ mod tests {
             format!("gitdir: {}\n", admin.to_string_lossy()),
         )
         .expect("pointer");
-        let owner = fs::canonicalize(&main).expect("main");
+        let owner = crate::util::native_path::canonicalize(&main).expect("main");
         let own_url =
             |url: &str| json!({ "mcpServers": { "figma": { "type": "http", "url": url } } });
         let source = source_with(&json!({
