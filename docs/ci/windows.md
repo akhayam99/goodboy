@@ -44,6 +44,11 @@ push to `ak/windows` saves it. Another branch starts cold. The
 `toolchain pin` step of `rust.yml` reads this workflow too, so a toolchain bump
 moves it with the others.
 
+The two jobs that need Node install with `--ignore-scripts`: `better-sqlite3`
+carries a ready build for Windows, and pnpm would compile it again with a Visual
+Studio its node-gyp doesn't know. No package script runs on the machine that
+makes the installer.
+
 ## Keeping it green
 
 - `.gitattributes` gives every text the same line endings on every system. Git

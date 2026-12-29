@@ -131,7 +131,7 @@ jobs:
           node-version: 22
 
       - name: install
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: core rules, roles and slugs
         run: pnpm --filter @goodboy/core exec vitest run --project unit src/permissions src/auto src/slug
@@ -164,7 +164,7 @@ jobs:
           toolchain: 1.98.1
 
       - name: install
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: build workspace deps
         run: pnpm turbo run build --filter=@goodboy/desktop^...
