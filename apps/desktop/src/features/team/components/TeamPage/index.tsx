@@ -24,6 +24,7 @@ export const TeamPage = ({ workspaceId, asked }: Props) => {
   const hasNoChannel =
     slack !== null &&
     slack.config.hasSelectedChannels === true &&
+    slack.config.isToldWhenNamed === undefined &&
     slack.config.followedChannels.length === 0;
   const [isPicking, setIsPicking] = useState(false);
   if (hasNoChannel && !isPicking) {

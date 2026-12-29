@@ -242,6 +242,18 @@ describe('the guide of Slack', () => {
     });
   });
 
+  it('goes on without channels when I joined none', async () => {
+    stub({ channels: [] });
+    show();
+    paste(SECRET);
+    await channelsStep();
+
+    await screen.findByText('You have joined no channel in Slack yet.', {}, WAIT);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue without channels' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled(), WAIT);
+    expect(configNow()).toMatchObject({ followedChannels: [], isToldWhenNamed: true });
+  });
+
   it('draws a hundred of two thousand channels and finds the others by name', async () => {
     stub({ channels: manyChannels(2_000) });
     show();

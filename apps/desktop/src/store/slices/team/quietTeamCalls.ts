@@ -9,6 +9,7 @@ type Params = {
   readonly get: GetFn;
   readonly workspaceId: WorkspaceId;
   readonly leftChannelIds?: ReadonlyArray<string>;
+  readonly goneRowKeys?: ReadonlyArray<string>;
 };
 
 type AlertParams = {
@@ -21,6 +22,7 @@ export const quietTeamCalls = async ({
   get,
   workspaceId,
   leftChannelIds = NONE,
+  goneRowKeys = NONE,
 }: Params): Promise<void> => {
   const isTold = isTeamToldWhenNamed({ get, workspaceId });
   const rows = new Map(
@@ -30,9 +32,13 @@ export const quietTeamCalls = async ({
     if (!isTold || action?.kind !== 'open-team-thread') {
       return true;
     }
-    const row = rows.get(teamRowKeyOf(action));
+    const key = teamRowKeyOf(action);
+    if (leftChannelIds.includes(action.channelId) || goneRowKeys.includes(key)) {
+      return true;
+    }
+    const row = rows.get(key);
     if (row === undefined) {
-      return leftChannelIds.includes(action.channelId);
+      return false;
     }
     return row.place !== 'forYou' || row.readUpToTs >= action.reasonTs;
   };

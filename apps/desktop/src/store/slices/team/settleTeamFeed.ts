@@ -10,6 +10,7 @@ import { tellTeamCalls } from './tellTeamCalls';
 type Params = SliceDeps & {
   readonly workspaceId: WorkspaceId;
   readonly channelIds: ReadonlyArray<string>;
+  readonly goneRowKeys?: ReadonlyArray<string>;
 };
 
 export const settleTeamFeed = async ({
@@ -17,6 +18,7 @@ export const settleTeamFeed = async ({
   get,
   workspaceId,
   channelIds,
+  goneRowKeys,
 }: Params): Promise<void> => {
   const feed = get().teamFeeds[workspaceId];
   if (feed === undefined) {
@@ -34,5 +36,5 @@ export const settleTeamFeed = async ({
     changeTeamFeed({ set, workspaceId, kept, now });
     announceTeamChanged();
   }
-  await quietTeamCalls({ get, workspaceId });
+  await quietTeamCalls({ get, workspaceId, goneRowKeys });
 };
