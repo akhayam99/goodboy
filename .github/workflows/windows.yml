@@ -2,17 +2,21 @@ name: windows
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - 'ak/windows'
-      - 'ak/windows-*'
+  schedule:
+    - cron: '41 1 * * *'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'apps/desktop/src-tauri/**'
+      - 'rust-toolchain.toml'
+      - '.github/workflows/windows.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: windows-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_INCREMENTAL: 0
@@ -48,6 +52,7 @@ jobs:
 
   test:
     name: windows tests
+    if: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'ak/rel-') }}
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -74,6 +79,7 @@ jobs:
 
   page:
     name: windows page tests
+    if: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'ak/rel-') }}
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -103,6 +109,7 @@ jobs:
 
   installer:
     name: windows installer
+    if: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'ak/rel-') }}
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -154,3 +161,31 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
           path: windows-pictures/*
+
+  report:
+    name: report windows failure
+    needs: [lint, test, page, installer]
+    if: ${{ failure() && github.event_name == 'schedule' }}
+    concurrency:
+      group: windows-report-issue
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      - name: open or update the windows issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          LABEL: windows
+          TITLE: the nightly Windows run is failing
+          MESSAGE: The tests, the installer or the walk through the real app failed on Windows on the nightly run.
+        run: node scripts/report-ci-issue.mjs

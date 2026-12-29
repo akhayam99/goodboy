@@ -7,11 +7,16 @@
 
 ## What runs
 
-`.github/workflows/windows.yml` runs on a push to `ak/windows` or an
-`ak/windows-*` branch, and by hand with
-`gh workflow run windows.yml --ref <branch>`. It never runs on a pull request.
-Four jobs run side by side on `windows-latest`. The two for the app crate use the
-same features as the Linux job of `rust.yml` and a stub frontend page:
+`.github/workflows/windows.yml` has four jobs on `windows-latest`, side by side:
+
+- on a pull request that touches Rust only **windows clippy** runs, about five
+  minutes. It is advisory: no pull request waits for it.
+- on the pull request of a release (`ak/rel-*`), every night and by hand
+  (`gh workflow run windows.yml --ref <branch>`) all four run, about twenty
+  minutes. A red night opens one issue labeled `windows`, or rewrites the open one.
+
+The two jobs for the app crate use the same features as the Linux job of `rust.yml`
+and a stub frontend page:
 
 - **windows clippy**: `cargo clippy --locked --all-targets -- -D warnings`, with
   the `query-program` feature like the next one.
