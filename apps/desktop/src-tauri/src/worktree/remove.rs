@@ -130,11 +130,7 @@ fn forget_with(
     record: &Record,
     run_git: RunGit<'_>,
 ) -> Result<(), WorktreeError> {
-    run_git(
-        repo_path,
-        &["worktree", "remove", "--force", record.text.as_str()],
-    )
-    .map(|_| ())
+    run_git(repo_path, &["worktree", "remove", record.text.as_str()]).map(|_| ())
 }
 
 pub(super) fn forget_missing_with(
