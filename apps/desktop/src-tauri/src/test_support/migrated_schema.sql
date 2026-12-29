@@ -1773,6 +1773,51 @@ CREATE TABLE limit_continuations (
   UNIQUE (agent_id)
 );
 
+CREATE TABLE team_marks (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  team_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  thread_ts TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('seen', 'done', 'later', 'waiting')),
+  last_ts TEXT NOT NULL,
+  until INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (source, team_id, user_id, channel_id, thread_ts, kind)
+);
+
+CREATE TABLE team_channels (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  team_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  start_ts TEXT NOT NULL,
+  read_ts TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE (source, team_id, user_id, channel_id)
+);
+
+CREATE TABLE team_agent_writes (
+  id TEXT PRIMARY KEY,
+  source TEXT NOT NULL,
+  team_id TEXT NOT NULL,
+  user_id TEXT NOT NULL,
+  channel_id TEXT NOT NULL,
+  thread_ts TEXT NOT NULL,
+  after_ts TEXT NOT NULL,
+  read_ts TEXT NOT NULL,
+  message_ts TEXT,
+  kind TEXT NOT NULL CHECK (kind IN ('reply', 'reaction')),
+  emoji TEXT,
+  name TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -2233,6 +2278,9 @@ CREATE INDEX idx_mail_workspace_accounts_account ON mail_workspace_accounts (acc
 CREATE INDEX idx_limit_continuations_session ON limit_continuations (session_id);
 
 CREATE INDEX idx_limit_continuations_state_reset ON limit_continuations (state, reset_at);
+
+CREATE INDEX idx_team_agent_writes_channel
+  ON team_agent_writes (source, team_id, user_id, channel_id);
 
 CREATE VIEW live_agents AS SELECT * FROM agents WHERE deleted_at IS NULL;
 
@@ -2756,5 +2804,45 @@ BEGIN
       WHERE unbound.source_id IS NULL
         AND unbound.event_uid = meetings.event_uid
         AND unbound.occurrence_date = meetings.occurrence_date
+    );
+END;
+
+CREATE TRIGGER team_rows_leave AFTER DELETE ON integration_bindings
+WHEN OLD.provider = 'slack' BEGIN
+  DELETE FROM team_marks
+  WHERE source = OLD.provider
+    AND team_id = json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.teamId')
+    AND NOT EXISTS (
+      SELECT 1 FROM integration_bindings kept
+      WHERE kept.provider = OLD.provider
+        AND json_extract(iif(json_valid(kept.config), kept.config, '{}'), '$.teamId') = team_marks.team_id
+        AND (
+          ifnull(json_extract(iif(json_valid(kept.config), kept.config, '{}'), '$.userId'), '') IN ('', team_marks.user_id)
+          OR ifnull(json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.userId'), '') <> team_marks.user_id
+        )
+    );
+DELETE FROM team_channels
+  WHERE source = OLD.provider
+    AND team_id = json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.teamId')
+    AND NOT EXISTS (
+      SELECT 1 FROM integration_bindings kept
+      WHERE kept.provider = OLD.provider
+        AND json_extract(iif(json_valid(kept.config), kept.config, '{}'), '$.teamId') = team_channels.team_id
+        AND (
+          ifnull(json_extract(iif(json_valid(kept.config), kept.config, '{}'), '$.userId'), '') IN ('', team_channels.user_id)
+          OR ifnull(json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.userId'), '') <> team_channels.user_id
+        )
+    );
+DELETE FROM team_agent_writes
+  WHERE source = OLD.provider
+    AND team_id = json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.teamId')
+    AND NOT EXISTS (
+      SELECT 1 FROM integration_bindings kept
+      WHERE kept.provider = OLD.provider
+        AND json_extract(iif(json_valid(kept.config), kept.config, '{}'), '$.teamId') = team_agent_writes.team_id
+        AND (
+          ifnull(json_extract(iif(json_valid(kept.config), kept.config, '{}'), '$.userId'), '') IN ('', team_agent_writes.user_id)
+          OR ifnull(json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.userId'), '') <> team_agent_writes.user_id
+        )
     );
 END;

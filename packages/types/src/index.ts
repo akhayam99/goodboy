@@ -594,5 +594,6 @@ export type {
 } from './search';
 export * from './calendar';
 export * from './mail';
+export * from './team';
 export * from './meeting-recorder';
 export { TURN_EVENT_CUT_MARK } from './turn-event-cut';

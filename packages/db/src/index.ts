@@ -418,6 +418,21 @@ export {
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
 export * from './queries/mail';
+export { listTeamAgentWrites } from './queries/teamAgentWrites';
+export {
+  leaveTeamChannel,
+  listTeamChannelReads,
+  settleTeamChannelRead,
+  startTeamChannel,
+} from './queries/teamChannels';
+export {
+  endTeamLater,
+  listTeamMarks,
+  markTeamThreadsSeen,
+  pressTeamMark,
+  pruneTeamMarks,
+  undoTeamMarkPress,
+} from './queries/teamMarks';
 export * from './queries/reminder';
 export {
   deleteNudgeEvent,
