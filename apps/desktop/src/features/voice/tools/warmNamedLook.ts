@@ -5,6 +5,7 @@ import type { AppStore } from '../../../store/store';
 import { pullRequestAtOf } from '../../commands/answers/pullRequestAtOf';
 import type { RawArgs } from '../../commands/rawArgs';
 import type { ResolvedValue } from '../../commands/resolvedArgs';
+import { taskAskOf } from '../tasks/taskAskOf';
 import { agentHandleOf } from './agentHandleOf';
 import { handleValueOf } from './handleValueOf';
 import { diffKeyOf } from './look/untrusted/diffKeyOf';
@@ -86,6 +87,18 @@ const mailReadFor = ({
     : state.loadMailLook({ workspaceId, rowHash });
 };
 
+const taskReadFor = ({
+  args,
+  state,
+  workspaceId,
+  handles,
+}: NamedParams): Promise<unknown> | null => {
+  const recordKey = handleValueOf({ args, name: 'task', handles, kind: 'record' });
+  return workspaceId === null || typeof recordKey !== 'string'
+    ? null
+    : state.loadTaskRead({ workspaceId, recordKey });
+};
+
 export const warmNamedLook = ({ tool, ...params }: Params): Promise<unknown> | null => {
   if (tool === 'look.pullRequest') {
     return pullRequestReadFor(params);
@@ -95,6 +108,17 @@ export const warmNamedLook = ({ tool, ...params }: Params): Promise<unknown> | n
   }
   if (tool === 'look.mail') {
     return mailReadFor(params);
+  }
+  if (tool === 'look.task') {
+    return taskReadFor(params);
+  }
+  if (tool === 'look.tasks') {
+    return params.workspaceId === null
+      ? null
+      : params.state.loadTaskFind({
+          workspaceId: params.workspaceId,
+          ask: taskAskOf({ args: params.args }),
+        });
   }
   return tool === 'look.diff' ? diffReadFor(params) : null;
 };

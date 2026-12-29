@@ -541,6 +541,7 @@ export const NON_SESSION_STATE_KEYS = [
   'voiceReplySpeaking',
   'voiceReplyNote',
   'inboxRecordIndex',
+  'taskFinds',
   'commitPanelMountId',
   'commitDraft',
 ] as const satisfies ReadonlyArray<keyof AppState>;

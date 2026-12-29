@@ -9,10 +9,15 @@ import type { JiraIssueGroup } from '../../integrations/jira/JiraStudio/buildIss
 import type { LinearIssueGroup } from '../../integrations/linear/LinearStudio/buildIssueGroups';
 import type { SentryIssueRow } from '../../integrations/sentry/SentryStudio/useSentryIssues';
 import type { BitbucketPrGroup } from '../../integrations/bitbucket/BitbucketStudio/useBitbucketPrs';
-import type { BitbucketRepo } from '../../integrations/bitbucket/client';
+import type { BitbucketRepo, BitbucketUser } from '../../integrations/bitbucket/client';
+import { aBitbucketPr } from '../../voice/tasks/testing/aBitbucketPr';
+import { isForMeRecord } from '../isForMeRecord';
 
 const h = vi.hoisted(() => ({
-  integrations: {} as Record<string, ReadonlyArray<{ provider: string }>>,
+  integrations: {} as Record<
+    string,
+    ReadonlyArray<{ provider: string; config?: { accountId?: string } }>
+  >,
   github: {
     groups: [] as GithubIssueGroup[],
     loading: false,
@@ -140,6 +145,18 @@ vi.mock('../../integrations/bitbucket/BitbucketStudio/useBitbucketPrs', () => ({
 const { useInboxRecords } = await import('./index');
 
 const workspaceId = 'workspace-1' as WorkspaceId;
+
+type UserParams = {
+  readonly accountId: string;
+};
+
+const bitbucketUserOf = ({ accountId }: UserParams): BitbucketUser => ({
+  uuid: `{${accountId}}`,
+  accountId,
+  nickname: accountId,
+  displayName: accountId,
+  avatarUrl: null,
+});
 
 const githubGroups = (updatedAt: string): GithubIssueGroup[] => [
   {
@@ -340,6 +357,39 @@ describe('useInboxRecords', () => {
     expect(h.enabled.gitlabMrs).toBe(false);
     expect(h.enabled.sentry).toBe(false);
     expect(h.enabled.bitbucket).toBe(false);
+  });
+
+  it('counts the Bitbucket pull requests you wrote or review as yours, and no other', () => {
+    const robin = bitbucketUserOf({ accountId: 'robin' });
+    const dana = bitbucketUserOf({ accountId: 'dana' });
+    h.bitbucket = {
+      groups: [
+        {
+          key: 'Open',
+          label: 'Open',
+          rows: [
+            aBitbucketPr({ id: 1, title: 'Round the payouts', author: robin }),
+            aBitbucketPr({ id: 2, title: 'Export the ledger', author: dana, reviewers: [robin] }),
+            aBitbucketPr({ id: 3, title: 'Retry the relay', author: dana }),
+          ],
+        },
+      ],
+      loading: false,
+      error: null,
+    };
+    const mine = () =>
+      renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }))
+        .result.current.records.filter((record) => isForMeRecord({ record, isStarred: false }))
+        .map((record) => record.identifier)
+        .sort();
+
+    h.integrations = {
+      'workspace-1': [{ provider: 'bitbucket', config: { accountId: 'robin' } }],
+    };
+    expect(mine()).toEqual(['#1', '#2']);
+
+    h.integrations = { 'workspace-1': [{ provider: 'bitbucket', config: {} }] };
+    expect(mine()).toEqual([]);
   });
 
   it('counts github as connected only once a remote is found', () => {

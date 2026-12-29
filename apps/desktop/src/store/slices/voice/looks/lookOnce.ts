@@ -5,6 +5,7 @@ import { lookConclusionOf } from '../../../../features/voice/loop/lookConclusion
 import { readItemOf } from '../../../../features/voice/loop/readItemOf';
 import { hasOutsideTitle } from '../../../../features/voice/tools/hasOutsideTitle';
 import { isMailLook } from '../../../../features/voice/thread/isMailLook';
+import { isTaskLook } from '../../../../features/voice/thread/isTaskLook';
 import { NOT_AVAILABLE } from '../../../../features/voice/tools/look/untrusted/NOT_AVAILABLE';
 import { runLookTool } from '../../../../features/voice/tools/runLookTool';
 import type { AppStore } from '../../../store';
@@ -22,6 +23,7 @@ type Look = {
   readonly isRead: boolean;
   readonly isOutside: boolean;
   readonly isMail: boolean;
+  readonly isTask: boolean;
   readonly result: VoiceToolResult;
   readonly item: VoiceTurnItem;
 };
@@ -36,6 +38,7 @@ export const lookOnce = ({ call, state, tools, handles, workspaceId, now }: Para
       isRead: false,
       isOutside: false,
       isMail: false,
+      isTask: false,
       result: { tool, argsLine, text, isUntrusted: false },
       item: readItemOf({ tool, concluded: run.reason, isUntrusted: false }),
     };
@@ -47,6 +50,7 @@ export const lookOnce = ({ call, state, tools, handles, workspaceId, now }: Para
     isRead: true,
     isOutside,
     isMail: isMailLook({ tool }) && !concluded.startsWith(NOT_AVAILABLE),
+    isTask: isTaskLook({ tool }),
     result: { tool, argsLine, text: JSON.stringify(run.data), isUntrusted },
     item: readItemOf({ tool, concluded, isUntrusted: isOutside }),
   };

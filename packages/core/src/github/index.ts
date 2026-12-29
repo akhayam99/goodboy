@@ -41,6 +41,8 @@ export {
   updateIssueBody,
 } from './issues';
 
+export { searchIssues, type IssueSearchState } from './searchIssues';
+
 export { listInboxPullRequests } from './inboxPrs';
 
 export { listPrsForBranches } from './branchPullRequests';

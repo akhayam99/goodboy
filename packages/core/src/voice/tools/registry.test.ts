@@ -38,9 +38,11 @@ describe('voice tool registry', () => {
     }
   });
 
-  it('declares the seven untrusted reads as untrusted and the rest as trusted', () => {
+  it('declares the nine untrusted reads as untrusted and the rest as trusted', () => {
     const untrusted = tools.filter((tool) => tool.isUntrusted).map((tool) => tool.name);
     expect(untrusted).toEqual([
+      'look.tasks',
+      'look.task',
       'look.checkLog',
       'look.terminal',
       'look.transcript',

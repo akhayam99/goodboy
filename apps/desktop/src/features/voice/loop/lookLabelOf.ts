@@ -11,6 +11,7 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.pullRequest': 'Pull request',
   'look.board': 'Board',
   'look.tasks': 'Tasks',
+  'look.task': 'Task',
   'look.calendar': 'Calendar',
   'look.settings': 'Settings',
   'look.watches': 'Watches',

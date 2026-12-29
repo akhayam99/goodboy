@@ -7,6 +7,7 @@ import { cachedStageInfoOf } from '../../store/slices/session-view/cachedStageIn
 import { NAMES } from '../../shared/utils/names';
 import { formatAge } from '../../shared/utils/time/formatAge';
 import { pullRequestReadAt } from '../commands/answers/pullRequestReadAt';
+import { taskRecordOf } from '../commands/answers/taskRecordOf';
 import { trackerItemsOf } from '../commands/answers/trackerItemsOf';
 import { trackerPrValueOf } from '../commands/answers/trackerPrValueOf';
 import { activityOf } from '../commands/resolve/activityOf';
@@ -101,8 +102,8 @@ export const refRowOf = ({ ref, state, now }: Params): RefRow => {
     };
   }
   if (ref.kind === 'task') {
-    const record = trackerItemsOf({ state }).find((item) => item.record.key === ref.id)?.record;
-    if (record === undefined) {
+    const record = taskRecordOf({ state, id: ref.id });
+    if (record === null) {
       return NONE;
     }
     return { tone: null, word: record.stateLabel, age: ageOf({ at: record.updatedAt, now }) };

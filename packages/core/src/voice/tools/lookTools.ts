@@ -2,6 +2,7 @@ import { toolArgOf } from './toolArgOf';
 import type { VoiceTool } from './voiceTool';
 
 const SESSION_STATES = ['needsYou', 'running', 'review', 'building', 'done'];
+const TASK_STATES = ['open', 'done', 'all'];
 
 type LookParams = Pick<VoiceTool, 'name' | 'description'> &
   Partial<Pick<VoiceTool, 'args' | 'isUntrusted'>>;
@@ -25,7 +26,7 @@ const PR_ARG = toolArgOf({ name: 'pullRequest', shape: 'object', kind: 'pullRequ
 export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.tools',
-    description: 'Find do tools by a few words when none of the listed ones fits.',
+    description: 'Find more do tools.',
     args: [toolArgOf({ name: 'query', shape: 'text' })],
   }),
   look({
@@ -60,7 +61,23 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   }),
   look({
     name: 'look.tasks',
-    description: 'Tracker tasks assigned to them, newest first.',
+    description:
+      'Tasks, issues and errors of every tracker, at the host too. Alone: the open ones assigned to them.',
+    args: [
+      toolArgOf({ name: 'query', shape: 'text', isOptional: true }),
+      toolArgOf({ name: 'gloss', shape: 'text', isOptional: true }),
+      toolArgOf({ name: 'tracker', shape: 'text', isOptional: true }),
+      toolArgOf({ name: 'project', shape: 'text', isOptional: true }),
+      toolArgOf({ name: 'state', shape: 'choice', choices: TASK_STATES, isOptional: true }),
+      toolArgOf({ name: 'whose', shape: 'choice', choices: ['mine', 'all'], isOptional: true }),
+    ],
+    isUntrusted: true,
+  }),
+  look({
+    name: 'look.task',
+    description: 'One of them: text, person, comments; of an error how often and where in code.',
+    args: [toolArgOf({ name: 'task', shape: 'object', kind: 'record' })],
+    isUntrusted: true,
   }),
   look({
     name: 'look.calendar',
@@ -76,7 +93,7 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   }),
   look({
     name: 'look.settings',
-    description: 'Current and allowed values of the settings with a list of choices.',
+    description: 'Settings with choices: current and allowed values.',
   }),
   look({
     name: 'look.watches',

@@ -188,6 +188,26 @@ export const linearFetchTeamKeys = async ({
   });
 };
 
+type SearchParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly phrases: ReadonlyArray<ReadonlyArray<string>>;
+  readonly state: 'open' | 'done' | 'all';
+  readonly isMine: boolean;
+};
+
+export const linearSearchIssues = async ({
+  workspaceId,
+  phrases,
+  state,
+  isMine,
+}: SearchParams): Promise<ReadonlyArray<LinearIssue>> =>
+  invokeCommand<ReadonlyArray<LinearIssue>>('linear_search_issues', {
+    workspaceId,
+    phrases,
+    state,
+    isMine,
+  });
+
 export const linearFetchIssueComments = async ({
   workspaceId,
   issueId,

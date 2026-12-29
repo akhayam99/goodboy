@@ -19,8 +19,10 @@ type Params = {
 
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
-const MAIL_TOOL = 'look.mail';
-const MAIL_LIMIT_MS = 8000;
+const HOST_TOOLS: ReadonlyArray<string> = ['look.mail', 'look.task', 'look.tasks'];
+const HOST_LIMIT_MS = 8000;
+const TASKS_TOOL = 'look.tasks';
+const TASKS_LIMIT_MS = 10_500;
 const GUIDE_TOOL = 'look.guide';
 const PORTS_TOOL = 'look.ports';
 const WORKFLOWS_TOOL = 'look.workflows';
@@ -54,7 +56,7 @@ export const warmLooks = async ({ looks, state, workspaceId, handles }: Params):
     reads.push(
       withinLimit({
         read: state.loadMailLook({ workspaceId, rowHash: null }),
-        limitMs: MAIL_LIMIT_MS,
+        limitMs: HOST_LIMIT_MS,
       }),
     );
   }
@@ -66,7 +68,14 @@ export const warmLooks = async ({ looks, state, workspaceId, handles }: Params):
     for (const { tool, args = {} } of looks) {
       const read = warmNamedLook({ tool, args, state, workspaceId, handles, now: Date.now() });
       if (read !== null) {
-        reads.push(withinLimit({ read, ...(tool === MAIL_TOOL && { limitMs: MAIL_LIMIT_MS }) }));
+        reads.push(
+          withinLimit({
+            read,
+            ...(HOST_TOOLS.includes(tool) && {
+              limitMs: tool === TASKS_TOOL ? TASKS_LIMIT_MS : HOST_LIMIT_MS,
+            }),
+          }),
+        );
       }
     }
   }

@@ -11,6 +11,7 @@ use crate::integrations::http::{
     self, require_secure_scheme, send_retrying, SchemeRefusal, TransportFailure,
 };
 use crate::integrations::quote::quoted_literal;
+use crate::integrations::task_search::{TaskSearch, TaskState};
 use crate::secrets;
 use crate::util::percent_encode;
 
@@ -180,6 +181,33 @@ fn build_project_jql(project_key: &str, assigned_only: bool) -> String {
         quoted_literal(project_key.trim()),
         scope
     )
+}
+
+fn build_search_jql(project_key: &str, search: &TaskSearch) -> String {
+    let mut clauses = vec![format!("project = {}", quoted_literal(project_key.trim()))];
+    let phrases: Vec<String> = search
+        .plain_phrases()
+        .iter()
+        .map(|words| {
+            let all: Vec<String> = words
+                .iter()
+                .map(|word| format!("text ~ {}", quoted_literal(&format!("{word}*"))))
+                .collect();
+            format!("({})", all.join(" AND "))
+        })
+        .collect();
+    if !phrases.is_empty() {
+        clauses.push(format!("({})", phrases.join(" OR ")));
+    }
+    match search.state {
+        TaskState::Open => clauses.push("statusCategory != Done".to_string()),
+        TaskState::Done => clauses.push("statusCategory = Done".to_string()),
+        TaskState::All => {}
+    }
+    if search.is_mine {
+        clauses.push("assignee = currentUser()".to_string());
+    }
+    format!("{} ORDER BY updated DESC", clauses.join(" AND "))
 }
 
 fn build_keys_jql(issue_keys: &[String]) -> String {
@@ -1051,6 +1079,47 @@ pub async fn jira_list_issues(
         .collect())
 }
 
+#[allow(clippy::too_many_arguments)]
+#[tauri::command]
+pub async fn jira_search_issues(
+    workspace_id: String,
+    project_id: Option<String>,
+    site_url: String,
+    email: String,
+    project_key: String,
+    phrases: Vec<Vec<String>>,
+    state: TaskState,
+    is_mine: bool,
+    cache: State<'_, JiraTokenCache>,
+) -> Result<Vec<JiraIssue>, JiraError> {
+    let search = TaskSearch {
+        phrases,
+        state,
+        is_mine,
+    };
+    let token = read_bound_token(
+        &workspace_id,
+        project_id.as_deref(),
+        &site_url,
+        &email,
+        &cache,
+    )?;
+    let root = site_root(&site_url)?;
+    let base = api_base(&site_url)?;
+    let credentials = Credentials {
+        root: &root,
+        email: &email,
+        token: &token,
+    };
+    let jql = build_search_jql(&project_key, &search);
+    let page: JiraSearchPage = get_json(&credentials, &search_url(&base, &jql, None)).await?;
+    Ok(page
+        .issues
+        .into_iter()
+        .map(|issue| map_issue(issue, credentials.root))
+        .collect())
+}
+
 #[tauri::command]
 pub async fn jira_get_issues(
     workspace_id: String,
@@ -1497,6 +1566,35 @@ mod tests {
         assert_eq!(
             build_project_jql("GB", false),
             "project = \"GB\" AND statusCategory != Done ORDER BY updated DESC"
+        );
+    }
+
+    #[test]
+    fn build_search_jql_wants_every_word_of_one_phrase_in_the_project() {
+        let search = TaskSearch {
+            phrases: vec![
+                vec!["scheda".to_string(), "pagament".to_string()],
+                vec!["payoutcard".to_string()],
+            ],
+            state: TaskState::Open,
+            is_mine: true,
+        };
+        assert_eq!(
+            build_search_jql(" GB ", &search),
+            "project = \"GB\" AND ((text ~ \"scheda*\" AND text ~ \"pagament*\") OR (text ~ \"payoutcard*\")) AND statusCategory != Done AND assignee = currentUser() ORDER BY updated DESC"
+        );
+    }
+
+    #[test]
+    fn build_search_jql_without_words_lists_the_state_asked() {
+        let search = TaskSearch {
+            phrases: Vec::new(),
+            state: TaskState::Done,
+            is_mine: false,
+        };
+        assert_eq!(
+            build_search_jql("GB", &search),
+            "project = \"GB\" AND statusCategory = Done ORDER BY updated DESC"
         );
     }
 

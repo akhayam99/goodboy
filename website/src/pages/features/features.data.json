@@ -682,7 +682,7 @@
         },
         {
           "title": "Ask a question",
-          "text": "Ask what your open tasks are or whether the open PR is green, and get the answer in one short line.",
+          "text": "Ask what your open tasks are, whether Sentry has errors about a page or whether the open PR is green, and get the answer in one short line.",
           "group": "Voice control",
           "also": "ask a question"
         },

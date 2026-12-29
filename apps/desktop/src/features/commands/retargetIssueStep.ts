@@ -1,13 +1,18 @@
+import type { VoiceFocusRef } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
 import { trackerItemsOf } from './answers/trackerItemsOf';
 import { issueStartStep } from './issueStartStep';
 import type { PlanInputStep } from './plan';
 import type { RawArg } from './rawArgs';
+import { deixisOf } from './resolve/deixisOf';
+import { focusValueOf } from './resolve/focusValueOf';
+import { listedValueOf } from './resolve/listedValueOf';
 
 type Params = {
   readonly step: PlanInputStep;
   readonly state: AppStore;
   readonly text?: string;
+  readonly focus?: ReadonlyArray<VoiceFocusRef>;
 };
 
 type Twin = {
@@ -30,7 +35,11 @@ type MatchParams = TextParams & {
   readonly state: AppStore;
 };
 
-type MoveParams = MatchParams & {
+type PointedParams = MatchParams & {
+  readonly focus: ReadonlyArray<VoiceFocusRef>;
+};
+
+type MoveParams = PointedParams & {
   readonly twin: Twin;
 };
 
@@ -60,6 +69,7 @@ const TWINS: ReadonlyArray<Twin> = [
   },
 ];
 
+const TASK_NOUN = /\b(?:task|issue|ticket)\b/iu;
 const ISSUE_KEY = /\b[a-z][a-z0-9]{0,9}-\d{1,6}\b/iu;
 
 const spokenOf = ({ value }: SpokenParams): string | null =>
@@ -94,17 +104,39 @@ const isSessionTitle = ({ spoken, state }: MatchParams): boolean => {
 const isNamedObject = ({ spoken }: TextParams): boolean =>
   spokenIssueKeyOf({ spoken }) !== null || spoken.split(/\s+/u).length > 2;
 
-const isMove = ({ twin, spoken, state }: MoveParams): boolean => {
+const isPointedRecord = ({ spoken, state, focus }: PointedParams): boolean => {
+  const base = { kind: 'record' as const, focus, state, now: Date.now() };
+  const { currentSessionId } = state;
+  const isOwnTask =
+    currentSessionId !== null &&
+    (state.sessionExternalTasks[currentSessionId] ?? []).length > 0 &&
+    TASK_NOUN.test(spoken);
+  const isNewestTask = focus.find((ref) => ref.listAt === undefined)?.kind === 'task';
+  return (
+    listedValueOf({ ...base, spoken }) !== null ||
+    (!isOwnTask && isNewestTask && deixisOf({ spoken }) !== null && focusValueOf(base) !== null)
+  );
+};
+
+const isMove = ({ twin, spoken, state, focus }: MoveParams): boolean => {
   if (twin.when === 'issueKey') {
     return spokenIssueKeyOf({ spoken }) !== null && !isSessionTitle({ spoken, state });
   }
   if (twin.when === 'linked') {
     return isLinked({ spoken, state });
   }
-  return isNamedObject({ spoken }) && !isLinked({ spoken, state });
+  return (
+    isPointedRecord({ spoken, state, focus }) ||
+    (isNamedObject({ spoken }) && !isLinked({ spoken, state }))
+  );
 };
 
-export const retargetIssueStep = ({ step: said, state, text }: Params): PlanInputStep => {
+export const retargetIssueStep = ({
+  step: said,
+  state,
+  text,
+  focus = [],
+}: Params): PlanInputStep => {
   const step = issueStartStep({ step: said, ...(text === undefined ? {} : { text }) });
   const twin = TWINS.find((candidate) => candidate.from === step.commandId);
   if (twin === undefined) {
@@ -114,7 +146,7 @@ export const retargetIssueStep = ({ step: said, state, text }: Params): PlanInpu
   if (spoken === null) {
     return step;
   }
-  if (!isMove({ twin, spoken, state })) {
+  if (!isMove({ twin, spoken, state, focus })) {
     return step;
   }
   const { [twin.arg]: moved, ...rest } = step.args;
