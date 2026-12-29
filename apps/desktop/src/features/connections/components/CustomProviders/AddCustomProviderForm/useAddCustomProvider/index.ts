@@ -34,7 +34,7 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
   const [error, setError] = useState<string | null>(null);
   const [testedHost, setTestedHost] = useState<string | null>(null);
   const latest = useRef(0);
-  const catalog = publicCatalogOf({ preset, baseUrl });
+  const catalog = publicCatalogOf({ baseUrl });
   const needle = query.trim().toLowerCase();
   const visibleDrafts = drafts.filter((draft) => draft.id.toLowerCase().includes(needle));
 

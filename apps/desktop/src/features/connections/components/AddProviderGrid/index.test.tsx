@@ -518,6 +518,27 @@ describe('Add a provider, tiles', () => {
     screen.getByRole('button', { name: 'Retry' });
   });
 
+  it('checks the key of a public catalog typed by hand under Custom API', async () => {
+    renderSection();
+    await add({ kind: 'Something else', name: 'Custom API' });
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Harborline gateway');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Base URL' }),
+      'https://api.trustedrouter.com/v1/',
+    );
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 1 models found.');
+    expect(customProbed).toEqual([
+      {
+        baseUrl: 'https://api.trustedrouter.com/v1/',
+        apiKey: 'acme-test-key',
+        keyPath: '/key',
+        modelsPath: '/models?output_modalities=text&view=compact',
+      },
+    ]);
+  });
+
   it('asks for the plain model list once the address of a public catalog is changed', async () => {
     renderSection();
     await add({ kind: 'Models with a key', name: 'TrustedRouter' });
