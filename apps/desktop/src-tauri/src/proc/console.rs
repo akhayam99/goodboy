@@ -1,4 +1,5 @@
 use std::io::{self, Read};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{sync_channel, Receiver, SyncSender};
 use std::sync::{Arc, Condvar, Mutex, Weak};
 use std::thread;
@@ -110,6 +111,36 @@ impl Flag {
 }
 
 #[derive(Default)]
+struct Drain {
+    is_over: Flag,
+    taken: AtomicUsize,
+    delivered: AtomicUsize,
+}
+
+impl Drain {
+    fn counts(&self) -> (usize, usize) {
+        (
+            self.taken.load(Ordering::SeqCst),
+            self.delivered.load(Ordering::SeqCst),
+        )
+    }
+
+    fn is_over_once_still_for(&self, budget: Duration) -> bool {
+        loop {
+            let before = self.counts();
+            if self.is_over.is_up_within(budget) {
+                return true;
+            }
+            let (taken, delivered) = self.counts();
+            let is_still = (taken, delivered) == before && taken == delivered;
+            if is_still {
+                return false;
+            }
+        }
+    }
+}
+
+#[derive(Default)]
 pub(crate) struct CursorQuestions {
     seen: usize,
 }
@@ -163,7 +194,7 @@ impl Read for Listener {
 struct Pump {
     output: Box<dyn Read + Send>,
     heard: SyncSender<Heard>,
-    is_drained: Arc<Flag>,
+    drain: Arc<Drain>,
     answers: Option<PtyInput>,
 }
 
@@ -186,10 +217,12 @@ impl Pump {
                 }
             }
             if is_heard {
+                self.drain.taken.fetch_add(1, Ordering::SeqCst);
                 is_heard = self.heard.send(Heard::Bytes(bytes.to_vec())).is_ok();
+                self.drain.delivered.fetch_add(1, Ordering::SeqCst);
             }
         }
-        self.is_drained.raise();
+        self.drain.is_over.raise();
         let _ = self.heard.send(Heard::Over);
     }
 }
@@ -205,7 +238,7 @@ struct Closing {
     process: Arc<ProcessHandle>,
     tree: Tree,
     master: Weak<MasterCell>,
-    is_drained: Arc<Flag>,
+    drain: Arc<Drain>,
     heard: SyncSender<Heard>,
 }
 
@@ -221,13 +254,14 @@ impl Closing {
         if let Some(master) = self.master.upgrade() {
             close_apart(lock_or_recover(&master).take());
         }
-        if self.is_drained.is_up_within(CLOSE_BUDGET) {
+        if self.drain.is_over_once_still_for(CLOSE_BUDGET) {
             return;
         }
-        log::warn!("[pty] console_open_after_its_program step=end_the_tree");
-        self.tree.end(None);
-        if self.is_drained.is_up_within(CLOSE_BUDGET) {
-            return;
+        if self.tree.end_what_holds_its_console() {
+            log::warn!("[pty] console_open_after_its_program step=end_the_tree");
+            if self.drain.is_over_once_still_for(CLOSE_BUDGET) {
+                return;
+            }
         }
         log::warn!("[pty] console_open_after_its_program step=end_the_output");
         let _ = self.heard.send(Heard::Over);
@@ -252,11 +286,11 @@ pub(crate) fn watch(
     }: WatchParams<'_>,
 ) -> Box<dyn Read + Send> {
     let (heard, listener) = sync_channel(HEARD_AHEAD);
-    let is_drained = Arc::new(Flag::default());
+    let drain = Arc::new(Drain::default());
     let pump = Pump {
         output,
         heard: heard.clone(),
-        is_drained: Arc::clone(&is_drained),
+        drain: Arc::clone(&drain),
         answers: match cursor {
             CursorReply::FromView => None,
             CursorReply::FromApp => Some(input.clone()),
@@ -266,7 +300,7 @@ pub(crate) fn watch(
         process: Arc::clone(&child.process),
         tree: child.tree.clone(),
         master: Arc::downgrade(master),
-        is_drained,
+        drain,
         heard,
     };
     thread::spawn(move || pump.run());

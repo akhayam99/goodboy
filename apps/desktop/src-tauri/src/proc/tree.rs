@@ -32,6 +32,10 @@ impl Ended {
         Self(())
     }
 
+    pub(crate) fn told_by(_status: &std::process::ExitStatus) -> Self {
+        Self(())
+    }
+
     #[cfg(windows)]
     pub(crate) fn seen(leader: &crate::proc::process_handle::ProcessHandle) -> Option<Self> {
         leader.has_ended().then_some(Self(()))

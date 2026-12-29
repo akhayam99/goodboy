@@ -59,7 +59,7 @@ pub(crate) fn lineage(pid: u32) -> Option<Identity> {
     use crate::proc::process_handle::{ProcessHandle, Reach};
 
     let start = ProcessHandle::open(pid, Reach::Watch).ok()?.started_at()?;
-    let ppid = crate::proc::toolhelp::processes()
+    let ppid = crate::proc::toolhelp::processes()?
         .into_iter()
         .find(|listed| listed.pid == pid)
         .map(|listed| listed.parent)?;

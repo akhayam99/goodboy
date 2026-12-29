@@ -75,14 +75,10 @@ from "already ended", so the webview closes that gap: `stopCancellable` sends th
 Stop again every 100 ms while its action still holds the key, and stops sending when
 the action ends. A Stop that lands before Rust registered the id is heard on the
 next send, and a Stop after the end sends nothing. The wait
-loop in `proc::git` polls the flag every 25 ms, kills the child's whole process
-group the way a timeout does and returns `GitError::Cancelled`, which the wire
-shows as kind `cancelled` (`GithubError::Cancelled`). A child that exits with
-success while the kill lands counts as finished, never as cancelled.
-
-Stop kills on unix only (`process_group::CAN_TERMINATE`). Where the group cannot be
-killed, the wait loop ignores the flag and the push or the create runs to its own
-end and reports its own result, never a false `cancelled`.
+loop in `proc::git` polls the flag every 25 ms, ends the whole tree of the child
+the way a timeout does, on every system, and returns `GitError::Cancelled`,
+which the wire shows as kind `cancelled` (`GithubError::Cancelled`). A child that
+exits with success while the kill lands counts as finished, never as cancelled.
 
 A cancel cannot leave half a state: git moves the remote ref in its last step, so a
 killed push leaves the remote as it was or fully pushed. The tracking ref in the

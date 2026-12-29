@@ -15,7 +15,6 @@ use crate::proc::ledger::LedgerEntry;
 use crate::util::MessageError;
 
 #[cfg(target_os = "macos")]
-#[cfg(target_os = "macos")]
 use std::time::{Duration, Instant};
 
 #[cfg(target_os = "macos")]

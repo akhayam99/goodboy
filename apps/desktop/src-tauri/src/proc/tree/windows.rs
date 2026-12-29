@@ -3,7 +3,7 @@ use std::io;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use windows_sys::Win32::System::Threading::{CREATE_NO_WINDOW, CREATE_SUSPENDED};
 
@@ -15,6 +15,9 @@ use crate::proc::{toolhelp, visible_windows};
 
 const END_BUDGET: Duration = Duration::from_secs(2);
 const ROUND_PAUSE: Duration = Duration::from_millis(20);
+const ADOPT_BUDGET: Duration = Duration::from_secs(2);
+const CLOCK_TICK: Duration = Duration::from_millis(20);
+const FROM_1601_TO_1970: Duration = Duration::from_secs(11_644_473_600);
 const CONSOLE_HOST: &str = "conhost.exe";
 
 #[derive(Debug, Clone)]
@@ -90,31 +93,45 @@ pub(crate) fn adopt(
         road,
         job: Arc::new(job),
     };
-    tree.take_children_born_before_the_job(process);
+    tree.take_children_born_before_the_job(ProcessHandle::of(process)?);
     Ok(tree)
 }
 
-struct Newcomer {
-    pid: u32,
-    started: u64,
-    process: ProcessHandle,
+fn a_tick_ago() -> u64 {
+    let since_1970 = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    let since_1601 = (since_1970 + FROM_1601_TO_1970).saturating_sub(CLOCK_TICK);
+    u64::try_from(since_1601.as_nanos() / 100).unwrap_or(u64::MAX)
 }
 
-fn newcomers_of(family: &HashMap<u32, u64>) -> Vec<Newcomer> {
-    toolhelp::processes()
-        .into_iter()
-        .filter(|listed| !family.contains_key(&listed.pid))
-        .filter_map(|listed| {
-            let parent_started = *family.get(&listed.parent)?;
-            let process = ProcessHandle::open(listed.pid, Reach::Control).ok()?;
-            let started = process.started_at()?;
-            (started >= parent_started).then_some(Newcomer {
-                pid: listed.pid,
-                started,
-                process,
-            })
-        })
-        .collect()
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Kinship {
+    Child,
+    TooYoungToTell,
+    Stranger,
+}
+
+pub(super) struct Births {
+    pub(super) parent: u64,
+    pub(super) child: u64,
+    pub(super) before_the_look: u64,
+}
+
+pub(super) fn kinship_of(births: &Births) -> Kinship {
+    if births.child < births.parent {
+        return Kinship::Stranger;
+    }
+    if births.child >= births.before_the_look {
+        return Kinship::TooYoungToTell;
+    }
+    Kinship::Child
+}
+
+#[derive(Default)]
+struct Look {
+    children: Vec<(u32, ProcessHandle)>,
+    has_one_too_young: bool,
 }
 
 fn described(pid: u32) -> Option<StoppedProcess> {
@@ -132,25 +149,62 @@ fn described(pid: u32) -> Option<StoppedProcess> {
 }
 
 impl Tree {
-    fn take_children_born_before_the_job(&self, leader: &ProcessHandle) {
-        let mut family = HashMap::from([(self.leader, leader.started_at().unwrap_or_default())]);
-        loop {
-            let newcomers = newcomers_of(&family);
-            if newcomers.is_empty() {
+    fn look_for_children(&self, family: &HashMap<u32, ProcessHandle>) -> Option<Look> {
+        let before_the_look = a_tick_ago();
+        let mut look = Look::default();
+        for listed in toolhelp::processes()? {
+            let Some(parent) = family.get(&listed.parent) else {
+                continue;
+            };
+            if family.contains_key(&listed.pid) {
+                continue;
+            }
+            let Ok(process) = ProcessHandle::open(listed.pid, Reach::Control) else {
+                continue;
+            };
+            let (Some(parent), Some(child)) = (parent.started_at(), process.started_at()) else {
+                continue;
+            };
+            if self.job.holds(&process) {
+                continue;
+            }
+            match kinship_of(&Births {
+                parent,
+                child,
+                before_the_look,
+            }) {
+                Kinship::Child => look.children.push((listed.pid, process)),
+                Kinship::TooYoungToTell => look.has_one_too_young = true,
+                Kinship::Stranger => {}
+            }
+        }
+        Some(look)
+    }
+
+    fn take_children_born_before_the_job(&self, leader: ProcessHandle) {
+        let deadline = Instant::now() + ADOPT_BUDGET;
+        let mut family = HashMap::from([(self.leader, leader)]);
+        while let Some(look) = self.look_for_children(&family) {
+            let mut has_taken = false;
+            for (pid, process) in look.children {
+                match self.job.take(&process) {
+                    Ok(()) => has_taken = true,
+                    Err(error) => log::warn!(
+                        "[proc] child_outside_its_job pid={pid} leader={} reason={error}",
+                        self.leader
+                    ),
+                }
+                family.insert(pid, process);
+            }
+            if !has_taken && !look.has_one_too_young {
                 return;
             }
-            for newcomer in newcomers {
-                family.insert(newcomer.pid, newcomer.started);
-                if self.job.holds(&newcomer.process) {
-                    continue;
-                }
-                if let Err(error) = self.job.take(&newcomer.process) {
-                    log::warn!(
-                        "[proc] child_outside_its_job pid={} leader={} reason={error}",
-                        newcomer.pid,
-                        self.leader
-                    );
-                }
+            if Instant::now() >= deadline {
+                log::warn!("[proc] children_still_coming leader={}", self.leader);
+                return;
+            }
+            if look.has_one_too_young {
+                std::thread::sleep(CLOCK_TICK);
             }
         }
     }
@@ -203,15 +257,15 @@ impl Tree {
         ended
     }
 
-    fn with_a_window(&self, members: &HashSet<u32>) -> HashSet<u32> {
-        let mut spared: HashSet<u32> = visible_windows::owners()
+    fn with_a_window(&self, members: &HashSet<u32>) -> Option<HashSet<u32>> {
+        let mut spared: HashSet<u32> = visible_windows::owners()?
             .into_iter()
             .filter(|pid| *pid != self.leader && members.contains(pid))
             .collect();
         if spared.is_empty() {
-            return spared;
+            return Some(spared);
         }
-        let listed = toolhelp::processes();
+        let listed = toolhelp::processes()?;
         loop {
             let started: Vec<u32> = listed
                 .iter()
@@ -221,7 +275,7 @@ impl Tree {
                 .map(|process| process.pid)
                 .collect();
             if started.is_empty() {
-                return spared;
+                return Some(spared);
             }
             spared.extend(started);
         }
@@ -242,13 +296,25 @@ impl Tree {
         let mut ended: HashMap<u32, StoppedProcess> = HashMap::new();
         loop {
             let members: HashSet<u32> = self.job.members().into_iter().collect();
-            let spared = self.with_a_window(&members);
+            let Some(spared) = self.with_a_window(&members) else {
+                self.end_member(self.leader);
+                self.job.let_go();
+                break;
+            };
             if spared.is_empty() {
                 ended.extend(self.end_all().into_iter().map(|one| (one.pid, one)));
                 break;
             }
             let others: Vec<u32> = members.difference(&spared).copied().collect();
-            if others.is_empty() || Instant::now() >= deadline {
+            let is_late = !others.is_empty() && Instant::now() >= deadline;
+            if is_late {
+                log::warn!(
+                    "[proc] programs_left_by_a_closed_tab leader={} count={}",
+                    self.leader,
+                    others.len()
+                );
+            }
+            if others.is_empty() || is_late {
                 self.job.let_go();
                 break;
             }
@@ -276,6 +342,15 @@ impl Tree {
                 ReapReport::default()
             }
         }
+    }
+
+    pub(crate) fn end_what_holds_its_console(&self) -> bool {
+        let may_leave_things_open = self.road == Road::Shell;
+        if may_leave_things_open {
+            return false;
+        }
+        self.end_and_wait();
+        true
     }
 
     pub(crate) fn terminate(&self) {
