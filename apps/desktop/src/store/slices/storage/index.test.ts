@@ -381,7 +381,7 @@ describe('removeStorageFolders', () => {
     expect(removeWorktreeFolder).not.toHaveBeenCalled();
   });
 
-  it('refuses to remove when the platform cannot list processes', async () => {
+  it('removes a worktree folder on a system that has no list of processes', async () => {
     const harness = makeHarness([orphan]);
     harness.refreshMonitorSnapshot.mockImplementation(async () => {
       harness.state.monitorSnapshot = { ...idleSnapshot(), isPlatformSupported: false };
@@ -390,8 +390,30 @@ describe('removeStorageFolders', () => {
 
     const summary = await removeStorageFolders(set, get)({ paths: [orphan.path], mode: 'safe' });
 
+    expect(summary.kept).toEqual([]);
+    expect(summary.removed).toBe(1);
+  });
+
+  it('keeps a folder that system still holds and says what to close', async () => {
+    const harness = makeHarness([orphan]);
+    harness.refreshMonitorSnapshot.mockImplementation(async () => {
+      harness.state.monitorSnapshot = { ...idleSnapshot(), isPlatformSupported: false };
+    });
+    vi.mocked(removeWorktreeFolder).mockRejectedValueOnce(
+      new Error('worktree folder is in use: close the programs using files inside it'),
+    );
+    const { set, get } = wire(harness);
+
+    const summary = await removeStorageFolders(set, get)({ paths: [orphan.path], mode: 'safe' });
+
     expect(summary.removed).toBe(0);
-    expect(removeWorktreeFolder).not.toHaveBeenCalled();
+    expect(summary.kept).toEqual([
+      expect.objectContaining({
+        kind: 'failed',
+        path: orphan.path,
+        message: expect.stringContaining('worktree folder is in use'),
+      }),
+    ]);
   });
 
   it('keeps a folder a process still runs in and says so', async () => {

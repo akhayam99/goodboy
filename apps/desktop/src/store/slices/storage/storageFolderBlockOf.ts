@@ -9,12 +9,14 @@ type Params = {
   readonly get: GetFn;
   readonly path: string;
   readonly mountId: MountId | null;
+  readonly isMovedWhole?: boolean;
 };
 
 export const storageFolderBlockOf = async ({
   get,
   path,
   mountId,
+  isMovedWhole = false,
 }: Params): Promise<string | null> => {
   let isRefreshed = true;
   try {
@@ -23,12 +25,10 @@ export const storageFolderBlockOf = async ({
     isRefreshed = false;
   }
   const { monitorSnapshot, monitorError } = get();
-  if (
-    !isRefreshed ||
-    monitorError !== null ||
-    monitorSnapshot === null ||
-    !monitorSnapshot.isPlatformSupported
-  ) {
+  if (!isRefreshed || monitorError !== null || monitorSnapshot === null) {
+    return MONITOR_UNREADABLE_REASON;
+  }
+  if (!monitorSnapshot.isPlatformSupported && !isMovedWhole) {
     return MONITOR_UNREADABLE_REASON;
   }
   if (processesInWorktree({ snapshot: monitorSnapshot, worktreePath: path }).length > 0) {
