@@ -38,7 +38,7 @@ When no provider can take the turn, because you pinned the model or only one pro
 
 After the click the turn starts about a minute after that time, while the app is open on that workspace. If it was not, the turn starts when you next open that workspace. **Cancel** takes it back. A start more than 24 hours late is not made: you get a notice and the button again.
 
-A Lead and the agents it started have no such button. An agent goes on by itself when a provider can take it, and a Lead goes on with **Retry**.
+A Lead and the agents working for it have no such button. The Lead moves its agents or hears that one stopped, and a Lead that stopped goes on with **Retry**.
 
 A new message to the same agent drops the offer once its turn starts. If the folder of the turn moved or is gone, one line says so and **Retry** stays.
 

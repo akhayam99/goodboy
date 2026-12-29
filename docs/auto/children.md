@@ -288,8 +288,8 @@ provider. A composer pick, a retry aimed elsewhere, agent
 pins, a fallback, a cooldown or budget move off the route are refused or
 dropped, with a plain sentence for the person (`turnRefusalMessage`). A refused
 retry reaches Auto as a failed end with that sentence (`startDeliveredTurn`
-`failure`), never an empty success. A helper at a usage limit has no **Continue
-at** button: its attempt moves or waits for the provider
+`failure`), never an empty success. A helper of a live tree has no **Continue
+at** button at a usage limit: its attempt moves, waits or ends failed
 ([providers.md](providers.md#a-provider-that-stops-mid-work)).
 
 A reading role (Scout, Planner, Investigator, Reviewer) cannot write: Read, Grep
