@@ -49,6 +49,18 @@ describe('findSecretMatches', () => {
     expect(findSecretMatches({ text: jwt })[0]?.kind).toBe('jwt');
   });
 
+  it('finds a jwt after a long run of token heads that never end', () => {
+    const jwt = `eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.${'a'.repeat(20)}`;
+    expect(findSecretMatches({ text: `${'eyJaaaaa-'.repeat(2_000)} ${jwt}` })).toEqual([
+      { kind: 'jwt', value: jwt },
+    ]);
+  });
+
+  it('finds a jwt that carries a certificate in its header', () => {
+    const jwt = `eyJ${'a'.repeat(8_000)}.eyJzdWIiOiIxMjM0NTY3ODkwIn0.${'a'.repeat(20)}`;
+    expect(findSecretMatches({ text: jwt })).toEqual([{ kind: 'jwt', value: jwt }]);
+  });
+
   it('finds a KEY=/TOKEN=/SECRET= assignment with a long value, not a short one', () => {
     expect(findSecretMatches({ text: 'DEPLOY_TOKEN=short' })).toEqual([]);
     const value = 'a'.repeat(20);
