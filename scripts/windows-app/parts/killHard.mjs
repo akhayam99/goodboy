@@ -1,3 +1,4 @@
+import { askInNewSession } from '../askInNewSession.mjs';
 import { processesNow } from '../processesNow.mjs';
 import { startThree } from '../startThree.mjs';
 import { treeOf } from '../treeOf.mjs';
@@ -7,7 +8,7 @@ const GONE_MS = 10_000;
 
 export const killHard = async ({ stage }) => {
   const { app } = stage;
-  const ids = await startThree({ stage });
+  const ids = await startThree({ stage, ask: askInNewSession });
   const tree = treeOf({ processes: processesNow(), root: app.id }).map(({ id }) => id);
   process.kill(app.id, 'SIGKILL');
   await waitGone({

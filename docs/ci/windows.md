@@ -63,11 +63,14 @@ button needs its new name in the part that presses it.
 - **stop**: an agent, its child and its grandchild are gone five seconds after Stop.
 - **terminal**: the shell starts in the worktree, keeps the accents of its output,
   and marks a command that fails.
-- **kill-hard, start-again, themes**: a killed app leaves no process of its agent. The
-  session is there after a kill and after a close.
+- **start-again, themes**: the session is there after its window was closed, and its
+  page is drawn in the light and in the dark theme.
 - **folder-in-use**: a worktree with a file another program holds stays whole and
   the app says it is in use. Once the file is free, it is removed.
-- **install-again**: the installer closes a running app, and the app starts again.
+- **kill-hard**: an agent works in a new session, the app is killed, and no process
+  of either is left.
+- **install-again**: the app starts after the kill with its session, the installer
+  closes it while it runs, and it starts again.
 - **uninstall**: the app is gone and the data of the person is still there.
 
 The agent is a fake `claude.cmd` with the shape npm gives it, in
