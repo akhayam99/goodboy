@@ -259,6 +259,7 @@ A provider the user adds (`custom`) shares the `opencode` binary. `custom_provid
 - `options.apiKey` is the text `{env:GOODBOY_CUSTOM_PROVIDER_KEY}`. The key itself is read from the keychain (`provider_credential.<id>`) and set as that variable on the one process, so it is in no argv, config or log
 - turns (`turn.rs`) and side jobs (`summarize.rs`, through `runAuxOneShot`) both get it from `customRunOf`, one resolver, so no side job runs a custom model without its endpoint
 - `custom_provider_probe` reads `{base URL}/models` with the key, follows no redirect, takes https or http on localhost only, and answers with the host and the status, never the key. When the address is the one of a preset with a `publicCatalog`, picked or typed by hand, the key goes to its `keyPath` only, and its `modelsPath` is read without the key
+- without a `keyPath`, the probe asks the same address again with a fixed made-up key. Only a 400, 401 or 403 there sets `isKeyChecked`; any other answer, or none, leaves the key unproved. It stops reading a list past 8 MB (`tooLarge`), returns at most 2,000 models and counts every distinct id in `total`. `withoutDirectionMarks` cleans the names a person sees, never the id sent to the service
 - headless `opencode run` (1.19) with a tool call that needs an ask prints `permission requested: ...; auto-rejecting` and returns the tool error "The user rejected permission": it neither hangs nor routes to the app
 
 ## An agent you run

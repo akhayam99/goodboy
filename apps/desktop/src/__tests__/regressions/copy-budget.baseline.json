@@ -169,7 +169,7 @@
     "features/companion/components/IphonePage/PairingPanel.tsx": 1,
     "features/companion/components/IphonePage/PhoneRow.tsx": 2,
     "features/connections/components/AcpAgents/AddAcpAgentForm.tsx": 2,
-    "features/connections/components/CustomProviders/AddCustomProviderForm/index.tsx": 2,
+    "features/connections/components/CustomProviders/AddCustomProviderForm/index.tsx": 1,
     "features/history/components/rebaseAbortConfirm.ts": 1,
     "features/history/JobBanner/GitRebaseRow.tsx": 1,
     "features/integrations/bitbucket/BitbucketStudio/usePrVerbs/index.ts": 2,
