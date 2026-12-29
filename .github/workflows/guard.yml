@@ -1,0 +1,175 @@
+name: guard
+
+on:
+  push:
+    branches: [ak/windows-guard]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guard-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BEFORE: c7949db62f0c0ac921ad508a64a07324392e7ae3
+
+jobs:
+  rust:
+    name: linux texts of the backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TEST_FILE: apps/desktop/src-tauri/src/mac_and_linux_tests.rs
+      TEXTS: apps/desktop/src-tauri/tests/golden/mac-and-linux
+      MODULE_FILE: apps/desktop/src-tauri/src/lib.rs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.98.1
+
+      - name: install tauri system deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libdbus-1-dev pkg-config
+
+      - name: restore cargo cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            apps/desktop/src-tauri/target
+          key: cargo-check-${{ runner.os }}-guard
+          restore-keys: |
+            cargo-check-${{ runner.os }}-
+
+      - name: stub frontend dist
+        run: |
+          mkdir -p apps/desktop/dist
+          echo '<!doctype html>' > apps/desktop/dist/index.html
+
+      - name: go to the version before
+        run: |
+          cp "$TEST_FILE" "$RUNNER_TEMP/tests.rs"
+          git checkout --force --detach "$BEFORE"
+          cp "$RUNNER_TEMP/tests.rs" "$TEST_FILE"
+          printf '\n#[cfg(all(test, unix))]\nmod mac_and_linux_tests;\n' >> "$MODULE_FILE"
+          rm -rf "$TEXTS"
+          git status --short
+
+      - name: record on the version before
+        working-directory: apps/desktop/src-tauri
+        run: env -u CI cargo test --locked --lib mac_and_linux_tests
+
+      - name: record is stable on the version before
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib mac_and_linux_tests
+
+      - name: keep the texts
+        run: |
+          cp -R "$TEXTS" "$RUNNER_TEMP/texts"
+          ls "$RUNNER_TEMP/texts"
+          test "$(ls "$RUNNER_TEMP/texts" | wc -l)" -eq 9
+
+      - name: go to the head with the texts of the version before
+        run: |
+          rm -rf "$TEXTS"
+          git checkout --force --detach "$GITHUB_SHA"
+          rm -rf "$TEXTS"
+          cp -R "$RUNNER_TEMP/texts" "$TEXTS"
+          git status --short
+
+      - name: compare on the head
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib mac_and_linux_tests
+
+      - name: show where linux and mac texts differ
+        if: always()
+        run: git diff --no-color -- "$TEXTS"
+
+  page:
+    name: linux texts of the page
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CORE_TEST: packages/core/src/permissions/macAndLinux.golden.test.ts
+      DB_TEST: packages/db/src/queries/macAndLinux.golden.test.ts
+      PATHS_TEST: apps/desktop/src/__tests__/regressions/mac-and-linux-paths.golden.test.ts
+      COMMANDS_TEST: apps/desktop/src/__tests__/regressions/mac-and-linux-commands.golden.test.ts
+      CORE_TEXTS: packages/core/src/permissions/__snapshots__/mac-and-linux
+      DB_TEXTS: packages/db/src/queries/__snapshots__/mac-and-linux
+      PAGE_TEXTS: apps/desktop/src/__tests__/regressions/__snapshots__/mac-and-linux
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: setup workspace
+        uses: ./.github/actions/setup-workspace
+
+      - name: go to the version before
+        run: |
+          mkdir -p "$RUNNER_TEMP/tests" "$RUNNER_TEMP/texts"
+          cp "$CORE_TEST" "$RUNNER_TEMP/tests/core.ts"
+          cp "$DB_TEST" "$RUNNER_TEMP/tests/db.ts"
+          cp "$PATHS_TEST" "$RUNNER_TEMP/tests/paths.ts"
+          cp "$COMMANDS_TEST" "$RUNNER_TEMP/tests/commands.ts"
+          git diff --exit-code --stat "$BEFORE" "$GITHUB_SHA" -- pnpm-lock.yaml
+          git checkout --force --detach "$BEFORE"
+          cp "$RUNNER_TEMP/tests/core.ts" "$CORE_TEST"
+          cp "$RUNNER_TEMP/tests/db.ts" "$DB_TEST"
+          cp "$RUNNER_TEMP/tests/paths.ts" "$PATHS_TEST"
+          cp "$RUNNER_TEMP/tests/commands.ts" "$COMMANDS_TEST"
+          rm -rf "$CORE_TEXTS" "$DB_TEXTS" "$PAGE_TEXTS"
+          git status --short
+
+      - name: record on the version before
+        run: |
+          (cd packages/core && pnpm exec vitest run -u src/permissions/macAndLinux.golden.test.ts)
+          (cd packages/db && pnpm exec vitest run -u src/queries/macAndLinux.golden.test.ts)
+          (cd apps/desktop && pnpm exec vitest run -u src/__tests__/regressions/mac-and-linux-paths.golden.test.ts src/__tests__/regressions/mac-and-linux-commands.golden.test.ts)
+
+      - name: record is stable on the version before
+        run: |
+          (cd packages/core && pnpm exec vitest run src/permissions/macAndLinux.golden.test.ts)
+          (cd packages/db && pnpm exec vitest run src/queries/macAndLinux.golden.test.ts)
+          (cd apps/desktop && pnpm exec vitest run src/__tests__/regressions/mac-and-linux-paths.golden.test.ts src/__tests__/regressions/mac-and-linux-commands.golden.test.ts)
+
+      - name: keep the texts
+        run: |
+          cp -R "$CORE_TEXTS" "$RUNNER_TEMP/texts/core"
+          cp -R "$DB_TEXTS" "$RUNNER_TEMP/texts/db"
+          cp -R "$PAGE_TEXTS" "$RUNNER_TEMP/texts/page"
+          ls -R "$RUNNER_TEMP/texts"
+          test "$(find "$RUNNER_TEMP/texts" -name '*.txt' | wc -l)" -eq 13
+
+      - name: go to the head with the texts of the version before
+        run: |
+          rm -rf "$CORE_TEXTS" "$DB_TEXTS" "$PAGE_TEXTS"
+          git checkout --force --detach "$GITHUB_SHA"
+          cp -R "$RUNNER_TEMP/texts/core/." "$CORE_TEXTS"
+          cp -R "$RUNNER_TEMP/texts/db/." "$DB_TEXTS"
+          cp -R "$RUNNER_TEMP/texts/page/." "$PAGE_TEXTS"
+          git status --short
+
+      - name: compare the permissions on the head
+        run: cd packages/core && pnpm exec vitest run src/permissions/macAndLinux.golden.test.ts
+
+      - name: compare the saved rows on the head
+        if: always()
+        run: cd packages/db && pnpm exec vitest run src/queries/macAndLinux.golden.test.ts
+
+      - name: compare the page on the head
+        if: always()
+        run: cd apps/desktop && pnpm exec vitest run src/__tests__/regressions/mac-and-linux-paths.golden.test.ts src/__tests__/regressions/mac-and-linux-commands.golden.test.ts
+
+      - name: show where linux and mac texts differ
+        if: always()
+        run: git diff --no-color -- "$CORE_TEXTS" "$DB_TEXTS" "$PAGE_TEXTS"
