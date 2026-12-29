@@ -220,13 +220,19 @@ the update's own notes (`updateNotes`). Pictures in those entries load through
 `changelog_image` like any other release.
 
 Installing never relaunches straight away. `relaunchWithResume`
-(`store/slices/updater/prepareRestart.ts`) writes `restart.reason` in the
+(`store/slices/updater/relaunchWithResume.ts`) writes `restart.reason` in the
 settings table, then calls `restart_prepare`, which records the live turns in
 `restart.interrupted_runs` and stops them without sending their end, so no
 window settles them as failed. Only then does it relaunch; a failed relaunch
 calls `restart_abort`. The next launch resumes those agents and reopens every window
 ([turns.md](turns.md#surviving-a-reload-or-a-restart),
 [navigation/model.md](navigation/model.md#addresses-and-history)).
+
+On Windows the app ends inside the install, so the order is another
+(`installAndEnd`): download while the agents work, `restart_prepare`, then the
+installer, which opens the new version. If the installer is refused, the app
+says so and starts again as it was, because its agents are already stopped and
+come back only with a start.
 
 macOS and Windows have this, Linux doesn't. The Linux job writes no
 `latest.json` and no `.sig`, so nothing tells a Linux build that a newer
