@@ -50,17 +50,19 @@ fn what_an_earlier_removal_left_is_deleted_and_nothing_else() {
     let own = place.folder("data/wt/1a2b3c4d/.trash-fix-retry-0a1b2c3d");
     let live = place.folder("data/wt/1a2b3c4d/fix-totals");
     let check = place.folder("temp/.trash-goodboy-check-totals-0a1b2c3d");
+    let copy = place.folder("data/history-copies/.trash-goodboy-history-fix-0a1b2c3d");
+    let other = place.folder("data/history-copies/.trash-notes-0a1b2c3d");
     let foreign = place.folder("temp/.trash-notes-0a1b2c3d");
     let beside = place.folder("code/.trash-ledger-core-fix-0a1b2c3d");
     let stranger = place.folder("code/.trash-photos-0a1b2c3d");
     let recorded = [place.0.join("code").join("ledger-core-fix")];
 
-    assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 3);
+    assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 4);
 
-    for gone in [own, check, beside] {
+    for gone in [own, check, copy, beside] {
         assert!(!gone.exists(), "{gone:?}");
     }
-    for kept in [live, foreign, stranger] {
+    for kept in [live, other, foreign, stranger] {
         assert!(kept.exists(), "{kept:?}");
     }
     assert_eq!(delete_left_trash_in(&data, &temp, &recorded), 0);

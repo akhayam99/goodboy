@@ -1,5 +1,7 @@
 use crate::app_paths::AppPathsError;
-use crate::worktree::sanitize_slug;
+use crate::worktree::{
+    is_locked, remove_dir_all_retrying, sanitize_slug, trash_name_for, LOCKED_RETRY_DELAYS,
+};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -17,8 +19,16 @@ pub(super) const RESERVATION_HEADER: &str = "goodboy history copy v1";
 
 pub(super) const RESERVATION_LOCK: &str = "goodboy-history.lock";
 
+pub(crate) fn reservations_under(data_dir: &Path) -> PathBuf {
+    data_dir.join(RESERVATIONS_DIR)
+}
+
+pub(crate) fn is_copy_name(name: &str) -> bool {
+    name.starts_with(COPY_PREFIX)
+}
+
 pub(crate) fn reservations_dir() -> Result<PathBuf, AppPathsError> {
-    Ok(crate::app_paths::data_dir()?.join(RESERVATIONS_DIR))
+    Ok(reservations_under(&crate::app_paths::data_dir()?))
 }
 
 fn reservation_of(slug: &str) -> Result<PathBuf, AppPathsError> {
@@ -172,7 +182,36 @@ pub(super) fn recorded_admin_dir(root: &Path) -> Option<PathBuf> {
     crate::util::native_path::same(Path::new(gitdir.trim()), &expected).then_some(admin)
 }
 
+fn move_to_trash(root: &Path, lock: std::fs::File) -> Option<PathBuf> {
+    let trash = trash_name_for(root)?;
+    let mut lock = Some(lock);
+    let mut waits = LOCKED_RETRY_DELAYS.iter();
+    loop {
+        drop(lock.take()?);
+        let Err(error) = std::fs::rename(root, &trash) else {
+            return Some(trash);
+        };
+        let delay = waits.next().filter(|_| is_locked(&error))?;
+        std::thread::sleep(*delay);
+        lock = open_lock(root);
+    }
+}
+
+fn remove_admin(admin: Option<PathBuf>) {
+    if let Some(admin) = admin.filter(|admin| admin.exists()) {
+        let _ = std::fs::remove_dir_all(admin);
+    }
+}
+
 pub(super) fn remove_reservation(root: &Path, held: Option<std::fs::File>) -> bool {
+    remove_reservation_with(root, held, cfg!(windows))
+}
+
+pub(super) fn remove_reservation_with(
+    root: &Path,
+    held: Option<std::fs::File>,
+    is_by_rename: bool,
+) -> bool {
     if owner_repo(root).is_none() {
         return false;
     }
@@ -180,11 +219,17 @@ pub(super) fn remove_reservation(root: &Path, held: Option<std::fs::File>) -> bo
         return false;
     };
     let admin = recorded_admin_dir(root);
+    if is_by_rename {
+        let Some(trash) = move_to_trash(root, lock) else {
+            return false;
+        };
+        remove_admin(admin);
+        crate::logging::note_failure("history copy delete", remove_dir_all_retrying(&trash));
+        return true;
+    }
     let removed = std::fs::remove_dir_all(root).is_ok();
     drop(lock);
-    if let Some(admin) = admin.filter(|admin| admin.exists()) {
-        let _ = std::fs::remove_dir_all(admin);
-    }
+    remove_admin(admin);
     removed
 }
 
