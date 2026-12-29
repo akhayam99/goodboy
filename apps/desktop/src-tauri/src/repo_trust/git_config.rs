@@ -100,15 +100,15 @@ fn parsed(listing: &str) -> Vec<GitSetting> {
 }
 
 fn settings_from_git(path: &Path) -> Option<Vec<GitSetting>> {
+    let text = std::fs::read(path).ok()?;
     let output = Git::new()
-        .args(["config", "--file"])
-        .arg(path)
-        .args(["--no-includes", "--null", "--list"])
+        .args(["config", "--file", "-", "--no-includes", "--null", "--list"])
+        .input(text.clone())
         .output()
         .ok()?;
     Some(match output.success() {
         true => parsed(&output.stdout_lossy()),
-        false => Vec::new(),
+        false => vec![GitSetting::unread(&text)],
     })
 }
 
@@ -131,7 +131,7 @@ fn settings_read_by(
         return settings;
     }
     let Some(settings) = read(path) else {
-        return Vec::new();
+        return vec![GitSetting::unread(&[])];
     };
     lock_or_recover(&READ).insert(path.to_path_buf(), (stamp, settings.clone()));
     settings
@@ -139,7 +139,7 @@ fn settings_read_by(
 
 fn included_path(from: &Path, value: &str) -> Option<PathBuf> {
     if let Some(rest) = value.strip_prefix("~/") {
-        return std::env::var_os("HOME").map(|home| PathBuf::from(home).join(rest));
+        return dirs::home_dir().map(|home| home.join(rest));
     }
     from.parent().map(|folder| folder.join(value))
 }

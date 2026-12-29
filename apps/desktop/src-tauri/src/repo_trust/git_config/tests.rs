@@ -317,6 +317,47 @@ fn a_diff_never_runs_the_diff_programs_of_a_trusted_repository_either() {
 }
 
 #[test]
+fn a_config_git_does_not_understand_asks_and_asks_again_when_it_changes() {
+    let dir = repo();
+    let config = dir.join(".git").join("config");
+    fs::write(&config, "[core\n\tfsmonitor = ./watch.sh\n").unwrap();
+    let inspection = inspect(&dir);
+    assert_eq!(inspection.state, TrustState::Ask);
+    assert_eq!(inspection.files, [".git/config"]);
+    trust(&dir);
+    assert_eq!(inspect(&dir).state, TrustState::Trusted);
+    fs::write(&config, "[core\n\tfsmonitor = ./other-watch.sh\n").unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_config_that_cannot_be_read_asks() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = repo_with("core.fsmonitor", "./watch.sh");
+    let config = dir.join(".git").join("config");
+    fs::set_permissions(&config, fs::Permissions::from_mode(0o000)).unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+}
+
+#[test]
+fn a_reading_that_failed_asks_and_is_tried_again() {
+    let path = folder().join("config");
+    fs::write(&path, "one").unwrap();
+    assert!(settings_read_by(&path, |_| None)
+        .iter()
+        .any(GitSetting::runs_a_program));
+    assert!(settings_read_by(&path, |_| Some(Vec::new())).is_empty());
+}
+
+#[test]
+fn an_empty_config_does_not_ask() {
+    let dir = repo();
+    fs::write(dir.join(".git").join("config"), "").unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::None);
+}
+
+#[test]
 fn a_config_is_read_once_until_it_changes() {
     let path = folder().join("config");
     fs::write(&path, "one").unwrap();
