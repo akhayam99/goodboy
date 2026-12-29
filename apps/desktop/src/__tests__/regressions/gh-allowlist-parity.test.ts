@@ -319,12 +319,11 @@ describe('gh allowlist parity', () => {
     );
   });
 
-  it('opens for a new issue with a person, and no wider', () => {
+  it('opens for a new issue with no person, and no wider', () => {
     const create = ['issue', 'create', '--repo', 'acme/ledger-core', '--title', 'Round the refund'];
-    const body = ['--body', 'Two decimals.'];
-    const wanted = [...create, ...body, '--assignee', 'luca-prim'];
+    const wanted = [...create, '--body', 'Two decimals.'];
     expect(isAllowed({ args: wanted })).toBe(true);
-    expect(isAllowed({ args: [...create, ...body, '--assignee', 'luca prim'] })).toBe(false);
+    expect(isAllowed({ args: [...wanted, '--assignee', 'luca-prim'] })).toBe(false);
     expect(isAllowed({ args: [...wanted, '--web'] })).toBe(false);
     expect(isAllowed({ args: [...create, '--body-file', '/etc/hosts'] })).toBe(false);
     expect(isAllowed({ args: ['issue', 'edit', '7', '--add-assignee', 'luca-prim'] })).toBe(false);
