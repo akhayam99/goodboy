@@ -13,10 +13,12 @@ pub(crate) const SECRET_FLAGS: [&str; 7] = [
     "--auth-token",
 ];
 
-const OPAQUE_PATTERNS: [&str; 17] = [
+const OPAQUE_PATTERNS: [&str; 19] = [
     r"\bgh[pousr]_[A-Za-z0-9]{16,}",
     r"\bgithub_pat_[A-Za-z0-9_]{20,}",
-    r"\bxox[abprs]-[A-Za-z0-9-]{10,}",
+    r"\bxox[abceprs]-[A-Za-z0-9-]{10,}",
+    r"\bxoxd-[A-Za-z0-9%+/=_-]{10,}",
+    r"\bxwfp-[A-Za-z0-9-]{10,}",
     r"\bxapp-[0-9]-[A-Za-z0-9-]{10,}",
     r"\bsk-[A-Za-z0-9_-]{16,}",
     r"\bglpat-[A-Za-z0-9_-]{16,}",

@@ -23,7 +23,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { ADA, ME, channelOf, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
+import { ADA, ME, channelOf, reachOf, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { useTeamFeed } from '../useTeamFeed';
 import { useTeamActions } from './index';
@@ -92,8 +92,10 @@ describe('useTeamActions', () => {
     const apply = (channel: Parameters<typeof channelOf>[0]) =>
       useAppStore.getState().applySlackSnapshot({
         workspaceId,
+        channelId: 'C1',
         snapshot: {
           ...PERSON,
+          ...reachOf(),
           channels: [channelOf({ readAt: 1, messages: [moved], ...channel })],
           threadFailures: [],
         },

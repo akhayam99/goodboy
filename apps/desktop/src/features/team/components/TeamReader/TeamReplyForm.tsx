@@ -8,16 +8,17 @@ import { usePressed } from '../../../../shared/hooks/usePressed';
 import { useAppStore } from '../../../../store';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import { useOpenInSlack } from '../../hooks/useOpenInSlack';
+import type { TeamSpot } from '../../view/teamSpotOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly thread: TeamThreadKey;
-  readonly channelName: string;
+  readonly spot: TeamSpot;
   readonly onClose: () => void;
   readonly onSent: () => void;
 };
 
-export const TeamReplyForm = ({ workspaceId, thread, channelName, onClose, onSent }: Props) => {
+export const TeamReplyForm = ({ workspaceId, thread, spot, onClose, onSent }: Props) => {
   const { channelId, threadTs } = thread;
   const key = teamThreadKeyOf({ workspaceId, channelId, threadTs });
   const reply = useAppStore((state) => state.teamReplies[key] ?? null);
@@ -30,7 +31,8 @@ export const TeamReplyForm = ({ workspaceId, thread, channelName, onClose, onSen
   const text = reply?.text ?? '';
   const isSending = reply?.step === 'sending';
   const hasFailed = reply?.step === 'refused' || reply?.step === 'unsure';
-  const place = `#${channelName}`;
+  const place = spot.label;
+  const label = spot.isTalk ? `Reply to ${place}` : `Reply in ${place}`;
 
   const send = async (): Promise<void> => {
     if (text.trim() === '') {
@@ -52,9 +54,9 @@ export const TeamReplyForm = ({ workspaceId, thread, channelName, onClose, onSen
         autoGrow
         minRows={3}
         maxRows={10}
-        aria-label={`Reply in ${place}`}
+        aria-label={label}
         aria-describedby={reply?.reason == null ? undefined : errorId}
-        placeholder={`Reply in ${place}`}
+        placeholder={label}
         value={text}
         readOnly={isSending}
         onChange={(event) =>

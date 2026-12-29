@@ -29,7 +29,7 @@ Goodboy runs on your machine with no server in the middle, and the app you downl
 - A turn you start by hand gets your GitHub connection's token in its environment only when your own words in its goal reach a pull request, never the text of a linked task, so `gh` and `git push` work in it. An agent in that turn can read it, and each use is logged without the value. A git command Goodboy runs itself hands the token to the GitHub credential helper only, so a repository's hooks do not find it in their environment. Every other turn has the host tokens removed, and agents a Lead starts never get them. Turns run with the environment of the app, not a cleaned one
 - Goodboy refuses its own force pushes (`--force-with-lease`) to the default branch of the repository and to the base branch of a mount, whether they come from a button, a run or the query bridge, and the bridge sends an explicit expected commit. When the default branch is unknown the force push is refused and a plain push still works. This is a guard on Goodboy's paths: an agent with a shell that runs the real `git push --force` with your credentials is not stopped by it
 - **Settings › This workspace › Permissions › Secrets in saved scripts** scans the text Goodboy keeps for you (saved scripts, workflow prompts, your profile, reply templates, permission rules) for anything shaped like a key or a token, on your Mac only; it never sends that text anywhere
-- **Settings › This Mac › Backup and reset** exports your setup (workspaces, projects, profile, workflows, scripts, permission rules, limits, linked integrations without credentials, app preferences) to a JSON file, never your API keys, tokens, sign-ins, sessions, transcripts, artifacts, worktree folders, usage history or notifications. Folder paths are off by default because they contain your username. Any group with an open security finding is left out of the export until you choose to include it. The file is written with owner-only permissions (`0600`)
+- **Settings › This Mac › Backup and reset** exports your setup (workspaces, projects, profile, workflows, scripts, permission rules, limits, linked integrations without credentials, app preferences) to a JSON file, never your API keys, tokens, sign-ins, sessions, transcripts, artifacts, worktree folders, usage history or notifications. With Slack linked, the file holds the names of the channels you follow, private ones too, never the key. Folder paths are off by default because they contain your username. Any group with an open security finding is left out of the export until you choose to include it. The file is written with owner-only permissions (`0600`)
 - An import never points a GitLab or Jira key you saved at another address. When the backup names a different one, Goodboy keeps yours, and the preview shows both before you import (`apps/desktop/src-tauri/src/config_export/binding_host.rs`)
 
 ### Local storage
@@ -51,7 +51,7 @@ Apart from signing in to a provider, Goodboy goes online in eight cases:
 
 - A mailbox you connected with an app password is read over TLS from its own server while Goodboy is open on a workspace that shows it. An account of the Mail app is read through that app. See **Your mail**
 
-- The public channels you follow in a Slack you connected are read over https from Slack while Goodboy is open. See **Your Slack**
+- The channels you follow and the direct messages you allow in a Slack you connected are read over https from Slack while Goodboy is open. See **Your Slack**
 
 - A release build checks for its own updates against a published list of versions (the manifest). This, the speech model download and a mail sender's logo below are the only requests Goodboy makes without you asking, and the update check only when no provider is connected. Goodboy verifies an update before it installs it, and downloads that release's changelog pictures in the background at the same time, cached under `~/.goodboy/cache/changelog` (30 MB cap, oldest release evicted first)
 - Some actions send one request each, and only because you clicked them. These are opening **What's new** (it fetches release dates only, and downloads a picture for the release you are viewing if it is not already cached; the notes themselves are packaged with the app), pressing **Load image** on an image inside rendered Markdown, and sending a bug report. A reviewer's or commenter's picture is the one exception to "only because you clicked": Goodboy fetches it from Rust, never from the page's webview, over https only, from the address your provider's own data names, and only once per address per run. A refused or failed picture shows a letter on a colour instead, and Goodboy does not ask again until the next run. While you type a report with GitHub connected, the sheet also searches the open Goodboy issues for a match, half a second after you stop typing
@@ -93,8 +93,12 @@ For both:
 
 ### Your Slack
 
-Slack is off until you paste your own key. Goodboy reads the public channels you follow, about once a minute while it is open.
+Slack is off until you paste your own key. Goodboy reads the channels you follow, about once a minute while it is open.
 
+- The key always asks for `channels:read`, `channels:history` and `users:read` to read public channels with the names of people, and for `chat:write` and `reactions:write` to send what you press
+- Three permissions are your choice when you make the key. `groups:read` and `groups:history` read the private channels you follow. `im:read`, `im:history`, `mpim:read` and `mpim:history` read your direct messages. `usergroups:read` tells which groups you are in, to know when a group means you
+- With **Tell me when someone names me** on, Goodboy also looks for your name in the public channels you joined and don't follow. It keeps the thread that names you and drops the rest at once
+- A line in the bell keeps the name of the person and of the channel, never the words
 - Messages stay in memory and go when you quit. The database keeps which threads you opened, finished or put aside, how far each channel was read and where an agent wrote for you, by id and time, never the words
 - Text is saved only in what you turn into work: a draft or a session
 - On the Team page a reply or a reaction leaves only when you press its button

@@ -43,6 +43,9 @@ export const updateSlackConfig = ({ set, get }: SliceDeps) => {
             ),
           },
         }));
+        if (binding.config.isToldWhenNamed === true && updated.config.isToldWhenNamed !== true) {
+          await get().quietTeamCalls({ workspaceId });
+        }
         const followed = new Set(updated.config.followedChannels.map(({ id }) => id));
         const channelIds = binding.config.followedChannels
           .map(({ id }) => id)

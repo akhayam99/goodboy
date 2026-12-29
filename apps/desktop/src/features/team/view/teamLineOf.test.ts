@@ -8,6 +8,7 @@ const words: TeamWords = {
   people: new Map([['UADA', { name: 'Ada', avatarUrl: null }]]),
   userNames: new Map([['UADA', 'Ada']]),
   channelNames: new Map([['C1', 'payments-api']]),
+  channelWith: new Map(),
   emoji: new Map(),
 };
 

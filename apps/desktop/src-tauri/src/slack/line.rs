@@ -5,13 +5,19 @@ use serde_json::Value;
 
 use super::pace::{Pace, Share};
 use super::{
-    decode_slack_envelope, error_for_status, validate_connection, SlackCall, SlackConnection,
-    SlackError, API_BASE,
+    decode_slack_envelope, error_for_status, validate_connection, Rights, SlackCall,
+    SlackConnection, SlackError, API_BASE,
 };
 use crate::integrations::http;
 
+const SCOPES_HEADER: &str = "x-oauth-scopes";
 const PATIENCE_MS: u64 = 10_000;
 const UNSAID_WAIT_MS: u64 = 30_000;
+
+pub(super) struct Answer {
+    pub envelope: Value,
+    pub scopes: Option<Vec<String>>,
+}
 
 pub(crate) struct Line {
     pub(super) base: String,
@@ -33,6 +39,15 @@ fn busy(wait_ms: u64) -> SlackError {
         "Slack is busy, try again in {} seconds",
         wait_ms.div_ceil(1_000).max(1)
     ))
+}
+
+fn scopes_of(header: &str) -> Vec<String> {
+    header
+        .split(',')
+        .map(str::trim)
+        .filter(|scope| !scope.is_empty())
+        .map(str::to_string)
+        .collect()
 }
 
 fn wait_of(retry_after: Option<&str>) -> u64 {
@@ -105,7 +120,7 @@ impl Line {
         Ok(())
     }
 
-    async fn ask(&self, call: &SlackCall) -> Result<Value, SlackError> {
+    pub(super) async fn answer(&self, call: &SlackCall) -> Result<Answer, SlackError> {
         self.check_need()?;
         let mut request = http::client()
             .request(call.method.clone(), &call.url)
@@ -116,17 +131,22 @@ impl Line {
         }
         let res = request.send().await?;
         let status = res.status().as_u16();
-        let retry_after = res
-            .headers()
-            .get("Retry-After")
-            .and_then(|value| value.to_str().ok())
-            .map(str::to_string);
+        let header = |name: &str| {
+            res.headers()
+                .get(name)
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_string)
+        };
+        let retry_after = header("Retry-After");
+        let scopes = header(SCOPES_HEADER).as_deref().map(scopes_of);
         let body = res.text().await?;
         let answer = match error_for_status(status, retry_after.as_deref(), &body) {
             Some(error) => Err(error),
             None => serde_json::from_str(&body)
                 .map_err(|error| SlackError::InvalidShape(error.to_string()))
-                .and_then(|envelope: Value| decode_slack_envelope(&envelope).map(|()| envelope)),
+                .and_then(|envelope: Value| {
+                    decode_slack_envelope(&envelope).map(|()| Answer { envelope, scopes })
+                }),
         };
         if matches!(answer, Err(SlackError::RateLimited(_))) {
             self.pace.close(
@@ -136,6 +156,10 @@ impl Line {
             );
         }
         answer
+    }
+
+    async fn ask(&self, call: &SlackCall) -> Result<Value, SlackError> {
+        self.answer(call).await.map(|answer| answer.envelope)
     }
 
     pub(super) async fn send(&self, call: SlackCall) -> Result<Value, SlackError> {
@@ -162,6 +186,14 @@ impl Line {
             return Ok(person);
         }
         validate_connection(self).await
+    }
+
+    pub(super) fn rights(&self) -> Rights {
+        self.pace.rights_of(&self.token)
+    }
+
+    pub(super) fn has_room_for(&self, method: &str) -> bool {
+        self.pace.has_room(&self.token, method, self.share)
     }
 }
 

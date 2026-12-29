@@ -35,6 +35,18 @@
       "keeps": []
     },
     {
+      "name": "slack refresh, short and workflow tokens",
+      "input": "xoxe-<+>1-abcdefghijklmno xoxe.xoxp-<+>1-pqrstuvwxyzabcd xwfp-<+>1234567890-abcdefghijkl refused",
+      "leaks": ["1-abcdefghijklmno", "1-pqrstuvwxyzabcd", "1234567890-abcdefghijkl"],
+      "keeps": ["refused"]
+    },
+    {
+      "name": "slack browser session tokens",
+      "input": "xoxc-<+>1234567890-abcdefghijkl xoxd-<+>AbCdEfGhIj%2BKlMnOp%2FQrSt%3D%3D expired",
+      "leaks": ["1234567890-abcdefghijkl", "AbCdEfGhIj", "KlMnOp", "QrSt"],
+      "keeps": ["expired"]
+    },
+    {
       "name": "slack app token",
       "input": "socket xapp-<+>1-A0123456789-1234567890-abcdef0123456789 open",
       "leaks": ["xapp-<+>1-A0123456789-1234567890-abcdef0123456789"],

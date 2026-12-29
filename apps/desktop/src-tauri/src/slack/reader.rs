@@ -1,5 +1,8 @@
+mod look;
 mod notes;
 mod person;
+#[cfg(test)]
+mod private_tests;
 mod room;
 #[cfg(test)]
 mod tests;

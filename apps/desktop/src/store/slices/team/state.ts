@@ -6,7 +6,11 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
-import type { TeamChannel, TeamThreadFailure } from '../../../features/team/rows/teamSnapshot';
+import type {
+  TeamChannel,
+  TeamReach,
+  TeamThreadFailure,
+} from '../../../features/team/rows/teamSnapshot';
 
 export type TeamWaiting = Readonly<{
   count: number;
@@ -22,6 +26,7 @@ export type TeamKept = Readonly<{
 export type TeamFeed = TeamKept &
   Readonly<{
     person: TeamPerson;
+    reach: TeamReach;
     channels: ReadonlyArray<TeamChannel>;
     threadFailures: ReadonlyArray<TeamThreadFailure>;
     rows: ReadonlyArray<TeamRow>;

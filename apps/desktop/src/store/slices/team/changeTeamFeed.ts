@@ -6,6 +6,7 @@ import { teamFeedOf } from './teamFeedOf';
 type Params = {
   readonly set: SetFn;
   readonly workspaceId: WorkspaceId;
+  readonly reach?: TeamFeed['reach'];
   readonly channels?: (feed: TeamFeed) => TeamFeed['channels'];
   readonly threadFailures?: TeamFeed['threadFailures'];
   readonly kept?: TeamKept;
@@ -15,6 +16,7 @@ type Params = {
 export const changeTeamFeed = ({
   set,
   workspaceId,
+  reach,
   channels,
   threadFailures,
   kept,
@@ -28,6 +30,7 @@ export const changeTeamFeed = ({
     const next = teamFeedOf({
       workspaceId,
       person: feed.person,
+      reach: reach ?? feed.reach,
       channels: channels === undefined ? feed.channels : channels(feed),
       threadFailures: threadFailures ?? feed.threadFailures,
       kept: kept ?? feed,

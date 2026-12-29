@@ -13,6 +13,7 @@ describe('teamLaunchSpecOf', () => {
         people: new Map([[ADA, { name: 'Ada', avatarUrl: null }]]),
         userNames: new Map([[ADA, 'Ada']]),
         channelNames: new Map([['C1', 'payments-api']]),
+        channelWith: new Map(),
         emoji: new Map(),
       },
     });

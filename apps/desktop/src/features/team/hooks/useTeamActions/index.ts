@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { tomorrowAtNine } from '../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../store';
+import { followTeamChannel } from '../../followTeamChannel';
 import type { TeamRow } from '../../rows/teamRowTypes';
 
 type RowParams = {
@@ -10,6 +11,7 @@ type RowParams = {
 export type TeamActions = {
   readonly done: (params: RowParams) => Promise<boolean>;
   readonly later: (params: RowParams) => Promise<boolean>;
+  readonly follow: (params: RowParams) => Promise<void>;
 };
 
 export const useTeamActions = (): TeamActions =>
@@ -54,5 +56,7 @@ export const useTeamActions = (): TeamActions =>
       });
       return true;
     };
-    return { done, later };
+    const follow = ({ row: { workspaceId, channelId } }: RowParams): Promise<void> =>
+      followTeamChannel({ workspaceId, channelId });
+    return { done, later, follow };
   }, []);

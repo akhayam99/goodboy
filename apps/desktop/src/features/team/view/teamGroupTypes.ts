@@ -1,6 +1,6 @@
 import type { TeamRow } from '../rows/teamRowTypes';
 
-export type TeamGroupKey = 'forYou' | 'later' | `channel:${string}`;
+export type TeamGroupKey = 'forYou' | 'later' | 'talks' | `channel:${string}`;
 
 type OpenParams = {
   readonly row: Pick<TeamRow, 'channelId' | 'threadTs'>;

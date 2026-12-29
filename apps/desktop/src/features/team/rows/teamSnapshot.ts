@@ -31,6 +31,9 @@ export type TeamChannel = {
   readonly channelId: string;
   readonly name: string;
   readonly kind: TeamChannelKind;
+  readonly withUserIds: ReadonlyArray<string>;
+  readonly createdTs: string | null;
+  readonly isFound: boolean;
   readonly revision: number;
   readonly lastReadTs: string | null;
   readonly repliesReadTo: string | null;
@@ -47,7 +50,23 @@ export type TeamThreadFailure = {
   readonly kind: string;
 };
 
-export type TeamSnapshot = {
+export type TeamRights = {
+  readonly canReadPrivate: boolean;
+  readonly canReadDirect: boolean;
+  readonly canReadGroupTalks: boolean;
+  readonly canReadMyGroups: boolean;
+};
+
+export type TeamReach = {
+  readonly rights: TeamRights;
+  readonly myGroupIds: ReadonlyArray<string>;
+  readonly talksRead: {
+    readonly done: number;
+    readonly total: number;
+  };
+};
+
+export type TeamSnapshot = TeamReach & {
   readonly teamId: string;
   readonly userId: string;
   readonly channels: ReadonlyArray<TeamChannel>;

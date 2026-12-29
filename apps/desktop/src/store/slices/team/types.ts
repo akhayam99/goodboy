@@ -17,6 +17,7 @@ export type StartTeamFeedParams = TeamWorkspaceParams & {
 };
 
 export type ApplySlackSnapshotParams = TeamWorkspaceParams & {
+  readonly channelId: string;
   readonly snapshot: TeamSnapshot;
 };
 

@@ -1,5 +1,5 @@
-import { DrawerBackLink, ICON_SIZE, IconButton } from '@goodboy/ui';
-import { Check, Clock, Hash, SquareArrowOutUpRight } from '@goodboy/ui/icons';
+import { DrawerBackLink, IconButton } from '@goodboy/ui';
+import { Check, Clock, SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { usePressed } from '../../../../shared/hooks/usePressed';
@@ -8,12 +8,14 @@ import { NAMES } from '../../../../shared/utils/names';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useOpenInSlack } from '../../hooks/useOpenInSlack';
 import type { TeamRow } from '../../rows/teamRowTypes';
+import type { TeamSpot } from '../../view/teamSpotOf';
+import { TeamSpotIcon } from '../TeamSpotIcon';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly thread: TeamThreadKey;
   readonly row: TeamRow | null;
-  readonly channelName: string;
+  readonly spot: TeamSpot;
   readonly peopleCount: number;
   readonly actions: TeamActions;
   readonly onLeave: () => void;
@@ -28,7 +30,7 @@ export const TeamReaderBar = ({
   workspaceId,
   thread,
   row,
-  channelName,
+  spot,
   peopleCount,
   actions,
   onLeave,
@@ -49,10 +51,10 @@ export const TeamReaderBar = ({
       <div className="flex h-12 shrink-0 items-center justify-between gap-default px-default">
         <div className="flex min-w-0 items-center gap-tight">
           <span className="flex min-w-0 items-center gap-1">
-            <Hash size={ICON_SIZE.control} aria-hidden className="shrink-0 text-faint-foreground" />
-            <h2 className="min-w-0 truncate text-ui text-foreground">{channelName}</h2>
+            <TeamSpotIcon kind={spot.kind} />
+            <h2 className="min-w-0 truncate text-ui text-foreground">{spot.name}</h2>
           </span>
-          {peopleCount === 0 ? null : (
+          {peopleCount === 0 || spot.isTalk ? null : (
             <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
               {countNoun({ count: peopleCount, one: 'person', many: 'people' })}
             </span>

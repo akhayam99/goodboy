@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../../../../features/settings/settings';
+import { dispatchWindowEvent } from '../../../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../../../store';
 import { AppFrame } from '../../audit/AppFrame';
 import { seedFrameChromeStubs } from '../../audit/frameSeed';
@@ -24,6 +25,8 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
   refused: [OPEN_REFUND],
   unsure: [OPEN_REFUND],
   search: ['Search Team'],
+  talk: ['Open Nora Vale, Wrote'],
+  found: ['Open Dana Ortiz in #incident-northwind'],
 };
 
 export const TeamScene = ({ variant }: Props) => {
@@ -49,6 +52,17 @@ export const TeamScene = ({ variant }: Props) => {
     });
     setIsReady(true);
   }, [variant, isTasks, isLost]);
+
+  useEffect(() => {
+    if (!isReady || variant !== 'bell') {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => dispatchWindowEvent({ name: 'goodboy:open-notifications' }),
+      CLICK_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [isReady, variant]);
 
   useSceneClicks({
     isReady,

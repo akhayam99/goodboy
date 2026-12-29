@@ -22,5 +22,10 @@ export const TEAM_PLACE_SCENES = {
   'team-refused': () => <TeamScene variant="refused" />,
   'team-unsure': () => <TeamScene variant="unsure" />,
   'team-search': () => <TeamScene variant="search" />,
+  'team-talks': () => <TeamScene variant="talks" />,
+  'team-talks-many': () => <TeamScene variant="talks-many" />,
+  'team-talk': () => <TeamScene variant="talk" />,
+  'team-found': () => <TeamScene variant="found" />,
+  'team-bell': () => <TeamScene variant="bell" />,
   'team-moved-note': () => <TeamScene variant="moved-note" />,
 };
