@@ -27,6 +27,20 @@ fn only_an_address_counts_as_a_remote_outside() {
 }
 
 #[test]
+fn a_folder_of_windows_is_outside_there() {
+    for remote in [
+        "C:/forks/ledger-core",
+        r"D:\forks\ledger-core",
+        r"\\harborline\forks\ledger-core",
+    ] {
+        assert!(is_remote_elsewhere(remote, true), "{remote}");
+        assert!(!is_remote_elsewhere(remote, false), "{remote}");
+    }
+    assert!(!is_remote_elsewhere("origin", true));
+    assert!(is_remote_elsewhere("//harborline/forks/ledger-core", true));
+}
+
+#[test]
 fn a_mark_belongs_to_its_branch_and_goes_with_it() {
     let dir = repo();
     git(&dir, &["branch", "review/late-fees-1a2b"]);

@@ -39,8 +39,24 @@ const FILES: [&str; 10] = [
     ".envrc",
 ];
 
-fn is_in_the_list(relative: &str) -> bool {
-    let whole = format!("/{}", as_the_disk_reads(&relative.replace('\\', "/")));
+const DROPPED_ENDS: [char; 2] = ['.', ' '];
+
+fn as_windows_opens(relative: &str) -> String {
+    let opened = |part: &str| {
+        let name = part.split(':').next().unwrap_or(part);
+        name.trim_end_matches(DROPPED_ENDS).to_string()
+    };
+    let parts: Vec<String> = relative.split('/').map(opened).collect();
+    parts.join("/")
+}
+
+fn is_in_the_list(relative: &str, is_windows: bool) -> bool {
+    let slashed = relative.replace('\\', "/");
+    let opened = match is_windows {
+        true => as_windows_opens(&slashed),
+        false => slashed,
+    };
+    let whole = format!("/{}", as_the_disk_reads(&opened));
     let is_in_folder = FOLDERS.iter().any(|folder| {
         whole.contains(&format!("/{folder}/")) || whole.ends_with(&format!("/{folder}"))
     });
@@ -122,7 +138,7 @@ fn is_reached_from(file: &Path, place: &Path) -> bool {
 }
 
 pub(crate) fn acts_by_itself(root: &Path, relative: &Path) -> bool {
-    if is_in_the_list(&relative.to_string_lossy()) {
+    if is_in_the_list(&relative.to_string_lossy(), cfg!(windows)) {
         return true;
     }
     let Some(hooks) = hook_folders(root) else {
@@ -174,7 +190,24 @@ mod tests {
             "lefthook.yml",
             ".envrc",
         ] {
-            assert!(is_in_the_list(path), "{path}");
+            assert!(is_in_the_list(path, false), "{path}");
+            assert!(is_in_the_list(path, true), "{path}");
+        }
+    }
+
+    #[test]
+    fn a_name_windows_opens_as_one_of_them_is_one_of_them_there() {
+        for path in [
+            ".mcp.json.",
+            ".mcp.json ",
+            ".mcp.json. .",
+            r".claude \settings.json",
+            ".envrc::$DATA",
+            ".github/workflows./ci.yml",
+            "apps/api/.husky::$INDEX_ALLOCATION/pre-commit",
+        ] {
+            assert!(is_in_the_list(path, true), "{path}");
+            assert!(!is_in_the_list(path, false), "{path}");
         }
     }
 
@@ -189,7 +222,8 @@ mod tests {
             "src/x.claude/a.ts",
             "my.mcp.json",
         ] {
-            assert!(!is_in_the_list(path), "{path}");
+            assert!(!is_in_the_list(path, false), "{path}");
+            assert!(!is_in_the_list(path, true), "{path}");
         }
     }
 }

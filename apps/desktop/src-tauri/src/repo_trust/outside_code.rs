@@ -1,6 +1,7 @@
 use super::git_config::settings_of;
 use super::{common_folder_of, git_dir_of};
 use crate::proc::git::{Git, GitError};
+use crate::util::native_path::is_windows_text;
 use std::path::{Path, PathBuf};
 
 const BRANCH_MARK: &str = "goodboyOutside";
@@ -13,8 +14,15 @@ struct BranchFacts {
     remote: Option<String>,
 }
 
+fn is_remote_elsewhere(remote: &str, is_windows: bool) -> bool {
+    remote.contains("://")
+        || remote.contains('@')
+        || remote.starts_with('/')
+        || (is_windows && is_windows_text(remote))
+}
+
 fn is_remote_a_url(remote: &str) -> bool {
-    remote.contains("://") || remote.contains('@') || remote.starts_with('/')
+    is_remote_elsewhere(remote, cfg!(windows))
 }
 
 fn branch_of(git_dir: &Path) -> Option<String> {

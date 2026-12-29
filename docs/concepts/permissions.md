@@ -162,8 +162,9 @@ An `Edit`, `Write` or `MultiEdit` is drawn as its changed lines under the path
   agents, git hooks and pipelines. The list is `acts_by_itself.rs`, on top of the
   files the trust of a repository counts. It holds for a hooks folder that is not
   there yet, for the file or folder such a path links to, and for a name the disk
-  reads as one of them (`as_the_disk_reads`). A script of `package.json` is
-  ordinary code.
+  reads as one of them (`as_the_disk_reads`). Windows also drops a dot or a space
+  at the end of a name and what follows a `:`, so there those are cut first. A
+  script of `package.json` is ordinary code.
 - A `Write` over a file shows the lines that go away. Where the text there can't
   be read, or may hold secrets, the card says that they aren't shown.
 - Lines far from a change fold to how many stay the same. A screen reader hears
