@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::ignore_file::GOODBOY_IGNORE_ENTRY;
+use crate::util::native_path::{from_git, is_folder_here, refusal_of, FolderRefusal};
 const CONVERSION_IGNORE_ENTRIES: [&str; 2] = [GOODBOY_IGNORE_ENTRY, "/sessions/"];
 
 const IGNORE_PROBE_PATHS: [&str; 2] = [".goodboy/worktrees/probe", "sessions/probe"];
@@ -22,7 +23,21 @@ pub enum GitRepoErrorKind {
     PermissionDenied,
     NotADirectory,
     NotARepository,
+    WslFolder,
+    NetworkFolder,
+    OtherAccount,
     GitFailed,
+}
+
+const OTHER_ACCOUNT_CODE: &str = "other_account";
+
+impl From<FolderRefusal> for GitRepoErrorKind {
+    fn from(refusal: FolderRefusal) -> Self {
+        match refusal {
+            FolderRefusal::Wsl => GitRepoErrorKind::WslFolder,
+            FolderRefusal::Network => GitRepoErrorKind::NetworkFolder,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -69,6 +84,8 @@ pub struct WorkspaceGitStatus {
 pub enum RepoInitError {
     #[error("directory not found: {0}")]
     DirNotFound(String),
+    #[error("{code}")]
+    Refused { code: &'static str },
     #[error("already a git repository: {0}")]
     AlreadyRepo(String),
     #[error("this folder is already inside the git repository at {0}. open that repository as the workspace instead")]
@@ -89,10 +106,19 @@ pub enum RepoInitError {
 
 crate::util::impl_error_serialize!(RepoInitError);
 
+impl From<FolderRefusal> for RepoInitError {
+    fn from(refusal: FolderRefusal) -> Self {
+        RepoInitError::Refused {
+            code: refusal.code(),
+        }
+    }
+}
+
 impl RepoInitError {
     fn kind(&self) -> &'static str {
         match self {
             RepoInitError::DirNotFound(_) => "dir_not_found",
+            RepoInitError::Refused { code } => code,
             RepoInitError::AlreadyRepo(_) => "already_repo",
             RepoInitError::NestedRepo(_) => "nested_repo",
             RepoInitError::InvalidName(_) => "invalid_name",
@@ -139,6 +165,9 @@ pub async fn validate_git_repo(path: String) -> GitRepoCheck {
 }
 
 fn folder_problem(candidate: &Path, path: &str) -> Option<(GitRepoErrorKind, String)> {
+    if let Some(refusal) = refusal_of(candidate) {
+        return Some((refusal.into(), refusal.code().to_string()));
+    }
     let metadata = match std::fs::metadata(candidate) {
         Ok(found) => found,
         Err(error) => return Some(access_problem(&error, path)),
@@ -190,6 +219,13 @@ fn validate_git_repo_blocking(path: String) -> GitRepoCheck {
     }
 }
 
+fn unread_repo_kind(stderr: &str, is_windows: bool) -> (GitRepoErrorKind, &'static str) {
+    if is_windows && stderr.contains("dubious ownership") {
+        return (GitRepoErrorKind::OtherAccount, OTHER_ACCOUNT_CODE);
+    }
+    (GitRepoErrorKind::NotARepository, "not a git repository")
+}
+
 fn check_folder(path: &str) -> GitRepoCheck {
     let candidate = Path::new(path);
     if let Some((kind, message)) = folder_problem(candidate, path) {
@@ -201,6 +237,7 @@ fn check_folder(path: &str) -> GitRepoCheck {
     let output = match Git::new()
         .args(["rev-parse", "--show-toplevel"])
         .cwd(candidate)
+        .english()
         .output()
     {
         Ok(out) => out,
@@ -213,16 +250,11 @@ fn check_folder(path: &str) -> GitRepoCheck {
         }
     };
     if !output.status.success() {
-        return GitRepoCheck::failed(
-            resolved_path,
-            GitRepoErrorKind::NotARepository,
-            "not a git repository".to_string(),
-        );
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let (kind, message) = unread_repo_kind(&stderr, cfg!(windows));
+        return GitRepoCheck::failed(resolved_path, kind, message.to_string());
     }
-    let root = String::from_utf8(output.stdout)
-        .unwrap_or_default()
-        .trim()
-        .to_string();
+    let root = from_git(String::from_utf8(output.stdout).unwrap_or_default().trim());
     GitRepoCheck {
         is_repo: true,
         default_branch: None,
@@ -307,7 +339,7 @@ fn normalize_remote_url(remote: &str) -> Option<String> {
 }
 
 pub(crate) fn repo_identity_blocking(path: &Path) -> Result<RepoIdentity, RepoInitError> {
-    if !path.is_dir() || !is_repo_root(path) {
+    if !is_folder_here(path) || !is_repo_root(path) {
         return Err(RepoInitError::DirNotFound(
             path.to_string_lossy().into_owned(),
         ));
@@ -437,6 +469,9 @@ pub async fn scan_child_repos(path: String) -> Vec<ChildRepo> {
 
 fn scan_child_repos_blocking(path: String) -> Vec<ChildRepo> {
     let parent = Path::new(path.trim());
+    if refusal_of(parent).is_some() {
+        return Vec::new();
+    }
     let Ok(entries) = std::fs::read_dir(parent) else {
         return Vec::new();
     };
@@ -474,7 +509,7 @@ pub async fn project_git_status(project_path: String) -> WorkspaceGitStatus {
 
 fn project_git_status_blocking(project_path: String) -> WorkspaceGitStatus {
     let root = Path::new(project_path.trim());
-    if !root.is_dir() {
+    if !is_folder_here(root) {
         return blank_status("missing");
     }
     if !is_repo_root(root) {
@@ -541,7 +576,7 @@ fn project_fetch_blocking(
     project_id: Option<String>,
 ) -> Result<(), crate::github::GithubError> {
     let root = Path::new(project_path.trim());
-    if !root.is_dir() || !is_repo_root(root) {
+    if !is_folder_here(root) || !is_repo_root(root) {
         return Ok(());
     }
     let Some(remote) = crate::remote::resolve(root) else {
@@ -639,6 +674,9 @@ fn repo_init_blocking(path: String) -> Result<InitializedRepo, RepoInitError> {
 
 pub(crate) fn init_repo_at(path: &str) -> Result<InitializedRepo, RepoInitError> {
     let root = PathBuf::from(path.trim());
+    if let Some(refusal) = refusal_of(&root) {
+        return Err(refusal.into());
+    }
     if !root.is_dir() {
         return Err(RepoInitError::DirNotFound(path.to_string()));
     }
@@ -653,6 +691,11 @@ pub(crate) fn init_repo_at(path: &str) -> Result<InitializedRepo, RepoInitError>
 
 pub(crate) fn repo_state(root: &Path) -> Result<RepoState, RepoInitError> {
     let check = check_folder(&root.to_string_lossy());
+    if check.error_kind == Some(GitRepoErrorKind::OtherAccount) {
+        return Err(RepoInitError::Refused {
+            code: OTHER_ACCOUNT_CODE,
+        });
+    }
     let Some(toplevel) = check.root_path.filter(|found| !found.is_empty()) else {
         if root.join(".git").exists() {
             return Err(RepoInitError::AlreadyRepo(
@@ -878,7 +921,8 @@ mod wire_shape;
 #[cfg(test)]
 mod tests {
     use super::{
-        init_repo_at, is_supported_remote_url, project_git_status_blocking, RepoInitError,
+        init_repo_at, is_supported_remote_url, project_git_status_blocking, unread_repo_kind,
+        GitRepoErrorKind, RepoInitError, OTHER_ACCOUNT_CODE,
     };
     use crate::worktree::{GitDistance, GitWorkingTree};
 
@@ -920,6 +964,59 @@ mod tests {
 
     fn add_origin(root: &std::path::Path, url: &str) {
         git_run(root, &["remote", "add", "origin", url]);
+    }
+
+    #[test]
+    fn a_repository_of_another_windows_account_is_never_called_no_repository() {
+        let root = test_root("repo-other-account");
+        git_run(&root, &["init", "-b", "main"]);
+        let output = crate::path_env::command("git")
+            .args(["rev-parse", "--show-toplevel"])
+            .current_dir(&root)
+            .env("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
+            .env("LC_ALL", "C")
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&output.stderr);
+
+        assert!(!output.status.success());
+        let (kind, code) = unread_repo_kind(&stderr, true);
+        assert_eq!(kind, GitRepoErrorKind::OtherAccount, "{stderr}");
+        assert_eq!(code, OTHER_ACCOUNT_CODE);
+        assert_eq!(
+            unread_repo_kind(&stderr, false).0,
+            GitRepoErrorKind::NotARepository
+        );
+        assert_eq!(
+            unread_repo_kind("fatal: not a git repository", true).0,
+            GitRepoErrorKind::NotARepository
+        );
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_folder_of_wsl_or_of_the_network_is_refused_before_anything_runs() {
+        for (path, kind, code) in [
+            (
+                r"\\wsl.localhost\Ubuntu\home\rowan\ledger-core",
+                GitRepoErrorKind::WslFolder,
+                "wsl_folder",
+            ),
+            (
+                r"\\harborline.invalid\share\ledger-core",
+                GitRepoErrorKind::NetworkFolder,
+                "network_folder",
+            ),
+        ] {
+            let check = check_folder(path);
+            assert!(!check.is_repo);
+            assert_eq!(check.error_kind, Some(kind));
+            assert!(matches!(
+                init_repo_at(path),
+                Err(RepoInitError::Refused { code: found }) if found == code
+            ));
+        }
     }
 
     #[test]

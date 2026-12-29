@@ -40,6 +40,8 @@ pub enum CloneError {
     UnknownSource,
     #[error("the destination already exists")]
     DestinationNotEmpty,
+    #[error("{code}")]
+    Refused { code: &'static str },
     #[error("the destination is not a folder a repository can be cloned into")]
     DestinationNotAFolder,
     #[error("the host did not answer, so check your connection and try again")]
@@ -63,6 +65,7 @@ impl CloneError {
         match self {
             CloneError::UnknownSource => "unknown_source",
             CloneError::DestinationNotEmpty => "destination_not_empty",
+            CloneError::Refused { code } => code,
             CloneError::DestinationNotAFolder => "destination_not_a_folder",
             CloneError::Network => "network",
             CloneError::AuthRefused { .. } => "auth_refused",

@@ -219,10 +219,93 @@ pub(crate) fn with_slashes(text: &str) -> String {
     }
 }
 
+pub(crate) fn is_windows_text(text: &str) -> bool {
+    is_on_a_drive(text) || text.starts_with(r"\\")
+}
+
+pub(crate) fn is_whole_text(text: &str) -> bool {
+    text.starts_with('/') || is_on_a_drive(text)
+}
+
+pub(crate) fn without_end(text: &str) -> &str {
+    let ends: &[char] = match is_windows_text(text) {
+        true => &['/', '\\'],
+        false => &['/'],
+    };
+    let short = text.trim_end_matches(ends);
+    let is_disk = is_on_a_drive(text) && short.len() == 2;
+    match (short.is_empty(), is_disk) {
+        (true, _) => text,
+        (_, true) => &text[..3],
+        _ => short,
+    }
+}
+
+fn is_same_letter(left: char, right: char) -> bool {
+    let is_separator = |letter: char| matches!(letter, '/' | '\\');
+    if is_separator(left) || is_separator(right) {
+        return is_separator(left) && is_separator(right);
+    }
+    left.to_lowercase().eq(right.to_lowercase())
+}
+
+pub(crate) fn below_text<'a>(path: &'a str, root: &str) -> Option<&'a str> {
+    if root.is_empty() {
+        return None;
+    }
+    if !is_windows_text(root) {
+        let below = path.strip_prefix(root)?;
+        return (below.is_empty() || below.starts_with('/')).then_some(below);
+    }
+    let root = root.trim_end_matches(['/', '\\']);
+    let head = path.get(..root.len())?;
+    let below = path.get(root.len()..)?;
+    let is_same_head = head.chars().count() == root.chars().count()
+        && head
+            .chars()
+            .zip(root.chars())
+            .all(|(left, right)| is_same_letter(left, right));
+    (is_same_head && (below.is_empty() || below.starts_with(['/', '\\']))).then_some(below)
+}
+
+pub(crate) fn is_same_text(left: &str, right: &str) -> bool {
+    below_text(without_end(left), without_end(right)).is_some_and(str::is_empty)
+        || without_end(left) == without_end(right)
+}
+
+pub(crate) fn join_text(root: &str, below: &str) -> String {
+    let root = root.trim_end_matches('/');
+    match is_windows_text(root) {
+        true => format!(
+            r"{}\{}",
+            root.trim_end_matches('\\'),
+            below.replace('/', r"\")
+        ),
+        false => format!("{root}/{below}"),
+    }
+}
+
+pub(crate) fn relative_text(path: &Path) -> String {
+    let text = path.to_string_lossy();
+    match cfg!(windows) {
+        true => text.replace('\\', "/"),
+        false => text.into_owned(),
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum FolderRefusal {
     Wsl,
     Network,
+}
+
+impl FolderRefusal {
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            FolderRefusal::Wsl => "wsl_folder",
+            FolderRefusal::Network => "network_folder",
+        }
+    }
 }
 
 fn refusal_in(text: &str) -> Option<FolderRefusal> {
@@ -248,9 +331,35 @@ pub(crate) fn refusal_of(path: &Path) -> Option<FolderRefusal> {
         return None;
     }
     refusal_in(&path.to_string_lossy()).or_else(|| {
-        let real = canonicalize(path).ok()?;
+        let real = path
+            .ancestors()
+            .find_map(|place| canonicalize(place).ok())?;
         refusal_in(&real.to_string_lossy())
     })
+}
+
+pub(crate) fn is_folder_here(path: &Path) -> bool {
+    !names_another_computer(path) && path.is_dir()
+}
+
+pub(crate) fn is_name_windows_keeps(name: &str) -> bool {
+    cfg!(windows) && needs_verbatim(name)
+}
+
+fn windows_folder_name(name: &str) -> String {
+    let name = name.trim_end_matches(['.', ' ']);
+    if !is_device_name(name) {
+        return name.to_string();
+    }
+    let (stem, rest) = name.split_at(name.find('.').unwrap_or(name.len()));
+    format!("{stem}-{rest}")
+}
+
+pub(crate) fn folder_name_of(name: &str) -> String {
+    match cfg!(windows) {
+        true => windows_folder_name(name),
+        false => name.to_string(),
+    }
 }
 
 #[cfg(test)]
@@ -277,6 +386,82 @@ mod tests {
             "C:/Users/Rowan Vale/.ssh"
         );
         assert_eq!(with_slashes(r"/work/odd\name"), r"/work/odd\name");
+    }
+
+    #[test]
+    fn a_path_below_a_folder_is_found_whatever_the_spelling() {
+        for (path, root, below) in [
+            ("/work/ledger-core/src", "/work/ledger-core", Some("/src")),
+            ("/work/ledger-core", "/work/ledger-core", Some("")),
+            ("/work/ledger-core-old", "/work/ledger-core", None),
+            ("/Work/ledger-core", "/work/ledger-core", None),
+            (r"C:\work\a\src", r"C:\work\a", Some(r"\src")),
+            ("c:/Work/a/src", r"C:\work\a", Some("/src")),
+            ("C:/work/a", r"C:\work\a", Some("")),
+            (r"C:\work-secret", r"C:\work", None),
+            (r"D:\work\a", r"C:\work", None),
+            (r"C:\work", "C:\\", Some(r"\work")),
+            (r"C:\w", r"C:\work", None),
+            ("C:\\Caff\u{e8}", r"C:\Caff", None),
+        ] {
+            assert_eq!(below_text(path, root), below, "{path} {root}");
+        }
+        assert!(is_same_text("C:/work/a/", r"c:\Work\a"));
+        assert!(is_same_text("/work/a/", "/work/a"));
+        assert!(!is_same_text("/work/a", "/work/A"));
+        assert!(!is_same_text(r"C:\work-secret", r"C:\work"));
+    }
+
+    #[test]
+    fn the_app_asks_windows_for_long_paths() {
+        let manifest = include_str!("../../windows-app-manifest.xml");
+        assert!(manifest.contains("<ws2:longPathAware>true</ws2:longPathAware>"));
+    }
+
+    #[test]
+    fn a_path_past_the_old_limit_is_written_read_copied_and_deleted() {
+        let top = std::env::temp_dir().join(format!("goodboy-long-{}", rand::random::<u64>()));
+        std::fs::create_dir_all(&top).unwrap();
+        let top = canonicalize(&top).unwrap();
+        let deep = (0..6).fold(top.clone(), |place, _| place.join("node_modules".repeat(5)));
+        std::fs::create_dir_all(&deep).unwrap();
+        let file = deep.join("index.js");
+        assert!(file.to_string_lossy().len() > 300);
+
+        std::fs::write(&file, "ledger").unwrap();
+        std::fs::copy(&file, deep.join("copy.js")).unwrap();
+        let read = std::fs::read_to_string(canonicalize(deep.join("copy.js")).unwrap()).unwrap();
+        std::fs::remove_dir_all(&top).unwrap();
+
+        assert_eq!(read, "ledger");
+        assert!(!top.exists());
+    }
+
+    #[test]
+    fn a_whole_path_is_told_by_its_text() {
+        for whole in ["/work/a", r"C:\work\a", "C:/work/a", "c:/"] {
+            assert!(is_whole_text(whole), "{whole}");
+        }
+        for not_whole in ["src/a.ts", "C:", "C:a.ts", r"\\harborline\share", ""] {
+            assert!(!is_whole_text(not_whole), "{not_whole}");
+        }
+    }
+
+    #[test]
+    fn a_folder_loses_its_last_slash_and_a_disk_keeps_it() {
+        for (text, short) in [
+            ("/work/a/", "/work/a"),
+            ("/", "/"),
+            (r"C:\work\a\", r"C:\work\a"),
+            ("C:/work/a/", "C:/work/a"),
+            ("C:\\", "C:\\"),
+            (r"/work/odd\", r"/work/odd\"),
+        ] {
+            assert_eq!(without_end(text), short, "{text}");
+        }
+        assert_eq!(join_text("/work/a", "src/b.ts"), "/work/a/src/b.ts");
+        assert_eq!(join_text(r"C:\work\a", "src/b.ts"), r"C:\work\a\src\b.ts");
+        assert_eq!(join_text("C:\\", "b.ts"), r"C:\b.ts");
     }
 
     #[test]
@@ -308,6 +493,32 @@ mod tests {
         ] {
             assert_eq!(refusal_in(here), None, "{here}");
         }
+    }
+
+    #[test]
+    fn a_name_windows_keeps_becomes_one_a_folder_can_have() {
+        for (name, folder) in [
+            ("con", "con-"),
+            ("AUX", "AUX-"),
+            ("nul.fix", "nul-.fix"),
+            ("com1", "com1-"),
+            ("ledger-core.", "ledger-core"),
+            ("ledger-core. .", "ledger-core"),
+            ("console", "console"),
+            ("fix-con", "fix-con"),
+            ("com10", "com10"),
+        ] {
+            assert_eq!(windows_folder_name(name), folder, "{name}");
+            assert!(!needs_verbatim(&windows_folder_name(name)), "{name}");
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_unix_folder_keeps_the_name_it_was_given() {
+        assert_eq!(folder_name_of("con"), "con");
+        assert_eq!(folder_name_of("ledger-core."), "ledger-core.");
+        assert!(!is_name_windows_keeps("aux"));
     }
 
     #[cfg(unix)]

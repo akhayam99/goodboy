@@ -8,7 +8,7 @@ pub(crate) enum ScopedPathError {
     #[error("path is unavailable")]
     Unavailable,
     #[error("scoped reads are unavailable on this platform")]
-    #[cfg_attr(unix, allow(dead_code))]
+    #[cfg_attr(any(unix, windows), allow(dead_code))]
     Unsupported,
 }
 
@@ -56,7 +56,7 @@ pub(crate) fn open_within(root: &Path, path: &Path) -> Result<File, ScopedPathEr
     let relative = canonical_path
         .strip_prefix(&canonical_root)
         .map_err(|_| ScopedPathError::Escapes)?;
-    open_relative(&canonical_root, relative)
+    open_confined(&canonical_root, relative)
 }
 
 pub(crate) fn open_file_within(root: &Path, path: &Path) -> Result<File, ScopedPathError> {
@@ -108,11 +108,6 @@ pub(crate) fn open_relative(root: &Path, relative: &Path) -> Result<File, Scoped
         file = unsafe { File::from_raw_fd(fd) };
     }
     Ok(file)
-}
-
-#[cfg(not(unix))]
-pub(crate) fn open_relative(_root: &Path, _relative: &Path) -> Result<File, ScopedPathError> {
-    Err(ScopedPathError::Unsupported)
 }
 
 #[cfg(unix)]

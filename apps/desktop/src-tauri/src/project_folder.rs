@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use crate::repo::{init_repo_at, repo_state, InitializedRepo, RepoInitError, RepoState};
+use crate::util::native_path::{is_name_windows_keeps, refusal_of};
 
 const MAX_NAME_LENGTH: usize = 64;
 
@@ -24,10 +25,13 @@ pub(crate) fn create_project_folder(
     name: &str,
 ) -> Result<InitializedRepo, RepoInitError> {
     let name = name.trim();
-    if !is_valid_folder_name(name) {
+    if !is_valid_folder_name(name) || is_name_windows_keeps(name) {
         return Err(RepoInitError::InvalidName(name.to_string()));
     }
     let parent_path = PathBuf::from(parent.trim());
+    if let Some(refusal) = refusal_of(&parent_path) {
+        return Err(refusal.into());
+    }
     if !parent_path.is_dir() {
         return Err(RepoInitError::DirNotFound(parent.to_string()));
     }

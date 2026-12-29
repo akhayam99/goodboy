@@ -340,7 +340,8 @@ pub async fn app_data_usage(
 }
 
 fn reveal_blocking(path: &Path) -> Result<(), WorktreeError> {
-    if !path.is_absolute() || !path.exists() {
+    let is_out_of_reach = crate::util::native_path::names_another_computer(path);
+    if !path.is_absolute() || is_out_of_reach || !path.exists() {
         return Err(WorktreeError::RepoNotFound(
             path.to_string_lossy().into_owned(),
         ));
@@ -365,13 +366,21 @@ mod tests {
     use super::{
         app_data_usage_blocking, folder_facts_with, registered_worktrees, reveal_blocking,
     };
-    use crate::worktree::{git, FolderVerdict, WorktreeRemovalReason};
+    use crate::worktree::{git, worktrees_parent, FolderVerdict, WorktreeRemovalReason};
     use std::path::{Path, PathBuf};
 
     #[test]
     fn reveal_refuses_an_option_shaped_or_relative_path() {
         assert!(reveal_blocking(Path::new("-a Calculator")).is_err());
         assert!(reveal_blocking(Path::new("relative/folder")).is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn reveal_never_asks_another_computer() {
+        let start = std::time::Instant::now();
+        assert!(reveal_blocking(Path::new(r"\\harborline.invalid\share\a")).is_err());
+        assert!(start.elapsed() < std::time::Duration::from_millis(100));
     }
 
     fn temp_root(name: &str) -> PathBuf {
@@ -406,7 +415,7 @@ mod tests {
     }
 
     fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
-        let target = root.join(".goodboy").join("worktrees").join(name);
+        let target = worktrees_parent(root).join(name);
         git_ok(
             root,
             &[
@@ -517,7 +526,7 @@ mod tests {
     #[test]
     fn a_folder_git_forgot_is_not_registered_and_a_lease_is_reported() {
         let root = init_repo("facts-unregistered");
-        let folder = root.join(".goodboy").join("worktrees").join("fx-rates");
+        let folder = worktrees_parent(&root).join("fx-rates");
         std::fs::create_dir_all(folder.join("src")).unwrap();
 
         let found = facts(&root, &folder, true);
@@ -552,8 +561,8 @@ mod tests {
     #[test]
     fn a_missing_folder_has_no_reasons() {
         let root = init_repo("facts-missing");
-        std::fs::create_dir_all(root.join(".goodboy").join("worktrees")).unwrap();
-        let gone = root.join(".goodboy").join("worktrees").join("gone");
+        std::fs::create_dir_all(worktrees_parent(&root)).unwrap();
+        let gone = worktrees_parent(&root).join("gone");
 
         let found = facts(&root, &gone, false);
 

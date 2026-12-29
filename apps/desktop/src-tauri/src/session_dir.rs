@@ -107,6 +107,9 @@ pub(crate) fn marker_read(path: &Path) -> Result<SessionMarker, SessionDirError>
         .into_iter()
         .find(|candidate| candidate.is_file())
         .unwrap_or_else(|| path.join(MARKER_DIR));
+    if found.is_dir() {
+        return Err(std::io::Error::from(std::io::ErrorKind::IsADirectory).into());
+    }
     Ok(serde_json::from_slice::<SessionMarker>(&std::fs::read(
         found,
     )?)?)
@@ -495,9 +498,7 @@ mod tests {
         .unwrap();
 
         assert_eq!(created.slug, "MatchAnalysis_20260514");
-        assert!(created
-            .worktree_path
-            .ends_with("/sessions/MatchAnalysis_20260514"));
+        assert!(Path::new(&created.worktree_path).ends_with("sessions/MatchAnalysis_20260514"));
         std::fs::remove_dir_all(root).unwrap();
     }
 

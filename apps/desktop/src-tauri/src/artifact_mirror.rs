@@ -40,7 +40,7 @@ pub(crate) fn mirror_root(
     Ok(
         crate::app_paths::data_dir_under(crate::app_paths::DataDirUnderParams { home })
             .join("workspaces")
-            .join(slug)
+            .join(crate::util::native_path::folder_name_of(&slug))
             .join(MIRROR_DIR),
     )
 }

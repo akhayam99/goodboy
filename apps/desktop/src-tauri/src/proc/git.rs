@@ -220,7 +220,9 @@ impl Git {
     }
 
     pub(crate) fn cwd(mut self, cwd: impl AsRef<Path>) -> Self {
-        self.cwd = Some(cwd.as_ref().to_path_buf());
+        self.cwd = Some(crate::util::native_path::simplified(
+            cwd.as_ref().to_path_buf(),
+        ));
         self
     }
 

@@ -159,6 +159,42 @@ fn start(mut command: Command) -> Result<(), String> {
     crate::proc::detach::launch(&mut command).map_err(|error| error.to_string())
 }
 
+fn outside_shell_args(command: Option<&str>) -> Vec<String> {
+    let Some(command) = command else {
+        return vec!["-NoLogo".to_string()];
+    };
+    [
+        "-NoLogo",
+        "-NoExit",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        command,
+    ]
+    .map(str::to_string)
+    .to_vec()
+}
+
+#[cfg(windows)]
+fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
+    use std::os::windows::process::CommandExt;
+    use windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE;
+
+    let mut shell = program(crate::windows_shell::powershell());
+    shell
+        .creation_flags(CREATE_NEW_CONSOLE)
+        .args(outside_shell_args(command))
+        .current_dir(folder);
+    shell
+}
+
+#[cfg(not(windows))]
+fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
+    let mut shell = program("pwsh");
+    shell.args(outside_shell_args(command)).current_dir(folder);
+    shell
+}
+
 fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Result<(), String> {
     if cfg!(target_os = "macos") {
         let usable = Some(terminal)
@@ -169,9 +205,8 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
         return start(osascript);
     }
     if cfg!(target_os = "windows") {
-        let mut cmd = program("cmd");
-        cmd.args(["/c", "start", "cmd", "/k", command]);
-        return start(cmd);
+        let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
+        return start(outside_shell(&home, Some(command)));
     }
     let paused = format!("{command}; read -p 'press enter to close'");
     let candidates: [(&str, &[&str]); 3] = [
@@ -197,9 +232,7 @@ fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), Str
         return start(open);
     }
     if cfg!(target_os = "windows") {
-        let mut cmd = program("cmd");
-        cmd.args(["/c", "start", "cmd", "/k"]).current_dir(folder);
-        return start(cmd);
+        return start(outside_shell(folder, None));
     }
     let dir = folder.to_string_lossy().to_string();
     let candidates: [(&str, Vec<String>); 3] = [
@@ -322,6 +355,56 @@ mod tests {
         );
         assert_eq!(launch.program, "open");
         assert_eq!(launch.args, ["-a", "Ghostty", "/work/payments-api"]);
+    }
+
+    #[test]
+    fn a_windows_shell_gets_the_folder_and_the_command_apart_from_each_other() {
+        let folder = Path::new("/work/Rowan Vale/50% & (caff\u{e8})");
+        let line = "irm https://harborline.example/install.ps1 | iex";
+        let shell = outside_shell(folder, Some(line));
+        assert_eq!(shell.get_current_dir(), Some(folder));
+        assert_eq!(shell.get_args().last().unwrap(), line);
+        let empty = outside_shell(folder, None);
+        assert_eq!(empty.get_current_dir(), Some(folder));
+        assert_eq!(empty.get_args().collect::<Vec<_>>(), ["-NoLogo"]);
+    }
+
+    #[cfg(windows)]
+    fn text_of(file: &Path) -> String {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(90);
+        while std::time::Instant::now() < until {
+            let text = std::fs::read_to_string(file).unwrap_or_default();
+            if text.ends_with('\n') {
+                return text.trim_matches(['\u{feff}', '\r', '\n']).to_string();
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        panic!("{} never came", file.display());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_window_opens_in_the_folder_and_runs_the_whole_line() {
+        let top = std::env::temp_dir().join(format!("gb-outside-{}", rand::random::<u64>()));
+        for name in ["Rowan Vale", "caff\u{e8}", "a & b", "a (b)", "50% done"] {
+            let folder = top.join(name);
+            std::fs::create_dir_all(&folder).unwrap();
+            let line = concat!(
+                "\"50% & (done)\" | Set-Content -LiteralPath said.txt -Encoding utf8; ",
+                "(Get-Location).Path | Set-Content -LiteralPath where.txt -Encoding utf8; exit"
+            );
+            start(outside_shell(&folder, Some(line))).unwrap();
+            let place = text_of(&folder.join("where.txt"));
+            assert!(
+                crate::util::native_path::same(
+                    Path::new(&place),
+                    &folder_of(&folder.to_string_lossy()).unwrap()
+                ) || crate::util::native_path::same(Path::new(&place), &folder),
+                "{place}"
+            );
+            assert_eq!(text_of(&folder.join("said.txt")), "50% & (done)", "{name}");
+        }
+        let _ = std::fs::remove_dir_all(&top);
     }
 
     #[test]

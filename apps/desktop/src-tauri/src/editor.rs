@@ -872,7 +872,7 @@ mod tests {
         let (resolved_workspace, resolved_file) =
             confined_file(workspace.to_str().unwrap(), "src/rounding.ts").unwrap();
         assert!(resolved_file.starts_with(&resolved_workspace));
-        assert!(resolved_file.ends_with("src/rounding.ts"));
+        assert!(std::path::Path::new(&resolved_file).ends_with("src/rounding.ts"));
         let _ = std::fs::remove_dir_all(root);
     }
 

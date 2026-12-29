@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use super::{CloneError, CloneRegistry};
 use crate::util::lock_or_recover;
+use crate::util::native_path::refusal_of;
 
 pub(crate) const MAX_CANCEL_MARKERS: usize = 32;
 const MAX_ID_CHARS: usize = 64;
@@ -123,6 +124,11 @@ fn staging_name(destination_name: &str, request_id: &str) -> String {
 pub(crate) fn check_destination(destination: &Path) -> Result<(), CloneError> {
     if !destination.is_absolute() {
         return Err(CloneError::DestinationNotAFolder);
+    }
+    if let Some(refusal) = refusal_of(destination) {
+        return Err(CloneError::Refused {
+            code: refusal.code(),
+        });
     }
     match std::fs::symlink_metadata(destination) {
         Ok(metadata) if metadata.is_file() => Err(CloneError::DestinationNotAFolder),

@@ -119,9 +119,12 @@ pub(crate) fn project_dir_of(
     }: ProjectDirParams<'_>,
 ) -> PathBuf {
     let full = projects_base(data_dir, tmp_dir).join(slug_of(cwd));
-    let text = full.to_string_lossy().into_owned();
+    PathBuf::from(within_the_limit(&full.to_string_lossy()))
+}
+
+fn within_the_limit(text: &str) -> String {
     if text.chars().count() <= DIR_LIMIT {
-        return full;
+        return text.to_string();
     }
     let digest = Sha256::digest(text.as_bytes());
     let hash: String = digest
@@ -132,7 +135,7 @@ pub(crate) fn project_dir_of(
         .take(HASH_LENGTH)
         .collect();
     let prefix: String = text.chars().take(BASE_LIMIT).collect();
-    PathBuf::from(format!("{prefix}-{hash}"))
+    format!("{prefix}-{hash}")
 }
 
 fn data_dir() -> Option<PathBuf> {
@@ -670,7 +673,11 @@ mod tests {
     fn a_long_path_keeps_83_characters_then_a_seven_character_hash_of_the_full_path() {
         let cwd = "/Users/dev/scratch/2752f343-13e6-45e2-ae50-8da02335c0c6-northwind-ledger";
         let dir = dir_of(cwd).to_string_lossy().into_owned();
-        let full = format!("/Users/dev/.cursor/projects/{}", slug_of(cwd));
+        let full = Path::new("/Users/dev/.cursor")
+            .join("projects")
+            .join(slug_of(cwd))
+            .to_string_lossy()
+            .into_owned();
         assert!(full.len() > DIR_LIMIT);
         let digest = Sha256::digest(full.as_bytes());
         let hash: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
@@ -683,16 +690,10 @@ mod tests {
 
     #[test]
     fn an_observed_truncation_is_reproduced() {
-        let dir = project_dir_of(ProjectDirParams {
-            data_dir: Path::new("/Users/akhayam/.cursor"),
-            tmp_dir: Path::new("/tmp"),
-            cwd: "/Users/akhayam/goodboy/scratch/2752f343-13e6-45e2-ae50-8da02335c0c6",
-        });
+        let slug = slug_of("/Users/akhayam/goodboy/scratch/2752f343-13e6-45e2-ae50-8da02335c0c6");
         assert_eq!(
-            dir,
-            PathBuf::from(
-                "/Users/akhayam/.cursor/projects/Users-akhayam-goodboy-scratch-2752f343-13e6-45e2-ae-d165a4b"
-            )
+            within_the_limit(&format!("/Users/akhayam/.cursor/projects/{slug}")),
+            "/Users/akhayam/.cursor/projects/Users-akhayam-goodboy-scratch-2752f343-13e6-45e2-ae-d165a4b"
         );
     }
 

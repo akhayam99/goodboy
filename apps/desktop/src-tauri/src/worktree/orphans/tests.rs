@@ -1,6 +1,7 @@
 use super::{allocated_bytes, collect_orphans, worktree_directory_size_blocking};
 use crate::worktree::git::git;
 use crate::worktree::remove::remove_worktree_checked_with;
+use crate::worktree::root::worktrees_parent;
 use crate::worktree::types::{WorktreeRemovalMode, WorktreeRemovalResult};
 use std::path::{Path, PathBuf};
 
@@ -100,7 +101,7 @@ fn make_worktree_dir(parent: &Path, name: &str, bytes: usize) -> PathBuf {
 #[test]
 fn a_folder_git_forgot_and_no_session_claims_is_reported() {
     let root = temp_root("orphan-scan");
-    let parent = root.join(".goodboy").join("worktrees");
+    let parent = worktrees_parent(&root);
     std::fs::create_dir_all(&parent).unwrap();
     let registered = make_worktree_dir(&parent, "gb-live", 10);
     let claimed = make_worktree_dir(&parent, "gb-known", 10);

@@ -65,6 +65,39 @@ fn a_branch_checked_out_elsewhere_is_read_from_the_worktree_listing() {
 }
 
 #[test]
+fn a_session_named_like_a_device_gets_a_folder_and_its_branch_keeps_its_name() {
+    let root = crate::util::native_path::canonicalize(init_repo("kept-names")).unwrap();
+    commit(&root, "a.txt", "a\n", "first");
+    let parent = root.join("mounts");
+    for (branch, folder) in [("ak/aux", "aux-"), ("ak/con", "con-")] {
+        let made = worktree_create_blocking(CreateArgs {
+            repo_path: root.to_string_lossy().into_owned(),
+            branch_name: branch.to_string(),
+            parent_dir: Some(parent.to_string_lossy().into_owned()),
+            existing_branch: None,
+            fallback_ref: None,
+            base_branch: None,
+            dir_name: Some(branch.replace("ak/", "")),
+        })
+        .unwrap();
+        let folder = match cfg!(windows) {
+            true => folder,
+            false => folder.trim_end_matches('-'),
+        };
+        assert_eq!(made.branch_name, branch);
+        assert_eq!(Path::new(&made.worktree_path), parent.join(folder));
+        assert_eq!(
+            git_ok(
+                Path::new(&made.worktree_path),
+                &["symbolic-ref", "--short", "HEAD"]
+            ),
+            branch
+        );
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn adopting_a_branch_another_worktree_holds_names_that_worktree() {
     let root = crate::util::native_path::canonicalize(init_repo("adopt-in-use")).unwrap();
     commit(&root, "a.txt", "a\n", "first");
