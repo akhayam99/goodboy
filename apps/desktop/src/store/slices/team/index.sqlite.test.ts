@@ -510,6 +510,50 @@ describe('a reply I wrote', () => {
     expect(reply()).toBeUndefined();
   });
 
+  const lost = () => {
+    const asks: Array<string> = [];
+    stubStoryInvoke({
+      slack_post_reply: () => {
+        asks.push('post');
+        return Promise.reject({ kind: 'timeout', message: 'too slow' });
+      },
+      slack_has_reply: () => {
+        asks.push('look');
+        return Promise.reject({ kind: 'http', message: 'offline' });
+      },
+    });
+    return asks;
+  };
+
+  it('posts nothing when the look before Send again fails', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await start([read()]);
+    const asks = lost();
+    write('On it.');
+    await send();
+
+    expect(await send()).toBe(false);
+
+    expect(asks).toEqual(['post', 'look', 'look']);
+    expect(reply()).toMatchObject({ step: 'unsure', text: 'On it.', sinceTs: HEAD });
+    warned.mockRestore();
+  });
+
+  it('still looks first when the text was touched after a send nobody answered', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await start([read()]);
+    const asks = lost();
+    write('On it.');
+    await send();
+    write('On it');
+    write('On it.');
+
+    expect(await send()).toBe(false);
+
+    expect(asks).toEqual(['post', 'look', 'look']);
+    warned.mockRestore();
+  });
+
   it('moves its own row when I left for another workspace while it was on its way', async () => {
     await start([read()]);
     const other = nextWorkspaceId();

@@ -6,10 +6,14 @@ import type { WriteTeamReplyParams } from './types';
 export const writeTeamReply = ({ set, get }: SliceDeps) => {
   return ({ text, ...thread }: WriteTeamReplyParams): void => {
     const key = teamThreadKeyOf(thread);
-    if (get().teamReplies[key]?.step === 'sending') {
+    const known = get().teamReplies[key];
+    if (known?.step === 'sending') {
       return;
     }
-    const reply = { text, step: 'writing', reason: null, sinceTs: null } as const;
+    const reply =
+      known?.step === 'unsure'
+        ? { ...known, text }
+        : ({ text, step: 'writing', reason: null, sinceTs: null } as const);
     putTeamReply({ set, key, reply: text === '' ? null : reply });
   };
 };

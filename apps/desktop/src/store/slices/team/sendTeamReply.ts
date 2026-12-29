@@ -21,6 +21,8 @@ type Outcome =
   | { readonly kind: 'refused'; readonly reason: string }
   | { readonly kind: 'unsure' };
 
+type Look = 'there' | 'missing' | 'failed';
+
 type LookParams = TeamThreadParams & {
   readonly text: string;
   readonly signedText: string;
@@ -49,27 +51,32 @@ const sinceTsOf = ({ feed, channelId, threadTs }: SinceParams): string => {
   return newestSlackTsOf({ messages: thread?.messages ?? [], threadTs });
 };
 
-const isThere = async ({
+const lookFor = async ({
   workspaceId,
   channelId,
   threadTs,
   text,
   signedText,
   sinceTs,
-}: LookParams): Promise<boolean> => {
+}: LookParams): Promise<Look> => {
   try {
     const texts = [text, signedText];
-    return await slackHasReply({ workspaceId, channelId, threadTs, sinceTs, texts });
+    const isThere = await slackHasReply({ workspaceId, channelId, threadTs, sinceTs, texts });
+    return isThere ? 'there' : 'missing';
   } catch (error: unknown) {
     console.warn('looking for a Slack reply failed', error);
-    return false;
+    return 'failed';
   }
 };
 
 const post = async ({ isAgain, ...look }: PostParams): Promise<Outcome> => {
   const { workspaceId, channelId, threadTs, signedText } = look;
-  if (isAgain && (await isThere(look))) {
+  const before = isAgain ? await lookFor(look) : 'missing';
+  if (before === 'there') {
     return { kind: 'sent', message: null };
+  }
+  if (before === 'failed') {
+    return { kind: 'unsure' };
   }
   try {
     const message = await slackPostReply({ workspaceId, channelId, threadTs, text: signedText });
@@ -78,7 +85,7 @@ const post = async ({ isAgain, ...look }: PostParams): Promise<Outcome> => {
     if (isSlackRefusal({ error })) {
       return { kind: 'refused', reason: slackRefusalTextOf({ error }) };
     }
-    return (await isThere(look)) ? { kind: 'sent', message: null } : { kind: 'unsure' };
+    return (await lookFor(look)) === 'there' ? { kind: 'sent', message: null } : { kind: 'unsure' };
   }
 };
 
