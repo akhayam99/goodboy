@@ -52,6 +52,14 @@ const seedHeavyHistory = async (): Promise<Database> => {
             settled_at
        FROM auto_delegations`,
   );
+  await db.execute(
+    `INSERT INTO agent_turn_spans
+       (run_id, workspace_id, step_role, provider, model, started_at, ended_at, end_reason)
+     SELECT 'run-' || id, ?, role, 'anthropic', json_extract(routing_json, '$.model'), created_at,
+            settled_at, 'succeeded'
+       FROM auto_delegations`,
+    [WORKSPACE],
+  );
   return db;
 };
 

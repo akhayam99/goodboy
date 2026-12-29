@@ -47,10 +47,11 @@ A session delete is soft: `purgeSessionForDelete` frees the transcript, file ver
 
 `runDatabaseHygiene` never deletes a row that holds spend (`spendHistory.test.ts`). Impact **All time** and the session limit in `budget.rs` sum `telemetry_records` with no window, and agent, model and coverage rows read them one by one. `agent_turn_spans` say which role and workflow run a cost belongs to, so `mergeWorkspaces` moves them before it deletes the source workspace. `reconciled` `auto_reservations` are what a Lead run spent and what its cap counts, also after it stops. It deletes accepted or dropped `auto_outbox` rows and `released` `auto_reservations` older than 30 days, only of a tree that is `finished` or `stopped`. `messages`, `session_decisions` and `agent_handoffs` never go by age: they go with their session and the tombstone sweep. A new prune on a table that a total reads (`summarizeSessionTelemetry`, `budget.rs`) changes that total, so check the readers first.
 
-### Green first time reads the Lead's delegations, not spans
+### Green first time reads the Lead's delegations
 
-`getModelOutcomes` (`packages/db/src/queries/model-outcomes.ts`) reads `auto_trees`, `auto_delegations` and `auto_attempts`, which no prune touches by age. A prune added there shortens its All time (`model-outcomes.test.ts` runs hygiene 200 days later). Two fields mislead:
+`getModelOutcomes` (`packages/db/src/queries/model-outcomes.ts`) reads `auto_trees`, `auto_delegations` and `auto_attempts`, which no prune touches by age. A prune added there shortens its All time (`model-outcomes.test.ts` runs hygiene 200 days later). Three fields mislead:
 
+- `routing_json.$.model` is the catalog key (`sonnet-5.5`), `agent_turn_spans.model` the name the CLI got (`claude-sonnet-5-5`). Join a delegation to its turn through `auto_attempts.run_id`, never by model.
 - `settled_at` is when the batch joined, not when the work ended. Order work by `auto_attempts.started_at` and `ended_at`.
 - `outcome = 'failed'` with no `run_id` on any attempt is an agent that never started, so no model ran.
 

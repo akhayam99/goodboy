@@ -55,30 +55,40 @@ const DAY_MS = 86_400_000;
 const NOW = Date.now();
 const OUTCOMES_SQL = /FROM auto_delegations d/;
 const COLUMN = { name: 'Green first time' } as const;
+const MODEL_KEYS = { 'claude-sonnet-5-5': 'sonnet-5.5', 'claude-haiku-5-5': 'haiku-5.5' } as const;
+
+type Model = keyof typeof MODEL_KEYS;
 
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
 
 type SpanSeed = {
   readonly db: Database;
   readonly id: string;
-  readonly model: string;
+  readonly model: Model;
   readonly role?: string;
+  readonly endedAt?: number;
 };
 
-const seedSpan = async ({ db, id, model, role = 'implementer' }: SpanSeed): Promise<void> => {
+const seedSpan = async ({
+  db,
+  id,
+  model,
+  role = 'implementer',
+  endedAt = NOW - 60_000,
+}: SpanSeed): Promise<void> => {
   await db.execute(
     `INSERT INTO agent_turn_spans
        (run_id, workspace_id, step_role, provider, model, effort, started_at, ended_at,
         end_reason, cost_usd)
      VALUES (?, ?, ?, 'anthropic', ?, 'medium', ?, ?, 'succeeded', 0.5)`,
-    [id, WORKSPACE_ID, role, model, NOW - 120_000, NOW - 60_000],
+    [id, WORKSPACE_ID, role, model, endedAt - 60_000, endedAt],
   );
 };
 
 type JobsSeed = {
   readonly db: Database;
   readonly prefix: string;
-  readonly model: string;
+  readonly model: Model;
   readonly count: number;
   readonly green: number;
   readonly endedAt?: number;
@@ -108,7 +118,7 @@ const seedJobs = async ({
         id,
         `${id}-1`,
         JSON.stringify({ mountId: 'mount-ledger-core', branch: `fix/${id}` }),
-        JSON.stringify({ provider: 'anthropic', model }),
+        JSON.stringify({ provider: 'anthropic', model: MODEL_KEYS[model] }),
         JSON.stringify({
           verified: { changedLines: 20, checksRun: { verdict: index < green ? 'green' : 'red' } },
         }),
@@ -116,6 +126,14 @@ const seedJobs = async ({
         endedAt,
       ],
     );
+    await db.execute(
+      `INSERT INTO auto_attempts
+         (id, delegation_id, tree_id, generation, ordinal, state, outcome, run_id, started_at,
+          ended_at)
+       VALUES (?, ?, 'tree-1', 1, 1, 'ended', 'completed', ?, ?, ?)`,
+      [`${id}-1`, id, `run-${id}`, endedAt - 60_000, endedAt],
+    );
+    await seedSpan({ db, id: `run-${id}`, model, endedAt });
   }
 };
 

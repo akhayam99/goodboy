@@ -99,11 +99,6 @@ A deleted session shows in Impact with a **Deleted** label and does not open.
 The store reads the archived and deleted spend once when the workspace opens
 (`dormantSpend`) and adds the live sessions on top.
 
-The **Agents** tab reads two histories of different length. Turns and costs come from
-agent turns, which go after 30 days, so All time shows no more than that. **Green first
-time** reads the Lead's delegations, which no cleanup removes by age, so its All time
-goes back to the first one.
-
 When Impact opens it asks the host before it trusts a stored state:
 
 1. It runs the request sweep for live mounts and waits for a refresh already

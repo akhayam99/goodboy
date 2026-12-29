@@ -26,7 +26,7 @@ never falls inside one, so an agent's execution time is the sum of its spans.
 `Agent.startedAt` to `lastFinishedAt` is wall clock and is not that number.
 
 Spans outlive their session and agent (`ON DELETE SET NULL`), so duration
-history stays with the workspace for the 30 days a span is kept. A backfilled span from before spans existed
+history stays with the workspace. A backfilled span from before spans existed
 has `effort` null: its row shows the planned effort in faint, and it counts
 only toward the tiers without effort.
 

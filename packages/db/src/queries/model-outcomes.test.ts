@@ -83,7 +83,7 @@ const seedJob = async ({ db, job }: SeedParams): Promise<void> => {
       target: { mountId: 'mount-ledger-core', branch: job.branch ?? `fix/${job.id}` },
       routing: {
         provider: job.provider ?? 'anthropic',
-        model: job.model ?? 'claude-sonnet-5-5',
+        model: 'sonnet-5.5',
         effort: 'medium',
         ...(job.failovers !== undefined && { failovers: job.failovers }),
       },
@@ -116,6 +116,22 @@ const seedJob = async ({ db, job }: SeedParams): Promise<void> => {
         outcome === null ? null : endedAt,
       ],
     );
+    if (ordinal <= runs && outcome !== null) {
+      await db.execute(
+        `INSERT INTO agent_turn_spans
+           (run_id, workspace_id, step_role, provider, model, started_at, ended_at, end_reason)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'succeeded')`,
+        [
+          `run-${job.id}-${ordinal}`,
+          WORKSPACE,
+          job.role ?? 'implementer',
+          job.provider ?? 'anthropic',
+          job.model ?? 'claude-sonnet-5-5',
+          job.at,
+          endedAt,
+        ],
+      );
+    }
   }
   if (outcome === null) {
     await db.execute(`UPDATE auto_delegations SET state = 'running' WHERE id = ?`, [job.id]);
@@ -178,7 +194,7 @@ describe('the first checks of a job, by model', () => {
     expect(await outcomesOf({ jobs: [] })).toEqual([]);
   });
 
-  it('counts each role, provider and model on its own row', async () => {
+  it('counts each role, provider and model on its own row, named as the turn ran', async () => {
     const outcomes = await outcomesOf({
       jobs: [
         { id: 'a', at: NOW, role: 'docs' },
@@ -286,7 +302,7 @@ describe('the first checks of a job, by model', () => {
         { id: 'git', at: NOW, role: 'git' },
         { id: 'scout', at: NOW, role: 'scout' },
         { id: 'open', at: NOW, outcome: null },
-        { id: 'no-model', at: NOW, model: '' },
+        { id: 'no-turn', at: NOW, runs: 0 },
         { id: 'odd-provider', at: NOW, provider: 'northwind' },
       ],
     });

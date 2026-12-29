@@ -29,8 +29,8 @@ type DelegationRow = {
   readonly adopted: number;
   readonly created_at: number;
   readonly settled_at: number | null;
-  readonly provider: unknown;
-  readonly model: unknown;
+  readonly provider: string | null;
+  readonly model: string | null;
   readonly failovers: number;
   readonly mount_id: string | null;
   readonly branch: string | null;
@@ -50,8 +50,7 @@ const selectDelegations = ({ db, workspaceId }: SelectDelegationsParams) =>
   db.select<DelegationRow>(
     `SELECT d.id, d.role, d.outcome, d.retry_of, d.revise_of, d.adopted,
             d.created_at, d.settled_at,
-            json_extract(d.routing_json, '$.provider') AS provider,
-            json_extract(d.routing_json, '$.model') AS model,
+            turns.provider, turns.model,
             COALESCE(json_array_length(d.routing_json, '$.failovers'), 0) AS failovers,
             json_extract(d.target_json, '$.mountId') AS mount_id,
             json_extract(d.target_json, '$.branch') AS branch,
@@ -71,6 +70,12 @@ const selectDelegations = ({ db, workspaceId }: SelectDelegationsParams) =>
            FROM auto_attempts
           GROUP BY delegation_id
        ) a ON a.delegation_id = d.id
+       LEFT JOIN (
+         SELECT delegation_id, run_id, MAX(ordinal) FROM auto_attempts
+          WHERE run_id IS NOT NULL
+          GROUP BY delegation_id
+       ) last_run ON last_run.delegation_id = d.id
+       LEFT JOIN agent_turn_spans turns ON turns.run_id = last_run.run_id
       WHERE s.workspace_id = ?`,
     [workspaceId],
   );
@@ -198,7 +203,7 @@ const checkedJobOf = ({ row, followers, verdicts, sinceMs }: JobParams): Checked
     return null;
   }
   const { provider, model } = first;
-  if (!isProviderName(provider) || typeof model !== 'string' || model === '') {
+  if (!isProviderName(provider) || model === null) {
     return null;
   }
   return { role, provider, model, isFirstGreen: first.verdict === 'green' };
