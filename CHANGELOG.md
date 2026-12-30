@@ -21,21 +21,21 @@ This version updates your data in one direction. To go back to 0.71, restore the
 ### New
 
 #### Ask Fido about your meetings
-<!-- gb area=app screen=connections pr=0 -->
+<!-- gb area=app screen=connections pr=3019 -->
 
 Ask "what did we decide with Harborline?" and Fido reads the report of that meeting. It opens the transcript only when the report has no answer, or when you ask who said something. If a meeting has no report, **Create report** shows under the answer in the chat.
 
 This is off to begin with. The first time you ask, the chat shows the switch **Fido can read your meetings**, and it's in Accounts too.
 
 #### Ask Fido about Slack
-<!-- gb area=app screen=connections pr=0 -->
+<!-- gb area=app screen=connections pr=3019 -->
 
 Ask "what does Ada need from me on Slack?" and Fido looks in the public channels you follow, and nowhere else. This is off to begin with too, and has its own switch, **Fido can read your Slack threads**. For a private channel or a direct message, ask in the thread itself.
 
 Say "reply to Ada that Friday works" and the thread opens with a draft in the reply field. You read it and press send.
 
 #### You choose which providers get the text
-<!-- gb area=providers screen=connections pr=0 -->
+<!-- gb area=providers screen=connections pr=3019 -->
 
 What Fido reads goes to the first provider in your order that can answer without tools and that you allowed. If that one fails, the next one you allowed gets it. Each switch names them, and when a new provider enters your order, Fido asks you before it gets anything. Keys and one-time codes are covered first.
 
@@ -43,8 +43,8 @@ After Fido reads a meeting or a thread, every change in that phrase waits for yo
 
 ### Fixed
 
-- Fixed a line about Team in the bell, and a task, that brought up the window of another workspace without opening the thread or the task there. <!-- gb area=app pr=0 -->
-- Fixed search missing words in Korean, and Japanese words with a voiced sound. <!-- gb area=app pr=0 -->
+- Fixed a line about Team in the bell, and a task, that brought up the window of another workspace without opening the thread or the task there. <!-- gb area=app pr=3019 -->
+- Fixed search missing words in Korean, and Japanese words with a voiced sound. <!-- gb area=app pr=3019 -->
 
 ## Goodboy v0.71.5
 
