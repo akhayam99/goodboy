@@ -184,6 +184,11 @@ const press = async ({ name }: NameParams) => {
   fireEvent.click(await screen.findByRole('button', { name }, WAIT));
 };
 
+const rowNames = () =>
+  [...document.querySelectorAll('[data-mail-row] [aria-label^="Open "]')].map((row) =>
+    row.getAttribute('aria-label'),
+  );
+
 const textOnScreen = () => document.querySelector('[data-mail-text]')?.textContent ?? null;
 
 const doneMarks = () =>
@@ -411,11 +416,6 @@ describe('the mail on screen while others arrive', () => {
 });
 
 describe('the place in the list', () => {
-  const rowNames = () =>
-    [...document.querySelectorAll('[data-mail-row] [aria-label^="Open "]')].map((row) =>
-      row.getAttribute('aria-label'),
-    );
-
   it('is kept when the mail there is done', async () => {
     await show({ mails: [LEE, DANA, NORA] });
     await screen.findByRole('button', { name: /^Open Lee Marsh/ }, WAIT);
@@ -508,5 +508,62 @@ describe('a search with no result', () => {
 
     await screen.findByRole('button', { name: /Notices/ }, WAIT);
     expect(screen.queryByText('Nothing needs you')).toBeNull();
+  });
+});
+
+describe('a search that finds mail in closed groups', () => {
+  type SearchParams = { readonly words: string };
+
+  const search = async ({ words }: SearchParams) => {
+    const box = await screen.findByRole('searchbox', { name: /^Search mail/ }, WAIT);
+    fireEvent.change(box, { target: { value: words } });
+  };
+
+  it('opens each one, also under a folded title, and J reaches them', async () => {
+    await useAppStore.getState().hideMail({ kind: 'zone', value: 'away' });
+    await show({ mails: [LEE, ...FIVE, ...NEWS] });
+    await screen.findByRole('button', { name: /^Open Lee Marsh/ }, WAIT);
+    expect(rowNames()).toHaveLength(1);
+    await press({ name: /^Search/ });
+
+    await search({ words: 'example' });
+    await waitFor(() => expect(rowNames()).toHaveLength(7), WAIT);
+    await search({ words: 'terms 25' });
+
+    await waitFor(() => expect(rowNames()).toEqual(['Open Cascadia 25: Terms 25']), WAIT);
+    await strike('j', 'Enter');
+    await waitFor(() => expect(textOnScreen()).toBe('The terms number 25.'), WAIT);
+  });
+
+  it('shows three of many, then all, and closes one that is pressed', async () => {
+    await show({ mails: FIVE });
+    await press({ name: /^Search/ });
+    await search({ words: 'cascadia' });
+    await waitFor(() => expect(rowNames()).toHaveLength(3), WAIT);
+
+    await press({ name: /^Show all 5/ });
+    expect(rowNames()).toHaveLength(5);
+    await press({ name: /Notices/ });
+    expect(rowNames()).toHaveLength(0);
+    await press({ name: /Notices/ });
+    expect(rowNames()).toHaveLength(5);
+  });
+
+  it('leaves the groups as they were when it ends', async () => {
+    await useAppStore.getState().hideMail({ kind: 'zone', value: 'away' });
+    await show({ mails: FIVE });
+    await press({ name: /^Search/ });
+    await search({ words: 'cascadia' });
+    await waitFor(() => expect(rowNames()).toHaveLength(3), WAIT);
+    await press({ name: /^Put away/ });
+    expect(rowNames()).toHaveLength(0);
+
+    await search({ words: '' });
+
+    expect(rowNames()).toHaveLength(0);
+    expect(useAppStore.getState().mailHides).toMatchObject([{ kind: 'zone', value: 'away' }]);
+    await press({ name: /^Put away/ });
+    await screen.findByRole('button', { name: /Notices/ }, WAIT);
+    expect(rowNames()).toHaveLength(0);
   });
 });

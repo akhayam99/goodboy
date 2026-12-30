@@ -1,9 +1,9 @@
 import { EmptyLine } from '@goodboy/ui';
 import { useRef } from 'react';
-import type { MailZone } from '../../view/mailViewTypes';
 import type { MailActions } from '../../hooks/useMailActions';
+import type { MailFolds } from '../../hooks/useMailFolds';
 import { hasMailOnBoard } from '../../view/hasMailOnBoard';
-import type { MailBoard, MailOpenPile } from '../../view/mailEntryTypes';
+import type { MailBoard } from '../../view/mailEntryTypes';
 import type { MailOpen } from '../mailOpenTypes';
 import { useMailSteady } from '../../hooks/useMailSteady';
 import { MailAway } from './MailAway';
@@ -15,13 +15,10 @@ type Props = {
   readonly isReadWhole: boolean;
   readonly hasMail: boolean;
   readonly isSearching: boolean;
-  readonly folded: ReadonlyArray<MailZone>;
-  readonly openPile: MailOpenPile | null;
+  readonly folds: MailFolds;
   readonly cursor: string | null;
   readonly actions: MailActions;
   readonly onOpen: MailOpen;
-  readonly onToggleZone: (zone: MailZone) => void;
-  readonly onOpenPile: (openPile: MailOpenPile | null) => void;
 };
 
 export const MailHome = ({
@@ -29,13 +26,10 @@ export const MailHome = ({
   isReadWhole,
   hasMail,
   isSearching,
-  folded,
-  openPile,
+  folds,
   cursor,
   actions,
   onOpen,
-  onToggleZone,
-  onOpenPile,
 }: Props) => {
   const contentRef = useRef<HTMLDivElement>(null);
   useMailSteady({ contentRef });
@@ -58,26 +52,17 @@ export const MailHome = ({
       {board.know.length === 0 ? null : (
         <MailKnow
           entries={board.know}
-          isFolded={folded.includes('know')}
+          isFolded={folds.folded.includes('know')}
           cursor={cursor}
           actions={actions}
           onOpen={onOpen}
-          onToggle={() => onToggleZone('know')}
+          onToggle={() => folds.toggleZone({ zone: 'know' })}
         />
       )}
       {board.piles.length === 0 &&
       board.hiddenPiles.length === 0 &&
       board.hiddenSenders.length === 0 ? null : (
-        <MailAway
-          board={board}
-          isFolded={folded.includes('away')}
-          openPile={openPile}
-          cursor={cursor}
-          actions={actions}
-          onOpen={onOpen}
-          onToggle={() => onToggleZone('away')}
-          onOpenPile={onOpenPile}
-        />
+        <MailAway board={board} folds={folds} cursor={cursor} actions={actions} onOpen={onOpen} />
       )}
     </div>
   );

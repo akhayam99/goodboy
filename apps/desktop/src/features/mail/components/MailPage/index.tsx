@@ -1,6 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { PaneShell, SearchField, SkeletonRows, useEscapeLayer } from '@goodboy/ui';
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
 import { NAMES } from '../../../../shared/utils/names';
@@ -8,6 +8,7 @@ import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useMailActions } from '../../hooks/useMailActions';
 import { useMailAsk } from '../../hooks/useMailAsk';
+import { useMailFolds } from '../../hooks/useMailFolds';
 import { useMailInbox } from '../../hooks/useMailInbox';
 import { useMailKeys } from '../../hooks/useMailKeys';
 import { useMailOpening } from '../../hooks/useMailOpening';
@@ -15,7 +16,6 @@ import { useMailSelection } from '../../hooks/useMailSelection';
 import { hasMailOnBoard } from '../../view/hasMailOnBoard';
 import { mailBoardOf } from '../../view/mailBoardOf';
 import { mailReadingLineOf } from '../../view/mailReadingLineOf';
-import type { MailOpenPile } from '../../view/mailEntryTypes';
 import { mailHomeEntriesOf } from '../../view/mailHomeEntriesOf';
 import type { MailKnownSender, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
@@ -48,7 +48,6 @@ export const MailPage = ({ workspaceId }: Props) => {
   const actions = useMailActions();
   const hides = useAppStore((state) => state.mailHides);
   const [search, setSearch] = useState<string | null>(null);
-  const [openPile, setOpenPile] = useState<MailOpenPile | null>(null);
   const board = useMemo(
     () =>
       read.view === null
@@ -70,13 +69,18 @@ export const MailPage = ({ workspaceId }: Props) => {
     now: read.now,
     onSeen: actions.seen,
   });
-  const folded = read.view?.hidden.zones ?? NO_ZONES;
+  const folds = useMailFolds({
+    board,
+    zones: read.view?.hidden.zones ?? NO_ZONES,
+    search: search ?? '',
+    actions,
+  });
   useMailAsk({ workspaceId, groups, hiddenGroups, selection });
 
   useEscapeLayer(() => setSearch(null), search !== null && selection.entry === null);
 
   const cursor = useMailKeys({
-    entries: mailHomeEntriesOf({ board, folded, openPile }),
+    entries: mailHomeEntriesOf({ board, folded: folds.folded, openPiles: folds.openPiles }),
     selection,
     actions,
     onSearch: () => setSearch((current) => current ?? ''),
@@ -93,14 +97,6 @@ export const MailPage = ({ workspaceId }: Props) => {
   const isUnread = read.hasFailed && !read.isReading && read.messages.length === 0;
   const isLoading = !isUnread && (board === null || (read.isReading && !hasMailOnBoard({ board })));
   const isUnshown = !isUnconnected && read.accounts !== null && read.shownCount === 0;
-
-  const toggleZone = useCallback(
-    (zone: MailZone) => {
-      const change = folded.includes(zone) ? actions.show : actions.hide;
-      void change({ kind: 'zone', value: zone });
-    },
-    [folded, actions],
-  );
 
   if (selection.entry !== null && selection.group !== null) {
     return (
@@ -192,13 +188,10 @@ export const MailPage = ({ workspaceId }: Props) => {
                       isReadWhole={read.isReadWhole}
                       hasMail={read.messages.length > 0}
                       isSearching={(search ?? '').trim() !== ''}
-                      folded={folded}
-                      openPile={openPile}
+                      folds={folds}
                       cursor={cursor}
                       actions={actions}
                       onOpen={selection.open}
-                      onToggleZone={toggleZone}
-                      onOpenPile={setOpenPile}
                     />
                     <MailSentMissing accountIds={read.sentMissing} />
                     <MailMissing read={read} />

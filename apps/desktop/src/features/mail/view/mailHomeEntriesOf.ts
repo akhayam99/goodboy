@@ -5,12 +5,16 @@ import type { MailZone } from './mailViewTypes';
 type Params = {
   readonly board: MailBoard | null;
   readonly folded: ReadonlyArray<MailZone>;
-  readonly openPile: MailOpenPile | null;
+  readonly openPiles: ReadonlyArray<MailOpenPile>;
 };
 
 const NOTHING: ReadonlyArray<MailEntry> = [];
 
-export const mailHomeEntriesOf = ({ board, folded, openPile }: Params): ReadonlyArray<MailEntry> =>
+export const mailHomeEntriesOf = ({
+  board,
+  folded,
+  openPiles,
+}: Params): ReadonlyArray<MailEntry> =>
   board === null
     ? NOTHING
     : [
@@ -18,5 +22,5 @@ export const mailHomeEntriesOf = ({ board, folded, openPile }: Params): Readonly
         ...(folded.includes('know') ? NOTHING : board.know),
         ...(folded.includes('away')
           ? NOTHING
-          : board.piles.flatMap((pile) => mailPileShownOf({ pile, openPile }))),
+          : board.piles.flatMap((pile) => mailPileShownOf({ pile, openPiles }))),
       ];
