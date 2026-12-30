@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IsoDateTime, SessionExternalTask, SessionId } from '@goodboy/types';
+import type { SessionExternalTask } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import {
   importStore,
@@ -16,17 +16,16 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
-const SESSION_ID = 'session-ledger' as SessionId;
-const SESSION = aSession({ id: SESSION_ID, goal: 'Reconcile the ledger export' });
+const SESSION = aSession({ goal: 'Reconcile the ledger export' });
 const PROJECT = aProject({ name: 'ledger-core', workspaceId: SESSION.workspaceId });
 const TALK = {
-  sessionId: SESSION_ID,
+  sessionId: SESSION.id,
   provider: 'slack',
   externalId: 'D0:0',
   identifier: 'Ada Moretti',
   title: 'Slack messages',
   url: '',
-  createdAt: '2026-12-27T00:00:00.000Z' as IsoDateTime,
+  createdAt: SESSION.createdAt,
 } satisfies SessionExternalTask;
 const TICKET = {
   ...TALK,
@@ -44,7 +43,7 @@ type PreviewParams = {
 const previewOf = ({ task }: PreviewParams) =>
   taskBranchPreview({
     state: useAppStore.getState(),
-    sessionId: SESSION_ID,
+    sessionId: SESSION.id,
     projectId: PROJECT.id,
     task,
   });
