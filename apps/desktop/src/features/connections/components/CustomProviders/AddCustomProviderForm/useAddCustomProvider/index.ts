@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { CustomPreset } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../../store';
+import { CHECK_BROKEN } from '../../../CHECK_BROKEN';
 import { probeCustomProvider, type CustomProbeList } from '../../probeCustomProvider';
 import { probeFailureMessage } from '../../probeFailureMessage';
 import { publicCatalogOf } from '../../publicCatalogOf';
@@ -52,14 +53,28 @@ export const useAddCustomProvider = ({ preset, onDone }: Params) => {
     const request = latest.current;
     setPhase('testing');
     setError(null);
-    const result = await probeCustomProvider({ baseUrl, apiKey, catalog });
+    const result = await probeCustomProvider({ baseUrl, apiKey, catalog }).catch(() => ({
+      kind: 'broken' as const,
+    }));
     if (request !== latest.current) {
+      return;
+    }
+    if (result.kind === 'broken') {
+      setDrafts([]);
+      setPhase('idle');
+      setError(CHECK_BROKEN);
       return;
     }
     if (result.kind !== 'ok') {
       setDrafts([]);
       setPhase('idle');
       setError(probeFailureMessage({ result }));
+      return;
+    }
+    if (result.models.length === 0) {
+      setDrafts([]);
+      setPhase('idle');
+      setError(`${result.host} lists no model you can add. Nothing was saved.`);
       return;
     }
     setList(result);

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { checkAcpCommand, type AcpPreset } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../store';
+import { CHECK_BROKEN } from '../../CHECK_BROKEN';
 import { acpProbeMessage } from '../acpProbeMessage';
 import { probeAcpAgent } from '../probeAcpAgent';
 
@@ -35,8 +36,15 @@ export const useAddAcpAgent = ({ preset, onDone }: Params) => {
     const request = latest.current;
     setPhase('testing');
     setError(null);
-    const result = await probeAcpAgent({ command: checked.command, args: checked.args });
+    const result = await probeAcpAgent({ command: checked.command, args: checked.args }).catch(
+      () => ({ kind: 'broken' as const }),
+    );
     if (request !== latest.current) {
+      return;
+    }
+    if (result.kind === 'broken') {
+      setPhase('idle');
+      setError(CHECK_BROKEN);
       return;
     }
     if (result.kind !== 'ok') {

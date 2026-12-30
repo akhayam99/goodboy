@@ -13,6 +13,7 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
   const form = useAddAcpAgent({ preset, onDone });
   const isBusy = form.phase === 'testing' || form.phase === 'saving';
   const isTested = form.phase === 'tested' || form.phase === 'saving';
+  const isEveryToolAsked = preset?.isEveryToolAsked === true;
   const isReady = form.name.trim() !== '' && form.command.trim() !== '';
 
   return (
@@ -47,12 +48,20 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
           onChange={(event) => form.changeField({ field: 'argsText', value: event.target.value })}
         />
       </Field>
-      {isTested ? (
+      {isTested && !isEveryToolAsked ? (
         <Notice
           tone="success"
           placement="inline"
           title="The agent answers"
           body="It asks before it changes anything. Its price is unknown."
+        />
+      ) : null}
+      {isTested && isEveryToolAsked ? (
+        <Notice
+          tone="success"
+          placement="inline"
+          title="The agent answers"
+          body="It asks before every tool: allow each, or use Full access."
         />
       ) : null}
       <FormActions error={form.error}>
