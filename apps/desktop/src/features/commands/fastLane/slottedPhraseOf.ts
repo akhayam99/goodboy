@@ -186,17 +186,18 @@ export const slottedPhraseOf = ({ text, schema }: Params): SlottedPhrase | null 
   const said = new Set(
     words.filter((word) => word.startsWith('{')).map((word) => word.slice(1, -1)),
   );
-  let open: Array<Arg> = Object.entries(schema)
+  const sayable = Object.entries(schema).filter(([, spec]) => spec.fromScreen === undefined);
+  let open: Array<Arg> = sayable
     .filter(([name, spec]) => isRequired({ spec }) && !said.has(name))
     .map(([name, spec]) => ({ name, spec }));
-  let spare: Array<Arg> = Object.entries(schema)
+  let spare: Array<Arg> = sayable
     .filter(
       ([name, spec]) =>
         spec.isOptional === true && spec.isScreenDefault !== true && !said.has(name),
     )
     .map(([name, spec]) => ({ name, spec }));
   const fixed: { [name: string]: RawArg } = {};
-  const texts = Object.entries(schema)
+  const texts = sayable
     .filter(([name, spec]) => spec.kind === 'text' && !said.has(name))
     .map(([name, spec]) => ({ name, spec }));
   const textArg = texts[0];

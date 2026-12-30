@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 vi.mock('../../../open/openLinkOrThrow', () => ({ openLinkOrThrow: vi.fn(async () => undefined) }));
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   insertWorkspace,
   upsertIntegrationBinding,
@@ -26,6 +26,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
   buildStoryWorkspace,
+  connectedAnthropicState,
   emptyOverrides,
   importStore,
   openStorySqlite,
@@ -139,7 +140,7 @@ const draw = async (rights: Write, handlers: Handlers = {}) => {
 };
 
 const place = () => ({ workspaceId, channelId: 'C1', threadTs: tsAt({ at: 100 }) });
-const dock = () => within(screen.getByRole('region', { name: 'Next step' }));
+const dock = () => within(screen.getByRole('region', { name: 'Reply' }));
 const button = (name: string) => screen.getByRole('button', { name });
 const field = () => screen.getByRole('textbox', { name: 'Reply in #payments-api' });
 const type = (value: string) => fireEvent.change(field(), { target: { value } });
@@ -183,8 +184,10 @@ describe('a key that can only read', () => {
     button('Let it reply');
     expect(screen.queryByRole('button', { name: 'Reply' })).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Reply in #payments-api' })).toBeNull();
-    button('Create a task');
+    fireEvent.click(button('Ask, only you see it'));
+    await screen.findByRole('button', { name: 'Create a task' }, WAIT);
     button('Start a session');
+    dock().getByText(LINE);
   });
 
   it('shows the reactions of others and none to press', async () => {
@@ -217,6 +220,42 @@ describe('a key that can only read', () => {
       followedChannels: [{ id: 'C1', name: 'payments-api' }],
       isToldWhenNamed: true,
     });
+  });
+
+  it('leaves the focus in Ask when the key is mended while I type there', async () => {
+    useAppStore.setState(connectedAnthropicState());
+    await draw(READ_ONLY);
+    fireEvent.click(button('Ask, only you see it'));
+    const ask = await screen.findByRole('textbox', { name: 'Ask, only you see it' }, WAIT);
+    fireEvent.click(button('Let it reply'));
+    const steps = await connectSteps();
+    act(() => ask.focus());
+    fireEvent.change(ask, { target: { value: 'is this' } });
+    fireEvent.paste(steps, { clipboardData: { getData: () => 'xoxp-1-stand-in-key-of-robin' } });
+    await screen.findByRole('textbox', { name: 'Reply in #payments-api' }, WAIT);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(document.activeElement).toBe(ask);
+  });
+
+  it('shows the steps or a form of the column, never both', async () => {
+    await draw(READ_ONLY);
+    fireEvent.click(button('Ask, only you see it'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Start a session' }, WAIT));
+    const goal = await screen.findByRole('textbox', { name: 'Session goal' }, WAIT);
+    fireEvent.click(button('Let it reply'));
+    await connectSteps();
+    await screen.findByRole('button', { name: 'Ask, only you see it' }, WAIT);
+
+    fireEvent.keyDown(document.body, { key: 'a', code: 'KeyA' });
+    await waitFor(
+      () => expect(screen.queryByRole('button', { name: 'Ask, only you see it' })).toBeNull(),
+      WAIT,
+    );
+    await waitFor(
+      () => expect(screen.queryByRole('region', { name: 'Connect Slack' })).toBeNull(),
+      WAIT,
+    );
+    await waitFor(() => expect(document.activeElement).toBe(goal), WAIT);
   });
 
   it('goes back to the thread when the steps are closed', async () => {
@@ -343,7 +382,7 @@ describe('a key that can only read', () => {
   it('stays quiet about a right it does not know', async () => {
     await draw(UNKNOWN);
 
-    button('Reply');
+    field();
     button('Add a reaction');
     expect(screen.queryByText(LINE)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Let it reply' })).toBeNull();
@@ -356,7 +395,6 @@ describe('a no that a press gets back', () => {
     posted.mockImplementationOnce(() => {
       throw answer;
     });
-    fireEvent.click(button('Reply'));
     type('on it');
     fireEvent.click(button('Send to #payments-api'));
   };
@@ -452,7 +490,7 @@ describe('a no that a press gets back', () => {
     fireEvent.click(button('Let it react'));
     await connectAgain();
 
-    await screen.findByRole('button', { name: 'Reply' }, WAIT);
+    await screen.findByRole('textbox', { name: 'Reply in #payments-api' }, WAIT);
     expect(screen.queryByText("This key can't add reactions")).toBeNull();
   });
 });

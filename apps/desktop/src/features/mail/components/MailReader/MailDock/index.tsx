@@ -9,6 +9,7 @@ import { NAMES } from '../../../../../shared/utils/names';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import type { MailActions } from '../../../hooks/useMailActions';
 import { useMailDock } from '../../../hooks/useMailDock';
+import { useMailOpenAsk } from '../../../hooks/useMailOpenAsk';
 import type { MailProjectRef } from '../../../inbox/mailProjectsOf';
 import { isAutomaticMail } from '../../../rules/isAutomaticMail';
 import type { MailEntry } from '../../../view/mailEntryTypes';
@@ -33,6 +34,9 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
   const { imitation, row } = entry;
   const { pressedKey, press } = usePressed();
   const [isTaskOpen, setIsTaskOpen] = useState(false);
+  const isAnswerShown = dock.draft !== null || dock.session !== null;
+  const isAsking = !isAnswerShown && !isTaskOpen;
+  useMailOpenAsk({ workspaceId, entry, dock, isFieldShown: isAsking });
   if (imitation?.reason === 'unsigned') {
     return (
       <DockFrame error={null}>
@@ -77,8 +81,6 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
     return null;
   }
   const link = mailLinkOf({ message });
-  const isAnswerShown = dock.draft !== null || dock.session !== null;
-  const isAsking = !isAnswerShown && !isTaskOpen;
   const job = dockJobOf({
     work: row.turn === 'yours' ? row.work : 'none',
     name: entry.title.split(' ')[0] ?? entry.title,

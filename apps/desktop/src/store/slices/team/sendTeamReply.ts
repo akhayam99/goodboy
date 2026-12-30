@@ -96,13 +96,15 @@ const post = async ({ isAgain, ...look }: PostParams): Promise<Outcome> => {
 };
 
 const sentMessageOf = ({ message, threadTs }: SentParams): TeamMessage => {
-  const { ts, userId, text, subtype, reactions } = message;
+  const { ts, userId, botId, text, subtype, reactions } = message;
   return {
     ts,
     threadTs: threadTs === TEAM_TALK ? null : threadTs,
     userId,
     robotName: null,
     isRobot: false,
+    isPostedByApp: botId !== null,
+    isAttachmentText: false,
     text,
     fileNames: [],
     subtype,

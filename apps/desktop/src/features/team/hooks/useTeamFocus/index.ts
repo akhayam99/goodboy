@@ -1,3 +1,4 @@
+import { appScrollIntoView } from '@goodboy/ui';
 import { useCallback, useEffect, useRef, type FocusEvent, type RefObject } from 'react';
 import { focusedElement } from '../../../../shared/utils/focusedElement';
 
@@ -5,6 +6,7 @@ type Params = {
   readonly contentRef: RefObject<HTMLElement | null>;
   readonly rowKeys: ReadonlyArray<string>;
   readonly leftKey: string | null;
+  readonly cursor: string | null;
 };
 
 type RowParams = Pick<Params, 'contentRef'> & {
@@ -17,15 +19,15 @@ type TeamFocus = {
 
 const ROW = '[data-team-row]';
 
-const focusTeamRow = ({ contentRef, key }: RowParams): void => {
-  const rows = [...(contentRef.current?.querySelectorAll<HTMLElement>(ROW) ?? [])];
-  rows
-    .find((row) => row.dataset.teamRow === key)
-    ?.querySelector<HTMLElement>('button')
-    ?.focus();
-};
+const drawnRowOf = ({ contentRef, key }: RowParams): HTMLElement | undefined =>
+  [...(contentRef.current?.querySelectorAll<HTMLElement>(ROW) ?? [])].find(
+    (row) => row.dataset.teamRow === key,
+  );
 
-export const useTeamFocus = ({ contentRef, rowKeys, leftKey }: Params): TeamFocus => {
+const focusTeamRow = ({ contentRef, key }: RowParams): void =>
+  drawnRowOf({ contentRef, key })?.querySelector<HTMLElement>('button')?.focus();
+
+export const useTeamFocus = ({ contentRef, rowKeys, leftKey, cursor }: Params): TeamFocus => {
   const focused = useRef<{ readonly key: string; readonly index: number } | null>(null);
   const keysRef = useRef(rowKeys);
   keysRef.current = rowKeys;
@@ -40,6 +42,12 @@ export const useTeamFocus = ({ contentRef, rowKeys, leftKey }: Params): TeamFocu
       focusTeamRow({ contentRef, key: leftKey });
     }
   }, [leftKey, contentRef]);
+
+  useEffect(() => {
+    if (cursor !== null) {
+      appScrollIntoView({ element: drawnRowOf({ contentRef, key: cursor }), block: 'nearest' });
+    }
+  }, [cursor, contentRef]);
 
   useEffect(() => {
     const last = focused.current;

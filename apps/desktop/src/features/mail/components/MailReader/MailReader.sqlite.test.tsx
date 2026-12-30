@@ -180,7 +180,7 @@ describe('a task from a mail', () => {
     });
   });
 
-  it('shows the link of the mail before the press and sends it, without its codes', async () => {
+  it('says it ends with the link of the mail and sends it, without its codes', async () => {
     const sent: Array<unknown> = [];
     await openMail({
       message: {
@@ -204,7 +204,7 @@ describe('a task from a mail', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Create a task' }, WAIT));
 
     await screen.findByText('Draft by Claude, from this mail', undefined, WAIT);
-    screen.getByText(LINK);
+    screen.getByText('Link to this mail');
     expect(prompts.mock.calls[0]?.[0]).toContain('Refunds are off.');
     expect(prompts.mock.calls[0]?.[0]).not.toContain('ghp_');
     fireEvent.click(screen.getByRole('combobox', { name: 'Team' }));

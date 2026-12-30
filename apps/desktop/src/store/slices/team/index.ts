@@ -6,11 +6,9 @@ import { clearTeamChat } from './clearTeamChat';
 import { dropTeamTurn } from './dropTeamTurn';
 import { lookAtTeamAgain } from './lookAtTeamAgain';
 import { noteTeamOnScreen } from './noteTeamOnScreen';
-import { noteTeamTask } from './noteTeamTask';
-import { putTeamDraft } from './putTeamDraft';
+import { putTeamAside } from './putTeamAside';
 import { settleTeamTurn } from './settleTeamTurn';
 import { takeTeamAsk } from './takeTeamAsk';
-import { undoTeamDraft } from './undoTeamDraft';
 import { writeTeamReply } from './writeTeamReply';
 
 export const createTeamSlice = ({ set, get }: SliceDeps) => {
@@ -31,16 +29,18 @@ export const createTeamSlice = ({ set, get }: SliceDeps) => {
     undoTeamMark: later((actions) => actions.undoTeamMark),
     pressTeamReaction: later((actions) => actions.pressTeamReaction),
     sendTeamReply: later((actions) => actions.sendTeamReply),
+    undoTeamDraft: later((actions) => actions.undoTeamDraft),
+    noteTeamTask: later((actions) => actions.noteTeamTask),
+    putTeamDraft: later((actions) => actions.putTeamDraft),
     leaveTeamChannels: later((actions) => actions.leaveTeamChannels),
+    forgetTeamWays: later((actions) => actions.forgetTeamWays),
     quietTeamCalls: later((actions) => actions.quietTeamCalls),
     writeTeamReply: writeTeamReply({ set, get }),
-    putTeamDraft: putTeamDraft({ set, get }),
-    undoTeamDraft: undoTeamDraft({ set, get }),
     beginTeamTurn: beginTeamTurn({ set, get }),
-    settleTeamTurn: settleTeamTurn({ set, get }),
+    settleTeamTurn: settleTeamTurn({ set }),
     dropTeamTurn: dropTeamTurn({ set }),
     clearTeamChat: clearTeamChat({ set }),
-    noteTeamTask: noteTeamTask({ set }),
+    putTeamAside: putTeamAside({ set }),
     lookAtTeamAgain: lookAtTeamAgain({ set }),
     askTeamDraft: askTeamDraft({ set }),
     takeTeamAsk: takeTeamAsk({ set, get }),

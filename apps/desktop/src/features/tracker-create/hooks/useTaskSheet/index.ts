@@ -4,6 +4,7 @@ import { isAttributionEnabled } from '../../../../shared/utils/attribution';
 import { createTask, type CreateTaskResult } from '../../createTask';
 import { readTasksMadeFrom } from '../../hosts/readTasksMadeFrom';
 import { taskBodyOf } from '../../taskBodyOf';
+import { taskEndingLinesOf } from '../../taskEndingLinesOf';
 import { taskEndingOf } from '../../taskEndingOf';
 import { taskStopOf, type TaskStop } from '../../taskStopOf';
 import type {
@@ -99,8 +100,9 @@ export const useTaskSheet = ({ source, onMade }: Params): TaskSheetState => {
       requestId,
       known,
     });
+    const isFormOver = result.kind === 'made' || (result.kind === 'there' && wasUnsure);
     if (result.kind === 'made' || result.kind === 'there') {
-      onMade?.({ task: result.task });
+      onMade?.({ task: result.task, isFormOver });
     }
     isTaken.current = false;
     setIsCreating(false);
@@ -124,7 +126,10 @@ export const useTaskSheet = ({ source, onMade }: Params): TaskSheetState => {
     retryHosts: hostList.retry,
     where,
     words,
-    ending: taskEndingOf({ text: words.text, permalink, isSigned }),
+    ending: taskEndingLinesOf({
+      ending: taskEndingOf({ text: words.text, permalink, isSigned }),
+      source,
+    }),
     known,
     stop,
     isCreating,

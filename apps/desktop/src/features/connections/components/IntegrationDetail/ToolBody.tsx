@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { appScrollIntoView } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
+import { useAppStore } from '../../../../store';
 import type { KeyBinding } from '../../../../store/slices/integrations/verifyKey';
 import { ConnectTool } from '../../../connect/ConnectTool';
+import { slackKeyLimitOf } from '../../../integrations/slack/slackKeyLimitOf';
 import { hasKeyProblemOf } from '../../model/hasKeyProblemOf';
 import type { ToolState } from '../../model/toolStateOf';
 import { ToolUsesSection } from '../ToolUsesSection';
@@ -25,6 +27,11 @@ const openChannels = (): void => {
 
 export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState }: Props) => {
   const [isRenewing, setIsRenewing] = useState(false);
+  const keyLimit = useAppStore((state) =>
+    binding.provider === 'slack'
+      ? slackKeyLimitOf({ rights: state.teamFeeds[workspaceId]?.reach.rights ?? null })
+      : null,
+  );
   const hasKeyProblem = hasKeyProblemOf({ toolState });
   const renew = () => setIsRenewing(true);
   const stopRenewing = () => setIsRenewing(false);
@@ -53,7 +60,12 @@ export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState
         isPaused={hasKeyProblem}
         onOpenChannels={openChannels}
       />
-      <AccountSection binding={binding} canRenew={!isRenewing && !hasKeyProblem} onRenew={renew} />
+      <AccountSection
+        binding={binding}
+        keyLimit={hasKeyProblem ? null : keyLimit}
+        canRenew={!isRenewing && !hasKeyProblem}
+        onRenew={renew}
+      />
       <ToolOwnSections workspaceId={workspaceId} binding={binding} />
     </>
   );

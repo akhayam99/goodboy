@@ -2,6 +2,7 @@ import { isCodeShaped } from './isCodeShaped';
 import { MAIL_CODE_SHAPE } from './MAIL_CODE_SHAPE';
 import { MAIL_CODE_WORDS } from './MAIL_CODE_WORDS';
 import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
+import { maskPasswords } from './maskPasswords';
 
 type Params = { readonly text: string };
 
@@ -9,12 +10,10 @@ const CANDIDATE = new RegExp(
   String.raw`(?<![\p{L}\p{N}]_{0,2})(?:${MAIL_CODE_SHAPE})(?!_{0,2}[\p{L}\p{N}])`,
   'gu',
 );
-const PASSWORD_VALUE =
-  /(?<!\p{L})((?:password|passwort|kennwort|contrase[nñ]a|mot de passe|passcode|pin)[ \t]{0,3}(?:temporanea|temporary|provvisoria|provisoire|temporal)?[ \t]{0,3}[:=][ \t]{0,3}|(?:password|passwort|kennwort|contrase[nñ]a|mot de passe|passcode|pin)[ \t]{1,3}(?:is|[eè]|ist|est|es)[ \t]{1,3}(?=[^\s]{0,40}[\d!#$%^&*]))[^\s]{1,200}/giu;
 const REACH = 80;
 
 export const maskMailCodes = ({ text }: Params): string =>
-  text.replace(PASSWORD_VALUE, '$1[secret]').replace(CANDIDATE, (found: string, offset: number) => {
+  maskPasswords({ text }).replace(CANDIDATE, (found: string, offset: number) => {
     const around = text
       .slice(Math.max(0, offset - REACH), offset + found.length + REACH)
       .replace(MAIL_PLAIN_CODE, ' ');

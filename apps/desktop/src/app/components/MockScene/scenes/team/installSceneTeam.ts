@@ -88,6 +88,7 @@ export const installSceneTeam = ({
     teamFeeds: {},
     teamFailures: failure === null ? {} : { [workspaceId]: failure },
     teamReplies: {},
+    teamAsides: {},
     teamReactions: {},
     slackUsers: { [workspaceId]: people },
     refreshSlackUsers: async () => undefined,

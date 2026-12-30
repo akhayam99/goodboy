@@ -1,25 +1,29 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
-import { Button, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
-import { useCallback, useMemo, useState } from 'react';
-import { usePressed } from '../../../../shared/hooks/usePressed';
-import { countNoun } from '../../../../shared/utils/countNoun';
-import { formatClock } from '../../../../shared/utils/time/formatClock';
+import { cn, DrawerParkedContext, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
+import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
+import { focusedElement } from '../../../../shared/utils/focusedElement';
+import { useAppStore } from '../../../../store';
+import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import type { TeamReactionRefusedParams } from '../../../../store/slices/team/types';
 import type { SlackRefusal } from '../../../integrations/slack/slackRefusalTypes';
 import type { TeamActions } from '../../hooks/useTeamActions';
+import type { TeamAsideDoor } from '../../hooks/useTeamAside';
+import { useTeamColumn } from '../../hooks/useTeamColumn';
 import { useTeamSeen } from '../../hooks/useTeamSeen';
 import { useTeamThread } from '../../hooks/useTeamThread';
+import { useThreadOpenAsk } from '../../hooks/useThreadOpenAsk';
 import { newestTsOf } from '../../rows/newestTsOf';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { TEAM_TALK } from '../../rows/TEAM_TALK';
 import { teamBlocksOf } from '../../view/teamBlocksOf';
 import { teamSpotOf } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
-import { TeamDock } from './TeamDock';
-import { TeamMessage } from './TeamMessage';
+import { LazyTeamAside } from './LazyTeamAside';
+import { TeamPlace } from './TeamPlace';
 import { TeamReaderBar } from './TeamReaderBar';
+import { TeamStaleLine } from './TeamStaleLine';
+import { TeamThreadBlocks } from './TeamThreadBlocks';
 import { TeamThreadProblem } from './TeamThreadProblem';
-import { TeamThreadRule } from './TeamThreadRule';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -28,6 +32,9 @@ type Props = {
   readonly words: TeamWords;
   readonly now: number;
   readonly replyAsks: number;
+  readonly askAsks: number;
+  readonly aside: TeamAsideDoor;
+  readonly isNarrow: boolean | null;
   readonly actions: TeamActions;
   readonly onLeave: () => void;
   readonly onBack: () => void;
@@ -47,12 +54,14 @@ export const TeamReaderPane = ({
   words,
   now,
   replyAsks,
+  askAsks,
+  aside,
+  isNarrow,
   actions,
   onLeave,
   onBack,
 }: Props) => {
   const { channel, view, failure, readAgain, retry } = useTeamThread({ workspaceId, thread });
-  const { pressedKey, press } = usePressed();
   const [isWhole, setIsWhole] = useState(false);
   const [refusedReaction, setRefusedReaction] = useState<SlackRefusal | null>(null);
   const noteRefusal = useCallback(
@@ -70,7 +79,7 @@ export const TeamReaderPane = ({
   const shownTs = isReadingReplies
     ? null
     : newestTsOf({ times: [messages.at(-1)?.ts, view.readToTs] });
-  useTeamSeen({ workspaceId, thread, shownTs });
+  useTeamSeen({ workspaceId, thread, shownTs: isNarrow === true && aside.isOpen ? null : shownTs });
   const blocks = useMemo(
     () =>
       teamBlocksOf({
@@ -87,101 +96,153 @@ export const TeamReaderPane = ({
     () => teamSpotOf({ channelId: thread.channelId, words }),
     [thread.channelId, words],
   );
+  const { channelId, threadTs } = thread;
+  const place = { workspaceId, channelId, threadTs };
+  const isWholeRead = failure === null && !isReadingReplies && messages.length > 0;
+  const hasTurns = useAppStore(
+    (state) => (state.teamChats[teamThreadKeyOf(place)] ?? []).length > 0,
+  );
+  const canAsk = isWholeRead || hasTurns;
+  const articleRef = useRef<HTMLElement>(null);
+  const threadRef = useRef<HTMLDivElement>(null);
+  const column = useTeamColumn({
+    workspaceId,
+    thread,
+    aside,
+    isNarrow,
+    canAsk,
+    replyAsks,
+    askAsks,
+    threadRef,
+    articleRef,
+  });
+  const text = { workspaceId, thread, messages, words };
+  useThreadOpenAsk({ ...text, isWholeRead, canAsk, aside, column });
+  const finishSend = (): void => {
+    const focused = focusedElement();
+    if (focused === null || threadRef.current?.contains(focused) === true) {
+      articleRef.current?.focus();
+    }
+    readAgain();
+  };
   const isWholeTalk = thread.threadTs === TEAM_TALK;
-  const earlier = isWholeTalk
-    ? { one: 'earlier message', many: 'earlier messages' }
-    : { one: 'earlier reply', many: 'earlier replies' };
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <TeamReaderBar
-        workspaceId={workspaceId}
-        thread={thread}
-        row={row}
-        spot={spot}
-        peopleCount={people.size}
-        actions={actions}
-        onLeave={onLeave}
-        onBack={onBack}
-      />
-      <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-default">
-        <PageColumn width="measure">
-          <article
-            aria-label={isWholeTalk ? `Messages with ${spot.name}` : `Thread in ${spot.label}`}
-            className="flex w-full min-w-0 max-w-150 flex-col gap-default"
-          >
-            {failure === null ? null : (
-              <TeamThreadProblem
+    <>
+      <div
+        ref={threadRef}
+        className={cn(
+          '@container flex min-h-0 min-w-0 flex-1 flex-col',
+          aside.isOpen && '@max-[720px]/team:hidden',
+        )}
+      >
+        <TeamReaderBar
+          workspaceId={workspaceId}
+          thread={thread}
+          row={row}
+          spot={spot}
+          peopleCount={people.size}
+          isAsideOpen={aside.isOpen}
+          actions={actions}
+          onLeave={onLeave}
+          onBack={onBack}
+        />
+        <ScrollFade edge="line" className="min-h-0 flex-1" viewportClassName="pb-default">
+          <PageColumn width="measure">
+            <article
+              ref={articleRef}
+              tabIndex={-1}
+              aria-label={isWholeTalk ? `Messages with ${spot.name}` : `Thread in ${spot.label}`}
+              className="flex w-full min-w-0 max-w-150 flex-col gap-default outline-none"
+            >
+              {failure === null ? null : (
+                <TeamThreadProblem
+                  workspaceId={workspaceId}
+                  thread={thread}
+                  failure={failure}
+                  onRetry={retry}
+                />
+              )}
+              {failure !== null || isReadingReplies || oldSince === null ? null : (
+                <TeamStaleLine since={oldSince} onRetry={retry} />
+              )}
+              <TeamThreadBlocks
                 workspaceId={workspaceId}
                 thread={thread}
-                failure={failure}
-                onRetry={retry}
+                blocks={blocks}
+                words={words}
+                now={now}
+                onReacted={readAgain}
+                onRefusal={noteRefusal}
+                onWhole={() => setIsWhole(true)}
               />
+              {isReadingReplies && failure === null ? (
+                <SkeletonText lines={3} label="Reading this thread" />
+              ) : null}
+            </article>
+          </PageColumn>
+        </ScrollFade>
+        {view === null ? null : (
+          <PageColumn width="measure" className="flex shrink-0 flex-col pb-default">
+            <TeamPlace
+              workspaceId={workspaceId}
+              thread={thread}
+              spot={spot}
+              messages={messages}
+              words={words}
+              isWholeRead={isWholeRead}
+              isFormOpen={column.isFormOpen}
+              isAskShown={!aside.isOpen && canAsk}
+              replyAsks={column.mendAsks}
+              focusAsks={column.replyFocus}
+              askRef={column.askRef}
+              refusedReaction={refusedReaction}
+              onAsk={column.open}
+              onMend={column.park}
+              onDraftAsked={column.followDraft}
+              onMended={() => setRefusedReaction(null)}
+              onSent={finishSend}
+            />
+          </PageColumn>
+        )}
+      </div>
+      {aside.isOpen || column.sheet !== null ? (
+        <DrawerParkedContext value={!aside.isOpen}>
+          <aside
+            ref={column.columnRef}
+            tabIndex={-1}
+            aria-label="Only you see this"
+            className={cn(
+              '@container min-h-0 outline-none w-90 shrink-0 flex-col border-l border-border-soft bg-elevated @max-[720px]/team:w-full @max-[720px]/team:border-l-0',
+              aside.isOpen ? 'flex' : 'hidden',
             )}
-            {failure !== null || isReadingReplies || oldSince === null ? null : (
-              <div role="status" className="flex min-w-0 items-center gap-tight">
-                <span className="min-w-0 truncate text-meta text-warning">
-                  {`Not updated since ${formatClock({ at: oldSince })}`}
-                </span>
-                <Button
-                  variant="quiet"
-                  size="xs"
-                  isBusy={pressedKey === 'retry'}
-                  busyLabel="Retrying"
-                  onClick={() => void press({ key: 'retry', task: retry })}
-                >
-                  Retry
-                </Button>
-              </div>
-            )}
-            {blocks.map((block) => {
-              if (block.kind === 'message') {
-                return (
-                  <TeamMessage
-                    key={block.message.ts}
-                    workspaceId={workspaceId}
-                    thread={thread}
-                    message={block.message}
-                    isJoined={block.isJoined}
-                    words={words}
-                    now={now}
-                    onReacted={readAgain}
-                    onRefusal={noteRefusal}
-                  />
-                );
+          >
+            <Suspense
+              fallback={
+                <div className="p-default">
+                  <SkeletonText lines={3} label="Opening your questions" />
+                </div>
               }
-              return block.kind === 'new' ? (
-                <TeamThreadRule key="new" label="New" tone="new" />
-              ) : (
-                <TeamThreadRule
-                  key={`earlier-${block.key}`}
-                  label={countNoun({ count: block.count, ...earlier })}
-                  onOpen={() => setIsWhole(true)}
-                />
-              );
-            })}
-            {isReadingReplies && failure === null ? (
-              <SkeletonText lines={3} label="Reading this thread" />
-            ) : null}
-          </article>
-        </PageColumn>
-      </ScrollFade>
-      {view === null ? null : (
-        <PageColumn width="measure" className="flex shrink-0 flex-col pb-default">
-          <TeamDock
-            workspaceId={workspaceId}
-            thread={thread}
-            spot={spot}
-            messages={messages}
-            words={words}
-            isWholeRead={failure === null && !isReadingReplies && messages.length > 0}
-            replyAsks={replyAsks}
-            refusedReaction={refusedReaction}
-            onMended={() => setRefusedReaction(null)}
-            onSent={readAgain}
-          />
-        </PageColumn>
-      )}
-    </div>
+            >
+              <LazyTeamAside
+                workspaceId={workspaceId}
+                thread={thread}
+                spot={spot}
+                messages={messages}
+                words={words}
+                isShown={aside.isOpen}
+                isWholeRead={isWholeRead}
+                sheet={column.sheet}
+                onSheet={column.putSheet}
+                onMade={column.noteMade}
+                onClose={column.close}
+                onDraft={column.draftFrom}
+                onShare={column.share}
+              />
+            </Suspense>
+          </aside>
+        </DrawerParkedContext>
+      ) : null}
+    </>
   );
 };

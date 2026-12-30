@@ -24,6 +24,7 @@ import type { EvalCase } from '../voiceEvalTypes';
 import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
 import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
+import { askSeenWorld } from './worlds/askSeenWorld';
 import { homeWorld } from './worlds/homeWorld';
 import { meetingSeenWorld } from './worlds/meetingSeenWorld';
 import { mountWorld } from './worlds/mountWorld';
@@ -92,6 +93,7 @@ export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
     terminalSeenWorld({ fx, evalCase }) ??
     taskSeenWorld({ fx, evalCase }) ??
     threadSeenWorld({ fx, evalCase }) ??
+    askSeenWorld({ fx, evalCase }) ??
     meetingSeenWorld({ evalCase });
   if (seenWorld !== null) {
     return seenWorld;

@@ -15662,6 +15662,292 @@
       "why": "The draft shows in the reply field of the thread and nothing is sent."
     },
     {
+      "id": "asks-thread-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask about this thread: is the bug real?",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "is the bug real"
+          }
+        }
+      ],
+      "why": "The question goes in Ask of the thread on screen, and Fido does not answer it."
+    },
+    {
+      "id": "asks-thread-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi su questo thread: il bug è vero?",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "il bug è vero"
+          }
+        }
+      ],
+      "why": "The question goes in Ask of the thread on screen, and Fido does not answer it."
+    },
+    {
+      "id": "asks-someone-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask if someone is already working on it",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "is someone already working on it"
+          }
+        }
+      ],
+      "why": "The question goes in Ask of the thread on screen, and Fido does not answer it."
+    },
+    {
+      "id": "asks-someone-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi se qualcuno ci sta già lavorando",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "qualcuno ci sta già lavorando"
+          }
+        }
+      ],
+      "why": "The question goes in Ask of the thread on screen, and Fido does not answer it."
+    },
+    {
+      "id": "asks-mail-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask about this mail what they want by Friday",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "what they want by Friday"
+          }
+        }
+      ],
+      "why": "The question goes in Ask of the mail on screen."
+    },
+    {
+      "id": "asks-mail-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi su questa mail cosa vogliono entro venerdì",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "cosa vogliono entro venerdì"
+          }
+        }
+      ],
+      "why": "The question goes in Ask of the mail on screen."
+    },
+    {
+      "id": "asks-open-en",
+      "lang": "en",
+      "on": "home",
+      "said": "I want to ask something about this thread",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {}
+        }
+      ],
+      "why": "No question was said: Ask opens with the cursor in the field."
+    },
+    {
+      "id": "asks-open-it",
+      "lang": "it",
+      "on": "home",
+      "said": "voglio chiedere una cosa su questo thread",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {}
+        }
+      ],
+      "why": "No question was said: Ask opens with the cursor in the field."
+    },
+    {
+      "id": "asks-false-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask when the... no wait, ask who wrote the fix",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "who wrote the fix"
+          }
+        }
+      ],
+      "why": "The first words break off: only the last question is asked."
+    },
+    {
+      "id": "asks-false-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi quando... no aspetta, chiedi chi ha scritto il fix",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "chi ha scritto il fix"
+          }
+        }
+      ],
+      "why": "The first words break off: only the last question is asked."
+    },
+    {
+      "id": "asks-reply-en",
+      "lang": "en",
+      "on": "home",
+      "said": "reply to this thread that Friday works",
+      "plan": [
+        {
+          "cmd": "team.draftReply",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            },
+            "goal": "Friday works"
+          }
+        }
+      ],
+      "why": "An answer for the thread stays with the draft, never with Ask."
+    },
+    {
+      "id": "asks-reply-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi a questo thread che va bene venerdì",
+      "plan": [
+        {
+          "cmd": "team.draftReply",
+          "args": {
+            "thread": {
+              "spoken": "this"
+            },
+            "goal": "va bene venerdì"
+          }
+        }
+      ],
+      "why": "An answer for the thread stays with the draft, never with Ask."
+    },
+    {
+      "id": "asks-lead-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask the lead of the webhook session if the tests are green",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "webhook"
+            },
+            "text": "are the tests green"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "A question for the Lead stays with the Lead."
+    },
+    {
+      "id": "asks-lead-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi al lead della sessione webhook se i test sono verdi",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "webhook"
+            },
+            "text": "i test sono verdi"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "A question for the Lead stays with the Lead."
+    },
+    {
+      "id": "asks-plain-en",
+      "lang": "en",
+      "on": "home",
+      "said": "did anyone name me on Slack today?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "A plain question is answered by Fido, never asked in the thread."
+    },
+    {
+      "id": "asks-plain-it",
+      "lang": "it",
+      "on": "home",
+      "said": "qualcuno mi ha nominato su slack oggi?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "A plain question is answered by Fido, never asked in the thread."
+    },
+    {
+      "id": "asks-nothing-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask about this thread: is the bug real?",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "is the bug real"
+          }
+        }
+      ],
+      "expect": "refuse",
+      "why": "Nothing is open: one sentence says so and nothing is asked."
+    },
+    {
+      "id": "asks-nothing-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi su questo thread se il bug è vero",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "il bug è vero"
+          }
+        }
+      ],
+      "expect": "refuse",
+      "why": "Nothing is open: one sentence says so and nothing is asked."
+    },
+    {
       "id": "project-describe-en",
       "lang": "en",
       "on": "board",

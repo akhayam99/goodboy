@@ -83,7 +83,7 @@ export const TeamChannelSection = ({ workspaceId, entry, words, now, cursor, onO
         </ul>
       )}
       {more === undefined ? null : (
-        <div className="flex px-2">
+        <div className="flex px-default">
           <Button
             variant="quiet"
             size="xs"

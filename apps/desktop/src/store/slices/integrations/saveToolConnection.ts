@@ -100,6 +100,7 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
     if (tool === 'slack') {
       if (slackPersonOf({ state: get(), workspaceId }) !== before) {
         set((state) => withoutTeamDrafts({ state, workspaceId }));
+        void get().forgetTeamWays();
       }
       set((state) => withNewSlackKey({ state, workspaceId }));
       get().lookAtTeamAgain({ workspaceId });

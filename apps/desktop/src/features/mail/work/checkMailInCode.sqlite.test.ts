@@ -31,7 +31,9 @@ import { tauriChatBackend } from '../../workspace-chat/tauriChatBackend';
 import { mailMessageOf } from '../view/testing/mailMessageOf';
 import { askAboutMail } from './askAboutMail';
 import { checkMailInCode } from './checkMailInCode';
+import { mailChatLinesOf } from './mailChatLinesOf';
 import { stopMailCodeCheck } from './stopMailCodeCheck';
+import { CODE_FINDINGS } from './testing/CODE_FINDINGS';
 
 const MAIL = mailMessageOf({
   from: 'nora@northwind.example',
@@ -49,7 +51,8 @@ let runTurn = vi.fn<(params: RunChatTurnParams) => Promise<ChatTurnOutcome>>();
 let cancelTurn = vi.fn<() => Promise<void>>();
 
 const chatRows = () => rowsOf<{ id: string }>({ sql: 'SELECT id FROM chats' });
-const turn = () => useAppStore.getState().mailChats[`${workspaceId}:row-1`]?.[0];
+const turns = () => useAppStore.getState().mailChats[`${workspaceId}:row-1`] ?? [];
+const turn = () => turns()[0];
 const place = () => ({ workspaceId, rowHash: 'row-1', turnId: turn()?.id ?? '' });
 
 const ask = () =>
@@ -146,6 +149,43 @@ describe('checkMailInCode', () => {
     expect(request?.prompt).toContain(ACCOUNT);
     expect(JSON.stringify(request)).not.toMatch(/zebrafish|nora/i);
     expect(request?.workingDir).toBe('/repo/ledger-core');
+  });
+
+  it('covers a key the agent found before it shows it', async () => {
+    const key = 'ghp_abcdefghijklmnopqrstuvwxyz0123456789';
+    runTurn.mockImplementation(async ({ onText }) => {
+      onText(`Answer: It is ${key} in ledger-core/src/refund.ts.`);
+      return { status: 'done' };
+    });
+    await ask();
+
+    await checkMailInCode(place());
+
+    expect(turn()?.check?.found).toContain('ledger-core/src/refund.ts');
+    expect(turn()?.check?.found).not.toContain(key);
+  });
+
+  it.each(CODE_FINDINGS)('keeps the lines and the numbers of: $text', async ({ text }) => {
+    runTurn.mockImplementation(async ({ onText }) => {
+      onText(`Answer: ${text}`);
+      return { status: 'done' };
+    });
+    await ask();
+
+    await checkMailInCode(place());
+
+    expect(turn()?.check?.found).toBe(text);
+    expect(mailChatLinesOf({ turns: turns() }).join('\n')).toContain(text);
+  });
+
+  it('asks the agent for the name of the file, as plain text', async () => {
+    await ask();
+
+    await checkMailInCode(place());
+
+    const prompt = runTurn.mock.calls[0]?.[0].request.prompt;
+    expect(prompt).toContain('and name the file that shows it.');
+    expect(prompt).not.toContain('.ts:line');
   });
 
   it('brings the answer back to the chat and leaves no session and no chat', async () => {

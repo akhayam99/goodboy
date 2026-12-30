@@ -1,4 +1,5 @@
 import type { AnyVoiceCommand } from '../voiceCommand';
+import { LIST_ASK } from './listAsk';
 import { TEAM_DRAFT_REPLY } from './teamDraftReply';
 
-export const TEAM_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [TEAM_DRAFT_REPLY];
+export const TEAM_COMMANDS: ReadonlyArray<AnyVoiceCommand> = [TEAM_DRAFT_REPLY, LIST_ASK];

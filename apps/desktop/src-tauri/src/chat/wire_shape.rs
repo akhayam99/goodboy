@@ -37,6 +37,7 @@ fn wire_shape_chat_turn_args() {
         "images": true,
         "messageId": "m1",
         "cursorMaxMode": true,
+        "isConfinedOnly": true,
     }));
 }
 

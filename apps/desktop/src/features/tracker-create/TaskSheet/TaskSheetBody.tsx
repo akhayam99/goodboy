@@ -1,5 +1,5 @@
-import { Button, ScrollFade, useEscapeLayer } from '@goodboy/ui';
-import { focusedElement } from '../../../shared/utils/focusedElement';
+import { Button, ScrollFade } from '@goodboy/ui';
+import { useFormEscape } from '../../../shared/hooks/useFormEscape';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { useTaskSheet } from '../hooks/useTaskSheet';
 import { TASK_HOST_COPY } from '../TASK_HOST_COPY';
@@ -15,20 +15,18 @@ import { TaskWords } from './TaskWords';
 
 type Props = {
   readonly source: TaskSource;
+  readonly isWhole: boolean;
   readonly onClose: () => void;
   readonly onMade: ((params: TaskMadeParams) => void) | null;
   readonly onShare: ((params: TaskShareParams) => void) | null;
 };
 
-export const TaskSheetBody = ({ source, onClose, onMade, onShare }: Props) => {
+export const TaskSheetBody = ({ source, isWhole, onClose, onMade, onShare }: Props) => {
   const sheet = useTaskSheet({ source, onMade });
   const { where, isCreating } = sheet;
-  useEscapeLayer(() => {
-    if (isCreating || (sheet.made === null && sheet.words.isTyped)) {
-      focusedElement()?.blur();
-      return;
-    }
-    onClose();
+  useFormEscape({
+    isKept: isCreating || (sheet.made === null && sheet.words.isTyped),
+    onClose,
   });
   const isUnsure =
     sheet.trouble?.result.kind === 'unsure' && sheet.trouble.host.id === where.host?.id;
@@ -39,29 +37,32 @@ export const TaskSheetBody = ({ source, onClose, onMade, onShare }: Props) => {
   if (sheet.isHostListRead && sheet.hosts.length === 0) {
     return <TaskNoHost known={sheet.known} kind={source.kind} onClose={onClose} />;
   }
+  const fields = (
+    <div className="flex min-w-0 flex-col gap-default">
+      <TaskKnown known={sheet.known} kind={source.kind} />
+      {sheet.isHostListFailed ? (
+        <ReadFailed text="The connections couldn't be read." onRetry={sheet.retryHosts} />
+      ) : null}
+      <TaskWhere hosts={sheet.hosts} where={where} stop={sheet.stop} isCreating={isCreating} />
+      <TaskWords
+        words={sheet.words}
+        quoteName={source.quoteName}
+        stop={sheet.stop}
+        isCreating={isCreating}
+        isWhole={isWhole}
+      />
+    </div>
+  );
   return (
     <div className="flex w-full min-w-0 flex-col gap-default">
       <div className="flex min-w-0 flex-col gap-1">
-        <ScrollFade className="max-h-[45vh]" viewportClassName="p-0.5" fadeFrom="elevated">
-          <div className="flex min-w-0 flex-col gap-default">
-            <TaskKnown known={sheet.known} kind={source.kind} />
-            {sheet.isHostListFailed ? (
-              <ReadFailed text="The connections couldn't be read." onRetry={sheet.retryHosts} />
-            ) : null}
-            <TaskWhere
-              hosts={sheet.hosts}
-              where={where}
-              stop={sheet.stop}
-              isCreating={isCreating}
-            />
-            <TaskWords
-              words={sheet.words}
-              quoteName={source.quoteName}
-              stop={sheet.stop}
-              isCreating={isCreating}
-            />
-          </div>
-        </ScrollFade>
+        {isWhole ? (
+          fields
+        ) : (
+          <ScrollFade className="max-h-[45vh]" viewportClassName="p-0.5" fadeFrom="elevated">
+            {fields}
+          </ScrollFade>
+        )}
         <TaskEnding lines={sheet.ending} />
       </div>
       <TaskTroubleNotice sheet={sheet} workspaceId={source.workspaceId} />

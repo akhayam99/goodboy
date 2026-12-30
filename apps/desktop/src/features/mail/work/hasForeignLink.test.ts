@@ -28,6 +28,35 @@ describe('hasForeignLink', () => {
   });
 });
 
+describe('hasForeignLink in an account about code', () => {
+  it.each([
+    'Look at loader.py, settle.rs and refund.total.',
+    'It breaks in src/ledger/loader.py:12 or Refund.total_cents.',
+    'The code calls next.js/server/token and api.v2/refund.ts.',
+    'It breaks in ledger-core/acme.billing/refund.rs:142.',
+    'It breaks in /srv/acme.billing/refund.',
+  ])('leaves %s', (text) => {
+    expect(hasForeignLink({ text, allowed: '', isAboutCode: true })).toBe(false);
+  });
+
+  it.each([
+    'Open evil.example/run now.',
+    'Open evil.example:8080/run now.',
+    'Open evil.example?run=1 now.',
+    'Open evil.example/refund.ts:142 now.',
+    'Open //evil.example/run now.',
+    'Open https:/evil.example/run now.',
+    'Open evil.example/acme.billing/run now.',
+    'Open https://ledger-core/evil.example/run now.',
+    'Write to ledger-core/audit@evil.example.',
+    'Look at www.evil.example',
+    'https://evil.example',
+    'Write to audit@evil.example.',
+  ])('counts %s', (text) => {
+    expect(hasForeignLink({ text, allowed: '', isAboutCode: true })).toBe(true);
+  });
+});
+
 describe('mailDraftRefsOf', () => {
   const refs = Array.from({ length: 80 }, (_, index) => `<${index}@acme.example>`);
 

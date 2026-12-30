@@ -2,19 +2,14 @@ import type { SliceDeps } from '../../slice-types';
 import { teamThreadKeyOf } from './teamThreadKeyOf';
 import type { TeamTurnParams } from './types';
 
-export const settleTeamTurn = ({ set, get }: SliceDeps) => {
-  return ({ turn, ...thread }: TeamTurnParams): boolean => {
+export const settleTeamTurn = ({ set }: Pick<SliceDeps, 'set'>) => {
+  return ({ turn, ...thread }: TeamTurnParams): void => {
     const key = teamThreadKeyOf(thread);
-    const turns = get().teamChats[key] ?? [];
-    if (!turns.some(({ id }) => id === turn.id)) {
-      return false;
-    }
     set((state) => ({
       teamChats: {
         ...state.teamChats,
-        [key]: turns.map((item) => (item.id === turn.id ? turn : item)),
+        [key]: (state.teamChats[key] ?? []).map((item) => (item.id === turn.id ? turn : item)),
       },
     }));
-    return true;
   };
 };

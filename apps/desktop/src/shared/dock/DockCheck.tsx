@@ -1,10 +1,11 @@
 import { Button, FieldError, type ButtonIntent } from '@goodboy/ui';
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { NAMES } from '../utils/names';
 import type { DockCheckState } from './dockTypes';
 
 type Props = {
   readonly check: DockCheckState;
+  readonly foundView?: ReactNode;
   readonly stopIntent: ButtonIntent;
   readonly onCheck: () => void;
   readonly onStop: () => void;
@@ -16,14 +17,16 @@ const NOTES = {
   failed: null,
 } as const satisfies Record<Exclude<DockCheckState['status'], 'done'>, string | null>;
 
-export const DockCheck = ({ check, stopIntent, onCheck, onStop }: Props) => {
+export const DockCheck = ({ check, foundView, stopIntent, onCheck, onStop }: Props) => {
   const errorId = useId();
   if (check.status === 'done') {
     return (
       <>
-        <p className="min-w-0 whitespace-pre-line break-words text-ui text-foreground">
-          {check.found}
-        </p>
+        {foundView ?? (
+          <p className="min-w-0 whitespace-pre-line break-words text-ui text-foreground">
+            {check.found}
+          </p>
+        )}
         <span className="text-meta text-faint-foreground">
           {`${check.readBy?.label ?? 'An agent'}, from your code`}
         </span>

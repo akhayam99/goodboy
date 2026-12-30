@@ -15,6 +15,7 @@ import { brandId, type IntegrationCredentialId, type WorkspaceId } from '@goodbo
 import { insertWorkspace } from '@goodboy/db';
 import { aWorkspace } from '@goodboy/types/testing';
 import { aSlackBinding } from '../../../features/integrations/slack/testing/aSlackBinding';
+import { teamWayKeyOf } from '../../../features/team/way/teamWayKeyOf';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -44,7 +45,11 @@ const NEW_KEY = {
   replacesId: null,
 } as const;
 
+const WAY_KEY = teamWayKeyOf({ person: { teamId: 'T-harborline', userId: 'U-ME' } });
+
 let useAppStore: StoryStore;
+
+const store = () => useAppStore.getState();
 
 type RenewParams = {
   readonly credentialId?: IntegrationCredentialId;
@@ -137,6 +142,61 @@ describe('saveToolConnection', () => {
     const { teamReplies, teamReactions } = useAppStore.getState();
     expect(Object.keys(teamReplies)).toHaveLength(kept);
     expect(Object.keys(teamReactions)).toHaveLength(kept);
+  });
+
+  it.each([
+    ['keeps how I write while Slack is the same person', {}, true],
+    ['forgets how I write when Slack is now somebody else', { userId: 'U-OMAR' }, false],
+  ])('%s', async (_what, change, isKept) => {
+    stubStoryInvoke({ slack_connect: null, integration_binding_replace_secret: null });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    await save({ provider: 'slack', config });
+    await store().saveSetting(WAY_KEY, 'short');
+
+    await save({ provider: 'slack', config: { ...config, ...change }, key: renewKey() });
+    await store().forgetTeamWays();
+
+    expect(await store().loadSetting(WAY_KEY)).toBe(isKept ? 'short' : null);
+  });
+
+  it('forgets how I write when Slack is disconnected', async () => {
+    stubStoryInvoke({ slack_connect: null });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    await save({ provider: 'slack', config });
+    await store().saveSetting(WAY_KEY, 'short');
+
+    await store().disconnectIntegration({ workspaceId: WORKSPACE_ID, provider: 'slack' });
+
+    expect(await store().loadSetting(WAY_KEY)).toBeNull();
+    expect(store().settings[WAY_KEY]).toBeUndefined();
+  });
+
+  it('forgets how I write when the workspace with my Slack is merged into another', async () => {
+    stubStoryInvoke({ slack_connect: null });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    const other = aWorkspace({
+      id: brandId<WorkspaceId>({ value: 'northwind' }),
+      slug: 'northwind',
+    });
+    await insertWorkspace({ db: storySqlite(), workspace: other });
+    await save({ provider: 'slack', config });
+    await save({
+      workspaceId: other.id,
+      provider: 'slack',
+      config: { ...config, userId: 'U-OMAR' },
+    });
+    const theirs = teamWayKeyOf({ person: { teamId: 'T-harborline', userId: 'U-OMAR' } });
+    await store().saveSetting(WAY_KEY, 'short');
+    await store().saveSetting(theirs, 'long');
+    useAppStore.setState({ workspaces: [aWorkspace({ id: WORKSPACE_ID }), other] });
+
+    await store().mergeWorkspaces({
+      sourceWorkspaceIds: [WORKSPACE_ID],
+      targetWorkspaceId: other.id,
+    });
+
+    await vi.waitFor(async () => expect(await store().loadSetting(WAY_KEY)).toBeNull());
+    expect(await store().loadSetting(theirs)).toBe('long');
   });
 
   it('gives back a reply the old key could not send, and leaves the other refusals', async () => {

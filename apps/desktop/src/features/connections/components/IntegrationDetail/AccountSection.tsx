@@ -6,11 +6,12 @@ import { ToolSection } from './ToolSection';
 
 type Props = {
   readonly binding: KeyBinding;
+  readonly keyLimit: string | null;
   readonly canRenew: boolean;
   readonly onRenew: () => void;
 };
 
-export const AccountSection = ({ binding, canRenew, onRenew }: Props) => {
+export const AccountSection = ({ binding, keyLimit, canRenew, onRenew }: Props) => {
   const account = toolAccountOf({ binding });
   return (
     <ToolSection label="Account">
@@ -19,6 +20,7 @@ export const AccountSection = ({ binding, canRenew, onRenew }: Props) => {
         <AccountRow
           label="Key"
           primary={account.keyKind}
+          secondary={keyLimit}
           action={
             canRenew ? (
               <Button size="sm" variant="quiet" onClick={onRenew}>

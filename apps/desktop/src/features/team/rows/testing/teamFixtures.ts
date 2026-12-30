@@ -37,6 +37,8 @@ type SaidParams = {
   readonly text?: string;
   readonly thread?: number;
   readonly isRobot?: boolean;
+  readonly isPostedByApp?: boolean;
+  readonly isAttachmentText?: boolean;
   readonly subtype?: string;
   readonly replyCount?: number;
   readonly latestReply?: number;
@@ -49,6 +51,8 @@ export const said = ({
   text = 'the build is green',
   thread,
   isRobot = by === null,
+  isPostedByApp = false,
+  isAttachmentText = false,
   subtype,
   replyCount = 0,
   latestReply,
@@ -59,6 +63,8 @@ export const said = ({
   userId: by,
   robotName: by === null ? 'ledger-core' : null,
   isRobot,
+  isPostedByApp,
+  isAttachmentText,
   text,
   fileNames: [],
   subtype: subtype ?? null,

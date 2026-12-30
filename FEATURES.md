@@ -278,7 +278,7 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 
 [More on mail](docs/features/mail.md)
 
-<a id="threads-that-wait-for-you"></a><a id="when-someone-names-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="ask-about-a-thread"></a><a id="reply-and-react"></a><a id="from-a-thread-to-a-session"></a><a id="from-a-thread-to-a-task"></a><a id="connect-slack"></a>
+<a id="threads-that-wait-for-you"></a><a id="when-someone-names-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="ask-about-a-thread"></a><a id="reply-and-react"></a><a id="drafts-in-your-own-way"></a><a id="from-a-thread-to-a-session"></a><a id="from-a-thread-to-a-task"></a><a id="connect-slack"></a>
 
 ## Team
 
@@ -287,8 +287,8 @@ The Slack threads that wait for you, then the channels you follow. Nothing leave
 - **Threads that wait for you**: Team puts the threads that name you or answer you on top, under For you.
 - **Your channels**: Each channel you follow shows its three newest threads, and a line opens the rest.
 - **Reading a thread**: A thread opens beside the list it came from, with its names, links, lists, code and reactions.
-- **Reply and react**: Press Reply, write, then press the button that names the channel it goes to.
-- **From a thread to a session**: Start a session opens the goal with the thread already in it, and you can edit it first.
+- **Reply and react**: Write in the box under the thread, then press the button that names the channel it goes to.
+- **From a thread to a session**: Start a session, in the column, opens the goal with the thread already in it, and you can edit it first.
 
 [More on team](docs/features/team.md)
 

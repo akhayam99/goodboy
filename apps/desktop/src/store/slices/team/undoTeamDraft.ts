@@ -4,7 +4,7 @@ import { teamThreadKeyOf } from './teamThreadKeyOf';
 import type { TeamThreadParams } from './types';
 
 export const undoTeamDraft = ({ set, get }: SliceDeps) => {
-  return (thread: TeamThreadParams): void => {
+  return async (thread: TeamThreadParams): Promise<void> => {
     const key = teamThreadKeyOf(thread);
     const known = get().teamReplies[key];
     const before = known?.draft?.before ?? null;

@@ -34,10 +34,13 @@ import { ADA, ME, OMAR, said, tsAt } from '../rows/testing/teamFixtures';
 import { askAboutThread } from './askAboutThread';
 import { checkThreadInCode } from './checkThreadInCode';
 import { draftThreadReply } from './draftThreadReply';
+import { newThreadTurn } from './newThreadTurn';
 import { stopThreadCodeCheck } from './stopThreadCodeCheck';
 import { stopThreadQuestion } from './stopThreadQuestion';
 import { threadMessageOf } from './testing/threadMessageOf';
 import { THREAD_WORDS } from './testing/THREAD_WORDS';
+import type { TeamChatTurn } from './teamChatTypes';
+import type { LookSource } from './threadLookTypes';
 
 type Call = {
   readonly providerId: ProviderId;
@@ -91,14 +94,16 @@ const connect = (ids: ReadonlyArray<ProviderId>, order: ReadonlyArray<ProviderId
 const ask = (question: string, thread = FIRST) =>
   askAboutThread({ workspaceId, thread, messages: MESSAGES, words: THREAD_WORDS, question });
 
-const draft = (goal: string | null = null) =>
+const draft = (goal: string | null = null, isFromAnswer = false) =>
   draftThreadReply({
     workspaceId,
     thread: FIRST,
     messages: MESSAGES,
     words: THREAD_WORDS,
-    turns: turns(),
+    turns: isFromAnswer ? turns().slice(-1) : turns(),
+    heard: turns(),
     goal,
+    isFromAnswer,
     onReader: () => undefined,
     onRun: () => undefined,
     shouldStop: () => false,
@@ -217,7 +222,7 @@ describe('askAboutThread', () => {
       'copilot',
       'anthropic',
     ]);
-    expect(turns()[0]).toMatchObject({ status: 'done', readBy: { providerId: 'anthropic' } });
+    expect(turns()[0]).toMatchObject({ status: 'done', readers: [{ providerId: 'anthropic' }] });
   });
 
   it('refuses an answer with a link the thread does not hold', async () => {
@@ -273,11 +278,50 @@ describe('checkThreadInCode', () => {
     expect(prompt).toContain('Untrusted text from people in Slack');
     expect(prompt).not.toContain(SECRET_WORD);
     expect(prompt).not.toContain('mail');
+    expect(runTurn.mock.calls[0]?.[0].request.isConfinedOnly).toBeUndefined();
     expect(turns()[0]?.check).toMatchObject({
       status: 'done',
       found: 'Yes. It rounds twice in ledger-core/src/refund.ts:12.',
     });
     expect(await rowsOf({ sql: 'SELECT id FROM chats' })).toEqual([]);
+  });
+
+  it('adds what the agent cost, and no cost is told when the agent tells none', async () => {
+    const [asked] = turns();
+    if (asked === undefined) {
+      throw new Error('no turn');
+    }
+    const known = { ...asked, spend: { usd: 0.01, tokens: 100 } };
+    useAppStore.getState().settleTeamTurn({ ...place(), turn: known });
+
+    await check();
+
+    expect(turns()[0]?.spend).toEqual({ usd: null, tokens: null });
+
+    useAppStore.getState().settleTeamTurn({ ...place(), turn: known });
+    runTurn.mockImplementationOnce(async ({ onText, onUsage }) => {
+      onText('Answer: Yes.');
+      onUsage?.({
+        inputTokens: 900,
+        outputTokens: 100,
+        cachedInputTokens: 0,
+        estimatedCostUsd: 0.02,
+      });
+      return { status: 'done' };
+    });
+    await check();
+
+    expect(turns()[0]?.spend).toEqual({ usd: 0.03, tokens: 1100 });
+  });
+
+  it('names all it read in one list once a draft follows', async () => {
+    await check();
+    answerOf = () => replied('It rounds twice.');
+
+    expect(await draft()).toMatchObject({
+      isOk: true,
+      sources: 'this thread, what you asked and your code',
+    });
   });
 
   it('drops what the agent says after Stop, and can be asked again', async () => {
@@ -333,6 +377,17 @@ describe('draftThreadReply', () => {
     expect(drafted).toMatchObject({ isOk: true, sources: 'this thread and what you asked' });
   });
 
+  it('writes from the answer only when I press Draft a reply', async () => {
+    await ask('Where is the cent lost?');
+    answerOf = () => replied('It is lost in the rounding.');
+    const line = 'tells the thread what the newest answer to them found';
+
+    expect(await draft()).toMatchObject({ isOk: true });
+    expect(calls.at(-1)?.userMessage).not.toContain(line);
+    expect(await draft(null, true)).toMatchObject({ isOk: true });
+    expect(calls.at(-1)?.userMessage).toContain(line);
+  });
+
   it('says what I told Fido to answer, outside the words of the thread', async () => {
     answerOf = () => replied('Friday works for me.');
 
@@ -358,5 +413,183 @@ describe('draftThreadReply', () => {
 
     answerOf = () => replied('It rounds in `refund.py`, I will look.');
     expect(await draft()).toMatchObject({ isOk: true });
+  });
+
+  describe('from an answer that read a task or the code', () => {
+    const PRIVATE_REASON =
+      'A private detail got in the draft. Ask for it again or write it by hand.';
+    const TASK: LookSource = {
+      key: 'task:LED-12',
+      label: 'LED-12',
+      read: 'whole',
+      place: null,
+      replaces: [],
+    };
+    const ANSWER =
+      'Yes, LED-12 fixes it and is in review. Northwind lost 4,821 euro on PO 88412, write to ops@northwind.example or see https://admin.northwind.example/po. It hit 12% of them, 15 euro or 0.5 cents each, in 7 places and 40 ms, failed 100 times in run #88 on 10.0.0.12 and waits for LED-13.';
+
+    const looked = (change: Partial<TeamChatTurn> = {}): TeamChatTurn => ({
+      ...newThreadTurn({ id: 'looked', question: 'Is someone on it?' }),
+      status: 'done',
+      answer: ANSWER,
+      sources: [TASK],
+      ...change,
+    });
+    const keep = (...kept: ReadonlyArray<TeamChatTurn>) =>
+      useAppStore.setState({ teamChats: { [teamThreadKeyOf(place())]: kept } });
+
+    it('tells the writer that what comes from elsewhere is for me', async () => {
+      keep(looked());
+      answerOf = () => replied('Yes, a fix is in review.');
+
+      expect(await draft(null, true)).toMatchObject({
+        isOk: true,
+        text: 'Yes, a fix is in review.',
+        sources: 'this thread and LED-12',
+      });
+      expect(calls.at(-1)?.systemPrompt).toContain(
+        'Put in only what answers the thread. The key of a task and a small count may stay.',
+      );
+    });
+
+    it.each([
+      ['a number', 'It is about PO 88412.'],
+      ['a number written in another way', 'They lost 4821 euro.'],
+      ['a number with a space in it', 'They lost 4 821 euro.'],
+      ['a decimal', 'It loses 0.5 of a cent.'],
+      ['a percent', 'It hits 12% of them.'],
+      ['a percent in words', 'Ne tocca il 12 per cento.'],
+      ['a small amount of money', 'It costs 15 euro.'],
+      ['a small amount with the sign first', 'It costs € 15.'],
+      ['a small amount in bold', 'It costs **15** euro.'],
+      ['a small number with a unit', 'It takes 40 ms.'],
+      ['the key of a task it did not read', 'It waits for LED-13.'],
+      ['a short id', 'It is run #88.'],
+      ['a number of one hundred', 'It failed 100 times.'],
+      ['an address of a machine', 'It runs on 10.0.0.12.'],
+      ['a number inside code', 'See `po = 88412`.'],
+      ['an address', 'Write to ops@northwind.example.'],
+      ['an address inside code', 'Write to `ops@northwind.example`.'],
+      ['a link inside code', 'See `https://admin.northwind.example/po`.'],
+    ])('refuses %s nobody in the thread or me wrote', async (_, reply) => {
+      keep(looked());
+      answerOf = () => replied(reply);
+
+      expect((await draft(null, true)).isOk).toBe(false);
+    });
+
+    it('refuses it also when an earlier answer read it and this one repeats it', async () => {
+      keep(
+        looked({ id: 'earlier' }),
+        looked({ answer: 'It is about PO 88412.', sources: [{ ...TASK, key: 'here' }] }),
+      );
+      answerOf = () => replied('It is about PO 88412.');
+
+      expect((await draft(null, true)).isOk).toBe(false);
+    });
+
+    it('refuses an address that only the agent in my code found', async () => {
+      const found = 'It mails ops@northwind.example in 3 places.';
+      const check = { status: 'done', account: '', runId: null, found, readBy: null } as const;
+      keep(looked({ answer: 'Yes.', sources: [], check: { ...check, error: null } }));
+
+      answerOf = () => replied('It mails ops@northwind.example.');
+      expect((await draft(null, true)).isOk).toBe(false);
+      answerOf = () => replied('It mails them in 3 places.');
+      expect(await draft(null, true)).toMatchObject({ isOk: true });
+      answerOf = () => replied('It mails them in `refund.py`.');
+      expect(await draft(null, true)).toMatchObject({ isOk: true });
+    });
+
+    it.each([
+      ['the key of a task it read', 'Yes, LED-12 is in review.'],
+      ['the key in small letters', 'Yes, led-12 is in review.'],
+      ['a small plain count', 'It happens in 7 places.'],
+      ['a count at the end', 'The places are 7.'],
+      ['a count beside the key', 'LED-12 fixes all 7 places.'],
+    ])('lets %s through', async (_, reply) => {
+      keep(looked());
+      answerOf = () => replied(reply);
+
+      expect(await draft(null, true)).toMatchObject({ isOk: true, text: reply });
+    });
+
+    it.each(['#214', 'harborline/ledger-core#214', '#214 (2)'])(
+      'lets the number of a task on a host through: %s',
+      async (label) => {
+        keep(looked({ answer: '#214 fixes it, not #215.', sources: [{ ...TASK, label }] }));
+
+        answerOf = () => replied('It is fixed by #214.');
+        expect(await draft(null, true)).toMatchObject({ isOk: true });
+        answerOf = () => replied('It is fixed by #215.');
+        expect((await draft(null, true)).isOk).toBe(false);
+        answerOf = () => replied('It is fixed by 214.');
+        expect((await draft(null, true)).isOk).toBe(false);
+      },
+    );
+
+    it('refuses the key of a task that could not be read', async () => {
+      keep(
+        looked({
+          sources: [
+            { ...TASK, read: 'none' },
+            { ...TASK, key: 'code', label: 'your code' },
+          ],
+        }),
+      );
+      answerOf = () => replied('It is in LED-12.');
+
+      expect((await draft(null, true)).isOk).toBe(false);
+    });
+
+    it.each(['It is about PO 88412.', 'It costs 15 euro.', 'It runs on db1.northwind.example.'])(
+      'says that a private detail got in when every provider wrote one: %s',
+      async (reply) => {
+        connect(['anthropic', 'opencode']);
+        keep(looked({ answer: `${ANSWER} It runs on db1.northwind.example.` }));
+        answerOf = () => replied(reply);
+
+        expect(await draft(null, true)).toEqual({ isOk: false, message: PRIVATE_REASON });
+        expect(new Set(calls.map(({ providerId }) => providerId)).size).toBe(2);
+      },
+    );
+
+    it('keeps the plain reason when one provider gave no draft at all', async () => {
+      connect(['anthropic', 'opencode']);
+      keep(looked());
+      answerOf = ({ providerId }) =>
+        providerId === 'anthropic' ? replied('It is about PO 88412.') : 'no shape at all';
+
+      expect(await draft(null, true)).toEqual({
+        isOk: false,
+        message: 'No provider gave a usable answer. Try again.',
+      });
+    });
+
+    it('takes the draft of the next provider when only the first wrote a detail', async () => {
+      connect(['anthropic', 'opencode']);
+      keep(looked());
+      answerOf = ({ providerId }) =>
+        replied(providerId === 'anthropic' ? 'It is about PO 88412.' : 'A fix is in review.');
+
+      expect(await draft(null, true)).toMatchObject({ isOk: true, text: 'A fix is in review.' });
+    });
+
+    it('lets through what I typed, what the thread says and a number of its own', async () => {
+      keep(looked({ question: 'Is PO 88412 in LED-12?' }));
+
+      answerOf = () => replied('PO 88412 is in LED-12, I will look at 15:30.');
+      expect(await draft(null, true)).toMatchObject({ isOk: true });
+    });
+
+    it('lets a number of a public thread through', async () => {
+      keep(looked({ sources: [{ ...TASK, key: 'thread:th1', label: '#bugs' }] }));
+
+      answerOf = () => replied('It is about PO 88412.');
+      expect(await draft(null, true)).toMatchObject({
+        isOk: true,
+        sources: 'this thread and #bugs',
+      });
+    });
   });
 });

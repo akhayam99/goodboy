@@ -22,6 +22,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
+import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { AppStore } from '../../../../store/store';
@@ -37,6 +38,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { openAsks } from '../../../../shared/dock/openAsks';
+import { askKeyOnScreenOf } from '../../../commands/askKeyOnScreenOf';
+import { LIST_ASK } from '../../../commands/map/listAsk';
 import { registerChatBackend } from '../../../workspace-chat/activeChatBackend';
 import type { ChatBackend } from '../../../workspace-chat/chatBackend';
 import { tauriChatBackend } from '../../../workspace-chat/tauriChatBackend';
@@ -163,6 +167,28 @@ const askFor = (question: string) => {
 const answersShown = (count: number) =>
   waitFor(() => expect(screen.getAllByText('Nora asks about Friday.')).toHaveLength(count), WAIT);
 
+const askByVoice = async (question?: string) => {
+  const { getState } = useAppStore;
+  const about = askKeyOnScreenOf({ state: getState() }) ?? undefined;
+  const args = {
+    ...(question !== undefined && { question }),
+    ...(about !== undefined && { about }),
+  };
+  const env = {
+    getState,
+    showToast: vi.fn(),
+    copyText: async () => undefined,
+    origin: 'palette' as const,
+    anchorKey: null,
+    viewing: null,
+  };
+  let outcome: Awaited<ReturnType<typeof LIST_ASK.run>> | null = null;
+  await act(async () => {
+    outcome = await LIST_ASK.run({ args, env, seen: {}, key: 'test' });
+  });
+  return outcome;
+};
+
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -225,6 +251,19 @@ describe('the next step of a mail', () => {
     expect(prompts).toHaveLength(1);
     expect(createSession).not.toHaveBeenCalled();
     expect(useAppStore.getState().sessions).toEqual([]);
+  });
+
+  it('goes to the question field with the key A, from the list and from the mail', async () => {
+    await show({ items: [ASK] });
+    pressShortcut({ id: 'list.next', target: document.body });
+    pressShortcut({ id: 'list.ask', target: document.body });
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    await waitFor(() => expect(document.activeElement).toBe(box()), WAIT);
+
+    act(() => box().blur());
+    pressShortcut({ id: 'list.ask', target: document.body });
+    expect(document.activeElement).toBe(box());
+    expect(prompts).toEqual([]);
   });
 
   it('stops an answer and gives the question back to the box', async () => {
@@ -569,5 +608,181 @@ describe('the next step of a mail', () => {
     await screen.findByText(/stopped by the test/, undefined, WAIT);
     expect(started.mock.calls[0]?.[0].goal).toBe('Plan the rollout');
     expect(JSON.stringify(started.mock.calls)).not.toContain(HOSTILE);
+  });
+});
+
+type LeaveParams = { readonly from: HTMLElement };
+
+const pressOn = (key: string) =>
+  fireEvent.keyDown(document.activeElement ?? document.body, {
+    key,
+    code: key.length === 1 ? `Key${key.toUpperCase()}` : key,
+  });
+const typeOn = async (word: string) => {
+  for (const letter of word) {
+    pressOn(letter);
+    await act(async () => undefined);
+  }
+};
+const leaveBy = async ({ from }: LeaveParams) => {
+  act(() => from.focus());
+  expect(document.activeElement).toBe(from);
+  pressOn('Escape');
+  await waitFor(() => expect(document.activeElement).not.toBe(from), WAIT);
+};
+const marks = () => useAppStore.getState().mailMarks;
+const openGoal = () => {
+  fireEvent.click(dock().getByRole('button', { name: 'Start a session' }));
+  return dock().getByRole<HTMLInputElement>('textbox', { name: 'Goal of the session' });
+};
+
+describe.each(['really', 'else', 'yes'])('the rest of a sentence after Escape: %s', (word) => {
+  it('does nothing to the mail from the question field, which keeps its words', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const before = marks();
+    fireEvent.change(box(), { target: { value: 'is this' } });
+    await leaveBy({ from: box() });
+    await typeOn(word);
+
+    expect(marks()).toEqual(before);
+    expect(box().value).toBe('is this');
+  });
+
+  it('does nothing to the list from the goal of a session, which waits with its mail', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const before = marks();
+    const goal = openGoal();
+    fireEvent.change(goal, { target: { value: 'Plan the rollout' } });
+    await leaveBy({ from: goal });
+    await typeOn(word);
+
+    expect(marks()).toEqual(before);
+    open();
+    await screen.findByDisplayValue('Plan the rollout', undefined, WAIT);
+  });
+
+  it('does nothing to the list from a draft, which waits with its mail', async () => {
+    await show({ items: [REPLY] });
+    answer = '{"reply": "The 12th works."}';
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const before = marks();
+    fireEvent.click(dock().getByRole('button', { name: 'Draft a reply' }));
+    const draft = await screen.findByDisplayValue('The 12th works.', undefined, WAIT);
+    fireEvent.change(draft, { target: { value: 'My own words' } });
+    await leaveBy({ from: draft });
+    await typeOn(word);
+
+    expect(marks()).toEqual(before);
+    open();
+    await screen.findByDisplayValue('My own words', undefined, WAIT);
+  });
+
+  it('does nothing to the list from the search', async () => {
+    await show({ items: [ASK] });
+    pressShortcut({ id: 'list.next', target: document.body });
+    pressShortcut({ id: 'list.search', target: document.body });
+    const search = await screen.findByRole('searchbox', { name: /^Search mail/ }, WAIT);
+    const before = marks();
+    fireEvent.change(search, { target: { value: 'refund' } });
+    await leaveBy({ from: search });
+    await typeOn(word);
+
+    expect(marks()).toEqual(before);
+    screen.getByRole('button', { name: /^Open Nora Vale/ });
+  });
+});
+
+describe('the keys of the list after Escape', () => {
+  it('work at once when the question field is empty', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const before = marks().length;
+    await leaveBy({ from: box() });
+    pressOn('e');
+
+    await waitFor(() => expect(marks().length).toBeGreaterThan(before), WAIT);
+  });
+
+  it('come back with an arrow', async () => {
+    await show({ items: [ASK] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    const before = marks().length;
+    fireEvent.change(box(), { target: { value: 'is this' } });
+    await leaveBy({ from: box() });
+    pressOn('ArrowLeft');
+    pressOn('e');
+
+    await waitFor(() => expect(marks().length).toBeGreaterThan(before), WAIT);
+  });
+});
+
+describe('a question for Fido about the open mail', () => {
+  const openOne = async (mail: MailMessage) => {
+    await show({ items: [mail] });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+  };
+
+  it('goes in Ask of that mail and shows its answer there', async () => {
+    await openOne(ASK);
+
+    expect(await askByVoice('What do they want?')).toEqual({ isOk: true, touched: [] });
+
+    await answersShown(1);
+    dock().getByText('What do they want?');
+    expect(prompts).toHaveLength(1);
+    expect(drafts).toEqual([]);
+  });
+
+  it('puts the cursor in the field when no question was said', async () => {
+    await openOne(ASK);
+
+    expect(await askByVoice()).toEqual({ isOk: true, touched: [] });
+
+    expect(document.activeElement).toBe(box());
+    expect(prompts).toEqual([]);
+  });
+
+  it('refuses while an answer is written, and asks nothing more', async () => {
+    isHeld = true;
+    await openOne(ASK);
+    await askByVoice('What do they want?');
+    await waitFor(() => expect(prompts).toHaveLength(1), WAIT);
+
+    expect(await askByVoice('And by when?')).toEqual({
+      isOk: false,
+      reason: 'A question is still being answered there. Ask again after it.',
+    });
+    expect(prompts).toHaveLength(1);
+    await act(async () => endRun());
+  });
+
+  it('refuses when no provider can read a mail', async () => {
+    await openOne(ASK);
+    act(() => useAppStore.setState({ providers: [] }));
+
+    expect(await askByVoice('What do they want?')).toMatchObject({ isOk: false });
+    expect(prompts).toEqual([]);
+  });
+
+  it('has no door left once the mail is closed', async () => {
+    await openOne(ASK);
+    const about = askKeyOnScreenOf({ state: useAppStore.getState() }) ?? '';
+    expect(openAsks.of({ key: about })).not.toBeNull();
+
+    cleanup();
+
+    expect(openAsks.of({ key: about })).toBeNull();
+    expect(await askByVoice('What do they want?')).toEqual({
+      isOk: false,
+      reason: 'No Slack thread or mail is open, so nothing was asked.',
+    });
   });
 });

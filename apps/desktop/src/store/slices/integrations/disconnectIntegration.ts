@@ -30,6 +30,7 @@ export const disconnectIntegration = (set: SetFn, get: GetFn) => {
     }));
     if (provider === 'slack') {
       await get().quietTeamCalls({ workspaceId });
+      await get().forgetTeamWays();
     }
   };
 };

@@ -7,7 +7,7 @@ type Params = {
 };
 
 export const noteTeamTask = ({ set }: Params) => {
-  return ({ task, ...thread }: NoteTeamTaskParams): void => {
+  return async ({ task, ...thread }: NoteTeamTaskParams): Promise<void> => {
     const key = teamThreadKeyOf(thread);
     set((state) => ({ teamTasks: { ...state.teamTasks, [key]: task } }));
   };

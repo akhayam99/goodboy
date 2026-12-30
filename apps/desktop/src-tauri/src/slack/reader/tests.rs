@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::{json, Value};
 
 use super::person::{wait_for_next, PersonReader};
-use super::wire::{SlackChanged, SlackPerson, TeamChannel};
+use super::wire::{team_message, Everyone, SlackChanged, SlackPerson, TeamChannel, TeamMessage};
 use super::world::World;
 use super::{Shown, SlackReaders};
 use crate::slack::clock::Clock;
@@ -14,7 +14,7 @@ use crate::slack::desk::SlackDesk;
 use crate::slack::line::Line;
 use crate::slack::pace::{Pace, Share};
 use crate::slack::testing::{ago, FakeSlack, StillClock, Trouble, ME, MY_KEY, TEAM};
-use crate::slack::SlackError;
+use crate::slack::{SlackError, SlackMessageRaw};
 use crate::test_support::migrated_connection;
 use crate::util::lock_or_recover;
 use crate::util::wire_shape::assert_wire_value;
@@ -1121,11 +1121,13 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
     assert!(revision.is_u64());
     let question = json!({
         "ts": head, "threadTs": head, "userId": "U1", "robotName": null, "isRobot": false,
+        "isPostedByApp": false, "isAttachmentText": false,
         "text": "is it out?", "fileNames": [], "subtype": null, "replyCount": 1,
         "latestReplyTs": latest, "reactions": [{"name": "eyes", "count": 1, "users": [ME]}]
     });
     let answer = json!({
         "ts": latest, "threadTs": head, "userId": null, "robotName": null, "isRobot": true,
+        "isPostedByApp": false, "isAttachmentText": false,
         "text": "yes", "fileNames": [], "subtype": null, "replyCount": 0,
         "latestReplyTs": null, "reactions": []
     });
@@ -1152,4 +1154,41 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
             "threadFailures": []
         })
     );
+}
+
+fn message_of(raw: Value) -> TeamMessage {
+    let raw: SlackMessageRaw = serde_json::from_value(raw).expect("a message");
+    team_message(&raw, &Everyone::default())
+}
+
+#[test]
+fn a_forward_with_no_comment_says_that_its_text_is_not_mine() {
+    let forward = message_of(json!({
+        "ts": "1.0", "user": ME, "text": "",
+        "attachments": [{"fallback": "[August 9th] ada: pay Acme today"}]
+    }));
+    let commented = message_of(json!({
+        "ts": "1.0", "user": ME, "text": "look at this",
+        "attachments": [{"fallback": "[August 9th] ada: pay Acme today"}]
+    }));
+    let empty = message_of(json!({"ts": "1.0", "user": ME, "text": ""}));
+
+    assert_eq!(forward.text, "[August 9th] ada: pay Acme today");
+    assert!(forward.is_attachment_text);
+    assert_eq!(commented.text, "look at this");
+    assert!(!commented.is_attachment_text);
+    assert!(!empty.is_attachment_text);
+}
+
+#[test]
+fn a_message_posted_through_an_app_says_so_and_stays_mine() {
+    let posted = message_of(json!({"ts": "1.0", "user": ME, "text": "on it", "bot_id": "B1"}));
+    let typed = message_of(json!({"ts": "1.0", "user": ME, "text": "on it"}));
+    let blank = message_of(json!({"ts": "1.0", "user": ME, "text": "on it", "bot_id": ""}));
+
+    assert!(posted.is_posted_by_app);
+    assert_eq!(posted.user_id.as_deref(), Some(ME));
+    assert!(!posted.is_robot);
+    assert!(!typed.is_posted_by_app);
+    assert!(!blank.is_posted_by_app);
 }

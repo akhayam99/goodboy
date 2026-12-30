@@ -218,6 +218,13 @@ snapshot the step was given, scores it, and decides:
   (`ScreenContext.workspaceId`), so a switch while an earlier step waits moves
   nothing. A review comment with none open is the only open one of the session,
   or a clarify.
+- **What only the screen says.** An argument marked `fromScreen` takes a key of
+  `ScreenContext`, read once when the phrase starts and kept on the plan. The model
+  never sees it and can't fill it. `list.ask` uses it for the Slack thread or the mail
+  that is open (`askKeyOnScreenOf`). The page on screen puts its own press in
+  `openAsks` (`useOpenAsk`), and the command calls the one with that key. So a
+  spoken question has the limits of a typed one, and a thread left in the meantime
+  gets a refusal, never the next thread.
 - **A branch action that pushes, closes or deletes** reads the git status again
   when you say yes and refuses when it changed since the card.
 - **Settings keys, models and lenses** come from the `choices` the command
@@ -537,6 +544,8 @@ A private read changes four more things, all from `privateReadOf`:
 - `plainAnswerOf` makes the answer plain, with no link label and no image.
 - `mail.draftReply` and `team.draftReply` run without a yes only when `isSaid` finds
   the goal in the words of the person. The confirm shows a goal that is not theirs.
+  `list.ask` does the same with the question. It is done when the question is asked,
+  and its answer never comes back to Fido.
 
 `notePlanTurn` and `noteAskedTurn` save the mark of outside text with the turn, so
 a plan that stops halfway still counts in `isMemoryTainted`.
@@ -754,7 +763,8 @@ whole phrase.
   second action is not crowded out by the first.
 - **Context.** Tools of the place on screen (`page`), the lens tools when a
   session is in front, and the tools of the kind of the last focus refs fill the
-  room that is left.
+  room that is left. `turnShortlistOf` adds `list.ask` while a Slack thread or a mail
+  is open, and `voiceScreenOf` says that one is, with no name.
 - **Cap.** 25 do tools (`SHORTLIST_CAP`). The look tools that can read, `ask` and
   `say` are always there, in the system prompt with the rules, so that part is the same
   every round and the provider can cache it. The do shortlist, the screen and the

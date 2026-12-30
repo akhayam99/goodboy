@@ -93,6 +93,7 @@ export const mergeWorkspaces = (set: SetFn, get: GetFn) => {
       await pruneChatImages();
     } finally {
       await showMerge({ sources, targetWorkspaceId });
+      void get().forgetTeamWays();
     }
   };
 };

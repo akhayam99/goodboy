@@ -29,6 +29,8 @@ pub struct TeamMessage {
     pub user_id: Option<String>,
     pub robot_name: Option<String>,
     pub is_robot: bool,
+    pub is_posted_by_app: bool,
+    pub is_attachment_text: bool,
     pub text: String,
     pub file_names: Vec<String>,
     pub subtype: Option<String>,
@@ -131,15 +133,11 @@ fn filled(value: Option<&String>) -> Option<String> {
     value.filter(|text| !text.trim().is_empty()).cloned()
 }
 
-fn text_of(message: &SlackMessageRaw) -> String {
-    filled(message.text.as_ref())
-        .or_else(|| {
-            message
-                .attachments
-                .iter()
-                .find_map(|attachment| filled(attachment.fallback.as_ref()))
-        })
-        .unwrap_or_default()
+fn attachment_text_of(message: &SlackMessageRaw) -> Option<String> {
+    message
+        .attachments
+        .iter()
+        .find_map(|attachment| filled(attachment.fallback.as_ref()))
 }
 
 fn robot_name_of(message: &SlackMessageRaw) -> Option<String> {
@@ -153,13 +151,20 @@ fn robot_name_of(message: &SlackMessageRaw) -> Option<String> {
 
 pub(super) fn team_message(message: &SlackMessageRaw, everyone: &Everyone) -> TeamMessage {
     let is_robot = everyone.is_robot(message);
+    let own_text = filled(message.text.as_ref());
+    let attachment_text = match own_text {
+        Some(_) => None,
+        None => attachment_text_of(message),
+    };
     TeamMessage {
         ts: message.ts.clone().unwrap_or_default(),
         thread_ts: message.thread_ts.clone(),
         user_id: filled(message.user.as_ref()),
         robot_name: is_robot.then(|| robot_name_of(message)).flatten(),
         is_robot,
-        text: text_of(message),
+        is_posted_by_app: filled(message.bot_id.as_ref()).is_some(),
+        is_attachment_text: attachment_text.is_some(),
+        text: own_text.or(attachment_text).unwrap_or_default(),
         file_names: message
             .files
             .iter()

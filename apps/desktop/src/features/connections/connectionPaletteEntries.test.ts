@@ -94,6 +94,28 @@ describe('connectionPaletteEntries', () => {
     });
   });
 
+  it.each([
+    'slack account',
+    'open slack',
+    'slack profile',
+    'slack channels',
+    'slack signature',
+    'slack alerts',
+    'tell me when',
+  ])('finds the one Slack row for %s', (query) => {
+    const entries = connectionPaletteEntries({ providers: PROVIDERS, hasWorkspace: true });
+
+    expect(labelsFor({ entries, query })).toEqual(['Slack']);
+  });
+
+  it('says whose signature the Slack row holds, and nothing on the other tools', () => {
+    const entries = connectionPaletteEntries({ providers: PROVIDERS, hasWorkspace: true });
+
+    expect(
+      entries.flatMap(({ label, detail }) => (detail === undefined ? [] : [[label, detail]])),
+    ).toEqual([['Slack', 'Key, channels, alerts, signature of agents']]);
+  });
+
   it('leaves integrations out when no workspace is open', () => {
     const entries = connectionPaletteEntries({ providers: PROVIDERS, hasWorkspace: false });
 

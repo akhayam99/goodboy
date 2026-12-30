@@ -26,6 +26,7 @@ export type TaskAsk = {
   readonly project: ReadonlyArray<string>;
   readonly state: TaskStateAsk;
   readonly whose: TaskWhose | null;
+  readonly isHeldOnly?: boolean;
 };
 
 export type TaskScope = {

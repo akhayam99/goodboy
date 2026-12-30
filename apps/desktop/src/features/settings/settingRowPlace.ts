@@ -7,6 +7,8 @@ type Params = {
   readonly row: SettingRow;
 };
 
+const ALSO_IN: Readonly<Record<string, string>> = { attribution: 'Also drafts in Team' };
+
 const pageLabelOf = ({ row }: Params): string => {
   const { page } = row;
   if (page.scope === 'app') {
@@ -20,6 +22,6 @@ const pageLabelOf = ({ row }: Params): string => {
 };
 
 export const settingRowPlace = ({ row }: Params): string => {
-  const page = pageLabelOf({ row });
-  return row.band === null ? page : `${page} · ${row.band}`;
+  const parts = [pageLabelOf({ row }), row.band, ALSO_IN[row.key]];
+  return parts.filter((part) => part != null).join(' · ');
 };

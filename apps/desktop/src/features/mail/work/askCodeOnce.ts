@@ -3,9 +3,11 @@ import {
   type Chat,
   type ChatId,
   type ProviderRunId,
+  type ProviderUsage,
   type WorkspaceId,
 } from '@goodboy/types';
-import { isoNow } from '@goodboy/types/helpers';
+import { isAbsolutePath, isoNow } from '@goodboy/types/helpers';
+import { joinPath } from '../../../shared/utils/nativePath/joinPath';
 import { useAppStore } from '../../../store';
 import { planChatTurn } from '../../../store/slices/chats/planChatTurn';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
@@ -15,9 +17,19 @@ import type { ChatTurnOutcome } from '../../conversation/chatTurnOutcome';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { activeChatBackend } from '../../workspace-chat/activeChatBackend';
 import type { RunChatTurnParams } from '../../workspace-chat/runChatTurn';
+import type { ChatRouting } from '../../conversation/chatRouting';
 import { defaultRoutingOfWorkspace } from '../../workspace-chat/defaultRoutingOfWorkspace';
 import type { MailCodeCheck } from './mailChatTypes';
 import { mailCodeFindingOf } from './mailCodeFindingOf';
+import { NOT_TOLD } from './NOT_TOLD';
+import { sumSpendOf } from './sumSpendOf';
+import { usageSpendOf, type UsageSpend } from './usageSpendOf';
+
+export type CodeRead = Pick<MailCodeCheck, 'found' | 'readBy'> & {
+  readonly spend: UsageSpend;
+  readonly paths: ReadonlyArray<string>;
+  readonly isUnconfined?: true;
+};
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -25,16 +37,33 @@ type Params = {
   readonly title: string;
   readonly prompt: string;
   readonly isWanted: () => boolean;
+  readonly routing?: ChatRouting;
+  readonly isConfinedOnly?: boolean;
 };
 
 type AnswerParams = {
   readonly chat: Chat;
   readonly runId: ProviderRunId;
   readonly question: string;
+  readonly isConfinedOnly: boolean;
   readonly isWanted: () => boolean;
 };
 
+type Answer = {
+  readonly text: string;
+  readonly spend: UsageSpend;
+  readonly paths: ReadonlyArray<string>;
+  readonly isUnconfined?: true;
+};
+
 type SaidParams = { readonly said: Array<string> };
+
+type PathsParams = {
+  readonly paths: Set<string>;
+  readonly workingDir: string;
+};
+
+type UsagesParams = { readonly usages: Array<ProviderUsage> };
 
 type ClearParams = { readonly chatId: ChatId };
 
@@ -44,7 +73,25 @@ const textInto =
     said.push(delta);
   };
 
-const answerOf = async ({ chat, runId, question, isWanted }: AnswerParams): Promise<string> => {
+const pathInto =
+  ({ paths, workingDir }: PathsParams): RunChatTurnParams['onRead'] =>
+  (path) => {
+    paths.add(isAbsolutePath({ path }) ? path : joinPath({ base: workingDir, parts: [path] }));
+  };
+
+const usageInto =
+  ({ usages }: UsagesParams): NonNullable<RunChatTurnParams['onUsage']> =>
+  (usage) => {
+    usages.push(usage);
+  };
+
+const answerOf = async ({
+  chat,
+  runId,
+  question,
+  isConfinedOnly,
+  isWanted,
+}: AnswerParams): Promise<Answer> => {
   const plan = planChatTurn({
     state: useAppStore.getState(),
     chat: { ...chat, preview: null, modelsUsed: [], messageCount: 0 },
@@ -56,20 +103,26 @@ const answerOf = async ({ chat, runId, question, isWanted }: AnswerParams): Prom
     throw new Error(plan.error);
   }
   if (!isWanted()) {
-    return '';
+    return { text: '', spend: NOT_TOLD, paths: [] };
   }
   const account = accountOf({ state: useAppStore.getState(), providerId: chat.provider });
   const said: Array<string> = [];
+  const paths = new Set<string>();
+  const usages: Array<ProviderUsage> = [];
   const outcome: ChatTurnOutcome = await activeChatBackend.runTurn({
-    request: plan.request,
+    request: { ...plan.request, ...(isConfinedOnly && { isConfinedOnly: true }) },
     onText: textInto({ said }),
-    onRead: () => undefined,
+    onRead: pathInto({ paths, workingDir: plan.request.workingDir }),
+    onUsage: usageInto({ usages }),
     onStarted: () => {
       if (!isWanted()) {
         void activeChatBackend.cancelTurn({ runId });
       }
     },
   });
+  if (outcome.status === 'failed' && outcome.isUnconfined === true) {
+    return { text: '', spend: NOT_TOLD, paths: [], isUnconfined: true };
+  }
   learnFromRefusedChat({
     get: useAppStore.getState,
     providerId: chat.provider,
@@ -80,7 +133,17 @@ const answerOf = async ({ chat, runId, question, isWanted }: AnswerParams): Prom
   if (outcome.status === 'failed' && isWanted()) {
     throw new Error(outcome.error);
   }
-  return said.join('');
+  return {
+    text: said.join(''),
+    spend: sumSpendOf({
+      spends: usages
+        .filter(({ inputTokens, outputTokens }) => inputTokens + outputTokens > 0)
+        .map((usage) =>
+          usageSpendOf({ providerId: chat.provider, model: plan.request.model, usage }),
+        ),
+    }),
+    paths: [...paths],
+  };
 };
 
 const clearChat = async ({ chatId }: ClearParams): Promise<void> => {
@@ -101,11 +164,11 @@ export const askCodeOnce = async ({
   title,
   prompt,
   isWanted,
-}: Params): Promise<Pick<MailCodeCheck, 'found' | 'readBy'>> => {
-  const { provider, model, effort } = await defaultRoutingOfWorkspace({
-    state: useAppStore.getState(),
-    workspaceId,
-  });
+  routing,
+  isConfinedOnly = false,
+}: Params): Promise<CodeRead> => {
+  const { provider, model, effort } =
+    routing ?? (await defaultRoutingOfWorkspace({ state: useAppStore.getState(), workspaceId }));
   const now = isoNow();
   const chat: Chat = {
     id: brandId<ChatId>({ value: crypto.randomUUID() }),
@@ -126,11 +189,15 @@ export const askCodeOnce = async ({
       chat,
       runId,
       question: prompt,
+      isConfinedOnly,
       isWanted,
     });
     return {
-      found: mailCodeFindingOf({ answer }),
+      found: mailCodeFindingOf({ answer: answer.text }),
       readBy: { providerId: provider, label: PROVIDER_LABEL[provider] },
+      spend: answer.spend,
+      paths: answer.paths,
+      ...(answer.isUnconfined === true && { isUnconfined: true }),
     };
   } finally {
     await clearChat({ chatId: chat.id });

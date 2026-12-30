@@ -6,6 +6,7 @@ type OpenParams = {
   readonly row: Pick<TeamRow, 'channelId' | 'threadTs'>;
   readonly group: TeamGroupKey;
   readonly isReplying?: boolean;
+  readonly isAsking?: boolean;
 };
 
 export type TeamOpen = (params: OpenParams) => void;

@@ -9,6 +9,8 @@ import { PROVIDER_LABEL } from '../providers/providerLabel';
 import type { ProviderDisplayInfo } from '../providers/providers';
 import { ACCOUNT_WORDS } from '../../shared/navigation/accountWords';
 import { openConnection } from './openConnection';
+import { toolSettingDetail } from './toolSettingDetail';
+import { toolSettingWords } from './toolSettingWords';
 
 type Params = {
   readonly providers: ReadonlyArray<Pick<ProviderDisplayInfo, 'id'>>;
@@ -40,20 +42,25 @@ export const connectionPaletteEntries = ({
   if (!hasWorkspace) {
     return providerEntries;
   }
-  const toolEntries = TOOL_ORDER.map((tool): PaletteEntry => ({
-    key: `connection:tool:${tool}`,
-    label: integrationLabel({ provider: tool }),
-    kind: 'page',
-    group: 'action',
-    icon: CONCEPT_ICONS[tool],
-    tag: 'Integration',
-    secondary: [
-      NAMES.integrations,
-      NAMES.accounts,
-      ...formerNamesOf(NAMES.accounts),
-      ...ACCOUNT_WORDS,
-    ],
-    run: () => openConnection({ focus: { kind: 'tool', tool } }),
-  }));
+  const toolEntries = TOOL_ORDER.map((tool): PaletteEntry => {
+    const detail = toolSettingDetail({ tool });
+    return {
+      key: `connection:tool:${tool}`,
+      label: integrationLabel({ provider: tool }),
+      kind: 'page',
+      group: 'action',
+      icon: CONCEPT_ICONS[tool],
+      tag: 'Integration',
+      ...(detail !== null && { detail }),
+      secondary: [
+        NAMES.integrations,
+        NAMES.accounts,
+        ...formerNamesOf(NAMES.accounts),
+        ...ACCOUNT_WORDS,
+        ...toolSettingWords({ tool }),
+      ],
+      run: () => openConnection({ focus: { kind: 'tool', tool } }),
+    };
+  });
   return [...providerEntries, ...toolEntries];
 };

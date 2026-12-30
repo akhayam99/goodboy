@@ -1,11 +1,9 @@
-import { mergeLayers, providerCandidates, providerFlags } from '@goodboy/core/providers';
+import { providerFlags } from '@goodboy/core/providers';
 import type { TaskModelPreference, WorkspaceId } from '@goodboy/types';
+import { providerOrderOf } from '../../providers/providerOrderOf';
 import { resolutionAsTask } from '../../providers/resolutionAsTask';
 import { providersCoolingDown } from '../../providers/taskModelRouting';
-import {
-  selectModelContext,
-  type ModelState,
-} from '../../../store/runtime/models/selectModelContext';
+import type { ModelState } from '../../../store/runtime/models/selectModelContext';
 import { selectResolution } from '../../../store/runtime/models/selectResolution';
 import type { AppStore } from '../../../store/store';
 
@@ -18,14 +16,9 @@ export const mailReaderModelsOf = ({
   state,
   workspaceId,
 }: Params): ReadonlyArray<TaskModelPreference> => {
-  const { layers, context } = selectModelContext({ state, workspaceId });
-  const merged = mergeLayers(layers);
-  const ordered = providerCandidates({
-    defaultProvider: merged.defaultProviderId ?? context.defaultProvider ?? 'anthropic',
-    connected: context.connected ?? [],
-    ...(context.atLimit != null && { atLimit: context.atLimit }),
-    policy: merged.providerPool,
-  }).filter((providerId) => providerFlags({ id: providerId }).canRunWithoutTools);
+  const ordered = providerOrderOf({ state, workspaceId }).filter(
+    (providerId) => providerFlags({ id: providerId }).canRunWithoutTools,
+  );
   const models = ordered.flatMap((providerId) => {
     const resolution = selectResolution({
       state,

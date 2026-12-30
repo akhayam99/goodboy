@@ -26,6 +26,8 @@ export const sceneMessage = ({
   userId: by,
   robotName: robotName ?? null,
   isRobot: robotName !== undefined,
+  isPostedByApp: robotName !== undefined,
+  isAttachmentText: false,
   text,
   fileNames,
   subtype: null,

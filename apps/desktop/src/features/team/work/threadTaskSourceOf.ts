@@ -2,6 +2,7 @@ import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
 import type { TaskSource } from '../../tracker-create/trackerCreateTypes';
 import { TEAM_TALK } from '../rows/TEAM_TALK';
 import { teamLineOf } from '../view/teamLineOf';
+import { teamSpotOf } from '../view/teamSpotOf';
 import type { TeamThreadText } from './teamChatTypes';
 import { threadQuoteOf } from './threadQuoteOf';
 
@@ -21,6 +22,7 @@ export const threadTaskSourceOf = ({
   const isTalk = thread.threadTs === TEAM_TALK;
   const named = isTalk ? messages.at(-1) : messages[0];
   const { text, cover } = threadQuoteOf({ messages, words, isTalk });
+  const spot = teamSpotOf({ channelId: thread.channelId, words });
   return {
     kind: 'slack',
     workspaceId,
@@ -34,5 +36,6 @@ export const threadTaskSourceOf = ({
     }),
     quote: text,
     quoteName: cover ?? (isTalk ? 'these messages' : 'this thread'),
+    linkName: `the ${isTalk ? 'messages' : 'thread'} ${spot.isTalk ? 'with' : 'in'} ${spot.label}`,
   };
 };

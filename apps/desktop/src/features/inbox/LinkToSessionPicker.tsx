@@ -13,13 +13,20 @@ import type { LaunchExternalTask } from './launchSpecFor';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly task: LaunchExternalTask;
+  readonly openEvent?: string;
+  readonly label?: string;
 };
 
 type LinkParams = {
   readonly sessionId: SessionId;
 };
 
-export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
+export const LinkToSessionPicker = ({
+  workspaceId,
+  task,
+  openEvent,
+  label = 'Link to a session',
+}: Props) => {
   const sessions = useAppStore(
     useShallow((state) => state.sessions.filter((session) => session.workspaceId === workspaceId)),
   );
@@ -56,6 +63,7 @@ export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
     <Listbox
       trigger="field"
       size="sm"
+      openEvent={openEvent}
       searchable
       ariaLabel="Link to a session"
       searchLabel="Search sessions"
@@ -67,7 +75,7 @@ export const LinkToSessionPicker = ({ workspaceId, task }: Props) => {
       valueLabel={
         <>
           <Link2 size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
-          <span className="truncate">Link to a session</span>
+          <span className="truncate">{label}</span>
         </>
       }
       onChange={(sessionId) => void link({ sessionId })}

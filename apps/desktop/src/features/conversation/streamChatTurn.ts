@@ -2,6 +2,7 @@ import { createJsonLineAssembler, providerFlags, type ParseContext } from '@good
 import { formatError } from '@goodboy/ui';
 import type { IsoDateTime, ProviderId, ProviderRunId, ProviderUsage } from '@goodboy/types';
 import { isoNow } from '@goodboy/types/helpers';
+import { CommandError } from '../../shared/lib/invokeCommand';
 import { createRunEventRouter } from '../chat/createRunEventRouter';
 import { parseProviderLine } from '../chat/parseProviderLine';
 import { chatReadPaths } from './chatReadPath';
@@ -9,6 +10,8 @@ import { cursorReadEvents } from './cursorReadEvents';
 import type { ChatTurnOutcome } from './chatTurnOutcome';
 
 const CHAT_EVENT_NAME = 'chat_event';
+
+const NOT_CONFINED = 'not_confined';
 
 const NO_ANSWER_MESSAGE = 'The provider ended without an answer.';
 
@@ -164,7 +167,14 @@ export const streamChatTurn = async ({
         return start().then(() => onStarted?.());
       })
       .catch((error: unknown) =>
-        settle({ outcome: { status: 'failed', error: formatError(error) } }),
+        settle({
+          outcome: {
+            status: 'failed',
+            error: formatError(error),
+            ...(error instanceof CommandError &&
+              error.kind === NOT_CONFINED && { isUnconfined: true }),
+          },
+        }),
       );
   });
 };

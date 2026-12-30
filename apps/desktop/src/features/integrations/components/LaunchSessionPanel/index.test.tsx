@@ -145,6 +145,35 @@ describe('LaunchSessionPanel', () => {
     });
   });
 
+  it('stays open at Escape while it holds a file, and closes when it holds nothing', async () => {
+    const onClose = vi.fn();
+    render(
+      <LaunchSessionPanel
+        workspaceId={WORKSPACE_ID}
+        linkedSessionId={null}
+        goalSeed="Fix the flake"
+        externalTask={EXTERNAL_TASK}
+        startLabel={START_LABEL}
+        briefSource={null}
+        onClose={onClose}
+        onCancel={onClose}
+      />,
+    );
+    const goal = screen.getByRole('textbox', { name: 'Session goal' });
+    await act(async () => {
+      fireEvent.paste(goal, {
+        clipboardData: { files: [new File(['id,total'], 'acme-trace.csv', { type: 'text/csv' })] },
+      });
+    });
+    const remove = await screen.findByRole('button', { name: 'Remove acme-trace.csv' });
+    fireEvent.keyDown(goal, { key: 'Escape', code: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.click(remove);
+    fireEvent.keyDown(goal, { key: 'Escape', code: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it('offers Follow to the new session as one info toast, never a success toast', async () => {
     renderPanel();
 

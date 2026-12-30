@@ -46,7 +46,7 @@ export const TeamHome = ({
     () => [...arriving.forYou, ...arriving.later].map((row) => teamRowKeyOf(row)),
     [arriving],
   );
-  const { noteFocus } = useTeamFocus({ contentRef, rowKeys, leftKey });
+  const { noteFocus } = useTeamFocus({ contentRef, rowKeys, leftKey, cursor });
   if (words === null) {
     return null;
   }

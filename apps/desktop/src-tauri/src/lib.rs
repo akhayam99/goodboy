@@ -781,6 +781,7 @@ pub fn run() {
             turn::turn_delivery_lookup,
             chat::chat_turn,
             chat::chat_cancel,
+            chat::chat_confined_provider,
             chat::ask_turn,
             chat_images::chat_attachment_write,
             chat_images::chat_attachment_read,

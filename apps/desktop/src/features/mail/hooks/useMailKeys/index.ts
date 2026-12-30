@@ -1,6 +1,7 @@
 import { appScrollIntoView } from '@goodboy/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
+import { focusMailAsk } from '../../view/focusMailAsk';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import type { MailActions } from '../useMailActions';
 import type { MailSelection } from '../useMailSelection';
@@ -38,6 +39,14 @@ export const useMailKeys = ({ entries, selection, actions, onSearch }: Params): 
     }
   }, [openKey]);
 
+  const isAsking = useRef(false);
+  useEffect(() => {
+    if (isAsking.current && openKey !== null) {
+      focusMailAsk();
+    }
+    isAsking.current = false;
+  }, [openKey]);
+
   const reachable = selection.group?.entries ?? entries;
   const entryOf = useCallback(
     ({ key }: RowParams) => reachable.find((entry) => entry.key === key),
@@ -66,6 +75,19 @@ export const useMailKeys = ({ entries, selection, actions, onSearch }: Params): 
     },
     [entryOf, selection],
   );
+  const askAt = useCallback(
+    (key: string | null) => {
+      if (openKey !== null) {
+        focusMailAsk();
+        return;
+      }
+      if (key !== null) {
+        isAsking.current = true;
+        openAt(key);
+      }
+    },
+    [openAt, openKey],
+  );
   const dismissAt = useCallback(
     (key: string) => {
       const entry = openKey === key ? selection.entry : entryOf({ key });
@@ -89,6 +111,7 @@ export const useMailKeys = ({ entries, selection, actions, onSearch }: Params): 
     onSelect: moveTo,
     onActivate: openAt,
     onDismiss: dismissAt,
+    onAsk: askAt,
     onSearch,
   });
 

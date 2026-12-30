@@ -26,13 +26,22 @@ describe('command map as do tools', () => {
     expect(doTools.length).toBeGreaterThan(250);
   });
 
-  it('keeps the args of the command and never marks a do tool untrusted', () => {
+  it('keeps the args the model may fill and never marks a do tool untrusted', () => {
     for (const tool of doTools) {
       const command = spoken.find((candidate) => candidate.id === tool.name);
       expect(tool.access).toBe('do');
       expect(tool.isUntrusted).toBe(false);
-      expect(tool.args.map((arg) => arg.name)).toEqual(Object.keys(command?.args ?? {}));
+      expect(tool.args.map((arg) => arg.name)).toEqual(
+        Object.entries(command?.args ?? {}).flatMap(([name, spec]) =>
+          spec.fromScreen === undefined ? [name] : [],
+        ),
+      );
     }
+  });
+
+  it('never tells the model what is open for a question', () => {
+    const ask = doTools.find((tool) => tool.name === 'list.ask');
+    expect(ask?.args.map((arg) => arg.name)).toEqual(['question']);
   });
 
   it('joins the look, do, ask and say tools under unique names', () => {

@@ -16,11 +16,14 @@ type Props = {
 const CLICK_MS = 300;
 const NARROW_PX = 700;
 const OPEN_REFUND = 'Open Nora Vale in #payments-api';
+const ASK = 'Ask, only you see it';
 const NO_CLICKS: ReadonlyArray<string> = [];
 
 const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>> = {
   thread: [OPEN_REFUND],
   'thread-long': ['Open Maximiliana'],
+  list: ['Open Dana Ortiz: Who owns'],
+  'list-one': ['Open Nora Vale: The new webhook'],
   reply: [OPEN_REFUND],
   refused: [OPEN_REFUND],
   'refused-right': [OPEN_REFUND],
@@ -34,24 +37,41 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
   'unsure-network': [OPEN_REFUND],
   search: ['Search Team'],
   'ask-none': [OPEN_REFUND],
-  'ask-answer': [OPEN_REFUND, 'What do they want'],
-  'ask-many': ['Open Maximiliana', '4 questions'],
-  'ask-failed': [OPEN_REFUND, 'What do they want'],
+  'ask-answer': [OPEN_REFUND],
+  'ask-many': ['Open Maximiliana'],
+  'ask-failed': [OPEN_REFUND],
   'ask-slow': [OPEN_REFUND],
-  'ask-check': [OPEN_REFUND, 'Is this bug real?'],
-  'ask-found': [OPEN_REFUND, 'Is this bug real?'],
-  draft: [OPEN_REFUND, 'Reply', 'Draft it'],
-  'draft-choice': [OPEN_REFUND, 'Reply', 'Draft it'],
+  'ask-check': [OPEN_REFUND],
+  'ask-found': [OPEN_REFUND],
+  'ask-wide': [OPEN_REFUND],
+  'ask-limit': [OPEN_REFUND],
+  'ask-missed': [OPEN_REFUND],
+  'ask-looking': [OPEN_REFUND],
+  'ask-empty': [OPEN_REFUND, ASK],
+  'ask-marks': [OPEN_REFUND],
+  'ask-linked': [OPEN_REFUND],
+  'ask-task': [OPEN_REFUND, 'More actions', 'Create a task'],
+  'ask-session': [OPEN_REFUND, 'More actions', 'Start a session'],
+  'ask-link': [OPEN_REFUND, 'More actions', 'Link to a session'],
+  'ask-draft': [OPEN_REFUND, 'Draft a reply'],
+  'ask-reply': [OPEN_REFUND],
+  'ask-fido': [OPEN_REFUND, 'Fido'],
+  draft: [OPEN_REFUND],
+  'draft-choice': [OPEN_REFUND, 'Draft a reply'],
   'draft-over': [OPEN_REFUND, 'Draft it'],
   'draft-newer': [OPEN_REFUND],
-  'draft-slow': [OPEN_REFUND, 'Reply', 'Draft it'],
-  'draft-failed': [OPEN_REFUND, 'Reply', 'Draft it'],
-  'session-private': ['The draft of the launch note', 'Start a session'],
-  task: [OPEN_REFUND, 'Create a task'],
-  'task-long': ['Open Maximiliana', 'Create a task'],
-  'task-no-link': [OPEN_REFUND, 'Create a task'],
-  'task-made': [OPEN_REFUND, 'Create a task', 'Create in Linear'],
-  'task-share': [OPEN_REFUND, 'Create a task', 'Create in Linear', 'Share it in the thread'],
+  'draft-slow': [OPEN_REFUND],
+  'draft-failed': [OPEN_REFUND],
+  'way-offer': [OPEN_REFUND],
+  'way-learning': [OPEN_REFUND, 'Write like me'],
+  'way-failed': [OPEN_REFUND, 'Write like me'],
+  'way-used': [OPEN_REFUND],
+  'session-private': ['The draft of the launch note', ASK, 'Start a session'],
+  task: [OPEN_REFUND, ASK, 'Create a task'],
+  'task-long': ['Open Maximiliana', ASK, 'Create a task'],
+  'task-no-link': [OPEN_REFUND, ASK, 'Create a task'],
+  'task-made': [OPEN_REFUND, ASK, 'Create a task', 'Create in Linear'],
+  'task-share': [OPEN_REFUND, ASK, 'Create a task', 'Create in Linear', 'Share it in the thread'],
   talk: ['Open Nora Vale, Wrote'],
   'talk-session': ['Open Nora Vale, Wrote'],
   'talk-sessions': ['Open Nora Vale, Wrote'],
@@ -61,7 +81,8 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
 export const TeamScene = ({ variant }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const isTasks = variant === 'moved-note';
-  const isLost = variant === 'thread-gone' || variant === 'thread-failed';
+  const isLost =
+    variant === 'thread-gone' || variant === 'thread-failed' || variant === 'list-none';
 
   useEffect(() => {
     seedBoardScene();
@@ -107,7 +128,7 @@ export const TeamScene = ({ variant }: Props) => {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background text-foreground">
-      <AppFrame view={isTasks ? 'inbox' : 'team'} />
+      <AppFrame view={isTasks ? 'inbox' : 'team'} hasPane={variant === 'ask-fido'} />
     </div>
   );
 };

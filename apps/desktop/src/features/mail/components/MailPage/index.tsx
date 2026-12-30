@@ -3,6 +3,7 @@ import { PaneShell, SearchField, SkeletonRows, useEscapeLayer } from '@goodboy/u
 import { useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
+import { useSentenceRest } from '../../../../shared/hooks/useSentenceRest';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
@@ -77,6 +78,7 @@ export const MailPage = ({ workspaceId }: Props) => {
   });
   useMailAsk({ workspaceId, groups, hiddenGroups, selection });
 
+  useSentenceRest();
   useEscapeLayer(() => setSearch(null), search !== null && selection.entry === null);
 
   const cursor = useMailKeys({

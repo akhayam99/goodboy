@@ -40,11 +40,17 @@ export type TeamFeed = TeamKept &
 
 export type TeamFailure = 'key' | 'mac' | 'away';
 
+export type TeamWayOffer = Readonly<{
+  turnId: string | null;
+  count: number;
+}>;
+
 export type TeamDraft = Readonly<{
   readBy: MailReader;
   sources: string;
   readToTs: string | null;
   before: TeamReply | null;
+  wayOffer: TeamWayOffer | null;
 }>;
 
 export type TeamReply = Readonly<{
@@ -57,8 +63,15 @@ export type TeamReply = Readonly<{
 
 export type TeamAsk = Readonly<{
   key: string;
-  goal: string;
+  goal: string | null;
+  turnId: string | null;
   askedAt: number;
+}>;
+
+export type TeamAside = Readonly<{
+  isOpen: boolean;
+  question: string;
+  seen: ReadonlyArray<string>;
 }>;
 
 export type TeamState = {
@@ -69,6 +82,7 @@ export type TeamState = {
   readonly teamReplies: Readonly<Partial<Record<string, TeamReply>>>;
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
   readonly teamChats: Readonly<Partial<Record<string, ReadonlyArray<TeamChatTurn>>>>;
+  readonly teamAsides: Readonly<Partial<Record<string, TeamAside>>>;
   readonly teamTasks: Readonly<Partial<Record<string, CreatedTask>>>;
   readonly teamAsks: Readonly<Partial<Record<WorkspaceId, TeamAsk>>>;
   readonly teamOnScreen: Readonly<Partial<Record<WorkspaceId, TeamThreadKey | null>>>;
@@ -82,6 +96,7 @@ export const teamInitialState: TeamState = {
   teamReplies: {},
   teamReactions: {},
   teamChats: {},
+  teamAsides: {},
   teamTasks: {},
   teamAsks: {},
   teamOnScreen: {},

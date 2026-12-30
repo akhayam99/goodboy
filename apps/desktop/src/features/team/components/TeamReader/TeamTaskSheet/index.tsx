@@ -35,7 +35,9 @@ export const TeamTaskSheet = ({ onClose, onMade, onShare, ...text }: Props) => {
   useEscapeLayer(onClose, source === null);
 
   if (source !== null) {
-    return <TaskSheet source={source} onClose={onClose} onMade={onMade} onShare={onShare} />;
+    return (
+      <TaskSheet source={source} isWhole onClose={onClose} onMade={onMade} onShare={onShare} />
+    );
   }
   return (
     <div className="flex min-w-0 flex-col gap-default">

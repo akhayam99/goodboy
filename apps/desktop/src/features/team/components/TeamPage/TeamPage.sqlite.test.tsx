@@ -255,7 +255,7 @@ describe('Team at rest', () => {
     draw({
       channels: [readChannel()],
       handlers: {
-        slack_reader_watch: (args) => {
+        slack_reader_watch: (args: unknown) => {
           if (
             typeof args === 'object' &&
             args !== null &&
@@ -393,12 +393,14 @@ describe('the keys', () => {
 
     fireEvent.keyDown(document.body, { key: 'Enter', code: 'Enter' });
     await reader();
-    screen.getByText('1 of 3');
+    const listed = () =>
+      within(screen.getByRole('region', { name: 'For you' })).getAllByRole('listitem');
+    expect(listed()).toHaveLength(3);
     press('e');
-    await screen.findByText('1 of 2', undefined, WAIT);
+    await waitFor(() => expect(listed()).toHaveLength(2), WAIT);
 
     press('l');
-    await waitFor(() => expect(screen.queryByText('1 of 2')).toBeNull(), WAIT);
+    await waitFor(() => expect(listed()).toHaveLength(1), WAIT);
     press('r');
     const field = await screen.findByRole('textbox', { name: 'Reply in #payments-api' }, WAIT);
     expect(document.activeElement).toBe(field);
@@ -409,12 +411,8 @@ describe('the keys', () => {
 
     fireEvent.keyDown(field, { key: 'Escape', code: 'Escape' });
     await reader();
-    expect(screen.queryByRole('textbox')).toBeNull();
-    const reply = screen.getByRole('button', { name: 'Reply' });
-    expect(document.activeElement).toBe(reply);
-    fireEvent.click(reply);
-    expect(screen.getByRole('textbox')).toHaveProperty('value', 'on it');
-    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    expect(document.activeElement).toBe(document.body);
+    expect(field).toHaveProperty('value', 'on it');
 
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
     await waitFor(
@@ -627,14 +625,13 @@ describe('a reply', () => {
   const write = async (handlers: Handlers) => {
     draw({ channels: [threads()], handlers });
     await openRow(/^Open Ada in #payments-api.*refund/);
-    fireEvent.click(await screen.findByRole('button', { name: 'Reply' }, WAIT));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Reply in #payments-api' }), {
-      target: { value: 'on it' },
-    });
+    const field = await screen.findByRole('textbox', { name: 'Reply in #payments-api' }, WAIT);
+    act(() => field.focus());
+    fireEvent.change(field, { target: { value: 'on it' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send to #payments-api' }));
   };
 
-  it('shows in the thread, closes the field and gives the focus back', async () => {
+  it('shows in the thread, empties the field and gives the focus to the thread', async () => {
     await write({
       slack_post_reply: () => ({
         ...said({ at: 7_000, by: ME, text: 'on it', thread: 100 }),
@@ -644,8 +641,9 @@ describe('a reply', () => {
 
     const thread = within(await reader());
     await thread.findByText('on it', undefined, WAIT);
-    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull(), WAIT);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Reply' }));
+    const field = screen.getByRole('textbox', { name: 'Reply in #payments-api' });
+    await waitFor(() => expect(field).toHaveProperty('value', ''), WAIT);
+    expect(document.activeElement).toBe(await reader());
   });
 
   it('keeps the text and the reason when Slack refuses it', async () => {
@@ -662,13 +660,13 @@ describe('a reply', () => {
     expect(reason?.textContent).toContain('Join this channel in Slack first.');
   });
 
-  it('opens again with the reason when Slack refuses it after it was closed', async () => {
+  it('keeps the words and the reason when Slack refuses it after I left the field', async () => {
     const answer = deferred<never>();
     await write({ slack_post_reply: () => answer.promise });
     const field = screen.getByRole('textbox', { name: 'Reply in #payments-api' });
     await waitFor(() => expect(field).toHaveProperty('readOnly', true), WAIT);
     press('Escape');
-    await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull(), WAIT);
+    expect(document.activeElement).not.toBe(field);
 
     answer.reject(REFUSED);
 
@@ -696,6 +694,7 @@ describe('a reply', () => {
 });
 
 describe('asking about a thread', () => {
+  const ASK = 'Ask, only you see it';
   type Say = (prompt: string) => string | Promise<string>;
 
   const open = async (say: Say, handlers: Handlers = {}) => {
@@ -721,13 +720,16 @@ describe('asking about a thread', () => {
   };
   const answer = (text: string) => JSON.stringify({ answer: text, check: null });
   const reply = (text: string) => JSON.stringify({ reply: text });
-  const askField = () => screen.findByRole('textbox', { name: 'Ask about this thread' }, WAIT);
+  const askField = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: ASK }, WAIT));
+    return screen.findByRole('textbox', { name: ASK }, WAIT);
+  };
   const field = () => screen.getByRole('textbox', { name: 'Reply in #payments-api' });
   const type = (target: Element, value: string) => fireEvent.change(target, { target: { value } });
   const button = (name: string) => screen.getByRole('button', { name });
-  const startReply = () => fireEvent.click(button('Reply'));
+  const startReply = () => act(() => field().focus());
 
-  it('answers in the panel, and sends nothing to Slack', async () => {
+  it('answers beside the thread, and sends nothing to Slack', async () => {
     const posted = vi.fn();
     await open(() => answer('Ada wants a look at the refund.'), { slack_post_reply: posted });
 
@@ -735,7 +737,7 @@ describe('asking about a thread', () => {
     fireEvent.click(button('Ask'));
 
     await screen.findByText('Ada wants a look at the refund.', undefined, WAIT);
-    screen.getByText('Claude');
+    screen.getByText('· Claude');
     expect(posted).not.toHaveBeenCalled();
     expect(useAppStore.getState().teamReplies).toEqual({});
   });
@@ -746,7 +748,8 @@ describe('asking about a thread', () => {
 
     startReply();
     expect(field()).toHaveProperty('value', '');
-    fireEvent.click(button('Discard'));
+    fireEvent.click(button('Close'));
+    expect(field()).toHaveProperty('value', '');
 
     expect(await askField()).toHaveProperty('value', 'is Ada always this slow');
   });
@@ -772,6 +775,8 @@ describe('asking about a thread', () => {
 
     type(field(), 'It lands Thursday.');
     screen.getByText('Ends with "Written by Goodboy"');
+    button('Draft again');
+    expect(screen.queryByRole('button', { name: 'Draft it' })).toBeNull();
     fireEvent.click(button('Send to #payments-api'));
     await waitFor(
       () =>
@@ -865,7 +870,7 @@ describe('asking about a thread', () => {
     expect(prompts).toHaveLength(1);
     expect(button('Send to #payments-api')).toHaveProperty('disabled', false);
 
-    fireEvent.click(button('Draft it'));
+    fireEvent.click(button('Draft again'));
     await waitFor(() => expect(screen.queryByText(NEWER)).toBeNull(), WAIT);
     expect(prompts).toHaveLength(2);
     expect(prompts[1]).toContain('It is fixed now');
@@ -891,7 +896,13 @@ describe('asking about a thread', () => {
     ['I stop it', () => fireEvent.click(button('Stop'))],
     ['I type meanwhile', () => type(field(), 'mine')],
     ['I close the reply', () => fireEvent.click(button('Discard'))],
-    ['I leave the thread', () => press('Escape')],
+    [
+      'I leave the thread',
+      () => {
+        press('Escape');
+        press('Escape');
+      },
+    ],
   ])('drops a late draft when %s', async (_, leave) => {
     const late = deferred<string>();
     await open(() => late.promise);
@@ -915,8 +926,9 @@ describe('asking about a thread', () => {
     await openRow(/^Open Ada in #payments-api/);
     await reader();
 
-    await screen.findByRole('button', { name: 'Reply' }, WAIT);
-    expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Start a session' })).toBeNull();
+    await screen.findByRole('textbox', { name: 'Reply in #payments-api' }, WAIT);
+    expect(screen.queryByRole('button', { name: ASK })).toBeNull();
+    press('a');
+    expect(screen.queryByRole('textbox', { name: ASK })).toBeNull();
   });
 });

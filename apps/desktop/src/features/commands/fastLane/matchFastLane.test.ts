@@ -196,6 +196,39 @@ describe('one-step phrases of the eval', () => {
   });
 });
 
+describe('a question about the thread or the mail on screen', () => {
+  it.each([
+    ['ask about this thread: is the bug real?', 'is the bug real'],
+    ['Ask about this mail what do they want', 'what do they want'],
+    ['chiedi su questo thread: il bug è vero?', 'il bug è vero'],
+    ['chiedi su questa mail cosa vogliono', 'cosa vogliono'],
+  ])('takes the question of "%s" with no model', (said, question) => {
+    expect(firstStepOf({ said })).toEqual({ commandId: 'list.ask', args: { question } });
+  });
+
+  it.each(['ask about this thread', 'fai una domanda su questa mail'])(
+    'opens Ask with no question for "%s"',
+    (said) => {
+      expect(firstStepOf({ said })).toEqual({ commandId: 'list.ask', args: {} });
+    },
+  );
+
+  it.each([
+    'reply to this thread that Friday works',
+    'rispondi a questo thread che va bene venerdì',
+    'ask the lead to run the tests',
+    'chiedi al lead se i test sono verdi',
+    'ask the reviewer about this thread',
+    'did anyone name me on Slack today?',
+    'qualcuno mi ha nominato su Slack oggi?',
+    'what does this thread say?',
+    'ask in chat what broke the build',
+    'chiedi una review sulla pr',
+  ])('never takes "%s"', (said) => {
+    expect(firstStepOf({ said })?.commandId).not.toBe('list.ask');
+  });
+});
+
 describe('phrases the fast lane never owns', () => {
   it.each(COORDINATOR_PHRASES)('"%s" never makes a plan here', (said) => {
     expect(firstStepOf({ said })).toBeNull();
