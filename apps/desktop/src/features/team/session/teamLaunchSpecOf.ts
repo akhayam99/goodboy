@@ -4,6 +4,7 @@ import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecre
 import { issueBriefSourceFor } from '../../inbox/issueBriefSourceFor';
 import type { LaunchExternalTask, LaunchSpec } from '../../inbox/launchSpecFor';
 import { goalFromThread } from '../../integrations/slack/goalFromThread';
+import { PRIVATE_SLACK_TITLES } from '../../integrations/slack/PRIVATE_SLACK_TITLES';
 import {
   slackThreadExternalId,
   slackThreadIdentifier,
@@ -25,15 +26,21 @@ type NameParams = Omit<Params, 'thread'>;
 
 type ThreadName = Pick<LaunchExternalTask, 'identifier' | 'title'>;
 
+type SpotParams = Pick<Params, 'spot'>;
+
 const MAX_LINE = 20_000;
 
-const threadNameOf = ({ spot, messages, words }: NameParams): ThreadName => {
-  const { kind, name, label, isTalk } = spot;
-  if (isTalk) {
-    return { identifier: label, title: `Messages with ${label}` };
+const hiddenTitleOf = ({ spot: { kind, isTalk } }: SpotParams): string | null => {
+  if (kind === 'public') {
+    return null;
   }
-  if (kind !== 'public') {
-    return { identifier: label, title: `Thread in ${label}` };
+  return isTalk ? PRIVATE_SLACK_TITLES.talk : PRIVATE_SLACK_TITLES.thread;
+};
+
+const threadNameOf = ({ spot, messages, words }: NameParams): ThreadName => {
+  const hiddenTitle = hiddenTitleOf({ spot });
+  if (hiddenTitle !== null) {
+    return { identifier: spot.label, title: hiddenTitle };
   }
   const [head] = messages;
   const line = teamLineOf({
@@ -44,14 +51,14 @@ const threadNameOf = ({ spot, messages, words }: NameParams): ThreadName => {
   });
   const text = maskMailSecrets({ text: line });
   return {
-    identifier: slackThreadIdentifier({ channelName: name, text }),
+    identifier: slackThreadIdentifier({ channelName: spot.name, text }),
     title: slackThreadTitle({ text }),
   };
 };
 
 export const teamLaunchSpecOf = ({ thread, spot, messages, words }: Params): LaunchSpec => {
   const goalSeed = goalFromThread({
-    place: spot.label,
+    place: spot.kind === 'public' ? spot.label : null,
     isTalk: spot.isTalk,
     messages,
     userNames: words.userNames,
@@ -65,6 +72,7 @@ export const teamLaunchSpecOf = ({ thread, spot, messages, words }: Params): Lau
   return {
     linkedSessionId: null,
     goalSeed,
+    title: hiddenTitleOf({ spot }),
     externalTask,
     briefSource:
       spot.kind === 'public'

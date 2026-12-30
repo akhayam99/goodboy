@@ -6,6 +6,7 @@ import type {
   Project,
   ProjectId,
   Session,
+  SessionExternalTask,
   SessionId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -84,6 +85,26 @@ describe('mountPlan', () => {
     expect(plan?.branch).toBe(`${DEFAULT_BRANCH_PREFIX}/feat-ship-rebase-row`);
     expect(plan?.slug).toBe('feat-ship-rebase-row');
     expect(plan?.targetPath).toMatch(SHORT_WORKTREE_PATH);
+  });
+
+  it('names no branch after the person of a direct message', () => {
+    const task = {
+      sessionId: SID,
+      provider: 'slack',
+      externalId: 'D0:0',
+      identifier: 'Ada Moretti',
+      title: 'Slack messages',
+      url: '',
+      createdAt: NOW,
+    } satisfies SessionExternalTask;
+    const plan = mountPlan({
+      state: stateWith({ sessionExternalTasks: { [SID]: [task] } }),
+      sessionId: SID,
+      projectId: PID,
+      mountId: MID,
+    });
+
+    expect(plan?.branch).toBe(`${DEFAULT_BRANCH_PREFIX}/feat-ship-rebase-row`);
   });
 
   it('leaves branch and base empty for a folder project and targets the folder itself', () => {

@@ -26,6 +26,7 @@ export type LaunchExternalTask = {
 export type LaunchSpec = {
   readonly linkedSessionId: SessionId | null;
   readonly goalSeed: string;
+  readonly title?: string | null;
   readonly externalTask: LaunchExternalTask;
   readonly briefSource: IssueBriefSource | null;
 };
