@@ -80,6 +80,7 @@ export const LaunchSessionPopover = ({
         workspaceId={workspaceId}
         linkedSessionId={null}
         goalSeed={spec.goalSeed}
+        seedTitle={spec.title ?? null}
         externalTask={spec.externalTask}
         startLabel={label}
         briefSource={spec.briefSource}

@@ -37,6 +37,7 @@ import { mountTaskFolders } from '../project-mounts/mountTaskFolders';
 import { taskLinkedProjectIds } from './taskLinkedProjectIds';
 import { resolveSessionProject } from './resolveSessionProject';
 import type { GetFn, SetFn } from './types';
+import { branchIdentifiersOf } from '../../../features/integrations/slack/branchIdentifiersOf';
 import { createdOutsideGoalOf } from '../../runtime/outsideText/createdOutsideGoalOf';
 import type { OutsideText } from '../../runtime/outsideText/types';
 import { writeOutsideGoal } from '../../runtime/outsideText/writeOutsideGoal';
@@ -219,7 +220,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
             trimmedExisting !== undefined && trimmedExisting !== ''
               ? `adopted existing branch ${trimmedExisting}`
               : (projectReason ?? 'the session works in this folder'),
-          taskIdentifiers: (externalTasks ?? []).map((task) => task.identifier),
+          taskIdentifiers: branchIdentifiersOf({ tasks: externalTasks ?? [] }),
         });
       } catch (error) {
         await discardUncreatedSession({ set, sessionId: session.id });
@@ -266,7 +267,7 @@ export const createSession = (set: SetFn, get: GetFn) => {
         reason: 'the task needs this folder',
         agentId: null,
         turnRunId: null,
-        taskIdentifiers: (externalTasks ?? []).map((task) => task.identifier),
+        taskIdentifiers: branchIdentifiersOf({ tasks: externalTasks ?? [] }),
       });
       const firstFailure = picked.failed[0];
       if (firstFailure !== undefined) {

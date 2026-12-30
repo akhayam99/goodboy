@@ -12,6 +12,15 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.71.5
+
+This release keeps the names of private Slack channels and people out of your branches.
+
+### Fixed
+
+- Fixed a session from a private Slack channel or a direct message naming the channel or the person in its branch and pull request. Existing branches keep their name. <!-- gb area=inbox pr=3018 -->
+- Fixed the same session taking its title from the words in the messages. The title now reads "Slack thread" or "Slack messages". <!-- gb area=inbox pr=3018 -->
+
 ## Goodboy v0.71.4
 
 This release creates a task from a Slack thread or a mail, in Linear, Jira, GitLab or GitHub.

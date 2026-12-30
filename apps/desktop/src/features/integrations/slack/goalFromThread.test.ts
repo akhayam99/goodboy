@@ -38,14 +38,14 @@ describe('goalFromThread', () => {
 
   it('keeps the newest of many direct messages, and says how many', () => {
     const goal = goalFromThread({
-      place: 'Ada',
+      place: null,
       isTalk: true,
       messages: manyOf({ count: 100 }),
       userNames: NAMES,
     });
 
     const kept = goal.match(/Note \d+\. /g) ?? [];
-    expect(goal.startsWith(`The last ${kept.length} Slack messages with Ada\n\n`)).toBe(true);
+    expect(goal.startsWith(`The last ${kept.length} Slack messages\n\n`)).toBe(true);
     expect(goal).toContain('Note 100. ');
     expect(goal).not.toContain('Note 1. ');
     expect(goal.length).toBeLessThan(2100);
@@ -53,13 +53,24 @@ describe('goalFromThread', () => {
 
   it('keeps the start of one direct message that is too long alone', () => {
     const goal = goalFromThread({
-      place: 'Ada',
+      place: null,
       isTalk: true,
       messages: [...manyOf({ count: 3 }), { userId: 'U1', text: `Look. ${'word '.repeat(900)}` }],
       userNames: NAMES,
     });
 
-    expect(goal.startsWith('The last Slack message with Ada\n\nAda: Look. word')).toBe(true);
+    expect(goal.startsWith('The last Slack message\n\nAda: Look. word')).toBe(true);
     expect(goal.length).toBeLessThan(2100);
+  });
+
+  it('names no place of a cut thread that is not public', () => {
+    const goal = goalFromThread({
+      place: null,
+      messages: manyOf({ count: 100 }),
+      userNames: NAMES,
+    });
+
+    expect(goal.startsWith('Slack thread\n\nAda: Note 1. ')).toBe(true);
+    expect(goal.endsWith('Full thread: Slack')).toBe(true);
   });
 });

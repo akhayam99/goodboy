@@ -7,9 +7,10 @@ import { slackMrkdwnToMarkdown } from './slackMrkdwnToMarkdown';
 const GOAL_CHAR_CAP = 2000;
 const UNKNOWN_AUTHOR = 'Someone';
 const GAP = '\n\n';
+const UNNAMED = 'Slack';
 
 type Params = {
-  readonly place: string;
+  readonly place: string | null;
   readonly isTalk?: boolean;
   readonly messages: ReadonlyArray<Pick<SlackMessage, 'userId' | 'text'>>;
   readonly userNames?: ReadonlyMap<string, string>;
@@ -17,7 +18,7 @@ type Params = {
 
 type LinesParams = { readonly lines: ReadonlyArray<string> };
 
-type HeadingParams = Required<Pick<Params, 'place' | 'isTalk'>> & {
+type HeadingParams = Required<Pick<Params, 'isTalk'>> & {
   readonly count: number;
   readonly isWhole: boolean;
 };
@@ -35,16 +36,14 @@ const newestOf = ({ lines }: LinesParams): ReadonlyArray<string> => {
   return kept;
 };
 
-const headingOf = ({ place, isTalk, count, isWhole }: HeadingParams): string => {
+const headingOf = ({ isTalk, count, isWhole }: HeadingParams): string => {
   if (!isTalk) {
-    return `Slack thread in ${place}`;
+    return 'Slack thread';
   }
   if (isWhole) {
-    return `Slack messages with ${place}`;
+    return 'Slack messages';
   }
-  return count === 1
-    ? `The last Slack message with ${place}`
-    : `The last ${count} Slack messages with ${place}`;
+  return count === 1 ? 'The last Slack message' : `The last ${count} Slack messages`;
 };
 
 export const goalFromThread = ({ place, isTalk = false, messages, userNames }: Params): string => {
@@ -67,16 +66,16 @@ export const goalFromThread = ({ place, isTalk = false, messages, userNames }: P
     })
     .filter((line) => line !== '');
   const kept = isTalk ? newestOf({ lines }) : lines;
+  const heading = headingOf({
+    isTalk,
+    count: kept.length,
+    isWhole: kept.length === lines.length,
+  });
 
   return composeGoal({
-    heading: headingOf({
-      place,
-      isTalk,
-      count: kept.length,
-      isWhole: kept.length === lines.length,
-    }),
+    heading: place === null ? heading : `${heading} in ${place}`,
     body: kept.join(GAP),
     capChars: GOAL_CHAR_CAP,
-    source: { noun: isTalk ? 'conversation' : 'thread', reference: place, url: null },
+    source: { noun: isTalk ? 'conversation' : 'thread', reference: place ?? UNNAMED, url: null },
   });
 };
