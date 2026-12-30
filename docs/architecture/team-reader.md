@@ -87,12 +87,14 @@ sends no scopes header. Never draw not known as no. They belong to the key of
 the workspace, not to the person, because two workspaces may hold two keys of
 one person. `watch` learns them (`PersonReader::learn`), so a key connected
 again counts at once, and a change is told to every window with an empty
-channel id.
+channel id. Another key with the same rights is a change too: `keyTurn` in the
+snapshot goes up, and a window frees the replies the old key held.
 
 A write that fails keeps its own kind (`slack/write_outcome.rs`): `auth` is a
 key that Slack no longer takes, `scope` is a good key with no such right, and
-`blocked` is a 401 or 403 whose body is not Slack's, so Slack never saw the
-call.
+`blocked` is a 401 or 403 whose body is not Slack's. Something between this Mac
+and Slack answered, so Slack may still have the message: treat it like a lost
+answer, and look in the thread before you post again.
 
 ## Two limits, two jobs
 

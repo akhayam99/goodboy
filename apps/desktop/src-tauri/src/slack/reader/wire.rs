@@ -86,6 +86,7 @@ pub struct TeamSnapshot {
     pub team_id: String,
     pub user_id: String,
     pub rights: Rights,
+    pub key_turn: u64,
     pub my_group_ids: Vec<String>,
     pub talks_read: TalksRead,
     pub channels: Vec<TeamChannel>,

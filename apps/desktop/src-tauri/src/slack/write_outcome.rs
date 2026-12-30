@@ -67,7 +67,6 @@ fn is_refusal(error: &SlackError) -> bool {
     match error {
         SlackError::Auth(_)
         | SlackError::NoRight(_)
-        | SlackError::Blocked { .. }
         | SlackError::RateLimited(_)
         | SlackError::NotFound(_)
         | SlackError::NoToken(_)
@@ -81,13 +80,14 @@ fn is_refusal(error: &SlackError) -> bool {
         }
         SlackError::Http { .. }
         | SlackError::Timeout(_)
+        | SlackError::Blocked { .. }
         | SlackError::InvalidShape(_)
         | SlackError::Unconfirmed(_) => false,
     }
 }
 
 pub(super) fn error_of_write(error: SlackError) -> SlackError {
-    if is_refusal(&error) {
+    if is_refusal(&error) || matches!(error, SlackError::Blocked { .. }) {
         return error;
     }
     SlackError::Unconfirmed(error.to_string())

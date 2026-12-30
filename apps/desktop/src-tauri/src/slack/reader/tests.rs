@@ -1115,6 +1115,7 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
 
     let mut snapshot =
         serde_json::to_value(app.readers.snapshot(HARBORLINE, Some("C1"))).expect("a snapshot");
+    assert!(snapshot["keyTurn"].take().is_u64());
     let channel = &mut snapshot["channels"][0];
     let revision = channel["revision"].take();
     assert!(revision.is_u64());
@@ -1131,7 +1132,7 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
     assert_eq!(
         snapshot,
         json!({
-            "teamId": TEAM, "userId": ME,
+            "teamId": TEAM, "userId": ME, "keyTurn": null,
             "rights": {
                 "canReadPrivate": false, "canReadDirect": false,
                 "canReadGroupTalks": false, "canReadMyGroups": false, "canReply": false, "canReact": false

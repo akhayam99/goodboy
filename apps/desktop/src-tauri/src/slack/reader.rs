@@ -18,9 +18,9 @@ use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Manager, State, Window};
 
 use super::line::Line;
-use super::{Rights, SlackConnection, SlackError};
+use super::{SlackConnection, SlackError};
 use crate::util::lock_or_recover;
-use person::PersonReader;
+use person::{Key, PersonReader};
 use wire::{SlackPerson, TeamSnapshot};
 use world::{AppWorld, World};
 
@@ -129,7 +129,7 @@ impl SlackReaders {
             self.show(window, ask, None);
             return Ok(None);
         };
-        let (person, rights) = match person_of(world.as_ref(), &workspace).await {
+        let (person, learned) = match person_of(world.as_ref(), &workspace).await {
             Ok(known) => known,
             Err(error) => {
                 self.show(window, ask, None);
@@ -151,7 +151,7 @@ impl SlackReaders {
         self.show(window, ask, Some(shown));
         let reader = lock_or_recover(&self.0).readers.get(&key).cloned();
         if let Some(reader) = reader {
-            reader.learn(&workspace, rights);
+            reader.learn(&workspace, learned);
         }
         Ok(Some(watch))
     }
@@ -193,7 +193,7 @@ impl SlackReaders {
 async fn person_of(
     world: &dyn World,
     workspace_id: &str,
-) -> Result<(SlackConnection, Rights), SlackError> {
+) -> Result<(SlackConnection, Key), SlackError> {
     let line = Line::of_reader(
         world.base(),
         world.token_of(workspace_id)?,
@@ -205,7 +205,11 @@ async fn person_of(
             "slack answered auth.test without a workspace".to_string(),
         ));
     }
-    Ok((person, line.rights()))
+    let key = Key {
+        mark: line.pace().mark_of(&line.token),
+        rights: line.rights(),
+    };
+    Ok((person, key))
 }
 
 pub(crate) fn announce(app: &AppHandle, channel_id: &str) {

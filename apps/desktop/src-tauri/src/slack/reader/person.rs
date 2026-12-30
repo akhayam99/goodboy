@@ -49,6 +49,17 @@ const SLACK_BROKE: [&str; 3] = ["fatal_error", "internal_error", "service_unavai
 
 pub(super) type ThreadKey = (String, String);
 
+#[derive(Clone, PartialEq, Eq)]
+pub(super) struct Key {
+    pub mark: String,
+    pub rights: Rights,
+}
+
+struct KnownKey {
+    key: Key,
+    turn: u64,
+}
+
 #[derive(Default)]
 struct State {
     workspaces: Vec<String>,
@@ -62,7 +73,7 @@ struct State {
     talks: Option<Vec<SlackChannel>>,
     talks_read_at: i64,
     rights: Rights,
-    writes: HashMap<String, Rights>,
+    keys: HashMap<String, KnownKey>,
     my_groups: Vec<String>,
     groups_asked_at: Option<i64>,
     looks: Looks,
@@ -220,15 +231,20 @@ impl PersonReader {
         }
     }
 
-    pub(super) fn learn(&self, workspace: &str, rights: Rights) {
+    pub(super) fn learn(&self, workspace: &str, key: Key) {
+        let rights = key.rights;
         let (has_news, is_read_with_another) = {
             let mut state = lock_or_recover(&self.state);
-            let before = state.writes.insert(workspace.to_string(), rights);
+            let before = state.keys.remove(workspace);
+            let has_news = before.as_ref().is_some_and(|before| before.key != key);
+            let turn = before
+                .filter(|before| before.key.mark == key.mark)
+                .map_or_else(next_revision, |before| before.turn);
+            state
+                .keys
+                .insert(workspace.to_string(), KnownKey { key, turn });
             let is_read_with = state.workspaces.first().map(String::as_str) == Some(workspace);
-            (
-                before.is_some_and(|before| before != rights),
-                is_read_with && state.rights != rights.to_read(),
-            )
+            (has_news, is_read_with && state.rights != rights.to_read())
         };
         if is_read_with_another {
             self.is_hurried.store(true, Ordering::SeqCst);
@@ -1255,12 +1271,14 @@ impl PersonReader {
                 )
             })
             .collect();
+        let known = state.keys.get(workspace_id);
         TeamSnapshot {
             team_id: self.person.team_id.clone(),
             user_id: self.person.user_id.clone(),
             rights: state
                 .rights
-                .writing_like(state.writes.get(workspace_id).copied().unwrap_or_default()),
+                .writing_like(known.map(|known| known.key.rights).unwrap_or_default()),
+            key_turn: known.map_or(0, |known| known.turn),
             my_group_ids: state.my_groups.clone(),
             talks_read,
             channels,

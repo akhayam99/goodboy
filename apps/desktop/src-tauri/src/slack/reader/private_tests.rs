@@ -162,6 +162,25 @@ async fn a_key_connected_again_says_at_once_what_it_may_write_and_every_window_h
 }
 
 #[tokio::test]
+async fn another_key_with_the_same_rights_is_told_to_every_window_once() {
+    let app = App::new().await;
+    app.slack.grant("channels:read,channels:history,chat:write");
+    app.follow(HARBORLINE, &["C1"]);
+    app.start().await;
+    let before = snapshot_of(&app, HARBORLINE).key_turn;
+    app.told();
+    app.show("second", HARBORLINE).await;
+    assert_eq!(snapshot_of(&app, HARBORLINE).key_turn, before);
+    assert_eq!(app.told().len(), 0);
+
+    app.renew_key(HARBORLINE, "xoxp-new");
+    app.show("main", HARBORLINE).await;
+
+    assert!(snapshot_of(&app, HARBORLINE).key_turn > before);
+    assert_eq!(app.told().len(), 1);
+}
+
+#[tokio::test]
 async fn the_same_key_made_again_with_more_permissions_is_learned_when_it_is_checked() {
     let app = App::new().await;
     app.slack.grant("channels:read,channels:history");

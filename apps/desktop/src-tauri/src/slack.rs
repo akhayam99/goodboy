@@ -52,7 +52,7 @@ const PAGE_LEN: u32 = 200;
 const PUBLIC_TYPE: &str = "public_channel";
 
 const AUTH_HINT: &str = "slack rejected the token. every call is signed with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. connect Slack again in Accounts to make a new one";
-const REPLY_HINT: &str = "the key works, but it was made without the right to send messages, and asking again changes nothing. tell the person to open Team and press Let it reply";
+const REPLY_HINT: &str = "the key works, but it was made without the right to send messages, and asking again changes nothing. tell the person to open any thread in Team and press Let it reply, or to connect Slack again in Accounts";
 const RIGHT_HINT: &str = "the key works, but it was made without this right, and asking again changes nothing. tell the person to connect Slack again in Accounts";
 const REPLY_SCOPE: &str = "chat:write";
 const MOST_OF_A_STRANGER: usize = 200;
@@ -67,7 +67,7 @@ pub enum SlackError {
     Auth(String),
     #[error("the key has no such right: {0}")]
     NoRight(String),
-    #[error("something between this mac and slack refused the call with {status}, so slack never saw it: {body}")]
+    #[error("something between this mac and slack answered the call with {status}, not slack itself: {body}")]
     Blocked { status: u16, body: String },
     #[error("rate limited: {0}")]
     RateLimited(String),
@@ -1645,7 +1645,10 @@ mod tests {
     #[test]
     fn a_missing_right_is_told_as_one_and_names_the_way_to_give_it() {
         for (needed, way) in [
-            ("chat:write", "press Let it reply"),
+            (
+                "chat:write",
+                "open any thread in Team and press Let it reply",
+            ),
             ("chat:write:user", "press Let it reply"),
             ("chat:write,reactions:write", "press Let it reply"),
             ("reactions:write", "in Accounts"),

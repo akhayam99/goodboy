@@ -112,6 +112,7 @@ pub(crate) enum Trouble {
     Refuses(&'static str),
     LosesTheAnswer,
     NeverGetsIt,
+    BlockedAfterItLanded,
 }
 
 struct Desk {
@@ -380,17 +381,23 @@ impl Desk {
         })
     }
 
-    fn respond(&mut self, asked: &Asked) -> Option<Value> {
+    fn respond(&mut self, asked: &Asked) -> Option<(&'static str, String)> {
         let name = asked.names()[2].trim_end().to_string();
         self.asked.push(name);
         match self.trouble_of(asked) {
-            Some(Trouble::Refuses(error)) => Some(json!({"ok": false, "error": error})),
+            Some(Trouble::Refuses(error)) => {
+                Some(("200 OK", json!({"ok": false, "error": error}).to_string()))
+            }
             Some(Trouble::NeverGetsIt) => None,
             Some(Trouble::LosesTheAnswer) => {
                 self.answer(asked);
                 None
             }
-            None => Some(self.answer(asked)),
+            Some(Trouble::BlockedAfterItLanded) => {
+                self.answer(asked);
+                Some(("403 Forbidden", "<html>not allowed</html>".to_string()))
+            }
+            None => Some(("200 OK", self.answer(asked).to_string())),
         }
     }
 }
@@ -461,9 +468,9 @@ async fn serve(mut socket: TcpStream, desk: Arc<Mutex<Desk>>) {
         let mut desk = lock_or_recover(&desk);
         (desk.respond(&asked), desk.scopes.clone())
     };
-    if let Some(answer) = answer {
+    if let Some((status, answer)) = answer {
         let headers = [("x-oauth-scopes", scopes.as_str())];
-        let response = http_response("200 OK", &headers, &answer.to_string());
+        let response = http_response(status, &headers, &answer);
         let _ = socket.write_all(response.as_bytes()).await;
     }
     let _ = socket.shutdown().await;
