@@ -61,6 +61,7 @@ export type TeamRights = {
 
 export type TeamReach = {
   readonly rights: TeamRights;
+  readonly keyTurn: number;
   readonly myGroupIds: ReadonlyArray<string>;
   readonly talksRead: {
     readonly done: number;

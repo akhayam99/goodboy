@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { isSlackRefusal } from './isSlackRefusal';
 import { slackRefusalOf } from './slackRefusalOf';
 
 const RUST = resolve(__dirname, '../../../../src-tauri/src');
@@ -69,7 +70,8 @@ describe('what a no of Slack says', () => {
 
   it.each([
     ['missing_scope', "This key can't send messages", 'let-it-reply', false],
-    ['no_permission', "This key can't send messages", 'let-it-reply', false],
+    ['no_permission', "Slack doesn't let you write here.", 'open-in-slack', false],
+    ['invalid_auth', "Slack doesn't accept this key or this network", 'connect-again', false],
     ['token_revoked', "Slack doesn't accept this key anymore", 'connect-again', false],
     ['not_allowed_token_type', "Slack doesn't accept this key anymore", 'connect-again', false],
     ['not_in_channel', 'Join this channel in Slack first.', 'open-in-slack', false],
@@ -113,10 +115,19 @@ describe('what a no of Slack says', () => {
     });
   });
 
-  it('does not blame the key for a call that never reached Slack', () => {
+  it('never sends a person to a new key when the channel is what stops them', () => {
+    expect(ofWord('no_permission', 'react')).toEqual({
+      text: "Slack doesn't let you react here.",
+      fix: 'open-in-slack',
+      canSendAgain: false,
+    });
+  });
+
+  it('does not blame the key, or Slack, for an answer of somebody else', () => {
     const { text, fix } = refusal('blocked', '403: <html>access_denied</html>');
-    expect(text).toBe('Something between this Mac and Slack refused it. Slack never saw it.');
+    expect(text).toBe("Slack didn't answer this itself.");
     expect(fix).toBeNull();
+    expect(isSlackRefusal({ error: { kind: 'blocked', message: '403' } })).toBe(false);
   });
 
   it('shows a word nobody knows, and never blames the key for it', () => {

@@ -36,6 +36,7 @@ const PUBLIC_REACH: TeamReach = {
     canReply: true,
     canReact: true,
   },
+  keyTurn: 1,
   myGroupIds: [],
   talksRead: { done: 0, total: 0 },
 };

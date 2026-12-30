@@ -1,26 +1,41 @@
 import type { IntegrationDraft } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
+import { useAppStore } from '../../../store';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { useSlackDraftAnswer } from './hooks/useSlackDraftAnswer';
 import { isSlackDraftUnsure } from './isSlackDraftUnsure';
 import { SlackKeyNotice } from './SlackKeyNotice';
 import { slackKeyFixOf } from './slackKeyFixOf';
+import { slackNoRightOf } from './slackNoRightOf';
 
 type Props = {
   readonly draft: IntegrationDraft;
   readonly body: string;
+  readonly isLimitShown?: boolean;
   readonly onEdit?: (() => void) | null;
 };
 
-export const SlackDraftAnswerRow = ({ draft, body, onEdit = null }: Props) => {
+export const SlackDraftAnswerRow = ({
+  draft,
+  body,
+  isLimitShown = false,
+  onEdit = null,
+}: Props) => {
   const answer = useSlackDraftAnswer({ draft });
   const { press, isTaken, refusal } = answer;
   const isUnsure = isSlackDraftUnsure({ draft });
   const isReaction = draft.verb === 'reaction-add';
   const isBusy = press !== null;
+  const isLimited = useAppStore((state) => {
+    const rights = state.teamFeeds[draft.workspaceId]?.reach.rights ?? null;
+    return (isReaction ? rights?.canReact : rights?.canReply) === false;
+  });
+  const isKnownNo = isLimited && !isUnsure;
+  const limit =
+    isKnownNo && !isLimitShown ? slackNoRightOf({ act: isReaction ? 'react' : 'reply' }) : null;
   const isKeyNoted = slackKeyFixOf({ refusal }) !== null;
   const note = answer.note ?? (isKeyNoted ? null : (refusal?.text ?? null));
-  const canSendAgain = refusal === null || refusal.canSendAgain;
+  const canSendAgain = refusal === null ? !isKnownNo : refusal.canSendAgain;
   const isLookFirst = isUnsure || (refusal?.fix === 'open-in-slack' && !canSendAgain);
   const canOpen = isUnsure || refusal?.fix === 'open-in-slack';
 
@@ -28,7 +43,8 @@ export const SlackDraftAnswerRow = ({ draft, body, onEdit = null }: Props) => {
     <div className="flex min-w-0 flex-col gap-tight">
       <SlackKeyNotice
         workspaceId={draft.workspaceId}
-        refusal={refusal}
+        refusal={isTaken ? null : (refusal ?? limit)}
+        hasTried={refusal !== null}
         onDone={answer.forgetRefusal}
       />
       {note === null ? null : (

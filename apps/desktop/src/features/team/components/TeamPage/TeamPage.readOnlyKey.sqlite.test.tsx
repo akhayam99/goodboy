@@ -26,6 +26,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   type StoryStore,
   buildStoryWorkspace,
+  emptyOverrides,
   importStore,
   openStorySqlite,
   resetStoryStore,
@@ -33,6 +34,7 @@ import {
 } from '../../../../store/storyHarness';
 import { SLACK_CHOICES } from '../../../integrations/slack/connect/slackChoices';
 import { slackScopesOf } from '../../../integrations/slack/connect/slackScopesOf';
+import { deferred } from '../../../integrations/testing/deferred';
 import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
 import { ADA, ME, nowAt, reachOf, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
 import type { TeamReach } from '../../rows/teamSnapshot';
@@ -57,11 +59,13 @@ const NO_RIGHT = {
   message: 'the key has no such right: missing_scope: chat:write',
   failureKind: 'denied',
 };
+const EVERY_SCOPE = slackScopesOf({ chosen: new Set(SLACK_CHOICES.map(({ id }) => id)) });
 const LINE = 'This key can only read Slack';
 
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
 let write: Write;
+let keyTurn: number;
 const posted = vi.fn();
 
 const liked = () => {
@@ -78,6 +82,7 @@ const bindingNow = (): SlackIntegrationBinding | undefined =>
 
 const draw = async (rights: Write, handlers: Handlers = {}) => {
   write = rights;
+  keyTurn = 1;
   const channel = liked();
   const binding = aSlackBinding({
     workspaceId,
@@ -105,6 +110,7 @@ const draw = async (rights: Write, handlers: Handlers = {}) => {
         ...PERSON,
         ...reachOf(),
         rights: { ...reachOf().rights, ...write },
+        keyTurn,
         channels: [channel],
         threadFailures: [],
       }),
@@ -115,7 +121,7 @@ const draw = async (rights: Write, handlers: Handlers = {}) => {
         write = FULL;
         return {
           connection: { ...PERSON, teamName: 'Harborline', userName: 'robin' },
-          scopes: slackScopesOf({ chosen: new Set(SLACK_CHOICES.map(({ id }) => id)) }),
+          scopes: EVERY_SCOPE,
         };
       },
       ...handlers,
@@ -132,6 +138,7 @@ const draw = async (rights: Write, handlers: Handlers = {}) => {
   await screen.findByRole('article', { name: 'Thread in #payments-api' }, WAIT);
 };
 
+const place = () => ({ workspaceId, channelId: 'C1', threadTs: tsAt({ at: 100 }) });
 const dock = () => within(screen.getByRole('region', { name: 'Next step' }));
 const button = (name: string) => screen.getByRole('button', { name });
 const field = () => screen.getByRole('textbox', { name: 'Reply in #payments-api' });
@@ -270,6 +277,69 @@ describe('a key that can only read', () => {
     button('Keep it for reading');
   });
 
+  it('drops the words when the key is of another person', async () => {
+    await draw(READ_ONLY, {
+      slack_token_proof: () => ({
+        connection: { ...PERSON, userId: ADA, teamName: 'Harborline', userName: 'ada' },
+        scopes: EVERY_SCOPE,
+      }),
+    });
+    useAppStore.getState().writeTeamReply({ ...place(), text: 'on it' });
+    fireEvent.click(button('Let it reply'));
+    await connectAgain();
+    fireEvent.click(await screen.findByRole('button', { name: 'Use ada' }, WAIT));
+
+    await waitFor(() => expect(bindingNow()?.config.userId).toBe(ADA), WAIT);
+    await waitFor(() => expect(useAppStore.getState().teamReplies).toEqual({}), WAIT);
+    expect(posted).not.toHaveBeenCalled();
+  });
+
+  it('keeps the draft Fido is writing while the steps are open', async () => {
+    const late = deferred<string>();
+    const cancelled = vi.fn();
+    useAppStore.getState().askTeamDraft({ ...place(), goal: 'Friday works' });
+    useAppStore.setState({
+      providers: [
+        {
+          id: 'anthropic',
+          label: 'anthropic',
+          binary: 'anthropic',
+          connection: 'connected',
+          error: null,
+          version: null,
+          identity: null,
+          docsUrl: 'https://harborline.example/docs',
+          capabilities: { models: [] },
+        },
+      ],
+      workspaceOverrides: {
+        [workspaceId]: { ...emptyOverrides, providerPool: [{ id: 'anthropic', state: 'on' }] },
+      },
+    });
+    const asked = vi.fn();
+    await draw(READ_ONLY, {
+      summarize_cancel: cancelled,
+      summarize_session: async () => {
+        asked();
+        const result = await late.promise;
+        const stdout = JSON.stringify({ type: 'result', subtype: 'success', result });
+        return { stdout, stderr: '', exitCode: 0 };
+      },
+    });
+    await waitFor(() => expect(asked).toHaveBeenCalledTimes(1), WAIT);
+    fireEvent.click(button('Let it reply'));
+    await connectSteps();
+    late.resolve(JSON.stringify({ reply: 'Friday works for me.' }));
+
+    await waitFor(() => expect(field()).toHaveProperty('value', 'Friday works for me.'), WAIT);
+    expect(cancelled).not.toHaveBeenCalled();
+    await connectAgain();
+    await screen.findByRole('button', { name: 'Send to #payments-api' }, WAIT);
+    expect(field()).toHaveProperty('value', 'Friday works for me.');
+    await waitFor(() => expect(document.activeElement).toBe(field()), WAIT);
+    expect(posted).not.toHaveBeenCalled();
+  });
+
   it('stays quiet about a right it does not know', async () => {
     await draw(UNKNOWN);
 
@@ -336,6 +406,37 @@ describe('a no that a press gets back', () => {
 
     await screen.findByRole('button', { name: 'Send to #payments-api' }, WAIT);
     expect(field()).toHaveProperty('value', 'on it');
+  });
+
+  it('forgets a dead key when another window put a good one with the same rights', async () => {
+    await send(FULL, { kind: 'auth', message: 'authentication failed: token_revoked' });
+    await screen.findByText("Slack doesn't accept this key anymore", undefined, WAIT);
+
+    keyTurn = 2;
+    useAppStore.getState().lookAtTeamAgain({ workspaceId });
+
+    await screen.findByRole('button', { name: 'Send to #payments-api' }, WAIT);
+    expect(field()).toHaveProperty('value', 'on it');
+    expect(screen.queryByRole('button', { name: 'Connect again' })).toBeNull();
+  });
+
+  it('stops at a new key that cannot react either', async () => {
+    await draw(UNKNOWN, {
+      slack_add_reaction: () => {
+        throw { ...NO_RIGHT, message: 'missing_scope: reactions:write' };
+      },
+      slack_token_proof: () => ({
+        connection: { ...PERSON, teamName: 'Harborline', userName: 'robin' },
+        scopes: EVERY_SCOPE.filter((scope) => scope !== 'reactions:write'),
+      }),
+    });
+    fireEvent.click(button(':eyes: 1, Ada'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Let it react' }, WAIT));
+    await connectAgain();
+
+    await screen.findByText("This key can't add reactions", undefined, WAIT);
+    button('Open Slack with reactions:write');
+    button('Keep it without reactions');
   });
 
   it('offers the way beside the thread when a reaction is refused', async () => {

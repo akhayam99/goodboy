@@ -118,6 +118,7 @@ export const reachOf = (reach: Partial<TeamReach> = {}): TeamReach => ({
     canReply: null,
     canReact: null,
   },
+  keyTurn: 1,
   myGroupIds: [],
   talksRead: { done: 0, total: 0 },
   ...reach,

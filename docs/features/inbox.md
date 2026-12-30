@@ -109,7 +109,7 @@ Approve what goes out in Slack from where you already are. Under **Ask first**, 
 
 One press sends once, even when another window or your phone presses with you. If Slack refuses, the draft stays with the reason, and with the button that helps when there is one.
 
-If Slack doesn't answer, Goodboy looks in the thread. When the message isn't there, the card says it may have been sent. You choose **Open in Slack**, **Send again** or **Discard**. Goodboy never sends it again without you.
+If Slack doesn't answer, or something on the network answers in its place, Goodboy looks in the thread. When the message isn't there, the card says it may have been sent. You choose **Open in Slack**, **Send again** or **Discard**. Goodboy never sends it again without you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-reply-dark.webp">

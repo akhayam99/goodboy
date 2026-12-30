@@ -22,6 +22,7 @@ type Props = TeamThreadText & {
   readonly spot: TeamSpot;
   readonly canDraft: boolean;
   readonly keyLimit: string | null;
+  readonly isHidden: boolean;
   readonly onMend: (params: SlackMendParams) => void;
   readonly onDrafted: () => void;
   readonly onClose: () => void;
@@ -36,6 +37,7 @@ export const TeamReplyForm = ({
   spot,
   canDraft,
   keyLimit,
+  isHidden,
   onMend,
   onDrafted,
   onClose,
@@ -57,7 +59,14 @@ export const TeamReplyForm = ({
   const { press } = usePressed();
   const errorId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
-  useEscapeLayer(onClose);
+  useEscapeLayer(onClose, !isHidden);
+  const wasHidden = useRef(isHidden);
+  useEffect(() => {
+    if (!isHidden && wasHidden.current) {
+      boxRef.current?.querySelector('textarea')?.focus();
+    }
+    wasHidden.current = isHidden;
+  }, [isHidden]);
   useEffect(() => {
     if (!isAsked || !canDraft || reply?.step === 'sending' || reply?.step === 'unsure') {
       return;

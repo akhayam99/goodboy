@@ -1,9 +1,23 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { slackKeyFixOf } from '../../../features/integrations/slack/slackKeyFixOf';
-import type { TeamState } from './state';
+import { slackUnsureOf } from '../../../features/integrations/slack/slackUnsureOf';
+import type { TeamReply, TeamState } from './state';
 
 type Params = Pick<TeamState, 'teamReplies'> & {
   readonly workspaceId: WorkspaceId;
+};
+
+type ReplyParams = {
+  readonly reply: TeamReply;
+};
+
+const freedReplyOf = ({ reply }: ReplyParams): TeamReply => {
+  if (slackKeyFixOf({ refusal: reply.refusal }) === null) {
+    return reply;
+  }
+  return reply.step === 'unsure'
+    ? { ...reply, refusal: slackUnsureOf({ error: null }) }
+    : { ...reply, step: 'writing', refusal: null, sinceTs: null };
 };
 
 export const withoutKeyRefusals = ({
@@ -11,11 +25,8 @@ export const withoutKeyRefusals = ({
   workspaceId,
 }: Params): TeamState['teamReplies'] =>
   Object.fromEntries(
-    Object.entries(teamReplies).map(([key, reply]) => {
-      const isHeld =
-        reply?.step === 'refused' &&
-        key.startsWith(`${workspaceId}:`) &&
-        slackKeyFixOf({ refusal: reply.refusal }) !== null;
-      return [key, isHeld ? { ...reply, step: 'writing', refusal: null, sinceTs: null } : reply];
-    }),
+    Object.entries(teamReplies).map(([key, reply]) => [
+      key,
+      reply !== undefined && key.startsWith(`${workspaceId}:`) ? freedReplyOf({ reply }) : reply,
+    ]),
   );

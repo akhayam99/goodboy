@@ -13,6 +13,7 @@ import { LinkedSessionButtons } from '../../../inbox/LinkedSessionButtons';
 import { LinkToSessionPicker } from '../../../inbox/LinkToSessionPicker';
 import { SlackThreadDraft } from '../../../integrations/slack/SlackThreadDetail/SlackThreadDraft';
 import { useSlackDraft } from '../../../integrations/slack/useSlackDraft';
+import { slackActOfFix } from '../../../integrations/slack/slackActOfFix';
 import { slackKeyLimitOf } from '../../../integrations/slack/slackKeyLimitOf';
 import type {
   SlackKeyFix,
@@ -145,7 +146,9 @@ export const TeamDock = ({
 
   return (
     <DockFrame error={null} className="@max-[320px]:p-tight">
-      {draft === null ? null : <SlackThreadDraft key={draft.id} draft={draft} />}
+      {draft === null ? null : (
+        <SlackThreadDraft key={draft.id} draft={draft} isLimitShown={keyLimit !== null} />
+      )}
       <DockChat
         state={dock}
         label="Questions about this thread"
@@ -172,11 +175,12 @@ export const TeamDock = ({
           </Suspense>
         </div>
       ) : null}
-      {isMending ? (
+      {mending !== null ? (
         <ToolDoor
           workspaceId={workspaceId}
           tool="slack"
           need="write"
+          act={slackActOfFix({ fix: mending })}
           onDone={finishMending}
           onClose={() => setMending(null)}
         />
@@ -184,21 +188,24 @@ export const TeamDock = ({
       {isMending ? null : (
         <TeamRefusedReaction refusal={refusedReaction} onMend={mend} onOpen={openInSlack} />
       )}
-      {isWriting && !isMending ? (
-        <TeamReplyForm
-          key={replyAsks}
-          workspaceId={workspaceId}
-          thread={thread}
-          messages={messages}
-          words={words}
-          spot={spot}
-          canDraft={canDraft}
-          keyLimit={keyLimit}
-          onMend={mend}
-          onDrafted={dock.foldChat}
-          onClose={closeForm}
-          onSent={onSent}
-        />
+      {isWriting ? (
+        <div className={isMending ? 'hidden' : 'contents'}>
+          <TeamReplyForm
+            key={replyAsks}
+            workspaceId={workspaceId}
+            thread={thread}
+            messages={messages}
+            words={words}
+            spot={spot}
+            canDraft={canDraft}
+            keyLimit={keyLimit}
+            isHidden={isMending}
+            onMend={mend}
+            onDrafted={dock.foldChat}
+            onClose={closeForm}
+            onSent={onSent}
+          />
+        </div>
       ) : null}
       {isResting ? (
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">

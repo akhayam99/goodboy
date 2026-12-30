@@ -1,4 +1,5 @@
 import { toCommandError } from '../../../shared/lib/invokeCommand';
+import { slackNoRightOf } from './slackNoRightOf';
 import type { SlackAct, SlackRefusal } from './slackRefusalTypes';
 
 type Params = {
@@ -28,11 +29,6 @@ const said =
   ({ text, react = text, fix = null, canSendAgain = false }: SaidParams): RefusalOfAct =>
   ({ act }) => ({ text: act === 'react' ? react : text, fix, canSendAgain });
 
-const NO_RIGHT: RefusalOfAct = ({ act }) =>
-  act === 'react'
-    ? { text: "This key can't add reactions", fix: 'let-it-react', canSendAgain: false }
-    : { text: "This key can't send messages", fix: 'let-it-reply', canSendAgain: false };
-
 const DEAD_KEY = said({
   text: "Slack doesn't accept this key anymore",
   fix: 'connect-again',
@@ -53,10 +49,24 @@ const KEY_UNREAD = said({
 const NOTHING_SENT = said({ text: 'Nothing was sent. Try again.', canSendAgain: true });
 
 const GROUPS: ReadonlyArray<Group> = [
-  { words: ['missing_scope', 'no_permission'], refusal: NO_RIGHT },
+  { words: ['missing_scope'], refusal: slackNoRightOf },
+  {
+    words: ['no_permission'],
+    refusal: said({
+      text: "Slack doesn't let you write here.",
+      react: "Slack doesn't let you react here.",
+      fix: 'open-in-slack',
+    }),
+  },
+  {
+    words: ['invalid_auth'],
+    refusal: said({
+      text: "Slack doesn't accept this key or this network",
+      fix: 'connect-again',
+    }),
+  },
   {
     words: [
-      'invalid_auth',
       'not_authed',
       'token_revoked',
       'token_expired',
@@ -186,13 +196,7 @@ const BY_OWN_KIND: ReadonlyMap<string, RefusalOfAct> = new Map([
   ['no_token', DEAD_KEY],
   ['credential', KEY_UNREAD],
   ['secret', KEY_UNREAD],
-  [
-    'blocked',
-    said({
-      text: 'Something between this Mac and Slack refused it. Slack never saw it.',
-      canSendAgain: true,
-    }),
-  ],
+  ['blocked', said({ text: "Slack didn't answer this itself.", canSendAgain: true })],
   ['rate_limited', said({ text: 'Slack asks to wait a moment.', canSendAgain: true })],
   [
     'unconfirmed',
@@ -211,7 +215,7 @@ const BY_OWN_KIND: ReadonlyMap<string, RefusalOfAct> = new Map([
 ]);
 
 const BY_KIND: ReadonlyMap<string, RefusalOfAct> = new Map([
-  ['scope', NO_RIGHT],
+  ['scope', slackNoRightOf],
   ['auth', DEAD_KEY],
   ['not_found', said({ text: "Slack can't find this." })],
 ]);

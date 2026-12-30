@@ -68,8 +68,8 @@ export const startTeamFeed = ({ set, get }: SliceDeps) => {
             ...withMendedReplies({
               teamReplies: state.teamReplies,
               workspaceId,
-              before: previous?.reach.rights ?? null,
-              after: feed.reach.rights,
+              before: previous?.reach ?? null,
+              after: feed.reach,
             }),
           };
         });

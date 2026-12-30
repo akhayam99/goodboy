@@ -29,6 +29,7 @@ const TARGET = {
   workspaceId: WORKSPACE_ID,
   channelId: 'C1',
   threadTs: '1723456789.123456',
+  newestTs: '1723456789.123456',
   isEnabled: true,
 };
 
@@ -43,7 +44,7 @@ describe('useSlackThreadActions', () => {
   it('sends the reply with the channel and thread it was mounted on', async () => {
     const { result } = renderHook(() => useSlackThreadActions(TARGET));
 
-    await result.current.reply?.('on it');
+    await result.current.reply?.({ body: 'on it', postId: 'p1' });
 
     expect(h.reply).toHaveBeenCalledWith({
       workspaceId: WORKSPACE_ID,
@@ -63,8 +64,8 @@ describe('useSlackThreadActions', () => {
     );
     const { result } = renderHook(() => useSlackThreadActions(TARGET));
 
-    const first = result.current.reply?.('first');
-    const second = result.current.reply?.('second');
+    const first = result.current.reply?.({ body: 'first', postId: 'p1' });
+    const second = result.current.reply?.({ body: 'second', postId: 'p2' });
 
     await expect(second).rejects.toThrow('Another Slack write is still running');
     resolveWrite();
@@ -131,10 +132,12 @@ describe('useSlackThreadActions', () => {
   });
 
   it('rethrows a failed reply so the composer can show it', async () => {
-    h.reply.mockRejectedValue(new Error('channel_not_found'));
+    h.reply.mockRejectedValue({ kind: 'not_found', message: 'channel_not_found' });
     const { result } = renderHook(() => useSlackThreadActions(TARGET));
 
-    await expect(result.current.reply?.('on it')).rejects.toThrow("Slack can't find this channel.");
+    await expect(result.current.reply?.({ body: 'on it', postId: 'p1' })).rejects.toThrow(
+      "Slack can't find this channel.",
+    );
   });
 
   it('offers nothing to act with when the thread is not resolved', () => {

@@ -17,7 +17,10 @@ import { SLACK_THREAD_CAPABILITIES, slackConversation } from '../slackConversati
 import { useSlackEmoji } from '../../../../shared/hooks/useSlackEmoji';
 import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
 import { SlackKeyNotice } from '../SlackKeyNotice';
+import { newestSlackTsOf } from '../newestSlackTsOf';
 import { slackKeyFixOf } from '../slackKeyFixOf';
+import { slackKeyLimitOf } from '../slackKeyLimitOf';
+import { slackNoRightOf } from '../slackNoRightOf';
 import { ThreadReactions } from '../ThreadReactions';
 import { useSlackDraft } from '../useSlackDraft';
 import { useSlackThread } from '../useSlackThread';
@@ -50,7 +53,19 @@ export const SlackThreadDetail = ({
   const [permalink, setPermalink] = useState<string | null>(fallbackUrl);
   const isEnabled = channelId !== '' && threadTs !== '';
   const thread = useSlackThread({ workspaceId, channelId, threadTs, isEnabled });
-  const actions = useSlackThreadActions({ workspaceId, channelId, threadTs, isEnabled });
+  const actions = useSlackThreadActions({
+    workspaceId,
+    channelId,
+    threadTs,
+    newestTs: newestSlackTsOf({ messages: thread.messages, threadTs }),
+    isEnabled,
+  });
+  const keyLimit = useAppStore((state) =>
+    slackKeyLimitOf({ rights: state.teamFeeds[workspaceId]?.reach.rights ?? null }),
+  );
+  const canReact = useAppStore(
+    (state) => state.teamFeeds[workspaceId]?.reach.rights.canReact !== false,
+  );
   const emoji = useSlackEmoji() ?? NO_EMOJI;
   const draft = useSlackDraft({ workspaceId, channelId, threadTs });
 
@@ -100,7 +115,7 @@ export const SlackThreadDetail = ({
     iso: threadProperties.lastActivityAt,
   });
   const channels = thread.channels;
-  const reply = actions.reply;
+  const reply = keyLimit === null ? actions.reply : null;
   const react = actions.react;
   const isWriting = actions.isWriting;
   const source = useMemo<ConversationSource>(() => {
@@ -118,14 +133,14 @@ export const SlackThreadDetail = ({
       isLoading: thread.isLoading,
       error: thread.error,
       onRetry: thread.refetch,
-      onPost: reply == null ? null : ({ body }) => reply(body),
+      onPost: reply == null ? null : ({ body, postId }) => reply({ body, postId }),
       onResolve: null,
       resolveError: null,
       footnote: null,
       composerNote: 'Sent as plain text, posted as you in Slack.',
       renderMessageFooter: (message) => {
         const original = byTs.get(message.id);
-        if (original == null) {
+        if (original == null || (!canReact && original.reactions.length === 0)) {
           return null;
         }
         return (
@@ -136,7 +151,7 @@ export const SlackThreadDetail = ({
             userNames={userNames}
             emoji={emoji}
             isDisabled={isWriting || react === null}
-            onPress={(press) => react?.(press)}
+            onPress={canReact ? (press) => react?.(press) : null}
           />
         );
       },
@@ -151,11 +166,14 @@ export const SlackThreadDetail = ({
     thread.refetch,
     reply,
     react,
+    canReact,
     isWriting,
     emoji,
     selfUserId,
   ]);
   const conversation = useConversationPane({ source, resetKey: `${channelId}:${threadTs}` });
+  const hasKeyRefusal = slackKeyFixOf({ refusal: actions.refusal }) !== null;
+  const limit = keyLimit === null ? null : { ...slackNoRightOf({ act: 'reply' }), text: keyLimit };
   const rootText = messages[0]?.text ?? '';
   const title = slackThreadTitle({ text: rootText });
 
@@ -177,13 +195,16 @@ export const SlackThreadDetail = ({
         />
       }
     >
-      {draft === null ? null : <SlackThreadDraft key={draft.id} draft={draft} />}
+      {draft === null ? null : (
+        <SlackThreadDraft key={draft.id} draft={draft} isLimitShown={keyLimit !== null} />
+      )}
       <SlackKeyNotice
         workspaceId={workspaceId}
-        refusal={actions.refusal}
+        refusal={hasKeyRefusal ? actions.refusal : limit}
+        hasTried={hasKeyRefusal}
         onDone={actions.forgetRefusal}
       />
-      {actions.refusal === null || slackKeyFixOf({ refusal: actions.refusal }) !== null ? null : (
+      {actions.refusal === null || hasKeyRefusal ? null : (
         <Notice
           tone="danger"
           placement="inline"

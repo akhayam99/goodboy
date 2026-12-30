@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { claimIntegrationDraft } from '@goodboy/db';
 import type { AgentId } from '@goodboy/types';
@@ -12,6 +12,9 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { teamFeedOf } from '../../../../store/slices/team/teamFeedOf';
+import type { TeamRights } from '../../../team/rows/teamSnapshot';
+import { ME, reachOf } from '../../../team/rows/testing/teamFixtures';
 import {
   createFakeSlack,
   SLACK_CHANNEL,
@@ -21,6 +24,7 @@ import {
   DRAFT_BODY,
   DRAFT_ID,
   DRAFT_SESSION,
+  DRAFT_WORKSPACE,
   seedSlackDraft,
 } from '../../../../store/slices/slack-drafts/testing/seedSlackDraft';
 
@@ -82,6 +86,22 @@ const Transcript = () => {
 };
 
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const isFilled = (name: string): boolean =>
+  screen.getByRole('button', { name }).getAttribute('data-variant') === 'primary';
+const knowRights = (rights: Pick<TeamRights, 'canReply' | 'canReact'>) => {
+  const reach = reachOf({ rights: { ...reachOf().rights, ...rights } });
+  const feed = teamFeedOf({
+    workspaceId: DRAFT_WORKSPACE,
+    person: { source: 'slack', teamId: 'T1', userId: ME },
+    reach,
+    channels: [],
+    threadFailures: [],
+    kept: { marks: [], channelReads: [], agentWrites: [] },
+    now: 0,
+    previous: null,
+  });
+  useAppStore.setState({ teamFeeds: { [DRAFT_WORKSPACE]: feed } });
+};
 const cardGone = () => waitFor(() => expect(screen.queryByTestId('slack-draft-card')).toBeNull());
 
 describe('the card of a reply', () => {
@@ -161,6 +181,40 @@ describe('the card of a reply', () => {
     screen.getByText('Nothing was sent just now.');
     fireEvent.click(screen.getByRole('button', { name: 'Let it reply' }));
     screen.getByRole('region', { name: 'Connect Slack' });
+  });
+
+  it('says that the key cannot send before a press, and Send is not the main thing', async () => {
+    await seedSlackDraft({ useAppStore });
+    knowRights({ canReply: false, canReact: true });
+    render(<Transcript />);
+
+    await screen.findByText("This key can't send messages");
+    expect(screen.queryByText('Nothing was sent just now.')).toBeNull();
+    expect(isFilled('Send')).toBe(false);
+    press('Let it reply');
+    screen.getByRole('region', { name: 'Connect Slack' });
+    press('Close Slack');
+
+    screen.getByText("This key can't send messages");
+    expect(isFilled('Send')).toBe(false);
+    act(() => knowRights({ canReply: null, canReact: null }));
+    expect(screen.queryByText("This key can't send messages")).toBeNull();
+    expect(isFilled('Send')).toBe(true);
+  });
+
+  it('keeps the reason when the steps are closed halfway', async () => {
+    await seedSlackDraft({ useAppStore });
+    fake.slack.answer = 'no';
+    fake.slack.refusal = { kind: 'scope', message: 'missing_scope: chat:write' };
+    render(<Transcript />);
+    press('Send');
+    await screen.findByText("This key can't send messages");
+
+    press('Let it reply');
+    press('Close Slack');
+
+    screen.getByText("This key can't send messages");
+    expect(isFilled('Send')).toBe(false);
   });
 
   it('says that the channel comes first, with the way there', async () => {
@@ -280,6 +334,11 @@ describe('the card of a reaction', () => {
     await screen.findByText('Reaction ready for #payments');
     screen.getByText('👀');
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    act(() => knowRights({ canReply: true, canReact: false }));
+    screen.getByText("This key can't add reactions");
+    expect(isFilled('Send')).toBe(false);
+    screen.getByRole('button', { name: 'Let it react' });
+    act(() => knowRights({ canReply: true, canReact: true }));
     press('Send');
 
     await cardGone();

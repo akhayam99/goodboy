@@ -38,7 +38,7 @@ export type TeamFeed = TeamKept &
     waiting: TeamWaiting | null;
   }>;
 
-export type TeamFailure = 'key' | 'away';
+export type TeamFailure = 'key' | 'mac' | 'away';
 
 export type TeamDraft = Readonly<{
   readBy: MailReader;

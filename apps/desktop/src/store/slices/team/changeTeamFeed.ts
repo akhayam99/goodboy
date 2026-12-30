@@ -43,8 +43,8 @@ export const changeTeamFeed = ({
       ...withMendedReplies({
         teamReplies: state.teamReplies,
         workspaceId,
-        before: feed.reach.rights,
-        after: next.reach.rights,
+        before: feed.reach,
+        after: next.reach,
       }),
     };
   });

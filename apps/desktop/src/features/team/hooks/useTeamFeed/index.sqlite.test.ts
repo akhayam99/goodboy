@@ -147,6 +147,8 @@ describe('useTeamFeed', () => {
   it.each([
     { kind: 'auth', failure: 'key' },
     { kind: 'no_token', failure: 'key' },
+    { kind: 'secret', failure: 'mac' },
+    { kind: 'credential', failure: 'mac' },
     { kind: 'timeout', failure: 'away' },
   ])('says what went wrong for $kind and tries again when the window comes back', async (row) => {
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
