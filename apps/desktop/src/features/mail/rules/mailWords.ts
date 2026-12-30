@@ -122,8 +122,8 @@ export const MAIL_WORDS = {
   }),
   quiet: phrasePatternOf({
     phrases: [
-      'fyi|nothing (?:to do|needed|else)|no need to (?:reply|answer|do)|no reply needed',
-      'no action (?:needed|required)|all fixed|just a (?:quick )?note to say',
+      'fyi|nothing (?:to do|needed|else)|no need to (?:reply|answer|do)',
+      'no (?:answer|reply|response|action) (?:needed|required|necessary)|all fixed|just a (?:quick )?note to say',
       'just (?:wanted )?to say|in copy (?:just|only|so)',
       'per conoscenza|non serve (?:rispondere|una risposta|altro)|nessuna azione',
       'non (?:dev[ei]|dovete) fare (?:nulla|niente)|solo per dir(?:ti|vi)',

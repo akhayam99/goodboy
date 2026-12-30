@@ -3,13 +3,16 @@ use std::time::Duration;
 
 use super::fake_server::*;
 use crate::mail::account::Deps;
+use crate::mail::mac::test_support::FakeWall;
 use crate::mail::watch::{Notify, WatchPlan, WatchSet, WatchTimings};
 use crate::mail::wire::MailAccount;
 
 fn timings() -> WatchTimings {
     WatchTimings {
         renew: Duration::from_secs(30),
+        look_awake: Duration::from_millis(20),
         noop: Duration::from_millis(20),
+        after_fetch: [Duration::from_secs(30); 3],
         backoff_first: Duration::from_millis(20),
         backoff_most: Duration::from_millis(80),
         healthy_after: Duration::from_secs(30),
@@ -34,6 +37,8 @@ impl Heard {
 
 fn plan(accounts: Vec<MailAccount>, deps: &Deps, heard: &Heard) -> WatchPlan {
     WatchPlan {
+        window: "main".to_string(),
+        is_restart: false,
         accounts,
         deps: deps.clone(),
         timings: timings(),
@@ -94,6 +99,28 @@ async fn the_same_set_keeps_its_task_and_a_renewal_sends_done() {
     assert_eq!(server.open_connections(), 1);
     set.stop(&account.id);
     eventually(|| server.open_connections() == 0).await;
+}
+
+#[tokio::test]
+async fn a_mac_that_slept_checks_its_connection_as_soon_as_it_wakes() {
+    let server = FakeServer::start(Script::default()).await;
+    let (deps, _) = server.deps();
+    let account = connected(&deps).await;
+    let wall = FakeWall::at(1_766_600_000_000);
+    let deps = Deps {
+        wall: wall.wall(),
+        ..deps
+    };
+    let (set, heard) = (WatchSet::default(), Heard::default());
+    set.replace(plan(vec![account], &deps, &heard)).unwrap();
+    eventually(|| count_of(&server, "IDLE") == 1).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(count_of(&server, "DONE"), 0);
+    wall.pass(Duration::from_secs(8 * 60 * 60));
+    eventually(|| count_of(&server, "DONE") == 1).await;
+    eventually(|| count_of(&server, "IDLE") == 2).await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(count_of(&server, "DONE"), 1);
 }
 
 #[tokio::test]

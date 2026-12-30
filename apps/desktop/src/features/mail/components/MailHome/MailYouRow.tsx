@@ -1,10 +1,11 @@
-import { Button, IconButton, InteractiveRow, StatusDot, cn } from '@goodboy/ui';
+import { Button, IconButton, InteractiveRow, cn } from '@goodboy/ui';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { Check } from '@goodboy/ui/icons';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import type { MailActions } from '../../hooks/useMailActions';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import { MailAvatar } from '../MailAvatar';
+import { MailUnreadDot } from '../MailUnreadDot';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailDueChip } from './MailDueChip';
 import { MailRowMore } from './MailRowMore';
@@ -27,11 +28,7 @@ export const MailYouRow = ({ entry, isCursor, actions, onOpen }: Props) => {
         onOpen={() => onOpen({ entry })}
         className="flex h-17 min-w-0 items-center gap-default px-default"
       >
-        {isUnread ? (
-          <span className="absolute inset-y-0 left-1 flex items-center">
-            <StatusDot tone="primary" size="sm" ariaLabel="Not opened yet" />
-          </span>
-        ) : null}
+        <MailUnreadDot isUnread={isUnread} />
         <MailAvatar face={entry.face} size="2xl" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex min-w-0 items-center gap-tight">

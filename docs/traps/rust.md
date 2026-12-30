@@ -50,6 +50,10 @@ The per-scope configuration stays on the binding, or a shared credential would o
 
 Mail reads `id`, `date received` and `message size` from its index, so a script may ask them of `every message`: 13,787 mails take under a second. Everything else (`message id`, `source`, `all headers`, `reply to`, `mail attachments`, `content`) comes from the mail itself, and Mail fetches a missing one from the server on the thread that draws its window, so ask it only of one mail named by its id. A time limit ends our wait and not the work of Mail: after one, `mac_run` sends nothing until Mail answers `alive.applescript`.
 
+### `Instant` stands still while a Mac sleeps
+
+`std::time::Instant` doesn't count the time a Mac spends asleep, so a list kept "for two minutes" is still young after a night. A cache that must not outlive a sleep also compares the wall clock, as `Kept::is_recent` in `mail/mac/kept.rs` does, and trusts `Instant` when the clock was set back. A connection opened before the sleep can be dead with no error: open it again after a wake.
+
 ### An Objective-C exception ends the app
 
 A thrown `NSException` is not a Rust panic: no `catch_unwind` and no task join stops it, and the process aborts. A contact throws when you read a property that was not in `keysToFetch`, `imageDataAvailable` included. Read only the keys you fetched, and wrap a read of Contacts in `none_when_thrown` (`platform/contacts.rs`).

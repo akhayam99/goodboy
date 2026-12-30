@@ -146,6 +146,41 @@ describe('the picker rows of an added provider', () => {
     expect(pickerRows()).toEqual(['five', 'four', 'three', 'two', 'one']);
   });
 
+  it('shows no mark that turns the text, in a name or in an id that stands in for one', () => {
+    setCustomProviders({
+      providers: [
+        providerNamed({
+          slug: 'prov-harborline',
+          name: 'Harborline gateway',
+          models: [
+            ['harbor-large', '\u202eharbor\u2069-large'],
+            ['relay-\u200f9b', 'relay'],
+            ['relay-\u061c14b', 'relay'],
+          ],
+        }),
+      ],
+    });
+
+    expect(pickerRows()).toEqual(['harbor-large', 'relay-9b', 'relay-14b']);
+  });
+
+  it('never leaves a row empty when a name or an id holds only such marks', () => {
+    setCustomProviders({
+      providers: [
+        providerNamed({
+          slug: 'prov-harborline',
+          name: 'Harborline gateway',
+          models: [
+            ['harbor-large', '\u202e'],
+            ['\u2066', '\u2066'],
+          ],
+        }),
+      ],
+    });
+
+    expect(pickerRows()).toEqual(['harbor-large', 'Unnamed model']);
+  });
+
   it('names the provider beside the model once there are two, even with equal names', () => {
     setCustomProviders({
       providers: [

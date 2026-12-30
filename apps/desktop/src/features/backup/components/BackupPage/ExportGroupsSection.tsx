@@ -81,7 +81,7 @@ type Props = {
   readonly groups: ExportGroups;
   readonly counts: ExportCounts | null;
   readonly disabled: boolean;
-  readonly onChange: (params: { readonly group: GroupKey; readonly value: boolean }) => void;
+  readonly onChange: (params: { readonly group: GroupKey; readonly isOn: boolean }) => void;
 };
 
 export const ExportGroupsSection = ({ groups, counts, disabled, onChange }: Props) => (
@@ -97,7 +97,7 @@ export const ExportGroupsSection = ({ groups, counts, disabled, onChange }: Prop
           }
           checked={groups[row.key]}
           disabled={disabled}
-          onChange={(value) => onChange({ group: row.key, value })}
+          onChange={(isOn) => onChange({ group: row.key, isOn })}
         />
         {row.count !== undefined && counts !== null && (
           <span className="shrink-0 text-meta tabular-nums text-faint-foreground">

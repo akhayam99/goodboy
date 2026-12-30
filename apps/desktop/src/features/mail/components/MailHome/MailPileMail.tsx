@@ -1,6 +1,7 @@
 import { InteractiveRow } from '@goodboy/ui';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import { MailAvatar } from '../MailAvatar';
+import { MailUnreadDot } from '../MailUnreadDot';
 import type { MailOpen } from '../mailOpenTypes';
 
 type Props = {
@@ -15,8 +16,9 @@ export const MailPileMail = ({ entry, isCursor, onOpen }: Props) => (
       label={`Open ${entry.title}: ${entry.subject}`}
       isSelected={isCursor}
       onOpen={() => onOpen({ entry })}
-      className="flex h-9 min-w-0 items-center gap-default px-tight"
+      className="flex h-9 min-w-0 items-center gap-default px-3"
     >
+      <MailUnreadDot isUnread={entry.row.isUnread} />
       <MailAvatar face={entry.face} size="sm" />
       <span className="w-40 shrink-0 truncate text-ui text-foreground">{entry.title}</span>
       <span className="min-w-0 flex-1 truncate text-ui text-muted-foreground">{entry.subject}</span>

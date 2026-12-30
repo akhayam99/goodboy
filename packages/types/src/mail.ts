@@ -120,6 +120,8 @@ export type MailListRequest = Readonly<{
   accounts: ReadonlyArray<MailAccount>;
   since: number;
   canOpenMail: boolean;
+  isFresh: boolean;
+  isPressed: boolean;
 }>;
 
 export type MailList = Readonly<{
@@ -132,6 +134,7 @@ export type MailList = Readonly<{
   isWaking: boolean;
   isBusy: boolean;
   waitMs: number;
+  listedAt: number | null;
 }>;
 
 export type MailDraftRequest = Readonly<{

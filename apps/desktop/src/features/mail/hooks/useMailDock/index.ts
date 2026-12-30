@@ -1,6 +1,6 @@
 import type { MailDraftRequest, MailMessage, WorkspaceId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
 import { openDestination } from '../../../../shared/navigation/openDestination';
 import { useAppStore } from '../../../../store';
@@ -17,27 +17,21 @@ import { mailsWithOpened } from '../../view/mailsWithOpened';
 import { addMailToList } from '../../work/addMailToList';
 import { askAboutMail } from '../../work/askAboutMail';
 import { checkMailInCode } from '../../work/checkMailInCode';
+import type { MailDeskBusy, MailDeskChange, MailDraft } from '../../work/mailDeskTypes';
 import { mailDraftRefsOf } from '../../work/mailDraftRefsOf';
 import { mailChatKeyOf } from '../../work/mailChatKeyOf';
 import type { MailChatTurn } from '../../work/mailChatTypes';
 import { mailReaderOf } from '../../work/mailReaderOf';
 import { mailReplyDraftOf } from '../../work/mailReplyDraftOf';
 import { mailWishOf } from '../../work/mailWishOf';
+import { NO_MAIL_DESK } from '../../work/NO_MAIL_DESK';
 import { openMailReview } from '../../work/openMailReview';
 import { startMailSession } from '../../work/startMailSession';
 import { stopMailCodeCheck } from '../../work/stopMailCodeCheck';
 import { stopMailQuestion } from '../../work/stopMailQuestion';
 import type { MailActions } from '../useMailActions';
 import { useMailFreeTime } from '../useMailFreeTime';
-import type {
-  AskParams,
-  DraftTextParams,
-  MailDockBusy,
-  MailDockState,
-  MailDraft,
-  MailSessionForm,
-  TurnParams,
-} from './mailDockTypes';
+import type { AskParams, DraftTextParams, MailDockState, TurnParams } from './mailDockTypes';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -48,9 +42,13 @@ type Params = {
   readonly takeAct: () => boolean;
 };
 
+type ChangeDeskParams = { readonly change: MailDeskChange };
+
+type ChangeOwnDeskParams = { readonly changeOwn: (params: ChangeDeskParams) => void };
+
 type RunParams = {
-  readonly busy: MailDockBusy;
-  readonly task: () => Promise<string | null>;
+  readonly busy: MailDeskBusy;
+  readonly task: (params: ChangeOwnDeskParams) => Promise<string | null>;
 };
 
 type DraftParams = { readonly goal?: string | null };
@@ -74,17 +72,9 @@ export const useMailDock = ({
   const chat = { workspaceId, rowHash: entry.hash };
   const chatKey = mailChatKeyOf(chat);
   const turns = useAppStore((state) => state.mailChats[chatKey] ?? NO_TURNS);
-  const account = useAppStore(
-    (state) => state.mailAccounts?.find((item) => item.id === message.accountId) ?? null,
-  );
-  const [busy, setBusy] = useState<MailDockBusy | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState<MailDraft | null>(null);
-  const [question, setQuestion] = useState('');
+  const desk = useAppStore((state) => state.mailDesks[chatKey] ?? NO_MAIL_DESK);
+  const { busy, error, draft, question, session } = desk;
   const [isChatOpen, setIsChatOpen] = useState(() => turns.at(-1)?.status === 'running');
-  const [session, setSession] = useState<MailSessionForm | null>(null);
-  const isMounted = useRef(true);
-  const isRunning = useRef(false);
   const { work } = entry.row;
   const reader = mailReaderOf({ workspaceId });
   const freeLabel = useMailFreeTime({ message, isAsked: work === 'time' });
@@ -94,41 +84,47 @@ export const useMailDock = ({
   const ownProject = refs.length === 1 ? refs[0] : undefined;
   const fallbackProjectId = (itemProject ?? ownProject)?.project.id ?? null;
 
+  const accountIdsOf = () => [...new Set(mails.map(({ accountId }) => accountId))];
+  const changeDesk = ({ change }: ChangeDeskParams): void =>
+    useAppStore.getState().changeMailDesk({ ...chat, change });
+
   useEffect(() => {
-    isMounted.current = true;
-    return () => {
-      isMounted.current = false;
-    };
-  }, []);
+    useAppStore.getState().changeMailDesk({
+      workspaceId,
+      rowHash: entry.hash,
+      change: ({ desk: kept }) => (kept.draft?.isPut === true ? { draft: null } : null),
+    });
+  }, [workspaceId, entry.hash]);
 
   const isAsked = useAppStore((state) => state.mailAsks[workspaceId]?.rowHash === entry.hash);
   const isAnswering = turns.some(({ status }) => status === 'running');
 
   const run = async ({ busy: next, task }: RunParams): Promise<void> => {
-    if (isRunning.current) {
+    const running = useAppStore.getState().mailDesks[chatKey]?.busy ?? null;
+    if (running !== null) {
       return;
     }
-    isRunning.current = true;
-    setBusy(next);
-    setError(null);
+    const runId = crypto.randomUUID();
+    const changeOwn = ({ change }: ChangeDeskParams): void =>
+      changeDesk({
+        change: ({ desk: now }) => (now.runId === runId ? change({ desk: now }) : null),
+      });
+    changeDesk({ change: () => ({ accountIds: accountIdsOf(), busy: next, runId, error: null }) });
     let failure: string | null = null;
     try {
-      failure = await task();
+      failure = await task({ changeOwn });
     } catch (cause) {
       failure = formatError(cause);
     }
-    isRunning.current = false;
-    if (isMounted.current) {
-      setError(failure);
-      setBusy(null);
-    }
+    changeOwn({ change: () => ({ busy: null, runId: null, error: failure }) });
   };
 
   const writeDraft = ({ goal = null }: DraftParams = {}): Promise<void> =>
     run({
       busy: 'draft',
-      task: async () => {
-        if (hasOwnWords({ draft })) {
+      task: async ({ changeOwn }) => {
+        const kept = useAppStore.getState().mailDesks[chatKey]?.draft ?? null;
+        if (hasOwnWords({ draft: kept })) {
           return EDITS_KEPT;
         }
         const said = [
@@ -144,24 +140,25 @@ export const useMailDock = ({
         if (!answer.isOk) {
           return answer.message;
         }
-        if (isMounted.current) {
-          const written: MailDraft = {
-            text: answer.text,
-            readBy: answer.readBy,
-            sources: [
-              'this mail',
-              ...(said.length === 0 ? [] : ['what you asked']),
-              ...(said.some(({ check }) => check?.found != null) ? ['your code'] : []),
-              ...(freeLabel === null ? [] : ['your calendar']),
-            ].join(' and '),
-            to: message.replyTo ?? message.from.address,
-            message,
-            isPut: false,
-            isEdited: false,
-          };
-          setIsChatOpen(false);
-          setDraft((current) => (hasOwnWords({ draft: current }) ? current : written));
-        }
+        const written: MailDraft = {
+          text: answer.text,
+          readBy: answer.readBy,
+          sources: [
+            'this mail',
+            ...(said.length === 0 ? [] : ['what you asked']),
+            ...(said.some(({ check }) => check?.found != null) ? ['your code'] : []),
+            ...(freeLabel === null ? [] : ['your calendar']),
+          ].join(' and '),
+          to: message.replyTo ?? message.from.address,
+          message,
+          isPut: false,
+          isEdited: false,
+        };
+        setIsChatOpen(false);
+        changeOwn({
+          change: ({ desk: now }) =>
+            hasOwnWords({ draft: now.draft }) ? null : { draft: written },
+        });
         return null;
       },
     });
@@ -169,11 +166,14 @@ export const useMailDock = ({
   const putDraft = (): Promise<void> =>
     run({
       busy: 'put',
-      task: async () => {
-        if (draft === null || account === null) {
+      task: async ({ changeOwn }) => {
+        const answered = draft?.message ?? null;
+        const account = useAppStore
+          .getState()
+          .mailAccounts?.find(({ id }) => id === answered?.accountId);
+        if (draft === null || answered === null || account === undefined) {
           return "This mailbox isn't connected.";
         }
-        const { message: answered } = draft;
         const request: MailDraftRequest = {
           account,
           to: draft.to,
@@ -184,11 +184,10 @@ export const useMailDock = ({
           refs: mailDraftRefsOf({ refs: [...answered.refs, answered.id] }),
         };
         await mailCommands.putDraft({ request });
-        if (isMounted.current) {
-          setDraft((current) =>
-            current === null ? null : { ...current, isPut: current.text === draft.text },
-          );
-        }
+        changeOwn({
+          change: ({ desk: { draft: now } }) =>
+            now === null ? null : { draft: { ...now, isPut: now.text === draft.text } },
+        });
         return null;
       },
     });
@@ -197,26 +196,33 @@ export const useMailDock = ({
     if (asked.trim() === '' || isAnswering) {
       return;
     }
-    setQuestion((current) => (current === asked ? '' : current));
-    setError(null);
+    changeDesk({
+      change: ({ desk: now }) => ({
+        question: now.question === asked ? '' : now.question,
+        error: null,
+      }),
+    });
     setIsChatOpen(true);
     const turn = await askAboutMail({ ...chat, mails, question: asked });
-    if (turn?.isReplyAsked === true && message.box === 'inbox' && isMounted.current) {
+    if (turn?.isReplyAsked === true && message.box === 'inbox') {
       await writeDraft();
     }
   };
 
   const stopAnswer = async (): Promise<void> => {
     const stopped = await stopMailQuestion(chat);
-    if (stopped !== null && isMounted.current) {
-      setQuestion((current) => (current === '' ? stopped : current));
+    if (stopped !== null) {
+      changeDesk({
+        change: ({ desk: now }) =>
+          now.question === '' ? { accountIds: accountIdsOf(), question: stopped } : null,
+      });
     }
   };
 
   const startSession = (): Promise<void> =>
     run({
       busy: 'session',
-      task: async () => {
+      task: async ({ changeOwn }) => {
         if (session === null) {
           return null;
         }
@@ -227,13 +233,24 @@ export const useMailDock = ({
           mails,
           isQuoted: session.isQuoted,
         });
-        return answer.isOk ? null : answer.message;
+        if (!answer.isOk) {
+          return answer.message;
+        }
+        changeOwn({
+          change: ({ desk: now }) => (now.session === session ? { session: null } : null),
+        });
+        return null;
       },
     });
 
   const openSessionForm = (): void => {
-    setError(null);
-    setSession({ goal: mailSessionGoalOf({ work, item }), isQuoted: true });
+    changeDesk({
+      change: () => ({
+        accountIds: accountIdsOf(),
+        error: null,
+        session: { goal: mailSessionGoalOf({ work, item }), isQuoted: true },
+      }),
+    });
   };
 
   const stopCheck = ({ turnId }: TurnParams): void => {
@@ -305,7 +322,7 @@ export const useMailDock = ({
   });
 
   useEffect(() => {
-    if (!takeAct() || work === 'time' || (work === 'reply' && reader === null)) {
+    if (!takeAct() || draft !== null || work === 'time' || (work === 'reply' && reader === null)) {
       return;
     }
     void runJob();
@@ -322,8 +339,9 @@ export const useMailDock = ({
     isChatOpen,
     question,
     freeLabel,
-    setQuestion,
-    setSession,
+    setQuestion: ({ asked }) =>
+      changeDesk({ change: () => ({ accountIds: accountIdsOf(), question: asked }) }),
+    setSession: ({ form }) => changeDesk({ change: () => ({ session: form }) }),
     openSessionForm,
     ask,
     stopAnswer,
@@ -336,13 +354,11 @@ export const useMailDock = ({
     checkCode: ({ turnId }: TurnParams) => void checkMailInCode({ ...chat, turnId }),
     stopCheck,
     setDraftText: ({ text }: DraftTextParams) =>
-      setDraft((current) =>
-        current === null ? null : { ...current, text, isPut: false, isEdited: true },
-      ),
-    discard: () => {
-      setError(null);
-      setDraft(null);
-    },
+      changeDesk({
+        change: ({ desk: { draft: now } }) =>
+          now === null ? null : { draft: { ...now, text, isPut: false, isEdited: true } },
+      }),
+    discard: () => changeDesk({ change: () => ({ error: null, draft: null }) }),
     writeDraft: () => writeDraft(),
     putDraft,
     startSession,

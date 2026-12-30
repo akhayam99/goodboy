@@ -1,9 +1,11 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, Notice } from '@goodboy/ui';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
+import { withFullStopOf } from '../../../auto/chat/withFullStopOf';
 import { MailMacSettingsButton } from '../../connect/MailMacSettingsButton';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { useAppStore } from '../../../../store';
+import { MAIL_NEXT_TRY } from './mailNextTry';
 import { mailProblemOf } from './mailProblemOf';
 
 type Props = {
@@ -31,7 +33,8 @@ export const MailProblems = ({ workspaceId, now, isReading, onRetry }: Props) =>
   if (failures.length === 0 && (inbox?.error ?? null) === null) {
     return null;
   }
-  const readAt = inbox?.readAt ?? null;
+  const listedAt = inbox?.list?.listedAt ?? null;
+  const cause = `${withFullStopOf({ text: inbox?.error ?? '' })} ${MAIL_NEXT_TRY}`;
   return (
     <div className="flex min-w-0 flex-col gap-tight">
       {inbox?.error == null ? null : (
@@ -41,9 +44,9 @@ export const MailProblems = ({ workspaceId, now, isReading, onRetry }: Props) =>
           role="alert"
           title="Couldn't read your mail"
           body={
-            readAt === null
-              ? inbox.error
-              : `This list is from ${formatAge({ from: readAt, now })}. ${inbox.error}`
+            listedAt === null
+              ? cause
+              : `This list is from ${formatAge({ from: listedAt, now })}. ${cause}`
           }
           actions={retry}
         />

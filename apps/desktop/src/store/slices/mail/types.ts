@@ -9,11 +9,14 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { MailLock } from '../../../features/mail/rules/mailRuleTypes';
+import type { MailDeskChange } from '../../../features/mail/work/mailDeskTypes';
 import type { MailChatTurn } from '../../../features/mail/work/mailChatTypes';
 
 export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
   readonly canOpenMail: boolean;
+  readonly isFresh?: boolean;
+  readonly isPressed?: boolean;
 };
 
 export type LeaveMailParams = {
@@ -24,6 +27,8 @@ export type MailFilling = {
   isAgain: boolean;
   isLeft: boolean;
   canOpenMail: boolean;
+  isFresh: boolean;
+  isPressed: boolean;
   done: Promise<void>;
 };
 
@@ -92,6 +97,10 @@ export type MailChatParams = {
 
 export type MailTurnParams = MailChatParams & {
   readonly turn: MailChatTurn;
+};
+
+export type ChangeMailDeskParams = MailChatParams & {
+  readonly change: MailDeskChange;
 };
 
 export type LoadMailLookParams = {

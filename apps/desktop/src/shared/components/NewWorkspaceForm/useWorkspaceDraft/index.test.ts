@@ -31,6 +31,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { SETTING_NEW_PROJECT_PARENT } from '../../../../features/settings/settings';
+import { ReportedError } from '../../../../store/slices/notifications/reportedError';
 import type { CreateWorkspaceWithFoldersParams } from '../../../../store/slices/workspaces/createWorkspaceWithFolders';
 import type { NewWorkspaceMode } from '../newWorkspaceMode';
 import { useWorkspaceDraft, type DraftStart } from './index';
@@ -515,6 +516,21 @@ describe('useWorkspaceDraft', () => {
     expect(lastRequest().workspaceId).toBe(firstId);
     expect(onCreated).toHaveBeenCalledWith({ workspaceId: firstId });
     expect(result.current.error).toBeNull();
+  });
+
+  it('says nothing a second time when the failure was already told, and Create works again', async () => {
+    createWorkspaceWithFolders.mockRejectedValueOnce(new ReportedError('not loaded'));
+    dialog.picks = [ACME_WEB];
+    const { result } = draftHook();
+    await act(() => result.current.choose());
+
+    await act(() => result.current.create());
+    expect(result.current.error).toBeNull();
+    expect(result.current.isCreating).toBe(false);
+    expect(onCreated).not.toHaveBeenCalled();
+
+    await act(() => result.current.create());
+    expect(onCreated).toHaveBeenCalledTimes(1);
   });
 
   it('keeps Create off until the scratch folder name is usable, and says what is wrong', async () => {

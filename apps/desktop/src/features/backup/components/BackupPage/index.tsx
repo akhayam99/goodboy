@@ -87,9 +87,7 @@ export const BackupPage = () => {
             groups={groups}
             counts={exportPreview?.counts ?? null}
             disabled={isExporting}
-            onChange={({ group, value }) => {
-              setExportGroup({ group, value });
-            }}
+            onChange={setExportGroup}
           />
           <NeverIncluded />
         </SettingsFold>

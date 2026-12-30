@@ -10,6 +10,7 @@ import {
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
+import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import type { ReconnectCandidate } from '../../../../store/slices/workspaces/checkReconnectCandidate';
 import type { PickerMode } from '../../../copy/modeCopy';
 import { usePickFolder } from '../../../hooks/usePickFolder';
@@ -504,7 +505,7 @@ export const useWorkspaceDraft = ({
         await startFirstLap({ projectId: firstProject.id });
       }
     } catch (cause) {
-      setError(formatError(cause));
+      setError(isReportedError(cause) ? null : formatError(cause));
     } finally {
       setIsCreating(false);
     }
