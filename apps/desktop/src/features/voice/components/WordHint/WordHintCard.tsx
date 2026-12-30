@@ -108,7 +108,7 @@ export const WordHintCard = ({ word, field }: Props) => {
       style={place === null ? undefined : { top: place.top, left: place.left }}
       className={cn(
         FLOATING_SURFACE,
-        'fixed z-popover flex max-w-[420px] items-center gap-default py-tight pr-tight pl-default',
+        'fixed z-popover flex max-w-105 items-center gap-default py-tight pr-tight pl-default',
         place !== null && hasRoom ? '' : 'invisible',
       )}
       onMouseEnter={() => setIsHeld(true)}
