@@ -1,6 +1,7 @@
 import type { MailMark, MailMessage } from '@goodboy/types';
 import type { MailRow } from '../rules/mailRuleTypes';
 import { isMailRowUnread } from './isMailRowUnread';
+import { mailMarkAtOf } from './mailMarkAtOf';
 import { mailRowHashOf } from './mailRowHashOf';
 import type { MailSender, MailViewRow } from './mailViewTypes';
 
@@ -34,6 +35,11 @@ export const mailViewRowOf = async ({ row, mails, marks }: Params): Promise<Mail
     mails,
     sender: senderOf({ mails }),
     lastMailAt,
-    isUnread: isMailRowUnread({ hash, mails, lastMailAt, marks }),
+    isUnread: isMailRowUnread({
+      hash,
+      mails,
+      markAt: mailMarkAtOf({ row: { mails, lastMailAt } }),
+      marks,
+    }),
   };
 };

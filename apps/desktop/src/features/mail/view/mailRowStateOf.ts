@@ -1,4 +1,5 @@
 import type { MailMark } from '@goodboy/types';
+import { mailMarkAtOf } from './mailMarkAtOf';
 import type { MailViewRow } from './mailViewTypes';
 
 type Params = {
@@ -8,16 +9,14 @@ type Params = {
 };
 
 export const mailRowStateOf = ({ row, marks, now }: Params): 'open' | 'done' | 'later' => {
+  const markAt = mailMarkAtOf({ row });
   const theirs = marks.filter((mark) => mark.rowHash === row.hash);
-  if (theirs.some((mark) => mark.kind === 'done' && mark.lastMailAt >= row.lastMailAt)) {
+  if (theirs.some((mark) => mark.kind === 'done' && mark.lastMailAt >= markAt)) {
     return 'done';
   }
   const isWaiting = theirs.some(
     (mark) =>
-      mark.kind === 'later' &&
-      mark.until !== null &&
-      mark.until > now &&
-      mark.lastMailAt >= row.lastMailAt,
+      mark.kind === 'later' && mark.until !== null && mark.until > now && mark.lastMailAt >= markAt,
   );
   return isWaiting ? 'later' : 'open';
 };

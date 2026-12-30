@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { tomorrowAtNine } from '../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../store';
 import type { MailEntry } from '../../view/mailEntryTypes';
+import { mailMarkAtOf } from '../../view/mailMarkAtOf';
 
 type EntryParams = { readonly entry: MailEntry };
 
@@ -33,7 +34,7 @@ export const useMailActions = (): MailActions =>
       const result = await store().markMailRow({
         kind: 'done',
         rowHash: hash,
-        lastMailAt: row.lastMailAt,
+        lastMailAt: mailMarkAtOf({ row }),
       });
       if (!result.isOk) {
         return;
@@ -48,7 +49,7 @@ export const useMailActions = (): MailActions =>
       const result = await store().markMailRow({
         kind: 'later',
         rowHash: hash,
-        lastMailAt: row.lastMailAt,
+        lastMailAt: mailMarkAtOf({ row }),
         until: tomorrowAtNine({ now: Date.now() }),
       });
       if (!result.isOk) {
@@ -65,7 +66,7 @@ export const useMailActions = (): MailActions =>
         const result = await store().markMailRow({
           kind: 'done',
           rowHash: hash,
-          lastMailAt: row.lastMailAt,
+          lastMailAt: mailMarkAtOf({ row }),
         });
         if (result.isOk) {
           cleared.push(hash);
@@ -91,7 +92,7 @@ export const useMailActions = (): MailActions =>
       await store().markMailRow({
         kind: 'seen',
         rowHash: entry.hash,
-        lastMailAt: entry.row.lastMailAt,
+        lastMailAt: mailMarkAtOf({ row: entry.row }),
       });
     };
     const hide = async ({ kind, value }: HideParams): Promise<void> => {

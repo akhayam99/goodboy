@@ -1,4 +1,5 @@
 import type { MailHide } from '@goodboy/types';
+import { foldText } from '../../search/findInView/foldText';
 import { mailEntryOf } from './mailEntryOf';
 import type { MailBoard, MailBoardPile, MailEntry } from './mailEntryTypes';
 import { mailPileNoteOf } from './mailPileNoteOf';
@@ -25,12 +26,12 @@ const LABELS = {
 
 export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => {
   const { senders } = view;
-  const words = search.trim().toLowerCase();
+  const words = foldText({ text: search.trim() }).folded;
   const isFound = ({ entry }: MatchParams): boolean =>
     words === '' ||
-    `${entry.title}\n${entry.row.sender.name}\n${entry.row.sender.address}\n${entry.subject}`
-      .toLowerCase()
-      .includes(words);
+    foldText({
+      text: `${entry.title}\n${entry.row.sender.name}\n${entry.row.sender.address}\n${entry.subject}`,
+    }).folded.includes(words);
   const pileOf = ({ pile }: PileParams): MailBoardPile => {
     const rows =
       pile.name === 'waiting'
@@ -49,7 +50,7 @@ export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => 
       name: pile.name,
       label: LABELS[pile.name],
       note: mailPileNoteOf({ pile: { ...pile, rows } }),
-      count: words === '' ? rows.reduce((sum, row) => sum + row.mails.length, 0) : entries.length,
+      count: entries.length,
       faces,
       entries,
     };

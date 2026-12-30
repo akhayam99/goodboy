@@ -71,7 +71,6 @@ export type MailWarning = {
 export type MailPile = {
   readonly name: MailPileName;
   readonly rows: ReadonlyArray<MailViewRow>;
-  readonly count: number;
   readonly senders: ReadonlyArray<MailSender>;
   readonly monthTotal: MailTotal | null;
 };
