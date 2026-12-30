@@ -1,4 +1,4 @@
-import { uniqueTextsOf, withoutDirectionMarks } from '@goodboy/core/providers';
+import { readableModelName, uniqueTextsOf } from '@goodboy/core/providers';
 import type { CustomProviderModel } from '@goodboy/types';
 
 export type DraftModel = {
@@ -15,7 +15,7 @@ type FromIdsParams = {
 };
 
 export const draftsFromIds = ({ ids }: FromIdsParams): ReadonlyArray<DraftModel> => {
-  const names = uniqueTextsOf({ texts: ids.map((id) => withoutDirectionMarks({ text: id })) });
+  const names = uniqueTextsOf({ texts: ids.map((id) => readableModelName({ texts: [id] })) });
   return ids.map((id, index) => {
     const name = names[index] ?? '';
     return { id, name, label: name, isEnabled: false, input: '', output: '' };

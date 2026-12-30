@@ -11,7 +11,7 @@ const MAX_MODEL_ID: usize = 200;
 const MAX_LIST_MB: usize = 8;
 const MAX_LIST_BYTES: usize = MAX_LIST_MB * 1024 * 1024;
 const OTHER_KEY: &str = "goodboy-connection-check";
-const KEY_REFUSALS: [u16; 3] = [400, 401, 403];
+const KEY_WORDS: [&str; 2] = ["api key", "api_key"];
 const ID_MAX: usize = 64;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -154,13 +154,28 @@ async fn read_list(mut response: reqwest::Response) -> ListBody {
     }
 }
 
+async fn is_about_the_key(response: reqwest::Response) -> bool {
+    let ListBody::Whole(body) = read_list(response).await else {
+        return false;
+    };
+    let said = body.to_lowercase();
+    KEY_WORDS.iter().any(|words| said.contains(words))
+}
+
 async fn refuses_another_key(client: &reqwest::Client, list_url: &str) -> bool {
-    client
+    let answer = client
         .get(list_url)
         .header("authorization", format!("Bearer {OTHER_KEY}"))
         .send()
-        .await
-        .is_ok_and(|response| KEY_REFUSALS.contains(&response.status().as_u16()))
+        .await;
+    let Ok(response) = answer else {
+        return false;
+    };
+    match response.status().as_u16() {
+        401 | 403 => true,
+        400 => is_about_the_key(response).await,
+        _ => false,
+    }
 }
 
 fn host_of(url: &reqwest::Url) -> String {
@@ -577,11 +592,25 @@ mod tests {
 
     #[tokio::test]
     async fn a_list_that_refuses_another_key_proves_the_key() {
-        for refusal in ["400 Bad Request", "401 Unauthorized", "403 Forbidden"] {
-            let (url, _requests) = serve_each(vec![("200 OK", LISTED), (refusal, "{}")]).await;
+        for (refusal, said) in [
+            (
+                "400 Bad Request",
+                r#"{"error":"Incorrect API key provided"}"#,
+            ),
+            ("401 Unauthorized", "{}"),
+            ("403 Forbidden", "{}"),
+        ] {
+            let (url, _requests) = serve_each(vec![("200 OK", LISTED), (refusal, said)]).await;
             let result = probe_custom_api(url).await;
             assert_eq!(result["isKeyChecked"], true, "{refusal}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_bad_request_that_names_no_key_leaves_the_key_unchecked() {
+        let refusal = ("400 Bad Request", r#"{"error":"Unknown query"}"#);
+        let (url, _requests) = serve_each(vec![("200 OK", LISTED), refusal]).await;
+        assert_eq!(probe_custom_api(url).await["isKeyChecked"], false);
     }
 
     #[tokio::test]

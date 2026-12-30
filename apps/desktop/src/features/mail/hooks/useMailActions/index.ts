@@ -17,7 +17,7 @@ type HideParams = {
 type SenderParams = { readonly address: string };
 
 export type MailActions = {
-  readonly done: (params: EntryParams) => Promise<void>;
+  readonly done: (params: EntryParams) => Promise<boolean>;
   readonly later: (params: EntryParams) => Promise<void>;
   readonly clear: (params: EntriesParams) => Promise<void>;
   readonly seen: (params: EntryParams) => Promise<void>;
@@ -29,7 +29,7 @@ export type MailActions = {
 export const useMailActions = (): MailActions =>
   useMemo<MailActions>(() => {
     const store = () => useAppStore.getState();
-    const done = async ({ entry }: EntryParams): Promise<void> => {
+    const done = async ({ entry }: EntryParams): Promise<boolean> => {
       const { hash, row } = entry;
       const result = await store().markMailRow({
         kind: 'done',
@@ -37,12 +37,13 @@ export const useMailActions = (): MailActions =>
         lastMailAt: mailMarkAtOf({ row }),
       });
       if (!result.isOk) {
-        return;
+        return false;
       }
       store().undoable({
         message: 'Done.',
         undo: async () => (await store().undoMailMark({ rowHash: hash, kind: 'done' })).isOk,
       });
+      return true;
     };
     const later = async ({ entry }: EntryParams): Promise<void> => {
       const { hash, row } = entry;

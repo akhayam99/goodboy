@@ -44,9 +44,11 @@ type Params = {
 
 type ChangeDeskParams = { readonly change: MailDeskChange };
 
+type ChangeOwnDeskParams = { readonly changeOwn: (params: ChangeDeskParams) => void };
+
 type RunParams = {
   readonly busy: MailDeskBusy;
-  readonly task: () => Promise<string | null>;
+  readonly task: (params: ChangeOwnDeskParams) => Promise<string | null>;
 };
 
 type DraftParams = { readonly goal?: string | null };
@@ -102,22 +104,25 @@ export const useMailDock = ({
     if (running !== null) {
       return;
     }
-    changeDesk({ change: () => ({ accountIds: accountIdsOf(), busy: next, error: null }) });
+    const runId = crypto.randomUUID();
+    const changeOwn = ({ change }: ChangeDeskParams): void =>
+      changeDesk({
+        change: ({ desk: now }) => (now.runId === runId ? change({ desk: now }) : null),
+      });
+    changeDesk({ change: () => ({ accountIds: accountIdsOf(), busy: next, runId, error: null }) });
     let failure: string | null = null;
     try {
-      failure = await task();
+      failure = await task({ changeOwn });
     } catch (cause) {
       failure = formatError(cause);
     }
-    changeDesk({
-      change: ({ desk: now }) => (now.busy === next ? { busy: null, error: failure } : null),
-    });
+    changeOwn({ change: () => ({ busy: null, runId: null, error: failure }) });
   };
 
   const writeDraft = ({ goal = null }: DraftParams = {}): Promise<void> =>
     run({
       busy: 'draft',
-      task: async () => {
+      task: async ({ changeOwn }) => {
         const kept = useAppStore.getState().mailDesks[chatKey]?.draft ?? null;
         if (hasOwnWords({ draft: kept })) {
           return EDITS_KEPT;
@@ -150,9 +155,9 @@ export const useMailDock = ({
           isEdited: false,
         };
         setIsChatOpen(false);
-        changeDesk({
+        changeOwn({
           change: ({ desk: now }) =>
-            now.busy !== 'draft' || hasOwnWords({ draft: now.draft }) ? null : { draft: written },
+            hasOwnWords({ draft: now.draft }) ? null : { draft: written },
         });
         return null;
       },
@@ -161,7 +166,7 @@ export const useMailDock = ({
   const putDraft = (): Promise<void> =>
     run({
       busy: 'put',
-      task: async () => {
+      task: async ({ changeOwn }) => {
         const answered = draft?.message ?? null;
         const account = useAppStore
           .getState()
@@ -179,7 +184,7 @@ export const useMailDock = ({
           refs: mailDraftRefsOf({ refs: [...answered.refs, answered.id] }),
         };
         await mailCommands.putDraft({ request });
-        changeDesk({
+        changeOwn({
           change: ({ desk: { draft: now } }) =>
             now === null ? null : { draft: { ...now, isPut: now.text === draft.text } },
         });
@@ -217,7 +222,7 @@ export const useMailDock = ({
   const startSession = (): Promise<void> =>
     run({
       busy: 'session',
-      task: async () => {
+      task: async ({ changeOwn }) => {
         if (session === null) {
           return null;
         }
@@ -231,7 +236,9 @@ export const useMailDock = ({
         if (!answer.isOk) {
           return answer.message;
         }
-        changeDesk({ change: () => ({ session: null }) });
+        changeOwn({
+          change: ({ desk: now }) => (now.session === session ? { session: null } : null),
+        });
         return null;
       },
     });

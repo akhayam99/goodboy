@@ -24,6 +24,7 @@ export type MailDesk = {
   readonly draft: MailDraft | null;
   readonly session: MailSessionForm | null;
   readonly busy: MailDeskBusy | null;
+  readonly runId: string | null;
   readonly error: string | null;
 };
 

@@ -6,5 +6,6 @@ export const NO_MAIL_DESK: MailDesk = {
   draft: null,
   session: null,
   busy: null,
+  runId: null,
   error: null,
 };

@@ -680,6 +680,22 @@ describe('Add a provider, tiles', () => {
     ]);
   });
 
+  it('gives a name to a model whose id holds only marks, and keeps that id', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: listOf({ ids: ['\u202e', '\u2066'] }),
+      secret_set: null,
+    });
+    await checkCustomApi();
+    await screen.findByRole('checkbox', { name: 'Use Unnamed model' });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use Unnamed model 2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    expect(useAppStore.getState().customProviders[0]?.models).toMatchObject([
+      { id: '\u2066', label: 'Unnamed model 2' },
+    ]);
+  });
+
   it('asks for no key on a local model and keeps the old state when the check fails', async () => {
     renderSection();
     await add({ kind: 'Models on this Mac', name: 'Ollama' });

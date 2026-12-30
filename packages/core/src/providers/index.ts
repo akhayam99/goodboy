@@ -33,7 +33,7 @@ export { customRunOf, type CustomRun } from './custom/customRun';
 export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
 export { customProviderMark } from './custom/customProviderMark';
 export { uniqueTextsOf } from './custom/uniqueTextsOf';
-export { withoutDirectionMarks } from './custom/withoutDirectionMarks';
+export { readableModelName } from './custom/readableModelName';
 export {
   CUSTOM_PRESETS,
   type CustomPreset,

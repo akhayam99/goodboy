@@ -1,5 +1,5 @@
 import type { CustomProvider } from '@goodboy/types';
-import { withoutDirectionMarks } from './withoutDirectionMarks';
+import { readableModelName } from './readableModelName';
 
 type Params = {
   readonly provider: CustomProvider;
@@ -15,7 +15,7 @@ export const customModelNames = ({ provider }: Params): ReadonlyMap<string, stri
   return new Map(
     models.map(({ id, label }) => {
       const isTaken = labelCounts.get(label) !== 1 || (label !== id && ids.has(label));
-      return [id, withoutDirectionMarks({ text: isTaken ? id : label })];
+      return [id, readableModelName({ texts: isTaken ? [id] : [label, id] })];
     }),
   );
 };

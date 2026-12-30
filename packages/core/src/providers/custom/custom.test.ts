@@ -164,6 +164,23 @@ describe('the picker rows of an added provider', () => {
     expect(pickerRows()).toEqual(['harbor-large', 'relay-9b', 'relay-14b']);
   });
 
+  it('never leaves a row empty when a name or an id holds only such marks', () => {
+    setCustomProviders({
+      providers: [
+        providerNamed({
+          slug: 'prov-harborline',
+          name: 'Harborline gateway',
+          models: [
+            ['harbor-large', '\u202e'],
+            ['\u2066', '\u2066'],
+          ],
+        }),
+      ],
+    });
+
+    expect(pickerRows()).toEqual(['harbor-large', 'Unnamed model']);
+  });
+
   it('names the provider beside the model once there are two, even with equal names', () => {
     setCustomProviders({
       providers: [

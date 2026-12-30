@@ -490,6 +490,26 @@ describe('the place in the list', () => {
     scroll.mockRestore();
   });
 
+  it('takes no other mail after a Done that failed, when that mail leaves by itself', async () => {
+    const mark = useAppStore.getState().markMailRow;
+    await show({ mails: [LEE, DANA] });
+    await screen.findByRole('button', { name: /^Open Lee Marsh/ }, WAIT);
+    useAppStore.setState({
+      markMailRow: async () => ({ isOk: false, error: 'disk full' }),
+    });
+    await strike('j', 'e');
+    useAppStore.setState({ markMailRow: mark });
+    const [first] = rowNames();
+    const left = first?.includes('Lee Marsh') === true ? DANA : LEE;
+
+    await arrive({ mails: [left] });
+    await waitFor(() => expect(rowNames()).toHaveLength(1), WAIT);
+    await strike('e');
+
+    expect(rowNames()).toHaveLength(1);
+    expect(doneMarks()).toEqual([]);
+  });
+
   it('is never on a mail the group does not show', async () => {
     await show({ mails: FIVE });
     await press({ name: /Notices/ });

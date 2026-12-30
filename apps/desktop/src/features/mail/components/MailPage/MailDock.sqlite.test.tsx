@@ -15,18 +15,20 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { insertProject, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
+  type AgentId,
   type MailAccount,
   type MailAccountId,
   type MailMessage,
   type WorkspaceId,
 } from '@goodboy/types';
-import { nextProjectId, nextWorkspaceId } from '@goodboy/types/testing';
+import { nextProjectId, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { AppStore } from '../../../../store/store';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryProject,
+  buildStorySession,
   buildStoryWorkspace,
   importStore,
   openStorySqlite,
@@ -486,6 +488,67 @@ describe('the next step of a mail', () => {
     });
 
     expect(useAppStore.getState().mailDesks).toEqual({});
+  });
+
+  it('keeps a late draft of a mailbox taken away off the one written after it came back', async () => {
+    isHeld = true;
+    await show({ items: [REPLY] });
+    answer = '{"reply": "The old answer."}';
+    fireEvent.click(screen.getByRole('button', { name: 'Draft a reply' }));
+    await waitFor(() => expect(prompts).toHaveLength(1), WAIT);
+    const endFirst = endRun;
+    await act(async () => {
+      await useAppStore.getState().disconnectMailAccount({ accountId: BOX.id });
+    });
+    await act(async () => {
+      await useAppStore.getState().connectMailAccount({
+        workspaceId,
+        request: { address: BOX.address, host: BOX.host, port: 993, password: 'for-tests' },
+      });
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Draft a reply' }, WAIT));
+    await waitFor(() => expect(prompts).toHaveLength(2), WAIT);
+
+    await act(async () => endFirst());
+
+    const [desk] = Object.values(useAppStore.getState().mailDesks);
+    expect(desk).toMatchObject({ busy: 'draft', draft: null });
+    answer = '{"reply": "The new answer."}';
+    await act(async () => endRun());
+    await screen.findByDisplayValue('The new answer.', undefined, WAIT);
+  });
+
+  it('keeps a goal the person changes while the session starts', async () => {
+    const sessionId = nextSessionId();
+    let startNow: () => void = () => undefined;
+    const created = new Promise<void>((resolve) => {
+      startNow = resolve;
+    });
+    await show({ items: [ASK] });
+    useAppStore.setState({
+      createSession: async () => {
+        await created;
+        return { session: buildStorySession({ id: sessionId, workspaceId }) };
+      },
+      changeAutoLevel: () => Promise.resolve(),
+      spawnAgent: async () => brandId<AgentId>({ value: 'agent-1' }),
+    });
+    open();
+    await screen.findByRole('region', { name: 'Next step' }, WAIT);
+    fireEvent.click(dock().getByRole('button', { name: 'Start a session' }));
+    const goal = () =>
+      dock().getByRole<HTMLInputElement>('textbox', { name: 'Goal of the session' });
+    fireEvent.change(goal(), { target: { value: 'Plan the rollout' } });
+    fireEvent.click(dock().getByRole('button', { name: 'Start session' }));
+    fireEvent.change(goal(), { target: { value: 'Plan the next one' } });
+
+    await act(async () => startNow());
+
+    await waitFor(
+      () => expect(Object.values(useAppStore.getState().mailDesks)[0]?.busy).toBeNull(),
+      WAIT,
+    );
+    expect(goal().value).toBe('Plan the next one');
   });
 
   it('starts a session only from the line the person wrote', async () => {

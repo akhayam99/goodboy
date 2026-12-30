@@ -73,7 +73,12 @@ export const useMailKeys = ({ entries, selection, actions, onSearch }: Params): 
         return;
       }
       setStored((current) => (current === null ? null : { ...current, isLeaving: true }));
-      void actions.done({ entry });
+      void actions.done({ entry }).then((isDone) => {
+        if (isDone) {
+          return;
+        }
+        setStored((current) => (current?.key === key ? { ...current, isLeaving: false } : current));
+      });
     },
     [entryOf, actions, openKey, selection],
   );
