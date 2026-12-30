@@ -30,6 +30,7 @@ import {
   openStorySqlite,
   resetStoryStore,
 } from '../../../../store/storyHarness';
+import { loadOutsideGoal } from '../../../../store/runtime/outsideText/loadOutsideGoal';
 import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
 import { ADA, ME, OMAR, nowAt, said, threadOf } from '../../rows/testing/teamFixtures';
 import type { TeamChannel, TeamMessage } from '../../rows/teamSnapshot';
@@ -138,10 +139,7 @@ describe('Team with a key that reads more', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Start a session' }, WAIT));
 
     const goal = await screen.findByRole('textbox', { name: 'Session goal' }, WAIT);
-    expect(goal).toHaveProperty(
-      'value',
-      'Slack thread in #payments-api\n\nAda: @Robin can you look at the refund?',
-    );
+    expect(goal).toHaveProperty('value', 'Slack thread\n\nAda: @Robin can you look at the refund?');
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(asked).not.toHaveBeenCalled();
     expect(useAppStore.getState().sessions).toEqual([]);
@@ -237,7 +235,7 @@ describe('Team with a key that reads more', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start a session' }));
 
     const goal = await screen.findByRole('textbox', { name: 'Session goal' }, WAIT);
-    expect(goal).toHaveProperty('value', 'Slack messages with Ada\n\nAda: lunch?');
+    expect(goal).toHaveProperty('value', 'Slack messages\n\nAda: lunch?');
     expect(screen.queryByRole('combobox', { name: 'Link to a session' })).toBeNull();
   });
 
@@ -251,10 +249,15 @@ describe('Team with a key that reads more', () => {
     await screen.findByRole('button', { name: 'Open session' }, WAIT);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), WAIT);
     const { sessions, sessionExternalTasks } = useAppStore.getState();
-    expect(sessions).toHaveLength(1);
+    expect(sessions.map(({ goal }) => goal)).toEqual(['Slack messages']);
     expect(
       sessions.flatMap(({ id }) => sessionExternalTasks[id] ?? []).map((task) => task.externalId),
     ).toEqual(['D0:0']);
+    const outside = await Promise.all(
+      sessions.map(({ id }) => loadOutsideGoal({ get: useAppStore.getState, sessionId: id })),
+    );
+    const sources = outside.flatMap((goal) => goal?.texts ?? []).map(({ source }) => source);
+    expect(new Set(sources)).toEqual(new Set(['the linked task']));
     screen.getByRole('button', { name: 'Start a session' });
   });
 

@@ -13,7 +13,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 import type { WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { renderHook, waitFor } from '@testing-library/react';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -23,7 +23,16 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { ADA, ME, channelOf, reachOf, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
+import {
+  ADA,
+  ME,
+  channelOf,
+  nowAt,
+  reachOf,
+  said,
+  threadOf,
+  tsAt,
+} from '../../rows/testing/teamFixtures';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { useTeamFeed } from '../useTeamFeed';
 import { useTeamActions } from './index';
@@ -53,6 +62,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: nowAt({ at: 600 }) });
   await resetStoryStore();
   await openStorySqlite();
   workspaceId = nextWorkspaceId();
@@ -64,6 +74,10 @@ beforeEach(async () => {
     slack_reader_watch: () => PERSON,
     slack_snapshot: () => ({ ...PERSON, channels: [channel] }),
   });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe('useTeamActions', () => {
