@@ -693,6 +693,7 @@ mail-connected
 mail-draft
 mail-empty
 mail-failed
+mail-failed-one
 mail-folded
 mail-home
 mail-imitation
@@ -710,6 +711,7 @@ mail-open
 mail-pile
 mail-questions
 mail-reading
+mail-refreshing
 mail-sent-missing
 mail-session
 mail-task
