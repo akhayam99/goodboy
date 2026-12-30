@@ -41,6 +41,7 @@ describe('voice command wrappers', () => {
       offered: ['it', 'en'],
       settled: null,
       isQuiet: true,
+      awaited: ['voice-capture-0'],
     });
 
     expect(started).toEqual({ captureId: 'voice-capture-1' });
@@ -50,6 +51,7 @@ describe('voice command wrappers', () => {
       vocabulary: { names: ['ledger-core'], words: commandWordsOf({ languages: ['it', 'en'] }) },
       hints: { offered: ['it', 'en'], settled: null },
       isQuiet: true,
+      awaited: ['voice-capture-0'],
     });
   });
 
@@ -66,6 +68,7 @@ describe('voice command wrappers', () => {
       offered: ['it', 'en'],
       settled: null,
       isQuiet: false,
+      awaited: [],
     });
 
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith(
@@ -93,6 +96,7 @@ describe('voice command wrappers', () => {
       offered: ['it', 'en'],
       settled: null,
       isQuiet: false,
+      awaited: [],
     });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
     vi.doUnmock('../../commands/commandWordsOf');
@@ -129,6 +133,7 @@ describe('voice command wrappers', () => {
         offered: ['it', 'en'],
         settled: null,
         isQuiet: false,
+        awaited: [],
       }),
     ).rejects.toMatchObject({
       kind: 'denied',

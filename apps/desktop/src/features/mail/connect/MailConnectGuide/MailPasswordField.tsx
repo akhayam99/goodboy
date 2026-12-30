@@ -1,6 +1,7 @@
 import { Button, Input } from '@goodboy/ui';
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { pastedText } from '../../../connect/pastedText';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly label: string;
@@ -55,6 +56,7 @@ export const MailPasswordField = ({
         {label}
       </label>
       <Input
+        {...NO_DICTATION}
         id={id}
         ref={field}
         type="password"

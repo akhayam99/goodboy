@@ -10,6 +10,7 @@ import { createCardActions } from './card/cardActions';
 import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
+import { createVoiceWordsSlice } from '../voice-words';
 import { createLanguageActions } from './languageActions';
 import { createListenActions } from './listenActions';
 import { loadVoiceTurns } from './loadVoiceTurns';
@@ -64,6 +65,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceTurns: loadVoiceTurns({ set, get }),
     clearVoiceTurns: clearVoiceTurns({ set, get }),
+    ...createVoiceWordsSlice({ set, get }),
     ...createHeardActions({ set }),
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),

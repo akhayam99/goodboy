@@ -6,6 +6,7 @@ export type SendAs<Mode> = {
 
 export type LastWords<Mode> = {
   readonly fieldId: string;
+  readonly targetKey: string;
   readonly isDictating: boolean;
   readonly isHolding: boolean;
   readonly notice: string | null;
@@ -13,7 +14,10 @@ export type LastWords<Mode> = {
   readonly leave: () => void;
 };
 
-export type LastWordsField = Pick<LastWords<never>, 'fieldId' | 'isHolding' | 'notice' | 'leave'>;
+export type LastWordsField = Pick<
+  LastWords<never>,
+  'fieldId' | 'targetKey' | 'isHolding' | 'notice' | 'leave'
+>;
 
 export type DictationProps = {
   readonly dictationTarget?: DictationTargetName;

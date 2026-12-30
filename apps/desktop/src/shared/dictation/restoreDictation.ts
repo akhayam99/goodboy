@@ -1,26 +1,19 @@
-import { dictationFields } from './dictationFields';
 import type { DictationHold } from './dictationTypes';
+import { isHoldOpen } from './isHoldOpen';
+import { rebaseHold } from './rebaseHold';
+import { selectText } from './selectText';
+import { writeHold } from './writeHold';
 
 type Params = {
   readonly hold: DictationHold;
 };
 
 export const restoreDictation = ({ hold }: Params): void => {
-  const field = dictationFields.get(hold.fieldId);
-  if (field === undefined || hold.applied === null) {
+  if (hold.applied === null || !isHoldOpen({ hold }) || !rebaseHold({ hold })) {
     return;
   }
-  if (field.getValue() !== hold.applied) {
-    return;
-  }
-  const value = `${hold.before}${hold.selected}${hold.after}`;
-  hold.applied = value;
-  field.setValue({ value });
+  writeHold({ hold, value: `${hold.before}${hold.selected}${hold.after}` });
   const start = hold.before.length;
-  const end = start + hold.selected.length;
-  requestAnimationFrame(() => {
-    if (hold.element.isConnected && document.activeElement === hold.element) {
-      hold.element.setSelectionRange(start, end);
-    }
-  });
+  const span = { start, end: start + hold.selected.length };
+  requestAnimationFrame(() => selectText({ element: hold.element, span }));
 };

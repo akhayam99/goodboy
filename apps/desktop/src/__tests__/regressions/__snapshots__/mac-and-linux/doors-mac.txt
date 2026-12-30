@@ -26,6 +26,9 @@ palette setting:row:speech-language: Speech language
 palette setting:row:speech-language: voice
 palette setting:row:speech-language: microphone
 palette setting:row:speech-language: dictation
+palette setting:row:voice-words: Voice and meetings · Talking to Fido
+palette setting:row:voice-words: dictation
+palette setting:row:voice-words: Names and terms to spell right when you speak.
 palette setting:row:voice-model: Fido, when you speak
 palette setting:row:voice-model: Voice model
 palette setting:row:voice-model: voice
@@ -64,6 +67,8 @@ setting voice-reply: voice
 setting voice-reply-in-calls: Read aloud in calls
 setting voice-reply-in-calls: Others can hear it, by microphone or shared Mac sound.
 setting voice-reply-in-calls: speak
+setting voice-words: Names and terms to spell right when you speak.
+setting voice-words: dictation
 setting pair-iphone: Pair an iPhone
 setting pair-iphone: Goodboy for iPhone runs in private testing only.
 setting pair-iphone: phone app

@@ -13,6 +13,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { aProject, aSession, anAgent, nextWorkspaceId } from '@goodboy/types/testing';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../store/storyHarness';
 import type { AppStore } from '../../store/store';
+import { DEVELOPER_WORDS } from './developerWords';
 import { MAX_VOCABULARY_NAMES, vocabularyOf } from './vocabularyOf';
 
 let store: StoryStore;
@@ -94,6 +95,44 @@ describe('vocabularyOf', () => {
     expect(words.length).toBeLessThanOrEqual(MAX_VOCABULARY_NAMES);
     expect(words[0]).toBe('project-0');
     expect(words).toContain('drawer');
+  });
+
+  it('gives 200 learned words a fair place next to 40 projects and pushes nothing out', () => {
+    const goals = Array.from({ length: 12 }, (_, index) => `Fix the rounding ${index}`);
+    const projects = Array.from({ length: 40 }, (_, index) => `project-${index}`);
+    const state: AppStore = {
+      ...stateOf({ projects, goals }),
+      voiceWords: Array.from({ length: 200 }, (_, index) => ({
+        word: `Acme${index}`,
+        isLearned: true,
+        usedAt: index,
+      })),
+    };
+    const words = vocabularyOf({ state });
+    const without = vocabularyOf({ state: { ...state, voiceWords: [] } });
+    const learned = words.filter((word) => word.startsWith('Acme'));
+    expect(words).toHaveLength(MAX_VOCABULARY_NAMES);
+    expect(words.slice(0, 17)).toEqual([...projects.slice(0, 16), 'Fido']);
+    expect(words).toEqual(expect.arrayContaining([...DEVELOPER_WORDS, ...goals, 'planner']));
+    expect(learned[0]).toBe('Acme199');
+    expect(learned.length).toBeGreaterThanOrEqual(12);
+    expect(words.indexOf('Acme199')).toBeGreaterThan(words.indexOf('worktree'));
+    expect(words.indexOf('Acme188')).toBeLessThan(words.indexOf('Fix the rounding 0'));
+    expect(without.slice(0, 17)).toEqual(words.slice(0, 17));
+  });
+
+  it('keeps long learned words from taking the place of the titles', () => {
+    const state: AppStore = {
+      ...stateOf({ projects: [], goals: ['Fix the rounding'] }),
+      voiceWords: Array.from({ length: 12 }, (_, index) => ({
+        word: `${'Harbor'.repeat(6)}${String.fromCharCode(97 + index)}`,
+        isLearned: true,
+        usedAt: 100 - index,
+      })),
+    };
+    const words = vocabularyOf({ state });
+    const first = words.slice(0, words.indexOf('Fix the rounding'));
+    expect(first.filter((word) => word.startsWith('Harbor'))).toHaveLength(3);
   });
 
   it('lists a word once', () => {
