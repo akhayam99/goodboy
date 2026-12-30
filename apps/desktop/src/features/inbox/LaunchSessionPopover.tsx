@@ -83,7 +83,10 @@ export const LaunchSessionPopover = ({
         externalTask={spec.externalTask}
         startLabel={label}
         briefSource={spec.briefSource}
-        onClose={onLaunched}
+        onClose={() => {
+          setIsOpen(false);
+          onLaunched();
+        }}
         focusRequest={focusRequest}
         mount={mount}
       />

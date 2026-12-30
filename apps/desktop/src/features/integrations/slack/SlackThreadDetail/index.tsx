@@ -27,6 +27,7 @@ type Props = {
   readonly channelId: string;
   readonly threadTs: string;
   readonly fallbackChannelName: string;
+  readonly isTalk?: boolean;
   readonly fallbackMessage: SlackMessage | null;
   readonly fallbackUrl?: string | null;
   readonly frame?: RecordFrame | null;
@@ -39,6 +40,7 @@ export const SlackThreadDetail = ({
   channelId,
   threadTs,
   fallbackChannelName,
+  isTalk = false,
   fallbackMessage,
   fallbackUrl = null,
   frame = null,
@@ -75,7 +77,9 @@ export const SlackThreadDetail = ({
       )?.config.userId ?? null,
   );
   const users = thread.users;
-  const channelName = thread.channelName !== channelId ? thread.channelName : fallbackChannelName;
+  const isNamedBySlack = !isTalk && thread.channelName !== channelId;
+  const channelName = isNamedBySlack ? thread.channelName : fallbackChannelName;
+  const place = isTalk ? channelName : `#${channelName}`;
   const messages =
     thread.messages.length > 0 ? thread.messages : fallbackMessage == null ? [] : [fallbackMessage];
   const userNames = useMemo(() => slackUserNames({ users }), [users]);
@@ -89,7 +93,8 @@ export const SlackThreadDetail = ({
   );
   const opener = threadProperties.participants[0] ?? null;
   const byline = recordByline({
-    lead: opener == null ? null : `Started by ${opener} in #${channelName}`,
+    lead:
+      opener == null ? null : isTalk ? `Started by ${opener}` : `Started by ${opener} in ${place}`,
     iso: threadProperties.lastActivityAt,
   });
   const channels = thread.channels;
@@ -159,8 +164,8 @@ export const SlackThreadDetail = ({
       header={
         <RecordHeader
           provider="slack"
-          identifier={`#${channelName}`}
-          title={title !== '' ? title : `#${channelName}`}
+          identifier={place}
+          title={title !== '' ? title : place}
           byline={byline}
           facts={<RecordProperties facts={facts} />}
           frame={frame}

@@ -1,6 +1,7 @@
 import type { TeamMarkPress, TeamPerson, WorkspaceId } from '@goodboy/types';
 import type { TeamSnapshot } from '../../../features/team/rows/teamSnapshot';
-import type { TeamFailure } from './state';
+import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
+import type { TeamDraft, TeamFailure } from './state';
 
 export type TeamWorkspaceParams = {
   readonly workspaceId: WorkspaceId;
@@ -54,6 +55,16 @@ export type PressTeamReactionParams = TeamReactionParams & {
 
 export type WriteTeamReplyParams = TeamThreadParams & {
   readonly text: string | null;
+};
+
+export type PutTeamDraftParams = TeamThreadParams &
+  Omit<TeamDraft, 'before'> & {
+    readonly text: string;
+    readonly over: string;
+  };
+
+export type TeamTurnParams = TeamThreadParams & {
+  readonly turn: TeamChatTurn;
 };
 
 export type LeaveTeamChannelsParams = TeamWorkspaceParams & {

@@ -11,98 +11,59 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 vi.mock('../../../open/openLinkOrThrow', () => ({ openLinkOrThrow: vi.fn(async () => undefined) }));
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { insertWorkspace, upsertIntegrationCredential } from '@goodboy/db';
-import type { SlackIntegrationConfig, TeamThreadKey, WorkspaceId } from '@goodboy/types';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { insertWorkspace } from '@goodboy/db';
+import type { WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TeamFeed } from '../../../../app/components/TeamFeed';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
 import {
   STORE_IMPORT_TIMEOUT_MS,
-  buildStoryWorkspace,
+  connectedAnthropicState,
   importStore,
   injectDbFault,
+  rowsOf,
+  type StoryStore,
+  buildStoryWorkspace,
   openStorySqlite,
   resetStoryStore,
-  rowsOf,
-  storySqlite,
-  stubStoryInvoke,
-  type StoryStore,
 } from '../../../../store/storyHarness';
-import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
 import { deferred } from '../../../integrations/testing/deferred';
 import { openLinkOrThrow } from '../../../open/openLinkOrThrow';
 import {
   ADA,
   ME,
   OMAR,
-  channelOf,
   nowAt,
   reachOf,
   said,
   threadOf,
   tsAt,
 } from '../../rows/testing/teamFixtures';
-import type {
-  TeamChannel,
-  TeamMessage,
-  TeamReach,
-  TeamThreadFailure,
-} from '../../rows/teamSnapshot';
+import type { TeamMessage } from '../../rows/teamSnapshot';
+import {
+  NOW,
+  PEOPLE,
+  PERSON,
+  chatter,
+  mention,
+  readChannel,
+  stubSlack,
+  threads,
+  type DrawParams,
+  type Handlers,
+} from './testing/teamPageStory';
 import { TeamPage } from './index';
 
 const WAIT = { timeout: 10_000 };
-const NOW = 7_200;
-const PERSON = { teamId: 'T1', userId: ME };
-const PEOPLE = [
-  { id: ME, name: 'Robin', isBot: false, isDeleted: false, avatarUrl: null },
-  { id: ADA, name: 'Ada', isBot: false, isDeleted: false, avatarUrl: null },
-  { id: OMAR, name: 'Omar', isBot: false, isDeleted: false, avatarUrl: null },
-];
 const MENTION = `<@${ME}> can you look at the refund?`;
 const REFUSED = { kind: 'api', message: 'not_in_channel' };
 
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
-
-type ChannelParams = Partial<TeamChannel> & {
-  readonly messages?: ReadonlyArray<TeamMessage>;
-};
-
-const readChannel = (channel: ChannelParams = {}): TeamChannel =>
-  channelOf({ readAt: nowAt({ at: NOW }), repliesReadTo: tsAt({ at: NOW }), ...channel });
-
-const mention = said({ at: 100, by: ADA, text: MENTION });
-const second = said({ at: 90, by: OMAR, text: `<@${ME}> is the export safe?` });
-const third = said({ at: 80, by: ADA, text: `<@${ME}> who owns ledger-core?` });
-const chatter = said({ at: 60, by: OMAR, text: 'deploy is out' });
-
-type Handlers = Readonly<Record<string, (args: unknown) => unknown>>;
-
-type StubParams = {
-  readonly channels: ReadonlyArray<TeamChannel>;
-  readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
-  readonly reach?: Partial<TeamReach>;
-  readonly handlers?: Handlers;
-};
-
-const stubSlack = ({ channels, threadFailures = [], reach, handlers = {} }: StubParams) =>
-  stubStoryInvoke({
-    slack_reader_watch: () => PERSON,
-    slack_reader_open_thread: () => undefined,
-    slack_snapshot: () => ({ ...PERSON, ...reachOf(reach), channels, threadFailures }),
-    slack_list_users: () => PEOPLE,
-    slack_list_channels: () => [],
-    slack_get_permalink: () => 'https://harborline.slack.com/archives/C1/p1',
-    ...handlers,
-  });
-
-type DrawParams = StubParams & {
-  readonly asked?: TeamThreadKey | null;
-  readonly config?: Partial<SlackIntegrationConfig>;
-};
 
 const draw = ({ asked = null, config, ...stub }: DrawParams) => {
   stubSlack(stub);
@@ -127,18 +88,12 @@ const draw = ({ asked = null, config, ...stub }: DrawParams) => {
     </ToastProvider>,
   );
 };
-
 const forYou = async () => within(await screen.findByRole('region', { name: 'For you' }, WAIT));
 const openRow = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }, WAIT));
 const press = (key: string, target: Element = document.body) =>
   fireEvent.keyDown(target, { key, code: `Key${key.toUpperCase()}` });
 const reader = () => screen.findByRole('article', { name: 'Thread in #payments-api' }, WAIT);
-const threads = () =>
-  readChannel({
-    messages: [mention, second, third, chatter],
-    threads: [mention, second, third, chatter].map((message) => threadOf({ messages: [message] })),
-  });
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -733,121 +688,228 @@ describe('a reply', () => {
   });
 });
 
-describe('Team with a key that reads more', () => {
-  const FULL = {
-    rights: {
-      canReadPrivate: true,
-      canReadDirect: true,
-      canReadGroupTalks: true,
-      canReadMyGroups: true,
-    },
-  };
-  const talkOf = (index: number, message: TeamMessage): TeamChannel =>
-    readChannel({
-      channelId: `D${index}`,
-      name: '',
-      kind: 'direct',
-      withUserIds: [index % 2 === 0 ? ADA : OMAR],
-      messages: [message],
-    });
+describe('asking about a thread', () => {
+  type Say = (prompt: string) => string | Promise<string>;
 
-  it('draws private channels like the others, with no line about the key', async () => {
-    draw({ channels: [readChannel({ kind: 'private', messages: [chatter] })], reach: FULL });
-
-    await screen.findByRole('group', { name: '#payments-api' }, WAIT);
-    expect(screen.queryByText('Your key reads public channels only.')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Direct messages' })).toBeNull();
-  });
-
-  it('offers only a reply on a thread of a private channel', async () => {
-    draw({ channels: [{ ...threads(), kind: 'private' }], reach: FULL });
-    await openRow(/^Open Ada in #payments-api.*refund/);
-
-    await reader();
-    const dock = within(await screen.findByRole('region', { name: 'Next step' }, WAIT));
-    expect(dock.getAllByRole('button').map((button) => button.textContent)).toEqual(['Reply']);
-  });
-
-  it('puts an unanswered direct message in For you and folds the others after three', async () => {
-    const mine = Array.from({ length: 5 }, (_, index) =>
-      talkOf(index + 1, said({ at: 100 + index, by: ME, text: `answer ${index}` })),
-    );
+  const open = async (say: Say, handlers: Handlers = {}) => {
+    const prompts: Array<string> = [];
+    useAppStore.setState(connectedAnthropicState());
     draw({
-      channels: [readChannel(), talkOf(0, said({ at: 300, by: ADA, text: 'lunch?' })), ...mine],
-      reach: { ...FULL, talksRead: { done: 6, total: 312 } },
+      channels: [threads()],
+      handlers: {
+        summarize_cancel: () => undefined,
+        summarize_session: async (args: unknown) => {
+          const prompt = JSON.stringify(args);
+          prompts.push(prompt);
+          const result = await say(prompt);
+          const stdout = JSON.stringify({ type: 'result', subtype: 'success', result });
+          return { stdout, stderr: '', exitCode: 0 };
+        },
+        ...handlers,
+      },
     });
+    await openRow(/^Open Ada in #payments-api.*refund/);
+    await reader();
+    return prompts;
+  };
+  const answer = (text: string) => JSON.stringify({ answer: text, check: null });
+  const reply = (text: string) => JSON.stringify({ reply: text });
+  const askField = () => screen.findByRole('textbox', { name: 'Ask about this thread' }, WAIT);
+  const field = () => screen.getByRole('textbox', { name: 'Reply in #payments-api' });
+  const type = (target: Element, value: string) => fireEvent.change(target, { target: { value } });
+  const button = (name: string) => screen.getByRole('button', { name });
+  const startReply = () => fireEvent.click(button('Reply'));
 
-    (await forYou()).getByRole('button', { name: /^Open Ada/ });
-    const talks = within(screen.getByRole('region', { name: 'Direct messages' }));
-    expect(talks.getAllByRole('listitem')).toHaveLength(3);
-    talks.getByRole('button', { name: '2 more direct messages' });
-    const mineLast = talks.getByRole('button', { name: 'Open Omar: You: answer 4' });
-    expect(mineLast.closest('li')?.textContent).toMatch(/^O/);
-    talks.getByText('Reading 6 of 312');
+  it('answers in the panel, and sends nothing to Slack', async () => {
+    const posted = vi.fn();
+    await open(() => answer('Ada wants a look at the refund.'), { slack_post_reply: posted });
+
+    type(await askField(), 'What do they want?');
+    fireEvent.click(button('Ask'));
+
+    await screen.findByText('Ada wants a look at the refund.', undefined, WAIT);
+    screen.getByText('Claude');
+    expect(posted).not.toHaveBeenCalled();
+    expect(useAppStore.getState().teamReplies).toEqual({});
   });
 
-  it('answers a direct message outside a thread, and offers agents nothing', async () => {
-    const posted = vi.fn((_args: unknown) => ({
-      ...said({ at: 7_000, by: ME, text: 'on it' }),
+  it('never puts the words left in Ask in the reply, and keeps them for later', async () => {
+    await open(() => answer('Yes.'));
+    type(await askField(), 'is Ada always this slow');
+
+    startReply();
+    expect(field()).toHaveProperty('value', '');
+    fireEvent.click(button('Discard'));
+
+    expect(await askField()).toHaveProperty('value', 'is Ada always this slow');
+  });
+
+  it('drafts a reply that waits for me, with Send off while a bracket is left', async () => {
+    const posted = vi.fn(() => ({
+      ...said({ at: 7_000, by: ME, text: 'It lands Thursday.', thread: 100 }),
       botId: null,
     }));
-    draw({
-      channels: [readChannel(), talkOf(0, said({ at: 300, by: ADA, text: 'lunch?' }))],
-      reach: FULL,
-      handlers: { slack_post_reply: posted },
-    });
-    await openRow(/^Open Ada/);
+    await open(() => reply('It lands [Thursday or Friday].'), { slack_post_reply: posted });
+    startReply();
+    fireEvent.click(button('Draft it'));
 
-    await screen.findByRole('article', { name: 'Messages with Ada' }, WAIT);
-    expect(screen.queryByRole('button', { name: /session/i })).toBeNull();
-    fireEvent.click(await screen.findByRole('button', { name: 'Reply' }, WAIT));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Reply to Ada' }), {
-      target: { value: 'on it' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Send to Ada' }));
     await waitFor(
-      () => expect(posted).toHaveBeenCalledWith(expect.objectContaining({ threadTs: '0' })),
+      () => expect(field()).toHaveProperty('value', 'It lands [Thursday or Friday].'),
+      WAIT,
+    );
+    screen.getByText('Draft by Claude, from this thread');
+    screen.getByText('Fill in the brackets to send it');
+    expect(button('Send to #payments-api')).toHaveProperty('disabled', true);
+    fireEvent.keyDown(field(), { key: 'Enter', code: 'Enter', metaKey: true });
+    expect(posted).not.toHaveBeenCalled();
+
+    type(field(), 'It lands Thursday.');
+    screen.getByText('Ends with "Written by Goodboy"');
+    fireEvent.click(button('Send to #payments-api'));
+    await waitFor(
+      () =>
+        expect(posted).toHaveBeenCalledWith(
+          expect.objectContaining({ text: 'It lands Thursday.\n\n_Written by Goodboy_' }),
+        ),
       WAIT,
     );
   });
 
-  it('follows the channel of a mention found elsewhere, and draws nothing else of it', async () => {
-    const { credentialId, createdAt, updatedAt } = aSlackBinding({ workspaceId });
-    await upsertIntegrationCredential(storySqlite(), {
-      id: credentialId,
-      provider: 'slack',
-      label: 'robin',
-      account: 'Harborline',
-      createdAt,
-      updatedAt,
-    });
-    const found = readChannel({
-      channelId: 'C9',
-      name: 'ops-alerts',
-      isFound: true,
-      threads: [threadOf({ messages: [mention] })],
-    });
-    draw({
-      channels: [readChannel({ messages: [chatter] }), found],
-      reach: FULL,
-      config: { followedChannels: [{ id: 'C1', name: 'payments-api' }] },
-    });
+  it('writes over my words and gives them back with Undo', async () => {
+    await open(() => reply('I will look today.'));
+    startReply();
+    type(field(), 'mine');
+    fireEvent.click(button('Draft it'));
+    await waitFor(() => expect(field()).toHaveProperty('value', 'I will look today.'), WAIT);
 
-    fireEvent.click((await forYou()).getByRole('button', { name: 'Follow #ops-alerts' }));
-    await waitFor(
-      () =>
-        expect(
-          useAppStore
-            .getState()
-            .workspaceIntegrations[workspaceId]?.flatMap(({ config }) =>
-              'followedChannels' in config ? config.followedChannels : [],
-            ),
-        ).toEqual([
-          { id: 'C1', name: 'payments-api' },
-          { id: 'C9', name: 'ops-alerts' },
-        ]),
-      WAIT,
+    fireEvent.click(button('Undo'));
+
+    expect(field()).toHaveProperty('value', 'mine');
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('keeps the focus in the reply when its button goes away, so no key acts on the thread', async () => {
+    const late = deferred<string>();
+    await open(() => late.promise);
+    startReply();
+    type(field(), 'mine');
+    const pressByKey = (name: string) => {
+      button(name).focus();
+      fireEvent.click(button(name));
+    };
+
+    pressByKey('Draft it');
+    await screen.findByText('Claude is reading the thread', undefined, WAIT);
+    expect(document.activeElement).toBe(field());
+    pressByKey('Stop');
+    expect(document.activeElement).toBe(field());
+
+    pressByKey('Draft it');
+    late.resolve(reply('I will look today.'));
+    await waitFor(() => expect(field()).toHaveProperty('value', 'I will look today.'), WAIT);
+    pressByKey('Undo');
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('keeps my words with the reason when the draft fails', async () => {
+    await open(() => 'no shape at all');
+    startReply();
+    type(field(), 'mine');
+    fireEvent.click(button('Draft it'));
+
+    await screen.findByText('No provider gave a usable answer. Try again.', undefined, WAIT);
+    expect(field()).toHaveProperty('value', 'mine');
+    button('Draft it');
+  });
+
+  const NEWER = 'Newer messages came after this draft';
+  const arrive = (message: TeamMessage) =>
+    act(() =>
+      useAppStore.getState().applySlackSnapshot({
+        workspaceId,
+        channelId: 'C1',
+        snapshot: {
+          ...PERSON,
+          ...reachOf(),
+          threadFailures: [],
+          channels: [
+            readChannel({
+              revision: 2,
+              messages: [mention],
+              threads: [threadOf({ messages: [mention, message] })],
+            }),
+          ],
+        },
+      }),
     );
-    expect(screen.queryByRole('group', { name: '#ops-alerts' })).toBeNull();
+
+  it('keeps a draft and says so when a message came while it was written', async () => {
+    const late = deferred<string>();
+    const prompts = await open(() => late.promise);
+    startReply();
+    fireEvent.click(button('Draft it'));
+    await screen.findByText('Claude is reading the thread', undefined, WAIT);
+
+    await arrive(said({ at: 7_100, by: OMAR, text: 'It is fixed now', thread: 100 }));
+    late.resolve(reply('I will look today.'));
+
+    await waitFor(() => expect(field()).toHaveProperty('value', 'I will look today.'), WAIT);
+    screen.getByText(NEWER);
+    expect(prompts).toHaveLength(1);
+    expect(button('Send to #payments-api')).toHaveProperty('disabled', false);
+
+    fireEvent.click(button('Draft it'));
+    await waitFor(() => expect(screen.queryByText(NEWER)).toBeNull(), WAIT);
+    expect(prompts).toHaveLength(2);
+    expect(prompts[1]).toContain('It is fixed now');
+  });
+
+  it('says nothing about newer messages that are mine, or once the draft is emptied', async () => {
+    await open(() => reply('I will look today.'));
+    startReply();
+    fireEvent.click(button('Draft it'));
+    await waitFor(() => expect(field()).toHaveProperty('value', 'I will look today.'), WAIT);
+
+    await arrive(said({ at: 7_100, by: ME, text: 'one minute', thread: 100 }));
+    await within(await reader()).findByText('one minute', undefined, WAIT);
+    expect(screen.queryByText(NEWER)).toBeNull();
+
+    await arrive(said({ at: 7_110, by: OMAR, text: 'It is fixed now', thread: 100 }));
+    await screen.findByText(NEWER, undefined, WAIT);
+    type(field(), '');
+    expect(screen.queryByText(NEWER)).toBeNull();
+  });
+
+  it.each([
+    ['I stop it', () => fireEvent.click(button('Stop'))],
+    ['I type meanwhile', () => type(field(), 'mine')],
+    ['I close the reply', () => fireEvent.click(button('Discard'))],
+    ['I leave the thread', () => press('Escape')],
+  ])('drops a late draft when %s', async (_, leave) => {
+    const late = deferred<string>();
+    await open(() => late.promise);
+    startReply();
+    fireEvent.click(button('Draft it'));
+    await screen.findByText('Claude is reading the thread', undefined, WAIT);
+
+    leave();
+    const before = useAppStore.getState().teamReplies;
+    late.resolve(reply('Too late.'));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(useAppStore.getState().teamReplies).toBe(before);
+    expect(screen.queryByDisplayValue('Too late.')).toBeNull();
+  });
+
+  it('offers no question before the replies are read', async () => {
+    useAppStore.setState(connectedAnthropicState());
+    const head = said({ at: 100, by: ADA, text: MENTION, replyCount: 3, latestReply: 200 });
+    draw({ channels: [readChannel({ messages: [head] })] });
+    await openRow(/^Open Ada in #payments-api/);
+    await reader();
+
+    await screen.findByRole('button', { name: 'Reply' }, WAIT);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start a session' })).toBeNull();
   });
 });

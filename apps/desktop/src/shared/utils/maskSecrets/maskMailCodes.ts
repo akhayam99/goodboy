@@ -1,12 +1,12 @@
-import { isCodeShaped } from '../rules/isCodeShaped';
-import { MAIL_CODE_SHAPE } from '../rules/MAIL_CODE_SHAPE';
-import { MAIL_CODE_WORDS } from '../rules/MAIL_CODE_WORDS';
-import { MAIL_PLAIN_CODE } from '../rules/MAIL_PLAIN_CODE';
+import { isCodeShaped } from './isCodeShaped';
+import { MAIL_CODE_SHAPE } from './MAIL_CODE_SHAPE';
+import { MAIL_CODE_WORDS } from './MAIL_CODE_WORDS';
+import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
 
 type Params = { readonly text: string };
 
 const CANDIDATE = new RegExp(
-  String.raw`(?<![\p{L}\p{N}_])(?:${MAIL_CODE_SHAPE})(?![\p{L}\p{N}_])`,
+  String.raw`(?<![\p{L}\p{N}]_{0,2})(?:${MAIL_CODE_SHAPE})(?!_{0,2}[\p{L}\p{N}])`,
   'gu',
 );
 const PASSWORD_VALUE =

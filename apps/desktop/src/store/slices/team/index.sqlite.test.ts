@@ -32,6 +32,7 @@ import type {
 } from '../../../features/team/rows/teamSnapshot';
 import {
   buildStoryWorkspace,
+  emptyOverrides,
   importStore,
   injectDbFault,
   openStorySqlite,
@@ -702,6 +703,141 @@ describe('a reply I wrote', () => {
   });
 });
 
+describe('a reply an agent drafted', () => {
+  const READ_BY = { providerId: 'anthropic', label: 'Claude' } as const;
+  const key = () => teamThreadKeyOf({ workspaceId, ...thread });
+  const reply = () => store().teamReplies[key()];
+  const write = (text: string | null) => store().writeTeamReply({ workspaceId, ...thread, text });
+  const undo = () => store().undoTeamDraft({ workspaceId, ...thread });
+  const send = () => store().sendTeamReply({ workspaceId, ...thread });
+  const land = (text: string, over = '') =>
+    store().putTeamDraft({
+      workspaceId,
+      ...thread,
+      text,
+      over,
+      readBy: READ_BY,
+      sources: 'this thread',
+      readToTs: HEAD,
+    });
+  const posts = () => {
+    const texts: Array<unknown> = [];
+    stubStoryInvoke({
+      slack_post_reply: ({ text }: { readonly text: string }) => {
+        texts.push(text);
+        return {
+          ts: tsAt({ at: 470 }),
+          threadTs: HEAD,
+          userId: ME,
+          botId: null,
+          text,
+          subtype: null,
+          reactions: [],
+        };
+      },
+    });
+    return texts;
+  };
+
+  it('is signed, also after I edited it, and my own words are not', async () => {
+    await start([read()]);
+    const texts = posts();
+
+    land('It is in review.');
+    await send();
+    land('It is in review.');
+    write('It is in review, Ada.');
+    await send();
+    write('On it.');
+    await send();
+
+    expect(texts).toEqual([
+      'It is in review.\n\n_Written by Goodboy_',
+      'It is in review, Ada.\n\n_Written by Goodboy_',
+      'On it.',
+    ]);
+  });
+
+  it('is not signed when Sign replies is off, nor once I emptied it and wrote my own', async () => {
+    await start([read()]);
+    const texts = posts();
+    land('It is in review.');
+    write('');
+    write('On it.');
+    await send();
+    useAppStore.setState({
+      workspaceOverrides: { [workspaceId]: { ...emptyOverrides, attributionFooter: false } },
+    });
+    land('It is in review.');
+    await send();
+
+    expect(texts).toEqual(['On it.', 'It is in review.']);
+  });
+
+  it('never goes out with a bracket left, whoever asks', async () => {
+    await start([read()]);
+    const texts = posts();
+    land('It lands [Thursday or Friday].');
+
+    expect(await send()).toBe(false);
+    expect(texts).toEqual([]);
+    expect(reply()).toMatchObject({ step: 'writing', text: 'It lands [Thursday or Friday].' });
+
+    write('It lands Thursday.');
+    expect(await send()).toBe(true);
+  });
+
+  it('lets my own words keep their brackets', async () => {
+    await start([read()]);
+    const texts = posts();
+    write('[LED-214] is mine.');
+
+    expect(await send()).toBe(true);
+    expect(texts).toEqual(['[LED-214] is mine.']);
+  });
+
+  it('gives my words back with Undo, one draft at a time', () => {
+    write('Half a line');
+    land('First draft.', 'Half a line');
+    land('Second draft.', 'First draft.');
+
+    undo();
+    expect(reply()).toMatchObject({ text: 'First draft.' });
+    undo();
+    expect(reply()).toMatchObject({ text: 'Half a line', draft: null });
+    undo();
+    expect(reply()).toMatchObject({ text: 'Half a line' });
+  });
+
+  it('keeps my words for Undo when I empty the draft, and forgets them with Discard', () => {
+    write('Half a line');
+    land('A draft.', 'Half a line');
+    write('');
+    undo();
+    expect(reply()).toMatchObject({ text: 'Half a line', draft: null });
+
+    land('A draft.', 'Half a line');
+    write(null);
+    expect(reply()).toBeUndefined();
+  });
+
+  it('is left out when I typed meanwhile, or when the words are on their way', () => {
+    write('My own words');
+    expect(land('A draft.')).toBe(false);
+    expect(reply()).toMatchObject({ text: 'My own words', draft: null });
+
+    for (const step of ['sending', 'unsure'] as const) {
+      useAppStore.setState({
+        teamReplies: {
+          [key()]: { text: 'My own words', step, reason: null, sinceTs: HEAD, draft: null },
+        },
+      });
+      expect(land('A draft.', 'My own words')).toBe(false);
+      expect(reply()).toMatchObject({ text: 'My own words', step });
+    }
+  });
+});
+
 describe('leaving Slack', () => {
   it('drops the feed, the replies and the failure of that workspace only', async () => {
     await start([read()]);
@@ -711,6 +847,21 @@ describe('leaving Slack', () => {
       throw new Error('no feed');
     }
     store().writeTeamReply({ workspaceId, ...thread, text: 'half a line' });
+    store().beginTeamTurn({
+      workspaceId,
+      ...thread,
+      turn: {
+        id: 'asked',
+        question: 'What do they want?',
+        status: 'running',
+        runId: null,
+        answer: null,
+        readBy: null,
+        cover: null,
+        error: null,
+        check: null,
+      },
+    });
     await store().noteTeamFailure({ workspaceId, failure: 'away' });
     useAppStore.setState((state) => ({ teamFeeds: { ...state.teamFeeds, [other]: kept } }));
 
@@ -718,6 +869,7 @@ describe('leaving Slack', () => {
 
     expect(Object.keys(store().teamFeeds)).toEqual([other]);
     expect(store().teamReplies).toEqual({});
+    expect(store().teamChats).toEqual({});
     expect(store().teamFailures).toEqual({});
   });
 

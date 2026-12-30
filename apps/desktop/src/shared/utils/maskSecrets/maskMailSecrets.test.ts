@@ -24,8 +24,16 @@ describe('maskMailSecrets', () => {
     ['La password è Xy7#kq2m', 'Xy7#kq2m'],
     ['Ihr Code 482913', '482913'],
     ['Tu código 482913', '482913'],
+    ['Your verification code is _482913_', '482913'],
+    ['Your code is __AB12-CD34__.', 'AB12-CD34'],
   ])('covers %s', (text, secret) => {
     expect(mask(text)).not.toContain(secret);
+  });
+
+  it('keeps a number that is a part of a name', () => {
+    const text = 'The verification code reads build_482913 and 482913_old.';
+
+    expect(mask(text)).toBe(text);
   });
 
   it.each([

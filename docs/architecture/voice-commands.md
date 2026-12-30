@@ -430,8 +430,8 @@ from its start until the end fits.
   of the text and the last three comments. For an error it gives the count, the
   people, the place and the top of the stack, the frames of the app first
   (`taskStackOf`). A host that fails leaves what is held and says what was not read.
-- `maskKnownSecrets` covers keys and tokens in the words of a task before they are
-  cut (`taskTextOf`), and in the title a topic or a step keeps.
+- `maskReadKeys` covers keys and tokens in the words of a task before they are
+  cut (`taskTextOf`). `maskKeys` covers the title a topic or a step keeps.
 - A record found this way has no row in `inboxRecordIndex`. `knownRecordOf` reads
   both, and `newestRecordOf` picks the later version of one key, so `record.open`, `record.launch` and the Tasks page find it. Two workspaces
   can hold one key, so `indexedRecordOf` looks in the current one first. A focus on

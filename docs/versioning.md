@@ -45,6 +45,10 @@ reads the view and shows Source.
 0.71.2 is a patch. A line in the bell about Slack has the action `open-team-thread`. 0.71.1 doesn't
 know it, so it shows the line without its button.
 
+0.71.3 is a patch. A session started from a direct message points at the thread `0`, which Slack
+doesn't have. 0.71.2 opens the session, but its Slack panel says it couldn't load the conversation.
+**Open in Team** there still shows the messages.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

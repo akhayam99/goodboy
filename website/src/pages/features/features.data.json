@@ -458,6 +458,12 @@
           "also": "read a thread"
         },
         {
+          "title": "Ask about a thread",
+          "text": "Ask about this thread answers a question about the messages on screen, such as what they want from you.",
+          "group": "Team",
+          "also": "ask about a Slack thread"
+        },
+        {
           "title": "Reply and react",
           "text": "Reply in a thread or press a reaction. The button names the channel it goes to.",
           "group": "Team",

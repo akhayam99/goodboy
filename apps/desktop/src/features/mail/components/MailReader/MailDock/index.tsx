@@ -1,6 +1,11 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
+import { DockAsk } from '../../../../../shared/dock/DockAsk';
+import { DockChat } from '../../../../../shared/dock/DockChat';
+import { DockFrame } from '../../../../../shared/dock/DockFrame';
 import { usePressed } from '../../../../../shared/hooks/usePressed';
+import { NAMES } from '../../../../../shared/utils/names';
+import { actionIntentOf } from '../../../../actions/actionIntentOf';
 import type { MailActions } from '../../../hooks/useMailActions';
 import { useMailDock } from '../../../hooks/useMailDock';
 import type { MailProjectRef } from '../../../inbox/mailProjectsOf';
@@ -8,10 +13,7 @@ import { isAutomaticMail } from '../../../rules/isAutomaticMail';
 import type { MailEntry } from '../../../view/mailEntryTypes';
 import { dockJobOf } from './dockJobOf';
 import { MailDockActions } from './MailDockActions';
-import { MailDockAsk } from './MailDockAsk';
-import { MailDockChat } from './MailDockChat';
 import { MailDockDraft } from './MailDockDraft';
-import { MailDockFrame } from './MailDockFrame';
 import { MailDockSession } from './MailDockSession';
 
 type Props = {
@@ -29,7 +31,7 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
   const { pressedKey, press } = usePressed();
   if (imitation?.reason === 'unsigned') {
     return (
-      <MailDockFrame error={null}>
+      <DockFrame error={null}>
         <div className="flex min-w-0 items-center gap-tight">
           <span className="min-w-0 flex-1 text-ui text-foreground">
             Check with them another way before you act on it.
@@ -42,12 +44,12 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
             Done
           </Button>
         </div>
-      </MailDockFrame>
+      </DockFrame>
     );
   }
   if (imitation !== null) {
     return (
-      <MailDockFrame error={null}>
+      <DockFrame error={null}>
         <div className="flex min-w-0 items-center gap-tight">
           <span className="min-w-0 flex-1 text-ui text-foreground">
             {`Do nothing with it. ${imitation.of} did not write this.`}
@@ -64,7 +66,7 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
             Hide this sender
           </Button>
         </div>
-      </MailDockFrame>
+      </DockFrame>
     );
   }
   if (row.kind === 'private' || entry.isLocked) {
@@ -77,15 +79,24 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
     freeLabel: dock.freeLabel,
   });
   return (
-    <MailDockFrame error={dock.error}>
-      <MailDockChat state={dock} />
+    <DockFrame error={dock.error}>
+      <DockChat
+        state={dock}
+        label="Questions about this mail"
+        readingLabel="Reading the mail"
+        stopIntent={actionIntentOf({ verb: NAMES.stop })}
+      />
       <MailDockDraft state={dock} />
       {dock.draft === null && dock.session !== null ? (
         <MailDockSession state={dock} form={dock.session} />
       ) : null}
       {isAsking ? (
         <>
-          <MailDockAsk state={dock} />
+          <DockAsk
+            state={dock}
+            label="Ask about this mail"
+            noReader="Connect Claude, Copilot or OpenCode to ask about a mail"
+          />
           <MailDockActions
             state={dock}
             job={job}
@@ -93,6 +104,6 @@ export const MailDock = ({ workspaceId, entry, message, projects, actions, takeA
           />
         </>
       ) : null}
-    </MailDockFrame>
+    </DockFrame>
   );
 };

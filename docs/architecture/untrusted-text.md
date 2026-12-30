@@ -40,7 +40,8 @@ The goal of a session may be the text of a task. `createSession` keeps where it
 came from in the context slot `outside_text` of the session (never shown, never
 sent): the outside texts with a source, and the part the person wrote (`store/runtime/outsideText/`).
 
-- A door that fills a goal passes `outsideTexts`. With a linked task and no
+- A door that fills a goal passes `outsideTexts`, every text it showed while it
+  was open, since a thread can change under an edited goal. With a linked task and no
   texts given, the whole goal counts as outside.
 - `readOwnGoal` is the goal for a decision. A session linked to a task before
   this record existed has no own goal, so the app asks once more.
@@ -78,8 +79,9 @@ A mail is stranger text. The builders in
 `apps/desktop/src/features/mail/work/` keep these rules:
 
 - A mail of kind private is refused before anything else.
-- `maskMailSecrets` covers codes, passwords, keys, sign in links and long
-  tokens in a link, in the subject and the text, before a call.
+- `maskMailSecrets` (`apps/desktop/src/shared/utils/maskSecrets/`) covers
+  codes, passwords, keys, sign in links and long tokens in a link, in the
+  subject and the text, before a call.
 - GitLab headers count only from gitlab.com or the host of a project of the
   workspace (`trustedHostMailsOf`).
 - The mail reaches a model only inside `untrustedBlock`, in a side job with no
@@ -93,6 +95,14 @@ A mail is stranger text. The builders in
 - A check of a question starts a read only Investigator that gets the question
   and nothing of the mail, on a provider the app can hold to reading. A session gets the mail only when the person asks,
   inside `untrustedBlock`, and starts at initiative level 2.
+
+A Slack thread follows the same rules in `apps/desktop/src/features/team/work/`.
+`threadQuoteOf` masks each message on its own before any cut, because the mask
+reads 20,000 characters at most, and frames each one apart. `maskKeys` runs on
+the raw message first, because the formatting puts a backslash inside a key that
+holds `-_` or `__`. A draft also goes
+through `harmlessMentionsOf` (`packages/core`), the twin of the Rust one, so
+`<!channel>` and its kin become plain words.
 
 ## In the renderer
 

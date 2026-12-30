@@ -8,6 +8,7 @@ import { newestSlackTsOf } from '../../../features/integrations/slack/newestSlac
 import { slackRefusalTextOf } from '../../../features/integrations/slack/slackRefusalTextOf';
 import type { TeamMessage } from '../../../features/team/rows/teamSnapshot';
 import { TEAM_TALK } from '../../../features/team/rows/TEAM_TALK';
+import { hasOpenChoice } from '../../../features/team/work/hasOpenChoice';
 import { appendAttribution, isAttributionEnabled } from '../../../shared/utils/attribution';
 import type { SliceDeps } from '../../slice-types';
 import { changeTeamFeed } from './changeTeamFeed';
@@ -118,6 +119,10 @@ export const sendTeamReply = ({ set, get }: SliceDeps) => {
     if (reply === undefined || reply.step === 'sending' || text === '') {
       return false;
     }
+    const isDrafted = reply.draft !== null;
+    if (isDrafted && hasOpenChoice({ text })) {
+      return false;
+    }
     const sinceTs =
       reply.sinceTs ?? sinceTsOf({ feed: teamFeeds[workspaceId], channelId, threadTs });
     const sending: TeamReply = { ...reply, step: 'sending', reason: null, sinceTs };
@@ -129,7 +134,8 @@ export const sendTeamReply = ({ set, get }: SliceDeps) => {
       text,
       signedText: appendAttribution({
         body: text,
-        isEnabled: isAttributionEnabled({ overrides: workspaceOverrides[workspaceId] }),
+        isEnabled:
+          isDrafted && isAttributionEnabled({ overrides: workspaceOverrides[workspaceId] }),
         syntax: 'mrkdwn',
       }),
       sinceTs,
