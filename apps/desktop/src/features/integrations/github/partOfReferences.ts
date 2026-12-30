@@ -1,4 +1,5 @@
 import type { ProjectId, SessionExternalTask } from '@goodboy/types';
+import { isPrivateSlackTask } from '../slack/isPrivateSlackTask';
 import { isTaskOnBranch } from './isTaskOnBranch';
 
 type Params = {
@@ -16,7 +17,7 @@ export const partOfReferences = ({
 }: Params): ReadonlyArray<string> => {
   const lines: Array<string> = [];
   for (const task of tasks) {
-    if (!isTaskOnBranch({ task, projectId, branch })) {
+    if (isPrivateSlackTask({ task }) || !isTaskOnBranch({ task, projectId, branch })) {
       continue;
     }
     const identifier = task.identifier.trim();

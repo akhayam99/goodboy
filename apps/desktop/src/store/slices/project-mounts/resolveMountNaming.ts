@@ -1,5 +1,6 @@
 import type { Project, Session } from '@goodboy/types';
 import { availableBranchName, nextFreeBranchName } from '@goodboy/core/slug';
+import { branchIdentifiersOf } from '../sessions/branchIdentifiersOf';
 import { branchNamingSettings } from '../sessions/branchNamingSettings';
 import { sessionBranchNaming } from '../sessions/sessionBranchNaming';
 import type { GetFn } from './types';
@@ -16,7 +17,9 @@ const sessionNaming = ({ get, session, project }: NamingParams) => {
     workspaceId: session.workspaceId,
     project,
   });
-  const identifiers = (get().sessionExternalTasks[session.id] ?? []).map((task) => task.identifier);
+  const identifiers = branchIdentifiersOf({
+    tasks: get().sessionExternalTasks[session.id] ?? [],
+  });
   return sessionBranchNaming({
     template: settings.template,
     prefix: settings.prefix,

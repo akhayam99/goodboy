@@ -1,5 +1,6 @@
 import type { Session, SessionExternalTask, WorkspaceId } from '@goodboy/types';
 import { UNTITLED_BASE } from '../../../../../shared/utils/sessionTitle';
+import { branchIdentifiersOf } from '../../../../../store/slices/sessions/branchIdentifiersOf';
 
 export const SAMPLE_GOAL = 'Fix the login redirect';
 export const SAMPLE_TASK_ID = 'ENG-412';
@@ -36,5 +37,5 @@ export const lastSessionTaskId = ({ state, workspaceId }: Params): string | null
   if (session === null) {
     return null;
   }
-  return state.sessionExternalTasks[session.id]?.[0]?.identifier ?? null;
+  return branchIdentifiersOf({ tasks: state.sessionExternalTasks[session.id] ?? [] })[0] ?? null;
 };

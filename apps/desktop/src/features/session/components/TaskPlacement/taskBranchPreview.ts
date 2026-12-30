@@ -1,6 +1,7 @@
 import type { ProjectId, SessionExternalTask, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../store/store';
 import { resolveForkBranchName } from '../../../../store/slices/project-mounts/resolveMountNaming';
+import { branchIdentifiersOf } from '../../../../store/slices/sessions/branchIdentifiersOf';
 import { selectProjectById } from '../../../../store/slices/projects/selectProjectById';
 import { selectSessionById } from '../../../../store/slices/sessions/selectSessionById';
 
@@ -25,7 +26,7 @@ export const taskBranchPreview = ({ state, sessionId, projectId, task }: Params)
     session,
     project,
     taken: (state.sessionProjectMounts[sessionId] ?? []).map((mount) => mount.branch),
-    taskIdentifier: task.identifier,
+    taskIdentifier: branchIdentifiersOf({ tasks: [task] })[0],
     taskTitle: task.title,
   });
 };
