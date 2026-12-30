@@ -13,7 +13,7 @@ two. The git job runs only on Claude, the one CLI whose shell can be limited to
 git commands. The routing leaves the other providers out for it (`autoChildPool`,
 `isAutoGitConfined`) and says "cannot limit its shell to git commands". A Scout
 that works in the browser never runs on Copilot, where a reading role gets no
-shell (`--deny-tool=shell`): the routing takes the next provider (`isInBrowser`,
+shell (`--deny-tool=shell`): the routing takes the next provider (`BROWSERLESS_PROVIDERS`,
 cause `no-browser`), and with no other the Lead gets that reason to pass on. A job
 carries its limits (what it may change), not the provider. Where a CLI offers a
 read-only or a sandbox flag, the app passes it. Where it does not, the job runs
