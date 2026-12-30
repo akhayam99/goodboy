@@ -9,8 +9,8 @@ use super::error::VoiceError;
 use super::ports::{ReplySound, VoiceEvents, VoiceSpeech};
 use super::types::{
     is_spoken_language, is_voice_language, level_of, vocabulary_of, words_of, MicState,
-    MutedInterval, Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
-    MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
+    MutedInterval, Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_AWAITED,
+    MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
@@ -64,6 +64,14 @@ struct Inner {
     listen: Option<Listen>,
 }
 
+impl Inner {
+    fn be_latest(&mut self, id: &str, awaited: Vec<String>) {
+        self.latest = Some(id.to_string());
+        self.awaited = awaited;
+        self.awaited.truncate(MAX_AWAITED);
+    }
+}
+
 pub(crate) struct CapturesParams {
     pub backend: Arc<dyn CaptureBackend>,
     pub speech: Arc<dyn VoiceSpeech>,
@@ -91,6 +99,7 @@ pub(crate) struct StartParams<'a> {
     pub offered: Vec<String>,
     pub settled: Option<String>,
     pub is_quiet: bool,
+    pub awaited: Vec<String>,
 }
 
 pub(crate) struct Closing {
@@ -189,6 +198,7 @@ impl Captures {
             offered,
             settled,
             is_quiet,
+            awaited,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
@@ -228,7 +238,7 @@ impl Captures {
             inner.next += 1;
             let id = format!("voice-capture-{}", inner.next);
             if !is_quiet {
-                inner.latest = Some(id.clone());
+                inner.be_latest(&id, awaited);
             }
             let listen_mark_ms = inner.listen.as_ref().map(Listen::heard_until_ms);
             inner.slot = Some(Slot {

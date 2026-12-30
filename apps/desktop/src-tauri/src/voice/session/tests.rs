@@ -189,6 +189,7 @@ fn a_language_outside_the_offered_six_is_refused() {
         offered: Vec::new(),
         settled: None,
         is_quiet: false,
+        awaited: Vec::new(),
     });
     assert_eq!(result, Err(VoiceError::InvalidLanguage));
     assert_eq!(rig.mic.opened.load(Ordering::SeqCst), 0);
@@ -329,6 +330,7 @@ fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
             offered: Vec::new(),
             settled: Some("auto".to_string()),
             is_quiet: false,
+            awaited: Vec::new(),
         })
         .unwrap()
 }
@@ -414,6 +416,7 @@ fn the_words_of_each_spoken_language_go_out_bounded_with_every_phrase() {
             offered: Vec::new(),
             settled: None,
             is_quiet: false,
+            awaited: Vec::new(),
         })
         .unwrap();
     rig.mic.say(1.0);

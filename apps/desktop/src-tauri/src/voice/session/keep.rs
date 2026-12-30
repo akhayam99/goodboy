@@ -1,6 +1,6 @@
 use super::{lock, Captures};
 use crate::voice::error::VoiceError;
-use crate::voice::types::{MicState, MAX_AWAITED};
+use crate::voice::types::MicState;
 
 impl Captures {
     #[cfg(test)]
@@ -38,9 +38,7 @@ impl Captures {
         };
         slot.is_quiet = false;
         lock(&slot.heard).is_quiet = false;
-        inner.latest = Some(id.to_string());
-        inner.awaited = awaited;
-        inner.awaited.truncate(MAX_AWAITED);
+        inner.be_latest(id, awaited);
         true
     }
 }

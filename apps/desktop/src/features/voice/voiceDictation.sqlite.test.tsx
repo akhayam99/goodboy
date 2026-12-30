@@ -507,6 +507,40 @@ describe('dictating into a focused field', () => {
     expect(store.getState().voiceDictation).toBeNull();
   });
 
+  it('keeps the phrase before it when the early microphone of the second hold fails', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    let starts = 0;
+    stubStoryInvoke({
+      voice_capture_start: () => {
+        starts += 1;
+        if (starts === 2) {
+          throw { kind: 'failed', message: 'the microphone was lost' };
+        }
+        return { captureId: `voice-capture-${starts}` };
+      },
+      voice_capture_keep: () => null,
+      voice_capture_stop: () => null,
+      voice_capture_cancel: () => null,
+      voice_engine_warm: () => undefined,
+    });
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: '', at: 0 });
+    await startHold();
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    await startHold();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_start' })).toHaveLength(3));
+    warn.mockRestore();
+    expect(callsTo({ command: 'voice_capture_start' })[2]?.[1]).toMatchObject({
+      isQuiet: false,
+      awaited: ['voice-capture-1'],
+    });
+
+    await hear({ text: 'Open the diff.', isFinal: true });
+    await hear({ text: 'Then merge.', isFinal: true, captureId: 'voice-capture-3' });
+    expect(draft).toBe('Open the diff. Then merge.');
+  });
+
   it('cuts the target name and never the words, with the whole name on hover', async () => {
     const element = mountField({ kind: 'ask' });
     placeCaret({ element, value: '', at: 0 });

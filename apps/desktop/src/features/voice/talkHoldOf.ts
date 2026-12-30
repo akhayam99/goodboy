@@ -80,6 +80,7 @@ export const talkHoldOf = ({
       vocabulary: getVocabulary(),
       ...getLanguageHints(),
       isQuiet,
+      awaited: isQuiet ? [] : getAwaited(),
     });
     hold.captureId = captureId;
   };

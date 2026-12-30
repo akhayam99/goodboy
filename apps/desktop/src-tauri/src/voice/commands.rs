@@ -29,6 +29,7 @@ where
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn voice_capture_start(
     captures: State<'_, Arc<Captures>>,
     window: Window,
@@ -37,6 +38,7 @@ pub(crate) async fn voice_capture_start(
     vocabulary: Vocabulary,
     hints: LanguageHints,
     is_quiet: bool,
+    awaited: Vec<String>,
 ) -> Result<StartedCapture, VoiceError> {
     check_window(window.label(), &window_label)?;
     if is_quiet && !matches!(mic_permission(), MicPermission::Granted) {
@@ -52,6 +54,7 @@ pub(crate) async fn voice_capture_start(
             offered: hints.offered,
             settled: hints.settled,
             is_quiet,
+            awaited,
         })?;
         start_hold_watch(Arc::clone(&captures), &capture_id);
         if !is_quiet {
