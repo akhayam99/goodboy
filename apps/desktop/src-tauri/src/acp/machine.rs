@@ -54,6 +54,8 @@ pub(crate) struct Machine {
     tools: HashMap<String, ToolState>,
     asked: HashSet<String>,
     denials: Vec<Denial>,
+    agent_mode: Option<String>,
+    mode_asked_for: Option<String>,
 }
 
 pub(crate) fn request(id: u64, method: &str, params: Value) -> Value {
@@ -106,6 +108,8 @@ impl Machine {
             tools: HashMap::new(),
             asked: HashSet::new(),
             denials: Vec::new(),
+            agent_mode: None,
+            mode_asked_for: None,
         }
     }
 
@@ -163,8 +167,7 @@ impl Machine {
         };
         if let Some(error) = message.get("error") {
             return match id {
-                SET_MODE_ID if self.is_read_only() => self.fail(&self.unheld_error()),
-                SET_MODE_ID => Step::default(),
+                SET_MODE_ID => self.on_mode_not_taken(),
                 NEW_SESSION_ID => self.fail(&self.session_error(error)),
                 _ => self.fail(&rpc_message(error)),
             };
@@ -173,10 +176,7 @@ impl Machine {
         match id {
             INITIALIZE_ID => self.on_initialized(result),
             NEW_SESSION_ID => self.on_session(result),
-            SET_MODE_ID if self.is_read_only() => Step {
-                send: vec![self.prompt_request()],
-                ..Step::default()
-            },
+            SET_MODE_ID => self.on_mode_taken(),
             PROMPT_ID => self.on_prompt_done(result),
             _ => Step::default(),
         }
@@ -186,8 +186,47 @@ impl Machine {
         is_read_only(&self.turn.permission_mode)
     }
 
+    pub(crate) fn is_waiting_for_mode(&self) -> bool {
+        self.mode_asked_for.is_some()
+    }
+
+    fn is_level_held(&self) -> bool {
+        permission::is_level_held_by(&self.turn.permission_mode, self.agent_mode.as_deref())
+    }
+
+    fn on_mode_taken(&mut self) -> Step {
+        let Some(mode) = self.mode_asked_for.take() else {
+            return Step::default();
+        };
+        self.agent_mode = Some(mode);
+        self.prompt_step()
+    }
+
+    pub(crate) fn on_mode_not_taken(&mut self) -> Step {
+        if self.mode_asked_for.take().is_none() {
+            return Step::default();
+        }
+        if self.is_read_only() || !self.is_level_held() {
+            return self.fail(&self.unheld_error());
+        }
+        self.prompt_step()
+    }
+
     fn unheld_error(&self) -> String {
-        TurnError::ReadOnlyUnheld(ACP_NO_MODE).to_string()
+        if self.is_read_only() {
+            return TurnError::ReadOnlyUnheld(ACP_NO_MODE).to_string();
+        }
+        format!(
+            "{} did not switch to a mode that asks first, so the turn did not start. Try again, or pick Full access to run it without asking.",
+            self.turn.agent_name
+        )
+    }
+
+    fn prompt_step(&self) -> Step {
+        Step {
+            send: vec![self.prompt_request()],
+            ..Step::default()
+        }
     }
 
     fn prompt_request(&self) -> Value {
@@ -237,25 +276,26 @@ impl Machine {
             ));
         };
         self.session_id = Some(session_id.to_string());
-        let mut send = Vec::new();
         let modes = result.get("modes").unwrap_or(&Value::Null);
         if self.is_read_only() && !permission::can_hold_read_only(modes) {
             return self.fail(&self.unheld_error());
         }
-        let wanted = permission::mode_wanted(&self.turn.permission_mode, modes);
-        let is_waiting_for_mode = self.is_read_only() && wanted.is_some();
-        if let Some(mode_id) = wanted {
-            send.push(request(
+        self.agent_mode = permission::current_mode_of(modes);
+        self.mode_asked_for = permission::mode_wanted(&self.turn.permission_mode, modes);
+        let has_modes = permission::offers_asking_mode(modes).is_some();
+        if has_modes && !self.is_waiting_for_mode() && !self.is_level_held() {
+            return self.fail(&self.unheld_error());
+        }
+        let next = match &self.mode_asked_for {
+            Some(mode_id) => request(
                 SET_MODE_ID,
                 "session/set_mode",
                 json!({ "sessionId": session_id, "modeId": mode_id }),
-            ));
-        }
-        if !is_waiting_for_mode {
-            send.push(self.prompt_request());
-        }
+            ),
+            None => self.prompt_request(),
+        };
         Step {
-            send,
+            send: vec![next],
             emit: vec![lines::init_line(session_id, &self.turn.agent_name)],
             end: None,
         }
@@ -349,12 +389,16 @@ impl Machine {
         }
         let was_asked = self.asked.contains(&id);
         let is_running = matches!(status.as_str(), "in_progress" | "completed" | "failed");
-        if is_running
-            && !was_asked
-            && permission::is_asking_required(&self.turn.permission_mode, &kind)
-        {
+        let level = &self.turn.permission_mode;
+        let is_changing = permission::is_asking_required(level, &kind);
+        let is_unknown = permission::is_unknown_kind_held(level, &kind, self.agent_mode.as_deref());
+        if is_running && !was_asked && (is_changing || is_unknown) {
+            let deed = match is_changing {
+                true => "changed something",
+                false => "ran a tool",
+            };
             let mut stopped = self.fail(&format!(
-                "{} changed something without asking, so the turn was stopped. An agent that never asks can run only with full access.",
+                "{} {deed} without asking, so the turn was stopped. An agent that never asks can run only with full access.",
                 self.turn.agent_name
             ));
             step.emit.append(&mut stopped.emit);
@@ -536,7 +580,7 @@ mod tests {
         let (_, step) = started("default", &[], modes.clone());
         assert_eq!(step.send[0]["method"], "session/set_mode");
         assert_eq!(step.send[0]["params"]["modeId"], "default");
-        assert_eq!(step.send[1]["method"], "session/prompt");
+        assert_eq!(step.send.len(), 1);
 
         let (_, plan) = started("plan", &[], modes.clone());
         assert_eq!(plan.send[0]["params"]["modeId"], "plan");
@@ -576,6 +620,148 @@ mod tests {
             assert!(step.send.is_empty());
             assert_eq!(last_result(&step)["result"], "read_only_unheld:acp_no_mode");
         }
+    }
+
+    fn starts_on_auto() -> Value {
+        json!({
+            "currentModeId": "auto",
+            "availableModes": [{ "id": "auto" }, { "id": "approve" }, { "id": "smart_approve" }]
+        })
+    }
+
+    fn mode_refused() -> Value {
+        json!({ "jsonrpc": "2.0", "id": 3, "error": { "code": -32603, "message": "Internal error" } })
+    }
+
+    const HELD_LEVELS: [&str; 4] = ["plan", "default", "dontAsk", "acceptEdits"];
+
+    #[test]
+    fn below_full_access_the_prompt_waits_until_the_agent_took_the_mode() {
+        for level in HELD_LEVELS {
+            let (mut machine, step) = started(level, &[], starts_on_auto());
+            assert_eq!(step.send.len(), 1, "{level}");
+            assert_eq!(step.send[0]["params"]["modeId"], "approve", "{level}");
+            assert!(machine.is_waiting_for_mode(), "{level}");
+            let taken = machine.on_message(&response(3, Value::Null));
+            assert_eq!(taken.send[0]["method"], "session/prompt", "{level}");
+            assert!(!machine.is_waiting_for_mode(), "{level}");
+            let again = machine.on_message(&response(3, Value::Null));
+            assert_eq!(again, Step::default(), "{level}");
+        }
+        let (machine, full) = started("bypassPermissions", &[], starts_on_auto());
+        assert_eq!(full.send[0]["method"], "session/prompt");
+        assert!(!machine.is_waiting_for_mode());
+    }
+
+    #[test]
+    fn a_mode_refused_or_never_answered_starts_no_turn_on_one_that_may_not_ask() {
+        for level in HELD_LEVELS {
+            let (mut refusing, _) = started(level, &[], starts_on_auto());
+            let (mut silent, _) = started(level, &[], starts_on_auto());
+            let refused = refusing.on_message(&mode_refused());
+            let unanswered = silent.on_mode_not_taken();
+            for step in [&refused, &unanswered] {
+                assert_eq!(step.end, Some(End::Stopped), "{level}");
+                assert!(step.send.is_empty(), "{level}");
+                assert_eq!(last_result(step)["is_error"], true, "{level}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_refused_mode_goes_on_when_the_agent_already_asks() {
+        let modes = json!({
+            "currentModeId": "default",
+            "availableModes": [{ "id": "default" }, { "id": "acceptEdits" }]
+        });
+        let (mut machine, step) = started("acceptEdits", &[], modes);
+        assert_eq!(step.send[0]["params"]["modeId"], "acceptEdits");
+        let refused = machine.on_message(&mode_refused());
+        assert_eq!(refused.end, None);
+        assert_eq!(refused.send[0]["method"], "session/prompt");
+    }
+
+    #[test]
+    fn an_agent_with_only_modes_we_do_not_know_starts_no_turn_below_full_access() {
+        let modes = json!({ "currentModeId": "auto", "availableModes": [{ "id": "auto" }] });
+        for level in HELD_LEVELS {
+            let (_, step) = started(level, &[], modes.clone());
+            assert_eq!(step.end, Some(End::Stopped), "{level}");
+            assert!(step.send.is_empty(), "{level}");
+        }
+        let (_, full) = started("bypassPermissions", &[], modes);
+        assert_eq!(full.send[0]["method"], "session/prompt");
+    }
+
+    fn working(level: &str, allowed: &[&str], modes: Value) -> Machine {
+        let (mut machine, _) = started(level, allowed, modes);
+        machine.on_message(&response(3, Value::Null));
+        machine
+    }
+
+    fn plan_and_act() -> Value {
+        json!({
+            "currentModeId": "act",
+            "availableModes": [{ "id": "plan" }, { "id": "act" }]
+        })
+    }
+
+    #[test]
+    fn in_a_mode_that_asks_for_every_tool_one_of_no_known_kind_never_runs_unasked() {
+        for modes in [starts_on_auto(), plan_and_act()] {
+            for level in ["default", "dontAsk", "acceptEdits"] {
+                for (kind, status) in [
+                    ("other", "in_progress"),
+                    ("other", "completed"),
+                    ("other", "failed"),
+                    ("", "in_progress"),
+                    ("northwind", "completed"),
+                ] {
+                    let mut machine = working(level, &[], modes.clone());
+                    let step = machine.on_message(&call("t1", "shell", kind, status));
+                    assert_eq!(step.end, Some(End::Stopped), "{level} {kind} {status}");
+                    let told = last_result(&step)["result"].to_string();
+                    assert!(told.contains("ran a tool without asking"), "{told}");
+                }
+                let mut unnamed = working(level, &[], modes.clone());
+                let step = unnamed.on_message(&update(json!({
+                    "sessionUpdate": "tool_call", "toolCallId": "t1", "status": "in_progress"
+                })));
+                assert_eq!(step.end, Some(End::Stopped), "{level}");
+            }
+        }
+        let mut reading = working("plan", &[], starts_on_auto());
+        let step = reading.on_message(&call("t1", "shell", "other", "in_progress"));
+        assert_eq!(step.end, Some(End::Stopped));
+    }
+
+    #[test]
+    fn a_tool_of_no_known_kind_waits_for_a_yes_and_runs_only_with_it() {
+        for level in HELD_LEVELS {
+            let mut machine = working(level, &[], starts_on_auto());
+            machine.on_message(&call("t1", "shell", "other", "pending"));
+            let answer = machine.on_message(&ask("t1", "shell", "other"));
+            assert_eq!(chosen(&answer), "no", "{level}");
+        }
+        let mut allowed = working("default", &["shell"], starts_on_auto());
+        allowed.on_message(&call("t1", "shell", "other", "pending"));
+        let answer = allowed.on_message(&ask("t1", "shell", "other"));
+        assert_eq!(chosen(&answer), "yes");
+        let done = allowed.on_message(&call("t1", "shell", "other", "completed"));
+        assert_eq!(done.end, None);
+    }
+
+    #[test]
+    fn a_read_and_a_tool_in_a_mode_that_need_not_ask_for_it_run_as_before() {
+        let mut reading = working("default", &[], starts_on_auto());
+        let read = reading.on_message(&call("t1", "Read lib.rs", "read", "completed"));
+        assert_eq!(read.end, None);
+        let mut asking = working("default", &[], asking_modes());
+        let other = asking.on_message(&call("t1", "Write the list", "other", "completed"));
+        assert_eq!(other.end, None);
+        let mut full = working("bypassPermissions", &[], starts_on_auto());
+        let run = full.on_message(&call("t1", "shell", "other", "completed"));
+        assert_eq!(run.end, None);
     }
 
     #[test]

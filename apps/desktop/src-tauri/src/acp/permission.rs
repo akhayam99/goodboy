@@ -8,6 +8,7 @@ pub(crate) enum Decision {
 
 const EDIT_KINDS: &[&str] = &["edit", "delete", "move"];
 const MUTATING_KINDS: &[&str] = &["edit", "delete", "move", "execute"];
+const HARMLESS_KINDS: &[&str] = &["read", "search", "think", "fetch", "switch_mode"];
 
 pub(crate) fn is_edit_kind(kind: &str) -> bool {
     EDIT_KINDS.contains(&kind)
@@ -57,6 +58,13 @@ pub(crate) fn is_asking_required(mode: &str, kind: &str) -> bool {
     }
 }
 
+pub(crate) fn is_unknown_kind_held(mode: &str, kind: &str, agent_mode: Option<&str>) -> bool {
+    mode != "bypassPermissions"
+        && agent_mode.is_some_and(|id| EVERY_TOOL_MODES.contains(&id))
+        && !is_mutating_kind(kind)
+        && !HARMLESS_KINDS.contains(&kind)
+}
+
 const REJECT_KINDS: &[&str] = &["reject_once", "reject_always"];
 const ALLOW_KINDS: &[&str] = &["allow_once", "allow_always"];
 
@@ -77,6 +85,7 @@ pub(crate) fn pick_option(options: &Value, decision: Decision) -> Option<String>
 
 const READ_ONLY_MODES: &[&str] = &["plan", "read-only", "readonly", "read_only"];
 const ASKING_MODES: &[&str] = &["default", "ask", "manual", "approve", "act"];
+const EVERY_TOOL_MODES: &[&str] = &["approve", "act"];
 const EDIT_MODES: &[&str] = &[
     "acceptEdits",
     "accept-edits",
@@ -108,6 +117,24 @@ pub(crate) fn can_hold_read_only(modes: &Value) -> bool {
                     .is_some_and(|id| READ_ONLY_MODES.contains(&id) || ASKING_MODES.contains(&id))
             })
         })
+}
+
+pub(crate) fn current_mode_of(modes: &Value) -> Option<String> {
+    modes
+        .get("currentModeId")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+}
+
+pub(crate) fn is_level_held_by(permission_mode: &str, agent_mode: Option<&str>) -> bool {
+    if permission_mode == "bypassPermissions" {
+        return true;
+    }
+    agent_mode.is_some_and(|id| {
+        ASKING_MODES.contains(&id)
+            || READ_ONLY_MODES.contains(&id)
+            || (permission_mode == "acceptEdits" && EDIT_MODES.contains(&id))
+    })
 }
 
 pub(crate) fn mode_wanted(permission_mode: &str, modes: &Value) -> Option<String> {
@@ -220,6 +247,35 @@ mod tests {
         assert!(!is_asking_required("bypassPermissions", "execute"));
         assert!(!is_asking_required("default", "read"));
         assert!(!is_asking_required("default", "search"));
+    }
+
+    #[test]
+    fn a_kind_we_do_not_know_must_ask_only_where_the_agent_asks_for_every_tool() {
+        for mode in ["approve", "act"] {
+            for kind in ["other", "", "northwind"] {
+                assert!(is_unknown_kind_held("default", kind, Some(mode)));
+                assert!(is_unknown_kind_held("acceptEdits", kind, Some(mode)));
+                assert!(!is_unknown_kind_held("bypassPermissions", kind, Some(mode)));
+            }
+            for kind in ["read", "search", "think", "fetch", "switch_mode"] {
+                assert!(!is_unknown_kind_held("default", kind, Some(mode)));
+            }
+        }
+        assert!(!is_unknown_kind_held("default", "other", Some("default")));
+        assert!(!is_unknown_kind_held("default", "other", None));
+    }
+
+    #[test]
+    fn a_level_is_held_only_by_a_mode_we_know() {
+        for level in ["plan", "default", "dontAsk", "acceptEdits"] {
+            assert!(is_level_held_by(level, Some("approve")));
+            assert!(is_level_held_by(level, Some("plan")));
+            assert!(!is_level_held_by(level, Some("auto")));
+            assert!(!is_level_held_by(level, None));
+        }
+        assert!(is_level_held_by("acceptEdits", Some("accept-edits")));
+        assert!(!is_level_held_by("default", Some("accept-edits")));
+        assert!(is_level_held_by("bypassPermissions", Some("auto")));
     }
 
     #[test]
