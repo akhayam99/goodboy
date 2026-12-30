@@ -87,7 +87,7 @@ describe('the click that starts a scout in the browser', () => {
       spec: [{ job: 'scout', brief: 'read why the traffic fell', browser: SITE }],
     });
     await autoTurnEnds({ world });
-    const message = 'Copilot: runs no commands in a scout, so it cannot work in the browser.';
+    const message = 'Copilot: runs no commands in a scout, so it cannot use the browser.';
     world.state.ports.setRouting({ kind: 'blocked', code: 'no_provider', message });
     await startWith({ world, tabId: 'live-7' });
 

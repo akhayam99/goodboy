@@ -236,7 +236,7 @@ describe('the model an Auto child runs on', () => {
       expect(reading).toMatchObject({ kind: 'ready', provider: id });
       if (id === 'copilot') {
         expect(inBrowser).toMatchObject({ kind: 'blocked', code: 'no_provider' });
-        expect(JSON.stringify(inBrowser)).toContain('so it cannot work in the browser');
+        expect(JSON.stringify(inBrowser)).toContain('so it cannot use the browser');
         return;
       }
       expect(inBrowser).toEqual(reading);
@@ -260,7 +260,7 @@ describe('the model an Auto child runs on', () => {
     expect(await resolveWith({ request: scout })).toMatchObject({ provider: 'codex' });
     expect(asked).toMatchObject({ kind: 'ready', provider: 'codex', cause: 'no-browser' });
     expect(locked).toMatchObject({ kind: 'blocked' });
-    expect(JSON.stringify(locked)).toContain('so it cannot work in the browser');
+    expect(JSON.stringify(locked)).toContain('so it cannot use the browser');
   });
 
   it('blocks when the conversation is not open', async () => {

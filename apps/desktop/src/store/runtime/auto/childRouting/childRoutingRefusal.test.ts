@@ -56,7 +56,7 @@ describe('childRoutingRefusal', () => {
     const scout = { ...BASE, role: 'scout', connected: ['copilot'], pool: ['copilot'] } as const;
 
     expect(childRoutingRefusal({ ...scout, isInBrowser: true })).toContain(
-      'Copilot: runs no commands in a scout, so it cannot work in the browser.',
+      'Copilot: runs no commands in a scout, so it cannot use the browser.',
     );
     expect(childRoutingRefusal(scout)).not.toContain('browser');
   });
