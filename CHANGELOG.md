@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.74.0
+
+This release fixes edits, undo and the question about trust in projects with a less common git setup.
+
+### Fixed
+
+- Fixed Goodboy not asking if you trust a project when git can't read its config. <!-- gb area=agents pr=0 -->
+- Fixed an edit of the Lead being refused in a file whose lines end in CRLF. <!-- gb area=agents pr=0 -->
+- Fixed undo being refused for a script when git is set to ignore file permissions. <!-- gb area=sessions pr=0 -->
+- Fixed Settings not naming your global git ignore when its path has an accent. <!-- gb area=settings pr=0 -->
+
 ## Goodboy v0.73.1
 
 This release adds Cline, Goose, Devin and Vercel AI Gateway to the agents and services you can use.

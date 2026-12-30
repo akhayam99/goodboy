@@ -72,6 +72,9 @@ did before. The row stays in the database, and 0.73.0 finds the names again afte
 0.73.0 opens it. That version doesn't know the mode in which Goose asks, so remove Goose before you
 go back to it.
 
+0.74.0 is a minor by choice. It has no migration, no new setting key and no new stored word, and
+0.73.1 opens the same data.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.
