@@ -1,6 +1,12 @@
 import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
+import { beginTeamTurn } from './beginTeamTurn';
+import { clearTeamChat } from './clearTeamChat';
+import { dropTeamTurn } from './dropTeamTurn';
 import { lookAtTeamAgain } from './lookAtTeamAgain';
+import { putTeamDraft } from './putTeamDraft';
+import { settleTeamTurn } from './settleTeamTurn';
+import { undoTeamDraft } from './undoTeamDraft';
 import { writeTeamReply } from './writeTeamReply';
 
 export const createTeamSlice = ({ set, get }: SliceDeps) => {
@@ -22,7 +28,14 @@ export const createTeamSlice = ({ set, get }: SliceDeps) => {
     pressTeamReaction: later((actions) => actions.pressTeamReaction),
     sendTeamReply: later((actions) => actions.sendTeamReply),
     leaveTeamChannels: later((actions) => actions.leaveTeamChannels),
+    quietTeamCalls: later((actions) => actions.quietTeamCalls),
     writeTeamReply: writeTeamReply({ set, get }),
+    putTeamDraft: putTeamDraft({ set, get }),
+    undoTeamDraft: undoTeamDraft({ set, get }),
+    beginTeamTurn: beginTeamTurn({ set, get }),
+    settleTeamTurn: settleTeamTurn({ set, get }),
+    dropTeamTurn: dropTeamTurn({ set }),
+    clearTeamChat: clearTeamChat({ set }),
     lookAtTeamAgain: lookAtTeamAgain({ set }),
   };
 };

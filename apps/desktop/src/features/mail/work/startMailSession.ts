@@ -6,7 +6,7 @@ import { MAIL_PRIVATE_LINE } from './MAIL_PRIVATE_LINE';
 import { mailSessionPromptOf } from './mailSessionPromptOf';
 import { mailThreadReadableOf } from './mailThreadReadableOf';
 import type { MailWorkResult } from './mailWorkTypes';
-import { maskMailSecrets } from './maskMailSecrets';
+import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 
 type Params = {
   readonly workspaceId: WorkspaceId;

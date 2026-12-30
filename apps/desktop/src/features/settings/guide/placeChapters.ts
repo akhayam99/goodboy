@@ -150,11 +150,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     group: 'places',
     place: 'team',
     title: NAMES.team,
-    lead: `${placeMeaning({ id: 'team' })} It reads public channels, about once a minute.`,
+    lead: `${placeMeaning({ id: 'team' })} It reads your channels about every minute.`,
     points: [
       {
         term: 'For you',
-        desc: 'Threads that name you or answer you. A reply, a reaction or Done clears one.',
+        desc: 'Direct messages, and threads that name or answer you. A reply, reaction or Done clears one.',
       },
       {
         term: 'Later',
@@ -162,7 +162,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'In a thread',
-        desc: 'Reply, react or start a session. Nothing leaves without a press.',
+        desc: 'Ask, reply, react or start sessions. Nothing leaves without a press.',
       },
     ],
     links: [

@@ -225,7 +225,7 @@ async fn after_a_restart_a_post_of_the_app_is_the_agents_and_one_typed_in_slack_
 
     let post = Post {
         channel: "C1",
-        thread_ts: &shop.head,
+        thread_ts: Some(&shop.head),
         text: WORDS,
         signature: None,
     };

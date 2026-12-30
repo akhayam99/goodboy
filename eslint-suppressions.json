@@ -3291,11 +3291,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/notifications/facets.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/onboarding/OnboardingWizard/useOnboardingWizard/index.test.ts": {
     "@typescript-eslint/naming-convention": {
       "count": 2

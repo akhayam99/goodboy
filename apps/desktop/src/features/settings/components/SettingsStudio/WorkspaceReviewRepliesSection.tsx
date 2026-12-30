@@ -145,7 +145,7 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
       <WorkspaceFieldRow
         workspaceId={workspaceId}
         field="attribution"
-        help='Adds "Written by Goodboy" to every comment and reply.'
+        help='Adds "Written by Goodboy" to all but Slack replies you type.'
       >
         <Switch
           ariaLabel={NAMES.signReplies}

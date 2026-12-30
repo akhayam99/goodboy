@@ -6,6 +6,7 @@ import {
   ADA,
   ME,
   channelOf,
+  reachOf,
   said,
   threadOf,
 } from '../../../features/team/rows/testing/teamFixtures';
@@ -51,6 +52,7 @@ const seedTeam = (): void => {
         person,
         channels: [channel],
         threadFailures: [],
+        reach: reachOf(),
         kept: {
           marks: [],
           channelReads: [{ channelId: channel.channelId, startTs: ASKED_TS, readTs: '0' }],

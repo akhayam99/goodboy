@@ -8,7 +8,13 @@ import {
 } from '@goodboy/types';
 import { teamRowsOf } from '../teamRowsOf';
 import type { TeamRow } from '../teamRowTypes';
-import type { TeamChannel, TeamMessage, TeamReaction, TeamThread } from '../teamSnapshot';
+import type {
+  TeamChannel,
+  TeamMessage,
+  TeamReach,
+  TeamReaction,
+  TeamThread,
+} from '../teamSnapshot';
 
 export const ME = 'UME';
 export const ADA = 'UADA';
@@ -89,6 +95,9 @@ export const channelOf = (channel: Partial<TeamChannel>): TeamChannel => ({
   channelId: CHANNEL,
   name: 'payments-api',
   kind: 'public',
+  withUserIds: [],
+  createdTs: null,
+  isFound: false,
   revision: 1,
   lastReadTs: null,
   repliesReadTo: null,
@@ -98,6 +107,18 @@ export const channelOf = (channel: Partial<TeamChannel>): TeamChannel => ({
   messages: [],
   threads: [],
   ...channel,
+});
+
+export const reachOf = (reach: Partial<TeamReach> = {}): TeamReach => ({
+  rights: {
+    canReadPrivate: false,
+    canReadDirect: false,
+    canReadGroupTalks: false,
+    canReadMyGroups: false,
+  },
+  myGroupIds: [],
+  talksRead: { done: 0, total: 0 },
+  ...reach,
 });
 
 type MarkParams = {
@@ -146,6 +167,7 @@ type RowsParams = {
   readonly reads?: ReadonlyArray<TeamChannelRead>;
   readonly start?: number;
   readonly userId?: string;
+  readonly myGroupIds?: ReadonlyArray<string>;
 };
 
 export const rowsAt = ({
@@ -160,10 +182,11 @@ export const rowsAt = ({
     readTs: '0',
   })),
   userId = ME,
+  myGroupIds = [],
 }: RowsParams): ReadonlyArray<TeamRow> =>
   teamRowsOf({
     workspaceId: WORKSPACE,
-    snapshot: { userId, channels },
+    snapshot: { userId, channels, myGroupIds },
     marks,
     channelReads: reads,
     agentWrites: writes,

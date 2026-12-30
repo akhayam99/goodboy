@@ -3,6 +3,7 @@ import { EmptyState, Skeleton } from '@goodboy/ui';
 import type { Notification } from '@goodboy/db';
 import { notificationGroupKey } from '../../grouping';
 import { openNotificationSession } from '../../openNotificationSession';
+import { openTeamAlert } from '../../openTeamAlert';
 import { NotificationRow } from '../NotificationRow';
 
 type Props = {
@@ -63,7 +64,11 @@ export const BellRows = ({
           onOpen={() => {
             const latest = group[0];
             close();
-            if (latest != null && openNotificationSession({ notification: latest })) {
+            if (
+              latest != null &&
+              (openTeamAlert({ notification: latest }) ||
+                openNotificationSession({ notification: latest }))
+            ) {
               return;
             }
             onOpenStudio();

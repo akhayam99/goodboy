@@ -1,8 +1,8 @@
-import { isCodeShaped } from './isCodeShaped';
-import { MAIL_CODE_SHAPE } from './MAIL_CODE_SHAPE';
-import { MAIL_CODE_WORDS } from './MAIL_CODE_WORDS';
+import { isCodeShaped } from '../../../shared/utils/maskSecrets/isCodeShaped';
+import { MAIL_CODE_SHAPE } from '../../../shared/utils/maskSecrets/MAIL_CODE_SHAPE';
+import { MAIL_CODE_WORDS } from '../../../shared/utils/maskSecrets/MAIL_CODE_WORDS';
 import { MAIL_DISCOUNT_WORDS } from './MAIL_DISCOUNT_WORDS';
-import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
+import { MAIL_PLAIN_CODE } from '../../../shared/utils/maskSecrets/MAIL_PLAIN_CODE';
 import type { MailLock } from './mailRuleTypes';
 
 type Params = {

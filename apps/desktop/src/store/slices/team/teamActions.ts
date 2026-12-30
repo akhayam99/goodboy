@@ -6,10 +6,12 @@ import { loadTeamMarks } from './loadTeamMarks';
 import { markTeamRow } from './markTeamRow';
 import { noteTeamFailure } from './noteTeamFailure';
 import { pressTeamReaction } from './pressTeamReaction';
+import { quietTeamCalls } from './quietTeamCalls';
 import { seeTeamRow } from './seeTeamRow';
 import { sendTeamReply } from './sendTeamReply';
 import { startTeamFeed } from './startTeamFeed';
 import { tickTeam } from './tickTeam';
+import type { TeamWorkspaceParams } from './types';
 import { undoTeamMark } from './undoTeamMark';
 
 export const createTeamActions = ({ set, get }: SliceDeps) => ({
@@ -25,4 +27,5 @@ export const createTeamActions = ({ set, get }: SliceDeps) => ({
   pressTeamReaction: pressTeamReaction({ set, get }),
   sendTeamReply: sendTeamReply({ set, get }),
   leaveTeamChannels: leaveTeamChannels({ get }),
+  quietTeamCalls: ({ workspaceId }: TeamWorkspaceParams) => quietTeamCalls({ get, workspaceId }),
 });

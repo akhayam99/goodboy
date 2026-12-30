@@ -28,6 +28,7 @@ export const notificationActionClass = ({ kind }: KindParams): NotificationActio
     case 'open-place':
     case 'open-settings':
     case 'reveal-path':
+    case 'open-team-thread':
       return 'pointer';
     default: {
       const exhaustive: never = kind;

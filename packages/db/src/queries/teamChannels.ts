@@ -1,5 +1,5 @@
 import type { TeamChannelRead, TeamPerson } from '@goodboy/types';
-import type { Database } from '../client';
+import type { Database, PlainStatement } from '../client';
 import { putTeamMarkStatement } from './putTeamMarkStatement';
 
 const OF_PERSON = 'source = ? AND team_id = ? AND user_id = ?';
@@ -66,11 +66,35 @@ export const startTeamChannel = async ({
   );
 };
 
-type SettleParams = ChannelParams & {
-  readonly readTs: string;
+type WaitingParams = ChannelParams & {
   readonly waiting: ReadonlyArray<{ readonly threadTs: string; readonly lastTs: string }>;
   readonly quietThreads: ReadonlyArray<string>;
   readonly now: number;
+};
+
+type SettleParams = WaitingParams & {
+  readonly readTs: string;
+};
+
+const waitingStatements = ({
+  person,
+  channelId,
+  waiting,
+  quietThreads,
+  now,
+}: Omit<WaitingParams, 'db'>): ReadonlyArray<PlainStatement> => [
+  {
+    sql: `DELETE FROM team_marks WHERE ${OF_CHANNEL} AND kind = 'waiting'
+      AND thread_ts IN (SELECT value FROM json_each(?))`,
+    params: [...channelValues({ person, channelId }), JSON.stringify(quietThreads)],
+  },
+  ...waiting.map((thread) =>
+    putTeamMarkStatement({ person, channelId, ...thread, kind: 'waiting', now }),
+  ),
+];
+
+export const keepTeamThreadsWaiting = async ({ db, ...marks }: WaitingParams): Promise<void> => {
+  await db.transaction({ statements: waitingStatements(marks) });
 };
 
 export const settleTeamChannelRead = async ({
@@ -91,14 +115,7 @@ export const settleTeamChannelRead = async ({
         abortWhen: 'noChanges',
         abortCode: 'TEAM_CHANNEL_LEFT',
       },
-      {
-        sql: `DELETE FROM team_marks WHERE ${OF_CHANNEL} AND kind = 'waiting'
-          AND thread_ts IN (SELECT value FROM json_each(?))`,
-        params: [...values, JSON.stringify(quietThreads)],
-      },
-      ...waiting.map((thread) =>
-        putTeamMarkStatement({ person, channelId, ...thread, kind: 'waiting', now }),
-      ),
+      ...waitingStatements({ person, channelId, waiting, quietThreads, now }),
     ],
   });
   return outcome.status === 'committed';

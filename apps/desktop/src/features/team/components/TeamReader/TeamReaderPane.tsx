@@ -2,13 +2,16 @@ import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { Button, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
 import { useMemo, useState } from 'react';
 import { usePressed } from '../../../../shared/hooks/usePressed';
+import { countNoun } from '../../../../shared/utils/countNoun';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useTeamSeen } from '../../hooks/useTeamSeen';
 import { useTeamThread } from '../../hooks/useTeamThread';
 import { newestTsOf } from '../../rows/newestTsOf';
 import type { TeamRow } from '../../rows/teamRowTypes';
+import { TEAM_TALK } from '../../rows/TEAM_TALK';
 import { teamBlocksOf } from '../../view/teamBlocksOf';
+import { teamSpotOf } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamDock } from './TeamDock';
 import { TeamMessage } from './TeamMessage';
@@ -68,11 +71,19 @@ export const TeamReaderPane = ({
         reasonTs: arrival?.reasonTs ?? null,
         readUpToTs: arrival?.readUpToTs ?? null,
         isWhole,
+        isTalk: thread.threadTs === TEAM_TALK,
       }),
-    [messages, arrival, isWhole],
+    [messages, arrival, isWhole, thread.threadTs],
   );
   const people = new Set(messages.map(({ userId, robotName }) => userId ?? robotName));
-  const channelName = words.channelNames.get(thread.channelId) ?? channel?.name ?? '';
+  const spot = useMemo(
+    () => teamSpotOf({ channelId: thread.channelId, words }),
+    [thread.channelId, words],
+  );
+  const isWholeTalk = thread.threadTs === TEAM_TALK;
+  const earlier = isWholeTalk
+    ? { one: 'earlier message', many: 'earlier messages' }
+    : { one: 'earlier reply', many: 'earlier replies' };
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -80,7 +91,7 @@ export const TeamReaderPane = ({
         workspaceId={workspaceId}
         thread={thread}
         row={row}
-        channelName={channelName}
+        spot={spot}
         peopleCount={people.size}
         actions={actions}
         onLeave={onLeave}
@@ -89,7 +100,7 @@ export const TeamReaderPane = ({
       <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-default">
         <PageColumn width="measure">
           <article
-            aria-label={`Thread in #${channelName}`}
+            aria-label={isWholeTalk ? `Messages with ${spot.name}` : `Thread in ${spot.label}`}
             className="flex w-full min-w-0 max-w-150 flex-col gap-default"
           >
             {failure === null ? null : (
@@ -136,7 +147,7 @@ export const TeamReaderPane = ({
               ) : (
                 <TeamThreadRule
                   key={`earlier-${block.key}`}
-                  label={block.count === 1 ? '1 earlier reply' : `${block.count} earlier replies`}
+                  label={countNoun({ count: block.count, ...earlier })}
                   onOpen={() => setIsWhole(true)}
                 />
               );
@@ -152,9 +163,10 @@ export const TeamReaderPane = ({
           <TeamDock
             workspaceId={workspaceId}
             thread={thread}
-            channelName={channelName}
+            spot={spot}
             messages={messages}
             words={words}
+            isWholeRead={failure === null && !isReadingReplies && messages.length > 0}
             replyAsks={replyAsks}
             onSent={readAgain}
           />

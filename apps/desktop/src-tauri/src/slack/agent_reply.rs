@@ -152,7 +152,7 @@ pub(crate) async fn post_agent_reply(
     );
     let post = Post {
         channel: &reply.channel,
-        thread_ts: &thread_ts,
+        thread_ts: Some(&thread_ts),
         text: &reply.text,
         signature: reply.signature.as_deref(),
     };

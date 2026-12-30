@@ -1,5 +1,6 @@
 import type { SliceDeps } from '../../slice-types';
 import { changeTeamFeed } from './changeTeamFeed';
+import { quietTeamCalls } from './quietTeamCalls';
 import { readTeamKept } from './readTeamKept';
 import { teamWrites } from './teamWrites';
 import type { TeamWorkspaceParams } from './types';
@@ -15,6 +16,7 @@ export const loadTeamMarks = ({ set, get }: SliceDeps) => {
         }
         const kept = await readTeamKept({ person });
         changeTeamFeed({ set, workspaceId, kept, now: Date.now() });
+        await quietTeamCalls({ get, workspaceId });
       },
     });
 };

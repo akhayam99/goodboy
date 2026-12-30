@@ -440,6 +440,12 @@
           "also": "team"
         },
         {
+          "title": "When someone names you",
+          "text": "The bell gets a line for each Slack thread that names you. It says who and where, never the words.",
+          "group": "Team",
+          "also": "Slack notification"
+        },
+        {
           "title": "Your channels",
           "text": "Each Slack channel you follow shows its three newest threads, and a line opens the rest.",
           "group": "Team",
@@ -450,6 +456,12 @@
           "text": "A thread opens beside the list it came from, with its names, links, lists, code and reactions.",
           "group": "Team",
           "also": "read a thread"
+        },
+        {
+          "title": "Ask about a thread",
+          "text": "Ask about this thread answers a question about the messages on screen, such as what they want from you.",
+          "group": "Team",
+          "also": "ask about a Slack thread"
         },
         {
           "title": "Reply and react",
@@ -465,7 +477,7 @@
         },
         {
           "title": "Connect Slack",
-          "text": "Paste your own Slack key, then pick the public channels you want to read.",
+          "text": "Choose what your own Slack key may read, paste it, then pick your channels.",
           "group": "Team",
           "also": "connect Slack"
         },

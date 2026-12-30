@@ -1,7 +1,7 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { cleanAnswerText } from './cleanAnswerText';
-import { cutText } from './cutText';
+import { cutText } from '../../../shared/utils/maskSecrets/cutText';
 import { hasForeignLink } from './hasForeignLink';
 import { mailAnswerRecordOf } from './mailAnswerRecordOf';
 import { mailChatLinesOf } from './mailChatLinesOf';

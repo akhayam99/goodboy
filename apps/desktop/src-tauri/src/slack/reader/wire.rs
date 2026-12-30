@@ -1,9 +1,9 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
 
 use super::super::channel_info::SlackChannelKind;
-use super::super::{map_reaction, SlackMessageRaw, SlackReaction};
+use super::super::{map_reaction, Rights, SlackMessageRaw, SlackReaction};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -52,6 +52,9 @@ pub struct TeamChannel {
     pub channel_id: String,
     pub name: String,
     pub kind: SlackChannelKind,
+    pub with_user_ids: Vec<String>,
+    pub created_ts: Option<String>,
+    pub is_found: bool,
     pub revision: u64,
     pub last_read_ts: Option<String>,
     pub replies_read_to: Option<String>,
@@ -70,11 +73,21 @@ pub struct ThreadFailure {
     pub kind: String,
 }
 
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TalksRead {
+    pub done: usize,
+    pub total: usize,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TeamSnapshot {
     pub team_id: String,
     pub user_id: String,
+    pub rights: Rights,
+    pub my_group_ids: Vec<String>,
+    pub talks_read: TalksRead,
     pub channels: Vec<TeamChannel>,
     pub thread_failures: Vec<ThreadFailure>,
 }
@@ -83,9 +96,25 @@ pub struct TeamSnapshot {
 pub(super) struct Everyone {
     pub known: HashSet<String>,
     pub robots: HashSet<String>,
+    pub handles: HashMap<String, String>,
 }
 
 impl Everyone {
+    pub(super) fn of_talk(&self, name: &str, me: &str) -> Vec<String> {
+        let Some((handles, _)) = name
+            .strip_prefix("mpdm-")
+            .and_then(|handles| handles.rsplit_once('-'))
+        else {
+            return Vec::new();
+        };
+        handles
+            .split("--")
+            .filter_map(|handle| self.handles.get(handle))
+            .filter(|user_id| *user_id != me)
+            .cloned()
+            .collect()
+    }
+
     fn is_robot(&self, message: &SlackMessageRaw) -> bool {
         let Some(user_id) = message.user.as_deref().filter(|id| !id.is_empty()) else {
             return true;

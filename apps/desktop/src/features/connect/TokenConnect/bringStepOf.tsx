@@ -11,6 +11,7 @@ type Params<P extends ConnectProof> = {
   readonly phase: ConnectPhase<P>;
   readonly words: TokenWords;
   readonly field: ReactNode;
+  readonly picture: ReactNode;
   readonly isSaved: boolean;
   readonly onOpen: () => void;
   readonly onRetry: () => void;
@@ -22,6 +23,7 @@ type SecondsParams = {
 
 type ActionParams = {
   readonly action: ReactNode;
+  readonly isLooking?: boolean;
 };
 
 const ID = 'bring';
@@ -33,6 +35,7 @@ export const bringStepOf = <P extends ConnectProof>({
   phase,
   words,
   field,
+  picture,
   isSaved,
   onOpen,
   onRetry,
@@ -44,8 +47,9 @@ export const bringStepOf = <P extends ConnectProof>({
       Retry
     </Button>
   );
-  const withField = ({ action }: ActionParams) => (
+  const withField = ({ action, isLooking = false }: ActionParams) => (
     <div className="flex min-w-0 flex-col items-start gap-tight">
+      {isLooking && !isSaved ? picture : null}
       <div className="w-full min-w-0">{field}</div>
       {action}
     </div>
@@ -59,7 +63,7 @@ export const bringStepOf = <P extends ConnectProof>({
         status: 'current',
         title: isSaved ? 'Fill in the rest' : 'Paste it here',
         help: KEY_STORAGE_NOTE,
-        body: withField({ action: null }),
+        body: withField({ action: null, isLooking: true }),
       };
     case 'checking':
       return {
@@ -76,7 +80,7 @@ export const bringStepOf = <P extends ConnectProof>({
         help:
           phase.shape.refusal?.help ??
           `It starts with ${phase.shape.start}, so it is from ${phase.shape.from}.`,
-        body: withField({ action: null }),
+        body: withField({ action: null, isLooking: true }),
       };
     case 'notAKey':
       return {
@@ -84,7 +88,7 @@ export const bringStepOf = <P extends ConnectProof>({
         status: 'broken',
         title: `This isn't a ${label} ${noun}`,
         help: 'It has spaces or line breaks, so nothing was sent.',
-        body: withField({ action: null }),
+        body: withField({ action: null, isLooking: true }),
       };
     case 'refused':
       return {
@@ -92,7 +96,7 @@ export const bringStepOf = <P extends ConnectProof>({
         status: 'broken',
         title: `${label} doesn't know this ${noun}`,
         help: 'Copy it again, or create a new one.',
-        body: withField({ action: reopen }),
+        body: withField({ action: reopen, isLooking: true }),
       };
     case 'notFound':
       return {

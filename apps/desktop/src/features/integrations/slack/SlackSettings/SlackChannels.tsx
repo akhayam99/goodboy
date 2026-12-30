@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { Checkbox, SkeletonRow } from '@goodboy/ui';
 import type { SlackIntegrationBinding, WorkspaceId } from '@goodboy/types';
-import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { SlackChannelList } from '../connect/SlackChannelList';
+import { SlackToldSwitch } from '../connect/SlackToldSwitch';
+import { useSlackChannelChoice } from '../hooks/useSlackChannelChoice';
 import { SlackSaveError } from './SlackSaveError';
 import { useSlackConfigSave } from './useSlackConfigSave';
 
@@ -10,57 +10,41 @@ type Props = {
   readonly slack: SlackIntegrationBinding;
 };
 
-export const SlackChannels = ({ workspaceId, slack }: Props) => {
-  const channels = useAppStore(
-    (state) => state.slackChannels[workspaceId]?.channels ?? EMPTY_ARRAY,
-  );
-  const refreshSlackChannels = useAppStore((state) => state.refreshSlackChannels);
+export const SlackChannels = ({ workspaceId, slack: { config } }: Props) => {
+  const { channels, suggested, isLoading, hasFailed, refresh } = useSlackChannelChoice({
+    workspaceId,
+    followed: config.followedChannels,
+  });
   const slackSave = useSlackConfigSave({ workspaceId });
-  const config = slack.config;
-
-  useEffect(() => {
-    void refreshSlackChannels({ workspaceId });
-  }, [refreshSlackChannels, workspaceId]);
-
-  const followed = new Set(config.followedChannels.map((channel) => channel.id));
 
   return (
-    <div className="flex min-w-0 flex-col gap-tight">
-      <div className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default">
-        {channels.map((channel) => (
-          <Checkbox
-            key={channel.id}
-            checked={followed.has(channel.id)}
-            label={
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span>#{channel.name}</span>
-                {channel.memberCount === null ? null : (
-                  <span className="text-meta text-faint-foreground">
-                    {channel.memberCount} members
-                  </span>
-                )}
-              </span>
-            }
-            onChange={(isChecked) =>
-              slackSave.save({
-                update: ({ config: latest }) => {
-                  const others = latest.followedChannels.filter(
-                    (candidate) => candidate.id !== channel.id,
-                  );
-                  return {
-                    ...latest,
-                    followedChannels: isChecked
-                      ? [...others, { id: channel.id, name: channel.name }]
-                      : others,
-                    hasSelectedChannels: true,
-                  };
-                },
-              })
-            }
-          />
-        ))}
-        {channels.length === 0 ? <SkeletonRow label="Loading channels" /> : null}
-      </div>
+    <div className="flex min-w-0 flex-col gap-default">
+      <SlackToldSwitch
+        isOn={config.isToldWhenNamed === true}
+        onChange={(isToldWhenNamed) =>
+          slackSave.save({ update: ({ config: latest }) => ({ ...latest, isToldWhenNamed }) })
+        }
+      />
+      <SlackChannelList
+        channels={channels}
+        followedIds={new Set(config.followedChannels.map(({ id }) => id))}
+        suggested={suggested}
+        isLoading={isLoading}
+        hasFailed={hasFailed}
+        onRetry={refresh}
+        onToggle={({ channel, isOn }) =>
+          slackSave.save({
+            update: ({ config: latest }) => {
+              const others = latest.followedChannels.filter(({ id }) => id !== channel.id);
+              return {
+                ...latest,
+                followedChannels: isOn ? [...others, channel] : others,
+                hasSelectedChannels: true,
+              };
+            },
+          })
+        }
+      />
       <SlackSaveError save={slackSave} />
     </div>
   );

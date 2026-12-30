@@ -53,6 +53,11 @@ describe('redactReport pathological input', () => {
     }
   });
 
+  it('redacts heads of installation tokens that never end under budget', () => {
+    const text = 'ghs_1_eyaaaaaaaaaa-'.repeat(PATHOLOGICAL_LENGTH / 10);
+    expect(elapsedMs({ text })).toBeLessThan(REDACT_BUDGET_MS);
+  });
+
   it('still redacts ordinary addresses', () => {
     const redacted = redactReport({ text: 'mail rowan@mail.harborline.example.com now' });
     expect(redacted).not.toContain('rowan@');

@@ -5,8 +5,14 @@ import type {
   TeamPerson,
   WorkspaceId,
 } from '@goodboy/types';
+import type { MailReader } from '../../../features/mail/work/mailWorkTypes';
 import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
-import type { TeamChannel, TeamThreadFailure } from '../../../features/team/rows/teamSnapshot';
+import type {
+  TeamChannel,
+  TeamReach,
+  TeamThreadFailure,
+} from '../../../features/team/rows/teamSnapshot';
+import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
 
 export type TeamWaiting = Readonly<{
   count: number;
@@ -22,6 +28,7 @@ export type TeamKept = Readonly<{
 export type TeamFeed = TeamKept &
   Readonly<{
     person: TeamPerson;
+    reach: TeamReach;
     channels: ReadonlyArray<TeamChannel>;
     threadFailures: ReadonlyArray<TeamThreadFailure>;
     rows: ReadonlyArray<TeamRow>;
@@ -30,11 +37,19 @@ export type TeamFeed = TeamKept &
 
 export type TeamFailure = 'key' | 'away';
 
+export type TeamDraft = Readonly<{
+  readBy: MailReader;
+  sources: string;
+  readToTs: string | null;
+  before: TeamReply | null;
+}>;
+
 export type TeamReply = Readonly<{
   text: string;
   step: 'writing' | 'sending' | 'refused' | 'unsure';
   reason: string | null;
   sinceTs: string | null;
+  draft: TeamDraft | null;
 }>;
 
 export type TeamState = {
@@ -44,6 +59,7 @@ export type TeamState = {
   readonly teamLooks: Readonly<Partial<Record<WorkspaceId, number>>>;
   readonly teamReplies: Readonly<Partial<Record<string, TeamReply>>>;
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
+  readonly teamChats: Readonly<Partial<Record<string, ReadonlyArray<TeamChatTurn>>>>;
 };
 
 export const teamInitialState: TeamState = {
@@ -53,4 +69,5 @@ export const teamInitialState: TeamState = {
   teamLooks: {},
   teamReplies: {},
   teamReactions: {},
+  teamChats: {},
 };

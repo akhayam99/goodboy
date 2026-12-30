@@ -16,11 +16,12 @@ export const selectSlackKey = ({ state, workspaceId }: Params): string | null =>
   if (binding?.provider !== 'slack') {
     return null;
   }
-  const { followedChannels, hasSelectedChannels } = binding.config;
+  const { followedChannels, hasSelectedChannels, isToldWhenNamed } = binding.config;
   return [
     binding.id,
     binding.credentialId,
     String(hasSelectedChannels),
+    String(isToldWhenNamed === true),
     ...followedChannels.map(({ id }) => id),
   ].join(' ');
 };

@@ -3,8 +3,8 @@ import type { MailMessage } from '@goodboy/types';
 import { ownTextOf } from '../rules/ownTextOf';
 import { mailOpenedOf } from '../view/mailOpenedOf';
 import { cleanAnswerText } from './cleanAnswerText';
-import { cutText } from './cutText';
-import { maskMailSecrets } from './maskMailSecrets';
+import { cutText } from '../../../shared/utils/maskSecrets/cutText';
+import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 
 type Params = { readonly mails: ReadonlyArray<MailMessage> };
 

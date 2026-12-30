@@ -1,6 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, ICON_SIZE } from '@goodboy/ui';
-import { Hash } from '@goodboy/ui/icons';
+import { Button } from '@goodboy/ui';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import type { TeamChannelRows } from '../../rows/teamChannelsOf';
@@ -9,6 +8,7 @@ import { TEAM_ROWS_SHOWN } from '../../view/TEAM_ROWS_SHOWN';
 import type { TeamGroupKey, TeamOpen } from '../../view/teamGroupTypes';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
+import { TeamSpotIcon } from '../TeamSpotIcon';
 import { TeamChannelRow } from './TeamChannelRow';
 
 type Props = {
@@ -38,7 +38,7 @@ export const TeamChannelSection = ({ workspaceId, entry, words, now, cursor, onO
       className="flex min-w-0 flex-col gap-1"
     >
       <div className="flex h-7 min-w-0 items-center gap-tight">
-        <Hash size={ICON_SIZE.control} aria-hidden className="shrink-0 text-faint-foreground" />
+        <TeamSpotIcon kind={channel.kind} />
         <h3 className="min-w-0 truncate text-ui text-foreground">{channel.name}</h3>
         {facts === '' ? null : (
           <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
@@ -72,6 +72,7 @@ export const TeamChannelSection = ({ workspaceId, entry, words, now, cursor, onO
               <TeamChannelRow
                 key={key}
                 row={row}
+                group={group}
                 words={words}
                 now={now}
                 isCursor={key === cursor}
