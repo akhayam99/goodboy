@@ -46,7 +46,7 @@ Ask about a mail in the panel under it, or take the one job it calls for.
 
 **Start a session** opens a line for the goal. The mail goes with it, unless you turn off **Add the text of the mail**.
 
-**Create a task** drafts a Linear, Jira, GitLab or GitHub task from the mail. Goodboy chooses no place for you: you pick it, and read it all before you press. It ends with a link that opens the mail in the Mail app of a Mac. A mail that came without an id of its own has no such link, so it offers no task.
+**Create a task** drafts a Linear, Jira, GitLab or GitHub task from the mail. Goodboy chooses no place for you: you pick it, and read it all before you press. It ends with an address that opens the mail in the Mail app of a Mac. Jira shows it as plain text, so copy it into your browser there. A mail that came without an id of its own has no address, so it offers no task.
 
 **Review** starts the reviewer on a GitHub pull request. **Add to Notes** adds a bill with a reminder two days before.
 

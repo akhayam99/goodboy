@@ -1,4 +1,5 @@
 import type { TeamThreadKey } from '@goodboy/types';
+import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
 import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 import { issueBriefSourceFor } from '../../inbox/issueBriefSourceFor';
 import type { LaunchExternalTask, LaunchSpec } from '../../inbox/launchSpecFor';
@@ -36,7 +37,7 @@ const threadNameOf = ({ spot, messages, words }: NameParams): ThreadName => {
   }
   const [head] = messages;
   const line = teamLineOf({
-    text: head?.text ?? '',
+    text: maskKeys({ text: head?.text ?? '' }),
     fileNames: head?.fileNames ?? [],
     words,
     maxLength: MAX_LINE,

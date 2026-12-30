@@ -28,7 +28,7 @@ From a private channel or a direct message you always pick the place yourself. W
 #### Create a task from a mail
 <!-- gb area=inbox pr=3017 -->
 
-**Create a task** is under a mail too. You pick the place, and the task ends with a link that opens the mail in the Mail app of your Mac.
+**Create a task** is under a mail too. You pick the place, and the task ends with the address of the mail, which opens it in the Mail app of your Mac. Jira shows it as plain text, so copy it into your browser there.
 
 ### Fixed
 

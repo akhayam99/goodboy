@@ -30,7 +30,7 @@ type ChannelParams = Partial<TeamChannel> & {
   readonly messages?: ReadonlyArray<TeamMessage>;
 };
 
-export const readChannel = (channel: ChannelParams = {}): TeamChannel =>
+export const readChannel = ({ ...channel }: ChannelParams = {}): TeamChannel =>
   channelOf({ readAt: nowAt({ at: NOW }), repliesReadTo: tsAt({ at: NOW }), ...channel });
 
 export const mention = said({ at: 100, by: ADA, text: `<@${ME}> can you look at the refund?` });
