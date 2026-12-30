@@ -10,6 +10,7 @@ import { mailOpenLinksOf } from '../../inbox/mailOpenLinksOf';
 import { mailOpenWorkOf } from '../../inbox/mailOpenWorkOf';
 import { mailProjectsOf, type MailProjectRef } from '../../inbox/mailProjectsOf';
 import { trustedHostMailsOf } from '../../inbox/trustedHostMailsOf';
+import { readMailNow } from '../../readMailNow';
 import { imitatedMailsOf } from '../../view/imitatedMailsOf';
 import { mailRowsIn } from '../../view/mailRowsIn';
 import { mailViewOf } from '../../view/mailViewOf';
@@ -65,7 +66,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     ),
   );
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
-  const isAsking = useAppStore((state) => state.mailReading[workspaceId] === true);
+  const isAsking = useAppStore((state) => state.mailRefreshing[workspaceId] === true);
   const isSlow = useAppStore((state) => state.mailSlow[workspaceId] === true);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
@@ -190,9 +191,6 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,
     missed,
-    reload: () =>
-      useAppStore
-        .getState()
-        .loadMail({ workspaceId, canOpenMail: true, isFresh: true, isPressed: true }),
+    reload: () => readMailNow({ workspaceId }),
   };
 };

@@ -672,7 +672,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     mailConnected: isConnected
       ? { [WORKSPACE_ID]: { accountId: ACCOUNT.id, wasOnMac: variant === 'moved' } }
       : {},
-    mailReading: { [WORKSPACE_ID]: variant === 'refreshing' },
+    mailRefreshing: { [WORKSPACE_ID]: variant === 'refreshing' },
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {

@@ -419,20 +419,22 @@ describe('the Mail app behind the page', () => {
   });
 
   it('reads at once when Refresh is pressed, turns while it reads and asks only once', async () => {
-    const requests: Array<{ readonly canOpenMail: boolean; readonly isFresh: boolean }> = [];
+    type Asked = Record<'canOpenMail' | 'isFresh' | 'isPressed', boolean>;
+    const presses: Array<Asked> = [];
+    let listedAt = Date.now() - 125_000;
     let answer: ((list: MailList) => void) | null = null;
-    const listedOf = ({ listedAt }: { readonly listedAt: number }) =>
-      roundOf({ mails: [ASK()], listedAt });
+    const listedNow = () => roundOf({ mails: [ASK()], listedAt });
     stubMail({
       handlers: {
         mail_mac_accounts: [MAC],
-        mail_list: ({ request }: { readonly request: (typeof requests)[number] }) => {
-          requests.push(request);
-          return !request.isFresh
-            ? listedOf({ listedAt: Date.now() - 125_000 })
-            : new Promise<MailList>((resolve) => {
-                answer = resolve;
-              });
+        mail_list: ({ request }: { readonly request: Asked }) => {
+          if (!request.isPressed) {
+            return listedNow();
+          }
+          presses.push(request);
+          return new Promise<MailList>((resolve) => {
+            answer = resolve;
+          });
         },
       },
     });
@@ -440,22 +442,55 @@ describe('the Mail app behind the page', () => {
     render(<Page workspaceId={harborline} />);
     await screen.findByText('Updated 2m ago', undefined, WAIT);
     const refresh = screen.getByRole('button', { name: 'Refresh mail' });
-    await waitFor(() => expect(refresh.getAttribute('aria-busy')).not.toBe('true'));
-    requests.length = 0;
+    expect(refresh.getAttribute('aria-busy')).not.toBe('true');
 
     fireEvent.click(refresh);
     await waitFor(() => expect(refresh.getAttribute('aria-busy')).toBe('true'));
     fireEvent.click(refresh);
 
     await waitFor(() =>
-      expect(requests).toEqual([
+      expect(presses).toEqual([
         expect.objectContaining({ canOpenMail: true, isFresh: true, isPressed: true }),
       ]),
     );
     screen.getByText('Updated 2m ago');
-    await act(async () => answer?.(listedOf({ listedAt: Date.now() })));
+    listedAt = Date.now();
+    await act(async () => answer?.(listedNow()));
     await screen.findByText('Updated just now', undefined, WAIT);
     await waitFor(() => expect(refresh.getAttribute('aria-busy')).not.toBe('true'));
+    expect(presses).toHaveLength(1);
+  });
+
+  it('takes a press while a read of its own runs, and asks Mail once for it', async () => {
+    const presses: Array<boolean> = [];
+    const answers: Array<(list: MailList) => void> = [];
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: ({ request }: { readonly request: { readonly isPressed: boolean } }) => {
+          presses.push(request.isPressed);
+          return new Promise<MailList>((resolve) => {
+            answers.push(resolve);
+          });
+        },
+      },
+    });
+    const listed = () => roundOf({ mails: [ASK()], listedAt: Date.now() });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+    await waitFor(() => expect(presses).toEqual([false]));
+    const refresh = await screen.findByRole('button', { name: 'Refresh mail' });
+    expect(refresh.getAttribute('aria-busy')).not.toBe('true');
+
+    fireEvent.click(refresh);
+    await waitFor(() => expect(refresh.getAttribute('aria-busy')).toBe('true'));
+    fireEvent.click(refresh);
+    await act(async () => answers[0]?.(listed()));
+
+    await waitFor(() => expect(presses).toEqual([false, true]));
+    await act(async () => answers[1]?.(listed()));
+    await waitFor(() => expect(refresh.getAttribute('aria-busy')).not.toBe('true'));
+    expect(presses).toEqual([false, true]);
   });
 
   it('ends the turning and says that Mail is busy when a read takes too long', async () => {
@@ -465,7 +500,7 @@ describe('the Mail app behind the page', () => {
     const slow = ({ isSlow }: { readonly isSlow: boolean }) =>
       act(() =>
         useAppStore.setState({
-          mailReading: { [harborline]: true },
+          mailRefreshing: { [harborline]: true },
           mailSlow: { [harborline]: isSlow },
         }),
       );

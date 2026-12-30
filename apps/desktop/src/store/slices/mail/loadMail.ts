@@ -5,6 +5,7 @@ import type { SliceDeps } from '../../slice-types';
 import { mailAnswerOf } from './mailAnswerOf';
 import { mailListKeptOf } from './mailListKeptOf';
 import { mailWrites } from './mailWrites';
+import { setMailRefreshing } from './setMailRefreshing';
 import { setMailSlow } from './setMailSlow';
 import { shownMailAccountsOf } from './shownMailAccountsOf';
 import type { LoadMailParams, MailFilling } from './types';
@@ -137,6 +138,9 @@ export const loadMail =
       current.canOpenMail = current.canOpenMail || canOpenMail;
       current.isFresh = current.isFresh || isFresh;
       current.isPressed = current.isPressed || isPressed;
+      if (isPressed) {
+        setMailRefreshing({ set, workspaceId, isRefreshing: true });
+      }
       return current.done;
     }
     const next: MailFilling = {
@@ -148,7 +152,9 @@ export const loadMail =
       done: Promise.resolve(),
     };
     fillings.set(workspaceId, next);
-    set((state) => ({ mailReading: { ...state.mailReading, [workspaceId]: true } }));
+    if (isPressed) {
+      setMailRefreshing({ set, workspaceId, isRefreshing: true });
+    }
     next.done = (async () => {
       try {
         for (let read = 1; ; read += 1) {
@@ -180,9 +186,9 @@ export const loadMail =
         if (fillings.get(workspaceId) === next) {
           fillings.delete(workspaceId);
         }
-        set((state) => ({
-          mailReading: { ...state.mailReading, [workspaceId]: fillings.has(workspaceId) },
-        }));
+        if (!fillings.has(workspaceId) && get().mailRefreshing[workspaceId] === true) {
+          setMailRefreshing({ set, workspaceId, isRefreshing: false });
+        }
       }
     })();
     return next.done;
