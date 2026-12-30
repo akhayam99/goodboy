@@ -1,6 +1,6 @@
 {
   "version": "0.71.4",
-  "date": "2026-12-29",
+  "date": "2026-12-30",
   "summary": "This release creates a task from a Slack thread or a mail, in Linear, Jira, GitLab or GitHub.",
   "new": [
     {
