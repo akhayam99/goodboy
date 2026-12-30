@@ -30,11 +30,16 @@ const FROM_THE_MAIL: [&str; 6] = [
     "content",
 ];
 const ONE_MAIL: [&str; 2] = ["m", "answer"];
-const ANSWERED_BY: [(&str, &str); 12] = [
+const ANSWERED_BY: [(&str, &str); 14] = [
     (
-        "check for new mail for (account id (item 1 of argv))",
-        "my askedToFetch(item 1 of argv)",
+        "application id \"com.apple.mail\" is not running",
+        "(item 1 of argv) is \"CLOSED\"",
     ),
+    (
+        "set wanted to account id (item 1 of argv)",
+        "set wanted to my accountNamed(item 1 of argv)",
+    ),
+    ("check for new mail for wanted", "my askedToFetch(wanted)"),
     ("tell application id \"com.apple.mail\"", "tell me"),
     (
         "mailbox (item 3 of argv) of (account id (item 2 of argv))",
@@ -317,13 +322,13 @@ fn many_mails_that_are_a_little_slow_do_not_add_up() {
 }
 
 #[test]
-fn a_fetch_is_asked_once_of_one_account_and_an_error_keeps_its_number() {
+fn a_fetch_is_asked_of_one_account_and_never_of_a_mail_that_is_closed() {
     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
     let text = stood_in(Verb::Fetch).unwrap() + STAND_IN;
     let fetch = |account: &str| run(&text, &[account.to_string()]);
     assert_eq!(fetch("AAAA-1"), Ok("asked".to_string()));
     assert_eq!(fetch("GONE"), Err(-1728));
-    assert_eq!(fetch("OFFLINE"), Err(-10000));
+    assert_eq!(fetch("CLOSED"), Err(-600));
 }
 
 fn answered(uid: &str, name: &str) -> String {

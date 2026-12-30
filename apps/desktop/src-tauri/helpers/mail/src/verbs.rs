@@ -152,7 +152,12 @@ mod tests {
     #[test]
     fn the_fetch_names_one_account_and_never_shows_mail() {
         let text = script_of(Verb::Fetch).unwrap();
-        assert!(text.contains("check for new mail for (account id (item 1 of argv))"));
+        let (before, sent) = text.split_once("ignoring application responses\n").unwrap();
+        assert!(before.contains("set wanted to account id (item 1 of argv)\n"));
+        let (sent, _) = sent.split_once("end ignoring").unwrap();
+        assert_eq!(sent.trim(), "check for new mail for wanted");
+        let closed = "if application id \"com.apple.mail\" is not running then error number -600";
+        assert_eq!(text.lines().nth(1).unwrap().trim(), closed);
         assert_eq!(text.matches("check for new mail").count(), 1);
         for verb in ALL {
             let text = script_of(verb).unwrap();

@@ -60,7 +60,12 @@ on askedOfMail(what, wanted)
 	return what & " " & wanted
 end askedOfMail
 
-on askedToFetch(account)
-	if account is "GONE" then error number -1728
-	if account is "OFFLINE" then error number -10000
+on accountNamed(wanted)
+	if wanted is "GONE" then error number -1728
+	if wanted is "CLOSED" then error "a closed Mail was asked"
+	return wanted
+end accountNamed
+
+on askedToFetch(wanted)
+	if wanted is not "AAAA-1" then error number -1728
 end askedToFetch
