@@ -23,7 +23,7 @@ export const keptItemsOf = ({ items, steps, reads }: Params): ReadonlyArray<Voic
       if (item.kind === 'choice') {
         return { ...item, question: line, options: [] };
       }
-      if (item.kind === 'end' && isEndRetold) {
+      if (item.kind === 'end' && isEndRetold && item.isStopped !== true) {
         return { ...item, text: stepsEndOf({ steps }) };
       }
       return item;

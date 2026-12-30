@@ -70,7 +70,22 @@ describe('a key with fewer permissions than asked', () => {
 
   it('promises no reaction to a key that can only reply', () => {
     const { facts } = found(['channels:read', 'channels:history', 'users:read', 'chat:write']);
-    expect(facts.at(-1)).toEqual({ isAllowed: true, text: 'Can reply as you' });
+    expect(facts.slice(-2)).toEqual([
+      { isAllowed: true, text: 'Can reply as you' },
+      { isAllowed: false, text: "Can't add reactions" },
+    ]);
+  });
+
+  it.each([
+    ['chat:write', 'react', false],
+    ['chat:write', 'reply', true],
+    ['reactions:write', 'react', true],
+    ['reactions:write', 'reply', false],
+  ] as const)('with only %s is asked for %s: enough is %s', (scope, act, isEnough) => {
+    const connection = { teamId: 'T1', teamName: 'Harborline', userId: 'U1', userName: 'robin' };
+    const scopes = ['channels:read', 'channels:history', 'users:read', scope];
+    const proof = slackProofOf({ need: 'write', act, found: { connection, scopes } });
+    expect(proof.isEnough).toBe(isEnough);
   });
 
   it('promises nothing when Slack does not say', () => {

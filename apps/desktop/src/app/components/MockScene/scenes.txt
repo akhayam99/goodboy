@@ -452,6 +452,7 @@ connect-slack-channels
 connect-slack-failed
 connect-slack-long
 connect-slack-many
+connect-slack-no-reactions
 connect-slack-none
 connect-slack-open
 connect-slack-paste
@@ -1147,10 +1148,18 @@ team-first-look
 team-found
 team-home
 team-key
+team-key-unread
 team-long
 team-moved-note
+team-read-only
+team-read-only-draft
+team-read-only-mend
+team-read-only-words
 team-reading
 team-refused
+team-refused-key
+team-refused-place
+team-refused-right
 team-reply
 team-robots
 team-search
@@ -1170,6 +1179,7 @@ team-thread-failed
 team-thread-gone
 team-thread-long
 team-unsure
+team-unsure-network
 terminal-drawer-session
 terminal-foot
 terminal-foot-dark

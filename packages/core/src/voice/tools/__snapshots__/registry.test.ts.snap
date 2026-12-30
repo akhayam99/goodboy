@@ -33,7 +33,7 @@ exports[`voice tool registry > writes stable prompt lines 1`] = `
   "- look.meetings(query?: text, range?: one of today | yesterday | week | month) Their recorded meetings, newest first.",
   "- look.report(meeting: meeting object, part: one of summary | decisions | actions | questions | all) The report of a meeting.",
   "- look.said(meeting: meeting object, query: text, why: one of whoSaid | notInReport) What was said, by speaker.",
-  "- look.threads(query?: text, channel?: text, show?: one of waiting) Slack threads in the public channels they follow.",
+  "- look.threads(query?: text, channel?: text, show?: one of waiting | named, range?: one of today | yesterday | week | month) Slack threads of public channels they follow. named: who named them.",
   "- look.thread(thread: thread object) One of them. Answer it with team.draftReply.",
   "",
   "Do tools:",

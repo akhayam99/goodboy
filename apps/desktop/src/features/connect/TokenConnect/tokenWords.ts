@@ -9,6 +9,7 @@ export type TokenWords = {
   readonly weakTitle: string;
   readonly weakHelp: string;
   readonly weakOpenLabel: string;
+  readonly weakKeepLabel?: string;
   readonly deniedHelp: string;
   readonly cantReadHelp?: string;
   readonly proofTitle?: string;

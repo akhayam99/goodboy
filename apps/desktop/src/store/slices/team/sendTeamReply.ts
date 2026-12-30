@@ -5,7 +5,9 @@ import {
 } from '../../../features/integrations/slack/client';
 import { isSlackRefusal } from '../../../features/integrations/slack/isSlackRefusal';
 import { newestSlackTsOf } from '../../../features/integrations/slack/newestSlackTsOf';
-import { slackRefusalTextOf } from '../../../features/integrations/slack/slackRefusalTextOf';
+import { slackRefusalOf } from '../../../features/integrations/slack/slackRefusalOf';
+import type { SlackRefusal } from '../../../features/integrations/slack/slackRefusalTypes';
+import { slackUnsureOf } from '../../../features/integrations/slack/slackUnsureOf';
 import type { TeamMessage } from '../../../features/team/rows/teamSnapshot';
 import { TEAM_TALK } from '../../../features/team/rows/TEAM_TALK';
 import { hasOpenChoice } from '../../../features/team/work/hasOpenChoice';
@@ -20,8 +22,7 @@ import { withTeamReply } from './withTeamReply';
 
 type Outcome =
   | { readonly kind: 'sent'; readonly message: SlackMessage | null }
-  | { readonly kind: 'refused'; readonly reason: string }
-  | { readonly kind: 'unsure' };
+  | { readonly kind: 'refused' | 'unsure'; readonly refusal: SlackRefusal };
 
 type Look = 'there' | 'missing' | 'failed';
 
@@ -43,8 +44,6 @@ type SentParams = {
   readonly message: SlackMessage;
   readonly threadTs: string;
 };
-
-const UNSURE = "Slack didn't answer. It may have been sent.";
 
 const sinceTsOf = ({ feed, channelId, threadTs }: SinceParams): string => {
   const channel = feed?.channels.find((candidate) => candidate.channelId === channelId);
@@ -80,16 +79,19 @@ const post = async ({ isAgain, ...look }: PostParams): Promise<Outcome> => {
     return { kind: 'sent', message: null };
   }
   if (before === 'failed') {
-    return { kind: 'unsure' };
+    return { kind: 'unsure', refusal: slackUnsureOf({ error: null }) };
   }
   try {
     const message = await slackPostReply({ workspaceId, channelId, threadTs, text: signedText });
     return { kind: 'sent', message };
   } catch (error: unknown) {
     if (isSlackRefusal({ error })) {
-      return { kind: 'refused', reason: slackRefusalTextOf({ error }) };
+      const refusal = slackRefusalOf({ error, act: 'reply' });
+      return { kind: isAgain ? 'unsure' : 'refused', refusal };
     }
-    return (await lookFor(look)) === 'there' ? { kind: 'sent', message: null } : { kind: 'unsure' };
+    return (await lookFor(look)) === 'there'
+      ? { kind: 'sent', message: null }
+      : { kind: 'unsure', refusal: slackUnsureOf({ error }) };
   }
 };
 
@@ -125,7 +127,7 @@ export const sendTeamReply = ({ set, get }: SliceDeps) => {
     }
     const sinceTs =
       reply.sinceTs ?? sinceTsOf({ feed: teamFeeds[workspaceId], channelId, threadTs });
-    const sending: TeamReply = { ...reply, step: 'sending', reason: null, sinceTs };
+    const sending: TeamReply = { ...reply, step: 'sending', refusal: null, sinceTs };
     putTeamReply({ set, key, reply: sending });
     const outcome = await post({
       workspaceId,
@@ -145,8 +147,8 @@ export const sendTeamReply = ({ set, get }: SliceDeps) => {
       return outcome.kind === 'sent';
     }
     if (outcome.kind !== 'sent') {
-      const reason = outcome.kind === 'refused' ? outcome.reason : UNSURE;
-      putTeamReply({ set, key, reply: { ...reply, step: outcome.kind, reason, sinceTs } });
+      const { kind: step, refusal } = outcome;
+      putTeamReply({ set, key, reply: { ...reply, step, refusal, sinceTs } });
       return false;
     }
     const { message } = outcome;

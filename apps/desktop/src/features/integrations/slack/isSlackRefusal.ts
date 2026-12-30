@@ -2,12 +2,15 @@ import { toCommandError } from '../../../shared/lib/invokeCommand';
 
 const REFUSED_KINDS: ReadonlySet<string> = new Set([
   'auth',
+  'scope',
   'rate_limited',
   'not_found',
   'api',
   'no_token',
   'credential',
   'secret',
+  'not_noted',
+  'unneeded',
 ]);
 
 type Params = {

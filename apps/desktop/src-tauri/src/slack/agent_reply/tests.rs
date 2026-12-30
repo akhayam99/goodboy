@@ -184,6 +184,22 @@ async fn a_post_whose_answer_got_lost_is_found_in_the_thread_and_sent_once() {
 }
 
 #[tokio::test]
+async fn a_no_that_is_not_of_slack_is_looked_up_like_a_lost_answer() {
+    let shop = Shop::open().await;
+    shop.slack
+        .once("chat.postMessage", Trouble::BlockedAfterItLanded);
+    let answer = shop.post().await.expect("found");
+    assert_eq!(answer.open_write, None);
+    assert_eq!(shop.rows(), vec![shop.row(answer.value["ts"].as_str())]);
+
+    shop.slack
+        .once("reactions.add", Trouble::BlockedAfterItLanded);
+    let answer = shop.react().await.expect("found");
+    assert_eq!(answer.open_write, None);
+    assert_eq!(shop.rows().len(), 2);
+}
+
+#[tokio::test]
 async fn a_post_that_never_landed_is_dropped_and_my_message_after_it_is_mine() {
     let shop = Shop::open().await;
     shop.slack.once("chat.postMessage", Trouble::NeverGetsIt);

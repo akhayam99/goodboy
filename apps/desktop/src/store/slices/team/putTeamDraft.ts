@@ -18,7 +18,7 @@ export const putTeamDraft = ({ set, get }: SliceDeps) => {
       reply: {
         text,
         step: 'writing',
-        reason: null,
+        refusal: null,
         sinceTs: null,
         draft: { readBy, sources, readToTs, before: before ?? known?.draft?.before ?? null },
       },

@@ -10,6 +10,7 @@ import { teamFaceOf } from '../../../../../team/view/teamFaceOf';
 import type { TeamWords } from '../../../../../team/view/teamWordsTypes';
 import { meetingLineOf } from '../meetings/meetingLineOf';
 import { UNTRUSTED_CAPS } from '../untrustedCaps';
+import { namedWhenOf } from './namedWhenOf';
 import { THREAD_ARG_KIND } from './threadArgKind';
 
 export type ThreadLine = {
@@ -17,7 +18,9 @@ export type ThreadLine = {
   readonly channel: string;
   readonly from: string;
   readonly line: string;
-  readonly age: string;
+  readonly age?: string;
+  readonly when?: string;
+  readonly isNamingThem?: boolean;
   readonly isWaiting?: boolean;
   readonly isOpenNow?: boolean;
 };
@@ -46,9 +49,10 @@ export const threadLinesOf = ({
   onScreen,
   now,
 }: Params): ReadonlyArray<ThreadLine> => {
+  const ownName = words.people.get(userId)?.name ?? '';
   const lines: Array<ThreadLine> = [];
   let left: number = threadListChars;
-  for (const { row, channel, person, text, fileNames } of hits.slice(0, threadRows)) {
+  for (const { row, channel, person, text, fileNames, namedAt } of hits.slice(0, threadRows)) {
     const { channelId, threadTs } = row;
     const value = teamThreadKeyOf({ workspaceId, channelId, threadTs });
     const name = person.userId === userId ? 'The person' : teamFaceOf({ person, words }).name;
@@ -57,8 +61,14 @@ export const threadLinesOf = ({
       thread: handles.handleOf({ kind: THREAD_ARG_KIND, value }),
       channel: `#${mailFactLineOf({ text: channel.name, max: threadNameChars })}`,
       from: mailFactLineOf({ text: name, max: threadNameChars }),
-      line: meetingLineOf({ text: whole, query, max: threadLineChars }),
-      age: formatAge({ from: Number(row.lastTs) * 1000, now }),
+      line: meetingLineOf({
+        text: whole,
+        query: namedAt === undefined ? query : ownName,
+        max: threadLineChars,
+      }),
+      ...(namedAt === undefined
+        ? { age: formatAge({ from: Number(row.lastTs) * 1000, now }) }
+        : { when: namedWhenOf({ at: namedAt, now }), isNamingThem: true }),
       ...(row.place === 'forYou' && { isWaiting: true }),
       ...(onScreen?.channelId === channelId &&
         onScreen.threadTs === threadTs && { isOpenNow: true }),

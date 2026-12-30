@@ -27,7 +27,11 @@ type Call = {
   readonly args: { readonly [name: string]: unknown };
 };
 
-const KINDS = ['draft', 'found', 'nothing', 'off', 'private'];
+const KINDS = ['draft', 'found', 'named', 'nothing', 'off', 'private'];
+const LOOKS: { readonly [kind: string]: Call['args'] } = {
+  nothing: { query: 'holiday' },
+  named: { show: 'named', range: 'today' },
+};
 const LANGS = ['en', 'it'];
 const ORDERS = [
   { name: 'with no order', order: {} },
@@ -46,8 +50,7 @@ const modelOf = ({ evalCase }: Params): EvalModel => {
       return answer({ tool: step.cmd, args: step.args ?? {} });
     }
     if (round === 1) {
-      const query = evalCase.id.includes('nothing') ? { query: 'holiday' } : {};
-      return answer({ tool: 'look.threads', args: query });
+      return answer({ tool: 'look.threads', args: LOOKS[evalCase.id.split('-')[1] ?? ''] ?? {} });
     }
     const handle = /"thread":"(th\d+)"/u.exec(userMessage)?.[1];
     if (round === 2 && evalCase.id.includes('found')) {

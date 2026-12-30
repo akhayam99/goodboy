@@ -67,7 +67,7 @@ export type VoiceTurnItem =
       readonly refs: ReadonlyArray<VoiceFocusRef>;
       readonly asOf: string | null;
     }
-  | { readonly kind: 'end'; readonly text: string }
+  | { readonly kind: 'end'; readonly text: string; readonly isStopped?: true }
   | { readonly kind: 'heard'; readonly raw: string }
   | { readonly kind: 'standIn'; readonly text: string }
   | {

@@ -5,6 +5,7 @@ import type { ProviderDisplayInfo } from '../../../../../../features/providers/p
 import type { TeamChannel, TeamMessage } from '../../../../../../features/team/rows/teamSnapshot';
 import { tomorrowAtNine } from '../../../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../../../store';
+import type { TeamFailure } from '../../../../../../store/slices/team/state';
 import { teamThreadKeyOf } from '../../../../../../store/slices/team/teamThreadKeyOf';
 import { sceneClock } from '../../../sceneClock';
 import { WORKSPACE_ID } from '../../BoardScene';
@@ -15,9 +16,10 @@ import { sceneMessage } from '../../team/sceneMessage';
 import type { TeamSceneVariant } from './teamSceneTypes';
 import { seedTalkSessions } from './seedTalkSessions';
 import { seedTeamBell } from './seedTeamBell';
+import { teamDraftRowsOf } from './teamDraftRowsOf';
 import { TEAM_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
 import { seedTeamTasks, teamTaskAnswerOf } from './teamTaskSeed';
-import { talksReachOf, teamTalksOf } from './teamTalksSeed';
+import { READ_ONLY_REACH, talksReachOf, teamTalksOf } from './teamTalksSeed';
 
 type AgoParams = {
   readonly minutes: number;
@@ -45,6 +47,7 @@ const CLOCK = sceneClock({ anchor: ANCHOR });
 const NOW = CLOCK.ms({ at: ANCHOR });
 const DAY = 1_440;
 const ME = 'U-ROBIN';
+const KEY_ID = brandId<IntegrationCredentialId>({ value: 'mock-team-slack-key' });
 const PERSON: TeamPerson = { source: 'slack', teamId: 'T-HARBORLINE', userId: ME };
 
 const READER: ProviderDisplayInfo = {
@@ -80,6 +83,19 @@ const hasTalks = ({ variant }: VariantParams): boolean =>
   variant === 'found' ||
   variant === 'session-private' ||
   variant === 'talks-many';
+
+const isReadOnly = ({ variant }: VariantParams): boolean =>
+  variant === 'read-only' ||
+  variant === 'read-only-words' ||
+  variant === 'read-only-mend' ||
+  variant === 'read-only-draft';
+
+const failureIn = ({ variant }: VariantParams): TeamFailure | null => {
+  if (variant === 'key-unread') {
+    return 'mac';
+  }
+  return variant === 'key' || variant === 'away' ? variant : null;
+};
 
 const tsAgo = ({ minutes }: AgoParams): string => `${Math.floor(NOW / 1000) - minutes * 60}.000100`;
 
@@ -258,12 +274,21 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'home':
     case 'key':
     case 'away':
+    case 'key-unread':
     case 'thread':
     case 'thread-gone':
     case 'thread-failed':
     case 'reply':
     case 'refused':
+    case 'refused-right':
+    case 'refused-key':
+    case 'refused-place':
+    case 'read-only':
+    case 'read-only-words':
+    case 'read-only-mend':
+    case 'read-only-draft':
     case 'unsure':
+    case 'unsure-network':
     case 'search':
     case 'moved-note':
     case 'bell':
@@ -306,7 +331,7 @@ const bindingOf = ({ channels }: BindingParams): SlackIntegrationBinding => ({
   id: brandId<IntegrationBindingId>({ value: 'mock-team-slack' }),
   workspaceId: WORKSPACE_ID,
   projectId: null,
-  credentialId: brandId<IntegrationCredentialId>({ value: 'mock-team-slack-key' }),
+  credentialId: KEY_ID,
   provider: 'slack',
   createdAt: CLOCK.iso({ at: ANCHOR }),
   updatedAt: CLOCK.iso({ at: ANCHOR }),
@@ -332,6 +357,14 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
   mockSceneIpc((command, payload) => {
     if (command === 'db_select' && JSON.stringify(payload).includes('schema_version')) {
       return [{ applied_at: NOW + 1 }];
+    }
+    if (variant === 'read-only-draft' && command === 'db_select') {
+      return teamDraftRowsOf({
+        payload,
+        channelId: 'C-PAYMENTS',
+        threadTs: REFUND_TS,
+        at: NOW,
+      });
     }
     const taskAnswer = teamTaskAnswerOf({ variant, command });
     if (taskAnswer !== null) {
@@ -360,7 +393,6 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
   });
   const chat = TEAM_CHATS[variant];
   const reply = TEAM_REPLIES[variant];
-  const failure = variant === 'key' ? 'key' : 'away';
   installSceneTeam({
     workspaceId: WORKSPACE_ID,
     person: PERSON,
@@ -390,7 +422,8 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
             },
           ]
         : [],
-    failure: variant === 'key' || variant === 'away' ? failure : null,
+    failure: failureIn({ variant }),
+    ...(isReadOnly({ variant }) && { reach: READ_ONLY_REACH }),
     ...(hasTalks({ variant }) && { reach: talksReachOf({ count: talksIn({ variant }) }) }),
   });
   useAppStore.setState((state) => ({
@@ -398,6 +431,10 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
       ...state.workspaceIntegrations,
       [WORKSPACE_ID]:
         variant === 'connect' ? [] : [bindingOf({ channels: isFirstLook ? [PAYMENTS] : channels })],
+    },
+    integrationKeyChecks: {
+      ...state.integrationKeyChecks,
+      [KEY_ID]: { status: 'works', checkedAt: NOW },
     },
     ...(isFirstLook && { teamFeeds: {} }),
     providers: variant === 'ask-none' ? [] : [READER],

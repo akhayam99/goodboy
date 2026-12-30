@@ -225,6 +225,7 @@ describe('a voice call that never answers', () => {
     expect(turn?.items.at(-1)).toEqual({
       kind: 'end',
       text: "Couldn't finish. Claude took too long to answer.",
+      isStopped: true,
     });
     expect(store.getState().voiceLoop?.status).toBe('failed');
     expect(turn?.steps.map((step) => step.status)).toEqual(['done']);

@@ -10,6 +10,10 @@ export type PhraseReads = {
   readonly results: Map<string, UntrustedRead>;
   readonly reported: Set<MeetingId>;
   readonly withoutReport: Set<MeetingId>;
+  readonly threadLabels: Map<string, string>;
+  readonly naming: Set<string>;
+  readonly looked: Set<string>;
+  listed: ReadonlyArray<string>;
   passagesLeft: number;
 };
 
@@ -24,6 +28,10 @@ export const phraseReadsOf = ({ handles }: Params): PhraseReads => {
     results: new Map(),
     reported: new Set(),
     withoutReport: new Set(),
+    threadLabels: new Map(),
+    naming: new Set(),
+    looked: new Set(),
+    listed: [],
     passagesLeft: UNTRUSTED_CAPS.meetingPassages,
   };
   reads.set(handles, fresh);

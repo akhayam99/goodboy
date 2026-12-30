@@ -2,6 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { SetFn } from '../../slice-types';
 import type { TeamFeed, TeamKept } from './state';
 import { teamFeedOf } from './teamFeedOf';
+import { withMendedReplies } from './withMendedReplies';
 
 type Params = {
   readonly set: SetFn;
@@ -37,6 +38,14 @@ export const changeTeamFeed = ({
       now,
       previous: feed,
     });
-    return { teamFeeds: { ...state.teamFeeds, [workspaceId]: next } };
+    return {
+      teamFeeds: { ...state.teamFeeds, [workspaceId]: next },
+      ...withMendedReplies({
+        teamReplies: state.teamReplies,
+        workspaceId,
+        before: feed.reach,
+        after: next.reach,
+      }),
+    };
   });
 };

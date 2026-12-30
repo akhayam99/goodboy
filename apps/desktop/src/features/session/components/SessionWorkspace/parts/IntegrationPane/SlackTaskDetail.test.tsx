@@ -24,6 +24,7 @@ vi.mock('../../../../../../store', () => {
     removeSlackReaction: (params: Record<string, unknown>) => h.react(params),
     navigate: h.navigate,
     workspaceIntegrations: {},
+    teamFeeds: {},
   };
   return {
     EMPTY_ARRAY: Object.freeze([]),

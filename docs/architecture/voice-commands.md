@@ -484,7 +484,14 @@ from its start until the end fits.
   never that nobody said it.
 - While a call is recorded (`LIVE_CAPTURE_STATES`) the three reads say so, and
   nothing offers a report.
-- `look.threads` takes an optional query, a channel and `show: waiting`. It lists at
+- `look.threads` takes an optional query, a channel, `show` (`waiting` or `named`) and
+  a range. `named` gives one line per message that names the person or a group of
+  theirs, with who, the channel, when and the words: the newest of each thread first,
+  then the others. A query that is only their own name counts as `named`
+  (`isOwnNameAsked`), and a query that no mention holds gives them all with
+  `notMatched`. Only the last `named` look fills the rows under the answer. A channel
+  or a thread that failed is counted in `notRead`, and with nothing found and nothing
+  read the look is not available (`missedReadOf`). It lists at
   most 10 threads of what the Team page holds, from the public channels the person
   follows (`openChannelsOf`). `slack_public_channels` asks Slack about the channels of
   those threads first, and one that turned private or got no answer is left out. An
@@ -659,7 +666,9 @@ look tool takes handles only. The old `{ "steps": [...] }` shape still parses as
 final do calls. One invalid answer gets one retry with the reason.
 
 - **Looks** of a round all read one snapshot of the store. A look that fails
-  becomes a result line, never the end of the phrase. A read of untrusted text
+  becomes a result line, never the end of the phrase. A look with the same meaning
+  as an earlier one is not read again: `newLooksOf` points back to that
+  result, until a do step ran in between. A read of untrusted text
   sets `isTainted` on the loop, and `gateStep` then asks before every do step of the
   phrase that changes something, through `PlanRun.isTainted`. A step that only
   opens a place of the app runs at once. `browser.open` asks when `isLeaving`
@@ -674,6 +683,11 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase of the person, so `afterOutsideTextOf` turns a question with options into
   a plain answer while the loop or the memory is tainted. Free text fields of a look result (titles)
   come back inside `untrustedBlock`.
+- **A loop that stops short is a failure.** After two answers that do not parse, a
+  `notForMe` after a look, or a limit, `missedLineOf` writes the line and
+  `foundItemsOf` keeps the rows the looks brought. The `end` item carries
+  `isStopped` when steps ran before, so `cardViewOf` never draws it green. A last
+  round of steps without `final` is a limit too: the model still had something to say.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
   `ok` or `failed`. A step that waits on an outcome stays waiting after a
@@ -694,8 +708,11 @@ final do calls. One invalid answer gets one retry with the reason.
   words. The shortlist, the control lane and `settleGuessedSteps` read the raw
   words, so a fix never picks a command or skips a yes.
 - **Own words.** An arg with `ownWords` never keeps the text of the model.
-  `withOwnWords` takes the raw phrase without the opening said to the assistant,
-  and the whole phrase when in doubt. When the phrase is only a yes, it takes the
+  `withOwnWords` takes the raw phrase without the opening said to the assistant
+  or a false start before it (`withoutFalseStartOf`), and the whole phrase when in
+  doubt. A correction drops what stood before it only when that reads as a short
+  request, never a fact or a prohibition. Fillers and repeats go only from spoken
+  words, and never inside quotes. Words are cut, never changed. When the phrase is only a yes, it takes the
   one in `voiceAskedAbout`, set when the question was asked and dropped by the
   next phrase, by a yes on the card and after ten minutes. With none, the text is
   the assistant's and says so. The model may add a `note` on `lead.send` and

@@ -1,9 +1,11 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { Button, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
+import type { TeamReactionRefusedParams } from '../../../../store/slices/team/types';
+import type { SlackRefusal } from '../../../integrations/slack/slackRefusalTypes';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useTeamSeen } from '../../hooks/useTeamSeen';
 import { useTeamThread } from '../../hooks/useTeamThread';
@@ -52,6 +54,11 @@ export const TeamReaderPane = ({
   const { channel, view, failure, readAgain, retry } = useTeamThread({ workspaceId, thread });
   const { pressedKey, press } = usePressed();
   const [isWhole, setIsWhole] = useState(false);
+  const [refusedReaction, setRefusedReaction] = useState<SlackRefusal | null>(null);
+  const noteRefusal = useCallback(
+    ({ refusal }: TeamReactionRefusedParams): void => setRefusedReaction(refusal),
+    [],
+  );
   const [arrival, setArrival] = useState<Arrival | null>(null);
   if (arrival === null && row !== null) {
     setArrival({ readUpToTs: row.readUpToTs, reasonTs: row.reasonTs });
@@ -139,6 +146,7 @@ export const TeamReaderPane = ({
                     words={words}
                     now={now}
                     onReacted={readAgain}
+                    onRefusal={noteRefusal}
                   />
                 );
               }
@@ -168,6 +176,8 @@ export const TeamReaderPane = ({
             words={words}
             isWholeRead={failure === null && !isReadingReplies && messages.length > 0}
             replyAsks={replyAsks}
+            refusedReaction={refusedReaction}
+            onMended={() => setRefusedReaction(null)}
             onSent={readAgain}
           />
         </PageColumn>

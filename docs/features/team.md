@@ -36,7 +36,7 @@ The button with the sliders chooses the channels. The search button filters ever
 
 The first time, the page counts the channels while it reads them, such as **Reading 12 of 50**. What was there before you followed a channel counts as read, so you start with no dots. After that Goodboy reads about once a minute while its window is in front, and every five minutes when it isn't.
 
-A channel that can't be read keeps its rows and says since when, with **Retry**. When Slack refuses your key, the page asks you to connect again.
+A channel that can't be read keeps its rows and says since when, with **Retry**. When Slack refuses your key, the page asks you to connect again. When this Mac can't read the key, the page says so and tries again every minute.
 
 ### Reading a thread
 
@@ -69,7 +69,7 @@ When your code can tell more, the answer offers **Check in your code**. The pane
 
 Your question goes to the first provider in your order that can read without tools: Claude, Copilot, OpenCode or one that runs through it. Nothing is asked until you press.
 
-You can also ask Fido, with your voice or in its chat, once **Fido can read your Slack threads** is on in **Accounts**. Fido reads only public channels you follow. For a private channel or a direct message, ask here.
+You can also ask Fido, with your voice or in its chat, once **Fido can read your Slack threads** is on in **Accounts**. Fido reads only public channels you follow. It can also say who named you today. For a private channel or a direct message, ask here.
 
 ### Reply and react
 
@@ -79,7 +79,9 @@ Press **Reply**, write, then press the button that names the channel it goes to.
 
 Your words stay in the field when you leave the thread, until you send them, press **Discard**, connect another person's Slack or quit Goodboy. While **Sign replies** is on for the workspace, a drafted reply ends with **Written by Goodboy**, also after you edit it. A reply you write yourself ends with nothing.
 
-If Slack refuses, the text stays with the reason under it. If Slack doesn't answer, Goodboy looks for your message in the thread first. When it isn't there, the page says that it may have been sent. **Send again** looks once more, and posts only when Slack says the message is not there.
+When your key can only read, a line says so and **Let it reply** takes the place of **Reply**. It opens the steps to connect again right there. Your words and your channels stay, and nothing is sent until you press the button. With a key that can't react, you see the reactions and can't add one.
+
+If Slack refuses, the text stays with the reason under it, and one button beside it when something can be done: **Let it reply**, **Connect again** or **Open in Slack**. If Slack doesn't answer, or something on the network answers in its place, Goodboy looks for your message in the thread first. When it isn't there, the page says that it may have been sent. **Send again** looks once more, and posts only when Slack says the message is not there.
 
 Press a reaction to add yours or take it back, and hover it to see who reacted. The button beside them adds a new one.
 
@@ -111,6 +113,8 @@ Then pick your channels. The ones named like a project are ticked for you. If yo
 
 A key from an older version keeps working, and reads public channels only. To add the rest, connect again: the old key stays until Slack accepts the new one, and your channels stay ticked.
 
+A key that can't reply stops you once, and **Keep it for reading** saves it as it is. If you came to add a reaction, a key that can't react stops you the same way.
+
 When your company has to approve the app, choose **Public channels only** or ask your admin.
 
 What agents may do is a separate choice, under [Slack: what agents can do](inbox.md#slack-what-agents-can-do). They can't open a private channel or a direct message. They read one only in the goal of a session you start from it.
@@ -126,6 +130,6 @@ What agents may do is a separate choice, under [Slack: what agents can do](inbox
 - **Ask about a thread**: `useTeamDock` over the functions in `apps/desktop/src/features/team/work/`. `threadQuoteOf` puts each message in an untrusted block: the first one, then the newest that fit 14,000 characters, each masked before it is cut. `askAboutThread` keeps the questions in `teamChats`, in memory only, and calls `readMailAnswer`, the reader without tools that Mail uses. `checkThreadInCode` gives the agent the question and the account, never the thread.
 - **Reply and react**, the draft: `draftThreadReply` cleans the text with `harmlessMentionsOf` and refuses a link you didn't give. `putTeamDraft` drops a draft when the text changed since the press, and `hasNewerMessages` compares the thread with what the draft read. `sendTeamReply` refuses a draft with an open bracket (`hasOpenChoice`) and signs drafts only. Tests: `apps/desktop/src/features/team/work/threadWork.sqlite.test.ts`.
 - **Ask about a thread**, Fido: the readers in `apps/desktop/src/features/team/look/` list and print only what `slack_public_channels` or `slack_public_thread` found public a moment before. `withPublicNames` names a linked channel only from that answer. `useTeamOnScreen` tells Fido which thread is open. `team.draftReply` leaves the goal in `teamAsks`, and the open reply takes it once (`takeTeamAsk`), after a reply that is being sent. That draft skips a provider you refused for Slack (`refusedReadersOf`). Tests: `apps/desktop/src/store/slices/voice/voiceThreads.sqlite.test.ts`, `apps/desktop/src/features/team/components/TeamPage/TeamPage.asked.sqlite.test.tsx`.
-- **Reply and react**: `sendTeamReply` posts and `pressTeamReaction` toggles. Drafts of agents come from `useSlackDraft`. Tests: `apps/desktop/src/store/slices/team/index.sqlite.test.ts`.
+- **Reply and react**: `sendTeamReply` posts and `pressTeamReaction` toggles. Drafts of agents come from `useSlackDraft`. `slackRefusalOf` in `apps/desktop/src/features/integrations/slack/` is the one table from an answer of Slack to its sentence and its button, for replies, reactions and drafts of agents. `slackKeyLimitOf` gives the line of a key that can't reply, `slackActOfFix` tells the steps what you were doing, and `withNewSlackKey` frees the replies the old key held. Tests: `apps/desktop/src/store/slices/team/index.sqlite.test.ts`, `apps/desktop/src/features/integrations/slack/slackRefusalOf.test.ts`, `apps/desktop/src/features/team/components/TeamPage/TeamPage.readOnlyKey.sqlite.test.tsx`.
 - **From a thread to a session**: `teamLaunchSpecOf` in `apps/desktop/src/features/team/session/` writes the goal and covers codes and keys in it. A thread that isn't public asks no provider for a brief, and its words stay out of the title of the session and of its task (`seededTitleOf`). `isPrivateSlackTask` keeps the room out of branches (`branchIdentifiersOf`), pull requests and the lines on linked tasks that Scribe reads. Scribe still reads the goal, like every agent. `useThreadSessions` finds the linked sessions.
 - **From a thread to a task**: `TeamTaskSheet` asks Slack for the link of the first message, or of the newest one in a direct message with no thread. `threadTaskSourceOf` in `apps/desktop/src/features/team/work/` builds the source over `threadQuoteOf`. The sheet is `TaskSheet` in `apps/desktop/src/features/tracker-create/`, and [hosts.md](../hosts.md#create-a-task-on-a-host) holds how a task is written once. `noteTeamTask` keeps the key in `teamTasks`, in memory only. Tests: `apps/desktop/src/features/team/components/TeamReader/TeamTaskSheet/index.test.tsx`.

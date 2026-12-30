@@ -8,6 +8,8 @@ import { guideIndexSlot } from '../guide/guideIndexSlot';
 import { guideRowLabelOf } from '../guide/guideRowLabelOf';
 import { GUIDE_REF_KIND } from '../guide/guideRefKind';
 import { focusRefOf } from '../thread/focusRefOf';
+import { phraseReadsOf } from '../tools/look/untrusted/phraseReadsOf';
+import { THREAD_ARG_KIND } from '../tools/look/untrusted/threads/threadArgKind';
 
 type Params = {
   readonly handle: string | null;
@@ -23,8 +25,14 @@ export const targetRefOf = ({
   now,
 }: Params): ReadonlyArray<VoiceFocusRef> => {
   const entry = handle === null ? null : handles.entryOf({ handle });
-  if (entry === null) {
+  if (entry === null || handle === null) {
     return [];
+  }
+  if (entry.kind === THREAD_ARG_KIND) {
+    const label = phraseReadsOf({ handles }).threadLabels.get(handle);
+    return label === undefined
+      ? []
+      : [{ kind: THREAD_ARG_KIND, id: valueKeyOf({ value: entry.value }), label }];
   }
   if (entry.kind === GUIDE_REF_KIND) {
     const id = valueKeyOf({ value: entry.value });

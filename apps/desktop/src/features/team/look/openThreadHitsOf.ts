@@ -1,4 +1,4 @@
-import { isTokenInWord, meetingTokensOf, wordsOf } from '@goodboy/db/meetings';
+import { meetingTokensOf } from '@goodboy/db/meetings';
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import type { TeamRow, TeamRowPerson } from '../rows/teamRowTypes';
@@ -7,7 +7,9 @@ import { teamThreadTsOf } from '../rows/teamThreadTsOf';
 import { teamFaceOf } from '../view/teamFaceOf';
 import type { TeamWords } from '../view/teamWordsTypes';
 import { isChannelNamed } from './isChannelNamed';
+import { isSaidWithin, type SaidRange } from './isSaidWithin';
 import { openChannelsOf } from './openChannelsOf';
+import { tokensSaidOf } from './tokensSaidOf';
 
 type Params = {
   readonly state: Pick<AppStore, 'workspaceIntegrations' | 'teamFeeds'>;
@@ -16,6 +18,7 @@ type Params = {
   readonly query: string;
   readonly channelName: string;
   readonly isWaiting: boolean;
+  readonly range: SaidRange;
 };
 
 export type OpenThreadHit = {
@@ -24,25 +27,16 @@ export type OpenThreadHit = {
   readonly person: TeamRowPerson;
   readonly text: string;
   readonly fileNames: ReadonlyArray<string>;
+  readonly namedAt?: number;
 };
 
 type Scored = OpenThreadHit & { readonly score: number };
 
 type ChannelParams = { readonly channel: TeamChannel };
 
-type TokenParams = {
-  readonly text: string;
-  readonly tokens: ReadonlyArray<string>;
-};
-
 type RowParams = {
   readonly row: TeamRow;
   readonly channel: TeamChannel;
-};
-
-const tokensIn = ({ text, tokens }: TokenParams): ReadonlyArray<string> => {
-  const words = wordsOf({ text });
-  return tokens.filter((token) => words.some((word) => isTokenInWord({ token, word })));
 };
 
 const messagesByThread = ({
@@ -80,6 +74,7 @@ export const openThreadHitsOf = ({
   query,
   channelName,
   isWaiting,
+  range,
 }: Params): ReadonlyArray<OpenThreadHit> => {
   const channels = new Map(
     openChannelsOf({ state, workspaceId })
@@ -88,9 +83,7 @@ export const openThreadHitsOf = ({
   );
   const tokens = meetingTokensOf({ text: query });
   const threads = new Map(
-    tokens.length === 0
-      ? []
-      : [...channels].map(([channelId, channel]) => [channelId, messagesByThread({ channel })]),
+    [...channels].map(([channelId, channel]) => [channelId, messagesByThread({ channel })]),
   );
   const hits = (state.teamFeeds[workspaceId]?.rows ?? []).flatMap((row): ReadonlyArray<Scored> => {
     const channel = channels.get(row.channelId);
@@ -100,15 +93,21 @@ export const openThreadHitsOf = ({
     if (isWaiting && row.place !== 'forYou') {
       return [];
     }
+    const messages = (threads.get(row.channelId)?.get(row.threadTs) ?? []).filter((message) =>
+      isSaidWithin({ message, range }),
+    );
+    if (messages.length === 0) {
+      return [];
+    }
     if (tokens.length === 0) {
       return [plainHitOf({ row, channel })];
     }
     const found = new Set<string>();
     let best: { readonly message: TeamMessage; readonly count: number } | null = null;
-    for (const message of threads.get(row.channelId)?.get(row.threadTs) ?? []) {
-      const said = tokensIn({ text: [message.text, ...message.fileNames].join(' '), tokens });
+    for (const message of messages) {
+      const said = tokensSaidOf({ text: [message.text, ...message.fileNames].join(' '), tokens });
       const around = [channel.name, teamFaceOf({ person: message, words }).name].join(' ');
-      [...said, ...tokensIn({ text: around, tokens })].forEach((token) => found.add(token));
+      [...said, ...tokensSaidOf({ text: around, tokens })].forEach((token) => found.add(token));
       if (said.length > (best?.count ?? 0)) {
         best = { message, count: said.length };
       }

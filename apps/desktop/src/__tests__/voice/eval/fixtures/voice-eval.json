@@ -440,6 +440,44 @@
       "isCore": true
     },
     {
+      "id": "lead-false-start-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "Can you rename the... can you ask the lead to rename the branch name with a proper one?",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "rename the branch name with a proper one"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "The first words break off: only the message goes to the Lead."
+    },
+    {
+      "id": "lead-false-start-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "puoi rinominare la... puoi chiedere al Lead di rinominare la branch con un nome sensato?",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "rinominare la branch con un nome sensato"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "The first words break off: only the message goes to the Lead."
+    },
+    {
       "id": "lead-05",
       "lang": "it",
       "on": "board",
@@ -15426,6 +15464,40 @@
       },
       "says": ["refund", "rimbors"],
       "why": "Finds the thread that waits and says what Ada asks."
+    },
+    {
+      "id": "threads-named-en",
+      "lang": "en",
+      "on": "home",
+      "said": "did anyone name me on Slack today?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "One look finds who named them today and where, and the answer says it."
+    },
+    {
+      "id": "threads-named-it",
+      "lang": "it",
+      "on": "home",
+      "said": "qualcuno mi ha nominato su slack oggi?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "One look finds who named them today and where, and the answer says it."
     },
     {
       "id": "threads-nothing-en",

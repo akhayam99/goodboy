@@ -20,7 +20,8 @@ use tauri::{AppHandle, Manager, State, Window};
 use super::line::Line;
 use super::{SlackConnection, SlackError};
 use crate::util::lock_or_recover;
-use person::PersonReader;
+use person::{Key, PersonReader};
+use room::next_revision;
 use wire::{SlackPerson, TeamSnapshot};
 use world::{AppWorld, World};
 
@@ -129,8 +130,9 @@ impl SlackReaders {
             self.show(window, ask, None);
             return Ok(None);
         };
-        let person = match person_of(world.as_ref(), &workspace).await {
-            Ok(person) => person,
+        let asked = next_revision();
+        let (person, learned) = match person_of(world.as_ref(), &workspace).await {
+            Ok(known) => known,
             Err(error) => {
                 self.show(window, ask, None);
                 return Err(error);
@@ -143,11 +145,16 @@ impl SlackReaders {
             },
             started: self.reader_for(person.clone(), world),
         };
+        let key = (person.team_id, person.user_id);
         let shown = Shown {
-            workspace,
-            person: (person.team_id, person.user_id),
+            workspace: workspace.clone(),
+            person: key.clone(),
         };
         self.show(window, ask, Some(shown));
+        let reader = lock_or_recover(&self.0).readers.get(&key).cloned();
+        if let Some(reader) = reader {
+            reader.learn(&workspace, learned, asked);
+        }
         Ok(Some(watch))
     }
 
@@ -185,7 +192,10 @@ impl SlackReaders {
     }
 }
 
-async fn person_of(world: &dyn World, workspace_id: &str) -> Result<SlackConnection, SlackError> {
+async fn person_of(
+    world: &dyn World,
+    workspace_id: &str,
+) -> Result<(SlackConnection, Key), SlackError> {
     let line = Line::of_reader(
         world.base(),
         world.token_of(workspace_id)?,
@@ -197,7 +207,11 @@ async fn person_of(world: &dyn World, workspace_id: &str) -> Result<SlackConnect
             "slack answered auth.test without a workspace".to_string(),
         ));
     }
-    Ok(person)
+    let key = Key {
+        mark: line.pace().mark_of(&line.token),
+        rights: line.rights(),
+    };
+    Ok((person, key))
 }
 
 pub(crate) fn announce(app: &AppHandle, channel_id: &str) {

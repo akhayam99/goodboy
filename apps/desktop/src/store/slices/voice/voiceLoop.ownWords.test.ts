@@ -27,6 +27,10 @@ type SentenceParams = {
   readonly text: string;
 };
 
+type SayParams = SentenceParams & {
+  readonly source?: 'voice' | 'typed';
+};
+
 let store: StoryStore;
 let kit: ReturnType<typeof voiceTestKit>;
 let model: ReturnType<typeof scriptedVoiceModel>;
@@ -37,8 +41,8 @@ const send = ({ text }: SentenceParams): string =>
     final: true,
   });
 
-const say = ({ text }: SentenceParams) =>
-  store.getState().submitUtterance({ text, language: 'en', source: 'voice', ports: kit.ports });
+const say = ({ text, source = 'voice' }: SayParams) =>
+  store.getState().submitUtterance({ text, language: 'en', source, ports: kit.ports });
 
 const plan = () => store.getState().voicePlan;
 
@@ -65,6 +69,38 @@ describe('the words of a message sent by voice', () => {
       'fare il merge della branch e poi il deploy su staging',
     );
     expect(plan()?.steps[0]?.describe).toContain('fare il merge della branch');
+  });
+
+  it.each([
+    [
+      'Can you rename the... can you ask the lead to rename the branch name with a proper one?',
+      'Rename the branch to something clearer',
+      'rename the branch name with a proper one?',
+    ],
+    [
+      'puoi rinominare la\u2026 puoi chiedere al Lead di rinominare la branch con un nome sensato?',
+      'Rename the branch with a sensible name',
+      'rinominare la branch con un nome sensato?',
+    ],
+  ])('leave out a false start, and the card shows what goes: %s', async (said, written, sent) => {
+    model.say({ text: send({ text: written }) });
+
+    await say({ text: said });
+
+    expect(plan()?.steps[0]?.raw.text).toBe(sent);
+    expect(plan()?.steps[0]?.describe).toContain(sent);
+    expect(plan()?.steps[0]?.describe).not.toMatch(/can you|puoi/iu);
+  });
+
+  it.each([
+    { source: 'voice' as const, sent: 'add training to the parser' },
+    { source: 'typed' as const, sent: 'add hmm training to the the parser' },
+  ])('lose a filler and a repeat only when spoken: $source', async ({ source, sent }) => {
+    model.say({ text: send({ text: 'Train the parser' }) });
+
+    await say({ text: 'ask the Lead to add hmm training to the the parser', source });
+
+    expect(plan()?.steps[0]?.raw.text).toBe(sent);
   });
 
   it('are still the ones said when they go after a cancel and a second ask', async () => {

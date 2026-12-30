@@ -6,6 +6,7 @@ import type {
   TeamThreadKey,
   WorkspaceId,
 } from '@goodboy/types';
+import type { SlackRefusal } from '../../../features/integrations/slack/slackRefusalTypes';
 import type { MailReader } from '../../../features/mail/work/mailWorkTypes';
 import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
 import type {
@@ -37,7 +38,7 @@ export type TeamFeed = TeamKept &
     waiting: TeamWaiting | null;
   }>;
 
-export type TeamFailure = 'key' | 'away';
+export type TeamFailure = 'key' | 'mac' | 'away';
 
 export type TeamDraft = Readonly<{
   readBy: MailReader;
@@ -49,7 +50,7 @@ export type TeamDraft = Readonly<{
 export type TeamReply = Readonly<{
   text: string;
   step: 'writing' | 'sending' | 'refused' | 'unsure';
-  reason: string | null;
+  refusal: SlackRefusal | null;
   sinceTs: string | null;
   draft: TeamDraft | null;
 }>;

@@ -22,6 +22,12 @@ const SESSION_ARG = toolArgOf({
   isOptional: true,
 });
 const MEETING_ARG = toolArgOf({ name: 'meeting', shape: 'object', kind: 'meeting' });
+const RANGE_ARG = toolArgOf({
+  name: 'range',
+  shape: 'choice',
+  choices: ['today', 'yesterday', 'week', 'month'],
+  isOptional: true,
+});
 const PR_ARG = toolArgOf({ name: 'pullRequest', shape: 'object', kind: 'pullRequest' });
 
 export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
@@ -176,15 +182,7 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   look({
     name: 'look.meetings',
     description: 'Their recorded meetings, newest first.',
-    args: [
-      toolArgOf({ name: 'query', shape: 'text', isOptional: true }),
-      toolArgOf({
-        name: 'range',
-        shape: 'choice',
-        choices: ['today', 'yesterday', 'week', 'month'],
-        isOptional: true,
-      }),
-    ],
+    args: [toolArgOf({ name: 'query', shape: 'text', isOptional: true }), RANGE_ARG],
     isUntrusted: true,
   }),
   look({
@@ -212,11 +210,17 @@ export const LOOK_TOOLS: ReadonlyArray<VoiceTool> = [
   }),
   look({
     name: 'look.threads',
-    description: 'Slack threads in the public channels they follow.',
+    description: 'Slack threads of public channels they follow. named: who named them.',
     args: [
       toolArgOf({ name: 'query', shape: 'text', isOptional: true }),
       toolArgOf({ name: 'channel', shape: 'text', isOptional: true }),
-      toolArgOf({ name: 'show', shape: 'choice', choices: ['waiting'], isOptional: true }),
+      toolArgOf({
+        name: 'show',
+        shape: 'choice',
+        choices: ['waiting', 'named'],
+        isOptional: true,
+      }),
+      RANGE_ARG,
     ],
     isUntrusted: true,
   }),

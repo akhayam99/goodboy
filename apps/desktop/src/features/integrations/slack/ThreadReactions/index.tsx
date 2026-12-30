@@ -17,7 +17,7 @@ type Props = {
   readonly userNames: ReadonlyMap<string, string>;
   readonly emoji: SlackEmojiTable;
   readonly isDisabled?: boolean;
-  readonly onPress: (press: ReactionPress) => void;
+  readonly onPress: ((press: ReactionPress) => void) | null;
 };
 
 const NONE_HELD: ReadonlyMap<string, boolean> = new Map();
@@ -42,13 +42,15 @@ export const ThreadReactions = ({
         userNames={userNames}
         emoji={emoji}
         isDisabled={isDisabled}
-        onPress={({ name, isOn }) => onPress({ messageTs, name, isOn })}
+        onPress={onPress === null ? null : ({ name, isOn }) => onPress({ messageTs, name, isOn })}
       />
     ))}
-    <AddReactionButton
-      emoji={emoji}
-      isDisabled={isDisabled}
-      onPick={({ name }) => onPress({ messageTs, name, isOn: true })}
-    />
+    {onPress === null ? null : (
+      <AddReactionButton
+        emoji={emoji}
+        isDisabled={isDisabled}
+        onPick={({ name }) => onPress({ messageTs, name, isOn: true })}
+      />
+    )}
   </div>
 );

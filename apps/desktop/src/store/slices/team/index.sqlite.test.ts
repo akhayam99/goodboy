@@ -536,7 +536,7 @@ describe('a reply I wrote', () => {
     expect(reply()).toMatchObject({
       text: 'On it.',
       step: 'refused',
-      reason: 'This channel is archived.',
+      refusal: { text: 'This channel is archived.', fix: null, canSendAgain: false },
     });
   });
 
@@ -564,6 +564,54 @@ describe('a reply I wrote', () => {
     expect(await send()).toBe(true);
     expect(asks).toEqual(['post', 'look', 'look']);
     expect(reply()).toBeUndefined();
+  });
+
+  it('looks for a reply that something else refused, because Slack may have it', async () => {
+    await start([read()]);
+    stubStoryInvoke({
+      slack_post_reply: () => Promise.reject({ kind: 'blocked', message: '403' }),
+      slack_has_reply: () => false,
+    });
+    write('On it.');
+
+    expect(await send()).toBe(false);
+
+    expect(reply()).toMatchObject({
+      step: 'unsure',
+      refusal: { text: "Slack didn't answer this itself. It may have been sent." },
+    });
+  });
+
+  it('looks before every Send again, also after a no that came in between', async () => {
+    await start([read()]);
+    const asks: Array<string> = [];
+    const answers = [
+      { kind: 'timeout', message: 'too slow' },
+      { kind: 'rate_limited', message: 'ratelimited' },
+    ];
+    let isThere = false;
+    stubStoryInvoke({
+      slack_post_reply: () => {
+        asks.push('post');
+        return Promise.reject(answers.shift());
+      },
+      slack_has_reply: () => {
+        asks.push('look');
+        return isThere;
+      },
+    });
+    write('On it.');
+    await send();
+    await send();
+    expect(reply()).toMatchObject({
+      step: 'unsure',
+      refusal: { text: 'Slack asks to wait a moment.' },
+      sinceTs: HEAD,
+    });
+
+    isThere = true;
+    expect(await send()).toBe(true);
+    expect(asks).toEqual(['post', 'look', 'look', 'post', 'look']);
   });
 
   const lost = () => {
@@ -829,7 +877,7 @@ describe('a reply an agent drafted', () => {
     for (const step of ['sending', 'unsure'] as const) {
       useAppStore.setState({
         teamReplies: {
-          [key()]: { text: 'My own words', step, reason: null, sinceTs: HEAD, draft: null },
+          [key()]: { text: 'My own words', step, refusal: null, sinceTs: HEAD, draft: null },
         },
       });
       expect(land('A draft.', 'My own words')).toBe(false);

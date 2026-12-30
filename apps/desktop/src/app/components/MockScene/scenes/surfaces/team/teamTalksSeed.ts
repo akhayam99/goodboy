@@ -18,10 +18,24 @@ const FULL_RIGHTS = {
   canReadDirect: true,
   canReadGroupTalks: true,
   canReadMyGroups: true,
+  canReply: true,
+  canReact: true,
 } as const satisfies TeamReach['rights'];
+
+export const READ_ONLY_REACH: Pick<TeamReach, 'rights'> = {
+  rights: {
+    canReadPrivate: false,
+    canReadDirect: false,
+    canReadGroupTalks: false,
+    canReadMyGroups: false,
+    canReply: false,
+    canReact: false,
+  },
+};
 
 export const talksReachOf = ({ count }: Pick<Params, 'count'>): TeamReach => ({
   rights: FULL_RIGHTS,
+  keyTurn: 1,
   myGroupIds: ['S-PAYMENTS'],
   talksRead: count > 60 ? { done: 60, total: count } : { done: count, total: count },
 });

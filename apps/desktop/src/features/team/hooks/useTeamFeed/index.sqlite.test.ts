@@ -32,7 +32,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { ADA, ME, channelOf, nowAt, said } from '../../rows/testing/teamFixtures';
+import { ADA, ME, channelOf, nowAt, reachOf, said } from '../../rows/testing/teamFixtures';
 import type { TeamChannel } from '../../rows/teamSnapshot';
 import { useTeamFeed } from './index';
 
@@ -79,6 +79,7 @@ beforeEach(async () => {
     slack_snapshot: () => ({
       teamId: 'T1',
       userId: ME,
+      ...reachOf(),
       channels: [channel],
       threadFailures: [],
     }),
@@ -146,6 +147,8 @@ describe('useTeamFeed', () => {
   it.each([
     { kind: 'auth', failure: 'key' },
     { kind: 'no_token', failure: 'key' },
+    { kind: 'secret', failure: 'mac' },
+    { kind: 'credential', failure: 'mac' },
     { kind: 'timeout', failure: 'away' },
   ])('says what went wrong for $kind and tries again when the window comes back', async (row) => {
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

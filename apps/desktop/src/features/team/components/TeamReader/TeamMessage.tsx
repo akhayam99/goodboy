@@ -4,8 +4,9 @@ import { Paperclip } from '@goodboy/ui/icons';
 import { memo, useMemo } from 'react';
 import { useAppStore } from '../../../../store';
 import { slackMrkdwnToMarkdown } from '../../../integrations/slack/slackMrkdwnToMarkdown';
-import { ThreadReactions } from '../../../integrations/slack/ThreadReactions';
+import { ThreadReactions, type ReactionPress } from '../../../integrations/slack/ThreadReactions';
 import { useHeldReactions } from '../../hooks/useHeldReactions';
+import type { TeamReactionRefusedParams } from '../../../../store/slices/team/types';
 import type { TeamThreadMessage } from '../../rows/teamRowTypes';
 import { teamFaceOf } from '../../view/teamFaceOf';
 import { teamTimeOf } from '../../view/teamTimeOf';
@@ -20,12 +21,16 @@ type Props = {
   readonly words: TeamWords;
   readonly now: number;
   readonly onReacted: () => void;
+  readonly onRefusal: (params: TeamReactionRefusedParams) => void;
 };
 
 export const TeamMessage = memo(
-  ({ workspaceId, thread, message, isJoined, words, now, onReacted }: Props) => {
+  ({ workspaceId, thread, message, isJoined, words, now, onReacted, onRefusal }: Props) => {
     const held = useHeldReactions({ workspaceId, thread, messageTs: message.ts });
     const selfUserId = useAppStore((state) => state.teamFeeds[workspaceId]?.person.userId ?? null);
+    const canReact = useAppStore(
+      (state) => state.teamFeeds[workspaceId]?.reach.rights.canReact !== false,
+    );
     const pressTeamReaction = useAppStore((state) => state.pressTeamReaction);
     const face = teamFaceOf({ person: message, words });
     const { userNames, channelNames, emoji } = words;
@@ -33,26 +38,27 @@ export const TeamMessage = memo(
       () => slackMrkdwnToMarkdown({ text: message.text, userNames, channelNames, emoji }),
       [message.text, userNames, channelNames, emoji],
     );
+    const press = ({ messageTs, name, isOn }: ReactionPress): void => {
+      const pressed = { workspaceId, ...thread, messageTs, name, isOn, onRefusal };
+      void pressTeamReaction(pressed).then((isDone) => {
+        if (isDone) {
+          onReacted();
+        }
+      });
+    };
     const hasReactions = message.reactions.length > 0;
-    const reactions = (
-      <ThreadReactions
-        messageTs={message.ts}
-        reactions={message.reactions}
-        held={held}
-        selfUserId={selfUserId}
-        userNames={userNames}
-        emoji={emoji}
-        onPress={({ messageTs, name, isOn }) => {
-          void pressTeamReaction({ workspaceId, ...thread, messageTs, name, isOn }).then(
-            (isDone) => {
-              if (isDone) {
-                onReacted();
-              }
-            },
-          );
-        }}
-      />
-    );
+    const reactions =
+      !canReact && !hasReactions ? null : (
+        <ThreadReactions
+          messageTs={message.ts}
+          reactions={message.reactions}
+          held={held}
+          selfUserId={selfUserId}
+          userNames={userNames}
+          emoji={emoji}
+          onPress={canReact ? press : null}
+        />
+      );
     return (
       <div
         role="article"

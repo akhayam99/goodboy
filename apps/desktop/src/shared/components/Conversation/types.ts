@@ -36,6 +36,7 @@ export type ConversationCapabilities = {
 type ConversationPostParams = {
   readonly body: string;
   readonly threadId: string | null;
+  readonly postId: string;
 };
 
 type ConversationResolveParams = {

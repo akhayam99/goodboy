@@ -1,7 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { toCommandError } from '../../../../shared/lib/invokeCommand';
 import { useAppStore } from '../../../../store';
-import { isTeamKeyKind } from '../../rows/isTeamKeyKind';
+import { teamFailureOf } from '../../rows/teamFailureOf';
 import { teamReader } from '../../teamReader';
 
 type Params = {
@@ -77,7 +77,7 @@ export const startTeamWatch = ({ workspaceId }: Params): (() => void) => {
         return;
       }
       warn({ error });
-      const failure = isTeamKeyKind({ kind: toCommandError(error).kind }) ? 'key' : 'away';
+      const failure = teamFailureOf({ kind: toCommandError(error).kind });
       void useAppStore.getState().noteTeamFailure({ workspaceId, failure });
     }
   };

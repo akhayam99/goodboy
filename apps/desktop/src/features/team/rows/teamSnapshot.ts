@@ -55,10 +55,13 @@ export type TeamRights = {
   readonly canReadDirect: boolean;
   readonly canReadGroupTalks: boolean;
   readonly canReadMyGroups: boolean;
+  readonly canReply: boolean | null;
+  readonly canReact: boolean | null;
 };
 
 export type TeamReach = {
   readonly rights: TeamRights;
+  readonly keyTurn: number;
   readonly myGroupIds: ReadonlyArray<string>;
   readonly talksRead: {
     readonly done: number;

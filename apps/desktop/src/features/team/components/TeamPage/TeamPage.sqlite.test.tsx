@@ -286,6 +286,13 @@ describe('Team at rest', () => {
     await screen.findByText('Slack asks you to connect again', undefined, WAIT);
   });
 
+  it('never says that Slack asks for a new key when this Mac could not read it', async () => {
+    draw({ channels: [readChannel({ failure: 'secret' })] });
+
+    await screen.findByText("Your key couldn't be read on this Mac", undefined, WAIT);
+    expect(screen.queryByText('Slack asks you to connect again')).toBeNull();
+  });
+
   it('asks for the names again when Slack did not give them', async () => {
     let isAnswering = false;
     draw({

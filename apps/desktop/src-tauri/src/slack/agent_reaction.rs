@@ -51,7 +51,7 @@ pub(crate) async fn add_agent_reaction(
             way.landed(&write_id, &reaction.message_ts);
             settled(())
         }
-        Err(SlackError::Unconfirmed(_)) => {
+        Err(SlackError::Unconfirmed(_) | SlackError::Blocked { .. }) => {
             let changed = check_one_write(way.line, way.desk, way.db, &write_id).await;
             match changed.is_empty() {
                 true => Ok(in_doubt(write_id)),
