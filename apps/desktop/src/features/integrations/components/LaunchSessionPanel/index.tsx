@@ -8,13 +8,14 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { taskSourceOf } from '../../../../store/runtime/outsideText/taskSourceOf';
+import { linkedTaskSourceOf } from '../../../../store/runtime/outsideText/linkedTaskSourceOf';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { issueBriefKey } from '../../../../store/slices/issue-briefs/issueBriefKey';
 import { selectIssueBrief } from '../../../../store/slices/issue-briefs/selectIssueBrief';
 import type { IssueBriefSource } from '../../../../store/slices/issue-briefs/types';
 import { briefGoalText } from '../../shared/briefGoalText';
+import { seededTitleOf } from '../../shared/seededTitleOf';
 import { LaunchedNotice } from './LaunchedNotice';
 import { BriefStrip } from './BriefStrip';
 import { LaunchMountRow } from './LaunchMountRow';
@@ -38,6 +39,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly linkedSessionId: SessionId | null;
   readonly goalSeed: string;
+  readonly seedTitle?: string | null;
   readonly externalTask: ExternalTask;
   readonly startLabel: string;
   readonly briefSource: IssueBriefSource | null;
@@ -50,6 +52,7 @@ export const LaunchSessionPanel = ({
   workspaceId,
   linkedSessionId,
   goalSeed,
+  seedTitle = null,
   externalTask,
   startLabel,
   briefSource,
@@ -142,6 +145,7 @@ export const LaunchSessionPanel = ({
   const launch = async () => {
     setError(null);
     setBusy(true);
+    const title = briefTitle ?? seededTitleOf({ goal, seeds: outsideRef.current, seedTitle });
     try {
       const { session } = await createSession({
         workspaceId,
@@ -149,7 +153,7 @@ export const LaunchSessionPanel = ({
         ...(files.attachments.length > 0 && {
           attachmentInputs: await toAttachmentInputs(files.attachments),
         }),
-        ...(briefTitle !== null && { title: briefTitle }),
+        ...(title !== null && { title }),
         ...(mount !== null && projectId !== null && { projectId, projectReason: mount.reason }),
         externalTasks: [externalTask],
         outsideTexts: [
@@ -157,7 +161,7 @@ export const LaunchSessionPanel = ({
         ]
           .filter((text) => text !== '')
           .map((text) => ({
-            source: taskSourceOf({ identifier: externalTask.identifier }),
+            source: linkedTaskSourceOf({ task: externalTask }),
             text,
           })),
       });

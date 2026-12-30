@@ -160,6 +160,16 @@ describe('the merge train', () => {
     await first;
   });
 
+  it('starts one train when it is pressed twice before its code is there', async () => {
+    const press = () => store.getState().startMergeTrain({ cars: CARS, method: 'squash' });
+
+    const [first, second] = await Promise.all([press(), press()]);
+
+    expect(second).toEqual({ kind: 'busy' });
+    expect(first).toMatchObject({ kind: 'stopped', merged: 0 });
+    expect(store.getState().mergeTrain).toMatchObject({ cars: CARS, outcome: { kind: 'stopped' } });
+  });
+
   it('stops after this one when asked mid-run, and the stop cannot be asked twice', async () => {
     let release: (() => void) | undefined;
     store.setState({

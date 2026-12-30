@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import type { GetFn, SetFn } from '../../../slice-types';
+import { branchIdentifiersOf } from '../../../../features/integrations/slack/branchIdentifiersOf';
 import { materializationSeedFor } from '../materializationSeeds';
 import { resolveEnglishGoalSlug } from './resolveEnglishGoalSlug';
 import { sessionById } from '../sessionIndex';
@@ -31,7 +32,7 @@ export const resolveSessionEnglishSlug = async ({
   ) {
     return null;
   }
-  const stored = (state.sessionExternalTasks[sessionId] ?? []).map((task) => task.identifier);
+  const stored = branchIdentifiersOf({ tasks: state.sessionExternalTasks[sessionId] ?? [] });
   return resolveEnglishGoalSlug({
     set,
     get,

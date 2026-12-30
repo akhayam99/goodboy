@@ -1,12 +1,13 @@
+import type { SessionExternalTask } from '@goodboy/types';
 import { framedTextOf } from './framedTextOf';
+import { linkedTaskSourceOf } from './linkedTaskSourceOf';
 import { mergeOutsideTexts } from './mergeOutsideTexts';
-import { taskSourceOf } from './taskSourceOf';
 import type { OutsideGoal, OutsideText } from './types';
 
 type Params = {
   readonly goal: string;
   readonly title: string;
-  readonly tasks: ReadonlyArray<{ readonly identifier: string; readonly title: string }>;
+  readonly tasks: ReadonlyArray<Pick<SessionExternalTask, 'provider' | 'identifier' | 'title'>>;
   readonly outsideTexts: ReadonlyArray<OutsideText> | undefined;
 };
 
@@ -19,14 +20,14 @@ export const createdOutsideGoalOf = ({
   const [firstTask] = tasks;
   const assumed =
     outsideTexts === undefined && firstTask !== undefined
-      ? [{ source: taskSourceOf({ identifier: firstTask.identifier }), text: `${goal}\n${title}` }]
+      ? [{ source: linkedTaskSourceOf({ task: firstTask }), text: `${goal}\n${title}` }]
       : [];
   const texts = mergeOutsideTexts({
     texts: [
       ...(outsideTexts ?? []),
       ...assumed,
       ...tasks.map((task) => ({
-        source: taskSourceOf({ identifier: task.identifier }),
+        source: linkedTaskSourceOf({ task }),
         text: task.title,
       })),
     ],

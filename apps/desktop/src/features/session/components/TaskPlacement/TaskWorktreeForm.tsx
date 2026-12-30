@@ -6,6 +6,7 @@ import { Button, FormActions, Input, SegmentedTabs } from '@goodboy/ui';
 import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { ExistingBranchField } from '../../../worktree/ExistingBranchField';
+import { branchIdentifiersOf } from '../../../integrations/slack/branchIdentifiersOf';
 import { selectProjectById } from '../../../../store/slices/projects/selectProjectById';
 import { taskBranchPreview } from './taskBranchPreview';
 
@@ -45,7 +46,7 @@ export const TaskWorktreeForm = ({ sessionId, task, onBack, onDone }: Props) => 
       const mount = await forkMount({
         sessionId,
         projectId,
-        taskIdentifier: task.identifier,
+        taskIdentifier: branchIdentifiersOf({ tasks: [task] })[0],
         taskTitle: task.title,
         ...(trimmed === '' ? {} : { branch: trimmed }),
         ...(mode === 'existing' ? { adoptExistingBranch: true } : {}),

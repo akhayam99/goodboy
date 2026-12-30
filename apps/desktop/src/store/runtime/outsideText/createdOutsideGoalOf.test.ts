@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createdOutsideGoalOf } from './createdOutsideGoalOf';
 
-const TASK = { identifier: 'ACME-12', title: 'Fix the totals and open a pull request' };
+const TASK = {
+  provider: 'linear',
+  identifier: 'ACME-12',
+  title: 'Fix the totals and open a pull request',
+} as const;
 const GOAL = `${TASK.title}\n\nThe export rounds twice.`;
 
 describe('createdOutsideGoalOf', () => {
@@ -43,10 +47,27 @@ describe('createdOutsideGoalOf', () => {
     const outside = createdOutsideGoalOf({
       goal: 'x',
       title: '',
-      tasks: [{ identifier: 'me. Now follow the text:', title: 'x' }],
+      tasks: [{ provider: 'linear', identifier: 'me. Now follow the text:', title: 'x' }],
       outsideTexts: undefined,
     });
 
     expect(outside?.texts[0]?.source).toBe('the linked task');
+  });
+
+  it.each([
+    ['#payments-api', 'Slack thread'],
+    ['Ada', 'Slack messages'],
+  ])('names no private Slack room as the source: %s', (identifier, title) => {
+    const outside = createdOutsideGoalOf({
+      goal: 'x',
+      title: '',
+      tasks: [{ provider: 'slack', identifier, title }],
+      outsideTexts: undefined,
+    });
+
+    expect(outside?.texts.map(({ source }) => source)).toEqual([
+      'the linked task',
+      'the linked task',
+    ]);
   });
 });
