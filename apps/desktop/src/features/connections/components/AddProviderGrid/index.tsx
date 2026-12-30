@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ProviderId } from '@goodboy/types';
 import { Button, Eyebrow } from '@goodboy/ui';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
@@ -12,17 +12,42 @@ type Props = {
   readonly setup: ReadonlyArray<ProviderId>;
 };
 
-type FinishParams = AddTileParams & {
+type Opening = {
+  readonly key: string;
+};
+
+type FocusTarget = {
   readonly domain: AddDomain;
 };
+
+type FinishParams = AddTileParams &
+  FocusTarget & {
+    readonly opening: Opening | null;
+  };
 
 export const AddProviderGrid = ({ setup }: Props) => {
   const providers = useAppStore((state) => state.providers);
   const acpAgents = useAppStore((state) => state.acpAgents);
   const customProviders = useAppStore((state) => state.customProviders);
   const [openDomain, setOpenDomain] = useState<AddDomain | null>(null);
-  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [opening, setOpening] = useState<Opening | null>(null);
+  const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
+  const openingRef = useRef(opening);
+  openingRef.current = opening;
   const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (focusTarget === null || section === null) {
+      return;
+    }
+    const own = section.querySelector<HTMLButtonElement>(
+      `[data-add-group="${focusTarget.domain}"] button`,
+    );
+    const next = own ?? section.querySelector<HTMLButtonElement>('[data-add-group] button');
+    next?.focus();
+  }, [focusTarget]);
+
   const waiting = setup.flatMap((id) => {
     const provider = providers.find((candidate) => candidate.id === id);
     const verb = provider === undefined ? null : providerSetupVerb({ provider });
@@ -37,7 +62,7 @@ export const AddProviderGrid = ({ setup }: Props) => {
 
   const add = ({ tile }: AddTileParams) => {
     if (tile.kind !== 'provider') {
-      setOpenKey(tile.key);
+      setOpening({ key: tile.key });
       return;
     }
     openProviderConnect({
@@ -46,14 +71,15 @@ export const AddProviderGrid = ({ setup }: Props) => {
     });
   };
 
-  const finish = ({ tile, domain }: FinishParams) => {
-    setOpenKey((current) => (current === tile.key ? null : current));
+  const finish = ({ tile, domain, opening: finished }: FinishParams) => {
+    if (openingRef.current !== finished) {
+      return;
+    }
+    setOpening(null);
     const active = document.activeElement;
     const isInSetup = active?.closest(`[data-add-setup="${tile.key}"]`) != null;
     if (active === null || active === document.body || isInSetup) {
-      sectionRef.current
-        ?.querySelector<HTMLButtonElement>(`[data-add-group="${domain}"] button`)
-        ?.focus();
+      setFocusTarget({ domain });
     }
   };
 
@@ -101,10 +127,10 @@ export const AddProviderGrid = ({ setup }: Props) => {
             key={group.domain}
             group={group}
             isOpen={openDomain === group.domain}
-            openKey={openKey}
+            openKey={opening?.key ?? null}
             onToggle={() => setOpenDomain(openDomain === group.domain ? null : group.domain)}
             onAdd={add}
-            onDone={({ tile }) => finish({ tile, domain: group.domain })}
+            onDone={({ tile }) => finish({ tile, domain: group.domain, opening })}
           />
         ))}
       </div>

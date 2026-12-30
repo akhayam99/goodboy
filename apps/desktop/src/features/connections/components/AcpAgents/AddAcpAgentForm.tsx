@@ -13,7 +13,10 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
   const form = useAddAcpAgent({ preset, onDone });
   const isBusy = form.phase === 'testing' || form.phase === 'saving';
   const isTested = form.phase === 'tested' || form.phase === 'saving';
-  const isEveryToolAsked = preset?.isEveryToolAsked === true;
+  const isEveryToolAsked =
+    preset?.isEveryToolAsked === true &&
+    form.command.trim() === preset.command &&
+    form.argsText.trim() === preset.argsText;
   const isReady = form.name.trim() !== '' && form.command.trim() !== '';
 
   return (
