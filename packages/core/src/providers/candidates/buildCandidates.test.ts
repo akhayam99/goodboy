@@ -313,6 +313,20 @@ describe('buildCandidates', () => {
     expect(list.rows.find((row) => row.cause === null)?.provider).toBe('anthropic');
   });
 
+  it('strikes a provider whose scout runs no commands, for browser work only', () => {
+    const inputs = candidateInputsOf({ on: ['copilot', 'anthropic', 'codex'] });
+    const need = { role: 'scout', size: 'medium', scope: 'helper' } as const;
+    const inBrowser = build({ inputs, need: { ...need, isInBrowser: true } });
+
+    expect(new Set(causesOf({ list: inBrowser, provider: 'copilot' }))).toEqual(
+      new Set(['no-browser']),
+    );
+    expect(inBrowser.rows.find((row) => row.cause === null)?.provider).toBe('anthropic');
+    expect(build({ inputs, need }).rows.find((row) => row.cause === null)?.provider).toBe(
+      'copilot',
+    );
+  });
+
   it('keeps the writer family and says so when no other family is left', () => {
     const list = build({
       inputs: candidateInputsOf({ on: ['codex'] }),

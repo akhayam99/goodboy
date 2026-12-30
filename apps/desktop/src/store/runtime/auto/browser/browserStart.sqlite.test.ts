@@ -56,6 +56,46 @@ const doneWith = ({ world, index }: WorldParams & { readonly index: number }): P
 };
 
 describe('the click that starts a scout in the browser', () => {
+  it('asks for a provider whose scout can work in the browser, for browser work only', async () => {
+    const world = await setup();
+    const asked = world.state.ports.routingRequests.at(-1);
+    await startWith({ world, tabId: 'live-7' });
+    const checkedAgain = world.state.ports.routingRequests.slice(1);
+
+    expect(asked?.isInBrowser).toBe(true);
+    expect(checkedAgain.every((request) => request.isInBrowser === true)).toBe(true);
+
+    const reading = await makeRuntimeWorld();
+    await userSays({ world: reading, id: 'outbox-acme', text: 'why did the traffic fall' });
+    await autoDelegates({ world: reading, spec: [{ job: 'scout', brief: 'read the repo' }] });
+    expect(reading.state.ports.routingRequests.at(-1)?.isInBrowser).toBeUndefined();
+  });
+
+  it('does not start a scout kept on a provider that cannot work in the browser', async () => {
+    const world = await makeRuntimeWorld();
+    world.state.ports.setRouting({
+      kind: 'ready',
+      provider: 'copilot',
+      model: 'gpt-5.5',
+      effort: null,
+      reason: 'first in your order that fits',
+      proposal: 'none',
+    });
+    await userSays({ world, id: 'outbox-acme', text: 'why did the traffic fall' });
+    await autoDelegates({
+      world,
+      spec: [{ job: 'scout', brief: 'read why the traffic fell', browser: SITE }],
+    });
+    await autoTurnEnds({ world });
+    const message = 'Copilot: runs no commands in a scout, so it cannot work in the browser.';
+    world.state.ports.setRouting({ kind: 'blocked', code: 'no_provider', message });
+    await startWith({ world, tabId: 'live-7' });
+
+    expect(world.state.ports.childTurns).toHaveLength(0);
+    expect((await rowsOf({ world }))[0]?.state).toBe('settled');
+    expect(world.errors).toEqual([]);
+  });
+
   it('refuses a yes that brings no tab and keeps the card', async () => {
     const world = await setup();
     const row = await waitingOf({ world });

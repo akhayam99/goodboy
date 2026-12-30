@@ -209,6 +209,8 @@ export {
 
 export { buildCandidates } from './candidates/buildCandidates';
 
+export { canScoutUseBrowser } from './candidates/canScoutUseBrowser';
+
 export { bestCandidate } from './candidates/bestCandidate';
 
 export { checkPick, type CheckedPick } from './candidates/checkPick';

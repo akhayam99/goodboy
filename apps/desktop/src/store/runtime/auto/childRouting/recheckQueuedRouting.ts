@@ -1,5 +1,5 @@
-import type { AutoDelegationRole } from '@goodboy/core/auto';
-import type { CandidateCause } from '@goodboy/core/providers';
+import { browserAskOf, type AutoDelegationRole } from '@goodboy/core/auto';
+import { canScoutUseBrowser, type CandidateCause } from '@goodboy/core/providers';
 import {
   patchQueuedAutoDelegationRoutingStatement,
   type AutoDelegation,
@@ -23,6 +23,7 @@ const REPLACING_CAUSES: ReadonlyArray<CandidateCause> = [
   'budget',
   'outside-run',
   'failed-start',
+  'no-browser',
   'no-access',
 ];
 
@@ -52,6 +53,7 @@ export const recheckQueuedRouting = async ({
     role,
     inputs: inputRefsOf({ delegation }),
   });
+  const isInBrowser = browserAskOf({ request: delegation.request }) !== null;
   const outcome = await ctx.ports.resolveRouting({
     sessionId: tree.sessionId,
     role,
@@ -65,10 +67,16 @@ export const recheckQueuedRouting = async ({
     promptText: textFieldOf({ source: delegation.request, key: 'task' }) ?? '',
     writerFamily,
     failedStarts,
+    ...(isInBrowser && { isInBrowser }),
   });
   const stored = textFieldOf({ source: routing, key: 'provider' });
   const isStoredFailed = stored !== null && failedStarts.some((provider) => provider === stored);
-  if (outcome.kind === 'blocked' && (isStoredFailed || outcome.cause === 'no-access')) {
+  const isStoredOutOfBrowser =
+    isInBrowser && stored !== null && !canScoutUseBrowser({ provider: stored });
+  if (
+    outcome.kind === 'blocked' &&
+    (isStoredFailed || isStoredOutOfBrowser || outcome.cause === 'no-access')
+  ) {
     return { kind: 'blocked', code: outcome.code, message: outcome.message };
   }
   if (

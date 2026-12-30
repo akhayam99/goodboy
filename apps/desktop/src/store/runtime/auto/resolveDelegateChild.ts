@@ -309,6 +309,7 @@ export const resolveDelegateChild = async ({
     agentLock: retryAgentLockOf({ retry, continueWith }),
     writerFamily,
     failedStarts,
+    ...(browserAsk !== null && { isInBrowser: true }),
     ...(child.ignoredEffort !== undefined && { ignoredEffort: child.ignoredEffort }),
     ...(namedModel !== null && { isModelNamed: true }),
     ...(notedNoAccess.length > 0 && { notedNoAccess }),

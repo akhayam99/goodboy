@@ -223,6 +223,45 @@ describe('the model an Auto child runs on', () => {
     expect(JSON.stringify(outcome)).toContain('cannot limit its shell to git commands');
   });
 
+  it.each(PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp'))(
+    'routes a scout in the browser on %s, or says why it cannot',
+    async (id) => {
+      useAppStore.setState({ providers: [providerInfo({ id })] });
+      const scout: RoutingRequest = { ...request({ difficulty: 'standard' }), role: 'scout' };
+
+      const reading = await resolveWith({ request: scout });
+      const inBrowser = await resolveWith({ request: { ...scout, isInBrowser: true } });
+
+      expect(reading).toMatchObject({ kind: 'ready', provider: id });
+      if (id === 'copilot') {
+        expect(inBrowser).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+        expect(JSON.stringify(inBrowser)).toContain('so it cannot work in the browser');
+        return;
+      }
+      expect(inBrowser).toEqual(reading);
+    },
+  );
+
+  it('moves a scout in the browser off Copilot, also when the Lead or a lock asks for it', async () => {
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'copilot' }), providerInfo({ id: 'codex' })],
+    });
+    const scout: RoutingRequest = { ...request({}), role: 'scout', isInBrowser: true };
+    const model = MODEL_CATALOGS.copilot[0]?.key ?? '';
+
+    const asked = await resolveWith({
+      request: { ...scout, fields: { provider: 'copilot', model } },
+    });
+    const locked = await resolveWith({
+      request: { ...scout, agentLock: { provider: 'copilot', model, effort: null } },
+    });
+
+    expect(await resolveWith({ request: scout })).toMatchObject({ provider: 'codex' });
+    expect(asked).toMatchObject({ kind: 'ready', provider: 'codex', cause: 'no-browser' });
+    expect(locked).toMatchObject({ kind: 'blocked' });
+    expect(JSON.stringify(locked)).toContain('so it cannot work in the browser');
+  });
+
   it('blocks when the conversation is not open', async () => {
     const outcome = await resolveWith({ request: { ...request({}), sessionId: aSession().id } });
 

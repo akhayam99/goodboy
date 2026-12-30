@@ -9,6 +9,7 @@ import {
 import {
   bestCandidate,
   buildCandidates,
+  canScoutUseBrowser,
   catalogModelForId,
   checkPick,
   providersAtLimit,
@@ -30,6 +31,7 @@ import {
 } from '@goodboy/types';
 import { type WeightClass } from '@goodboy/types/weights';
 import { autoChildPool } from '../../../../features/auto/autoChildPool';
+import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import { autoRoutableProviders } from '../../../../features/providers/autoRoutableProviders';
 import { workflowAvailabilitySnapshot } from '../../../../features/workflows/workflowAvailabilitySnapshot';
 import type { AppStore } from '../../../store';
@@ -70,6 +72,16 @@ type ProviderOfParams = {
 
 const childProviderOf = ({ value }: ProviderOfParams): ProviderId =>
   PROVIDER_IDS.find((candidate) => candidate === value) ?? 'anthropic';
+
+type LockedOutParams = {
+  readonly provider: ProviderId;
+};
+
+const lockedOutOfBrowser = ({ provider }: LockedOutParams): RoutingOutcome => ({
+  kind: 'blocked',
+  code: 'no_provider',
+  message: `This agent is set to ${PROVIDER_LABEL[provider]}, where a scout runs no commands, so it cannot work in the browser. Start a new scout, or say so to the user in one sentence.`,
+});
 
 type ScopeParams = {
   readonly state: AppStore;
@@ -144,6 +156,7 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
         }),
         refused: selectNoAccessModels({ state }),
         nowMs,
+        ...(request.isInBrowser === true && { isInBrowser: true }),
         ...(weight !== undefined && { weight }),
         ...(offer !== undefined && { offer }),
       }),
@@ -441,6 +454,7 @@ const resolveWeighted = ({
     scope: 'helper',
     writerFamily: request.writerFamily ?? null,
     failedStarts: request.failedStarts ?? null,
+    isInBrowser: request.isInBrowser === true,
   } as const;
   if (parsed.kind === 'missing') {
     const { effort, ignored } = askedEffortOf({ value: request.fields.effort });
@@ -512,6 +526,13 @@ export const resolveChildRouting = async ({
   const scope = scopeOf({ state, request, session, nowMs, turns: finished });
   if (request.stepLock != null || request.agentLock != null) {
     const locked = resolveLocked({ state, request, session, nowMs, scope });
+    if (
+      locked.kind === 'ready' &&
+      request.isInBrowser === true &&
+      !canScoutUseBrowser({ provider: locked.provider })
+    ) {
+      return lockedOutOfBrowser({ provider: childProviderOf({ value: locked.provider }) });
+    }
     if (request.isModelNamed !== true) {
       return locked;
     }

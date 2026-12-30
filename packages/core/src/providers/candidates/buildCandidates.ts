@@ -11,6 +11,7 @@ import { getProviderModelPrice } from '../model-price';
 import type { HiddenModels } from '../modelVisibility';
 import { resolveRoleChoice, roleModelChoices } from '../role-models';
 import { providerWeightPick, type WeightPick } from '../weights/providerWeightPick';
+import { canScoutUseBrowser } from './canScoutUseBrowser';
 import type { CandidateCause } from './candidateCauses';
 import { modelFamily } from './modelFamily';
 import type {
@@ -63,6 +64,9 @@ const standingCause = ({ provider, inputs, need }: ProviderParams): CandidateCau
   }
   if (isIn({ list: need.failedStarts, provider })) {
     return 'failed-start';
+  }
+  if (need.isInBrowser === true && !canScoutUseBrowser({ provider })) {
+    return 'no-browser';
   }
   return null;
 };

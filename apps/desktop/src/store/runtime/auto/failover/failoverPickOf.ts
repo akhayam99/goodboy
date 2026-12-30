@@ -1,4 +1,4 @@
-import type { AutoDelegationRole } from '@goodboy/core/auto';
+import { browserAskOf, type AutoDelegationRole } from '@goodboy/core/auto';
 import type { AutoDelegation, AutoTree } from '@goodboy/db';
 import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
@@ -48,6 +48,7 @@ export const failoverPickOf = async ({
       inputs: inputRefsOf({ delegation }),
     }),
     failedStarts: [from],
+    ...(browserAskOf({ request: delegation.request }) !== null && { isInBrowser: true }),
   });
   if (outcome.kind !== 'ready') {
     return null;

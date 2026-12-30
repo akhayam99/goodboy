@@ -16,6 +16,7 @@ const CAUSE_WORDS: Readonly<Partial<Record<CandidateCause, string>>> = {
   cooldown: 'its provider is cooling down after a limit',
   hidden: 'it is hidden in Models',
   'no-access': 'it is not on the account',
+  'no-browser': 'a scout there runs no commands, so it cannot work in the browser',
   'cli-too-old': 'its CLI is too old for this model',
   'unknown-model': 'it is not a model this build knows',
 };

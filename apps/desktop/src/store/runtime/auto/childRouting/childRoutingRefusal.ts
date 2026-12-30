@@ -3,7 +3,12 @@ import type {
   OrchestratorModelOption,
   WorkflowRoutingAvailabilitySnapshot,
 } from '@goodboy/core/orchestrator';
-import { limitsChipOf, selectableModels, type HiddenModels } from '@goodboy/core/providers';
+import {
+  canScoutUseBrowser,
+  limitsChipOf,
+  selectableModels,
+  type HiddenModels,
+} from '@goodboy/core/providers';
 import type { ProviderId, ProviderLimitWindowKind, ProviderLimits } from '@goodboy/types';
 import type { WeightClass } from '@goodboy/types/weights';
 import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
@@ -23,6 +28,7 @@ type Params = Readonly<{
   hidden?: HiddenModels;
   refused?: HiddenModels;
   nowMs: number;
+  isInBrowser?: boolean;
   weight?: WeightClass;
   offer?: WeightClass | null;
 }>;
@@ -92,10 +98,14 @@ const providerBlockOf = ({
   hidden = {},
   refused = {},
   nowMs,
+  isInBrowser = false,
   weight,
 }: ProviderBlockParams): string => {
   if (role === 'git' && !isAutoGitConfined({ provider })) {
     return 'cannot limit its shell to git commands, so it never runs the git agent';
+  }
+  if (isInBrowser && !canScoutUseBrowser({ provider })) {
+    return 'runs no commands in a scout, so it cannot work in the browser';
   }
   if (!pool.includes(provider)) {
     return 'turned off for this workspace';

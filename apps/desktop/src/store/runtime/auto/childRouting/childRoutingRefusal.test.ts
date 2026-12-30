@@ -52,6 +52,15 @@ describe('childRoutingRefusal', () => {
     expect(message).toContain('Codex: cannot limit its shell to git commands');
   });
 
+  it('says a scout of Copilot cannot work in the browser, for browser work only', () => {
+    const scout = { ...BASE, role: 'scout', connected: ['copilot'], pool: ['copilot'] } as const;
+
+    expect(childRoutingRefusal({ ...scout, isInBrowser: true })).toContain(
+      'Copilot: runs no commands in a scout, so it cannot work in the browser.',
+    );
+    expect(childRoutingRefusal(scout)).not.toContain('browser');
+  });
+
   it('names Cursor and Codex with their own reason for every role, confinement never among them', () => {
     for (const role of ['implementer', 'scout'] as const) {
       const message = childRoutingRefusal({ ...BASE, role, connected: ['cursor', 'codex'] });
