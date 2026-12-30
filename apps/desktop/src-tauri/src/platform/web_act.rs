@@ -1,5 +1,6 @@
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
+use std::cell::OnceCell;
 use std::time::Duration;
 
 use tauri::{Runtime, Webview};
@@ -38,15 +39,38 @@ fn bounded(answer: String) -> Option<String> {
     (answer.len() <= MAX_ANSWER_BYTES).then_some(answer)
 }
 
+fn kept_or_made<T: Clone>(kept: &OnceCell<T>, make: impl FnOnce() -> Option<T>) -> Option<T> {
+    if let Some(value) = kept.get() {
+        return Some(value.clone());
+    }
+    let made = make()?;
+    Some(kept.get_or_init(|| made).clone())
+}
+
 #[cfg(target_os = "macos")]
 mod apple {
+    use std::cell::OnceCell;
     use std::ffi::CString;
     use std::panic::AssertUnwindSafe;
     use std::sync::mpsc::SyncSender;
 
     use block2::RcBlock;
+    use objc2::rc::Retained;
     use objc2::runtime::{AnyObject, Bool};
     use objc2::{class, exception, msg_send};
+
+    thread_local! {
+        static KEPT_WORLD: OnceCell<Retained<AnyObject>> = const { OnceCell::new() };
+    }
+
+    fn kept_world() -> Option<Retained<AnyObject>> {
+        KEPT_WORLD.with(|kept| {
+            super::kept_or_made(kept, || {
+                let name = text_of(super::WORLD)?;
+                unsafe { msg_send![class!(WKContentWorld), worldWithName: name] }
+            })
+        })
+    }
 
     fn text_of(value: &str) -> Option<*mut AnyObject> {
         let c_text = CString::new(value).ok()?;
@@ -99,18 +123,13 @@ mod apple {
             return;
         }
         let started = exception::catch(AssertUnwindSafe(|| {
-            let (Some(body), Some(arguments), Some(world_name)) = (
+            let (Some(body), Some(arguments), Some(world)) = (
                 text_of(call.body),
                 dictionary_of(call.arguments),
-                text_of(super::WORLD),
+                kept_world(),
             ) else {
                 return false;
             };
-            let world: *mut AnyObject =
-                unsafe { msg_send![class!(WKContentWorld), worldWithName: world_name] };
-            if world.is_null() {
-                return false;
-            }
             let done = sender.clone();
             let handler = RcBlock::new(move |result: *mut AnyObject, _error: *mut AnyObject| {
                 let _ = done.try_send(rust_text_of(result));
@@ -122,7 +141,7 @@ mod apple {
                     callAsyncJavaScript: body,
                     arguments: arguments,
                     inFrame: no_frame,
-                    inContentWorld: world,
+                    inContentWorld: &*world,
                     completionHandler: &*handler
                 ]
             };
@@ -212,6 +231,36 @@ mod tests {
     fn gives_the_script_the_same_limit_the_caller_waits_for() {
         assert_eq!(deadline_after(1_000), 4_000);
         assert_eq!(deadline_after(i64::MAX), i64::MAX);
+    }
+
+    #[test]
+    fn keeps_what_it_made_for_the_next_call_and_tries_again_after_a_miss() {
+        use std::rc::Rc;
+
+        let kept = OnceCell::new();
+        assert!(kept_or_made::<Rc<str>>(&kept, || None).is_none());
+        let first = kept_or_made(&kept, || Some(Rc::from("goodboyAct"))).expect("made");
+        let alive = Rc::downgrade(&first);
+        drop(first);
+
+        let second = kept_or_made(&kept, || panic!("made twice")).expect("kept");
+
+        assert!(Rc::ptr_eq(&alive.upgrade().expect("still alive"), &second));
+    }
+
+    #[test]
+    fn the_world_is_made_in_one_place_and_kept() {
+        let source = include_str!("web_act.rs");
+        let shipped = source.split("mod tests").next().expect("the code");
+        let made: Vec<&str> = shipped
+            .lines()
+            .filter(|line| line.contains("worldWithName"))
+            .collect();
+
+        assert_eq!(made.len(), 1);
+        let before = shipped.split("worldWithName").next().expect("before it");
+        assert!(before.ends_with("msg_send![class!(WKContentWorld), "));
+        assert!(before.contains("super::kept_or_made(kept, || {"));
     }
 
     #[test]

@@ -211,7 +211,10 @@ A yes covers a fingerprint made in the page: the address, the facts of the contr
 its attributes that decide what happens, and every field of the form in order, with
 hidden and disabled ones, file names and full values. The fingerprint stays in the
 content world under a random key, the last 8 are kept and they go with the page. Rust
-holds only the address and the key, and a key the page does not hold is `changed`. What
+holds only the address and the key, and a key the page does not hold is `changed`. The
+refs that `controls` hands out live in the same world, so a ref stays good until the page
+goes, and `kept_world` holds that world for the life of the app
+([../traps/browser.md](../traps/browser.md)). What
 the person reads stays cut and redacted. A form whose hidden field changes on a timer
 while the ask waits, such as a refreshed token, ends the yes with `changed`.
 An act is two calls. The `outline` op compares the fingerprint, shows the outline for
