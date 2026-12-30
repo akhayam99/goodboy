@@ -6,6 +6,7 @@ export type AcpPreset = {
   readonly installCommand: string | null;
   readonly signInStep: string | null;
   readonly sourceUrl: string;
+  readonly isEveryToolAsked?: boolean;
 };
 
 export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
@@ -71,5 +72,35 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     installCommand: 'curl -fsSL https://junie.jetbrains.com/install.sh | bash',
     signInStep: 'junie in a terminal and choose Continue with JetBrains account',
     sourceUrl: 'https://junie.jetbrains.com/docs/junie-cli-acp.html',
+  },
+  {
+    key: 'cline',
+    name: 'Cline',
+    command: 'cline',
+    argsText: '--acp',
+    installCommand: 'npm i -g cline',
+    signInStep: 'cline auth in a terminal',
+    sourceUrl: 'https://docs.cline.bot/usage/acp',
+    isEveryToolAsked: true,
+  },
+  {
+    key: 'goose',
+    name: 'Goose',
+    command: 'goose',
+    argsText: 'acp',
+    installCommand:
+      'curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash',
+    signInStep: 'goose configure in a terminal',
+    sourceUrl: 'https://goose-docs.ai/docs/guides/zed',
+    isEveryToolAsked: true,
+  },
+  {
+    key: 'devin',
+    name: 'Devin',
+    command: 'devin',
+    argsText: 'acp',
+    installCommand: 'curl -fsSL https://cli.devin.ai/install.sh | bash',
+    signInStep: 'devin auth login in a terminal',
+    sourceUrl: 'https://docs.devin.ai/cli/reference/commands',
   },
 ];
