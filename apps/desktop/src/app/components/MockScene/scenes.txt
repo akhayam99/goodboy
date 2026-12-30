@@ -712,6 +712,7 @@ mail-pile
 mail-questions
 mail-reading
 mail-refreshing
+mail-search
 mail-sent-missing
 mail-session
 mail-task

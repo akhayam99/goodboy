@@ -1,13 +1,12 @@
-import { StatusDot, cn } from '@goodboy/ui';
+import { StatusDot } from '@goodboy/ui';
 
 type Props = {
   readonly isUnread: boolean;
-  readonly isAtEdge?: boolean;
 };
 
-export const MailUnreadDot = ({ isUnread, isAtEdge = false }: Props) =>
+export const MailUnreadDot = ({ isUnread }: Props) =>
   isUnread ? (
-    <span className={cn('absolute inset-y-0 flex items-center', isAtEdge ? 'left-0' : 'left-1')}>
+    <span className="absolute inset-y-0 left-0.5 flex items-center">
       <StatusDot tone="primary" size="sm" ariaLabel="Not opened yet" />
     </span>
   ) : null;

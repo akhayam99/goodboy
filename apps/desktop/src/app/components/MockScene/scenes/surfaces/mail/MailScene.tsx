@@ -5,6 +5,7 @@ import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { installMailScene, type MailSceneVariant } from './mailSceneSeed';
+import { useSceneSearch } from './useSceneSearch';
 
 type Props = {
   readonly variant: MailSceneVariant;
@@ -38,6 +39,7 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   unsigned: ['See why'],
   pile: ['Newsletters'],
   notices: ['Notices'],
+  search: ['Search mail'],
   locked: ['Notices', 'Open Acme Search Team'],
   closed: ['Notices', 'Open Harborline sign in'],
   account: ['Open Acme Pay Developers'],
@@ -91,6 +93,8 @@ export const MailScene = ({ variant }: Props) => {
     match: 'contains',
     intervalMs: CLICK_MS,
   });
+
+  useSceneSearch({ isReady, words: variant === 'search' ? 'acme' : null });
 
   if (!isReady) {
     return null;

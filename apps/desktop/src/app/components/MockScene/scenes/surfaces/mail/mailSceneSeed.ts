@@ -32,6 +32,7 @@ import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
   | 'home'
+  | 'search'
   | 'open'
   | 'letter'
   | 'letter-question'

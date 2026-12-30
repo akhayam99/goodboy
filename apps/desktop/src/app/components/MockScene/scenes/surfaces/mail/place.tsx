@@ -26,6 +26,7 @@ export const MAIL_PLACE_SCENES = {
   'mail-unsigned': () => <MailScene variant="unsigned" />,
   'mail-pile': () => <MailScene variant="pile" />,
   'mail-notices': () => <MailScene variant="notices" />,
+  'mail-search': () => <MailScene variant="search" />,
   'mail-locked': () => <MailScene variant="locked" />,
   'mail-closed': () => <MailScene variant="closed" />,
   'mail-account': () => <MailScene variant="account" />,

@@ -64,7 +64,7 @@ export const MailPileRow = ({
             />
           ))}
         </ul>
-        <div className="flex min-w-0 items-center gap-default px-tight">
+        <div className="flex min-w-0 items-center gap-default px-3">
           {shown.length < pile.entries.length ? (
             <Button variant="quiet" isFlush onClick={onShowAll}>
               {`Show all ${pile.entries.length}`}
