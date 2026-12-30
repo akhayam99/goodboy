@@ -48,6 +48,10 @@ describe('the Team scenes', () => {
     ['team-moved-note', 'Slack threads moved to Team'],
     ['team-talks-many', 'Reading 60 of 312'],
     ['team-bell', 'Nora Vale named you'],
+    ['team-task', 'Draft by Claude, from this thread'],
+    ['team-task-long', /^Draft by Claude, from the first and the last/],
+    ['team-task-no-link', "Slack didn't give the link of this thread."],
+    ['team-task-made', 'LED-12 is created'],
   ] as const)('draws %s', async (id, text) => {
     draw({ id });
 
@@ -61,6 +65,14 @@ describe('the Team scenes', () => {
     fireEvent.click(forYou.getAllByRole('button', { name: 'Done' })[0] ?? document.body);
 
     await waitFor(() => expect(forYou.getAllByRole('listitem')).toHaveLength(1), WAIT);
+  });
+
+  it('puts the link of the task in the reply of the share scene', async () => {
+    draw({ id: 'team-task-share' });
+
+    const reply = await screen.findByRole('textbox', { name: /^Reply in/ }, WAIT);
+    expect(reply).toHaveProperty('value', 'LED-12 https://linear.app/harborline/issue/LED-12');
+    screen.getByRole('button', { name: 'Open LED-12' });
   });
 
   it('opens the thread in the thread scene', async () => {

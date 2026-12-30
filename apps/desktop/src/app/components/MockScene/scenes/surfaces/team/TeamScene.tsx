@@ -39,6 +39,11 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
   'draft-slow': [OPEN_REFUND, 'Reply', 'Draft it'],
   'draft-failed': [OPEN_REFUND, 'Reply', 'Draft it'],
   'session-private': ['The draft of the launch note', 'Start a session'],
+  task: [OPEN_REFUND, 'Create a task'],
+  'task-long': ['Open Maximiliana', 'Create a task'],
+  'task-no-link': [OPEN_REFUND, 'Create a task'],
+  'task-made': [OPEN_REFUND, 'Create a task', 'Create in Linear'],
+  'task-share': [OPEN_REFUND, 'Create a task', 'Create in Linear', 'Share it in the thread'],
   talk: ['Open Nora Vale, Wrote'],
   'talk-session': ['Open Nora Vale, Wrote'],
   'talk-sessions': ['Open Nora Vale, Wrote'],
@@ -83,7 +88,7 @@ export const TeamScene = ({ variant }: Props) => {
   useSceneClicks({
     isReady,
     labels: CLICKS[variant] ?? NO_CLICKS,
-    selector: 'button',
+    selector: 'button:not(:disabled)',
     match: 'contains',
     intervalMs: CLICK_MS,
   });

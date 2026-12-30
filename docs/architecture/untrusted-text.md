@@ -96,6 +96,14 @@ A mail is stranger text. The builders in
   and nothing of the mail, on a provider the app can hold to reading. A session gets the mail only when the person asks,
   inside `untrustedBlock`, and starts at initiative level 2.
 
+The draft of a task (`taskDraftOf` in `apps/desktop/src/features/tracker-create/`)
+goes through the same readers with the same frame and the same mask, for a
+thread as for a mail. The quote comes masked and framed from its source
+(`threadTaskSourceOf`, `mailTaskSourceOf`), and the answer is masked again. A
+link the quote does not hold is refused. `harmlessTaskTextOf` drops an `@` before
+a name and a `/` that starts a line, in the draft and in the title that stands in
+for it, so a stranger's words cannot ping anyone on the host or give it an order.
+
 A Slack thread follows the same rules in `apps/desktop/src/features/team/work/`.
 `threadQuoteOf` masks each message on its own before any cut, because the mask
 reads 20,000 characters at most, and frames each one apart. `maskKeys` runs on

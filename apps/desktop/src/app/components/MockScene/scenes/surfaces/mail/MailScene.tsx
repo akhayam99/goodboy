@@ -31,6 +31,8 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   'code-offer': ['Open Nora Vale', 'Is this bug real?'],
   'code-found': ['Open Nora Vale', 'Is this bug real?'],
   session: ['Open Dana Ortiz', 'Start a session'],
+  task: ['Open Nora Vale', 'Create a task'],
+  'task-made': ['Open Nora Vale', 'Create a task', 'Choose', 'Ledger', 'Create in Linear'],
   check: ['Open Northwind Parcel', 'Check sender'],
   imitation: ['See why', 'Not cascadia'],
   unsigned: ['See why'],
@@ -83,7 +85,7 @@ export const MailScene = ({ variant }: Props) => {
   useSceneClicks({
     isReady,
     labels: CLICKS[variant],
-    selector: 'button',
+    selector: 'button:not(:disabled), [role="option"]',
     match: 'contains',
     intervalMs: CLICK_MS,
   });
