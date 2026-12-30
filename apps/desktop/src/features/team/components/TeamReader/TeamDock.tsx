@@ -147,10 +147,7 @@ export const TeamDock = ({
           canDraft={canDraft}
           onDrafted={dock.foldChat}
           onClose={closeForm}
-          onSent={() => {
-            closeForm();
-            onSent();
-          }}
+          onSent={onSent}
         />
       ) : null}
       {isResting ? (
