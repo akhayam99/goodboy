@@ -1,3 +1,5 @@
+import { isSentenceStart } from './isSentenceStart';
+import { isSafeSwap } from './words/isSafeSwap';
 import { soundKeysOf } from './words/soundKeysOf';
 
 type Params = {
@@ -94,6 +96,7 @@ const wordMatchesOf = ({ tokens, words }: WordsParams): ReadonlyArray<Match> => 
   const found: Match[] = [];
   for (let start = 0; start < tokens.length && words.size > 0; start += 1) {
     const lead = WORD_LEAD.exec(tokens[start] ?? '')?.[0] ?? '';
+    const isAtSentenceStart = isSentenceStart({ before: tokens[start - 1] ?? '' });
     for (
       let length = 1;
       length <= MAX_WORD_WINDOW && start + length <= tokens.length;
@@ -108,7 +111,7 @@ const wordMatchesOf = ({ tokens, words }: WordsParams): ReadonlyArray<Match> => 
       const name = soundKeysOf({ text: parts.join('') })
         .map((key) => words.get(key))
         .find((word) => word !== undefined);
-      if (name !== undefined) {
+      if (name !== undefined && isSafeSwap({ parts, word: name, isAtSentenceStart })) {
         found.push({ name, lead, start, length, distance: 0 });
       }
     }

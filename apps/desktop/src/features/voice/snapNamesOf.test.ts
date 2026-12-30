@@ -62,6 +62,31 @@ describe('snapNamesOf', () => {
     expect(snapNamesOf({ text: heard, names: [], words: mendingWordsOf({ words }) })).toBe(mended);
   });
 
+  it.each([
+    ['Sara', 'il lavoro sar\u00e0 pronto domani'],
+    ['Sara', 'Sar\u00e0 pronto domani'],
+    ['Steele', 'change the style of the card'],
+    ['Steele', 'Done. Style is next'],
+    ['Blake', 'a black border'],
+    ['Diana', 'parlo di Anna'],
+    ['Conte', 'vengo con te'],
+    ['README', 'read me the answer'],
+  ])('never lets the learned word %s spoil %j', (word, text) => {
+    const words = mendingWordsOf({ words: [{ word, isLearned: true, usedAt: 0 }] });
+    expect(snapNamesOf({ text, names: [], words })).toBe(text);
+  });
+
+  it.each([
+    ['Cascadia', 'ask kaskadia today', 'ask Cascadia today'],
+    ['Cascadia', 'Kaskadia is late', 'Cascadia is late'],
+    ['Acme', 'we call acme today', 'we call Acme today'],
+    ['Acme', 'we call Akme today', 'we call Acme today'],
+    ['README', 'open the readme', 'open the README'],
+  ])('still mends the learned word %s in %j', (word, heard, mended) => {
+    const words = mendingWordsOf({ words: [{ word, isLearned: true, usedAt: 0 }] });
+    expect(snapNamesOf({ text: heard, names: [], words })).toBe(mended);
+  });
+
   it('leaves the text alone when there are no names', () => {
     expect(snapNamesOf({ text: 'Legger Core', names: [] })).toBe('Legger Core');
   });
