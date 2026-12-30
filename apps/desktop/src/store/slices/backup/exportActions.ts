@@ -8,19 +8,6 @@ import {
 import type { GetFn, SetFn } from '../../slice-types';
 import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 
-export const setBackupExportGroup = (set: SetFn, get: GetFn) => {
-  return ({
-    group,
-    value,
-  }: {
-    readonly group: keyof ExportGroups;
-    readonly value: boolean;
-  }): void => {
-    set({ backupExportGroups: { ...get().backupExportGroups, [group]: value } });
-    void loadBackupExportPreview(set, get)();
-  };
-};
-
 export const loadBackupExportPreview = (set: SetFn, get: GetFn) => {
   return async (): Promise<void> => {
     set({ backupExportPhase: 'previewing', backupExportError: null });
@@ -37,25 +24,6 @@ export const loadBackupExportPreview = (set: SetFn, get: GetFn) => {
         backupExportError: formatError(error),
       });
     }
-  };
-};
-
-export const setBackupFindingIncluded = (set: SetFn, get: GetFn) => {
-  return ({
-    fingerprint,
-    included,
-  }: {
-    readonly fingerprint: string;
-    readonly included: boolean;
-  }): void => {
-    const current = get().backupExportLeaveOut;
-    set({
-      backupExportLeaveOut: included
-        ? current.filter((value) => value !== fingerprint)
-        : current.includes(fingerprint)
-          ? current
-          : [...current, fingerprint],
-    });
   };
 };
 
@@ -103,11 +71,5 @@ export const writeBackupExport = (set: SetFn, get: GetFn) => {
       request: { path, groups, leaveOut },
     });
     return isWritten ? path : null;
-  };
-};
-
-export const resetBackupExport = (set: SetFn) => {
-  return (): void => {
-    set({ backupExportPhase: 'idle', backupExportError: null, backupExportedPath: null });
   };
 };

@@ -1520,7 +1520,7 @@
   },
   "apps/desktop/src/features/backup/components/BackupPage/ExportGroupsSection.tsx": {
     "@typescript-eslint/naming-convention": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/desktop/src/features/backup/components/BackupPage/ImportPreviewSection.tsx": {
@@ -1531,19 +1531,11 @@
   "apps/desktop/src/features/backup/components/BackupPage/LeftOutFindings.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
-    },
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/backup/components/BackupPage/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 9
-    }
-  },
-  "apps/desktop/src/features/backup/components/BackupPage/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/bootstrap/MoveReport/index.test.tsx": {
@@ -6489,11 +6481,6 @@
   "apps/desktop/src/store/slices/attachments/saveGoalAttachments.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2
-    }
-  },
-  "apps/desktop/src/store/slices/backup/exportActions.ts": {
-    "@typescript-eslint/naming-convention": {
-      "count": 4
     }
   },
   "apps/desktop/src/store/slices/backup/index.test.ts": {

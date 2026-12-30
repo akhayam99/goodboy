@@ -14,6 +14,7 @@ mod load;
 pub(crate) mod mac;
 mod message;
 mod mime;
+mod sleeper;
 mod text;
 mod vault;
 pub(crate) mod watch;

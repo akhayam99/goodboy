@@ -21,6 +21,8 @@ fn request(accounts: Vec<MailAccount>) -> MailListRequest {
         accounts,
         since: 1_750_000_000_000,
         can_open_mail: true,
+        is_fresh: false,
+        is_pressed: false,
     }
 }
 
@@ -118,6 +120,8 @@ async fn quitting_mail_during_a_look_does_not_ask_for_a_new_read() {
     let notify: Notify = Arc::new(move |_: &str| *told.lock().unwrap() += 1);
     let set = WatchSet::default();
     set.replace(WatchPlan {
+        window: "main".to_string(),
+        is_restart: false,
         accounts: vec![mac_account("robin@acme.example")],
         deps: deps_of(mac.clone()),
         timings: WatchTimings {

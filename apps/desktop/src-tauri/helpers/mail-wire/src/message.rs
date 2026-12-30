@@ -10,6 +10,7 @@ pub enum Verb {
     Alive,
     Accounts,
     Boxes,
+    Fetch,
     Newest,
     Mails,
     Open,

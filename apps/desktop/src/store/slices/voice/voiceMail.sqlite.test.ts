@@ -133,6 +133,7 @@ const connect = async ({ items, whole }: ConnectParams): Promise<void> => {
       isWaking: false,
       isBusy: false,
       waitMs: 0,
+      listedAt: null,
     },
   });
   await store.getState().connectMailAccount({

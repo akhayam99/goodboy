@@ -38,6 +38,11 @@ export type MailBoardPile = {
   readonly entries: ReadonlyArray<MailEntry>;
 };
 
+export type MailOpenPile = {
+  readonly name: MailPileName;
+  readonly isWhole: boolean;
+};
+
 export type MailBoard = {
   readonly you: ReadonlyArray<MailEntry>;
   readonly know: ReadonlyArray<MailEntry>;

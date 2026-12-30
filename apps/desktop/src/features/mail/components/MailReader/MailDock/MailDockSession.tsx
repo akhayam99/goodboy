@@ -1,5 +1,6 @@
 import { Button, Checkbox, Input } from '@goodboy/ui';
-import type { MailDockState, MailSessionForm } from '../../../hooks/useMailDock/mailDockTypes';
+import type { MailDockState } from '../../../hooks/useMailDock/mailDockTypes';
+import type { MailSessionForm } from '../../../work/mailDeskTypes';
 
 type Props = {
   readonly state: MailDockState;
@@ -15,7 +16,7 @@ export const MailDockSession = ({ state: dock, form }: Props) => (
         autoFocus
         value={form.goal}
         placeholder="What should the session do?"
-        onChange={(event) => dock.setSession({ ...form, goal: event.target.value })}
+        onChange={(event) => dock.setSession({ form: { ...form, goal: event.target.value } })}
       />
     </label>
     <div className="flex min-w-0 items-center justify-end gap-tight">
@@ -23,10 +24,10 @@ export const MailDockSession = ({ state: dock, form }: Props) => (
         <Checkbox
           label="Add the text of the mail"
           checked={form.isQuoted}
-          onChange={(isQuoted) => dock.setSession({ ...form, isQuoted })}
+          onChange={(isQuoted) => dock.setSession({ form: { ...form, isQuoted } })}
         />
       </span>
-      <Button variant="ghost" onClick={() => dock.setSession(null)}>
+      <Button variant="ghost" onClick={() => dock.setSession({ form: null })}>
         Cancel
       </Button>
       <Button

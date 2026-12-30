@@ -34,6 +34,7 @@ export const workMails: WorldBuilder = ({ fx, commandId }) => {
                 isFirstContact: false,
                 lockedIds: [],
                 closedIds: [],
+                oldHashes: [],
                 mails: [mail],
                 sender: mail.from,
                 lastMailAt: mail.at,

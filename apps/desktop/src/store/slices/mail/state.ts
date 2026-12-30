@@ -2,6 +2,7 @@ import type { MailWorkspaceAccount } from '@goodboy/db';
 import type { MailAsk, MailLook } from '../../../features/mail/look/mailLookTypes';
 import type { MailLock } from '../../../features/mail/rules/mailRuleTypes';
 import type { MailboxKind } from '../../../features/mail/connect/mailboxKind';
+import type { MailDesk } from '../../../features/mail/work/mailDeskTypes';
 import type { MailChatTurn } from '../../../features/mail/work/mailChatTypes';
 import type {
   MailAccount,
@@ -58,11 +59,14 @@ export type MailState = {
   readonly mailConnected: Readonly<Partial<Record<WorkspaceId, MailConnected>>>;
   readonly mailMoves: ReadonlyArray<MailMove>;
   readonly mailInboxes: Readonly<Partial<Record<WorkspaceId, MailInbox>>>;
+  readonly mailRefreshing: Readonly<Partial<Record<WorkspaceId, boolean>>>;
+  readonly mailSlow: Readonly<Partial<Record<WorkspaceId, boolean>>>;
   readonly mailMarks: ReadonlyArray<MailMark>;
   readonly mailHides: ReadonlyArray<MailHide>;
   readonly mailSealed: Readonly<Partial<Record<string, MailLock>>>;
   readonly mailError: string | null;
   readonly mailChats: Readonly<Partial<Record<string, ReadonlyArray<MailChatTurn>>>>;
+  readonly mailDesks: Readonly<Partial<Record<string, MailDesk>>>;
   readonly mailLooks: Readonly<Partial<Record<WorkspaceId, MailLook>>>;
   readonly mailAsks: Readonly<Partial<Record<WorkspaceId, MailAsk>>>;
   readonly mailOnScreen: Readonly<Partial<Record<WorkspaceId, string | null>>>;
@@ -76,11 +80,14 @@ export const mailInitialState: MailState = {
   mailConnected: {},
   mailMoves: [],
   mailInboxes: {},
+  mailRefreshing: {},
+  mailSlow: {},
   mailMarks: [],
   mailHides: [],
   mailSealed: {},
   mailError: null,
   mailChats: {},
+  mailDesks: {},
   mailLooks: {},
   mailAsks: {},
   mailOnScreen: {},

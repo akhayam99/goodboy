@@ -1,6 +1,7 @@
 import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 import { askMailDraft } from './askMailDraft';
+import { changeMailDesk } from './changeMailDesk';
 import { clearMailChat } from './clearMailChat';
 import { connectMacMail } from './connectMacMail';
 import { connectMailAccount } from './connectMailAccount';
@@ -52,6 +53,7 @@ export const createMailSlice = ({ set, get }: SliceDeps) => {
     beginMailTurn: beginMailTurn({ set, get }),
     settleMailTurn: settleMailTurn({ set, get }),
     dropMailTurn: dropMailTurn({ set }),
+    changeMailDesk: changeMailDesk({ set }),
     clearMailChat: clearMailChat({ set }),
     loadMailLook: later((actions) => actions.loadMailLook),
     askMailDraft: askMailDraft({ set }),

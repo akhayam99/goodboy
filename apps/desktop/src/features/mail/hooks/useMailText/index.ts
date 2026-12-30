@@ -15,6 +15,7 @@ export type MailTextRead = {
   readonly linkHosts: ReadonlyArray<string>;
   readonly isReading: boolean;
   readonly isJudged: boolean;
+  readonly hasUndrawn: boolean;
   readonly error: string | null;
 };
 
@@ -99,6 +100,7 @@ export const useMailText = ({ message }: Params): MailTextRead => {
     linkHosts,
     isReading: key !== null && own === null && !isLate,
     isJudged: key === null || own !== null,
+    hasUndrawn: (whole?.undrawn ?? '').trim() !== '',
     error: own?.error ?? null,
   };
 };

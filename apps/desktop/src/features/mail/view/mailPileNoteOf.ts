@@ -7,7 +7,9 @@ type Params = { readonly pile: MailPile };
 const sendersOf = ({ pile }: Params): number =>
   new Set(
     pile.rows.flatMap((row) =>
-      row.mails.filter((mail) => mail.box === 'inbox').map((mail) => mail.from.address),
+      row.mails
+        .filter((mail) => mail.box === 'inbox')
+        .map((mail) => mail.from.address.toLowerCase()),
     ),
   ).size;
 

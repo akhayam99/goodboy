@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use tauri::{AppHandle, Emitter, State};
+use tauri::{Emitter, Manager, State, Window};
 
 use super::account::{blocking, Deps};
 use super::connect::{connect_with, forget_with};
@@ -78,9 +78,11 @@ pub async fn mail_text(
 #[tauri::command]
 pub async fn mail_watch(
     accounts: Vec<MailAccount>,
-    app: AppHandle,
+    is_restart: bool,
+    window: Window,
     watches: State<'_, WatchSet>,
 ) -> Result<(), MailError> {
+    let app = window.app_handle().clone();
     let notify: Notify = Arc::new(move |account_id: &str| {
         let payload = MailChanged {
             account_id: account_id.to_string(),
@@ -90,6 +92,8 @@ pub async fn mail_watch(
         }
     });
     watches.replace(WatchPlan {
+        window: window.label().to_string(),
+        is_restart,
         accounts,
         deps: Deps::native(),
         timings: WatchTimings::default(),

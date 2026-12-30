@@ -28,7 +28,7 @@ export type DockAskState = {
   readonly reader: DockReader | null;
   readonly question: string;
   readonly isAnswering: boolean;
-  readonly setQuestion: (question: string) => void;
+  readonly setQuestion: (params: DockAskedParams) => void;
   readonly ask: (params: DockAskedParams) => Promise<void>;
   readonly stopAnswer: () => Promise<void>;
 };

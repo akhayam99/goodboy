@@ -14,6 +14,8 @@ export const probeFailureMessage = ({ result }: Params): string => {
         : `${result.host} answered ${result.status}. Nothing was saved.`;
     case 'unreachable':
       return `${result.host} didn't answer. Nothing was saved.`;
+    case 'tooLarge':
+      return `${result.host} sent a model list larger than ${result.limitMb} MB. Nothing was saved.`;
     case 'badAnswer':
       return `${result.host} answered, but not with a model list. Nothing was saved.`;
     case 'invalidUrl':
