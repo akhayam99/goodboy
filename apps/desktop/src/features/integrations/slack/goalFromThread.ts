@@ -2,6 +2,7 @@ import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
 import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecrets';
 import { composeGoal } from '../shared/composeGoal';
 import type { SlackMessage } from './client';
+import { PRIVATE_SLACK_TITLES } from './PRIVATE_SLACK_TITLES';
 import { slackMrkdwnToMarkdown } from './slackMrkdwnToMarkdown';
 
 const GOAL_CHAR_CAP = 2000;
@@ -38,10 +39,10 @@ const newestOf = ({ lines }: LinesParams): ReadonlyArray<string> => {
 
 const headingOf = ({ isTalk, count, isWhole }: HeadingParams): string => {
   if (!isTalk) {
-    return 'Slack thread';
+    return PRIVATE_SLACK_TITLES.thread;
   }
   if (isWhole) {
-    return 'Slack messages';
+    return PRIVATE_SLACK_TITLES.talk;
   }
   return count === 1 ? 'The last Slack message' : `The last ${count} Slack messages`;
 };

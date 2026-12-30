@@ -8,7 +8,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { taskSourceOf } from '../../../../store/runtime/outsideText/taskSourceOf';
+import { linkedTaskSourceOf } from '../../../../store/runtime/outsideText/linkedTaskSourceOf';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { issueBriefKey } from '../../../../store/slices/issue-briefs/issueBriefKey';
@@ -161,7 +161,7 @@ export const LaunchSessionPanel = ({
         ]
           .filter((text) => text !== '')
           .map((text) => ({
-            source: taskSourceOf({ identifier: externalTask.identifier }),
+            source: linkedTaskSourceOf({ task: externalTask }),
             text,
           })),
       });
