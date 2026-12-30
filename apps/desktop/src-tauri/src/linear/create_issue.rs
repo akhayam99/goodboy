@@ -54,8 +54,8 @@ struct CreatePayload {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct CreateResponse {
-    #[serde(rename = "issueCreate")]
     issue_create: CreatePayload,
 }
 

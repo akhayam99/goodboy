@@ -65,8 +65,9 @@ struct IssueType {
 }
 
 #[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
 struct IssueTypes {
-    #[serde(rename = "issueTypes", default)]
+    #[serde(default)]
     issue_types: Vec<IssueType>,
 }
 
