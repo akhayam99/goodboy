@@ -1,5 +1,5 @@
 import { browserAskOf, type AutoDelegationRole } from '@goodboy/core/auto';
-import { canScoutUseBrowser, type CandidateCause } from '@goodboy/core/providers';
+import type { CandidateCause } from '@goodboy/core/providers';
 import {
   patchQueuedAutoDelegationRoutingStatement,
   type AutoDelegation,
@@ -8,6 +8,7 @@ import {
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import type { AgentVerbContext } from '../verbContext';
 import { askedEffortOf } from './askedEffortOf';
+import { BROWSERLESS_PROVIDERS } from './browserlessProviders';
 import { inputRefsOf } from './inputRefsOf';
 import { routingPickOf } from './routingPickOf';
 import { failedStartsOf } from './failedStartsOf';
@@ -72,7 +73,7 @@ export const recheckQueuedRouting = async ({
   const stored = textFieldOf({ source: routing, key: 'provider' });
   const isStoredFailed = stored !== null && failedStarts.some((provider) => provider === stored);
   const isStoredOutOfBrowser =
-    isInBrowser && stored !== null && !canScoutUseBrowser({ provider: stored });
+    isInBrowser && BROWSERLESS_PROVIDERS.some((provider) => provider === stored);
   if (
     outcome.kind === 'blocked' &&
     (isStoredFailed || isStoredOutOfBrowser || outcome.cause === 'no-access')

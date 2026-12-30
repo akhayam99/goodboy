@@ -316,7 +316,7 @@ describe('buildCandidates', () => {
   it('strikes a provider whose scout runs no commands, for browser work only', () => {
     const inputs = candidateInputsOf({ on: ['copilot', 'anthropic', 'codex'] });
     const need = { role: 'scout', size: 'medium', scope: 'helper' } as const;
-    const inBrowser = build({ inputs, need: { ...need, isInBrowser: true } });
+    const inBrowser = build({ inputs, need: { ...need, browserless: ['copilot'] } });
 
     expect(new Set(causesOf({ list: inBrowser, provider: 'copilot' }))).toEqual(
       new Set(['no-browser']),

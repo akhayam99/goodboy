@@ -75,6 +75,7 @@ const routed = ({
       fields,
       promptText: 'update the retry policy in ledger-core',
       isModelNamed,
+      isInBrowser: false,
     },
     nowMs: 0,
     turns: [],
@@ -189,7 +190,6 @@ describe('a model named as the Lead model menu prints it, on a backup provider',
       role: 'reviewer',
       fields: { model: 'Sonnet 5.6' },
       isModelNamed: true,
-      isInBrowser: false,
     });
 
     expect(control).toMatchObject({ kind: 'ready', provider: 'anthropic', model: 'sonnet-5.6' });

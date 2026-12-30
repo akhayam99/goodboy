@@ -5,7 +5,6 @@ import type {
 } from '@goodboy/core/orchestrator';
 import {
   candidateCauseTextOf,
-  canScoutUseBrowser,
   limitsChipOf,
   selectableModels,
   type HiddenModels,
@@ -16,6 +15,7 @@ import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import type { ProviderCooldowns } from '../../../../features/providers/routing';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { formatIntl } from '../../../../shared/utils/time/formatIntl';
+import { BROWSERLESS_PROVIDERS } from './browserlessProviders';
 
 type Params = Readonly<{
   role: AutoDelegationRole;
@@ -105,7 +105,7 @@ const providerBlockOf = ({
   if (role === 'git' && !isAutoGitConfined({ provider })) {
     return 'cannot limit its shell to git commands, so it never runs the git agent';
   }
-  if (isInBrowser && !canScoutUseBrowser({ provider })) {
+  if (isInBrowser && BROWSERLESS_PROVIDERS.includes(provider)) {
     return candidateCauseTextOf({ cause: 'no-browser' });
   }
   if (!pool.includes(provider)) {
