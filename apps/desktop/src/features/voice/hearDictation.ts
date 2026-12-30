@@ -11,6 +11,7 @@ import { finishDictation } from './finishDictation';
 import { holdOfTranscript } from './holdOfTranscript';
 import type { VoiceTranscript } from './voiceTypes';
 import { vocabularyOf } from './vocabularyOf';
+import { mendingWordsOf } from './words/mendingWordsOf';
 
 type Params = {
   readonly transcript: VoiceTranscript;
@@ -23,6 +24,11 @@ type HoldParams = Params & {
 
 type FailParams = Pick<HoldParams, 'getState' | 'hold'> & {
   readonly error: string;
+};
+
+type KnownWords = {
+  readonly names: ReadonlyArray<string>;
+  readonly words: ReadonlyMap<string, string>;
 };
 
 const showFailure = ({ getState, hold, error }: FailParams): void => {
@@ -58,6 +64,15 @@ const closeWritten = ({ hold, getState }: Pick<HoldParams, 'getState' | 'hold'>)
   getState().voiceDictateEnd();
 };
 
+const knownWordsOf = ({ getState }: Pick<Params, 'getState'>): KnownWords => {
+  const state = getState();
+  const { voiceWords } = state;
+  return {
+    names: [...vocabularyOf({ state }), ...voiceWords.map(({ word }) => word)],
+    words: mendingWordsOf({ words: voiceWords }),
+  };
+};
+
 const hearPartial = ({ transcript, getState, hold }: HoldParams): void => {
   if (hold !== dictationHoldPort.current) {
     return;
@@ -72,7 +87,7 @@ const hearPartial = ({ transcript, getState, hold }: HoldParams): void => {
     pendingWords: transcript.pendingWords,
   });
   if (!hold.isComposing) {
-    applyDictation({ hold, dictated, names: vocabularyOf({ state: getState() }) });
+    applyDictation({ hold, dictated, ...knownWordsOf({ getState }) });
   }
 };
 
@@ -90,17 +105,18 @@ const hearFinal = ({ transcript, getState, hold }: HoldParams): void => {
     }
     return;
   }
-  const isWritten = applyDictation({
-    hold,
-    dictated,
-    names: vocabularyOf({ state: getState() }),
-  });
+  const isWritten = applyDictation({ hold, dictated, ...knownWordsOf({ getState }) });
   if (!isWritten) {
     giveUp({ hold, getState });
     showFailure({ getState, hold, error: DICTATION_CLOSED_ERROR });
     return;
   }
-  finishDictation({ hold, heard: transcript.committed });
+  finishDictation({
+    hold,
+    heard: transcript.committed,
+    language: transcript.language,
+    getState,
+  });
   closeWritten({ hold, getState });
 };
 

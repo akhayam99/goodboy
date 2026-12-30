@@ -10,11 +10,13 @@ import { dictationCaretPort } from './dictationCaretPort';
 import type { Dictated } from './dictationTextOf';
 import { joinDictation } from './joinDictation';
 import { laterWordsOf } from './laterWordsOf';
+import { snapNamesOf } from './snapNamesOf';
 
 type Params = {
   readonly hold: DictationHold;
   readonly dictated: Dictated;
   readonly names: ReadonlyArray<string>;
+  readonly words: ReadonlyMap<string, string>;
 };
 
 type CaretParams = Pick<Params, 'hold'> & {
@@ -38,11 +40,14 @@ const roomOf = ({ hold }: Pick<Params, 'hold'>): number => {
   return max < 0 ? Number.POSITIVE_INFINITY : max - hold.before.length - hold.after.length;
 };
 
-export const applyDictation = ({ hold, dictated, names }: Params): boolean => {
+export const applyDictation = ({ hold, dictated, names, words }: Params): boolean => {
   if (!isHoldOpen({ hold }) || !rebaseHold({ hold })) {
     return false;
   }
-  const text = laterWordsOf({ heard: dictated.text, kept: hold.kept });
+  const text = laterWordsOf({ heard: dictated.text, kept: hold.kept })
+    .split('\n')
+    .map((line) => (words.size === 0 ? line : snapNamesOf({ text: line, names: [], words })))
+    .join('\n');
   hold.heard = dictated.text;
   if (text === '' && hold.applied === null) {
     return true;

@@ -8,6 +8,8 @@ import { isBegunBeforeAsk } from './listening/isBegunBeforeAsk';
 import { snapNamesOf } from './snapNamesOf';
 import { snapTargetsOf } from './snapTargetsOf';
 import type { VoiceTranscript } from './voiceTypes';
+import { mendingWordsOf } from './words/mendingWordsOf';
+import { usedWordsOf } from './words/usedWordsOf';
 
 type Params = {
   readonly transcript: VoiceTranscript;
@@ -34,6 +36,9 @@ export const hearTranscript = async ({
     void state.noteVoiceLanguage({
       language: transcript.language,
       settled: transcript.settled ?? null,
+    });
+    void state.noteVoiceWordsUsed({
+      words: usedWordsOf({ text: transcript.committed, words: state.voiceWords }),
     });
   }
   if (transcript.phrase !== undefined) {
@@ -73,7 +78,11 @@ export const hearTranscript = async ({
     return;
   }
   const language = transcript.language === '' ? null : transcript.language;
-  const text = snapNamesOf({ text: transcript.committed, names: snapTargetsOf({ state }) });
+  const text = snapNamesOf({
+    text: transcript.committed,
+    names: snapTargetsOf({ state }),
+    words: mendingWordsOf({ words: state.voiceWords }),
+  });
   const ports = await portsOrNull({ loadPorts });
   if (getState().voiceHeard?.id !== heard.id) {
     return;

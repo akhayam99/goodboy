@@ -5,6 +5,7 @@ import type { DictationHold, DictationTarget } from '../../shared/dictation/dict
 import { selectionOf } from '../../shared/dictation/selectionOf';
 import { watchHold } from '../../shared/dictation/watchHold';
 import { watchUndo } from '../../shared/dictation/watchUndo';
+import { settleCorrections } from './words/settleCorrections';
 
 type Params = {
   readonly target: DictationTarget;
@@ -35,6 +36,7 @@ export const beginDictation = ({ target, getState }: Params): void => {
   const start = isCaretPending ? pending.caret : selection.start;
   const end = isCaretPending ? pending.caret : selection.end;
   leaveCurrent();
+  settleCorrections({ element, getState });
   const hold: DictationHold = {
     fieldId,
     element,

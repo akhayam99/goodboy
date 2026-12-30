@@ -7,6 +7,7 @@ export type FinishedDictation = {
   readonly field: DictationField;
   readonly captureId: string | null;
   readonly heard: string;
+  readonly language: string;
   readonly written: string;
   readonly span: TextSpan;
   readonly value: string;
