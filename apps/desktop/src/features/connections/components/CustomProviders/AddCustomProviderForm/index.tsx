@@ -1,5 +1,6 @@
 import { providerFlags, type CustomPreset } from '@goodboy/core/providers';
 import { Button, EmptyLine, FormActions, Input, Notice, SearchField } from '@goodboy/ui';
+import { pluralize } from '../../../../../shared/utils/pluralize';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
 import { probeNoticeOf } from '../probeNoticeOf';
@@ -139,7 +140,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
             disabled={enabledCount === 0}
             onClick={() => void form.save()}
           >
-            {`Add ${enabledCount} models`}
+            {`Add ${pluralize(enabledCount, 'model')}`}
           </Button>
         ) : (
           <Button

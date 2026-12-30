@@ -141,6 +141,10 @@ fn stood_in(verb: Verb) -> Result<String, i32> {
 
 fn asked(stand: &Stand<'_>) -> Result<Vec<String>, i32> {
     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    asked_in_turn(stand)
+}
+
+fn asked_in_turn(stand: &Stand<'_>) -> Result<Vec<String>, i32> {
     let mut text = stood_in(Verb::Newest)?;
     let fill = format!(
         "on run argv\n\tmy fillStandIn({}, \"{}\", {})\n",
@@ -236,8 +240,9 @@ fn a_box_of_a_hundred_thousand_is_cut_inside_the_limit() {
         coming: 0,
         most: 500,
     };
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
     let started = Instant::now();
-    let rows = rows_of(&asked(&stand).unwrap());
+    let rows = rows_of(&asked_in_turn(&stand).unwrap());
     assert_eq!((rows.len(), rows[499].id), (500, 500));
     assert!(started.elapsed() < HELPER_LIMIT / 2);
 }
