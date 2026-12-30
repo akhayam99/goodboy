@@ -229,7 +229,11 @@ impl App {
     }
 
     pub(super) fn renew_key(&self, workspace: &str, token: &str) {
-        self.slack.give_key(token, ME, false);
+        self.connect_as(workspace, token, ME);
+    }
+
+    pub(super) fn connect_as(&self, workspace: &str, token: &str, user_id: &str) {
+        self.slack.give_key(token, user_id, false);
         lock_or_recover(&self.world.keys).insert(workspace.to_string(), token.to_string());
     }
 

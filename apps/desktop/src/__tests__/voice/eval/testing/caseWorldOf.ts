@@ -25,12 +25,14 @@ import type { evalFixture } from './evalWorld';
 import { leadViewsOf } from './leadViewsOf';
 import type { CaseWorld, WorldBuilder } from './worlds/caseWorld';
 import { homeWorld } from './worlds/homeWorld';
+import { meetingSeenWorld } from './worlds/meetingSeenWorld';
 import { mountWorld } from './worlds/mountWorld';
 import { nextMoveWorld } from './worlds/nextMoveWorld';
 import { reviewWorld } from './worlds/reviewWorld';
 import { sessionWorld } from './worlds/sessionWorld';
 import { taskSeenWorld } from './worlds/taskSeenWorld';
 import { terminalSeenWorld } from './worlds/terminalSeenWorld';
+import { threadSeenWorld } from './worlds/threadSeenWorld';
 import { workWorld } from './worlds/workWorld';
 
 type Fixture = ReturnType<typeof evalFixture>;
@@ -86,7 +88,11 @@ const PART_TITLES = [
 export const caseWorldOf = ({ fx, evalCase }: Params): CaseWorld => {
   const commandIds = evalCase.plan.map((step) => step.cmd);
   const [commandId] = commandIds;
-  const seenWorld = terminalSeenWorld({ fx, evalCase }) ?? taskSeenWorld({ fx, evalCase });
+  const seenWorld =
+    terminalSeenWorld({ fx, evalCase }) ??
+    taskSeenWorld({ fx, evalCase }) ??
+    threadSeenWorld({ fx, evalCase }) ??
+    meetingSeenWorld({ evalCase });
   if (seenWorld !== null) {
     return seenWorld;
   }

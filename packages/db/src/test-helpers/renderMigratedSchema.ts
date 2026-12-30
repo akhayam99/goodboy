@@ -7,7 +7,7 @@ type SchemaRow = {
 };
 
 const TYPE_ORDER = ['table', 'index', 'view', 'trigger'] as const;
-const SEARCH_SHADOW_TABLE = /^search_index_(config|content|data|docsize|idx)$/;
+const SEARCH_SHADOW_TABLE = /^(?:search_index|meeting_search)_(config|content|data|docsize|idx)$/;
 
 type RenderParams = {
   readonly db: Database;

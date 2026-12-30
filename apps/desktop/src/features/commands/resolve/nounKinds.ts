@@ -37,6 +37,7 @@ export const NOUN_KINDS: Readonly<Record<string, ReadonlyArray<ArgKind>>> = {
   commento: ['reviewThread'],
   note: ['reviewThread'],
   nota: ['reviewThread'],
+  thread: ['thread', 'reviewThread'],
   domanda: ['question'],
   question: ['question'],
   progetto: ['project'],

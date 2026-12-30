@@ -14,5 +14,6 @@ export const withoutTeamWorkspace = ({ state, workspaceId }: Params): TeamWorksp
   teamFeeds: withoutWorkspaceKeys({ record: state.teamFeeds, workspaceId }),
   teamFailures: withoutWorkspaceKeys({ record: state.teamFailures, workspaceId }),
   teamLooks: withoutWorkspaceKeys({ record: state.teamLooks, workspaceId }),
+  teamOnScreen: withoutWorkspaceKeys({ record: state.teamOnScreen, workspaceId }),
   ...withoutTeamDrafts({ state, workspaceId }),
 });

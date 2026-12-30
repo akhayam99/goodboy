@@ -4,7 +4,8 @@ import type { ResolvedValue } from '../../../../features/commands/resolvedArgs';
 import { lookConclusionOf } from '../../../../features/voice/loop/lookConclusionOf';
 import { readItemOf } from '../../../../features/voice/loop/readItemOf';
 import { hasOutsideTitle } from '../../../../features/voice/tools/hasOutsideTitle';
-import { isMailLook } from '../../../../features/voice/thread/isMailLook';
+import { privateReadOf } from '../../../../features/voice/privateReads/privateReadOf';
+import type { PrivateReadId } from '../../../../features/voice/privateReads/privateReadTypes';
 import { isTaskLook } from '../../../../features/voice/thread/isTaskLook';
 import { NOT_AVAILABLE } from '../../../../features/voice/tools/look/untrusted/NOT_AVAILABLE';
 import { runLookTool } from '../../../../features/voice/tools/runLookTool';
@@ -22,8 +23,8 @@ type Params = {
 type Look = {
   readonly isRead: boolean;
   readonly isOutside: boolean;
-  readonly isMail: boolean;
-  readonly isTask: boolean;
+  readonly isOfOthers: boolean;
+  readonly privateRead: PrivateReadId | null;
   readonly result: VoiceToolResult;
   readonly item: VoiceTurnItem;
 };
@@ -37,8 +38,8 @@ export const lookOnce = ({ call, state, tools, handles, workspaceId, now }: Para
     return {
       isRead: false,
       isOutside: false,
-      isMail: false,
-      isTask: false,
+      isOfOthers: false,
+      privateRead: null,
       result: { tool, argsLine, text, isUntrusted: false },
       item: readItemOf({ tool, concluded: run.reason, isUntrusted: false }),
     };
@@ -46,11 +47,12 @@ export const lookOnce = ({ call, state, tools, handles, workspaceId, now }: Para
   const isUntrusted = tools.find((known) => known.name === tool)?.isUntrusted === true;
   const isOutside = isUntrusted || hasOutsideTitle({ tool, data: run.data });
   const concluded = lookConclusionOf({ tool, data: run.data });
+  const privateRead = concluded.startsWith(NOT_AVAILABLE) ? null : privateReadOf({ tool });
   return {
     isRead: true,
     isOutside,
-    isMail: isMailLook({ tool }) && !concluded.startsWith(NOT_AVAILABLE),
-    isTask: isTaskLook({ tool }),
+    isOfOthers: privateRead !== null || isTaskLook({ tool }),
+    privateRead,
     result: { tool, argsLine, text: JSON.stringify(run.data), isUntrusted },
     item: readItemOf({ tool, concluded, isUntrusted: isOutside }),
   };

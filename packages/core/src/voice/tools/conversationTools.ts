@@ -17,7 +17,7 @@ export const CONVERSATION_TOOLS: ReadonlyArray<VoiceTool> = [
   {
     name: 'say',
     description:
-      'Give the final answer in one sentence and stop. Optionally point at up to five objects; they show as rows under the sentence.',
+      'The final answer in one sentence, and up to five objects that show as rows under it.',
     access: 'say',
     isUntrusted: false,
     args: [

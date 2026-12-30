@@ -30,6 +30,7 @@ export type ArgKind =
   | 'notification'
   | 'task'
   | 'mail'
+  | 'thread'
   | 'text'
   | 'number'
   | 'money'

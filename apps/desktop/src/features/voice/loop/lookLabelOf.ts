@@ -29,6 +29,11 @@ const LABELS: Readonly<{ [tool: string]: string }> = {
   'look.storage': 'Storage',
   'look.mails': 'Mail',
   'look.mail': 'Mail',
+  'look.meetings': 'Meetings',
+  'look.report': 'Meeting report',
+  'look.said': 'Meeting transcript',
+  'look.threads': 'Slack',
+  'look.thread': 'Slack thread',
 };
 
 export const lookLabelOf = ({ tool }: Params): string => {

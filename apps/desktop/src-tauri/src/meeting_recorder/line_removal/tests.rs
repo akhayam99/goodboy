@@ -65,6 +65,15 @@ fn ids_of(fixture: &Fixture, meeting: &str) -> Vec<String> {
         .collect()
 }
 
+fn found_lines(fixture: &Fixture) -> usize {
+    fixture
+        .rows(
+            "SELECT rowid FROM meeting_search WHERE meeting_search MATCH 'match'",
+            &[],
+        )
+        .len()
+}
+
 fn remove(fixture: &Fixture, meeting: &str, ids: &[&str]) -> RemovedLines {
     match fixture
         .store()
@@ -163,8 +172,11 @@ fn undo_puts_the_line_back_in_its_place_with_every_column() {
     let fixture = Fixture::new();
     saved_call(&fixture);
     let before = fixture.rows("SELECT * FROM meeting_segments ORDER BY id", &[]);
+    assert_eq!(found_lines(&fixture), 1);
     let removed = remove(&fixture, HARBORLINE, &["seg-2"]);
+    assert_eq!(found_lines(&fixture), 0);
     assert_eq!(fixture.store().restore_lines(&removed), Ok(true));
+    assert_eq!(found_lines(&fixture), 1);
     assert_eq!(
         fixture.rows("SELECT * FROM meeting_segments ORDER BY id", &[]),
         before

@@ -12,7 +12,7 @@ use super::super::line::Line;
 use super::super::user_groups::groups_of;
 use super::super::{
     list_conversations, list_users, thread_messages, Rights, SlackChannel, SlackConnection,
-    SlackError, MAX_PAGES, MISSING_SCOPE, PAGE_LEN, TALK,
+    SlackError, SlackMessageRaw, MAX_PAGES, MISSING_SCOPE, PAGE_LEN, TALK,
 };
 use super::look::{names, Look, Looks};
 use super::notes::{
@@ -20,7 +20,9 @@ use super::notes::{
     HeldThread, ReadTimes,
 };
 use super::room::{next_revision, ts_before, Fetched, Now, Role, Room, LOOKS_BACK_MS};
-use super::wire::{Everyone, SlackChanged, TalksRead, TeamSnapshot, ThreadFailure};
+use super::wire::{
+    team_message, Everyone, SlackChanged, TalksRead, TeamMessage, TeamSnapshot, ThreadFailure,
+};
 use super::world::World;
 use crate::util::lock_or_recover;
 
@@ -188,6 +190,24 @@ impl PersonReader {
             is_hurried: AtomicBool::new(false),
             is_needed: Arc::new(AtomicBool::new(true)),
         }
+    }
+
+    pub(super) fn person(&self) -> &SlackConnection {
+        &self.person
+    }
+
+    pub(super) fn line_of_person(&self, workspace_id: &str) -> Result<Line, SlackError> {
+        let token = self.world.token_of(workspace_id)?;
+        let mut line = Line::of_person(token, Arc::clone(&self.world.desk().pace));
+        line.base = self.world.base().to_string();
+        Ok(line)
+    }
+
+    pub(super) fn team_messages(&self, raw: &[SlackMessageRaw]) -> Vec<TeamMessage> {
+        let state = lock_or_recover(&self.state);
+        raw.iter()
+            .map(|message| team_message(message, &state.everyone))
+            .collect()
     }
 
     fn now(&self) -> Now {

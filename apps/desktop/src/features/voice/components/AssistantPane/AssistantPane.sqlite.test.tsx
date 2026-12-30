@@ -946,7 +946,7 @@ describe('Fido follows you', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Open Standup' }));
 
-    expect(store.getState().appStudio?.kind).toBe('calendar');
+    expect(store.getState().appStudio?.kind).toBe('calendarMeeting');
   });
 
   it('runs the chosen step of a choice without a new phrase', async () => {

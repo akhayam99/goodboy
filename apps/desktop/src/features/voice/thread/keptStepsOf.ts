@@ -1,24 +1,25 @@
-import type { VoiceHistoryStep, VoiceTurnItem } from '@goodboy/types';
-import { hasMailRead } from './hasMailRead';
-import { MAIL_STEP_NOT_KEPT } from './MAIL_STEP_NOT_KEPT';
+import type { VoiceHistoryStepEntry } from '../../../store/slices/voice/state';
+import { commandNameOf } from '../commandNameOf';
+import { hasConsentRead } from '../privateReads/hasConsentRead';
+import type { PrivateReadId } from '../privateReads/privateReadTypes';
+import { stepNotKeptLineOf } from '../privateReads/stepNotKeptLineOf';
 
 type Params = {
-  readonly steps: ReadonlyArray<VoiceHistoryStep>;
-  readonly items: ReadonlyArray<VoiceTurnItem>;
+  readonly steps: ReadonlyArray<VoiceHistoryStepEntry>;
+  readonly reads: ReadonlyArray<PrivateReadId>;
 };
 
-export const keptStepsOf = ({ steps, items }: Params): ReadonlyArray<VoiceHistoryStep> => {
-  if (!hasMailRead({ items })) {
-    return steps;
-  }
-  return steps.map(({ askedText: _askedText, ...step }): VoiceHistoryStep => {
+export const keptStepsOf = ({ steps, reads }: Params): ReadonlyArray<VoiceHistoryStepEntry> => {
+  const line = stepNotKeptLineOf({ reads });
+  const isNameOnly = hasConsentRead({ reads });
+  return steps.map(({ askedText: _askedText, ...step }): VoiceHistoryStepEntry => {
     if (step.status === 'done' || step.status === 'undone') {
-      return step;
+      return isNameOnly ? { ...step, text: commandNameOf({ commandId: step.commandId }) } : step;
     }
     return {
       ...step,
-      text: MAIL_STEP_NOT_KEPT,
-      reason: step.status === 'failed' ? MAIL_STEP_NOT_KEPT : step.reason,
+      text: line,
+      reason: step.status === 'failed' ? line : step.reason,
     };
   });
 };

@@ -1,5 +1,6 @@
 import type { CardView } from '../../cardViewOf';
 import { ConfirmBody } from './ConfirmBody';
+import { ConsentBody } from './ConsentBody';
 import { FailedBody } from './FailedBody';
 import { LineBody } from './LineBody';
 import { ListeningBody } from './ListeningBody';
@@ -27,6 +28,9 @@ export const CardBody = ({ view }: Props) => {
   }
   if (view.kind === 'confirm') {
     return <ConfirmBody view={view} />;
+  }
+  if (view.kind === 'consent') {
+    return <ConsentBody view={view} />;
   }
   if (view.kind === 'failed') {
     return <FailedBody view={view} />;

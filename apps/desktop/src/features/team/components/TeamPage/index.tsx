@@ -1,8 +1,9 @@
-import type { SlackIntegrationBinding, TeamThreadKey, WorkspaceId } from '@goodboy/types';
+import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { SkeletonRows } from '@goodboy/ui';
 import { useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useAppStore } from '../../../../store';
+import { slackBindingOf } from '../../look/slackBindingOf';
 import { TeamBoardPage } from './TeamBoardPage';
 import { TeamConnect } from './TeamConnect';
 import { TeamPane } from './TeamPane';
@@ -15,12 +16,7 @@ type Props = {
 
 export const TeamPage = ({ workspaceId, asked }: Props) => {
   const isKnown = useAppStore((state) => state.workspaceIntegrations[workspaceId] !== undefined);
-  const slack = useAppStore(
-    (state) =>
-      state.workspaceIntegrations[workspaceId]?.find(
-        (binding): binding is SlackIntegrationBinding => binding.provider === 'slack',
-      ) ?? null,
-  );
+  const slack = useAppStore((state) => slackBindingOf({ state, workspaceId }));
   const hasNoChannel =
     slack !== null &&
     slack.config.hasSelectedChannels === true &&

@@ -19,6 +19,7 @@ const SAYS: ReadonlyArray<readonly [keyof typeof ACCOUNTS_LIST_SCENES, string]> 
   ['accounts-repair', 'Key missing'],
   ['accounts-first', 'Found on this Mac'],
   ['accounts-no-workspace', 'Open a workspace to connect tools.'],
+  ['accounts-refused', 'Nobody you allowed is in your order.'],
 ];
 
 beforeAll(async () => {

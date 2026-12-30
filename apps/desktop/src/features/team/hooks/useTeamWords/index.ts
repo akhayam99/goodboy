@@ -4,8 +4,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../store';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
 import { useSlackEmoji } from '../../../../shared/hooks/useSlackEmoji';
-import { slackUserNames } from '../../../integrations/slack/nameMaps';
 import { teamTalkWithOf } from '../../view/teamTalkWithOf';
+import { teamWordsOf } from '../../view/teamWordsOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 
 type Params = {
@@ -60,14 +60,14 @@ export const useTeamWords = ({ workspaceId, isConnected }: Params): TeamWords | 
     if (users === null || emoji === null) {
       return null;
     }
-    return {
-      people: new Map(users.map(({ id, name, avatarUrl }) => [id, { name, avatarUrl }])),
-      userNames: slackUserNames({ users }),
-      channelNames: new Map(channelIds.map((id, index) => [id, names[index] ?? ''])),
-      channelWith: new Map(
-        channelIds.map((id, index) => [id, teamTalkWithOf({ line: talks[index] ?? '' })]),
-      ),
+    return teamWordsOf({
+      users,
+      channels: channelIds.map((channelId, index) => ({
+        channelId,
+        name: names[index] ?? '',
+        talk: teamTalkWithOf({ line: talks[index] ?? '' }),
+      })),
       emoji,
-    };
+    });
   }, [users, emoji, channelIds, names, talks]);
 };
