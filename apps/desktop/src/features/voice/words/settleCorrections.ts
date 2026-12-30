@@ -15,7 +15,7 @@ export const settleCorrections = ({ element, getState }: Params): void => {
   }
   watch.stopWaiting();
   watch.stopWaiting = null;
-  const words = watch.tracks.flatMap(({ finished, counted }) => {
+  const noted = watch.tracks.flatMap(({ finished, counted }) => {
     const { value, span, heard, language } = finished;
     const fresh = correctedWordsOf({
       value,
@@ -28,9 +28,20 @@ export const settleCorrections = ({ element, getState }: Params): void => {
     for (const word of fresh) {
       counted.add(word);
     }
-    return fresh;
+    return fresh.map((word) => ({ word, counted }));
   });
-  if (words.length > 0) {
-    void getState().noteVoiceCorrections({ words, field: element });
+  if (noted.length === 0) {
+    return;
   }
+  const words = noted.map(({ word }) => word);
+  void getState()
+    .noteVoiceCorrections({ words, field: element })
+    .then((isKept) => {
+      if (isKept) {
+        return;
+      }
+      for (const { word, counted } of noted) {
+        counted.delete(word);
+      }
+    });
 };

@@ -22,7 +22,7 @@ import {
   type StoryStore,
 } from '../../storyHarness';
 import { changeVoiceWords } from './changeVoiceWords';
-import { addWord, noteUsed, removeWord } from './voiceWordsChanges';
+import { addWord, noteCorrections, noteUsed, removeWord, SEEN_WORD_MS } from './voiceWordsChanges';
 
 let store: StoryStore;
 
@@ -34,7 +34,7 @@ type CorrectParams = {
   readonly word: string;
 };
 
-const correct = ({ word }: CorrectParams): Promise<void> =>
+const correct = ({ word }: CorrectParams): Promise<boolean> =>
   store
     .getState()
     .noteVoiceCorrections({ words: [word], field: document.createElement('textarea') });
@@ -70,6 +70,15 @@ describe('the words you use', () => {
       removed: [],
     });
     expect(store.getState().settings[SETTING_VOICE_WORDS]).toBeUndefined();
+  });
+
+  it('forgets a word corrected once more than 30 days ago as soon as it reads the list', async () => {
+    const old = Date.now() - SEEN_WORD_MS - DAY_MS;
+    await changeVoiceWords({ change: noteCorrections({ words: ['Harborline'], now: old }) });
+    expect(await stored()).toContain('Harborline');
+    await store.getState().loadVoiceWords();
+    expect(store.getState().voiceWordsRead).toBe('ready');
+    expect(await stored()).not.toContain('Harborline');
   });
 
   it('shows a word that another window added', async () => {

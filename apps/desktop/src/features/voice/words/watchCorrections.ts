@@ -5,6 +5,7 @@ import type { FinishedDictation } from '../../../shared/dictation/finishedDictat
 import { textControlOf } from '../../../shared/dictation/textControlOf';
 import { startPoll } from '../../../shared/lib/usePoll/startPoll';
 import { correctionWatches } from './correctionWatches';
+import { retireCorrections } from './retireCorrections';
 import { settleCorrections } from './settleCorrections';
 
 type Params = {
@@ -31,10 +32,7 @@ const holdsOf = ({ element }: ElementParams): ReadonlyArray<DictationHold> =>
 
 const leave = ({ element, getState }: WatchParams): void => {
   settleCorrections({ element, getState });
-  const watch = correctionWatches.get(element);
-  if (watch !== undefined) {
-    watch.tracks = [];
-  }
+  retireCorrections({ element });
 };
 
 const leaveIfChanged = ({ element, getState }: WatchParams): void => {

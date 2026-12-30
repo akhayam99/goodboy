@@ -16,7 +16,7 @@ export type AddedVoiceWord = 'added' | 'known' | 'failed';
 
 export type VoiceWordsSlice = VoiceWordsState & {
   loadVoiceWords(): Promise<void>;
-  noteVoiceCorrections(params: CorrectionsParams): Promise<void>;
+  noteVoiceCorrections(params: CorrectionsParams): Promise<boolean>;
   learnVoiceWord(params: WordParams): Promise<boolean>;
   addVoiceWord(params: WordParams): Promise<AddedVoiceWord>;
   removeVoiceWord(params: WordParams): Promise<boolean>;
