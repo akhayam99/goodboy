@@ -433,6 +433,17 @@ describe('Add a provider, the agents with a published command', () => {
     );
   });
 
+  it('says nothing of every tool once the command is no longer the one of the preset', async () => {
+    renderSection();
+    await add({ kind: 'Coding agents', name: 'Cline' });
+    const command = screen.getByRole('textbox', { name: 'Command' });
+    await userEvent.clear(command);
+    await userEvent.type(command, 'notify-relay');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('It asks before it changes anything. Its price is unknown.');
+    expect(screen.queryByText(/before every tool/)).toBeNull();
+  });
+
   it('keeps an agent added under another name, and its tile away, after a restart', async () => {
     const view = renderSection();
     await add({ kind: 'Coding agents', name: 'Cline' });
@@ -733,6 +744,51 @@ describe('Add a provider, tiles', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
     await screen.findByRole('button', { name: 'Remove Goose' });
     await waitFor(() => expect(document.activeElement).toBe(kind()));
+  });
+
+  it('puts the focus on a kind that is left when the last tile of one was added', async () => {
+    renderSection();
+    for (const name of ['LM Studio', 'Ollama']) {
+      if (screen.queryByRole('button', { name: `Add ${name}` }) === null) {
+        await openKind({ kind: 'Models on this Mac' });
+      }
+      await userEvent.click(screen.getByRole('button', { name: `Add ${name}` }));
+      await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+      await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-large' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
+      await waitFor(() => expect(screen.queryByRole('form')).toBeNull());
+    }
+    expect(useAppStore.getState().customProviders).toHaveLength(2);
+    expect(screen.queryByRole('group', { name: 'Models on this Mac' })).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement?.closest('[data-add-group]')).toBe(
+        screen.getByRole('group', { name: 'Coding agents' }),
+      ),
+    );
+  });
+
+  it('keeps the same form opened again while its first save was still going', async () => {
+    let finish = (): void => undefined;
+    const original = useAppStore.getState().addAcpAgent;
+    useAppStore.setState({
+      addAcpAgent: async (params) => {
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        return original(params);
+      },
+    });
+    renderSection();
+    await fill();
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add Custom API' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add Custom agent' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Acme agent');
+    finish();
+    await screen.findByRole('button', { name: 'Remove Northwind agent' });
+    useAppStore.setState({ addAcpAgent: original });
+    expect(screen.getByDisplayValue('Acme agent')).toBe(document.activeElement);
   });
 
   it('keeps the form the user opened while an earlier one was still saving', async () => {
