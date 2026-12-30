@@ -171,6 +171,43 @@ describe('Add a provider, agents', () => {
     answer = { kind: 'authRequired', message: 'sign in to Northwind' };
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await screen.findByText(/needs you to sign in first: sign in to Northwind/);
+
+    answer = { kind: 'noAnswer' };
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText(
+      "It started, but it didn't answer in time. Check the command, then try again. Nothing was saved.",
+    );
+  });
+
+  it('writes one full stop after a message that already ends in one', async () => {
+    renderSection();
+    await fill();
+
+    answer = { kind: 'failed', message: 'No model configured for provider northwind. ' };
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText(
+      'It failed to start a session: No model configured for provider northwind. Nothing was saved.',
+    );
+
+    answer = { kind: 'authRequired', message: 'Authentication required.' };
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText(
+      'It needs you to sign in first: Authentication required. Nothing was saved.',
+    );
+  });
+
+  it('lets the user try again when the check itself breaks', async () => {
+    stubStoryInvoke({
+      acp_agent_probe: () => {
+        throw new Error('no folder to run it in');
+      },
+    });
+    renderSection();
+    await fill();
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText("The check couldn't run. Nothing was saved.");
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveProperty('disabled', false);
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveProperty('disabled', false);
   });
 
   it('keeps the form open and shows the error when the save fails, then removes the agent', async () => {
@@ -380,6 +417,22 @@ describe('Add a provider, the agents with a published command', () => {
     },
   );
 
+  it.each([
+    { name: 'Cline', isEveryToolAsked: true },
+    { name: 'Goose', isEveryToolAsked: true },
+    { name: 'Devin', isEveryToolAsked: false },
+  ])('says what to do when $name asks before every tool: $isEveryToolAsked', async (row) => {
+    renderSection();
+    await add({ kind: 'Coding agents', name: row.name });
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByRole('button', { name: 'Add agent' });
+    screen.getByText(
+      row.isEveryToolAsked
+        ? 'It asks before every tool: allow each, or use Full access.'
+        : 'It asks before it changes anything. Its price is unknown.',
+    );
+  });
+
   it('keeps an agent added under another name, and its tile away, after a restart', async () => {
     const view = renderSection();
     await add({ kind: 'Coding agents', name: 'Cline' });
@@ -542,14 +595,14 @@ describe('Add a provider, tiles', () => {
     );
     await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
-    await screen.findByText('Connected. 1 models found.');
+    await screen.findByText('Connected. 1 model found.');
     expect(customProbed).toEqual([
       { baseUrl: 'https://api.groq.com/openai/v1', apiKey: 'acme-test-key' },
     ]);
     expect(screen.getByRole('button', { name: 'Add 0 models' })).toHaveProperty('disabled', true);
     expect(screen.queryByRole('button', { name: 'Turn on all' })).toBeNull();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Use harbor-large' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(screen.queryByRole('button', { name: 'Add Groq' })).toBeNull();
   });
@@ -588,7 +641,7 @@ describe('Add a provider, tiles', () => {
     await userEvent.clear(search);
     expect(screen.getAllByRole('checkbox')).toHaveLength(25);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
       'harbor/model-17',
@@ -619,7 +672,7 @@ describe('Add a provider, tiles', () => {
     await userEvent.click(
       screen.getByRole('checkbox', { name: 'Use google/gemini-3.1-pro-preview' }),
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     const saved = useAppStore.getState().customProviders[0];
     expect(saved?.models).toEqual([
@@ -637,6 +690,73 @@ describe('Add a provider, tiles', () => {
     expect(customRunOf({ model })?.models.map((entry) => entry.id)).toEqual([
       'google/gemini-3.1-pro-preview',
     ]);
+  });
+
+  it('asks to try again when the service lists no model to add', async () => {
+    stubStoryInvoke({ custom_provider_probe: listOf({ ids: [] }) });
+    renderSection();
+    await add({ kind: 'Models on this Mac', name: 'Ollama' });
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('llm.harborline.dev lists no model you can add. Nothing was saved.');
+    expect(screen.queryByRole('button', { name: /^Add 0/ })).toBeNull();
+
+    stubStoryInvoke({ custom_provider_probe: listOf({ ids: ['harbor-large'] }) });
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText('Connected. 1 model found.');
+  });
+
+  it('lets the user try again when the check of a service breaks', async () => {
+    stubStoryInvoke({
+      custom_provider_probe: () => {
+        throw new Error('the window lost its host');
+      },
+    });
+    renderSection();
+    await add({ kind: 'Models on this Mac', name: 'Ollama' });
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText("The check couldn't run. Nothing was saved.");
+    expect(screen.getByRole('button', { name: 'Retry' })).toHaveProperty('disabled', false);
+  });
+
+  it('puts the focus back on the kind after adding and after cancelling', async () => {
+    renderSection();
+    const kind = () =>
+      within(screen.getByRole('group', { name: 'Coding agents' })).getByRole('button', {
+        name: /^Coding agents/,
+      });
+    await add({ kind: 'Coding agents', name: 'Goose' });
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(document.activeElement).toBe(kind());
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add Goose' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+    await screen.findByRole('button', { name: 'Remove Goose' });
+    await waitFor(() => expect(document.activeElement).toBe(kind()));
+  });
+
+  it('keeps the form the user opened while an earlier one was still saving', async () => {
+    let finish = (): void => undefined;
+    const original = useAppStore.getState().addAcpAgent;
+    useAppStore.setState({
+      addAcpAgent: async (params) => {
+        await new Promise<void>((resolve) => {
+          finish = resolve;
+        });
+        return original(params);
+      },
+    });
+    renderSection();
+    await add({ kind: 'Coding agents', name: 'Goose' });
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add Cline' }));
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    await userEvent.type(field, ' two');
+    finish();
+    await screen.findByRole('button', { name: 'Remove Goose' });
+    useAppStore.setState({ addAcpAgent: original });
+    expect(screen.getByDisplayValue('Cline two')).toBe(document.activeElement);
   });
 
   it('says a gateway refused the key, and keeps nothing', async () => {
@@ -709,7 +829,7 @@ describe('Add a provider, tiles', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-large' }));
     await userEvent.type(screen.getByLabelText('Input price of relay-9b'), '2');
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
 
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
@@ -739,7 +859,7 @@ describe('Add a provider, tiles', () => {
     );
     await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
-    await screen.findByText('Connected. 1 models found.');
+    await screen.findByText('Connected. 1 model found.');
     expect(customProbed).toEqual([
       {
         baseUrl: 'https://api.trustedrouter.com/v1/',
@@ -758,7 +878,7 @@ describe('Add a provider, tiles', () => {
     await userEvent.type(address, 'https://llm.harborline.dev/v1');
     await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
-    await screen.findByText('Connected. 1 models found.');
+    await screen.findByText('Connected. 1 model found.');
     expect(customProbed).toEqual([
       { baseUrl: 'https://llm.harborline.dev/v1', apiKey: 'acme-test-key' },
     ]);
@@ -785,7 +905,7 @@ describe('Add a provider, tiles', () => {
     );
     const original = useAppStore.getState().addCustomProvider;
     useAppStore.setState({ addCustomProvider });
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
     await waitFor(() => expect(addCustomProvider).toHaveBeenCalledOnce());
 
     await userEvent.click(screen.getByRole('button', { name: 'Turn on all' }));
@@ -799,7 +919,7 @@ describe('Add a provider, tiles', () => {
     useAppStore.setState({ addCustomProvider: original });
 
     await screen.findByText('disk full');
-    screen.getByRole('button', { name: 'Add 1 models' });
+    screen.getByRole('button', { name: 'Add 1 model' });
     expect(screen.getByRole('checkbox', { name: 'Use relay-9b' })).toHaveProperty('checked', false);
     expect(screen.getByLabelText('Name of harbor-large')).toHaveProperty('value', 'harbor-large');
     expect(screen.getByLabelText('Input price of harbor-large')).toHaveProperty('value', '');
@@ -816,11 +936,11 @@ describe('Add a provider, tiles', () => {
       secret_set: null,
     });
     await checkCustomApi();
-    await screen.findByText('Key not checked. 1 models found.');
+    await screen.findByText('Key not checked. 1 model found.');
     screen.getByText('A wrong key fails on the first reply.');
     expect(screen.queryByText(/Connected/)).toBeNull();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Use harbor-large' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
   });
 
@@ -831,7 +951,7 @@ describe('Add a provider, tiles', () => {
     });
     await add({ kind: 'Models on this Mac', name: 'Ollama' });
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
-    await screen.findByText('Connected. 1 models found.');
+    await screen.findByText('Connected. 1 model found.');
   });
 
   it('says how many of the models are shown when the service has more', async () => {
@@ -867,7 +987,7 @@ describe('Add a provider, tiles', () => {
       'value',
       'harbor-egral 2',
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 model' }));
     await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
     expect(useAppStore.getState().customProviders[0]?.models).toMatchObject([
       { id: turned, label: 'harbor-egral 2' },

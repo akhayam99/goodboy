@@ -6,6 +6,7 @@ export type AcpPreset = {
   readonly installCommand: string | null;
   readonly signInStep: string | null;
   readonly sourceUrl: string;
+  readonly isEveryToolAsked?: boolean;
 };
 
 export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
@@ -80,6 +81,7 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     installCommand: 'npm i -g cline',
     signInStep: 'cline auth in a terminal',
     sourceUrl: 'https://docs.cline.bot/usage/acp',
+    isEveryToolAsked: true,
   },
   {
     key: 'goose',
@@ -90,6 +92,7 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
       'curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash',
     signInStep: 'goose configure in a terminal',
     sourceUrl: 'https://goose-docs.ai/docs/guides/zed',
+    isEveryToolAsked: true,
   },
   {
     key: 'devin',

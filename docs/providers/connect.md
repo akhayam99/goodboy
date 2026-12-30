@@ -106,7 +106,7 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
 2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Mistral**, **TrustedRouter**, **Vercel AI Gateway**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
-3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key, then asks once more with a made-up key. When the made-up key is refused, yours is proved and the form says **Connected**. When the list opens anyway, it says **Key not checked**: you can still add the models, and a wrong key fails on the first reply. The tile of a local model has no key, so it says **Connected** once the list is read. Both requests read the list, so neither runs a model. The lists of TrustedRouter and Vercel AI Gateway are public, so Goodboy checks the key first, at `{base URL}/key` and `{base URL}/credits`, and then reads the list without it. This proves the key, not that it has credit left. A model that its service lists as not for text, such as an image or an embedding model, is left out. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved. A list larger than 8 MB is stopped, and a list of more than 2,000 models shows 2,000 and says how many there are
+3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key, then asks once more with a made-up key. When the made-up key is refused, yours is proved and the form says **Connected**. When the list opens anyway, it says **Key not checked**: you can still add the models, and a wrong key fails on the first reply. The tile of a local model has no key, so it says **Connected** once the list is read. Both requests read the list, so neither runs a model. The lists of TrustedRouter and Vercel AI Gateway are public, so Goodboy checks the key first, at `{base URL}/key` and `{base URL}/credits`, and then reads the list without it. This proves the key, not that it has credit left. A model that its service lists as not for text, such as an embedding model, is left out. A service with no model to add says so. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved. A list larger than 8 MB is stopped, and a list of more than 2,000 models shows 2,000 and says how many there are
 4. Every model starts off. Turn on the ones you want, or click **Turn on all** when there are 20 or fewer. A list of more than 20 has a search. Rename them and, if you know them, give a price per million tokens. Without a price, spend marks the turns of that model **unpriced**
 5. Click **Add n models**. Only the ones you turned on are saved: to use another one later, remove the provider and add it again
 
@@ -120,7 +120,7 @@ A model you turn on starts as Standard. Auto may use it at once while the worksp
 
 1. Open **Connections**, **Providers**. Under **Add a provider**, click **Custom agent**, or the tile of an agent such as **Junie**
 2. Give it a name, the command and its arguments. Put only the program in **Command**; quote an argument that has spaces
-3. Click **Check connection**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
+3. Click **Check connection**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, it doesn't answer in time, or it offers modes but none of them asks before changing something
 4. Click **Add agent**
 
 The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
@@ -145,7 +145,7 @@ These are agents you run, so the steps above apply. **Add Junie** fills in `juni
 
 ## Cline, Goose and Devin
 
-These are agents you run, so the steps above apply. **Check connection** names the install or the sign in when it is missing.
+These are agents you run, so the steps above apply. **Check connection** names the install or the sign in when it is missing. Cline and Goose ask before every tool, reads too: use **Full access**, or allow each tool when Goodboy shows it.
 
 - **Add Cline** fills in `cline --acp`. Install it with `npm i -g cline` and sign in with `cline auth`
 - **Add Goose** fills in `goose acp`. Install it with `curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash`, then pick its model and give its key with `goose configure`

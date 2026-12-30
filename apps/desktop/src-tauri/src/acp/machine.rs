@@ -84,12 +84,15 @@ pub(crate) fn initialize_request() -> Value {
 pub(crate) const INITIALIZE_REQUEST_ID: u64 = INITIALIZE_ID;
 pub(crate) const AUTH_REQUIRED: i64 = AUTH_REQUIRED_CODE;
 
-fn rpc_message(error: &Value) -> String {
-    error
-        .get("message")
-        .and_then(Value::as_str)
-        .map(str::to_string)
-        .unwrap_or_else(|| error.to_string())
+pub(crate) fn rpc_message(error: &Value) -> String {
+    let Some(message) = error.get("message").and_then(Value::as_str) else {
+        return error.to_string();
+    };
+    let reason = string_at(error, "data").trim();
+    if reason.is_empty() || message.contains(reason) {
+        return message.to_string();
+    }
+    format!("{}: {reason}", message.trim_end_matches(['.', ' ']))
 }
 
 fn string_at<'a>(value: &'a Value, key: &str) -> &'a str {

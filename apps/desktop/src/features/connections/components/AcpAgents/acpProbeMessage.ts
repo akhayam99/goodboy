@@ -1,4 +1,5 @@
 import type { AcpPreset } from '@goodboy/core/providers';
+import { asSentence } from '../../../../shared/utils/asSentence';
 import type { AcpProbeResult } from './probeAcpAgent';
 
 type Params = {
@@ -20,13 +21,14 @@ const signInStepOf = ({ preset }: PresetParams): string =>
     ? 'Sign in in a terminal, then try again.'
     : `Run ${preset.signInStep}, then try again.`;
 
-type FailedParams = {
+type UnsureParams = {
   readonly preset: AcpPreset | null;
+  readonly otherwise: string;
 };
 
-const failedStepOf = ({ preset }: FailedParams): string =>
+const unsureStepOf = ({ preset, otherwise }: UnsureParams): string =>
   preset === null || preset.signInStep === null
-    ? ''
+    ? otherwise
     : ` If you haven't signed in, run ${preset.signInStep}, then try again.`;
 
 export const acpProbeMessage = ({ result, preset }: Params): string => {
@@ -37,14 +39,16 @@ export const acpProbeMessage = ({ result, preset }: Params): string => {
         : `${preset.name} isn't installed on this Mac. ${installStepOf({ preset })} Nothing was saved.`;
     case 'notAcp':
       return "It started, but it doesn't speak the Agent Client Protocol. Nothing was saved.";
+    case 'noAnswer':
+      return `It started, but it didn't answer in time.${unsureStepOf({ preset, otherwise: ' Check the command, then try again.' })} Nothing was saved.`;
     case 'neverAsks':
       return "It never asks before it changes something, so a level can't hold it. Nothing was saved.";
     case 'authRequired':
       return preset === null
-        ? `It needs you to sign in first: ${result.message}. Nothing was saved.`
+        ? `It needs you to sign in first: ${asSentence({ text: result.message })} Nothing was saved.`
         : `${preset.name} needs you to sign in first. ${signInStepOf({ preset })} Nothing was saved.`;
     case 'failed':
-      return `It failed to start a session: ${result.message}.${failedStepOf({ preset })} Nothing was saved.`;
+      return `It failed to start a session: ${asSentence({ text: result.message })}${unsureStepOf({ preset, otherwise: '' })} Nothing was saved.`;
     default: {
       const exhaustive: never = result;
       return exhaustive;

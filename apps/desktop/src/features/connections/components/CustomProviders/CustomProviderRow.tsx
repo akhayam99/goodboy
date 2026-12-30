@@ -3,6 +3,7 @@ import { customProviderMark } from '@goodboy/core/providers';
 import type { CustomProvider } from '@goodboy/types';
 import { ConfirmPopover, ICON_SIZE, IconButton } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
+import { pluralize } from '../../../../shared/utils/pluralize';
 import { useAppStore } from '../../../../store';
 
 type Props = {
@@ -38,7 +39,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-ui text-foreground">{provider.name}</span>
         <span className="truncate text-meta text-muted-foreground">
-          {count} models · {endpointHostOf({ baseUrl: provider.baseUrl })}
+          {pluralize(count, 'model')} · {endpointHostOf({ baseUrl: provider.baseUrl })}
         </span>
         {error === null ? null : <span className="text-meta text-danger">{error}</span>}
       </div>
