@@ -13,6 +13,7 @@ use super::page_read::place_of;
 use super::passkey_offer::PasskeyOffer;
 use super::profile::ProfileId;
 use super::reason::{self, PROFILE_BUSY, SESSION_CLOSING, TAB_GONE};
+use super::site_answers::SiteAnswers;
 use crate::util::{lock_or_recover, MessageError};
 
 const TRAIL_HOSTS: usize = 20;
@@ -131,6 +132,7 @@ struct Tabs {
     lends: HashMap<String, TabLend>,
     ended_lends: Vec<(String, LendChange)>,
     lend_generation: u64,
+    answers: SiteAnswers,
 }
 
 impl Tabs {
@@ -168,6 +170,8 @@ impl Tabs {
             },
             pending: None,
             typed: 0,
+            cover: None,
+            has_lost_text: false,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());
         lend
@@ -390,6 +394,7 @@ impl BrowserRegistry {
     pub(crate) fn close_session(&self, session_id: &str, window_labels: &[String]) -> Vec<String> {
         let mut tabs = lock_or_recover(&self.tabs);
         tabs.end_lends_where(EndReason::Session, |tab| tab.facts.session_id == session_id);
+        tabs.answers.forget_session(session_id);
         let mut labels: Vec<String> = window_labels.to_vec();
         labels.extend(
             tabs.by_id
@@ -977,6 +982,15 @@ impl BrowserRegistry {
         }
         tabs.end_lend(request.tab_id, EndReason::Taken);
         Ok((tabs.add_lend(request), true))
+    }
+
+    pub(super) fn with_answers<T>(
+        &self,
+        run: impl FnOnce(&mut SiteAnswers, &mut HashMap<String, TabLend>) -> T,
+    ) -> T {
+        let mut tabs = lock_or_recover(&self.tabs);
+        let Tabs { answers, lends, .. } = &mut *tabs;
+        run(answers, lends)
     }
 
     pub(crate) fn lend_of(&self, id: &str) -> Option<TabLend> {

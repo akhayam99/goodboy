@@ -3,7 +3,7 @@ const G = (globalThis[store] ??= {
   n: 0,
   byRef: new Map(),
   refOf: new WeakMap(),
-  held: null,
+  scene: null,
   prints: new Map(),
 });
 const MAX_PRINTS = 8;
@@ -200,6 +200,26 @@ const capped = (text) => (text.length > MAX_SENT ? [...text].slice(0, MAX_SENT).
 const holdsMore = (e) =>
   !!get(e, 'isContentEditable') &&
   queryAll(e, 'img,svg,video,audio,canvas,table,iframe,hr,[contenteditable=false]').length > 0;
+
+const changeOf = (e, text, to) => {
+  const held = wholeOf(e);
+  if (text === '' && to === '') return {};
+  const [before, after] = [held, text].map((one) => [...clean(one, Infinity)]);
+  const isLosingMore = to === 'all' && holdsMore(e);
+  if (to !== 'all' || held === '') return { adds: [...text].length, losesText: isLosingMore };
+  let head = 0;
+  while (head < before.length && before[head] === after[head]) head += 1;
+  let tail = 0;
+  while (
+    tail < Math.min(before.length, after.length) - head &&
+    before[before.length - 1 - tail] === after[after.length - 1 - tail]
+  )
+    tail += 1;
+  return {
+    adds: Math.max(0, after.length - head - tail),
+    losesText: isLosingMore || !after.join('').includes(before.join('')),
+  };
+};
 
 const isListed = (f) => {
   const type = (attr(f, 'type') ?? '').toLowerCase();
@@ -406,6 +426,7 @@ const factsOf = (e, isListing = false) => {
     ...sent,
     ...own,
     isCovered: isListing ? false : !hitOf(e).isClear,
+    surround: surroundOf(e),
     carriers: carriers.map((carrier) => flatFactsOf(carrier, isListing)),
   };
 };
@@ -418,6 +439,26 @@ const placeOf = (href) => {
 const leadsAway = (e) => {
   const [there, here] = [hrefOf(e), location.href].map(placeOf);
   return there !== '' && there !== here;
+};
+
+const AROUND = 'form,dialog,[role=dialog],[role=alertdialog]';
+const BUTTONS = 'button,input[type=submit],input[type=button],[role=button]';
+const MAX_BUTTONS = 40;
+const surrounds = new Map();
+
+const readSurround = (box) => {
+  const buttons = queryAll(box, BUTTONS).filter(isSeen).slice(0, MAX_BUTTONS).map(nameOf);
+  const hasField = queryAll(box, PRINTED_FIELDS).some(
+    (f) => isEditable(f) && !isSecret(f) && isSeen(f),
+  );
+  return { hasField, buttons };
+};
+
+const surroundOf = (e) => {
+  const box = pathOf(e).find((node) => isElement(node) && node !== e && matches(node, AROUND));
+  if (!box) return { hasField: false, buttons: [] };
+  if (!surrounds.has(box)) surrounds.set(box, readSurround(box));
+  return surrounds.get(box);
 };
 
 const needsClick = (e) => {

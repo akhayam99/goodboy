@@ -3,6 +3,7 @@ use tauri::Url;
 use super::carried::pressed_through;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
+use super::press_words::{is_harmless_name, leaves_an_editor, sends_a_text};
 use super::words::{is_risky, is_risky_entry, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
@@ -114,6 +115,27 @@ fn is_gentle_get(control: &Control, origin: &str) -> bool {
     })
 }
 
+fn is_button(control: &Control) -> bool {
+    control.tag == "button"
+        || (control.tag == "input" && control.kind == "button")
+        || matches!(control.role.as_str(), "button" | "menuitem")
+}
+
+fn says(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
+    is_known(&control.name) && (control.visible.trim().is_empty() || is_known(&control.visible))
+}
+
+fn is_harmless_button(control: &Control, lang: &str) -> bool {
+    if !is_button(control) || control.is_forwarded || is_tick(control) {
+        return false;
+    }
+    if is_lang_without_words(lang) {
+        return false;
+    }
+    says(control, is_harmless_name)
+        || (control.surround.has_field && says(control, leaves_an_editor))
+}
+
 fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
     if !has_name(control) || control.is_submit {
         return true;
@@ -127,6 +149,9 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_lang_without_words(lang)
             || is_risky_link(control)
             || (is_menu_entry(control) && is_risky_entry(&control.name));
+    }
+    if (control.is_editable && !is_tick(control)) || is_harmless_button(control, lang) {
+        return false;
     }
     if is_opener(control) {
         return opener_asks(control, lang);
@@ -145,6 +170,11 @@ fn type_asks(control: &Control) -> bool {
         return false;
     }
     !has_submit_form(control)
+        && !control
+            .surround
+            .buttons
+            .iter()
+            .any(|name| sends_a_text(name))
 }
 
 const MAX_UNASKED_CHARS: usize = 200;
@@ -157,7 +187,7 @@ fn is_search_box(control: &Control) -> bool {
 pub(crate) fn unasked_chars(control: &Control, text: &str) -> usize {
     match is_search_box(control) {
         true => 0,
-        false => text.chars().count(),
+        false => control.adds.unwrap_or(usize::MAX).min(text.chars().count()),
     }
 }
 

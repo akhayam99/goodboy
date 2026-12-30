@@ -50,6 +50,8 @@ fn lend_as(
             tab_id,
             session_id,
             site: None,
+            start: None,
+            cover: None,
             is_serving: true,
         },
     )
@@ -137,6 +139,7 @@ fn tells_the_window_the_origin_and_no_page_content() {
             "isReady",
             "lastAct",
             "lastRead",
+            "now",
             "origin",
             "place",
             "sessionId",
@@ -198,6 +201,8 @@ fn refuses_a_browser_page_that_asks_to_lend_a_tab() {
             tab_id: &id,
             session_id: SESSION,
             site: None,
+            start: None,
+            cover: None,
             is_serving: true,
         },
     );
@@ -267,6 +272,8 @@ fn refuses_to_lend_when_the_bridge_is_not_serving() {
             tab_id: &id,
             session_id: SESSION,
             site: None,
+            start: None,
+            cover: None,
             is_serving: false,
         },
     );

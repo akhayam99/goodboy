@@ -27,6 +27,8 @@ fn lend_site(
             tab_id,
             session_id,
             site: Some(site),
+            start: None,
+            cover: None,
             is_serving: true,
         },
     )

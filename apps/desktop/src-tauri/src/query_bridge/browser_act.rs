@@ -94,13 +94,15 @@ pub(super) async fn controls(
     app: &AppHandle,
     reader: &Reader,
     tab: &str,
+    run_id: Option<&str>,
     reference: Option<String>,
 ) -> Result<Value, BridgeError> {
-    let (app, tab, session, role) = (
+    let (app, tab, session, role, run_id) = (
         app.clone(),
         tab.to_string(),
         reader.session.clone(),
         reader.role.clone(),
+        run_id.map(str::to_string),
     );
     tauri::async_runtime::spawn_blocking(move || {
         live::list(
@@ -109,6 +111,7 @@ pub(super) async fn controls(
                 tab_id: &tab,
                 session_id: &session,
                 role: &role,
+                run_id: run_id.as_deref(),
                 reference: reference.as_deref(),
             },
         )

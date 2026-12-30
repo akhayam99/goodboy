@@ -116,6 +116,7 @@ mod tests {
     use super::*;
     use crate::browser::act::desk::{Done, Opened, Planned};
     use crate::browser::act::facts::Verb;
+    use crate::browser::act::step::{read_step, StepNote};
     use crate::browser::act::wire::{ActView, Ask};
     use crate::browser::profile::ProfileId;
     use crate::browser::registry::{LendRequest, NewTab};
@@ -177,6 +178,10 @@ mod tests {
                         to: None,
                         label: "Send invoice".into(),
                         run_id: None,
+                        step: read_step("st-1".into(), 3),
+                        is_save: false,
+                        covered_by: None,
+                        loses_text: false,
                     },
                 })
                 .expect("opens");
@@ -188,6 +193,7 @@ mod tests {
 
     impl Outbox for Silent {
         fn lend_changed(&self, _window_label: &str, _lend: &TabLend) {}
+        fn step_over(&self, _window_label: &str, _note: &StepNote) {}
     }
 
     fn poll_of<'a>(registry: &'a BrowserRegistry, session_id: &'a str, ask_id: &'a str) -> Polled {

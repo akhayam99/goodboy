@@ -1,6 +1,7 @@
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Webview};
 
+use super::act::cover::Cover;
 use super::act::desk::{DeskRef, Pending};
 use super::act::rule::typed_after;
 use super::act::wire::ActView;
@@ -9,9 +10,10 @@ use super::guard::AppOrigins;
 use super::page_read::origin_of;
 use super::reason::{
     self, LEND_UNAVAILABLE, NOT_WEB_ADDRESS, OTHER_SESSION, PAGE_MOVED, PAGE_TEXT_UNAVAILABLE,
-    TAB_GONE, TAB_NOT_LIVE,
+    SITE_REFUSED, TAB_GONE, TAB_NOT_LIVE,
 };
 use super::registry::{BrowserRegistry, LendRefusal, LendRequest, SiteLend, TabState};
+use super::site_answers::LendStart;
 use crate::platform::{web_act, web_url};
 use crate::util::{now_ms, MessageError};
 
@@ -47,6 +49,10 @@ pub(crate) struct TabLend {
     pub(crate) pending: Option<Pending>,
     #[serde(skip)]
     pub(crate) typed: usize,
+    #[serde(skip)]
+    pub(crate) cover: Option<Cover>,
+    #[serde(skip)]
+    pub(crate) has_lost_text: bool,
 }
 
 impl TabLend {
@@ -176,6 +182,8 @@ pub(super) struct LendParams<'a> {
     pub(super) tab_id: &'a str,
     pub(super) session_id: &'a str,
     pub(super) site: Option<&'a str>,
+    pub(super) start: Option<LendStart>,
+    pub(super) cover: Option<Cover>,
     pub(super) is_serving: bool,
 }
 
@@ -185,6 +193,8 @@ pub(super) fn lend_tab<R: Runtime>(
         tab_id,
         session_id,
         site,
+        start,
+        cover,
         is_serving,
     }: LendParams<'_>,
 ) -> Result<TabLend, MessageError> {
@@ -202,6 +212,9 @@ pub(super) fn lend_tab<R: Runtime>(
     }
     if let Some(site) = site {
         let site = site_of(site, &AppOrigins::of_app(app))?;
+        if !registry.may_start(session_id, &site, start) {
+            return Err(reason::refused(SITE_REFUSED));
+        }
         let begun = registry.begin_site_lend(SiteLend {
             tab_id,
             session_id,
@@ -209,6 +222,9 @@ pub(super) fn lend_tab<R: Runtime>(
             can_act: web_act::is_supported(),
             now_ms: now_ms(),
         });
+        if let Ok((lend, _)) = &begun {
+            registry.note_start(lend, start, cover);
+        }
         return told(caller, begun);
     }
     if let Some(existing) = registry.lend_of(tab_id) {
@@ -309,6 +325,8 @@ mod tests {
             act: ActView::fresh(),
             pending: None,
             typed: 0,
+            cover: None,
+            has_lost_text: false,
         }
     }
 
@@ -317,6 +335,7 @@ mod tests {
             "canAct": false,
             "isActSupported": cfg!(target_os = "macos"),
             "lastAct": null,
+            "now": null,
             "ask": null,
             "isAtSignIn": false,
             "isAway": false,

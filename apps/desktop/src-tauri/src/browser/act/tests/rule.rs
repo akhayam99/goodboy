@@ -481,3 +481,82 @@ fn an_opener_inside_a_label_of_a_submit_control_asks() {
     };
     assert!(asks(&inside, Verb::Click));
 }
+
+#[test]
+fn a_harmless_name_acts_at_once_only_when_eye_and_reader_see_it() {
+    for name in [
+        "Preview",
+        "Back",
+        "Edit",
+        "Edit description",
+        "Show more",
+        "Bearbeiten",
+    ] {
+        assert!(!asks(&button(name), Verb::Click), "{name}");
+    }
+    let menu = Control {
+        tag: "div".into(),
+        role: "menuitem".into(),
+        ..button("Edit")
+    };
+    assert!(!asks(&menu, Verb::Click));
+    let disguised = Control {
+        visible: "Delete".into(),
+        ..button("Edit")
+    };
+    let submit = Control {
+        is_submit: true,
+        ..button("Preview")
+    };
+    let away = link("Edit", "https://northwind.test/edit");
+    for control in [&disguised, &submit, &away] {
+        assert!(asks(control, Verb::Click), "{control:?}");
+    }
+    for name in ["Edit and send", "Show and delete", "Continue", "Next", "OK"] {
+        assert!(asks(&button(name), Verb::Click), "{name}");
+    }
+    assert!(asks_in(&button("Edit"), Verb::Click, "nl"));
+}
+
+#[test]
+fn a_click_in_a_text_field_acts_at_once() {
+    assert!(!asks(&input("text", "Customer"), Verb::Click));
+    assert!(asks(&input("text", ""), Verb::Click));
+}
+
+fn beside(control: Control, has_field: bool, buttons: &[&str]) -> Control {
+    Control {
+        surround: crate::browser::act::facts::Surround {
+            has_field,
+            buttons: buttons.iter().map(|name| (*name).to_string()).collect(),
+        },
+        ..control
+    }
+}
+
+#[test]
+fn cancel_and_close_act_at_once_only_beside_a_text_field() {
+    for name in ["Cancel", "Close", "Annulla"] {
+        assert!(asks(&button(name), Verb::Click), "{name}");
+        assert!(
+            !asks(&beside(button(name), true, &[]), Verb::Click),
+            "{name}"
+        );
+    }
+    let order = beside(button("Cancel order"), true, &[]);
+    assert!(asks(&order, Verb::Click));
+}
+
+#[test]
+fn typing_beside_a_button_that_sends_the_text_acts_at_once() {
+    let area = Control {
+        is_multiline: true,
+        ..input("", "Comment")
+    };
+
+    assert!(!asks(
+        &beside(area.clone(), true, &["Bold", "Comment"]),
+        Verb::Type
+    ));
+    assert!(asks(&beside(area, true, &["Bold", "Close"]), Verb::Type));
+}

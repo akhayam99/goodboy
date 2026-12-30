@@ -1,4 +1,5 @@
 use super::facts::{FieldRead, Verb};
+use super::step::StepNow;
 use super::wire::{ActView, Ask, AskEnd, LastAct};
 use crate::query_bridge::TurnId;
 
@@ -15,6 +16,10 @@ pub(crate) struct Planned {
     pub(crate) to: Option<String>,
     pub(crate) label: String,
     pub(crate) run_id: Option<String>,
+    pub(crate) step: StepNow,
+    pub(crate) is_save: bool,
+    pub(crate) covered_by: Option<String>,
+    pub(crate) loses_text: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -212,6 +217,7 @@ impl DeskRef<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::browser::act::step::read_step;
     use crate::query_bridge::TurnProcess;
 
     fn planned() -> Planned {
@@ -227,6 +233,10 @@ mod tests {
             to: None,
             label: "Send invoice".into(),
             run_id: Some("run-7".into()),
+            step: read_step("st-1".into(), 5),
+            is_save: false,
+            covered_by: None,
+            loses_text: false,
         }
     }
 

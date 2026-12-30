@@ -16,7 +16,7 @@ use crate::proc::tree::Watch;
 const MAX_ANCESTRY: usize = 64;
 
 pub(crate) const READING_ROLES: [&str; 2] = ["scout", "reviewer"];
-const ACTING_ROLE: &str = "scout";
+pub(crate) const ACTING_ROLE: &str = "scout";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum TurnKind {

@@ -57,6 +57,13 @@ pub(crate) struct FormFacts {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
+pub(crate) struct Surround {
+    pub(crate) has_field: bool,
+    pub(crate) buttons: Vec<String>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
 pub(crate) struct Control {
     #[serde(rename = "ref")]
     pub(crate) reference: String,
@@ -88,6 +95,9 @@ pub(crate) struct Control {
     pub(crate) is_forwarded: bool,
     pub(crate) is_secret: bool,
     pub(crate) form: Option<FormFacts>,
+    pub(crate) surround: Surround,
+    pub(crate) adds: Option<usize>,
+    pub(crate) loses_text: bool,
     pub(crate) carriers: Vec<Control>,
 }
 

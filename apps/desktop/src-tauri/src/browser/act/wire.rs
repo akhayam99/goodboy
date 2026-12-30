@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 use super::facts::Verb;
+use super::step::StepNow;
 use crate::browser::registry::ReadyNote;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -52,6 +53,7 @@ pub(crate) struct ActView {
     pub(crate) can_act: bool,
     pub(crate) is_act_supported: bool,
     pub(crate) last_act: Option<LastAct>,
+    pub(crate) now: Option<StepNow>,
     pub(crate) ask: Option<Ask>,
     pub(crate) is_at_sign_in: bool,
     pub(crate) is_away: bool,
@@ -104,6 +106,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::browser::act::step::StepWhat;
     use crate::util::wire_shape::assert_wire_value;
 
     #[test]
@@ -116,6 +119,16 @@ mod tests {
                 kind: Verb::Type,
                 label: "Customer".into(),
                 text: Some("Northwind 42".into()),
+            }),
+            now: Some(StepNow {
+                step_id: "st-1".into(),
+                what: StepWhat::Type,
+                label: Some("Customer".into()),
+                option: None,
+                characters: Some(12),
+                lines: Some(1),
+                files: vec![],
+                started_at: 1_500,
             }),
             ask: Some(Ask {
                 id: "ask-1".into(),
@@ -146,6 +159,10 @@ mod tests {
                 "canAct": true,
                 "isActSupported": true,
                 "lastAct": { "at": 1000, "kind": "type", "label": "Customer", "text": "Northwind 42" },
+                "now": {
+                    "stepId": "st-1", "what": "type", "label": "Customer", "option": null,
+                    "characters": 12, "lines": 1, "files": [], "startedAt": 1500
+                },
                 "ask": {
                     "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
                     "askedAt": 2000, "also": "Submit", "to": "/billing", "fields": [{ "label": "Customer", "value": "Acme" }],
@@ -169,6 +186,7 @@ mod tests {
                 "canAct": false,
                 "isActSupported": cfg!(target_os = "macos"),
                 "lastAct": null,
+                "now": null,
                 "ask": null,
                 "isAtSignIn": false,
                 "isAway": false,

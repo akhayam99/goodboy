@@ -89,6 +89,7 @@ pub(crate) struct JudgeInput<'a> {
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
     pub(crate) typed_before: usize,
+    pub(crate) is_cover_open: bool,
     pub(crate) is_passkey_busy: bool,
 }
 
@@ -109,6 +110,7 @@ pub(crate) fn judge(
         option,
         to,
         typed_before,
+        is_cover_open,
         is_passkey_busy,
     }: JudgeInput<'_>,
 ) -> Result<Judged, Refusal> {
@@ -177,10 +179,13 @@ pub(crate) fn judge(
         lang: &page.lang,
     }) || is_clearing
         || is_losing_more
-        || is_long_typing(control, written, typed_before);
+        || (!is_cover_open && is_long_typing(control, written, typed_before));
     Ok(Judged {
         is_ask,
-        unasked: unasked_chars(control, written),
+        unasked: match is_cover_open {
+            true => 0,
+            false => unasked_chars(control, written),
+        },
         text: typed,
     })
 }
@@ -288,6 +293,8 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            cover: None,
+            has_lost_text: false,
         }
     }
 
@@ -380,6 +387,7 @@ mod tests {
     #[test]
     fn refuses_a_second_act_while_an_ask_waits_once_the_tab_checks_pass() {
         use crate::browser::act::desk::{Opened, Planned};
+        use crate::browser::act::step::read_step;
         use crate::browser::act::wire::Ask;
         let mut held = lend(true);
         held.desk()
@@ -408,6 +416,10 @@ mod tests {
                     to: None,
                     label: "Send".into(),
                     run_id: None,
+                    step: read_step("st-1".into(), 1),
+                    is_save: false,
+                    covered_by: None,
+                    loses_text: false,
                 },
             })
             .expect("opens");
@@ -453,6 +465,7 @@ mod tests {
             option: None,
             to: None,
             typed_before: 0,
+            is_cover_open: false,
             is_passkey_busy: false,
         })
     }
@@ -564,6 +577,7 @@ mod tests {
             option: None,
             to: None,
             typed_before: 0,
+            is_cover_open: false,
             is_passkey_busy: false,
         });
         let wrong = judge(JudgeInput {
@@ -575,6 +589,7 @@ mod tests {
             option: Some("Paid"),
             to: None,
             typed_before: 0,
+            is_cover_open: false,
             is_passkey_busy: false,
         });
         assert_eq!(none, Err(Refusal::NoOption));

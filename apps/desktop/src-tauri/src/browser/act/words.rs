@@ -269,7 +269,7 @@ fn folded(text: &str) -> String {
         .collect()
 }
 
-fn tokens(text: &str) -> Vec<String> {
+pub(super) fn tokens(text: &str) -> Vec<String> {
     folded(text)
         .split(|c: char| !c.is_alphanumeric())
         .filter(|token| !token.is_empty())

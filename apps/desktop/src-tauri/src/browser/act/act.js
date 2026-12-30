@@ -1,44 +1,115 @@
-const drawOutline = (e) => {
-  const [host, box] = ['div', 'div'].map((tag) => call(document, 'createElement', tag));
-  box.style.cssText =
-    'position:absolute;inset:-2px;outline:2px solid #1a73e8;border-radius:4px;box-sizing:border-box';
-  host.attachShadow({ mode: 'closed' }).append(box);
+const BLUE = 'oklch(0.52 0.2 259)';
+const POINTER_IDLE_MS = 5000;
+const MOVE_MS = 420;
+const OVER_PAGE = 'all:initial;position:fixed;pointer-events:none;z-index:2147483647;';
+const ARROW = 'M2 1.5 L2 17.5 L6.4 13.6 L9.3 20 L12.2 18.7 L9.4 12.5 L15 12.2 Z';
+
+const isCalm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+const layerOf = (child) => {
+  const host = call(document, 'createElement', 'div');
+  call(host, 'setAttribute', 'aria-hidden', 'true');
+  host.attachShadow({ mode: 'closed' }).append(child);
+  return host;
+};
+
+const drawMark = (e) => {
+  const box = call(document, 'createElement', 'div');
+  box.style.cssText = `position:absolute;inset:-2px;outline:2px solid ${BLUE};border-radius:4px;box-sizing:border-box`;
+  const host = layerOf(box);
   const place = () => {
     const r = call(e, 'getBoundingClientRect');
-    host.style.cssText = `all:initial;position:fixed;pointer-events:none;z-index:2147483647;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    host.style.cssText = `${OVER_PAGE}left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
   };
-  place();
-  get(document, 'documentElement').append(host);
   return { host, place };
 };
 
+const drawArrow = () => {
+  const [svg, path] = ['svg', 'path'].map((tag) =>
+    call(document, 'createElementNS', 'http://www.w3.org/2000/svg', tag),
+  );
+  const drawn = { d: ARROW, fill: BLUE, stroke: 'white', 'stroke-width': '1.5' };
+  Object.entries(drawn).forEach(([name, value]) => call(path, 'setAttribute', name, value));
+  Object.entries({ width: '18', height: '22', viewBox: '0 0 18 22' }).forEach(([name, value]) =>
+    call(svg, 'setAttribute', name, value),
+  );
+  svg.append(path);
+  const host = layerOf(svg);
+  const place = ({ x, y }, ms) => {
+    const move = ms > 0 ? `transform ${ms}ms cubic-bezier(0.2,0,0,1)` : 'none';
+    host.style.cssText = `${OVER_PAGE}left:0;top:0;transition:${move};transform:translate(${x}px,${y}px)`;
+  };
+  return { host, place };
+};
+
+const middleOf = (e) => {
+  const r = call(e, 'getBoundingClientRect');
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+
+const leave = () => {
+  G.scene?.stop();
+  G.scene = null;
+};
+
+const idle = (scene) => {
+  clearTimeout(scene.timer);
+  scene.timer = setTimeout(() => {
+    if (G.scene === scene) leave();
+  }, POINTER_IDLE_MS);
+};
+
+const show = (e) => {
+  const from = G.scene?.at ?? { x: innerWidth / 2, y: innerHeight };
+  leave();
+  const [mark, arrow] = [drawMark(e), drawArrow()];
+  const scene = { at: middleOf(e), isHeld: false, timer: 0 };
+  const follow = () => {
+    if (!get(e, 'isConnected')) return;
+    mark.place();
+    scene.at = middleOf(e);
+    arrow.place(scene.at, 0);
+  };
+  const watch = setInterval(() => {
+    if (get(e, 'isConnected')) return;
+    if (scene.isHeld) leave();
+    mark.host.remove();
+  }, 250);
+  scene.dropMark = () => mark.host.remove();
+  scene.stop = () => {
+    clearInterval(watch);
+    clearTimeout(scene.timer);
+    removeEventListener('scroll', follow, true);
+    removeEventListener('resize', follow);
+    [mark, arrow].forEach(({ host }) => host.remove());
+  };
+  mark.place();
+  arrow.place(from, 0);
+  get(document, 'documentElement').append(mark.host, arrow.host);
+  call(arrow.host, 'getBoundingClientRect');
+  arrow.place(scene.at, isCalm() ? 0 : MOVE_MS);
+  addEventListener('scroll', follow, true);
+  addEventListener('resize', follow);
+  G.scene = scene;
+  return scene;
+};
+
 const outline = async (e) => {
-  const { host } = drawOutline(e);
+  const scene = show(e);
   await sleep(600);
-  host.remove();
+  if (!isEditable(e)) scene.dropMark();
+  idle(scene);
 };
 
 const release = () => {
-  G.held?.stop();
-  G.held = null;
+  if (!G.scene?.isHeld) return;
+  G.scene.isHeld = false;
+  G.scene.dropMark();
+  idle(G.scene);
 };
 
 const hold = (e) => {
-  release();
-  const { host, place } = drawOutline(e);
-  addEventListener('scroll', place, true);
-  addEventListener('resize', place);
-  const watch = setInterval(() => {
-    if (!get(e, 'isConnected')) release();
-  }, 250);
-  G.held = {
-    stop: () => {
-      clearInterval(watch);
-      removeEventListener('scroll', place, true);
-      removeEventListener('resize', place);
-      host.remove();
-    },
-  };
+  show(e).isHeld = true;
 };
 
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
@@ -265,7 +336,7 @@ const scroll = (e, to) => {
   return { ok: true };
 };
 
-if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
+if (!['release', 'leave'].includes(op) && location.origin !== site) return json({ error: 'away' });
 
 if (op === 'controls' && ref) {
   if (!target || !isSeen(target)) return json({ page: pageOf(), error: 'gone' });
@@ -287,8 +358,14 @@ if (op === 'page') return json({ page: pageOf() });
 if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
-  const control = { ref, ...factsOf(target), whole: capped(wholeOf(target)) };
+  const changed = changeOf(target, text, to);
+  const control = { ref, ...factsOf(target), whole: capped(wholeOf(target)), ...changed };
   return json({ page, control, bound: keep(printOf(target)) });
+}
+
+if (op === 'leave') {
+  leave();
+  return json({ ok: true });
 }
 
 if (op === 'release') {

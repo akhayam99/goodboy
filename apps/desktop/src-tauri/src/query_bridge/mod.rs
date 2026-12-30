@@ -32,7 +32,7 @@ use protocol::{
 };
 
 pub(crate) use auto_child::{
-    spawn_turn, SpawnTurnParams, TurnId, TurnKind, TurnProcess, TurnScope,
+    spawn_turn, SpawnTurnParams, TurnId, TurnKind, TurnProcess, TurnScope, ACTING_ROLE,
 };
 pub(crate) use cli::dispatch as run_cli;
 #[cfg(feature = "query-program")]

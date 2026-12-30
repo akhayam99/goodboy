@@ -13,10 +13,13 @@ use tauri::{
 };
 
 use crate::browser::act::acts::Actor;
+use crate::browser::act::cover::Cover;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
+use crate::browser::act::press_words::SaveKind;
 use crate::browser::guard::label_of;
 use crate::browser::host::{close_session, close_tab, open_tab, OpenTab, TabBounds};
+use crate::browser::lend::{announce_ends, EndReason};
 use crate::browser::lifecycle::{hide_tab, show_tab};
 use crate::browser::page_keys::PageKeys;
 use crate::browser::popup::{
@@ -24,6 +27,7 @@ use crate::browser::popup::{
 };
 use crate::browser::profile::ProfileId;
 use crate::browser::registry::{BrowserRegistry, SiteLend, TabFacts};
+use crate::browser::site_answers::LendStart;
 use crate::browser::BrowserProfiles;
 use crate::platform::web_act::{run_act, ActCall};
 use crate::query_bridge::protocol::BridgeError;
@@ -104,6 +108,14 @@ Second line</textarea>
 <button style="width:100px;height:30px">Save</button><div id=host></div></form>
 <script>host.attachShadow({mode:'open'}).innerHTML='<form method=post><div contenteditable=true role=textbox aria-label="Inner reply" style="width:300px;height:40px"></div><button>Keep</button></form>'</script>"#;
 
+const DRAFT: &str = r#"<!doctype html><html lang=en><title>Harborline draft</title>
+<form id=draft><label for=about>Description</label>
+<textarea id=about style="display:block;width:300px;height:80px">First line</textarea>
+<button type=button id=look style="width:100px;height:30px">Preview</button>
+<button style="width:140px;height:30px">Save changes</button></form>
+<script>window.saved=[];window.looked=0;look.onclick=()=>{looked+=1};
+draft.onsubmit=(e)=>{e.preventDefault();saved.push(about.value)}</script>"#;
+
 const ORDER: &str = "<!doctype html><html lang=en><title>Order 42</title><p>Northwind</p>";
 
 const ISSUES: &str = r#"<!doctype html><html lang=en><title>Acme issues</title>
@@ -138,6 +150,7 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/alone" => (NATIVE_CLOSE, ""),
         "/orders" => (ORDERS, ""),
         "/notes" => (NOTES, ""),
+        "/draft" => (DRAFT, ""),
         "/order-42" => (ORDER, ""),
         "/issues" => (ISSUES, ""),
         _ => return None,
@@ -525,6 +538,7 @@ impl Scout<'_> {
                 tab_id: &self.tab,
                 session_id: self.session,
                 role: "scout",
+                run_id: None,
                 reference: None,
             },
         )
@@ -754,6 +768,53 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     probe.end("notes");
 }
 
+fn a_scout_saves_once_when_the_person_asked_for_it(probe: &Probe) {
+    let scout = lent(probe, "draft", "/draft");
+    let lend = probe.registry().lend_of(&scout.tab).expect("lent");
+    let drawn = "document.querySelectorAll('html > div[aria-hidden=true]').length";
+    probe.registry().note_start(
+        &lend,
+        Some(LendStart::Level),
+        Some(Cover {
+            message: "m1".into(),
+            kind: SaveKind::Save,
+            pages: vec![format!("{}/draft", probe.sites.site)],
+            files: vec![],
+            is_again: false,
+        }),
+    );
+
+    let looked = scout
+        .click(&scout.ref_of("Preview"))
+        .expect("a harmless press");
+    assert_eq!(looked["state"], "done");
+    assert_eq!(probe.eval(&scout.tab, "looked"), 1);
+    assert_eq!(probe.eval(&scout.tab, drawn), 1);
+    let long = format!("First line\n{}", "Northwind ".repeat(150));
+    let typed = scout
+        .write("Description", &long, Some("all"))
+        .expect("types without a question");
+    assert_eq!(typed["state"], "done", "{typed}");
+    let save = scout.ref_of("Save changes");
+    assert_eq!(
+        scout.click(&save).expect("the save he asked for")["state"],
+        "done"
+    );
+    assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
+    let again = scout.click(&save).expect("asks");
+    assert_eq!(again["state"], "asked", "{again}");
+    assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
+    println!("ok the save a person asked for is pressed once, and the next one asks");
+
+    probe.registry().end_lend(&scout.tab, EndReason::Taken);
+    announce_ends(&probe.app);
+    wait_for("the pointer to leave", || {
+        (probe.eval(&scout.tab, drawn) == 0).then_some(())
+    });
+    println!("ok the pointer shows while the Scout works and leaves with the lend");
+    probe.end("draft");
+}
+
 fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
     let scout = lent(probe, "asks", "/issues");
     let opened = scout.click(&scout.ref_of("Issue 7")).expect("a link");
@@ -902,6 +963,7 @@ fn drive(probe: &Probe) {
     an_agent_press(probe);
     a_scout_works_in_a_lent_tab(probe);
     a_scout_never_wipes_a_field(probe);
+    a_scout_saves_once_when_the_person_asked_for_it(probe);
     a_scout_presses_what_a_person_allowed(probe);
     refusals(probe);
     guards_of_a_popup(probe);
