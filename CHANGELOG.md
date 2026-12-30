@@ -12,6 +12,68 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.73.1
+
+This release adds Cline, Goose, Devin and Vercel AI Gateway to the agents and services you can use.
+
+### New
+
+#### Cline, Goose and Devin in Accounts
+<!-- gb area=providers screen=connections pr=3022 -->
+
+Add **Cline**, **Goose** or **Devin** under **Coding agents**. Goodboy fills in the command, and **Check connection** names the install or the sign in when one is missing.
+
+Goodboy runs Cline and Goose in the mode that asks before every tool. Allow each one, or use **Full access**.
+
+#### Vercel AI Gateway in Accounts
+<!-- gb area=providers screen=connections pr=3022 -->
+
+Add **Vercel AI Gateway** with one key, under **Models with a key**. Goodboy checks the key first, then lists the models and you turn on the ones you want.
+
+### Improved
+
+#### Adding an agent or a service
+<!-- gb area=providers screen=connections pr=3022 -->
+
+The agents and services you can add are now in alphabetical order. When you add a service, Goodboy leaves out the models that the service marks as not for text, such as image and embedding models.
+
+### Fixed
+
+- Fixed an agent you added starting before it was in the mode that asks. The turn now waits, and ends if the agent stays in one that doesn't. <!-- gb area=agents pr=3022 -->
+- Fixed **Check connection** staying on "Testing" when the check itself broke. The form says so and you can retry. <!-- gb area=providers pr=3022 -->
+- Fixed a slow agent, or one that needs a sign in, reading as a program that isn't an agent. <!-- gb area=providers pr=3022 -->
+- Fixed the form to add a service saying "Connected" when there was no model to add. <!-- gb area=providers pr=3022 -->
+- Fixed the form you just opened closing when an earlier one finished saving. <!-- gb area=providers pr=3022 -->
+
+## Goodboy v0.73.0
+
+This release lets you dictate into every field where you write words, and learns the names you correct.
+
+### New
+
+#### Words you use
+<!-- gb area=settings screen=settings/app pr=3021 -->
+
+Correct a dictated name twice and Fido spells it right from then on, in any field and in what you say to it. The first time, a small hint asks if you want to remember the word. Press **Add word** and one correction is enough.
+
+The list is in Settings › Voice and meetings, where you add a word by hand or remove one. It stays on your computer, and nothing is learned from a mail you write.
+
+### Improved
+
+#### Dictation in every text field
+<!-- gb area=app pr=3021 -->
+
+Put the cursor in a message, a note, a name or a search box, hold `fn` and speak. Your words get the spaces and the capital letters that fit the text around them, and `⌘Z` takes them out again. You can keep typing while they arrive.
+
+A field for a password, a key or a token takes no dictation.
+
+### Fixed
+
+- Fixed the last word going missing when you let go of the talk key. <!-- gb area=app pr=3021 -->
+- Fixed a dictated sentence written twice after a pause, and words written from noise. <!-- gb area=app pr=3021 -->
+- Fixed a second dictation dropping the one before it. <!-- gb area=app pr=3021 -->
+- Fixed "trial period" and "un buon punto" losing their last word to a punctuation mark. <!-- gb area=app pr=3021 -->
+
 ## Goodboy v0.72.1
 
 This release keeps your mail fresh by itself, and checks your key when you add a provider.

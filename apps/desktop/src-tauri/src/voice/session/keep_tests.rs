@@ -3,7 +3,7 @@ use std::sync::atomic::Ordering;
 use super::listen_tests::{
     count_of, hear, listen, listen_rig, states_of as listen_states_of, wait,
 };
-use super::rig::{begin, begin_quiet, rig, states_of, Rig};
+use super::rig::{begin, begin_beside, begin_quiet, rig, states_of, Rig};
 use crate::meeting_recorder::capture::{CaptureFault, SAMPLE_RATE};
 use crate::voice::endpoint::test_support::{silence, tone};
 use crate::voice::error::VoiceError;
@@ -82,6 +82,55 @@ fn a_kept_hold_replaces_the_phrase_before_it() {
     rig.captures.keep(&second).unwrap();
     pending.run();
     assert!(rig.events.transcripts.lock().unwrap().is_empty());
+}
+
+#[test]
+fn a_kept_hold_leaves_an_awaited_phrase_to_finish_and_stays_listening() {
+    let rig = rig();
+    let first = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    let pending = rig.captures.stop(&first).unwrap();
+    let second = begin_quiet(&rig, "main").unwrap();
+    rig.captures
+        .keep_beside(&second, vec![first.clone()])
+        .unwrap();
+    pending.run();
+    rig.mic.say(1.0);
+    rig.captures.stop(&second).unwrap().run();
+    let transcripts = rig.events.transcripts.lock().unwrap();
+    let ids: Vec<&str> = transcripts
+        .iter()
+        .map(|(_, payload)| payload.capture_id.as_str())
+        .collect();
+    assert_eq!(ids, [first.as_str(), second.as_str()]);
+    assert_eq!(
+        states_of(&rig, "main"),
+        [
+            MicState::Listening,
+            MicState::Working,
+            MicState::Listening,
+            MicState::Working,
+            MicState::Ready
+        ]
+    );
+}
+
+#[test]
+fn a_hold_whose_early_start_failed_leaves_an_awaited_phrase_to_finish() {
+    let rig = rig();
+    let first = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    let pending = rig.captures.stop(&first).unwrap();
+    let second = begin_beside(&rig, "main", vec![first.clone()]).unwrap();
+    pending.run();
+    rig.mic.say(1.0);
+    rig.captures.stop(&second).unwrap().run();
+    let transcripts = rig.events.transcripts.lock().unwrap();
+    let ids: Vec<&str> = transcripts
+        .iter()
+        .map(|(_, payload)| payload.capture_id.as_str())
+        .collect();
+    assert_eq!(ids, [first.as_str(), second.as_str()]);
 }
 
 #[test]

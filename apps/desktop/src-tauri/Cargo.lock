@@ -1695,7 +1695,7 @@ dependencies = [
 
 [[package]]
 name = "goodboy-desktop"
-version = "0.72.1"
+version = "0.73.1"
 dependencies = [
  "base64 0.22.1",
  "block2",

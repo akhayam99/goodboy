@@ -13,6 +13,18 @@ const MAX_LIST_BYTES: usize = MAX_LIST_MB * 1024 * 1024;
 const OTHER_KEY: &str = "goodboy-connection-check";
 const KEY_WORDS: [&str; 2] = ["api key", "api_key"];
 const ID_MAX: usize = 64;
+const NOT_FOR_TEXT: [&str; 9] = [
+    "embedding",
+    "evaluation",
+    "extraction",
+    "image",
+    "realtime",
+    "reranking",
+    "speech",
+    "transcription",
+    "video",
+];
+const NAMES_THE_INPUT_TOO: [&str; 2] = ["image", "video"];
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -104,12 +116,30 @@ pub enum ProbeResult {
     },
 }
 
+fn says_not_for_text(item: &serde_json::Value) -> bool {
+    let kind = item
+        .get("type")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("");
+    let writes_text = item
+        .get("modalities")
+        .and_then(|modalities| modalities.get("output")?.as_array())
+        .filter(|output| !output.is_empty())
+        .map(|output| output.iter().any(|kind| kind.as_str() == Some("text")));
+    match writes_text {
+        Some(true) => NOT_FOR_TEXT.contains(&kind) && !NAMES_THE_INPUT_TOO.contains(&kind),
+        Some(false) => true,
+        None => NOT_FOR_TEXT.contains(&kind),
+    }
+}
+
 pub fn parse_models(body: &str) -> Option<ProbedList> {
     let value: serde_json::Value = serde_json::from_str(body).ok()?;
     let items = value.get("data")?.as_array()?;
     let mut listed = HashSet::new();
     let ids: Vec<&str> = items
         .iter()
+        .filter(|item| !says_not_for_text(item))
         .filter_map(|item| item.get("id")?.as_str())
         .filter(|id| !id.is_empty() && listed.insert(*id))
         .collect();
@@ -527,6 +557,45 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_key_address_that_redirects_is_not_followed_and_proves_nothing() {
+        let elsewhere = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let target = elsewhere.local_addr().expect("address");
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let address = listener.local_addr().expect("address");
+        let server = tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut buffer = [0u8; 2048];
+            let read = socket.read(&mut buffer).await.expect("read");
+            let answer = format!(
+                "HTTP/1.1 307 Temporary Redirect\r\nlocation: http://{target}/credits\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+            );
+            socket.write_all(answer.as_bytes()).await.expect("write");
+            String::from_utf8_lossy(&buffer[..read]).into_owned()
+        });
+        let result = custom_provider_probe(
+            format!("http://{address}/v1"),
+            "acme-test-key".to_string(),
+            Some("/credits".to_string()),
+            Some("/models".to_string()),
+        )
+        .await
+        .expect("a result");
+        assert_eq!(
+            result,
+            ProbeResult::Refused {
+                host: "127.0.0.1".to_string(),
+                status: 307
+            }
+        );
+        assert!(server
+            .await
+            .expect("request")
+            .starts_with("GET /v1/credits"));
+        let reached = tokio::time::timeout(Duration::from_millis(200), elsewhere.accept()).await;
+        assert!(reached.is_err());
+    }
+
+    #[tokio::test]
     async fn a_refused_key_never_reads_the_public_list() {
         let (url, mut requests) = serve_each(vec![
             ("401 Unauthorized", r#"{"error":"sk-test is wrong"}"#),
@@ -681,6 +750,65 @@ mod tests {
         let result = probe_items(items.collect()).await;
         assert_eq!(result["models"].as_array().expect("models").len(), 2000);
         assert_eq!(result["total"], 2400);
+    }
+
+    #[tokio::test]
+    async fn an_entry_that_says_it_is_not_for_text_is_neither_offered_nor_counted() {
+        let mut items: Vec<serde_json::Value> = [
+            "embedding",
+            "evaluation",
+            "extraction",
+            "image",
+            "realtime",
+            "reranking",
+            "speech",
+            "transcription",
+            "video",
+        ]
+        .iter()
+        .map(|kind| json!({ "id": format!("harbor/{kind}"), "type": kind }))
+        .collect();
+        items.push(json!({ "id": "harbor/paint", "modalities": { "output": ["image"] } }));
+        items.push(json!({ "id": "harbor/large", "type": "language" }));
+        let result = probe_items(items).await;
+        assert_eq!(result["models"], json!([{ "id": "harbor/large" }]));
+        assert_eq!(result["total"], 1);
+    }
+
+    #[test]
+    fn an_entry_that_does_not_say_what_it_is_for_is_offered() {
+        let body = json!({ "data": [
+            { "id": "a" },
+            { "id": "b", "type": "model" },
+            { "id": "c", "type": 7, "modalities": "text" },
+            { "id": "d", "modalities": { "output": [] } },
+            { "id": "e", "type": "language", "modalities": { "output": ["text", "image"] } }
+        ] });
+        assert_eq!(
+            parse_models(&body.to_string())
+                .expect("models")
+                .models
+                .len(),
+            5
+        );
+    }
+
+    #[test]
+    fn a_kind_that_names_what_goes_in_is_offered_when_text_comes_out() {
+        let body = json!({ "data": [
+            { "id": "harbor/look", "type": "image", "modalities": { "output": ["text"] } },
+            { "id": "harbor/watch", "type": "video", "modalities": { "output": ["text", "image"] } },
+            { "id": "harbor/paint", "type": "image", "modalities": { "output": ["image"] } },
+            { "id": "harbor/film", "type": "video" },
+            { "id": "harbor/hear", "type": "transcription", "modalities": { "output": ["text"] } }
+        ] });
+        let ids: Vec<String> = parse_models(&body.to_string())
+            .expect("models")
+            .models
+            .into_iter()
+            .map(|model| model.id)
+            .collect();
+        assert_eq!(ids, vec!["harbor/look", "harbor/watch"]);
     }
 
     #[tokio::test]

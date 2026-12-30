@@ -79,7 +79,7 @@ never moves a row under the pointer (`appSections.ts`).
 | Page                  | Id         | Holds                                                                        |
 | --------------------- | ---------- | ---------------------------------------------------------------------------- |
 | Look and alerts       | `general`  | Look, When an agent needs you, When the app opens                            |
-| Voice and meetings    | `voice`    | Talking to Fido, Meetings                                                    |
+| Voice and meetings    | `voice`    | Talking to Fido with **Words you use**, Meetings                             |
 | Editor, terminal, git | `devtools` | Open with, Git, Terminal in Goodboy; `advanced` is its alias                 |
 | Keyboard shortcuts    |            | the shortcut groups                                                          |
 | Storage               | `storage`  | Storage, ending with the Search band                                         |

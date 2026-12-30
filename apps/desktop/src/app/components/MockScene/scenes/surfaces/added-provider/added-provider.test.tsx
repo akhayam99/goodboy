@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { setCustomProviders } from '@goodboy/core/providers';
+import { ACP_PRESETS, CUSTOM_PRESETS, setCustomProviders } from '@goodboy/core/providers';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -85,5 +85,16 @@ describe('added provider scenes', () => {
     mount({ id: 'added-provider-form' });
 
     await screen.findByRole('button', { name: 'Add an agent' }, WAIT);
+  });
+
+  it('shows one row for every preset when all of them are added', async () => {
+    window.history.replaceState(null, '', '/?added=all');
+    mount({ id: 'added-provider-form' });
+
+    await screen.findByRole('button', { name: 'Remove Goose' }, WAIT);
+    expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(
+      ACP_PRESETS.length + CUSTOM_PRESETS.length,
+    );
+    window.history.replaceState(null, '', '/');
   });
 });

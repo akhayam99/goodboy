@@ -7,6 +7,7 @@ import type {
   VoiceWatchRecord,
   WorkspaceId,
 } from '@goodboy/types';
+import { voiceWordsInitialState, type VoiceWordsState } from '../voice-words/state';
 import type { HelperFailure } from '../../../features/providers/failure/providerFailureTypes';
 import type { ProviderCooldowns } from '../../../features/providers/routing';
 import type { NearCommand } from '../../../features/commands/nearCommand';
@@ -138,7 +139,8 @@ export type VoiceState = {
   readonly voiceReplyNote: ReplyTold | null;
 };
 
-export const voiceInitialState: VoiceState = {
+export const voiceInitialState: VoiceState & VoiceWordsState = {
+  ...voiceWordsInitialState,
   voiceMic: 'ready',
   voiceLanguage: { choice: 'auto', detected: null, settled: null, spoken: [] },
   voicePlan: null,

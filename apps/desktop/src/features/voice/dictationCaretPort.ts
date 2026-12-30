@@ -1,7 +1,5 @@
-import type { DictationElement } from '../../shared/dictation/dictationTypes';
-
 type PendingCaret = {
-  readonly element: DictationElement;
+  readonly element: HTMLElement;
   readonly value: string;
   readonly caret: number;
 };

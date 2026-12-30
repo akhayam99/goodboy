@@ -1362,7 +1362,6 @@
     "apps/desktop/src/store/slices/review-drafts/discardReviewDraft.ts": 1,
     "apps/desktop/src/store/slices/review-drafts/fileLevel.ts": 1,
     "apps/desktop/src/store/slices/review-drafts/loadReviewDrafts.ts": 1,
-    "apps/desktop/src/store/slices/review-drafts/publishPrReview.ts": 1,
     "apps/desktop/src/store/slices/review-drafts/queueAgentReviewComments.ts": 2,
     "apps/desktop/src/store/slices/review-drafts/resolveReviewTarget.ts": 3,
     "apps/desktop/src/store/slices/review-drafts/reviewSubmission.ts": 4,

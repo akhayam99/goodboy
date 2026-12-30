@@ -4,6 +4,7 @@ import { snapNamesOf } from '../snapNamesOf';
 import { snapTargetsOf } from '../snapTargetsOf';
 import type { VoicePhrase, VoiceTranscript } from '../voiceTypes';
 import { voiceWorkspaceOf } from '../voiceWorkspaceOf';
+import { mendingWordsOf } from '../words/mendingWordsOf';
 import { isVoiceWorking } from './isVoiceWorking';
 import { LISTEN_NOTES } from './listenNotes';
 import { pumpSpoken } from './pumpSpoken';
@@ -35,7 +36,11 @@ export const hearPhrase = ({ transcript, phrase, getState, loadPorts }: Params):
     spoken: {
       id: phrase.id,
       said: transcript.isFinal
-        ? snapNamesOf({ text: transcript.committed, names: snapTargetsOf({ state }) }).trim()
+        ? snapNamesOf({
+            text: transcript.committed,
+            names: snapTargetsOf({ state }),
+            words: mendingWordsOf({ words: state.voiceWords }),
+          }).trim()
         : transcript.committed,
       pendingWords: transcript.isFinal ? '' : transcript.pendingWords,
       language: transcript.language === '' ? null : transcript.language,

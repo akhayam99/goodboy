@@ -1,5 +1,6 @@
 import { providerFlags, type CustomPreset } from '@goodboy/core/providers';
 import { Button, EmptyLine, FormActions, Input, Notice, SearchField } from '@goodboy/ui';
+import { pluralize } from '../../../../../shared/utils/pluralize';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
 import { probeNoticeOf } from '../probeNoticeOf';
@@ -7,6 +8,7 @@ import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
 import { computerWord } from '../../../../../shared/platform/computerWord';
+import { NO_DICTATION } from '../../../../../shared/dictation/NO_DICTATION';
 
 const LONG_LIST = 20;
 
@@ -34,6 +36,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
 
   return (
     <form
+      {...NO_DICTATION}
       aria-label={preset === null ? 'Add a provider' : `Add ${preset.name}`}
       className="flex flex-col gap-default"
       onSubmit={(event) => {
@@ -137,7 +140,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
             disabled={enabledCount === 0}
             onClick={() => void form.save()}
           >
-            {`Add ${enabledCount} models`}
+            {`Add ${pluralize(enabledCount, 'model')}`}
           </Button>
         ) : (
           <Button

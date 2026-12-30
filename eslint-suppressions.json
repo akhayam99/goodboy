@@ -8121,11 +8121,6 @@
       "count": 10
     }
   },
-  "apps/desktop/src/store/slices/review-drafts/publishPrReview.ts": {
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/store/slices/review-drafts/queueAgentReviewComments.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1

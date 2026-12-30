@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ProviderId } from '@goodboy/types';
 import { Button, Eyebrow } from '@goodboy/ui';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
@@ -13,12 +13,17 @@ type Props = {
   readonly setup: ReadonlyArray<ProviderId>;
 };
 
+type FinishParams = AddTileParams & {
+  readonly domain: AddDomain;
+};
+
 export const AddProviderGrid = ({ setup }: Props) => {
   const providers = useAppStore((state) => state.providers);
   const acpAgents = useAppStore((state) => state.acpAgents);
   const customProviders = useAppStore((state) => state.customProviders);
   const [openDomain, setOpenDomain] = useState<AddDomain | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const waiting = setup.flatMap((id) => {
     const provider = providers.find((candidate) => candidate.id === id);
     const verb = provider === undefined ? null : providerSetupVerb({ provider });
@@ -42,8 +47,20 @@ export const AddProviderGrid = ({ setup }: Props) => {
     });
   };
 
+  const finish = ({ tile, domain }: FinishParams) => {
+    setOpenKey((current) => (current === tile.key ? null : current));
+    const active = document.activeElement;
+    const isInSetup = active?.closest(`[data-add-setup="${tile.key}"]`) != null;
+    if (active === null || active === document.body || isInSetup) {
+      sectionRef.current
+        ?.querySelector<HTMLButtonElement>(`[data-add-group="${domain}"] button`)
+        ?.focus();
+    }
+  };
+
   return (
     <section
+      ref={sectionRef}
       aria-label="Add an agent"
       className="flex min-w-0 flex-col gap-tight rounded-frame bg-subtle p-default"
     >
@@ -88,7 +105,7 @@ export const AddProviderGrid = ({ setup }: Props) => {
             openKey={openKey}
             onToggle={() => setOpenDomain(openDomain === group.domain ? null : group.domain)}
             onAdd={add}
-            onDone={() => setOpenKey(null)}
+            onDone={({ tile }) => finish({ tile, domain: group.domain })}
           />
         ))}
       </div>

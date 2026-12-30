@@ -5,6 +5,7 @@ import type { Project, ProjectId } from '@goodboy/types';
 import { ProjectSelect } from './ProjectSelect';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { isSubmitChord } from '../../../../shared/keyboard/isSubmitChord';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly label: string;
@@ -77,6 +78,7 @@ export const ScriptEditor = ({
       <Textarea
         value={body}
         onChange={(event) => onBodyChange(event.target.value)}
+        {...NO_DICTATION}
         aria-label="Script body"
         placeholder={'#!/usr/bin/env bash\nset -euo pipefail\npnpm test'}
         className="w-full text-code"

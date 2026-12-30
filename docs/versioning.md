@@ -64,6 +64,14 @@ database with m274 and offers the copy taken before the migration.
 wrote, and name a sender in small letters. 0.72.0 opens the same data, but shows some of those mails
 as open or unread again: the ones you answered, and notices from an address with capital letters.
 
+0.73.0 is a minor because of a new setting key, `voice.words`, which holds the names Fido learns when
+you correct a dictation. It has no migration. 0.72.1 ignores the row, so it hears those names as it
+did before. The row stays in the database, and 0.73.0 finds the names again after you update.
+
+0.73.1 is a patch. An agent or a service you add is an ordinary row, also when its tile is new, so
+0.73.0 opens it. That version doesn't know the mode in which Goose asks, so remove Goose before you
+go back to it.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.
