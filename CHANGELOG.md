@@ -18,7 +18,7 @@ This release keeps the names of private Slack channels and people out of your br
 
 ### Fixed
 
-- Fixed a session from a private Slack channel or a direct message putting the name of the channel or the person in its branch and its pull request. A branch you already have keeps its name. <!-- gb area=inbox pr=0 -->
+- Fixed a session from a private Slack channel or a direct message naming the channel or the person in its branch and pull request. Existing branches keep their name. <!-- gb area=inbox pr=0 -->
 - Fixed the same session taking its title from the words in the messages. The title now reads "Slack thread" or "Slack messages". <!-- gb area=inbox pr=0 -->
 
 ## Goodboy v0.71.4
