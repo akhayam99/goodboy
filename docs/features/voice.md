@@ -64,7 +64,7 @@ On a keyboard with no fn, hold **⌃ Space** for more than a third of a second. 
 Put the cursor in a text field and hold **fn**. Fido writes what you say into that field, at the cursor. It does not run a command and it sends nothing. Only your own Enter sends, as when you type.
 
 - Dictation works in every field where you write words: messages, notes, names, search boxes and Search or run. The Fido box is not a target: a hold there is a spoken turn.
-- Some fields take no dictation: passwords, keys, tokens, numbers, dates, links and email addresses. Code, the terminal, the browser panel and fields you can't edit take none either.
+- Some fields take no dictation: passwords, keys, tokens, numbers, dates, links and email addresses. A form that asks for a key takes none in its other fields either. Code, the terminal, the browser panel and fields you can't edit take none either.
 - Selected text is replaced. The words get the spaces and the capital letter that fit the text around them. A name keeps its capital anywhere, and a field of one line takes no new line.
 - **⌘Z** takes out what the last hold wrote and gives back the text you had selected.
 - The pill reads **Dictating** and the field name. A long name is cut so your words keep the room, and hovering it shows it whole. Words Fido is not sure of yet show fainter in the pill, and the field gets only the sure words. The chat never opens.
