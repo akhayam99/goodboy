@@ -3,6 +3,7 @@ import type { PrMergeMethod } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { MergeTrain } from '../../../../store/slices/pr-series/mergeTrain';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
+import { isReportedError } from '../../../../store/slices/notifications/reportedError';
 import type { ReadyCar } from '../../mergeTrain/mergeOrderOf';
 import { readyCarsOf } from '../../mergeTrain/readyCarsOf';
 import { readyLinesOf } from '../../mergeTrain/readyLinesOf';
@@ -53,9 +54,12 @@ export const useMergeTrain = ({ ready, sessionTitles }: Params): MergeTrainContr
           base: car.base,
         })),
       })
-      .catch((error: unknown) =>
-        state.reportError({ recovery: CHECK_STATE, title: "Couldn't merge in order", error }),
-      );
+      .catch((error: unknown) => {
+        if (isReportedError(error)) {
+          return;
+        }
+        void state.reportError({ recovery: CHECK_STATE, title: "Couldn't merge in order", error });
+      });
   }, [cars]);
 
   const stop = useCallback(() => {

@@ -1,9 +1,11 @@
 import { harmlessMentionsOf } from '@goodboy/core/harmlessMentionsOf';
+import type { ProviderId } from '@goodboy/types';
 import { cutText } from '../../../shared/utils/maskSecrets/cutText';
 import { cleanAnswerText } from '../../mail/work/cleanAnswerText';
 import { hasForeignLink } from '../../mail/work/hasForeignLink';
 import { mailAnswerRecordOf } from '../../mail/work/mailAnswerRecordOf';
 import { mailChatLinesOf } from '../../mail/work/mailChatLinesOf';
+import { mailFactLineOf } from '../../mail/work/mailFactLineOf';
 import { mailReaderOf } from '../../mail/work/mailReaderOf';
 import type {
   MailReader,
@@ -12,6 +14,7 @@ import type {
   MailWorkResult,
 } from '../../mail/work/mailWorkTypes';
 import { readMailAnswer } from '../../mail/work/readMailAnswer';
+import { noReaderLineOf } from '../../voice/privateReads/noReaderLineOf';
 import { TEAM_TALK } from '../rows/TEAM_TALK';
 import { NO_THREAD_READER } from './NO_THREAD_READER';
 import type { TeamChatTurn, TeamThreadText } from './teamChatTypes';
@@ -21,6 +24,8 @@ import { withoutCode } from './withoutCode';
 
 type Params = TeamThreadText & {
   readonly turns: ReadonlyArray<TeamChatTurn>;
+  readonly goal: string | null;
+  readonly refused?: ReadonlyArray<ProviderId>;
   readonly onReader: MailReaderListener;
   readonly onRun: MailRunListener;
   readonly shouldStop: () => boolean;
@@ -38,6 +43,8 @@ type EchoParams = {
 };
 
 const MAX_REPLY = 2000;
+const MAX_GOAL = 600;
+const GOAL_LINE = 'The person asked for a reply that says this, and nothing else is promised:';
 
 const SYSTEM_PROMPT = [
   'You write a short reply to a thread in Slack, as the person whose name is given.',
@@ -64,6 +71,8 @@ export const draftThreadReply = async ({
   messages,
   words,
   turns,
+  goal,
+  refused = [],
   onReader,
   onRun,
   shouldStop,
@@ -71,10 +80,16 @@ export const draftThreadReply = async ({
   if (mailReaderOf({ workspaceId }) === null) {
     return { isOk: false, message: NO_THREAD_READER };
   }
+  if (mailReaderOf({ workspaceId, skipped: refused }) === null) {
+    return { isOk: false, message: noReaderLineOf({ reads: ['threads'] }) };
+  }
   const isTalk = thread.threadTs === TEAM_TALK;
   const quote = threadQuoteOf({ messages, words, isTalk });
   const said = turns.filter(({ status }) => status === 'done');
-  const wishes = said.flatMap(({ question, check }) => [question, check?.found ?? '']).join('\n');
+  const wishes = [
+    goal ?? '',
+    ...said.flatMap(({ question, check }) => [question, check?.found ?? '']),
+  ].join('\n');
   const read = await readMailAnswer({
     workspaceId,
     systemPrompt: SYSTEM_PROMPT,
@@ -82,7 +97,9 @@ export const draftThreadReply = async ({
       threadPersonLineOf({ workspaceId, words }),
       quote.text,
       ...mailChatLinesOf({ turns: said, about: 'the thread' }),
+      ...(goal === null ? [] : [`${GOAL_LINE} ${mailFactLineOf({ text: goal, max: MAX_GOAL })}`]),
     ].join('\n\n'),
+    skipped: refused,
     onReader,
     onRun,
     shouldStop,
@@ -105,7 +122,7 @@ export const draftThreadReply = async ({
   }
   const sources = [
     quote.cover ?? (isTalk ? 'these messages' : 'this thread'),
-    ...(said.length === 0 ? [] : ['what you asked']),
+    ...(said.length === 0 && goal === null ? [] : ['what you asked']),
     ...(said.some(({ check }) => check?.found != null) ? ['your code'] : []),
   ].join(' and ');
   return { isOk: true, text: read.value, readBy: read.readBy, sources };

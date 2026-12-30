@@ -1,7 +1,7 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { InboxStudioFocus } from '../../store/slices/navigation/studio';
 import type { GetFn } from '../../store/slice-types';
-import { CHECK_STATE } from '../../store/slices/notifications/errorRecovery';
+import { openStudioTarget } from '../workspace/studioTarget/openStudioTarget';
 
 type Params = {
   readonly get: GetFn;
@@ -27,21 +27,5 @@ export const openInboxStudioIn = ({ get, focus, workspaceId = null }: Params): v
     return;
   }
   store.closeStudio();
-  const workspace = store.workspaces.find((candidate) => candidate.id === workspaceId);
-  void store
-    .openWorkspace({ id: workspaceId, title: workspace?.name ?? '', onRunning: 'new-window' })
-    .then(
-      () => {
-        const next = get();
-        if (next.currentWorkspaceId === workspaceId) {
-          next.navigate({ studio });
-        }
-      },
-      (error: unknown) =>
-        get().reportError({
-          recovery: CHECK_STATE,
-          title: "Couldn't open this workspace",
-          error,
-        }),
-    );
+  void openStudioTarget({ get, target: { workspaceId, studio } });
 };

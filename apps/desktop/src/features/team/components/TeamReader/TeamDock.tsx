@@ -45,6 +45,7 @@ export const TeamDock = ({
   const { channelId, threadTs } = thread;
   const key = teamThreadKeyOf({ workspaceId, channelId, threadTs });
   const step = useAppStore((state) => state.teamReplies[key]?.step ?? null);
+  const isAsked = useAppStore((state) => state.teamAsks[workspaceId]?.key === key);
   const draft = useSlackDraft({ workspaceId, channelId, threadTs });
   const sessionIds = useThreadSessions({ workspaceId, thread });
   const dock = useTeamDock({ workspaceId, thread, messages, words });
@@ -77,6 +78,11 @@ export const TeamDock = ({
     }
     wasResting.current = isResting;
   }, [isResting]);
+
+  const canDraft = isWholeRead && dock.reader !== null;
+  if (isAsked && canDraft && !isWriting) {
+    setIsWriting(true);
+  }
 
   const closeForm = (): void => setIsWriting(false);
   const openTask = (): void => {
@@ -138,13 +144,10 @@ export const TeamDock = ({
           messages={messages}
           words={words}
           spot={spot}
-          canDraft={isWholeRead && dock.reader !== null}
+          canDraft={canDraft}
           onDrafted={dock.foldChat}
           onClose={closeForm}
-          onSent={() => {
-            closeForm();
-            onSent();
-          }}
+          onSent={onSent}
         />
       ) : null}
       {isResting ? (

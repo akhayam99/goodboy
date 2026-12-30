@@ -5,6 +5,7 @@ import { loadRepoFacts } from '../../commands/answers/loadRepoFacts';
 import { withinLimit } from '../../commands/answers/withinLimit';
 import { dockTerminalsInState } from '../../terminal/dockTerminalsInState';
 import { refreshTerminalFacts } from '../../terminal/refreshTerminalFacts';
+import { PRIVATE_LOOKS } from './look/untrusted/PRIVATE_LOOKS';
 import { warmNamedLook } from './warmNamedLook';
 import type { RawArgs } from '../../commands/rawArgs';
 import type { ResolvedValue } from '../../commands/resolvedArgs';
@@ -19,10 +20,14 @@ type Params = {
 
 const TERMINAL_TOOLS: ReadonlyArray<string> = ['look.terminal', 'look.terminals'];
 const PROJECTS_TOOL = 'look.projects';
-const HOST_TOOLS: ReadonlyArray<string> = ['look.mail', 'look.task', 'look.tasks'];
 const HOST_LIMIT_MS = 8000;
-const TASKS_TOOL = 'look.tasks';
 const TASKS_LIMIT_MS = 10_500;
+const LIMITS_MS: ReadonlyMap<string, number> = new Map([
+  ['look.mail', HOST_LIMIT_MS],
+  ['look.task', HOST_LIMIT_MS],
+  ['look.tasks', TASKS_LIMIT_MS],
+  ...[...PRIVATE_LOOKS.keys()].map((tool): [string, number] => [tool, HOST_LIMIT_MS]),
+]);
 const GUIDE_TOOL = 'look.guide';
 const PORTS_TOOL = 'look.ports';
 const WORKFLOWS_TOOL = 'look.workflows';
@@ -68,14 +73,8 @@ export const warmLooks = async ({ looks, state, workspaceId, handles }: Params):
     for (const { tool, args = {} } of looks) {
       const read = warmNamedLook({ tool, args, state, workspaceId, handles, now: Date.now() });
       if (read !== null) {
-        reads.push(
-          withinLimit({
-            read,
-            ...(HOST_TOOLS.includes(tool) && {
-              limitMs: tool === TASKS_TOOL ? TASKS_LIMIT_MS : HOST_LIMIT_MS,
-            }),
-          }),
-        );
+        const limitMs = LIMITS_MS.get(tool);
+        reads.push(withinLimit({ read, ...(limitMs !== undefined && { limitMs }) }));
       }
     }
   }

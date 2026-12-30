@@ -1818,6 +1818,23 @@ CREATE TABLE team_agent_writes (
   updated_at INTEGER NOT NULL
 );
 
+CREATE VIRTUAL TABLE meeting_search USING fts5(
+  title,
+  body,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+CREATE TABLE meeting_search_docs (
+  id TEXT PRIMARY KEY,
+  fts_rowid INTEGER NOT NULL UNIQUE,
+  meeting_id TEXT UNIQUE REFERENCES meetings(id) ON DELETE CASCADE,
+  report_id TEXT UNIQUE REFERENCES meeting_reports(id) ON DELETE CASCADE,
+  segment_id TEXT UNIQUE REFERENCES meeting_segments(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  CHECK ((meeting_id IS NOT NULL) + (report_id IS NOT NULL) + (segment_id IS NOT NULL) = 1)
+);
+
 CREATE INDEX idx_permission_audit_retry_created ON permission_audit_retry(created_at);
 
 CREATE INDEX idx_turn_events_agent_created ON turn_events(agent_id, created_at);
@@ -2846,4 +2863,84 @@ DELETE FROM team_agent_writes
           OR ifnull(json_extract(iif(json_valid(OLD.config), OLD.config, '{}'), '$.userId'), '') <> team_agent_writes.user_id
         )
     );
+END;
+
+CREATE TRIGGER meeting_search_docs_delete AFTER DELETE ON meeting_search_docs BEGIN
+  DELETE FROM meeting_search WHERE rowid = OLD.fts_rowid;
+END;
+
+CREATE TRIGGER meeting_search_title_insert AFTER INSERT ON meetings BEGIN
+  DELETE FROM meeting_search_docs WHERE id = 'title:' || NEW.id;
+INSERT INTO meeting_search_docs (id, fts_rowid, meeting_id, created_at, updated_at)
+  SELECT 'title:' || NEW.id, (SELECT IFNULL(MAX(fts_rowid), 0) + 1 FROM meeting_search_docs),
+    NEW.id, CAST(unixepoch('subsec') * 1000 AS INTEGER), CAST(unixepoch('subsec') * 1000 AS INTEGER);
+INSERT INTO meeting_search (rowid, title, body)
+  SELECT fts_rowid, NEW.title_snapshot, ''
+  FROM meeting_search_docs WHERE id = 'title:' || NEW.id;
+END;
+
+CREATE TRIGGER meeting_search_title_update AFTER UPDATE OF title_snapshot ON meetings
+WHEN OLD.title_snapshot IS NOT NEW.title_snapshot
+  AND EXISTS (SELECT 1 FROM meeting_search_docs WHERE id = 'title:' || NEW.id) BEGIN
+  DELETE FROM meeting_search_docs WHERE id = 'title:' || NEW.id;
+INSERT INTO meeting_search_docs (id, fts_rowid, meeting_id, created_at, updated_at)
+  SELECT 'title:' || NEW.id, (SELECT IFNULL(MAX(fts_rowid), 0) + 1 FROM meeting_search_docs),
+    NEW.id, CAST(unixepoch('subsec') * 1000 AS INTEGER), CAST(unixepoch('subsec') * 1000 AS INTEGER);
+INSERT INTO meeting_search (rowid, title, body)
+  SELECT fts_rowid, NEW.title_snapshot, ''
+  FROM meeting_search_docs WHERE id = 'title:' || NEW.id;
+END;
+
+CREATE TRIGGER meeting_search_report_insert AFTER INSERT ON meeting_reports BEGIN
+  DELETE FROM meeting_search_docs WHERE id = 'report:' || NEW.id;
+INSERT INTO meeting_search_docs (id, fts_rowid, report_id, created_at, updated_at)
+  SELECT 'report:' || NEW.id, (SELECT IFNULL(MAX(fts_rowid), 0) + 1 FROM meeting_search_docs),
+    NEW.id, CAST(unixepoch('subsec') * 1000 AS INTEGER), CAST(unixepoch('subsec') * 1000 AS INTEGER);
+INSERT INTO meeting_search (rowid, title, body)
+  SELECT fts_rowid, '', CASE WHEN json_array_length(NEW.sections) > 0 THEN '' ELSE NEW.summary || char(10) END
+    || IFNULL((
+      SELECT group_concat(atom, char(10))
+      FROM json_tree(CASE WHEN json_array_length(NEW.sections) > 0 THEN NEW.sections
+        ELSE json_array(json(NEW.decisions_json), json(NEW.actions_json)) END)
+      WHERE type = 'text' AND key NOT IN ('kind', 'level')
+    ), '')
+  FROM meeting_search_docs WHERE id = 'report:' || NEW.id;
+END;
+
+CREATE TRIGGER meeting_search_report_update AFTER UPDATE OF summary, decisions_json, actions_json, sections ON meeting_reports
+WHEN 1 BEGIN
+  DELETE FROM meeting_search_docs WHERE id = 'report:' || NEW.id;
+INSERT INTO meeting_search_docs (id, fts_rowid, report_id, created_at, updated_at)
+  SELECT 'report:' || NEW.id, (SELECT IFNULL(MAX(fts_rowid), 0) + 1 FROM meeting_search_docs),
+    NEW.id, CAST(unixepoch('subsec') * 1000 AS INTEGER), CAST(unixepoch('subsec') * 1000 AS INTEGER);
+INSERT INTO meeting_search (rowid, title, body)
+  SELECT fts_rowid, '', CASE WHEN json_array_length(NEW.sections) > 0 THEN '' ELSE NEW.summary || char(10) END
+    || IFNULL((
+      SELECT group_concat(atom, char(10))
+      FROM json_tree(CASE WHEN json_array_length(NEW.sections) > 0 THEN NEW.sections
+        ELSE json_array(json(NEW.decisions_json), json(NEW.actions_json)) END)
+      WHERE type = 'text' AND key NOT IN ('kind', 'level')
+    ), '')
+  FROM meeting_search_docs WHERE id = 'report:' || NEW.id;
+END;
+
+CREATE TRIGGER meeting_search_line_insert AFTER INSERT ON meeting_segments BEGIN
+  DELETE FROM meeting_search_docs WHERE id = 'line:' || NEW.id;
+INSERT INTO meeting_search_docs (id, fts_rowid, segment_id, created_at, updated_at)
+  SELECT 'line:' || NEW.id, (SELECT IFNULL(MAX(fts_rowid), 0) + 1 FROM meeting_search_docs),
+    NEW.id, CAST(unixepoch('subsec') * 1000 AS INTEGER), CAST(unixepoch('subsec') * 1000 AS INTEGER);
+INSERT INTO meeting_search (rowid, title, body)
+  SELECT fts_rowid, '', NEW.text
+  FROM meeting_search_docs WHERE id = 'line:' || NEW.id;
+END;
+
+CREATE TRIGGER meeting_search_line_update AFTER UPDATE OF text ON meeting_segments
+WHEN OLD.text IS NOT NEW.text BEGIN
+  DELETE FROM meeting_search_docs WHERE id = 'line:' || NEW.id;
+INSERT INTO meeting_search_docs (id, fts_rowid, segment_id, created_at, updated_at)
+  SELECT 'line:' || NEW.id, (SELECT IFNULL(MAX(fts_rowid), 0) + 1 FROM meeting_search_docs),
+    NEW.id, CAST(unixepoch('subsec') * 1000 AS INTEGER), CAST(unixepoch('subsec') * 1000 AS INTEGER);
+INSERT INTO meeting_search (rowid, title, body)
+  SELECT fts_rowid, '', NEW.text
+  FROM meeting_search_docs WHERE id = 'line:' || NEW.id;
 END;

@@ -38,7 +38,7 @@ import { isScribeWriting } from '../../../store/slices/scribe/isScribeWriting';
 import { SCRIBE_WRITING_REASON } from '../../../store/slices/scribe/scribeWritingReason';
 import { mountReviewGithub } from '../../review/mountReviewGithub';
 import { eligibleReviewThreadCount } from '../../suggestions/eligibleThreads';
-import { BLOCKER_SENTENCE } from '../../session/components/SessionOverviewPane/ProjectMountRows/detachPlan';
+import { BLOCKER_SENTENCE } from '../../session/components/SessionOverviewPane/ProjectMountRows/BLOCKER_SENTENCE';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type { ActionDefinition, ObjectKindDefinition, MountActionTarget } from '../types';
 import { isLeadPushingOf } from '../../../store/slices/auto-view/isLeadPushingOf';

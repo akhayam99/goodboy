@@ -1,4 +1,4 @@
-import type { TeamMarkPress, TeamPerson, WorkspaceId } from '@goodboy/types';
+import type { TeamMarkPress, TeamPerson, TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import type { TeamSnapshot } from '../../../features/team/rows/teamSnapshot';
 import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
 import type { TaskMadeParams } from '../../../features/tracker-create/trackerCreateTypes';
@@ -69,6 +69,14 @@ export type TeamTurnParams = TeamThreadParams & {
 };
 
 export type NoteTeamTaskParams = TeamThreadParams & TaskMadeParams;
+
+export type AskTeamDraftParams = TeamThreadParams & {
+  readonly goal: string;
+};
+
+export type NoteTeamOnScreenParams = TeamWorkspaceParams & {
+  readonly thread: TeamThreadKey | null;
+};
 
 export type LeaveTeamChannelsParams = TeamWorkspaceParams & {
   readonly channelIds: ReadonlyArray<string>;

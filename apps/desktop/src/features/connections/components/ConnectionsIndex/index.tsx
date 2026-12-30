@@ -23,6 +23,7 @@ import { AddProviderGrid } from '../AddProviderGrid';
 import { CustomProviderRow } from '../CustomProviders/CustomProviderRow';
 import { AccountsSection } from './AccountsSection';
 import { AlsoConnects } from './AlsoConnects';
+import { AssistantReadRows } from './AssistantReadRows';
 import { CalendarAccounts } from './CalendarAccounts';
 import { MailRows } from './MailRows';
 import { ProviderRow } from './ProviderRow';
@@ -141,6 +142,7 @@ export const ConnectionsIndex = ({ workspace }: Props) => {
         </AccountsSection>
         <CalendarAccounts />
         <MailRows workspaceId={workspaceId} />
+        <AssistantReadRows workspaceId={workspaceId} />
       </ScrollFade>
     </PaneShell>
   );

@@ -1,6 +1,6 @@
 {
   "name": "@goodboy/desktop",
-  "version": "0.71.5",
+  "version": "0.72.0",
   "private": true,
   "type": "module",
   "scripts": {

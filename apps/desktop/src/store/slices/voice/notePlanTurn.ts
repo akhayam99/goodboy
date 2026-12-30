@@ -31,7 +31,7 @@ export const notePlanTurn = async ({ get, planId, run }: Params): Promise<void> 
     threadId,
     turn: keptTurnOf({
       plan,
-      isMailRead: run.isMailRead?.() === true,
+      reads: run.privateReads?.() ?? [],
       turn: {
         id: planId,
         said: plan.utterance,

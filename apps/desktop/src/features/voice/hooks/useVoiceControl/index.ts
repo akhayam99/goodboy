@@ -33,6 +33,7 @@ import { stopListening } from '../../listening/stopListening';
 import { startListening } from '../../listening/startListening';
 import { watchWindowInFront } from '../../listening/watchWindowInFront';
 import type { VoiceHeard } from '../../../../store/slices/voice/state';
+import { loadOpenReads } from '../../privateReads/loadOpenReads';
 import { useIsPaneOpen } from '../useIsPaneOpen';
 import { useListeningWait } from '../useListeningWait';
 import { useVoiceSpare } from '../useVoiceSpare';
@@ -74,6 +75,7 @@ const startDictation = ({ target }: DictateParams): void => {
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
   const state = useAppStore.getState();
+  void loadOpenReads({ loadSetting: state.loadSetting });
   const workspaceId = voiceWorkspaceOf({ state });
   if (workspaceId === null) {
     return;

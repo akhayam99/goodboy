@@ -101,11 +101,12 @@ has the same repo and branch.
 (text, kinds, workspace, session, projects, providers, statuses, a date
 range, archived handling and a limit) and returns `SearchHit`s.
 
-- **Words.** The text is folded to lower case without diacritics and split
-  on anything that is not a letter or a digit. Each word becomes a prefix
-  term and all of them must match, so "pay export" finds "Speed up the
-  payout export". An issue key splits the same way: "HAR-231" is "har" and
-  "231".
+- **Words.** The text is folded to lower case and split on anything that is
+  not a letter, its mark or a digit (`wordsOf`). Marks go only from Latin
+  letters, as in the index, so Korean, voiced Japanese, Greek and Cyrillic stay
+  whole. Each word becomes a prefix term and all of them must match, so "pay
+  export" finds "Speed up the payout export". An issue key splits the same way:
+  "HAR-231" is "har" and "231".
 - **Ranking.** `bm25` with the title weighted 4 to 1 over the body, scaled
   by up to 1.5 for recency with a half-life of a week, so the newer of two
   equal matches comes first. With no words, the newest docs of the filters

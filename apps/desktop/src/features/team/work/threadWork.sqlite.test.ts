@@ -91,13 +91,14 @@ const connect = (ids: ReadonlyArray<ProviderId>, order: ReadonlyArray<ProviderId
 const ask = (question: string, thread = FIRST) =>
   askAboutThread({ workspaceId, thread, messages: MESSAGES, words: THREAD_WORDS, question });
 
-const draft = () =>
+const draft = (goal: string | null = null) =>
   draftThreadReply({
     workspaceId,
     thread: FIRST,
     messages: MESSAGES,
     words: THREAD_WORDS,
     turns: turns(),
+    goal,
     onReader: () => undefined,
     onRun: () => undefined,
     shouldStop: () => false,
@@ -330,6 +331,18 @@ describe('draftThreadReply', () => {
 
     expect(calls.at(-1)?.userMessage).toContain('The person asked: "Say no politely"');
     expect(drafted).toMatchObject({ isOk: true, sources: 'this thread and what you asked' });
+  });
+
+  it('says what I told Fido to answer, outside the words of the thread', async () => {
+    answerOf = () => replied('Friday works for me.');
+
+    expect(await draft('Friday works')).toMatchObject({
+      isOk: true,
+      text: 'Friday works for me.',
+    });
+    expect(calls.at(-1)?.userMessage).toContain(
+      'The person asked for a reply that says this, and nothing else is promised: Friday works',
+    );
   });
 
   it('refuses a draft that repeats a question I asked in private', async () => {

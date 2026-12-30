@@ -85,6 +85,7 @@ guide calendar: With none connected, the page asks right there: Use this Mac's c
 guide voice: Say or type what you want done, then confirm or undo. The sound never leaves your Mac and is never saved.
 guide voice: Start listening
 guide voice: Click the microphone or tap ⌃␣ to talk. Every phrase heard goes as text to your chosen AI provider. Esc stops it. Hold fn for one phrase.
+guide voice: Ask how something works. For your meetings or Slack, turn on its switch in Accounts.
 guide providers: Stored in your keychain.
 guide settings: How Goodboy behaves on this Mac and in this workspace.
 guide settings: This Mac pages
@@ -178,8 +179,11 @@ fido section voice: Voice and meetings
 fido section iphone: iphone
 fido section iphone: iPhone
 fido panels: monitoring
-fido looks: - look.ports() The ports in use: process, kind, project and session.
-fido looks: - look.page() [untrusted text] The text of the open browser page.
+fido looks: - look.ports() Ports in use here: process, kind, project, session.
+fido looks: - look.page() The text of the open browser page.
+fido looks: - look.meetings(query?: text, range?: one of today | yesterday | week | month) Their recorded meetings, newest first.
+fido looks: - look.said(meeting: meeting object, query: text, why: one of whoSaid | notInReport) What was said, by speaker.
+fido reads: Fido can read your meetings
 fido box: Tell or ask Fido. Hold fn to talk.
 fido box: Ask for anything, or hold fn and speak
 lead lead: You can work in the browser beside the chat. Start a scout with `browser` set to the address, for example {"job":"scout","browser":"https://acme.test","brief":"..."}. The person clicks once. Never say you cannot use the browser. When the person names the browser, use it and not another command. One scout works there at a time.
