@@ -86,7 +86,7 @@ out of browser work. 0.74.1 opens it and shows "not a candidate for this step" t
 shows. 0.74.2 opens it, leaves them out and shows the whole brief on the card.
 
 0.75.0 is a minor because of a new setting key, `slack.way:<team>:<user>`, which holds the note on how
-you write, one for each Slack person. It has no migration. 0.74.3 ignores the row, so its drafts are
+you write, one for each Slack person. It has no migration. 0.74.4 ignores the row, so its drafts are
 written as before. The row stays in the database, also when you disconnect Slack in that version, and
 0.75.0 finds the note again after you update.
 
