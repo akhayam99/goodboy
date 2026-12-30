@@ -18,7 +18,7 @@ The list refreshes by itself every five minutes while Goodboy is open, and every
 
 A line beside the title says when the list was read, like **Updated 2m ago**. If one mailbox can't be read, the page names it and says when the next try is, and the others go on. A mailbox that refuses its password is tried again once an hour, or when you press **Retry** or **Refresh mail**.
 
-Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject, with or without accents. **No mail matches** says that a search found nothing.
+Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject, with or without accents. Two words match in any order. **No mail matches** says that a search found nothing.
 
 ### Reading a mail
 

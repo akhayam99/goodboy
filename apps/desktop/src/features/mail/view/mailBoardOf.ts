@@ -26,12 +26,15 @@ const LABELS = {
 
 export const mailBoardOf = ({ view, hides, search, now }: Params): MailBoard => {
   const { senders } = view;
-  const words = foldText({ text: search.trim() }).folded;
-  const isFound = ({ entry }: MatchParams): boolean =>
-    words === '' ||
-    foldText({
-      text: `${entry.title}\n${entry.row.sender.name}\n${entry.row.sender.address}\n${entry.subject}`,
-    }).folded.includes(words);
+  const words = foldText({ text: search })
+    .folded.split(/\s+/)
+    .filter((word) => word !== '');
+  const isFound = ({ entry }: MatchParams): boolean => {
+    const { title, subject, row } = entry;
+    const text = `${title}\n${row.sender.name}\n${row.sender.address}\n${subject}`;
+    const { folded } = foldText({ text });
+    return words.every((word) => folded.includes(word));
+  };
   const pileOf = ({ pile }: PileParams): MailBoardPile => {
     const rows =
       pile.name === 'waiting'

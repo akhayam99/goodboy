@@ -81,4 +81,15 @@ describe('the search of the mail page', () => {
     expect(board.you.map(({ title }) => title)).toEqual(['Zoë Brûlé']);
     expect(board.piles).toEqual([]);
   });
+
+  it.each([
+    ['terms acme', ['Acme']],
+    ['ACME  new', ['Acme']],
+    ['terms zoe', []],
+  ])('looks for each word on its own, in any order, with %s', async (search, titles) => {
+    const board = await boardOf({ messages: [ZOE, PLAIN, ...BACKUPS], search });
+
+    expect(board.you).toEqual([]);
+    expect(board.piles.flatMap(({ entries }) => entries.map(({ title }) => title))).toEqual(titles);
+  });
 });
