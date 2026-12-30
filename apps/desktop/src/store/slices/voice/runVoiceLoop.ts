@@ -294,6 +294,7 @@ export const runVoiceLoop =
         shouldDedupe: false,
         answerTo,
         focus,
+        isSpoken: source === 'voice',
       });
       if (inputs === null) {
         if (round === 1 && planId === null) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ownWordsOf } from './ownWordsOf';
 
-const ONLY = { ordinal: 0, count: 1, isLast: true };
+const ONLY = { ordinal: 0, count: 1, isLast: true, isSpoken: true };
 
 const sentOf = (said: string, text = 'Rename the branch to something clearer'): string | null =>
   ownWordsOf({ text, said, ...ONLY })?.words ?? null;
@@ -42,6 +42,51 @@ const DROPPED: ReadonlyArray<readonly [string, string]> = [
     'sistemare la branch dei pagamenti',
   ],
   ['tell the Lead to fix the the export, uh, today', 'fix the export today'],
+  ['eh, chiedi al lead di lanciare i test', 'lanciare i test'],
+  ['eh chiedi al Lead di lanciare i test', 'lanciare i test'],
+  ['um ask the Lead to run the tests', 'run the tests'],
+  ['so, ask the Lead to run the tests', 'run the tests'],
+  ['so can you ask the Lead to run the tests', 'run the tests'],
+  ['senti, chiedi al Lead di lanciare i test', 'lanciare i test'],
+];
+
+const MEANT: ReadonlyArray<readonly [string, string]> = [
+  ['ask the Lead to add an HMM tagger to ledger-core', 'add an HMM tagger to ledger-core'],
+  ['ask the Lead to rename hmm.ts to tagger.ts', 'rename hmm.ts to tagger.ts'],
+  ['ask the Lead to remove the "ehm" from the transcript', 'remove the "ehm" from the transcript'],
+  [
+    'ask the Lead to replace "the the" with "the" in the README',
+    'replace "the the" with "the" in the README',
+  ],
+  [
+    'ask the Lead to replace \u201cdi di\u201d with \u201cdi\u201d in the README',
+    'replace \u201cdi di\u201d with \u201cdi\u201d in the README',
+  ],
+  [
+    'ask the Lead to explain what the hook is for, for the docs',
+    'explain what the hook is for, for the docs',
+  ],
+  [
+    'ask the Lead to say which page to link to, to be safe',
+    'say which page to link to, to be safe',
+  ],
+  [
+    'ask the Lead to write a page about the "ask the Lead to run the tests" command',
+    'write a page about the "ask the Lead to run the tests" command',
+  ],
+  [
+    'ask the Lead to change the label from Loading to ask the Lead to wait',
+    'change the label from Loading to ask the Lead to wait',
+  ],
+  [
+    'tell the Lead that Ada wrote: no, ask the Lead to wait for Omar',
+    'Ada wrote: no, ask the Lead to wait for Omar',
+  ],
+];
+
+const TYPED: ReadonlyArray<string> = [
+  'add hmm training to ledger-core',
+  'explain why the the parser fails',
 ];
 
 const KEPT: ReadonlyArray<string> = [
@@ -65,6 +110,15 @@ const KEPT: ReadonlyArray<string> = [
   'can you rename the branch, can you ask the Lead to run the tests',
   'very very slow, log in in the app on on Friday',
   'set the gap to 12 mm um die Tests zu retten',
+  'non toccare la branch dei pagamenti, anzi chiedi al Lead di lanciare i test',
+  'do not touch the export, no, ask the Lead to rename the branch',
+  'do not rename the... ask the Lead to run the tests',
+  'we cannot touch the export, no, ask the Lead to rename the branch',
+  "don't touch the export, no, ask the Lead to rename the branch",
+  'the staging database has no backup, no, ask the Lead to take a backup first',
+  'il deploy di ieri ha rotto i pagamenti, anzi, chiedi al Lead di guardare i log',
+  'payments are down, no, ask the Lead to read the logs',
+  'so the export is slow, ask the Lead to cache the totals',
 ];
 
 describe('a false start before the message', () => {
@@ -74,6 +128,21 @@ describe('a false start before the message', () => {
 
   it.each(KEPT)('is never guessed in: %s', (said) => {
     expect(sentOf(said)).toBe(said);
+  });
+
+  it.each(MEANT)('takes no word that was meant from: %s', (said, words) => {
+    expect(sentOf(said)).toBe(words);
+  });
+
+  it.each(TYPED)('takes no filler and no repeat from typed words: %s', (words) => {
+    const own = ownWordsOf({
+      ...ONLY,
+      text: 'Look at the parser',
+      said: `ask the Lead to ${words}`,
+      isSpoken: false,
+    });
+
+    expect(own?.words).toBe(words);
   });
 
   it('is left out of a goal too', () => {
@@ -99,7 +168,8 @@ describe('a false start before the message', () => {
     const said =
       'rename the... ask the Lead to rename the branch and ask the reviewer to check the export';
     const partOf = (ordinal: number) =>
-      ownWordsOf({ text: 'Rename it', said, ordinal, count: 2, isLast: ordinal === 1 })?.words;
+      ownWordsOf({ ...ONLY, text: 'Rename it', said, ordinal, count: 2, isLast: ordinal === 1 })
+        ?.words;
 
     expect([partOf(0), partOf(1)]).toEqual(['rename the branch', 'check the export']);
   });
@@ -108,7 +178,8 @@ describe('a false start before the message', () => {
     const said =
       'ask the Lead to run the tests and ask the reviewer to check the, no, ask the implementer to check the export';
     const partOf = (ordinal: number) =>
-      ownWordsOf({ text: 'Check it', said, ordinal, count: 2, isLast: ordinal === 1 })?.words;
+      ownWordsOf({ ...ONLY, text: 'Check it', said, ordinal, count: 2, isLast: ordinal === 1 })
+        ?.words;
 
     expect([partOf(0), partOf(1)]).toEqual(['run the tests', 'check the export']);
   });
@@ -122,6 +193,6 @@ describe('a false start before the message', () => {
   it('keeps a no that is the answer to the Lead', () => {
     const said = 'tell the Lead no, ask the reviewer to check the export';
 
-    expect(ownWordsOf({ text: 'no', said, ordinal: 0, count: 2, isLast: false })?.words).toBe('no');
+    expect(ownWordsOf({ ...ONLY, text: 'no', said, count: 2, isLast: false })?.words).toBe('no');
   });
 });

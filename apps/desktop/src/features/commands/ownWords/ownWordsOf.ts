@@ -21,6 +21,7 @@ type Params = Place & {
   readonly said: string;
   readonly askedAbout?: string;
   readonly isPicked?: boolean;
+  readonly isSpoken?: boolean;
 };
 
 type OwnWords = {
@@ -39,14 +40,19 @@ type TextParams = {
   readonly text: string;
 };
 
+type CleanParams = TextParams & Required<Pick<Params, 'isSpoken'>>;
+
 const EDGES = /^[\s,;:]+|[\s,;:]+$/gu;
 const LEADING = /^[\s,.\u2026]+/u;
 const COURTESY =
-  /^(?:[\s,.!]*(?:ok|okay|allora|adesso|ora|poi|e|now|then|and|please|per\s+favore|puoi|potresti|can\s+you|could\s+you|would\s+you))*[\s,.!]*$/iu;
+  /^(?:(?:eh|um|h+m+|so|senti)(?=[\s,.]))?(?:[\s,.!]*(?:ok|okay|allora|adesso|ora|poi|e|now|then|and|please|per\s+favore|puoi|potresti|can\s+you|could\s+you|would\s+you))*[\s,.!]*$/iu;
 
 const trimmedOf = ({ text }: TextParams): string => text.replace(EDGES, '');
 
-const cleanOf = ({ text }: TextParams): string => {
+const cleanOf = ({ text, isSpoken }: CleanParams): string => {
+  if (!isSpoken) {
+    return withoutFalseStartOf({ text: withoutCallOf({ text }) });
+  }
   const [filler] = fillerSpansOf({ text });
   const begun = filler?.from === 0 ? text.slice(filler.to).replace(LEADING, '') : text;
   const called = withoutCallOf({ text: begun });
@@ -90,10 +96,11 @@ const chosenOf = ({
   said: heard,
   askedAbout,
   isPicked = false,
+  isSpoken = false,
   ...place
 }: Params): OwnWords | null => {
-  const said = cleanOf({ text: heard });
-  const about = askedAbout === undefined ? null : cleanOf({ text: askedAbout });
+  const said = cleanOf({ text: heard, isSpoken });
+  const about = askedAbout === undefined ? null : cleanOf({ text: askedAbout, isSpoken });
   if (alignedSpanOf({ text, said }) !== null && !isPicked) {
     return cutOf({ text, said, ...place });
   }

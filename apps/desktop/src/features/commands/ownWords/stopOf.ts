@@ -26,7 +26,7 @@ type Stop = {
 };
 
 const BREAK = /\.\.|[\u2026\u2013\u2014]|-(?:\s|$)/u;
-const PAUSE = /[,;:.\u2026\u2013\u2014-]/u;
+const PAUSE = /[,;.\u2026\u2013\u2014-]/u;
 
 const CORRECTIONS: ReadonlyArray<Correction> = [
   { words: ['no'], isClear: true },
@@ -63,7 +63,9 @@ export const stopOf = ({ text }: Params): Stop => {
     );
     const start = index - (found?.words.length ?? 0);
     const gap = start > 0 ? gapAfter({ index: start - 1 }) : text.slice(0, words[0]?.from);
-    const isApart = gap === '' || PAUSE.test(gap) || OPEN_ENDS.has(words[start - 1]?.word ?? '');
+    const isApart =
+      !gap.includes(':') &&
+      (gap === '' || PAUSE.test(gap) || OPEN_ENDS.has(words[start - 1]?.word ?? ''));
     return isApart ? found : undefined;
   };
   let end = words.length;

@@ -1,6 +1,8 @@
 import { COURTESY_WORDS } from './COURTESY_WORDS';
 import { hasPointer } from './hasPointer';
+import { NEGATION } from './NEGATION';
 import { OPEN_ENDS } from './OPEN_ENDS';
+import { STATE_VERBS } from './STATE_VERBS';
 import { stopOf } from './stopOf';
 import { wordSpansOf, type WordSpan } from './wordSpansOf';
 
@@ -49,7 +51,7 @@ export const falseStartOf = ({
   const isOpenEnded =
     last !== undefined && OPEN_ENDS.has(before.slice(last.from, last.to).toLowerCase());
   const isRepeated =
-    (isSaidAgain && (last === undefined || isOpenEnded)) ||
+    (isSaidAgain && last === undefined) ||
     (restart.length > 0 &&
       lost.length > restart.length &&
       restart.every(({ word }, index) => lost[index]?.word === word));
@@ -65,10 +67,14 @@ export const falseStartOf = ({
   }
   const isPartOfMore =
     hasPointer({ text: message }) ||
-    lost.some(({ word }) => LINKS.has(word)) ||
+    lost.some(({ word }) => LINKS.has(word) || NEGATION.test(word)) ||
     SENTENCE_END.test(before.slice(0, end));
   if (isPartOfMore) {
     return null;
   }
-  return isCorrected || (isOpenEnded && telling.length <= MOST_LOST) ? kind : null;
+  const [opening] = lost.filter(({ word }) => !COURTESY_WORDS.has(word));
+  const isFact =
+    (!isOpenEnded && OPEN_ENDS.has(opening?.word ?? '')) ||
+    lost.some(({ word }) => STATE_VERBS.has(word));
+  return telling.length <= MOST_LOST && (isOpenEnded || (isCorrected && !isFact)) ? kind : null;
 };

@@ -1,6 +1,8 @@
 import { addressedPartsOf } from './addressedPartsOf';
 import { falseStartOf } from './falseStartOf';
 import { goalOpeningOf } from './goalOpeningOf';
+import { isQuotedAt } from './isQuotedAt';
+import { quotedSpansOf } from './quotedSpansOf';
 
 type Params = {
   readonly text: string;
@@ -23,10 +25,13 @@ const withoutGoalStartOf = ({ text }: Params): string => {
 };
 
 export const withoutFalseStartOf = ({ text }: Params): string => {
-  const parts = addressedPartsOf({ text }).map(({ at, from, to }) => {
-    const address = text.slice(at, from).replace(PAUSE_AFTER, '');
-    return { at, end: at + address.length, address: address.toLowerCase(), from, to };
-  });
+  const quoted = quotedSpansOf({ text });
+  const parts = addressedPartsOf({ text })
+    .filter(({ at }) => !isQuotedAt({ at, quoted }))
+    .map(({ at, from, to }) => {
+      const address = text.slice(at, from).replace(PAUSE_AFTER, '');
+      return { at, end: at + address.length, address: address.toLowerCase(), from, to };
+    });
   const last = parts.at(-1);
   if (last === undefined) {
     return withoutGoalStartOf({ text });

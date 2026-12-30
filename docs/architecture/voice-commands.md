@@ -705,7 +705,9 @@ final do calls. One invalid answer gets one retry with the reason.
 - **Own words.** An arg with `ownWords` never keeps the text of the model.
   `withOwnWords` takes the raw phrase without the opening said to the assistant
   or a false start before it (`withoutFalseStartOf`), and the whole phrase when in
-  doubt. Words are cut, never changed. When the phrase is only a yes, it takes the
+  doubt. A correction drops what stood before it only when that reads as a short
+  request, never a fact or a prohibition. Fillers and repeats go only from spoken
+  words, and never inside quotes. Words are cut, never changed. When the phrase is only a yes, it takes the
   one in `voiceAskedAbout`, set when the question was asked and dropped by the
   next phrase, by a yes on the card and after ten minutes. With none, the text is
   the assistant's and says so. The model may add a `note` on `lead.send` and
