@@ -33,6 +33,8 @@ const PUBLIC_REACH: TeamReach = {
     canReadDirect: false,
     canReadGroupTalks: false,
     canReadMyGroups: false,
+    canReply: true,
+    canReact: true,
   },
   myGroupIds: [],
   talksRead: { done: 0, total: 0 },

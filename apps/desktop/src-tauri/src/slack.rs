@@ -52,6 +52,10 @@ const PAGE_LEN: u32 = 200;
 const PUBLIC_TYPE: &str = "public_channel";
 
 const AUTH_HINT: &str = "slack rejected the token. every call is signed with the user token you pasted as a bearer token, so it has to start with xoxp- and belong to an app installed in this workspace. connect Slack again in Accounts to make a new one";
+const REPLY_HINT: &str = "the key works, but it was made without the right to send messages, and asking again changes nothing. tell the person to open Team and press Let it reply";
+const RIGHT_HINT: &str = "the key works, but it was made without this right, and asking again changes nothing. tell the person to connect Slack again in Accounts";
+const REPLY_SCOPE: &str = "chat:write";
+const MOST_OF_A_STRANGER: usize = 200;
 
 #[derive(Debug, Error)]
 pub enum SlackError {
@@ -61,6 +65,10 @@ pub enum SlackError {
     Timeout(String),
     #[error("authentication failed: {0}")]
     Auth(String),
+    #[error("the key has no such right: {0}")]
+    NoRight(String),
+    #[error("something between this mac and slack refused the call with {status}, so slack never saw it: {body}")]
+    Blocked { status: u16, body: String },
     #[error("rate limited: {0}")]
     RateLimited(String),
     #[error("not found: {0}")]
@@ -102,7 +110,7 @@ impl SlackError {
             SlackError::Timeout(message) => {
                 Some(HostFailure::of_kind(HostFailureKind::Timeout, message))
             }
-            SlackError::Auth(message) if message.contains(MISSING_SCOPE) => {
+            SlackError::NoRight(message) => {
                 Some(HostFailure::of_kind(HostFailureKind::Denied, message))
             }
             SlackError::Auth(message) => Some(HostFailure::of_kind(
@@ -125,6 +133,7 @@ impl SlackError {
                 Some(HostFailure::of_kind(HostFailureKind::Denied, message))
             }
             SlackError::Api(_)
+            | SlackError::Blocked { .. }
             | SlackError::InvalidShape(_)
             | SlackError::Unconfirmed(_)
             | SlackError::NotNoted(_)
@@ -139,6 +148,8 @@ impl SlackError {
             SlackError::Http { .. } => "http",
             SlackError::Timeout(_) => "timeout",
             SlackError::Auth(_) => "auth",
+            SlackError::NoRight(_) => "scope",
+            SlackError::Blocked { .. } => "blocked",
             SlackError::RateLimited(_) => "rate_limited",
             SlackError::NotFound(_) => "not_found",
             SlackError::Api(_) => "api",
@@ -358,6 +369,14 @@ fn post_reply_body(
     body
 }
 
+fn refusal_of_slack(body: &str) -> Option<SlackError> {
+    let envelope: Value = serde_json::from_str(body).ok()?;
+    match decode_slack_envelope(&envelope) {
+        Ok(()) | Err(SlackError::InvalidShape(_)) => None,
+        Err(error) => Some(error),
+    }
+}
+
 fn error_for_status(status: u16, retry_after: Option<&str>, body: &str) -> Option<SlackError> {
     if status == 429 {
         let delay = retry_after
@@ -369,7 +388,12 @@ fn error_for_status(status: u16, retry_after: Option<&str>, body: &str) -> Optio
         )));
     }
     if status == 401 || status == 403 {
-        return Some(SlackError::Auth(format!("{AUTH_HINT} ({body})")));
+        return Some(
+            refusal_of_slack(body).unwrap_or_else(|| SlackError::Blocked {
+                status,
+                body: body.chars().take(MOST_OF_A_STRANGER).collect(),
+            }),
+        );
     }
     if status == 404 {
         return Some(SlackError::NotFound(body.to_string()));
@@ -394,6 +418,19 @@ fn envelope_detail(envelope: &Value, token: &str) -> String {
     format!("{token}: {needed}")
 }
 
+fn hint_of_right(envelope: &Value) -> &'static str {
+    let needed = envelope.get("needed").and_then(Value::as_str);
+    let is_to_reply = needed.is_some_and(|needed| {
+        needed
+            .split(',')
+            .any(|scope| scope.trim().starts_with(REPLY_SCOPE))
+    });
+    match is_to_reply {
+        true => REPLY_HINT,
+        false => RIGHT_HINT,
+    }
+}
+
 fn decode_slack_envelope(envelope: &Value) -> Result<(), SlackError> {
     let is_ok = envelope.get("ok").and_then(Value::as_bool);
     let Some(is_ok) = is_ok else {
@@ -416,8 +453,11 @@ fn decode_slack_envelope(envelope: &Value) -> Result<(), SlackError> {
         | "token_revoked"
         | "token_expired"
         | "account_inactive"
-        | "missing_scope"
         | "not_allowed_token_type" => Err(SlackError::Auth(format!("{detail} ({AUTH_HINT})"))),
+        MISSING_SCOPE => Err(SlackError::NoRight(format!(
+            "{detail}. {}",
+            hint_of_right(envelope)
+        ))),
         "channel_not_found" | "thread_not_found" | "message_not_found" | "user_not_found" => {
             Err(SlackError::NotFound(detail))
         }
@@ -1342,7 +1382,7 @@ mod tests {
     fn every_failure_names_its_kind_on_the_wire() {
         for (error, kind) in [
             (SlackError::Auth("token_revoked".into()), "bad_credentials"),
-            (SlackError::Auth("missing_scope".into()), "denied"),
+            (SlackError::NoRight("missing_scope".into()), "denied"),
             (SlackError::Api("team_access_not_granted".into()), "denied"),
             (
                 SlackError::Http {
@@ -1561,12 +1601,12 @@ mod tests {
     #[test]
     fn the_status_branch_covers_auth_not_found_and_everything_else() {
         assert!(matches!(
-            error_for_status(401, None, "nope"),
+            error_for_status(401, None, r#"{"ok":false,"error":"token_revoked"}"#),
             Some(SlackError::Auth(_))
         ));
         assert!(matches!(
             error_for_status(403, None, "nope"),
-            Some(SlackError::Auth(_))
+            Some(SlackError::Blocked { status: 403, .. })
         ));
         assert!(matches!(
             error_for_status(404, None, "gone"),
@@ -1603,6 +1643,27 @@ mod tests {
     }
 
     #[test]
+    fn a_missing_right_is_told_as_one_and_names_the_way_to_give_it() {
+        for (needed, way) in [
+            ("chat:write", "press Let it reply"),
+            ("chat:write:user", "press Let it reply"),
+            ("chat:write,reactions:write", "press Let it reply"),
+            ("reactions:write", "in Accounts"),
+            ("channels:history", "in Accounts"),
+        ] {
+            let said = decode_slack_envelope(&serde_json::json!({
+                "ok": false, "error": "missing_scope", "needed": needed
+            }))
+            .unwrap_err()
+            .to_string();
+            assert!(said.contains(&format!("missing_scope: {needed}")), "{said}");
+            assert!(said.contains(way), "{said}");
+            assert!(!said.contains("rejected"), "{said}");
+            assert!(!said.contains("authentication"), "{said}");
+        }
+    }
+
+    #[test]
     fn the_envelope_decoder_classifies_the_ok_false_error_tokens() {
         let auth =
             decode_slack_envelope(&serde_json::json!({"ok": false, "error": "invalid_auth"}))
@@ -1614,7 +1675,7 @@ mod tests {
         }))
         .unwrap_err();
         assert!(
-            matches!(scope, SlackError::Auth(ref m) if m.contains("missing_scope: channels:history"))
+            matches!(scope, SlackError::NoRight(ref m) if m.contains("missing_scope: channels:history"))
         );
 
         let missing =
@@ -1709,7 +1770,7 @@ mod tests {
 
         let error = list_channels(&line_to(&server)).await.unwrap_err();
 
-        assert!(matches!(error, SlackError::Auth(ref m) if m.contains("channels:history")));
+        assert!(matches!(error, SlackError::NoRight(ref m) if m.contains("channels:history")));
     }
 
     #[tokio::test]

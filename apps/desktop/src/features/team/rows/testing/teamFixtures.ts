@@ -115,6 +115,8 @@ export const reachOf = (reach: Partial<TeamReach> = {}): TeamReach => ({
     canReadDirect: false,
     canReadGroupTalks: false,
     canReadMyGroups: false,
+    canReply: null,
+    canReact: null,
   },
   myGroupIds: [],
   talksRead: { done: 0, total: 0 },

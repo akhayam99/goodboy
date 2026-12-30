@@ -55,6 +55,8 @@ export type TeamRights = {
   readonly canReadDirect: boolean;
   readonly canReadGroupTalks: boolean;
   readonly canReadMyGroups: boolean;
+  readonly canReply: boolean | null;
+  readonly canReact: boolean | null;
 };
 
 export type TeamReach = {

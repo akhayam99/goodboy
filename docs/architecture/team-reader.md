@@ -54,7 +54,7 @@ A page counts only when it is whole, so a failure leaves the channel as it was.
 until the first pass of that channel is over. Save it as `read_ts` and a quit at
 any point loses nothing.
 
-`failure` is the kind of the error (`auth`, `not_found`, `scope`, `http`), never
+`failure` is the kind of the error (`auth`, `not_found`, `scope`, `blocked`), never
 a sentence. `readAt` is empty until the channel was read once: start no channel
 before that.
 
@@ -79,6 +79,20 @@ reads public channels only. `missing_scope` closes that one room.
 - The groups I am in come from `usergroups.list`.
 
 A reply to a talk is posted with no `thread_ts`.
+
+## What a key may write
+
+`canReply` and `canReact` have three values: yes, no and not known, when Slack
+sends no scopes header. Never draw not known as no. They belong to the key of
+the workspace, not to the person, because two workspaces may hold two keys of
+one person. `watch` learns them (`PersonReader::learn`), so a key connected
+again counts at once, and a change is told to every window with an empty
+channel id.
+
+A write that fails keeps its own kind (`slack/write_outcome.rs`): `auth` is a
+key that Slack no longer takes, `scope` is a good key with no such right, and
+`blocked` is a 401 or 403 whose body is not Slack's, so Slack never saw the
+call.
 
 ## Two limits, two jobs
 

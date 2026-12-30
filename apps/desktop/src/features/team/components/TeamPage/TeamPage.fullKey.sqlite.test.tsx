@@ -106,6 +106,8 @@ describe('Team with a key that reads more', () => {
       canReadDirect: true,
       canReadGroupTalks: true,
       canReadMyGroups: true,
+      canReply: true,
+      canReact: true,
     },
   };
   const talkOf = (index: number, message: TeamMessage): TeamChannel =>

@@ -3,6 +3,7 @@ use serde_json::json;
 use super::tests::{threads_of, App, DAY, HARBORLINE, MINUTE, NORTHWIND};
 use super::wire::{TalksRead, TeamSnapshot};
 use crate::slack::testing::{ago, Trouble, EVERY_SCOPE, ME, START_WALL_MS, TEAM};
+use crate::slack::validate_connection;
 use crate::slack::TALK;
 
 const NEW_TALK: i64 = START_WALL_MS - 100 * DAY;
@@ -132,6 +133,66 @@ async fn a_new_key_opens_what_the_old_one_could_not_and_an_older_one_closes_it()
     assert!(app.channel("G1").messages.is_empty());
     assert_eq!(ids_of(&app, HARBORLINE), vec!["G1"]);
     assert!(!words_of(&app, HARBORLINE).contains("are you there?"));
+}
+
+fn writes_of(app: &App, workspace: &str) -> (Option<bool>, Option<bool>) {
+    let rights = snapshot_of(app, workspace).rights;
+    (rights.can_reply, rights.can_react)
+}
+
+#[tokio::test]
+async fn a_key_connected_again_says_at_once_what_it_may_write_and_every_window_hears_it() {
+    let app = App::new().await;
+    app.slack.grant("channels:read,channels:history");
+    app.slack.public("C1");
+    app.follow(HARBORLINE, &["C1"]);
+    app.start().await;
+    assert_eq!(writes_of(&app, HARBORLINE), (Some(false), Some(false)));
+    app.told();
+
+    app.slack
+        .grant("channels:read,channels:history,chat:write,reactions:write");
+    app.renew_key(HARBORLINE, "xoxp-new");
+    app.show("main", HARBORLINE).await;
+
+    assert_eq!(writes_of(&app, HARBORLINE), (Some(true), Some(true)));
+    assert_eq!(app.told().len(), 1);
+    app.show("second", HARBORLINE).await;
+    assert_eq!(app.told().len(), 0);
+}
+
+#[tokio::test]
+async fn the_same_key_made_again_with_more_permissions_is_learned_when_it_is_checked() {
+    let app = App::new().await;
+    app.slack.grant("channels:read,channels:history");
+    app.follow(HARBORLINE, &["C1"]);
+    app.start().await;
+    assert_eq!(writes_of(&app, HARBORLINE), (Some(false), Some(false)));
+
+    app.slack
+        .grant("channels:read,channels:history,chat:write,reactions:write");
+    validate_connection(&app.line())
+        .await
+        .expect("the key works");
+    app.show("main", HARBORLINE).await;
+
+    assert_eq!(writes_of(&app, HARBORLINE), (Some(true), Some(true)));
+}
+
+#[tokio::test]
+async fn two_workspaces_of_one_person_say_what_their_own_key_may_write() {
+    let app = App::new().await;
+    app.slack.grant("channels:read,channels:history,chat:write");
+    app.follow(HARBORLINE, &["C1"]);
+    app.follow(NORTHWIND, &["C1"]);
+    app.start().await;
+
+    app.slack.grant("channels:read,channels:history");
+    app.renew_key(NORTHWIND, "xoxp-other");
+    app.show("second", NORTHWIND).await;
+
+    assert_eq!(writes_of(&app, HARBORLINE), (Some(true), Some(false)));
+    assert_eq!(writes_of(&app, NORTHWIND), (Some(false), Some(false)));
 }
 
 #[tokio::test]

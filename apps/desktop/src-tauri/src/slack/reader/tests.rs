@@ -215,7 +215,7 @@ impl App {
             .unwrap_or_else(|| panic!("{id} is not in the snapshot"))
     }
 
-    fn told(&self) -> Vec<SlackChanged> {
+    pub(super) fn told(&self) -> Vec<SlackChanged> {
         std::mem::take(&mut lock_or_recover(&self.world.told))
     }
 
@@ -1134,7 +1134,7 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
             "teamId": TEAM, "userId": ME,
             "rights": {
                 "canReadPrivate": false, "canReadDirect": false,
-                "canReadGroupTalks": false, "canReadMyGroups": false
+                "canReadGroupTalks": false, "canReadMyGroups": false, "canReply": false, "canReact": false
             },
             "myGroupIds": [], "talksRead": {"done": 0, "total": 0},
             "channels": [{

@@ -12,7 +12,7 @@ use super::super::line::Line;
 use super::super::user_groups::groups_of;
 use super::super::{
     list_conversations, list_users, thread_messages, Rights, SlackChannel, SlackConnection,
-    SlackError, SlackMessageRaw, MAX_PAGES, MISSING_SCOPE, PAGE_LEN, TALK,
+    SlackError, SlackMessageRaw, MAX_PAGES, PAGE_LEN, TALK,
 };
 use super::look::{names, Look, Looks};
 use super::notes::{
@@ -35,7 +35,7 @@ const THREADS_AGAIN: usize = 10;
 const CHANNELS_WITHOUT_A_CHOICE: usize = 12;
 const GONE: &str = "not_found";
 const PRIVATE: &str = "private";
-const NO_RIGHT: &str = "scope";
+const NO_CHANNEL: &str = "";
 const HISTORY: &str = "conversations.history";
 const REPLIES: &str = "conversations.replies";
 const TALK_PAGE_LEN: u32 = 50;
@@ -62,6 +62,7 @@ struct State {
     talks: Option<Vec<SlackChannel>>,
     talks_read_at: i64,
     rights: Rights,
+    writes: HashMap<String, Rights>,
     my_groups: Vec<String>,
     groups_asked_at: Option<i64>,
     looks: Looks,
@@ -97,32 +98,20 @@ pub(super) fn wait_for_next(started_ms: i64, now_ms: i64, is_in_front: bool) -> 
 
 fn is_lasting(error: &SlackError) -> bool {
     match error {
-        SlackError::NotFound(_) | SlackError::InvalidShape(_) => true,
+        SlackError::NotFound(_) | SlackError::InvalidShape(_) | SlackError::NoRight(_) => true,
         SlackError::Api(detail) => !SLACK_BROKE.contains(&detail.as_str()),
-        _ => is_right_missing(error),
-    }
-}
-
-fn is_right_missing(error: &SlackError) -> bool {
-    matches!(error, SlackError::Auth(message) if message.contains(MISSING_SCOPE))
-}
-
-fn failure_of(error: &SlackError) -> &'static str {
-    match is_right_missing(error) {
-        true => NO_RIGHT,
-        false => error.kind(),
+        _ => false,
     }
 }
 
 fn is_key_refused(error: &SlackError) -> bool {
-    !is_right_missing(error)
-        && matches!(
-            error,
-            SlackError::Auth(_)
-                | SlackError::NoToken(_)
-                | SlackError::Credential(_)
-                | SlackError::Secret(_)
-        )
+    matches!(
+        error,
+        SlackError::Auth(_)
+            | SlackError::NoToken(_)
+            | SlackError::Credential(_)
+            | SlackError::Secret(_)
+    )
 }
 
 fn chosen(choice: Choice, first_joined: &[Followed]) -> Vec<Followed> {
@@ -228,6 +217,25 @@ impl PersonReader {
                 log::warn!("[slack] notes of the reader unreadable: {error}");
                 None
             }
+        }
+    }
+
+    pub(super) fn learn(&self, workspace: &str, rights: Rights) {
+        let (has_news, is_read_with_another) = {
+            let mut state = lock_or_recover(&self.state);
+            let before = state.writes.insert(workspace.to_string(), rights);
+            let is_read_with = state.workspaces.first().map(String::as_str) == Some(workspace);
+            (
+                before.is_some_and(|before| before != rights),
+                is_read_with && state.rights != rights.to_read(),
+            )
+        };
+        if is_read_with_another {
+            self.is_hurried.store(true, Ordering::SeqCst);
+            self.wake();
+        }
+        if has_news {
+            self.tell(NO_CHANNEL, next_revision());
         }
     }
 
@@ -429,10 +437,10 @@ impl PersonReader {
         has_new
     }
 
-    fn take_rights(&self, rights: Rights) {
+    fn take_rights(&self, rights: Rights) -> bool {
         let mut state = lock_or_recover(&self.state);
         if state.rights == rights {
-            return;
+            return false;
         }
         state.rights = rights;
         state.joined = None;
@@ -444,6 +452,7 @@ impl PersonReader {
         state
             .rooms
             .retain(|_, room| room.role != Role::Talk || !room.is_closed_to_us());
+        true
     }
 
     fn is_told(&self) -> bool {
@@ -655,7 +664,7 @@ impl PersonReader {
 
     fn missed_thread(&self, thread: &ThreadKey, error: &SlackError) -> Result<(), Stopped> {
         if !matches!(error, SlackError::Unneeded) {
-            self.note_thread(thread, Some(failure_of(error)));
+            self.note_thread(thread, Some(error.kind()));
         }
         self.go_on_after(error)
     }
@@ -665,7 +674,7 @@ impl PersonReader {
         let is_lasting = is_lasting(error);
         let now = self.now();
         self.change(channel, |room| {
-            let has_changed = room.fail(failure_of(error), is_lasting);
+            let has_changed = room.fail(error.kind(), is_lasting);
             if room.role == Role::Talk {
                 room.rest_after_failure(now);
             }
@@ -1126,7 +1135,9 @@ impl PersonReader {
             Ok(line) => line,
             Err(error) => return self.fail_everywhere(&error),
         };
-        self.take_rights(line.rights());
+        if self.take_rights(line.rights().to_read()) {
+            self.tell(NO_CHANNEL, next_revision());
+        }
         if self.read_all(&line, started_ms).await == Err(Stopped::KeyRefused) {
             log::warn!("[slack] the key was refused while reading");
         }
@@ -1247,7 +1258,9 @@ impl PersonReader {
         TeamSnapshot {
             team_id: self.person.team_id.clone(),
             user_id: self.person.user_id.clone(),
-            rights: state.rights,
+            rights: state
+                .rights
+                .writing_like(state.writes.get(workspace_id).copied().unwrap_or_default()),
             my_group_ids: state.my_groups.clone(),
             talks_read,
             channels,
