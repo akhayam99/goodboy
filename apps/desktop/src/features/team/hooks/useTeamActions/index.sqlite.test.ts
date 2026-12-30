@@ -62,7 +62,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
-  vi.useFakeTimers({ toFake: ['Date'], now: nowAt({ at: 400 }) });
+  vi.useFakeTimers({ toFake: ['Date'], now: nowAt({ at: 600 }) });
   await resetStoryStore();
   await openStorySqlite();
   workspaceId = nextWorkspaceId();

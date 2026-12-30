@@ -30,6 +30,7 @@ import {
   openStorySqlite,
   resetStoryStore,
 } from '../../../../store/storyHarness';
+import { loadOutsideGoal } from '../../../../store/runtime/outsideText/loadOutsideGoal';
 import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
 import { ADA, ME, OMAR, nowAt, said, threadOf } from '../../rows/testing/teamFixtures';
 import type { TeamChannel, TeamMessage } from '../../rows/teamSnapshot';
@@ -252,6 +253,11 @@ describe('Team with a key that reads more', () => {
     expect(
       sessions.flatMap(({ id }) => sessionExternalTasks[id] ?? []).map((task) => task.externalId),
     ).toEqual(['D0:0']);
+    const outside = await Promise.all(
+      sessions.map(({ id }) => loadOutsideGoal({ get: useAppStore.getState, sessionId: id })),
+    );
+    const sources = outside.flatMap((goal) => goal?.texts ?? []).map(({ source }) => source);
+    expect(new Set(sources)).toEqual(new Set(['the linked task']));
     screen.getByRole('button', { name: 'Start a session' });
   });
 

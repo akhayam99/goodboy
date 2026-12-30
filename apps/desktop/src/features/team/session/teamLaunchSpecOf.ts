@@ -4,6 +4,7 @@ import { maskMailSecrets } from '../../../shared/utils/maskSecrets/maskMailSecre
 import { issueBriefSourceFor } from '../../inbox/issueBriefSourceFor';
 import type { LaunchExternalTask, LaunchSpec } from '../../inbox/launchSpecFor';
 import { goalFromThread } from '../../integrations/slack/goalFromThread';
+import { PRIVATE_SLACK_TITLES } from '../../integrations/slack/PRIVATE_SLACK_TITLES';
 import {
   slackThreadExternalId,
   slackThreadIdentifier,
@@ -33,7 +34,7 @@ const hiddenTitleOf = ({ spot: { kind, isTalk } }: SpotParams): string | null =>
   if (kind === 'public') {
     return null;
   }
-  return isTalk ? 'Slack messages' : 'Slack thread';
+  return isTalk ? PRIVATE_SLACK_TITLES.talk : PRIVATE_SLACK_TITLES.thread;
 };
 
 const threadNameOf = ({ spot, messages, words }: NameParams): ThreadName => {

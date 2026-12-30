@@ -27,6 +27,9 @@ describe('seededTitleOf', () => {
 
   it('names nobody when a line of theirs was cut or continued', () => {
     expect(titleOf({ goal: 'lunch at the corner' })).toBe('Slack messages');
+    expect(titleOf({ goal: 'Ada: lunch at the corner…' })).toBe('Slack messages');
+    expect(titleOf({ goal: 'Ada: lunch at the ...' })).toBe('Slack messages');
+    expect(titleOf({ goal: '…' })).toBe('Slack messages');
     expect(titleOf({ goal: 'Ada: lunch at the corner place? Book it' })).toBe('Slack messages');
   });
 
