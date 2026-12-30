@@ -18,8 +18,8 @@ This release makes the card of the Lead's next step readable: what it wants to d
 
 ### Fixed
 
-- Fixed the Lead's card showing its whole brief as one block of text. It now says a goal and short steps, and **Show the full brief** opens the rest. <!-- gb area=agents pr=0 -->
-- Fixed the Lead sending an agent to attach a file in the browser, which no agent can do. It says so first, with what is left for you. <!-- gb area=agents pr=0 -->
+- Fixed the Lead's card showing its whole brief as one block of text. It now says a goal and short steps, and **Show the full brief** opens the rest. <!-- gb area=agents pr=3026 -->
+- Fixed the Lead sending an agent to attach a file in the browser, which no agent can do. It says so first, with what is left for you. <!-- gb area=agents pr=3026 -->
 
 ## Goodboy v0.74.2
 
