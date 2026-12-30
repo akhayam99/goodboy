@@ -10,6 +10,7 @@ import {
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
 import { mailChatKeyOf } from '../../../../../../features/mail/work/mailChatKeyOf';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
+import { taskAnswers } from '../../../../../../features/tracker-create/testing/taskAnswers';
 import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
 import type { MailConnectDraft } from '../../../../../../store/slices/mail/state';
 import type { MailConnectOutcome } from '../../../../../../store/slices/mail/types';
@@ -26,6 +27,7 @@ import {
   OFFER_PLAIN,
 } from './mailLetterSeed';
 import { MAIL_CHATS } from './mailChatSeed';
+import { seedReaderTasks } from '../task-create/seedReaderTasks';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
@@ -47,6 +49,8 @@ export type MailSceneVariant =
   | 'code-offer'
   | 'code-found'
   | 'session'
+  | 'task'
+  | 'task-made'
   | 'check'
   | 'imitation'
   | 'unsigned'
@@ -556,6 +560,10 @@ const EMPTY_LISTS: ReadonlySet<MailSceneVariant> = new Set([
 
 const BUSY_LISTS: ReadonlySet<MailSceneVariant> = new Set(['busy', 'busy-some']);
 
+const TASK_VARIANTS: ReadonlySet<MailSceneVariant> = new Set(['task', 'task-made']);
+
+const TASK_ANSWERS: Readonly<Record<string, () => unknown>> = taskAnswers;
+
 const PARTIAL_LISTS: ReadonlySet<MailSceneVariant> = new Set(['reading', 'busy', 'busy-some']);
 
 export const installMailScene = ({ variant }: VariantParams): void => {
@@ -587,6 +595,9 @@ export const installMailScene = ({ variant }: VariantParams): void => {
         domain: payloadString({ payload, key: 'domain' }) ?? '',
         registeredAt: Date.parse('2014-07-02T10:00:00Z'),
       };
+    }
+    if (TASK_VARIANTS.has(variant) && command in TASK_ANSWERS) {
+      return TASK_ANSWERS[command]?.();
     }
     if (command === 'summarize_session') {
       return {
@@ -680,5 +691,8 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     loadMailAccounts: async () => undefined,
     markMailRow: async (): Promise<CommitResult<void>> => ({ isOk: true, value: undefined }),
   }));
+  if (TASK_VARIANTS.has(variant)) {
+    seedReaderTasks({ workspaceId: WORKSPACE_ID, source: { kind: 'mail', permalink: '' } });
+  }
   void seedHashedRows({ variant });
 };

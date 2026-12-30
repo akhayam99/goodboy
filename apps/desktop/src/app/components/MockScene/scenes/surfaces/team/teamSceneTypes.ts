@@ -41,4 +41,9 @@ export type TeamSceneVariant =
   | 'draft-newer'
   | 'draft-slow'
   | 'draft-failed'
-  | 'session-private';
+  | 'session-private'
+  | 'task'
+  | 'task-long'
+  | 'task-no-link'
+  | 'task-made'
+  | 'task-share';

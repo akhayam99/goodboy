@@ -12,6 +12,8 @@ use crate::integrations::task_search::TaskState;
 use crate::secrets;
 use crate::util::percent_encode;
 
+pub(crate) mod create_issue;
+
 const PROVIDER: &str = "gitlab";
 
 integration_credentials::token_cache!(GitlabTokenCache);

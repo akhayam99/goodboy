@@ -1,0 +1,38 @@
+import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
+import type { TaskSource } from '../../tracker-create/trackerCreateTypes';
+import { TEAM_TALK } from '../rows/TEAM_TALK';
+import { teamLineOf } from '../view/teamLineOf';
+import type { TeamThreadText } from './teamChatTypes';
+import { threadQuoteOf } from './threadQuoteOf';
+
+type Params = TeamThreadText & {
+  readonly permalink: string;
+};
+
+const MAX_LINE = 20_000;
+
+export const threadTaskSourceOf = ({
+  workspaceId,
+  thread,
+  messages,
+  words,
+  permalink,
+}: Params): TaskSource => {
+  const isTalk = thread.threadTs === TEAM_TALK;
+  const named = isTalk ? messages.at(-1) : messages[0];
+  const { text, cover } = threadQuoteOf({ messages, words, isTalk });
+  return {
+    kind: 'slack',
+    workspaceId,
+    isPublic: words.channelWith.get(thread.channelId)?.kind === 'public',
+    permalink,
+    title: teamLineOf({
+      text: maskKeys({ text: named?.text ?? '' }),
+      fileNames: named?.fileNames ?? [],
+      words,
+      maxLength: MAX_LINE,
+    }),
+    quote: text,
+    quoteName: cover ?? (isTalk ? 'these messages' : 'this thread'),
+  };
+};

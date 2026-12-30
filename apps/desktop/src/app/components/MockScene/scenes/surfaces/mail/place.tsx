@@ -19,6 +19,8 @@ export const MAIL_PLACE_SCENES = {
   'mail-code-offer': () => <MailScene variant="code-offer" />,
   'mail-code-found': () => <MailScene variant="code-found" />,
   'mail-session': () => <MailScene variant="session" />,
+  'mail-task': () => <MailScene variant="task" />,
+  'mail-task-made': () => <MailScene variant="task-made" />,
   'mail-check': () => <MailScene variant="check" />,
   'mail-imitation': () => <MailScene variant="imitation" />,
   'mail-unsigned': () => <MailScene variant="unsigned" />,

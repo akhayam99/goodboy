@@ -15,6 +15,8 @@ use crate::integrations::task_search::{TaskSearch, TaskState};
 use crate::secrets;
 use crate::util::percent_encode;
 
+pub(crate) mod create_issue;
+
 const PROVIDER: &str = "jira";
 
 integration_credentials::token_cache!(JiraTokenCache);

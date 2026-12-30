@@ -13,7 +13,7 @@ import type { MailEntry } from '../../view/mailEntryTypes';
 import { mailItemUrlOf } from '../../view/mailItemUrlOf';
 import { mailReminderAtOf } from '../../view/mailReminderAtOf';
 import { mailSessionGoalOf } from '../../view/mailSessionGoalOf';
-import { mailUidKeyOf } from '../../view/mailUidKeyOf';
+import { mailsWithOpened } from '../../view/mailsWithOpened';
 import { addMailToList } from '../../work/addMailToList';
 import { askAboutMail } from '../../work/askAboutMail';
 import { checkMailInCode } from '../../work/checkMailInCode';
@@ -88,10 +88,7 @@ export const useMailDock = ({
   const { work } = entry.row;
   const reader = mailReaderOf({ workspaceId });
   const freeLabel = useMailFreeTime({ message, isAsked: work === 'time' });
-  const openedKey = mailUidKeyOf({ message });
-  const mails = entry.row.mails.map((mail) =>
-    mailUidKeyOf({ message: mail }) === openedKey ? message : mail,
-  );
+  const mails = mailsWithOpened({ mails: entry.row.mails, opened: message });
   const item = lastHostEventOf({ mails: entry.row.mails })?.item ?? null;
   const itemProject = item === null ? undefined : refs.find(({ repo }) => item.startsWith(repo));
   const ownProject = refs.length === 1 ? refs[0] : undefined;
