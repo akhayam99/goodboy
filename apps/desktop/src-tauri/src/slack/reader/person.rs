@@ -58,6 +58,7 @@ pub(super) struct Key {
 struct KnownKey {
     key: Key,
     turn: u64,
+    asked: u64,
 }
 
 #[derive(Default)]
@@ -231,10 +232,17 @@ impl PersonReader {
         }
     }
 
-    pub(super) fn learn(&self, workspace: &str, key: Key) {
+    pub(super) fn learn(&self, workspace: &str, key: Key, asked: u64) {
         let rights = key.rights;
         let (has_news, is_read_with_another) = {
             let mut state = lock_or_recover(&self.state);
+            let is_late = state
+                .keys
+                .get(workspace)
+                .is_some_and(|known| known.asked > asked);
+            if is_late {
+                return;
+            }
             let before = state.keys.remove(workspace);
             let has_news = before.as_ref().is_some_and(|before| before.key != key);
             let turn = before
@@ -242,7 +250,7 @@ impl PersonReader {
                 .map_or_else(next_revision, |before| before.turn);
             state
                 .keys
-                .insert(workspace.to_string(), KnownKey { key, turn });
+                .insert(workspace.to_string(), KnownKey { key, turn, asked });
             let is_read_with = state.workspaces.first().map(String::as_str) == Some(workspace);
             (has_news, is_read_with && state.rights != rights.to_read())
         };

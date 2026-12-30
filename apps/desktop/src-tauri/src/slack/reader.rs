@@ -21,6 +21,7 @@ use super::line::Line;
 use super::{SlackConnection, SlackError};
 use crate::util::lock_or_recover;
 use person::{Key, PersonReader};
+use room::next_revision;
 use wire::{SlackPerson, TeamSnapshot};
 use world::{AppWorld, World};
 
@@ -129,6 +130,7 @@ impl SlackReaders {
             self.show(window, ask, None);
             return Ok(None);
         };
+        let asked = next_revision();
         let (person, learned) = match person_of(world.as_ref(), &workspace).await {
             Ok(known) => known,
             Err(error) => {
@@ -151,7 +153,7 @@ impl SlackReaders {
         self.show(window, ask, Some(shown));
         let reader = lock_or_recover(&self.0).readers.get(&key).cloned();
         if let Some(reader) = reader {
-            reader.learn(&workspace, learned);
+            reader.learn(&workspace, learned, asked);
         }
         Ok(Some(watch))
     }

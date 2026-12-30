@@ -1,10 +1,11 @@
 use serde_json::json;
 
+use super::person::Key;
+use super::room::next_revision;
 use super::tests::{threads_of, App, DAY, HARBORLINE, MINUTE, NORTHWIND};
 use super::wire::{TalksRead, TeamSnapshot};
 use crate::slack::testing::{ago, Trouble, EVERY_SCOPE, ME, START_WALL_MS, TEAM};
-use crate::slack::validate_connection;
-use crate::slack::TALK;
+use crate::slack::{validate_connection, Rights, TALK};
 
 const NEW_TALK: i64 = START_WALL_MS - 100 * DAY;
 
@@ -158,6 +159,31 @@ async fn a_key_connected_again_says_at_once_what_it_may_write_and_every_window_h
     assert_eq!(writes_of(&app, HARBORLINE), (Some(true), Some(true)));
     assert_eq!(app.told().len(), 1);
     app.show("second", HARBORLINE).await;
+    assert_eq!(app.told().len(), 0);
+}
+
+#[tokio::test]
+async fn an_old_key_that_answers_late_never_takes_the_place_of_the_new_one() {
+    let app = App::new().await;
+    app.slack.grant("channels:read,channels:history");
+    app.follow(HARBORLINE, &["C1"]);
+    let reader = app.start().await;
+    let asked_before = next_revision();
+    let old = Key {
+        mark: "old".to_string(),
+        rights: Rights::of_scopes(Some(&["channels:history".to_string()])),
+    };
+
+    app.slack
+        .grant("channels:read,channels:history,chat:write,reactions:write");
+    app.renew_key(HARBORLINE, "xoxp-new");
+    app.show("main", HARBORLINE).await;
+    let turn = snapshot_of(&app, HARBORLINE).key_turn;
+    app.told();
+    reader.learn(HARBORLINE, old, asked_before);
+
+    assert_eq!(writes_of(&app, HARBORLINE), (Some(true), Some(true)));
+    assert_eq!(snapshot_of(&app, HARBORLINE).key_turn, turn);
     assert_eq!(app.told().len(), 0);
 }
 
