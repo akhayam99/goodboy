@@ -368,7 +368,7 @@ pub fn is_repeating(text: &str, max_tokens: i32) -> bool {
 
 fn decode_in(decoder: &mut impl Decoder, pass: &Pass, take: &Take) -> Result<Spoken, String> {
     let prompt = prompt_for(pass, take.language);
-    let spoken = decode_with(decoder, pass, &prompt, take)?;
+    let mut spoken = decode_with(decoder, pass, &prompt, take)?;
     if !is_repeating(&spoken.text, pass.max_tokens) {
         return Ok(spoken);
     }
@@ -379,7 +379,10 @@ fn decode_in(decoder: &mut impl Decoder, pass: &Pass, take: &Take) -> Result<Spo
             audio_ctx: MAX_FRAMES as i32,
             ..*pass
         };
-        return decode_with(decoder, &whole, &prompt, take);
+        spoken = decode_with(decoder, &whole, &prompt, take)?;
+        if !is_repeating(&spoken.text, pass.max_tokens) {
+            return Ok(spoken);
+        }
     }
     if prompt.is_empty() {
         return Ok(spoken);
@@ -1402,6 +1405,20 @@ mod tests {
     fn a_sentence_really_said_twice_stays_twice_and_a_partial_never_waits() {
         assert_eq!(long_answer(HEARD_TWICE, false).0, HEARD_TWICE);
         assert_eq!(long_answer(SAID_ONCE, true).1.len(), 1);
+    }
+
+    #[test]
+    fn a_long_phrase_the_names_make_loop_is_read_again_without_them() {
+        let mut decoder = Fake::new(vec![("it", SAID_ONCE)], None);
+        decoder.loop_with_prompt = Some(HEARD_TWICE);
+        let request = CommandJob {
+            vocabulary: vec!["notify-relay".to_string()],
+            ..job("it", voice(12.0))
+        };
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).unwrap();
+        assert_eq!(answer.text, SAID_ONCE);
+        assert_eq!(decoder.calls.len(), 3);
+        assert_eq!(decoder.calls[2].prompt, "");
     }
 
     #[test]
