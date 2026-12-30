@@ -1,3 +1,5 @@
+import { useAppStore } from '../../store';
+import { NOTHING_CHANGED } from '../../store/slices/notifications/errorRecovery';
 import { awaitLastWords } from './awaitLastWords';
 import type { DictationHold } from './dictationTypes';
 import { isHoldOpen } from './isHoldOpen';
@@ -25,6 +27,15 @@ type ClickParams = {
 const isEnter = ({ event }: EnterParams): boolean =>
   event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.isComposing;
 
+const sayNotSent = (): void => {
+  void useAppStore.getState().reportError({
+    title: "Couldn't dictate",
+    error: "The last words didn't come, so nothing was sent",
+    recovery: NOTHING_CHANGED,
+    coalesceKey: 'voice-dictation',
+  });
+};
+
 const pressEnter = ({ hold }: Params): void => {
   const { element, field } = hold;
   if (element instanceof HTMLInputElement) {
@@ -51,6 +62,10 @@ export const waitToSend = ({ hold }: Params): (() => void) => {
     const wait = awaitLastWords({
       fieldId,
       onSettled: ({ outcome }) => {
+        isWaiting = false;
+        if (outcome === 'cut') {
+          sayNotSent();
+        }
         if (outcome === 'whole' && isHoldOpen({ hold })) {
           window.setTimeout(send, 0);
         }

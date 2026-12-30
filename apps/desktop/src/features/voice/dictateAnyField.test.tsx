@@ -20,6 +20,7 @@ import {
 import { aSession } from '@goodboy/types/testing';
 import { finishedDictations } from '../../shared/dictation/finishedDictations';
 
+import { DICTATION_CHANGED_ERROR } from './dictationChangedError';
 import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
 import { dictateInto } from './testing/dictateInto';
 
@@ -282,6 +283,20 @@ describe('a field that changes while words arrive', () => {
     expect(sent).not.toHaveBeenCalled();
   });
 
+  it('leaves a text that something else rewrote, and says that the text changed', () => {
+    const Rewritten = ({ draft }: { readonly draft: string }) => (
+      <Textarea aria-label="Note for Harborline" value={draft} onChange={() => undefined} />
+    );
+    const view = render(<Rewritten draft="Ask" />);
+    const { hear } = dictateInto({ element: fieldAt({ start: 3 }) });
+    view.rerender(<Rewritten draft="A draft from the agent" />);
+    hear({ words: 'about the export', isFinal: true });
+    expect(fieldAt({ start: 0 }).value).toBe('A draft from the agent');
+    expect(reportError).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ error: DICTATION_CHANGED_ERROR }),
+    );
+  });
+
   it('keeps the text it had when the words fail', () => {
     render(<Form kind="input" initial="Ask" />);
     const { hear } = dictateInto({ element: fieldAt({ start: 0, end: 3 }) });
@@ -375,6 +390,7 @@ describe('sending while words are still due', () => {
     await frame();
     expect(sent).not.toHaveBeenCalled();
     expect(shown()).toBe('Open the');
+    expect(reportError).toHaveBeenCalledTimes(1);
   });
 });
 

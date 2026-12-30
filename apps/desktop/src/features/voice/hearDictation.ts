@@ -2,9 +2,11 @@ import type { AppStore } from '../../store/store';
 import { NOTHING_CHANGED } from '../../store/slices/notifications/errorRecovery';
 import { applyDictation } from './applyDictation';
 import { cancelDictation } from '../../shared/dictation/cancelDictation';
+import { DICTATION_CHANGED_ERROR } from './dictationChangedError';
 import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
 import { dictationHoldPort } from '../../shared/dictation/dictationHoldPort';
 import type { DictationHold } from '../../shared/dictation/dictationTypes';
+import { isHoldOpen } from '../../shared/dictation/isHoldOpen';
 import { restoreDictation } from '../../shared/dictation/restoreDictation';
 import { dictationTextOf } from './dictationTextOf';
 import { finishDictation } from './finishDictation';
@@ -107,8 +109,9 @@ const hearFinal = ({ transcript, getState, hold }: HoldParams): void => {
   }
   const isWritten = applyDictation({ hold, dictated, ...knownWordsOf({ getState }) });
   if (!isWritten) {
+    const reason = isHoldOpen({ hold }) ? DICTATION_CHANGED_ERROR : DICTATION_CLOSED_ERROR;
     giveUp({ hold, getState });
-    showFailure({ getState, hold, error: DICTATION_CLOSED_ERROR });
+    showFailure({ getState, hold, error: reason });
     return;
   }
   finishDictation({
