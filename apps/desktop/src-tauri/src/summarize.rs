@@ -184,9 +184,11 @@ mod eval_one_shot;
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::live_child::LiveChild;
     use std::collections::HashMap;
     use std::sync::Mutex;
+    #[cfg(unix)]
     use std::thread;
 
     fn make_args(provider_id: &str) -> SummarizeArgs {
@@ -232,10 +234,14 @@ mod tests {
 
     #[test]
     fn anthropic_args_deny_mcp_tools() {
+        let denied = match cfg!(windows) {
+            true => "mcp__*,PowerShell",
+            false => "mcp__*",
+        };
         let cli = build_cli_args(&make_args("anthropic")).expect("anthropic args");
         assert!(cli
             .windows(2)
-            .any(|pair| pair[0] == "--disallowedTools" && pair[1] == "mcp__*"));
+            .any(|pair| pair[0] == "--disallowedTools" && pair[1] == denied));
     }
 
     #[test]
@@ -244,7 +250,7 @@ mod tests {
             let cli = build_cli_args(&make_args(provider_id)).expect("provider args");
             assert!(!cli
                 .windows(2)
-                .any(|pair| pair[0] == "--disallowedTools" && pair[1] == "mcp__*"));
+                .any(|pair| pair[0] == "--disallowedTools" && pair[1].starts_with("mcp__*")));
         }
     }
 

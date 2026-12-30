@@ -1,6 +1,6 @@
 import { Code, Database, MonitorSmartphone } from '@goodboy/ui/icons';
 import type { MenuEntry } from '@goodboy/ui';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { DEVICE_PRESETS } from '../../devicePresets';
 import type { BrowserPaneModel } from '../../types';
 import type { BrowserMoreOff } from './browserMoreRows';
@@ -31,7 +31,7 @@ export const browserDevelopRowsOf = ({
           isActive: preset.id === model.devicePreset,
           onSelect: () => chooseWidth(preset.id),
         }))),
-    ...(currentPlatform() === 'darwin'
+    ...(isOffered({ thing: 'browserPageTools' })
       ? [
           {
             kind: 'item' as const,

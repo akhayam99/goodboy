@@ -10,6 +10,7 @@ describe('childAskVerdictOf', () => {
       toolName: 'Read',
       input: { file_path: '/work/ledger-core/src/total.ts' },
       mountRoots: MOUNTS,
+      isWindows: false,
     });
     expect(verdict.kind).toBe('read');
   });
@@ -23,9 +24,31 @@ describe('childAskVerdictOf', () => {
     ];
     for (const input of asks) {
       expect(
-        childAskVerdictOf({ job: 'scout', toolName: 'Grep', input, mountRoots: MOUNTS }).kind,
+        childAskVerdictOf({
+          job: 'scout',
+          toolName: 'Grep',
+          input,
+          mountRoots: MOUNTS,
+          isWindows: false,
+        }).kind,
       ).toBe('card');
     }
+  });
+
+  it('reads a windows path as the place it is', () => {
+    const kindOf = (file_path: string) =>
+      childAskVerdictOf({
+        job: 'scout',
+        toolName: 'Read',
+        input: { file_path },
+        mountRoots: ['C:\\work\\payments-api-wt'],
+        isWindows: true,
+      }).kind;
+    expect(kindOf('C:\\work\\ledger-core\\src\\total.ts')).toBe('read');
+    expect(kindOf('C:\\work\\payments-api-wt-old\\a.ts')).toBe('read');
+    expect(kindOf('c:/Work/payments-api-wt/src/a.ts')).toBe('card');
+    expect(kindOf('src\\a.ts')).toBe('card');
+    expect(kindOf('C:\\Users\\Rowan Vale\\.ssh\\id_ed25519')).toBe('card');
   });
 
   it('covers the git job history commands, a sibling worktree and branch delete', () => {
@@ -41,6 +64,7 @@ describe('childAskVerdictOf', () => {
         toolName: 'Bash',
         input: { command },
         mountRoots: MOUNTS,
+        isWindows: false,
       });
       expect(verdict.kind, command).toBe('row');
     }
@@ -58,6 +82,7 @@ describe('childAskVerdictOf', () => {
         toolName: 'Bash',
         input: { command },
         mountRoots: MOUNTS,
+        isWindows: false,
       });
       expect(verdict.kind, command).toBe('card');
     }
@@ -69,6 +94,7 @@ describe('childAskVerdictOf', () => {
       toolName: 'Bash',
       input: { command: 'gh api graphql -f query=@threads.graphql' },
       mountRoots: MOUNTS,
+      isWindows: false,
     });
     expect(verdict.kind).toBe('bridge');
     expect('fact' in verdict ? verdict.fact : '').toContain('`pr-comments`');
@@ -84,7 +110,13 @@ describe('childAskVerdictOf', () => {
     ] as const;
     for (const { job, command } of asks) {
       expect(
-        childAskVerdictOf({ job, toolName: 'Bash', input: { command }, mountRoots: MOUNTS }).kind,
+        childAskVerdictOf({
+          job,
+          toolName: 'Bash',
+          input: { command },
+          mountRoots: MOUNTS,
+          isWindows: false,
+        }).kind,
         command,
       ).toBe('card');
     }

@@ -7,6 +7,7 @@ import { probeNoticeOf } from '../probeNoticeOf';
 import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 import { NO_DICTATION } from '../../../../../shared/dictation/NO_DICTATION';
 
 const LONG_LIST = 20;
@@ -80,7 +81,10 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
           />
         </Field>
         {isKeyless ? null : (
-          <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
+          <Field
+            label="API key"
+            help={`Kept on this ${computerWord()}. Never in logs, never in Copy details.`}
+          >
             <Input
               aria-label="API key"
               type="password"

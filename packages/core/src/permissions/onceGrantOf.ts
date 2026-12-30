@@ -18,9 +18,14 @@ type TurnParams = {
 const agentPrefixOf = ({ nameOnlyAgent }: PrefixParams): string =>
   `${NAME_GRANT}${JSON.stringify(nameOnlyAgent)}:`;
 
-export const onceGrantOf = ({ toolName, input, nameOnlyAgent }: Params): string | null =>
+export const onceGrantOf = ({
+  toolName,
+  input,
+  nameOnlyAgent,
+  isWindows = false,
+}: Params): string | null =>
   nameOnlyAgent === null
-    ? oncePatternText({ toolName, input })
+    ? oncePatternText({ toolName, input, isWindows })
     : `${agentPrefixOf({ nameOnlyAgent })}${toolName}`;
 
 export const grantsForTurnOf = ({ grants, nameOnlyAgent }: TurnParams): ReadonlyArray<string> => {

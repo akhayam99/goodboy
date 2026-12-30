@@ -35,6 +35,12 @@ describe('currentPlatform', () => {
     expect(currentPlatform()).toBe('win32');
   });
 
+  it('does not read win32 from the word darwin in a test-runner user agent', () => {
+    stubUserAgent('Mozilla/5.0 (X11; darwin arm64) AppleWebKit/537.36 (KHTML, like Gecko)');
+
+    expect(currentPlatform()).toBe('linux');
+  });
+
   it('falls back to linux when there is no navigator to read', () => {
     vi.stubGlobal('navigator', undefined);
 

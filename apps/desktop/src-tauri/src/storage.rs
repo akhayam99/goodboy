@@ -7,9 +7,9 @@ pub mod cleanup;
 pub mod other_tools;
 
 use crate::worktree::{
-    canonical_path, contained_worktrees_parent, folder_verdict, git, ignored_files_at_risk_with,
-    in_progress_operation, local_only_commit_count, parse_porcelain, parse_working_tree,
-    FolderVerdict, GitWorkingTree, RunGit, WorktreeError, WorktreeRemovalReason,
+    canonical_path, folder_verdict, git, ignored_files_at_risk_with, in_progress_operation,
+    is_of_another, local_only_commit_count, parse_porcelain, parse_working_tree, FolderVerdict,
+    GitWorkingTree, RunGit, WorktreeError, WorktreeHome, WorktreeRemovalReason,
 };
 
 #[derive(Debug, Deserialize)]
@@ -140,14 +140,32 @@ pub(crate) fn folder_facts_with(
     is_lease_live: &mut dyn FnMut(&Path) -> bool,
     local_only: &mut dyn FnMut(&Path) -> Option<u32>,
 ) -> WorktreeFolderFacts {
+    folder_facts_in(
+        &WorktreeHome::of(repo_root),
+        path,
+        registered,
+        run_git,
+        is_lease_live,
+        local_only,
+    )
+}
+
+fn folder_facts_in(
+    home: &WorktreeHome,
+    path: &str,
+    registered: &[(PathBuf, Option<String>)],
+    run_git: RunGit,
+    is_lease_live: &mut dyn FnMut(&Path) -> bool,
+    local_only: &mut dyn FnMut(&Path) -> Option<u32>,
+) -> WorktreeFolderFacts {
     let target = Path::new(path);
-    let Some(parent) = contained_worktrees_parent(repo_root) else {
+    if !home.is_there() {
         return empty_facts(
             path,
             target.exists(),
             vec![WorktreeRemovalReason::OutsideWorktreeFolder],
         );
-    };
+    }
     let is_symlink = std::fs::symlink_metadata(target)
         .map(|meta| meta.file_type().is_symlink())
         .unwrap_or(false);
@@ -158,7 +176,10 @@ pub(crate) fn folder_facts_with(
         };
         return empty_facts(path, target.exists(), reasons);
     };
-    if folder.parent() != Some(parent.as_path()) || !folder.is_dir() {
+    let is_held = folder
+        .parent()
+        .is_some_and(|parent| home.holding_of(parent).is_some());
+    if !is_held || !folder.is_dir() {
         return empty_facts(
             path,
             true,
@@ -170,7 +191,10 @@ pub(crate) fn folder_facts_with(
         reasons.push(WorktreeRemovalReason::WriterLeaseHeld);
     }
     let Some((_, branch)) = registered.iter().find(|(entry, _)| entry == &folder) else {
-        reasons.push(WorktreeRemovalReason::NotRegistered);
+        reasons.push(match is_of_another(home, &folder) {
+            true => WorktreeRemovalReason::DifferentRepository,
+            false => WorktreeRemovalReason::NotRegistered,
+        });
         return WorktreeFolderFacts {
             verdict: folder_verdict(&reasons, 0, false),
             reasons,
@@ -268,11 +292,12 @@ pub(crate) fn disk_free_blocking(path: &Path) -> DiskFree {
     }
 }
 
-#[cfg(not(unix))]
-pub(crate) fn disk_free_blocking(_path: &Path) -> DiskFree {
+#[cfg(windows)]
+pub(crate) fn disk_free_blocking(path: &Path) -> DiskFree {
+    let space = crate::platform::disk_space::of(path);
     DiskFree {
-        free_bytes: None,
-        total_bytes: None,
+        free_bytes: space.as_ref().map(|space| space.free_bytes),
+        total_bytes: space.as_ref().map(|space| space.total_bytes),
     }
 }
 
@@ -340,7 +365,8 @@ pub async fn app_data_usage(
 }
 
 fn reveal_blocking(path: &Path) -> Result<(), WorktreeError> {
-    if !path.is_absolute() || !path.exists() {
+    let is_out_of_reach = crate::util::native_path::names_another_computer(path);
+    if !path.is_absolute() || is_out_of_reach || !path.exists() {
         return Err(WorktreeError::RepoNotFound(
             path.to_string_lossy().into_owned(),
         ));
@@ -360,17 +386,73 @@ mod wire_shape;
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    use super::disk_free_blocking;
     use super::{
-        app_data_usage_blocking, disk_free_blocking, folder_facts_with, registered_worktrees,
+        app_data_usage_blocking, folder_facts_in, folder_facts_with, registered_worktrees,
         reveal_blocking,
     };
-    use crate::worktree::{git, FolderVerdict, WorktreeRemovalReason};
+    use crate::worktree::{
+        git, worktrees_parent, FolderVerdict, WorktreeHome, WorktreeRemovalReason,
+    };
     use std::path::{Path, PathBuf};
+
+    #[test]
+    fn a_folder_of_another_repository_is_told_from_one_git_forgot() {
+        let data = crate::util::native_path::canonicalize(temp_root("short-facts")).unwrap();
+        let old_place = init_repo("short-facts-repo");
+        let old_home = WorktreeHome::short_under(&data, &old_place);
+        std::fs::create_dir_all(old_home.parent.join("gb-left")).unwrap();
+        let folder = old_home.parent.join("gb-totals");
+        git_ok(
+            &old_place,
+            &["worktree", "add", "-b", "totals", folder.to_str().unwrap()],
+        );
+        let new_place = old_place.with_extension("kept");
+        std::fs::rename(&old_place, &new_place).unwrap();
+        git_ok(&new_place, &["worktree", "repair"]);
+        let facts = |home: &WorktreeHome, name: &str, repo: Option<&Path>| {
+            let registered = repo.map_or_else(Vec::new, |repo| {
+                registered_worktrees(repo, &mut |cwd, args| git(cwd, args))
+            });
+            folder_facts_in(
+                home,
+                &old_home.parent.join(name).to_string_lossy(),
+                &registered,
+                &mut |cwd, args| git(cwd, args),
+                &mut |_| false,
+                &mut |_| Some(0),
+            )
+        };
+
+        let foreign = facts(&old_home, "gb-totals", None);
+        assert_eq!(
+            foreign.reasons,
+            vec![WorktreeRemovalReason::DifferentRepository]
+        );
+        assert_eq!(foreign.verdict, FolderVerdict::NotTracked);
+        assert_eq!(
+            facts(&old_home, "gb-left", None).reasons,
+            vec![WorktreeRemovalReason::NotRegistered]
+        );
+        let new_home = WorktreeHome::short_under(&data, &new_place);
+        let own = facts(&new_home, "gb-totals", Some(&new_place));
+        assert!(own.is_registered);
+        assert_eq!(own.verdict, FolderVerdict::Safe);
+    }
 
     #[test]
     fn reveal_refuses_an_option_shaped_or_relative_path() {
         assert!(reveal_blocking(Path::new("-a Calculator")).is_err());
         assert!(reveal_blocking(Path::new("relative/folder")).is_err());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn reveal_never_asks_another_computer() {
+        let start = std::time::Instant::now();
+        assert!(reveal_blocking(Path::new(r"\\harborline.invalid\share\a")).is_err());
+        assert!(start.elapsed() < std::time::Duration::from_millis(100));
     }
 
     fn temp_root(name: &str) -> PathBuf {
@@ -401,11 +483,11 @@ mod tests {
         std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
         git_ok(&root, &["add", "tracked.txt"]);
         git_ok(&root, &["commit", "-m", "base"]);
-        std::fs::canonicalize(root).unwrap()
+        crate::util::native_path::canonicalize(root).unwrap()
     }
 
     fn add_goodboy_worktree(root: &Path, name: &str) -> PathBuf {
-        let target = root.join(".goodboy").join("worktrees").join(name);
+        let target = worktrees_parent(root).join(name);
         git_ok(
             root,
             &[
@@ -416,7 +498,7 @@ mod tests {
                 target.to_str().unwrap(),
             ],
         );
-        std::fs::canonicalize(target).unwrap()
+        crate::util::native_path::canonicalize(target).unwrap()
     }
 
     fn facts(root: &Path, path: &Path, leased: bool) -> super::WorktreeFolderFacts {
@@ -516,7 +598,7 @@ mod tests {
     #[test]
     fn a_folder_git_forgot_is_not_registered_and_a_lease_is_reported() {
         let root = init_repo("facts-unregistered");
-        let folder = root.join(".goodboy").join("worktrees").join("fx-rates");
+        let folder = worktrees_parent(&root).join("fx-rates");
         std::fs::create_dir_all(folder.join("src")).unwrap();
 
         let found = facts(&root, &folder, true);
@@ -551,8 +633,8 @@ mod tests {
     #[test]
     fn a_missing_folder_has_no_reasons() {
         let root = init_repo("facts-missing");
-        std::fs::create_dir_all(root.join(".goodboy").join("worktrees")).unwrap();
-        let gone = root.join(".goodboy").join("worktrees").join("gone");
+        std::fs::create_dir_all(worktrees_parent(&root)).unwrap();
+        let gone = worktrees_parent(&root).join("gone");
 
         let found = facts(&root, &gone, false);
 

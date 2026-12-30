@@ -8,6 +8,7 @@ import {
   type AppSection,
 } from '../../pages/appSections';
 import type { RailSubtitles } from './railSubtitles';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Concept = keyof typeof CONCEPT_ICONS;
 
@@ -75,7 +76,7 @@ const appAttention = ({
   return null;
 };
 
-const THIS_MAC = 'This Mac';
+const THIS_MAC = `This ${computerWord()}`;
 
 const appGroup = ({ status, isIphonePaired = false }: Params): SettingsGroup => ({
   scope: 'app',

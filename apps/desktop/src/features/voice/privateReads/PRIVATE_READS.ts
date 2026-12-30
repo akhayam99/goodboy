@@ -7,6 +7,7 @@ export const PRIVATE_READS: Readonly<Record<PrivateReadId, PrivateRead>> = {
     tools: ['look.mails', 'look.mail'],
     about: 'your mail',
     one: 'a mail',
+    needs: null,
     noReader: NO_MAIL_READER,
     consent: null,
   },
@@ -14,6 +15,7 @@ export const PRIVATE_READS: Readonly<Record<PrivateReadId, PrivateRead>> = {
     tools: ['look.meetings', 'look.report', 'look.said'],
     about: 'your meetings',
     one: 'a meeting',
+    needs: 'transcripts',
     noReader:
       'No connected provider can read a meeting without tools. Connect Claude, Copilot or OpenCode.',
     consent: {
@@ -28,6 +30,7 @@ export const PRIVATE_READS: Readonly<Record<PrivateReadId, PrivateRead>> = {
     tools: ['look.threads', 'look.thread'],
     about: 'your Slack threads',
     one: 'a thread',
+    needs: null,
     noReader: NO_THREAD_READER,
     consent: {
       settingKey: 'voice.readsThreads',

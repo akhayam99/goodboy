@@ -8,7 +8,7 @@ import type {
   ProviderRunId,
   SessionId,
 } from '@goodboy/types';
-import { ruleRefusalOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { invokePermissionRuleUpsert } from '../../../features/permissions/permissions';
 import { recordPermissionDecision } from './recordPermissionDecision';
 import type { GetFn } from './types';
@@ -45,7 +45,7 @@ export const resolvePermissionRequest = (get: GetFn) => {
       const ruleDecision: PermissionDecisionKind = scope === 'deny' ? 'deny' : 'allow';
       const ruleScope = scope === 'deny' ? 'session' : scope;
       const rulePattern = pattern ?? { tool: toolName };
-      const refusal = ruleRefusalOf({ pattern: rulePattern, decision: ruleDecision });
+      const refusal = askReader().ruleRefusalOf({ pattern: rulePattern, decision: ruleDecision });
       if (refusal !== null) {
         throw new Error(refusal);
       }

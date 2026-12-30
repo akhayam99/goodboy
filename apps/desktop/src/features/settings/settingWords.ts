@@ -1,5 +1,7 @@
 import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
+import { isOffered } from '../../shared/platform/isOffered';
+import { computerWord } from '../../shared/platform/computerWord';
 import { VOICE_WORDS_ROW } from './voiceWordsRow';
 
 export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
@@ -9,7 +11,13 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'away-banner': ['notifications off', 'notify', 'alert', 'turn off notifications'],
   'dock-badge': ['notifications off', 'badge', 'count', 'red number'],
   'reopen-last': ['reopen last workspace', 'launch', 'startup', 'start up'],
-  'call-chip': ['transcribe calls', 'meeting', 'record', 'zoom', 'meet'],
+  'call-chip': [
+    ...(isOffered({ thing: 'transcripts' }) ? ['transcribe calls'] : []),
+    'meeting',
+    ...(isOffered({ thing: 'transcripts' }) ? ['record'] : []),
+    'zoom',
+    'meet',
+  ],
   'transcribe-language': ['transcribe calls', 'meeting language'],
   'open-editor': ['vs code', 'vscode', 'open in cursor', 'ide', 'zed'],
   'open-terminal': ['iterm', 'warp', 'shell'],
@@ -22,8 +30,8 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'search-leave-out': ['exclude', 'hide from search', 'ignore'],
   'background-download': ['update', 'auto update', 'upgrade'],
   'suggest-cleanup': ['disk space', 'old worktrees', 'clean up', 'free space'],
-  'backup-export': ['save settings', 'move to another mac'],
-  'backup-import': ['restore settings', 'new mac'],
+  'backup-export': ['save settings', `move to another ${computerWord().toLowerCase()}`],
+  'backup-import': ['restore settings', `new ${computerWord().toLowerCase()}`],
   'delete-all-data': ['start over', 'reset everything', 'erase', 'wipe'],
   'speech-language': ['voice', 'microphone', 'dictation'],
   [REPLY_VOICE_ROW]: ['read aloud', 'speak', 'talk back', 'voice'],
@@ -81,6 +89,6 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   ],
   'lead-model': ['which model', 'use opus', 'orchestrator'],
   'new-chats': ['which model', 'chat model'],
-  'voice-model': ['which model', 'voice'],
+  'voice-model': ['which model', ...(isOffered({ thing: 'talking' }) ? ['voice'] : [])],
   'models-in-workflows': ['plan', 'workflow models'],
 };

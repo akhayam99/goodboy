@@ -1,0 +1,27 @@
+allow Bash(git *): taken
+allow Bash(pnpm test *): taken
+allow Read(//Users/rowan/repos/ledger-core/**): taken
+allow Read(//home/rowan/repos/**): taken
+allow Read(//Users/rowan/repos/caffè/**): taken
+allow Edit(): taken
+allow Glob(): taken
+allow mcp__linear__*(): taken
+deny Bash(git push *): taken
+deny Bash(rm -rf *): taken
+deny Edit(//Users/rowan/repos/ledger-core/**): taken
+deny Read(//Users/rowan/.ssh/**): taken
+ask Bash(pnpm *): taken
+ask WebFetch(): taken
+allow Bash(source *): taken
+allow Bash(. *): taken
+allow Bash(start *): taken
+allow Bash(iex *): taken
+allow Bash(wt *): taken
+allow Bash(Sudo *): taken
+allow Bash(bash *): "bash" can run any command, so it can't be always allowed.
+allow Bash(echo $HOME): taken
+allow Bash(pnpm test | tee out.txt): taken
+allow Bash(pnpm test > out.txt): taken
+allow Bash(git log && git status): taken
+allow Bash(git commit -m 'refund *): taken
+deny Bash(git log && git status): taken

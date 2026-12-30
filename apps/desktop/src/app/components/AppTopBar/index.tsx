@@ -14,6 +14,7 @@ import { PenButton } from './PenButton';
 import { MaterialToggle } from './MaterialToggle';
 import { SidebarToggle } from './SidebarToggle';
 import { ThemeToggle } from './ThemeToggle';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -41,7 +42,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
         <div data-top-bar-zone="center" className="flex shrink-0 items-center gap-tight">
           <NavCluster />
           <CommandCenter />
-          <ListenButton place="bar" />
+          {isOffered({ thing: 'talking' }) ? <ListenButton place="bar" /> : null}
           <PenButton />
         </div>
 

@@ -238,10 +238,10 @@ pub(super) fn locate_folder(
         return Err(FileVersionsError::FolderNotFound);
     }
     let raw = PathBuf::from(trimmed);
-    if !raw.is_absolute() {
+    if !raw.is_absolute() || crate::util::native_path::names_another_computer(&raw) {
         return Err(FileVersionsError::FolderNotFound);
     }
-    let root = fs::canonicalize(&raw).unwrap_or(raw);
+    let root = crate::util::native_path::canonicalize(&raw).unwrap_or(raw);
     let key = folder_key(&root);
     let dir = store.folders.join(&key);
     Ok(FolderPaths { root, key, dir })
@@ -263,14 +263,14 @@ fn refuse_folder(store: &Store, root: &Path) -> Result<(), FileVersionsError> {
     if root.parent().is_none() {
         return Err(FileVersionsError::FolderRefused);
     }
-    let home = dirs::home_dir().and_then(|home| fs::canonicalize(home).ok());
+    let home = dirs::home_dir().and_then(|home| crate::util::native_path::canonicalize(home).ok());
     if home.as_deref() == Some(root) {
         return Err(FileVersionsError::FolderRefused);
     }
     let Some(data) = store.folders.parent() else {
         return Ok(());
     };
-    let data = fs::canonicalize(data).unwrap_or_else(|_| data.to_path_buf());
+    let data = crate::util::native_path::canonicalize(data).unwrap_or_else(|_| data.to_path_buf());
     if root.starts_with(&data) || data.starts_with(root) {
         return Err(FileVersionsError::FolderRefused);
     }
@@ -439,7 +439,7 @@ fn push_skip(walk: &mut Walk, relative_path: String, reason: &str, size_bytes: O
 }
 
 fn link_reason(root: &Path, path: &Path) -> &'static str {
-    match fs::canonicalize(path) {
+    match crate::util::native_path::canonicalize(path) {
         Ok(target) if target.starts_with(root) => "link",
         _ => "link_outside",
     }

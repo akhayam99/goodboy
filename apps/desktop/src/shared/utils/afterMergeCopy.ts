@@ -1,14 +1,15 @@
 import type { AfterMergeRule } from '@goodboy/types';
+import { computerWord } from '../platform/computerWord';
 
 export const AFTER_MERGE_LABEL: Readonly<Record<AfterMergeRule, string>> = {
   ask: 'Ask first',
-  local: 'Delete folder and branch on this Mac',
+  local: `Delete folder and branch on this ${computerWord()}`,
   'local-and-origin': 'Also delete the branch on origin',
 };
 
 export const AFTER_MERGE_SHORT_LABEL: Readonly<Record<AfterMergeRule, string>> = {
   ask: 'Ask first',
-  local: 'Delete on this Mac',
+  local: `Delete on this ${computerWord()}`,
   'local-and-origin': 'Delete here and on origin',
 };
 

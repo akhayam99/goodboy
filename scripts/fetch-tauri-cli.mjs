@@ -6,6 +6,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const LOCK_PATH = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'pnpm-lock.yaml');
 const REGISTRY = 'https://registry.npmjs.org';
+const ENDS = new Map([
+  ['linux', '-gnu'],
+  ['win32', '-msvc'],
+]);
 
 const lockedPackageOf = ({ lock, name }) => {
   const pattern = new RegExp(
@@ -22,9 +26,8 @@ const lockedPackageOf = ({ lock, name }) => {
 };
 
 export const tauriCliPackagesOf = ({ lock, platform, arch }) => {
-  const packages = ['@tauri-apps/cli', `@tauri-apps/cli-${platform}-${arch}`].map((name) =>
-    lockedPackageOf({ lock, name }),
-  );
+  const binary = `@tauri-apps/cli-${platform}-${arch}${ENDS.get(platform) ?? ''}`;
+  const packages = ['@tauri-apps/cli', binary].map((name) => lockedPackageOf({ lock, name }));
   if (packages[0].version !== packages[1].version) {
     throw new Error('the Tauri CLI and its binary are locked at different versions');
   }

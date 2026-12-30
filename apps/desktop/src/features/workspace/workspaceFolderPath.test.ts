@@ -43,6 +43,19 @@ describe('workspaceFolderPath', () => {
     );
   });
 
+  it('names a windows folder from the home folder, whatever its case', () => {
+    const projects = ['payments-api', 'ledger-core'].map((name) =>
+      folder({ rootPath: `C:\\Users\\Rowan Vale\\Code\\harborline\\${name}` }),
+    );
+    expect(
+      workspaceFolderPath({
+        projects,
+        workspaceId: HARBORLINE,
+        home: 'c:\\users\\Rowan Vale',
+      }),
+    ).toBe('~\\Code\\harborline');
+  });
+
   it('falls back to the primary folder when the folders share only the home folder', () => {
     const projects = [
       folder({ rootPath: '/mock/Code/ledger-core' }),

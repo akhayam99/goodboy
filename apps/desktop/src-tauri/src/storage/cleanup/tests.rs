@@ -40,16 +40,32 @@ fn write(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-fn age(path: &Path, days: u64) {
-    let when = SystemTime::UNIX_EPOCH + Duration::from_millis(NOW_MS as u64)
-        - Duration::from_secs(days * DAY);
+#[cfg(not(windows))]
+fn to_date(path: &Path) -> std::fs::File {
     std::fs::File::options()
         .write(true)
         .open(path)
         .or_else(|_| std::fs::File::open(path))
         .unwrap()
-        .set_modified(when)
-        .unwrap();
+}
+
+#[cfg(windows)]
+fn to_date(path: &Path) -> std::fs::File {
+    use std::os::windows::fs::OpenOptionsExt;
+    use windows_sys::Win32::Storage::FileSystem::{
+        FILE_FLAG_BACKUP_SEMANTICS, FILE_WRITE_ATTRIBUTES,
+    };
+    std::fs::File::options()
+        .access_mode(FILE_WRITE_ATTRIBUTES)
+        .custom_flags(FILE_FLAG_BACKUP_SEMANTICS)
+        .open(path)
+        .unwrap()
+}
+
+fn age(path: &Path, days: u64) {
+    let when = SystemTime::UNIX_EPOCH + Duration::from_millis(NOW_MS as u64)
+        - Duration::from_secs(days * DAY);
+    to_date(path).set_modified(when).unwrap();
 }
 
 fn ids(found: &[CleanupCandidate]) -> Vec<String> {
@@ -318,6 +334,53 @@ fn a_move_that_fails_half_way_lists_what_moved_and_what_stayed() {
             text_of(&roots.data.join("data.a.db-shm"))
         ]
     );
+}
+
+#[cfg(windows)]
+#[test]
+fn a_folder_a_program_holds_stays_whole_and_leaves_no_copy() {
+    use std::os::windows::fs::OpenOptionsExt;
+    let root = temp_root("held");
+    let roots = roots_in(&root, "data.db");
+    let folder = roots.data.join("scratch").join(SESSION_A);
+    write(&folder.join("a.md"), "a");
+    write(&folder.join("notes.md"), "notes");
+    let held = std::fs::File::options()
+        .read(true)
+        .share_mode(0)
+        .open(folder.join("notes.md"))
+        .unwrap();
+    let request = CleanupTrashRequest {
+        ids: vec![format!("scratch:{SESSION_A}")],
+        protected_session_ids: Vec::new(),
+    };
+
+    let refused = trash_ids(&roots, NOW_MS, &request);
+
+    let CleanupOutcome::Failed {
+        message,
+        moved,
+        stayed,
+        ..
+    } = &refused[0]
+    else {
+        panic!("expected a refusal, got {refused:?}");
+    };
+    assert!(message.contains("a program is using it"), "{message}");
+    assert!(moved.is_empty());
+    assert_eq!(stayed, &vec![text_of(&folder)]);
+    assert!(folder.join("a.md").is_file());
+    assert_eq!(child_names(&roots.trash), Vec::<String>::new());
+
+    drop(held);
+    let done = trash_ids(&roots, NOW_MS, &request);
+
+    assert!(
+        matches!(done[0], CleanupOutcome::Moved { .. }),
+        "{:?}",
+        done[0]
+    );
+    assert!(!folder.exists());
 }
 
 #[test]

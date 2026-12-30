@@ -5,6 +5,7 @@ import { Button, EmptyLine } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { SettingsFold } from '../../../../shared/components/SettingsFold';
 import { SECRET_KIND_LABEL, SecurityFindingRow } from './SecurityFindingRow';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -12,7 +13,7 @@ type Props = {
 
 const SECRETS_LABEL = 'Secrets in saved scripts';
 
-const SECRETS_HINT = 'Keys or tokens in your saved scripts. This text never leaves your Mac.';
+const SECRETS_HINT = `Keys or tokens in your saved scripts. This text never leaves your ${computerWord()}.`;
 
 export const SecurityFindingsSection = ({ workspaceId }: Props) => {
   const [status, setStatus] = useState<'loading' | 'ready'>('loading');

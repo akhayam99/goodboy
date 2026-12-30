@@ -19,7 +19,7 @@ const isMatched = ({ grants, command }: CommandParams): boolean =>
 
 describe('the git grants of a role come from the mounts', () => {
   it('grants git -C on an exact mount root and on no other path', () => {
-    const { allowed } = roleToolFlagsOf({ role: 'git', mountRoots: MOUNTS });
+    const { allowed } = roleToolFlagsOf({ role: 'git', mountRoots: MOUNTS, isWindows: false });
     expect(isMatched({ grants: allowed, command: `git -C ${ROOT} status` })).toBe(true);
     expect(isMatched({ grants: allowed, command: `git -C ${OTHER_ROOT} rebase main` })).toBe(true);
     expect(isMatched({ grants: allowed, command: 'git -C /work/ledger-core status' })).toBe(false);
@@ -28,12 +28,12 @@ describe('the git grants of a role come from the mounts', () => {
   });
 
   it('grants no git -C path when the session has no mount', () => {
-    const { allowed } = roleToolFlagsOf({ role: 'git' });
+    const { allowed } = roleToolFlagsOf({ role: 'git', isWindows: false });
     expect(allowed.some((grant) => grant.includes('git -C'))).toBe(false);
   });
 
   it('keeps a push and an interactive rebase denied behind git -C', () => {
-    const { denied } = roleToolFlagsOf({ role: 'git', mountRoots: MOUNTS });
+    const { denied } = roleToolFlagsOf({ role: 'git', mountRoots: MOUNTS, isWindows: false });
     expect(isMatched({ grants: denied, command: `git -C ${ROOT} push origin ak/spike` })).toBe(
       true,
     );
@@ -42,15 +42,19 @@ describe('the git grants of a role come from the mounts', () => {
   });
 
   it('gives a reading job git -C reads and no git -C write', () => {
-    const { allowed, denied } = roleToolFlagsOf({ role: 'scout', mountRoots: MOUNTS });
+    const { allowed, denied } = roleToolFlagsOf({
+      role: 'scout',
+      mountRoots: MOUNTS,
+      isWindows: false,
+    });
     expect(isMatched({ grants: allowed, command: `git -C ${ROOT} log --oneline` })).toBe(true);
     expect(isMatched({ grants: allowed, command: `git -C ${ROOT} commit -m x` })).toBe(false);
     expect(isMatched({ grants: denied, command: `git -C ${ROOT} commit -m x` })).toBe(true);
   });
 
   it('gives the old rewriter name the grants of the git job', () => {
-    expect(roleToolFlagsOf({ role: 'rewriter', mountRoots: MOUNTS })).toEqual(
-      roleToolFlagsOf({ role: 'git', mountRoots: MOUNTS }),
+    expect(roleToolFlagsOf({ role: 'rewriter', mountRoots: MOUNTS, isWindows: false })).toEqual(
+      roleToolFlagsOf({ role: 'git', mountRoots: MOUNTS, isWindows: false }),
     );
   });
 
@@ -76,7 +80,7 @@ describe('the git grants of a role come from the mounts', () => {
       'merge main',
     ];
     for (const job of AUTO_JOBS) {
-      const flags = roleToolFlagsOf({ role: job, mountRoots: MOUNTS });
+      const flags = roleToolFlagsOf({ role: job, mountRoots: MOUNTS, isWindows: false });
       for (const verb of verbs) {
         for (const command of [`git ${verb}`, `git -C ${ROOT} ${verb}`, `git -C /work/x ${verb}`]) {
           const isGranted =
@@ -88,6 +92,7 @@ describe('the git grants of a role come from the mounts', () => {
             toolName: 'Bash',
             input: { command },
             mountRoots: MOUNTS,
+            isWindows: false,
           });
           expect(verdict.kind === 'row', `${job}: ${command}`).toBe(isGranted);
         }
@@ -99,7 +104,7 @@ describe('the git grants of a role come from the mounts', () => {
 describe('the can-run line of a brief', () => {
   it('lists what every job runs and sends a pull request read to the bridge', () => {
     for (const job of AUTO_JOBS) {
-      const brief = jobBriefOf({ job, area: null });
+      const brief = jobBriefOf({ job, area: null, isWindows: false });
       expect(brief).toContain('You can run:');
       expect(brief).toContain('`pr-comments`');
       expect(brief).toContain('never with `gh api graphql`');
@@ -109,10 +114,12 @@ describe('the can-run line of a brief', () => {
 
   it('tells a writer and the git job how to hand a push over', () => {
     for (const job of ['implementer', 'tester', 'docs', 'ci-fixer', 'git'] as const) {
-      const brief = jobBriefOf({ job, area: null });
+      const brief = jobBriefOf({ job, area: null, isWindows: false });
       expect(brief).toContain('You never run `git push`');
       expect(brief).toContain('say in your report which branch should be pushed');
     }
-    expect(jobBriefOf({ job: 'git', area: null })).toContain('every history and branch command');
+    expect(jobBriefOf({ job: 'git', area: null, isWindows: false })).toContain(
+      'every history and branch command',
+    );
   });
 });

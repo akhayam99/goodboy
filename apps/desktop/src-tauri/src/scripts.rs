@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -11,7 +11,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime, State};
 
 use crate::db::{Db, DbError};
-use crate::proc::pty::PtyChild;
+use crate::proc::pty::{Attached, CursorReply, PtyChild, PtyInput, PtyMaster};
 use crate::pty_ring::{
     empty_snapshot, new_shared_ring, push_shared, snapshot_of, ExitedStore, OutputSnapshot,
     SharedRing,
@@ -20,8 +20,8 @@ use crate::util::lock_or_recover;
 
 struct PtyRun {
     spawn_id: String,
-    _writer: Box<dyn Write + Send>,
-    _master: Box<dyn portable_pty::MasterPty + Send>,
+    _input: PtyInput,
+    _master: PtyMaster,
     child: PtyChild,
 }
 
@@ -121,6 +121,9 @@ pub enum ScriptError {
     Io(String),
     #[error("a script run is already live under {0}")]
     Duplicate(String),
+    #[cfg_attr(not(windows), allow(dead_code))]
+    #[error("Install Git for Windows to run scripts.")]
+    NoShell,
 }
 
 crate::util::impl_error_serialize!(ScriptError);
@@ -134,6 +137,7 @@ impl ScriptError {
             ScriptError::Disabled(_) => "disabled",
             ScriptError::Io(_) => "io",
             ScriptError::Duplicate(_) => "duplicate",
+            ScriptError::NoShell => "no_shell",
         }
     }
 }
@@ -164,10 +168,29 @@ fn exit_code_of(status: &portable_pty::ExitStatus) -> i32 {
     i32::try_from(status.exit_code()).unwrap_or(1)
 }
 
-fn build_script_command(body: &str, cwd: &str, login_env: &[(String, String)]) -> CommandBuilder {
+#[cfg_attr(windows, allow(dead_code))]
+fn bash_command(body: &str) -> CommandBuilder {
     let mut cmd = CommandBuilder::new("bash");
     cmd.arg("-c");
     cmd.arg(body);
+    cmd
+}
+
+#[cfg(not(windows))]
+fn script_command(body: &str) -> Result<CommandBuilder, ScriptError> {
+    Ok(bash_command(body))
+}
+
+#[cfg(windows)]
+fn script_command(body: &str) -> Result<CommandBuilder, ScriptError> {
+    crate::windows_shell::script_command(body).ok_or(ScriptError::NoShell)
+}
+
+fn script_env(
+    mut cmd: CommandBuilder,
+    cwd: &str,
+    login_env: &[(String, String)],
+) -> CommandBuilder {
     cmd.cwd(cwd);
     for (key, value) in login_env {
         cmd.env(key, value);
@@ -177,17 +200,26 @@ fn build_script_command(body: &str, cwd: &str, login_env: &[(String, String)]) -
     cmd
 }
 
+fn mount_env(mut cmd: CommandBuilder, port: Option<u16>) -> CommandBuilder {
+    for (key, value) in crate::mount_port::port_env(port) {
+        cmd.env(key, value);
+    }
+    cmd
+}
+
+#[cfg(test)]
+fn build_script_command(body: &str, cwd: &str, login_env: &[(String, String)]) -> CommandBuilder {
+    script_env(bash_command(body), cwd, login_env)
+}
+
+#[cfg(test)]
 fn script_command_in_mount(
     body: &str,
     cwd: &str,
     login_env: &[(String, String)],
     port: Option<u16>,
 ) -> CommandBuilder {
-    let mut cmd = build_script_command(body, cwd, login_env);
-    for (key, value) in crate::mount_port::port_env(port) {
-        cmd.env(key, value);
-    }
-    cmd
+    mount_env(build_script_command(body, cwd, login_env), port)
 }
 
 struct ScriptSpawnRequest<R: Runtime> {
@@ -251,6 +283,7 @@ fn release_run(registry: &Mutex<HashMap<String, ScriptSlot>>, run_id: &str, run:
 
 fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), ScriptError> {
     ensure_run_id_is_free(&request.registry, &request.run_id)?;
+    let shell = script_command(&request.body)?;
     let pty_system = native_pty_system();
     let pair = pty_system
         .openpty(PtySize {
@@ -261,27 +294,25 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
         })
         .map_err(|error| ScriptError::Io(error.to_string()))?;
 
-    let mut cmd = script_command_in_mount(
-        &request.body,
-        &request.cwd,
-        crate::path_env::resolved_env(),
+    let mut cmd = mount_env(
+        script_env(shell, &request.cwd, crate::path_env::resolved_env()),
         request.port,
     );
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Script);
-    let child = pair
-        .slave
-        .spawn_command(cmd)
-        .map_err(|error| ScriptError::Io(error.to_string()))?;
+    let child = crate::proc::pty::start(crate::proc::pty::StartParams {
+        slave: pair.slave.as_ref(),
+        command: cmd,
+        road: crate::proc::tree::Road::Run,
+    })
+    .map_err(ScriptError::Io)?;
     drop(pair.slave);
 
-    let reader = pair
-        .master
-        .try_clone_reader()
-        .map_err(|error| ScriptError::Io(error.to_string()))?;
-    let writer = pair
-        .master
-        .take_writer()
-        .map_err(|error| ScriptError::Io(error.to_string()))?;
+    let Attached {
+        master,
+        reader,
+        input,
+    } = crate::proc::pty::attach(pair.master, &child, CursorReply::FromApp)
+        .map_err(ScriptError::Io)?;
     let pid = child.process_id();
     if let Some(pid) = pid {
         crate::proc::ledger::record(
@@ -301,8 +332,8 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
     let spawn_id = tag.id.clone();
     let slot: PtySlot = Arc::new(Mutex::new(Some(PtyRun {
         spawn_id: tag.id,
-        _writer: writer,
-        _master: pair.master,
+        _input: input,
+        _master: master,
         child,
     })));
     let started_at = crate::util::now_millis_u64();
@@ -744,15 +775,15 @@ mod tests {
         let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Script);
         let child = pair.slave.spawn_command(cmd).expect("spawn script");
         drop(pair.slave);
-        let reader = pair.master.try_clone_reader().expect("reader");
-        let writer = pair.master.take_writer().expect("writer");
+        let attached =
+            crate::proc::pty::attach(pair.master, &child, CursorReply::FromApp).expect("attach");
         let run = PtyRun {
             spawn_id: tag.id,
-            _writer: writer,
-            _master: pair.master,
+            _input: attached.input,
+            _master: attached.master,
             child,
         };
-        (run, reader)
+        (run, attached.reader)
     }
 
     #[cfg(unix)]

@@ -1,6 +1,7 @@
 import type { UpdateFailure } from '../../store/slices/updater/state';
 import { updateFailureLineOf } from './updateFailureLineOf';
 import type { UpdateCardState } from './updateCardState';
+import { computerWord } from '../../shared/platform/computerWord';
 
 type CopyParams = {
   readonly state: UpdateCardState;
@@ -61,7 +62,7 @@ export const updateCardCopy = ({
     case 'failed':
       return {
         title: `${name} didn't install`,
-        body: 'Nothing changed on this Mac.',
+        body: `Nothing changed on this ${computerWord()}.`,
         detail: failure === null ? null : updateFailureLineOf({ message: failure.message }),
       };
     case 'queued':

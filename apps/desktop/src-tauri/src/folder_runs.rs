@@ -23,7 +23,7 @@ fn is_git_folder(path: &Path) -> bool {
 }
 
 pub fn folder_root(path: &str) -> PathBuf {
-    let own = std::fs::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
+    let own = crate::util::native_path::canonicalize(path).unwrap_or_else(|_| PathBuf::from(path));
     let root = own
         .ancestors()
         .find(|folder| folder.join(".git").exists())

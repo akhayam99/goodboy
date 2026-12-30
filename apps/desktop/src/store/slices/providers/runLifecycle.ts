@@ -158,8 +158,9 @@ export const runLifecycle = async (
     return;
   }
 
+  const picked = resolveLifecycleCommand(providerId, action);
+  const command = picked.command;
   const runId = crypto.randomUUID();
-  const command = resolveLifecycleCommand(providerId, action);
   const startedAt = Date.now();
 
   set((state) => ({

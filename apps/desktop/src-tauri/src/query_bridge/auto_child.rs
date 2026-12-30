@@ -1,12 +1,18 @@
 use std::collections::HashMap;
-use std::process::Child;
 use std::sync::{Mutex, OnceLock};
 
 use super::protocol::{
     Access, BridgeError, VerbSpec, AUTO_CHILD_ACT, CALLER_UNKNOWN, ROLE_REFUSED, SCOPE_MISMATCH,
 };
-use crate::proc::kernel::Identity;
+#[cfg(not(windows))]
+use crate::proc::kernel::{identity as process_identity, Identity};
+#[cfg(windows)]
+use crate::proc::process_handle::{ProcessHandle, Reach};
+use crate::proc::tree::Started;
+#[cfg(windows)]
+use crate::proc::tree::Watch;
 
+#[cfg(not(windows))]
 const MAX_ANCESTRY: usize = 64;
 
 pub(crate) const READING_ROLES: [&str; 2] = ["scout", "reviewer"];
@@ -50,6 +56,8 @@ struct Registered {
     kind: TurnKind,
     scope: TurnScope,
     role: Option<String>,
+    #[cfg(windows)]
+    run: Option<Watch>,
 }
 
 type Turns = HashMap<u32, Registered>;
@@ -108,6 +116,8 @@ impl TurnProcess {
                     session_id: None,
                 },
                 role: None,
+                #[cfg(windows)]
+                run: None,
             },
         );
         (TurnId::of_test(pid), Self { pid })
@@ -130,30 +140,42 @@ pub(crate) struct SpawnTurnParams<F> {
     pub(crate) spawn: F,
 }
 
-pub(crate) fn spawn_turn<F: FnOnce() -> std::io::Result<Child>>(
+#[cfg(not(windows))]
+fn start_of(run: &Started) -> Option<u64> {
+    process_identity(run.id()).map(|identity| identity.start)
+}
+
+#[cfg(windows)]
+fn start_of(run: &Started) -> Option<u64> {
+    ProcessHandle::of(&**run).ok()?.started_at()
+}
+
+pub(crate) fn spawn_turn<F: FnOnce() -> std::io::Result<Started>>(
     SpawnTurnParams {
         kind,
         scope,
         role,
         spawn,
     }: SpawnTurnParams<F>,
-) -> std::io::Result<(Child, TurnProcess)> {
+) -> std::io::Result<(Started, TurnProcess)> {
     let mut registered = lock();
-    let child = spawn()?;
-    let pid = child.id();
-    let start = crate::proc::kernel::identity(pid).map(|identity| identity.start);
+    let run = spawn()?;
+    let pid = run.id();
     registered.insert(
         pid,
         Registered {
-            start,
+            start: start_of(&run),
             kind,
             scope,
             role,
+            #[cfg(windows)]
+            run: Some(run.tree().watch()),
         },
     );
-    Ok((child, TurnProcess { pid }))
+    Ok((run, TurnProcess { pid }))
 }
 
+#[cfg(not(windows))]
 fn registered_in(
     turns: &Turns,
     pid: u32,
@@ -175,8 +197,22 @@ fn registered_in(
     None
 }
 
-fn peer_in(turns: &Turns, pid: u32, identity: &dyn Fn(u32) -> Option<Identity>) -> Peer {
-    match registered_in(turns, pid, identity) {
+#[cfg(not(windows))]
+fn turn_of(turns: &Turns, pid: u32) -> Option<(u32, Registered)> {
+    registered_in(turns, pid, &process_identity)
+}
+
+#[cfg(windows)]
+fn turn_of(turns: &Turns, pid: u32) -> Option<(u32, Registered)> {
+    let caller = ProcessHandle::open(pid, Reach::Watch).ok()?;
+    let (leader, turn) = turns
+        .iter()
+        .find(|(_, turn)| turn.run.as_ref().is_some_and(|run| run.holds(&caller)))?;
+    Some((*leader, turn.clone()))
+}
+
+fn peer_from(turn: Option<(u32, Registered)>) -> Peer {
+    match turn {
         Some((root, turn)) => Peer {
             caller: Caller::Turn(turn.kind),
             scope: Some(turn.scope),
@@ -195,29 +231,16 @@ fn peer_in(turns: &Turns, pid: u32, identity: &dyn Fn(u32) -> Option<Identity>) 
     }
 }
 
-#[cfg(test)]
-fn caller_in(turns: &Turns, pid: u32, identity: &dyn Fn(u32) -> Option<Identity>) -> Caller {
-    peer_in(turns, pid, identity).caller
-}
-
 pub(crate) fn peer_of(peer_pid: Option<u32>) -> Peer {
-    let Some(pid) = peer_pid else {
-        return Peer {
-            caller: Caller::Unknown,
-            scope: None,
-            role: None,
-            turn: None,
-        };
-    };
-    peer_in(&lock(), pid, &crate::proc::kernel::identity)
+    peer_from(peer_pid.and_then(|pid| turn_of(&lock(), pid)))
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) fn caller_of(peer_pid: Option<u32>) -> Caller {
     peer_of(peer_pid).caller
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) fn kind_of_pid(pid: u32) -> Option<TurnKind> {
     lock().get(&pid).map(|turn| turn.kind)
 }
@@ -302,10 +325,24 @@ mod tests {
     use super::super::protocol::CATALOG;
     use super::*;
 
+    #[cfg(not(windows))]
     const AUTO_ROOT: u32 = 900_001;
+    #[cfg(not(windows))]
     const HAND_ROOT: u32 = 900_002;
+    #[cfg(not(windows))]
     const START: u64 = 42;
 
+    #[cfg(not(windows))]
+    fn peer_in(turns: &Turns, pid: u32) -> Peer {
+        peer_from(registered_in(turns, pid, &identity_of))
+    }
+
+    #[cfg(not(windows))]
+    fn caller_in(turns: &Turns, pid: u32) -> Caller {
+        peer_in(turns, pid).caller
+    }
+
+    #[cfg(not(windows))]
     fn identity_of(pid: u32) -> Option<Identity> {
         let (ppid, start) = match pid {
             AUTO_ROOT | HAND_ROOT => (std::process::id(), START),
@@ -348,6 +385,7 @@ mod tests {
         }
     }
 
+    #[cfg(not(windows))]
     fn registry() -> Turns {
         HashMap::from([
             (
@@ -384,13 +422,14 @@ mod tests {
         }
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn a_peer_carries_the_scope_the_turn_was_spawned_with() {
         let turns = registry();
-        let peer = peer_in(&turns, 900_012, &identity_of);
+        let peer = peer_in(&turns, 900_012);
         assert_eq!(peer.caller, Caller::Turn(TurnKind::AutoChild));
         assert_eq!(peer.scope, Some(acme()));
-        let outside = peer_in(&turns, 900_031, &identity_of);
+        let outside = peer_in(&turns, 900_031);
         assert_eq!(outside.caller, Caller::Unknown);
         assert_eq!(outside.scope, None);
     }
@@ -418,28 +457,30 @@ mod tests {
         assert_eq!(refusal.code.as_deref(), Some(SCOPE_MISMATCH));
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn a_descendant_of_an_auto_child_is_the_auto_child_whatever_it_says() {
         let turns = registry();
         assert_eq!(
-            caller_in(&turns, 900_012, &identity_of),
+            caller_in(&turns, 900_012),
             Caller::Turn(TurnKind::AutoChild)
         );
         assert_eq!(
-            caller_in(&turns, AUTO_ROOT, &identity_of),
+            caller_in(&turns, AUTO_ROOT),
             Caller::Turn(TurnKind::AutoChild)
         );
         assert_eq!(
-            caller_in(&turns, 900_021, &identity_of),
+            caller_in(&turns, 900_021),
             Caller::Turn(TurnKind::HandStarted)
         );
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn a_process_outside_every_turn_or_a_reused_pid_is_unknown() {
         let turns = registry();
-        assert_eq!(caller_in(&turns, 900_031, &identity_of), Caller::Unknown);
-        assert_eq!(caller_in(&turns, 900_099, &identity_of), Caller::Unknown);
+        assert_eq!(caller_in(&turns, 900_031), Caller::Unknown);
+        assert_eq!(caller_in(&turns, 900_099), Caller::Unknown);
         let mut reused = registry();
         reused.insert(
             AUTO_ROOT,
@@ -450,7 +491,7 @@ mod tests {
                 role: None,
             },
         );
-        assert_eq!(caller_in(&reused, 900_012, &identity_of), Caller::Unknown);
+        assert_eq!(caller_in(&reused, 900_012), Caller::Unknown);
         assert_eq!(caller_of(None), Caller::Unknown);
     }
 
@@ -511,6 +552,7 @@ mod tests {
                     .args(["-c", "sleep 30 & echo $!; wait"])
                     .stdout(std::process::Stdio::piped())
                     .spawn()
+                    .map(Started::from)
             },
         })
         .expect("a spawned shell");

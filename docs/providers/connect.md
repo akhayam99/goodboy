@@ -17,8 +17,9 @@ tool, on its page, in setup and under a run that needs it:
    seconds and a terminal after two minutes
 3. **The proof**: your account, your plan and how much of the week is left
 
-No installer needs Node on a Mac or on Linux. Each command, with the official page it was
-read on, is in `PROVIDER_LIFECYCLE_COMMANDS`.
+No installer needs Node on a Mac or on Linux. On Windows only OpenCode does. Each
+command, with the official page it was read on, is in `PROVIDER_LIFECYCLE_COMMANDS`. On
+Windows the commands run in PowerShell.
 
 **Disconnect** sits in the page menu and asks you to **Confirm**. It removes the
 sign-in from your machine only; your account with the vendor stays as it is.
@@ -35,10 +36,14 @@ account.
 
 **What you need:** a Cursor Pro plan on cursor.com, or a Cursor API key.
 
-- Goodboy installs `cursor-agent` into `~/.local/bin` and opens a tab on cursor.com.
+- Goodboy installs `cursor-agent` into `~/.local/bin`, or into
+  `%LOCALAPPDATA%\cursor-agent` on Windows, and opens a tab on cursor.com.
   Cursor's own pages now send people to another product, but its installer still answers
-- You stay signed in until you sign out. If Goodboy doesn't find `cursor-agent`
-  after the install, restart Goodboy so it sees the new `PATH`
+- You stay signed in until you sign out. On a Mac or on Linux, if Goodboy doesn't find
+  `cursor-agent` after the install, restart Goodboy so it sees the new `PATH`
+- On Windows Goodboy starts Cursor's own program, not its `.cmd` launcher, which would
+  change a quote in a message. If Cursor changes its folders, Goodboy says it can't
+  start this version
 
 ## Codex
 
@@ -129,19 +134,19 @@ An agent you add is off for Auto until you turn it on in **Order** on Workspace,
 
 ## Grok Build
 
-**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. You pick Grok Build's model in its own tool, with its `-m` flag or `~/.grok/config.toml`.
+**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash`, or on Windows `irm https://x.ai/cli/unified/install.ps1 | iex`, and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. You pick Grok Build's model in its own tool, with its `-m` flag or `~/.grok/config.toml`.
 
 ## Droid
 
-**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. You pick Droid's model in its own tool.
+**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, or on Windows `irm https://app.factory.ai/cli/windows | iex`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. You pick Droid's model in its own tool.
 
 ## Kimi Code
 
-**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code takes its default model from its own config. Moonshot with a key is a separate provider, under [OpenRouter and Moonshot](#openrouter-and-moonshot).
+**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code`, or on Windows `irm https://code.kimi.ai/kimi-code/install.ps1 | iex`, and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code takes its default model from its own config. Moonshot with a key is a separate provider, under [OpenRouter and Moonshot](#openrouter-and-moonshot).
 
 ## Junie, Qwen Code, Kiro and Mistral Vibe
 
-These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash` and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Mistral Vibe installs with `curl -LsSf https://mistral.ai/vibe/install.sh | bash` and signs in from `vibe`, with the browser or an API key. You pick each agent's model in its own tool.
+These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash`, or on Windows `irm https://junie.jetbrains.com/install.ps1 | iex`, and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`; on Windows Kiro installs with `irm https://cli.kiro.dev/install.ps1 | iex`. Mistral Vibe installs with `curl -LsSf https://mistral.ai/vibe/install.sh | bash` and signs in from `vibe`, with the browser or an API key. On Windows, take Mistral Vibe from its maker's page. You pick each agent's model in its own tool.
 
 ## Cline, Goose and Devin
 
@@ -201,7 +206,8 @@ pays for every turn.
 
 - **Provider not detected**: Goodboy looks for CLIs on your `PATH`. Find the CLI
   (`which claude`, `npm root -g`), add its folder to your shell profile, open a new
-  shell and restart Goodboy
+  shell and restart Goodboy. On Windows find it with `where.exe claude` and add its
+  folder to your `Path`; Goodboy reads it again by itself
 - **Can't check**: the CLI didn't answer three times in 10 minutes. Goodboy shows
   what it last knew and asks again on the next focus or **Check again**
 - **Refused your runs**: three runs in 10 minutes were turned down for

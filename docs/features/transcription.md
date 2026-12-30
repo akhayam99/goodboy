@@ -2,6 +2,8 @@
 
 Turn a call into text on your own Mac, with a speech model that downloads once.
 
+Transcription runs on macOS.
+
 ### The speech model
 
 Goodboy downloads the speech model once, in the background, the first time it starts after the install. You click nothing and nothing asks you. The model lives in your Goodboy folder and not in the app, so updates stay small.

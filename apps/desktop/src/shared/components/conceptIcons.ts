@@ -28,6 +28,7 @@ import {
   CircleUser,
   CircleX,
   Compass,
+  ConciergeBell,
   ClipboardList,
   Dashboard,
   Database,
@@ -113,6 +114,7 @@ import {
   SentryIcon,
   SlackIcon,
 } from '@goodboy/ui';
+import { isOffered } from '../platform/isOffered';
 
 export const CONCEPT_ICONS = {
   addComment: MessageSquarePlus,
@@ -135,7 +137,7 @@ export const CONCEPT_ICONS = {
   mail: Mail,
   team: MessagesSquare,
   calendar: Calendar,
-  voice: Microphone,
+  voice: isOffered({ thing: 'talking' }) ? Microphone : ConciergeBell,
   changelog: Milestone,
   chat: MessageCircle,
   commits: GitCommit,

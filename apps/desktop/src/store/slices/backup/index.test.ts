@@ -46,19 +46,16 @@ vi.mock('@goodboy/db', async () =>
 );
 vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 
-import {
-  loadBackupExportPreview,
-  setBackupExportGroup,
-  setBackupFindingIncluded,
-  writeBackupExport,
-} from './exportActions';
+import { loadBackupExportPreview, writeBackupExport } from './exportActions';
 import {
   applyBackupImport,
   chooseBackupImportFile,
   chooseBackupImportProjectParent,
-  setBackupImportWildcardConsent,
   setBackupImportWorkspaceTarget,
 } from './importActions';
+import { setBackupExportGroup } from './setBackupExportGroup';
+import { setBackupFindingIncluded } from './setBackupFindingIncluded';
+import { setBackupImportWildcardConsent } from './setBackupImportWildcardConsent';
 
 const harness = () => {
   let state = {
@@ -75,12 +72,14 @@ const harness = () => {
     const patch = typeof update === 'function' ? update(state) : update;
     state = { ...state, ...patch };
   };
+  const get: GetFn = () => state;
+  set({ loadBackupExportPreview: loadBackupExportPreview(set, get) });
   return {
     get state() {
       return state;
     },
     set,
-    get: (() => state) satisfies GetFn,
+    get,
   };
 };
 
@@ -159,7 +158,7 @@ describe('backup export', () => {
   it('reloads the preview when a group toggles', () => {
     const store = harness();
 
-    setBackupExportGroup(store.set, store.get)({ group: 'folderPaths', value: true });
+    setBackupExportGroup(store)({ group: 'folderPaths', isOn: true });
 
     expect(store.state.backupExportGroups.folderPaths).toBe(true);
     expect(h.configExportPreview).toHaveBeenCalled();
@@ -169,10 +168,10 @@ describe('backup export', () => {
     const store = harness();
     await loadBackupExportPreview(store.set, store.get)();
 
-    setBackupFindingIncluded(store.set, store.get)({ fingerprint: 'fp-1', included: true });
+    setBackupFindingIncluded(store)({ fingerprint: 'fp-1', isIncluded: true });
     expect(store.state.backupExportLeaveOut).toEqual([]);
 
-    setBackupFindingIncluded(store.set, store.get)({ fingerprint: 'fp-1', included: false });
+    setBackupFindingIncluded(store)({ fingerprint: 'fp-1', isIncluded: false });
     expect(store.state.backupExportLeaveOut).toEqual(['fp-1']);
   });
 
@@ -622,8 +621,8 @@ describe('backup error text', () => {
     h.configExportWrite.mockRejectedValueOnce(rejection);
     await writeBackupExport(store.set, store.get)();
 
-    setBackupFindingIncluded(store.set, store.get)({ fingerprint: 'fp-1', included: true });
-    setBackupExportGroup(store.set, store.get)({ group: 'scripts', value: !groups.scripts });
+    setBackupFindingIncluded(store)({ fingerprint: 'fp-1', isIncluded: true });
+    setBackupExportGroup(store)({ group: 'scripts', isOn: !groups.scripts });
     expect(await reportedOf().retry?.()).toBe(true);
 
     expect(h.configExportWrite).toHaveBeenLastCalledWith({

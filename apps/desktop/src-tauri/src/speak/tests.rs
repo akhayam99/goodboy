@@ -29,6 +29,7 @@ const PULL_FRAMES: usize = 480;
 const PULL_TIME: Duration = Duration::from_millis(20);
 const PATIENCE: Duration = Duration::from_secs(120);
 
+#[cfg(unix)]
 const FAKE_HELPER: &str = r#"
 binmode STDIN; binmode STDOUT; $| = 1;
 sub rd { my $n = shift; my $b = ''; while (length($b) < $n) { my $r = read(STDIN, $b, $n - length($b), length($b)); return undef unless $r; } return $b; }

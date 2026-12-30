@@ -1,5 +1,6 @@
 use super::error::WorktreeError;
 use super::git::{git, resolve_commit};
+use super::remove::{delete_what_git_left, discard_checkout, prune_what_git_left};
 use super::slug::sanitize_slug;
 use crate::repo_trust::outside_code;
 use std::path::{Path, PathBuf};
@@ -23,6 +24,10 @@ fn scratch_path_of(slug: &str) -> PathBuf {
     std::env::temp_dir().join(format!("{SCRATCH_PREFIX}{}", sanitize_slug(slug)))
 }
 
+pub(super) fn is_scratch_name(name: &str) -> bool {
+    name.len() > SCRATCH_PREFIX.len() && name.starts_with(SCRATCH_PREFIX)
+}
+
 fn refused_scratch() -> WorktreeError {
     WorktreeError::Git {
         message: "path is not a scratch worktree".to_string(),
@@ -34,14 +39,12 @@ fn confine_scratch_path(scratch_path: &str) -> Result<(), WorktreeError> {
     let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
         return Err(refused_scratch());
     };
-    let is_scratch_name = name
-        .to_str()
-        .is_some_and(|name| name.len() > SCRATCH_PREFIX.len() && name.starts_with(SCRATCH_PREFIX));
-    if !is_scratch_name {
+    if !name.to_str().is_some_and(is_scratch_name) {
         return Err(refused_scratch());
     }
-    let temp = std::fs::canonicalize(std::env::temp_dir())?;
-    let canonical_parent = std::fs::canonicalize(parent).map_err(|_| refused_scratch())?;
+    let temp = crate::util::native_path::canonicalize(std::env::temp_dir())?;
+    let canonical_parent =
+        crate::util::native_path::canonicalize(parent).map_err(|_| refused_scratch())?;
     if canonical_parent != temp {
         return Err(refused_scratch());
     }
@@ -52,14 +55,10 @@ fn confine_scratch_path(scratch_path: &str) -> Result<(), WorktreeError> {
 }
 
 fn discard_scratch(cwd: &Path, path: &str) {
-    crate::logging::note_failure(
-        "scratch worktree remove",
-        git(cwd, &["worktree", "remove", "--force", path]),
-    );
-    if Path::new(path).exists() {
-        crate::logging::note_failure("scratch folder delete", std::fs::remove_dir_all(path));
-    }
-    crate::logging::note_failure("scratch worktree prune", git(cwd, &["worktree", "prune"]));
+    let checkout = Path::new(path);
+    crate::logging::note_failure("scratch checkout discard", discard_checkout(cwd, checkout));
+    crate::logging::note_failure("scratch folder delete", delete_what_git_left(checkout));
+    crate::logging::note_failure("scratch worktree prune", prune_what_git_left(cwd));
 }
 
 fn worktree_scratch_add_blocking(

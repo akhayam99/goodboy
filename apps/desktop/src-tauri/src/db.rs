@@ -56,6 +56,7 @@ impl DbError {
 pub struct Db(pub Mutex<Connection>, pub PathBuf, pub AtomicU64);
 
 impl Db {
+    #[cfg_attr(not(any(unix, test)), allow(dead_code))]
     pub fn generation(&self) -> u64 {
         self.2.load(Ordering::SeqCst)
     }
@@ -1179,6 +1180,7 @@ mod tests {
         (dir, db_path, snapshot_path, conn)
     }
 
+    #[cfg(unix)]
     fn file_names(dir: &std::path::Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
             .unwrap()

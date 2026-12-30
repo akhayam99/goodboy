@@ -7,6 +7,7 @@ import { NAMES } from '../../../../../shared/utils/names';
 import { formatBytes } from '../../../../../shared/utils/formatBytes';
 import { handDeletedMounts } from '../../../../actions/kinds/handDeletedMounts';
 import { restoreFolderAndBranch } from '../../../../actions/kinds/restoreFolderAndBranch';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -35,9 +36,11 @@ export const DeletedLine = ({ sessionId, mountId, deleted, freedBytes, isAutomat
   const freed = freedBytes === null ? '' : ` ${formatBytes({ bytes: freedBytes })} free again.`;
   const how =
     isAutomatic && !handDeletedMounts.has(mountId) ? ' Your after-merge setting does this.' : '';
-  const where = deleted.onOrigin ? 'on this Mac and on origin' : 'on this Mac';
+  const where = deleted.onOrigin
+    ? `on this ${computerWord()} and on origin`
+    : `on this ${computerWord()}`;
   const line = isBranchBack
-    ? `${deleted.branch} is back. Its folder isn't on this Mac.`
+    ? `${deleted.branch} is back. Its folder isn't on this ${computerWord()}.`
     : `Deleted the folder and ${deleted.branch} ${where}.${freed}${how}`;
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-tight px-3 text-meta text-muted-foreground">

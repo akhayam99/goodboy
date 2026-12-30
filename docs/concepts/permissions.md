@@ -108,7 +108,7 @@ new one can't skip it.
 - The text is the one that runs (`requestToReadOf`): the command for Bash, the
   whole input for any other tool. Nothing is trimmed. Above it stand the folder
   and the branch (`runSpotOf`). Under it one line says that a Bash command runs
-  in the background or with a timeout (`bashNoteOf`), and one in the warning
+  in the background or with a timeout (`commandNoteOf`), and one in the warning
   colour that it runs outside the sandbox. A Bash call with a field nobody knows
   shows its whole input.
 - `drawnLinesOf` cuts the text into lines as drawn, so one line of 1,200
@@ -162,8 +162,9 @@ An `Edit`, `Write` or `MultiEdit` is drawn as its changed lines under the path
   agents, git hooks and pipelines. The list is `acts_by_itself.rs`, on top of the
   files the trust of a repository counts. It holds for a hooks folder that is not
   there yet, for the file or folder such a path links to, and for a name the disk
-  reads as one of them (`as_the_disk_reads`). A script of `package.json` is
-  ordinary code.
+  reads as one of them (`as_the_disk_reads`). Windows also drops a dot or a space
+  at the end of a name and what follows a `:`, so there those are cut first. A
+  script of `package.json` is ordinary code.
 - A `Write` over a file shows the lines that go away. Where the text there can't
   be read, or may hold secrets, the card says that they aren't shown.
 - Lines far from a change fold to how many stay the same. A screen reader hears
@@ -214,6 +215,40 @@ read at the write are `resolvedAsks`, which the fallback and limit retries of
 once grants. If the failed attempt already called a tool, the once grants stay
 behind and the card asks again (`answersLeftOf`). The answer paths and the Lead's delivered turn pass
 `NO_RESOLVED_ASKS`, since their text already says it.
+
+## On Windows
+
+The rules above are those of a Mac and of Linux. The page reads an ask through
+`askReader()` (`shared/platform/askReader.ts`), which picks the reading of this
+system from `askReaderOf`. A lint rule keeps it the only way in. On Windows an ask
+is read like this:
+
+- **Two shells.** `commandToolOf` names `Bash` and `PowerShell` there, and an ask of
+  either reads as a command. An allow belongs to one tool. A deny or an ask rule
+  holds in both, whichever one it names (`holdsCommand`, and `deny_list` for the
+  CLI).
+- **A deny reads the whole line.** It holds when any command of the line fits it,
+  with and without its redirects, and `make *` holds for `make` alone too. The
+  lines after a here-document's first are not read. The program counts under any
+  spelling: a deny on `git push` holds for `git.exe push` and for its whole path,
+  and the CLI is told about `git.exe` too (`exe_twin_of`).
+- **One place, every spelling.** `rulePathOf` resolves a path before it is
+  compared: `C:\work\a\..\b` is `//c/work/b`, in any case. A share, a stream, a
+  relative path, a path with no drive (`/work`, `askedPlaceOf`), a short name
+  (`SECRET~1`) or a part that ends in a dot names no plain place, so it matches no
+  allow. While its tool has a deny on a path, that call is recorded as denied
+  (`holdsUnplacedPath`). A plain name inside the folder of the run (`src`) is left
+  to the other rules (`isPlainRelativePath`).
+- **Fewer rules to save.** None for a program that can run any other, such as
+  `cmd`, `pwsh`, `git-bash` or `rundll32`, by name or by path, under any ending
+  (`withoutProgramEnding`) and in any case. None for a program with a space in its
+  path, or for words that hold a variable, a chain or a redirect
+  (`ruleRefusalOf`). A PowerShell command has to be plain as a whole
+  (`isPlainPowerShell`). The app's own tool is known in any spelling, and only
+  one verb of it can be saved.
+- **An ask that names no place.** When the command, the file or the folder can't be
+  read, no rule is offered, and an allow covers that whole call and nothing more.
+  The whole disk (`C:\`) counts as no folder.
 
 ## The Permissions page
 

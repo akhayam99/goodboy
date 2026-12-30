@@ -144,6 +144,7 @@ const makeDraft = ({ overrides = {} }: MakeDraftParams): PrReviewDraft => ({
 type Harness = {
   slice: ReturnType<typeof createReviewDraftsSlice>;
   getState: () => AppStore;
+  set: SetFn;
 };
 
 const buildHarness = (initial: Record<string, unknown>): Harness => {
@@ -188,7 +189,7 @@ const buildHarness = (initial: Record<string, unknown>): Harness => {
     const patch = typeof p === 'function' ? p(state) : p;
     state = { ...state, ...patch };
   };
-  return { slice: createReviewDraftsSlice({ set, get }), getState: get };
+  return { slice: createReviewDraftsSlice({ set, get }), getState: get, set };
 };
 
 describe('review-drafts slice', () => {
@@ -301,6 +302,21 @@ describe('review-drafts slice', () => {
       'published',
       'published',
     ]);
+  });
+
+  it('sends the review of the press when the workspace changes before its code is there', async () => {
+    const { slice, set } = buildHarness({ reviewDrafts: { [SESSION_ID]: [makeDraft({})] } });
+
+    const sending = slice.publishPrReview(SESSION_ID, {
+      verdict: 'approve',
+      body: 'lgtm',
+      ...ON_GITHUB,
+    });
+    set({ sessions: [], projects: [], sessionProjectMounts: {}, reviewDrafts: {} });
+
+    expect(await sending).toMatchObject({ published: 1, failed: [] });
+    expect(ghPrDiffSpy).toHaveBeenCalledWith('acme/web', 42, '/tmp/repo', WS_ID, 'project-1');
+    expect(addPullRequestReviewSpy).toHaveBeenCalledTimes(1);
   });
 
   it('signs only the review summary, never a per line comment', async () => {

@@ -170,6 +170,8 @@ describe('lazy boundaries', () => {
         'artifacts/artifactAgentActions',
         'ask/askActions',
         'ask/sendAskQuestion',
+        'backup/backupActions',
+        'backup/importActions',
         'cleanup/cleanupActions',
         'folder-writes/folderWriteActions',
         'github/openRequestActions',
@@ -178,7 +180,10 @@ describe('lazy boundaries', () => {
         'history/applyHistoryDraft',
         'mail/loadMailLook',
         'mail/mailLookActions',
+        'pr-series/mergeInOrder',
+        'pr-series/prSeriesActions',
         'resolve/publication/publicationActions',
+        'review-drafts/sendPrReview',
         'resolve/publication/publishConversations',
         'search-index/searchWork',
         'storage/storageActions',
@@ -187,6 +192,7 @@ describe('lazy boundaries', () => {
         'voice/runVoiceLoop',
         'voice/warm/sparePromptOf',
         'workflowStudio/workflowDraftActions',
+        'workspaces/createWorkspaceWithFolders',
       ].map((path) => join(DESKTOP_SRC, 'store', 'slices', ...path.split('/'))),
     ];
     expect(onDemand.filter((path) => reached.has(path))).toEqual([]);

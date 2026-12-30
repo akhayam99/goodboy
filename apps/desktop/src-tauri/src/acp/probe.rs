@@ -163,7 +163,7 @@ pub(super) fn probe_with(
         }
         _ => ProbeResult::NotAcp,
     };
-    crate::process_group::kill(child.id());
+    child.tree().end_now();
     let _ = child.wait();
     result
 }

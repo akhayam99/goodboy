@@ -1,6 +1,7 @@
+use super::long_text;
 use super::protocol::{
     self, help_text, parse_argv, ArgvOutcome, QueryRequest, QueryResponse, MOUNT_ENV, RUN_ENV,
-    SESSION_ENV, SOCKET_ENV, SUBCOMMAND, WORKSPACE_ENV,
+    SESSION_ENV, SUBCOMMAND, WORKSPACE_ENV,
 };
 
 pub(crate) fn dispatch() -> Option<i32> {
@@ -18,12 +19,26 @@ pub(crate) fn dispatch() -> Option<i32> {
     }
 }
 
+#[cfg(feature = "query-program")]
+pub(crate) fn explain() -> i32 {
+    eprintln!("{}", help_text(None));
+    2
+}
+
 fn query_argv(tokens: &[String]) -> Option<Vec<String>> {
     let (first, rest) = tokens.split_first()?;
     (first == SUBCOMMAND).then(|| rest.to_vec())
 }
 
+fn with_texts(argv: &[String], is_windows: bool) -> Result<Vec<String>, String> {
+    if !is_windows {
+        return Ok(argv.to_vec());
+    }
+    long_text::with_files_read(argv, long_text::bytes_of)
+}
+
 fn run(argv: &[String]) -> Result<String, String> {
+    let argv = &with_texts(argv, cfg!(windows))?;
     let parsed = match parse_argv(argv)? {
         ArgvOutcome::Help => return Ok(help_text(help_provider(argv))),
         ArgvOutcome::Parsed(parsed) => parsed,
@@ -38,6 +53,7 @@ fn run(argv: &[String]) -> Result<String, String> {
         ));
     }
     let project = project_scope(&parsed.args, argv);
+    let receipt = long_text::receipt_of(&parsed).filter(|_| cfg!(windows));
     let args = parsed.args;
     let request = QueryRequest {
         workspace_id: workspace_id.trim().to_string(),
@@ -58,9 +74,24 @@ fn run(argv: &[String]) -> Result<String, String> {
     }
     let data = response.data.unwrap_or(serde_json::Value::Null);
     if named_flag(argv, "json") {
-        return serde_json::to_string_pretty(&data).map_err(|error| error.to_string());
+        return serde_json::to_string_pretty(&with_receipt(data, receipt))
+            .map_err(|error| error.to_string());
     }
-    Ok(render(&data))
+    let answer = std::iter::once(render(&data)).chain(receipt);
+    let said: Vec<String> = answer.filter(|part| !part.is_empty()).collect();
+    Ok(said.join("\n"))
+}
+
+#[cfg(all(test, windows))]
+pub(crate) fn said_to(argv: &[String]) -> String {
+    run(argv).unwrap_or_else(|refusal| refusal)
+}
+
+fn with_receipt(mut data: serde_json::Value, receipt: Option<String>) -> serde_json::Value {
+    if let (Some(fields), Some(receipt)) = (data.as_object_mut(), receipt) {
+        fields.insert("received".to_string(), receipt.into());
+    }
+    data
 }
 
 fn bound_value(argv: &[String], name: &str, variable: &str) -> String {
@@ -133,19 +164,43 @@ fn named_flag(argv: &[String], name: &str) -> bool {
     argv.iter().any(|token| token == &flag)
 }
 
-#[cfg(unix)]
-fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
-    use std::io::{BufRead, BufReader, Write};
-    use std::os::unix::net::UnixStream;
+#[cfg(any(unix, windows))]
+fn bridge_address() -> Result<String, String> {
+    use super::protocol::SOCKET_ENV;
 
-    let socket = std::env::var(SOCKET_ENV).map_err(|_| {
+    std::env::var(SOCKET_ENV).map_err(|_| {
         format!(
             "{} is unset: run this inside a Goodboy agent, or start the Goodboy app",
             SOCKET_ENV
         )
-    })?;
-    let mut stream = UnixStream::connect(&socket)
+    })
+}
+
+#[cfg(unix)]
+fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
+    let socket = bridge_address()?;
+    let stream = std::os::unix::net::UnixStream::connect(&socket)
         .map_err(|error| format!("cannot reach Goodboy at {}: {}", socket, error))?;
+    exchange(stream, request)
+}
+
+#[cfg(windows)]
+fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
+    let pipe = bridge_address()?;
+    super::pipe::ask(std::ffi::OsStr::new(&pipe), request)
+}
+
+#[cfg(not(any(unix, windows)))]
+fn ask(_request: &QueryRequest) -> Result<QueryResponse, String> {
+    Err("the Goodboy query bridge runs on macOS, Linux and Windows only".to_string())
+}
+
+pub(super) fn exchange<S: std::io::Read + std::io::Write>(
+    mut stream: S,
+    request: &QueryRequest,
+) -> Result<QueryResponse, String> {
+    use std::io::{BufRead, BufReader};
+
     let mut payload = serde_json::to_string(request).map_err(|error| error.to_string())?;
     payload.push('\n');
     stream
@@ -153,18 +208,13 @@ fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
         .map_err(|error| error.to_string())?;
     stream.flush().map_err(|error| error.to_string())?;
     let mut line = String::new();
-    BufReader::new(&stream)
+    BufReader::new(stream)
         .read_line(&mut line)
         .map_err(|error| error.to_string())?;
     if line.trim().is_empty() {
         return Err("Goodboy closed the connection without answering".to_string());
     }
     serde_json::from_str(&line).map_err(|error| format!("unreadable answer: {}", error))
-}
-
-#[cfg(not(unix))]
-fn ask(_request: &QueryRequest) -> Result<QueryResponse, String> {
-    Err("the Goodboy query bridge runs on macOS and Linux only".to_string())
 }
 
 fn render(value: &serde_json::Value) -> String {
@@ -209,6 +259,18 @@ mod tests {
 
     fn owned(tokens: &[&str]) -> Vec<String> {
         tokens.iter().map(|token| token.to_string()).collect()
+    }
+
+    #[test]
+    fn a_text_is_read_from_a_file_on_windows_only() {
+        let argv: Vec<String> = ["linear", "comment-create", "--body-file=gone.md"]
+            .map(str::to_string)
+            .to_vec();
+
+        assert_eq!(with_texts(&argv, false), Ok(argv.clone()));
+        assert!(with_texts(&argv, true)
+            .expect_err("no such file")
+            .contains("gone.md"));
     }
 
     #[test]
@@ -341,6 +403,75 @@ mod tests {
 
         assert_eq!(help_provider(&argv), Some("linear"));
         assert_eq!(help_provider(&["--help".to_string()]), None);
+    }
+
+    #[cfg(unix)]
+    fn answer_over_a_socket(reply: &'static str) -> (Result<QueryResponse, String>, String) {
+        use std::io::{BufRead, Write};
+
+        let (client, server) = std::os::unix::net::UnixStream::pair().expect("a socket pair");
+        let app = std::thread::spawn(move || {
+            let mut reader = std::io::BufReader::new(&server);
+            let mut line = String::new();
+            reader.read_line(&mut line).expect("a request line");
+            (&server).write_all(reply.as_bytes()).expect("a reply");
+            line
+        });
+        let request = QueryRequest {
+            workspace_id: "ws-acme".to_string(),
+            session_id: String::new(),
+            project: String::new(),
+            mount: String::new(),
+            run_id: None,
+            provider: "linear".to_string(),
+            verb: "issue".to_string(),
+            args: Default::default(),
+        };
+        let outcome = exchange(client, &request);
+        (outcome, app.join().expect("the app side"))
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_client_sends_one_json_line_and_reads_one_json_line_back() {
+        let (outcome, sent) = answer_over_a_socket("{\"ok\":true,\"data\":\"ENG-1\"}\n");
+
+        assert!(sent.ends_with('\n'));
+        assert_eq!(sent.matches('\n').count(), 1);
+        let sent: QueryRequest = serde_json::from_str(&sent).expect("a request");
+        assert_eq!(sent.verb, "issue");
+        let response = outcome.expect("an answer");
+        assert!(response.ok);
+        assert_eq!(response.data, Some(serde_json::json!("ENG-1")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_closed_connection_without_an_answer_is_an_error() {
+        let (outcome, _) = answer_over_a_socket("");
+
+        assert_eq!(
+            outcome.expect_err("no answer"),
+            "Goodboy closed the connection without answering"
+        );
+    }
+
+    #[test]
+    fn the_receipt_joins_an_answer_that_has_fields_and_no_other() {
+        let receipt = || Some("received body: 2 characters".to_string());
+
+        assert_eq!(
+            with_receipt(serde_json::json!({ "id": 1 }), receipt()),
+            serde_json::json!({ "id": 1, "received": "received body: 2 characters" })
+        );
+        assert_eq!(
+            with_receipt(serde_json::json!([1]), receipt()),
+            serde_json::json!([1])
+        );
+        assert_eq!(
+            with_receipt(serde_json::json!({ "id": 1 }), None),
+            serde_json::json!({ "id": 1 })
+        );
     }
 
     #[test]

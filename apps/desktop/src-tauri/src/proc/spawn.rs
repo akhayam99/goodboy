@@ -1,5 +1,7 @@
 use std::io;
-use std::process::{Child, ChildStderr, ChildStdout, Command, Stdio};
+use std::process::{ChildStderr, ChildStdout, Command, Stdio};
+
+use crate::proc::tree::{self, Road, StartParams, Started};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum StdinMode {
@@ -24,20 +26,24 @@ impl StdinMode {
 }
 
 pub(crate) struct Pipes {
-    pub child: Child,
+    pub child: Started,
     pub stdout: ChildStdout,
     pub stderr: ChildStderr,
 }
 
-pub(crate) fn spawn_command(command: &mut Command, stdin: StdinMode) -> io::Result<Child> {
+pub(crate) fn spawn_command(command: &mut Command, stdin: StdinMode) -> io::Result<Started> {
     command
         .stdin(stdin.stdio())
         .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+        .stderr(Stdio::piped());
+    tree::start(StartParams {
+        command,
+        road: Road::Run,
+    })
 }
 
-pub(crate) fn take_pipes(mut child: Child) -> io::Result<Pipes> {
+pub(crate) fn take_pipes(child: impl Into<Started>) -> io::Result<Pipes> {
+    let mut child = child.into();
     let (Some(stdout), Some(stderr)) = (child.stdout.take(), child.stderr.take()) else {
         crate::logging::note_kill_failure("spawned child without pipes", child.kill());
         let _ = child.wait();

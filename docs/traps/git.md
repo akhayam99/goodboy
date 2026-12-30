@@ -111,3 +111,37 @@ The writer lease covers cooperating Goodboy writers, not an editor writing durin
 ### A push fix outlives its card
 
 A **Fix with an agent** card can unmount or reload while the agent works, so `branchPushFixes` and `pushFixOutcomes` hold the fix in the store, and `pushFixMemory` writes both to browser storage. A fix whose agent is gone, deleted or finished is not working (`pushFixStateOf`), so a crash never leaves a branch on Fixing. The result is kept six hours, and a new fix on the branch clears it.
+
+## On Windows
+
+### On Windows a worktree is removed by renaming it first
+
+`git worktree remove` on Windows can delete the `.git` file, fail on a locked file and still unregister the worktree, which leaves a half deleted folder git no longer knows. So a checked removal on Windows renames the folder to a `.trash-` sibling (retried at 250, 500, 1000 and 2000 ms while a file inside is in use), runs `git worktree remove` on the path that is now gone, with no `--force` so git still checks a folder that came back there, then deletes the trash with the same retries (`remove_through_trash` in `worktree/remove.rs`). Never `git worktree prune`: it forgets every worktree whose folder is missing, one on a disconnected disk too. Git refuses to forget a locked worktree, so a locked one is kept before the rename. If the rename never succeeds, the folder and its registration stay as they were and the error says the folder is in use. A trash folder that cannot be deleted is deleted at the next start (`worktree/left_trash.rs`), and Storage never lists it. A history copy goes the same way (`history/reservation.rs`), and its own lock is let go right before the rename, since an open file inside is enough to refuse it. `std::fs::remove_dir_all` removes a junction without following it, unlike reports of `git worktree remove --force`.
+
+### On Windows every git call turns long paths on
+
+A path past 260 characters fails in Git for Windows unless `core.longpaths` is on, whatever the system setting. `path_env::command` puts it in the environment of every program it starts, so an agent's own git has it too; nothing writes it to a config file. A bare `Command::new("git")` loses it and also searches the app folder first, so use `path_env::command` or `proc::git::Git`.
+
+### On Windows compare paths with `native_path`
+
+A folder has one spelling inside Goodboy: `C:\work\ledger-core`.
+
+- `std::fs::canonicalize` returns `\\?\C:\...`, which git, cmd and most editors refuse. Only `util::native_path::canonicalize` may call it: it strips that prefix, unless the path would then name another place (a part that ends in a dot or a space, or a device name such as `nul`). A test counts raw calls outside that file and allows none.
+- Git answers `C:/work/ledger-core`. `from_git` turns it into the spelling above where the answer is read.
+- `same` and `is_inside` compare two `Path`s, `is_same_text` and `below_text` two texts, all without case for a Windows path and exactly for any other. The text ones look at the text and not at the system, so their Windows cases run on a Mac too.
+- In TypeScript, `placeKeyOf` and `isAbsolutePath` in `packages/types/src/helpers/` do the same for a path in Windows form (a drive letter or `\\`); any other path is read with `/` only and compared exactly. `shared/utils/nativePath/` builds on them: `isSamePlace` and `isPathInside` compare, `folderNameOf` names, `relativePathOf` and `childPathOf` cut and join. A path inside a repository comes from git and keeps `/`.
+- The page shows the home folder as `~` with the separator of the system (`tildePath`), and `expandHome` reads both.
+
+### On Windows some folders are refused
+
+`native_path::refusal_of` finds a folder of WSL (`\\wsl$`, `\\wsl.localhost`) or of a network share, a mapped drive included, before anything is made or cloned there. The commands answer with a code (`wsl_folder`, `network_folder`) and `folderRefusalLineOf` words it, once for every command and for the folder check. A repository another account owns answers `other_account`: git refuses it as dubious ownership, and we never add it to git's trusted folders.
+
+A clone goes to `~\Code\<name>` on Windows and to `~/Developer/<name>` elsewhere, until the person picks another place (`defaultCloneDestination`).
+
+### On Windows some names can't be a folder
+
+`con`, `aux`, `nul` and a name that ends in a dot or a space are kept by Windows. `native_path::folder_name_of` gives the folder of a session another name (`con-`), and its branch keeps the one it has.
+
+### On Windows a dependency link falls back to a junction
+
+`symlink_dir` needs Developer Mode or admin rights. When it fails with error 1314, `util::dir_link` makes a directory junction with `mklink /J` from `System32\cmd.exe`, quoting both absolute paths and refusing a `%` in either.

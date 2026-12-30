@@ -1,6 +1,6 @@
 import type { MountId } from '@goodboy/types';
 import type { TerminalTab } from '../../shared/types/terminal';
-import { trimTrailingSeparators } from '../../store/slices/terminal/terminalOwner';
+import { isPathInside } from '../../shared/utils/nativePath/isPathInside';
 
 type Params = {
   readonly tabs: Readonly<Record<string, ReadonlyArray<TerminalTab>>>;
@@ -9,7 +9,6 @@ type Params = {
 };
 
 export const terminalsInFolder = ({ tabs, path, mountId }: Params): ReadonlyArray<TerminalTab> => {
-  const root = trimTrailingSeparators({ path });
   return Object.values(tabs)
     .flat()
     .filter((tab) => {
@@ -19,8 +18,6 @@ export const terminalsInFolder = ({ tabs, path, mountId }: Params): ReadonlyArra
       if (mountId !== null && tab.mountId === mountId) {
         return true;
       }
-      return (
-        tab.cwd !== null && root !== '' && (tab.cwd === root || tab.cwd.startsWith(`${root}/`))
-      );
+      return tab.cwd !== null && path !== '' && isPathInside({ path: tab.cwd, root: path });
     });
 };

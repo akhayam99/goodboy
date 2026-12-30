@@ -1,6 +1,7 @@
 import type { FolderGitProbe } from '@goodboy/types';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import type { FolderGitRow } from './folderGitRowOf';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = {
   readonly row: FolderGitRow;
@@ -22,7 +23,7 @@ export const folderGitSubline = ({ row, probe }: Params): string => {
     case 'inside':
       return `Inside the repository at ${probe?.rootPath ?? 'a parent folder'}. Agents edit only this folder, in place.`;
     case 'local':
-      return `${pluralize(probe?.commitCount ?? 0, 'commit')}, on this Mac only. New sessions get their own branch from ${probe?.branch ?? 'main'}.`;
+      return `${pluralize(probe?.commitCount ?? 0, 'commit')}, on this ${computerWord()} only. New sessions get their own branch from ${probe?.branch ?? 'main'}.`;
     default: {
       const exhaustive: never = row;
       return exhaustive;

@@ -780,6 +780,7 @@ pub async fn gitlab_fetch_assigned_mrs(
     get_json_paged(&host, &token, ASSIGNED_MRS_PATH).await
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 pub async fn gitlab_fetch_project_mrs(
     workspace_id: String,
     project_id: Option<String>,
@@ -1259,6 +1260,7 @@ pub struct GitlabIssueNote {
 }
 
 #[tauri::command]
+#[cfg_attr(not(unix), allow(dead_code))]
 pub async fn gitlab_list_issue_notes(
     workspace_id: String,
     project_id: Option<String>,

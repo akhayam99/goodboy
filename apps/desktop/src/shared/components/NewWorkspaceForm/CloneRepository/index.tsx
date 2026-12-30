@@ -7,6 +7,7 @@ import { GithubDoorContext } from '../../githubDoorContext';
 import { CloneFailureLine } from './CloneFailureLine';
 import { CloneProgressLine } from './CloneProgressLine';
 import { CloneSignIn } from './CloneSignIn';
+import { defaultCloneDestination } from '../defaultCloneDestination';
 
 type Props = {
   readonly clone: CloneRepositoryModel;
@@ -112,7 +113,7 @@ export const CloneRepository = ({ clone, isBusy }: Props) => {
           value={clone.destination}
           disabled={isRunning}
           spellCheck={false}
-          placeholder="~/Developer/name"
+          placeholder={defaultCloneDestination({ name: 'name' })}
           onChange={(event) => clone.setDestination({ text: event.target.value })}
           onKeyDown={(event) => startOnEnter({ event })}
           className="text-code"

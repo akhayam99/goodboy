@@ -2,7 +2,6 @@ import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
 import {
   askVoiceTurn,
   VOICE_LOOP_LIMITS,
-  voiceToolsOf,
   type VoiceToolRegistry,
   type VoiceToolResult,
   type VoiceTurnAnswer,
@@ -65,6 +64,7 @@ import { voiceWarmPool } from './warm/voiceWarmPool';
 import { closeLoopTurn } from './closeLoopTurn';
 import { REPLACED_BY_NEWER } from './replacedByNewer';
 import { stopLoop } from './stopLoop';
+import { offeredVoiceToolsOf } from '../../../features/voice/tools/offeredVoiceToolsOf';
 
 type Deps = {
   readonly set: SetFn;
@@ -523,7 +523,7 @@ export const runVoiceLoop =
       },
     });
     const openReads = await loadOpenReads({ loadSetting: get().loadSetting });
-    tools = voiceToolsOf({
+    tools = offeredVoiceToolsOf({
       doTools,
       closedLooks: closedLooksOf({ state: get(), workspaceId: phraseWorkspaceId, openReads }),
     });

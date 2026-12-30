@@ -1,5 +1,12 @@
 export type GitRepoErrorKind =
-  'not_found' | 'permission_denied' | 'not_a_directory' | 'not_a_repository' | 'git_failed';
+  | 'not_found'
+  | 'permission_denied'
+  | 'not_a_directory'
+  | 'not_a_repository'
+  | 'wsl_folder'
+  | 'network_folder'
+  | 'other_account'
+  | 'git_failed';
 
 export type GitRepoCheck = Readonly<{
   isRepo: boolean;

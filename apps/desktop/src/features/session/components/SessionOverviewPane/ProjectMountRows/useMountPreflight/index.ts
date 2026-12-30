@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { MountId, Project, SessionId } from '@goodboy/types';
+import { worktreesParentOf } from '../../../../../worktree/worktreesParentOf';
 import { listBranchNames, worktreeBranchHolder } from '../../../../../worktree/worktree';
 import { loadOutsideGoal } from '../../../../../../store/runtime/outsideText/loadOutsideGoal';
 import { useAppStore } from '../../../../../../store';
@@ -72,7 +73,7 @@ export const useMountPreflight = ({
       allocateMountDirName({
         mountId: plan.mountId,
         repoPath: project.rootPath,
-        parentDir: `${project.rootPath}/.goodboy/worktrees`,
+        parentDir: worktreesParentOf({ rootPath: project.rootPath }),
       }),
       resolveSessionEnglishSlug({
         set: useAppStore.setState,

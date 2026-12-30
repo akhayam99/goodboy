@@ -1,6 +1,8 @@
 use super::{settings_read_by, GitSetting};
+#[cfg(unix)]
 use crate::proc::git::Git;
 use crate::repo_trust::{add_entry_for_test, inspect, withhold_config_env, TrustEntry, TrustState};
+use crate::util::native_path::simplified;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -15,7 +17,7 @@ fn folder() -> PathBuf {
         NEXT.fetch_add(1, Ordering::SeqCst)
     ));
     fs::create_dir_all(&dir).unwrap();
-    fs::canonicalize(dir).unwrap()
+    crate::util::native_path::canonicalize(dir).unwrap()
 }
 
 fn setup(dir: &Path, args: &[&str]) {
@@ -54,6 +56,7 @@ fn trust(dir: &Path) {
     });
 }
 
+#[cfg(unix)]
 fn run(dir: &Path, args: &[&str]) -> String {
     Git::new()
         .cwd(dir)
@@ -180,7 +183,7 @@ fn the_config_of_a_linked_worktree_and_of_a_submodule_counts() {
             "worktree",
             "add",
             "-q",
-            linked.to_str().unwrap(),
+            simplified(linked.clone()).to_str().unwrap(),
             "-b",
             "hl",
         ],
@@ -315,6 +318,47 @@ fn a_diff_never_runs_the_diff_programs_of_a_trusted_repository_either() {
 }
 
 #[test]
+fn a_config_git_does_not_understand_asks_and_asks_again_when_it_changes() {
+    let dir = repo();
+    let config = dir.join(".git").join("config");
+    fs::write(&config, "[core\n\tfsmonitor = ./watch.sh\n").unwrap();
+    let inspection = inspect(&dir);
+    assert_eq!(inspection.state, TrustState::Ask);
+    assert_eq!(inspection.files, [".git/config"]);
+    trust(&dir);
+    assert_eq!(inspect(&dir).state, TrustState::Trusted);
+    fs::write(&config, "[core\n\tfsmonitor = ./other-watch.sh\n").unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_config_that_cannot_be_read_asks() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = repo_with("core.fsmonitor", "./watch.sh");
+    let config = dir.join(".git").join("config");
+    fs::set_permissions(&config, fs::Permissions::from_mode(0o000)).unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::Ask);
+}
+
+#[test]
+fn a_reading_that_failed_asks_and_is_tried_again() {
+    let path = folder().join("config");
+    fs::write(&path, "one").unwrap();
+    assert!(settings_read_by(&path, |_| None)
+        .iter()
+        .any(GitSetting::runs_a_program));
+    assert!(settings_read_by(&path, |_| Some(Vec::new())).is_empty());
+}
+
+#[test]
+fn an_empty_config_does_not_ask() {
+    let dir = repo();
+    fs::write(dir.join(".git").join("config"), "").unwrap();
+    assert_eq!(inspect(&dir).state, TrustState::None);
+}
+
+#[test]
 fn a_config_is_read_once_until_it_changes() {
     let path = folder().join("config");
     fs::write(&path, "one").unwrap();
@@ -330,6 +374,29 @@ fn a_config_is_read_once_until_it_changes() {
     assert_eq!(settings_read_by(&path, read).len(), 1);
     assert_eq!(reads.get(), 1);
     fs::write(&path, "other").unwrap();
+    settings_read_by(&path, read);
+    assert_eq!(reads.get(), 2);
+}
+
+#[test]
+fn a_config_put_back_to_its_old_size_and_date_is_still_read_again() {
+    let path = folder().join("config");
+    fs::write(&path, "one").unwrap();
+    let written = fs::metadata(&path).unwrap().modified().unwrap();
+    let reads = std::cell::Cell::new(0);
+    let read = |_: &Path| {
+        reads.set(reads.get() + 1);
+        Some(Vec::new())
+    };
+    settings_read_by(&path, read);
+    std::thread::sleep(std::time::Duration::from_millis(50));
+    fs::write(&path, "two").unwrap();
+    fs::File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(written)
+        .unwrap();
     settings_read_by(&path, read);
     assert_eq!(reads.get(), 2);
 }

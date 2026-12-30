@@ -7,6 +7,7 @@ import { openProviderConnect } from '../../../providers/openProviderConnect';
 import { addTilesOf, type AddDomain, type AddTileParams } from '../../model/addTilesOf';
 import { providerSetupVerb } from '../../model/providerSetupVerb';
 import { AddGroup } from './AddGroup';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly setup: ReadonlyArray<ProviderId>;
@@ -92,10 +93,10 @@ export const AddProviderGrid = ({ setup }: Props) => {
       {found.length === 0 ? null : (
         <div
           role="group"
-          aria-label="Found on this Mac"
+          aria-label={`Found on this ${computerWord()}`}
           className="flex min-w-0 flex-col gap-tight"
         >
-          <Eyebrow label="Found on this Mac" />
+          <Eyebrow label={`Found on this ${computerWord()}`} />
           {found.map((provider) => (
             <div key={provider.id} className="flex min-h-9 min-w-0 items-center gap-tight px-2">
               <ProviderGlyph id={provider.id} />

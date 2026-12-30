@@ -4,6 +4,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { DOCK_TOOLS } from './dockTools';
 import { dockToolLabelOf } from './dockToolLabelOf';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 type DockArgs = {
   readonly tool: string;
@@ -20,8 +21,16 @@ export const DOCK_CLOSE: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     undo: { inverse: 'dock.open' },
     restoredText: 'Panel reopened',
     phrases: {
-      it: ['chiudi il pannello del browser', 'chiudi il pannello', 'chiudi il terminale'],
-      en: ['close the browser panel', 'close the panel', 'close the terminal'],
+      it: [
+        ...(isOffered({ thing: 'browserPane' }) ? ['chiudi il pannello del browser'] : []),
+        'chiudi il pannello',
+        'chiudi il terminale',
+      ],
+      en: [
+        ...(isOffered({ thing: 'browserPane' }) ? ['close the browser panel'] : []),
+        'close the panel',
+        'close the terminal',
+      ],
     },
     pre: () => null,
     describe: ({ args }) => `Close the ${dockToolLabelOf({ tool: args.tool })} panel`,

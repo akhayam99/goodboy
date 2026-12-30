@@ -1,6 +1,8 @@
+import { queryCallOf } from '@goodboy/core/query-call';
 import type { FolderPurpose, MountId, Project, SessionProjectMount } from '@goodboy/types';
 import { starredProjectLines } from './starredProjectLines';
 import { projectById } from '../projects/projectIndex';
+import { parentFolderOf } from '../../../shared/utils/nativePath/parentFolderOf';
 
 type ScopeGuardParams = {
   readonly workingDir: string;
@@ -8,6 +10,7 @@ type ScopeGuardParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly activeMountId?: MountId | null;
   readonly isBridgeServing: boolean;
+  readonly isWindows: boolean;
   readonly isSessionDirScope: boolean;
   readonly firstLapProject?: Project | null;
   readonly inPlaceFolders?: ReadonlyArray<InPlaceFolder>;
@@ -51,6 +54,7 @@ const READING_LINES: ReadonlyArray<string> = [
 
 type MaterializeLineParams = {
   readonly isBridgeServing: boolean;
+  readonly isWindows: boolean;
 };
 
 const MOUNT_RULE_LINES: ReadonlyArray<string> = [
@@ -59,13 +63,13 @@ const MOUNT_RULE_LINES: ReadonlyArray<string> = [
   'The active project, projects linked by external tasks, and existing mounts are authorized. Up to two other projects mount automatically per session; further projects wait for owner approval.',
 ];
 
-const materializeLine = ({ isBridgeServing }: MaterializeLineParams): string => {
+const materializeLine = ({ isBridgeServing, isWindows }: MaterializeLineParams): string => {
   const marker =
     'To materialize the project you must write to, emit on its own line: <<materialize: <project name> | <why you need it>>> and the mount is ready from your next turn.';
   if (!isBridgeServing) {
     return `${marker} After emitting the marker, end your turn. The mount is ready on the next one.`;
   }
-  return `${marker} For an immediate mount, run \`"$GOODBOY_BIN" query project materialize <name> --reason "<why you need it>"\`; it prints the mount path and branch, or tells you the mount was deferred to the owner.`;
+  return `${marker} For an immediate mount, run \`${queryCallOf({ isWindows })} project materialize <name> --reason "<why you need it>"\`; it prints the mount path and branch, or tells you the mount was deferred to the owner.`;
 };
 
 const NEW_BRANCH_RULE_LINE =
@@ -79,25 +83,28 @@ const PLANNED_BRANCH_LINE =
 
 type MountCommandParams = {
   readonly isBridgeServing: boolean;
+  readonly isWindows: boolean;
   readonly mounts: ReadonlyArray<SessionProjectMount>;
 };
 
 const mountCommandLines = ({
   isBridgeServing,
+  isWindows,
   mounts,
 }: MountCommandParams): ReadonlyArray<string> => {
   if (!isBridgeServing || mounts.length === 0) {
     return [];
   }
+  const call = queryCallOf({ isWindows });
   return [
-    'Each mount has an id: `"$GOODBOY_BIN" query mount list` shows them, and `mount inspect|fork|switch|attach|unmount|activate --mount <id> --reason "<why>" --request-id <unique>` acts on one. Cutting a branch to start a second line of work with its own pull request is `mount fork`; moving this mount onto another branch is `mount switch`. Declare which one you mean, Goodboy never infers it from git.',
+    `Each mount has an id: \`${call} mount list\` shows them, and \`mount inspect|fork|switch|attach|unmount|activate --mount <id> --reason "<why>" --request-id <unique>\` acts on one. Cutting a branch to start a second line of work with its own pull request is \`mount fork\`; moving this mount onto another branch is \`mount switch\`. Declare which one you mean, Goodboy never infers it from git.`,
     'Before you begin an independent pull request line, run `mount fork --mount <id> --branch <name>`. The fork starts from the configured origin base unless you pass `--base <branch>`, and it answers with a new mount id.',
     NEW_BRANCH_RULE_LINE,
     'A fork or an attach only takes effect on the next turn: this process keeps the directory and the write permissions it was started with. Work in the returned mount on that next turn, then cherry-pick what belongs there and resolve conflicts normally.',
     'To rename the branch of this mount, or to move it onto another branch, run `mount switch --mount <id> --branch <type>/<kebab-desc>` (add `--create` for a new name): Goodboy puts it under the workspace prefix and keeps the mount on it. NEVER run `git branch -m`, `git checkout` or `git switch` on a mounted worktree.',
     'Use `mount switch --mount <id> --branch <name>` only when you intend to replace THIS mount current branch. Pull requests stay linked to the mount, so earlier ones become history rather than moving with the branch.',
-    'Push and open requests through the mount-scoped commands: `"$GOODBOY_BIN" query github push --mount <id>` and `"$GOODBOY_BIN" query github pr-create --mount <id> --title "<title>"`.',
-    'When one change ships as several ordered requests, group them: `"$GOODBOY_BIN" query series create --project <name> --name "<series>" --total <n> --request-id <unique>`, then `series set-member --series <id> --position <n> --mount <id> --request-id <unique>` for each one, and `series list` to read them back. The order is yours to declare, Goodboy never reads it out of git, and members carry `Part of` instead of a closing reference.',
+    `Push and open requests through the mount-scoped commands: \`${call} github push --mount <id>\` and \`${call} github pr-create --mount <id> --title "<title>"\`.`,
+    `When one change ships as several ordered requests, group them: \`${call} series create --project <name> --name "<series>" --total <n> --request-id <unique>\`, then \`series set-member --series <id> --position <n> --mount <id> --request-id <unique>\` for each one, and \`series list\` to read them back. The order is yours to declare, Goodboy never reads it out of git, and members carry \`Part of\` instead of a closing reference.`,
     'NEVER use a raw `git checkout -b` as a way of declaring a fork. Goodboy reads an unexpected HEAD as a mismatch to resolve, never as intent, and refuses to guess whether you meant a switch or a fork.',
     NO_HAND_MADE_BRANCH_LINE,
   ];
@@ -304,6 +311,7 @@ type FolderGuardParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly workingDir: string;
   readonly isBridgeServing: boolean;
+  readonly isWindows: boolean;
   readonly canWrite: boolean;
 };
 
@@ -313,6 +321,7 @@ const folderGuard = ({
   mounts,
   workingDir,
   isBridgeServing,
+  isWindows,
   canWrite,
 }: FolderGuardParams): string => {
   const hasRepoProject = projects.some((project) => project.kind === 'repo');
@@ -321,7 +330,9 @@ const folderGuard = ({
     ...folders.flatMap((entry) =>
       entry.purpose === 'documents' ? [documentsLine({ folder: entry.folder })] : [],
     ),
-    ...(hasRepoProject ? [...MOUNT_RULE_LINES, materializeLine({ isBridgeServing })] : []),
+    ...(hasRepoProject
+      ? [...MOUNT_RULE_LINES, materializeLine({ isBridgeServing, isWindows })]
+      : []),
   ];
   return [
     '[folder-scope]',
@@ -347,16 +358,7 @@ type ChildScopeParams = {
   readonly canWrite: boolean;
 };
 
-type ParentParams = {
-  readonly path: string;
-};
-
 const GENERATED_OUTPUT = 'node_modules, dist, build, target, .next';
-
-const siblingFolderOf = ({ path }: ParentParams): string | null => {
-  const cut = path.lastIndexOf('/');
-  return cut > 0 ? path.slice(0, cut) : null;
-};
 
 const childScopeLines = ({
   workingDir,
@@ -366,7 +368,7 @@ const childScopeLines = ({
   const others = mounts.flatMap((mount) =>
     mount.worktreePath === workingDir ? [] : [mount.worktreePath],
   );
-  const parent = siblingFolderOf({ path: workingDir });
+  const parent = parentFolderOf({ path: workingDir });
   const siblings = parent === null ? 'any other worktree' : `any other worktree under ${parent}`;
   return [
     canWrite
@@ -384,6 +386,7 @@ export const buildScopeGuard = ({
   mounts,
   activeMountId = null,
   isBridgeServing,
+  isWindows,
   isSessionDirScope,
   firstLapProject = null,
   inPlaceFolders = [],
@@ -400,18 +403,23 @@ export const buildScopeGuard = ({
       mounts,
       workingDir,
       isBridgeServing,
+      isWindows,
       canWrite,
     });
   }
   const tag = guardTag({ mounts, isSessionDirScope });
   const boundaryLines = canWrite
-    ? [...WRITE_BOUNDARY_LINES, ...MOUNT_RULE_LINES, materializeLine({ isBridgeServing })]
+    ? [
+        ...WRITE_BOUNDARY_LINES,
+        ...MOUNT_RULE_LINES,
+        materializeLine({ isBridgeServing, isWindows }),
+      ]
     : [
         READ_ONLY_ROLE_LINE,
         ...(isBridgeServing && mounts.length > 0 && !isAutoChild ? [PLANNED_BRANCH_LINE] : []),
       ];
   const mountCommands =
-    canWrite && !isAutoChild ? mountCommandLines({ isBridgeServing, mounts }) : [];
+    canWrite && !isAutoChild ? mountCommandLines({ isBridgeServing, isWindows, mounts }) : [];
   const childLines = isAutoChild ? childScopeLines({ workingDir, mounts, canWrite }) : [];
   return [
     `[${tag}]`,

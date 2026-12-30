@@ -1,0 +1,3 @@
+{"workingDir":"/Users/rowan/repos/ledger-core","readRoots":["/Users/rowan/.goodboy/chats/1/attachments","/Users/rowan/repos/ledger-core-two"]}
+{"workingDir":"/Users/rowan/repos/ledger-core/","readRoots":["/Users/rowan/repos/ledger-core/.goodboy/attachments","/Users/rowan/.goodboy/chats/1/attachments","/Users/rowan/repos/ledger-core/packages/api/attachments","/Users/rowan/repos/ledger-core-two"]}
+{"workingDir":"/","readRoots":["/Users/rowan/repos/ledger-core/.goodboy/attachments","/Users/rowan/.goodboy/chats/1/attachments","/Users/rowan/repos/ledger-core/packages/api/attachments","/Users/rowan/repos/ledger-core-two"]}

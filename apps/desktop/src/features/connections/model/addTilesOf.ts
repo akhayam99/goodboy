@@ -7,6 +7,7 @@ import {
   type CustomPreset,
 } from '@goodboy/core/providers';
 import type { AcpAgent, CustomProvider, ProviderId } from '@goodboy/types';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export type AddDomain = 'coding' | 'apis' | 'local' | 'other';
 
@@ -146,7 +147,7 @@ export const addTilesOf = ({
   },
   {
     domain: 'local',
-    label: 'Models on this Mac',
+    label: `Models on this ${computerWord()}`,
     hint: 'No key',
     tiles: byName({ tiles: presetTilesOf({ customProviders, domain: 'local' }) }),
   },

@@ -1,6 +1,8 @@
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import type { LookBase } from './lookParams';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = Pick<LookBase, 'state'> & {
   readonly now: number;
@@ -28,13 +30,13 @@ export const lookStorage = ({ state, now }: Params) => {
       .sort((left, right) => right.bytes - left.bytes)
       .slice(0, MAX_FOLDERS)
       .map(({ folder, bytes }) => ({
-        folder: folder.path.split('/').at(-1) ?? folder.path,
+        folder: folderNameOf({ path: folder.path }),
         size: formatBytes({ bytes }),
       })),
     database: formatBytes({ bytes: stats.databaseBytes }),
     archivedTranscripts: formatBytes({ bytes: stats.archivedTranscriptBytes }),
     snapshots: formatBytes({ bytes: stats.snapshotBytes }),
     dataAge: formatAge({ from: new Date(stats.checkedAt).toISOString(), now }),
-    concluded: free === null ? 'Storage' : `Storage: ${free} free on this Mac`,
+    concluded: free === null ? 'Storage' : `Storage: ${free} free on this ${computerWord()}`,
   };
 };

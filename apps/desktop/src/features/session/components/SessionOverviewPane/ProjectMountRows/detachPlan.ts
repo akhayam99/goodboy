@@ -2,6 +2,7 @@ import type { BranchIntegration, WorktreeDetachAssessment } from '@goodboy/types
 import type { MountCleanupBlocker } from '../../../../../store/slices/mount-cleanup/cleanupPolicy';
 import type { DetachDisposition } from '../../../../../store/slices/project-mounts/detachProject';
 import { NAMES } from '../../../../../shared/utils/names';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 import { BLOCKER_SENTENCE } from './BLOCKER_SENTENCE';
 
 export type MountAssessment = {
@@ -391,8 +392,8 @@ const unavailableLine = ({
 const keptWorkLine = ({ measured, projectName }: KeptWorkParams): string => {
   const only = measured[0];
   return measured.length === 1 && only !== undefined
-    ? `${only.branch} has work that is only on this Mac. Its folder stays at ${only.path}.`
-    : `${projectName} has work that is only on this Mac. Its folders stay on disk.`;
+    ? `${only.branch} has work that is only on this ${computerWord()}. Its folder stays at ${only.path}.`
+    : `${projectName} has work that is only on this ${computerWord()}. Its folders stay on disk.`;
 };
 
 export const buildDetachPlan = ({

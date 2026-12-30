@@ -1,6 +1,6 @@
 use super::error::WorktreeError;
 use super::git::git;
-use super::orphans::{worktrees_parent, WORKTREE_PARENT};
+use super::root::{worktrees_parent, WORKTREE_PARENT};
 use std::path::{Path, PathBuf};
 
 pub(crate) fn exclude_file_path(repo_path: &Path) -> Option<PathBuf> {

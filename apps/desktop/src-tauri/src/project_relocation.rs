@@ -4,6 +4,9 @@ use thiserror::Error;
 
 use crate::db::Db;
 use crate::proc::git::Git;
+use crate::util::native_path::{
+    below_text, from_git, is_folder_here, is_same_text, is_windows_text, without_end,
+};
 use crate::worktree_writer::{acquire_lease, release_lease, WriterLeaseRegistry, WriterLeases};
 use tauri::Manager;
 
@@ -75,28 +78,16 @@ pub struct ProjectRelocationResult {
 }
 
 fn normalized_root(path: &str) -> String {
-    let trimmed = path.trim_end_matches('/');
-    if trimmed.is_empty() {
-        return "/".to_string();
-    }
-    trimmed.to_string()
+    from_git(without_end(path))
 }
 
 fn has_prefix(path: &str, root: &str) -> bool {
-    path == root
-        || path
-            .strip_prefix(root)
-            .map(|suffix| suffix.starts_with('/'))
-            .unwrap_or(false)
+    below_text(path, root).is_some()
 }
 
 fn replace_prefix(path: &str, from_root: &str, to_root: &str) -> String {
-    if path == from_root {
-        return to_root.to_string();
-    }
-    path.strip_prefix(from_root)
-        .filter(|suffix| suffix.starts_with('/'))
-        .map(|suffix| format!("{to_root}{suffix}"))
+    below_text(path, from_root)
+        .map(|below| from_git(&format!("{to_root}{below}")))
         .unwrap_or_else(|| path.to_string())
 }
 
@@ -113,6 +104,34 @@ fn prefixed_paths(
         .filter_map(Result::ok)
         .filter(|path| has_prefix(path, from_root))
         .collect())
+}
+
+fn folders_that_stay(
+    connection: &Connection,
+    project_id: &str,
+    short_root: Option<&str>,
+) -> Result<usize, ProjectRelocationError> {
+    let Some(short_root) = short_root else {
+        return Ok(0);
+    };
+    let mut statement = connection.prepare(
+        "SELECT worktree_path FROM session_worktrees WHERE project_id = ? AND worktree_path IS NOT NULL",
+    )?;
+    let rows = statement.query_map([project_id], |row| row.get::<_, String>(0))?;
+    Ok(rows
+        .filter_map(Result::ok)
+        .filter(|path| has_prefix(path, short_root))
+        .count())
+}
+
+fn count_folders_that_stay(db: &Db, project_id: &str) -> usize {
+    let short_root = crate::worktree::short_root().map(|root| root.to_string_lossy().into_owned());
+    db.0.lock()
+        .ok()
+        .and_then(|connection| {
+            folders_that_stay(&connection, project_id, short_root.as_deref()).ok()
+        })
+        .unwrap_or_default()
 }
 
 fn verify_move(
@@ -132,11 +151,14 @@ fn verify_move(
     let Some(current) = current else {
         return Err(ProjectRelocationError::ProjectNotFound);
     };
-    if normalized_root(&current) != from_root {
+    if !is_same_text(&current, from_root) {
         return Err(ProjectRelocationError::StaleRoot);
     }
     let project_collision: i64 = tx.query_row(
-        "SELECT COUNT(*) FROM projects WHERE id != ? AND root_path = ?",
+        &format!(
+            "SELECT COUNT(*) FROM projects WHERE id != ?1 AND {}",
+            is_the_place("root_path", "?2", to_root)
+        ),
         params![project_id, to_root],
         |row| row.get(0),
     )?;
@@ -146,7 +168,10 @@ fn verify_move(
     for path in worktree_paths {
         let target = replace_prefix(path, from_root, to_root);
         let collision: i64 = tx.query_row(
-            "SELECT COUNT(*) FROM session_worktrees WHERE project_id != ? AND worktree_path = ?",
+            &format!(
+                "SELECT COUNT(*) FROM session_worktrees WHERE project_id != ?1 AND {}",
+                is_the_place("worktree_path", "?2", &target)
+            ),
             params![project_id, target],
             |row| row.get(0),
         )?;
@@ -157,8 +182,33 @@ fn verify_move(
     Ok(())
 }
 
-fn at_or_under(column: &str) -> String {
+fn as_a_place(text: &str) -> String {
+    format!("lower(replace({text}, '/', '\\'))")
+}
+
+fn is_the_place(column: &str, wanted: &str, place: &str) -> String {
+    match is_windows_text(place) {
+        true => format!("{} = {}", as_a_place(column), as_a_place(wanted)),
+        false => format!("{column} = {wanted}"),
+    }
+}
+
+fn at_or_under(column: &str, root: &str) -> String {
+    if is_windows_text(root) {
+        let (held, wanted) = (as_a_place(column), as_a_place("?1"));
+        return format!(
+            "({held} = {wanted} OR substr({held}, 1, length(?1) + 1) = {wanted} || '\\')"
+        );
+    }
     format!("({column} = ?1 OR substr({column}, 1, length(?1) + 1) = ?1 || '/')")
+}
+
+fn rest_of(column: &str, root: &str) -> String {
+    let rest = format!("substr({column}, length(?1) + 1)");
+    match is_windows_text(root) {
+        true => format!("replace({rest}, '/', '\\')"),
+        false => rest,
+    }
 }
 
 fn update_scoped_path_column(
@@ -169,8 +219,9 @@ fn update_scoped_path_column(
     paths: &MovedPaths<'_>,
 ) -> Result<(), ProjectRelocationError> {
     let sql = format!(
-        "UPDATE {table} SET {column} = ?2 || substr({column}, length(?1) + 1) WHERE {} AND ({scope})",
-        at_or_under(column)
+        "UPDATE {table} SET {column} = ?2 || {} WHERE {} AND ({scope})",
+        rest_of(column, paths.from_root),
+        at_or_under(column, paths.from_root)
     );
     tx.execute(
         &sql,
@@ -276,7 +327,10 @@ fn update_paths(
         update_scoped_path_column(tx, "retained_worktree_paths", column, own_or_orphan, &paths)?;
     }
     tx.execute(
-        "UPDATE worktree_roots SET repo_root = ?2 WHERE repo_root = ?1",
+        &format!(
+            "UPDATE worktree_roots SET repo_root = ?2 WHERE {}",
+            is_the_place("repo_root", "?1", from_root)
+        ),
         params![from_root, to_root],
     )?;
     for table in [
@@ -337,7 +391,7 @@ fn destination_verified(
     expected: &Expected,
 ) -> Result<(), ProjectRelocationError> {
     let path = std::path::Path::new(destination);
-    if !path.is_dir() {
+    if !is_folder_here(path) {
         return Err(ProjectRelocationError::DestinationMissing);
     }
     let Expected::RepoWithRootCommit(root_commit) = expected else {
@@ -466,7 +520,8 @@ fn relocate_blocking(
         relocation_id: args.relocation_id.clone(),
         repaired_git_links: outcome.repair_error.is_none(),
         repair_error: outcome.repair_error,
-        restored_session_folders: worktree_paths.len(),
+        restored_session_folders: worktree_paths.len()
+            + count_folders_that_stay(db, &args.project_id),
     })
 }
 
@@ -513,7 +568,7 @@ fn undo_blocking(
         relocation_id: args.relocation_id.clone(),
         repaired_git_links: outcome.repair_error.is_none(),
         repair_error: outcome.repair_error,
-        restored_session_folders: worktree_paths.len(),
+        restored_session_folders: worktree_paths.len() + count_folders_that_stay(db, &project_id),
     })
 }
 
@@ -685,6 +740,97 @@ mod tests {
     }
 
     #[test]
+    fn a_windows_folder_moves_with_all_that_is_below_it() {
+        let mut connection = database();
+        seed(&connection);
+        let old = r"C:\work\ledger-core";
+        insert_project(&connection, "ledger", old);
+        insert_project(&connection, "near", r"C:\work\ledger-core-old");
+        insert_mount(
+            &connection,
+            "inside",
+            "ledger",
+            "c:/Work/ledger-core/.goodboy/worktrees/task",
+        );
+        insert_mount(
+            &connection,
+            "beside",
+            "near",
+            r"C:\work\ledger-core-old\task",
+        );
+
+        let paths = relocate_with_connection(
+            &mut connection,
+            &move_args("ledger", "C:/work/ledger-core/", r"D:\kept\ledger-core"),
+            2,
+        )
+        .expect("move succeeds");
+
+        assert_eq!(paths, vec![r"D:\kept\ledger-core\.goodboy\worktrees\task"]);
+        let place = |sql: &str| text(&connection, sql);
+        assert_eq!(
+            place("SELECT root_path FROM projects WHERE id = 'ledger'"),
+            r"D:\kept\ledger-core"
+        );
+        assert_eq!(
+            place("SELECT worktree_path FROM session_worktrees WHERE id = 'inside'"),
+            r"D:\kept\ledger-core\.goodboy\worktrees\task"
+        );
+        assert_eq!(
+            place("SELECT worktree_path FROM session_worktrees WHERE id = 'beside'"),
+            r"C:\work\ledger-core-old\task"
+        );
+    }
+
+    #[test]
+    fn a_worktree_in_the_short_folder_stays_where_it_is_and_counts_as_back() {
+        let mut connection = database();
+        seed(&connection);
+        let short = r"C:\Users\Rowan Vale\.goodboy\wt";
+        let folder = r"C:\Users\Rowan Vale\.goodboy\wt\0a1b2c3d\gb-totals";
+        insert_project(&connection, "ledger", r"C:\work\ledger-core");
+        insert_mount(&connection, "short", "ledger", folder);
+
+        let paths = relocate_with_connection(
+            &mut connection,
+            &move_args("ledger", r"C:\work\ledger-core", r"D:\kept\ledger-core"),
+            2,
+        )
+        .expect("move succeeds");
+
+        assert!(paths.is_empty());
+        assert_eq!(
+            text(
+                &connection,
+                "SELECT worktree_path FROM session_worktrees WHERE id = 'short'"
+            ),
+            folder
+        );
+        let count = |root: Option<&str>| {
+            folders_that_stay(&connection, "ledger", root).expect("folders count")
+        };
+        assert_eq!(count(Some(short)), 1);
+        assert_eq!(count(None), 0);
+    }
+
+    #[test]
+    fn a_windows_folder_another_project_has_is_refused_in_any_spelling() {
+        let mut connection = database();
+        seed(&connection);
+        insert_project(&connection, "ledger", r"C:\work\ledger-core");
+        insert_project(&connection, "relay", r"D:\kept\Ledger-Core");
+
+        let error = relocate_with_connection(
+            &mut connection,
+            &move_args("ledger", r"C:\work\ledger-core", "D:/kept/ledger-core"),
+            2,
+        )
+        .expect_err("move fails");
+
+        assert!(matches!(error, ProjectRelocationError::ProjectCollision));
+    }
+
+    #[test]
     fn collision_rolls_back_every_path_change() {
         let mut connection = database();
         seed(&connection);
@@ -740,6 +886,22 @@ mod tests {
         assert_eq!(messages[4], "folder not found");
     }
 
+    #[cfg(unix)]
+    fn lists(output: &std::process::Output, folder: &std::path::Path) -> bool {
+        String::from_utf8_lossy(&output.stdout).contains(folder.to_string_lossy().as_ref())
+    }
+
+    #[cfg(windows)]
+    fn lists(output: &std::process::Output, folder: &std::path::Path) -> bool {
+        use crate::util::native_path;
+        let wanted = native_path::canonicalize(folder).expect("folder is there");
+        String::from_utf8_lossy(&output.stdout)
+            .lines()
+            .filter_map(|line| line.strip_prefix("worktree "))
+            .filter_map(|line| native_path::canonicalize(line).ok())
+            .any(|found| found == wanted)
+    }
+
     #[test]
     fn repairs_git_links_after_moving_a_repo_in_both_directions() {
         let root = test_root("git-repair");
@@ -788,8 +950,7 @@ mod tests {
         )
         .is_ok());
         let moved_list = git(&moved_repo, &["worktree", "list", "--porcelain"]);
-        assert!(String::from_utf8_lossy(&moved_list.stdout)
-            .contains(moved_worktree.to_string_lossy().as_ref()));
+        assert!(lists(&moved_list, &moved_worktree));
 
         std::fs::rename(&moved_repo, &original_repo).expect("repo restores");
         assert!(repair_git_links(
@@ -798,8 +959,7 @@ mod tests {
         )
         .is_ok());
         let restored_list = git(&original_repo, &["worktree", "list", "--porcelain"]);
-        assert!(String::from_utf8_lossy(&restored_list.stdout)
-            .contains(original_worktree.to_string_lossy().as_ref()));
+        assert!(lists(&restored_list, &original_worktree));
         std::fs::remove_dir_all(root).expect("test root removes");
     }
 

@@ -1,4 +1,4 @@
-import { toolClassOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import { editPathOf } from '../../permissions/commandText/editPathOf';
 import { worktreeChangeFacts } from '../../worktree/worktreeChangeFacts';
 import type { RunFolder } from '../projections/folderLabelled';
@@ -10,7 +10,7 @@ type Params = {
 };
 
 export const isKeptChange = async ({ toolName, input, folder }: Params): Promise<boolean> => {
-  if (toolClassOf({ toolName }) !== 'edit') {
+  if (askReader().toolClassOf({ toolName }) !== 'edit') {
     return true;
   }
   const path = editPathOf({ toolName, input });

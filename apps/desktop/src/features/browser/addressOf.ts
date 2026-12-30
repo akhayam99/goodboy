@@ -1,3 +1,4 @@
+import { isWindows } from '../../shared/platform/isWindows';
 import { isLoopbackHost } from './isLoopbackHost';
 import type { BrowserAddress } from './types';
 
@@ -21,6 +22,7 @@ const EMPTY = 'Type an address.';
 
 const WEB_PREFIXES = ['http://', 'https://'];
 const LOCAL_PREFIXES = ['/', '~/', 'file:'];
+const WINDOWS_HOME = '~\\';
 const NETWORK_PATH = '//';
 
 const hasWebScheme = ({ text }: Params): boolean => {
@@ -29,7 +31,7 @@ const hasWebScheme = ({ text }: Params): boolean => {
 };
 
 const isLocalPath = ({ text }: Params): boolean => {
-  if (DRIVE_PATH.test(text)) {
+  if (DRIVE_PATH.test(text) || (isWindows() && text.startsWith(WINDOWS_HOME))) {
     return true;
   }
   const lower = text.toLowerCase();

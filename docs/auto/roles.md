@@ -161,7 +161,7 @@ finds it and does nothing. The Lead reads one line per action. At most
 `AUTO_HOST_ACTIONS_MAX` (20) run in one turn; the rest are not dropped in silence:
 `hostActionsLeftOutOf` counts them and the Lead reads how many were not published
 and hands them to another scribe. The brief tells the scribe to read thread ids
-and their state with `"$GOODBOY_BIN" query github pr-comments`, which reads every
+and their state with `query github pr-comments`, which reads every
 page, and never to stop on a list that looks partial. A Scribe that ends with host
 actions and no title or body succeeds; one that ends with neither fails. When it
 ends completed with text, `finishAttempt` calls the `publishScribePullRequest`

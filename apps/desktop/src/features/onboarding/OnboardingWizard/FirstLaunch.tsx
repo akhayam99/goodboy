@@ -3,6 +3,7 @@ import { Button, SHEET_CLASSES, ScrollFade, cn, formatError } from '@goodboy/ui'
 import type { ConfigBundleImportResult, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { throwUntold } from '../../../store/slices/notifications/throwUntold';
 import { firstFolderOf } from '../../../store/slices/projects/firstFolderOf';
 import { importedFoldersLineOf } from '../../backup/importedFoldersLineOf';
 import { SETUP_TITLE } from '../setupTitle';
@@ -19,6 +20,7 @@ import { setupWorkspaceOf } from './setupWorkspaceOf';
 import { TaskStep } from './TaskStep';
 import { useLaunchAgent } from './useLaunchAgent';
 import { currentStepOf, type WizardStepId } from './wizardSteps';
+import { comingFromLine } from './comingFromLine';
 
 type Props = {
   readonly workspaceId: WorkspaceId | null;
@@ -135,7 +137,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
   };
 
   const openBackup = async (): Promise<void> => {
-    await chooseBackup();
+    await chooseBackup().catch((error: unknown) => throwUntold({ error }));
     setHasBackup(useAppStore.getState().backupImportPreview !== null);
   };
 
@@ -241,7 +243,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
               </ol>
               {hasBackup || workspaceId !== null ? null : (
                 <p className="flex items-center gap-1 text-meta text-faint-foreground">
-                  Coming from another Mac?
+                  {comingFromLine()}
                   <Button
                     size="xs"
                     variant="quiet"

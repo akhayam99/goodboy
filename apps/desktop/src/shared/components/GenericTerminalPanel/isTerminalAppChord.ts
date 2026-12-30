@@ -1,5 +1,6 @@
 import { eventMatches } from '../../keyboard/dispatcher';
-import { SHORTCUTS, TERMINAL_TAB_IDS } from '../../keyboard/registry';
+import { SHORTCUTS } from '../../keyboard/registry';
+import { TERMINAL_TAB_IDS } from '../../keyboard/TERMINAL_TAB_IDS';
 import type { ShortcutId } from '../../keyboard/registry';
 
 type Params = {

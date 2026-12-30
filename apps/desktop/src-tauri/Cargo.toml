@@ -1,6 +1,6 @@
 [package]
 name = "goodboy-desktop"
-version = "0.73.1"
+version = "0.74.0"
 description = "Goodboy desktop app"
 authors = ["Amin Khayam"]
 license = "MIT"
@@ -12,6 +12,12 @@ default-run = "goodboy-desktop"
 [lib]
 name = "goodboy_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "goodboy"
+path = "agent-program/main.rs"
+required-features = ["query-program"]
+test = false
 
 [[example]]
 name = "call_probe"
@@ -34,6 +40,7 @@ secret-store-apple = ["keyring/apple-native"]
 secret-store-secret-service = ["keyring/sync-secret-service"]
 secret-store-encrypted-session = ["keyring/crypto-rust"]
 secret-store-windows = ["keyring/windows-native"]
+query-program = []
 
 [build-dependencies]
 tauri-build = { version = "2.7.0", features = [] }
@@ -83,7 +90,9 @@ core-foundation-sys = "0.8"
 cpal = "0.18.2"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_UI_Shell", "Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+webview2-com = "0.39"
+windows-core = "0.62"
+windows-sys = { version = "0.61", features = ["Wdk_System_SystemServices", "Win32_UI_Shell", "Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_Storage_FileSystem", "Win32_System_Diagnostics_ToolHelp", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_JobObjects", "Win32_System_LibraryLoader", "Win32_System_Pipes", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_SystemServices", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
 tauri = { version = "~2.12.0", features = ["test"] }

@@ -1,5 +1,5 @@
 import type { MoveCommand } from '../types';
-import { shellQuote } from './shellQuote';
+import { shellWord } from '../../../shared/utils/shellWord';
 
 type Params = {
   readonly base: string;
@@ -9,7 +9,7 @@ type Params = {
 };
 
 export const testCommandOf = ({ base, manager, target, cwd }: Params): MoveCommand => ({
-  text: `${base}${manager === 'npm' ? ' --' : ''} ${shellQuote({ text: target })}`,
+  text: `${base}${manager === 'npm' ? ' --' : ''} ${shellWord({ text: target.trim() })}`,
   cwd,
   mode: 'type',
   scriptId: null,

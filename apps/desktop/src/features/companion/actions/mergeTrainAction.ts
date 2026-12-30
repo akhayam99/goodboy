@@ -1,5 +1,6 @@
 import { formatError } from '@goodboy/ui';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { isReportedError } from '../../../store/slices/notifications/reportedError';
 import type { MergeTrainCar } from '../../../store/slices/pr-series/mergeTrain';
 import { readyCarsOf } from '../../board/mergeTrain/readyCarsOf';
 import type { MergeTrainAction, TrainRequestEntry } from '../contract/actions';
@@ -133,7 +134,10 @@ export const mergeTrainAction = async ({
   const store = getStore();
   void store.startMergeTrain({ method: action.method, cars }).catch((error: unknown) => {
     console.error('[bridge] merge train failed', formatError(error));
-    return store.reportError({ recovery: CHECK_STATE, title: "Couldn't merge in order", error });
+    if (isReportedError(error)) {
+      return;
+    }
+    void store.reportError({ recovery: CHECK_STATE, title: "Couldn't merge in order", error });
   });
   bumpTrainSequence();
   return doneResult();

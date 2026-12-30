@@ -1,4 +1,5 @@
 import type { MountId, SessionProjectMount } from '@goodboy/types';
+import { isAbsolutePath, placeKeyOf } from '@goodboy/types/helpers';
 
 type TouchedParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
@@ -11,12 +12,9 @@ type PathParams = {
   readonly workingDir: string;
 };
 
-const isAbsolutePath = (path: string): boolean =>
-  path.startsWith('/') || /^[A-Za-z]:[/]/.test(path);
-
 const normalizePath = ({ path, workingDir }: PathParams): string => {
   const slashed = path.replaceAll('\\', '/');
-  const joined = isAbsolutePath(slashed)
+  const joined = isAbsolutePath({ path: slashed })
     ? slashed
     : `${workingDir.replaceAll('\\', '/')}/${slashed}`;
   const segments: Array<string> = [];
@@ -33,6 +31,9 @@ const normalizePath = ({ path, workingDir }: PathParams): string => {
   return segments.join('/');
 };
 
+const folderKeyOf = ({ path, workingDir }: PathParams): string =>
+  placeKeyOf({ path: normalizePath({ path, workingDir }) });
+
 type MountForPathParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly path: string;
@@ -40,7 +41,7 @@ type MountForPathParams = {
 
 const mountForPath = ({ mounts, path }: MountForPathParams): SessionProjectMount | null => {
   const containing = mounts
-    .map((mount) => ({ mount, root: normalizePath({ path: mount.worktreePath, workingDir: '' }) }))
+    .map((mount) => ({ mount, root: folderKeyOf({ path: mount.worktreePath, workingDir: '' }) }))
     .filter(({ root }) => path === root || path.startsWith(`${root}/`))
     .sort((a, b) => b.root.length - a.root.length);
   return containing[0]?.mount ?? null;
@@ -53,7 +54,7 @@ export const touchedMountIds = ({
 }: TouchedParams): ReadonlyArray<MountId> => {
   const touched = new Set<MountId>();
   for (const editedPath of editedPaths) {
-    const mount = mountForPath({ mounts, path: normalizePath({ path: editedPath, workingDir }) });
+    const mount = mountForPath({ mounts, path: folderKeyOf({ path: editedPath, workingDir }) });
     if (mount !== null) {
       touched.add(mount.mountId);
     }

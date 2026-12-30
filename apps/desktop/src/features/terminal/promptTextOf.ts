@@ -1,4 +1,6 @@
-import { shellQuote } from '../suggestions/signals/shellQuote';
+import { cdCommand } from '../../shared/utils/cdCommand';
+import { commandThen } from '../../shared/utils/commandThen';
+import { shellWord } from '../../shared/utils/shellWord';
 import { typedCommandOf } from './typedCommandOf';
 
 type Params = {
@@ -7,4 +9,7 @@ type Params = {
 };
 
 export const promptTextOf = ({ text, cwd }: Params): string =>
-  `cd ${shellQuote({ text: cwd })} && ${typedCommandOf({ text })}`;
+  commandThen({
+    first: cdCommand({ word: shellWord({ text: cwd.trim() }) }),
+    next: typedCommandOf({ text }),
+  });

@@ -2,6 +2,7 @@
 
 mod cpu_instant;
 pub(crate) mod disk;
+mod folder_size;
 mod mask;
 mod parse;
 pub(crate) mod stop;
@@ -14,8 +15,6 @@ use serde::Serialize;
 use crate::proc::ledger::LedgerEntry;
 use crate::util::MessageError;
 
-#[cfg(target_os = "macos")]
-use std::process::Command;
 #[cfg(target_os = "macos")]
 use std::time::{Duration, Instant};
 
@@ -135,7 +134,7 @@ fn csv(pids: impl IntoIterator<Item = u32>) -> String {
 
 #[cfg(target_os = "macos")]
 fn run_tool(program: &str, args: &[&str]) -> Result<String, String> {
-    let mut command = Command::new(program);
+    let mut command = crate::proc::program::program(program);
     command.args(args);
     let output = crate::proc::probe::run(command, Instant::now() + TOOL_DEADLINE)
         .map_err(|error| format!("{program}: {error}"))?;
@@ -454,6 +453,7 @@ mod wire_shape;
 
 #[cfg(test)]
 mod tests {
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     use std::net::TcpListener;
 
     use super::*;
@@ -489,13 +489,12 @@ mod tests {
             .iter()
             .find(|process| process.pid == pid)
             .expect("process row for the test pid");
-        let expected = std::env::current_dir()
-            .expect("cwd")
-            .canonicalize()
-            .expect("canonical cwd");
-        let actual = std::path::Path::new(process.cwd.as_deref().expect("cwd read"))
-            .canonicalize()
-            .expect("canonical process cwd");
+        let expected =
+            crate::util::native_path::canonicalize(std::env::current_dir().expect("cwd"))
+                .expect("canonical cwd");
+        let actual =
+            crate::util::native_path::canonicalize(process.cwd.as_deref().expect("cwd read"))
+                .expect("canonical process cwd");
         assert_eq!(actual, expected);
         assert!(process.rss_bytes > 0);
         drop(socket);

@@ -14,7 +14,10 @@ after each snapshot (a failure stops the migrations). Windows sets no bits.
 
 `app_paths::data_dir` names the folder for all Rust code, and
 `db::open_connection` opens every connection (foreign keys on, WAL,
-`synchronous = NORMAL`, a 5 second busy timeout). A debug build uses
+`synchronous = NORMAL`, a 5 second busy timeout). On Windows a second start
+never opens it: it shows the window that is open and ends
+(`platform/one_app/windows.rs`). A start while the first one is closing waits for
+it, up to 20 seconds. On a Mac the system does this. A debug build uses
 `data.dev.db`, and `GOODBOY_DB_FILE` overrides the file (`db::resolve_db_path`).
 
 ## What is in the folder

@@ -1,4 +1,4 @@
-use std::fs::{self, File};
+use std::fs::File;
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug, thiserror::Error)]
@@ -8,7 +8,7 @@ pub(crate) enum ScopedPathError {
     #[error("path is unavailable")]
     Unavailable,
     #[error("scoped reads are unavailable on this platform")]
-    #[cfg_attr(unix, allow(dead_code))]
+    #[cfg_attr(any(unix, windows), allow(dead_code))]
     Unsupported,
 }
 
@@ -20,9 +20,13 @@ fn canonical_pair(root: &Path, path: &Path) -> Result<(PathBuf, PathBuf), Scoped
     if !root.is_absolute() || has_parent_component(root) || has_parent_component(path) {
         return Err(ScopedPathError::Escapes);
     }
-    let canonical_root = fs::canonicalize(root).map_err(|_| ScopedPathError::Unavailable)?;
-    let canonical_path =
-        fs::canonicalize(root.join(path)).map_err(|_| ScopedPathError::Unavailable)?;
+    if super::native_path::is_off_disk(root, path) {
+        return Err(ScopedPathError::Escapes);
+    }
+    let canonical_root =
+        crate::util::native_path::canonicalize(root).map_err(|_| ScopedPathError::Unavailable)?;
+    let canonical_path = crate::util::native_path::canonicalize(root.join(path))
+        .map_err(|_| ScopedPathError::Unavailable)?;
     if !canonical_path.starts_with(&canonical_root) {
         return Err(ScopedPathError::Escapes);
     }
@@ -34,7 +38,7 @@ pub(crate) fn nearest_real(path: &Path) -> Option<PathBuf> {
     let mut below: Vec<std::ffi::OsString> = Vec::new();
     loop {
         if std::fs::symlink_metadata(&left).is_ok() {
-            let mut real = std::fs::canonicalize(&left).ok()?;
+            let mut real = crate::util::native_path::canonicalize(&left).ok()?;
             real.extend(below.iter().rev());
             return Some(real);
         }
@@ -52,7 +56,7 @@ pub(crate) fn open_within(root: &Path, path: &Path) -> Result<File, ScopedPathEr
     let relative = canonical_path
         .strip_prefix(&canonical_root)
         .map_err(|_| ScopedPathError::Escapes)?;
-    open_relative(&canonical_root, relative)
+    open_confined(&canonical_root, relative)
 }
 
 pub(crate) fn open_file_within(root: &Path, path: &Path) -> Result<File, ScopedPathError> {
@@ -72,7 +76,7 @@ pub(crate) fn open_relative(root: &Path, relative: &Path) -> Result<File, Scoped
     use std::os::unix::ffi::OsStrExt;
     use std::os::unix::fs::OpenOptionsExt;
 
-    let mut file = fs::OpenOptions::new()
+    let mut file = std::fs::OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
         .open(root)
@@ -106,11 +110,6 @@ pub(crate) fn open_relative(root: &Path, relative: &Path) -> Result<File, Scoped
     Ok(file)
 }
 
-#[cfg(not(unix))]
-pub(crate) fn open_relative(_root: &Path, _relative: &Path) -> Result<File, ScopedPathError> {
-    Err(ScopedPathError::Unsupported)
-}
-
 #[cfg(unix)]
 pub(crate) fn open_confined(root: &Path, relative: &Path) -> Result<File, ScopedPathError> {
     open_relative(root, relative)
@@ -140,24 +139,12 @@ pub(crate) fn open_confined(_root: &Path, _relative: &Path) -> Result<File, Scop
 
 #[cfg(windows)]
 pub(crate) fn without_verbatim_disk(path: PathBuf) -> PathBuf {
-    use std::path::Prefix;
-    let is_verbatim_disk = matches!(
-        path.components().next(),
-        Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::VerbatimDisk(_))
-    );
-    if !is_verbatim_disk {
-        return path;
-    }
-    let stripped = path
-        .to_str()
-        .and_then(|text| text.strip_prefix(r"\\?\"))
-        .map(PathBuf::from);
-    stripped.unwrap_or(path)
+    super::native_path::simplified(path)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{open_within, resolve_within, ScopedPathError};
+    use super::{resolve_within, ScopedPathError};
     use std::fs;
     use std::path::PathBuf;
 
@@ -182,7 +169,8 @@ mod tests {
     #[test]
     fn resolves_relative_and_absolute_paths_inside_root() {
         let fixture = Fixture::new();
-        let expected = fs::canonicalize(fixture.0.join("out/file.txt")).unwrap();
+        let expected =
+            crate::util::native_path::canonicalize(fixture.0.join("out/file.txt")).unwrap();
         for path in [
             PathBuf::from("out/file.txt"),
             fixture.0.join("out/file.txt"),
@@ -199,6 +187,22 @@ mod tests {
             resolve_within(&fixture.0, &outside.0.join("out/file.txt")),
             Err(ScopedPathError::Escapes)
         ));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_path_on_another_computer_is_refused_before_it_is_looked_up() {
+        let fixture = Fixture::new();
+        for path in [
+            r"\\harborline.invalid\share\logo.png",
+            "//harborline.invalid/share/logo.png",
+            r"\\?\UNC\harborline.invalid\share\logo.png",
+        ] {
+            assert!(matches!(
+                resolve_within(&fixture.0, &PathBuf::from(path)),
+                Err(ScopedPathError::Escapes)
+            ));
+        }
     }
 
     #[test]
@@ -232,16 +236,16 @@ mod tests {
             .unwrap();
         std::os::unix::fs::symlink(&outside.0, fixture.0.join("escape")).unwrap();
         assert!(resolve_within(&fixture.0, &PathBuf::from("escape.txt")).is_err());
-        assert!(open_within(&fixture.0, &PathBuf::from("escape.txt")).is_err());
-        assert!(open_within(&fixture.0, &PathBuf::from("escape/out/file.txt")).is_err());
+        assert!(super::open_within(&fixture.0, &PathBuf::from("escape.txt")).is_err());
+        assert!(super::open_within(&fixture.0, &PathBuf::from("escape/out/file.txt")).is_err());
     }
 
     #[cfg(unix)]
     #[test]
     fn rejects_a_file_swapped_for_an_in_root_symlink_after_canonicalization() {
         let fixture = Fixture::new();
-        let root = fs::canonicalize(&fixture.0).unwrap();
-        let path = fs::canonicalize(root.join("out/file.txt")).unwrap();
+        let root = crate::util::native_path::canonicalize(&fixture.0).unwrap();
+        let path = crate::util::native_path::canonicalize(root.join("out/file.txt")).unwrap();
         let relative = path.strip_prefix(&root).unwrap();
         fs::rename(&path, root.join("original.txt")).unwrap();
         std::os::unix::fs::symlink(root.join("original.txt"), &path).unwrap();
@@ -252,8 +256,8 @@ mod tests {
     #[test]
     fn rejects_a_directory_swapped_for_an_in_root_symlink_after_canonicalization() {
         let fixture = Fixture::new();
-        let root = fs::canonicalize(&fixture.0).unwrap();
-        let path = fs::canonicalize(root.join("out/file.txt")).unwrap();
+        let root = crate::util::native_path::canonicalize(&fixture.0).unwrap();
+        let path = crate::util::native_path::canonicalize(root.join("out/file.txt")).unwrap();
         let relative = path.strip_prefix(&root).unwrap();
         fs::rename(root.join("out"), root.join("original")).unwrap();
         std::os::unix::fs::symlink(root.join("original"), root.join("out")).unwrap();
@@ -264,7 +268,7 @@ mod tests {
     #[test]
     fn opens_a_file_inside_the_root_through_the_confined_open() {
         let fixture = Fixture::new();
-        let root = fs::canonicalize(&fixture.0).unwrap();
+        let root = crate::util::native_path::canonicalize(&fixture.0).unwrap();
         let mut file = super::open_confined(&root, &PathBuf::from("out/file.txt")).unwrap();
         let mut body = String::new();
         std::io::Read::read_to_string(&mut file, &mut body).unwrap();
@@ -277,7 +281,9 @@ mod tests {
     fn refuses_a_folder_swapped_for_a_junction_after_canonicalization() {
         let fixture = Fixture::new();
         let outside = Fixture::new();
-        let root = super::without_verbatim_disk(fs::canonicalize(&fixture.0).unwrap());
+        let root = super::without_verbatim_disk(
+            crate::util::native_path::canonicalize(&fixture.0).unwrap(),
+        );
         fs::rename(root.join("out"), root.join("original")).unwrap();
         let made = std::process::Command::new("cmd")
             .arg("/C")
@@ -295,12 +301,12 @@ mod tests {
         fs::remove_dir(root.join("out")).unwrap();
     }
 
-    #[cfg(not(unix))]
+    #[cfg(not(any(unix, windows)))]
     #[test]
     fn refuses_strict_opens_on_unsupported_platforms() {
         let fixture = Fixture::new();
         assert!(matches!(
-            open_within(&fixture.0, &PathBuf::from("out/file.txt")),
+            super::open_within(&fixture.0, &PathBuf::from("out/file.txt")),
             Err(ScopedPathError::Unsupported)
         ));
     }

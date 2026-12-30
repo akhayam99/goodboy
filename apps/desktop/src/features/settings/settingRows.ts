@@ -18,6 +18,10 @@ import { VOICE_WORDS_ROW } from './voiceWordsRow';
 import type { RulesSection } from '../workspace/rulesSection';
 import type { WorkspaceTab } from '../workspace/workspaceTab';
 import { fieldDef } from './workspaceSettings/fields';
+import { VOICE_MODEL_COPY } from './voiceModelCopy';
+import type { SystemThing } from '../../shared/platform/offers';
+import { isOffered } from '../../shared/platform/isOffered';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export type SettingRowPage =
   | {
@@ -39,6 +43,7 @@ export type SettingRow = {
   readonly formerNames: ReadonlyArray<string>;
   readonly words: ReadonlyArray<string>;
   readonly field: WorkspaceSettingField | null;
+  readonly needs?: SystemThing;
 };
 
 type RowParams = {
@@ -49,6 +54,7 @@ type RowParams = {
   readonly band: string | null;
   readonly formerNames?: ReadonlyArray<string>;
   readonly field?: WorkspaceSettingField;
+  readonly needs?: SystemThing;
 };
 
 const row = ({ formerNames = [], field, ...entry }: RowParams): SettingRow => ({
@@ -135,6 +141,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: GENERAL,
     band: 'When an agent needs you',
     formerNames: ['Dock badge'],
+    needs: 'iconNumber',
   }),
   row({
     key: 'reopen-last',
@@ -159,6 +166,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: VOICE,
     band: 'Meetings',
     formerNames: ['Transcription language'],
+    needs: 'transcripts',
   }),
   row({
     key: 'open-editor',
@@ -183,6 +191,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   row({
     key: 'links-open',
+    needs: 'browserPane',
     label: NAMES.linksInSession,
     help: 'Where a click opens. Command-click opens the other one.',
     page: DEVTOOLS,
@@ -207,7 +216,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'search-index',
     label: 'Index',
-    help: 'Kept up to date as you work. Never leaves this Mac.',
+    help: `Kept up to date as you work. Never leaves this ${computerWord()}.`,
     page: STORAGE,
     band: 'Search',
     formerNames: ['Search index'],
@@ -277,6 +286,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
       'Voice language',
       'Language of the voice',
     ],
+    needs: 'talking',
   }),
   row({
     key: REPLY_VOICE_ROW,
@@ -285,6 +295,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: VOICE,
     band: `Talking to ${NAMES.assistant}`,
     formerNames: [...formerNamesOf(NAMES.replyVoice), 'Spoken answers'],
+    needs: 'replyVoice',
   }),
   row({
     key: REPLY_IN_CALLS_ROW.key,
@@ -292,6 +303,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     help: REPLY_IN_CALLS_ROW.help,
     page: VOICE,
     band: `Talking to ${NAMES.assistant}`,
+    needs: 'replyVoice',
   }),
   row({
     key: VOICE_WORDS_ROW.key,
@@ -299,6 +311,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     help: VOICE_WORDS_ROW.help,
     page: VOICE,
     band: `Talking to ${NAMES.assistant}`,
+    needs: 'talking',
   }),
   row({
     key: 'pair-iphone',
@@ -307,6 +320,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: IPHONE,
     band: null,
     formerNames: ['iPhone', 'Phone', 'Companion'],
+    needs: 'phone',
   }),
   row({
     key: 'workspace-name',
@@ -549,11 +563,11 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   }),
   row({
     key: 'voice-model',
-    label: `${NAMES.assistant}, when you speak`,
-    help: `The model that answers when you speak to ${NAMES.assistant}.`,
+    label: VOICE_MODEL_COPY.label,
+    help: VOICE_MODEL_COPY.help,
     page: MODELS,
     band: 'Who works with what',
-    formerNames: ['Voice model', 'Assistant model'],
+    formerNames: [...(isOffered({ thing: 'talking' }) ? ['Voice model'] : []), 'Assistant model'],
   }),
   row({
     key: 'models-in-workflows',

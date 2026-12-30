@@ -1,4 +1,4 @@
-import { toolClassOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 import type { AnsweredAsk } from '../../../features/permissions/askBatchOf';
 import { denialNoticeOf } from './denialNoticeOf';
 
@@ -15,7 +15,7 @@ const answerLineOf = ({ ask }: LineParams): string => {
   if (ask.decision === 'deny') {
     return denialNoticeOf({ toolName: ask.toolName, reason: ask.reason ?? '' });
   }
-  if (ask.scope === 'once' && toolClassOf({ toolName: ask.toolName }) === 'edit') {
+  if (ask.scope === 'once' && askReader().toolClassOf({ toolName: ask.toolName }) === 'edit') {
     return `Permission for exactly that ${ask.toolName} is granted. Make the same change again, with the same text.`;
   }
   return ask.scope === 'once'

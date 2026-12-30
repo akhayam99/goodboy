@@ -1,6 +1,7 @@
-import { onceGrantOf, type ActionTarget } from '@goodboy/core/permissions';
+import type { ActionTarget } from '@goodboy/core/permissions';
 import { acpAgentIdOf } from '@goodboy/core/providers';
 import type { AgentId, ProviderRunId, SessionId } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
 import { onceLimitsOf, type OnceLimitsState } from './onceLimitsOf';
 
 type Params = ActionTarget & {
@@ -20,7 +21,7 @@ export const onceGrantFor = ({
 }: Params): string | null => {
   const { isNameOnly } = onceLimitsOf({ state, sessionId, agentId, runId });
   const model = agentId === null ? undefined : state.runRouting[agentId]?.[runId]?.model;
-  return onceGrantOf({
+  return askReader().onceGrantOf({
     toolName,
     input,
     nameOnlyAgent: isNameOnly ? acpAgentIdOf({ model: model ?? '' }) : null,

@@ -1,3 +1,8 @@
+import { isAbsolutePath, placeKeyOf } from '@goodboy/types/helpers';
+import { isDiskRoot } from '../../shared/utils/nativePath/isDiskRoot';
+import { isPathInside } from '../../shared/utils/nativePath/isPathInside';
+import { trimTrailingSeparators } from '../../store/slices/terminal/terminalOwner';
+
 export type ChatFolder = {
   readonly workingDir: string;
   readonly readRoots: ReadonlyArray<string>;
@@ -11,34 +16,22 @@ type PathParams = {
   readonly path: string;
 };
 
-const trimTrailingSlash = ({ path }: PathParams): string => {
-  const trimmed = path.trim();
-  const withoutSlash = trimmed.replace(/\/+$/, '');
-  return withoutSlash === '' ? trimmed : withoutSlash;
-};
-
-const isUsable = ({ path }: PathParams): boolean => path.startsWith('/') && path !== '/';
-
-type InsideParams = {
-  readonly root: string;
-  readonly folder: string;
-};
-
-const isInside = ({ root, folder }: InsideParams): boolean =>
-  root === folder || root.startsWith(`${folder}/`);
+const isUsable = ({ path }: PathParams): boolean =>
+  isAbsolutePath({ path }) && !isDiskRoot({ path });
 
 export const chatWorkingFolder = ({ roots }: Params): ChatFolder | null => {
-  const cleaned = [
-    ...new Set(
-      roots.map((path) => trimTrailingSlash({ path })).filter((path) => isUsable({ path })),
-    ),
-  ];
-  const [workingDir] = cleaned;
+  const usable = roots.map((path) => path.trim()).filter((path) => isUsable({ path }));
+  const byPlace = new Map<string, string>();
+  for (const path of usable) {
+    const key = placeKeyOf({ path });
+    byPlace.set(key, byPlace.get(key) ?? trimTrailingSeparators({ path }));
+  }
+  const [workingDir, ...others] = byPlace.values();
   if (workingDir === undefined) {
     return null;
   }
   return {
     workingDir,
-    readRoots: cleaned.filter((root) => !isInside({ root, folder: workingDir })),
+    readRoots: others.filter((path) => !isPathInside({ path, root: workingDir })),
   };
 };

@@ -1,5 +1,6 @@
 import type { ArtifactKind, WorktreeRemovalReason } from '@goodboy/types';
 import { countNoun } from '../../shared/utils/countNoun';
+import { ANOTHER_REPOSITORY_REASON } from '../worktree/anotherRepositoryReason';
 import { COMMITS_ON_NO_BRANCH_REASON } from '../worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../worktree/ignoredFilesReason';
 import type {
@@ -7,6 +8,8 @@ import type {
   StorageFolderStatus,
   StorageFolderWhy,
 } from '../../store/slices/storage/types';
+import { isOfAnotherRepository } from './isOfAnotherRepository';
+import { computerWord } from '../../shared/platform/computerWord';
 
 const WHY_LABEL = {
   'active-session': 'Session in progress',
@@ -69,7 +72,9 @@ export const folderStatusLabel = ({ folder, status, liveTerminals }: StatusParam
     case 'operation':
       return 'A git operation is in progress';
     case 'not-tracked':
-      return "Git doesn't track this folder";
+      return isOfAnotherRepository({ folder })
+        ? 'May belong to another repository'
+        : "Git doesn't track this folder";
     case 'unavailable':
       return "Couldn't check this folder";
     default: {
@@ -86,7 +91,7 @@ export const localCommitsNote = ({ folder }: FolderParams): string | null => {
   }
   const branch = folder.branch === '' ? 'the branch' : folder.branch;
   const commits = count === 1 ? '1 commit' : `${count} commits`;
-  return `${commits} only on this Mac, they stay on ${branch}`;
+  return `${commits} only on this ${computerWord()}, they stay on ${branch}`;
 };
 
 export const ARTIFACT_KIND_LABEL = {
@@ -104,6 +109,7 @@ const REASON_COPY: ReadonlyArray<readonly [WorktreeRemovalReason, string]> = [
   ['untracked-files', 'it has changes not committed'],
   ['ignored-files', IGNORED_FILES_REASON],
   ['commits-on-no-branch', COMMITS_ON_NO_BRANCH_REASON],
+  ['different-repository', ANOTHER_REPOSITORY_REASON],
   ['not-registered', "git doesn't track it"],
   ['locked', 'git locked it'],
   ['status-unavailable', "its git status couldn't be read"],

@@ -5,10 +5,13 @@ use super::exclude::ensure_goodboy_excluded;
 use super::foreign::{add_remote_backed_worktree, attachable_source, BranchSource};
 use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
+use super::remove::forget_missing_with;
+use super::root::requested_parent;
 use super::slug::sanitize_slug;
 use super::types::{CreateArgs, CreatedWorktree, WorktreeInfo};
 use crate::proc::git::{ref_argument_problem, END_OF_OPTIONS};
 use crate::repo_trust::outside_code;
+use crate::util::native_path::folder_name_of;
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -30,6 +33,11 @@ pub(super) fn branch_checkout_path_with(
         .map(|entry| entry.path)
 }
 
+fn branch_name_kept_here(name: &str) -> String {
+    let segments: Vec<String> = name.split('/').map(folder_name_of).collect();
+    segments.join("/")
+}
+
 pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktree, WorktreeError> {
     let repo_path = PathBuf::from(&args.repo_path);
     if !repo_path.exists() {
@@ -42,7 +50,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         return Err(WorktreeError::NoCommit(args.repo_path.clone()));
     }
 
-    let new_branch_name = args.branch_name.trim().to_string();
+    let new_branch_name = branch_name_kept_here(args.branch_name.trim());
     let existing_branch = args
         .existing_branch
         .as_deref()
@@ -63,10 +71,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         .map(|b| b.to_string())
         .unwrap_or_else(|| new_branch_name.clone());
 
-    let parent = args
-        .parent_dir
-        .map(PathBuf::from)
-        .unwrap_or_else(|| repo_path.join(".goodboy").join("worktrees"));
+    let parent = requested_parent(&repo_path, args.parent_dir.map(PathBuf::from));
     let slug = sanitize_slug(&branch_name);
     let explicit_dir = args
         .dir_name
@@ -74,15 +79,24 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         .map(str::trim)
         .filter(|s| !s.is_empty());
     let worktree_path = match explicit_dir {
-        Some(name) => parent.join(sanitize_slug(name)),
-        None => parent.join(&slug),
+        Some(name) => parent.join(folder_name_of(&sanitize_slug(name))),
+        None => parent.join(folder_name_of(&slug)),
     };
 
     if worktree_path.starts_with(&repo_path) {
         ensure_goodboy_excluded(&repo_path);
     }
 
-    if let Some(existing) = find_existing(&repo_path, &worktree_path)? {
+    let existing = find_existing(&repo_path, &worktree_path)?;
+    let is_record_alone = cfg!(windows)
+        && existing
+            .as_ref()
+            .is_some_and(|found| found.branch.is_some())
+        && std::fs::symlink_metadata(&worktree_path).is_err();
+    if is_record_alone {
+        forget_missing_with(&repo_path, &worktree_path, &mut |cwd, args| git(cwd, args))?;
+    }
+    if let Some(existing) = existing.filter(|_| !is_record_alone) {
         return Ok(CreatedWorktree {
             worktree_path: existing.path,
             branch_name: existing.branch.unwrap_or(branch_name),
@@ -371,7 +385,7 @@ fn find_existing(
     let entries = parse_porcelain(&stdout);
     Ok(entries
         .into_iter()
-        .find(|w| Path::new(&w.path) == worktree_path))
+        .find(|w| crate::util::native_path::same(Path::new(&w.path), worktree_path)))
 }
 
 pub(super) fn try_fetch_origin(repo_path: &Path, base: &str) -> Option<String> {

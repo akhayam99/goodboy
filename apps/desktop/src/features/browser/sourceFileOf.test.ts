@@ -72,6 +72,31 @@ describe('sourceFileOf', () => {
     ).toBe('src/lib/poll.ts:31');
   });
 
+  it('maps a frame of a windows server into its worktree', () => {
+    const row = rowOf(SESSION);
+    expect(
+      sourceFileOf({
+        url: 'http://localhost:5173/src/lib/poll.ts',
+        line: 31,
+        sessionId: SESSION,
+        rows: [
+          {
+            ...row,
+            owner: {
+              kind: 'script',
+              spawnId: 'spawn-1',
+              ledgerKind: 'script',
+              sessionId: SESSION,
+              worktreePath: 'C:\\work\\payments-api',
+              projectId: null,
+            },
+          },
+        ],
+        processes: [processOf('c:/work/payments-api/apps/web')],
+      }),
+    ).toBe('apps/web/src/lib/poll.ts:31');
+  });
+
   it('reads library and tool paths as not ours', () => {
     expect(fileOf('http://localhost:5173/node_modules/.vite/deps/react-dom.js?v=4f2a')).toBeNull();
     expect(fileOf('http://localhost:5173/@vite/client')).toBeNull();

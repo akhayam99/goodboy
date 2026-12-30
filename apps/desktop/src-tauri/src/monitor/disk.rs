@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::path::Path;
-use std::process::Command;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
+use super::folder_size::{size_until, FolderSize};
 use crate::util::MessageError;
 
 const DISK_DEADLINE: Duration = Duration::from_secs(20);
@@ -60,7 +60,13 @@ fn measure(path: &str, deadline: Duration) -> DiskUsage {
     if !Path::new(path).is_dir() {
         return DiskUsage::of(path, None, DiskState::Missing);
     }
-    let mut command = Command::new("du");
+    if cfg!(windows) {
+        return match size_until(Path::new(path), Instant::now() + deadline) {
+            FolderSize::Whole(bytes) => DiskUsage::of(path, Some(bytes), DiskState::Measured),
+            FolderSize::OutOfTime => DiskUsage::of(path, None, DiskState::TimedOut),
+        };
+    }
+    let mut command = crate::proc::program::program("du");
     command.args(["-sk", path]);
     match crate::proc::probe::run(command, Instant::now() + deadline) {
         Ok(output) => usage_of_output(path, output.timed_out, &output.stdout),
@@ -154,7 +160,6 @@ mod tests {
         assert_eq!(fresh(&cache, "/other", start), None);
     }
 
-    #[cfg(unix)]
     #[test]
     fn a_folder_with_a_file_reports_at_least_the_file_size() {
         let folder = std::env::temp_dir().join(format!("goodboy-disk-{}", std::process::id()));

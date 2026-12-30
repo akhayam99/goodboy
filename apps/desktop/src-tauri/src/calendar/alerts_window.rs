@@ -427,7 +427,10 @@ pub(crate) fn show_chip(app: &AppHandle) -> Result<bool, CalendarError> {
         book.ask(spot);
         book.anchor_or(anchor);
     }
-    let window = WebviewWindowBuilder::new(app, CHIP_LABEL, WebviewUrl::App("index.html".into()))
+    let builder = WebviewWindowBuilder::new(app, CHIP_LABEL, WebviewUrl::App("index.html".into()));
+    #[cfg(windows)]
+    let builder = builder.scroll_bar_style(tauri::webview::ScrollBarStyle::FluentOverlay);
+    let window = builder
         .title("Goodboy call")
         .inner_size(size.width, size.height)
         .position(spot.x, spot.y)

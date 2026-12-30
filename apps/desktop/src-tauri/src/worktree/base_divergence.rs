@@ -223,7 +223,7 @@ pub(super) fn base_divergence_with(
 }
 
 fn coalesce_key(p: &Path, base_branch: Option<&str>) -> String {
-    let canonical = std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let canonical = crate::util::native_path::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     format!(
         "{}\u{0}{}",
         canonical.to_string_lossy(),

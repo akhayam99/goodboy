@@ -99,6 +99,17 @@ pub async fn claude_usage_probe() -> Result<UsageProbeOutput, UsageProbeError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::proc::play::player_argv;
+
+    fn probe_a_player(
+        script: &str,
+        deadline: Instant,
+    ) -> Result<UsageProbeOutput, UsageProbeError> {
+        let cwd = std::env::temp_dir().to_string_lossy().into_owned();
+        let argv = player_argv(script);
+        let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+        run_probe_until(&cwd, &argv, deadline)
+    }
 
     #[test]
     fn run_probe_until_reports_missing_binary_as_spawn_failed() {
@@ -113,31 +124,20 @@ mod tests {
 
     #[test]
     fn run_probe_until_captures_stdout_on_success() {
-        let cwd = std::env::temp_dir().to_string_lossy().into_owned();
-        let result = run_probe_until(&cwd, &["echo", "hello"], Instant::now() + PROBE_TIMEOUT);
-        let output = result.expect("echo should succeed");
-        assert_eq!(output.stdout.trim(), "hello");
+        let output = probe_a_player("say:hello exit:0", Instant::now() + PROBE_TIMEOUT)
+            .expect("the program should succeed");
+        assert!(output.stdout.lines().any(|line| line == "hello"));
     }
 
     #[test]
     fn run_probe_until_times_out_on_a_slow_command() {
-        let cwd = std::env::temp_dir().to_string_lossy().into_owned();
-        let result = run_probe_until(
-            &cwd,
-            &["sleep", "5"],
-            Instant::now() + Duration::from_millis(200),
-        );
+        let result = probe_a_player("wait:90000", Instant::now() + Duration::from_millis(200));
         assert!(matches!(result, Err(UsageProbeError::TimedOut)));
     }
 
     #[test]
     fn run_probe_until_reports_a_failing_exit_as_non_zero() {
-        let cwd = std::env::temp_dir().to_string_lossy().into_owned();
-        let result = run_probe_until(
-            &cwd,
-            &["sh", "-c", "echo boom >&2; exit 1"],
-            Instant::now() + PROBE_TIMEOUT,
-        );
+        let result = probe_a_player("complain:boom exit:1", Instant::now() + PROBE_TIMEOUT);
         match result {
             Err(UsageProbeError::NonZeroExit(msg)) => assert!(msg.contains("boom")),
             other => panic!("expected NonZeroExit, got {other:?}"),

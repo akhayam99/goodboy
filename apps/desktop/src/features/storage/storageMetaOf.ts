@@ -1,4 +1,5 @@
 import { formatBytes } from '../../shared/utils/formatBytes';
+import { computerWord } from '../../shared/platform/computerWord';
 
 type Params = {
   readonly totalBytes: number;
@@ -15,7 +16,9 @@ export const storageMetaOf = ({
   isAllScope,
   freeBytes,
 }: Params): string => {
-  const place = isAllScope ? 'on this Mac' : `in ${workspaceName ?? 'this workspace'}`;
+  const place = isAllScope
+    ? `on this ${computerWord()}`
+    : `in ${workspaceName ?? 'this workspace'}`;
   const total = `${formatBytes({ bytes: totalBytes })} ${place}`;
   if (freeBytes === null || freeBytes >= LOW_DISK_BYTES) {
     return total;

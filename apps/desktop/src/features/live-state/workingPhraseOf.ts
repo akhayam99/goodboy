@@ -1,4 +1,7 @@
+import { askReader } from '../../shared/platform/askReader';
 import { NAMES } from '../../shared/utils/names';
+import { baseNameOf } from '../../shared/utils/nativePath/baseNameOf';
+import { isWindows } from '../../shared/platform/isWindows';
 import { commandWordsOf } from './commandWordsOf';
 
 export type LastTool = Readonly<{
@@ -24,7 +27,10 @@ type TextParams = {
   readonly text: string;
 };
 
-const basenameOf = ({ text }: TextParams): string => text.split('/').filter(Boolean).at(-1) ?? text;
+const shownNameOf = ({ text }: TextParams): string => {
+  const name = baseNameOf({ path: text });
+  return name === '' ? text : name;
+};
 
 export const workingPhraseOf = ({
   tool,
@@ -40,15 +46,23 @@ export const workingPhraseOf = ({
   }
   const name = tool.name.toLowerCase();
   const where = project === null ? '' : ` in ${project}`;
-  if (SHELL_TOOLS.has(name)) {
-    const words = tool.command === null ? null : commandWordsOf({ text: tool.command });
+  const shell = askReader().commandToolOf({ toolName: tool.name })?.shell ?? null;
+  if (shell !== null || SHELL_TOOLS.has(name)) {
+    const words =
+      tool.command === null
+        ? null
+        : commandWordsOf({
+            text: tool.command,
+            isPowerShell: shell === 'powershell',
+            isWindows: isWindows(),
+          });
     return words === null ? `Running a command${where}` : `Running ${words}${where}`;
   }
   if (READ_TOOLS.has(name) && tool.path !== null) {
-    return `Reading ${basenameOf({ text: tool.path })}`;
+    return `Reading ${shownNameOf({ text: tool.path })}`;
   }
   if (EDIT_TOOLS.has(name) && tool.path !== null) {
-    return `Editing ${basenameOf({ text: tool.path })}`;
+    return `Editing ${shownNameOf({ text: tool.path })}`;
   }
   if (SEARCH_TOOLS.has(name)) {
     return 'Searching the code';

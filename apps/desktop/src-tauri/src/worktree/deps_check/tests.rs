@@ -258,7 +258,7 @@ mod authorization {
     }
 
     fn repo(name: &str) -> PathBuf {
-        let root = std::fs::canonicalize(folder(name)).expect("root");
+        let root = crate::util::native_path::canonicalize(folder(name)).expect("root");
         git_ok(&root, &["init", "-b", "main"]);
         git_ok(&root, &["config", "user.email", "test@example.com"]);
         git_ok(&root, &["config", "user.name", "test"]);

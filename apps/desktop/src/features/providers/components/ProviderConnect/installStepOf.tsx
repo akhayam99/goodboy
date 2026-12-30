@@ -4,6 +4,7 @@ import type { ConnectStep } from '../../../connect/connectStep';
 import { ACTIVE_CONNECT_PHASES } from '../../../../store/slices/providers/types';
 import type { AgentFacts } from './agentFacts';
 import { InstallCommand } from './InstallCommand';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = {
   readonly facts: AgentFacts;
@@ -80,7 +81,7 @@ export const installStepOf = ({
   }
   switch (install.kind) {
     case 'ready':
-      return { id: ID, status: 'done', title: `${product} is on this Mac` };
+      return { id: ID, status: 'done', title: `${product} is on this ${computerWord()}` };
     case 'broken':
       return {
         id: ID,

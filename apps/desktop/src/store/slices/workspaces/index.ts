@@ -2,7 +2,6 @@ import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addWorkspace } from './addWorkspace';
 import { checkReconnectCandidate } from './checkReconnectCandidate';
 import { createWorkspace } from './createWorkspace';
-import { createWorkspaceWithFolders } from './createWorkspaceWithFolders';
 import { disconnectWorkspace } from './disconnectWorkspace';
 import { loadDisconnectedWorkspaces } from './loadDisconnectedWorkspaces';
 import { loadWorkspacePermissionDefault } from './loadWorkspacePermissionDefault';
@@ -18,6 +17,7 @@ import { setWorkspacePermissionDefault } from './setWorkspacePermissionDefault';
 import { updateWorkspaceProfile } from './updateWorkspaceProfile';
 import { wipeLocalDatabase } from './wipeLocalDatabase';
 import { writeWorkspaceSettings } from './writeWorkspaceSettings';
+import { onDemandActions } from '../../onDemandActions';
 import type { SliceDeps } from '../../slice-types';
 import type { AppState } from '../../types';
 
@@ -28,11 +28,17 @@ type WorkspacesDeps = SliceDeps & {
 export const createWorkspacesSlice = ({ set, get, initialState }: WorkspacesDeps) => {
   const permissionReads = createLatestOnly();
   const profileReads = createLatestOnly();
+  const later = onDemandActions({
+    get,
+    title: "Couldn't create the workspace",
+    load: async () =>
+      (await import('./createWorkspaceWithFolders')).createWorkspaceWithFolders(set, get),
+  });
   return {
     addWorkspace: addWorkspace(set, get),
     checkReconnectCandidate: checkReconnectCandidate(get),
     createWorkspace: createWorkspace(set, get),
-    createWorkspaceWithFolders: createWorkspaceWithFolders(set, get),
+    createWorkspaceWithFolders: later((create) => create),
     disconnectWorkspace: disconnectWorkspace(set, get),
     loadDisconnectedWorkspaces: loadDisconnectedWorkspaces(set),
     loadWorkspacePermissionDefault: loadWorkspacePermissionDefault({ set, reads: permissionReads }),

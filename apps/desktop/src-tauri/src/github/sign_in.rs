@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use super::{GithubError, GH_BIN, NETWORK_MARKERS};
 use crate::live_child::{self, LiveChild, LiveChildRegistry};
+use crate::proc::tree::Road;
 
 const VERIFICATION_URL: &str = "https://github.com/login/device";
 const CODE_WAIT: Duration = Duration::from_secs(30);
@@ -217,7 +218,7 @@ impl SignInDesk {
             std::thread::spawn(move || std::io::copy(&mut stdout, &mut std::io::sink()));
         }
         let stderr = child.stderr.take();
-        let live = LiveChild::new(child);
+        let live = LiveChild::new(child.on(Road::Shell));
         live_child::register(&self.live, &run_id, &live);
         *self.locked() = Some(Run {
             id: run_id.clone(),

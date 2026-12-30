@@ -5,6 +5,7 @@ use thiserror::Error;
 
 use crate::ignore_file::{append_ignore_entries, IgnoreWriteError, GOODBOY_IGNORE_ENTRY};
 use crate::proc::git::Git;
+use crate::util::native_path::from_git;
 use crate::worktree::{ensure_goodboy_excluded, exclude_file_path, remove_goodboy_exclude_entry};
 
 const PROBE_PATH: &str = ".goodboy/worktrees/probe";
@@ -122,23 +123,17 @@ fn global_excludes_path(home: &Path) -> PathBuf {
 }
 
 fn same_path(left: &Path, right: &Path) -> bool {
-    let canonical_left = std::fs::canonicalize(left).unwrap_or_else(|_| left.to_path_buf());
-    let canonical_right = std::fs::canonicalize(right).unwrap_or_else(|_| right.to_path_buf());
+    let canonical_left =
+        crate::util::native_path::canonicalize(left).unwrap_or_else(|_| left.to_path_buf());
+    let canonical_right =
+        crate::util::native_path::canonicalize(right).unwrap_or_else(|_| right.to_path_buf());
     canonical_left == canonical_right
 }
 
 fn parse_hit(stdout: &str, repo_root: &Path, home: &Path) -> GoodboyIgnoreStatus {
-    let descriptor = stdout
-        .lines()
-        .next()
-        .unwrap_or("")
-        .split('\t')
-        .next()
-        .unwrap_or("");
-    let mut parts = descriptor.rsplitn(3, ':');
-    parts.next();
-    let line = parts.next().and_then(|value| value.parse::<u32>().ok());
-    let file = parts.next().unwrap_or("").trim();
+    let mut fields = stdout.split('\0');
+    let file = fields.next().unwrap_or_default();
+    let line = fields.next().and_then(|value| value.parse::<u32>().ok());
     if file.is_empty() {
         return GoodboyIgnoreStatus {
             source: GoodboyIgnoreSource::Unknown,
@@ -146,7 +141,7 @@ fn parse_hit(stdout: &str, repo_root: &Path, home: &Path) -> GoodboyIgnoreStatus
             line: None,
         };
     }
-    let file_path = repo_root.join(file);
+    let file_path = repo_root.join(from_git(file));
     let project_gitignore = repo_root.join(".gitignore");
     if same_path(&file_path, &project_gitignore) {
         return GoodboyIgnoreStatus {
@@ -183,7 +178,8 @@ pub(crate) fn check_status(
     home: &Path,
 ) -> Result<GoodboyIgnoreStatus, GoodboyIgnoreError> {
     let output = Git::new()
-        .args(["check-ignore", "-v", "--no-index", PROBE_PATH])
+        .args(["check-ignore", "-v", "-z", "--stdin", "--no-index"])
+        .input(PROBE_PATH)
         .cwd(repo_root)
         .env("HOME", home)
         .env_remove("XDG_CONFIG_HOME")
@@ -304,6 +300,19 @@ mod tests {
     use super::{apply, check_status, GoodboyIgnoreSource};
     use std::path::PathBuf;
 
+    #[test]
+    fn finds_the_global_ignore_file_in_a_home_with_an_accent() {
+        let home = test_home("Zo\u{eb} \u{c0}lvarez");
+        let repo = test_repo("accent");
+
+        let status = apply(&repo, &home, "global").unwrap();
+
+        assert_eq!(status.source, GoodboyIgnoreSource::Global);
+        assert_eq!(status.line, Some(1));
+        std::fs::remove_dir_all(&home).unwrap();
+        std::fs::remove_dir_all(&repo).unwrap();
+    }
+
     fn test_home(name: &str) -> PathBuf {
         let home = std::env::temp_dir().join(format!(
             "goodboy-ignore-home-{name}-{}-{}",
@@ -414,11 +423,9 @@ mod tests {
         std::fs::remove_dir_all(&repo).unwrap();
     }
 
+    #[cfg(unix)]
     #[test]
     fn refuses_a_symlinked_project_gitignore() {
-        if !cfg!(unix) {
-            return;
-        }
         let home = test_home("symlink");
         let repo = test_repo("symlink");
         std::os::unix::fs::symlink(repo.join("missing"), repo.join(".gitignore")).unwrap();

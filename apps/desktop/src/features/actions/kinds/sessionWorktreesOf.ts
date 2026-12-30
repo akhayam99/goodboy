@@ -1,4 +1,5 @@
 import type { SessionFacts } from './session';
+import { folderNameOf } from '../../../shared/utils/nativePath/folderNameOf';
 
 export type SessionWorktree = {
   readonly id: string;
@@ -25,11 +26,7 @@ export const sessionWorktreesOf = ({ facts }: Params): ReadonlyArray<SessionWork
   }
   return facts.worktreePaths.map((path) => ({
     id: path,
-    name:
-      path
-        .split('/')
-        .filter((part) => part !== '')
-        .at(-1) ?? path,
+    name: folderNameOf({ path }),
     branch: null,
     path,
   }));

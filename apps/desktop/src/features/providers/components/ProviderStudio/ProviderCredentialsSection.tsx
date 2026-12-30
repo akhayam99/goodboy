@@ -15,6 +15,7 @@ import {
 import { KeyRound, Plus, Trash2 } from '@goodboy/ui/icons';
 import { type CredentialId, type ProviderId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { computerWord } from '../../../../shared/platform/computerWord';
 import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
@@ -129,7 +130,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
                 role="danger"
                 icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
                 title={`Remove "${c.label}"?`}
-                description="Removes this API key from this Mac. A key in use is kept."
+                description={`Removes this API key from this ${computerWord()}. A key in use is kept.`}
                 confirmLabel={`Remove ${c.label}`}
                 isOpen={armedId === c.id}
                 onConfirm={() => onDelete(c.id)}

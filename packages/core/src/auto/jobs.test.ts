@@ -78,7 +78,7 @@ describe('the JOBS table', () => {
 describe('the brief of a job', () => {
   it('equals the row: the job, its area, what is yours and what is not', () => {
     for (const job of AUTO_JOBS) {
-      const brief = jobBriefOf({ job, area: 'payments-api' });
+      const brief = jobBriefOf({ job, area: 'payments-api', isWindows: false });
       expect(brief).toContain(`Job: ${job} in payments-api. Yours: ${JOBS[job].yours}.`);
       expect(brief).toContain(`Not yours: ${JOBS[job].notYours}.`);
       for (const crossing of JOBS[job].crossings) {
@@ -89,7 +89,7 @@ describe('the brief of a job', () => {
 
   it('never makes a child fail when the work is not its own', () => {
     for (const job of AUTO_JOBS) {
-      const brief = jobBriefOf({ job, area: null });
+      const brief = jobBriefOf({ job, area: null, isWindows: false });
       expect(brief).toContain('do not do it and do not fail');
       expect(brief).toContain('needs="role:<job>"');
       expect(brief).not.toContain('agent run');
@@ -98,19 +98,21 @@ describe('the brief of a job', () => {
 
   it('forbids every job from starting a desktop app', () => {
     for (const job of AUTO_JOBS) {
-      expect(jobBriefOf({ job, area: null })).toContain('Never start a desktop app: no `open -a`');
+      expect(jobBriefOf({ job, area: null, isWindows: false })).toContain(
+        'Never start a desktop app: no `open -a`',
+      );
     }
   });
 
   it('tells the git job to run history and branch commands in its own shell', () => {
-    const brief = jobBriefOf({ job: 'git', area: null });
+    const brief = jobBriefOf({ job: 'git', area: null, isWindows: false });
     expect(brief).toContain('You run every history and branch command yourself in your shell');
     expect(brief).not.toMatch(/no shell|hand it|hand the/i);
   });
 
   it('prints the marker lines the job may emit and no other', () => {
     for (const job of AUTO_JOBS) {
-      const expected = jobExpectedOf({ role: job });
+      const expected = jobExpectedOf({ role: job, isWindows: false });
       for (const [kind, line] of Object.entries(AUTO_MARKER_LINES)) {
         const isHeld = markersOfJob({ job }).some((candidate) => candidate === kind);
         expect(expected.includes(line), `${job} ${kind}`).toBe(isHeld);
@@ -128,8 +130,11 @@ describe('the brief of a job', () => {
       inputs: [],
       revise: null,
       mountLabel: 'payments-api',
+      isWindows: false,
     });
-    expect(kickoff).toContain(jobBriefOf({ job: 'tester', area: 'payments-api' }));
+    expect(kickoff).toContain(
+      jobBriefOf({ job: 'tester', area: 'payments-api', isWindows: false }),
+    );
   });
 
   it('lists every job once in the menu', () => {

@@ -9,7 +9,8 @@ import { monitoringAttentionOf } from '../../../monitoring/monitoringAttentionOf
 import { monitoringSignalOf } from '../../../monitoring/monitoringSignalOf';
 import { runningTerminalCount } from '../../../terminal/runningTerminalCount';
 import { portsFactOf } from './portsFactOf';
-import { RAIL_TOOLS, type RailToolId } from './sessionTools';
+import { railToolsOf } from './railToolsOf';
+import type { RailToolId } from './sessionTools';
 import { SessionToolButton } from './SessionToolButton';
 import { railFocusMemo } from './railFocusMemo';
 import { toggleRailTool } from './toggleRailTool';
@@ -59,7 +60,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   );
   const hasAttention = useAppStore((state) => monitoringAttentionOf({ state }).length > 0);
   const drag = useRailToolDrag({ sessionId });
-  const tools = sessionId === null ? RAIL_TOOLS.filter((tool) => tool.pane !== 'ask') : RAIL_TOOLS;
+  const tools = railToolsOf({ sessionId });
   const count = tools.length;
   const [focusIndex, setFocusIndex] = useState(() =>
     Math.max(

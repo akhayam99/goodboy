@@ -23,8 +23,8 @@ const ACTIVE: Timeouts = Timeouts::PRODUCTION;
 
 #[cfg(test)]
 const ACTIVE: Timeouts = Timeouts {
-    connect: Duration::from_millis(300),
-    request: Duration::from_millis(600),
+    connect: crate::util::test_time::on_a_socket(Duration::from_millis(300)),
+    request: crate::util::test_time::on_a_socket(Duration::from_millis(600)),
 };
 
 const MAX_REDIRECTS: usize = 5;
@@ -220,7 +220,9 @@ pub(crate) mod test_support {
     use std::net::TcpListener;
     use std::time::Duration;
 
-    pub(crate) const OUTER_BOUND: Duration = Duration::from_secs(3);
+    use crate::util::test_time::on_a_socket;
+
+    pub(crate) const OUTER_BOUND: Duration = on_a_socket(Duration::from_secs(3));
 
     pub(crate) struct SilentServer {
         pub base: String,
@@ -299,8 +301,9 @@ pub(crate) mod test_support {
 
 #[cfg(test)]
 mod tests {
-    use super::test_support::{closed_base, silent_server, within_bound};
+    use super::test_support::{closed_base, silent_server, within_bound, OUTER_BOUND};
     use super::*;
+    use crate::util::test_time::on_a_socket;
     use std::time::Instant;
 
     #[test]
@@ -322,7 +325,7 @@ mod tests {
             .await
             .expect_err("a silent server must not answer");
         assert!(error.is_timeout());
-        assert!(started.elapsed() < Duration::from_secs(3));
+        assert!(started.elapsed() < OUTER_BOUND);
         assert_eq!(
             TransportFailure::from(&error),
             TransportFailure::Timeout("the server did not answer in time".to_string())
@@ -356,7 +359,7 @@ mod tests {
         server.abort();
         let error = outcome.expect_err("a stalled body must not finish");
         assert!(error.is_timeout());
-        assert!(started.elapsed() < Duration::from_secs(3));
+        assert!(started.elapsed() < OUTER_BOUND);
     }
 
     #[tokio::test]
@@ -596,7 +599,7 @@ mod tests {
             .await
             .expect_err("a silent server must not answer");
         assert!(error.is_timeout());
-        assert!(started.elapsed() < Duration::from_millis(1_500));
+        assert!(started.elapsed() < on_a_socket(Duration::from_millis(1_500)));
     }
 
     #[test]

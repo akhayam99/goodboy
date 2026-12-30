@@ -20,6 +20,7 @@ const base = (overrides: Partial<DelegationKickoffParams> = {}): DelegationKicko
   inputs: [],
   revise: null,
   mountLabel: 'mount-ledger-core (ledger-core, branch ak/ledger-export)',
+  isWindows: false,
   ...overrides,
 });
 
@@ -341,6 +342,7 @@ describe('the envelope a child is asked for', () => {
       inputs: [],
       revise: null,
       mountLabel: null,
+      isWindows: false,
     });
     expect(text).toContain('at most 3 short lines');
     expect(text).toContain('verdict="not_ok"');

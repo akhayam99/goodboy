@@ -14,7 +14,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { runTurn } from '../../../features/chat/turn';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyAgentTurnState } from '../sessions/sessionMutators';
-import { toRelPath } from './turnHelpers';
+import { displayPath } from '../../../shared/utils/display-path';
 import { recordRenderLoop } from './ownFailure/recordRenderLoop';
 import { selectWritableMounts } from '../project-mounts/selectors';
 import { attachmentReadRoots } from './attachments/attachmentReadRoots';
@@ -154,7 +154,7 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
       return;
     }
     if (rawEvent.kind === 'file_edit') {
-      filesTouchedThisTurn.add(toRelPath(rawEvent.path, workingDir));
+      filesTouchedThisTurn.add(displayPath(rawEvent.path, workingDir));
       editedPathsThisTurn.add(rawEvent.path);
     }
   };

@@ -2,7 +2,7 @@ import { pullPaletteRepos } from '../../pullPaletteRepos';
 import { destinationEntryOf } from '../../destinationEntryOf';
 import { footDestinationEntryOf } from '../../footDestinationEntryOf';
 import { useMemo } from 'react';
-import { CircleArrowUp, PanelLeft, Plus, RotateCcw, Smartphone } from '@goodboy/ui/icons';
+import { CircleArrowUp, PanelLeft, Plus, RotateCcw } from '@goodboy/ui/icons';
 import { useCurrentInnerColumn } from '@goodboy/ui';
 import type { AgentId, ProjectScript, SessionId, Workflow } from '@goodboy/types';
 import {
@@ -82,6 +82,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { openProjectWorktrees } from '../../../storage/openProjectWorktrees';
 import { worktreesPaletteEntries } from '../../../storage/worktreesPaletteEntries';
 import { openPairDevice } from '../../../companion/openPairDevice';
+import { pairIphoneEntries } from '../../sources/pairIphoneEntries';
 
 const PAIR_SEPARATOR = '\u0000';
 
@@ -413,15 +414,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         secondary: ['update upgrade version'],
         run: checkForUpdatesNow,
       },
-      {
-        key: 'action:pair-device',
-        label: NAMES.pairIphone,
-        secondary: formerNamesOf(NAMES.pairIphone),
-        kind: 'page',
-        group: 'action',
-        icon: Smartphone,
-        run: openPairDevice,
-      },
+      ...pairIphoneEntries({ run: openPairDevice }),
       footDestinationEntryOf({ id: 'guide' }),
       ...(hasWorkspace ? [footDestinationEntryOf({ id: 'whatsNew' })] : []),
       {

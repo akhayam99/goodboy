@@ -9,6 +9,8 @@ use crate::history::plan::{order_steps, resolve_plan};
 use crate::history::runner::supports_batched_replay;
 use crate::history::trial::trial;
 use crate::history::types::{HistoryStep, HistoryVerb, PlanPrediction, StepOutcome};
+use crate::util::test_time::at_most;
+use std::time::Duration;
 
 #[test]
 fn a_plan_without_moves_predicts_the_same_tree() {
@@ -198,7 +200,8 @@ fn predicting_a_thirty_commit_plan_stays_inside_the_budget() {
 
     let started = std::time::Instant::now();
     let prediction = predict(&args).unwrap();
-    let elapsed = started.elapsed().as_millis();
+    let took = started.elapsed();
+    let elapsed = took.as_millis();
 
     let resolved = resolve_plan(&root, &args).unwrap();
     let ordered = order_steps(&resolved.steps).unwrap();
@@ -235,7 +238,7 @@ fn predicting_a_thirty_commit_plan_stays_inside_the_budget() {
     assert_eq!(git_ok(&root, &["for-each-ref", PREDICT_REF]), "");
     if supports_batched_replay() {
         assert!(
-            elapsed < 1_000 || elapsed < per_spawn * 12,
+            took < at_most(Duration::from_secs(1)) || elapsed < per_spawn * 12,
             "prediction took {elapsed} ms with {per_spawn} ms per git spawn"
         );
     }

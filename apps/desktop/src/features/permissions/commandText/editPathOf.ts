@@ -1,4 +1,4 @@
-import { toolClassOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 
 type Params = {
   readonly toolName: string;
@@ -6,7 +6,7 @@ type Params = {
 };
 
 export const editPathOf = ({ toolName, input }: Params): string | null => {
-  if (toolClassOf({ toolName }) !== 'edit') {
+  if (askReader().toolClassOf({ toolName }) !== 'edit') {
     return null;
   }
   const fields = Object(input);

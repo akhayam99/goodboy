@@ -15,9 +15,12 @@ import type {
   RemoteProbe,
   WorkspaceGitStatus,
 } from '@goodboy/types';
+import { folderRefusalLineOf } from './folderRefusalLineOf';
 
 export const validateGitRepo = async (path: string): Promise<GitRepoCheck> => {
-  return invokeCommand<GitRepoCheck>('validate_git_repo', { path });
+  const check = await invokeCommand<GitRepoCheck>('validate_git_repo', { path });
+  const refusal = folderRefusalLineOf({ code: check.errorKind });
+  return refusal === null ? check : { ...check, error: refusal };
 };
 
 type ProjectGitStatusParams = {

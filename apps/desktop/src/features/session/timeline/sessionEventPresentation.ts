@@ -1,5 +1,6 @@
 import type { SessionEvent, SessionEventKind, SessionEventPayload } from '@goodboy/types';
 import { historyStopCause } from '../../history/historyStopCause';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export const SESSION_ARCHIVED_TITLE = 'Session archived';
 
@@ -206,7 +207,10 @@ export const sessionEventLabel = ({
             { kind: 'value', text: payload.branch, variant: 'branch' },
             {
               kind: 'text',
-              text: payload.onOrigin === true ? ' on this Mac and on origin' : ' on this Mac',
+              text:
+                payload.onOrigin === true
+                  ? ` on this ${computerWord()} and on origin`
+                  : ` on this ${computerWord()}`,
             },
           ];
     case 'branch_restored':

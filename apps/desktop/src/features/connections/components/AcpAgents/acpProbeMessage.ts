@@ -1,4 +1,6 @@
 import type { AcpPreset } from '@goodboy/core/providers';
+import { isWindows } from '../../../../shared/platform/isWindows';
+import { computerWord } from '../../../../shared/platform/computerWord';
 import { asSentence } from '../../../../shared/utils/asSentence';
 import type { AcpProbeResult } from './probeAcpAgent';
 
@@ -11,10 +13,16 @@ type PresetParams = {
   readonly preset: AcpPreset;
 };
 
-const installStepOf = ({ preset }: PresetParams): string =>
-  preset.installCommand === null
-    ? 'Install it, then try again.'
-    : `Install it with ${preset.installCommand}, then try again.`;
+const installStepOf = ({ preset }: PresetParams): string => {
+  if (!isWindows()) {
+    return preset.installCommand === null
+      ? 'Install it, then try again.'
+      : `Install it with ${preset.installCommand}, then try again.`;
+  }
+  return preset.windowsInstallCommand === null
+    ? "Install it from its maker's site, then try again."
+    : `In PowerShell run ${preset.windowsInstallCommand}, then try again.`;
+};
 
 const signInStepOf = ({ preset }: PresetParams): string =>
   preset.signInStep === null
@@ -35,8 +43,8 @@ export const acpProbeMessage = ({ result, preset }: Params): string => {
   switch (result.kind) {
     case 'notFound':
       return preset === null
-        ? "That command wasn't found on this Mac. Nothing was saved."
-        : `${preset.name} isn't installed on this Mac. ${installStepOf({ preset })} Nothing was saved.`;
+        ? `That command wasn't found on this ${computerWord()}. Nothing was saved.`
+        : `${preset.name} isn't installed on this ${computerWord()}. ${installStepOf({ preset })} Nothing was saved.`;
     case 'notAcp':
       return "It started, but it doesn't speak the Agent Client Protocol. Nothing was saved.";
     case 'noAnswer':

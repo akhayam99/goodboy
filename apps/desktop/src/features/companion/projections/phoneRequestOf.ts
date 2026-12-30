@@ -1,6 +1,8 @@
-import { onceWordsOf, toolClassOf, type OnceLimits } from '@goodboy/core/permissions';
+import type { OnceLimits } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
+import { isWindowsPath } from '../../../shared/utils/nativePath/isWindowsPath';
 import { changeCountsOf } from '../../permissions/commandText/changeCountsOf';
-import { hasUnknownBashField } from '../../permissions/commandText/hasUnknownBashField';
+import { hasUnknownCommandField } from '../../permissions/commandText/hasUnknownCommandField';
 import { hasUnseenCharacters } from '../../permissions/commandText/hasUnseenCharacters';
 import { isOutsideSandbox } from '../../permissions/commandText/isOutsideSandbox';
 import { folderLabelled, folderLabelOf, type RunFolder } from './folderLabelled';
@@ -49,7 +51,7 @@ const sentFieldOf = ({ input, key }: FieldParams): string | null => {
 };
 
 const sentPathOf = ({ path, folder }: PathParams): Sent => {
-  if (folder === null) {
+  if (folder === null || isWindowsPath({ path }) || isWindowsPath({ path: folder.path })) {
     return { text: path, hasLabel: false, isExact: false };
   }
   const label = folderLabelOf({ name: folder.name });
@@ -75,13 +77,13 @@ const sentWordsOf = ({ text, folder }: WordsParams): Sent =>
   folder === null ? { text, hasLabel: false, isExact: true } : folderLabelled({ text, folder });
 
 const sentOf = ({ toolName, input, folder }: Params): Sent => {
-  const command = sentFieldOf({ input, key: 'command' });
-  if (toolName === 'Bash' && command !== null) {
+  const command = askReader().askedCommandOf({ toolName, input }) ?? '';
+  if (command !== '') {
     const sent = sentWordsOf({ text: command, folder });
-    const isAllSaid = !hasUnknownBashField({ input }) && !isOutsideSandbox({ toolName, input });
+    const isAllSaid = !hasUnknownCommandField({ input }) && !isOutsideSandbox({ toolName, input });
     return { ...sent, isExact: sent.isExact && isAllSaid };
   }
-  const toolClass = toolClassOf({ toolName });
+  const toolClass = askReader().toolClassOf({ toolName });
   const file =
     sentFieldOf({ input, key: 'file_path' }) ?? sentFieldOf({ input, key: 'notebook_path' });
   if (file !== null && (toolClass === 'edit' || toolName === 'Read')) {
@@ -117,7 +119,7 @@ export const phoneRequestOf = ({
   limits,
 }: RequestParams): PhoneRequest => {
   const sent = sentOf({ toolName, input, folder });
-  const { isForTurn, allowLabel } = onceWordsOf({ toolName, input, limits });
+  const { isForTurn, allowLabel } = askReader().onceWordsOf({ toolName, input, limits });
   const notes = [
     ...(sent.hasLabel && folder !== null
       ? [`${folderLabelOf({ name: folder.name })} is the folder it runs in.`]

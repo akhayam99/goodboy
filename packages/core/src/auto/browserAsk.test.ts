@@ -146,7 +146,7 @@ describe('the browser ask kept on a request', () => {
 
 describe('what the scout is told about its tab', () => {
   it('names the tab, the site, the verbs and the report duties', () => {
-    const text = browserActLineOf({ tabId: 'live-9', site: 'https://acme.test' });
+    const text = browserActLineOf({ tabId: 'live-9', site: 'https://acme.test', isWindows: false });
 
     expect(text).toContain('tab live-9 on https://acme.test');
     for (const verb of ['controls', 'click', 'type', 'choose', 'enter', 'scroll', 'wait']) {

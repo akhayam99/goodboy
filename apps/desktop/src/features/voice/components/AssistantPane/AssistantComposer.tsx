@@ -8,6 +8,7 @@ import { boxHintOf } from '../../listening/boxHintOf';
 import { boxPlaceholderOf } from '../../listening/boxPlaceholderOf';
 import { ListenButton } from '../ListenButton';
 import { VoiceModelPicker } from './VoiceModelPicker';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 type Props = {
   readonly text: string;
@@ -38,7 +39,7 @@ export const AssistantComposer = ({ text, isRunning, onTextChange, onSend, onSto
       maxRows={6}
       fieldRef={fieldRef}
       testId="assistant-composer"
-      footerStart={<ListenButton place="composer" />}
+      footerStart={isOffered({ thing: 'talking' }) ? <ListenButton place="composer" /> : null}
       model={<VoiceModelPicker />}
       stream={{ isStreaming: isRunning, isStopping: false, onStop }}
       onSend={({ text: sent }) => onSend(sent)}

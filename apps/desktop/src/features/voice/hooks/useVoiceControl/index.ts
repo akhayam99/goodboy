@@ -39,6 +39,7 @@ import { useListeningWait } from '../useListeningWait';
 import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 const forgetHoldNote = (): void => clearHoldNote({ getState: useAppStore.getState });
 
@@ -185,7 +186,7 @@ export const useVoiceControl = (): void => {
     language,
     getVocabulary,
     getLanguageHints,
-    isEnabled: true,
+    isEnabled: isOffered({ thing: 'talking' }),
     onArm,
     onPress,
     onNearEnd: sayHoldEnds,

@@ -19,7 +19,7 @@ fn repo(name: &str) -> PathBuf {
         crate::util::now_nanos()
     ));
     std::fs::create_dir_all(&root).unwrap();
-    let root = std::fs::canonicalize(root).unwrap();
+    let root = crate::util::native_path::canonicalize(root).unwrap();
     git_ok(&root, &["init", "-b", "hl/fix"]);
     git_ok(&root, &["config", "user.email", "robin@example.com"]);
     git_ok(&root, &["config", "user.name", "Robin Hale"]);

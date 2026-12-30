@@ -16,6 +16,7 @@ import { countWordOf } from './countWordOf';
 import { ReadyAgents } from './ReadyAgents';
 import { readyLineOf } from './readyLineOf';
 import type { SetupTarget } from './setupTarget';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 const KEY_PROVIDERS: ReadonlyArray<ProviderId> = ['moonshot', 'openrouter'];
 
@@ -57,7 +58,13 @@ export const AgentStep = ({ agent, isCurrent, isLocked, onChange, onChosen }: Pr
   );
 
   if (isLooking) {
-    return <LaunchStep ordinal={1} status="working" title="Looking for agents on this Mac" />;
+    return (
+      <LaunchStep
+        ordinal={1}
+        status="working"
+        title={`Looking for agents on this ${computerWord()}`}
+      />
+    );
   }
 
   if (!isCurrent && agentId !== null) {

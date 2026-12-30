@@ -23,12 +23,7 @@ export const storageFolderBlockOf = async ({
     isRefreshed = false;
   }
   const { monitorSnapshot, monitorError } = get();
-  if (
-    !isRefreshed ||
-    monitorError !== null ||
-    monitorSnapshot === null ||
-    !monitorSnapshot.isPlatformSupported
-  ) {
+  if (!isRefreshed || monitorError !== null || monitorSnapshot === null) {
     return MONITOR_UNREADABLE_REASON;
   }
   if (processesInWorktree({ snapshot: monitorSnapshot, worktreePath: path }).length > 0) {

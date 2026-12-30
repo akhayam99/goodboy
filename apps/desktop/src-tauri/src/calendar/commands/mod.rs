@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 use std::sync::{Arc, OnceLock};
 
-use super::error::CalendarError;
+use super::error::{CalendarError, KEY_STORE};
 use super::event::{
     AccessState, CalendarEvent, CalendarInfo, GuestPhoto, GuestPhotosRequest, IcsLink, Listing,
     SourceFailure, SourceKind, SourceRef,
@@ -55,7 +55,9 @@ where
 }
 
 fn missing_link() -> CalendarError {
-    CalendarError::Keychain("the link for this calendar is missing from the Keychain".to_string())
+    CalendarError::Keychain(format!(
+        "the link for this calendar is missing from {KEY_STORE}"
+    ))
 }
 
 type Reader<T> = Arc<dyn Fn(&dyn CalendarSource) -> Result<Vec<T>, CalendarError> + Send + Sync>;

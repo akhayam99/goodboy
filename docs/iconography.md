@@ -121,6 +121,9 @@ Recent permission decisions draw `decisions` (`CheckCheck`). On an agent line of
 Lead tree draw `NotebookText`. A pull request closed unmerged draws
 `GitPullRequest` in the neutral tone, never the circled cross of a failed run.
 
+Fido (`voice`) draws `Microphone`, and `ConciergeBell` where nobody can talk to
+it (Windows).
+
 One concept draws one glyph, wherever it appears. Refresh and rerun draw
 `RefreshCw` everywhere except the browser address row, which keeps `RotateCw`
 (`features/browser/`), the arrow every browser draws for reload. Retry draws

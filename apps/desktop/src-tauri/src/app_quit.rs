@@ -120,7 +120,7 @@ impl QuitState {
     }
 }
 
-fn is_app_window(label: &str) -> bool {
+pub(crate) fn is_app_window(label: &str) -> bool {
     label == MAIN_WINDOW || label.starts_with(APP_WINDOW_PREFIX)
 }
 

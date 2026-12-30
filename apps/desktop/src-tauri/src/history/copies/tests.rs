@@ -6,8 +6,8 @@ use crate::history::fixtures::{
     git_ok, ledger, ledger_plan, picks, slug, temp_root, worktree_count, Ledger,
 };
 use crate::history::reservation::{
-    copy_path_of, discard_copy, take_held, try_lock_exclusive, COPY_DIR, COPY_PREFIX,
-    RESERVATION_FILE, RESERVATION_HEADER, RESERVATION_LOCK,
+    copy_path_of, discard_copy, remove_reservation_with, take_held, try_lock_exclusive, COPY_DIR,
+    COPY_PREFIX, RESERVATION_FILE, RESERVATION_HEADER, RESERVATION_LOCK,
 };
 use crate::history::trial::{trial, TRIAL_SLUG_PREFIX};
 use crate::repo_trust::outside_code;
@@ -101,13 +101,16 @@ fn forged_owner(l: &Ledger, name: &str) -> (PathBuf, PathBuf, String) {
             &l.base,
         ],
     );
-    let review_admin =
-        std::fs::canonicalize(git_ok(&other, &["rev-parse", "--absolute-git-dir"])).unwrap();
+    let review_admin = crate::util::native_path::canonicalize(git_ok(
+        &other,
+        &["rev-parse", "--absolute-git-dir"],
+    ))
+    .unwrap();
     let review_gitdir = std::fs::read_to_string(review_admin.join("gitdir"))
         .unwrap()
         .trim()
         .to_string();
-    let common = std::fs::canonicalize(l.root.join(".git")).unwrap();
+    let common = crate::util::native_path::canonicalize(l.root.join(".git")).unwrap();
     let text = format!(
         "{RESERVATION_HEADER}\n{}\n1\n{}\n{review_gitdir}\n",
         common.to_string_lossy(),
@@ -302,7 +305,7 @@ fn the_copy_git_dirs_are_its_own_admin_folder_and_the_objects_only() {
     let copy = copy_path_of(&slug("copy-git-dirs")).unwrap();
     let guard = create_copy(&l.root, &copy, &l.base).unwrap();
     let dirs = copy_git_dirs(&copy).unwrap();
-    let common = std::fs::canonicalize(l.root.join(".git")).unwrap();
+    let common = crate::util::native_path::canonicalize(l.root.join(".git")).unwrap();
     assert_eq!(PathBuf::from(&dirs.objects_dir), common.join("objects"));
     assert!(PathBuf::from(&dirs.git_dir).starts_with(common.join("worktrees")));
     assert_ne!(
@@ -334,8 +337,11 @@ fn a_copy_whose_git_file_becomes_a_link_never_reaches_another_worktree() {
             &l.base,
         ],
     );
-    let review_admin =
-        std::fs::canonicalize(git_ok(&other, &["rev-parse", "--absolute-git-dir"])).unwrap();
+    let review_admin = crate::util::native_path::canonicalize(git_ok(
+        &other,
+        &["rev-parse", "--absolute-git-dir"],
+    ))
+    .unwrap();
     let copy = copy_path_of(&slug("copy-git-link")).unwrap();
     let mut guard = create_copy(&l.root, &copy, &l.base).unwrap();
     guard.is_kept = true;
@@ -368,8 +374,11 @@ fn a_copy_whose_git_file_names_another_admin_dir_keeps_its_recorded_one() {
             &l.base,
         ],
     );
-    let review_admin =
-        std::fs::canonicalize(git_ok(&other, &["rev-parse", "--absolute-git-dir"])).unwrap();
+    let review_admin = crate::util::native_path::canonicalize(git_ok(
+        &other,
+        &["rev-parse", "--absolute-git-dir"],
+    ))
+    .unwrap();
     let copy = copy_path_of(&slug("copy-git-retarget")).unwrap();
     let mut guard = create_copy(&l.root, &copy, &l.base).unwrap();
     guard.is_kept = true;
@@ -570,4 +579,80 @@ fn a_failed_review_record_keeps_the_copy_and_can_be_retried() {
     assert!(super::keep_review(&copy, &l.typo).is_ok());
     assert_eq!(clean_stale_copies_in(&scratch, 0, 0), 0);
     discard_copy(&copy.to_string_lossy());
+}
+
+#[cfg(windows)]
+#[test]
+fn a_copy_with_a_file_in_use_stays_whole_and_goes_at_the_next_try() {
+    use std::os::windows::fs::OpenOptionsExt;
+
+    let b = crate::history::fixtures::branch("held-copy");
+    let copy = copy_path_of(&slug("held-copy")).unwrap();
+    prepare_resolve_copy_at(&b.root, &copy, None, false).unwrap();
+    let before = worktree_count(&b.root);
+    let held = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(copy.join("policy.txt"))
+        .unwrap();
+    let path = copy.to_string_lossy().into_owned();
+    let cwd = b.root.to_string_lossy().into_owned();
+
+    assert!(discard_our_copy(cwd.clone(), &path).is_err());
+
+    assert_eq!(worktree_count(&b.root), before);
+    assert!(copy.join("notes.txt").exists());
+    drop(held);
+    discard_our_copy(cwd, &path).unwrap();
+    assert!(!copy.parent().unwrap().exists());
+    assert_eq!(worktree_count(&b.root), before - 1);
+}
+
+fn kept_copy(l: &Ledger, scratch: &Path) -> PathBuf {
+    let root = scratch.join(format!("{COPY_PREFIX}mount-1"));
+    let mut guard = create_copy(&l.root, &root.join(COPY_DIR), &l.base).unwrap();
+    guard.is_kept = true;
+    drop(guard);
+    drop(take_held(&root));
+    root
+}
+
+#[test]
+fn a_copy_goes_whole_by_rename_and_leaves_its_name_free() {
+    let l = ledger("rename-copy");
+    let scratch = temp_root("rename-copy-copies");
+    let before = worktree_count(&l.root);
+    for _ in 0..2 {
+        let root = kept_copy(&l, &scratch);
+        assert_eq!(worktree_count(&l.root), before + 1);
+
+        assert!(remove_reservation_with(&root, None, true));
+
+        assert_eq!(std::fs::read_dir(&scratch).unwrap().count(), 0);
+        assert_eq!(worktree_count(&l.root), before);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_copy_that_cannot_be_renamed_stays_whole_and_goes_at_the_next_try() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let l = ledger("rename-refused");
+    let scratch = temp_root("rename-refused-copies");
+    let root = kept_copy(&l, &scratch);
+    let before = worktree_count(&l.root);
+    let allow = |mode: u32| {
+        std::fs::set_permissions(&scratch, std::fs::Permissions::from_mode(mode)).unwrap();
+    };
+    allow(0o500);
+
+    assert!(!remove_reservation_with(&root, None, true));
+
+    allow(0o700);
+    assert!(root.join(RESERVATION_FILE).exists());
+    assert!(root.join(COPY_DIR).join(".git").exists());
+    assert_eq!(worktree_count(&l.root), before);
+    assert!(remove_reservation_with(&root, None, true));
+    assert!(!root.exists());
 }

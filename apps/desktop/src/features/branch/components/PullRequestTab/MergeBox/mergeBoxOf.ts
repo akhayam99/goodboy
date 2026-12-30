@@ -8,6 +8,7 @@ import type { BranchDueStep } from '../../../branchStepOf';
 import { onlineAheadLineOf } from '../../../onlineAheadLineOf';
 import type { RequestVerdictFacts } from '../../../requestVerdictOf';
 import type { MergeBox, MergeBoxRow } from './mergeBox';
+import { computerWord } from '../../../../../shared/platform/computerWord';
 
 export type MergeBoxParams = {
   readonly facts: RequestVerdictFacts;
@@ -158,7 +159,7 @@ const pushRowOf = ({ facts, steps }: MergeBoxParams): MergeBoxRow | null => {
     return listRowOf({
       id: 'push',
       glyph: 'push',
-      title: `${commits} ${facts.unpushed === 1 ? 'is' : 'are'} only on this Mac`,
+      title: `${commits} ${facts.unpushed === 1 ? 'is' : 'are'} only on this ${computerWord()}`,
       detail: facts.replies > 0 ? `The push also sends ${replies}` : null,
       tone: 'warning',
       opens: 'commits',

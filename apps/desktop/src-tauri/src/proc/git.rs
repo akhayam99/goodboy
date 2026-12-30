@@ -1,9 +1,11 @@
 use std::ffi::{OsStr, OsString};
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{Child, Command, ExitStatus, Stdio};
+use std::process::{Command, ExitStatus, Stdio};
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
+
+use crate::proc::tree::{self, Road, StartParams, Started};
 
 const NON_INTERACTIVE_EDITOR: &str = "true";
 const BATCH_SSH_COMMAND: &str = "ssh -oBatchMode=yes";
@@ -218,7 +220,9 @@ impl Git {
     }
 
     pub(crate) fn cwd(mut self, cwd: impl AsRef<Path>) -> Self {
-        self.cwd = Some(cwd.as_ref().to_path_buf());
+        self.cwd = Some(crate::util::native_path::simplified(
+            cwd.as_ref().to_path_buf(),
+        ));
         self
     }
 
@@ -351,6 +355,9 @@ impl Git {
                 .env("SSH_ASKPASS", "")
                 .env("GIT_SSH_COMMAND", BATCH_SSH_COMMAND);
         }
+        if self.batch_auth && cfg!(windows) {
+            command.env("GCM_INTERACTIVE", "0");
+        }
         for (key, value) in &self.envs {
             command.env(key, value);
         }
@@ -391,6 +398,7 @@ impl Git {
         crate::logging::timed(&slow_label, || {
             execute(command, self.input, timeout, self.cancel_id.as_deref())
                 .ok_or_timeout(label, timeout, class)
+                .map_err(explain_missing_git)
         })
     }
 
@@ -410,13 +418,31 @@ impl Git {
         self.build()
     }
 
-    pub(crate) fn spawn_streaming(self) -> std::io::Result<Child> {
+    pub(crate) fn spawn_streaming(self) -> std::io::Result<Started> {
         let mut command = self.build();
         command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
-        command.spawn()
+        tree::start(StartParams {
+            command: &mut command,
+            road: Road::Tool,
+        })
+    }
+}
+
+pub(crate) const GIT_MISSING_ON_WINDOWS: &str =
+    "Git was not found. Install Git for Windows from git-scm.com, then try again.";
+
+fn explain_missing_git(error: GitError) -> GitError {
+    if !cfg!(windows) {
+        return error;
+    }
+    match error {
+        GitError::Spawn(inner) if inner.kind() == std::io::ErrorKind::NotFound => GitError::Spawn(
+            std::io::Error::new(std::io::ErrorKind::NotFound, GIT_MISSING_ON_WINDOWS),
+        ),
+        other => other,
     }
 }
 
@@ -479,26 +505,10 @@ impl Executed {
 }
 
 fn execute(
-    command: Command,
-    input: Option<Vec<u8>>,
-    timeout: Duration,
-    cancel_id: Option<&str>,
-) -> Executed {
-    execute_honouring(
-        command,
-        input,
-        timeout,
-        cancel_id,
-        crate::process_group::CAN_TERMINATE,
-    )
-}
-
-fn execute_honouring(
     mut command: Command,
     input: Option<Vec<u8>>,
     timeout: Duration,
     cancel_id: Option<&str>,
-    can_terminate: bool,
 ) -> Executed {
     crate::process_group::isolate(&mut command);
     command
@@ -508,11 +518,15 @@ fn execute_honouring(
         })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    let mut child = match command.spawn() {
+    let started = tree::start(StartParams {
+        command: &mut command,
+        road: Road::Tool,
+    });
+    let mut child = match started {
         Ok(child) => child,
         Err(error) => return Executed::Done(Err(error)),
     };
-    let pid = child.id();
+    let tree = child.tree().clone();
     let stdin = child.stdin.take();
     let (sender, receiver) = mpsc::channel();
     std::thread::spawn(move || {
@@ -522,7 +536,7 @@ fn execute_honouring(
             }
             _ => None,
         };
-        let waited = child.wait_with_output();
+        let waited = child.into_output();
         let input_error = writer
             .and_then(|handle| handle.join().ok())
             .and_then(Result::err);
@@ -537,8 +551,8 @@ fn execute_honouring(
     loop {
         let remaining = deadline.saturating_duration_since(Instant::now());
         let slice = match cancel_id {
-            Some(_) if can_terminate => remaining.min(CANCEL_POLL),
-            _ => remaining,
+            Some(_) => remaining.min(CANCEL_POLL),
+            None => remaining,
         };
         match receiver.recv_timeout(slice) {
             Ok(result) => return Executed::Done(result),
@@ -549,30 +563,34 @@ fn execute_honouring(
             }
             Err(mpsc::RecvTimeoutError::Timeout) => {}
         }
-        if can_terminate && cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
-            crate::process_group::terminate(pid);
+        if cancel_id.is_some_and(crate::proc::cancel::is_cancelled) {
+            tree.terminate();
             return match receiver.recv_timeout(KILL_GRACE) {
                 Ok(Ok(output)) if output.status.success() => Executed::Done(Ok(output)),
                 _ => Executed::Cancelled,
             };
         }
         if remaining <= slice {
-            crate::process_group::terminate(pid);
+            tree.terminate();
             let _ = receiver.recv_timeout(KILL_GRACE);
             return Executed::TimedOut;
         }
     }
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::fake_cli::FakeCli;
+    use crate::util::native_path;
     use crate::worktree::WorktreeError;
     use std::path::Path;
+    #[cfg(unix)]
     use std::time::Instant;
 
     const SHORT: Duration = Duration::from_millis(300);
+    #[cfg(unix)]
     const UNSET: &str = "__unset__";
 
     fn temp_root(name: &str) -> PathBuf {
@@ -585,7 +603,7 @@ mod tests {
                 .as_nanos()
         ));
         std::fs::create_dir_all(&root).unwrap();
-        root.canonicalize().unwrap()
+        native_path::canonical(&root).unwrap()
     }
 
     fn git_ok(cwd: &Path, args: &[&str]) -> String {
@@ -607,6 +625,7 @@ mod tests {
         root
     }
 
+    #[cfg(unix)]
     fn recorded_env(fake: &FakeCli, key: &str) -> String {
         let env = fake.work_file("fake-git-env.txt").expect("env record");
         env.lines()
@@ -615,10 +634,12 @@ mod tests {
             .to_string()
     }
 
+    #[cfg(unix)]
     fn inherited(key: &str) -> String {
         std::env::var(key).unwrap_or_else(|_| UNSET.to_string())
     }
 
+    #[cfg(unix)]
     fn is_alive(pid: libc::pid_t) -> bool {
         crate::proc::signal::exists(pid as u32)
     }
@@ -654,6 +675,7 @@ mod tests {
         assert!(message.contains("no-such-branch"));
     }
 
+    #[cfg(unix)]
     #[test]
     fn stderr_credentials_are_redacted_in_the_error() {
         let fake = FakeCli::stage("leak");
@@ -743,6 +765,7 @@ mod tests {
         assert!(matches!(error, GitError::Spawn(_)));
     }
 
+    #[cfg(unix)]
     #[test]
     fn non_utf8_output_is_reported_not_lossily_returned() {
         let fake = FakeCli::stage("binary");
@@ -772,6 +795,7 @@ mod tests {
         assert_eq!(PathBuf::from(toplevel.trim()), here);
     }
 
+    #[cfg(unix)]
     #[test]
     fn every_call_turns_prompts_off_and_removes_repo_env() {
         let fake = FakeCli::stage("env");
@@ -797,6 +821,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn an_explicit_index_file_is_the_only_repo_env_that_survives() {
         let fake = FakeCli::stage("env");
@@ -816,6 +841,7 @@ mod tests {
         assert_eq!(recorded_env(&fake, "GIT_DIR"), UNSET);
     }
 
+    #[cfg(unix)]
     #[test]
     fn batch_auth_blanks_askpass_and_forces_ssh_batch_mode() {
         let fake = FakeCli::stage("env");
@@ -829,12 +855,14 @@ mod tests {
 
         assert_eq!(recorded_env(&fake, "GIT_ASKPASS"), "");
         assert_eq!(recorded_env(&fake, "SSH_ASKPASS"), "");
+        assert_eq!(recorded_env(&fake, "GCM_INTERACTIVE") == "0", cfg!(windows));
         assert_eq!(
             recorded_env(&fake, "GIT_SSH_COMMAND"),
             "ssh -oBatchMode=yes"
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn arguments_cwd_and_caller_env_reach_git_unchanged() {
         let fake = FakeCli::stage("env");
@@ -854,11 +882,12 @@ mod tests {
         assert_eq!(recorded_env(&fake, "GH_TOKEN"), "ghp_fixture");
         let cwd = recorded_env(&fake, "cwd");
         assert_eq!(
-            PathBuf::from(cwd).canonicalize().unwrap(),
-            PathBuf::from(fake.work_dir()).canonicalize().unwrap()
+            crate::util::native_path::canonicalize(cwd).unwrap(),
+            crate::util::native_path::canonicalize(fake.work_dir()).unwrap()
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_blocked_push_env_reaches_git() {
         let fake = FakeCli::stage("env");
@@ -894,6 +923,7 @@ mod tests {
         assert_eq!(sha.trim(), "ce013625030ba8dba906f756967f9e9ca394464a");
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_hung_git_is_killed_with_its_children_after_the_timeout() {
         let fake = FakeCli::stage("hang");
@@ -925,6 +955,7 @@ mod tests {
         assert!(!alive, "the grandchild of a timed-out git must not survive");
     }
 
+    #[cfg(unix)]
     fn sleeper_of(fake: &FakeCli) -> libc::pid_t {
         fake.work_file("fake-git-sleeper.pid")
             .expect("sleeper pid")
@@ -933,6 +964,7 @@ mod tests {
             .unwrap()
     }
 
+    #[cfg(unix)]
     fn is_gone(pid: libc::pid_t) -> bool {
         for _ in 0..60 {
             if !is_alive(pid) {
@@ -943,6 +975,7 @@ mod tests {
         false
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_running_push_is_killed_with_its_children_when_it_is_cancelled() {
         let fake = FakeCli::stage("hang");
@@ -977,6 +1010,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_cancel_that_lands_before_the_child_starts_still_stops_it() {
         let fake = FakeCli::stage("hang");
@@ -996,12 +1030,14 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(5));
     }
 
+    #[cfg(unix)]
     fn shell(script: &str) -> Command {
         let mut command = Command::new("/bin/sh");
         command.arg("-c").arg(script);
         command
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_child_that_exits_with_success_while_the_kill_lands_counts_as_finished() {
         let id = "proc-git-cancel-clean-exit";
@@ -1023,6 +1059,7 @@ mod tests {
         assert_eq!(output.stdout_lossy(), "pushed\n");
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_cancel_id_that_is_never_cancelled_still_ends_at_the_timeout() {
         let fake = FakeCli::stage("hang");
@@ -1043,6 +1080,7 @@ mod tests {
         assert!(!crate::proc::cancel::is_cancelled(id));
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_cancel_that_lands_before_the_timeout_wins_over_it() {
         let fake = FakeCli::stage("hang");
@@ -1065,27 +1103,7 @@ mod tests {
         assert!(matches!(error, GitError::Cancelled), "{error:?}");
     }
 
-    #[test]
-    fn a_platform_that_cannot_kill_lets_the_child_finish_instead_of_reporting_cancelled() {
-        let id = "proc-git-cancel-cannot-kill";
-        let _watch = crate::proc::cancel::watch(id);
-        assert!(crate::proc::cancel::request(id));
-
-        let executed = execute_honouring(
-            shell("sleep 0.5; echo pushed"),
-            None,
-            Duration::from_secs(30),
-            Some(id),
-            false,
-        );
-
-        let Executed::Done(Ok(output)) = executed else {
-            panic!("the child must run to its end when it cannot be killed");
-        };
-        assert!(output.success());
-        assert_eq!(output.stdout_lossy(), "pushed\n");
-    }
-
+    #[cfg(unix)]
     #[test]
     fn a_cancel_after_the_push_ended_is_a_no_op() {
         let fake = FakeCli::stage("ok");
@@ -1105,6 +1123,7 @@ mod tests {
         assert!(!crate::proc::cancel::is_cancelled(id));
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_push_without_a_cancel_id_keeps_running_to_its_end() {
         let fake = FakeCli::stage("ok");
@@ -1242,6 +1261,7 @@ mod tests {
         assert_eq!(GitClass::Network.deadline(), NETWORK_TIMEOUT);
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_timeout_carries_the_class_of_the_command_that_hung() {
         let fake = FakeCli::stage("hang");
@@ -1277,6 +1297,7 @@ mod tests {
         ));
     }
 
+    #[cfg(unix)]
     #[test]
     fn english_forces_the_c_locale_so_error_text_can_be_matched() {
         let fake = FakeCli::stage("env");

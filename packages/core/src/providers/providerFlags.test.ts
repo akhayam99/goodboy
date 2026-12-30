@@ -126,4 +126,8 @@ describe('PROVIDER_FLAGS', () => {
   it('follows Allow and Deny rules for anthropic only', () => {
     expect(idsWhere((id) => providerFlags({ id }).canFollowRules)).toEqual(['anthropic']);
   });
+
+  it('leaves codex alone without a call to Goodboy on Windows', () => {
+    expect(idsWhere((id) => !providerFlags({ id }).canCallGoodboyOnWindows)).toEqual(['codex']);
+  });
 });

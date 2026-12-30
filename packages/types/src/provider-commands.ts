@@ -8,10 +8,12 @@ export type ProviderPlatformCommands = {
   readonly win32: string;
 };
 
+export type ProviderActionCommand = string | ProviderPlatformCommands;
+
 export type ProviderLifecycleCommands = {
   readonly installSourceUrl: string;
   readonly install: ProviderPlatformCommands;
   readonly update?: ProviderPlatformCommands;
-  readonly login?: string;
-  readonly logout?: string;
+  readonly login?: ProviderActionCommand;
+  readonly logout?: ProviderActionCommand;
 };

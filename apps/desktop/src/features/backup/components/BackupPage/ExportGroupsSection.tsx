@@ -1,6 +1,7 @@
 import { Checkbox } from '@goodboy/ui';
 import type { ExportCounts, ExportGroups } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type GroupKey = keyof ExportGroups;
 
@@ -27,7 +28,7 @@ const GROUP_ROWS: ReadonlyArray<GroupRow> = [
   {
     key: 'folderPaths',
     label: 'Folder paths',
-    help: 'Contains your username. Found on this Mac automatically',
+    help: `Contains your username. Found on this ${computerWord()} automatically`,
   },
   {
     key: 'profile',
@@ -80,7 +81,7 @@ type Props = {
   readonly groups: ExportGroups;
   readonly counts: ExportCounts | null;
   readonly disabled: boolean;
-  readonly onChange: (params: { readonly group: GroupKey; readonly value: boolean }) => void;
+  readonly onChange: (params: { readonly group: GroupKey; readonly isOn: boolean }) => void;
 };
 
 export const ExportGroupsSection = ({ groups, counts, disabled, onChange }: Props) => (
@@ -96,7 +97,7 @@ export const ExportGroupsSection = ({ groups, counts, disabled, onChange }: Prop
           }
           checked={groups[row.key]}
           disabled={disabled}
-          onChange={(value) => onChange({ group: row.key, value })}
+          onChange={(isOn) => onChange({ group: row.key, isOn })}
         />
         {row.count !== undefined && counts !== null && (
           <span className="shrink-0 text-meta tabular-nums text-faint-foreground">

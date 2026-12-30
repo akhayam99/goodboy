@@ -1,0 +1,79 @@
+# "/Users/rowan/repos/ledger-core/"
+short: ~/repos/ledger-core/
+typed: /Users/rowan/repos/ledger-core/
+opened: {"kind":"local","path":"/Users/rowan/repos/ledger-core/"} as /Users/rowan/repos/ledger-core/
+below: /Users/rowan/repos/ledger-core/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"","link":null,"contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"","link":null,"contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan//repos/ledger-core","shown":"/Users/rowan/repos/ledger-core/","link":null,"contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"Users/rowan/repos/ledger-core/","link":null,"contains":true,"touches":1,"runsIn":false}
+
+# "/Users/rowan/repos/ledger-core//src//index.ts"
+short: ~/repos/ledger-core//src//index.ts
+typed: /Users/rowan/repos/ledger-core//src//index.ts
+opened: {"kind":"local","path":"/Users/rowan/repos/ledger-core//src//index.ts"} as /Users/rowan/repos/ledger-core//src//index.ts
+below: /Users/rowan/repos/ledger-core//src//index.ts/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"/src//index.ts","link":"src/index.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"/src//index.ts","link":"src/index.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan//repos/ledger-core","shown":"/Users/rowan/repos/ledger-core//src//index.ts","link":"src/index.ts","contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"Users/rowan/repos/ledger-core//src//index.ts","link":null,"contains":true,"touches":1,"runsIn":false}
+
+# "/Users/rowan/repos/ledger-core/./src/index.ts"
+short: ~/repos/ledger-core/./src/index.ts
+typed: /Users/rowan/repos/ledger-core/./src/index.ts
+opened: {"kind":"local","path":"/Users/rowan/repos/ledger-core/./src/index.ts"} as /Users/rowan/repos/ledger-core/./src/index.ts
+below: /Users/rowan/repos/ledger-core/./src/index.ts/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"./src/index.ts","link":"src/index.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"./src/index.ts","link":"src/index.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan//repos/ledger-core","shown":"/Users/rowan/repos/ledger-core/./src/index.ts","link":"src/index.ts","contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"Users/rowan/repos/ledger-core/./src/index.ts","link":null,"contains":true,"touches":1,"runsIn":false}
+
+# "/Users/rowan/repos/ledger-core/src/a\\b.ts"
+short: ~/repos/ledger-core/src/a\b.ts
+typed: /Users/rowan/repos/ledger-core/src/a\b.ts
+opened: {"kind":"local","path":"/Users/rowan/repos/ledger-core/src/a\\b.ts"} as /Users/rowan/repos/ledger-core/src/a\b.ts
+below: /Users/rowan/repos/ledger-core/src/a\b.ts/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"src/a\\b.ts","link":"src/a\\b.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"src/a\\b.ts","link":"src/a\\b.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan//repos/ledger-core","shown":"/Users/rowan/repos/ledger-core/src/a\\b.ts","link":"src/a\\b.ts","contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"Users/rowan/repos/ledger-core/src/a\\b.ts","link":null,"contains":true,"touches":1,"runsIn":false}
+
+# "/Users/rowan/repos/ledger-core/C:/a.ts"
+short: ~/repos/ledger-core/C:/a.ts
+typed: /Users/rowan/repos/ledger-core/C:/a.ts
+opened: {"kind":"local","path":"/Users/rowan/repos/ledger-core/C:/a.ts"} as /Users/rowan/repos/ledger-core/C:/a.ts
+below: /Users/rowan/repos/ledger-core/C:/a.ts/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"C:/a.ts","link":"C:/a.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"C:/a.ts","link":"C:/a.ts","contains":true,"touches":1,"runsIn":true}
+{"root":"/Users/rowan//repos/ledger-core","shown":"/Users/rowan/repos/ledger-core/C:/a.ts","link":"C:/a.ts","contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"Users/rowan/repos/ledger-core/C:/a.ts","link":null,"contains":true,"touches":1,"runsIn":false}
+
+# "~/"
+short: ~/
+typed: /Users/rowan/
+opened: {"kind":"local","path":"~/"} as /Users/rowan/
+below: ~/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"~/","link":"~","contains":false,"touches":1,"runsIn":false}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"~/","link":"~","contains":false,"touches":1,"runsIn":false}
+{"root":"/Users/rowan//repos/ledger-core","shown":"~/","link":"~","contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"~/","link":null,"contains":false,"touches":1,"runsIn":false}
+
+# "~\\notes"
+short: ~\notes
+typed: ~\notes
+opened: {"kind":"refused","reason":"Type a full address, like harborline.dev, or a file path. Search isn't available here."} as ~\notes
+below: ~\notes/docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"~\\notes","link":"~\\notes","contains":false,"touches":1,"runsIn":false}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"~\\notes","link":"~\\notes","contains":false,"touches":1,"runsIn":false}
+{"root":"/Users/rowan//repos/ledger-core","shown":"~\\notes","link":"~\\notes","contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"~\\notes","link":null,"contains":false,"touches":1,"runsIn":false}
+
+# ""
+short: 
+typed: 
+opened: {"kind":"refused","reason":"Type an address."} as 
+below: /docs/a.md
+{"root":"/Users/rowan/repos/ledger-core","shown":"","link":null,"contains":false,"touches":1,"runsIn":false}
+{"root":"/Users/rowan/repos/ledger-core/","shown":"","link":null,"contains":false,"touches":1,"runsIn":false}
+{"root":"/Users/rowan//repos/ledger-core","shown":"","link":null,"contains":false,"touches":1,"runsIn":false}
+{"root":"/","shown":"","link":null,"contains":false,"touches":1,"runsIn":false}

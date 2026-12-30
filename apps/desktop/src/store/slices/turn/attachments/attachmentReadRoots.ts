@@ -1,4 +1,7 @@
 import type { MessageAttachment } from '@goodboy/types';
+import { isPathInside } from '../../../../shared/utils/nativePath/isPathInside';
+import { childPathOf } from '../../../../shared/utils/nativePath/childPathOf';
+import { isWindowsPath } from '../../../../shared/utils/nativePath/isWindowsPath';
 
 type Params = {
   readonly refs: ReadonlyArray<MessageAttachment>;
@@ -13,8 +16,18 @@ type FolderParams = {
 
 const folderOf = ({ ref, dir }: FolderParams): string => {
   const slash = ref.relPath.lastIndexOf('/');
-  return slash < 0 ? dir : `${dir}/${ref.relPath.slice(0, slash)}`;
+  return slash < 0 ? dir : childPathOf({ folder: dir, relPath: ref.relPath.slice(0, slash) });
 };
+
+type BelowParams = {
+  readonly folder: string;
+  readonly workingDir: string;
+};
+
+const isBelowWorkingDir = ({ folder, workingDir }: BelowParams): boolean =>
+  isWindowsPath({ path: workingDir })
+    ? isPathInside({ path: folder, root: workingDir })
+    : folder.startsWith(`${workingDir}/`);
 
 export const attachmentReadRoots = ({
   refs,
@@ -27,5 +40,7 @@ export const attachmentReadRoots = ({
   const folders = refs.flatMap((ref) =>
     ref.dir === undefined || ref.dir === workingDir ? [] : [folderOf({ ref, dir: ref.dir })],
   );
-  return Array.from(new Set(folders)).filter((folder) => !folder.startsWith(`${workingDir}/`));
+  return Array.from(new Set(folders)).filter(
+    (folder) => !isBelowWorkingDir({ folder, workingDir }),
+  );
 };

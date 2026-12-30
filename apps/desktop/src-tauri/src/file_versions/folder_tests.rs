@@ -46,7 +46,7 @@ impl Fixture {
         ));
         let folder = base.join("acme-notes");
         fs::create_dir_all(&folder).unwrap();
-        let folder = fs::canonicalize(folder).unwrap();
+        let folder = crate::util::native_path::canonicalize(folder).unwrap();
         let data = base.join("data");
         Self {
             store: Store {
@@ -777,9 +777,10 @@ fn takes_any_safe_run_id_and_refuses_one_that_could_leave_the_folder() {
 fn refuses_the_home_folder_and_the_disk_root() {
     let fx = Fixture::new("refuse");
     let home = dirs::home_dir().unwrap();
-    for refused in [home.to_string_lossy().into_owned(), "/".to_string()] {
+    let disk = home.ancestors().last().unwrap();
+    for refused in [home.as_path(), disk] {
         assert!(matches!(
-            open_folder(&fx.store, &refused),
+            open_folder(&fx.store, &refused.to_string_lossy()),
             Err(FileVersionsError::FolderRefused)
         ));
     }
@@ -793,6 +794,21 @@ fn refuses_the_home_folder_and_the_disk_root() {
         open_folder(&fx.store, "relative/acme-notes"),
         Err(FileVersionsError::FolderNotFound)
     ));
+}
+
+#[cfg(windows)]
+#[test]
+fn a_folder_of_another_computer_is_never_looked_up() {
+    let fx = Fixture::new("other-computer");
+    for elsewhere in [
+        r"\\harborline.invalid\share\notes",
+        "//harborline.invalid/share",
+    ] {
+        assert!(matches!(
+            open_folder(&fx.store, elsewhere),
+            Err(FileVersionsError::FolderNotFound)
+        ));
+    }
 }
 
 #[test]
@@ -947,7 +963,7 @@ fn two_folders_in_one_turn_keep_separate_records() {
     let fx = Fixture::new("two-folders");
     let research = fx.base.join("acme-research");
     fs::create_dir_all(&research).unwrap();
-    let research = fs::canonicalize(research).unwrap();
+    let research = crate::util::native_path::canonicalize(research).unwrap();
     fs::write(research.join("plan.md"), b"plan").unwrap();
     fx.write("launch-memo.md", b"memo");
     let other = |path: &Path| path.to_string_lossy().into_owned();
@@ -989,7 +1005,7 @@ fn moving_a_folder_carries_its_saved_versions_to_the_new_path() {
     let moved = fx.base.join("moved").join("acme-notes");
     fs::create_dir_all(moved.parent().unwrap()).unwrap();
     fs::rename(&fx.folder, &moved).unwrap();
-    let moved = fs::canonicalize(&moved).unwrap();
+    let moved = crate::util::native_path::canonicalize(&moved).unwrap();
 
     let did_move = rekey_folder(&fx.store, &fx.folder, &moved).unwrap();
 
@@ -1022,7 +1038,7 @@ fn moving_a_folder_back_restores_the_original_key() {
     let moved = fx.base.join("moved").join("acme-notes");
     fs::create_dir_all(moved.parent().unwrap()).unwrap();
     fs::rename(&original, &moved).unwrap();
-    let moved = fs::canonicalize(&moved).unwrap();
+    let moved = crate::util::native_path::canonicalize(&moved).unwrap();
     rekey_folder(&fx.store, &original, &moved).unwrap();
     fs::rename(&moved, &original).unwrap();
 
@@ -1048,7 +1064,7 @@ fn saved_versions_at_the_destination_are_never_overwritten() {
     fx.turn(SESSION, RUN_1, |fx| fx.write("launch-memo.md", b"after"));
     let other = fx.base.join("other");
     fs::create_dir_all(&other).unwrap();
-    let other = fs::canonicalize(other).unwrap();
+    let other = crate::util::native_path::canonicalize(other).unwrap();
     prepare_folder(
         &fx.store,
         FolderPrepareArgs {

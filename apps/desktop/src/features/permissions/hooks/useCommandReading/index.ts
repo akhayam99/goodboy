@@ -6,6 +6,7 @@ import { drawnLinesOf } from '../../commandText/drawnLinesOf';
 import type { ChangedLine } from '../../commandText/editChangesOf';
 import { hasUnseenCharacters } from '../../commandText/hasUnseenCharacters';
 import type { RequestToRead } from '../../commandText/requestToReadOf';
+import { displayPath } from '../../../../shared/utils/display-path';
 
 const WHOLE_UP_TO = 12;
 
@@ -86,14 +87,6 @@ const shownRowsOf = ({ lines }: RowsParams): number => {
   return end === -1 ? lines.length : end;
 };
 
-type PathParams = {
-  readonly path: string;
-  readonly folder: string | null;
-};
-
-const pathInsideOf = ({ path, folder }: PathParams): string =>
-  folder !== null && path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : path;
-
 const hasUnseenLine = ({ lines }: ChangesParams): boolean =>
   lines.some((line) => line.kind !== 'note' && hasUnseenCharacters({ text: line.text }));
 
@@ -119,9 +112,7 @@ export const useCommandReading = ({
   }, [columns, edit, text]);
   const path = useMemo(
     () =>
-      edit === null
-        ? NO_LINES
-        : drawnLinesOf({ text: pathInsideOf({ path: edit.path, folder }), columns }),
+      edit === null ? NO_LINES : drawnLinesOf({ text: displayPath(edit.path, folder), columns }),
     [columns, edit, folder],
   );
   const hasUnseen = useMemo(

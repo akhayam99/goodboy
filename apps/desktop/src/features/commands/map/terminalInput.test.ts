@@ -9,7 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
   (await import('../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type BaseDivergence, type WorkspaceId } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import type { TerminalOwner, TerminalTab, TerminalTabId } from '../../../shared/types/terminal';
@@ -507,6 +507,20 @@ describe('terminal.answer', () => {
 });
 
 describe('terminal.run', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('clears the line of PowerShell with its own keys on Windows', async () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+    world[FIRST.id] = { isBusy: false, text: 'northwind % ' };
+
+    await runStep({ commandId: 'terminal.run', args: { command: 'pnpm test' } });
+    await sayYes();
+
+    expect(written).toEqual([`${FIRST.id}:\u001b[1;5F\u001b[1;5Hpnpm test\r`]);
+  });
+
   it('types the line in the tab in front when its shell is free, after the yes', async () => {
     world[FIRST.id] = { isBusy: false, text: 'northwind % ' };
 

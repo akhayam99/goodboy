@@ -1,6 +1,8 @@
 import { availableBranchName, slugify } from '@goodboy/core/slug';
 import type { MountId, Project, ProjectId, SessionId } from '@goodboy/types';
 import { mountDirName } from '../project-mounts/mountDirName';
+import { joinPath } from '../../../shared/utils/nativePath/joinPath';
+import { worktreesParentOf } from '../../../features/worktree/worktreesParentOf';
 import { branchIdentifiersOf } from '../../../features/integrations/slack/branchIdentifiersOf';
 import { branchNamingSettings } from './branchNamingSettings';
 import { branchLeaf } from './branchLeaf';
@@ -62,7 +64,10 @@ const targetPathFor = ({ project, mountId, dirName }: PathParams): string => {
   if (project.kind !== 'repo') {
     return project.rootPath;
   }
-  return `${project.rootPath}/.goodboy/worktrees/${dirName ?? mountDirName({ mountId })}`;
+  return joinPath({
+    base: worktreesParentOf({ rootPath: project.rootPath }),
+    parts: [dirName ?? mountDirName({ mountId })],
+  });
 };
 
 export const mountPlan = ({

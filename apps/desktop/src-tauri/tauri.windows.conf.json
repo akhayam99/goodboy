@@ -1,0 +1,35 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "build": {
+    "features": ["query-program"]
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Goodboy",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 600,
+        "preventOverflow": true,
+        "transparent": false,
+        "backgroundColor": "#0d0e10",
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false,
+        "scrollBarStyle": "fluentOverlay",
+        "useHttpsScheme": false
+      }
+    ]
+  },
+  "bundle": {
+    "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "windows-installer-hooks.nsh"
+      }
+    }
+  }
+}

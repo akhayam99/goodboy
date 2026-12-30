@@ -2,6 +2,7 @@ import { Button, Meter } from '@goodboy/ui';
 import { connectEndDateOf } from '../../../connect/connectEndDateOf';
 import type { ConnectStep } from '../../../connect/connectStep';
 import type { AgentFacts } from './agentFacts';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = {
   readonly facts: AgentFacts;
@@ -58,7 +59,7 @@ export const readyStepOf = ({
     return {
       id: ID,
       status: 'done',
-      title: `${label} is on this Mac`,
+      title: `${label} is on this ${computerWord()}`,
       help: `${label} can't say who is signed in.`,
       body:
         connect.phase === 'success' ? null : (

@@ -13,6 +13,7 @@ import {
 } from '@goodboy/types';
 import type { ProviderDisplayInfo } from '../../../../../features/providers/providers';
 import { aReplyVoice } from '../../../../../features/voice/testing/aReplyVoice';
+import { systemTerminalName } from '../../../../../shared/platform/systemTerminalName';
 import { useAppStore } from '../../../../../store';
 import {
   mergeWorkspaceOverrides,
@@ -433,7 +434,7 @@ export const seedSettingsBase = (): void => {
     ],
     loadDetectedBrowsers: async () => undefined,
     detectedTerminals: [
-      { id: 'terminal', label: 'Terminal.app', canRunCommand: true },
+      { id: 'terminal', label: systemTerminalName(), canRunCommand: true },
       { id: 'iterm', label: 'iTerm', canRunCommand: true },
       { id: 'ghostty', label: 'Ghostty', canRunCommand: false },
     ],

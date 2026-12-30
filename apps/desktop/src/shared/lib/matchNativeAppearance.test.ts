@@ -40,13 +40,22 @@ describe('the native material follows the theme of the app', () => {
     native.isTauri = false;
     await matchNativeAppearance({ preference: 'light' });
     native.isTauri = true;
-    native.platform = 'win32';
+    native.platform = 'linux';
     await matchNativeAppearance({ preference: 'light' });
     native.platform = 'darwin';
     native.label = 'win-2';
     await matchNativeAppearance({ preference: 'light' });
 
     expect(native.setTheme).not.toHaveBeenCalled();
+  });
+
+  it('gives the title bar of every window on Windows the theme of the app', async () => {
+    native.platform = 'win32';
+    await matchNativeAppearance({ preference: 'light' });
+    native.label = 'win-2';
+    await matchNativeAppearance({ preference: 'dark' });
+
+    expect(native.setTheme.mock.calls).toEqual([['light'], ['dark']]);
   });
 
   it('closes the see-through frame when the window refuses, so no text sits on the wrong material', async () => {

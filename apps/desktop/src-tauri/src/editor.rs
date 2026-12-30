@@ -1,6 +1,5 @@
 use crate::util::MessageError;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::OnceLock;
 use thiserror::Error;
 
@@ -105,7 +104,7 @@ pub(crate) fn open_in_editor_blocking(
 ) -> Result<(), EditorError> {
     let binary = resolve_editor(editor)?.to_string();
 
-    let abs_path = std::fs::canonicalize(&path)?;
+    let abs_path = crate::util::native_path::canonicalize(&path)?;
 
     let mut cmd = crate::path_env::command(&binary);
     if binary == "cursor" || binary == "code" {
@@ -113,11 +112,8 @@ pub(crate) fn open_in_editor_blocking(
     }
     cmd.arg("--").arg(&abs_path);
 
-    match cmd.spawn() {
-        Ok(child) => {
-            crate::proc::detach::detach(child);
-            Ok(())
-        }
+    match crate::proc::detach::launch(&mut cmd) {
+        Ok(()) => Ok(()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
             Err(EditorError::NotFound(binary))
         }
@@ -214,8 +210,11 @@ pub async fn open_file_in_workspace(
 }
 
 fn confined_file(workspace_path: &str, file_path: &str) -> Result<(String, String), EditorError> {
-    let workspace = std::fs::canonicalize(workspace_path)?;
-    let file = std::fs::canonicalize(workspace.join(file_path))?;
+    if crate::util::native_path::is_off_disk(Path::new(workspace_path), Path::new(file_path)) {
+        return Err(EditorError::OutsideWorkspace(file_path.to_string()));
+    }
+    let workspace = crate::util::native_path::canonicalize(workspace_path)?;
+    let file = crate::util::native_path::canonicalize(workspace.join(file_path))?;
     if !file.starts_with(&workspace) {
         return Err(EditorError::OutsideWorkspace(file_path.to_string()));
     }
@@ -244,11 +243,8 @@ pub(crate) fn open_file_in_workspace_blocking(
         column,
     ));
 
-    match cmd.spawn() {
-        Ok(child) => {
-            crate::proc::detach::detach(child);
-            Ok(())
-        }
+    match crate::proc::detach::launch(&mut cmd) {
+        Ok(()) => Ok(()),
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
             Err(EditorError::NotFound(binary))
         }
@@ -456,18 +452,12 @@ pub fn chosen_browser_launch(app: &tauri::AppHandle, target: &str) -> Option<Bro
 }
 
 pub fn run_browser_launch(launch: &BrowserLaunch) -> bool {
-    let mut command = Command::new(&launch.program);
+    let mut command = crate::proc::program::program(&launch.program);
     command.args(&launch.args);
     if cfg!(target_os = "macos") {
         return command.status().map(|s| s.success()).unwrap_or(false);
     }
-    match command.spawn() {
-        Ok(child) => {
-            crate::proc::detach::detach(child);
-            true
-        }
-        Err(_) => false,
-    }
+    crate::proc::detach::launch(&mut command).is_ok()
 }
 
 fn detected_browsers(platform: Platform) -> Vec<DetectedBrowser> {
@@ -882,7 +872,24 @@ mod tests {
         let (resolved_workspace, resolved_file) =
             confined_file(workspace.to_str().unwrap(), "src/rounding.ts").unwrap();
         assert!(resolved_file.starts_with(&resolved_workspace));
-        assert!(resolved_file.ends_with("src/rounding.ts"));
+        assert!(std::path::Path::new(&resolved_file).ends_with("src/rounding.ts"));
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_file_on_another_computer_is_refused_before_it_is_looked_up() {
+        let root = workspace_fixture("elsewhere");
+        let workspace = root.join("ledger-core");
+        for path in [
+            r"\\harborline.invalid\share\rounding.ts",
+            "//harborline.invalid/share/rounding.ts",
+        ] {
+            assert!(matches!(
+                confined_file(workspace.to_str().unwrap(), path),
+                Err(EditorError::OutsideWorkspace(_))
+            ));
+        }
         let _ = std::fs::remove_dir_all(root);
     }
 

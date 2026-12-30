@@ -163,5 +163,5 @@ pub(crate) fn drive<S: EventSink>(
     if end == Some(End::Finished) {
         wait_for_exit(&incoming);
     }
-    crate::process_group::terminate(live.pid);
+    live.tree().terminate();
 }

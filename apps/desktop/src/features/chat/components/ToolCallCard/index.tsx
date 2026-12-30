@@ -8,7 +8,7 @@ import { useElapsedMs } from '../../../../shared/hooks/useElapsedMs';
 import { toolStatus, type PermissionState, type ToolStatus } from '../../utils/toolStatus';
 import { TranscriptDisclosure } from '../TranscriptDisclosure';
 import { TranscriptRowHeader } from '../TranscriptRowHeader';
-import { commandToolOf } from '../../utils/commandToolOf';
+import { commandRunOf } from '../../utils/commandRunOf';
 import { CommandToolBody } from './CommandToolBody';
 import { StructuredData } from './StructuredData';
 import { hasImagePath } from './hasImagePath';
@@ -51,7 +51,7 @@ export const ToolCallCard = ({
   agentId = null,
   workingDir = null,
 }: Props) => {
-  const commandTool = useMemo(() => commandToolOf({ item }), [item]);
+  const commandRun = useMemo(() => commandRunOf({ item }), [item]);
   const hasInputImages = useMemo(() => hasImagePath({ data: item.input }), [item.input]);
   const hasOutputImages = useMemo(() => hasImagePath({ data: item.output }), [item.output]);
   const [open, setOpen] = useState(false);
@@ -126,16 +126,16 @@ export const ToolCallCard = ({
             </Section>
           ) : null}
         </>
-      ) : commandTool !== null && !hasInputImages ? (
+      ) : commandRun !== null && !hasInputImages ? (
         <>
           <CommandToolBody
-            tool={commandTool}
+            tool={commandRun}
             isError={item.isError}
             sessionId={sessionId}
             agentId={agentId}
             workingDir={workingDir}
           />
-          {item.ended && commandTool.output === null ? (
+          {item.ended && commandRun.output === null ? (
             <Section label="output">
               <div className="min-w-0 text-meta">
                 <StructuredData data={item.output} label="output" hasImages={hasOutputImages} />

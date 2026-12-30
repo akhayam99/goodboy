@@ -1,0 +1,132 @@
+anthropic Turn tools off false: Err(Policy("--permission-mode must be \"plan\""))
+  stdin: Some("What changed?")
+  warm voice: Err(Policy("--permission-mode must be \"plan\""))
+anthropic Turn tools off true: Err(Policy("--permission-mode must be \"plan\""))
+  stdin: Some("What changed?")
+  warm voice: Err(Policy("--permission-mode must be \"plan\""))
+anthropic Summarizer tools off false: Ok(["-p", "--model", "model-1", "--system-prompt", "Be short.", "--setting-sources", "project,local", "--output-format", "json", "--no-session-persistence", "--disable-slash-commands", "--strict-mcp-config", "--tools", "", "--disallowedTools", "mcp__*", "--effort", "low"])
+  stdin: Some("What changed?")
+  warm voice: Ok(["-p", "--model", "model-1", "--system-prompt", "Be short.", "--setting-sources", "project,local", "--output-format", "stream-json", "--no-session-persistence", "--disable-slash-commands", "--strict-mcp-config", "--tools", "", "--disallowedTools", "mcp__*", "--effort", "low", "--input-format", "stream-json", "--verbose"])
+anthropic Summarizer tools off true: Ok(["-p", "--model", "model-1", "--system-prompt", "Be short.", "--setting-sources", "project,local", "--output-format", "json", "--no-session-persistence", "--disable-slash-commands", "--strict-mcp-config", "--tools", "", "--disallowedTools", "mcp__*", "--effort", "low"])
+  stdin: Some("What changed?")
+  warm voice: Ok(["-p", "--model", "model-1", "--system-prompt", "Be short.", "--setting-sources", "project,local", "--output-format", "stream-json", "--no-session-persistence", "--disable-slash-commands", "--strict-mcp-config", "--tools", "", "--disallowedTools", "mcp__*", "--effort", "low", "--input-format", "stream-json", "--verbose"])
+cursor Turn tools off false: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format", "stream-json", "--mode", "plan"])
+  stdin: None
+  warm voice: Err(UnknownProvider("cursor"))
+cursor Turn tools off true: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format", "stream-json", "--mode", "plan"])
+  stdin: None
+  warm voice: Err(UnknownProvider("cursor"))
+cursor Summarizer tools off false: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format", "stream-json", "--mode", "plan"])
+  stdin: None
+  warm voice: Err(UnknownProvider("cursor"))
+cursor Summarizer tools off true: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format", "stream-json", "--mode", "plan"])
+  stdin: None
+  warm voice: Err(UnknownProvider("cursor"))
+codex Turn tools off false: Ok(["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "-s", "read-only", "-c", "model_reasoning_effort=\"low\"", "-"])
+  stdin: Some("Be short.\n\nWhat changed?")
+  warm voice: Err(UnknownProvider("codex"))
+codex Turn tools off true: Ok(["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "-s", "read-only", "-c", "model_reasoning_effort=\"low\"", "-"])
+  stdin: Some("Be short.\n\nWhat changed?")
+  warm voice: Err(UnknownProvider("codex"))
+codex Summarizer tools off false: Ok(["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "-s", "read-only", "-c", "model_reasoning_effort=\"low\"", "-"])
+  stdin: Some("Be short.\n\nWhat changed?")
+  warm voice: Err(UnknownProvider("codex"))
+codex Summarizer tools off true: Ok(["exec", "--json", "--skip-git-repo-check", "-m", "model-1", "-s", "read-only", "-c", "model_reasoning_effort=\"low\"", "-"])
+  stdin: Some("Be short.\n\nWhat changed?")
+  warm voice: Err(UnknownProvider("codex"))
+gemini Turn tools off false: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--effort", "low", "--mode", "plan", "--sandbox"])
+  stdin: None
+  warm voice: Err(UnknownProvider("gemini"))
+gemini Turn tools off true: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--effort", "low", "--mode", "plan", "--sandbox"])
+  stdin: None
+  warm voice: Err(UnknownProvider("gemini"))
+gemini Summarizer tools off false: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--effort", "low", "--mode", "plan", "--sandbox"])
+  stdin: None
+  warm voice: Err(UnknownProvider("gemini"))
+gemini Summarizer tools off true: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--effort", "low", "--mode", "plan", "--sandbox"])
+  stdin: None
+  warm voice: Err(UnknownProvider("gemini"))
+copilot Turn tools off false: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "-C", "/work/ledger-core", "--add-dir", "/work/notify relay", "--add-dir", "/work/café", "--reasoning-effort", "low"])
+  stdin: None
+  warm voice: Err(UnknownProvider("copilot"))
+copilot Turn tools off true: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--deny-tool=read", "--deny-tool=url", "--available-tools=", "-C", "/work/ledger-core", "--reasoning-effort", "low"])
+  stdin: None
+  warm voice: Err(UnknownProvider("copilot"))
+copilot Summarizer tools off false: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--deny-tool=read", "--deny-tool=url", "--available-tools=", "-C", "/work/ledger-core", "--reasoning-effort", "low"])
+  stdin: None
+  warm voice: Err(UnknownProvider("copilot"))
+copilot Summarizer tools off true: Ok(["-p", "Be short.\n\nWhat changed?", "--model", "model-1", "--output-format=json", "--disable-client-telemetry", "--no-auto-update", "--disable-builtin-mcps", "--no-ask-user", "--allow-all-tools", "--deny-tool=write", "--deny-tool=shell", "--deny-tool=memory", "--deny-tool=read", "--deny-tool=url", "--available-tools=", "-C", "/work/ledger-core", "--reasoning-effort", "low"])
+  stdin: None
+  warm voice: Err(UnknownProvider("copilot"))
+opencode Turn tools off false: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("opencode"))
+opencode Turn tools off true: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("opencode"))
+opencode Summarizer tools off false: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("opencode"))
+opencode Summarizer tools off true: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("opencode"))
+openrouter Turn tools off false: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("openrouter"))
+openrouter Turn tools off true: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("openrouter"))
+openrouter Summarizer tools off false: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("openrouter"))
+openrouter Summarizer tools off true: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("openrouter"))
+moonshot Turn tools off false: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("moonshot"))
+moonshot Turn tools off true: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("moonshot"))
+moonshot Summarizer tools off false: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("moonshot"))
+moonshot Summarizer tools off true: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("moonshot"))
+custom Turn tools off false: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("custom"))
+custom Turn tools off true: Err(Policy("--agent must be \"goodboy-read-only\""))
+  stdin: None
+  warm voice: Err(UnknownProvider("custom"))
+custom Summarizer tools off false: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("custom"))
+custom Summarizer tools off true: Ok(["run", "--format", "json", "-m", "model-1", "--dir", "/work/ledger-core", "--agent", "plan", "--variant", "low", "--", "Be short.\n\nWhat changed?"])
+  stdin: None
+  warm voice: Err(UnknownProvider("custom"))
+acp Turn tools off false: Err(UnknownProvider("acp"))
+  stdin: None
+  warm voice: Err(UnknownProvider("acp"))
+acp Turn tools off true: Err(UnknownProvider("acp"))
+  stdin: None
+  warm voice: Err(UnknownProvider("acp"))
+acp Summarizer tools off false: Err(UnknownProvider("acp"))
+  stdin: None
+  warm voice: Err(UnknownProvider("acp"))
+acp Summarizer tools off true: Err(UnknownProvider("acp"))
+  stdin: None
+  warm voice: Err(UnknownProvider("acp"))
+unknown Turn tools off false: Err(UnknownProvider("unknown"))
+  stdin: None
+  warm voice: Err(UnknownProvider("unknown"))
+unknown Turn tools off true: Err(UnknownProvider("unknown"))
+  stdin: None
+  warm voice: Err(UnknownProvider("unknown"))
+unknown Summarizer tools off false: Err(UnknownProvider("unknown"))
+  stdin: None
+  warm voice: Err(UnknownProvider("unknown"))
+unknown Summarizer tools off true: Err(UnknownProvider("unknown"))
+  stdin: None
+  warm voice: Err(UnknownProvider("unknown"))

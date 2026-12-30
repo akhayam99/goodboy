@@ -1,56 +1,66 @@
+import type { DownloadEvent } from '@tauri-apps/plugin-updater';
 import { formatError } from '@goodboy/ui';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { getPendingUpdate } from './pendingUpdate';
 import { progressFrom } from './downloadProgress';
-import { relaunchWithResume } from './prepareRestart';
+import { findUpdateAgain } from './findUpdateAgain';
+import { installAndEnd } from './installAndEnd';
+import { relaunchWithResume } from './relaunchWithResume';
 import type { GetFn, SetFn } from './types';
+
+type NoteParams = {
+  readonly event: DownloadEvent;
+};
+
+type FailParams = {
+  readonly error: unknown;
+};
 
 export const applyUpdate = (set: SetFn, get: GetFn) => {
   return async (): Promise<void> => {
-    const update = getPendingUpdate();
+    const update = getPendingUpdate() ?? (await findUpdateAgain({ set, get }));
     if (update === null) {
       return;
     }
-    const wasReady = get().updaterStatus === 'ready';
-    if (wasReady) {
-      set({ updaterStatus: 'downloading', updateFailure: null });
-      try {
-        await update.install();
-        await relaunchWithResume({ reason: 'update' });
-      } catch (err) {
-        set({
-          updaterStatus: 'ready',
-          updateFailure: { phase: 'install', message: formatError(err) },
-        });
-        void get().reportError({
-          title: `Couldn't install ${update.version}`,
-          error: err,
-          recovery: { action: { kind: 'retry-update' } },
-        });
-      }
-      return;
-    }
+    const isDownloaded = get().updaterStatus === 'ready';
     set({
       updaterStatus: 'downloading',
       updateFailure: null,
-      updateProgress: { downloaded: 0, total: null },
+      updateProgress: isDownloaded ? null : { downloaded: 0, total: null },
     });
-    try {
-      await update.downloadAndInstall((event) => {
-        const current = get().updateProgress ?? { downloaded: 0, total: null };
-        set({ updateProgress: progressFrom({ event, current }) });
-      });
-      await relaunchWithResume({ reason: 'update' });
-    } catch (err) {
+    const note = ({ event }: NoteParams): void => {
+      const current = get().updateProgress ?? { downloaded: 0, total: null };
+      set({ updateProgress: progressFrom({ event, current }) });
+    };
+    const fail = async ({ error }: FailParams): Promise<void> => {
       set({
-        updaterStatus: 'available',
+        updaterStatus: isDownloaded ? 'ready' : 'available',
         updateProgress: null,
-        updateFailure: { phase: 'install', message: formatError(err) },
+        updateFailure: { phase: 'install', message: formatError(error) },
       });
-      void get().reportError({
+      await get().reportError({
         title: `Couldn't install ${update.version}`,
-        error: err,
+        error,
         recovery: { action: { kind: 'retry-update' } },
       });
+    };
+    try {
+      if (isWindows()) {
+        if (!isDownloaded) {
+          await update.download((event) => note({ event }));
+        }
+        await installAndEnd({ update, onRefused: fail });
+        return;
+      }
+      if (isDownloaded) {
+        await update.install();
+      }
+      if (!isDownloaded) {
+        await update.downloadAndInstall((event) => note({ event }));
+      }
+      await relaunchWithResume({ reason: 'update' });
+    } catch (error) {
+      void fail({ error });
     }
   };
 };

@@ -296,6 +296,10 @@ describe('the directory cleanup policy', () => {
       text: 'the folder has commits on no branch. Make a branch of them first',
     },
     {
+      reasons: ['different-repository'],
+      text: 'the folder may belong to another repository',
+    },
+    {
       reasons: ['untracked-files', 'ignored-files'],
       text: 'untracked-files, it has files git ignores that exist only there',
     },

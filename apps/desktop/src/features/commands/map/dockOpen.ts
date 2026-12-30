@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { isOffered } from '../../../shared/platform/isOffered';
 import { toggleBrowserDock } from '../../browser/toggleBrowserDock';
 import { toggleTerminalDock } from '../../terminal/toggleTerminalDock';
 import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
@@ -26,13 +27,18 @@ export const DOCK_OPEN: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     risk: 'reversible',
     undo: { inverse: 'dock.close' },
     restoredText: 'Panel closed again',
-    phrases: {
-      it: ['apri il pannello del browser', 'apri il pannello di monitoraggio'],
-      en: ['open the browser panel', 'open the monitoring panel'],
-    },
+    phrases: isOffered({ thing: 'browserPane' })
+      ? {
+          it: ['apri il pannello del browser', 'apri il pannello di monitoraggio'],
+          en: ['open the browser panel', 'open the monitoring panel'],
+        }
+      : { it: ['apri il pannello del terminale'], en: ['open the terminal panel'] },
     pre: ({ args, state }) => {
       if (state.currentWorkspaceId === null) {
         return { reason: 'Open a workspace first.' };
+      }
+      if (args.tool === 'browser' && !isOffered({ thing: 'browserPane' })) {
+        return { reason: "The browser panel isn't on Windows yet." };
       }
       if (args.tool === 'ask' && args.session === undefined) {
         return { reason: 'Say which session to ask about.' };

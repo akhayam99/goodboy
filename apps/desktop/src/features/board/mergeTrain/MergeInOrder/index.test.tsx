@@ -20,6 +20,7 @@ import type {
 } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import { brandedId } from '../../../history/testing/brandedId';
+import { ReportedError } from '../../../../store/slices/notifications/reportedError';
 import type { MergeTrain } from '../../../../store/slices/pr-series/mergeTrain';
 import type { StartMergeTrainParams } from '../../../../store/slices/pr-series/startMergeTrain';
 import type { MountGithubState } from '../../../../store/types';
@@ -180,6 +181,32 @@ describe('the merge in order control of the In review lane', () => {
         expect.objectContaining({ prNumber: 76 }),
       ]),
     });
+  });
+
+  it.each([
+    {
+      name: 'a failure nobody told',
+      error: new Error('offline'),
+      told: ["Couldn't merge in order"],
+    },
+    { name: 'a failure already told', error: new ReportedError('not loaded'), told: [] },
+  ])('tells $name once', async ({ error, told }) => {
+    const start = vi.fn(async () => {
+      throw error;
+    });
+    const reportError = vi.fn();
+    act(() => {
+      useAppStore.setState({ startMergeTrain: start, reportError });
+    });
+    render(<MergeInOrder sessions={sessions} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Merge 2 in order' }));
+
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(reportError.mock.calls.map(([report]) => report.title)).toEqual(told);
   });
 
   it('shows a running train as one line and stops it after the current one', async () => {

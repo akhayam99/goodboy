@@ -295,7 +295,9 @@ pub(crate) fn process_ledger_list(
 
 #[cfg(test)]
 pub(crate) mod test_support {
+    #[cfg(unix)]
     use super::*;
+    #[cfg(unix)]
     use std::time::{Duration, Instant};
 
     pub(crate) fn scratch_dir(label: &str) -> std::path::PathBuf {
@@ -307,6 +309,7 @@ pub(crate) mod test_support {
         dir
     }
 
+    #[cfg(unix)]
     fn row_at(cwd: &str) -> Option<LedgerEntry> {
         global()
             .list()
@@ -314,6 +317,7 @@ pub(crate) mod test_support {
             .find(|row| row.cwd.as_deref() == Some(cwd))
     }
 
+    #[cfg(unix)]
     pub(crate) fn wait_for_row(cwd: &str) -> LedgerEntry {
         let deadline = Instant::now() + Duration::from_secs(10);
         loop {
@@ -325,6 +329,7 @@ pub(crate) mod test_support {
         }
     }
 
+    #[cfg(unix)]
     pub(crate) fn assert_row_gone(cwd: &str) {
         let deadline = Instant::now() + Duration::from_secs(10);
         while row_at(cwd).is_some() {
