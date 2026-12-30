@@ -53,7 +53,6 @@ describe('what the Lead reads about the browser', () => {
   it('says to the Lead and to every agent it starts that there is one browser', () => {
     for (const guard of [
       guardOf(),
-      guardOf({ canWork: false }),
       guardOf({ audience: 'child' }),
       guardOf({ audience: 'reader' }),
       guardOf({ audience: 'reader', lent: [LENT] }),
@@ -86,6 +85,7 @@ describe('what the Lead reads about the browser', () => {
 
     expect(text).toContain('not available on this computer');
     expect(text).not.toContain('You can work in the browser');
+    expect(text).toContain('Never open or drive a browser window here in its place');
   });
 
   it('says nothing while the bridge is off', () => {

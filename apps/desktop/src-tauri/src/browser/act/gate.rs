@@ -222,7 +222,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "that field already holds text, so nothing was typed. Read it all with controls --ref. Then use --add to write after it, or --replace to write in place of all of it."
         }
         Refusal::NoEnd => {
-            "that field cannot be added to, so nothing was typed. Read it and use --replace with the whole new text."
+            "that field takes no text after what it holds, so nothing was typed. Read it and use --replace with the whole new text."
         }
         Refusal::NoOption => "choose needs --option.",
         Refusal::NotTypable => "that control does not take text.",
