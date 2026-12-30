@@ -1,4 +1,5 @@
 import { fieldNameOf } from './fieldNameOf';
+import { SECRET_WORDS } from './SECRET_WORDS';
 import { textControlOf } from './textControlOf';
 
 type Params = {
@@ -13,21 +14,7 @@ const SPOKEN_TYPES: ReadonlySet<string> = new Set(['text', 'search']);
 const SPOKEN_INPUT_MODES: ReadonlySet<string> = new Set(['', 'text', 'search']);
 const REFUSED_PLACES = '[data-no-dictation], .xterm';
 const KEY_HOLDER = 'form, section, fieldset, dialog, [role="dialog"], [role="group"]';
-const SECRET_WORDS: ReadonlySet<string> = new Set([
-  'key',
-  'keys',
-  'apikey',
-  'token',
-  'tokens',
-  'secret',
-  'secrets',
-  'password',
-  'passphrase',
-  'passcode',
-  'credential',
-  'credentials',
-  'pat',
-]);
+const ONE_TIME_CODE = 'one-time-code';
 const ADDRESS_WORDS: ReadonlySet<string> = new Set(['url', 'urls', 'link', 'email']);
 
 const nameWordsOf = ({ text }: WordsParams): ReadonlyArray<string> =>
@@ -37,18 +24,20 @@ const nameWordsOf = ({ text }: WordsParams): ReadonlyArray<string> =>
     .split(/[^\p{L}\p{N}]+/u);
 
 const isSecret = ({ element }: Params): boolean => {
+  const filledWith = element.getAttribute('autocomplete') ?? '';
   const texts = [
     fieldNameOf({ element }),
     element.getAttribute('placeholder') ?? '',
     element.getAttribute('name') ?? '',
-    element.getAttribute('autocomplete') ?? '',
+    filledWith,
     element.id,
   ];
   const isNamed = texts.some((text) =>
     nameWordsOf({ text }).some((word) => SECRET_WORDS.has(word)),
   );
   const holder = element.closest(KEY_HOLDER);
-  return isNamed || (holder?.querySelector('input[type="password"]') ?? null) !== null;
+  const isKept = isNamed || filledWith.includes(ONE_TIME_CODE);
+  return isKept || (holder?.querySelector('input[type="password"]') ?? null) !== null;
 };
 
 const isAddress = ({ element }: Params): boolean => {

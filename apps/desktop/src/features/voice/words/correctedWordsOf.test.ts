@@ -134,6 +134,17 @@ describe('correctedWordsOf', () => {
     ).toEqual([]);
   });
 
+  it.each([
+    ['en', 'my password is correct horse now', 'my password is CorrectHorse now'],
+    ['en', 'the pass phrase is north wind blue', 'the pass phrase is Northwind blue'],
+    ['en', 'the pin is blue bird here', 'the pin is BlueBird here'],
+    ['it', 'la chiave \u00e8 gatto rosso oggi', 'la chiave \u00e8 GattoRosso oggi'],
+    ['es', 'la contrase\u00f1a es gato rojo hoy', 'la contrase\u00f1a es GatoRojo hoy'],
+    ['de', 'das Passwort ist blau wal heute', 'das Passwort ist BlauWal heute'],
+  ])('learns nothing in [%s] when the text says it holds a secret: %j', (language, said, left) => {
+    expect(learnedFrom({ said, left, language })).toEqual([]);
+  });
+
   it('finds the word at the end of a very long text', () => {
     const before = 'word '.repeat(20_000);
     expect(

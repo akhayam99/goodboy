@@ -4,6 +4,7 @@ import { hasSecret } from './hasSecret';
 import { isLearnableWord } from './isLearnableWord';
 import { isOtherForm } from './isOtherForm';
 import { isTermWord } from './isTermWord';
+import { namesSecret } from './namesSecret';
 import { pairedWordsOf, type PairedWord } from './pairedWordsOf';
 import { textWordsOf } from './textWordsOf';
 import { wordChangesOf } from './wordChangesOf';
@@ -80,7 +81,7 @@ export const correctedWordsOf = ({
   if (left.trim() === '' || left === value) {
     return NOTHING;
   }
-  if ([value, heard, left].some((text) => hasSecret({ text }))) {
+  if ([value, heard, left].some((text) => hasSecret({ text }) || namesSecret({ text }))) {
     return NOTHING;
   }
   const terms = pairsLeftOf({ value, span, left, language }).filter((pair) =>

@@ -50,6 +50,10 @@ const REFUSED: ReadonlyArray<readonly [string, string]> = [
   ['a token by its hint', '<input data-field aria-label="Value" placeholder="Paste the token">'],
   ['a secret by its id', '<input data-field aria-label="Value" id="clientSecret">'],
   [
+    'a code sent by message',
+    '<input data-field aria-label="Code from the message" autocomplete="one-time-code">',
+  ],
+  [
     'a field beside a password with no mark',
     '<form><input data-field aria-label="Server"><input type="password" aria-label="x"></form>',
   ],
