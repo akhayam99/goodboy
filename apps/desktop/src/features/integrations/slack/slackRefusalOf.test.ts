@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isSlackRefusal } from './isSlackRefusal';
 import { slackRefusalOf } from './slackRefusalOf';
 
@@ -16,6 +16,8 @@ const between = (file: string, start: string, end: string): ReadonlyArray<string
 
 const REFUSALS = between('slack/write_outcome.rs', 'const REFUSALS', '];');
 const DECODED = between('slack.rs', '    match token {', '        _ => Err');
+
+afterEach(() => vi.unstubAllGlobals());
 
 const OUR_OWN_CALL: ReadonlySet<string> = new Set([
   'as_user_not_supported',
@@ -113,6 +115,12 @@ describe('what a no of Slack says', () => {
       fix: null,
       canSendAgain: true,
     });
+  });
+
+  it('says PC on Windows when the key could not be read', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+
+    expect(refusal('secret', 'locked').text).toBe("Your key couldn't be read on this PC.");
   });
 
   it('never sends a person to a new key when the channel is what stops them', () => {

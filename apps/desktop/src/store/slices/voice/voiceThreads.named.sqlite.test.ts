@@ -496,6 +496,7 @@ describe('a read that is not whole', () => {
 
   it.each([
     { failure: 'key' as const, line: 'Slack refused the key' },
+    { failure: 'mac' as const, line: "The Slack key couldn't be read on this computer" },
     { failure: 'away' as const, line: "Slack doesn't answer now" },
   ])('never says nobody when the last read failed: $failure', async ({ failure, line }) => {
     store.setState({ teamFailures: { [workspaceId]: failure } });
@@ -504,6 +505,13 @@ describe('a read that is not whole', () => {
 
     expect(result).toContain(line);
     expect(result).not.toContain('Nobody named');
+  });
+
+  it.each([
+    { kind: 'scope', line: 'Slack refused the key' },
+    { kind: 'secret', line: "The Slack key couldn't be read on this computer" },
+  ])('says why when every channel failed: $kind', async ({ kind, line }) => {
+    expect(await namedIn({ channels: [failed({ failure: kind })] })).toContain(line);
   });
 
   it('says a mention of a group can be missing when the key reads no groups', async () => {

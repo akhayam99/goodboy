@@ -5,6 +5,8 @@ export const OPEN_THREAD_LINES = {
   notRead: "Slack isn't read yet. Ask again in a minute.",
   noAnswer: "Slack doesn't answer now, so nothing was read. Ask again in a minute.",
   keyRefused: 'Slack refused the key, so nothing was read. A new key goes in Accounts.',
+  keyUnread:
+    "The Slack key couldn't be read on this computer, so nothing was read. Ask again in a minute.",
   stale: 'The last read of Slack failed: say that newer messages can be missing.',
   changed: 'Slack was connected again while it was read. Ask again.',
   noHandle: 'Name a thread with a handle of look.threads.',

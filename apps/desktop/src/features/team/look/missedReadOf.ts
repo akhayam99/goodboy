@@ -1,7 +1,8 @@
 import type { WorkspaceId } from '@goodboy/types';
 import { countNoun } from '../../../shared/utils/countNoun';
+import type { TeamFailure } from '../../../store/slices/team/state';
 import type { AppStore } from '../../../store/store';
-import { isTeamKeyKind } from '../rows/isTeamKeyKind';
+import { keyFailureOf } from '../rows/keyFailureOf';
 import { isChannelNamed } from './isChannelNamed';
 import { OPEN_THREAD_LINES } from './OPEN_THREAD_LINES';
 import { openChannelsOf } from './openChannelsOf';
@@ -17,7 +18,13 @@ type MissedRead = {
   readonly line: string | null;
 };
 
-const { noAnswer, keyRefused, stale } = OPEN_THREAD_LINES;
+const { noAnswer, keyRefused, keyUnread, stale } = OPEN_THREAD_LINES;
+
+const REASONS = {
+  key: keyRefused,
+  mac: keyUnread,
+  away: noAnswer,
+} as const satisfies Readonly<Record<TeamFailure, string>>;
 
 export const missedReadOf = ({ state, workspaceId, channelName }: Params): MissedRead => {
   const asked = openChannelsOf({ state, workspaceId }).filter(
@@ -27,11 +34,9 @@ export const missedReadOf = ({ state, workspaceId, channelName }: Params): Misse
   const failed = asked.filter(({ failure }) => failure !== null);
   const isAllFailed = asked.length > 0 && failed.length === asked.length;
   const failure = state.teamFailures[workspaceId];
-  const isKeyRefused =
-    failure === 'key' ||
-    (isAllFailed && failed.every(({ failure: kind }) => isTeamKeyKind({ kind })));
   if (failure !== undefined || isAllFailed) {
-    return { reason: isKeyRefused ? keyRefused : noAnswer, line: stale };
+    const shown = failure === 'key' ? 'key' : (keyFailureOf({ channels: asked }) ?? failure);
+    return { reason: REASONS[shown ?? 'away'], line: stale };
   }
   const threads = (state.teamFeeds[workspaceId]?.threadFailures ?? []).filter(({ channelId }) =>
     asked.some((channel) => channel.channelId === channelId && channel.failure === null),

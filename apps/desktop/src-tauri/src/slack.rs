@@ -67,7 +67,7 @@ pub enum SlackError {
     Auth(String),
     #[error("the key has no such right: {0}")]
     NoRight(String),
-    #[error("something between this mac and slack answered the call with {status}, not slack itself: {body}")]
+    #[error("something between this computer and slack answered the call with {status}, not slack itself: {body}")]
     Blocked { status: u16, body: String },
     #[error("rate limited: {0}")]
     RateLimited(String),

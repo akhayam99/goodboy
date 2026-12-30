@@ -1,4 +1,5 @@
 import { toCommandError } from '../../../shared/lib/invokeCommand';
+import { computerWord } from '../../../shared/platform/computerWord';
 import { slackNoRightOf } from './slackNoRightOf';
 import type { SlackAct, SlackRefusal } from './slackRefusalTypes';
 
@@ -41,8 +42,9 @@ const CANT_READ = said({
 
 const NO_ANSWER = said({ text: "Slack doesn't answer.", canSendAgain: true });
 
-const KEY_UNREAD = said({
-  text: "Your key couldn't be read on this Mac.",
+const KEY_UNREAD: RefusalOfAct = () => ({
+  text: `Your key couldn't be read on this ${computerWord()}.`,
+  fix: null,
   canSendAgain: true,
 });
 
