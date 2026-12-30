@@ -3,6 +3,7 @@ import { Button, SHEET_CLASSES, ScrollFade, cn, formatError } from '@goodboy/ui'
 import type { ConfigBundleImportResult, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
+import { throwUntold } from '../../../store/slices/notifications/throwUntold';
 import { firstFolderOf } from '../../../store/slices/projects/firstFolderOf';
 import { importedFoldersLineOf } from '../../backup/importedFoldersLineOf';
 import { SETUP_TITLE } from '../setupTitle';
@@ -136,7 +137,7 @@ export const FirstLaunch = ({ workspaceId: openedOn, onClose }: Props) => {
   };
 
   const openBackup = async (): Promise<void> => {
-    await chooseBackup();
+    await chooseBackup().catch((error: unknown) => throwUntold({ error }));
     setHasBackup(useAppStore.getState().backupImportPreview !== null);
   };
 
