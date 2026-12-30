@@ -31,9 +31,13 @@ afterEach(cleanup);
 
 const STATES = [
   ['browser-start', 'Open analytics.acme.test'],
+  ['browser-start-brief', 'Show the full brief'],
+  ['browser-start-brief-open', 'Hide the full brief'],
   ['browser-start-failed', 'Retry'],
   ['browser-start-insecure', 'Retry'],
   ['browser-start-moved', `Use ${LONG_HOST}`],
+  ['browser-start-old-brief', 'Show the full brief'],
+  ['browser-start-one-block', `Open ${LONG_HOST}`],
 ] as const;
 
 describe('the browser start scenes', () => {

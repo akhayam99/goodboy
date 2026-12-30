@@ -19,6 +19,7 @@ import {
 import { brandId, type ArtifactId, type AutoDelegationId } from '@goodboy/types';
 import type { AutoContinue, AutoContinueSource } from '../../../features/auto/delegationContinueOf';
 import { isStartFailure } from './childRouting/isStartFailure';
+import { retryCardWordsOf } from './resolveChild/retryCardWordsOf';
 import type { ChildRefusal } from './resolveChild/resolvedDelegateChild';
 import { rebriefCountOf, type RebriefLink } from './returns/rebriefCountOf';
 import { latestOfChainOf } from './returns/latestOfChainOf';
@@ -295,6 +296,7 @@ export const prepareRetry = async ({
   const synthetic: DelegateChildSpec = {
     role: revises === null ? role : null,
     title: textFieldOf({ source: original.request, key: 'title' }),
+    ...retryCardWordsOf({ child, original }),
     task: textFieldOf({ source: original.request, key: 'task' }) ?? '',
     reason: child.reason,
     roleReason: null,

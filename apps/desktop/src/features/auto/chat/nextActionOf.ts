@@ -6,8 +6,11 @@ import {
 } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { taskTitleOf } from '../taskTitleOf';
 import { browserStartLabelOf } from './browserStartWords';
 import type { DelegationCardModel } from './delegationCardOf';
+import { delegationContinueOf } from '../delegationContinueOf';
+import { proposalWordsOf, type ProposalWords } from './proposalWordsOf';
 import { isJsonRecord, listField, textField } from './readJson';
 import { readableTaskOf } from './readableTaskOf';
 
@@ -19,7 +22,7 @@ export type NextActionChoice = Readonly<{
 
 export type NextAction = Readonly<{
   delegationId: string;
-  title: string;
+  words: ProposalWords;
   choices: ReadonlyArray<NextActionChoice>;
   browser: BrowserAsk | null;
 }>;
@@ -28,6 +31,10 @@ type Params = {
   readonly view: AutoTreeView;
   readonly delegation: AutoDelegation;
   readonly card: DelegationCardModel;
+};
+
+type TextParams = {
+  readonly text: string;
 };
 
 const MAX_CHOICES = 3;
@@ -53,14 +60,29 @@ const alternativesOf = ({
     },
   );
 
+const wordsOf = ({ view, delegation, card }: Params): ProposalWords => {
+  const { request } = delegation;
+  const readable = ({ text }: TextParams): string =>
+    readableTaskOf({ text, artifacts: view.artifacts });
+  const goal = textField({ source: request, key: 'goal' });
+  const now = delegationContinueOf({ delegation });
+  return proposalWordsOf({
+    goal: goal === null ? null : readable({ text: goal }),
+    outline: listField({ source: request, key: 'outline' })
+      .filter((entry): entry is string => typeof entry === 'string')
+      .map((text) => readable({ text })),
+    task: readable({ text: now?.text ?? card.task ?? '' }),
+    earlier: now === null || card.task === null ? null : readable({ text: card.task }),
+    doneWhen: textField({ source: request, key: 'doneWhen' }),
+    fallback: taskTitleOf({ request }) ?? card.roleLabel,
+  });
+};
+
 export const nextActionOf = ({ view, delegation, card }: Params): NextAction => {
   const browser = browserAskOf({ request: delegation.request });
   return {
     delegationId: delegation.id,
-    title:
-      card.task === null
-        ? card.roleLabel
-        : readableTaskOf({ text: card.task, artifacts: view.artifacts }),
+    words: wordsOf({ view, delegation, card }),
     choices:
       browser === null
         ? [

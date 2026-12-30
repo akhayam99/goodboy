@@ -3,6 +3,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { Input } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { DecisionAsk, DecisionLine } from '../../../decisions/decisionSurfaces';
+import { ProposalText } from '../ProposalText';
 import { useNextAction } from '../../chat/hooks/useNextAction';
 import type { NextAction } from '../../chat/nextActionOf';
 
@@ -52,7 +53,7 @@ export const LeadNextStep = ({ id, sessionId, rootAgentId, action, untold, onUnt
     );
   }
   if (model.lostNote !== null) {
-    return <DecisionLine id={id} kind="gone" text={action.title} note={model.lostNote} />;
+    return <DecisionLine id={id} kind="gone" text={action.words.goal} note={model.lostNote} />;
   }
   return (
     <DecisionAsk
@@ -60,7 +61,7 @@ export const LeadNextStep = ({ id, sessionId, rootAgentId, action, untold, onUnt
       asker="The Lead proposes"
       question="What comes next?"
       short={SHORT}
-      detail={action.title}
+      detail={<ProposalText words={action.words} />}
       choices={[
         ...action.choices.map((choice, index) => ({
           value: choice.key,

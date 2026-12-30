@@ -36,7 +36,7 @@ export const leadProposalOf = ({ scope, sessionId }: Params): LeadProposal | nul
   }
   const { delegation, card, action } = found;
   const version = proposalVersionOf({ delegation });
-  const task = safeTextOf({ text: action.title, max: PROPOSAL_TASK_MAX });
+  const task = safeTextOf({ text: action.words.goal, max: PROPOSAL_TASK_MAX });
   return {
     delegationId: delegation.id,
     version,

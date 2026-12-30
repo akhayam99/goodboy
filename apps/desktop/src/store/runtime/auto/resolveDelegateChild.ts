@@ -378,6 +378,8 @@ export const resolveDelegateChild = async ({
       role,
       request: {
         ...(child.title !== null && { title: child.title }),
+        ...(child.goal !== undefined && { goal: child.goal }),
+        ...(child.outline !== undefined && { outline: child.outline }),
         task: child.task,
         reason: child.reason,
         ...(child.taskType !== null && { taskType: child.taskType }),

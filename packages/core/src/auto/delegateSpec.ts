@@ -20,6 +20,7 @@ export const DELEGATE_TASK_CHARS = 8_000;
 export const DELEGATE_FIELD_CHARS = 1_000;
 export const DELEGATE_REASON_CHARS = 240;
 export const DELEGATE_LIST_MAX = 8;
+export const DELEGATE_OUTLINE_MAX = 40;
 export const DELEGATE_TITLE_WORDS = 8;
 
 export const DELEGATE_REVISES_SHAPE =
@@ -38,6 +39,8 @@ export type DelegateRevise = Readonly<{
 export type DelegateChildSpec = Readonly<{
   role: AutoDelegationRole | null;
   title: string | null;
+  goal?: string;
+  outline?: ReadonlyArray<string>;
   task: string;
   reason: string;
   roleReason: string | null;
@@ -108,9 +111,10 @@ const titleOf = ({ value }: TitleParams): string | null => {
 
 type ListParams = {
   readonly value: unknown;
+  readonly max?: number;
 };
 
-const listOf = ({ value }: ListParams): ReadonlyArray<string> => {
+const listOf = ({ value, max = DELEGATE_LIST_MAX }: ListParams): ReadonlyArray<string> => {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -121,7 +125,26 @@ const listOf = ({ value }: ListParams): ReadonlyArray<string> => {
       out.push(text);
     }
   }
-  return out.slice(0, DELEGATE_LIST_MAX);
+  return out.slice(0, max);
+};
+
+type CardWordsParams = {
+  readonly raw: RecordValue;
+};
+
+const cardWordsOf = ({
+  raw,
+}: CardWordsParams): Readonly<{ goal?: string; outline?: ReadonlyArray<string> }> => {
+  const goal = clippedTextOf({ value: raw['goal'], max: DELEGATE_TASK_CHARS });
+  const written = raw['outline'];
+  const outline = listOf({
+    value: typeof written === 'string' ? [written] : written,
+    max: DELEGATE_OUTLINE_MAX,
+  });
+  return {
+    ...(goal !== null && { goal }),
+    ...(outline.length > 0 && { outline }),
+  };
 };
 
 type EffortParams = {
@@ -281,6 +304,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
     child: {
       role: null,
       title: null,
+      ...cardWordsOf({ raw }),
       task: task ?? '',
       reason: given ?? DELEGATE_CONTINUE_REASON,
       roleReason: null,
@@ -410,6 +434,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
     child: {
       role,
       title: titleOf({ value: raw['title'] }),
+      ...cardWordsOf({ raw }),
       task: task ?? '',
       reason,
       roleReason: clippedTextOf({ value: raw['roleReason'], max: DELEGATE_REASON_CHARS }),
@@ -507,6 +532,8 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.decisions.length > 0 ? [child.decisions] : []),
         ...(child.forQuestion === null ? [] : [['forQuestion', child.forQuestion]]),
         ...(child.title === null ? [] : [['title', child.title]]),
+        ...(child.goal === undefined ? [] : [['goal', child.goal]]),
+        ...(child.outline === undefined ? [] : [['outline', child.outline]]),
         ...(child.replaces === null ? [] : [['replaces', child.replaces]]),
         ...(child.roleReason === null ? [] : [['roleReason', child.roleReason]]),
         ...(child.modelReason === null ? [] : [['modelReason', child.modelReason]]),

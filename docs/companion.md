@@ -572,7 +572,7 @@ of the Lead, the same text the Mac shows when a step ends on a question
 secrets hidden, paths cut and a length of 600 characters at most. `proposal` is
 the pending proposal of the Lead, the same one the Mac shows as the next step
 (`awaitingProposalOf`, a delegation waiting for a confirm): its `role`, a
-`title` (the role word), a short `task`, and `options` (Start, then at most two
+`title` (the role word), a short `task` (the goal the Mac's card shows), and `options` (Start, then at most two
 alternatives, each with its label, role and a Mac-minted `actionId`) plus
 `notNowActionId`. Both keys are absent when there is nothing to show or the
 Lead transcript is not loaded (a Lead of another workspace than the open one

@@ -19,6 +19,7 @@ import {
 } from '../../delegationDecisionPort';
 import { anAgent } from '@goodboy/types/testing';
 import { aDelegation, aView, FIXTURE_ROOT, FIXTURE_SESSION } from '../../testing/autoViewFixtures';
+import { LONG_BRIEF } from '../../../../app/components/MockScene/scenes/surfaces/browser-start/longBriefs';
 import { LeadChatUnderTest } from '../../testing/LeadChatUnderTest';
 
 const SENT = { blockedOverBudget: false };
@@ -50,8 +51,13 @@ const PROPOSAL = aDelegation({
   ],
 });
 
-const renderCard = () => {
-  const view = aView({ phase: 'waiting', delegations: [PROPOSAL] });
+type CardParams = {
+  readonly task?: string;
+};
+
+const renderCard = ({ task }: CardParams = {}) => {
+  const request = { ...PROPOSAL.request, ...(task !== undefined && { task }) };
+  const view = aView({ phase: 'waiting', delegations: [{ ...PROPOSAL, request }] });
   useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [view] } });
   return render(
     <LeadChatUnderTest
@@ -89,6 +95,24 @@ describe('the next step card', () => {
     screen.getByText('Spawn a tester first');
     screen.getByText('Ask a reviewer to look');
     screen.getByRole('button', { name: 'Continue' });
+  });
+
+  it('folds a long brief under a goal and short steps and keeps the keys while it is open', () => {
+    renderCard({ task: LONG_BRIEF });
+    const card = screen.getByRole('group', { name: 'What comes next?' });
+    const limits = /use only the browser commands as offered/;
+
+    within(card).getByText(
+      'Add the top pages of last week to the description of the refunds report',
+    );
+    expect(within(card).getAllByRole('listitem')).toHaveLength(5);
+    expect(card.textContent).not.toMatch(limits);
+
+    fireEvent.click(within(card).getByRole('button', { name: 'Show the full brief' }));
+    expect(card.textContent).toMatch(limits);
+    fireEvent.keyDown(card, { key: '2' });
+    expect(pickedLabel()).toContain('Spawn a tester first');
+    within(card).getByRole('button', { name: 'Continue' });
   });
 
   it('marks the waiting state with one warning dot and no rail, label or fill', () => {

@@ -5,6 +5,7 @@ import { DecisionAsk } from '../../decisions/decisionSurfaces';
 import { ACT_NOTE, RESTARTED } from '../chat/browserStartWords';
 import { useBrowserStart } from '../chat/hooks/useBrowserStart';
 import type { NextAction } from '../chat/nextActionOf';
+import { ProposalText } from './ProposalText';
 
 type Props = {
   readonly id: string;
@@ -21,12 +22,7 @@ export const LeadSite = ({ id, sessionId, action, ask }: Props) => {
       asker={ask.isRestarted ? RESTARTED : 'The Lead proposes'}
       question={`Open ${fullHostOf({ url: ask.site })}?`}
       short="A site waits for you"
-      detail={
-        <>
-          <p>{action.title}</p>
-          <p>{ACT_NOTE}</p>
-        </>
-      }
+      detail={<ProposalText words={action.words} note={ACT_NOTE} />}
       main={
         model.label === null
           ? null
