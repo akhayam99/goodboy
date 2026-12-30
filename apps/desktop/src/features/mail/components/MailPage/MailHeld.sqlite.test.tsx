@@ -387,6 +387,27 @@ describe('the mail on screen while others arrive', () => {
     await waitFor(() => expect(screen.queryByLabelText('Not opened yet')).toBeNull(), WAIT);
   });
 
+  it('shows the same dot in a group and beside an open mail until it is opened', async () => {
+    const dottedNames = () =>
+      screen
+        .queryAllByRole('img', { name: 'Not opened yet' })
+        .map((dot) => dot.closest('[data-row]')?.getAttribute('data-row'));
+    const [first, second, third] = FIVE.slice(0, 3).map(({ from, subject }) => {
+      return `Open ${from.name}: ${subject}`;
+    });
+    await show({ mails: FIVE.slice(0, 3) });
+    await press({ name: /Notices/ });
+    await waitFor(() => expect(dottedNames()).toEqual([first, second, third]), WAIT);
+
+    await press({ name: new RegExp(`^${first}`) });
+    await waitFor(() => expect(textOnScreen()).toBe('The terms number 21.'), WAIT);
+    await waitFor(() => expect(dottedNames()).toEqual([second, third]), WAIT);
+
+    await strike('Escape');
+    await waitFor(() => expect(textOnScreen()).toBeNull(), WAIT);
+    expect(dottedNames()).toEqual([second, third]);
+  });
+
   it('moves with J and K from where it now is', async () => {
     await show({ mails: [NORA, DANA] });
     await press({ name: /^Open Dana Ortiz/ });

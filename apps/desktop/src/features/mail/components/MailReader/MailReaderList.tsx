@@ -2,6 +2,7 @@ import { DrawerBackLink, InteractiveRow, ScrollFade, appScrollIntoView } from '@
 import { useLayoutEffect, useRef } from 'react';
 import type { MailEntry } from '../../view/mailEntryTypes';
 import { MailAvatar } from '../MailAvatar';
+import { MailUnreadDot } from '../MailUnreadDot';
 import type { MailOpen } from '../mailOpenTypes';
 
 type Props = {
@@ -39,6 +40,7 @@ export const MailReaderList = ({ label, entries, openKey, onOpen, onBack }: Prop
                   onOpen={() => onOpen({ entry })}
                   className="flex h-14 min-w-0 items-center gap-tight px-3"
                 >
+                  <MailUnreadDot isUnread={entry.row.isUnread} />
                   <MailAvatar face={entry.face} size="xl" />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-ui text-foreground">{entry.title}</span>

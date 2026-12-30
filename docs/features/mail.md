@@ -12,6 +12,8 @@ Mail sorts the last 30 days into what waits for you, what is worth a glance and 
 
 **Put away** holds newsletters and offers, receipts, notices and what you are waiting for, each in one closed group. **Hide from Mail** hides a group, and you can show it again. You can also hide a sender.
 
+In a list, a dot marks a mail you haven't opened here yet.
+
 Open Mail from the sidebar or with **⌃9**. The newest mails show first, and the rest comes in while you look. Until the first mail is here, the page says **Reading your mail** over grey rows. After that, a line beside the title says **Reading the last 30 days** and how many mails are here so far. When a read ends with no mail at all, the page says **No mail in the last 30 days**. A read that stops before the end says that some mail isn't here yet.
 
 The list refreshes by itself every five minutes while Goodboy is open, and every 15 minutes when its window is hidden. It also refreshes when new mail arrives, when you come back to the window, when the Mac wakes up and when the network is back. **Refresh mail** beside the title reads at once and makes the Mail app fetch. **⌘R**, the palette and Fido do the same.
