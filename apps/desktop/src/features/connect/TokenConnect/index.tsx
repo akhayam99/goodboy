@@ -67,6 +67,7 @@ type Props<P extends ConnectProof> = {
   readonly headAction?: ReactNode;
   readonly more?: ReactNode;
   readonly address?: ReactNode;
+  readonly picture?: ReactNode;
   readonly fieldsKey?: string;
   readonly hasFields?: boolean;
   readonly hasSettledFields?: boolean;
@@ -102,6 +103,7 @@ export const TokenConnect = <P extends ConnectProof>({
   headAction,
   more = null,
   address = null,
+  picture = null,
   fieldsKey = '',
   hasFields = true,
   hasSettledFields = hasFields,
@@ -233,6 +235,7 @@ export const TokenConnect = <P extends ConnectProof>({
           phase,
           words,
           field,
+          picture,
           isSaved,
           onOpen: openPage,
           onRetry: connect.retry,

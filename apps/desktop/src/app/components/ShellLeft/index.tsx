@@ -20,6 +20,7 @@ import { useDoorSignals } from './useDoorSignals';
 import { useRailFootEffects } from './useRailFootEffects';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import { destinationOf } from '../../../shared/navigation/destinationOf';
+import type { RailBand } from '../../../shared/navigation/destinations';
 import { railRowOf } from '../../../shared/navigation/railRowOf';
 
 type Props = {
@@ -34,6 +35,14 @@ const SETTINGS = destinationOf({ id: 'settings' });
 const SETTINGS_TOOLTIP = `${SETTINGS.label}. ${SETTINGS.meaning ?? ''}`;
 
 const DAILY_DOORS = COLUMN_DOORS.filter((door) => door.group === 'daily');
+
+const RAIL_BANDS = [...new Set(DAILY_DOORS.map((door) => door.band))];
+
+const BAND_LABELS = {
+  work: 'Work',
+  people: 'People',
+  place: 'This workspace',
+} as const satisfies Record<RailBand, string>;
 
 const SETUP_DOORS = COLUMN_DOORS.filter((door) => door.group === 'setup');
 
@@ -55,27 +64,29 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
             <WorkspaceIdentityRow isCurrent={place === 'workspace'} />
             <NewSessionRow isCurrent={place === 'new'} />
           </div>
-          <SidebarSection label="Places" isLabelShown={false}>
-            {DAILY_DOORS.map((door) => (
-              <RailDoor
-                key={door.id}
-                door={door}
-                place={place}
-                signal={signals[door.id]}
-                actions={actions}
-                badge={
-                  door.id === 'workspacePage' && workspaceId !== null ? (
-                    <RepoPullBadge
-                      key={workspaceId}
-                      workspaceId={workspaceId}
-                      place="sidebar"
-                      isOnPill={place === 'workspacePage'}
-                    />
-                  ) : null
-                }
-              />
-            ))}
-          </SidebarSection>
+          {RAIL_BANDS.map((band) => (
+            <SidebarSection key={band} label={BAND_LABELS[band]} isLabelShown={false}>
+              {DAILY_DOORS.filter((door) => door.band === band).map((door) => (
+                <RailDoor
+                  key={door.id}
+                  door={door}
+                  place={place}
+                  signal={signals[door.id]}
+                  actions={actions}
+                  badge={
+                    door.id === 'workspacePage' && workspaceId !== null ? (
+                      <RepoPullBadge
+                        key={workspaceId}
+                        workspaceId={workspaceId}
+                        place="sidebar"
+                        isOnPill={place === 'workspacePage'}
+                      />
+                    ) : null
+                  }
+                />
+              ))}
+            </SidebarSection>
+          ))}
           {workspaceId === null ? null : (
             <>
               <PinnedSessions workspaceId={workspaceId} isInSession={isInSession} />

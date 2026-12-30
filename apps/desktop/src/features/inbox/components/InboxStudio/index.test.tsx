@@ -15,7 +15,6 @@ const ALL_PROVIDERS: ReadonlyArray<InboxProvider> = [
   'bitbucket',
   'linear',
   'jira',
-  'slack',
   'sentry',
 ];
 
@@ -29,7 +28,6 @@ const h = vi.hoisted(() => ({
     linear: null as string | null,
     jira: null as string | null,
     sentry: null as string | null,
-    slack: null as string | null,
     bitbucket: null as string | null,
   },
   refetch: vi.fn(),
@@ -42,6 +40,7 @@ const h = vi.hoisted(() => ({
   newKeys: new Set<string>(),
   stars: null as unknown,
   projects: new Array<never>(),
+  found: new Array<InboxRecord>(),
 }));
 
 vi.mock('../../../../shared/components/StudioShell', () => ({
@@ -73,18 +72,28 @@ vi.mock('../../../../store', () => ({
         readonly workspaces: ReadonlyArray<never>;
         readonly sessions: ReadonlyArray<never>;
         readonly sessionExternalTasks: Readonly<Record<string, never>>;
+        readonly workspaceIntegrations: Readonly<Record<string, never>>;
+        readonly navigate: () => void;
         readonly bugReportDraft: {
           readonly issueType: string;
           readonly title: string;
           readonly description: string;
         };
+        readonly inboxRecordIndex: Readonly<Record<string, never>>;
+        readonly taskFinds: Readonly<
+          Record<string, { readonly records: ReadonlyArray<InboxRecord> }>
+        >;
       }) => T,
     ) =>
       selector({
         workspaces: [],
         sessions: [],
         sessionExternalTasks: {},
+        workspaceIntegrations: {},
+        navigate: h.navigate,
         bugReportDraft: { issueType: 'bug', title: '', description: '' },
+        inboxRecordIndex: {},
+        taskFinds: { 'workspace-1': { records: h.found } },
       }),
     { getState: () => ({ navigate: h.navigate }) },
   ),
@@ -132,7 +141,6 @@ vi.mock('../../useInboxRecords', () => ({
       linear: false,
       jira: false,
       sentry: false,
-      slack: false,
       bitbucket: false,
     },
     errors: h.errors,
@@ -201,33 +209,14 @@ const githubIssue = record({
   updatedAt: '2026-08-01T10:00:00Z',
 });
 
-const slackThread = record({
-  key: 'slack:thread:1',
-  provider: 'slack',
-  kind: 'thread',
-  identifier: '#eng',
+const reviewRequest = record({
+  key: 'bitbucket:pr:7',
+  provider: 'bitbucket',
+  kind: 'pr',
+  identifier: '#7',
   title: 'ping the team',
   state: 'active',
   updatedAt: '2026-08-02T10:00:00Z',
-  payload: {
-    provider: 'slack',
-    kind: 'thread',
-    channel: { id: 'C1', name: 'eng', isMember: true, topic: null, memberCount: 1 },
-    head: {
-      ts: '1',
-      threadTs: '1',
-      userId: null,
-      botId: null,
-      text: 'ping the team',
-      subtype: null,
-      replyCount: 1,
-      replyUserCount: 1,
-      postedAt: null,
-      latestReplyAt: null,
-      reactions: [],
-    },
-    sessionId: null,
-  },
 });
 
 const linearIssue = record({
@@ -363,7 +352,7 @@ const saveView = (view: { readonly scope: 'for-me' | 'all'; readonly groupBy: st
 beforeEach(() => {
   localStorage.clear();
   saveView({ scope: 'all', groupBy: 'none' });
-  h.records = [sentryError, linearIssue, slackThread, githubIssue];
+  h.records = [sentryError, linearIssue, reviewRequest, githubIssue];
   h.isLoading = false;
   h.connected = ALL_PROVIDERS;
   h.errors = {
@@ -372,7 +361,6 @@ beforeEach(() => {
     linear: null,
     jira: null,
     sentry: null,
-    slack: null,
     bitbucket: null,
   };
   h.refetch.mockReset();
@@ -380,6 +368,7 @@ beforeEach(() => {
   h.toggleStar.mockClear();
   h.orderCalls = 0;
   h.newKeys = new Set();
+  h.found = [];
 });
 
 afterEach(() => {
@@ -398,13 +387,13 @@ describe('InboxStudio', () => {
     h.records = [
       sentryError,
       linearIssue,
-      slackThread,
+      reviewRequest,
       { ...githubIssue, updatedAt: '2026-08-09T10:00:00Z' },
     ];
 
     renderStudio();
 
-    expect(rowOrder().map((text) => text.split(' ')[0])).toEqual(['#1', 'GBY-1', 'ENG-1', '#eng']);
+    expect(rowOrder().map((text) => text.split(' ')[0])).toEqual(['#1', 'GBY-1', 'ENG-1', '#7']);
   });
 
   it('filters rows by the search query', () => {
@@ -414,7 +403,7 @@ describe('InboxStudio', () => {
       target: { value: 'flaky' },
     });
 
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('Ship the inbox')).toBeNull();
   });
 
@@ -436,7 +425,6 @@ describe('InboxStudio', () => {
     openFilters();
 
     expect(screen.queryByRole('group', { name: 'Type' })).not.toBeNull();
-    expect(() => facet('Type', /Threads/)).toThrow();
     expect(() => facet('Type', /Errors/)).toThrow();
   });
 
@@ -445,7 +433,7 @@ describe('InboxStudio', () => {
 
     fireEvent.click(facet('Source', /GitHub/));
 
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('Ship the inbox')).toBeNull();
 
     fireEvent.click(facet('Source', /Linear/));
@@ -488,6 +476,25 @@ describe('InboxStudio', () => {
     expect(detailText()).toBe('#1');
   });
 
+  it('opens a record Fido found at its host, which no list holds', () => {
+    h.records = [linearIssue];
+    h.found = [githubIssue];
+
+    renderStudio({ initialRecordKey: 'github:issue:1' });
+
+    expect(detailText()).toBe('#1');
+    expect(screen.queryByRole('option', { name: /#1\b/ })).toBeNull();
+  });
+
+  it('opens the newer version when the host gave one after the list was read', () => {
+    h.records = [githubIssue];
+    h.found = [{ ...githubIssue, identifier: '#1 now', updatedAt: '2027-01-01T10:00:00Z' }];
+
+    renderStudio({ initialRecordKey: 'github:issue:1' });
+
+    expect(detailText()).toBe('#1 now');
+  });
+
   it('puts the cursor on the first row once the records arrive, with no drawer', () => {
     h.records = [];
     const view = renderStudio();
@@ -520,10 +527,10 @@ describe('InboxStudio', () => {
 
     press('list.next');
     expect(detailText()).toBe('none');
-    expect(cursorKeys()).toEqual([slackThread.key]);
+    expect(cursorKeys()).toEqual([reviewRequest.key]);
 
     press('list.open');
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
   });
 
   it('moves the cursor with the next and previous keys and opens nothing', () => {
@@ -537,7 +544,7 @@ describe('InboxStudio', () => {
 
     press('list.previous');
     expect(detailText()).toBe('none');
-    expect(cursorKeys()).toEqual([slackThread.key]);
+    expect(cursorKeys()).toEqual([reviewRequest.key]);
   });
 
   it('makes the drawer follow the cursor once one is open', () => {
@@ -550,7 +557,7 @@ describe('InboxStudio', () => {
     expect(detailText()).toBe('ENG-1');
 
     press('list.next');
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
 
     press('list.previous');
     expect(detailText()).toBe('ENG-1');
@@ -605,11 +612,11 @@ describe('InboxStudio', () => {
     expect(document.activeElement).toBe(row);
 
     press('list.next', row);
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
 
     press('list.open', openRow(/ping the team/));
     expect(screen.getByTestId('detail').getAttribute('data-launch-request')).toBe('1');
-    expect(detailText()).toBe('#eng');
+    expect(detailText()).toBe('#7');
   });
 
   it('leaves the keys to the search field while typing in it', () => {
@@ -734,7 +741,7 @@ describe('InboxStudio', () => {
     const [clear] = screen.getAllByRole('button', { name: 'Clear filters' });
     fireEvent.click(clear as HTMLElement);
 
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
   });
 
   it('persists the source per workspace', () => {
@@ -760,6 +767,19 @@ describe('InboxStudio', () => {
     expect(facet('Source', /Linear/).getAttribute('aria-current')).toBe('true');
     expect(screen.getByText('Ship the inbox')).toBeDefined();
     expect(screen.queryByText('ping the team')).toBeNull();
+  });
+
+  it('opens every task when the saved filter is the Slack threads of an older version', () => {
+    localStorage.setItem(
+      'goodboy:inbox-kind-filter:workspace-1',
+      JSON.stringify({ kindFilter: 'thread', source: 'slack' }),
+    );
+
+    renderStudio();
+
+    expect(screen.getByText('Ship the inbox')).toBeDefined();
+    screen.getByText('Fix the flaky test');
+    expect(screen.queryByText('No tasks match.')).toBeNull();
   });
 
   it('shows the has a session view', () => {
@@ -842,7 +862,7 @@ describe('InboxStudio', () => {
     fireEvent.click(facet('Source', /GitHub/));
 
     expect(screen.getByRole('button', { name: 'Filters, 1 active' })).toBeDefined();
-    expect(screen.getByText('Fix the flaky test')).toBeDefined();
+    screen.getByText('Fix the flaky test');
     expect(screen.queryByText('Ship the inbox')).toBeNull();
   });
 
@@ -884,25 +904,25 @@ const linearMany = (count: number): ReadonlyArray<InboxRecord> =>
   }));
 
 describe('InboxStudio at scale', () => {
-  it('opens on For me: assigned issues and linked work, not every error and thread', () => {
+  it('opens on every task, yours first, and For you leaves the others out', () => {
     localStorage.removeItem(VIEW_KEY);
-    h.records = [sentryError, linkedSentryError, linearIssue, slackThread, githubIssue];
+    const updatedAt = new Date().toISOString();
+    h.records = [sentryError, linkedSentryError, linearIssue, reviewRequest, githubIssue].map(
+      (item) => ({ ...item, updatedAt }),
+    );
 
     renderStudio();
 
-    expect(screen.getByRole('tab', { name: 'For you' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText('RangeError boom')).toBeDefined();
-    expect(screen.getByText('Ship the inbox')).toBeDefined();
+    expect(screen.getByRole('tab', { name: 'All' }).getAttribute('aria-selected')).toBe('true');
+    expect(groupNames()).toEqual(['For you', 'Others in your projects']);
+    screen.getByText('TypeError boom');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'For you' }));
+
+    expect(groupNames()).toEqual(['For you']);
+    screen.getByText('RangeError boom');
     expect(screen.queryByText('TypeError boom')).toBeNull();
     expect(screen.queryByText('ping the team')).toBeNull();
-
-    fireEvent.click(screen.getByRole('tab', { name: 'All' }));
-
-    expect(screen.getByText('TypeError boom')).toBeDefined();
-    expect(JSON.parse(localStorage.getItem(VIEW_KEY) ?? '')).toEqual({
-      scope: 'all',
-      groupBy: 'source',
-    });
   });
 
   it('groups by source, largest first, and caps a group at five rows with Show all', () => {
@@ -930,7 +950,7 @@ describe('InboxStudio at scale', () => {
     expect(screen.getByRole('menuitemradio', { name: 'Source' }).getAttribute('aria-checked')).toBe(
       'true',
     );
-    expect(document.activeElement?.textContent).toBe('Source');
+    expect(document.activeElement?.textContent).toBe('People');
     fireEvent.keyDown(screen.getByRole('menu', { name: 'Group tasks by' }), { key: 'End' });
     expect(document.activeElement?.textContent).toBe('None');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Status' }));

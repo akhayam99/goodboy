@@ -246,6 +246,7 @@ export const NAMES = {
   workflows: 'Workflows',
   chat: 'Chat',
   mail: 'Mail',
+  team: 'Team',
   calendar: 'Calendar',
   voice: 'Voice',
   assistant: 'Fido',

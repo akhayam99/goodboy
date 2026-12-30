@@ -101,7 +101,7 @@ describe('the keys the palette rows show', () => {
 
   it('shows the place key on every Go to row of the rail', () => {
     const rows = rowsOf();
-    const missing = RAIL_ORDER.flatMap((id) => {
+    const missing = RAIL_ORDER.flatMap(({ id }) => {
       const expected = placeShortcutOf({ id });
       if (expected === undefined) {
         return [];

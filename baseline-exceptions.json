@@ -670,5 +670,12 @@
     "count": 3,
     "reason": "0.68.0: the owner chose Fido for the assistant on 26 December. The Voice place and Your list go away as names, Unmount becomes Remove from session as in the settings plan of 25 December, and the phrases that call the assistant Goodboy are retired",
     "release": "0.68.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 2,
+    "reason": "0.71.0 adds Team, the page for Slack",
+    "release": "0.71.0"
   }
 ]

@@ -31,3 +31,5 @@ export const createWorkSlice = ({ set }: SliceDeps): WorkSlice => {
     },
   };
 };
+
+export { workInitialState } from './state';

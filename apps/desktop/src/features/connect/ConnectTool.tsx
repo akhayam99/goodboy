@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
+import { SlackConnect } from './tools/SlackConnect';
 import type { ConnectNeed } from './connectNeed';
 import type { ToolConnectProps } from './toolConnectProps';
 import { BitbucketConnect } from './tools/BitbucketConnect';
@@ -7,7 +8,6 @@ import { GitlabConnect } from './tools/GitlabConnect';
 import { JiraConnect } from './tools/JiraConnect';
 import { LinearConnect } from './tools/LinearConnect';
 import { SentryConnect } from './tools/SentryConnect';
-import { SlackConnect } from './tools/SlackConnect';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

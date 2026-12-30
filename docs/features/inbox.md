@@ -1,10 +1,10 @@
 # Tasks and your tools
 
-Connect your trackers, code hosts and Slack once. Their work lands in one list called Tasks, and agents can read and act on it without leaving Goodboy.
+Connect your trackers and code hosts once. Their work lands in one list called Tasks, and agents can read and act on it without leaving Goodboy.
 
 ### Supported tools
 
-Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in **Accounts**, a place of the rail. Each one feeds Tasks and can start a session with its brief drafted.
+Connect GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack in **Accounts**, a place of the rail. Slack threads have their own page, [Team](team.md). The others feed Tasks and can start a session with its brief drafted.
 
 ### Agents use your tools
 
@@ -12,13 +12,17 @@ Agents on any provider can read and act on the tools you connected, without hold
 
 ### Tasks
 
-Work from one list instead of seven tabs. Issues, Slack threads, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
+Work from one list instead of seven tabs. Issues, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on everything your tools sent, yours first. **For you** in the header leaves only yours: issues and merge requests assigned to you, and GitHub or Bitbucket pull requests you wrote or review. What you starred and what is linked to your sessions counts as yours too.
 
 #### Read the list
 
-Goodboy groups tasks by source unless you pick **Status**, **Project** or **None** from the grouping button. Tasks tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row with the total.
+Tasks sit in two groups, **For you** and **Others in your projects**. In each, work in progress comes first, then what is in review, then what is to do, newest first. Each group names its total, shows its first five rows and a **Show all** row with the total.
 
-Every row has the same columns: source, key, title, status, priority and age. A Slack thread has no key and no status. The row is the button, and rows carry no other buttons.
+What did not change in 60 days waits in one closed line at the end, with its count. A task of yours in progress never goes there.
+
+Pick **Source**, **Status**, **Project** or **None** from the grouping button for another order, and **People** to come back. Goodboy keeps your choice. Tasks tied to no project sit under **No project**.
+
+A row shows its source, key, title, status, priority and age. A column that is empty in every row is not drawn. Once the list has loaded, rows keep their order while your pointer is on it.
 
 #### Narrow the list
 
@@ -90,14 +94,14 @@ A GitLab merge request merges from Tasks the way it does from its Branch page: w
 
 ### Slack: what agents can do
 
-Decide how far agents go in Slack. Tick the channels they follow, then set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. Replies default to **Ask first**, and agents never start new conversations or send direct messages.
+Decide how far agents go in Slack. They follow the channels you follow in [Team](team.md#your-channels), and you set each action. **Read other public channels** opens the rest, also to replies and reactions. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. Agents work in public channels only, and never start new conversations or send direct messages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-light.webp" alt="The Slack page in Connect: the channels #payments-oncall and #ledger-dev ticked and #releases not, and under What agents can do, Read threads in followed channels Allowed, Read other channels you're in Off, Reply in threads Ask first, Add reactions Allowed, then the Signature note Written with Goodboy">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-light.webp" alt="The Slack page in Accounts: Tell me when someone names me switched off, the channels #payments-oncall and #ledger-dev ticked and #releases not, and under What agents can do, Read threads in followed channels Allowed, Read other public channels Off, Reply in threads Ask first, Add reactions Allowed, then the Signature note Written with Goodboy">
 </picture>
 
-<sub>Screenshot from Goodboy 0.67.1</sub>
+<sub>Screenshot from Goodboy 0.71.2</sub>
 
 ### Reply ready for #channel
 

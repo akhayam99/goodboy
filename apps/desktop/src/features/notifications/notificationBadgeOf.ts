@@ -1,4 +1,5 @@
 import type { NotificationCountBucket } from '@goodboy/db';
+import { isNoticeOwedALook } from './isNoticeOwedALook';
 
 type Params = {
   readonly buckets: ReadonlyArray<NotificationCountBucket>;
@@ -8,9 +9,7 @@ type Params = {
 export const notificationBadgeOf = ({ buckets, isWorkspaceScoped }: Params): number =>
   buckets.reduce(
     (total, bucket) =>
-      !bucket.read &&
-      (bucket.severity === 'error' || bucket.severity === 'warning') &&
-      (!isWorkspaceScoped || bucket.inWorkspace)
+      isNoticeOwedALook({ notice: bucket }) && (!isWorkspaceScoped || bucket.inWorkspace)
         ? total + bucket.count
         : total,
     0,

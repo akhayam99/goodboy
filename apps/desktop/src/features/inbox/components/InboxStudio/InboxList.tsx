@@ -1,13 +1,25 @@
 import { useState, type ReactNode } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, EmptyLine, EmptyState, ListGrid, Skeleton } from '@goodboy/ui';
+import {
+  Button,
+  EmptyLine,
+  EmptyState,
+  ListGrid,
+  Skeleton,
+  type ListGridColumn,
+} from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
-import { TASK_COLUMNS } from './taskColumns';
+import { TasksMovedNote } from './TasksMovedNote';
 import { TaskToolRows } from './TaskToolRows';
+
+type PointerParams = {
+  readonly isOver: boolean;
+};
 
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly columns: ReadonlyArray<ListGridColumn>;
   readonly totalCount: number;
   readonly visibleCount: number;
   readonly connectedCount: number;
@@ -15,11 +27,13 @@ type Props = {
   readonly isLoading: boolean;
   readonly hasFiltersActive: boolean;
   readonly onClearFilters: () => void;
+  readonly onPointerChange: (params: PointerParams) => void;
   readonly children: ReactNode;
 };
 
 export const InboxList = ({
   workspaceId,
+  columns,
   totalCount,
   visibleCount,
   connectedCount,
@@ -27,13 +41,19 @@ export const InboxList = ({
   isLoading,
   hasFiltersActive,
   onClearFilters,
+  onPointerChange,
   children,
 }: Props) => {
   const [isToolOpen, setIsToolOpen] = useState(false);
   const isShowingSkeleton = isLoading && totalCount === 0 && !isToolOpen;
   const isAsking = isToolOpen || (!isShowingSkeleton && connectedCount === 0 && totalCount === 0);
   return (
-    <div className="flex flex-col gap-section">
+    <div
+      className="flex flex-col gap-section"
+      onPointerEnter={() => onPointerChange({ isOver: true })}
+      onPointerLeave={() => onPointerChange({ isOver: false })}
+    >
+      <TasksMovedNote workspaceId={workspaceId} />
       {isShowingSkeleton ? (
         <div className="flex flex-col" role="status" aria-label="Loading tasks">
           {Array.from({ length: 6 }).map((_, index) => (
@@ -82,7 +102,7 @@ export const InboxList = ({
         </EmptyLine>
       ) : null}
       {isToolOpen ? null : (
-        <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>
+        <ListGrid label="Task items" columns={columns} isGrouped>
           {children}
         </ListGrid>
       )}

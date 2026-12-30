@@ -30,7 +30,6 @@ const IDLE: Readonly<Record<InboxProvider, boolean>> = {
   linear: false,
   jira: false,
   sentry: false,
-  slack: false,
   bitbucket: false,
 };
 const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
@@ -39,7 +38,6 @@ const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
   linear: null,
   jira: null,
   sentry: null,
-  slack: null,
   bitbucket: null,
 };
 

@@ -20,6 +20,7 @@ import { resolveTurnWritableRoots } from './resolveTurnWritableRoots';
 import { turnWriteSet } from './turnWriteSet';
 import { isConfinedWriterRole } from './isConfinedWriterRole';
 import { inPlaceSnapshot, type InPlaceSnapshotParams } from './inPlaceSnapshot';
+import { TurnTargetGone } from './ownFailure/TurnTargetGone';
 import type { PreparedTurn } from './prepareTurn';
 import type { RoutedTurn } from './routeTurn';
 
@@ -29,6 +30,9 @@ type Params = Readonly<{
   lease: TurnLease;
   ctx: WithInput & PreparedTurn & RoutedTurn;
 }>;
+
+const REWRITE_COPY_GONE =
+  'The copy this rewrite worked in is gone. Retry the rewrite from Activity.';
 
 const FOLDER_LIST = new Intl.ListFormat('en', { type: 'conjunction' });
 
@@ -70,12 +74,14 @@ export const leaseTurnWriter = async ({ set, get, lease, ctx }: Params) => {
       capturedMount.worktreePath === turnTarget?.worktreePath &&
       (turnMountRevision === null || (capturedMount.revision ?? null) === turnMountRevision);
     if (!isStillCaptured) {
-      throw new Error('the project mount this turn captured changed before it could start');
+      throw new TurnTargetGone({
+        message: 'the project mount this turn captured changed before it could start',
+      });
     }
   }
 
   if (turnAgentKind === 'rewriter' && rewriterCopy === null) {
-    throw new Error('The copy this rewrite worked in is gone. Retry the rewrite from Activity.');
+    throw new TurnTargetGone({ message: REWRITE_COPY_GONE, advice: REWRITE_COPY_GONE });
   }
   const isScribeTurn =
     turnAgentKind === 'scribe' && get().scribeAgents[activeAgentId] !== undefined;

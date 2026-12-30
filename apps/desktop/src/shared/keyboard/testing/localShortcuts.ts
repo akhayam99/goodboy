@@ -51,6 +51,7 @@ export const LOCAL_SHORTCUTS = {
   'list.reply': { file: LIST_KEYS, mentions: 'list.reply' },
   'list.star': { file: LIST_KEYS, mentions: 'list.star' },
   'list.dismiss': { file: LIST_KEYS, mentions: 'list.dismiss' },
+  'list.later': { file: LIST_KEYS, mentions: 'list.later' },
   'list.search': { file: LIST_KEYS, mentions: 'list.search' },
   'review.next': { file: REVIEW_FLOW, mentions: 'review.next' },
   'review.previous': { file: REVIEW_FLOW, mentions: 'review.previous' },

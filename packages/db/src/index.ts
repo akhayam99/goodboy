@@ -1,6 +1,4 @@
 export type {
-  AbortedTransaction,
-  CommittedTransaction,
   Database,
   GuardedStatement,
   PlainStatement,
@@ -21,8 +19,6 @@ export {
   purgeExcludedSearchDocs,
   rebuildSearchIndex,
   runSearchBackfillStep,
-  type SearchBackfillProgress,
-  type SearchBackfillStep,
 } from './maintenance/searchBackfill';
 
 export {
@@ -285,6 +281,17 @@ export {
   stopGhostAgents,
 } from './queries/turn-admission';
 export {
+  claimLimitContinuation,
+  deleteLimitContinuation,
+  handBackLimitContinuation,
+  listLimitContinuations,
+  listLimitContinuationsElsewhere,
+  moveLimitContinuation,
+  readLimitContinuationState,
+  releaseDeadLimitContinuations,
+  replaceLimitContinuation,
+} from './queries/limit-continuation';
+export {
   listAgentsForSessions,
   listProviderSessionIds,
   purgeAgentForDelete,
@@ -388,29 +395,13 @@ export {
   deletePrReviewDraft,
   markPrReviewDraftsPublished,
 } from './queries/pr-review-draft';
-export {
-  insertNotification,
-  listNotifications,
-  countNotifications,
-  markAllNotificationsRead,
-  markNotificationRead,
-  markNotificationUnread,
-  markNotificationsActed,
-  deleteNotification,
-  clearAllNotifications,
-  deleteOlderNotificationsOfKey,
-  settleStaleNotifications,
-  deleteNotificationsByCoalesceKey,
-  NOTIFICATION_LIST_LIMIT,
-  type Notification,
-  type NotificationCountBucket,
-  type NotificationAction,
-  type NotificationKind,
-  type NotificationSeverity,
-} from './queries/notification';
+export * from './queries/notification';
 export { listThreadReads, markThreadsRead, type ThreadRead } from './queries/thread-read';
 export * from './queries/calendar-source';
 export * from './queries/mail';
+export * from './queries/teamAgentWrites';
+export * from './queries/teamChannels';
+export * from './queries/teamMarks';
 export * from './queries/reminder';
 export {
   deleteNudgeEvent,
@@ -485,14 +476,9 @@ export {
   restoreArtifactToRevision,
   writeArtifactRevision,
   type RestoreArtifactToRevisionOutcome,
-  type ArtifactRevisionWriteOutcome,
-  type ArtifactRevisionWriteParams,
   type ArtifactRevision,
   type ArtifactRevisionAuthor,
   type ArtifactRevisionNote,
-  type ArtifactRevisionPin,
-  type ArtifactRevisionPinnedNode,
-  type ArtifactRevisionSummary,
 } from './queries/artifactRevision';
 export * from './queries/artifact-provenance';
 export * from './queries/plan';
@@ -531,12 +517,7 @@ export {
   setResolveAttemptFailureCause,
 } from './queries/resolve-attempt';
 export { insertResolveBatch, listResolveBatches } from './queries/resolve-batch';
-export {
-  listResolveThreadFacts,
-  setResolveThreadGitState,
-  setResolveThreadVerdict,
-  setResolveThreadSourceSnapshot,
-} from './queries/resolve-thread-facts';
+export * from './queries/resolve-thread-facts';
 export {
   keepResolveDraftCurrent,
   repairLaggingResolveQueueItems,
@@ -555,11 +536,7 @@ export {
   markOverlappingResolveCandidatesStale,
   finalizeResolveCandidateIntegration,
 } from './queries/resolve-candidate';
-export {
-  insertResolveCheckRun,
-  listResolveCheckRuns,
-  listResolveCheckRunsForCandidate,
-} from './queries/resolve-check-run';
+export * from './queries/resolve-check-run';
 export {
   insertResolvePublication,
   setResolvePublicationPhase,
@@ -692,7 +669,6 @@ export {
   reserveAutoReservationStatement,
   reconcileStoppedAutoReservationsStatement,
   releaseAutoReservationStatement,
-  type AutoReservation,
   type AutoTreeSpend,
 } from './queries/auto-reservations';
 export {

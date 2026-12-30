@@ -34,7 +34,13 @@ Keep a task moving when a provider runs out. With another eligible provider conn
 
 Small jobs, such as titles, summaries and briefs, move to the next provider in your order too. A provider that is out is skipped until it is back, and the notification list says who answered.
 
-When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it. After the click the turn waits and starts at that time, and **Cancel** takes it back. Goodboy has to stay open for it to start, and a new message to the same agent drops the offer.
+When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it.
+
+After the click the turn starts about a minute after that time, while the app is open on that workspace. If it was not, the turn starts when you next open that workspace. **Cancel** takes it back. A start more than 24 hours late is not made: you get a notice and the button again.
+
+A Lead and the agents working for it have no such button. The Lead moves its agents or hears that one stopped, and a Lead that stopped goes on with **Retry**.
+
+A new message to the same agent drops the offer once its turn starts. If the folder of the turn moved or is gone, one line says so and **Retry** stays.
 
 #### A provider that stops
 
@@ -78,7 +84,7 @@ Add any service that answers like the OpenAI API, such as a gateway, a hosted mo
 
 Pick a tile such as **Groq**, **Ollama** or **LM Studio** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
 
-**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Every model starts off. Turn on the ones you want: each starts as Standard and gets its own row in the picker. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
+**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Every model starts off. Turn on the ones you want: only those are saved, and each starts as Standard with its own row in the picker. A long list has a search. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
 
 The key stays in your system keychain. All the providers you add share one place in **Order**. If you saved an **Order** before adding the first one, that place starts off.
 

@@ -66,6 +66,22 @@ export const PLACE_SHORTCUTS = {
     group: 'navigate',
     family: 'place-digit',
   },
+  'place.9': {
+    combo: 'ctrl+Digit9',
+    offMacCombo: 'ctrl+shift+Digit9',
+    label: `Go to ${NAMES.mail}`,
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
+  'place.10': {
+    combo: 'ctrl+Digit0',
+    offMacCombo: 'ctrl+shift+Digit0',
+    label: `Go to ${NAMES.team}`,
+    plane: 'app',
+    group: 'navigate',
+    family: 'place-digit',
+  },
 } as const satisfies Record<string, ShortcutEntry>;
 
 export const PLACE_SHORTCUT_IDS = [
@@ -77,4 +93,6 @@ export const PLACE_SHORTCUT_IDS = [
   'place.6',
   'place.7',
   'place.8',
+  'place.9',
+  'place.10',
 ] as const satisfies ReadonlyArray<keyof typeof PLACE_SHORTCUTS>;

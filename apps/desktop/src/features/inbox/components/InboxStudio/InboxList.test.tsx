@@ -20,6 +20,7 @@ import {
   resetStoryStore,
 } from '../../../../store/storyHarness';
 import { InboxList } from './InboxList';
+import { TASK_COLUMNS } from './taskColumns';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'harborline' });
 
@@ -46,6 +47,8 @@ const renderList = ({
 }: RenderParams = {}) =>
   render(
     <InboxList
+      columns={TASK_COLUMNS}
+      onPointerChange={vi.fn()}
       totalCount={totalCount}
       visibleCount={visibleCount}
       connectedCount={connectedCount}
@@ -100,6 +103,8 @@ describe('InboxList', () => {
   it('keeps the proof of a new tool on the page until it is closed', async () => {
     const listWith = ({ connectedCount }: ListParams) => (
       <InboxList
+        columns={TASK_COLUMNS}
+        onPointerChange={vi.fn()}
         totalCount={0}
         visibleCount={0}
         connectedCount={connectedCount}

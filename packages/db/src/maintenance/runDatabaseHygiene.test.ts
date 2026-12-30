@@ -297,6 +297,7 @@ describe('runDatabaseHygiene', () => {
       providerRuns: { maxAgeDays: 90 },
       inFlightProviderRuns: { cancelAfterDays: 1 },
       settledAutoRows: { maxAgeDays: 30 },
+      limitContinuations: { maxAgeDays: 14 },
     });
   });
 

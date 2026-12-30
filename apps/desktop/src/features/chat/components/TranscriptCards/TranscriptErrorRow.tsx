@@ -10,6 +10,7 @@ import { useAppStore } from '../../../../store';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import { formatErrorForHumans } from '../../formatErrorForHumans';
+import { useLimitContinueWords } from '../../hooks/useLimitContinueWords';
 import { useRunProvider } from '../../hooks/useRunProvider';
 import { LimitContinueAction } from './LimitContinueAction';
 
@@ -44,6 +45,7 @@ export const TranscriptErrorRow = ({
 }: Props) => {
   const providerId = useRunProvider({ agentId, runId });
   const { body, detail } = formatErrorForHumans({ message, providerId });
+  const continueWords = useLimitContinueWords({ runId });
   const hasLimitStop = useAppStore(
     (state) => runId !== null && state.limitStops[runId] !== undefined,
   );
@@ -117,7 +119,7 @@ export const TranscriptErrorRow = ({
       tone="danger"
       placement="transcript"
       title={hasLimitStop ? 'Stopped' : 'Failed'}
-      body={body}
+      body={continueWords ?? body}
       detail={detail}
       iconTestId="transcript-error-icon"
       actions={

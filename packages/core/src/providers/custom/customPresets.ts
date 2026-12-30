@@ -1,5 +1,10 @@
 export type CustomPresetDomain = 'api' | 'local';
 
+export type PublicCatalog = {
+  readonly keyPath: string;
+  readonly modelsPath: string;
+};
+
 export type CustomPreset = {
   readonly key: string;
   readonly name: string;
@@ -7,6 +12,7 @@ export type CustomPreset = {
   readonly baseUrl: string;
   readonly keyPlaceholder: string | null;
   readonly sourceUrl: string;
+  readonly publicCatalog?: PublicCatalog;
 };
 
 export const CUSTOM_PRESETS: ReadonlyArray<CustomPreset> = [
@@ -73,6 +79,18 @@ export const CUSTOM_PRESETS: ReadonlyArray<CustomPreset> = [
     baseUrl: 'https://api.mistral.ai/v1',
     keyPlaceholder: null,
     sourceUrl: 'https://docs.mistral.ai/api/endpoint/models',
+  },
+  {
+    key: 'trustedrouter',
+    name: 'TrustedRouter',
+    domain: 'api',
+    baseUrl: 'https://api.trustedrouter.com/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://trustedrouter.com/docs',
+    publicCatalog: {
+      keyPath: '/key',
+      modelsPath: '/models?output_modalities=text&view=compact',
+    },
   },
   {
     key: 'ollama',

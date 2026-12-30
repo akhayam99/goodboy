@@ -32,7 +32,12 @@ export { unknownListedIds } from './live/unknownListedIds';
 export { customRunOf, type CustomRun } from './custom/customRun';
 export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
 export { customProviderMark } from './custom/customProviderMark';
-export { CUSTOM_PRESETS, type CustomPreset, type CustomPresetDomain } from './custom/customPresets';
+export {
+  CUSTOM_PRESETS,
+  type CustomPreset,
+  type CustomPresetDomain,
+  type PublicCatalog,
+} from './custom/customPresets';
 export { customOpencodeProviderId, customModelsOf } from './custom/customModels';
 
 export { setAcpAgents } from './acp/acpCatalog';

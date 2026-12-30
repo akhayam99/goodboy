@@ -16,6 +16,7 @@ export type PlanRun = {
   readonly isTainted?: () => boolean;
   readonly isMemoryTainted?: () => boolean;
   readonly isMailRead?: () => boolean;
+  readonly isTaskRead?: () => boolean;
   readonly said?: string;
   readonly isOpenMic?: boolean;
   readonly isHeldKey?: boolean;

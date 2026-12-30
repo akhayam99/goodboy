@@ -38,7 +38,6 @@ import { startDeliveredTurn } from './runtime/auto/startDeliveredTurn';
 import { selectActiveMount } from './slices/project-mounts/selectors';
 import { createRealAutoPorts } from './runtime/auto/createRealAutoPorts';
 import type { StartChildTurnParams } from './runtime/auto/ports';
-import { registerAutoUserTurnPort } from '../features/auto/autoUserTurnPort';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
 vi.mock('@tauri-apps/api/event', async () =>
@@ -861,96 +860,6 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
 
     expect(outcome.kind).toBe('started');
     await vi.waitFor(() => expect(errorTexts({ agentId })).not.toEqual([]));
-    expect(spawns()).toEqual([]);
-  });
-
-  type ContinuationParams = Readonly<{
-    sessionId: SessionId;
-    agentId: AgentId;
-    rootAgentId: AgentId;
-    delegation: AutoDelegation;
-    runId: ProviderRunId;
-  }>;
-
-  const continueRefused = async ({
-    sessionId,
-    agentId,
-    rootAgentId,
-    delegation,
-    runId,
-  }: ContinuationParams) => {
-    const dbMod = await import('@goodboy/db');
-    vi.mocked(dbMod.getAutoTree).mockResolvedValue({
-      ...aView({}).tree,
-      id: delegation.treeId,
-      rootAgentId,
-      sessionId,
-    });
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    try {
-      useAppStore.getState().recordLimitStop({
-        stop: {
-          runId,
-          agentId,
-          sessionId,
-          provider: 'anthropic',
-          resetAtMs: 0,
-          isScheduled: false,
-          autoChild: { delegationId: delegation.id, treeId: delegation.treeId },
-          input: {
-            sessionId,
-            agentId,
-            content: 'Find where the rounding drifts.',
-            origin: 'delegation',
-            confinedRole: 'scout',
-            retry: { attempt: 0, provider: 'anthropic', model: ROUTED_MODEL, attachmentRefs: [] },
-          },
-        },
-      });
-      useAppStore.getState().continueAfterLimit({ runId });
-      await vi.advanceTimersByTimeAsync(1_000);
-      await vi.waitFor(() =>
-        expect(useAppStore.getState().limitStops[runId]).toMatchObject({ isScheduled: false }),
-      );
-    } finally {
-      vi.useRealTimers();
-    }
-  };
-
-  it('keeps a refused usage-limit continuation and tells Auto why without reading the delegation again', async () => {
-    const { sessionId, rootAgentId, agentId } = await childSession({ kind: 'scout' });
-    const delegation = delegationOf({ childAgentId: agentId, role: 'scout' });
-    stored = new Error('database is locked');
-    const notes = vi.fn(async (): Promise<'queued'> => 'queued');
-    registerAutoUserTurnPort({ port: notes });
-    const runId = brandId<ProviderRunId>({ value: 'run-limit-1' });
-
-    await continueRefused({ sessionId, agentId, rootAgentId, delegation, runId });
-    await vi.waitFor(() => expect(notes).toHaveBeenCalledOnce());
-
-    expect(spawns()).toEqual([]);
-    expect(notes).toHaveBeenCalledWith(
-      expect.objectContaining({
-        agentId: rootAgentId,
-        text: expect.stringContaining(turnRefusalMessage({ refusal: 'auto_child_unread' })),
-      }),
-    );
-  });
-
-  it('shows in the transcript that Auto did not get the note of a refused continuation', async () => {
-    const { sessionId, rootAgentId, agentId } = await childSession({ kind: 'scout' });
-    const delegation = delegationOf({ childAgentId: agentId, role: 'scout' });
-    stored = new Error('database is locked');
-    registerAutoUserTurnPort({ port: async (): Promise<'lost'> => 'lost' });
-    const runId = brandId<ProviderRunId>({ value: 'run-limit-2' });
-
-    await continueRefused({ sessionId, agentId, rootAgentId, delegation, runId });
-
-    await vi.waitFor(() =>
-      expect(errorTexts({ agentId })).toContain(
-        "Couldn't tell Auto this continuation didn't start. Say what happened in its chat.",
-      ),
-    );
     expect(spawns()).toEqual([]);
   });
 });

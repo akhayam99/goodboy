@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { untrustedBlock } from './untrustedBlock';
+import shared from './untrusted-block.fixture.json';
 
 describe('untrustedBlock', () => {
   it('names the source and wraps the text in a fence', () => {
@@ -23,5 +24,9 @@ describe('untrustedBlock', () => {
 
   it('keeps empty text inside the fence', () => {
     expect(untrustedBlock({ source: 'a host', text: '' }).split('\n')).toHaveLength(4);
+  });
+
+  it.each(shared)('writes the words Rust writes: $name', ({ source, text, block }) => {
+    expect(untrustedBlock({ source, text })).toBe(block);
   });
 });

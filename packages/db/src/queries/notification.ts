@@ -33,6 +33,7 @@ export type NotificationKind =
   | 'provider-stand-in'
   | 'orphan-worktrees'
   | 'storage-reclaimable'
+  | 'team'
   | 'error';
 
 type NotificationPlaceReason = SessionAttentionReason | 'pr-opened' | 'history-stopped';
@@ -87,6 +88,13 @@ export type NotificationAction =
       readonly tool?: NotificationSettingsTool;
     }
   | { readonly kind: 'reveal-path'; readonly path: string }
+  | {
+      readonly kind: 'open-team-thread';
+      readonly workspaceId: WorkspaceId;
+      readonly channelId: string;
+      readonly threadTs: string;
+      readonly reasonTs: string;
+    }
   | { readonly kind: 'retry-push'; readonly sessionId: SessionId; readonly mountId: MountId }
   | { readonly kind: 'retry-action'; readonly retryId: string; readonly label?: string };
 
@@ -141,6 +149,7 @@ const NOTIFICATION_ACTION_KINDS = {
   'open-place': true,
   'open-settings': true,
   'reveal-path': true,
+  'open-team-thread': true,
   'retry-push': true,
   'retry-action': true,
 } satisfies Record<NotificationAction['kind'], true>;
@@ -261,6 +270,20 @@ export const listNotifications = async ({
   const rows = await db.select<NotificationRow>(
     `SELECT * FROM notifications WHERE ${scope.sql} AND ${cursor.sql} ORDER BY ts DESC, id DESC LIMIT ?`,
     [...scope.params, ...cursor.params, NOTIFICATION_LIST_LIMIT],
+  );
+  return rows.map(toNotification);
+};
+
+type TeamAlertsParams = {
+  readonly db: Database;
+};
+
+export const listTeamAlerts = async ({
+  db,
+}: TeamAlertsParams): Promise<ReadonlyArray<Notification>> => {
+  const rows = await db.select<NotificationRow>(
+    "SELECT * FROM notifications WHERE kind = 'team' ORDER BY ts DESC, id DESC",
+    [],
   );
   return rows.map(toNotification);
 };

@@ -4,8 +4,7 @@ import type { VoiceTool } from './voiceTool';
 export const CONVERSATION_TOOLS: ReadonlyArray<VoiceTool> = [
   {
     name: 'ask',
-    description:
-      'Ask the developer one short question with two or three choices, and wait for the pick.',
+    description: 'Asks them and waits.',
     access: 'ask',
     isUntrusted: false,
     args: [

@@ -1,5 +1,5 @@
 import { isDatedAccountCheck } from './isDatedAccountCheck';
-import { MAIL_CODE_WORDS } from './MAIL_CODE_WORDS';
+import { MAIL_CODE_WORDS } from '../../../shared/utils/maskSecrets/MAIL_CODE_WORDS';
 import { MAIL_LINK } from './MAIL_LINK';
 import { MAIL_SECRET_WORDS } from './MAIL_SECRET_WORDS';
 import type { MailLock } from './mailRuleTypes';

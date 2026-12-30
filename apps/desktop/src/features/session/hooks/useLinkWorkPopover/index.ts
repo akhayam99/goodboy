@@ -7,6 +7,7 @@ import {
 } from '@goodboy/ui';
 import type { SessionExternalTaskProvider, SessionId } from '@goodboy/types';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
+import { useAppStore } from '../../../../store';
 import { linkIssueEventName } from '../../../actions/kinds/session';
 import { linkDetailOf, type LinkDetail } from '../../components/SessionOverviewPane/linkDetailOf';
 
@@ -33,6 +34,7 @@ export const useLinkWorkPopover = ({
   canLink = true,
   onOpenRequest,
 }: Params): LinkWorkPopover => {
+  const isUnderPage = useAppStore((state) => state.appStudio != null);
   const [detail, setDetail] = useState<LinkDetail>(FRESH);
   const dropdown = useDropdown({
     expectedHeight: 440,
@@ -78,7 +80,7 @@ export const useLinkWorkPopover = ({
       onOpenRequest?.();
       openFresh();
     },
-    canLink && !isOpen,
+    !isUnderPage && canLink && !isOpen,
   );
 
   return { dropdown, query: detail.query, source: detail.source, openFresh, closeToTrigger };

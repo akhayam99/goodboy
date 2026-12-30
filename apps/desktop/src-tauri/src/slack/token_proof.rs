@@ -1,15 +1,15 @@
+use std::sync::Arc;
+
 use serde::Serialize;
 use tauri::State;
 
+use super::desk::SlackDesk;
+use super::line::Line;
 use super::{
-    decode_slack_envelope, error_for_status, map_connection, reject_bot_token, slack_call,
-    SlackAuthTestRaw, SlackCallSpec, SlackConnection, SlackError, SlackTokenCache, API_BASE,
-    PROVIDER,
+    map_connection, reject_bot_token, slack_call, Rights, SlackAuthTestRaw, SlackCallSpec,
+    SlackConnection, SlackError, SlackTokenCache, PROVIDER,
 };
 use crate::integration_credentials;
-use crate::integrations::http;
-
-const SCOPES_HEADER: &str = "x-oauth-scopes";
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,40 +18,18 @@ pub struct SlackTokenProof {
     pub scopes: Option<Vec<String>>,
 }
 
-async fn token_proof(base: &str, token: &str) -> Result<SlackTokenProof, SlackError> {
-    let call = slack_call(base, &SlackCallSpec::AuthTest);
-    let res = http::client()
-        .request(call.method, &call.url)
-        .bearer_auth(token)
-        .header("Accept", "application/json")
-        .send()
-        .await?;
-    let status = res.status().as_u16();
-    let header = |name: &str| {
-        res.headers()
-            .get(name)
-            .and_then(|value| value.to_str().ok())
-            .map(str::to_string)
-    };
-    let retry_after = header("Retry-After");
-    let scopes = header(SCOPES_HEADER).map(|held| {
-        held.split(',')
-            .map(|scope| scope.trim().to_string())
-            .filter(|scope| !scope.is_empty())
-            .collect()
-    });
-    let body = res.text().await?;
-    if let Some(error) = error_for_status(status, retry_after.as_deref(), &body) {
-        return Err(error);
-    }
-    let envelope: serde_json::Value =
-        serde_json::from_str(&body).map_err(|e| SlackError::InvalidShape(e.to_string()))?;
-    decode_slack_envelope(&envelope)?;
-    let raw: SlackAuthTestRaw =
-        serde_json::from_value(envelope).map_err(|e| SlackError::InvalidShape(e.to_string()))?;
+pub(super) async fn token_proof(line: &Line) -> Result<SlackTokenProof, SlackError> {
+    line.take_place("auth.test").await?;
+    let call = slack_call(&line.base, &SlackCallSpec::AuthTest);
+    let answer = line.answer(&call).await?;
+    let raw: SlackAuthTestRaw = serde_json::from_value(answer.envelope)
+        .map_err(|error| SlackError::InvalidShape(error.to_string()))?;
+    let connection = map_connection(raw)?;
+    let rights = Rights::of_scopes(answer.scopes.as_deref());
+    line.pace().learn(&line.token, &connection, rights);
     Ok(SlackTokenProof {
-        connection: map_connection(raw),
-        scopes,
+        connection,
+        scopes: answer.scopes,
     })
 }
 
@@ -60,11 +38,12 @@ pub async fn slack_token_proof(
     credential_id: String,
     user_token: Option<String>,
     cache: State<'_, SlackTokenCache>,
+    desk: State<'_, SlackDesk>,
 ) -> Result<SlackTokenProof, SlackError> {
     let user_token =
         integration_credentials::secret_to_verify(PROVIDER, &credential_id, user_token, cache.0)?;
     reject_bot_token(&user_token)?;
-    token_proof(API_BASE, &user_token).await
+    token_proof(&Line::of_person(user_token, Arc::clone(&desk.pace))).await
 }
 
 #[cfg(test)]
@@ -72,6 +51,7 @@ mod tests {
     use super::*;
     use crate::integrations::failure::HostFailureKind;
     use crate::integrations::stub_host::{answer, StubHost};
+    use crate::slack::testing::still_line;
 
     #[tokio::test]
     async fn the_proof_reads_the_rights_from_the_header_of_slack() {
@@ -86,7 +66,7 @@ mod tests {
         )];
         let host = StubHost::start(vec![test]).await;
 
-        let proof = token_proof(&host.base, "stand-in").await.unwrap();
+        let proof = token_proof(&still_line(&host.base)).await.unwrap();
 
         assert_eq!(proof.connection.team_name, "Harborline");
         assert_eq!(proof.scopes.unwrap().len(), 3);
@@ -100,7 +80,7 @@ mod tests {
             r#"{"ok":false,"error":"token_revoked"}"#,
         )])
         .await;
-        let refused = token_proof(&host.base, "stand-in").await.unwrap_err();
+        let refused = token_proof(&still_line(&host.base)).await.unwrap_err();
         assert_eq!(
             refused.failure().map(|failure| failure.kind),
             Some(HostFailureKind::BadCredentials)
@@ -113,7 +93,7 @@ mod tests {
         )])
         .await;
         assert_eq!(
-            token_proof(&host.base, "stand-in").await.unwrap().scopes,
+            token_proof(&still_line(&host.base)).await.unwrap().scopes,
             None
         );
     }

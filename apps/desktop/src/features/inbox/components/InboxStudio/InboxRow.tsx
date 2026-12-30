@@ -13,7 +13,7 @@ import { TaskPriorityMark } from './TaskPriorityMark';
 import { TaskStatusMark } from './TaskStatusMark';
 import { taskKeyOf } from '../../taskKeyOf';
 import { taskPriorityOf } from '../../taskPriorityOf';
-import { taskHasStatus, taskRowLabelOf } from '../../taskRowLabelOf';
+import { taskRowLabelOf } from '../../taskRowLabelOf';
 
 type Props = {
   readonly record: InboxRecord;
@@ -82,29 +82,30 @@ const InboxRowView = ({
       onSelect={() => onSelect(record)}
       onContextMenu={menu.onContextMenu}
       onKeyDown={menu.onKeyDown}
-      cells={[
-        <IntegrationGlyph key="source" provider={record.provider} size="xs" useBrandColor />,
-        <span key="key" className="truncate font-mono">
-          {taskKeyOf({ record })}
-        </span>,
-        <span
-          key="title"
-          className={cn(
-            'flex min-w-0 items-center gap-2',
-            record.state === 'done' && 'text-muted-foreground',
-          )}
-        >
-          {isNew ? (
-            <span data-task-new="" role="img" aria-label="New" className="flex shrink-0">
-              <StatusDot tone="unread" size="sm" />
+      cells={{
+        byKey: {
+          source: <IntegrationGlyph provider={record.provider} size="xs" useBrandColor />,
+          key: <span className="truncate font-mono">{taskKeyOf({ record })}</span>,
+          title: (
+            <span
+              className={cn(
+                'flex min-w-0 items-center gap-2',
+                record.state === 'done' && 'text-muted-foreground',
+              )}
+            >
+              {isNew ? (
+                <span data-task-new="" role="img" aria-label="New" className="flex shrink-0">
+                  <StatusDot tone="unread" size="sm" />
+                </span>
+              ) : null}
+              <TruncatedText className="min-w-0">{record.title}</TruncatedText>
             </span>
-          ) : null}
-          <TruncatedText className="min-w-0">{record.title}</TruncatedText>
-        </span>,
-        taskHasStatus({ record }) ? <TaskStatusMark key="status" record={record} /> : null,
-        priority === null ? null : <TaskPriorityMark key="priority" priority={priority} />,
-        formatAge({ from: record.updatedAt, now }),
-      ]}
+          ),
+          status: <TaskStatusMark record={record} />,
+          priority: priority === null ? null : <TaskPriorityMark priority={priority} />,
+          updated: formatAge({ from: record.updatedAt, now }),
+        },
+      }}
     />
   );
 };

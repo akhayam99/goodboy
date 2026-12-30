@@ -118,6 +118,7 @@ export const runVoiceLoop =
     let reportedUpTo = 0;
     let isTainted = false;
     let isMailRead = false;
+    let isTaskRead = false;
     let isFinal = false;
     let lastLookAt: number | null = null;
     let planId: string | null = null;
@@ -288,6 +289,7 @@ export const runVoiceLoop =
         });
         isTainted = isTainted || look.isOutside;
         isMailRead = isMailRead || look.isMail;
+        isTaskRead = isTaskRead || look.isTask;
         lastLookAt = look.isRead ? now : lastLookAt;
         results.push(look.result);
         add({ items: [look.item] });
@@ -351,6 +353,7 @@ export const runVoiceLoop =
         state: get(),
         shouldDedupe: false,
         answerTo,
+        focus,
       });
       if (inputs === null) {
         if (round === 1 && planId === null) {
@@ -381,6 +384,7 @@ export const runVoiceLoop =
           isTainted: () => isTainted,
           isMemoryTainted: () => isMemoryTainted,
           isMailRead: () => isMailRead,
+          isTaskRead: () => isTaskRead,
           said,
           isOpenMic,
           focus,

@@ -7,8 +7,9 @@ import { stateWord } from '../stateWord';
 type Params = {
   readonly groups: ReadonlyArray<BitbucketPrGroup>;
   readonly repo: BitbucketRepo | null;
+  readonly accountId: string | null;
 };
-export const adaptBitbucketPrs = ({ groups, repo }: Params): InboxRecord[] =>
+export const adaptBitbucketPrs = ({ groups, repo, accountId }: Params): InboxRecord[] =>
   groups.flatMap((group) =>
     group.rows.map((pullRequest) => ({
       key: `bitbucket:pr:${pullRequest.id}`,
@@ -26,6 +27,6 @@ export const adaptBitbucketPrs = ({ groups, repo }: Params): InboxRecord[] =>
       updatedAt: pullRequest.updatedOn,
       url: pullRequest.webUrl ?? '',
       context: repo == null ? group.label : `${repo.workspaceSlug}/${repo.repoSlug}`,
-      payload: { provider: 'bitbucket', kind: 'pr', pullRequest, repo },
+      payload: { provider: 'bitbucket', kind: 'pr', pullRequest, repo, accountId },
     })),
   );

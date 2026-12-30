@@ -247,6 +247,7 @@ export { ThumbsUp } from './generated/ThumbsUp';
 export { TrashCan as Trash2 } from './generated/TrashCan';
 export { Growth as TrendingUp } from './generated/Growth';
 export { WarningAlt as TriangleAlert } from './generated/WarningAlt';
+export { FaceAdd as SmilePlus } from './generated/FaceAdd';
 export { Undo as Undo2 } from './generated/Undo';
 export { Unlocked as Unlock } from './generated/Unlocked';
 export { Unlink } from './generated/Unlink';

@@ -75,6 +75,7 @@ export type SendTurnInput = Readonly<{
   isPermissionNo?: boolean;
   userText?: string;
   ownText?: string;
+  retryOf?: ProviderRunId;
   handoff?: HandoffDraft;
   sentVia?: UserTurnSentVia;
   permissionOnceAllows?: ReadonlyArray<string>;

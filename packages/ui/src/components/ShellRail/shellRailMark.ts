@@ -4,6 +4,7 @@ export type ShellRailMark =
       readonly count: number;
       readonly name: string;
       readonly tone?: 'neutral' | 'warning' | 'danger';
+      readonly isUnread?: boolean;
     }
   | {
       readonly kind: 'dot';

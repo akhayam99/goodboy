@@ -37,7 +37,6 @@ export const starIdentityOf = (record: InboxRecord): Identity | null => {
       const container = full.includes('#') ? full.slice(0, full.lastIndexOf('#')) : null;
       return { provider: 'gitlab', externalId: String(payload.issue.id), container };
     }
-    case 'slack':
     case 'bitbucket':
       return null;
   }

@@ -4,6 +4,7 @@ import type { ResolvedValue } from '../resolvedArgs';
 import { entriesOf } from './entriesOf';
 import type { IndexEntry } from './indexEntry';
 import { OBJECT_ARG_KINDS, type ObjectArgKind } from './objectArgKinds';
+import { recordFocusOf } from './recordFocusOf';
 import { screenValueOf } from './screenValueOf';
 import { valueKeyOf } from './valueKeyOf';
 import { thingEntries } from './entries/thingEntries';
@@ -88,6 +89,10 @@ export const focusValueOf = ({ kind, focus, state, now }: Params): ResolvedValue
   }
   const named = focus.filter((ref) => ref.listAt === undefined);
   for (const ref of named) {
+    const recordKey = kind === 'record' ? recordFocusOf({ ref, state }) : null;
+    if (recordKey !== null) {
+      return recordKey;
+    }
     if (ref.kind !== kind) {
       continue;
     }

@@ -365,7 +365,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: 'attribution',
     section: 'review-replies',
     field: 'attribution',
-    help: 'Adds "Written by Goodboy" to every comment and reply.',
+    help: 'Adds "Written by Goodboy" to all but Slack replies you type.',
     band: null,
     formerNames: ['Written by Goodboy'],
   }),

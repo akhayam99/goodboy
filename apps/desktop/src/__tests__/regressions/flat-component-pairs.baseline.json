@@ -59,7 +59,6 @@
   "apps/desktop/src/features/inbox/components/InboxStudio/InboxStarredGroup.tsx": 1,
   "apps/desktop/src/features/inbox/components/InboxStudio/InboxStudioLayout.tsx": 1,
   "apps/desktop/src/features/inbox/components/InboxStudio/TaskGroupRows.tsx": 1,
-  "apps/desktop/src/features/inbox/components/LinkedSessionButtons.tsx": 1,
   "apps/desktop/src/features/integrations/components/CreateReviewForm/CreateReviewForm.tsx": 1,
   "apps/desktop/src/features/integrations/components/CreateReviewForm/ReviewSettings.tsx": 1,
   "apps/desktop/src/features/integrations/components/LaunchSessionPanel/LaunchMountRow.tsx": 1,

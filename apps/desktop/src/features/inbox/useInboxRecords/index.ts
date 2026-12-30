@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Project, WorkspaceId } from '@goodboy/types';
+import type { BitbucketIntegrationBinding, Project, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../store';
 import { useGithubIssues } from '../../integrations/github/components/PullRequest/useGithubIssues';
 import { useGithubPrs } from '../../integrations/github/components/PullRequest/useGithubPrs';
@@ -10,14 +10,12 @@ import { useGitlabIssues } from '../../integrations/gitlab/MergeRequest/useGitla
 import { useGitlabMrs } from '../../integrations/gitlab/MergeRequest/useGitlabMrs';
 import { useJiraIssues } from '../../integrations/jira/JiraStudio/useJiraIssues';
 import { useLinearIssues } from '../../integrations/linear/LinearStudio/useLinearIssues';
-import { useSlackThreads } from '../../integrations/slack/SlackStudio/useSlackThreads';
 import { adaptBitbucketPrs } from '../adapters/bitbucket';
 import { adaptGithubIssues, adaptGithubPrs } from '../adapters/github';
 import { adaptGitlab } from '../adapters/gitlab';
 import { adaptJiraIssues } from '../adapters/jira';
 import { adaptLinearIssues } from '../adapters/linear';
 import { adaptSentryIssues } from '../adapters/sentry';
-import { adaptSlackThreads } from '../adapters/slack';
 import { attachInboxProjects } from '../attachInboxProjects';
 import { registerInboxRefetch } from '../registerInboxRefetch';
 import { isNewTaskCandidate } from '../isNewTaskCandidate';
@@ -65,9 +63,12 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     workspaceId,
     isEnabled: has('sentry'),
   });
-  const slack = useSlackThreads({ workspaceId, isEnabled: has('slack') });
   const bitbucketRepo = useWorkspaceBitbucketRepo({ workspaceId, isEnabled: has('bitbucket') });
   const bitbucket = useBitbucketPrs({ repo: bitbucketRepo });
+  const bitbucketAccountId =
+    integrations.find(
+      (binding): binding is BitbucketIntegrationBinding => binding.provider === 'bitbucket',
+    )?.config.accountId ?? null;
   const adapted = useMemo(
     () =>
       orderInboxRecords({
@@ -82,8 +83,11 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
           ...adaptLinearIssues({ groups: linear.groups }),
           ...adaptJiraIssues({ groups: jira.groups }),
           ...adaptSentryIssues({ rows: sentry.rows }),
-          ...adaptSlackThreads({ groups: slack.groups, now: new Date() }),
-          ...adaptBitbucketPrs({ groups: bitbucket.groups, repo: bitbucketRepo }),
+          ...adaptBitbucketPrs({
+            groups: bitbucket.groups,
+            repo: bitbucketRepo,
+            accountId: bitbucketAccountId,
+          }),
         ],
       }),
     [
@@ -95,9 +99,9 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
       linear.groups,
       jira.groups,
       sentry.rows,
-      slack.groups,
       bitbucket.groups,
       bitbucketRepo,
+      bitbucketAccountId,
     ],
   );
   const records = useMemo(
@@ -116,7 +120,6 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     linear: linear.error,
     jira: jira.error,
     sentry: sentry.error,
-    slack: slack.error,
     bitbucket: bitbucket.error,
   } satisfies Errors;
   const loading = {
@@ -125,7 +128,6 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     linear: linear.loading,
     jira: jira.isLoading,
     sentry: sentry.loading,
-    slack: slack.isLoading,
     bitbucket: bitbucket.loading,
   } satisfies Loading;
   const isLoading = INBOX_PROVIDERS.some((provider) => loading[provider]);
@@ -169,7 +171,6 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     linear.refetch();
     jira.refetch();
     sentry.refetch();
-    slack.refetch();
     bitbucket.refetch();
   };
   const refetchRef = useRef(refetch);

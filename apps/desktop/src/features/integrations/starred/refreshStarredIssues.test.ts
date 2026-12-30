@@ -70,7 +70,10 @@ describe('star identity', () => {
 
   it('refuses what is not an issue', () => {
     expect(
-      starIdentityOf({ ...githubRecord, payload: { provider: 'slack' } } as unknown as InboxRecord),
+      starIdentityOf({
+        ...githubRecord,
+        payload: { provider: 'bitbucket' },
+      } as unknown as InboxRecord),
     ).toBeNull();
   });
 });

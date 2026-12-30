@@ -38,6 +38,10 @@ const MailStudio = lazyNamed({
   load: () => import('../../../features/mail/components/MailStudio'),
   pick: ({ MailStudio }) => MailStudio,
 });
+const TeamStudio = lazyNamed({
+  load: () => import('../../../features/team/components/TeamStudio'),
+  pick: ({ TeamStudio }) => TeamStudio,
+});
 
 const CalendarStudio = lazyNamed({
   load: () => import('../../../features/calendar/components/CalendarStudio'),
@@ -110,6 +114,14 @@ export const renderStudio = ({
     case 'mail':
       return currentWorkspace === null ? null : (
         <MailStudio workspaceId={currentWorkspace.id} onClose={close} />
+      );
+    case 'team':
+      return currentWorkspace === null ? null : (
+        <TeamStudio
+          workspaceId={currentWorkspace.id}
+          thread={overlay.thread ?? null}
+          onClose={close}
+        />
       );
     case 'calendar':
       return currentWorkspace === null ? null : (

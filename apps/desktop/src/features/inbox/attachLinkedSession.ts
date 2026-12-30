@@ -4,14 +4,22 @@ import type { InboxRecord } from './types';
 
 export type LinkedSessionIndex = ReadonlyMap<string, ReadonlyArray<SessionId>>;
 
-type TaskKeyParams = Pick<SessionExternalTask, 'provider' | 'externalId'>;
-type CodeKeyParams = Pick<SessionExternalTask, 'provider' | 'identifier'>;
+type PlaceParams = Pick<SessionExternalTask, 'provider' | 'url'>;
+type TaskKeyParams = Pick<SessionExternalTask, 'provider' | 'externalId' | 'url'>;
+type CodeKeyParams = Pick<SessionExternalTask, 'provider' | 'identifier' | 'url'>;
 
-const taskKey = ({ provider, externalId }: TaskKeyParams): string =>
-  `task:${provider}:${externalId}`;
+const NO_URL = { url: '' };
 
-const codeKey = ({ provider, identifier }: CodeKeyParams): string =>
-  `code:${provider}:${identifier.trim().toLowerCase()}`;
+const placeOfTask = ({ provider, url }: PlaceParams): string =>
+  provider === 'github'
+    ? (/^https?:\/\/[^/]+\/([^/]+\/[^/]+)/u.exec(url)?.[1]?.toLowerCase() ?? '')
+    : '';
+
+const taskKey = ({ provider, externalId, url }: TaskKeyParams): string =>
+  `task:${provider}:${placeOfTask({ provider, url })}:${externalId}`;
+
+const codeKey = ({ provider, identifier, url }: CodeKeyParams): string =>
+  `code:${provider}:${placeOfTask({ provider, url })}:${identifier.trim().toLowerCase()}`;
 
 type IndexParams = {
   readonly sessionIds: ReadonlyArray<SessionId>;
@@ -54,11 +62,13 @@ export const attachLinkedSession = ({ record, linked }: AttachParams): InboxReco
   if (task == null) {
     return record;
   }
-  const byTask = linked.get(taskKey(task)) ?? [];
-  const byCode = linked.get(codeKey(task)) ?? [];
+  const bare = { ...task, ...NO_URL };
   const linkedSessionIds = [
-    ...byTask,
-    ...byCode.filter((sessionId) => !byTask.includes(sessionId)),
+    ...new Set(
+      [taskKey(task), taskKey(bare), codeKey(task), codeKey(bare)].flatMap(
+        (key) => linked.get(key) ?? [],
+      ),
+    ),
   ];
   const linkedSessionId = linkedSessionIds[0] ?? null;
   if (

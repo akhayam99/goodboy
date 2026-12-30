@@ -4,6 +4,7 @@ import type { ResolvedValue } from '../resolvedArgs';
 import { entriesOf } from './entriesOf';
 import type { ObjectArgKind } from './objectArgKinds';
 import { ordinalOf } from './ordinalOf';
+import { recordFocusOf } from './recordFocusOf';
 import { valueKeyOf } from './valueKeyOf';
 
 type Params = {
@@ -23,7 +24,13 @@ export const listedValueOf = ({
 }: Params): ResolvedValue | null => {
   const position = ordinalOf({ spoken });
   const ref = position === null ? undefined : focus.find((item) => item.listAt === position);
-  if (ref === undefined || ref.kind !== kind) {
+  if (ref === undefined) {
+    return null;
+  }
+  if (kind === 'record') {
+    return recordFocusOf({ ref, state });
+  }
+  if (ref.kind !== kind) {
     return null;
   }
   const entry = entriesOf({ kind, state, now, choices: [], agentId: null }).find(

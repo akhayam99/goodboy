@@ -260,6 +260,9 @@ pub fn run() {
             if let tauri::WindowEvent::Focused(is_focused) = event {
                 voice::fn_key_focus_changed(window.app_handle(), window.label(), *is_focused);
                 calendar::alerts_window::on_main_focus_changed(window);
+                if *is_focused {
+                    slack::reader::window_came_front(window.app_handle());
+                }
                 return;
             }
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
@@ -274,6 +277,7 @@ pub fn run() {
                 .state::<window_close::CloseClaims>()
                 .forget(window.label());
             browser::forget_window(window.app_handle(), window.label());
+            slack::reader::window_left(window.app_handle(), window.label());
             if let Some(presence) = window
                 .app_handle()
                 .try_state::<meeting_recorder::presence::PresenceService>()
@@ -341,6 +345,8 @@ pub fn run() {
         .manage(jira_token_cache)
         .manage(bitbucket_token_cache)
         .manage(slack_token_cache)
+        .manage(slack::desk::SlackDesk::default())
+        .manage(slack::reader::SlackReaders::default())
         .manage(frame_protocol::FrameStages::default())
         .manage(dropped_paths::DroppedPaths::default())
         .manage(window_close::CloseClaims::default())
@@ -898,6 +904,7 @@ pub fn run() {
             linear::linear_fetch_assigned_issues,
             linear::linear_fetch_issue,
             linear::linear_fetch_issues_by_ids,
+            linear::linear_search_issues,
             linear::linear_fetch_team_keys,
             linear::linear_fetch_issue_comments,
             linear::linear_create_comment,
@@ -927,6 +934,7 @@ pub fn run() {
             gitlab::gitlab_fetch_assigned_issues,
             gitlab::gitlab_fetch_issue,
             gitlab::gitlab_fetch_issues,
+            gitlab::gitlab_search_issues,
             gitlab::gitlab_update_issue,
             gitlab::gitlab_create_issue_note,
             gitlab::gitlab_list_issue_discussions,
@@ -958,6 +966,7 @@ pub fn run() {
             jira::jira_connect,
             jira::jira_list_projects,
             jira::jira_list_issues,
+            jira::jira_search_issues,
             jira::jira_get_issue,
             jira::jira_get_issues,
             jira::jira_list_comments,
@@ -998,6 +1007,10 @@ pub fn run() {
             slack::slack_list_users,
             slack::slack_post_reply,
             slack::slack_add_reaction,
+            slack::remove_reaction::slack_remove_reaction,
+            slack::reader::slack_reader_watch,
+            slack::reader::slack_reader_open_thread,
+            slack::reader::slack_snapshot,
             browser::commands::browser_tab_open,
             browser::commands::browser_tab_open_local,
             browser::commands::browser_tab_place,

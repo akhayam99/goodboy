@@ -185,6 +185,8 @@ Rules around slices:
 - `platform/`: operating system detection.
 - `navigation/`: the one list of destinations every door opens (`destinations.ts`, `openDestination.ts`) and the column, rail and studio place of a page.
 - `shellFocus/`: moving focus between the shell panels, resizing and splitting its columns, and moving a panel.
+- `dock/`: the panel under a mail or a thread: its frame, the question field, the chat and the check in the code. The page passes its own words and state.
+- `later/`: when a row put off for Later comes back, one answer for every page that has a Later.
 - `detail-fields/`: the field builders the record detail panes render, one file per tracker.
 
 Some jobs have one implementation, and a feature never rewrites them:

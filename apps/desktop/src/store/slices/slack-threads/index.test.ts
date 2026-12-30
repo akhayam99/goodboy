@@ -6,7 +6,6 @@ import { overridesWithAttribution } from '../../../__tests__/helpers/attribution
 
 const listChannelsSpy = vi.fn();
 const listUsersSpy = vi.fn();
-const listThreadHeadsSpy = vi.fn();
 const getThreadSpy = vi.fn();
 const postReplySpy = vi.fn();
 const addReactionSpy = vi.fn();
@@ -14,13 +13,12 @@ const addReactionSpy = vi.fn();
 vi.mock('../../../features/integrations/slack/client', () => ({
   slackListChannels: (...args: ReadonlyArray<unknown>) => listChannelsSpy(...args),
   slackListUsers: (...args: ReadonlyArray<unknown>) => listUsersSpy(...args),
-  slackListThreadHeads: (...args: ReadonlyArray<unknown>) => listThreadHeadsSpy(...args),
   slackGetThread: (...args: ReadonlyArray<unknown>) => getThreadSpy(...args),
   slackPostReply: (...args: ReadonlyArray<unknown>) => postReplySpy(...args),
   slackAddReaction: (...args: ReadonlyArray<unknown>) => addReactionSpy(...args),
 }));
 
-const { createSlackThreadsSlice, slackThreadsInitialState, slackChannelKey, slackThreadKey } =
+const { createSlackThreadsSlice, slackThreadsInitialState, slackThreadKey } =
   await import('./index');
 const { pruneSlackWorkspace } = await import('./state');
 
@@ -54,7 +52,6 @@ describe('slack-threads slice', () => {
   beforeEach(() => {
     listChannelsSpy.mockReset();
     listUsersSpy.mockReset();
-    listThreadHeadsSpy.mockReset();
     getThreadSpy.mockReset();
     postReplySpy.mockReset();
     addReactionSpy.mockReset();
@@ -71,21 +68,6 @@ describe('slack-threads slice', () => {
       WORKSPACE_ID
     ];
     expect(entry?.channels).toHaveLength(1);
-  });
-
-  it('caches thread heads under a workspace and channel key', async () => {
-    listThreadHeadsSpy.mockResolvedValue([{ ts: THREAD_TS }]);
-    const store = buildStore();
-
-    await store.slice.refreshSlackThreadHeads({
-      workspaceId: WORKSPACE_ID,
-      channelId: CHANNEL_ID,
-    });
-
-    const key = slackChannelKey({ workspaceId: WORKSPACE_ID, channelId: CHANNEL_ID });
-    expect(
-      (store.getState().slackThreadHeads as Record<string, { heads: unknown[] }>)[key]?.heads,
-    ).toHaveLength(1);
   });
 
   it('caches one thread so every surface reads the same messages', async () => {
@@ -138,7 +120,6 @@ describe('slack-threads slice', () => {
   it('posts the reply into the thread it is reading and refreshes past an in-flight fetch', async () => {
     postReplySpy.mockResolvedValue({ ts: REPLY_TS });
     getThreadSpy.mockResolvedValue([{ ts: THREAD_TS }, { ts: REPLY_TS }]);
-    listThreadHeadsSpy.mockResolvedValue([{ ts: THREAD_TS }]);
     const store = buildStore();
     const key = slackThreadKey({
       workspaceId: WORKSPACE_ID,
@@ -160,16 +141,12 @@ describe('slack-threads slice', () => {
       workspaceId: WORKSPACE_ID,
       channelId: CHANNEL_ID,
       threadTs: THREAD_TS,
-      text: `on it\n\n_Written by Goodboy_`,
+      text: 'on it',
     });
     expect(getThreadSpy).toHaveBeenCalledWith({
       workspaceId: WORKSPACE_ID,
       channelId: CHANNEL_ID,
       threadTs: THREAD_TS,
-    });
-    expect(listThreadHeadsSpy).toHaveBeenCalledWith({
-      workspaceId: WORKSPACE_ID,
-      channelId: CHANNEL_ID,
     });
     expect(
       (store.getState().slackThreads as Record<string, { messages: unknown[] }>)[key]?.messages,
@@ -179,7 +156,6 @@ describe('slack-threads slice', () => {
   it('reacts to the message it was asked about, not to the thread root', async () => {
     addReactionSpy.mockResolvedValue(undefined);
     getThreadSpy.mockResolvedValue([{ ts: THREAD_TS }, { ts: REPLY_TS }]);
-    listThreadHeadsSpy.mockResolvedValue([{ ts: THREAD_TS }]);
     const store = buildStore();
 
     await store.slice.addSlackReaction({
@@ -206,7 +182,6 @@ describe('slack-threads slice', () => {
   it('drops the attribution line when the workspace switched it off', async () => {
     postReplySpy.mockResolvedValue({ ts: REPLY_TS });
     getThreadSpy.mockResolvedValue([]);
-    listThreadHeadsSpy.mockResolvedValue([]);
     const store = buildStore({
       workspaceOverrides: {
         [WORKSPACE_ID]: overridesWithAttribution({ attributionFooter: false }),
@@ -241,7 +216,6 @@ describe('slack-threads slice', () => {
       }),
     ).rejects.toThrow('missing_scope: chat:write');
     expect(getThreadSpy).not.toHaveBeenCalled();
-    expect(listThreadHeadsSpy).not.toHaveBeenCalled();
   });
 
   it('keeps the known user list when the directory call fails', async () => {
@@ -310,13 +284,6 @@ describe('slack-threads slice', () => {
             [other]: { channels: [], loading: false, error: null },
           },
           slackUsers: { [WORKSPACE_ID]: [], [other]: [] },
-          slackThreadHeads: {
-            [slackChannelKey({ workspaceId: WORKSPACE_ID, channelId: CHANNEL_ID })]: {
-              heads: [],
-              loading: false,
-              error: null,
-            },
-          },
           slackThreads: {
             [slackThreadKey({
               workspaceId: WORKSPACE_ID,
@@ -331,7 +298,6 @@ describe('slack-threads slice', () => {
       });
       expect(Object.keys(pruned.slackChannels)).toEqual([other]);
       expect(Object.keys(pruned.slackUsers)).toEqual([other]);
-      expect(pruned.slackThreadHeads).toEqual({});
       expect(Object.keys(pruned.slackThreads)).toEqual([
         slackThreadKey({ workspaceId: other, channelId: CHANNEL_ID, threadTs: THREAD_TS }),
       ]);

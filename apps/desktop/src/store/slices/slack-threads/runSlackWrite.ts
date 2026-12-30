@@ -14,5 +14,4 @@ export const runSlackWrite = async ({
 }: Params): Promise<void> => {
   await write();
   await get().refreshSlackThread({ workspaceId, channelId, threadTs }, { force: true });
-  await get().refreshSlackThreadHeads({ workspaceId, channelId });
 };

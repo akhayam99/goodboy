@@ -66,6 +66,8 @@ const actionsOf = (): ColumnActions => ({
   openChat: vi.fn(),
   openNewChat: vi.fn(),
   openConnections: vi.fn(),
+  openMail: vi.fn(),
+  openTeam: vi.fn(),
   openCalendar: vi.fn(),
   openWorkspacePage: vi.fn(),
   openSettings: vi.fn(),
@@ -152,6 +154,8 @@ describe('the sidebar', () => {
       'Board',
       'Tasks',
       'Chat',
+      'Mail',
+      'Team',
       'Calendar',
       'Workspace',
       'Accounts',
@@ -164,7 +168,9 @@ describe('the sidebar', () => {
   it('names the sections of the sidebar', () => {
     mount({});
 
-    within(rail()).getByRole('group', { name: 'Places' });
+    within(rail()).getByRole('group', { name: 'Work' });
+    within(rail()).getByRole('group', { name: 'People' });
+    within(rail()).getByRole('group', { name: 'This workspace' });
     within(rail()).getByRole('group', { name: 'Sessions' });
   });
 
@@ -185,6 +191,8 @@ describe('the sidebar', () => {
       ['Board', 'openBoard'],
       ['Tasks', 'openInbox'],
       ['Chat', 'openChat'],
+      ['Mail', 'openMail'],
+      ['Team', 'openTeam'],
       ['Calendar', 'openCalendar'],
       ['Workspace', 'openWorkspacePage'],
       ['Accounts', 'openConnections'],
@@ -234,6 +242,8 @@ describe('the sidebar', () => {
     ['board', 'board'],
     ['inbox', 'inbox'],
     ['chat', 'chat'],
+    ['mail', 'mail'],
+    ['team', 'team'],
     ['calendar', 'calendar'],
     ['calendarMeeting', 'calendar'],
     ['workspacePage', 'workspacePage'],
@@ -269,7 +279,7 @@ describe('the sidebar', () => {
   it('puts Home first of the places, with its key and no number', () => {
     mount({ sessions: [open, pinned] });
 
-    const places = within(sectionOf('Places')).getAllByRole('button');
+    const places = within(sectionOf('Work')).getAllByRole('button');
     expect(places.slice(0, 2).map((place) => place.getAttribute('data-shell-rail-item'))).toEqual([
       'home',
       'board',

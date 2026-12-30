@@ -1,4 +1,9 @@
-import type { Project, ProjectId, ProjectSentryLink } from '@goodboy/types';
+import type {
+  Project,
+  ProjectId,
+  ProjectSentryLink,
+  SessionExternalTaskProvider,
+} from '@goodboy/types';
 import type { SentryCodeMapping } from '../integrations/sentry/client';
 import { suggestLinks } from '../integrations/sentry/SentryProjectMap/suggestLinks';
 import { sentryLinkedProjects } from './attachInboxProjects';
@@ -12,7 +17,7 @@ type LaunchMountOption = {
 };
 
 export type LaunchMountSource = {
-  readonly provider: InboxProvider;
+  readonly provider: InboxProvider | SessionExternalTaskProvider;
   readonly url: string;
   readonly sentryProject: string | null;
 };

@@ -10,10 +10,13 @@ export type SlackConnection = {
   readonly userName: string;
 };
 
+export type SlackChannelKind = 'public' | 'private' | 'direct' | 'group';
+
 export type SlackChannel = {
   readonly id: string;
   readonly name: string;
   readonly isMember: boolean;
+  readonly kind: SlackChannelKind;
   readonly topic: string | null;
   readonly memberCount: number | null;
 };
@@ -21,6 +24,7 @@ export type SlackChannel = {
 export type SlackReaction = {
   readonly name: string;
   readonly count: number;
+  readonly users: ReadonlyArray<string>;
 };
 
 export type SlackMessage = {
@@ -34,6 +38,8 @@ export type SlackMessage = {
   readonly replyUserCount: number;
   readonly postedAt: IsoDateTime | null;
   readonly latestReplyAt: IsoDateTime | null;
+  readonly latestReplyTs: string | null;
+  readonly lastRead: string | null;
   readonly reactions: ReadonlyArray<SlackReaction>;
 };
 
@@ -205,4 +211,13 @@ export const slackAddReaction = async ({
   name,
 }: ReactionParams): Promise<void> => {
   await invokeCommand('slack_add_reaction', { workspaceId, channelId, messageTs, name });
+};
+
+export const slackRemoveReaction = async ({
+  workspaceId,
+  channelId,
+  messageTs,
+  name,
+}: ReactionParams): Promise<void> => {
+  await invokeCommand('slack_remove_reaction', { workspaceId, channelId, messageTs, name });
 };

@@ -59,12 +59,6 @@ export const lookConclusionOf = ({ tool, data }: Params): string => {
     const columns = conclusionFieldOf({ value: data, key: 'columns' });
     return countNoun({ count: Array.isArray(columns) ? columns.length : 0, one: 'column' });
   }
-  if (tool === 'look.tasks') {
-    return countNoun({
-      count: Number(conclusionTextOf({ value: data, key: 'count' }) ?? 0),
-      one: 'task',
-    });
-  }
   if (tool === 'look.watches') {
     return countNoun({ count: conclusionCountOf({ value: data, key: 'watches' }), one: 'watch' });
   }

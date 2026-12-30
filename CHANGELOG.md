@@ -12,6 +12,159 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.71.3
+
+This release answers questions about a Slack thread, drafts the reply for you, and starts a session from a direct message.
+
+### New
+
+#### Ask about a Slack thread
+<!-- gb area=inbox pr=3016 -->
+
+Open a thread in Team and ask what it's about, or what they want from you. The answer stays in the panel until you clear it or quit Goodboy. When your code can tell more, press **Check in your code** and an agent reads it for you.
+
+Nothing is asked until you press. The question and the thread then go to the first provider in your order that can answer without tools, with keys and one-time codes covered.
+
+#### Draft a Slack reply
+<!-- gb area=inbox pr=3016 -->
+
+Press **Draft it** in a reply and Goodboy writes it from the thread and what you asked about it. What is yours to decide stays in square brackets, and the reply can't be sent while one is left. **Undo** brings your own words back. If someone writes in the meantime, a line tells you.
+
+#### Sessions from private channels and direct messages
+<!-- gb area=inbox pr=3016 -->
+
+**Start a session** and **Link to a session** now work there too. You see the text before anything starts, and the agents of that session read it. They still can't open the channel or the conversation themselves. From a direct message you can start more than one session.
+
+### Improved
+
+#### Slack replies you type aren't signed
+<!-- gb area=settings pr=3016 -->
+
+With **Sign replies** on, only a reply that Goodboy drafted ends with "Written by Goodboy". What you type yourself goes out as you wrote it.
+
+### Fixed
+
+- Fixed GitHub's new installation keys staying readable in logs, and keys in a Slack message ending up in the name of a session or a branch. <!-- gb area=app pr=3016 -->
+- Fixed a one-time code in italics not being covered before a provider reads a mail. <!-- gb area=inbox pr=3016 -->
+- Fixed the focus ring around the goal of a new session being cut at the edges. <!-- gb area=sessions pr=3016 -->
+- Fixed long session names running out of a narrow panel. <!-- gb area=inbox pr=3016 -->
+
+## Goodboy v0.71.2
+
+This release connects Slack in three short steps, reads your private channels and direct messages if you want, and tells you when someone names you.
+
+### New
+
+#### The bell tells you who named you in Slack
+<!-- gb area=inbox pr=3015 -->
+
+Turn on **Tell me when someone names me** and the bell gets one line for each thread that names you, and for each direct message. It says who and where, never the words. Press it to open the thread. It counts as new until you open the thread, or until Slack says you read it.
+
+Goodboy then also looks in the public channels you joined and don't follow. A thread that names you there comes to **For you** in Team, with a **Follow** button.
+
+#### Private channels and direct messages in Team
+<!-- gb area=inbox pr=3015 -->
+
+Team can show the private channels you follow, marked with a lock, and your direct messages in a section of their own. You choose what the key reads when you connect. Agents never see private channels or direct messages.
+
+A key you already have keeps working, and reads public channels only. To add the rest, connect Slack again. Your channels stay ticked.
+
+### Improved
+
+#### Connect Slack in three steps
+<!-- gb area=integrations pr=3015 -->
+
+Choose what Goodboy may read, and Slack makes a private app for you. Paste its key, then pick your channels from a list. The ones named like a project are ticked for you. If your company has to approve the app, you can start with public channels only.
+
+### Fixed
+
+- Fixed the switch for what agents read in Slack: it now says **Read other public channels**, because it opens all of them, joined or not. <!-- gb area=integrations pr=3015 -->
+- Fixed the keys of a Slack browser session staying readable in logs and reports. <!-- gb area=app pr=3015 -->
+
+## Goodboy v0.71.1
+
+This release puts your own tasks first, and lets Fido search the tasks and errors of every tracker you connected.
+
+### New
+
+#### Fido searches all your trackers
+<!-- gb area=inbox pr=3012 -->
+
+Ask "does Sentry have errors about the payout card?" and name a tracker, a project or a state if you like. Fido looks in what Goodboy holds, then asks the tracker itself when nothing fits. When there is still nothing, it says what it searched and names the nearest ones. On GitHub and GitLab it finds issues, and only the pull and merge requests Tasks already holds.
+
+Then ask about one. Fido tells you its state, its person and the last comments, and for an error how often it happens and where in the code. When one sentence reads a task and changes something, Fido asks first.
+
+### Improved
+
+#### Tasks opens on what is yours
+<!-- gb area=inbox pr=3012 -->
+
+Tasks has two groups, **For you** and **Others in your projects**. In each, work in progress comes first, then what is in review, then what is to do. What did not change in 60 days waits in one closed line at the end. If you changed this view before, it stays as it was: pick **People** from the grouping button to see the new one.
+
+The rows keep their order while your pointer is on the list, and a column with nothing in it isn't drawn.
+
+### Fixed
+
+- Fixed GitLab merge requests assigned to you, and Bitbucket pull requests you wrote or review, missing from **For you** in Tasks. <!-- gb area=inbox pr=3012 -->
+- Fixed Fido saying it can't search Sentry errors, and missing tasks that aren't assigned to you. <!-- gb area=inbox pr=3012 -->
+- Fixed a GitHub issue that showed the session of another repository's issue with the same number. <!-- gb area=inbox pr=3012 -->
+
+## Goodboy v0.71.0
+
+This release adds Team, a page for the Slack threads that wait for you, and keeps **Continue at** after a restart.
+
+This version updates your data in one direction. To go back to 0.70, restore the backup Goodboy made before updating.
+
+### New
+
+#### Team, a page for Slack
+<!-- gb area=inbox pr=3010 -->
+
+Team opens with the threads that name you or answer you, then the channels you follow. Reply, react, press **Done**, or put a thread aside until 9:00 tomorrow with **Later**. You can start a session from a thread, or link it to one you have. Slack threads moved here from Tasks.
+
+Goodboy reads the public channels you follow, about once a minute while its window is in front and every five minutes when it isn't. It never marks anything as read in Slack, and nothing leaves the page without a press.
+
+Messages stay in memory and go when you quit. On your computer, Goodboy keeps which threads you opened, finished or put aside, how far it read each channel and where an agent wrote for you. It saves the words only when you use a thread for a session or a draft.
+
+#### TrustedRouter in Accounts
+<!-- gb area=providers screen=connections pr=3006 -->
+
+Add **TrustedRouter** with your own key, under **Models with a key**. It lists hundreds of models, so the list has a search.
+
+### Improved
+
+#### Continue at survives a restart
+<!-- gb area=agents pr=3010 -->
+
+When a usage limit stops an agent, press **Continue at 18:40** once. The agent goes on after the reset even if you restart Goodboy, as long as that workspace is open, or when you next open it. **Cancel** takes it back. If it's more than 24 hours late, nothing starts and you get the button again.
+
+A Lead and the agents that work for it don't show this button. A Lead that stopped goes on with **Retry**.
+
+#### A row for each model you add
+<!-- gb area=providers screen=connections pr=3009 -->
+
+When you add your own provider, every model starts off. Turn on the ones you want: each one gets its own row in the model picker and starts as Standard. A provider you already had keeps the models it had on.
+
+All the providers you add share one pause: when one fails three times in a row, the others wait too. An older version of Goodboy shows one model for each provider you added.
+
+#### Agents stay in public Slack channels
+<!-- gb area=integrations pr=3010 -->
+
+Agents read and write in the public channels you follow. Goodboy refuses a private channel or a direct message, and a channel that Slack can't tell about. When an agent's reply mentions everyone or a whole group, the mention becomes plain words. A new Slack connection asks you first before an agent reacts, too.
+
+#### Keys for Mail and Team
+<!-- gb area=app pr=3010 -->
+
+Press `⌃9` for Mail and `⌃0` for Team. On Linux, press `Ctrl+Shift+9` and `Ctrl+Shift+0`.
+
+### Fixed
+
+- Fixed words between angle brackets, such as `<Button>`, missing from a Slack message. <!-- gb area=inbox pr=3010 -->
+- Fixed Slack messages that showed a code in place of a person or a channel Goodboy doesn't know. <!-- gb area=inbox pr=3010 -->
+- Fixed an empty band above a code block with no language in reports and pull requests. <!-- gb area=artifacts pr=3010 -->
+- Fixed Fido starting a Lead when you ask for something outside the app, such as booking a flight. It says it can't do that. <!-- gb area=app pr=3010 -->
+- Fixed turns failing when an added provider had hundreds of models on. <!-- gb area=providers pr=3009 -->
+
 ## Goodboy v0.70.1
 
 This release sends a Slack reply only once, wherever you answer it, and counts what a stopped agent spent toward your limit.

@@ -13,6 +13,7 @@ type Params = {
 export type SlackReactionPick = {
   readonly messageTs: string;
   readonly name: string;
+  readonly isOn: boolean;
 };
 
 export type SlackThreadActions = {
@@ -32,6 +33,7 @@ export const useSlackThreadActions = ({
 }: Params): SlackThreadActions => {
   const replyToSlackThread = useAppStore((state) => state.replyToSlackThread);
   const addSlackReaction = useAppStore((state) => state.addSlackReaction);
+  const removeSlackReaction = useAppStore((state) => state.removeSlackReaction);
   const busyRef = useRef(false);
   const [isWriting, setIsWriting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export const useSlackThreadActions = ({
     }
   };
 
-  const react = ({ messageTs, name }: SlackReactionPick): void => {
+  const react = ({ messageTs, name, isOn }: SlackReactionPick): void => {
     if (busyRef.current) {
       return;
     }
@@ -60,7 +62,8 @@ export const useSlackThreadActions = ({
     setError(null);
     void (async () => {
       try {
-        await addSlackReaction({ workspaceId, channelId, threadTs, messageTs, name });
+        const write = isOn ? addSlackReaction : removeSlackReaction;
+        await write({ workspaceId, channelId, threadTs, messageTs, name });
       } catch (reactionError: unknown) {
         setError(formatError(reactionError));
       } finally {

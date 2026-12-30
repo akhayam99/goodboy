@@ -1,4 +1,4 @@
-import { MAIL_CODE_WORDS } from './MAIL_CODE_WORDS';
+import { MAIL_CODE_WORDS } from '../../../shared/utils/maskSecrets/MAIL_CODE_WORDS';
 import { MAIL_DISCOUNT_WORDS } from './MAIL_DISCOUNT_WORDS';
 import { MAIL_SECRET_WORDS } from './MAIL_SECRET_WORDS';
 

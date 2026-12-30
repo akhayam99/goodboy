@@ -61,7 +61,6 @@ const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
   linear: null,
   jira: null,
   sentry: null,
-  slack: null,
   bitbucket: null,
 };
 
@@ -319,6 +318,7 @@ const CASES: ReadonlyArray<ProviderCase> = [
       payload: {
         provider: 'bitbucket',
         kind: 'pr',
+        accountId: null,
         pullRequest: BITBUCKET_PR,
         repo: BITBUCKET_REPO,
       },

@@ -49,6 +49,19 @@ describe('Markdown backslash escapes and code spans', () => {
     expect(parseInline({ text: '`a\\(b`' })).toEqual([{ kind: 'code', value: 'a\\(b' }]);
   });
 
+  it('shows a tag whose bracket is escaped instead of dropping it', () => {
+    const { container } = render(
+      <Markdown text={'use \\<Button> or \\<img src="https://acme.test/p.png"> here'} />,
+    );
+    expect(container.textContent).toBe('use <Button> or <img src="https://acme.test/p.png"> here');
+    expect(container.querySelector('img')).toBeNull();
+  });
+
+  it('still drops a tag after a backslash that is itself escaped', () => {
+    const { container } = render(<Markdown text={'a \\\\<b>c</b>'} />);
+    expect(container.textContent).toBe('a \\c');
+  });
+
   it('keeps backslashes inside a fenced block', () => {
     const { container } = render(
       <Markdown text={['```', 'const re = /\\(a\\)/;', '```'].join('\n')} />,

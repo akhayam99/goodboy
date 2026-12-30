@@ -38,7 +38,7 @@ const buildSlackAppManifest = ({ userScopes }: ManifestParams): SlackAppManifest
   },
   display_information: {
     name: 'Goodboy',
-    description: 'Reads the Slack threads your tasks come out of.',
+    description: 'Reads and answers the Slack threads you follow.',
   },
   oauth_config: {
     scopes: {

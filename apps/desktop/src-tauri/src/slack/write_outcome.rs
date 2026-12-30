@@ -1,6 +1,6 @@
 use super::SlackError;
 
-const REFUSALS: [&str; 57] = [
+const REFUSALS: [&str; 58] = [
     "access_denied",
     "already_reacted",
     "app_access_restricted",
@@ -39,6 +39,7 @@ const REFUSALS: [&str; 57] = [
     "no_access",
     "no_item_specified",
     "no_permission",
+    "no_reaction",
     "no_text",
     "not_in_channel",
     "not_reactable",
@@ -66,6 +67,8 @@ fn is_refusal(error: &SlackError) -> bool {
         | SlackError::RateLimited(_)
         | SlackError::NotFound(_)
         | SlackError::NoToken(_)
+        | SlackError::NotNoted(_)
+        | SlackError::Unneeded
         | SlackError::Credential(_)
         | SlackError::Secret(_) => true,
         SlackError::Api(detail) => {
@@ -88,15 +91,23 @@ pub(super) fn error_of_write(error: SlackError) -> SlackError {
 
 #[cfg(test)]
 mod tests {
-    use super::super::{add_reaction, post_reply};
+    use super::super::testing::still_line;
+    use super::super::{add_reaction, post_reply, Post};
     use super::*;
     use crate::integrations::http::test_support::{
         http_response, serve_once, silent_server, within_bound,
     };
 
+    const POST: Post<'static> = Post {
+        channel: "C1",
+        thread_ts: Some("1700000000.000100"),
+        text: "On it",
+        signature: None,
+    };
+
     async fn post_against(response: String) -> SlackError {
         let base = serve_once(response).await;
-        post_reply(&base, "xoxp-mock", "C1", "1700000000.000100", "On it", None)
+        post_reply(&still_line(&base), POST)
             .await
             .expect_err("the post must not succeed")
     }
@@ -154,10 +165,11 @@ mod tests {
     #[tokio::test]
     async fn a_write_with_no_answer_in_time_is_unconfirmed() {
         let server = silent_server();
+        let line = still_line(&server.base);
         let (reply, reaction) = within_bound(async {
             tokio::join!(
-                post_reply(&server.base, "xoxp-mock", "C1", "1.0", "On it", None),
-                add_reaction(&server.base, "xoxp-mock", "C1", "1.0", "eyes"),
+                post_reply(&line, POST),
+                add_reaction(&line, "C1", "1.0", "eyes"),
             )
         })
         .await;

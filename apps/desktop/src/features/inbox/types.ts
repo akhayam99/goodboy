@@ -10,10 +10,8 @@ import type { GitlabIssue, GitlabMergeRequest } from '../integrations/gitlab/cli
 import type { JiraIssue } from '../integrations/jira/client';
 import type { LinearIssue } from '../integrations/linear/client';
 import type { SentryIssue } from '../integrations/sentry/client';
-import type { SlackChannel, SlackMessage } from '../integrations/slack/client';
 
-export type InboxProvider =
-  'github' | 'gitlab' | 'linear' | 'jira' | 'sentry' | 'slack' | 'bitbucket';
+export type InboxProvider = 'github' | 'gitlab' | 'linear' | 'jira' | 'sentry' | 'bitbucket';
 
 export const INBOX_PROVIDERS: ReadonlyArray<InboxProvider> = [
   'github',
@@ -21,11 +19,10 @@ export const INBOX_PROVIDERS: ReadonlyArray<InboxProvider> = [
   'linear',
   'jira',
   'sentry',
-  'slack',
   'bitbucket',
 ];
 
-export type InboxKind = 'issue' | 'pr' | 'mr' | 'thread' | 'error';
+export type InboxKind = 'issue' | 'pr' | 'mr' | 'error';
 
 export type InboxState = 'open' | 'active' | 'done' | 'alert';
 
@@ -74,17 +71,11 @@ type Payload =
       readonly sessionId: SessionId | null;
     }
   | {
-      readonly provider: 'slack';
-      readonly kind: 'thread';
-      readonly channel: SlackChannel;
-      readonly head: SlackMessage;
-      readonly sessionId: SessionId | null;
-    }
-  | {
       readonly provider: 'bitbucket';
       readonly kind: 'pr';
       readonly pullRequest: BitbucketPullRequest;
       readonly repo: BitbucketRepo | null;
+      readonly accountId: string | null;
     };
 
 export type InboxRecord = {

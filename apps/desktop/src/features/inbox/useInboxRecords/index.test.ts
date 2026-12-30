@@ -8,12 +8,16 @@ import type { GitlabMrGroup } from '../../integrations/gitlab/MergeRequest/useGi
 import type { JiraIssueGroup } from '../../integrations/jira/JiraStudio/buildIssueGroups';
 import type { LinearIssueGroup } from '../../integrations/linear/LinearStudio/buildIssueGroups';
 import type { SentryIssueRow } from '../../integrations/sentry/SentryStudio/useSentryIssues';
-import type { SlackThreadGroup } from '../../integrations/slack/SlackStudio/useSlackThreads';
 import type { BitbucketPrGroup } from '../../integrations/bitbucket/BitbucketStudio/useBitbucketPrs';
-import type { BitbucketRepo } from '../../integrations/bitbucket/client';
+import type { BitbucketRepo, BitbucketUser } from '../../integrations/bitbucket/client';
+import { aBitbucketPr } from '../../voice/tasks/testing/aBitbucketPr';
+import { isForMeRecord } from '../isForMeRecord';
 
 const h = vi.hoisted(() => ({
-  integrations: {} as Record<string, ReadonlyArray<{ provider: string }>>,
+  integrations: {} as Record<
+    string,
+    ReadonlyArray<{ provider: string; config?: { accountId?: string } }>
+  >,
   github: {
     groups: [] as GithubIssueGroup[],
     loading: false,
@@ -31,7 +35,6 @@ const h = vi.hoisted(() => ({
   linear: { groups: [] as LinearIssueGroup[], loading: false, error: null as string | null },
   jira: { groups: [] as JiraIssueGroup[], isLoading: false, error: null as string | null },
   sentry: { rows: [] as SentryIssueRow[], loading: false, error: null as string | null },
-  slack: { groups: [] as SlackThreadGroup[], isLoading: false, error: null as string | null },
   bitbucketRepo: null as BitbucketRepo | null,
   bitbucket: { groups: [] as BitbucketPrGroup[], loading: false, error: null as string | null },
   refetch: {
@@ -42,7 +45,6 @@ const h = vi.hoisted(() => ({
     linear: vi.fn(),
     jira: vi.fn(),
     sentry: vi.fn(),
-    slack: vi.fn(),
     bitbucket: vi.fn(),
   },
   enabled: {} as Record<string, boolean>,
@@ -129,13 +131,6 @@ vi.mock('../../integrations/sentry/SentryStudio/useSentryIssues', () => ({
   },
 }));
 
-vi.mock('../../integrations/slack/SlackStudio/useSlackThreads', () => ({
-  useSlackThreads: (params: { isEnabled: boolean }) => {
-    h.enabled.slack = params.isEnabled;
-    return { ...h.slack, refetch: h.refetch.slack };
-  },
-}));
-
 vi.mock('../../integrations/bitbucket/useWorkspaceBitbucketRepo', () => ({
   useWorkspaceBitbucketRepo: (params: { isEnabled: boolean }) => {
     h.enabled.bitbucket = params.isEnabled;
@@ -150,6 +145,18 @@ vi.mock('../../integrations/bitbucket/BitbucketStudio/useBitbucketPrs', () => ({
 const { useInboxRecords } = await import('./index');
 
 const workspaceId = 'workspace-1' as WorkspaceId;
+
+type UserParams = {
+  readonly accountId: string;
+};
+
+const bitbucketUserOf = ({ accountId }: UserParams): BitbucketUser => ({
+  uuid: `{${accountId}}`,
+  accountId,
+  nickname: accountId,
+  displayName: accountId,
+  avatarUrl: null,
+});
 
 const githubGroups = (updatedAt: string): GithubIssueGroup[] => [
   {
@@ -209,7 +216,6 @@ beforeEach(() => {
   h.linear = { groups: [], loading: false, error: null };
   h.jira = { groups: [], isLoading: false, error: null };
   h.sentry = { rows: [], loading: false, error: null };
-  h.slack = { groups: [], isLoading: false, error: null };
   h.bitbucketRepo = null;
   h.bitbucket = { groups: [], loading: false, error: null };
   h.enabled = {};
@@ -350,8 +356,40 @@ describe('useInboxRecords', () => {
     expect(h.enabled.gitlab).toBe(false);
     expect(h.enabled.gitlabMrs).toBe(false);
     expect(h.enabled.sentry).toBe(false);
-    expect(h.enabled.slack).toBe(false);
     expect(h.enabled.bitbucket).toBe(false);
+  });
+
+  it('counts the Bitbucket pull requests you wrote or review as yours, and no other', () => {
+    const robin = bitbucketUserOf({ accountId: 'robin' });
+    const dana = bitbucketUserOf({ accountId: 'dana' });
+    h.bitbucket = {
+      groups: [
+        {
+          key: 'Open',
+          label: 'Open',
+          rows: [
+            aBitbucketPr({ id: 1, title: 'Round the payouts', author: robin }),
+            aBitbucketPr({ id: 2, title: 'Export the ledger', author: dana, reviewers: [robin] }),
+            aBitbucketPr({ id: 3, title: 'Retry the relay', author: dana }),
+          ],
+        },
+      ],
+      loading: false,
+      error: null,
+    };
+    const mine = () =>
+      renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }))
+        .result.current.records.filter((record) => isForMeRecord({ record, isStarred: false }))
+        .map((record) => record.identifier)
+        .sort();
+
+    h.integrations = {
+      'workspace-1': [{ provider: 'bitbucket', config: { accountId: 'robin' } }],
+    };
+    expect(mine()).toEqual(['#1', '#2']);
+
+    h.integrations = { 'workspace-1': [{ provider: 'bitbucket', config: {} }] };
+    expect(mine()).toEqual([]);
   });
 
   it('counts github as connected only once a remote is found', () => {
@@ -397,7 +435,6 @@ describe('useInboxRecords', () => {
     expect(h.refetch.linear).toHaveBeenCalledOnce();
     expect(h.refetch.jira).toHaveBeenCalledOnce();
     expect(h.refetch.sentry).toHaveBeenCalledOnce();
-    expect(h.refetch.slack).toHaveBeenCalledOnce();
     expect(h.refetch.bitbucket).toHaveBeenCalledOnce();
   });
 

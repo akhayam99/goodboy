@@ -38,3 +38,5 @@ export const createScriptsSlice = ({ set, get }: SliceDeps) => {
     loadProjectRootScripts: loadProjectRootScripts(set, get),
   };
 };
+
+export { scriptsInitialState } from './state';
