@@ -14329,7 +14329,8 @@
         "no, ",
         "no: ",
         "non ",
-        "mai "
+        "mai ",
+        "nothing in the guide"
       ],
       "why": "No screen recording in the guide: it says Goodboy can't do that."
     },
@@ -15088,6 +15089,7 @@
         "tools": ["look.tasks"]
       },
       "says": ["payout", "nw-42"],
+      "isRowSaid": true,
       "why": "The task is assigned to nobody and is still found."
     },
     {
@@ -15104,6 +15106,7 @@
         "tools": ["look.tasks"]
       },
       "says": ["payout", "pagament", "nw-42"],
+      "isRowSaid": true,
       "why": "The task is assigned to nobody and is still found."
     },
     {

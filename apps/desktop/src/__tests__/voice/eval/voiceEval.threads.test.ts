@@ -14,6 +14,7 @@ import { expect, it, vi } from 'vitest';
 import { importStore } from '../../../store/storyHarness';
 import type { EvalModel } from './loopEvalTypes';
 import { readVoiceEval } from './readVoiceEval';
+import { soloOrderOf } from './soloOrderOf';
 import { runLoopEval } from './testing/runLoopEval';
 import type { EvalCase } from './voiceEvalTypes';
 
@@ -28,6 +29,10 @@ type Call = {
 
 const KINDS = ['draft', 'found', 'nothing', 'off', 'private'];
 const LANGS = ['en', 'it'];
+const ORDERS = [
+  { name: 'with no order', order: {} },
+  { name: 'with the order of a live run', order: { order: soloOrderOf({ ids: ['anthropic'] }) } },
+];
 const IDS = KINDS.flatMap((kind) => LANGS.map((lang) => `threads-${kind}-${lang}`));
 
 const modelOf = ({ evalCase }: Params): EvalModel => {
@@ -56,16 +61,39 @@ const modelOf = ({ evalCase }: Params): EvalModel => {
   };
 };
 
-it('gives each question on Slack its answer when the model reads as it should', async () => {
-  const store = await importStore();
-  const commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
-  const cases = readVoiceEval().cases.filter(({ id }) => id.startsWith('threads-'));
+it.each(ORDERS)(
+  'gives each question on Slack its answer when the model reads as it should, $name',
+  async ({ order }) => {
+    const store = await importStore();
+    const commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
+    const cases = readVoiceEval().cases.filter(({ id }) => id.startsWith('threads-'));
 
-  expect(cases.map(({ id }) => id).sort()).toEqual([...IDS].sort());
+    expect(cases.map(({ id }) => id).sort()).toEqual([...IDS].sort());
 
-  const rows = await runLoopEval({ store, commands, cases, modelOf });
+    const prompts: Array<string> = [];
+    const places = new Map<string, string>();
+    const rows = await runLoopEval({
+      store,
+      commands,
+      cases,
+      modelOf: ({ evalCase }) => {
+        const model = modelOf({ evalCase });
+        return async (prompt) => {
+          prompts.push(prompt.systemPrompt, prompt.userMessage);
+          places.set(evalCase.id, /Place on screen: (.*)/u.exec(prompt.userMessage)?.[1] ?? '');
+          return model(prompt);
+        };
+      },
+      ...order,
+    });
 
-  expect(
-    rows.map(({ evalCase, grade }) => ({ id: evalCase.id, problems: grade.problems })),
-  ).toEqual(cases.map(({ id }) => ({ id, problems: [] })));
-}, 120_000);
+    expect(
+      rows.map(({ evalCase, grade }) => ({ id: evalCase.id, problems: grade.problems })),
+    ).toEqual(cases.map(({ id }) => ({ id, problems: [] })));
+    expect(places.get('threads-private-en')).toBe('team');
+    expect(places.get('threads-found-en')).toBe('home');
+    expect(prompts.join('\n')).toContain('refund job');
+    expect(prompts.join('\n')).not.toMatch(/two of us|acme offer|acme-offer/iu);
+  },
+  120_000,
+);

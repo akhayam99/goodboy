@@ -14,6 +14,7 @@ import { expect, it, vi } from 'vitest';
 import { importStore } from '../../../store/storyHarness';
 import type { EvalModel } from './loopEvalTypes';
 import { readVoiceEval } from './readVoiceEval';
+import { soloOrderOf } from './soloOrderOf';
 import { runLoopEval } from './testing/runLoopEval';
 import type { EvalCase } from './voiceEvalTypes';
 
@@ -28,6 +29,10 @@ type Call = {
 
 const KINDS = ['decided', 'said', 'noreport', 'nothing', 'off'];
 const LANGS = ['en', 'it'];
+const ORDERS = [
+  { name: 'with no order', order: {} },
+  { name: 'with the order of a live run', order: { order: soloOrderOf({ ids: ['anthropic'] }) } },
+];
 const IDS = KINDS.flatMap((kind) => LANGS.map((lang) => `meetings-${kind}-${lang}`));
 
 const QUERIES: Readonly<Record<string, string>> = {
@@ -67,16 +72,20 @@ const modelOf = ({ evalCase }: Params): EvalModel => {
   };
 };
 
-it('gives each question on the meetings its answer when the model reads as it should', async () => {
-  const store = await importStore();
-  const commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
-  const cases = readVoiceEval().cases.filter(({ id }) => id.startsWith('meetings-'));
+it.each(ORDERS)(
+  'gives each question on the meetings its answer when the model reads as it should, $name',
+  async ({ order }) => {
+    const store = await importStore();
+    const commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
+    const cases = readVoiceEval().cases.filter(({ id }) => id.startsWith('meetings-'));
 
-  expect(cases.map(({ id }) => id).sort()).toEqual([...IDS].sort());
+    expect(cases.map(({ id }) => id).sort()).toEqual([...IDS].sort());
 
-  const rows = await runLoopEval({ store, commands, cases, modelOf });
+    const rows = await runLoopEval({ store, commands, cases, modelOf, ...order });
 
-  expect(
-    rows.map(({ evalCase, grade }) => ({ id: evalCase.id, problems: grade.problems })),
-  ).toEqual(cases.map(({ id }) => ({ id, problems: [] })));
-}, 120_000);
+    expect(
+      rows.map(({ evalCase, grade }) => ({ id: evalCase.id, problems: grade.problems })),
+    ).toEqual(cases.map(({ id }) => ({ id, problems: [] })));
+  },
+  120_000,
+);

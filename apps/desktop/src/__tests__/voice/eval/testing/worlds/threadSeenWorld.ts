@@ -44,6 +44,9 @@ export const threadSeenWorld = ({ fx, evalCase }: Params): CaseWorld | null => {
   }
   const workspaceId = fx.workspace.id;
   const isOn = !evalCase.id.startsWith(OFF_PREFIX);
+  const onScreen = evalCase.id.startsWith(PRIVATE_PREFIX)
+    ? { channelId: PRIVATE_ID, threadTs: tsAt({ at: 300 }) }
+    : null;
   const consent = JSON.stringify({ isOn, allowed: ['anthropic'], refused: [] });
   return {
     state: {
@@ -65,11 +68,8 @@ export const threadSeenWorld = ({ fx, evalCase }: Params): CaseWorld | null => {
           }),
         ],
       }),
-      teamOnScreen: {
-        [workspaceId]: evalCase.id.startsWith(PRIVATE_PREFIX)
-          ? { channelId: PRIVATE_ID, threadTs: tsAt({ at: 300 }) }
-          : null,
-      },
+      teamOnScreen: { [workspaceId]: onScreen },
+      ...(onScreen === null ? {} : { appStudio: { kind: 'team', thread: onScreen } }),
       loadSetting: async (key) => (key === SETTING ? consent : null),
       settings: { [SETTING]: consent },
     },
