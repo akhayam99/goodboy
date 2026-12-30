@@ -1,5 +1,6 @@
 import { slackRefusalOf } from '../../../../../../features/integrations/slack/slackRefusalOf';
 import type { SlackRefusal } from '../../../../../../features/integrations/slack/slackRefusalTypes';
+import { slackUnsureOf } from '../../../../../../features/integrations/slack/slackUnsureOf';
 import type { TeamChatTurn } from '../../../../../../features/team/work/teamChatTypes';
 import type { TeamReply } from '../../../../../../store/slices/team/state';
 import type { TeamSceneVariant } from './teamSceneTypes';
@@ -137,7 +138,17 @@ export const TEAM_REPLIES: SceneOf<TeamReply> = {
     step: 'refused',
     refusal: refusedWith({ kind: 'auth', message: 'token_revoked' }),
   },
-  unsure: { ...REPLY, step: 'unsure', refusal: refusedWith({ kind: 'unconfirmed', message: '' }) },
+  'refused-place': {
+    ...REPLY,
+    step: 'refused',
+    refusal: refusedWith({ kind: 'api', message: 'no_permission' }),
+  },
+  unsure: { ...REPLY, step: 'unsure', refusal: slackUnsureOf({ error: null }) },
+  'unsure-network': {
+    ...REPLY,
+    step: 'unsure',
+    refusal: slackUnsureOf({ error: { kind: 'blocked', message: '' } }),
+  },
   'draft-over': REPLY,
   'draft-newer': {
     ...REPLY,

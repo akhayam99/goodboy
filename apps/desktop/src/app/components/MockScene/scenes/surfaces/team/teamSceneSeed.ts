@@ -5,6 +5,7 @@ import type { ProviderDisplayInfo } from '../../../../../../features/providers/p
 import type { TeamChannel, TeamMessage } from '../../../../../../features/team/rows/teamSnapshot';
 import { tomorrowAtNine } from '../../../../../../shared/later/tomorrowAtNine';
 import { useAppStore } from '../../../../../../store';
+import type { TeamFailure } from '../../../../../../store/slices/team/state';
 import { teamThreadKeyOf } from '../../../../../../store/slices/team/teamThreadKeyOf';
 import { sceneClock } from '../../../sceneClock';
 import { WORKSPACE_ID } from '../../BoardScene';
@@ -15,6 +16,7 @@ import { sceneMessage } from '../../team/sceneMessage';
 import type { TeamSceneVariant } from './teamSceneTypes';
 import { seedTalkSessions } from './seedTalkSessions';
 import { seedTeamBell } from './seedTeamBell';
+import { teamDraftRowsOf } from './teamDraftRowsOf';
 import { TEAM_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
 import { seedTeamTasks, teamTaskAnswerOf } from './teamTaskSeed';
 import { READ_ONLY_REACH, talksReachOf, teamTalksOf } from './teamTalksSeed';
@@ -83,7 +85,17 @@ const hasTalks = ({ variant }: VariantParams): boolean =>
   variant === 'talks-many';
 
 const isReadOnly = ({ variant }: VariantParams): boolean =>
-  variant === 'read-only' || variant === 'read-only-words' || variant === 'read-only-mend';
+  variant === 'read-only' ||
+  variant === 'read-only-words' ||
+  variant === 'read-only-mend' ||
+  variant === 'read-only-draft';
+
+const failureIn = ({ variant }: VariantParams): TeamFailure | null => {
+  if (variant === 'key-unread') {
+    return 'mac';
+  }
+  return variant === 'key' || variant === 'away' ? variant : null;
+};
 
 const tsAgo = ({ minutes }: AgoParams): string => `${Math.floor(NOW / 1000) - minutes * 60}.000100`;
 
@@ -262,6 +274,7 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'home':
     case 'key':
     case 'away':
+    case 'key-unread':
     case 'thread':
     case 'thread-gone':
     case 'thread-failed':
@@ -269,10 +282,13 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'refused':
     case 'refused-right':
     case 'refused-key':
+    case 'refused-place':
     case 'read-only':
     case 'read-only-words':
     case 'read-only-mend':
+    case 'read-only-draft':
     case 'unsure':
+    case 'unsure-network':
     case 'search':
     case 'moved-note':
     case 'bell':
@@ -342,6 +358,14 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     if (command === 'db_select' && JSON.stringify(payload).includes('schema_version')) {
       return [{ applied_at: NOW + 1 }];
     }
+    if (variant === 'read-only-draft' && command === 'db_select') {
+      return teamDraftRowsOf({
+        payload,
+        channelId: 'C-PAYMENTS',
+        threadTs: REFUND_TS,
+        at: NOW,
+      });
+    }
     const taskAnswer = teamTaskAnswerOf({ variant, command });
     if (taskAnswer !== null) {
       return taskAnswer;
@@ -369,7 +393,6 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
   });
   const chat = TEAM_CHATS[variant];
   const reply = TEAM_REPLIES[variant];
-  const failure = variant === 'key' ? 'key' : 'away';
   installSceneTeam({
     workspaceId: WORKSPACE_ID,
     person: PERSON,
@@ -399,7 +422,7 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
             },
           ]
         : [],
-    failure: variant === 'key' || variant === 'away' ? failure : null,
+    failure: failureIn({ variant }),
     ...(isReadOnly({ variant }) && { reach: READ_ONLY_REACH }),
     ...(hasTalks({ variant }) && { reach: talksReachOf({ count: talksIn({ variant }) }) }),
   });
