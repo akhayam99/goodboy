@@ -80,6 +80,7 @@ export const useLastWords = <Mode>({ text, targetKey, onSend }: Params<Mode>): L
   const askNotice = isAsking ? askWords : null;
   return {
     fieldId,
+    targetKey,
     isDictating,
     isHolding,
     notice: phase.kind === 'waiting' ? WAITING_WORDS : askNotice,

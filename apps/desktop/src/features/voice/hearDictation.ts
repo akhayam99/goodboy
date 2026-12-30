@@ -3,23 +3,33 @@ import { NOTHING_CHANGED } from '../../store/slices/notifications/errorRecovery'
 import { applyDictation } from './applyDictation';
 import { cancelDictation } from '../../shared/dictation/cancelDictation';
 import { DICTATION_CLOSED_ERROR } from './dictationClosedError';
-import { dictationFields } from '../../shared/dictation/dictationFields';
 import { dictationHoldPort } from '../../shared/dictation/dictationHoldPort';
+import type { DictationHold } from '../../shared/dictation/dictationTypes';
+import { restoreDictation } from '../../shared/dictation/restoreDictation';
 import { dictationTextOf } from './dictationTextOf';
+import { finishDictation } from './finishDictation';
+import { holdOfTranscript } from './holdOfTranscript';
 import type { VoiceTranscript } from './voiceTypes';
+import { vocabularyOf } from './vocabularyOf';
 
 type Params = {
   readonly transcript: VoiceTranscript;
   readonly getState: () => AppStore;
 };
 
-type FailParams = Pick<Params, 'getState'> & {
+type HoldParams = Params & {
+  readonly hold: DictationHold;
+};
+
+type FailParams = Pick<HoldParams, 'getState' | 'hold'> & {
   readonly error: string;
 };
 
-const showFailure = ({ getState, error }: FailParams): void => {
+const showFailure = ({ getState, hold, error }: FailParams): void => {
   const state = getState();
-  state.setVoiceMic({ mic: 'ready' });
+  if (dictationHoldPort.current === null || dictationHoldPort.current === hold) {
+    state.setVoiceMic({ mic: 'ready' });
+  }
   void state.reportError({
     title: "Couldn't dictate",
     error,
@@ -28,46 +38,85 @@ const showFailure = ({ getState, error }: FailParams): void => {
   });
 };
 
-export const hearDictation = ({ transcript, getState }: Params): void => {
-  const dictation = getState().voiceDictation;
-  const hold = dictationHoldPort.current;
-  if (dictation === null) {
-    return;
-  }
-  if (dictation.captureId !== null && dictation.captureId !== transcript.captureId) {
-    return;
-  }
-  if (hold === null || hold.fieldId !== dictation.fieldId) {
+const giveUp = ({ hold, getState }: Pick<HoldParams, 'getState' | 'hold'>): void => {
+  if (hold === dictationHoldPort.current) {
     cancelDictation({ getState });
     return;
   }
-  if (!transcript.isFinal) {
-    const committed = dictationTextOf({ text: transcript.committed });
-    getState().voiceDictatePartial({
-      captureId: transcript.captureId,
-      said: committed,
-      pendingWords: transcript.pendingWords,
-    });
-    applyDictation({ hold, text: committed });
+  dictationHoldPort.awaited = dictationHoldPort.awaited.filter((other) => other !== hold);
+  restoreDictation({ hold });
+};
+
+const closeWritten = ({ hold, getState }: Pick<HoldParams, 'getState' | 'hold'>): void => {
+  if (hold !== dictationHoldPort.current) {
+    dictationHoldPort.awaited = dictationHoldPort.awaited.filter((other) => other !== hold);
     return;
   }
-  const text = dictationTextOf({ text: transcript.committed });
+  dictationHoldPort.current = null;
+  hold.release();
+  hold.settle?.({ outcome: 'whole' });
+  getState().voiceDictateEnd();
+};
+
+const hearPartial = ({ transcript, getState, hold }: HoldParams): void => {
+  if (hold !== dictationHoldPort.current) {
+    return;
+  }
+  const dictated = dictationTextOf({
+    text: transcript.committed,
+    hasTextBefore: hold.before.trim() !== '',
+  });
+  getState().voiceDictatePartial({
+    captureId: transcript.captureId,
+    said: dictated.text,
+    pendingWords: transcript.pendingWords,
+  });
+  if (!hold.isComposing) {
+    applyDictation({ hold, dictated, names: vocabularyOf({ state: getState() }) });
+  }
+};
+
+const hearFinal = ({ transcript, getState, hold }: HoldParams): void => {
+  const dictated = dictationTextOf({
+    text: transcript.committed,
+    hasTextBefore: hold.before.trim() !== '',
+  });
   const error = transcript.error ?? '';
-  if (error !== '' || text === '') {
+  if (error !== '' || dictated.text === '') {
     const isAwaited = hold.settle !== null;
-    cancelDictation({ getState });
+    giveUp({ hold, getState });
     if (error !== '' && !isAwaited) {
-      showFailure({ getState, error });
+      showFailure({ getState, hold, error });
     }
     return;
   }
-  if (!dictationFields.has(hold.fieldId)) {
-    cancelDictation({ getState });
-    showFailure({ getState, error: DICTATION_CLOSED_ERROR });
+  const isWritten = applyDictation({
+    hold,
+    dictated,
+    names: vocabularyOf({ state: getState() }),
+  });
+  if (!isWritten) {
+    giveUp({ hold, getState });
+    showFailure({ getState, hold, error: DICTATION_CLOSED_ERROR });
     return;
   }
-  applyDictation({ hold, text });
-  dictationHoldPort.current = null;
-  hold.settle?.({ outcome: 'whole' });
-  getState().voiceDictateEnd();
+  finishDictation({ hold, heard: transcript.committed });
+  closeWritten({ hold, getState });
+};
+
+export const hearDictation = ({ transcript, getState }: Params): void => {
+  const hold = holdOfTranscript({ captureId: transcript.captureId });
+  if (hold === null) {
+    return;
+  }
+  hold.captureId = transcript.captureId;
+  if (!transcript.isFinal) {
+    hearPartial({ transcript, getState, hold });
+    return;
+  }
+  if (hold.isComposing && hold.element.isConnected) {
+    hold.onComposed = () => hearDictation({ transcript, getState });
+    return;
+  }
+  hearFinal({ transcript, getState, hold });
 };

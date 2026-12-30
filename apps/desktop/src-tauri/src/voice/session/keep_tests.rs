@@ -85,6 +85,37 @@ fn a_kept_hold_replaces_the_phrase_before_it() {
 }
 
 #[test]
+fn a_kept_hold_leaves_an_awaited_phrase_to_finish_and_stays_listening() {
+    let rig = rig();
+    let first = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    let pending = rig.captures.stop(&first).unwrap();
+    let second = begin_quiet(&rig, "main").unwrap();
+    rig.captures
+        .keep_beside(&second, vec![first.clone()])
+        .unwrap();
+    pending.run();
+    rig.mic.say(1.0);
+    rig.captures.stop(&second).unwrap().run();
+    let transcripts = rig.events.transcripts.lock().unwrap();
+    let ids: Vec<&str> = transcripts
+        .iter()
+        .map(|(_, payload)| payload.capture_id.as_str())
+        .collect();
+    assert_eq!(ids, [first.as_str(), second.as_str()]);
+    assert_eq!(
+        states_of(&rig, "main"),
+        [
+            MicState::Listening,
+            MicState::Working,
+            MicState::Listening,
+            MicState::Working,
+            MicState::Ready
+        ]
+    );
+}
+
+#[test]
 fn a_quiet_start_that_fails_tells_only_its_caller() {
     let rig = rig();
     rig.mic.fail_with(CaptureFault::Denied);

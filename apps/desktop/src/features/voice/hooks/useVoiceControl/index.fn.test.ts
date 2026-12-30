@@ -202,7 +202,7 @@ describe('a hold of Control Space', () => {
     expect(kindOf(card)).toBe('none');
     await pass(TAP_MAX_MS);
 
-    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1', awaited: [] }]);
     expect(callsTo('voice_reply_stop')).toHaveLength(1);
     expect(kindOf(card)).toBe('listening');
     await spaceKey('keyup');
@@ -236,7 +236,7 @@ describe('a hold of fn', () => {
     await pass(TAP_MAX_MS);
 
     expect(callsTo('voice_capture_start')).toHaveLength(1);
-    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1', awaited: [] }]);
     expect(callsTo('voice_reply_stop')).toHaveLength(1);
     expect(kindOf(card)).toBe('listening');
     await fn('up');
@@ -306,6 +306,7 @@ describe('a hold of fn', () => {
     dictationFields.set('ask-one', {
       name: 'Ask',
       getValue: () => field.value,
+      getPlace: () => '',
       setValue: ({ value }) => {
         field.value = value;
       },
@@ -330,6 +331,7 @@ describe('a hold of fn', () => {
     dictationFields.set('ask-one', {
       name: 'Ask',
       getValue: () => field.value,
+      getPlace: () => '',
       setValue: () => undefined,
     });
     const card = await mount();
@@ -353,6 +355,7 @@ describe('a hold of fn', () => {
     dictationFields.set('ask-one', {
       name: 'Ask',
       getValue: () => field.value,
+      getPlace: () => '',
       setValue: ({ value }) => {
         field.value = value;
       },

@@ -320,6 +320,7 @@ type HearParams = {
   readonly isFinal: boolean;
   readonly error?: string;
   readonly pending?: number;
+  readonly captureId?: string;
 };
 
 const committedOf = ({
@@ -345,8 +346,14 @@ const pendingOf = ({
   return text.split(' ').slice(-pending).join(' ');
 };
 
-const transcriptOf = ({ text, isFinal, error, pending = 1 }: HearParams): VoiceTranscript => ({
-  captureId: CAPTURE,
+const transcriptOf = ({
+  text,
+  isFinal,
+  error,
+  pending = 1,
+  captureId = CAPTURE,
+}: HearParams): VoiceTranscript => ({
+  captureId,
   committed: committedOf({ text, isFinal, pending }),
   pendingWords: pendingOf({ text, isFinal, pending }),
   language: 'it',
@@ -441,6 +448,63 @@ describe('dictating into a focused field', () => {
     await hear({ text: 'seconda frase', isFinal: true });
     await settleFrame();
     expect(draft).toBe(`${INTRO}prima frase. seconda frase`);
+  });
+
+  it('dictates into a plain text field that no code registered, and never into a key', async () => {
+    const plain = document.createElement('input');
+    plain.setAttribute('aria-label', 'Session name');
+    const key = document.createElement('input');
+    key.setAttribute('aria-label', 'API key');
+    mountField({ kind: 'message' });
+    document.body.append(plain, key);
+
+    act(() => plain.focus());
+    await startHold();
+    expect(store.getState().voiceDictation?.name).toBe('Session name');
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    await hear({ text: 'Retry of notify-relay.', isFinal: true });
+    expect(plain.value).toBe('Retry of notify-relay');
+    expect(draft).toBe('');
+
+    act(() => key.focus());
+    await startHold();
+    expect(store.getState().voiceDictation).toBeNull();
+    expect(store.getState().voiceHeard?.verdict).toBe('listening');
+    plain.remove();
+    key.remove();
+  });
+
+  it('keeps the phrase before it when a second hold starts at once', async () => {
+    let captures = 0;
+    stubStoryInvoke({
+      voice_capture_start: () => {
+        captures += 1;
+        return { captureId: `voice-capture-${captures}` };
+      },
+      voice_capture_keep: () => null,
+      voice_capture_stop: () => null,
+      voice_capture_cancel: () => null,
+      voice_engine_warm: () => undefined,
+    });
+    const element = mountField({ kind: 'message' });
+    placeCaret({ element, value: '', at: 0 });
+    await startHold();
+    release();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_stop' })).toHaveLength(1));
+    await startHold();
+    await waitFor(() => expect(callsTo({ command: 'voice_capture_keep' })).toHaveLength(2));
+    expect(callsTo({ command: 'voice_capture_keep' }).map((call) => call[1])).toEqual([
+      { captureId: 'voice-capture-1', awaited: [] },
+      { captureId: 'voice-capture-2', awaited: ['voice-capture-1'] },
+    ]);
+
+    await hear({ text: 'Open the diff.', isFinal: true });
+    expect(draft).toBe('Open the diff.');
+    expect(store.getState().voiceDictation).not.toBeNull();
+    await hear({ text: 'Then merge.', isFinal: true, captureId: 'voice-capture-2' });
+    expect(draft).toBe('Open the diff. Then merge.');
+    expect(store.getState().voiceDictation).toBeNull();
   });
 
   it('cuts the target name and never the words, with the whole name on hover', async () => {

@@ -15,6 +15,8 @@ type Params = {
   readonly getLanguage: () => VoiceLanguage;
   readonly getVocabulary: () => ReadonlyArray<string>;
   readonly getLanguageHints: () => VoiceLanguageHints;
+  readonly getAwaited: () => ReadonlyArray<string>;
+  readonly onKept: (params: CaptureParams) => void;
   readonly onFault: (params: FaultParams) => void;
 };
 
@@ -57,6 +59,8 @@ export const talkHoldOf = ({
   getLanguage,
   getVocabulary,
   getLanguageHints,
+  getAwaited,
+  onKept,
   onFault,
 }: Params): TalkHold => {
   let live: Hold | null = null;
@@ -96,10 +100,14 @@ export const talkHoldOf = ({
     const { captureId } = hold;
     if (captureId === null) {
       await open({ hold, isQuiet: false });
+      if (hold.captureId !== null) {
+        onKept({ captureId: hold.captureId });
+      }
       return;
     }
     hold.captureId = null;
-    await voiceCaptureKeep({ captureId });
+    onKept({ captureId });
+    await voiceCaptureKeep({ captureId, awaited: getAwaited() });
     hold.captureId = captureId;
   };
 

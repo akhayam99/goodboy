@@ -83,9 +83,10 @@ fn start_partials(captures: Arc<Captures>, id: &str) {
 pub(crate) async fn voice_capture_keep(
     captures: State<'_, Arc<Captures>>,
     capture_id: String,
+    awaited: Vec<String>,
 ) -> Result<(), VoiceError> {
     blocking(&captures, move |captures| {
-        captures.keep(&capture_id)?;
+        captures.keep_beside(&capture_id, awaited)?;
         start_partials(captures, &capture_id);
         Ok(())
     })

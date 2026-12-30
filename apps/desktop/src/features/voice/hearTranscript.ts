@@ -2,6 +2,7 @@ import { formatError } from '@goodboy/ui';
 import type { VoicePorts } from '../commands/voicePorts';
 import type { AppStore } from '../../store/store';
 import { hearDictation } from './hearDictation';
+import { holdOfTranscript } from './holdOfTranscript';
 import { hearPhrase } from './listening/hearPhrase';
 import { isBegunBeforeAsk } from './listening/isBegunBeforeAsk';
 import { snapNamesOf } from './snapNamesOf';
@@ -39,7 +40,8 @@ export const hearTranscript = async ({
     hearPhrase({ transcript, phrase: transcript.phrase, getState, loadPorts });
     return;
   }
-  if (state.voiceDictation !== null) {
+  const isDictated = holdOfTranscript({ captureId: transcript.captureId }) !== null;
+  if (state.voiceDictation !== null || isDictated) {
     hearDictation({ transcript, getState });
     return;
   }

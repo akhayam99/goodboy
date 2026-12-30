@@ -58,6 +58,7 @@ struct Slot {
 struct Inner {
     slot: Option<Slot>,
     latest: Option<String>,
+    awaited: Vec<String>,
     next: u64,
     muted: VecDeque<MutedInterval>,
     listen: Option<Listen>,
@@ -400,6 +401,15 @@ impl Captures {
         self.listen_cancel_window(window_label);
     }
 
+    fn take_awaited(&self, id: &str) -> bool {
+        let mut inner = lock(&self.inner);
+        let Some(at) = inner.awaited.iter().position(|awaited| awaited == id) else {
+            return false;
+        };
+        inner.awaited.remove(at);
+        true
+    }
+
     fn is_latest(&self, id: &str) -> bool {
         lock(&self.inner).latest.as_deref() == Some(id)
     }
@@ -507,7 +517,8 @@ impl Pending {
                 })
                 .map(Some),
         };
-        if !captures.is_latest(&id) {
+        let is_latest = captures.is_latest(&id);
+        if !captures.take_awaited(&id) && !is_latest {
             return;
         }
         let payload = match outcome {
@@ -557,7 +568,9 @@ impl Pending {
             },
         };
         captures.events.transcript(&window_label, &payload);
-        captures.events.mic_state(&window_label, MicState::Ready);
+        if is_latest {
+            captures.events.mic_state(&window_label, MicState::Ready);
+        }
     }
 }
 
