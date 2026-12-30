@@ -12,6 +12,47 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.72.1
+
+This release keeps your mail fresh by itself, and checks your key when you add a provider.
+
+### New
+
+#### Mail refreshes by itself
+<!-- gb area=inbox pr=0 -->
+
+Goodboy now reads your mail every five minutes. It also reads it when you come back to the window, when the Mac wakes up and when the network is back. A line beside the title says how long ago that was.
+
+We added **Refresh mail** beside the title too. It reads at once and asks the Mail app of your Mac to fetch. Press `⌘R` on the Mail page, pick it in the palette or tell Fido "refresh my mail".
+
+### Improved
+
+#### Search in Mail
+<!-- gb area=inbox pr=0 -->
+
+Type the words in any order, with or without accents. Every group that holds a match opens while you search.
+
+#### A dot on the mail you haven't opened
+<!-- gb area=inbox pr=0 -->
+
+The dot now shows in the groups and in the list beside an open mail, as it does in For you.
+
+### Fixed
+
+- Fixed the mail list staying old after the Mac slept, after a read that failed and in a second window. <!-- gb area=inbox pr=0 -->
+- Fixed a draft, a question or a goal getting lost when you open another mail. They stay until you quit Goodboy. <!-- gb area=inbox pr=0 -->
+- Fixed a conversation turning unread, or coming back after **Done**, when you answer it from your mail app. <!-- gb area=inbox pr=0 -->
+- Fixed an answered mail staying in For you when your address is written with capital letters. <!-- gb area=inbox pr=0 -->
+- Fixed a mail that says "no answer needed" landing in For you. <!-- gb area=inbox pr=0 -->
+- Fixed the number beside a mail group. It matches the rows in the group. <!-- gb area=inbox pr=0 -->
+- Fixed the keys in Mail. The list follows J and K, and after E the next mail takes the place. <!-- gb area=inbox pr=0 -->
+- Fixed the mail that opens after **Done** staying unread. <!-- gb area=inbox pr=0 -->
+- Fixed a mail with only files opening blank, and Arabic and Hebrew mails reading from the wrong side. <!-- gb area=inbox pr=0 -->
+- Fixed a mail search with no match saying "Nothing needs you". <!-- gb area=inbox pr=0 -->
+- Fixed **Custom API** saying "Connected" when the service shows its models to any key. The form says "Key not checked". <!-- gb area=providers pr=0 -->
+- Fixed the form to add a provider hiding that a service has more than 2,000 models. It shows the total, and stops at a list larger than 8 MB. <!-- gb area=providers pr=0 -->
+- Fixed hidden characters in the name of a model changing how it reads. <!-- gb area=providers pr=0 -->
+
 ## Goodboy v0.72.0
 
 This release lets Fido answer questions about your meetings and your Slack threads, once you turn each one on.

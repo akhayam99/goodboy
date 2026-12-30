@@ -12,8 +12,10 @@ use crate::mail::text::text_with;
 use crate::mail::wire::{MailBoxName, MailDraftRequest, MailListRequest};
 
 mod busy;
+mod fetching;
 mod filling;
 mod folders;
+mod refreshing;
 mod resilience;
 
 const FIRST: &str = "From: Mara Lin <mara@harborline.example>\nTo: robin@acme.example\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\nContent-Type: text/plain\n\nCan you sign by Friday?\n";
@@ -39,6 +41,7 @@ fn mailbox(ask: &MacAsk) -> Result<String, MailError> {
                 &["box", "Notes"],
             ],
         ),
+        MacScript::Fetch => "asked".to_string(),
         MacScript::Newest if is_inbox => joined(
             ask,
             &[
@@ -74,6 +77,8 @@ fn request() -> MailListRequest {
         accounts: vec![mac_account("robin@acme.example")],
         since: 1_750_000_000_000,
         can_open_mail: true,
+        is_fresh: false,
+        is_pressed: false,
     }
 }
 

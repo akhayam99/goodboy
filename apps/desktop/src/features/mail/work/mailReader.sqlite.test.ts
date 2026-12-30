@@ -243,6 +243,7 @@ describe('mailReplyDraftOf', () => {
             isWaking: false,
             isBusy: false,
             waitMs: 0,
+            listedAt: null,
           },
           readAt: 1,
           error: null,

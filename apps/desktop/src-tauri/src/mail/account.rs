@@ -13,13 +13,14 @@ use super::mac::line::MacLine;
 use super::mac::native::NativeMail;
 use super::vault::{key_of, read_secret, Keychain, PasswordVault};
 use super::wire::{MailAccount, MailSource};
+use crate::util::now_ms;
 
 const STEP: Duration = Duration::from_secs(10);
 const ACCOUNT: Duration = Duration::from_secs(30);
 const MAC_ACCOUNT: Duration = Duration::from_secs(60);
 const MAC_WAIT: Duration = Duration::from_secs(90);
 const MAC_ALIVE: Duration = Duration::from_secs(10);
-const MAC_LIST: Duration = Duration::from_secs(2 * 60);
+const RECENT: Duration = Duration::from_secs(2 * 60);
 const SLICE: Duration = Duration::from_millis(2_000);
 const CACHE_BYTES: usize = 48 * 1024 * 1024;
 
@@ -29,7 +30,7 @@ pub(crate) struct Limits {
     pub account: Duration,
     pub mac_account: Duration,
     pub mac_wait: Duration,
-    pub mac_list: Duration,
+    pub recent: Duration,
     pub slice: Duration,
     pub cache_bytes: usize,
 }
@@ -41,12 +42,14 @@ impl Default for Limits {
             account: ACCOUNT,
             mac_account: MAC_ACCOUNT,
             mac_wait: MAC_WAIT,
-            mac_list: MAC_LIST,
+            recent: RECENT,
             slice: SLICE,
             cache_bytes: CACHE_BYTES,
         }
     }
 }
+
+pub(crate) type Wall = Arc<dyn Fn() -> i64 + Send + Sync>;
 
 #[derive(Clone)]
 pub(crate) struct Deps {
@@ -56,6 +59,7 @@ pub(crate) struct Deps {
     pub mac_line: MacLine,
     pub limits: Limits,
     pub cache: Arc<MailCache>,
+    pub wall: Wall,
 }
 
 impl Deps {
@@ -74,6 +78,7 @@ impl Deps {
             mac_line: MacLine::default(),
             limits: Limits::default(),
             cache: MailCache::shared(),
+            wall: Arc::new(now_ms),
         }
     }
 }

@@ -5,6 +5,7 @@ pub(crate) mod bridge;
 pub(crate) mod busy;
 pub(crate) mod draft;
 mod fault_log;
+pub(crate) mod fetch;
 pub(crate) mod kept;
 pub(crate) mod line;
 pub(crate) mod native;

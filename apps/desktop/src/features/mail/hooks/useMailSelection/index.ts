@@ -1,5 +1,5 @@
 import type { MailHide, MailMark, MailMessage } from '@goodboy/types';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { isFromHiddenSender } from '../../view/isFromHiddenSender';
 import type { MailEntry } from '../../view/mailEntryTypes';
@@ -8,6 +8,7 @@ import { mailHeldOf, type MailHeld } from '../../view/mailHeldOf';
 import { mailOpenedOf } from '../../view/mailOpenedOf';
 import { mailPinnedOf } from '../../view/mailPinnedOf';
 import { mailRowStateOf } from '../../view/mailRowStateOf';
+import { mailUidKeyOf } from '../../view/mailUidKeyOf';
 import type { MailKnownSender } from '../../view/mailViewTypes';
 import type { MailOpen } from '../../components/mailOpenTypes';
 
@@ -107,6 +108,20 @@ export const useMailSelection = ({
     setStored(picked);
   }
 
+  const shown =
+    picked === null
+      ? null
+      : mailPinnedOf({ entry: picked.entry, message: picked.message, senders, now });
+  const shownKey = picked === null ? null : mailUidKeyOf({ message: picked.message });
+  const latest = useRef(shown);
+  latest.current = shown;
+
+  useEffect(() => {
+    if (shownKey !== null && latest.current !== null) {
+      void onSeen({ entry: latest.current });
+    }
+  }, [shownKey, onSeen]);
+
   const open: MailOpen = ({ entry: next, isChecking = false, isActing = false }) => {
     const group = [...groups, ...hiddenGroups].find(({ entries }) =>
       entries.some(({ key }) => key === next.key),
@@ -123,15 +138,11 @@ export const useMailSelection = ({
         ? { ...picked, isChecking }
         : pickedOf({ held: { group, entry, index }, isChecking }),
     );
-    void onSeen({ entry: isOnScreen ? next : entry });
   };
 
   return {
     group: picked?.group ?? null,
-    entry:
-      picked === null
-        ? null
-        : mailPinnedOf({ entry: picked.entry, message: picked.message, senders, now }),
+    entry: shown,
     isChecking: picked?.isChecking === true,
     takeAct,
     open,

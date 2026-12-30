@@ -1,12 +1,17 @@
 import type { PublicCatalog } from '@goodboy/core/providers';
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
 
+export type CustomProbeList = {
+  readonly kind: 'ok';
+  readonly host: string;
+  readonly models: ReadonlyArray<{ readonly id: string }>;
+  readonly total: number;
+  readonly isKeyChecked: boolean;
+};
+
 export type CustomProbeResult =
-  | {
-      readonly kind: 'ok';
-      readonly host: string;
-      readonly models: ReadonlyArray<{ readonly id: string }>;
-    }
+  | CustomProbeList
+  | { readonly kind: 'tooLarge'; readonly host: string; readonly limitMb: number }
   | { readonly kind: 'refused'; readonly host: string; readonly status: number }
   | { readonly kind: 'unreachable'; readonly host: string }
   | { readonly kind: 'badAnswer'; readonly host: string }

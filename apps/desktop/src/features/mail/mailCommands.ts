@@ -37,6 +37,7 @@ type TextParams = {
 
 type WatchParams = {
   readonly accounts: ReadonlyArray<MailAccount>;
+  readonly isRestart: boolean;
 };
 
 type DraftParams = {
@@ -70,8 +71,8 @@ export const mailCommands = {
     invokeCommand<MailList>('mail_list', { request }),
   text: ({ account, box, uid }: TextParams): Promise<MailWhole> =>
     invokeCommand<MailWhole>('mail_text', { account, box, uid }),
-  watch: ({ accounts }: WatchParams): Promise<void> =>
-    invokeCommand<void>('mail_watch', { accounts }),
+  watch: ({ accounts, isRestart }: WatchParams): Promise<void> =>
+    invokeCommand<void>('mail_watch', { accounts, isRestart }),
   putDraft: ({ request }: DraftParams): Promise<void> =>
     invokeCommand<void>('mail_put_draft', { request }),
   senderLogo: ({ domain }: DomainParams): Promise<MailSenderLogo> =>

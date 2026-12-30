@@ -1,8 +1,10 @@
 import type { MailMark, MailMessage } from '@goodboy/types';
 import type { MailRow } from '../rules/mailRuleTypes';
 import { isMailRowUnread } from './isMailRowUnread';
+import { mailMarkAtOf } from './mailMarkAtOf';
 import { mailRowHashOf } from './mailRowHashOf';
 import type { MailSender, MailViewRow } from './mailViewTypes';
+import { oldMailHashesOf } from './oldMailHashesOf';
 
 type Params = {
   readonly row: Omit<MailRow, 'mails'>;
@@ -19,6 +21,7 @@ const senderOf = ({ mails }: SenderParams): MailSender => {
 
 export const mailViewRowOf = async ({ row, mails, marks }: Params): Promise<MailViewRow> => {
   const hash = await mailRowHashOf({ key: row.key });
+  const oldHashes = await oldMailHashesOf({ row, mails });
   const lastMailAt = Math.max(...mails.map((mail) => mail.at));
   return {
     key: row.key,
@@ -31,9 +34,15 @@ export const mailViewRowOf = async ({ row, mails, marks }: Params): Promise<Mail
     lockedIds: row.lockedIds,
     closedIds: [],
     hash,
+    oldHashes,
     mails,
     sender: senderOf({ mails }),
     lastMailAt,
-    isUnread: isMailRowUnread({ hash, mails, lastMailAt, marks }),
+    isUnread: isMailRowUnread({
+      hashes: [hash, ...oldHashes],
+      mails,
+      markAt: mailMarkAtOf({ row: { mails, lastMailAt } }),
+      marks,
+    }),
   };
 };

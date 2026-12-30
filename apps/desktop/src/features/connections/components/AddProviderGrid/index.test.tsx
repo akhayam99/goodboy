@@ -32,6 +32,20 @@ let answer: AcpProbeResult = { kind: 'ok', agentName: null };
 const probed: Array<unknown> = [];
 const customProbed: Array<unknown> = [];
 
+type ListParams = {
+  readonly ids: ReadonlyArray<string>;
+  readonly total?: number;
+  readonly isKeyChecked?: boolean;
+};
+
+const listOf = ({ ids, total = ids.length, isKeyChecked = true }: ListParams) => ({
+  kind: 'ok',
+  host: 'llm.harborline.dev',
+  models: ids.map((id) => ({ id })),
+  total,
+  isKeyChecked,
+});
+
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -45,7 +59,7 @@ beforeEach(async () => {
   stubStoryInvoke({
     custom_provider_probe: (args: Record<string, unknown>) => {
       customProbed.push(args);
-      return { kind: 'ok', host: 'api.groq.com', models: [{ id: 'harbor-large' }] };
+      return listOf({ ids: ['harbor-large'] });
     },
     secret_set: null,
     acp_agent_probe: (args: Record<string, unknown>) => {
@@ -91,6 +105,17 @@ const openKind = async ({ kind }: Pick<AddParams, 'kind'>) => {
 const add = async ({ kind, name }: AddParams) => {
   await openKind({ kind });
   await userEvent.click(screen.getByRole('button', { name: `Add ${name}` }));
+};
+
+const checkCustomApi = async () => {
+  await add({ kind: 'Something else', name: 'Custom API' });
+  await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Harborline gateway');
+  await userEvent.type(
+    screen.getByRole('textbox', { name: 'Base URL' }),
+    'https://llm.harborline.dev/v1',
+  );
+  await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+  await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
 };
 
 const fill = async () => {
@@ -337,11 +362,7 @@ describe('Add a provider, tiles', () => {
     renderSection();
     const ids = ['harbor-large', 'harbor-coder', 'relay-9b', 'relay-14b', 'notify-small'];
     stubStoryInvoke({
-      custom_provider_probe: {
-        kind: 'ok',
-        host: 'api.groq.com',
-        models: ids.map((id) => ({ id })),
-      },
+      custom_provider_probe: listOf({ ids }),
       secret_set: null,
     });
     await add({ kind: 'Models with a key', name: 'Groq' });
@@ -398,11 +419,11 @@ describe('Add a provider, tiles', () => {
   });
 
   it('checks a public catalog by its key address, lets the user search it and saves the ticked models', async () => {
-    const models = Array.from({ length: 25 }, (_, index) => ({ id: `harbor/model-${index + 1}` }));
+    const ids = Array.from({ length: 25 }, (_, index) => `harbor/model-${index + 1}`);
     stubStoryInvoke({
       custom_provider_probe: (args: Record<string, unknown>) => {
         customProbed.push(args);
-        return { kind: 'ok', host: 'api.trustedrouter.com', models };
+        return listOf({ ids });
       },
       secret_set: null,
     });
@@ -439,9 +460,9 @@ describe('Add a provider, tiles', () => {
   });
 
   it('gives five models picked from a long list five rows in the picker', async () => {
-    const models = Array.from({ length: 776 }, (_, index) => ({ id: `harbor/model-${index + 1}` }));
+    const ids = Array.from({ length: 776 }, (_, index) => `harbor/model-${index + 1}`);
     stubStoryInvoke({
-      custom_provider_probe: { kind: 'ok', host: 'api.trustedrouter.com', models },
+      custom_provider_probe: listOf({ ids }),
       secret_set: null,
     });
     renderSection();
@@ -486,11 +507,7 @@ describe('Add a provider, tiles', () => {
   it('saves only the models that are on, and an off one with half a price never stops it', async () => {
     renderSection();
     stubStoryInvoke({
-      custom_provider_probe: {
-        kind: 'ok',
-        host: 'api.groq.com',
-        models: [{ id: 'harbor-large' }, { id: 'relay-9b' }],
-      },
+      custom_provider_probe: listOf({ ids: ['harbor-large', 'relay-9b'] }),
       secret_set: null,
     });
     await add({ kind: 'Models with a key', name: 'Groq' });
@@ -558,11 +575,7 @@ describe('Add a provider, tiles', () => {
   it('holds every field and model while it saves, and lets go when the save fails', async () => {
     renderSection();
     stubStoryInvoke({
-      custom_provider_probe: {
-        kind: 'ok',
-        host: 'api.groq.com',
-        models: [{ id: 'harbor-large' }, { id: 'relay-9b' }],
-      },
+      custom_provider_probe: listOf({ ids: ['harbor-large', 'relay-9b'] }),
       secret_set: null,
     });
     await add({ kind: 'Models with a key', name: 'Groq' });
@@ -600,6 +613,71 @@ describe('Add a provider, tiles', () => {
     expect(screen.getByLabelText('API key')).toHaveProperty('value', 'acme-test-key');
     await userEvent.click(screen.getByRole('checkbox', { name: 'Use relay-9b' }));
     screen.getByRole('button', { name: 'Add 2 models' });
+  });
+
+  it('says the key was not checked when the list opens with any key, and still adds the model', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: listOf({ ids: ['harbor-large'], isKeyChecked: false }),
+      secret_set: null,
+    });
+    await checkCustomApi();
+    await screen.findByText('Key not checked. 1 models found.');
+    screen.getByText('A wrong key fails on the first reply.');
+    expect(screen.queryByText(/Connected/)).toBeNull();
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Use harbor-large' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+  });
+
+  it('never talks about a key on a local model that asked for none', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: listOf({ ids: ['harbor-large'], isKeyChecked: false }),
+    });
+    await add({ kind: 'Models on this Mac', name: 'Ollama' });
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 1 models found.');
+  });
+
+  it('says how many of the models are shown when the service has more', async () => {
+    renderSection();
+    const ids = Array.from({ length: 2000 }, (_, index) => `harbor/model-${index + 1}`);
+    stubStoryInvoke({ custom_provider_probe: listOf({ ids, total: 10_400 }) });
+    await checkCustomApi();
+    await screen.findByText('Connected. 2,000 of 10,400 models shown.');
+  });
+
+  it('names the limit when the list is too large, and lets the user try again', async () => {
+    renderSection();
+    stubStoryInvoke({
+      custom_provider_probe: { kind: 'tooLarge', host: 'llm.harborline.dev', limitMb: 8 },
+    });
+    await checkCustomApi();
+    await screen.findByText(
+      'llm.harborline.dev sent a model list larger than 8 MB. Nothing was saved.',
+    );
+    screen.getByRole('button', { name: 'Retry' });
+  });
+
+  it('shows a name without marks that turn the text, and keeps the id the service knows', async () => {
+    renderSection();
+    const turned = 'harbor-\u202eegral\u2066';
+    stubStoryInvoke({
+      custom_provider_probe: listOf({ ids: ['harbor-egral', turned] }),
+      secret_set: null,
+    });
+    await checkCustomApi();
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Use harbor-egral 2' }));
+    expect(screen.getByLabelText('Name of harbor-egral 2')).toHaveProperty(
+      'value',
+      'harbor-egral 2',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    expect(useAppStore.getState().customProviders[0]?.models).toMatchObject([
+      { id: turned, label: 'harbor-egral 2' },
+    ]);
   });
 
   it('asks for no key on a local model and keeps the old state when the check fails', async () => {
