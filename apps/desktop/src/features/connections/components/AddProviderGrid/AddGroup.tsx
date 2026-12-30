@@ -10,7 +10,7 @@ type Props = {
   readonly openKey: string | null;
   readonly onToggle: () => void;
   readonly onAdd: (params: AddTileParams) => void;
-  readonly onDone: () => void;
+  readonly onDone: (params: AddTileParams) => void;
 };
 
 const TILE_GRID = 'grid grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))] gap-tight pb-2';
@@ -43,7 +43,7 @@ export const AddGroup = ({ group, isOpen, openKey, onToggle, onAdd, onDone }: Pr
       <div className={TILE_GRID}>
         {group.tiles.map((tile) =>
           tile.key === openKey ? (
-            <AddSetup key={tile.key} tile={tile} onDone={onDone} />
+            <AddSetup key={tile.key} tile={tile} onDone={() => onDone({ tile })} />
           ) : (
             <AddTile key={tile.key} tile={tile} onAdd={() => onAdd({ tile })} />
           ),
