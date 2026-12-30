@@ -93,6 +93,18 @@ export const CUSTOM_PRESETS: ReadonlyArray<CustomPreset> = [
     },
   },
   {
+    key: 'vercel-ai-gateway',
+    name: 'Vercel AI Gateway',
+    domain: 'api',
+    baseUrl: 'https://ai-gateway.vercel.sh/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://vercel.com/docs/ai-gateway/sdks-and-apis/rest-api',
+    publicCatalog: {
+      keyPath: '/credits',
+      modelsPath: '/models',
+    },
+  },
+  {
     key: 'ollama',
     name: 'Ollama',
     domain: 'local',

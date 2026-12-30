@@ -20,6 +20,15 @@ const signInStepOf = ({ preset }: PresetParams): string =>
     ? 'Sign in in a terminal, then try again.'
     : `Run ${preset.signInStep}, then try again.`;
 
+type FailedParams = {
+  readonly preset: AcpPreset | null;
+};
+
+const failedStepOf = ({ preset }: FailedParams): string =>
+  preset === null || preset.signInStep === null
+    ? ''
+    : ` If you haven't signed in, run ${preset.signInStep}, then try again.`;
+
 export const acpProbeMessage = ({ result, preset }: Params): string => {
   switch (result.kind) {
     case 'notFound':
@@ -35,7 +44,7 @@ export const acpProbeMessage = ({ result, preset }: Params): string => {
         ? `It needs you to sign in first: ${result.message}. Nothing was saved.`
         : `${preset.name} needs you to sign in first. ${signInStepOf({ preset })} Nothing was saved.`;
     case 'failed':
-      return `It failed to start a session: ${result.message}. Nothing was saved.`;
+      return `It failed to start a session: ${result.message}.${failedStepOf({ preset })} Nothing was saved.`;
     default: {
       const exhaustive: never = result;
       return exhaustive;

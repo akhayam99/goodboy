@@ -12,6 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ACP_PRESETS, costCoverage, customRunOf } from '@goodboy/core/providers';
 import { listAcpAgents } from '@goodboy/db/acp-agent';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -307,7 +308,142 @@ describe('Add a provider, agents', () => {
   });
 });
 
+const NEW_AGENTS = [
+  {
+    name: 'Cline',
+    line: 'cline --acp',
+    install: 'npm i -g cline',
+    signIn: 'cline auth',
+    probe: { command: 'cline', args: ['--acp'] },
+  },
+  {
+    name: 'Devin',
+    line: 'devin acp',
+    install: 'curl -fsSL https://cli.devin.ai/install.sh | bash',
+    signIn: 'devin auth login',
+    probe: { command: 'devin', args: ['acp'] },
+  },
+  {
+    name: 'Goose',
+    line: 'goose acp',
+    install:
+      'curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash',
+    signIn: 'goose configure',
+    probe: { command: 'goose', args: ['acp'] },
+  },
+];
+
+describe('Add a provider, the agents with a published command', () => {
+  it.each(NEW_AGENTS)(
+    'names the install and the sign in of $name, then adds it once and removes it',
+    async ({ name, line, install, signIn, probe }) => {
+      renderSection();
+      await add({ kind: 'Coding agents', name });
+
+      answer = { kind: 'notFound' };
+      await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+      await screen.findByText(
+        `${name} isn't installed on this Mac. Install it with ${install}, then try again. Nothing was saved.`,
+      );
+
+      answer = { kind: 'authRequired', message: 'Authentication required' };
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await screen.findByText(
+        `${name} needs you to sign in first. Run ${signIn} in a terminal, then try again. Nothing was saved.`,
+      );
+
+      answer = { kind: 'failed', message: 'no model is set' };
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await screen.findByText(
+        `It failed to start a session: no model is set. If you haven't signed in, run ${signIn} in a terminal, then try again. Nothing was saved.`,
+      );
+      expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+
+      answer = { kind: 'ok', agentName: name };
+      await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+      await screen.findByText(line);
+      expect(probed.at(-1)).toEqual(probe);
+      expect(screen.queryByRole('button', { name: `Add ${name}` })).toBeNull();
+
+      await userEvent.click(screen.getByRole('button', { name: `Remove ${name}` }));
+      const confirm = await waitFor(() => {
+        const found = document.querySelector('[data-confirm-action]');
+        if (found === null) {
+          throw new Error('no confirm button yet');
+        }
+        return found;
+      });
+      await userEvent.click(confirm);
+      await screen.findByRole('button', { name: `Add ${name}` });
+      expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+    },
+  );
+
+  it('keeps an agent added under another name, and its tile away, after a restart', async () => {
+    const view = renderSection();
+    await add({ kind: 'Coding agents', name: 'Cline' });
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Harborline agent');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+    await screen.findByText('Harborline agent');
+    view.unmount();
+
+    useAppStore.setState({ acpAgents: [] });
+    await useAppStore.getState().loadAcpAgents();
+    renderSection();
+    screen.getByText('Harborline agent');
+    screen.getByText('cline --acp');
+    await openKind({ kind: 'Coding agents' });
+    expect(screen.queryByRole('button', { name: 'Add Cline' })).toBeNull();
+  });
+});
+
 describe('Add a provider, tiles', () => {
+  it('lists the tiles of every kind by the alphabet, with an agent of ours among the others', async () => {
+    useAppStore.setState({
+      providers: [
+        {
+          id: 'gemini',
+          binary: 'agy',
+          capabilities: { models: [] },
+          connection: 'missing',
+          version: null,
+          identity: null,
+          label: 'Gemini',
+          error: null,
+          docsUrl: 'https://docs.harborline.test',
+        },
+      ],
+    });
+    render(<AddProviderGrid setup={['gemini']} />);
+    const names = async ({ kind }: Pick<AddParams, 'kind'>) => {
+      await openKind({ kind });
+      return screen
+        .getAllByRole('button', { name: /^Add / })
+        .map((button) => button.getAttribute('aria-label')?.slice('Add '.length));
+    };
+
+    const agents = await names({ kind: 'Coding agents' });
+    expect(agents).toHaveLength(ACP_PRESETS.length + 1);
+    expect(agents.slice(0, 5)).toEqual(['Cline', 'Devin', 'Droid', 'Gemini', 'Goose']);
+    expect(await names({ kind: 'Models with a key' })).toEqual([
+      'Cerebras',
+      'DeepSeek',
+      'Fireworks',
+      'Groq',
+      'Mistral',
+      'Together AI',
+      'TrustedRouter',
+      'Vercel AI Gateway',
+      'xAI',
+      'Z.ai GLM',
+    ]);
+    expect(await names({ kind: 'Something else' })).toEqual(['Custom agent', 'Custom API']);
+  });
+
   it('offers four kinds with their count, and the tiles of the one you open', async () => {
     renderSection();
     const section = screen.getByRole('region', { name: 'Add an agent' });
@@ -316,8 +452,8 @@ describe('Add a provider, tiles', () => {
         .getAllByRole('group')
         .map((group) => group.textContent),
     ).toEqual([
-      'Coding agentsWith their own app7',
-      'Models with a keyBilled per token9',
+      'Coding agentsWith their own app10',
+      'Models with a keyBilled per token10',
       'Models on this MacNo key2',
       'Something elseYour own address or command2',
     ]);
@@ -328,7 +464,7 @@ describe('Add a provider, tiles', () => {
       within(section)
         .getAllByRole('button', { name: /^Add / })
         .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['Add Ollama', 'Add LM Studio']);
+    ).toEqual(['Add LM Studio', 'Add Ollama']);
   });
 
   it('puts an agent that is installed and not signed in first, with its sign in', async () => {
@@ -457,6 +593,64 @@ describe('Add a provider, tiles', () => {
     expect(useAppStore.getState().customProviders[0]?.models.map((model) => model.id)).toEqual([
       'harbor/model-17',
     ]);
+  });
+
+  it('proves the key of Vercel AI Gateway at its credits, saves a model with no price and lists it', async () => {
+    stubStoryInvoke({
+      custom_provider_probe: (args: Record<string, unknown>) => {
+        customProbed.push(args);
+        return listOf({ ids: ['google/gemini-3.1-pro-preview', 'northwind/relay-large'] });
+      },
+      secret_set: null,
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'Vercel AI Gateway' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 2 models found.');
+    expect(customProbed).toEqual([
+      {
+        baseUrl: 'https://ai-gateway.vercel.sh/v1',
+        apiKey: 'acme-test-key',
+        keyPath: '/credits',
+        modelsPath: '/models',
+      },
+    ]);
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Use google/gemini-3.1-pro-preview' }),
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    const saved = useAppStore.getState().customProviders[0];
+    expect(saved?.models).toEqual([
+      {
+        id: 'google/gemini-3.1-pro-preview',
+        label: 'google/gemini-3.1-pro-preview',
+        isEnabled: true,
+        inputPerMtok: null,
+        outputPerMtok: null,
+      },
+    ]);
+    expect(screen.queryByRole('button', { name: 'Add Vercel AI Gateway' })).toBeNull();
+    const model = `custom-${saved?.id ?? ''}/google/gemini-3.1-pro-preview`;
+    expect(costCoverage({ provider: 'custom', model })).toBe('unpriced');
+    expect(customRunOf({ model })?.models.map((entry) => entry.id)).toEqual([
+      'google/gemini-3.1-pro-preview',
+    ]);
+  });
+
+  it('says a gateway refused the key, and keeps nothing', async () => {
+    stubStoryInvoke({
+      custom_provider_probe: { kind: 'refused', host: 'ai-gateway.vercel.sh', status: 401 },
+    });
+    renderSection();
+    await add({ kind: 'Models with a key', name: 'Vercel AI Gateway' });
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText(
+      'ai-gateway.vercel.sh answered 401: it refused the key. Nothing was saved.',
+    );
+    expect(useAppStore.getState().customProviders).toEqual([]);
   });
 
   it('gives five models picked from a long list five rows in the picker', async () => {

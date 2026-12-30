@@ -76,6 +76,13 @@ type BaseParams = {
   readonly value: string;
 };
 
+type TilesParams = {
+  readonly tiles: ReadonlyArray<AddTile>;
+};
+
+const byName = ({ tiles }: TilesParams): ReadonlyArray<AddTile> =>
+  [...tiles].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
 const isAcpAdded = ({ agents, preset }: AcpParams): boolean =>
   agents.some(
     (agent) =>
@@ -117,35 +124,39 @@ export const addTilesOf = ({
     domain: 'coding',
     label: 'Coding agents',
     hint: 'With their own app',
-    tiles: [
-      ...providerTilesOf({ providers: setup, isKeyed: false }),
-      ...ACP_PRESETS.filter((preset) => !isAcpAdded({ agents: acpAgents, preset })).map(
-        (preset): AddTile => ({ kind: 'agent', key: preset.key, name: preset.name, preset }),
-      ),
-    ],
+    tiles: byName({
+      tiles: [
+        ...providerTilesOf({ providers: setup, isKeyed: false }),
+        ...ACP_PRESETS.filter((preset) => !isAcpAdded({ agents: acpAgents, preset })).map(
+          (preset): AddTile => ({ kind: 'agent', key: preset.key, name: preset.name, preset }),
+        ),
+      ],
+    }),
   },
   {
     domain: 'apis',
     label: 'Models with a key',
     hint: 'Billed per token',
-    tiles: [
-      ...providerTilesOf({ providers: setup, isKeyed: true }),
-      ...presetTilesOf({ customProviders, domain: 'api' }),
-    ],
+    tiles: byName({
+      tiles: [
+        ...providerTilesOf({ providers: setup, isKeyed: true }),
+        ...presetTilesOf({ customProviders, domain: 'api' }),
+      ],
+    }),
   },
   {
     domain: 'local',
     label: 'Models on this Mac',
     hint: 'No key',
-    tiles: presetTilesOf({ customProviders, domain: 'local' }),
+    tiles: byName({ tiles: presetTilesOf({ customProviders, domain: 'local' }) }),
   },
   {
     domain: 'other',
     label: 'Something else',
     hint: 'Your own address or command',
     tiles: [
-      { kind: 'api', key: 'custom-api', name: 'Custom API', preset: null },
       { kind: 'agent', key: 'acp-custom', name: 'Custom agent', preset: null },
+      { kind: 'api', key: 'custom-api', name: 'Custom API', preset: null },
     ],
   },
 ];

@@ -13,6 +13,17 @@ const MAX_LIST_BYTES: usize = MAX_LIST_MB * 1024 * 1024;
 const OTHER_KEY: &str = "goodboy-connection-check";
 const KEY_REFUSALS: [u16; 3] = [400, 401, 403];
 const ID_MAX: usize = 64;
+const NOT_FOR_TEXT: [&str; 9] = [
+    "embedding",
+    "evaluation",
+    "extraction",
+    "image",
+    "realtime",
+    "reranking",
+    "speech",
+    "transcription",
+    "video",
+];
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -104,12 +115,27 @@ pub enum ProbeResult {
     },
 }
 
+fn says_not_for_text(item: &serde_json::Value) -> bool {
+    let is_other_kind = item
+        .get("type")
+        .and_then(serde_json::Value::as_str)
+        .is_some_and(|kind| NOT_FOR_TEXT.contains(&kind));
+    let has_no_text_output = item
+        .get("modalities")
+        .and_then(|modalities| modalities.get("output")?.as_array())
+        .is_some_and(|output| {
+            !output.is_empty() && !output.iter().any(|kind| kind.as_str() == Some("text"))
+        });
+    is_other_kind || has_no_text_output
+}
+
 pub fn parse_models(body: &str) -> Option<ProbedList> {
     let value: serde_json::Value = serde_json::from_str(body).ok()?;
     let items = value.get("data")?.as_array()?;
     let mut listed = HashSet::new();
     let ids: Vec<&str> = items
         .iter()
+        .filter(|item| !says_not_for_text(item))
         .filter_map(|item| item.get("id")?.as_str())
         .filter(|id| !id.is_empty() && listed.insert(*id))
         .collect();
@@ -652,6 +678,47 @@ mod tests {
         let result = probe_items(items.collect()).await;
         assert_eq!(result["models"].as_array().expect("models").len(), 2000);
         assert_eq!(result["total"], 2400);
+    }
+
+    #[tokio::test]
+    async fn an_entry_that_says_it_is_not_for_text_is_neither_offered_nor_counted() {
+        let mut items: Vec<serde_json::Value> = [
+            "embedding",
+            "evaluation",
+            "extraction",
+            "image",
+            "realtime",
+            "reranking",
+            "speech",
+            "transcription",
+            "video",
+        ]
+        .iter()
+        .map(|kind| json!({ "id": format!("harbor/{kind}"), "type": kind }))
+        .collect();
+        items.push(json!({ "id": "harbor/paint", "modalities": { "output": ["image"] } }));
+        items.push(json!({ "id": "harbor/large", "type": "language" }));
+        let result = probe_items(items).await;
+        assert_eq!(result["models"], json!([{ "id": "harbor/large" }]));
+        assert_eq!(result["total"], 1);
+    }
+
+    #[test]
+    fn an_entry_that_does_not_say_what_it_is_for_is_offered() {
+        let body = json!({ "data": [
+            { "id": "a" },
+            { "id": "b", "type": "model" },
+            { "id": "c", "type": 7, "modalities": "text" },
+            { "id": "d", "modalities": { "output": [] } },
+            { "id": "e", "type": "language", "modalities": { "output": ["text", "image"] } }
+        ] });
+        assert_eq!(
+            parse_models(&body.to_string())
+                .expect("models")
+                .models
+                .len(),
+            5
+        );
     }
 
     #[tokio::test]
