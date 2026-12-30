@@ -23,6 +23,7 @@ import {
 } from '../../store/storyHarness';
 import { useAnnouncementStore } from '../../shared/lib/announcer';
 import { WordHint } from './components/WordHint';
+import { dictationCaretPort } from './dictationCaretPort';
 import { dictateInto } from './testing/dictateInto';
 import { vocabularyOf } from './vocabularyOf';
 
@@ -80,7 +81,11 @@ const say = ({ words }: SayParams): void => {
   dictateInto({ element: field }).hear({ words, isFinal: true });
 };
 
+const caretSettled = (): Promise<void> =>
+  waitFor(() => expect(dictationCaretPort.pending).toBeNull());
+
 const replace = async ({ from, to }: ReplaceParams): Promise<void> => {
+  await caretSettled();
   const field = fieldOf();
   const start = field.value.indexOf(from);
   await userEvent.type(field, to, {
@@ -193,9 +198,9 @@ describe('when the corrections are read', () => {
     say({ words: 'Please open ledger core today' });
     await replace({ from: 'ledger core', to: 'ledger-core' });
     await leaveField();
-    await replace({ from: 'today', to: 'tomorrow' });
-    await leaveField();
     await seenOnce();
+    await userEvent.type(fieldOf(), ' or tomorrow');
+    await leaveField();
     await settled();
     expect(listed()).toEqual([]);
   });
@@ -209,6 +214,19 @@ describe('when the corrections are read', () => {
     await settled();
     expect(store.getState().voiceWordHint).toBeNull();
     expect(listed()).toEqual([]);
+  });
+
+  it('takes no word said again over the old one for a correction', async () => {
+    render(<Form kind="textarea" />);
+    say({ words: 'Please open ledger core today' });
+    const field = fieldOf();
+    await caretSettled();
+    act(() => field.setSelectionRange(12, 23));
+    dictateInto({ element: field }).hear({ words: 'ledger-core', isFinal: true });
+    expect(field.value).toBe('Please open ledger-core today');
+    await leaveField();
+    await settled();
+    expect(store.getState().voiceWordHint).toBeNull();
   });
 
   it('learns nothing when the correction is taken back, or the text is sent as it was', async () => {
