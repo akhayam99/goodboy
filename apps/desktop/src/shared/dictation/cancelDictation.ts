@@ -13,6 +13,7 @@ export const cancelDictation = ({ getState, isByPerson = false }: Params): void 
   if (hold !== null && (isByPerson || hold.settle === null)) {
     restoreDictation({ hold });
   }
+  hold?.release();
   hold?.settle?.({ outcome: isByPerson ? 'dropped' : 'cut' });
   getState().voiceDictateEnd();
 };

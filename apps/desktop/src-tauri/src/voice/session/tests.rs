@@ -1,7 +1,7 @@
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use super::rig::{begin, rig, states_of, Rig};
+use super::rig::{begin, begin_quiet, rig, states_of, Rig};
 use super::StartParams;
 use crate::meeting_recorder::capture::{CaptureEvent, CaptureFault, Channel, SAMPLE_RATE};
 use crate::voice::error::VoiceError;
@@ -34,6 +34,50 @@ fn a_held_key_listens_then_hands_the_words_to_its_own_window() {
         rig.speech.heard.lock().unwrap().as_slice(),
         [(2 * SAMPLE_RATE as usize, "it".to_string())]
     );
+}
+
+#[test]
+fn the_words_the_mic_still_holds_at_the_release_are_kept() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(2.0);
+    let closing = rig.captures.close(&id).unwrap();
+    let pending = closing.after(|| {
+        assert!(!rig.mic.is_stopped());
+        rig.mic.say(0.25);
+    });
+    pending.run();
+    assert!(rig.mic.is_stopped());
+    let samples = rig.speech.heard.lock().unwrap()[0].0;
+    assert_eq!(samples, SAMPLE_RATE as usize * 9 / 4);
+}
+
+#[test]
+fn a_hold_that_starts_before_the_last_words_arrive_waits_for_nothing_and_both_are_whole() {
+    let rig = rig();
+    let first = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    let first_mic = rig.mic.sink.lock().unwrap().clone();
+    let closing = rig.captures.close(&first).unwrap();
+    let second = begin_quiet(&rig, "main").unwrap();
+    assert_ne!(first, second);
+    rig.captures
+        .keep_beside(&second, vec![first.clone()])
+        .unwrap();
+    rig.mic.say(1.0);
+    let second_mic = rig.mic.sink.lock().unwrap().clone();
+    let pending = closing.after(|| {
+        *rig.mic.sink.lock().unwrap() = first_mic;
+        rig.mic.say(0.25);
+        *rig.mic.sink.lock().unwrap() = second_mic;
+    });
+    rig.mic.say(1.0);
+    pending.run();
+    rig.captures.stop(&second).unwrap().run();
+    let heard = rig.speech.heard.lock().unwrap();
+    let samples: Vec<usize> = heard.iter().map(|(samples, _)| *samples).collect();
+    let second_long = SAMPLE_RATE as usize;
+    assert_eq!(samples, [second_long * 5 / 4, second_long * 2]);
 }
 
 #[test]
@@ -145,6 +189,7 @@ fn a_language_outside_the_offered_six_is_refused() {
         offered: Vec::new(),
         settled: None,
         is_quiet: false,
+        awaited: Vec::new(),
     });
     assert_eq!(result, Err(VoiceError::InvalidLanguage));
     assert_eq!(rig.mic.opened.load(Ordering::SeqCst), 0);
@@ -285,6 +330,7 @@ fn begin_auto(rig: &Rig, vocabulary: Vec<String>) -> String {
             offered: Vec::new(),
             settled: Some("auto".to_string()),
             is_quiet: false,
+            awaited: Vec::new(),
         })
         .unwrap()
 }
@@ -370,6 +416,7 @@ fn the_words_of_each_spoken_language_go_out_bounded_with_every_phrase() {
             offered: Vec::new(),
             settled: None,
             is_quiet: false,
+            awaited: Vec::new(),
         })
         .unwrap();
     rig.mic.say(1.0);

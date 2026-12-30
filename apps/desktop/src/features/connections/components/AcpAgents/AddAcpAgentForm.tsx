@@ -2,6 +2,7 @@ import type { AcpPreset } from '@goodboy/core/providers';
 import { Button, FormActions, Input, Notice } from '@goodboy/ui';
 import { Field } from '../CustomProviders/AddCustomProviderForm/Field';
 import { useAddAcpAgent } from './useAddAcpAgent';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly preset: AcpPreset | null;
@@ -32,6 +33,7 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
       </Field>
       <Field label="Command" help="The program that starts the agent, as you would type it.">
         <Input
+          {...NO_DICTATION}
           aria-label="Command"
           value={form.command}
           onChange={(event) => form.changeField({ field: 'command', value: event.target.value })}
@@ -39,6 +41,7 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
       </Field>
       <Field label="Arguments" help="Passed after the command. Quote an argument that has spaces.">
         <Input
+          {...NO_DICTATION}
           aria-label="Arguments"
           value={form.argsText}
           onChange={(event) => form.changeField({ field: 'argsText', value: event.target.value })}

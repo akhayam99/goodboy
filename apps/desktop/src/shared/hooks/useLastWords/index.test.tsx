@@ -9,11 +9,17 @@ vi.mock('@tauri-apps/api/event', async () =>
 import { useState } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { importStore, resetStoryStore, STORE_IMPORT_TIMEOUT_MS } from '../../../store/storyHarness';
+import {
+  importStore,
+  resetStoryStore,
+  STORE_IMPORT_TIMEOUT_MS,
+  type StoryStore,
+} from '../../../store/storyHarness';
 import { PromptField } from '../../components/PromptField';
 import { DICTATION_TARGETS } from '../../dictation/dictationTargets';
 import { LAST_WORDS_MS } from '../../dictation/awaitLastWords';
 import { dictateInto } from '../../../features/voice/testing/dictateInto';
+import { DICTATION_CLOSED_ERROR } from '../../../features/voice/dictationClosedError';
 import { useLastWords } from './index';
 
 type BoxProps = {
@@ -55,8 +61,10 @@ const press = ({ label, key }: { readonly label: string; readonly key: string })
   fireEvent.keyDown(boxOf(label), { key });
 };
 
+let store: StoryStore;
+
 beforeAll(async () => {
-  await importStore();
+  store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -132,6 +140,8 @@ describe('a message sent while words still arrive', () => {
   });
 
   it('sends nothing to another agent when the box changes hands while it waits', () => {
+    const reportError = vi.fn(async () => undefined);
+    store.setState({ reportError });
     const view = render(<Box label="Message" />);
     const { hear } = dictateInto({ element: boxOf('Message') });
     hear({ words: 'Round each' });
@@ -140,6 +150,10 @@ describe('a message sent while words still arrive', () => {
     hear({ words: 'Round each line', isFinal: true });
 
     expect(sent).not.toHaveBeenCalled();
+    expect(boxOf('Message').value).toBe('Round each');
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({ error: DICTATION_CLOSED_ERROR }),
+    );
   });
 
   it('says so when no word came at all, and sends at once with no dictation or one in another box', () => {

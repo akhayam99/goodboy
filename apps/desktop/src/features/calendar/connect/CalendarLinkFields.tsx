@@ -1,4 +1,5 @@
 import { FieldError, Input, fieldErrorAriaOf } from '@goodboy/ui';
+import { NO_DICTATION } from '../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly url: string;
@@ -21,7 +22,7 @@ export const CalendarLinkFields = ({
   onUrlChange,
   onLabelChange,
 }: Props) => (
-  <div className="flex min-w-0 flex-col gap-default">
+  <div {...NO_DICTATION} className="flex min-w-0 flex-col gap-default">
     <div className="flex min-w-0 flex-col gap-tight">
       <label htmlFor={URL_ID} className="text-ui text-foreground">
         Calendar link

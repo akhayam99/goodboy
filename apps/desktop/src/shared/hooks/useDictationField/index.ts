@@ -8,7 +8,7 @@ type Params = {
   readonly name: DictationTargetName | undefined;
   readonly value: string;
   readonly onChange: (value: string) => void;
-  readonly lastWords?: Pick<LastWordsField, 'fieldId'>;
+  readonly lastWords?: Pick<LastWordsField, 'fieldId'> & Partial<Pick<LastWordsField, 'targetKey'>>;
 };
 
 export type DictationAttributes = {
@@ -30,6 +30,8 @@ export const useDictationField = ({
   valueRef.current = value;
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
+  const placeRef = useRef('');
+  placeRef.current = lastWords?.targetKey ?? '';
 
   useEffect(() => {
     if (name === undefined) {
@@ -39,6 +41,10 @@ export const useDictationField = ({
       name,
       getValue: () => valueRef.current,
       setValue: ({ value: next }) => changeRef.current(next),
+      getPlace: () => {
+        const { currentWorkspaceId, currentSessionId } = useAppStore.getState();
+        return JSON.stringify([placeRef.current, currentWorkspaceId, currentSessionId]);
+      },
     });
     return () => {
       dictationFields.delete(fieldId);

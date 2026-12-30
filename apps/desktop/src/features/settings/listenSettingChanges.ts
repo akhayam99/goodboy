@@ -3,6 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { listenDataChanged, type WorkspaceDataKey } from '../../shared/lib/dataChanged';
 import { useAppStore } from '../../store';
 import { captureDoneSinceOf } from '../capture/captureDoneSinceOf';
+import { SETTING_VOICE_WORDS } from './settings';
 
 const READ_TITLE = "Couldn't read a setting saved in another window";
 
@@ -52,6 +53,10 @@ export const listenSettingChanges = (): Promise<() => void> =>
         return;
       }
       if (kind !== 'setting') {
+        return;
+      }
+      if (key === SETTING_VOICE_WORDS) {
+        void state.loadVoiceWords();
         return;
       }
       state.loadSetting(key).catch((error: unknown) =>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Input } from '@goodboy/ui';
 import { DEFAULT_BRANCH_PREFIX } from '../../../settings';
+import { NO_DICTATION } from '../../../../../shared/dictation/NO_DICTATION';
 import type { SettingSave } from '../../../hooks/useSettingSave';
 
 type Props = {
@@ -44,6 +45,7 @@ export const BranchPrefixInput = ({ workspaceId, save: prefixSave }: Props) => {
 
   return (
     <Input
+      {...NO_DICTATION}
       type="text"
       value={draftPrefix ?? prefixSave.value}
       onChange={(e) => setDraftPrefix(sanitized({ input: e.target.value }))}
