@@ -76,7 +76,7 @@ pub(crate) fn pick_option(options: &Value, decision: Decision) -> Option<String>
 }
 
 const READ_ONLY_MODES: &[&str] = &["plan", "read-only", "readonly", "read_only"];
-const ASKING_MODES: &[&str] = &["default", "ask", "manual"];
+const ASKING_MODES: &[&str] = &["default", "ask", "manual", "approve", "act"];
 const EDIT_MODES: &[&str] = &[
     "acceptEdits",
     "accept-edits",
@@ -249,6 +249,35 @@ mod tests {
         assert_eq!(offers_asking_mode(&never), Some(false));
         assert_eq!(offers_asking_mode(&json!({ "availableModes": [] })), None);
         assert_eq!(offers_asking_mode(&Value::Null), None);
+    }
+
+    #[test]
+    fn an_agent_with_plan_and_act_acts_and_asks_unless_the_level_is_read_only() {
+        let modes = json!({
+            "currentModeId": "plan",
+            "availableModes": [{ "id": "plan" }, { "id": "act" }]
+        });
+        assert_eq!(offers_asking_mode(&modes), Some(true));
+        for level in ["default", "dontAsk", "acceptEdits"] {
+            assert_eq!(mode_wanted(level, &modes).as_deref(), Some("act"));
+        }
+        assert_eq!(mode_wanted("plan", &modes), None);
+    }
+
+    #[test]
+    fn an_agent_that_starts_on_auto_is_moved_to_the_mode_that_approves_each_tool() {
+        let modes = json!({
+            "currentModeId": "auto",
+            "availableModes": [
+                { "id": "auto" }, { "id": "smart_approve" }, { "id": "approve" }
+            ]
+        });
+        assert_eq!(offers_asking_mode(&modes), Some(true));
+        assert!(can_hold_read_only(&modes));
+        for level in ["plan", "default", "dontAsk", "acceptEdits"] {
+            assert_eq!(mode_wanted(level, &modes).as_deref(), Some("approve"));
+        }
+        assert_eq!(mode_wanted("bypassPermissions", &modes), None);
     }
 
     #[test]
