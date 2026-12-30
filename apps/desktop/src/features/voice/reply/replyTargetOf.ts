@@ -4,6 +4,7 @@ import { homeAloudOf } from '../../home/voice/homeAloudOf';
 import { homeDeck } from '../../home/voice/homeDeck';
 import { isAnsweredAfterAsk } from '../isAnsweredAfterAsk';
 import { isTurnHere } from '../isTurnHere';
+import { FOUND_LINE } from '../loop/FOUND_LINE';
 import { openChoiceOf } from '../openChoiceOf';
 import { planHereOf } from '../planHereOf';
 import { recentLanguagesOf } from '../thread/recentLanguagesOf';
@@ -65,7 +66,9 @@ const turnLineOf = ({ state, heard, language }: HeardParams): Line | null => {
   }
   const answer = [...turn.items].reverse().find((item) => item.kind === 'answer');
   const line = { key: `answer:${turn.id}`, isAsk: false };
-  if (answer?.kind === 'answer') {
+  const isAppEnglish =
+    answer?.kind === 'answer' && answer.markdown === FOUND_LINE && language !== 'en';
+  if (answer?.kind === 'answer' && !isAppEnglish) {
     return { ...line, markdown: answer.markdown };
   }
   const sentences = appSentencesOf({ language });

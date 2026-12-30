@@ -231,9 +231,19 @@ export const runVoiceLoop =
     };
 
     const addFound = (): boolean => {
-      const items = planId === null ? foundItemsOf({ handles, state: get(), lastLookAt }) : [];
+      const items = foundItemsOf({ handles, state: get(), lastLookAt });
       add({ items });
       return items.length > 0;
+    };
+
+    const endOutOfRounds = async (): Promise<void> => {
+      addFound();
+      await end({
+        status: 'failed',
+        text: `I stopped after ${VOICE_LOOP_LIMITS.rounds} rounds.`,
+        outcome: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
+        headline: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
+      });
     };
 
     const settled = async ({ settledPlanId }: SettledParams): Promise<void> => {
@@ -258,6 +268,10 @@ export const runVoiceLoop =
       }
       if (isFinal || round >= VOICE_LOOP_LIMITS.rounds) {
         const isFailed = plan.steps.some((step) => step.status === 'failed');
+        if (!isFinal && !isFailed) {
+          await endOutOfRounds();
+          return;
+        }
         await end({
           status: isFailed ? 'failed' : 'done',
           text: endTextOf({ plan }),
@@ -306,7 +320,9 @@ export const runVoiceLoop =
       const open = get().voicePlan;
       const firstIndex = planId === null ? 0 : (open?.steps.length ?? 0);
       doCount += inputs.length;
-      phraseReadsOf({ handles }).looked.clear();
+      const reads = phraseReadsOf({ handles });
+      reads.looked.clear();
+      reads.listed = [];
       phase = 'acting';
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { status: 'acting' } });
@@ -436,7 +452,7 @@ export const runVoiceLoop =
         const isShown = addFound();
         await end({
           status: 'failed',
-          text: isShown ? null : line,
+          text: isShown && planId === null ? null : line,
           outcome: line,
           headline: line,
         });
@@ -465,13 +481,7 @@ export const runVoiceLoop =
     const think = async (): Promise<UtteranceRoute | null> => {
       while (claim.isCurrent()) {
         if (round >= VOICE_LOOP_LIMITS.rounds) {
-          addFound();
-          await end({
-            status: 'failed',
-            text: `I stopped after ${VOICE_LOOP_LIMITS.rounds} rounds.`,
-            outcome: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
-            headline: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
-          });
+          await endOutOfRounds();
           return null;
         }
         round += 1;

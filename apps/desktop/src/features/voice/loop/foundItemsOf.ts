@@ -4,14 +4,13 @@ import type { AppStore } from '../../../store/store';
 import type { ResolvedValue } from '../../commands/resolvedArgs';
 import { phraseReadsOf } from '../tools/look/untrusted/phraseReadsOf';
 import { answerItemsOf } from './answerItemsOf';
+import { FOUND_LINE } from './FOUND_LINE';
 
 type Params = {
   readonly handles: HandleTable<ResolvedValue>;
   readonly state: AppStore;
   readonly lastLookAt: number | null;
 };
-
-const FOUND = "I found these, but couldn't finish the answer.";
 
 export const foundItemsOf = ({
   handles,
@@ -21,7 +20,7 @@ export const foundItemsOf = ({
   const { listed, naming } = phraseReadsOf({ handles });
   const targets = naming.size > 0 ? [...naming] : listed;
   const { items } = answerItemsOf({
-    answer: { kind: 'say', text: FOUND, targets },
+    answer: { kind: 'say', text: FOUND_LINE, targets },
     handles,
     state,
     lastLookAt,

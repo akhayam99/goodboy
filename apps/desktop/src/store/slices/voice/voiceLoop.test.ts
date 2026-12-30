@@ -337,7 +337,14 @@ describe('the tool loop', () => {
       after: [round({ calls: Array.from({ length: 8 }, () => ({ tool: 'look.board' })) })],
       text: 'I stopped after 8 tool calls.',
     },
-  ])('never ends green when $how', async ({ after, text }) => {
+    {
+      how: 'the rounds run out after a step',
+      before: ['look.board', 'look.settings', 'look.sessions'],
+      after: [],
+      text: 'I stopped after 4 rounds.',
+    },
+  ])('never ends green when $how', async ({ before = [], after, text }) => {
+    before.forEach((tool) => model.say({ text: round({ calls: [{ tool }] }) }));
     model.say({
       text: round({
         calls: [{ tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } }],
@@ -564,12 +571,12 @@ describe('the tool loop', () => {
     expect(kit.log).toEqual([]);
   });
 
-  it('ends a fourth round of plain dos as done, not as a stop after four rounds', async () => {
+  it('ends a fourth round as done when its steps are the whole job', async () => {
     const mark = { tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } };
     model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });
     model.say({ text: round({ calls: [{ tool: 'look.settings' }] }) });
     model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
-    model.say({ text: round({ calls: [mark] }) });
+    model.say({ text: round({ calls: [mark], isFinal: true }) });
 
     await say('mark the webhook one');
 

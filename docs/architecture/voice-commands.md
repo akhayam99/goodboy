@@ -682,7 +682,8 @@ final do calls. One invalid answer gets one retry with the reason.
 - **A loop that stops short is a failure.** After two answers that do not parse, a
   `notForMe` after a look, or a limit, `missedLineOf` writes the line and
   `foundItemsOf` keeps the rows the looks brought. The `end` item carries
-  `isStopped` when steps ran before, so `cardViewOf` never draws it green.
+  `isStopped` when steps ran before, so `cardViewOf` never draws it green. A last
+  round of steps without `final` is a limit too: the model still had something to say.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
   `ok` or `failed`. A step that waits on an outcome stays waiting after a
