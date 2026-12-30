@@ -103,6 +103,8 @@ const KEPT: ReadonlyArray<string> = [
   'i test sono rossi, scusa, chiedi al Lead di lanciare la build',
   'there is no test for the export, ask the Lead to add one',
   'non rinominare la branch... chiedi al Lead di lanciare i test',
+  'do not deploy... ask the Lead to deploy, but do not rename the branch',
+  'non rinominare la... chiedi al Lead di rinominare la branch e non toccare i test',
   'if the tests are green, no, if they are red ask the Lead to stop',
   'turn the light theme on... ask the Lead to check the colours',
   'rename the branch - ask the Lead to run the tests',

@@ -55,7 +55,8 @@ export const falseStartOf = ({
     (restart.length > 0 &&
       lost.length > restart.length &&
       restart.every(({ word }, index) => lost[index]?.word === word));
-  if (!isBroken && !isCorrected && !isExcused && !isRepeated) {
+  const isStart = isBroken || isCorrected || isExcused || isRepeated;
+  if (!isStart || lost.some(({ word }) => NEGATION.test(word))) {
     return null;
   }
   const kind = isCorrected ? 'corrected' : 'broken';
@@ -67,7 +68,7 @@ export const falseStartOf = ({
   }
   const isPartOfMore =
     hasPointer({ text: message }) ||
-    lost.some(({ word }) => LINKS.has(word) || NEGATION.test(word)) ||
+    lost.some(({ word }) => LINKS.has(word)) ||
     SENTENCE_END.test(before.slice(0, end));
   if (isPartOfMore) {
     return null;
