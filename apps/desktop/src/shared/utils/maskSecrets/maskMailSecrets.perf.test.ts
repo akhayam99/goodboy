@@ -7,6 +7,7 @@ const HOSTILE: ReadonlyArray<readonly [string, string]> = [
   ['jwt heads', 'eyJaaaaa-'],
   ['installation token heads', 'ghs_1_eyJaaaaa-'],
   ['project key heads', 'sk-proj-'],
+  ['anthropic key heads', 'sk-ant-'],
   ['refresh token heads', 'xoxe-1-'],
   ['secret names', 'A_KEY='],
   ['key block openers', '-----BEGIN PRIVATE KEY-----'],

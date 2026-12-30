@@ -476,6 +476,12 @@
           "also": "session from a thread"
         },
         {
+          "title": "From a thread to a task",
+          "text": "Create a Linear, Jira, GitLab or GitHub task from a thread, and read it before it exists.",
+          "group": "Team",
+          "also": "create a task from Slack"
+        },
+        {
           "title": "Connect Slack",
           "text": "Choose what your own Slack key may read, paste it, then pick your channels.",
           "group": "Team",

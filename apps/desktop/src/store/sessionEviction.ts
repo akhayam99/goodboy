@@ -414,6 +414,7 @@ export const NON_SESSION_STATE_KEYS = [
   'teamReplies',
   'teamReactions',
   'teamChats',
+  'teamTasks',
   'slackDraftsRevision',
   'retainedWorktreePaths',
   'prWriteClaims',

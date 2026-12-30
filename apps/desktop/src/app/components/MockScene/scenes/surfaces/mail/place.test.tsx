@@ -47,6 +47,16 @@ describe('the mail scenes', () => {
     await screen.findByRole('heading', { name: 'Refund rounding on two invoices' }, WAIT);
   });
 
+  it.each([
+    ['mail-task', 'Draft by Claude, from this mail'],
+    ['mail-task-made', 'LED-12 is created'],
+  ] as const)('opens the task of %s', async (id, text) => {
+    const Scene = MAIL_PLACE_SCENES[id];
+    render(<Scene />, { wrapper: ToastProvider });
+
+    await screen.findByText(text, undefined, WAIT);
+  });
+
   it('opens a mail no agent reads with its real subject', async () => {
     const Scene = MAIL_PLACE_SCENES['mail-locked'];
     render(<Scene />, { wrapper: ToastProvider });
