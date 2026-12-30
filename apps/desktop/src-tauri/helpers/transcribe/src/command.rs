@@ -4,10 +4,10 @@ use crate::evidence::{
     is_invented, lean_of, probability_of, strongest, Candidate, LanguageWords, Measure, Scene,
     Spoken,
 };
-use crate::guard::{is_stock_phrase, normalized};
+use crate::guard::{is_stock_phrase, normalized, without_credits};
 use crate::pipeline::{CommandDecode, Decoded, Decoder, Guess, AUTO_LANGUAGE};
 use crate::prior::{vocabulary_hits, Prior};
-use crate::vad::{has_voice, voiced_ms, SAMPLE_RATE};
+use crate::vad::{has_voice, spoken_range, voiced_ms, SAMPLE_RATE};
 
 pub const COMMAND_LANGUAGES: [&str; 5] = ["it", "en", "es", "fr", "de"];
 const HEARD_ELSEWHERE_MASS: f32 = 0.25;
@@ -31,16 +31,18 @@ const WIDE_LOSS: f32 = 0.3;
 pub const MAX_FRAMES: usize = 1_500;
 const FRAME_STEP: usize = 32;
 const MIN_LOOP_TAIL: usize = 2;
-const TOKENS_PER_SECOND: usize = 6;
-const TOKEN_SLACK: usize = 6;
+const TOKENS_PER_SECOND: usize = 7;
+const TOKEN_SLACK: usize = 5;
 const MIN_TOKENS: usize = 12;
-const MAX_TOKENS: usize = 120;
+const MAX_TOKENS: usize = 220;
+const WINDOW_SAMPLES: usize = SAMPLE_RATE * 30;
 const TAIL_SILENCE_MS: usize = 300;
 const MIN_SAMPLES: usize = SAMPLE_RATE / 10;
 const QUIET_RMS: f32 = 0.01;
 const CHARS_PER_TOKEN: usize = 3;
 const SOUND_MARKS: [(char, char); 4] =
     [('*', '*'), ('[', ']'), ('(', ')'), ('\u{266a}', '\u{266a}')];
+const SOUND_NAME_WORDS: usize = 4;
 const SILENCE_HALLUCINATIONS: [&str; 12] = [
     "you",
     "bye",
@@ -151,25 +153,36 @@ pub fn without_loops(text: &str) -> String {
     }
 }
 
+fn is_sound_name(inside: &str) -> bool {
+    inside.split_whitespace().count() <= SOUND_NAME_WORDS
+}
+
 pub fn without_sounds(text: &str) -> String {
     let mut kept = String::new();
-    let mut closing: Option<char> = None;
-    for letter in text.chars() {
-        if let Some(end) = closing {
-            if letter == end {
-                closing = None;
-                kept.push(' ');
-            }
-            continue;
-        }
-        closing = SOUND_MARKS
+    let mut rest = text;
+    while let Some(at) = rest.find(|letter| SOUND_MARKS.iter().any(|(start, _)| *start == letter)) {
+        let (before, marked) = rest.split_at(at);
+        kept.push_str(before);
+        let open = marked.chars().next().unwrap_or_default();
+        let inside = &marked[open.len_utf8()..];
+        let close = SOUND_MARKS
             .iter()
-            .find(|(start, _)| *start == letter)
-            .map(|(_, end)| *end);
-        if closing.is_none() {
-            kept.push(letter);
+            .find(|(start, _)| *start == open)
+            .map_or(open, |(_, end)| *end);
+        let Some(end) = inside.find(close) else {
+            let is_all_sound = normalized(&kept).is_empty();
+            rest = if is_all_sound { "" } else { inside };
+            continue;
+        };
+        kept.push(' ');
+        let named = &inside[..end];
+        if !is_sound_name(named) {
+            kept.push_str(named);
+            kept.push(' ');
         }
+        rest = &inside[end + close.len_utf8()..];
     }
+    kept.push_str(rest);
     kept.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -194,7 +207,7 @@ fn spoken_of(decoded: &Decoded, pass: &Pass, is_placed: bool) -> Spoken {
         .filter(|text| !normalized(text).is_empty())
         .collect::<Vec<_>>()
         .join(" ");
-    let text = without_loops(&without_sounds(&text));
+    let text = without_loops(&without_credits(&without_sounds(&text)));
     let words = normalized(&text);
     let log_probability = mean_log_probability(decoded);
     let nothing = Spoken {
@@ -210,6 +223,7 @@ fn spoken_of(decoded: &Decoded, pass: &Pass, is_placed: bool) -> Spoken {
     let measure = Measure {
         log_probability,
         voiced_ms: pass.voiced_ms,
+        letters: words.chars().filter(|letter| *letter != ' ').count(),
     };
     if is_invented(&measure) {
         return nothing;
@@ -282,8 +296,9 @@ fn ranked_offered(guesses: Vec<Guess>, offered: &[String]) -> Option<Ranked> {
 }
 
 fn padded(samples: &[f32]) -> Vec<f32> {
+    let length = samples.len() + SAMPLE_RATE * TAIL_SILENCE_MS / 1_000;
     let mut audio = samples.to_vec();
-    audio.resize(audio.len() + SAMPLE_RATE * TAIL_SILENCE_MS / 1_000, 0.0);
+    audio.resize(length.min(WINDOW_SAMPLES), 0.0);
     audio
 }
 
@@ -294,6 +309,7 @@ struct Pass<'a> {
     audio_ctx: i32,
     max_tokens: i32,
     is_quiet: bool,
+    is_partial: bool,
     voiced_ms: u64,
 }
 
@@ -352,8 +368,23 @@ pub fn is_repeating(text: &str, max_tokens: i32) -> bool {
 
 fn decode_in(decoder: &mut impl Decoder, pass: &Pass, take: &Take) -> Result<Spoken, String> {
     let prompt = prompt_for(pass, take.language);
-    let spoken = decode_with(decoder, pass, &prompt, take)?;
-    if prompt.is_empty() || !is_repeating(&spoken.text, pass.max_tokens) {
+    let mut spoken = decode_with(decoder, pass, &prompt, take)?;
+    if !is_repeating(&spoken.text, pass.max_tokens) {
+        return Ok(spoken);
+    }
+    let is_short = pass.audio_ctx <= FINAL_FLOOR_FRAMES as i32;
+    let is_whole = pass.audio_ctx >= MAX_FRAMES as i32;
+    if !pass.is_partial && !is_short && !is_whole {
+        let whole = Pass {
+            audio_ctx: MAX_FRAMES as i32,
+            ..*pass
+        };
+        spoken = decode_with(decoder, &whole, &prompt, take)?;
+        if !is_repeating(&spoken.text, pass.max_tokens) {
+            return Ok(spoken);
+        }
+    }
+    if prompt.is_empty() {
         return Ok(spoken);
     }
     let plain = decode_with(decoder, pass, "", take)?;
@@ -438,7 +469,7 @@ fn heard_command(
     if job.samples.len() < MIN_SAMPLES || !has_voice(&job.samples) {
         return Ok(CommandAnswer::empty());
     }
-    let audio = padded(&job.samples);
+    let audio = padded(&job.samples[spoken_range(&job.samples)]);
     let pass = Pass {
         audio: &audio,
         vocabulary: &job.vocabulary,
@@ -446,6 +477,7 @@ fn heard_command(
         audio_ctx: audio_ctx_for(audio.len(), job.is_partial),
         max_tokens: max_tokens_for(audio.len()),
         is_quiet: root_mean_square(&job.samples) < QUIET_RMS,
+        is_partial: job.is_partial,
         voiced_ms: voiced_ms(&job.samples),
     };
     if job.language != AUTO_LANGUAGE {
@@ -564,6 +596,7 @@ mod tests {
         likelihoods: Vec<(&'static str, f32)>,
         loop_with_prompt: Option<&'static str>,
         wide_says: Option<&'static str>,
+        whole_says: Option<&'static str>,
         wide_likelihood: Option<f32>,
     }
 
@@ -576,6 +609,7 @@ mod tests {
                 likelihoods: Vec::new(),
                 loop_with_prompt: None,
                 wide_says: None,
+                whole_says: None,
                 wide_likelihood: None,
             }
         }
@@ -599,7 +633,9 @@ mod tests {
                 .find(|(language, _)| *language == job.language)
                 .map_or("", |(_, text)| *text);
             let is_wide = job.audio_ctx == WIDE_FRAMES as i32;
+            let is_whole = job.audio_ctx == MAX_FRAMES as i32;
             let text = match (self.loop_with_prompt, job.prompt.is_empty()) {
+                _ if is_whole && self.whole_says.is_some() => self.whole_says.unwrap_or(said),
                 (Some(looped), false) => looped,
                 _ if is_wide => self.wide_says.unwrap_or(said),
                 _ => said,
@@ -1329,6 +1365,101 @@ mod tests {
     }
 
     #[test]
+    fn a_mark_that_never_closes_and_a_long_aside_keep_the_words() {
+        assert_eq!(
+            without_sounds("Apri ledger-core (e poi mostra il diff"),
+            "Apri ledger-core e poi mostra il diff"
+        );
+        assert_eq!(
+            without_sounds("Il deploy (quello di notify-relay di ieri) è fallito"),
+            "Il deploy quello di notify-relay di ieri è fallito"
+        );
+        assert_eq!(without_sounds("ciao \u{266a}"), "ciao");
+    }
+
+    const SAID_ONCE: &str = "Vuoi che faccia il push? Il deploy di notify-relay è fallito.";
+    const HEARD_TWICE: &str = "Vuoi che faccia il push? Il deploy di notify-relay è fallito. \
+         Il deploy di notify-relay è fallito.";
+
+    fn long_answer(whole: &'static str, is_partial: bool) -> (String, Vec<i32>) {
+        let mut decoder = Fake::new(vec![("it", HEARD_TWICE)], None);
+        decoder.whole_says = Some(whole);
+        let request = CommandJob {
+            is_partial,
+            ..job("it", voice(12.0))
+        };
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).unwrap();
+        let windows = decoder.calls.iter().map(|call| call.audio_ctx).collect();
+        (answer.text, windows)
+    }
+
+    #[test]
+    fn a_sentence_the_model_repeats_is_heard_again_over_the_whole_window() {
+        let (text, windows) = long_answer(SAID_ONCE, false);
+        assert_eq!(text, SAID_ONCE);
+        assert_eq!(windows.len(), 2);
+        assert_eq!(windows[1], MAX_FRAMES as i32);
+    }
+
+    #[test]
+    fn a_sentence_really_said_twice_stays_twice_and_a_partial_never_waits() {
+        assert_eq!(long_answer(HEARD_TWICE, false).0, HEARD_TWICE);
+        assert_eq!(long_answer(SAID_ONCE, true).1.len(), 1);
+    }
+
+    #[test]
+    fn a_long_phrase_the_names_make_loop_is_read_again_without_them() {
+        let mut decoder = Fake::new(vec![("it", SAID_ONCE)], None);
+        decoder.loop_with_prompt = Some(HEARD_TWICE);
+        let request = CommandJob {
+            vocabulary: vec!["notify-relay".to_string()],
+            ..job("it", voice(12.0))
+        };
+        let answer = answer_command(&mut decoder, &mut Prior::default(), &request).unwrap();
+        assert_eq!(answer.text, SAID_ONCE);
+        assert_eq!(decoder.calls.len(), 3);
+        assert_eq!(decoder.calls[2].prompt, "");
+    }
+
+    #[test]
+    fn thirty_seconds_of_voice_never_open_a_second_window() {
+        let mut decoder = Fake::new(vec![("it", "va bene")], None);
+        let request = job("it", tone(30.0, 0.3));
+        answer_command(&mut decoder, &mut Prior::default(), &request).unwrap();
+        assert_eq!(decoder.calls[0].samples, WINDOW_SAMPLES);
+    }
+
+    #[test]
+    fn a_long_silence_around_the_words_is_not_given_to_the_model() {
+        let mut decoder = Fake::new(vec![("it", "va bene")], None);
+        let samples = [silence(3.0), tone(2.0, 0.3), silence(5.0)].concat();
+        answer_command(&mut decoder, &mut Prior::default(), &job("it", samples)).unwrap();
+        let heard = decoder.calls[0].samples;
+        assert!(heard > SAMPLE_RATE * 5 / 2 && heard < SAMPLE_RATE * 7 / 2);
+    }
+
+    #[test]
+    fn a_credit_nobody_said_is_cut_from_the_end_and_a_said_thanks_stays() {
+        for (heard, written) in [
+            (
+                "Apri ledger-core. Sottotitoli e revisione a cura di QTSS",
+                "Apri ledger-core.",
+            ),
+            (
+                "Apri ledger-core. Grazie a tutti.",
+                "Apri ledger-core. Grazie a tutti.",
+            ),
+            ("Grazie.", "Grazie."),
+        ] {
+            let mut decoder = Fake::new(vec![("it", heard)], None);
+            let answer =
+                answer_command(&mut decoder, &mut Prior::default(), &job("it", voice(1.0)))
+                    .unwrap();
+            assert_eq!(answer.text, written);
+        }
+    }
+
+    #[test]
     fn typing_heard_as_a_sound_says_nothing_and_settles_no_language() {
         let mut decoder = Fake::new(
             vec![("en", "*tip, click, click, click,")],
@@ -1406,6 +1537,7 @@ mod tests {
     fn the_token_cap_follows_the_phrase_length() {
         assert_eq!(max_tokens_for(SAMPLE_RATE), 12);
         assert!(max_tokens_for(SAMPLE_RATE * 6) > max_tokens_for(SAMPLE_RATE * 2));
+        assert!(max_tokens_for(SAMPLE_RATE * 30) >= 200);
         assert_eq!(max_tokens_for(SAMPLE_RATE * 600), MAX_TOKENS as i32);
     }
 

@@ -4,6 +4,7 @@ import { addressPartsOf } from '../../addressPartsOf';
 import type { BrowserPaneModel } from '../../types';
 import { BrowserFavicon } from './BrowserFavicon';
 import { BrowserMoreMenu } from './BrowserMoreMenu';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 const DANGER_BORDER = tintClasses('danger').border;
 
@@ -90,6 +91,7 @@ export const BrowserAddressPill = ({ model, field, isNarrow = false }: Props) =>
       }}
     >
       <Input
+        {...NO_DICTATION}
         ref={field.fieldRef}
         role="combobox"
         aria-label="Address or search"

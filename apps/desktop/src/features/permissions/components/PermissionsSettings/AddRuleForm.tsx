@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, FormActions, Input, SegmentedTabs } from '@goodboy/ui';
 
 import type { NewRule } from '../../hooks/usePermissionRules';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly onAdd: (rule: NewRule) => Promise<boolean>;
@@ -72,6 +73,7 @@ export const AddRuleForm = ({ onAdd, onClose }: Props) => {
           onChange={setDecision}
         />
         <Input
+          {...NO_DICTATION}
           aria-label="Commands starting with"
           placeholder="pnpm test"
           value={command}

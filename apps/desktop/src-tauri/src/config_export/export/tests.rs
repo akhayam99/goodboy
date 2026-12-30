@@ -4,6 +4,37 @@ use crate::config_export::groups::ExportGroups;
 use std::collections::HashSet;
 
 #[test]
+fn export_leaves_out_the_words_learned_from_dictation() {
+    let conn = export_conn();
+    conn.execute_batch(
+        "INSERT INTO settings (key, value, updated_at) VALUES
+           ('editor.binary', 'zed', 1),
+           ('voice.words',
+            '{\"words\":[{\"word\":\"Harborline\"}],\"removed\":[\"cascadia\"]}', 1);",
+    )
+    .unwrap();
+    let groups = ExportGroups {
+        workspaces: true,
+        projects: true,
+        folder_paths: true,
+        profile: true,
+        workflows_yours: true,
+        workflows_orchestrated: true,
+        scripts: true,
+        permission_rules: true,
+        budget_rules: true,
+        integrations: true,
+        app_preferences: true,
+    };
+    let bundle = build_bundle(&conn, &groups, &HashSet::new()).expect("export failed");
+    let file = serde_json::to_string(&bundle).expect("bundle is not json");
+    assert!(file.contains("zed"));
+    for word in ["voice.words", "Harborline", "cascadia"] {
+        assert!(!file.contains(word), "{word} is in the exported file");
+    }
+}
+
+#[test]
 fn export_excludes_workspace_owned_rows_from_a_disconnected_workspace() {
     let conn = export_conn();
     conn.execute_batch(

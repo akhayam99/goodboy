@@ -1,5 +1,6 @@
 import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
+import { VOICE_WORDS_ROW } from './voiceWordsRow';
 
 export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   theme: ['dark mode', 'light mode', 'colour', 'color', 'appearance'],
@@ -27,6 +28,7 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'speech-language': ['voice', 'microphone', 'dictation'],
   [REPLY_VOICE_ROW]: ['read aloud', 'speak', 'talk back', 'voice'],
   [REPLY_IN_CALLS_ROW.key]: ['meeting', 'share audio', 'silent', 'speak'],
+  [VOICE_WORDS_ROW.key]: ['vocabulary', 'dictionary', 'dictation', 'spelling', 'learned words'],
   'pair-iphone': ['mobile', 'ios', 'phone app'],
   'workspace-name': ['rename workspace'],
   'disconnect-workspace': ['remove workspace', 'delete workspace'],

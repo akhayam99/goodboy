@@ -6,6 +6,7 @@ import { probeNoticeOf } from '../probeNoticeOf';
 import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
+import { NO_DICTATION } from '../../../../../shared/dictation/NO_DICTATION';
 
 const LONG_LIST = 20;
 
@@ -33,6 +34,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
 
   return (
     <form
+      {...NO_DICTATION}
       aria-label={preset === null ? 'Add a provider' : `Add ${preset.name}`}
       className="flex flex-col gap-default"
       onSubmit={(event) => {

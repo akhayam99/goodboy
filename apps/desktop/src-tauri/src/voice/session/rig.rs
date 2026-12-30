@@ -246,14 +246,27 @@ pub(super) fn rig_with(now_ms: fn() -> i64) -> Rig {
 }
 
 pub(super) fn begin(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
-    open_hold(rig, window_label, false)
+    open_hold(rig, window_label, false, Vec::new())
+}
+
+pub(super) fn begin_beside(
+    rig: &Rig,
+    window_label: &str,
+    awaited: Vec<String>,
+) -> Result<String, VoiceError> {
+    open_hold(rig, window_label, false, awaited)
 }
 
 pub(super) fn begin_quiet(rig: &Rig, window_label: &str) -> Result<String, VoiceError> {
-    open_hold(rig, window_label, true)
+    open_hold(rig, window_label, true, Vec::new())
 }
 
-fn open_hold(rig: &Rig, window_label: &str, is_quiet: bool) -> Result<String, VoiceError> {
+fn open_hold(
+    rig: &Rig,
+    window_label: &str,
+    is_quiet: bool,
+    awaited: Vec<String>,
+) -> Result<String, VoiceError> {
     rig.captures.start(StartParams {
         window_label,
         language: "it",
@@ -262,6 +275,7 @@ fn open_hold(rig: &Rig, window_label: &str, is_quiet: bool) -> Result<String, Vo
         offered: vec!["it".to_string(), "xx".to_string(), "auto".to_string()],
         settled: Some("it".to_string()),
         is_quiet,
+        awaited,
     })
 }
 

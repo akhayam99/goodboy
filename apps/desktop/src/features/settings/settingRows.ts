@@ -14,6 +14,7 @@ import { REPLY_IN_CALLS_ROW } from './replyInCallsRow';
 import { REPLY_VOICE_ROW } from './replyVoiceRow';
 import { SETTING_WORDS } from './settingWords';
 import { SPEECH_LANGUAGE_HELP } from './speechLanguageHelp';
+import { VOICE_WORDS_ROW } from './voiceWordsRow';
 import type { RulesSection } from '../workspace/rulesSection';
 import type { WorkspaceTab } from '../workspace/workspaceTab';
 import { fieldDef } from './workspaceSettings/fields';
@@ -289,6 +290,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     key: REPLY_IN_CALLS_ROW.key,
     label: REPLY_IN_CALLS_ROW.label,
     help: REPLY_IN_CALLS_ROW.help,
+    page: VOICE,
+    band: `Talking to ${NAMES.assistant}`,
+  }),
+  row({
+    key: VOICE_WORDS_ROW.key,
+    label: VOICE_WORDS_ROW.label,
+    help: VOICE_WORDS_ROW.help,
     page: VOICE,
     band: `Talking to ${NAMES.assistant}`,
   }),

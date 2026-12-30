@@ -3,7 +3,12 @@ use crate::voice::error::VoiceError;
 use crate::voice::types::MicState;
 
 impl Captures {
+    #[cfg(test)]
     pub(crate) fn keep(&self, id: &str) -> Result<(), VoiceError> {
+        self.keep_beside(id, Vec::new())
+    }
+
+    pub(crate) fn keep_beside(&self, id: &str, awaited: Vec<String>) -> Result<(), VoiceError> {
         let (window_label, listen_mark_ms) = {
             let inner = lock(&self.inner);
             let Some(slot) = inner.slot.as_ref().filter(|slot| slot.id == id) else {
@@ -18,7 +23,7 @@ impl Captures {
             self.cancel(id);
             return Err(error);
         }
-        if !self.show(id) {
+        if !self.show(id, awaited) {
             self.listen_after_hold();
             return Err(VoiceError::UnknownCapture);
         }
@@ -26,14 +31,14 @@ impl Captures {
         Ok(())
     }
 
-    fn show(&self, id: &str) -> bool {
+    fn show(&self, id: &str, awaited: Vec<String>) -> bool {
         let mut inner = lock(&self.inner);
         let Some(slot) = inner.slot.as_mut().filter(|slot| slot.id == id) else {
             return false;
         };
         slot.is_quiet = false;
         lock(&slot.heard).is_quiet = false;
-        inner.latest = Some(id.to_string());
+        inner.be_latest(id, awaited);
         true
     }
 }

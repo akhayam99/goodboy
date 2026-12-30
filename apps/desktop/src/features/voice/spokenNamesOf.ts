@@ -12,6 +12,7 @@ export type SpokenNames = {
   readonly branches: ReadonlyArray<string>;
   readonly sessionTitles: ReadonlyArray<string>;
   readonly taskTitles: ReadonlyArray<string>;
+  readonly words: ReadonlyArray<string>;
 };
 
 export const spokenNamesOf = ({ state }: Params): SpokenNames => {
@@ -34,5 +35,8 @@ export const spokenNamesOf = ({ state }: Params): SpokenNames => {
     taskTitles: trackerItemsOf({ state })
       .filter(({ record }) => isOpenTrackerTask({ record }))
       .map(({ record }) => record.title.trim()),
+    words: [...state.voiceWords]
+      .sort((left, right) => right.usedAt - left.usedAt)
+      .map(({ word }) => word),
   };
 };

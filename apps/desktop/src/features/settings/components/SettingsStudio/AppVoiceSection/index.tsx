@@ -5,6 +5,7 @@ import { MeetingsBand } from '../MeetingsBand';
 import { ReplyInCallsField } from '../ReplyInCallsField';
 import { ReplyVoiceField } from '../ReplyVoiceField';
 import { SpeechLanguageField } from '../SpeechLanguageField';
+import { VoiceWordsField } from '../VoiceWordsField';
 
 export const AppVoiceSection = () => (
   <div className="flex flex-col gap-section">
@@ -18,6 +19,7 @@ export const AppVoiceSection = () => (
         <SpeechLanguageField />
         <ReplyVoiceField />
         <ReplyInCallsField />
+        <VoiceWordsField />
       </div>
     </Band>
     <MeetingsBand />

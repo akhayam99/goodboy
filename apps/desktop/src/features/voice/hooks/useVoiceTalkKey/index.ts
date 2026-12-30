@@ -3,7 +3,9 @@ import { currentPlatform } from '../../../../shared/platform';
 import { isTauriRuntime } from '../../../../shared/lib/isTauriRuntime';
 import { registerHoldShortcut } from '../../../../shared/keyboard/dispatcher';
 import { toCommandError } from '../../../../shared/lib/invokeCommand';
+import { dictationHoldPort } from '../../../../shared/dictation/dictationHoldPort';
 import { dictationTargetOf } from '../../dictationTargetOf';
+import { keepDictation } from '../../keepDictation';
 import type { DictationTarget } from '../../../../shared/dictation/dictationTypes';
 import { fnGestureOf } from '../../fnGestureOf';
 import { listenFnHold } from '../../listenFnHold';
@@ -84,6 +86,8 @@ export const useVoiceTalkKey = ({
       getLanguage: () => languageRef.current,
       getVocabulary: () => vocabularyRef.current(),
       getLanguageHints: () => hintsRef.current(),
+      getAwaited: () => dictationHoldPort.awaited.flatMap(({ captureId }) => captureId ?? []),
+      onKept: keepDictation,
       onFault: reportFault,
     });
     const begin = (): void => {
