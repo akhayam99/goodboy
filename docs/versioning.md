@@ -60,6 +60,10 @@ Fido can look for words in your meetings. It touches no row that was there. The 
 Fido may read are new settings, and a line of the talk can now be a `consent` item. 0.71 refuses a
 database with m274 and offers the copy taken before the migration.
 
+0.72.1 is a patch. The **Done**, **Later** and read marks of a mail count from the last mail others
+wrote, and name a sender in small letters. 0.72.0 opens the same data, but shows some of those mails
+as open or unread again: the ones you answered, and notices from an address with capital letters.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

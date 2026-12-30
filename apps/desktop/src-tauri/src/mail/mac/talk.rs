@@ -55,6 +55,7 @@ mod helper {
             MacScript::Alive => Verb::Alive,
             MacScript::Accounts => Verb::Accounts,
             MacScript::Boxes => Verb::Boxes,
+            MacScript::Fetch => Verb::Fetch,
             MacScript::Newest => Verb::Newest,
             MacScript::Mails => Verb::Mails,
             MacScript::Open => Verb::Open,

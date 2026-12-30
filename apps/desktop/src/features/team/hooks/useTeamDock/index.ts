@@ -51,7 +51,7 @@ export const useTeamDock = ({
     isAnswering,
     turns,
     isChatOpen,
-    setQuestion,
+    setQuestion: ({ asked }) => setQuestion(asked),
     toggleChat: () => setIsChatOpen((isOpen) => !isOpen),
     foldChat: () => setIsChatOpen(false),
     ask: async ({ asked }) => {

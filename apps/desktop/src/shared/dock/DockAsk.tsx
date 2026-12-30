@@ -30,7 +30,7 @@ export const DockAsk = ({ state: dock, label, noReader }: Props) => {
         aria-label={label}
         placeholder={label}
         className="min-w-0 flex-1"
-        onChange={(event) => dock.setQuestion(event.target.value)}
+        onChange={(event) => dock.setQuestion({ asked: event.target.value })}
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
         onKeyDown={(event) => {

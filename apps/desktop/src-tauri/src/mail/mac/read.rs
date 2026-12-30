@@ -8,7 +8,8 @@ use super::boxes::{folders_of, Folders};
 use super::bridge::{
     blocked_by, closed, folder_gone, loading, silent, MacAccess, MacAsk, MacScript,
 };
-use super::kept::Kept;
+use super::fetch::ask_to_fetch;
+use super::kept::{Kept, Moment};
 use super::pace::Taken;
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
@@ -269,6 +270,7 @@ pub(crate) struct Reading<'a> {
     pub gained: &'a mut Gained,
     pub since: i64,
     pub can_open_mail: bool,
+    pub is_pressed: bool,
     pub inbox_trouble: Option<MailError>,
 }
 
@@ -278,16 +280,20 @@ impl Reading<'_> {
     }
 
     async fn folders(&mut self, mac_id: &str) -> Result<Folders, MailError> {
-        let now = self.deps.mac.now();
-        let kept =
-            self.cache.kept.take().filter(|kept| {
-                now.saturating_duration_since(kept.since) < self.deps.limits.mac_list
-            });
+        let at = Moment {
+            now: self.deps.mac.now(),
+            wall: (self.deps.wall)(),
+        };
+        let kept = self
+            .cache
+            .kept
+            .take()
+            .filter(|kept| kept.is_recent(&at, self.deps.limits.recent));
         if let Some(kept) = kept {
             return Ok(self.cache.kept.insert(kept).folders.clone());
         }
         let folders = folders_of(self.deps, mac_id).await?;
-        self.cache.kept = Some(Kept::new(now, folders.clone()));
+        self.cache.kept = Some(Kept::new(at, folders.clone()));
         Ok(folders)
     }
 
@@ -305,6 +311,7 @@ impl Reading<'_> {
         let listed = newest(self.deps, &place, self.since).await?;
         if mailbox == MailBoxName::Inbox {
             self.cache.looked(listed.total == 0);
+            self.cache.listed_at = Some((self.deps.wall)());
         }
         let cache = self.cache.mailbox(mailbox);
         cache.renew(Some(1));
@@ -444,23 +451,27 @@ impl Reading<'_> {
         !self.deps.cache.mac_wait(self.deps.mac.now()).is_zero()
     }
 
-    async fn reach_mail(&mut self) -> Result<(), MailError> {
+    async fn reach_mail(&mut self) -> Result<bool, MailError> {
         if !self.can_open_mail {
             return match access_with(self.deps).await? {
                 MacAccess::Closed => Err(closed()),
-                access => blocked_by(access),
+                access => blocked_by(access).map(|()| false),
             };
         }
-        if wake_with(self.deps).await? {
+        let has_opened = wake_with(self.deps).await?;
+        if has_opened {
             self.cache.forget_tries();
             self.cache.kept = None;
         }
-        Ok(())
+        Ok(has_opened)
     }
 
     pub(crate) async fn run(&mut self) -> Result<(), MailError> {
         let mac_id = mac_id_of(self.account)?;
-        self.reach_mail().await?;
+        let has_opened = self.reach_mail().await?;
+        if self.is_pressed && !has_opened {
+            ask_to_fetch(self.deps, self.account, mac_id, self.cache).await;
+        }
         let folders = self.folders(mac_id).await?;
         let is_opening = self.cache.is_empty() && self.rows_kept(MailBoxName::Inbox).is_none();
         let mut plans = Vec::new();

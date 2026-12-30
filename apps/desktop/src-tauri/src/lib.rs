@@ -296,6 +296,10 @@ pub fn run() {
                 .forget(window.label());
             browser::forget_window(window.app_handle(), window.label());
             slack::reader::window_left(window.app_handle(), window.label());
+            window
+                .app_handle()
+                .state::<mail::watch::WatchSet>()
+                .leave(window.label());
             if let Some(presence) = window
                 .app_handle()
                 .try_state::<meeting_recorder::presence::PresenceService>()

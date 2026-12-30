@@ -146,6 +146,7 @@ export const COMMAND_SUMMARIES: Readonly<Record<string, string>> = {
   'pullRequest.cancelAutoMerge': 'Turn off auto-merge on a pull request that has it on.',
   'mail.draftReply':
     'Write a draft answer to a mail from what they want to say; it shows on the Mail page and is never sent.',
+  'mail.refresh': 'Read the mailboxes again now.',
   'team.draftReply':
     'Write a draft reply in a Slack thread from what they want to say; it shows in the thread and is never sent.',
   'pullRequest.markReady': 'Mark a draft pull request as ready for review.',
