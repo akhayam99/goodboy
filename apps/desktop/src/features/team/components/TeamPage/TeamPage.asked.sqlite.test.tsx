@@ -28,7 +28,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { deferred } from '../../../integrations/testing/deferred';
-import { nowAt, tsAt } from '../../rows/testing/teamFixtures';
+import { ME, nowAt, said, tsAt } from '../../rows/testing/teamFixtures';
 import { NOW, stubSlack, threads } from './testing/teamPageStory';
 import { TeamPage } from './index';
 
@@ -192,18 +192,42 @@ describe('a reply asked with the voice, on the page of the thread', () => {
     await holds('Monday works for me.');
   });
 
-  it('writes nothing over a reply that is on its way to Slack', async () => {
-    const sending = deferred<never>();
-    posted = vi.fn(() => sending.promise);
+  const askWhileSending = async (): Promise<ReadonlyArray<string>> => {
     useAppStore.getState().writeTeamReply({ ...place(), text: 'on it' });
     const prompts = open(() => reply(DRAFT));
     fireEvent.click(await screen.findByRole('button', { name: 'Send to #payments-api' }, WAIT));
     await waitFor(async () => expect(await field()).toHaveProperty('readOnly', true), WAIT);
-
     act(ask);
-    await waitFor(() => expect(useAppStore.getState().teamAsks).toEqual({}), WAIT);
+    await act(async () => undefined);
+    return prompts;
+  };
 
+  it('waits for a reply that is on its way, then reads the thread with it', async () => {
+    const sending = deferred<unknown>();
+    posted = vi.fn(() => sending.promise);
+    const prompts = await askWhileSending();
     expect(prompts).toHaveLength(0);
+    expect(useAppStore.getState().teamAsks[workspaceId]?.goal).toBe(GOAL);
+    await holds('on it');
+
+    sending.resolve({ ...said({ at: 300, by: ME, text: 'on it' }), botId: null });
+    await holds(DRAFT);
+
+    expect(prompts).toHaveLength(1);
+    expect(prompts[0]).toContain('on it');
+    expect(posted).toHaveBeenCalledTimes(1);
+  });
+
+  it('writes the draft over a reply that Slack refused, and Undo gives it back', async () => {
+    const sending = deferred<never>();
+    posted = vi.fn(() => sending.promise);
+    const prompts = await askWhileSending();
+    expect(prompts).toHaveLength(0);
+
+    sending.reject({ kind: 'api', message: 'not_in_channel' });
+    await holds(DRAFT);
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+
     await holds('on it');
   });
 
