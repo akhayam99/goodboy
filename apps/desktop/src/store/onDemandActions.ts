@@ -1,6 +1,7 @@
 import type { GetFn } from './slice-types';
 import { NOTHING_CHANGED } from './slices/notifications/errorRecovery';
-import { isReportedError, ReportedError } from './slices/notifications/reportedError';
+import { ReportedError } from './slices/notifications/reportedError';
+import { throwUntold } from './slices/notifications/throwUntold';
 
 const NOT_LOADED = "A part of Goodboy didn't load. Restart Goodboy and try again.";
 
@@ -13,16 +14,6 @@ type Params<TActions> = {
 type AsyncAction<TArgs extends ReadonlyArray<unknown>, TResult> = (
   ...args: TArgs
 ) => Promise<TResult>;
-
-type UntoldParams = {
-  readonly error: unknown;
-};
-
-const throwUntold = ({ error }: UntoldParams): void => {
-  if (!isReportedError(error)) {
-    throw error;
-  }
-};
 
 export const onDemandActions = <TActions>({ get, title, load }: Params<TActions>) => {
   const memory: { ready: Promise<TActions> | null; loaded: { readonly actions: TActions } | null } =

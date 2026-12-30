@@ -183,7 +183,7 @@ describe('lazy boundaries', () => {
         'pr-series/mergeInOrder',
         'pr-series/prSeriesActions',
         'resolve/publication/publicationActions',
-        'review-drafts/publishPrReview',
+        'review-drafts/sendPrReview',
         'resolve/publication/publishConversations',
         'search-index/searchWork',
         'storage/storageActions',
