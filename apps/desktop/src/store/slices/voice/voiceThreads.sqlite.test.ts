@@ -492,8 +492,37 @@ describe('a private channel, a group or a direct message', () => {
 
     await readFirst();
 
-    expect(resultOf(2)).toContain('#a-private-channel');
+    expect(resultOf(2)).toContain('#another-channel');
     expect(everyPrompt()).not.toContain('acme-layoffs');
+  });
+
+  it('is not named by a link when it turned private a moment ago', async () => {
+    connect({
+      channels: [
+        secret({ kind: 'public' }),
+        refund({ threads: [threadIn({ text: 'the refund is in <#C9> now' })] }),
+      ],
+    });
+    channelsAnswer = vouch({ publicIds: ['C1'] });
+    await allow();
+
+    await readFirst();
+
+    expect(resultOf(1)).toContain('#another-channel');
+    expect(resultOf(2)).toContain('#another-channel');
+    expect(everyPrompt()).not.toContain('acme-layoffs');
+  });
+
+  it('is named by a link when Slack just said it is public', async () => {
+    connect({
+      channels: [
+        refund({ channelId: 'C9', name: 'ledger-core' }),
+        refund({ threads: [threadIn({ text: 'the refund is in <#C9> now' })] }),
+      ],
+    });
+    await allow();
+
+    expect(await list({ query: 'refund' })).toContain('is in #ledger-core now');
   });
 
   it('is left out of the list when it turned private a moment ago', async () => {
