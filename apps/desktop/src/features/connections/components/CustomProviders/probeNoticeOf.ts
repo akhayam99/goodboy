@@ -1,5 +1,6 @@
 import type { NoticeTone } from '@goodboy/ui';
 import { formatInteger } from '../../../../shared/utils/formatInteger';
+import { nounFor } from '../../../../shared/utils/nounFor';
 import type { CustomProbeList } from './probeCustomProvider';
 
 type Params = {
@@ -19,7 +20,7 @@ export const probeNoticeOf = ({ list, isKeyless }: Params): ProbeNotice => {
   const count =
     models.length < total
       ? `${shown} of ${formatInteger(total)} models shown.`
-      : `${shown} models found.`;
+      : `${shown} ${nounFor({ count: models.length, one: 'model' })} found.`;
   if (!isKeyChecked && !isKeyless) {
     return {
       tone: 'warning',
