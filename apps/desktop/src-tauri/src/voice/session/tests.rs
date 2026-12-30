@@ -37,6 +37,42 @@ fn a_held_key_listens_then_hands_the_words_to_its_own_window() {
 }
 
 #[test]
+fn the_words_the_mic_still_holds_at_the_release_are_kept() {
+    let rig = rig();
+    let id = begin(&rig, "main").unwrap();
+    rig.mic.say(2.0);
+    let pending = rig
+        .captures
+        .stop_after(&id, || {
+            assert!(!rig.mic.is_stopped());
+            rig.mic.say(0.25);
+        })
+        .unwrap();
+    pending.run();
+    assert!(rig.mic.is_stopped());
+    let samples = rig.speech.heard.lock().unwrap()[0].0;
+    assert_eq!(samples, SAMPLE_RATE as usize * 9 / 4);
+}
+
+#[test]
+fn a_hold_that_starts_while_the_last_words_arrive_is_its_own() {
+    let rig = rig();
+    let first = begin(&rig, "main").unwrap();
+    rig.mic.say(1.0);
+    let mut second = String::new();
+    let pending = rig
+        .captures
+        .stop_after(&first, || second = begin(&rig, "main").unwrap())
+        .unwrap();
+    assert_ne!(first, second);
+    rig.mic.say(2.0);
+    pending.run();
+    rig.captures.stop(&second).unwrap().run();
+    let heard = rig.speech.heard.lock().unwrap();
+    assert_eq!(heard[1].0, 2 * SAMPLE_RATE as usize);
+}
+
+#[test]
 fn a_cancel_drops_the_audio_and_never_reaches_the_engine() {
     let rig = rig();
     let id = begin(&rig, "main").unwrap();

@@ -7,7 +7,7 @@ use super::error::VoiceError;
 use super::session::{Captures, ListenParams, StartParams};
 use super::types::{
     LanguageHints, ListeningStarted, MicPermission, StartedCapture, Vocabulary, HOLD_CHECK_MS,
-    LISTEN_STEP_MS, PARTIAL_EVERY_MS,
+    LAST_WORDS_MS, LISTEN_STEP_MS, PARTIAL_EVERY_MS,
 };
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
@@ -217,7 +217,12 @@ pub(crate) async fn voice_capture_stop(
     captures: State<'_, Arc<Captures>>,
     capture_id: String,
 ) -> Result<(), VoiceError> {
-    let pending = blocking(&captures, move |captures| captures.stop(&capture_id)).await?;
+    let pending = blocking(&captures, move |captures| {
+        captures.stop_after(&capture_id, || {
+            std::thread::sleep(Duration::from_millis(LAST_WORDS_MS));
+        })
+    })
+    .await?;
     tauri::async_runtime::spawn_blocking(move || pending.run());
     Ok(())
 }

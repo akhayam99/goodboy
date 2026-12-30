@@ -329,15 +329,25 @@ impl Captures {
         Some(slot)
     }
 
+    #[cfg(test)]
     pub(crate) fn stop(self: &Arc<Self>, id: &str) -> Result<Pending, VoiceError> {
+        self.stop_after(id, || {})
+    }
+
+    pub(crate) fn stop_after(
+        self: &Arc<Self>,
+        id: &str,
+        last_words: impl FnOnce(),
+    ) -> Result<Pending, VoiceError> {
         let Some(mut slot) = self.take_slot(id) else {
             return Err(VoiceError::UnknownCapture);
         };
+        self.events.mic_state(&slot.window_label, MicState::Working);
+        last_words();
         if let Some(capture) = slot.capture.take() {
             capture.stop();
         }
         self.listen_after_hold();
-        self.events.mic_state(&slot.window_label, MicState::Working);
         let mut heard = lock(&slot.heard);
         let is_over_reply = heard
             .reopened_at
