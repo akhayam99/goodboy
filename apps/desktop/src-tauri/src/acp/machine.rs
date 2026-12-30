@@ -56,6 +56,7 @@ pub(crate) struct Machine {
     denials: Vec<Denial>,
     agent_mode: Option<String>,
     mode_asked_for: Option<String>,
+    mode_overdue: Option<String>,
 }
 
 pub(crate) fn request(id: u64, method: &str, params: Value) -> Value {
@@ -113,6 +114,7 @@ impl Machine {
             denials: Vec::new(),
             agent_mode: None,
             mode_asked_for: None,
+            mode_overdue: None,
         }
     }
 
@@ -170,7 +172,7 @@ impl Machine {
         };
         if let Some(error) = message.get("error") {
             return match id {
-                SET_MODE_ID => self.on_mode_not_taken(),
+                SET_MODE_ID => self.on_mode_refused(),
                 NEW_SESSION_ID => self.fail(&self.session_error(error)),
                 _ => self.fail(&rpc_message(error)),
             };
@@ -198,6 +200,10 @@ impl Machine {
     }
 
     fn on_mode_taken(&mut self) -> Step {
+        if let Some(late) = self.mode_overdue.take() {
+            self.agent_mode = Some(late);
+            return Step::default();
+        }
         let Some(mode) = self.mode_asked_for.take() else {
             return Step::default();
         };
@@ -205,13 +211,20 @@ impl Machine {
         self.prompt_step()
     }
 
+    fn on_mode_refused(&mut self) -> Step {
+        let step = self.on_mode_not_taken();
+        self.mode_overdue = None;
+        step
+    }
+
     pub(crate) fn on_mode_not_taken(&mut self) -> Step {
-        if self.mode_asked_for.take().is_none() {
+        let Some(mode) = self.mode_asked_for.take() else {
             return Step::default();
-        }
+        };
         if self.is_read_only() || !self.is_level_held() {
             return self.fail(&self.unheld_error());
         }
+        self.mode_overdue = Some(mode);
         self.prompt_step()
     }
 
@@ -736,6 +749,39 @@ mod tests {
         let mut reading = working("plan", &[], starts_on_auto());
         let step = reading.on_message(&call("t1", "shell", "other", "in_progress"));
         assert_eq!(step.end, Some(End::Stopped));
+    }
+
+    fn on_plan_with_act() -> Value {
+        json!({
+            "currentModeId": "plan",
+            "availableModes": [{ "id": "plan" }, { "id": "act" }]
+        })
+    }
+
+    #[test]
+    fn a_mode_taken_late_holds_the_rest_of_the_turn_and_sends_no_second_prompt() {
+        for level in ["default", "dontAsk", "acceptEdits"] {
+            let (mut machine, _) = started(level, &[], on_plan_with_act());
+            let gone_on = machine.on_mode_not_taken();
+            assert_eq!(gone_on.send[0]["method"], "session/prompt", "{level}");
+            let late = machine.on_message(&response(3, Value::Null));
+            assert_eq!(late, Step::default(), "{level}");
+            let step = machine.on_message(&call("t1", "shell", "other", "in_progress"));
+            assert_eq!(step.end, Some(End::Stopped), "{level}");
+        }
+    }
+
+    #[test]
+    fn a_mode_refused_late_leaves_the_agent_on_the_one_it_had() {
+        let (mut machine, _) = started("default", &[], on_plan_with_act());
+        machine.on_mode_not_taken();
+        assert_eq!(machine.on_message(&mode_refused()), Step::default());
+        assert_eq!(
+            machine.on_message(&response(3, Value::Null)),
+            Step::default()
+        );
+        let step = machine.on_message(&call("t1", "shell", "other", "in_progress"));
+        assert_eq!(step.end, None);
     }
 
     #[test]
