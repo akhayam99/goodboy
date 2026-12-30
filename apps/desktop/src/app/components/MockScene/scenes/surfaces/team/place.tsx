@@ -43,5 +43,10 @@ export const TEAM_PLACE_SCENES = {
   'team-draft-slow': () => <TeamScene variant="draft-slow" />,
   'team-draft-failed': () => <TeamScene variant="draft-failed" />,
   'team-session-private': () => <TeamScene variant="session-private" />,
+  'team-task': () => <TeamScene variant="task" />,
+  'team-task-long': () => <TeamScene variant="task-long" />,
+  'team-task-no-link': () => <TeamScene variant="task-no-link" />,
+  'team-task-made': () => <TeamScene variant="task-made" />,
+  'team-task-share': () => <TeamScene variant="task-share" />,
   'team-moved-note': () => <TeamScene variant="moved-note" />,
 };

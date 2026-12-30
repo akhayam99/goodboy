@@ -1,10 +1,13 @@
-import { DrawerBackLink, IconButton } from '@goodboy/ui';
+import { Button, DrawerBackLink, IconButton } from '@goodboy/ui';
 import { Check, Clock, SquareArrowOutUpRight } from '@goodboy/ui/icons';
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { requestOpenLink } from '../../../../shared/lib/requestOpenLink';
 import { usePressed } from '../../../../shared/hooks/usePressed';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { NAMES } from '../../../../shared/utils/names';
+import { useAppStore } from '../../../../store';
+import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import { useOpenInSlack } from '../../hooks/useOpenInSlack';
 import type { TeamRow } from '../../rows/teamRowTypes';
@@ -37,6 +40,9 @@ export const TeamReaderBar = ({
   onBack,
 }: Props) => {
   const { pressedKey, press } = usePressed();
+  const task = useAppStore(
+    (state) => state.teamTasks[teamThreadKeyOf({ workspaceId, ...thread })] ?? null,
+  );
   const openInSlack = useOpenInSlack({ workspaceId, thread });
   const putAway = async ({ press: kind }: LeaveParams): Promise<void> => {
     if (row !== null && (await actions[kind]({ row }))) {
@@ -58,6 +64,17 @@ export const TeamReaderBar = ({
             <span className="shrink-0 text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
               {countNoun({ count: peopleCount, one: 'person', many: 'people' })}
             </span>
+          )}
+          {task === null ? null : (
+            <Button
+              variant="secondary"
+              size="xs"
+              className="min-w-0 @max-[320px]:hidden"
+              aria-label={`Open ${task.key}`}
+              onClick={() => requestOpenLink({ url: task.url })}
+            >
+              <span className="min-w-0 truncate">{task.key}</span>
+            </Button>
           )}
         </div>
         <div className="flex shrink-0 items-center gap-0.5">

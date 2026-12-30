@@ -4,6 +4,7 @@ import { beginTeamTurn } from './beginTeamTurn';
 import { clearTeamChat } from './clearTeamChat';
 import { dropTeamTurn } from './dropTeamTurn';
 import { lookAtTeamAgain } from './lookAtTeamAgain';
+import { noteTeamTask } from './noteTeamTask';
 import { putTeamDraft } from './putTeamDraft';
 import { settleTeamTurn } from './settleTeamTurn';
 import { undoTeamDraft } from './undoTeamDraft';
@@ -36,6 +37,7 @@ export const createTeamSlice = ({ set, get }: SliceDeps) => {
     settleTeamTurn: settleTeamTurn({ set, get }),
     dropTeamTurn: dropTeamTurn({ set }),
     clearTeamChat: clearTeamChat({ set }),
+    noteTeamTask: noteTeamTask({ set }),
     lookAtTeamAgain: lookAtTeamAgain({ set }),
   };
 };

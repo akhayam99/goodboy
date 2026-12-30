@@ -66,4 +66,12 @@ describe('teamLaunchSpecOf', () => {
     expect(JSON.stringify(specOf(PUBLIC, `${KEY} is the key`))).not.toContain('ghp_');
     expect(JSON.stringify(specOf(PUBLIC, `${'word '.repeat(395)}${KEY}`))).not.toContain('ghp_');
   });
+
+  it('covers a key whose own signs look like the marks of Slack', () => {
+    const signs = 'a1b2'.repeat(4);
+    const spec = specOf(PUBLIC, `glpat-_${signs}_-ab is the key`);
+
+    expect(spec.externalTask?.title).toBe('[secret] is the key');
+    expect(JSON.stringify(spec)).not.toContain(signs);
+  });
 });

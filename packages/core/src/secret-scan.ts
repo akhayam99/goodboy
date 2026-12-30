@@ -6,12 +6,12 @@ type PatternRule = {
 };
 
 const PATTERN_RULES: ReadonlyArray<PatternRule> = [
-  { kind: 'github-token', pattern: /(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{20,}/g },
   {
     kind: 'github-token',
     pattern:
       /(?<![A-Za-z0-9])ghs_[A-Za-z0-9]{1,40}_eyJ[A-Za-z0-9_-]{5,2000}\.eyJ[A-Za-z0-9_-]{5,2000}\.[A-Za-z0-9_-]{5,2000}\b/g,
   },
+  { kind: 'github-token', pattern: /(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{20,}/g },
   {
     kind: 'github-fine-grained-token',
     pattern: /(?<![A-Za-z0-9])github_pat_[A-Za-z0-9_]{20,}\b/g,
@@ -22,6 +22,7 @@ const PATTERN_RULES: ReadonlyArray<PatternRule> = [
     pattern:
       /(?<![A-Za-z0-9])sk-(?:proj|svcacct|admin)-(?=[A-Za-z_-]{0,60}[0-9])(?=[a-z0-9_-]{0,60}[A-Z])[A-Za-z0-9_-]{40,}\b/g,
   },
+  { kind: 'generic-secret', pattern: /(?<![A-Za-z0-9])(sk-ant-[A-Za-z0-9_-]{12,})/g },
   { kind: 'slack-bot-token', pattern: /(?<![A-Za-z0-9])xoxb-[A-Za-z0-9-]{9,}[A-Za-z0-9]/g },
   { kind: 'slack-user-token', pattern: /(?<![A-Za-z0-9])xoxp-[A-Za-z0-9-]{9,}[A-Za-z0-9]/g },
   {

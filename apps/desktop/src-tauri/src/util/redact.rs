@@ -14,8 +14,8 @@ pub(crate) const SECRET_FLAGS: [&str; 7] = [
 ];
 
 const OPAQUE_PATTERNS: [&str; 20] = [
-    r"\bgh[pousr]_[A-Za-z0-9]{16,}",
     r"\bghs_[A-Za-z0-9]{1,40}_ey[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}",
+    r"\bgh[pousr]_[A-Za-z0-9]{16,}",
     r"\bgithub_pat_[A-Za-z0-9_]{20,}",
     r"\bxox[abceprs]-[A-Za-z0-9-]{10,}",
     r"\bxoxd-[A-Za-z0-9%+/=_-]{10,}",

@@ -8,6 +8,7 @@ use crate::integrations::http::{self, TransportFailure};
 use crate::integrations::task_search::{TaskSearch, TaskState};
 use crate::secrets;
 
+pub(crate) mod create_issue;
 pub(crate) mod key_proof;
 
 const PROVIDER: &str = "linear";
