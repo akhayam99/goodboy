@@ -2,6 +2,7 @@ import { registerShortcutGlyphs } from '@goodboy/ui';
 import { currentPlatform } from '../platform';
 import { NAMES } from '../utils/names';
 import { BROWSER_SHORTCUTS } from './browserShortcuts';
+import type { SystemThing } from '../platform/offers';
 import { formatCombo } from './formatCombo';
 import { PAGE_SHORTCUTS } from './pageShortcuts';
 import { COMPOSER_SHORTCUTS } from './composerShortcuts';
@@ -37,6 +38,7 @@ export type ShortcutEntry = {
   readonly family?: ShortcutFamily;
   readonly scope?: ShortcutScope;
   readonly yieldsToText?: boolean;
+  readonly needs?: SystemThing;
 };
 
 export const SHORTCUTS = {
@@ -614,20 +616,6 @@ export const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>;
 export const WORKSPACE_DIGIT_IDS: ReadonlyArray<ShortcutId> = SHORTCUT_IDS.filter(
   (id) => (SHORTCUTS[id] as ShortcutEntry).family === 'workspace-digit',
 );
-
-export const TERMINAL_TAB_IDS = [
-  'terminal.prevTab',
-  'terminal.nextTab',
-  'terminal.tab1',
-  'terminal.tab2',
-  'terminal.tab3',
-  'terminal.tab4',
-  'terminal.tab5',
-  'terminal.tab6',
-  'terminal.tab7',
-  'terminal.tab8',
-  'terminal.tab9',
-] as const satisfies ReadonlyArray<ShortcutId>;
 
 type EntryParams = {
   readonly entry: ShortcutEntry;

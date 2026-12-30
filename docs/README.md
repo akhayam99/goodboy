@@ -109,6 +109,7 @@ The recipe column links the steps for the change you are about to make: [recipes
 | meetings       | `apps/desktop/src/features/meetings/**`                               | [features/meetings.md](features/meetings.md)                       | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | meeting-report | `apps/desktop/src/features/meetings/report/**`                        | [features/meeting-report.md](features/meeting-report.md)           | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | transcription  | `apps/desktop/src/features/transcribe/**`                             | [features/transcription.md](features/transcription.md)             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
+| tracker-create | `apps/desktop/src/features/tracker-create/**`                         | [hosts.md](hosts.md)                                               | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | capture        | `apps/desktop/src/features/capture/**`                                | [features/capture.md](features/capture.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | voice          | `apps/desktop/src/features/voice/**`                                  | [features/voice.md](features/voice.md)                             | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
 | support        | `apps/desktop/src/features/bug-report/**`                             | [features/support.md](features/support.md)                         | [store-slice-action](recipes/store-slice-action.md), [mock-scene](recipes/mock-scene.md)                                              | rules, doc-refs, scenes          |
@@ -410,6 +411,8 @@ only when your task reaches the case it covers.
 - [ci/macos.md](ci/macos.md): when you change macOS-only Rust, an
   entitlement or a plist, or you tag a release candidate and need the clean
   machine matrix.
+- [ci/windows.md](ci/windows.md): when you change Rust that may compile
+  differently on Windows, a unix or Windows gate, or the Windows bundle.
 - [versioning.md](versioning.md): when you pick the next version number or
   wonder why a pull request with a migration waits for a minor release.
 - [styling.md](styling.md): when you write spacing, radius, scroll,

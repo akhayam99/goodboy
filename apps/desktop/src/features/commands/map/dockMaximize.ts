@@ -4,6 +4,7 @@ import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
 import { DOCK_TOOLS } from './dockTools';
 import { dockToolLabelOf } from './dockToolLabelOf';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 type DockArgs = {
   readonly tool: string;
@@ -19,8 +20,14 @@ export const DOCK_MAXIMIZE: AnyVoiceCommand = commandFromStoreWrite<DockArgs>({
     risk: 'read',
     undo: 'none',
     phrases: {
-      it: ['massimizza il browser', 'ingrandisci il pannello'],
-      en: ['maximize the browser', 'make the panel full size'],
+      it: [
+        ...(isOffered({ thing: 'browserPane' }) ? ['massimizza il browser'] : []),
+        'ingrandisci il pannello',
+      ],
+      en: [
+        ...(isOffered({ thing: 'browserPane' }) ? ['maximize the browser'] : []),
+        'make the panel full size',
+      ],
     },
     pre: ({ args, state }) =>
       selectGridTool({ state, kind: args.tool }) === null

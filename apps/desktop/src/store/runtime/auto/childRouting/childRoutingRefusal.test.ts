@@ -52,6 +52,19 @@ describe('childRoutingRefusal', () => {
     expect(message).toContain('Codex: cannot limit its shell to git commands');
   });
 
+  it.each([
+    ['codex', 'Codex'],
+    ['copilot', 'Copilot'],
+    ['cursor', 'Cursor'],
+  ] as const)('says a scout of %s cannot use the browser, for browser work only', (id, label) => {
+    const scout = { ...BASE, role: 'scout', connected: [id], pool: [id] } as const;
+
+    expect(childRoutingRefusal({ ...scout, isInBrowser: true })).toContain(
+      `${label}: cannot use the browser in a scout.`,
+    );
+    expect(childRoutingRefusal(scout)).not.toContain('browser');
+  });
+
   it('names Cursor and Codex with their own reason for every role, confinement never among them', () => {
     for (const role of ['implementer', 'scout'] as const) {
       const message = childRoutingRefusal({ ...BASE, role, connected: ['cursor', 'codex'] });

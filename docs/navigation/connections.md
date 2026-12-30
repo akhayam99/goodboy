@@ -22,8 +22,8 @@ in ⌘K. It is the one home of providers and integrations.
   **Renew** opens the connect frame under the row. A failed update keeps the button
   and says so under the row.
 - **Add an agent** opens `AddProviderGrid` in the page: first the agents found on
-  this Mac and not signed in, then four kinds that open one at a time
-  (`addTilesOf`). It is open by itself when no agent is ready.
+  this Mac and not signed in, then four kinds that open one at a time,
+  each with its tiles by the alphabet (`addTilesOf`). It is open by itself when no agent is ready.
 - **Also connects to** lists the tools that aren't connected (`AlsoConnects`). A
   press opens the connect frame in the page.
 - With no workspace open, Code and tasks says how to get one.

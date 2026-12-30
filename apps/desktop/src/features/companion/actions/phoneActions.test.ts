@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ReportedError } from '../../../store/slices/notifications/reportedError';
 import type { AppStore } from '../../../store/store';
 import { clearActionLedger } from './actionLedger';
 import { RATE_WINDOWS, clearRateSlots } from './actionLimits';
@@ -274,6 +275,20 @@ describe('mergeTrain', () => {
         expect.objectContaining({ prNumber: 12, mountId: 'mount-ses-two' }),
       ],
     });
+  });
+
+  it.each([
+    { name: 'a failure nobody told', error: new Error('offline'), told: 1 },
+    { name: 'a failure already told', error: new ReportedError('not loaded'), told: 0 },
+  ])('tells $name once on the computer', async ({ error, told }) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const kit = kitOf();
+    kit.startMergeTrain.mockRejectedValueOnce(error);
+
+    await run({ raw: trainRaw(), kit });
+    await Promise.resolve();
+
+    expect(kit.store.reportError).toHaveBeenCalledTimes(told);
   });
 
   it('stops before the first car when a head changed since the phone looked', async () => {

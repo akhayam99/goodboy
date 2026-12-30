@@ -30,6 +30,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
+import { ReportedError } from '../../../store/slices/notifications/reportedError';
 import { storedSessionDraftText } from '../../../store/slices/sessionDraft/storedSessionDraftText';
 import { enterWizardStep, hydrateOnboardingFromDb } from '../onboardingSettings';
 import { agentHandlers } from './testing/agentHandlers';
@@ -725,6 +726,25 @@ describe('the first launch from a backup', () => {
     screen.getByText("ledger-core. 1 folder of the backup isn't on this Mac.");
     await screen.findByText('Codex is ready');
     screen.getByText(/^Codex works in its own branch/);
+  });
+
+  it('stays as it is when opening the backup failed and the person was already told', async () => {
+    world(CLAUDE_ONLY);
+    const chooseBackup = vi.fn(async () => {
+      throw new ReportedError('not loaded');
+    });
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    await mount();
+    store.setState({ chooseBackupImportFile: chooseBackup });
+
+    await press({ name: 'Open your backup' });
+    await act(async () => new Promise((settle) => setTimeout(settle, 0)));
+    process.off('unhandledRejection', unhandled);
+
+    expect(chooseBackup).toHaveBeenCalledTimes(1);
+    expect(unhandled).not.toHaveBeenCalled();
+    screen.getByRole('button', { name: 'Open your backup' });
   });
 
   it('puts the code in the restored workspace when no folder came back', async () => {

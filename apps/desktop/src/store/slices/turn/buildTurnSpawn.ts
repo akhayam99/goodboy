@@ -5,12 +5,14 @@ import { renderHandoff } from '@goodboy/core/handoff';
 import { formatError } from '@goodboy/ui';
 import type { AgentTurnSpan } from '@goodboy/types';
 import { AGENT_KIND_DEFAULTS, kindWritesFiles } from '../../../features/session/agent-kind';
+import { canCallGoodboy, noCallGuardOf } from '@goodboy/core/query-call';
 import { isQueryBridgeServing } from '../../../features/integrations/queryBridge';
 import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { isAutoChildTurn } from './isAutoChildTurn';
 import { buildLendGuard } from './lend/lendGuard';
-import { currentPlatform } from '../../../shared/platform';
+import { isOffered } from '../../../shared/platform/isOffered';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { lendAudienceOf } from './lend/lendAudienceOf';
 import { openTabsOf } from './lend/openTabsOf';
 import { confinedRoleOf } from './confinedRoleOf';
@@ -243,7 +245,8 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     confinedRole: lendRole,
     childTurn: ctx.childTurn,
   });
-  const isBridgeServing = await isQueryBridgeServing();
+  const canCall = canCallGoodboy({ provider, isWindows: isWindows() });
+  const isBridgeServing = canCall && (await isQueryBridgeServing());
   const folderPurposes = await readFolderPurposes({ get, folders: inPlaceFolders });
   const scopeGuard = buildScopeGuard({
     workingDir,
@@ -251,6 +254,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     mounts: scopeMounts,
     activeMountId: turnMountId,
     isBridgeServing,
+    isWindows: isWindows(),
     isSessionDirScope,
     isAutoChild,
     firstLapProject,
@@ -277,6 +281,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       ...(isGithubConnected ? (['github'] as const) : []),
     ],
     isBridgeServing: isBridgeServing && earlyAgentKind !== 'auto',
+    isWindows: isWindows(),
     isAutoChild,
   });
   const lendAudience = lendAudienceOf({
@@ -291,7 +296,8 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
         : [],
     open: openTabsOf({ state: get(), sessionId }),
     isBridgeServing,
-    canWork: currentPlatform() === 'darwin',
+    canWork: isOffered({ thing: 'agentsInBrowser' }),
+    isWindows: isWindows(),
   });
   const tree =
     ctx.childTurn === null
@@ -309,7 +315,15 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       : turnRole;
   const profileGuard = buildProfileGuard({ profile, audience: profileAudience });
   const explainMoreTopics = explainMoreTopicsFor({ profile, audience: profileAudience });
-  const guards = [scopeGuard, languageGuard, integrationsGuard, lendGuard, profileGuard]
+  const noCallGuard = noCallGuardOf({ canCall, isWindows: isWindows() });
+  const guards = [
+    scopeGuard,
+    languageGuard,
+    integrationsGuard,
+    lendGuard,
+    noCallGuard,
+    profileGuard,
+  ]
     .filter((block) => block.length > 0)
     .join('\n\n');
   const renderedHandoff = renderHandoff({

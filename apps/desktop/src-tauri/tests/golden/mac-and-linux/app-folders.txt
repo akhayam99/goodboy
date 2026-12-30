@@ -1,0 +1,13 @@
+/home/rowan: "/home/rowan/.goodboy"
+/home/rowan/: "/home/rowan/.goodboy"
+/: "/.goodboy"
+/home/Ro Wan é: "/home/Ro Wan é/.goodboy"
+data: Ok("{home}/.goodboy")
+query: Some("{home}/.goodboy/query")
+resolve copy: Ok("{home}/.goodboy/history-copies/goodboy-history-resolve-a-1/copy")
+reservations: Ok("{home}/.goodboy/history-copies")
+claude: Some("{home}/.claude.json")
+claude plugins: Some("{home}/.claude/plugins/installed_plugins.json")
+once: "/tmp/goodboy-once/run-1"
+chat images: "/tmp/goodboy-chat/run-1"
+scrollback: "/data/app/terminal-scrollback"

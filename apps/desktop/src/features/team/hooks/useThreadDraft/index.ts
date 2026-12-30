@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import { mailReaderOf } from '../../../mail/work/mailReaderOf';
+import { refusedReadersOf } from '../../../voice/privateReads/refusedReadersOf';
 import { newestTsOf } from '../../rows/newestTsOf';
 import { cancelThreadRead } from '../../work/cancelThreadRead';
 import { draftThreadReply } from '../../work/draftThreadReply';
@@ -14,12 +15,14 @@ type Params = TeamThreadText & {
 
 type DraftRun = { runId: string | null };
 
-type RunParams = { readonly run: DraftRun };
+type GoalParams = { readonly goal: string | null };
+
+type RunParams = GoalParams & { readonly run: DraftRun };
 
 type ThreadDraft = {
   readonly readerLabel: string | null;
   readonly error: string | null;
-  readonly write: () => void;
+  readonly write: (params: GoalParams) => void;
   readonly stop: () => void;
 };
 
@@ -41,16 +44,22 @@ export const useThreadDraft = ({ onDrafted, ...text }: Params): ThreadDraft => {
 
   useEffect(() => stop, [stop]);
 
-  const draftOnce = async ({ run }: RunParams): Promise<string | null> => {
+  const draftOnce = async ({ run, goal }: RunParams): Promise<string | null> => {
     const isStopped = (): boolean => running.current !== run;
     const place = { workspaceId, ...thread };
     const key = teamThreadKeyOf(place);
-    const { teamChats, teamReplies, putTeamDraft } = useAppStore.getState();
+    const { loadSetting, teamChats, teamReplies, putTeamDraft } = useAppStore.getState();
     const over = teamReplies[key]?.text ?? '';
     try {
+      const refused = goal === null ? [] : await refusedReadersOf({ read: 'threads', loadSetting });
+      if (isStopped()) {
+        return null;
+      }
       const drafted = await draftThreadReply({
         ...text,
         turns: teamChats[key] ?? [],
+        goal,
+        refused,
         onReader: ({ label }) => {
           if (!isStopped()) {
             setReaderLabel(label);
@@ -78,15 +87,15 @@ export const useThreadDraft = ({ onDrafted, ...text }: Params): ThreadDraft => {
     }
   };
 
-  const start = async (): Promise<void> => {
+  const start = async ({ goal }: GoalParams): Promise<void> => {
     if (running.current !== null) {
       return;
     }
     const run: DraftRun = { runId: null };
     running.current = run;
     setError(null);
-    setReaderLabel(mailReaderOf({ workspaceId })?.label ?? null);
-    const failure = await draftOnce({ run });
+    setReaderLabel(goal === null ? (mailReaderOf({ workspaceId })?.label ?? null) : null);
+    const failure = await draftOnce({ run, goal });
     if (running.current !== run) {
       return;
     }
@@ -95,5 +104,5 @@ export const useThreadDraft = ({ onDrafted, ...text }: Params): ThreadDraft => {
     setError(failure);
   };
 
-  return { readerLabel, error, write: () => void start(), stop };
+  return { readerLabel, error, write: ({ goal }) => void start({ goal }), stop };
 };

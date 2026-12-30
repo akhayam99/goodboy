@@ -2,7 +2,7 @@ import { pullPaletteRepos } from '../../pullPaletteRepos';
 import { destinationEntryOf } from '../../destinationEntryOf';
 import { footDestinationEntryOf } from '../../footDestinationEntryOf';
 import { useMemo } from 'react';
-import { CircleArrowUp, PanelLeft, Plus, RotateCcw, Smartphone } from '@goodboy/ui/icons';
+import { CircleArrowUp, PanelLeft, Plus, RotateCcw } from '@goodboy/ui/icons';
 import { useCurrentInnerColumn } from '@goodboy/ui';
 import type { AgentId, ProjectScript, SessionId, Workflow } from '@goodboy/types';
 import {
@@ -57,6 +57,7 @@ import { selectIsAskOpen } from '../../../../store/slices/ask/selectIsAskOpen';
 import { artifactEntries } from '../../sources/artifactEntries';
 import { sessionEntries } from '../../sources/sessionEntries';
 import { markAllReadEntries } from '../../sources/markAllReadEntries';
+import { refreshMailEntries } from '../../sources/refreshMailEntries';
 import { dockPanelEntries } from '../../sources/dockPanelEntries';
 import { stagePaneEntries } from '../../sources/stagePaneEntries';
 import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
@@ -81,6 +82,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { openProjectWorktrees } from '../../../storage/openProjectWorktrees';
 import { worktreesPaletteEntries } from '../../../storage/worktreesPaletteEntries';
 import { openPairDevice } from '../../../companion/openPairDevice';
+import { pairIphoneEntries } from '../../sources/pairIphoneEntries';
 
 const PAIR_SEPARATOR = '\u0000';
 
@@ -158,6 +160,9 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const scriptPins = useScriptPins({ projectIds: workspaceProjects.map((project) => project.id) });
   const reportError = useAppStore((s) => s.reportError);
   const markSessionsRead = useAppStore((s) => s.markSessionsRead);
+  const hasMailbox = useAppStore((s) =>
+    s.mailWorkspaceAccounts.some((row) => row.workspaceId === s.currentWorkspaceId),
+  );
   const dockGrid = useAppStore((s) => s.drawerGrid);
   const dockWorkspaceId = useAppStore((s) => s.currentWorkspaceId);
   const stageTree = useAppStore((s) => selectStageTree({ state: s }));
@@ -215,6 +220,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...stopEntries);
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
+    out.push(...refreshMailEntries({ workspaceId: currentWorkspace?.id ?? null, hasMailbox }));
     out.push(...dockPanelEntries({ grid: dockGrid, workspaceId: dockWorkspaceId }));
     out.push(
       ...stagePaneEntries({
@@ -408,15 +414,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         secondary: ['update upgrade version'],
         run: checkForUpdatesNow,
       },
-      {
-        key: 'action:pair-device',
-        label: NAMES.pairIphone,
-        secondary: formerNamesOf(NAMES.pairIphone),
-        kind: 'page',
-        group: 'action',
-        icon: Smartphone,
-        run: openPairDevice,
-      },
+      ...pairIphoneEntries({ run: openPairDevice }),
       footDestinationEntryOf({ id: 'guide' }),
       ...(hasWorkspace ? [footDestinationEntryOf({ id: 'whatsNew' })] : []),
       {
@@ -468,6 +466,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     navigate,
     reportError,
     markSessionsRead,
+    hasMailbox,
     dockGrid,
     dockWorkspaceId,
     stageTree,

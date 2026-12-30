@@ -1,6 +1,6 @@
 export const TAP_MAX_MS = 333;
-export const HOLD_WARN_MS = 25_000;
-export const HOLD_MAX_MS = 30_000;
+export const HOLD_WARN_MS = 24_700;
+export const HOLD_MAX_MS = 29_700;
 
 type Params = {
   readonly now: () => number;

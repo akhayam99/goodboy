@@ -1,5 +1,5 @@
 use std::io::{BufRead, BufReader};
-use std::process::{Child, ChildStderr, ChildStdout, Command};
+use std::process::{ChildStderr, ChildStdout, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread;
@@ -13,8 +13,10 @@ use crate::live_child::{
     drain_tail_active, register, run_to_exit, spawn_tagged_with, Activity, LiveChild,
     LiveChildRegistry, SpawnTaggedParams, Spawned, MAX_STDERR_BYTES,
 };
+use crate::path_env::TooLong;
 use crate::proc::spawn::{spawn_command, StdinMode};
 use crate::providers::cli_args::{turn_args, turn_stdin};
+use crate::providers::handover::{hand_over, HandOverParams, Handover};
 use crate::providers::once_allows::UsedFolder;
 use crate::turn_backlog::{AttachSnapshot, TurnBacklog};
 use crate::turn_delivery::{DeliveryClaim, DeliveryRegistry, DeliveryRun};
@@ -27,7 +29,7 @@ use crate::util::limits::{format_limit, MAX_TURN_LINE_BYTES};
 #[derive(Debug, Error)]
 pub enum TurnError {
     #[error("io error: {0}")]
-    Io(#[from] std::io::Error),
+    Io(#[source] std::io::Error),
     #[error("worktree writer lease is not owned by this turn")]
     WriterLeaseNotOwned,
     #[error("turn not found: {0}")]
@@ -48,6 +50,19 @@ pub enum TurnError {
     Stopped,
     #[error("the working folder is missing: {0}")]
     WorkingDirMissing(String),
+    #[error("{0}")]
+    ShellMissing(&'static str),
+    #[error("This is more text than Windows lets this agent take: {} characters, and {} fit. Make it shorter, or use another provider.", .0.length, .0.longest)]
+    TextTooLong(TooLong),
+}
+
+impl From<std::io::Error> for TurnError {
+    fn from(error: std::io::Error) -> Self {
+        match TooLong::behind(&error) {
+            Some(found) => TurnError::TextTooLong(found),
+            None => TurnError::Io(error),
+        }
+    }
 }
 
 crate::util::impl_error_serialize!(TurnError);
@@ -66,6 +81,8 @@ impl TurnError {
             TurnError::FolderBusy => "folder_busy",
             TurnError::Stopped => "stopped",
             TurnError::WorkingDirMissing(_) => "working_dir_missing",
+            TurnError::ShellMissing(_) => "shell_missing",
+            TurnError::TextTooLong(_) => "text_too_long",
         }
     }
 }
@@ -447,7 +464,7 @@ fn run_config_dir_for(
 }
 
 type SpawnedTurn = (
-    Child,
+    crate::proc::tree::Started,
     Vec<crate::worktree_writer::RunLeaseGuard>,
     crate::query_bridge::TurnProcess,
 );
@@ -541,6 +558,9 @@ fn spawn_one<E: TurnEmitter>(
     args: SpawnOneArgs<'_>,
 ) -> Result<String, TurnError> {
     ensure_working_dir(args.working_dir)?;
+    if let Some(reason) = crate::providers::one_shell::start_refusal(args.binary) {
+        return Err(TurnError::ShellMissing(reason));
+    }
     let used_folder = match args.once_allows.is_empty() {
         true => None,
         false => UsedFolder::for_run(&std::env::temp_dir(), args.run_id),
@@ -634,9 +654,16 @@ fn spawn_one<E: TurnEmitter>(
         Some(args.working_dir),
     );
     cli_args.extend(trust);
-    for a in &cli_args {
-        command.arg(a);
-    }
+    let Handover {
+        args: cli_args,
+        prompt,
+        text_file,
+    } = hand_over(HandOverParams {
+        binary: args.binary,
+        args: cli_args,
+        prompt,
+    })?;
+    command.args(&cli_args);
 
     let event_app = app.clone();
     let event_holder = args
@@ -768,6 +795,7 @@ fn spawn_one<E: TurnEmitter>(
         }
         crate::live_work::end_run(&run_id_owned);
         drop(used_folder);
+        drop(text_file);
         drop(lease_guards);
         drop(turn_process);
     });
@@ -978,10 +1006,14 @@ pub(crate) async fn measure_quiet(
     if turns.is_empty() {
         return Ok(Vec::new());
     }
-    let pids: Vec<u32> = turns.iter().map(|turn| turn.pid).collect();
-    let cpus = tauri::async_runtime::spawn_blocking(move || crate::proc::reap::trees_cpu(&pids))
-        .await
-        .map_err(|error| TurnError::Io(std::io::Error::other(error)))?;
+    let trees: Vec<crate::proc::tree::Tree> = lock_or_recover(&registry.0)
+        .values()
+        .map(|live| live.tree().clone())
+        .collect();
+    let cpus =
+        tauri::async_runtime::spawn_blocking(move || crate::proc::tree::processor_time_of(&trees))
+            .await
+            .map_err(|error| TurnError::Io(std::io::Error::other(error)))?;
     Ok(registry.3.measure(turns, &cpus, std::time::Instant::now()))
 }
 
@@ -1134,7 +1166,7 @@ pub(crate) fn forward_lines<S: EventSink>(
                         format_limit(MAX_TURN_LINE_BYTES as u64)
                     ),
                 });
-                crate::process_group::terminate(live.pid);
+                live.tree().terminate();
                 break;
             }
             Err(err) => {
@@ -1178,8 +1210,10 @@ mod tests {
         .expect("spawn args")
     }
 
+    #[cfg(unix)]
     struct CountingSink(std::cell::Cell<usize>);
 
+    #[cfg(unix)]
     impl EventSink for CountingSink {
         fn send(&self, _event: TurnEventPayload) {
             self.0.set(self.0.get() + 1);
@@ -1311,6 +1345,7 @@ mod tests {
         assert!(matches!(taken, Err(TurnError::AdmissionLost(_))));
     }
 
+    #[cfg(unix)]
     fn stop_unless_live(conn: &Connection) -> usize {
         conn.execute(
             "UPDATE agents SET status = 'stopped'
@@ -1897,6 +1932,13 @@ mod tests {
         assert!(!cli.iter().any(|a| a == "--bare"));
     }
 
+    fn denied(list: &str) -> String {
+        match cfg!(windows) {
+            true => format!("{list},PowerShell"),
+            false => list.to_string(),
+        }
+    }
+
     #[test]
     fn claude_args_always_deny_mcp_tools() {
         let empty: Vec<String> = vec![];
@@ -1906,7 +1948,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "mcp__*");
+        assert_eq!(cli[idx + 1], denied("mcp__*"));
     }
 
     #[test]
@@ -1920,7 +1962,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "Bash,WebFetch,mcp__*");
+        assert_eq!(cli[idx + 1], denied("Bash,WebFetch,mcp__*"));
     }
 
     #[test]
@@ -1934,7 +1976,7 @@ mod tests {
             .iter()
             .position(|arg| arg == "--disallowedTools")
             .expect("--disallowedTools");
-        assert_eq!(cli[idx + 1], "Bash,mcp__*");
+        assert_eq!(cli[idx + 1], denied("Bash,mcp__*"));
     }
 
     #[test]
@@ -1970,10 +2012,12 @@ mod tests {
     #[test]
     fn no_provider_add_dir_contains_the_goodboy_data() {
         let empty: Vec<String> = vec![];
-        let socket_directory = crate::query_bridge::socket_directory()
-            .and_then(|path| path.to_str())
-            .expect("a home directory")
-            .to_string();
+        let socket_directory = crate::query_bridge::socket_directory().map(|path| {
+            path.to_str()
+                .expect("a folder that reads as text")
+                .to_string()
+        });
+        assert_eq!(socket_directory.is_some(), cfg!(unix));
         let data = dirs::home_dir().expect("a home directory").join(".goodboy");
         let protected = [
             data.clone(),
@@ -1981,7 +2025,7 @@ mod tests {
             crate::history::reservations_dir().expect("a reservations folder"),
         ];
         let mut args = make_args(None, None, &empty);
-        args.query_socket_directory = Some(&socket_directory);
+        args.query_socket_directory = socket_directory.as_deref();
         for binary in ["claude", "codex", "cursor-agent", "agy", "opencode"] {
             for mode in ["acceptEdits", "bypassPermissions", "default"] {
                 args.permission_mode = mode;

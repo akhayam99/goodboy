@@ -39,6 +39,7 @@ export type CandidateNeed = Readonly<{
   scope: CandidateScope;
   writerFamily?: ModelFamily | null;
   failedStarts?: ReadonlyArray<ProviderId> | null;
+  browserless?: ReadonlyArray<ProviderId> | null;
   weight?: WeightClass | null;
   effort?: EffortLevel | null;
   pinKey?: string | null;

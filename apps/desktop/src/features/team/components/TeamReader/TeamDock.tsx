@@ -1,5 +1,5 @@
-import { Button } from '@goodboy/ui';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button, SkeletonText } from '@goodboy/ui';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { DockAsk } from '../../../../shared/dock/DockAsk';
 import { DockChat } from '../../../../shared/dock/DockChat';
 import { DockFrame } from '../../../../shared/dock/DockFrame';
@@ -13,18 +13,33 @@ import { LinkedSessionButtons } from '../../../inbox/LinkedSessionButtons';
 import { LinkToSessionPicker } from '../../../inbox/LinkToSessionPicker';
 import { SlackThreadDraft } from '../../../integrations/slack/SlackThreadDetail/SlackThreadDraft';
 import { useSlackDraft } from '../../../integrations/slack/useSlackDraft';
+import { slackActOfFix } from '../../../integrations/slack/slackActOfFix';
+import { slackKeyLimitOf } from '../../../integrations/slack/slackKeyLimitOf';
+import type {
+  SlackKeyFix,
+  SlackMendParams,
+  SlackRefusal,
+} from '../../../integrations/slack/slackRefusalTypes';
+import { ToolDoor } from '../../../connect/ToolDoor';
+import type { TaskShareParams } from '../../../tracker-create/trackerCreateTypes';
+import { useOpenInSlack } from '../../hooks/useOpenInSlack';
 import { useTeamDock } from '../../hooks/useTeamDock';
 import { useThreadSessions } from '../../hooks/useThreadSessions';
 import { teamLaunchSpecOf } from '../../session/teamLaunchSpecOf';
 import type { TeamSpot } from '../../view/teamSpotOf';
 import { NO_THREAD_READER } from '../../work/NO_THREAD_READER';
 import type { TeamThreadText } from '../../work/teamChatTypes';
+import { LazyTeamTaskSheet } from './LazyTeamTaskSheet';
+import { TeamDockReply } from './TeamDockReply';
+import { TeamRefusedReaction } from './TeamRefusedReaction';
 import { TeamReplyForm } from './TeamReplyForm';
 
 type Props = TeamThreadText & {
   readonly spot: TeamSpot;
   readonly isWholeRead: boolean;
   readonly replyAsks: number;
+  readonly refusedReaction: SlackRefusal | null;
+  readonly onMended: () => void;
   readonly onSent: () => void;
 };
 
@@ -38,23 +53,42 @@ export const TeamDock = ({
   words,
   isWholeRead,
   replyAsks,
+  refusedReaction,
+  onMended,
   onSent,
 }: Props) => {
   const { channelId, threadTs } = thread;
   const key = teamThreadKeyOf({ workspaceId, channelId, threadTs });
   const step = useAppStore((state) => state.teamReplies[key]?.step ?? null);
+  const isAsked = useAppStore((state) => state.teamAsks[workspaceId]?.key === key);
   const draft = useSlackDraft({ workspaceId, channelId, threadTs });
   const sessionIds = useThreadSessions({ workspaceId, thread });
   const dock = useTeamDock({ workspaceId, thread, messages, words });
-  const [isWriting, setIsWriting] = useState(replyAsks > 0 || step !== null);
+  const keyLimit = useAppStore((state) =>
+    slackKeyLimitOf({ rights: state.teamFeeds[workspaceId]?.reach.rights ?? null }),
+  );
+  const openInSlack = useOpenInSlack({ workspaceId, thread });
+  const isAskedToReply = replyAsks > 0;
+  const [isWriting, setIsWriting] = useState(
+    step !== null || (isAskedToReply && keyLimit === null),
+  );
+  const [mending, setMending] = useState<SlackKeyFix | null>(
+    isAskedToReply && keyLimit !== null ? 'let-it-reply' : null,
+  );
+  const [isTaskOpen, setIsTaskOpen] = useState(false);
   const [seenAsks, setSeenAsks] = useState(replyAsks);
   const [lastStep, setLastStep] = useState(step);
   const replyButtonRef = useRef<HTMLButtonElement>(null);
-  const wasWriting = useRef(isWriting);
+  const isMending = mending !== null;
+  const isResting = !isWriting && !isTaskOpen && !isMending;
+  const wasResting = useRef(isResting);
   if (replyAsks !== seenAsks) {
     setSeenAsks(replyAsks);
-    if (replyAsks > 0) {
+    if (isAskedToReply && keyLimit === null) {
       setIsWriting(true);
+    }
+    if (isAskedToReply && keyLimit !== null) {
+      setMending('let-it-reply');
     }
   }
   if (step !== lastStep) {
@@ -68,13 +102,42 @@ export const TeamDock = ({
   }
 
   useEffect(() => {
-    if (!isWriting && wasWriting.current && focusedElement() === null) {
+    if (isResting && !wasResting.current && focusedElement() === null) {
       replyButtonRef.current?.focus();
     }
-    wasWriting.current = isWriting;
-  }, [isWriting]);
+    wasResting.current = isResting;
+  }, [isResting]);
+
+  const canDraft = isWholeRead && dock.reader !== null;
+  if (isAsked && canDraft && !isWriting) {
+    setIsWriting(true);
+  }
 
   const closeForm = (): void => setIsWriting(false);
+  const mend = ({ fix }: SlackMendParams): void => setMending(fix);
+  const finishMending = (): void => {
+    onMended();
+    setMending(null);
+    if (mending === 'let-it-reply') {
+      setIsWriting(true);
+    }
+  };
+  const openTask = (): void => {
+    dock.foldChat();
+    setIsTaskOpen(true);
+  };
+  const share = ({ text }: TaskShareParams): void => {
+    const { teamReplies, writeTeamReply } = useAppStore.getState();
+    const typed = teamReplies[key]?.text.trimEnd() ?? '';
+    writeTeamReply({
+      workspaceId,
+      channelId,
+      threadTs,
+      text: typed === '' ? text : `${typed}\n${text}`,
+    });
+    setIsTaskOpen(false);
+    setIsWriting(true);
+  };
   const hasQuestion = dock.reader !== null && isWholeRead && dock.question.trim() !== '';
   const spec = useMemo(
     () => teamLaunchSpecOf({ thread, spot, messages, words }),
@@ -83,33 +146,68 @@ export const TeamDock = ({
 
   return (
     <DockFrame error={null} className="@max-[320px]:p-tight">
-      {draft === null ? null : <SlackThreadDraft key={draft.id} draft={draft} />}
+      {draft === null ? null : (
+        <SlackThreadDraft key={draft.id} draft={draft} isLimitShown={keyLimit !== null} />
+      )}
       <DockChat
         state={dock}
         label="Questions about this thread"
         readingLabel="Reading the thread"
         stopIntent={actionIntentOf({ verb: NAMES.stop })}
       />
-      {isWriting || !isWholeRead ? null : (
+      {!isResting || !isWholeRead ? null : (
         <DockAsk state={dock} label="Ask about this thread" noReader={NO_THREAD_READER} />
       )}
-      {isWriting ? (
-        <TeamReplyForm
-          key={replyAsks}
+      {isTaskOpen ? (
+        <div className={isWriting || isMending ? 'hidden' : 'contents'}>
+          <Suspense fallback={<SkeletonText lines={3} label="Opening the task" />}>
+            <LazyTeamTaskSheet
+              workspaceId={workspaceId}
+              thread={thread}
+              messages={messages}
+              words={words}
+              onClose={() => setIsTaskOpen(false)}
+              onMade={({ task }) =>
+                useAppStore.getState().noteTeamTask({ workspaceId, channelId, threadTs, task })
+              }
+              onShare={share}
+            />
+          </Suspense>
+        </div>
+      ) : null}
+      {mending !== null ? (
+        <ToolDoor
           workspaceId={workspaceId}
-          thread={thread}
-          messages={messages}
-          words={words}
-          spot={spot}
-          canDraft={isWholeRead && dock.reader !== null}
-          onDrafted={dock.foldChat}
-          onClose={closeForm}
-          onSent={() => {
-            closeForm();
-            onSent();
-          }}
+          tool="slack"
+          need="write"
+          act={slackActOfFix({ fix: mending })}
+          onDone={finishMending}
+          onClose={() => setMending(null)}
         />
-      ) : (
+      ) : null}
+      {isMending ? null : (
+        <TeamRefusedReaction refusal={refusedReaction} onMend={mend} onOpen={openInSlack} />
+      )}
+      {isWriting ? (
+        <div className={isMending ? 'hidden' : 'contents'}>
+          <TeamReplyForm
+            key={replyAsks}
+            workspaceId={workspaceId}
+            thread={thread}
+            messages={messages}
+            words={words}
+            spot={spot}
+            canDraft={canDraft}
+            keyLimit={keyLimit}
+            isHidden={isMending}
+            onMend={mend}
+            onDrafted={dock.foldChat}
+            onClose={closeForm}
+            onSent={onSent}
+          />
+        </div>
+      ) : null}
+      {isResting ? (
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-tight">
           <div className="flex min-w-0 grow flex-wrap items-center gap-tight">
             {sessionIds.length > 0 ? (
@@ -128,17 +226,27 @@ export const TeamDock = ({
             {isWholeRead && sessionIds.length === 0 ? (
               <LinkToSessionPicker workspaceId={workspaceId} task={spec.externalTask} />
             ) : null}
+            {isWholeRead ? (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="min-w-0 max-w-full"
+                onClick={openTask}
+              >
+                <span className="min-w-0 truncate">Create a task</span>
+              </Button>
+            ) : null}
           </div>
-          <Button
+          <TeamDockReply
             ref={replyButtonRef}
-            size="sm"
+            keyLimit={keyLimit}
             variant={hasQuestion ? 'secondary' : 'primary'}
-            onClick={() => setIsWriting(true)}
-          >
-            Reply
-          </Button>
+            onReply={() => setIsWriting(true)}
+            onMend={mend}
+            onOpen={openInSlack}
+          />
         </div>
-      )}
+      ) : null}
     </DockFrame>
   );
 };

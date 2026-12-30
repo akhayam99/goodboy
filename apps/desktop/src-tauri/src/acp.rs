@@ -20,6 +20,10 @@ pub(crate) use machine::Turn;
 use machine::{End, Machine, Step};
 
 const EXIT_GRACE: Duration = Duration::from_secs(2);
+#[cfg(not(test))]
+const MODE_WAIT: Duration = Duration::from_secs(20);
+#[cfg(test)]
+const MODE_WAIT: Duration = Duration::from_secs(3);
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -114,9 +118,24 @@ pub(crate) fn drive<S: EventSink>(
     let first = machine.start();
     let mut is_open = apply(sink, live, &mut stdin, first).is_open;
     let mut end = None;
+    let mut mode_deadline = None;
     while is_open && end.is_none() {
-        let Ok(next) = incoming.recv() else {
-            break;
+        let received = match machine.is_waiting_for_mode() {
+            true => {
+                let deadline = *mode_deadline.get_or_insert_with(|| Instant::now() + MODE_WAIT);
+                incoming.recv_timeout(deadline.saturating_duration_since(Instant::now()))
+            }
+            false => incoming.recv().map_err(RecvTimeoutError::from),
+        };
+        let next = match received {
+            Ok(next) => next,
+            Err(RecvTimeoutError::Disconnected) => break,
+            Err(RecvTimeoutError::Timeout) => {
+                let step = machine.on_mode_not_taken();
+                end = step.end;
+                is_open = apply(sink, live, &mut stdin, step).is_open;
+                continue;
+            }
         };
         match next {
             Incoming::Closed => break,
@@ -144,5 +163,5 @@ pub(crate) fn drive<S: EventSink>(
     if end == Some(End::Finished) {
         wait_for_exit(&incoming);
     }
-    crate::process_group::terminate(live.pid);
+    live.tree().terminate();
 }

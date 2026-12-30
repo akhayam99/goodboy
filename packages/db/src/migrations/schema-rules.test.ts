@@ -64,7 +64,8 @@ const EXEMPT_FROM_BASE_COLUMNS: Readonly<Record<string, ReadonlyArray<RuleColumn
   worktree_roots: ['id', 'created_at', 'updated_at'],
 };
 
-const SEARCH_TABLE = /^search_index(_|$)/;
+const SEARCH_TABLE =
+  /^(?:search_index(?:_|$)|meeting_search(?:_(?:config|content|data|docsize|idx))?$)/;
 
 type TableRow = {
   readonly name: string;

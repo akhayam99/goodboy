@@ -41,7 +41,7 @@ fn init_repo(name: &str) -> PathBuf {
     std::fs::write(root.join("tracked.txt"), "base\n").unwrap();
     git_ok(&root, &["add", ".gitignore", "tracked.txt"]);
     git_ok(&root, &["commit", "-m", "base"]);
-    std::fs::canonicalize(root).unwrap()
+    crate::util::native_path::canonicalize(root).unwrap()
 }
 
 fn add_worktree(root: &Path, name: &str) -> PathBuf {
@@ -56,7 +56,36 @@ fn add_worktree(root: &Path, name: &str) -> PathBuf {
             target.to_str().unwrap(),
         ],
     );
-    std::fs::canonicalize(target).unwrap()
+    crate::util::native_path::canonicalize(target).unwrap()
+}
+
+#[test]
+fn removing_through_trash_unregisters_the_worktree_and_leaves_no_trash() {
+    let root = init_repo("trash-remove");
+    let target = add_worktree(&root, "trash");
+    std::fs::write(target.join("scratch.txt"), "x\n").unwrap();
+
+    let result =
+        super::remove_through_trash(&root, &target, &[], &mut |cwd, args| git(cwd, args)).unwrap();
+
+    assert!(matches!(result, WorktreeRemovalResult::Removed { .. }));
+    assert!(!target.exists());
+    let listing = git_ok(&root, &["worktree", "list", "--porcelain"]);
+    assert!(!listing.contains("test/trash"), "{listing}");
+    let leftovers = std::fs::read_dir(target.parent().unwrap())
+        .unwrap()
+        .flatten()
+        .count();
+    assert_eq!(leftovers, 0);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_missing_folder_is_an_error_when_no_retry_is_left() {
+    let root = temp_root("retry-missing");
+
+    assert!(super::remove_dir_all_with(&root.join("gone"), &[]).is_err());
+    let _ = std::fs::remove_dir_all(&root);
 }
 
 fn remove(root: &Path, target: &Path) -> WorktreeRemovalResult {
@@ -147,6 +176,7 @@ fn a_failed_read_of_the_ignored_files_keeps_the_worktree() {
     assert!(target.exists());
 }
 
+#[cfg(not(windows))]
 #[test]
 fn an_ignored_file_written_while_git_retries_stops_the_fallback_delete() {
     let root = init_repo("remove-ignored-late");
@@ -285,6 +315,7 @@ fn unexpected_directory_is_kept() {
     assert!(target.exists());
 }
 
+#[cfg(unix)]
 #[test]
 fn a_lease_taken_through_a_symlinked_path_keeps_the_worktree() {
     let root = init_repo("remove-leased-symlink");
@@ -341,6 +372,7 @@ fn a_released_lease_no_longer_keeps_the_worktree() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
+#[cfg(not(windows))]
 #[test]
 fn fallback_removes_only_the_revalidated_registered_target() {
     let root = init_repo("remove-fallback");
@@ -376,6 +408,7 @@ fn fallback_removes_only_the_revalidated_registered_target() {
     assert!(neighbor.exists());
 }
 
+#[cfg(not(windows))]
 #[test]
 fn fallback_keeps_a_target_that_changes_before_revalidation() {
     let root = init_repo("remove-fallback-swap");
@@ -407,6 +440,25 @@ fn fallback_keeps_a_target_that_changes_before_revalidation() {
         kept_reasons(result),
         vec![WorktreeRemovalReason::UnexpectedDirectory]
     );
+    assert!(target.join("precious.txt").exists());
+}
+
+#[test]
+fn work_that_comes_back_while_git_forgets_the_folder_is_never_deleted() {
+    let root = init_repo("remove-came-back");
+    let target = add_worktree(&root, "came-back");
+    let link = std::fs::read_to_string(target.join(".git")).unwrap();
+
+    let result = super::remove_through_trash(&root, &target, &[], &mut |cwd, args| {
+        if args.starts_with(&["worktree", "remove"]) {
+            std::fs::create_dir_all(&target).unwrap();
+            std::fs::write(target.join(".git"), &link).unwrap();
+            std::fs::write(target.join("precious.txt"), "keep").unwrap();
+        }
+        git(cwd, args)
+    });
+
+    assert!(result.is_err(), "{result:?}");
     assert!(target.join("precious.txt").exists());
 }
 
@@ -466,7 +518,11 @@ fn confirmed_removal_forces_a_dirty_worktree_that_safe_mode_keeps() {
         ]
     );
     assert!(matches!(confirmed, WorktreeRemovalResult::Removed { .. }));
-    assert!(seen.iter().any(|arg| arg == "--force"), "{seen:?}");
+    assert_eq!(
+        seen.iter().any(|arg| arg == "--force"),
+        !cfg!(windows),
+        "{seen:?}"
+    );
     assert!(!target.exists());
     assert_eq!(
         git_ok(&root, &["rev-parse", "--verify", "test/confirmed"]).len(),
@@ -583,4 +639,151 @@ fn a_branch_a_tag_or_an_online_branch_that_holds_the_commits_lets_the_folder_go(
         );
         assert!(!target.exists());
     }
+}
+
+#[test]
+fn only_this_file_asks_git_to_remove_a_checkout() {
+    let elsewhere = crate::util::source_scan::production_hits(
+        &[r#""worktree", "remove""#, "worktree remove"],
+        &["worktree/remove.rs"],
+    );
+    assert!(
+        elsewhere.is_empty(),
+        "remove it with worktree::discard_checkout: {elsewhere:?}"
+    );
+}
+
+#[test]
+fn a_checkout_is_discarded_the_same_way_with_git_and_by_rename() {
+    for is_by_rename in [false, true] {
+        let root = init_repo("discard-checkout");
+        let target = add_worktree(&root, "fix-retry");
+        std::fs::write(target.join("draft.txt"), "mine").unwrap();
+
+        super::discard_checkout_with(&root, &target, is_by_rename, &mut |cwd, args| {
+            git(cwd, args)
+        })
+        .unwrap();
+
+        let left = std::fs::read_dir(target.parent().unwrap()).map_or(0, |found| found.count());
+        assert_eq!(left, 0);
+        let listed = git(&root, &["worktree", "list", "--porcelain"]).unwrap();
+        assert_eq!(listed.matches("worktree ").count(), 1, "{listed}");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+}
+
+#[test]
+fn a_checkout_that_is_already_gone_is_forgotten() {
+    let root = init_repo("discard-gone");
+    let target = add_worktree(&root, "fix-retry");
+    std::fs::remove_dir_all(&target).unwrap();
+
+    super::discard_checkout_with(&root, &target, true, &mut |cwd, args| git(cwd, args)).unwrap();
+
+    let listed = git(&root, &["worktree", "list", "--porcelain"]).unwrap();
+    assert_eq!(listed.matches("worktree ").count(), 1, "{listed}");
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+fn by_rename(root: &Path, target: &Path) -> Result<WorktreeRemovalResult, WorktreeError> {
+    super::remove_through_trash(root, target, &[], &mut |cwd, args| git(cwd, args))
+}
+
+fn is_listed(root: &Path, name: &str) -> bool {
+    git_ok(root, &["worktree", "list", "--porcelain"]).contains(&format!("test/{name}"))
+}
+
+#[test]
+fn removing_one_by_rename_leaves_the_record_of_one_whose_folder_is_away() {
+    let root = init_repo("rename-away");
+    let gone = add_worktree(&root, "gone");
+    let away = add_worktree(&root, "away");
+    let aside = root.join("aside");
+    std::fs::rename(&away, &aside).unwrap();
+
+    assert!(matches!(
+        by_rename(&root, &gone),
+        Ok(WorktreeRemovalResult::Removed { .. })
+    ));
+
+    assert!(!is_listed(&root, "gone"));
+    assert!(is_listed(&root, "away"));
+    std::fs::rename(&aside, &away).unwrap();
+    git_ok(&away, &["status", "--porcelain"]);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn forgetting_one_that_is_gone_leaves_the_record_of_the_other() {
+    let root = init_repo("forget-one");
+    let gone = add_worktree(&root, "gone");
+    let away = add_worktree(&root, "away");
+    std::fs::remove_dir_all(&gone).unwrap();
+    std::fs::rename(&away, root.join("aside")).unwrap();
+
+    super::discard_checkout_with(&root, &gone, true, &mut |cwd, args| git(cwd, args)).unwrap();
+
+    assert!(!is_listed(&root, "gone"));
+    assert!(is_listed(&root, "away"));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_worktree_git_locked_is_neither_renamed_nor_forgotten() {
+    let root = init_repo("rename-locked");
+    let target = add_worktree(&root, "held");
+    git_ok(&root, &["worktree", "lock", target.to_str().unwrap()]);
+
+    assert_eq!(
+        kept_reasons(by_rename(&root, &target).unwrap()),
+        vec![WorktreeRemovalReason::Locked]
+    );
+    assert!(
+        super::discard_checkout_with(&root, &target, true, &mut |cwd, args| git(cwd, args))
+            .is_err()
+    );
+
+    assert!(target.join("tracked.txt").exists());
+    assert!(is_listed(&root, "held"));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_folder_comes_back_when_git_keeps_its_record() {
+    let root = init_repo("rename-back");
+    let target = add_worktree(&root, "back");
+
+    let answer = super::remove_through_trash(&root, &target, &[], &mut |cwd, args| {
+        if args.starts_with(&["worktree", "remove"]) {
+            return Err(not_empty());
+        }
+        git(cwd, args)
+    });
+
+    assert!(answer.is_err(), "{answer:?}");
+    assert!(target.join("tracked.txt").exists());
+    let beside = std::fs::read_dir(target.parent().unwrap()).unwrap().count();
+    assert_eq!(beside, 1);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn an_undone_setup_never_takes_a_folder_of_another_repository() {
+    let root = init_repo("undo-owner");
+    let other = init_repo("undo-other");
+    let own = add_worktree(&root, "own");
+    let foreign = add_worktree(&other, "foreign");
+    let ask = |folder: &Path| {
+        super::refuse_another_repository_with(&root, folder, &mut |cwd, args| git(cwd, args))
+    };
+
+    assert!(ask(&own).is_ok());
+    assert!(ask(&foreign).is_err());
+    std::fs::remove_dir_all(&other).unwrap();
+    std::fs::create_dir_all(&foreign).unwrap();
+    std::fs::write(foreign.join(".git"), "gitdir: /gone/ledger-core\n").unwrap();
+    assert!(ask(&foreign).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+    std::fs::remove_dir_all(other).unwrap();
 }

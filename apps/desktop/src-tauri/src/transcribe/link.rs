@@ -113,7 +113,7 @@ impl ProcessLauncher {
         }
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(crate) fn with_timeouts(mut self, decode: Duration, load: Duration) -> Self {
         self.decode_timeout = decode;
         self.load_timeout = load;

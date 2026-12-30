@@ -169,6 +169,6 @@ that session. A window that didn't connect the tool drops the card too.
 `?scene=connect-gitlab-open`, `-paste`, `-wrong`, `-refused`, `-offline`, `-weak`,
 `-ended`, `-other` and `-done`. `?scene=connect-github-install`, `-code`, `-waiting`,
 `-right`, `-unseen` and `-done`. `?scene=connect-linear-open`, `connect-linear-done`,
-`connect-bitbucket-open`, `connect-jira-choose`, `connect-sentry-open` and
-`connect-slack-weak`. `?scene=connect-chat-need` is the card in a chat. `?scene=accounts-list`,
+`connect-bitbucket-open`, `connect-jira-choose`, `connect-sentry-open`,
+`connect-slack-weak` and `connect-slack-no-reactions`. `?scene=connect-chat-need` is the card in a chat. `?scene=accounts-list`,
 `accounts-repair`, `accounts-first` and `accounts-no-workspace` are the list.

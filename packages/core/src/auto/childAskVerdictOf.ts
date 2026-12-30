@@ -1,6 +1,13 @@
+import { askedCommandOf } from '../permissions/askedCommandOf';
+import { commandToolOf } from '../permissions/commandToolOf';
+import { isShortName } from '../permissions/isShortName';
+import { openedNameOf } from '../permissions/openedNameOf';
 import { bashGrantMatches } from './bashGrantMatches';
+import { queryCallOf } from '../query-call/queryCallOf';
 import type { AutoJobName } from './jobs';
 import { roleToolFlagsOf } from './roleToolFlags';
+import { isAbsolutePath } from '@goodboy/types/helpers';
+import { pathContains } from '../monitoring/pathContains';
 
 export type ChildAskVerdict =
   | Readonly<{ kind: 'row'; fact: string }>
@@ -13,6 +20,7 @@ export type ChildAskVerdictParams = {
   readonly toolName: string;
   readonly input: unknown;
   readonly mountRoots: ReadonlyArray<string>;
+  readonly isWindows: boolean;
 };
 
 const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
@@ -58,13 +66,14 @@ type RowParams = {
   readonly job: AutoJobName | null;
   readonly command: string;
   readonly mountRoots: ReadonlyArray<string>;
+  readonly isWindows: boolean;
 };
 
-const isGrantedByRole = ({ job, command, mountRoots }: RowParams): boolean => {
+const isGrantedByRole = ({ job, command, mountRoots, isWindows }: RowParams): boolean => {
   if (job === null || COMPOUND_SHELL.test(command)) {
     return false;
   }
-  const flags = roleToolFlagsOf({ role: job, mountRoots });
+  const flags = roleToolFlagsOf({ role: job, mountRoots, isWindows });
   const text = command.trim();
   if (!flags.isGrantOnly) {
     return false;
@@ -75,36 +84,66 @@ const isGrantedByRole = ({ job, command, mountRoots }: RowParams): boolean => {
 
 const GRAPHQL_COMMAND = /^gh\s+api\s+graphql/;
 
-const BRIDGE_READ_FACT =
-  'gh api graphql is not run. Read the pull request, its checks and its review threads with `"$GOODBOY_BIN" query github pr`, `pr-checks` and `pr-comments`. Continue the agent.';
+type SystemParams = {
+  readonly isWindows: boolean;
+};
+
+const bridgeReadFactOf = ({ isWindows }: SystemParams): string =>
+  `gh api graphql is not run. Read the pull request, its checks and its review threads with \`${queryCallOf({ isWindows })} github pr\`, \`pr-checks\` and \`pr-comments\`. Continue the agent.`;
 
 type PathParams = {
   readonly path: string;
   readonly mountRoots: ReadonlyArray<string>;
 };
 
-const isInsideMounts = ({ path, mountRoots }: PathParams): boolean =>
-  mountRoots.some((root) => {
-    const base = root.endsWith('/') ? root : `${root}/`;
-    return path === root || path.startsWith(base);
-  });
-
-type SecretParams = {
+type SystemPathParams = {
   readonly path: string;
+  readonly isWindows: boolean;
 };
 
-export const isSecretPath = ({ path }: SecretParams): boolean =>
-  SECRET_ENDINGS.some((ending) => path.endsWith(ending)) ||
-  path.split('/').some((segment) => SECRET_SEGMENTS.has(segment) || segment.startsWith('.env'));
+const hasPlace = ({ path, isWindows }: SystemPathParams): boolean =>
+  isWindows ? isAbsolutePath({ path }) : path.startsWith('/');
+
+const isInsideMounts = ({ path, mountRoots }: PathParams): boolean =>
+  mountRoots.some((root) => pathContains({ root, path }));
+
+type NameParams = {
+  readonly name: string;
+};
+
+const isSecretName = ({ name }: NameParams): boolean =>
+  SECRET_SEGMENTS.has(name) || name.startsWith('.env');
+
+const hasSecretEnding = ({ name }: NameParams): boolean =>
+  SECRET_ENDINGS.some((ending) => name.endsWith(ending));
+
+export const isSecretPath = ({ path, isWindows }: SystemPathParams): boolean => {
+  if (!isWindows) {
+    return (
+      hasSecretEnding({ name: path }) || path.split('/').some((name) => isSecretName({ name }))
+    );
+  }
+  const written = path.toLowerCase().split(/[\\/]/);
+  const opened = written.map((name) => openedNameOf({ name }));
+  return (
+    [written.at(-1) ?? '', opened.at(-1) ?? ''].some((name) => hasSecretEnding({ name })) ||
+    [...written, ...opened].some((name) => isSecretName({ name }) || isShortName({ name }))
+  );
+};
 
 export type ChildAskCallParams = {
   readonly toolName: string;
   readonly input: unknown;
+  readonly isWindows?: boolean;
 };
 
-export const childAskCallOf = ({ toolName, input }: ChildAskCallParams): string => {
-  const command = textOfInput({ input, key: 'command' });
-  if (toolName === 'Bash' && command !== null) {
+export const childAskCallOf = ({
+  toolName,
+  input,
+  isWindows = false,
+}: ChildAskCallParams): string => {
+  const command = askedCommandOf({ toolName, input, isWindows }) ?? '';
+  if (command !== '') {
     return command;
   }
   const path =
@@ -119,13 +158,16 @@ export const childAskVerdictOf = ({
   toolName,
   input,
   mountRoots,
+  isWindows,
 }: ChildAskVerdictParams): ChildAskVerdict => {
-  if (toolName === 'Bash') {
-    const command = textOfInput({ input, key: 'command' });
-    if (command !== null && GRAPHQL_COMMAND.test(command.trim())) {
-      return { kind: 'bridge', fact: BRIDGE_READ_FACT };
+  const tool = commandToolOf({ toolName, isWindows });
+  if (tool !== null) {
+    const command = askedCommandOf({ toolName, input, isWindows }) ?? '';
+    if (GRAPHQL_COMMAND.test(command.trim())) {
+      return { kind: 'bridge', fact: bridgeReadFactOf({ isWindows }) };
     }
-    if (command !== null && isGrantedByRole({ job, command, mountRoots })) {
+    const canBeGranted = tool.shell === 'bash' && command !== '';
+    if (canBeGranted && isGrantedByRole({ job, command, mountRoots, isWindows })) {
       return {
         kind: 'row',
         fact: `The ${job ?? 'job'} grants cover it, so it was not run: ${command}. Continue the agent.`,
@@ -140,7 +182,7 @@ export const childAskVerdictOf = ({
     textOfInput({ input, key: 'file_path' }) ??
     textOfInput({ input, key: 'path' }) ??
     textOfInput({ input, key: 'pattern' });
-  if (path === null || !path.startsWith('/') || isSecretPath({ path })) {
+  if (path === null || !hasPlace({ path, isWindows }) || isSecretPath({ path, isWindows })) {
     return { kind: 'card' };
   }
   if (isInsideMounts({ path, mountRoots })) {

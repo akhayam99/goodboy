@@ -94,7 +94,7 @@ A GitLab merge request merges from Tasks the way it does from its Branch page: w
 
 ### Slack: what agents can do
 
-Decide how far agents go in Slack. They follow the channels you follow in [Team](team.md#your-channels), and you set each action. **Read other public channels** opens the rest, also to replies and reactions. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. Agents work in public channels only, and never start new conversations or send direct messages.
+Decide how far agents go in Slack. They follow the channels you follow in [Team](team.md#your-channels), and you set each action. **Read other public channels** opens the rest, also to replies and reactions. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. A new connection starts both at **Ask first**. When your key can't reply or react, a line under the choices says that agents can't either. Agents work in public channels only, and never start new conversations or send direct messages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-dark.webp">
@@ -107,9 +107,9 @@ Decide how far agents go in Slack. They follow the channels you follow in [Team]
 
 Approve what goes out in Slack from where you already are. Under **Ask first**, the agent's reply waits in the session as a card with the message it answers and the draft. You choose **Send**, **Edit** or **Discard**. A reaction waits the same way, with its emoji.
 
-One press sends once, even when another window or your phone presses with you. If Slack refuses, the draft stays with the reason under it.
+One press sends once, even when another window or your phone presses with you. If Slack refuses, the draft stays with the reason, and with the button that helps when there is one.
 
-If Slack doesn't answer, Goodboy looks in the thread. When the message isn't there, the card says it may have been sent. You choose **Open in Slack**, **Send again** or **Discard**. Goodboy never sends it again without you.
+If Slack doesn't answer, or something on the network answers in its place, Goodboy looks in the thread. When the message isn't there, the card says it may have been sent. You choose **Open in Slack**, **Send again** or **Discard**. Goodboy never sends it again without you.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-reply-dark.webp">

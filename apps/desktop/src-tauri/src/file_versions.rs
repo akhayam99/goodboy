@@ -580,7 +580,8 @@ fn ensure_session_root(session_dir: &str, session_id: &str) -> Result<PathBuf, F
         return Err(FileVersionsError::SessionDirNotFound);
     }
     let root = PathBuf::from(trimmed);
-    let canonical = fs::canonicalize(root).map_err(|_| FileVersionsError::SessionDirNotFound)?;
+    let canonical = crate::util::native_path::canonicalize(root)
+        .map_err(|_| FileVersionsError::SessionDirNotFound)?;
     if !canonical.is_dir() {
         return Err(FileVersionsError::SessionDirNotFound);
     }
@@ -722,7 +723,7 @@ fn resolve_session_path(
     for component in parent_components {
         let next = current.join(component);
         if next.exists() {
-            let canonical = fs::canonicalize(&next)?;
+            let canonical = crate::util::native_path::canonicalize(&next)?;
             if !canonical.starts_with(session_root) {
                 return Err(FileVersionsError::PathEscapesSession);
             }
@@ -741,7 +742,7 @@ fn resolve_session_path(
     if !target.exists() {
         return Ok(target);
     }
-    let canonical = fs::canonicalize(&target)?;
+    let canonical = crate::util::native_path::canonicalize(&target)?;
     if !canonical.starts_with(session_root) {
         return Err(FileVersionsError::PathEscapesSession);
     }
@@ -1035,8 +1036,7 @@ mod tests {
         assert_eq!(first.run_id, RUN_ID);
         assert_eq!(
             first.session_dir,
-            session_root
-                .canonicalize()
+            crate::util::native_path::canonicalize(&session_root)
                 .unwrap()
                 .to_string_lossy()
                 .to_string()

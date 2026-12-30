@@ -38,32 +38,31 @@ describe('teamLaunchSpecOf', () => {
   });
 
   it.each([
-    [
-      { ...PUBLIC, kind: 'private' },
-      '#payments-api',
-      'Thread in #payments-api',
-      'Slack thread in #payments-api',
-    ],
-    [
-      { kind: 'direct', name: 'Ada', label: 'Ada', isTalk: true },
-      'Ada',
-      'Messages with Ada',
-      'Slack messages with Ada',
-    ],
+    [{ ...PUBLIC, kind: 'private' }, '#payments-api', 'Slack thread'],
+    [{ kind: 'direct', name: 'Ada', label: 'Ada', isTalk: true }, 'Ada', 'Slack messages'],
   ] as const)(
     'keeps private words in the goal only, and asks no brief for them',
-    (spot, identifier, title, heading) => {
-      const { goalSeed, externalTask, briefSource } = specOf(spot);
+    (spot, identifier, title) => {
+      const { goalSeed, externalTask, briefSource, title: proposed } = specOf(spot);
 
       expect(briefSource).toBeNull();
       expect(externalTask).toMatchObject({ identifier, title });
       expect(JSON.stringify(externalTask)).not.toContain('refund');
-      expect(goalSeed).toBe(`${heading}\n\nAda: The refund is one cent short`);
+      expect(proposed).toBe(title);
+      expect(goalSeed).toBe(`${title}\n\nAda: The refund is one cent short`);
     },
   );
 
   it('covers a key in the goal, in the name of the task and in the brief', () => {
     expect(JSON.stringify(specOf(PUBLIC, `${KEY} is the key`))).not.toContain('ghp_');
     expect(JSON.stringify(specOf(PUBLIC, `${'word '.repeat(395)}${KEY}`))).not.toContain('ghp_');
+  });
+
+  it('covers a key whose own signs look like the marks of Slack', () => {
+    const signs = 'a1b2'.repeat(4);
+    const spec = specOf(PUBLIC, `glpat-_${signs}_-ab is the key`);
+
+    expect(spec.externalTask?.title).toBe('[secret] is the key');
+    expect(JSON.stringify(spec)).not.toContain(signs);
   });
 });

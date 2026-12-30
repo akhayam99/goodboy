@@ -11,6 +11,7 @@ import { loadMountViews, requireMountView } from './mountViews';
 import { resolveMountBaseBranch, selectMountBranchObservation } from './selectors';
 import { switchMount } from './switchMount';
 import type { GetFn, ResolveMountBranchInput, SetFn } from './types';
+import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
 
 type GuardParams = {
   readonly worktreePath: string;
@@ -66,6 +67,13 @@ const refuseWhenBusy = async ({ worktreePath, baseBranch }: GuardParams): Promis
   }
 };
 
+type AtParams = Pick<HolderParams, 'view'> & {
+  readonly path: string;
+};
+
+const isAt = ({ view, path }: AtParams): boolean =>
+  view.worktreePath !== null && isSamePlace({ path: view.worktreePath, other: path });
+
 const refuseWhenHeldByAnotherMount = async ({
   views,
   view,
@@ -74,11 +82,11 @@ const refuseWhenHeldByAnotherMount = async ({
   const holderPath = await worktreeBranchHolder({ repoPath: view.repoRoot, branch }).catch(
     () => null,
   );
-  if (holderPath === null || holderPath === view.worktreePath) {
+  if (holderPath === null || isAt({ view, path: holderPath })) {
     return;
   }
   const holder = views.find(
-    (candidate) => candidate.id !== view.id && candidate.worktreePath === holderPath,
+    (candidate) => candidate.id !== view.id && isAt({ view: candidate, path: holderPath }),
   );
   if (holder === undefined) {
     return;

@@ -107,6 +107,7 @@ describe('useVoiceTalkKey', () => {
         },
         hints: { offered: ['it', 'en'], settled: 'it' },
         isQuiet: true,
+        awaited: [],
       },
     ]);
     expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
@@ -196,6 +197,7 @@ describe('useVoiceTalkKey', () => {
         },
         hints: { offered: ['it', 'en'], settled: 'it' },
         isQuiet: true,
+        awaited: [],
       },
     ]);
   });

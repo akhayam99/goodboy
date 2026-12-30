@@ -176,7 +176,8 @@ const armStall = ({ set, get, providerId, run }: StepParams): void => {
 };
 
 const runInstall = async ({ set, get, providerId, run }: StepParams): Promise<boolean> => {
-  const command = resolveLifecycleCommand(providerId, 'install');
+  const picked = resolveLifecycleCommand(providerId, 'install');
+  const command = picked.command;
   const kindBefore = get().providers.find((provider) => provider.id === providerId)?.errorKind;
   const wasBroken = kindBefore === 'timeout' || kindBefore === 'exit';
   patchConnect({ set, providerId, patch: { phase: 'working', step: 'install', command } });
@@ -350,7 +351,8 @@ const enterHandoff = ({ set, get, providerId, run, url }: EnterHandoffParams): v
 };
 
 const runLogin = async ({ set, get, providerId, run, capability }: LoginParams): Promise<void> => {
-  const command = resolveLifecycleCommand(providerId, 'login');
+  const picked = resolveLifecycleCommand(providerId, 'login');
+  const command = picked.command;
   patchConnect({
     set,
     providerId,

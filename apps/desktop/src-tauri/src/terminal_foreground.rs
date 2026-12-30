@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 
+#[cfg_attr(not(any(unix, test)), allow(dead_code))]
 const MAX_COMMAND_CHARS: usize = 200;
 
+#[cfg_attr(not(any(unix, test)), allow(dead_code))]
 pub(crate) fn parse_ps_args(text: &str) -> HashMap<u32, String> {
     text.lines()
         .filter_map(|line| {
@@ -43,7 +45,7 @@ pub(crate) fn commands_of(_pids: &[u32]) -> HashMap<u32, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{commands_of, parse_ps_args};
+    use super::parse_ps_args;
 
     #[test]
     fn a_ps_row_becomes_the_pid_and_its_whole_command_line() {
@@ -75,9 +77,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn no_pids_ask_ps_nothing_and_a_live_pid_reports_its_command() {
-        assert!(commands_of(&[]).is_empty());
+        assert!(super::commands_of(&[]).is_empty());
         let me = std::process::id();
-        let found = commands_of(&[me]);
+        let found = super::commands_of(&[me]);
         assert!(found.get(&me).is_some_and(|command| !command.is_empty()));
     }
 }

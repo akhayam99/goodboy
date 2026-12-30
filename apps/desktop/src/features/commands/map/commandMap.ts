@@ -9,6 +9,7 @@ import { INTEGRATION_COMMANDS } from './integrationCommands';
 import { LEAD_COMMANDS } from './leadCommands';
 import { LOOK_COMMANDS } from './lookCommands';
 import { MAIL_COMMANDS } from './mailCommands';
+import { TEAM_COMMANDS } from './teamCommands';
 import { MENU_COMMANDS } from './menuCommands';
 import { NAVIGATION_COMMANDS } from './navigationCommands';
 import { RECORD_COMMANDS } from './recordCommands';
@@ -35,6 +36,7 @@ import { PLAN_COMMENTS_DISCARD } from './planCommentsDiscard';
 import { WORK_BOARD_COMMANDS } from './workBoardCommands';
 import { WATCH_COMMANDS } from './watchCommands';
 import { WORKTREE_COMMANDS } from './worktreeCommands';
+import { isOffered } from '../../../shared/platform/isOffered';
 
 export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...NAVIGATION_COMMANDS,
@@ -57,7 +59,7 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...RECORD_COMMANDS,
   ...WORK_SURFACE_COMMANDS,
   ...CHAT_COMMANDS,
-  ...PORT_COMMANDS,
+  ...(isOffered({ thing: 'monitoring' }) ? PORT_COMMANDS : []),
   ...MOUNT_COMMANDS,
   ...ARTIFACT_COMMANDS,
   ...EXPLORE_FILE_COMMANDS,
@@ -73,4 +75,5 @@ export const COMMAND_MAP: ReadonlyArray<AnyVoiceCommand> = [
   ...WATCH_COMMANDS,
   ...PROJECT_COMMANDS,
   ...MAIL_COMMANDS,
+  ...TEAM_COMMANDS,
 ];

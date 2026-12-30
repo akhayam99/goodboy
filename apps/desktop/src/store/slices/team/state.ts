@@ -3,8 +3,10 @@ import type {
   TeamChannelRead,
   TeamMark,
   TeamPerson,
+  TeamThreadKey,
   WorkspaceId,
 } from '@goodboy/types';
+import type { SlackRefusal } from '../../../features/integrations/slack/slackRefusalTypes';
 import type { MailReader } from '../../../features/mail/work/mailWorkTypes';
 import type { TeamRow } from '../../../features/team/rows/teamRowTypes';
 import type {
@@ -13,6 +15,7 @@ import type {
   TeamThreadFailure,
 } from '../../../features/team/rows/teamSnapshot';
 import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
+import type { CreatedTask } from '../../../features/tracker-create/trackerCreateTypes';
 
 export type TeamWaiting = Readonly<{
   count: number;
@@ -35,7 +38,7 @@ export type TeamFeed = TeamKept &
     waiting: TeamWaiting | null;
   }>;
 
-export type TeamFailure = 'key' | 'away';
+export type TeamFailure = 'key' | 'mac' | 'away';
 
 export type TeamDraft = Readonly<{
   readBy: MailReader;
@@ -47,9 +50,15 @@ export type TeamDraft = Readonly<{
 export type TeamReply = Readonly<{
   text: string;
   step: 'writing' | 'sending' | 'refused' | 'unsure';
-  reason: string | null;
+  refusal: SlackRefusal | null;
   sinceTs: string | null;
   draft: TeamDraft | null;
+}>;
+
+export type TeamAsk = Readonly<{
+  key: string;
+  goal: string;
+  askedAt: number;
 }>;
 
 export type TeamState = {
@@ -60,6 +69,9 @@ export type TeamState = {
   readonly teamReplies: Readonly<Partial<Record<string, TeamReply>>>;
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
   readonly teamChats: Readonly<Partial<Record<string, ReadonlyArray<TeamChatTurn>>>>;
+  readonly teamTasks: Readonly<Partial<Record<string, CreatedTask>>>;
+  readonly teamAsks: Readonly<Partial<Record<WorkspaceId, TeamAsk>>>;
+  readonly teamOnScreen: Readonly<Partial<Record<WorkspaceId, TeamThreadKey | null>>>;
 };
 
 export const teamInitialState: TeamState = {
@@ -70,4 +82,7 @@ export const teamInitialState: TeamState = {
   teamReplies: {},
   teamReactions: {},
   teamChats: {},
+  teamTasks: {},
+  teamAsks: {},
+  teamOnScreen: {},
 };

@@ -81,6 +81,7 @@ describe('the lent tabs a Lead prompt names', () => {
       open: openTabsOf({ state: store.getState(), sessionId: SESSION }),
       isBridgeServing: true,
       canWork: true,
+      isWindows: false,
     });
 
     expect(tabs).toEqual([{ tabId: 'live-1', origin: ORIGIN }]);

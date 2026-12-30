@@ -14,13 +14,13 @@ The rules here are the ones a reviewer can cite and a cargo test can check. A ru
 
 ## R5: processes and signals
 
-- A process is started, waited for, signalled and stopped under `proc/` only. `proc/spawn.rs` starts a piped child, `proc/pty.rs` owns a pty session (`stop`, `wait_for_exit`, `PtyInput`), `proc/probe.rs` runs a short tool call with a deadline, `proc/reap.rs` ends everything a spawn started and `proc/open.rs` opens a file, a folder or an address with the OS.
+- A process is started, waited for, signalled and stopped under `proc/` only. `proc/tree.rs` owns a program and all it starts, on every system: `start` takes a road (`Run`, `Shell` or `Tool`) that says what may outlive it. `proc/program.rs` builds the command, never a bare `Command::new`. `proc/spawn.rs` starts a piped child, `proc/pty.rs` owns a pty session (`stop`, `wait_for_exit`, `PtyInput`), `proc/probe.rs` runs a short tool call with a deadline, `proc/reap.rs` ends everything a spawn started and `proc/open.rs` opens a file, a folder or an address with the OS.
 - `proc/signal.rs` is the only place that sends a signal or asks whether a pid is alive: `exists`, `is_reachable`, `send`, `send_to_group`, `group_has_members`, `session_of`. It refuses pid 0 and 1.
 - A pty session is stopped with `proc::pty::stop`, which signals the whole session by tag before it kills the leader. Killing the leader alone leaves its grandchildren holding ports.
 - A wait on a child never holds the lock the close and cancel paths need: `wait_for_exit` polls `try_wait` and takes the lock for one poll at a time. A write to a pty goes through `PtyInput`, a bounded queue with its own writer thread, so a child that never reads cannot block a command.
 - An address or a path is opened through `proc::open::open_target`, `open_path` and `reveal`. `open_path` refuses an executable (`util/open_guard.rs`); `open_target` is for an http(s) address a caller already checked.
-- A detached child is reaped by `proc::detach::detach`.
-- Guard: `rust-spawn-sites` counts `.spawn()` and `.kill()` outside `proc/` and only falls.
+- A program that must outlive the app is started by `proc::detach::launch`, which also reaps it.
+- Guards: `rust-spawn-sites` counts `.spawn()` and `.kill()` outside `proc/` and only falls. `proc::program::tests::every_program_is_built_here_in_production_code` allows no bare `Command::new` anywhere else.
 
 ## R6: one clock, one launcher
 
@@ -31,7 +31,7 @@ The rules here are the ones a reviewer can cite and a cargo test can check. A ru
 
 ## R7: unsafe
 
-- `unsafe` lives in `proc/` and `platform/`, wrapped in a function whose name states the invariant (`exists`, `send_to_group`, `session_of`). A caller elsewhere calls that function. A comment is not the way to justify a block.
+- `unsafe` lives in `proc/` and `platform/`, wrapped in a function whose name states the invariant (`exists`, `send_to_group`, `session_of`). A caller elsewhere calls that function. A comment is not the way to justify a block. A Windows handle is held by a type that closes it (`ProcessHandle`, `Job`, `SystemMemory`), and a block does one call.
 - Guard: `proc::signal::tests::unsafe_outside_proc_never_grows_and_the_baseline_follows_it_down` counts the production lines with `unsafe` outside those folders against the per-file table in that test. The count only falls: lower the table in the same commit that removes a block.
 
 ## R9: wire structs

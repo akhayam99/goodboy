@@ -1,7 +1,9 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { IntegrationGlyphProvider } from '../../shared/components/IntegrationGlyph';
 import type { GithubRight } from '../integrations/github/signIn';
+import type { SlackAct } from '../integrations/slack/slackRefusalTypes';
 import type { ConnectNeed } from './connectNeed';
+import { connectNeedOf } from './connectNeedOf';
 import { ConnectTool } from './ConnectTool';
 import { GithubConnect } from './tools/GithubConnect';
 
@@ -10,6 +12,7 @@ type Props = {
   readonly tool: IntegrationGlyphProvider;
   readonly need?: ConnectNeed;
   readonly right?: GithubRight | null;
+  readonly act?: SlackAct;
   readonly onDone: () => void;
   readonly onClose: () => void;
 };
@@ -17,8 +20,9 @@ type Props = {
 export const ToolDoor = ({
   workspaceId,
   tool,
-  need = 'read',
+  need = connectNeedOf({ tool }),
   right = null,
+  act = 'reply',
   onDone,
   onClose,
 }: Props) =>
@@ -40,6 +44,7 @@ export const ToolDoor = ({
       workspaceId={workspaceId}
       tool={tool}
       need={need}
+      act={act}
       onDone={onDone}
       onClose={onClose}
     />

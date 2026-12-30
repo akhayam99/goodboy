@@ -10,7 +10,10 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use crate::repo::{has_commit, is_repo_root};
-use crate::worktree::{git, ignored_files_at_risk, in_progress_operation};
+use crate::worktree::{
+    delete_what_git_left, discard_own_worktree, git, ignored_files_at_risk, in_progress_operation,
+    prune_what_git_left,
+};
 use clear::{
     align_main, checked_snapshot, clear_root, recover, rev, verified_worktree,
     worktree_under_goodboy,
@@ -183,20 +186,17 @@ pub struct RollbackReport {
 }
 
 fn remove_worktree(root: &Path, worktree_path: &Path, left: &mut Vec<NotUndone>) {
-    let path_text = worktree_path.to_string_lossy();
-    if let Err(error) = git(root, &["worktree", "remove", "--force", path_text.as_ref()]) {
+    if let Err(error) = discard_own_worktree(root, worktree_path) {
         left.push(NotUndone::WorktreeNotRemoved {
             message: error.to_string(),
         });
     }
-    if worktree_path.exists() {
-        if let Err(error) = std::fs::remove_dir_all(worktree_path) {
-            left.push(NotUndone::FolderNotRemoved {
-                message: error.to_string(),
-            });
-        }
+    if let Err(error) = delete_what_git_left(worktree_path) {
+        left.push(NotUndone::FolderNotRemoved {
+            message: error.to_string(),
+        });
     }
-    if let Err(error) = git(root, &["worktree", "prune"]) {
+    if let Err(error) = prune_what_git_left(root) {
         left.push(NotUndone::PruneFailed {
             message: error.to_string(),
         });

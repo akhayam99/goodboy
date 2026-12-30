@@ -1,4 +1,5 @@
-import { exactGrantOf, toolClassOf } from '@goodboy/core/permissions';
+import { exactGrantOf } from '@goodboy/core/permissions';
+import { askReader } from '../../../shared/platform/askReader';
 
 type Params = {
   readonly grants: ReadonlyArray<unknown>;
@@ -12,7 +13,7 @@ const READ_GRANT_OPEN = 'Read(';
 
 const isExactRead = ({ grant }: GrantParams): boolean => {
   const exact = exactGrantOf({ grant });
-  return exact !== null && toolClassOf({ toolName: exact.tool }) === 'read';
+  return exact !== null && askReader().toolClassOf({ toolName: exact.tool }) === 'read';
 };
 
 const isScopedReadGrant = ({ grant }: GrantParams): boolean =>

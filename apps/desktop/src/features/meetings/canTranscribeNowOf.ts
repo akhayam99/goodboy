@@ -1,4 +1,5 @@
 import type { CalendarEvent } from '@goodboy/types';
+import { isOffered } from '../../shared/platform/isOffered';
 
 type Params = {
   readonly event: CalendarEvent;
@@ -6,6 +7,7 @@ type Params = {
 };
 
 export const canTranscribeNowOf = ({ event, now }: Params): boolean =>
+  isOffered({ thing: 'transcripts' }) &&
   !event.isAllDay &&
   !event.isBusyOnly &&
   event.status !== 'cancelled' &&

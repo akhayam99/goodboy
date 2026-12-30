@@ -6,9 +6,10 @@ import { slackUnsureTextOf } from '../slackUnsureTextOf';
 
 type Props = {
   readonly draft: IntegrationDraft;
+  readonly isLimitShown: boolean;
 };
 
-export const SlackThreadDraft = ({ draft }: Props) => {
+export const SlackThreadDraft = ({ draft, isLimitShown }: Props) => {
   const isUnsure = isSlackDraftUnsure({ draft });
 
   return (
@@ -18,7 +19,7 @@ export const SlackThreadDraft = ({ draft }: Props) => {
       title={isUnsure ? slackUnsureTextOf({ draft }) : 'Drafted by an agent'}
       body={draft.body}
     >
-      <SlackDraftAnswerRow draft={draft} body={draft.body} />
+      <SlackDraftAnswerRow draft={draft} body={draft.body} isLimitShown={isLimitShown} />
     </Notice>
   );
 };

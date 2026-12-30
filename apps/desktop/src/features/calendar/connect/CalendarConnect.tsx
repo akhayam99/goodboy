@@ -1,4 +1,4 @@
-import { currentPlatform } from '../../../shared/platform';
+import { isOffered } from '../../../shared/platform/isOffered';
 import { CalendarConnectActions } from './CalendarConnectActions';
 import { ConnectSection } from './ConnectSection';
 
@@ -12,7 +12,7 @@ export const CalendarConnect = ({ onConnected }: Props) => (
       See your meetings beside your agents.
     </p>
     <CalendarConnectActions
-      isMacOffered={currentPlatform() === 'darwin'}
+      isMacOffered={isOffered({ thing: 'systemCalendar' })}
       onConnected={onConnected}
     />
   </ConnectSection>

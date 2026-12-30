@@ -1,5 +1,8 @@
 import { NAMES } from '../utils/names';
 import type { ShortcutEntry } from './registry';
+import { isOffered } from '../platform/isOffered';
+
+const SPOKEN = isOffered({ thing: 'talking' }) ? 'voice ' : '';
 
 export const VOICE_SHORTCUTS = {
   'assistant.open': {
@@ -15,31 +18,32 @@ export const VOICE_SHORTCUTS = {
     label: 'Start listening, or hold to talk',
     plane: 'app',
     group: 'general',
+    needs: 'talking',
   },
   'voice.confirmStep': {
     combo: 'Enter',
-    label: 'Confirm the voice step',
+    label: `Confirm the ${SPOKEN}step`,
     plane: 'pane',
     group: 'general',
     scope: 'voiceCard',
   },
   'voice.pickFirst': {
     combo: 'Digit1',
-    label: 'Pick the first voice choice',
+    label: `Pick the first ${SPOKEN}choice`,
     plane: 'pane',
     group: 'general',
     scope: 'voiceCard',
   },
   'voice.pickSecond': {
     combo: 'Digit2',
-    label: 'Pick the second voice choice',
+    label: `Pick the second ${SPOKEN}choice`,
     plane: 'pane',
     group: 'general',
     scope: 'voiceCard',
   },
   'voice.pickThird': {
     combo: 'Digit3',
-    label: 'Pick the third voice choice',
+    label: `Pick the third ${SPOKEN}choice`,
     plane: 'pane',
     group: 'general',
     scope: 'voiceCard',

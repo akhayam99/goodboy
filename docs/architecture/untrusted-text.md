@@ -96,6 +96,14 @@ A mail is stranger text. The builders in
   and nothing of the mail, on a provider the app can hold to reading. A session gets the mail only when the person asks,
   inside `untrustedBlock`, and starts at initiative level 2.
 
+The draft of a task (`taskDraftOf` in `apps/desktop/src/features/tracker-create/`)
+goes through the same readers with the same frame and the same mask, for a
+thread as for a mail. The quote comes masked and framed from its source
+(`threadTaskSourceOf`, `mailTaskSourceOf`), and the answer is masked again. A
+link the quote does not hold is refused. `harmlessTaskTextOf` drops an `@` before
+a name and a `/` that starts a line, in the draft and in the title that stands in
+for it, so a stranger's words cannot ping anyone on the host or give it an order.
+
 A Slack thread follows the same rules in `apps/desktop/src/features/team/work/`.
 `threadQuoteOf` masks each message on its own before any cut, because the mask
 reads 20,000 characters at most, and frames each one apart. `maskKeys` runs on
@@ -114,7 +122,11 @@ through `harmlessMentionsOf` (`packages/core`), the twin of the Rust one, so
 - **A throw.** `Markdown` logs it and shows that block's raw text in a `<pre>`;
   the rest of the window stays alive, and the next text parses again.
 - **Redaction.** The `redactReport` patterns over a stranger's text (URL
-  scheme, scp remote, email) bound every repeat.
+  scheme, scp remote, email) bound every repeat. On macOS and Linux
+  `redactUnixPaths` ends a path at the first space. On Windows a user name holds
+  spaces, so `redactWindowsPaths` reads the text once with no regex over the
+  length of a path: a space goes on when a separator follows, and a last name
+  that isn't a file takes the words after it, so a doubt hides more.
 
 A new pattern over untrusted text bounds its repeats and gets a
 pathological-input case in a perf test (`MarkdownDepth.test.tsx`,

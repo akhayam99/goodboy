@@ -1,20 +1,31 @@
 import type { VoiceTurnItem } from '@goodboy/types';
-import { hasMailRead } from './hasMailRead';
-import { MAIL_NOT_KEPT } from './MAIL_NOT_KEPT';
+import type { VoiceHistoryStepEntry } from '../../../store/slices/voice/state';
+import { stepsEndOf } from '../loop/stepsEndOf';
+import { hasConsentRead } from '../privateReads/hasConsentRead';
+import { notKeptLineOf } from '../privateReads/notKeptLineOf';
+import type { PrivateReadId } from '../privateReads/privateReadTypes';
 
-type Params = { readonly items: ReadonlyArray<VoiceTurnItem> };
+type Params = {
+  readonly items: ReadonlyArray<VoiceTurnItem>;
+  readonly steps: ReadonlyArray<VoiceHistoryStepEntry>;
+  readonly reads: ReadonlyArray<PrivateReadId>;
+};
 
-export const keptItemsOf = ({ items }: Params): ReadonlyArray<VoiceTurnItem> => {
-  if (!hasMailRead({ items })) {
-    return items;
-  }
-  return items.map((item): VoiceTurnItem => {
-    if (item.kind === 'answer') {
-      return { ...item, markdown: MAIL_NOT_KEPT, refs: [] };
-    }
-    if (item.kind === 'choice') {
-      return { ...item, question: MAIL_NOT_KEPT, options: [] };
-    }
-    return item;
-  });
+export const keptItemsOf = ({ items, steps, reads }: Params): ReadonlyArray<VoiceTurnItem> => {
+  const line = notKeptLineOf({ reads });
+  const isEndRetold = hasConsentRead({ reads }) && steps.length > 0;
+  return items
+    .filter((item) => item.kind !== 'reportOffer')
+    .map((item): VoiceTurnItem => {
+      if (item.kind === 'answer') {
+        return { ...item, markdown: line, refs: [] };
+      }
+      if (item.kind === 'choice') {
+        return { ...item, question: line, options: [] };
+      }
+      if (item.kind === 'end' && isEndRetold && item.isStopped !== true) {
+        return { ...item, text: stepsEndOf({ steps }) };
+      }
+      return item;
+    });
 };

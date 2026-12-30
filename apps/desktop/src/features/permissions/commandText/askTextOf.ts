@@ -1,6 +1,6 @@
+import { askReader } from '../../../shared/platform/askReader';
 import { formatRequestInput } from '../formatRequestInput';
-import { askedCommandOf } from './askedCommandOf';
-import { hasUnknownBashField } from './hasUnknownBashField';
+import { hasUnknownCommandField } from './hasUnknownCommandField';
 
 type Params = {
   readonly toolName: string;
@@ -8,5 +8,5 @@ type Params = {
 };
 
 export const askTextOf = ({ toolName, input }: Params): string | null =>
-  (toolName === 'Bash' && !hasUnknownBashField({ input }) ? askedCommandOf({ input }) : null) ??
+  (hasUnknownCommandField({ input }) ? null : askReader().askedCommandOf({ toolName, input })) ??
   formatRequestInput({ input });

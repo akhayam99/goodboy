@@ -48,9 +48,20 @@ Before you change something that looks wrong:
 ## Provider CLIs and processes
 
 - [Copilot gets no classic token](traps/providers.md#copilot-gets-no-classic-token)
+- [Windows never spawns the extensionless npm shim](traps/providers.md#on-windows-the-extensionless-npm-shim-is-never-spawned)
+- [Windows batch files never take user text](traps/providers.md#on-windows-a-batch-file-never-takes-user-text)
+- [Windows portable-pty needs program, PATH, folder](traps/providers.md#on-windows-portable-pty-needs-a-resolved-program-a-path-and-a-checked-folder)
+- [Windows pty output never ends while the console is open](traps/providers.md#on-windows-a-ptys-output-never-ends-while-its-console-is-open)
+- [Windows pty child without a job keeps its children](traps/providers.md#on-windows-a-pty-child-spawned-without-a-job-keeps-its-children-alive)
+- [Windows pty nobody answers stalls on the cursor query](traps/providers.md#on-windows-a-pty-nobody-answers-stalls-on-the-cursor-query)
+- [Windows runs are swept only after their leader ended](traps/providers.md#on-windows-the-first-process-of-a-run-can-still-be-running-when-its-pipe-closes)
+- [Windows `$?` after Out-Null is the pipe's](traps/providers.md#on-windows--after--out-null-is-the-pipes-not-the-commands)
+- [Windows credentials hold 2560 bytes](traps/providers.md#on-windows-a-saved-credential-holds-2560-bytes)
+- [creation_flags replaces, it does not add](traps/providers.md#creation_flags-replaces-it-does-not-add)
 - [A spawned Claude never thinks it is nested](traps/providers.md#a-spawned-claude-never-thinks-it-is-nested)
 - [stderr drains on its own thread](traps/providers.md#a-turn-drains-stderr-on-its-own-thread)
 - [The query socket has its own folder](traps/providers.md#the-query-socket-sits-in-its-own-folder)
+- [Windows query pipe has its own DACL, never probed](traps/providers.md#on-windows-the-query-pipe-needs-its-own-dacl-and-is-never-probed)
 - [Codex needs the worktree's own git folder](traps/providers.md#codex-needs-the-own-git-folder-of-a-linked-worktree-not-only-the-common-one)
 - [Read-only Cursor takes trust, never force](traps/providers.md#a-read-only-cursor-run-takes-the-trust-flag-never-the-force-flag)
 - [Claude allow rules name paths](traps/providers.md#a-claude-allow-rule-names-a-path-never-a-variable)
@@ -85,6 +96,10 @@ Before you change something that looks wrong:
 - [Uncommitted work never moves with clean or stash](traps/git.md#uncommitted-work-never-moves-with-git-clean-or-git-stash)
 - [An install never goes through a link](traps/git.md#an-install-never-goes-through-a-link)
 - [A push fix outlives its card](traps/git.md#a-push-fix-outlives-its-card)
+- [Windows removes a worktree by renaming it first](traps/git.md#on-windows-a-worktree-is-removed-by-renaming-it-first)
+- [Windows git calls turn long paths on](traps/git.md#on-windows-every-git-call-turns-long-paths-on)
+- [Windows paths compare through native_path](traps/git.md#on-windows-compare-paths-with-native_path)
+- [Windows dependency links fall back to a junction](traps/git.md#on-windows-a-dependency-link-falls-back-to-a-junction)
 
 ### History stashes are shared across worktrees
 
@@ -201,6 +216,7 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [A session marker has two shapes](traps/folders.md#a-plain-folder-session-marker-has-two-shapes)
 - [A session marker is never missing](traps/folders.md#a-session-marker-is-never-missing)
 - [Only its own session removes a folder](traps/folders.md#a-session-folder-is-removed-only-by-its-own-session)
+- [Windows moves a folder whole or keeps it](traps/folders.md#windows-moves-a-folder-whole-or-keeps-it)
 - [Before copies keep their old place](traps/folders.md#the-before-copies-keep-their-old-place)
 - [Folder history is not where agents write](traps/folders.md#history-of-a-folder-is-not-where-an-agent-may-write)
 - [Materialize needs the saved copy](traps/folders.md#the-materialize-bridge-needs-the-folders-saved-copy)
@@ -226,6 +242,7 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [A parked drawer is still mounted](traps/ui.md#a-parked-drawer-is-still-mounted)
 - [New drawer actions host](traps/ui.md#new-drawer-actions-host)
 - [A fold is a view, never a write](traps/ui.md#a-fold-is-a-view-never-a-write)
+- [Platform reads the user agent](traps/ui.md#the-platform-comes-from-the-user-agent-and-darwin-contains-win)
 - [Ask is a grid cell](traps/ui.md#ask-is-a-cell-of-the-grid)
 - [Menu bar and web view share Command keys](traps/ui.md#the-menu-bar-and-the-web-view-share-every-command-key)
 - [A right click reads the earlier selection](traps/ui.md#a-right-click-reads-the-selection-held-before-the-press)

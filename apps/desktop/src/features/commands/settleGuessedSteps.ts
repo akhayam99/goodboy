@@ -17,6 +17,7 @@ type Params = {
   readonly shouldDedupe?: boolean;
   readonly answerTo?: AnswerTo | undefined;
   readonly focus?: ReadonlyArray<VoiceFocusRef>;
+  readonly isSpoken?: boolean;
 };
 
 type StepParams = {
@@ -34,6 +35,7 @@ export const settleGuessedSteps = ({
   shouldDedupe = true,
   answerTo,
   focus = [],
+  isSpoken = false,
 }: Params): ReadonlyArray<PlanInputStep> | null => {
   const once = retargetSiteSteps({
     text,
@@ -49,5 +51,5 @@ export const settleGuessedSteps = ({
     .map((step) => retargetIssueStep({ step, state, text, focus }));
   return isConfirmVerbMiss({ text, steps: once, commands })
     ? null
-    : withOwnWords({ steps: once, commands, said: text, answerTo });
+    : withOwnWords({ steps: once, commands, said: text, answerTo, isSpoken });
 };

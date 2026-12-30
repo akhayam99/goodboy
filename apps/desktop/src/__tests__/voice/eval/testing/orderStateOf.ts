@@ -11,6 +11,7 @@ const ACCOUNT = 'eval-account';
 type Params = {
   readonly order: SavedOrder;
   readonly workspaceId: WorkspaceId;
+  readonly settings?: AppStore['settings'];
 };
 
 type ProviderParams = {
@@ -29,9 +30,9 @@ const connectedOf = ({ id }: ProviderParams): ProviderDisplayInfo => ({
   docsUrl: '',
 });
 
-export const orderStateOf = ({ order, workspaceId }: Params): Partial<AppStore> => ({
+export const orderStateOf = ({ order, workspaceId, settings = {} }: Params): Partial<AppStore> => ({
   providers: order.policy.map(({ id }) => connectedOf({ id })),
-  settings: { [SETTING_HIDDEN_MODELS]: JSON.stringify(order.hiddenModels) },
+  settings: { ...settings, [SETTING_HIDDEN_MODELS]: JSON.stringify(order.hiddenModels) },
   unavailableModels: order.refused.map((entry) => ({
     ...entry,
     accountId: ACCOUNT,

@@ -1,10 +1,14 @@
 import { providerFlags, type CustomPreset } from '@goodboy/core/providers';
 import { Button, EmptyLine, FormActions, Input, Notice, SearchField } from '@goodboy/ui';
+import { pluralize } from '../../../../../shared/utils/pluralize';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
+import { probeNoticeOf } from '../probeNoticeOf';
 import { Field } from './Field';
 import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
+import { computerWord } from '../../../../../shared/platform/computerWord';
+import { NO_DICTATION } from '../../../../../shared/dictation/NO_DICTATION';
 
 const LONG_LIST = 20;
 
@@ -21,6 +25,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
         ?.connection === 'missing',
   );
   const isKeyless = preset !== null && preset.keyPlaceholder !== null;
+  const notice = form.list === null ? null : probeNoticeOf({ list: form.list, isKeyless });
   const isSaving = form.phase === 'saving';
   const isBusy = form.phase === 'testing' || isSaving;
   const enabledCount = form.drafts.filter((draft) => draft.isEnabled).length;
@@ -31,6 +36,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
 
   return (
     <form
+      {...NO_DICTATION}
       aria-label={preset === null ? 'Add a provider' : `Add ${preset.name}`}
       className="flex flex-col gap-default"
       onSubmit={(event) => {
@@ -75,7 +81,10 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
           />
         </Field>
         {isKeyless ? null : (
-          <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
+          <Field
+            label="API key"
+            help={`Kept on this ${computerWord()}. Never in logs, never in Copy details.`}
+          >
             <Input
               aria-label="API key"
               type="password"
@@ -84,13 +93,13 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
             />
           </Field>
         )}
-        {form.phase === 'tested' || isSaving ? (
+        {notice !== null ? (
           <>
             <Notice
-              tone="success"
+              tone={notice.tone}
               placement="inline"
-              title={`Connected. ${form.drafts.length} models found.`}
-              body={`${form.testedHost ?? 'The provider'} listed them. Pick the ones agents may use.`}
+              title={notice.title}
+              body={notice.body}
               actions={
                 canTurnOnAll ? (
                   <Button
@@ -131,7 +140,7 @@ export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
             disabled={enabledCount === 0}
             onClick={() => void form.save()}
           >
-            {`Add ${enabledCount} models`}
+            {`Add ${pluralize(enabledCount, 'model')}`}
           </Button>
         ) : (
           <Button

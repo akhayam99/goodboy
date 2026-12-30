@@ -18,6 +18,7 @@ import type { RemoveIntent } from '../../folderRemoveCopyOf';
 import { STORAGE_COLUMN } from './storageColumns';
 import { WorktreeRowActions } from './WorktreeRowActions';
 import type { ToggleFolder } from './types';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
 
 type Props = {
   readonly folder: StorageFolder;
@@ -57,8 +58,7 @@ export const WorktreeRow = ({
   const statusLabel = isRemoving
     ? 'Removing…'
     : folderStatusLabel({ folder, status, liveTerminals: terminals.length });
-  const title =
-    folder.branch === '' ? (folder.path.split('/').at(-1) ?? folder.path) : folder.branch;
+  const title = folder.branch === '' ? folderNameOf({ path: folder.path }) : folder.branch;
   const note = status === 'safe' ? localCommitsNote({ folder }) : null;
   const isRecent =
     status === 'safe' &&

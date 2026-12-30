@@ -32,7 +32,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { ADA, ME, channelOf, said } from '../../rows/testing/teamFixtures';
+import { ADA, ME, channelOf, nowAt, reachOf, said } from '../../rows/testing/teamFixtures';
 import type { TeamChannel } from '../../rows/teamSnapshot';
 import { useTeamFeed } from './index';
 
@@ -63,6 +63,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: nowAt({ at: 600 }) });
   await resetStoryStore();
   await openStorySqlite();
   heard.clear();
@@ -78,6 +79,7 @@ beforeEach(async () => {
     slack_snapshot: () => ({
       teamId: 'T1',
       userId: ME,
+      ...reachOf(),
       channels: [channel],
       threadFailures: [],
     }),
@@ -145,6 +147,8 @@ describe('useTeamFeed', () => {
   it.each([
     { kind: 'auth', failure: 'key' },
     { kind: 'no_token', failure: 'key' },
+    { kind: 'secret', failure: 'mac' },
+    { kind: 'credential', failure: 'mac' },
     { kind: 'timeout', failure: 'away' },
   ])('says what went wrong for $kind and tries again when the window comes back', async (row) => {
     const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
@@ -175,7 +179,7 @@ describe('useTeamFeed', () => {
       .markTeamRow({ workspaceId, channelId, threadTs, lastTs, kind: 'later', until });
     expect(feed()?.rows[0]?.place).toBe('later');
 
-    vi.useFakeTimers({ toFake: ['Date'], now: until + 60_000 });
+    vi.setSystemTime(until + 60_000);
     window.dispatchEvent(new Event('focus'));
 
     await vi.waitFor(() => expect(feed()?.rows[0]).toMatchObject({ place: 'forYou', why: 'back' }));

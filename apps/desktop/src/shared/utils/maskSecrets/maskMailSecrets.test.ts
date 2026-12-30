@@ -55,6 +55,12 @@ describe('maskMailSecrets', () => {
     expect(masked).toBe('use [secret] and [secret] thanks');
   });
 
+  it.each([6, 32])('covers an installation token whose number has %i signs', (length) => {
+    const signed = `eyJ${'hbGc1'.repeat(6)}.eyJ${'pc3M2'.repeat(6)}.${'s-_9X'.repeat(9)}`;
+
+    expect(mask(`use ghs_${'1'.repeat(length)}_${signed}, thanks`)).toBe('use [secret], thanks');
+  });
+
   it('covers a key block of any length, closed or not', () => {
     const body = 'MIIEfake'.repeat(1_200);
 

@@ -1,4 +1,4 @@
-import type { CandidateCause } from '@goodboy/core/providers';
+import { candidateCauseTextOf, type CandidateCause } from '@goodboy/core/providers';
 import type { RoutingOutcome, RoutingRequest } from '../ports';
 import { askedModelOf } from './askedModelOf';
 
@@ -16,6 +16,7 @@ const CAUSE_WORDS: Readonly<Partial<Record<CandidateCause, string>>> = {
   cooldown: 'its provider is cooling down after a limit',
   hidden: 'it is hidden in Models',
   'no-access': 'it is not on the account',
+  'no-browser': `its provider ${candidateCauseTextOf({ cause: 'no-browser' })}`,
   'cli-too-old': 'its CLI is too old for this model',
   'unknown-model': 'it is not a model this build knows',
 };

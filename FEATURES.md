@@ -278,11 +278,11 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 
 [More on mail](docs/features/mail.md)
 
-<a id="threads-that-wait-for-you"></a><a id="when-someone-names-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="ask-about-a-thread"></a><a id="reply-and-react"></a><a id="from-a-thread-to-a-session"></a><a id="connect-slack"></a>
+<a id="threads-that-wait-for-you"></a><a id="when-someone-names-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="ask-about-a-thread"></a><a id="reply-and-react"></a><a id="from-a-thread-to-a-session"></a><a id="from-a-thread-to-a-task"></a><a id="connect-slack"></a>
 
 ## Team
 
-The Slack threads that wait for you, then the channels you follow. Nothing leaves this page without a press.
+The Slack threads that wait for you, then the channels you follow. Nothing leaves this page unless you ask.
 
 - **Threads that wait for you**: Team puts the threads that name you or answer you on top, under For you.
 - **Your channels**: Each channel you follow shows its three newest threads, and a line opens the rest.
@@ -351,7 +351,7 @@ Write a note from the top bar, and find it again in the same box.
 
 [More on notes](docs/features/capture.md)
 
-<a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="fido-in-the-dock"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
+<a id="one-chat"></a><a id="click-and-it-listens"></a><a id="hold-to-talk"></a><a id="dictate-into-a-field"></a><a id="words-you-use"></a><a id="from-any-page"></a><a id="longer-phrases"></a><a id="follow-up-phrases"></a><a id="ask-a-question"></a><a id="answers-read-aloud"></a><a id="confirm-and-undo"></a><a id="settings-the-board-filter-reminders-and-the-browser"></a><a id="the-terminal-changed-files-and-help"></a><a id="fido-in-the-dock"></a><a id="goodboy-in-the-dock"></a><a id="when-something-happens-do-this"></a>
 
 ## Voice control
 

@@ -1,5 +1,6 @@
 pub(crate) mod failure;
 pub(crate) mod http;
+pub(crate) mod new_issue;
 pub(crate) mod quote;
 pub(crate) mod request_state;
 #[cfg(test)]

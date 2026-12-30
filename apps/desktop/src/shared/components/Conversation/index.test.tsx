@@ -66,6 +66,7 @@ describe('Conversation', () => {
       expect(onPost).toHaveBeenCalledWith({
         body: 'Can we get a test for the rollback?',
         threadId: null,
+        postId: expect.any(String),
       }),
     );
   });
@@ -80,7 +81,11 @@ describe('Conversation', () => {
     sendWithShortcut();
 
     await waitFor(() =>
-      expect(onPost).toHaveBeenCalledWith({ body: 'Thanks', threadId: THREAD.id }),
+      expect(onPost).toHaveBeenCalledWith({
+        body: 'Thanks',
+        threadId: THREAD.id,
+        postId: expect.any(String),
+      }),
     );
   });
 
@@ -114,7 +119,7 @@ describe('Conversation', () => {
 
   it('keeps a refused message in place with its text and a retry', async () => {
     const onPost = vi
-      .fn<(params: { body: string; threadId: string | null }) => Promise<void>>()
+      .fn<(params: { body: string; threadId: string | null; postId: string }) => Promise<void>>()
       .mockRejectedValueOnce(new Error('Northwind refused the comment (403)'))
       .mockResolvedValueOnce(undefined);
     render(<Harness source={fixtureSource({ threads: [THREAD], onPost })} />);
@@ -128,6 +133,7 @@ describe('Conversation', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     });
     expect(onPost).toHaveBeenCalledTimes(2);
+    expect(onPost.mock.calls[1]?.[0].postId).toBe(onPost.mock.calls[0]?.[0].postId);
     await waitFor(() => expect(screen.queryByText("Didn't post")).toBeNull());
   });
 
@@ -160,6 +166,7 @@ describe('Conversation', () => {
       expect(onPost).toHaveBeenCalledWith({
         body: '> Paging breaks export.\n\n@ana-r agreed',
         threadId: null,
+        postId: expect.any(String),
       }),
     );
   });
@@ -248,6 +255,7 @@ describe('a reply dictated and sent at once', () => {
       expect(onPost).toHaveBeenCalledWith({
         body: 'Moved to the config file',
         threadId: THREAD.id,
+        postId: expect.any(String),
       }),
     );
     expect(onPost).toHaveBeenCalledTimes(1);

@@ -9,9 +9,14 @@
 ## Where the Lead and its children run
 
 Auto and its children run on every connected provider, for every job except
-one: the git job runs only on Claude, the one CLI whose shell can be limited to
+two. The git job runs only on Claude, the one CLI whose shell can be limited to
 git commands. The routing leaves the other providers out for it (`autoChildPool`,
-`isAutoGitConfined`) and says "cannot limit its shell to git commands". A job
+`isAutoGitConfined`) and says "cannot limit its shell to git commands". A Scout
+that works in the browser never runs on Codex, Copilot or Cursor, where a reading role
+can't call Goodboy: Codex's read-only sandbox refuses the socket (`Operation not permitted`),
+Copilot denies the shell (`--deny-tool=shell`) and Cursor's plan mode rejects every command.
+The routing takes the next provider (`BROWSERLESS_PROVIDERS`, cause `no-browser`), and with no
+other the Lead gets that reason to pass on. A job
 carries its limits (what it may change), not the provider. Where a CLI offers a
 read-only or a sandbox flag, the app passes it. Where it does not, the job runs
 on its brief alone, and the scope check (`scopeVerdictOf`) notes any file

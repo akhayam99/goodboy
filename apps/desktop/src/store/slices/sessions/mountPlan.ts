@@ -1,6 +1,9 @@
 import { availableBranchName, slugify } from '@goodboy/core/slug';
 import type { MountId, Project, ProjectId, SessionId } from '@goodboy/types';
 import { mountDirName } from '../project-mounts/mountDirName';
+import { joinPath } from '../../../shared/utils/nativePath/joinPath';
+import { worktreesParentOf } from '../../../features/worktree/worktreesParentOf';
+import { branchIdentifiersOf } from '../../../features/integrations/slack/branchIdentifiersOf';
 import { branchNamingSettings } from './branchNamingSettings';
 import { branchLeaf } from './branchLeaf';
 import { branchNamedInGoal, type GoalBranchMatch } from './branchNamedInGoal';
@@ -61,7 +64,10 @@ const targetPathFor = ({ project, mountId, dirName }: PathParams): string => {
   if (project.kind !== 'repo') {
     return project.rootPath;
   }
-  return `${project.rootPath}/.goodboy/worktrees/${dirName ?? mountDirName({ mountId })}`;
+  return joinPath({
+    base: worktreesParentOf({ rootPath: project.rootPath }),
+    parts: [dirName ?? mountDirName({ mountId })],
+  });
 };
 
 export const mountPlan = ({
@@ -104,9 +110,8 @@ export const mountPlan = ({
       liveSessionIds.has(candidateId) ? mounts.map((mount) => mount.branch) : [],
   );
   const takenBranches = [...recordBranches, ...mountBranches].filter((branch) => branch !== '');
-  const storedIdentifiers = (state.sessionExternalTasks[sessionId] ?? []).map(
-    (task) => task.identifier,
-  );
+  const linkedTasks = state.sessionExternalTasks[sessionId] ?? [];
+  const storedIdentifiers = branchIdentifiersOf({ tasks: linkedTasks });
   const named = sessionBranchNaming({
     template: settings.template,
     prefix: seed?.branchPrefix ?? settings.prefix,
@@ -133,7 +138,7 @@ export const mountPlan = ({
           goal: ownGoalOf({
             goal: session.goal,
             outside: outsideGoalOfSlots({ slots: state.sessionSlots[sessionId] ?? [] }),
-            hasLinkedTask: storedIdentifiers.length > 0,
+            hasLinkedTask: linkedTasks.length > 0,
           }),
           branches: knownBranches ?? repoBranches,
           baseBranch: project.baseBranch ?? null,

@@ -6,6 +6,7 @@ import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { cachedStageInfoOf } from '../../store/slices/session-view/cachedStageInfoOf';
 import { NAMES } from '../../shared/utils/names';
 import { formatAge } from '../../shared/utils/time/formatAge';
+import { formatDateTime } from '../../shared/utils/time/formatDateTime';
 import { pullRequestReadAt } from '../commands/answers/pullRequestReadAt';
 import { taskRecordOf } from '../commands/answers/taskRecordOf';
 import { trackerItemsOf } from '../commands/answers/trackerItemsOf';
@@ -20,6 +21,7 @@ type Params = {
   readonly ref: VoiceFocusRef;
   readonly state: AppStore;
   readonly now: number;
+  readonly isDated?: boolean;
 };
 
 export type RefRow = {
@@ -68,7 +70,7 @@ const trackedAtOf = ({ ref, state }: TrackedParams): number | null => {
   return tracked === undefined ? null : activityOf({ iso: tracked.record.updatedAt });
 };
 
-export const refRowOf = ({ ref, state, now }: Params): RefRow => {
+export const refRowOf = ({ ref, state, now, isDated = false }: Params): RefRow => {
   if (ref.kind === 'session') {
     const session = sessionById(state.sessions, ref.id);
     if (session === undefined || session.deletedAt != null) {
@@ -100,6 +102,11 @@ export const refRowOf = ({ ref, state, now }: Params): RefRow => {
       word: kind === undefined ? '' : PR_WORD[kind],
       age: ageOf({ at: activityOf({ iso: holder.updatedAt }), now }),
     };
+  }
+  if (ref.kind === 'meeting') {
+    const held = state.meetingsList?.find(({ meeting }) => meeting.id === ref.id);
+    const at = held?.meeting.startAt ?? null;
+    return { ...NONE, age: isDated && at !== null ? formatDateTime({ at }) : ageOf({ at, now }) };
   }
   if (ref.kind === 'task') {
     const record = taskRecordOf({ state, id: ref.id });

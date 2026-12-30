@@ -13,6 +13,7 @@ type Params = {
   readonly commands: ReadonlyArray<AnyVoiceCommand>;
   readonly said: string;
   readonly answerTo?: AnswerTo | undefined;
+  readonly isSpoken?: boolean;
 };
 
 const NOTE = 'note';
@@ -24,6 +25,7 @@ export const withOwnWords = ({
   commands,
   said,
   answerTo = NO_ANSWER,
+  isSpoken = false,
 }: Params): ReadonlyArray<PlanInputStep> => {
   const carried = steps.map((step) => {
     const schema = commands.find((command) => command.id === step.commandId)?.args ?? {};
@@ -50,6 +52,7 @@ export const withOwnWords = ({
       said,
       ...(askedAbout === null || askedAbout.isMessage ? {} : { askedAbout: askedAbout.words }),
       isPicked,
+      isSpoken,
       ordinal: carried.slice(0, index).filter((other) => other !== undefined).length,
       count,
       isLast: index === steps.length - 1,

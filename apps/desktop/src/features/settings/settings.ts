@@ -20,6 +20,7 @@ export const SETTING_VOICE_SETTLED_LANGUAGE = 'voice.settledLanguage';
 export const SETTING_VOICE_SPOKEN_LANGUAGES = 'voice.spokenLanguages';
 export const SETTING_VOICE_REPLY = 'voice.reply';
 export const SETTING_VOICE_REPLY_IN_CALLS = 'voice.replyInCalls';
+export const SETTING_VOICE_WORDS = 'voice.words';
 export const DEFAULT_EDITOR_BINARY = 'code';
 export const DEFAULT_BROWSER_APP = 'system';
 export const DEFAULT_TERMINAL_APP = 'terminal';

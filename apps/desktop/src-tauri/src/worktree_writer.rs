@@ -146,7 +146,7 @@ fn is_abandoned_before_spawn(current: &LeaseHolder, now: Instant) -> bool {
 }
 
 fn lease_key(path: &str) -> String {
-    std::fs::canonicalize(path)
+    crate::util::native_path::canonicalize(path)
         .map(|resolved| resolved.to_string_lossy().into_owned())
         .unwrap_or_else(|_| path.to_string())
 }

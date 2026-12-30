@@ -1,11 +1,9 @@
-import { readLineOf } from '../../loop/readLineOf';
-
 type Props = {
-  readonly tools: ReadonlyArray<string>;
+  readonly line: string;
 };
 
-export const ReadLine = ({ tools }: Props) => (
+export const ReadLine = ({ line }: Props) => (
   <p data-assistant-read="" className="min-w-0 text-meta text-muted-foreground">
-    {readLineOf({ tools })}
+    {line}
   </p>
 );

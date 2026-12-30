@@ -27,7 +27,7 @@ fn commit(root: &Path, file: &str, body: &str) {
 fn repo(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("goodboy-{name}-{}", rand::random::<u64>()));
     std::fs::create_dir_all(&root).unwrap();
-    let root = std::fs::canonicalize(root).unwrap();
+    let root = crate::util::native_path::canonicalize(root).unwrap();
     git_ok(&root, &["init", "-b", "main"]);
     git_ok(&root, &["config", "user.email", "test@example.com"]);
     git_ok(&root, &["config", "user.name", "test"]);

@@ -3,7 +3,9 @@ import { customProviderMark } from '@goodboy/core/providers';
 import type { CustomProvider } from '@goodboy/types';
 import { ConfirmPopover, ICON_SIZE, IconButton } from '@goodboy/ui';
 import { Trash2 } from '@goodboy/ui/icons';
+import { pluralize } from '../../../../shared/utils/pluralize';
 import { useAppStore } from '../../../../store';
+import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Props = {
   readonly provider: CustomProvider;
@@ -38,7 +40,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-ui text-foreground">{provider.name}</span>
         <span className="truncate text-meta text-muted-foreground">
-          {count} models · {endpointHostOf({ baseUrl: provider.baseUrl })}
+          {pluralize(count, 'model')} · {endpointHostOf({ baseUrl: provider.baseUrl })}
         </span>
         {error === null ? null : <span className="text-meta text-danger">{error}</span>}
       </div>
@@ -46,7 +48,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
         role="danger"
         icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
         title={`Remove "${provider.name}"?`}
-        description="Removes the key from this Mac and its models from the picker."
+        description={`Removes the key from this ${computerWord()} and its models from the picker.`}
         confirmLabel={`Remove ${provider.name}`}
         isOpen={isArmed}
         onConfirm={remove}

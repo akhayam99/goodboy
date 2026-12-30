@@ -26,7 +26,7 @@ export const useTeamFeed = ({ workspaceId, slackKey }: Params): void => {
     const again = (): void => lookAtTeamAgain({ workspaceId });
     window.addEventListener('focus', again);
     const stop =
-      failure === 'away'
+      failure !== 'key'
         ? startPoll({ run: again, everyMs: EVERY_MINUTE_MS, gate: 'always', isImmediate: false })
         : null;
     return () => {

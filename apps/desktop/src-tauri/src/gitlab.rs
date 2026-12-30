@@ -12,6 +12,8 @@ use crate::integrations::task_search::TaskState;
 use crate::secrets;
 use crate::util::percent_encode;
 
+pub(crate) mod create_issue;
+
 const PROVIDER: &str = "gitlab";
 
 integration_credentials::token_cache!(GitlabTokenCache);
@@ -778,6 +780,7 @@ pub async fn gitlab_fetch_assigned_mrs(
     get_json_paged(&host, &token, ASSIGNED_MRS_PATH).await
 }
 
+#[cfg_attr(not(unix), allow(dead_code))]
 pub async fn gitlab_fetch_project_mrs(
     workspace_id: String,
     project_id: Option<String>,
@@ -1257,6 +1260,7 @@ pub struct GitlabIssueNote {
 }
 
 #[tauri::command]
+#[cfg_attr(not(unix), allow(dead_code))]
 pub async fn gitlab_list_issue_notes(
     workspace_id: String,
     project_id: Option<String>,

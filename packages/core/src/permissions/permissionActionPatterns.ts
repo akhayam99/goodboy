@@ -1,18 +1,16 @@
 import type { PermissionRulePattern } from '@goodboy/types';
+import { askedFieldOf } from './askedFieldOf';
+import { askedPlaceOf } from './askedPlaceOf';
+import { askedCommandOf } from './askedCommandOf';
+import { commandToolOf, type CommandTool } from './commandToolOf';
+import { editFieldOf } from './editFieldOf';
 import { exactGrantText, WHOLE_INPUT } from './exactGrantText';
+import { isPlainPowerShell } from './isPlainPowerShell';
 import { isPlainRuleText } from './isPlainRuleText';
+import { ownToolTokenOf } from './ownToolTokenOf';
 import { ruleRefusalOf } from './ruleRefusalOf';
-
-type OwnToolParams = {
-  readonly command: string;
-};
-
-const FILE_PATH_TOOLS: ReadonlySet<string> = new Set([
-  'Edit',
-  'Write',
-  'MultiEdit',
-  'NotebookEdit',
-]);
+import { shellCommandsOf, type ShellCommand } from './shellCommandsOf';
+import { withoutProgramEnding } from './withoutProgramEnding';
 
 const READ_TOOLS: ReadonlySet<string> = new Set(['Read', 'Grep', 'Glob']);
 
@@ -32,49 +30,62 @@ const RUNNER_COMMANDS: ReadonlySet<string> = new Set([
   'python3',
 ]);
 
-const QUERY_BIN_TOKENS: ReadonlySet<string> = new Set(['"$GOODBOY_BIN"', '$GOODBOY_BIN']);
-
 const QUERY_PREFIX_TOKENS = 4;
-
-const isOwnTool = ({ command }: OwnToolParams): boolean =>
-  QUERY_BIN_TOKENS.has(command.trim().split(/\s/, 1)[0] ?? '');
-
-const CHAIN_OPERATORS: ReadonlyArray<string> = ['&&', '||', ';', '|'];
-
-type StringFieldParams = {
-  readonly input: unknown;
-  readonly key: string;
-};
-
-const stringField = ({ input, key }: StringFieldParams): string | null => {
-  if (input === null || typeof input !== 'object') {
-    return null;
-  }
-  if (!(key in input)) {
-    return null;
-  }
-  const value: unknown = Reflect.get(input, key);
-  return typeof value === 'string' ? value : null;
-};
 
 export type ActionTarget = {
   readonly toolName: string;
   readonly input: unknown;
+  readonly isWindows?: boolean;
 };
 
 type InputOnly = {
   readonly input: unknown;
 };
 
-const commandOf = ({ input }: InputOnly): string => stringField({ input, key: 'command' }) ?? '';
+const filePathOf = ({ input }: InputOnly): string =>
+  askedFieldOf({ input, key: 'file_path' }) ?? '';
 
-const filePathOf = ({ input }: InputOnly): string => stringField({ input, key: 'file_path' }) ?? '';
+type WordParams = {
+  readonly word: string;
+  readonly isWindows: boolean;
+};
 
-type FirstSegmentParams = {
+const isRunner = ({ word, isWindows }: WordParams): boolean =>
+  RUNNER_COMMANDS.has(isWindows ? withoutProgramEnding({ name: word }).toLowerCase() : word);
+
+type TextParams = {
+  readonly text: string;
+  readonly isWindows: boolean;
+};
+
+const prefixOf = ({ text, isWindows }: TextParams): string => {
+  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
+  const [first, second] = tokens;
+  if (first === undefined) {
+    return '';
+  }
+  const queryTokens = tokens.slice(0, QUERY_PREFIX_TOKENS);
+  if (
+    ownToolTokenOf({ command: text, isWindows }) !== null &&
+    second === 'query' &&
+    queryTokens.length === QUERY_PREFIX_TOKENS &&
+    queryTokens.every((token) => !token.startsWith('-'))
+  ) {
+    return queryTokens.join(' ');
+  }
+  if (isRunner({ word: first, isWindows }) && second !== undefined && !second.startsWith('-')) {
+    return `${first} ${second}`;
+  }
+  return first;
+};
+
+type CommandParams = {
   readonly command: string;
 };
 
-const firstSegment = ({ command }: FirstSegmentParams): string => {
+const CHAIN_OPERATORS: ReadonlyArray<string> = ['&&', '||', ';', '|'];
+
+const firstSegment = ({ command }: CommandParams): string => {
   let cut = command.trim();
   for (const operator of CHAIN_OPERATORS) {
     const idx = cut.indexOf(operator);
@@ -85,26 +96,21 @@ const firstSegment = ({ command }: FirstSegmentParams): string => {
   return cut.trim();
 };
 
-export const commandPrefix = ({ command }: FirstSegmentParams): string => {
-  const segment = firstSegment({ command });
-  const tokens = segment.split(/\s+/).filter((token) => token.length > 0);
-  const [first, second] = tokens;
-  if (first === undefined) {
-    return segment;
-  }
-  const queryTokens = tokens.slice(0, QUERY_PREFIX_TOKENS);
-  if (
-    QUERY_BIN_TOKENS.has(first) &&
-    second === 'query' &&
-    queryTokens.length === QUERY_PREFIX_TOKENS &&
-    queryTokens.every((token) => !token.startsWith('-'))
-  ) {
-    return queryTokens.join(' ');
-  }
-  if (RUNNER_COMMANDS.has(first) && second !== undefined && !second.startsWith('-')) {
-    return `${first} ${second}`;
-  }
-  return first;
+const firstCommandOf = ({ command }: CommandParams): ShellCommand | undefined =>
+  shellCommandsOf({ command: command.trim() })[0];
+
+type SystemCommandParams = CommandParams & {
+  readonly isWindows?: boolean;
+};
+
+export const commandPrefix = ({ command, isWindows = false }: SystemCommandParams): string => {
+  const text = isWindows ? (firstCommandOf({ command })?.head ?? '') : firstSegment({ command });
+  return prefixOf({ text, isWindows });
+};
+
+const isCutByRedirect = ({ command }: CommandParams): boolean => {
+  const text = firstCommandOf({ command })?.text ?? '';
+  return prefixOf({ text, isWindows: true }) !== commandPrefix({ command, isWindows: true });
 };
 
 export type ToolClass = 'shell' | 'edit' | 'read' | 'other';
@@ -113,18 +119,22 @@ type ToolNameParams = {
   readonly toolName: string;
 };
 
-export const toolClassOf = ({ toolName }: ToolNameParams): ToolClass => {
-  if (toolName === 'Bash') {
+type ToolParams = ToolNameParams & {
+  readonly isWindows?: boolean;
+};
+
+export const toolClassOf = ({ toolName, isWindows = false }: ToolParams): ToolClass => {
+  if (commandToolOf({ toolName, isWindows }) !== null) {
     return 'shell';
   }
-  if (FILE_PATH_TOOLS.has(toolName)) {
+  if (editFieldOf({ toolName }) !== null) {
     return 'edit';
   }
   return READ_TOOLS.has(toolName) ? 'read' : 'other';
 };
 
-export const actionNounOf = ({ toolName }: ToolNameParams): string => {
-  const toolClass = toolClassOf({ toolName });
+export const actionNounOf = ({ toolName, isWindows = false }: ToolParams): string => {
+  const toolClass = toolClassOf({ toolName, isWindows });
   if (toolClass === 'shell') {
     return 'command';
   }
@@ -132,7 +142,7 @@ export const actionNounOf = ({ toolName }: ToolNameParams): string => {
 };
 
 const pathFieldOf = ({ toolName, input }: ActionTarget): string =>
-  toolName === 'Read' ? filePathOf({ input }) : (stringField({ input, key: 'path' }) ?? '');
+  toolName === 'Read' ? filePathOf({ input }) : (askedFieldOf({ input, key: 'path' }) ?? '');
 
 type PathParams = {
   readonly path: string;
@@ -156,23 +166,37 @@ const parentFolderOf = ({ path }: PathParams): string => {
   return trimmed.slice(0, trimmed.lastIndexOf('/'));
 };
 
+const DRIVE_FOLDER = /^\/[a-z]$/i;
+
+type SystemPathParams = PathParams & {
+  readonly isWindows: boolean;
+};
+
+const isWholeDisk = ({ path, isWindows }: SystemPathParams): boolean =>
+  path === '' || (isWindows && DRIVE_FOLDER.test(path));
+
 const scopeText = ({ path }: PathParams): string => `//${path.slice(1)}`;
 
-const readScopeOf = ({ toolName, input }: ActionTarget): string | null => {
-  const path = pathFieldOf({ toolName, input });
-  if (!path.startsWith('/')) {
+const readScopeOf = ({ toolName, input, isWindows = false }: ActionTarget): string | null => {
+  const path = askedPlaceOf({ path: pathFieldOf({ toolName, input }), isWindows });
+  if (path === null) {
     return null;
   }
   if (toolName === 'Read') {
     const parent = parentFolderOf({ path });
-    return parent === '' ? null : `${scopeText({ path: parent })}/**`;
+    return isWholeDisk({ path: parent, isWindows }) ? null : `${scopeText({ path: parent })}/**`;
   }
   const trimmed = trimmedSlashes({ path });
-  if (trimmed === '') {
+  if (isWholeDisk({ path: trimmed, isWindows })) {
     return null;
   }
   const isFile = !path.endsWith('/') && toolName === 'Grep' && hasFileName({ path: trimmed });
   return isFile ? scopeText({ path: trimmed }) : `${scopeText({ path: trimmed })}/**`;
+};
+
+const hasEditPath = ({ toolName, input }: ActionTarget): boolean => {
+  const field = editFieldOf({ toolName });
+  return field !== null && (askedFieldOf({ input, key: field }) ?? '') !== '';
 };
 
 const NAMEABLE_TOOL = /^[\w-]+$/;
@@ -180,40 +204,47 @@ const NAMEABLE_TOOL = /^[\w-]+$/;
 const wholeCallText = ({ toolName, input }: ActionTarget): string =>
   exactGrantText({ tool: toolName, field: WHOLE_INPUT, value: JSON.stringify(input) ?? 'null' });
 
-export const oncePatternText = ({ toolName, input }: ActionTarget): string | null => {
+const placelessReadText = ({ toolName, input, isWindows = false }: ActionTarget): string =>
+  isWindows ? wholeCallText({ toolName, input }) : toolName;
+
+export const oncePatternText = ({
+  toolName,
+  input,
+  isWindows = false,
+}: ActionTarget): string | null => {
   if (toolName === 'Read') {
     const path = filePathOf({ input });
     if (path === '') {
-      return toolName;
+      return placelessReadText({ toolName, input, isWindows });
     }
-    if (!isPlainRuleText({ text: path })) {
-      return exactGrantText({ tool: toolName, field: 'file_path', value: path });
-    }
-    return `${toolName}(${path.startsWith('/') ? `/${path}` : path})`;
+    const rulePath = askedPlaceOf({ path, isWindows });
+    const ruleText = rulePath === null ? path : `/${rulePath}`;
+    return isPlainRuleText({ text: ruleText }) && (rulePath !== null || !isWindows)
+      ? `${toolName}(${ruleText})`
+      : exactGrantText({ tool: toolName, field: 'file_path', value: path });
   }
   if (toolName === 'Grep' || toolName === 'Glob') {
-    const scope = readScopeOf({ toolName, input });
+    const scope = readScopeOf({ toolName, input, isWindows });
     if (scope === null) {
-      return toolName;
+      return placelessReadText({ toolName, input, isWindows });
     }
     const path = pathFieldOf({ toolName, input });
-    return isPlainRuleText({ text: path })
+    return isPlainRuleText({ text: askedPlaceOf({ path, isWindows }) ?? path })
       ? `Read(${scope})`
       : exactGrantText({ tool: toolName, field: 'path', value: path });
   }
-  if (toolName === 'Bash') {
-    const command = commandOf({ input });
+  const tool = commandToolOf({ toolName, isWindows });
+  if (tool !== null) {
+    const command = askedCommandOf({ toolName, input, isWindows }) ?? '';
     if (command.trim() === '') {
       return null;
     }
-    return isPlainRuleText({ text: command })
-      ? `${toolName}(${command})`
-      : exactGrantText({ tool: toolName, field: 'command', value: command });
+    return tool.shell === 'bash' && isPlainRuleText({ text: command })
+      ? `${tool.name}(${command})`
+      : exactGrantText({ tool: tool.name, field: tool.field, value: command });
   }
-  if (FILE_PATH_TOOLS.has(toolName)) {
-    const field = toolName === 'NotebookEdit' ? 'notebook_path' : 'file_path';
-    const path = stringField({ input, key: field }) ?? '';
-    return path === '' ? null : wholeCallText({ toolName, input });
+  if (editFieldOf({ toolName }) !== null) {
+    return hasEditPath({ toolName, input }) ? wholeCallText({ toolName, input }) : null;
   }
   return NAMEABLE_TOOL.test(toolName) ? wholeCallText({ toolName, input }) : toolName;
 };
@@ -239,26 +270,42 @@ const shortFolderOf = ({ scope }: ScopeParams): string =>
     .slice(-2)
     .join('/');
 
-export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => {
-  const toolClass = toolClassOf({ toolName });
-  if (toolClass === 'shell') {
-    const command = commandOf({ input });
-    const prefix = commandPrefix({ command });
+type ShellRuleParams = CommandParams & {
+  readonly tool: CommandTool;
+  readonly prefix: string;
+};
+
+const canSaveOnWindows = ({ command, tool, prefix }: ShellRuleParams): boolean => {
+  const isOwnToolWithoutVerb =
+    ownToolTokenOf({ command: prefix, isWindows: true }) !== null && !prefix.includes(' ');
+  const isRead = tool.shell === 'bash' || isPlainPowerShell({ command });
+  return isRead && !isOwnToolWithoutVerb && !isCutByRedirect({ command });
+};
+
+export const prefixRuleFor = ({ toolName, input, isWindows = false }: ActionTarget): PrefixRule => {
+  const tool = commandToolOf({ toolName, isWindows });
+  if (tool !== null) {
+    const command = askedCommandOf({ toolName, input, isWindows }) ?? '';
+    const prefix = commandPrefix({ command, isWindows });
     const subject = `"${prefix.replaceAll('"', '')}"`;
-    const pattern: PermissionRulePattern = { tool: 'Bash', argsMatcher: `${prefix} *` };
+    const pattern: PermissionRulePattern = { tool: tool.name, argsMatcher: `${prefix} *` };
     const isPlain = prefix !== '' && isPlainRuleText({ text: prefix });
+    const isClear = !isWindows || canSaveOnWindows({ command, tool, prefix });
+    const ownText = isWindows ? prefix : command;
     return {
       pattern,
       subject,
       label: `Always allow ${subject}`,
-      sessionPattern: { tool: 'Bash' },
+      sessionPattern: isWindows && command.trim() === '' ? pattern : { tool: tool.name },
       sessionLabel: 'Allow all commands in this session',
-      isSavable: isPlain && ruleRefusalOf({ pattern, decision: 'allow' }) === null,
-      isDeniable: isPlain && !isOwnTool({ command }),
+      isSavable:
+        isPlain && isClear && ruleRefusalOf({ pattern, decision: 'allow', isWindows }) === null,
+      isDeniable: isPlain && ownToolTokenOf({ command: ownText, isWindows }) === null,
     };
   }
+  const toolClass = toolClassOf({ toolName, isWindows });
   if (toolClass === 'read') {
-    const scope = readScopeOf({ toolName, input });
+    const scope = readScopeOf({ toolName, input, isWindows });
     const pattern: PermissionRulePattern =
       scope === null ? { tool: toolName } : { tool: 'Read', argsMatcher: scope };
     const subject = scope === null ? 'reads' : `reads in ${shortFolderOf({ scope })}`;
@@ -271,18 +318,20 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
       label: `Always allow ${subject}`,
       sessionPattern: pattern,
       sessionLabel: `Allow ${subject} in this session`,
-      isSavable: isPlain,
+      isSavable: isPlain && (scope !== null || !isWindows),
       isDeniable: isPlain,
     };
   }
   if (toolClass === 'edit') {
+    const pattern: PermissionRulePattern = { tool: toolName };
+    const isSavable = !isWindows || hasEditPath({ toolName, input });
     return {
-      pattern: { tool: toolName },
+      pattern,
       subject: 'edits',
       label: 'Always allow edits',
-      sessionPattern: { tool: toolName },
+      sessionPattern: isSavable ? { tool: toolName } : pattern,
       sessionLabel: 'Allow all edits in this session',
-      isSavable: true,
+      isSavable,
       isDeniable: true,
     };
   }
@@ -297,5 +346,5 @@ export const prefixRuleFor = ({ toolName, input }: ActionTarget): PrefixRule => 
   };
 };
 
-export const isFilePathTool = ({ toolName }: { readonly toolName: string }): boolean =>
-  FILE_PATH_TOOLS.has(toolName);
+export const isFilePathTool = ({ toolName }: ToolNameParams): boolean =>
+  editFieldOf({ toolName }) !== null;

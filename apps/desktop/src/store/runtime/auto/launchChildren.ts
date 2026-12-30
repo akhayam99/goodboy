@@ -24,6 +24,7 @@ import {
 import type { MessageAttachment } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { AGENT_NOT_CREATED_REASON } from '../../../features/auto/agentNotCreatedReason';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { isStartRowHeld } from './admission/isStartRowHeld';
 import {
   closeNudgeOf,
@@ -220,6 +221,7 @@ const kickoffTextOf = ({ delegation, attempt }: TextParams): string => {
     return composeCloseNudgeKickoff({
       role: delegationRoleOf({ delegation }),
       childAgentId: delegation.childAgentId,
+      isWindows: isWindows(),
       memory: isSessionKept({ delegation })
         ? null
         : { brief, tail: nudge.tail, answered: nudge.answered },

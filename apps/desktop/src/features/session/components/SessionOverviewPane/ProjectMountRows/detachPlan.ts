@@ -2,6 +2,8 @@ import type { BranchIntegration, WorktreeDetachAssessment } from '@goodboy/types
 import type { MountCleanupBlocker } from '../../../../../store/slices/mount-cleanup/cleanupPolicy';
 import type { DetachDisposition } from '../../../../../store/slices/project-mounts/detachProject';
 import { NAMES } from '../../../../../shared/utils/names';
+import { computerWord } from '../../../../../shared/platform/computerWord';
+import { BLOCKER_SENTENCE } from './BLOCKER_SENTENCE';
 
 export type MountAssessment = {
   readonly worktreePath: string;
@@ -47,19 +49,6 @@ export type BuildDetachPlanParams = {
 
 export const CHECKING_STATUS = 'Checking files and commits';
 export const REMOVAL_STAGE = 'Removing worktree';
-
-type ProjectNameParams = {
-  readonly projectName: string;
-};
-
-export const BLOCKER_SENTENCE = {
-  'agent-running': ({ projectName }: ProjectNameParams) =>
-    `Work is still running in ${projectName}; stop it before removing this worktree.`,
-  'terminal-open': ({ projectName }: ProjectNameParams) =>
-    `A terminal is open in ${projectName}; close it before removing this worktree.`,
-  'process-running': ({ projectName }: ProjectNameParams) =>
-    `A process is running in ${projectName}; stop it before removing this worktree.`,
-} satisfies Record<MountCleanupBlocker, (input: ProjectNameParams) => string>;
 
 type CountNoun =
   | 'branch'
@@ -403,8 +392,8 @@ const unavailableLine = ({
 const keptWorkLine = ({ measured, projectName }: KeptWorkParams): string => {
   const only = measured[0];
   return measured.length === 1 && only !== undefined
-    ? `${only.branch} has work that is only on this Mac. Its folder stays at ${only.path}.`
-    : `${projectName} has work that is only on this Mac. Its folders stay on disk.`;
+    ? `${only.branch} has work that is only on this ${computerWord()}. Its folder stays at ${only.path}.`
+    : `${projectName} has work that is only on this ${computerWord()}. Its folders stay on disk.`;
 };
 
 export const buildDetachPlan = ({

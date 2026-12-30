@@ -1,5 +1,5 @@
-import { toolClassOf } from '@goodboy/core/permissions';
 import type { PermissionScope } from '@goodboy/types';
+import { askReader } from '../../../../shared/platform/askReader';
 
 type Params = {
   readonly decision: 'allow' | 'deny';
@@ -19,7 +19,7 @@ export const decisionSentenceOf = ({ decision, scope, toolName, subject }: Param
   const verb = decision === 'allow' ? 'Allowed' : 'Denied';
   const what = subject ?? toolName;
   if (scope === 'once') {
-    const toolClass = toolClassOf({ toolName });
+    const toolClass = askReader().toolClassOf({ toolName });
     const isOneCall = toolClass === 'shell' || toolClass === 'edit';
     return isOneCall ? `${verb} ${what} for this call` : `${verb} ${what}`;
   }

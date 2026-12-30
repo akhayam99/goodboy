@@ -1,4 +1,5 @@
 import {
+  SHORTCUT_IDS as ALL_IDS,
   SHORTCUTS,
   shortcutGlyphs,
   shortcutRangeGlyphs,
@@ -14,6 +15,7 @@ import type {
   ShortcutId,
 } from '../../../../shared/keyboard/registry';
 import type { ShortcutDomain } from './shortcutDomains';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 export type ShortcutRow = {
   readonly key: string;
@@ -28,8 +30,6 @@ export const SHORTCUT_COLUMNS: ReadonlyArray<ReadonlyArray<ShortcutDomain>> = [
   ['pages', 'sessions'],
   ['terminal', 'review', 'windows'],
 ];
-
-const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>;
 
 const FOLDED_FAMILIES: ReadonlyArray<ShortcutFamily> = ['workspace-digit', 'terminal-tab-digit'];
 
@@ -58,6 +58,11 @@ type AlsoParams = IdParams & {
 };
 
 const rowEntryOf = ({ id }: IdParams): ShortcutEntry => SHORTCUTS[id];
+
+const SHORTCUT_IDS = ALL_IDS.filter((id) => {
+  const { needs } = rowEntryOf({ id });
+  return needs === undefined || isOffered({ thing: needs });
+});
 
 const familyOf = ({ id }: IdParams): ShortcutFamily | undefined => rowEntryOf({ id }).family;
 

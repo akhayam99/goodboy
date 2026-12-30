@@ -11,6 +11,7 @@ export type CandidateCause =
   | 'budget'
   | 'outside-run'
   | 'failed-start'
+  | 'no-browser'
   | 'no-model'
   | 'hidden'
   | 'no-access'
@@ -40,6 +41,10 @@ export const CANDIDATE_CAUSES = {
   'outside-run': { text: 'not one of the providers for this run', adjustment: 'disconnected' },
   'failed-start': {
     text: 'an agent for this role did not start here',
+    adjustment: 'disconnected',
+  },
+  'no-browser': {
+    text: 'cannot use the browser in a scout',
     adjustment: 'disconnected',
   },
   'no-model': { text: 'no model here fits this step', adjustment: 'unknown_model' },

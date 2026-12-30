@@ -2,6 +2,7 @@ import type { HandleTable } from '@goodboy/core/voice';
 import type { VoiceFocusRef, WorkspaceId } from '@goodboy/types';
 import type { ResolvedValue } from '../../../features/commands/resolvedArgs';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
+import type { PrivateReadId } from '../../../features/voice/privateReads/privateReadTypes';
 
 type SettledParams = {
   readonly planId: string;
@@ -15,8 +16,8 @@ export type PlanRun = {
   readonly threadId?: string | null;
   readonly isTainted?: () => boolean;
   readonly isMemoryTainted?: () => boolean;
-  readonly isMailRead?: () => boolean;
-  readonly isTaskRead?: () => boolean;
+  readonly isReadOfOthers?: () => boolean;
+  readonly privateReads?: () => ReadonlyArray<PrivateReadId>;
   readonly said?: string;
   readonly isOpenMic?: boolean;
   readonly isHeldKey?: boolean;

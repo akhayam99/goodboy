@@ -42,12 +42,27 @@ fn answer(behaviour: Behaviour, id: u16) -> Option<Vec<u8>> {
     Some(packet.bytes())
 }
 
+async fn port_of_tcp() -> Option<(TcpListener, UdpSocket)> {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let socket = UdpSocket::bind(address).await.ok()?;
+    Some((listener, socket))
+}
+
+async fn port_of_udp() -> Option<(TcpListener, UdpSocket)> {
+    let socket = UdpSocket::bind("127.0.0.1:0").await.unwrap();
+    let address = socket.local_addr().unwrap();
+    let listener = TcpListener::bind(address).await.ok()?;
+    Some((listener, socket))
+}
+
 async fn same_port() -> (TcpListener, UdpSocket) {
-    for _ in 0..16 {
-        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-        let address = listener.local_addr().unwrap();
-        if let Ok(socket) = UdpSocket::bind(address).await {
-            return (listener, socket);
+    for _ in 0..64 {
+        if let Some(found) = port_of_tcp().await {
+            return found;
+        }
+        if let Some(found) = port_of_udp().await {
+            return found;
         }
     }
     panic!("no port free for both transports");

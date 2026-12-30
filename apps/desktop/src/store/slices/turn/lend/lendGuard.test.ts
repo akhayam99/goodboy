@@ -13,6 +13,7 @@ const guardOf = (overrides: GuardOverrides = {}): string =>
     open: [],
     isBridgeServing: true,
     canWork: true,
+    isWindows: false,
     ...overrides,
   });
 
@@ -26,6 +27,10 @@ describe('what the Lead reads about the browser', () => {
     expect(text).toContain('Never say you cannot use the browser.');
     expect(text).toContain('When the person names the browser, use it');
     expect(text).not.toContain('Open tabs');
+  });
+
+  it('says when the tab opens at the site alone, so the brief names the page', () => {
+    expect(guardOf()).toContain('else name the page in the brief.');
   });
 
   it('names the open tabs by id and host only', () => {

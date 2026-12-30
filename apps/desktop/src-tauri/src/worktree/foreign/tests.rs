@@ -102,7 +102,7 @@ const TEAMMATE_BRANCH: &str = "grw-1348-cta-for-the-slot";
 
 #[test]
 fn creating_a_new_branch_named_like_a_remote_one_tracks_the_remote() {
-    let root = std::fs::canonicalize(init_repo("foreign-create")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-create")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let tip = teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -121,7 +121,7 @@ fn creating_a_new_branch_named_like_a_remote_one_tracks_the_remote() {
 
 #[test]
 fn creating_a_fresh_branch_still_cuts_from_the_base() {
-    let root = std::fs::canonicalize(init_repo("foreign-fresh")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-fresh")).unwrap();
     let base = commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
 
@@ -135,7 +135,7 @@ fn creating_a_fresh_branch_still_cuts_from_the_base() {
 
 #[test]
 fn creating_a_new_branch_refuses_a_local_branch_that_differs_from_the_remote() {
-    let root = std::fs::canonicalize(init_repo("foreign-create-differs")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-create-differs")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -152,7 +152,7 @@ fn creating_a_new_branch_refuses_a_local_branch_that_differs_from_the_remote() {
 
 #[test]
 fn switching_with_create_new_onto_a_remote_name_tracks_the_remote() {
-    let root = std::fs::canonicalize(init_repo("foreign-switch")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-switch")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let tip = teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -172,7 +172,7 @@ fn switching_with_create_new_onto_a_remote_name_tracks_the_remote() {
 
 #[test]
 fn switching_with_create_new_onto_a_fresh_name_is_not_an_adoption() {
-    let root = std::fs::canonicalize(init_repo("foreign-switch-fresh")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-switch-fresh")).unwrap();
     let base = commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let mount = worktree_create_blocking(create_args(&root, "ak/mine", "mine")).unwrap();
@@ -187,7 +187,7 @@ fn switching_with_create_new_onto_a_fresh_name_is_not_an_adoption() {
 
 #[test]
 fn switching_with_create_new_refuses_a_local_branch_that_differs() {
-    let root = std::fs::canonicalize(init_repo("foreign-switch-differs")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-switch-differs")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -208,7 +208,8 @@ fn switching_with_create_new_refuses_a_local_branch_that_differs() {
 
 #[test]
 fn switching_onto_a_remote_only_branch_tracks_it() {
-    let root = std::fs::canonicalize(init_repo("foreign-switch-existing")).unwrap();
+    let root =
+        crate::util::native_path::canonicalize(init_repo("foreign-switch-existing")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     let tip = teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -227,7 +228,7 @@ fn switching_onto_a_remote_only_branch_tracks_it() {
 
 #[test]
 fn lists_remote_branches_with_author_and_local_presence() {
-    let root = std::fs::canonicalize(init_repo("foreign-list")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-list")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -275,7 +276,7 @@ fn stranded_mount(root: &Path) -> PathBuf {
 
 #[test]
 fn reads_a_remote_branch_with_commits_while_the_local_one_has_none() {
-    let root = std::fs::canonicalize(init_repo("foreign-state")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-state")).unwrap();
     stranded_mount(&root);
 
     let state = remote_branch_state_blocking(
@@ -294,7 +295,7 @@ fn reads_a_remote_branch_with_commits_while_the_local_one_has_none() {
 
 #[test]
 fn reads_nothing_when_the_remote_has_no_such_branch() {
-    let root = std::fs::canonicalize(init_repo("foreign-state-none")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-state-none")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     git_ok(&root, &["branch", "ak/mine", "main"]);
@@ -312,7 +313,7 @@ fn reads_nothing_when_the_remote_has_no_such_branch() {
 
 #[test]
 fn moves_a_stranded_worktree_onto_the_remote_commits() {
-    let root = std::fs::canonicalize(init_repo("foreign-repair")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-repair")).unwrap();
     let path = stranded_mount(&root);
     let tip = git_ok(&root, &["rev-parse", &format!("origin/{TEAMMATE_BRANCH}")]);
 
@@ -332,7 +333,7 @@ fn moves_a_stranded_worktree_onto_the_remote_commits() {
 
 #[test]
 fn repair_refuses_a_dirty_worktree_and_changes_nothing() {
-    let root = std::fs::canonicalize(init_repo("foreign-repair-dirty")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-repair-dirty")).unwrap();
     let path = stranded_mount(&root);
     let before = git_ok(&path, &["rev-parse", "HEAD"]);
     std::fs::write(path.join("notes.txt"), "wip\n").unwrap();
@@ -353,7 +354,7 @@ fn repair_refuses_a_dirty_worktree_and_changes_nothing() {
 
 #[test]
 fn repair_refuses_a_local_branch_with_commits_of_its_own() {
-    let root = std::fs::canonicalize(init_repo("foreign-repair-own")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-repair-own")).unwrap();
     let path = stranded_mount(&root);
     let own = commit(&path, "mine.txt", "mine\n", "my own work");
 
@@ -386,7 +387,7 @@ fn origin_becomes_unreachable(root: &Path) {
 
 #[test]
 fn creating_a_branch_whose_remote_copy_was_deleted_does_not_adopt_the_cached_ref() {
-    let root = std::fs::canonicalize(init_repo("foreign-create-deleted")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-create-deleted")).unwrap();
     let base = commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -403,7 +404,7 @@ fn creating_a_branch_whose_remote_copy_was_deleted_does_not_adopt_the_cached_ref
 
 #[test]
 fn creating_a_branch_refuses_a_cached_ref_when_origin_cannot_be_reached() {
-    let root = std::fs::canonicalize(init_repo("foreign-create-outage")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-create-outage")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -422,7 +423,7 @@ fn creating_a_branch_refuses_a_cached_ref_when_origin_cannot_be_reached() {
 
 #[test]
 fn creating_a_fresh_branch_still_works_while_origin_cannot_be_reached() {
-    let root = std::fs::canonicalize(init_repo("foreign-create-offline")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-create-offline")).unwrap();
     let base = commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     origin_becomes_unreachable(&root);
@@ -437,7 +438,7 @@ fn creating_a_fresh_branch_still_works_while_origin_cannot_be_reached() {
 
 #[test]
 fn switching_onto_a_branch_deleted_on_origin_does_not_adopt_the_cached_ref() {
-    let root = std::fs::canonicalize(init_repo("foreign-switch-deleted")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-switch-deleted")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     teammate_pushes_a_branch(&root, TEAMMATE_BRANCH);
@@ -458,7 +459,7 @@ fn switching_onto_a_branch_deleted_on_origin_does_not_adopt_the_cached_ref() {
 
 #[test]
 fn reads_nothing_when_the_remote_branch_was_deleted_after_a_fetch() {
-    let root = std::fs::canonicalize(init_repo("foreign-state-deleted")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-state-deleted")).unwrap();
     stranded_mount(&root);
     origin_deletes_the_branch(&root, TEAMMATE_BRANCH);
 
@@ -475,7 +476,7 @@ fn reads_nothing_when_the_remote_branch_was_deleted_after_a_fetch() {
 
 #[test]
 fn reading_the_remote_state_fails_when_origin_cannot_be_reached() {
-    let root = std::fs::canonicalize(init_repo("foreign-state-outage")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-state-outage")).unwrap();
     stranded_mount(&root);
     origin_becomes_unreachable(&root);
 
@@ -491,7 +492,7 @@ fn reading_the_remote_state_fails_when_origin_cannot_be_reached() {
 
 #[test]
 fn repair_refuses_a_branch_deleted_on_origin_and_changes_nothing() {
-    let root = std::fs::canonicalize(init_repo("foreign-repair-deleted")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-repair-deleted")).unwrap();
     let path = stranded_mount(&root);
     let before = git_ok(&path, &["rev-parse", "HEAD"]);
     origin_deletes_the_branch(&root, TEAMMATE_BRANCH);
@@ -510,7 +511,7 @@ fn repair_refuses_a_branch_deleted_on_origin_and_changes_nothing() {
 
 #[test]
 fn repair_refuses_when_origin_cannot_be_reached_and_changes_nothing() {
-    let root = std::fs::canonicalize(init_repo("foreign-repair-outage")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-repair-outage")).unwrap();
     let path = stranded_mount(&root);
     let before = git_ok(&path, &["rev-parse", "HEAD"]);
     origin_becomes_unreachable(&root);
@@ -531,7 +532,7 @@ fn repair_refuses_when_origin_cannot_be_reached_and_changes_nothing() {
 
 #[test]
 fn fetching_a_branch_ends_option_parsing_before_its_name() {
-    let root = std::fs::canonicalize(init_repo("foreign-fetch-argv")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-fetch-argv")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     git_argv_log::reset();
@@ -556,7 +557,7 @@ fn fetching_a_branch_ends_option_parsing_before_its_name() {
 
 #[test]
 fn a_branch_name_that_looks_like_an_option_is_refused_before_any_fetch() {
-    let root = std::fs::canonicalize(init_repo("foreign-dash")).unwrap();
+    let root = crate::util::native_path::canonicalize(init_repo("foreign-dash")).unwrap();
     commit(&root, "base.txt", "base\n", "base");
     push_to_new_remote(&root);
     git_argv_log::reset();

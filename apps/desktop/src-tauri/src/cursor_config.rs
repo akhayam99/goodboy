@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+use crate::util::native_path::{from_git, with_slashes};
+
 pub fn source_config_dir() -> Option<PathBuf> {
     if let Some(path) = std::env::var_os("CURSOR_CONFIG_DIR") {
         return Some(PathBuf::from(path));
@@ -121,7 +123,8 @@ fn has_permissions_key(path: &Path) -> bool {
 }
 
 fn project_dirs(working_dir: &str) -> Vec<PathBuf> {
-    let cwd = fs::canonicalize(working_dir).unwrap_or_else(|_| PathBuf::from(working_dir));
+    let cwd = crate::util::native_path::canonicalize(working_dir)
+        .unwrap_or_else(|_| PathBuf::from(working_dir));
     let mut dirs: Vec<PathBuf> = Vec::new();
     let mut has_root = false;
     for dir in cwd.ancestors() {
@@ -268,12 +271,26 @@ const CHAT_DENIED_READ_PATTERNS: [&str; 4] = [
 
 fn home_forms(home: &Path) -> Vec<PathBuf> {
     let mut forms = vec![home.to_path_buf()];
-    if let Ok(canonical) = fs::canonicalize(home) {
+    if let Ok(canonical) = crate::util::native_path::canonicalize(home) {
         if canonical != home {
             forms.push(canonical);
         }
     }
     forms
+}
+
+fn read_rules(base: &Path, below: &str) -> Vec<String> {
+    let base = base.to_string_lossy();
+    let text = match base.ends_with(std::path::is_separator) {
+        true => format!("{base}{below}"),
+        false => format!("{base}/{below}"),
+    };
+    let mut spellings = vec![with_slashes(&text), from_git(&text)];
+    spellings.dedup();
+    spellings
+        .into_iter()
+        .map(|path| format!("Read({path})"))
+        .collect()
 }
 
 pub fn chat_denied_rules(home: Option<&Path>) -> Vec<String> {
@@ -283,10 +300,10 @@ pub fn chat_denied_rules(home: Option<&Path>) -> Vec<String> {
         .collect();
     for base in home.map(home_forms).unwrap_or_default() {
         for folder in CHAT_DENIED_HOME_FOLDERS {
-            rules.push(format!("Read({}/**)", base.join(folder).display()));
+            rules.extend(read_rules(&base, &format!("{folder}/**")));
         }
         for file in CHAT_DENIED_HOME_FILES {
-            rules.push(format!("Read({})", base.join(file).display()));
+            rules.extend(read_rules(&base, file));
         }
     }
     rules.extend(
@@ -762,6 +779,21 @@ mod tests {
     }
 
     #[test]
+    fn a_secret_of_a_windows_home_is_denied_in_both_spellings() {
+        let deny = chat_denied_rules(Some(Path::new(r"C:\Users\Rowan Vale")));
+        for rule in [
+            "Read(C:/Users/Rowan Vale/.ssh/**)",
+            r"Read(C:\Users\Rowan Vale\.ssh\**)",
+            "Read(C:/Users/Rowan Vale/.goodboy/**)",
+            r"Read(C:\Users\Rowan Vale\.goodboy\**)",
+            "Read(C:/Users/Rowan Vale/.npmrc)",
+            r"Read(C:\Users\Rowan Vale\.npmrc)",
+        ] {
+            assert!(deny.contains(&rule.to_string()), "{rule}");
+        }
+    }
+
+    #[test]
     fn max_mode_changes_only_the_max_mode_key_of_the_chat_config() {
         let home = Path::new("/Users/mara");
         let plain = chat_config(Some(home), false);
@@ -869,7 +901,8 @@ mod tests {
             ("hooks-one", r#"{"hooks":{"stop":[{"command":"x"}]}}"#, true),
             ("hooks-broken", "{", true),
         ] {
-            let root = fs::canonicalize(repo_with_config(name, None)).unwrap();
+            let root =
+                crate::util::native_path::canonicalize(repo_with_config(name, None)).unwrap();
             fs::create_dir_all(root.join(".cursor")).unwrap();
             fs::write(root.join(".cursor").join("hooks.json"), text).unwrap();
             assert_eq!(project_runs_hooks(&root.to_string_lossy()), runs, "{name}");

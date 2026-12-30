@@ -2,45 +2,46 @@ import { turnPlaceOf } from '../../../features/voice/turnPlaceOf';
 import {
   askVoiceTurn,
   VOICE_LOOP_LIMITS,
-  voiceToolsOf,
+  type VoiceToolRegistry,
   type VoiceToolResult,
   type VoiceTurnAnswer,
 } from '@goodboy/core/voice';
 import { standInLineOf } from '../../../features/providers/failure/standInLineOf';
 import { settleGuessedSteps } from '../../../features/commands/settleGuessedSteps';
 import { siteStepOf } from '../../../features/commands/site/siteStepOf';
+import { answerItemsOf } from '../../../features/voice/loop/answerItemsOf';
 import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
-import { afterMailOf } from '../../../features/voice/loop/afterMailOf';
 import { afterOutsideTextOf } from '../../../features/voice/loop/afterOutsideTextOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
+import { foundItemsOf } from '../../../features/voice/loop/foundItemsOf';
 import type {
   AnswerParams,
   AskedParams,
   CallsParams,
-  EndParams,
   ItemsParams,
-  SaveParams,
   SettledParams,
   StartParams,
 } from '../../../features/voice/loop/loopRunTypes';
-import { loopTurnOf } from '../../../features/voice/loop/loopTurnOf';
+import { missedLineOf } from '../../../features/voice/loop/missedLineOf';
+import { newLooksOf } from '../../../features/voice/loop/newLooksOf';
+import { plainAnswerOf } from '../../../features/voice/loop/plainAnswerOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
-import { targetRefOf } from '../../../features/voice/loop/targetRefOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
-import { hasMailRead } from '../../../features/voice/thread/hasMailRead';
-import { keptTurnOf } from '../../../features/voice/thread/keptTurnOf';
-import { rowsShownOf } from '../../../features/voice/thread/rowsShownOf';
-import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
+import { closedLooksOf } from '../../../features/voice/privateReads/closedLooksOf';
+import { loadOpenReads } from '../../../features/voice/privateReads/loadOpenReads';
+import type { PrivateReadId } from '../../../features/voice/privateReads/privateReadTypes';
+import { readGateOf } from '../../../features/voice/privateReads/readGateOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
-import { lookToolsOf } from '../../../features/voice/tools/look/lookToolsOf';
+import { phraseReadsOf } from '../../../features/voice/tools/look/untrusted/phraseReadsOf';
 import { warmLooks } from '../../../features/voice/tools/warmLooks';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
-import { addLoopItems } from './addLoopItems';
+import { addLoopItems } from './loopRecord/addLoopItems';
 import { appendPlanSteps } from './planSteps/appendPlanSteps';
-import { lookOnce } from './looks/lookOnce';
+import { createLoopRecord } from './loopRecord/createLoopRecord';
+import { lookRound } from './looks/lookRound';
 import { planInputOf } from './planSteps/planInputOf';
 import { LOOP_KEY } from './loopKey';
 import { failedRouteOf } from './call/failedRouteOf';
@@ -48,7 +49,7 @@ import { lateQuestionOf } from './call/lateQuestionOf';
 import { loopRouteOf, type StepsResult } from './call/loopRouteOf';
 import type { LoopRuns } from './loopRuns';
 import { patchHeard } from './patchHeard';
-import { patchLoop } from './patchLoop';
+import { patchLoop } from './loopRecord/patchLoop';
 import { PLAN_KEY } from './planKey';
 import type { PlanPorts, PlanRun } from './planPorts';
 import { NOT_PLANNED } from './planSteps/notPlanned';
@@ -67,7 +68,7 @@ import { voiceWarmPool } from './warm/voiceWarmPool';
 import { closeLoopTurn } from './closeLoopTurn';
 import { REPLACED_BY_NEWER } from './replacedByNewer';
 import { stopLoop } from './stopLoop';
-import { writeTurn } from './writeTurn';
+import { offeredVoiceToolsOf } from '../../../features/voice/tools/offeredVoiceToolsOf';
 
 type Deps = {
   readonly set: SetFn;
@@ -76,6 +77,8 @@ type Deps = {
   readonly planPorts: PlanPorts;
   readonly runs: LoopRuns;
 };
+
+type LooksParams = Pick<CallsParams['answer'], 'looks'>;
 
 type Phase = 'thinking' | 'acting' | 'over';
 
@@ -100,7 +103,8 @@ export const runVoiceLoop =
     const sessionId = screen.sessionId;
     const phraseWorkspaceId = voiceWorkspaceIdOf({ state: get(), sessionId, workspaceId });
     const handles = handleTableOf();
-    const tools = voiceToolsOf({ doTools: commandToolsOf({ commands: ports.commands }) });
+    const doTools = commandToolsOf({ commands: ports.commands });
+    let tools: VoiceToolRegistry = [];
     const listed = new Set(
       turnShortlistOf({
         state: get(),
@@ -117,8 +121,8 @@ export const runVoiceLoop =
     let doCount = 0;
     let reportedUpTo = 0;
     let isTainted = false;
-    let isMailRead = false;
-    let isTaskRead = false;
+    let isReadOfOthers = false;
+    let privateReads: ReadonlyArray<PrivateReadId> = [];
     let isFinal = false;
     let lastLookAt: number | null = null;
     let planId: string | null = null;
@@ -133,7 +137,7 @@ export const runVoiceLoop =
       sessionId,
       workspaceId,
       shouldStop: () => !claim.isCurrent(),
-      isMailRead: () => isMailRead,
+      privateReads: () => privateReads,
       onRun: ({ runId }) => {
         activeRunId = runId;
       },
@@ -167,75 +171,22 @@ export const runVoiceLoop =
       origin: 'user' as const,
     };
 
-    const save = async ({ status, outcome }: SaveParams): Promise<void> => {
-      if (!claim.isCurrent()) {
-        return;
-      }
-      const plan = planId === null ? null : get().voicePlan;
-      if (plan !== null && plan.id === planId) {
-        await syncPlanHistory({ set, get, planId: plan.id });
-        return;
-      }
-      const previous = get().voiceTurns[heardId];
-      const loop = get().voiceLoop;
-      await writeTurn({
-        set,
-        get,
-        entry: loopTurnOf({
-          id: heardId,
-          said: shown,
-          source,
-          language,
-          outcome: outcome ?? previous?.outcome ?? '',
-          status,
-          createdAt: previous?.createdAt ?? new Date().toISOString(),
-          meta,
-          isTainted,
-          items: loop !== null && loop.id === heardId ? loop.items : (previous?.items ?? []),
-        }),
-      });
-    };
-
-    const end = async ({
-      status,
-      text,
-      outcome,
-      headline,
-      refs,
-      asked,
-    }: EndParams): Promise<void> => {
-      phase = 'over';
-      phrase.close();
-      if (text !== null) {
-        add({ items: [{ kind: 'end', text }] });
-      }
-      patchLoop({ set, loopId: heardId, patch: { status } });
-      const plan = planId === null ? null : get().voicePlan;
-      const loop = get().voiceLoop;
-      const items = loop !== null && loop.id === heardId ? loop.items : [];
-      await save({ status: status === 'failed' ? 'failed' : 'done', outcome });
-      if (workspaceId === null || topicId === null) {
-        return;
-      }
-      await get().recordVoiceTurn({
-        workspaceId,
-        threadId: topicId,
-        turn: keptTurnOf({
-          plan,
-          isMailRead: hasMailRead({ items }),
-          turn: {
-            id: planId ?? heardId,
-            said: shown,
-            headline,
-            isTainted,
-            outcome,
-            refs: plan === null ? (refs ?? []) : ports.focusOf({ plan, state: get() }),
-            ...(asked === undefined ? {} : { asked: { ...asked, picked: null } }),
-            ...turnMemoryOf({ items, plan }),
-          },
-        }),
-      });
-    };
+    const { save, end } = createLoopRecord({
+      set,
+      get,
+      isCurrent: claim.isCurrent,
+      heardId,
+      language,
+      ports,
+      source,
+      workspaceId,
+      meta,
+      factsOf: () => ({ planId, shown, isTainted }),
+      onEnd: () => {
+        phase = 'over';
+        phrase.close();
+      },
+    });
 
     const endAsked = async ({ question, options }: AskedParams): Promise<void> => {
       patchHeard({ set, heardId, patch: { verdict: 'planned', question } });
@@ -259,41 +210,40 @@ export const runVoiceLoop =
       }
     };
 
-    const lookRound = ({ answer }: CallsParams): void => {
+    const noteLooks = ({ looks }: LooksParams): void => {
       const now = Date.now();
-      const state = get();
-      for (const call of answer.looks) {
-        if (call.tool === 'look.tools') {
-          const query = call.args.query;
-          const found = lookToolsOf({
-            commands: ports.commands,
-            tools,
-            query: typeof query === 'string' ? query : '',
-          });
-          found.names.forEach((name) => listed.add(name));
-          results.push({
-            tool: call.tool,
-            argsLine: JSON.stringify(call.args),
-            text: found.text,
-            isUntrusted: false,
-          });
-          continue;
-        }
-        const look = lookOnce({
-          call,
-          state,
-          tools,
-          handles,
-          workspaceId: phraseWorkspaceId,
-          now,
-        });
-        isTainted = isTainted || look.isOutside;
-        isMailRead = isMailRead || look.isMail;
-        isTaskRead = isTaskRead || look.isTask;
-        lastLookAt = look.isRead ? now : lastLookAt;
-        results.push(look.result);
-        add({ items: [look.item] });
-      }
+      const looked = lookRound({
+        looks,
+        state: get(),
+        tools,
+        commands: ports.commands,
+        handles,
+        workspaceId: phraseWorkspaceId,
+        now,
+      });
+      looked.foundTools.forEach((name) => listed.add(name));
+      isTainted = isTainted || looked.isOutside;
+      isReadOfOthers = isReadOfOthers || looked.isOfOthers;
+      privateReads = [...privateReads, ...looked.privateReads];
+      lastLookAt = looked.isRead ? now : lastLookAt;
+      results.push(...looked.results);
+      add({ items: looked.items });
+    };
+
+    const addFound = (): boolean => {
+      const items = foundItemsOf({ handles, state: get(), lastLookAt });
+      add({ items });
+      return items.length > 0;
+    };
+
+    const endOutOfRounds = async (): Promise<void> => {
+      addFound();
+      await end({
+        status: 'failed',
+        text: `I stopped after ${VOICE_LOOP_LIMITS.rounds} rounds.`,
+        outcome: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
+        headline: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
+      });
     };
 
     const settled = async ({ settledPlanId }: SettledParams): Promise<void> => {
@@ -318,6 +268,10 @@ export const runVoiceLoop =
       }
       if (isFinal || round >= VOICE_LOOP_LIMITS.rounds) {
         const isFailed = plan.steps.some((step) => step.status === 'failed');
+        if (!isFinal && !isFailed) {
+          await endOutOfRounds();
+          return;
+        }
         await end({
           status: isFailed ? 'failed' : 'done',
           text: endTextOf({ plan }),
@@ -354,6 +308,7 @@ export const runVoiceLoop =
         shouldDedupe: false,
         answerTo,
         focus,
+        isSpoken: source === 'voice',
       });
       if (inputs === null) {
         if (round === 1 && planId === null) {
@@ -365,6 +320,9 @@ export const runVoiceLoop =
       const open = get().voicePlan;
       const firstIndex = planId === null ? 0 : (open?.steps.length ?? 0);
       doCount += inputs.length;
+      const reads = phraseReadsOf({ handles });
+      reads.looked.clear();
+      reads.listed = [];
       phase = 'acting';
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { status: 'acting' } });
@@ -383,8 +341,8 @@ export const runVoiceLoop =
           isCurrent: planClaim.isCurrent,
           isTainted: () => isTainted,
           isMemoryTainted: () => isMemoryTainted,
-          isMailRead: () => isMailRead,
-          isTaskRead: () => isTaskRead,
+          isReadOfOthers: () => isReadOfOthers,
+          privateReads: () => [...new Set(privateReads)],
           said,
           isOpenMic,
           focus,
@@ -430,6 +388,7 @@ export const runVoiceLoop =
     const callsStep = async ({ answer }: CallsParams): Promise<StepsResult> => {
       const total = answer.looks.length + answer.dos.length;
       if (calls + total > VOICE_LOOP_LIMITS.calls) {
+        addFound();
         await end({
           status: 'failed',
           text: `I stopped after ${VOICE_LOOP_LIMITS.calls} tool calls.`,
@@ -441,12 +400,22 @@ export const runVoiceLoop =
       calls += total;
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { calls } });
-      const { looks } = answer;
+      const { looks, repeated } = newLooksOf({ looks: answer.looks, handles });
+      const gate = await readGateOf({ get, looks, workspaceId: phraseWorkspaceId, isOpenMic });
+      if (!claim.isCurrent()) {
+        return 'over';
+      }
+      if (gate !== null) {
+        add({ items: gate.items });
+        await end(gate.end);
+        return 'over';
+      }
       await warmLooks({ looks, state: get(), workspaceId: phraseWorkspaceId, handles });
       if (!claim.isCurrent()) {
         return 'over';
       }
-      lookRound({ answer });
+      noteLooks({ looks });
+      results.push(...repeated);
       patchLoop({ set, loopId: heardId, patch: { isTainted } });
       if (answer.dos.length === 0) {
         return 'next';
@@ -459,7 +428,7 @@ export const runVoiceLoop =
       const isFirst = round === 1 && planId === null && calls === 0;
       const late = lateQuestionOf({ answer: given, isFirst });
       const told = isTainted || isMemoryTainted ? afterOutsideTextOf({ answer: late }) : late;
-      const answer = isMailRead ? afterMailOf({ answer: told }) : told;
+      const answer = privateReads.length > 0 ? plainAnswerOf({ answer: told }) : told;
       if (answer.kind === 'calls') {
         return callsStep({ answer });
       }
@@ -479,11 +448,13 @@ export const runVoiceLoop =
         if (isFirst) {
           return answer;
         }
+        const line = missedLineOf({ plan: planId === null ? null : get().voicePlan });
+        const isShown = addFound();
         await end({
-          status: 'done',
-          text: 'I could not work out the rest.',
-          outcome: 'Partly understood',
-          headline: 'Partly understood',
+          status: 'failed',
+          text: isShown && planId === null ? null : line,
+          outcome: line,
+          headline: line,
         });
         return 'over';
       }
@@ -492,23 +463,9 @@ export const runVoiceLoop =
         await endAsked({ question: answer.question, options: answer.options });
         return 'over';
       }
-      const sayRefs = answer.targets.flatMap((handle) =>
-        targetRefOf({ handle, handles, state: get(), now: Date.now() }),
-      );
+      const spoken = answerItemsOf({ answer, handles, state: get(), lastLookAt });
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
-      add({
-        items: [
-          {
-            kind: 'answer',
-            markdown: answer.text,
-            refs:
-              sayRefs.length === 1
-                ? rowsShownOf({ refs: sayRefs, rows: sayRefs, sentence: answer.text })
-                : sayRefs,
-            asOf: lastLookAt === null ? null : new Date(lastLookAt).toISOString(),
-          },
-        ],
-      });
+      add({ items: spoken.items });
       const plan = planId === null ? null : get().voicePlan;
       const text = plan === null ? null : endTextOf({ plan });
       await end({
@@ -516,7 +473,7 @@ export const runVoiceLoop =
         text,
         outcome: text ?? 'Answered',
         headline: answer.text,
-        refs: sayRefs,
+        refs: spoken.refs,
       });
       return 'over';
     };
@@ -524,12 +481,7 @@ export const runVoiceLoop =
     const think = async (): Promise<UtteranceRoute | null> => {
       while (claim.isCurrent()) {
         if (round >= VOICE_LOOP_LIMITS.rounds) {
-          await end({
-            status: 'failed',
-            text: `I stopped after ${VOICE_LOOP_LIMITS.rounds} rounds.`,
-            outcome: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
-            headline: `Stopped after ${VOICE_LOOP_LIMITS.rounds} rounds`,
-          });
+          await endOutOfRounds();
           return null;
         }
         round += 1;
@@ -598,6 +550,11 @@ export const runVoiceLoop =
         isTainted: false,
         items: [],
       },
+    });
+    const openReads = await loadOpenReads({ loadSetting: get().loadSetting });
+    tools = offeredVoiceToolsOf({
+      doTools,
+      closedLooks: closedLooksOf({ state: get(), workspaceId: phraseWorkspaceId, openReads }),
     });
     const route = await think();
     if (route === null) {

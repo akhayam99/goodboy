@@ -1,3 +1,6 @@
+import { isWindows } from '../../shared/platform/isWindows';
+import { isWindowsPath } from '../../shared/utils/nativePath/isWindowsPath';
+
 type Params = {
   readonly command: string;
 };
@@ -9,10 +12,23 @@ type TokenParams = {
 const MAX_LABEL_CHARS = 60;
 const INTERPRETERS = new Set(['node', 'python', 'python3', 'ruby', 'deno', 'tsx', 'ts-node']);
 
-const lastSegmentOf = ({ token }: TokenParams): string => token.split('/').pop() ?? token;
+const PROGRAM_ENDING = /\.(?:exe|cmd|bat)$/i;
+
+const lastSegmentOf = ({ token }: TokenParams): string =>
+  token.split(isWindows() ? /[\\/]/ : '/').pop() ?? token;
+
+const isPlaced = ({ token }: TokenParams): boolean =>
+  token.startsWith('/') ||
+  token.startsWith('./') ||
+  (isWindows() && (token.startsWith('.\\') || isWindowsPath({ path: token })));
 
 const shortToken = ({ token }: TokenParams): string =>
-  token.startsWith('/') || token.startsWith('./') ? lastSegmentOf({ token }) : token;
+  isPlaced({ token }) ? lastSegmentOf({ token }) : token;
+
+const programOf = ({ token }: TokenParams): string => {
+  const program = lastSegmentOf({ token }).replace(/^-/, '');
+  return isWindows() ? program.replace(PROGRAM_ENDING, '') : program;
+};
 
 export const foregroundLabelOf = ({ command }: Params): string => {
   const [first, ...others] = command.split(/\s+/).filter((token) => token !== '');
@@ -20,8 +36,11 @@ export const foregroundLabelOf = ({ command }: Params): string => {
     return '';
   }
   const [second, ...rest] = others;
-  const head = lastSegmentOf({ token: first }).replace(/^-/, '');
-  const isScriptRun = INTERPRETERS.has(head) && second !== undefined && second.includes('/');
+  const head = programOf({ token: first });
+  const isScriptRun =
+    INTERPRETERS.has(head) &&
+    second !== undefined &&
+    (second.includes('/') || (isWindows() && second.includes('\\')));
   const words = isScriptRun
     ? [
         lastSegmentOf({ token: second }).replace(/\.(?:c|m)?js$/, ''),

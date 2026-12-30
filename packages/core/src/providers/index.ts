@@ -11,6 +11,8 @@ export {
 
 export { PROVIDER_LIFECYCLE_COMMANDS, canLogout } from './provider-commands';
 
+export { lifecycleCommandOf, type LifecycleCommand } from './lifecycleCommandOf';
+
 export { cleanCliVersion, isCliVersionBelow, newestCliVersion } from './cliVersion';
 
 export {
@@ -32,6 +34,8 @@ export { unknownListedIds } from './live/unknownListedIds';
 export { customRunOf, type CustomRun } from './custom/customRun';
 export { checkCustomBaseUrl, type CustomBaseUrlCheck } from './custom/customBaseUrl';
 export { customProviderMark } from './custom/customProviderMark';
+export { uniqueTextsOf } from './custom/uniqueTextsOf';
+export { readableModelName } from './custom/readableModelName';
 export {
   CUSTOM_PRESETS,
   type CustomPreset,

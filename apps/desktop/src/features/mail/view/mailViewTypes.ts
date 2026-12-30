@@ -52,6 +52,7 @@ export type MailViewRow = Pick<
   readonly kind: MailKind;
   readonly closedIds: ReadonlyArray<string>;
   readonly hash: string;
+  readonly oldHashes: ReadonlyArray<string>;
   readonly mails: ReadonlyArray<MailMessage>;
   readonly sender: MailSender;
   readonly lastMailAt: number;
@@ -71,7 +72,6 @@ export type MailWarning = {
 export type MailPile = {
   readonly name: MailPileName;
   readonly rows: ReadonlyArray<MailViewRow>;
-  readonly count: number;
   readonly senders: ReadonlyArray<MailSender>;
   readonly monthTotal: MailTotal | null;
 };

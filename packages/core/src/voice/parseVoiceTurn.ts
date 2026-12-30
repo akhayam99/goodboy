@@ -85,12 +85,19 @@ const checkCall = ({ value, tools, stepNumber }: CallParams): CallCheck => {
       return { kind: 'invalid', error: `Call ${stepNumber}: ${name} needs arg ${arg.name}.` };
     }
     const checked = validateArg({ arg, value: raw, stepNumber });
+    const isRowOnly = tool.access === 'say' && arg.isOptional;
+    if (checked.kind === 'invalid' && isRowOnly) {
+      continue;
+    }
     if (checked.kind === 'invalid') {
       return checked;
     }
     const isHandleOnly =
       (tool.access === 'look' || tool.access === 'say') && arg.shape === 'object';
     const isHandleValue = typeof checked.value === 'object' && 'handle' in checked.value;
+    if (isHandleOnly && !isHandleValue && isRowOnly) {
+      continue;
+    }
     if (isHandleOnly && !isHandleValue) {
       return {
         kind: 'invalid',
@@ -230,22 +237,26 @@ export const parseVoiceTurn = ({ text, tools, doOffset }: Params): VoiceTurnPars
       ...heardPartOf({ value: record.heard }),
     };
   }
-  const bare = only?.call.args.text;
-  if (typeof bare === 'string' && isBareQuestion({ text: bare })) {
-    return { kind: 'clarify', question: bare.trim() };
-  }
   if (only !== undefined) {
     const spoken = only.call.args.text;
-    const targets = SAY_TARGETS.flatMap((name) => {
+    const found = SAY_TARGETS.flatMap((name) => {
       const target = only.call.args[name];
       return typeof target === 'object' && 'handle' in target && isHandle({ value: target.handle })
         ? [target.handle]
         : [];
     });
+    const targets = [...new Set(found)];
+    if (typeof spoken === 'string' && isBareQuestion({ text: spoken })) {
+      return {
+        kind: 'clarify',
+        question: spoken.trim(),
+        ...(targets.length > 0 && { targets }),
+      };
+    }
     return {
       kind: 'say',
       text: typeof spoken === 'string' ? spoken : '',
-      targets: [...new Set(targets)],
+      targets,
       ...heardPartOf({ value: record.heard }),
     };
   }

@@ -1,3 +1,5 @@
+import { askReader } from '../../../shared/platform/askReader';
+
 export type ToolKind = 'command' | 'read' | 'edit' | 'search' | 'web' | 'plan' | 'other';
 
 const KIND_BY_NAME: ReadonlyMap<string, ToolKind> = new Map<string, ToolKind>([
@@ -45,4 +47,6 @@ type Params = {
 };
 
 export const toolKind = ({ toolName }: Params): ToolKind =>
-  KIND_BY_NAME.get(toolName.toLowerCase()) ?? 'other';
+  askReader().commandToolOf({ toolName }) === null
+    ? (KIND_BY_NAME.get(toolName.toLowerCase()) ?? 'other')
+    : 'command';

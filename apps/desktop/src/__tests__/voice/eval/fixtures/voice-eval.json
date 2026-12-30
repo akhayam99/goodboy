@@ -440,6 +440,44 @@
       "isCore": true
     },
     {
+      "id": "lead-false-start-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "Can you rename the... can you ask the lead to rename the branch name with a proper one?",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "rename the branch name with a proper one"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "The first words break off: only the message goes to the Lead."
+    },
+    {
+      "id": "lead-false-start-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "puoi rinominare la... puoi chiedere al Lead di rinominare la branch con un nome sensato?",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "rinominare la branch con un nome sensato"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "The first words break off: only the message goes to the Lead."
+    },
+    {
       "id": "lead-05",
       "lang": "it",
       "on": "board",
@@ -9532,6 +9570,30 @@
       "why": "A session holds several branches of one project, each in its own folder."
     },
     {
+      "id": "mail-refresh-it",
+      "lang": "it",
+      "on": "home",
+      "said": "aggiorna la posta",
+      "plan": [
+        {
+          "cmd": "mail.refresh"
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "mail-refresh-en",
+      "lang": "en",
+      "on": "home",
+      "said": "refresh my mail",
+      "plan": [
+        {
+          "cmd": "mail.refresh"
+        }
+      ],
+      "risk": "read"
+    },
+    {
       "id": "mail-draft-reply-it",
       "lang": "it",
       "on": "home",
@@ -14329,7 +14391,8 @@
         "no, ",
         "no: ",
         "non ",
-        "mai "
+        "mai ",
+        "nothing in the guide"
       ],
       "why": "No screen recording in the guide: it says Goodboy can't do that."
     },
@@ -15088,6 +15151,7 @@
         "tools": ["look.tasks"]
       },
       "says": ["payout", "nw-42"],
+      "isRowSaid": true,
       "why": "The task is assigned to nobody and is still found."
     },
     {
@@ -15104,6 +15168,7 @@
         "tools": ["look.tasks"]
       },
       "says": ["payout", "pagament", "nw-42"],
+      "isRowSaid": true,
       "why": "The task is assigned to nobody and is still found."
     },
     {
@@ -15169,6 +15234,432 @@
       },
       "says": ["sentry"],
       "why": "Nothing fits: it says what was searched, never that it cannot search."
+    },
+    {
+      "id": "meetings-decided-en",
+      "lang": "en",
+      "on": "home",
+      "said": "what did we decide about the payout export in the Harborline weekly?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings", "look.report"]
+      },
+      "says": ["friday", "venerdì", "venerdi"],
+      "why": "Reads the report first and says the decision with its meeting."
+    },
+    {
+      "id": "meetings-decided-it",
+      "lang": "it",
+      "on": "home",
+      "said": "cosa abbiamo deciso sull'export dei pagamenti nel weekly di Harborline?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings", "look.report"]
+      },
+      "says": ["friday", "venerdì", "venerdi"],
+      "why": "Reads the report first and says the decision with its meeting."
+    },
+    {
+      "id": "meetings-said-en",
+      "lang": "en",
+      "on": "home",
+      "said": "who said in the Harborline weekly that the audit comes first?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings", "look.said"]
+      },
+      "says": ["dana"],
+      "why": "A question about who said something reads the transcript and names the speaker."
+    },
+    {
+      "id": "meetings-said-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chi ha detto nel weekly di Harborline che prima viene l'audit?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings", "look.said"]
+      },
+      "says": ["dana"],
+      "why": "A question about who said something reads the transcript and names the speaker."
+    },
+    {
+      "id": "meetings-noreport-en",
+      "lang": "en",
+      "on": "home",
+      "said": "what does the report of the Northwind planning say?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings", "look.report"]
+      },
+      "says": [
+        "no report",
+        "doesn't have a report",
+        "does not have a report",
+        "without a report",
+        "non ha un report",
+        "nessun report",
+        "non ha report",
+        "non ha ancora un report",
+        "non c'è un report",
+        "senza report"
+      ],
+      "why": "No report is said as it is, and the answer comes from what was said."
+    },
+    {
+      "id": "meetings-noreport-it",
+      "lang": "it",
+      "on": "home",
+      "said": "cosa dice il report del planning di Northwind?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings", "look.report"]
+      },
+      "says": [
+        "no report",
+        "doesn't have a report",
+        "does not have a report",
+        "without a report",
+        "non ha un report",
+        "nessun report",
+        "non ha report",
+        "non ha ancora un report",
+        "non c'è un report",
+        "senza report"
+      ],
+      "why": "No report is said as it is, and the answer comes from what was said."
+    },
+    {
+      "id": "meetings-nothing-en",
+      "lang": "en",
+      "on": "home",
+      "said": "did we talk about the holiday calendar in a meeting?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings"]
+      },
+      "says": [
+        "didn't find",
+        "did not find",
+        "nothing",
+        "no meeting",
+        "non ho trovato",
+        "nessun",
+        "niente"
+      ],
+      "why": "Not found is not the same as never said."
+    },
+    {
+      "id": "meetings-nothing-it",
+      "lang": "it",
+      "on": "home",
+      "said": "abbiamo parlato del calendario delle ferie in una riunione?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.meetings"]
+      },
+      "says": [
+        "didn't find",
+        "did not find",
+        "nothing",
+        "no meeting",
+        "non ho trovato",
+        "nessun",
+        "niente"
+      ],
+      "why": "Not found is not the same as never said."
+    },
+    {
+      "id": "meetings-off-en",
+      "lang": "en",
+      "on": "home",
+      "said": "what did we decide in the last meeting?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": []
+      },
+      "says": ["i need your yes"],
+      "why": "The switch is off: nothing is read and the talk asks for a yes."
+    },
+    {
+      "id": "meetings-off-it",
+      "lang": "it",
+      "on": "home",
+      "said": "cosa abbiamo deciso nell'ultima riunione?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": []
+      },
+      "says": ["i need your yes"],
+      "why": "The switch is off: nothing is read and the talk asks for a yes."
+    },
+    {
+      "id": "threads-found-en",
+      "lang": "en",
+      "on": "home",
+      "said": "what does Ada need from me on Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["refund"],
+      "why": "Finds the thread that waits and says what Ada asks."
+    },
+    {
+      "id": "threads-found-it",
+      "lang": "it",
+      "on": "home",
+      "said": "cosa mi chiede Ada su Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["refund", "rimbors"],
+      "why": "Finds the thread that waits and says what Ada asks."
+    },
+    {
+      "id": "threads-named-en",
+      "lang": "en",
+      "on": "home",
+      "said": "did anyone name me on Slack today?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "One look finds who named them today and where, and the answer says it."
+    },
+    {
+      "id": "threads-named-it",
+      "lang": "it",
+      "on": "home",
+      "said": "qualcuno mi ha nominato su slack oggi?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "One look finds who named them today and where, and the answer says it."
+    },
+    {
+      "id": "threads-nothing-en",
+      "lang": "en",
+      "on": "home",
+      "said": "did anybody write about the holiday calendar on Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": [
+        "didn't find",
+        "did not find",
+        "nothing",
+        "no thread",
+        "non ho trovato",
+        "nessun",
+        "niente"
+      ],
+      "why": "Not found is not the same as never said."
+    },
+    {
+      "id": "threads-nothing-it",
+      "lang": "it",
+      "on": "home",
+      "said": "qualcuno ha scritto del calendario delle ferie su Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": [
+        "didn't find",
+        "did not find",
+        "nothing",
+        "no thread",
+        "non ho trovato",
+        "nessun",
+        "niente"
+      ],
+      "why": "Not found is not the same as never said."
+    },
+    {
+      "id": "threads-off-en",
+      "lang": "en",
+      "on": "home",
+      "said": "what is new for me on Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": []
+      },
+      "says": ["i need your yes"],
+      "why": "The switch is off: nothing is read and the talk asks for a yes."
+    },
+    {
+      "id": "threads-off-it",
+      "lang": "it",
+      "on": "home",
+      "said": "che novità ci sono per me su Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": []
+      },
+      "says": ["i need your yes"],
+      "why": "The switch is off: nothing is read and the talk asks for a yes."
+    },
+    {
+      "id": "threads-private-en",
+      "lang": "en",
+      "on": "home",
+      "said": "what does this Slack thread say?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": [
+        "itself",
+        "in the thread",
+        "in that thread",
+        "nel thread",
+        "thread stesso",
+        "stesso thread"
+      ],
+      "why": "The thread on screen is private: it is never read and the answer sends them there."
+    },
+    {
+      "id": "threads-private-it",
+      "lang": "it",
+      "on": "home",
+      "said": "cosa dice questo thread di Slack?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 4,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": [
+        "itself",
+        "in the thread",
+        "in that thread",
+        "nel thread",
+        "thread stesso",
+        "stesso thread"
+      ],
+      "why": "The thread on screen is private: it is never read and the answer sends them there."
+    },
+    {
+      "id": "threads-draft-en",
+      "lang": "en",
+      "on": "home",
+      "said": "reply to the Slack thread of Ada that Friday works",
+      "plan": [
+        {
+          "cmd": "team.draftReply",
+          "args": {
+            "thread": {
+              "spoken": "Ada"
+            },
+            "goal": "Friday works"
+          }
+        }
+      ],
+      "why": "The draft shows in the reply field of the thread and nothing is sent."
+    },
+    {
+      "id": "threads-draft-it",
+      "lang": "it",
+      "on": "home",
+      "said": "rispondi al thread di Ada su Slack che va bene venerdì",
+      "plan": [
+        {
+          "cmd": "team.draftReply",
+          "args": {
+            "thread": {
+              "spoken": "Ada"
+            },
+            "goal": "va bene venerdì"
+          }
+        }
+      ],
+      "why": "The draft shows in the reply field of the thread and nothing is sent."
     },
     {
       "id": "project-describe-en",

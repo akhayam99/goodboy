@@ -192,7 +192,13 @@ export const runLoopCase = async ({
     voiceTurns: {},
     voiceTurnIds: [],
     ...world.state,
-    ...(order === undefined ? {} : orderStateOf({ order, workspaceId: fx.workspace.id })),
+    ...(order === undefined
+      ? {}
+      : orderStateOf({
+          order,
+          workspaceId: fx.workspace.id,
+          settings: world.state.settings ?? {},
+        })),
     currentSessionId:
       evalCase.on === 'home' ? null : (sessionOfOn({ fx, on: evalCase.on }) ?? fx.s2.id),
     currentWorkspaceId: fx.workspace.id,
@@ -282,6 +288,9 @@ export const runLoopCase = async ({
           }),
     answer: answerTextOf({ items }),
     rows: items.flatMap((item) => (item.kind === 'answer' ? item.refs.map((ref) => ref.kind) : [])),
+    rowNames: items.flatMap((item) =>
+      item.kind === 'answer' ? item.refs.map((ref) => ref.label) : [],
+    ),
     roundMs,
     timings,
     promptChars,

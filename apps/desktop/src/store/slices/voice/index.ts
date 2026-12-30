@@ -10,11 +10,14 @@ import { createCardActions } from './card/cardActions';
 import { createDictationActions } from './dictationActions';
 import { expireConfirm } from './expireConfirm';
 import { createHeardActions } from './heardActions';
+import { createVoiceWordsSlice } from '../voice-words';
 import { createLanguageActions } from './languageActions';
 import { createListenActions } from './listenActions';
 import { loadVoiceTurns } from './loadVoiceTurns';
 import { pickCandidate } from './pickCandidate';
 import { pickTurnChoice } from './pickTurnChoice';
+import { answerAfterConsent } from './privateReads/answerAfterConsent';
+import { changePrivateRead } from './privateReads/changePrivateRead';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
@@ -50,6 +53,8 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     cancelVoiceLoop: cancelVoiceLoop({ set, get, latest, runs }),
     pickCandidate: pickCandidate({ set, get, planPorts }),
     pickTurnChoice: pickTurnChoice({ set, get }),
+    changePrivateRead: changePrivateRead({ get }),
+    answerAfterConsent: answerAfterConsent({ get }),
     refuseChoice: refuseChoice({ set, get }),
     retryStep: retryStep({ set, get, planPorts }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),
@@ -60,6 +65,7 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     retryHistoryEntry: retryHistoryEntry({ get }),
     loadVoiceTurns: loadVoiceTurns({ set, get }),
     clearVoiceTurns: clearVoiceTurns({ set, get }),
+    ...createVoiceWordsSlice({ set, get }),
     ...createHeardActions({ set }),
     ...createDictationActions({ set }),
     ...createLanguageActions({ set, get }),

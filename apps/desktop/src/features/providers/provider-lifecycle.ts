@@ -1,4 +1,4 @@
-import { PROVIDER_LIFECYCLE_COMMANDS } from '@goodboy/core/providers';
+import { lifecycleCommandOf, type LifecycleCommand } from '@goodboy/core/providers';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { UnlistenFn } from '@tauri-apps/api/event';
 import {
@@ -30,22 +30,12 @@ export const resolveLifecycleCommand = (
   providerId: ProviderId,
   action: ProviderLifecycleAction,
   platform: ProviderPlatform = currentPlatform(),
-): string => {
-  const entry = PROVIDER_LIFECYCLE_COMMANDS[providerId];
-  if (entry === undefined) {
-    throw new Error(`no lifecycle commands for provider: ${providerId}`);
-  }
-  if (action === 'install') {
-    return entry.install[platform];
-  }
-  if (action === 'update') {
-    return (entry.update ?? entry.install)[platform];
-  }
-  const command = entry[action];
-  if (command === undefined) {
+): Exclude<LifecycleCommand, { readonly kind: 'missing' }> => {
+  const picked = lifecycleCommandOf({ id: providerId, action, platform });
+  if (picked.kind === 'missing') {
     throw new Error(`no ${action} command for provider: ${providerId}`);
   }
-  return command;
+  return picked;
 };
 
 export const invokeProviderLifecycleRun = async (args: {

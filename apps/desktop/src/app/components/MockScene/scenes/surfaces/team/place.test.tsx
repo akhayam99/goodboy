@@ -40,14 +40,27 @@ describe('the Team scenes', () => {
     ['team-all-read', 'No open mentions or answers in recent threads.'],
     ['team-key', 'Slack asks you to connect again'],
     ['team-away', "Slack doesn't answer"],
+    ['team-key-unread', "Your key couldn't be read on this Mac"],
     ['team-reading', 'Reading 12 of 50'],
     ['team-refused', 'Join this channel in Slack first.'],
+    ['team-refused-right', "This key can't send messages"],
+    ['team-refused-key', "Slack doesn't accept this key anymore"],
+    ['team-refused-place', "Slack doesn't let you write here."],
+    ['team-read-only', 'This key can only read Slack'],
+    ['team-read-only-words', 'This key can only read Slack'],
+    ['team-read-only-mend', 'Slack makes a private app for you'],
+    ['team-read-only-draft', 'Drafted by an agent'],
     ['team-unsure', "Slack didn't answer. It may have been sent."],
+    ['team-unsure-network', "Slack didn't answer this itself. It may have been sent."],
     ['team-thread-gone', 'Slack says this thread is gone'],
     ['team-thread-failed', "Slack didn't give this thread"],
     ['team-moved-note', 'Slack threads moved to Team'],
     ['team-talks-many', 'Reading 60 of 312'],
     ['team-bell', 'Nora Vale named you'],
+    ['team-task', 'Draft by Claude, from this thread'],
+    ['team-task-long', /^Draft by Claude, from the first and the last/],
+    ['team-task-no-link', "Slack didn't give the link of this thread."],
+    ['team-task-made', 'LED-12 is created'],
   ] as const)('draws %s', async (id, text) => {
     draw({ id });
 
@@ -61,6 +74,14 @@ describe('the Team scenes', () => {
     fireEvent.click(forYou.getAllByRole('button', { name: 'Done' })[0] ?? document.body);
 
     await waitFor(() => expect(forYou.getAllByRole('listitem')).toHaveLength(1), WAIT);
+  });
+
+  it('puts the link of the task in the reply of the share scene', async () => {
+    draw({ id: 'team-task-share' });
+
+    const reply = await screen.findByRole('textbox', { name: /^Reply in/ }, WAIT);
+    expect(reply).toHaveProperty('value', 'LED-12 https://linear.app/harborline/issue/LED-12');
+    screen.getByRole('button', { name: 'Open LED-12' });
   });
 
   it('opens the thread in the thread scene', async () => {

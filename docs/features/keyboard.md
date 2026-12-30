@@ -101,7 +101,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 
 #### Reload
 
-- **⌘R** reloads the place you are on, never the whole app. In the Browser it reloads the tab. In a session it refreshes its projects, branches and pull requests.
+- **⌘R** reloads the place you are on, never the whole app. In the Browser it reloads the tab. In a session it refreshes its projects, branches and pull requests. On Mail it reads your mailboxes again.
 - **View › Reload Goodboy** reloads Goodboy and has no key. The window comes back on the same page. In the Browser, when it has the keyboard, it reloads the tab without cache instead.
 
 #### Keys in a list

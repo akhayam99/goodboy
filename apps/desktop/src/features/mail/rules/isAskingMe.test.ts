@@ -23,6 +23,8 @@ describe('isAskingMe', () => {
     'Tutto a posto, non deve fare nulla.',
     'FYI the status page was down, who knew? All fixed now.',
     'No need to reply, the rollout is done.',
+    'Here are the notes of the week. No answer needed.',
+    'The report is in the folder, no response required.',
     '',
   ])('leaves out a mail that says nothing is needed: %s', (text) => {
     expect(isAsking({ text })).toBe(false);

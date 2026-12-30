@@ -8,13 +8,15 @@ This file explains what a Goodboy release is made of and why the pieces behave
 the way they do. The maintainer runs the release, and the steps in order are in
 the private `goodboy-atlas` repository.
 
-There are two targets, both attached to the same draft release:
+There are three targets, all attached to the same draft release:
 
 - macOS **universal** `.dmg` (Intel + Apple Silicon), signed + notarized,
   published to GitHub Releases and Homebrew.
 - Linux **x86_64** AppImage, `.deb` and `.rpm`, built on `ubuntu-latest`. So
   they need that runner's minimum glibc (Ubuntu 24.04 and Debian 13 or newer).
   They have no updater manifest and no signatures.
+- Windows **x86_64** installer (NSIS, for one user, no certificate), with its own
+  entry in `latest.json`. It joins when it can: a release is complete without it.
 
 ## How it works
 
@@ -61,13 +63,42 @@ There are two targets, both attached to the same draft release:
   It then uploads the three Linux files by release id through the REST asset
   upload endpoint, deleting an asset of the same name first, so nothing
   resolves the draft through the list. It checks that all seven assets are on
-  the draft. `sign` alone owns the release: name, body, `latest.json` and the
-  signatures. Nothing here publishes the draft, so a red Linux or macOS job
+  the draft. `sign` alone owns the release: name, body and the Mac signatures.
+  It writes `latest.json`, and `windows-attach` adds to it. Nothing here publishes the draft, so a red Linux or macOS job
   leaves a draft that is missing assets and never a public partial release. A
   red job means do not publish that draft. Re-run the failed jobs; the attach
   job is safe to run again.
-- The Linux job publishes **no `latest.json` and no `.sig`**, so in-app updates
-  stay macOS-only. A Linux user takes the next package from the release page.
+- The Linux job publishes **no `latest.json` and no `.sig`**, so there are no
+  in-app updates on Linux. A Linux user takes the next package from the release
+  page.
+- The `windows` job builds the installer beside the others, with no secret and a
+  read-only token. `scripts/windows-app.mjs` installs it, starts it and removes
+  it, and only then the job names the SHA-256 of the file. No digest means no
+  Windows file in this release.
+- The `windows-attach` job starts only after `attach`, so macOS and Linux are
+  already on the draft and checked. It takes the installer whose digest matches,
+  signs it for the updater with the CLI of the lock file, and
+  `scripts/release-windows.mjs` uploads the installer, its `.sig` and last a
+  `latest.json` with two more entries, `windows-x86_64` and
+  `windows-x86_64-nsis`. One bad entry would break the update check on every Mac,
+  so `mergeWindowsUpdate` refuses a list that is not whole. Each upload is
+  tried three times, the list is read back, and the one before returns when it
+  did not arrive. On a second run the Windows entries leave the list before the
+  files change, so an old signature never stands beside a new installer. The
+  script stops when the release is already published.
+- Both Windows jobs have `continue-on-error`, and no job that makes the Mac or
+  Linux files needs them.
+  To add Windows later, run the `windows` job again before you publish, and
+  `windows-attach` follows it. After that, the next release brings it.
+- At the end of `windows-attach`, `scripts/release-ready.mjs` reads the draft
+  again: the seven files, and an update list of this version that names a Mac and
+  only files of this draft. The last job, `ready`, has no token. It is red only
+  when Windows touched the draft and that check didn't pass: don't publish, run
+  `sign` again and the jobs after it. Without the list every Mac would fail its
+  update check. Green means publish.
+- A tag that moves to another commit ends the run of the older one
+  (`concurrency`), and `sign` takes the Windows files of an older build off the
+  draft it finds.
 - Publishing the draft triggers `.github/workflows/homebrew.yml`, which bumps
   the cask in the tap. If the release event does not fire, run that workflow
   by hand with the tag (see Homebrew tap).
@@ -144,6 +175,11 @@ archive, never the one of GitHub's API: that one allows 60 anonymous requests an
 hour for a whole network, then answers 403. Retry after a failed download asks
 for `latest.json` again.
 
+On Windows an update is offered only when the list is newer **and** has an entry
+for Windows (`src-tauri/src/update_offer.rs`). A release without the installer
+reads as up to date, never as a failed check, and the app stays on its version
+until the next release that has one.
+
 One card is the only prompt (`features/updater/components/UpdateArrivalCard.tsx`),
 and one hook gives every surface the same verbs (`useUpdateCard`, state from
 `updateCardStateOf`, copy from `updateCardCopy`):
@@ -195,7 +231,7 @@ the update's own notes (`updateNotes`). Pictures in those entries load through
 `changelog_image` like any other release.
 
 Installing never relaunches straight away. `relaunchWithResume`
-(`store/slices/updater/prepareRestart.ts`) writes `restart.reason` in the
+(`store/slices/updater/relaunchWithResume.ts`) writes `restart.reason` in the
 settings table, then calls `restart_prepare`, which records the live turns in
 `restart.interrupted_runs` and stops them without sending their end, so no
 window settles them as failed. Only then does it relaunch; a failed relaunch
@@ -203,7 +239,13 @@ calls `restart_abort`. The next launch resumes those agents and reopens every wi
 ([turns.md](turns.md#surviving-a-reload-or-a-restart),
 [navigation/model.md](navigation/model.md#addresses-and-history)).
 
-This is macOS only. The Linux job writes no
+On Windows the app ends inside the install, so the order is another
+(`installAndEnd`): download while the agents work, `restart_prepare`, then the
+installer, which opens the new version. If the installer is refused, the app
+says so and starts again as it was, because its agents are already stopped and
+come back only with a start.
+
+macOS and Windows have this, Linux doesn't. The Linux job writes no
 `latest.json` and no `.sig`, so nothing tells a Linux build that a newer
 version exists. Adding it would mean signing the AppImage with the updater
 keypair and pointing the plugin at a Linux target.

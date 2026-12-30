@@ -1,6 +1,6 @@
+import { askReader } from '../../../shared/platform/askReader';
 import { CHECK_STATE, READ_FAILED } from '../../slices/notifications/errorRecovery';
 import type { UserOrigin } from '@goodboy/core/auto';
-import { oncePatternText } from '@goodboy/core/permissions';
 import { brandId } from '@goodboy/types';
 import type {
   Agent,
@@ -107,7 +107,8 @@ const askDenialOf = ({ get, input, agentId }: DeniedParams) => {
         ...held
           .filter((ask) => ask.decision === 'allow' && ask.scope === 'once')
           .flatMap(
-            ({ toolName, input: asked }) => oncePatternText({ toolName, input: asked }) ?? [],
+            ({ toolName, input: asked }) =>
+              askReader().oncePatternText({ toolName, input: asked }) ?? [],
           ),
       ],
     }),

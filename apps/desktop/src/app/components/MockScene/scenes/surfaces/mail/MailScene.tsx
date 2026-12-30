@@ -5,6 +5,7 @@ import { seedFrameChromeStubs } from '../../audit/frameSeed';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { seedBoardScene, WORKSPACE_ID } from '../../BoardScene';
 import { installMailScene, type MailSceneVariant } from './mailSceneSeed';
+import { useSceneSearch } from './useSceneSearch';
 
 type Props = {
   readonly variant: MailSceneVariant;
@@ -31,11 +32,14 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   'code-offer': ['Open Nora Vale', 'Is this bug real?'],
   'code-found': ['Open Nora Vale', 'Is this bug real?'],
   session: ['Open Dana Ortiz', 'Start a session'],
+  task: ['Open Nora Vale', 'Create a task'],
+  'task-made': ['Open Nora Vale', 'Create a task', 'Choose', 'Ledger', 'Create in Linear'],
   check: ['Open Northwind Parcel', 'Check sender'],
   imitation: ['See why', 'Not cascadia'],
   unsigned: ['See why'],
   pile: ['Newsletters'],
   notices: ['Notices'],
+  search: ['Search mail'],
   locked: ['Notices', 'Open Acme Search Team'],
   closed: ['Notices', 'Open Harborline sign in'],
   account: ['Open Acme Pay Developers'],
@@ -59,7 +63,9 @@ const CLICKS: Readonly<Record<MailSceneVariant, ReadonlyArray<string>>> = {
   'accounts-three': [],
   'accounts-seven': [],
   waking: [],
+  refreshing: [],
   failed: [],
+  'failed-one': [],
   unread: [],
   'sent-missing': [],
   reading: [],
@@ -83,10 +89,12 @@ export const MailScene = ({ variant }: Props) => {
   useSceneClicks({
     isReady,
     labels: CLICKS[variant],
-    selector: 'button',
+    selector: 'button:not(:disabled), [role="option"]',
     match: 'contains',
     intervalMs: CLICK_MS,
   });
+
+  useSceneSearch({ isReady, words: variant === 'search' ? 'acme' : null });
 
   if (!isReady) {
     return null;

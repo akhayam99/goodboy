@@ -21,7 +21,7 @@ const cardTextOf = ({ card }: CardParams): string => {
   if (card.kind === 'working') {
     return card.doing ?? 'Working';
   }
-  if (card.kind === 'question' || card.kind === 'confirm') {
+  if (card.kind === 'question' || card.kind === 'confirm' || card.kind === 'consent') {
     return card.sentence;
   }
   if (card.kind === 'done' || card.kind === 'unheard' || card.kind === 'notice') {

@@ -3,7 +3,7 @@ import type { ProviderId, ProviderLifecycleCommands } from '@goodboy/types';
 const OPENCODE_INSTALL = {
   darwin: 'curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6',
   linux: 'curl -fsSL https://opencode.ai/install | bash -s -- --version 1.19.6',
-  win32: 'npm install -g opencode-ai@latest',
+  win32: 'npm install -g opencode-ai@1.19.6',
 } as const;
 
 const OPENCODE_COMMANDS: ProviderLifecycleCommands = {
@@ -17,13 +17,13 @@ const OPENCODE_COMMANDS: ProviderLifecycleCommands = {
 const CODEX_INSTALL = {
   darwin: 'curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh',
   linux: 'curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh',
-  win32: 'npm install -g @openai/codex@latest',
+  win32: "$env:CODEX_NON_INTERACTIVE='1'; irm https://chatgpt.com/codex/install.ps1 | iex",
 } as const;
 
 const GEMINI_INSTALL = {
   darwin: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
   linux: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
-  win32: 'powershell -Command "irm https://antigravity.google/cli/install.ps1 | iex"',
+  win32: 'irm https://antigravity.google/cli/install.ps1 | iex',
 } as const;
 
 export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLifecycleCommands>> = {
@@ -32,7 +32,7 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     install: {
       darwin: 'curl -fsSL https://claude.ai/install.sh | bash',
       linux: 'curl -fsSL https://claude.ai/install.sh | bash',
-      win32: 'powershell -Command "irm https://claude.ai/install.ps1 | iex"',
+      win32: 'irm https://claude.ai/install.ps1 | iex',
     },
     update: {
       darwin: 'claude update',
@@ -47,7 +47,7 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     install: {
       darwin: 'curl https://cursor.com/install -fsS | bash',
       linux: 'curl https://cursor.com/install -fsS | bash',
-      win32: 'powershell -Command "irm https://cursor.com/install.ps1 | iex"',
+      win32: "irm 'https://cursor.com/install?win32=true' | iex",
     },
     login: 'cursor-agent login',
     logout: 'cursor-agent logout',
@@ -71,7 +71,7 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     install: {
       darwin: 'curl -fsSL https://gh.io/copilot-install | bash',
       linux: 'curl -fsSL https://gh.io/copilot-install | bash',
-      win32: 'winget install GitHub.Copilot',
+      win32: 'winget install GitHub.Copilot --source winget',
     },
     update: {
       darwin: 'copilot update',

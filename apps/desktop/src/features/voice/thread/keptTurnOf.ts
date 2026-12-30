@@ -1,32 +1,36 @@
 import type { Plan } from '../../commands/plan';
-import { MAIL_NOT_KEPT } from './MAIL_NOT_KEPT';
-import { MAIL_STEP_NOT_KEPT } from './MAIL_STEP_NOT_KEPT';
+import { hasConsentRead } from '../privateReads/hasConsentRead';
+import { notKeptLineOf } from '../privateReads/notKeptLineOf';
+import type { PrivateReadId } from '../privateReads/privateReadTypes';
+import { stepNotKeptLineOf } from '../privateReads/stepNotKeptLineOf';
+import { namedTurnOf } from './namedTurnOf';
 import type { VoiceTurnInput } from './voiceTurnInput';
 
 type Params = {
   readonly turn: VoiceTurnInput;
   readonly plan: Plan | null;
-  readonly isMailRead: boolean;
+  readonly reads: ReadonlyArray<PrivateReadId>;
 };
 
-export const keptTurnOf = ({ turn, plan, isMailRead }: Params): VoiceTurnInput => {
-  if (!isMailRead) {
+export const keptTurnOf = ({ turn, plan, reads }: Params): VoiceTurnInput => {
+  if (reads.length === 0) {
     return turn;
   }
+  if (hasConsentRead({ reads })) {
+    return namedTurnOf({ turn, plan, reads });
+  }
   const { answer: _answer, asked, steps, ...rest } = turn;
+  const line = notKeptLineOf({ reads });
+  const stepLine = stepNotKeptLineOf({ reads });
   return {
     ...rest,
-    headline: MAIL_NOT_KEPT,
+    headline: line,
     outcome:
-      plan?.steps.some(({ status }) => status === 'failed') === true
-        ? MAIL_STEP_NOT_KEPT
-        : rest.outcome,
+      plan?.steps.some(({ status }) => status === 'failed') === true ? stepLine : rest.outcome,
     refs: [],
     ...(steps !== undefined && {
-      steps: steps.map((line, index) =>
-        plan?.steps[index]?.status === 'done' ? line : MAIL_STEP_NOT_KEPT,
-      ),
+      steps: steps.map((text, index) => (plan?.steps[index]?.status === 'done' ? text : stepLine)),
     }),
-    ...(asked !== undefined && { asked: { ...asked, question: MAIL_NOT_KEPT, options: [] } }),
+    ...(asked !== undefined && { asked: { ...asked, question: line, options: [] } }),
   };
 };

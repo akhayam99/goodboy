@@ -226,10 +226,24 @@ const itemOf = ({ value }: ValueParams): VoiceTurnItem | null => {
     };
   }
   if (record.kind === 'end' && typeof record.text === 'string') {
-    return { kind: 'end', text: record.text };
+    return {
+      kind: 'end',
+      text: record.text,
+      ...(record.isStopped === true && { isStopped: true }),
+    };
   }
   if (record.kind === 'standIn' && typeof record.text === 'string') {
     return { kind: 'standIn', text: record.text };
+  }
+  if (record.kind === 'consent' && typeof record.read === 'string') {
+    return {
+      kind: 'consent',
+      read: record.read,
+      providers: Array.isArray(record.providers)
+        ? record.providers.filter((name: unknown) => typeof name === 'string')
+        : [],
+      ...(record.isOpenMic === true && { isOpenMic: true }),
+    };
   }
   if (record.kind === 'heard' && typeof record.raw === 'string') {
     return { kind: 'heard', raw: record.raw };

@@ -1,5 +1,6 @@
 import type { AgentId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { isPrivateSlackTask } from '../../../features/integrations/slack/isPrivateSlackTask';
 import { loadOutsideGoal } from '../../runtime/outsideText/loadOutsideGoal';
 import type { OutsideGoal } from '../../runtime/outsideText/types';
 import { stopAgentForDelete } from '../agents/stopAgentForDelete';
@@ -132,9 +133,9 @@ export const requestScribe = (set: SetFn, get: GetFn) => {
       isGoalOutside: outside !== null || (state.sessionExternalTasks[sessionId] ?? []).length > 0,
       decisions: slotValue({ slots, key: 'decisions' }),
       summary: slotValue({ slots, key: 'last_output_summary' }),
-      issues: (state.sessionExternalTasks[sessionId] ?? []).map((issue) =>
-        `${issue.identifier} ${issue.title}`.trim(),
-      ),
+      issues: (state.sessionExternalTasks[sessionId] ?? [])
+        .filter((issue) => !isPrivateSlackTask({ task: issue }))
+        .map((issue) => `${issue.identifier} ${issue.title}`.trim()),
       ...(hint !== undefined && { hint }),
     });
     void get()

@@ -12,6 +12,7 @@ use crate::mail::dial::{BoxStream, DialFuture, Dialer};
 use crate::mail::endpoint::Endpoint;
 use crate::mail::vault::test_support::FakeVault;
 use crate::mail::wire::{MailAccount, MailConnectRequest};
+use crate::util::now_ms;
 
 pub(super) const HOST: &str = "imap.harborline.example";
 pub(super) const ADDRESS: &str = "ana@harborline.example";
@@ -461,11 +462,12 @@ impl FakeServer {
                 account: Duration::from_millis(2_500),
                 mac_account: Duration::from_millis(2_500),
                 mac_wait: Duration::from_millis(2_500),
-                mac_list: Duration::from_secs(120),
+                recent: Duration::from_secs(120),
                 slice: Duration::from_secs(30),
                 cache_bytes: 16 * 1024 * 1024,
             },
             cache: Arc::default(),
+            wall: Arc::new(now_ms),
         };
         (deps, vault)
     }

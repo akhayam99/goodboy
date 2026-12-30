@@ -1,5 +1,6 @@
-import { actionNounOf, onceWordsOf, type OnceWords } from '@goodboy/core/permissions';
+import type { OnceWords } from '@goodboy/core/permissions';
 import type { AgentId, IsoDateTime, ProviderRunId, SessionId } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { heldDenialFiles } from './heldDenialFiles';
@@ -31,7 +32,7 @@ const continuePromptOf = ({ toolName, words }: PromptParams): string => {
   if (words.isForTurn) {
     return `Permission for ${words.subject} is granted until this turn ends. Continue where you stopped.`;
   }
-  const noun = actionNounOf({ toolName });
+  const noun = askReader().actionNounOf({ toolName });
   if (noun === 'edit') {
     return 'Permission for exactly that edit is granted. Make the same change again, with the same text, letter by letter: another one needs a new permission. Then continue where you stopped.';
   }
@@ -54,7 +55,7 @@ export const allowAndContinue = (get: GetFn) => {
     if (grant === null || refusal !== null) {
       throw new Error(refusal ?? "This request can't be allowed.");
     }
-    const words = onceWordsOf({ toolName, input, limits });
+    const words = askReader().onceWordsOf({ toolName, input, limits });
     let isAnswered = false;
     const answer = () => {
       if (isAnswered) {

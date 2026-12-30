@@ -7,6 +7,7 @@ import {
 } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 import { mailChatsKeptOf } from './mailChatsKeptOf';
+import { mailDesksKeptOf } from './mailDesksKeptOf';
 import { mailInboxesKeptOf } from './mailInboxesKeptOf';
 import { mailWrites } from './mailWrites';
 import { readMailAccounts } from './readMailAccounts';
@@ -35,6 +36,7 @@ export const disconnectMailAccount = ({ set, get }: SliceDeps) => {
           commit: () => {
             set((state) => ({
               mailChats: mailChatsKeptOf({ chats: state.mailChats, accountId }),
+              mailDesks: mailDesksKeptOf({ desks: state.mailDesks, accountId }),
               mailLooks: {},
               mailInboxes: mailInboxesKeptOf({
                 inboxes: state.mailInboxes,

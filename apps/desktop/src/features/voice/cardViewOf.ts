@@ -1,4 +1,4 @@
-import type { ProviderId } from '@goodboy/types';
+import type { ProviderId, VoiceTurnItem } from '@goodboy/types';
 import type { Plan } from '../commands/plan';
 import type {
   VoiceHeard,
@@ -24,6 +24,8 @@ import { UNHEARD_LINE } from './unheardLine';
 import { unloadedTextOf } from './unloadedTextOf';
 
 const MAX_CHOICES = 3;
+
+type ConsentTurnItem = Extract<VoiceTurnItem, { readonly kind: 'consent' }>;
 
 export type NoticeCard = {
   readonly kind: 'notice';
@@ -79,6 +81,12 @@ export type CardView =
       readonly id: string;
       readonly markdown: string;
       readonly standIn?: string;
+    }
+  | {
+      readonly kind: 'consent';
+      readonly id: string;
+      readonly sentence: string;
+      readonly item: ConsentTurnItem;
     }
   | {
       readonly kind: 'failed';
@@ -174,12 +182,14 @@ type EndsParams = {
 type Ends = {
   readonly answer: string | null;
   readonly end: string | null;
+  readonly isStopped: boolean;
   readonly standIn: string | null;
 };
 
 const endsOf = ({ turn }: EndsParams): Ends => {
   let answer: string | null = null;
   let end: string | null = null;
+  let isStopped = false;
   let standIn: string | null = null;
   for (const item of turn.items) {
     if (item.kind === 'answer') {
@@ -187,23 +197,37 @@ const endsOf = ({ turn }: EndsParams): Ends => {
     }
     if (item.kind === 'end') {
       end = item.text;
+      isStopped = item.isStopped === true;
     }
     if (item.kind === 'standIn') {
       standIn = item.text;
     }
   }
-  return { answer, end, standIn };
+  return { answer, end, isStopped, standIn };
 };
 
 const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
   if (turn === null || turn.status === 'running') {
     return null;
   }
-  const { answer: said, end, standIn } = endsOf({ turn });
+  const { answer: said, end, isStopped, standIn } = endsOf({ turn });
   const answer = said ?? answerHeadlineOf({ turn });
   const swapped = standIn === null ? {} : { standIn };
+  const consent = turn.items.find((item) => item.kind === 'consent');
+  if (answer !== null && consent !== undefined) {
+    return { kind: 'consent', id: turn.id, sentence: answer, item: consent };
+  }
   if (answer !== null) {
     return { kind: 'answer', id: turn.id, markdown: answer, ...swapped };
+  }
+  const hasFailed = isStopped || (turn.status === 'failed' && turn.steps.length === 0);
+  if (hasFailed && end !== null) {
+    return {
+      kind: 'failed',
+      id: turn.id,
+      reason: end,
+      retry: canRepeatTurnOf({ entry: turn }) ? 'turn' : null,
+    };
   }
   if (turn.status !== 'done') {
     return null;

@@ -31,6 +31,7 @@ use crate::browser::passkey_store::test_support::scratch_store;
 use crate::browser::reason::{BROWSER_CALLER, TAB_GONE};
 use crate::browser::registry::{PasskeyAsk, TabFacts};
 use crate::util::source_scan::production_hits;
+use crate::util::test_time::at_most;
 use crate::util::{lock_or_recover, MessageError};
 
 const SESSION: &str = "harborline";
@@ -67,7 +68,7 @@ fn short_hold() -> Duration {
 }
 
 fn short_limit(_options: &Value) -> Duration {
-    Duration::from_millis(300)
+    at_most(Duration::from_millis(300))
 }
 
 const UNPACED: Pace = Pace {
@@ -164,7 +165,7 @@ impl Bench {
             if is_waiting_bar(&self.facts(tab_id).passkey_ask) {
                 break Ok(self.ask_kind(tab_id));
             }
-            assert!(started.elapsed() < PATIENCE, "the wait ran out");
+            assert!(started.elapsed() < at_most(PATIENCE), "the wait ran out");
             std::thread::sleep(Duration::from_millis(2));
         };
         let line = match waiting {
@@ -294,20 +295,20 @@ fn four_asks(pace: Pace, leave: Leave, accounts: usize) -> Vec<Told> {
 fn wait_until(is_done: impl Fn() -> bool) {
     let started = Instant::now();
     while !is_done() {
-        assert!(started.elapsed() < PATIENCE, "the wait ran out");
+        assert!(started.elapsed() < at_most(PATIENCE), "the wait ran out");
         std::thread::sleep(Duration::from_millis(5));
     }
 }
 
 fn answer(answers: &Receiver<String>) -> Value {
     let text = answers
-        .recv_timeout(PATIENCE)
+        .recv_timeout(at_most(PATIENCE))
         .expect("the page is answered");
     serde_json::from_str(&text).expect("the answer is json")
 }
 
 fn is_left_unanswered(answers: &Receiver<String>) -> bool {
-    answers.recv_timeout(PATIENCE) == Err(RecvTimeoutError::Disconnected)
+    answers.recv_timeout(at_most(PATIENCE)) == Err(RecvTimeoutError::Disconnected)
 }
 
 fn refusal(result: Result<impl std::fmt::Debug, MessageError>) -> String {
@@ -874,19 +875,16 @@ fn a_passkey_of_a_sibling_host_changes_nothing_on_the_third_ask() {
 
 #[test]
 fn a_page_that_cancels_and_asks_again_at_once_keeps_a_true_bar() {
-    let bench = bench_paced(Pace {
-        quiet: Duration::from_millis(400),
-        ..UNPACED
-    });
+    let bench = bench_paced(QUIET);
     let id = open(&bench.app, "main", SESSION);
     let first = bench.send(&id, "get", 1, get_options());
     wait_until(|| bench.facts(&id).passkey_ask == WAITING);
     answer(&bench.send(&id, "abort", 1, Value::Null));
-    let second = bench.send(&id, "get", 2, get_options());
     assert_eq!(answer(&first)["error"], NOT_ALLOWED);
+    let second = bench.send(&id, "get", 2, get_options());
     assert_eq!(answer(&second)["error"], NOT_ALLOWED);
-    std::thread::sleep(Duration::from_millis(700));
-    assert_eq!(bench.facts(&id).passkey_ask, ANSWERED);
+    wait_until(|| bench.facts(&id).passkey_ask == ANSWERED);
+    assert!(bench.has_bar_after(&id), "the bar stays");
 }
 
 #[test]

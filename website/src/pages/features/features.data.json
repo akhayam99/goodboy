@@ -476,6 +476,12 @@
           "also": "session from a thread"
         },
         {
+          "title": "From a thread to a task",
+          "text": "Create a Linear, Jira, GitLab or GitHub task from a thread, and read it before it exists.",
+          "group": "Team",
+          "also": "create a task from Slack"
+        },
+        {
           "title": "Connect Slack",
           "text": "Choose what your own Slack key may read, paste it, then pick your channels.",
           "group": "Team",
@@ -675,6 +681,12 @@
           "also": "dictate into a field"
         },
         {
+          "title": "Words you use",
+          "text": "Correct a dictated name twice and Goodboy learns it. The list stays on your computer, and you can add or remove words.",
+          "group": "Voice control",
+          "also": "words you use"
+        },
+        {
           "title": "From any page",
           "text": "Search or run becomes a listening pill and a card shows the steps, while the page you are on keeps working.",
           "group": "Voice control",
@@ -694,7 +706,7 @@
         },
         {
           "title": "Ask a question",
-          "text": "Ask what your open tasks are, whether Sentry has errors about a page or whether the open PR is green, and get the answer in one short line.",
+          "text": "Ask what your open tasks are, whether Sentry has errors about a page or whether the open PR is green, and get the answer in one short line. Turn on two switches, and Fido also answers about your meetings and the public Slack channels you follow.",
           "group": "Voice control",
           "also": "ask a question"
         },

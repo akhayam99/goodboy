@@ -24,6 +24,7 @@ import { countNoun } from '../../utils/countNoun';
 import { pastedFilesOf } from './pastedFilesOf';
 import { dropFailureCauseOf } from './dropFailureCauseOf';
 import { dropFailureNotice, type GroupedCause } from './dropFailureNotice';
+import { folderNameOf } from '../../utils/nativePath/folderNameOf';
 
 export type PersistArgs = {
   readonly id: string;
@@ -69,9 +70,6 @@ const MAX_ATTACHMENT_MB = MAX_ATTACHMENT_BYTES / (1024 * 1024);
 
 const tooLargeNotice = ({ fileName }: NameParams): string =>
   `${fileName} is over ${MAX_ATTACHMENT_MB} MB.`;
-
-const droppedFileName = ({ path }: { readonly path: string }): string =>
-  path.split('/').pop() ?? path;
 
 export const usePendingAttachments = ({
   showToast,
@@ -170,18 +168,18 @@ export const usePendingAttachments = ({
 
   const ingestDroppedPaths = async ({ paths }: DroppedPaths) => {
     const supported = paths.filter((path) =>
-      isAccepted({ name: droppedFileName({ path }), type: '' }),
+      isAccepted({ name: folderNameOf({ path }), type: '' }),
     );
     const filtered = paths
       .filter((path) => !supported.includes(path))
-      .map((path) => droppedFileName({ path }));
+      .map((path) => folderNameOf({ path }));
     const dropped: PendingAttachment[] = [];
     const rejected = new Map<GroupedCause, string[]>();
     if (filtered.length > 0) {
       rejected.set('unsupported', filtered);
     }
     for (const path of supported) {
-      const name = droppedFileName({ path });
+      const name = folderNameOf({ path });
       try {
         const result = await readDroppedAttachment({ absolutePath: path });
         const blob = base64ToBlob({ dataBase64: result.dataBase64, mimeType: result.mimeType });

@@ -15,6 +15,7 @@ pub(crate) struct ReapReport {
     pub(crate) is_scanned: bool,
 }
 
+#[cfg(unix)]
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct ReapParams<'a> {
     pub(crate) leader_pid: Option<u32>,
@@ -34,6 +35,7 @@ pub(crate) fn sweep_stale_turn_dirs(
         crate::chat_images::TURN_DIR,
         crate::chat::ASK_DIR,
         crate::providers::once_allows::USED_DIR,
+        crate::providers::handover::TEXT_DIR,
     ] {
         let Ok(entries) = std::fs::read_dir(temp.join(base)) else {
             continue;
@@ -56,23 +58,8 @@ pub(crate) fn sweep_stale_turn_dirs(
 }
 
 #[cfg(not(unix))]
-pub(crate) fn reap(_params: ReapParams<'_>) -> ReapReport {
-    ReapReport::default()
-}
-
-#[cfg(not(unix))]
 pub(crate) fn sweep_orphans() -> usize {
     0
-}
-
-#[cfg(not(unix))]
-pub(crate) fn tree_cpu(_leader_pid: u32) -> Option<u64> {
-    None
-}
-
-#[cfg(not(unix))]
-pub(crate) fn trees_cpu(_leader_pids: &[u32]) -> std::collections::HashMap<u32, u64> {
-    std::collections::HashMap::new()
 }
 
 #[cfg(unix)]
@@ -87,6 +74,7 @@ pub(crate) mod unix {
     use super::{ReapParams, ReapReport, StoppedProcess};
     use crate::aux_spawn::{SpawnKind, APP_PID_ENV, APP_START_ENV, SPAWN_ID_ENV, SPAWN_KIND_ENV};
     use crate::proc::kernel::{self, Identity};
+    use crate::proc::program::program;
 
     const TERM_GRACE: Duration = Duration::from_millis(300);
     const KILL_GRACE: Duration = Duration::from_millis(200);
@@ -216,8 +204,8 @@ pub(crate) mod unix {
 
     fn ps() -> Command {
         match std::path::Path::new("/bin/ps").exists() {
-            true => Command::new("/bin/ps"),
-            false => Command::new("ps"),
+            true => program("/bin/ps"),
+            false => program("ps"),
         }
     }
 

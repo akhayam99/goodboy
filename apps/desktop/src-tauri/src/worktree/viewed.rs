@@ -31,8 +31,7 @@ pub async fn worktree_diff_since_viewed(
 }
 
 fn root_of(worktree: &Path) -> Result<std::path::PathBuf, WorktreeError> {
-    worktree
-        .canonicalize()
+    crate::util::native_path::canonicalize(worktree)
         .map_err(|_| WorktreeError::RepoNotFound(worktree.to_string_lossy().into_owned()))
 }
 

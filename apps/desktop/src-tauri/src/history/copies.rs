@@ -8,7 +8,7 @@ use super::reservation::{
 use super::trial::TRIAL_SLUG_PREFIX;
 use crate::app_paths::AppPathsError;
 use crate::repo_trust::outside_code;
-use crate::worktree::{git, owner_tree_on, resolve_commit, WorktreeError};
+use crate::worktree::{discard_checkout, git, owner_tree_on, resolve_commit, WorktreeError};
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
@@ -89,7 +89,9 @@ impl Drop for CopyGuard {
 
 fn common_dir_of(cwd: &Path) -> Result<PathBuf, WorktreeError> {
     let raw = git(cwd, &["rev-parse", "--git-common-dir"])?;
-    Ok(std::fs::canonicalize(cwd.join(raw.trim()))?)
+    Ok(crate::util::native_path::canonicalize(
+        cwd.join(raw.trim()),
+    )?)
 }
 
 pub(super) fn create_copy(
@@ -139,10 +141,7 @@ pub(super) fn create_copy(
             && recorded_admin_dir(&guard.root).as_deref() == Some(admin.as_path())
     });
     if !recorded {
-        crate::logging::note_failure(
-            "copy worktree remove",
-            git(cwd, &["worktree", "remove", "--force", &copy_text]),
-        );
+        crate::logging::note_failure("copy checkout discard", discard_checkout(cwd, copy));
     }
     added?;
     if !recorded {

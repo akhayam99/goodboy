@@ -61,6 +61,7 @@ const merge: VoiceTurnRecord = {
       refs: [{ kind: 'pullRequest', id: 'payments-api#318', label: 'payments-api#318' }],
       asOf: '2026-12-15T11:06:00.000Z',
     },
+    { kind: 'end', text: 'The rest did not work.', isStopped: true },
     { kind: 'end', text: 'Done.' },
   ],
   createdAt: '2026-12-15T11:06:00.000Z',

@@ -9,6 +9,7 @@ import {
 import {
   bestCandidate,
   buildCandidates,
+  candidateCauseTextOf,
   catalogModelForId,
   checkPick,
   providersAtLimit,
@@ -30,6 +31,7 @@ import {
 } from '@goodboy/types';
 import { type WeightClass } from '@goodboy/types/weights';
 import { autoChildPool } from '../../../../features/auto/autoChildPool';
+import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import { autoRoutableProviders } from '../../../../features/providers/autoRoutableProviders';
 import { workflowAvailabilitySnapshot } from '../../../../features/workflows/workflowAvailabilitySnapshot';
 import type { AppStore } from '../../../store';
@@ -46,6 +48,7 @@ import { readProviderAgentTurns } from '../../models/readProviderAgentTurns';
 import { selectCandidateInputs } from '../../models/selectCandidateInputs';
 import type { RoutingOutcome, RoutingProposalFate, RoutingRequest } from '../ports';
 import { agentLockWait } from './agentLockWait';
+import { BROWSERLESS_PROVIDERS } from './browserlessProviders';
 import { childRoutingReason } from './childRoutingReason';
 import { childRoutingRefusal } from './childRoutingRefusal';
 import { namedModelFieldsOf } from './namedModelFieldsOf';
@@ -70,6 +73,16 @@ type ProviderOfParams = {
 
 const childProviderOf = ({ value }: ProviderOfParams): ProviderId =>
   PROVIDER_IDS.find((candidate) => candidate === value) ?? 'anthropic';
+
+type LockedOutParams = {
+  readonly provider: ProviderId;
+};
+
+const lockedOutOfBrowser = ({ provider }: LockedOutParams): RoutingOutcome => ({
+  kind: 'blocked',
+  code: 'no_provider',
+  message: `${PROVIDER_LABEL[provider]} ${candidateCauseTextOf({ cause: 'no-browser' })}. Start a new scout, or tell the user.`,
+});
 
 type ScopeParams = {
   readonly state: AppStore;
@@ -144,6 +157,7 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
         }),
         refused: selectNoAccessModels({ state }),
         nowMs,
+        isInBrowser: request.isInBrowser,
         ...(weight !== undefined && { weight }),
         ...(offer !== undefined && { offer }),
       }),
@@ -441,6 +455,7 @@ const resolveWeighted = ({
     scope: 'helper',
     writerFamily: request.writerFamily ?? null,
     failedStarts: request.failedStarts ?? null,
+    browserless: request.isInBrowser ? BROWSERLESS_PROVIDERS : null,
   } as const;
   if (parsed.kind === 'missing') {
     const { effort, ignored } = askedEffortOf({ value: request.fields.effort });
@@ -512,6 +527,12 @@ export const resolveChildRouting = async ({
   const scope = scopeOf({ state, request, session, nowMs, turns: finished });
   if (request.stepLock != null || request.agentLock != null) {
     const locked = resolveLocked({ state, request, session, nowMs, scope });
+    const barred = BROWSERLESS_PROVIDERS.find(
+      (id) => request.isInBrowser && locked.kind === 'ready' && id === locked.provider,
+    );
+    if (barred !== undefined) {
+      return lockedOutOfBrowser({ provider: barred });
+    }
     if (request.isModelNamed !== true) {
       return locked;
     }

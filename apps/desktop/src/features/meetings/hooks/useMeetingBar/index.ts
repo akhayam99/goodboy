@@ -10,6 +10,7 @@ import { formatRecordingClock } from '../../../meeting-recorder/formatRecordingC
 import { meetingRecorderCommands } from '../../../meeting-recorder/meetingRecorderCommands';
 import { recordingClockMsOf } from '../../../meeting-recorder/recordingClockMsOf';
 import { useNow } from '../../../../shared/hooks/useNow';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { meetingBarOf, type MeetingBarActionKey, type MeetingBarView } from '../../meetingBarOf';
 import { meetingMomentOf } from '../../meetingMomentOf';
 import { startMeetingTranscript } from '../../startMeetingTranscript';
@@ -85,6 +86,7 @@ export const useMeetingBar = ({ meeting, minutes }: Params): MeetingBar => {
     hasSettings: pane !== null,
     canJoin: call.canJoin,
     isBlocked,
+    canRecord: isOffered({ thing: 'transcripts' }),
     isConsenting: own?.state === 'consenting',
   });
 

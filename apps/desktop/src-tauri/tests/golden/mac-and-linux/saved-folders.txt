@@ -1,0 +1,6 @@
+folders a tool may work in: ["/Users/rowan/repos/caffè", "/Users/rowan/repos/ledger-core", "/Users/rowan/repos/ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3", "/home/rowan/repos//notify-relay/", "/private/var/work/wt", "/w/old"]
+worktrees with a port: ["m1", "m2"]
+base branch kept safe at /Users/rowan/repos/ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3: ["main"]
+base branch kept safe at /Users/rowan/repos//ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3: []
+base branch kept safe at /Users/rowan/repos/ledger-core/.goodboy/worktrees/ak-refunds-gb-a1b2c3/: []
+base branch kept safe at /Users/rowan/repos/Ledger-Core/.goodboy/worktrees/ak-refunds-gb-a1b2c3: []

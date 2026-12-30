@@ -20,7 +20,7 @@ import {
   type WorktreeSnapshot,
 } from '../../../features/worktree/worktree';
 import { worktreeLeadEditApply } from '../../../features/worktree/worktreeLeadEditApply';
-import { currentPlatform } from '../../../shared/platform';
+import { isOffered } from '../../../shared/platform/isOffered';
 import type { AppStore } from '../../store';
 import { selectMountBaseBranch } from '../../slices/project-mounts/selectors';
 import type { CancelOutcome } from '../../slices/turn/cancelTurnConfirmed';
@@ -210,7 +210,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   };
   return {
     newId: deps.newId,
-    canWorkInBrowser: () => currentPlatform() === 'darwin',
+    canWorkInBrowser: () => isOffered({ thing: 'agentsInBrowser' }),
     readLentTab: ({ sessionId, site }) => {
       const lend = Object.values(deps.getState().browserLends[sessionId] ?? {}).find(
         (entry) => entry.canAct && entry.origin === site,

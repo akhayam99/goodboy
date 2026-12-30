@@ -11,7 +11,7 @@
   "features/reports/composeDiffScoutKickoff.ts": 2,
   "features/session/agent-kind.ts": 13,
   "features/session/ask/buildAskSystemPrompt.ts": 2,
-  "features/session/hooks/useRebaseAgent/index.ts": 2,
+  "features/session/hooks/useRebaseAgent/rebaseClosingLines.ts": 1,
   "features/session/mountQueryBridge/index.ts": 4,
   "features/session/projectMaterializeBridge.ts": 2,
   "features/wireframes/buildWireframeContext.ts": 1,

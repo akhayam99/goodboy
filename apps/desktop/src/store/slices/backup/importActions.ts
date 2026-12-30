@@ -7,7 +7,6 @@ import {
   configImportPreview,
   type ImportWorkspaceTargets,
 } from '../../../features/settings/config-export';
-import type { WildcardConsentParams } from '../../../features/backup/wildcardConsent';
 import { SETTING_EDITOR_BINARY } from '../../../features/settings/settings';
 import { tauriDatabase } from '../../../shared/lib/db';
 import type { GetFn, SetFn } from '../../slice-types';
@@ -180,16 +179,6 @@ export const setBackupImportWorkspaceTarget = (set: SetFn, get: GetFn) => {
   };
 };
 
-type SetBackupImportWildcardConsentParams = {
-  readonly set: SetFn;
-};
-
-export const setBackupImportWildcardConsent = ({ set }: SetBackupImportWildcardConsentParams) => {
-  return ({ isAccepted }: WildcardConsentParams): void => {
-    set({ hasBackupImportWildcardConsent: isAccepted });
-  };
-};
-
 type ApplyRequest = PreviewRequest & {
   readonly resolvedProjectPaths: Readonly<Record<string, string>>;
   readonly expectedSha256: string;
@@ -298,20 +287,6 @@ export const applyBackupImport = (set: SetFn, get: GetFn) => {
         expectedSha256: preview.sha256,
         hasWildcardConsent: state.hasBackupImportWildcardConsent,
       },
-    });
-  };
-};
-
-export const resetBackupImport = (set: SetFn) => {
-  return (): void => {
-    set({
-      backupImportPath: null,
-      backupImportProjectParent: null,
-      backupImportPreview: null,
-      backupImportWorkspaceTargets: {},
-      hasBackupImportWildcardConsent: false,
-      backupImportPhase: 'idle',
-      backupImportResult: null,
     });
   };
 };

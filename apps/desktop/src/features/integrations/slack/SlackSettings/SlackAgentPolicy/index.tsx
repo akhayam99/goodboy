@@ -1,4 +1,6 @@
 import type { SlackIntegrationBinding, SlackIntegrationConfig, WorkspaceId } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
+import { slackAgentLimitOf } from '../../slackAgentLimitOf';
 import { SlackPolicyRow } from '../SlackPolicyRow';
 import { SlackSaveError } from '../SlackSaveError';
 import { useSlackConfigSave } from '../useSlackConfigSave';
@@ -26,6 +28,12 @@ const ACTION_OPTIONS = [
 export const SlackAgentPolicy = ({ workspaceId, slack }: Props) => {
   const slackSave = useSlackConfigSave({ workspaceId });
   const config = slack.config;
+  const limit = useAppStore((state) =>
+    slackAgentLimitOf({
+      rights: state.teamFeeds[workspaceId]?.reach.rights ?? null,
+      policy: config.agentPolicy,
+    }),
+  );
   const savePolicy = ({ policy }: PolicyParams) =>
     slackSave.save({
       update: ({ config: latest }) => ({
@@ -60,6 +68,7 @@ export const SlackAgentPolicy = ({ workspaceId, slack }: Props) => {
         options={ACTION_OPTIONS}
         onChange={(react) => savePolicy({ policy: { react } })}
       />
+      {limit === null ? null : <span className="text-meta text-warning">{limit}</span>}
       <SlackSaveError save={slackSave} />
       <span className="text-meta text-faint-foreground">
         Agents never start new conversations or send direct messages.

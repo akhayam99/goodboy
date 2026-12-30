@@ -72,7 +72,8 @@ What they contain does not matter: a file that names no hook today counts too.
   again
 - **Code from outside the repository never loads it.** `holds_outside_code`
   (`repo_trust/outside_code.rs`) answers `fork`, trusted or not, for a branch whose
-  `branch.<name>.remote` is a URL and for one `worktree_create` took from the ref
+  `branch.<name>.remote` is a URL or a whole path (on Windows also `C:/` and
+  `\\server`) and for one `worktree_create` took from the ref
   of a pull or merge request. That branch gets `branch.<name>.goodboyOutside` in
   the git config and its worktree a mark in its own git folder, so a branch cut
   from it, a detached head and a rebase in the middle count too. The copy a fix
@@ -146,6 +147,14 @@ codex exec --json --skip-git-repo-check --model <ID> --cd <DIR> -s <SANDBOX> -
   except for an Auto child whose launch guard asks before dependencies
   (`launchGuard.isNetworkOff`, [the launch guard](../auto.md#launch-guard))
 - `--skip-git-repo-check` is required, or codex refuses folders it does not trust
+- On Windows every run gets `-c windows.sandbox=unelevated`: a restricted token
+  of the same person. The elevated sandbox runs commands as another user, who
+  may not reach our pipe or stay in our job, so no run uses it. The plain one
+  can't open the pipe either ([query bridge](../query-bridge.md)). Codex's
+  [Windows sandbox page](https://learn.chatgpt.com/docs/windows/windows-sandbox.md)
+  says what the plain one gives up: it holds the network less tightly and can't
+  forbid a read. So an Ask chat there runs `-s read-only` and not the read
+  profile, and a company that allows only the elevated sandbox makes Codex refuse
 - codex v0.130 writes `codex login status` to stderr without a TTY, and Tauri
   processes never have one. The check reads both streams through
   `ProbeOutput::primary_text()` in `apps/desktop/src-tauri/src/proc/probe.rs`
@@ -186,7 +195,8 @@ copilot -p <PROMPT> --model <MODEL> -C <DIR> --output-format=json --disable-clie
   forbidden, and a turn must not replace the CLI under a run
 - `--disable-builtin-mcps` turns off the default GitHub MCP server; user MCP
   servers stay on
-- The prompt travels in argv: no run has confirmed `-p` reads stdin
+- The prompt travels in argv on macOS and Linux. On Windows it goes on stdin with no
+  `-p`: GitHub documents a piped prompt, and says one is ignored beside `-p`
 - A side job runs the read-only flags. One without tools adds
   `--deny-tool=read`, `--deny-tool=url` and an empty `--available-tools=`, which
   leaves the model no tool to call. A name the CLI does not know there works
@@ -259,21 +269,22 @@ A provider the user adds (`custom`) shares the `opencode` binary. `custom_provid
 - `options.apiKey` is the text `{env:GOODBOY_CUSTOM_PROVIDER_KEY}`. The key itself is read from the keychain (`provider_credential.<id>`) and set as that variable on the one process, so it is in no argv, config or log
 - turns (`turn.rs`) and side jobs (`summarize.rs`, through `runAuxOneShot`) both get it from `customRunOf`, one resolver, so no side job runs a custom model without its endpoint
 - `custom_provider_probe` reads `{base URL}/models` with the key, follows no redirect, takes https or http on localhost only, and answers with the host and the status, never the key. When the address is the one of a preset with a `publicCatalog`, picked or typed by hand, the key goes to its `keyPath` only, and its `modelsPath` is read without the key
+- without a `keyPath`, the probe asks the same address again with a fixed made-up key. Only a 401, a 403 or a 400 whose text names the API key sets `isKeyChecked` there; any other answer, or none, leaves the key unproved. It stops reading a list past 8 MB (`tooLarge`), returns at most 2,000 models and counts every distinct id in `total`. An entry is left out of both when its `type` is one of `NOT_FOR_TEXT` or its `modalities.output` has no `text`, whatever the service; an entry that says neither is kept, and so is one of type `image` or `video` whose output has `text`. `withoutDirectionMarks` cleans the names a person sees, never the id sent to the service
 - headless `opencode run` (1.19) with a tool call that needs an ask prints `permission requested: ...; auto-rejecting` and returns the tool error "The user rejected permission": it neither hangs nor routes to the app
 
 ## An agent you run
 
 A provider id that is not built in reads as a generic agent (`acp`, `providerIdOf`). An agent you add speaks the Agent Client Protocol over stdio and runs through `src-tauri/src/acp.rs`:
 
-- Grok Build, Droid, Kimi Code, Qwen Code, Kiro, Mistral Vibe and Junie are presets, not providers: `ACP_PRESETS` in `packages/core/src/providers/acp/acpPresets.ts` holds each command and its arguments (Junie: `junie --acp true`, from its ACP guide), the install line and the sign in step when its docs give one, and the `sourceUrl` of the page that publishes the launch command. A preset needs a published source; Goose, Cline and Amp are not added because no source states their launch command, and Gemini stays its own provider. The Providers page prefills the form from it, and `acpProbeMessage` names the install or the sign in when the probe says not found or auth required. The row it saves is an ordinary `acp_agents` row
+- Grok Build, Droid, Kimi Code, Qwen Code, Kiro, Mistral Vibe, Junie, Cline, Goose and Devin are presets, not providers: `ACP_PRESETS` in `packages/core/src/providers/acp/acpPresets.ts` holds each command and its arguments (Junie: `junie --acp true`, from its ACP guide), the install line and the sign in step when its docs give one, and the `sourceUrl` of the page that publishes the launch command. A preset needs a published source; Amp is not added because no source states its launch command, and Gemini stays its own provider. The Providers page prefills the form from it, and `acpProbeMessage` names the install or the sign in when the probe says not found or auth required. The row it saves is an ordinary `acp_agents` row
 - the command and arguments come from `acp_agents` through `acpRunOf`, one resolver for the turn; the pseudo binary is `goodboy-acp`
 - the handshake is `initialize`, `session/new`, `session/set_mode`, `session/prompt`. Goodboy offers no file or terminal capability, so any other request from the agent gets "method not found"
-- the safest mode is chosen from the modes the agent offers: read-only first, then one that asks, then edit. An agent that offers modes but none of them asks is refused at add time (`acp_agent_probe`), and a turn stops when a tool that changes something runs with no ask before it
+- the safest mode is chosen from the modes the agent offers: read-only first, then one that asks, then edit. The mode ids it knows are in `acp/permission.rs`: `approve` (Goose) and `act` (Cline, next to `plan`) count as modes that ask. An agent that offers modes but none of them asks is refused at add time (`acp_agent_probe`)
+- below full access the prompt is sent only after the agent answered `session/set_mode`. When it refuses, or says nothing for 20 seconds (`MODE_WAIT`), the turn goes on only if the mode the agent is already on holds the level; if not, it ends before the prompt. A read-only turn always ends there. A mode the agent takes after those 20 seconds (`mode_overdue`) holds the rest of the turn, with no second prompt
+- a turn stops when a tool that changes something runs with no ask before it. In `approve` and `act`, which ask for every tool, it also stops for a tool whose kind is `other`, missing or unknown (`is_unknown_kind_held`): Goose gives every tool the kind `other`
 - an ask (`session/request_permission`) is answered by today's permission mode: `plan` refuses every ask, `default` and `dontAsk` allow only the tools you allowed once, `acceptEdits` also allows edits, `bypassPermissions` allows all. A refusal is reported as a `permission_denials` entry, so **Allow once** works as it does for Claude
 - the output is normalized into Claude stream-json lines, so `parseProviderLine` reads it with the Claude parser
 - history is replayed as text, the system prompt is not sent, and a side job or a confined role (auto child, read-only answer) refuses the provider
-
-## Prompt on stdin
 
 ## Prompt on stdin
 
@@ -282,19 +293,29 @@ key must not travel in argv. `prompt_on_stdin` in `providers/cli_args.rs` names
 the CLIs that read stdin, and `turn_stdin`, `side_job_stdin` and `feed_stdin` hand
 it over for turns, the planner and the summarizer.
 
-| CLI             | Prompt                              | Status                    |
+| CLI             | macOS and Linux                     | Windows                   |
 | --------------- | ----------------------------------- | ------------------------- |
-| Claude          | `-p` with no value, prompt on stdin | on stdin                  |
-| Codex           | trailing `-`, prompt on stdin       | on stdin                  |
+| Claude          | `-p` with no value, prompt on stdin | the same                  |
+| Codex           | trailing `-`, prompt on stdin       | the same                  |
+| Copilot         | `-p <prompt>`                       | on stdin, without `-p`    |
+| opencode family | `-- <prompt>`                       | on stdin, without `--`    |
 | Cursor          | `-p <prompt>`                       | argv, stdin not confirmed |
-| Copilot         | `-p <prompt>`                       | argv, stdin not confirmed |
 | Antigravity     | `-p <prompt>`                       | argv, stdin not confirmed |
-| opencode family | `-- <prompt>`                       | argv, stdin not confirmed |
 
-- A CLI moves to stdin only after its help or a real run confirms it
+- A CLI moves to stdin only after its own pages, its source or a real run confirm it
 - Chat and ask turns in `chat.rs` keep the prompt in argv (`turn_args_with_prompt`),
   because their hardening reads it at the end of the list. A `--system-prompt` or
   `--append-system-prompt` stays in argv too
+- Windows ends a command line at 32,767 characters, so `providers/handover.rs`
+  changes the line there, last of all, for turns, chats and side jobs. It moves
+  the prompt to stdin, chats included, and writes Claude's `--append-system-prompt`
+  to a file for `--append-system-prompt-file`; the file goes when the run ends, and
+  `sweep_stale_turn_dirs` takes one a crash left.
+  On macOS and Linux it returns the line it got. Antigravity reads stdin only as
+  a stream of JSON events, which changes its output too, so it stays in argv
+- A line that is still too long never starts a program: `path_env/line_length.rs`
+  measures it as Windows will (8,191 characters for a batch file) and the turn
+  says how much text fits
 - `monitor/mask.rs` masks what stays in argv: the text after `-p`, `--prompt`, the
   system prompt flags and a bare `--`, plus `--token`, `--password`, `--secret`,
   `--api-key`, bearer values and web address credentials (`util/redact.rs`)

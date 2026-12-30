@@ -249,7 +249,10 @@ fn local_request(cmd: &str) -> InvokeRequest {
         cmd: cmd.into(),
         callback: CallbackFn(0),
         error: CallbackFn(1),
-        url: url("tauri://localhost"),
+        url: url(match cfg!(windows) {
+            true => "http://tauri.localhost",
+            false => "tauri://localhost",
+        }),
         body: InvokeBody::default(),
         headers: Default::default(),
         invoke_key: INVOKE_KEY.to_string(),

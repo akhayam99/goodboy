@@ -15,6 +15,7 @@ import { DEFAULT_TERMINAL_NAME, parseTerminalId, terminalOwnerKey } from './term
 import { terminalWorktreeKeyIn } from './terminalWorktree';
 import type { GetFn, SetFn } from './types';
 import { watchTerminalExits } from './watchTerminalExits';
+import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
 
 type PushParams = {
   readonly tab: TerminalTab;
@@ -129,7 +130,9 @@ export const reattachTerminalTabs = (set: SetFn, get: GetFn) => {
       const mounts =
         owner.kind === 'session' ? (state.sessionProjectMounts[owner.sessionId] ?? []) : [];
       const mount =
-        cwd === '' ? undefined : mounts.find((candidate) => candidate.worktreePath === cwd);
+        cwd === ''
+          ? undefined
+          : mounts.find(({ worktreePath }) => isSamePlace({ path: worktreePath, other: cwd }));
       const projectId = mount?.projectId;
       push({
         tab: {

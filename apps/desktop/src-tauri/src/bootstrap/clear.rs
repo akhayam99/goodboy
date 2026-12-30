@@ -10,7 +10,7 @@ use super::snapshot::{
 };
 use super::BootstrapError;
 use crate::proc::git::Git;
-use crate::worktree::git;
+use crate::worktree::{git, DiskModes};
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -143,11 +143,12 @@ pub(crate) fn clear_root(
     }
     let paths: Vec<String> = changes.iter().map(|change| change.path.clone()).collect();
     let current = hash_paths(root, &paths)?;
+    let modes = DiskModes::of(root);
     let mut clear: Vec<&Change> = Vec::new();
     let mut kept: Vec<String> = Vec::new();
     for change in &changes {
         let content = current.get(&change.path).cloned().unwrap_or(None);
-        if matches_snapshot(change, &content) {
+        if matches_snapshot(&modes, change, &content) {
             clear.push(change);
             continue;
         }
@@ -269,9 +270,11 @@ pub(crate) fn recover(
 }
 
 pub(crate) fn worktree_under_goodboy(root: &Path, worktree_path: &Path) -> Option<PathBuf> {
-    let parent = root.join(".goodboy").join("worktrees");
-    let resolved =
-        std::fs::canonicalize(worktree_path).unwrap_or_else(|_| worktree_path.to_path_buf());
-    let parent = std::fs::canonicalize(&parent).unwrap_or(parent);
-    (resolved.starts_with(&parent) && resolved != parent).then_some(resolved)
+    let parent = crate::worktree::worktrees_parent(root);
+    let resolved = crate::util::native_path::canonical(worktree_path)
+        .unwrap_or_else(|| worktree_path.to_path_buf());
+    let parent = crate::util::native_path::canonical(&parent).unwrap_or(parent);
+    let is_below = crate::util::native_path::is_inside(&resolved, &parent)
+        && !crate::util::native_path::same(&resolved, &parent);
+    is_below.then_some(resolved)
 }

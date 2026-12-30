@@ -23,7 +23,6 @@ export const mailPileOf = ({ name, rows, allRows, now }: Params): MailPile => {
   return {
     name,
     rows,
-    count: rows.reduce((sum, row) => sum + row.mails.length, 0),
     senders: [...senders.values()].slice(0, SHOWN_SENDERS),
     monthTotal: name === 'receipts' ? mailMonthTotalOf({ rows: allRows, now }) : null,
   };

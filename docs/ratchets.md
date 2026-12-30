@@ -234,7 +234,7 @@ its folders. `scripts/spacing-codemod.mjs` does the mechanical part.
 | `rust-reason-copy.baseline.json`                         | a failure sentence written in Rust instead of a reason code                                               |
 | `rust-goodboy-subject.test.ts`                           | a Rust string with Goodboy as the subject, outside `query_bridge`; no baseline, it stays at zero          |
 | `fido-is-the-assistant.test.ts`                          | the name in capitals in copy, where the word is passkey; no baseline, it stays at zero                    |
-| `eslint-suppressions.json` (root)                        | the typed lint, one pass: eight rules, bare conditions and loose compares included                        |
+| `eslint-suppressions.json` (root)                        | the typed lint, one pass: nine rules, bare conditions and loose compares included                         |
 | `hand-made-chips.baseline.json`                          | hand-rolled status pills                                                                                  |
 | `hand-made-dots.baseline.json`                           | a round status span, not `StatusDot`                                                                      |
 | `hand-made-meters.baseline.json`                         | a bar track with a styled width, not `Meter`                                                              |
@@ -264,6 +264,7 @@ its folders. `scripts/spacing-codemod.mjs` does the mechanical part.
 | `hand-written-tauri-mocks.baseline.json`                 | tests with their own Tauri core mock                                                                      |
 | `hand-written-db-mocks.baseline.json`                    | tests with their own `@goodboy/db` mock                                                                   |
 | `provider-id-comparisons.baseline.json`                  | `=== 'cursor'` and the like: branches on a provider id                                                    |
+| `screens-ask-for-the-thing.test.ts`                      | a `.tsx` that asks which system it runs on, where `isOffered` belongs; no baseline, it stays at zero      |
 | `no-layout-by-attribute.elsewhere.baseline.json`         | the same claims outside `__tests__/surfaces`                                                              |
 | `file-lines.baseline.json`                               | a component past 250 lines or another module past 600                                                     |
 | `test-file-lines.baseline.json`                          | a test file past 1,000 lines                                                                              |

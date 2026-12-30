@@ -7,6 +7,7 @@ import { pluralize } from '../../../../shared/utils/pluralize';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import type { WorktreeTrack } from '../../../track/tracksOfWorkspace';
 import { useStorageRun } from '../../hooks/useStorageRun';
+import { folderNameOf } from '../../../../shared/utils/nativePath/folderNameOf';
 
 type Props = {
   readonly safe: ReadonlyArray<WorktreeTrack>;
@@ -19,8 +20,7 @@ type NameParams = {
 
 const folderLineOf = ({ track }: NameParams): string => {
   const { folder } = track;
-  const name =
-    folder.branch === '' ? (folder.path.split('/').at(-1) ?? folder.path) : folder.branch;
+  const name = folder.branch === '' ? folderNameOf({ path: folder.path }) : folder.branch;
   return folder.sizeBytes === null ? name : `${name} ${formatBytes({ bytes: folder.sizeBytes })}`;
 };
 

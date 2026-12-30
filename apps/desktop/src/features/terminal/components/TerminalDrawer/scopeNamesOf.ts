@@ -1,4 +1,5 @@
 import type { ScopeLabel } from './terminalScope';
+import { baseNameOf } from '../../../../shared/utils/nativePath/baseNameOf';
 
 type Params = {
   readonly label: ScopeLabel;
@@ -10,7 +11,8 @@ export type ScopeNames = {
 };
 
 export const scopeNamesOf = ({ label }: Params): ScopeNames => {
-  const segment = label.isMono ? (label.place.split('/').at(-1) ?? label.place) : label.place;
+  const hasOwnName = label.isMono && !label.place.endsWith('/');
+  const segment = hasOwnName ? baseNameOf({ path: label.place }) : label.place;
   return {
     compact: segment === '' ? label.place : segment,
     full: [label.project, label.place, label.folder]

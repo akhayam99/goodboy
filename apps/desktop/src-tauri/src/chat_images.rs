@@ -326,7 +326,7 @@ fn stage_turn_images(
         return Ok(None);
     }
     set_mode(root, 0o500)?;
-    let canonical = fs::canonicalize(root)?;
+    let canonical = crate::util::native_path::canonicalize(root)?;
     let images = linked
         .into_iter()
         .map(|(name, image)| TurnImage {

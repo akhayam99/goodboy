@@ -5,6 +5,8 @@ use crate::pipeline::Guess;
 
 pub const HOPELESS_LOG_PROBABILITY: f32 = -2.0;
 pub const LOW_LOG_PROBABILITY: f32 = -1.5;
+pub const DOUBTED_LOG_PROBABILITY: f32 = -0.7;
+pub const FASTEST_LETTER_MS: u64 = 25;
 pub const LITTLE_VOICE_MS: u64 = 1_000;
 pub const SHORT_PHRASE_MS: u64 = 1_500;
 const DETECTOR_WEIGHT: f32 = 0.5;
@@ -39,10 +41,15 @@ pub struct Scene<'a> {
 pub struct Measure {
     pub log_probability: f32,
     pub voiced_ms: u64,
+    pub letters: usize,
 }
 
 pub fn is_invented(measure: &Measure) -> bool {
     if measure.log_probability < HOPELESS_LOG_PROBABILITY {
+        return true;
+    }
+    let is_too_fast = measure.letters as u64 * FASTEST_LETTER_MS > measure.voiced_ms;
+    if is_too_fast && measure.log_probability < DOUBTED_LOG_PROBABILITY {
         return true;
     }
     measure.voiced_ms < LITTLE_VOICE_MS && measure.log_probability < LOW_LOG_PROBABILITY
@@ -139,6 +146,7 @@ mod tests {
         Measure {
             log_probability,
             voiced_ms,
+            letters: 2,
         }
     }
 
@@ -171,6 +179,18 @@ mod tests {
     #[test]
     fn an_unlikely_decode_on_little_voice_is_invented() {
         assert!(is_invented(&measure(-1.7, 300)));
+    }
+
+    #[test]
+    fn more_words_than_the_voice_had_time_to_say_are_invented_only_when_doubted() {
+        let phrase = |log_probability: f32, voiced_ms: u64| Measure {
+            letters: "andtheother".len(),
+            ..measure(log_probability, voiced_ms)
+        };
+        assert!(is_invented(&phrase(-0.94, 80)));
+        assert!(is_invented(&phrase(-1.26, 200)));
+        assert!(!is_invented(&phrase(-0.94, 600)));
+        assert!(!is_invented(&phrase(-0.3, 80)));
     }
 
     #[test]

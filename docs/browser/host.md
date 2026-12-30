@@ -418,4 +418,6 @@ a passkey, and a log line never holds a key, an id, a user or page text.
 - `browser/popup/tests/native_tests.rs` drives real WebKit views in a hidden window,
   through `open_tab` and the delegate, with two local sites that play a site
   and its sign-in provider (`cargo test --lib popup::tests::native_tests -- --ignored
---nocapture`). CI skips it: run it after a change to popups or a Tauri bump.
+--nocapture`). It also lets a Scout read, click and type in a lent tab, retry after a
+  reload and meet a closed tab. CI skips it: run it after a change to popups or to the
+  act path (`browser/act/`, `platform/web_act.rs`), or a Tauri bump.

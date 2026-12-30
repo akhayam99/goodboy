@@ -1,7 +1,8 @@
 use super::SlackError;
 
-const REFUSALS: [&str; 58] = [
+const REFUSALS: [&str; 60] = [
     "access_denied",
+    "accesslimited",
     "already_reacted",
     "app_access_restricted",
     "as_user_not_supported",
@@ -53,6 +54,7 @@ const REFUSALS: [&str; 58] = [
     "send_on_behalf_not_allowed",
     "slack_connect_file_link_sharing_blocked",
     "team_access_not_granted",
+    "team_added_to_org",
     "team_not_found",
     "thread_locked",
     "too_many_attachments",
@@ -64,6 +66,7 @@ const REFUSALS: [&str; 58] = [
 fn is_refusal(error: &SlackError) -> bool {
     match error {
         SlackError::Auth(_)
+        | SlackError::NoRight(_)
         | SlackError::RateLimited(_)
         | SlackError::NotFound(_)
         | SlackError::NoToken(_)
@@ -77,13 +80,14 @@ fn is_refusal(error: &SlackError) -> bool {
         }
         SlackError::Http { .. }
         | SlackError::Timeout(_)
+        | SlackError::Blocked { .. }
         | SlackError::InvalidShape(_)
         | SlackError::Unconfirmed(_) => false,
     }
 }
 
 pub(super) fn error_of_write(error: SlackError) -> SlackError {
-    if is_refusal(&error) {
+    if is_refusal(&error) || matches!(error, SlackError::Blocked { .. }) {
         return error;
     }
     SlackError::Unconfirmed(error.to_string())
@@ -128,13 +132,35 @@ mod tests {
             ("is_archived", "api"),
             ("msg_too_long", "api"),
             ("invalid_auth", "auth"),
-            ("missing_scope", "auth"),
+            ("token_revoked", "auth"),
+            ("not_allowed_token_type", "auth"),
+            ("missing_scope", "scope"),
+            ("no_permission", "api"),
+            ("accesslimited", "api"),
+            ("team_added_to_org", "api"),
             ("ratelimited", "rate_limited"),
         ] {
             assert_eq!(post_against(envelope(word)).await.kind(), kind, "{word}");
         }
         let limited = http_response("429 Too Many Requests", &[("Retry-After", "30")], "");
         assert_eq!(post_against(limited).await.kind(), "rate_limited");
+    }
+
+    #[tokio::test]
+    async fn a_no_that_is_not_of_slack_is_not_about_the_key() {
+        for status in ["401 Unauthorized", "403 Forbidden"] {
+            for (body, kind) in [
+                ("<html>Blocked by the network</html>", "blocked"),
+                (r#"{"message":"sign in first"}"#, "blocked"),
+                (r#"{"error":"sign in first"}"#, "blocked"),
+                ("", "blocked"),
+                (r#"{"ok":false,"error":"invalid_auth"}"#, "auth"),
+                (r#"{"ok":false,"error":"missing_scope"}"#, "scope"),
+            ] {
+                let error = post_against(http_response(status, &[], body)).await;
+                assert_eq!(error.kind(), kind, "{status} {body}");
+            }
+        }
     }
 
     #[tokio::test]

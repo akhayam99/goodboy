@@ -124,7 +124,7 @@ describe('mailViewOf, the three zones', () => {
   it('puts the rest away in piles with counts and senders', async () => {
     const view = await viewOf({ messages: ALL });
 
-    expect(pileOf({ view, name: 'news' })?.count).toBe(1);
+    expect(pileOf({ view, name: 'news' })?.rows).toHaveLength(1);
     expect(pileOf({ view, name: 'waiting' })?.rows.map((row) => row.sender.address)).toEqual([
       'sam@acme.example',
     ]);
@@ -231,7 +231,7 @@ describe('mailViewOf, done, later and hidden', () => {
     expect(view.away.map((pile) => pile.name)).not.toContain('news');
     expect(view.hidden.zones).toEqual(['know']);
     expect(
-      view.hidden.piles.reduce((sum, pile) => sum + pile.count, view.hidden.mails.length),
+      view.hidden.piles.reduce((sum, pile) => sum + pile.rows.length, view.hidden.mails.length),
     ).toBe(2);
   });
 

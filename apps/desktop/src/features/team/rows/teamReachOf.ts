@@ -5,5 +5,5 @@ type Params = {
 };
 
 export const teamReachOf = ({
-  snapshot: { rights, myGroupIds, talksRead },
-}: Params): TeamReach => ({ rights, myGroupIds, talksRead });
+  snapshot: { rights, keyTurn, myGroupIds, talksRead },
+}: Params): TeamReach => ({ rights, keyTurn, myGroupIds, talksRead });

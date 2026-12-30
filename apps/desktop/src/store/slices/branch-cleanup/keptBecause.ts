@@ -3,6 +3,7 @@ import type { BranchCleanupError } from '../../../features/worktree/branchCleanu
 import { COMMITS_ON_NO_BRANCH_REASON } from '../../../features/worktree/commitsOnNoBranchReason';
 import { IGNORED_FILES_REASON } from '../../../features/worktree/ignoredFilesReason';
 import { pluralize } from '../../../shared/utils/pluralize';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type MergeParams = {
   readonly branch: string;
@@ -41,7 +42,7 @@ export const keptBecauseOfError = ({ branch, error }: ErrorParams): string => {
     case 'held-by-worktree':
       return `Kept ${branch}: another worktree has it checked out. Remove that worktree first.`;
     case 'branch-missing':
-      return `Kept ${branch}: it is already gone on this Mac.`;
+      return `Kept ${branch}: it is already gone on this ${computerWord()}.`;
     default:
       return `Kept ${branch}: git refused to delete it.`;
   }

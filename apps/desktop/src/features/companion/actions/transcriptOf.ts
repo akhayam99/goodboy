@@ -1,6 +1,9 @@
 import { openQuestionAnswerLineOf, stripControlMarkers } from '@goodboy/core/context';
 import { listTurnEventEntriesForAgent } from '@goodboy/db';
 import type { TurnEvent } from '@goodboy/types';
+import { askReader } from '../../../shared/platform/askReader';
+import { baseNameOf } from '../../../shared/utils/nativePath/baseNameOf';
+import { isWindowsPath } from '../../../shared/utils/nativePath/isWindowsPath';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { mergeTranscript } from '../../../store/slices/transcripts/mergeTranscript';
 import { STREAM_BUDGETS } from '../../../store/slices/transcripts/streamBudgets';
@@ -20,7 +23,10 @@ type TextParams = {
   readonly text: string;
 };
 
-const baseNameOf = ({ text }: TextParams): string => text.slice(text.lastIndexOf('/') + 1);
+const sentNameOf = ({ text }: TextParams): string =>
+  isWindowsPath({ path: text })
+    ? baseNameOf({ path: text })
+    : text.slice(text.lastIndexOf('/') + 1);
 
 type InputParams = {
   readonly input: unknown;
@@ -44,8 +50,8 @@ type ToolParams = {
 
 const toolSummaryOf = ({ toolName, input }: ToolParams): string => {
   const path = stringFieldOf({ input, key: 'file_path' }) ?? stringFieldOf({ input, key: 'path' });
-  if (toolName === 'Bash') {
-    const command = stringFieldOf({ input, key: 'command' }) ?? '';
+  if (askReader().commandToolOf({ toolName }) !== null) {
+    const command = askReader().askedCommandOf({ toolName, input }) ?? '';
     return withoutAbsolutePaths({ text: command.split('\n')[0] ?? '' }).slice(
       0,
       MAX_SUMMARY_LENGTH,
@@ -53,7 +59,7 @@ const toolSummaryOf = ({ toolName, input }: ToolParams): string => {
   }
   if (path !== null) {
     const verb = toolName === 'Read' ? 'Read' : 'Edited';
-    return `${verb} ${baseNameOf({ text: path })}`;
+    return `${verb} ${sentNameOf({ text: path })}`;
   }
   return toolName;
 };

@@ -82,9 +82,9 @@ While the workspace has an older plan run, the end of the **Models** tab of **Wo
 
 Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**. Under **Add a provider**, the tiles are grouped by domain.
 
-Pick a tile such as **Groq**, **Ollama** or **LM Studio** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
+Pick a tile such as **Groq**, **Vercel AI Gateway** or **Ollama** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
 
-**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Every model starts off. Turn on the ones you want: only those are saved, and each starts as Standard with its own row in the picker. A long list has a search. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
+**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. When the service shows its list to any key, the form says **Key not checked** instead of **Connected**. Models that aren't for text are left out. Every model starts off. Turn on the ones you want: only those are saved, and each starts as Standard with its own row in the picker. A long list has a search. You can also rename a model and give a price per million tokens. Without a price, spend says price unknown.
 
 The key stays in your system keychain. All the providers you add share one place in **Order**. If you saved an **Order** before adding the first one, that place starts off.
 
@@ -94,7 +94,7 @@ Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Pro
 
 **Check connection** starts the agent once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 
-Under **Coding agents**, the tiles you haven't added yet include **Grok Build**, **Droid**, **Kimi Code**, **Qwen Code**, **Kiro**, **Mistral Vibe** and **Junie**. Pick one and the name, the command and the arguments are filled in. If the agent isn't installed or needs a sign in, the message names the step and nothing is saved.
+Under **Coding agents**, the tiles you haven't added yet are in alphabetical order, such as **Cline**, **Devin** and **Goose**. Pick one and the name, the command and the arguments are filled in. If the agent isn't installed or needs a sign in, the message names the step and nothing is saved.
 
 The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown, and the agent stays off for Auto.
 

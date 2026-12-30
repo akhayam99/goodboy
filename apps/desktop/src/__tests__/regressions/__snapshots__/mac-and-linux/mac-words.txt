@@ -1,0 +1,166 @@
+, on this Mac only. New sessions get their own branch from
+, only on this Mac
+. Nothing leaves this Mac.
+. Nothing leaves this Mac: there is no remote until you publish.
+: it is already gone on this Mac.
+>, since git has no name and email set on this Mac
+A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your Mac; Not a secret dismisses a finding, and Flag again restores it.
+A notice five minutes before a meeting. On by default. With Goodboy in front it is a toast. Over another app it is a small window in the bottom right corner. A meeting with no link only reminds you. On a Mac that can transcribe, it also opens when a call is heard in an app or browser it knows: each app's id and two on or off flags for sound in and out are read, only the call apps and browsers it knows are kept, and the rest is dropped. Nothing is captured until you press Start transcribing. Off, calls aren't noticed.
+Accounts of this Mac
+Accounts on this Mac
+Allow Goodboy in System Settings, Privacy and Security.
+An account saved on this Mac
+Another train is running on your Mac.
+Answer the question of macOS.
+Answered on your Mac.
+Branches and their commits. A worktree with uncommitted work is kept, under Settings › This Mac › Storage.
+Calendar access is blocked on this Mac.
+Calendars on this Mac
+Choose where these folders are on this Mac.
+Clearing one site works only on a Mac. Use the browser menu.
+Coming from another Mac?
+Contains your username. Found on this Mac automatically
+Couldn't answer the draft. Look at it on your Mac.
+Couldn't check the Mail app of this Mac.
+Couldn't connect the calendars on this Mac.
+Couldn't move saved integration keys to the keychain
+Couldn't open System Settings
+Couldn't read the passkeys of this Mac. Nothing changed.
+Couldn't save it on this Mac
+Couldn't save the mail of this Mac
+Couldn't take the unused worktree copy out of the Trash
+Decide what needs you from your pocket while this Mac keeps working. The iPhone talks to this Mac only.
+Decided on your Mac.
+Delete folder and branch on this Mac
+Delete on this Mac
+Every change is saved as a version on this Mac.
+Finder
+Finder files, left out
+Found on this Mac
+Hidden on this Mac only
+How Goodboy behaves on this Mac and in this workspace.
+I transcribe on this Mac after a one time download of
+If macOS opens the emoji picker when you release fn:
+In the Goodboy menu of the macOS menu bar, or on Settings,
+Inspect needs macOS 13.3 or later.
+It may have been sent. Look at it on your Mac.
+It talks to this Mac on your network. No account, no server.
+Kept on this Mac. Never in logs, never in Copy details.
+Kept up to date as you work. Never leaves this Mac.
+Key missing on this Mac
+Keys or tokens in your saved scripts. This text never leaves your Mac.
+Look at it on your Mac. The phone can't show it exactly as it runs.
+Looking for GitHub on this Mac
+Looking for agents on this Mac
+Mac
+Made in Goodboy on this Mac. Every workspace signs in with them.
+Mail has no account on this Mac yet.
+Mail is closed on this Mac. Retry opens it.
+Mail on this Mac
+Merged on your Mac.
+Models on this Mac
+Monitoring needs macOS or Linux
+Next, macOS names a small app, Goodboy Mail.
+No other tool keeps more than 100 MB on this Mac.
+Nothing changed on this Mac.
+On a Mac, add it to the Mail app and use that.
+On this Mac
+Open Goodboy, then pair it with this Mac.
+Open System Settings
+Open this workspace on your Mac to merge.
+Others can hear it, by microphone or shared Mac sound.
+Part of it may be gone, and a full copy is in the Trash
+Pinned holds ports you add with Pin a port, with your description. Run by Goodboy, From workspace and Listening on this Mac follow; a port shows in one only.
+Plan approved, but the Lead was not told. Resend on your Mac.
+Reading this Mac
+Reading this Mac.
+Ready on this Mac
+Removes the agent from this Mac and from the picker.
+Removes the key from this Mac and its models from the picker.
+Removes them from Goodboy. They stay on this Mac.
+Removes this API key from this Mac. A key in use is kept.
+Show a document, plan or report in Finder. For a file use exploreFile.reveal.
+Show in Finder
+Show the whole Mac
+Show this file in Finder or its folder. For a document use artifact.showInFinder.
+Still stopping. Try again on your Mac if it stays.
+Stored in your keychain.
+System Settings › Keyboard › Press globe key to › Do nothing
+That amount was not offered by your Mac.
+That command wasn't found on this Mac. Nothing was saved.
+The Claude Code, Codex and Cursor folders on this Mac, read only, with how much came from Goodboy sessions.
+The Trash isn't available, so it stayed
+The action failed on your Mac.
+The branch is back on this Mac. Push it to put it back on origin.
+The branch is gone from this Mac. Check it on origin.
+The branch is still on this Mac
+The folder and the branch are still on this Mac
+The macOS menu bar carries every key.
+The mail of this Mac wasn't saved.
+The merge failed on your Mac.
+The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.
+The sound never leaves your Mac and is never saved.
+This Mac
+This Mac did not keep the change.
+This Mac has no voice for the answers.
+This Mac keeps one browser store for every workspace. Clear the site from the browser menu.
+This Mac only
+This Mac pages
+This action is already running on your Mac.
+This agent isn't on your Mac.
+This chat isn't on your Mac.
+This is a reaction. Add it on your Mac.
+This limit isn't one your Mac offers.
+This plan isn't on your Mac.
+This plan was already decided on your Mac.
+This project isn't on your Mac.
+This proposal isn't on your Mac.
+This proposal was already decided on your Mac.
+This question isn't on your Mac.
+This request can't be always allowed. Allow it once, or answer it on your Mac.
+This request isn't on your Mac.
+This run isn't on your Mac.
+This session isn't on your Mac.
+This step opens a page in the browser. Start it on your Mac.
+This workspace isn't on your Mac.
+Transcription isn't available on this Mac
+Under Worktrees, the branches safe to delete; Recently deleted restores one. Workspace, Branches keeps Naming and After merge: Ask first, Delete on this Mac or Also on origin. A branch with later commits stays.
+Use Touch ID or your Mac password to sign in to
+Use the mail of this Mac
+Use this Mac's calendars
+With none connected, the page asks right there: Use this Mac's calendars or Add a link.
+Worktrees and attachments sit in .goodboy. It is hidden on this Mac only.
+Your Mac can't take this answer yet.
+Your Mac did not offer this action. Refresh and try again.
+Your Mac has started enough sessions from phones today.
+back. Everything went to the Trash.
+closes the menu, panel or dialog in front, never macOS full screen.
+free on this Mac
+has work that is only on this Mac. Its folder stays at
+has work that is only on this Mac. Its folders stay on disk.
+heard on this Mac
+is back. Its folder isn't on this Mac.
+is on this Mac
+isn't installed on this Mac.
+isn't on this Mac
+isn't on your Mac.
+it is no longer in the Trash
+it is not in the Trash folder this app uses
+listening on this Mac
+macOS
+macOS didn't allow the use of Mail.
+macOS doesn't let Goodboy Mail use Mail. Turn it on in System Settings.
+macOS is blocking the microphone for Goodboy.
+macOS is blocking the microphone. Allow it in System Settings, Privacy, Microphone.
+min, on this Mac.
+move to another mac
+new mac
+on this Mac
+on this Mac and on origin
+on this Mac ·
+on this Mac.
+only on this Mac
+only on this Mac, they stay on
+says you're signed in on this Mac, but it didn't accept the runs.
+the copy is no longer in the Trash
+was turned down in macOS.

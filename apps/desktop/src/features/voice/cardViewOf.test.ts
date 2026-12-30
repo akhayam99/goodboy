@@ -375,6 +375,35 @@ describe('the card view', () => {
     });
   });
 
+  it('fails with the last line when the answer never came', () => {
+    expect(
+      viewOf({
+        heard: heardOf({ verdict: 'planned' }),
+        heardTurn: turnOf({
+          status: 'failed',
+          items: [{ kind: 'end', text: "That didn't work. Ask again in other words." }],
+        }),
+      }),
+    ).toEqual({
+      kind: 'failed',
+      id: 'turn-one',
+      reason: "That didn't work. Ask again in other words.",
+      retry: 'turn',
+    });
+  });
+
+  it('fails when only the steps before the stop worked', () => {
+    expect(
+      viewOf({
+        heard: heardOf({ verdict: 'planned' }),
+        heardTurn: turnOf({
+          status: 'done',
+          items: [{ kind: 'end', text: 'I stopped after 8 tool calls.', isStopped: true }],
+        }),
+      }),
+    ).toMatchObject({ kind: 'failed', reason: 'I stopped after 8 tool calls.', retry: null });
+  });
+
   it('shows nothing for a stopped turn', () => {
     expect(
       viewOf({

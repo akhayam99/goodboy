@@ -138,6 +138,7 @@ describe('the Lead voice', () => {
         inputs: [],
         revise: null,
         mountLabel: 'mount-ledger-core (ledger-core, branch ak/ledger-export)',
+        isWindows: false,
       });
 
       expect(brief).not.toMatch(THIRD_PARTY_RE);

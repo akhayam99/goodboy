@@ -1,5 +1,6 @@
 use super::time::{floating_ms, parse_local};
 use super::*;
+use crate::util::test_time::at_most;
 
 const ZONE: &str = "BEGIN:VTIMEZONE\r\nTZID:Europe/Rome\r\nBEGIN:DAYLIGHT\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200\r\nDTSTART:19700329T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\nEND:DAYLIGHT\r\nBEGIN:STANDARD\r\nTZOFFSETFROM:+0200\r\nTZOFFSETTO:+0100\r\nDTSTART:19701025T030000\r\nRRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU\r\nEND:STANDARD\r\nEND:VTIMEZONE\r\n";
 
@@ -298,7 +299,7 @@ fn a_feed_made_to_keep_the_reader_busy_is_refused_in_time() {
             .to_string();
         assert_eq!(error, "this calendar is too large to read", "{name}");
         assert!(
-            began.elapsed().as_secs() < 20,
+            began.elapsed() < at_most(std::time::Duration::from_secs(20)),
             "{name}: {:?}",
             began.elapsed()
         );

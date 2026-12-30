@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { promptTextOf } from './promptTextOf';
 import { typedCommandOf } from './typedCommandOf';
 
 const PASTE_START = '\u001B[200~';
@@ -38,5 +39,30 @@ describe('typedCommandOf', () => {
 
   it('returns nothing for an empty command', () => {
     expect(typedCommandOf({ text: '  \n ' })).toBe('');
+  });
+});
+
+describe('a command of several lines in PowerShell', () => {
+  const NEXT_LINE = '\u001B[13;28;13;1;16;1_\u001B[13;28;13;0;16;1_';
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the order of its lines and waits for Enter', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+
+    const typed = typedCommandOf({ text: 'pnpm build\r\n\tpnpm test\u001B\r\n' });
+
+    expect(typed).toBe(`pnpm build${NEXT_LINE}    pnpm test`);
+    expect(typed).not.toMatch(/[\r\n\t]/);
+  });
+
+  it('goes on after the folder only when that worked', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+
+    expect(promptTextOf({ text: 'pnpm build\npnpm test', cwd: 'C:\\work\\ledger-core' })).toBe(
+      `cd C:\\work\\ledger-core; if ($?) { pnpm build${NEXT_LINE}pnpm test }`,
+    );
   });
 });

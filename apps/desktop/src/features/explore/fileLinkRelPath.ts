@@ -1,19 +1,18 @@
+import { isAbsolutePath } from '@goodboy/types/helpers';
+import { isPathInside } from '../../shared/utils/nativePath/isPathInside';
+import { joinPath } from '../../shared/utils/nativePath/joinPath';
+import { pathSegmentsOf } from '../../shared/utils/nativePath/pathSegmentsOf';
+import { pathOfSegments } from '../../shared/utils/nativePath/pathOfSegments';
+
 type Params = {
   readonly root: string;
   readonly baseDir: string;
   readonly path: string;
 };
 
-type SegmentsParams = {
-  readonly value: string;
-};
-
 type NormalizeParams = {
   readonly segments: ReadonlyArray<string>;
 };
-
-const pathPartsOf = ({ value }: SegmentsParams): ReadonlyArray<string> =>
-  value.split('/').filter((segment) => segment !== '' && segment !== '.');
 
 const normalized = ({ segments }: NormalizeParams): ReadonlyArray<string> | null => {
   const stack: string[] = [];
@@ -31,13 +30,17 @@ const normalized = ({ segments }: NormalizeParams): ReadonlyArray<string> | null
 };
 
 export const fileLinkRelPath = ({ root, baseDir, path }: Params): string | null => {
-  const rootSegments = normalized({ segments: pathPartsOf({ value: root }) });
-  const start = path.startsWith('/') ? path : `${baseDir}/${path}`;
-  const target = normalized({ segments: pathPartsOf({ value: start }) });
+  const rootSegments = normalized({ segments: pathSegmentsOf({ path: root }) });
+  const isAbsolute = isAbsolutePath({ path });
+  const start = isAbsolute ? path : joinPath({ base: baseDir, parts: [path] });
+  const target = normalized({ segments: pathSegmentsOf({ path: start }) });
   if (rootSegments === null || target === null || rootSegments.length === 0) {
     return null;
   }
-  const isUnderRoot = rootSegments.every((segment, index) => target[index] === segment);
+  const isUnderRoot = isPathInside({
+    path: pathOfSegments({ like: start, segments: target }),
+    root: pathOfSegments({ like: root, segments: rootSegments }),
+  });
   if (!isUnderRoot || target.length <= rootSegments.length) {
     return null;
   }

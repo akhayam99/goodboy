@@ -215,7 +215,7 @@ impl App {
             .unwrap_or_else(|| panic!("{id} is not in the snapshot"))
     }
 
-    fn told(&self) -> Vec<SlackChanged> {
+    pub(super) fn told(&self) -> Vec<SlackChanged> {
         std::mem::take(&mut lock_or_recover(&self.world.told))
     }
 
@@ -229,7 +229,11 @@ impl App {
     }
 
     pub(super) fn renew_key(&self, workspace: &str, token: &str) {
-        self.slack.give_key(token, ME, false);
+        self.connect_as(workspace, token, ME);
+    }
+
+    pub(super) fn connect_as(&self, workspace: &str, token: &str, user_id: &str) {
+        self.slack.give_key(token, user_id, false);
         lock_or_recover(&self.world.keys).insert(workspace.to_string(), token.to_string());
     }
 
@@ -1111,6 +1115,7 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
 
     let mut snapshot =
         serde_json::to_value(app.readers.snapshot(HARBORLINE, Some("C1"))).expect("a snapshot");
+    assert!(snapshot["keyTurn"].take().is_u64());
     let channel = &mut snapshot["channels"][0];
     let revision = channel["revision"].take();
     assert!(revision.is_u64());
@@ -1127,10 +1132,10 @@ async fn the_snapshot_has_the_shape_the_rows_read() {
     assert_eq!(
         snapshot,
         json!({
-            "teamId": TEAM, "userId": ME,
+            "teamId": TEAM, "userId": ME, "keyTurn": null,
             "rights": {
                 "canReadPrivate": false, "canReadDirect": false,
-                "canReadGroupTalks": false, "canReadMyGroups": false
+                "canReadGroupTalks": false, "canReadMyGroups": false, "canReply": false, "canReact": false
             },
             "myGroupIds": [], "talksRead": {"done": 0, "total": 0},
             "channels": [{

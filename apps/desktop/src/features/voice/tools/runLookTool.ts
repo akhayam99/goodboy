@@ -34,6 +34,9 @@ import { lookTask } from './look/untrusted/lookTask';
 import { lookTasks } from './look/untrusted/lookTasks';
 import { lookTerminal } from './look/untrusted/lookTerminal';
 import { lookTranscript } from './look/untrusted/lookTranscript';
+import { lookKeyOf } from './look/untrusted/lookKeyOf';
+import { phraseReadsOf } from './look/untrusted/phraseReadsOf';
+import { PRIVATE_LOOKS } from './look/untrusted/PRIVATE_LOOKS';
 import { taskAskOf } from '../tasks/taskAskOf';
 
 type Params = {
@@ -50,6 +53,7 @@ export type LookRun =
   | { readonly isOk: false; readonly reason: string };
 
 const NOT_YET = "That read isn't available yet.";
+const NOT_READ = "That can't be read right now. Say so, and ask to try again.";
 const GUIDE_UNREAD = "The guide can't be read right now. Say so, and make nothing up.";
 
 type ValueParams = {
@@ -225,6 +229,10 @@ export const runLookTool = ({ tool, args, state, handles, workspaceId, now }: Pa
         ...(file === undefined ? {} : { file }),
       }),
     };
+  }
+  if (PRIVATE_LOOKS.has(tool)) {
+    const data = phraseReadsOf({ handles }).results.get(lookKeyOf({ tool, args }));
+    return data === undefined ? { isOk: false, reason: NOT_READ } : { isOk: true, data };
   }
   return { isOk: false, reason: NOT_YET };
 };

@@ -52,7 +52,7 @@ import {
   storySpies,
   type StoryStore,
 } from '../../store/storyHarness';
-import { SETTING_REPO_CHECK_MINUTES } from './settings';
+import { SETTING_REPO_CHECK_MINUTES, SETTING_VOICE_WORDS } from './settings';
 import { listenSettingChanges } from './listenSettingChanges';
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -114,6 +114,18 @@ describe('a setting saved in another window', () => {
       expect.anything(),
       SETTING_REPO_CHECK_MINUTES,
     );
+  });
+
+  it('shows a word learned in another window and keeps the row out of the settings', async () => {
+    await listenSettingChanges();
+    storySpies.getSetting.mockResolvedValue(
+      JSON.stringify({ words: [{ word: 'Harborline', isLearned: true, usedAt: 1 }] }),
+    );
+    bus.handlers.forEach((handler) => handler({ kind: 'setting', key: SETTING_VOICE_WORDS }));
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().voiceWords.map(({ word }) => word)).toEqual(['Harborline']),
+    );
+    expect(useAppStore.getState().settings[SETTING_VOICE_WORDS]).toBeUndefined();
   });
 
   it('reports a read that failed and leaves the value this window has', async () => {

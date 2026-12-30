@@ -158,7 +158,7 @@ pub(crate) async fn post_agent_reply(
     };
     let message = match post_from_its_place(way.line, post).await {
         Ok(message) => Some(message),
-        Err(SlackError::Unconfirmed(_)) => {
+        Err(SlackError::Unconfirmed(_) | SlackError::Blocked { .. }) => {
             found_after(way.line, &reply, &thread_ts, &after_ts, &texts).await
         }
         Err(error) => {

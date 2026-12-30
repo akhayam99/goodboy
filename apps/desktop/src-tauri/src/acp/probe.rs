@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::{json, Value};
 
+use super::machine::rpc_message;
 use super::permission::offers_asking_mode;
 use crate::path_env;
 use crate::scratch_dir::prepare_probe_dir;
@@ -22,6 +23,7 @@ pub enum ProbeResult {
     Ok { agent_name: Option<String> },
     NotFound,
     NotAcp,
+    NoAnswer,
     NeverAsks,
     AuthRequired { message: String },
     Failed { message: String },
@@ -50,14 +52,6 @@ fn spawn_line_reader(child: &mut Child) -> Option<Receiver<String>> {
         }
     });
     Some(receiver)
-}
-
-fn message_of(error: &Value) -> String {
-    error
-        .get("message")
-        .and_then(Value::as_str)
-        .map(str::to_string)
-        .unwrap_or_else(|| error.to_string())
 }
 
 fn initialize_message() -> Value {
@@ -102,9 +96,8 @@ fn converse(
         let remaining = deadline.saturating_duration_since(Instant::now());
         let line = match lines.recv_timeout(remaining) {
             Ok(line) => line,
-            Err(RecvTimeoutError::Timeout) | Err(RecvTimeoutError::Disconnected) => {
-                return ProbeResult::NotAcp
-            }
+            Err(RecvTimeoutError::Timeout) => return ProbeResult::NoAnswer,
+            Err(RecvTimeoutError::Disconnected) => return ProbeResult::NotAcp,
         };
         let Ok(message) = serde_json::from_str::<Value>(&line) else {
             continue;
@@ -118,12 +111,12 @@ fn converse(
         if let Some(error) = message.get("error") {
             let is_auth = error.get("code").and_then(Value::as_i64) == Some(AUTH_REQUIRED_CODE);
             return match (id, is_auth) {
-                (NEW_SESSION_ID, true) => ProbeResult::AuthRequired {
-                    message: message_of(error),
+                (_, true) => ProbeResult::AuthRequired {
+                    message: rpc_message(error),
                 },
                 (INITIALIZE_ID, _) => ProbeResult::NotAcp,
                 _ => ProbeResult::Failed {
-                    message: message_of(error),
+                    message: rpc_message(error),
                 },
             };
         }
@@ -170,7 +163,7 @@ pub(super) fn probe_with(
         }
         _ => ProbeResult::NotAcp,
     };
-    crate::process_group::kill(child.id());
+    child.tree().end_now();
     let _ = child.wait();
     result
 }
@@ -251,6 +244,32 @@ read new
     }
 
     #[test]
+    fn a_sign_in_asked_for_at_the_first_message_is_a_sign_in() {
+        let script = r#"read init
+echo '{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Authentication required"}}'
+sleep 5"#;
+        assert_eq!(
+            probe_script(script),
+            ProbeResult::AuthRequired {
+                message: "Authentication required".to_string()
+            }
+        );
+    }
+
+    #[test]
+    fn a_failed_session_tells_the_reason_the_agent_gives_beside_the_message() {
+        let script = format!(
+            "{HELLO}echo '{{\"jsonrpc\":\"2.0\",\"id\":2,\"error\":{{\"code\":-32603,\"message\":\"Internal error\",\"data\":\"No model configured\"}}}}'\nsleep 5"
+        );
+        assert_eq!(
+            probe_script(&script),
+            ProbeResult::Failed {
+                message: "Internal error: No model configured".to_string()
+            }
+        );
+    }
+
+    #[test]
     fn a_program_that_does_not_speak_the_protocol_is_not_an_agent() {
         assert_eq!(probe_script("echo hello; exit 0"), ProbeResult::NotAcp);
         assert_eq!(
@@ -272,7 +291,7 @@ read new
     }
 
     #[test]
-    fn a_silent_agent_times_out_as_not_an_agent() {
+    fn a_silent_agent_is_told_apart_from_a_program_that_is_not_one() {
         let cwd = std::env::temp_dir().to_string_lossy().into_owned();
         let result = probe_with(
             "sh",
@@ -280,6 +299,6 @@ read new
             &cwd,
             Duration::from_millis(300),
         );
-        assert_eq!(result, ProbeResult::NotAcp);
+        assert_eq!(result, ProbeResult::NoAnswer);
     }
 }

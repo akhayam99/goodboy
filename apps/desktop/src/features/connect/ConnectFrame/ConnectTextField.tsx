@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Input } from '@goodboy/ui';
+import { NO_DICTATION } from '../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly label: string;
@@ -29,6 +30,7 @@ export const ConnectTextField = ({
         {label}
       </label>
       <Input
+        {...NO_DICTATION}
         id={id}
         type={type}
         size="md"

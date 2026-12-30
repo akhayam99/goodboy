@@ -33,6 +33,19 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   `session_worktrees.worktree_path` and in the mount row, and nothing
   recomputes it. Re-attaching a removed mount reuses the folder name of its
   last stored path. The local branch outlives the worktree.
+- On Windows the worktree lives at `~\.goodboy\wt\<8 chars>\gb-<6 chars>`
+  instead, so a deep repository stays under the 260 character limit that
+  some tools still keep. The eight characters come from the repository's own
+  path. The app still asks for `<repo>/.goodboy/worktrees` and Rust moves that
+  request to the short folder (`worktree/root.rs`); the Path row in the mount
+  preview shows the in-repository path until the worktree exists.
+  Windows keeps names like `aux` and `con` for itself, so a session with one of
+  them gets the folder and the branch `aux-` (`folder_name_of`).
+- On Windows a worktree goes by a rename, then a delete, since a folder a program
+  still uses can't be renamed. While the rename waits, the checks run again
+  before each new try, so a file written meanwhile keeps the folder
+  (`remove_by_rename_with`). Git then forgets that worktree only, never every
+  one whose folder is missing: another may be on a disk that is not connected.
 - Branch and directory names come from one slug rule: ASCII letters and digits,
   everything else becomes a dash, at most 48 characters, and a short hash when
   nothing is left. `slugify` in `@goodboy/core` and `slugify` in `worktree/slug.rs`
@@ -487,7 +500,8 @@ worktrees` for several. The row only opens the Cleanup list in Storage
 (`openStorageCleanup`); it removes nothing. There the worktree goes with
 `git worktree remove` after its folder and its git admin folder are copied to
 the Trash (`worktree_cleanup_trash`), and Undo moves both back and registers
-the worktree again (`worktree_cleanup_restore`). A proposal settles when its
+the worktree again (`worktree_cleanup_restore`). On Windows the copy and the
+Undo are the same, and the worktree goes by the rename. A proposal settles when its
 worktree is removed (`settleMountCleanup`). The list never offers a worktree
 that has unpushed commits, changes, an open terminal, a running process or an
 agent still using it (`isMountInUse`, shared with Delete folder and branch). A live
@@ -517,9 +531,14 @@ foreign key, so a root outlives its project and its workspace. An orphan row
 never blocks a mount or a retained transfer from taking its path: the owner
 replaces it.
 
-Removing an orphan only touches a direct child of `<repo>/.goodboy/worktrees/`.
+Removing an orphan only touches a direct child of `<repo>/.goodboy/worktrees/`
+(on Windows, of the repository's short folder).
 A symlink, a nested path, a folder in any other worktree root and a clone of
-another repository are refused. A folder git still registers goes through the
+another repository are refused. On Windows the short folder outlives the
+repository, and a second repository at the same place gets the same one. Git's
+own link tells them apart: a folder with a `.git` that git doesn't list for this
+repository is kept, because it may belong to another (`different-repository`).
+A folder git still registers goes through the
 same checked removal as an unmount, so uncommitted work keeps it. So do
 commits that no remote branch and no default branch contain, unless the caller
 passes `allowLocalCommits`: the Storage page does, because the branch keeps

@@ -10,7 +10,7 @@ use portable_pty::{native_pty_system, CommandBuilder, PtySize};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
 
-use crate::proc::pty::{InputError, PtyChild, PtyInput};
+use crate::proc::pty::{CursorReply, InputError, PtyChild, PtyInput, PtyMaster};
 use crate::pty_ring::{
     empty_snapshot, new_shared_ring, push_shared, snapshot_of, ExitedStore, OutputSnapshot,
     SharedRing,
@@ -20,7 +20,7 @@ use crate::terminal_scrollback;
 
 struct TerminalSession {
     spawn_id: String,
-    master: Box<dyn portable_pty::MasterPty + Send>,
+    master: PtyMaster,
     child: PtyChild,
 }
 
@@ -111,23 +111,23 @@ impl TerminalRegistry {
 fn foreground_leader(slot: &SessionSlot) -> Option<u32> {
     let guard = slot.try_lock().ok()?;
     let session = guard.as_ref()?;
-    foreground_of(session.master.as_ref())
+    foreground_of(&session.master)
 }
 
 fn secret_input(slot: &SessionSlot) -> Option<bool> {
     let guard = slot.try_lock().ok()?;
     let session = guard.as_ref()?;
-    crate::terminal_input_mode::secret_input_of(session.master.as_ref())
+    session.master.secret_input()
 }
 
 #[cfg(unix)]
-fn foreground_of(master: &dyn portable_pty::MasterPty) -> Option<u32> {
+fn foreground_of(master: &PtyMaster) -> Option<u32> {
     let leader = master.process_group_leader()?;
     u32::try_from(leader).ok().filter(|pid| *pid > 0)
 }
 
 #[cfg(not(unix))]
-fn foreground_of(_master: &dyn portable_pty::MasterPty) -> Option<u32> {
+fn foreground_of(_master: &PtyMaster) -> Option<u32> {
     None
 }
 
@@ -220,8 +220,29 @@ fn locale_fallback(vars: &[(String, String)]) -> Option<&'static str> {
     Some(FALLBACK_LOCALE)
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn login_shell() -> String {
     crate::path_env::login_shell()
+}
+
+#[cfg(not(windows))]
+fn shell_command(_is_marked: bool) -> (CommandBuilder, String) {
+    let shell = login_shell();
+    let mut cmd = CommandBuilder::new(&shell);
+    cmd.arg("-l");
+    cmd.arg("-i");
+    (cmd, shell)
+}
+
+#[cfg(windows)]
+fn shell_command(is_marked: bool) -> (CommandBuilder, String) {
+    let cmd = crate::windows_shell::terminal_command(is_marked);
+    let shell = cmd
+        .get_argv()
+        .first()
+        .map(|program| program.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    (cmd, shell)
 }
 
 #[tauri::command]
@@ -331,13 +352,13 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
         })
         .map_err(|e| TerminalError::Io(e.to_string()))?;
 
-    let shell = login_shell();
-    let mut cmd = CommandBuilder::new(&shell);
-    cmd.arg("-l");
-    cmd.arg("-i");
+    let (mut cmd, shell) = shell_command(hook_dir.is_some());
 
-    let effective_cwd =
-        cwd.unwrap_or_else(|| std::env::var("HOME").unwrap_or_else(|_| "/".to_string()));
+    let effective_cwd = cwd.unwrap_or_else(|| {
+        crate::path_env::home_dir()
+            .map(|home| home.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "/".to_string())
+    });
     cmd.cwd(&effective_cwd);
 
     let inherited: Vec<(String, String)> = std::env::vars().collect();
@@ -347,10 +368,15 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     if let Some(locale) = locale_fallback(&inherited) {
         cmd.env("LANG", locale);
     }
-    cmd.env("PATH", crate::path_env::resolved_path());
+    cmd.env(
+        "PATH",
+        crate::query_bridge::path_with_program(crate::path_env::resolved_path().as_ref()),
+    );
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
-    cmd.env("SHELL", &shell);
+    if cfg!(not(windows)) {
+        cmd.env("SHELL", &shell);
+    }
     for (key, value) in crate::mount_port::port_env(port) {
         cmd.env(key, value);
     }
@@ -367,20 +393,20 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     }
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Terminal);
 
-    let child = pair
-        .slave
-        .spawn_command(cmd)
-        .map_err(|e| TerminalError::Io(e.to_string()))?;
+    let child = crate::proc::pty::start(crate::proc::pty::StartParams {
+        slave: pair.slave.as_ref(),
+        command: cmd,
+        road: crate::proc::tree::Road::Shell,
+    })
+    .map_err(TerminalError::Io)?;
     drop(pair.slave);
 
-    let reader = pair
-        .master
-        .try_clone_reader()
-        .map_err(|e| TerminalError::Io(e.to_string()))?;
-    let writer = pair
-        .master
-        .take_writer()
-        .map_err(|e| TerminalError::Io(e.to_string()))?;
+    let crate::proc::pty::Attached {
+        master,
+        reader,
+        input,
+    } = crate::proc::pty::attach(pair.master, &child, CursorReply::FromView)
+        .map_err(TerminalError::Io)?;
 
     let pid = child.process_id();
     if let Some(pid) = pid {
@@ -402,10 +428,9 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     }
     let spawn_id = tag.id.clone();
 
-    let input = PtyInput::spawn(writer);
     let slot: SessionSlot = Arc::new(Mutex::new(Some(TerminalSession {
         spawn_id: tag.id,
-        master: pair.master,
+        master,
         child,
     })));
 
@@ -621,7 +646,7 @@ fn resize_session(
             pixel_width: 0,
             pixel_height: 0,
         })
-        .map_err(|e| TerminalError::Io(e.to_string()))
+        .map_err(TerminalError::Io)
 }
 
 #[tauri::command]
@@ -800,7 +825,8 @@ mod tests {
         drop(pair.slave);
         let mut reader = pair.master.try_clone_reader().unwrap();
         let background_pid = read_announced_pid(&mut reader);
-        let writer = pair.master.take_writer().unwrap();
+        let attached =
+            crate::proc::pty::attach(pair.master, &child, CursorReply::FromView).unwrap();
 
         let registry = TerminalRegistry::new();
         registry.0.lock().unwrap().insert(
@@ -808,10 +834,10 @@ mod tests {
             TerminalEntry {
                 slot: Arc::new(Mutex::new(Some(TerminalSession {
                     spawn_id: String::new(),
-                    master: pair.master,
+                    master: attached.master,
                     child,
                 }))),
-                input: PtyInput::spawn(writer),
+                input: attached.input,
                 cwd: "/".to_string(),
                 pid: None,
                 ring: new_shared_ring(),
@@ -1098,17 +1124,18 @@ mod tests {
         let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Terminal);
         let child = pair.slave.spawn_command(cmd).unwrap();
         drop(pair.slave);
-        let writer = pair.master.take_writer().unwrap();
+        let attached =
+            crate::proc::pty::attach(pair.master, &child, CursorReply::FromView).unwrap();
         let pid = child.process_id();
         registry.0.lock().unwrap().insert(
             session_id.to_string(),
             TerminalEntry {
                 slot: Arc::new(Mutex::new(Some(TerminalSession {
                     spawn_id: tag.id,
-                    master: pair.master,
+                    master: attached.master,
                     child,
                 }))),
-                input: PtyInput::spawn(writer),
+                input: attached.input,
                 cwd: "/".to_string(),
                 pid,
                 ring: new_shared_ring(),
@@ -1229,6 +1256,7 @@ mod tests {
         assert!(registry.0.lock().unwrap().is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn login_shell_returns_existing_executable() {
         let shell = login_shell();

@@ -1,14 +1,17 @@
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, inspect_worktree_with};
-use super::orphans::worktrees_parent;
 use super::remove::{
-    foreign_directory_reason_with, remove_worktree_checked_with, status_removal_reasons_with,
+    foreign_directory_reason_with, forget_missing_with, has_git_link, remove_by_rename_with,
+    remove_dir_all_retrying, remove_worktree_checked_with, status_removal_reasons_with,
 };
+use super::root::{Holding, WorktreeHome};
 use super::types::{
     WorktreeInspection, WorktreeRemovalMode, WorktreeRemovalReason, WorktreeRemovalResult,
 };
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(all(test, unix))]
+use std::path::PathBuf;
 
 fn kept_folder(path: &Path, reason: WorktreeRemovalReason) -> WorktreeRemovalResult {
     WorktreeRemovalResult::Kept {
@@ -17,10 +20,16 @@ fn kept_folder(path: &Path, reason: WorktreeRemovalReason) -> WorktreeRemovalRes
     }
 }
 
+#[cfg(all(test, unix))]
 pub(crate) fn contained_worktrees_parent(repo_path: &Path) -> Option<PathBuf> {
-    let repo = canonical_path(repo_path)?;
-    let parent = canonical_path(&worktrees_parent(repo_path))?;
-    parent.starts_with(&repo).then_some(parent)
+    WorktreeHome::of(repo_path).own_parent()
+}
+
+pub(crate) fn is_of_another(home: &WorktreeHome, folder: &Path) -> bool {
+    let is_beside = folder
+        .parent()
+        .is_some_and(|parent| home.holding_of(parent) == Some(Holding::OtherKey));
+    home.is_by_rename && (is_beside || has_git_link(folder))
 }
 
 fn unpushed_commit_count_with(
@@ -83,26 +92,46 @@ pub(crate) fn remove_worktree_folder_allowing(
     run_git: RunGit<'_>,
     is_lease_live: &mut dyn FnMut(&Path) -> bool,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
-    let Some(parent) = contained_worktrees_parent(repo_path) else {
-        return Ok(kept_folder(
-            target,
-            WorktreeRemovalReason::OutsideWorktreeFolder,
-        ));
+    remove_folder_in(
+        &WorktreeHome::of(repo_path),
+        target,
+        mode,
+        allow_local_commits,
+        run_git,
+        is_lease_live,
+    )
+}
+
+fn forget_folder_that_is_gone(home: &WorktreeHome, target: &Path, run_git: RunGit<'_>) {
+    let forgotten = match home.is_by_rename {
+        true => forget_missing_with(&home.repo_path, target, run_git),
+        false => run_git(&home.repo_path, &["worktree", "prune"]).map(|_| ()),
     };
+    crate::logging::note_failure("worktree prune", forgotten);
+}
+
+fn remove_folder_in(
+    home: &WorktreeHome,
+    target: &Path,
+    mode: WorktreeRemovalMode,
+    allow_local_commits: bool,
+    run_git: RunGit<'_>,
+    is_lease_live: &mut dyn FnMut(&Path) -> bool,
+) -> Result<WorktreeRemovalResult, WorktreeError> {
+    let repo_path = home.repo_path.as_path();
+    let outside = || kept_folder(target, WorktreeRemovalReason::OutsideWorktreeFolder);
+    if !home.is_there() {
+        return Ok(outside());
+    }
+    let is_held = |parent: &Path| home.holding_of(parent).is_some();
     let metadata = match std::fs::symlink_metadata(target) {
         Ok(found) => found,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
             let lexical_parent = target.parent().and_then(canonical_path);
-            if lexical_parent.as_deref() != Some(parent.as_path()) {
-                return Ok(kept_folder(
-                    target,
-                    WorktreeRemovalReason::OutsideWorktreeFolder,
-                ));
+            if !lexical_parent.as_deref().is_some_and(is_held) {
+                return Ok(outside());
             }
-            crate::logging::note_failure(
-                "worktree prune",
-                run_git(repo_path, &["worktree", "prune"]),
-            );
+            forget_folder_that_is_gone(home, target, run_git);
             return Ok(WorktreeRemovalResult::Missing {
                 path: target.to_string_lossy().into_owned(),
             });
@@ -110,22 +139,13 @@ pub(crate) fn remove_worktree_folder_allowing(
         Err(error) => return Err(WorktreeError::Io(error)),
     };
     if metadata.file_type().is_symlink() || !metadata.is_dir() {
-        return Ok(kept_folder(
-            target,
-            WorktreeRemovalReason::OutsideWorktreeFolder,
-        ));
+        return Ok(outside());
     }
     let Some(folder) = canonical_path(target) else {
-        return Ok(kept_folder(
-            target,
-            WorktreeRemovalReason::OutsideWorktreeFolder,
-        ));
+        return Ok(outside());
     };
-    if folder.parent() != Some(parent.as_path()) {
-        return Ok(kept_folder(
-            target,
-            WorktreeRemovalReason::OutsideWorktreeFolder,
-        ));
+    if !folder.parent().is_some_and(is_held) {
+        return Ok(outside());
     }
     match inspect_worktree_with(repo_path, &folder, run_git) {
         WorktreeInspection::Registered { .. } => {
@@ -149,8 +169,9 @@ pub(crate) fn remove_worktree_folder_allowing(
         }
         WorktreeInspection::ForeignDirectory { .. } => {}
     }
-    if foreign_directory_reason_with(repo_path, &folder, run_git)
-        == WorktreeRemovalReason::DifferentRepository
+    if is_of_another(home, &folder)
+        || foreign_directory_reason_with(repo_path, &folder, home.is_by_rename, run_git)
+            == WorktreeRemovalReason::DifferentRepository
     {
         return Ok(kept_folder(
             &folder,
@@ -163,7 +184,19 @@ pub(crate) fn remove_worktree_folder_allowing(
     if mode == WorktreeRemovalMode::Safe {
         return Ok(kept_folder(&folder, WorktreeRemovalReason::NotRegistered));
     }
-    std::fs::remove_dir_all(&folder)?;
+    if home.is_by_rename {
+        return remove_by_rename_with(repo_path, &folder, run_git, &mut |_| {
+            if is_of_another(home, &folder) {
+                return Some(kept_folder(
+                    &folder,
+                    WorktreeRemovalReason::DifferentRepository,
+                ));
+            }
+            is_lease_live(&folder)
+                .then(|| kept_folder(&folder, WorktreeRemovalReason::WriterLeaseHeld))
+        });
+    }
+    remove_dir_all_retrying(&folder)?;
     crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
     Ok(WorktreeRemovalResult::Removed {
         path: folder.to_string_lossy().into_owned(),

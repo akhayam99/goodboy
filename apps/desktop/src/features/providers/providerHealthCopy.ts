@@ -6,6 +6,7 @@ import {
   type ProviderHealth,
 } from '../../store/slices/providers/providerHealth';
 import { formatAge } from '../../shared/utils/time/formatAge';
+import { computerWord } from '../../shared/platform/computerWord';
 
 type ProviderParams = {
   readonly providerId: ProviderId;
@@ -31,7 +32,7 @@ export const breakerTitle = ({
   `${PROVIDER_LABEL[providerId]} refused your last ${Math.max(REFUSALS_TO_OPEN_BREAKER, health.refusals.length)} runs`;
 
 export const breakerBody = ({ providerId }: ProviderParams): string =>
-  `${PROVIDER_LABEL[providerId]} says you're signed in on this Mac, but it didn't accept the runs.`;
+  `${PROVIDER_LABEL[providerId]} says you're signed in on this ${computerWord()}, but it didn't accept the runs.`;
 
 type AvailabilityParams = ProviderParams & {
   readonly availability: ProviderAvailability;

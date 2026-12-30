@@ -1,5 +1,5 @@
 import type { ProviderRunId, TurnEvent } from '@goodboy/types';
-import { toRelPath } from '../turnHelpers';
+import { displayPath } from '../../../../shared/utils/display-path';
 
 type ToolOutcome = 'finished' | 'failed' | 'unrecorded';
 
@@ -40,7 +40,7 @@ export const earlierWorkOf = ({ events, runId, workingDir }: Params): EarlierWor
       continue;
     }
     if (event.kind === 'file_edit') {
-      files.add(toRelPath(event.path, workingDir));
+      files.add(displayPath(event.path, workingDir));
       runIds.add(event.runId);
       continue;
     }

@@ -160,6 +160,28 @@ describe('scribe slice', () => {
     );
   });
 
+  it('tells the writer of a pull request no private Slack room', async () => {
+    const { slice, read, patch } = harness({ prBody: '' });
+    patch({
+      sessionExternalTasks: {
+        [SESSION_ID]: [
+          { provider: 'slack', identifier: 'Ada Moretti', title: 'Slack messages' },
+          { provider: 'linear', identifier: 'HBL-412', title: 'Duplicate credit' },
+        ],
+      },
+    });
+
+    await slice.requestScribe({
+      sessionId: SESSION_ID,
+      mountId: MOUNT_ID,
+      task: { kind: 'pr', closedPrNumber: null, references: [], isDraft: true, base: null },
+    });
+
+    const [sent] = vi.mocked(read().sendTurn).mock.calls[0] ?? [];
+    expect(sent?.content).toContain('HBL-412 Duplicate credit');
+    expect(sent?.content).not.toContain('Ada Moretti');
+  });
+
   it('opens the draft with the text Scribe wrote once it answers', async () => {
     const { slice, read } = await askedForPr({ hasPr: false });
 

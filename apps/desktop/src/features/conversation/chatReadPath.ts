@@ -1,4 +1,6 @@
 import type { TurnEvent } from '@goodboy/types';
+import { displayPath } from '../../shared/utils/display-path';
+import { baseNameOf } from '../../shared/utils/nativePath/baseNameOf';
 
 type Params = {
   readonly event: TurnEvent;
@@ -123,7 +125,7 @@ const segmentsOf = ({ text }: TextParams): ReadonlyArray<ReadonlyArray<string>> 
 const isFlag = ({ text }: TextParams): boolean => text.startsWith('-') && text !== '-';
 
 const looksLikeFile = ({ text }: TextParams): boolean => {
-  const name = text.split('/').at(-1) ?? '';
+  const name = text.split(/[\\/]/).at(-1) ?? '';
   return /^[^.].*\.[^./]+$/.test(name);
 };
 
@@ -189,7 +191,7 @@ const listArgs = ({ args }: ArgsParams): ReadonlyArray<string> =>
 
 const readsOfSegment = ({ args: segment }: ArgsParams): ReadonlyArray<string> => {
   const [program = '', ...args] = segment;
-  const name = program.split('/').at(-1) ?? '';
+  const name = baseNameOf({ path: program });
   if (WHOLE_FILE_COMMANDS.has(name)) {
     return wholeFileArgs({ args });
   }
@@ -206,8 +208,7 @@ const readsOfSegment = ({ args: segment }: ArgsParams): ReadonlyArray<string> =>
 };
 
 const relativeTo = ({ path, workingDir }: RelativeParams): string => {
-  const folder = workingDir.replace(/\/+$/, '');
-  const inside = path.startsWith(`${folder}/`) ? path.slice(folder.length + 1) : path;
+  const inside = displayPath(path, workingDir);
   return inside.startsWith('./') ? inside.slice(2) : inside;
 };
 

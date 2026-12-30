@@ -59,6 +59,26 @@ describe('workspaceFolder', () => {
     expect(workspaceFolder({ roots, home: HOME, override: null })).toBe('/Users/other/ledger-core');
   });
 
+  it('uses the common parent of windows projects, below the home folder only', () => {
+    const home = 'C:\\Users\\Rowan Vale';
+    const roots: ReadonlyArray<FolderRoot> = [
+      { path: `${home}\\work\\harborline\\ledger-core`, isStarred: false },
+      { path: 'c:/users/rowan vale/work/harborline/payments-api', isStarred: false },
+    ];
+
+    expect(workspaceFolder({ roots, home, override: null })).toBe(`${home}\\work\\harborline`);
+    expect(
+      workspaceFolder({
+        roots: [
+          { path: `${home}\\ledger-core`, isStarred: false },
+          { path: `${home}\\payments-api`, isStarred: true },
+        ],
+        home,
+        override: null,
+      }),
+    ).toBe(`${home}\\payments-api`);
+  });
+
   it('lets the override win over every rule', () => {
     const roots = rootsUnder({ parent: `${HOME}/work/harborline`, count: 4 });
 

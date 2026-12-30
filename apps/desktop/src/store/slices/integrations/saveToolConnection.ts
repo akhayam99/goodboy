@@ -7,6 +7,7 @@ import {
 } from '@goodboy/types';
 import { integrationBindingReplaceSecret } from '../../../features/integrations/credentials';
 import type { SliceDeps } from '../../slice-types';
+import { withNewSlackKey } from '../team/withNewSlackKey';
 import { withoutTeamDrafts } from '../team/withoutTeamDrafts';
 import { commitIntegrationConnection } from './commitIntegrationConnection';
 import { INTEGRATION_KEY_READS } from './integrationKeyReads';
@@ -100,6 +101,7 @@ export const saveToolConnection = ({ set, get }: SliceDeps) => {
       if (slackPersonOf({ state: get(), workspaceId }) !== before) {
         set((state) => withoutTeamDrafts({ state, workspaceId }));
       }
+      set((state) => withNewSlackKey({ state, workspaceId }));
       get().lookAtTeamAgain({ workspaceId });
     }
     void get().meetToolNeeds({ workspaceId, tool });

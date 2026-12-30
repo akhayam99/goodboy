@@ -1,0 +1,175 @@
+# Bash {"command":"cd apps && git push origin main"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"cd *"},"label":"Always allow \"cd\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(cd apps && git push origin main) for call
+agent: {"kind":"card"}
+named: cd apps && git push origin main
+
+# Bash {"command":"git push"}
+decision: allow by allow Bash(git *)
+alone: allow by allow Bash(git *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"git push *"},"label":"Always allow \"git push\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(git push) for call
+agent: {"kind":"card"}
+named: git push
+
+# Bash {"command":"cat a.txt | grep refund"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"cat *"},"label":"Always allow \"cat\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(cat a.txt | grep refund) for call
+agent: {"kind":"card"}
+named: cat a.txt | grep refund
+
+# Bash {"command":"pnpm test > out.txt"}
+decision: deny by ask Bash(pnpm *)
+alone: allow by allow Bash(pnpm test *)
+alone: deny by ask Bash(pnpm *)
+offer: {"pattern":{"tool":"Bash","argsMatcher":"pnpm test *"},"label":"Always allow \"pnpm test\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(pnpm test > out.txt) for call
+agent: {"kind":"card"}
+named: pnpm test > out.txt
+
+# Bash {"command":"echo $HOME"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"echo *"},"label":"Always allow \"echo\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(echo $HOME) for call
+agent: {"kind":"card"}
+named: echo $HOME
+
+# Bash {"command":"start ledger"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"start *"},"label":"Always allow \"start\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(start ledger) for call
+agent: {"kind":"card"}
+named: start ledger
+
+# Bash {"command":"source .venv/bin/activate"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"source *"},"label":"Always allow \"source\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(source .venv/bin/activate) for call
+agent: {"kind":"card"}
+named: source .venv/bin/activate
+
+# Bash {"command":"iex -S mix"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"iex *"},"label":"Always allow \"iex\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: Bash(iex -S mix) for call
+agent: {"kind":"card"}
+named: iex -S mix
+
+# Bash {"command":"git log\ngit push"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Bash","argsMatcher":"git log *"},"label":"Always allow \"git log\"","sessionPattern":{"tool":"Bash"},"sessionLabel":"Allow all commands in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"Bash","field":"command","value":"git log\ngit push"} for call
+agent: {"kind":"card"}
+named: git log
+git push
+
+# Read {"file_path":"/Users/rowan/repos/ledger-core/../notify-relay/a.ts"}
+decision: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+alone: allow by allow Read(//Users/rowan/repos/ledger-core/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/../notify-relay/**"},"label":"Always allow reads in ../notify-relay","sessionPattern":{"tool":"Read","argsMatcher":"//Users/rowan/repos/ledger-core/../notify-relay/**"},"sessionLabel":"Allow reads in ../notify-relay in this session","isSavable":true,"isDeniable":true}
+once: Read(//Users/rowan/repos/ledger-core/../notify-relay/a.ts) for call
+agent: {"kind":"card"}
+named: Read /Users/rowan/repos/ledger-core/../notify-relay/a.ts
+
+# Read {"file_path":"//Users/rowan/repos/ledger-core/a.ts"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"///Users/rowan/repos/ledger-core/**"},"label":"Always allow reads in repos/ledger-core","sessionPattern":{"tool":"Read","argsMatcher":"///Users/rowan/repos/ledger-core/**"},"sessionLabel":"Allow reads in repos/ledger-core in this session","isSavable":true,"isDeniable":true}
+once: Read(///Users/rowan/repos/ledger-core/a.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: //Users/rowan/repos/ledger-core/a.ts. Continue the agent without it."}
+named: Read //Users/rowan/repos/ledger-core/a.ts
+
+# Read {"file_path":"docs/notes.md"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read"},"label":"Always allow reads","sessionPattern":{"tool":"Read"},"sessionLabel":"Allow reads in this session","isSavable":true,"isDeniable":true}
+once: Read(docs/notes.md) for call
+agent: {"kind":"card"}
+named: Read docs/notes.md
+
+# Read {"file_path":"../notify-relay/a.ts"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read"},"label":"Always allow reads","sessionPattern":{"tool":"Read"},"sessionLabel":"Allow reads in this session","isSavable":true,"isDeniable":true}
+once: Read(../notify-relay/a.ts) for call
+agent: {"kind":"card"}
+named: Read ../notify-relay/a.ts
+
+# Read {"file_path":"/w/ledger-core/a.ts"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"//w/ledger-core/**"},"label":"Always allow reads in w/ledger-core","sessionPattern":{"tool":"Read","argsMatcher":"//w/ledger-core/**"},"sessionLabel":"Allow reads in w/ledger-core in this session","isSavable":true,"isDeniable":true}
+once: Read(//w/ledger-core/a.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /w/ledger-core/a.ts. Continue the agent without it."}
+named: Read /w/ledger-core/a.ts
+
+# Read {"file_path":"/w/ledger-core/a:b.ts"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"//w/ledger-core/**"},"label":"Always allow reads in w/ledger-core","sessionPattern":{"tool":"Read","argsMatcher":"//w/ledger-core/**"},"sessionLabel":"Allow reads in w/ledger-core in this session","isSavable":true,"isDeniable":true}
+once: Read(//w/ledger-core/a:b.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /w/ledger-core/a:b.ts. Continue the agent without it."}
+named: Read /w/ledger-core/a:b.ts
+
+# Read {"file_path":"/home/rowan/repos/ledger-core/a:b.ts"}
+decision: allow by allow Read(//home/rowan/repos/**)
+alone: allow by allow Read(//home/rowan/repos/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/**"},"label":"Always allow reads in repos/ledger-core","sessionPattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/**"},"sessionLabel":"Allow reads in repos/ledger-core in this session","isSavable":true,"isDeniable":true}
+once: Read(//home/rowan/repos/ledger-core/a:b.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /home/rowan/repos/ledger-core/a:b.ts. Continue the agent without it."}
+named: Read /home/rowan/repos/ledger-core/a:b.ts
+
+# Read {"file_path":"/home/rowan/repos/ledger-core/src/Credentials/form.ts"}
+decision: allow by allow Read(//home/rowan/repos/**)
+alone: allow by allow Read(//home/rowan/repos/**)
+offer: {"pattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/src/Credentials/**"},"label":"Always allow reads in src/Credentials","sessionPattern":{"tool":"Read","argsMatcher":"//home/rowan/repos/ledger-core/src/Credentials/**"},"sessionLabel":"Allow reads in src/Credentials in this session","isSavable":true,"isDeniable":true}
+once: Read(//home/rowan/repos/ledger-core/src/Credentials/form.ts) for call
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /home/rowan/repos/ledger-core/src/Credentials/form.ts. Continue the agent without it."}
+named: Read /home/rowan/repos/ledger-core/src/Credentials/form.ts
+
+# Read {}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read"},"label":"Always allow reads","sessionPattern":{"tool":"Read"},"sessionLabel":"Allow reads in this session","isSavable":true,"isDeniable":true}
+once: Read for turn
+agent: {"kind":"card"}
+named: Read
+
+# Grep {"pattern":"refund"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Grep"},"label":"Always allow reads","sessionPattern":{"tool":"Grep"},"sessionLabel":"Allow reads in this session","isSavable":true,"isDeniable":true}
+once: Grep for turn
+agent: {"kind":"card"}
+named: Grep refund
+
+# Grep {"pattern":"refund","path":"src"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Grep"},"label":"Always allow reads","sessionPattern":{"tool":"Grep"},"sessionLabel":"Allow reads in this session","isSavable":true,"isDeniable":true}
+once: Grep for turn
+agent: {"kind":"card"}
+named: Grep src
+
+# Grep {"pattern":"refund","path":"/w"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"Read","argsMatcher":"//w/**"},"label":"Always allow reads in w","sessionPattern":{"tool":"Read","argsMatcher":"//w/**"},"sessionLabel":"Allow reads in w in this session","isSavable":true,"isDeniable":true}
+once: Read(//w/**) for turn
+agent: {"kind":"read","fact":"A read outside the mounts is not granted yet, so it was not run: /w. Continue the agent without it."}
+named: Grep /w
+
+# Glob {"pattern":"**/*.ts"}
+decision: allow by allow Glob()
+alone: allow by allow Glob()
+offer: {"pattern":{"tool":"Glob"},"label":"Always allow reads","sessionPattern":{"tool":"Glob"},"sessionLabel":"Allow reads in this session","isSavable":true,"isDeniable":true}
+once: Glob for turn
+agent: {"kind":"card"}
+named: Glob **/*.ts
+
+# NotebookEdit {"notebook_path":"/Users/rowan/repos/ledger-core/a.ipynb","new_source":"x"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"NotebookEdit"},"label":"Always allow edits","sessionPattern":{"tool":"NotebookEdit"},"sessionLabel":"Allow all edits in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"NotebookEdit","field":"*","value":"{\"notebook_path\":\"/Users/rowan/repos/ledger-core/a.ipynb\",\"new_source\":\"x\"}"} for call
+agent: {"kind":"card"}
+named: NotebookEdit
+
+# PowerShell {"command":"git push"}
+decision: deny by no rule
+offer: {"pattern":{"tool":"PowerShell"},"label":"Always allow PowerShell","sessionPattern":{"tool":"PowerShell"},"sessionLabel":"Allow PowerShell in this session","isSavable":true,"isDeniable":true}
+once: exact:{"tool":"PowerShell","field":"*","value":"{\"command\":\"git push\"}"} for call
+agent: {"kind":"card"}
+named: PowerShell

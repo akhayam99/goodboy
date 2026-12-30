@@ -2,6 +2,7 @@ import type { MailMessage } from '@goodboy/types';
 import { mailLockOf } from '../rules/mailLockOf';
 import { mailRowsOf } from '../rules/mailRowsOf';
 import type { MailItem } from '../rules/mailRuleTypes';
+import { foldedMailOf } from './foldedMailOf';
 import { isFromHiddenSender } from './isFromHiddenSender';
 import { isWorthKnowing } from './isWorthKnowing';
 import { mailFactOf } from './mailFactOf';
@@ -12,6 +13,7 @@ import { mailRowStateOf } from './mailRowStateOf';
 import { mailSendersOf } from './mailSendersOf';
 import { mailUidKeyOf } from './mailUidKeyOf';
 import { mailViewRowOf } from './mailViewRowOf';
+import { withoutOwnCopies } from './withoutOwnCopies';
 import type {
   MailPileName,
   MailView,
@@ -34,9 +36,11 @@ export const mailViewOf = async ({
   const hiddenMails = messages.filter((message) => isFromHiddenSender({ message, hides }));
   const shown = messages.filter((message) => !isFromHiddenSender({ message, hides }));
   const honest = shown.filter((message) => !imitated.has(message));
-  const byItem = new Map<MailItem, MailMessage>(honest.map((message) => [message, message]));
+  const byItem = new Map<MailItem, MailMessage>(
+    withoutOwnCopies({ messages: honest }).map((message) => [foldedMailOf({ message }), message]),
+  );
   const rows = await Promise.all(
-    mailRowsOf({ mails: honest, context }).map((row) =>
+    mailRowsOf({ mails: [...byItem.keys()], context }).map((row) =>
       mailViewRowOf({
         row,
         marks,

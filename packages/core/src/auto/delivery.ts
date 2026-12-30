@@ -320,10 +320,14 @@ type AttachmentParams = {
   readonly image: MessageAttachment;
 };
 
-const attachmentLabelOf = ({ image }: AttachmentParams): string =>
-  image.dir === undefined
-    ? `${image.id} (${image.fileName})`
-    : `${image.id} (${image.fileName}) at ${image.dir.endsWith('/') ? image.dir : `${image.dir}/`}${image.relPath}`;
+const attachmentLabelOf = ({ image }: AttachmentParams): string => {
+  if (image.dir === undefined) {
+    return `${image.id} (${image.fileName})`;
+  }
+  const separator = image.dir.includes('\\') && !image.dir.startsWith('/') ? '\\' : '/';
+  const folder = image.dir.endsWith(separator) ? image.dir : `${image.dir}${separator}`;
+  return `${image.id} (${image.fileName}) at ${folder}${image.relPath.replaceAll('/', separator)}`;
+};
 
 const attachmentLinesOf = ({ payload }: AttachmentLinesParams): ReadonlyArray<string> =>
   payload.images === undefined || payload.images.length === 0

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addressOf } from './addressOf';
 
 type Params = {
@@ -9,6 +9,10 @@ const urlOf = ({ text }: Params) => {
   const address = addressOf({ text });
   return address.kind === 'ok' ? address.url : null;
 };
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('addressOf', () => {
   it('opens a bare host on https', () => {
@@ -70,6 +74,14 @@ describe('addressOf', () => {
     ]) {
       expect(addressOf({ text })).toEqual({ kind: 'local', path: text.trim() });
     }
+  });
+
+  it('takes a home path with a backslash on windows only', () => {
+    const text = '~\\harborline\\plan.html';
+    expect(addressOf({ text }).kind).toBe('refused');
+
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+    expect(addressOf({ text })).toEqual({ kind: 'local', path: text });
   });
 
   it('never reads a relative path or a network path as a local file', () => {

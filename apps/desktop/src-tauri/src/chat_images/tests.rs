@@ -1,5 +1,7 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+#[cfg(unix)]
+use std::path::Path;
+use std::path::PathBuf;
 
 use rusqlite::Connection;
 
@@ -98,8 +100,11 @@ fn the_turn_root_is_read_only_and_holds_only_the_chat_images() {
         .unwrap()
         .expect("two images on disk");
     let root = PathBuf::from(&turn.root);
-    assert_eq!(root, fs::canonicalize(turn_root_in(&temp, RUN)).unwrap());
-    assert!(!root.starts_with(fs::canonicalize(&store).unwrap()));
+    assert_eq!(
+        root,
+        crate::util::native_path::canonicalize(turn_root_in(&temp, RUN)).unwrap()
+    );
+    assert!(!root.starts_with(crate::util::native_path::canonicalize(&store).unwrap()));
     assert_eq!(
         turn.images
             .iter()

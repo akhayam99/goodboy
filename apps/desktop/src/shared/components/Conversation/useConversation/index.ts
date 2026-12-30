@@ -50,7 +50,7 @@ export const useConversation = ({ source, resetKey }: Params): ConversationModel
           item.id === entry.id ? { ...item, status: 'sending', error: null } : item,
         ),
       );
-      onPost({ body: entry.body, threadId: entry.threadId })
+      onPost({ body: entry.body, threadId: entry.threadId, postId: entry.id })
         .then(() => {
           setOutbox((current) => current.filter((item) => item.id !== entry.id));
         })

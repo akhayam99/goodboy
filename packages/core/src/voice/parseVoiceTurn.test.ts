@@ -148,6 +148,25 @@ describe('parseVoiceTurn', () => {
     ).toMatchObject({ kind: 'say' });
   });
 
+  it('keeps the things a question is about', () => {
+    expect(
+      parse({
+        calls: [{ tool: 'say', args: { text: 'Open which?', target: { handle: 'pr1' } } }],
+      }),
+    ).toEqual({ kind: 'clarify', question: 'Open which?', targets: ['pr1'] });
+  });
+
+  it.each([null, 'pr1', { spoken: 'the first one' }, { handle: 'not a handle' }, []])(
+    'says the sentence without the row when the row is named badly: %o',
+    (target) => {
+      expect(
+        parse({
+          calls: [{ tool: 'say', args: { text: 'Ada did.', target, target2: { handle: 'th2' } } }],
+        }),
+      ).toEqual({ kind: 'say', text: 'Ada did.', targets: ['th2'] });
+    },
+  );
+
   it('reads a phrase that is not meant for the assistant as its own answer', () => {
     expect(parse({ notForMe: true })).toEqual({ kind: 'notForMe' });
     expect(parse({ notForMe: false })).toMatchObject({ kind: 'invalid' });

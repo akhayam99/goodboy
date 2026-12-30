@@ -320,7 +320,8 @@ fn clone_argv_names_its_target() {
     let dest = Path::new("/mock/Developer/payments-api");
     let argv = |route| -> Vec<String> {
         let command = clone_command(&source, route, dest);
-        std::iter::once(command.get_program())
+        let program = Path::new(command.get_program()).file_stem().unwrap();
+        std::iter::once(program)
             .chain(command.get_args())
             .map(|arg| arg.to_string_lossy().into_owned())
             .collect()
@@ -474,6 +475,7 @@ fn ssh_remotes_keep_the_validated_host() {
     assert_eq!(url.https_remote, "https://gitlab.com/acme/payments-api.git");
 }
 
+#[cfg(unix)]
 fn script(body: &str, dest: &Path) -> Command {
     let mut command = Command::new("sh");
     command.arg("-c").arg(body).arg(dest);
@@ -489,10 +491,12 @@ fn admit_now(
     admit(registry, request_id, dest, generation)
 }
 
+#[cfg(unix)]
 fn stage(registry: &CloneRegistry, request_id: &str, dest: &Path) -> Staged {
     admit_now(registry, request_id, dest).unwrap()
 }
 
+#[cfg(unix)]
 fn run(
     registry: &CloneRegistry,
     request_id: &str,
@@ -511,6 +515,7 @@ fn run(
     )
 }
 
+#[cfg(unix)]
 fn write_clone(staged: &Staged) -> Command {
     script("echo content > \"$0/file\"; exit 0", &staged.path)
 }
@@ -531,7 +536,11 @@ fn a_clone_is_staged_then_moved_into_the_destination() {
     assert_eq!(name, ".ledger-core.clone-req-ok");
     assert_eq!(
         staged.path.parent(),
-        Some(root.canonicalize().unwrap().as_path())
+        Some(
+            crate::util::native_path::canonicalize(&root)
+                .unwrap()
+                .as_path()
+        )
     );
     assert!(!dest.exists());
     let result = run(&registry, "req-ok", write_clone(&staged), &staged);
@@ -918,7 +927,9 @@ fn the_published_path_is_the_one_the_clone_landed_in() {
     let done = done_of(&staged);
     assert_eq!(
         Path::new(&done.path),
-        real.canonicalize().unwrap().join("ledger-core")
+        crate::util::native_path::canonicalize(&real)
+            .unwrap()
+            .join("ledger-core")
     );
     assert!(Path::new(&done.path).join("file").exists());
     assert!(!other.join("ledger-core").exists());

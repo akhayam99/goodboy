@@ -1,5 +1,7 @@
 use super::{collect_rewrite, RewriterCollectArgs};
-use crate::history::copies::{copy_git_dirs, create_copy};
+#[cfg(unix)]
+use crate::history::copies::copy_git_dirs;
+use crate::history::copies::create_copy;
 use crate::history::fixtures::{
     branch, commit, git_ok, init_repo, ledger, plan, slug, step, subjects, temp_root,
 };
@@ -246,6 +248,7 @@ fn set_writable(path: &Path, is_writable: bool, keep: &[PathBuf]) {
     let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(next));
 }
 
+#[cfg(unix)]
 fn snapshot(root: &Path, paths: &[PathBuf]) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
     let mut found = std::collections::BTreeMap::new();
     let mut pending: Vec<PathBuf> = paths.to_vec();
@@ -265,6 +268,7 @@ fn snapshot(root: &Path, paths: &[PathBuf]) -> std::collections::BTreeMap<PathBu
     found
 }
 
+#[cfg(unix)]
 fn git_in(copy: &Path, args: &[&str], todo: Option<&str>) -> std::process::Output {
     let mut command = crate::path_env::command("git");
     command
@@ -302,7 +306,7 @@ fn the_rewriter_git_sequence_works_inside_its_roots_and_leaves_the_user_refs_unt
     let mut guard = create_copy(&l.root, &copy, &l.base).unwrap();
     guard.is_kept = true;
     let dirs = copy_git_dirs(&copy).unwrap();
-    let root = std::fs::canonicalize(&l.root).unwrap();
+    let root = crate::util::native_path::canonicalize(&l.root).unwrap();
     let common = root.join(".git");
     let watched = vec![
         common.join("refs"),

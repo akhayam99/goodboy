@@ -20,7 +20,9 @@ export const askHandoffOf = ({ turn }: Params): AskHandoff | null => {
     return null;
   }
   const hasAnswer = turn.items.some((item) => item.kind === 'answer');
-  const hasWork = turn.items.some((item) => item.kind === 'read' || item.kind === 'action');
+  const hasWork = turn.items.some(
+    (item) => item.kind === 'read' || item.kind === 'action' || item.kind === 'consent',
+  );
   const read = phraseKindOf({ starts: NO_STARTS, text: turn.said, hasSearchResults: false });
   if (!hasAnswer || hasWork || read?.kind !== 'ask') {
     return null;

@@ -1,16 +1,19 @@
 import type { MailList } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { mailCommands } from '../../../features/mail/mailCommands';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
+import { mailAnswerOf } from './mailAnswerOf';
 import { mailListKeptOf } from './mailListKeptOf';
 import { mailWrites } from './mailWrites';
+import { setMailRefreshing } from './setMailRefreshing';
+import { setMailSlow } from './setMailSlow';
 import { shownMailAccountsOf } from './shownMailAccountsOf';
 import type { LoadMailParams, MailFilling } from './types';
 
 const READ_BACK_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_READS = 200;
 const BREATH_MS = 300;
+const SLOW_MS = 30 * 1000;
 const NOTHING_LISTED: MailList = {
   items: [],
   failedAccounts: [],
@@ -21,6 +24,7 @@ const NOTHING_LISTED: MailList = {
   isWaking: false,
   isBusy: false,
   waitMs: 0,
+  listedAt: null,
 };
 
 type ReadParams = SliceDeps & LoadMailParams;
@@ -30,16 +34,27 @@ const breathe = (): Promise<void> =>
     setTimeout(resolve, BREATH_MS);
   });
 
-const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Promise<boolean> => {
+const readMail = async ({
+  set,
+  get,
+  workspaceId,
+  canOpenMail,
+  isFresh = false,
+  isPressed = false,
+}: ReadParams): Promise<boolean> => {
   const claimed = mailWrites.loads.claim({ key: `inbox:${workspaceId}` });
   const now = Date.now();
   const since = now - READ_BACK_MS;
+  let slowTimer: ReturnType<typeof setTimeout> | undefined;
   try {
     const accounts = await shownMailAccountsOf({ workspaceId });
+    if (accounts.some((account) => account.source === 'mac')) {
+      slowTimer = setTimeout(() => setMailSlow({ set, workspaceId, isSlow: true }), SLOW_MS);
+    }
     const listed =
       accounts.length === 0
         ? NOTHING_LISTED
-        : await mailCommands.list({ request: { accounts, since, canOpenMail } });
+        : await mailAnswerOf({ request: { accounts, since, canOpenMail, isFresh, isPressed } });
     const stillShown = await shownMailAccountsOf({ workspaceId });
     if (!claimed.isCurrent()) {
       return false;
@@ -65,17 +80,22 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
     if (!claimed.isCurrent()) {
       return false;
     }
+    const message = formatError(error);
+    const isKnown = get().mailInboxes[workspaceId]?.error === message;
     set((state) => ({
       mailInboxes: {
         ...state.mailInboxes,
         [workspaceId]: {
           list: state.mailInboxes[workspaceId]?.list ?? null,
           readAt: state.mailInboxes[workspaceId]?.readAt ?? null,
-          error: formatError(error),
+          error: message,
           isStopped: false,
         },
       },
     }));
+    if (isKnown) {
+      return false;
+    }
     await get().reportError({
       recovery: CHECK_STATE,
       title: "Couldn't load your mail",
@@ -84,6 +104,11 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
       coalesceKey: `mail-load:${workspaceId}`,
     });
     return false;
+  } finally {
+    clearTimeout(slowTimer);
+    if (get().mailSlow[workspaceId] === true) {
+      setMailSlow({ set, workspaceId, isSlow: false });
+    }
   }
 };
 
@@ -99,29 +124,53 @@ const stopReading = ({ set, workspaceId }: StopParams): void =>
 
 export const loadMail =
   ({ set, get }: SliceDeps) =>
-  ({ workspaceId, canOpenMail }: LoadMailParams): Promise<void> => {
+  ({
+    workspaceId,
+    canOpenMail,
+    isFresh = false,
+    isPressed = false,
+  }: LoadMailParams): Promise<void> => {
     const { fillings } = mailWrites;
     const current = fillings.get(workspaceId);
     if (current !== undefined) {
       current.isAgain = true;
       current.isLeft = false;
       current.canOpenMail = current.canOpenMail || canOpenMail;
+      current.isFresh = current.isFresh || isFresh;
+      current.isPressed = current.isPressed || isPressed;
+      if (isPressed) {
+        setMailRefreshing({ set, workspaceId, isRefreshing: true });
+      }
       return current.done;
     }
     const next: MailFilling = {
       isAgain: false,
       isLeft: false,
       canOpenMail,
+      isFresh,
+      isPressed,
       done: Promise.resolve(),
     };
     fillings.set(workspaceId, next);
+    if (isPressed) {
+      setMailRefreshing({ set, workspaceId, isRefreshing: true });
+    }
     next.done = (async () => {
       try {
         for (let read = 1; ; read += 1) {
-          const canOpen = next.canOpenMail;
+          const { canOpenMail, isFresh, isPressed } = next;
           next.isAgain = false;
           next.canOpenMail = false;
-          const hasMore = await readMail({ set, get, workspaceId, canOpenMail: canOpen });
+          next.isFresh = false;
+          next.isPressed = false;
+          const hasMore = await readMail({
+            set,
+            get,
+            workspaceId,
+            canOpenMail,
+            isFresh,
+            isPressed,
+          });
           if (hasMore && !next.isLeft && read < MAX_READS) {
             await breathe();
           }
@@ -136,6 +185,9 @@ export const loadMail =
       } finally {
         if (fillings.get(workspaceId) === next) {
           fillings.delete(workspaceId);
+        }
+        if (!fillings.has(workspaceId) && get().mailRefreshing[workspaceId] === true) {
+          setMailRefreshing({ set, workspaceId, isRefreshing: false });
         }
       }
     })();

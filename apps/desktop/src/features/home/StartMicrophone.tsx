@@ -2,6 +2,7 @@ import { IconButton } from '@goodboy/ui';
 import { Microphone } from '@goodboy/ui/icons';
 import { useAppStore } from '../../store';
 import { holdMicrophone } from '../voice/holdMicrophone';
+import { isOffered } from '../../shared/platform/isOffered';
 
 type Props = {
   readonly onWrite: () => void;
@@ -9,7 +10,7 @@ type Props = {
 
 export const StartMicrophone = ({ onWrite }: Props) => {
   const isBlocked = useAppStore((state) => state.voiceMic === 'blocked');
-  if (isBlocked) {
+  if (isBlocked || !isOffered({ thing: 'talking' })) {
     return null;
   }
   return (

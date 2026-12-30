@@ -1,5 +1,6 @@
 import type { MeetingId } from '@goodboy/types';
 import type { Database, GuardedStatement, PlainStatement, StatementResult } from '../client';
+import { LIVE_CAPTURE_STATES } from '../shared/liveCaptureStates';
 
 export type MeetingSnapshotRow = Readonly<Record<string, unknown>>;
 
@@ -65,7 +66,7 @@ const PURGED_ABORT = 'meetings-were-purged';
 
 const NO_LIVE_CAPTURE = `NOT EXISTS (
   SELECT 1 FROM meeting_captures c
-  WHERE c.meeting_id = ? AND c.state IN ('recording', 'paused', 'stopping')
+  WHERE c.meeting_id = ? AND c.state IN ${LIVE_CAPTURE_STATES}
 )`;
 
 type PurgeMarkParams = {

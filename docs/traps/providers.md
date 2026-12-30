@@ -13,6 +13,46 @@ A Copilot run gets `GH_TOKEN` or `GITHUB_TOKEN` only when it is fine-grained (`g
 
 `strip_tokens_copilot_refuses` runs after `apply_git_host_access`; before it, the stored token would be set over the stripped one.
 
+### On Windows the extensionless npm shim is never spawned
+
+An npm global folder holds `codex` (a sh script), `codex.cmd` and `codex.ps1`. A lookup that tries the bare name first, as portable-pty and a plain `is_file` check do, picks the sh script and the Windows process start fails with error 193. `path_env::program_search::resolve` tries `PATHEXT` first and takes a bare file only when `GetBinaryTypeW` says it is a native binary. Directories never match.
+
+### On Windows a batch file never takes user text
+
+Windows runs a `.cmd` or `.bat` through `cmd.exe`, where `%`, `&` and line breaks in an argument are live. Prompts go over stdin. An npm shim is unwrapped to `node.exe <script>`, so its arguments never meet cmd. For any other batch file std builds the `cmd.exe` line, and `path_env::refuse_risky_batch_call` refuses an argument with `%`, CR or LF before the spawn. A terminal spawn refuses a batch file outright: portable-pty quotes for the C runtime, not for cmd.
+
+### On Windows portable-pty needs a resolved program, a PATH and a checked folder
+
+portable-pty 0.9 on Windows walks `PATH` itself (bare name first), rebuilds the environment from the registry unless `PATH` is set on the `CommandBuilder`, and starts in `%USERPROFILE%` without an error when the folder is missing. Start every terminal through `proc::pty::start`, which fixes all three first.
+
+### On Windows a pty's output never ends while its console is open
+
+The ConPTY output pipe stays open after the child exits, until the pseudo console closes, and closing it blocks until the output is drained on builds before Windows 11 24H2. Wait on the process handle for the exit, close the console from another thread while the reader keeps reading, and never drop the master on the reader thread. `pty::attach` does all three; a new pty caller goes through it.
+
+### On Windows a pty child spawned without a job keeps its children alive
+
+portable-pty kills only the root process. A pty child that `proc::pty::start` did not start has no job, so its node or git grandchildren outlive a stop and a crash of the app.
+
+### On Windows a pty nobody answers stalls on the cursor query
+
+portable-pty 0.9 opens ConPTY with inherit cursor, so the console asks `ESC[6n` and waits about 3 seconds (or hangs on older builds) for a reply. xterm.js answers it for the terminal and the provider login; a pty whose output no terminal view reads passes `CursorReply::FromApp` to `pty::attach`. Never pass `FromApp` to a pty a view also answers: the second reply lands in the shell as typed text.
+
+### On Windows the first process of a run can still be running when its pipe closes
+
+A program can close its output and work on. Wait for the leader first, then sweep its tree. `Tree::sweep` asks for an `Ended`, so the other order doesn't compile.
+
+### On Windows `$?` after `| Out-Null` is the pipe's, not the command's
+
+`npm ping | Out-Null` leaves `$?` true even when npm failed. Read `$LASTEXITCODE` after a piped native command. A command PowerShell cannot find leaves `$LASTEXITCODE` untouched, so the npm install script checks `Get-Command npm` first.
+
+### On Windows a saved credential holds 2560 bytes
+
+Credential Manager refuses a larger blob, and keyring stores a password as UTF-16, two bytes per unit. `secrets::set` splits a larger value into numbered entries; reach Credential Manager only through `secrets`.
+
+### `creation_flags` replaces, it does not add
+
+On Windows `CommandExt::creation_flags` overwrites the flags set before it. `proc/program.rs` sets `CREATE_NO_WINDOW` and `proc/tree/windows.rs` sets it again together with the suspended start. A flag another step needs is combined there, not set in a second call.
+
 ### A spawned Claude never thinks it is nested
 
 `aux_spawn.rs` strips the variables that mark a run inside another Claude Code or Agent SDK session. Passed on, they make the claude CLI refuse with a nested-session error or fail its sign-in.
@@ -26,6 +66,14 @@ A Copilot run gets `GH_TOKEN` or `GITHUB_TOKEN` only when it is fine-grained (`g
 The socket is in `~/.goodboy/query/`, not `~/.goodboy`, because Codex and Claude turns get its folder as a writable `--add-dir`. Beside the database, that would expose `data.db`, `file-versions/` and `history-copies/`. `turn.rs` has a test that fails when a provider's `--add-dir` contains those paths.
 
 This matters only where `--add-dir` confines: Codex in `workspace-write` and Claude outside `bypassPermissions`. Claude in `bypassPermissions` (the default), Cursor, OpenCode and Antigravity have no OS sandbox.
+
+### On Windows the query pipe needs its own DACL and is never probed
+
+A named pipe created without security attributes gets a default DACL that lets Everyone and the anonymous account read it, so the pipe in `proc/windows_pipe.rs` carries a protected DACL for the current user's SID only; a test opens it with an anonymous token and expects access denied. Do not check that the pipe exists with `Path::exists` or any other file call: opening the name takes a pipe instance, so `serving` on Windows reads only the listener flag.
+
+### On Windows the call is one word on the PATH
+
+`"$GOODBOY_BIN" query` only expands in bash, and a path with a space needs a different spelling in each shell. So on Windows every prompt and rule says `goodboy query`, from `queryCallOf` in `packages/core/src/query-call/`. Never write the call by hand, and never pick it by provider: one CLI can use two shells in the same turn. The program is `bin\goodboy.exe` and not the app: PowerShell and cmd do not wait for a windowed program, so its answer and its exit code would be lost.
 
 ### Codex needs the own git folder of a linked worktree, not only the common one
 

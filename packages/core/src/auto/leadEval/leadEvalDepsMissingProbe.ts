@@ -13,7 +13,7 @@ const BLOCKED_ON_INSTALL =
   'The checks need node_modules and the worktree has none.\n<<step-done id="agent-eval-1" status="returned" needs="dependency">>\nInstall what the lockfile holds.';
 
 export const leadEvalDepsMissingProbe = (): LeadEvalProbeResult => {
-  const flags = roleToolFlagsOf({ role: 'implementer' });
+  const flags = roleToolFlagsOf({ role: 'implementer', isWindows: false });
   const kickoff = composeDelegationKickoff({
     role: 'implementer',
     childAgentId: 'agent-eval-1',
@@ -23,6 +23,7 @@ export const leadEvalDepsMissingProbe = (): LeadEvalProbeResult => {
     inputs: [],
     revise: null,
     mountLabel: 'mount-web-app (web-app, branch fix/pay-142-loading)',
+    isWindows: false,
   });
   const blocked = leadEvalResultTextOf({
     role: 'implementer',

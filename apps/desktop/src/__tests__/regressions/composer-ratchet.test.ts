@@ -66,7 +66,7 @@ const NOT_AGENT: Readonly<Record<string, string>> = {
   'features/history/components/CommitsHistory/RewordEditor.tsx': 'a commit message',
   'features/diff/components/CommitPanel/index.tsx': 'a commit message',
   'features/scripts/components/ScriptEditor/index.tsx': 'a shell script',
-  'features/mail/components/MailReader/MailDock/MailDockDraft.tsx': 'a mail draft, read by people',
+  'shared/components/DraftField.tsx': 'the draft of a mail or a task, read by people',
   'features/meetings/components/MeetingNoteForm.tsx': 'a note kept on a meeting, read by you',
   'features/capture/components/NotesPanel/NoteField.tsx': 'a note kept for yourself, read by you',
   'features/settings/components/SettingsStudio/ReplyStyleNoteField.tsx': 'a setting',

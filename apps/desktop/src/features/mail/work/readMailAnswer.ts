@@ -1,5 +1,10 @@
 import { extractAuxOutput, getDefaultBinary, runAuxOneShot } from '@goodboy/core/providers';
-import { PROVIDER_IDS, type TaskModelPreference, type WorkspaceId } from '@goodboy/types';
+import {
+  PROVIDER_IDS,
+  type ProviderId,
+  type TaskModelPreference,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { useAppStore } from '../../../store';
@@ -23,6 +28,7 @@ type Params<T> = {
   readonly systemPrompt: string;
   readonly userMessage: string;
   readonly parse: MailAnswerParse<T>;
+  readonly skipped?: ReadonlyArray<ProviderId>;
   readonly onReader?: MailReaderListener;
   readonly onRun?: MailRunListener;
   readonly shouldStop?: () => boolean;
@@ -64,11 +70,14 @@ export const readMailAnswer = async <T>({
   systemPrompt,
   userMessage,
   parse,
+  skipped = [],
   onReader,
   onRun,
   shouldStop = () => false,
 }: Params<T>): Promise<MailWorkResult<{ readonly value: T; readonly readBy: MailReader }>> => {
-  const models = mailReaderModelsOf({ state: useAppStore.getState(), workspaceId });
+  const models = mailReaderModelsOf({ state: useAppStore.getState(), workspaceId }).filter(
+    ({ providerId }) => !skipped.includes(providerId),
+  );
   if (models.length === 0) {
     return { isOk: false, message: NO_MAIL_READER };
   }

@@ -1,5 +1,6 @@
 import type { OpenPrBranch } from '@goodboy/core/github';
 import type { LocalBranchInfo, RemoteBranchInfo } from './worktree';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export type BranchChoiceSource = 'local' | 'remote' | 'pr';
 
@@ -81,7 +82,7 @@ export const branchChoiceOrigin = ({ choice }: DescribeParams): string | null =>
 
 export const branchChoiceGroup = ({ source }: { readonly source: BranchChoiceSource }): string => {
   if (source === 'local') {
-    return 'On this Mac';
+    return `On this ${computerWord()}`;
   }
   return source === 'pr' ? 'Open pull requests' : 'On origin';
 };

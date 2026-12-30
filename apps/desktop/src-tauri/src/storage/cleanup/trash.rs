@@ -1,6 +1,15 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::worktree::{is_locked, rename_retrying};
+
+#[cfg(windows)]
+const CLEANED_PLACE: &str = "Goodboy's folder";
+#[cfg(not(windows))]
+const CLEANED_PLACE: &str = "the Trash";
+
+const HELD: &str = "a program is using it, so it stayed. Close that program and try again";
+
 pub(crate) fn trash_dir_under(home: Option<&Path>, data: &Path) -> PathBuf {
     match (cfg!(target_os = "macos"), home) {
         (true, Some(home)) => home.join(".Trash"),
@@ -29,13 +38,8 @@ fn copy_link(from: &Path, to: &Path) -> io::Result<()> {
     std::os::unix::fs::symlink(std::fs::read_link(from)?, to)
 }
 
-#[cfg(not(unix))]
-fn copy_link(_from: &Path, _to: &Path) -> io::Result<()> {
-    Err(io::Error::new(
-        io::ErrorKind::Unsupported,
-        "copying a link is not supported on this system",
-    ))
-}
+#[cfg(windows)]
+use crate::util::dir_link::copy_link;
 
 pub(crate) fn copy_recursive(from: &Path, to: &Path) -> io::Result<()> {
     let meta = std::fs::symlink_metadata(from)?;
@@ -76,15 +80,18 @@ impl MoveFailure {
         match self {
             Self::NotMoved(error) => error,
             Self::CopiedOriginalLeft(error) => io::Error::other(format!(
-                "a copy is in the Trash, removing the original failed: {error}"
+                "a copy is in {CLEANED_PLACE}, removing the original failed: {error}"
             )),
         }
     }
 }
 
 pub(crate) fn move_or_copy(from: &Path, to: &Path) -> Result<(), MoveFailure> {
-    if std::fs::rename(from, to).is_ok() {
+    let Err(refused) = rename_retrying(from, to) else {
         return Ok(());
+    };
+    if cfg!(windows) && is_locked(&refused) {
+        return Err(MoveFailure::NotMoved(io::Error::new(refused.kind(), HELD)));
     }
     if let Err(error) = copy_recursive(from, to) {
         let _ = remove_any(to);

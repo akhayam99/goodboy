@@ -24,6 +24,11 @@ describe('Markdown images', () => {
     'javascript:chart.png',
     'custom:chart.png',
     '//example.com/chart.png',
+    '\\\\harborline\\share\\chart.png',
+    '/\\harborline/share/chart.png',
+    '\\/harborline/share/chart.png',
+    'C:chart.png',
+    'c:chart.png',
   ])('degrades a non-path URL to alt text: %s', (url) => {
     const load = vi.fn();
     const { container } = render(
@@ -51,6 +56,23 @@ describe('Markdown images', () => {
       PNG_DATA_URI,
     );
     expect(load).toHaveBeenCalledWith({ url: 'out/chart.png' });
+  });
+
+  it.each([
+    'C:/work/ledger-core/out/chart.png',
+    'C:\\work\\ledger-core\\out\\chart.png',
+    'c:/Users/Rowan Vale/ledger-core/out/chart.png',
+    '/work/ledger-core/out/chart.png',
+  ])('loads a picture of this disk: %s', async (url) => {
+    const load = vi.fn().mockResolvedValue(PNG_DATA_URI);
+    render(
+      <LocalImageLoaderProvider load={load}>
+        <Markdown text={`![chart](${url})`} />
+      </LocalImageLoaderProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Load image' }));
+    await screen.findByRole('img', { name: 'chart' });
+    expect(load).toHaveBeenCalledWith({ url });
   });
 
   it('keeps the alt text when a local image cannot be loaded', async () => {

@@ -56,6 +56,7 @@ impl DbError {
 pub struct Db(pub Mutex<Connection>, pub PathBuf, pub AtomicU64);
 
 impl Db {
+    #[cfg_attr(not(any(unix, test)), allow(dead_code))]
     pub fn generation(&self) -> u64 {
         self.2.load(Ordering::SeqCst)
     }
@@ -1179,6 +1180,7 @@ mod tests {
         (dir, db_path, snapshot_path, conn)
     }
 
+    #[cfg(unix)]
     fn file_names(dir: &std::path::Path) -> Vec<String> {
         let mut names: Vec<String> = std::fs::read_dir(dir)
             .unwrap()
@@ -1394,6 +1396,8 @@ mod tests {
             "meeting_segments",
             "meeting_speakers",
             "meeting_reports",
+            "meeting_search",
+            "meeting_search_docs",
         ] {
             let rows: i64 = conn
                 .query_row(&format!("SELECT count(*) FROM {table}"), [], |row| {
@@ -1832,6 +1836,36 @@ mod tests {
         assert_eq!(search_doc_count(&conn), 1);
         run_batch(&mut conn, HYGIENE_PR_CACHE_DELETE).unwrap();
         assert_eq!(search_doc_count(&conn), 0);
+    }
+
+    #[test]
+    fn webview_sql_deletes_a_transcript_with_its_search_rows() {
+        let mut conn = memory_db();
+        run_batch(
+            &mut conn,
+            "INSERT INTO meetings
+               (id, event_uid, occurrence_date, title_snapshot, start_at, end_at, created_at, updated_at)
+             VALUES ('mtg-1', 'standup@northwind.example', 1, 'Standup', 1, 2, 1, 1);
+             INSERT INTO meeting_captures (id, meeting_id, state, started_at, created_at, updated_at)
+             VALUES ('cap-1', 'mtg-1', 'stopped', 1, 1, 1);
+             INSERT INTO meeting_segments
+               (id, capture_id, seq, channel, start_ms, end_ms, text, created_at, updated_at)
+             VALUES ('seg-1', 'cap-1', 0, 'call', 0, 900, 'Ship payments-api on Friday', 1, 1);",
+        )
+        .unwrap();
+        let found = |conn: &Connection| -> i64 {
+            conn.query_row(
+                "SELECT COUNT(*) FROM meeting_search WHERE meeting_search MATCH 'friday OR standup'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap()
+        };
+        assert_eq!(found(&conn), 2);
+
+        run_batch(&mut conn, "DELETE FROM meetings").unwrap();
+
+        assert_eq!(found(&conn), 0);
     }
 
     #[test]

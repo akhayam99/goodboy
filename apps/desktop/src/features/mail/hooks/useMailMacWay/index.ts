@@ -1,6 +1,6 @@
 import type { MailMacState } from '@goodboy/types';
 import { useEffect, useState } from 'react';
-import { currentPlatform } from '../../../../shared/platform';
+import { isOffered } from '../../../../shared/platform/isOffered';
 import { mailCommands } from '../../mailCommands';
 
 export type MailMacWay = MailMacState | 'reading' | 'unread';
@@ -8,12 +8,12 @@ export type MailMacWay = MailMacState | 'reading' | 'unread';
 type ShowParams = { readonly next: MailMacWay };
 
 export const useMailMacWay = () => {
-  const isMac = currentPlatform() === 'darwin';
-  const [way, setWay] = useState<MailMacWay>(isMac ? 'reading' : 'unsupported');
+  const isMacOffered = isOffered({ thing: 'systemMail' });
+  const [way, setWay] = useState<MailMacWay>(isMacOffered ? 'reading' : 'unsupported');
   const [tries, setTries] = useState(0);
 
   useEffect(() => {
-    if (!isMac) {
+    if (!isMacOffered) {
       return;
     }
     let isLive = true;
@@ -29,7 +29,7 @@ export const useMailMacWay = () => {
     return () => {
       isLive = false;
     };
-  }, [isMac, tries]);
+  }, [isMacOffered, tries]);
 
   const readAgain = (): void => {
     setWay('reading');

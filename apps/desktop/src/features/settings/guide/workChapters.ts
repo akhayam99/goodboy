@@ -1,6 +1,7 @@
 import type { GuideChapter } from './guideChapters';
 import { NAMES } from '../../../shared/utils/names';
 import { workspaceStudioOf } from '../../workspace/workspaceStudioOf';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
@@ -42,13 +43,14 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
   },
   {
     id: 'monitoring',
+    needs: 'monitoring',
     group: 'daily',
     title: NAMES.monitoring,
     lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',
     points: [
       {
         term: 'Four groups',
-        desc: 'Pinned holds ports you add with Pin a port, with your description. Run by Goodboy, From workspace and Listening on this Mac follow; a port shows in one only.',
+        desc: `Pinned holds ports you add with Pin a port, with your description. Run by Goodboy, From workspace and Listening on this ${computerWord()} follow; a port shows in one only.`,
       },
       {
         term: 'A pinned port down',
@@ -123,15 +125,15 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.branches,
-        desc: 'Under Worktrees, the branches safe to delete; Recently deleted restores one. Workspace, Branches keeps Naming and After merge: Ask first, Delete on this Mac or Also on origin. A branch with later commits stays.',
+        desc: `Under Worktrees, the branches safe to delete; Recently deleted restores one. Workspace, Branches keeps Naming and After merge: Ask first, Delete on this ${computerWord()} or Also on origin. A branch with later commits stays.`,
       },
       {
         term: 'Other tools',
-        desc: 'The Claude Code, Codex and Cursor folders on this Mac, read only, with how much came from Goodboy sessions.',
+        desc: `The Claude Code, Codex and Cursor folders on this ${computerWord()}, read only, with how much came from Goodboy sessions.`,
       },
       {
         term: 'Secrets in saved scripts',
-        desc: 'A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your Mac; Not a secret dismisses a finding, and Flag again restores it.',
+        desc: `A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your ${computerWord()}; Not a secret dismisses a finding, and Flag again restores it.`,
       },
     ],
     links: [

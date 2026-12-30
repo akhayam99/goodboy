@@ -1,4 +1,7 @@
-import { trimTrailingSeparators } from '../../store/slices/terminal/terminalOwner';
+import { commonFolderOf } from '../../shared/utils/nativePath/commonFolderOf';
+import { isPathInside } from '../../shared/utils/nativePath/isPathInside';
+import { isSamePlace } from '../../shared/utils/nativePath/isSamePlace';
+import { parentFolderOf } from '../../shared/utils/nativePath/parentFolderOf';
 
 export type FolderRoot = {
   readonly path: string;
@@ -11,10 +14,6 @@ type FolderParams = {
   readonly override: string | null;
 };
 
-type SegmentParams = {
-  readonly path: string;
-};
-
 type CommonParams = {
   readonly paths: ReadonlyArray<string>;
 };
@@ -24,34 +23,15 @@ type BelowParams = {
   readonly home: string | null;
 };
 
-const segmentsOf = ({ path }: SegmentParams): ReadonlyArray<string> =>
-  trimTrailingSeparators({ path })
-    .split('/')
-    .filter((segment) => segment !== '');
-
 const commonParent = ({ paths }: CommonParams): string | null => {
-  const [first, ...rest] = paths.map((path) => segmentsOf({ path }).slice(0, -1));
-  if (first === undefined) {
-    return null;
-  }
-  let length = first.length;
-  for (const other of rest) {
-    let shared = 0;
-    while (shared < length && shared < other.length && first[shared] === other[shared]) {
-      shared += 1;
-    }
-    length = shared;
-  }
-  return length === 0 ? null : `/${first.slice(0, length).join('/')}`;
+  const parents = paths.map((path) => parentFolderOf({ path }));
+  const known = parents.filter((parent) => parent !== null);
+  return known.length === parents.length ? commonFolderOf({ paths: known }) : null;
 };
 
-const isBelowHome = ({ folder, home }: BelowParams): boolean => {
-  if (home === null) {
-    return true;
-  }
-  const normalizedHome = trimTrailingSeparators({ path: home });
-  return folder !== normalizedHome && folder.startsWith(`${normalizedHome}/`);
-};
+const isBelowHome = ({ folder, home }: BelowParams): boolean =>
+  home === null ||
+  (isPathInside({ path: folder, root: home }) && !isSamePlace({ path: folder, other: home }));
 
 export const workspaceFolder = ({ roots, home, override }: FolderParams): string | null => {
   if (override !== null && override.trim() !== '') {

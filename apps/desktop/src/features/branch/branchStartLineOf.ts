@@ -3,6 +3,7 @@ import { countNoun } from '../../shared/utils/countNoun';
 import { formatAge } from '../../shared/utils/time/formatAge';
 import type { LocalCheckResult } from '../../store/slices/local-checks/state';
 import type { BranchNextStep } from './branchNextStepOf';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export type BranchStartLine = {
   readonly word: string;
@@ -60,7 +61,7 @@ export const branchStartLineOf = ({ step, localCheck, now }: Params): BranchStar
   }
   if (step.unpushed > 0) {
     return {
-      word: `${countNoun({ count: step.unpushed, one: 'commit' })}, only on this Mac`,
+      word: `${countNoun({ count: step.unpushed, one: 'commit' })}, only on this ${computerWord()}`,
       tone: 'neutral',
       check,
     };

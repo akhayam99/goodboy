@@ -22,6 +22,7 @@ const SAYS: ReadonlyArray<readonly [keyof typeof CONNECT_TOOLS_SCENES, string]> 
   ['connect-sentry-open', 'event:read'],
   ['connect-chat-need', "Linear isn't connected here"],
   ['connect-slack-weak', "This key can read, but it can't reply"],
+  ['connect-slack-no-reactions', "This key can't add reactions"],
 ];
 
 beforeAll(async () => {

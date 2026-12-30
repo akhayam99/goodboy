@@ -78,11 +78,11 @@ describe('a voice round prompt', () => {
     );
 
     expect(first.systemPrompt).toBe(second.systemPrompt);
-    expect(first.systemPrompt).toContain('Look tools (read only):');
+    expect(first.systemPrompt).toContain('Look tools:');
     expect(first.systemPrompt).toContain('- look.tools(query: text)');
     expect(first.systemPrompt).toContain('Ask tool:');
     expect(first.systemPrompt).toContain('Say tool:');
-    expect(first.systemPrompt).not.toContain('Do tools (change something)');
+    expect(first.systemPrompt).not.toContain('Do tools:');
   });
 
   it('puts the sentence, the screen and the history after the do tools', () => {

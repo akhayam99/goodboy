@@ -1,0 +1,19 @@
+{
+  "allowedTools": [
+    "Bash(git *)",
+    "Bash(pnpm test *)",
+    "Read(//Users/rowan/repos/ledger-core/**)",
+    "Read(//home/rowan/repos/**)",
+    "Read(//Users/rowan/repos/caffè/**)",
+    "Edit",
+    "Glob",
+    "mcp__linear__*"
+  ],
+  "disallowedTools": [
+    "Bash(git push *)",
+    "Bash(rm -rf *)",
+    "Edit(//Users/rowan/repos/ledger-core/**)",
+    "Read(//Users/rowan/.ssh/**)"
+  ],
+  "permissionMode": "default"
+}

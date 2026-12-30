@@ -14,6 +14,9 @@ pub const SOCKET_PREFIX: &str = "query-";
 pub const SOCKET_SUFFIX: &str = ".sock";
 pub const BIN_ENV: &str = "GOODBOY_BIN";
 pub const SUBCOMMAND: &str = "query";
+#[cfg(windows)]
+pub const INVOCATION: &str = "goodboy query";
+#[cfg(not(windows))]
 pub const INVOCATION: &str = "\"$GOODBOY_BIN\" query";
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1180,6 +1183,9 @@ pub fn help_text(provider: Option<&str>) -> String {
             );
         }
     }
+    if cfg!(windows) {
+        lines.push(super::long_text::HELP.to_string());
+    }
     lines.join("\n")
 }
 
@@ -1661,10 +1667,48 @@ mod tests {
         assert_eq!(parsed.args["strategy"], serde_json::json!("squash"));
     }
 
+    #[cfg(windows)]
     #[test]
-    fn the_advertised_invocation_quotes_a_binary_path_that_may_hold_spaces() {
-        assert_eq!(INVOCATION, format!("\"${}\" {}", BIN_ENV, SUBCOMMAND));
+    fn the_call_is_one_plain_word_that_every_shell_of_windows_runs() {
+        assert_eq!(INVOCATION, format!("goodboy {SUBCOMMAND}"));
+        assert!(help_text(Some("linear")).contains("  goodboy query linear issue --id <id>"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn every_page_of_the_help_says_how_a_long_text_goes_in() {
+        for page in [None, Some("github")] {
+            assert!(help_text(page).ends_with(super::super::long_text::HELP));
+        }
+    }
+
+    #[test]
+    fn no_argument_of_the_catalog_takes_the_name_of_a_file_flag() {
+        let taken = CATALOG
+            .iter()
+            .flat_map(|spec| spec.params)
+            .find(|param| param.name.ends_with("-file"));
+
+        assert!(taken.is_none());
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn the_call_quotes_a_binary_path_that_may_hold_spaces() {
+        assert_eq!(INVOCATION, format!("\"${BIN_ENV}\" {SUBCOMMAND}"));
         assert!(help_text(Some("linear")).contains("\"$GOODBOY_BIN\" query linear issue"));
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn on_macos_and_linux_every_character_of_the_help_stays() {
+        let pages = std::iter::once(None).chain(providers().into_iter().map(Some));
+        let text: Vec<String> = pages.map(help_text).collect();
+
+        assert_eq!(
+            text.join("\n\n---\n\n") + "\n",
+            include_str!("help_on_macos_and_linux.txt")
+        );
     }
 
     #[test]

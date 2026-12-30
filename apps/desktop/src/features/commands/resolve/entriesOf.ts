@@ -9,6 +9,7 @@ import { mountEntries } from './entries/mountEntries';
 import { portEntries } from './entries/portEntries';
 import { recordEntries } from './entries/recordEntries';
 import { terminalTabEntries } from './entries/terminalTabEntries';
+import { threadEntries } from './entries/threadEntries';
 import { askEntries } from './entries/askEntries';
 import { branchEntries } from './entries/branchEntries';
 import { choiceEntries } from './entries/choiceEntries';
@@ -108,6 +109,8 @@ export const entriesOf = ({
       return taskEntries({ state });
     case 'mail':
       return mailEntries({ state });
+    case 'thread':
+      return threadEntries({ state });
     case 'place':
     case 'setting':
       return choiceEntries({ choices });

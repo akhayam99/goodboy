@@ -28,8 +28,8 @@ export const renderImage = ({ alt, url, key, variant }: ImageParams): ReactNode 
   if (!/^https?:/i.test(url)) {
     if (
       url.length <= 1024 &&
-      !/\s/.test(url) &&
-      !/^(?:[a-z][a-z\d+.-]*:|[/][/])/i.test(url) &&
+      (!/\s/.test(url) || /^[a-z]:[/\\][^\t\r\n]+$/i.test(url)) &&
+      !/^(?:[a-z][a-z\d+.-]+:|[a-z]:(?![/\\])|[/\\]{2})/i.test(url) &&
       /\.(?:png|jpe?g|gif|webp)$/i.test(url)
     ) {
       return <LocalImage key={`${key}-${url}`} url={url} alt={alt} />;

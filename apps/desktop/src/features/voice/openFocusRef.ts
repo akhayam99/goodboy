@@ -1,15 +1,18 @@
-import { brandId, type ReminderId, type VoiceFocusRef } from '@goodboy/types';
+import { brandId, type MeetingId, type ReminderId, type VoiceFocusRef } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
+import { teamThreadPlaceOf } from '../../store/slices/team/teamThreadPlaceOf';
 import { openDestination } from '../../shared/navigation/openDestination';
 import { openGuideChapter } from '../../shared/navigation/openGuideChapter';
 import { indexedRecordOf } from '../inbox/indexedRecordOf';
 import { openInboxStudio } from '../inbox/openInboxStudio';
+import { openStudioTarget } from '../workspace/studioTarget/openStudioTarget';
 import { entriesOf } from '../commands/resolve/entriesOf';
 import { OBJECT_ARG_KINDS } from '../commands/resolve/objectArgKinds';
 import { valueKeyOf } from '../commands/resolve/valueKeyOf';
 import { GUIDE_REF_KIND } from './guide/guideRefKind';
 import { PLACE_DESTINATIONS } from './placeDestinations';
+import { THREAD_ARG_KIND } from './tools/look/untrusted/threads/threadArgKind';
 
 type Params = {
   readonly ref: VoiceFocusRef;
@@ -29,6 +32,17 @@ export const openFocusRef = ({ ref }: Params): void => {
   }
   if (ref.kind === GUIDE_REF_KIND) {
     openGuideChapter({ id: ref.id });
+    return;
+  }
+  if (ref.kind === THREAD_ARG_KIND) {
+    const place = teamThreadPlaceOf({ key: ref.id });
+    if (place !== null) {
+      const { workspaceId, ...thread } = place;
+      void openStudioTarget({
+        get: useAppStore.getState,
+        target: { workspaceId, studio: { kind: 'team', thread } },
+      });
+    }
     return;
   }
   const kind = OBJECT_ARG_KINDS.find((candidate) => candidate === ref.kind);
@@ -65,7 +79,7 @@ export const openFocusRef = ({ ref }: Params): void => {
     return;
   }
   if (kind === 'meeting') {
-    openDestination({ id: 'calendar' });
+    void state.viewMeeting({ meetingId: brandId<MeetingId>({ value: ref.id }) });
     return;
   }
   if (kind === 'workflow') {

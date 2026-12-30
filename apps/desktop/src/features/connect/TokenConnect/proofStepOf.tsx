@@ -6,6 +6,7 @@ import type { ConnectProof } from '../connectProof';
 import type { ConnectStep } from '../connectStep';
 import { OpenPageButton } from './OpenPageButton';
 import type { TokenWords } from './tokenWords';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type ProofParams<P extends ConnectProof> = {
   readonly proof: P;
@@ -65,7 +66,7 @@ export const proofStepOf = <P extends ConnectProof>({
             <OpenPageButton label={words.weakOpenLabel} onOpen={onOpenWider} />
             {phase.proof.canRead ? (
               <Button size="sm" variant="quiet" onClick={() => onKeep({ proof: phase.proof })}>
-                Keep it for reading
+                {words.weakKeepLabel ?? 'Keep it for reading'}
               </Button>
             ) : null}
           </div>
@@ -133,7 +134,7 @@ export const proofStepOf = <P extends ConnectProof>({
       return {
         id: ID,
         status: 'broken',
-        title: "Couldn't save it on this Mac",
+        title: `Couldn't save it on this ${computerWord()}`,
         help: 'Nothing was changed.',
         body: (
           <div className="flex min-w-0 flex-wrap gap-tight">

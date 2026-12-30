@@ -33,20 +33,27 @@ import { stopListening } from '../../listening/stopListening';
 import { startListening } from '../../listening/startListening';
 import { watchWindowInFront } from '../../listening/watchWindowInFront';
 import type { VoiceHeard } from '../../../../store/slices/voice/state';
+import { loadOpenReads } from '../../privateReads/loadOpenReads';
 import { useIsPaneOpen } from '../useIsPaneOpen';
 import { useListeningWait } from '../useListeningWait';
 import { useVoiceSpare } from '../useVoiceSpare';
 import { useVoiceTalkKey } from '../useVoiceTalkKey';
 import { ensureVoiceSpare } from '../../../../store/slices/voice/warm/ensureVoiceSpare';
+import { isOffered } from '../../../../shared/platform/isOffered';
 
 const forgetHoldNote = (): void => clearHoldNote({ getState: useAppStore.getState });
 
 const sayHoldEnds = (): void =>
   useAppStore.getState().voiceListenTell({ note: { text: LISTEN_NOTES.holdEnds, isFault: false } });
 
-const sayIfPhraseDropped = (): void => {
+type DroppedParams = {
+  readonly isDictating: boolean;
+};
+
+const sayIfPhraseDropped = ({ isDictating }: DroppedParams): void => {
   const state = useAppStore.getState();
-  const isDropped = state.voiceHeard?.verdict === 'listening' || state.voiceDictation !== null;
+  const isDictationDropped = state.voiceDictation !== null && !isDictating;
+  const isDropped = state.voiceHeard?.verdict === 'listening' || isDictationDropped;
   state.voiceListenTell({
     note: isDropped ? { text: LISTEN_NOTES.dropped, isFault: false } : null,
   });
@@ -66,13 +73,14 @@ type DictateParams = {
 const silenceReply = (): void => stopReply({ getState: useAppStore.getState });
 
 const startDictation = ({ target }: DictateParams): void => {
-  sayIfPhraseDropped();
+  sayIfPhraseDropped({ isDictating: true });
   beginDictation({ target, getState: useAppStore.getState });
 };
 
 const recheckOnFocus = (): void => {
   void recheckMicPermission({ getState: useAppStore.getState });
   const state = useAppStore.getState();
+  void loadOpenReads({ loadSetting: state.loadSetting });
   const workspaceId = voiceWorkspaceOf({ state });
   if (workspaceId === null) {
     return;
@@ -126,7 +134,7 @@ export const useVoiceControl = (): void => {
       workspaceId: state.currentWorkspaceId,
     });
     heardBeforeRef.current = state.voiceHeard;
-    sayIfPhraseDropped();
+    sayIfPhraseDropped({ isDictating: false });
     cancelDictation({ getState: useAppStore.getState });
     state.voiceListen({ captureId: null, startedAtMs: pressedAtRef.current });
   }, []);
@@ -178,7 +186,7 @@ export const useVoiceControl = (): void => {
     language,
     getVocabulary,
     getLanguageHints,
-    isEnabled: true,
+    isEnabled: isOffered({ thing: 'talking' }),
     onArm,
     onPress,
     onNearEnd: sayHoldEnds,

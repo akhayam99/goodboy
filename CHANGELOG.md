@@ -12,6 +12,208 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.74.2
+
+This release fixes the Lead's work in the browser: its agents can now click and type in the page you open for them.
+
+### Fixed
+
+- Fixed every click and every word typed by an agent in the browser being refused with "that control is gone", on a page that hadn't changed. <!-- gb area=agents pr=3025 -->
+- Fixed browser work going to a Codex, Copilot or Cursor agent, which can't do it. The next provider in your order takes it, or the Lead says why. <!-- gb area=agents pr=3025 -->
+- Fixed the Lead not telling its agent which page to go to when the browser opens at the start of the site. <!-- gb area=agents pr=3025 -->
+
+## Goodboy v0.74.1
+
+This release tells you when your Slack key can only read before you write a reply, and Fido can say who named you.
+
+### Fixed
+
+- Fixed writing a whole Slack reply before learning that your key can only read. Team says it first, and **Let it reply** adds the right. <!-- gb area=integrations pr=3024 -->
+- Fixed the wrong reason under a reply or a reaction that Slack refused. The line now says what stopped it, with a button when you can mend it. <!-- gb area=integrations pr=3024 -->
+- Fixed a Slack reply going out twice when you retried one that may have been sent. <!-- gb area=integrations pr=3024 -->
+- Fixed Fido not finding who named you in Slack. Ask "who named me today?" and it says who, where and when, and opens the thread. <!-- gb area=app pr=3024 -->
+- Fixed Fido showing a question as done when it couldn't answer it or read Slack. <!-- gb area=app pr=3024 -->
+- Fixed a message you dictate to the Lead keeping the words you took back. <!-- gb area=agents pr=3024 -->
+
+## Goodboy v0.74.0
+
+This release fixes edits, undo and the question about trust in projects with a less common git setup.
+
+### Fixed
+
+- Fixed Goodboy not asking if you trust a project when git can't read its config. <!-- gb area=agents pr=3023 -->
+- Fixed an edit of the Lead being refused in a file whose lines end in CRLF. <!-- gb area=agents pr=3023 -->
+- Fixed undo being refused for a script when git is set to ignore file permissions. <!-- gb area=sessions pr=3023 -->
+- Fixed Settings not naming your global git ignore when its path has an accent. <!-- gb area=settings pr=3023 -->
+
+## Goodboy v0.73.1
+
+This release adds Cline, Goose, Devin and Vercel AI Gateway to the agents and services you can use.
+
+### New
+
+#### Cline, Goose and Devin in Accounts
+<!-- gb area=providers screen=connections pr=3022 -->
+
+Add **Cline**, **Goose** or **Devin** under **Coding agents**. Goodboy fills in the command, and **Check connection** names the install or the sign in when one is missing.
+
+Goodboy runs Cline and Goose in the mode that asks before every tool. Allow each one, or use **Full access**.
+
+#### Vercel AI Gateway in Accounts
+<!-- gb area=providers screen=connections pr=3022 -->
+
+Add **Vercel AI Gateway** with one key, under **Models with a key**. Goodboy checks the key first, then lists the models and you turn on the ones you want.
+
+### Improved
+
+#### Adding an agent or a service
+<!-- gb area=providers screen=connections pr=3022 -->
+
+The agents and services you can add are now in alphabetical order. When you add a service, Goodboy leaves out the models that the service marks as not for text, such as image and embedding models.
+
+### Fixed
+
+- Fixed an agent you added starting before it was in the mode that asks. The turn now waits, and ends if the agent stays in one that doesn't. <!-- gb area=agents pr=3022 -->
+- Fixed **Check connection** staying on "Testing" when the check itself broke. The form says so and you can retry. <!-- gb area=providers pr=3022 -->
+- Fixed a slow agent, or one that needs a sign in, reading as a program that isn't an agent. <!-- gb area=providers pr=3022 -->
+- Fixed the form to add a service saying "Connected" when there was no model to add. <!-- gb area=providers pr=3022 -->
+- Fixed the form you just opened closing when an earlier one finished saving. <!-- gb area=providers pr=3022 -->
+
+## Goodboy v0.73.0
+
+This release lets you dictate into every field where you write words, and learns the names you correct.
+
+### New
+
+#### Words you use
+<!-- gb area=settings screen=settings/app pr=3021 -->
+
+Correct a dictated name twice and Fido spells it right from then on, in any field and in what you say to it. The first time, a small hint asks if you want to remember the word. Press **Add word** and one correction is enough.
+
+The list is in Settings › Voice and meetings, where you add a word by hand or remove one. It stays on your computer, and nothing is learned from a mail you write.
+
+### Improved
+
+#### Dictation in every text field
+<!-- gb area=app pr=3021 -->
+
+Put the cursor in a message, a note, a name or a search box, hold `fn` and speak. Your words get the spaces and the capital letters that fit the text around them, and `⌘Z` takes them out again. You can keep typing while they arrive.
+
+A field for a password, a key or a token takes no dictation.
+
+### Fixed
+
+- Fixed the last word going missing when you let go of the talk key. <!-- gb area=app pr=3021 -->
+- Fixed a dictated sentence written twice after a pause, and words written from noise. <!-- gb area=app pr=3021 -->
+- Fixed a second dictation dropping the one before it. <!-- gb area=app pr=3021 -->
+- Fixed "trial period" and "un buon punto" losing their last word to a punctuation mark. <!-- gb area=app pr=3021 -->
+
+## Goodboy v0.72.1
+
+This release keeps your mail fresh by itself, and checks your key when you add a provider.
+
+### New
+
+#### Mail refreshes by itself
+<!-- gb area=inbox pr=3020 -->
+
+Goodboy now reads your mail every five minutes. It also reads it when you come back to the window, when the Mac wakes up and when the network is back. A line beside the title says how long ago that was.
+
+We added **Refresh mail** beside the title too. It reads at once and asks the Mail app of your Mac to fetch. Press `⌘R` on the Mail page, pick it in the palette or tell Fido "refresh my mail".
+
+### Improved
+
+#### Search in Mail
+<!-- gb area=inbox pr=3020 -->
+
+Type the words in any order, with or without accents. Every group that holds a match opens while you search.
+
+#### A dot on the mail you haven't opened
+<!-- gb area=inbox pr=3020 -->
+
+The dot now shows in the groups and in the list beside an open mail, as it does in For you.
+
+### Fixed
+
+- Fixed the mail list staying old after the Mac slept, after a read that failed and in a second window. <!-- gb area=inbox pr=3020 -->
+- Fixed a draft, a question or a goal getting lost when you open another mail. They stay until you quit Goodboy. <!-- gb area=inbox pr=3020 -->
+- Fixed a conversation turning unread, or coming back after **Done**, when you answer it from your mail app. <!-- gb area=inbox pr=3020 -->
+- Fixed an answered mail staying in For you when your address is written with capital letters. <!-- gb area=inbox pr=3020 -->
+- Fixed a mail that says "no answer needed" landing in For you. <!-- gb area=inbox pr=3020 -->
+- Fixed the number beside a mail group. It matches the rows in the group. <!-- gb area=inbox pr=3020 -->
+- Fixed the keys in Mail. The list follows J and K, and after E the next mail takes the place. <!-- gb area=inbox pr=3020 -->
+- Fixed the mail that opens after **Done** staying unread. <!-- gb area=inbox pr=3020 -->
+- Fixed a mail with only files opening blank, and Arabic and Hebrew mails reading from the wrong side. <!-- gb area=inbox pr=3020 -->
+- Fixed a mail search with no match saying "Nothing needs you". <!-- gb area=inbox pr=3020 -->
+- Fixed **Custom API** saying "Connected" when the service shows its models to any key. The form says "Key not checked". <!-- gb area=providers pr=3020 -->
+- Fixed the form to add a provider hiding that a service has more than 2,000 models. It shows the total, and stops at a list larger than 8 MB. <!-- gb area=providers pr=3020 -->
+- Fixed hidden characters in the name of a model changing how it reads. <!-- gb area=providers pr=3020 -->
+
+## Goodboy v0.72.0
+
+This release lets Fido answer questions about your meetings and your Slack threads, once you turn each one on.
+
+This version updates your data in one direction. To go back to 0.71, restore the backup Goodboy made before updating.
+
+### New
+
+#### Ask Fido about your meetings
+<!-- gb area=app screen=connections pr=3019 -->
+
+Ask "what did we decide with Harborline?" and Fido reads the report of that meeting. It opens the transcript only when the report has no answer, or when you ask who said something. If a meeting has no report, **Create report** shows under the answer in the chat.
+
+This is off to begin with. The first time you ask, the chat shows the switch **Fido can read your meetings**, and it's in Accounts too.
+
+#### Ask Fido about Slack
+<!-- gb area=app screen=connections pr=3019 -->
+
+Ask "what does Ada need from me on Slack?" and Fido looks in the public channels you follow, and nowhere else. This is off to begin with too, and has its own switch, **Fido can read your Slack threads**. For a private channel or a direct message, ask in the thread itself.
+
+Say "reply to Ada that Friday works" and the thread opens with a draft in the reply field. You read it and press send.
+
+#### You choose which providers get the text
+<!-- gb area=providers screen=connections pr=3019 -->
+
+What Fido reads goes to the first provider in your order that can answer without tools and that you allowed. If that one fails, the next one you allowed gets it. Each switch names them, and when a new provider enters your order, Fido asks you before it gets anything. Keys and one-time codes are covered first.
+
+After Fido reads a meeting or a thread, every change in that phrase waits for your yes.
+
+### Fixed
+
+- Fixed a line about Team in the bell, and a task, that brought up the window of another workspace without opening the thread or the task there. <!-- gb area=app pr=3019 -->
+- Fixed search missing words in Korean, and Japanese words with a voiced sound. <!-- gb area=app pr=3019 -->
+
+## Goodboy v0.71.5
+
+This release keeps the names of private Slack channels and people out of your branches.
+
+### Fixed
+
+- Fixed a session from a private Slack channel or a direct message naming the channel or the person in its branch and pull request. Existing branches keep their name. <!-- gb area=inbox pr=3018 -->
+- Fixed the same session taking its title from the words in the messages. The title now reads "Slack thread" or "Slack messages". <!-- gb area=inbox pr=3018 -->
+
+## Goodboy v0.71.4
+
+This release creates a task from a Slack thread or a mail, in Linear, Jira, GitLab or GitHub.
+
+### New
+
+#### Create a task from a Slack thread
+<!-- gb area=inbox pr=3017 -->
+
+Press **Create a task** in a thread and Goodboy drafts the title and the text. You read them, change what you want, pick where the task goes and press **Create**. The task ends with the link of the thread, and its key shows at the top of the thread until you quit Goodboy. **Share it in the thread** puts the link in your reply, and you send it.
+
+From a private channel or a direct message you always pick the place yourself. When GitHub or GitLab says that it's public, a line tells you.
+
+#### Create a task from a mail
+<!-- gb area=inbox pr=3017 -->
+
+**Create a task** is under a mail too. You pick the place, and the task ends with the address of the mail, which opens it in the Mail app of your Mac. Jira shows it as plain text, so copy it into your browser there.
+
+### Fixed
+
+- Fixed Anthropic keys in a Slack message or a mail staying readable for the provider. <!-- gb area=app pr=3017 -->
+
 ## Goodboy v0.71.3
 
 This release answers questions about a Slack thread, drafts the reply for you, and starts a session from a direct message.

@@ -33,7 +33,7 @@ fn real_path(path: &Path) -> Result<PathBuf, IgnoreWriteError> {
         .map(|meta| meta.file_type().is_symlink())
         .unwrap_or(false);
     match is_link {
-        true => Ok(fs::canonicalize(path)?),
+        true => Ok(crate::util::native_path::canonicalize(path)?),
         false => Ok(path.to_path_buf()),
     }
 }

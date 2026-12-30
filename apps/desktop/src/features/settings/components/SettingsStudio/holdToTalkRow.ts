@@ -11,11 +11,11 @@ export const HOLD_TO_TALK_ROW = {
 type Params = {
   readonly domain: ShortcutDomain;
   readonly query: string;
-  readonly isMac: boolean;
+  readonly hasFnKey: boolean;
 };
 
-export const isHoldToTalkRowShown = ({ domain, query, isMac }: Params): boolean => {
-  if (!isMac || domain !== 'everywhere') {
+export const isHoldToTalkRowShown = ({ domain, query, hasFnKey }: Params): boolean => {
+  if (!hasFnKey || domain !== 'everywhere') {
     return false;
   }
   if (query.trim() === '') {

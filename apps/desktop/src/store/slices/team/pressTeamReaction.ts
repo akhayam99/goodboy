@@ -1,6 +1,6 @@
 import { endTeamLater } from '@goodboy/db';
 import { slackAddReaction, slackRemoveReaction } from '../../../features/integrations/slack/client';
-import { slackRefusalTextOf } from '../../../features/integrations/slack/slackRefusalTextOf';
+import { slackRefusalOf } from '../../../features/integrations/slack/slackRefusalOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { toCommandError } from '../../../shared/lib/invokeCommand';
 import type { SliceDeps } from '../../slice-types';
@@ -16,6 +16,8 @@ import { withTeamReaction } from './withTeamReaction';
 
 type LaterParams = SliceDeps &
   Pick<PressTeamReactionParams, 'workspaceId' | 'channelId' | 'threadTs'>;
+
+type OnScreenParams = Omit<LaterParams, 'set'>;
 
 const SEEING = 'eyes';
 const ALREADY_SO: ReadonlyArray<string> = ['already_reacted', 'no_reaction'];
@@ -36,6 +38,11 @@ const sendPress = async ({
       throw error;
     }
   }
+};
+
+const isOnScreen = ({ get, workspaceId, channelId, threadTs }: OnScreenParams): boolean => {
+  const shown = get().teamOnScreen[workspaceId] ?? null;
+  return shown !== null && shown.channelId === channelId && shown.threadTs === threadTs;
 };
 
 const endDueLater = ({ set, get, workspaceId, channelId, threadTs }: LaterParams): Promise<void> =>
@@ -64,10 +71,11 @@ const endDueLater = ({ set, get, workspaceId, channelId, threadTs }: LaterParams
 
 export const pressTeamReaction = ({ set, get }: SliceDeps) => {
   return async (press: PressTeamReactionParams): Promise<boolean> => {
-    const { workspaceId, channelId, threadTs, messageTs, name, isOn } = press;
+    const { workspaceId, channelId, threadTs, messageTs, name, isOn, onRefusal } = press;
     const key = teamReactionKeyOf({ workspaceId, channelId, threadTs, messageTs, name });
     const claim = teamWrites.presses.claim({ key });
     holdTeamReaction({ set, key, isOn });
+    onRefusal?.({ refusal: null });
     return teamWrites.queue.run({
       key,
       task: async () => {
@@ -79,9 +87,15 @@ export const pressTeamReaction = ({ set, get }: SliceDeps) => {
         } catch (error: unknown) {
           if (claim.isCurrent()) {
             holdTeamReaction({ set, key, isOn: null });
+            const refusal = slackRefusalOf({ error, act: 'react' });
+            const isThere = isOnScreen({ get, workspaceId, channelId, threadTs });
+            if (onRefusal !== undefined && refusal.fix !== null && isThere) {
+              onRefusal({ refusal });
+              return false;
+            }
             await get().reportError({
               title: isOn ? "Couldn't add the reaction" : "Couldn't remove the reaction",
-              error: new Error(slackRefusalTextOf({ error })),
+              error: new Error(refusal.text),
               recovery: NOTHING_CHANGED,
               workspaceId,
             });

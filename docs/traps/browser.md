@@ -62,6 +62,10 @@ The `freezePrototype` script from `tauri.conf.json` reaches tabs the same way an
 
 On macOS wry 0.57 unwraps `WKWebView.URL`, nil until a first navigation commits; a tab restored at launch and read by the facts poll crashed every start. Read addresses with `platform::web_url::live_url_of` (through `with_webview`, `None` on nil, gives up after 500ms), never `url()`, the favicon command and title handler included; `no_tab_reads_its_address_through_the_panicking_getter` in `platform/web_url.rs` fails on any `webview.url()` in `src/`. From a main-thread event handler, read on a blocking task, since `with_webview` runs after the handler returns.
 
+### A content world lives only while someone holds it
+
+`worldWithName:` gives the same world for a name only while its object is retained. Let it go after a call and the next call gets a new, empty world: every ref an agent had read was gone, so each click answered "that control is gone" on a page that had not moved. `kept_world` in `platform/web_act.rs` makes it once and keeps it. Make it on the main thread only, or the process dies. A probe that keeps the world in a variable, or a test with a single call, passes with the bug in place: check with two calls (`popup::tests::native_tests`).
+
 ### The passkey wrap never breaks the page's call
 
 `browser/passkey.js`, added to every frame of a macOS tab, wraps `navigator.credentials.get` and `create` to answer a passkey request itself ([../browser.md](../browser.md) → Passkeys). Every call without `publicKey` goes to the original with the same arguments and its result comes back untouched, and a missing or throwing handler falls back to the original call (`passkeyWatchScript.test.ts`). `addScriptMessageHandlerWithReply:contentWorld:name:` raises an Objective-C exception, aborting the app, when the name is taken, so `platform/passkey_handler.rs` removes it before adding; keep that order.

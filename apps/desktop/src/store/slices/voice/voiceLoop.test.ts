@@ -295,6 +295,86 @@ describe('the tool loop', () => {
     expect(loop()?.calls).toBe(5);
   });
 
+  const savedTurn = () => store.getState().voiceTurns[loop()?.id ?? ''];
+
+  it('fails in one line when two answers after a look break and the look listed nothing', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.settings' }] }) });
+    model.say({ text: 'the theme is dark' });
+    model.say({ text: 'the theme is dark' });
+
+    await say('which theme is on');
+
+    expect(loop()?.items.at(-1)).toEqual({
+      kind: 'end',
+      text: "That didn't work. Ask again in other words.",
+    });
+    expect(savedTurn()?.status).toBe('failed');
+  });
+
+  it('shows what the look listed when two answers after it break', async () => {
+    model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
+    model.say({ text: 'two of them' });
+    model.say({ text: 'two of them' });
+
+    await say('what is open');
+
+    expect(kinds()).toEqual(['read', 'answer']);
+    expect(loop()?.items[1]).toMatchObject({
+      markdown: "I found these, but couldn't finish the answer.",
+      refs: expect.arrayContaining([expect.objectContaining({ kind: 'session', id: fx.s2.id })]),
+    });
+    expect(savedTurn()?.status).toBe('failed');
+  });
+
+  it.each([
+    {
+      how: 'two answers after a step break',
+      after: ['marked', 'marked'],
+      text: "The rest didn't work. Ask for it again.",
+    },
+    {
+      how: 'the calls run out after a step',
+      after: [round({ calls: Array.from({ length: 8 }, () => ({ tool: 'look.board' })) })],
+      text: 'I stopped after 8 tool calls.',
+    },
+    {
+      how: 'the rounds run out after a step',
+      before: ['look.board', 'look.settings', 'look.sessions'],
+      after: [],
+      text: 'I stopped after 4 rounds.',
+    },
+  ])('never ends green when $how', async ({ before = [], after, text }) => {
+    before.forEach((tool) => model.say({ text: round({ calls: [{ tool }] }) }));
+    model.say({
+      text: round({
+        calls: [{ tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } }],
+      }),
+    });
+    after.forEach((answer) => model.say({ text: answer }));
+
+    await say('mark the webhook one and tell me what is left');
+
+    expect(kit.log).toEqual([`mark:${fx.s2.id}`]);
+    expect(savedTurn()?.status).toBe('done');
+    expect(savedTurn()?.items.at(-1)).toEqual({ kind: 'end', text, isStopped: true });
+  });
+
+  it('reads the same look again only when a step ran in between', async () => {
+    const look = round({ calls: [{ tool: 'look.sessions' }] });
+    model.say({ text: look });
+    model.say({
+      text: round({
+        calls: [{ tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } }],
+      }),
+    });
+    model.say({ text: look });
+    model.say({ text: sayText('Marked.') });
+
+    await say('mark the webhook one and check it');
+
+    expect(kinds()).toEqual(['read', 'action', 'read', 'answer', 'end']);
+  });
+
   it('keeps the phrase alive when a look fails', async () => {
     model.say({
       text: round({
@@ -491,12 +571,12 @@ describe('the tool loop', () => {
     expect(kit.log).toEqual([]);
   });
 
-  it('ends a fourth round of plain dos as done, not as a stop after four rounds', async () => {
+  it('ends a fourth round as done when its steps are the whole job', async () => {
     const mark = { tool: 'test.mark', args: { sessionId: { spoken: 'the webhook one' } } };
     model.say({ text: round({ calls: [{ tool: 'look.board' }] }) });
     model.say({ text: round({ calls: [{ tool: 'look.settings' }] }) });
     model.say({ text: round({ calls: [{ tool: 'look.sessions' }] }) });
-    model.say({ text: round({ calls: [mark] }) });
+    model.say({ text: round({ calls: [mark], isFinal: true }) });
 
     await say('mark the webhook one');
 

@@ -9,6 +9,7 @@ import {
   type AutoDelegation,
   type AutoTree,
 } from '@goodboy/db';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import type { AgentVerbContext } from '../verbContext';
 
@@ -38,7 +39,7 @@ export const askBrowserAgain = async ({
   if (ctx.ports.readLentTab({ sessionId: tree.sessionId, site: ask.site }) !== null) {
     return false;
   }
-  const oldLine = `\n\n${browserActLineOf({ tabId: ask.tabId, site: ask.site })}`;
+  const oldLine = `\n\n${browserActLineOf({ tabId: ask.tabId, site: ask.site, isWindows: isWindows() })}`;
   const kickoff = textFieldOf({ source: delegation.request, key: 'kickoff' }) ?? '';
   const nowMs = ctx.now();
   const outcome = await ctx.db.transaction({

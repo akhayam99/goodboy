@@ -7,6 +7,7 @@ import type { ProviderDisplayInfo } from '../../providers/providers';
 import type { ConnectionState } from './connectionState';
 import { providerSetupVerb } from './providerSetupVerb';
 import { toolStateOf } from './toolStateOf';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type ProviderSubject = {
   readonly kind: 'provider';
@@ -135,7 +136,7 @@ const toolConnectionOf = ({ subject }: ToolParams): ConnectionState => {
       ...BASE,
       word: tool.word,
       tone: 'danger',
-      reason: 'Key missing on this Mac',
+      reason: `Key missing on this ${computerWord()}`,
       repair: 'renew',
     };
   }

@@ -10,6 +10,7 @@ import {
 import { SETTING_PROFILE_NAME } from '../../../../../../features/settings/settings';
 import { mailChatKeyOf } from '../../../../../../features/mail/work/mailChatKeyOf';
 import { mailRowHashOf } from '../../../../../../features/mail/view/mailRowHashOf';
+import { taskAnswers } from '../../../../../../features/tracker-create/testing/taskAnswers';
 import type { ProviderDisplayInfo } from '../../../../../../features/providers/providers';
 import type { MailConnectDraft } from '../../../../../../store/slices/mail/state';
 import type { MailConnectOutcome } from '../../../../../../store/slices/mail/types';
@@ -26,10 +27,12 @@ import {
   OFFER_PLAIN,
 } from './mailLetterSeed';
 import { MAIL_CHATS } from './mailChatSeed';
+import { seedReaderTasks } from '../task-create/seedReaderTasks';
 import { payloadString } from '../../audit/ipcPayload';
 
 export type MailSceneVariant =
   | 'home'
+  | 'search'
   | 'open'
   | 'letter'
   | 'letter-question'
@@ -47,6 +50,8 @@ export type MailSceneVariant =
   | 'code-offer'
   | 'code-found'
   | 'session'
+  | 'task'
+  | 'task-made'
   | 'check'
   | 'imitation'
   | 'unsigned'
@@ -75,7 +80,9 @@ export type MailSceneVariant =
   | 'accounts-three'
   | 'accounts-seven'
   | 'waking'
+  | 'refreshing'
   | 'failed'
+  | 'failed-one'
   | 'unread'
   | 'sent-missing'
   | 'reading'
@@ -105,6 +112,7 @@ const PASTED = 'abcd efgh ijkl mnop';
 
 const HOUR_MS = 3_600_000;
 const BUSY_WAIT_MS = 60_000;
+const LISTED_AGO_MS = 130_000;
 const NOW = Date.now();
 
 const ACCOUNT: MailAccount = {
@@ -147,6 +155,9 @@ const accountsOf = ({ variant }: VariantParams): ReadonlyArray<MailAccount> => {
     busy: 1,
     'busy-some': 1,
   };
+  if (variant === 'failed-one') {
+    return [ACCOUNT, ...MAC_ACCOUNTS.slice(3, 4)];
+  }
   const count = counts[variant];
   return count === undefined ? [ACCOUNT] : MAC_ACCOUNTS.slice(0, count);
 };
@@ -536,6 +547,13 @@ const failuresOf = ({ variant }: VariantParams): ReadonlyArray<MailAccountFailur
   if (variant === 'failed') {
     return [{ accountId: ACCOUNT.id, kind: 'network', message: 'The host did not answer' }];
   }
+  if (variant === 'failed-one') {
+    return MAC_ACCOUNTS.slice(3, 4).map((account) => ({
+      accountId: account.id,
+      kind: 'timeout',
+      message: 'Mail took too long to answer',
+    }));
+  }
   if (variant === 'unread') {
     return accountsOf({ variant }).map((account) => ({
       accountId: account.id,
@@ -555,6 +573,10 @@ const EMPTY_LISTS: ReadonlySet<MailSceneVariant> = new Set([
 ]);
 
 const BUSY_LISTS: ReadonlySet<MailSceneVariant> = new Set(['busy', 'busy-some']);
+
+const TASK_VARIANTS: ReadonlySet<MailSceneVariant> = new Set(['task', 'task-made']);
+
+const TASK_ANSWERS: Readonly<Record<string, () => unknown>> = taskAnswers;
 
 const PARTIAL_LISTS: ReadonlySet<MailSceneVariant> = new Set(['reading', 'busy', 'busy-some']);
 
@@ -587,6 +609,9 @@ export const installMailScene = ({ variant }: VariantParams): void => {
         domain: payloadString({ payload, key: 'domain' }) ?? '',
         registeredAt: Date.parse('2014-07-02T10:00:00Z'),
       };
+    }
+    if (TASK_VARIANTS.has(variant) && command in TASK_ANSWERS) {
+      return TASK_ANSWERS[command]?.();
     }
     if (command === 'summarize_session') {
       return {
@@ -629,7 +654,9 @@ export const installMailScene = ({ variant }: VariantParams): void => {
       accountId: account.id,
     })),
     mailWelcomes:
-      accounts.length > 1 ? { [WORKSPACE_ID]: accounts.map((account) => account.id) } : {},
+      accounts.length > 1 && variant !== 'failed-one'
+        ? { [WORKSPACE_ID]: accounts.map((account) => account.id) }
+        : {},
     mailConnects:
       draft === undefined
         ? {}
@@ -646,6 +673,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     mailConnected: isConnected
       ? { [WORKSPACE_ID]: { accountId: ACCOUNT.id, wasOnMac: variant === 'moved' } }
       : {},
+    mailRefreshing: { [WORKSPACE_ID]: variant === 'refreshing' },
     mailInboxes: {
       [WORKSPACE_ID]: {
         list: {
@@ -658,6 +686,7 @@ export const installMailScene = ({ variant }: VariantParams): void => {
           isWaking: variant === 'waking',
           isBusy: BUSY_LISTS.has(variant),
           waitMs: BUSY_LISTS.has(variant) ? BUSY_WAIT_MS : 0,
+          listedAt: EMPTY_LISTS.has(variant) ? null : NOW - LISTED_AGO_MS,
         },
         readAt: NOW - 2 * HOUR_MS,
         error: null,
@@ -680,5 +709,8 @@ export const installMailScene = ({ variant }: VariantParams): void => {
     loadMailAccounts: async () => undefined,
     markMailRow: async (): Promise<CommitResult<void>> => ({ isOk: true, value: undefined }),
   }));
+  if (TASK_VARIANTS.has(variant)) {
+    seedReaderTasks({ workspaceId: WORKSPACE_ID, source: { kind: 'mail', permalink: '' } });
+  }
   void seedHashedRows({ variant });
 };

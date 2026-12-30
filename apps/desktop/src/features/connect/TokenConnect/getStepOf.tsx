@@ -7,6 +7,7 @@ import type { ConnectRight } from '../connectRight';
 import type { ConnectStep } from '../connectStep';
 import { OpenPageButton } from './OpenPageButton';
 import type { TokenWords } from './tokenWords';
+import { computerWord } from '../../../shared/platform/computerWord';
 
 type Params<P extends ConnectProof> = {
   readonly phase: ConnectPhase<P>;
@@ -51,7 +52,7 @@ export const getStepOf = <P extends ConnectProof>({
     return {
       id: 'get',
       status: 'done',
-      title: isSaved ? 'An account saved on this Mac' : words.gotTitle,
+      title: isSaved ? `An account saved on this ${computerWord()}` : words.gotTitle,
       end: canOpenAgain ? (
         <OpenPageButton isAgain label={`${words.openLabel} again`} onOpen={onOpen} />
       ) : null,

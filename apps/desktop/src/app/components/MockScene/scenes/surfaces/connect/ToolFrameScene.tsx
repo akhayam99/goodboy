@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { WorkspaceIntegrationProvider } from '@goodboy/types';
 import { ConnectTool } from '../../../../../../features/connect/ConnectTool';
 import type { ConnectNeed } from '../../../../../../features/connect/connectNeed';
+import type { SlackAct } from '../../../../../../features/integrations/slack/slackRefusalTypes';
 import { integrationLabel } from '../../../../../../shared/utils/integrationLabel';
 import { useAppStore } from '../../../../../../store';
 import { useSceneClicks } from '../../audit/useSceneClicks';
@@ -14,6 +15,7 @@ import { useScenePaste } from './useScenePaste';
 type Props = {
   readonly tool: WorkspaceIntegrationProvider;
   readonly need?: ConnectNeed;
+  readonly act?: SlackAct;
   readonly hasPaste?: boolean;
   readonly pasted?: string;
   readonly answers?: Readonly<Record<string, unknown>>;
@@ -57,6 +59,7 @@ const press = (): boolean => {
 export const ToolFrameScene = ({
   tool,
   need = 'read',
+  act = 'reply',
   hasPaste = false,
   pasted = STAND_IN,
   answers = TOOL_FRAME_ANSWERS,
@@ -110,6 +113,7 @@ export const ToolFrameScene = ({
               workspaceId={WORKSPACE_ID}
               tool={tool}
               need={need}
+              act={act}
               onDone={NOOP}
               onClose={NOOP}
             />

@@ -621,6 +621,8 @@ mod tests {
     use std::net::SocketAddr;
     use std::time::{Duration, Instant};
 
+    use crate::util::test_time::at_most;
+
     fn build_image_client(host: &str, addresses: &[SocketAddr]) -> Result<reqwest::Client, String> {
         build_media_client(host, addresses, Deadline::after(REQUEST_TIMEOUT))
     }
@@ -678,7 +680,7 @@ mod tests {
         .await;
 
         assert!(resolved.is_err());
-        assert!(started.elapsed() < Duration::from_secs(2));
+        assert!(started.elapsed() < at_most(Duration::from_secs(2)));
     }
 
     #[test]
@@ -711,8 +713,8 @@ mod tests {
     #[tokio::test]
     async fn a_later_hop_gets_only_what_is_left_of_the_one_deadline() {
         let address = stalling_listener().await;
-        let deadline = Deadline::after(Duration::from_millis(1500));
-        tokio::time::sleep(Duration::from_millis(1200)).await;
+        let deadline = Deadline::after(at_most(Duration::from_millis(1500)));
+        tokio::time::sleep(at_most(Duration::from_millis(1200))).await;
 
         let started = Instant::now();
         let client = build_media_client("stall.invalid", &[address], deadline).unwrap();
@@ -720,7 +722,7 @@ mod tests {
 
         assert!(sent.is_err());
         assert!(
-            started.elapsed() < Duration::from_millis(1200),
+            started.elapsed() < at_most(Duration::from_millis(1200)),
             "the hop waited {:?}",
             started.elapsed()
         );
@@ -742,7 +744,7 @@ mod tests {
             read,
             Err("h.example.com took too long, so nothing was loaded".to_string())
         );
-        assert!(started.elapsed() < Duration::from_secs(2));
+        assert!(started.elapsed() < at_most(Duration::from_secs(2)));
     }
 
     #[test]

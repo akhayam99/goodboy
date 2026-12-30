@@ -1,3 +1,4 @@
+use crate::proc::program::program;
 use crate::util::MessageError;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
@@ -5,6 +6,7 @@ use std::process::Command;
 
 pub const SETTING_TERMINAL_APP: &str = "terminal.app";
 const DEFAULT_TERMINAL: &str = "terminal";
+const WINDOWS_TERMINAL_LABEL: &str = "PowerShell";
 
 struct KnownTerminal {
     id: &'static str,
@@ -83,13 +85,20 @@ fn is_installed(terminal: &KnownTerminal) -> bool {
         .any(|dir| dir.join(&bundle).exists())
 }
 
+fn label_of(terminal: &KnownTerminal, is_windows: bool) -> &'static str {
+    if is_windows && terminal.id == DEFAULT_TERMINAL {
+        return WINDOWS_TERMINAL_LABEL;
+    }
+    terminal.label
+}
+
 fn detected_terminals() -> Vec<DetectedTerminal> {
     KNOWN_TERMINALS
         .iter()
         .filter(|terminal| is_installed(terminal))
         .map(|terminal| DetectedTerminal {
             id: terminal.id.to_string(),
-            label: terminal.label.to_string(),
+            label: label_of(terminal, cfg!(target_os = "windows")).to_string(),
             can_run_command: terminal.can_run_command,
         })
         .collect()
@@ -155,9 +164,42 @@ fn command_script(terminal: &KnownTerminal, command: &str) -> String {
 }
 
 fn start(mut command: Command) -> Result<(), String> {
-    let child = command.spawn().map_err(|error| error.to_string())?;
-    crate::proc::detach::detach(child);
-    Ok(())
+    crate::proc::detach::launch(&mut command).map_err(|error| error.to_string())
+}
+
+fn outside_shell_args(command: Option<&str>, needs_policy: bool) -> Vec<String> {
+    let mut args = vec!["-NoLogo".to_string()];
+    let Some(command) = command else {
+        return args;
+    };
+    args.push("-NoExit".to_string());
+    args.extend(crate::windows_shell::policy_args(needs_policy));
+    args.extend(["-Command", command].map(str::to_string));
+    args
+}
+
+#[cfg(windows)]
+fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
+    use std::os::windows::process::CommandExt;
+    use windows_sys::Win32::System::Threading::CREATE_NEW_CONSOLE;
+
+    let powershell = crate::windows_shell::powershell();
+    let needs_policy = crate::windows_shell::needs_policy(&powershell);
+    let mut shell = program(powershell);
+    shell
+        .creation_flags(CREATE_NEW_CONSOLE)
+        .args(outside_shell_args(command, needs_policy))
+        .current_dir(folder);
+    shell
+}
+
+#[cfg(not(windows))]
+fn outside_shell(folder: &Path, command: Option<&str>) -> Command {
+    let mut shell = program("pwsh");
+    shell
+        .args(outside_shell_args(command, false))
+        .current_dir(folder);
+    shell
 }
 
 fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Result<(), String> {
@@ -165,14 +207,13 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
         let usable = Some(terminal)
             .filter(|candidate| candidate.can_run_command)
             .unwrap_or_else(default_terminal);
-        let mut osascript = Command::new("osascript");
+        let mut osascript = program("osascript");
         osascript.args(["-e", &command_script(usable, command)]);
         return start(osascript);
     }
     if cfg!(target_os = "windows") {
-        let mut cmd = Command::new("cmd");
-        cmd.args(["/c", "start", "cmd", "/k", command]);
-        return start(cmd);
+        let home = dirs::home_dir().unwrap_or_else(std::env::temp_dir);
+        return start(outside_shell(&home, Some(command)));
     }
     let paused = format!("{command}; read -p 'press enter to close'");
     let candidates: [(&str, &[&str]); 3] = [
@@ -180,8 +221,8 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
         ("konsole", &["-e", "bash", "-c"]),
         ("xterm", &["-e", "bash", "-c"]),
     ];
-    for (program, base_args) in candidates {
-        let mut attempt = Command::new(program);
+    for (emulator, base_args) in candidates {
+        let mut attempt = program(emulator);
         attempt.args(base_args).arg(&paused);
         if start(attempt).is_ok() {
             return Ok(());
@@ -193,14 +234,12 @@ fn command_in_terminal(terminal: &'static KnownTerminal, command: &str) -> Resul
 fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), String> {
     if cfg!(target_os = "macos") {
         let launch = folder_launch(terminal, folder);
-        let mut open = Command::new(&launch.program);
+        let mut open = program(&launch.program);
         open.args(&launch.args);
         return start(open);
     }
     if cfg!(target_os = "windows") {
-        let mut cmd = Command::new("cmd");
-        cmd.args(["/c", "start", "cmd", "/k"]).current_dir(folder);
-        return start(cmd);
+        return start(outside_shell(folder, None));
     }
     let dir = folder.to_string_lossy().to_string();
     let candidates: [(&str, Vec<String>); 3] = [
@@ -208,8 +247,8 @@ fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), Str
         ("konsole", vec!["--workdir".to_string(), dir]),
         ("xterm", Vec::new()),
     ];
-    for (program, args) in candidates {
-        let mut attempt = Command::new(program);
+    for (emulator, args) in candidates {
+        let mut attempt = program(emulator);
         attempt.args(args).current_dir(folder);
         if start(attempt).is_ok() {
             return Ok(());
@@ -219,7 +258,7 @@ fn folder_in_terminal(terminal: &KnownTerminal, folder: &Path) -> Result<(), Str
 }
 
 fn folder_of(path: &str) -> Result<PathBuf, MessageError> {
-    let canonical = std::fs::canonicalize(path)
+    let canonical = crate::util::native_path::canonicalize(path)
         .map_err(|error| MessageError::Refused(format!("cannot open {path}: {error}")))?;
     if !canonical.is_dir() {
         return Err(MessageError::Refused(format!("{path} is not a folder")));
@@ -326,6 +365,76 @@ mod tests {
     }
 
     #[test]
+    fn a_windows_shell_gets_the_folder_and_the_command_apart_from_each_other() {
+        let folder = Path::new("/work/Rowan Vale/50% & (caff\u{e8})");
+        let line = "irm https://harborline.example/install.ps1 | iex";
+        let shell = outside_shell(folder, Some(line));
+        assert_eq!(shell.get_current_dir(), Some(folder));
+        assert_eq!(shell.get_args().last().unwrap(), line);
+        let empty = outside_shell(folder, None);
+        assert_eq!(empty.get_current_dir(), Some(folder));
+        assert_eq!(empty.get_args().collect::<Vec<_>>(), ["-NoLogo"]);
+    }
+
+    #[test]
+    fn a_window_names_a_policy_only_where_nobody_has_set_one() {
+        assert_eq!(
+            outside_shell_args(Some("claude login"), false),
+            ["-NoLogo", "-NoExit", "-Command", "claude login"]
+        );
+        assert_eq!(
+            outside_shell_args(Some("claude login"), true),
+            [
+                "-NoLogo",
+                "-NoExit",
+                "-ExecutionPolicy",
+                "RemoteSigned",
+                "-Command",
+                "claude login"
+            ]
+        );
+        assert_eq!(outside_shell_args(None, true), ["-NoLogo"]);
+    }
+
+    #[cfg(windows)]
+    fn text_of(file: &Path) -> String {
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(90);
+        while std::time::Instant::now() < until {
+            let text = std::fs::read_to_string(file).unwrap_or_default();
+            if text.ends_with('\n') {
+                return text.trim_matches(['\u{feff}', '\r', '\n']).to_string();
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        panic!("{} never came", file.display());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_window_opens_in_the_folder_and_runs_the_whole_line() {
+        let top = std::env::temp_dir().join(format!("gb-outside-{}", rand::random::<u64>()));
+        for name in ["Rowan Vale", "caff\u{e8}", "a & b", "a (b)", "50% done"] {
+            let folder = top.join(name);
+            std::fs::create_dir_all(&folder).unwrap();
+            let line = concat!(
+                "\"50% & (done)\" | Set-Content -LiteralPath said.txt -Encoding utf8; ",
+                "(Get-Location).Path | Set-Content -LiteralPath where.txt -Encoding utf8; exit"
+            );
+            start(outside_shell(&folder, Some(line))).unwrap();
+            let place = text_of(&folder.join("where.txt"));
+            assert!(
+                crate::util::native_path::same(
+                    Path::new(&place),
+                    &folder_of(&folder.to_string_lossy()).unwrap()
+                ) || crate::util::native_path::same(Path::new(&place), &folder),
+                "{place}"
+            );
+            assert_eq!(text_of(&folder.join("said.txt")), "50% & (done)", "{name}");
+        }
+        let _ = std::fs::remove_dir_all(&top);
+    }
+
+    #[test]
     fn a_command_is_escaped_for_the_terminal_that_runs_it() {
         let terminal = command_script(terminal_by_id("terminal").unwrap(), "npm i -g \"x\"\\y");
         assert!(terminal.contains("tell application \"Terminal\""));
@@ -333,6 +442,12 @@ mod tests {
         let iterm = command_script(terminal_by_id("iterm").unwrap(), "pnpm dev");
         assert!(iterm.contains("tell application \"iTerm\""));
         assert!(iterm.contains("write text \"pnpm dev\""));
+    }
+
+    #[test]
+    fn the_system_terminal_is_named_after_the_shell_that_opens_on_windows() {
+        assert_eq!(label_of(default_terminal(), true), "PowerShell");
+        assert_eq!(label_of(default_terminal(), false), "Terminal.app");
     }
 
     #[test]

@@ -34,6 +34,17 @@ read prompt
 echo '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"end_turn"}}'
 sleep 60"#;
 
+const ON_AUTO_AGENT: &str = r#"read init
+echo '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1}}'
+read new
+echo '{"jsonrpc":"2.0","id":2,"result":{"sessionId":"s1","modes":{"currentModeId":"auto","availableModes":[{"id":"auto"},{"id":"approve"}]}}}'
+read mode
+ANSWER
+read prompt || exit 0
+echo '{"jsonrpc":"2.0","method":"session/update","params":{"sessionId":"s1","update":{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"the prompt came"}}}}'
+echo '{"jsonrpc":"2.0","id":4,"result":{"stopReason":"end_turn"}}'
+cat > /dev/null"#;
+
 struct Outcome {
     lines: Vec<Value>,
     end: Value,
@@ -160,6 +171,29 @@ fn an_agent_that_will_not_exit_is_stopped_after_its_answer() {
         "the agent outlived its grace: {:?}",
         outcome.elapsed
     );
+}
+
+#[test]
+fn an_agent_that_stays_on_a_mode_that_may_not_ask_is_not_given_the_prompt() {
+    let refusal =
+        r#"echo '{"jsonrpc":"2.0","id":3,"error":{"code":-32603,"message":"Internal error"}}'"#;
+    for answer in [refusal, ":"] {
+        let outcome = run_agent(&ON_AUTO_AGENT.replace("ANSWER", answer), "default");
+        let result = result_of(&outcome);
+        assert_eq!(result["is_error"], true, "{answer}");
+        let told = result["result"].as_str().unwrap_or_default();
+        assert!(told.contains("the turn did not start"), "{told}");
+        assert!(!format!("{:?}", outcome.lines).contains("the prompt came"));
+    }
+}
+
+#[test]
+fn an_agent_that_takes_the_mode_late_gets_the_prompt_after_it() {
+    let late = r#"sleep 1; echo '{"jsonrpc":"2.0","id":3,"result":{}}'"#;
+    let outcome = run_agent(&ON_AUTO_AGENT.replace("ANSWER", late), "default");
+    let result = result_of(&outcome);
+    assert_eq!(result["is_error"], false);
+    assert_eq!(result["result"], "the prompt came");
 }
 
 #[test]

@@ -15,8 +15,14 @@ use crate::live_child::{
     drain_tail_lossy, register, run_to_exit, spawn_tagged, LiveChildRegistry, SpawnTaggedParams,
     Spawned, MAX_STDERR_BYTES,
 };
+use crate::path_env::TooLong;
 use crate::providers::cli_args::{read_only_violations, turn_args_with_prompt, Cli, Job};
+use crate::providers::handover::{hand_over, HandOverParams, Handover};
 use crate::turn::{forward_lines, EventSink, SpawnOneArgs, TurnEventPayload};
+use crate::util::native_path::{
+    below_text, is_folder_here, is_same_text, is_whole_text, is_windows_text, join_text,
+    without_end,
+};
 
 pub const EVENT_NAME: &str = "chat_event";
 
@@ -112,7 +118,7 @@ const WRITE_FLAGS: [&str; 17] = [
 #[derive(Debug, Error)]
 pub enum ChatError {
     #[error("io error: {0}")]
-    Io(#[from] std::io::Error),
+    Io(#[source] std::io::Error),
     #[error("database error: {0}")]
     Database(#[from] rusqlite::Error),
     #[error("chat registry mutex poisoned")]
@@ -137,6 +143,17 @@ pub enum ChatError {
     InvalidDossier(String),
     #[error("{}", .0.code())]
     CursorConfig(CursorBlock),
+    #[error("This is more text than Windows lets this agent take: {} characters, and {} fit. Make it shorter, or use another provider.", .0.length, .0.longest)]
+    TextTooLong(TooLong),
+}
+
+impl From<std::io::Error> for ChatError {
+    fn from(error: std::io::Error) -> Self {
+        match TooLong::behind(&error) {
+            Some(found) => ChatError::TextTooLong(found),
+            None => ChatError::Io(error),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -176,6 +193,7 @@ impl ChatError {
             ChatError::Images(_) => "images",
             ChatError::InvalidDossier(_) => "invalid_dossier",
             ChatError::CursorConfig(block) => block.code(),
+            ChatError::TextTooLong(_) => "text_too_long",
         }
     }
 }
@@ -246,9 +264,9 @@ fn parse_cli_version(raw: &str) -> Option<(u64, u64, u64)> {
     })
 }
 
-fn codex_sandbox_for(version: Option<&str>) -> CodexSandbox {
+fn codex_sandbox_for(version: Option<&str>, is_windows: bool) -> CodexSandbox {
     match version.and_then(parse_cli_version) {
-        Some(found) if found >= CODEX_PROFILE_SINCE => CodexSandbox::Profile,
+        Some(found) if found >= CODEX_PROFILE_SINCE && !is_windows => CodexSandbox::Profile,
         _ => CodexSandbox::ReadOnly,
     }
 }
@@ -257,7 +275,10 @@ fn detect_codex_sandbox(provider: &str) -> CodexSandbox {
     if provider != "codex" {
         return CodexSandbox::ReadOnly;
     }
-    codex_sandbox_for(crate::providers::cli_probe::version_cached("codex").as_deref())
+    codex_sandbox_for(
+        crate::providers::cli_probe::version_cached("codex").as_deref(),
+        cfg!(windows),
+    )
 }
 
 fn toml_string(value: &str) -> String {
@@ -276,7 +297,7 @@ fn toml_string(value: &str) -> String {
 }
 
 fn canonical_root(root: &str) -> String {
-    std::fs::canonicalize(root)
+    crate::util::native_path::canonicalize(root)
         .map(|path| path.to_string_lossy().into_owned())
         .unwrap_or_else(|_| root.to_string())
 }
@@ -328,30 +349,27 @@ fn require_safe_value(field: &'static str, value: &str) -> Result<(), ChatError>
 }
 
 fn trim_root(root: &str) -> String {
-    let trimmed = root.trim();
-    let without_slash = trimmed.trim_end_matches('/');
-    if without_slash.is_empty() {
-        return trimmed.to_string();
-    }
-    without_slash.to_string()
+    without_end(root.trim()).to_string()
 }
 
-fn is_too_wide(root: &Path, home: Option<&Path>) -> bool {
-    if root.parent().is_none() {
+fn is_too_wide(root: &str, home: Option<&Path>) -> bool {
+    let place = Path::new(root);
+    let is_disk = is_windows_text(root) && root.ends_with(['/', '\\']);
+    if place.parent().is_none() || is_disk {
         return true;
     }
-    home.is_some_and(|home| home.starts_with(root))
+    home.is_some_and(|home| home.starts_with(place) || is_inside(&home.to_string_lossy(), root))
 }
 
 fn is_inside(root: &str, folder: &str) -> bool {
-    root == folder || root.starts_with(&format!("{folder}/"))
+    below_text(root, folder).is_some()
 }
 
 fn select_chat_roots(roots: &[String], home: Option<&Path>) -> Result<ChatRoots, ChatError> {
     let mut usable: Vec<String> = Vec::new();
     for root in roots.iter().map(|root| trim_root(root)) {
-        let path = Path::new(&root);
-        if !path.is_absolute() || is_too_wide(path, home) || usable.contains(&root) {
+        let is_known = usable.iter().any(|known| is_same_text(known, &root));
+        if !is_whole_text(&root) || is_too_wide(&root, home) || is_known {
             continue;
         }
         usable.push(root);
@@ -378,7 +396,7 @@ fn project_roots_of(roots: &ChatRoots) -> Vec<String> {
 fn existing_roots(roots: Vec<String>) -> Vec<String> {
     roots
         .into_iter()
-        .filter(|root| Path::new(root.trim()).is_dir())
+        .filter(|root| is_folder_here(Path::new(root.trim())))
         .collect()
 }
 
@@ -967,6 +985,7 @@ fn spawn_chat_turn(
     ));
     let cli = with_partial_output(prepared.cli, &partial);
     let mut command = crate::path_env::command(prepared.binary);
+    crate::query_bridge::lead_path_with_program(&mut command);
     if prepared.binary == CURSOR_BINARY {
         let config_dir = cursor_chat_config(&prepared.project_roots, prepared.is_cursor_max_mode)?;
         assert_cursor_flags(&cli[..cli.len().saturating_sub(2)])?;
@@ -982,6 +1001,15 @@ fn spawn_chat_turn(
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Chat);
     crate::process_group::isolate(&mut command);
     crate::turn::apply_push_block(&mut command);
+    let Handover {
+        args: cli,
+        prompt,
+        text_file,
+    } = hand_over(HandOverParams {
+        binary: prepared.binary,
+        args: cli,
+        prompt: None,
+    })?;
     command.args(&cli);
     let Spawned {
         live,
@@ -991,7 +1019,7 @@ fn spawn_chat_turn(
     } = spawn_tagged(SpawnTaggedParams {
         command: &mut command,
         tag: &tag,
-        prompt: None,
+        prompt,
         is_stdin_kept: false,
         session_id: None,
         mount_path: None,
@@ -1015,6 +1043,7 @@ fn spawn_chat_turn(
         if let Some(root) = cleanup_root.as_deref() {
             remove_staged_root(root);
         }
+        drop(text_file);
         sink.send(TurnEventPayload::End {
             exit_code: exited.code,
             stderr: stderr_buf,
@@ -1236,7 +1265,7 @@ fn write_dossier(root: &Path, files: &[AskDossierFile]) -> Result<PathBuf, ChatE
         }
     }
     crate::chat_images::set_mode(root, 0o500)?;
-    Ok(std::fs::canonicalize(root)?)
+    Ok(crate::util::native_path::canonicalize(root)?)
 }
 
 fn remove_staged_root(root: &Path) {
@@ -1259,7 +1288,7 @@ fn ask_prompt(args: &AskTurnArgs, dossier_root: &str, worktrees: &[String]) -> S
     if !args.dossier.is_empty() {
         let mut lines = vec![ASK_FILES_HEADER.to_string()];
         for file in &args.dossier {
-            lines.push(format!("- {dossier_root}/{}", file.name));
+            lines.push(format!("- {}", join_text(dossier_root, &file.name)));
         }
         parts.push(lines.join("\n"));
     }
@@ -1295,8 +1324,7 @@ fn prepare_ask_turn(
         .iter()
         .map(|root| trim_root(root))
         .filter(|root| {
-            let path = Path::new(root);
-            path.is_absolute() && !is_too_wide(path, home) && !is_inside(dossier_root, root)
+            is_whole_text(root) && !is_too_wide(root, home) && !is_inside(dossier_root, root)
         })
         .collect();
     let candidates: Vec<String> = match (shape, scope.codex) {
@@ -2083,6 +2111,28 @@ mod tests {
     }
 
     #[test]
+    fn a_windows_project_is_a_chat_folder_and_what_is_too_wide_is_not() {
+        let roots = [
+            "C:\\",
+            "C:/Users",
+            r"c:\users\Mara\",
+            r"\\harborline\share\ledger-core",
+            r"C:\work\payments-api\",
+            "c:/work/Payments-api",
+            r"C:\work\payments-api\packages\web",
+            r"C:\work\payments-api-old",
+        ]
+        .map(str::to_string);
+        assert_eq!(
+            select_chat_roots(&roots, Some(Path::new(r"C:\Users\mara"))).unwrap(),
+            ChatRoots {
+                working_dir: r"C:\work\payments-api".to_string(),
+                read_roots: vec![r"C:\work\payments-api-old".to_string()],
+            }
+        );
+    }
+
+    #[test]
     fn the_first_project_is_the_folder_and_never_a_shared_parent() {
         let roots = vec![
             "/Users/mara/code/harborline/payments-api".to_string(),
@@ -2267,20 +2317,28 @@ mod tests {
             "v0.172",
         ] {
             assert_eq!(
-                codex_sandbox_for(Some(version)),
+                codex_sandbox_for(Some(version), false),
                 CodexSandbox::Profile,
                 "{version}"
             );
         }
         for version in ["codex-cli 0.159.9", "codex-cli 0.98.0", "codex-cli", ""] {
             assert_eq!(
-                codex_sandbox_for(Some(version)),
+                codex_sandbox_for(Some(version), false),
                 CodexSandbox::ReadOnly,
                 "{version}"
             );
         }
-        assert_eq!(codex_sandbox_for(None), CodexSandbox::ReadOnly);
+        assert_eq!(codex_sandbox_for(None, false), CodexSandbox::ReadOnly);
         assert_eq!(detect_codex_sandbox("anthropic"), CodexSandbox::ReadOnly);
+    }
+
+    #[test]
+    fn on_windows_codex_asks_under_its_plain_read_only_sandbox() {
+        assert_eq!(
+            codex_sandbox_for(Some("codex-cli 0.172.0"), true),
+            CodexSandbox::ReadOnly
+        );
     }
 
     #[test]
@@ -2500,9 +2558,10 @@ mod tests {
             std::fs::read_to_string(root.join("agents/A2.md")).unwrap(),
             "Implementer"
         );
-        assert!(std::fs::write(root.join("new.md"), "x").is_err());
+        assert!(std::fs::write(root.join("session.md"), "x").is_err());
         #[cfg(unix)]
         {
+            assert!(std::fs::write(root.join("new.md"), "x").is_err());
             use std::os::unix::fs::PermissionsExt;
             let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o777;
             assert_eq!(mode(&root), 0o500);

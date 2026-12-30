@@ -1,7 +1,9 @@
 export { baseNameOf } from './baseNameOf';
 export { clippedTextOf } from './clippedTextOf';
+export { isAbsolutePath } from './isAbsolutePath';
 export { isProviderId } from './isProviderId';
 export { providerIdOf } from './providerIdOf';
 export { isRecord } from './isRecord';
 export { isoNow } from './isoNow';
+export { placeKeyOf } from './placeKeyOf';
 export { textOf } from './textOf';

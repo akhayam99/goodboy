@@ -1,5 +1,6 @@
 import type { FolderTurnManifest } from './fileVersions';
 import { folderChangeKey } from './folderChangeKey';
+import { folderNameOf } from '../../shared/utils/nativePath/folderNameOf';
 
 type TurnChange = FolderTurnManifest['changes'][number];
 
@@ -40,12 +41,7 @@ const labelOf = ({ folderPath, relativePath, isSeveralFolders }: LabelParams): s
   if (!isSeveralFolders) {
     return relativePath;
   }
-  const name =
-    folderPath
-      .split('/')
-      .filter((part) => part !== '')
-      .at(-1) ?? folderPath;
-  return `${name}/${relativePath}`;
+  return `${folderNameOf({ path: folderPath })}/${relativePath}`;
 };
 
 export const changeTurnsOf = ({ turns, restored, titles }: Params): ReadonlyArray<ChangeTurn> => {

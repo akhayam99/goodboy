@@ -2,6 +2,7 @@ import { formatBytes } from '../../shared/utils/formatBytes';
 import { modelDownloadLineOf } from '../meetings/copy/modelDownloadLineOf';
 import { modelStatusLineOf, type ModelLineAction } from './modelStatusLineOf';
 import type { ModelStatus } from '../../shared/speechModel/transcribeTypes';
+import { computerWord } from '../../shared/platform/computerWord';
 
 export type ModelSettingsRowCopy = {
   readonly title: string;
@@ -58,7 +59,7 @@ export const modelSettingsRowOf = ({ status, hasFailed }: Params): ModelSettings
     case 'idle':
       return {
         title: TITLE,
-        lines: [`I transcribe on this Mac after a one time download of ${size}.`],
+        lines: [`I transcribe on this ${computerWord()} after a one time download of ${size}.`],
         tone: 'quiet',
         action: 'retry',
         actionLabel: 'Download speech model',

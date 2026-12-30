@@ -155,6 +155,10 @@ impl Pace {
             .map(|known| known.person.clone())
     }
 
+    pub(super) fn mark_of(&self, token: &str) -> String {
+        lock_or_recover(&self.lanes).token_key(token)
+    }
+
     pub(super) fn rights_of(&self, token: &str) -> Rights {
         let lanes = lock_or_recover(&self.lanes);
         lanes

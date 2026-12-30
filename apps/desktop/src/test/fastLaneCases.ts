@@ -459,6 +459,8 @@ export const FAST_CASES: ReadonlyArray<FastCase> = [
   },
   { id: 'vce-clear', said: 'clear the goodboy conversation', commandId: 'voice.clear' },
   { id: 'ntf-02', said: 'delete all notifications', commandId: 'notifications.deleteAll' },
+  { id: 'mail-refresh-it', said: 'aggiorna la posta', commandId: 'mail.refresh' },
+  { id: 'mail-refresh-en', said: 'refresh my mail', commandId: 'mail.refresh' },
   { id: 'tsk-01', said: 'aggiorna le task', commandId: 'taskList.refresh' },
   { id: 'tsk-02', said: 'open task HAR-42', commandId: 'task.open', slots: ['task'] },
   { id: 'cht-01', said: 'fissa la chat idee webhook', commandId: 'chat.pin', slots: ['chat'] },

@@ -8,6 +8,8 @@ import type { ResolvedValue } from '../../commands/resolvedArgs';
 import { taskAskOf } from '../tasks/taskAskOf';
 import { agentHandleOf } from './agentHandleOf';
 import { handleValueOf } from './handleValueOf';
+import { loadPrivateLook } from './look/untrusted/loadPrivateLook';
+import { PRIVATE_LOOKS } from './look/untrusted/PRIVATE_LOOKS';
 import { diffKeyOf } from './look/untrusted/diffKeyOf';
 import { MAIL_ARG_KIND } from './look/untrusted/mailArgKind';
 import { untrustedCache } from './look/untrusted/untrustedCache';
@@ -105,6 +107,9 @@ export const warmNamedLook = ({ tool, ...params }: Params): Promise<unknown> | n
   }
   if (tool === 'look.transcript') {
     return transcriptReadFor(params);
+  }
+  if (PRIVATE_LOOKS.has(tool)) {
+    return loadPrivateLook({ tool, ...params });
   }
   if (tool === 'look.mail') {
     return mailReadFor(params);
