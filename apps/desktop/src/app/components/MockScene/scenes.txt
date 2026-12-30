@@ -567,6 +567,11 @@ fido-reads-off-long
 fido-reads-on-after-step
 fido-reads-refused
 fido-reads-same-name
+fido-reads-slack-answer
+fido-reads-slack-answer-long
+fido-reads-slack-not-found
+fido-reads-slack-off
+fido-reads-slack-private
 fido-reads-slow
 field-error
 figma-read-failed
