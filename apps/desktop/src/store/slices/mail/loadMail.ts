@@ -1,8 +1,8 @@
 import type { MailList } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
-import { mailCommands } from '../../../features/mail/mailCommands';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
+import { mailAnswerOf } from './mailAnswerOf';
 import { mailListKeptOf } from './mailListKeptOf';
 import { mailWrites } from './mailWrites';
 import { shownMailAccountsOf } from './shownMailAccountsOf';
@@ -21,6 +21,7 @@ const NOTHING_LISTED: MailList = {
   isWaking: false,
   isBusy: false,
   waitMs: 0,
+  listedAt: null,
 };
 
 type ReadParams = SliceDeps & LoadMailParams;
@@ -30,7 +31,13 @@ const breathe = (): Promise<void> =>
     setTimeout(resolve, BREATH_MS);
   });
 
-const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Promise<boolean> => {
+const readMail = async ({
+  set,
+  get,
+  workspaceId,
+  canOpenMail,
+  isFresh = false,
+}: ReadParams): Promise<boolean> => {
   const claimed = mailWrites.loads.claim({ key: `inbox:${workspaceId}` });
   const now = Date.now();
   const since = now - READ_BACK_MS;
@@ -39,7 +46,7 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
     const listed =
       accounts.length === 0
         ? NOTHING_LISTED
-        : await mailCommands.list({ request: { accounts, since, canOpenMail } });
+        : await mailAnswerOf({ request: { accounts, since, canOpenMail, isFresh } });
     const stillShown = await shownMailAccountsOf({ workspaceId });
     if (!claimed.isCurrent()) {
       return false;
@@ -65,17 +72,22 @@ const readMail = async ({ set, get, workspaceId, canOpenMail }: ReadParams): Pro
     if (!claimed.isCurrent()) {
       return false;
     }
+    const message = formatError(error);
+    const isKnown = get().mailInboxes[workspaceId]?.error === message;
     set((state) => ({
       mailInboxes: {
         ...state.mailInboxes,
         [workspaceId]: {
           list: state.mailInboxes[workspaceId]?.list ?? null,
           readAt: state.mailInboxes[workspaceId]?.readAt ?? null,
-          error: formatError(error),
+          error: message,
           isStopped: false,
         },
       },
     }));
+    if (isKnown) {
+      return false;
+    }
     await get().reportError({
       recovery: CHECK_STATE,
       title: "Couldn't load your mail",
@@ -99,29 +111,33 @@ const stopReading = ({ set, workspaceId }: StopParams): void =>
 
 export const loadMail =
   ({ set, get }: SliceDeps) =>
-  ({ workspaceId, canOpenMail }: LoadMailParams): Promise<void> => {
+  ({ workspaceId, canOpenMail, isFresh = false }: LoadMailParams): Promise<void> => {
     const { fillings } = mailWrites;
     const current = fillings.get(workspaceId);
     if (current !== undefined) {
       current.isAgain = true;
       current.isLeft = false;
       current.canOpenMail = current.canOpenMail || canOpenMail;
+      current.isFresh = current.isFresh || isFresh;
       return current.done;
     }
     const next: MailFilling = {
       isAgain: false,
       isLeft: false,
       canOpenMail,
+      isFresh,
       done: Promise.resolve(),
     };
     fillings.set(workspaceId, next);
+    set((state) => ({ mailReading: { ...state.mailReading, [workspaceId]: true } }));
     next.done = (async () => {
       try {
         for (let read = 1; ; read += 1) {
-          const canOpen = next.canOpenMail;
+          const asked = { canOpenMail: next.canOpenMail, isFresh: next.isFresh };
           next.isAgain = false;
           next.canOpenMail = false;
-          const hasMore = await readMail({ set, get, workspaceId, canOpenMail: canOpen });
+          next.isFresh = false;
+          const hasMore = await readMail({ set, get, workspaceId, ...asked });
           if (hasMore && !next.isLeft && read < MAX_READS) {
             await breathe();
           }
@@ -137,6 +153,9 @@ export const loadMail =
         if (fillings.get(workspaceId) === next) {
           fillings.delete(workspaceId);
         }
+        set((state) => ({
+          mailReading: { ...state.mailReading, [workspaceId]: fillings.has(workspaceId) },
+        }));
       }
     })();
     return next.done;

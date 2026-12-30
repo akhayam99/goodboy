@@ -21,6 +21,7 @@ async fn listed(account: &MailAccount, deps: &crate::mail::account::Deps) -> Mai
         accounts: vec![account.clone()],
         since: 0,
         can_open_mail: true,
+        is_fresh: true,
     };
     list_with(request, deps).await
 }
@@ -234,6 +235,7 @@ async fn mails_older_than_since_are_left_out() {
         accounts: vec![account],
         since: 4_000_000_000_000,
         can_open_mail: true,
+        is_fresh: true,
     };
     let list = list_with(request, &deps).await;
     assert!(list.items.is_empty() && list.failed_accounts.is_empty());
@@ -389,6 +391,7 @@ async fn one_failed_account_does_not_hide_the_other() {
         accounts: vec![lost.clone(), good.clone(), good],
         since: 0,
         can_open_mail: true,
+        is_fresh: true,
     };
     let list = list_with(request, &deps).await;
     assert_eq!(list.items.len(), 3);

@@ -196,6 +196,7 @@ beforeEach(async () => {
       isWaking: false,
       isBusy: false,
       waitMs: 0,
+      listedAt: null,
     }),
     mail_sender_logo: () => ({ domain: 'x', logo: null }),
   });

@@ -1,14 +1,16 @@
+use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::bridge::{fault_of, MacAccess, MacAsk, MacMail, MacScript};
 use super::line::MacLine;
-use crate::mail::account::{Deps, Limits};
+use crate::mail::account::{Deps, Limits, Wall};
 use crate::mail::cache::MailCache;
 use crate::mail::dial::TlsDialer;
 use crate::mail::error::MailError;
 use crate::mail::vault::test_support::FakeVault;
 use crate::mail::wire::{MailAccount, MailSource};
+use crate::util::now_ms;
 
 pub(crate) type Answer = Box<dyn Fn(&MacAsk) -> Result<String, MailError> + Send + Sync>;
 
@@ -18,6 +20,7 @@ pub(crate) struct FakeMail {
     pub access: Mutex<MacAccess>,
     pub after_wake: MacAccess,
     pub wakes: Mutex<usize>,
+    pub looks: AtomicUsize,
     pub asked: Mutex<Vec<(MacScript, Vec<String>)>>,
     pub answer: Answer,
     pub paths: Mutex<Vec<String>>,
@@ -32,6 +35,7 @@ impl FakeMail {
             access: Mutex::new(access),
             after_wake: MacAccess::Ready,
             wakes: Mutex::new(0),
+            looks: AtomicUsize::new(0),
             asked: Mutex::new(Vec::new()),
             answer,
             paths: Mutex::new(Vec::new()),
@@ -66,7 +70,9 @@ impl FakeMail {
 
 impl MacMail for FakeMail {
     fn access(&self) -> Result<MacAccess, MailError> {
-        Ok(*self.access.lock().unwrap())
+        let access = *self.access.lock().unwrap();
+        self.looks.fetch_add(1, Ordering::SeqCst);
+        Ok(access)
     }
 
     fn wake(&self) -> Result<bool, MailError> {
@@ -114,6 +120,25 @@ fn paths_in(ask: &MacAsk, said: &str) -> Vec<String> {
         .collect()
 }
 
+#[derive(Clone)]
+pub(crate) struct FakeWall(Arc<AtomicI64>);
+
+impl FakeWall {
+    pub(crate) fn at(ms: i64) -> Self {
+        Self(Arc::new(AtomicI64::new(ms)))
+    }
+
+    pub(crate) fn pass(&self, time: Duration) {
+        let ms = i64::try_from(time.as_millis()).unwrap();
+        self.0.fetch_add(ms, Ordering::SeqCst);
+    }
+
+    pub(crate) fn wall(&self) -> Wall {
+        let now = self.0.clone();
+        Arc::new(move || now.load(Ordering::SeqCst))
+    }
+}
+
 pub(crate) fn deps_of(mac: Arc<FakeMail>) -> Deps {
     Deps {
         vault: Arc::new(FakeVault::default()),
@@ -122,6 +147,7 @@ pub(crate) fn deps_of(mac: Arc<FakeMail>) -> Deps {
         mac_line: MacLine::default(),
         limits: Limits::default(),
         cache: Arc::new(MailCache::default()),
+        wall: Arc::new(now_ms),
     }
 }
 

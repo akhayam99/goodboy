@@ -108,6 +108,7 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             is_waking: false,
             is_busy: true,
             wait_ms: 30_000,
+            listed_at: Some(1_766_600_000_000),
         },
         json!({
             "items": [message_json()],
@@ -119,6 +120,7 @@ fn wire_shape_of_a_listed_mail_and_a_failed_account() {
             "isWaking": false,
             "isBusy": true,
             "waitMs": 30_000,
+            "listedAt": 1_766_600_000_000_i64,
         }),
     );
 }
@@ -186,7 +188,7 @@ fn wire_shape_of_the_requests() {
     .unwrap();
     assert_eq!((connect.port, connect.password.as_str()), (993, "p"));
     let list: MailListRequest = serde_json::from_value(
-        json!({"accounts": [account_json()], "since": 4, "canOpenMail": true}),
+        json!({"accounts": [account_json()], "since": 4, "canOpenMail": true, "isFresh": true}),
     )
     .unwrap();
     assert_eq!((list.accounts.len(), list.since), (1, 4));

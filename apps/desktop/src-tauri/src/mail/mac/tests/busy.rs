@@ -55,6 +55,7 @@ async fn read(deps: &Deps) -> MailList {
         accounts: vec![mac_account("robin@acme.example")],
         since: 1_750_000_000_000,
         can_open_mail: false,
+        is_fresh: false,
     };
     list_with(request, deps).await
 }

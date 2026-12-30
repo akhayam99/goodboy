@@ -1,9 +1,9 @@
 import type { WorkspaceId } from '@goodboy/types';
-import { IconButton, PaneShell, SearchField, SkeletonRows, useEscapeLayer } from '@goodboy/ui';
-import { Search } from '@goodboy/ui/icons';
+import { PaneShell, SearchField, SkeletonRows, useEscapeLayer } from '@goodboy/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
+import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { PageGuideButton } from '../../../help/PageGuideButton';
@@ -17,7 +17,6 @@ import { mailBoardOf } from '../../view/mailBoardOf';
 import { mailReadingLineOf } from '../../view/mailReadingLineOf';
 import type { MailKnownSender, MailPileName, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
-import { MailAccountsButton } from '../../connect/MailAccountsButton';
 import { MailConnectedNote } from '../../connect/MailConnectedNote';
 import { MailFirstRun } from '../../connect/MailFirstRun';
 import { MailWelcome } from '../../connect/MailWelcome';
@@ -27,11 +26,12 @@ import { MailReader } from '../MailReader';
 import { mailGroupsOf } from '../../view/mailGroupsOf';
 import { mailHiddenGroupsOf } from '../../view/mailHiddenGroupsOf';
 import { mailWrittenDomainsOf } from '../../view/mailWrittenDomainsOf';
+import { MailFreshness } from './MailFreshness';
+import { MailPageActions } from './MailPageActions';
 import { MailProblems } from './MailProblems';
 import { MailMissing } from './MailMissing';
 import { MailSentMissing } from './MailSentMissing';
 import { MailReading } from './MailReading';
-import { MailReadingBadge } from './MailReadingBadge';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -128,6 +128,13 @@ export const MailPage = ({ workspaceId }: Props) => {
     onSearch: startSearch,
   });
 
+  useReloadSurface({
+    isEnabled: read.shownCount > 0,
+    isMain: true,
+    hasNativeView: false,
+    reload: () => void read.reload(),
+  });
+
   const isUnconnected = read.accounts !== null && read.accounts.length === 0;
   const isUnread = read.hasFailed && !read.isReading && read.messages.length === 0;
   const isLoading = !isUnread && (board === null || (read.isReading && !hasMailOnBoard({ board })));
@@ -168,21 +175,16 @@ export const MailPage = ({ workspaceId }: Props) => {
       <PaneShell
         page="mail"
         title={NAMES.mail}
-        badge={
-          read.isReading && !isLoading ? <MailReadingBadge count={read.messages.length} /> : null
-        }
+        badge={isLoading || read.shownCount === 0 ? null : <MailFreshness read={read} />}
         guide={<PageGuideButton />}
         actions={
           isUnconnected ? null : (
-            <>
-              <IconButton
-                icon={Search}
-                label="Search mail"
-                aria-expanded={search !== null}
-                onClick={() => setSearch((current) => (current === null ? '' : null))}
-              />
-              <MailAccountsButton workspaceId={workspaceId} />
-            </>
+            <MailPageActions
+              workspaceId={workspaceId}
+              read={read}
+              isSearching={search !== null}
+              onToggleSearch={() => setSearch((current) => (current === null ? '' : null))}
+            />
           )
         }
         {...(search !== null && {

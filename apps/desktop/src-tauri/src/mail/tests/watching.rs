@@ -34,6 +34,8 @@ impl Heard {
 
 fn plan(accounts: Vec<MailAccount>, deps: &Deps, heard: &Heard) -> WatchPlan {
     WatchPlan {
+        window: "main".to_string(),
+        is_restart: false,
         accounts,
         deps: deps.clone(),
         timings: timings(),

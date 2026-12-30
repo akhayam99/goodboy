@@ -58,6 +58,7 @@ export type MailState = {
   readonly mailConnected: Readonly<Partial<Record<WorkspaceId, MailConnected>>>;
   readonly mailMoves: ReadonlyArray<MailMove>;
   readonly mailInboxes: Readonly<Partial<Record<WorkspaceId, MailInbox>>>;
+  readonly mailReading: Readonly<Partial<Record<WorkspaceId, boolean>>>;
   readonly mailMarks: ReadonlyArray<MailMark>;
   readonly mailHides: ReadonlyArray<MailHide>;
   readonly mailSealed: Readonly<Partial<Record<string, MailLock>>>;
@@ -76,6 +77,7 @@ export const mailInitialState: MailState = {
   mailConnected: {},
   mailMoves: [],
   mailInboxes: {},
+  mailReading: {},
   mailMarks: [],
   mailHides: [],
   mailSealed: {},

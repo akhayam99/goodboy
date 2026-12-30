@@ -20,6 +20,7 @@ fn request() -> MailListRequest {
         accounts: vec![mac_account("robin@acme.example")],
         since: 1_750_000_000_000,
         can_open_mail: false,
+        is_fresh: false,
     }
 }
 
@@ -286,6 +287,8 @@ async fn the_watcher_follows_the_inbox_while_sent_fails_and_tells_when_sent_is_b
     let notify: Notify = Arc::new(move |_: &str| *told.lock().unwrap() += 1);
     let set = WatchSet::default();
     set.replace(WatchPlan {
+        window: "main".to_string(),
+        is_restart: false,
         accounts: vec![mac_account("robin@acme.example")],
         deps: deps_of(mac.clone()),
         timings: WatchTimings {

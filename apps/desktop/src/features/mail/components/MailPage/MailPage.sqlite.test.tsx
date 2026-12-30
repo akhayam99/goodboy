@@ -24,6 +24,7 @@ import {
 } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { UndoToastBridge } from '../../../../app/components/UndoToastBridge';
+import { reloadWhereYouAre } from '../../../../shared/keyboard/reload/reloadWhereYouAre';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -126,6 +127,7 @@ const listed = ({ items }: ListParams): MailList => ({
   isWaking: false,
   isBusy: false,
   waitMs: 0,
+  listedAt: null,
 });
 
 type Handlers = Readonly<Record<string, unknown>>;
@@ -318,7 +320,9 @@ describe('the Mail app behind the page', () => {
   it('shows the problem alone when no mail was read', async () => {
     await failMac({ kind: 'mac_loading' });
 
-    screen.getByText('Mail is still bringing in your mail. Leave it open and retry in a minute.');
+    screen.getByText(
+      'Mail is still bringing in your mail. Leave it open. Next try in about a minute.',
+    );
     expect(screen.queryByText('Nothing needs you')).toBeNull();
     expect(screen.queryByRole('region', { name: 'For you' })).toBeNull();
     expect(screen.queryByLabelText('Reading your mail')).toBeNull();
@@ -394,15 +398,93 @@ describe('the Mail app behind the page', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   });
 
-  it('keeps the list and the sign near the title while Mail is busy', async () => {
+  it('keeps the list and says near the title that Mail is busy', async () => {
     await openRound({ ...BUSY, mails: [ASK()] });
 
     await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
-    const sign = screen.getByText('Reading the last 30 days');
-    screen.getByText('1 mail so far');
+    const sign = screen.getByText('Mail is busy with its own work. Next try within a minute.');
     expect(document.querySelector('[data-mail-page]')?.contains(sign)).toBe(false);
-    expect(screen.queryByText(/Mail is busy/)).toBeNull();
+    expect(screen.queryByText('Reading the last 30 days')).toBeNull();
     expect(screen.queryByLabelText('Reading your mail')).toBeNull();
+  });
+
+  it('says when the list was read, and nothing when that is unknown', async () => {
+    await openRound({ mails: [ASK()], listedAt: null });
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    expect(screen.queryByText(/^Updated/)).toBeNull();
+
+    await showRound({ mails: [ASK()], listedAt: Date.now() - 125_000 });
+
+    await screen.findByText('Updated 2m ago', undefined, WAIT);
+  });
+
+  it('reads at once when Refresh is pressed, turns while it reads and asks only once', async () => {
+    const requests: Array<{ readonly canOpenMail: boolean; readonly isFresh: boolean }> = [];
+    let answer: ((list: MailList) => void) | null = null;
+    const listedOf = ({ listedAt }: { readonly listedAt: number }) =>
+      roundOf({ mails: [ASK()], listedAt });
+    stubMail({
+      handlers: {
+        mail_mac_accounts: [MAC],
+        mail_list: ({ request }: { readonly request: (typeof requests)[number] }) => {
+          requests.push(request);
+          return !request.isFresh
+            ? listedOf({ listedAt: Date.now() - 125_000 })
+            : new Promise<MailList>((resolve) => {
+                answer = resolve;
+              });
+        },
+      },
+    });
+    await connectMac();
+    render(<Page workspaceId={harborline} />);
+    await screen.findByText('Updated 2m ago', undefined, WAIT);
+    const refresh = screen.getByRole('button', { name: 'Refresh mail' });
+    await waitFor(() => expect(refresh.getAttribute('aria-busy')).not.toBe('true'));
+    requests.length = 0;
+
+    fireEvent.click(refresh);
+    await waitFor(() => expect(refresh.getAttribute('aria-busy')).toBe('true'));
+    fireEvent.click(refresh);
+
+    await waitFor(() =>
+      expect(requests).toEqual([expect.objectContaining({ canOpenMail: true, isFresh: true })]),
+    );
+    screen.getByText('Updated 2m ago');
+    await act(async () => answer?.(listedOf({ listedAt: Date.now() })));
+    await screen.findByText('Updated just now', undefined, WAIT);
+    await waitFor(() => expect(refresh.getAttribute('aria-busy')).not.toBe('true'));
+  });
+
+  it('names the mailbox that failed and draws no line that says all is fresh', async () => {
+    await openRound({ mails: [ASK()], listedAt: Date.now() });
+    await screen.findByText('Updated just now', undefined, WAIT);
+
+    await showRound({
+      mails: [ASK()],
+      listedAt: Date.now(),
+      failedAccounts: [{ accountId: macAccountId(), kind: 'timeout', message: 'slow' }],
+    });
+
+    screen.getByText(`Couldn't read ${MAC.address}`);
+    screen.getByText('Mail took too long to answer. Leave it open. Next try in about a minute.');
+    expect(screen.queryByText(/^Updated/)).toBeNull();
+    screen.getByRole('button', { name: /^Open Nora Vale/ });
+  });
+
+  it('refreshes with the key that reloads where you are', async () => {
+    await openRound({ mails: [ASK()], listedAt: Date.now() });
+    await screen.findByText('Updated just now', undefined, WAIT);
+    const loadMail = vi.fn(async () => undefined);
+    useAppStore.setState({ loadMail });
+
+    reloadWhereYouAre();
+
+    expect(loadMail).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: harborline,
+      canOpenMail: true,
+      isFresh: true,
+    });
   });
 
   it('keeps one look through every round with no mail, then draws the list', async () => {

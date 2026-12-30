@@ -85,6 +85,7 @@ const listed = ({
 }: ListedParams = {}): MailList => ({
   isBusy: waitMs > 0,
   waitMs,
+  listedAt: null,
   items,
   isCut: false,
   isPartial,
@@ -501,6 +502,39 @@ describe('loading mail', () => {
     expect(inboxItems()).toEqual([]);
   });
 
+  it('gives up on a read that never answers, and the next one works', async () => {
+    let answerFirst: (value: MailList) => void = () => undefined;
+    let reads = 0;
+    stubMail({
+      handlers: {
+        mail_list: () => {
+          reads += 1;
+          return reads > 1
+            ? listed()
+            : new Promise<MailList>((resolve) => {
+                answerFirst = resolve;
+              });
+        },
+      },
+    });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    void load();
+    for (let turn = 0; turn < 50 && reads === 0; turn += 1) {
+      await vi.advanceTimersByTimeAsync(0);
+    }
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    vi.useRealTimers();
+
+    expect(useAppStore.getState().mailInboxes[harborline]?.error).toBe(
+      'Your mail took too long to answer.',
+    );
+    await load();
+    expect(reads).toBe(2);
+    answerFirst(listed({ items: [SECRET_MAIL()] }));
+    await Promise.resolve();
+    expect(inboxItems()).toEqual([]);
+  });
+
   it('reads again while the answer is partial and shows each part', async () => {
     let reads = 0;
     stubMail({
@@ -726,6 +760,7 @@ describe('connecting the mail of this Mac', () => {
             sentMissing: [],
             isBusy: false,
             waitMs: 0,
+            listedAt: null,
             isWaking: false,
           };
         },

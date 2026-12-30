@@ -7,6 +7,7 @@ use tokio::task::JoinHandle;
 use tokio::time::{sleep, sleep_until, timeout, Instant};
 
 use super::account::{checked_account, mac_id_of, open, Deps};
+use super::cache::Slot;
 use super::error::MailError;
 use super::mac::news::{newest_of, News};
 use super::wire::{MailAccount, MailSource};
@@ -45,6 +46,7 @@ impl Default for WatchTimings {
 struct Pace {
     account_id: String,
     notify: Notify,
+    slot: Arc<Slot>,
     every: Duration,
     last: Option<Instant>,
     is_waiting: bool,
@@ -66,6 +68,7 @@ impl Pace {
         if !has_news {
             return;
         }
+        self.slot.has_news.store(true, Ordering::SeqCst);
         self.is_waiting = true;
         if self.ready_at() <= Instant::now() {
             self.fire();
@@ -109,17 +112,16 @@ impl Watcher {
     }
 
     async fn mac(&mut self) -> Result<(), MailError> {
-        let slot = self.deps.cache.slot(&self.account.id);
-        drop(slot.state.lock().await);
+        drop(self.pace.slot.state.lock().await);
         let mut seen = News::default();
         loop {
-            if let Some(next) = newest_of(&self.deps, &self.account).await? {
-                let has_news = seen.follow(next) || self.has_failed;
-                if has_news {
-                    slot.has_news.store(true, Ordering::SeqCst);
+            match newest_of(&self.deps, &self.account).await? {
+                None => self.has_failed = true,
+                Some(next) => {
+                    let has_news = seen.follow(next) || self.has_failed;
+                    self.pace.mark(has_news);
+                    self.recovered();
                 }
-                self.pace.mark(has_news);
-                self.recovered();
             }
             self.pace.rest(Instant::now() + self.timings.noop).await;
         }
@@ -213,71 +215,119 @@ impl Drop for Watched {
 }
 
 #[derive(Default)]
+struct Shares {
+    windows: HashMap<String, Vec<MailAccount>>,
+    watched: HashMap<String, Watched>,
+}
+
+impl Shares {
+    fn wants(&self, account: &MailAccount) -> bool {
+        self.windows
+            .values()
+            .any(|accounts| accounts.contains(account))
+    }
+
+    fn drop_unwanted(&mut self) {
+        let mut watched = std::mem::take(&mut self.watched);
+        watched.retain(|_, current| !current.task.is_finished() && self.wants(&current.account));
+        self.watched = watched;
+    }
+}
+
+#[derive(Default)]
 pub struct WatchSet {
-    watched: Mutex<HashMap<String, Watched>>,
+    shares: Mutex<Shares>,
 }
 
 pub(crate) struct WatchPlan {
+    pub window: String,
+    pub is_restart: bool,
     pub accounts: Vec<MailAccount>,
     pub deps: Deps,
     pub timings: WatchTimings,
     pub notify: Notify,
 }
 
-impl WatchSet {
-    pub(crate) fn replace(&self, plan: WatchPlan) -> Result<(), MailError> {
-        if plan.accounts.len() > MAX_WATCHED {
+impl WatchPlan {
+    fn check(&self) -> Result<(), MailError> {
+        if self.accounts.len() > MAX_WATCHED {
             return Err(MailError::Refused(
                 "too many mail accounts to watch".to_string(),
             ));
         }
-        for account in &plan.accounts {
+        for account in &self.accounts {
             match account.source {
                 MailSource::Imap => checked_account(account).map(|_| ())?,
                 MailSource::Mac => mac_id_of(account).map(|_| ())?,
             }
         }
-        let mut watched = lock_or_recover(&self.watched);
-        watched.retain(|id, current| {
-            !current.task.is_finished()
-                && plan
-                    .accounts
-                    .iter()
-                    .any(|account| account.id == *id && *account == current.account)
-        });
-        for account in plan.accounts {
-            if watched.contains_key(&account.id) {
+        Ok(())
+    }
+
+    fn watcher_of(&self, account: &MailAccount) -> Watcher {
+        Watcher {
+            account: account.clone(),
+            deps: self.deps.clone(),
+            timings: self.timings,
+            pace: Pace {
+                account_id: account.id.clone(),
+                notify: self.notify.clone(),
+                slot: self.deps.cache.slot(&account.id),
+                every: self.timings.throttle,
+                last: None,
+                is_waiting: false,
+            },
+            has_failed: false,
+            has_signed_in: false,
+            refusals: 0,
+            logged: None,
+        }
+    }
+}
+
+impl WatchSet {
+    pub(crate) fn replace(&self, plan: WatchPlan) -> Result<(), MailError> {
+        plan.check()?;
+        let mut shares = lock_or_recover(&self.shares);
+        shares
+            .windows
+            .insert(plan.window.clone(), plan.accounts.clone());
+        shares.drop_unwanted();
+        for account in &plan.accounts {
+            let is_watched = shares
+                .watched
+                .get(&account.id)
+                .is_some_and(|current| current.account == *account);
+            if is_watched && !plan.is_restart {
                 continue;
             }
-            let watcher = Watcher {
+            let watched = Watched {
                 account: account.clone(),
-                deps: plan.deps.clone(),
-                timings: plan.timings,
-                pace: Pace {
-                    account_id: account.id.clone(),
-                    notify: plan.notify.clone(),
-                    every: plan.timings.throttle,
-                    last: None,
-                    is_waiting: false,
-                },
-                has_failed: false,
-                has_signed_in: false,
-                refusals: 0,
-                logged: None,
+                task: tokio::spawn(plan.watcher_of(account).run()),
             };
-            let task = tokio::spawn(watcher.run());
-            watched.insert(account.id.clone(), Watched { account, task });
+            shares.watched.insert(account.id.clone(), watched);
         }
         Ok(())
     }
 
+    pub(crate) fn leave(&self, window: &str) {
+        let mut shares = lock_or_recover(&self.shares);
+        shares.windows.remove(window);
+        shares.drop_unwanted();
+    }
+
     pub(crate) fn stop(&self, account_id: &str) {
-        lock_or_recover(&self.watched).remove(account_id);
+        let mut shares = lock_or_recover(&self.shares);
+        for accounts in shares.windows.values_mut() {
+            accounts.retain(|account| account.id != account_id);
+        }
+        shares.drop_unwanted();
     }
 
     #[cfg(test)]
     pub(crate) fn running(&self) -> Vec<String> {
-        let mut ids: Vec<String> = lock_or_recover(&self.watched)
+        let mut ids: Vec<String> = lock_or_recover(&self.shares)
+            .watched
             .iter()
             .filter(|(_, watched)| !watched.task.is_finished())
             .map(|(id, _)| id.clone())

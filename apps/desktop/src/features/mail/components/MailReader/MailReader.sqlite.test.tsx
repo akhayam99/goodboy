@@ -111,6 +111,7 @@ const openMail = async ({
     isWaking: false,
     isBusy: false,
     waitMs: 0,
+    listedAt: null,
   };
   stubStoryInvoke({
     mail_connect: () => BOX,

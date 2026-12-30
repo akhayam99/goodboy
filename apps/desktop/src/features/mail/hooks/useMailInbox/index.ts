@@ -41,6 +41,8 @@ export type MailInboxRead = {
   readonly isBusy: boolean;
   readonly waitMs: number;
   readonly isReading: boolean;
+  readonly isAsking: boolean;
+  readonly listedAt: number | null;
   readonly isReadWhole: boolean;
   readonly hasFailed: boolean;
   readonly sentMissing: ReadonlyArray<MailAccountId>;
@@ -62,6 +64,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     ),
   );
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
+  const isAsking = useAppStore((state) => state.mailReading[workspaceId] === true);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
   const moves = useAppStore((state) => state.mailMoves);
@@ -178,10 +181,13 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     isBusy: inbox?.list?.isBusy === true,
     waitMs: inbox?.list?.waitMs ?? 0,
     isReading: isListReading || drawn?.isListReading === true,
+    isAsking,
+    listedAt: inbox?.list?.listedAt ?? null,
     isReadWhole: isListWhole && drawn?.isListWhole === true,
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,
     missed,
-    reload: () => useAppStore.getState().loadMail({ workspaceId, canOpenMail: true }),
+    reload: () =>
+      useAppStore.getState().loadMail({ workspaceId, canOpenMail: true, isFresh: true }),
   };
 };

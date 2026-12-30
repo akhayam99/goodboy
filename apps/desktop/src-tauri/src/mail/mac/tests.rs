@@ -14,6 +14,7 @@ use crate::mail::wire::{MailBoxName, MailDraftRequest, MailListRequest};
 mod busy;
 mod filling;
 mod folders;
+mod refreshing;
 mod resilience;
 
 const FIRST: &str = "From: Mara Lin <mara@harborline.example>\nTo: robin@acme.example\nSubject: Sign the lease\nMessage-ID: <one@harborline.example>\nContent-Type: text/plain\n\nCan you sign by Friday?\n";
@@ -74,6 +75,7 @@ fn request() -> MailListRequest {
         accounts: vec![mac_account("robin@acme.example")],
         since: 1_750_000_000_000,
         can_open_mail: true,
+        is_fresh: false,
     }
 }
 

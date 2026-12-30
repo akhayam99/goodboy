@@ -8,7 +8,7 @@ use super::boxes::{folders_of, Folders};
 use super::bridge::{
     blocked_by, closed, folder_gone, loading, silent, MacAccess, MacAsk, MacScript,
 };
-use super::kept::Kept;
+use super::kept::{Kept, Moment};
 use super::pace::Taken;
 use super::records::Mark;
 use crate::mail::account::{mac_id_of, mac_run, Deps};
@@ -278,16 +278,20 @@ impl Reading<'_> {
     }
 
     async fn folders(&mut self, mac_id: &str) -> Result<Folders, MailError> {
-        let now = self.deps.mac.now();
-        let kept =
-            self.cache.kept.take().filter(|kept| {
-                now.saturating_duration_since(kept.since) < self.deps.limits.mac_list
-            });
+        let at = Moment {
+            now: self.deps.mac.now(),
+            wall: (self.deps.wall)(),
+        };
+        let kept = self
+            .cache
+            .kept
+            .take()
+            .filter(|kept| kept.is_recent(&at, self.deps.limits.recent));
         if let Some(kept) = kept {
             return Ok(self.cache.kept.insert(kept).folders.clone());
         }
         let folders = folders_of(self.deps, mac_id).await?;
-        self.cache.kept = Some(Kept::new(now, folders.clone()));
+        self.cache.kept = Some(Kept::new(at, folders.clone()));
         Ok(folders)
     }
 
@@ -305,6 +309,7 @@ impl Reading<'_> {
         let listed = newest(self.deps, &place, self.since).await?;
         if mailbox == MailBoxName::Inbox {
             self.cache.looked(listed.total == 0);
+            self.cache.listed_at = Some((self.deps.wall)());
         }
         let cache = self.cache.mailbox(mailbox);
         cache.renew(Some(1));

@@ -395,6 +395,7 @@ describe('the mail accounts on a Mac', () => {
           isWaking: false,
           isBusy: false,
           waitMs: 0,
+          listedAt: null,
         },
       },
     });

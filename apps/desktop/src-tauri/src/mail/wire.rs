@@ -129,6 +129,7 @@ pub(crate) struct MailListRequest {
     pub accounts: Vec<MailAccount>,
     pub since: i64,
     pub can_open_mail: bool,
+    pub is_fresh: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -143,6 +144,7 @@ pub(crate) struct MailList {
     pub is_waking: bool,
     pub is_busy: bool,
     pub wait_ms: u64,
+    pub listed_at: Option<i64>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -106,6 +106,7 @@ const show = async ({ items }: OpenParams) => {
       isWaking: false,
       isBusy: false,
       waitMs: 0,
+      listedAt: null,
     },
     chat_attachments_remove: undefined,
     mail_sender_logo: { domain: 'x', logo: null },

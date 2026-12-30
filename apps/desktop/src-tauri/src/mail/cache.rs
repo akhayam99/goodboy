@@ -217,6 +217,9 @@ pub(crate) struct AccountCache {
     sent: BoxCache,
     pub last: Option<LastRead>,
     pub kept: Option<Kept>,
+    pub listed_at: Option<i64>,
+    pub refused_at: Option<i64>,
+    pub was_fresh: bool,
     faults: u8,
     empty_looks: u8,
 }

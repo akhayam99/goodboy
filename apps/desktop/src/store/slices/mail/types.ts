@@ -14,6 +14,7 @@ import type { MailChatTurn } from '../../../features/mail/work/mailChatTypes';
 export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
   readonly canOpenMail: boolean;
+  readonly isFresh?: boolean;
 };
 
 export type LeaveMailParams = {
@@ -24,6 +25,7 @@ export type MailFilling = {
   isAgain: boolean;
   isLeft: boolean;
   canOpenMail: boolean;
+  isFresh: boolean;
   done: Promise<void>;
 };
 
