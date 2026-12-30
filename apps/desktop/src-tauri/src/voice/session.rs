@@ -9,8 +9,8 @@ use super::error::VoiceError;
 use super::ports::{ReplySound, VoiceEvents, VoiceSpeech};
 use super::types::{
     is_spoken_language, is_voice_language, level_of, vocabulary_of, words_of, MicState,
-    MutedInterval, Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_CAPTURE_SAMPLES,
-    MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
+    MutedInterval, Readiness, TranscriptPayload, Unheard, LEVEL_EVERY_MS, MAX_AWAITED,
+    MAX_CAPTURE_SAMPLES, MAX_MUTED_INTERVALS, MIN_SPEECH_SAMPLES,
 };
 use crate::meeting_recorder::capture::{
     Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel,
@@ -58,9 +58,18 @@ struct Slot {
 struct Inner {
     slot: Option<Slot>,
     latest: Option<String>,
+    awaited: Vec<String>,
     next: u64,
     muted: VecDeque<MutedInterval>,
     listen: Option<Listen>,
+}
+
+impl Inner {
+    fn be_latest(&mut self, id: &str, awaited: Vec<String>) {
+        self.latest = Some(id.to_string());
+        self.awaited = awaited;
+        self.awaited.truncate(MAX_AWAITED);
+    }
 }
 
 pub(crate) struct CapturesParams {
@@ -90,6 +99,12 @@ pub(crate) struct StartParams<'a> {
     pub offered: Vec<String>,
     pub settled: Option<String>,
     pub is_quiet: bool,
+    pub awaited: Vec<String>,
+}
+
+pub(crate) struct Closing {
+    captures: Arc<Captures>,
+    slot: Slot,
 }
 
 pub(crate) struct Pending {
@@ -183,6 +198,7 @@ impl Captures {
             offered,
             settled,
             is_quiet,
+            awaited,
         } = params;
         if !is_voice_language(language) {
             return Err(VoiceError::InvalidLanguage);
@@ -222,7 +238,7 @@ impl Captures {
             inner.next += 1;
             let id = format!("voice-capture-{}", inner.next);
             if !is_quiet {
-                inner.latest = Some(id.clone());
+                inner.be_latest(&id, awaited);
             }
             let listen_mark_ms = inner.listen.as_ref().map(Listen::heard_until_ms);
             inner.slot = Some(Slot {
@@ -329,31 +345,19 @@ impl Captures {
         Some(slot)
     }
 
+    #[cfg(test)]
     pub(crate) fn stop(self: &Arc<Self>, id: &str) -> Result<Pending, VoiceError> {
-        let Some(mut slot) = self.take_slot(id) else {
+        Ok(self.close(id)?.after(|| {}))
+    }
+
+    pub(crate) fn close(self: &Arc<Self>, id: &str) -> Result<Closing, VoiceError> {
+        let Some(slot) = self.take_slot(id) else {
             return Err(VoiceError::UnknownCapture);
         };
-        if let Some(capture) = slot.capture.take() {
-            capture.stop();
-        }
-        self.listen_after_hold();
         self.events.mic_state(&slot.window_label, MicState::Working);
-        let mut heard = lock(&slot.heard);
-        let is_over_reply = heard
-            .reopened_at
-            .is_some_and(|from| is_speech_at(&heard.samples, from));
-        Ok(Pending {
+        Ok(Closing {
             captures: Arc::clone(self),
-            id: slot.id.clone(),
-            window_label: slot.window_label.clone(),
-            language: slot.language.clone(),
-            vocabulary: slot.vocabulary.clone(),
-            words: slot.words.clone(),
-            offered: slot.offered.clone(),
-            settled: slot.settled.clone(),
-            samples: std::mem::take(&mut heard.samples),
-            is_over_reply,
-            fault: heard.fault.take(),
+            slot,
         })
     }
 
@@ -388,6 +392,15 @@ impl Captures {
             self.cancel(&id);
         }
         self.listen_cancel_window(window_label);
+    }
+
+    fn take_awaited(&self, id: &str) -> bool {
+        let mut inner = lock(&self.inner);
+        let Some(at) = inner.awaited.iter().position(|awaited| awaited == id) else {
+            return false;
+        };
+        inner.awaited.remove(at);
+        true
     }
 
     fn is_latest(&self, id: &str) -> bool {
@@ -466,6 +479,37 @@ impl Captures {
     }
 }
 
+impl Closing {
+    pub(crate) fn after(self, last_words: impl FnOnce()) -> Pending {
+        let Closing { captures, mut slot } = self;
+        last_words();
+        if let Some(capture) = slot.capture.take() {
+            capture.stop();
+        }
+        captures.listen_after_hold();
+        let mut heard = lock(&slot.heard);
+        let is_over_reply = heard
+            .reopened_at
+            .is_some_and(|from| is_speech_at(&heard.samples, from));
+        let samples = std::mem::take(&mut heard.samples);
+        let fault = heard.fault.take();
+        drop(heard);
+        Pending {
+            captures,
+            id: slot.id,
+            window_label: slot.window_label,
+            language: slot.language,
+            vocabulary: slot.vocabulary,
+            words: slot.words,
+            offered: slot.offered,
+            settled: slot.settled,
+            samples,
+            is_over_reply,
+            fault,
+        }
+    }
+}
+
 impl Pending {
     pub(crate) fn run(self) {
         let Pending {
@@ -497,7 +541,8 @@ impl Pending {
                 })
                 .map(Some),
         };
-        if !captures.is_latest(&id) {
+        let is_latest = captures.is_latest(&id);
+        if !captures.take_awaited(&id) && !is_latest {
             return;
         }
         let payload = match outcome {
@@ -547,7 +592,9 @@ impl Pending {
             },
         };
         captures.events.transcript(&window_label, &payload);
-        captures.events.mic_state(&window_label, MicState::Ready);
+        if is_latest {
+            captures.events.mic_state(&window_label, MicState::Ready);
+        }
     }
 }
 

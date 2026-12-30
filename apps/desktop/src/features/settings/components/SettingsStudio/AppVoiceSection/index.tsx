@@ -5,6 +5,7 @@ import { MeetingsBand } from '../MeetingsBand';
 import { ReplyInCallsField } from '../ReplyInCallsField';
 import { ReplyVoiceField } from '../ReplyVoiceField';
 import { SpeechLanguageField } from '../SpeechLanguageField';
+import { VoiceWordsField } from '../VoiceWordsField';
 import { isOffered } from '../../../../../shared/platform/isOffered';
 
 export const AppVoiceSection = () => (
@@ -20,6 +21,7 @@ export const AppVoiceSection = () => (
           <SpeechLanguageField />
           <ReplyVoiceField />
           <ReplyInCallsField />
+          <VoiceWordsField />
         </div>
       </Band>
     ) : null}

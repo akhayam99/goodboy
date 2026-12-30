@@ -3,6 +3,7 @@ import { ICON_SIZE, IconButton, cn, useEscapeLayer } from '@goodboy/ui';
 import { X } from '@goodboy/ui/icons';
 import type { ConnectStep } from '../connectStep';
 import { ConnectFrameStep } from './ConnectFrameStep';
+import { NO_DICTATION } from '../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly label: string;
@@ -79,6 +80,7 @@ export const ConnectFrame = ({
       ref={frame}
       aria-label={`Connect ${label}`}
       tabIndex={-1}
+      {...NO_DICTATION}
       onPaste={(event) => paste({ event })}
       className={cn(
         'flex min-w-0 flex-col gap-1 rounded-frame text-left focus-visible:outline-none',
