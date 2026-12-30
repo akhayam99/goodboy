@@ -6,7 +6,7 @@ import { Button, FormActions, Input, SegmentedTabs } from '@goodboy/ui';
 import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { ExistingBranchField } from '../../../worktree/ExistingBranchField';
-import { branchIdentifiersOf } from '../../../../store/slices/sessions/branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../integrations/slack/branchIdentifiersOf';
 import { selectProjectById } from '../../../../store/slices/projects/selectProjectById';
 import { taskBranchPreview } from './taskBranchPreview';
 

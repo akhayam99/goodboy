@@ -37,7 +37,7 @@ import { mountTaskFolders } from '../project-mounts/mountTaskFolders';
 import { taskLinkedProjectIds } from './taskLinkedProjectIds';
 import { resolveSessionProject } from './resolveSessionProject';
 import type { GetFn, SetFn } from './types';
-import { branchIdentifiersOf } from './branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../features/integrations/slack/branchIdentifiersOf';
 import { createdOutsideGoalOf } from '../../runtime/outsideText/createdOutsideGoalOf';
 import type { OutsideText } from '../../runtime/outsideText/types';
 import { writeOutsideGoal } from '../../runtime/outsideText/writeOutsideGoal';

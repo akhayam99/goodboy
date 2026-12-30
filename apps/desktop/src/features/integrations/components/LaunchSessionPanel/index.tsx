@@ -145,13 +145,7 @@ export const LaunchSessionPanel = ({
   const launch = async () => {
     setError(null);
     setBusy(true);
-    const title =
-      briefTitle ??
-      seededTitleOf({
-        goal,
-        seeds: [goalSeed, ...outsideRef.current],
-        seedTitle,
-      });
+    const title = briefTitle ?? seededTitleOf({ goal, seeds: outsideRef.current, seedTitle });
     try {
       const { session } = await createSession({
         workspaceId,

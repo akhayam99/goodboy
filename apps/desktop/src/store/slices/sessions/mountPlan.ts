@@ -1,7 +1,7 @@
 import { availableBranchName, slugify } from '@goodboy/core/slug';
 import type { MountId, Project, ProjectId, SessionId } from '@goodboy/types';
 import { mountDirName } from '../project-mounts/mountDirName';
-import { branchIdentifiersOf } from './branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../features/integrations/slack/branchIdentifiersOf';
 import { branchNamingSettings } from './branchNamingSettings';
 import { branchLeaf } from './branchLeaf';
 import { branchNamedInGoal, type GoalBranchMatch } from './branchNamedInGoal';

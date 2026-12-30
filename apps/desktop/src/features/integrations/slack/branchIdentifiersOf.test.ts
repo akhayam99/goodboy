@@ -1,10 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import {
-  slackThreadIdentifier,
-  slackThreadTitle,
-} from '../../../features/integrations/slack/threadFormulas';
 import { branchIdentifiersOf } from './branchIdentifiersOf';
+import { slackThreadIdentifier, slackThreadTitle } from './threadFormulas';
 
 const slack = ({ identifier, title }: { readonly identifier: string; readonly title: string }) =>
   branchIdentifiersOf({ tasks: [{ provider: 'slack', identifier, title }] });

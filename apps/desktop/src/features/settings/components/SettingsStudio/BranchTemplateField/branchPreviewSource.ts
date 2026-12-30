@@ -1,6 +1,6 @@
 import type { Session, SessionExternalTask, WorkspaceId } from '@goodboy/types';
 import { UNTITLED_BASE } from '../../../../../shared/utils/sessionTitle';
-import { branchIdentifiersOf } from '../../../../../store/slices/sessions/branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../../integrations/slack/branchIdentifiersOf';
 
 export const SAMPLE_GOAL = 'Fix the login redirect';
 export const SAMPLE_TASK_ID = 'ENG-412';

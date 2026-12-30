@@ -1,6 +1,6 @@
 import type { Project, Session } from '@goodboy/types';
 import { availableBranchName, nextFreeBranchName } from '@goodboy/core/slug';
-import { branchIdentifiersOf } from '../sessions/branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../features/integrations/slack/branchIdentifiersOf';
 import { branchNamingSettings } from '../sessions/branchNamingSettings';
 import { sessionBranchNaming } from '../sessions/sessionBranchNaming';
 import type { GetFn } from './types';

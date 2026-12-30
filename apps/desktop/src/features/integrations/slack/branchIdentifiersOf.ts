@@ -1,5 +1,5 @@
 import type { SessionExternalTask } from '@goodboy/types';
-import { isPrivateSlackTask } from '../../../features/integrations/slack/isPrivateSlackTask';
+import { isPrivateSlackTask } from './isPrivateSlackTask';
 
 type Params = {
   readonly tasks: ReadonlyArray<Pick<SessionExternalTask, 'provider' | 'identifier' | 'title'>>;

@@ -1,7 +1,7 @@
 import type { ProjectId, SessionExternalTask, SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../../store/store';
 import { resolveForkBranchName } from '../../../../store/slices/project-mounts/resolveMountNaming';
-import { branchIdentifiersOf } from '../../../../store/slices/sessions/branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../integrations/slack/branchIdentifiersOf';
 import { selectProjectById } from '../../../../store/slices/projects/selectProjectById';
 import { selectSessionById } from '../../../../store/slices/sessions/selectSessionById';
 

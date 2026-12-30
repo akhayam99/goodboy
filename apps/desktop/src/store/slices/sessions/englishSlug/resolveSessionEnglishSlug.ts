@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import type { GetFn, SetFn } from '../../../slice-types';
-import { branchIdentifiersOf } from '../branchIdentifiersOf';
+import { branchIdentifiersOf } from '../../../../features/integrations/slack/branchIdentifiersOf';
 import { materializationSeedFor } from '../materializationSeeds';
 import { resolveEnglishGoalSlug } from './resolveEnglishGoalSlug';
 import { sessionById } from '../sessionIndex';
