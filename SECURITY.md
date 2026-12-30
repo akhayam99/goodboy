@@ -69,7 +69,7 @@ Mail is off until you connect a mailbox. Goodboy reads your inbox and sent mail 
   - macOS has no read only form of this permission. Goodboy Mail knows eight fixed scripts. They read accounts and mails, ask Mail to check for new mail when you refresh, and save a draft. A test in the repository fails if one of them learns to send, move, flag or delete
   - It is signed by us, and Goodboy checks that before it runs it. It checks the signature of the sender on every message, and it runs a script only while Apple's own Mail is open. It obeys the signed Goodboy and nobody else, and Goodboy checks its answers the same way
   - Goodboy keeps a copy of it in `~/Library/Application Support/com.goodboy.desktop`, checks the signature of the copy before each start and replaces a copy that was touched
-  - Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page or press **Retry**
+  - Goodboy holds no password and opens no connection of its own: Mail does. Goodboy opens Mail in the background when it is closed and you open the mail page, refresh it yourself or press **Retry**
   - You can take the permission back in System Settings › Privacy & Security › Automation, under Goodboy Mail
 - **An app password.** Goodboy signs in over IMAP with TLS and checks the certificate
 
