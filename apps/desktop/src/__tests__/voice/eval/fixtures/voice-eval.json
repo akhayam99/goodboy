@@ -9532,6 +9532,30 @@
       "why": "A session holds several branches of one project, each in its own folder."
     },
     {
+      "id": "mail-refresh-it",
+      "lang": "it",
+      "on": "home",
+      "said": "aggiorna la posta",
+      "plan": [
+        {
+          "cmd": "mail.refresh"
+        }
+      ],
+      "risk": "read"
+    },
+    {
+      "id": "mail-refresh-en",
+      "lang": "en",
+      "on": "home",
+      "said": "refresh my mail",
+      "plan": [
+        {
+          "cmd": "mail.refresh"
+        }
+      ],
+      "risk": "read"
+    },
+    {
       "id": "mail-draft-reply-it",
       "lang": "it",
       "on": "home",

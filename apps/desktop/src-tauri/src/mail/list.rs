@@ -28,6 +28,7 @@ const MAX_PER_BOX: usize = 500;
 const BATCH: usize = 100;
 const MAX_CONNECTIONS: usize = 8;
 const SAME_SINCE_MS: u64 = 60 * 1000;
+const REFUSED_REST: Duration = Duration::from_secs(60 * 60);
 
 struct Plan {
     mailbox: MailBoxName,
@@ -189,6 +190,7 @@ impl Reading<'_> {
     async fn run(&mut self) -> Result<(), MailError> {
         let started = Instant::now();
         let plans = self.plan().await?;
+        self.cache.listed_at = Some((self.link.deps.wall)());
         let most = plans
             .iter()
             .map(|plan| plan.wanted.len().div_ceil(BATCH))
@@ -221,6 +223,7 @@ struct AccountRead {
     is_sent_missing: bool,
     is_busy: bool,
     wait: Duration,
+    listed_at: Option<i64>,
 }
 
 fn snapshot(
@@ -249,6 +252,7 @@ fn snapshot(
             true => deps.cache.mac_wait(now),
             false => Duration::ZERO,
         },
+        listed_at: cache.listed_at.filter(|_| last.failure.is_none()),
     }
 }
 
@@ -256,6 +260,8 @@ fn snapshot(
 struct Want {
     since: i64,
     can_open_mail: bool,
+    is_fresh: bool,
+    is_pressed: bool,
 }
 
 struct Outcome {
@@ -310,6 +316,7 @@ async fn read_mac(
         gained: &mut gained,
         since: want.since,
         can_open_mail: want.can_open_mail,
+        is_pressed: want.is_pressed,
         inbox_trouble: None,
     };
     let ended = timeout(deps.limits.mac_wait, reading.run()).await;
@@ -388,6 +395,24 @@ fn check(account: &MailAccount) -> Result<(), MailError> {
     }
 }
 
+fn is_within(wall: i64, since: Option<i64>, limit: Duration) -> bool {
+    since
+        .and_then(|since| u64::try_from(wall.checked_sub(since)?).ok())
+        .is_some_and(|passed| Duration::from_millis(passed) < limit)
+}
+
+fn can_wait(deps: &Deps, cache: &AccountCache, last: &LastRead, want: Want) -> bool {
+    let wall = (deps.wall)();
+    if last.failure.is_some() {
+        return !want.is_pressed && is_within(wall, cache.refused_at, REFUSED_REST);
+    }
+    !want.can_open_mail
+        && !want.is_fresh
+        && !last.is_partial
+        && want.since >= last.since
+        && is_within(wall, cache.listed_at, deps.limits.recent)
+}
+
 async fn read_account(
     deps: Deps,
     account: MailAccount,
@@ -403,16 +428,33 @@ async fn read_account(
         .as_ref()
         .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
         .filter(|last| last.since.abs_diff(want.since) < SAME_SINCE_MS)
-        .filter(|last| !want.can_open_mail || !last.found_mail_closed());
+        .filter(|last| !want.can_open_mail || !last.found_mail_closed())
+        .filter(|_| !want.is_fresh || cache.was_fresh)
+        .filter(|_| !want.is_pressed || cache.was_pressed);
     if let Some(last) = shared {
         return Ok(snapshot(&deps, &cache, last, want, account.source));
     }
     let has_news = slot.has_news.swap(false, Ordering::SeqCst);
-    if has_news || (want.can_open_mail && !cache.is_filling()) {
+    let waiting = cache
+        .last
+        .as_ref()
+        .filter(|_| account.source == MailSource::Imap && !has_news)
+        .filter(|last| can_wait(&deps, &cache, last, want));
+    if let Some(last) = waiting {
+        return Ok(snapshot(&deps, &cache, last, want, account.source));
+    }
+    if has_news || want.is_fresh || (want.can_open_mail && !cache.is_filling()) {
         cache.kept = None;
     }
     let last = refresh(&deps, &account, &mut cache, want).await;
     let read = snapshot(&deps, &cache, &last, want, account.source);
+    cache.refused_at = last
+        .failure
+        .as_ref()
+        .filter(|error| error.is_sign_in_refusal())
+        .map(|_| (deps.wall)());
+    cache.was_fresh = want.is_fresh;
+    cache.was_pressed = want.is_pressed;
     cache.last = Some(last);
     slot.finished.fetch_add(1, Ordering::SeqCst);
     Ok(read)
@@ -438,6 +480,8 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
     let want = Want {
         since: request.since,
         can_open_mail: request.can_open_mail,
+        is_fresh: request.is_fresh,
+        is_pressed: request.is_pressed,
     };
     let mut tasks = JoinSet::new();
     for (index, account) in accounts.iter().enumerate() {
@@ -461,6 +505,7 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         is_waking: false,
         is_busy: false,
         wait_ms: 0,
+        listed_at: None,
     };
     let mut waits = Vec::new();
     for (index, account) in accounts.iter().enumerate() {
@@ -476,6 +521,8 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
                 if read.is_partial {
                     waits.push(read.wait);
                 }
+                let oldest = list.listed_at.into_iter().chain(read.listed_at).min();
+                list.listed_at = oldest;
                 if let Some(error) = read.failure {
                     list.failed_accounts.push(failure_of(account, &error));
                     continue;

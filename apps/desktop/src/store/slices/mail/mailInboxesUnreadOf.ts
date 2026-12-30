@@ -24,6 +24,7 @@ const unreadOf = ({ inbox }: InboxParams): MailInbox => ({
           isWaking: false,
           isBusy: false,
           waitMs: 0,
+          listedAt: null,
         },
 });
 

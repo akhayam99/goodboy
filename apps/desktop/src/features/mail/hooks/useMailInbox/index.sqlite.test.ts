@@ -78,6 +78,7 @@ const show = ({ workspaceId, items, isPartial }: ShowParams): void =>
           isWaking: false,
           isBusy: false,
           waitMs: 0,
+          listedAt: null,
         },
       },
     },

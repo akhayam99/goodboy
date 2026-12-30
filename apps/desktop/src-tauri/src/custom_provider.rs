@@ -1,12 +1,17 @@
 use crate::util::MessageError;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use std::collections::HashSet;
 use std::time::Duration;
 
 pub const KEY_ENV: &str = "GOODBOY_CUSTOM_PROVIDER_KEY";
 pub(crate) const CONFIG_ENV: &str = "OPENCODE_CONFIG_CONTENT";
 const MAX_MODELS: usize = 2000;
 const MAX_MODEL_ID: usize = 200;
+const MAX_LIST_MB: usize = 8;
+const MAX_LIST_BYTES: usize = MAX_LIST_MB * 1024 * 1024;
+const OTHER_KEY: &str = "goodboy-connection-check";
+const KEY_WORDS: [&str; 2] = ["api key", "api_key"];
 const ID_MAX: usize = 64;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -61,12 +66,28 @@ pub struct ProbedModel {
     pub id: String,
 }
 
+#[derive(Debug, PartialEq)]
+pub struct ProbedList {
+    pub models: Vec<ProbedModel>,
+    pub total: usize,
+}
+
 #[derive(Debug, Serialize, PartialEq)]
-#[serde(rename_all = "camelCase", tag = "kind")]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "kind"
+)]
 pub enum ProbeResult {
     Ok {
         host: String,
         models: Vec<ProbedModel>,
+        total: usize,
+        is_key_checked: bool,
+    },
+    TooLarge {
+        host: String,
+        limit_mb: usize,
     },
     Refused {
         host: String,
@@ -83,19 +104,78 @@ pub enum ProbeResult {
     },
 }
 
-pub fn parse_models(body: &str) -> Option<Vec<ProbedModel>> {
+pub fn parse_models(body: &str) -> Option<ProbedList> {
     let value: serde_json::Value = serde_json::from_str(body).ok()?;
     let items = value.get("data")?.as_array()?;
-    let mut models: Vec<ProbedModel> = items
+    let mut listed = HashSet::new();
+    let ids: Vec<&str> = items
         .iter()
         .filter_map(|item| item.get("id")?.as_str())
-        .filter(|id| !id.is_empty() && id.len() <= MAX_MODEL_ID)
+        .filter(|id| !id.is_empty() && listed.insert(*id))
+        .collect();
+    let mut models: Vec<ProbedModel> = ids
+        .iter()
+        .filter(|id| id.len() <= MAX_MODEL_ID)
         .map(|id| ProbedModel { id: id.to_string() })
         .take(MAX_MODELS)
         .collect();
     models.sort_by(|a, b| a.id.cmp(&b.id));
-    models.dedup();
-    Some(models)
+    Some(ProbedList {
+        models,
+        total: ids.len(),
+    })
+}
+
+enum ListBody {
+    Whole(String),
+    TooLarge,
+    Broken,
+}
+
+async fn read_list(mut response: reqwest::Response) -> ListBody {
+    if response
+        .content_length()
+        .is_some_and(|length| length > MAX_LIST_BYTES as u64)
+    {
+        return ListBody::TooLarge;
+    }
+    let mut bytes = Vec::new();
+    loop {
+        let Ok(chunk) = response.chunk().await else {
+            return ListBody::Broken;
+        };
+        let Some(chunk) = chunk else {
+            return ListBody::Whole(String::from_utf8_lossy(&bytes).into_owned());
+        };
+        if bytes.len() + chunk.len() > MAX_LIST_BYTES {
+            return ListBody::TooLarge;
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+}
+
+async fn is_about_the_key(response: reqwest::Response) -> bool {
+    let ListBody::Whole(body) = read_list(response).await else {
+        return false;
+    };
+    let said = body.to_lowercase();
+    KEY_WORDS.iter().any(|words| said.contains(words))
+}
+
+async fn refuses_another_key(client: &reqwest::Client, list_url: &str) -> bool {
+    let answer = client
+        .get(list_url)
+        .header("authorization", format!("Bearer {OTHER_KEY}"))
+        .send()
+        .await;
+    let Ok(response) = answer else {
+        return false;
+    };
+    match response.status().as_u16() {
+        401 | 403 => true,
+        400 => is_about_the_key(response).await,
+        _ => false,
+    }
 }
 
 fn host_of(url: &reqwest::Url) -> String {
@@ -126,10 +206,9 @@ pub async fn custom_provider_probe(
         return Ok(ProbeResult::Unreachable { host });
     };
     let bearer = format!("Bearer {}", api_key.trim());
-    let models_request = client.get(endpoint_url(
-        &base,
-        models_path.as_deref().unwrap_or("/models"),
-    ));
+    let list_url = endpoint_url(&base, models_path.as_deref().unwrap_or("/models"));
+    let has_key_address = key_path.is_some();
+    let models_request = client.get(&list_url);
     let models_request = match key_path {
         Some(path) => {
             let checked = client
@@ -155,12 +234,25 @@ pub async fn custom_provider_probe(
     if !(200..=299).contains(&status) {
         return Ok(ProbeResult::Refused { host, status });
     }
-    let Ok(body) = response.text().await else {
+    let body = match read_list(response).await {
+        ListBody::Whole(body) => body,
+        ListBody::TooLarge => {
+            return Ok(ProbeResult::TooLarge {
+                host,
+                limit_mb: MAX_LIST_MB,
+            })
+        }
+        ListBody::Broken => return Ok(ProbeResult::BadAnswer { host }),
+    };
+    let Some(ProbedList { models, total }) = parse_models(&body) else {
         return Ok(ProbeResult::BadAnswer { host });
     };
-    Ok(match parse_models(&body) {
-        Some(models) => ProbeResult::Ok { host, models },
-        None => ProbeResult::BadAnswer { host },
+    let is_key_checked = has_key_address || refuses_another_key(&client, &list_url).await;
+    Ok(ProbeResult::Ok {
+        host,
+        models,
+        total,
+        is_key_checked,
     })
 }
 
@@ -263,6 +355,7 @@ mod tests {
         let body = r#"{"data":[{"id":"b"},{"id":"a"},{"id":"a"},{"nope":1},{"id":""}]}"#;
         let ids: Vec<String> = parse_models(body)
             .expect("models")
+            .models
             .into_iter()
             .map(|m| m.id)
             .collect();
@@ -344,7 +437,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_probe_lists_the_models_when_the_key_works() {
+    async fn the_probe_lists_the_models_the_service_answers_with() {
         let url = serve_once("200 OK", r#"{"data":[{"id":"harbor-large"}]}"#).await;
         let result = custom_provider_probe(url, "sk-test".to_string(), None, None)
             .await
@@ -356,6 +449,8 @@ mod tests {
                 models: vec![ProbedModel {
                     id: "harbor-large".to_string()
                 }],
+                total: 1,
+                is_key_checked: false,
             }
         );
     }
@@ -456,7 +551,7 @@ mod tests {
             .map(|n| json!({ "id": format!("harbor-{n:04}") }))
             .collect();
         let body = json!({ "data": items }).to_string();
-        assert_eq!(parse_models(&body).expect("models").len(), 1000);
+        assert_eq!(parse_models(&body).expect("models").models.len(), 1000);
     }
 
     #[tokio::test]
@@ -470,5 +565,138 @@ mod tests {
         .await
         .expect("probe");
         assert!(matches!(result, ProbeResult::InvalidUrl { .. }));
+    }
+
+    const LISTED: &str = r#"{"data":[{"id":"harbor-large"}]}"#;
+
+    async fn probe_custom_api(url: String) -> serde_json::Value {
+        let result = custom_provider_probe(url, "sk-test".to_string(), None, None)
+            .await
+            .expect("probe");
+        serde_json::to_value(&result).expect("json")
+    }
+
+    #[tokio::test]
+    async fn a_list_that_opens_with_any_key_leaves_the_key_unchecked() {
+        let (url, mut requests) = serve_each(vec![("200 OK", LISTED), ("200 OK", LISTED)]).await;
+        let result = probe_custom_api(url).await;
+        assert_eq!(result["kind"], "ok");
+        assert_eq!(result["isKeyChecked"], false);
+        let listed = requests.recv().await.expect("model list");
+        assert!(listed.contains("authorization: Bearer sk-test"));
+        let compared = requests.recv().await.expect("comparison");
+        assert!(compared.starts_with("GET /v1/models HTTP/1.1"));
+        assert!(compared.contains("authorization: Bearer "));
+        assert!(!compared.contains("sk-test"));
+    }
+
+    #[tokio::test]
+    async fn a_list_that_refuses_another_key_proves_the_key() {
+        for (refusal, said) in [
+            (
+                "400 Bad Request",
+                r#"{"error":"Incorrect API key provided"}"#,
+            ),
+            ("401 Unauthorized", "{}"),
+            ("403 Forbidden", "{}"),
+        ] {
+            let (url, _requests) = serve_each(vec![("200 OK", LISTED), (refusal, said)]).await;
+            let result = probe_custom_api(url).await;
+            assert_eq!(result["isKeyChecked"], true, "{refusal}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_bad_request_that_names_no_key_leaves_the_key_unchecked() {
+        let refusal = ("400 Bad Request", r#"{"error":"Unknown query"}"#);
+        let (url, _requests) = serve_each(vec![("200 OK", LISTED), refusal]).await;
+        assert_eq!(probe_custom_api(url).await["isKeyChecked"], false);
+    }
+
+    #[tokio::test]
+    async fn a_service_that_fails_the_comparison_leaves_the_key_unchecked() {
+        for failure in ["302 Found", "429 Too Many Requests", "503 Unavailable"] {
+            let (url, _requests) = serve_each(vec![("200 OK", LISTED), (failure, "{}")]).await;
+            let result = probe_custom_api(url).await;
+            assert_eq!(result["isKeyChecked"], false, "{failure}");
+        }
+        let gone = serve_once("200 OK", LISTED).await;
+        assert_eq!(probe_custom_api(gone).await["isKeyChecked"], false);
+    }
+
+    #[tokio::test]
+    async fn a_key_with_its_own_address_is_checked_there() {
+        let (url, _requests) = serve_each(vec![("200 OK", "{}"), ("200 OK", LISTED)]).await;
+        let result = serde_json::to_value(probe_public_catalog(url).await).expect("json");
+        assert_eq!(result["isKeyChecked"], true);
+    }
+
+    const LIMIT_BYTES: usize = 8 * 1024 * 1024;
+
+    async fn serve_sized(size: usize, is_size_told: bool) -> String {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        tokio::spawn(async move {
+            let (mut socket, _) = listener.accept().await.expect("accept");
+            let mut buffer = vec![0u8; 4096];
+            let _ = socket.read(&mut buffer).await;
+            let told = match is_size_told {
+                true => format!("content-length: {size}\r\n"),
+                false => String::new(),
+            };
+            let head = format!("HTTP/1.1 200 OK\r\n{told}connection: close\r\n\r\n");
+            let _ = socket.write_all(head.as_bytes()).await;
+            let mut body = LISTED.as_bytes().to_vec();
+            body.resize(size, b' ');
+            let _ = socket.write_all(&body).await;
+        });
+        format!("http://127.0.0.1:{port}/v1")
+    }
+
+    #[tokio::test]
+    async fn a_list_over_the_size_limit_is_stopped_and_named() {
+        for is_size_told in [true, false] {
+            let url = serve_sized(LIMIT_BYTES + 1, is_size_told).await;
+            assert_eq!(
+                probe_custom_api(url).await,
+                json!({ "kind": "tooLarge", "host": "127.0.0.1", "limitMb": 8 })
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_list_at_the_size_limit_is_read() {
+        let url = serve_sized(LIMIT_BYTES, false).await;
+        assert_eq!(probe_custom_api(url).await["kind"], "ok");
+    }
+
+    async fn probe_items(items: Vec<serde_json::Value>) -> serde_json::Value {
+        let body = json!({ "data": items }).to_string();
+        probe_custom_api(serve_once("200 OK", body.leak()).await).await
+    }
+
+    #[tokio::test]
+    async fn a_list_over_the_row_limit_says_how_many_the_service_has() {
+        let items = (0..2400).map(|n| json!({ "id": format!("harbor-{n:04}") }));
+        let result = probe_items(items.collect()).await;
+        assert_eq!(result["models"].as_array().expect("models").len(), 2000);
+        assert_eq!(result["total"], 2400);
+    }
+
+    #[tokio::test]
+    async fn the_total_counts_a_repeat_once_and_an_id_too_long_to_show() {
+        let long = "x".repeat(MAX_MODEL_ID + 1);
+        let ids = ["a", "a", "", long.as_str()];
+        let result = probe_items(ids.map(|id| json!({ "id": id })).to_vec()).await;
+        assert_eq!(result["models"], json!([{ "id": "a" }]));
+        assert_eq!(result["total"], 2);
+    }
+
+    #[tokio::test]
+    async fn a_repeat_never_pushes_a_model_out_of_the_shown_rows() {
+        let mut items = vec![json!({ "id": "a" }); MAX_MODELS];
+        items.push(json!({ "id": "b" }));
+        let result = probe_items(items).await;
+        assert_eq!(result["models"], json!([{ "id": "a" }, { "id": "b" }]));
     }
 }

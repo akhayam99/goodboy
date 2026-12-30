@@ -46,7 +46,9 @@ export const MailReaderPane = ({
   const message = mailOpenedOf({ row: entry.row });
   const [shownId, setShownId] = useState<string | null>(null);
   const errorId = useId();
-  const { read, shown, linkHosts, isReading, isJudged, error } = useMailText({ message });
+  const { read, shown, linkHosts, isReading, isJudged, hasUndrawn, error } = useMailText({
+    message,
+  });
   const check = useSenderCheck({
     message: message === null ? null : { ...message, linkHosts },
     messages,
@@ -63,6 +65,7 @@ export const MailReaderPane = ({
     message !== null && message.isVerified && !isImitation && !isOtherAddress;
   const fact = entry.row.turn === 'yours' ? null : entry.fact;
   const hasSubject = fact === null;
+  const hasNoText = isJudged && error === null && read.text.trim() === '';
 
   useEffect(() => {
     if (isCheckAsked && !isReading && !hasAsked.current) {
@@ -95,7 +98,7 @@ export const MailReaderPane = ({
               />
             )}
             {hasSubject ? (
-              <h2 className="min-w-0 break-words pt-default text-title text-foreground">
+              <h2 dir="auto" className="min-w-0 break-words pt-default text-title text-foreground">
                 {isPrivate && !isClosed
                   ? message.subject === ''
                     ? entry.subject
@@ -118,15 +121,21 @@ export const MailReaderPane = ({
                   isLoaded={!isReading}
                   skeleton={<SkeletonText lines={6} label="Reading this mail" />}
                 >
-                  <MailProse
-                    read={read}
-                    sender={{
-                      domain: mailDomainOf({ address: message.from.address }),
-                      isTrusted: isSignatureKnown,
-                    }}
-                    isAutomatic={isAutomaticMail({ mail: message })}
-                    isLinkOff={isImitation}
-                  />
+                  {hasNoText ? (
+                    <p className="text-prose text-muted-foreground">
+                      {hasUndrawn ? "This mail can't be shown here" : 'This mail has no text'}
+                    </p>
+                  ) : (
+                    <MailProse
+                      read={read}
+                      sender={{
+                        domain: mailDomainOf({ address: message.from.address }),
+                        isTrusted: isSignatureKnown,
+                      }}
+                      isAutomatic={isAutomaticMail({ mail: message })}
+                      isLinkOff={isImitation}
+                    />
+                  )}
                 </SkeletonSwap>
                 <MailAttachments attachments={message.attachments} />
               </>

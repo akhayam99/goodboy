@@ -59,3 +59,13 @@ on askedOfMail(what, wanted)
 	if what is "source" and wanted is in {11, 12, 13, 14, 15, 16} then delay 1
 	return what & " " & wanted
 end askedOfMail
+
+on accountNamed(wanted)
+	if wanted is "GONE" then error number -1728
+	if wanted is "CLOSED" then error "a closed Mail was asked"
+	return wanted
+end accountNamed
+
+on askedToFetch(wanted)
+	if wanted is not "AAAA-1" then error number -1728
+end askedToFetch

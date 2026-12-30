@@ -147,6 +147,7 @@ mod tests {
             for (verb, count) in [
                 (Verb::Alive, 0),
                 (Verb::Boxes, 2),
+                (Verb::Fetch, 1),
                 (Verb::Newest, 4),
                 (Verb::Mails, 6),
                 (Verb::Open, 6),
@@ -183,7 +184,12 @@ mod tests {
             running: Running::Nobody,
             ..fake(-600)
         };
-        for (verb, count) in [(Verb::Accounts, 1), (Verb::Mails, 6), (Verb::Draft, 9)] {
+        for (verb, count) in [
+            (Verb::Accounts, 1),
+            (Verb::Fetch, 1),
+            (Verb::Mails, 6),
+            (Verb::Draft, 9),
+        ] {
             assert_eq!(answer_to(&request(verb, count), &mail), Answer::Fault(-600));
         }
         assert!(mail.ran.borrow().is_empty());
@@ -206,7 +212,12 @@ mod tests {
     #[test]
     fn a_wrong_number_of_arguments_never_reaches_a_script() {
         let mail = fake(0);
-        for (verb, count) in [(Verb::Accounts, 2), (Verb::Mails, 5), (Verb::Draft, 8)] {
+        for (verb, count) in [
+            (Verb::Accounts, 2),
+            (Verb::Fetch, 0),
+            (Verb::Mails, 5),
+            (Verb::Draft, 8),
+        ] {
             assert_eq!(answer_to(&request(verb, count), &mail), Answer::Refused);
         }
         assert!(mail.ran.borrow().is_empty());

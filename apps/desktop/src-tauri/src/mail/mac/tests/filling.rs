@@ -17,6 +17,8 @@ fn request(can_open_mail: bool) -> MailListRequest {
         accounts: vec![mac_account("robin@acme.example")],
         since: 1_750_000_000_000,
         can_open_mail,
+        is_fresh: false,
+        is_pressed: false,
     }
 }
 
@@ -199,7 +201,7 @@ async fn a_list_that_got_old_is_asked_again() {
     list_with(request(false), &deps).await;
     list_with(request(false), &deps).await;
     assert_eq!((mac.count(MacScript::Boxes), lists(&mac)), (1, 2));
-    mac.pass(deps.limits.mac_list);
+    mac.pass(deps.limits.recent);
     list_with(request(false), &deps).await;
     assert_eq!((mac.count(MacScript::Boxes), lists(&mac)), (2, 4));
 }
@@ -223,6 +225,8 @@ async fn news_during_a_filling_asks_for_the_list_again() {
     let notify: Notify = Arc::new(move |_: &str| *told.lock().unwrap() += 1);
     let set = WatchSet::default();
     set.replace(WatchPlan {
+        window: "main".to_string(),
+        is_restart: false,
         accounts: vec![mac_account("robin@acme.example")],
         deps: deps.clone(),
         timings: WatchTimings {

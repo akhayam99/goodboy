@@ -22,7 +22,9 @@ export const MailAttachments = ({ attachments }: Props) => {
           <span className="flex min-w-0 flex-col">
             <span className="truncate text-ui text-foreground">{attachment.name}</span>
             <span className="text-meta tabular-nums text-faint-foreground">
-              {`${formatBytes({ bytes: attachment.size })}, not opened`}
+              {attachment.size > 0
+                ? `${formatBytes({ bytes: attachment.size })}, not opened`
+                : 'Not opened'}
             </span>
           </span>
         </li>
