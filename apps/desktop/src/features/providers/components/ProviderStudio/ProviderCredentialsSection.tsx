@@ -15,6 +15,7 @@ import {
 import { KeyRound, Plus, Trash2 } from '@goodboy/ui/icons';
 import { type CredentialId, type ProviderId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly providerId: ProviderId;
@@ -88,7 +89,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
   }
 
   return (
-    <section className="flex flex-col gap-2">
+    <section {...NO_DICTATION} className="flex flex-col gap-2">
       <SectionHeader
         label="API keys"
         hint="Add a key, then pick it per workspace."

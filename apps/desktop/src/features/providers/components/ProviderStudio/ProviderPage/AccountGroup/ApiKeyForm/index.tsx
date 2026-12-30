@@ -3,6 +3,7 @@ import { PROVIDER_API_KEY_ENV } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import { Button, FormActions, Input } from '@goodboy/ui';
 import { useAppStore } from '../../../../../../../store';
+import { NO_DICTATION } from '../../../../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly providerId: ProviderId;
@@ -37,6 +38,7 @@ export const ApiKeyForm = ({ providerId, onClose }: Props) => {
 
   return (
     <form
+      {...NO_DICTATION}
       aria-label="Use an API key"
       className="flex flex-col gap-default p-2"
       onSubmit={(event) => {

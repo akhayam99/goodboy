@@ -28,6 +28,7 @@ import {
 import { branchTemplateProblemCopy } from './branchTemplateProblemCopy';
 import { SaveErrorHelp } from '../SaveErrorHelp';
 import { useWorkspaceOverrideSave } from '../../../hooks/useWorkspaceOverrideSave';
+import { NO_DICTATION } from '../../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -171,6 +172,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
             disabled={isBusy}
             spellCheck={false}
             autoComplete="off"
+            {...NO_DICTATION}
             aria-label="Your own branch pattern"
             {...fieldErrorAriaOf({ id: problemId, error: problemText })}
             className="min-w-0 flex-1 font-mono text-code"
