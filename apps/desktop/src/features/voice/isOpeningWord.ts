@@ -8,7 +8,7 @@ const ENGLISH = `
   which where why how is are was were be been do does did has have had can could should would must
   might not no yes please thanks now today tomorrow yesterday only just very really maybe perhaps
   still again already almost always never every each all some any both many much more most less few
-  other another same such than too about above across against around as at by down during for from
+  other another same such than too about across against around as at by down during for from
   in inside instead into like near of off on onto out outside over through to toward under up with
   within without
   open close show check add remove make let get go give take put send write read run start stop keep
@@ -47,14 +47,11 @@ const OTHERS = `
 const BEFORE_APOSTROPHE =
   'l dell all nell sull dall un c d s m t n j qu quest quell com dov tutt anch don doesn didn isn aren wasn weren won couldn shouldn wouldn hasn haven it that there let he she we you they what who';
 
-const wordsOf = ({ word: text }: Params): ReadonlyArray<string> =>
-  text.split(/\s+/u).filter((word) => word !== '');
-
 const OPENING_WORDS: ReadonlySet<string> = new Set(
-  [ENGLISH, ITALIAN, OTHERS].flatMap((text) => wordsOf({ word: text })),
+  [ENGLISH, ITALIAN, OTHERS].join(' ').trim().split(/\s+/u),
 );
 
-const CUT_WORDS: ReadonlySet<string> = new Set(wordsOf({ word: BEFORE_APOSTROPHE }));
+const CUT_WORDS: ReadonlySet<string> = new Set(BEFORE_APOSTROPHE.split(' '));
 
 export const isOpeningWord = ({ word }: Params): boolean => {
   const [start = '', ...rest] = word.toLowerCase().split(/['\u2019]/u);
