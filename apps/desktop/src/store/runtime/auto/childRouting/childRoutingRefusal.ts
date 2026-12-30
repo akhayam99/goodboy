@@ -3,13 +3,19 @@ import type {
   OrchestratorModelOption,
   WorkflowRoutingAvailabilitySnapshot,
 } from '@goodboy/core/orchestrator';
-import { limitsChipOf, selectableModels, type HiddenModels } from '@goodboy/core/providers';
+import {
+  candidateCauseTextOf,
+  limitsChipOf,
+  selectableModels,
+  type HiddenModels,
+} from '@goodboy/core/providers';
 import type { ProviderId, ProviderLimitWindowKind, ProviderLimits } from '@goodboy/types';
 import type { WeightClass } from '@goodboy/types/weights';
 import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import type { ProviderCooldowns } from '../../../../features/providers/routing';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { formatIntl } from '../../../../shared/utils/time/formatIntl';
+import { BROWSERLESS_PROVIDERS } from './browserlessProviders';
 
 type Params = Readonly<{
   role: AutoDelegationRole;
@@ -23,6 +29,7 @@ type Params = Readonly<{
   hidden?: HiddenModels;
   refused?: HiddenModels;
   nowMs: number;
+  isInBrowser?: boolean;
   weight?: WeightClass;
   offer?: WeightClass | null;
 }>;
@@ -92,10 +99,14 @@ const providerBlockOf = ({
   hidden = {},
   refused = {},
   nowMs,
+  isInBrowser = false,
   weight,
 }: ProviderBlockParams): string => {
   if (role === 'git' && !isAutoGitConfined({ provider })) {
     return 'cannot limit its shell to git commands, so it never runs the git agent';
+  }
+  if (isInBrowser && BROWSERLESS_PROVIDERS.includes(provider)) {
+    return candidateCauseTextOf({ cause: 'no-browser' });
   }
   if (!pool.includes(provider)) {
     return 'turned off for this workspace';

@@ -75,6 +75,7 @@ const routed = ({
       fields,
       promptText: 'update the retry policy in ledger-core',
       isModelNamed,
+      isInBrowser: false,
     },
     nowMs: 0,
     turns: [],

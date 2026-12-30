@@ -69,6 +69,7 @@ const request = (fields: Record<string, unknown>): RoutingRequest => ({
   role: 'implementer',
   fields,
   promptText: 'add the ledger export to ledger-core',
+  isInBrowser: false,
 });
 
 type ResolveParams = {
@@ -222,6 +223,46 @@ describe('the model an Auto child runs on', () => {
     expect(outcome).toMatchObject({ kind: 'blocked' });
     expect(JSON.stringify(outcome)).toContain('cannot limit its shell to git commands');
   });
+
+  it.each(PROVIDER_IDS.filter((id) => id !== 'custom' && id !== 'acp'))(
+    'routes a scout in the browser on %s, or says why it cannot',
+    async (id) => {
+      useAppStore.setState({ providers: [providerInfo({ id })] });
+      const scout: RoutingRequest = { ...request({ difficulty: 'standard' }), role: 'scout' };
+
+      const reading = await resolveWith({ request: scout });
+      const inBrowser = await resolveWith({ request: { ...scout, isInBrowser: true } });
+
+      expect(reading).toMatchObject({ kind: 'ready', provider: id });
+      if (id === 'codex' || id === 'copilot' || id === 'cursor') {
+        expect(inBrowser).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+        expect(JSON.stringify(inBrowser)).toContain('cannot use the browser in a scout');
+        return;
+      }
+      expect(inBrowser).toEqual(reading);
+    },
+  );
+
+  it.each(['codex', 'copilot', 'cursor'] as const)(
+    'moves a scout in the browser off %s, also when the Lead or a lock asks for it',
+    async (id) => {
+      useAppStore.setState({
+        providers: [providerInfo({ id }), providerInfo({ id: 'anthropic' })],
+      });
+      const scout: RoutingRequest = { ...request({}), role: 'scout', isInBrowser: true };
+      const model = MODEL_CATALOGS[id][0]?.key ?? '';
+
+      const asked = await resolveWith({ request: { ...scout, fields: { provider: id, model } } });
+      const locked = await resolveWith({
+        request: { ...scout, agentLock: { provider: id, model, effort: null } },
+      });
+
+      expect(await resolveWith({ request: scout })).toMatchObject({ provider: 'anthropic' });
+      expect(asked).toMatchObject({ kind: 'ready', provider: 'anthropic', cause: 'no-browser' });
+      expect(locked).toMatchObject({ kind: 'blocked' });
+      expect(JSON.stringify(locked)).toContain('cannot use the browser in a scout');
+    },
+  );
 
   it('blocks when the conversation is not open', async () => {
     const outcome = await resolveWith({ request: { ...request({}), sessionId: aSession().id } });

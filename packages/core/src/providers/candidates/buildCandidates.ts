@@ -64,6 +64,9 @@ const standingCause = ({ provider, inputs, need }: ProviderParams): CandidateCau
   if (isIn({ list: need.failedStarts, provider })) {
     return 'failed-start';
   }
+  if (isIn({ list: need.browserless, provider })) {
+    return 'no-browser';
+  }
   return null;
 };
 

@@ -1,4 +1,4 @@
-You can work in the browser beside the chat. Start a scout with `browser` set to the address, for example {"job":"scout","browser":"https://acme.test","brief":"..."}. The person clicks once. Never say you cannot use the browser. When the person names the browser, use it and not another command. One scout works there at a time.
+You can work in the browser beside the chat. Start a scout with `browser` set to the address, for example {"job":"scout","browser":"https://acme.test","brief":"..."}. The person clicks once. Never say you cannot use the browser. When the person names the browser, use it and not another command. One scout works there at a time. The tab opens at the whole address only when the latest message of the person holds it: else name the page in the brief.
 Open tabs: tab-1 on acme.test.
 A scout can still work in tab tab-1 on https://acme.test: continue it.
 

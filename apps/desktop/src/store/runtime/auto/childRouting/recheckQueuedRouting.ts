@@ -1,4 +1,4 @@
-import type { AutoDelegationRole } from '@goodboy/core/auto';
+import { browserAskOf, type AutoDelegationRole } from '@goodboy/core/auto';
 import type { CandidateCause } from '@goodboy/core/providers';
 import {
   patchQueuedAutoDelegationRoutingStatement,
@@ -8,6 +8,7 @@ import {
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import type { AgentVerbContext } from '../verbContext';
 import { askedEffortOf } from './askedEffortOf';
+import { BROWSERLESS_PROVIDERS } from './browserlessProviders';
 import { inputRefsOf } from './inputRefsOf';
 import { routingPickOf } from './routingPickOf';
 import { failedStartsOf } from './failedStartsOf';
@@ -23,6 +24,7 @@ const REPLACING_CAUSES: ReadonlyArray<CandidateCause> = [
   'budget',
   'outside-run',
   'failed-start',
+  'no-browser',
   'no-access',
 ];
 
@@ -52,6 +54,7 @@ export const recheckQueuedRouting = async ({
     role,
     inputs: inputRefsOf({ delegation }),
   });
+  const isInBrowser = browserAskOf({ request: delegation.request }) !== null;
   const outcome = await ctx.ports.resolveRouting({
     sessionId: tree.sessionId,
     role,
@@ -65,10 +68,16 @@ export const recheckQueuedRouting = async ({
     promptText: textFieldOf({ source: delegation.request, key: 'task' }) ?? '',
     writerFamily,
     failedStarts,
+    isInBrowser,
   });
   const stored = textFieldOf({ source: routing, key: 'provider' });
   const isStoredFailed = stored !== null && failedStarts.some((provider) => provider === stored);
-  if (outcome.kind === 'blocked' && (isStoredFailed || outcome.cause === 'no-access')) {
+  const isStoredOutOfBrowser =
+    isInBrowser && BROWSERLESS_PROVIDERS.some((provider) => provider === stored);
+  if (
+    outcome.kind === 'blocked' &&
+    (isStoredFailed || isStoredOutOfBrowser || outcome.cause === 'no-access')
+  ) {
     return { kind: 'blocked', code: outcome.code, message: outcome.message };
   }
   if (

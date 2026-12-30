@@ -12,6 +12,9 @@ use tauri::{
     WebviewWindowBuilder, Window, Wry,
 };
 
+use crate::browser::act::acts::Actor;
+use crate::browser::act::facts::Verb;
+use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
 use crate::browser::guard::label_of;
 use crate::browser::host::{close_session, close_tab, open_tab, OpenTab, TabBounds};
 use crate::browser::lifecycle::{hide_tab, show_tab};
@@ -20,9 +23,10 @@ use crate::browser::popup::{
     MAX_HIDDEN_POPUPS, POPUP_REFUSED_EVENT, TAB_ENDED_EVENT, TAB_OPENED_EVENT,
 };
 use crate::browser::profile::ProfileId;
-use crate::browser::registry::{BrowserRegistry, TabFacts};
+use crate::browser::registry::{BrowserRegistry, SiteLend, TabFacts};
 use crate::browser::BrowserProfiles;
 use crate::platform::web_act::{run_act, ActCall};
+use crate::query_bridge::protocol::BridgeError;
 use crate::util::{lock_or_recover, now_ms, uuid_v4};
 
 const PROBE_ENV: &str = "GOODBOY_POPUP_PROBE";
@@ -78,6 +82,24 @@ const PLAIN: &str = "<!doctype html><title>Plain</title><p>plain</p>";
 const AUTO: &str = r#"<!doctype html><title>Auto</title>
 <script>window.result='waiting';setTimeout(()=>{window.result=window.open('IDP/plain')===null?'refused':'opened'},300)</script>"#;
 
+const ORDERS: &str = r#"<!doctype html><html lang=en><title>Harborline orders</title>
+<button id=more aria-expanded=false style="width:200px;height:40px">Show filters</button>
+<label for=order>Find an order</label><input id=order type=search style="width:200px;height:30px">
+<a id=next href="/order-42" style="display:block;width:200px;height:30px">Order 42</a>
+<script>window.pressed=0;
+more.onclick=()=>{pressed+=1;more.setAttribute('aria-expanded',String(pressed%2===1))}</script>"#;
+
+const ORDER: &str = "<!doctype html><html lang=en><title>Order 42</title><p>Northwind</p>";
+
+const ISSUES: &str = r#"<!doctype html><html lang=en><title>Acme issues</title>
+<div id=app></div>
+<script>window.made=[];
+const size='style="display:block;width:200px;height:40px"';
+const issue=()=>{app.innerHTML=`<div id=name contenteditable=true role=textbox aria-label="Issue title" ${size}></div><button id=create type=button ${size}>Create issue</button>`;
+app.querySelector('#create').onclick=()=>{made.push(app.querySelector('#name').innerText)}};
+app.innerHTML=`<a id=row href="/issue-7" ${size}>Issue 7</a>`;
+app.querySelector('#row').onclick=(e)=>{e.preventDefault();history.pushState({},'','/issue-7');document.title='Issue 7';issue()}</script>"#;
+
 const NATIVE_CLOSE: &str = "<!doctype html><title>Alone</title><p>alone</p>";
 
 fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
@@ -99,6 +121,9 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/plain" => (PLAIN, ""),
         "/auto" => (AUTO, ""),
         "/alone" => (NATIVE_CLOSE, ""),
+        "/orders" => (ORDERS, ""),
+        "/order-42" => (ORDER, ""),
+        "/issues" => (ISSUES, ""),
         _ => return None,
     };
     Some(found)
@@ -470,6 +495,170 @@ fn an_agent_press(probe: &Probe) {
     probe.end("press");
 }
 
+struct Scout<'a> {
+    probe: &'a Probe,
+    tab: String,
+    session: &'static str,
+}
+
+impl Scout<'_> {
+    fn ref_of(&self, name: &str) -> String {
+        let answer = live::list(
+            &self.probe.app,
+            ListCall {
+                tab_id: &self.tab,
+                session_id: self.session,
+                role: "scout",
+            },
+        )
+        .expect("controls");
+        answer["controls"]
+            .as_array()
+            .and_then(|rows| rows.iter().find(|row| row["name"] == name))
+            .and_then(|row| row["ref"].as_str())
+            .unwrap_or_else(|| panic!("no control named {name} in {answer}"))
+            .to_string()
+    }
+
+    fn act(
+        &self,
+        verb: Verb,
+        reference: &str,
+        text: Option<&str>,
+    ) -> Result<serde_json::Value, BridgeError> {
+        live::act(
+            &self.probe.app,
+            LiveAct {
+                actor: Actor {
+                    session_id: self.session.to_string(),
+                    turn: None,
+                    run_id: None,
+                },
+                tab_id: &self.tab,
+                verb,
+                reference,
+                text,
+                option: None,
+                to: None,
+            },
+        )
+    }
+
+    fn click(&self, reference: &str) -> Result<serde_json::Value, BridgeError> {
+        self.act(Verb::Click, reference, None)
+    }
+
+    fn answered(&self, asked: &serde_json::Value, is_allowed: bool) {
+        assert_eq!(asked["state"], "asked", "{asked}");
+        std::thread::sleep(QUIET);
+        live::answer(
+            &self.probe.app,
+            AnswerCall {
+                tab_id: &self.tab,
+                session_id: self.session,
+                ask_id: asked["ask"].as_str().expect("an ask"),
+                is_allowed,
+            },
+        )
+        .expect("an answer");
+    }
+}
+
+fn lent<'a>(probe: &'a Probe, session: &'static str, path: &str) -> Scout<'a> {
+    let tab = probe.open(session, &format!("{}{path}", probe.sites.site));
+    probe
+        .registry()
+        .begin_site_lend(SiteLend {
+            tab_id: &tab,
+            session_id: session,
+            site: &probe.sites.site,
+            can_act: true,
+            now_ms: now_ms(),
+        })
+        .expect("lent");
+    Scout {
+        probe,
+        tab,
+        session,
+    }
+}
+
+fn a_scout_works_in_a_lent_tab(probe: &Probe) {
+    let scout = lent(probe, "scout", "/orders");
+    let tab = scout.tab.clone();
+
+    let filters = scout.ref_of("Show filters");
+    let clicked = scout
+        .click(&filters)
+        .expect("a click on a control just read");
+    assert_eq!(clicked["state"], "done");
+    assert_eq!(probe.eval(&tab, "pressed"), 1);
+    assert_eq!(scout.ref_of("Show filters"), filters);
+    let find = scout.ref_of("Find an order");
+    scout
+        .act(Verb::Type, &find, Some("Northwind"))
+        .expect("types");
+    assert_eq!(probe.eval(&tab, "order.value"), "Northwind");
+    println!("ok a Scout reads the controls, then clicks and types in the ones it read");
+
+    probe.eval(&tab, "window.old=true,location.reload(),1");
+    wait_for("the page again", || {
+        let read = probe.try_eval(&tab, "document.readyState+typeof window.old")?;
+        (read == "completeundefined").then_some(())
+    });
+    let stale = scout
+        .click(&filters)
+        .expect_err("a control of the old page");
+    assert!(stale.message.contains("is gone"), "{}", stale.message);
+    assert_eq!(probe.eval(&tab, "pressed"), 0);
+    scout
+        .click(&scout.ref_of("Show filters"))
+        .expect("the retry after controls");
+    assert_eq!(probe.eval(&tab, "pressed"), 1);
+    println!("ok a control of an old page is gone, and the retry after controls works");
+
+    scout
+        .click(&scout.ref_of("Order 42"))
+        .expect("a link inside the site");
+    wait_for("the order", || {
+        (probe.try_eval(&tab, "document.title")? == "Order 42").then_some(())
+    });
+    println!("ok a link inside the site opens its page");
+
+    close_tab(&probe.app, &tab).expect("closes");
+    assert!(scout.click(&filters).is_err());
+    println!("ok a tab closed in the middle answers with a refusal");
+    probe.end("scout");
+}
+
+fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
+    let scout = lent(probe, "asks", "/issues");
+    let opened = scout.click(&scout.ref_of("Issue 7")).expect("a link");
+    assert_eq!(opened["path"], "/issue-7");
+    assert_eq!(opened["changed"], true);
+    println!("ok a link the page opens by itself");
+
+    let name = scout.ref_of("Issue title");
+    let create = scout.ref_of("Create issue");
+    let typing = scout
+        .act(Verb::Type, &name, Some("Northwind export"))
+        .expect("asks to type");
+    scout.answered(&typing, true);
+    assert_eq!(
+        probe.eval(&scout.tab, "app.querySelector('#name').innerText"),
+        "Northwind export"
+    );
+    scout.answered(&scout.click(&create).expect("asks"), false);
+    assert_eq!(probe.eval(&scout.tab, "made.length"), 0);
+    scout.answered(&scout.click(&create).expect("asks again"), true);
+    assert_eq!(
+        probe.eval(&scout.tab, "made"),
+        serde_json::json!(["Northwind export"])
+    );
+    println!("ok a yes types and presses once, a no presses nothing");
+    probe.end("asks");
+}
+
 fn refusals(probe: &Probe) {
     let opener = probe.open("full", &format!("{}/", probe.sites.site));
     probe.click(&opener, "bad");
@@ -588,6 +777,8 @@ fn drive(probe: &Probe) {
     from_a_frame(probe);
     without_a_click(probe);
     an_agent_press(probe);
+    a_scout_works_in_a_lent_tab(probe);
+    a_scout_presses_what_a_person_allowed(probe);
     refusals(probe);
     guards_of_a_popup(probe);
     a_plain_tab_does_not_close_itself(probe);

@@ -191,5 +191,5 @@ fido looks: - look.said(meeting: meeting object, query: text, why: one of whoSai
 fido reads: Fido can read your meetings
 fido box: Tell or ask Fido. Hold fn to talk.
 fido box: Ask for anything, or hold fn and speak
-lead lead: You can work in the browser beside the chat. Start a scout with `browser` set to the address, for example {"job":"scout","browser":"https://acme.test","brief":"..."}. The person clicks once. Never say you cannot use the browser. When the person names the browser, use it and not another command. One scout works there at a time.
+lead lead: You can work in the browser beside the chat. Start a scout with `browser` set to the address, for example {"job":"scout","browser":"https://acme.test","brief":"..."}. The person clicks once. Never say you cannot use the browser. When the person names the browser, use it and not another command. One scout works there at a time. The tab opens at the whole address only when the latest message of the person holds it: else name the page in the brief.
 lead plain: Work in the browser beside the chat goes to the Lead. When the person asks you for it, tell them to ask the Lead, never that it cannot be done.

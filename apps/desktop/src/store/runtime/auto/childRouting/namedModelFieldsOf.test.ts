@@ -16,6 +16,7 @@ const requestNaming = ({ model }: NamingParams): RoutingRequest => ({
   fields: { model },
   promptText: 'review the ledger export in ledger-core',
   isModelNamed: true,
+  isInBrowser: false,
 });
 
 describe('the name the Lead writes back for a model', () => {

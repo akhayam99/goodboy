@@ -372,6 +372,8 @@ Because of this check, the block does not appear before the listener is up or af
 
 **Codex can't call Goodboy on Windows.** Its sandbox runs a command with a restricted token, and the DACL of the pipe names the user alone, so the call ends with `Access is denied`. Codex 0.180.0 answers this in its read only sandbox and in the one that writes to the workspace. The pipe stays as narrow as it is. `canCallGoodboyOnWindows` in `PROVIDER_FLAGS` holds this one fact and `canCallGoodboy` reads it: the turn then gets no list of verbs, one line tells the agent not to run the call, and the model picker says that Codex can't use your connected tools. A report to the Lead still works, because it travels in the agent's own text.
 
+**A reading role on Codex can't call it on macOS either.** `-s read-only` refuses the socket with `Operation not permitted (os error 1)`. Cursor's plan mode rejects the command before it runs. Browser work leaves both out ([auto/providers.md](auto/providers.md)).
+
 **On Windows a caller is known by its job, not by its parents.** Every run is a [Job Object](architecture/processes.md) that holds what it starts, and a caller belongs to the turn whose job it is in (`Watch` in `proc/tree/windows.rs`). A shell, a Node script or a parent that already ended makes no difference. A process in no job of a turn gets `caller_unknown`, like one outside every tree on macOS.
 
 ### Code map
