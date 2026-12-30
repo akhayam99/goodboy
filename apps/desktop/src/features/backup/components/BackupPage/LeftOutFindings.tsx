@@ -5,7 +5,10 @@ import { SECRET_KIND_LABEL } from '../../../settings/components/SettingsStudio/S
 type Props = {
   readonly findings: ReadonlyArray<LeftOutFinding>;
   readonly leaveOut: ReadonlyArray<string>;
-  readonly onChange: (params: { readonly fingerprint: string; readonly included: boolean }) => void;
+  readonly onChange: (params: {
+    readonly fingerprint: string;
+    readonly isIncluded: boolean;
+  }) => void;
 };
 
 export const LeftOutFindings = ({ findings, leaveOut, onChange }: Props) => {
@@ -38,7 +41,7 @@ export const LeftOutFindings = ({ findings, leaveOut, onChange }: Props) => {
                   variant="secondary"
                   size="sm"
                   onClick={() =>
-                    onChange({ fingerprint: finding.fingerprint, included: isLeftOut })
+                    onChange({ fingerprint: finding.fingerprint, isIncluded: isLeftOut })
                   }
                 >
                   {isLeftOut ? 'Include it' : 'Leave it out'}

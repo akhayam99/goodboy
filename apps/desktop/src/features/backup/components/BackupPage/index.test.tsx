@@ -167,7 +167,7 @@ describe('BackupPage', () => {
 
     expect(state.setBackupFindingIncluded).toHaveBeenCalledWith({
       fingerprint: 'fp-1',
-      included: true,
+      isIncluded: true,
     });
   });
 
