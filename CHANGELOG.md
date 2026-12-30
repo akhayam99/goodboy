@@ -23,7 +23,7 @@ This release keeps your mail fresh by itself, and checks your key when you add a
 
 Goodboy now reads your mail every five minutes. It also reads it when you come back to the window, when the Mac wakes up and when the network is back. A line beside the title says how long ago that was.
 
-We added **Refresh mail** beside the title too. It reads at once and asks the Mail app of your Mac to fetch. Press `⌘R`, pick it in the palette or tell Fido "refresh my mail".
+We added **Refresh mail** beside the title too. It reads at once and asks the Mail app of your Mac to fetch. Press `⌘R` on the Mail page, pick it in the palette or tell Fido "refresh my mail".
 
 ### Improved
 
