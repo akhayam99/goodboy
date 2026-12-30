@@ -53,11 +53,11 @@ export const TeamReplyForm = ({
   const boxRef = useRef<HTMLDivElement>(null);
   useEscapeLayer(onClose);
   useEffect(() => {
-    if (!isAsked || !canDraft) {
+    if (!isAsked || !canDraft || reply?.step === 'sending' || reply?.step === 'unsure') {
       return;
     }
     const ask = takeTeamAsk(place);
-    if (ask === null || reply?.step === 'sending' || reply?.step === 'unsure') {
+    if (ask === null) {
       return;
     }
     drafting.stop();
