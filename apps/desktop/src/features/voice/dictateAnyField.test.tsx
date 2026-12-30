@@ -35,6 +35,7 @@ type FormProps = {
 
 let store: StoryStore;
 const sent = vi.fn<(text: string) => void>();
+const left = vi.fn();
 const reportError = vi.fn(async () => undefined);
 
 const Form = ({ kind, initial = '', maxLength, isReadOnly = false }: FormProps) => {
@@ -69,6 +70,9 @@ const Form = ({ kind, initial = '', maxLength, isReadOnly = false }: FormProps) 
         <Textarea {...shared} onChange={(event) => setText(event.target.value)} />
       )}
       <output>{text}</output>
+      <Button variant="ghost" onClick={left}>
+        Back
+      </Button>
       <Button onClick={send}>Send</Button>
     </div>
   );
@@ -106,6 +110,7 @@ beforeEach(async () => {
   await resetStoryStore();
   finishedDictations.clear();
   sent.mockReset();
+  left.mockReset();
   reportError.mockClear();
   store.setState({ reportError });
 });
@@ -163,6 +168,16 @@ describe('dictating into any text field', () => {
     expect(shown()).toBe('Open the diff.');
     fireEvent.keyDown(element, { key: 'z', metaKey: true });
     expect(shown()).toBe('');
+  });
+
+  it('undoes nothing once the same field stands for another page', () => {
+    render(<Form kind="textarea" />);
+    const element = fieldAt({ start: 0 });
+    dictateInto({ element }).hear({ words: 'Open the diff.', isFinal: true });
+    const session = aSession({ goal: 'Fix the export' });
+    act(() => store.setState({ sessions: [session], currentSessionId: session.id }));
+    expect(fireEvent.keyDown(element, { key: 'z', metaKey: true })).toBe(true);
+    expect(shown()).toBe('Open the diff.');
   });
 
   it('writes in an editable text and turns a new line into a space only in one line fields', () => {
@@ -245,6 +260,19 @@ describe('a field that changes while words arrive', () => {
     expect(element.selectionStart).toBe(1);
   });
 
+  it('leaves the caret at the end of the text when the person put it there', async () => {
+    render(<Form kind="input" initial="Ask today" />);
+    const element = fieldAt({ start: 3 });
+    const { hear } = dictateInto({ element });
+    hear({ words: 'about' });
+    await frame();
+    act(() => element.setSelectionRange(element.value.length, element.value.length));
+    hear({ words: 'about the export', isFinal: true });
+    await frame();
+    expect(shown()).toBe('Ask about the export today');
+    expect(element.selectionStart).toBe(shown().length);
+  });
+
   it('writes after a composed letter is finished, never over it', async () => {
     render(<Form kind="textarea" />);
     const element = fieldAt({ start: 0 });
@@ -324,6 +352,17 @@ describe('two holds in a row', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it('keeps the order they were said in when the second ends first', () => {
+    render(<Form kind="textarea" />);
+    const element = fieldAt({ start: 0 });
+    const first = dictateInto({ element });
+    const second = dictateInto({ element });
+    second.hear({ words: 'Then merge.', isFinal: true });
+    first.hear({ words: 'Open the diff.', isFinal: true });
+    expect(shown()).toBe('Open the diff. Then merge.');
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('keeps both phrases and what the person types while both are open', () => {
     render(<Form kind="textarea" />);
     const element = fieldAt({ start: 0 });
@@ -368,6 +407,16 @@ describe('sending while words are still due', () => {
     expect(sent).toHaveBeenCalledTimes(1);
     byButton.hear({ words: 'Then merge', isFinal: true });
     await waitFor(() => expect(sent.mock.calls).toEqual([['Open the diff'], ['Then merge']]));
+  });
+
+  it('lets a button that sends nothing act at once', () => {
+    render(<Form kind="input" />);
+    const element = fieldAt({ start: 0 });
+    const { hear } = dictateInto({ element });
+    hear({ words: 'Open the' });
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(left).toHaveBeenCalledTimes(1);
+    expect(store.getState().voiceDictation).not.toBeNull();
   });
 
   it('keeps the new line of an Enter in a text of many lines', async () => {

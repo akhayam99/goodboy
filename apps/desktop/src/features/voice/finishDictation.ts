@@ -11,7 +11,7 @@ type Params = {
 };
 
 export const finishDictation = ({ hold, heard, language, getState }: Params): void => {
-  const { fieldId, element, field, captureId, before, selected, after, applied } = hold;
+  const { fieldId, element, field, place, captureId, before, selected, after, applied } = hold;
   if (applied === null) {
     return;
   }
@@ -22,6 +22,7 @@ export const finishDictation = ({ hold, heard, language, getState }: Params): vo
     name: field.name,
     element: new WeakRef(element),
     field,
+    place,
     captureId,
     heard,
     language,

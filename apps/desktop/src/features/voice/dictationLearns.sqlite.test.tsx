@@ -17,6 +17,7 @@ import { Button, Input, Textarea } from '@goodboy/ui';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  injectDbFault,
   openStorySqlite,
   resetStoryStore,
   type StoryStore,
@@ -227,6 +228,51 @@ describe('when the corrections are read', () => {
     await leaveField();
     await settled();
     expect(store.getState().voiceWordHint).toBeNull();
+  });
+
+  it('counts one correction of a phrase that was said again over the old one', async () => {
+    render(<Form kind="textarea" />);
+    say({ words: 'Please open ledger core today' });
+    const field = fieldOf();
+    await caretSettled();
+    act(() => field.setSelectionRange(0, field.value.length));
+    dictateInto({ element: field }).hear({
+      words: 'Please open ledger core today',
+      isFinal: true,
+    });
+    await replace({ from: 'ledger core', to: 'ledger-core' });
+    await leaveField();
+    await seenOnce();
+    await settled();
+    expect(listed()).toEqual([]);
+  });
+
+  it('takes no spoken word for a correction when the person types later', async () => {
+    render(<Form kind="textarea" />);
+    say({ words: 'Please open ledger core today' });
+    const field = fieldOf();
+    await caretSettled();
+    act(() => field.setSelectionRange(12, 23));
+    dictateInto({ element: field }).hear({ words: 'ledger-core', isFinal: true });
+    await caretSettled();
+    await userEvent.type(field, ' or tomorrow');
+    await leaveField();
+    await settled();
+    expect(store.getState().voiceWordHint).toBeNull();
+  });
+
+  it('counts a correction again at the next edit when it could not be saved', async () => {
+    render(<Form kind="textarea" />);
+    say({ words: 'Please open ledger core today' });
+    await replace({ from: 'ledger core', to: 'ledger-core' });
+    injectDbFault({ match: /settings/ });
+    await leaveField();
+    await settled();
+    expect(store.getState().voiceWordHint).toBeNull();
+    await userEvent.type(fieldOf(), ' or tomorrow');
+    await leaveField();
+    await seenOnce();
+    expect(store.getState().voiceWordHint?.word).toBe('ledger-core');
   });
 
   it('learns nothing when the correction is taken back, or the text is sent as it was', async () => {

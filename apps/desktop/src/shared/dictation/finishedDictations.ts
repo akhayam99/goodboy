@@ -5,6 +5,7 @@ export type FinishedDictation = {
   readonly name: string;
   readonly element: WeakRef<HTMLElement>;
   readonly field: DictationField;
+  readonly place: string;
   readonly captureId: string | null;
   readonly heard: string;
   readonly language: string;

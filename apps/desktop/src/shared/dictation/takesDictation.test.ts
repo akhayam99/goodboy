@@ -57,6 +57,10 @@ const REFUSED: ReadonlyArray<readonly [string, string]> = [
     'a field beside a password with no mark',
     '<form><input data-field aria-label="Server"><input type="password" aria-label="x"></form>',
   ],
+  [
+    'a field in a part of a form whose password is outside that part',
+    '<form><fieldset><input data-field aria-label="Server"></fieldset><input type="password"></form>',
+  ],
 ];
 
 afterEach(() => {

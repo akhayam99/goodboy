@@ -20,9 +20,18 @@ type EnterParams = {
   readonly event: KeyboardEvent;
 };
 
+type ButtonParams = {
+  readonly button: HTMLButtonElement;
+};
+
 type ClickParams = {
   readonly event: MouseEvent;
 };
+
+const SENDING_VARIANTS: ReadonlySet<string> = new Set(['primary', 'secondary', 'danger']);
+
+const isSendButton = ({ button }: ButtonParams): boolean =>
+  button.getAttribute('type') === 'submit' || SENDING_VARIANTS.has(button.dataset['variant'] ?? '');
 
 const isEnter = ({ event }: EnterParams): boolean =>
   event.key === 'Enter' && !event.shiftKey && !event.altKey && !event.isComposing;
@@ -101,7 +110,7 @@ export const waitToSend = ({ hold }: Params): (() => void) => {
 
   const onClick = ({ event }: ClickParams): void => {
     const button = event.target instanceof Element ? event.target.closest('button') : null;
-    if (button !== null) {
+    if (button !== null && isSendButton({ button })) {
       later({ event, send: () => button.click() });
     }
   };

@@ -30,7 +30,9 @@ export const watchUndo = ({ element }: Params): void => {
       .reverse()
       .find(
         (finished) =>
-          finished.element.deref() === element && finished.value === finished.field.getValue(),
+          finished.element.deref() === element &&
+          finished.place === finished.field.getPlace() &&
+          finished.value === finished.field.getValue(),
       );
     if (last === undefined) {
       return;
