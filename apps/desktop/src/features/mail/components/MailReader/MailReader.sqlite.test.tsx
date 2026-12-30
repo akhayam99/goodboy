@@ -527,3 +527,36 @@ describe('the reader', () => {
     expect(screen.queryByText('Signed by northwind.example')).toBeNull();
   });
 });
+
+describe('the text of a mail', () => {
+  it('says that a mail holds no text, and gives no size it does not know', async () => {
+    const files = [
+      { name: 'plan.jpg', mimeType: 'image/jpeg', size: 0 },
+      { name: 'terms.pdf', mimeType: 'application/pdf', size: 2048 },
+    ];
+    await openMail({ message: { text: '', attachments: files } });
+
+    await screen.findByText('This mail has no text', undefined, WAIT);
+    screen.getByText('Not opened');
+    screen.getByText('2.0 KB, not opened');
+  });
+
+  it('never says that there is no text when it holds back what the sender wrote', async () => {
+    await openMail({
+      message: { text: '', hasFormatted: true },
+      whole: () => wholeOf({ text: { ...PLAIN, text: '' }, undrawn: 'Words nobody can judge.' }),
+    });
+
+    await screen.findByText("This mail can't be shown here", undefined, WAIT);
+    expect(screen.queryByText('This mail has no text')).toBeNull();
+  });
+
+  it('lets each paragraph run in the direction it is written', async () => {
+    await openMail({
+      message: { text: 'Can you check it?\n\n\u0645\u0631\u062d\u0628\u0627\u060c' },
+    });
+
+    const line = await screen.findByText('\u0645\u0631\u062d\u0628\u0627\u060c', undefined, WAIT);
+    expect(line.closest('[dir]')?.getAttribute('dir')).toBe('auto');
+  });
+});

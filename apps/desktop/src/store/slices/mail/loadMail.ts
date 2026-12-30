@@ -5,6 +5,7 @@ import type { SliceDeps } from '../../slice-types';
 import { mailAnswerOf } from './mailAnswerOf';
 import { mailListKeptOf } from './mailListKeptOf';
 import { mailWrites } from './mailWrites';
+import { setMailSlow } from './setMailSlow';
 import { shownMailAccountsOf } from './shownMailAccountsOf';
 import type { LoadMailParams, MailFilling } from './types';
 
@@ -31,12 +32,6 @@ const breathe = (): Promise<void> =>
   new Promise((resolve) => {
     setTimeout(resolve, BREATH_MS);
   });
-
-type SlowParams = Pick<SliceDeps, 'set'> &
-  Pick<LoadMailParams, 'workspaceId'> & { readonly isSlow: boolean };
-
-const setMailSlow = ({ set, workspaceId, isSlow }: SlowParams): void =>
-  set((state) => ({ mailSlow: { ...state.mailSlow, [workspaceId]: isSlow } }));
 
 const readMail = async ({
   set,

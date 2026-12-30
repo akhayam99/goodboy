@@ -2,7 +2,6 @@ import type { WorkspaceId } from '@goodboy/types';
 import { PaneShell, SearchField, SkeletonRows, useEscapeLayer } from '@goodboy/ui';
 import { useCallback, useMemo, useState } from 'react';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
-import { useListKeys } from '../../../../shared/hooks/useListKeys';
 import { useReloadSurface } from '../../../../shared/hooks/useReloadSurface';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
@@ -10,12 +9,15 @@ import { PageGuideButton } from '../../../help/PageGuideButton';
 import { useMailActions } from '../../hooks/useMailActions';
 import { useMailAsk } from '../../hooks/useMailAsk';
 import { useMailInbox } from '../../hooks/useMailInbox';
+import { useMailKeys } from '../../hooks/useMailKeys';
 import { useMailOpening } from '../../hooks/useMailOpening';
 import { useMailSelection } from '../../hooks/useMailSelection';
 import { hasMailOnBoard } from '../../view/hasMailOnBoard';
 import { mailBoardOf } from '../../view/mailBoardOf';
 import { mailReadingLineOf } from '../../view/mailReadingLineOf';
-import type { MailKnownSender, MailPileName, MailZone } from '../../view/mailViewTypes';
+import type { MailOpenPile } from '../../view/mailEntryTypes';
+import { mailHomeEntriesOf } from '../../view/mailHomeEntriesOf';
+import type { MailKnownSender, MailZone } from '../../view/mailViewTypes';
 import { MailAccounts } from '../../connect/MailAccounts';
 import { MailConnectedNote } from '../../connect/MailConnectedNote';
 import { MailFirstRun } from '../../connect/MailFirstRun';
@@ -46,8 +48,7 @@ export const MailPage = ({ workspaceId }: Props) => {
   const actions = useMailActions();
   const hides = useAppStore((state) => state.mailHides);
   const [search, setSearch] = useState<string | null>(null);
-  const [openPile, setOpenPile] = useState<MailPileName | null>(null);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [openPile, setOpenPile] = useState<MailOpenPile | null>(null);
   const board = useMemo(
     () =>
       read.view === null
@@ -74,58 +75,11 @@ export const MailPage = ({ workspaceId }: Props) => {
 
   useEscapeLayer(() => setSearch(null), search !== null && selection.entry === null);
 
-  const onHome =
-    board === null
-      ? []
-      : [
-          ...board.you,
-          ...(folded.includes('know') ? [] : board.know),
-          ...(folded.includes('away')
-            ? []
-            : board.piles.flatMap((pile) => (pile.name === openPile ? pile.entries : []))),
-        ];
-  const reachable = selection.group?.entries ?? onHome;
-  const entryOf = useCallback(
-    (key: string) => reachable.find((entry) => entry.key === key),
-    [reachable],
-  );
-  const moveTo = useCallback(
-    (key: string) => {
-      setCursor(key);
-      const entry = entryOf(key);
-      if (selection.entry !== null && entry !== undefined) {
-        selection.open({ entry });
-      }
-    },
-    [entryOf, selection],
-  );
-  const openAt = useCallback(
-    (key: string) => {
-      const entry = entryOf(key);
-      if (entry !== undefined) {
-        selection.open({ entry });
-      }
-    },
-    [entryOf, selection],
-  );
-  const dismissAt = useCallback(
-    (key: string) => {
-      const entry = selection.entry?.key === key ? selection.entry : entryOf(key);
-      if (entry !== undefined) {
-        void actions.done({ entry });
-      }
-    },
-    [entryOf, actions, selection],
-  );
-  const startSearch = useCallback(() => setSearch((current) => current ?? ''), []);
-
-  useListKeys({
-    keys: reachable.map((entry) => entry.key),
-    selectedKey: selection.entry?.key ?? cursor,
-    onSelect: moveTo,
-    onActivate: openAt,
-    onDismiss: dismissAt,
-    onSearch: startSearch,
+  const cursor = useMailKeys({
+    entries: mailHomeEntriesOf({ board, folded, openPile }),
+    selection,
+    actions,
+    onSearch: () => setSearch((current) => current ?? ''),
   });
 
   useReloadSurface({
@@ -237,15 +191,14 @@ export const MailPage = ({ workspaceId }: Props) => {
                       board={board}
                       isReadWhole={read.isReadWhole}
                       hasMail={read.messages.length > 0}
+                      isSearching={(search ?? '').trim() !== ''}
                       folded={folded}
                       openPile={openPile}
                       cursor={cursor}
                       actions={actions}
                       onOpen={selection.open}
                       onToggleZone={toggleZone}
-                      onTogglePile={(name) =>
-                        setOpenPile((current) => (current === name ? null : name))
-                      }
+                      onOpenPile={setOpenPile}
                     />
                     <MailSentMissing accountIds={read.sentMissing} />
                     <MailMissing read={read} />

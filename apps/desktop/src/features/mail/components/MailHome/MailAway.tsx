@@ -1,6 +1,6 @@
 import type { MailActions } from '../../hooks/useMailActions';
-import type { MailBoard } from '../../view/mailEntryTypes';
-import type { MailPileName } from '../../view/mailViewTypes';
+import type { MailBoard, MailOpenPile } from '../../view/mailEntryTypes';
+import { mailPileShownOf } from '../../view/mailPileShownOf';
 import { ZoneHead } from '../../../../shared/components/ZoneHead';
 import type { MailOpen } from '../mailOpenTypes';
 import { MailHiddenRows } from './MailHiddenRows';
@@ -9,12 +9,12 @@ import { MailPileRow } from './MailPileRow';
 type Props = {
   readonly board: MailBoard;
   readonly isFolded: boolean;
-  readonly openPile: MailPileName | null;
+  readonly openPile: MailOpenPile | null;
   readonly cursor: string | null;
   readonly actions: MailActions;
   readonly onOpen: MailOpen;
   readonly onToggle: () => void;
-  readonly onTogglePile: (name: MailPileName) => void;
+  readonly onOpenPile: (openPile: MailOpenPile | null) => void;
 };
 
 export const MailAway = ({
@@ -25,7 +25,7 @@ export const MailAway = ({
   actions,
   onOpen,
   onToggle,
-  onTogglePile,
+  onOpenPile,
 }: Props) => (
   <section aria-label="Put away" className="flex min-w-0 flex-col gap-tight">
     <ZoneHead
@@ -43,9 +43,13 @@ export const MailAway = ({
           <MailPileRow
             key={pile.name}
             pile={pile}
-            isOpen={openPile === pile.name}
+            isOpen={openPile?.name === pile.name}
+            shown={mailPileShownOf({ pile, openPile })}
             cursor={cursor}
-            onToggle={() => onTogglePile(pile.name)}
+            onToggle={() =>
+              onOpenPile(openPile?.name === pile.name ? null : { name: pile.name, isWhole: false })
+            }
+            onShowAll={() => onOpenPile({ name: pile.name, isWhole: true })}
             onHide={() => void actions.hide({ kind: 'pile', value: pile.name })}
             onOpen={onOpen}
           />

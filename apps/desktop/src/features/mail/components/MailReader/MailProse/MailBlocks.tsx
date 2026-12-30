@@ -20,7 +20,7 @@ export const MailBlocks = ({ blocks, sender, isLinkOff }: Props) => {
       return (
         <ul key={index} className="flex min-w-0 flex-col gap-tight">
           {group.map((item, position) => (
-            <li key={position} className="flex min-w-0 gap-tight">
+            <li key={position} dir="auto" className="flex min-w-0 gap-tight">
               <span className="min-w-4 shrink-0 text-muted-foreground">{item.mark}</span>
               <div className="min-w-0 flex-1 whitespace-pre-wrap">
                 <MailRuns runs={item.runs} ends={ends} sender={sender} isLinkOff={isLinkOff} />
@@ -32,11 +32,11 @@ export const MailBlocks = ({ blocks, sender, isLinkOff }: Props) => {
     }
     const runs = <MailRuns runs={first.runs} ends={ends} sender={sender} isLinkOff={isLinkOff} />;
     return first.kind === 'title' ? (
-      <h3 key={index} className="min-w-0 text-heading">
+      <h3 key={index} dir="auto" className="min-w-0 text-heading">
         {runs}
       </h3>
     ) : (
-      <div key={index} className="min-w-0 whitespace-pre-wrap">
+      <div key={index} dir="auto" className="min-w-0 whitespace-pre-wrap">
         {runs}
       </div>
     );

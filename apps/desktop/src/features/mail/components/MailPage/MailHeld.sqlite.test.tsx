@@ -122,6 +122,24 @@ const DANA = mailOf({
   text: 'Can you come on Friday?',
   hoursAgo: 2,
 });
+const LEE = mailOf({
+  uid: 10,
+  from: 'lee@northwind.example',
+  name: 'Lee Marsh',
+  subject: 'The keys',
+  text: 'Can you bring the keys?',
+  hoursAgo: 1,
+});
+const FIVE = [21, 22, 23, 24, 25].map((uid) =>
+  mailOf({
+    uid,
+    from: `no-reply@cascadia${uid}.example`,
+    name: `Cascadia ${uid}`,
+    subject: `Terms ${uid}`,
+    text: `The terms number ${uid}.`,
+    hoursAgo: 80 + uid,
+  }),
+);
 const NEWS = [11, 12, 13].map((uid) =>
   mailOf({
     uid,
@@ -170,6 +188,15 @@ const textOnScreen = () => document.querySelector('[data-mail-text]')?.textConte
 
 const doneMarks = () =>
   useAppStore.getState().mailMarks.filter(({ kind }) => kind === 'done' || kind === 'later');
+
+const strike = async (...keys: ReadonlyArray<'j' | 'k' | 'e' | 'Enter' | 'Escape'>) => {
+  for (const key of keys) {
+    const code = key.length === 1 ? `Key${key.toUpperCase()}` : key;
+    await act(async () => {
+      fireEvent.keyDown(window, { key, code });
+    });
+  }
+};
 
 const talkHash = () => mailRowHashOf({ key: 'talk:nora-1' });
 
@@ -342,6 +369,19 @@ describe('the mail on screen while others arrive', () => {
     expect(textOnScreen()).toBe(DANA.text);
   });
 
+  it('is read when it takes the place of the one that is done', async () => {
+    await show({ mails: [NORA, DANA] });
+    await press({ name: /^Open Nora Vale/ });
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(textOnScreen()).toBe(DANA.text), WAIT);
+    await strike('Escape');
+
+    await screen.findByRole('button', { name: /^Open Dana Ortiz/ }, WAIT);
+    await waitFor(() => expect(screen.queryByLabelText('Not opened yet')).toBeNull(), WAIT);
+  });
+
   it('moves with J and K from where it now is', async () => {
     await show({ mails: [NORA, DANA] });
     await press({ name: /^Open Dana Ortiz/ });
@@ -367,5 +407,106 @@ describe('the mail on screen while others arrive', () => {
     await waitFor(() => expect(textOnScreen()).toBe('What happened in week 13.'), WAIT);
     screen.getByRole('button', { name: /Weekly 11/ });
     expect(screen.queryByRole('button', { name: /Weekly 12/ })).toBeNull();
+  });
+});
+
+describe('the place in the list', () => {
+  const rowNames = () =>
+    [...document.querySelectorAll('[data-mail-row] [aria-label^="Open "]')].map((row) =>
+      row.getAttribute('aria-label'),
+    );
+
+  it('is kept when the mail there is done', async () => {
+    await show({ mails: [LEE, DANA, NORA] });
+    await screen.findByRole('button', { name: /^Open Lee Marsh/ }, WAIT);
+
+    await strike('j', 'j', 'e');
+    await waitFor(() => expect(rowNames()).toHaveLength(2), WAIT);
+    await strike('Enter');
+
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+  });
+
+  it('is lost when the mail there goes away by itself, so no other is marked', async () => {
+    await show({ mails: [LEE, DANA, NORA] });
+    await screen.findByRole('button', { name: /^Open Lee Marsh/ }, WAIT);
+    await strike('j', 'j');
+
+    await arrive({ mails: [LEE, NORA] });
+    await waitFor(() => expect(rowNames()).toHaveLength(2), WAIT);
+    await strike('e');
+
+    expect(doneMarks()).toEqual([]);
+  });
+
+  it('is the mail that was read last, on the way back', async () => {
+    await show({ mails: [LEE, DANA, NORA] });
+    await press({ name: /^Open Dana Ortiz/ });
+    await waitFor(() => expect(textOnScreen()).toBe(DANA.text), WAIT);
+
+    await strike('Escape');
+    await screen.findByRole('button', { name: /^Open Nora Vale/ }, WAIT);
+    await strike('j', 'Enter');
+
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+  });
+
+  it('comes into sight at each step, on the page and beside a mail', async () => {
+    const seen: Array<string> = [];
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      seen.push(this.textContent ?? '');
+    });
+    await show({ mails: [LEE, DANA, NORA] });
+    await screen.findByRole('button', { name: /^Open Lee Marsh/ }, WAIT);
+
+    await strike('j', 'j');
+    await waitFor(() => expect(seen.at(-1)).toContain('Dana Ortiz'), WAIT);
+    await strike('Enter', 'j');
+    await waitFor(() => expect(textOnScreen()).toBe(NORA.text), WAIT);
+    await waitFor(() => expect(seen.at(-1)).toContain('Nora Vale'), WAIT);
+    scroll.mockRestore();
+  });
+
+  it('is never on a mail the group does not show', async () => {
+    await show({ mails: FIVE });
+    await press({ name: /Notices/ });
+    await waitFor(() => expect(rowNames()).toHaveLength(3), WAIT);
+
+    await strike('j', 'j', 'j', 'j', 'j', 'Enter');
+    await waitFor(() => expect(textOnScreen()).toBe('The terms number 23.'), WAIT);
+    await strike('Escape');
+    await press({ name: /^Show all 5/ });
+    await strike('j', 'j', 'j', 'Enter');
+
+    await waitFor(() => expect(textOnScreen()).toBe('The terms number 25.'), WAIT);
+  });
+});
+
+describe('a search with no result', () => {
+  it('says so, and never that nothing needs you', async () => {
+    await show({ mails: [LEE, DANA] });
+    await press({ name: /^Search/ });
+    const box = await screen.findByRole('searchbox', { name: /^Search mail/ }, WAIT);
+
+    fireEvent.change(box, { target: { value: 'zzzz' } });
+
+    await screen.findByText('No mail matches', undefined, WAIT);
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
+    fireEvent.change(box, { target: { value: 'dana' } });
+    await screen.findByRole('button', { name: /^Open Dana Ortiz/ }, WAIT);
+    expect(screen.queryByText('No mail matches')).toBeNull();
+  });
+
+  it('shows what it found alone', async () => {
+    await show({ mails: [LEE, TERMS] });
+    await press({ name: /^Search/ });
+    const box = await screen.findByRole('searchbox', { name: /^Search mail/ }, WAIT);
+
+    fireEvent.change(box, { target: { value: 'cascadia' } });
+
+    await screen.findByRole('button', { name: /Notices/ }, WAIT);
+    expect(screen.queryByText('Nothing needs you')).toBeNull();
   });
 });
