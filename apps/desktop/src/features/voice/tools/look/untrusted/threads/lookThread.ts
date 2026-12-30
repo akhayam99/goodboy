@@ -9,6 +9,7 @@ import { OPEN_THREAD_LINES } from '../../../../../team/look/OPEN_THREAD_LINES';
 import { openChannelsOf } from '../../../../../team/look/openChannelsOf';
 import { openThreadTextOf } from '../../../../../team/look/openThreadTextOf';
 import { openThreadViewOf } from '../../../../../team/look/openThreadViewOf';
+import { withPublicNames } from '../../../../../team/look/withPublicNames';
 import { teamReader } from '../../../../../team/teamReader';
 import { handleValueOf } from '../../../handleValueOf';
 import { notAvailableOf } from '../notAvailableOf';
@@ -67,7 +68,7 @@ export const lookThread = async ({
   }
   const { text, isCut } = openThreadTextOf({
     messages: view.messages,
-    words,
+    words: withPublicNames({ words, channels: feed.channels, publicIds: [channelId] }),
     now,
     max: UNTRUSTED_CAPS.threadChars,
   });

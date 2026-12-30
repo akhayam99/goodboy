@@ -509,7 +509,9 @@ item and reads nothing. When every provider in the order was refused (`refused` 
 `consentAskOf`), the phrase ends with the line of `noReaderLineOf` and asks nothing;
 Accounts keeps one **Allow** per refused provider. The setting holds the allowed and
 the refused providers. The
-yes is a press, never a word: `changePrivateRead` saves it, then `answerAfterConsent`
+yes is a press, never a word: `changePrivateRead` saves it with `swapSetting`, which
+writes only over the value it read, so a yes never lands on a no of another window.
+Then `answerAfterConsent`
 says the phrase again in the same turn. A phrase that already did a step is not said
 again, so the step can't run twice: `consent.again` asks the person to ask again.
 The `consent` item keeps `isOpenMic`, so a phrase of the open microphone comes back as

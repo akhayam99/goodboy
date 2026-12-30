@@ -5,6 +5,7 @@ import { loadWorkspaceValue } from './loadWorkspaceValue';
 import { readProjectValue } from './readProjectValue';
 import { saveSetting } from './saveSetting';
 import { saveWorkspaceValue } from './saveWorkspaceValue';
+import { swapSetting } from './swapSetting';
 import { writeProjectValue } from './writeProjectValue';
 import type { SliceDeps } from '../../slice-types';
 
@@ -18,5 +19,6 @@ export const createSettingsSlice = ({ set, get }: SliceDeps) => {
     writeProjectValue: writeProjectValue(),
     saveSetting: saveSetting(set, get),
     saveWorkspaceValue: saveWorkspaceValue({ set, get }),
+    swapSetting: swapSetting({ set, get }),
   };
 };

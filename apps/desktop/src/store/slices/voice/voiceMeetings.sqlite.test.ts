@@ -229,10 +229,10 @@ describe('the switch for the meetings', () => {
   });
 
   it('stays off when it cannot be saved', async () => {
-    const saveSetting = vi.fn(async () => {
+    const swapSetting = vi.fn(async () => {
       throw new Error('disk full');
     });
-    store.setState({ saveSetting });
+    store.setState({ swapSetting });
 
     const isSaved = await store.getState().changePrivateRead({
       settingKey: KEY,

@@ -8,6 +8,7 @@ import { noThreadsReasonOf } from '../../../../../team/look/noThreadsReasonOf';
 import { OPEN_THREAD_LINES } from '../../../../../team/look/OPEN_THREAD_LINES';
 import { openChannelsOf } from '../../../../../team/look/openChannelsOf';
 import { openThreadHitsOf, type OpenThreadHit } from '../../../../../team/look/openThreadHitsOf';
+import { withPublicNames } from '../../../../../team/look/withPublicNames';
 import { teamReadingOf } from '../../../../../team/rows/teamReadingOf';
 import { teamReader } from '../../../../../team/teamReader';
 import { notAvailableOf } from '../notAvailableOf';
@@ -81,7 +82,7 @@ export const lookThreads = async ({
     hits: [...hits.filter((hit) => isFront({ hit })), ...hits.filter((hit) => !isFront({ hit }))],
     workspaceId,
     handles,
-    words,
+    words: withPublicNames({ words, channels: feed.channels, publicIds }),
     query,
     userId: feed.person.userId,
     onScreen,

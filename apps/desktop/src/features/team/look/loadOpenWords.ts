@@ -10,7 +10,7 @@ type Params = {
 };
 
 const NO_EMOJI: SlackEmojiTable = new Map();
-const CLOSED_NAME = 'a-private-channel';
+const OTHER_NAME = 'another-channel';
 
 export const loadOpenWords = async ({ workspaceId }: Params): Promise<TeamWords> => {
   const { slackUsers, refreshSlackUsers } = useAppStore.getState();
@@ -22,9 +22,9 @@ export const loadOpenWords = async ({ workspaceId }: Params): Promise<TeamWords>
   const state = useAppStore.getState();
   return teamWordsOf({
     users: state.slackUsers[workspaceId] ?? [],
-    channels: (state.teamFeeds[workspaceId]?.channels ?? []).map(({ channelId, name, kind }) => ({
+    channels: (state.teamFeeds[workspaceId]?.channels ?? []).map(({ channelId, kind }) => ({
       channelId,
-      name: kind === 'public' ? name : CLOSED_NAME,
+      name: OTHER_NAME,
       talk: { kind, userIds: [] },
     })),
     emoji,
