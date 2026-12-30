@@ -507,6 +507,7 @@ export const NON_SESSION_STATE_KEYS = [
   'mailSealed',
   'mailError',
   'mailChats',
+  'mailDesks',
   'mailLooks',
   'mailAsks',
   'mailOnScreen',
