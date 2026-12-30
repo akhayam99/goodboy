@@ -75,6 +75,10 @@ go back to it.
 0.74.0 is a minor by choice. It has no migration, no new setting key and no new stored word, and
 0.73.1 opens the same data.
 
+0.74.1 is a patch. The last line of an answer that Fido couldn't finish is stored with a flag beside
+its text. 0.74.0 reads the text and leaves the flag out, so after a restart that line can read as done
+there.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

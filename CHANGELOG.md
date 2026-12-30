@@ -12,6 +12,19 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.74.1
+
+This release tells you when your Slack key can only read before you write a reply, and Fido can say who named you.
+
+### Fixed
+
+- Fixed writing a whole Slack reply before learning that your key can only read. Team says it first, and **Let it reply** adds the right. <!-- gb area=integrations pr=0 -->
+- Fixed the wrong reason under a reply or a reaction that Slack refused. The line now says what stopped it, with a button when you can mend it. <!-- gb area=integrations pr=0 -->
+- Fixed a Slack reply going out twice when you retried one that may have been sent. <!-- gb area=integrations pr=0 -->
+- Fixed Fido not finding who named you in Slack. Ask "who named me today?" and it says who, where and when, and opens the thread. <!-- gb area=app pr=0 -->
+- Fixed Fido showing a question as done when it couldn't answer it or read Slack. <!-- gb area=app pr=0 -->
+- Fixed a message you dictate to the Lead keeping the words you took back. <!-- gb area=agents pr=0 -->
+
 ## Goodboy v0.74.0
 
 This release fixes edits, undo and the question about trust in projects with a less common git setup.
