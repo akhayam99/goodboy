@@ -18,10 +18,10 @@ This release fixes edits, undo and the question about trust in projects with a l
 
 ### Fixed
 
-- Fixed Goodboy not asking if you trust a project when git can't read its config. <!-- gb area=agents pr=0 -->
-- Fixed an edit of the Lead being refused in a file whose lines end in CRLF. <!-- gb area=agents pr=0 -->
-- Fixed undo being refused for a script when git is set to ignore file permissions. <!-- gb area=sessions pr=0 -->
-- Fixed Settings not naming your global git ignore when its path has an accent. <!-- gb area=settings pr=0 -->
+- Fixed Goodboy not asking if you trust a project when git can't read its config. <!-- gb area=agents pr=3023 -->
+- Fixed an edit of the Lead being refused in a file whose lines end in CRLF. <!-- gb area=agents pr=3023 -->
+- Fixed undo being refused for a script when git is set to ignore file permissions. <!-- gb area=sessions pr=3023 -->
+- Fixed Settings not naming your global git ignore when its path has an accent. <!-- gb area=settings pr=3023 -->
 
 ## Goodboy v0.73.1
 
