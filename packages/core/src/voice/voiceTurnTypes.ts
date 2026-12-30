@@ -39,7 +39,11 @@ export type VoiceTurnAnswer =
       readonly targets: ReadonlyArray<string>;
       readonly heard?: string;
     }
-  | { readonly kind: 'clarify'; readonly question: string }
+  | {
+      readonly kind: 'clarify';
+      readonly question: string;
+      readonly targets?: ReadonlyArray<string>;
+    }
   | { readonly kind: 'notUnderstood' }
   | { readonly kind: 'notForMe' };
 

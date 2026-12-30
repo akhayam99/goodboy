@@ -11,6 +11,7 @@ type Params = {
   readonly channels: ReadonlyArray<TeamChannel>;
   readonly followed?: Followed;
   readonly userId?: string;
+  readonly myGroupIds?: ReadonlyArray<string>;
 };
 
 type SlackFeedState = Pick<AppStore, 'workspaceIntegrations' | 'slackUsers' | 'teamFeeds'>;
@@ -28,6 +29,7 @@ export const slackFeedStateOf = ({
   channels,
   followed,
   userId = ME,
+  myGroupIds = [],
 }: Params): SlackFeedState => {
   const connection = { teamId: 'T1', teamName: 'Harborline', userId, userName: 'robin' };
   const binding: SlackIntegrationBinding = {
@@ -44,14 +46,17 @@ export const slackFeedStateOf = ({
     createdAt: AT,
     updatedAt: AT,
   };
-  const rows = rowsAt({ channels, now: LATE, userId }).map((row) => ({ ...row, workspaceId }));
+  const rows = rowsAt({ channels, now: LATE, userId, myGroupIds }).map((row) => ({
+    ...row,
+    workspaceId,
+  }));
   return {
     workspaceIntegrations: { [workspaceId]: [binding] },
     slackUsers: { [workspaceId]: PEOPLE },
     teamFeeds: {
       [workspaceId]: {
         person: { source: 'slack', teamId: 'T1', userId },
-        reach: reachOf(),
+        reach: reachOf({ myGroupIds }),
         channels,
         threadFailures: [],
         marks: [],

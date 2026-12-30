@@ -10,6 +10,7 @@ export const OPEN_THREAD_LINES = {
   deleted: "That thread isn't in Slack anymore, or they can't see it now.",
   closed:
     'Fido reads only public channels they follow. Tell them to ask about this one in the thread itself.',
+  leftOut: "Private channels, direct messages and channels they don't follow aren't read.",
   noChannel: 'They follow no public channel with that name.',
   noWord: 'There is no word to look for in that. Ask which word.',
   nothingWaits: 'No thread waits for them in the public channels they follow.',

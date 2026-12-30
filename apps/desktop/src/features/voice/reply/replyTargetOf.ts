@@ -69,7 +69,8 @@ const turnLineOf = ({ state, heard, language }: HeardParams): Line | null => {
     return { ...line, markdown: answer.markdown };
   }
   const sentences = appSentencesOf({ language });
-  if (turn.status === 'failed') {
+  const isStopped = turn.items.some((item) => item.kind === 'end' && item.isStopped === true);
+  if (turn.status === 'failed' || isStopped) {
     return { ...line, markdown: sentences?.failed ?? '' };
   }
   if (turn.status !== 'done') {

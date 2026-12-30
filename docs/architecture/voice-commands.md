@@ -484,7 +484,10 @@ from its start until the end fits.
   never that nobody said it.
 - While a call is recorded (`LIVE_CAPTURE_STATES`) the three reads say so, and
   nothing offers a report.
-- `look.threads` takes an optional query, a channel and `show: waiting`. It lists at
+- `look.threads` takes an optional query, a channel, `show` (`waiting` or `named`) and
+  a range. `named` gives one line per message that names the person or a group of
+  theirs, newest first, with who, the channel, when and the words. A query that is only
+  their own name counts as `named` (`isOwnNameAsked`). It lists at
   most 10 threads of what the Team page holds, from the public channels the person
   follows (`openChannelsOf`). `slack_public_channels` asks Slack about the channels of
   those threads first, and one that turned private or got no answer is left out. An
@@ -659,7 +662,9 @@ look tool takes handles only. The old `{ "steps": [...] }` shape still parses as
 final do calls. One invalid answer gets one retry with the reason.
 
 - **Looks** of a round all read one snapshot of the store. A look that fails
-  becomes a result line, never the end of the phrase. A read of untrusted text
+  becomes a result line, never the end of the phrase. A look with the same meaning
+  as an earlier one is not read again: `newLooksOf` points back to that
+  result, until a do step ran in between. A read of untrusted text
   sets `isTainted` on the loop, and `gateStep` then asks before every do step of the
   phrase that changes something, through `PlanRun.isTainted`. A step that only
   opens a place of the app runs at once. `browser.open` asks when `isLeaving`
@@ -674,6 +679,10 @@ final do calls. One invalid answer gets one retry with the reason.
   phrase of the person, so `afterOutsideTextOf` turns a question with options into
   a plain answer while the loop or the memory is tainted. Free text fields of a look result (titles)
   come back inside `untrustedBlock`.
+- **A loop that stops short is a failure.** After two answers that do not parse, a
+  `notForMe` after a look, or a limit, `missedLineOf` writes the line and
+  `foundItemsOf` keeps the rows the looks brought. The `end` item carries
+  `isStopped` when steps ran before, so `cardViewOf` never draws it green.
 - **Dos** become steps of one plan, appended round after round, and run by
   `runVoicePlan` with every gate. `onlyIf` on a step names an earlier step and
   `ok` or `failed`. A step that waits on an outcome stays waiting after a

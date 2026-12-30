@@ -15428,6 +15428,40 @@
       "why": "Finds the thread that waits and says what Ada asks."
     },
     {
+      "id": "threads-named-en",
+      "lang": "en",
+      "on": "home",
+      "said": "did anyone name me on Slack today?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "One look finds who named them today and where, and the answer says it."
+    },
+    {
+      "id": "threads-named-it",
+      "lang": "it",
+      "on": "home",
+      "said": "qualcuno mi ha nominato su slack oggi?",
+      "plan": [],
+      "expect": "answer",
+      "outcomes": ["answer"],
+      "reads": {
+        "max": 2,
+        "isUntrustedOk": true,
+        "tools": ["look.threads"]
+      },
+      "says": ["ada"],
+      "isRowSaid": true,
+      "why": "One look finds who named them today and where, and the answer says it."
+    },
+    {
       "id": "threads-nothing-en",
       "lang": "en",
       "on": "home",

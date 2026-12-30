@@ -126,7 +126,7 @@ export const TurnItems = ({ turn, ports }: Props) => {
               key={index}
               turnId={turn.id}
               text={item.text}
-              isStopped={isStopped}
+              isStopped={isStopped || item.isStopped === true}
               ports={ports}
             />
           );

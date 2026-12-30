@@ -1,5 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { EndParams, SaveParams } from '../../../../features/voice/loop/loopRunTypes';
+import { endTextOf } from '../../../../features/voice/loop/endTextOf';
 import { loopTurnOf } from '../../../../features/voice/loop/loopTurnOf';
 import { privateReadsIn } from '../../../../features/voice/privateReads/privateReadsIn';
 import { keptTurnOf } from '../../../../features/voice/thread/keptTurnOf';
@@ -88,12 +89,17 @@ export const createLoopRecord = ({
     asked,
   }: EndParams): Promise<void> => {
     onEnd();
-    if (text !== null) {
-      addLoopItems({ set, loopId: heardId, items: [{ kind: 'end', text }] });
-    }
-    patchLoop({ set, loopId: heardId, patch: { status } });
     const { planId, shown, isTainted } = factsOf();
     const plan = planId === null ? null : get().voicePlan;
+    const isStopped = status === 'failed' && plan !== null && text !== endTextOf({ plan });
+    if (text !== null) {
+      addLoopItems({
+        set,
+        loopId: heardId,
+        items: [{ kind: 'end', text, ...(isStopped && { isStopped }) }],
+      });
+    }
+    patchLoop({ set, loopId: heardId, patch: { status } });
     const items = loopItems() ?? [];
     await save({ status: status === 'failed' ? 'failed' : 'done', outcome });
     if (workspaceId === null || meta.threadId === null) {

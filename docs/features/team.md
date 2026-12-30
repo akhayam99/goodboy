@@ -69,7 +69,7 @@ When your code can tell more, the answer offers **Check in your code**. The pane
 
 Your question goes to the first provider in your order that can read without tools: Claude, Copilot, OpenCode or one that runs through it. Nothing is asked until you press.
 
-You can also ask Fido, with your voice or in its chat, once **Fido can read your Slack threads** is on in **Accounts**. Fido reads only public channels you follow. For a private channel or a direct message, ask here.
+You can also ask Fido, with your voice or in its chat, once **Fido can read your Slack threads** is on in **Accounts**. Fido reads only public channels you follow. It can also say who named you today. For a private channel or a direct message, ask here.
 
 ### Reply and react
 

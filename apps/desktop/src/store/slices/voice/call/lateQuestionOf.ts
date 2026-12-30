@@ -7,5 +7,5 @@ type Params = {
 
 export const lateQuestionOf = ({ answer, isFirst }: Params): VoiceTurnAnswer =>
   answer.kind === 'clarify' && !isFirst
-    ? { kind: 'say', text: answer.question, targets: [] }
+    ? { kind: 'say', text: answer.question, targets: answer.targets ?? [] }
     : answer;

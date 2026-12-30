@@ -14,6 +14,7 @@ import { askedChoiceOf } from '../../../features/voice/askedChoiceOf';
 import { heardFixOf } from '../../../features/voice/heardFixOf';
 import { afterOutsideTextOf } from '../../../features/voice/loop/afterOutsideTextOf';
 import { endTextOf } from '../../../features/voice/loop/endTextOf';
+import { foundItemsOf } from '../../../features/voice/loop/foundItemsOf';
 import type {
   AnswerParams,
   AskedParams,
@@ -22,6 +23,8 @@ import type {
   SettledParams,
   StartParams,
 } from '../../../features/voice/loop/loopRunTypes';
+import { missedLineOf } from '../../../features/voice/loop/missedLineOf';
+import { newLooksOf } from '../../../features/voice/loop/newLooksOf';
 import { plainAnswerOf } from '../../../features/voice/loop/plainAnswerOf';
 import { stepResultOf } from '../../../features/voice/loop/stepResultOf';
 import { voiceTurnInputOf } from '../../../features/voice/loop/voiceTurnInputOf';
@@ -32,6 +35,7 @@ import { readGateOf } from '../../../features/voice/privateReads/readGateOf';
 import { turnShortlistOf } from '../../../features/voice/shortlist/turnShortlistOf';
 import { commandToolsOf } from '../../../features/voice/tools/commandToolsOf';
 import { handleTableOf } from '../../../features/voice/tools/handleTableOf';
+import { phraseReadsOf } from '../../../features/voice/tools/look/untrusted/phraseReadsOf';
 import { warmLooks } from '../../../features/voice/tools/warmLooks';
 import type { LatestOnly } from '../../runtime/state-writes/latestOnly';
 import { addLoopItems } from './loopRecord/addLoopItems';
@@ -73,6 +77,8 @@ type Deps = {
   readonly planPorts: PlanPorts;
   readonly runs: LoopRuns;
 };
+
+type LooksParams = Pick<CallsParams['answer'], 'looks'>;
 
 type Phase = 'thinking' | 'acting' | 'over';
 
@@ -204,10 +210,10 @@ export const runVoiceLoop =
       }
     };
 
-    const noteLooks = ({ answer }: CallsParams): void => {
+    const noteLooks = ({ looks }: LooksParams): void => {
       const now = Date.now();
       const looked = lookRound({
-        looks: answer.looks,
+        looks,
         state: get(),
         tools,
         commands: ports.commands,
@@ -222,6 +228,12 @@ export const runVoiceLoop =
       lastLookAt = looked.isRead ? now : lastLookAt;
       results.push(...looked.results);
       add({ items: looked.items });
+    };
+
+    const addFound = (): boolean => {
+      const items = planId === null ? foundItemsOf({ handles, state: get(), lastLookAt }) : [];
+      add({ items });
+      return items.length > 0;
     };
 
     const settled = async ({ settledPlanId }: SettledParams): Promise<void> => {
@@ -293,6 +305,7 @@ export const runVoiceLoop =
       const open = get().voicePlan;
       const firstIndex = planId === null ? 0 : (open?.steps.length ?? 0);
       doCount += inputs.length;
+      phraseReadsOf({ handles }).looked.clear();
       phase = 'acting';
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { status: 'acting' } });
@@ -358,6 +371,7 @@ export const runVoiceLoop =
     const callsStep = async ({ answer }: CallsParams): Promise<StepsResult> => {
       const total = answer.looks.length + answer.dos.length;
       if (calls + total > VOICE_LOOP_LIMITS.calls) {
+        addFound();
         await end({
           status: 'failed',
           text: `I stopped after ${VOICE_LOOP_LIMITS.calls} tool calls.`,
@@ -369,7 +383,7 @@ export const runVoiceLoop =
       calls += total;
       patchHeard({ set, heardId, patch: { verdict: 'planned' } });
       patchLoop({ set, loopId: heardId, patch: { calls } });
-      const { looks } = answer;
+      const { looks, repeated } = newLooksOf({ looks: answer.looks, handles });
       const gate = await readGateOf({ get, looks, workspaceId: phraseWorkspaceId, isOpenMic });
       if (!claim.isCurrent()) {
         return 'over';
@@ -383,7 +397,8 @@ export const runVoiceLoop =
       if (!claim.isCurrent()) {
         return 'over';
       }
-      noteLooks({ answer });
+      noteLooks({ looks });
+      results.push(...repeated);
       patchLoop({ set, loopId: heardId, patch: { isTainted } });
       if (answer.dos.length === 0) {
         return 'next';
@@ -416,11 +431,13 @@ export const runVoiceLoop =
         if (isFirst) {
           return answer;
         }
+        const line = missedLineOf({ plan: planId === null ? null : get().voicePlan });
+        const isShown = addFound();
         await end({
-          status: 'done',
-          text: 'I could not work out the rest.',
-          outcome: 'Partly understood',
-          headline: 'Partly understood',
+          status: 'failed',
+          text: isShown ? null : line,
+          outcome: line,
+          headline: line,
         });
         return 'over';
       }
@@ -447,6 +464,7 @@ export const runVoiceLoop =
     const think = async (): Promise<UtteranceRoute | null> => {
       while (claim.isCurrent()) {
         if (round >= VOICE_LOOP_LIMITS.rounds) {
+          addFound();
           await end({
             status: 'failed',
             text: `I stopped after ${VOICE_LOOP_LIMITS.rounds} rounds.`,
