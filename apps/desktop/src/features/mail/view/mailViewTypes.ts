@@ -52,6 +52,7 @@ export type MailViewRow = Pick<
   readonly kind: MailKind;
   readonly closedIds: ReadonlyArray<string>;
   readonly hash: string;
+  readonly oldHashes: ReadonlyArray<string>;
   readonly mails: ReadonlyArray<MailMessage>;
   readonly sender: MailSender;
   readonly lastMailAt: number;

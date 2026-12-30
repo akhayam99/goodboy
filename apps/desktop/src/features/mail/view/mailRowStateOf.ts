@@ -10,7 +10,9 @@ type Params = {
 
 export const mailRowStateOf = ({ row, marks, now }: Params): 'open' | 'done' | 'later' => {
   const markAt = mailMarkAtOf({ row });
-  const theirs = marks.filter((mark) => mark.rowHash === row.hash);
+  const theirs = marks.filter(
+    ({ rowHash }) => rowHash === row.hash || row.oldHashes.includes(rowHash),
+  );
   if (theirs.some((mark) => mark.kind === 'done' && mark.lastMailAt >= markAt)) {
     return 'done';
   }

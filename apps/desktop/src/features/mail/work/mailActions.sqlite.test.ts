@@ -44,6 +44,7 @@ const rowOf = ({ message, rest = {} }: RowParams): MailViewRow => ({
   isFirstContact: false,
   lockedIds: [],
   closedIds: [],
+  oldHashes: [],
   mails: [message],
   sender: message.from,
   lastMailAt: message.at,
