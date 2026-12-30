@@ -44,7 +44,7 @@ export const CANDIDATE_CAUSES = {
     adjustment: 'disconnected',
   },
   'no-browser': {
-    text: 'cannot work in the browser: its scouts run no commands',
+    text: 'runs no commands in a scout, so it cannot work in the browser',
     adjustment: 'disconnected',
   },
   'no-model': { text: 'no model here fits this step', adjustment: 'unknown_model' },

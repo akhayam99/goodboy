@@ -4,6 +4,7 @@ import type {
   WorkflowRoutingAvailabilitySnapshot,
 } from '@goodboy/core/orchestrator';
 import {
+  candidateCauseTextOf,
   canScoutUseBrowser,
   limitsChipOf,
   selectableModels,
@@ -105,7 +106,7 @@ const providerBlockOf = ({
     return 'cannot limit its shell to git commands, so it never runs the git agent';
   }
   if (isInBrowser && !canScoutUseBrowser({ provider })) {
-    return 'runs no commands in a scout, so it cannot work in the browser';
+    return candidateCauseTextOf({ cause: 'no-browser' });
   }
   if (!pool.includes(provider)) {
     return 'turned off for this workspace';

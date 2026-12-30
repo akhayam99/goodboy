@@ -67,7 +67,7 @@ export const recheckQueuedRouting = async ({
     promptText: textFieldOf({ source: delegation.request, key: 'task' }) ?? '',
     writerFamily,
     failedStarts,
-    ...(isInBrowser && { isInBrowser }),
+    isInBrowser,
   });
   const stored = textFieldOf({ source: routing, key: 'provider' });
   const isStoredFailed = stored !== null && failedStarts.some((provider) => provider === stored);

@@ -9,6 +9,7 @@ import {
 import {
   bestCandidate,
   buildCandidates,
+  candidateCauseTextOf,
   canScoutUseBrowser,
   catalogModelForId,
   checkPick,
@@ -80,7 +81,7 @@ type LockedOutParams = {
 const lockedOutOfBrowser = ({ provider }: LockedOutParams): RoutingOutcome => ({
   kind: 'blocked',
   code: 'no_provider',
-  message: `This agent is set to ${PROVIDER_LABEL[provider]}, where a scout runs no commands, so it cannot work in the browser. Start a new scout, or say so to the user in one sentence.`,
+  message: `${PROVIDER_LABEL[provider]} ${candidateCauseTextOf({ cause: 'no-browser' })}. Start a new scout, or tell the user.`,
 });
 
 type ScopeParams = {
@@ -156,7 +157,7 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
         }),
         refused: selectNoAccessModels({ state }),
         nowMs,
-        ...(request.isInBrowser === true && { isInBrowser: true }),
+        isInBrowser: request.isInBrowser,
         ...(weight !== undefined && { weight }),
         ...(offer !== undefined && { offer }),
       }),
@@ -454,7 +455,7 @@ const resolveWeighted = ({
     scope: 'helper',
     writerFamily: request.writerFamily ?? null,
     failedStarts: request.failedStarts ?? null,
-    isInBrowser: request.isInBrowser === true,
+    isInBrowser: request.isInBrowser,
   } as const;
   if (parsed.kind === 'missing') {
     const { effort, ignored } = askedEffortOf({ value: request.fields.effort });
@@ -528,7 +529,7 @@ export const resolveChildRouting = async ({
     const locked = resolveLocked({ state, request, session, nowMs, scope });
     if (
       locked.kind === 'ready' &&
-      request.isInBrowser === true &&
+      request.isInBrowser &&
       !canScoutUseBrowser({ provider: locked.provider })
     ) {
       return lockedOutOfBrowser({ provider: childProviderOf({ value: locked.provider }) });

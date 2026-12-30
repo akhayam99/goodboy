@@ -79,6 +79,9 @@ go back to it.
 its text. 0.74.0 reads the text and leaves the flag out, so after a restart that line can read as done
 there.
 
+0.74.2 is a patch. The routing of an agent can now hold the word `no-browser`, for a provider left
+out of browser work. 0.74.1 opens it and shows "not a candidate for this step" there.
+
 An older build refuses to open a database that a newer one migrated. It shows
 a screen that offers to restore the copy taken before the migration, or to
 quit. See [architecture.md](architecture.md) → Database migrations.

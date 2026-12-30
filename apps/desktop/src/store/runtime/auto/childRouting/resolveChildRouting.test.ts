@@ -69,6 +69,7 @@ const request = (fields: Record<string, unknown>): RoutingRequest => ({
   role: 'implementer',
   fields,
   promptText: 'add the ledger export to ledger-core',
+  isInBrowser: false,
 });
 
 type ResolveParams = {

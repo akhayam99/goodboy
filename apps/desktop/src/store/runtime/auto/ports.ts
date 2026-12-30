@@ -78,7 +78,7 @@ export type RoutingRequest = Readonly<{
   agentLock?: WorkflowModelPick | null;
   writerFamily?: ModelFamily | null;
   failedStarts?: ReadonlyArray<ProviderId>;
-  isInBrowser?: boolean;
+  isInBrowser: boolean;
   notedNoAccess?: ReadonlyArray<RoutedModelRef>;
   ignoredEffort?: string;
   isModelNamed?: boolean;

@@ -68,7 +68,7 @@ describe('the click that starts a scout in the browser', () => {
     const reading = await makeRuntimeWorld();
     await userSays({ world: reading, id: 'outbox-acme', text: 'why did the traffic fall' });
     await autoDelegates({ world: reading, spec: [{ job: 'scout', brief: 'read the repo' }] });
-    expect(reading.state.ports.routingRequests.at(-1)?.isInBrowser).toBeUndefined();
+    expect(reading.state.ports.routingRequests.at(-1)?.isInBrowser).toBe(false);
   });
 
   it('does not start a scout kept on a provider that cannot work in the browser', async () => {

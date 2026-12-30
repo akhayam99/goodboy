@@ -30,7 +30,7 @@ describe('what the Lead reads about the browser', () => {
   });
 
   it('says when the tab opens at the site alone, so the brief names the page', () => {
-    expect(guardOf()).toContain('else at the site alone: then name the page in the brief.');
+    expect(guardOf()).toContain('else name the page in the brief.');
   });
 
   it('names the open tabs by id and host only', () => {

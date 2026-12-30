@@ -48,7 +48,7 @@ export const failoverPickOf = async ({
       inputs: inputRefsOf({ delegation }),
     }),
     failedStarts: [from],
-    ...(browserAskOf({ request: delegation.request }) !== null && { isInBrowser: true }),
+    isInBrowser: browserAskOf({ request: delegation.request }) !== null,
   });
   if (outcome.kind !== 'ready') {
     return null;
