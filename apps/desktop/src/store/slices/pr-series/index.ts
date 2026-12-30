@@ -1,21 +1,23 @@
-import { createPrSeries } from './createPrSeries';
+import { onDemandActions } from '../../onDemandActions';
+import type { SliceDeps } from '../../slice-types';
 import { dismissMergeTrain } from './dismissMergeTrain';
 import { loadPrSeries } from './loadPrSeries';
-import { mergeSeriesInOrder } from './mergeSeriesInOrder';
-import { setPrSeriesMember } from './setPrSeriesMember';
-import { startMergeTrain } from './startMergeTrain';
 import { stopMergeTrainAfterThis } from './stopMergeTrainAfterThis';
-import type { SliceDeps } from '../../slice-types';
 
 export { prSeriesInitialState } from './state';
 
 export const createPrSeriesSlice = ({ set, get }: SliceDeps) => {
+  const later = onDemandActions({
+    get,
+    title: "Couldn't change these pull requests",
+    load: async () => (await import('./prSeriesActions')).createPrSeriesActions({ set, get }),
+  });
   return {
-    createPrSeries: createPrSeries(set, get),
-    setPrSeriesMember: setPrSeriesMember(set, get),
+    createPrSeries: later((actions) => actions.createPrSeries),
+    setPrSeriesMember: later((actions) => actions.setPrSeriesMember),
     loadPrSeries: loadPrSeries(set, get),
-    mergeSeriesInOrder: mergeSeriesInOrder({ get }),
-    startMergeTrain: startMergeTrain({ set, get }),
+    mergeSeriesInOrder: later((actions) => actions.mergeSeriesInOrder),
+    startMergeTrain: later((actions) => actions.startMergeTrain),
     stopMergeTrainAfterThis: stopMergeTrainAfterThis({ set }),
     dismissMergeTrain: dismissMergeTrain({ set }),
   };

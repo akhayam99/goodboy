@@ -174,6 +174,8 @@ describe('lazy boundaries', () => {
         'history/applyHistoryDraft',
         'mail/loadMailLook',
         'mail/mailLookActions',
+        'pr-series/mergeInOrder',
+        'pr-series/prSeriesActions',
         'resolve/publication/publicationActions',
         'resolve/publication/publishConversations',
         'storage/storageActions',
