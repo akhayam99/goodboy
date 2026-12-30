@@ -88,6 +88,8 @@ describe('a path that can not be placed', () => {
     '/work/ledger-core/x.ts',
     'C:\\work\\SECRET~1\\x.ts',
     '/c/work/SECRET~1/x.ts',
+    'SECRET~1\\x.ts',
+    './SECRET~1/x.ts',
   ])('%s is never recorded as allowed while the tool has a deny on a path', (path) => {
     const allowPriority = 9;
     const read = { toolName: 'Read', input: { file_path: path }, allowPriority };

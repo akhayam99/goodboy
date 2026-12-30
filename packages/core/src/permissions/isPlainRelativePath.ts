@@ -1,3 +1,4 @@
+import { isShortName } from './isShortName';
 import { openedNameOf } from './openedNameOf';
 
 type Params = {
@@ -10,7 +11,10 @@ export const isPlainRelativePath = ({ path }: Params): boolean => {
     segments[0] !== '' &&
     segments.every(
       (segment) =>
-        segment === '.' || (segment !== '..' && openedNameOf({ name: segment }) === segment),
+        segment === '.' ||
+        (segment !== '..' &&
+          openedNameOf({ name: segment }) === segment &&
+          !isShortName({ name: segment })),
     )
   );
 };
