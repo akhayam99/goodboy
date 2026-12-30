@@ -486,8 +486,12 @@ from its start until the end fits.
   nothing offers a report.
 - `look.threads` takes an optional query, a channel, `show` (`waiting` or `named`) and
   a range. `named` gives one line per message that names the person or a group of
-  theirs, newest first, with who, the channel, when and the words. A query that is only
-  their own name counts as `named` (`isOwnNameAsked`). It lists at
+  theirs, with who, the channel, when and the words: the newest of each thread first,
+  then the others. A query that is only their own name counts as `named`
+  (`isOwnNameAsked`), and a query that no mention holds gives them all with
+  `notMatched`. Only the last `named` look fills the rows under the answer. A channel
+  or a thread that failed is counted in `notRead`, and with nothing found and nothing
+  read the look is not available (`missedReadOf`). It lists at
   most 10 threads of what the Team page holds, from the public channels the person
   follows (`openChannelsOf`). `slack_public_channels` asks Slack about the channels of
   those threads first, and one that turned private or got no answer is left out. An

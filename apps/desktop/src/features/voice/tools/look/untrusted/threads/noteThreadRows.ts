@@ -6,18 +6,27 @@ import type { ThreadLine } from './threadLinesOf';
 type Params = {
   readonly handles: HandleTable<ResolvedValue>;
   readonly threads: ReadonlyArray<ThreadLine>;
+  readonly isNaming: boolean;
+  readonly isWordMissing: boolean;
 };
 
-export const noteThreadRows = ({ handles, threads }: Params): void => {
+export const noteThreadRows = ({ handles, threads, isNaming, isWordMissing }: Params): void => {
   const { threadLabels, naming } = phraseReadsOf({ handles });
+  if (isNaming) {
+    naming.clear();
+  }
+  const labelled = new Set<string>();
   threads.forEach(({ thread, from, when, channel, isNamingThem = false }) => {
-    if (isNamingThem && !naming.has(thread)) {
+    if (isNamingThem && !labelled.has(thread)) {
       threadLabels.set(thread, [from, when, channel].join(', '));
-      naming.add(thread);
+      labelled.add(thread);
       return;
     }
     if (!threadLabels.has(thread)) {
       threadLabels.set(thread, [from, channel].join(', '));
     }
   });
+  if (!isWordMissing) {
+    labelled.forEach((thread) => naming.add(thread));
+  }
 };

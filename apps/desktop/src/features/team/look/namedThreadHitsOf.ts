@@ -3,7 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { teamAgentRepliesOf } from '../rows/teamAgentRepliesOf';
 import { teamNamedWhyOf } from '../rows/teamNamedWhyOf';
-import type { TeamThreadMessage } from '../rows/teamRowTypes';
+import type { TeamRow, TeamThreadMessage } from '../rows/teamRowTypes';
 import { teamThreadsOf } from '../rows/teamThreadsOf';
 import { teamFaceOf } from '../view/teamFaceOf';
 import type { TeamWords } from '../view/teamWordsTypes';
@@ -52,7 +52,7 @@ export const namedThreadHitsOf = ({
     (channel) =>
       !channel.isFound && (channelName === '' || isChannelNamed({ channel, channelName })),
   );
-  return channels
+  const hits = channels
     .flatMap((channel) => {
       const agentReplies = teamAgentRepliesOf({ channel, userId, writes });
       return teamThreadsOf({ channel, userId, writes, agentReplies }).flatMap(
@@ -81,4 +81,14 @@ export const namedThreadHitsOf = ({
       );
     })
     .sort((left, right) => right.namedAt - left.namedAt);
+  const seen = new Set<TeamRow>();
+  const isFirst = hits.map(({ row }) => {
+    const isNew = !seen.has(row);
+    seen.add(row);
+    return isNew;
+  });
+  return [
+    ...hits.filter((_, index) => isFirst[index] === true),
+    ...hits.filter((_, index) => isFirst[index] !== true),
+  ];
 };

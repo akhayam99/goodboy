@@ -9,7 +9,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { insertWorkspace, setSetting } from '@goodboy/db';
-import type { VoiceTurnItem, WorkspaceId } from '@goodboy/types';
+import type { VoiceHistorySource, VoiceTurnItem, WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { THEME_SET } from '../../../features/commands/map/themeSet';
@@ -27,6 +27,7 @@ import {
 } from '../../../features/team/rows/testing/teamFixtures';
 import type { TeamChannel, TeamMessage } from '../../../features/team/rows/teamSnapshot';
 import { openFocusRef } from '../../../features/voice/openFocusRef';
+import { replyTargetOf } from '../../../features/voice/reply/replyTargetOf';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 import {
@@ -78,11 +79,11 @@ const lookWith = (args: Args): string =>
 
 const sayWith = (args: Args): string => JSON.stringify({ calls: [{ tool: 'say', args }] });
 
-const ask = (text: string, language = 'en') =>
+const ask = (text: string, language = 'en', source: VoiceHistorySource = 'typed') =>
   store.getState().submitUtterance({
     text,
     language,
-    source: 'typed',
+    source,
     ports: { ...kit.ports, resolveArgs: resolveSpokenArgs },
   });
 
@@ -416,6 +417,199 @@ describe('what counts as being named', () => {
     await ask('what did Robin say on Slack');
 
     expect(resultOf(1)).not.toContain('isNamingThem');
+  });
+});
+
+describe('a read that is not whole', () => {
+  const PLAIN = channelWith({ text: 'lunch at noon', at: NINE });
+  const failed = (channel: Partial<TeamChannel> = {}): TeamChannel =>
+    channelOf({
+      channelId: 'C2',
+      name: 'notify-relay',
+      isFirstPassOver: false,
+      failure: 'offline',
+      ...channel,
+    });
+
+  it('says how many channels are missing when nobody is found in the others', async () => {
+    const result = await namedIn({ channels: [PLAIN, failed()] });
+
+    expect(result).toContain('Nobody named them today');
+    expect(result).toContain("Slack didn't give 1 channel");
+    expect(result).not.toContain('isStillReading');
+  });
+
+  it('says what is missing beside the mentions it found', async () => {
+    const result = await namedIn({ channels: [...TWO_NAMED, failed({ channelId: 'C9' })] });
+
+    expect(result).toContain('can the refund wait');
+    expect(result).toContain("Slack didn't give 1 channel");
+  });
+
+  it('counts a thread whose replies failed', async () => {
+    connect({ channels: [PLAIN] });
+    store.setState(({ teamFeeds }) => {
+      const feed = teamFeeds[workspaceId];
+      return feed === undefined
+        ? {}
+        : {
+            teamFeeds: {
+              [workspaceId]: {
+                ...feed,
+                threadFailures: [
+                  { channelId: 'C1', threadTs: tsAt({ at: NINE }), kind: 'offline' },
+                ],
+              },
+            },
+          };
+    });
+    model.say({ text: lookWith(NAMED_TODAY) });
+    model.say({ text: sayWith({ text: 'Done.' }) });
+
+    await ask(ENGLISH);
+
+    expect(resultOf(1)).toContain("Slack didn't give 1 thread");
+  });
+
+  it('never names a private channel, or counts it', async () => {
+    const result = await namedIn({
+      channels: [PLAIN, failed({ name: 'acme-layoffs', kind: 'private' })],
+    });
+
+    expect(result).not.toMatch(/acme-layoffs|didn't give/);
+  });
+
+  it.each([
+    { how: 'every channel failed', args: NAMED_TODAY },
+    { how: 'the one asked about failed', args: { ...NAMED_TODAY, channel: 'notify-relay' } },
+    { how: 'the plain list has nothing either', args: { query: 'refund' } },
+  ])('says it was not read when $how', async ({ args }) => {
+    const isOneAsked = 'channel' in args;
+    const result = await namedIn(
+      { channels: [...(isOneAsked ? [PLAIN] : []), failed()] },
+      { ...args },
+    );
+
+    expect(result).toContain("Slack doesn't answer now");
+    expect(result).not.toMatch(/Nobody named|didn't find|isStillReading/);
+  });
+
+  it.each([
+    { failure: 'key' as const, line: 'Slack refused the key' },
+    { failure: 'away' as const, line: "Slack doesn't answer now" },
+  ])('never says nobody when the last read failed: $failure', async ({ failure, line }) => {
+    store.setState({ teamFailures: { [workspaceId]: failure } });
+
+    const result = await namedIn({ channels: [PLAIN] });
+
+    expect(result).toContain(line);
+    expect(result).not.toContain('Nobody named');
+  });
+
+  it('says a mention of a group can be missing when the key reads no groups', async () => {
+    expect(await namedIn({ channels: [PLAIN] })).toContain('mention of a group');
+  });
+});
+
+describe('a word beside who named the person', () => {
+  it.each(['me', 'mi', 'Slack', 'nominato', 'Robin'])(
+    'never hides the mentions: %s',
+    async (query) => {
+      const result = await namedIn({ channels: TWO_NAMED }, { ...NAMED_TODAY, query });
+
+      expect(result).toContain('can the refund wait');
+      expect(result).toContain('the relay is slow');
+    },
+  );
+
+  it('is said to be missing, and no row stands for it on its own', async () => {
+    const result = await namedIn({ channels: TWO_NAMED }, { ...NAMED_TODAY, query: 'Dana' });
+
+    expect(result).toContain('None of these holds the words of the query');
+    expect(itemsOf('answer')[0]?.refs).toEqual([]);
+  });
+
+  it('says nobody named them when there is no mention at all', async () => {
+    const result = await namedIn(
+      { channels: [channelWith({ text: 'lunch at noon', at: NINE })] },
+      { ...NAMED_TODAY, query: 'Ada' },
+    );
+
+    expect(result).toContain('Nobody named them today');
+  });
+});
+
+describe('the rows and the answer', () => {
+  it('are of the last look for who named them, also when it found nobody', async () => {
+    connect({ channels: [channelWith({ text: `<@${ME}> late`, at: LATE })] });
+    model.say({ text: lookWith({ show: 'named', range: 'week' }) });
+    model.say({ text: lookWith(NAMED_TODAY) });
+    model.say({ text: sayWith({ text: 'Nobody named you today.' }) });
+
+    await ask(ENGLISH);
+
+    expect(itemsOf('read')).toHaveLength(2);
+    expect(itemsOf('answer')[0]?.refs).toEqual([]);
+  });
+
+  it('show each thread before the second mention of a busy one', async () => {
+    const at = clockAt({ day: TODAY, hour: 11 });
+    const busy = Array.from({ length: 40 }, (_, index) => ({
+      text: `<@${ME}> part ${index}`,
+      at: at + index,
+    }));
+    const [head, ...replies] = busy;
+    const result = await namedIn({
+      channels: [
+        channelWith({ text: '', at, ...head, replies }),
+        channelWith(
+          { by: OMAR, text: `<@${ME}> the lone one`, at: NINE },
+          { channelId: 'C2', name: 'notify-relay' },
+        ),
+      ],
+    });
+
+    expect(result).toContain('the lone one');
+    expect(result).toContain('part 39');
+    expect(itemsOf('answer')[0]?.refs).toHaveLength(2);
+  });
+
+  it('keep the rows when a step ran before the look', async () => {
+    connect({ channels: TWO_NAMED });
+    model.say({
+      text: JSON.stringify({ calls: [{ tool: 'theme.set', args: { theme: 'dark' } }] }),
+    });
+    model.say({ text: lookWith(NAMED_TODAY) });
+    model.say({ text: 'Ada and Omar did' });
+    model.say({ text: 'Ada and Omar did' });
+
+    await ask('go dark and tell me who named me on Slack today');
+
+    expect(itemsOf('answer')[0]?.refs).toHaveLength(2);
+    expect(itemsOf('end').at(-1)).toEqual({
+      kind: 'end',
+      text: "The rest didn't work. Ask for it again.",
+      isStopped: true,
+    });
+    const [kept] = await rowsOf({ sql: 'SELECT * FROM voice_turns' });
+    expect(JSON.stringify(kept).replaceAll('\\', '')).toContain(
+      `"text":"The rest didn't work. Ask for it again.","isStopped":true`,
+    );
+  });
+
+  it('are never read aloud in English after an Italian phrase', async () => {
+    connect({ channels: TWO_NAMED });
+    model.say({ text: lookWith(NAMED_TODAY) });
+    model.say({ text: 'Ada e Omar' });
+    model.say({ text: 'Ada e Omar' });
+
+    await ask('dimmi chi ha scritto il mio nome nei canali di Slack oggi', 'it', 'voice');
+
+    expect(itemsOf('answer')).toHaveLength(1);
+    expect(replyTargetOf({ state: store.getState() })).toMatchObject({
+      markdown: 'Non ha funzionato.',
+      language: 'it',
+    });
   });
 });
 

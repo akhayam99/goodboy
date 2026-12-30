@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../../../store';
 import { isChannelNamed } from '../../../../../team/look/isChannelNamed';
 import { isSamePerson } from '../../../../../team/look/isSamePerson';
 import { isOwnNameAsked } from '../../../../../team/look/isOwnNameAsked';
+import { missedReadOf } from '../../../../../team/look/missedReadOf';
 import { loadOpenWords } from '../../../../../team/look/loadOpenWords';
 import { namedThreadHitsOf } from '../../../../../team/look/namedThreadHitsOf';
 import { nobodyNamedLineOf } from '../../../../../team/look/nobodyNamedLineOf';
@@ -26,6 +27,8 @@ export type ThreadsRead = UntrustedRead & {
   readonly onScreen?: string;
   readonly notConfirmed?: string;
   readonly leftOut?: string;
+  readonly notRead?: string;
+  readonly notMatched?: string;
   readonly isStillReading?: boolean;
 };
 
@@ -33,8 +36,24 @@ type HitParams = { readonly hit: OpenThreadHit };
 
 type StateParams = Pick<PrivateLookParams, 'state'>;
 
-const { source, noAnswer, changed, closed, leftOut, noChannel, noWord, nothingWaits, notFound } =
-  OPEN_THREAD_LINES;
+type Found = {
+  readonly hits: ReadonlyArray<OpenThreadHit>;
+  readonly isWordMissing: boolean;
+};
+
+const {
+  source,
+  noAnswer,
+  changed,
+  closed,
+  leftOut,
+  noGroups,
+  noneHolds,
+  noChannel,
+  noWord,
+  nothingWaits,
+  notFound,
+} = OPEN_THREAD_LINES;
 const MOST_CHANNELS = 12;
 
 export const lookThreads = async ({
@@ -58,16 +77,22 @@ export const lookThreads = async ({
   const words = await loadOpenWords({ workspaceId });
   const before = useAppStore.getState();
   const userId = before.teamFeeds[workspaceId]?.person.userId ?? '';
-  const isOwnName = args.show === undefined && isOwnNameAsked({ query, words, userId });
+  const isOwnName = !isWaiting && isOwnNameAsked({ query, words, userId });
   const isNaming = args.show === 'named' || isOwnName;
   const ask = { workspaceId, words, channelName, range: meetingRangeOf({ range: span, now }) };
-  const hitsIn = ({ state: read }: StateParams): ReadonlyArray<OpenThreadHit> => {
+  const foundIn = ({ state: read }: StateParams): Found => {
     const named = isNaming
       ? namedThreadHitsOf({ ...ask, state: read, query: isOwnName ? '' : query })
       : [];
-    return args.show === 'named' || named.length > 0
-      ? named
-      : openThreadHitsOf({ ...ask, state: read, query, isWaiting });
+    if (named.length > 0) {
+      return { hits: named, isWordMissing: false };
+    }
+    if (args.show !== 'named') {
+      const hits = openThreadHitsOf({ ...ask, state: read, query, isWaiting });
+      return { hits, isWordMissing: false };
+    }
+    const hits = namedThreadHitsOf({ ...ask, state: read, query: '' });
+    return { hits, isWordMissing: hits.length > 0 };
   };
   const onScreen = before.teamOnScreen[workspaceId] ?? null;
   const isScreenKnown = openChannelsOf({ state: before, workspaceId }).some(
@@ -75,7 +100,7 @@ export const lookThreads = async ({
   );
   const wanted = new Set([
     ...(onScreen !== null && isScreenKnown ? [onScreen.channelId] : []),
-    ...hitsIn({ state: before }).map(({ channel }) => channel.channelId),
+    ...foundIn({ state: before }).hits.map(({ channel }) => channel.channelId),
   ]);
   const channelIds = [...wanted].slice(0, MOST_CHANNELS);
   const answer = await teamReader
@@ -98,9 +123,8 @@ export const lookThreads = async ({
     !isNaming &&
     onScreen?.channelId === row.channelId &&
     onScreen.threadTs === row.threadTs;
-  const hits = hitsIn({ state: after }).filter(({ channel }) =>
-    publicIds.includes(channel.channelId),
-  );
+  const { hits: found, isWordMissing } = foundIn({ state: after });
+  const hits = found.filter(({ channel }) => publicIds.includes(channel.channelId));
   const threads = threadLinesOf({
     hits: [...hits.filter((hit) => isFront({ hit })), ...hits.filter((hit) => !isFront({ hit }))],
     workspaceId,
@@ -111,7 +135,11 @@ export const lookThreads = async ({
     onScreen,
     now,
   });
-  noteThreadRows({ handles, threads });
+  noteThreadRows({ handles, threads, isNaming, isWordMissing });
+  const missed = missedReadOf({ state: after, workspaceId, channelName });
+  if (threads.length === 0 && missed.reason !== null) {
+    return notAvailableOf({ source, reason: missed.reason });
+  }
   const isChannelOpen = openChannelsOf({ state: after, workspaceId }).some(
     (channel) =>
       isChannelNamed({ channel, channelName }) &&
@@ -122,7 +150,7 @@ export const lookThreads = async ({
     if (channelName !== '' && !isChannelOpen) {
       return noChannel;
     }
-    if (isNaming && (isOwnName || query === '')) {
+    if (isNaming) {
       return nobodyNamedLineOf({ range: span });
     }
     return isWaiting && query === '' && span === null ? nothingWaits : notFound;
@@ -132,6 +160,8 @@ export const lookThreads = async ({
     args.show === 'named' || threads.some(({ isNamingThem }) => isNamingThem === true);
   const count = countNoun({ count: threads.length, one: isMention ? 'mention' : 'thread' });
   const lead = isMention ? 'Looked for your name in Slack' : 'Searched your Slack threads';
+  const { total, done, isOver } = teamReadingOf({ channels: feed.channels });
+  const isReading = !isOver && (total === 0 || done < total);
   const isScreenClosed =
     onScreen !== null && ![...publicIds, ...unsureIds].includes(onScreen.channelId);
   return {
@@ -140,11 +170,15 @@ export const lookThreads = async ({
     isTruncated: isMore,
     concluded: `${lead}, ${isMore ? `${count} shown` : `${count} found`}`,
     threads,
-    ...(isNaming && { leftOut }),
+    ...(isNaming && {
+      leftOut: feed.reach.rights.canReadMyGroups ? leftOut : `${leftOut} ${noGroups}`,
+    }),
+    ...(missed.line !== null && { notRead: missed.line }),
+    ...(isWordMissing && threads.length > 0 && { notMatched: noneHolds }),
     ...(isScreenClosed && { onScreen: closed }),
     ...(unsureIds.length > 0 && {
       notConfirmed: `Slack didn't confirm ${countNoun({ count: unsureIds.length, one: 'channel' })}, left out here.`,
     }),
-    ...(!teamReadingOf({ channels: feed.channels }).isOver && { isStillReading: true }),
+    ...(isReading && { isStillReading: true }),
   };
 };
