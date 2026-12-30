@@ -17,6 +17,7 @@ import {
   learnWord,
   noteCorrections,
   noteUsed,
+  pruneSeen,
   removeWord,
   restoreWord,
   type VoiceWordsChange,
@@ -84,8 +85,15 @@ export const createVoiceWordsSlice = ({ set, get }: SliceDeps): VoiceWordsSlice 
         key,
         task: async () => {
           try {
-            const raw = await getSetting(tauriDatabase, key);
-            showVoiceWords({ set, book: voiceWordsBook({ raw }) });
+            const saved = voiceWordsBook({ raw: await getSetting(tauriDatabase, key) });
+            const change = pruneSeen({ now: Date.now() });
+            const book = change(saved);
+            showVoiceWords({ set, book });
+            if (book !== saved) {
+              await changeVoiceWords({ change }).catch((error: unknown) =>
+                console.warn(`forgetting old corrections failed: ${formatError(error)}`),
+              );
+            }
           } catch (error: unknown) {
             set(({ voiceWordsRead: read }) => ({
               voiceWordsRead: read === 'ready' ? 'ready' : 'failed',
@@ -106,13 +114,14 @@ export const createVoiceWordsSlice = ({ set, get }: SliceDeps): VoiceWordsSlice 
         failureTitle: "Couldn't keep a word you corrected",
       });
       if (changed === null) {
-        return;
+        return false;
       }
       const before = new Set(changed.before.seen);
       const fresh = changed.after.seen.find((entry) => !before.has(entry));
       if (fresh !== undefined) {
         set({ voiceWordHint: { word: fresh.word, field: new WeakRef(field) } });
       }
+      return true;
     },
     learnVoiceWord: async ({ word }) => {
       const changed = await save({

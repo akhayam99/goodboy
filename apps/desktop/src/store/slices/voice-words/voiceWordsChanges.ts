@@ -83,20 +83,24 @@ export const learnWord =
       ? putWord({ book, entry: { word, isLearned: true, usedAt: now }, at: 0 })
       : book;
 
-export const noteCorrections =
-  ({ words, now }: TimedWordsParams): VoiceWordsChange =>
+export const pruneSeen =
+  ({ now }: Pick<TimedWordParams, 'now'>): VoiceWordsChange =>
   (book) => {
     const live = book.seen.filter((entry) => now - entry.at < SEEN_WORD_MS);
-    const start = live.length === book.seen.length ? book : { ...book, seen: live };
-    return words.reduce<VoiceWordsBook>((current, word) => {
+    return live.length === book.seen.length ? book : { ...book, seen: live };
+  };
+
+export const noteCorrections =
+  ({ words, now }: TimedWordsParams): VoiceWordsChange =>
+  (book) =>
+    words.reduce<VoiceWordsBook>((current, word) => {
       if (isSeen({ book: current, word })) {
         return learnWord({ word, now })(current);
       }
       return canStillLearn({ book: current, word })
         ? { ...current, seen: [...current.seen, { word, at: now }].slice(-MAX_SEEN_WORDS) }
         : current;
-    }, start);
-  };
+    }, pruneSeen({ now })(book));
 
 export const addWord =
   ({ word, now }: TimedWordParams): VoiceWordsChange =>

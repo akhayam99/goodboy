@@ -28,11 +28,15 @@ const caretAfter = ({ hold, written }: CaretParams): number => {
   const old = holdValueOf({ hold });
   const chunkEnd = old.length - hold.after.length;
   const newEnd = chunkStart + written.length;
-  const caret = selectionOf({ element: hold.element })?.end ?? chunkEnd;
+  const { pending } = dictationCaretPort;
+  const isCaretPending = pending?.element === hold.element && pending.value === old;
+  const caret = isCaretPending
+    ? pending.caret
+    : (selectionOf({ element: hold.element })?.end ?? chunkEnd);
   if (caret < chunkStart) {
     return caret;
   }
-  return caret > chunkEnd && caret < old.length ? caret + newEnd - chunkEnd : newEnd;
+  return caret > chunkEnd ? caret + newEnd - chunkEnd : newEnd;
 };
 
 const roomOf = ({ hold }: Pick<Params, 'hold'>): number => {

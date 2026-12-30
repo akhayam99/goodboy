@@ -13,7 +13,7 @@ type WordsParams = {
 const SPOKEN_TYPES: ReadonlySet<string> = new Set(['text', 'search']);
 const SPOKEN_INPUT_MODES: ReadonlySet<string> = new Set(['', 'text', 'search']);
 const REFUSED_PLACES = '[data-no-dictation], .xterm';
-const KEY_HOLDER = 'form, section, fieldset, dialog, [role="dialog"], [role="group"]';
+const KEY_HOLDER = 'section, fieldset, dialog, [role="dialog"], [role="group"]';
 const ONE_TIME_CODE = 'one-time-code';
 const ADDRESS_WORDS: ReadonlySet<string> = new Set(['url', 'urls', 'link', 'email']);
 
@@ -35,7 +35,7 @@ const isSecret = ({ element }: Params): boolean => {
   const isNamed = texts.some((text) =>
     nameWordsOf({ text }).some((word) => SECRET_WORDS.has(word)),
   );
-  const holder = element.closest(KEY_HOLDER);
+  const holder = element.closest('form') ?? element.closest(KEY_HOLDER);
   const isKept = isNamed || filledWith.includes(ONE_TIME_CODE);
   return isKept || (holder?.querySelector('input[type="password"]') ?? null) !== null;
 };
