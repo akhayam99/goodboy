@@ -3,6 +3,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import type { SliceDeps } from '../../slice-types';
 import { announceTeamChanged } from './announceTeamChanged';
 import { changeTeamFeed } from './changeTeamFeed';
+import { quietTeamCalls } from './quietTeamCalls';
 import { readTeamKept } from './readTeamKept';
 import { teamWrites } from './teamWrites';
 import type { SeeTeamRowParams } from './types';
@@ -27,6 +28,7 @@ export const seeTeamRow = ({ set, get }: SliceDeps) => {
           const kept = await readTeamKept({ person });
           changeTeamFeed({ set, workspaceId, kept, now });
           announceTeamChanged();
+          await quietTeamCalls({ get, workspaceId });
         } catch (error: unknown) {
           console.warn('saving what you read in Slack failed', error);
         }

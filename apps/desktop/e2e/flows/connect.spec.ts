@@ -64,7 +64,7 @@ test('add a tool from Accounts and stay on the page', async ({ page }) => {
   await openScene({ page, scene: 'accounts-list' });
   await page.getByRole('button', { name: 'Connect Slack' }).click();
   const frame = page.getByRole('region', { name: 'Connect Slack' });
-  await expect(frame.getByRole('button', { name: 'Open Slack' })).toBeVisible();
+  await expect(frame.getByRole('button', { name: 'Create it in Slack' })).toBeVisible();
   await frame.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('button', { name: 'Connect Slack' })).toBeVisible();
 });

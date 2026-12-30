@@ -1,5 +1,6 @@
 import {
   endTeamLater,
+  keepTeamThreadsWaiting,
   markTeamThreadsSeen,
   settleTeamChannelRead,
   startTeamChannel,
@@ -28,6 +29,11 @@ type ChannelParams = Pick<Params, 'workspaceId' | 'feed' | 'now'> & {
 };
 
 type RowsParams = Omit<ChannelParams, 'workspaceId'>;
+
+type Waiting = {
+  readonly threadTs: string;
+  readonly lastTs: string;
+};
 
 const db = tauriDatabase;
 
@@ -69,6 +75,42 @@ const endLaters = async ({ feed, channel, rows }: Omit<RowsParams, 'now'>): Prom
   return ended.length > 0;
 };
 
+const waitingOf = ({ rows }: Pick<ChannelParams, 'rows'>): ReadonlyArray<Waiting> =>
+  rows.flatMap(({ place, why, reasonTs, threadTs }) =>
+    place === 'forYou' && why !== 'back' && reasonTs !== null
+      ? [{ threadTs, lastTs: reasonTs }]
+      : [],
+  );
+
+const settleFound = async ({
+  workspaceId,
+  feed,
+  channel: { channelId },
+  rows,
+  now,
+}: ChannelParams): Promise<boolean> => {
+  const waiting = waitingOf({ rows });
+  const waitingThreads = new Set(waiting.map(({ threadTs }) => threadTs));
+  const quietThreads = rows
+    .map(({ threadTs }) => threadTs)
+    .filter((threadTs) => !waitingThreads.has(threadTs));
+  const key = `${workspaceId}:${channelId}`;
+  const told = JSON.stringify([waiting, quietThreads]);
+  if (teamWrites.settled.get(key) === told) {
+    return false;
+  }
+  await keepTeamThreadsWaiting({
+    db,
+    person: feed.person,
+    channelId,
+    waiting,
+    quietThreads,
+    now,
+  });
+  teamWrites.settled.set(key, told);
+  return waiting.length > 0;
+};
+
 const settleRead = async ({
   workspaceId,
   feed,
@@ -80,11 +122,7 @@ const settleRead = async ({
   if (repliesReadTo === null) {
     return;
   }
-  const waiting = rows.flatMap(({ place, why, reasonTs, threadTs }) =>
-    place === 'forYou' && why !== 'back' && reasonTs !== null
-      ? [{ threadTs, lastTs: reasonTs }]
-      : [],
-  );
+  const waiting = waitingOf({ rows });
   const waitingThreads = new Set(waiting.map(({ threadTs }) => threadTs));
   const readThreads = new Set(channel.threads.map(({ threadTs }) => threadTs));
   const quietThreads = rows
@@ -120,13 +158,25 @@ const settleChannel = async ({
   const { person } = feed;
   const { channelId } = channel;
   const hasEndedLater = await endLaters({ feed, channel, rows });
+  if (channel.isFound) {
+    const threads = seenThreadsOf({ feed, channel, rows, now });
+    await markTeamThreadsSeen({ db, person, threads, now });
+    const hasKept = await settleFound({ workspaceId, feed, channel, rows, now });
+    return hasKept || threads.length > 0 || hasEndedLater;
+  }
   if (channel.readAt === null) {
     return hasEndedLater;
   }
   const isStarted = feed.channelReads.some((read) => read.channelId === channelId);
   if (!isStarted) {
     teamWrites.settled.delete(`${workspaceId}:${channelId}`);
-    await startTeamChannel({ db, person, channelId, startTs: teamStartTsOf({ channel }), now });
+    await startTeamChannel({
+      db,
+      person,
+      channelId,
+      startTs: teamStartTsOf({ channel, now }),
+      now,
+    });
   }
   const threads = isStarted ? seenThreadsOf({ feed, channel, rows, now }) : [];
   await markTeamThreadsSeen({ db, person, threads, now });

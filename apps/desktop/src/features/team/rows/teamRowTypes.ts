@@ -29,7 +29,7 @@ export type TeamThreadMarks = {
 export type TeamWhy = 'named' | 'group' | 'answered' | 'direct' | 'back';
 
 export type TeamReason = {
-  readonly why: 'named' | 'answered';
+  readonly why: Exclude<TeamWhy, 'back'>;
   readonly message: TeamThreadMessage;
 };
 
@@ -62,4 +62,6 @@ export type TeamRow = {
   readonly ownTs: string | null;
   readonly isNew: boolean;
   readonly hasPeople: boolean;
+  readonly isTitleMine: boolean;
+  readonly isFound: boolean;
 };

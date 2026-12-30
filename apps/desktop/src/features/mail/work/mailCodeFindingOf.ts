@@ -1,5 +1,5 @@
 import { cleanAnswerText } from './cleanAnswerText';
-import { cutText } from './cutText';
+import { cutText } from '../../../shared/utils/maskSecrets/cutText';
 
 type Params = { readonly answer: string };
 

@@ -108,7 +108,7 @@
     "recipe": "--scene 'inbox-source&source=all&brand=1' --window 1600x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-slack-permissions": {
-    "version": "0.67.1",
+    "version": "0.71.2",
     "recipe": "--scene 'slack-permissions&brand=1' --clip 260,562,984,612 --window 1280x1340 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/inbox-slack-reply": {

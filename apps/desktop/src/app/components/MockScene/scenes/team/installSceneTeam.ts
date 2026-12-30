@@ -2,6 +2,7 @@ import type { TeamChannelRead, TeamMark, TeamPerson, WorkspaceId } from '@goodbo
 import type { SlackUser } from '../../../../../features/integrations/slack/client';
 import type {
   TeamChannel,
+  TeamReach,
   TeamThreadFailure,
 } from '../../../../../features/team/rows/teamSnapshot';
 import { useAppStore } from '../../../../../store';
@@ -14,6 +15,7 @@ type Params = {
   readonly people: ReadonlyArray<SlackUser>;
   readonly channels: ReadonlyArray<TeamChannel>;
   readonly threadFailures?: ReadonlyArray<TeamThreadFailure>;
+  readonly reach?: Partial<TeamReach>;
   readonly channelReads: ReadonlyArray<TeamChannelRead>;
   readonly marks?: ReadonlyArray<TeamMark>;
   readonly failure?: TeamFailure | null;
@@ -25,12 +27,24 @@ type KeptParams = {
 
 type MarkParams = Pick<TeamMark, 'channelId' | 'threadTs' | 'kind' | 'lastTs' | 'until'>;
 
+const PUBLIC_REACH: TeamReach = {
+  rights: {
+    canReadPrivate: false,
+    canReadDirect: false,
+    canReadGroupTalks: false,
+    canReadMyGroups: false,
+  },
+  myGroupIds: [],
+  talksRead: { done: 0, total: 0 },
+};
+
 export const installSceneTeam = ({
   workspaceId,
   person,
   people,
   channels,
   threadFailures = [],
+  reach,
   channelReads,
   marks: firstMarks = [],
   failure = null,
@@ -43,6 +57,7 @@ export const installSceneTeam = ({
         person,
         channels: previous?.channels ?? channels,
         threadFailures,
+        reach: { ...PUBLIC_REACH, ...reach },
         kept: { marks, channelReads, agentWrites: [] },
         now: Date.now(),
         previous,

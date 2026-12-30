@@ -12,6 +12,9 @@ export const teamGroupRowsOf = ({ rows, group }: Params): ReadonlyArray<TeamRow>
   if (group === 'forYou' || group === 'later') {
     return rows.filter((row) => row.place === group);
   }
+  if (group === 'talks') {
+    return rows.filter((row) => row.kind === 'direct' && row.place === 'channel');
+  }
   const channelId = group.slice(CHANNEL.length);
   return rows
     .filter((row) => row.channelId === channelId)

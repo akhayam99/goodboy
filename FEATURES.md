@@ -278,7 +278,7 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 
 [More on mail](docs/features/mail.md)
 
-<a id="threads-that-wait-for-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="reply-and-react"></a><a id="from-a-thread-to-a-session"></a><a id="connect-slack"></a>
+<a id="threads-that-wait-for-you"></a><a id="when-someone-names-you"></a><a id="your-channels"></a><a id="reading-a-thread"></a><a id="ask-about-a-thread"></a><a id="reply-and-react"></a><a id="from-a-thread-to-a-session"></a><a id="connect-slack"></a>
 
 ## Team
 

@@ -23,9 +23,15 @@ door. `teamWaitingOf` gives the one count, `teamChannelsOf` the channels.
   than `eyes`. A reaction has no time, so it takes the one of its message.
 - **Someone**: a person who is not me. A robot gives no reason and never ends
   Later. Slackbot and a deleted message count as robots.
-- **Reason**: the newest message of someone that names me, or the first answer
-  of each person after a message in my name, an agent's included. An answer I
-  have not touched stays a reason when an agent answers after it.
+- **Reason**: the newest message of someone that names me or a group of mine, or
+  the first answer of each person after a message in my name, an agent's
+  included. An answer I have not touched stays a reason when an agent answers
+  after it. In a direct message every message of someone is a reason.
+- **Talk**: a direct message, with one person or a few. What is written outside
+  a thread is one conversation, with `0` as its `threadTs` (`TEAM_TALK`). A
+  thread inside a talk is a row of its own.
+- **Found**: a channel I don't follow, in the snapshot only for a thread that
+  names me. It gives that row and nothing else: no count, no name in the list.
 
 ## What is new
 
@@ -44,7 +50,9 @@ saved as `seen` when it is there, so a restart draws no dot for what I read in
 Slack.
 
 A channel with no row in `team_channels` starts at the newest time in the
-snapshot (`teamStartTsOf`), so a first read has no dot.
+snapshot (`teamStartTsOf`), so a first read has no dot. A talk younger than 30
+days starts at `0`, because its first message is news. A found channel never
+gets a row in `team_channels`, or following it later would start at `0`.
 
 ## Where a row goes
 
@@ -56,6 +64,24 @@ snapshot (`teamStartTsOf`), so a first read has no dot.
 3. A reason less than 90 days old, newer than `done` and than my touch, and
    not both read and seven days old: For you.
 4. Else its channel.
+
+## What the bell is told
+
+`tellTeamCalls` writes one notification of kind `team` for each row of For you
+that is new and names me, names a group of mine or is a direct message. It runs
+before the read is saved, only while `isToldWhenNamed` is on.
+
+- The key is `team:<workspace>:<team>:<channel>:<thread>`, so a thread has one
+  line in each workspace. The marks belong to the person, not to the workspace:
+  a second workspace knows the news by the unread line of the first one.
+- The line holds the name of the person, the channel, and the ids that open the
+  thread. Never the words: the row is stored.
+- `quietTeamCalls` marks the line read when the row leaves For you, when the
+  thread was read here or in Slack, and when the switch or Slack goes off. Being
+  on screen in the bell does not.
+
+The bell counts what was not opened, Team counts who still waits. They differ,
+and both are right.
 
 ## What the reader must give
 

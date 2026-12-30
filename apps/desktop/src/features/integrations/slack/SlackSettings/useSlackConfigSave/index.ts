@@ -11,6 +11,7 @@ type Params = {
 
 type SaveParams = {
   readonly update: SlackConfigUpdate;
+  readonly onSaved?: () => void;
 };
 
 type Failure = SaveParams & {
@@ -20,6 +21,7 @@ type Failure = SaveParams & {
 export type SlackConfigSave = {
   readonly save: (params: SaveParams) => void;
   readonly error: string | null;
+  readonly isSaving: boolean;
   readonly retry: () => void;
 };
 
@@ -29,6 +31,7 @@ export const useSlackConfigSave = ({ workspaceId }: Params): SlackConfigSave => 
   const updateSlackConfig = useAppStore((state) => state.updateSlackConfig);
   const reportError = useAppStore((state) => state.reportError);
   const [failure, setFailure] = useState<Failure | null>(null);
+  const [saving, setSaving] = useState(0);
   const isMounted = useRef(true);
 
   useEffect(() => {
@@ -39,14 +42,32 @@ export const useSlackConfigSave = ({ workspaceId }: Params): SlackConfigSave => 
   }, []);
 
   const save = useCallback(
-    ({ update }: SaveParams): void => {
-      updateSlackConfig({ workspaceId, update }).catch((error: unknown) => {
-        if (!isMounted.current) {
-          void reportError({ recovery: NOTHING_CHANGED, title: FAILURE_TITLE, error, workspaceId });
-          return;
-        }
-        setFailure({ update, message: toError({ value: error }).message });
-      });
+    ({ update, onSaved }: SaveParams): void => {
+      setSaving((count) => count + 1);
+      updateSlackConfig({ workspaceId, update })
+        .then(
+          () => {
+            setFailure(null);
+            onSaved?.();
+          },
+          (error: unknown) => {
+            if (!isMounted.current) {
+              void reportError({
+                recovery: NOTHING_CHANGED,
+                title: FAILURE_TITLE,
+                error,
+                workspaceId,
+              });
+              return;
+            }
+            setFailure({
+              update,
+              ...(onSaved === undefined ? {} : { onSaved }),
+              message: toError({ value: error }).message,
+            });
+          },
+        )
+        .finally(() => setSaving((count) => count - 1));
     },
     [reportError, updateSlackConfig, workspaceId],
   );
@@ -56,8 +77,8 @@ export const useSlackConfigSave = ({ workspaceId }: Params): SlackConfigSave => 
       return;
     }
     setFailure(null);
-    save({ update: failure.update });
+    save(failure);
   }, [failure, save]);
 
-  return { save, error: failure?.message ?? null, retry };
+  return { save, error: failure?.message ?? null, isSaving: saving > 0, retry };
 };

@@ -16,6 +16,9 @@ pub(crate) const START_WALL_MS: i64 = 1_700_000_000_000;
 pub(crate) const ME: &str = "UME";
 pub(crate) const TEAM: &str = "T1";
 pub(crate) const MY_KEY: &str = "xoxp-mock";
+pub(crate) const EVERY_SCOPE: &str = "channels:read,channels:history,users:read,chat:write,\
+    reactions:write,groups:read,groups:history,im:read,im:history,mpim:read,mpim:history,\
+    usergroups:read";
 
 #[derive(Default)]
 pub(crate) struct StillClock {
@@ -72,6 +75,36 @@ struct Channel {
     is_private: Option<bool>,
     last_read: String,
     is_joined: bool,
+    with: Option<String>,
+    is_group: bool,
+    created_ms: i64,
+}
+
+impl Channel {
+    fn open(name: String) -> Self {
+        Self {
+            name,
+            is_private: Some(false),
+            last_read: ago(0),
+            is_joined: true,
+            with: None,
+            is_group: false,
+            created_ms: START_WALL_MS - 100 * 24 * 60 * 60 * 1_000,
+        }
+    }
+
+    fn type_name(&self) -> &'static str {
+        if self.with.is_some() {
+            return "im";
+        }
+        if self.is_group {
+            return "mpim";
+        }
+        match self.is_private {
+            Some(false) => "public_channel",
+            _ => "private_channel",
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -92,6 +125,8 @@ struct Desk {
     asked: Vec<String>,
     posted: u32,
     posts: Vec<Value>,
+    scopes: String,
+    user_groups: Vec<Value>,
 }
 
 #[derive(Clone)]
@@ -224,16 +259,26 @@ impl Desk {
         if let Some(is_private) = channel.is_private {
             raw["is_private"] = json!(is_private);
         }
+        if channel.is_group {
+            raw["is_mpim"] = json!(true);
+        }
+        if let Some(with) = &channel.with {
+            raw = json!({
+                "id": id, "is_im": true, "user": with, "last_read": channel.last_read
+            });
+        }
+        raw["created"] = json!(channel.created_ms / 1_000);
         json!({"ok": true, "channel": raw})
     }
 
-    fn joined(&self) -> Value {
+    fn joined(&self, asked: &Asked) -> Value {
+        let types = asked.field("types");
         let channels: Vec<Value> = self
             .order
             .iter()
             .filter(|id| {
                 let channel = &self.channels[*id];
-                channel.is_joined && channel.is_private == Some(false)
+                channel.is_joined && types.split(',').any(|kind| kind == channel.type_name())
             })
             .map(|id| self.channel(id)["channel"].clone())
             .collect();
@@ -311,8 +356,9 @@ impl Desk {
     fn answer(&mut self, asked: &Asked) -> Value {
         match asked.method.as_str() {
             "auth.test" => self.me(asked),
-            "users.conversations" => self.joined(),
+            "users.conversations" => self.joined(asked),
             "users.list" => self.members(),
+            "usergroups.list" => json!({"ok": true, "usergroups": self.user_groups}),
             "conversations.info" => self.channel(&asked.field("channel")),
             "conversations.history" => self.history(asked),
             "conversations.replies" => self.replies(asked),
@@ -354,6 +400,7 @@ fn plain(value: &str) -> String {
         .replace("%2E", ".")
         .replace("%20", " ")
         .replace("%3A", ":")
+        .replace("%2C", ",")
 }
 
 fn asked_of(request: &str) -> Asked {
@@ -410,9 +457,13 @@ async fn serve(mut socket: TcpStream, desk: Arc<Mutex<Desk>>) {
         }
     }
     let asked = asked_of(&String::from_utf8_lossy(&bytes));
-    let answer = lock_or_recover(&desk).respond(&asked);
+    let (answer, scopes) = {
+        let mut desk = lock_or_recover(&desk);
+        (desk.respond(&asked), desk.scopes.clone())
+    };
     if let Some(answer) = answer {
-        let response = http_response("200 OK", &[], &answer.to_string());
+        let headers = [("x-oauth-scopes", scopes.as_str())];
+        let response = http_response("200 OK", &headers, &answer.to_string());
         let _ = socket.write_all(response.as_bytes()).await;
     }
     let _ = socket.shutdown().await;
@@ -436,6 +487,8 @@ impl FakeSlack {
             asked: Vec::new(),
             posted: 0,
             posts: Vec::new(),
+            scopes: String::new(),
+            user_groups: Vec::new(),
         }));
         let served = Arc::clone(&desk);
         tokio::spawn(async move {
@@ -463,14 +516,56 @@ impl FakeSlack {
         let channel = Channel {
             name: name.to_string(),
             is_private,
-            last_read: ago(0),
-            is_joined: true,
+            ..Channel::open(String::new())
         };
+        self.put(id, channel);
+    }
+
+    fn put(&self, id: &str, channel: Channel) {
         self.at_desk(|desk| {
             if desk.channels.insert(id.to_string(), channel).is_none() {
                 desk.order.push(id.to_string());
             }
         });
+    }
+
+    pub(crate) fn group(&self, id: &str) {
+        self.put(
+            id,
+            Channel {
+                is_private: Some(true),
+                is_group: true,
+                ..Channel::open("mpdm-U1--UME--U2-1".to_string())
+            },
+        );
+    }
+
+    pub(crate) fn talk(&self, id: &str, with: &str, created_ms: i64) {
+        self.put(
+            id,
+            Channel {
+                with: Some(with.to_string()),
+                created_ms,
+                ..Channel::open(String::new())
+            },
+        );
+    }
+
+    pub(crate) fn read_up_to(&self, id: &str, ts: &str) {
+        self.at_desk(|desk| {
+            if let Some(channel) = desk.channels.get_mut(id) {
+                channel.last_read = ts.to_string();
+            }
+        });
+    }
+
+    pub(crate) fn grant(&self, scopes: &str) {
+        self.at_desk(|desk| desk.scopes = scopes.to_string());
+    }
+
+    pub(crate) fn user_group(&self, id: &str, users: &[&str]) {
+        let group = json!({"id": id, "handle": "payments", "users": users});
+        self.at_desk(|desk| desk.user_groups.push(group));
     }
 
     pub(crate) fn public(&self, id: &str) {

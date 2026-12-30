@@ -3,7 +3,7 @@ use std::hash::{BuildHasher, RandomState};
 use std::sync::{Arc, Mutex};
 
 use super::clock::{Clock, MacClock};
-use super::SlackConnection;
+use super::{Rights, SlackConnection};
 use crate::util::lock_or_recover;
 
 const WINDOW_MS: i64 = 60_000;
@@ -23,10 +23,15 @@ struct Lane {
     closed_until: i64,
 }
 
+struct Known {
+    person: SlackConnection,
+    rights: Rights,
+}
+
 #[derive(Default)]
 struct Lanes {
     seed_of_this_run: RandomState,
-    known: HashMap<String, SlackConnection>,
+    known: HashMap<String, Known>,
     lanes: HashMap<(String, String), Lane>,
 }
 
@@ -51,7 +56,7 @@ fn person_key(person: &SlackConnection) -> String {
 }
 
 impl Lane {
-    fn take(&mut self, most: usize, now: i64) -> Result<(), u64> {
+    fn forget_old(&mut self, now: i64) {
         while self
             .taken
             .front()
@@ -59,6 +64,15 @@ impl Lane {
         {
             self.taken.pop_front();
         }
+    }
+
+    fn has_room(&mut self, most: usize, now: i64) -> bool {
+        self.forget_old(now);
+        now >= self.closed_until && self.taken.len() < most
+    }
+
+    fn take(&mut self, most: usize, now: i64) -> Result<(), u64> {
+        self.forget_old(now);
         if now < self.closed_until {
             return Err((self.closed_until - now).unsigned_abs());
         }
@@ -84,7 +98,11 @@ impl Lanes {
 
     fn lane(&mut self, token: &str, method: &str) -> &mut Lane {
         let token = self.token_key(token);
-        let owner = self.known.get(&token).map(person_key).unwrap_or(token);
+        let owner = self
+            .known
+            .get(&token)
+            .map(|known| person_key(&known.person))
+            .unwrap_or(token);
         self.lanes.entry((owner, method.to_string())).or_default()
     }
 }
@@ -113,6 +131,12 @@ impl Pace {
             .take(calls_a_minute(method, share), self.clock.steady_ms())
     }
 
+    pub(super) fn has_room(&self, token: &str, method: &str, share: Share) -> bool {
+        lock_or_recover(&self.lanes)
+            .lane(token, method)
+            .has_room(calls_a_minute(method, share), self.clock.steady_ms())
+    }
+
     pub(super) fn close(&self, token: &str, method: &str, ms: u64) {
         let until = self
             .clock
@@ -125,14 +149,27 @@ impl Pace {
 
     pub(super) fn person_of(&self, token: &str) -> Option<SlackConnection> {
         let lanes = lock_or_recover(&self.lanes);
-        lanes.known.get(&lanes.token_key(token)).cloned()
+        lanes
+            .known
+            .get(&lanes.token_key(token))
+            .map(|known| known.person.clone())
     }
 
-    pub(super) fn learn(&self, token: &str, person: &SlackConnection) {
+    pub(super) fn rights_of(&self, token: &str) -> Rights {
+        let lanes = lock_or_recover(&self.lanes);
+        lanes
+            .known
+            .get(&lanes.token_key(token))
+            .map(|known| known.rights)
+            .unwrap_or_default()
+    }
+
+    pub(super) fn learn(&self, token: &str, person: &SlackConnection, rights: Rights) {
         let owner = person_key(person);
         let mut lanes = lock_or_recover(&self.lanes);
         let token = lanes.token_key(token);
-        if lanes.known.contains_key(&token) {
+        if let Some(known) = lanes.known.get_mut(&token) {
+            known.rights = rights;
             return;
         }
         let alone: Vec<(String, String)> = lanes
@@ -151,7 +188,8 @@ impl Pace {
                 .or_default()
                 .join(lane);
         }
-        lanes.known.insert(token, person.clone());
+        let person = person.clone();
+        lanes.known.insert(token, Known { person, rights });
     }
 }
 
@@ -203,9 +241,9 @@ mod tests {
     fn two_keys_of_one_person_share_one_pace_and_two_people_do_not() {
         let (_, pace) = pace();
         assert_eq!(taken(&pace, "a", "auth.test", Share::Reader), 40);
-        pace.learn("a", &person("U1"));
-        pace.learn("b", &person("U1"));
-        pace.learn("c", &person("U2"));
+        pace.learn("a", &person("U1"), Rights::default());
+        pace.learn("b", &person("U1"), Rights::default());
+        pace.learn("c", &person("U2"), Rights::default());
         assert_eq!(taken(&pace, "b", "auth.test", Share::Person), 10);
         assert_eq!(taken(&pace, "c", "auth.test", Share::Person), 50);
     }

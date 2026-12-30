@@ -15,6 +15,7 @@ import {
 import type { Notification } from '@goodboy/db';
 import { useAppStore, useAttentionElsewhere } from '../../../../store';
 import { notificationGroupKey, sortNotificationGroupsNewestFirst } from '../../grouping';
+import { isNoticeOwedALook } from '../../isNoticeOwedALook';
 import { isNotificationDebt } from '../../actionClass';
 import { notificationBadgeOf } from '../../notificationBadgeOf';
 import { BellButton } from './BellButton';
@@ -43,17 +44,13 @@ type UnreadKeysParams = {
   readonly notifications: ReadonlyArray<Notification>;
 };
 
-const hasUnreadProblem = ({ group }: GroupParams): boolean =>
-  group.some(
-    (notification) =>
-      !notification.read &&
-      (notification.severity === 'error' || notification.severity === 'warning'),
-  );
+const isOwedALook = ({ group }: GroupParams): boolean =>
+  group.some((notification) => isNoticeOwedALook({ notice: notification }));
 
 const unreadGroupKeys = ({ notifications }: UnreadKeysParams): ReadonlySet<string> =>
   new Set(
     sortNotificationGroupsNewestFirst({ notifications })
-      .filter((group) => hasUnreadProblem({ group }))
+      .filter((group) => isOwedALook({ group }))
       .map((group) => notificationGroupKey({ group })),
   );
 
@@ -135,7 +132,7 @@ export const NotificationCenter = ({ isCurrent }: Props) => {
   };
 
   const groups = sortNotificationGroupsNewestFirst({ notifications });
-  const unread = groups.filter((group) => hasUnreadProblem({ group })).length;
+  const unread = groups.filter((group) => isOwedALook({ group })).length;
   const badge = notificationBadgeOf({
     buckets: notificationCounts,
     isWorkspaceScoped: notificationScope === 'workspace',
@@ -167,7 +164,7 @@ export const NotificationCenter = ({ isCurrent }: Props) => {
   const shownUnreadIds = shownGroups
     .filter((group) => isOnScreen({ group }))
     .flatMap((group) =>
-      group.filter((notification) => !notification.read).map((notification) => notification.id),
+      group.filter((notice) => !notice.read && notice.kind !== 'team').map(({ id }) => id),
     );
   useSeenNotifications({
     isOpen: open,

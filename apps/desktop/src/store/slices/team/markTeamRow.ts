@@ -8,6 +8,7 @@ import {
 import type { SliceDeps } from '../../slice-types';
 import { announceTeamChanged } from './announceTeamChanged';
 import { changeTeamFeed } from './changeTeamFeed';
+import { quietTeamCalls } from './quietTeamCalls';
 import { readTeamKept } from './readTeamKept';
 import { teamWrites } from './teamWrites';
 import type { MarkTeamRowParams } from './types';
@@ -46,6 +47,7 @@ export const markTeamRow = ({ set, get }: SliceDeps) => {
           return result;
         }
         announceTeamChanged();
+        await quietTeamCalls({ get, workspaceId });
         return { isOk: true, value: result.value.press };
       },
     });

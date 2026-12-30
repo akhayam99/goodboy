@@ -12,6 +12,75 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.71.3
+
+This release answers questions about a Slack thread, drafts the reply for you, and starts a session from a direct message.
+
+### New
+
+#### Ask about a Slack thread
+<!-- gb area=inbox pr=3016 -->
+
+Open a thread in Team and ask what it's about, or what they want from you. The answer stays in the panel until you clear it or quit Goodboy. When your code can tell more, press **Check in your code** and an agent reads it for you.
+
+Nothing is asked until you press. The question and the thread then go to the first provider in your order that can answer without tools, with keys and one-time codes covered.
+
+#### Draft a Slack reply
+<!-- gb area=inbox pr=3016 -->
+
+Press **Draft it** in a reply and Goodboy writes it from the thread and what you asked about it. What is yours to decide stays in square brackets, and the reply can't be sent while one is left. **Undo** brings your own words back. If someone writes in the meantime, a line tells you.
+
+#### Sessions from private channels and direct messages
+<!-- gb area=inbox pr=3016 -->
+
+**Start a session** and **Link to a session** now work there too. You see the text before anything starts, and the agents of that session read it. They still can't open the channel or the conversation themselves. From a direct message you can start more than one session.
+
+### Improved
+
+#### Slack replies you type aren't signed
+<!-- gb area=settings pr=3016 -->
+
+With **Sign replies** on, only a reply that Goodboy drafted ends with "Written by Goodboy". What you type yourself goes out as you wrote it.
+
+### Fixed
+
+- Fixed GitHub's new installation keys staying readable in logs, and keys in a Slack message ending up in the name of a session or a branch. <!-- gb area=app pr=3016 -->
+- Fixed a one-time code in italics not being covered before a provider reads a mail. <!-- gb area=inbox pr=3016 -->
+- Fixed the focus ring around the goal of a new session being cut at the edges. <!-- gb area=sessions pr=3016 -->
+- Fixed long session names running out of a narrow panel. <!-- gb area=inbox pr=3016 -->
+
+## Goodboy v0.71.2
+
+This release connects Slack in three short steps, reads your private channels and direct messages if you want, and tells you when someone names you.
+
+### New
+
+#### The bell tells you who named you in Slack
+<!-- gb area=inbox pr=3015 -->
+
+Turn on **Tell me when someone names me** and the bell gets one line for each thread that names you, and for each direct message. It says who and where, never the words. Press it to open the thread. It counts as new until you open the thread, or until Slack says you read it.
+
+Goodboy then also looks in the public channels you joined and don't follow. A thread that names you there comes to **For you** in Team, with a **Follow** button.
+
+#### Private channels and direct messages in Team
+<!-- gb area=inbox pr=3015 -->
+
+Team can show the private channels you follow, marked with a lock, and your direct messages in a section of their own. You choose what the key reads when you connect. Agents never see private channels or direct messages.
+
+A key you already have keeps working, and reads public channels only. To add the rest, connect Slack again. Your channels stay ticked.
+
+### Improved
+
+#### Connect Slack in three steps
+<!-- gb area=integrations pr=3015 -->
+
+Choose what Goodboy may read, and Slack makes a private app for you. Paste its key, then pick your channels from a list. The ones named like a project are ticked for you. If your company has to approve the app, you can start with public channels only.
+
+### Fixed
+
+- Fixed the switch for what agents read in Slack: it now says **Read other public channels**, because it opens all of them, joined or not. <!-- gb area=integrations pr=3015 -->
+- Fixed the keys of a Slack browser session staying readable in logs and reports. <!-- gb area=app pr=3015 -->
+
 ## Goodboy v0.71.1
 
 This release puts your own tasks first, and lets Fido search the tasks and errors of every tracker you connected.

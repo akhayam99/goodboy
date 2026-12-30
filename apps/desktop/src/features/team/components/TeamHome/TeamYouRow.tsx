@@ -1,4 +1,4 @@
-import { Chip, ICON_SIZE, IconButton, InteractiveRow, StatusDot, cn } from '@goodboy/ui';
+import { Button, Chip, ICON_SIZE, IconButton, InteractiveRow, StatusDot, cn } from '@goodboy/ui';
 import { Check, Clock } from '@goodboy/ui/icons';
 import { memo } from 'react';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
@@ -10,6 +10,7 @@ import { teamFaceOf } from '../../view/teamFaceOf';
 import type { TeamOpen } from '../../view/teamGroupTypes';
 import { teamLineOf } from '../../view/teamLineOf';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
+import { teamSpotOf } from '../../view/teamSpotOf';
 import { teamUntilOf } from '../../view/teamUntilOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TEAM_WHY_WORDS } from '../../view/TEAM_WHY_WORDS';
@@ -28,7 +29,8 @@ type Props = {
 export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onOpen }: Props) => {
   const { pressedKey, press } = usePressed();
   const face = teamFaceOf({ person: row.person, words });
-  const channel = `#${words.channelNames.get(row.channelId) ?? ''}`;
+  const spot = teamSpotOf({ channelId: row.channelId, words });
+  const channel = spot.kind === 'direct' ? 'Direct message' : spot.label;
   const line = teamLineOf({
     text: row.reasonText ?? row.title,
     fileNames: row.reasonText === null ? row.titleFiles : [],
@@ -37,7 +39,7 @@ export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onO
   const why = row.why === null ? null : TEAM_WHY_WORDS[row.why];
   const until = row.until === null ? null : teamUntilOf({ until: row.until, now });
   const label = [
-    `Open ${face.name} in ${channel}`,
+    spot.kind === 'direct' ? `Open ${face.name}` : `Open ${face.name} in ${channel}`,
     ...(why === null ? [] : [why]),
     ...(until === null ? [] : [until]),
     line,
@@ -80,6 +82,18 @@ export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onO
                   icon={<Clock size={ICON_SIZE.mark} aria-hidden />}
                 />
               )}
+              {row.isFound ? (
+                <Button
+                  variant="secondary"
+                  size="xs"
+                  aria-label={`Follow ${channel}`}
+                  isBusy={pressedKey === 'follow'}
+                  busyLabel="Following"
+                  onClick={() => void press({ key: 'follow', task: () => actions.follow({ row }) })}
+                >
+                  Follow
+                </Button>
+              ) : null}
             </span>
           </span>
           <span className="truncate text-ui text-muted-foreground">{line}</span>

@@ -20,9 +20,14 @@ export const OpenSessionButton = ({
 }: Props) => {
   const openSession = useOpenSession();
   return (
-    <Button size={size} variant={variant} onClick={() => openSession({ sessionId, onOpened })}>
-      <MessagesSquare size={ICON_SIZE.control} aria-hidden />
-      {label}
+    <Button
+      size={size}
+      variant={variant}
+      className="min-w-0 max-w-full"
+      onClick={() => openSession({ sessionId, onOpened })}
+    >
+      <MessagesSquare size={ICON_SIZE.control} aria-hidden className="shrink-0" />
+      <span className="min-w-0 truncate">{label}</span>
     </Button>
   );
 };

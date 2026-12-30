@@ -3,6 +3,7 @@ import type { TeamActions } from '../../hooks/useTeamActions';
 import type { TeamSelection } from '../../hooks/useTeamSelection';
 import type { TeamGroupKey } from '../../view/teamGroupTypes';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
+import { teamSpotOf, type TeamSpot } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamReaderList } from './TeamReaderList';
 import { TeamReaderPane } from './TeamReaderPane';
@@ -18,25 +19,28 @@ type Props = {
 
 type LabelParams = {
   readonly group: TeamGroupKey | null;
-  readonly channelName: string;
+  readonly spot: TeamSpot;
 };
 
-const readerListLabelOf = ({ group, channelName }: LabelParams): string => {
+const readerListLabelOf = ({ group, spot }: LabelParams): string => {
   if (group === 'forYou') {
     return 'For you';
   }
-  return group === 'later' ? 'Later' : `#${channelName}`;
+  if (group === 'talks') {
+    return 'Direct messages';
+  }
+  return group === 'later' ? 'Later' : spot.label;
 };
 
 export const TeamReader = ({ workspaceId, thread, selection, words, now, actions }: Props) => {
   const { group, listed, replyAsks, open, leave, close } = selection;
   const openKey = teamRowKeyOf(thread);
   const at = listed.findIndex((row) => teamRowKeyOf(row) === openKey);
-  const channelName = words.channelNames.get(thread.channelId) ?? '';
+  const spot = teamSpotOf({ channelId: thread.channelId, words });
   return (
     <div data-team-reader="" className="flex h-full min-h-0 min-w-0 flex-1">
       <TeamReaderList
-        label={readerListLabelOf({ group, channelName })}
+        label={readerListLabelOf({ group, spot })}
         position={at >= 0 && listed.length > 1 ? `${at + 1} of ${listed.length}` : null}
         rows={listed}
         group={group ?? 'forYou'}

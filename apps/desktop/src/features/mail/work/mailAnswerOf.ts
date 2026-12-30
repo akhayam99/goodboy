@@ -1,6 +1,6 @@
 import type { MailMessage, WorkspaceId } from '@goodboy/types';
 import { cleanAnswerText } from './cleanAnswerText';
-import { cutText } from './cutText';
+import { cutText } from '../../../shared/utils/maskSecrets/cutText';
 import { hasForeignLink } from './hasForeignLink';
 import { MAIL_PRIVATE_LINE } from './MAIL_PRIVATE_LINE';
 import { mailAnswerRecordOf } from './mailAnswerRecordOf';

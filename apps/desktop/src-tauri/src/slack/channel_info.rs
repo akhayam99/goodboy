@@ -18,6 +18,8 @@ pub struct SlackChannelInfo {
     pub name: String,
     pub kind: SlackChannelKind,
     pub last_read: Option<String>,
+    pub with_user: Option<String>,
+    pub created: Option<i64>,
 }
 
 pub(super) fn kind_of(raw: &SlackChannelRaw) -> Option<SlackChannelKind> {
@@ -50,6 +52,8 @@ pub(crate) async fn channel_info(
         name: raw.name.unwrap_or_default(),
         kind,
         last_read: raw.last_read,
+        with_user: raw.user,
+        created: raw.created,
     })
 }
 
@@ -96,6 +100,8 @@ mod tests {
                 name: "ledger-core".to_string(),
                 kind: SlackChannelKind::Public,
                 last_read: Some("1700000000.000100".to_string()),
+                with_user: None,
+                created: None,
             },
         );
     }

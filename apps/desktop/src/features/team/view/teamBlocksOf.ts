@@ -5,6 +5,7 @@ type Params = {
   readonly reasonTs: string | null;
   readonly readUpToTs: string | null;
   readonly isWhole: boolean;
+  readonly isTalk?: boolean;
 };
 
 type JoinedParams = {
@@ -37,6 +38,7 @@ export const teamBlocksOf = ({
   reasonTs,
   readUpToTs,
   isWhole,
+  isTalk = false,
 }: Params): ReadonlyArray<TeamBlock> => {
   const firstNew =
     readUpToTs === null
@@ -61,7 +63,7 @@ export const teamBlocksOf = ({
     hidden = [];
   };
   messages.forEach((message, index) => {
-    if (index > 0 && index < shownFrom && message.ts !== reasonTs) {
+    if ((index > 0 || isTalk) && index < shownFrom && message.ts !== reasonTs) {
       hidden.push(message);
       return;
     }

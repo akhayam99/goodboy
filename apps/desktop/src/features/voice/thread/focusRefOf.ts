@@ -1,5 +1,5 @@
 import type { VoiceFocusRef } from '@goodboy/types';
-import { maskKnownSecrets } from '../../../shared/utils/maskKnownSecrets';
+import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
 import type { AppStore } from '../../../store/store';
 import { entriesOf } from '../../commands/resolve/entriesOf';
 import { OBJECT_ARG_KINDS } from '../../commands/resolve/objectArgKinds';
@@ -57,5 +57,5 @@ export const focusRefOf = ({ touched, state, now }: LabelParams): VoiceFocusRef 
   const label = entry?.label ?? record?.title ?? null;
   return label === null
     ? null
-    : { kind, id: real.id, label: kind === 'task' ? maskKnownSecrets({ text: label }) : label };
+    : { kind, id: real.id, label: kind === 'task' ? maskKeys({ text: label }) : label };
 };

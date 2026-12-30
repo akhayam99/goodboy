@@ -1,7 +1,7 @@
 import { cutText } from '@goodboy/core/voice';
 import type { WorkspaceId } from '@goodboy/types';
 import { countNoun } from '../../../../../shared/utils/countNoun';
-import { maskKnownSecrets } from '../../../../../shared/utils/maskKnownSecrets';
+import { maskReadKeys } from '../../../../../shared/utils/maskSecrets/maskReadKeys';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import type { AppStore } from '../../../../../store/store';
 import { INBOX_SOURCE_NAME } from '../../../../inbox/inboxSourceName';
@@ -37,7 +37,6 @@ export type TaskOpened = UntrustedRead & {
 };
 
 const SOURCE = 'a task';
-const MAX_MASKED = 20_000;
 const MAX_TEXT = 900;
 const MAX_LINE = 120;
 const MAX_FRAME = 100;
@@ -53,7 +52,7 @@ export const lookTask = ({ state, workspaceId, recordKey, now }: Params): TaskOp
   }
   const read = state.taskFinds[workspaceId]?.reads[recordKey];
   const body = headReadOf({
-    text: maskKnownSecrets({ text: recordBodyOf({ record }).slice(0, MAX_MASKED) }),
+    text: maskReadKeys({ text: recordBodyOf({ record }) }),
     maxChars: MAX_TEXT,
   });
   const error = record.payload.provider === 'sentry' ? record.payload.issue : null;

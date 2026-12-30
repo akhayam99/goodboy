@@ -1,5 +1,6 @@
-import type { Notification, NotificationCountBucket, NotificationSeverity } from '@goodboy/db';
+import type { Notification, NotificationCountBucket } from '@goodboy/db';
 import { isNotificationDebt, notificationActionClass } from './actionClass';
+import { isNoticeOwedALook } from './isNoticeOwedALook';
 import { notificationBadgeOf } from './notificationBadgeOf';
 
 export type NotificationView = 'all' | 'unread' | 'action';
@@ -19,9 +20,8 @@ export const NO_NOTIFICATION_FILTERS = {
 } as const satisfies NotificationFilters;
 
 type NotificationFacts = {
-  readonly severity: NotificationSeverity;
   readonly isOwed: boolean;
-  readonly read: boolean;
+  readonly isUnread: boolean;
 };
 
 type MatchParams = {
@@ -39,7 +39,7 @@ const matchesView = ({ facts, view }: ViewMatchParams): boolean => {
     case 'all':
       return true;
     case 'unread':
-      return !facts.read && (facts.severity === 'error' || facts.severity === 'warning');
+      return facts.isUnread;
     case 'action':
       return facts.isOwed;
     default: {
@@ -57,9 +57,8 @@ type NotificationFactsParams = {
 };
 
 const notificationFacts = ({ notification }: NotificationFactsParams): NotificationFacts => ({
-  severity: notification.severity,
   isOwed: isNotificationDebt({ notification }) && notification.actedAt === null,
-  read: notification.read,
+  isUnread: isNoticeOwedALook({ notice: notification }),
 });
 
 type BucketFactsParams = {
@@ -67,12 +66,11 @@ type BucketFactsParams = {
 };
 
 const bucketFacts = ({ bucket }: BucketFactsParams): NotificationFacts => ({
-  severity: bucket.severity,
   isOwed:
     bucket.actionKind !== null &&
     notificationActionClass({ kind: bucket.actionKind }) === 'debt' &&
     !bucket.isActed,
-  read: bucket.read,
+  isUnread: isNoticeOwedALook({ notice: bucket }),
 });
 
 type NotificationMatchesParams = {

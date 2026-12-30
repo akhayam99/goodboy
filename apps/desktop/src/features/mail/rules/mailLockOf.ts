@@ -2,7 +2,7 @@ import { hostEventOf } from './hostEventOf';
 import { isAutomaticMail } from './isAutomaticMail';
 import { isDatedAccountCheck } from './isDatedAccountCheck';
 import { isOfferSubject } from './isOfferSubject';
-import { MAIL_PLAIN_CODE } from './MAIL_PLAIN_CODE';
+import { MAIL_PLAIN_CODE } from '../../../shared/utils/maskSecrets/MAIL_PLAIN_CODE';
 import { MAIL_SECRET_WORDS } from './MAIL_SECRET_WORDS';
 import type { MailItem, MailLock } from './mailRuleTypes';
 import { secretCodeOf } from './secretCodeOf';

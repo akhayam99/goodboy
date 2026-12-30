@@ -5,30 +5,39 @@ import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { teamCallOf } from '../../view/teamCallOf';
 import { teamFaceOf } from '../../view/teamFaceOf';
-import type { TeamOpen } from '../../view/teamGroupTypes';
+import type { TeamGroupKey, TeamOpen } from '../../view/teamGroupTypes';
 import { teamLineOf } from '../../view/teamLineOf';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
+import { teamSpotOf } from '../../view/teamSpotOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamAvatar } from '../TeamAvatar';
 
 type Props = {
   readonly row: TeamRow;
+  readonly group: TeamGroupKey;
   readonly words: TeamWords;
   readonly now: number;
   readonly isCursor: boolean;
   readonly onOpen: TeamOpen;
 };
 
-export const TeamChannelRow = memo(({ row, words, now, isCursor, onOpen }: Props) => {
-  const face = teamFaceOf({ person: row.person, words });
-  const line = teamLineOf({ text: row.title, fileNames: row.titleFiles, words });
+export const TeamChannelRow = memo(({ row, group, words, now, isCursor, onOpen }: Props) => {
+  const isTalk = group === 'talks';
+  const [talkerId = null] = words.channelWith.get(row.channelId)?.userIds ?? [];
+  const face = teamFaceOf({
+    person: isTalk ? { userId: talkerId, robotName: null, isRobot: false } : row.person,
+    words,
+  });
+  const said = teamLineOf({ text: row.title, fileNames: row.titleFiles, words });
+  const line = isTalk && row.isTitleMine ? `You: ${said}` : said;
+  const name = isTalk ? teamSpotOf({ channelId: row.channelId, words }).name : face.name;
   const call = teamCallOf({ line });
   return (
     <li data-team-row={teamRowKeyOf(row)} className="flex min-w-0 flex-col">
       <InteractiveRow
-        label={`Open ${face.name}: ${line}`}
+        label={`Open ${name}: ${line}`}
         isSelected={isCursor}
-        onOpen={() => onOpen({ row, group: `channel:${row.channelId}` })}
+        onOpen={() => onOpen({ row, group })}
         className="flex h-9 min-w-0 items-center gap-tight px-default @max-[560px]:h-14"
       >
         {row.isNew ? (
@@ -41,7 +50,7 @@ export const TeamChannelRow = memo(({ row, words, now, isCursor, onOpen }: Props
         </span>
         <span className="flex min-w-0 flex-1 items-center gap-tight @max-[560px]:flex-col @max-[560px]:items-stretch @max-[560px]:gap-0">
           <span className="w-32 shrink-0 truncate text-ui text-foreground @max-[560px]:w-full">
-            {face.name}
+            {name}
           </span>
           <span className="flex min-w-0 flex-1 items-center gap-tight overflow-hidden @max-[560px]:flex-none">
             {call === null ? null : <Chip tone="neutral" label={call.name} />}

@@ -11,6 +11,7 @@ import { mapAgentAction } from './mapAgentAction';
 import { mapRecoveryAction } from './mapRecoveryAction';
 import { attentionPlaceLabelOf } from '../../../session/attentionPlaceLabel';
 import { mapOpenPlaceAction } from './mapOpenPlaceAction';
+import { openTeamAlert } from '../../openTeamAlert';
 import { openSessionShell } from '../../../terminal/openSessionShell';
 import { mapRetryAction } from './mapRetryAction';
 
@@ -139,6 +140,9 @@ export const mapNotificationAction = ({
         openProviderCliUpdate({ providerId });
       },
     };
+  }
+  if (action.kind === 'open-team-thread') {
+    return { label: 'Open thread', onClick: () => openTeamAlert({ notification }) };
   }
   if (action.kind === 'open-lens') {
     const { sessionId } = action;

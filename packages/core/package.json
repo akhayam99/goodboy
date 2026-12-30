@@ -97,6 +97,10 @@
       "types": "./src/handoff/index.ts",
       "default": "./src/handoff/index.ts"
     },
+    "./harmlessMentionsOf": {
+      "types": "./src/harmlessMentionsOf.ts",
+      "default": "./src/harmlessMentionsOf.ts"
+    },
     "./language": {
       "types": "./src/language/index.ts",
       "default": "./src/language/index.ts"
