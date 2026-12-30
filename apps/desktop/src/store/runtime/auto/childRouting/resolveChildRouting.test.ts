@@ -234,34 +234,35 @@ describe('the model an Auto child runs on', () => {
       const inBrowser = await resolveWith({ request: { ...scout, isInBrowser: true } });
 
       expect(reading).toMatchObject({ kind: 'ready', provider: id });
-      if (id === 'copilot') {
+      if (id === 'codex' || id === 'copilot' || id === 'cursor') {
         expect(inBrowser).toMatchObject({ kind: 'blocked', code: 'no_provider' });
-        expect(JSON.stringify(inBrowser)).toContain('so it cannot use the browser');
+        expect(JSON.stringify(inBrowser)).toContain('cannot use the browser in a scout');
         return;
       }
       expect(inBrowser).toEqual(reading);
     },
   );
 
-  it('moves a scout in the browser off Copilot, also when the Lead or a lock asks for it', async () => {
-    useAppStore.setState({
-      providers: [providerInfo({ id: 'copilot' }), providerInfo({ id: 'codex' })],
-    });
-    const scout: RoutingRequest = { ...request({}), role: 'scout', isInBrowser: true };
-    const model = MODEL_CATALOGS.copilot[0]?.key ?? '';
+  it.each(['codex', 'copilot', 'cursor'] as const)(
+    'moves a scout in the browser off %s, also when the Lead or a lock asks for it',
+    async (id) => {
+      useAppStore.setState({
+        providers: [providerInfo({ id }), providerInfo({ id: 'anthropic' })],
+      });
+      const scout: RoutingRequest = { ...request({}), role: 'scout', isInBrowser: true };
+      const model = MODEL_CATALOGS[id][0]?.key ?? '';
 
-    const asked = await resolveWith({
-      request: { ...scout, fields: { provider: 'copilot', model } },
-    });
-    const locked = await resolveWith({
-      request: { ...scout, agentLock: { provider: 'copilot', model, effort: null } },
-    });
+      const asked = await resolveWith({ request: { ...scout, fields: { provider: id, model } } });
+      const locked = await resolveWith({
+        request: { ...scout, agentLock: { provider: id, model, effort: null } },
+      });
 
-    expect(await resolveWith({ request: scout })).toMatchObject({ provider: 'codex' });
-    expect(asked).toMatchObject({ kind: 'ready', provider: 'codex', cause: 'no-browser' });
-    expect(locked).toMatchObject({ kind: 'blocked' });
-    expect(JSON.stringify(locked)).toContain('so it cannot use the browser');
-  });
+      expect(await resolveWith({ request: scout })).toMatchObject({ provider: 'anthropic' });
+      expect(asked).toMatchObject({ kind: 'ready', provider: 'anthropic', cause: 'no-browser' });
+      expect(locked).toMatchObject({ kind: 'blocked' });
+      expect(JSON.stringify(locked)).toContain('cannot use the browser in a scout');
+    },
+  );
 
   it('blocks when the conversation is not open', async () => {
     const outcome = await resolveWith({ request: { ...request({}), sessionId: aSession().id } });

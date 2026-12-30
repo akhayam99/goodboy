@@ -52,11 +52,15 @@ describe('childRoutingRefusal', () => {
     expect(message).toContain('Codex: cannot limit its shell to git commands');
   });
 
-  it('says a scout of Copilot cannot work in the browser, for browser work only', () => {
-    const scout = { ...BASE, role: 'scout', connected: ['copilot'], pool: ['copilot'] } as const;
+  it.each([
+    ['codex', 'Codex'],
+    ['copilot', 'Copilot'],
+    ['cursor', 'Cursor'],
+  ] as const)('says a scout of %s cannot use the browser, for browser work only', (id, label) => {
+    const scout = { ...BASE, role: 'scout', connected: [id], pool: [id] } as const;
 
     expect(childRoutingRefusal({ ...scout, isInBrowser: true })).toContain(
-      'Copilot: runs no commands in a scout, so it cannot use the browser.',
+      `${label}: cannot use the browser in a scout.`,
     );
     expect(childRoutingRefusal(scout)).not.toContain('browser');
   });

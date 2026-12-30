@@ -19,7 +19,7 @@ This release fixes the Lead's work in the browser: its agents can now click and 
 ### Fixed
 
 - Fixed every click and every word typed by an agent in the browser being refused with "that control is gone", on a page that hadn't changed. <!-- gb area=agents pr=3025 -->
-- Fixed browser work going to a Copilot agent, which can't use the browser. The next provider in your order takes it, or the Lead tells you why it can't. <!-- gb area=agents pr=3025 -->
+- Fixed browser work going to a Codex, Copilot or Cursor agent, which can't do it. The next provider in your order takes it, or the Lead says why. <!-- gb area=agents pr=3025 -->
 - Fixed the Lead not telling its agent which page to go to when the browser opens at the start of the site. <!-- gb area=agents pr=3025 -->
 
 ## Goodboy v0.74.1
