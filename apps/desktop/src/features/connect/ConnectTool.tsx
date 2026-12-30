@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
+import type { SlackAct } from '../integrations/slack/slackRefusalTypes';
 import { SlackConnect } from './tools/SlackConnect';
 import { connectNeedOf } from './connectNeedOf';
 import type { ConnectNeed } from './connectNeed';
@@ -14,6 +15,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly tool: WorkspaceIntegrationProvider;
   readonly need?: ConnectNeed;
+  readonly act?: SlackAct;
   readonly why?: string | null;
   readonly hasHead?: boolean;
   readonly isFlat?: boolean;
@@ -37,6 +39,7 @@ export const ConnectTool = ({
   workspaceId,
   tool,
   need = connectNeedOf({ tool }),
+  act = 'reply',
   why = null,
   hasHead = true,
   isFlat = false,
@@ -50,6 +53,7 @@ export const ConnectTool = ({
       key={`${workspaceId}:${tool}`}
       workspaceId={workspaceId}
       need={need}
+      act={act}
       why={why}
       hasHead={hasHead}
       isFlat={isFlat}

@@ -1,6 +1,7 @@
 import { joinWords } from '../../../../shared/utils/joinWords';
 import type { ConnectNeed } from '../../../connect/connectNeed';
 import type { ConnectFact, ConnectProof } from '../../../connect/connectProof';
+import type { SlackAct } from '../slackRefusalTypes';
 import type { SlackTokenProof } from '../slackTokenProof';
 import { SLACK_CHOICES } from './slackChoices';
 
@@ -12,6 +13,7 @@ export type SlackProof = ConnectProof & {
 type Params = {
   readonly found: SlackTokenProof;
   readonly need: ConnectNeed;
+  readonly act?: SlackAct;
 };
 
 type ScopesParams = {
@@ -27,11 +29,13 @@ const choicesOf = ({ scopes }: ScopesParams) =>
 const canReplyWith = ({ scopes }: ScopesParams): boolean =>
   scopes.includes('chat:write') || scopes.includes('chat:write:user');
 
+const canReactWith = ({ scopes }: ScopesParams): boolean => scopes.includes('reactions:write');
+
 const writeFactsOf = ({ scopes }: ScopesParams): ReadonlyArray<ConnectFact> => {
   if (!canReplyWith({ scopes })) {
     return [{ isAllowed: false, text: "Can't reply yet" }];
   }
-  return scopes.includes('reactions:write')
+  return canReactWith({ scopes })
     ? [{ isAllowed: true, text: 'Can reply and react as you' }]
     : [
         { isAllowed: true, text: 'Can reply as you' },
@@ -53,10 +57,11 @@ const readsOf = ({ scopes }: ScopesParams): string => {
   return `It reads ${joinWords({ words: ['public channels', ...granted] })}.`;
 };
 
-export const slackProofOf = ({ found, need }: Params): SlackProof => {
+export const slackProofOf = ({ found, need, act = 'reply' }: Params): SlackProof => {
   const { connection, scopes } = found;
   const canRead = scopes === null || scopes.includes('channels:history');
-  const canWrite = scopes === null || canReplyWith({ scopes });
+  const canActWith = act === 'react' ? canReactWith : canReplyWith;
+  const canWrite = scopes === null || canActWith({ scopes });
   return {
     who: connection.userName,
     name: connection.userName,

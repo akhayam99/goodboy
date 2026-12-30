@@ -9,9 +9,11 @@ import { ConnectFrame } from '../../ConnectFrame';
 import { CONNECT_SOURCES } from '../../connectSources';
 import { useToolConnect } from '../../hooks/useToolConnect';
 import { TokenConnect } from '../../TokenConnect';
+import type { TokenWords } from '../../TokenConnect/tokenWords';
 import type { ToolConnectProps } from '../../toolConnectProps';
 import { openLink } from '../../../open/openLink';
 import { buildSlackManifestUrl } from '../../../integrations/slack/slackAppManifest';
+import type { SlackAct } from '../../../integrations/slack/slackRefusalTypes';
 import { slackTokenProof } from '../../../integrations/slack/slackTokenProof';
 import { SlackChannelPicker } from '../../../integrations/slack/connect/SlackChannelPicker';
 import { SLACK_CHOICES, type SlackChoice } from '../../../integrations/slack/connect/slackChoices';
@@ -26,6 +28,19 @@ type ChosenParams = {
 
 const LABEL = 'Slack';
 const PLACE = 'slack.com';
+const WEAK_WORDS = {
+  reply: {
+    weakTitle: "This key can read, but it can't reply",
+    weakHelp: 'To reply, Slack asks for chat:write.',
+    weakOpenLabel: 'Open Slack with chat:write',
+  },
+  react: {
+    weakTitle: "This key can't add reactions",
+    weakHelp: 'To react, Slack asks for reactions:write.',
+    weakOpenLabel: 'Open Slack with reactions:write',
+    weakKeepLabel: 'Keep it without reactions',
+  },
+} as const satisfies Readonly<Record<SlackAct, Partial<TokenWords>>>;
 const EVERY_CHOICE: ReadonlySet<SlackChoice> = new Set(SLACK_CHOICES.map(({ id }) => id));
 const NO_CHOICE: ReadonlySet<SlackChoice> = new Set();
 
@@ -35,6 +50,7 @@ const pageUrlOf = ({ chosen }: ChosenParams): string =>
 export const SlackConnect = ({
   workspaceId,
   need,
+  act = 'reply',
   why,
   hasHead,
   isFlat,
@@ -91,9 +107,7 @@ export const SlackConnect = ({
         getHelp: 'Only you use it.',
         gotTitle: 'App created',
         openLabel: 'Create it in Slack',
-        weakTitle: "This key can read, but it can't reply",
-        weakHelp: 'To reply, Slack asks for chat:write.',
-        weakOpenLabel: 'Open Slack with chat:write',
+        ...WEAK_WORDS[act],
         deniedHelp: 'Your admin has to say yes. You can go on with public channels.',
         cantReadHelp: 'Slack asks for channels:history.',
         proofTitle: 'Choose your channels',
@@ -135,7 +149,7 @@ export const SlackConnect = ({
         const { credentialId, secret } = checkKeyOf({ key });
         try {
           const found = await slackTokenProof({ credentialId, userToken: secret });
-          return slackProofOf({ found, need });
+          return slackProofOf({ found, need, act });
         } catch (error: unknown) {
           if (connectFailureOf({ error }).kind === 'denied') {
             setChosen(NO_CHOICE);

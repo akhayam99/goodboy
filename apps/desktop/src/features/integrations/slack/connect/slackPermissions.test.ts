@@ -76,6 +76,18 @@ describe('a key with fewer permissions than asked', () => {
     ]);
   });
 
+  it.each([
+    ['chat:write', 'react', false],
+    ['chat:write', 'reply', true],
+    ['reactions:write', 'react', true],
+    ['reactions:write', 'reply', false],
+  ] as const)('with only %s is asked for %s: enough is %s', (scope, act, isEnough) => {
+    const connection = { teamId: 'T1', teamName: 'Harborline', userId: 'U1', userName: 'robin' };
+    const scopes = ['channels:read', 'channels:history', 'users:read', scope];
+    const proof = slackProofOf({ need: 'write', act, found: { connection, scopes } });
+    expect(proof.isEnough).toBe(isEnough);
+  });
+
   it('promises nothing when Slack does not say', () => {
     const { facts, reads } = found(null);
     expect(facts.map(({ text }) => text)).toEqual(["Slack doesn't say what this key can do"]);

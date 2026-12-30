@@ -66,7 +66,7 @@ export const proofStepOf = <P extends ConnectProof>({
             <OpenPageButton label={words.weakOpenLabel} onOpen={onOpenWider} />
             {phase.proof.canRead ? (
               <Button size="sm" variant="quiet" onClick={() => onKeep({ proof: phase.proof })}>
-                Keep it for reading
+                {words.weakKeepLabel ?? 'Keep it for reading'}
               </Button>
             ) : null}
           </div>
