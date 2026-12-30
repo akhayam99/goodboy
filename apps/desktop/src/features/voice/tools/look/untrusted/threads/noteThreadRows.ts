@@ -11,8 +11,10 @@ type Params = {
 };
 
 export const noteThreadRows = ({ handles, threads, isNaming, isWordMissing }: Params): void => {
-  const { threadLabels, naming } = phraseReadsOf({ handles });
+  const reads = phraseReadsOf({ handles });
+  const { threadLabels, naming } = reads;
   if (isNaming) {
+    reads.listed = reads.listed.filter((handle) => !naming.has(handle));
     naming.clear();
   }
   const labelled = new Set<string>();

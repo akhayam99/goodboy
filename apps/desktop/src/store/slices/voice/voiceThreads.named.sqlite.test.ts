@@ -560,6 +560,20 @@ describe('the rows and the answer', () => {
     expect(itemsOf('answer')[0]?.refs).toEqual([]);
   });
 
+  it('hold nothing of an earlier look when the last one found nobody and the answer breaks', async () => {
+    connect({ channels: [channelWith({ text: `<@${ME}> late`, at: LATE })] });
+    model.say({ text: lookWith({ show: 'named', range: 'week' }) });
+    model.say({ text: lookWith(NAMED_TODAY) });
+    model.say({ text: 'Nobody did' });
+    model.say({ text: 'Nobody did' });
+
+    await ask(ENGLISH);
+
+    expect(turn()?.status).toBe('failed');
+    expect(itemsOf('read')).toHaveLength(2);
+    expect(itemsOf('answer')).toEqual([]);
+  });
+
   it('show each thread before the second mention of a busy one', async () => {
     const at = clockAt({ day: TODAY, hour: 11 });
     const busy = Array.from({ length: 40 }, (_, index) => ({
