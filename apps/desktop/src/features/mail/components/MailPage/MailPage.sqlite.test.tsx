@@ -448,12 +448,36 @@ describe('the Mail app behind the page', () => {
     fireEvent.click(refresh);
 
     await waitFor(() =>
-      expect(requests).toEqual([expect.objectContaining({ canOpenMail: true, isFresh: true })]),
+      expect(requests).toEqual([
+        expect.objectContaining({ canOpenMail: true, isFresh: true, isPressed: true }),
+      ]),
     );
     screen.getByText('Updated 2m ago');
     await act(async () => answer?.(listedOf({ listedAt: Date.now() })));
     await screen.findByText('Updated just now', undefined, WAIT);
     await waitFor(() => expect(refresh.getAttribute('aria-busy')).not.toBe('true'));
+  });
+
+  it('ends the turning and says that Mail is busy when a read takes too long', async () => {
+    await openRound({ mails: [ASK()], listedAt: Date.now() });
+    await screen.findByText('Updated just now', undefined, WAIT);
+    const refresh = screen.getByRole('button', { name: 'Refresh mail' });
+    const slow = ({ isSlow }: { readonly isSlow: boolean }) =>
+      act(() =>
+        useAppStore.setState({
+          mailReading: { [harborline]: true },
+          mailSlow: { [harborline]: isSlow },
+        }),
+      );
+    slow({ isSlow: false });
+    expect(refresh.getAttribute('aria-busy')).toBe('true');
+
+    slow({ isSlow: true });
+
+    screen.getByText('Mail is busy with its own work. The read goes on by itself.');
+    expect(refresh.getAttribute('aria-busy')).not.toBe('true');
+    expect(screen.queryByText(/^Updated/)).toBeNull();
+    screen.getByRole('button', { name: /^Open Nora Vale/ });
   });
 
   it('names the mailbox that failed and draws no line that says all is fresh', async () => {
@@ -484,6 +508,7 @@ describe('the Mail app behind the page', () => {
       workspaceId: harborline,
       canOpenMail: true,
       isFresh: true,
+      isPressed: true,
     });
   });
 

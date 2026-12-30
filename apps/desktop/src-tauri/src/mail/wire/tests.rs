@@ -188,10 +188,11 @@ fn wire_shape_of_the_requests() {
     .unwrap();
     assert_eq!((connect.port, connect.password.as_str()), (993, "p"));
     let list: MailListRequest = serde_json::from_value(
-        json!({"accounts": [account_json()], "since": 4, "canOpenMail": true, "isFresh": true}),
+        json!({"accounts": [account_json()], "since": 4, "canOpenMail": true, "isFresh": true, "isPressed": true}),
     )
     .unwrap();
     assert_eq!((list.accounts.len(), list.since), (1, 4));
+    assert!(list.is_pressed);
     let draft: MailDraftRequest = serde_json::from_value(json!({
         "account": account_json(),
         "to": "bo@northwind.example",

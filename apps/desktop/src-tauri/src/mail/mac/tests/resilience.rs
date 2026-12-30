@@ -21,6 +21,7 @@ fn request(accounts: Vec<MailAccount>) -> MailListRequest {
         since: 1_750_000_000_000,
         can_open_mail: true,
         is_fresh: false,
+        is_pressed: false,
     }
 }
 

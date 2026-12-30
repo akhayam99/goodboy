@@ -15,6 +15,7 @@ export type LoadMailParams = {
   readonly workspaceId: WorkspaceId;
   readonly canOpenMail: boolean;
   readonly isFresh?: boolean;
+  readonly isPressed?: boolean;
 };
 
 export type LeaveMailParams = {
@@ -26,6 +27,7 @@ export type MailFilling = {
   isLeft: boolean;
   canOpenMail: boolean;
   isFresh: boolean;
+  isPressed: boolean;
   done: Promise<void>;
 };
 

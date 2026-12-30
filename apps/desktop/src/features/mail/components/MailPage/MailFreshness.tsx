@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const MailFreshness = ({ read }: Props) => {
-  if (read.isReading && read.isBusy) {
+  if (read.isSlow || (read.isReading && read.isBusy)) {
     return (
       <span role="status" className="min-w-0 truncate text-meta text-muted-foreground">
         {mailReadingLineOf({

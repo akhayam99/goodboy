@@ -22,6 +22,7 @@ async fn listed(account: &MailAccount, deps: &crate::mail::account::Deps) -> Mai
         since: 0,
         can_open_mail: true,
         is_fresh: true,
+        is_pressed: false,
     };
     list_with(request, deps).await
 }
@@ -236,6 +237,7 @@ async fn mails_older_than_since_are_left_out() {
         since: 4_000_000_000_000,
         can_open_mail: true,
         is_fresh: true,
+        is_pressed: false,
     };
     let list = list_with(request, &deps).await;
     assert!(list.items.is_empty() && list.failed_accounts.is_empty());
@@ -392,6 +394,7 @@ async fn one_failed_account_does_not_hide_the_other() {
         since: 0,
         can_open_mail: true,
         is_fresh: true,
+        is_pressed: false,
     };
     let list = list_with(request, &deps).await;
     assert_eq!(list.items.len(), 3);

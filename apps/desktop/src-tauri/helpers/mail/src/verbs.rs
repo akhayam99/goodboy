@@ -6,6 +6,7 @@ pub fn script_of(verb: Verb) -> Option<&'static str> {
         Verb::Alive => Some(include_str!("scripts/alive.applescript")),
         Verb::Accounts => Some(include_str!("scripts/accounts.applescript")),
         Verb::Boxes => Some(include_str!("scripts/boxes.applescript")),
+        Verb::Fetch => Some(include_str!("scripts/fetch.applescript")),
         Verb::Newest => Some(include_str!("scripts/newest.applescript")),
         Verb::Mails => Some(include_str!("scripts/mails.applescript")),
         Verb::Open => Some(include_str!("scripts/open.applescript")),
@@ -16,7 +17,7 @@ pub fn script_of(verb: Verb) -> Option<&'static str> {
 pub fn args_of(verb: Verb) -> std::ops::RangeInclusive<usize> {
     match verb {
         Verb::State | Verb::Alive => 0..=0,
-        Verb::Accounts => 1..=1,
+        Verb::Accounts | Verb::Fetch => 1..=1,
         Verb::Boxes => 2..=2,
         Verb::Newest => 4..=4,
         Verb::Mails => 6..=60,
@@ -29,10 +30,11 @@ pub fn args_of(verb: Verb) -> std::ops::RangeInclusive<usize> {
 mod tests {
     use super::*;
 
-    const ALL: [Verb; 7] = [
+    const ALL: [Verb; 8] = [
         Verb::Alive,
         Verb::Accounts,
         Verb::Boxes,
+        Verb::Fetch,
         Verb::Newest,
         Verb::Mails,
         Verb::Open,
@@ -144,6 +146,23 @@ mod tests {
                 assert!(is_told, "{verb:?} line {place}");
             }
             assert!(tries == 0 || text.contains("problem is in {-1712, "));
+        }
+    }
+
+    #[test]
+    fn the_fetch_names_one_account_and_never_shows_mail() {
+        let text = script_of(Verb::Fetch).unwrap();
+        assert!(text.contains("check for new mail for (account id (item 1 of argv))"));
+        assert_eq!(text.matches("check for new mail").count(), 1);
+        for verb in ALL {
+            let text = script_of(verb).unwrap();
+            assert!(!text.contains("activate"), "{verb:?}");
+            assert!(!text.contains("launch"), "{verb:?}");
+            assert_eq!(
+                text.contains("check for new mail"),
+                verb == Verb::Fetch,
+                "{verb:?}"
+            );
         }
     }
 

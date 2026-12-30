@@ -42,6 +42,7 @@ export type MailInboxRead = {
   readonly waitMs: number;
   readonly isReading: boolean;
   readonly isAsking: boolean;
+  readonly isSlow: boolean;
   readonly listedAt: number | null;
   readonly isReadWhole: boolean;
   readonly hasFailed: boolean;
@@ -65,6 +66,7 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
   );
   const inbox = useAppStore((state) => state.mailInboxes[workspaceId]);
   const isAsking = useAppStore((state) => state.mailReading[workspaceId] === true);
+  const isSlow = useAppStore((state) => state.mailSlow[workspaceId] === true);
   const marks = useAppStore((state) => state.mailMarks);
   const hides = useAppStore((state) => state.mailHides);
   const moves = useAppStore((state) => state.mailMoves);
@@ -178,16 +180,19 @@ export const useMailInbox = ({ workspaceId }: Params): MailInboxRead => {
     isCut: inbox?.list?.isCut === true && !inbox.list.isPartial,
     isStopped,
     isWaking: inbox?.list?.isWaking === true,
-    isBusy: inbox?.list?.isBusy === true,
-    waitMs: inbox?.list?.waitMs ?? 0,
+    isBusy: isSlow || inbox?.list?.isBusy === true,
+    waitMs: isSlow ? 0 : (inbox?.list?.waitMs ?? 0),
     isReading: isListReading || drawn?.isListReading === true,
-    isAsking,
+    isAsking: isAsking && !isSlow,
+    isSlow,
     listedAt: inbox?.list?.listedAt ?? null,
     isReadWhole: isListWhole && drawn?.isListWhole === true,
     hasFailed,
     sentMissing: inbox?.list?.sentMissing ?? NO_ACCOUNTS,
     missed,
     reload: () =>
-      useAppStore.getState().loadMail({ workspaceId, canOpenMail: true, isFresh: true }),
+      useAppStore
+        .getState()
+        .loadMail({ workspaceId, canOpenMail: true, isFresh: true, isPressed: true }),
   };
 };

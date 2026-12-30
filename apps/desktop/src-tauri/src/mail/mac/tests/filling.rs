@@ -18,6 +18,7 @@ fn request(can_open_mail: bool) -> MailListRequest {
         since: 1_750_000_000_000,
         can_open_mail,
         is_fresh: false,
+        is_pressed: false,
     }
 }
 

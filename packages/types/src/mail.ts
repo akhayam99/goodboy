@@ -121,6 +121,7 @@ export type MailListRequest = Readonly<{
   since: number;
   canOpenMail: boolean;
   isFresh: boolean;
+  isPressed: boolean;
 }>;
 
 export type MailList = Readonly<{

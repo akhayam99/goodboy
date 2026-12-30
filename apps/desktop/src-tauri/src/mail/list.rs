@@ -261,6 +261,7 @@ struct Want {
     since: i64,
     can_open_mail: bool,
     is_fresh: bool,
+    is_pressed: bool,
 }
 
 struct Outcome {
@@ -315,6 +316,7 @@ async fn read_mac(
         gained: &mut gained,
         since: want.since,
         can_open_mail: want.can_open_mail,
+        is_pressed: want.is_pressed,
         inbox_trouble: None,
     };
     let ended = timeout(deps.limits.mac_wait, reading.run()).await;
@@ -429,7 +431,8 @@ async fn read_account(
         .filter(|_| slot.finished.load(Ordering::SeqCst) != seen)
         .filter(|last| last.since.abs_diff(want.since) < SAME_SINCE_MS)
         .filter(|last| !want.can_open_mail || !last.found_mail_closed())
-        .filter(|_| !want.is_fresh || cache.was_fresh);
+        .filter(|_| !want.is_fresh || cache.was_fresh)
+        .filter(|_| !want.is_pressed || cache.was_pressed);
     if let Some(last) = shared {
         return Ok(snapshot(&deps, &cache, last, want, account.source));
     }
@@ -453,6 +456,7 @@ async fn read_account(
         .filter(|error| error.is_sign_in_refusal())
         .map(|_| (deps.wall)());
     cache.was_fresh = want.is_fresh;
+    cache.was_pressed = want.is_pressed;
     cache.last = Some(last);
     slot.finished.fetch_add(1, Ordering::SeqCst);
     Ok(read)
@@ -479,6 +483,7 @@ pub(crate) async fn list_with(request: MailListRequest, deps: &Deps) -> MailList
         since: request.since,
         can_open_mail: request.can_open_mail,
         is_fresh: request.is_fresh,
+        is_pressed: request.is_pressed,
     };
     let mut tasks = JoinSet::new();
     for (index, account) in accounts.iter().enumerate() {

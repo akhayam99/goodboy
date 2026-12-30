@@ -56,6 +56,7 @@ async fn read(deps: &Deps) -> MailList {
         since: 1_750_000_000_000,
         can_open_mail: false,
         is_fresh: false,
+        is_pressed: false,
     };
     list_with(request, deps).await
 }

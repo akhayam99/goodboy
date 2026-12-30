@@ -63,13 +63,18 @@ describe('Refresh mail', () => {
     ]);
   });
 
-  it('opens the page, which reads when it opens, so nothing is read twice', () => {
+  it('opens the page and makes Mail fetch, as a press on the page does', () => {
     store.setState({ appStudio: null });
 
     refreshMailEntries({ workspaceId, hasMailbox: true })[0]?.run();
 
     expect(store.getState().appStudio?.kind).toBe('mail');
-    expect(loadMail).not.toHaveBeenCalled();
+    expect(loadMail).toHaveBeenCalledExactlyOnceWith({
+      workspaceId,
+      canOpenMail: true,
+      isFresh: true,
+      isPressed: true,
+    });
   });
 
   it('reads at once when the page is already open', () => {
@@ -81,6 +86,7 @@ describe('Refresh mail', () => {
       workspaceId,
       canOpenMail: true,
       isFresh: true,
+      isPressed: true,
     });
   });
 

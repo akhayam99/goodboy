@@ -10,7 +10,6 @@ export const refreshMail = ({ workspaceId }: Params): void => {
   const { appStudio, loadMail } = useAppStore.getState();
   if (appStudio?.kind !== 'mail') {
     openDestination({ id: 'mail' });
-    return;
   }
-  void loadMail({ workspaceId, canOpenMail: true, isFresh: true });
+  void loadMail({ workspaceId, canOpenMail: true, isFresh: true, isPressed: true });
 };

@@ -10,18 +10,26 @@ use super::account::{checked_account, mac_id_of, open, Deps};
 use super::cache::Slot;
 use super::error::MailError;
 use super::mac::news::{newest_of, News};
+use super::sleeper::Sleeper;
 use super::wire::{MailAccount, MailSource};
 use crate::util::lock_or_recover;
 
 const MAX_WATCHED: usize = 20;
 const MAX_REFUSALS: u32 = 3;
+const AFTER_A_FETCH: [Duration; 3] = [
+    Duration::from_secs(5),
+    Duration::from_secs(15),
+    Duration::from_secs(30),
+];
 
 pub(crate) type Notify = Arc<dyn Fn(&str) + Send + Sync>;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct WatchTimings {
     pub renew: Duration,
+    pub look_awake: Duration,
     pub noop: Duration,
+    pub after_fetch: [Duration; 3],
     pub backoff_first: Duration,
     pub backoff_most: Duration,
     pub healthy_after: Duration,
@@ -33,13 +41,27 @@ impl Default for WatchTimings {
     fn default() -> Self {
         Self {
             renew: Duration::from_secs(4 * 60),
+            look_awake: Duration::from_secs(15),
             noop: Duration::from_secs(60),
+            after_fetch: AFTER_A_FETCH,
             backoff_first: Duration::from_secs(5),
             backoff_most: Duration::from_secs(10 * 60),
             healthy_after: Duration::from_secs(60),
             throttle: Duration::from_secs(2),
             refused_pause: Duration::from_secs(5 * 60),
         }
+    }
+}
+
+impl WatchTimings {
+    pub(crate) fn next_look(&self, looked: Instant, fetched: Option<Instant>) -> Instant {
+        self.after_fetch
+            .iter()
+            .filter_map(|soon| Some(fetched? + *soon))
+            .filter(|at| *at > looked)
+            .chain([looked + self.noop])
+            .min()
+            .unwrap_or(looked)
     }
 }
 
@@ -114,6 +136,7 @@ impl Watcher {
     async fn mac(&mut self) -> Result<(), MailError> {
         drop(self.pace.slot.state.lock().await);
         let mut seen = News::default();
+        let mut fetched = self.pace.slot.fetched.subscribe();
         loop {
             match newest_of(&self.deps, &self.account).await? {
                 None => self.has_failed = true,
@@ -123,7 +146,14 @@ impl Watcher {
                     self.recovered();
                 }
             }
-            self.pace.rest(Instant::now() + self.timings.noop).await;
+            let looked = Instant::now();
+            loop {
+                let next = self.timings.next_look(looked, *fetched.borrow_and_update());
+                tokio::select! {
+                    () = self.pace.rest(next) => break,
+                    Ok(()) = fetched.changed() => {}
+                }
+            }
         }
     }
 
@@ -157,9 +187,11 @@ impl Watcher {
             self.pace.mark(has_news);
             let renew = sleep(self.timings.renew);
             tokio::pin!(renew);
+            let sleeper = Sleeper::new((self.deps.wall)());
             loop {
                 tokio::select! {
                     _ = &mut renew => break,
+                    () = sleeper.woken(&self.deps, self.timings.look_awake) => break,
                     _ = self.pace.due() => self.pace.fire(),
                     line = session.idle_line() => self.pace.mark(line?),
                 }

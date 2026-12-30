@@ -9,6 +9,14 @@ pub(crate) struct Moment {
     pub wall: i64,
 }
 
+impl Moment {
+    pub(crate) fn is_within(&self, at: &Self, limit: Duration) -> bool {
+        let awake = at.now.saturating_duration_since(self.now);
+        let passed = u64::try_from(at.wall.saturating_sub(self.wall)).unwrap_or_default();
+        awake.max(Duration::from_millis(passed)) < limit
+    }
+}
+
 pub(crate) struct Kept {
     since: Moment,
     pub folders: Folders,
@@ -27,9 +35,7 @@ impl Kept {
     }
 
     pub(crate) fn is_recent(&self, at: &Moment, limit: Duration) -> bool {
-        let awake = at.now.saturating_duration_since(self.since.now);
-        let passed = u64::try_from(at.wall.saturating_sub(self.since.wall)).unwrap_or_default();
-        awake.max(Duration::from_millis(passed)) < limit
+        self.since.is_within(at, limit)
     }
 
     pub(crate) fn rows(&mut self, mailbox: MailBoxName) -> &mut Option<Vec<Row>> {

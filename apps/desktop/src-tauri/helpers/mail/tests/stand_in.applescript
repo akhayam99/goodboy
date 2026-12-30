@@ -59,3 +59,8 @@ on askedOfMail(what, wanted)
 	if what is "source" and wanted is in {11, 12, 13, 14, 15, 16} then delay 1
 	return what & " " & wanted
 end askedOfMail
+
+on askedToFetch(account)
+	if account is "GONE" then error number -1728
+	if account is "OFFLINE" then error number -10000
+end askedToFetch

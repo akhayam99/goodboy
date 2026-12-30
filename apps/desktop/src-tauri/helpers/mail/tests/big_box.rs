@@ -7,10 +7,11 @@ use goodboy_mail::script::run;
 use goodboy_mail::verbs::script_of;
 use goodboy_mail_wire::message::Verb;
 
-const ALL: [Verb; 7] = [
+const ALL: [Verb; 8] = [
     Verb::Alive,
     Verb::Accounts,
     Verb::Boxes,
+    Verb::Fetch,
     Verb::Newest,
     Verb::Mails,
     Verb::Open,
@@ -29,7 +30,11 @@ const FROM_THE_MAIL: [&str; 6] = [
     "content",
 ];
 const ONE_MAIL: [&str; 2] = ["m", "answer"];
-const ANSWERED_BY: [(&str, &str); 11] = [
+const ANSWERED_BY: [(&str, &str); 12] = [
+    (
+        "check for new mail for (account id (item 1 of argv))",
+        "my askedToFetch(item 1 of argv)",
+    ),
     ("tell application id \"com.apple.mail\"", "tell me"),
     (
         "mailbox (item 3 of argv) of (account id (item 2 of argv))",
@@ -309,6 +314,16 @@ fn the_texts_stop_at_the_first_mail_that_is_slow_or_never_comes() {
 fn many_mails_that_are_a_little_slow_do_not_add_up() {
     let said = mails(&["11", "12", "13", "14", "15", "16"]);
     assert!((1..=4).contains(&said.len()), "{said:?}");
+}
+
+#[test]
+fn a_fetch_is_asked_once_of_one_account_and_an_error_keeps_its_number() {
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let text = stood_in(Verb::Fetch).unwrap() + STAND_IN;
+    let fetch = |account: &str| run(&text, &[account.to_string()]);
+    assert_eq!(fetch("AAAA-1"), Ok("asked".to_string()));
+    assert_eq!(fetch("GONE"), Err(-1728));
+    assert_eq!(fetch("OFFLINE"), Err(-10000));
 }
 
 fn answered(uid: &str, name: &str) -> String {

@@ -13,6 +13,7 @@ async fn listed(account: &MailAccount, deps: &Deps) -> MailList {
         since: 0,
         can_open_mail: true,
         is_fresh: true,
+        is_pressed: false,
     };
     list_with(request, deps).await
 }
@@ -319,6 +320,7 @@ async fn a_mailbox_that_gives_no_mail_fails_at_every_quiet_read() {
             since: 0,
             can_open_mail: false,
             is_fresh: true,
+            is_pressed: false,
         };
         let list = list_with(request, &deps).await;
         assert!(list.items.is_empty());

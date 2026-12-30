@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use super::error::MailError;
 use super::mac::busy::Busy;
-use super::mac::kept::Kept;
+use super::mac::kept::{Kept, Moment};
 use super::mac::pace::Pace;
 use super::wire::{MailAccount, MailBoxName, MailMessage, TextSpan};
 use crate::util::lock_or_recover;
@@ -35,6 +35,7 @@ pub(crate) struct MailCache {
 pub(crate) struct Slot {
     pub finished: AtomicU64,
     pub has_news: AtomicBool,
+    pub fetched: tokio::sync::watch::Sender<Option<tokio::time::Instant>>,
     pub state: tokio::sync::Mutex<AccountCache>,
 }
 
@@ -220,6 +221,8 @@ pub(crate) struct AccountCache {
     pub listed_at: Option<i64>,
     pub refused_at: Option<i64>,
     pub was_fresh: bool,
+    pub was_pressed: bool,
+    pub fetched_at: Option<Moment>,
     faults: u8,
     empty_looks: u8,
 }

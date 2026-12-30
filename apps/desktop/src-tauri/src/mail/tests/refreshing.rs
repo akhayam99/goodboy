@@ -30,6 +30,7 @@ fn quiet(account: &MailAccount) -> MailListRequest {
         since: 0,
         can_open_mail: false,
         is_fresh: false,
+        is_pressed: false,
     }
 }
 

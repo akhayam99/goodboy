@@ -130,6 +130,7 @@ pub(crate) struct MailListRequest {
     pub since: i64,
     pub can_open_mail: bool,
     pub is_fresh: bool,
+    pub is_pressed: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
