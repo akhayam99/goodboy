@@ -5,6 +5,7 @@ import {
   composeBranchFacts,
   composeBriefDecisions,
   composeDelegationKickoff,
+  delegateCardWordsOf,
   delegationDepthOf,
   sameBriefRelaunchRefusalOf,
   substepLinkOf,
@@ -378,8 +379,7 @@ export const resolveDelegateChild = async ({
       role,
       request: {
         ...(child.title !== null && { title: child.title }),
-        ...(child.goal !== undefined && { goal: child.goal }),
-        ...(child.outline !== undefined && { outline: child.outline }),
+        ...delegateCardWordsOf({ raw: child }),
         task: child.task,
         reason: child.reason,
         ...(child.taskType !== null && { taskType: child.taskType }),

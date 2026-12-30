@@ -128,19 +128,15 @@ const listOf = ({ value, max = DELEGATE_LIST_MAX }: ListParams): ReadonlyArray<s
   return out.slice(0, max);
 };
 
-export type DelegateCardWords = Pick<DelegateChildSpec, 'goal' | 'outline'>;
-
 type CardWordsParams = {
   readonly raw: RecordValue;
 };
 
-export const delegateCardWordsOf = ({ raw }: CardWordsParams): DelegateCardWords => {
+export const delegateCardWordsOf = ({
+  raw,
+}: CardWordsParams): Pick<DelegateChildSpec, 'goal' | 'outline'> => {
   const goal = clippedTextOf({ value: raw['goal'], max: DELEGATE_TASK_CHARS });
-  const written = raw['outline'];
-  const outline = listOf({
-    value: typeof written === 'string' ? [written] : written,
-    max: DELEGATE_OUTLINE_MAX,
-  });
+  const outline = listOf({ value: raw['outline'], max: DELEGATE_OUTLINE_MAX });
   return {
     ...(goal !== null && { goal }),
     ...(outline.length > 0 && { outline }),
@@ -532,6 +528,8 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.decisions.length > 0 ? [child.decisions] : []),
         ...(child.forQuestion === null ? [] : [['forQuestion', child.forQuestion]]),
         ...(child.title === null ? [] : [['title', child.title]]),
+        ...(child.goal === undefined ? [] : [['goal', child.goal]]),
+        ...(child.outline === undefined ? [] : [['outline', child.outline]]),
         ...(child.replaces === null ? [] : [['replaces', child.replaces]]),
         ...(child.roleReason === null ? [] : [['roleReason', child.roleReason]]),
         ...(child.modelReason === null ? [] : [['modelReason', child.modelReason]]),

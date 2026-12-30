@@ -38,14 +38,16 @@ describe('what the Lead reads about the browser', () => {
 
     expect(text).toContain('"goal":"');
     expect(text).toContain('"outline":[');
-    expect(text).toContain('for the person, in their language: the card shows them');
+    expect(text).toContain('They read `goal` and `outline`, so write both in their language.');
   });
 
   it('says before any scout starts that no file can be attached there', () => {
     const text = guardOf();
 
     expect(text).toContain('No agent can attach, upload or download a file there');
-    expect(text).toContain('say so first and start no scout for that part');
+    expect(text).toContain(
+      'say so first, with what they do by hand, and start no scout for that part',
+    );
   });
 
   it('names the open tabs by id and host only', () => {

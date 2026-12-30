@@ -245,7 +245,6 @@ export {
   type DelegateRevise,
   type DelegateSpecOutcome,
   delegateCardWordsOf,
-  type DelegateCardWords,
 } from './delegateSpec';
 
 export { composeBriefDecisions, decisionNumberOf, type BriefDecisionRow } from './briefDecisions';

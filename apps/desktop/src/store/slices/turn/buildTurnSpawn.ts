@@ -10,7 +10,6 @@ import { isQueryBridgeServing } from '../../../features/integrations/queryBridge
 import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { isAutoChildTurn } from './isAutoChildTurn';
-import { buildLendGuard } from './lend/lendGuard';
 import { isOffered } from '../../../shared/platform/isOffered';
 import { isWindows } from '../../../shared/platform/isWindows';
 import { lendAudienceOf } from './lend/lendAudienceOf';
@@ -288,6 +287,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
     confinedRole: lendRole,
     isAutoChild,
   });
+  const { buildLendGuard } = await import('./lend/lendGuard');
   const lendGuard = buildLendGuard({
     audience: lendAudience,
     lent:

@@ -9,9 +9,8 @@ import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { taskTitleOf } from '../taskTitleOf';
 import { browserStartLabelOf } from './browserStartWords';
 import type { DelegationCardModel } from './delegationCardOf';
-import { delegationContinueOf } from '../delegationContinueOf';
 import { proposalWordsOf, type ProposalWords } from './proposalWordsOf';
-import { isJsonRecord, listField, textField } from './readJson';
+import { isJsonRecord, listField, recordField, textField } from './readJson';
 import { readableTaskOf } from './readableTaskOf';
 
 export type NextActionChoice = Readonly<{
@@ -65,13 +64,16 @@ const proposalOf = ({ view, delegation, card }: Params): ProposalWords => {
   const readable = ({ text }: TextParams): string =>
     readableTaskOf({ text, artifacts: view.artifacts });
   const goal = textField({ source: request, key: 'goal' });
-  const now = delegationContinueOf({ delegation });
+  const now = textField({
+    source: recordField({ source: request, key: 'continueWith' }),
+    key: 'text',
+  });
   return proposalWordsOf({
     goal: goal === null ? null : readable({ text: goal }),
-    outline: listField({ source: request, key: 'outline' }).map((text) =>
-      readable({ text: String(text) }),
-    ),
-    task: readable({ text: now?.text ?? card.task ?? '' }),
+    outline: listField({ source: request, key: 'outline' })
+      .filter((entry): entry is string => typeof entry === 'string')
+      .map((text) => readable({ text })),
+    task: readable({ text: now ?? card.task ?? '' }),
     earlier: now === null || card.task === null ? null : readable({ text: card.task }),
     doneWhen: textField({ source: request, key: 'doneWhen' }),
     fallback: taskTitleOf({ request }) ?? card.roleLabel,
