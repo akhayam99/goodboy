@@ -19,7 +19,7 @@ This release lets you dictate into every field where you write words, and learns
 ### New
 
 #### Words you use
-<!-- gb area=settings screen=settings/app pr=0 -->
+<!-- gb area=settings screen=settings/app pr=3021 -->
 
 Correct a dictated name twice and Fido spells it right from then on, in any field and in what you say to it. The first time, a small hint asks if you want to remember the word. Press **Add word** and one correction is enough.
 
@@ -28,7 +28,7 @@ The list is in Settings › Voice and meetings, where you add a word by hand or 
 ### Improved
 
 #### Dictation in every text field
-<!-- gb area=app pr=0 -->
+<!-- gb area=app pr=3021 -->
 
 Put the cursor in a message, a note, a name or a search box, hold `fn` and speak. Your words get the spaces and the capital letters that fit the text around them, and `⌘Z` takes them out again. You can keep typing while they arrive.
 
@@ -36,10 +36,10 @@ A field for a password, a key or a token takes no dictation.
 
 ### Fixed
 
-- Fixed the last word going missing when you let go of the talk key. <!-- gb area=app pr=0 -->
-- Fixed a dictated sentence written twice after a pause, and words written from noise. <!-- gb area=app pr=0 -->
-- Fixed a second dictation dropping the one before it. <!-- gb area=app pr=0 -->
-- Fixed "trial period" and "un buon punto" losing their last word to a punctuation mark. <!-- gb area=app pr=0 -->
+- Fixed the last word going missing when you let go of the talk key. <!-- gb area=app pr=3021 -->
+- Fixed a dictated sentence written twice after a pause, and words written from noise. <!-- gb area=app pr=3021 -->
+- Fixed a second dictation dropping the one before it. <!-- gb area=app pr=3021 -->
+- Fixed "trial period" and "un buon punto" losing their last word to a punctuation mark. <!-- gb area=app pr=3021 -->
 
 ## Goodboy v0.72.1
 
