@@ -16,7 +16,7 @@ const GAP = /[\s()[\]*_~`]+/u;
 const SIGN_OR_NUMBER = /[\p{Sc}%‰°\p{N}]/u;
 const NOT_LETTERS = /[^\p{L}]/gu;
 
-const partsOf = ({ text }: PartsParams): ReadonlyArray<string> =>
+const nearPartsOf = ({ text }: PartsParams): ReadonlyArray<string> =>
   text.split(GAP).filter((part) => part !== '');
 
 const isUnit = ({ text }: PartsParams): boolean =>
@@ -28,8 +28,8 @@ export const isPlainCount = ({ text, from, to }: Params): boolean => {
   if (!SMALL.test(text.slice(from, to)) || TIED_BEFORE.test(before) || TIED_AFTER.test(after)) {
     return false;
   }
-  const last = partsOf({ text: before }).at(-1) ?? '';
-  const [next = '', second = ''] = partsOf({ text: after });
+  const last = nearPartsOf({ text: before }).at(-1) ?? '';
+  const [next = '', second = ''] = nearPartsOf({ text: after });
   return (
     !SIGN_OR_NUMBER.test(last.slice(-1)) &&
     !SIGN_OR_NUMBER.test(next.slice(0, 1)) &&
