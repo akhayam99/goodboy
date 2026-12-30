@@ -16,7 +16,7 @@ Open Mail from the sidebar or with **⌃9**. The newest mails show first, and th
 
 The list refreshes by itself every five minutes while Goodboy is open, and every 15 minutes when its window is hidden. It also refreshes when new mail arrives, when you come back to the window, when the Mac wakes up and when the network is back. **Refresh mail** beside the title reads at once and makes the Mail app fetch. **⌘R**, the palette and Fido do the same.
 
-A line beside the title says when the list was read, like **Updated 2m ago**. If one mailbox can't be read, the page names it and says when the next try is, and the others go on. A mailbox that refuses its password is tried again once an hour, or when you press **Retry**.
+A line beside the title says when the list was read, like **Updated 2m ago**. If one mailbox can't be read, the page names it and says when the next try is, and the others go on. A mailbox that refuses its password is tried again once an hour, or when you press **Retry** or **Refresh mail**.
 
 Zones two and three fold from their title, and Goodboy remembers it. The search button filters the list by sender and subject, with or without accents. **No mail matches** says that a search found nothing.
 

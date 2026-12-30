@@ -402,14 +402,12 @@ fn is_within(wall: i64, since: Option<i64>, limit: Duration) -> bool {
 }
 
 fn can_wait(deps: &Deps, cache: &AccountCache, last: &LastRead, want: Want) -> bool {
-    if want.can_open_mail {
-        return false;
-    }
     let wall = (deps.wall)();
     if last.failure.is_some() {
-        return is_within(wall, cache.refused_at, REFUSED_REST);
+        return !want.is_pressed && is_within(wall, cache.refused_at, REFUSED_REST);
     }
-    !want.is_fresh
+    !want.can_open_mail
+        && !want.is_fresh
         && !last.is_partial
         && want.since >= last.since
         && is_within(wall, cache.listed_at, deps.limits.recent)

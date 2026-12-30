@@ -129,10 +129,17 @@ async fn a_refused_password_is_tried_again_by_itself_once_an_hour() {
         let list = read(by_itself.clone(), &deps).await;
         assert_eq!(list.failed_accounts[0].kind, "sign_in_refused");
     }
+    let visit = MailListRequest {
+        can_open_mail: true,
+        ..quiet(&account)
+    };
+    let list = read(visit.clone(), &deps).await;
+    assert_eq!(list.failed_accounts[0].kind, "sign_in_refused");
     assert_eq!(logins(&server), before);
     let pressed = MailListRequest {
-        can_open_mail: true,
-        ..by_itself.clone()
+        is_fresh: true,
+        is_pressed: true,
+        ..visit
     };
     read(pressed, &deps).await;
     assert_eq!(logins(&server), before + 1);
