@@ -39,26 +39,23 @@ const ADDRESS = /https?:\/\/([^\s/]+)\/\S+/g;
 const isOneLineWithin = ({ text, max }: CutParams): boolean =>
   text.length <= max && !text.includes('\n');
 
-const withoutPeriod = ({ text }: TextParams): string =>
-  text.endsWith('.') && !text.endsWith('..') ? text.slice(0, -1) : text;
-
-const shortOf = ({ text, max }: CutParams): string => {
+const shortLineOf = ({ text, max }: CutParams): string => {
   const sentence = openingSentenceOf({ text: text.split('\n')[0]?.trim() ?? '' });
   return sentence.length <= max
     ? sentence
     : cutAtWordOf({ text: sentence.replace(ADDRESS, '$1/…'), max });
 };
 
-const stepOf = ({ text }: TextParams): string =>
+const shownStepOf = ({ text }: TextParams): string =>
   isOneLineWithin({ text, max: STEP_CHARS })
-    ? withoutPeriod({ text })
-    : shortOf({ text, max: STEP_CHARS });
+    ? text.replace(/([^.])\.$/, '$1')
+    : shortLineOf({ text, max: STEP_CHARS });
 
-const goalOf = ({ text, fallback }: GoalParams): string => {
+const openingGoalOf = ({ text, fallback }: GoalParams): string => {
   const goal = text
     .split('\n')
     .map((line) =>
-      shortOf({
+      shortLineOf({
         text: line.trim().replace(LINE_MARK, '').replace(LABEL, ''),
         max: GOAL_CHARS,
       }),
@@ -88,7 +85,7 @@ export const proposalWordsOf = ({
   const isGoalShown = goal !== null && isOneLineWithin({ text: goal, max: GOAL_CHARS });
   const source = outline.length > 0 ? outline : written.steps;
   const isOutlineShown = outline.every((text) => isOneLineWithin({ text, max: STEP_CHARS }));
-  const shownGoal = isGoalShown ? goal : goalOf({ text: goal ?? written.before, fallback });
+  const shownGoal = isGoalShown ? goal : openingGoalOf({ text: goal ?? written.before, fallback });
   const isTaskShown = task === '' || (task === shownGoal && doneWhen === null && earlier === null);
   const parts = [
     goal === null || isGoalShown ? null : goal,
@@ -99,7 +96,7 @@ export const proposalWordsOf = ({
   ].filter((part): part is string => part !== null);
   return {
     goal: shownGoal,
-    steps: source.map((text) => stepOf({ text })).filter((step) => step !== ''),
+    steps: source.map((text) => shownStepOf({ text })).filter((step) => step !== ''),
     brief: parts.length === 0 ? null : parts.map((text) => laidOutBriefOf({ text })).join('\n\n'),
   };
 };

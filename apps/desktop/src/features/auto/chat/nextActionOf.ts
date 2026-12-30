@@ -60,7 +60,7 @@ const alternativesOf = ({
     },
   );
 
-const wordsOf = ({ view, delegation, card }: Params): ProposalWords => {
+const proposalOf = ({ view, delegation, card }: Params): ProposalWords => {
   const { request } = delegation;
   const readable = ({ text }: TextParams): string =>
     readableTaskOf({ text, artifacts: view.artifacts });
@@ -68,9 +68,9 @@ const wordsOf = ({ view, delegation, card }: Params): ProposalWords => {
   const now = delegationContinueOf({ delegation });
   return proposalWordsOf({
     goal: goal === null ? null : readable({ text: goal }),
-    outline: listField({ source: request, key: 'outline' })
-      .filter((entry): entry is string => typeof entry === 'string')
-      .map((text) => readable({ text })),
+    outline: listField({ source: request, key: 'outline' }).map((text) =>
+      readable({ text: String(text) }),
+    ),
     task: readable({ text: now?.text ?? card.task ?? '' }),
     earlier: now === null || card.task === null ? null : readable({ text: card.task }),
     doneWhen: textField({ source: request, key: 'doneWhen' }),
@@ -82,7 +82,7 @@ export const nextActionOf = ({ view, delegation, card }: Params): NextAction => 
   const browser = browserAskOf({ request: delegation.request });
   return {
     delegationId: delegation.id,
-    words: wordsOf({ view, delegation, card }),
+    words: proposalOf({ view, delegation, card }),
     choices:
       browser === null
         ? [

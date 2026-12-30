@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Disclosure, Markdown, ScrollFade } from '@goodboy/ui';
+import { Disclosure, ScrollFade } from '@goodboy/ui';
 import { DecisionSteps } from '../../decisions/decisionSurfaces';
 import type { ProposalWords } from '../chat/proposalWordsOf';
 
@@ -37,7 +37,7 @@ export const ProposalText = ({ words, note }: Props) => {
           onToggle={() => setIsOpen((wasOpen) => !wasOpen)}
         >
           <ScrollFade className="max-h-64" isPageScroller={false} isKeyScrolled fadeSize="h-6">
-            <Markdown text={brief} variant="preview" className="text-muted-foreground" />
+            <p className="whitespace-pre-wrap wrap-anywhere text-muted-foreground">{brief}</p>
           </ScrollFade>
         </Disclosure>
       )}
