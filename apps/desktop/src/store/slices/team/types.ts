@@ -1,4 +1,5 @@
 import type { TeamMarkPress, TeamPerson, TeamThreadKey, WorkspaceId } from '@goodboy/types';
+import type { SlackRefusal } from '../../../features/integrations/slack/slackRefusalTypes';
 import type { TeamSnapshot } from '../../../features/team/rows/teamSnapshot';
 import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
 import type { TaskMadeParams } from '../../../features/tracker-create/trackerCreateTypes';
@@ -50,8 +51,13 @@ export type TeamReactionParams = TeamThreadParams & {
   readonly name: string;
 };
 
+export type TeamReactionRefusedParams = {
+  readonly refusal: SlackRefusal | null;
+};
+
 export type PressTeamReactionParams = TeamReactionParams & {
   readonly isOn: boolean;
+  readonly onRefusal?: (params: TeamReactionRefusedParams) => void;
 };
 
 export type WriteTeamReplyParams = TeamThreadParams & {

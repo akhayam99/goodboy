@@ -24,7 +24,7 @@ export const writeTeamReply = ({ set, get }: SliceDeps) => {
     putTeamReply({
       set,
       key,
-      reply: isGone ? null : { text, step: 'writing', reason: null, sinceTs: null, draft },
+      reply: isGone ? null : { text, step: 'writing', refusal: null, sinceTs: null, draft },
     });
   };
 };

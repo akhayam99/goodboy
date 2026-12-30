@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react';
-import { formatError } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { slackKeyFixOf } from '../slackKeyFixOf';
+import { slackRefusalOf } from '../slackRefusalOf';
+import type { SlackRefusal } from '../slackRefusalTypes';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
@@ -20,7 +22,8 @@ export type SlackThreadActions = {
   readonly reply: ((text: string) => Promise<void>) | null;
   readonly react: ((pick: SlackReactionPick) => void) | null;
   readonly isWriting: boolean;
-  readonly error: string | null;
+  readonly refusal: SlackRefusal | null;
+  readonly forgetRefusal: () => void;
 };
 
 const IN_FLIGHT = 'Another Slack write is still running. Try again in a moment.';
@@ -36,7 +39,7 @@ export const useSlackThreadActions = ({
   const removeSlackReaction = useAppStore((state) => state.removeSlackReaction);
   const busyRef = useRef(false);
   const [isWriting, setIsWriting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<SlackRefusal | null>(null);
 
   const reply = async (text: string): Promise<void> => {
     if (busyRef.current) {
@@ -44,9 +47,13 @@ export const useSlackThreadActions = ({
     }
     busyRef.current = true;
     setIsWriting(true);
-    setError(null);
+    setRefusal(null);
     try {
       await replyToSlackThread({ workspaceId, channelId, threadTs, text });
+    } catch (cause: unknown) {
+      const refused = slackRefusalOf({ error: cause, act: 'reply' });
+      setRefusal(slackKeyFixOf({ refusal: refused }) === null ? null : refused);
+      throw new Error(refused.text, { cause });
     } finally {
       busyRef.current = false;
       setIsWriting(false);
@@ -59,13 +66,13 @@ export const useSlackThreadActions = ({
     }
     busyRef.current = true;
     setIsWriting(true);
-    setError(null);
+    setRefusal(null);
     void (async () => {
       try {
         const write = isOn ? addSlackReaction : removeSlackReaction;
         await write({ workspaceId, channelId, threadTs, messageTs, name });
       } catch (reactionError: unknown) {
-        setError(formatError(reactionError));
+        setRefusal(slackRefusalOf({ error: reactionError, act: 'react' }));
       } finally {
         busyRef.current = false;
         setIsWriting(false);
@@ -77,6 +84,7 @@ export const useSlackThreadActions = ({
     reply: isEnabled ? reply : null,
     react: isEnabled ? react : null,
     isWriting,
-    error,
+    refusal,
+    forgetRefusal: () => setRefusal(null),
   };
 };

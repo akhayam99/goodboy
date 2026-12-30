@@ -122,7 +122,11 @@ describe('useSlackThreadActions', () => {
     result.current.react?.({ messageTs: '1723456999.000100', name: 'eyes', isOn: true });
 
     await waitFor(() => {
-      expect(result.current.error).toContain('missing_scope: reactions:write');
+      expect(result.current.refusal).toEqual({
+        text: "This key can't add reactions",
+        fix: 'let-it-react',
+        canSendAgain: false,
+      });
     });
   });
 
@@ -130,7 +134,7 @@ describe('useSlackThreadActions', () => {
     h.reply.mockRejectedValue(new Error('channel_not_found'));
     const { result } = renderHook(() => useSlackThreadActions(TARGET));
 
-    await expect(result.current.reply?.('on it')).rejects.toThrow('channel_not_found');
+    await expect(result.current.reply?.('on it')).rejects.toThrow("Slack can't find this channel.");
   });
 
   it('offers nothing to act with when the thread is not resolved', () => {

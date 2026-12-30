@@ -16,6 +16,8 @@ import type { ConversationSource } from '../../../../shared/components/Conversat
 import { SLACK_THREAD_CAPABILITIES, slackConversation } from '../slackConversation';
 import { useSlackEmoji } from '../../../../shared/hooks/useSlackEmoji';
 import type { SlackEmojiTable } from '../../../../shared/slackEmoji/slackEmojiOf';
+import { SlackKeyNotice } from '../SlackKeyNotice';
+import { slackKeyFixOf } from '../slackKeyFixOf';
 import { ThreadReactions } from '../ThreadReactions';
 import { useSlackDraft } from '../useSlackDraft';
 import { useSlackThread } from '../useSlackThread';
@@ -176,12 +178,17 @@ export const SlackThreadDetail = ({
       }
     >
       {draft === null ? null : <SlackThreadDraft key={draft.id} draft={draft} />}
-      {actions.error == null ? null : (
+      <SlackKeyNotice
+        workspaceId={workspaceId}
+        refusal={actions.refusal}
+        onDone={actions.forgetRefusal}
+      />
+      {actions.refusal === null || slackKeyFixOf({ refusal: actions.refusal }) !== null ? null : (
         <Notice
           tone="danger"
           placement="inline"
           title="Slack didn't take the reaction"
-          body={actions.error}
+          body={actions.refusal.text}
         />
       )}
       <RecordSections sections={[conversation.section]} />

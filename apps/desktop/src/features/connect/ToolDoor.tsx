@@ -2,6 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { IntegrationGlyphProvider } from '../../shared/components/IntegrationGlyph';
 import type { GithubRight } from '../integrations/github/signIn';
 import type { ConnectNeed } from './connectNeed';
+import { connectNeedOf } from './connectNeedOf';
 import { ConnectTool } from './ConnectTool';
 import { GithubConnect } from './tools/GithubConnect';
 
@@ -17,7 +18,7 @@ type Props = {
 export const ToolDoor = ({
   workspaceId,
   tool,
-  need = 'read',
+  need = connectNeedOf({ tool }),
   right = null,
   onDone,
   onClose,

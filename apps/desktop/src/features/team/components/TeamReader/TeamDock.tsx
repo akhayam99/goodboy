@@ -13,7 +13,15 @@ import { LinkedSessionButtons } from '../../../inbox/LinkedSessionButtons';
 import { LinkToSessionPicker } from '../../../inbox/LinkToSessionPicker';
 import { SlackThreadDraft } from '../../../integrations/slack/SlackThreadDetail/SlackThreadDraft';
 import { useSlackDraft } from '../../../integrations/slack/useSlackDraft';
+import { slackKeyLimitOf } from '../../../integrations/slack/slackKeyLimitOf';
+import type {
+  SlackKeyFix,
+  SlackMendParams,
+  SlackRefusal,
+} from '../../../integrations/slack/slackRefusalTypes';
+import { ToolDoor } from '../../../connect/ToolDoor';
 import type { TaskShareParams } from '../../../tracker-create/trackerCreateTypes';
+import { useOpenInSlack } from '../../hooks/useOpenInSlack';
 import { useTeamDock } from '../../hooks/useTeamDock';
 import { useThreadSessions } from '../../hooks/useThreadSessions';
 import { teamLaunchSpecOf } from '../../session/teamLaunchSpecOf';
@@ -21,12 +29,16 @@ import type { TeamSpot } from '../../view/teamSpotOf';
 import { NO_THREAD_READER } from '../../work/NO_THREAD_READER';
 import type { TeamThreadText } from '../../work/teamChatTypes';
 import { LazyTeamTaskSheet } from './LazyTeamTaskSheet';
+import { TeamDockReply } from './TeamDockReply';
+import { TeamRefusedReaction } from './TeamRefusedReaction';
 import { TeamReplyForm } from './TeamReplyForm';
 
 type Props = TeamThreadText & {
   readonly spot: TeamSpot;
   readonly isWholeRead: boolean;
   readonly replyAsks: number;
+  readonly refusedReaction: SlackRefusal | null;
+  readonly onMended: () => void;
   readonly onSent: () => void;
 };
 
@@ -40,6 +52,8 @@ export const TeamDock = ({
   words,
   isWholeRead,
   replyAsks,
+  refusedReaction,
+  onMended,
   onSent,
 }: Props) => {
   const { channelId, threadTs } = thread;
@@ -49,17 +63,31 @@ export const TeamDock = ({
   const draft = useSlackDraft({ workspaceId, channelId, threadTs });
   const sessionIds = useThreadSessions({ workspaceId, thread });
   const dock = useTeamDock({ workspaceId, thread, messages, words });
-  const [isWriting, setIsWriting] = useState(replyAsks > 0 || step !== null);
+  const keyLimit = useAppStore((state) =>
+    slackKeyLimitOf({ rights: state.teamFeeds[workspaceId]?.reach.rights ?? null }),
+  );
+  const openInSlack = useOpenInSlack({ workspaceId, thread });
+  const isAskedToReply = replyAsks > 0;
+  const [isWriting, setIsWriting] = useState(
+    step !== null || (isAskedToReply && keyLimit === null),
+  );
+  const [mending, setMending] = useState<SlackKeyFix | null>(
+    isAskedToReply && keyLimit !== null ? 'let-it-reply' : null,
+  );
   const [isTaskOpen, setIsTaskOpen] = useState(false);
   const [seenAsks, setSeenAsks] = useState(replyAsks);
   const [lastStep, setLastStep] = useState(step);
   const replyButtonRef = useRef<HTMLButtonElement>(null);
-  const isResting = !isWriting && !isTaskOpen;
+  const isMending = mending !== null;
+  const isResting = !isWriting && !isTaskOpen && !isMending;
   const wasResting = useRef(isResting);
   if (replyAsks !== seenAsks) {
     setSeenAsks(replyAsks);
-    if (replyAsks > 0) {
+    if (isAskedToReply && keyLimit === null) {
       setIsWriting(true);
+    }
+    if (isAskedToReply && keyLimit !== null) {
+      setMending('let-it-reply');
     }
   }
   if (step !== lastStep) {
@@ -85,6 +113,14 @@ export const TeamDock = ({
   }
 
   const closeForm = (): void => setIsWriting(false);
+  const mend = ({ fix }: SlackMendParams): void => setMending(fix);
+  const finishMending = (): void => {
+    onMended();
+    setMending(null);
+    if (mending === 'let-it-reply') {
+      setIsWriting(true);
+    }
+  };
   const openTask = (): void => {
     dock.foldChat();
     setIsTaskOpen(true);
@@ -120,7 +156,7 @@ export const TeamDock = ({
         <DockAsk state={dock} label="Ask about this thread" noReader={NO_THREAD_READER} />
       )}
       {isTaskOpen ? (
-        <div className={isWriting ? 'hidden' : 'contents'}>
+        <div className={isWriting || isMending ? 'hidden' : 'contents'}>
           <Suspense fallback={<SkeletonText lines={3} label="Opening the task" />}>
             <LazyTeamTaskSheet
               workspaceId={workspaceId}
@@ -136,7 +172,19 @@ export const TeamDock = ({
           </Suspense>
         </div>
       ) : null}
-      {isWriting ? (
+      {isMending ? (
+        <ToolDoor
+          workspaceId={workspaceId}
+          tool="slack"
+          need="write"
+          onDone={finishMending}
+          onClose={() => setMending(null)}
+        />
+      ) : null}
+      {isMending ? null : (
+        <TeamRefusedReaction refusal={refusedReaction} onMend={mend} onOpen={openInSlack} />
+      )}
+      {isWriting && !isMending ? (
         <TeamReplyForm
           key={replyAsks}
           workspaceId={workspaceId}
@@ -145,6 +193,8 @@ export const TeamDock = ({
           words={words}
           spot={spot}
           canDraft={canDraft}
+          keyLimit={keyLimit}
+          onMend={mend}
           onDrafted={dock.foldChat}
           onClose={closeForm}
           onSent={onSent}
@@ -180,14 +230,14 @@ export const TeamDock = ({
               </Button>
             ) : null}
           </div>
-          <Button
+          <TeamDockReply
             ref={replyButtonRef}
-            size="sm"
+            keyLimit={keyLimit}
             variant={hasQuestion ? 'secondary' : 'primary'}
-            onClick={() => setIsWriting(true)}
-          >
-            Reply
-          </Button>
+            onReply={() => setIsWriting(true)}
+            onMend={mend}
+            onOpen={openInSlack}
+          />
         </div>
       ) : null}
     </DockFrame>

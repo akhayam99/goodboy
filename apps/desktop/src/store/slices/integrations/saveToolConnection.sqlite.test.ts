@@ -139,6 +139,33 @@ describe('saveToolConnection', () => {
     expect(Object.keys(teamReactions)).toHaveLength(kept);
   });
 
+  it('gives back a reply the old key could not send, and leaves the other refusals', async () => {
+    stubStoryInvoke({ slack_connect: null, integration_binding_replace_secret: null });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    await save({ provider: 'slack', config });
+    const refused = { text: 'half a line', step: 'refused', sinceTs: '1.0', draft: null } as const;
+    const right = { text: 'no right', fix: 'let-it-reply', canSendAgain: false } as const;
+    const archived = { text: 'archived', fix: null, canSendAgain: false } as const;
+    useAppStore.setState({
+      teamReplies: {
+        [`${WORKSPACE_ID}:C1:1.0`]: { ...refused, refusal: right },
+        [`${WORKSPACE_ID}:C2:1.0`]: { ...refused, refusal: archived },
+        'ws-other:C1:1.0': { ...refused, refusal: right },
+      },
+    });
+
+    await save({ provider: 'slack', config, key: renewKey() });
+
+    const { teamReplies } = useAppStore.getState();
+    expect(teamReplies[`${WORKSPACE_ID}:C1:1.0`]).toMatchObject({
+      text: 'half a line',
+      step: 'writing',
+      refusal: null,
+    });
+    expect(teamReplies[`${WORKSPACE_ID}:C2:1.0`]).toMatchObject({ step: 'refused' });
+    expect(teamReplies['ws-other:C1:1.0']).toMatchObject({ step: 'refused' });
+  });
+
   it('leaves no row behind when the keychain refuses, and a retry saves', async () => {
     stubStoryInvoke({
       gitlab_connect: () => {

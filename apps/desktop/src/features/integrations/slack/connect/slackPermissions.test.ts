@@ -70,7 +70,10 @@ describe('a key with fewer permissions than asked', () => {
 
   it('promises no reaction to a key that can only reply', () => {
     const { facts } = found(['channels:read', 'channels:history', 'users:read', 'chat:write']);
-    expect(facts.at(-1)).toEqual({ isAllowed: true, text: 'Can reply as you' });
+    expect(facts.slice(-2)).toEqual([
+      { isAllowed: true, text: 'Can reply as you' },
+      { isAllowed: false, text: "Can't add reactions" },
+    ]);
   });
 
   it('promises nothing when Slack does not say', () => {

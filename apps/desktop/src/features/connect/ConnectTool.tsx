@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
 import { SlackConnect } from './tools/SlackConnect';
+import { connectNeedOf } from './connectNeedOf';
 import type { ConnectNeed } from './connectNeed';
 import type { ToolConnectProps } from './toolConnectProps';
 import { BitbucketConnect } from './tools/BitbucketConnect';
@@ -35,7 +36,7 @@ const CONNECTORS = {
 export const ConnectTool = ({
   workspaceId,
   tool,
-  need = 'read',
+  need = connectNeedOf({ tool }),
   why = null,
   hasHead = true,
   isFlat = false,

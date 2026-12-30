@@ -24,12 +24,19 @@ const choicesOf = ({ scopes }: ScopesParams) =>
     isAllowed: asked.every((scope) => scopes.includes(scope)),
   }));
 
-const replyFactOf = ({ scopes }: ScopesParams): ConnectFact => {
-  if (!scopes.includes('chat:write')) {
-    return { isAllowed: false, text: "Can't reply yet" };
+const canReplyWith = ({ scopes }: ScopesParams): boolean =>
+  scopes.includes('chat:write') || scopes.includes('chat:write:user');
+
+const writeFactsOf = ({ scopes }: ScopesParams): ReadonlyArray<ConnectFact> => {
+  if (!canReplyWith({ scopes })) {
+    return [{ isAllowed: false, text: "Can't reply yet" }];
   }
-  const canReact = scopes.includes('reactions:write');
-  return { isAllowed: true, text: canReact ? 'Can reply and react as you' : 'Can reply as you' };
+  return scopes.includes('reactions:write')
+    ? [{ isAllowed: true, text: 'Can reply and react as you' }]
+    : [
+        { isAllowed: true, text: 'Can reply as you' },
+        { isAllowed: false, text: "Can't add reactions" },
+      ];
 };
 
 const proofFactsOf = ({ scopes }: ScopesParams): ReadonlyArray<ConnectFact> => [
@@ -38,7 +45,7 @@ const proofFactsOf = ({ scopes }: ScopesParams): ReadonlyArray<ConnectFact> => [
     isAllowed,
     text: `${isAllowed ? 'Can' : "Can't"} read ${fact}`,
   })),
-  replyFactOf({ scopes }),
+  ...writeFactsOf({ scopes }),
 ];
 
 const readsOf = ({ scopes }: ScopesParams): string => {
@@ -49,7 +56,7 @@ const readsOf = ({ scopes }: ScopesParams): string => {
 export const slackProofOf = ({ found, need }: Params): SlackProof => {
   const { connection, scopes } = found;
   const canRead = scopes === null || scopes.includes('channels:history');
-  const canWrite = scopes === null || scopes.includes('chat:write');
+  const canWrite = scopes === null || canReplyWith({ scopes });
   return {
     who: connection.userName,
     name: connection.userName,

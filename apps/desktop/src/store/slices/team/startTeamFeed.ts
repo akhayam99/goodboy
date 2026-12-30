@@ -10,6 +10,7 @@ import { settleTeamFeed } from './settleTeamFeed';
 import { teamFeedOf } from './teamFeedOf';
 import { teamWrites } from './teamWrites';
 import type { StartTeamFeedParams } from './types';
+import { withMendedReplies } from './withMendedReplies';
 
 type NewerParams = {
   readonly previous: TeamFeed | null;
@@ -62,7 +63,15 @@ export const startTeamFeed = ({ set, get }: SliceDeps) => {
             now,
             previous,
           });
-          return { teamFeeds: { ...state.teamFeeds, [workspaceId]: feed } };
+          return {
+            teamFeeds: { ...state.teamFeeds, [workspaceId]: feed },
+            ...withMendedReplies({
+              teamReplies: state.teamReplies,
+              workspaceId,
+              before: previous?.reach.rights ?? null,
+              after: feed.reach.rights,
+            }),
+          };
         });
         await settleTeamFeed({
           set,

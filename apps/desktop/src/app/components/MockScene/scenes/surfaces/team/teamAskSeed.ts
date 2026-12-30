@@ -1,3 +1,5 @@
+import { slackRefusalOf } from '../../../../../../features/integrations/slack/slackRefusalOf';
+import type { SlackRefusal } from '../../../../../../features/integrations/slack/slackRefusalTypes';
 import type { TeamChatTurn } from '../../../../../../features/team/work/teamChatTypes';
 import type { TeamReply } from '../../../../../../store/slices/team/state';
 import type { TeamSceneVariant } from './teamSceneTypes';
@@ -6,6 +8,11 @@ type TurnParams = Pick<TeamChatTurn, 'id' | 'question'> & Partial<TeamChatTurn>;
 
 type VariantParams = {
   readonly variant: TeamSceneVariant;
+};
+
+type SaidParams = {
+  readonly kind: string;
+  readonly message: string;
 };
 
 type SceneOf<Value> = Readonly<Partial<Record<TeamSceneVariant, Value>>>;
@@ -98,10 +105,13 @@ export const TEAM_CHATS: SceneOf<ReadonlyArray<TeamChatTurn>> = {
   'draft-choice': [ASKED],
 };
 
+const refusedWith = ({ kind, message }: SaidParams): SlackRefusal =>
+  slackRefusalOf({ error: { kind, message }, act: 'reply' });
+
 const REPLY: TeamReply = {
   text: 'Yes. The fix is in review, it goes out on Thursday.',
   step: 'writing',
-  reason: null,
+  refusal: null,
   sinceTs: null,
   draft: null,
 };
@@ -111,8 +121,23 @@ const DRAFTED =
 
 export const TEAM_REPLIES: SceneOf<TeamReply> = {
   reply: REPLY,
-  refused: { ...REPLY, step: 'refused', reason: 'Join this channel in Slack first.' },
-  unsure: { ...REPLY, step: 'unsure', reason: "Slack didn't answer. It may have been sent." },
+  'read-only-words': REPLY,
+  refused: {
+    ...REPLY,
+    step: 'refused',
+    refusal: refusedWith({ kind: 'api', message: 'not_in_channel' }),
+  },
+  'refused-right': {
+    ...REPLY,
+    step: 'refused',
+    refusal: refusedWith({ kind: 'scope', message: 'missing_scope: chat:write' }),
+  },
+  'refused-key': {
+    ...REPLY,
+    step: 'refused',
+    refusal: refusedWith({ kind: 'auth', message: 'token_revoked' }),
+  },
+  unsure: { ...REPLY, step: 'unsure', refusal: refusedWith({ kind: 'unconfirmed', message: '' }) },
   'draft-over': REPLY,
   'draft-newer': {
     ...REPLY,

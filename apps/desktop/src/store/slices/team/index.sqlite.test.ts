@@ -536,7 +536,7 @@ describe('a reply I wrote', () => {
     expect(reply()).toMatchObject({
       text: 'On it.',
       step: 'refused',
-      reason: 'This channel is archived.',
+      refusal: { text: 'This channel is archived.', fix: null, canSendAgain: false },
     });
   });
 
@@ -829,7 +829,7 @@ describe('a reply an agent drafted', () => {
     for (const step of ['sending', 'unsure'] as const) {
       useAppStore.setState({
         teamReplies: {
-          [key()]: { text: 'My own words', step, reason: null, sinceTs: HEAD, draft: null },
+          [key()]: { text: 'My own words', step, refusal: null, sinceTs: HEAD, draft: null },
         },
       });
       expect(land('A draft.', 'My own words')).toBe(false);

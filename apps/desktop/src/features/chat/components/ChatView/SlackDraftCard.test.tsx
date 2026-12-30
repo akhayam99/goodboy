@@ -152,37 +152,45 @@ describe('the card of a reply', () => {
   it('names the right that Slack misses', async () => {
     await seedSlackDraft({ useAppStore });
     fake.slack.answer = 'no';
-    fake.slack.refusal = { kind: 'auth', message: 'missing_scope: chat:write' };
+    fake.slack.refusal = { kind: 'scope', message: 'missing_scope: chat:write' };
     render(<Transcript />);
 
     press('Send');
 
-    await screen.findByText('Slack asks for one more right: chat:write');
-    screen.getByText("This token can't do that yet, so nothing was sent just now.");
+    await screen.findByText("This key can't send messages");
+    screen.getByText('Nothing was sent just now.');
     fireEvent.click(screen.getByRole('button', { name: 'Let it reply' }));
     screen.getByRole('region', { name: 'Connect Slack' });
   });
 
+  it('says that the channel comes first, with the way there', async () => {
+    await seedSlackDraft({ useAppStore });
+    fake.slack.answer = 'no';
+    render(<Transcript />);
+
+    press('Send');
+
+    await screen.findByText('Join this channel in Slack first.');
+    screen.getByRole('button', { name: 'Open in Slack' });
+  });
+
   it.each([
     {
-      message: 'authentication failed: missing_scope: channels:history',
-      title: 'Slack asks for one more right: channels:history',
+      message: 'missing_scope: channels:history',
+      title: "This key can't read this conversation",
+      way: 'Connect again',
     },
-    {
-      message: 'authentication failed: missing_scope: channels:history,groups:history',
-      title: 'Slack asks for more rights: channels:history, groups:history',
-    },
-    { message: 'authentication failed: missing_scope', title: 'Slack asks for one more right' },
-  ])('says "$title" when the thread cannot be read', async ({ message, title }) => {
+    { message: 'missing_scope', title: "This key can't send messages", way: 'Let it reply' },
+  ])('says "$title" when the thread cannot be read', async ({ message, title, way }) => {
     await seedSlackDraft({ useAppStore });
     fake.slack.canRead = false;
-    fake.slack.readRefusal = { kind: 'auth', message };
+    fake.slack.readRefusal = { kind: 'scope', message };
     render(<Transcript />);
 
     press('Send');
 
     await screen.findByText(title);
-    screen.getByRole('button', { name: 'Let it reply' });
+    screen.getByRole('button', { name: way });
     expect(fake.slack.posts).toEqual([]);
   });
 

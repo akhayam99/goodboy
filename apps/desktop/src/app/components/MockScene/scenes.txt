@@ -1149,8 +1149,13 @@ team-home
 team-key
 team-long
 team-moved-note
+team-read-only
+team-read-only-mend
+team-read-only-words
 team-reading
 team-refused
+team-refused-key
+team-refused-right
 team-reply
 team-robots
 team-search

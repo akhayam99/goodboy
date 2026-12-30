@@ -1,14 +1,13 @@
 import { useRef, useState } from 'react';
 import type { IntegrationDraft } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { isMissingSlackRight } from '../../../../connect/isMissingSlackRight';
 import { openLinkOrThrow } from '../../../../open/openLinkOrThrow';
 import { slackGetPermalink } from '../../client';
 import { isSlackRefusal } from '../../isSlackRefusal';
 import type { SlackSendOutcome } from '../../sendSlackDraft';
 import { slackDraftTargetOf } from '../../slackDraftTargetOf';
-import { slackMissingRightTitleOf } from '../../slackMissingRightTitleOf';
-import { slackRefusalTextOf } from '../../slackRefusalTextOf';
+import { slackRefusalOf } from '../../slackRefusalOf';
+import type { SlackRefusal } from '../../slackRefusalTypes';
 
 const ALREADY_ANSWERED = 'Already answered.';
 
@@ -22,7 +21,7 @@ type SendParams = {
   readonly body: string;
 };
 
-type OutcomeParams = {
+type OutcomeParams = Params & {
   readonly outcome: SlackSendOutcome;
 };
 
@@ -34,22 +33,23 @@ type RunParams = {
 export type SlackDraftAnswer = {
   readonly press: Press | null;
   readonly isTaken: boolean;
-  readonly missingRightTitle: string | null;
+  readonly refusal: SlackRefusal | null;
   readonly note: string | null;
   readonly send: (params: SendParams) => Promise<void>;
   readonly discard: () => Promise<void>;
   readonly openInSlack: () => Promise<void>;
-  readonly closeRight: () => void;
+  readonly forgetRefusal: () => void;
 };
 
-const sendReasonOf = ({ outcome }: OutcomeParams): string | null => {
-  if (outcome.kind === 'kept') {
-    return slackRefusalTextOf({ error: outcome.error });
+const draftRefusalOf = ({ draft, outcome }: OutcomeParams): SlackRefusal | null => {
+  if (outcome.kind === 'sent' || outcome.kind === 'taken') {
+    return null;
   }
-  if (outcome.kind === 'unknown' && isSlackRefusal({ error: outcome.error })) {
-    return slackRefusalTextOf({ error: outcome.error });
+  const { error } = outcome;
+  if (outcome.kind === 'unknown' && !isSlackRefusal({ error })) {
+    return null;
   }
-  return null;
+  return slackRefusalOf({ error, act: draft.verb === 'reaction-add' ? 'react' : 'reply' });
 };
 
 export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
@@ -57,7 +57,7 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
   const discardSessionSlackDraft = useAppStore((state) => state.discardSessionSlackDraft);
   const isBusyRef = useRef(false);
   const [press, setPress] = useState<Press | null>(null);
-  const [missingRightTitle, setMissingRightTitle] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<SlackRefusal | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [takenAt, setTakenAt] = useState<string | null>(null);
   const isTaken = takenAt === draft.updatedAt;
@@ -69,6 +69,7 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
     isBusyRef.current = true;
     setPress(next);
     setReason(null);
+    setRefusal(null);
     try {
       await task();
     } finally {
@@ -86,11 +87,7 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
           setTakenAt(draft.updatedAt);
           return;
         }
-        if (outcome.kind !== 'sent' && isMissingSlackRight({ error: outcome.error })) {
-          setMissingRightTitle(slackMissingRightTitleOf({ error: outcome.error }));
-          return;
-        }
-        setReason(sendReasonOf({ outcome }));
+        setRefusal(draftRefusalOf({ draft, outcome }));
       },
     });
 
@@ -134,11 +131,11 @@ export const useSlackDraftAnswer = ({ draft }: Params): SlackDraftAnswer => {
   return {
     press,
     isTaken,
-    missingRightTitle,
+    refusal,
     note: isTaken ? ALREADY_ANSWERED : reason,
     send,
     discard,
     openInSlack,
-    closeRight: () => setMissingRightTitle(null),
+    forgetRefusal: () => setRefusal(null),
   };
 };

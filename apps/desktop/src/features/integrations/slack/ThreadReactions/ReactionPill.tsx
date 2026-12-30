@@ -15,7 +15,7 @@ type Props = {
   readonly userNames: ReadonlyMap<string, string>;
   readonly emoji: SlackEmojiTable;
   readonly isDisabled: boolean;
-  readonly onPress: (params: PressParams) => void;
+  readonly onPress: ((params: PressParams) => void) | null;
 };
 
 export const ReactionPill = ({
@@ -32,21 +32,23 @@ export const ReactionPill = ({
   const who = reactionTextOf({ users, count, isMine, selfUserId, userNames });
   return (
     <Chip
-      as="button"
       kind="reference"
       tone={isPressed ? 'info' : 'neutral'}
       emphasis={isPressed ? 'soft' : 'subtle'}
-      ariaPressed={isPressed}
       ariaLabel={`:${name}: ${count}, ${who}`}
       title={who}
-      disabled={isDisabled}
       icon={
         <span aria-hidden className="max-w-32 truncate">
           {slackEmojiOf({ name, emoji }) ?? `:${name}:`}
         </span>
       }
       label={<span className="tabular-nums">{count}</span>}
-      onClick={() => onPress({ name, isOn: !isPressed })}
+      {...(onPress !== null && {
+        as: 'button' as const,
+        ariaPressed: isPressed,
+        disabled: isDisabled,
+        onClick: () => onPress({ name, isOn: !isPressed }),
+      })}
     />
   );
 };

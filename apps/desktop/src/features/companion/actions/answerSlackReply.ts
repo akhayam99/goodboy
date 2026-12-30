@@ -1,6 +1,6 @@
 import { isSlackDraftUnsure } from '../../integrations/slack/isSlackDraftUnsure';
 import { slackDraftTargetOf } from '../../integrations/slack/slackDraftTargetOf';
-import { slackRefusalTextOf } from '../../integrations/slack/slackRefusalTextOf';
+import { slackRefusalOf } from '../../integrations/slack/slackRefusalOf';
 import type { HandlerParams, HandlerResult } from './handlerTypes';
 import type { DecideActionOf } from './decideAction';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
@@ -62,7 +62,8 @@ export const answerSlackReply = async ({
     if (outcome.kind === 'unknown') {
       return failedResult({ error: `Slack didn't answer. ${LOOK_ON_THE_MAC}` });
     }
-    return failedResult({ error: slackRefusalTextOf({ error: outcome.error }) });
+    const act = target.kind === 'reaction' ? 'react' : 'reply';
+    return failedResult({ error: slackRefusalOf({ error: outcome.error, act }).text });
   } catch (error) {
     console.error('[bridge] answerSlackReply failed', error);
     return failedResult({ error: "Couldn't answer the draft. Look at it on your Mac." });

@@ -72,7 +72,7 @@ beforeEach(async () => {
   });
   stubStoryInvoke({
     slack_reader_watch: () => PERSON,
-    slack_snapshot: () => ({ ...PERSON, channels: [channel] }),
+    slack_snapshot: () => ({ ...PERSON, ...reachOf(), channels: [channel] }),
   });
 });
 

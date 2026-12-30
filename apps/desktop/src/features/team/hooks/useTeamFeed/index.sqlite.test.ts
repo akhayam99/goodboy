@@ -32,7 +32,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { ADA, ME, channelOf, nowAt, said } from '../../rows/testing/teamFixtures';
+import { ADA, ME, channelOf, nowAt, reachOf, said } from '../../rows/testing/teamFixtures';
 import type { TeamChannel } from '../../rows/teamSnapshot';
 import { useTeamFeed } from './index';
 
@@ -79,6 +79,7 @@ beforeEach(async () => {
     slack_snapshot: () => ({
       teamId: 'T1',
       userId: ME,
+      ...reachOf(),
       channels: [channel],
       threadFailures: [],
     }),

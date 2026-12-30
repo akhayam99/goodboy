@@ -96,6 +96,8 @@ const partsOf = ({ threadTs = tsAt({ at: 0 }), replyAsks = 0 }) => {
         words={THREAD_WORDS}
         isWholeRead
         replyAsks={replyAsks}
+        refusedReaction={null}
+        onMended={() => undefined}
         onSent={() => undefined}
       />
     </ToastProvider>
