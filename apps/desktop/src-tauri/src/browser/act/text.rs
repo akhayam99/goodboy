@@ -2,6 +2,9 @@ use crate::util::redact::redact_text;
 
 pub(crate) const MAX_LINE_CHARS: usize = 200;
 pub(crate) const MAX_BLOCK_CHARS: usize = 5_000;
+pub(crate) const MAX_WHOLE_CHARS: usize = 60_000;
+pub(crate) const AT_END: &str = "end";
+pub(crate) const IN_PLACE_OF_ALL: &str = "all";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum TextRefusal {
@@ -39,6 +42,14 @@ pub(crate) fn shown(text: &str, cap: usize) -> String {
 
 pub(crate) fn shown_block(text: &str) -> String {
     redact_text(text).chars().take(MAX_BLOCK_CHARS).collect()
+}
+
+pub(crate) fn whole(text: &str) -> String {
+    redact_text(text).chars().take(MAX_WHOLE_CHARS).collect()
+}
+
+pub(crate) fn is_blank(text: &str) -> bool {
+    text.trim().is_empty()
 }
 
 #[cfg(test)]

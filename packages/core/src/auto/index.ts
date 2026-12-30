@@ -74,6 +74,8 @@ export {
 export { LEND_BROWSER_VERBS, isLendActingRole, isLendReadingRole } from './lendReaders';
 
 export { browserActLineOf } from './browserActLineOf';
+export { ONE_BROWSER_LINE } from './oneBrowserLine';
+export { withoutBrowserActLine } from './withoutBrowserActLine';
 export { browserAskOf, type BrowserAsk } from './browserAskOf';
 export { browserStartOf } from './browserStartOf';
 export { NOT_RESTARTED_REASON, RETIRED_REASON } from './declineReasons';

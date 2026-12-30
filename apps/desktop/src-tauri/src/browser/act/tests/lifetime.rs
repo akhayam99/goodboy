@@ -60,6 +60,7 @@ fn controls_on(rig: &Rig, page: &dyn Page) -> Result<ControlsAnswer, BridgeError
                 tab_id: "t1",
                 session_id: "s1",
                 role: "scout",
+                reference: None,
             },
         )
     })

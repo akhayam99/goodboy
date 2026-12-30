@@ -2,7 +2,7 @@ use super::facts::{Control, PageFacts, Verb};
 use super::never::{never, Never, NeverParams};
 use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
 use super::sign_in::is_sign_in_page;
-use super::text::{checked_text, TextRefusal};
+use super::text::{checked_text, is_blank, TextRefusal, IN_PLACE_OF_ALL};
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, AWAY, TAB_ASLEEP};
@@ -21,6 +21,8 @@ pub(crate) enum Refusal {
     Never(Never),
     Text(TextRefusal),
     NoText,
+    HoldsText,
+    NoEnd,
     NoOption,
     NotTypable,
     NotChoosable,
@@ -82,6 +84,7 @@ pub(crate) struct JudgeInput<'a> {
     pub(crate) origin: &'a str,
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
+    pub(crate) to: Option<&'a str>,
     pub(crate) typed_before: usize,
     pub(crate) is_passkey_busy: bool,
 }
@@ -101,6 +104,7 @@ pub(crate) fn judge(
         origin,
         text,
         option,
+        to,
         typed_before,
         is_passkey_busy,
     }: JudgeInput<'_>,
@@ -132,6 +136,12 @@ pub(crate) fn judge(
             if !control.is_editable {
                 return Err(Refusal::NotTypable);
             }
+            if is_blank(text) && (to != Some(IN_PLACE_OF_ALL) || control.holds == 0) {
+                return Err(Refusal::NoText);
+            }
+            if control.holds > 0 && to.is_none() {
+                return Err(Refusal::HoldsText);
+            }
             Some(checked_text(text, control.is_multiline).map_err(Refusal::Text)?)
         }
         _ => None,
@@ -143,12 +153,14 @@ pub(crate) fn judge(
         return Err(Refusal::NotChoosable);
     }
     let written = typed.as_deref().unwrap_or_default();
+    let is_clearing = verb == Verb::Type && is_blank(written);
     let is_ask = needs_ask(AskParams {
         control,
         verb,
         origin,
         lang: &page.lang,
-    }) || is_long_typing(control, written, typed_before);
+    }) || is_clearing
+        || is_long_typing(control, written, typed_before);
     Ok(Judged {
         is_ask,
         unasked: unasked_chars(control, written),
@@ -203,7 +215,15 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "that text looks like a secret, so it was not typed. Never type keys, tokens or passwords."
         }
         Refusal::Text(TextRefusal::NotOneLine) => "that field takes a single line.",
-        Refusal::NoText => "type needs --text.",
+        Refusal::NoText => {
+            "there is nothing to type. To empty a field on purpose use --replace with an empty text, and the user is asked. To see all a field holds run controls with --ref."
+        }
+        Refusal::HoldsText => {
+            "that field already holds text, so nothing was typed. Read it all with controls --ref. Then use --add to write after it, or --replace to write in place of all of it."
+        }
+        Refusal::NoEnd => {
+            "that field cannot be added to, so nothing was typed. Read it and use --replace with the whole new text."
+        }
         Refusal::NoOption => "choose needs --option.",
         Refusal::NotTypable => "that control does not take text.",
         Refusal::NotChoosable => "that control is not a select. Click it, then click an option.",
@@ -354,6 +374,7 @@ mod tests {
                     to: None,
                     fields: vec![],
                     more_fields: 0,
+                    is_replacing: false,
                 },
                 planned: Planned {
                     generation: 1,
@@ -410,6 +431,7 @@ mod tests {
             origin: ORIGIN,
             text,
             option: None,
+            to: None,
             typed_before: 0,
             is_passkey_busy: false,
         })
@@ -520,6 +542,7 @@ mod tests {
             origin: ORIGIN,
             text: None,
             option: None,
+            to: None,
             typed_before: 0,
             is_passkey_busy: false,
         });
@@ -530,6 +553,7 @@ mod tests {
             origin: ORIGIN,
             text: None,
             option: Some("Paid"),
+            to: None,
             typed_before: 0,
             is_passkey_busy: false,
         });

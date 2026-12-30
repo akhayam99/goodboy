@@ -266,6 +266,34 @@ describe('gh api through the flags', () => {
   });
 });
 
+describe('the only browser', () => {
+  it.each(['scout', 'reviewer', 'implementer', 'git'] as const)(
+    'denies a %s a second browser, the clipboard and system scripts',
+    (role) => {
+      const { denied } = roleToolFlagsOf({ role, isWindows: false });
+      for (const command of [
+        'osascript -e \'tell application "System Events" to keystroke "v"\'',
+        'open https://acme.test',
+        'open -a Safari https://acme.test',
+        'pbcopy',
+        'npx playwright open https://acme.test',
+        'npx playwright test --headed',
+      ]) {
+        expect(
+          denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+      }
+      for (const command of ['npx playwright test', 'pnpm test', 'openssl version']) {
+        expect(
+          denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(false);
+      }
+    },
+  );
+});
+
 const PROTOCOL_RS = new URL(
   '../../../../apps/desktop/src-tauri/src/query_bridge/protocol.rs',
   import.meta.url,

@@ -179,6 +179,16 @@ const valueOf = (e) => {
   return clean(get(e, 'value'));
 };
 
+const holdsText = (e) =>
+  !!get(e, 'isContentEditable') ||
+  isTag(e, 'textarea') ||
+  (isTag(e, 'input') && TEXT_TYPES.includes((attr(e, 'type') ?? '').toLowerCase()));
+
+const wholeOf = (e) => {
+  if (isSecret(e) || !holdsText(e)) return '';
+  return String((get(e, 'isContentEditable') ? get(e, 'innerText') : get(e, 'value')) ?? '').trim();
+};
+
 const isListed = (f) => {
   const type = (attr(f, 'type') ?? '').toLowerCase();
   return !SKIPPED_FIELDS.includes(type) && isSeen(f);
@@ -360,6 +370,7 @@ const ownFactsOf = (e, s, form) => {
       name: nameOf(e),
       visible: visibleOf(e),
       value: valueOf(e),
+      holds: [...wholeOf(e)].length,
       options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
       isOn: isTick ? !!s.checked : aria.includes('true'),
       isDisabled: matches(s, ':disabled') || attr(s, 'aria-disabled') === 'true',

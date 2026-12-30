@@ -11,7 +11,7 @@ export const BrowserLendAskDetails = ({ ask }: Props) => {
   const hidden = ask.fields.length - shown.length + ask.moreFields;
   return (
     <div data-browser-ask-details="" className="flex min-w-0 flex-col gap-tight text-meta">
-      {ask.text === null ? null : (
+      {(ask.text ?? '').trim() === '' ? null : (
         <ScrollFade className="max-h-24 rounded-md bg-subtle" isPageScroller={false}>
           <p
             data-browser-ask-text=""

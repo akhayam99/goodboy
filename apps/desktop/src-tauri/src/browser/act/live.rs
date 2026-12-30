@@ -259,6 +259,7 @@ pub(crate) struct ListCall<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) session_id: &'a str,
     pub(crate) role: &'a str,
+    pub(crate) reference: Option<&'a str>,
 }
 
 pub(crate) fn list<R: Runtime>(
@@ -267,6 +268,7 @@ pub(crate) fn list<R: Runtime>(
         tab_id,
         session_id,
         role,
+        reference,
     }: ListCall<'_>,
 ) -> Result<Value, BridgeError> {
     with_env(app, tab_id, |env| {
@@ -276,6 +278,7 @@ pub(crate) fn list<R: Runtime>(
                 tab_id,
                 session_id,
                 role,
+                reference,
             },
         )
     })

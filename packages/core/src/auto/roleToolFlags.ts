@@ -156,6 +156,19 @@ const HOST_SHELL_DENIES: ReadonlyArray<string> = withBash({
   ],
 });
 
+const OTHER_BROWSER_DENIES: ReadonlyArray<string> = withBash({
+  commands: [
+    'osascript:*',
+    'open:*',
+    'pbcopy:*',
+    'pbpaste:*',
+    'cliclick:*',
+    'npx playwright open:*',
+    'npx playwright codegen:*',
+    '*playwright* --headed*',
+  ],
+});
+
 const READ_ONLY_DENIES: ReadonlyArray<string> = withBash({ commands: ['git*--output*'] });
 
 export type RoleToolFlags = {
@@ -207,6 +220,7 @@ export const roleToolFlagsOf = ({
       grants: [
         ...RAW_PUSH_DENIES,
         ...HOST_SHELL_DENIES,
+        ...OTHER_BROWSER_DENIES,
         ...(isLendReader ? [] : withBash({ commands: query.everyBrowserCall })),
         ...(isLendReader && !isLendActor ? withBash({ commands: query.browserActs }) : []),
         ...(isGrantOnly && !isHistory ? COMMIT_DENIES : []),

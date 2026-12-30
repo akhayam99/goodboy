@@ -153,7 +153,7 @@ Every response has the shape `{ok, data, error}`. When the bridge refuses, it ca
 
 New codes can be added over time. The response shape stays the same.
 
-The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. `browser tabs`, `browser page --tab <id>`, `browser console --tab <id> [--since <cursor>]` and `browser controls --tab <id>` read a tab you lent to the session, and `browser click`, `type`, `choose`, `enter`, `scroll` and `wait` act in it (see **Browser reads** below).
+The catalog also has verbs outside the integrations. `project materialize` adds a workspace project to the session as a mount with its own worktree and branch. `browser tabs`, `browser page --tab <id>`, `browser console --tab <id> [--since <cursor>]` and `browser controls --tab <id> [--ref <ref>]` read a tab you lent to the session, and `browser click`, `type`, `choose`, `enter`, `scroll` and `wait` act in it (see **Browser reads** below).
 
 ### Mounts
 

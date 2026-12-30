@@ -459,3 +459,76 @@ fn a_search_box_never_asks_for_length_and_a_long_field_that_says_search_does() {
     let long = rig.act(Verb::Type, Some(&"a".repeat(201))).expect("asks");
     assert_eq!(long, Answer::Asked("ask-1".into()));
 }
+
+fn holding(text: &str) -> serde_json::Value {
+    with(
+        field_in_a_form("textarea", "", true),
+        &[
+            ("value", json!(text)),
+            ("holds", json!(text.chars().count())),
+        ],
+    )
+}
+
+#[test]
+fn a_field_that_holds_text_is_left_alone_until_the_agent_says_add_or_replace() {
+    let rig = Rig::new(true, holding("The old description"));
+
+    let refused = rig
+        .act(Verb::Type, Some("Northwind 42"))
+        .expect_err("refused");
+    assert!(refused.message.contains("--add"), "{}", refused.message);
+    assert!(refused.message.contains("--replace"), "{}", refused.message);
+    assert!(!rig.page.pressed());
+
+    for to in ["end", "all"] {
+        let answer = rig
+            .act_at(Verb::Type, Some("Northwind 42"), Some(to))
+            .expect("types");
+        assert!(matches!(answer, Answer::Done(_)), "{to}");
+    }
+}
+
+#[test]
+fn a_blank_text_never_empties_a_field_by_itself_and_emptying_on_purpose_asks() {
+    let rig = Rig::new(true, holding("The old description"));
+
+    for (text, to) in [
+        ("", None),
+        ("\n", None),
+        ("  \n", Some("end")),
+        ("", Some("end")),
+    ] {
+        assert!(rig.act_at(Verb::Type, Some(text), to).is_err(), "{text:?}");
+    }
+    assert!(!rig.page.pressed());
+
+    let asked = rig
+        .act_at(Verb::Type, Some("\n"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    let ask = rig.lend().expect("lent").act.ask.expect("an ask");
+    assert!(ask.is_replacing);
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn an_empty_field_has_nothing_to_empty() {
+    let rig = Rig::new(true, field_in_a_form("textarea", "", true));
+
+    assert!(rig.act_at(Verb::Type, Some(""), Some("all")).is_err());
+    assert_eq!(rig.lend().expect("lent").act.ask, None);
+}
+
+#[test]
+fn typing_answers_with_what_the_field_holds_after() {
+    let rig = Rig::new(true, field_in_a_form("textarea", "", true));
+
+    let Answer::Done(done) = rig.act(Verb::Type, Some("Northwind 42")).expect("types") else {
+        panic!("typed at once");
+    };
+
+    let field = done.field.expect("a field");
+    assert_eq!(field.text, "Northwind 42");
+    assert!(field.is_as_typed);
+}

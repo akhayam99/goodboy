@@ -145,6 +145,9 @@ impl Page for Fake {
         Ok(json!({
             "ok": true,
             "isChanged": self.did_react,
+            "field": matches!(script.op, "type" | "choose").then(|| json!({
+                "text": script.text, "characters": script.text.chars().count(), "isAsTyped": true,
+            })),
             "before": { "url": self.page_url, "title": "Orders" },
             "after": { "url": self.page_url, "title": "Orders" },
         })
@@ -255,6 +258,15 @@ impl Rig {
         verb: Verb,
         text: Option<&str>,
     ) -> Result<Answer, crate::query_bridge::protocol::BridgeError> {
+        self.act_at(verb, text, None)
+    }
+
+    pub(super) fn act_at(
+        &self,
+        verb: Verb,
+        text: Option<&str>,
+        to: Option<&str>,
+    ) -> Result<Answer, crate::query_bridge::protocol::BridgeError> {
         self.run(|env| {
             act(
                 env,
@@ -265,7 +277,7 @@ impl Rig {
                     reference: "e1",
                     text,
                     option: None,
-                    to: None,
+                    to,
                 },
             )
         })

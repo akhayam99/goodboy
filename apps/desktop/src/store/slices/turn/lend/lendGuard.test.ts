@@ -50,6 +50,20 @@ describe('what the Lead reads about the browser', () => {
     );
   });
 
+  it('says to the Lead and to every agent it starts that there is one browser', () => {
+    for (const guard of [
+      guardOf(),
+      guardOf({ canWork: false }),
+      guardOf({ audience: 'child' }),
+      guardOf({ audience: 'reader' }),
+      guardOf({ audience: 'reader', lent: [LENT] }),
+    ]) {
+      expect(guard).toContain('the only browser for a page the person can see');
+      expect(guard).toContain('never use its mouse, keyboard, clipboard or system scripts');
+      expect(guard).toContain("A project's own headless tests may run.");
+    }
+  });
+
   it('names the open tabs by id and host only', () => {
     const text = guardOf({
       open: [

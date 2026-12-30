@@ -134,16 +134,47 @@ const activeOf = () => {
   return active;
 };
 
-const type = (e, text) => {
+const flat = (text) => clean(text, Infinity);
+
+const readBack = async (e, wanted, read) => {
+  await sleep(80);
+  if (!get(e, 'isConnected')) return { ok: true };
+  const text = read(e);
+  const isAsTyped = flat(text) === flat(wanted);
+  return { ok: true, field: { text, characters: [...text].length, isAsTyped } };
+};
+
+const canPlaceCaret = (e, to) => {
+  if (get(e, 'isContentEditable')) {
+    getSelection().selectAllChildren(e);
+    if (to === 'end') getSelection().collapseToEnd();
+    return true;
+  }
+  e.select?.();
+  if (to !== 'end') return true;
+  try {
+    e.setSelectionRange(e.value.length, e.value.length);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const type = async (e, text, to) => {
   if (!isEditable(e)) return { error: 'not_typable' };
+  const held = wholeOf(e);
+  if (held !== '' && to === '') return { error: 'holds_text' };
   focusOn(e);
   if (activeOf() !== e) return { error: 'not_focused' };
   const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
-  if (get(e, 'isContentEditable')) getSelection().selectAllChildren(e);
-  else e.select?.();
-  const didType = call(document, 'execCommand', 'insertText', false, text);
-  return didType ? { ok: true } : { error: 'not_typable' };
+  if (!canPlaceCaret(e, to)) return { error: 'no_end' };
+  const isClearing = text.trim() === '';
+  const didType = isClearing
+    ? call(document, 'execCommand', 'delete')
+    : call(document, 'execCommand', 'insertText', false, text);
+  if (!didType) return { error: 'not_typable' };
+  return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf);
 };
 
 const choose = (e, option) => {
@@ -159,7 +190,7 @@ const choose = (e, option) => {
   e.value = hit.value;
   e.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   e.dispatchEvent(new Event('change', { bubbles: true }));
-  return { ok: true };
+  return readBack(e, hit.text, valueOf);
 };
 
 const entered = (e) => {
@@ -225,6 +256,12 @@ const scroll = (e, to) => {
 
 if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
 
+if (op === 'controls' && ref) {
+  if (!target) return json({ page: pageOf(), error: 'gone' });
+  const whole = { ref, ...factsOf(target, true) };
+  return json({ page: pageOf(), controls: [{ ...whole, value: wholeOf(target) || whole.value }] });
+}
+
 if (op === 'controls') {
   const seen = rootsOf(document)
     .flatMap((r) => queryAll(r, SELECTOR))
@@ -275,12 +312,12 @@ if (op === 'outline') {
 const before = pageOf();
 const doers = {
   click: () => click(target),
-  type: () => type(target, text),
+  type: () => type(target, text, to),
   choose: () => choose(target, option),
   enter: () => enter(target),
   scroll: () => scroll(target, to),
 };
-const run = doers[op]?.();
+const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });
 if (run.error) return json(run);
 return json({ ...run, before, after: pageOf() });

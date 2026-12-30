@@ -89,6 +89,14 @@ const ORDERS: &str = r#"<!doctype html><html lang=en><title>Harborline orders</t
 <script>window.pressed=0;
 more.onclick=()=>{pressed+=1;more.setAttribute('aria-expanded',String(pressed%2===1))}</script>"#;
 
+const NOTES: &str = r#"<!doctype html><html lang=en><title>Harborline notes</title>
+<form action="/notes" method=post><label for=about>Description</label>
+<textarea id=about style="display:block;width:300px;height:80px">First line
+Second line</textarea>
+<div id=rich contenteditable=true role=textbox aria-label="Summary" style="width:300px;height:60px"><p>Old summary</p></div>
+<label for=mail>Address</label><input id=mail type=email value="a@acme.test" style="display:block;width:300px;height:30px">
+<button style="width:100px;height:30px">Save</button></form>"#;
+
 const ORDER: &str = "<!doctype html><html lang=en><title>Order 42</title><p>Northwind</p>";
 
 const ISSUES: &str = r#"<!doctype html><html lang=en><title>Acme issues</title>
@@ -122,6 +130,7 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/auto" => (AUTO, ""),
         "/alone" => (NATIVE_CLOSE, ""),
         "/orders" => (ORDERS, ""),
+        "/notes" => (NOTES, ""),
         "/order-42" => (ORDER, ""),
         "/issues" => (ISSUES, ""),
         _ => return None,
@@ -509,6 +518,7 @@ impl Scout<'_> {
                 tab_id: &self.tab,
                 session_id: self.session,
                 role: "scout",
+                reference: None,
             },
         )
         .expect("controls");
@@ -526,6 +536,16 @@ impl Scout<'_> {
         reference: &str,
         text: Option<&str>,
     ) -> Result<serde_json::Value, BridgeError> {
+        self.act_at(verb, reference, text, None)
+    }
+
+    fn act_at(
+        &self,
+        verb: Verb,
+        reference: &str,
+        text: Option<&str>,
+        to: Option<&str>,
+    ) -> Result<serde_json::Value, BridgeError> {
         live::act(
             &self.probe.app,
             LiveAct {
@@ -539,9 +559,18 @@ impl Scout<'_> {
                 reference,
                 text,
                 option: None,
-                to: None,
+                to,
             },
         )
+    }
+
+    fn write(
+        &self,
+        name: &str,
+        text: &str,
+        to: Option<&str>,
+    ) -> Result<serde_json::Value, BridgeError> {
+        self.act_at(Verb::Type, &self.ref_of(name), Some(text), to)
     }
 
     fn click(&self, reference: &str) -> Result<serde_json::Value, BridgeError> {
@@ -629,6 +658,51 @@ fn a_scout_works_in_a_lent_tab(probe: &Probe) {
     assert!(scout.click(&filters).is_err());
     println!("ok a tab closed in the middle answers with a refusal");
     probe.end("scout");
+}
+
+fn a_scout_never_wipes_a_field(probe: &Probe) {
+    let scout = lent(probe, "notes", "/notes");
+    let about = || probe.eval(&scout.tab, "about.value");
+    let rich = || probe.eval(&scout.tab, "rich.innerText.trim()");
+
+    for (name, text) in [
+        ("Description", "x"),
+        ("Description", "\n"),
+        ("Summary", "\n"),
+    ] {
+        assert!(scout.write(name, text, None).is_err(), "{name}");
+    }
+    assert_eq!(about(), "First line\nSecond line");
+    assert_eq!(rich(), "Old summary");
+
+    let added = scout
+        .write("Description", "\nThird line", Some("end"))
+        .expect("adds");
+    assert_eq!(about(), "First line\nSecond line\nThird line");
+    assert_eq!(
+        added["field"]["holds"],
+        "First line\nSecond line\nThird line"
+    );
+    assert_eq!(added["field"]["isAsTyped"], true);
+    let more = scout
+        .write("Summary", " and more", Some("end"))
+        .expect("adds to a rich field");
+    assert_eq!(rich(), "Old summary and more");
+    assert_eq!(more["field"]["isAsTyped"], true, "{more}");
+    assert!(scout.write("Address", "x", Some("end")).is_err());
+    assert_eq!(probe.eval(&scout.tab, "mail.value"), "a@acme.test");
+    println!("ok a field that holds text is added to and never wiped");
+
+    scout
+        .write("Summary", "New summary", Some("all"))
+        .expect("replaces");
+    assert_eq!(rich(), "New summary");
+    let asked = scout.write("Description", "", Some("all")).expect("asks");
+    assert_ne!(about(), "");
+    scout.answered(&asked, true);
+    assert_eq!(about(), "");
+    println!("ok a field is replaced when told to, and emptied only after a yes");
+    probe.end("notes");
 }
 
 fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
@@ -778,6 +852,7 @@ fn drive(probe: &Probe) {
     without_a_click(probe);
     an_agent_press(probe);
     a_scout_works_in_a_lent_tab(probe);
+    a_scout_never_wipes_a_field(probe);
     a_scout_presses_what_a_person_allowed(probe);
     refusals(probe);
     guards_of_a_popup(probe);

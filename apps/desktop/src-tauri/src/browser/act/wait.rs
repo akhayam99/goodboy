@@ -163,6 +163,7 @@ mod tests {
                         to: None,
                         fields: vec![],
                         more_fields: 0,
+                        is_replacing: false,
                     },
                     planned: Planned {
                         generation: 1,
@@ -218,6 +219,7 @@ mod tests {
                     title: "Orders".into(),
                     path: "/orders".into(),
                     is_changed: false,
+                    field: None,
                 }),
             );
         });

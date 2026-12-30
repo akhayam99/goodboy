@@ -297,6 +297,15 @@ it did, what was refused and what is not done. Any other agent of the Lead that 
 ends with `needs="browser"` and the address. An agent with no Lead is told that browser work
 goes to the Lead (`buildLendGuard`).
 
+The browser beside the chat is the only browser for a page you can see. The Lead and every
+agent it starts read this line (`ONE_BROWSER_LINE`): no other browser, with a window or hidden,
+and never the mouse, the keyboard, the clipboard or the system scripts of the computer as a way
+round. What the browser beside the chat cannot do is said in one sentence. The headless tests of
+a project may run. On Claude the flags also deny the commands that do it
+(`OTHER_BROWSER_DENIES` in `roleToolFlags.ts`): `osascript`, `open`, `pbcopy`, `pbpaste`,
+`cliclick` and Playwright with a window. The other providers have the line only, and a script
+that starts a browser itself passes the flags on every provider.
+
 A Scout with `browser` waits for your click at every level. The card holds one button and
 Decline (`LeadSite`), and the Scout's own page offers the same button. It says the goal, the
 steps and the site, with the whole brief folded

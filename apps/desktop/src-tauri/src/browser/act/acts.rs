@@ -8,7 +8,7 @@ use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
 use super::never::{origin_of_text, Never};
 use super::sign_in::is_sign_in_page;
-use super::text::{shown, shown_block, MAX_LINE_CHARS};
+use super::text::{shown, shown_block, IN_PLACE_OF_ALL, MAX_LINE_CHARS};
 use super::wire::{Ask, AskEnd, AskField, LastAct};
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::TabLend;
@@ -261,6 +261,7 @@ fn judged_of(
         origin: &lend.origin,
         text: request.text,
         option: request.option,
+        to: request.to,
         typed_before: lend.typed,
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
@@ -301,6 +302,7 @@ fn judged_of(
             .as_ref()
             .map(|control| more_fields(control, request.verb))
             .unwrap_or_default(),
+        is_replacing: request.verb == Verb::Type && request.to == Some(IN_PLACE_OF_ALL),
     };
     Ok((judged, planned, ask))
 }
@@ -381,6 +383,8 @@ fn refusal_of(error: &str) -> Refusal {
         "covered" => Refusal::Never(Never::Covered),
         "sign_in" => Refusal::SignIn,
         "not_typable" => Refusal::NotTypable,
+        "holds_text" => Refusal::HoldsText,
+        "no_end" => Refusal::NoEnd,
         "not_focused" => Refusal::FocusMoved,
         "not_choosable" => Refusal::NotChoosable,
         "no_option" => Refusal::NoOption,
@@ -518,6 +522,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         title,
         path,
         is_changed,
+        field: outcome.field.filter(|_| planned.verb.writes()),
     })
 }
 

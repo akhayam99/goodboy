@@ -37,6 +37,7 @@ export type BrowserLendAsk = {
   readonly to: string | null;
   readonly fields: ReadonlyArray<BrowserAskField>;
   readonly moreFields: number;
+  readonly isReplacing: boolean;
 };
 
 export type BrowserLendActFacts = {

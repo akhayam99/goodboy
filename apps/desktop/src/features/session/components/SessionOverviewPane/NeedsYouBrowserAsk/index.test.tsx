@@ -38,6 +38,7 @@ const LEND: BrowserLend = {
     also: null,
     to: null,
     moreFields: 0,
+    isReplacing: false,
     fields: [{ label: 'Customer', value: 'Northwind' }],
   },
 };

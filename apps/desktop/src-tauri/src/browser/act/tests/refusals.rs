@@ -78,6 +78,7 @@ fn controls_reads_nothing_on_a_sign_in_page_and_says_so() {
                     tab_id: "t1",
                     session_id: "s1",
                     role: "scout",
+                    reference: None,
                 },
             )
         })

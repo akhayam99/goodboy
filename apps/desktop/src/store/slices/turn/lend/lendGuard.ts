@@ -1,3 +1,4 @@
+import { ONE_BROWSER_LINE } from '@goodboy/core/auto';
 import { queryCallOf } from '@goodboy/core/query-call';
 
 export type LentTabLine = {
@@ -44,6 +45,7 @@ type LeadParams = Pick<LendGuardParams, 'lent' | 'open'>;
 
 const leadLinesOf = ({ lent, open }: LeadParams): ReadonlyArray<string> => [
   LEAD_LINE,
+  ONE_BROWSER_LINE,
   ...(open.length === 0
     ? []
     : [`Open tabs: ${open.map((tab) => `${tab.tabId} on ${tab.host}`).join(', ')}.`]),
@@ -62,7 +64,9 @@ export const buildLendGuard = ({
     return '';
   }
   if (audience === 'lead') {
-    return canWork ? leadLinesOf({ lent, open }).join('\n') : LEAD_OFF_LINE;
+    return canWork
+      ? leadLinesOf({ lent, open }).join('\n')
+      : `${LEAD_OFF_LINE}\n${ONE_BROWSER_LINE}`;
   }
   const canRead = audience === 'reader' && lent.length > 0;
   if (!canWork) {
@@ -71,5 +75,7 @@ export const buildLendGuard = ({
   if (audience === 'plain') {
     return PLAIN_LINE;
   }
-  return canRead ? `${readerLineOf({ isWindows })}\n${NEEDS_LINE}` : NEEDS_LINE;
+  return [...(canRead ? [readerLineOf({ isWindows })] : []), NEEDS_LINE, ONE_BROWSER_LINE].join(
+    '\n',
+  );
 };

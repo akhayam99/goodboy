@@ -20,6 +20,11 @@ export type ActScriptAnswer = {
   readonly error?: string;
   readonly bound?: string;
   readonly isChanged?: boolean;
+  readonly field?: Readonly<{
+    readonly text: string;
+    readonly characters: number;
+    readonly isAsTyped: boolean;
+  }>;
   readonly control?: Readonly<Record<string, unknown>> | null;
   readonly controls?: ReadonlyArray<Readonly<Record<string, unknown>>>;
 };
