@@ -3,6 +3,7 @@ import type { MountCleanupBlocker } from '../../../../../store/slices/mount-clea
 import type { DetachDisposition } from '../../../../../store/slices/project-mounts/detachProject';
 import { NAMES } from '../../../../../shared/utils/names';
 import { computerWord } from '../../../../../shared/platform/computerWord';
+import { BLOCKER_SENTENCE } from './BLOCKER_SENTENCE';
 
 export type MountAssessment = {
   readonly worktreePath: string;
@@ -48,19 +49,6 @@ export type BuildDetachPlanParams = {
 
 export const CHECKING_STATUS = 'Checking files and commits';
 export const REMOVAL_STAGE = 'Removing worktree';
-
-type ProjectNameParams = {
-  readonly projectName: string;
-};
-
-export const BLOCKER_SENTENCE = {
-  'agent-running': ({ projectName }: ProjectNameParams) =>
-    `Work is still running in ${projectName}; stop it before removing this worktree.`,
-  'terminal-open': ({ projectName }: ProjectNameParams) =>
-    `A terminal is open in ${projectName}; close it before removing this worktree.`,
-  'process-running': ({ projectName }: ProjectNameParams) =>
-    `A process is running in ${projectName}; stop it before removing this worktree.`,
-} satisfies Record<MountCleanupBlocker, (input: ProjectNameParams) => string>;
 
 type CountNoun =
   | 'branch'

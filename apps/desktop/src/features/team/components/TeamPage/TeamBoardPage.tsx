@@ -6,6 +6,7 @@ import { useNow } from '../../../../shared/hooks/useNow';
 import { useAppStore } from '../../../../store';
 import { useTeamActions } from '../../hooks/useTeamActions';
 import { useTeamKeys } from '../../hooks/useTeamKeys';
+import { useTeamOnScreen } from '../../hooks/useTeamOnScreen';
 import { useTeamSelection } from '../../hooks/useTeamSelection';
 import { useTeamWords } from '../../hooks/useTeamWords';
 import type { TeamRow } from '../../rows/teamRowTypes';
@@ -37,6 +38,7 @@ export const TeamBoardPage = ({ workspaceId, slack, asked }: Props) => {
   const actions = useTeamActions();
   const rows = feed?.rows ?? NO_ROWS;
   const selection = useTeamSelection({ rows, asked });
+  useTeamOnScreen({ workspaceId, thread: selection.thread });
   const { config } = slack;
   const board = useMemo(
     () =>

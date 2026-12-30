@@ -6,9 +6,23 @@ import { seedSlackWorkspace } from '../test-helpers/team-seeds';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { migrations } from './index';
 import { migrate } from './runner';
+import { runRuntimeMigrations } from './runRuntimeMigrations';
 
 const LAST_OF_0_70 = 271;
-const ADDED = ['limit_continuations', 'team_agent_writes', 'team_channels', 'team_marks'];
+const LAST_OF_0_71 = 273;
+const ADDED = [
+  'limit_continuations',
+  'meeting_search',
+  'meeting_search_config',
+  'meeting_search_content',
+  'meeting_search_data',
+  'meeting_search_docs',
+  'meeting_search_docsize',
+  'meeting_search_idx',
+  'team_agent_writes',
+  'team_channels',
+  'team_marks',
+];
 
 type Params = {
   readonly db: Database;
@@ -38,7 +52,7 @@ const rowsOf = async ({
 };
 
 describe('a database of 0.70', () => {
-  it('opens in 0.71.0 with every row it had', async () => {
+  it('opens in this version with every row it had', async () => {
     const db = await makeMigratedTestDatabase({ throughVersion: LAST_OF_0_70 });
     await seedSearchWorld({ db });
     await seedSlackWorkspace({ db, id: 'acme', userId: 'U1', followed: ['C1', 'C2'] });
@@ -51,5 +65,31 @@ describe('a database of 0.70', () => {
     expect(await rowsOf({ db, tables })).toEqual(before);
     expect((await tablesOf({ db })).filter((table) => !tables.includes(table))).toEqual(ADDED);
     expect(await foreignKeyViolations(db)).toEqual([]);
+  });
+});
+
+describe('a database of 0.71', () => {
+  it('is copied whole before the search of meetings is added', async () => {
+    const db = await makeMigratedTestDatabase({ throughVersion: LAST_OF_0_71 });
+    await seedSearchWorld({ db });
+    const before = await tablesOf({ db });
+    const copies: Array<{ readonly from: number; readonly tables: ReadonlyArray<string> }> = [];
+
+    await runRuntimeMigrations({
+      databasePath: '/fake/data.db',
+      db,
+      storage: {
+        list: async () => [],
+        remove: async () => undefined,
+        secure: async () => undefined,
+        snapshot: async ({ currentVersion }) => {
+          copies.push({ from: currentVersion, tables: await tablesOf({ db }) });
+        },
+      },
+    });
+
+    expect(copies).toEqual([{ from: LAST_OF_0_71, tables: before }]);
+    expect(before).not.toContain('meeting_search_docs');
+    expect(await tablesOf({ db })).toContain('meeting_search_docs');
   });
 });

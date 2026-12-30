@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { SectionHeader } from '@goodboy/ui';
 
 type Props = {
-  readonly id: 'agents' | 'tools' | 'calendars' | 'mail';
+  readonly id: 'agents' | 'tools' | 'calendars' | 'mail' | 'assistant';
   readonly label: string;
   readonly place?: string;
   readonly action?: ReactNode;

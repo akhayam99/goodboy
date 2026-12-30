@@ -90,7 +90,7 @@ describe('the tool shortlist on the eval phrases', () => {
     }
   });
 
-  it('keeps a first round far under the size of the full tool list', () => {
+  it('keeps the longest first round, with every look on, far under the size of the full tool list', () => {
     const tools = voiceToolsOf({ doTools: commandToolsOf({ commands }) });
     const sizes = EVAL.cases.map((evalCase) => {
       const prompt = buildVoiceTurn({

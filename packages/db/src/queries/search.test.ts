@@ -55,6 +55,22 @@ describe('search query', () => {
     expect(toMatchExpression({ text: '  ** ' })).toBeNull();
   });
 
+  it('keeps Korean syllables and voiced Japanese whole, as the index does', async () => {
+    const db = await makeMigratedTestDatabase();
+    await db.execute('INSERT INTO search_index (rowid, title, body) VALUES (?, ?, ?)', [
+      9001,
+      '예산 회의',
+      'デザイナー の 採用',
+    ]);
+
+    for (const text of ['예산', '예산'.normalize('NFD'), 'デザイナー']) {
+      const match = toMatchExpression({ text });
+      expect(
+        await db.select('SELECT rowid FROM search_index WHERE search_index MATCH ?', [match]),
+      ).toEqual([{ rowid: 9001 }]);
+    }
+  });
+
   it('finds the payout export from "pay export", title matches first', async () => {
     const db = await seeded();
     const hits = await ids({ db, query: { text: 'pay export' } });

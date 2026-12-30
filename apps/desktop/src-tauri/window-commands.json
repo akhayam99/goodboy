@@ -471,6 +471,8 @@
     "slack_list_thread_heads",
     "slack_list_users",
     "slack_post_reply",
+    "slack_public_channels",
+    "slack_public_thread",
     "slack_reader_open_thread",
     "slack_reader_watch",
     "slack_remove_reaction",

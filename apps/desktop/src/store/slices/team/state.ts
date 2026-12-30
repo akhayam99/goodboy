@@ -3,6 +3,7 @@ import type {
   TeamChannelRead,
   TeamMark,
   TeamPerson,
+  TeamThreadKey,
   WorkspaceId,
 } from '@goodboy/types';
 import type { MailReader } from '../../../features/mail/work/mailWorkTypes';
@@ -53,6 +54,12 @@ export type TeamReply = Readonly<{
   draft: TeamDraft | null;
 }>;
 
+export type TeamAsk = Readonly<{
+  key: string;
+  goal: string;
+  askedAt: number;
+}>;
+
 export type TeamState = {
   readonly teamFeeds: Readonly<Partial<Record<WorkspaceId, TeamFeed>>>;
   readonly teamFailures: Readonly<Partial<Record<WorkspaceId, TeamFailure>>>;
@@ -62,6 +69,8 @@ export type TeamState = {
   readonly teamReactions: Readonly<Partial<Record<string, boolean>>>;
   readonly teamChats: Readonly<Partial<Record<string, ReadonlyArray<TeamChatTurn>>>>;
   readonly teamTasks: Readonly<Partial<Record<string, CreatedTask>>>;
+  readonly teamAsks: Readonly<Partial<Record<WorkspaceId, TeamAsk>>>;
+  readonly teamOnScreen: Readonly<Partial<Record<WorkspaceId, TeamThreadKey | null>>>;
 };
 
 export const teamInitialState: TeamState = {
@@ -73,4 +82,6 @@ export const teamInitialState: TeamState = {
   teamReactions: {},
   teamChats: {},
   teamTasks: {},
+  teamAsks: {},
+  teamOnScreen: {},
 };

@@ -5,15 +5,16 @@ import { openFocusRef } from '../../openFocusRef';
 
 type Props = {
   readonly item: VoiceFocusRef;
+  readonly isDated: boolean;
 };
 
-export const AnswerRefRow = ({ item }: Props) => {
-  const row = useRefRow({ ref: item });
+export const AnswerRefRow = ({ item, isDated }: Props) => {
+  const row = useRefRow({ ref: item, isDated });
   const meta = [row.word, row.age].filter((part) => part !== '').join(' · ');
   return (
     <SelectableRow
       selected={false}
-      ariaLabel={`Open ${item.label}`}
+      ariaLabel={isDated && meta !== '' ? `Open ${item.label}, ${meta}` : `Open ${item.label}`}
       dataAttributes={{ 'data-assistant-ref': item.kind }}
       onClick={() => openFocusRef({ ref: item })}
       className="min-h-8 min-w-0 items-center gap-tight px-2"

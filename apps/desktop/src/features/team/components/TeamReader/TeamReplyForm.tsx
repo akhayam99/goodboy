@@ -1,5 +1,5 @@
 import { Button, FieldError, Textarea, useEscapeLayer } from '@goodboy/ui';
-import { useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { DockDraftBy } from '../../../../shared/dock/DockDraftBy';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
@@ -46,10 +46,23 @@ export const TeamReplyForm = ({
   const sendTeamReply = useAppStore((state) => state.sendTeamReply);
   const openInSlack = useOpenInSlack({ workspaceId, thread });
   const drafting = useThreadDraft({ workspaceId, thread, messages, words, onDrafted });
+  const takeTeamAsk = useAppStore((state) => state.takeTeamAsk);
+  const isAsked = useAppStore((state) => state.teamAsks[workspaceId]?.key === key);
   const { pressedKey, press } = usePressed();
   const errorId = useId();
   const boxRef = useRef<HTMLDivElement>(null);
   useEscapeLayer(onClose);
+  useEffect(() => {
+    if (!isAsked || !canDraft || reply?.step === 'sending' || reply?.step === 'unsure') {
+      return;
+    }
+    const ask = takeTeamAsk(place);
+    if (ask === null) {
+      return;
+    }
+    drafting.stop();
+    drafting.write({ goal: ask.goal });
+  });
   const text = reply?.text ?? '';
   const draft = reply?.draft ?? null;
   const isEmpty = text.trim() === '';
@@ -76,7 +89,7 @@ export const TeamReplyForm = ({
   const focusField = (): void => boxRef.current?.querySelector('textarea')?.focus();
   const write = (): void => {
     focusField();
-    drafting.write();
+    drafting.write({ goal: null });
   };
   const stop = (): void => {
     focusField();

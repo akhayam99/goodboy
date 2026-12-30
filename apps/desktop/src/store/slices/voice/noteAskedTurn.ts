@@ -1,4 +1,5 @@
 import { VOICE_MEMORY_LIMITS } from '@goodboy/core/voice';
+import type { PrivateReadId } from '../../../features/voice/privateReads/privateReadTypes';
 import { keptTurnOf } from '../../../features/voice/thread/keptTurnOf';
 import { turnMemoryOf } from '../../../features/voice/thread/turnMemoryOf';
 import type { PlanRun } from './planPorts';
@@ -13,7 +14,10 @@ type Params = {
 };
 
 const ASKED_BACK = 'Asked back';
-const MAIL_AREA = 'mail.';
+const READ_OF_AREA: ReadonlyMap<string, PrivateReadId> = new Map([
+  ['mail', 'mail'],
+  ['team', 'threads'],
+]);
 
 export const noteAskedTurn = async ({
   get,
@@ -28,14 +32,17 @@ export const noteAskedTurn = async ({
   if (run.workspaceId === null || threadId === null || plan === null || plan.id !== planId) {
     return;
   }
+  const reads = run.privateReads?.() ?? [];
+  const named = plan.steps.flatMap(({ commandId }) => {
+    const read = READ_OF_AREA.get(commandId.split('.')[0] ?? '');
+    return read === undefined ? [] : [read];
+  });
   await state.recordVoiceTurn({
     workspaceId: run.workspaceId,
     threadId,
     turn: keptTurnOf({
       plan,
-      isMailRead:
-        run.isMailRead?.() === true ||
-        plan.steps.some(({ commandId }) => commandId.startsWith(MAIL_AREA)),
+      reads: [...new Set([...reads, ...named])],
       turn: {
         id: planId,
         said: plan.utterance,

@@ -21,6 +21,7 @@ export type LoopObserved = {
   readonly outcome: LoopOutcome;
   readonly answer: string | null;
   readonly rows: ReadonlyArray<string>;
+  readonly rowNames: ReadonlyArray<string>;
   readonly roundMs: ReadonlyArray<number>;
   readonly timings: ReadonlyArray<RoundTiming>;
   readonly promptChars: ReadonlyArray<number>;

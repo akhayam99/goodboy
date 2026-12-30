@@ -27,6 +27,8 @@ const READ_NOUNS: Readonly<{ [tool: string]: string }> = {
   'look.storage': 'the storage',
   'look.mails': 'the mail',
   'look.mail': 'the mail',
+  'look.threads': 'the Slack threads',
+  'look.thread': 'the Slack thread',
 };
 
 export const readLineOf = ({ tools }: Params): string => {

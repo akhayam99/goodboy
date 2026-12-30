@@ -15,6 +15,8 @@ import { createListenActions } from './listenActions';
 import { loadVoiceTurns } from './loadVoiceTurns';
 import { pickCandidate } from './pickCandidate';
 import { pickTurnChoice } from './pickTurnChoice';
+import { answerAfterConsent } from './privateReads/answerAfterConsent';
+import { changePrivateRead } from './privateReads/changePrivateRead';
 import { createPlanPorts } from './planPorts';
 import { retryHistoryEntry } from './retryHistoryEntry';
 import { renewConfirmWait } from './renewConfirmWait';
@@ -50,6 +52,8 @@ export const createVoiceSlice = ({ set, get }: SliceDeps) => {
     cancelVoiceLoop: cancelVoiceLoop({ set, get, latest, runs }),
     pickCandidate: pickCandidate({ set, get, planPorts }),
     pickTurnChoice: pickTurnChoice({ set, get }),
+    changePrivateRead: changePrivateRead({ get }),
+    answerAfterConsent: answerAfterConsent({ get }),
     refuseChoice: refuseChoice({ set, get }),
     retryStep: retryStep({ set, get, planPorts }),
     undoHistoryEntry: undoHistoryEntry({ set, get }),

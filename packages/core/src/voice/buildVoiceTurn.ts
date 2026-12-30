@@ -32,7 +32,7 @@ const SYSTEM_RULES = [
   'When the sentence names two actions, plan both in the order said.',
   'When two tools fit, take the one whose line uses the noun of the sentence.',
   'When a do call failed, say what failed and try no other tool for it.',
-  'Finish with the say tool: one short sentence, result first, in the language they used, and optionally the handles of the sessions, pull requests or tasks it is about, up to five. They show as rows under it: with two or more, never repeat their names. A terminal tab, a port or a script has no row: name each one in the sentence. A question that a tool named ask.something answers is one call to it, with "final":true and no look. Any other question ends in say after the looks.',
+  'Finish with the say tool: one short sentence, result first, in the language they used, and optionally the handles of the things it is about, up to five. They show as rows under it: with two or more, never repeat their names. A terminal tab, a port or a script has no row: name each one in the sentence. A question that a tool named ask.something answers is one call to it, with "final":true and no look. Any other question ends in say after the looks.',
   'Use ask only when two readings are equally good: one short question, two or three options. A question without choices is never said.',
   'A website opens with browser.open, by its name as said, never a guessed address; what its page lists, with browser.openLink.',
   'When part of the sentence has no tool and look.tools finds none, do what you can and say what you could not.',
