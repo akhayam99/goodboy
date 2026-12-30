@@ -2,6 +2,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MAX_MS, HOLD_WARN_MS, TAP_MAX_MS, tapOrHoldOf } from './tapOrHoldOf';
 
+const LAST_WORDS_MS = 260;
+const KEPT_SOUND_MS = 30_000;
+
 const setup = () => {
   const calls: string[] = [];
   const gesture = tapOrHoldOf({
@@ -146,7 +149,7 @@ describe('tap or hold', () => {
     expect(calls).toEqual(['arm', 'press', 'cancel']);
   });
 
-  it('warns at 25 seconds and sends at 30, and the key going up after says nothing', () => {
+  it('warns five seconds before it sends by itself, and the key going up after says nothing', () => {
     const { calls, gesture } = setup();
 
     gesture.press();
@@ -157,7 +160,8 @@ describe('tap or hold', () => {
     vi.advanceTimersByTime(HOLD_MAX_MS - HOLD_WARN_MS);
     gesture.release({ isKeyUp: true });
 
-    expect([HOLD_WARN_MS, HOLD_MAX_MS]).toEqual([25_000, 30_000]);
+    expect(HOLD_MAX_MS - HOLD_WARN_MS).toBe(5_000);
+    expect(HOLD_MAX_MS + LAST_WORDS_MS).toBeLessThanOrEqual(KEPT_SOUND_MS);
     expect(calls).toEqual(['arm', 'press', 'near', 'release']);
   });
 

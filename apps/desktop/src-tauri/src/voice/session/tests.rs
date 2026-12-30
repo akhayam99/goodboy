@@ -1,7 +1,7 @@
 use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
-use super::rig::{begin, rig, states_of, Rig};
+use super::rig::{begin, begin_quiet, rig, states_of, Rig};
 use super::StartParams;
 use crate::meeting_recorder::capture::{CaptureEvent, CaptureFault, Channel, SAMPLE_RATE};
 use crate::voice::error::VoiceError;
@@ -41,13 +41,11 @@ fn the_words_the_mic_still_holds_at_the_release_are_kept() {
     let rig = rig();
     let id = begin(&rig, "main").unwrap();
     rig.mic.say(2.0);
-    let pending = rig
-        .captures
-        .stop_after(&id, || {
-            assert!(!rig.mic.is_stopped());
-            rig.mic.say(0.25);
-        })
-        .unwrap();
+    let closing = rig.captures.close(&id).unwrap();
+    let pending = closing.after(|| {
+        assert!(!rig.mic.is_stopped());
+        rig.mic.say(0.25);
+    });
     pending.run();
     assert!(rig.mic.is_stopped());
     let samples = rig.speech.heard.lock().unwrap()[0].0;
@@ -55,21 +53,31 @@ fn the_words_the_mic_still_holds_at_the_release_are_kept() {
 }
 
 #[test]
-fn a_hold_that_starts_while_the_last_words_arrive_is_its_own() {
+fn a_hold_that_starts_before_the_last_words_arrive_waits_for_nothing_and_both_are_whole() {
     let rig = rig();
     let first = begin(&rig, "main").unwrap();
     rig.mic.say(1.0);
-    let mut second = String::new();
-    let pending = rig
-        .captures
-        .stop_after(&first, || second = begin(&rig, "main").unwrap())
-        .unwrap();
+    let first_mic = rig.mic.sink.lock().unwrap().clone();
+    let closing = rig.captures.close(&first).unwrap();
+    let second = begin_quiet(&rig, "main").unwrap();
     assert_ne!(first, second);
-    rig.mic.say(2.0);
+    rig.captures
+        .keep_beside(&second, vec![first.clone()])
+        .unwrap();
+    rig.mic.say(1.0);
+    let second_mic = rig.mic.sink.lock().unwrap().clone();
+    let pending = closing.after(|| {
+        *rig.mic.sink.lock().unwrap() = first_mic;
+        rig.mic.say(0.25);
+        *rig.mic.sink.lock().unwrap() = second_mic;
+    });
+    rig.mic.say(1.0);
     pending.run();
     rig.captures.stop(&second).unwrap().run();
     let heard = rig.speech.heard.lock().unwrap();
-    assert_eq!(heard[1].0, 2 * SAMPLE_RATE as usize);
+    let samples: Vec<usize> = heard.iter().map(|(samples, _)| *samples).collect();
+    let second_long = SAMPLE_RATE as usize;
+    assert_eq!(samples, [second_long * 5 / 4, second_long * 2]);
 }
 
 #[test]

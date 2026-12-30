@@ -408,6 +408,25 @@ describe('a hold of fn', () => {
     expect(callsTo('voice_capture_cancel')).toEqual([]);
   });
 
+  it('says that a long hold ends while the person dictates, before a word is lost', async () => {
+    const card = await mount();
+    const field = document.createElement('textarea');
+    field.setAttribute('aria-label', 'Note for Harborline');
+    document.body.append(field);
+    field.focus();
+
+    await fn('down');
+    await pass(HOLD_WARN_MS);
+
+    expect(store.getState().voiceDictation).not.toBeNull();
+    expect(card.result.current.wanted).toMatchObject({
+      kind: 'notice',
+      line: LISTEN_NOTES.holdEnds,
+    });
+    await pass(HOLD_MAX_MS - HOLD_WARN_MS);
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
+  });
+
   it('says that a phrase still being written was dropped by a second quick hold', async () => {
     const card = await mount();
     await fn('down');

@@ -218,13 +218,12 @@ pub(crate) async fn voice_capture_stop(
     captures: State<'_, Arc<Captures>>,
     capture_id: String,
 ) -> Result<(), VoiceError> {
-    let pending = blocking(&captures, move |captures| {
-        captures.stop_after(&capture_id, || {
-            std::thread::sleep(Duration::from_millis(LAST_WORDS_MS));
-        })
-    })
-    .await?;
-    tauri::async_runtime::spawn_blocking(move || pending.run());
+    let closing = blocking(&captures, move |captures| captures.close(&capture_id)).await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        closing
+            .after(|| std::thread::sleep(Duration::from_millis(LAST_WORDS_MS)))
+            .run();
+    });
     Ok(())
 }
 

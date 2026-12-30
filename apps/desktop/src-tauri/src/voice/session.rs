@@ -93,6 +93,11 @@ pub(crate) struct StartParams<'a> {
     pub is_quiet: bool,
 }
 
+pub(crate) struct Closing {
+    captures: Arc<Captures>,
+    slot: Slot,
+}
+
 pub(crate) struct Pending {
     captures: Arc<Captures>,
     id: String,
@@ -332,39 +337,17 @@ impl Captures {
 
     #[cfg(test)]
     pub(crate) fn stop(self: &Arc<Self>, id: &str) -> Result<Pending, VoiceError> {
-        self.stop_after(id, || {})
+        Ok(self.close(id)?.after(|| {}))
     }
 
-    pub(crate) fn stop_after(
-        self: &Arc<Self>,
-        id: &str,
-        last_words: impl FnOnce(),
-    ) -> Result<Pending, VoiceError> {
-        let Some(mut slot) = self.take_slot(id) else {
+    pub(crate) fn close(self: &Arc<Self>, id: &str) -> Result<Closing, VoiceError> {
+        let Some(slot) = self.take_slot(id) else {
             return Err(VoiceError::UnknownCapture);
         };
         self.events.mic_state(&slot.window_label, MicState::Working);
-        last_words();
-        if let Some(capture) = slot.capture.take() {
-            capture.stop();
-        }
-        self.listen_after_hold();
-        let mut heard = lock(&slot.heard);
-        let is_over_reply = heard
-            .reopened_at
-            .is_some_and(|from| is_speech_at(&heard.samples, from));
-        Ok(Pending {
+        Ok(Closing {
             captures: Arc::clone(self),
-            id: slot.id.clone(),
-            window_label: slot.window_label.clone(),
-            language: slot.language.clone(),
-            vocabulary: slot.vocabulary.clone(),
-            words: slot.words.clone(),
-            offered: slot.offered.clone(),
-            settled: slot.settled.clone(),
-            samples: std::mem::take(&mut heard.samples),
-            is_over_reply,
-            fault: heard.fault.take(),
+            slot,
         })
     }
 
@@ -483,6 +466,37 @@ impl Captures {
         };
         self.events.transcript(&window_label, &payload);
         true
+    }
+}
+
+impl Closing {
+    pub(crate) fn after(self, last_words: impl FnOnce()) -> Pending {
+        let Closing { captures, mut slot } = self;
+        last_words();
+        if let Some(capture) = slot.capture.take() {
+            capture.stop();
+        }
+        captures.listen_after_hold();
+        let mut heard = lock(&slot.heard);
+        let is_over_reply = heard
+            .reopened_at
+            .is_some_and(|from| is_speech_at(&heard.samples, from));
+        let samples = std::mem::take(&mut heard.samples);
+        let fault = heard.fault.take();
+        drop(heard);
+        Pending {
+            captures,
+            id: slot.id,
+            window_label: slot.window_label,
+            language: slot.language,
+            vocabulary: slot.vocabulary,
+            words: slot.words,
+            offered: slot.offered,
+            settled: slot.settled,
+            samples,
+            is_over_reply,
+            fault,
+        }
     }
 }
 
