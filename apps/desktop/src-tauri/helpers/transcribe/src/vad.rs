@@ -1,3 +1,5 @@
+use std::ops::Range;
+
 pub const SAMPLE_RATE: usize = 16_000;
 pub const FRAME_SAMPLES: usize = 320;
 const FRAME_MS: u64 = 20;
@@ -10,6 +12,8 @@ const PAD_FRAMES: usize = 20;
 const MAX_SPAN_FRAMES: usize = 1_400;
 const SPLIT_SEARCH_FRAMES: usize = 150;
 const STEADY_RATIO: f32 = 2.5;
+const EDGE_FRAMES: usize = 25;
+const EDGE_SHARE: f32 = 0.5;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Span {
@@ -144,6 +148,17 @@ pub fn has_voice(samples: &[f32]) -> bool {
         .into_iter()
         .filter(|span| span.end_frame - span.start_frame >= MIN_COMMAND_FRAMES)
         .any(|span| is_varied(&span, &levels))
+}
+
+pub fn spoken_range(samples: &[f32]) -> Range<usize> {
+    let levels = frame_levels(samples);
+    let threshold = (threshold_of(&levels) * EDGE_SHARE).max(ABSOLUTE_FLOOR);
+    let is_voiced = |level: &f32| *level > threshold;
+    let first = levels.iter().position(is_voiced).unwrap_or(0);
+    let last = levels.iter().rposition(is_voiced).unwrap_or(levels.len());
+    let start = first.saturating_sub(EDGE_FRAMES) * FRAME_SAMPLES;
+    let end = (last + 1 + EDGE_FRAMES) * FRAME_SAMPLES;
+    start..end.min(samples.len())
 }
 
 pub fn voiced_ms(samples: &[f32]) -> u64 {
@@ -298,5 +313,22 @@ mod tests {
         for span in spans {
             assert!(span.end_frame - span.start_frame <= MAX_SPAN_FRAMES + 2 * PAD_FRAMES);
         }
+    }
+
+    #[test]
+    fn long_silent_edges_are_left_out_with_a_margin_kept() {
+        let samples = [silence(2.0), tone(1.0, 0.3), silence(3.0)].concat();
+        let kept = spoken_range(&samples);
+        assert!(kept.start > SAMPLE_RATE && kept.start <= SAMPLE_RATE * 8 / 5);
+        assert!(kept.end >= SAMPLE_RATE * 17 / 5 && kept.end < SAMPLE_RATE * 4);
+    }
+
+    #[test]
+    fn a_quiet_last_word_and_a_phrase_with_no_silence_are_never_cut() {
+        let fading = [tone(4.0, 0.3), silence(1.0), tone(0.4, 0.04), silence(2.0)].concat();
+        assert!(spoken_range(&fading).end >= SAMPLE_RATE * 27 / 5);
+        let full = tone(2.0, 0.3);
+        assert_eq!(spoken_range(&full), 0..full.len());
+        assert_eq!(spoken_range(&[]), 0..0);
     }
 }
