@@ -1,6 +1,6 @@
 # Team
 
-The Slack threads that wait for you, then the channels you follow. Nothing leaves this page without a press.
+The Slack threads that wait for you, then the channels you follow. Nothing leaves this page unless you ask.
 
 ### Threads that wait for you
 
@@ -69,11 +69,13 @@ When your code can tell more, the answer offers **Check in your code**. The pane
 
 Your question goes to the first provider in your order that can read without tools: Claude, Copilot, OpenCode or one that runs through it. Nothing is asked until you press.
 
+You can also ask Fido, with your voice or in its chat, once **Fido can read your Slack threads** is on in **Accounts**. Fido reads only public channels you follow. For a private channel or a direct message, ask here.
+
 ### Reply and react
 
 Press **Reply**, write, then press the button that names the channel it goes to.
 
-**Draft it** writes the reply for you, from the thread and what you asked about it. The line above the field says so, and **Undo** brings your own words back. What is yours to decide stays in square brackets, and the reply can't be sent while one is left. A draft never wakes a whole channel. When someone writes after it was started, the draft stays and a line says that newer messages came.
+**Draft it** writes the reply for you, from the thread and what you asked about it. The line above the field says so, and **Undo** brings your own words back. What is yours to decide stays in square brackets, and the reply can't be sent while one is left. A draft never wakes a whole channel. When someone writes after it was started, the draft stays and a line says that newer messages came. When you ask Fido for a reply, the thread opens with this draft already started.
 
 Your words stay in the field when you leave the thread, until you send them, press **Discard**, connect another person's Slack or quit Goodboy. While **Sign replies** is on for the workspace, a drafted reply ends with **Written by Goodboy**, also after you edit it. A reply you write yourself ends with nothing.
 
@@ -123,6 +125,7 @@ What agents may do is a separate choice, under [Slack: what agents can do](inbox
 - **Reading a thread**: `teamBlocksOf` picks what is drawn of a long thread. `useTeamSeen` writes the newest message on screen only when the window has the focus and Slack gave the thread. `TeamThreadProblem` says why it didn't, and `retryTeamRead` asks again. `slackMrkdwnToMarkdown` draws the text, and `slackPlainTextOf` makes the one line titles.
 - **Ask about a thread**: `useTeamDock` over the functions in `apps/desktop/src/features/team/work/`. `threadQuoteOf` puts each message in an untrusted block: the first one, then the newest that fit 14,000 characters, each masked before it is cut. `askAboutThread` keeps the questions in `teamChats`, in memory only, and calls `readMailAnswer`, the reader without tools that Mail uses. `checkThreadInCode` gives the agent the question and the account, never the thread.
 - **Reply and react**, the draft: `draftThreadReply` cleans the text with `harmlessMentionsOf` and refuses a link you didn't give. `putTeamDraft` drops a draft when the text changed since the press, and `hasNewerMessages` compares the thread with what the draft read. `sendTeamReply` refuses a draft with an open bracket (`hasOpenChoice`) and signs drafts only. Tests: `apps/desktop/src/features/team/work/threadWork.sqlite.test.ts`.
+- **Ask about a thread**, Fido: the readers in `apps/desktop/src/features/team/look/` list and print only what `slack_public_channels` or `slack_public_thread` found public a moment before. `withPublicNames` names a linked channel only from that answer. `useTeamOnScreen` tells Fido which thread is open. `team.draftReply` leaves the goal in `teamAsks`, and the open reply takes it once (`takeTeamAsk`), after a reply that is being sent. That draft skips a provider you refused for Slack (`refusedReadersOf`). Tests: `apps/desktop/src/store/slices/voice/voiceThreads.sqlite.test.ts`, `apps/desktop/src/features/team/components/TeamPage/TeamPage.asked.sqlite.test.tsx`.
 - **Reply and react**: `sendTeamReply` posts and `pressTeamReaction` toggles. Drafts of agents come from `useSlackDraft`. Tests: `apps/desktop/src/store/slices/team/index.sqlite.test.ts`.
 - **From a thread to a session**: `teamLaunchSpecOf` in `apps/desktop/src/features/team/session/` writes the goal and covers codes and keys in it. A thread that isn't public asks no provider for a brief, and its words stay out of the title of the session and of its task (`seededTitleOf`). `isPrivateSlackTask` keeps the room out of branches (`branchIdentifiersOf`), pull requests and the lines on linked tasks that Scribe reads. Scribe still reads the goal, like every agent. `useThreadSessions` finds the linked sessions.
 - **From a thread to a task**: `TeamTaskSheet` asks Slack for the link of the first message, or of the newest one in a direct message with no thread. `threadTaskSourceOf` in `apps/desktop/src/features/team/work/` builds the source over `threadQuoteOf`. The sheet is `TaskSheet` in `apps/desktop/src/features/tracker-create/`, and [hosts.md](../hosts.md#create-a-task-on-a-host) holds how a task is written once. `noteTeamTask` keeps the key in `teamTasks`, in memory only. Tests: `apps/desktop/src/features/team/components/TeamReader/TeamTaskSheet/index.test.tsx`.

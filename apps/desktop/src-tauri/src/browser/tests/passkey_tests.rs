@@ -874,19 +874,16 @@ fn a_passkey_of_a_sibling_host_changes_nothing_on_the_third_ask() {
 
 #[test]
 fn a_page_that_cancels_and_asks_again_at_once_keeps_a_true_bar() {
-    let bench = bench_paced(Pace {
-        quiet: Duration::from_millis(400),
-        ..UNPACED
-    });
+    let bench = bench_paced(QUIET);
     let id = open(&bench.app, "main", SESSION);
     let first = bench.send(&id, "get", 1, get_options());
     wait_until(|| bench.facts(&id).passkey_ask == WAITING);
     answer(&bench.send(&id, "abort", 1, Value::Null));
-    let second = bench.send(&id, "get", 2, get_options());
     assert_eq!(answer(&first)["error"], NOT_ALLOWED);
+    let second = bench.send(&id, "get", 2, get_options());
     assert_eq!(answer(&second)["error"], NOT_ALLOWED);
-    std::thread::sleep(Duration::from_millis(700));
-    assert_eq!(bench.facts(&id).passkey_ask, ANSWERED);
+    wait_until(|| bench.facts(&id).passkey_ask == ANSWERED);
+    assert!(bench.has_bar_after(&id), "the bar stays");
 }
 
 #[test]

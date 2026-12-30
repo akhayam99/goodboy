@@ -3,6 +3,9 @@ mod notes;
 mod person;
 #[cfg(test)]
 mod private_tests;
+pub(crate) mod public;
+#[cfg(test)]
+mod public_tests;
 mod room;
 #[cfg(test)]
 mod tests;

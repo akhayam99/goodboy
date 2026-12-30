@@ -1,13 +1,5 @@
-import {
-  excludeProjectFromSearch,
-  includeProjectInSearch,
-  purgeExcludedSearchDocs,
-  readSearchIndexStatus,
-  rebuildSearchIndex as emptySearchIndex,
-  runSearchBackfillStep,
-  searchIndex,
-} from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { loadSearchWork } from './loadSearchWork';
 import { waitForIdle } from './scheduleIdle';
 import { searchIndexInitialState } from './state';
 import type { GetFn, SearchIndexSlice } from './types';
@@ -18,10 +10,11 @@ const STATUS_EVERY_STEPS = 10;
 let backfillRun: Promise<void> | null = null;
 
 const backfillUntilDone = async (get: GetFn): Promise<void> => {
-  await purgeExcludedSearchDocs({ db: tauriDatabase });
+  const work = await loadSearchWork();
+  await work.purgeExcluded({ db: tauriDatabase });
   for (let step = 1; ; step += 1) {
     await waitForIdle();
-    const result = await runSearchBackfillStep({ db: tauriDatabase, now: Date.now() });
+    const result = await work.fillStep({ db: tauriDatabase, now: Date.now() });
     if (result.isDone) {
       await get().loadSearchIndexStatus();
       return;
@@ -89,9 +82,13 @@ export const createSearchIndexSlice = ({ set, get }: SliceDeps): SearchIndexSlic
   rememberSearchText: ({ text }) => {
     set({ lastSearchText: text });
   },
-  runSearch: async ({ query }) => searchIndex({ db: tauriDatabase, query, now: Date.now() }),
+  runSearch: async ({ query }) => {
+    const work = await loadSearchWork();
+    return work.find({ db: tauriDatabase, query, now: Date.now() });
+  },
   loadSearchIndexStatus: async () => {
-    const status = await readSearchIndexStatus({ db: tauriDatabase });
+    const work = await loadSearchWork();
+    const status = await work.readStatus({ db: tauriDatabase });
     set({ searchIndexStatus: status });
   },
   backfillSearchIndex: () => {
@@ -107,7 +104,8 @@ export const createSearchIndexSlice = ({ set, get }: SliceDeps): SearchIndexSlic
     set({ isSearchIndexRebuilding: true });
     try {
       await backfillRun;
-      await emptySearchIndex({ db: tauriDatabase });
+      const work = await loadSearchWork();
+      await work.empty({ db: tauriDatabase });
       await get().loadSearchIndexStatus();
       await get().backfillSearchIndex();
     } finally {
@@ -115,12 +113,13 @@ export const createSearchIndexSlice = ({ set, get }: SliceDeps): SearchIndexSlic
     }
   },
   setProjectSearchExcluded: async ({ projectId, isExcluded }) => {
+    const work = await loadSearchWork();
     if (isExcluded) {
-      await excludeProjectFromSearch({ db: tauriDatabase, projectId, now: Date.now() });
+      await work.exclude({ db: tauriDatabase, projectId, now: Date.now() });
       await get().loadSearchIndexStatus();
       return;
     }
-    await includeProjectInSearch({ db: tauriDatabase, projectId });
+    await work.include({ db: tauriDatabase, projectId });
     await get().loadSearchIndexStatus();
     await get().backfillSearchIndex();
   },

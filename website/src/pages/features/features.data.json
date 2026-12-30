@@ -700,7 +700,7 @@
         },
         {
           "title": "Ask a question",
-          "text": "Ask what your open tasks are, whether Sentry has errors about a page or whether the open PR is green, and get the answer in one short line.",
+          "text": "Ask what your open tasks are, whether Sentry has errors about a page or whether the open PR is green, and get the answer in one short line. Turn on two switches, and Fido also answers about your meetings and the public Slack channels you follow.",
           "group": "Voice control",
           "also": "ask a question"
         },

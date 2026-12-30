@@ -161,7 +161,7 @@ describe('ConnectionsIndex', () => {
       [...document.querySelectorAll('[data-connections-group]')].map((group) =>
         group.getAttribute('aria-label'),
       ),
-    ).toEqual(['Agents', 'Code and tasks', 'Calendars']);
+    ).toEqual(['Agents', 'Code and tasks', 'Calendars', 'Fido']);
     const agents = screen.getByRole('region', { name: 'Agents' });
     within(agents).getByRole('button', { name: 'Claude, Works' });
     within(agents).getByText('mara.quint@harborline.dev');

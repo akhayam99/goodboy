@@ -282,7 +282,7 @@ The mail that needs you, apart from the rest. Goodboy never sends, moves, flags 
 
 ## Team
 
-The Slack threads that wait for you, then the channels you follow. Nothing leaves this page without a press.
+The Slack threads that wait for you, then the channels you follow. Nothing leaves this page unless you ask.
 
 - **Threads that wait for you**: Team puts the threads that name you or answer you on top, under For you.
 - **Your channels**: Each channel you follow shows its three newest threads, and a line opens the rest.

@@ -9,6 +9,7 @@ import type {
 import type { PlanInputStep } from '../../../features/commands/plan';
 import type { VoiceControl } from '../../../features/commands/voiceControl';
 import type { VoicePorts } from '../../../features/commands/voicePorts';
+import type { ConsentChange } from '../../../features/voice/privateReads/consentAfter';
 import type { ReplyVoice } from '../../../features/voice/reply/replyTypes';
 import type { VoiceTurnInput } from '../../../features/voice/thread/voiceTurnInput';
 
@@ -174,6 +175,16 @@ export type RunControlParams = {
   readonly isOpenMic?: boolean;
   readonly isOverReply?: boolean;
   readonly isLate?: boolean;
+  readonly ports: VoicePorts;
+};
+
+export type ChangePrivateReadParams = {
+  readonly settingKey: string;
+  readonly change: ConsentChange;
+};
+
+export type AnswerAfterConsentParams = {
+  readonly turnId: string;
   readonly ports: VoicePorts;
 };
 

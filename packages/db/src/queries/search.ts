@@ -14,25 +14,16 @@ import {
 import type { Database } from '../client';
 import { readSearchBackfillProgress } from '../maintenance/searchBackfill';
 import { docTouchesExcludedProjectSql } from '../shared/searchExclusion';
+import { searchTokens } from '../shared/searchTokens';
 
 const MARK_OPEN = '\uE000';
 const MARK_CLOSE = '\uE001';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const SNIPPET_TOKENS = 18;
-const MAX_TOKENS = 12;
 
 type TextParams = {
   readonly text: string;
 };
-
-export const searchTokens = ({ text }: TextParams): ReadonlyArray<string> =>
-  text
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((token) => token.length > 0)
-    .slice(0, MAX_TOKENS);
 
 export const toMatchExpression = ({ text }: TextParams): string | null => {
   const tokens = searchTokens({ text });

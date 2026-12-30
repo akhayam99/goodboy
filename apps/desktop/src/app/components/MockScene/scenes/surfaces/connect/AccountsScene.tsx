@@ -14,7 +14,7 @@ import { TOOL_FRAME_ANSWERS } from './toolFrameAnswers';
 import { SETTINGS_WORKSPACE_ID } from '../../audit/settingsSeed';
 import { dateInDays } from './dateInDays';
 
-type Look = 'works' | 'repair' | 'first' | 'closed';
+type Look = 'works' | 'repair' | 'first' | 'closed' | 'refused';
 
 type Props = {
   readonly look: Look;
@@ -69,6 +69,7 @@ const statusOfLook = {
   repair: 'missing',
   first: 'works',
   closed: 'works',
+  refused: 'works',
 } as const satisfies Record<Look, IntegrationKeyStatus>;
 
 const seedOf = {
@@ -76,7 +77,11 @@ const seedOf = {
   repair: () => seed({ look: 'repair' }),
   first: () => seed({ look: 'first' }),
   closed: () => seed({ look: 'closed' }),
+  refused: () => seed({ look: 'refused' }),
 } as const satisfies Record<Look, () => void>;
+
+const READS_KEY = 'voice.readsMeetings';
+const REFUSED = JSON.stringify({ isOn: true, allowed: [], refused: ['anthropic', 'copilot'] });
 
 const seed = ({ look }: Props): void => {
   const isFirst = look === 'first';
@@ -94,6 +99,10 @@ const seed = ({ look }: Props): void => {
     loadMailAccounts: async () => undefined,
     loadCalendarSources: async () => undefined,
     checkTools: async () => undefined,
+    ...(look === 'refused' && {
+      settings: { ...state.settings, [READS_KEY]: REFUSED },
+      loadSetting: async () => REFUSED,
+    }),
     githubStatus: isFirst ? null : state.githubStatus,
     githubWorkspaceStatus: isFirst ? {} : state.githubWorkspaceStatus,
     providers: isFirst
@@ -106,6 +115,11 @@ const seed = ({ look }: Props): void => {
           ...provider,
           ...(look === 'works' &&
             provider.id === 'codex' && { connection: 'connected' as const, error: null }),
+          ...(look === 'refused' &&
+            ['anthropic', 'copilot'].includes(provider.id) && {
+              connection: 'connected' as const,
+              error: null,
+            }),
           version: look === 'works' ? '99.0.0' : provider.version,
         })),
     integrationKeyChecks: {

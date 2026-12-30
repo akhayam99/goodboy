@@ -69,7 +69,7 @@ An answer that did not go out is read from the view `unsent_answers`, never put 
 
 The notification plugin reports a click to every window, so each filters on the banner's workspace id. When no window shows it, `main` comes forward first, so a minimized window never switches unseen. Clicks reach the app only for notifications shown after the first listener, which `useAwayAlerts` registers on mount.
 
-Banners, bell rows, toasts, Notifications rows and palette sessions go through `openAttentionTarget`. For another workspace it writes a pending target (`attentionTargetChannel`: local storage plus a Tauri event) and opens it, and the window that shows it lands the target once its board is ready (`useAttentionTargets`).
+Banners, bell rows, toasts, Notifications rows and palette sessions go through `openAttentionTarget`. For another workspace it writes a pending target (`attentionTargetChannel`: local storage plus a Tauri event) and opens it, and the window that shows it lands the target once its board is ready (`useAttentionTargets`). A page of another workspace, such as a thread of Team or a task, goes through `openStudioTarget` the same way: `openWorkspace` alone only brings that window up.
 
 - `landAttentionTarget` opens the place only while the reason holds; a stale, archived or deleted target says **Already handled** and opens the session when it can.
 - Right after a fresh open (`isFreshOpen`) it skips that check: request, resolve and workflow facts arrive after `boardReady`, so a check would call a live failed check handled.

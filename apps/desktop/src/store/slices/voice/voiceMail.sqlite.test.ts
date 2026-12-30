@@ -24,7 +24,7 @@ import { MAIL_DRAFT_REPLY } from '../../../features/commands/map/mailDraftReply'
 import { THEME_SET } from '../../../features/commands/map/themeSet';
 import { resolveSpokenArgs } from '../../../features/commands/resolve/resolveSpokenArgs';
 import { MAIL_NOW, mailMessageOf } from '../../../features/mail/view/testing/mailMessageOf';
-import { MAIL_NOT_KEPT } from '../../../features/voice/thread/MAIL_NOT_KEPT';
+import { notKeptLineOf } from '../../../features/voice/privateReads/notKeptLineOf';
 import { voiceTurnListOf } from '../../../test/voiceTurnListOf';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -70,6 +70,7 @@ const BOX: MailAccount = {
   macId: null,
   createdAt: 10,
 };
+const MAIL_NOT_KEPT = notKeptLineOf({ reads: ['mail'] });
 const MARKER = 'zebrafish';
 const LOOK_MAILS = { tool: 'look.mails' };
 const LOOK_FIRST = { tool: 'look.mail', args: { mail: { handle: 'm1' } } };

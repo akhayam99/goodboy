@@ -3,7 +3,10 @@ import type { SessionId } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import { voiceScreenOf } from '../voiceScreenOf';
 import { openWatchLinesOf } from '../watch/openWatchLinesOf';
+import { commandNameOf } from '../commandNameOf';
 import { planHereOf } from '../planHereOf';
+import { hasConsentRead } from '../privateReads/hasConsentRead';
+import { privateReadsIn } from '../privateReads/privateReadsIn';
 import { recentLanguagesOf } from '../thread/recentLanguagesOf';
 import { replyLanguageOf } from '../thread/replyLanguageOf';
 
@@ -25,10 +28,15 @@ type Params = {
 };
 
 const openConfirmOf = ({ state }: Pick<Params, 'state'>): string | null => {
-  const pending = planHereOf({ state })?.steps.find(
-    (step) => step.pending?.kind === 'confirm',
-  )?.pending;
-  return pending?.kind === 'confirm' ? pending.text : null;
+  const plan = planHereOf({ state });
+  const step = plan?.steps.find(({ pending }) => pending?.kind === 'confirm');
+  if (plan === null || step?.pending?.kind !== 'confirm') {
+    return null;
+  }
+  const reads = privateReadsIn({ items: state.voiceTurns[plan.id]?.items ?? [] });
+  return hasConsentRead({ reads })
+    ? commandNameOf({ commandId: step.commandId })
+    : step.pending.text;
 };
 
 export const voiceTurnInputOf = ({

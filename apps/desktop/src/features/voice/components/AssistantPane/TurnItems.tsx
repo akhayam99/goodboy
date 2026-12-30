@@ -5,6 +5,7 @@ import { answerHeadlineOf } from '../../answerHeadlineOf';
 import { askHandoffOf } from '../../askHandoffOf';
 import { foldedLineOf } from '../../foldedLineOf';
 import { isEndOfSteps } from '../../isEndOfSteps';
+import { readLinesOf } from '../../loop/readLinesOf';
 import { openChoiceOf } from '../../openChoiceOf';
 import { openChoiceTurnIdOf } from '../../openChoiceTurnIdOf';
 import { planHereOf } from '../../planHereOf';
@@ -17,7 +18,9 @@ import { ChoiceItem } from './ChoiceItem';
 import { EndLine } from './EndLine';
 import { FoldedActs } from './FoldedActs';
 import { ReadLine } from './ReadLine';
+import { ReportOffer } from './ReportOffer';
 import { AgentWorking } from '../AgentWorking';
+import { TurnConsent } from '../TurnConsent';
 
 type Props = {
   readonly turn: VoiceTurnEntry;
@@ -59,8 +62,14 @@ export const TurnItems = ({ turn, ports }: Props) => {
     <>
       {groups.map((group, index) => {
         if (group.kind === 'reads') {
-          const outside = group.reads.filter((read) => read.isUntrusted).map((read) => read.tool);
-          return outside.length === 0 ? null : <ReadLine key={index} tools={outside} />;
+          const lines = readLinesOf({ reads: group.reads });
+          return lines.length === 0 ? null : (
+            <div key={index} className="flex min-w-0 flex-col">
+              {lines.map((line, at) => (
+                <ReadLine key={at} line={line} />
+              ))}
+            </div>
+          );
         }
         if (group.kind === 'actions') {
           if (headline !== null && turn.steps.length === 1) {
@@ -97,6 +106,12 @@ export const TurnItems = ({ turn, ports }: Props) => {
         }
         if (item.kind === 'answer') {
           return <AssistantAnswer key={index} answer={item} />;
+        }
+        if (item.kind === 'consent') {
+          return <TurnConsent key={index} item={item} turnId={turn.id} ports={ports} />;
+        }
+        if (item.kind === 'reportOffer') {
+          return <ReportOffer key={index} meetingId={item.meetingId} />;
         }
         if (item.kind === 'standIn') {
           return (
