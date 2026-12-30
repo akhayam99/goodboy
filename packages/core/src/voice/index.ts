@@ -13,7 +13,7 @@ export { createHandleTable } from './tools/handleTable';
 export { isHandle } from './tools/isHandle';
 export { LOOK_TOOLS } from './tools/lookTools';
 export { toolLinesOf } from './tools/toolLinesOf';
-export { voiceToolsOf } from './tools/voiceToolsOf';
+export { voiceToolsOf, type ClosedLook } from './tools/voiceToolsOf';
 export type {
   VoiceOnlyIf,
   VoiceToolCall,

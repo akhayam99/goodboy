@@ -1051,6 +1051,8 @@ pub fn run() {
             slack::reader::slack_reader_watch,
             slack::reader::slack_reader_open_thread,
             slack::reader::slack_snapshot,
+            slack::reader::public::slack_public_channels,
+            slack::reader::public::slack_public_thread,
             browser::commands::browser_tab_open,
             browser::commands::browser_tab_open_local,
             browser::commands::browser_tab_place,

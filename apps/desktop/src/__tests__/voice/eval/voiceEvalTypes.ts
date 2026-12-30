@@ -31,6 +31,7 @@ export type EvalCase = {
     readonly tools?: ReadonlyArray<string>;
   };
   readonly says?: ReadonlyArray<string>;
+  readonly isRowSaid?: boolean;
   readonly opens?: string;
 };
 

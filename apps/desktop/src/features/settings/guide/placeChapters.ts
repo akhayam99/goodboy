@@ -239,15 +239,15 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Confirm and pick',
-        desc: 'Enter confirms a step, Esc cancels, and 1, 2 or 3 picks a choice.',
+        desc: 'Enter confirms, Esc cancels, and 1, 2 or 3 picks a choice.',
       },
       {
         term: 'The chat',
-        desc: 'Your phrases of this workspace sit in the chat, each with Undo or Retry when it has one.',
+        desc: 'Your phrases of this workspace, each with Undo or Retry when it has one.',
       },
       {
-        term: 'Ask about the app',
-        desc: 'Ask how something works: it answers from this guide.',
+        term: 'Ask a question',
+        desc: `Ask how something works. For ${isOffered({ thing: 'transcripts' }) ? 'your meetings or Slack' : 'Slack'}, turn on its switch in Accounts.`,
       },
     ],
     links: [],

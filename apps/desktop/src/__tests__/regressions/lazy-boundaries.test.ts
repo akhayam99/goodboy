@@ -160,6 +160,10 @@ describe('lazy boundaries', () => {
       join(DESKTOP_SRC, 'features', 'connect', 'tools', 'GithubConnect'),
       join(DESKTOP_SRC, 'features', 'integrations', 'starred', 'refreshStarredIssues'),
       join(DESKTOP_SRC, 'features', 'mail', 'look', 'mailViewNowOf'),
+      join(
+        DESKTOP_SRC,
+        ...'features/session/components/SessionOverviewPane/ProjectMountRows/detachPlan'.split('/'),
+      ),
       join(DESKTOP_SRC, 'features', 'team', 'components', 'TeamPage'),
       join(DESKTOP_SRC, 'features', 'team', 'rows', 'teamRowsOf'),
       ...[
@@ -178,9 +182,12 @@ describe('lazy boundaries', () => {
         'pr-series/prSeriesActions',
         'resolve/publication/publicationActions',
         'resolve/publication/publishConversations',
+        'search-index/searchWork',
         'storage/storageActions',
         'task-finds/taskFindActions',
         'team/teamActions',
+        'voice/runVoiceLoop',
+        'voice/warm/sparePromptOf',
         'workflowStudio/workflowDraftActions',
       ].map((path) => join(DESKTOP_SRC, 'store', 'slices', ...path.split('/'))),
     ];

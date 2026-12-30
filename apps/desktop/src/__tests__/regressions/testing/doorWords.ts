@@ -19,6 +19,7 @@ export const DOOR_WORDS = {
   systemMail: /mail app|apple mail/i,
   talking:
     /microphone|\blisten(?!s\b)|hold to talk|\bto talk\b|\bspeak|\bspeech|\bvoice\b|dictat|say or type|by voice/i,
-  transcripts: /transcrib|meeting transcript|\brecord(?:s|ed|ing)? (?:a |the )?(?:call|meeting)/i,
+  transcripts:
+    /\byour meetings\b|transcrib|meeting transcript|\brecord(?:s|ed|ing)? (?:a |the )?(?:call|meeting)/i,
   trash: /\bthe Trash\b/,
 } as const satisfies Readonly<Record<SystemThing, RegExp>>;

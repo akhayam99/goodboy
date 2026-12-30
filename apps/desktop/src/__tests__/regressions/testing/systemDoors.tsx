@@ -17,6 +17,7 @@ import { APP_SECTIONS } from '../../../features/settings/pages/appSections';
 import { SETTING_WORDS } from '../../../features/settings/settingWords';
 import { COMMAND_SUMMARIES } from '../../../features/voice/commandSummaries';
 import { boxHintOf } from '../../../features/voice/listening/boxHintOf';
+import { CONSENT_READS } from '../../../features/voice/privateReads/consentReads';
 import { offeredVoiceToolsOf } from '../../../features/voice/tools/offeredVoiceToolsOf';
 import { ToastProvider } from '../../../shared/components/Toast';
 import { withTalkHint } from '../../../shared/dictation/withTalkHint';
@@ -112,6 +113,10 @@ const fidoDoors = (): ReadonlyArray<Door> => [
   ...doorsOf({
     at: 'fido looks',
     texts: toolLinesOf({ tools: offeredVoiceToolsOf({ doTools: [] }) }),
+  }),
+  ...doorsOf({
+    at: 'fido reads',
+    texts: CONSENT_READS.flatMap(({ consent }) => [consent.title, consent.detail]),
   }),
   ...doorsOf({ at: 'fido box', texts: [boxHintOf(), withTalkHint({ text: 'Ask for anything…' })] }),
 ];

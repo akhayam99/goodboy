@@ -331,8 +331,12 @@ The voice model will run a short loop of tool calls. The registry in
 `packages/core/src/voice/tools/` lists what it may call. One entry has a dot
 case `name`, a one-line `description`, an `args` schema in the shape of
 `VoiceCatalogArg`, an `access` and `isUntrusted`. `toolLinesOf` turns the
-registry into the prompt lines, one section per access, and a snapshot test
-keeps them stable.
+registry into the prompt lines, one section per access and one more for the looks
+that give untrusted text, and a snapshot test keeps them stable. A look with
+`isClosed` cannot read now: `closedLooksOf` gives the first tool of a private read
+that is off or not connected one short line with no args, and leaves its other tools
+out. The model can still call that one, so the gate asks for the yes or the read says
+why. A connection that was not read yet counts as connected.
 
 - **`look`** reads. It never changes anything.
 - **`do`** changes something. Every command of the map that is not a control
@@ -345,11 +349,13 @@ keeps them stable.
   declared here. Their handlers belong to the loop.
 - **`isUntrusted`** marks a read of text that came from outside: a check log,
   a terminal, a transcript, a page, a diff (`look.checkLog`, `look.terminal`,
-  `look.transcript`, `look.page`, `look.diff`, `look.tasks`, `look.task`, `look.mails`, `look.mail`). After one of them, the loop asks
-  for a yes before every write. The one exception is `canRunAfterOutsideText`,
-  set on the theme, the glass look and the zoom commands only.
-  `commandMap.confirmGate.test.ts` lists them. After a mail (`PlanRun.isMailRead`)
-  or a task (`PlanRun.isTaskRead`) they ask too.
+  `look.transcript`, `look.page`, `look.diff`, `look.tasks`, `look.task`,
+  `look.mails`, `look.mail`, `look.meetings`, `look.report`, `look.said`,
+  `look.threads`, `look.thread`).
+  After one of them, the loop asks for a yes before every write. The one
+  exception is `canRunAfterOutsideText`, set on the theme, the glass look and
+  the zoom commands only. `commandMap.confirmGate.test.ts` lists them. After a
+  mail, a meeting, a task or a Slack thread (`PlanRun.isReadOfOthers`) they ask too.
 - **`hasOutsideTitle`** marks a read that found a title somebody else may have
   written: `look.pullRequest`, `look.session` and `look.calendar`
   when they return a pull request, a task or an event. Those titles and the
@@ -384,7 +390,7 @@ caller, because neither lives in the store. The settings reader also lists
 every entry of `VOICE_SETTINGS`, the registry `setting.set` writes, so the model
 sees the current value of each setting it can change from one source.
 
-The nine untrusted readers live in `features/voice/tools/look/untrusted/`. Each
+The untrusted readers live in `features/voice/tools/look/untrusted/`. Each
 returns `{ text, source, isTruncated, concluded }`. `text` is cleaned of ANSI
 codes and control characters, cut to its cap and goes to the model only inside
 `untrustedBlock`, because the loop fences every result of an untrusted tool.
@@ -459,20 +465,75 @@ from its start until the end fits.
 - `look.mail` takes the handle of a mail. `warmNamedLook` calls `loadMailLook`,
   which reads the whole mail and judges it again before any text goes out. Its
   code and its locks load together on the first mail read (`mailLookActions`).
+- `look.meetings` takes an optional query and range. It lists at most 8 meetings
+  with a report or a transcript, from `searchMeetings` over `meeting_search`. The
+  first question fills that table from older meetings, for 5 seconds at most.
+  Until it is done the result starts with `isStillReading`.
+  `meetingTokensOf` drops the small words of a question and keeps short names. A
+  Chinese, Japanese or Korean word is looked for anywhere in the text of the 200
+  newest meetings of the range (`meetingHitsSql`), because the index splits on
+  spaces. A query with no word in it says so and lists nothing. `meetingLineOf`
+  covers codes and keys in the whole report first, then cuts the one line.
+- `look.report` takes the handle of a meeting and a part: `summary`, `decisions`,
+  `actions`, `questions` or `all`. With no report it says so, and `answerItemsOf`
+  puts **Create report** under the answer, in the chat only: the floating card
+  leaves too soon for it.
+- `look.said` takes a meeting, a query and `why`. It gives passages with speaker
+  and time, 3 for the whole phrase however many times it runs (`passagesLeft` of
+  `phraseReadsOf`). With `why` `notInReport` it refuses until `look.report` ran in
+  the same phrase; `whoSaid` skips that. An empty search says it did not find it,
+  never that nobody said it.
+- While a call is recorded (`LIVE_CAPTURE_STATES`) the three reads say so, and
+  nothing offers a report.
+- `look.threads` takes an optional query, a channel and `show: waiting`. It lists at
+  most 10 threads of what the Team page holds, from the public channels the person
+  follows (`openChannelsOf`). `slack_public_channels` asks Slack about the channels of
+  those threads first, and one that turned private or got no answer is left out. An
+  empty search says it did not find it, never that nobody said it.
+- `look.thread` takes the handle of a thread. `slack_public_thread` checks the channel
+  and reads the replies right after, in one call, and reads nothing when the channel
+  is not public. It gives the first message and the newest that fit 1,700 characters.
+- Both drop an answer for another person or another Slack (`isSamePerson`). A thread
+  on screen that they may not read gives one line that says to ask in the thread
+  itself, with no name in it.
 
-A mail read changes four more things, all from `isMailLook`:
+Mail, meetings and Slack threads are private reads. `PRIVATE_READS` in
+`features/voice/privateReads/` names the tools, the words and, for a read that is off
+until the person turns it on, its `consent`: the setting, the title and the question.
+A new private read is one entry there, its id in `PRIVATE_READ_IDS` and one line per
+tool in `PRIVATE_LOOKS`. Everything below reads those tables.
+
+Before a round reads, `readGateOf` takes the setting from the database. Off, or with a
+provider in the order nobody was asked about, it ends the phrase with a `consent`
+item and reads nothing. When every provider in the order was refused (`refused` of
+`consentAskOf`), the phrase ends with the line of `noReaderLineOf` and asks nothing;
+Accounts keeps one **Allow** per refused provider. The setting holds the allowed and
+the refused providers. The
+yes is a press, never a word: `changePrivateRead` saves it, then `answerAfterConsent`
+says the phrase again in the same turn. A phrase that already did a step is not said
+again, so the step can't run twice: `consent.again` asks the person to ask again.
+The `consent` item keeps `isOpenMic`, so a phrase of the open microphone comes back as
+one and still asks before it starts work. In another workspace nothing is said again.
+
+A private read changes four more things, all from `privateReadOf`:
 
 - `voiceModelComplete` gives the rest of the phrase only to a provider with
-  `canRunWithoutTools`, and throws `NO_MAIL_READER` when there is none.
-- `keptItemsOf`, `keptStepsOf` and `keptTurnOf` take the answer, and every step
-  that was not done, out of the database row and of the thread. The card keeps
-  them in memory.
-- `afterMailOf` makes the answer plain, with no link label and no image.
-- `mail.draftReply` runs without a yes only when `isSaid` finds the goal in the
-  words of the person. The confirm shows a goal that is not theirs.
+  `canRunWithoutTools` that `mayReadOf` finds allowed, and throws the line of
+  `noReaderLineOf` when there is none. It reads the setting again before each call.
+- `keptEntryOf` (the database row) and `keptTurnOf` (the thread, so the next prompts
+  and the fold) take out the answer and every step that was not done. The card keeps
+  them in memory. With a read that has a `consent` they also turn a done or undone
+  step, the outcome and the end line into the name of the command (`commandNameOf`)
+  and drop the rows, and the open confirm of `voiceTurnInputOf` is that name too. The
+  inverse of a step stays in the row, for Undo.
+- `plainAnswerOf` makes the answer plain, with no link label and no image.
+- `mail.draftReply` and `team.draftReply` run without a yes only when `isSaid` finds
+  the goal in the words of the person. The confirm shows a goal that is not theirs.
 
 `notePlanTurn` and `noteAskedTurn` save the mark of outside text with the turn, so
 a plan that stops halfway still counts in `isMemoryTainted`.
+A question about a step of `mail.*` or `team.*` is kept as a read of the mail or of the
+Slack threads, also with the switch off, so its options never go into the next prompts.
 
 `runLookTool` answers at once, so a source that needs a Tauri call is read in
 two looks. The first starts the read and answers `Not available`, with the
@@ -560,7 +621,10 @@ carries a `warmTransport` in `providerFlags` and `isWarmable` reads it:
   an invalid answer appends its reason to the follow up.
 - **A spare hides the start.** `createWarmPool` keeps at most one spare process,
   keyed by provider, model, effort and system prompt (`voiceSystemPromptOf`
-  needs no do tool, so it is known before a phrase). A spare starts
+  needs no do tool, so it is known before a phrase). The loop and `ensureVoiceSpare`
+  take the closed looks from the same function, or the spare would not fit.
+  `ensureVoiceSpare` loads the prompt on demand (`sparePromptOf`), and only the
+  newest ask starts a spare: `closeVoiceSpare` cancels one still loading. A spare starts
   only on intent: `useVoiceSpare` when the Fido pane opens,
   `useVoiceControl` on the hold, and a phrase that ends closes its process and
   asks for the next spare. App start spawns nothing. A model change replaces
@@ -673,8 +737,8 @@ whole phrase.
 - **Context.** Tools of the place on screen (`page`), the lens tools when a
   session is in front, and the tools of the kind of the last focus refs fill the
   room that is left.
-- **Cap.** 25 do tools (`SHORTLIST_CAP`). The look tools, `ask` and `say` are
-  always there, in the system prompt with the rules, so that part is the same
+- **Cap.** 25 do tools (`SHORTLIST_CAP`). The look tools that can read, `ask` and
+  `say` are always there, in the system prompt with the rules, so that part is the same
   every round and the provider can cache it. The do shortlist, the screen and the
   history come after it.
 - **A miss costs a round, never a wrong action.** The prompt says how many do
@@ -695,7 +759,7 @@ whole phrase.
 `voiceEval.shortlist.test.ts` is the guard. It builds the shortlist offline for
 every planned step of the eval fixture, fails above 2 percent of steps whose
 tool is missing, lists each miss in the failure, and fails when a first round
-passes 14,000 characters.
+passes 14,000 characters with every private read on.
 
 ## Watches
 

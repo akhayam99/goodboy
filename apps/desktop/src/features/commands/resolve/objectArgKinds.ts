@@ -32,6 +32,7 @@ export const OBJECT_ARG_KINDS = [
   'notification',
   'task',
   'mail',
+  'thread',
 ] as const satisfies ReadonlyArray<ArgKind>;
 
 export type ObjectArgKind = (typeof OBJECT_ARG_KINDS)[number];

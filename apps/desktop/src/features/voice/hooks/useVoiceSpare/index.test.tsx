@@ -65,6 +65,19 @@ describe('the spare voice process', () => {
 
     expect(store.getState().drawer?.kind).toBe('assistant');
     expect(callsTo('voice_engine_warm')).toHaveLength(1);
-    expect(callsTo('voice_warm_start')).toHaveLength(1);
+    await vi.waitFor(() => expect(callsTo('voice_warm_start')).toHaveLength(1));
+  });
+
+  it('starts none when voice closes before the prompt is loaded', async () => {
+    const { unmount } = renderHook(() => useVoiceSpare());
+
+    act(() => {
+      toggleAssistant();
+    });
+    unmount();
+    await vi.dynamicImportSettled();
+
+    expect(callsTo('voice_engine_warm')).toHaveLength(1);
+    expect(callsTo('voice_warm_start')).toHaveLength(0);
   });
 });

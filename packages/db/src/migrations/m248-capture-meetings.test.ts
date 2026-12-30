@@ -377,6 +377,13 @@ describe('m248 capture and meetings', () => {
     expect(tables.map((table) => table.name).sort()).toEqual([
       'meeting_captures',
       'meeting_reports',
+      'meeting_search',
+      'meeting_search_config',
+      'meeting_search_content',
+      'meeting_search_data',
+      'meeting_search_docs',
+      'meeting_search_docsize',
+      'meeting_search_idx',
       'meeting_segments',
       'meeting_speakers',
       'meetings',

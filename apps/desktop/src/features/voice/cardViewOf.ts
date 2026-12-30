@@ -1,4 +1,4 @@
-import type { ProviderId } from '@goodboy/types';
+import type { ProviderId, VoiceTurnItem } from '@goodboy/types';
 import type { Plan } from '../commands/plan';
 import type {
   VoiceHeard,
@@ -24,6 +24,8 @@ import { UNHEARD_LINE } from './unheardLine';
 import { unloadedTextOf } from './unloadedTextOf';
 
 const MAX_CHOICES = 3;
+
+type ConsentTurnItem = Extract<VoiceTurnItem, { readonly kind: 'consent' }>;
 
 export type NoticeCard = {
   readonly kind: 'notice';
@@ -79,6 +81,12 @@ export type CardView =
       readonly id: string;
       readonly markdown: string;
       readonly standIn?: string;
+    }
+  | {
+      readonly kind: 'consent';
+      readonly id: string;
+      readonly sentence: string;
+      readonly item: ConsentTurnItem;
     }
   | {
       readonly kind: 'failed';
@@ -202,6 +210,10 @@ const turnOutcomeOf = ({ turn }: TurnParams): CardView | null => {
   const { answer: said, end, standIn } = endsOf({ turn });
   const answer = said ?? answerHeadlineOf({ turn });
   const swapped = standIn === null ? {} : { standIn };
+  const consent = turn.items.find((item) => item.kind === 'consent');
+  if (answer !== null && consent !== undefined) {
+    return { kind: 'consent', id: turn.id, sentence: answer, item: consent };
+  }
   if (answer !== null) {
     return { kind: 'answer', id: turn.id, markdown: answer, ...swapped };
   }

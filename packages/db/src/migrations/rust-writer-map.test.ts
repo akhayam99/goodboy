@@ -10,7 +10,7 @@ const ARCHITECTURE_DOC = fileURLToPath(
   new URL('../../../../docs/architecture.md', import.meta.url),
 );
 
-const SEARCH_SHADOW_TABLES = /^search_index_(config|content|data|docsize|idx)$/;
+const SEARCH_SHADOW_TABLES = /^(?:search_index|meeting_search)_(config|content|data|docsize|idx)$/;
 const RUST_TEST_FILE = /(?:^|\/)(?:tests|fixtures|[a-z_]+_tests)\.rs$/;
 const RUST_TEST_MODULE = /#\[cfg\(test\)\]\s*mod\s/;
 const MAP_ROW = /^\|\s*`([a-z_][a-z0-9_]*)`\s*\|\s*(ts|rust)\s*\|/;

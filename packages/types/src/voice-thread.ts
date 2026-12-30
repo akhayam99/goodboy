@@ -69,7 +69,14 @@ export type VoiceTurnItem =
     }
   | { readonly kind: 'end'; readonly text: string }
   | { readonly kind: 'heard'; readonly raw: string }
-  | { readonly kind: 'standIn'; readonly text: string };
+  | { readonly kind: 'standIn'; readonly text: string }
+  | {
+      readonly kind: 'consent';
+      readonly read: string;
+      readonly providers: ReadonlyArray<string>;
+      readonly isOpenMic?: boolean;
+    }
+  | { readonly kind: 'reportOffer'; readonly meetingId: string };
 
 export type VoiceTurnOrigin = 'user' | 'watch';
 

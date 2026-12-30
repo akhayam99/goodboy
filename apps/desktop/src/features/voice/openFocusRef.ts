@@ -1,4 +1,4 @@
-import { brandId, type ReminderId, type VoiceFocusRef } from '@goodboy/types';
+import { brandId, type MeetingId, type ReminderId, type VoiceFocusRef } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import { openDestination } from '../../shared/navigation/openDestination';
@@ -65,7 +65,7 @@ export const openFocusRef = ({ ref }: Params): void => {
     return;
   }
   if (kind === 'meeting') {
-    openDestination({ id: 'calendar' });
+    void state.viewMeeting({ meetingId: brandId<MeetingId>({ value: ref.id }) });
     return;
   }
   if (kind === 'workflow') {

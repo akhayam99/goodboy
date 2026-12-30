@@ -5,4 +5,5 @@ export const ACCOUNTS_LIST_SCENES = {
   'accounts-repair': () => <AccountsScene look="repair" />,
   'accounts-first': () => <AccountsScene look="first" />,
   'accounts-no-workspace': () => <AccountsScene look="closed" />,
+  'accounts-refused': () => <AccountsScene look="refused" />,
 };

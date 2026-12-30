@@ -41,6 +41,8 @@ const POINTER_WORDS: ReadonlySet<string> = new Set([
   'dalle',
   'that',
   'about',
+  'from',
+  'l',
 ]);
 
 const queryOf = ({ spoken, isNumeric }: QueryParams): SpokenQuery => {

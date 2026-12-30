@@ -1,6 +1,7 @@
 import { sessionMountViews } from '../../../store/slices/project-mounts/mountRowModel';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
 import { selectDisplayedMount } from '../../../store/slices/project-mounts/selectors';
+import { teamThreadKeyOf } from '../../../store/slices/team/teamThreadKeyOf';
 import type { AppStore } from '../../../store/store';
 import type { ObjectArgKind } from './objectArgKinds';
 import type { ScreenContext } from '../plan';
@@ -37,6 +38,12 @@ export const screenValueOf = ({ kind, state, screen }: Params): ResolvedValue | 
   }
   if (kind === 'mail') {
     return workspaceId == null ? null : (state.mailOnScreen[workspaceId] ?? null);
+  }
+  if (kind === 'thread') {
+    const thread = workspaceId == null ? null : (state.teamOnScreen[workspaceId] ?? null);
+    return workspaceId == null || thread === null
+      ? null
+      : teamThreadKeyOf({ workspaceId, ...thread });
   }
   if (kind === 'chat') {
     return state.appStudio?.kind === 'chat' ? state.appStudio.chatId : null;

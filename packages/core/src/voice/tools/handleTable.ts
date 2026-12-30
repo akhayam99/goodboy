@@ -28,6 +28,8 @@ const PREFIX: Readonly<Record<string, string>> = {
   terminalTab: 'tab',
   guide: 'g',
   mail: 'm',
+  meeting: 'mt',
+  thread: 'th',
 };
 
 const FALLBACK_PREFIX = 'x';

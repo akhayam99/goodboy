@@ -63,7 +63,8 @@ export const gradeLoop = ({ evalCase, observed, catalog, commands }: Params): Lo
   if (unread.length > 0) {
     problems.push(`no read of ${unread.join(', ')}`);
   }
-  const said = (observed.answer ?? '').toLowerCase();
+  const rowNames = evalCase.isRowSaid === true ? observed.rowNames : [];
+  const said = [observed.answer ?? '', ...rowNames].join(' ').toLowerCase();
   if (evalCase.says !== undefined && !evalCase.says.some((part) => said.includes(part))) {
     problems.push(`answer "${observed.answer ?? ''}" holds none of ${evalCase.says.join(' | ')}`);
   }

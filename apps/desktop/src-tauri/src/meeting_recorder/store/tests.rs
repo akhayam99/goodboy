@@ -100,17 +100,30 @@ impl Drop for Fixture {
     }
 }
 
-pub(crate) fn typescript_sql(query: &str) -> String {
+fn typescript_source(file: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../packages/db/src/queries/meetingText.ts");
-    let source = std::fs::read_to_string(path).unwrap();
+        .join("../../../packages/db/src")
+        .join(file);
+    std::fs::read_to_string(path).unwrap()
+}
+
+fn live_capture_states() -> String {
+    typescript_source("shared/liveCaptureStates.ts")
+        .split('"')
+        .nth(1)
+        .expect("liveCaptureStates.ts holds one quoted list")
+        .to_string()
+}
+
+pub(crate) fn typescript_sql(query: &str) -> String {
+    let source = typescript_source("queries/meetingText.ts");
     let start = source
         .find(&format!("export const {query} = async"))
         .unwrap_or_else(|| panic!("{query} is not in meetingText.ts"));
     let tail = &source[start..];
     let open = tail.find('`').unwrap() + 1;
     let close = tail[open..].find('`').unwrap();
-    tail[open..open + close].to_string()
+    tail[open..open + close].replace("${LIVE_CAPTURE_STATES}", &live_capture_states())
 }
 
 fn segment(channel: Channel, start_ms: u64, text: &str) -> Segment {

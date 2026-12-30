@@ -8,6 +8,7 @@ import {
   type MeetingTranscriptLine,
 } from '@goodboy/types';
 import type { Database } from '../client';
+import { LIVE_CAPTURE_STATES } from '../shared/liveCaptureStates';
 import { MEETINGS_PURGE_KEY } from './meetingSnapshot';
 
 type FactRow = {
@@ -28,7 +29,7 @@ export const listMeetingTextFacts = async ({
     `SELECT c.meeting_id AS meeting_id,
             COUNT(s.id) AS segment_count,
             COALESCE(MAX(s.end_ms), 0) AS span_ms,
-            MAX(CASE WHEN c.state IN ('recording', 'paused', 'stopping') THEN 1 ELSE 0 END) AS is_live
+            MAX(CASE WHEN c.state IN ${LIVE_CAPTURE_STATES} THEN 1 ELSE 0 END) AS is_live
      FROM meeting_captures c
      LEFT JOIN meeting_segments s ON s.capture_id = c.id
      GROUP BY c.meeting_id`,
@@ -138,6 +139,21 @@ export const readMeetingTranscript = async ({
   });
 };
 
+type LiveRow = {
+  readonly is_live: number;
+};
+
+export const isMeetingLive = async ({ db, meetingId }: TranscriptParams): Promise<boolean> => {
+  const rows = await db.select<LiveRow>(
+    `SELECT EXISTS (
+       SELECT 1 FROM meeting_captures c
+       WHERE c.meeting_id = ? AND c.state IN ${LIVE_CAPTURE_STATES}
+     ) AS is_live`,
+    [meetingId],
+  );
+  return rows[0]?.is_live === 1;
+};
+
 type SpanRow = {
   readonly started_at: number;
   readonly ended_at: number | null;
@@ -158,7 +174,7 @@ export const listMeetingCaptureSpans = async ({
 
 const NO_LIVE_CAPTURE = `NOT EXISTS (
   SELECT 1 FROM meeting_captures c
-  WHERE c.meeting_id = meetings.id AND c.state IN ('recording', 'paused', 'stopping')
+  WHERE c.meeting_id = meetings.id AND c.state IN ${LIVE_CAPTURE_STATES}
 )`;
 
 const HAS_TEXT = `EXISTS (
@@ -177,11 +193,16 @@ export const purgeMeetingTranscripts = async ({ db }: DatabaseParams): Promise<n
                 updated_at = excluded.updated_at`,
         params: [MEETINGS_PURGE_KEY, Date.now()],
       },
+      { sql: "INSERT INTO meeting_search (meeting_search, rank) VALUES ('secure-delete', 0)" },
+      { sql: 'DELETE FROM meeting_search' },
+      { sql: 'DELETE FROM meeting_search_docs' },
+      { sql: "INSERT INTO meeting_search (meeting_search) VALUES ('optimize')" },
+      { sql: "INSERT INTO meeting_search (meeting_search, rank) VALUES ('secure-delete', 1)" },
       { sql: `DELETE FROM meetings WHERE ${NO_LIVE_CAPTURE} AND ${HAS_TEXT}` },
     ],
   });
   if (outcome.status !== 'committed') {
     throw new Error('the transcripts were not deleted');
   }
-  return outcome.results[1]?.rowsAffected ?? 0;
+  return outcome.results.at(-1)?.rowsAffected ?? 0;
 };

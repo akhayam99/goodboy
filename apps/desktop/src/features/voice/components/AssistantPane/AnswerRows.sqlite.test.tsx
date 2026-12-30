@@ -33,6 +33,8 @@ import {
 import { resolveArgsDouble } from '../../../../test/storyHarness/resolveArgsDouble';
 import { linearTaskOf } from '../../../../test/storyHarness/linearTaskOf';
 import { aMountGithub } from '../../../../store/slices/github/testing/aMountGithub';
+import { seedMeetingText } from '../../../../../../../packages/db/src/test-helpers/meeting-seeds';
+import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
 import type { VoicePorts } from '../../../commands/voicePorts';
 import { turnEntryOf } from '../../turnEntryOf';
 import { AssistantPane } from './index';
@@ -188,6 +190,32 @@ describe('the rows of an answer', () => {
     expect(rowOf({ kind: 'task' }).textContent).toMatch(
       new RegExp(`^${TASK_TITLE}In Progress · .+ ago$`),
     );
+  });
+
+  it('shows the date and time of the meetings that share a name', async () => {
+    const at = { first: new Date(2026, 11, 14, 9, 30).getTime(), other: Date.now() - 60_000 };
+    const db = storySqlite();
+    const lines = [{ text: 'Friday it is.' }];
+    const weekly = { db, title: 'Harborline weekly', lines };
+    await seedMeetingText({ ...weekly, id: 'before', startAt: at.first });
+    await seedMeetingText({ ...weekly, id: 'after', startAt: at.first + 7 * 86_400_000 });
+    await seedMeetingText({ db, id: 'planning', title: 'Planning', startAt: at.other, lines });
+    await store.getState().loadMeetings();
+    seedAnswer({
+      refs: [
+        { kind: 'meeting', id: 'before', label: 'Harborline weekly' },
+        { kind: 'meeting', id: 'after', label: 'Harborline weekly' },
+        { kind: 'meeting', id: 'planning', label: 'Planning' },
+      ],
+    });
+    render(<AssistantPane onClose={() => undefined} />);
+
+    const rows = [...document.querySelectorAll('[data-assistant-ref="meeting"]')];
+    expect(rows.map((row) => row.textContent)).toEqual([
+      `Harborline weekly${formatDateTime({ at: at.first })}`,
+      `Harborline weekly${formatDateTime({ at: at.first + 7 * 86_400_000 })}`,
+      expect.stringMatching(/^Planning.+ ago$/),
+    ]);
   });
 
   it('shows the title only for a task that left the tracker', () => {
