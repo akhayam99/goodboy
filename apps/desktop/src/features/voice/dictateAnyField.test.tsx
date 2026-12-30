@@ -309,6 +309,20 @@ describe('two holds in a row', () => {
     expect(reportError).not.toHaveBeenCalled();
   });
 
+  it('keeps both phrases and what the person types while both are open', () => {
+    render(<Form kind="textarea" />);
+    const element = fieldAt({ start: 0 });
+    const first = dictateInto({ element });
+    first.hear({ words: 'Open the' });
+    act(() => element.setSelectionRange(8, 8));
+    const second = dictateInto({ element });
+    fireEvent.input(element, { target: { value: 'Please Open the' } });
+    first.hear({ words: 'Open the diff', isFinal: true });
+    second.hear({ words: 'then merge', isFinal: true });
+    expect(shown()).toBe('Please open the diff then merge');
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('never writes the late words of a dropped phrase in the next hold', () => {
     render(<Form kind="input" />);
     const element = fieldAt({ start: 0 });
