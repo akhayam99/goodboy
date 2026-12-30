@@ -440,6 +440,44 @@
       "isCore": true
     },
     {
+      "id": "lead-false-start-en",
+      "lang": "en",
+      "on": "session:S1",
+      "said": "Can you rename the... can you ask the lead to rename the branch name with a proper one?",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "rename the branch name with a proper one"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "The first words break off: only the message goes to the Lead."
+    },
+    {
+      "id": "lead-false-start-it",
+      "lang": "it",
+      "on": "session:S1",
+      "said": "puoi rinominare la... puoi chiedere al Lead di rinominare la branch con un nome sensato?",
+      "plan": [
+        {
+          "cmd": "lead.send",
+          "args": {
+            "session": {
+              "spoken": "current"
+            },
+            "text": "rinominare la branch con un nome sensato"
+          }
+        }
+      ],
+      "risk": "confirm",
+      "why": "The first words break off: only the message goes to the Lead."
+    },
+    {
       "id": "lead-05",
       "lang": "it",
       "on": "board",

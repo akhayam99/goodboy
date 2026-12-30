@@ -1,10 +1,13 @@
 import { withoutCallOf } from '../../voice/withoutCallOf';
 import { addressedPartsOf } from './addressedPartsOf';
 import { alignedSpanOf } from './alignedSpanOf';
+import { fillerSpansOf } from './fillerSpansOf';
 import { goalOpeningOf } from './goalOpeningOf';
 import { isAskedOfAssistant } from './isAskedOfAssistant';
 import { isReplyOnly } from './isReplyOnly';
 import { tailCutOf } from './tailCutOf';
+import { withoutFalseStartOf } from './withoutFalseStartOf';
+import { withoutStumblesOf } from './withoutStumblesOf';
 
 type Place = {
   readonly ordinal: number;
@@ -37,10 +40,18 @@ type TextParams = {
 };
 
 const EDGES = /^[\s,;:]+|[\s,;:]+$/gu;
+const LEADING = /^[\s,.\u2026]+/u;
 const COURTESY =
   /^(?:[\s,.!]*(?:ok|okay|allora|adesso|ora|poi|e|now|then|and|please|per\s+favore|puoi|potresti|can\s+you|could\s+you|would\s+you))*[\s,.!]*$/iu;
 
 const trimmedOf = ({ text }: TextParams): string => text.replace(EDGES, '');
+
+const cleanOf = ({ text }: TextParams): string => {
+  const [filler] = fillerSpansOf({ text });
+  const begun = filler?.from === 0 ? text.slice(filler.to).replace(LEADING, '') : text;
+  const called = withoutCallOf({ text: begun });
+  return withoutStumblesOf({ text: withoutFalseStartOf({ text: called }) });
+};
 
 const cutOf = ({
   text,
@@ -81,8 +92,8 @@ const chosenOf = ({
   isPicked = false,
   ...place
 }: Params): OwnWords | null => {
-  const said = withoutCallOf({ text: heard });
-  const about = askedAbout === undefined ? null : withoutCallOf({ text: askedAbout });
+  const said = cleanOf({ text: heard });
+  const about = askedAbout === undefined ? null : cleanOf({ text: askedAbout });
   if (alignedSpanOf({ text, said }) !== null && !isPicked) {
     return cutOf({ text, said, ...place });
   }

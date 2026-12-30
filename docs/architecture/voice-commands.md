@@ -703,8 +703,9 @@ final do calls. One invalid answer gets one retry with the reason.
   words. The shortlist, the control lane and `settleGuessedSteps` read the raw
   words, so a fix never picks a command or skips a yes.
 - **Own words.** An arg with `ownWords` never keeps the text of the model.
-  `withOwnWords` takes the raw phrase without the opening said to the assistant,
-  and the whole phrase when in doubt. When the phrase is only a yes, it takes the
+  `withOwnWords` takes the raw phrase without the opening said to the assistant
+  or a false start before it (`withoutFalseStartOf`), and the whole phrase when in
+  doubt. Words are cut, never changed. When the phrase is only a yes, it takes the
   one in `voiceAskedAbout`, set when the question was asked and dropped by the
   next phrase, by a yes on the card and after ten minutes. With none, the text is
   the assistant's and says so. The model may add a `note` on `lead.send` and

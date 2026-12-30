@@ -67,6 +67,27 @@ describe('the words of a message sent by voice', () => {
     expect(plan()?.steps[0]?.describe).toContain('fare il merge della branch');
   });
 
+  it.each([
+    [
+      'Can you rename the... can you ask the lead to rename the branch name with a proper one?',
+      'Rename the branch to something clearer',
+      'rename the branch name with a proper one?',
+    ],
+    [
+      'puoi rinominare la\u2026 puoi chiedere al Lead di rinominare la branch con un nome sensato?',
+      'Rename the branch with a sensible name',
+      'rinominare la branch con un nome sensato?',
+    ],
+  ])('leave out a false start, and the card shows what goes: %s', async (said, written, sent) => {
+    model.say({ text: send({ text: written }) });
+
+    await say({ text: said });
+
+    expect(plan()?.steps[0]?.raw.text).toBe(sent);
+    expect(plan()?.steps[0]?.describe).toContain(sent);
+    expect(plan()?.steps[0]?.describe).not.toMatch(/can you|puoi/iu);
+  });
+
   it('are still the ones said when they go after a cancel and a second ask', async () => {
     model.say({ text: send({ text: 'Merge the branch, then deploy to staging' }) });
     model.say({ text: send({ text: 'Please merge the branch and deploy it to staging' }) });
