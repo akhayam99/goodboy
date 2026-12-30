@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  BEFORE: 80016d7948590e25de53f5e3132e57c1e27741f5
+  BEFORE: 62a050ab592dee8afff45525b5bbf724d599875a
 
 jobs:
   rust:
