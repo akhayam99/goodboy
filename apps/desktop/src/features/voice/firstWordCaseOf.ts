@@ -1,3 +1,4 @@
+import { isOpeningWord } from './isOpeningWord';
 import { isSentenceStart } from './isSentenceStart';
 
 type Params = {
@@ -28,6 +29,9 @@ export const firstWordCaseOf = ({ before, text, field, names }: Params): string 
   }
   const word = /^[\p{L}'\u2019]+/u.exec(text)?.[0] ?? '';
   if (!isOneCapital({ word }) || ENGLISH_I.test(word) || isName({ word, field, names })) {
+    return text;
+  }
+  if (!isOpeningWord({ word })) {
     return text;
   }
   return `${word.charAt(0).toLowerCase()}${text.slice(1)}`;
