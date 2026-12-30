@@ -15,13 +15,45 @@ const STOCK_PHRASES: [&str; 9] = [
     "sottotitoli creati dalla comunita di amara org",
     "sottotitoli a cura di qtss",
 ];
-const STOCK_PREFIXES: [&str; 2] = ["subtitles by", "sottotitoli"];
+const STOCK_PREFIXES: [&str; 4] = [
+    "subtitles by",
+    "sottotitoli e revisione a cura",
+    "sottotitoli creati dalla comunit",
+    "sottotitoli a cura di",
+];
+const CREDITS: [&str; 6] = [
+    "subtitles by the amara org",
+    "sottotitoli e revisione a cura di qtss",
+    "sottotitoli a cura di qtss",
+    "sottotitoli creati dalla comunità amara org",
+    "sottotitoli creati dalla comunità di amara org",
+    "subtítulos realizados por la comunidad de amara org",
+];
+const CREDIT_WORDS: usize = 10;
 
 pub fn is_stock_phrase(words: &str) -> bool {
     STOCK_PHRASES.contains(&words)
         || STOCK_PREFIXES
             .iter()
             .any(|prefix| words.starts_with(prefix))
+}
+
+fn is_credit(text: &str) -> bool {
+    let words = normalized(text);
+    words.split(' ').count() <= CREDIT_WORDS
+        && CREDITS.iter().any(|credit| words.starts_with(credit))
+}
+
+pub fn without_credits(text: &str) -> String {
+    let starts = std::iter::once(0).chain(
+        text.char_indices()
+            .filter(|(_, letter)| letter.is_whitespace())
+            .map(|(at, letter)| at + letter.len_utf8()),
+    );
+    match starts.into_iter().find(|at| is_credit(&text[*at..])) {
+        Some(at) => text[..at].trim_end().to_string(),
+        None => text.to_string(),
+    }
 }
 
 #[derive(Default)]
@@ -103,6 +135,37 @@ mod tests {
             "Sottotitoli e revisione a cura di QTSS",
         ] {
             assert_eq!(guard.admit(Channel::Mic, text, 0.0), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_sentence_about_subtitles_is_kept() {
+        let mut guard = Guard::default();
+        for text in ["Sottotitoli da rifare per Harborline", "Sottotitoli?"] {
+            assert!(guard.admit(Channel::Mic, text, 0.0).is_some(), "{text}");
+        }
+    }
+
+    #[test]
+    fn a_subtitle_credit_after_real_words_is_cut_and_real_words_never_are() {
+        let cut = [
+            "Sottotitoli e revisione a cura di QTSS",
+            "Sottotitoli creati dalla comunità Amara.org",
+            "Subtitles by the Amara.org community",
+        ];
+        for credit in cut {
+            assert_eq!(without_credits(credit), "");
+            assert_eq!(
+                without_credits(&format!("Apri ledger-core. {credit}")),
+                "Apri ledger-core."
+            );
+        }
+        for text in [
+            "Grazie a tutti.",
+            "I sottotitoli a cura di Northwind sono pronti",
+            "Subtitles by the design team are late",
+        ] {
+            assert_eq!(without_credits(text), text);
         }
     }
 

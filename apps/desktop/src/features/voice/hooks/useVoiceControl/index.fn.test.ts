@@ -202,7 +202,7 @@ describe('a hold of Control Space', () => {
     expect(kindOf(card)).toBe('none');
     await pass(TAP_MAX_MS);
 
-    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1', awaited: [] }]);
     expect(callsTo('voice_reply_stop')).toHaveLength(1);
     expect(kindOf(card)).toBe('listening');
     await spaceKey('keyup');
@@ -236,7 +236,7 @@ describe('a hold of fn', () => {
     await pass(TAP_MAX_MS);
 
     expect(callsTo('voice_capture_start')).toHaveLength(1);
-    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1' }]);
+    expect(callsTo('voice_capture_keep')).toEqual([{ captureId: 'voice-capture-1', awaited: [] }]);
     expect(callsTo('voice_reply_stop')).toHaveLength(1);
     expect(kindOf(card)).toBe('listening');
     await fn('up');
@@ -306,6 +306,7 @@ describe('a hold of fn', () => {
     dictationFields.set('ask-one', {
       name: 'Ask',
       getValue: () => field.value,
+      getPlace: () => '',
       setValue: ({ value }) => {
         field.value = value;
       },
@@ -330,6 +331,7 @@ describe('a hold of fn', () => {
     dictationFields.set('ask-one', {
       name: 'Ask',
       getValue: () => field.value,
+      getPlace: () => '',
       setValue: () => undefined,
     });
     const card = await mount();
@@ -353,6 +355,7 @@ describe('a hold of fn', () => {
     dictationFields.set('ask-one', {
       name: 'Ask',
       getValue: () => field.value,
+      getPlace: () => '',
       setValue: ({ value }) => {
         field.value = value;
       },
@@ -403,6 +406,25 @@ describe('a hold of fn', () => {
     await fn('up');
     expect(callsTo('voice_capture_stop')).toHaveLength(1);
     expect(callsTo('voice_capture_cancel')).toEqual([]);
+  });
+
+  it('says that a long hold ends while the person dictates, before a word is lost', async () => {
+    const card = await mount();
+    const field = document.createElement('textarea');
+    field.setAttribute('aria-label', 'Note for Harborline');
+    document.body.append(field);
+    field.focus();
+
+    await fn('down');
+    await pass(HOLD_WARN_MS);
+
+    expect(store.getState().voiceDictation).not.toBeNull();
+    expect(card.result.current.wanted).toMatchObject({
+      kind: 'notice',
+      line: LISTEN_NOTES.holdEnds,
+    });
+    await pass(HOLD_MAX_MS - HOLD_WARN_MS);
+    expect(callsTo('voice_capture_stop')).toEqual([{ captureId: 'voice-capture-1' }]);
   });
 
   it('says that a phrase still being written was dropped by a second quick hold', async () => {

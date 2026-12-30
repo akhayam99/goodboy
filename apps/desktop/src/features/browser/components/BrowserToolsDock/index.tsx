@@ -14,6 +14,7 @@ import { BrowserConsole } from './BrowserConsole';
 import { ErrorsTab } from './ErrorsTab';
 import { NetworkTab } from './NetworkTab';
 import { toolsDockBoundsOf } from './toolsDockBoundsOf';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly tools: BrowserTools;
@@ -103,6 +104,7 @@ export const BrowserToolsDock = ({ tools, hasTab, model, title, log, children }:
     <div
       ref={stage}
       data-browser-stage=""
+      {...NO_DICTATION}
       className={cn('flex min-h-0 min-w-0 flex-1', isOpen && isRight ? 'flex-row' : 'flex-col')}
     >
       {children}

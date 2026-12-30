@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Input } from '@goodboy/ui';
 import { pastedText } from '../pastedText';
+import { NO_DICTATION } from '../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly fieldId?: string;
@@ -60,6 +61,7 @@ export const ConnectSecretField = ({
         {label}
       </label>
       <Input
+        {...NO_DICTATION}
         id={id}
         ref={field}
         data-connect-secret=""

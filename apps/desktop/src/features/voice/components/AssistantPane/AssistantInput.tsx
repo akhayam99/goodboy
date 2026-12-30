@@ -1,6 +1,7 @@
 import type { AssistantInput as AssistantInputState } from '../../hooks/useAssistantInput';
 import { useBoxEnter } from '../../hooks/useBoxEnter';
 import { AssistantComposer } from './AssistantComposer';
+import { NO_DICTATION } from '../../../../shared/dictation/NO_DICTATION';
 
 type Props = {
   readonly input: AssistantInputState;
@@ -12,6 +13,7 @@ export const AssistantInput = ({ input }: Props) => {
     <div
       ref={input.composerRef}
       data-voice-card="composer"
+      {...NO_DICTATION}
       onKeyDownCapture={onKeyDownCapture}
       className="flex min-w-0 flex-col"
     >

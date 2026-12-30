@@ -7,7 +7,7 @@ use super::error::VoiceError;
 use super::session::{Captures, ListenParams, StartParams};
 use super::types::{
     LanguageHints, ListeningStarted, MicPermission, StartedCapture, Vocabulary, HOLD_CHECK_MS,
-    LISTEN_STEP_MS, PARTIAL_EVERY_MS,
+    LAST_WORDS_MS, LISTEN_STEP_MS, PARTIAL_EVERY_MS,
 };
 
 fn check_window(caller: &str, claimed: &str) -> Result<(), VoiceError> {
@@ -29,6 +29,7 @@ where
 }
 
 #[tauri::command]
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn voice_capture_start(
     captures: State<'_, Arc<Captures>>,
     window: Window,
@@ -37,6 +38,7 @@ pub(crate) async fn voice_capture_start(
     vocabulary: Vocabulary,
     hints: LanguageHints,
     is_quiet: bool,
+    awaited: Vec<String>,
 ) -> Result<StartedCapture, VoiceError> {
     check_window(window.label(), &window_label)?;
     if is_quiet && !matches!(mic_permission(), MicPermission::Granted) {
@@ -52,6 +54,7 @@ pub(crate) async fn voice_capture_start(
             offered: hints.offered,
             settled: hints.settled,
             is_quiet,
+            awaited,
         })?;
         start_hold_watch(Arc::clone(&captures), &capture_id);
         if !is_quiet {
@@ -83,9 +86,10 @@ fn start_partials(captures: Arc<Captures>, id: &str) {
 pub(crate) async fn voice_capture_keep(
     captures: State<'_, Arc<Captures>>,
     capture_id: String,
+    awaited: Vec<String>,
 ) -> Result<(), VoiceError> {
     blocking(&captures, move |captures| {
-        captures.keep(&capture_id)?;
+        captures.keep_beside(&capture_id, awaited)?;
         start_partials(captures, &capture_id);
         Ok(())
     })
@@ -217,8 +221,12 @@ pub(crate) async fn voice_capture_stop(
     captures: State<'_, Arc<Captures>>,
     capture_id: String,
 ) -> Result<(), VoiceError> {
-    let pending = blocking(&captures, move |captures| captures.stop(&capture_id)).await?;
-    tauri::async_runtime::spawn_blocking(move || pending.run());
+    let closing = blocking(&captures, move |captures| captures.close(&capture_id)).await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        closing
+            .after(|| std::thread::sleep(Duration::from_millis(LAST_WORDS_MS)))
+            .run();
+    });
     Ok(())
 }
 

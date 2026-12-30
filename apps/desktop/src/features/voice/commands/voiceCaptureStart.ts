@@ -8,6 +8,7 @@ type Params = VoiceLanguageHints & {
   readonly language: VoiceLanguage;
   readonly vocabulary: ReadonlyArray<string>;
   readonly isQuiet: boolean;
+  readonly awaited: ReadonlyArray<string>;
 };
 
 export const voiceCaptureStart = ({
@@ -17,6 +18,7 @@ export const voiceCaptureStart = ({
   offered,
   settled,
   isQuiet,
+  awaited,
 }: Params): Promise<StartedCapture> => {
   void warmCommandWords();
   return invokeCommand<StartedCapture>('voice_capture_start', {
@@ -28,5 +30,6 @@ export const voiceCaptureStart = ({
     },
     hints: { offered, settled },
     isQuiet,
+    awaited,
   });
 };
