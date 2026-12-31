@@ -24,24 +24,42 @@ const HARMLESS_WHOLE: Phrases = &[
     &["visualizar"],
     &["voltar"],
     &["show", "all"],
+    &["show", "more"],
+    &["show", "less"],
+    &["show", "details"],
+    &["mostra", "altro"],
+    &["mostra", "di", "piu"],
+    &["mostra", "meno"],
+    &["mostra", "tutto"],
+    &["mostra", "dettagli"],
+    &["mehr", "anzeigen"],
+    &["weniger", "anzeigen"],
+    &["alle", "anzeigen"],
+    &["details", "anzeigen"],
+    &["afficher", "plus"],
+    &["afficher", "moins"],
+    &["afficher", "tout"],
+    &["afficher", "les", "details"],
+    &["mostrar", "mas"],
+    &["mostrar", "menos"],
+    &["mostrar", "todo"],
+    &["mostrar", "detalles"],
+    &["mostrar", "mais"],
+    &["mostrar", "tudo"],
+    &["mostrar", "detalhes"],
     &["expand", "all"],
 ];
 
 const HARMLESS_START: Phrases = &[
     &["edit"],
-    &["show"],
     &["expand"],
     &["modifica"],
-    &["mostra"],
     &["espandi"],
     &["bearbeiten"],
-    &["anzeigen"],
     &["aufklappen"],
     &["modifier"],
-    &["afficher"],
     &["developper"],
     &["editar"],
-    &["mostrar"],
     &["expandir"],
 ];
 
@@ -60,6 +78,11 @@ const OPENS_TO_ALL: Phrases = &[
     &["publiquement"],
     &["publico"],
     &["publicamente"],
+    &["a", "tutti"],
+    &["tout", "le", "monde"],
+    &["a", "todos"],
+    &["fur", "alle"],
+    &["para", "todos"],
 ];
 
 const REACHES_FURTHER: Phrases = &[
@@ -126,16 +149,19 @@ const REACHES_FURTHER: Phrases = &[
     &["membros"],
 ];
 
-const LEAVES_EDITOR: Phrases = &[
+const CANCELS: Phrases = &[
     &["cancel"],
-    &["close"],
     &["annulla"],
-    &["chiudi"],
     &["abbrechen"],
-    &["schliessen"],
     &["annuler"],
-    &["fermer"],
     &["cancelar"],
+];
+
+const CLOSES: Phrases = &[
+    &["close"],
+    &["chiudi"],
+    &["schliessen"],
+    &["fermer"],
     &["cerrar"],
     &["fechar"],
 ];
@@ -230,6 +256,49 @@ const SUBMITS: Phrases = &[
     &["submeter"],
 ];
 
+const COMMITS: Phrases = &[
+    &["merge"],
+    &["unisci"],
+    &["zusammenfuhren"],
+    &["fusionner"],
+    &["fusionar"],
+    &["mesclar"],
+    &["subscribe"],
+    &["abbonati"],
+    &["iscriviti"],
+    &["abonnieren"],
+    &["abonner"],
+    &["suscribirse"],
+    &["subscrever"],
+    &["assinar"],
+    &["checkout"],
+    &["check", "out"],
+    &["deploy"],
+    &["order", "now"],
+];
+
+const LISTS_OF_MERGES: Phrases = &[&["merge", "request"], &["merge", "requests"]];
+
+const SIGNS_IN: Phrases = &[
+    &["sign", "in"],
+    &["signin"],
+    &["log", "in"],
+    &["login"],
+    &["log", "on"],
+    &["sign", "up"],
+    &["signup"],
+    &["accedi"],
+    &["anmelden"],
+    &["einloggen"],
+    &["connexion"],
+    &["connecter"],
+    &["iniciar", "sesion"],
+    &["iniciar", "sessao"],
+    &["entrar"],
+];
+
+const ALSO_NOUNS: [&str; 5] = ["post", "comment", "update", "reply", "merge"];
+
 fn is_whole(tokens: &[String], table: Phrases) -> bool {
     table.iter().any(|phrase| tokens == *phrase)
 }
@@ -240,11 +309,16 @@ fn starts_with(tokens: &[String], table: Phrases) -> bool {
     })
 }
 
-fn has_word(tokens: &[String], table: Phrases) -> bool {
+fn ends_with(tokens: &[String], table: Phrases) -> bool {
+    table.iter().any(|phrase| {
+        tokens.len() >= phrase.len() && tokens[tokens.len() - phrase.len()..] == **phrase
+    })
+}
+
+fn has_phrase(tokens: &[String], table: Phrases) -> bool {
     table
         .iter()
-        .filter(|phrase| phrase.len() == 1)
-        .any(|phrase| tokens.iter().any(|token| token == phrase[0]))
+        .any(|phrase| tokens.windows(phrase.len()).any(|window| window == *phrase))
 }
 
 pub(super) fn is_harmless_name(text: &str) -> bool {
@@ -269,22 +343,43 @@ fn is_plain_text(text: &str) -> bool {
 }
 
 pub(super) fn opens_to_all(text: &str) -> bool {
-    has_word(&tokens(text), OPENS_TO_ALL)
+    has_phrase(&tokens(text), OPENS_TO_ALL)
 }
 
 fn reaches_further(text: &str) -> bool {
-    has_word(&tokens(text), REACHES_FURTHER) || opens_to_all(text)
+    has_phrase(&tokens(text), REACHES_FURTHER) || opens_to_all(text)
 }
 
-pub(super) fn leaves_an_editor(text: &str) -> bool {
-    is_whole(&tokens(text), LEAVES_EDITOR)
+pub(super) fn cancels(text: &str) -> bool {
+    is_whole(&tokens(text), CANCELS)
 }
+
+pub(super) fn closes(text: &str) -> bool {
+    is_whole(&tokens(text), CLOSES)
+}
+
+const SENDERS: [Phrases; 5] = [SAVES, SENDS, REPLIES, PUBLISHES, SUBMITS];
 
 pub(super) fn sends_a_text(text: &str) -> bool {
     let words = tokens(text);
-    [SAVES, SENDS, REPLIES, PUBLISHES, SUBMITS]
+    SENDERS.iter().any(|table| has_phrase(&words, table))
+}
+
+pub(super) fn acts_by_name(text: &str) -> bool {
+    let words = tokens(text);
+    if has_phrase(&words, SIGNS_IN) {
+        return true;
+    }
+    if starts_with(&words, LISTS_OF_MERGES) {
+        return false;
+    }
+    let is_noun_last = words
+        .last()
+        .is_some_and(|word| words.len() > 1 && ALSO_NOUNS.contains(&word.as_str()));
+    SENDERS
         .iter()
-        .any(|table| has_word(&words, table) || is_whole(&words, table))
+        .chain(&[COMMITS])
+        .any(|table| starts_with(&words, table) || (!is_noun_last && ends_with(&words, table)))
 }
 
 #[cfg(test)]
@@ -304,8 +399,10 @@ mod tests {
             "Vorschau",
             "Bearbeiten",
             "Afficher plus",
+            "Mostra di pi\u{f9}",
+            "Alle anzeigen",
             "Editar descripción",
-            "Mostrar",
+            "Mostrar m\u{e1}s",
         ] {
             assert!(is_harmless_name(name), "{name}");
         }
@@ -328,6 +425,13 @@ mod tests {
             "Backup",
             "Show on public profile",
             "Show to everyone",
+            "Show",
+            "Show on website",
+            "Show in store",
+            "Show to customers",
+            "Mostra sul sito",
+            "Mostrar en tienda",
+            "Afficher aux clients",
             "Expand access to all",
             "Edit access",
             "Edit and apply",
@@ -349,10 +453,44 @@ mod tests {
 
     #[test]
     fn cancel_and_close_count_only_as_the_whole_name() {
-        assert!(leaves_an_editor("Cancel"));
-        assert!(leaves_an_editor("Schließen"));
+        assert!(cancels("Cancel"));
+        assert!(closes("Schlie\u{df}en"));
         for name in ["Cancel order", "Close pull request", "Cancel subscription"] {
-            assert!(!leaves_an_editor(name), "{name}");
+            assert!(!cancels(name) && !closes(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn knows_a_name_that_acts_from_a_name_that_leads_somewhere() {
+        for name in [
+            "Save",
+            "Save this item to my list",
+            "Post",
+            "Post a comment",
+            "Submit",
+            "Update",
+            "Merge",
+            "Review and submit",
+            "\u{c4}nderungen speichern",
+            "Sign in with SSO",
+            "Accedi",
+            "Iniciar sesi\u{f3}n",
+            "Subscribe",
+        ] {
+            assert!(acts_by_name(name), "{name}");
+        }
+        for name in [
+            "",
+            "Reports",
+            "Orders",
+            "Members",
+            "Comments",
+            "Merge requests",
+            "Latest post",
+            "How to save money at home",
+            "Last update",
+        ] {
+            assert!(!acts_by_name(name), "{name}");
         }
     }
 

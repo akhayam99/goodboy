@@ -69,6 +69,7 @@ pub(crate) struct FormFacts {
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct Surround {
     pub(crate) has_field: bool,
+    pub(crate) is_in_dialog: bool,
     pub(crate) buttons: Vec<String>,
 }
 

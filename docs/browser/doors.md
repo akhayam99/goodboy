@@ -265,8 +265,11 @@ browser does not forward.
 A press also reaches every control around the one it lands on, so `carriers` holds each
 link (drawn ones too), button, summary and listed control on the way up, through shadow
 roots and slots. For a click and for Enter, `carried.rs` hands them to the never list and
-the ask rule, and the strictest answer wins. A tab, a `summary` and a control that opens
-something act at once unless the name is risky. A `menuitem` acts at once only when it opens
+the ask rule, and the strictest answer wins. A link, a tab, a `summary` and a control that opens
+something act at once unless the seen or the accessible name is risky, or says that it acts
+(`acts_by_name`: it starts or ends with a word like Save, Post, Submit or Merge, or holds Sign in).
+"Merge requests" and "Latest post" lead somewhere and ask nothing. A tab that opens a page to
+everyone asks too. A `menuitem` acts at once only when it opens
 something (`aria-expanded`, or an `aria-haspopup` that is not empty and not `false`) or is a link
 inside the site. An `option` acts at once only in a form with a submit button and when it carries
 none of the hook attributes listed below. A listener the page adds by script is not seen, so a form that saves
@@ -360,12 +363,14 @@ count and the field, with the whole text under it (`writingTextOf`).
 
 These ask nothing at any level (`press_words.rs`), because they send, buy and delete nothing:
 a click in a text field that is not secret, a button whose whole name is Preview, Back, Show
-all or Expand all, one of up to three words that starts with Edit, Show or Expand, and Cancel
-or Close in a form or dialog with a text field. The seen name and the accessible name must both
+all, Show more, Show less, Show details or Expand all, one of up to three words that starts with
+Edit or Expand, Cancel in a form or dialog with a text field, and Close in such a dialog. "Show"
+alone or with any other word asks, since "Show on website" publishes, and so does Close beside a
+comment box, which can close a ticket. A control drawn inside a rich field is judged by what it is. The seen name and the accessible name must both
 pass, in Latin letters only, with no digit, no risky word and no word for people or money
 (everyone, public, access, billing). A button with `data-method`, `data-confirm` or an `hx-`
 method asks whatever its name, and so does a name of 200 characters, the length where it is
-cut. Every other word asks. Goodboy judges by the name and the form, and a page that lies about
+cut. Every other button that opens nothing asks. Goodboy judges by the name and the form, and a page that lies about
 a button can fool it.
 
 No sentence of yours stands for a yes here. An app that reads "save it" out of a message also

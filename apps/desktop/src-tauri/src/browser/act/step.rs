@@ -4,7 +4,7 @@ use super::facts::{Control, Verb};
 use super::files::FileWhy;
 use super::gate::Refusal;
 use super::never::Never;
-use super::press_words::sends_a_text;
+use super::press_words::{is_harmless_name, sends_a_text};
 use super::text::{is_blank, shown};
 
 pub(crate) const STEP_EVENT: &str = "browser://step";
@@ -159,7 +159,8 @@ pub(crate) fn is_saving(control: &Control, verb: Verb) -> bool {
     match verb {
         Verb::Enter if control.is_editable => !is_search,
         Verb::Click | Verb::Enter => {
-            control.is_submit || sends_a_text(&control.name) || sends_a_text(&control.visible)
+            let is_saving_name = |text: &str| sends_a_text(text) && !is_harmless_name(text);
+            control.is_submit || is_saving_name(&control.name) || is_saving_name(&control.visible)
         }
         Verb::Type | Verb::Choose | Verb::Scroll | Verb::Attach => false,
     }
@@ -297,6 +298,7 @@ mod tests {
         assert!(is_saving(&button("Continue", true), Verb::Click));
         assert!(is_saving(&field, Verb::Enter));
         assert!(!is_saving(&button("Edit", false), Verb::Click));
+        assert!(!is_saving(&button("Edit comment", false), Verb::Click));
         assert!(!is_saving(&field, Verb::Type));
     }
 

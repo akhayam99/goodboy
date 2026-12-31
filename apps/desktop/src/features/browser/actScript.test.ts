@@ -714,11 +714,29 @@ describe('what stands around a control', () => {
 
     expect((await factsOf({ name: 'Cancel' })).control?.surround).toEqual({
       hasField: true,
+      isInDialog: true,
       buttons: ['Cancel', 'Reply'],
     });
     expect((await factsOf({ name: 'Close' })).control?.surround).toEqual({
       hasField: false,
+      isInDialog: false,
       buttons: [],
+    });
+  });
+
+  it('knows a form in a dialog from one on the page', async () => {
+    const form =
+      '<form><textarea aria-label="Reply text"></textarea><button type="button">Close</button></form>';
+    document.body.innerHTML = form;
+    expect((await factsOf({ name: 'Close' })).control?.surround).toMatchObject({
+      hasField: true,
+      isInDialog: false,
+    });
+
+    document.body.innerHTML = `<div role="dialog">${form}</div>`;
+    expect((await factsOf({ name: 'Close' })).control?.surround).toMatchObject({
+      hasField: true,
+      isInDialog: true,
     });
   });
 

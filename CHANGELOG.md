@@ -38,13 +38,13 @@ On macOS an agent can put files into a page's file field without a system window
 #### Fewer questions in the browser
 <!-- gb area=agents pr=0 -->
 
-Your yes to a site holds until the session ends, also for the next agent. At level 5 a site you named in the session opens by itself.
+From level 2, your yes to a site holds until the session ends, also for the next agent. At level 5 a site you named in the session opens by itself.
 
 At every level it still asks before it saves, sends, publishes, pays, deletes or signs in. **Take back** and **Stop** work at once.
 
 ### Fixed
 
-- Fixed an agent asking before it pressed plain buttons such as Edit, Cancel or Back. <!-- gb area=agents pr=0 -->
+- Fixed an agent asking before it pressed plain buttons such as Edit, Show more or Back. <!-- gb area=agents pr=0 -->
 
 ## Goodboy v0.75.1
 

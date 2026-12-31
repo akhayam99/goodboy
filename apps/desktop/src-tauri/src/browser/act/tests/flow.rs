@@ -667,7 +667,11 @@ fn only_the_characters_a_field_did_not_hold_count_as_long() {
     let long_field = |adds: usize| {
         with(
             field_in_a_form("textarea", "", true),
-            &[("holds", json!(1_950)), ("adds", json!(adds))],
+            &[
+                ("holds", json!(1_950)),
+                ("whole", json!("a".repeat(1_950))),
+                ("adds", json!(adds)),
+            ],
         )
     };
     let is_asked = |adds: usize| {

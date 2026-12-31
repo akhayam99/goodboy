@@ -3,7 +3,9 @@ use tauri::Url;
 use super::carried::pressed_through;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
-use super::press_words::{is_harmless_name, leaves_an_editor, opens_to_all, sends_a_text};
+use super::press_words::{
+    acts_by_name, cancels, closes, is_harmless_name, opens_to_all, sends_a_text,
+};
 use super::words::{is_risky, is_risky_entry, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
@@ -57,9 +59,17 @@ fn entry_asks(control: &Control, lang: &str) -> bool {
     !is_harmless || is_risky_entry(&control.name) || is_lang_without_words(lang)
 }
 
+fn shows(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
+    is_known(&control.name) || is_known(&control.visible)
+}
+
+fn does_what_it_says(control: &Control) -> bool {
+    shows(control, is_risky) || shows(control, acts_by_name)
+}
+
 fn opener_asks(control: &Control, lang: &str) -> bool {
-    is_risky(&control.name)
-        || (control.role == "tab" && opens_to_all(&control.name))
+    does_what_it_says(control)
+        || (control.role == "tab" && shows(control, opens_to_all))
         || (is_in_link(control) && control.has_hook)
         || (is_menu_entry(control) && entry_asks(control, lang))
 }
@@ -105,7 +115,7 @@ fn target_of(href: &str) -> String {
 }
 
 fn is_risky_link(control: &Control) -> bool {
-    is_risky(&control.name) || is_risky_path(&target_of(&control.href))
+    does_what_it_says(control) || is_risky_path(&target_of(&control.href))
 }
 
 fn is_gentle_get(control: &Control, origin: &str) -> bool {
@@ -142,7 +152,19 @@ fn is_harmless_button(control: &Control, lang: &str) -> bool {
         return false;
     }
     says(control, is_harmless_name)
-        || (control.surround.has_field && says(control, leaves_an_editor))
+        || (control.surround.has_field && says(control, cancels))
+        || (control.surround.has_field && control.surround.is_in_dialog && says(control, closes))
+}
+
+fn is_text_field(control: &Control) -> bool {
+    control.is_editable
+        && !is_tick(control)
+        && !is_button(control)
+        && !has_opener_shape(control)
+        && matches!(
+            control.role.as_str(),
+            "" | "textbox" | "searchbox" | "combobox"
+        )
 }
 
 fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
@@ -160,8 +182,7 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_risky_link(control)
             || (is_menu_entry(control) && is_risky_entry(&control.name));
     }
-    let is_field = control.is_editable && !is_tick(control) && !is_button(control);
-    if is_field {
+    if is_text_field(control) {
         return false;
     }
     if has_cut_name(control) {
