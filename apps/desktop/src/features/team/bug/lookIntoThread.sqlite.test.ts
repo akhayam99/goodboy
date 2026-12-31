@@ -293,6 +293,14 @@ describe('one press on Look into it', () => {
     expect(turn()?.look?.finding).toMatchObject({ sure: 'likely', places: [] });
   });
 
+  it('is never sure of a cause that names a file and no line', async () => {
+    finding = JSON.stringify({ ...FINDING, places: [{ path: FINDING.places[0]?.path }] });
+
+    await look();
+
+    expect(turn()?.look?.finding).toMatchObject({ sure: 'likely', places: [{ line: null }] });
+  });
+
   it('keeps the finding and its cost when its lines can not be read', async () => {
     lines = Promise.reject(new Error('the database is not available'));
 

@@ -13,6 +13,7 @@ type ToldParams = { readonly told: unknown };
 
 const { findingChars, places: MAX_PLACES } = BUG_LOOK_LIMITS;
 const MAX_PATH = 400;
+const MAX_LINE = 10_000_000;
 const SURENESS: ReadonlyMap<unknown, BugSureness> = new Map<unknown, BugSureness>([
   ['sure', 'sure'],
   ['likely', 'likely'],
@@ -37,7 +38,7 @@ const toldPlacesOf = ({ told }: ToldParams): ReadonlyArray<NamedPlace> => {
   if (typeof path !== 'string' || path.trim() === '' || path.length > MAX_PATH) {
     return [];
   }
-  const isLine = typeof line === 'number' && Number.isInteger(line) && line > 0;
+  const isLine = typeof line === 'number' && Number.isInteger(line) && line > 0 && line <= MAX_LINE;
   return [{ path: path.trim(), line: isLine ? line : null }];
 };
 

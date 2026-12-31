@@ -69,6 +69,11 @@ describe('the shape of a finding', () => {
     expect(told({ places: 'src/refund.ts' })?.places).toEqual([]);
   });
 
+  it('takes a line too big to be one as no line', () => {
+    const places = [{ path: 'src/refund.ts', line: 4_294_967_296 }];
+    expect(told({ places })?.places).toEqual([{ path: 'src/refund.ts', line: null }]);
+  });
+
   it('keeps six places at most', () => {
     const places = Array.from({ length: 40 }, (_, at) => ({ path: `src/${at}.ts`, line: 1 }));
     expect(told({ places })?.places).toHaveLength(6);

@@ -173,7 +173,7 @@ export const readBugInCode = async ({ turnId, routing, ...chat }: Params): Promi
       console.warn(`bug look lines not read: ${formatError(error)}`);
       return NO_LINES;
     });
-    const isShown = told.sure !== 'sure' || places.length > 0;
+    const isShown = told.sure !== 'sure' || places.some(({ line }) => line !== null);
     const finding = { ...told, places, branches, sure: isShown ? told.sure : 'likely' } as const;
     if (!isWanted()) {
       return;

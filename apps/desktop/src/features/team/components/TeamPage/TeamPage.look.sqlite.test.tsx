@@ -42,6 +42,7 @@ import { registerChatBackend } from '../../../workspace-chat/activeChatBackend';
 import { tauriChatBackend } from '../../../workspace-chat/tauriChatBackend';
 import { changeLookTurn } from '../../bug/changeLookTurn';
 import { LOOK_REFUSALS } from '../../bug/LOOK_REFUSALS';
+import { tellLookOver } from '../../bug/tellLookOver';
 import { ADA, ME, nowAt, said } from '../../rows/testing/teamFixtures';
 import type { TeamChannel } from '../../rows/teamSnapshot';
 import { NOW, mention, readChannel, stubSlack, threads } from './testing/teamPageStory';
@@ -542,6 +543,22 @@ describe('a look into the open thread', () => {
 
     await screen.findAllByText('Any news?', undefined, WAIT);
     expect(screen.getByRole('textbox', { name: 'Session goal' })).toHaveProperty('value', 'Mine');
+  });
+
+  it('settles a line of the bell that comes while its analysis is on screen', async () => {
+    await draw();
+    await openRow(REFUND);
+    await press(LOOK);
+    await looked();
+    const lines = () => useAppStore.getState().notifications;
+    expect(lines()).toEqual([]);
+
+    vi.mocked(document.hasFocus).mockReturnValue(false);
+    await act(() =>
+      tellLookOver({ workspaceId, channelId: 'C1', threadTs: mention.ts, end: 'ready' }),
+    );
+
+    await waitFor(() => expect(lines()).toMatchObject([{ read: true }]), WAIT);
   });
 
   it('keeps going when the thread is closed, and the row says it is ready', async () => {
