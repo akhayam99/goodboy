@@ -356,6 +356,29 @@ describe('a look into the open thread', () => {
     expect(shown()).toHaveLength(3);
   });
 
+  it('leaves the look to the head of the thread once the column holds something', async () => {
+    const answer = () => JSON.stringify({ answer: 'Yes, it is real.' });
+    await draw({ say: () => (agentPrompts.length === 1 ? told() : answer()) });
+    await openRow(REFUND);
+    await press('Ask, only you see it');
+    const column = await screen.findByRole('complementary', { name: 'Only you see this' }, WAIT);
+    fireEvent.click(await within(column).findByRole('button', { name: LOOK }, WAIT));
+    await looked();
+    expect(within(column).queryByRole('button', { name: LOOK })).toBeNull();
+    expect(within(column).getAllByRole('button', { name: 'Create a task' })).toHaveLength(1);
+
+    const field = within(column).getByRole('textbox', { name: 'Ask, only you see it' });
+    fireEvent.change(field, { target: { value: 'Is it real?' } });
+    fireEvent.keyDown(field, { key: 'Enter' });
+
+    await within(column).findByText('Yes, it is real.', undefined, WAIT);
+    const beside = within(field.parentElement ?? document.body);
+    beside.getByRole('button', { name: 'Create a task' });
+    beside.getByRole('button', { name: 'Start a session' });
+    expect(within(column).queryByRole('button', { name: LOOK })).toBeNull();
+    screen.getByRole('button', { name: LOOK });
+  });
+
   it('opens first the task that the thread names and the look read', async () => {
     await draw();
     await openRow(REFUND);
@@ -452,6 +475,43 @@ describe('a look into the open thread', () => {
     const goal = await screen.findByRole('textbox', { name: 'Session goal' }, WAIT);
     expect(goal.textContent ?? '').toContain(FINDING.cause);
     expect(goal.textContent ?? '').toContain('https://harborline.slack.com/archives/C1/p1');
+  });
+
+  it('keeps a way to one more session of a direct message after the look made one', async () => {
+    const talk = readChannel({
+      kind: 'direct',
+      name: '',
+      withUserIds: [ADA],
+      messages: [said({ at: 100, by: ADA, text: 'The refund loses a cent.' })],
+    });
+    await draw({ channel: talk, row: /^Open Ada/ });
+    await openRow(/^Open Ada/, /^Reply to Ada/);
+    await press(LOOK);
+    await press('Check in your code');
+    await looked();
+    expect(screen.getAllByRole('button', { name: 'Start a session' })).toHaveLength(1);
+    const session = buildStorySession({
+      id: nextSessionId(),
+      workspaceId,
+      goal: 'Mend the refund',
+    });
+    const [chat] = Object.entries(useAppStore.getState().teamChats);
+    const [key = '', turns = []] = chat ?? [];
+
+    act(() =>
+      useAppStore.setState({
+        sessions: [session],
+        teamChats: {
+          [key]: turns.map((turn) => ({
+            ...turn,
+            look: turn.look === null ? null : { ...turn.look, sessionId: session.id },
+          })),
+        },
+      }),
+    );
+
+    await screen.findByRole('button', { name: 'Open the session Mend the refund' }, WAIT);
+    expect(screen.getAllByRole('button', { name: 'Start a session' })).toHaveLength(1);
   });
 
   it('keeps the goal the person typed when a message comes', async () => {

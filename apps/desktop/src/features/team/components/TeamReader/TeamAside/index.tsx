@@ -104,6 +104,13 @@ export const TeamAside = ({
   const isEmpty = turns.length === 0;
   const newest = turns.at(-1);
   const isAnswered = newest?.status === 'done' && newest.check?.status !== 'running';
+  const analysis = newest?.status === 'done' && newest.look?.finding != null ? newest.look : null;
+  const offeredAbove: ReadonlyArray<TeamVerbKey> = [
+    'look',
+    ...(analysis?.task === null ? (['task'] as const) : []),
+    ...(analysis?.sessionId === null ? (['session'] as const) : []),
+  ];
+  const besideField = verbs.filter((verb) => !offeredAbove.includes(verb));
   const isWaiting = newest?.look?.stage === 'offered';
   const ended = isWaiting ? TEAM_ANSWER_MARKS['look-waiting'].label : 'Answer ready';
 
@@ -192,7 +199,7 @@ export const TeamAside = ({
             <TeamAsideField
               question={question}
               canAsk={canAsk}
-              more={isEmpty ? null : <TeamAsideMore verbs={verbs} onPick={pick} />}
+              more={isEmpty ? null : <TeamAsideMore verbs={besideField} onPick={pick} />}
               onWrite={chat.write}
               onAsk={() => chat.ask({ asked: question })}
             />
