@@ -27,6 +27,8 @@ describe('the account of a bug', () => {
 
   it.each([
     ['https://acme.example/run'],
+    ['https://acme.example/run@1.2.3'],
+    ['https://acme.example/run.html'],
     ['www.acme.example'],
     ['acme.example/run?step=2'],
     ['ada@acme.example'],

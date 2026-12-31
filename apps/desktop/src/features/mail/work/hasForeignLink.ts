@@ -18,7 +18,8 @@ const SCHEMED = String.raw`(?<![\p{L}\p{N}])[a-zA-Z][a-zA-Z0-9+.-]{0,20}://\S+|(
 const ADDRESS = String.raw`[\p{L}\p{N}_.+-]{1,64}@[\p{L}\p{N}_-]{1,63}(?:\.[\p{L}\p{N}_-]{1,63}){1,4}`;
 const BARE_DOMAIN = String.raw`(?<![\p{L}\p{N}@._-])(?:[\p{L}\p{N}-]{1,63}\.){1,8}(?:\p{Ll}{2,24}|\p{Lu}{2,24}|\p{Lo}{2,24}|xn--[a-z0-9-]{2,59})(?![\p{L}\p{N}_-])`;
 const LINK_OR_ADDRESS = new RegExp(`${SCHEMED}|${ADDRESS}|${BARE_DOMAIN}`, 'gu');
-const HAS_SIGN = /^www\.|[:@]/i;
+const IS_LINK = /^(?:[a-z][a-z0-9+.-]{0,20}:\/\/|www\.|mailto:)/i;
+const HAS_SIGN = /[:@]/;
 const VERSION =
   /@v?\d{1,6}(?:\.\d{1,6}){1,2}(?:-(?:alpha|beta|canary|dev|next|pre|rc)(?:\.?\d{1,6}){0,3})?$/;
 const GOES_ON = /^(?::\d{1,5})?[/?#]/;
@@ -43,7 +44,13 @@ export const hasForeignLink = ({ text, allowed, isAboutCode = false }: Params): 
   const known = allowed.toLowerCase();
   return [...text.matchAll(LINK_OR_ADDRESS)].some(({ 0: found, index }) => {
     const link = linkOnlyOf({ found });
-    if (known.includes(link.toLowerCase()) || (!link.includes('@') && FILE_NAME.test(link))) {
+    if (known.includes(link.toLowerCase())) {
+      return false;
+    }
+    if (IS_LINK.test(link)) {
+      return true;
+    }
+    if (!link.includes('@') && FILE_NAME.test(link)) {
       return false;
     }
     const end = index + link.length;

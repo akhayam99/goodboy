@@ -74,8 +74,12 @@ describe('the shape of a finding', () => {
     expect(told({ places })?.places).toHaveLength(6);
   });
 
-  it('masks a key and leaves out a link, in every field', () => {
-    const text = `Use ${KEY} at https://acme.example/run now`;
+  it.each([
+    ['https://acme.example/run'],
+    ['https://acme.example/run@1.2.3'],
+    ['https://acme.example/run.html'],
+  ])('masks a key and leaves out %s, in every field', (link) => {
+    const text = `Use ${KEY} at ${link} now`;
     const finding = told({ cause: text, proof: text, unknown: text, lookedAt: text });
     expect(JSON.stringify(finding)).not.toContain(KEY);
     expect(JSON.stringify(finding)).not.toContain('acme.example');
