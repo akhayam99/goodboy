@@ -107,8 +107,6 @@ branch can come before the delegate block that uses it. `hold` is the last block
   the browser at a time: a second one is refused `browser_busy` with the name of the first
   (`childBrowserOf`), while a card that still waits gives way to it. A continue keeps the
   address and starts at once while its tab is still lent.
-- `save` goes with `browser` only: one whole sentence of your latest message that asks to save,
-  send or publish there (`coverOf`). Any other text in it is dropped and the press asks.
 - `goal` and `outline` are for you, never for the agent: one sentence, and a list of short
   steps (`DELEGATE_OUTLINE_MAX`). The card shows them (`proposalWordsOf`) and the kickoff
   leaves them out. Both are optional on any child; the prompt asks for them with `browser`.

@@ -1,9 +1,10 @@
 use serde::Serialize;
 
 use super::facts::{Control, Verb};
+use super::files::FileWhy;
 use super::gate::Refusal;
 use super::never::Never;
-use super::press_words::{save_kind_of, sends_a_text};
+use super::press_words::sends_a_text;
 use super::text::{is_blank, shown};
 
 pub(crate) const STEP_EVENT: &str = "browser://step";
@@ -50,6 +51,7 @@ pub(crate) enum StepReason {
     FileRefused,
     NoFileField,
     NotFileField,
+    OneFileOnly,
     NoAnswer,
     Disabled,
 }
@@ -77,7 +79,6 @@ pub(crate) struct StepNote {
     pub(crate) run_id: Option<String>,
     pub(crate) site: String,
     pub(crate) is_save: bool,
-    pub(crate) is_as_asked: bool,
     pub(crate) outcome: StepOutcome,
     pub(crate) reason: Option<StepReason>,
     pub(crate) at: i64,
@@ -154,11 +155,11 @@ pub(crate) fn step_of(
 
 pub(crate) fn is_saving(control: &Control, verb: Verb) -> bool {
     let is_search = control.kind == "search" || control.role == "searchbox";
-    let says_it = |text: &str| save_kind_of(text).is_some() || sends_a_text(text);
+
     match verb {
         Verb::Enter if control.is_editable => !is_search,
         Verb::Click | Verb::Enter => {
-            control.is_submit || says_it(&control.name) || says_it(&control.visible)
+            control.is_submit || sends_a_text(&control.name) || sends_a_text(&control.visible)
         }
         Verb::Type | Verb::Choose | Verb::Scroll | Verb::Attach => false,
     }
@@ -194,6 +195,9 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::SiteLeft => Some(StepReason::Away),
         Refusal::NoFileField(refs) if refs.is_empty() => Some(StepReason::NoFileField),
         Refusal::NoFileField(_) => Some(StepReason::NotFileField),
+        Refusal::File(file) if file.why == FileWhy::TooManyForField => {
+            Some(StepReason::OneFileOnly)
+        }
         Refusal::File(_) => Some(StepReason::FileRefused),
         Refusal::NotLent
         | Refusal::ActOff
@@ -320,7 +324,6 @@ mod tests {
             run_id: Some("run-7".into()),
             site: "https://acme.test".into(),
             is_save: false,
-            is_as_asked: false,
             outcome: StepOutcome::Failed,
             reason: Some(StepReason::Gone),
             at: 9,
@@ -332,7 +335,7 @@ mod tests {
                 "stepId": "st-1", "what": "type", "label": "Description", "option": null,
                 "characters": 9, "lines": 1, "files": [], "startedAt": 5,
                 "sessionId": "harborline", "tabId": "t1", "runId": "run-7",
-                "site": "https://acme.test", "isSave": false, "isAsAsked": false,
+                "site": "https://acme.test", "isSave": false,
                 "outcome": "failed", "reason": "gone", "at": 9,
             }),
         );

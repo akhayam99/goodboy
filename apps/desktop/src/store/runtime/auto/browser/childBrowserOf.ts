@@ -11,7 +11,6 @@ import { readAdmissionPermissions } from '../admission/readAdmissionPermissions'
 import { latestUserTextOf } from '../resolveChild/latestUserTextOf';
 import type { AgentVerbContext } from '../verbContext';
 import { browserLabelOf } from './browserLabelOf';
-import { coverOf } from './coverOf';
 import { keptTabOf } from './keptTabOf';
 import { readOwnPages } from './readOwnPages';
 import { readSessionWork } from './readSessionWork';
@@ -94,9 +93,8 @@ export const childBrowserOf = async ({
     work,
     own,
   });
-  const cover = coverOf({ quote: child.save ?? null, address: child.browser, work });
   const keptTabId =
-    earlier === null || retry === null || (cover !== null && startsAlone !== null)
+    earlier === null || retry === null
       ? null
       : keptTabOf({
           lent: ctx.ports.readLentTab({ sessionId, site: start.site }),
@@ -106,12 +104,7 @@ export const childBrowserOf = async ({
         });
   return {
     kind: 'ready',
-    ask: {
-      ...start,
-      tabId: keptTabId,
-      isRestarted: false,
-      ...(cover !== null && keptTabId === null && { cover }),
-    },
+    ask: { ...start, tabId: keptTabId, isRestarted: false },
     startsAlone: keptTabId === null ? startsAlone : null,
   };
 };

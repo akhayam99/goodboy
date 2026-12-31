@@ -82,8 +82,6 @@ mod tests {
             },
             pending: None,
             typed: 0,
-            cover: None,
-            has_unasked_change: false,
         }
     }
 
@@ -116,9 +114,6 @@ mod tests {
                     run_id: None,
                     step: read_step("st-1".into(), 1),
                     is_save: false,
-                    covered_by: None,
-                    loses_text: false,
-                    widens_save: false,
                     files: None,
                 },
             })

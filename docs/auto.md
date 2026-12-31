@@ -328,22 +328,9 @@ The runtime offers the start to the window that runs the Lead (`offerBrowserStar
 session starts it when it is on screen (`useOfferedBrowserStart`): no act can land on a tab
 nobody sees. A start that fails, a sign in page or another site brings the card.
 
-The Lead can add your own sentence in `save` when your latest message asks for a save, a send
-or a publish on that page. `coverOf` keeps it only when it is a whole sentence of that message
-that asks for it (`askedSaveOf`). It knows a few shapes of a sentence (`clauseOf`), and one
-part of the message outside them leaves no cover, so the page asks. A word that waits or holds
-back leaves none either (`isWaiting`). The shapes are "open" or "read" with the address or a
-part of the page, a verb that saves with a place on that page, and a tail like "with the text
-below". "I'll save it", "next week" and "The mail says this" fit none. The message must hold
-the address, and only that one. After "read" the sentence that saves must hold the address
-itself, since the change can be meant for another place. Your files go with it only when the
-sentence says to attach them. The card quotes the sentence and counts the files. A miss costs
-one question. That one press then asks nothing more
-([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)). Your next message, to the Lead
-or to the Scout, your answer to a question, or the reason you write with a no, closes a save
-that is not used yet as soon as you send it, also one on a card that still waits
-(`closeSavesOf`, `closeSavesSaid`), and a restart of the app closes every one: the request
-keeps `usedMessage`, so the same message never covers a second.
+A start is never a yes to a save. Every press that may save, send, publish, pay, delete or sign
+in asks on the page, at every level, also when your message asks for that very save
+([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
 
 The card holds one button and Not now (`LeadSite`), and the Scout's own page offers the same
 button. It says the goal, the steps and the site, with the whole brief folded

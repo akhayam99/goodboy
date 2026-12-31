@@ -3,7 +3,7 @@ use tauri::Url;
 use super::carried::pressed_through;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
-use super::press_words::{is_harmless_name, is_title, leaves_an_editor, says_people, sends_a_text};
+use super::press_words::{is_harmless_name, leaves_an_editor, opens_to_all, sends_a_text};
 use super::words::{is_risky, is_risky_entry, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
@@ -59,6 +59,7 @@ fn entry_asks(control: &Control, lang: &str) -> bool {
 
 fn opener_asks(control: &Control, lang: &str) -> bool {
     is_risky(&control.name)
+        || (control.role == "tab" && opens_to_all(&control.name))
         || (is_in_link(control) && control.has_hook)
         || (is_menu_entry(control) && entry_asks(control, lang))
 }
@@ -133,36 +134,6 @@ fn has_cut_name(control: &Control) -> bool {
         .any(|text| text.encode_utf16().count() >= CUT_AT)
 }
 
-fn is_pick(control: &Control, verb: Verb) -> bool {
-    let is_picking = |one: &Control| {
-        is_tick(one)
-            || matches!(
-                one.role.as_str(),
-                "option" | "menuitemcheckbox" | "menuitemradio"
-            )
-    };
-    match verb {
-        Verb::Choose => true,
-        Verb::Click | Verb::Enter => {
-            is_picking(control) || pressed_through(control, verb).iter().any(is_picking)
-        }
-        Verb::Type | Verb::Scroll | Verb::Attach => false,
-    }
-}
-
-fn may_name_people(control: &Control, verb: Verb) -> bool {
-    let is_one_line = !control.is_multiline && !says(control, is_title);
-    verb == Verb::Type
-        && (is_one_line
-            || [&control.name, &control.visible, &control.field_name]
-                .iter()
-                .any(|text| says_people(text)))
-}
-
-pub(crate) fn widens_a_save(control: &Control, verb: Verb) -> bool {
-    is_pick(control, verb) || may_name_people(control, verb)
-}
-
 fn is_harmless_button(control: &Control, lang: &str) -> bool {
     if !is_button(control) || control.is_forwarded || control.has_method || is_tick(control) {
         return false;
@@ -225,7 +196,6 @@ fn type_asks(control: &Control) -> bool {
 
 const MAX_UNASKED_CHARS: usize = 200;
 const MAX_UNASKED_CHARS_IN_LEND: usize = 1_000;
-const MAX_COVERED_CHARS: usize = 5_000;
 
 fn is_search_box(control: &Control) -> bool {
     is_search(control) && !control.is_multiline
@@ -246,7 +216,6 @@ pub(crate) struct Typing<'a> {
     pub(crate) control: &'a Control,
     pub(crate) text: &'a str,
     pub(crate) typed_before: usize,
-    pub(crate) is_cover_open: bool,
 }
 
 pub(crate) fn is_long_typing(
@@ -254,13 +223,9 @@ pub(crate) fn is_long_typing(
         control,
         text,
         typed_before,
-        is_cover_open,
     }: Typing<'_>,
 ) -> bool {
     let chars = unasked_chars(control, text);
-    if is_cover_open {
-        return chars > 0 && typed_before.saturating_add(chars) > MAX_COVERED_CHARS;
-    }
     chars > MAX_UNASKED_CHARS || is_over_the_lend(chars, typed_before)
 }
 

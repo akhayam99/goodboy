@@ -379,7 +379,6 @@ export const resolveDelegateChild = async ({
           url: browser.ask.url,
           site: browser.ask.site,
           by: browser.startsAlone,
-          ...(browser.ask.cover !== undefined && { cover: browser.ask.cover }),
         }
       : null;
   return {
@@ -415,7 +414,6 @@ export const resolveDelegateChild = async ({
             url: browserAsk.url,
             site: browserAsk.site,
             ...(lentTabId !== null && { tabId: lentTabId }),
-            ...(browserAsk.cover !== undefined && { cover: browserAsk.cover }),
           },
         }),
         mountLabel: mountLabelOf({ mount }),

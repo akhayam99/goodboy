@@ -14,8 +14,7 @@ export const startWork = ({ set, get }: SliceDeps) => {
     const before = get().browserStarts[sessionId];
     const isSame = before?.delegationId === delegationId;
     const { url, site } = isSame ? before : params;
-    const { by, cover } = params;
-    const shared = { delegationId, url, site, by, ...(cover !== undefined && { cover }) };
+    const shared = { delegationId, url, site, by: params.by };
     if (isSame && before.step !== 'failed' && before.step !== 'offered') {
       return;
     }

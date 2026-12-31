@@ -1,11 +1,8 @@
-use std::path::{Path, PathBuf};
-
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine as _;
 use serde_json::json;
 
 use super::acts::{run_checked, still_ours, Env, Pressing, Request, Script};
-use super::cover::{is_open_on, Cover};
 use super::desk::Planned;
 use super::facts::{ActOutcome, ControlRead, Verb};
 use super::files::{
@@ -15,7 +12,6 @@ use super::files::{
 use super::gate::Refusal;
 use super::text::{shown, MAX_LINE_CHARS};
 use crate::browser::lend::TabLend;
-use crate::util::native_path::canonicalize;
 
 const PIECE_BYTES: usize = 1024 * 1024;
 
@@ -63,41 +59,6 @@ fn listed_of(picked: &[Picked]) -> String {
     json!(files).to_string()
 }
 
-fn holds_all(cover: &Cover, paths: &[PathBuf]) -> bool {
-    let known: Vec<PathBuf> = cover
-        .files
-        .iter()
-        .filter_map(|file| canonicalize(Path::new(file)).ok())
-        .collect();
-    paths.iter().all(|path| known.contains(path))
-}
-
-fn covered_by(
-    env: &Env<'_>,
-    Aiming { lend, read, .. }: &Aiming<'_>,
-    picked: &[Picked],
-) -> Option<String> {
-    let cover = lend.cover.as_ref()?;
-    let paths: Vec<PathBuf> = picked.iter().map(|file| file.stamp.path.clone()).collect();
-    let is_replacing = read
-        .control
-        .as_ref()
-        .is_some_and(|control| control.loses_text);
-    let is_covered = !is_replacing
-        && !lend.has_unasked_change
-        && is_open_on(Some(cover), &read.page.url)
-        && holds_all(cover, &paths)
-        && picked.iter().all(|file| file.changed_ms <= cover.said_at)
-        && !env
-            .registry
-            .has_attached(&lend.session_id, &cover.message, &paths);
-    is_covered.then(|| cover.message.clone())
-}
-
-fn paths_of(plan: &Plan) -> Vec<PathBuf> {
-    plan.stamps.iter().map(|stamp| stamp.path.clone()).collect()
-}
-
 pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Refusal> {
     let Aiming {
         request,
@@ -127,7 +88,6 @@ pub(super) fn aim(env: &Env<'_>, aiming: Aiming<'_>) -> Result<Option<Aimed>, Re
     )?;
     let plan = Plan {
         roots: picking.roots.clone(),
-        covered_by: covered_by(env, &aiming, &picked),
         stamps: picked.into_iter().map(|file| file.stamp).collect(),
     };
     Ok(Some(Aimed {
@@ -207,19 +167,6 @@ fn stage(env: &Env<'_>, Pieces { picked, key, site }: &Pieces<'_>) -> Result<(),
     Ok(())
 }
 
-fn use_cover(env: &Env<'_>, lend: &TabLend, plan: &Plan) -> Result<(), Refusal> {
-    let Some(message) = &plan.covered_by else {
-        return Ok(());
-    };
-    match env
-        .registry
-        .note_attached(&lend.session_id, message, &paths_of(plan))
-    {
-        true => Ok(()),
-        false => Err(Refusal::Changed),
-    }
-}
-
 pub(super) fn send<'a>(
     env: &Env<'_>,
     Sending { pressing, lend }: Sending<'a>,
@@ -241,7 +188,6 @@ pub(super) fn send<'a>(
     };
     stage(env, &pieces)
         .and_then(|()| still_ours(env, pressing))
-        .and_then(|()| use_cover(env, lend, plan))
         .inspect_err(|_| staged.drop_from(env))?;
     Ok(staged)
 }

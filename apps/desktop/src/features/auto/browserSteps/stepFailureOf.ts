@@ -44,9 +44,11 @@ export const stepFailureOf = ({ what, reason, fileCount }: Params): string => {
     case 'fileRefused':
       return fileCount === 1 ? "that file can't go there" : "one of the files can't go there";
     case 'noFileField':
-      return 'this page takes no file';
+      return 'no file field was in sight';
     case 'notFileField':
       return "that isn't the file field";
+    case 'oneFileOnly':
+      return 'that field takes one file';
     case 'disabled':
       return `${thingOf({ what })} was off`;
     default: {

@@ -25,7 +25,6 @@ export const aBrowserStep = ({ what, ...rest }: StepParams): BrowserStep => ({
   lines: null,
   files: [],
   isSave: false,
-  isAsAsked: false,
   outcome: 'done',
   reason: null,
   startedAt: 0,

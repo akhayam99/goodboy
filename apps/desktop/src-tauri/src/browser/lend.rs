@@ -1,7 +1,6 @@
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Webview};
 
-use super::act::cover::Cover;
 use super::act::desk::{DeskRef, Pending};
 use super::act::rule::typed_after;
 use super::act::wire::ActView;
@@ -49,10 +48,6 @@ pub(crate) struct TabLend {
     pub(crate) pending: Option<Pending>,
     #[serde(skip)]
     pub(crate) typed: usize,
-    #[serde(skip)]
-    pub(crate) cover: Option<Cover>,
-    #[serde(skip)]
-    pub(crate) has_unasked_change: bool,
 }
 
 impl TabLend {
@@ -183,7 +178,6 @@ pub(super) struct LendParams<'a> {
     pub(super) session_id: &'a str,
     pub(super) site: Option<&'a str>,
     pub(super) start: Option<LendStart>,
-    pub(super) cover: Option<Cover>,
     pub(super) is_serving: bool,
 }
 
@@ -194,7 +188,6 @@ pub(super) fn lend_tab<R: Runtime>(
         session_id,
         site,
         start,
-        cover,
         is_serving,
     }: LendParams<'_>,
 ) -> Result<TabLend, MessageError> {
@@ -223,7 +216,7 @@ pub(super) fn lend_tab<R: Runtime>(
             now_ms: now_ms(),
         });
         if let Ok((lend, _)) = &begun {
-            registry.note_start(lend, start, cover);
+            registry.note_start(lend, start);
         }
         return told(caller, begun);
     }
@@ -325,8 +318,6 @@ mod tests {
             act: ActView::fresh(),
             pending: None,
             typed: 0,
-            cover: None,
-            has_unasked_change: false,
         }
     }
 

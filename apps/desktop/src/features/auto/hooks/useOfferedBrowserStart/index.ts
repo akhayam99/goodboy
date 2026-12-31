@@ -30,14 +30,13 @@ export const useOfferedBrowserStart = ({ sessionId, views }: Params): void => {
     if (!isWaiting || offered === null) {
       return;
     }
-    const { delegationId, url, site, by, cover } = offered;
+    const { delegationId, url, site, by } = offered;
     void startWork({
       sessionId,
       delegationId,
       url,
       site,
       by,
-      ...(cover !== undefined && { cover }),
       openTab: openOnDemand,
     });
   }, [isWaiting, offered, sessionId, startWork]);

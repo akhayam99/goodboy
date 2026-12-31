@@ -1,4 +1,3 @@
-import type { BrowserCover } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
 import type { NextAction } from '../../../../../../features/auto/chat/nextActionOf';
@@ -16,7 +15,6 @@ type CardParams = {
   readonly key: string;
   readonly step: BrowserStart['step'] | null;
   readonly by?: BrowserStart['by'];
-  readonly cover?: BrowserCover;
   readonly lend?: Partial<TabLend>;
   readonly error?: string;
   readonly site?: string;
@@ -36,7 +34,6 @@ const cardOf = ({
   key,
   step,
   by = 'hand',
-  cover,
   lend,
   error,
   site = SITE,
@@ -66,7 +63,6 @@ const cardOf = ({
         site,
         tabId: null,
         isRestarted: false,
-        ...(cover !== undefined && { cover }),
       },
     },
     start:
@@ -122,16 +118,6 @@ export const BROWSER_START_CARDS = {
     step: 'opening',
     by: 'level',
     goal: 'Put the block in the description of the refunds report',
-    cover: {
-      message: 'message-refunds',
-      saidAt: 1,
-      kind: 'save',
-      sentence:
-        'Put the block at the end of the description of the refunds report, with the top pages of last week and the two screenshots I attached.',
-      pages: [`${SITE}/reports/refunds`],
-      files: ['/scratch/one.png', '/scratch/two.png'],
-      isAgain: false,
-    },
   }),
   failed: cardOf({
     key: 'failed',

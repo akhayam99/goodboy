@@ -53,7 +53,7 @@ describe('the browser steps scenes', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: /^9 steps on acme.test/ }));
 
-    await screen.findByText('Pressed Save, as you asked');
+    await screen.findByText('Pressed Save');
     screen.getByText('Started on acme.test');
   });
 

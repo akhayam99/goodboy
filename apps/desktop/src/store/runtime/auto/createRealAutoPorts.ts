@@ -409,7 +409,6 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       const state = deps.getState();
       const isSaved = await state.enqueueAgentMessage({
         turn: { id: messageId, agentId, content: text, attachments: [], override: undefined },
-        isFromApp: true,
       });
       void deps.getState().drainAgentQueue({ sessionId, agentId });
       return isSaved;

@@ -325,7 +325,6 @@ fn plan_of(session: &Session, path: &Path) -> Plan {
     Plan {
         roots: session.roots.clone(),
         stamps: vec![session.pick(path).expect("picked").stamp],
-        covered_by: None,
     }
 }
 

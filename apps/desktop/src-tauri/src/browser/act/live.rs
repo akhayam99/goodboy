@@ -246,7 +246,6 @@ pub(crate) fn note_read<R: Runtime>(app: &AppHandle<R>, read: ReadDone<'_>) {
             run_id: read.run_id.map(str::to_string),
             site: lend.origin,
             is_save: false,
-            is_as_asked: false,
             outcome: StepOutcome::Done,
             reason: None,
             at,

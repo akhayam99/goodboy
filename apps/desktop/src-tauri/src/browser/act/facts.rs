@@ -100,7 +100,6 @@ pub(crate) struct Control {
     pub(crate) has_popup: bool,
     pub(crate) has_hook: bool,
     pub(crate) has_method: bool,
-    pub(crate) has_picks: bool,
     pub(crate) visible: String,
     pub(crate) autocomplete: String,
     pub(crate) field_name: String,
@@ -110,7 +109,6 @@ pub(crate) struct Control {
     pub(crate) form: Option<FormFacts>,
     pub(crate) surround: Surround,
     pub(crate) adds: Option<usize>,
-    pub(crate) loses_text: bool,
     pub(crate) carriers: Vec<Control>,
 }
 

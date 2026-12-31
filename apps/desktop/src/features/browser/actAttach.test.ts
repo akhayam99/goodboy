@@ -254,7 +254,7 @@ describe('a file put into a field', () => {
   it.each([
     ['its own name', 'one'],
     ['the zone around it', 'around'],
-  ])('reads the form and what the field holds through %s', async (_name, id) => {
+  ])('reads the form through %s', async (_name, id) => {
     document.body.innerHTML = `<div id="around" class="dropzone"><form method="post"
       action="https://northwind.test/upload"><input type="file" id="one" aria-label="Report"></form></div>`;
     const factsNow = async () =>
@@ -262,14 +262,8 @@ describe('a file put into a field', () => {
 
     expect(await factsNow()).toMatchObject({
       name: 'Report',
-      losesText: false,
       form: { action: 'https://northwind.test/upload' },
     });
-
-    const held = new DataTransfer();
-    held.items.add(new File(['a'], 'contract.pdf'));
-    fieldOf({ id: 'one' }).files = held.files;
-    expect(await factsNow()).toMatchObject({ losesText: true });
   });
 
   it('puts nothing in when the form behind a zone goes elsewhere after the question', async () => {

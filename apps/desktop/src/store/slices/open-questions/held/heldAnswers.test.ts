@@ -7,8 +7,6 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../storyHarness')).tauriEventModuleMock(),
 );
 
-vi.mock('../../../../shared/platform/isOffered', () => ({ isOffered: () => true }));
-
 const { markOpenQuestionAnswered, getOpenQuestionById } = vi.hoisted(() => ({
   getOpenQuestionById: vi.fn(async (): Promise<unknown> => null),
   markOpenQuestionAnswered: vi.fn(async () => true),
@@ -31,8 +29,6 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
-  storySpies,
-  stubStoryInvoke,
   type StoryStore,
 } from '../../../storyHarness';
 import { answerDraft } from '../../../../features/context/answerDraft';
@@ -71,9 +67,6 @@ const answer = ({ question, text }: AnswerParams): boolean => {
 
 const draftOf = (): string => answerDraft.of({ questionId: first.id }).ownText;
 
-const closesOfSave = () =>
-  storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'browser_saves_close');
-
 const reasonOf = (): string | null => stageInfoOf(store.getState(), session).attention;
 
 const sentTexts = (): ReadonlyArray<string> =>
@@ -92,7 +85,6 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubStoryInvoke({ browser_saves_close: null });
   localStorage.clear();
   answerOpenQuestions.mockClear();
   answerDraft.drop({ questionId: first.id });
@@ -127,13 +119,6 @@ describe('a held answer', () => {
     await store.getState().sendHeldAnswer({ questionId: first.id });
     expect(sentTexts()).toEqual(['Only the total']);
     expect(draftOf()).toBe('');
-  });
-
-  it('closes the open save of the browser as he answers, not when it goes out', () => {
-    answer({ question: first, text: 'No. Do not save anything there.' });
-
-    expect(answerOpenQuestions).not.toHaveBeenCalled();
-    expect(closesOfSave()).toEqual([['browser_saves_close', { args: { sessionId: session.id } }]]);
   });
 
   it('comes back with Undo: nothing is sent and the text is kept', async () => {

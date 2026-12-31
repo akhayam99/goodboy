@@ -40,7 +40,7 @@ export const overStepTextOf = ({ step, isWhole }: Params): string => {
   };
   switch (step.outcome) {
     case 'done':
-      return step.isAsAsked ? `${pastOf()}, as you asked` : pastOf();
+      return pastOf();
     case 'failed': {
       if (isUnsureStepOf({ step })) {
         return `${pastOf()}, the page didn't answer`;

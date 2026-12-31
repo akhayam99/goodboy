@@ -180,9 +180,6 @@ mod tests {
                         run_id: None,
                         step: read_step("st-1".into(), 3),
                         is_save: false,
-                        covered_by: None,
-                        loses_text: false,
-                        widens_save: false,
                         files: None,
                     },
                 })

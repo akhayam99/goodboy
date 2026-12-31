@@ -65,7 +65,6 @@ pub(crate) struct Stamp {
 pub(crate) struct Picked {
     pub(crate) stamp: Stamp,
     pub(crate) mime: &'static str,
-    pub(crate) changed_ms: i64,
     pub(crate) bytes: Vec<u8>,
 }
 
@@ -73,7 +72,6 @@ pub(crate) struct Picked {
 pub(crate) struct Plan {
     pub(crate) roots: Roots,
     pub(crate) stamps: Vec<Stamp>,
-    pub(crate) covered_by: Option<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -278,19 +276,6 @@ fn modified_ms_of(open: &Metadata) -> i64 {
         .unwrap_or_default()
 }
 
-#[cfg(unix)]
-fn changed_ms_of(open: &Metadata) -> i64 {
-    use std::os::unix::fs::MetadataExt;
-    open.ctime()
-        .saturating_mul(1_000)
-        .saturating_add(open.ctime_nsec() / 1_000_000)
-}
-
-#[cfg(not(unix))]
-fn changed_ms_of(open: &Metadata) -> i64 {
-    modified_ms_of(open)
-}
-
 fn wide_text_of(bytes: &[u8]) -> Option<String> {
     let read: fn([u8; 2]) -> u16 = match bytes {
         [0xff, 0xfe, ..] => u16::from_le_bytes,
@@ -396,7 +381,6 @@ fn pick(roots: &Roots, path: &Path) -> Result<Picked, FileWhy> {
             digest: Sha256::digest(&bytes).into(),
             path,
         },
-        changed_ms: changed_ms_of(&meta),
         mime: type_of(&place.relative),
         bytes,
     })

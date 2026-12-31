@@ -8,7 +8,7 @@ import { settleStart } from './settleStart';
 import { startWrites } from './startWrites';
 import type { BrowserStart } from './types';
 
-type LendStartParams = Pick<BrowserStart, 'delegationId' | 'url' | 'site' | 'by' | 'cover'> & {
+type LendStartParams = Pick<BrowserStart, 'delegationId' | 'url' | 'site' | 'by'> & {
   readonly sessionId: SessionId;
   readonly tabId: string;
   readonly claimed: LatestClaim;
@@ -22,7 +22,7 @@ export const lendStart = ({ set, get }: SliceDeps) => {
   const writes = startWrites({ set });
   return async (params: LendStartParams): Promise<void> => {
     const { sessionId, tabId, claimed, ...shared } = params;
-    const { delegationId, site, by, cover } = shared;
+    const { delegationId, site, by } = shared;
     const put = ({ step, generation = null, error = null }: PutParams): void =>
       writes.put({ sessionId, start: { ...shared, step, tabId, generation, error } });
     const outcome = await get().lendBrowserTab({
@@ -30,7 +30,6 @@ export const lendStart = ({ set, get }: SliceDeps) => {
       sessionId,
       site,
       start: by,
-      ...(cover !== undefined && { cover }),
     });
     const lend = get().browserLends[sessionId]?.[tabId];
     const isLent = lend?.origin === site;

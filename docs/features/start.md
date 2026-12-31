@@ -121,7 +121,7 @@ A run's initiative is one level from 1 to 5: how much the Lead or a workflow doe
 - **4 Asks only when unclear**: approves its own plan, changes dependencies and edits protected files.
 - **5 Free to act**: asks only on a website or where a rule says so, and closes the work. An agent that knows the product settles doubts. It opens a site you named in the browser by itself.
 
-In the browser every level still asks before it pays, deletes, signs in or publishes. A save you asked for in your own message is the one it does without asking again.
+In the browser every level still asks before it saves, sends, publishes, pays, deletes or signs in.
 
 A higher level never asks for more than a lower one.
 

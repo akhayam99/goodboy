@@ -4,9 +4,6 @@ import { listAutoDelegations, type AutoDelegation } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { writeAutoLevel } from '../level/writeAutoLevel';
 import type { SiteAnswer } from '../ports';
-import { coverOf } from './coverOf';
-import { readOwnPages } from './readOwnPages';
-import { readSessionWork } from './readSessionWork';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -19,7 +16,6 @@ import {
 
 const SITE = 'https://reports.acme.test';
 const PAGE = `${SITE}/refunds`;
-const SAVE = 'Put the block at the end of the description.';
 
 type SetupParams = {
   readonly level: AutoLevel;
@@ -141,80 +137,6 @@ describe('when work in the browser starts without the card', () => {
     expect((await lastRowOf({ world: restarted })).state).toBe('awaiting_confirm');
     expect(restarted.state.ports.browserStarts).toEqual([]);
   });
-});
-
-describe('the one save he asked for', () => {
-  const text = `Open ${PAGE} and read it. ${SAVE}`;
-
-  it('takes with it the files of that message by their whole path, and no other file', async () => {
-    const world = await setup({ level: 5, text: 'go on', child: { browser: undefined } });
-    const attached = {
-      id: 'att-1',
-      kind: 'file',
-      fileName: 'report.pdf',
-      mimeType: 'application/pdf',
-      relPath: '.goodboy/attachments/att-1-report.pdf',
-    } as const;
-    await world.runtime.say({
-      treeId: world.treeId,
-      text: 'look',
-      images: [{ ...attached, id: 'att-0', dir: '/scratch/old' }],
-    });
-    await world.runtime.say({
-      treeId: world.treeId,
-      text,
-      images: [
-        { ...attached, dir: '/scratch/acme/' },
-        { ...attached, id: 'att-2' },
-      ],
-    });
-
-    const { messages } = await readSessionWork({
-      db: world.state.world.db,
-      sessionId: AUTO_SEED_SESSION,
-    });
-
-    expect(messages.map(({ files }) => files)).toEqual([
-      [],
-      ['/scratch/old/.goodboy/attachments/att-1-report.pdf'],
-      ['/scratch/acme/.goodboy/attachments/att-1-report.pdf'],
-    ]);
-    const last = messages.at(-1);
-    const filesOf = (quote: string): ReadonlyArray<string> | undefined =>
-      coverOf({
-        quote,
-        address: PAGE,
-        work: {
-          messages: last === undefined ? [] : [{ ...last, text: `Open ${PAGE}. ${quote}` }],
-          delegations: [],
-        },
-      })?.files;
-    expect(filesOf(SAVE)).toEqual([]);
-    expect(filesOf('Put the file in the description.')).toEqual(last?.files);
-  });
-
-  it.each([
-    ['a wait at the end of his message', `${text} Wait for my ok before you save.`],
-    ['two pages in his message', `${text} Compare it with ${SITE}/orders.`],
-  ])('is not covered with %s', async (_name, said) => {
-    const world = await setup({ level: 5, text: said, child: { save: SAVE } });
-
-    expect(startsOf({ world })).toEqual(['level']);
-    expect((await lastRowOf({ world })).request['browser']).not.toHaveProperty('cover');
-  });
-
-  it('carries when he said it, so a later word of his closes it', async () => {
-    const world = await setup({ level: 5, text, child: { save: SAVE } });
-    const { messages } = await readSessionWork({
-      db: world.state.world.db,
-      sessionId: AUTO_SEED_SESSION,
-    });
-
-    expect(messages.at(-1)?.saidAt).toBeGreaterThan(0);
-    expect((await lastRowOf({ world })).request['browser']).toMatchObject({
-      cover: { saidAt: messages.at(-1)?.saidAt },
-    });
-  });
 
   it('asks on a site he refused before a restart, whatever he said yes to after', async () => {
     const world = await setup({ level: 5, text: NAMED });
@@ -233,165 +155,5 @@ describe('the one save he asked for', () => {
 
     expect(outcome).toMatchObject({ isOk: true });
     expect(startsOf({ world })).toEqual([]);
-  });
-
-  it('goes with the start: his sentence, his message and the page he named', async () => {
-    const world = await setup({ level: 5, text, child: { save: SAVE } });
-    const cover = {
-      message: 'outbox-acme',
-      saidAt: expect.any(Number),
-      sentence: SAVE,
-      kind: 'save',
-      pages: [PAGE],
-      files: [],
-      isAgain: false,
-    };
-
-    expect(world.state.ports.browserStarts).toMatchObject([{ url: PAGE, site: SITE, cover }]);
-    const row = await lastRowOf({ world });
-    expect(row.request['browser']).toEqual({ url: PAGE, site: SITE, cover });
-
-    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-7' });
-    expect((await lastRowOf({ world })).request['browser']).toEqual({
-      url: PAGE,
-      site: SITE,
-      tabId: 'live-7',
-      cover,
-    });
-  });
-
-  it.each([
-    ['a sentence he did not write', { save: 'Publish the report.' }, text],
-    ['a page he did not name', { save: SAVE, browser: `${SITE}/orders` }, text],
-    ['a whole site', { save: SAVE, browser: SITE }, `Open ${SITE}. ${SAVE}`],
-    ['no quote', {}, text],
-  ])('is not covered with %s', async (_name, child, said) => {
-    const world = await setup({ level: 5, text: said, child });
-    expect((await lastRowOf({ world })).request['browser']).not.toHaveProperty('cover');
-  });
-
-  it('is in his latest message, never in an earlier one', async () => {
-    const world = await setup({ level: 5, text, child: { save: SAVE } });
-    await world.runtime.say({ treeId: world.treeId, text: `Read ${PAGE} again.` });
-    await world.runtime.settled();
-    const outcome = await autoDelegates({
-      world,
-      requestId: 'request-2',
-      spec: [{ job: 'scout', brief: 'add the block again', browser: PAGE, save: SAVE }],
-    });
-
-    expect(outcome).toMatchObject({ isOk: true });
-    const browser = (await lastRowOf({ world })).request['browser'];
-    expect(browser).toMatchObject({ url: PAGE });
-    expect(browser).not.toHaveProperty('cover');
-  });
-});
-
-describe('a restart in the middle of a covered save', () => {
-  const text = `Open ${PAGE} and read it. ${SAVE}`;
-
-  const restartedAt = async (): Promise<RuntimeWorld> => {
-    const world = await setup({ level: 5, text, child: { save: SAVE } });
-    const row = await lastRowOf({ world });
-    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-7' });
-    await world.runtime.settled();
-    world.state.ports.liveRuns.clear();
-    const restarted = restartedWorld({ world });
-    await restarted.runtime.recover(world.treeId);
-    await restarted.runtime.settled();
-    return restarted;
-  };
-
-  it('keeps which message was used and never the right to save', async () => {
-    const world = await restartedAt();
-    const row = await lastRowOf({ world });
-
-    expect(row.request['browser']).toEqual({
-      url: PAGE,
-      site: SITE,
-      isRestarted: true,
-      usedMessage: 'outbox-acme',
-    });
-    expect(startsOf({ world })).toEqual([]);
-
-    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-9' });
-    expect((await lastRowOf({ world })).request['browser']).toEqual({
-      url: PAGE,
-      site: SITE,
-      tabId: 'live-9',
-      usedMessage: 'outbox-acme',
-    });
-  });
-
-  it('asks for the next work on that site, and marks the save as one of before', async () => {
-    const world = await restartedAt();
-    const waiting = await lastRowOf({ world });
-    await world.runtime.confirm({ delegationId: waiting.id, decision: 'confirm', tabId: 'live-9' });
-    await world.runtime.settled();
-    const id = world.state.ports.childTurns[0]?.childAgentId ?? '';
-    await childTurnEnds({ world, index: 0, text: `Read it.\n<<step-done id="${id}">>` });
-    const outcome = await autoDelegates({
-      world,
-      requestId: 'request-again',
-      spec: [{ job: 'scout', brief: 'add the block', browser: PAGE, save: SAVE }],
-    });
-
-    expect(outcome).toMatchObject({ isOk: true });
-    expect(startsOf({ world })).toEqual([]);
-    expect((await lastRowOf({ world })).request['browser']).toMatchObject({
-      cover: { message: 'outbox-acme', isAgain: true },
-    });
-  });
-});
-
-describe('a new message from him', () => {
-  const closedOf = ({ world }: WorldParams): number => world.state.ports.closedSaves.length;
-
-  it('closes the save of the message before, and a message of the app does not', async () => {
-    const world = await setup({ level: 5, text: NAMED });
-    const before = closedOf({ world });
-    await world.runtime.say({ treeId: world.treeId, text: 'Allowed.', origin: 'permission' });
-    expect(closedOf({ world })).toBe(before);
-
-    await world.runtime.say({ treeId: world.treeId, text: 'No.', origin: 'answers' });
-    expect(closedOf({ world })).toBe(before + 1);
-
-    await world.runtime.say({ treeId: world.treeId, text: 'wait' });
-    expect(world.state.ports.closedSaves.slice(before + 1)).toEqual([AUTO_SEED_SESSION]);
-  });
-
-  it('takes the save off a card that still waits for him', async () => {
-    const world = await setup({
-      level: 4,
-      text: `Open ${PAGE} and read it. ${SAVE}`,
-      child: { save: SAVE },
-    });
-    expect((await lastRowOf({ world })).request['browser']).toHaveProperty('cover');
-
-    await world.runtime.say({ treeId: world.treeId, text: 'Do not save anything there.' });
-    await world.runtime.settled();
-
-    const row = await lastRowOf({ world });
-    expect(row.state).toBe('awaiting_confirm');
-    expect(row.request['browser']).toEqual({ url: PAGE, site: SITE });
-  });
-
-  it.each([
-    ['closes it with his words to a running agent', 'user', 1],
-    ['keeps it with the words of the Lead to that agent', 'auto-message', 0],
-  ] as const)('%s', async (_name, from, closes) => {
-    const world = await setup({ level: 5, text: NAMED });
-    const row = await lastRowOf({ world });
-    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-7' });
-    await world.runtime.settled();
-    const before = closedOf({ world });
-    await world.runtime.continueChild({
-      childAgentId: row.childAgentId,
-      text: 'stop there',
-      from,
-      isBusy: true,
-    });
-
-    expect(closedOf({ world }) - before).toBe(closes);
   });
 });

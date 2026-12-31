@@ -4,13 +4,11 @@ use tauri::Url;
 
 use super::attach::{self, picked_names, Aimed, Aiming, Sending};
 use super::carried::{labels_of, pressed_through, sender_of};
-use super::cover::{covers, is_open_on, CoverParams};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::files::PickParams;
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
 use super::never::{origin_of_text, Never};
-use super::rule::widens_a_save;
 use super::sign_in::is_sign_in_page;
 use super::step::{
     is_saving, reason_of, step_of, StepNote, StepNow, StepOutcome, StepParams, StepReason,
@@ -285,7 +283,7 @@ fn judged_of(
         read,
     }: Judging<'_>,
 ) -> Result<(Judged, Planned, Ask), Refusal> {
-    let mut judged = judge(JudgeInput {
+    let judged = judge(JudgeInput {
         page: &read.page,
         control: read.control.as_ref(),
         verb: request.verb,
@@ -294,20 +292,9 @@ fn judged_of(
         option: request.option,
         to: request.to,
         typed_before: lend.typed,
-        is_cover_open: !lend.has_unasked_change && is_open_on(lend.cover.as_ref(), &read.page.url),
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
     let (label, also) = labels_of(read.control.as_ref(), request.verb);
-    let is_covered = judged.is_ask
-        && read.control.as_ref().is_some_and(|control| {
-            covers(CoverParams {
-                cover: lend.cover.as_ref(),
-                control,
-                verb: request.verb,
-                url: &read.page.url,
-                has_unasked_change: lend.has_unasked_change,
-            })
-        });
     let aimed = attach::aim(
         env,
         Aiming {
@@ -316,15 +303,6 @@ fn judged_of(
             read,
         },
     )?;
-    let is_file_covered = aimed
-        .as_ref()
-        .is_some_and(|aimed| aimed.plan.covered_by.is_some());
-    judged.is_ask = judged.is_ask && !is_covered && !is_file_covered;
-    let covered_by = lend
-        .cover
-        .as_ref()
-        .filter(|_| is_covered)
-        .map(|cover| cover.message.clone());
     let step = step_for(env, request, read.control.as_ref());
     let mut planned = Planned {
         generation: lend.generation,
@@ -343,15 +321,6 @@ fn judged_of(
             .control
             .as_ref()
             .is_some_and(|control| is_saving(sender_of(control, request.verb), request.verb)),
-        covered_by,
-        loses_text: read
-            .control
-            .as_ref()
-            .is_some_and(|control| control.loses_text),
-        widens_save: read
-            .control
-            .as_ref()
-            .is_some_and(|control| widens_a_save(control, request.verb)),
         files: None,
     };
     let file_text = aimed.as_ref().map(Aimed::question_text);
@@ -406,7 +375,6 @@ struct Over<'a> {
     step: StepNow,
     run_id: Option<String>,
     is_save: bool,
-    is_as_asked: bool,
     outcome: StepOutcome,
     reason: Option<StepReason>,
 }
@@ -437,7 +405,6 @@ fn step_over(env: &Env<'_>, over: Over<'_>) {
             run_id: over.run_id,
             site: over.lend.origin.clone(),
             is_save: over.is_save,
-            is_as_asked: over.is_as_asked,
             outcome: over.outcome,
             reason: over.reason,
             at: env.clock_ms(),
@@ -456,7 +423,6 @@ fn over_of<'a>(lend: &'a TabLend, planned: &Planned, pressed: &Result<Done, Refu
         step: planned.step.clone(),
         run_id: planned.run_id.clone(),
         is_save: planned.is_save,
-        is_as_asked: planned.is_as_asked(),
         outcome,
         reason,
     }
@@ -489,7 +455,6 @@ fn note_refused(
             step: step_for(env, request, control),
             run_id: actor.run_id.clone(),
             is_save: false,
-            is_as_asked: false,
             outcome: StepOutcome::Failed,
             reason: Some(reason),
         },
@@ -677,7 +642,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         to: planned.to.as_deref().unwrap_or_default(),
         expect: &planned.bound,
         site: &lend.origin,
-        is_asked: ask_id.is_some() || planned.is_as_asked(),
+        is_asked: ask_id.is_some(),
     };
     let note_sign_in = |refusal: &Refusal| {
         if *refusal == Refusal::SignIn {
@@ -694,17 +659,6 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
                 held.count_typed(planned.unasked, ask_id.is_some());
             }
         });
-    }
-    if planned.loses_text || planned.widens_save {
-        env.registry.note_unasked_change(tab_id);
-    }
-    if planned.widens_save {
-        env.registry.close_cover_of(tab_id);
-    }
-    if let Some(message) = &planned.covered_by {
-        if !env.registry.spend_cover(&lend.session_id, message) {
-            return Err(Refusal::Changed);
-        }
     }
     let staged = attach::send(
         env,

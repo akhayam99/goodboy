@@ -369,7 +369,7 @@ if (!['release', 'leave', 'unstage'].includes(op) && location.origin !== site)
   return json({ error: 'away' });
 
 if (op === 'controls' && ref) {
-  if (!target || !isSeen(target)) return json({ page: pageOf(), error: 'gone' });
+  if (!target || !isListable(target)) return json({ page: pageOf(), error: 'gone' });
   const facts = { ref, ...factsOf(target, true) };
   const value = capped(wholeOf(target)) || facts.value;
   return json({ page: pageOf(), controls: [{ ...facts, value }] });
@@ -389,15 +389,12 @@ if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
   const facts = factsOf(judged);
-  const changed = isFiling
-    ? { losesText: fileNamesOf(judged).length > 0 }
-    : changeOf(target, text, to);
+  const changed = isFiling ? {} : changeOf(target, text, to);
   const control = {
     ref,
     ...facts,
     name: facts.name || nameOf(target),
     whole: capped(wholeOf(judged)),
-    hasPicks: hasPicksOf(target),
     ...changed,
   };
   return json({ page, control, bound: keep(printOf(judged)) });

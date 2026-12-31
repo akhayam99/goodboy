@@ -28,7 +28,6 @@ fn lend_site(
             session_id,
             site: Some(site),
             start: None,
-            cover: None,
             is_serving: true,
         },
     )

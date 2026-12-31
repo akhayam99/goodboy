@@ -153,7 +153,6 @@ fn a_question_is_no_step_until_it_is_answered() {
     answered(&yes, true);
     let step = only(&yes);
     assert_eq!((step.outcome, step.is_save), (StepOutcome::Done, true));
-    assert!(!step.is_as_asked);
     assert_eq!(yes.lend().expect("lent").act.now, None);
 
     let no = Rig::new(true, control("Send invoice"));

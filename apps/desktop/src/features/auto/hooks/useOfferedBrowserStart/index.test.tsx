@@ -31,17 +31,6 @@ import { useOfferedBrowserStart } from '.';
 
 const SITE = 'https://reports.acme.test';
 const PAGE = `${SITE}/refunds`;
-const SENTENCE = 'Put the block at the end of the description.';
-const COVER = {
-  message: 'message-1',
-  saidAt: 1,
-  sentence: SENTENCE,
-  kind: 'save',
-  pages: [PAGE],
-  files: [],
-  isAgain: false,
-} as const;
-
 const scout = aDelegation({ key: 'scout', role: 'scout', state: 'awaiting_confirm' });
 const waiting = aView({ phase: 'waiting', delegations: [scout] });
 
@@ -51,7 +40,6 @@ const offered: OfferStartParams = {
   url: PAGE,
   site: SITE,
   by: 'level',
-  cover: COVER,
 };
 
 const lendOf = (): TabLend => ({
@@ -82,7 +70,7 @@ const Probe = ({ views }: ProbeProps) => {
         choices: [],
         browser: null,
       }}
-      ask={{ url: PAGE, site: SITE, tabId: null, isRestarted: false, cover: COVER }}
+      ask={{ url: PAGE, site: SITE, tabId: null, isRestarted: false }}
     />
   );
 };
@@ -113,7 +101,7 @@ afterEach(() => {
 });
 
 describe('work in the browser the runtime offers to start', () => {
-  it('starts once, with who allowed it and the save he asked for, and says so', async () => {
+  it('starts once, with who allowed it, and says so', async () => {
     render(<Probe views={[waiting]} />);
     screen.getByRole('button', { name: 'Open reports.acme.test' });
     expect(lendCalls()).toHaveLength(0);
@@ -128,10 +116,8 @@ describe('work in the browser the runtime offers to start', () => {
         sessionId: FIXTURE_SESSION,
         site: SITE,
         start: 'level',
-        cover: COVER,
       },
     });
-    screen.getByText(new RegExp(SENTENCE));
   });
 
   it('waits for the work it was offered for', async () => {
@@ -173,6 +159,6 @@ describe('work in the browser the runtime offers to start', () => {
     stubStoryInvoke({ browser_tab_lend: lendOf });
     act(() => retry.click());
     await waitFor(() => expect(lendCalls()).toHaveLength(2));
-    expect(lendCalls()[1]?.[1]).toMatchObject({ args: { start: 'hand', cover: COVER } });
+    expect(lendCalls()[1]?.[1]).toMatchObject({ args: { start: 'hand' } });
   });
 });

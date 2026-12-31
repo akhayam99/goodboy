@@ -93,7 +93,6 @@ pub(crate) struct JudgeInput<'a> {
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
     pub(crate) typed_before: usize,
-    pub(crate) is_cover_open: bool,
     pub(crate) is_passkey_busy: bool,
 }
 
@@ -114,7 +113,6 @@ pub(crate) fn judge(
         option,
         to,
         typed_before,
-        is_cover_open,
         is_passkey_busy,
     }: JudgeInput<'_>,
 ) -> Result<Judged, Refusal> {
@@ -187,7 +185,6 @@ pub(crate) fn judge(
             control,
             text: written,
             typed_before,
-            is_cover_open,
         });
     Ok(Judged {
         is_ask,
@@ -316,8 +313,6 @@ mod tests {
             },
             pending: None,
             typed: 0,
-            cover: None,
-            has_unasked_change: false,
         }
     }
 
@@ -441,9 +436,6 @@ mod tests {
                     run_id: None,
                     step: read_step("st-1".into(), 1),
                     is_save: false,
-                    covered_by: None,
-                    loses_text: false,
-                    widens_save: false,
                     files: None,
                 },
             })
@@ -490,7 +482,6 @@ mod tests {
             option: None,
             to: None,
             typed_before: 0,
-            is_cover_open: false,
             is_passkey_busy: false,
         })
     }
@@ -602,7 +593,6 @@ mod tests {
             option: None,
             to: None,
             typed_before: 0,
-            is_cover_open: false,
             is_passkey_busy: false,
         });
         let wrong = judge(JudgeInput {
@@ -614,7 +604,6 @@ mod tests {
             option: Some("Paid"),
             to: None,
             typed_before: 0,
-            is_cover_open: false,
             is_passkey_busy: false,
         });
         assert_eq!(none, Err(Refusal::NoOption));

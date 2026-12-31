@@ -583,19 +583,20 @@ fn a_button_that_takes_text_or_names_its_own_method_or_has_a_cut_name_asks() {
 }
 
 #[test]
-fn a_tick_a_choice_and_an_option_are_picks_and_a_field_is_not() {
-    let label = Control {
-        tag: "label".into(),
-        kind: "checkbox".into(),
-        ..button("Anyone can edit")
+fn a_tab_that_opens_the_page_to_everyone_asks() {
+    let tab = |name: &str| Control {
+        role: "tab".into(),
+        ..button(name)
     };
-    let option = Control {
-        role: "option".into(),
-        ..button("Public")
-    };
-    assert!(is_pick(&label, Verb::Click));
-    assert!(is_pick(&option, Verb::Click));
-    assert!(is_pick(&input("", "Visibility"), Verb::Choose));
-    assert!(!is_pick(&input("text", "Title"), Verb::Type));
-    assert!(!is_pick(&button("Edit"), Verb::Click));
+    for name in [
+        "Public",
+        "Anyone with the link",
+        "Pubblico",
+        "\u{d6}ffentlich",
+    ] {
+        assert!(asks(&tab(name), Verb::Click), "{name}");
+    }
+    for name in ["All", "Members", "Details"] {
+        assert!(!asks(&tab(name), Verb::Click), "{name}");
+    }
 }

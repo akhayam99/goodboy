@@ -1,7 +1,6 @@
 use serde::Deserialize;
 use tauri::{Manager, Runtime, Webview};
 
-use super::act::cover::Cover;
 use super::console::{self, ConsoleRead, Cursor};
 use super::favicon::{self, BrowserFavicons, TabFavicon};
 use super::find::{self, FindOutcome};
@@ -184,8 +183,6 @@ pub(crate) struct TabLendArgs {
     site: Option<String>,
     #[serde(default)]
     start: Option<LendStart>,
-    #[serde(default)]
-    cover: Option<Cover>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -790,7 +787,6 @@ pub async fn browser_tab_lend(
             session_id: &args.session_id,
             site: args.site.as_deref(),
             start: args.start,
-            cover: args.cover,
             is_serving: crate::query_bridge::is_serving(),
         },
     )
@@ -811,11 +807,6 @@ pub async fn browser_site_refuse(
     args: RefuseSiteArgs,
 ) -> Result<(), MessageError> {
     site_answers::refuse_site(&webview, &args)
-}
-
-#[tauri::command]
-pub async fn browser_saves_close(webview: Webview, args: SessionArgs) -> Result<(), MessageError> {
-    site_answers::close_saves(&webview, &args.session_id)
 }
 
 #[tauri::command]

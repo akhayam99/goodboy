@@ -1099,7 +1099,6 @@ pub fn run() {
             browser::act::commands::browser_act_answer,
             browser::commands::browser_tab_take_back,
             browser::commands::browser_site_refuse,
-            browser::commands::browser_saves_close,
             browser::commands::browser_site_answers,
             browser::commands::browser_tab_lends,
             browser::commands::browser_session_close,

@@ -5,17 +5,13 @@ use serde_json::{json, Value};
 
 use super::*;
 use crate::browser::act::acts::{answer, Answer, Answering};
-use crate::browser::act::cover::Cover;
+use crate::browser::act::desk::DeskRefusal;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::files::{PickParams, Roots};
 use crate::browser::act::gate::Refusal;
-use crate::browser::act::press_words::SaveKind;
 use crate::browser::act::step::{reason_of, StepOutcome, StepReason, StepWhat};
 use crate::browser::act::wire::AskEnd;
-use crate::browser::site_answers::LendStart;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, AWAY};
-
-const PAGE: &str = "https://acme.test/orders";
 
 fn file_field() -> Value {
     with(
@@ -50,8 +46,8 @@ impl Bench {
         path
     }
 
-    fn attach_on(&self, page: &dyn Page, paths: &[PathBuf]) -> Result<Answer, BridgeError> {
-        self.rig.run_on(page, |env| {
+    fn attach(&self, paths: &[PathBuf]) -> Result<Answer, BridgeError> {
+        self.rig.run(|env| {
             act(
                 env,
                 &actor(),
@@ -71,10 +67,6 @@ impl Bench {
         })
     }
 
-    fn attach(&self, paths: &[PathBuf]) -> Result<Answer, BridgeError> {
-        self.attach_on(&self.rig.page, paths)
-    }
-
     fn asked(&self, paths: &[PathBuf]) -> String {
         match self.attach(paths).expect("asks") {
             Answer::Asked(id) => id,
@@ -82,43 +74,28 @@ impl Bench {
         }
     }
 
+    fn answer_on(
+        &self,
+        page: &dyn Page,
+        ask_id: &str,
+        is_allowed: bool,
+    ) -> Result<(), DeskRefusal> {
+        self.rig.run_on(page, |env| {
+            answer(
+                env,
+                Answering {
+                    tab_id: "t1",
+                    session_id: "s1",
+                    ask_id,
+                    is_allowed,
+                },
+            )
+        })
+    }
+
     fn say(&self, ask_id: &str, is_allowed: bool) {
-        self.rig
-            .run(|env| {
-                answer(
-                    env,
-                    Answering {
-                        tab_id: "t1",
-                        session_id: "s1",
-                        ask_id,
-                        is_allowed,
-                    },
-                )
-            })
+        self.answer_on(&self.rig.page, ask_id, is_allowed)
             .expect("answers");
-    }
-
-    fn cover(&self, page: &str, files: &[PathBuf]) {
-        self.cover_said_at(page, files, crate::util::now_ms() + 1_000);
-    }
-
-    fn cover_said_at(&self, page: &str, files: &[PathBuf], said_at: i64) {
-        let lend = self.rig.lend().expect("lent");
-        self.rig.registry.note_start(
-            &lend,
-            Some(LendStart::Level),
-            Some(Cover {
-                message: "m1".into(),
-                kind: SaveKind::Save,
-                pages: vec![page.into()],
-                files: files
-                    .iter()
-                    .map(|file| file.to_string_lossy().into_owned())
-                    .collect(),
-                is_again: false,
-                said_at,
-            }),
-        );
     }
 
     fn sent(&self) -> usize {
@@ -214,62 +191,6 @@ fn a_file_that_changed_between_the_question_and_the_yes_is_not_sent_and_asks_aga
 }
 
 #[test]
-fn the_files_of_the_message_go_with_its_save_once_and_leave_the_save_unspent() {
-    let bench = Bench::new(file_field());
-    let path = bench.write("report.pdf", "report");
-    bench.cover(PAGE, std::slice::from_ref(&path));
-
-    assert!(!is_asked(
-        &bench.attach(std::slice::from_ref(&path)).expect("attaches")
-    ));
-    assert!(bench.rig.events.steps.borrow()[0].is_as_asked);
-    assert!(is_asked(&bench.attach(&[path]).expect("asks")));
-
-    let saving = bench.rig.registry.spend_cover("s1", "m1");
-    assert!(saving, "the save is still there to spend");
-}
-
-#[test]
-fn a_cover_of_another_page_or_without_every_file_asks() {
-    let elsewhere = Bench::new(file_field());
-    let path = elsewhere.write("report.pdf", "report");
-    elsewhere.cover("https://acme.test/orders/42", std::slice::from_ref(&path));
-    assert!(is_asked(&elsewhere.attach(&[path]).expect("asks")));
-
-    let partly = Bench::new(file_field());
-    let named = partly.write("report.pdf", "report");
-    let other = partly.write("shot.png", "shot");
-    partly.cover(PAGE, std::slice::from_ref(&named));
-    assert!(is_asked(&partly.attach(&[named, other]).expect("asks")));
-}
-
-#[test]
-fn a_file_written_again_after_his_message_asks() {
-    let bench = Bench::new(file_field());
-    let path = bench.write("report.pdf", "report");
-    bench.cover_said_at(
-        PAGE,
-        std::slice::from_ref(&path),
-        crate::util::now_ms() - 60_000,
-    );
-
-    assert!(is_asked(&bench.attach(&[path]).expect("asks")));
-}
-
-#[test]
-fn a_field_that_holds_a_file_asks_and_so_does_the_save_after_it() {
-    let bench = Bench::new(with(file_field(), &[("losesText", json!(true))]));
-    let path = bench.write("report.pdf", "report");
-    bench.cover(PAGE, std::slice::from_ref(&path));
-
-    let ask_id = bench.asked(std::slice::from_ref(&path));
-    bench.say(&ask_id, true);
-
-    assert_eq!(bench.sent(), 1);
-    assert!(bench.rig.lend().expect("lent").has_unasked_change);
-}
-
-#[test]
 fn a_page_with_no_file_field_says_so_in_the_step() {
     let bench = Bench::new(file_field());
     let path = bench.write("report.pdf", "report");
@@ -308,10 +229,10 @@ fn a_refused_file_asks_nothing_and_says_which_one_in_the_step() {
 
 #[test]
 fn a_field_that_does_not_fit_is_said_before_anyone_is_asked() {
-    for (error, says) in [
-        ("too_many", "takes one file"),
-        ("not_accepted", "this kind of file"),
-        ("no_file_field", "takes no file"),
+    for (error, says, reason) in [
+        ("too_many", "takes one file", StepReason::OneFileOnly),
+        ("not_accepted", "this kind of file", StepReason::FileRefused),
+        ("no_file_field", "takes no file", StepReason::NoFileField),
     ] {
         let bench = Bench::new(file_field());
         let path = bench.write("report.pdf", "report");
@@ -325,6 +246,7 @@ fn a_field_that_does_not_fit_is_said_before_anyone_is_asked() {
         let refused = bench.attach(&[path]).expect_err("refused");
 
         assert!(refused.message.contains(says), "{}", refused.message);
+        assert_eq!(bench.rig.events.steps.borrow()[0].reason, Some(reason));
         assert!(bench.rig.lend().expect("lent").act.ask.is_none());
     }
 }
@@ -370,7 +292,7 @@ fn a_sign_in_page_a_tab_away_and_a_form_to_another_site_take_no_file() {
 fn a_tab_that_left_or_a_lend_taken_back_while_pieces_travel_gets_no_file() {
     let bench = Bench::new(file_field());
     let path = bench.write("report.pdf", "report");
-    bench.cover(PAGE, std::slice::from_ref(&path));
+    let ask_id = bench.asked(&[path]);
     let rival = Rival {
         fake: &bench.rig.page,
         registry: &bench.rig.registry,
@@ -380,7 +302,7 @@ fn a_tab_that_left_or_a_lend_taken_back_while_pieces_travel_gets_no_file() {
         },
     };
 
-    assert!(bench.attach_on(&rival, &[path]).is_err());
+    let _ = bench.answer_on(&rival, &ask_id, true);
 
     assert_eq!(bench.sent(), 0);
     assert!(bench.rig.page.ops().contains(&"unstage".to_string()));

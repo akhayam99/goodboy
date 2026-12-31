@@ -2,7 +2,7 @@ import type { BrowserAsk } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import { fullHostOf } from '../../browser/fullHostOf';
 import { DecisionAsk } from '../../decisions/decisionSurfaces';
-import { ALONE_ASKERS, RESTARTED, actNoteOf } from '../chat/browserStartWords';
+import { ACT_NOTE, ALONE_ASKERS, RESTARTED } from '../chat/browserStartWords';
 import { useBrowserStart } from '../chat/hooks/useBrowserStart';
 import type { NextAction } from '../chat/nextActionOf';
 import { ProposalText } from './ProposalText';
@@ -26,7 +26,7 @@ export const LeadSite = ({ id, sessionId, action, ask }: Props) => {
       tone={aloneBy === null ? 'warning' : 'info'}
       question={aloneBy === null ? `Open ${host}?` : `Opening ${host}`}
       short={aloneBy === null ? 'A site waits for you' : `Opening ${host}`}
-      detail={<ProposalText words={action.words} note={actNoteOf({ cover: ask.cover })} />}
+      detail={<ProposalText words={action.words} note={ACT_NOTE} />}
       main={
         model.label === null || aloneBy !== null
           ? null

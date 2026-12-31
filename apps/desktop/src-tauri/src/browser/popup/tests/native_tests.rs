@@ -14,11 +14,9 @@ use tauri::{
 };
 
 use crate::browser::act::acts::Actor;
-use crate::browser::act::cover::Cover;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::files::{PickParams, Roots};
 use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
-use crate::browser::act::press_words::SaveKind;
 use crate::browser::guard::label_of;
 use crate::browser::host::{close_session, close_tab, open_tab, OpenTab, TabBounds};
 use crate::browser::lend::{announce_ends, EndReason};
@@ -29,7 +27,6 @@ use crate::browser::popup::{
 };
 use crate::browser::profile::ProfileId;
 use crate::browser::registry::{BrowserRegistry, SiteLend, TabFacts};
-use crate::browser::site_answers::LendStart;
 use crate::browser::BrowserProfiles;
 use crate::platform::web_act::{run_act, ActCall};
 use crate::query_bridge::protocol::BridgeError;
@@ -819,46 +816,26 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     probe.end("notes");
 }
 
-fn a_scout_saves_once_when_the_person_asked_for_it(probe: &Probe) {
+fn a_scout_shows_where_it_presses_and_every_save_asks(probe: &Probe) {
     let scout = lent(probe, "draft", "/draft");
-    let lend = probe.registry().lend_of(&scout.tab).expect("lent");
     let drawn = "document.querySelectorAll('html > div[aria-hidden=true]').length";
-    probe.registry().note_start(
-        &lend,
-        Some(LendStart::Level),
-        Some(Cover {
-            message: "m1".into(),
-            kind: SaveKind::Save,
-            pages: vec![format!("{}/draft", probe.sites.site)],
-            files: vec![],
-            is_again: false,
-            said_at: 5,
-        }),
-    );
-
     let looked = scout
         .click(&scout.ref_of("Preview"))
         .expect("a harmless press");
     assert_eq!(looked["state"], "done");
     assert_eq!(probe.eval(&scout.tab, "looked"), 1);
     assert_eq!(probe.eval(&scout.tab, drawn), 1);
-    let long = format!("First line\n{}", "Northwind ".repeat(150));
-    let typed = scout
-        .write("Description", &long, Some("all"))
-        .expect("types without a question");
-    assert_eq!(typed["state"], "done", "{typed}");
     let save = scout.ref_of("Save changes");
-    assert_eq!(
-        scout.click(&save).expect("the save he asked for")["state"],
-        "done"
-    );
+    let first = scout.click(&save).expect("asks");
+    assert_eq!(first["state"], "asked", "{first}");
+    assert_eq!(probe.eval(&scout.tab, "saved.length"), 0);
+    scout.answered(&first, true);
     assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
-    let again = scout.click(&save).expect("asks");
+    let again = scout.click(&save).expect("asks again");
     assert_eq!(again["state"], "asked", "{again}");
     assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
-    println!("ok the save a person asked for is pressed once, and the next one asks");
+    println!("ok every save asks, also the second one");
 
-    probe.registry().close_saves(&lend.session_id, 9);
     probe.eval(
         &scout.tab,
         "document.body.insertAdjacentHTML('beforeend','<dialog id=box><button type=button>Show more</button></dialog>'),box.showModal(),1",
@@ -1100,7 +1077,7 @@ fn drive(probe: &Probe) {
     an_agent_press(probe);
     a_scout_works_in_a_lent_tab(probe);
     a_scout_never_wipes_a_field(probe);
-    a_scout_saves_once_when_the_person_asked_for_it(probe);
+    a_scout_shows_where_it_presses_and_every_save_asks(probe);
     a_scout_presses_what_a_person_allowed(probe);
     a_scout_attaches_what_a_person_allowed(probe);
     refusals(probe);

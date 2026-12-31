@@ -29,6 +29,7 @@ export type BrowserStepReason =
   | 'fileRefused'
   | 'noFileField'
   | 'notFileField'
+  | 'oneFileOnly'
   | 'noAnswer'
   | 'disabled';
 
@@ -42,7 +43,6 @@ export type BrowserStepFacts = {
   readonly lines: number | null;
   readonly files: ReadonlyArray<string>;
   readonly isSave: boolean;
-  readonly isAsAsked: boolean;
   readonly outcome: BrowserStepOutcome;
   readonly reason: BrowserStepReason | null;
   readonly startedAt: number;

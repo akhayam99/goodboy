@@ -57,11 +57,9 @@ export const startsAloneOf = ({
   if (level !== WHOLE_LEVEL) {
     return null;
   }
-  const { delegations, messages } = work;
+  const { delegations, texts } = work;
   if (answer === undefined && hasLostAnswer({ site, delegations, isEmpty: answers.length === 0 })) {
     return null;
   }
-  const isHis =
-    own.sites.includes(site) || isSiteNamedIn({ site, texts: messages.map(({ text }) => text) });
-  return isHis ? 'level' : null;
+  return own.sites.includes(site) || isSiteNamedIn({ site, texts }) ? 'level' : null;
 };

@@ -338,7 +338,6 @@ pub(super) fn code_of(
 mod app_pages;
 mod attach;
 mod carried;
-mod covered;
 mod flow;
 mod lifetime;
 mod press;

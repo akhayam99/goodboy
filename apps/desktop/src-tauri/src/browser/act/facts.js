@@ -219,8 +219,7 @@ const changeOf = (e, text, to) => {
   const held = wholeOf(e);
   if (text === '' && to === '') return {};
   const [before, after] = [held, text].map((one) => [...clean(one, Infinity)]);
-  const isLosingMore = to === 'all' && holdsMore(e);
-  if (to !== 'all' || held === '') return { adds: [...text].length, losesText: isLosingMore };
+  if (to !== 'all' || held === '') return { adds: [...text].length };
   let head = 0;
   while (head < before.length && before[head] === after[head]) head += 1;
   let tail = 0;
@@ -229,10 +228,7 @@ const changeOf = (e, text, to) => {
     before[before.length - 1 - tail] === after[after.length - 1 - tail]
   )
     tail += 1;
-  return {
-    adds: Math.max(0, after.length - head - tail),
-    losesText: isLosingMore || !after.join('').includes(before.join('')),
-  };
+  return { adds: Math.max(0, after.length - head - tail) };
 };
 
 const isListed = (f) => {
@@ -480,29 +476,6 @@ const surroundOf = (e) => {
   if (!box) return { hasField: false, buttons: [] };
   if (!surrounds.has(box)) surrounds.set(box, readSurround(box));
   return surrounds.get(box);
-};
-
-const isSelectPicked = (e) => {
-  const options = [...get(e, 'options')];
-  const kept = options.filter((o) => get(o, 'defaultSelected'));
-  const first = get(e, 'multiple') ? [] : options.slice(0, 1);
-  const before = kept.length > 0 ? kept.slice(get(e, 'multiple') ? 0 : -1) : first;
-  return options.some((o) => !!get(o, 'selected') !== before.includes(o));
-};
-
-const isPicked = (e) => {
-  if (isTag(e, 'select')) return isSelectPicked(e);
-  if (!isTag(e, 'input') || !['checkbox', 'radio'].includes(get(e, 'type'))) return false;
-  return !!get(e, 'checked') !== !!get(e, 'defaultChecked');
-};
-
-const hasPicksOf = (e) => {
-  const { subject } = around(e);
-  const form = formOf(subject);
-  const box =
-    form ?? pathOf(e).find((node) => isElement(node) && matches(node, AROUND)) ?? document;
-  const nested = rootsOf(box).flatMap((r) => queryAll(r, 'input,select'));
-  return [...(form ? elementsOf(form) : []), ...nested].some(isPicked);
 };
 
 const needsClick = (e) => {

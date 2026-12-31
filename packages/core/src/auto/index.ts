@@ -69,7 +69,6 @@ export { browserActLineOf } from './browserActLineOf';
 export { ONE_BROWSER_LINE } from './oneBrowserLine';
 export { withoutBrowserActLine } from './withoutBrowserActLine';
 export { browserAskOf, type BrowserAsk } from './browserAskOf';
-export type { BrowserCover } from './browserCoverOf';
 export { browserStartOf } from './browserStartOf';
 export { NOT_RESTARTED_REASON, REPLACED_REASON } from './declineReasons';
 export { isAdmissionPlanGateOn } from './isAdmissionPlanGateOn';

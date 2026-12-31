@@ -23,8 +23,6 @@ export const startedRequestOf = ({
     url: site === ask.site ? ask.url : `${site}/`,
     site,
     tabId,
-    ...(ask.cover !== undefined && { cover: ask.cover }),
-    ...(ask.usedMessage !== undefined && { usedMessage: ask.usedMessage }),
   },
   kickoff: [
     textFieldOf({ source: request, key: 'kickoff' }) ?? '',

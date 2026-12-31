@@ -51,7 +51,6 @@ fn lend_as(
             session_id,
             site: None,
             start: None,
-            cover: None,
             is_serving: true,
         },
     )
@@ -202,7 +201,6 @@ fn refuses_a_browser_page_that_asks_to_lend_a_tab() {
             session_id: SESSION,
             site: None,
             start: None,
-            cover: None,
             is_serving: true,
         },
     );
@@ -273,7 +271,6 @@ fn refuses_to_lend_when_the_bridge_is_not_serving() {
             session_id: SESSION,
             site: None,
             start: None,
-            cover: None,
             is_serving: false,
         },
     );

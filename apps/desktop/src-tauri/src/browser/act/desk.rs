@@ -19,9 +19,6 @@ pub(crate) struct Planned {
     pub(crate) run_id: Option<String>,
     pub(crate) step: StepNow,
     pub(crate) is_save: bool,
-    pub(crate) covered_by: Option<String>,
-    pub(crate) loses_text: bool,
-    pub(crate) widens_save: bool,
     pub(crate) files: Option<Plan>,
 }
 
@@ -89,14 +86,6 @@ pub(crate) fn is_open(pending: &Option<Pending>) -> bool {
 }
 
 impl Planned {
-    pub(crate) fn is_as_asked(&self) -> bool {
-        self.covered_by.is_some()
-            || self
-                .files
-                .as_ref()
-                .is_some_and(|plan| plan.covered_by.is_some())
-    }
-
     pub(crate) fn is_turn_over(&self) -> bool {
         self.turn.is_some_and(|turn| !turn.is_live())
     }
@@ -246,9 +235,6 @@ mod tests {
             run_id: Some("run-7".into()),
             step: read_step("st-1".into(), 5),
             is_save: false,
-            covered_by: None,
-            loses_text: false,
-            widens_save: false,
             files: None,
         }
     }

@@ -292,9 +292,7 @@ export const prepareRetry = async ({
     }
     revises = { artifactId, expectedRevision: live.revision };
   }
-  const asked = browserAskOf({ request: original.request });
-  const browser = child.browser ?? asked?.url;
-  const save = child.save ?? asked?.cover?.sentence;
+  const browser = child.browser ?? browserAskOf({ request: original.request })?.url;
   const synthetic: DelegateChildSpec = {
     role: revises === null ? role : null,
     title: textFieldOf({ source: original.request, key: 'title' }),
@@ -324,7 +322,6 @@ export const prepareRetry = async ({
     isUserAsked: false,
     step: textFieldOf({ source: original.request, key: 'step' }),
     ...(browser !== undefined && { browser }),
-    ...(save !== undefined && { save }),
   };
   return { kind: 'resolve', child: synthetic, original, continueWith, note };
 };

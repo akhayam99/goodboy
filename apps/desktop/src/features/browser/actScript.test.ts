@@ -687,67 +687,21 @@ describe('what typing would change', () => {
 
   it('counts only the characters the field did not hold', async () => {
     expect(await changeOf('one two four three', 'all')).toMatchObject({ adds: 5 });
-    expect(await changeOf(' and four', 'end')).toMatchObject({ adds: 9, losesText: false });
-  });
-
-  it('says when a text leaves out something the field held', async () => {
-    expect(await changeOf('zero one two three four', 'all')).toMatchObject({ losesText: false });
-    expect(await changeOf('one three', 'all')).toMatchObject({ losesText: true });
-    expect(await changeOf('', 'all')).toMatchObject({ losesText: true });
+    expect(await changeOf(' and four', 'end')).toMatchObject({ adds: 9 });
   });
 });
 
-describe('what a save would carry with it', () => {
-  const picksOf = async (html: string): Promise<unknown> => {
+describe('a button that names its own way to send', () => {
+  const saveOf = async (html: string): Promise<unknown> => {
     document.body.innerHTML = html;
     return (await factsOf({ name: 'Save' })).control;
   };
-  const select = (inside: string): string =>
-    `<form><select aria-label="Visibility">${inside}</select><button>Save</button></form>`;
 
-  it('sees a tick and a choice that are not as the page sent them', async () => {
-    expect(
-      await picksOf('<form><input type="checkbox" checked><button>Save</button></form>'),
-    ).toMatchObject({ hasPicks: false });
-    expect(await picksOf(select('<option>Team</option><option>Public</option>'))).toMatchObject({
-      hasPicks: false,
-    });
-
-    document.body.innerHTML = select('<option selected>Team</option><option>Public</option>');
-    const box = document.querySelector('select');
-    if (box !== null) {
-      box.selectedIndex = 1;
-    }
-    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
-
-    document.body.innerHTML = '<input type="checkbox" aria-label="Anyone"><button>Save</button>';
-    const tick = document.querySelector('input');
-    if (tick !== null) {
-      tick.checked = true;
-    }
-    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
-  });
-
-  it('sees a choice inside a part of the form that the page keeps to itself', async () => {
-    document.body.innerHTML = '<form><div id="own"></div><button>Save</button></form>';
-    const own = document.getElementById('own')?.attachShadow({ mode: 'open' });
-    if (own !== undefined) {
-      own.innerHTML = '<input type="checkbox" aria-label="Anyone">';
-    }
-    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: false });
-
-    const tick = own?.querySelector('input');
-    if (tick != null) {
-      tick.checked = true;
-    }
-    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
-  });
-
-  it('says when a button names its own way to send', async () => {
-    expect(await picksOf('<button data-method="delete">Save</button>')).toMatchObject({
+  it('is told apart from a plain one', async () => {
+    expect(await saveOf('<button data-method="delete">Save</button>')).toMatchObject({
       hasMethod: true,
     });
-    expect(await picksOf('<button onclick="go()">Save</button>')).toMatchObject({
+    expect(await saveOf('<button onclick="go()">Save</button>')).toMatchObject({
       hasMethod: false,
     });
   });

@@ -18,7 +18,6 @@ export const noteOpened = ({ set, get }: SliceDeps) => {
         lines: null,
         files: [],
         isSave: false,
-        isAsAsked: false,
         outcome: 'done',
         reason: null,
         startedAt: at,

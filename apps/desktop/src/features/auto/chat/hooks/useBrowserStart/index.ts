@@ -121,7 +121,6 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
         url: ask.url,
         site: ask.site,
         by: 'hand',
-        ...(ask.cover !== undefined && { cover: ask.cover }),
         openTab: openSiteTab,
       });
     }
@@ -138,7 +137,6 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       url: ask.url,
       site: ask.site,
       by: 'hand',
-      ...(ask.cover !== undefined && { cover: ask.cover }),
       openTab: async ({ url }) => {
         openLiveTab({ sessionId, tabId });
         await browserHost.navigate({ tabId, url });

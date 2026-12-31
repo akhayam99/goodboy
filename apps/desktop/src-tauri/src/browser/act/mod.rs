@@ -3,7 +3,6 @@ mod attach;
 mod carried;
 pub(crate) mod commands;
 pub(crate) mod controls;
-pub(crate) mod cover;
 pub(crate) mod desk;
 mod entry_words;
 pub(crate) mod facts;

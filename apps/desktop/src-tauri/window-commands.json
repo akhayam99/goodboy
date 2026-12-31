@@ -84,7 +84,6 @@
     "browser_passkey_remove",
     "browser_pick",
     "browser_profile_isolation",
-    "browser_saves_close",
     "browser_session_close",
     "browser_session_tab_rows_delete",
     "browser_site_answers",

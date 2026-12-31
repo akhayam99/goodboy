@@ -84,19 +84,6 @@ describe('a child that works in the browser', () => {
     expect(given.hash).not.toBe(plain.hash);
   });
 
-  it('keeps the sentence of the person that asks for a save', () => {
-    const save = 'Add the block to the report.';
-    const given = parsed({ browser: 'https://acme.test/report', extra: { save } });
-    const other = parsed({ browser: 'https://acme.test/report', extra: { save: 'Send it.' } });
-    if (given.kind !== 'ok' || other.kind !== 'ok') {
-      throw new Error('expected two children');
-    }
-    expect(given.children[0]).toMatchObject({ save });
-    expect(given.hash).not.toBe(other.hash);
-    const plain = parsed({ browser: undefined, extra: { save } });
-    expect(plain.kind === 'ok' && 'save' in (plain.children[0] ?? {})).toBe(false);
-  });
-
   it('carries an address on a continue', () => {
     expect(
       parseDelegateSpec({
@@ -177,11 +164,6 @@ describe('the browser ask kept on a request', () => {
     expect(
       browserAskOf({ request: { browser: { ...browser, tabId: 'live-9', isRestarted: true } } }),
     ).toEqual({ ...browser, tabId: 'live-9', isRestarted: true });
-    expect(browserAskOf({ request: { browser: { ...browser, usedMessage: 'm1' } } })).toMatchObject(
-      {
-        usedMessage: 'm1',
-      },
-    );
     expect(browserAskOf({ request: {} })).toBeNull();
     expect(browserAskOf({ request: { browser: 'https://acme.test' } })).toBeNull();
   });

@@ -31,9 +31,12 @@ const EDIT = browserStepsOf([
 
 const SAVED = [
   ...EDIT,
-  ...browserStepsOf([{ what: 'click', label: 'Save', isSave: true, isAsAsked: true }]).map(
-    (step) => ({ ...step, stepId: 'step-save', startedAt: 170_000, at: 171_000 }),
-  ),
+  ...browserStepsOf([{ what: 'click', label: 'Save', isSave: true }]).map((step) => ({
+    ...step,
+    stepId: 'step-save',
+    startedAt: 170_000,
+    at: 171_000,
+  })),
 ];
 
 const FAILED = browserStepsOf([

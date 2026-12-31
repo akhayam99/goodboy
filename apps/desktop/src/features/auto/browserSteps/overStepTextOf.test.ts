@@ -28,7 +28,6 @@ const DONE: ReadonlyArray<Case> = [
   ['Attached 2 files to Images', { what: 'attach', label: 'Images', files: ['a.png', 'b.png'] }],
   ['Attached 1 file to Images', { what: 'attach', label: 'Images', files: ['a.png'] }],
   ['Pressed Save', { what: 'click', label: 'Save', isSave: true }],
-  ['Pressed Save, as you asked', { what: 'click', label: 'Save', isSave: true, isAsAsked: true }],
   ['Pressed a button', { what: 'click', label: null }],
   ['Pressed a button', { what: 'click', label: '  ' }],
   ['Opened a link', { what: 'follow', label: '' }],
@@ -55,8 +54,9 @@ const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'noAnswer'>, string>> 
   away: 'the tab was on another site',
   never: 'only you can do that',
   fileRefused: "one of the files can't go there",
-  noFileField: 'this page takes no file',
+  noFileField: 'no file field was in sight',
   notFileField: "that isn't the file field",
+  oneFileOnly: 'that field takes one file',
   disabled: 'the button was off',
 };
 
@@ -138,7 +138,7 @@ describe('the words of a step', () => {
     );
   });
 
-  it('keeps a name that copies the words of a covered save inside quote marks', () => {
+  it('keeps a name that speaks to the person inside quote marks', () => {
     expect(textOf({ what: 'click', label: 'Save as you asked' })).toBe(
       'Pressed "Save as you asked"',
     );

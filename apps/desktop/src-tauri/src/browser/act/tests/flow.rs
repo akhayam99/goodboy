@@ -660,3 +660,22 @@ impl Page for LostAnswer<'_> {
         self.0.rest(step);
     }
 }
+
+#[test]
+fn only_the_characters_a_field_did_not_hold_count_as_long() {
+    let long = "a".repeat(2_000);
+    let long_field = |adds: usize| {
+        with(
+            field_in_a_form("textarea", "", true),
+            &[("holds", json!(1_950)), ("adds", json!(adds))],
+        )
+    };
+    let is_asked = |adds: usize| {
+        let rig = Rig::new(true, long_field(adds));
+        let answer = rig.act_at(Verb::Type, Some(&long), Some("all"));
+        matches!(answer.expect("types or asks"), Answer::Asked(_))
+    };
+
+    assert!(!is_asked(50));
+    assert!(is_asked(2_000));
+}
