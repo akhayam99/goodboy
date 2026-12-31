@@ -176,15 +176,20 @@ asks for it (`OUTCOME_EXPECTED_NOTE`). The Lead writes one only to answer a
 question about the state of the work. A turn of the Lead that only decides is one
 line of at most 120 characters, a turn that answers the user at most 5 lines
 (`READING_ORDER_RULE`).
-`core/auto/outcome.ts` owns it: `parseOutcomeLine` takes the last block,
+`packages/core/src/context/scanOutcome.ts` is the one reader of the marker. On it,
+`core/auto/outcome.ts` builds the rest: `parseOutcomeLine` takes the last block,
 `stripOutcomeLine` removes the blocks from the prose, `outcomeLineOf` decides the
-line shown.
+line shown. `stripControlMarkers` uses the same reader, so a title, a preview and
+the prose hide the same text.
 
-Markers are read tolerantly, because models mistype the close: an `outcome` word
+Markers are read tolerantly, because models mistype them: an `outcome` word
 led by up to six `<` or `/` and closed by up to three `>` is a marker, a slash
 makes it a close, a second open ends the block, a stray close is dropped, and an
-open with nothing after it hides the rest. The scan is one linear walk with no
-regular expression. `AssistantText` strips the outcome before other markers.
+open with nothing after it hides the rest. A marker may carry attributes
+(`<<outcome verdict="not_ok">>`), with any quotes or none, up to 600 characters:
+they belong to the marker and are never shown, also while the stream is cut in
+the middle of one. The scan is one linear walk. `AssistantText` strips the
+outcome before other markers.
 
 The model never overrides the facts: red checks give "Checks failed: n", and a
 failed, declined or put back push gives `publishTextOf`'s "Not pushed" text. With
