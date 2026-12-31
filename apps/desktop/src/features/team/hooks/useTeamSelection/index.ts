@@ -1,8 +1,8 @@
 import type { TeamThreadKey } from '@goodboy/types';
 import { useCallback, useState } from 'react';
 import type { TeamRow } from '../../rows/teamRowTypes';
-import { teamGroupRowsOf } from '../../view/teamGroupRowsOf';
 import type { TeamGroupKey, TeamOpen } from '../../view/teamGroupTypes';
+import { teamListOf } from '../../view/teamListOf';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
 
 type Params = {
@@ -12,20 +12,18 @@ type Params = {
 
 type Picked = TeamThreadKey & {
   readonly group: TeamGroupKey;
-  readonly keys: ReadonlyArray<string>;
+  readonly heldTs: ReadonlyMap<string, string>;
   readonly replyAsks: number;
-};
-
-type ListParams = {
-  readonly rows: ReadonlyArray<TeamRow>;
-  readonly picked: Picked;
+  readonly askAsks: number;
 };
 
 export type TeamSelection = {
   readonly thread: TeamThreadKey | null;
   readonly group: TeamGroupKey | null;
   readonly listed: ReadonlyArray<TeamRow>;
+  readonly heldTs: ReadonlyMap<string, string>;
   readonly replyAsks: number;
+  readonly askAsks: number;
   readonly leftKey: string | null;
   readonly open: TeamOpen;
   readonly leave: () => void;
@@ -37,21 +35,18 @@ type AskedParams = {
 };
 
 const NO_ROWS: ReadonlyArray<TeamRow> = [];
+const NOTHING_HELD: ReadonlyMap<string, string> = new Map();
 
 const pickedOf = ({ asked }: AskedParams): Picked | null =>
-  asked === null ? null : { ...asked, group: `channel:${asked.channelId}`, keys: [], replyAsks: 0 };
-
-const readerRowsOf = ({ rows, picked }: ListParams): ReadonlyArray<TeamRow> => {
-  const openKey = teamRowKeyOf(picked);
-  const inGroup = teamGroupRowsOf({ rows, group: picked.group });
-  const grouped = new Set(inGroup.map((row) => teamRowKeyOf(row)));
-  const byKey = new Map(rows.map((row) => [teamRowKeyOf(row), row]));
-  const kept = picked.keys.flatMap((key) => {
-    const row = byKey.get(key);
-    return row !== undefined && (grouped.has(key) || key === openKey) ? [row] : [];
-  });
-  return [...kept, ...inGroup.filter((row) => !picked.keys.includes(teamRowKeyOf(row)))];
-};
+  asked === null
+    ? null
+    : {
+        ...asked,
+        group: `channel:${asked.channelId}`,
+        heldTs: NOTHING_HELD,
+        replyAsks: 0,
+        askAsks: 0,
+      };
 
 export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
   const [picked, setPicked] = useState(() => pickedOf({ asked }));
@@ -63,39 +58,49 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
       setPicked(pickedOf({ asked }));
     }
   }
-  const listed = picked === null ? NO_ROWS : readerRowsOf({ rows, picked });
+  const heldTs = picked?.heldTs ?? NOTHING_HELD;
+  const openKey = picked === null ? null : teamRowKeyOf(picked);
+  const listed =
+    picked === null || openKey === null
+      ? NO_ROWS
+      : teamListOf({ rows, group: picked.group, openKey, heldTs });
+  const arrived = listed.filter((row) => !heldTs.has(teamRowKeyOf(row)));
+  if (asked === answered && picked !== null && arrived.length > 0) {
+    const added = arrived.map((row) => [teamRowKeyOf(row), row.lastTs] as const);
+    setPicked({
+      ...picked,
+      heldTs: new Map(picked.group === 'forYou' ? [...added, ...heldTs] : [...heldTs, ...added]),
+    });
+  }
 
   const open = useCallback<TeamOpen>(
-    ({ row: { channelId, threadTs }, group, isReplying = false }) =>
-      setPicked((current) => {
-        const inOrder =
-          current?.group === group
-            ? readerRowsOf({ rows, picked: current })
-            : teamGroupRowsOf({ rows, group });
-        const keys = inOrder.map((row) => teamRowKeyOf(row));
-        const replyAsks = isReplying ? (current?.replyAsks ?? 0) + 1 : 0;
-        return { channelId, threadTs, group, keys, replyAsks };
-      }),
-    [rows],
+    ({ row: { channelId, threadTs }, group, isReplying = false, isAsking = false }) =>
+      setPicked((current) => ({
+        channelId,
+        threadTs,
+        group,
+        heldTs: current?.group === group ? current.heldTs : NOTHING_HELD,
+        replyAsks: isReplying ? (current?.replyAsks ?? 0) + 1 : 0,
+        askAsks: isAsking ? (current?.askAsks ?? 0) + 1 : 0,
+      })),
+    [],
   );
 
   const leave = useCallback(() => {
-    const keys = listed.map((row) => teamRowKeyOf(row));
+    const index = listed.findIndex((row) => teamRowKeyOf(row) === openKey);
+    const next = listed[index + 1] ?? listed[index - 1];
     setPicked((current) => {
-      if (current === null || picked === null || teamRowKeyOf(current) !== teamRowKeyOf(picked)) {
+      if (current === null || teamRowKeyOf(current) !== openKey) {
         return current;
       }
-      const index = keys.indexOf(teamRowKeyOf(current));
-      const next = listed[index + 1] ?? listed[index - 1];
       if (next === undefined) {
         return null;
       }
       const { channelId, threadTs } = next;
-      return { ...current, channelId, threadTs, keys, replyAsks: 0 };
+      return { ...current, channelId, threadTs, replyAsks: 0, askAsks: 0 };
     });
-  }, [picked, listed]);
+  }, [listed, openKey]);
 
-  const openKey = picked === null ? null : teamRowKeyOf(picked);
   const close = useCallback(() => {
     setLeftKey(openKey);
     setPicked(null);
@@ -105,7 +110,9 @@ export const useTeamSelection = ({ rows, asked }: Params): TeamSelection => {
     thread: picked,
     group: picked?.group ?? null,
     listed,
+    heldTs,
     replyAsks: picked?.replyAsks ?? 0,
+    askAsks: picked?.askAsks ?? 0,
     leftKey,
     open,
     leave,

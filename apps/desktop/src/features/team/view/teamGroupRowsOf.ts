@@ -16,7 +16,5 @@ export const teamGroupRowsOf = ({ rows, group }: Params): ReadonlyArray<TeamRow>
     return rows.filter((row) => row.kind === 'direct' && row.place === 'channel');
   }
   const channelId = group.slice(CHANNEL.length);
-  return rows
-    .filter((row) => row.channelId === channelId)
-    .sort((left, right) => (left.lastTs > right.lastTs ? -1 : 1));
+  return rows.filter((row) => row.channelId === channelId);
 };

@@ -10,6 +10,8 @@ export type TeamMessage = {
   readonly userId: string | null;
   readonly robotName: string | null;
   readonly isRobot: boolean;
+  readonly isPostedByApp: boolean;
+  readonly isAttachmentText: boolean;
   readonly text: string;
   readonly fileNames: ReadonlyArray<string>;
   readonly subtype: string | null;

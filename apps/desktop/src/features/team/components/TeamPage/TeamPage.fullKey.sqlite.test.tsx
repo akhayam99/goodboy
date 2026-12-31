@@ -76,6 +76,8 @@ const draw = ({ asked = null, config, ...stub }: DrawParams) => {
 const forYou = async () => within(await screen.findByRole('region', { name: 'For you' }, WAIT));
 const openRow = async (name: RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }, WAIT));
+const openAside = async () =>
+  fireEvent.click(await screen.findByRole('button', { name: 'Ask, only you see it' }, WAIT));
 const reader = () => screen.findByRole('article', { name: 'Thread in #payments-api' }, WAIT);
 
 beforeAll(async () => {
@@ -138,6 +140,7 @@ describe('Team with a key that reads more', () => {
     await openRow(/^Open Ada in #payments-api.*refund/);
 
     await reader();
+    await openAside();
     fireEvent.click(await screen.findByRole('button', { name: 'Start a session' }, WAIT));
 
     const goal = await screen.findByRole('textbox', { name: 'Session goal' }, WAIT);
@@ -178,8 +181,7 @@ describe('Team with a key that reads more', () => {
     await openRow(/^Open Ada/);
 
     await screen.findByRole('article', { name: 'Messages with Ada' }, WAIT);
-    fireEvent.click(await screen.findByRole('button', { name: 'Reply' }, WAIT));
-    fireEvent.change(screen.getByRole('textbox', { name: 'Reply to Ada' }), {
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Reply to Ada' }, WAIT), {
       target: { value: 'on it' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Send to Ada' }));
@@ -233,23 +235,28 @@ describe('Team with a key that reads more', () => {
     linkSessions({ externalId: 'D0:0', count: 1 });
     await openTalk();
 
-    await screen.findByRole('button', { name: 'Open session' }, WAIT);
-    fireEvent.click(screen.getByRole('button', { name: 'Start a session' }));
+    await screen.findByRole('button', { name: 'Open the session Work 1' }, WAIT);
+    await openAside();
+    fireEvent.click(await screen.findByRole('button', { name: 'Start a session' }, WAIT));
 
     const goal = await screen.findByRole('textbox', { name: 'Session goal' }, WAIT);
     expect(goal).toHaveProperty('value', 'Slack messages\n\nAda: lunch?');
     expect(screen.queryByRole('combobox', { name: 'Link to a session' })).toBeNull();
   });
 
-  it('closes the sheet once a direct message started its session, so no press starts it twice', async () => {
+  it('closes the form once a direct message started its session, so no press starts it twice', async () => {
     await openTalk();
+    await openAside();
     fireEvent.click(await screen.findByRole('button', { name: 'Start a session' }, WAIT));
-    const sheet = await screen.findByRole('dialog', { name: 'Start a session' }, WAIT);
+    const sheet = await screen.findByRole('region', { name: 'Start a session' }, WAIT);
 
     fireEvent.click(within(sheet).getByRole('button', { name: /^Start a session/ }));
 
-    await screen.findByRole('button', { name: 'Open session' }, WAIT);
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull(), WAIT);
+    await screen.findByRole('button', { name: /^Open the session/ }, WAIT);
+    await waitFor(
+      () => expect(screen.queryByRole('region', { name: 'Start a session' })).toBeNull(),
+      WAIT,
+    );
     const { sessions, sessionExternalTasks } = useAppStore.getState();
     expect(sessions.map(({ goal }) => goal)).toEqual(['Slack messages']);
     expect(
@@ -267,15 +274,11 @@ describe('Team with a key that reads more', () => {
     linkSessions({ externalId: 'D0:0', count: 12 });
     await openTalk();
 
-    const linked = within(
-      await screen.findByRole('group', { name: 'Sessions on this task' }, WAIT),
-    );
-    expect(linked.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Work 12',
-      'Work 11',
-      'Work 10',
-    ]);
-    screen.getByRole('button', { name: 'Start a session' });
+    fireEvent.click(await screen.findByRole('combobox', { name: 'Open one of 3 sessions' }, WAIT));
+    const linked = await screen.findAllByRole('option', undefined, WAIT);
+    expect(linked.map((item) => item.textContent)).toEqual(['Work 12', 'Work 11', 'Work 10']);
+    await openAside();
+    await screen.findByRole('button', { name: 'Start a session' }, WAIT);
   });
 
   it('starts one session from a thread, then only opens it', async () => {
@@ -283,8 +286,11 @@ describe('Team with a key that reads more', () => {
     draw({ channels: [threads()] });
     await openRow(/^Open Ada in #payments-api.*refund/);
 
-    await screen.findByRole('button', { name: 'Open session' }, WAIT);
+    await screen.findByRole('button', { name: 'Open the session Work 1' }, WAIT);
+    await openAside();
+    await screen.findByRole('button', { name: 'Create a task' }, WAIT);
     expect(screen.queryByRole('button', { name: 'Start a session' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Link to a session' })).toBeNull();
   });
 
   it('follows the channel of a mention found elsewhere, and draws nothing else of it', async () => {

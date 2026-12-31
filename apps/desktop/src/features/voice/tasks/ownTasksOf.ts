@@ -92,7 +92,7 @@ export const ownTasksOf = async ({
   if (isMine && provider === 'bitbucket' && scope.bitbucket?.accountId == null) {
     return { rows: [], pool, tracker: { ...tracker, failure: 'no-person' } };
   }
-  if (isAnswered || !scope.connected.includes(provider)) {
+  if (isAnswered || ask.isHeldOnly === true || !scope.connected.includes(provider)) {
     return { rows: fits, pool, tracker };
   }
   const answer = await askHost({ scope, ask, isMine, provider });

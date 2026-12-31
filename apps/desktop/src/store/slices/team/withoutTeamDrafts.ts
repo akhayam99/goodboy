@@ -4,7 +4,7 @@ import { withoutWorkspaceKeys } from './withoutWorkspaceKeys';
 
 type TeamDrafts = Pick<
   TeamState,
-  'teamReplies' | 'teamReactions' | 'teamChats' | 'teamTasks' | 'teamAsks'
+  'teamReplies' | 'teamReactions' | 'teamChats' | 'teamAsides' | 'teamTasks' | 'teamAsks'
 >;
 
 type Params = {
@@ -16,6 +16,7 @@ export const withoutTeamDrafts = ({ state, workspaceId }: Params): TeamDrafts =>
   teamReplies: withoutWorkspaceKeys({ record: state.teamReplies, workspaceId }),
   teamReactions: withoutWorkspaceKeys({ record: state.teamReactions, workspaceId }),
   teamChats: withoutWorkspaceKeys({ record: state.teamChats, workspaceId }),
+  teamAsides: withoutWorkspaceKeys({ record: state.teamAsides, workspaceId }),
   teamTasks: withoutWorkspaceKeys({ record: state.teamTasks, workspaceId }),
   teamAsks: withoutWorkspaceKeys({ record: state.teamAsks, workspaceId }),
 });

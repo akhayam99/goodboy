@@ -120,7 +120,7 @@ If Slack doesn't answer, or something on the network answers in its place, Goodb
 
 ### Slack signature
 
-Let people in a thread see when an agent wrote a reply. Under **Signature** in the Slack settings, the note under agent messages reads "Written with Goodboy" by default, and you can change the text or switch it off.
+Let people in a thread see when an agent wrote a reply. Under **Signature** in the Slack settings, the note under agent messages reads "Written with Goodboy" by default, and you can change the text or switch it off. A reply you draft in Team has its own, [Sign replies](team.md#reply-and-react). **How you write**, under the signature, holds [the way your drafts are written](team.md#drafts-in-your-own-way).
 
 ### Images from your tools
 

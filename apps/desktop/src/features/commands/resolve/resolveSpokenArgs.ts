@@ -37,6 +37,13 @@ export const resolveSpokenArgs: ResolveArgs = async ({
       resolved[argName] = pickedValue;
       continue;
     }
+    if (spec.fromScreen !== undefined) {
+      const shown = screen[spec.fromScreen] ?? null;
+      if (shown !== null) {
+        resolved[argName] = shown;
+      }
+      continue;
+    }
     const given = raw[argName];
     const objectKind = objectKindOf({ kind: spec.kind });
     const screenValue =

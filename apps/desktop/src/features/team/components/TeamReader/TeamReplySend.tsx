@@ -8,6 +8,7 @@ type Props = {
   readonly canSend: boolean;
   readonly canSendAgain: boolean;
   readonly isBusy: boolean;
+  readonly isCalm: boolean;
   readonly onSend: () => void;
   readonly onMend: (params: SlackMendParams) => void;
   readonly onOpen: () => Promise<void>;
@@ -19,6 +20,7 @@ export const TeamReplySend = ({
   canSend,
   canSendAgain,
   isBusy,
+  isCalm,
   onSend,
   onMend,
   onOpen,
@@ -29,8 +31,8 @@ export const TeamReplySend = ({
       {isMendFirst ? null : (
         <Button
           size="sm"
-          variant={canSendAgain ? 'primary' : 'secondary'}
-          className="min-w-0"
+          variant={canSendAgain && !isCalm ? 'primary' : 'secondary'}
+          className="min-w-0 max-w-full"
           isBusy={isBusy}
           busyLabel="Sending"
           disabled={!canSend}
@@ -42,7 +44,7 @@ export const TeamReplySend = ({
       {fix === null ? null : (
         <SlackFixButton
           fix={fix}
-          variant={canSendAgain && !isMendFirst ? 'secondary' : 'primary'}
+          variant={isCalm || (canSendAgain && !isMendFirst) ? 'secondary' : 'primary'}
           onMend={onMend}
           onOpen={onOpen}
         />

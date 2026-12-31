@@ -12,6 +12,7 @@ export type TaskSource = {
   readonly title: string;
   readonly quote: string;
   readonly quoteName: string;
+  readonly linkName: string;
 };
 
 export type TaskHost = {
@@ -52,6 +53,7 @@ export type RememberedContainer = {
 
 export type TaskMadeParams = {
   readonly task: CreatedTask;
+  readonly isFormOver: boolean;
 };
 
 export type TaskShareParams = {

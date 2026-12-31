@@ -44,7 +44,7 @@ export const threads = () =>
     threads: [mention, second, third, chatter].map((message) => threadOf({ messages: [message] })),
   });
 
-export type Handlers = Readonly<Record<string, (args: unknown) => unknown>>;
+export type Handlers = Parameters<typeof stubStoryInvoke>[0];
 
 type StubParams = {
   readonly channels: ReadonlyArray<TeamChannel>;

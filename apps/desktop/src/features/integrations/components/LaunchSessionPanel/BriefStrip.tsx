@@ -17,7 +17,9 @@ type Props = {
 export const BriefStrip = ({ source, entry, isShowingBrief, onToggle, onRetry }: Props) => (
   <div className="flex min-h-6 items-center gap-2 px-2">
     <IntegrationGlyph provider={source.provider} size="xs" />
-    <span className="shrink-0 font-mono text-meta text-muted-foreground">{source.identifier}</span>
+    <span className="min-w-0 truncate font-mono text-meta text-muted-foreground">
+      {source.identifier}
+    </span>
     {entry.status === 'loading' && (
       <span role="status" className="min-w-0 flex-1 truncate text-meta text-shimmer">
         Writing a brief

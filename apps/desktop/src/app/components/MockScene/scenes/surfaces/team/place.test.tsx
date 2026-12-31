@@ -1,6 +1,11 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../../../store/storyHarness')).tauriEventModuleMock(),
+);
 
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +14,9 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  storySpies,
 } from '../../../../../../store/storyHarness';
+import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
 import { TEAM_PLACE_SCENES } from './place';
 
 const WAIT = { timeout: 15_000 };
@@ -20,9 +27,15 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  storySpies.tauriInvoke.mockImplementation((command, args) =>
+    sceneInvoke({ command: String(command), args }),
+  );
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  clearSceneInvoke();
+});
 
 type DrawParams = {
   readonly id: keyof typeof TEAM_PLACE_SCENES;
@@ -54,9 +67,25 @@ describe('the Team scenes', () => {
     ['team-unsure-network', "Slack didn't answer this itself. It may have been sent."],
     ['team-thread-gone', 'Slack says this thread is gone'],
     ['team-thread-failed', "Slack didn't give this thread"],
+    ['team-list-none', 'No recent threads here.'],
     ['team-moved-note', 'Slack threads moved to Team'],
     ['team-talks-many', 'Reading 60 of 312'],
     ['team-bell', 'Nora Vale named you'],
+    ['team-way-offer', 'Claude can learn how you write from 43 of your public messages'],
+    ['team-way-learning', 'Claude is reading your messages'],
+    ['team-way-used', 'Draft by Claude, from this thread and how you write'],
+    ['team-way-failed', 'No provider gave a usable answer. Try again.'],
+    ['slack-way', 'Kept on this computer. It goes with each draft.'],
+    ['slack-way-long', 'Kept on this computer. It goes with each draft.'],
+    ['slack-way-learning', 'Claude is reading your messages'],
+    ['slack-way-failed', 'No provider gave a usable answer. Try again.'],
+    ['slack-way-new-failed', 'No provider gave a usable answer. Try again.'],
+    ['slack-way-none', 'Claude can learn how you write from 43 of your public messages'],
+    ['slack-way-few', 'Needs 15 messages of yours in the public channels you follow. Found 6.'],
+    [
+      'team-ask-draft',
+      'Draft by Claude, from this thread, #bugs, LED-12, PAYMENTS-API-3F and payments-api',
+    ],
     ['team-task', 'Draft by Claude, from this thread'],
     ['team-task-long', /^Draft by Claude, from the first and the last/],
     ['team-task-no-link', "Slack didn't give the link of this thread."],
@@ -76,11 +105,32 @@ describe('the Team scenes', () => {
     await waitFor(() => expect(forYou.getAllByRole('listitem')).toHaveLength(1), WAIT);
   });
 
+  it('draws every thread of the list scene beside the open one', async () => {
+    draw({ id: 'team-list' });
+
+    await screen.findByRole('article', { name: 'Thread in #payments-api' }, WAIT);
+    const list = within(screen.getByRole('region', { name: '#payments-api' }));
+    expect(list.getAllByRole('button', { name: /^Open / })).toHaveLength(182);
+    expect(list.getAllByText('Named you')).toHaveLength(2);
+  });
+
+  it('draws one row alone in the list scene of one thread', async () => {
+    draw({ id: 'team-list-one' });
+
+    await screen.findByRole('article', { name: 'Thread in #payments-api' }, WAIT);
+    const list = within(screen.getByRole('region', { name: '#payments-api' }));
+    expect(list.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
+  });
+
   it('puts the link of the task in the reply of the share scene', async () => {
     draw({ id: 'team-task-share' });
 
     const reply = await screen.findByRole('textbox', { name: /^Reply in/ }, WAIT);
-    expect(reply).toHaveProperty('value', 'LED-12 https://linear.app/harborline/issue/LED-12');
+    await waitFor(
+      () =>
+        expect(reply).toHaveProperty('value', 'LED-12 https://linear.app/harborline/issue/LED-12'),
+      WAIT,
+    );
     screen.getByRole('button', { name: 'Open LED-12' });
   });
 

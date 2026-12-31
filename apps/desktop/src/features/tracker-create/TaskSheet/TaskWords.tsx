@@ -1,4 +1,5 @@
 import { DraftField } from '../../../shared/components/DraftField';
+import { hasFieldFocus } from '../../../shared/utils/hasFieldFocus';
 import type { TaskWordsState } from '../hooks/useTaskWords';
 import { TASK_TITLE_MAX } from '../TASK_TITLE_MAX';
 import type { TaskStop } from '../taskStopOf';
@@ -9,7 +10,10 @@ type Props = {
   readonly quoteName: string;
   readonly stop: TaskStop | null;
   readonly isCreating: boolean;
+  readonly isWhole: boolean;
 };
+
+const WHOLE_ROWS = 400;
 
 type DraftLineParams = Pick<TaskWordsState, 'isWriting' | 'readerLabel'> & {
   readonly quoteName: string;
@@ -22,7 +26,7 @@ const draftLineOf = ({ isWriting, readerLabel, quoteName }: DraftLineParams): st
   return readerLabel === null ? null : `Draft by ${readerLabel}, from ${quoteName}`;
 };
 
-export const TaskWords = ({ words, quoteName, stop, isCreating }: Props) => {
+export const TaskWords = ({ words, quoteName, stop, isCreating, isWhole }: Props) => {
   const { isWriting, readerLabel } = words;
   const draftLine = draftLineOf({ isWriting, readerLabel, quoteName });
   const titleError =
@@ -41,7 +45,7 @@ export const TaskWords = ({ words, quoteName, stop, isCreating }: Props) => {
       <DraftField
         label="Title"
         isLabelShown
-        isAutoFocused
+        isAutoFocused={!hasFieldFocus({ besides: null })}
         minRows={1}
         maxRows={6}
         value={words.title}
@@ -53,7 +57,7 @@ export const TaskWords = ({ words, quoteName, stop, isCreating }: Props) => {
         label="Text"
         isLabelShown
         minRows={4}
-        maxRows={12}
+        maxRows={isWhole ? WHOLE_ROWS : 12}
         value={words.text}
         isDisabled={isCreating}
         onChange={words.setText}

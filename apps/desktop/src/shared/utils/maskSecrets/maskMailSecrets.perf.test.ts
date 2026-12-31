@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { maskMailSecrets } from './maskMailSecrets';
+import { maskWorkSecrets } from './maskWorkSecrets';
 
 const SIZE = 1_000_000;
 
@@ -24,14 +25,20 @@ const HOSTILE: ReadonlyArray<readonly [string, string]> = [
   ['password blanks', 'password      '],
   ['code groups', 'code AB12-'],
   ['spaced digits', 'pin 1 '],
+  ['files with a line', 'a.rs/b.ts:1 '],
+  ['folders with a dot', 'ab.cd/'],
+  ['line numbers', 'a.b/c.d:1:'],
 ];
 
-describe('maskMailSecrets on hostile text', () => {
+describe.each([
+  ['maskMailSecrets', maskMailSecrets],
+  ['maskWorkSecrets', maskWorkSecrets],
+])('%s on hostile text', (_mask, mask) => {
   it.each(HOSTILE)('finishes on %s', (_name, unit) => {
     const text = unit.repeat(Math.ceil(SIZE / unit.length));
     const startedAt = performance.now();
 
-    maskMailSecrets({ text });
+    mask({ text });
 
     expect(performance.now() - startedAt).toBeLessThan(2000);
   });
@@ -39,7 +46,7 @@ describe('maskMailSecrets on hostile text', () => {
   it('finishes on one megabyte of dots after a link', () => {
     const startedAt = performance.now();
 
-    maskMailSecrets({ text: `https://a.example/x${'.'.repeat(SIZE)}y` });
+    mask({ text: `https://a.example/x${'.'.repeat(SIZE)}y` });
 
     expect(performance.now() - startedAt).toBeLessThan(2000);
   });

@@ -85,4 +85,20 @@ export const TEAM_KEY_ROWS: ReadonlyArray<Row> = [
     },
     lands: async () => waitFor(() => expect(pressedRows).toEqual([`later ${ASKED_TS}`]), WAIT),
   },
+  {
+    name: `key list.ask (${shortcutGlyphs('list.ask')}) on the Team page`,
+    covers: ['key:list.ask'],
+    open: async () => {
+      seedTeam();
+      useAppStore.getState().navigate({ studio: { kind: 'team' } });
+      await screen.findByRole('region', { name: 'For you' }, WAIT);
+      pressShortcut({ id: 'list.next', target: document.body });
+      await settle();
+      pressShortcut({ id: 'list.ask', target: document.body });
+      await settle();
+    },
+    lands: async () => {
+      await screen.findByRole('complementary', { name: 'Only you see this' }, WAIT);
+    },
+  },
 ];

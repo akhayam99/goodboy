@@ -105,6 +105,22 @@ read any file your user can read outside the denied folders and patterns.
 Writes, shell, MCP and network fetches stay refused. Pick Claude or Codex 0.160.0
 or newer for a chat that must not look outside its folders.
 
+### Which provider is confined
+
+`is_confined` in `chat.rs` says it: Claude always, Codex when it gets the
+permission profile, nobody else. It reads the same `CodexSandbox` that shapes
+the turn. `confinedRoutingOf` gives the person's order to the command
+`chat_confined_provider`, which stops at the first one that holds, so Codex is
+not asked for its version when Claude comes before it. A read that starts with
+no press runs only on that one (`threadAnswerOf`), and waits for a press when
+there is none.
+
+Minutes can pass between that answer and the start, and Codex can be replaced
+meanwhile. So `readCodeNeed` puts `isConfinedOnly` on the turn, and
+`prepare_chat_turn` refuses it with `not_confined` when nothing holds it anymore.
+The outcome says `isUnconfined`: the code counts as not read, no cost is added
+and the check waits for its press.
+
 ### Other providers
 
 Gemini, Copilot, opencode, OpenRouter and Moonshot are refused with

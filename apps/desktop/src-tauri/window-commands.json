@@ -149,6 +149,7 @@
     "chat_attachments_prune",
     "chat_attachments_remove",
     "chat_cancel",
+    "chat_confined_provider",
     "chat_turn",
     "check_provider_auth",
     "check_provider_budget",

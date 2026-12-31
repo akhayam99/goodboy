@@ -24,6 +24,7 @@ export const LIST_SHORTCUTS = {
     scope: 'list',
   },
   'list.reply': { combo: 'KeyR', label: 'Reply', plane: 'pane', group: 'lists', scope: 'list' },
+  'list.ask': { combo: 'KeyA', label: 'Ask', plane: 'pane', group: 'lists', scope: 'list' },
   'list.star': {
     combo: 'KeyS',
     label: 'Star or unstar',

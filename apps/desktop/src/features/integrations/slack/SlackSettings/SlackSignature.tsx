@@ -1,5 +1,8 @@
-import { Input, Switch } from '@goodboy/ui';
+import { Button, Input, Switch } from '@goodboy/ui';
 import type { SlackIntegrationBinding, WorkspaceId } from '@goodboy/types';
+import { NAMES } from '../../../../shared/utils/names';
+import { SettingRow } from '../../../settings/settingRow';
+import { openWorkspacePage } from '../../../workspace/openWorkspacePage';
 import { SlackSaveError } from './SlackSaveError';
 import { useSlackConfigSave } from './useSlackConfigSave';
 
@@ -47,6 +50,15 @@ export const SlackSignature = ({ workspaceId, slack }: Props) => {
           <span className="text-meta text-faint-foreground">{config.signature.text}</span>
         ) : null}
       </div>
+      <SettingRow label="Replies you draft in Team" isPageWide>
+        <Button
+          size="sm"
+          variant="secondary"
+          onClick={() => openWorkspacePage({ section: 'review-replies', row: 'attribution' })}
+        >
+          {`Open ${NAMES.signReplies}`}
+        </Button>
+      </SettingRow>
     </div>
   );
 };

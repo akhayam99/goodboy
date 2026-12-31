@@ -65,12 +65,14 @@ async fn a_public_thread_comes_back_in_the_shape_of_the_page() {
             "messages": [
                 {
                     "ts": head, "threadTs": head, "userId": "U1", "robotName": null,
-                    "isRobot": false, "text": "is the export safe?", "fileNames": [],
+                    "isRobot": false, "isPostedByApp": false,
+                    "isAttachmentText": false, "text": "is the export safe?", "fileNames": [],
                     "subtype": null, "replyCount": 1, "latestReplyTs": ago(4_000), "reactions": []
                 },
                 {
                     "ts": ago(4_000), "threadTs": head, "userId": ME, "robotName": null,
-                    "isRobot": false, "text": "yes", "fileNames": [], "subtype": null,
+                    "isRobot": false, "isPostedByApp": false,
+                    "isAttachmentText": false, "text": "yes", "fileNames": [], "subtype": null,
                     "replyCount": 0, "latestReplyTs": null, "reactions": []
                 }
             ]

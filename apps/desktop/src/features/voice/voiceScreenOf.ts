@@ -1,6 +1,7 @@
 import type { VoiceScreen } from '@goodboy/core/voice';
 import type { SessionExternalTask, SessionId } from '@goodboy/types';
 import { siteHostOf } from '../browser/siteHostOf';
+import { askKeyOnScreenOf } from '../commands/askKeyOnScreenOf';
 import { browserLiveTabOf } from '../commands/map/browserLiveTabOf';
 import { threadRowsOf } from '../resolve/reviewRows';
 import { railPlaceOf } from '../../shared/navigation/railPlaceOf';
@@ -108,9 +109,18 @@ const browserPageOf = ({ state }: RemindersParams): ReadonlyArray<string> => {
   return host === null ? [] : [`Browser panel shows a page of ${host}`];
 };
 
+const openAskOf = ({ state }: RemindersParams): ReadonlyArray<string> => {
+  const key = askKeyOnScreenOf({ state });
+  if (key === null) {
+    return [];
+  }
+  return [key.startsWith('thread:') ? 'Slack thread open now' : 'Mail open now'];
+};
+
 export const voiceScreenOf = ({ state, sessionId }: Params): VoiceScreen => ({
   place: railPlaceOf({ place: selectColumnPlace({ state }) }),
   titles: [
+    ...openAskOf({ state }),
     ...browserPageOf({ state }),
     ...titlesOf({ state, sessionId }),
     ...reviewCommentsOf({ state, sessionId }),

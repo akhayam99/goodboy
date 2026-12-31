@@ -3,7 +3,7 @@ import type { SlackRefusal } from '../../../features/integrations/slack/slackRef
 import type { TeamSnapshot } from '../../../features/team/rows/teamSnapshot';
 import type { TeamChatTurn } from '../../../features/team/work/teamChatTypes';
 import type { TaskMadeParams } from '../../../features/tracker-create/trackerCreateTypes';
-import type { TeamDraft, TeamFailure } from './state';
+import type { TeamAside, TeamDraft, TeamFailure } from './state';
 
 export type TeamWorkspaceParams = {
   readonly workspaceId: WorkspaceId;
@@ -74,10 +74,13 @@ export type TeamTurnParams = TeamThreadParams & {
   readonly turn: TeamChatTurn;
 };
 
-export type NoteTeamTaskParams = TeamThreadParams & TaskMadeParams;
+export type PutTeamAsideParams = TeamThreadParams & Partial<TeamAside>;
+
+export type NoteTeamTaskParams = TeamThreadParams & Pick<TaskMadeParams, 'task'>;
 
 export type AskTeamDraftParams = TeamThreadParams & {
-  readonly goal: string;
+  readonly goal: string | null;
+  readonly turnId?: string;
 };
 
 export type NoteTeamOnScreenParams = TeamWorkspaceParams & {

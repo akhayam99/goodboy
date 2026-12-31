@@ -8,10 +8,10 @@ type Props = {
 };
 
 export const DrawerBackLink = ({ back }: Props) => (
-  <div data-drawer-back="" className="flex shrink-0 px-2 pt-2">
-    <Button variant="quiet" size="xs" onClick={back.onBack}>
-      <ArrowLeft size={ICON_SIZE.row} aria-hidden />
-      {back.label}
+  <div data-drawer-back="" className="flex min-w-0 shrink-0 px-2 pt-2">
+    <Button variant="quiet" size="xs" className="min-w-0 max-w-full" onClick={back.onBack}>
+      <ArrowLeft size={ICON_SIZE.row} aria-hidden className="shrink-0" />
+      <span className="min-w-0 truncate">{back.label}</span>
     </Button>
   </div>
 );

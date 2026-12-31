@@ -17,7 +17,8 @@ import type { TeamSceneVariant } from './teamSceneTypes';
 import { seedTalkSessions } from './seedTalkSessions';
 import { seedTeamBell } from './seedTeamBell';
 import { teamDraftRowsOf } from './teamDraftRowsOf';
-import { TEAM_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
+import { TEAM_CHATS, TEAM_MARKED_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
+import { teamListOfChannel } from './teamListSeed';
 import { seedTeamTasks, teamTaskAnswerOf } from './teamTaskSeed';
 import { READ_ONLY_REACH, talksReachOf, teamTalksOf } from './teamTalksSeed';
 
@@ -83,6 +84,8 @@ const hasTalks = ({ variant }: VariantParams): boolean =>
   variant === 'found' ||
   variant === 'session-private' ||
   variant === 'talks-many';
+
+const LIST_COUNTS = { list: 182, 'list-one': 1, 'list-none': 0 } as const;
 
 const isReadOnly = ({ variant }: VariantParams): boolean =>
   variant === 'read-only' ||
@@ -204,11 +207,25 @@ const LEDGER = sceneChannel({
 
 const LONG = sceneChannel({
   channelId: 'C-LONG',
-  name: 'customer-northwind-settlement-export-and-reconciliation-war-room',
+  name: 'customer-northwind-settlement-export-and-reconciliation-war-room-for-the-quarter',
   threads: [
     { head: longHead, replies: longReplies, lastReadTs: tsAgo({ minutes: 2 * DAY }) },
     chatterOf({ minutes: 30, by: 'U-LONG', text: longWords.replace(`<@${ME}> `, '') }),
   ],
+});
+
+const OWN_WORDS = sceneChannel({
+  channelId: 'C-RELEASES',
+  name: 'releases',
+  threads: Array.from({ length: 43 }, (_, index) =>
+    chatterOf({
+      minutes: 600 + index * 90,
+      by: ME,
+      text:
+        ['on it, will ping you when it lands', 'nice one :raised_hands:'][index % 3] ??
+        'yep, same here',
+    }),
+  ),
 });
 
 const ROBOTS = sceneChannel({
@@ -259,6 +276,13 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'ask-many':
     case 'task-long':
       return [LONG, PAYMENTS];
+    case 'list':
+    case 'list-one':
+    case 'list-none':
+      return [
+        teamListOfChannel({ me: ME, people: OTHERS, tsAgo, count: LIST_COUNTS[variant] }),
+        RELAY,
+      ];
     case 'robots':
       return [ROBOTS];
     case 'channel-failed':
@@ -298,6 +322,20 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'ask-slow':
     case 'ask-check':
     case 'ask-found':
+    case 'ask-wide':
+    case 'ask-limit':
+    case 'ask-missed':
+    case 'ask-looking':
+    case 'ask-empty':
+    case 'ask-marks':
+    case 'ask-marks-home':
+    case 'ask-linked':
+    case 'ask-task':
+    case 'ask-session':
+    case 'ask-link':
+    case 'ask-draft':
+    case 'ask-reply':
+    case 'ask-fido':
     case 'draft':
     case 'draft-choice':
     case 'draft-over':
@@ -309,6 +347,11 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'task-made':
     case 'task-share':
       return [PAYMENTS, RELAY, LEDGER, ROBOTS, ...manyChannels({ count: 8 })];
+    case 'way-offer':
+    case 'way-learning':
+    case 'way-failed':
+    case 'way-used':
+      return [PAYMENTS, RELAY, OWN_WORDS, LEDGER];
     case 'talks':
     case 'talk':
     case 'talk-session':
@@ -392,6 +435,20 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     threadTs: isLong ? LONG_TS : REFUND_TS,
   });
   const chat = TEAM_CHATS[variant];
+  const isAsideOpen = variant.startsWith('ask-') || variant === 'draft-choice';
+  const isMarked = variant === 'ask-marks' || variant === 'ask-marks-home';
+  const marked = isMarked
+    ? Object.fromEntries(
+        TEAM_MARKED_CHATS.map((turns, index) => [
+          teamThreadKeyOf({
+            workspaceId: WORKSPACE_ID,
+            channelId: index === 0 ? 'C-RELAY' : 'C-PAYMENTS',
+            threadTs: index === 0 ? RETRY_TS : tsAgo({ minutes: 50 }),
+          }),
+          turns,
+        ]),
+      )
+    : {};
   const reply = TEAM_REPLIES[variant];
   installSceneTeam({
     workspaceId: WORKSPACE_ID,
@@ -399,8 +456,8 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     people: PEOPLE,
     channels,
     threadFailures:
-      variant === 'thread-gone' || variant === 'thread-failed'
-        ? [{ ...LOST_THREAD, kind: variant === 'thread-gone' ? 'not_found' : 'http' }]
+      variant === 'thread-gone' || variant === 'thread-failed' || variant === 'list-none'
+        ? [{ ...LOST_THREAD, kind: variant === 'thread-failed' ? 'http' : 'not_found' }]
         : [],
     channelReads: channels.map(({ channelId }) => ({
       channelId,
@@ -439,10 +496,29 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     ...(isFirstLook && { teamFeeds: {} }),
     providers: variant === 'ask-none' ? [] : [READER],
     teamReplies: reply === undefined ? {} : { [key]: reply },
-    teamChats: chat === undefined ? {} : { [key]: chat },
+    teamChats: { ...marked, ...(chat !== undefined && { [key]: chat }) },
+    teamAsides:
+      isAsideOpen && !isMarked && variant !== 'ask-empty'
+        ? {
+            [key]: {
+              isOpen: true,
+              question: variant === 'ask-reply' ? 'does it land before Friday?' : '',
+              seen: [],
+            },
+          }
+        : {},
   }));
   if (variant === 'talk-session' || variant === 'talk-sessions') {
     seedTalkSessions({ channelId: 'D-SCENE-0', count: variant === 'talk-session' ? 1 : 12 });
+  }
+  if (variant === 'ask-linked') {
+    seedTalkSessions({ channelId: 'C-PAYMENTS', threadTs: REFUND_TS, count: 1 });
+    void useAppStore.getState().noteTeamTask({
+      workspaceId: WORKSPACE_ID,
+      channelId: 'C-PAYMENTS',
+      threadTs: REFUND_TS,
+      task: { key: 'LED-12', url: 'https://linear.app/harborline/issue/LED-12' },
+    });
   }
   seedTeamTasks({ variant });
   if (variant === 'bell') {

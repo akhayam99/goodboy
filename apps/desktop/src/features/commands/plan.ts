@@ -47,6 +47,7 @@ export type ScreenContext = {
   readonly sessionId: SessionId | null;
   readonly terminalTabId?: TerminalTabId | null;
   readonly workspaceId?: WorkspaceId | null;
+  readonly askKey?: string | null;
 };
 
 export type StepCondition = {

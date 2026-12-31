@@ -12,6 +12,52 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.75.0
+
+This release lets you ask about a Slack thread in a column beside it, and drafts replies the way you write.
+
+### New
+
+#### Ask beside a Slack thread
+<!-- gb area=integrations pr=3028 -->
+
+Press **Ask, only you see it** in a thread and a column opens beside it. When the thread isn't enough, it also looks in the rest of the channel, your tasks, your errors, your code, and your meetings if Fido can read them. A line under the answer names what was read, who answered and the cost when the provider tells it.
+
+In a private channel or a direct message no tracker is asked and no agent starts by itself. **Check in your code** is there when you want it.
+
+#### Drafts in your own way
+<!-- gb area=integrations screen=connections pr=3028 -->
+
+After your first draft in a thread, press **Write like me**. The first provider in your order that can do it reads up to 60 of your messages in public channels you follow and writes a short note on how you write. Goodboy keeps the note on your computer and sends it with each draft. You can read it, change it or delete it in Accounts, on the Slack page.
+
+#### Ask about the open thread or mail with your voice
+<!-- gb area=app pr=3028 -->
+
+Say "ask about this thread: is the bug real?" and Fido puts your question in **Ask**, as if you had typed it. It works for a mail too. The answer stays in the thread or the mail, and Fido doesn't read it.
+
+### Improved
+
+#### Replies in Slack
+<!-- gb area=integrations pr=3028 -->
+
+The box under a thread writes to Slack and nothing else, so a question can't end up there. **Draft a reply** under an answer writes the reply from it, and you send it when it's right.
+
+#### The list of Slack threads
+<!-- gb area=integrations pr=3028 -->
+
+The threads of a channel are now grouped by day, newest first, and each one that waits for you says why. A small eye on the row tells you when an answer is ready. The button with the sliders opens your Slack account, with the key, the channels and the signature.
+
+#### Keys in Team and Mail
+<!-- gb area=app pr=3028 -->
+
+Press `A` to ask about a thread or a mail. `J` and `K` now keep the row on screen in Team, and `O` opens any open thread in Slack.
+
+### Fixed
+
+- Fixed the letters you typed after `Esc` in a field acting as keys in Team and Mail. <!-- gb area=app pr=3028 -->
+- Fixed the goal of a session from a Slack thread being lost when you pressed `Esc`. <!-- gb area=integrations pr=3028 -->
+- Fixed `E` and `L` in Team acting on another row than the thread you had just left. <!-- gb area=integrations pr=3028 -->
+
 ## Goodboy v0.74.4
 
 This release keeps the Lead's browser work in the browser beside the chat, and its agents no longer wipe the text they find in a field.

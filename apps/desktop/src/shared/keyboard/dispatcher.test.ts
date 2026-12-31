@@ -10,6 +10,7 @@ const { platform } = vi.hoisted(() => {
 vi.mock('../platform', () => ({ currentPlatform: () => platform.current }));
 
 import { eventMatches, registerShortcut } from './dispatcher';
+import { letterHold } from './letterHold';
 import { SHORTCUTS, type ShortcutEntry } from './registry';
 
 const cleanups: Array<() => void> = [];
@@ -19,6 +20,7 @@ afterEach(() => {
     cleanups.pop()?.();
   }
   document.body.innerHTML = '';
+  letterHold.isOn = false;
   platform.current = 'darwin';
 });
 
@@ -389,6 +391,24 @@ describe('shortcut dispatcher with a bare key', () => {
 
     expect(onConfirm).toHaveBeenCalledOnce();
     expect(onRow).not.toHaveBeenCalled();
+  });
+
+  it('rests the letters after a half typed word, never Enter, Escape or a digit', () => {
+    const onJump = vi.fn();
+    const onOthers = vi.fn();
+    bind('diff.fileDown', onJump);
+    bind('voice.confirmStep', onOthers);
+    bind('voice.pickFirst', onOthers);
+    bind('overlay.close', onOthers);
+    letterHold.isOn = true;
+
+    press({ key: 'j', code: 'KeyJ' });
+    press({ key: 'Enter', code: 'Enter' });
+    press({ key: '1', code: 'Digit1' });
+    press({ key: 'Escape', code: 'Escape' });
+
+    expect(onJump).not.toHaveBeenCalled();
+    expect(onOthers).toHaveBeenCalledTimes(3);
   });
 
   it('leaves a bare key that a handler below already claimed', () => {

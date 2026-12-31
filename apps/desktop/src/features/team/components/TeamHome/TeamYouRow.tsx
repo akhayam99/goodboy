@@ -1,20 +1,23 @@
-import { Button, Chip, ICON_SIZE, IconButton, InteractiveRow, StatusDot, cn } from '@goodboy/ui';
+import { Button, IconButton, InteractiveRow, StatusDot, cn } from '@goodboy/ui';
 import { Check, Clock } from '@goodboy/ui/icons';
 import { memo } from 'react';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { usePressed } from '../../../../shared/hooks/usePressed';
-import { formatSpan } from '../../../../shared/utils/time/formatSpan';
+import { useAppStore } from '../../../../store';
 import type { TeamActions } from '../../hooks/useTeamActions';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { teamFaceOf } from '../../view/teamFaceOf';
 import type { TeamOpen } from '../../view/teamGroupTypes';
-import { teamLineOf } from '../../view/teamLineOf';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
+import { teamRowLineOf } from '../../view/teamRowLineOf';
+import { teamShownTsOf } from '../../view/teamShownTsOf';
 import { teamSpotOf } from '../../view/teamSpotOf';
-import { teamUntilOf } from '../../view/teamUntilOf';
+import { teamStateOf } from '../../view/teamStateOf';
+import { teamWhenOf } from '../../view/teamWhenOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
-import { TEAM_WHY_WORDS } from '../../view/TEAM_WHY_WORDS';
 import { TeamAvatar } from '../TeamAvatar';
+import { TeamRowMark } from '../TeamRowMark';
+import { TeamStateChip } from '../TeamStateChip';
 
 type Props = {
   readonly row: TeamRow;
@@ -28,24 +31,19 @@ type Props = {
 
 export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onOpen }: Props) => {
   const { pressedKey, press } = usePressed();
+  const selfUserId = useAppStore((state) => state.teamFeeds[row.workspaceId]?.person.userId ?? '');
   const face = teamFaceOf({ person: row.person, words });
   const spot = teamSpotOf({ channelId: row.channelId, words });
   const channel = spot.kind === 'direct' ? 'Direct message' : spot.label;
-  const line = teamLineOf({
-    text: row.reasonText ?? row.title,
-    fileNames: row.reasonText === null ? row.titleFiles : [],
-    words,
-  });
-  const why = row.why === null ? null : TEAM_WHY_WORDS[row.why];
-  const until = row.until === null ? null : teamUntilOf({ until: row.until, now });
+  const line = teamRowLineOf({ row, selfUserId, words });
+  const state = teamStateOf({ row, now });
   const label = [
     spot.kind === 'direct' ? `Open ${face.name}` : `Open ${face.name} in ${channel}`,
-    ...(why === null ? [] : [why]),
-    ...(until === null ? [] : [until]),
+    ...(state === null ? [] : [state.word]),
     line,
   ].join(', ');
   return (
-    <li data-team-row={teamRowKeyOf(row)} className="flex min-w-0 flex-col">
+    <li data-team-row={teamRowKeyOf(row)} className="flex min-w-0 scroll-my-8 flex-col">
       <InteractiveRow
         label={label}
         isSelected={isCursor}
@@ -73,15 +71,8 @@ export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onO
             <span className="min-w-0 shrink-[2] truncate text-ui text-muted-foreground @max-[560px]:hidden">
               {channel}
             </span>
-            <span className="flex shrink-0 items-center gap-tight @max-[320px]:hidden">
-              {why === null ? null : <Chip tone="info" label={why} />}
-              {until === null ? null : (
-                <Chip
-                  tone="warning"
-                  label={until}
-                  icon={<Clock size={ICON_SIZE.mark} aria-hidden />}
-                />
-              )}
+            <span className="flex shrink-0 items-center gap-tight pr-px @max-[320px]:hidden">
+              <TeamStateChip state={state} />
               {row.isFound ? (
                 <Button
                   variant="secondary"
@@ -99,10 +90,11 @@ export const TeamYouRow = memo(({ row, group, words, now, isCursor, actions, onO
           <span className="truncate text-ui text-muted-foreground">{line}</span>
         </span>
         <span className="flex shrink-0 items-center gap-default @max-[320px]:hidden">
-          <span className="w-8 text-right text-meta tabular-nums text-muted-foreground">
-            {formatSpan({ from: Number(row.reasonTs ?? row.lastTs) * 1000, to: now })}
+          <span className="flex min-w-20 flex-col items-end gap-1 text-meta tabular-nums text-faint-foreground">
+            {teamWhenOf({ ts: teamShownTsOf({ row, group }), now })}
+            <TeamRowMark row={row} />
           </span>
-          <span className="flex items-center gap-0.5 @max-[560px]:hidden">
+          <span className="flex min-w-14.5 items-center justify-end gap-0.5 @max-[560px]:hidden">
             {group === 'later' ? null : (
               <IconButton
                 icon={Clock}

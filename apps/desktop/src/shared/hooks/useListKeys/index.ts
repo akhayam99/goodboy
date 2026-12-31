@@ -15,6 +15,7 @@ type Params = {
   readonly onLater?: (key: string) => void;
   readonly onOpenInTool?: KeyHandler;
   readonly onReply?: KeyHandler;
+  readonly onAsk?: KeyHandler;
   readonly onStar?: KeyHandler;
   readonly onSearch?: KeyHandler;
   readonly rows?: RowsParams;
@@ -72,6 +73,7 @@ export const useListKeys = (params: Params): void => {
       const keyHandlers: Partial<Record<ListKeyId, KeyHandler | undefined>> = {
         'list.openInTool': current.onOpenInTool,
         'list.reply': current.onReply,
+        'list.ask': current.onAsk,
         'list.star': current.onStar,
         'list.search': current.onSearch,
       };

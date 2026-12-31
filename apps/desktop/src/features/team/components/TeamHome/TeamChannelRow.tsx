@@ -1,16 +1,18 @@
 import { Chip, InteractiveRow, StatusDot, cn } from '@goodboy/ui';
 import { memo } from 'react';
 import { countNoun } from '../../../../shared/utils/countNoun';
-import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import type { TeamRow } from '../../rows/teamRowTypes';
 import { teamCallOf } from '../../view/teamCallOf';
 import { teamFaceOf } from '../../view/teamFaceOf';
 import type { TeamGroupKey, TeamOpen } from '../../view/teamGroupTypes';
 import { teamLineOf } from '../../view/teamLineOf';
 import { teamRowKeyOf } from '../../view/teamRowKeyOf';
+import { teamShownTsOf } from '../../view/teamShownTsOf';
 import { teamSpotOf } from '../../view/teamSpotOf';
+import { teamWhenOf } from '../../view/teamWhenOf';
 import type { TeamWords } from '../../view/teamWordsTypes';
 import { TeamAvatar } from '../TeamAvatar';
+import { TeamRowMark } from '../TeamRowMark';
 
 type Props = {
   readonly row: TeamRow;
@@ -33,7 +35,7 @@ export const TeamChannelRow = memo(({ row, group, words, now, isCursor, onOpen }
   const name = isTalk ? teamSpotOf({ channelId: row.channelId, words }).name : face.name;
   const call = teamCallOf({ line });
   return (
-    <li data-team-row={teamRowKeyOf(row)} className="flex min-w-0 flex-col">
+    <li data-team-row={teamRowKeyOf(row)} className="flex min-w-0 scroll-my-8 flex-col">
       <InteractiveRow
         label={`Open ${name}: ${line}`}
         isSelected={isCursor}
@@ -69,8 +71,11 @@ export const TeamChannelRow = memo(({ row, group, words, now, isCursor, onOpen }
             ? ''
             : countNoun({ count: row.repliesCount, one: 'reply', many: 'replies' })}
         </span>
-        <span className="w-8 shrink-0 text-right text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
-          {formatSpan({ from: Number(row.lastTs) * 1000, to: now })}
+        <span className="flex min-w-20 shrink-0 items-center justify-end gap-tight @max-[320px]:min-w-0">
+          <TeamRowMark row={row} />
+          <span className="text-meta tabular-nums text-faint-foreground @max-[320px]:hidden">
+            {teamWhenOf({ ts: teamShownTsOf({ row, group }), now })}
+          </span>
         </span>
       </InteractiveRow>
     </li>

@@ -20,6 +20,8 @@ const TASK_VARIANTS: ReadonlySet<TeamSceneVariant> = new Set([
   'task-no-link',
   'task-made',
   'task-share',
+  'ask-task',
+  'ask-linked',
 ]);
 
 const linkOf = ({ variant }: Params): string => (variant === 'task-long' ? LONG_LINK : LINK);

@@ -6,9 +6,10 @@ import { WORKSPACE_ID } from '../../BoardScene';
 type Params = {
   readonly channelId: string;
   readonly count: number;
+  readonly threadTs?: string;
 };
 
-export const seedTalkSessions = ({ channelId, count }: Params): void =>
+export const seedTalkSessions = ({ channelId, count, threadTs = TEAM_TALK }: Params): void =>
   useAppStore.setState(({ sessions, sessionExternalTasks }) => ({
     sessionExternalTasks: {
       ...sessionExternalTasks,
@@ -22,7 +23,7 @@ export const seedTalkSessions = ({ channelId, count }: Params): void =>
               {
                 sessionId: id,
                 provider: 'slack',
-                externalId: slackThreadExternalId({ channelId, threadTs: TEAM_TALK }),
+                externalId: slackThreadExternalId({ channelId, threadTs }),
                 identifier: 'Nora Vale',
                 url: '',
                 title: 'Messages with Nora Vale',

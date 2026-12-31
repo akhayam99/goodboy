@@ -55,6 +55,12 @@ describe('settingsPaletteEntries', () => {
     expect(open).toHaveBeenCalledWith({ scope: 'app', section: 'general', row: 'theme' });
   });
 
+  it('says that Sign replies is also for the drafts of Team', () => {
+    expect(entriesOf().find((entry) => entry.label === 'Sign replies')?.detail).toBe(
+      'Review replies · Also drafts in Team',
+    );
+  });
+
   it('keeps workspace rows out of the palette when no workspace is open', () => {
     const rows = entriesOf({ hasWorkspace: false }).filter((entry) =>
       entry.key.startsWith(SETTING_ROW_KEY_PREFIX),

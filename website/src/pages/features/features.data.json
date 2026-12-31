@@ -459,7 +459,7 @@
         },
         {
           "title": "Ask about a thread",
-          "text": "Ask about this thread answers a question about the messages on screen, such as what they want from you.",
+          "text": "A column beside the thread, where you ask an agent about it. It looks in your tasks and your code when the question needs it. Only you see it.",
           "group": "Team",
           "also": "ask about a Slack thread"
         },
@@ -468,6 +468,12 @@
           "text": "Reply in a thread or press a reaction. The button names the channel it goes to.",
           "group": "Team",
           "also": "reply in Slack"
+        },
+        {
+          "title": "Drafts in your own way",
+          "text": "Draft it can write the way you write in Slack, from a short note you can read, change and delete.",
+          "group": "Team",
+          "also": "write like me"
         },
         {
           "title": "From a thread to a session",

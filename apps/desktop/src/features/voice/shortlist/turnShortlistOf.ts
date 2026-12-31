@@ -2,6 +2,7 @@ import type { VoiceContext } from '@goodboy/core/voice';
 import type { SessionId } from '@goodboy/types';
 import { selectGridTool } from '../../../store/slices/drawer/selectGridTool';
 import type { AppStore } from '../../../store/store';
+import { askKeyOnScreenOf } from '../../commands/askKeyOnScreenOf';
 import { leadEntries } from '../../commands/resolve/entries/leadEntries';
 import { wordsOf } from '../../commands/resolve/wordsOf';
 import type { AnyVoiceCommand } from '../../commands/voiceCommand';
@@ -19,6 +20,7 @@ type Params = {
 
 const HAND_OVER: ReadonlyArray<string> = ['lead.send', 'session.startRun', 'session.start'];
 const PAGE_LINK = 'browser.openLink';
+const OPEN_ASK = 'list.ask';
 const NAMED_WORDS: ReadonlySet<string> = new Set([
   'session',
   'sessions',
@@ -58,7 +60,11 @@ export const turnShortlistOf = ({
     ? ranked
     : ranked.filter((tool) => !HAND_OVER.includes(tool) || tool === handOver);
   const isPageShown = selectGridTool({ state, kind: 'browser' }) !== null;
-  const listed = isPageShown && !kept.includes(PAGE_LINK) ? [...kept, PAGE_LINK] : kept;
+  const onScreen = [
+    ...(isPageShown ? [PAGE_LINK] : []),
+    ...(askKeyOnScreenOf({ state }) === null ? [] : [OPEN_ASK]),
+  ];
+  const listed = [...kept, ...onScreen.filter((tool) => !kept.includes(tool))];
   const before = (context?.turns.at(-1)?.tools ?? []).filter(
     (tool) => !listed.includes(tool) && commands.some((command) => command.id === tool),
   );

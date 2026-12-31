@@ -22,6 +22,7 @@ import {
 import { linearTaskOf } from '../../../test/storyHarness/linearTaskOf';
 import type { InboxProvider } from '../../inbox/types';
 import type { LinearIssue } from '../../integrations/linear/client';
+import { taskAskOf } from './taskAskOf';
 import { aBitbucketPr } from './testing/aBitbucketPr';
 import { aGitlabIssue } from './testing/aGitlabIssue';
 import { aJiraIssue } from './testing/aJiraIssue';
@@ -137,6 +138,22 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('a search held to what Goodboy holds', () => {
+  it.each(['the card of the month', 'NW-9'])('asks no host for %s', async (query) => {
+    answerTo({ linear: [LINEAR_ISSUE] });
+
+    await store.getState().loadTaskFind({
+      workspaceId: fx.workspace.id,
+      ask: { ...taskAskOf({ args: { query } }), isHeldOnly: true },
+    });
+
+    const finds = Object.values(store.getState().taskFinds[fx.workspace.id]?.finds ?? {});
+    expect(asked).toEqual([]);
+    expect(finds).toHaveLength(1);
+    expect(finds[0]?.rows).toEqual([]);
+  });
 });
 
 const FOUND: ReadonlyArray<readonly [InboxProvider, unknown, string, string]> = [

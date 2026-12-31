@@ -112,6 +112,37 @@ holds `-_` or `__`. A draft also goes
 through `harmlessMentionsOf` (`packages/core`), the twin of the Rust one, so
 `<!channel>` and its kin become plain words.
 
+A question about a thread can look outside it (`threadAnswerOf`). The app drives
+that loop, and these lines hold it:
+
+- **No tool next to a stranger's words.** The reader answers JSON. `threadNeedsOf`
+  keeps only a need of the closed list, with a handle the app gave out itself. A
+  channel name, an id or a link the model writes opens nothing.
+- **Every result is framed again.** `lookBlocksOf` puts it in `untrustedBlock`
+  with a source the app names, masked by the reader that made it.
+- **Code keeps its numbers.** What an agent found in the code, the account it
+  gets and the note on how you write go through `maskWorkSecrets`: keys,
+  passwords and links, never a plain number or the line of a file.
+  `maskMailSecrets` there would hide the line of a file beside the word code. The
+  words of mails, threads and meetings keep `maskMailSecrets`.
+- **Closed means nothing goes out.** A thread is closed when it isn't public,
+  when Slack doesn't confirm it (`isThreadPublic`, asked before the first read
+  that leaves), or once a meeting was read. Then `TaskAsk.isHeldOnly` keeps the
+  trackers out and the code check waits for its press.
+- **The agent never gets the text.** `readCodeNeed` passes the question and the
+  account. An account with a link or an address is refused, and the reader learns
+  why. There a bare name with a dot counts as code (`isAboutCode`), unless a path
+  follows it. A folder with a dot that sits inside another folder, such as
+  `acme.billing` in ledger-core, passes. As the first word of a path it
+  can't be told from an address, so it is refused. The agent starts by itself only on a
+  [confined provider](../turns/workspace-chat.md#which-provider-is-confined).
+- **Fido's consent for meetings** is read again before each round. When it is
+  gone, `withoutMeetings` drops what was read.
+
+Mail still asks one call. To use the loop it needs a label for its own source, a
+state that is always closed, since a mail is private, and the turn fields of
+`TeamChatTurn`.
+
 ## In the renderer
 
 - **Callouts.** `parseMarkdown` opens at most six nested `<<tag>>` callouts

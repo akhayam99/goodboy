@@ -34,13 +34,15 @@ export const voiceCatalogOf = ({ commands }: Params): ReadonlyArray<VoiceCatalog
     .filter((command) => command.control === undefined)
     .map((command) => ({
       id: command.id,
-      args: Object.entries(command.args).map(([name, spec]) => ({
-        name,
-        kind: spec.kind,
-        shape: argShapeOf({ spec }),
-        isOptional: spec.isOptional === true || spec.isScreenDefault === true,
-        choices: spec.choices ?? [],
-        choiceLabels: choiceEntries({ choices: spec.choices ?? [] }).map((entry) => entry.label),
-      })),
+      args: Object.entries(command.args)
+        .filter(([, spec]) => spec.fromScreen === undefined)
+        .map(([name, spec]) => ({
+          name,
+          kind: spec.kind,
+          shape: argShapeOf({ spec }),
+          isOptional: spec.isOptional === true || spec.isScreenDefault === true,
+          choices: spec.choices ?? [],
+          choiceLabels: choiceEntries({ choices: spec.choices ?? [] }).map((entry) => entry.label),
+        })),
       description: descriptionOf({ command }),
     }));

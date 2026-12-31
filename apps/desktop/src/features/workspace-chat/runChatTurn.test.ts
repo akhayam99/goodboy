@@ -177,6 +177,24 @@ describe('runChatTurn', () => {
     expect(JSON.stringify(payload)).not.toContain('/');
   });
 
+  it('asks Rust to hold a turn that nobody pressed for, and tells when it was refused', async () => {
+    invokeMock.mockRejectedValue({
+      kind: 'not_confined',
+      message: 'codex cannot be held to the project folders',
+    });
+
+    const outcome = await runChatTurn({
+      request: request({ provider: 'codex', isConfinedOnly: true }),
+      onText: () => undefined,
+      onRead: () => undefined,
+    });
+
+    expect(invokeMock.mock.calls[0]?.[1]).toEqual({
+      args: expect.objectContaining({ isConfinedOnly: true }),
+    });
+    expect(outcome).toMatchObject({ status: 'failed', isUnconfined: true });
+  });
+
   it('fails with the refusal when the provider cannot be read-only', async () => {
     invokeMock.mockRejectedValue({
       kind: 'not_read_only',

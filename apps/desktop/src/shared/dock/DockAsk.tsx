@@ -23,7 +23,7 @@ export const DockAsk = ({ state: dock, label, noReader }: Props) => {
     return <span className="min-w-0 text-ui text-muted-foreground">{noReader}</span>;
   }
   return (
-    <div ref={boxRef} className="flex min-w-0 items-center gap-tight">
+    <div ref={boxRef} data-dock-ask="" className="flex min-w-0 items-center gap-tight">
       <Input
         size="md"
         value={dock.question}

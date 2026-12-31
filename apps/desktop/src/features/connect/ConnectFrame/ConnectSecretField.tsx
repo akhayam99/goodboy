@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Input } from '@goodboy/ui';
 import { pastedText } from '../pastedText';
 import { NO_DICTATION } from '../../../shared/dictation/NO_DICTATION';
+import { hasFieldFocus } from '../../../shared/utils/hasFieldFocus';
 
 type Props = {
   readonly fieldId?: string;
@@ -36,7 +37,11 @@ export const ConnectSecretField = ({
     if (!shouldFocus) {
       return;
     }
-    const focus = () => field.current?.focus();
+    const focus = () => {
+      if (!hasFieldFocus({ besides: field.current })) {
+        field.current?.focus();
+      }
+    };
     focus();
     window.addEventListener('focus', focus);
     return () => window.removeEventListener('focus', focus);

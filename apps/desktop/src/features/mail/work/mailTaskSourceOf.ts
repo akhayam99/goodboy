@@ -23,4 +23,5 @@ export const mailTaskSourceOf = ({
   title: subject,
   quote: mailThreadQuoteOf({ mails: mailThreadReadableOf({ mails }) }),
   quoteName: 'this mail',
+  linkName: 'this mail',
 });

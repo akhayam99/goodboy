@@ -2,6 +2,7 @@ import { currentPlatform } from '../platform';
 import { recordShortcut } from '../utils/actionRing';
 import { isTerminalFocused } from './isTerminalFocused';
 import { isTextEntryTarget, isTypingTarget } from './isTypingTarget';
+import { letterHold } from './letterHold';
 import { typedKeyOf } from './typedKeyOf';
 import { SHORTCUTS, platformCombo, type ShortcutEntry, type ShortcutId } from './registry';
 import type { ShortcutScope } from './shortcutScopes';
@@ -135,8 +136,12 @@ const isPlainKey = (entry: ShortcutEntry): boolean => {
 
 export const MODAL_SELECTOR = '[role="dialog"][aria-modal="true"]';
 
+const hasLetter = ({ event }: EventParams): boolean =>
+  event.code.startsWith('Key') || /^\p{L}$/u.test(event.key);
+
 export const plainKeyYields = (event: KeyboardEvent): boolean =>
   event.defaultPrevented ||
+  (letterHold.isOn && hasLetter({ event })) ||
   isTypingTarget(event.target) ||
   isTerminalFocused() ||
   document.querySelector(MODAL_SELECTOR) !== null;

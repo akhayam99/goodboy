@@ -141,8 +141,9 @@ describe('what is sent', () => {
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Round both\ntotals' } });
     fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'One cent off.' } });
     await pick({ field: 'Person', name: 'Luca Prim' });
-    screen.getByText(THREAD);
-    screen.getByText('*Written by Goodboy*');
+    screen.getByText('Link to the thread in #payments-api');
+    screen.getByText('Written by Goodboy');
+    expect(screen.queryByText(THREAD)).toBeNull();
     await press();
 
     expect(sent).toHaveLength(1);
@@ -167,7 +168,7 @@ describe('what is sent', () => {
     });
     show();
     await ready();
-    expect(screen.queryByText('*Written by Goodboy*')).toBeNull();
+    expect(screen.queryByText('Written by Goodboy')).toBeNull();
     fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'One cent off.' } });
     await press();
 

@@ -34,6 +34,11 @@ describe('threadTaskSourceOf', () => {
     expect(taskTitleOf({ text: title })).toBe('the deploy key [secret] leaked');
   });
 
+  it('names the place of its link as a person reads it', () => {
+    expect(sourceOf({}).linkName).toBe('the thread in #payments-api');
+    expect(sourceOf({ kind: 'direct' }).linkName).toBe('the thread with Someone');
+  });
+
   it.each([
     ['public', true],
     ['private', false],

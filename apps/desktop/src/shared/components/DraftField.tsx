@@ -15,6 +15,7 @@ type Props = {
   readonly isAutoFocused?: boolean;
   readonly error?: string | null;
   readonly onChange: (params: ChangeParams) => void;
+  readonly onLeave?: () => void;
 };
 
 export const DraftField = ({
@@ -27,32 +28,30 @@ export const DraftField = ({
   isAutoFocused = false,
   error = null,
   onChange,
+  onLeave,
 }: Props) => {
   const id = useId();
   const errorId = `${id}-error`;
-  const field = (
-    <Textarea
-      id={id}
-      aria-label={isLabelShown ? undefined : label}
-      autoGrow
-      autoFocus={isAutoFocused}
-      minRows={minRows}
-      maxRows={maxRows}
-      value={value}
-      disabled={isDisabled}
-      {...fieldErrorAriaOf({ id: errorId, error })}
-      onChange={(event) => onChange({ text: event.target.value })}
-    />
-  );
-  if (!isLabelShown) {
-    return field;
-  }
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className="text-meta text-muted-foreground">
-        {label}
-      </label>
-      {field}
+      {isLabelShown ? (
+        <label htmlFor={id} className="text-meta text-muted-foreground">
+          {label}
+        </label>
+      ) : null}
+      <Textarea
+        id={id}
+        aria-label={isLabelShown ? undefined : label}
+        autoGrow
+        autoFocus={isAutoFocused}
+        minRows={minRows}
+        maxRows={maxRows}
+        value={value}
+        disabled={isDisabled}
+        {...fieldErrorAriaOf({ id: errorId, error })}
+        onChange={(event) => onChange({ text: event.target.value })}
+        onBlur={onLeave}
+      />
       <FieldError id={errorId} error={error} />
     </div>
   );

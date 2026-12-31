@@ -94,6 +94,7 @@ const harness = (initial: Record<string, unknown>): Harness => {
     workspaceOverrides: { [SOURCE]: overrides },
     reloadWorkspace: vi.fn(async () => undefined),
     emitNotification: vi.fn(async () => undefined),
+    forgetTeamWays: async () => undefined,
     ...initial,
   } as unknown as AppStore;
   const set: SetFn = (update) => {

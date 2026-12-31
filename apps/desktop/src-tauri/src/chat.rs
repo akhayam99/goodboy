@@ -125,6 +125,8 @@ pub enum ChatError {
     Poisoned,
     #[error("chat cannot run read-only on {0}")]
     NotReadOnly(String),
+    #[error("not_confined: {0}")]
+    NotConfined(String),
     #[error("unknown provider: {0}")]
     UnknownProvider(String),
     #[error("the chat uses {stored}, not {requested}")]
@@ -184,6 +186,7 @@ impl ChatError {
             ChatError::Database(_) => "database",
             ChatError::Poisoned => "poisoned",
             ChatError::NotReadOnly(_) => "not_read_only",
+            ChatError::NotConfined(_) => "not_confined",
             ChatError::UnknownProvider(_) => "unknown_provider",
             ChatError::ProviderMismatch { .. } => "provider_mismatch",
             ChatError::InvalidValue { .. } => "invalid_value",
@@ -229,6 +232,8 @@ pub struct ChatTurnArgs {
     pub message_id: Option<String>,
     #[serde(default)]
     pub cursor_max_mode: bool,
+    #[serde(default)]
+    pub is_confined_only: bool,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -279,6 +284,23 @@ fn detect_codex_sandbox(provider: &str) -> CodexSandbox {
         crate::providers::cli_probe::version_cached("codex").as_deref(),
         cfg!(windows),
     )
+}
+
+fn is_confined(provider: &str, codex: CodexSandbox) -> bool {
+    match provider {
+        "anthropic" => true,
+        "codex" => codex == CodexSandbox::Profile,
+        _ => false,
+    }
+}
+
+fn first_confined(
+    providers: Vec<String>,
+    sandbox_of: impl Fn(&str) -> CodexSandbox,
+) -> Option<String> {
+    providers
+        .into_iter()
+        .find(|provider| is_confined(provider, sandbox_of(provider)))
 }
 
 fn toml_string(value: &str) -> String {
@@ -825,6 +847,9 @@ fn prepare_chat_turn(
         });
     }
     let shape = cli_shape_for(&args.provider)?;
+    if args.is_confined_only && !is_confined(&scope.provider, scope.codex) {
+        return Err(ChatError::NotConfined(scope.provider.clone()));
+    }
     require_safe_value("model", &args.model)?;
     if let Some(effort) = args.effort.as_deref() {
         require_safe_value("effort", effort)?;
@@ -1115,6 +1140,13 @@ pub async fn chat_cancel(state: State<'_, ChatRegistry>, run_id: String) -> Resu
     Err(ChatError::NotFound(run_id))
 }
 
+#[tauri::command]
+pub async fn chat_confined_provider(providers: Vec<String>) -> Result<Option<String>, ChatError> {
+    tauri::async_runtime::spawn_blocking(move || first_confined(providers, detect_codex_sandbox))
+        .await
+        .map_err(|error| ChatError::Io(std::io::Error::other(error.to_string())))
+}
+
 pub(crate) const ASK_DIR: &str = "goodboy-ask";
 const ASK_MAX_FILES: usize = 40;
 const ASK_MAX_BYTES: usize = 512 * 1024;
@@ -1347,6 +1379,7 @@ fn prepare_ask_turn(
         images: false,
         message_id: None,
         cursor_max_mode: args.cursor_max_mode,
+        is_confined_only: false,
     };
     let cli = build_chat_cli_args(shape, &turn, &roots, None, scope.codex);
     assert_read_only(shape, &cli, scope.codex)?;
@@ -1428,6 +1461,7 @@ mod tests {
             images: false,
             message_id: None,
             cursor_max_mode: false,
+            is_confined_only: false,
         }
     }
 
@@ -2331,6 +2365,61 @@ mod tests {
         }
         assert_eq!(codex_sandbox_for(None, false), CodexSandbox::ReadOnly);
         assert_eq!(detect_codex_sandbox("anthropic"), CodexSandbox::ReadOnly);
+    }
+
+    #[test]
+    fn only_a_provider_held_to_the_chat_folders_counts_as_confined() {
+        assert!(is_confined("anthropic", CodexSandbox::ReadOnly));
+        assert!(is_confined("codex", CodexSandbox::Profile));
+        assert!(!is_confined("codex", CodexSandbox::ReadOnly));
+        for provider in ["cursor", "copilot", "acp", ""] {
+            assert!(!is_confined(provider, CodexSandbox::Profile), "{provider}");
+        }
+    }
+
+    #[test]
+    fn a_turn_nobody_pressed_for_starts_only_where_the_folders_hold() {
+        for (provider, codex, is_held) in [
+            ("anthropic", CodexSandbox::ReadOnly, true),
+            ("codex", CodexSandbox::Profile, true),
+            ("codex", CodexSandbox::ReadOnly, false),
+            ("cursor", CodexSandbox::ReadOnly, false),
+        ] {
+            let scope = ChatScope {
+                codex,
+                ..scope_for(provider)
+            };
+            let mut args = args_for(provider);
+            assert!(prepare_chat_turn(&args, &scope, Some(Path::new(HOME)), None).is_ok());
+            args.is_confined_only = true;
+            let started = prepare_chat_turn(&args, &scope, Some(Path::new(HOME)), None);
+            assert_eq!(started.is_ok(), is_held, "{provider} {codex:?}");
+            if let Err(error) = started {
+                let wire = serde_json::to_value(&error).expect("serializes");
+                assert_eq!(wire["kind"], "not_confined");
+            }
+        }
+    }
+
+    #[test]
+    fn the_first_provider_of_the_person_that_holds_ends_the_search() {
+        let order = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect::<Vec<_>>();
+        let asked = std::cell::RefCell::new(Vec::new());
+        let sandbox_of = |provider: &str| {
+            asked.borrow_mut().push(provider.to_string());
+            CodexSandbox::Profile
+        };
+
+        assert_eq!(
+            first_confined(order(&["cursor", "anthropic", "codex"]), sandbox_of).as_deref(),
+            Some("anthropic")
+        );
+        assert_eq!(*asked.borrow(), order(&["cursor", "anthropic"]));
+        assert_eq!(
+            first_confined(order(&["codex", "anthropic"]), sandbox_of).as_deref(),
+            Some("codex")
+        );
+        assert_eq!(first_confined(order(&["cursor"]), sandbox_of), None);
     }
 
     #[test]

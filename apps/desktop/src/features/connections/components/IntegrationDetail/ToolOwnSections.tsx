@@ -5,6 +5,7 @@ import { SlackAgentPolicy } from '../../../integrations/slack/SlackSettings/Slac
 import { SlackChannels } from '../../../integrations/slack/SlackSettings/SlackChannels';
 import { SlackSignature } from '../../../integrations/slack/SlackSettings/SlackSignature';
 import { CHANNELS_SECTION_ID } from './channelsSectionId';
+import { SlackWaySection } from './SlackWaySection';
 import { ToolSection } from './ToolSection';
 
 type Props = {
@@ -36,6 +37,7 @@ export const ToolOwnSections = ({ workspaceId, binding }: Props) => {
       <ToolSection label="Signature">
         <SlackSignature workspaceId={workspaceId} slack={binding} />
       </ToolSection>
+      <SlackWaySection workspaceId={workspaceId} slack={binding} />
     </>
   );
 };

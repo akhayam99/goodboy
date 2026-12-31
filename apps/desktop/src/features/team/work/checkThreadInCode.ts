@@ -6,12 +6,18 @@ import type { TeamThreadParams } from '../../../store/slices/team/types';
 import { askCodeOnce } from '../../mail/work/askCodeOnce';
 import type { MailCodeCheck } from '../../mail/work/mailChatTypes';
 import { mailCodeCheckPromptOf } from '../../mail/work/mailCodeCheckPromptOf';
+import { NOT_TOLD } from '../../mail/work/NOT_TOLD';
+import { sumSpendOf } from '../../mail/work/sumSpendOf';
+import type { UsageSpend } from '../../mail/work/usageSpendOf';
 
 type Params = TeamThreadParams & {
   readonly turnId: string;
 };
 
-type SettleParams = { readonly next: MailCodeCheck };
+type SettleParams = {
+  readonly next: MailCodeCheck;
+  readonly spend: UsageSpend;
+};
 
 const CHAT_TITLE = 'Check for a thread';
 const NO_ANSWER = 'The agent gave no answer. Try again.';
@@ -31,14 +37,17 @@ export const checkThreadInCode = async ({ turnId, ...chat }: Params): Promise<vo
     useAppStore
       .getState()
       .teamChats[key]?.some((item) => item.id === turnId && item.check?.runId === runId) === true;
-  const settle = ({ next }: SettleParams): void => {
+  const settle = ({ next, spend }: SettleParams): void => {
     if (isWanted()) {
-      settleTeamTurn({ ...chat, turn: { ...turn, check: next } });
+      settleTeamTurn({
+        ...chat,
+        turn: { ...turn, check: next, spend: sumSpendOf({ spends: [turn.spend, spend] }) },
+      });
     }
   };
   settleTeamTurn({ ...chat, turn: { ...turn, check: running } });
   try {
-    const { found, readBy } = await askCodeOnce({
+    const { found, readBy, spend } = await askCodeOnce({
       workspaceId,
       runId,
       title: CHAT_TITLE,
@@ -50,12 +59,16 @@ export const checkThreadInCode = async ({ turnId, ...chat }: Params): Promise<vo
       isWanted,
     });
     settle({
+      spend,
       next:
         found === null
           ? { ...running, status: 'failed', runId: null, error: NO_ANSWER }
           : { ...running, status: 'done', runId: null, found, readBy },
     });
   } catch (error) {
-    settle({ next: { ...running, status: 'failed', runId: null, error: formatError(error) } });
+    settle({
+      spend: NOT_TOLD,
+      next: { ...running, status: 'failed', runId: null, error: formatError(error) },
+    });
   }
 };

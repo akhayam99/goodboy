@@ -22,5 +22,6 @@ export const taskSourceFixture = ({ workspaceId, source = {} }: Params): TaskSou
     ].join('\n'),
   }),
   quoteName: 'this thread',
+  linkName: 'the thread in #payments-api',
   ...source,
 });

@@ -64,7 +64,10 @@ export const findTasks = async ({ state, workspaceId, ask }: Params): Promise<Ta
     if (heldRows.length > 0) {
       return { ...base, rows: heldRows, nearest: [], trackers: [], readAt };
     }
-    const byCode = await codeTasksOf({ scope, code, wanted });
+    const byCode =
+      ask.isHeldOnly === true
+        ? { records: [], trackers: [] }
+        : await codeTasksOf({ scope, code, wanted });
     const placed = attachInboxProjects({
       records: byCode.records,
       projects: scope.allProjects,

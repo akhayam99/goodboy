@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import type { FocusEventHandler, ReactNode, Ref } from 'react';
 import { DISABLED, cn, tintClasses } from '@goodboy/ui';
 import { PromptDropOverlay } from '../PromptField/PromptDropOverlay';
 
@@ -14,6 +14,8 @@ type Props = {
   readonly kind?: string;
   readonly className?: string;
   readonly children: ReactNode;
+  readonly onFocus?: FocusEventHandler<HTMLDivElement>;
+  readonly onBlur?: FocusEventHandler<HTMLDivElement>;
 };
 
 export const ComposerSurface = ({
@@ -24,9 +26,13 @@ export const ComposerSurface = ({
   kind,
   className,
   children,
+  onFocus,
+  onBlur,
 }: Props) => (
   <div
     ref={surfaceRef}
+    onFocus={onFocus}
+    onBlur={onBlur}
     data-composer-surface=""
     data-drop-composer={drop === undefined ? undefined : true}
     data-prompt-field={kind}

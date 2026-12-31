@@ -41,7 +41,7 @@ export const TeamTalks = ({ rows, read, words, now, cursor, onOpen }: Props) => 
         </ul>
       )}
       {more === undefined ? null : (
-        <div className="flex px-2">
+        <div className="flex px-default">
           <Button
             variant="quiet"
             size="xs"
@@ -54,7 +54,7 @@ export const TeamTalks = ({ rows, read, words, now, cursor, onOpen }: Props) => 
         </div>
       )}
       {read.done < read.total ? (
-        <p role="status" className="px-2 text-meta tabular-nums text-faint-foreground">
+        <p role="status" className="px-default text-meta tabular-nums text-faint-foreground">
           {`Reading ${read.done} of ${read.total}`}
         </p>
       ) : null}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button, FormActions, formatError, ICON_SIZE, inlineMarkdownText, Kbd } from '@goodboy/ui';
-import { TriangleAlert, ArrowRight } from '@goodboy/ui/icons';
+import { formatError, ICON_SIZE, inlineMarkdownText } from '@goodboy/ui';
+import { TriangleAlert } from '@goodboy/ui/icons';
 import type {
   ProjectId,
   SessionExternalTaskProvider,
@@ -18,14 +18,16 @@ import { briefGoalText } from '../../shared/briefGoalText';
 import { seededTitleOf } from '../../shared/seededTitleOf';
 import { LaunchedNotice } from './LaunchedNotice';
 import { BriefStrip } from './BriefStrip';
+import { LaunchActions } from './LaunchActions';
 import { LaunchMountRow } from './LaunchMountRow';
 import type { LaunchMount } from '../../../inbox/launchMountFor';
 
 import { AgentComposer } from '../../../../shared/components/AgentComposer';
 import { useAgentFiles } from '../../../../shared/hooks/useAgentFiles';
+import { useFormEscape } from '../../../../shared/hooks/useFormEscape';
 import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { NAMES } from '../../../../shared/utils/names';
+
+const WHOLE_ROWS = 400;
 
 type ExternalTask = {
   readonly provider: SessionExternalTaskProvider;
@@ -46,6 +48,8 @@ type Props = {
   readonly onClose: () => void;
   readonly focusRequest?: number;
   readonly mount?: LaunchMount | null;
+  readonly isWhole?: boolean;
+  readonly onCancel?: () => void;
 };
 
 export const LaunchSessionPanel = ({
@@ -59,6 +63,8 @@ export const LaunchSessionPanel = ({
   onClose,
   focusRequest = 0,
   mount = null,
+  isWhole = false,
+  onCancel,
 }: Props) => {
   const createSession = useAppStore((state) => state.createSession);
   const requestIssueBrief = useAppStore((state) => state.requestIssueBrief);
@@ -141,6 +147,12 @@ export const LaunchSessionPanel = ({
   };
 
   const canLaunch = goal.trim() !== '' && !isBusy;
+  const isTyped = goal.trim() !== '' && goal !== seed;
+  useFormEscape({
+    isKept: isBusy || isTyped || files.attachments.length > 0,
+    isActive: onCancel !== undefined,
+    onClose,
+  });
 
   const launch = async () => {
     setError(null);
@@ -187,7 +199,7 @@ export const LaunchSessionPanel = ({
     <section
       ref={sectionRef}
       aria-label={startLabel}
-      className="flex flex-col gap-1 rounded-md border border-border-soft bg-subtle p-2"
+      className="flex min-w-0 flex-col gap-1 rounded-md border border-border-soft bg-subtle p-2"
     >
       {briefSource !== null && brief !== null && brief.status !== 'unavailable' && (
         <BriefStrip
@@ -221,7 +233,7 @@ export const LaunchSessionPanel = ({
         onSubmit={() => void launch()}
         isSubmitBlocked={!canLaunch}
         minRows={2}
-        maxRows={10}
+        maxRows={isWhole ? WHOLE_ROWS : 10}
         isDisabled={isBusy}
         label="Session goal"
         placeholder="What should this session do?"
@@ -236,33 +248,14 @@ export const LaunchSessionPanel = ({
         </span>
       ) : null}
 
-      <FormActions
-        className="px-1"
-        leading={
-          brief?.status === 'loading' || readyBrief !== null ? (
-            <p className="min-w-0 truncate px-1 text-meta text-faint-foreground">
-              Edited text is never replaced by the brief.
-            </p>
-          ) : null
-        }
-      >
-        <Button
-          size="sm"
-          onClick={() => void launch()}
-          isBusy={isBusy}
-          busyLabel={NAMES.starting}
-          disabled={goal.trim() === ''}
-          className="shrink-0"
-        >
-          {startLabel}
-          {!isBusy ? (
-            <Kbd look="inline" isOnTone aria-hidden>
-              {shortcutGlyphs('composer.submit')}
-            </Kbd>
-          ) : null}
-          {!isBusy ? <ArrowRight size={ICON_SIZE.row} aria-hidden /> : null}
-        </Button>
-      </FormActions>
+      <LaunchActions
+        label={startLabel}
+        isBusy={isBusy}
+        canStart={goal.trim() !== ''}
+        hasBrief={brief?.status === 'loading' || readyBrief !== null}
+        onStart={() => void launch()}
+        onCancel={onCancel}
+      />
     </section>
   );
 };

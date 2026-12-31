@@ -31,13 +31,18 @@ const KINDS = ['draft', 'found', 'named', 'nothing', 'off', 'private'];
 const LOOKS: { readonly [kind: string]: Call['args'] } = {
   nothing: { query: 'holiday' },
   named: { show: 'named', range: 'today' },
+  plain: { show: 'named', range: 'today' },
 };
 const LANGS = ['en', 'it'];
 const ORDERS = [
   { name: 'with no order', order: {} },
   { name: 'with the order of a live run', order: { order: soloOrderOf({ ids: ['anthropic'] }) } },
 ];
-const IDS = KINDS.flatMap((kind) => LANGS.map((lang) => `threads-${kind}-${lang}`));
+const ASKED_OF_FIDO = 'asks-plain-';
+const IDS = [
+  ...KINDS.flatMap((kind) => LANGS.map((lang) => `threads-${kind}-${lang}`)),
+  ...LANGS.map((lang) => `${ASKED_OF_FIDO}${lang}`),
+];
 
 const modelOf = ({ evalCase }: Params): EvalModel => {
   const [step] = evalCase.plan;
@@ -69,7 +74,9 @@ it.each(ORDERS)(
   async ({ order }) => {
     const store = await importStore();
     const commands = (await import('../../../features/commands/map/commandMap')).COMMAND_MAP;
-    const cases = readVoiceEval().cases.filter(({ id }) => id.startsWith('threads-'));
+    const cases = readVoiceEval().cases.filter(
+      ({ id }) => id.startsWith('threads-') || id.startsWith(ASKED_OF_FIDO),
+    );
 
     expect(cases.map(({ id }) => id).sort()).toEqual([...IDS].sort());
 
@@ -95,6 +102,7 @@ it.each(ORDERS)(
     ).toEqual(cases.map(({ id }) => ({ id, problems: [] })));
     expect(places.get('threads-private-en')).toBe('team');
     expect(places.get('threads-found-en')).toBe('home');
+    expect(places.get('asks-plain-en')).toBe('team');
     expect(prompts.join('\n')).toContain('refund job');
     expect(prompts.join('\n')).not.toMatch(/two of us|acme offer|acme-offer/iu);
   },
