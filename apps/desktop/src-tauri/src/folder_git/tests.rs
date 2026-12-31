@@ -409,3 +409,106 @@ fn the_name_in_git_is_read_and_an_empty_one_is_none() {
     assert_eq!(author_name_blocking(&path).unwrap(), None);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+const SHARED_NAMES: &str =
+    include_str!("../../../../../packages/core/src/auto/secret-name.fixture.json");
+
+#[derive(serde::Deserialize)]
+struct SecretNames {
+    secret: Vec<String>,
+    plain: Vec<String>,
+}
+
+#[test]
+fn a_secret_name_is_told_apart_as_in_the_list_the_typescript_side_is_tested_against() {
+    let names: SecretNames = serde_json::from_str(SHARED_NAMES).unwrap();
+
+    assert!(!names.secret.is_empty() && !names.plain.is_empty());
+    for name in &names.secret {
+        assert!(super::is_secret_name(name), "{name}");
+    }
+    for name in &names.plain {
+        assert!(!super::is_secret_name(name), "{name}");
+    }
+}
+
+#[test]
+fn a_secret_in_capital_letters_stays_out_on_a_disk_that_tells_case_apart_too() {
+    let root = temp_root("capital-secrets");
+    git_out(&root, &["init", "-q"]);
+    git_out(&root, &["config", "core.ignorecase", "false"]);
+    write(&root, "README.md", "# ledger-core");
+    let secrets = [
+        ".ENV",
+        "config/.Env.Local",
+        "keys/DEPLOY.PEM",
+        "keys/Cert.PFX",
+        "keys/server.pem",
+        "keys/ID_RSA",
+        "keys/Credentials.JSON",
+    ];
+    for name in secrets {
+        write(&root, name, "northwind");
+    }
+
+    let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let shown: Vec<(&str, u32)> = plan
+        .entries
+        .iter()
+        .filter(|entry| entry.kind == EntryKind::Secret)
+        .map(|entry| (entry.key.as_str(), entry.files))
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            ("*.pem", 2),
+            (".env*", 2),
+            ("*.pfx", 1),
+            ("credentials.json", 1),
+            ("id_rsa", 1),
+        ]
+    );
+    assert_eq!(committed(&root), [".gitignore", "README.md"]);
+    for name in secrets {
+        assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn the_files_a_system_leaves_behind_stay_out_and_go_in_the_ignore_file() {
+    let root = temp_root("system-files");
+    git_out(&root, &["init", "-q"]);
+    git_out(&root, &["config", "core.ignorecase", "false"]);
+    write(&root, "README.md", "# ledger-core");
+    let left = [
+        ".DS_Store",
+        "docs/Thumbs.db",
+        "docs/desktop.ini",
+        "photos/Desktop.ini",
+    ];
+    for name in left {
+        write(&root, name, "system");
+    }
+
+    let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+
+    let shown: Vec<(&str, u32)> = plan
+        .entries
+        .iter()
+        .filter(|entry| entry.kind == EntryKind::System)
+        .map(|entry| (entry.key.as_str(), entry.files))
+        .collect();
+    assert_eq!(
+        shown,
+        [("desktop.ini", 2), (".DS_Store", 1), ("Thumbs.db", 1)]
+    );
+    assert_eq!(committed(&root), [".gitignore", "README.md"]);
+    for name in left {
+        assert!(super::is_ignored(&root, name).unwrap(), "{name}");
+    }
+    std::fs::remove_dir_all(root).unwrap();
+}

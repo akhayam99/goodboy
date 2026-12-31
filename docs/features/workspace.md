@@ -16,7 +16,8 @@ Start in a plain code folder and add git when you want it. When you pick a folde
 
 - It lists what goes in.
 - Dependency and build folders stay out until you tick them back in.
-- Files that look like secrets always stay out and go to `.gitignore`.
+- Files that look like secrets always stay out and go to `.gitignore`, in small or capital letters.
+- Files the system leaves behind, such as folder thumbnails, stay out too.
 
 Nothing leaves your Mac until **Publish to GitHub**.
 
