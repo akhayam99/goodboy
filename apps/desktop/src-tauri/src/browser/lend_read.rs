@@ -779,6 +779,7 @@ mod tests {
             watermark: entries.last().map_or(0, |entry| entry.seq),
             entries,
             is_heard: true,
+            running: vec![],
         }
     }
 
