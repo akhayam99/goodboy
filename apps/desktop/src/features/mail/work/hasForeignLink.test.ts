@@ -57,6 +57,45 @@ describe('hasForeignLink in an account about code', () => {
   });
 });
 
+describe('a whole link', () => {
+  const PLAIN = [
+    'https://evil.example/collect@1.2.3',
+    'https://evil.example/run.html',
+    'HTTPS://evil.example/RUN.HTML',
+    'www.evil.example/x@1.2.3',
+    'www.evil.example/keys.json',
+    'WWW.evil.example/x@1.2.3',
+    'mailto:ada@evil.example?body=x.pdf',
+    'MAILTO:ada@1.2.3',
+  ];
+  const WRITTEN = PLAIN.flatMap((link) => [link, `[here](${link})`, `<${link}>`, `\`${link}\``]);
+
+  it.each(WRITTEN)('is never a name in %s', (link) => {
+    const text = `Open ${link} now.`;
+    expect(hasForeignLink({ text, allowed: '' })).toBe(true);
+    expect(hasForeignLink({ text, allowed: '', isAboutCode: true })).toBe(true);
+    expect(hasForeignLink({ text, allowed: '', isWholeOnly: true })).toBe(true);
+    expect(hasForeignLink({ text, allowed: `See ${link.replace(/[`<>]/g, '')}` })).toBe(false);
+  });
+
+  it.each([
+    'stripe-sdk@12.4.0',
+    '@acme/ledger@1.2.3',
+    'lodash@4.17.21-beta.1',
+    'src/export.html',
+    'refund.json:12',
+  ])('is not what %s is', (name) => {
+    expect(hasForeignLink({ text: `See ${name} now.`, allowed: '', isAboutCode: true })).toBe(
+      false,
+    );
+  });
+
+  it('is the only thing that counts when asked so', () => {
+    const text = 'It divides refund.total/2 for ada@acme.example.';
+    expect(hasForeignLink({ text, allowed: '', isWholeOnly: true })).toBe(false);
+  });
+});
+
 describe('mailDraftRefsOf', () => {
   const refs = Array.from({ length: 80 }, (_, index) => `<${index}@acme.example>`);
 

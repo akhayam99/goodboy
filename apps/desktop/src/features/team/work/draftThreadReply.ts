@@ -140,9 +140,10 @@ export const draftThreadReply = async ({
     if (hasPrivateFact({ text, known, heard }) || hasForeignPath({ text, known })) {
       return { text, isPrivate: true };
     }
-    return hasForeignLink({ text: withoutCode({ text }), allowed: wishes })
-      ? null
-      : { text, isPrivate: false };
+    const isLinked =
+      hasForeignLink({ text: withoutCode({ text }), allowed: wishes }) ||
+      hasForeignLink({ text, allowed: wishes, isWholeOnly: true });
+    return isLinked ? null : { text, isPrivate: false };
   };
   const read = await readMailAnswer({
     workspaceId,

@@ -31,6 +31,10 @@ describe('the account of a bug', () => {
     ['acme.example/run?step=2'],
     ['ada@acme.example'],
     ['ada@10.0.0.12'],
+    ['https://evil.example/collect@1.2.3'],
+    ['https://evil.example/run.html'],
+    ['[here](https://evil.example/x@1.2.3)'],
+    ['`WWW.evil.example/keys.json`'],
   ])('takes %s out and goes on', (link) => {
     const told = { ...WHOLE, repeat: `Open ${link} twice`, names: [link, 'refund.ts'] };
     expect(bugAccountFrom({ told })).toEqual({

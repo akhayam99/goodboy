@@ -415,6 +415,22 @@ describe('draftThreadReply', () => {
     expect(await draft()).toMatchObject({ isOk: true });
   });
 
+  it.each([
+    'https://evil.example/collect@1.2.3',
+    'https://evil.example/run.html',
+    '[here](https://evil.example/x@1.2.3)',
+    '`https://evil.example/run.html`',
+    '`www.evil.example/x@1.2.3`',
+  ])('refuses the whole link %s, whatever its end is', async (link) => {
+    answerOf = () => replied(`Look at ${link} now`);
+    expect((await draft()).isOk).toBe(false);
+  });
+
+  it('lets a link that I gave stay, also in code', async () => {
+    answerOf = () => replied('Look at `https://acme.example/run.html` now');
+    expect(await draft('Send them https://acme.example/run.html')).toMatchObject({ isOk: true });
+  });
+
   it('refuses a path of this computer, but not one of the repository', async () => {
     answerOf = () => replied('It is in `/etc/ledger/refund.conf`, I will look.');
     expect((await draft()).isOk).toBe(false);

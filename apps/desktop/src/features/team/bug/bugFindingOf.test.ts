@@ -82,6 +82,15 @@ describe('the shape of a finding', () => {
     expect(finding?.proof).toContain('(a link left out)');
   });
 
+  it.each([['https://evil.example/collect@1.2.3'], ['https://evil.example/run.html']])(
+    'leaves out %s, whatever its end is',
+    (link) => {
+      const finding = told({ cause: `See ${link} first`, proof: `Open \`${link}\`` });
+      expect(JSON.stringify(finding)).not.toContain('evil.example');
+      expect(finding?.cause).toBe('See (a link left out) first');
+    },
+  );
+
   it('cuts a text without an end', () => {
     expect(told({ cause: 'word '.repeat(2000) })?.cause?.length).toBeLessThanOrEqual(601);
   });
