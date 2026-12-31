@@ -160,12 +160,14 @@ const OTHER_BROWSER_DENIES: ReadonlyArray<string> = withBash({
   commands: [
     'osascript:*',
     'open:*',
+    '/usr/bin/open:*',
+    'xdg-open:*',
     'pbcopy:*',
     'pbpaste:*',
     'cliclick:*',
-    'npx playwright open:*',
-    'npx playwright codegen:*',
-    '*playwright* --headed*',
+    '*playwright open*',
+    '*playwright codegen*',
+    ...['headed', 'ui', 'debug'].map((flag) => `*playwright test* --${flag}*`),
   ],
 });
 

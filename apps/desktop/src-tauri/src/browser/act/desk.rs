@@ -23,6 +23,7 @@ pub(crate) struct Done {
     pub(crate) path: String,
     pub(crate) is_changed: bool,
     pub(crate) field: Option<FieldRead>,
+    pub(crate) is_unread: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -333,6 +334,7 @@ mod tests {
             path: "/orders".into(),
             is_changed: true,
             field: None,
+            is_unread: false,
         };
 
         held.desk().resolve("a1", Resolution::Done(done.clone()));

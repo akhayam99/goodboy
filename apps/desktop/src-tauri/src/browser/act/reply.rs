@@ -4,12 +4,15 @@ use super::acts::Answer;
 use super::controls::CONTROLS_NOTE;
 use super::desk::Done;
 use super::facts::FieldRead;
-use super::text::whole;
+use super::text::{is_masked, whole};
 
 const NEXT: &str = "A person decides this. Run wait with this ask id and do not repeat the act.";
 
 const NOT_AS_TYPED: &str =
     "The page holds something else than what you wrote. Look at the field before you go on, and report what it really holds.";
+
+const NOT_READ: &str =
+    "The page moved on or drew the field again, so what it holds was not read. Run controls and look before you go on, and report what is really there.";
 
 fn field_of(field: &FieldRead) -> Value {
     let mut value = json!({
@@ -17,6 +20,7 @@ fn field_of(field: &FieldRead) -> Value {
         "holds": whole(&field.text),
         "characters": field.characters,
         "isAsTyped": field.is_as_typed,
+        "isMasked": is_masked(&field.text),
     });
     if !field.is_as_typed {
         value["next"] = Value::from(NOT_AS_TYPED);
@@ -33,6 +37,9 @@ pub(crate) fn done(done: &Done) -> Value {
     });
     if let Some(field) = &done.field {
         value["field"] = field_of(field);
+    }
+    if done.is_unread {
+        value["next"] = Value::from(NOT_READ);
     }
     value
 }
@@ -67,6 +74,7 @@ mod tests {
             path: "/orders".into(),
             is_changed: true,
             field: None,
+            is_unread: false,
         });
 
         assert_eq!(
@@ -87,6 +95,7 @@ mod tests {
                     characters: text.chars().count(),
                     is_as_typed,
                 }),
+                is_unread: false,
             })["field"]
                 .clone()
         };
@@ -103,6 +112,20 @@ mod tests {
             .as_str()
             .expect("a next step")
             .contains("Look"));
+    }
+
+    #[test]
+    fn says_so_when_the_field_was_not_read_back() {
+        let value = done(&Done {
+            title: "Orders".into(),
+            path: "/orders".into(),
+            is_changed: true,
+            field: None,
+            is_unread: true,
+        });
+
+        assert!(value.get("field").is_none());
+        assert!(value["next"].as_str().expect("a next").contains("controls"));
     }
 
     #[test]
@@ -130,6 +153,7 @@ mod tests {
             path: String::new(),
             is_changed: false,
             field: None,
+            is_unread: false,
         };
         assert_eq!(of_answer(&Answer::Done(finished))["state"], "done");
     }

@@ -293,10 +293,17 @@ describe('typing in a field that holds text', () => {
       configurable: true,
       value: typeLikeTheEngine,
     });
+    Object.defineProperty(HTMLElement.prototype, 'isContentEditable', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getAttribute('contenteditable') === 'true';
+      },
+    });
   });
 
   afterEach(() => {
     Reflect.deleteProperty(Object.getPrototypeOf(document), 'execCommand');
+    Reflect.deleteProperty(HTMLElement.prototype, 'isContentEditable');
   });
 
   const heldIn = (id: string): unknown => Reflect.get(byId({ id }), 'value');
@@ -320,6 +327,40 @@ describe('typing in a field that holds text', () => {
     });
   });
 
+  it('keeps the line end before what it adds and does not call that a change', async () => {
+    fill({ id: 'about', value: `${HELD}\n` });
+    const { field } = await typeIn({ name: 'Description', text: 'and a third', to: 'end' });
+
+    expect(heldIn('about')).toBe(`${HELD}\nand a third`);
+    expect(field).toMatchObject({ isAsTyped: true });
+  });
+
+  it('leaves a rich field alone when all it holds is a picture', async () => {
+    const rich = document.createElement('div');
+    rich.setAttribute('contenteditable', 'true');
+    rich.setAttribute('role', 'textbox');
+    rich.setAttribute('aria-label', 'Summary');
+    rich.innerHTML = '<img alt="">';
+    byId({ id: 'about' }).after(rich);
+    const ref = await refOf({ name: 'Summary' });
+    const { bound = '', control } = await run({ op: 'facts', ref });
+
+    expect(control).toMatchObject({ holds: 0, holdsMore: true });
+    expect((await run({ op: 'type', ref, expect: bound, text: 'x', to: '' })).error).toBe(
+      'holds_text',
+    );
+    expect(rich.innerHTML).toBe('<img alt="">');
+  });
+
+  it('hands back no field when the page drew it again', async () => {
+    const comment = byId({ id: 'empty' });
+    comment.addEventListener('input', () => comment.replaceWith(comment.cloneNode()));
+
+    const answer = await typeIn({ name: 'Comment', text: 'Hello', to: '' });
+    expect(answer.error).toBeUndefined();
+    expect(answer.field).toBeUndefined();
+  });
+
   it('writes in place of it only when told to', async () => {
     const { field } = await typeIn({ name: 'Description', text: 'Northwind 42', to: 'all' });
 
@@ -328,7 +369,7 @@ describe('typing in a field that holds text', () => {
   });
 
   it('empties it when told to', async () => {
-    const { field } = await typeIn({ name: 'Description', text: '\n', to: 'all' });
+    const { field } = await typeIn({ name: 'Description', text: '', to: 'all' });
 
     expect(heldIn('about')).toBe('');
     expect(field).toEqual({ text: '', characters: 0, isAsTyped: true });

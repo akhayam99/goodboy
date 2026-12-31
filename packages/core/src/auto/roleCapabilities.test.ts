@@ -278,13 +278,25 @@ describe('the only browser', () => {
         'pbcopy',
         'npx playwright open https://acme.test',
         'npx playwright test --headed',
+        'pnpm exec playwright open https://acme.test',
+        'node_modules/.bin/playwright codegen',
+        'npx playwright test orders.spec.ts --ui',
+        'yarn playwright test --debug',
+        '/usr/bin/open https://acme.test',
+        'xdg-open https://acme.test',
       ]) {
         expect(
           denied.some((pattern) => globOf({ pattern }).test(command)),
           command,
         ).toBe(true);
       }
-      for (const command of ['npx playwright test', 'pnpm test', 'openssl version']) {
+      for (const command of [
+        'npx playwright test',
+        'npx playwright test --update-snapshots',
+        'git log --grep "Run playwright without --headed"',
+        'pnpm test',
+        'openssl version',
+      ]) {
         expect(
           denied.some((pattern) => globOf({ pattern }).test(command)),
           command,

@@ -308,13 +308,21 @@ control.
 
 Typing never empties a field by itself. A field that holds text answers with a refusal and
 stays as it was, until the agent says `--add` (the caret goes to the end) or `--replace` (all
-of it is selected). Rust checks this on the facts (`holds`, the count of characters) and
-`act.js` checks it again on the field at the moment it types (`holds_text`). A text of
-spaces and line ends alone is refused, except with `--replace`: that empties the field and
-always asks, whatever the form. An email or number field has no caret to place, so there
-only `--replace` works. `type` and `choose` read the field back 80 ms after and answer with
-what it holds, how many characters, and `isAsTyped`, which is false when the page changed
-the text. The list of `controls` cuts a value at 200 characters and says so
+of it is selected). A rich field that holds a picture, a table, a video or a mention counts as
+holding something too (`holdsMore`), and replacing that asks. Rust checks this on the facts
+(`holds`, the count of characters) and `act.js` checks it again on the field at the moment it
+types (`holds_text`). A text nobody can see (spaces, line ends, zero width characters) is
+refused, except with `--replace`: that empties the field and always asks, whatever the form. An
+email or number field has no caret to place, so there only `--replace` works.
+
+A value that looks like a secret reaches the agent as `***` with `isValueMasked`. Replacing
+such a field asks, and a new text with `***` in it is refused, so the mask never lands on the
+real value.
+
+`type` and `choose` read the field back 80 ms after and answer with what it holds, how many
+characters, and `isAsTyped`, which is false when the page changed the text (after `--add` it
+does not look at spaces). When the page moved on or drew the field again in between, the act is
+still done, nothing was read, and the answer says so in `next`. The list of `controls` cuts a value at 200 characters and says so
 (`isValueCut`); `controls --ref <ref>` gives one control with all its text, up to 60,000
 characters. A secret field gives no text and a count of zero.
 `popup::tests::native_tests` proves it in real WebKit, on a text area and on a rich field.

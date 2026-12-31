@@ -8,7 +8,7 @@ use super::gate::{error_of, Refusal};
 use super::never::{is_secret_field, never, origin_of_text, NeverParams};
 use super::rule::{needs_ask, AskParams};
 use super::sign_in::is_sign_in_page;
-use super::text::{shown, whole, MAX_LINE_CHARS};
+use super::text::{is_cut, is_masked, shown, whole, MAX_LINE_CHARS};
 use crate::browser::lend::{LendRead, LendWhat, TabLend};
 use crate::browser::lend_read::{at_sign_in, gate as lend_gate, Target};
 use crate::query_bridge::protocol::BridgeError;
@@ -27,6 +27,7 @@ pub(crate) struct ControlRow {
     pub(crate) name: String,
     pub(crate) value: Option<String>,
     pub(crate) is_value_cut: bool,
+    pub(crate) is_value_masked: bool,
     pub(crate) options: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
@@ -102,15 +103,15 @@ pub(crate) fn row_of(
         false if is_whole => Some(whole(&control.value)),
         false => Some(shown(&control.value, MAX_LINE_CHARS)),
     };
-    let is_value_cut = value
-        .as_ref()
-        .is_some_and(|value| value.chars().count() < control.holds);
+    let is_value_cut = value.is_some() && is_cut(&control.value, control.holds, is_whole);
+    let is_value_masked = value.is_some() && is_masked(&control.value);
     ControlRow {
         r#ref: control.reference.clone(),
         kind: kind_of(control),
         name: shown(&control.name, MAX_LINE_CHARS),
         value,
         is_value_cut,
+        is_value_masked,
         options: control
             .options
             .iter()
@@ -324,6 +325,7 @@ mod tests {
         });
 
         assert_eq!(row.name.chars().count(), 200);
+        assert!(row.is_value_masked);
         assert!(!row.value.expect("a value").contains("abcdefghijklmnop"));
     }
 
@@ -446,6 +448,7 @@ mod tests {
                 "isDisabled",
                 "isOn",
                 "isValueCut",
+                "isValueMasked",
                 "kind",
                 "name",
                 "options",

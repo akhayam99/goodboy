@@ -94,6 +94,12 @@ const NOTES: &str = r#"<!doctype html><html lang=en><title>Harborline notes</tit
 <textarea id=about style="display:block;width:300px;height:80px">First line
 Second line</textarea>
 <div id=rich contenteditable=true role=textbox aria-label="Summary" style="width:300px;height:60px"><p>Old summary</p></div>
+<div id=shot contenteditable=true role=textbox aria-label="Screenshot" style="width:300px;height:60px"><p><img alt="" width=20 height=20 src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></p></div>
+<div id=blank contenteditable=true role=textbox aria-label="Reply" style="width:300px;height:60px"><p><br></p></div>
+<label for=lines>Steps</label><textarea id=lines style="display:block;width:300px;height:60px">One
+</textarea>
+<label for=token>Setup</label><textarea id=token style="display:block;width:300px;height:60px">password: hunter2hunter2</textarea>
+<label for=jump>Jump</label><input id=jump style="display:block;width:300px;height:30px" oninput="location.assign('/order-42')">
 <label for=mail>Address</label><input id=mail type=email value="a@acme.test" style="display:block;width:300px;height:30px">
 <button style="width:100px;height:30px">Save</button></form>"#;
 
@@ -693,6 +699,31 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     assert_eq!(probe.eval(&scout.tab, "mail.value"), "a@acme.test");
     println!("ok a field that holds text is added to and never wiped");
 
+    let shots = || probe.eval(&scout.tab, "shot.querySelectorAll('img').length");
+    assert!(scout.write("Screenshot", "Seen on Acme", None).is_err());
+    assert_eq!(shots(), 1);
+    scout
+        .write("Screenshot", "Seen on Acme", Some("end"))
+        .expect("adds after a picture");
+    assert_eq!(shots(), 1);
+    assert_eq!(
+        probe.eval(&scout.tab, "shot.innerText.trim()"),
+        "Seen on Acme"
+    );
+    let reply = scout.write("Reply", "On it", None).expect("types");
+    assert_eq!(reply["field"]["isAsTyped"], true, "{reply}");
+    let lines = scout.write("Steps", "Two", Some("end")).expect("adds");
+    assert_eq!(probe.eval(&scout.tab, "lines.value"), "One\nTwo");
+    assert_eq!(lines["field"]["isAsTyped"], true, "{lines}");
+    println!("ok a picture stays in a rich field, and a line end is not a change");
+
+    assert!(scout.write("Setup", "password: ***", Some("all")).is_err());
+    assert_eq!(
+        probe.eval(&scout.tab, "token.value"),
+        "password: hunter2hunter2"
+    );
+    println!("ok the mask of a secret is never written over it");
+
     scout
         .write("Summary", "New summary", Some("all"))
         .expect("replaces");
@@ -702,6 +733,12 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     scout.answered(&asked, true);
     assert_eq!(about(), "");
     println!("ok a field is replaced when told to, and emptied only after a yes");
+
+    let moved = scout.write("Jump", "4", None).expect("typed");
+    assert_eq!(moved["state"], "done", "{moved}");
+    assert!(moved.get("field").is_none(), "{moved}");
+    assert!(moved["next"].as_str().is_some(), "{moved}");
+    println!("ok a page that moves on while it is written is done, and says it was not read");
     probe.end("notes");
 }
 

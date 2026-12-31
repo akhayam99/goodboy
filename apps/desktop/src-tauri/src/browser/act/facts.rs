@@ -67,6 +67,8 @@ pub(crate) struct Control {
     pub(crate) name: String,
     pub(crate) value: String,
     pub(crate) holds: usize,
+    pub(crate) holds_more: bool,
+    pub(crate) whole: String,
     pub(crate) options: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,

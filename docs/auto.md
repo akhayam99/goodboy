@@ -303,7 +303,7 @@ and never the mouse, the keyboard, the clipboard or the system scripts of the co
 round. What the browser beside the chat cannot do is said in one sentence. The headless tests of
 a project may run. On Claude the flags also deny the commands that do it
 (`OTHER_BROWSER_DENIES` in `roleToolFlags.ts`): `osascript`, `open`, `pbcopy`, `pbpaste`,
-`cliclick` and Playwright with a window. The other providers have the line only, and a script
+`xdg-open`, `cliclick` and Playwright's `open`, `codegen`, `--headed`, `--ui` and `--debug`. The other providers have the line only, and a script
 that starts a browser itself passes the flags on every provider.
 
 A Scout with `browser` waits for your click at every level. The card holds one button and

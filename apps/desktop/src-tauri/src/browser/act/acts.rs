@@ -484,7 +484,18 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
             }
         });
     }
-    let outcome = run(planned.verb.script_op())?;
+    let started = env.registry.navigation_of(tab_id);
+    let outcome = run(planned.verb.script_op()).or_else(|refusal| {
+        let has_left = env.registry.navigation_of(tab_id) != started;
+        match refusal == Refusal::PageDidNotAnswer && planned.verb.writes() && has_left {
+            true => Ok(ActOutcome {
+                ok: true,
+                is_changed: true,
+                ..ActOutcome::default()
+            }),
+            false => Err(refusal),
+        }
+    })?;
     log::info!(
         "{}",
         log_line(
@@ -518,11 +529,13 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         || env.registry.navigation_of(tab_id) != navigation
         || outcome.before.url != outcome.after.url
         || outcome.before.title != outcome.after.title;
+    let field = outcome.field.filter(|_| planned.verb.writes());
     Ok(Done {
         title,
         path,
         is_changed,
-        field: outcome.field.filter(|_| planned.verb.writes()),
+        is_unread: planned.verb.writes() && field.is_none(),
+        field,
     })
 }
 

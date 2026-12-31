@@ -184,10 +184,16 @@ const holdsText = (e) =>
   isTag(e, 'textarea') ||
   (isTag(e, 'input') && TEXT_TYPES.includes((attr(e, 'type') ?? '').toLowerCase()));
 
-const wholeOf = (e) => {
+const rawOf = (e) => {
   if (isSecret(e) || !holdsText(e)) return '';
-  return String((get(e, 'isContentEditable') ? get(e, 'innerText') : get(e, 'value')) ?? '').trim();
+  return String((get(e, 'isContentEditable') ? get(e, 'innerText') : get(e, 'value')) ?? '');
 };
+
+const wholeOf = (e) => rawOf(e).trim();
+
+const holdsMore = (e) =>
+  !!get(e, 'isContentEditable') &&
+  queryAll(e, 'img,svg,video,audio,canvas,table,iframe,hr,[contenteditable=false]').length > 0;
 
 const isListed = (f) => {
   const type = (attr(f, 'type') ?? '').toLowerCase();
@@ -371,6 +377,7 @@ const ownFactsOf = (e, s, form) => {
       visible: visibleOf(e),
       value: valueOf(e),
       holds: [...wholeOf(e)].length,
+      holdsMore: holdsMore(e),
       options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
       isOn: isTick ? !!s.checked : aria.includes('true'),
       isDisabled: matches(s, ':disabled') || attr(s, 'aria-disabled') === 'true',

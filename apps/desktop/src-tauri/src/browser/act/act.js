@@ -136,18 +136,20 @@ const activeOf = () => {
 
 const flat = (text) => clean(text, Infinity);
 
-const readBack = async (e, wanted, read) => {
+const bare = (text) => text.replace(/\s+/g, '');
+
+const readBack = async (e, wanted, read, same = flat) => {
   await sleep(80);
   if (!get(e, 'isConnected')) return { ok: true };
   const text = read(e);
-  const isAsTyped = flat(text) === flat(wanted);
+  const isAsTyped = same(text) === same(wanted);
   return { ok: true, field: { text, characters: [...text].length, isAsTyped } };
 };
 
 const canPlaceCaret = (e, to) => {
   if (get(e, 'isContentEditable')) {
     getSelection().selectAllChildren(e);
-    if (to === 'end') getSelection().collapseToEnd();
+    if (to !== 'all') getSelection().collapseToEnd();
     return true;
   }
   e.select?.();
@@ -162,19 +164,19 @@ const canPlaceCaret = (e, to) => {
 
 const type = async (e, text, to) => {
   if (!isEditable(e)) return { error: 'not_typable' };
-  const held = wholeOf(e);
-  if (held !== '' && to === '') return { error: 'holds_text' };
+  const held = rawOf(e);
+  if ((held.trim() !== '' || holdsMore(e)) && to === '') return { error: 'holds_text' };
   focusOn(e);
   if (activeOf() !== e) return { error: 'not_focused' };
   const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
   if (!canPlaceCaret(e, to)) return { error: 'no_end' };
-  const isClearing = text.trim() === '';
-  const didType = isClearing
-    ? call(document, 'execCommand', 'delete')
-    : call(document, 'execCommand', 'insertText', false, text);
+  const didType =
+    text === ''
+      ? call(document, 'execCommand', 'delete')
+      : call(document, 'execCommand', 'insertText', false, text);
   if (!didType) return { error: 'not_typable' };
-  return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf);
+  return to === 'end' ? readBack(e, `${held}${text}`, wholeOf, bare) : readBack(e, text, wholeOf);
 };
 
 const choose = (e, option) => {
@@ -275,7 +277,7 @@ if (op === 'page') return json({ page: pageOf() });
 if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
-  const control = { ref, ...factsOf(target) };
+  const control = { ref, ...factsOf(target), whole: wholeOf(target) };
   return json({ page, control, bound: keep(printOf(target)) });
 }
 

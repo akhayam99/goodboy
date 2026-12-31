@@ -2,7 +2,7 @@ use super::facts::{Control, PageFacts, Verb};
 use super::never::{never, Never, NeverParams};
 use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
 use super::sign_in::is_sign_in_page;
-use super::text::{checked_text, is_blank, TextRefusal, IN_PLACE_OF_ALL};
+use super::text::{checked_text, has_mask, is_blank, is_masked, TextRefusal, IN_PLACE_OF_ALL};
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, AWAY, TAB_ASLEEP};
@@ -22,6 +22,7 @@ pub(crate) enum Refusal {
     Text(TextRefusal),
     NoText,
     HoldsText,
+    Masked,
     NoEnd,
     NoOption,
     NotTypable,
@@ -136,13 +137,21 @@ pub(crate) fn judge(
             if !control.is_editable {
                 return Err(Refusal::NotTypable);
             }
-            if is_blank(text) && (to != Some(IN_PLACE_OF_ALL) || control.holds == 0) {
+            let is_replacing = to == Some(IN_PLACE_OF_ALL);
+            let is_empty = control.holds == 0 && !control.holds_more;
+            if is_blank(text) && (!is_replacing || is_empty) {
                 return Err(Refusal::NoText);
             }
-            if control.holds > 0 && to.is_none() {
+            if !is_empty && to.is_none() {
                 return Err(Refusal::HoldsText);
             }
-            Some(checked_text(text, control.is_multiline).map_err(Refusal::Text)?)
+            if is_replacing && has_mask(text) && is_masked(&control.whole) {
+                return Err(Refusal::Masked);
+            }
+            match is_blank(text) {
+                true => Some(String::new()),
+                false => Some(checked_text(text, control.is_multiline).map_err(Refusal::Text)?),
+            }
         }
         _ => None,
     };
@@ -154,12 +163,16 @@ pub(crate) fn judge(
     }
     let written = typed.as_deref().unwrap_or_default();
     let is_clearing = verb == Verb::Type && is_blank(written);
+    let is_losing_more = verb == Verb::Type
+        && to == Some(IN_PLACE_OF_ALL)
+        && (control.holds_more || is_masked(&control.whole));
     let is_ask = needs_ask(AskParams {
         control,
         verb,
         origin,
         lang: &page.lang,
     }) || is_clearing
+        || is_losing_more
         || is_long_typing(control, written, typed_before);
     Ok(Judged {
         is_ask,
@@ -220,6 +233,9 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         }
         Refusal::HoldsText => {
             "that field already holds text, so nothing was typed. Read it all with controls --ref. Then use --add to write after it, or --replace to write in place of all of it."
+        }
+        Refusal::Masked => {
+            "that field holds something that looks like a secret, shown to you as ***. Writing *** back would lose it, so nothing was typed. Use --add, or tell the user what to change by hand."
         }
         Refusal::NoEnd => {
             "that field takes no text after what it holds, so nothing was typed. Read it and use --replace with the whole new text."
