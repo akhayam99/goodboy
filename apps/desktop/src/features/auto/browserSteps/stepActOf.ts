@@ -18,12 +18,12 @@ type Params = {
 type Verb = Readonly<Record<StepForm, string>>;
 
 const VERBS = {
-  open: { base: 'open', present: 'opening', past: 'opened' },
+  open: { base: 'start on', present: 'starting on', past: 'started on' },
   follow: { base: 'open', present: 'opening', past: 'opened' },
-  click: { base: 'click', present: 'clicking', past: 'clicked' },
+  click: { base: 'press', present: 'pressing', past: 'pressed' },
   type: { base: 'type in', present: 'typing in', past: 'typed in' },
   empty: { base: 'empty', present: 'emptying', past: 'emptied' },
-  choose: { base: 'choose', present: 'choosing', past: 'chose' },
+  choose: { base: 'pick', present: 'picking', past: 'picked' },
   enter: { base: 'press Enter in', present: 'pressing Enter in', past: 'pressed Enter in' },
   scroll: { base: 'scroll', present: 'scrolling', past: 'scrolled' },
   read: { base: 'read', present: 'reading', past: 'read' },

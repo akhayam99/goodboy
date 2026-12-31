@@ -149,10 +149,15 @@ What line two says:
 
 - An agent that works in the browser lists its steps under line two (`BrowserSteps`,
   rows from `stepRowsOf`, words from `overStepTextOf` and `stepActOf`). Line two then
-  says only "Working on acme.test", so an act is not written twice. The last five steps
-  show, older ones fold (`stepFoldOf`), a failed one never does, and reads in a row are
-  one step. The present step is `lend.now`. A question on the page is the last step, with
-  its answers (`BrowserStepAsk`), and the row then waits for you.
+  says only "Working on acme.test" (`lendPlaceTextOf`), so an act is not written twice.
+  At a sign in page the row waits for you, and without the tab line two is the live tool.
+  The last five steps show and older ones fold (`stepFoldOf`), but the last failed one
+  stays. Reads in a row are one step. The present step is `lend.now`, and between two acts
+  it says "Thinking". A question on the page is the last step, with its answers
+  (`BrowserStepAsk`), and the row then waits for you. **Stop** sits at the end of line two
+  while the turn runs (`useBrowserStop`).
+- A press the page didn't answer may have landed, so it is never "Couldn't press"
+  (`isUnsureStepOf`).
 - When the delegation rests, the steps are one line that opens again
   (`closedStepsLineOf`). An agent with no step kept has no list. The page of the agent
   draws the same component (`AgentPageSteps`).

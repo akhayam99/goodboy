@@ -9,12 +9,12 @@ type Props = {
 };
 
 export const BrowserSteps = ({ browser }: Props) => {
-  const { steps, lend, isOver } = browser;
+  const { steps, isOver } = browser;
   const [isOpen, setIsOpen] = useState(false);
   if (!isOver) {
-    return <BrowserStepList steps={steps} lend={lend} />;
+    return <BrowserStepList browser={browser} />;
   }
-  const hasFailed = steps.some((step) => step.outcome === 'failed');
+  const hasFailed = steps.at(-1)?.outcome === 'failed';
   return (
     <FoldLine
       look="row"
@@ -23,7 +23,7 @@ export const BrowserSteps = ({ browser }: Props) => {
       isOpen={isOpen}
       isBodyFlush
       onSelect={() => setIsOpen((wasOpen) => !wasOpen)}
-      body={<BrowserStepList steps={steps} lend={null} />}
+      body={<BrowserStepList browser={browser} />}
     >
       {closedStepsLineOf({ steps })}
     </FoldLine>

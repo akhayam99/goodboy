@@ -4,6 +4,7 @@ import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useAppStore } from '../../../../../store';
+import type { StartBy } from '../../../../../store/slices/browser-lend/types';
 import { browserFailureText } from '../../../../browser/browserFailureText';
 import { browserHost } from '../../../../browser/browserHost';
 import { openLiveTab } from '../../../../browser/openLiveTab';
@@ -30,7 +31,7 @@ type Params = {
 export type BrowserStartModel = Readonly<{
   label: string | null;
   isStarting: boolean;
-  isAlone: boolean;
+  aloneBy: Exclude<StartBy, 'hand'> | null;
   status: string | null;
   isDeclining: boolean;
   error: string | null;
@@ -190,8 +191,8 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       if (port === null) {
         throw new Error(LEAD_NOT_READY);
       }
-      await port({ delegationId, decision: 'decline' });
       cancelStart({ sessionId, delegationId });
+      await port({ delegationId, decision: 'decline' });
     } catch (error) {
       setActionError(formatError(error));
     } finally {
@@ -202,8 +203,10 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
   return {
     label: labelOf(),
     status: statusOf(),
-    isAlone:
-      start !== null && start.by !== 'hand' && start.step !== 'failed' && statusOf() === null,
+    aloneBy:
+      start === null || start.by === 'hand' || start.step === 'failed' || statusOf() !== null
+        ? null
+        : start.by,
     isStarting:
       start !== null && start.step !== 'failed' && start.step !== 'offered' && statusOf() === null,
     isDeclining,

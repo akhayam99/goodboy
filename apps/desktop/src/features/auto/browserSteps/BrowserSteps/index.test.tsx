@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { AutoDelegation } from '@goodboy/db';
-import type { BrowserStep } from '@goodboy/types';
+import {
+  brandId,
+  type BrowserStep,
+  type IsoDateTime,
+  type ProviderRunId,
+  type TurnState,
+} from '@goodboy/types';
 import { anAgent, aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -68,6 +74,12 @@ const TAB: BrowserTab = {
   position: 0,
   createdAt: 1,
   updatedAt: 1,
+};
+
+const RUNNING_TURN: TurnState = {
+  kind: 'running',
+  runId: brandId<ProviderRunId>({ value: 'run-1' }),
+  startedAt: brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' }),
 };
 
 const CLICK = { what: 'click', label: 'Edit' } as const;
@@ -163,9 +175,9 @@ describe('the steps under the row of an agent', () => {
     });
 
     expect(await textsOf()).toEqual([
-      'Opened acme.test',
+      'Started on acme.test',
       'Read the page',
-      'Clicked Edit',
+      'Pressed Edit',
       'Typing in Description',
     ]);
     const present = screen
@@ -183,10 +195,10 @@ describe('the steps under the row of an agent', () => {
 
     await textsOf();
     screen.getByText('Working on acme.test');
-    expect(screen.queryByText('Pressed Edit')).toBeNull();
+    expect(screen.getAllByText('Pressed Edit')).toHaveLength(1);
   });
 
-  it('folds the older ones, never one that failed, and opens them in order', async () => {
+  it('folds the older ones, never the last that failed, and opens them in order', async () => {
     show({
       state: 'running',
       steps: browserStepsOf([
@@ -197,8 +209,8 @@ describe('the steps under the row of an agent', () => {
       lend: {},
     });
 
-    expect((await textsOf())[0]).toBe("Couldn't click Edit, the button was gone");
-    const fold = screen.getByRole('button', { name: '2 earlier steps' });
+    expect((await textsOf())[0]).toBe("Couldn't press Edit, the button was gone");
+    const fold = screen.getByRole('button', { name: '3 earlier steps' });
     expect(fold.getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(fold);
@@ -209,21 +221,75 @@ describe('the steps under the row of an agent', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual([
-      'Opened acme.test',
-      "Couldn't click Edit, the button was gone",
+      'Started on acme.test',
+      "Couldn't press Edit, the button was gone",
+      'Typed in Title, 3 characters',
       'Typed in Title, 3 characters',
     ]);
-    expect(screen.getAllByText("Couldn't click Edit, the button was gone")).toHaveLength(1);
+    expect(screen.getAllByText("Couldn't press Edit, the button was gone")).toHaveLength(1);
+  });
+
+  it('marks the time between two acts as thinking', async () => {
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: {} });
+
+    expect(await textsOf()).toEqual(['Pressed Edit', 'Thinking']);
+    expect(screen.getByText('Thinking').closest('[aria-current="step"]')).not.toBeNull();
+  });
+
+  it('never says it works on a site it cannot work on', async () => {
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { isAtSignIn: true } });
+    expect(await textsOf()).toEqual(['Pressed Edit']);
+    screen.getByText('Waits for you to sign in');
+    cleanup();
+
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { isAway: true } });
+    await textsOf();
+    screen.getByText('The tab is on another site');
+    cleanup();
+
+    show({ state: 'running', steps: browserStepsOf([CLICK]) });
+    expect(await textsOf()).toEqual(['Pressed Edit']);
+    expect(screen.queryByText('Working on acme.test')).toBeNull();
+  });
+
+  it('stops the agent from its row, and only while its turn runs', async () => {
+    const cancelCurrentTurn = vi.fn(async () => undefined);
+    store.setState({ cancelCurrentTurn });
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: {} });
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
+    const agentId = aBrowserDelegation({ state: 'running' }).childAgentId;
+
+    act(() => store.setState({ agentTurnState: { [agentId]: RUNNING_TURN } }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+
+    await waitFor(() =>
+      expect(cancelCurrentTurn).toHaveBeenCalledWith(FIXTURE_SESSION, agentId, 'user'),
+    );
+  });
+
+  it('forgets an early failure when the work ended well', async () => {
+    show({ state: 'settled', steps: browserStepsOf([FAILED, CLICK]) });
+
+    const line = await screen.findByRole('button', { name: '2 steps on acme.test, 1 failed' });
+    expect(line.parentElement?.querySelector('.ring-idle')).not.toBeNull();
+  });
+
+  it('shows every step of finished work after one press', async () => {
+    show({ state: 'settled', steps: browserStepsOf(Array(12).fill(CLICK)) });
+
+    fireEvent.click(await screen.findByRole('button', { name: '12 steps on acme.test' }));
+
+    expect(await textsOf()).toHaveLength(12);
   });
 
   it('closes to one line when the work is over, and opens again', async () => {
     show({ state: 'settled', steps: browserStepsOf([CLICK]) });
 
-    const line = await screen.findByRole('button', { name: '1 step on acme.test, 5 s' });
-    expect(screen.queryByText('Clicked Edit')).toBeNull();
+    const line = await screen.findByRole('button', { name: '1 step on acme.test' });
+    expect(screen.queryByText('Pressed Edit')).toBeNull();
 
     fireEvent.click(line);
-    expect(await textsOf()).toEqual(['Clicked Edit']);
+    expect(await textsOf()).toEqual(['Pressed Edit']);
   });
 
   it('leaves the row of an old session as it was', () => {
@@ -336,6 +402,6 @@ describe('the page of the agent', () => {
     };
     render(<Page />);
 
-    expect(await textsOf()).toEqual(['Clicked Edit', 'Typing in Description']);
+    expect(await textsOf()).toEqual(['Pressed Edit', 'Typing in Description']);
   });
 });

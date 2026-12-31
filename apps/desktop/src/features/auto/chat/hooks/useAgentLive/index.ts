@@ -2,7 +2,7 @@ import { browserAskOf } from '@goodboy/core/auto';
 import type { AutoDelegation } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { actTextOf, originTextOf } from '../../../../browser/lendWords';
+import { actTextOf, lendPlaceTextOf } from '../../../../browser/lendWords';
 import { selectIsLiveTabOnScreen } from '../../../../browser/selectIsLiveTabOnScreen';
 import { THINKING_PHRASE } from '../../../../chat/utils/livePhraseOf';
 import { agentLivePhraseOf } from '../../agentLivePhraseOf';
@@ -53,6 +53,9 @@ export const useAgentLive = ({
         })
       : null,
   );
+  const lend = useAppStore((state) =>
+    tabId === null ? null : (state.browserLends[sessionId]?.[tabId] ?? null),
+  );
   const helperCount = useAppStore((state) =>
     isRunning
       ? (state.sessionPhaseRuns[sessionId] ?? []).filter(
@@ -65,8 +68,8 @@ export const useAgentLive = ({
   );
   const shown = act === null ? phrase : actTextOf({ act });
   const place =
-    hasSteps && isRunning && browserAsk !== null
-      ? `Working on ${originTextOf({ origin: browserAsk.site })}`
+    hasSteps && isRunning && lend !== null && hiddenTabId === null
+      ? lendPlaceTextOf({ lend })
       : null;
   return {
     phrase: place ?? (hasOwnWords && shown === THINKING_PHRASE ? null : shown),

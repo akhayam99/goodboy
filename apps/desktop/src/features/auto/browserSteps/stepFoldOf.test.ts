@@ -62,15 +62,29 @@ describe('the fold of a list of steps', () => {
     ]);
   });
 
-  it('never folds a step that failed', () => {
+  it('keeps the last failed step out of the fold and counts the others', () => {
     const rows = stepRowsOf({
-      steps: browserStepsOf([CLICK, FAILED, ...Array(6).fill(CLICK)]),
+      steps: browserStepsOf([CLICK, FAILED, CLICK, FAILED, ...Array(6).fill(CLICK)]),
       now: null,
     });
     const fold = stepFoldOf({ rows, shownCount: 5 });
 
-    expect(fold.olderFailed.map((row) => row.key)).toEqual(['step-1']);
-    expect(fold.hiddenCount).toBe(2);
+    expect(fold.lastFailed?.key).toBe('step-3');
+    expect(fold.hiddenCount).toBe(4);
+    expect(fold.hiddenFailedCount).toBe(1);
+  });
+
+  it('folds an old failure when a later one shows', () => {
+    const rows = stepRowsOf({
+      steps: browserStepsOf([FAILED, ...Array(5).fill(CLICK), FAILED]),
+      now: null,
+    });
+
+    expect(stepFoldOf({ rows, shownCount: 5 })).toMatchObject({
+      lastFailed: null,
+      hiddenCount: 2,
+      hiddenFailedCount: 1,
+    });
   });
 
   it('folds nothing up to the count', () => {

@@ -5,21 +5,33 @@ type Params = {
   readonly shownCount: number;
 };
 
+type RowParams = {
+  readonly row: StepRow;
+};
+
 export type StepFold = Readonly<{
   older: ReadonlyArray<StepRow>;
-  olderFailed: ReadonlyArray<StepRow>;
+  lastFailed: StepRow | null;
   hiddenCount: number;
+  hiddenFailedCount: number;
   recent: ReadonlyArray<StepRow>;
 }>;
+
+const hasFailed = ({ row }: RowParams): boolean =>
+  row.kind === 'over' && row.step.outcome === 'failed';
 
 export const stepFoldOf = ({ rows, shownCount }: Params): StepFold => {
   const at = Math.max(0, rows.length - shownCount);
   const older = rows.slice(0, at);
-  const olderFailed = older.filter((row) => row.kind === 'over' && row.step.outcome === 'failed');
+  const recent = rows.slice(at);
+  const olderFailed = older.filter((row) => hasFailed({ row }));
+  const lastFailed = recent.some((row) => hasFailed({ row })) ? null : (olderFailed.at(-1) ?? null);
+  const keptCount = lastFailed === null ? 0 : 1;
   return {
     older,
-    olderFailed,
-    hiddenCount: older.length - olderFailed.length,
-    recent: rows.slice(at),
+    lastFailed,
+    hiddenCount: older.length - keptCount,
+    hiddenFailedCount: olderFailed.length - keptCount,
+    recent,
   };
 };

@@ -3,7 +3,6 @@ import { formatInteger } from '../../../shared/utils/formatInteger';
 import { originTextOf } from '../../browser/lendWords';
 import { savesTextOf } from './savesTextOf';
 import { stepRowsOf } from './stepRowsOf';
-import { stepsSpanTextOf } from './stepsSpanTextOf';
 
 type Params = {
   readonly steps: ReadonlyArray<BrowserStep>;
@@ -20,7 +19,6 @@ export const closedStepsLineOf = ({ steps }: Params): string => {
   const parts = [
     `${formatInteger(count)} ${count === 1 ? 'step' : 'steps'} on ${sitesTextOf({ steps })}`,
     savesTextOf({ steps }),
-    stepsSpanTextOf({ steps }),
     failed === 0 ? null : `${formatInteger(failed)} failed`,
   ];
   return parts.filter((part) => part !== null).join(', ');

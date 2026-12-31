@@ -32,6 +32,7 @@ import type { DelegationCardModel } from './delegationCardOf';
 import { DelegationClock } from './DelegationClock';
 import { useAgentLive } from './hooks/useAgentLive';
 import { useAgentRetry } from './hooks/useAgentRetry';
+import { useBrowserStop } from './hooks/useBrowserStop';
 import { useRowAsks } from './hooks/useRowAsks';
 import { leadCard } from './leadCard';
 import { shortPathsOf } from './shortPathsOf';
@@ -98,7 +99,9 @@ export const AgentRow = ({
   const agentId = card.childAgentId;
   const rowAsks = useRowAsks({ sessionId, agentId, isAskOwner });
   const browser = useAgentBrowser({ sessionId, delegation });
-  const isAsking = rowAsks.isAsking || (browser.lend !== null && browser.lend.ask !== null);
+  const isAtSignIn = browser.lend !== null && browser.lend.isAtSignIn;
+  const isAsking =
+    rowAsks.isAsking || isAtSignIn || (browser.lend !== null && browser.lend.ask !== null);
   const ownState = shownStateOf({ card, isNotOk });
   const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
@@ -117,13 +120,16 @@ export const AgentRow = ({
     hasSteps: browser.isShown,
   });
   const retry = useAgentRetry({ sessionId, agentId, rootAgentId, status: card.status.state });
+  const stop = useBrowserStop({ sessionId, agentId, isInBrowser: browser.lend !== null });
   const isStoppedByUser = useAppStore(
     (store) =>
       state === 'stopped' &&
       store.sessionPhaseRuns[sessionId]?.find((agent) => agent.id === agentId)?.stoppedBy === 'you',
   );
   const news = isHeld
-    ? 'Waits for your answer'
+    ? isAtSignIn
+      ? 'Waits for you to sign in'
+      : 'Waits for your answer'
     : agentNewsOf({
         card,
         lines,
@@ -246,6 +252,7 @@ export const AgentRow = ({
           triesCount={tries.length}
           isTryOpen={isTryOpen}
           retry={retry}
+          stop={stop}
           onToggleTries={() => setIsTryOpen((wasOpen) => !wasOpen)}
           onOpenArtifact={onOpenArtifact}
         />

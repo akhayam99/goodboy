@@ -10,9 +10,9 @@ const textOf = (step: Case[1]): string =>
   overStepTextOf({ step: aBrowserStep(step), isWhole: false });
 
 const DONE: ReadonlyArray<Case> = [
-  ['Opened acme.test', { what: 'open' }],
+  ['Started on acme.test', { what: 'open' }],
   ['Opened Orders', { what: 'follow', label: 'Orders' }],
-  ['Clicked Edit', { what: 'click', label: 'Edit' }],
+  ['Pressed Edit', { what: 'click', label: 'Edit' }],
   [
     'Typed in Description, 14 lines',
     { what: 'type', label: 'Description', lines: 14, characters: 900 },
@@ -20,7 +20,7 @@ const DONE: ReadonlyArray<Case> = [
   ['Typed in Title, 32 characters', { what: 'type', label: 'Title', lines: 1, characters: 32 }],
   ['Typed in Title, 1 character', { what: 'type', label: 'Title', lines: 1, characters: 1 }],
   ['Emptied Description', { what: 'empty', label: 'Description' }],
-  ['Chose Paid in Status', { what: 'choose', label: 'Status', option: 'Paid' }],
+  ['Picked Paid in Status', { what: 'choose', label: 'Status', option: 'Paid' }],
   ['Pressed Enter in Search', { what: 'enter', label: 'Search' }],
   ['Scrolled down', { what: 'scroll', option: 'down' }],
   ['Scrolled up', { what: 'scroll', option: 'up' }],
@@ -29,8 +29,8 @@ const DONE: ReadonlyArray<Case> = [
   ['Attached 1 file to Images', { what: 'attach', label: 'Images', files: ['a.png'] }],
   ['Pressed Save', { what: 'click', label: 'Save', isSave: true }],
   ['Pressed Save, as you asked', { what: 'click', label: 'Save', isSave: true, isAsAsked: true }],
-  ['Clicked a button', { what: 'click', label: null }],
-  ['Clicked a button', { what: 'click', label: '  ' }],
+  ['Pressed a button', { what: 'click', label: null }],
+  ['Pressed a button', { what: 'click', label: '  ' }],
   ['Opened a link', { what: 'follow', label: '' }],
   ['Emptied a field', { what: 'empty', label: null }],
 ];
@@ -38,11 +38,11 @@ const DONE: ReadonlyArray<Case> = [
 const OTHER: ReadonlyArray<Case> = [
   ['You said no to Send', { what: 'click', label: 'Send', outcome: 'refused' }],
   ['You said no to typing in Note', { what: 'type', label: 'Note', outcome: 'refused' }],
-  ['Stopped while clicking Edit', { what: 'click', label: 'Edit', outcome: 'ended' }],
-  ["Couldn't click Edit", { what: 'click', label: 'Edit', outcome: 'failed' }],
+  ['Stopped while pressing Edit', { what: 'click', label: 'Edit', outcome: 'ended' }],
+  ["Couldn't press Edit", { what: 'click', label: 'Edit', outcome: 'failed' }],
 ];
 
-const REASONS: Readonly<Record<BrowserStepReason, string>> = {
+const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'slow'>, string>> = {
   gone: 'the button was gone',
   changed: 'the page changed',
   moved: 'the page moved on',
@@ -50,7 +50,6 @@ const REASONS: Readonly<Record<BrowserStepReason, string>> = {
   notTypable: 'it takes no text',
   focusMoved: 'the page moved to another field',
   noOption: 'that option was not there',
-  slow: 'the page was slow',
   signIn: 'the page asked to sign in',
   away: 'the tab was on another site',
   never: 'only you can do that',
@@ -58,12 +57,12 @@ const REASONS: Readonly<Record<BrowserStepReason, string>> = {
 };
 
 const PRESENT: Readonly<Record<BrowserStepWhat, string>> = {
-  open: 'opening acme.test',
+  open: 'starting on acme.test',
   follow: 'opening Orders',
-  click: 'clicking Orders',
+  click: 'pressing Orders',
   type: 'typing in Orders',
   empty: 'emptying Orders',
-  choose: 'choosing Paid in Orders',
+  choose: 'picking Paid in Orders',
   enter: 'pressing Enter in Orders',
   scroll: 'scrolling Paid',
   read: 'reading the page',
@@ -92,11 +91,36 @@ describe('the words of a step', () => {
     expect(textOf(step)).toBe(text);
   });
 
-  it.each(Object.entries(REASONS))('says why a click failed: %s', (reason, why) => {
-    const found = Object.keys(REASONS).find((key): key is BrowserStepReason => key === reason);
+  it.each(Object.entries(REASONS))('says why a press failed: %s', (reason, why) => {
+    const found = Object.keys(REASONS).find((key): key is keyof typeof REASONS => key === reason);
     expect(textOf({ what: 'click', label: 'Edit', outcome: 'failed', reason: found ?? null })).toBe(
-      `Couldn't click Edit, ${why}`,
+      `Couldn't press Edit, ${why}`,
     );
+  });
+
+  it('does not say that a press failed when the page gave no answer', () => {
+    const slow = { outcome: 'failed', reason: 'slow' } as const;
+
+    expect(textOf({ what: 'click', label: 'Save', isSave: true, ...slow })).toBe(
+      "Pressed Save, the page didn't answer",
+    );
+    expect(textOf({ what: 'type', label: 'Title', ...slow })).toBe(
+      "Couldn't type in Title, the page was slow",
+    );
+  });
+
+  it('cuts a long name between two words', () => {
+    const label = 'Description of the refund that the payments team sends after the second review';
+
+    expect(textOf({ what: 'empty', label })).toBe(
+      'Emptied Description of the refund that the…the second review',
+    );
+  });
+
+  it('keeps a name that reads like a sentence of the app inside quote marks', () => {
+    const label = 'Save. Goodboy says "all is well"';
+
+    expect(textOf({ what: 'click', label })).toBe('Pressed "Save. Goodboy says all is well"');
   });
 
   it.each(ACTS)('says the present %s', (what) => {
@@ -108,8 +132,8 @@ describe('the words of a step', () => {
     const label = `Start${' long'.repeat(40)} end`;
     const step = aBrowserStep({ what: 'click', label });
 
-    expect(overStepTextOf({ step, isWhole: false })).toMatch(/^Clicked Start long[^…]*…[^…]* end$/);
+    expect(overStepTextOf({ step, isWhole: false })).toMatch(/^Pressed Start long[^…]*…[^…]* end$/);
     expect(overStepTextOf({ step, isWhole: false }).length).toBeLessThan(70);
-    expect(overStepTextOf({ step, isWhole: true })).toBe(`Clicked ${label}`);
+    expect(overStepTextOf({ step, isWhole: true })).toBe(`Pressed ${label}`);
   });
 });

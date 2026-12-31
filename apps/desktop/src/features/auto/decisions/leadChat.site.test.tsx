@@ -180,7 +180,9 @@ afterEach(() => {
 describe('the card of a scout that works in the browser', () => {
   it('opens the page, lends it and starts the scout once the page is ready', async () => {
     renderDock();
-    screen.getByText('It can click and type, and asks before it sends or deletes.');
+    screen.getByText(
+      'It can click and type. It asks before a button that may send, pay or delete.',
+    );
     expect(screen.queryByRole('radio')).toBeNull();
 
     await pressOpen();
@@ -421,6 +423,20 @@ describe('the card of a scout that works in the browser', () => {
     expect(callsOf('browser_tab_lend')).toHaveLength(1);
     expect(port).toHaveBeenCalledOnce();
     expect(port).toHaveBeenCalledWith({ delegationId: 'delegation-scout', decision: 'decline' });
+  });
+
+  it('stops the start before it says no, so the no is the last word', async () => {
+    renderDock();
+    await pressOpen();
+    let startsAtNo: unknown = null;
+    port.mockImplementation(async () => {
+      startsAtNo = store.getState().browserStarts;
+      return 'declined';
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
+
+    await waitFor(() => expect(startsAtNo).toEqual({}));
+    expect(callsOf('browser_tab_take_back')).toHaveLength(1);
   });
 
   it('says the page is still loading after 20 seconds and loads it again on Retry', async () => {

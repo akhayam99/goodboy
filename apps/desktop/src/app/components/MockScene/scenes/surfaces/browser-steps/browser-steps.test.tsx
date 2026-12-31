@@ -31,11 +31,11 @@ const STATES = [
   ['browser-steps', 'Typing in Description'],
   ['browser-steps-ask', 'The Scout asks to press "Send refund" on acme.test'],
   ['browser-steps-ask-narrow', 'The Scout asks to press "Send refund" on acme.test'],
-  ['browser-steps-closed', '9 steps on acme.test, pressed Save, 3 min'],
-  ['browser-steps-closed-failed', '8 steps on acme.test, no save pressed, 1 min, 1 failed'],
-  ['browser-steps-failed', "Couldn't click Edit, the button was gone"],
-  ['browser-steps-many', '32 earlier steps'],
-  ['browser-steps-many-narrow', '32 earlier steps'],
+  ['browser-steps-closed', '9 steps on acme.test, pressed Save'],
+  ['browser-steps-closed-failed', '8 steps on acme.test, no save pressed, 1 failed'],
+  ['browser-steps-failed', "Couldn't press Edit, the button was gone"],
+  ['browser-steps-many', '35 earlier steps, 3 failed'],
+  ['browser-steps-many-narrow', '35 earlier steps, 3 failed'],
 ] as const;
 
 describe('the browser steps scenes', () => {
@@ -54,7 +54,7 @@ describe('the browser steps scenes', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^9 steps on acme.test/ }));
 
     await screen.findByText('Pressed Save, as you asked');
-    screen.getByRole('button', { name: '4 earlier steps' });
+    screen.getByText('Started on acme.test');
   });
 
   it('draws no list for an agent with no step kept', async () => {

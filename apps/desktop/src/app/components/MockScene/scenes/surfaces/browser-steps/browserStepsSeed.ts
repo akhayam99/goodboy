@@ -1,4 +1,4 @@
-import type { BrowserStep } from '@goodboy/types';
+import { brandId, type BrowserStep, type IsoDateTime, type ProviderRunId } from '@goodboy/types';
 import {
   aBrowserDelegation,
   browserStepsOf,
@@ -139,6 +139,15 @@ export const seedBrowserSteps = ({ state }: Params): AutoTreeView => {
   useAppStore.setState({
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
     browserSteps: { [delegation.childAgentId]: steps },
+    agentTurnState: isOver
+      ? {}
+      : {
+          [delegation.childAgentId]: {
+            kind: 'running',
+            runId: brandId<ProviderRunId>({ value: 'run-orders' }),
+            startedAt: brandId<IsoDateTime>({ value: '2026-10-16T09:00:00.000Z' }),
+          },
+        },
     browserLends:
       lend === null ? {} : { [FIXTURE_SESSION]: { [STEP_TAB]: { ...STEP_LEND, ...lend } } },
     browserSessionTabs: { [FIXTURE_SESSION]: [TAB] },

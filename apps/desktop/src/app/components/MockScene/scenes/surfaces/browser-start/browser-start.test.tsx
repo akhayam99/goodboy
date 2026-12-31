@@ -31,7 +31,6 @@ afterEach(cleanup);
 
 const STATES = [
   ['browser-start', 'Open analytics.acme.test'],
-  ['browser-start-alone', 'Opening'],
   ['browser-start-brief', 'Show the full brief'],
   ['browser-start-brief-open', 'Hide the full brief'],
   ['browser-start-failed', 'Retry'],
@@ -49,6 +48,16 @@ describe('the browser start scenes', () => {
     await screen.findByRole('button', { name: label });
     screen.getByRole('button', { name: 'Not now' });
     expect(MOCK_SCENES[name]).toBe(Scene);
+  });
+
+  it('opens a named site by itself and still offers Not now', async () => {
+    const Scene = BROWSER_START_SCENES['browser-start-alone'];
+    render(<Scene />);
+
+    await screen.findByText('Opening analytics.acme.test');
+    screen.getByRole('button', { name: 'Not now' });
+    expect(screen.queryByRole('button', { name: /^Open/ })).toBeNull();
+    expect(MOCK_SCENES['browser-start-alone']).toBe(Scene);
   });
 
   it('says both ways on at a sign in page', async () => {

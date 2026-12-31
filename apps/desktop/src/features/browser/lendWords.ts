@@ -173,6 +173,11 @@ const placeTextOf = ({ lend }: LendParams): string | null => {
   return `${place}, not ${originTextOf({ origin: lend.origin })}`;
 };
 
+export const lendPlaceTextOf = ({ lend }: LendParams): string =>
+  lend.isAway
+    ? 'The tab is on another site'
+    : `Working on ${originTextOf({ origin: lend.origin })}`;
+
 const awayTextOf = ({ lend, worker }: LineParams): string => {
   const place = placeTextOf({ lend });
   if (worker?.step === 'starting' && lend.isInsecure) {

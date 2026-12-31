@@ -3,6 +3,8 @@ import { ChevronRight } from '@goodboy/ui/icons';
 import { AgentArtifactLink } from './AgentArtifactLink';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import type { AgentRetry } from './hooks/useAgentRetry';
+import type { BrowserStop } from './hooks/useBrowserStop';
+import { NAMES } from '../../../shared/utils/names';
 import { tryCountTextOf } from './tryCountTextOf';
 
 type Props = {
@@ -13,6 +15,7 @@ type Props = {
   readonly triesCount: number;
   readonly isTryOpen: boolean;
   readonly retry: AgentRetry | null;
+  readonly stop: BrowserStop | null;
   readonly onToggleTries: () => void;
   readonly onOpenArtifact: (artifactId: string) => void;
 };
@@ -25,6 +28,7 @@ export const AgentRowNews = ({
   triesCount,
   isTryOpen,
   retry,
+  stop,
   onToggleTries,
   onOpenArtifact,
 }: Props) => {
@@ -68,6 +72,19 @@ export const AgentRowNews = ({
           </Button>
         )}
       </span>
+      {stop === null ? null : (
+        <Button
+          variant="quiet"
+          size="xs"
+          isFlush
+          isBusy={stop.isStopping}
+          busyLabel={NAMES.stopping}
+          className="shrink-0"
+          onClick={stop.run}
+        >
+          {NAMES.stop}
+        </Button>
+      )}
       {retry === null ? null : (
         <Button
           variant="quiet"

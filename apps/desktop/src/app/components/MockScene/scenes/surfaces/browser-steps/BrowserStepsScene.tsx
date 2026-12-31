@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { AutoDelegationLines } from '../../../../../../features/auto/chat/AutoDelegationLines';
 import { FIXTURE_SESSION } from '../../../../../../features/auto/testing/autoViewFixtures';
+import { WorkTimeContext } from '../../../../../../features/workTreeModel/workTimeSource';
 import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
+import { browserStepsTimeOf } from './browserStepsTimeOf';
 import { seedBrowserSteps, type BrowserStepsState } from './browserStepsSeed';
 
 const NARROW = 360;
@@ -27,14 +29,16 @@ export const BrowserStepsScene = ({ state, isNarrow = false }: Props) => {
       className="bg-background text-foreground"
     >
       <div className="p-4">
-        <AutoDelegationLines
-          sessionId={FIXTURE_SESSION}
-          view={view}
-          delegations={view.delegations}
-          agents={[]}
-          onOpenChild={stay}
-          onOpenArtifact={stay}
-        />
+        <WorkTimeContext.Provider value={browserStepsTimeOf({ view })}>
+          <AutoDelegationLines
+            sessionId={FIXTURE_SESSION}
+            view={view}
+            delegations={view.delegations}
+            agents={[]}
+            onOpenChild={stay}
+            onOpenArtifact={stay}
+          />
+        </WorkTimeContext.Provider>
       </div>
     </div>
   );

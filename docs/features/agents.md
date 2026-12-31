@@ -413,8 +413,8 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 
 #### Agents in the chat
 
-- The chat shows each agent the Lead starts as a row of two lines. A click or Enter opens the agent. To stop that agent, right click its row and pick **Stop**.
-- While an agent works in the browser, its row lists the steps: the last five, and every one that failed. When the work is over, the list closes to one line that opens again. The agent's page shows the same list.
+- The chat shows each agent the Lead starts as a row of two lines. A click or Enter opens the agent. To stop that agent, right click its row and pick **Stop**. While it works in the browser, **Stop** is on the row.
+- While an agent works in the browser, its row lists the steps: the last five, and the last one that failed. Between two steps it says Thinking. When the work is over, the list closes to one line that opens again. The agent's page shows the same list.
 - **Open** on a finished agent reveals it in **Agents** and keeps the Lead in view.
 - When an agent reports back, one sentence on its row says what it did. Work that isn't ok says so first. Red checks show with their names.
 - The Lead's reply adds only what the reports mean together.

@@ -4,6 +4,7 @@ import type { AutoDelegation } from '@goodboy/db';
 import type { BrowserStep, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { BrowserLend } from '../../../../store/slices/browser-lend/types';
+import { selectIsLiveTabOnScreen } from '../../../browser/selectIsLiveTabOnScreen';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -14,6 +15,7 @@ export type AgentBrowser = Readonly<{
   steps: ReadonlyArray<BrowserStep>;
   lend: BrowserLend | null;
   isOver: boolean;
+  isThinking: boolean;
   isShown: boolean;
 }>;
 
@@ -37,5 +39,15 @@ export const useAgentBrowser = ({ sessionId, delegation }: Params): AgentBrowser
     }
   }, [sessionId, agentId]);
   const isBusy = lend !== null && (lend.now !== null || lend.ask !== null);
-  return { steps, lend, isOver, isShown: steps.length > 0 || isBusy };
+  const canAct = lend !== null && !lend.isAtSignIn && !lend.isAway;
+  const isOnScreen = useAppStore(
+    (state) => canAct && tabId !== null && selectIsLiveTabOnScreen({ state, sessionId, tabId }),
+  );
+  return {
+    steps,
+    lend,
+    isOver,
+    isThinking: delegation?.state === 'running' && isOnScreen && !isBusy,
+    isShown: steps.length > 0 || isBusy,
+  };
 };
