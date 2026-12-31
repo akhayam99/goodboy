@@ -9,7 +9,12 @@ const KEPT_CONFIG = "iif(json_valid(kept.config), kept.config, '{}')";
 const KEPT_TEAM = `? || json_extract(${KEPT_CONFIG}, '$.teamId') || ':'`;
 const KEPT_USER = `ifnull(json_extract(${KEPT_CONFIG}, '$.userId'), '')`;
 
-export const forgetLeftSlackSettings = async ({ db, prefix }: Params): Promise<void> => {
+type KeptRow = { readonly key: string };
+
+export const forgetLeftSlackSettings = async ({
+  db,
+  prefix,
+}: Params): Promise<ReadonlyArray<string>> => {
   await db.execute(
     `DELETE FROM settings
      WHERE substr(settings.key, 1, ?) = ?
@@ -23,4 +28,9 @@ export const forgetLeftSlackSettings = async ({ db, prefix }: Params): Promise<v
        )`,
     [prefix.length, prefix, prefix, prefix],
   );
+  const kept = await db.select<KeptRow>(
+    'SELECT key FROM settings WHERE substr(key, 1, ?) = ? ORDER BY key',
+    [prefix.length, prefix],
+  );
+  return kept.map(({ key }) => key);
 };

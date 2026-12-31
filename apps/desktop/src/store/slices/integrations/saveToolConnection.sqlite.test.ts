@@ -171,6 +171,24 @@ describe('saveToolConnection', () => {
     expect(store().settings[WAY_KEY]).toBeUndefined();
   });
 
+  it('keeps the note on screen when another workspace still holds me on Slack', async () => {
+    stubStoryInvoke({ slack_connect: null });
+    const other = brandId<WorkspaceId>({ value: 'northwind' });
+    const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });
+    await insertWorkspace({
+      db: storySqlite(),
+      workspace: aWorkspace({ id: other, slug: 'northwind' }),
+    });
+    await save({ provider: 'slack', config });
+    await save({ workspaceId: other, provider: 'slack', config });
+    await store().saveSetting(WAY_KEY, 'short');
+
+    await store().disconnectIntegration({ workspaceId: WORKSPACE_ID, provider: 'slack' });
+
+    expect(store().settings[WAY_KEY]).toBe('short');
+    expect(await store().loadSetting(WAY_KEY)).toBe('short');
+  });
+
   it('forgets how I write when the workspace with my Slack is merged into another', async () => {
     stubStoryInvoke({ slack_connect: null });
     const { config } = aSlackBinding({ workspaceId: WORKSPACE_ID });

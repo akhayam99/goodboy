@@ -28,6 +28,7 @@ type CodeNeedRead = {
   readonly readBy: MailReader | null;
   readonly spend: UsageSpend | null;
   readonly isUnconfined: boolean;
+  readonly isOutOfTime: boolean;
 };
 
 const CHAT_TITLE = 'Check for a thread';
@@ -46,6 +47,7 @@ export const readCodeNeed = async ({
   const runId = brandId<ProviderRunId>({ value: crypto.randomUUID() });
   const isStarted = mailCheckProjectsOf({ workspaceId }).length > 0;
   let isOver = !isStarted;
+  let isOutOfTime = false;
   const end = (): void => {
     if (isOver) {
       return;
@@ -79,6 +81,7 @@ export const readCodeNeed = async ({
         limitMs,
       });
       if (inTime.length === 0) {
+        isOutOfTime = !isOver;
         end();
       }
       return inTime[0] ?? null;
@@ -104,6 +107,7 @@ export const readCodeNeed = async ({
       readBy: null,
       spend: isUnconfined ? null : (code?.spend ?? (isStarted ? NOT_TOLD : null)),
       isUnconfined,
+      isOutOfTime,
     };
   }
   const names = projectsReadOf({ workspaceId, paths: code.paths });
@@ -124,5 +128,6 @@ export const readCodeNeed = async ({
     readBy: code.readBy,
     spend: code.spend,
     isUnconfined,
+    isOutOfTime,
   };
 };

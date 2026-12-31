@@ -6,8 +6,9 @@ import { CHECK_STATE } from '../notifications/errorRecovery';
 
 export const forgetTeamWays = ({ set, get }: SliceDeps) => {
   return async (): Promise<void> => {
+    let kept: ReadonlyArray<string>;
     try {
-      await forgetLeftSlackSettings({ db: tauriDatabase, prefix: TEAM_WAY_KEY });
+      kept = await forgetLeftSlackSettings({ db: tauriDatabase, prefix: TEAM_WAY_KEY });
     } catch (error: unknown) {
       void get().reportError({
         recovery: CHECK_STATE,
@@ -19,7 +20,9 @@ export const forgetTeamWays = ({ set, get }: SliceDeps) => {
     }
     set(({ settings }) => ({
       settings: Object.fromEntries(
-        Object.entries(settings).filter(([key]) => !key.startsWith(TEAM_WAY_KEY)),
+        Object.entries(settings).filter(
+          ([key]) => !key.startsWith(TEAM_WAY_KEY) || kept.includes(key),
+        ),
       ),
     }));
   };

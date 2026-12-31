@@ -317,7 +317,7 @@ export const threadAnswerOf = async ({
       if (code.spend !== null) {
         spends.push(code.spend);
       }
-      isAtLimit = isAtLimit || isTimeUp();
+      isAtLimit = isAtLimit || code.isOutOfTime || isTimeUp();
       if (code.isUnconfined) {
         routing = null;
         codeLeft += 1;

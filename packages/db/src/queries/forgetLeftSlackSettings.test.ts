@@ -57,8 +57,9 @@ describe('forgetLeftSlackSettings', () => {
     await setSetting(db, `${PREFIX}T-harborline:U1`, 'one');
     await setSetting(db, `${PREFIX}T-harborline-two:U1`, 'other');
 
-    await forgetLeftSlackSettings({ db, prefix: PREFIX });
+    const kept = await forgetLeftSlackSettings({ db, prefix: PREFIX });
 
+    expect(kept).toEqual([`${PREFIX}T-harborline:U1`]);
     expect(await keysLeft({ db })).toEqual([`${PREFIX}T-harborline:U1`]);
   });
 });

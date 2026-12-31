@@ -512,6 +512,23 @@ describe('the ceiling', () => {
     expect(turn()).toMatchObject({ answer: 'As far as I saw.', isAtLimit: true });
   });
 
+  it('says it ran out of time when the timer ends before the clock does', async () => {
+    const clock = vi.spyOn(Date, 'now');
+    runTurn.mockImplementationOnce(() => new Promise(() => undefined));
+    answers = [
+      () => {
+        leaveTime({ clock, ms: 1 });
+        return need(code);
+      },
+      answer('As far as I saw.'),
+    ];
+
+    await ask();
+
+    expect(calls).toHaveLength(2);
+    expect(turn()).toMatchObject({ answer: 'As far as I saw.', isAtLimit: true });
+  });
+
   it('ends a reader that never answers, and answers with what it has', async () => {
     connect(['anthropic', 'copilot']);
     const clock = vi.spyOn(Date, 'now');

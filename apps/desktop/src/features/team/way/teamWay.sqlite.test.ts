@@ -329,6 +329,17 @@ describe('a draft in the way of the person', () => {
     expect(calls[0]?.userMessage).not.toContain('hunter2000');
   });
 
+  it.each(['password: 123456', 'pin: 4021', 'PIN is 4021'])(
+    'covers the number I wrote as a secret: %s',
+    (secret) => {
+      const { text = '' } = teamWayOf({ raw: teamWayValueOf({ text: `Short.\n${secret}` }) }) ?? {};
+
+      expect(text).toContain('Short.');
+      expect(text).toContain('[secret]');
+      expect(text).not.toMatch(/\d/);
+    },
+  );
+
   it('keeps the numbers of the note, also beside the word code, learned or typed', async () => {
     const way = 'Short, under 120 characters. Puts code names between backticks.';
     answerOf = () => JSON.stringify({ way });
