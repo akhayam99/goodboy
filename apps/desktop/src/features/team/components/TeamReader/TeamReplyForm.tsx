@@ -71,7 +71,7 @@ export const TeamReplyForm = ({
   const isAsked = useAppStore((state) => state.teamAsks[workspaceId]?.key === key);
   const { press } = usePressed();
   const errorId = useId();
-  const { boxRef, isFocused, onFocus, onBlur, focusField } = useReplyFocus({ focusAsks, isHidden });
+  const cursor = useReplyFocus({ focusAsks, isHidden });
   useEffect(() => {
     if (!isAsked || !canDraft || reply?.step === 'sending' || reply?.step === 'unsure') {
       return;
@@ -102,7 +102,7 @@ export const TeamReplyForm = ({
   const canSend = !isEmpty && !isChoiceLeft;
   const isUntouched = reply === null && !isDrafting && error === null;
   const isLocked = isUntouched && keyLimit !== null;
-  const isAtRest = isUntouched && !isLocked && !isFocused;
+  const isAtRest = isUntouched && !isLocked && !cursor.isFocused;
   const label = spot.isTalk ? `Reply to ${spot.label}` : `Reply in ${spot.label}`;
 
   const noteOf = (): string | null => {
@@ -120,15 +120,15 @@ export const TeamReplyForm = ({
   const canOffer = canDraft && !isDrafting && !isEmpty && reply?.step === 'writing';
   const wayOffer = canOffer ? (draft?.wayOffer ?? null) : null;
   const write = (): void => {
-    focusField();
+    cursor.focusField();
     drafting.write({ goal: null, turnId: null });
   };
   const writeLikeMe = (): void => {
-    focusField();
+    cursor.focusField();
     drafting.write({ goal: null, turnId: wayOffer?.turnId ?? null, isLearning: true });
   };
   const stop = (): void => {
-    focusField();
+    cursor.focusField();
     drafting.stop();
   };
   const undo = (): void => {
@@ -144,14 +144,14 @@ export const TeamReplyForm = ({
       return;
     }
     drafting.stop();
-    if (await sendTeamReply(place)) {
+    if (await cursor.keepField({ task: () => sendTeamReply(place) })) {
       onSent();
     }
   };
   const discard = (): void => {
     drafting.stop();
     writeTeamReply({ ...place, text: null });
-    focusField();
+    cursor.focusField();
   };
   return (
     <div
@@ -161,10 +161,10 @@ export const TeamReplyForm = ({
       )}
     >
       <ComposerSurface
-        surfaceRef={boxRef}
+        surfaceRef={cursor.boxRef}
         className={cn('w-full rounded-lg', isAtRest && 'flex-1')}
-        onFocus={onFocus}
-        onBlur={onBlur}
+        onFocus={cursor.onFocus}
+        onBlur={cursor.onBlur}
       >
         {isLocked ? (
           <TeamReplyLocked line={keyLimit} isCalm={isCalm} onMend={onMend} onOpen={openInSlack} />

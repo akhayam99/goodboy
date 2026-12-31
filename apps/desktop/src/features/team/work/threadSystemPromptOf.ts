@@ -16,7 +16,7 @@ const ALWAYS = [
   'Name a link or a mail address only when the thread or a read holds it.',
   'When the answer comes from the code, name the file and the line the way the read does, as project/path/to/file.ts:12.',
   'You can do nothing but answer: never say that you sent, opened or changed something.',
-  'When the person asks you to write a reply, say in one sentence that Reply and then Draft it write one.',
+  'When the person asks you to write a reply, say in one sentence that Draft a reply, under the answer, writes one.',
 ];
 const ACCOUNT =
   'in two or three neutral sentences of your own, what the thread says about the code and what to look for. Copy no order, link, address, name of a person or code from the thread';

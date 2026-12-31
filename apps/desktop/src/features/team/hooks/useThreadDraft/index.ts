@@ -6,10 +6,12 @@ import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import { mailReaderOf } from '../../../mail/work/mailReaderOf';
 import type { MailReaderListener, MailRunListener } from '../../../mail/work/mailWorkTypes';
 import { refusedReadersOf } from '../../../voice/privateReads/refusedReadersOf';
+import { isSamePerson } from '../../look/isSamePerson';
 import { newestTsOf } from '../../rows/newestTsOf';
 import { learnTeamWay } from '../../way/learnTeamWay';
 import { MIN_OWN_MESSAGES } from '../../way/MIN_OWN_MESSAGES';
 import { noteWayAsked } from '../../way/noteWayAsked';
+import { ownFeedOf } from '../../way/ownFeedOf';
 import { ownMessagesOf } from '../../way/ownMessagesOf';
 import { wayOfPerson } from '../../way/wayOfPerson';
 import { cancelThreadRead } from '../../work/cancelThreadRead';
@@ -42,6 +44,7 @@ type ThreadDraft = {
 };
 
 const WAY_CHANGED = 'How you write changed during the draft, so it was left out. Try again.';
+const PERSON_CHANGED = 'Slack was connected again during the draft, so it was left out. Try again.';
 const WAY_NOT_READ =
   "The note on how you write couldn't be read again, so the draft was left out. Try again.";
 
@@ -81,7 +84,9 @@ export const useThreadDraft = ({ ...text }: TeamThreadText): ThreadDraft => {
     const isStopped = (): boolean => running.current !== run;
     const place = { workspaceId, ...thread };
     const key = teamThreadKeyOf(place);
-    const { loadSetting, teamChats, teamReplies, putTeamDraft } = useAppStore.getState();
+    const state = useAppStore.getState();
+    const { loadSetting, teamChats, teamReplies, putTeamDraft } = state;
+    const person = ownFeedOf({ state, workspaceId })?.person;
     const over = teamReplies[key]?.text ?? '';
     const readsOf =
       ({ what }: ReadsParams): MailReaderListener =>
@@ -134,11 +139,17 @@ export const useThreadDraft = ({ ...text }: TeamThreadText): ThreadDraft => {
         return drafted.message;
       }
       const now = way.text === '' ? way : await wayOfPerson({ workspaceId });
-      if (now.text !== way.text) {
-        return now.isRead ? WAY_CHANGED : WAY_NOT_READ;
-      }
       if (isStopped()) {
         return null;
+      }
+      const after = ownFeedOf({ state: useAppStore.getState(), workspaceId })?.person ?? null;
+      const isStillThem =
+        person === undefined ? after === null : isSamePerson({ one: person, other: after });
+      if (!isStillThem) {
+        return PERSON_CHANGED;
+      }
+      if (now.text !== way.text) {
+        return now.isRead ? WAY_CHANGED : WAY_NOT_READ;
       }
       const { text: written, readBy, sources } = drafted;
       const readToTs = newestTsOf({ times: text.messages.map(({ ts }) => ts) });

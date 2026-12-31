@@ -1,7 +1,6 @@
 import type { TeamThreadKey, WorkspaceId } from '@goodboy/types';
 import { cn, DrawerParkedContext, PageColumn, ScrollFade, SkeletonText } from '@goodboy/ui';
 import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
-import { focusedElement } from '../../../../shared/utils/focusedElement';
 import { useAppStore } from '../../../../store';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import type { TeamReactionRefusedParams } from '../../../../store/slices/team/types';
@@ -118,13 +117,6 @@ export const TeamReaderPane = ({
   });
   const text = { workspaceId, thread, messages, words };
   useThreadOpenAsk({ ...text, isWholeRead, canAsk, aside, column });
-  const finishSend = (): void => {
-    const focused = focusedElement();
-    if (focused === null || threadRef.current?.contains(focused) === true) {
-      articleRef.current?.focus();
-    }
-    readAgain();
-  };
   const isWholeTalk = thread.threadTs === TEAM_TALK;
 
   return (
@@ -201,7 +193,7 @@ export const TeamReaderPane = ({
               onMend={column.park}
               onDraftAsked={column.followDraft}
               onMended={() => setRefusedReaction(null)}
-              onSent={finishSend}
+              onSent={readAgain}
             />
           </PageColumn>
         )}

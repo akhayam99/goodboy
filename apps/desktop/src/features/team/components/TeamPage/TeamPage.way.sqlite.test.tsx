@@ -28,7 +28,7 @@ import {
 } from '../../../../store/storyHarness';
 import { aSlackBinding } from '../../../integrations/slack/testing/aSlackBinding';
 import { deferred } from '../../../integrations/testing/deferred';
-import { ME, nowAt, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
+import { ADA, ME, nowAt, said, threadOf, tsAt } from '../../rows/testing/teamFixtures';
 import { teamWayKeyOf } from '../../way/teamWayKeyOf';
 import { teamWayOf } from '../../way/teamWayOf';
 import { teamWayValueOf } from '../../way/teamWayValueOf';
@@ -211,6 +211,35 @@ describe('Write like me, under a draft', () => {
 
     await screen.findByText(
       'How you write changed during the draft, so it was left out. Try again.',
+      undefined,
+      WAIT,
+    );
+    await holds('');
+  });
+
+  it('leaves out a draft without a note when Slack is of another person meanwhile', async () => {
+    const late = deferred<string>();
+    const prompts = open({ reply: () => late.promise });
+    await draftIt();
+    await waitFor(() => expect(prompts).toHaveLength(1), WAIT);
+    const { teamFeeds, workspaceIntegrations } = useAppStore.getState();
+    const feed = teamFeeds[workspaceId];
+    const [binding] = workspaceIntegrations[workspaceId] ?? [];
+    if (feed == null || binding?.provider !== 'slack') {
+      throw new Error('the page has no Slack account');
+    }
+    act(() =>
+      useAppStore.setState({
+        teamFeeds: { [workspaceId]: { ...feed, person: { ...feed.person, userId: ADA } } },
+        workspaceIntegrations: {
+          [workspaceId]: [{ ...binding, config: { ...binding.config, userId: ADA } }],
+        },
+      }),
+    );
+    late.resolve(PLAIN);
+
+    await screen.findByText(
+      'Slack was connected again during the draft, so it was left out. Try again.',
       undefined,
       WAIT,
     );

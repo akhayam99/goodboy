@@ -28,7 +28,7 @@ In a private channel or a direct message no tracker is asked and no agent starts
 #### Drafts in your own way
 <!-- gb area=integrations screen=connections pr=0 -->
 
-After your first draft in a thread, press **Write like me**. The provider named there reads up to 60 of your messages in public channels you follow and writes a short note on how you write. Goodboy keeps the note on your computer and sends it with each draft. You can read it, change it or delete it in Accounts, on the Slack page.
+After your first draft in a thread, press **Write like me**. The first provider in your order that can do it reads up to 60 of your messages in public channels you follow and writes a short note on how you write. Goodboy keeps the note on your computer and sends it with each draft. You can read it, change it or delete it in Accounts, on the Slack page.
 
 #### Ask about the open thread or mail with your voice
 <!-- gb area=app pr=0 -->
@@ -56,7 +56,7 @@ Press `A` to ask about a thread or a mail. `J` and `K` now keep the row on scree
 
 - Fixed the letters you typed after `Esc` in a field acting as keys in Team and Mail. <!-- gb area=app pr=0 -->
 - Fixed the goal of a session from a Slack thread being lost when you pressed `Esc`. <!-- gb area=integrations pr=0 -->
-- Fixed Team going back to another row than the thread you left. <!-- gb area=integrations pr=0 -->
+- Fixed `E` and `L` in Team acting on another row than the thread you had just left. <!-- gb area=integrations pr=0 -->
 
 ## Goodboy v0.74.4
 

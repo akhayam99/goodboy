@@ -16,6 +16,7 @@ import { insertWorkspace } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
 import { nextWorkspaceId } from '@goodboy/types/testing';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { TeamFeed } from '../../../../app/components/TeamFeed';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { isTextEntryTarget } from '../../../../shared/keyboard/isTypingTarget';
@@ -35,7 +36,7 @@ import { remembered } from '../../../tracker-create/remembered/remembered';
 import { taskAnswers } from '../../../tracker-create/testing/taskAnswers';
 import { taskBindingOf } from '../../../tracker-create/testing/taskBindingOf';
 import type { TeamChannel } from '../../rows/teamSnapshot';
-import { ADA, nowAt, reachOf, said, threadOf } from '../../rows/testing/teamFixtures';
+import { ADA, ME, nowAt, reachOf, said, threadOf } from '../../rows/testing/teamFixtures';
 import {
   NOW,
   PERSON,
@@ -384,6 +385,116 @@ describe.each([
     press('r');
 
     await waitFor(async () => expect(focused()).toBe(await replyField()), WAIT);
+  });
+});
+
+describe('the words after a send', () => {
+  const landed = () => ({
+    ...said({ at: 7_000, by: ME, text: 'on it', thread: 100 }),
+    botId: null,
+  });
+  const write = async () => {
+    const field = await replyField();
+    act(() => field.focus());
+    type(field, 'on it');
+    return field;
+  };
+  const submit = () => pressShortcut({ id: 'composer.submit', target: focused() });
+  const isSending = async () =>
+    waitFor(async () => expect(await replyField()).toHaveProperty('readOnly', true), WAIT);
+  const isSent = async () => {
+    await waitFor(() => expect(replyText()).toBe(''), WAIT);
+    await pause();
+  };
+
+  it('go in the reply, and Done is Escape and E once it is empty', async () => {
+    posted.mockReturnValue(landed());
+    await draw();
+    const field = await write();
+    submit();
+    await isSent();
+    await typeWord('else');
+
+    expect(field).toHaveProperty('value', 'else');
+    expect(isOpenOn(REFUND)).toBe(true);
+    type(field, '');
+    press('Escape');
+    press('e');
+    await waitFor(() => expect(isOpenOn(EXPORT)).toBe(true), WAIT);
+  });
+
+  it('go in the reply when its button sent it', async () => {
+    posted.mockReturnValue(landed());
+    await draw();
+    const field = await write();
+    const send = button('Send to #payments-api');
+    act(() => send.focus());
+    fireEvent.click(send);
+    await isSent();
+    await typeWord('else');
+
+    expect(field).toHaveProperty('value', 'else');
+    expect(isOpenOn(REFUND)).toBe(true);
+  });
+
+  it('stay in Ask when I went there meanwhile', async () => {
+    const late = deferred<unknown>();
+    posted.mockReturnValue(late.promise);
+    await draw();
+    await openAsk();
+    await write();
+    submit();
+    await isSending();
+    const ask = await askField();
+    act(() => ask.focus());
+    late.resolve(landed());
+    await isSent();
+
+    expect(focused()).toBe(ask);
+  });
+
+  it('find no field when I left it with Escape meanwhile', async () => {
+    const late = deferred<unknown>();
+    posted.mockReturnValue(late.promise);
+    await draw();
+    await write();
+    submit();
+    await isSending();
+    press('Escape');
+    late.resolve(landed());
+    await isSent();
+
+    expect(focused()).toBe(document.body);
+  });
+
+  it('find no field when I opened another thread meanwhile', async () => {
+    const late = deferred<unknown>();
+    posted.mockReturnValue(late.promise);
+    await draw();
+    await write();
+    fireEvent.click(button('Send to #payments-api'));
+    await isSending();
+    fireEvent.click(button(EXPORT));
+    await waitFor(() => expect(isOpenOn(EXPORT)).toBe(true), WAIT);
+    const before = focused();
+    late.resolve(landed());
+    await isSent();
+
+    expect(focused()).toBe(before);
+    expect(before).not.toBe(await replyField());
+  });
+
+  it('move nothing when another part of the app sent the reply', async () => {
+    posted.mockReturnValue(landed());
+    await draw();
+    const field = await write();
+    act(() => field.blur());
+    await act(async () => {
+      await useAppStore.getState().sendTeamReply(place());
+    });
+    await isSent();
+
+    expect(focused()).toBe(document.body);
   });
 });
 

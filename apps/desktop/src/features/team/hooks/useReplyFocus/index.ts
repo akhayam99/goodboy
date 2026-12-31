@@ -1,5 +1,6 @@
 import { useEscapeLayer } from '@goodboy/ui';
 import { useEffect, useRef, useState, type FocusEvent, type RefObject } from 'react';
+import { isTextEntryTarget } from '../../../../shared/keyboard/isTypingTarget';
 import { focusedElement } from '../../../../shared/utils/focusedElement';
 import { hasFieldFocus } from '../../../../shared/utils/hasFieldFocus';
 
@@ -8,12 +9,21 @@ type Params = {
   readonly isHidden: boolean;
 };
 
+type KeepParams = {
+  readonly task: () => Promise<boolean>;
+};
+
+type HereParams = {
+  readonly from: HTMLElement | null;
+};
+
 type ReplyFocus = {
   readonly boxRef: RefObject<HTMLDivElement | null>;
   readonly isFocused: boolean;
   readonly onFocus: () => void;
   readonly onBlur: (event: FocusEvent<HTMLDivElement>) => void;
   readonly focusField: () => void;
+  readonly keepField: (params: KeepParams) => Promise<boolean>;
 };
 
 export const useReplyFocus = ({ focusAsks, isHidden }: Params): ReplyFocus => {
@@ -50,6 +60,19 @@ export const useReplyFocus = ({ focusAsks, isHidden }: Params): ReplyFocus => {
     }
   });
 
+  const focusField = (): void => {
+    const field = boxRef.current?.querySelector('textarea') ?? null;
+    wantsFocus.current = field === null;
+    field?.focus();
+  };
+  const isStillHere = ({ from }: HereParams): boolean => {
+    const focused = focusedElement();
+    if (boxRef.current === null) {
+      return false;
+    }
+    return focused === null ? !isTextEntryTarget(from) : boxRef.current.contains(focused);
+  };
+
   return {
     boxRef,
     isFocused,
@@ -60,10 +83,14 @@ export const useReplyFocus = ({ focusAsks, isHidden }: Params): ReplyFocus => {
       }
       setIsFocused(false);
     },
-    focusField: () => {
-      const field = boxRef.current?.querySelector('textarea') ?? null;
-      wantsFocus.current = field === null;
-      field?.focus();
+    focusField,
+    keepField: async ({ task }) => {
+      const from = focusedElement();
+      const isDone = await task();
+      if (isDone && isStillHere({ from })) {
+        focusField();
+      }
+      return isDone;
     },
   };
 };

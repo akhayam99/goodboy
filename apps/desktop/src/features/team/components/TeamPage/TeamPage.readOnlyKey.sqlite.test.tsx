@@ -232,8 +232,11 @@ describe('a key that can only read', () => {
     act(() => ask.focus());
     fireEvent.change(ask, { target: { value: 'is this' } });
     fireEvent.paste(steps, { clipboardData: { getData: () => 'xoxp-1-stand-in-key-of-robin' } });
+    await waitFor(
+      () => expect(screen.queryByRole('region', { name: 'Connect Slack' })).toBeNull(),
+      WAIT,
+    );
     await screen.findByRole('textbox', { name: 'Reply in #payments-api' }, WAIT);
-    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(document.activeElement).toBe(ask);
   });
 

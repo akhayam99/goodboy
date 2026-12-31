@@ -631,7 +631,7 @@ describe('a reply', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send to #payments-api' }));
   };
 
-  it('shows in the thread, empties the field and gives the focus to the thread', async () => {
+  it('shows in the thread, empties the field and keeps the cursor in it', async () => {
     await write({
       slack_post_reply: () => ({
         ...said({ at: 7_000, by: ME, text: 'on it', thread: 100 }),
@@ -643,7 +643,8 @@ describe('a reply', () => {
     await thread.findByText('on it', undefined, WAIT);
     const field = screen.getByRole('textbox', { name: 'Reply in #payments-api' });
     await waitFor(() => expect(field).toHaveProperty('value', ''), WAIT);
-    expect(document.activeElement).toBe(await reader());
+    await act(() => new Promise<void>((resolve) => setTimeout(resolve, 50)));
+    expect(document.activeElement).toBe(field);
   });
 
   it('keeps the text and the reason when Slack refuses it', async () => {

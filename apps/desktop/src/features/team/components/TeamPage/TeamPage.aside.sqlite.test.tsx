@@ -403,6 +403,13 @@ describe('Draft a reply', () => {
     expect(field).toHaveProperty('value', 'mine');
   });
 
+  it('is the button that Ask is told to name when I want a reply written', async () => {
+    await answered(() => JSON.stringify({ reply: 'Found it.' }));
+    const named = /in one sentence that (.+), under the answer, writes one/.exec(prompts[0] ?? '');
+
+    expect(button(named?.[1] ?? 'no button is named')).toHaveProperty('disabled', false);
+  });
+
   it('keeps my words and says why when no draft comes', async () => {
     await answered(() => 'no shape at all');
     type(await replyField(), 'mine');
@@ -589,7 +596,7 @@ describe('long threads and long names', () => {
     expect(within(column).queryAllByRole('textbox')).toEqual([ask]);
   });
 
-  it('gives the focus to the thread after a send, with the column open', async () => {
+  it('keeps the cursor in the reply after a send, with the column open', async () => {
     posted.mockReturnValue({
       ...said({ at: 7_000, by: ME, text: 'on it', thread: 100 }),
       botId: null,
@@ -602,10 +609,8 @@ describe('long threads and long names', () => {
     pressShortcut({ id: 'composer.submit', target: field });
 
     await waitFor(() => expect(field).toHaveProperty('value', ''), WAIT);
-    await waitFor(
-      () => expect(document.activeElement?.getAttribute('aria-label')).toMatch(/^Thread in/),
-      WAIT,
-    );
+    await pause();
+    expect(document.activeElement).toBe(field);
     expect(posted).toHaveBeenCalledTimes(1);
     await askField();
   });
