@@ -39,12 +39,16 @@ const storedRow = async (): Promise<string | null> =>
 
 type StoredParams = {
   readonly isThere?: boolean;
+  readonly hasLostMark?: boolean;
 };
 
-const placeStored = async ({ isThere = true }: StoredParams = {}): Promise<WorktreePlace> => {
+const placeStored = async ({
+  isThere = true,
+  hasLostMark = false,
+}: StoredParams = {}): Promise<WorktreePlace> => {
   const raw = await storedRow();
   const path: string | null = raw === null ? null : JSON.parse(raw).chosen;
-  return { path, isThere, defaultPath: null };
+  return { path, isThere, hasLostMark, defaultPath: null };
 };
 
 beforeAll(async () => {
@@ -86,7 +90,7 @@ describe('the folder for new worktrees', () => {
     expect(container.textContent).toBe('');
 
     await waitFor(() => {
-      answer({ path: FAST, isThere: true, defaultPath: null });
+      answer({ path: FAST, isThere: true, hasLostMark: false, defaultPath: null });
       screen.getByText(FAST);
     });
   });
@@ -158,9 +162,32 @@ describe('the folder for new worktrees', () => {
     expect(await storedRow()).toBeNull();
   });
 
+  it('asks to choose a folder again when it is there but lost its mark, and takes the same one', async () => {
+    await setSetting(
+      storySqlite(),
+      SETTING_WORKTREE_PLACES,
+      JSON.stringify({ chosen: FAST, used: [FAST] }),
+    );
+    vi.mocked(open).mockResolvedValue(FAST);
+    stubStoryInvoke({
+      worktree_place: () => placeStored({ isThere: false, hasLostMark: true }),
+      worktree_places_reload: () => placeStored(),
+      worktree_place_prepare: () => FAST,
+    });
+    render(<WorktreePlaceRow />);
+    const asked = 'Choose this folder again to keep using it.';
+    expect((await screen.findByRole('status')).textContent).toBe(asked);
+
+    await change();
+
+    await waitFor(() => expect(screen.queryByRole('status')).toBeNull());
+    screen.getByText(FAST);
+    expect(JSON.parse((await storedRow()) ?? '')).toEqual({ chosen: FAST, used: [FAST] });
+  });
+
   it('says it when the disk of the folder is away', async () => {
     stubStoryInvoke({
-      worktree_place: () => ({ path: FAST, isThere: false, defaultPath: null }),
+      worktree_place: () => ({ path: FAST, isThere: false, hasLostMark: false, defaultPath: null }),
     });
     render(<WorktreePlaceRow />);
 

@@ -7,7 +7,7 @@ use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
 use super::new_branch::{tip_of, NewBranch};
 use super::place_lock::lock_in_a_place;
-use super::places::{away_place_of, is_by_rename};
+use super::places::{away_place_of, is_by_rename, refusal_of_away};
 use super::remove::forget_missing_with;
 use super::root::requested_parent;
 use super::slug::sanitize_slug;
@@ -87,9 +87,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
     };
 
     if let Some(place) = away_place_of(&worktree_path) {
-        return Err(WorktreeError::PlaceAway {
-            place: place.to_string_lossy().into_owned(),
-        });
+        return Err(refusal_of_away(&place));
     }
 
     if worktree_path.starts_with(&repo_path) {

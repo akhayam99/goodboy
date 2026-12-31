@@ -17,6 +17,7 @@ use crate::worktree::types::{
 };
 use std::path::{Path, PathBuf};
 
+mod choose_again;
 mod forget;
 mod locks;
 

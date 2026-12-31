@@ -6,11 +6,17 @@ import type { StorageFolder } from '../../../../../../store/slices/storage/types
 import type { WorktreePlace } from '../../../../../../features/worktree/worktreePlace';
 
 const PLACES = {
-  default: { path: null, isThere: true, defaultPath: null },
-  chosen: { path: '/Volumes/Harborline/worktrees', isThere: true, defaultPath: null },
+  default: { path: null, isThere: true, hasLostMark: false, defaultPath: null },
+  chosen: {
+    path: '/Volumes/Harborline/worktrees',
+    isThere: true,
+    hasLostMark: false,
+    defaultPath: null,
+  },
   away: {
     path: '/Volumes/Harborline engineering archive/checkouts for every repository/ledger-core and payments-api/worktrees',
     isThere: false,
+    hasLostMark: false,
     defaultPath: null,
   },
 } as const satisfies Readonly<Record<string, WorktreePlace>>;

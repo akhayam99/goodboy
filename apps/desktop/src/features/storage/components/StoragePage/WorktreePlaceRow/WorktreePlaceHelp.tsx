@@ -18,7 +18,9 @@ export const WorktreePlaceHelp = ({ place, error, errorId }: Props) => {
       )}
       {place.isThere ? null : (
         <span role="status" className="text-warning">
-          This folder isn&apos;t there now. Connect its disk or change the folder.
+          {place.hasLostMark
+            ? 'Choose this folder again to keep using it.'
+            : "This folder isn't there now. Connect its disk or change the folder."}
         </span>
       )}
       {error === null ? null : <FieldError id={errorId} error={error} />}

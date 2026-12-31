@@ -70,6 +70,19 @@ fn is_there(place: &Path) -> bool {
     place.join(PLACE_MARK).is_file()
 }
 
+fn has_lost_mark(place: &Path) -> bool {
+    let is_empty = std::fs::read_dir(place).map_or(true, |mut held| held.next().is_none());
+    !is_empty && !is_there(place)
+}
+
+pub(super) fn refusal_of_away(place: &Path) -> WorktreeError {
+    let shown = place.to_string_lossy().into_owned();
+    if has_lost_mark(place) {
+        return WorktreeError::PlaceLostMark { place: shown };
+    }
+    WorktreeError::PlaceAway { place: shown }
+}
+
 pub(crate) fn away_place_of(path: &Path) -> Option<PathBuf> {
     if std::fs::symlink_metadata(path).is_ok() {
         return None;
@@ -193,6 +206,7 @@ fn prepare_place(place: &Path, data_dir: Option<&Path>) -> Result<PathBuf, Workt
 pub struct WorktreePlace {
     pub path: Option<String>,
     pub is_there: bool,
+    pub has_lost_mark: bool,
     pub default_path: Option<String>,
 }
 
@@ -204,6 +218,7 @@ fn present_place() -> WorktreePlace {
     let chosen = known_places().chosen;
     WorktreePlace {
         is_there: chosen.as_deref().map(is_there).unwrap_or(true),
+        has_lost_mark: chosen.as_deref().is_some_and(has_lost_mark),
         path: chosen.map(|place| place.to_string_lossy().into_owned()),
         default_path: super::root::short_root().map(|root| root.to_string_lossy().into_owned()),
     }
