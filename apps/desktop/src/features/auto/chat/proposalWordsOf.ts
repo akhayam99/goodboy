@@ -2,6 +2,7 @@ import { cutAtWordOf } from '../cutAtWordOf';
 import { openingSentenceOf } from '../openingSentenceOf';
 import { briefStepsOf } from './briefStepsOf';
 import { laidOutBriefOf } from './laidOutBriefOf';
+import { PROPOSAL_STEPS_SHOWN } from './PROPOSAL_STEPS_SHOWN';
 
 export type ProposalWords = Readonly<{
   goal: string;
@@ -76,6 +77,7 @@ export const proposalWordsOf = ({
   const isWhole =
     goal === null &&
     earlier === null &&
+    doneWhen === null &&
     outline.length === 0 &&
     written.steps.length === 0 &&
     isOneLineWithin({ text: task, max: GOAL_CHARS });
@@ -84,7 +86,9 @@ export const proposalWordsOf = ({
   }
   const isGoalShown = goal !== null && isOneLineWithin({ text: goal, max: GOAL_CHARS });
   const source = outline.length > 0 ? outline : written.steps;
-  const isOutlineShown = outline.every((text) => isOneLineWithin({ text, max: STEP_CHARS }));
+  const isOutlineShown =
+    outline.length <= PROPOSAL_STEPS_SHOWN &&
+    outline.every((text) => isOneLineWithin({ text, max: STEP_CHARS }));
   const shownGoal = isGoalShown ? goal : openingGoalOf({ text: goal ?? written.before, fallback });
   const isTaskShown = task === '' || (task === shownGoal && doneWhen === null && earlier === null);
   const parts = [

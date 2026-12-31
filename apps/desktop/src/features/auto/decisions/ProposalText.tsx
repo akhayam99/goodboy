@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Disclosure, ScrollFade } from '@goodboy/ui';
 import { DecisionSteps } from '../../decisions/decisionSurfaces';
+import { PROPOSAL_STEPS_SHOWN } from '../chat/PROPOSAL_STEPS_SHOWN';
 import type { ProposalWords } from '../chat/proposalWordsOf';
 
 type Props = {
@@ -8,19 +9,17 @@ type Props = {
   readonly note?: string;
 };
 
-const STEPS_SHOWN = 5;
-
 export const ProposalText = ({ words, note }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const { goal, steps, brief } = words;
-  const hiddenCount = Math.max(0, steps.length - STEPS_SHOWN);
+  const hiddenCount = Math.max(0, steps.length - PROPOSAL_STEPS_SHOWN);
   return (
     <div className="flex min-w-0 flex-col gap-tight">
       <p className="text-foreground">{goal}</p>
       {steps.length === 0 ? null : (
         <div className="flex min-w-0 flex-col gap-1">
           <DecisionSteps
-            steps={steps.slice(0, STEPS_SHOWN).map((title) => ({ title, note: null }))}
+            steps={steps.slice(0, PROPOSAL_STEPS_SHOWN).map((title) => ({ title, note: null }))}
           />
           {hiddenCount === 0 ? null : (
             <p className="text-meta text-faint-foreground">

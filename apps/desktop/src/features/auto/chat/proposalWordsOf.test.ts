@@ -86,6 +86,24 @@ describe('the words a proposal shows a person', () => {
     );
   });
 
+  it('folds the end of a short task that has one', () => {
+    const words = wordsOf({ task: 'Read the report', doneWhen: 'every page has a number' });
+
+    expect(words.goal).toBe('Read the report');
+    expect(words.brief).toBe('Read the report\n\nDone when: every page has a number');
+  });
+
+  it('keeps every step of an outline longer than the card shows', () => {
+    const outline = ['Open it', 'Read it', 'Sort it', 'Fill it', 'Check it', 'Save it'];
+    const words = wordsOf({ goal: 'Fill the report', outline, task: 'Fill the report' });
+
+    expect(words.steps).toEqual(outline);
+    expect(words.brief).toContain('6. Save it');
+    expect(wordsOf({ goal: 'Fill it', outline: outline.slice(0, 5), task: 'Fill it' }).brief).toBe(
+      null,
+    );
+  });
+
   it('says what a continued agent does now, never the steps it did before', () => {
     const words = wordsOf({ task: 'Add the chart too', earlier: LONG_BRIEF });
 
