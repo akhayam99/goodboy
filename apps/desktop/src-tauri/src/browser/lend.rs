@@ -210,20 +210,14 @@ pub(super) fn lend_tab<R: Runtime>(
     }
     if let Some(site) = site {
         let site = site_of(site, &AppOrigins::of_app(app))?;
-        if !registry.may_start(session_id, &site, StartAs { start, is_covered }) {
-            return Err(reason::refused(SITE_REFUSED));
-        }
-        let begun = registry.begin_site_lend(SiteLend {
+        let request = SiteLend {
             tab_id,
             session_id,
             site: &site,
             can_act: web_act::is_supported(),
             now_ms: now_ms(),
-        });
-        let begun = begun.map(|(lend, is_new)| {
-            let noted = registry.note_start(&lend, StartAs { start, is_covered });
-            (noted.unwrap_or(lend), is_new)
-        });
+        };
+        let begun = registry.begin_site_lend(request, StartAs { start, is_covered });
         return told(caller, begun);
     }
     if let Some(existing) = registry.lend_of(tab_id) {
@@ -276,6 +270,7 @@ fn told<R: Runtime>(
         Err(LendRefusal::OtherSession) => Err(reason::refused(OTHER_SESSION)),
         Err(LendRefusal::NotLive) => Err(reason::refused(TAB_NOT_LIVE)),
         Err(LendRefusal::Moved) => Err(reason::refused(PAGE_MOVED)),
+        Err(LendRefusal::SiteRefused) => Err(reason::refused(SITE_REFUSED)),
     }
 }
 

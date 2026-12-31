@@ -9,7 +9,8 @@ use crate::browser::lend::{lend_tab, take_back, LendParams, TabLend, TAB_LEND_EV
 use crate::browser::lifecycle::hide_tab;
 use crate::browser::load::{report_load, LoadPhase};
 use crate::browser::reason::{NOT_WEB_ADDRESS, OTHER_SESSION, SITE_REFUSED, TAB_NOT_LIVE};
-use crate::browser::site_answers::LendStart;
+use crate::browser::registry::{LendRefusal, SiteLend};
+use crate::browser::site_answers::{LendStart, StartAs};
 use crate::util::MessageError;
 
 const SESSION: &str = "harborline";
@@ -204,6 +205,40 @@ fn a_no_for_a_site_ends_every_lend_the_session_has_there() {
     assert!(registry.lend_of(&first).is_none());
     assert!(registry.lend_of(&second).is_none());
     assert!(registry.lend_of(&other).is_some());
+}
+
+#[test]
+fn an_earlier_wide_yes_is_read_in_the_same_step_that_lends() {
+    let app = app_with_windows(&["main"]);
+    let first = open(&app, "main", SESSION);
+    let next = open(&app, "main", SESSION);
+    let registry = app.state::<BrowserRegistry>();
+    let begin = || {
+        let request = SiteLend {
+            tab_id: &next,
+            session_id: SESSION,
+            site: SITE,
+            can_act: true,
+            now_ms: 9,
+        };
+        let asked = StartAs {
+            start: Some(LendStart::Earlier),
+            is_covered: true,
+        };
+        registry.begin_site_lend(request, asked)
+    };
+
+    covered(&app, &first, SESSION, LendStart::Hand).expect("lent");
+    registry.end_cover_of(&[SESSION.to_string()]);
+    assert_eq!(begin(), Err(LendRefusal::SiteRefused));
+
+    covered(&app, &first, SESSION, LendStart::Hand).expect("lent");
+    registry.refuse_site(SESSION, SITE);
+    assert_eq!(begin(), Err(LendRefusal::SiteRefused));
+    assert!(registry.lend_of(&next).is_none());
+
+    covered(&app, &first, SESSION, LendStart::Hand).expect("lent");
+    assert!(begin().expect("lent").0.is_covered);
 }
 
 #[test]

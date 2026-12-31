@@ -17,6 +17,10 @@ type PressParams = {
   readonly key: string;
 };
 
+type WorkParams = SessionParams & {
+  readonly delegationId: string;
+};
+
 type SinceParams = TabParams & {
   readonly since: number;
 };
@@ -33,6 +37,8 @@ export const browserLendWrites = {
   tabKey: ({ tabId }: TabParams) => `browser-lend-tab:${tabId}`,
   starts: createLatestOnly(),
   startKey: ({ sessionId }: SessionParams) => `browser-start:${sessionId}`,
+  works: createLatestOnly(),
+  workKey: ({ sessionId, delegationId }: WorkParams) => `browser-work:${sessionId}:${delegationId}`,
   beginLoad: (): number => {
     clock += 1;
     return clock;

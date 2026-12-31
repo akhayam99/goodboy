@@ -43,7 +43,11 @@ export const createBrowserStartPorts = ({
       return { kind: answers.some((entry) => entry.site === site) ? 'gone' : 'forgotten' };
     } catch (error) {
       console.warn('read the question of the browser tab failed', error);
-      return { kind: 'unread' };
+      const seen = getState().browserLends[sessionId]?.[tabId]?.ask ?? null;
+      return {
+        kind: 'unread',
+        seen: seen === null ? null : { askId: seen.id, label: seen.label },
+      };
     }
   },
   dropBrowserAsk: async ({ sessionId, tabId }) => {

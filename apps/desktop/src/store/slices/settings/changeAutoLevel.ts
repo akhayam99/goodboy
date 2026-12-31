@@ -29,7 +29,7 @@ export const changeAutoLevel = ({ set, get }: Deps) => {
       task: async () => {
         const raw = sessionId === null ? await load({ workspaceId, key: 'auto.level' }) : null;
         const endCover = (): Promise<void> =>
-          endBrowserCover({ level, sessionId, workspaceId, sessions: get().sessions, raw });
+          endBrowserCover({ level, sessionId, workspaceId, raw });
         await endCover();
         const target = sessionId === null ? { workspaceId } : { sessionId };
         await writeAutoLevel({ db: tauriDatabase, target, level });

@@ -164,6 +164,8 @@ What line two says:
 - A step is the turn event `browser_step`, read only by `listBrowserSteps` into
   `browserSteps` (`browser-steps` slice). Its names are text of a web page, so the
   readers of transcripts drop it (`transcriptEventOf`) and it never reaches a model.
+  It belongs to the agent of its run (`agentOfAutoRun`), and to the one that holds the
+  tab only when the run is unknown.
 - After the news come a push or a pull request (`agentRowFactLinesOf`), a link for each
   artifact (`AgentArtifactLink`; a plan has its own line in the chat) and
   the count of tries.

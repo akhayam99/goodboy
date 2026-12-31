@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { isSessionCovered } from '../../../../../store/runtime/auto/browser/isSessionCovered';
+import { READ_FAILED } from '../../../../../store/slices/notifications/errorRecovery';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 
 type Params = {
@@ -20,6 +21,7 @@ export const useStartCover = ({ sessionId }: Params): boolean | null => {
   );
   const isCovered = useAppStore((state) => isSessionCovered({ state, sessionId }));
   const loadWorkspaceValue = useAppStore((state) => state.loadWorkspaceValue);
+  const reportError = useAppStore((state) => state.reportError);
   const [readOf, setReadOf] = useState<string | null>(null);
 
   useEffect(() => {
@@ -27,9 +29,16 @@ export const useStartCover = ({ sessionId }: Params): boolean | null => {
       return;
     }
     loadWorkspaceValue({ workspaceId, key: LEVEL_KEY })
-      .catch((error: unknown) => console.warn('read the level for the start card failed', error))
-      .finally(() => setReadOf(workspaceId));
-  }, [loadWorkspaceValue, workspaceId]);
+      .then(() => setReadOf(workspaceId))
+      .catch((error: unknown) => {
+        void reportError({
+          recovery: READ_FAILED,
+          title: "Couldn't read how far the agent goes in the browser",
+          error,
+          workspaceId,
+        });
+      });
+  }, [loadWorkspaceValue, reportError, workspaceId]);
 
   return isKnown || readOf === workspaceId ? isCovered : null;
 };

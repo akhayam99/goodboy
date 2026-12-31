@@ -239,6 +239,36 @@ describe('the card of a scout that works in the browser', () => {
     ]);
   });
 
+  it('offers no yes while the level could not be read, and says so', async () => {
+    const reportError = vi.fn(async () => undefined);
+    const view = aView({ phase: 'waiting', delegations: [scoutOf()] });
+    store.setState({
+      reportError,
+      loadWorkspaceValue: async () => {
+        throw new Error('database is locked');
+      },
+      autoTreeViews: { [FIXTURE_SESSION]: [view] },
+    });
+    render(
+      <LeadChatUnderTest
+        view={view}
+        rootAgent={anAgent({ id: FIXTURE_ROOT })}
+        onOpenArtifact={vi.fn()}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Couldn't read how far the agent goes in the browser",
+          workspaceId: WORKSPACE_ID,
+        }),
+      ),
+    );
+    screen.getByRole('button', { name: 'Not now' });
+    expect(screen.queryByRole('button', { name: OPEN })).toBeNull();
+  });
+
   it('sends the narrow yes when the level goes down while the page opens', async () => {
     const setLevel = (defaultLevel: number): void =>
       store.setState({

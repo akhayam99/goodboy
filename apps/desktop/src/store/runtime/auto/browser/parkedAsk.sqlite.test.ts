@@ -90,10 +90,24 @@ describe('a question on the page that outlives the turn that asked it', () => {
     expect(world.state.ports.childTurns).toHaveLength(2);
   });
 
+  it('keeps the agent waiting when the tab could not be read as the turn ended', async () => {
+    const world = await waiting();
+    const seen = { askId: OPEN.askId, label: OPEN.label };
+    world.state.ports.setBrowser({ ask: { kind: 'unread', seen } });
+    await gaveUp({ world });
+    await world.runtime.drive(world.treeId);
+    expect((await rowOf({ world })).state).toBe('paused');
+
+    world.state.ports.setBrowser({ ask: { kind: 'none' } });
+    await world.runtime.drive(world.treeId);
+    await world.runtime.settled();
+    expect(world.state.ports.childTurns[1]?.text).toContain('--ask ask-7');
+  });
+
   it('waits on while nobody can read the tab', async () => {
     const world = await waiting();
     await gaveUp({ world });
-    world.state.ports.setBrowser({ ask: { kind: 'unread' } });
+    world.state.ports.setBrowser({ ask: { kind: 'unread', seen: null } });
     await world.runtime.drive(world.treeId);
 
     expect((await rowOf({ world })).state).toBe('paused');

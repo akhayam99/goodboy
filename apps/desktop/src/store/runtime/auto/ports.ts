@@ -575,9 +575,12 @@ export type BrowserTabParams = ReadLentTabParams &
     tabId: string;
   }>;
 
+export type OpenBrowserAsk = Readonly<{ askId: string; label: string }>;
+
 export type BrowserAskRead =
-  | Readonly<{ kind: 'open'; askId: string; label: string }>
-  | Readonly<{ kind: 'none' | 'gone' | 'forgotten' | 'unread' }>;
+  | (OpenBrowserAsk & Readonly<{ kind: 'open' }>)
+  | Readonly<{ kind: 'none' | 'gone' | 'forgotten' }>
+  | Readonly<{ kind: 'unread'; seen: OpenBrowserAsk | null }>;
 
 export type SiteAnswer = Readonly<{
   site: string;

@@ -320,11 +320,12 @@ At level 5 the card is a wide yes (`isCovered`): "It can click, type, attach fil
 on acme.test for this session." So a job there has one question, before it starts. A narrower yes
 gets the wide card once, also when its tab is still lent (`keptTabOf`), and never in the middle of
 a job. A lower level makes the open tabs and the kept answers narrow again (`endBrowserCover`), and
-a start reads the level once more before it lends (`isSessionCovered`).
+a start reads the level once more before it lends (`isSessionCovered`). A level that could not be
+read draws no button on the card (`useStartCover`).
 
 A site is one exact origin. **Take back** and **Not now** leave a no for the site, which stands
 until you press a card again, and ends every lend the session has there. The answers live in memory in Rust (`browser/site_answers.rs`), one set for all windows, checked
-again when the tab is lent, and end with the session or the app. So after a restart a session
+in the same step that lends the tab (`begin_site_lend`), and end with the session or the app. So after a restart a session
 that worked in the browser shows one card first, and so does a read of the answers that failed.
 
 The runtime offers the start to the window that runs the Lead (`offerBrowserStart`), and the

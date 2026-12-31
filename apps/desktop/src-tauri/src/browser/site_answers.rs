@@ -62,6 +62,20 @@ impl SiteAnswers {
         }
     }
 
+    pub(crate) fn begin(&mut self, lend: &mut TabLend, asked: StartAs) {
+        let Some(start) = asked.start else {
+            return;
+        };
+        if start == LendStart::Hand {
+            let answer = match asked.is_covered {
+                true => SiteAnswer::Wide,
+                false => SiteAnswer::Yes,
+            };
+            self.note(&lend.session_id, &lend.origin, answer);
+        }
+        lend.is_covered = asked.is_covered;
+    }
+
     pub(crate) fn of_session(&self, session_id: &str) -> Vec<AnsweredSite> {
         let mut found: Vec<AnsweredSite> = self
             .by_site
@@ -90,28 +104,6 @@ impl SiteAnswers {
 }
 
 impl BrowserRegistry {
-    pub(crate) fn may_start(&self, session_id: &str, site: &str, asked: StartAs) -> bool {
-        self.with_answers(|answers, _| answers.may_start(session_id, site, asked))
-    }
-
-    pub(crate) fn note_start(&self, lend: &TabLend, asked: StartAs) -> Option<TabLend> {
-        let start = asked.start?;
-        self.with_answers(|answers, lends| {
-            if start == LendStart::Hand {
-                let answer = match asked.is_covered {
-                    true => SiteAnswer::Wide,
-                    false => SiteAnswer::Yes,
-                };
-                answers.note(&lend.session_id, &lend.origin, answer);
-            }
-            let held = lends
-                .get_mut(&lend.tab_id)
-                .filter(|held| held.generation == lend.generation)?;
-            held.is_covered = asked.is_covered;
-            Some(held.clone())
-        })
-    }
-
     pub(crate) fn end_cover_of(&self, session_ids: &[String]) -> Vec<TabLend> {
         self.with_answers(|answers, lends| {
             answers.narrow(session_ids);

@@ -1,9 +1,21 @@
 import { browserAskOf } from '@goodboy/core/auto';
 import type { Context } from '../finish/reviseParams';
+import type { BrowserAskRead, OpenBrowserAsk } from '../ports';
 import { browserAskQuestion } from './browserAskQuestion';
 
 type ParkOutcome =
   Readonly<{ kind: 'paused'; questionId: string }> | Readonly<{ kind: 'dropped'; reason: string }>;
+
+type ReadParams = {
+  readonly read: BrowserAskRead;
+};
+
+const openAskOf = ({ read }: ReadParams): OpenBrowserAsk | null => {
+  if (read.kind === 'unread') {
+    return read.seen;
+  }
+  return read.kind === 'open' ? read : null;
+};
 
 export const parkOnBrowserAsk = async ({
   ctx,
@@ -22,11 +34,11 @@ export const parkOnBrowserAsk = async ({
     await ctx.ports.dropBrowserAsk(tab);
     return null;
   }
-  const read = await ctx.ports.readBrowserAsk(tab);
-  if (read.kind !== 'open') {
+  const open = openAskOf({ read: await ctx.ports.readBrowserAsk(tab) });
+  if (open === null) {
     return null;
   }
-  const questionId = browserAskQuestion.idOf({ askId: read.askId, attemptId: attempt.id });
+  const questionId = browserAskQuestion.idOf({ askId: open.askId, attemptId: attempt.id });
   const settled = await ctx.scheduler.settleAttempt({
     attemptId: attempt.id,
     generation: ended.generation,
@@ -35,7 +47,7 @@ export const parkOnBrowserAsk = async ({
       questionId,
       isAskedOnPage: true,
       costUsd: ended.costUsd,
-      resultSnapshot: { question: `"${read.label}" on ${ask.site}`, tail: closing.summary },
+      resultSnapshot: { question: `"${open.label}" on ${ask.site}`, tail: closing.summary },
     },
   });
   return settled.kind === 'settled'

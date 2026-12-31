@@ -716,18 +716,28 @@ impl Scout<'_> {
     }
 }
 
+fn begin(probe: &Probe, (session, tab): (&str, &str), asked: StartAs) {
+    let request = SiteLend {
+        tab_id: tab,
+        session_id: session,
+        site: &probe.sites.site,
+        can_act: true,
+        now_ms: now_ms(),
+    };
+    let (lend, _) = probe
+        .registry()
+        .begin_site_lend(request, asked)
+        .expect("lent");
+    assert_eq!(lend.is_covered, asked.is_covered);
+}
+
 fn lent<'a>(probe: &'a Probe, session: &'static str, path: &str) -> Scout<'a> {
     let tab = probe.open(session, &format!("{}{path}", probe.sites.site));
-    probe
-        .registry()
-        .begin_site_lend(SiteLend {
-            tab_id: &tab,
-            session_id: session,
-            site: &probe.sites.site,
-            can_act: true,
-            now_ms: now_ms(),
-        })
-        .expect("lent");
+    let plain = StartAs {
+        start: None,
+        is_covered: false,
+    };
+    begin(probe, (session, &tab), plain);
     Scout {
         probe,
         tab,
@@ -1012,13 +1022,12 @@ fn a_scout_attaches_what_a_person_allowed(probe: &Probe) {
 }
 
 fn begin_covered(probe: &Probe, tab: &str) {
-    let registry = probe.registry();
-    let lend = registry.lend_of(tab).expect("lent");
+    let session = probe.registry().lend_of(tab).expect("lent").session_id;
     let wide = StartAs {
         start: Some(LendStart::Hand),
         is_covered: true,
     };
-    assert!(registry.note_start(&lend, wide).expect("lent").is_covered);
+    begin(probe, (&session, tab), wide);
 }
 
 fn done(answer: Result<serde_json::Value, BridgeError>) {

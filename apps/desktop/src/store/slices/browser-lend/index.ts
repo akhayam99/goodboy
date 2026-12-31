@@ -7,6 +7,7 @@ import { followWork } from './followWork';
 import { lendTab } from './lendTab';
 import { loadLends } from './loadLends';
 import { offerStart } from './offerStart';
+import { pressStart } from './pressStart';
 import { takeBackTab } from './takeBackTab';
 
 export const createBrowserLendSlice = ({ set, get }: SliceDeps) => {
@@ -23,7 +24,13 @@ export const createBrowserLendSlice = ({ set, get }: SliceDeps) => {
     answerBrowserAsk: answerAsk({ set, get }),
     takeBackBrowserTab: takeBackTab({ set, get }),
     offerBrowserStart: offerStart({ set, get }),
-    startBrowserWork: later((actions) => actions.startBrowserWork),
+    startBrowserWork: pressStart({
+      start: later((actions) => async ({ pressed, ...work }) => {
+        if (pressed.isCurrent()) {
+          await actions.startBrowserWork(work);
+        }
+      }),
+    }),
     moveBrowserStart: later((actions) => actions.moveBrowserStart),
     returnBrowserStart: later((actions) => actions.returnBrowserStart),
     cancelBrowserStart: cancelStart({ set, get }),

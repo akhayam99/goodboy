@@ -12,12 +12,14 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AutoLevel } from '@goodboy/core/auto';
+import { insertSession, insertWorkspace } from '@goodboy/db';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStorySession,
+  buildStoryWorkspace,
   importStore,
   openStorySqlite,
   resetStoryStore,
@@ -106,11 +108,15 @@ describe('changeAutoLevel', () => {
     expect(coverEnds()).toEqual([ended, ended]);
   });
 
-  it('ends it for the sessions that follow the workspace, not for one with its own level', async () => {
+  it('ends it for the sessions that follow the workspace, read or not, not for one with its own level', async () => {
     const follows = buildStorySession({ id: nextSessionId(), workspaceId: WORKSPACE });
     const own = buildStorySession({ id: AUTO_SEED_SESSION, workspaceId: WORKSPACE });
-    const other = buildStorySession({ id: nextSessionId(), workspaceId: nextWorkspaceId() });
-    useAppStore.setState({ sessions: [follows, own, other] });
+    const elsewhere = buildStoryWorkspace({ id: nextWorkspaceId(), slug: 'northwind' });
+    const other = buildStorySession({ id: nextSessionId(), workspaceId: elsewhere.id });
+    await insertWorkspace({ db: storySqlite(), workspace: elsewhere });
+    await insertSession(storySqlite(), follows);
+    await insertSession(storySqlite(), other);
+    useAppStore.setState({ sessions: [own] });
 
     await useAppStore
       .getState()

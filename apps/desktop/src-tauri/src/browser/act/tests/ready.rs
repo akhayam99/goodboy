@@ -2,6 +2,7 @@ use super::super::ready::{look, Followed, Next, Seen};
 use super::{control, Rig, Rival, ORIGIN};
 use crate::browser::lend::EndReason;
 use crate::browser::registry::{Arrival, BrowserRegistry, SiteLend};
+use crate::browser::site_answers::StartAs;
 
 const AWAY_URL: &str = "https://login.acme.test/authorize";
 
@@ -235,13 +236,19 @@ fn a_look_for_an_old_generation_never_marks_the_new_lend() {
     let relend = |registry: &BrowserRegistry| {
         registry.end_lend("t1", EndReason::Taken);
         registry
-            .begin_site_lend(SiteLend {
-                tab_id: "t1",
-                session_id: "s1",
-                site: ORIGIN,
-                can_act: true,
-                now_ms: 9,
-            })
+            .begin_site_lend(
+                SiteLend {
+                    tab_id: "t1",
+                    session_id: "s1",
+                    site: ORIGIN,
+                    can_act: true,
+                    now_ms: 9,
+                },
+                StartAs {
+                    start: None,
+                    is_covered: false,
+                },
+            )
             .expect("lends");
     };
     let page = Rival {
