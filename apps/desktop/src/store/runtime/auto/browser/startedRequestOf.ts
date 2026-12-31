@@ -24,6 +24,7 @@ export const startedRequestOf = ({
     site,
     tabId,
     ...(ask.cover !== undefined && { cover: ask.cover }),
+    ...(ask.usedMessage !== undefined && { usedMessage: ask.usedMessage }),
   },
   kickoff: [
     textFieldOf({ source: request, key: 'kickoff' }) ?? '',

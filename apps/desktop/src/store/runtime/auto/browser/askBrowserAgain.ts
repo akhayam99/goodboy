@@ -43,6 +43,7 @@ export const askBrowserAgain = async ({
     tabId: ask.tabId,
     site: ask.site,
   });
+  const usedMessage = ask.cover?.message ?? ask.usedMessage;
   const nowMs = ctx.now();
   const outcome = await ctx.db.transaction({
     statements: [
@@ -86,7 +87,12 @@ export const askBrowserAgain = async ({
         params: [
           JSON.stringify({
             ...delegation.request,
-            browser: { url: ask.url, site: ask.site, isRestarted: true },
+            browser: {
+              url: ask.url,
+              site: ask.site,
+              isRestarted: true,
+              ...(usedMessage !== undefined && { usedMessage }),
+            },
             kickoff,
             isStartConfirmed: false,
           }),

@@ -1,5 +1,6 @@
 import { isRecord } from '@goodboy/types/helpers';
 import type { AskedSave } from './siteWords/askedSaveOf';
+import type { AskedSaveKind } from './siteWords/saveVerbs';
 
 export type BrowserCover = AskedSave &
   Readonly<{
@@ -13,6 +14,8 @@ type Params = {
   readonly value: unknown;
 };
 
+const KINDS: ReadonlyArray<AskedSaveKind> = ['save', 'send', 'reply', 'publish'];
+
 const addressesOf = ({ value }: Params): ReadonlyArray<string> =>
   Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : [];
 
@@ -20,12 +23,9 @@ export const browserCoverOf = ({ value }: Params): BrowserCover | null => {
   if (!isRecord(value)) {
     return null;
   }
-  const { message, sentence, kind } = value;
-  if (
-    typeof message !== 'string' ||
-    typeof sentence !== 'string' ||
-    (kind !== 'save' && kind !== 'send')
-  ) {
+  const { message, sentence } = value;
+  const kind = KINDS.find((candidate) => candidate === value['kind']);
+  if (typeof message !== 'string' || typeof sentence !== 'string' || kind === undefined) {
     return null;
   }
   return {

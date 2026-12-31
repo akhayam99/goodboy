@@ -193,3 +193,93 @@ describe('the one save he asked for', () => {
     expect(browser).not.toHaveProperty('cover');
   });
 });
+
+describe('a restart in the middle of a covered save', () => {
+  const text = `Open ${PAGE} and read it. ${SAVE}`;
+
+  const restartedAt = async (): Promise<RuntimeWorld> => {
+    const world = await setup({ level: 5, text, child: { save: SAVE } });
+    const row = await lastRowOf({ world });
+    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-7' });
+    await world.runtime.settled();
+    world.state.ports.liveRuns.clear();
+    const restarted = restartedWorld({ world });
+    await restarted.runtime.recover(world.treeId);
+    await restarted.runtime.settled();
+    return restarted;
+  };
+
+  it('keeps which message was used and never the right to save', async () => {
+    const world = await restartedAt();
+    const row = await lastRowOf({ world });
+
+    expect(row.request['browser']).toEqual({
+      url: PAGE,
+      site: SITE,
+      isRestarted: true,
+      usedMessage: 'outbox-acme',
+    });
+    expect(startsOf({ world })).toEqual([]);
+
+    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-9' });
+    expect((await lastRowOf({ world })).request['browser']).toEqual({
+      url: PAGE,
+      site: SITE,
+      tabId: 'live-9',
+      usedMessage: 'outbox-acme',
+    });
+  });
+
+  it('asks for the next work on that site, and marks the save as one of before', async () => {
+    const world = await restartedAt();
+    const waiting = await lastRowOf({ world });
+    await world.runtime.confirm({ delegationId: waiting.id, decision: 'confirm', tabId: 'live-9' });
+    await world.runtime.settled();
+    const id = world.state.ports.childTurns[0]?.childAgentId ?? '';
+    await childTurnEnds({ world, index: 0, text: `Read it.\n<<step-done id="${id}">>` });
+    const outcome = await autoDelegates({
+      world,
+      requestId: 'request-again',
+      spec: [{ job: 'scout', brief: 'add the block', browser: PAGE, save: SAVE }],
+    });
+
+    expect(outcome).toMatchObject({ isOk: true });
+    expect(startsOf({ world })).toEqual([]);
+    expect((await lastRowOf({ world })).request['browser']).toMatchObject({
+      cover: { message: 'outbox-acme', isAgain: true },
+    });
+  });
+});
+
+describe('a new message from him', () => {
+  const closedOf = ({ world }: WorldParams): number => world.state.ports.closedSaves.length;
+
+  it('closes the save of the message before, and a message of the app does not', async () => {
+    const world = await setup({ level: 5, text: NAMED });
+    const before = closedOf({ world });
+    await world.runtime.say({ treeId: world.treeId, text: 'Allowed.', origin: 'permission' });
+    expect(closedOf({ world })).toBe(before);
+
+    await world.runtime.say({ treeId: world.treeId, text: 'wait' });
+    expect(world.state.ports.closedSaves.slice(before)).toEqual([AUTO_SEED_SESSION]);
+  });
+
+  it.each([
+    ['closes it with his words to a running agent', 'user', 1],
+    ['keeps it with the words of the Lead to that agent', 'auto-message', 0],
+  ] as const)('%s', async (_name, from, closes) => {
+    const world = await setup({ level: 5, text: NAMED });
+    const row = await lastRowOf({ world });
+    await world.runtime.confirm({ delegationId: row.id, decision: 'confirm', tabId: 'live-7' });
+    await world.runtime.settled();
+    const before = closedOf({ world });
+    await world.runtime.continueChild({
+      childAgentId: row.childAgentId,
+      text: 'stop there',
+      from,
+      isBusy: true,
+    });
+
+    expect(closedOf({ world }) - before).toBe(closes);
+  });
+});

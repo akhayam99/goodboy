@@ -30,8 +30,9 @@ const hasLostAnswer = ({ site, delegations, isEmpty }: LostParams): boolean =>
     if (ask === null) {
       return false;
     }
-    const isRefusedHere = ask.site === site && REFUSED.has(delegation.reason ?? '');
-    return isRefusedHere || (isEmpty && ask.tabId !== null);
+    const wasLent = ask.tabId !== null || ask.isRestarted;
+    const isRefused = REFUSED.has(delegation.reason ?? '');
+    return ask.site === site ? wasLent || isRefused : isEmpty && wasLent;
   });
 
 export const startsAloneOf = ({

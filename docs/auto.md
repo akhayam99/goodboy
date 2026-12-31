@@ -309,14 +309,15 @@ that starts a browser itself passes the flags on every provider.
 
 A Scout with `browser` starts by itself or waits for one click (`startsAloneOf`):
 
-| The site                                                                                           | Level 1 | Levels 2 to 4 | Level 5 |
-| -------------------------------------------------------------------------------------------------- | ------- | ------------- | ------- |
-| You pressed its card earlier in this session                                                       | card    | starts        | starts  |
-| You wrote it in a message of this session, or it holds its pull request, repository or linked task | card    | card          | starts  |
-| Anything else, a tab that is only open too                                                         | card    | card          | card    |
+| The site                                                                                                                                                        | Level 1 | Levels 2 to 4 | Level 5 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------- | ------- |
+| You pressed its card earlier in this session                                                                                                                    | card    | starts        | starts  |
+| You wrote its whole address (`https://…`, `www.…` or a port on localhost) in a message of this session, or it holds its pull request, repository or linked task | card    | card          | starts  |
+| Anything else, a tab that is only open too                                                                                                                      | card    | card          | card    |
 
 A site is one exact origin. A sentence that holds the site back ("never open") names nothing
-(`isSiteNamedIn`), and text the app or an agent wrote is never yours (`isOperatorRow`). **Take
+(`isSiteNamedIn`), a bare `acme.test` can be the name of a file and gets the card, a quote or a
+code block in your message is not your word (`plainWordsOf`), and text the app or an agent wrote is never yours (`isOperatorRow`). **Take
 back** and **Not now** leave a no for the site, which beats every row until you press a card.
 The answers live in memory in Rust (`browser/site_answers.rs`), one set for all windows, checked
 again when the tab is lent, and end with the session or the app. So after a restart a session
@@ -328,9 +329,13 @@ nobody sees. A start that fails, a sign in page or another site brings the card.
 
 The Lead can add your own sentence in `save` when your latest message asks for a save, a send
 or a publish on that page. `coverOf` keeps it only when it is a whole sentence of that message
-with a verb of our list and nothing that holds it back (`askedSaveOf`), and the page is one you
-wrote there or a page of the session. The card quotes it. That one press then asks nothing more
-([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
+that asks for it and nothing that holds it back (`askedSaveOf`): the sentence starts with a verb
+of our list, or with "open", "go" and the like and then such a verb. "He said: publish it",
+"check first, then publish" and "I will publish it" ask for nothing. The page is one you wrote
+there or a page of the session. The card quotes it. That one press then asks nothing more
+([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)). Your next message, to the Lead
+or to the Scout, closes a save that is not used yet (`closeSavesOf`), and a restart of the app
+closes every one: the request keeps `usedMessage`, so the same message never covers a second.
 
 The card holds one button and Not now (`LeadSite`), and the Scout's own page offers the same
 button. It says the goal, the steps and the site, with the whole brief folded

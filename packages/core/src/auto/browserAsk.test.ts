@@ -177,6 +177,11 @@ describe('the browser ask kept on a request', () => {
     expect(
       browserAskOf({ request: { browser: { ...browser, tabId: 'live-9', isRestarted: true } } }),
     ).toEqual({ ...browser, tabId: 'live-9', isRestarted: true });
+    expect(browserAskOf({ request: { browser: { ...browser, usedMessage: 'm1' } } })).toMatchObject(
+      {
+        usedMessage: 'm1',
+      },
+    );
     expect(browserAskOf({ request: {} })).toBeNull();
     expect(browserAskOf({ request: { browser: 'https://acme.test' } })).toBeNull();
   });

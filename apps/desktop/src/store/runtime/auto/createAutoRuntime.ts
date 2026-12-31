@@ -4,6 +4,7 @@ import { getAutoDelegation, getAutoTree, listAutoTreesToRecover, type AutoTree }
 import type { AutoDelegationId } from '@goodboy/types';
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { advancePhase } from './advancePhase';
+import { closeSavesOf, closeSavesOfChild } from './browser/closeSavesOf';
 import { refuseBrowserSite } from './browser/refuseBrowserSite';
 import { closeIfSessionGone } from './close/closeIfSessionGone';
 import { confirmDelegation, type ConfirmDelegationOutcome } from './confirmDelegation';
@@ -218,6 +219,7 @@ export const createAutoRuntime = ({
     rerunChecks: (delegationId) => rerunChecks({ ctx, delegationId }),
     publish: (params) => publishAct({ ctx, ...params }),
     say: async (params) => {
+      await closeSavesOf({ ctx, ...params });
       const outcome = await submitUserMessage({ ctx, ...params });
       if (outcome.kind === 'queued' && outcome.isHeld !== true) {
         await retryBlockedTree({ ctx, treeId: params.treeId });
@@ -253,6 +255,9 @@ export const createAutoRuntime = ({
       permissionOnceAllows,
       isPermissionAnswer,
     }) => {
+      if (from === 'user' && isPermissionAnswer !== true) {
+        await closeSavesOfChild({ ctx, childAgentId });
+      }
       const outcome = await continueChild({
         ...(permissionOnceAllows === undefined ? {} : { permissionOnceAllows }),
         ...(isPermissionAnswer === undefined ? {} : { isPermissionAnswer }),

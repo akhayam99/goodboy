@@ -220,6 +220,7 @@ export type FakePorts = AutoPorts &
     setBrowser: (params: SetBrowserParams) => void;
     browserStarts: Array<OfferBrowserStartParams>;
     refusedSites: Array<ReadLentTabParams>;
+    closedSaves: Array<string>;
     setPlanApproval: (isRequired: boolean) => void;
     setAutoTurnOutcome: (outcome: TurnStartOutcome | null) => void;
     setAutoTurnFailure: (error: Error | null) => void;
@@ -310,6 +311,7 @@ export const makeFakePorts = ({
   };
   const browserStarts: Array<OfferBrowserStartParams> = [];
   const refusedSites: Array<ReadLentTabParams> = [];
+  const closedSaves: Array<string> = [];
   let isApprovalRequired = true;
   let forcedOutcome: TurnStartOutcome | null = null;
   let forcedChildOutcome: ChildStartOutcome | null = null;
@@ -449,6 +451,10 @@ export const makeFakePorts = ({
     readSiteAnswers: async () => browser.answers,
     refuseSite: async (params) => {
       refusedSites.push(params);
+    },
+    closedSaves,
+    closeSaves: async ({ sessionId }) => {
+      closedSaves.push(sessionId);
     },
     offerBrowserStart: (params) => {
       browserStarts.push(params);

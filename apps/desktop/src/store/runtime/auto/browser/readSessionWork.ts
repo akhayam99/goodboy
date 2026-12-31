@@ -1,4 +1,5 @@
 import { storedOwnTextOf } from '@goodboy/core/auto';
+import { plainWordsOf } from '@goodboy/core/auto/site-words';
 import {
   listAutoDelegations,
   listAutoOutbox,
@@ -39,7 +40,10 @@ export const readSessionWork = async ({ db, sessionId }: Params): Promise<Sessio
       .flatMap(({ outbox }) => outbox)
       .filter((row) => isOperatorRow({ row }))
       .sort((left, right) => left.createdAt - right.createdAt)
-      .map((row) => ({ id: row.id, text: storedOwnTextOf({ value: row.payload }) })),
+      .map((row) => ({
+        id: row.id,
+        text: plainWordsOf({ text: storedOwnTextOf({ value: row.payload }) }),
+      })),
     delegations: perTree.flatMap(({ delegations }) => delegations),
   };
 };

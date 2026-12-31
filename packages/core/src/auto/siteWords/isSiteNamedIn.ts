@@ -13,12 +13,33 @@ type SentenceParams = {
   readonly sentence: string;
 };
 
+type PieceParams = {
+  readonly piece: string;
+};
+
 const SPACE = /\s/;
+const OPENERS = /^[\u0022\u0027\u0060(<[*_]+/;
+const WHOLE = /^(?:https?:\/\/|www\.)/i;
+const OWN_COMPUTER = /^(?:localhost|127\.0\.0\.1):\d/i;
+
+const protocolOf = ({ piece }: PieceParams): string | null => {
+  if (WHOLE.test(piece)) {
+    return 'https:';
+  }
+  return OWN_COMPUTER.test(piece) ? 'http:' : null;
+};
 
 const namesSite = ({ site, sentence }: SentenceParams): boolean =>
-  writtenAddressesOf({ text: sentence, protocol: new URL(site).protocol }).some(
-    (url) => url.origin === site && url.username === '' && url.password === '',
-  );
+  sentence.split(SPACE).some((raw) => {
+    const piece = raw.replace(OPENERS, '');
+    const protocol = protocolOf({ piece });
+    return (
+      protocol !== null &&
+      writtenAddressesOf({ text: piece, protocol }).some(
+        (url) => url.origin === site && url.username === '' && url.password === '',
+      )
+    );
+  });
 
 const wordsAround = ({ site, sentence }: SentenceParams): ReadonlyArray<string> =>
   wordsOf({

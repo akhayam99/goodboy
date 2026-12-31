@@ -1,8 +1,7 @@
 import { isHeldBack } from './isHeldBack';
+import { OPENING_VERBS, SAVE_VERBS, type AskedSaveKind } from './saveVerbs';
 import { sentencesOf } from './sentencesOf';
 import { wordsOf } from './wordsOf';
-
-export type AskedSaveKind = 'save' | 'send';
 
 export type AskedSave = Readonly<{ sentence: string; kind: AskedSaveKind }>;
 
@@ -18,57 +17,6 @@ type WordsParams = {
 type SentenceParams = {
   readonly sentence: string;
 };
-
-const SAVE_WORDS: ReadonlySet<string> = new Set(
-  [
-    'add put write save update edit change attach insert fill set',
-    'mettere metti mettilo mettila mettili mettile metta',
-    'pon ponlo ponla poner anade anadir',
-    'mets mettez mettre ecris ecrivez ecrire joins joindre',
-    'fuge setze hange coloque coloca colocar ponha',
-  ].flatMap((line) => line.split(' ')),
-);
-
-const SAVE_STEMS = [
-  'aggiung',
-  'scriv',
-  'salv',
-  'aggiorn',
-  'modific',
-  'alleg',
-  'inser',
-  'compil',
-  'agreg',
-  'escrib',
-  'guard',
-  'actualiz',
-  'adjunt',
-  'ajout',
-  'enregistr',
-  'sauvegard',
-  'hinzufug',
-  'schreib',
-  'speicher',
-  'aktualisier',
-  'bearbeit',
-  'adicion',
-  'acrescent',
-  'escrev',
-  'atualiz',
-  'anex',
-] as const;
-
-const SEND_WORDS: ReadonlySet<string> = new Set(
-  [
-    'send reply publish post comment respond',
-    'invia inviare invialo inviala inviagli manda mandare mandalo mandala rispondi rispondere',
-    'pubblica pubblicare pubblicalo pubblicala commenta commentare',
-    'envia enviar envialo enviala enviale responde responder publicar publicalo',
-    'envoie envoyez envoyer reponds repondez repondre publie publiez publier commente commenter',
-    'sende senden schick schicke antworte antworten veroffentliche veroffentlichen kommentiere',
-    'envie responda publique',
-  ].flatMap((line) => line.split(' ')),
-);
 
 const POLITE_STARTS: ReadonlyArray<ReadonlyArray<string>> = [
   'can you',
@@ -94,22 +42,103 @@ const POLITE_STARTS: ReadonlyArray<ReadonlyArray<string>> = [
   'voce pode',
 ].map((start) => start.split(' '));
 
-const askedKindOf = ({ words }: WordsParams): AskedSaveKind | null => {
-  if (words.some((word) => SEND_WORDS.has(word))) {
-    return 'send';
+const FILLERS: ReadonlySet<string> = new Set(
+  'please now then also and so ok hey per favore ora poi e quindi ahora luego y puis et maintenant bitte jetzt dann und agora depois'.split(
+    ' ',
+  ),
+);
+
+const WAITS: ReadonlySet<string> = new Set(
+  [
+    'first once after check let only ok okay myself soon tomorrow',
+    'dopo appena solo soltanto domani despues solo manana apres seulement demain',
+    'nach nachdem nur morgen depois somente amanha',
+  ].flatMap((line) => line.split(' ')),
+);
+
+const NOUN_ENDS: ReadonlySet<string> = new Set(
+  'from by is was of says di del della dello dei degli delle de do da von du des'.split(' '),
+);
+
+const ARTICLES: ReadonlySet<string> = new Set(
+  'a an the un una uno il lo la le el una une ein eine einen um uma'.split(' '),
+);
+
+const REPLIES: ReadonlySet<string> = new Set(
+  'comment reply commento risposta comentario respuesta commentaire reponse kommentar antwort resposta'.split(
+    ' ',
+  ),
+);
+
+const NEW_TEXT: ReadonlySet<string> = new Set(
+  'add write put aggiungi aggiungere scrivi scrivere metti mettere agrega anade escribe ajoute ecris mets schreibe schreib adicione escreva'.split(
+    ' ',
+  ),
+);
+
+const QUOTED = /["\u201c\u201d\u201e\u00ab\u00bb`]|(?:^|\s)['\u2018]/u;
+const SAID = /:(?:\s|$)/;
+const CLAUSE_BREAK = /[,;]\s|\s(?:and|then|e|poi|y|luego|et|puis|und|dann|depois)\s/iu;
+
+const withoutStartOf = ({ words }: WordsParams): ReadonlyArray<string> => {
+  let rest = words;
+  for (let hasMore = true; hasMore;) {
+    const [first] = rest;
+    const polite = POLITE_STARTS.find((start) =>
+      start.every((word, index) => rest[index] === word),
+    );
+    const cut = polite?.length ?? (first !== undefined && FILLERS.has(first) ? 1 : 0);
+    rest = rest.slice(cut);
+    hasMore = cut > 0;
   }
-  const isSave = words.some(
-    (word) => SAVE_WORDS.has(word) || SAVE_STEMS.some((stem) => word.startsWith(stem)),
-  );
-  return isSave ? 'save' : null;
+  return rest;
 };
 
-const isAsking = ({ sentence }: SentenceParams): boolean => {
-  if (!sentence.endsWith('?')) {
-    return true;
+const isPolite = ({ words }: WordsParams): boolean =>
+  POLITE_STARTS.some((start) => start.every((word, index) => words[index] === word));
+
+const isNewReply = ({ words }: WordsParams): boolean => {
+  const [verb = '', ...rest] = words;
+  const noun = ARTICLES.has(rest[0] ?? '') ? rest[1] : rest[0];
+  return NEW_TEXT.has(verb) && REPLIES.has(noun ?? '');
+};
+
+const kindOfClause = ({ words }: WordsParams): AskedSaveKind | null => {
+  const [verb = '', next = ''] = words;
+  if (NOUN_ENDS.has(next)) {
+    return null;
   }
+  if (SAVE_VERBS.publish.has(verb)) {
+    return 'publish';
+  }
+  if (SAVE_VERBS.reply.has(verb) || isNewReply({ words })) {
+    return 'reply';
+  }
+  if (SAVE_VERBS.send.has(verb)) {
+    return 'send';
+  }
+  return SAVE_VERBS.save.has(verb) ? 'save' : null;
+};
+
+const askedKindOf = ({ sentence }: SentenceParams): AskedSaveKind | null => {
   const words = wordsOf({ text: sentence });
-  return POLITE_STARTS.some((start) => start.every((word, index) => words[index] === word));
+  const isOnlyAsking = sentence.endsWith('?') && !isPolite({ words });
+  const isWaiting = isHeldBack({ words }) || words.some((word) => WAITS.has(word));
+  if (isOnlyAsking || isWaiting || QUOTED.test(sentence) || SAID.test(sentence)) {
+    return null;
+  }
+  const clauses = sentence
+    .split(CLAUSE_BREAK)
+    .map((clause) => withoutStartOf({ words: wordsOf({ text: clause }) }))
+    .filter((clause) => clause.length > 0);
+  const [opening] = clauses;
+  if (opening === undefined) {
+    return null;
+  }
+  const isRequest =
+    OPENING_VERBS.has(opening[0] ?? '') || kindOfClause({ words: opening }) !== null;
+  const kinds = clauses.flatMap((clause) => kindOfClause({ words: clause }) ?? []);
+  return isRequest ? (kinds.filter((kind) => kind !== 'save').at(-1) ?? kinds[0] ?? null) : null;
 };
 
 export const askedSaveOf = ({ quote, text }: Params): AskedSave | null => {
@@ -120,10 +149,6 @@ export const askedSaveOf = ({ quote, text }: Params): AskedSave | null => {
   const sentence = sentencesOf({ text }).find(
     (candidate) => wordsOf({ text: candidate }).join(' ') === quoted,
   );
-  if (sentence === undefined || !isAsking({ sentence })) {
-    return null;
-  }
-  const words = wordsOf({ text: sentence });
-  const kind = isHeldBack({ words }) ? null : askedKindOf({ words });
-  return kind === null ? null : { sentence, kind };
+  const kind = sentence === undefined ? null : askedKindOf({ sentence });
+  return sentence === undefined || kind === null ? null : { sentence, kind };
 };

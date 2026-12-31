@@ -7,7 +7,12 @@ type Params = {
 };
 
 export type BrowserAsk = BrowserStart &
-  Readonly<{ tabId: string | null; isRestarted: boolean; cover?: BrowserCover }>;
+  Readonly<{
+    tabId: string | null;
+    isRestarted: boolean;
+    cover?: BrowserCover;
+    usedMessage?: string;
+  }>;
 
 export const browserAskOf = ({ request }: Params): BrowserAsk | null => {
   const stored = request['browser'];
@@ -25,5 +30,6 @@ export const browserAskOf = ({ request }: Params): BrowserAsk | null => {
     tabId: typeof tabId === 'string' ? tabId : null,
     isRestarted: stored['isRestarted'] === true,
     ...(cover !== null && { cover }),
+    ...(typeof stored['usedMessage'] === 'string' && { usedMessage: stored['usedMessage'] }),
   };
 };

@@ -1,0 +1,34 @@
+import { getAutoTree, getLatestAutoDelegationOfChild, type AutoTree } from '@goodboy/db';
+import type { UserOrigin } from '@goodboy/core/auto';
+import type { AgentId } from '@goodboy/types';
+import type { AgentVerbContext } from '../verbContext';
+
+type TreeParams = Readonly<{
+  ctx: AgentVerbContext;
+  treeId: AutoTree['id'];
+  origin?: UserOrigin;
+  ownText?: string;
+}>;
+
+type ChildParams = Readonly<{
+  ctx: AgentVerbContext;
+  childAgentId: AgentId;
+}>;
+
+export const closeSavesOf = async ({ ctx, treeId, origin, ownText }: TreeParams): Promise<void> => {
+  if (!ctx.ports.canWorkInBrowser()) {
+    return;
+  }
+  const isHis = origin === undefined || origin === 'operator' || ownText !== undefined;
+  const tree = isHis ? await getAutoTree({ db: ctx.db, treeId }) : null;
+  if (tree !== null) {
+    await ctx.ports.closeSaves({ sessionId: tree.sessionId });
+  }
+};
+
+export const closeSavesOfChild = async ({ ctx, childAgentId }: ChildParams): Promise<void> => {
+  const delegation = await getLatestAutoDelegationOfChild({ db: ctx.db, childAgentId });
+  if (delegation !== null) {
+    await closeSavesOf({ ctx, treeId: delegation.treeId });
+  }
+};

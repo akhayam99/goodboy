@@ -5,6 +5,7 @@ type Params = {
 const HOLDS: ReadonlySet<string> = new Set(
   [
     'not no never without don dont doesn cannot cant won draft drafts wait until unless if when',
+    't avoid avoiding refuse evita evitare evitate evite evitez vermeide rifiuta rifiutati',
     'before later ask show preview confirm approve approval nothing yet except maybe stop',
     'non mai senza bozza bozze aspetta aspettare attendi finche prima se quando chiedi chiedimi',
     'mostrami fammi conferma confermo approvo niente nulla forse ancora anteprima',

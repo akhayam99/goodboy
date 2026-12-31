@@ -28,7 +28,8 @@ export const coverOf = ({ quote, address, work, own }: Params): BrowserCover | n
     files: [],
     isAgain: work.delegations.some((delegation) => {
       const ask = browserAskOf({ request: delegation.request });
-      return ask?.cover?.message === message.id && ask.tabId !== null;
+      const wasLent = ask?.cover?.message === message.id && ask.tabId !== null;
+      return wasLent || ask?.usedMessage === message.id;
     }),
   };
 };

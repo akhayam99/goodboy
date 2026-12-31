@@ -592,6 +592,7 @@ export type AutoPorts = Readonly<{
     params: Pick<ReadLentTabParams, 'sessionId'>,
   ) => Promise<ReadonlyArray<SiteAnswer> | null>;
   refuseSite: (params: ReadLentTabParams) => Promise<void>;
+  closeSaves: (params: Pick<ReadLentTabParams, 'sessionId'>) => Promise<void>;
   offerBrowserStart: (params: OfferBrowserStartParams) => void;
   reportProviderFailure: (params: ReportProviderFailureParams) => void;
   readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
