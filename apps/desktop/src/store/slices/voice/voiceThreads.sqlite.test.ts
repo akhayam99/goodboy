@@ -756,15 +756,39 @@ describe('a reply asked with the voice', () => {
     await say(text);
   };
 
-  it('asks the thread for a draft with the words of the person, and sends nothing', async () => {
+  it('runs at once with the words of the person when nothing from outside was read', async () => {
     connect({ channels: [refund()] });
+    await allow();
+    model.say({ text: round({ calls: [draftReply({ spoken: 'Ada' })], isFinal: true }) });
 
-    await readThenDraft('Friday works', 'reply to Ada that Friday works');
+    await say('reply to Ada that Friday works');
 
     expect(step()).toMatchObject({
       status: 'done',
       describe: 'Open a draft reply in #payments-api',
     });
+    expect(store.getState().teamAsks[workspaceId]).toMatchObject({ goal: 'Friday works' });
+  });
+
+  it('waits for a yes after it read a thread, also with the words of the person', async () => {
+    connect({ channels: [refund()] });
+
+    await readThenDraft('Friday works', 'reply to Ada that Friday works');
+
+    expect(step()).toMatchObject({
+      status: 'needs',
+      pending: {
+        kind: 'confirm',
+        text: 'Open a draft reply in #payments-api: "Friday works"',
+        reason: 'outsideText',
+      },
+    });
+    expect(store.getState().teamAsks).toEqual({});
+
+    const planId = store.getState().voicePlan?.id ?? '';
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
+
+    expect(step()?.status).toBe('done');
     expect(store.getState().teamAsks[workspaceId]).toMatchObject({ goal: 'Friday works' });
     expect(store.getState().appStudio).toEqual({
       kind: 'team',
@@ -831,6 +855,8 @@ describe('a reply asked with the voice', () => {
     };
 
     await readThenDraft('Friday works', 'reply to Ada that Friday works');
+    const planId = store.getState().voicePlan?.id ?? '';
+    await store.getState().confirmStep({ planId, stepIndex: 0 });
 
     expect(step()?.status).toBe('failed');
     expect(store.getState().teamAsks).toEqual({});
