@@ -71,6 +71,7 @@ const WORKING: TabLend = {
   isReady: true,
   generation: 1,
   askEnd: null,
+  now: null,
 };
 
 const LEND_OF: Readonly<Record<BrowserLendSceneState, TabLend>> = {

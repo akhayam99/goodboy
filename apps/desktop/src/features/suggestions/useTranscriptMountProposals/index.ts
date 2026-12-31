@@ -36,7 +36,9 @@ export const useTranscriptMountProposals = ({
       transcriptMountProposals({
         events,
         viewerAgentId,
-        transcriptRunIds: new Set(transcript.map((event) => event.runId)),
+        transcriptRunIds: new Set(
+          transcript.flatMap((event) => (event.runId === null ? [] : [event.runId])),
+        ),
         workspaceProjectIds: new Set(
           projects
             .filter((project) => project.workspaceId === workspaceId)

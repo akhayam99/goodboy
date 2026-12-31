@@ -181,6 +181,7 @@ const SIGN_IN: BrowserLend = {
   isReady: true,
   generation: 1,
   askEnd: null,
+  now: null,
 };
 
 type EventParams = {

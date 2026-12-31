@@ -417,6 +417,7 @@ const BROWSER_LEND: BrowserLend = {
   isReady: true,
   generation: 1,
   askEnd: null,
+  now: null,
   ask: {
     id: 'mock-marks-ask-browser',
     kind: 'click',

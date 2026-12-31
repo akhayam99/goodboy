@@ -1,0 +1,341 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { AutoDelegation } from '@goodboy/db';
+import type { BrowserStep } from '@goodboy/types';
+import { anAgent, aSession } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import type { BrowserTab } from '../../../../store/slices/browser/types';
+import type { BrowserLend, BrowserLendAsk } from '../../../../store/slices/browser-lend/types';
+import { BrowserLendLine } from '../../../browser/components/BrowserPane/BrowserLendLine';
+import { AutoDelegationLines } from '../../chat/AutoDelegationLines';
+import { useAutoChildChat } from '../../hooks/useAutoChildChat';
+import { aView, FIXTURE_SESSION } from '../../testing/autoViewFixtures';
+import {
+  aBrowserDelegation,
+  browserStepsOf,
+  STEP_LEND,
+  STEP_SITE,
+  STEP_TAB,
+} from '../../testing/browserStepFixtures';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+
+const ASK: BrowserLendAsk = {
+  id: 'ask-1',
+  kind: 'click',
+  label: 'Send refund',
+  text: null,
+  askedAt: 1,
+  also: null,
+  to: null,
+  moreFields: 0,
+  isReplacing: false,
+  fields: [{ label: 'Customer', value: 'Northwind' }],
+};
+
+const NOW = {
+  stepId: 'now',
+  what: 'type',
+  label: 'Description',
+  option: null,
+  characters: null,
+  lines: null,
+  files: [],
+  startedAt: 900_000,
+} as const;
+
+const TAB: BrowserTab = {
+  id: 'orders',
+  sessionId: FIXTURE_SESSION,
+  projectId: null,
+  url: `${STEP_SITE}/orders`,
+  title: 'Orders',
+  position: 0,
+  createdAt: 1,
+  updatedAt: 1,
+};
+
+const CLICK = { what: 'click', label: 'Edit' } as const;
+const FAILED = { ...CLICK, outcome: 'failed', reason: 'gone' } as const;
+
+type ShowParams = {
+  readonly state: AutoDelegation['state'];
+  readonly steps?: ReadonlyArray<BrowserStep>;
+  readonly lend?: Partial<BrowserLend>;
+};
+
+let store: StoryStore;
+
+const seed = ({ state, steps = [], lend }: ShowParams) => {
+  const delegation = aBrowserDelegation({ state });
+  const view = aView({ phase: 'waiting', delegations: [delegation] });
+  store.setState({
+    autoTreeViews: { [FIXTURE_SESSION]: [view] },
+    browserSteps: { [delegation.childAgentId]: steps },
+    browserLends:
+      lend === undefined ? {} : { [FIXTURE_SESSION]: { [STEP_TAB]: { ...STEP_LEND, ...lend } } },
+  });
+  return { view, delegation };
+};
+
+const show = (params: ShowParams) => {
+  const { view } = seed(params);
+  return render(
+    <AutoDelegationLines
+      sessionId={FIXTURE_SESSION}
+      view={view}
+      delegations={view.delegations}
+      agents={[]}
+      onOpenChild={vi.fn()}
+      onOpenArtifact={vi.fn()}
+    />,
+  );
+};
+
+const PaneLine = () => {
+  const lend = store((state) => state.browserLends[FIXTURE_SESSION]?.[STEP_TAB] ?? null);
+  return (
+    <section aria-label="pane">
+      <BrowserLendLine
+        tab={TAB}
+        lends={{
+          shown: lend,
+          shownWorker: null,
+          turnTextOf: () => null,
+          takeBack: () => undefined,
+          answer: ({ askId, isAllowed }) =>
+            void store.getState().answerBrowserAsk({
+              tabId: STEP_TAB,
+              sessionId: FIXTURE_SESSION,
+              askId,
+              isAllowed,
+            }),
+        }}
+      />
+    </section>
+  );
+};
+
+const textsOf = async (): Promise<ReadonlyArray<string>> => {
+  const list = await screen.findByRole('list', { name: 'Steps in the browser' });
+  return within(list)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent ?? '');
+};
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  store.setState({
+    browserSessionTabs: { [FIXTURE_SESSION]: [TAB] },
+    browserActiveTab: { [FIXTURE_SESSION]: TAB.id },
+    browserLiveTabs: { [FIXTURE_SESSION]: { [TAB.id]: STEP_TAB } },
+  });
+  store.getState().openDrawer({ kind: 'browser', sessionId: FIXTURE_SESSION, payload: null });
+});
+
+afterEach(cleanup);
+
+describe('the steps under the row of an agent', () => {
+  it('shows them in order, with the present one marked', async () => {
+    show({
+      state: 'running',
+      steps: browserStepsOf([{ what: 'open' }, { what: 'read' }, { what: 'read' }, CLICK]),
+      lend: { now: NOW },
+    });
+
+    expect(await textsOf()).toEqual([
+      'Opened acme.test',
+      'Read the page',
+      'Clicked Edit',
+      'Typing in Description',
+    ]);
+    const present = screen
+      .getAllByRole('listitem')
+      .filter((item) => item.getAttribute('aria-current') === 'step');
+    expect(present.map((item) => item.textContent)).toEqual(['Typing in Description']);
+  });
+
+  it('says the last act only in the list', async () => {
+    show({
+      state: 'running',
+      steps: browserStepsOf([CLICK]),
+      lend: { lastAct: { at: 5, kind: 'click', label: 'Edit', text: null } },
+    });
+
+    await textsOf();
+    screen.getByText('Working on acme.test');
+    expect(screen.queryByText('Pressed Edit')).toBeNull();
+  });
+
+  it('folds the older ones, never one that failed, and opens them in order', async () => {
+    show({
+      state: 'running',
+      steps: browserStepsOf([
+        { what: 'open' },
+        FAILED,
+        ...Array(6).fill({ what: 'type', label: 'Title', characters: 3, lines: 1 }),
+      ]),
+      lend: {},
+    });
+
+    expect((await textsOf())[0]).toBe("Couldn't click Edit, the button was gone");
+    const fold = screen.getByRole('button', { name: '2 earlier steps' });
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(fold);
+
+    const earlier = await screen.findByRole('list', { name: 'Earlier steps' });
+    expect(
+      within(earlier)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
+      'Opened acme.test',
+      "Couldn't click Edit, the button was gone",
+      'Typed in Title, 3 characters',
+    ]);
+    expect(screen.getAllByText("Couldn't click Edit, the button was gone")).toHaveLength(1);
+  });
+
+  it('closes to one line when the work is over, and opens again', async () => {
+    show({ state: 'settled', steps: browserStepsOf([CLICK]) });
+
+    const line = await screen.findByRole('button', { name: '1 step on acme.test, 5 s' });
+    expect(screen.queryByText('Clicked Edit')).toBeNull();
+
+    fireEvent.click(line);
+    expect(await textsOf()).toEqual(['Clicked Edit']);
+  });
+
+  it('leaves the row of an old session as it was', () => {
+    const { container } = show({ state: 'settled' });
+
+    screen.getByText('Done');
+    expect(container.querySelector('[data-browser-steps]')).toBeNull();
+    expect(screen.queryByText(/on acme.test/)).toBeNull();
+  });
+
+  it('shows a name of the page as text and the files under their step', async () => {
+    show({
+      state: 'running',
+      steps: browserStepsOf([
+        { what: 'attach', label: 'Images', files: ['a.png', 'b.png', 'c.png', 'd.png', 'e.png'] },
+      ]),
+      lend: {},
+    });
+
+    const files = await screen.findByRole('list', { name: 'Files' });
+    expect(within(files).getAllByRole('listitem')).toHaveLength(4);
+    within(files).getByText('and 2 more');
+  });
+});
+
+describe('a question on the page', () => {
+  it('is the last step with its answers, and one answer clears both places', async () => {
+    stubStoryInvoke({ browser_act_answer: () => null });
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { ask: ASK, now: NOW } });
+    render(<PaneLine />);
+
+    expect((await textsOf()).at(-1)).toContain(
+      'The Scout asks to press "Send refund" on acme.test',
+    );
+    expect(screen.queryByText('Typing in Description')).toBeNull();
+    screen.getByText('Waits for your answer');
+    const steps = screen.getByRole('list', { name: 'Steps in the browser' });
+    const pane = screen.getByRole('region', { name: 'pane' });
+    within(pane).getByRole('button', { name: 'Let it press' });
+
+    fireEvent.click(within(steps).getByRole('button', { name: 'Let it press' }));
+
+    await waitFor(() =>
+      expect(screen.queryAllByRole('button', { name: 'Let it press' })).toEqual([]),
+    );
+  });
+
+  it('goes from the row when it is answered over the page', async () => {
+    stubStoryInvoke({ browser_act_answer: () => null });
+    show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { ask: ASK } });
+    render(<PaneLine />);
+    await textsOf();
+
+    const pane = screen.getByRole('region', { name: 'pane' });
+    fireEvent.click(within(pane).getByRole('button', { name: "Don't press" }));
+
+    await waitFor(() =>
+      expect(screen.queryAllByRole('button', { name: "Don't press" })).toEqual([]),
+    );
+  });
+
+  it('keeps the question and says why when the answer is refused', async () => {
+    stubStoryInvoke({
+      browser_act_answer: () => {
+        throw { kind: 'refused', message: 'tab-gone' };
+      },
+    });
+    const reportError = vi.fn(async () => undefined);
+    store.setState({ reportError });
+    show({ state: 'running', lend: { ask: ASK } });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Let it press' }));
+
+    await waitFor(() =>
+      expect(reportError).toHaveBeenCalledWith(
+        expect.objectContaining({ title: "Couldn't answer the Scout", sessionId: FIXTURE_SESSION }),
+      ),
+    );
+    screen.getByRole('button', { name: 'Let it press' });
+  });
+
+  it('shows the tab when it is not on screen', async () => {
+    store.setState({ drawer: null });
+    show({ state: 'running', lend: { ask: ASK } });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Show the tab' }));
+
+    expect(store.getState().drawer).toMatchObject({ kind: 'browser', sessionId: FIXTURE_SESSION });
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Show the tab' })).toBeNull());
+  });
+});
+
+describe('the page of the agent', () => {
+  it('shows the same steps', async () => {
+    const { view, delegation } = seed({
+      state: 'running',
+      steps: browserStepsOf([CLICK]),
+      lend: { now: NOW },
+    });
+    const agent = anAgent({ id: delegation.childAgentId });
+    const session = aSession({ id: FIXTURE_SESSION });
+    const Page = () => {
+      const { insertions } = useAutoChildChat({
+        session,
+        agent,
+        tree: { kind: 'child', view, delegation },
+      });
+      const steps = insertions?.find((insertion) => insertion.key.includes('steps'));
+      return typeof steps?.node === 'function' ? null : steps?.node;
+    };
+    render(<Page />);
+
+    expect(await textsOf()).toEqual(['Clicked Edit', 'Typing in Description']);
+  });
+});

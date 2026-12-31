@@ -1,4 +1,4 @@
-import type { SessionId } from '@goodboy/types';
+import type { BrowserStepFacts, SessionId } from '@goodboy/types';
 
 export type BrowserLendRead = {
   readonly at: number;
@@ -22,6 +22,11 @@ export type BrowserLendLastAct = {
   readonly text: string | null;
 };
 
+export type BrowserStepNow = Pick<
+  BrowserStepFacts,
+  'stepId' | 'what' | 'label' | 'option' | 'characters' | 'lines' | 'files' | 'startedAt'
+>;
+
 export type BrowserAskField = {
   readonly label: string;
   readonly value: string;
@@ -44,6 +49,7 @@ export type BrowserLendActFacts = {
   readonly canAct: boolean;
   readonly isActSupported: boolean;
   readonly lastAct: BrowserLendLastAct | null;
+  readonly now: BrowserStepNow | null;
   readonly ask: BrowserLendAsk | null;
   readonly isAtSignIn: boolean;
   readonly isAway: boolean;

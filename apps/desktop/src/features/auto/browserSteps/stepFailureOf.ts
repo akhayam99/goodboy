@@ -1,0 +1,49 @@
+import type { BrowserStepReason, BrowserStepWhat } from '@goodboy/types';
+
+type Params = {
+  readonly what: BrowserStepWhat;
+  readonly reason: BrowserStepReason;
+};
+
+const thingOf = ({ what }: Pick<Params, 'what'>): string => {
+  if (what === 'click') {
+    return 'the button';
+  }
+  if (what === 'follow') {
+    return 'the link';
+  }
+  return what === 'open' || what === 'scroll' || what === 'read' ? 'the page' : 'the field';
+};
+
+export const stepFailureOf = ({ what, reason }: Params): string => {
+  switch (reason) {
+    case 'gone':
+      return `${thingOf({ what })} was gone`;
+    case 'changed':
+      return 'the page changed';
+    case 'moved':
+      return 'the page moved on';
+    case 'covered':
+      return `something covered ${thingOf({ what })}`;
+    case 'notTypable':
+      return 'it takes no text';
+    case 'focusMoved':
+      return 'the page moved to another field';
+    case 'noOption':
+      return 'that option was not there';
+    case 'slow':
+      return 'the page was slow';
+    case 'signIn':
+      return 'the page asked to sign in';
+    case 'away':
+      return 'the tab was on another site';
+    case 'never':
+      return 'only you can do that';
+    case 'fileRefused':
+      return 'the file was refused';
+    default: {
+      const exhaustive: never = reason;
+      return exhaustive;
+    }
+  }
+};

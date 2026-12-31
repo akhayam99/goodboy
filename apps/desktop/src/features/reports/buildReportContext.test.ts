@@ -5,6 +5,7 @@ import type {
   AgentId,
   ArtifactId,
   IsoDateTime,
+  ProviderRunId,
   ReportArtifact,
   Session,
   SessionEvent,
@@ -60,7 +61,7 @@ const agent = (overrides: Partial<Agent>): Agent => ({
 
 const assistantTurn = ({ runId, delta }: { runId: string; delta: string }): TurnEvent => ({
   kind: 'assistant_text',
-  runId: runId as TurnEvent['runId'],
+  runId: runId as ProviderRunId,
   delta,
   at: NOW,
 });
@@ -75,7 +76,7 @@ const assistantTurnAt = ({
   at: IsoDateTime;
 }): TurnEvent => ({
   kind: 'assistant_text',
-  runId: runId as TurnEvent['runId'],
+  runId: runId as ProviderRunId,
   delta,
   at,
 });

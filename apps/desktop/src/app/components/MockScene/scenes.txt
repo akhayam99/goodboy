@@ -277,6 +277,15 @@ browser-start-moved
 browser-start-old-brief
 browser-start-one-block
 browser-start-signin
+browser-steps
+browser-steps-ask
+browser-steps-ask-narrow
+browser-steps-closed
+browser-steps-closed-failed
+browser-steps-failed
+browser-steps-many
+browser-steps-many-narrow
+browser-steps-old
 browser-width-phone
 browser-width-tablet
 browser-workspace

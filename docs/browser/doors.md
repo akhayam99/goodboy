@@ -105,14 +105,14 @@ lent tab. The tab carries a dot in the Lead's colour, its name says the same tur
 another tab shows, and the all tabs list marks it too. When the lend ends the line and the
 dot go, with no toast.
 
-The row of the Scout in the chat says the last act with the same function
-(`AgentBrowserLine`). While the tab is not on screen no act can land, so the row reads
+The row of the Scout in the chat lists its steps ([../auto/chat.md](../auto/chat.md)). While the tab is not on screen no act can land, so the row reads
 "Paused: the tab isn't on screen" with **Show the tab** (`selectIsLiveTabOnScreen`,
-`openLiveTab`).
+`openLiveTab`, `AgentBrowserLine`).
 
 `answerBrowserAsk` calls `browser_act_answer` and clears the ask only after the host
 answers; a refusal such as `ask-gone` keeps it and shows why (`browserActFailureText`).
-There is no second place to say yes, and no voice command for the yes of an ask. A
+The row of the Scout and its page hold the same answers (`BrowserStepAsk`), and one answer
+clears every place. There is no voice command for the yes of an ask. A
 pending ask is the `browser-ask` attention reason: `needsYouOf` counts it with the other
 asks, and `useBrowserAskWatch` loads the lends of the workspace's sessions so it shows for
 a session that is not open. The store keeps `browserLends` by session and tab
@@ -428,6 +428,7 @@ open resolves. Retry is the click; there is no undo, close the tab.
   (`terminal/hooks/useTerminalWebLinks`).
 - Lend: `store/slices/browser-lend/`, `components/BrowserPane/BrowserLendLine.tsx`,
   `BrowserLentDot.tsx`, `lendWords.ts`, `browserWorkerOf.ts`,
+  `browserDelegationOf.ts`, `store/slices/browser-steps/`, `features/auto/browserSteps/`,
   `features/auto/chat/AgentBrowserLine/`, `store/slices/turn/lend/lendGuard.ts`; tests
   `BrowserPane/lend.test.tsx`, `BrowserPane/lendAct.test.tsx`,
   `browser-lend/index.test.ts`, `turn/lend/lendGuard.test.ts`.

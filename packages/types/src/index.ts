@@ -188,6 +188,7 @@ export type {
   TurnEvent,
   UserTurnSentVia,
 } from './adapter';
+export type * from './browser-step';
 export type {
   AgentHandoff,
   HandoffDraft,

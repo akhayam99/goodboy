@@ -26,6 +26,7 @@ export const lentOf = ({ lend, before }: Params): BrowserLend => {
     canAct: lend.canAct,
     isActSupported: lend.isActSupported,
     lastAct: newerActOf({ first: lend.lastAct, second: kept?.lastAct ?? null }),
+    now: lend.now,
     ask: lend.ask,
     isAtSignIn: lend.isAtSignIn,
     isAway: lend.isAway,

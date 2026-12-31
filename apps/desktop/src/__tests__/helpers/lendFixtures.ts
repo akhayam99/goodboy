@@ -12,4 +12,5 @@ export const READ_ONLY_FACTS: BrowserLendActFacts = {
   isReady: true,
   generation: 1,
   askEnd: null,
+  now: null,
 };

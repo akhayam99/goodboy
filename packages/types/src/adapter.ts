@@ -1,3 +1,4 @@
+import type { BrowserStepFacts } from './browser-step';
 import type { AgentId, IsoDateTime, PermissionRuleId, ProviderRunId, SessionId } from './ids';
 import type { MessageAttachment } from './message';
 import type { PermissionScope } from './permission';
@@ -134,6 +135,11 @@ export type TurnEvent =
       stopped: ReadonlyArray<StoppedProcess>;
       at: IsoDateTime;
     }
+  | (BrowserStepFacts & {
+      kind: 'browser_step';
+      runId: ProviderRunId | null;
+      at: IsoDateTime;
+    })
   | { kind: 'done'; runId: ProviderRunId; at: IsoDateTime }
   | {
       kind: 'provider_session_init';

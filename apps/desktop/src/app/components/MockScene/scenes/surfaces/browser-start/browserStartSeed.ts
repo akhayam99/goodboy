@@ -82,6 +82,7 @@ const cardOf = ({
             isReady: false,
             generation: 1,
             askEnd: null,
+            now: null,
             ...lend,
           },
   };

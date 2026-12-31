@@ -8,16 +8,17 @@ import { NAMES } from '../../../shared/utils/names';
 import { ObjectMenuArea } from '../../actions/ObjectMenuArea';
 import { agentKindPalette } from '../../session/agent-kind';
 import { WorkTimeContext } from '../../workTreeModel/workTimeSource';
+import { useAgentBrowser } from '../hooks/useAgentBrowser';
 import { delegationClosedOf } from '../delegationClosedOf';
 import { delegationSentenceOf } from '../delegationSentenceOf';
 import { displayPlacesOf } from '../displayPlacesOf';
 import { addressLabelOf } from '../graph/addressLabelOf';
 import { AgentAsks } from './AgentAsks';
-import { AgentBrowserLine } from './AgentBrowserLine';
 import { agentCardOf } from './agentCardOf';
 import { agentNewsOf } from './agentNewsOf';
 import { agentRingOf } from './agentRingOf';
 import { agentRowFactLinesOf } from './agentRowFactLinesOf';
+import { AgentRowBelow } from './AgentRowBelow';
 import { AgentRowFrame } from './AgentRowFrame';
 import { AgentRowHead } from './AgentRowHead';
 import { AgentRowNews } from './AgentRowNews';
@@ -26,7 +27,6 @@ import { agentRowStateOf, type AgentRowState } from './agentRowStateOf';
 import { agentRunFractionOf } from './agentRunFractionOf';
 import { AgentsCardModel } from './AgentsCardModel';
 import type { AgentTry } from './agentTriesOf';
-import { AgentTryLines } from './AgentTryLines';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import type { DelegationCardModel } from './delegationCardOf';
 import { DelegationClock } from './DelegationClock';
@@ -96,7 +96,9 @@ export const AgentRow = ({
   onOpenArtifact,
 }: Props) => {
   const agentId = card.childAgentId;
-  const { asks, isAsking } = useRowAsks({ sessionId, agentId, isAskOwner });
+  const rowAsks = useRowAsks({ sessionId, agentId, isAskOwner });
+  const browser = useAgentBrowser({ sessionId, delegation });
+  const isAsking = rowAsks.isAsking || (browser.lend !== null && browser.lend.ask !== null);
   const ownState = shownStateOf({ card, isNotOk });
   const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
@@ -112,6 +114,7 @@ export const AgentRow = ({
     delegation,
     isRunning,
     hasOwnWords: moreWork !== null || revision !== null,
+    hasSteps: browser.isShown,
   });
   const retry = useAgentRetry({ sessionId, agentId, rootAgentId, status: card.status.state });
   const isStoppedByUser = useAppStore(
@@ -147,7 +150,6 @@ export const AgentRow = ({
     fraction: isRunning ? agentRunFractionOf({ agentId, estimateKey, source }) : null,
   });
   const Icon = agentKindPalette({ kind: card.role }).icon;
-  const isTryShown = isTryOpen && tries.length > 0;
   return (
     <AgentRowFrame
       mark={
@@ -157,13 +159,14 @@ export const AgentRow = ({
       }
       dataAttributes={{ 'data-agent-frame': delegation.id }}
       below={
-        isTryShown || hiddenTabId !== null ? (
-          <>
-            {isTryShown ? <AgentTryLines tries={tries} onOpen={onOpen} /> : null}
-            {hiddenTabId === null ? null : (
-              <AgentBrowserLine sessionId={sessionId} tabId={hiddenTabId} />
-            )}
-          </>
+        (isTryOpen && tries.length > 0) || hiddenTabId !== null || browser.isShown ? (
+          <AgentRowBelow
+            sessionId={sessionId}
+            tries={isTryOpen ? tries : NO_TRIES}
+            browser={browser}
+            hiddenTabId={hiddenTabId}
+            onOpen={onOpen}
+          />
         ) : null
       }
       asks={
@@ -173,7 +176,7 @@ export const AgentRow = ({
               <AgentAsks
                 sessionId={sessionId}
                 agentId={agentId}
-                asks={asks}
+                asks={rowAsks.asks}
                 isAnswerShown={card.isOpen}
               />
             ) : null}

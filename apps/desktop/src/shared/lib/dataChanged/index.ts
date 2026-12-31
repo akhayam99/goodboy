@@ -33,7 +33,7 @@ type DataChange =
       readonly pull?: undefined;
     }
   | {
-      readonly kind: 'agent-turn';
+      readonly kind: 'agent-turn' | 'browser-step';
       readonly key?: undefined;
       readonly sessionId: SessionId;
       readonly agentId: AgentId;

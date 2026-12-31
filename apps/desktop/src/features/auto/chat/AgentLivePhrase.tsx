@@ -13,6 +13,7 @@ export const AgentLivePhrase = ({ sessionId, delegation }: Props) => {
     delegation,
     isRunning: true,
     hasOwnWords: false,
+    hasSteps: false,
   });
   return phrase;
 };

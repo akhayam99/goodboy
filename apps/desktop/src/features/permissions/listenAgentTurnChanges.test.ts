@@ -5,7 +5,7 @@ import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 
 type Change =
   | Readonly<{ kind: 'setting'; key: string }>
-  | Readonly<{ kind: 'agent-turn'; sessionId: SessionId; agentId: AgentId }>;
+  | Readonly<{ kind: 'agent-turn' | 'browser-step'; sessionId: SessionId; agentId: AgentId }>;
 
 const { bus } = vi.hoisted(() => ({
   bus: { handlers: new Set<(change: Change) => void>() },
@@ -79,5 +79,20 @@ describe('listenAgentTurnChanges', () => {
     announce({ kind: 'setting', key: 'theme' });
 
     expect(refreshAgentAsks).not.toHaveBeenCalled();
+  });
+
+  it('reads the steps again when another window kept one, for an agent it shows', async () => {
+    const loadBrowserSteps = vi.fn(async (_params: unknown) => undefined);
+    store.setState({ loadBrowserSteps });
+    await listenAgentTurnChanges();
+
+    announce({ kind: 'browser-step', sessionId: SESSION_ID, agentId: AGENT_ID });
+    expect(loadBrowserSteps).not.toHaveBeenCalled();
+
+    store.setState({ browserSteps: { [AGENT_ID]: [] } });
+    announce({ kind: 'browser-step', sessionId: SESSION_ID, agentId: AGENT_ID });
+
+    expect(loadBrowserSteps).toHaveBeenCalledWith({ sessionId: SESSION_ID, agentId: AGENT_ID });
+    expect(drainAgentQueue).not.toHaveBeenCalled();
   });
 });

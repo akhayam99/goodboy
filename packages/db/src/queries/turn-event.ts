@@ -113,6 +113,13 @@ const toTruncatedEvent = ({ event }: SerializeTurnEventParams): TurnEvent => {
           .slice(0, 16)
           .map((process) => ({ ...process, name: markTruncated(process.name) })),
       };
+    case 'browser_step':
+      return {
+        ...event,
+        label: event.label === null ? null : markTruncated(event.label),
+        option: event.option === null ? null : markTruncated(event.option),
+        files: event.files.slice(0, 16).map(markTruncated),
+      };
     case 'provider_session_init':
       return { ...event, providerSessionId: markTruncated(event.providerSessionId) };
     case 'skill_invocation':
@@ -169,6 +176,9 @@ const serializeTurnEvent = ({ event }: SerializeTurnEventParams): string | null 
   if (payloadBytes(truncatedPayload) <= MAX_PAYLOAD_BYTES) {
     return truncatedPayload;
   }
+  if (event.kind === 'browser_step') {
+    return null;
+  }
   return JSON.stringify({
     kind: 'error',
     runId: event.runId,
@@ -178,7 +188,7 @@ const serializeTurnEvent = ({ event }: SerializeTurnEventParams): string | null 
   } satisfies TurnEvent);
 };
 
-const isStoredTurnEvent = (value: unknown): value is TurnEvent =>
+export const isStoredTurnEvent = (value: unknown): value is TurnEvent =>
   isJsonRecord(value) && typeof value.kind === 'string';
 
 function rowToEvent(row: TurnEventRow): TurnEvent | null {
@@ -188,6 +198,15 @@ function rowToEvent(row: TurnEventRow): TurnEvent | null {
     fallback: null,
   });
 }
+
+type TranscriptRowParams = {
+  readonly row: TurnEventRow;
+};
+
+const transcriptEventOf = ({ row }: TranscriptRowParams): TurnEvent | null => {
+  const event = rowToEvent(row);
+  return event?.kind === 'browser_step' ? null : event;
+};
 
 function eventTimestamp(event: TurnEvent): number {
   if ('at' in event && typeof event.at === 'string') {
@@ -305,7 +324,9 @@ export const listLatestTurnEventsForAgent = async ({
     'SELECT * FROM turn_events WHERE agent_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?',
     [agentId, limit],
   );
-  const events = rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+  const events = rows
+    .map((row) => transcriptEventOf({ row }))
+    .filter((e): e is TurnEvent => e !== null);
   events.reverse();
   return { events, isWhole: rows.length < limit };
 };
@@ -329,7 +350,7 @@ export const listTurnEventEntriesForAgent = async ({
     [agentId],
   );
   return rows.flatMap((row) => {
-    const event = rowToEvent(row);
+    const event = transcriptEventOf({ row });
     return event === null ? [] : [{ id: row.id, event }];
   });
 };
@@ -342,7 +363,7 @@ export const listTurnEventsForSession = async (
     'SELECT * FROM turn_events WHERE session_id = ? ORDER BY created_at ASC, rowid ASC',
     [sessionId],
   );
-  return rows.map(rowToEvent).filter((e): e is TurnEvent => e !== null);
+  return rows.map((row) => transcriptEventOf({ row })).filter((e): e is TurnEvent => e !== null);
 };
 
 export const countUserTextEvents = async ({
