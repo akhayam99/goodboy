@@ -35,7 +35,8 @@ export type BrowserStepReason =
   | 'uploadFailed'
   | 'uploadUnfinished'
   | 'fileTurnedDown'
-  | 'stillUploading';
+  | 'stillUploading'
+  | 'nothingNew';
 
 export type BrowserStepFacts = {
   readonly stepId: string;

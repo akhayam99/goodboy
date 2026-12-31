@@ -59,6 +59,7 @@ pub(crate) enum StepReason {
     UploadUnfinished,
     FileTurnedDown,
     StillUploading,
+    NothingNew,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]

@@ -762,6 +762,9 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
             if is_landed {
                 held.desk().note_act(act);
             }
+            if ask_id.is_some() {
+                held.stillness.news(env.clock_ms());
+            }
             held.act.now = None;
         }
     });

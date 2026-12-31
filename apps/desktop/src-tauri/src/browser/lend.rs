@@ -3,6 +3,7 @@ use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Webview};
 
 use super::act::desk::{DeskRef, Pending};
 use super::act::rule::typed_after;
+use super::act::stillness::Stillness;
 use super::act::wire::ActView;
 use super::commands::{check_owner, owned_tab, refuse_browser_caller};
 use super::guard::AppOrigins;
@@ -48,6 +49,8 @@ pub(crate) struct TabLend {
     pub(crate) pending: Option<Pending>,
     #[serde(skip)]
     pub(crate) typed: usize,
+    #[serde(skip)]
+    pub(crate) stillness: Stillness,
     pub(crate) is_covered: bool,
 }
 
@@ -319,6 +322,7 @@ mod tests {
             act: ActView::fresh(),
             pending: None,
             typed: 0,
+            stillness: Stillness::default(),
             is_covered: false,
         }
     }

@@ -1,6 +1,7 @@
 use tauri::{AppHandle, Manager, Runtime};
 
-use super::act::{note_read, note_sign_in, ReadDone};
+use super::act::stillness::print_of;
+use super::act::{note_read, note_sign_in, Look, ReadDone};
 use super::console;
 use super::guard::{self, AppOrigins};
 use super::lend::{announce_ends, announce_read, LendWhat, TabLend};
@@ -64,6 +65,7 @@ struct Finish<'a, R: Runtime> {
     lend: &'a TabLend,
     what: LendWhat,
     chars: usize,
+    look: Option<Look<'a>>,
 }
 
 fn finish<R: Runtime>(
@@ -73,8 +75,9 @@ fn finish<R: Runtime>(
         lend,
         what,
         chars,
+        look,
     }: Finish<'_, R>,
-) -> Result<(), BridgeError> {
+) -> Result<Option<String>, BridgeError> {
     let registry = app.state::<BrowserRegistry>();
     let noted = registry
         .note_lend_read(ReadNote {
@@ -87,17 +90,18 @@ fn finish<R: Runtime>(
         })
         .ok_or_else(lend_read::not_lent)?;
     announce_read(app, Some(noted));
-    note_read(
+    let next = note_read(
         app,
         ReadDone {
             session_id: call.session_id,
             tab_id: call.tab_id,
             role: call.role,
             run_id: call.run_id,
+            look,
         },
     );
     log::info!("{}", read_line(call, &lend.origin, chars));
-    Ok(())
+    Ok(next)
 }
 
 pub(crate) fn page<R: Runtime>(
@@ -124,13 +128,17 @@ pub(crate) fn page<R: Runtime>(
         note_sign_in: &|lend, is_at_sign_in| note_sign_in(app, lend, is_at_sign_in),
     });
     announce_ends(app);
-    let lent = read?;
-    finish(Finish {
+    let mut lent = read?;
+    lent.body.next = finish(Finish {
         app,
         call,
         lend: &lent.lend,
         what: LendWhat::Page,
         chars: lent.body.text.chars().count(),
+        look: Some(Look {
+            kind: "page",
+            print: print_of(&lent.body.text),
+        }),
     })?;
     Ok(lent.body)
 }
@@ -171,6 +179,7 @@ pub(crate) fn console<R: Runtime>(
         lend: &lent.lend,
         what: LendWhat::Console,
         chars: lent.body.text.chars().count(),
+        look: None,
     })?;
     Ok(lent.body)
 }

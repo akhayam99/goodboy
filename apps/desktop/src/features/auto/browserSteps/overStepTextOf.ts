@@ -5,6 +5,7 @@ import { isUnsureStepOf } from './isUnsureStepOf';
 import { stepActOf, type StepForm } from './stepActOf';
 import { stepFailureOf } from './stepFailureOf';
 import { stepNameOf } from './stepNameOf';
+import { stillTextOf } from './stillTextOf';
 
 type Params = {
   readonly step: BrowserStep;
@@ -40,7 +41,7 @@ export const overStepTextOf = ({ step, isWhole }: Params): string => {
   };
   switch (step.outcome) {
     case 'done':
-      return pastOf();
+      return step.reason === 'nothingNew' ? stillTextOf({ step }) : pastOf();
     case 'failed': {
       if (isUnsureStepOf({ step })) {
         return step.reason === 'stillUploading'

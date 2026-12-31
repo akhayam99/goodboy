@@ -29,6 +29,17 @@ describe('the rows of a list of steps', () => {
     ]);
   });
 
+  it('says on that one row what the last read found', () => {
+    const steps = browserStepsOf([READ, READ, { ...READ, reason: 'nothingNew' }]);
+    const [row, ...others] = stepRowsOf({ steps, now: null });
+
+    expect(others).toEqual([]);
+    expect(row).toMatchObject({ key: 'step-0', step: { stepId: 'step-2', reason: 'nothingNew' } });
+    expect(
+      stepRowsOf({ steps: [...steps, ...browserStepsOf([READ])], now: null })[0],
+    ).toMatchObject({ step: { reason: null } });
+  });
+
   it('never hides a read that failed behind one that went well', () => {
     const steps = browserStepsOf([READ, { ...READ, outcome: 'failed', reason: 'slow' }]);
 

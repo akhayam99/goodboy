@@ -318,6 +318,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::browser::act::stillness::Stillness;
     use crate::browser::act::wire::ActView;
     use crate::query_bridge::protocol::NOT_LENT;
 
@@ -337,6 +338,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            stillness: Stillness::default(),
             is_covered: false,
         }
     }

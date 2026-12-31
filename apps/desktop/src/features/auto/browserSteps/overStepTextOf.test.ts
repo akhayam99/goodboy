@@ -41,28 +41,29 @@ const OTHER: ReadonlyArray<Case> = [
   ["Couldn't press Edit", { what: 'click', label: 'Edit', outcome: 'failed' }],
 ];
 
-const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'noAnswer' | 'stillUploading'>, string>> =
-  {
-    gone: 'the button was gone',
-    changed: 'the page changed',
-    moved: 'the page moved on',
-    covered: 'something covered the button',
-    notTypable: "the text didn't go in",
-    slow: 'the page was slow',
-    focusMoved: 'the page moved to another field',
-    noOption: 'that option was not there',
-    signIn: 'the page asked to sign in',
-    away: 'the tab was on another site',
-    never: 'only you can do that',
-    fileRefused: "one of the files can't go there",
-    noFileField: 'no file field was in sight',
-    notFileField: "that isn't the file field",
-    oneFileOnly: 'that field takes one file',
-    disabled: 'the button was off',
-    uploadFailed: 'the upload failed',
-    uploadUnfinished: 'the upload never finished',
-    fileTurnedDown: 'the page turned down the files',
-  };
+const REASONS: Readonly<
+  Record<Exclude<BrowserStepReason, 'noAnswer' | 'stillUploading' | 'nothingNew'>, string>
+> = {
+  gone: 'the button was gone',
+  changed: 'the page changed',
+  moved: 'the page moved on',
+  covered: 'something covered the button',
+  notTypable: "the text didn't go in",
+  slow: 'the page was slow',
+  focusMoved: 'the page moved to another field',
+  noOption: 'that option was not there',
+  signIn: 'the page asked to sign in',
+  away: 'the tab was on another site',
+  never: 'only you can do that',
+  fileRefused: "one of the files can't go there",
+  noFileField: 'no file field was in sight',
+  notFileField: "that isn't the file field",
+  oneFileOnly: 'that field takes one file',
+  disabled: 'the button was off',
+  uploadFailed: 'the upload failed',
+  uploadUnfinished: 'the upload never finished',
+  fileTurnedDown: 'the page turned down the files',
+};
 
 const PRESENT: Readonly<Record<BrowserStepWhat, string>> = {
   open: 'starting on acme.test',
@@ -133,6 +134,13 @@ describe('the words of a step', () => {
     expect(textOf({ ...base, reason: 'stillUploading' })).toBe(
       'Attached 2 files to Images, still uploading',
     );
+  });
+
+  it('says for how long a page showed nothing new', () => {
+    const still = { what: 'read', reason: 'nothingNew', startedAt: 0 } as const;
+
+    expect(textOf({ ...still, at: 70_000 })).toBe('Nothing new on the page for 1 minute');
+    expect(textOf({ ...still, at: 12 * 60_000 })).toBe('Nothing new on the page for 12 minutes');
   });
 
   it('cuts a long name between two words', () => {

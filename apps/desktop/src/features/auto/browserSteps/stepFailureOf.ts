@@ -59,6 +59,8 @@ export const stepFailureOf = ({ what, reason, fileCount }: Params): string => {
       return `the page turned down the ${fileCount === 1 ? 'file' : 'files'}`;
     case 'stillUploading':
       return 'the page was still uploading';
+    case 'nothingNew':
+      return 'the page showed nothing new';
     default: {
       const exhaustive: never = reason;
       return exhaustive;

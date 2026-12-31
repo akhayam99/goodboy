@@ -6,6 +6,7 @@ use serde::Serialize;
 use tauri::Rect;
 
 use super::act::sign_in::is_sign_in_page;
+use super::act::stillness::Stillness;
 use super::act::wire::ActView;
 use super::lend::{EndReason, LendChange, LendRead, LendWhat, TabLend};
 use super::local::{self, LocalFile, LocalGrant};
@@ -170,6 +171,7 @@ impl Tabs {
             },
             pending: None,
             typed: 0,
+            stillness: Stillness::default(),
             is_covered: false,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());

@@ -318,6 +318,14 @@ message. `landed.js` reads an upload mark next to the name of the file, a new pi
 name, and a new alert. Take back and Stop are read before every look, so they win in the middle
 of an upload. Only `attached` counts as a done step.
 
+An agent that goes round in circles hears it (`act/stillness.rs`). When four looks of the same
+kind (`page`, or `controls` with the same ref) find the same text and a minute has passed since
+the last change, the answer carries `next`: nothing new for so many minutes, take the next step
+or end the turn as blocked, which is how the Lead gets the fact. The step keeps the reason
+`nothingNew`, and its row reads **Nothing new on the page for 4 minutes**. An act that ends the
+same way three times in a row is told not to try again. The lend keeps a hash of what was seen
+and tried, never the text. A page with a running clock is always new, so it is not caught.
+
 `browser/act/files.rs` decides which files go. The folders come from the turn's session
 (`query_bridge/session_files.rs`): its mounts, its artifacts and the files attached to its
 messages. A link anywhere below the folder, a file with a second hard link, a hidden file or
