@@ -72,6 +72,12 @@ const FINDING = {
   unknown: '',
   lookedAt: 'src/refund.ts',
 };
+const AGENT_USAGE = {
+  inputTokens: 5000,
+  outputTokens: 200,
+  cachedInputTokens: 0,
+  estimatedCostUsd: 0,
+};
 const CHANGE = {
   kind: 'committed',
   sha: 'a1b2c3d4e5f6',
@@ -89,6 +95,7 @@ let finding: string = JSON.stringify(FINDING);
 let confined: ReadonlyArray<string> = ['anthropic'];
 let holding: Promise<void> | null = null;
 let linesRead: Array<unknown> = [];
+let lines: Promise<void> | null = null;
 let runTurn = vi.fn<(params: RunChatTurnParams) => Promise<ChatTurnOutcome>>();
 let cancelTurn = vi.fn<() => Promise<void>>();
 
@@ -163,8 +170,10 @@ beforeEach(async () => {
   confined = ['anthropic'];
   holding = null;
   linesRead = [];
+  lines = null;
   runTurn = vi.fn<(params: RunChatTurnParams) => Promise<ChatTurnOutcome>>(
-    async ({ onText, onRead }) => {
+    async ({ onText, onRead, onUsage }) => {
+      onUsage?.(AGENT_USAGE);
       onRead('/repo/ledger-core/src/refund.ts');
       onText(finding);
       return { status: 'done' };
@@ -182,11 +191,12 @@ beforeEach(async () => {
       await holding;
       return providers.find((provider) => confined.includes(provider)) ?? null;
     },
-    code_lines_read: (args: {
+    code_lines_read: async (args: {
       readonly places: ReadonlyArray<{ readonly path: string; readonly line: number | null }>;
       readonly isChangeRead: boolean;
     }) => {
       linesRead.push(args);
+      await lines;
       return args.places.map(({ path }) =>
         path === 'src/refund.ts'
           ? { isThere: true, change: args.isChangeRead ? CHANGE : null, branch: null }
@@ -207,7 +217,12 @@ beforeEach(async () => {
       const next = answers.shift() ?? told();
       const result = typeof next === 'string' ? next : await next();
       return {
-        stdout: JSON.stringify({ type: 'result', subtype: 'success', result }),
+        stdout: JSON.stringify({
+          type: 'result',
+          subtype: 'success',
+          result,
+          usage: { input_tokens: 1000, output_tokens: 100 },
+        }),
         stderr: '',
         exitCode: 0,
       };
@@ -276,6 +291,33 @@ describe('one press on Look into it', () => {
     await look();
 
     expect(turn()?.look?.finding).toMatchObject({ sure: 'likely', places: [] });
+  });
+
+  it('keeps the finding and its cost when its lines can not be read', async () => {
+    lines = Promise.reject(new Error('the database is not available'));
+
+    await look();
+
+    expect(turn()).toMatchObject({
+      status: 'done',
+      error: null,
+      spend: { tokens: 6300 },
+      look: {
+        stage: 'done',
+        finding: { cause: FINDING.cause, sure: 'likely', places: [], branches: [] },
+      },
+    });
+    expect(turn()?.answer).toContain(FINDING.cause);
+  });
+
+  it('keeps the cost of the agent when Stop comes while its lines are read', async () => {
+    lines = never();
+    void look();
+    await until(() => expect(linesRead).toHaveLength(1));
+
+    await stopThreadLook({ ...place(), turnId: turn()?.id ?? '' });
+
+    expect(turn()).toMatchObject({ look: { stage: 'offered' }, spend: { tokens: 6300 } });
   });
 
   it('keeps an answer with no cause as a good one', async () => {
@@ -348,6 +390,21 @@ describe('who may start the agent', () => {
 
     await readBugInCode({ ...place(), turnId: turn()?.id ?? '' });
     expect(turn()?.look).toMatchObject({ stage: 'done', hold: 'not-asked' });
+  });
+
+  it('keeps the cost it had when the start finds that nobody holds the agent', async () => {
+    runTurn.mockImplementationOnce(async () => ({
+      status: 'failed',
+      error: 'codex cannot be held to the project folders',
+      isUnconfined: true,
+    }));
+
+    await look();
+
+    expect(turn()).toMatchObject({
+      look: { stage: 'offered', hold: 'none-held' },
+      spend: { tokens: 1100 },
+    });
   });
 
   it('asks again on Retry who can be held, and waits for a press when nobody can', async () => {

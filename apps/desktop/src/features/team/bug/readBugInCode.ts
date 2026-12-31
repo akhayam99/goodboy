@@ -16,7 +16,7 @@ import { withLookSources } from '../work/withLookSources';
 import { BUG_LOOK_LIMITS } from './BUG_LOOK_LIMITS';
 import { bugFindingOf } from './bugFindingOf';
 import { bugLookPromptOf } from './bugLookPromptOf';
-import type { ToldFinding } from './bugLookTypes';
+import type { BugFinding, ToldFinding } from './bugLookTypes';
 import { bugPlacesOf } from './bugPlacesOf';
 import { bugTextOf } from './bugTextOf';
 import { bugWithoutPathsOf } from './bugWithoutPathsOf';
@@ -37,6 +37,7 @@ type PathParams = { readonly path: string };
 
 const CHAT_TITLE = 'Look into a thread';
 const LAST_CHANGES = 'Reading who changed it last';
+const NO_LINES: Pick<BugFinding, 'places' | 'branches'> = { places: [], branches: [] };
 const TOO_LONG = 'The agent found no cause in ten minutes. Try again.';
 const NO_ANSWER = 'The agent gave no answer that can be used. Try again.';
 
@@ -158,12 +159,15 @@ export const readBugInCode = async ({ turnId, routing, ...chat }: Params): Promi
         (project) => project.workspaceId === workspaceId && project.disconnectedAt === undefined,
       );
     const told = bugWithoutPathsOf({ finding: code.found, projects });
-    changeLookTurn({ ...place, change: { reading: LAST_CHANGES } });
+    changeLookTurn({ ...place, change: { reading: LAST_CHANGES, spend } });
     const { places, branches } = await bugPlacesOf({
       workspaceId,
       projects,
       places: told.places,
       opened: [...paths],
+    }).catch((error: unknown) => {
+      console.warn(`bug look lines not read: ${formatError(error)}`);
+      return NO_LINES;
     });
     const isShown = told.sure !== 'sure' || places.length > 0;
     const finding = { ...told, places, branches, sure: isShown ? told.sure : 'likely' } as const;
