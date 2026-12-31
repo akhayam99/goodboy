@@ -60,38 +60,41 @@ export const buildTurnReadRoots = ({
     (root) => root !== '' && root !== workingDir,
   );
 
-export const resolveGitCommonDirs = async ({
-  repoRoots,
-}: {
-  readonly repoRoots: ReadonlyArray<string>;
-}): Promise<ReadonlyMap<string, string>> => {
-  const resolved = new Map<string, string>();
-  for (const repoRoot of repoRoots) {
-    try {
-      const found = await gitCommonDirectory({ repoPath: repoRoot });
-      if (found !== null && found !== '') {
-        resolved.set(repoRoot, found);
-      }
-    } catch {
-      continue;
-    }
-  }
-  return resolved;
+type DirRead = Readonly<{
+  path: string;
+  dir: Promise<string | null>;
+}>;
+
+type FoundParams = {
+  readonly reads: ReadonlyArray<DirRead>;
 };
 
-export const resolveWorktreeGitDirs = async ({
-  worktreePaths,
-}: WorktreePathsParams): Promise<ReadonlyMap<string, string>> => {
-  const resolved = new Map<string, string>();
-  for (const worktreePath of worktreePaths) {
-    try {
-      const found = await worktreeGitDirectory({ worktreePath });
-      if (found !== null && found !== '') {
-        resolved.set(worktreePath, found);
-      }
-    } catch {
-      continue;
-    }
-  }
-  return resolved;
+const foundDirs = async ({ reads }: FoundParams): Promise<ReadonlyMap<string, string>> => {
+  const found = await Promise.all(
+    reads.map(async ({ path, dir }) => ({ path, dir: await dir.catch(() => null) })),
+  );
+  return new Map(
+    found.flatMap(({ path, dir }) => (dir === null || dir === '' ? [] : [[path, dir] as const])),
+  );
 };
+
+type RepoRootsParams = {
+  readonly repoRoots: ReadonlyArray<string>;
+};
+
+export const resolveGitCommonDirs = ({
+  repoRoots,
+}: RepoRootsParams): Promise<ReadonlyMap<string, string>> =>
+  foundDirs({
+    reads: repoRoots.map((path) => ({ path, dir: gitCommonDirectory({ repoPath: path }) })),
+  });
+
+export const resolveWorktreeGitDirs = ({
+  worktreePaths,
+}: WorktreePathsParams): Promise<ReadonlyMap<string, string>> =>
+  foundDirs({
+    reads: worktreePaths.map((path) => ({
+      path,
+      dir: worktreeGitDirectory({ worktreePath: path }),
+    })),
+  });

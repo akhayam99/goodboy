@@ -4,6 +4,8 @@ import { leadTaskInsertionOf } from '../leadTaskInsertionOf';
 import { lastLeadKeysOf } from '../lastLeadKeysOf';
 import { placedRowsOf } from '../placedRowsOf';
 import { useAppStore } from '../../../../../store';
+import { takenTurnsOf } from '../../../../auto/chat/takenTurnsOf';
+import type { AgentQueuedTurn } from '../../../../../store/slices/agentQueue/types';
 import type { ConversationRow } from '../../../utils/conversationRows';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 
@@ -30,6 +32,19 @@ type RowParams = {
 const isHumanRow = ({ row }: RowParams): boolean =>
   row.kind === 'item' && (row.item.kind === 'user_text' || row.item.kind === 'handoff');
 
+type TakenParams = {
+  readonly turn: AgentQueuedTurn;
+};
+
+const takenRowOf = ({ turn }: TakenParams): ConversationRow => {
+  const key = `taken-echo-${turn.id}`;
+  return {
+    kind: 'item',
+    key,
+    item: { kind: 'user_text', key, text: turn.content, isOperatorEcho: true, at: turn.createdAt },
+  };
+};
+
 const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
   new Set(
     rows.flatMap((row) =>
@@ -42,21 +57,27 @@ const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
 export const usePlacedRows = ({
   sessionId,
   selectedAgentId,
-  given: rows,
+  given,
   added: insertions,
 }: Params): ReturnType<typeof placedRowsOf> => {
   const sessionViews = useAppStore((state) => state.autoTreeViews?.[sessionId]);
   const task = useAppStore((state) => state.sessionExternalTasks?.[sessionId]?.[0]);
+  const queue = useAppStore((state) =>
+    selectedAgentId === null ? undefined : state.agentQueue?.[selectedAgentId],
+  );
   const shown = useRef<Set<string>>(new Set());
   return useMemo(() => {
-    const place = ({ rows: given, insertions: added }: PlaceParams) => {
-      const placed = placedRowsOf({ rows: given, insertions: added, shownKeys: shown.current });
-      for (const key of lastLeadKeysOf({ rows: given })) {
+    const place = ({ rows: all, insertions: added }: PlaceParams) => {
+      const placed = placedRowsOf({ rows: all, insertions: added, shownKeys: shown.current });
+      for (const key of lastLeadKeysOf({ rows: all })) {
         shown.current.add(key);
       }
       return placed;
     };
     const views = (sessionViews ?? []).filter((view) => view.tree.rootAgentId === selectedAgentId);
+    const taken = views.flatMap((view) => takenTurnsOf({ queue: queue ?? [], view }));
+    const rows =
+      taken.length === 0 ? given : [...given, ...taken.map((turn) => takenRowOf({ turn }))];
     const claimed = views.flatMap((view) => view.claimedMessages ?? []);
     if (claimed.length === 0) {
       const isOpenedByTask =
@@ -100,5 +121,5 @@ export const usePlacedRows = ({
         },
       ],
     });
-  }, [selectedAgentId, sessionViews, task, rows, insertions]);
+  }, [selectedAgentId, sessionViews, task, given, insertions, queue]);
 };

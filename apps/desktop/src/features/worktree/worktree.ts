@@ -899,6 +899,13 @@ export const worktreeStatus = async ({
   });
 };
 
+type WorktreeBranchParams = {
+  readonly worktreePath: string;
+};
+
+export const worktreeBranch = ({ worktreePath }: WorktreeBranchParams): Promise<string | null> =>
+  invokeCommand<string | null>('worktree_branch', { worktreePath });
+
 export type LocalBranchInfo = {
   readonly name: string;
   readonly inUse: boolean;

@@ -1,5 +1,6 @@
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
+use super::registered_on_disk::registered_on_disk;
 use super::types::{WorktreeInfo, WorktreeInspection};
 use crate::util::native_path::from_git;
 use std::path::{Path, PathBuf};
@@ -135,11 +136,11 @@ pub async fn worktree_inspect(
     worktree_path: String,
 ) -> Result<WorktreeInspection, WorktreeError> {
     tauri::async_runtime::spawn_blocking(move || {
-        Ok(inspect_worktree_with(
-            Path::new(&repo_path),
-            Path::new(&worktree_path),
-            &mut |cwd, args| git(cwd, args),
-        ))
+        let repo = Path::new(&repo_path);
+        let worktree = Path::new(&worktree_path);
+        Ok(registered_on_disk(repo, worktree).unwrap_or_else(|| {
+            inspect_worktree_with(repo, worktree, &mut |cwd, args| git(cwd, args))
+        }))
     })
     .await
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?

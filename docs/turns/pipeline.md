@@ -59,7 +59,9 @@ After the context refresh, a turn on a git mount mirrors the session's
 `git diff --numstat` (same merge-base as the file-changes view) into the
 `files_touched_numstat` slot. It is not a `SLOT_KEYS` entry but desktop state
 the mobile client gets through the snapshot, beside the paths-only
-`files_touched` slot it falls back to. A git failure never fails the turn.
+`files_touched` slot it falls back to. A git failure never fails the turn, and
+the turn does not wait for it (`noteChangedFiles`): only the last reading of a
+session is written.
 
 ### An artifact agent needs its artifact
 

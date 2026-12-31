@@ -15,9 +15,8 @@ const disk: { branches: Record<string, string>; remote: string | Error } = vi.ho
 }));
 vi.mock('../../../../features/worktree/worktree', async () => ({
   ...(await import('../../../storyHarness')).worktreeModuleMock(),
-  worktreeStatus: async ({ worktreePath }: { worktreePath: string }) => ({
-    branch: disk.branches[worktreePath] ?? null,
-  }),
+  worktreeBranch: async ({ worktreePath }: { worktreePath: string }) =>
+    disk.branches[worktreePath] ?? null,
   worktreeRemoteHead: async () => {
     if (disk.remote instanceof Error) {
       throw disk.remote;
@@ -128,9 +127,7 @@ const pickableMounts = async (): Promise<ReadonlyArray<PickableMount>> =>
         branch:
           (await diskBranchOf({
             view,
-            readStatus: async ({ worktreePath }) => ({
-              branch: disk.branches[worktreePath] ?? null,
-            }),
+            readBranch: async ({ worktreePath }) => disk.branches[worktreePath] ?? null,
           })) ?? view.branch,
         projectId: view.projectId,
         worktreePath: view.worktreePath,

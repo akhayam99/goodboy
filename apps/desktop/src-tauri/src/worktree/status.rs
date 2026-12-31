@@ -1,7 +1,8 @@
 use super::base::{base_candidates, normalized_base};
 use super::error::WorktreeError;
-use super::git::{git, read_in, GitRead};
+use super::git::{git, read_beside, read_in, GitRead};
 use super::types::{GitDistance, GitOperation, GitUnknownReason, GitWorkingTree, WorktreeStatus};
+use crate::branch_remote::BranchRemote;
 use std::path::{Path, PathBuf};
 
 #[tauri::command]
@@ -16,6 +17,61 @@ pub async fn worktree_status(
     .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?
 }
 
+#[tauri::command]
+pub async fn worktree_branch(worktree_path: String) -> Result<Option<String>, WorktreeError> {
+    tauri::async_runtime::spawn_blocking(move || worktree_branch_blocking(worktree_path))
+        .await
+        .map_err(|e| WorktreeError::Io(std::io::Error::other(e.to_string())))?
+}
+
+const REFTABLE_HEAD: &str = ".invalid";
+
+pub(crate) fn worktree_branch_blocking(
+    worktree_path: String,
+) -> Result<Option<String>, WorktreeError> {
+    let p = Path::new(&worktree_path);
+    if !p.exists() {
+        return Err(WorktreeError::RepoNotFound(worktree_path));
+    }
+    let named = crate::proc::git_head::branch_at(p).filter(|name| name != REFTABLE_HEAD);
+    Ok(named.or_else(|| current_branch_name(p)))
+}
+
+fn head_subject_of(cwd: &Path) -> Option<String> {
+    git(cwd, &["log", "-1", "--format=%s"])
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+fn own_state_of(cwd: &Path) -> (Option<StatusSnapshot>, Option<BranchRemote>) {
+    let snapshot = git(cwd, &["status", "--porcelain=v2", "--branch"])
+        .ok()
+        .map(|raw| parse_status_v2(&raw));
+    let remote = snapshot.as_ref().map(|found| remote_of_status(cwd, found));
+    (snapshot, remote)
+}
+
+fn remote_of_status(cwd: &Path, found: &StatusSnapshot) -> BranchRemote {
+    let branch = found.branch.as_deref();
+    if let (None, Some(name)) = (found.upstream.as_deref(), branch) {
+        if !crate::branch_remote::adopt_upstream(cwd, name) {
+            return crate::branch_remote::never_pushed();
+        }
+    }
+    crate::branch_remote::branch_remote(
+        cwd,
+        branch,
+        found
+            .upstream
+            .as_deref()
+            .map(|name| crate::branch_remote::ConfiguredUpstream {
+                name,
+                distance: found.upstream_ab,
+            }),
+    )
+}
+
 pub(crate) fn worktree_status_blocking(
     worktree_path: String,
     base_branch: Option<String>,
@@ -24,33 +80,13 @@ pub(crate) fn worktree_status_blocking(
     if !p.exists() {
         return Err(WorktreeError::RepoNotFound(worktree_path));
     }
-    let snapshot = git(p, &["status", "--porcelain=v2", "--branch"])
-        .ok()
-        .map(|raw| parse_status_v2(&raw));
+    let configured_base = normalized_base(base_branch.as_deref());
+    let (head_subject, (main_distance, (snapshot, remote))) = read_beside(
+        || head_subject_of(p),
+        || read_beside(|| base_distance(p, configured_base), || own_state_of(p)),
+    );
     let branch = snapshot.as_ref().and_then(|s| s.branch.clone());
-    if let (Some(found), Some(name)) = (snapshot.as_ref(), branch.as_deref()) {
-        if found.upstream.is_none() {
-            crate::branch_remote::ensure_upstream(p, name);
-        }
-    }
     let head = snapshot.as_ref().and_then(|s| s.head.clone());
-    let head_subject = git(p, &["log", "-1", "--format=%s"])
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty());
-    let remote = snapshot.as_ref().map(|found| {
-        crate::branch_remote::branch_remote(
-            p,
-            branch.as_deref(),
-            found
-                .upstream
-                .as_deref()
-                .map(|name| crate::branch_remote::ConfiguredUpstream {
-                    name,
-                    distance: found.upstream_ab,
-                }),
-        )
-    });
     let (upstream, upstream_distance) = match remote {
         None => (
             None,
@@ -65,13 +101,12 @@ pub(crate) fn worktree_status_blocking(
         .unwrap_or(GitWorkingTree::Unknown {
             reason: GitUnknownReason::StatusReadFailed,
         });
-    let configured_base = normalized_base(base_branch.as_deref());
     Ok(WorktreeStatus {
         branch,
         head,
         head_subject,
         upstream_distance,
-        main_distance: base_distance(p, configured_base),
+        main_distance,
         working_tree,
         upstream,
         in_progress: in_progress_operation(p),

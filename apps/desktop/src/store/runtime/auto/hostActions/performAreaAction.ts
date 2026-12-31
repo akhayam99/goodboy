@@ -3,7 +3,7 @@ import { formatError } from '@goodboy/ui';
 import type { MountId, SessionId, SessionMountView } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
 import { branchHeadSha, listProjectBranches } from '../../../../features/worktree/branchCleanup';
-import { worktreeRemoteHead, worktreeStatus } from '../../../../features/worktree/worktree';
+import { worktreeBranch, worktreeRemoteHead } from '../../../../features/worktree/worktree';
 import { areasNamedBy } from './areasNamedBy';
 import { areaToRename } from './areaToRename';
 import { nameOneOfAreas } from './nameOneOfAreas';
@@ -41,7 +41,7 @@ type DiskParams = {
 };
 
 const diskBranchOf = ({ view }: DiskParams): Promise<string | null> =>
-  readDiskBranch({ view, readStatus: worktreeStatus });
+  readDiskBranch({ view, readBranch: worktreeBranch });
 
 const renameOutcomeOf = async ({
   getState,

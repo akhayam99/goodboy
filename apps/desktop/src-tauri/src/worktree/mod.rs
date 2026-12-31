@@ -32,6 +32,7 @@ mod merge_state;
 mod orphans;
 mod person_commit;
 mod person_write;
+mod registered_on_disk;
 mod remove;
 mod restore;
 mod root;

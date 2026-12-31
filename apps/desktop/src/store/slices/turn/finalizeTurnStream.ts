@@ -4,7 +4,6 @@ import {
   listContextSlotsForSession,
   updateProviderRunStatus,
   updateSessionState,
-  upsertContextSlot,
 } from '@goodboy/db';
 import { turnAskedAtMsOf } from './askedAt/turnAskedAtMsOf';
 import type { TurnState } from '@goodboy/types';
@@ -12,11 +11,11 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { landingLiveKey } from '../../../features/chat/reveal/landingLiveKey';
 import { liveTextRegistry } from '../../../features/chat/reveal/liveTextRegistry';
 import { invokeAgentList } from '../../../features/workflows/workflows';
-import { worktreeChangedFiles } from '../../../features/worktree/worktree';
 import { recordProviderRun } from '../providers/recordProviderRun';
 import { routeQuestions } from '../../runtime/auto/routeQuestions';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutators';
+import { noteChangedFiles } from './noteChangedFiles';
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';
 import { resolveMountBaseBranch } from '../project-mounts/selectors';
 import { completeResolvedAgent } from './completeResolvedAgent';
@@ -26,8 +25,6 @@ import { turnSpanEndReason } from './turnSpanEndReason';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from '../sessions/sessionIndex';
 import type { TurnContext } from './turnContext';
-
-const FILES_TOUCHED_NUMSTAT_SLOT = 'files_touched_numstat';
 
 type Params = Readonly<{
   set: SetFn;
@@ -237,27 +234,12 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
       }
     }
     if (activeMount !== undefined && !isSessionDirScope && copyPath === null) {
-      try {
-        const changed = await worktreeChangedFiles({
-          worktreePath: workingDir,
-          baseBranch: resolveMountBaseBranch({
-            mount: activeMount,
-            projects: get().projects,
-          }),
-        });
-        await upsertContextSlot(
-          tauriDatabase,
-          sessionId,
-          { key: FILES_TOUCHED_NUMSTAT_SLOT, value: changed.numstat, enabled: true },
-          'summarizer',
-        );
-        const refreshedSlots = await listContextSlotsForSession(tauriDatabase, sessionId);
-        set((state) => ({
-          sessionSlots: { ...state.sessionSlots, [sessionId]: refreshedSlots },
-        }));
-      } catch (e) {
-        console.error('files_touched_numstat slot write failed', e);
-      }
+      void noteChangedFiles({
+        set,
+        sessionId,
+        worktreePath: workingDir,
+        baseBranch: resolveMountBaseBranch({ mount: activeMount, projects: get().projects }),
+      });
     }
   } catch (e) {
     console.error('autoPopulateContext failed', e);

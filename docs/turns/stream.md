@@ -29,8 +29,13 @@ A process can print more than one `done`, and a new turn can start up to 15
 minutes after the first. `createTurnResultWatch`
 (`features/chat/turnResultWatch.ts`) arms a timer on every `done`:
 
-- **5 s** (`TURN_END_MS.grace`) when the turn closed its work (a step-done or
-  cluster-done marker, or a blocking question), or no tool moved to the
+- **0.6 s** (`TURN_END_MS.answered`) when the segment ended with words and
+  nothing in it can report back later. This is the whole wait a person has
+  after an answer, so it stays short.
+- **5 s** (`TURN_END_MS.grace`) when the segment had no words, or a tool may
+  still report (`mayKeepWorking`: a helper agent, a watch, `run_in_background`,
+  a result that speaks of the background), and the work is closed (a step-done
+  or cluster-done marker, or a blocking question) or no tool moved to the
   background.
 - **12 min** (`TURN_END_MS.background`) when a tool moved to the background and
   the work is not closed. Claude wakes the agent with a new turn when the task

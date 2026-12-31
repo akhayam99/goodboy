@@ -55,6 +55,17 @@ describe('autoLiveRowOf', () => {
     expect(row).toMatchObject({ state: 'working', phrase: 'Deciding what to do next' });
   });
 
+  it('says it from the click, before the Lead has the prompt', () => {
+    const at = { rootTurn: null, rootAgent: AGENT, lastItem: undefined, project: null };
+    const view = aView({ phase: 'answering' });
+
+    expect(autoLiveRowOf({ ...at, view })).toBeNull();
+    expect(autoLiveRowOf({ ...at, view, isPromptTaken: true })).toEqual({
+      state: 'working',
+      phrase: 'Deciding what to do next',
+    });
+  });
+
   it('says Thinking while the Lead turn runs with no tool', () => {
     const row = autoLiveRowOf({
       view: aView({ phase: 'deciding' }),

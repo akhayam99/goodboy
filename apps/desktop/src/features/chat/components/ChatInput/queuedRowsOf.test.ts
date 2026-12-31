@@ -220,6 +220,13 @@ describe('queuedRowsOf', () => {
     ]);
   });
 
+  it('leaves a prompt a free Lead just took to the chat, before and after it is stored', () => {
+    const direct = turn('d1', { status: 'sending', isDirect: true });
+    const view = aView({ phase: 'answering', pendingMessages: [message('a', 0, direct.content)] });
+
+    expect(queuedRowsOf({ queue: [direct], view, ...AT_REST })).toEqual([]);
+  });
+
   it('hides a sending message once its text is in the transcript, so it never shows twice', () => {
     const written = turn('w1', { status: 'sending', isDirect: true, isTextShown: true });
 

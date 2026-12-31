@@ -1,11 +1,11 @@
 use super::{
     distance_between, git_dir_of, in_progress_operation, parse_status_v2, read_working_tree,
-    rev_list_left_right, worktree_status_blocking, StatusSnapshot,
+    rev_list_left_right, worktree_branch_blocking, worktree_status_blocking, StatusSnapshot,
 };
 use crate::worktree::base::resolve_base;
 use crate::worktree::commits::{worktree_abort_rebase_blocking, worktree_commits_blocking};
 use crate::worktree::create::worktree_create_blocking;
-use crate::worktree::git::{git, git_argv_log};
+use crate::worktree::git::{git, git_argv_log, read_beside};
 use crate::worktree::types::{
     CreateArgs, CreatedWorktree, GitDistance, GitOperation, GitUnknownReason, GitWorkingTree,
 };
@@ -158,6 +158,68 @@ fn status_reads_a_configured_base_with_three_git_spawns() {
     );
     assert_eq!(status.in_progress, None);
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_branch_nobody_pushed_costs_one_process_more_and_never_reads_the_config() {
+    let root = init_repo("status-never-pushed");
+    commit(&root, "base.txt", "base", "base");
+    push_to_new_remote(&root);
+    git_ok(&root, &["checkout", "--no-track", "-b", "feature"]);
+    commit(&root, "feature.txt", "feature", "feature");
+
+    git_argv_log::reset();
+    let status =
+        worktree_status_blocking(root.to_string_lossy().into_owned(), Some("main".into())).unwrap();
+    let spawned = git_argv_log::recorded();
+
+    assert_eq!(spawned.len(), 4, "git argv: {spawned:?}");
+    assert_eq!(status.upstream, None);
+    assert_eq!(
+        status.upstream_distance,
+        GitDistance::Unknown {
+            reason: GitUnknownReason::NoUpstream
+        }
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn independent_reads_run_side_by_side() {
+    let meeting = std::sync::Barrier::new(2);
+
+    let (beside, own) = read_beside(
+        || {
+            meeting.wait();
+            "beside"
+        },
+        || {
+            meeting.wait();
+            "own"
+        },
+    );
+
+    assert_eq!((beside, own), ("beside", "own"));
+}
+
+#[test]
+fn the_branch_of_a_folder_is_read_without_a_process() {
+    let root = init_repo("branch-of-folder");
+    commit(&root, "base.txt", "base", "base");
+    git_ok(&root, &["checkout", "-b", "ak/ledger-export"]);
+    let path = root.to_string_lossy().into_owned();
+
+    git_argv_log::reset();
+    assert_eq!(
+        worktree_branch_blocking(path.clone()).unwrap().as_deref(),
+        Some("ak/ledger-export")
+    );
+    assert!(git_argv_log::recorded().is_empty());
+
+    git_ok(&root, &["checkout", "--detach"]);
+    assert_eq!(worktree_branch_blocking(path.clone()).unwrap(), None);
+    std::fs::remove_dir_all(root).unwrap();
+    assert!(worktree_branch_blocking(path).is_err());
 }
 
 #[test]

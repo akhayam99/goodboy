@@ -484,6 +484,7 @@ export const storySpies = {
   ),
   removeSessionDirectory: vi.fn(async (_args: unknown) => undefined),
   worktreeStatus: vi.fn(async (_path: string) => cleanWorkingTree),
+  worktreeBranch: vi.fn(async (_args: WorktreeBaseArgs): Promise<string | null> => null),
   gitCommonDirectory: vi.fn(
     async (_args: { readonly repoPath: string }): Promise<string | null> => null,
   ),

@@ -7,6 +7,7 @@ import {
 import type { AgentId, ProviderRunId, TurnEvent } from '@goodboy/types';
 import { isTurnActivity } from './isTurnActivity';
 import { lingeringTurns } from './lingeringTurns';
+import { mayKeepWorking } from './mayKeepWorking';
 import { TURN_END_MS } from './turnEndGrace';
 
 type Params = {
@@ -22,6 +23,25 @@ type ObserveParams = {
 
 type TextParams = {
   readonly text: string;
+};
+
+type WaitParams = {
+  readonly isClosed: boolean;
+  readonly isAnswered: boolean;
+  readonly hasBackgroundTask: boolean;
+  readonly canReportLater: boolean;
+};
+
+const waitMsOf = ({
+  isClosed,
+  isAnswered,
+  hasBackgroundTask,
+  canReportLater,
+}: WaitParams): number => {
+  if (hasBackgroundTask && !isClosed) {
+    return TURN_END_MS.background;
+  }
+  return isAnswered && !canReportLater ? TURN_END_MS.answered : TURN_END_MS.grace;
 };
 
 type ArmParams = {
@@ -49,6 +69,7 @@ export const createTurnResultWatch = ({ runId, agentId, stop, finish }: Params) 
   let timer: ReturnType<typeof setTimeout> | null = null;
   let text = '';
   let hasBackgroundTask = false;
+  let canReportLater = false;
   let isAfterResult = false;
 
   const clear = (): void => {
@@ -88,13 +109,17 @@ export const createTurnResultWatch = ({ runId, agentId, stop, finish }: Params) 
     if (mentionsBackground({ event })) {
       hasBackgroundTask = true;
     }
+    if (mayKeepWorking({ event })) {
+      canReportLater = true;
+    }
     if (event.kind !== 'done') {
       return;
     }
     isAfterResult = true;
     const isClosed = isClosingText({ text });
+    const isAnswered = text.trim() !== '';
     text = '';
-    arm({ waitMs: isClosed || !hasBackgroundTask ? TURN_END_MS.grace : TURN_END_MS.background });
+    arm({ waitMs: waitMsOf({ isClosed, isAnswered, hasBackgroundTask, canReportLater }) });
   };
 
   return { observe, clear };

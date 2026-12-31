@@ -98,11 +98,11 @@ export type RealAutoPortsDeps = Readonly<{
   repoDefaultBaseBranch: DefaultBranchReader;
   worktreeStatus: (params: StatusParams) => Promise<
     Readonly<{
-      branch: string | null;
       upstreamDistance?: GitDistance;
       mainDistance?: GitDistance;
     }>
   >;
+  worktreeBranch: (params: BranchOfParams) => Promise<string | null>;
   worktreeRemoteHead: RemoteHeadReaders['remoteHeadOf'];
   listLiveRunIds: () => Promise<ReadonlySet<string>>;
   isPlanApprovalRequired: () => boolean;
@@ -302,7 +302,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
         (await deps.loadSessionMounts({ sessionId })).map(async (view) =>
           pickableOf({
             view,
-            diskBranch: await diskBranchOf({ view, readStatus: deps.worktreeStatus }),
+            diskBranch: await diskBranchOf({ view, readBranch: deps.worktreeBranch }),
             setupFact: await readMountSetupFact({ get: deps.getState, mountId: view.id }),
           }),
         ),
@@ -374,7 +374,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readRemoteHead: (params) =>
       readRemoteHead({
         readers: {
-          branchOf: async (found) => (await deps.worktreeStatus(found)).branch,
+          branchOf: deps.worktreeBranch,
           remoteHeadOf: deps.worktreeRemoteHead,
         },
         params,

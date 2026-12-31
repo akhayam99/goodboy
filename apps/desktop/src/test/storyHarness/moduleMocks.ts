@@ -191,6 +191,7 @@ export const worktreeModuleMock = () => ({
   carryIntoWorktree: vi.fn(async () => []),
   worktreeSetupProposal: vi.fn(async () => null),
   worktreeStatus: (path: string) => storySpies.worktreeStatus(path),
+  worktreeBranch: storySpies.worktreeBranch,
   gitCommonDirectory: (args: { readonly repoPath: string }) => storySpies.gitCommonDirectory(args),
   worktreeGitDirectory: ({ worktreePath }: WorktreeBaseArgs) =>
     storySpies.worktreeGitDirectory({ worktreePath }),

@@ -13,12 +13,12 @@ const REFLOG_CHUNK: u64 = 8192;
 const MAX_CACHED_RENAMES: usize = 256;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct GitDirs {
-    head_dir: PathBuf,
-    common_dir: PathBuf,
+pub(crate) struct GitDirs {
+    pub(crate) head_dir: PathBuf,
+    pub(crate) common_dir: PathBuf,
 }
 
-fn resolve_from(base: &Path, value: &str) -> PathBuf {
+pub(crate) fn resolve_from(base: &Path, value: &str) -> PathBuf {
     let path = Path::new(value.trim());
     if path.is_absolute() {
         return path.to_path_buf();
@@ -26,7 +26,7 @@ fn resolve_from(base: &Path, value: &str) -> PathBuf {
     base.join(path)
 }
 
-fn dirs_of_dot_git(owner: &Path, dot_git: &Path) -> Option<GitDirs> {
+pub(crate) fn dirs_of_dot_git(owner: &Path, dot_git: &Path) -> Option<GitDirs> {
     if dot_git.is_dir() {
         return Some(GitDirs {
             head_dir: dot_git.to_path_buf(),

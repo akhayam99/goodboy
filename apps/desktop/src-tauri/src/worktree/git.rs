@@ -107,6 +107,30 @@ pub(crate) fn git(cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
     Ok(Git::new().cwd(cwd).args(args).batch_auth().stdout()?)
 }
 
+pub(super) fn read_beside<Beside: Send, Own>(
+    beside: impl FnOnce() -> Beside + Send,
+    own: impl FnOnce() -> Own,
+) -> (Beside, Own) {
+    std::thread::scope(|scope| {
+        let running = scope.spawn(|| {
+            let read = beside();
+            #[cfg(test)]
+            let read = (read, git_argv_log::recorded());
+            read
+        });
+        let own = own();
+        let read = running
+            .join()
+            .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+        #[cfg(test)]
+        let read = {
+            git_argv_log::keep(read.1);
+            read.0
+        };
+        (read, own)
+    })
+}
+
 const PLAIN_PATHS: [&str; 2] = ["-c", "core.quotepath=false"];
 
 pub(crate) fn git_plain_paths(cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
@@ -151,6 +175,10 @@ pub(crate) mod git_argv_log {
             log.borrow_mut()
                 .push(args.iter().map(|arg| (*arg).to_string()).collect())
         });
+    }
+
+    pub(crate) fn keep(spawned: Vec<Vec<String>>) {
+        RECORDED.with(|log| log.borrow_mut().extend(spawned));
     }
 
     pub(crate) fn reset() {

@@ -546,6 +546,7 @@
     "workspaces_with_unread",
     "worktree_abort_rebase",
     "worktree_blame_line",
+    "worktree_branch",
     "worktree_branch_holder",
     "worktree_branch_merge_state",
     "worktree_candidate_landings",

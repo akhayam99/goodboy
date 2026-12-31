@@ -707,6 +707,7 @@ pub fn run() {
             history::resolve_copy_prepare,
             history::history_copy_git_dirs,
             worktree::worktree_diff_working,
+            worktree::worktree_branch,
             worktree::worktree_status,
             worktree::worktree_lead_edit_apply,
             worktree::worktree_lead_edit_undo,

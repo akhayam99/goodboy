@@ -32,6 +32,16 @@ A branch cut from a remote-tracking ref (`worktree add -b <b> <path> origin/main
 
 Goodboy keeps a session branch tracking origin when the remote branch exists, so a plain `git push` works in the terminal. `branch_remote::ensure_upstream` sets it after every push (`git_push`, `git_push_with_lease`, branch restore) and on every `worktree_status` read, only when the branch has no upstream, HEAD is attached and `refs/remotes/origin/<branch>` exists. It is local only: no fetch, no push, no commit moves.
 
+### A git process costs a person time
+
+On Windows one git process takes about 130 ms, so what runs between a prompt and
+the agent counts processes. `worktree_branch` reads the branch from `HEAD`, and
+`worktree_inspect` proves a healthy linked worktree from the files git keeps
+(`registered_on_disk`); anything unusual goes to git. `worktree_status` runs its
+independent reads side by side (`read_beside`). Nothing is remembered between
+two prompts, so nothing can be stale.
+`apps/desktop/src/store/store.sqlite-lead-turn-speed.test.ts` fails when the wait grows past a second.
+
 ### A commit list and its count share one base
 
 `worktree_status` (`mainDistance`) and `worktree_commits` take the mount's resolved base branch, and a caller that holds it passes it to `listBranchCommits` (`useSessionDiff`, `loadHistoryDraft`, `collectReportDiffEvidence`). Without it Rust uses the repository default and the numbers disagree.

@@ -9,7 +9,7 @@ type Params = {
   readonly view: AutoTreeView;
 };
 
-const DECIDING_TEXT = 'Deciding what to do next';
+export const DECIDING_TEXT = 'Deciding what to do next';
 
 const STARTING_TEXT = 'Starting agents';
 
