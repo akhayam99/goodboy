@@ -104,13 +104,13 @@ const listed = ({ files }: Pick<FilesParams, 'files'>): string =>
 
 const fit = async ({ id, files }: FilesParams): Promise<Answer> => {
   const ref = await refOf({ id });
-  const { bound = '' } = await run({ op: 'facts', ref, option: 'attach', to: '' });
+  const { bound = '' } = await run({ op: 'facts', ref, expect: 'attach', to: '' });
   return run({ op: 'fits', ref, expect: bound, text: listed({ files }), to: '' });
 };
 
 const send = async ({ id, files, between }: SendParams): Promise<Answer> => {
   const ref = await refOf({ id });
-  const { bound = '' } = await run({ op: 'facts', ref, option: 'attach', to: '' });
+  const { bound = '' } = await run({ op: 'facts', ref, expect: 'attach', to: '' });
   const text = listed({ files });
   const { goal = '' } = await run({ op: 'fits', ref, expect: bound, text, to: '' });
   for (const [at, { body }] of files.entries()) {
@@ -268,7 +268,7 @@ describe('a file put into a field', () => {
     document.body.innerHTML = `<div id="around" class="dropzone"><form method="post"
       action="https://northwind.test/upload"><input type="file" id="one" aria-label="Report"></form></div>`;
     const factsNow = async () =>
-      (await run({ op: 'facts', ref: await refOf({ id }), option: 'attach', to: '' })).control;
+      (await run({ op: 'facts', ref: await refOf({ id }), expect: 'attach', to: '' })).control;
 
     expect(await factsNow()).toMatchObject({
       name: 'Report',
@@ -334,5 +334,14 @@ describe('a file handed to a place with no field', () => {
   it('says so when a zone or an editor takes no file', async () => {
     expect(await send({ id: 'zone', files: [SHOT] })).toEqual({ error: 'not_dropped' });
     expect(await send({ id: 'note', files: [SHOT] })).toEqual({ error: 'not_dropped' });
+  });
+
+  it('reads a choice called attach as a choice and not as a file', async () => {
+    document.body.innerHTML = `
+      <form><select id="plan-next" aria-label="Next">
+        <option>Team</option><option>attach</option></select><input type="file"></form>`;
+    const ref = await refOf({ id: 'plan-next' });
+    const { control } = await run({ op: 'facts', ref, option: 'attach', to: '' });
+    expect(control).toMatchObject({ tag: 'select', picks: 'attach' });
   });
 });
