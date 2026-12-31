@@ -11,7 +11,9 @@ export const beginTeamTurn = ({ set, get }: SliceDeps) => {
     if (turns.some(({ status }) => status === 'running')) {
       return false;
     }
-    const kept = turns.filter(({ status }) => status === 'done');
+    const kept = turns.filter(
+      ({ status, look }) => status === 'done' || (look !== null && look.account !== null),
+    );
     set((state) => ({
       teamChats: { ...state.teamChats, [key]: [...kept, turn].slice(-MAX_TURNS) },
     }));

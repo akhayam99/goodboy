@@ -21,6 +21,7 @@ type Params = {
 const HAND_OVER: ReadonlyArray<string> = ['lead.send', 'session.startRun', 'session.start'];
 const PAGE_LINK = 'browser.openLink';
 const OPEN_ASK = 'list.ask';
+const OPEN_LOOK = 'list.look';
 const NAMED_WORDS: ReadonlySet<string> = new Set([
   'session',
   'sessions',
@@ -59,10 +60,12 @@ export const turnShortlistOf = ({
   const kept = isNamed
     ? ranked
     : ranked.filter((tool) => !HAND_OVER.includes(tool) || tool === handOver);
+  const askKey = askKeyOnScreenOf({ state });
   const isPageShown = selectGridTool({ state, kind: 'browser' }) !== null;
   const onScreen = [
     ...(isPageShown ? [PAGE_LINK] : []),
-    ...(askKeyOnScreenOf({ state }) === null ? [] : [OPEN_ASK]),
+    ...(askKey === null ? [] : [OPEN_ASK]),
+    ...(askKey?.startsWith('thread:') === true ? [OPEN_LOOK] : []),
   ];
   const listed = [...kept, ...onScreen.filter((tool) => !kept.includes(tool))];
   const before = (context?.turns.at(-1)?.tools ?? []).filter(

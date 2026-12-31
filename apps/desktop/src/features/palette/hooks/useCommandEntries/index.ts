@@ -20,6 +20,7 @@ import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES, formerNamesOf } from '../../../../shared/utils/names';
 import { switchMaterial, useAppliedMaterial } from '../../../../shared/lib/material';
 import { switchTheme, useThemeStore } from '../../../../shared/lib/theme';
+import { askKeyOnScreenOf } from '../../../commands/askKeyOnScreenOf';
 import { classifyAgent } from '../../../session/agent-kind';
 import { useLensDestinations } from '../../../session/hooks/useLensDestinations';
 import { requestNewSession } from '../../../session/requestNewSession';
@@ -56,6 +57,7 @@ import { isAskStreaming } from '../../../../store/slices/ask/isAskStreaming';
 import { selectIsAskOpen } from '../../../../store/slices/ask/selectIsAskOpen';
 import { artifactEntries } from '../../sources/artifactEntries';
 import { sessionEntries } from '../../sources/sessionEntries';
+import { lookIntoEntries } from '../../sources/lookIntoEntries';
 import { markAllReadEntries } from '../../sources/markAllReadEntries';
 import { refreshMailEntries } from '../../sources/refreshMailEntries';
 import { dockPanelEntries } from '../../sources/dockPanelEntries';
@@ -169,6 +171,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const stageMaximizedId = useAppStore((s) =>
     s.currentWorkspaceId === null ? null : (s.shellStageMaximized[s.currentWorkspaceId] ?? null),
   );
+  const askKey = useAppStore((state) => askKeyOnScreenOf({ state }));
   const unreadSessionIds = useUnreadSessionIds({ sessions });
   const { showToast } = useToast();
   const innerColumn = useCurrentInnerColumn();
@@ -220,6 +223,13 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...stopEntries);
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
+    out.push(
+      ...lookIntoEntries({
+        askKey,
+        onRefused: ({ refusal }) =>
+          showToast({ kind: 'warning', title: "Couldn't look into it", message: refusal.reason }),
+      }),
+    );
     out.push(...refreshMailEntries({ workspaceId: currentWorkspace?.id ?? null, hasMailbox }));
     out.push(...dockPanelEntries({ grid: dockGrid, workspaceId: dockWorkspaceId }));
     out.push(
@@ -466,6 +476,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     navigate,
     reportError,
     markSessionsRead,
+    askKey,
     hasMailbox,
     dockGrid,
     dockWorkspaceId,

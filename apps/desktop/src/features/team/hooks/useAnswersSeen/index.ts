@@ -4,6 +4,8 @@ import { useAppStore } from '../../../../store';
 import { NO_TEAM_ASIDE } from '../../../../store/slices/team/NO_TEAM_ASIDE';
 import { teamThreadKeyOf } from '../../../../store/slices/team/teamThreadKeyOf';
 import type { TeamThreadParams } from '../../../../store/slices/team/types';
+import { lookNoticeKeyOf } from '../../bug/lookNoticeKeyOf';
+import { quietLookNotice } from '../../bug/quietLookNotice';
 import { settledAnswersOf } from '../../view/settledAnswersOf';
 
 type Params = TeamThreadParams & {
@@ -15,6 +17,10 @@ export const useAnswersSeen = ({ workspaceId, channelId, threadTs, isShown }: Pa
   const isLookedAt = isWindowFocused && isShown;
   const key = teamThreadKeyOf({ workspaceId, channelId, threadTs });
   const turns = useAppStore((state) => state.teamChats[key]);
+  const noticeKey = lookNoticeKeyOf({ workspaceId, channelId, threadTs });
+  const hasNotice = useAppStore((state) =>
+    state.notifications.some((line) => line.coalesceKey === noticeKey && !line.read),
+  );
 
   useEffect(() => {
     if (!isLookedAt || turns === undefined) {
@@ -26,4 +32,10 @@ export const useAnswersSeen = ({ workspaceId, channelId, threadTs, isShown }: Pa
       putTeamAside({ workspaceId, channelId, threadTs, seen });
     }
   }, [isLookedAt, turns, key, workspaceId, channelId, threadTs]);
+
+  useEffect(() => {
+    if (isLookedAt && hasNotice) {
+      void quietLookNotice({ workspaceId, channelId, threadTs });
+    }
+  }, [isLookedAt, hasNotice, workspaceId, channelId, threadTs]);
 };

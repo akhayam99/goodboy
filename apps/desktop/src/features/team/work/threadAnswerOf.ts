@@ -14,7 +14,6 @@ import { handleTableOf } from '../../voice/tools/handleTableOf';
 import { confinedRoutingOf } from '../../workspace-chat/confinedRoutingOf';
 import { TEAM_TALK } from '../rows/TEAM_TALK';
 import { cancelThreadRead } from './cancelThreadRead';
-import { HERE_KEY } from './HERE_KEY';
 import { isThreadPublic } from './isThreadPublic';
 import { linkedThreadsOf } from './linkedThreadsOf';
 import { lookBlocksOf } from './lookBlocksOf';
@@ -25,11 +24,12 @@ import { readCodeNeed } from './readCodeNeed';
 import { readThreadNeed } from './readThreadNeed';
 import type { TeamChatTurn, TeamThreadText } from './teamChatTypes';
 import { THREAD_LOOK_LIMITS } from './THREAD_LOOK_LIMITS';
-import type { LookResult, LookSource } from './threadLookTypes';
+import type { LookResult } from './threadLookTypes';
 import { threadOfferOf } from './threadOfferOf';
 import { threadPersonLineOf } from './threadPersonLineOf';
 import { threadQuoteOf } from './threadQuoteOf';
 import { threadSaidOf } from './threadSaidOf';
+import { threadSourceOf } from './threadSourceOf';
 import { threadSystemPromptOf } from './threadSystemPromptOf';
 import { withLookSources } from './withLookSources';
 import { withoutMeetings } from './withoutMeetings';
@@ -60,8 +60,6 @@ type FailedParams = { readonly message: string };
 
 type ResultParams = { readonly result: LookResult };
 
-type CoverParams = { readonly cover: string | null };
-
 const { rounds, reads, codeReads, lookMs, answerMs } = THREAD_LOOK_LIMITS;
 const MAX_QUESTION = 2000;
 const NO_QUESTION = 'Write a question about this thread.';
@@ -82,14 +80,6 @@ const REFUSED_ACCOUNT: LookResult = {
   sources: [],
   isMeeting: false,
 };
-
-const threadSourceOf = ({ cover }: CoverParams): LookSource => ({
-  key: HERE_KEY,
-  label: cover === null ? 'This thread' : `${cover.charAt(0).toUpperCase()}${cover.slice(1)}`,
-  read: 'whole',
-  place: null,
-  replaces: [],
-});
 
 export const threadAnswerOf = async ({
   workspaceId,

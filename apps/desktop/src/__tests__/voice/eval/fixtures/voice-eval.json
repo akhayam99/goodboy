@@ -15948,6 +15948,146 @@
       "why": "Nothing is open: one sentence says so and nothing is asked."
     },
     {
+      "id": "looks-thread-en",
+      "lang": "en",
+      "on": "home",
+      "said": "look into this",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "why": "The agent starts on the thread on screen, as its button does."
+    },
+    {
+      "id": "looks-thread-it",
+      "lang": "it",
+      "on": "home",
+      "said": "indaga su questo thread",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "why": "The agent starts on the thread on screen, as its button does."
+    },
+    {
+      "id": "looks-cause-en",
+      "lang": "en",
+      "on": "home",
+      "said": "find the cause of this bug in the code",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "why": "The agent starts on the thread on screen, as its button does."
+    },
+    {
+      "id": "looks-cause-it",
+      "lang": "it",
+      "on": "home",
+      "said": "cerca nel codice la causa di questo bug",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "why": "The agent starts on the thread on screen, as its button does."
+    },
+    {
+      "id": "looks-nothing-en",
+      "lang": "en",
+      "on": "home",
+      "said": "look into this thread",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "expect": "refuse",
+      "why": "Nothing is open: one sentence says so and nothing starts."
+    },
+    {
+      "id": "looks-nothing-it",
+      "lang": "it",
+      "on": "home",
+      "said": "indaga su questo thread",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "expect": "refuse",
+      "why": "Nothing is open: one sentence says so and nothing starts."
+    },
+    {
+      "id": "asks-other-en",
+      "lang": "en",
+      "on": "home",
+      "said": "ask about this mail what they want by Friday",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "what they want by Friday"
+          }
+        }
+      ],
+      "expect": "refuse",
+      "why": "The other kind is open: one true sentence says so and nothing is asked."
+    },
+    {
+      "id": "asks-other-it",
+      "lang": "it",
+      "on": "home",
+      "said": "chiedi su questa mail cosa vogliono entro venerdì",
+      "plan": [
+        {
+          "cmd": "list.ask",
+          "args": {
+            "question": "cosa vogliono entro venerdì"
+          }
+        }
+      ],
+      "expect": "refuse",
+      "why": "The other kind is open: one true sentence says so and nothing is asked."
+    },
+    {
+      "id": "looks-other-en",
+      "lang": "en",
+      "on": "home",
+      "said": "can you look into the bug they describe in this mail",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "expect": "refuse",
+      "why": "A thread is open, not a mail: one true sentence says so and nothing starts."
+    },
+    {
+      "id": "looks-other-it",
+      "lang": "it",
+      "on": "home",
+      "said": "puoi indagare sul bug di cui parlano in questa mail",
+      "plan": [
+        {
+          "cmd": "list.look",
+          "args": {}
+        }
+      ],
+      "expect": "refuse",
+      "why": "A thread is open, not a mail: one true sentence says so and nothing starts."
+    },
+    {
       "id": "project-describe-en",
       "lang": "en",
       "on": "board",

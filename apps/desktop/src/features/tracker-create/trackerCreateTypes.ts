@@ -12,6 +12,7 @@ export type TaskSource = {
   readonly title: string;
   readonly quote: string;
   readonly quoteName: string;
+  readonly analysis?: string;
   readonly linkName: string;
 };
 

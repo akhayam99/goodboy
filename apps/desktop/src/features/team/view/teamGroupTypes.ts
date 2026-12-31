@@ -7,6 +7,7 @@ type OpenParams = {
   readonly group: TeamGroupKey;
   readonly isReplying?: boolean;
   readonly isAsking?: boolean;
+  readonly isLooking?: boolean;
 };
 
 export type TeamOpen = (params: OpenParams) => void;

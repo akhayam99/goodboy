@@ -1,6 +1,6 @@
-use super::git::{commit_ref_exists, git};
+use super::git::{commit_ref_exists, git, is_commit_ref, read_in, GitRead};
 use super::inspect::parse_porcelain;
-use super::status::current_branch_name;
+use super::status::read_branch_name;
 use super::types::BranchIntegration;
 use std::path::Path;
 
@@ -76,8 +76,11 @@ pub(super) fn normalized_base(base: Option<&str>) -> Option<&str> {
 }
 
 pub(crate) fn resolve_origin_head(cwd: &Path) -> Option<String> {
-    git(cwd, &["symbolic-ref", "refs/remotes/origin/HEAD"])
-        .ok()
+    read_origin_head(&read_in(cwd))
+}
+
+fn read_origin_head(read: &GitRead) -> Option<String> {
+    read(&["symbolic-ref", "refs/remotes/origin/HEAD"])
         .map(|output| output.trim().to_string())
         .and_then(|reference| {
             reference
@@ -89,22 +92,26 @@ pub(crate) fn resolve_origin_head(cwd: &Path) -> Option<String> {
 
 pub(super) const KNOWN_DEFAULT_BRANCHES: [&str; 3] = ["main", "master", "develop"];
 
-fn main_checkout_branch(cwd: &Path, allow_own: bool) -> Option<String> {
-    let listing = git(cwd, &["worktree", "list", "--porcelain"]).ok()?;
+fn main_checkout_branch(read: &GitRead, allow_own: bool) -> Option<String> {
+    let listing = read(&["worktree", "list", "--porcelain"])?;
     let checkout = parse_porcelain(&listing)
         .into_iter()
         .find(|entry| entry.is_main)?
         .branch?;
-    match !allow_own && current_branch_name(cwd).as_deref() == Some(checkout.as_str()) {
+    match !allow_own && read_branch_name(read).as_deref() == Some(checkout.as_str()) {
         true => None,
         false => Some(checkout),
     }
 }
 
 pub(crate) fn default_base_name(cwd: &Path, allow_own_checkout: bool) -> Option<String> {
-    base_candidates_with(cwd, None, allow_own_checkout)
+    read_default_base(&read_in(cwd), allow_own_checkout)
+}
+
+pub(crate) fn read_default_base(read: &GitRead, allow_own_checkout: bool) -> Option<String> {
+    default_candidates(read, allow_own_checkout)
         .into_iter()
-        .find(|candidate| commit_ref_exists(cwd, candidate))
+        .find(|candidate| is_commit_ref(read, candidate))
         .map(|candidate| {
             candidate
                 .strip_prefix("origin/")
@@ -125,19 +132,23 @@ pub(super) fn base_candidates_with(
     if let Some(base) = configured_base {
         return vec![format!("origin/{base}"), base.to_string()];
     }
+    default_candidates(&read_in(cwd), allow_own_checkout)
+}
+
+fn default_candidates(read: &GitRead, allow_own_checkout: bool) -> Vec<String> {
     let mut candidates = Vec::new();
     let mut add = |candidate: String| {
         if candidates.iter().all(|existing| existing != &candidate) {
             candidates.push(candidate);
         }
     };
-    if let Some(base) = resolve_origin_head(cwd) {
+    if let Some(base) = read_origin_head(read) {
         add(format!("origin/{base}"));
         add(base);
     }
     let own = match allow_own_checkout {
         true => None,
-        false => current_branch_name(cwd),
+        false => read_branch_name(read),
     };
     let known: Vec<&str> = KNOWN_DEFAULT_BRANCHES
         .into_iter()
@@ -149,7 +160,7 @@ pub(super) fn base_candidates_with(
     for name in &known {
         add((*name).to_string());
     }
-    if let Some(base) = main_checkout_branch(cwd, allow_own_checkout) {
+    if let Some(base) = main_checkout_branch(read, allow_own_checkout) {
         add(format!("origin/{base}"));
         add(base);
     }

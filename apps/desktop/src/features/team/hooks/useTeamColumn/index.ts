@@ -25,10 +25,14 @@ type Params = {
 
 type DraftParams = { readonly turnId: string };
 
-type SheetParams = { readonly sheet: TeamSheet | null };
+type SheetParams = {
+  readonly sheet: TeamSheet | null;
+  readonly turnId?: string | null;
+};
 
 export type TeamColumn = {
   readonly sheet: TeamSheet | null;
+  readonly sheetTurnId: string | null;
   readonly isFormOpen: boolean;
   readonly mendAsks: number;
   readonly replyFocus: number;
@@ -57,6 +61,7 @@ export const useTeamColumn = ({
 }: Params): TeamColumn => {
   const place = { workspaceId, channelId, threadTs };
   const [sheet, setSheet] = useState<TeamSheet | null>(null);
+  const [sheetTurnId, setSheetTurnId] = useState<string | null>(null);
   const [isMade, setIsMade] = useState(false);
   const [askFocus, setAskFocus] = useState(0);
   const [mendAsks, setMendAsks] = useState(0);
@@ -86,8 +91,9 @@ export const useTeamColumn = ({
   };
   const hasQuestion = (): boolean =>
     (useAppStore.getState().teamAsides[teamThreadKeyOf(place)]?.question ?? '').trim() !== '';
-  const putSheet = ({ sheet: next }: SheetParams): void => {
+  const putSheet = ({ sheet: next, turnId = null }: SheetParams): void => {
     setIsMade(false);
+    setSheetTurnId(turnId);
     setSheet(next);
   };
   const uncoverReply = (): void => {
@@ -135,6 +141,7 @@ export const useTeamColumn = ({
 
   return {
     sheet,
+    sheetTurnId,
     isFormOpen: aside.isOpen && sheet !== null && !isMade,
     mendAsks,
     replyFocus,

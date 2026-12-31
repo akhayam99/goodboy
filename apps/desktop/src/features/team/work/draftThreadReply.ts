@@ -1,6 +1,7 @@
 import { harmlessMentionsOf } from '@goodboy/core/harmlessMentionsOf';
 import { untrustedBlock } from '@goodboy/core/untrustedBlock';
 import type { ProviderId } from '@goodboy/types';
+import { hasForeignPath } from '../../../shared/utils/hasForeignPath';
 import { cutText } from '../../../shared/utils/maskSecrets/cutText';
 import { cleanAnswerText } from '../../mail/work/cleanAnswerText';
 import { hasForeignLink } from '../../mail/work/hasForeignLink';
@@ -20,6 +21,7 @@ import { noReaderLineOf } from '../../voice/privateReads/noReaderLineOf';
 import { TEAM_TALK } from '../rows/TEAM_TALK';
 import { draftSourcesOf } from './draftSourcesOf';
 import { hasPrivateFact } from './hasPrivateFact';
+import { isTurnTold } from './isTurnTold';
 import { NO_THREAD_READER } from './NO_THREAD_READER';
 import type { TeamChatTurn, TeamThreadText } from './teamChatTypes';
 import { threadPersonLineOf } from './threadPersonLineOf';
@@ -122,7 +124,7 @@ export const draftThreadReply = async ({
   }
   const isTalk = thread.threadTs === TEAM_TALK;
   const quote = threadQuoteOf({ messages, words, isTalk });
-  const said = turns.filter(({ status }) => status === 'done').slice(-MAX_CHAT_TURNS);
+  const said = turns.filter((turn) => isTurnTold({ turn })).slice(-MAX_CHAT_TURNS);
   const wishes = [goal ?? '', ...said.map(({ question }) => question)].join('\n');
   const known = `${quote.text.replace(NOT_FROM_THREAD, '')}\n${wishes}`;
   const replyOf = ({ answer }: AnswerParams): Reply | null => {
@@ -135,12 +137,13 @@ export const draftThreadReply = async ({
     if (text === '' || repeatsQuestion({ text, turns: said })) {
       return null;
     }
-    if (hasPrivateFact({ text, known, heard })) {
+    if (hasPrivateFact({ text, known, heard }) || hasForeignPath({ text, known })) {
       return { text, isPrivate: true };
     }
-    return hasForeignLink({ text: withoutCode({ text }), allowed: wishes })
-      ? null
-      : { text, isPrivate: false };
+    const isLinked =
+      hasForeignLink({ text: withoutCode({ text }), allowed: wishes }) ||
+      hasForeignLink({ text, allowed: wishes, isWholeOnly: true });
+    return isLinked ? null : { text, isPrivate: false };
   };
   const read = await readMailAnswer({
     workspaceId,

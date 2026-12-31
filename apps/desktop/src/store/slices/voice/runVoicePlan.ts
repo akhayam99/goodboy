@@ -196,7 +196,7 @@ const gateStep = ({
   const state = get();
   const text = command.describe({ args, state });
   const told = { describe: text, quoted: command.quote?.({ args, state }) ?? null };
-  const blocked = command.pre({ args, state });
+  const blocked = command.pre({ args, state, said: run.said });
   if (blocked === null && step.seen === null && command.seen !== undefined) {
     patchStep({ set, planId, index, patch: { seen: command.seen({ args, state }) } });
   }

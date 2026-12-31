@@ -10,15 +10,17 @@ import { TeamAsideLink } from './TeamAsideLink';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly turn: Pick<TeamChatTurn, 'sources' | 'readers' | 'spend' | 'isAtLimit'>;
+  readonly took?: string | null;
 };
 
 const AT_LIMIT = 'stopped at the limit';
 
-export const TeamAsideRead = ({ workspaceId, turn }: Props) => {
+export const TeamAsideRead = ({ workspaceId, turn, took = null }: Props) => {
   const { sources, readers, isAtLimit } = turn;
   const ends = [
     ...(isAtLimit ? [AT_LIMIT] : []),
     ...(readers.length === 0 ? [] : [readers.map(({ label }) => label).join(', ')]),
+    took ?? '',
     lookSpendLineOf(turn) ?? '',
   ].filter((part) => part !== '');
   const named = sources.map((source, index) => ({

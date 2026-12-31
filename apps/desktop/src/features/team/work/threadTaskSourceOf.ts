@@ -1,4 +1,5 @@
 import { maskKeys } from '../../../shared/utils/maskSecrets/maskKeys';
+import { harmlessTaskTextOf } from '../../tracker-create/harmlessTaskTextOf';
 import type { TaskSource } from '../../tracker-create/trackerCreateTypes';
 import { TEAM_TALK } from '../rows/TEAM_TALK';
 import { teamLineOf } from '../view/teamLineOf';
@@ -8,6 +9,7 @@ import { threadQuoteOf } from './threadQuoteOf';
 
 type Params = TeamThreadText & {
   readonly permalink: string;
+  readonly analysis?: string | null;
 };
 
 const MAX_LINE = 20_000;
@@ -18,6 +20,7 @@ export const threadTaskSourceOf = ({
   messages,
   words,
   permalink,
+  analysis = null,
 }: Params): TaskSource => {
   const isTalk = thread.threadTs === TEAM_TALK;
   const named = isTalk ? messages.at(-1) : messages[0];
@@ -36,6 +39,7 @@ export const threadTaskSourceOf = ({
     }),
     quote: text,
     quoteName: cover ?? (isTalk ? 'these messages' : 'this thread'),
+    ...(analysis !== null && { analysis: harmlessTaskTextOf({ text: analysis }) }),
     linkName: `the ${isTalk ? 'messages' : 'thread'} ${spot.isTalk ? 'with' : 'in'} ${spot.label}`,
   };
 };

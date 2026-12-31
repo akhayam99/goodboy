@@ -37,6 +37,8 @@ type ExternalTask = {
   readonly title: string;
 };
 
+type StartedParams = { readonly sessionId: SessionId };
+
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly linkedSessionId: SessionId | null;
@@ -50,6 +52,7 @@ type Props = {
   readonly mount?: LaunchMount | null;
   readonly isWhole?: boolean;
   readonly onCancel?: () => void;
+  readonly onStarted?: (params: StartedParams) => void;
 };
 
 export const LaunchSessionPanel = ({
@@ -65,6 +68,7 @@ export const LaunchSessionPanel = ({
   mount = null,
   isWhole = false,
   onCancel,
+  onStarted,
 }: Props) => {
   const createSession = useAppStore((state) => state.createSession);
   const requestIssueBrief = useAppStore((state) => state.requestIssueBrief);
@@ -183,6 +187,7 @@ export const LaunchSessionPanel = ({
         target: { place: sessionPlace({ sessionId: session.id }) },
         startKey: session.id,
       });
+      onStarted?.({ sessionId: session.id });
       onClose();
     } catch (launchError) {
       setError(formatError(launchError));

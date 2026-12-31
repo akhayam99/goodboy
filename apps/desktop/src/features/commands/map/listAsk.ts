@@ -4,6 +4,7 @@ import { areWordsSaid } from '../areWordsSaid';
 import { askKeyOnScreenOf } from '../askKeyOnScreenOf';
 import type { AnyVoiceCommand } from '../voiceCommand';
 import { commandFromStoreWrite } from '../wrap/commandFromStoreWrite';
+import { otherKindOf } from './otherKindOf';
 
 type AskArgs = {
   readonly question?: string;
@@ -55,7 +56,10 @@ export const LIST_ASK: AnyVoiceCommand = commandFromStoreWrite<AskArgs>({
       fr: ['pose une question sur ce fil'],
       de: ['stell eine Frage zu diesem Thread'],
     },
-    pre: ({ args }) => (args.about === undefined ? { reason: NOTHING_OPEN } : null),
+    pre: ({ args: { about }, said }) =>
+      about === undefined
+        ? { reason: NOTHING_OPEN }
+        : otherKindOf({ about, said, ending: 'nothing was asked' }),
     isSaid: ({ args: { question = '' }, said }) =>
       question.trim() === '' || areWordsSaid({ text: question, said }),
     describe: ({ args: { question = '', about } }) => {

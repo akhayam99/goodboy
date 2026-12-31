@@ -464,6 +464,12 @@
           "also": "ask about a Slack thread"
         },
         {
+          "title": "From a bug to its cause",
+          "text": "An agent reads your code for the cause of a bug someone wrote in Slack. You get the lines, who changed them last and how to prove it, then a task, a session or a reply.",
+          "group": "Team",
+          "also": "look into a bug from Slack"
+        },
+        {
           "title": "Reply and react",
           "text": "Reply in a thread or press a reaction. The button names the channel it goes to.",
           "group": "Team",

@@ -6,6 +6,7 @@ import type { TeamThreadParams } from '../../../store/slices/team/types';
 import { askCodeOnce } from '../../mail/work/askCodeOnce';
 import type { MailCodeCheck } from '../../mail/work/mailChatTypes';
 import { mailCodeCheckPromptOf } from '../../mail/work/mailCodeCheckPromptOf';
+import { mailCodeFindingOf } from '../../mail/work/mailCodeFindingOf';
 import { NOT_TOLD } from '../../mail/work/NOT_TOLD';
 import { sumSpendOf } from '../../mail/work/sumSpendOf';
 import type { UsageSpend } from '../../mail/work/usageSpendOf';
@@ -56,6 +57,7 @@ export const checkThreadInCode = async ({ turnId, ...chat }: Params): Promise<vo
         account: check.account,
         from: 'thread',
       }),
+      findingOf: mailCodeFindingOf,
       isWanted,
     });
     settle({

@@ -1,15 +1,18 @@
-import type { WorkspaceId } from '@goodboy/types';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { LaunchSpec } from '../inbox/launchSpecFor';
 import { LaunchSessionPanel } from './components/LaunchSessionPanel';
+
+type StartedParams = { readonly sessionId: SessionId };
 
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly spec: LaunchSpec;
   readonly label: string;
   readonly onClose: () => void;
+  readonly onStarted?: (params: StartedParams) => void;
 };
 
-export const LaunchSessionForm = ({ workspaceId, spec, label, onClose }: Props) => (
+export const LaunchSessionForm = ({ workspaceId, spec, label, onClose, onStarted }: Props) => (
   <LaunchSessionPanel
     workspaceId={workspaceId}
     linkedSessionId={null}
@@ -22,5 +25,6 @@ export const LaunchSessionForm = ({ workspaceId, spec, label, onClose }: Props) 
     isWhole
     onCancel={onClose}
     onClose={onClose}
+    {...(onStarted !== undefined && { onStarted })}
   />
 );

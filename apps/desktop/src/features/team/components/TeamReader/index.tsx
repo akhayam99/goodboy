@@ -40,7 +40,7 @@ const readerListLabelOf = ({ group, spot }: LabelParams): string => {
 };
 
 export const TeamReader = ({ workspaceId, thread, selection, words, now, actions }: Props) => {
-  const { group, listed, heldTs, replyAsks, askAsks, open, leave, close } = selection;
+  const { group, listed, heldTs, replyAsks, askAsks, lookAsks, open, leave, close } = selection;
   const aside = useTeamAside({ workspaceId, thread });
   const { ref, width } = useElementWidth();
   const isAllRead = useAppStore((state) => {
@@ -79,6 +79,7 @@ export const TeamReader = ({ workspaceId, thread, selection, words, now, actions
         now={now}
         replyAsks={replyAsks}
         askAsks={askAsks}
+        lookAsks={lookAsks}
         aside={aside}
         isNarrow={width === null ? null : width < ONE_PAGE_BELOW}
         actions={actions}

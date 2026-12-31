@@ -12,6 +12,30 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.75.1
+
+This release looks for the cause of a bug in your code, starting from its Slack thread.
+
+### New
+
+#### Look into a bug from its Slack thread
+<!-- gb area=integrations pr=3029 -->
+
+Press **Look into it** on a thread, or `I`, and an agent looks for the cause in your code. You get the cause, the lines with who changed them last, how sure it is and how to prove it.
+
+In a public channel the agent starts at once when Goodboy can hold it to the folders of your projects. Otherwise you read what the agent gets first, then press **Check in your code**. It never gets the thread itself.
+
+From there, **Create a task** and **Start a session** open with the analysis in them, and **Draft a reply** writes an answer for the thread. Each one waits for your press.
+
+#### Look into the open thread with your voice
+<!-- gb area=app pr=3029 -->
+
+With a Slack thread open, say "look into this" and Fido starts it, as if you had pressed the button. When no thread is open, Fido says so and starts nothing.
+
+### Fixed
+
+- Fixed a question about "this mail" going to the Slack thread you have open. Fido tells you which one is open and asks nothing. <!-- gb area=app pr=3029 -->
+
 ## Goodboy v0.75.0
 
 This release lets you ask about a Slack thread in a column beside it, and drafts replies the way you write.

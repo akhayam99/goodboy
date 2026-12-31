@@ -4,6 +4,7 @@ import { useAppStore } from '../../../store';
 import { askCodeOnce } from './askCodeOnce';
 import { mailChatKeyOf } from './mailChatKeyOf';
 import type { MailCodeCheck } from './mailChatTypes';
+import { mailCodeFindingOf } from './mailCodeFindingOf';
 import { mailCodeCheckPromptOf } from './mailCodeCheckPromptOf';
 
 type Params = {
@@ -44,6 +45,7 @@ export const checkMailInCode = async ({ workspaceId, rowHash, turnId }: Params):
       runId,
       title: CHAT_TITLE,
       prompt: mailCodeCheckPromptOf({ question: turn.question, account: check.account }),
+      findingOf: mailCodeFindingOf,
       isWanted,
     });
     settle({

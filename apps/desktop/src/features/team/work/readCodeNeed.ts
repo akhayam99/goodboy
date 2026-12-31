@@ -5,12 +5,13 @@ import { withinLimit } from '../../commands/answers/withinLimit';
 import { askCodeOnce, type CodeRead } from '../../mail/work/askCodeOnce';
 import { mailCheckProjectsOf } from '../../mail/work/mailCheckProjectsOf';
 import { mailCodeCheckPromptOf } from '../../mail/work/mailCodeCheckPromptOf';
+import { mailCodeFindingOf } from '../../mail/work/mailCodeFindingOf';
 import type { MailReader } from '../../mail/work/mailWorkTypes';
 import { NOT_TOLD } from '../../mail/work/NOT_TOLD';
 import type { UsageSpend } from '../../mail/work/usageSpendOf';
 import type { ChatRouting } from '../../conversation/chatRouting';
 import { activeChatBackend } from '../../workspace-chat/activeChatBackend';
-import { projectsReadOf } from './projectsReadOf';
+import { codeSourcesOf } from './codeSourcesOf';
 import type { LookResult, LookSource } from './threadLookTypes';
 
 type Params = {
@@ -74,6 +75,7 @@ export const readCodeNeed = async ({
           runId,
           title: CHAT_TITLE,
           prompt: mailCodeCheckPromptOf({ question, account, from: 'thread' }),
+          findingOf: mailCodeFindingOf,
           isWanted: () => !isOver && !isGone(),
           routing,
           isConfinedOnly: true,
@@ -110,19 +112,12 @@ export const readCodeNeed = async ({
       isOutOfTime,
     };
   }
-  const names = projectsReadOf({ workspaceId, paths: code.paths });
   return {
     result: {
       source: SOURCE,
       text: code.found,
       note: FOUND,
-      sources: (names.length === 0 ? [missed.label] : names).map((label) => ({
-        key: `code:${label}`,
-        label,
-        read: 'whole',
-        place: null,
-        replaces: [],
-      })),
+      sources: codeSourcesOf({ workspaceId, paths: code.paths, unnamed: missed.label }),
       isMeeting: false,
     },
     readBy: code.readBy,

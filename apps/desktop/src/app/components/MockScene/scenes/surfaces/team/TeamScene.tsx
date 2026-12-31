@@ -16,6 +16,7 @@ type Props = {
 const CLICK_MS = 300;
 const NARROW_PX = 700;
 const OPEN_REFUND = 'Open Nora Vale in #payments-api';
+const OPEN_BUG = 'Open Nora Vale in #bugs';
 const ASK = 'Ask, only you see it';
 const NO_CLICKS: ReadonlyArray<string> = [];
 
@@ -36,6 +37,17 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
   unsure: [OPEN_REFUND],
   'unsure-network': [OPEN_REFUND],
   search: ['Search Team'],
+  'bug-none': [OPEN_BUG],
+  'bug-telling': [OPEN_BUG],
+  'bug-looking': [OPEN_BUG],
+  'bug-offered': [OPEN_BUG],
+  'bug-looked': [OPEN_BUG],
+  'bug-long': [OPEN_BUG],
+  'bug-no-cause': [OPEN_BUG],
+  'bug-failed': [OPEN_BUG],
+  'bug-next': [OPEN_BUG],
+  'bug-task': [OPEN_BUG, 'Create a task'],
+  'bug-session': [OPEN_BUG, 'Start a session'],
   'ask-none': [OPEN_REFUND],
   'ask-answer': [OPEN_REFUND],
   'ask-many': ['Open Maximiliana'],
@@ -50,9 +62,9 @@ const CLICKS: Readonly<Partial<Record<TeamSceneVariant, ReadonlyArray<string>>>>
   'ask-empty': [OPEN_REFUND, ASK],
   'ask-marks': [OPEN_REFUND],
   'ask-linked': [OPEN_REFUND],
-  'ask-task': [OPEN_REFUND, 'More actions', 'Create a task'],
-  'ask-session': [OPEN_REFUND, 'More actions', 'Start a session'],
-  'ask-link': [OPEN_REFUND, 'More actions', 'Link to a session'],
+  'ask-task': [OPEN_REFUND, 'Create a task'],
+  'ask-session': [OPEN_REFUND, 'Start a session'],
+  'ask-link': [OPEN_REFUND, 'Link to a session'],
   'ask-draft': [OPEN_REFUND, 'Draft a reply'],
   'ask-reply': [OPEN_REFUND],
   'ask-fido': [OPEN_REFUND, 'Fido'],

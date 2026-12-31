@@ -19,6 +19,7 @@ import { seedTeamBell } from './seedTeamBell';
 import { teamDraftRowsOf } from './teamDraftRowsOf';
 import { TEAM_CHATS, TEAM_MARKED_CHATS, TEAM_REPLIES, teamSceneAnswerOf } from './teamAskSeed';
 import { teamListOfChannel } from './teamListSeed';
+import { TEAM_LOOK_CHATS, TEAM_MARKED_LOOKS } from './teamLookSeed';
 import { seedTeamTasks, teamTaskAnswerOf } from './teamTaskSeed';
 import { READ_ONLY_REACH, talksReachOf, teamTalksOf } from './teamTalksSeed';
 
@@ -347,6 +348,19 @@ const channelsOf = ({ variant }: VariantParams): ReadonlyArray<TeamChannel> => {
     case 'task-made':
     case 'task-share':
       return [PAYMENTS, RELAY, LEDGER, ROBOTS, ...manyChannels({ count: 8 })];
+    case 'bug-none':
+    case 'bug-telling':
+    case 'bug-looking':
+    case 'bug-offered':
+    case 'bug-looked':
+    case 'bug-long':
+    case 'bug-no-cause':
+    case 'bug-failed':
+    case 'bug-next':
+    case 'bug-task':
+    case 'bug-session':
+    case 'bug-marks':
+      return [{ ...PAYMENTS, name: 'bugs' }, RELAY, LEDGER, ROBOTS, ...manyChannels({ count: 8 })];
     case 'way-offer':
     case 'way-learning':
     case 'way-failed':
@@ -434,12 +448,16 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
     channelId: isLong ? 'C-LONG' : 'C-PAYMENTS',
     threadTs: isLong ? LONG_TS : REFUND_TS,
   });
-  const chat = TEAM_CHATS[variant];
-  const isAsideOpen = variant.startsWith('ask-') || variant === 'draft-choice';
-  const isMarked = variant === 'ask-marks' || variant === 'ask-marks-home';
+  const chat = TEAM_CHATS[variant] ?? TEAM_LOOK_CHATS[variant];
+  const isAsideOpen =
+    variant.startsWith('ask-') ||
+    TEAM_LOOK_CHATS[variant] !== undefined ||
+    variant === 'draft-choice';
+  const isMarked =
+    variant === 'ask-marks' || variant === 'ask-marks-home' || variant === 'bug-marks';
   const marked = isMarked
     ? Object.fromEntries(
-        TEAM_MARKED_CHATS.map((turns, index) => [
+        (variant === 'bug-marks' ? TEAM_MARKED_LOOKS : TEAM_MARKED_CHATS).map((turns, index) => [
           teamThreadKeyOf({
             workspaceId: WORKSPACE_ID,
             channelId: index === 0 ? 'C-RELAY' : 'C-PAYMENTS',
@@ -510,6 +528,9 @@ export const installTeamScene = ({ variant }: VariantParams): void => {
   }));
   if (variant === 'talk-session' || variant === 'talk-sessions') {
     seedTalkSessions({ channelId: 'D-SCENE-0', count: variant === 'talk-session' ? 1 : 12 });
+  }
+  if (variant === 'bug-next') {
+    seedTalkSessions({ channelId: 'C-PAYMENTS', threadTs: REFUND_TS, count: 1 });
   }
   if (variant === 'ask-linked') {
     seedTalkSessions({ channelId: 'C-PAYMENTS', threadTs: REFUND_TS, count: 1 });

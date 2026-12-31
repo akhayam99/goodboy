@@ -16,6 +16,7 @@ type Params = {
   readonly onOpenInTool?: KeyHandler;
   readonly onReply?: KeyHandler;
   readonly onAsk?: KeyHandler;
+  readonly onLook?: KeyHandler;
   readonly onStar?: KeyHandler;
   readonly onSearch?: KeyHandler;
   readonly rows?: RowsParams;
@@ -74,6 +75,7 @@ export const useListKeys = (params: Params): void => {
         'list.openInTool': current.onOpenInTool,
         'list.reply': current.onReply,
         'list.ask': current.onAsk,
+        'list.look': current.onLook,
         'list.star': current.onStar,
         'list.search': current.onSearch,
       };

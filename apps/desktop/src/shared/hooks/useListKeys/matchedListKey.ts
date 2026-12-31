@@ -8,6 +8,7 @@ const LIST_KEY_IDS = [
   'list.openInTool',
   'list.reply',
   'list.ask',
+  'list.look',
   'list.star',
   'list.dismiss',
   'list.later',

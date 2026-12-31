@@ -7,10 +7,13 @@ type Params = {
 };
 
 export const openTeamAlert = ({ notification: { action } }: Params): boolean => {
-  if (action?.kind !== 'open-team-thread') {
+  if (action?.kind !== 'open-team-thread' && action?.kind !== 'open-team-look') {
     return false;
   }
   const { workspaceId, channelId, threadTs } = action;
+  if (action.kind === 'open-team-look') {
+    useAppStore.getState().putTeamAside({ workspaceId, channelId, threadTs, isOpen: true });
+  }
   void openStudioTarget({
     get: useAppStore.getState,
     target: { workspaceId, studio: { kind: 'team', thread: { channelId, threadTs } } },

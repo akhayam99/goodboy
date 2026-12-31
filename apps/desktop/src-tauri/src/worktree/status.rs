@@ -1,6 +1,6 @@
 use super::base::{base_candidates, normalized_base};
 use super::error::WorktreeError;
-use super::git::git;
+use super::git::{git, read_in, GitRead};
 use super::types::{GitDistance, GitOperation, GitUnknownReason, GitWorkingTree, WorktreeStatus};
 use std::path::{Path, PathBuf};
 
@@ -186,8 +186,11 @@ pub(super) fn operation_label(operation: GitOperation) -> &'static str {
 }
 
 pub(crate) fn current_branch_name(cwd: &Path) -> Option<String> {
-    git(cwd, &["symbolic-ref", "--quiet", "--short", "HEAD"])
-        .ok()
+    read_branch_name(&read_in(cwd))
+}
+
+pub(crate) fn read_branch_name(read: &GitRead) -> Option<String> {
+    read(&["symbolic-ref", "--quiet", "--short", "HEAD"])
         .map(|found| found.trim().to_string())
         .filter(|found| !found.is_empty())
 }

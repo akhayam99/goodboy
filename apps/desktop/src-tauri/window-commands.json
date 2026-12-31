@@ -163,6 +163,7 @@
     "clone_free_destination",
     "clone_probe",
     "clone_repository",
+    "code_lines_read",
     "codex_consume_reset_credit",
     "codex_mcp_status",
     "codex_rate_limits_latest",

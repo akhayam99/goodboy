@@ -12,6 +12,7 @@ import {
 } from '../../../features/team/rows/testing/teamFixtures';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 import { teamFeedOf } from '../../../store/slices/team/teamFeedOf';
+import { connectedAnthropicState } from '../../../store/storyHarness';
 import { pressShortcut } from '../../helpers/pressKey';
 import { type Row, WAIT, settle, useAppStore } from './harness';
 
@@ -95,6 +96,23 @@ export const TEAM_KEY_ROWS: ReadonlyArray<Row> = [
       pressShortcut({ id: 'list.next', target: document.body });
       await settle();
       pressShortcut({ id: 'list.ask', target: document.body });
+      await settle();
+    },
+    lands: async () => {
+      await screen.findByRole('complementary', { name: 'Only you see this' }, WAIT);
+    },
+  },
+  {
+    name: `key list.look (${shortcutGlyphs('list.look')}) on the Team page`,
+    covers: ['key:list.look'],
+    open: async () => {
+      seedTeam();
+      useAppStore.setState(connectedAnthropicState());
+      useAppStore.getState().navigate({ studio: { kind: 'team' } });
+      await screen.findByRole('region', { name: 'For you' }, WAIT);
+      pressShortcut({ id: 'list.next', target: document.body });
+      await settle();
+      pressShortcut({ id: 'list.look', target: document.body });
       await settle();
     },
     lands: async () => {

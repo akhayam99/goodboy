@@ -224,7 +224,11 @@ snapshot the step was given, scores it, and decides:
   that is open (`askKeyOnScreenOf`). The page on screen puts its own press in
   `openAsks` (`useOpenAsk`), and the command calls the one with that key. So a
   spoken question has the limits of a typed one, and a thread left in the meantime
-  gets a refusal, never the next thread.
+  gets a refusal, never the next thread. `list.look` does the same for a thread, with
+  the key of `lookKeyOf`. `pre` also gets what was said, so both refuse when the person
+  names the other kind (`openKindSaidOf`), such as "this mail" with a thread open.
+  Both listen right after the verb. `list.look` then listens in the whole sentence, and
+  `list.ask` doesn't, since a question can name a mail.
 - **A branch action that pushes, closes or deletes** reads the git status again
   when you say yes and refuses when it changed since the card.
 - **Settings keys, models and lenses** come from the `choices` the command
@@ -764,7 +768,7 @@ whole phrase.
 - **Context.** Tools of the place on screen (`page`), the lens tools when a
   session is in front, and the tools of the kind of the last focus refs fill the
   room that is left. `turnShortlistOf` adds `list.ask` while a Slack thread or a mail
-  is open, and `voiceScreenOf` says that one is, with no name.
+  is open and `list.look` while a thread is, and `voiceScreenOf` says that one is, with no name.
 - **Cap.** 25 do tools (`SHORTLIST_CAP`). The look tools that can read, `ask` and
   `say` are always there, in the system prompt with the rules, so that part is the same
   every round and the provider can cache it. The do shortlist, the screen and the

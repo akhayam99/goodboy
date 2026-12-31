@@ -38,6 +38,9 @@ export const useTaskWords = ({ source }: Params): TaskWordsState => {
 
   useEffect(() => {
     let isLate = false;
+    const { analysis = '' } = sourceRef.current;
+    const withAnalysis = ({ text }: SetParams): string =>
+      [text, analysis].filter((part) => part !== '').join('\n\n');
     setIsWriting(true);
     setError(null);
     void taskDraftOf({
@@ -60,13 +63,16 @@ export const useTaskWords = ({ source }: Params): TaskWordsState => {
           return;
         }
         if (written.isOk) {
-          setDrafted({ title: written.title, text: written.text });
+          setDrafted({ title: written.title, text: withAnalysis({ text: written.text }) });
           setReaderLabel(written.readBy.label);
           return;
         }
         setReaderLabel(null);
         setError(written.message);
-        setDrafted({ title: taskTitleOf({ text: sourceRef.current.title }), text: '' });
+        setDrafted({
+          title: taskTitleOf({ text: sourceRef.current.title }),
+          text: withAnalysis({ text: '' }),
+        });
       });
     return () => {
       isLate = true;
