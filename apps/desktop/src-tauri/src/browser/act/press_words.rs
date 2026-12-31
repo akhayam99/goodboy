@@ -342,6 +342,29 @@ fn is_plain_text(text: &str) -> bool {
     })
 }
 
+fn is_latin(letter: char) -> bool {
+    letter.is_ascii_alphabetic()
+        || matches!(letter, '\u{aa}'..='\u{24f}' | '\u{300}'..='\u{36f}' | '\u{1e00}'..='\u{1eff}')
+}
+
+fn is_hidden_mark(letter: char) -> bool {
+    matches!(
+        letter,
+        '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}'
+    )
+}
+
+pub(super) fn has_unread_letters(text: &str) -> bool {
+    let is_foreign = text
+        .chars()
+        .any(|letter| letter.is_alphabetic() && !is_latin(letter));
+    let has_marked_word = text
+        .chars()
+        .zip(text.chars().skip(1))
+        .any(|(before, letter)| before.is_alphabetic() && is_hidden_mark(letter));
+    is_foreign || has_marked_word
+}
+
 pub(super) fn opens_to_all(text: &str) -> bool {
     has_phrase(&tokens(text), OPENS_TO_ALL)
 }
@@ -448,6 +471,28 @@ mod tests {
             "Edit\u{202e}",
         ] {
             assert!(!is_harmless_name(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn knows_letters_it_has_no_words_for() {
+        for text in [
+            "\u{524a}\u{9664}",
+            "\u{423}\u{434}\u{430}\u{43b}\u{438}\u{442}\u{44c}",
+            "D\u{435}lete",
+            "Del\u{200b}ete",
+            "\u{ff24}elete",
+        ] {
+            assert!(has_unread_letters(text), "{text}");
+        }
+        for text in [
+            "",
+            "Delete",
+            "L\u{f6}schen",
+            "42 \u{2192}",
+            "\u{1f469}\u{200d}\u{1f4bb} Team",
+        ] {
+            assert!(!has_unread_letters(text), "{text}");
         }
     }
 

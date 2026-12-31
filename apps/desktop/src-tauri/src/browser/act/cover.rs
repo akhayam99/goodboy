@@ -2,13 +2,13 @@ use tauri::Url;
 
 use super::carried::pressed_through;
 use super::cover_words::{
-    is_bare_yes, is_heavy_label, is_heavy_link, is_heavy_name, is_message_box, is_who_sees,
-    says_removal, says_who_sees, sets_who_sees,
+    explains, is_bare_yes, is_heavy_label, is_heavy_link, is_heavy_name, is_message_box,
+    is_who_sees, says_removal, says_the_closed_list, says_who_sees, sets_who_sees,
 };
-use super::facts::{Control, Verb};
-use super::press_words::{cancels, closes};
+use super::facts::{Control, Surround, Verb};
+use super::press_words::{cancels, closes, has_unread_letters};
 use super::rule::{
-    is_button, is_lang_without_words, is_odd_href, is_search, is_text_field, is_tick,
+    is_button, is_lang_without_words, is_odd_href, is_search, is_text_field, is_tick, is_unread,
 };
 
 pub(crate) struct CoverParams<'a> {
@@ -52,19 +52,36 @@ fn is_picked(control: &Control) -> bool {
         )
 }
 
-fn is_yes_to_a_removal(control: &Control) -> bool {
+fn is_read_whole(around: &Surround) -> bool {
+    !around.is_partly_read
+        && !around.langs.iter().any(|lang| is_lang_without_words(lang))
+        && !has_unread_letters(&around.says)
+}
+
+fn yes_asks(around: &Surround) -> bool {
+    !around.is_in_dialog
+        || !is_read_whole(around)
+        || !explains(&around.says)
+        || says_the_closed_list(&around.says)
+}
+
+fn is_a_blind_yes(control: &Control) -> bool {
+    is_said(control, is_bare_yes) && yes_asks(&control.surround)
+}
+
+fn is_part_of_a_removal(control: &Control) -> bool {
     let around = &control.surround;
-    let is_yes = match around.has_field {
-        true => is_said(control, is_bare_yes),
-        false => !is_said(control, |text| cancels(text) || closes(text)),
-    };
-    around.is_in_dialog && is_yes && says_removal(&around.says)
+    let is_way_out = is_said(control, |text| cancels(text) || closes(text));
+    let is_heavy = says_removal(&around.says) || !is_read_whole(around);
+    around.is_in_dialog && !around.has_field && !is_way_out && is_heavy
 }
 
 fn press_asks(control: &Control, lang: &str) -> bool {
-    if is_plain_link(control) {
+    let is_unread = is_unread(control, lang);
+    if is_plain_link(control) && !(is_unread && is_button(control)) {
         return is_said(control, |text| is_heavy_link(text, control.has_hook))
-            || leads_to_heavy(&control.href);
+            || leads_to_heavy(&control.href)
+            || is_a_blind_yes(control);
     }
     if is_text_field(control) {
         return false;
@@ -74,13 +91,13 @@ fn press_asks(control: &Control, lang: &str) -> bool {
             .form
             .as_ref()
             .is_some_and(|form| leads_to_heavy(&form.action));
-    let is_unread = is_lang_without_words(lang) && (is_button(control) || control.is_submit);
     is_sending_heavy
         || is_unread
         || is_said(control, is_heavy_name)
         || is_said(control, is_who_sees)
         || (is_picked(control) && is_said(control, says_who_sees))
-        || is_yes_to_a_removal(control)
+        || is_a_blind_yes(control)
+        || is_part_of_a_removal(control)
 }
 
 fn enter_asks(control: &Control, lang: &str) -> bool {
@@ -88,8 +105,12 @@ fn enter_asks(control: &Control, lang: &str) -> bool {
         return press_asks(control, lang);
     }
     let buttons = &control.surround.buttons;
-    let is_message = !is_search(control) && is_said(control, is_message_box);
-    if is_message || buttons.iter().any(|name| is_heavy_name(name)) {
+    let sends_the_unknown = is_said(control, is_message_box)
+        || is_unread(control, lang)
+        || buttons.iter().any(|name| has_unread_letters(name))
+        || (buttons.iter().any(|name| is_bare_yes(name)) && yes_asks(&control.surround));
+    let is_heavy = buttons.iter().any(|name| is_heavy_name(name));
+    if is_heavy || (!is_search(control) && sends_the_unknown) {
         return true;
     }
     match &control.form {
@@ -98,8 +119,12 @@ fn enter_asks(control: &Control, lang: &str) -> bool {
     }
 }
 
-fn choose_asks(control: &Control) -> bool {
-    sets_who_sees(&control.name) || is_heavy_name(&control.picks) || says_who_sees(&control.picks)
+fn choose_asks(control: &Control, lang: &str) -> bool {
+    is_unread(control, lang)
+        || has_unread_letters(&control.picks)
+        || sets_who_sees(&control.name)
+        || is_heavy_name(&control.picks)
+        || says_who_sees(&control.picks)
 }
 
 pub(crate) fn asks_under_cover(
@@ -112,7 +137,7 @@ pub(crate) fn asks_under_cover(
     let own = match verb {
         Verb::Scroll | Verb::Type | Verb::Attach => false,
         Verb::Click => press_asks(control, lang),
-        Verb::Choose => choose_asks(control),
+        Verb::Choose => choose_asks(control, lang),
         Verb::Enter => enter_asks(control, lang),
     };
     own || pressed_through(control, verb)

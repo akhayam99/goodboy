@@ -234,3 +234,107 @@ fn a_button_in_a_language_with_no_words_asks_and_a_field_or_a_link_does_not() {
         page
     ));
 }
+
+#[test]
+fn what_the_app_cannot_read_asks_whatever_it_is() {
+    let delete = "\u{524a}\u{9664}";
+    for tag in ["button", "div", "span", "li", "input"] {
+        assert!(asks(&named(tag, delete), Verb::Click), "{tag}");
+        assert!(
+            asks_in(&named(tag, "Frobnicate"), Verb::Click, None, "ja"),
+            "{tag}"
+        );
+        let in_a_frame = Control {
+            langs: vec!["en".into(), "ja".into()],
+            ..named(tag, "Frobnicate")
+        };
+        assert!(asks(&in_a_frame, Verb::Click), "{tag}");
+        assert!(asks(&in_a_frame, Verb::Enter), "{tag}");
+    }
+    let mut drawn_as_a_button = link(delete, "https://acme.test/orders");
+    assert!(!asks(&drawn_as_a_button, Verb::Click));
+    drawn_as_a_button.role = "button".into();
+    assert!(asks(&drawn_as_a_button, Verb::Click));
+    let labels = named("select", "Labels");
+    assert!(asks_in(&labels, Verb::Choose, Some(delete), "en"));
+    assert!(asks_in(&labels, Verb::Choose, Some("Bug"), "ja"));
+}
+
+fn in_a_dialog(name: &str, says: &str) -> Control {
+    Control {
+        surround: Surround {
+            is_in_dialog: true,
+            says: says.into(),
+            ..Surround::default()
+        },
+        ..button(name)
+    }
+}
+
+#[test]
+fn a_bare_yes_asks_until_a_dialog_says_what_it_agrees_to() {
+    for name in ["Yes", "OK", "Continue", "Conferma", "Accept"] {
+        for tag in ["button", "div", "a"] {
+            assert!(asks(&named(tag, name), Verb::Click), "{tag} {name}");
+        }
+        assert!(asks(&link(name, "https://acme.test/orders"), Verb::Click));
+        assert!(asks(&in_a_dialog(name, ""), Verb::Click), "{name}");
+        assert!(asks(&in_a_dialog(name, "Yes No"), Verb::Click), "{name}");
+        assert!(!asks(&in_a_dialog(name, "Leave this page?"), Verb::Click));
+    }
+}
+
+#[test]
+fn a_yes_to_anything_on_the_closed_list_asks() {
+    for says in [
+        "Share the orders with everyone?",
+        "Make this project public?",
+        "Send the invoice to Harborline?",
+        "Invite Northwind to ledger-core?",
+        "Approve the access of notify-relay?",
+        "Pay 40 to Cascadia?",
+    ] {
+        assert!(asks(&in_a_dialog("OK", says), Verb::Click), "{says}");
+        assert!(!asks(&in_a_dialog("Cancel", says), Verb::Click), "{says}");
+    }
+}
+
+#[test]
+fn a_dialog_read_only_in_part_asks_for_all_but_the_way_out() {
+    let cut = |name: &str| {
+        let mut control = in_a_dialog(name, "Harborline");
+        control.surround.is_partly_read = true;
+        control
+    };
+    let foreign = |name: &str| {
+        let mut control = in_a_dialog(name, "Harborline");
+        control.surround.langs = vec!["ja".into()];
+        control
+    };
+    for name in ["Do the thing", "Yes", ""] {
+        assert!(asks(&cut(name), Verb::Click), "{name}");
+        assert!(asks(&foreign(name), Verb::Click), "{name}");
+    }
+    assert!(!asks(&cut("Cancel"), Verb::Click));
+    assert!(!asks(
+        &in_a_dialog("Do the thing", "Harborline"),
+        Verb::Click
+    ));
+    let mut beside_a_field = cut("Save");
+    beside_a_field.surround.has_field = true;
+    assert!(!asks(&beside_a_field, Verb::Click));
+}
+
+#[test]
+fn enter_beside_a_blind_yes_asks_like_the_yes() {
+    let mut name = field("Order name", false);
+    name.form = form("https://acme.test/requests/42");
+    name.surround.buttons = vec!["OK".into()];
+    assert!(asks(&name, Verb::Enter));
+
+    name.surround.is_in_dialog = true;
+    name.surround.says = "Rename the order".into();
+    assert!(!asks(&name, Verb::Enter));
+    name.surround.says = "Delete the order".into();
+    assert!(asks(&name, Verb::Enter));
+}

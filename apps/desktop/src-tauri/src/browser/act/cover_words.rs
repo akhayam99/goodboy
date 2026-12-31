@@ -1,4 +1,4 @@
-use super::press_words::{ends_with, has_phrase, is_whole, starts_with, Phrases};
+use super::press_words::{cancels, closes, ends_with, has_phrase, is_whole, starts_with, Phrases};
 use super::words::tokens;
 
 const PAYS: Phrases = &[
@@ -435,6 +435,39 @@ const BARE_YES: Phrases = &[
     &["ok"],
     &["okay"],
     &["confirm"],
+    &["accept"],
+    &["agree"],
+    &["i", "accept"],
+    &["i", "agree"],
+    &["i", "confirm"],
+    &["i", "m", "sure"],
+    &["i", "am", "sure"],
+    &["sure"],
+    &["go", "ahead"],
+    &["do", "it"],
+    &["accetta"],
+    &["accetto"],
+    &["confermo"],
+    &["va", "bene"],
+    &["vai", "avanti"],
+    &["d", "accordo"],
+    &["sono", "sicuro"],
+    &["sono", "sicura"],
+    &["akzeptieren"],
+    &["zustimmen"],
+    &["einverstanden"],
+    &["accepter"],
+    &["j", "accepte"],
+    &["je", "confirme"],
+    &["d", "accord"],
+    &["aceptar"],
+    &["acepto"],
+    &["de", "acuerdo"],
+    &["seguir"],
+    &["aceitar"],
+    &["aceito"],
+    &["concordo"],
+    &["prosseguir"],
     &["continue"],
     &["proceed"],
     &["i", "understand"],
@@ -527,8 +560,37 @@ pub(super) fn is_heavy_link(text: &str, has_hook: bool) -> bool {
         || (has_hook && words.len() <= MAX_HOOKED_WORDS && is_heavy_name(text))
 }
 
+fn yes_words_in(words: &[String]) -> usize {
+    BARE_YES
+        .iter()
+        .filter(|phrase| words.len() >= phrase.len() && words[..phrase.len()] == ***phrase)
+        .map(|phrase| phrase.len())
+        .max()
+        .unwrap_or_default()
+}
+
 pub(super) fn is_bare_yes(text: &str) -> bool {
-    is_whole(&tokens(text), BARE_YES)
+    let words = tokens(text);
+    let mut at = 0;
+    while at < words.len() {
+        match yes_words_in(&words[at..]) {
+            0 => return false,
+            count => at += count,
+        }
+    }
+    !words.is_empty()
+}
+
+const BARE_NO: [&str; 4] = ["no", "nein", "non", "nao"];
+
+pub(super) fn explains(text: &str) -> bool {
+    text.split_whitespace().any(|word| {
+        let is_answer = is_bare_yes(word) || cancels(word) || closes(word);
+        !is_answer
+            && tokens(word)
+                .iter()
+                .any(|token| !BARE_NO.contains(&token.as_str()))
+    })
 }
 
 pub(super) fn is_message_box(text: &str) -> bool {
@@ -546,6 +608,11 @@ pub(super) fn says_removal(text: &str) -> bool {
     [PAYS, REMOVES, MERGES]
         .iter()
         .any(|table| has_phrase(&words, table))
+}
+
+pub(super) fn says_the_closed_list(text: &str) -> bool {
+    let words = words_of(text);
+    sets_public(&words) || CLOSED_LIST.iter().any(|table| has_phrase(&words, table))
 }
 
 pub(super) fn says_who_sees(text: &str) -> bool {
@@ -699,6 +766,30 @@ mod tests {
             "How to delete old branches in five minutes",
             true
         ));
+    }
+
+    #[test]
+    fn knows_a_word_of_consent_that_names_nothing() {
+        for name in [
+            "Yes",
+            "OK",
+            "Yes, continue",
+            "I'm sure",
+            "S\u{ec}",
+            "Va bene",
+            "D'accord",
+            "Aceptar",
+            "Weiter",
+        ] {
+            assert!(is_bare_yes(name), "{name}");
+        }
+        for name in ["", "Continue editing", "Accept suggestion", "Yesterday"] {
+            assert!(!is_bare_yes(name), "{name}");
+        }
+        assert!(explains("Leave this page?"));
+        for text in ["", "Yes", "OK Cancel", "Yes No"] {
+            assert!(!explains(text), "{text}");
+        }
     }
 
     #[test]

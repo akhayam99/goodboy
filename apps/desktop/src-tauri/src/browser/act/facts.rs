@@ -72,7 +72,9 @@ pub(crate) struct FormFacts {
 pub(crate) struct Surround {
     pub(crate) has_field: bool,
     pub(crate) is_in_dialog: bool,
+    pub(crate) is_partly_read: bool,
     pub(crate) says: String,
+    pub(crate) langs: Vec<String>,
     pub(crate) buttons: Vec<String>,
 }
 
@@ -93,6 +95,8 @@ pub(crate) struct Control {
     pub(crate) options: Vec<String>,
     pub(crate) picks: String,
     pub(crate) pressed: Vec<String>,
+    pub(crate) langs: Vec<String>,
+    pub(crate) frames: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
     pub(crate) is_covered: bool,
