@@ -383,7 +383,7 @@ pub(crate) fn move_if_present(from: &std::path::Path, to: &std::path::Path) -> R
     if !from.exists() {
         return Ok(());
     }
-    std::fs::rename(from, to)
+    crate::proc::rename::replace(from, to)
         .map_err(|error| DbError::MigrationSnapshotFilesystem(error.to_string()))
 }
 
@@ -408,7 +408,7 @@ fn put_in_place(
     kept_path: &std::path::Path,
 ) -> Result<(), DbError> {
     move_database(db_path, kept_path)?;
-    if let Err(error) = std::fs::rename(copy_path, db_path) {
+    if let Err(error) = crate::proc::rename::replace(copy_path, db_path) {
         move_database(kept_path, db_path)?;
         return Err(DbError::MigrationSnapshotFilesystem(error.to_string()));
     }

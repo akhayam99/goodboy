@@ -431,6 +431,8 @@ fn the_folders_of_the_app_keep_their_names() {
     let mut record = Record::new("app-folders");
     let home = dirs::home_dir().expect("a home");
     record.mask(&home, "{home}");
+    let data = crate::app_paths::data_dir().expect("a data dir");
+    record.mask(data.parent().expect("a home for the tests"), "{home}");
     for typed in ["/home/rowan", "/home/rowan/", "/", "/home/Ro Wan é"] {
         record.tell(
             typed,

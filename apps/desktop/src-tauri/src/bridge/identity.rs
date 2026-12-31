@@ -178,7 +178,7 @@ fn set_aside(path: &Path) {
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_else(|| IDENTITY_FILE.to_string());
     let target = path.with_file_name(format!("{name}.unreadable-{stamp}"));
-    if let Err(error) = std::fs::rename(path, &target) {
+    if let Err(error) = crate::proc::rename::replace(path, &target) {
         log::warn!("[bridge] setting the unreadable pairing file aside failed: {error}");
     }
 }

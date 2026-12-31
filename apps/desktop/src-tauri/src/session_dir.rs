@@ -101,7 +101,7 @@ pub fn migrate_legacy_marker(path: &Path) -> std::io::Result<()> {
         return Ok(());
     }
     std::fs::create_dir_all(path.join(MARKER_DIR))?;
-    std::fs::rename(&staged, marker_path(path))
+    crate::proc::rename::replace(&staged, &marker_path(path))
 }
 
 pub(crate) fn marker_read(path: &Path) -> Result<SessionMarker, SessionDirError> {

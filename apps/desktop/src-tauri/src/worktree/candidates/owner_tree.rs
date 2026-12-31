@@ -367,7 +367,7 @@ pub(super) fn write_journal(
             entry.tip.as_deref().unwrap_or_default()
         ),
     )?;
-    std::fs::rename(&pending, journal)?;
+    crate::proc::rename::replace(&pending, journal)?;
     Ok(())
 }
 

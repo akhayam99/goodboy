@@ -67,7 +67,7 @@ pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), IgnoreWriteE
             return Err(IgnoreWriteError::Io(error));
         }
     }
-    if let Err(error) = fs::rename(&temp, &target) {
+    if let Err(error) = crate::proc::rename::replace(&temp, &target) {
         let _ = fs::remove_file(&temp);
         return Err(IgnoreWriteError::Io(error));
     }

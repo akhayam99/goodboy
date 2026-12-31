@@ -198,7 +198,7 @@ fn write_journal(journal: &Path, lines: &[&str]) -> Result<(), WorktreeError> {
     let pending = journal.with_extension("pending");
     let body: String = lines.iter().map(|line| format!("{line}\n")).collect();
     std::fs::write(&pending, body)?;
-    std::fs::rename(&pending, journal)?;
+    crate::proc::rename::replace(&pending, journal)?;
     Ok(())
 }
 

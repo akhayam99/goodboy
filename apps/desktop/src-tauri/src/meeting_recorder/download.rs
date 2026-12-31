@@ -245,7 +245,7 @@ pub(crate) fn download(
         discard(&part);
         return Err(DownloadError::ChecksumMismatch);
     }
-    fs::rename(&part, &target).map_err(io_error)?;
+    crate::proc::rename::replace(&part, &target).map_err(io_error)?;
     Ok(target)
 }
 

@@ -5,6 +5,7 @@ use super::exclude::ensure_goodboy_excluded;
 use super::foreign::{add_remote_backed_worktree, attachable_source, BranchSource};
 use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
+use super::new_branch::{tip_of, NewBranch};
 use super::remove::forget_missing_with;
 use super::root::requested_parent;
 use super::slug::sanitize_slug;
@@ -128,6 +129,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
             ],
         )
         .is_ok();
+        let new_branch = NewBranch::starting_at(&repo_path, &review_branch, &sha);
         if review_exists {
             if let Some(holder) =
                 branch_checkout_path_with(&repo_path, &review_branch, &mut |cwd, args| {
@@ -145,7 +147,11 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                 &["branch", "--no-track", END_OF_OPTIONS, &review_branch, &sha],
             )?;
         }
-        add_outside_worktree(&repo_path, &worktree_path, &review_branch)?;
+        new_branch.or_undo(add_outside_worktree(
+            &repo_path,
+            &worktree_path,
+            &review_branch,
+        ))?;
         branch_name = review_branch;
     } else if let Some(name) = existing_branch {
         let local_exists = git(
@@ -197,10 +203,13 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                         &["fetch", "--", "origin", &format!("{fallback}:{name}")],
                     )
                     .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()))?;
-                    add_outside_worktree(&repo_path, &worktree_path, name)?;
+                    let new_branch = NewBranch::just_made(&repo_path, name);
+                    new_branch.or_undo(add_outside_worktree(&repo_path, &worktree_path, name))?;
                 }
                 _ if remote_exists => {
-                    git(
+                    let new_branch =
+                        NewBranch::starting_at(&repo_path, name, &format!("origin/{name}"));
+                    let made = git(
                         &repo_path,
                         &[
                             "worktree",
@@ -213,7 +222,8 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
                             &format!("origin/{name}"),
                         ],
                     )
-                    .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()))?;
+                    .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()));
+                    new_branch.or_undo(made)?;
                 }
                 _ => match fetch_failure.as_deref() {
                     Some(cause) if !remote_ref_is_absent(&repo_path, cause) => {
@@ -233,7 +243,14 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
             }
         }
     } else if let Some(source) = attachable_source(&repo_path, &branch_name)? {
-        add_remote_backed_worktree(&repo_path, &worktree_path, &branch_name, &source)?;
+        let new_branch =
+            NewBranch::starting_at(&repo_path, &branch_name, &format!("origin/{branch_name}"));
+        new_branch.or_undo(add_remote_backed_worktree(
+            &repo_path,
+            &worktree_path,
+            &branch_name,
+            &source,
+        ))?;
         tracked_remote = source != BranchSource::LocalOnly;
     } else {
         let configured_base = args
@@ -250,7 +267,13 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
             .and_then(|base| try_fetch_origin(&repo_path, base));
         let base_ref = resolve_origin_base(&repo_path, configured_base)
             .map_err(|error| with_fetch_cause(error, fetch_failure.as_deref()))?;
-        add_new_branch_worktree(&repo_path, &worktree_path, &branch_name, &base_ref)?;
+        let new_branch = NewBranch::starting_at(&repo_path, &branch_name, &base_ref);
+        new_branch.or_undo(add_new_branch_worktree(
+            &repo_path,
+            &worktree_path,
+            &branch_name,
+            &base_ref,
+        ))?;
     }
 
     Ok(CreatedWorktree {
@@ -338,21 +361,6 @@ fn add_outside_worktree(
 fn is_on_origin(repo_path: &Path, name: &str) -> bool {
     let local = tip_of(repo_path, &format!("refs/heads/{name}"));
     local.is_some() && local == tip_of(repo_path, &format!("refs/remotes/origin/{name}"))
-}
-
-fn tip_of(repo_path: &Path, reference: &str) -> Option<String> {
-    git(
-        repo_path,
-        &[
-            "rev-parse",
-            "--verify",
-            "--quiet",
-            &format!("{reference}^{{commit}}"),
-        ],
-    )
-    .ok()
-    .map(|raw| raw.trim().to_string())
-    .filter(|sha| !sha.is_empty())
 }
 
 fn diverged_pull_request_head(
