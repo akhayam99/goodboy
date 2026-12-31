@@ -2,13 +2,15 @@ import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import { isApiProvider } from '@goodboy/core/providers';
 import {
   buildProviderList,
+  type AuthState,
   type ProviderAuthResults,
-  type ProviderStatuses,
+  type ProviderStatus,
 } from '../../../features/providers/providers';
 import type { AppStore } from '../../store';
 import { accountIdOf } from './accountIdOf';
 import { accountPlanOf } from './accountPlanOf';
 import { clearStaleConnect } from './clearStaleConnect';
+import { heldStatusOf } from './heldStatusOf';
 import { logProviderStanding } from './logProviderStanding';
 import { overlayProviderHealth } from './overlayProviderHealth';
 import {
@@ -32,7 +34,7 @@ type Params = {
   readonly set: SetFn;
   readonly get: GetFn;
   readonly seq: number;
-  readonly statuses: ProviderStatuses;
+  readonly statuses: Partial<Readonly<Record<ProviderId, ProviderStatus | null>>>;
   readonly authResults: ProviderAuthResults;
   readonly only?: ReadonlyArray<ProviderId>;
   readonly isImmediate?: boolean;
@@ -48,15 +50,36 @@ export const applyProviderProbe = ({
   set,
   get,
   seq,
-  statuses,
-  authResults,
-  only,
+  statuses: readStatuses,
+  authResults: readAuthResults,
+  only = PROVIDER_IDS,
   isImmediate = false,
   patch = {},
 }: Params): boolean => {
   const state = get();
-  if (seq <= (state.providerProbeSeq ?? 0)) {
+  const appliedSeqs = state.providerProbeSeqs ?? {};
+  const applied = only.filter((id) => seq > (appliedSeqs[id] ?? 0));
+  if (applied.length === 0) {
     return false;
+  }
+  const statuses: Record<ProviderId, ProviderStatus | null> = {
+    anthropic: heldStatusOf({ state, id: 'anthropic' }),
+    cursor: heldStatusOf({ state, id: 'cursor' }),
+    codex: heldStatusOf({ state, id: 'codex' }),
+    gemini: heldStatusOf({ state, id: 'gemini' }),
+    copilot: heldStatusOf({ state, id: 'copilot' }),
+    opencode: heldStatusOf({ state, id: 'opencode' }),
+    openrouter: heldStatusOf({ state, id: 'openrouter' }),
+    moonshot: heldStatusOf({ state, id: 'moonshot' }),
+    custom: heldStatusOf({ state, id: 'custom' }),
+    acp: heldStatusOf({ state, id: 'acp' }),
+  };
+  const authResults: Partial<Record<ProviderId, AuthState | null>> = { ...state.authResults };
+  const providerProbeSeqs = { ...appliedSeqs };
+  for (const id of applied) {
+    statuses[id] = readStatuses[id] ?? null;
+    authResults[id] = readAuthResults[id] ?? null;
+    providerProbeSeqs[id] = seq;
   }
   const at = Date.now();
   const credentialProviderIds = new Set<ProviderId>([
@@ -67,10 +90,7 @@ export const applyProviderProbe = ({
   const previous: ProviderHealthMap = state.providerHealth ?? INITIAL_HEALTH_MAP;
   const next: Record<ProviderId, ProviderHealth> = { ...previous };
   const logged: Logged[] = [];
-  for (const id of PROVIDER_IDS) {
-    if (only !== undefined && !only.includes(id)) {
-      continue;
-    }
+  for (const id of applied) {
     const outcome = probeOutcomeOf({
       id,
       status: statuses[id],
@@ -94,15 +114,23 @@ export const applyProviderProbe = ({
     state.providers.filter((item) => item.isSignInRefused === true).map((item) => item.id),
   );
   set({
+    providerStatus: statuses.anthropic,
+    cursorStatus: statuses.cursor,
+    codexStatus: statuses.codex,
+    geminiStatus: statuses.gemini,
     ...patch,
     authResults,
     providerHealth: next,
-    providerProbeSeq: seq,
+    providerProbeSeqs,
     providers: overlayProviderHealth({
       providers: buildProviderList(statuses, authResults, credentialProviderIds),
       health: next,
     }).map((item) => (refusedIds.has(item.id) ? { ...item, isSignInRefused: true } : item)),
-    providerConnect: clearStaleConnect({ connect: state.providerConnect, authResults }),
+    providerConnect: clearStaleConnect({
+      connect: state.providerConnect,
+      authResults,
+      readIds: applied,
+    }),
   });
   for (const id of PROVIDER_IDS) {
     const accountId = accountIdOf({ providers: get().providers, providerId: id });

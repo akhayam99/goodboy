@@ -193,7 +193,7 @@ beforeEach(async () => {
   ]);
   storySpies.runTurn.mockClear();
   vi.useFakeTimers({ now: NOW_MS, toFake: ['Date'] });
-  useAppStore.setState({ authResults: {}, limitStopsWorkspaceId: workspace.id });
+  useAppStore.setState({ providerProbeSeq: 1, limitStopsWorkspaceId: workspace.id });
 });
 
 afterEach(async () => {

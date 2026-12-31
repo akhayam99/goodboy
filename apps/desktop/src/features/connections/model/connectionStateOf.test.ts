@@ -146,10 +146,21 @@ describe('connectionStateOf, a provider', () => {
     ).toMatchObject({ word: 'Signed out', tone: 'warning', setupVerb: null });
   });
 
-  it('says Checking while the provider is unknown', () => {
-    expect(providerState({ connection: 'unknown' })).toMatchObject({
+  it('says Checking until the provider was read once', () => {
+    expect(providerState({ connection: 'unknown', extra: { version: null } })).toMatchObject({
       word: 'Checking',
       isChecking: true,
+      setupVerb: null,
+    });
+  });
+
+  it.each([
+    { version: null, error: 'timed out', errorKind: 'timeout' as const },
+    { version: '99.0.0' },
+  ])('says it could not check once a check ended with no answer: %o', (extra) => {
+    expect(providerState({ connection: 'unknown', extra })).toMatchObject({
+      word: "Can't check",
+      isChecking: false,
       setupVerb: null,
     });
   });

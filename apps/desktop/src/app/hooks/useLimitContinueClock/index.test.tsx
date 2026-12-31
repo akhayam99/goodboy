@@ -125,7 +125,7 @@ beforeEach(async () => {
     status: 'failed',
     providerRunId: RUN_ID,
   });
-  store.setState({ sessions: [session], authResults: {} });
+  store.setState({ sessions: [session], providerProbeSeq: 1 });
   vi.useFakeTimers({ now: NOW_MS, toFake: ['Date', 'setInterval', 'clearInterval'] });
   dbCalls = [vi.spyOn(db, 'select'), vi.spyOn(db, 'execute')];
   forgetCalls();
@@ -195,12 +195,12 @@ describe('useLimitContinueClock', () => {
 
   it('shows the offer as soon as the sign-ins are read, with no wait and no focus', async () => {
     await offer();
-    store.setState({ limitStops: {}, authResults: null });
+    store.setState({ limitStops: {}, providerProbeSeq: 0 });
     renderHook(() => useLimitContinueClock());
     await openWorkspace(HARBORLINE);
     expect(slice().limitStops).toEqual({});
 
-    act(() => store.setState({ authResults: {} }));
+    act(() => store.setState({ providerProbeSeq: 1 }));
 
     await vi.waitFor(() => expect(Object.keys(slice().limitStops)).toEqual([RUN_ID]));
   });

@@ -2,7 +2,6 @@ import {
   checkProviderAuth,
   refreshProviderDetection,
   type ProviderStatus,
-  type AuthState,
 } from '../../../features/providers/providers';
 import { ACP_STATUS } from '../../../features/providers/acpStatus';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
@@ -23,114 +22,108 @@ let current: Promise<void> | null = null;
 let isRerunQueued = false;
 let recheckTimer: ReturnType<typeof setTimeout> | null = null;
 
-type ProbeParams = {
+type Params = {
   readonly set: SetFn;
   readonly get: GetFn;
+};
+
+type ProbeParams = Params & {
   readonly isFresh: boolean;
 };
 
-type StoredParams = { readonly get: GetFn; readonly providerId: ProviderId };
-
-const storedStatus = ({ get, providerId }: StoredParams): ProviderStatus | null => {
-  const provider = get().providers.find((item) => item.id === providerId);
-  if (provider === undefined) {
-    return null;
-  }
-  return {
-    id: providerId,
-    binary: provider.binary,
-    available: provider.version !== null && provider.version !== undefined,
-    version: provider.version ?? null,
-    error: provider.error,
-  };
+type ReadParams = Params & {
+  readonly id: ProviderId;
+  readonly seq: number;
 };
+
+type SharedParams = Omit<ReadParams, 'id'> & {
+  readonly status: ProviderStatus;
+};
+
+const API_IDS_ON_OPENCODE = ['openrouter', 'moonshot'] satisfies ReadonlyArray<ProviderId>;
+
+const probeOnOpencode = async ({ set, get, seq, status }: SharedParams): Promise<void> => {
+  applyProviderProbe({
+    set,
+    get,
+    seq,
+    statuses: { custom: { ...status, id: 'custom' } },
+    authResults: {},
+    only: ['custom'],
+  });
+  await Promise.all(
+    API_IDS_ON_OPENCODE.map(async (id) => {
+      const auth = await checkProviderAuth(id);
+      applyProviderProbe({
+        set,
+        get,
+        seq,
+        statuses: { [id]: { ...status, id } },
+        authResults: { [id]: auth },
+        only: [id],
+      });
+    }),
+  );
+};
+
+const probeOne = async ({ set, get, id, seq }: ReadParams): Promise<void> => {
+  const status = await refreshProviderDetection({ id });
+  const auth = await checkProviderAuth(id);
+  const held = get().authResults?.[id] ?? null;
+  const isApplied = applyProviderProbe({
+    set,
+    get,
+    seq,
+    statuses: { [id]: status },
+    authResults: { [id]: auth },
+    only: [id],
+  });
+  if (isApplied) {
+    settleProviderAvailability({ set, get, providerIds: [id], nowMs: Date.now() });
+  }
+  const isOtherSignIn =
+    held !== null &&
+    (held.identity !== auth.identity || (auth.state === 'connected' && held.state !== 'connected'));
+  if (isApplied && id === 'cursor' && isOtherSignIn) {
+    cursorMaxModeAdvisory.clearAll({});
+  }
+  if (id === 'opencode') {
+    await probeOnOpencode({ set, get, seq, status });
+  }
+};
+
+const PROBED_IDS = [
+  'anthropic',
+  'cursor',
+  'codex',
+  'gemini',
+  'copilot',
+  'opencode',
+] satisfies ReadonlyArray<ProviderId>;
 
 const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
   const seq = takeProbeSeq();
-  const previousAuthResults = get().authResults;
-  const previousCursorIdentity = previousAuthResults?.cursor?.identity ?? null;
-  const previousCursorState = previousAuthResults?.cursor?.state ?? null;
-  const statuses: Record<ProviderId, ProviderStatus | null> = {
-    anthropic: get().providerStatus,
-    cursor: get().cursorStatus,
-    codex: get().codexStatus,
-    gemini: get().geminiStatus,
-    copilot: storedStatus({ get, providerId: 'copilot' }),
-    opencode: storedStatus({ get, providerId: 'opencode' }),
-    openrouter: storedStatus({ get, providerId: 'openrouter' }),
-    moonshot: storedStatus({ get, providerId: 'moonshot' }),
-    custom: storedStatus({ get, providerId: 'custom' }),
-    acp: storedStatus({ get, providerId: 'acp' }),
-  };
-  const authResults: Partial<Record<ProviderId, AuthState | null>> = { ...previousAuthResults };
-  const only: ProviderId[] = [];
-  const ids: ReadonlyArray<ProviderId> = [
-    'anthropic',
-    'cursor',
-    'codex',
-    'gemini',
-    'copilot',
-    'opencode',
-  ];
+  applyProviderProbe({
+    set,
+    get,
+    seq,
+    statuses: { acp: ACP_STATUS },
+    authResults: {},
+    only: ['acp'],
+  });
   await Promise.all(
-    ids.map((id) =>
+    PROBED_IDS.map((id) =>
       probeLock({
         get,
         providerId: id,
         kind: 'status',
         isAutomatic: !isFresh,
-        run: async () => {
-          const status = await refreshProviderDetection({ id });
-          statuses[id] = status;
-          authResults[id] = await checkProviderAuth(id);
-          only.push(id);
-          if (id === 'opencode') {
-            for (const apiId of ['openrouter', 'moonshot'] satisfies ReadonlyArray<ProviderId>) {
-              statuses[apiId] = { ...status, id: apiId };
-              authResults[apiId] = await checkProviderAuth(apiId);
-              only.push(apiId);
-            }
-            statuses.custom = { ...status, id: 'custom' };
-            only.push('custom');
-          }
-        },
+        run: () => probeOne({ set, get, id, seq }),
       }),
     ),
   );
-  statuses.acp = ACP_STATUS;
-  only.push('acp');
-  const {
-    anthropic: providerStatus,
-    cursor: cursorStatus,
-    codex: codexStatus,
-    gemini: geminiStatus,
-  } = statuses;
-  const cursorAuth = authResults.cursor;
-  const isApplied = applyProviderProbe({
-    set,
-    get,
-    seq,
-    statuses,
-    authResults,
-    only,
-    patch: { providerStatus, cursorStatus, codexStatus, geminiStatus },
-  });
-  if (!isApplied) {
-    return;
-  }
-  if (
-    cursorAuth !== null &&
-    cursorAuth !== undefined &&
-    previousAuthResults !== null &&
-    previousAuthResults !== undefined &&
-    (previousCursorIdentity !== cursorAuth.identity ||
-      (cursorAuth.state === 'connected' && previousCursorState !== 'connected'))
-  ) {
-    cursorMaxModeAdvisory.clearAll({});
-  }
+  set({ providerProbeSeq: seq });
 };
-
-type Params = { readonly set: SetFn; readonly get: GetFn };
 
 export const refreshProviders = ({ set, get }: Params) => {
   const refresh = ({ isFresh = false }: RefreshProvidersParams = {}): Promise<void> => {

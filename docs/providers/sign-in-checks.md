@@ -231,7 +231,12 @@ fallbacks and the policy (`autoLimitContext`, `workflowAvailabilitySnapshot`,
 
 `refreshProviders` keeps one run in flight per app, and a second caller joins it.
 A request after a change (`isFresh`: connect, sign-out, Check again) queues one
-more run. A result older than the last applied sequence number is dropped.
+more run. Each provider shows its answer as soon as it has one, so a slow CLI never
+holds the others on **Checking**. An answer older than the last one applied for the
+same provider is dropped (`providerProbeSeqs`). `providerProbeSeq` counts whole
+checks: what needs every provider read waits for it. A check ends by itself: the
+version has 5 seconds and the sign-in 10 (15 for Codex), each tried twice. With no
+answer the provider says **Can't check**, never **Checking**.
 
 - Triggers: boot, focus after 5 minutes (60 seconds while a provider is
   unhealthy), the availability timer below, **Check again**, connect, sign-out, and

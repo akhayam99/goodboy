@@ -280,6 +280,7 @@ export const NON_SESSION_STATE_KEYS = [
   'providerAvailability',
   'providerConnectionTests',
   'providerProbeSeq',
+  'providerProbeSeqs',
   'providerLifecycle',
   'providerConnect',
   'cliRequirements',
