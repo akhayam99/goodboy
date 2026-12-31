@@ -1,3 +1,4 @@
+use super::composed_name::{composed, is_composed_alike};
 use std::path::{Component, Path, PathBuf};
 
 const DEVICES: [&str; 6] = ["con", "prn", "aux", "nul", "conin$", "conout$"];
@@ -132,14 +133,17 @@ pub(crate) fn compare_key(path: &Path) -> String {
 
 pub(crate) fn same(left: &Path, right: &Path) -> bool {
     if !cfg!(windows) {
-        return left == right;
+        return left == right
+            || is_composed_alike(&left.to_string_lossy(), &right.to_string_lossy());
     }
     keys(left) == keys(right)
 }
 
 pub(crate) fn is_inside(path: &Path, root: &Path) -> bool {
     if !cfg!(windows) {
-        return path.starts_with(root);
+        return path.starts_with(root)
+            || Path::new(&composed(&path.to_string_lossy()))
+                .starts_with(composed(&root.to_string_lossy()));
     }
     let path = keys(path);
     let root = keys(root);
@@ -612,6 +616,22 @@ mod tests {
             Path::new("/work"),
             Path::new("//work/logo.png")
         ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn an_accent_written_apart_is_the_same_place_on_a_mac_only() {
+        let joined = Path::new("/Volumes/Citt\u{e0}/worktrees");
+        let apart = Path::new("/Volumes/Citta\u{300}/worktrees");
+        let is_mac = cfg!(target_os = "macos");
+
+        assert_eq!(same(joined, apart), is_mac);
+        assert_eq!(is_inside(&joined.join("one"), apart), is_mac);
+        assert!(!is_inside(
+            Path::new("/Volumes/Citt\u{e0}/worktrees-2"),
+            apart
+        ));
+        assert_ne!(compare_key(joined), compare_key(apart));
     }
 
     #[cfg(unix)]

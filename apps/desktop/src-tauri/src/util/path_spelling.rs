@@ -1,3 +1,4 @@
+use super::composed_name::is_composed_alike;
 use std::path::Path;
 
 #[cfg(unix)]
@@ -56,7 +57,7 @@ pub(crate) fn path_on_disk(root: &Path, relative: &str) -> Option<String> {
 }
 
 pub(crate) fn is_spelled_so(root: &Path, relative: &str) -> bool {
-    path_on_disk(root, relative).as_deref() == Some(relative)
+    path_on_disk(root, relative).is_some_and(|held| is_composed_alike(&held, relative))
 }
 
 pub(crate) fn give_spelling(root: &Path, relative: &str) -> std::io::Result<()> {
@@ -80,6 +81,15 @@ pub(crate) fn does_the_disk_ignore_case(folder: &Path) -> bool {
     let is_ignored = folder.join("case-probe").exists();
     std::fs::remove_file(&probe).expect("the probe goes");
     is_ignored
+}
+
+#[cfg(test)]
+pub(crate) fn does_the_disk_join_accents(folder: &Path) -> bool {
+    let probe = folder.join("e\u{301}-probe");
+    std::fs::write(&probe, "").expect("a probe");
+    let is_joined = folder.join("\u{e9}-probe").exists();
+    std::fs::remove_file(&probe).expect("the probe goes");
+    is_joined
 }
 
 #[cfg(test)]
@@ -118,6 +128,23 @@ mod tests {
 
         assert_eq!(is_spelled_so(&folder, "docs/Readme.md"), is_folded);
         assert_eq!(is_spelled_so(&folder, "Docs/README.md"), !is_folded);
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn an_accent_written_apart_is_the_same_name_only_where_the_disk_says_so() {
+        let folder = scratch();
+        let is_joined = does_the_disk_join_accents(&folder);
+        let is_folded = does_the_disk_ignore_case(&folder);
+        std::fs::write(folder.join("Docs/Citta\u{300}.md"), "ledger").expect("a file");
+
+        assert!(is_spelled_so(&folder, "Docs/Citta\u{300}.md"));
+        assert_eq!(is_spelled_so(&folder, "Docs/Citt\u{e0}.md"), is_joined);
+        assert!(!is_spelled_so(&folder, "Docs/CITT\u{c0}.md"));
+        assert_eq!(
+            path_on_disk(&folder, "Docs/CITT\u{c0}.md"),
+            (is_joined && is_folded).then(|| "Docs/Citta\u{300}.md".to_string())
+        );
         let _ = std::fs::remove_dir_all(&folder);
     }
 }

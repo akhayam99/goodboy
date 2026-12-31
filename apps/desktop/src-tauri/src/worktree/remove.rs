@@ -2,6 +2,9 @@ use super::error::WorktreeError;
 use super::git::{git, git_english, RunGit};
 use super::ignored::ignored_files_at_risk_with;
 use super::inspect::{common_git_dir_with, inspect_worktree_with};
+use super::place_lock::{
+    lock_of, lock_of_checkout, lock_on_disk, put_own_lock, take_own_lock_off, Lock,
+};
 use super::places::is_by_rename;
 use super::status::{in_progress_operation, parse_working_tree};
 use super::types::{
@@ -92,9 +95,10 @@ pub(crate) fn trash_name_for(target: &Path) -> Option<PathBuf> {
     )))
 }
 
-struct Record {
+pub(super) struct Record {
     text: String,
-    is_locked: bool,
+    pub(super) head: String,
+    pub(super) lock: Lock,
 }
 
 fn place_of(path: &Path) -> PathBuf {
@@ -108,7 +112,15 @@ fn place_of(path: &Path) -> PathBuf {
     }
 }
 
-fn record_of_with(
+fn lock_in_block(block: &str) -> Lock {
+    let reason = block.lines().find_map(|line| match line {
+        "locked" => Some(""),
+        _ => line.strip_prefix("locked "),
+    });
+    lock_of(reason)
+}
+
+pub(super) fn record_of_with(
     repo_path: &Path,
     checkout: &Path,
     run_git: RunGit<'_>,
@@ -122,20 +134,40 @@ fn record_of_with(
         let place = place_of(Path::new(&native_path::from_git(text)));
         native_path::same(&place, &wanted).then(|| Record {
             text: text.to_string(),
-            is_locked: block
+            head: block
                 .lines()
-                .any(|line| line == "locked" || line.starts_with("locked ")),
+                .find_map(|line| line.strip_prefix("HEAD "))
+                .unwrap_or_default()
+                .to_string(),
+            lock: lock_in_block(block),
         })
+    });
+    let found = found.map(|record| match record.lock {
+        Lock::None => Record {
+            lock: lock_on_disk(repo_path, &|place| {
+                native_path::same(&place_of(place), &wanted)
+            }),
+            ..record
+        },
+        _ => record,
     });
     Ok(found)
 }
 
-fn forget_with(
+pub(super) fn forget_with(
     repo_path: &Path,
     record: &Record,
     run_git: RunGit<'_>,
 ) -> Result<(), WorktreeError> {
-    run_git(repo_path, &["worktree", "remove", record.text.as_str()]).map(|_| ())
+    let text = record.text.as_str();
+    if record.lock == Lock::Own {
+        take_own_lock_off(repo_path, text, run_git)?;
+    }
+    let forgotten = run_git(repo_path, &["worktree", "remove", text]).map(|_| ());
+    if forgotten.is_err() && record.lock == Lock::Own {
+        put_own_lock(repo_path, text, run_git);
+    }
+    forgotten
 }
 
 pub(super) fn forget_missing_with(
@@ -174,7 +206,10 @@ pub(super) fn remove_through_trash(
         return Ok(kept(WorktreeRemovalReason::UnexpectedDirectory));
     };
     let record = record_of_with(repo_path, target, run_git)?;
-    if record.as_ref().is_some_and(|found| found.is_locked) {
+    if record
+        .as_ref()
+        .is_some_and(|found| found.lock == Lock::Other)
+    {
         return Ok(kept(WorktreeRemovalReason::Locked));
     }
     if let Err(error) = rename_with(target, &trash, delays) {
@@ -209,6 +244,9 @@ fn discard_checkout_with(
 ) -> Result<(), WorktreeError> {
     if !is_by_rename {
         let path = checkout.to_string_lossy();
+        if lock_of_checkout(checkout) == Lock::Own {
+            take_own_lock_off(repo_path, &path, run_git)?;
+        }
         return run_git(repo_path, &["worktree", "remove", "--force", path.as_ref()]).map(|_| ());
     }
     if std::fs::symlink_metadata(checkout).is_err() {
@@ -511,6 +549,9 @@ pub(crate) fn remove_worktree_checked_with(
             vec!["worktree", "remove", "--force", target_string.as_str()]
         }
     };
+    if lock_of_checkout(&target) == Lock::Own {
+        take_own_lock_off(repo_path, &target_string, run_git)?;
+    }
     let first = run_git(repo_path, &remove_args);
     if first.is_ok() {
         return Ok(WorktreeRemovalResult::Removed {

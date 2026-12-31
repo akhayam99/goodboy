@@ -17,6 +17,10 @@ use crate::worktree::types::{
 };
 use std::path::{Path, PathBuf};
 
+mod choose_again_tests;
+mod forget_tests;
+mod lock_tests;
+
 struct Disk {
     base: PathBuf,
     repo: PathBuf,

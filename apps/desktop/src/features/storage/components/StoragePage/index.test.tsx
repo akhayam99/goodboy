@@ -380,6 +380,81 @@ describe('StoragePage', () => {
     expect(cells.length).toBeGreaterThan(0);
   });
 
+  describe('a worktree on a disk that is away', () => {
+    const awayPath = '/Volumes/Fast/worktrees/ledger-core-1a2b/retry';
+    const away = folder('retry', {
+      path: awayPath,
+      sizeBytes: null,
+      facts: facts(awayPath, {
+        lastCommitAt: null,
+        reasons: ['place-away'],
+        verdict: 'unavailable',
+      }),
+    });
+
+    const askToForget = () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Forget worktree' }));
+      return within(screen.getByRole('group', { name: 'Forget this worktree?' }));
+    };
+
+    it('offers to forget it in the row, says what stays, and does nothing on Cancel', () => {
+      state.storageFolders = [away, safeIdle];
+      state.forgetAwayFolder = vi.fn();
+      render(<StoragePage />);
+      screen.getByText("Folder isn't there now");
+
+      const confirm = askToForget();
+      confirm.getByText(
+        'You can use goodboy/retry again, with all its commits. The files on its disk stay there.',
+      );
+      expect(screen.queryByRole('dialog')).toBeNull();
+      fireEvent.click(confirm.getByRole('button', { name: 'Cancel' }));
+
+      expect(state.forgetAwayFolder).not.toHaveBeenCalled();
+      screen.getByRole('button', { name: 'Forget worktree' });
+    });
+
+    it('says why nothing was forgotten and takes a second try', async () => {
+      state.storageFolders = [away];
+      const forgetAwayFolder = vi
+        .fn()
+        .mockResolvedValueOnce({
+          kind: 'kept',
+          path: awayPath,
+          reasons: ['commits-on-no-branch'],
+          message: null,
+        })
+        .mockResolvedValueOnce({ kind: 'failed', path: awayPath, message: 'git said no' })
+        .mockResolvedValueOnce({ kind: 'removed', path: awayPath, sizeBytes: 0, restore: null });
+      state.forgetAwayFolder = forgetAwayFolder;
+      render(<StoragePage />);
+      const confirm = askToForget();
+      const retry = () => fireEvent.click(confirm.getByRole('button', { name: 'Forget worktree' }));
+
+      retry();
+      await confirm.findByText(/^Nothing was forgotten: the folder has commits on no branch/);
+      retry();
+      await confirm.findByText('git said no');
+      retry();
+      await waitFor(() =>
+        expect(screen.queryByRole('group', { name: 'Forget this worktree?' })).toBeNull(),
+      );
+
+      expect(forgetAwayFolder).toHaveBeenCalledTimes(3);
+      expect(forgetAwayFolder).toHaveBeenLastCalledWith({ path: awayPath });
+    });
+
+    it('offers it for a folder in use too, and never for one that is there', () => {
+      state.storageFolders = [{ ...away, origin: 'in-use', why: 'active-session' }, safeIdle];
+      render(<StoragePage />);
+      expect(screen.queryByRole('button', { name: 'Forget worktree' })).toBeNull();
+
+      fireEvent.click(screen.getByText('In use'));
+
+      askToForget().getByText(/The session stays, without this folder\./);
+    });
+  });
+
   it('bulk removes only clean idle folders and never offers the dirty or untracked ones', () => {
     render(<StoragePage />);
 

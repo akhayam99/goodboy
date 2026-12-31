@@ -1,6 +1,6 @@
 use super::base::{normalized_base, resolve_base};
 use super::error::WorktreeError;
-use super::git::{commit_exists, git};
+use super::git::{commit_exists, git, git_as_written};
 use super::snapshot::{dirty_paths, hash_of, SnapshotEntry, SNAPSHOT_FILE_LIMIT};
 use crate::util::path_spelling::is_spelled_so;
 use serde::{Deserialize, Serialize};
@@ -74,7 +74,7 @@ fn dirty_changed(cwd: &Path, before: &TurnBefore) -> Result<BTreeSet<String>, Wo
 
 fn existed_before(cwd: &Path, before_head: &str, path: &str) -> bool {
     !before_head.is_empty()
-        && git(cwd, &["cat-file", "-e", &format!("{before_head}:{path}")]).is_ok()
+        && git_as_written(cwd, &["cat-file", "-e", &format!("{before_head}:{path}")]).is_ok()
 }
 
 fn untracked_lines(path: &Path) -> Option<u32> {
@@ -93,7 +93,7 @@ fn counts_of(cwd: &Path, before_head: &str, path: &str) -> (Option<u32>, Option<
     if before_head.is_empty() {
         return (untracked_lines(&cwd.join(path)), Some(0));
     }
-    let tracked = git(cwd, &["diff", "--numstat", before_head, "--", path])
+    let tracked = git_as_written(cwd, &["diff", "--numstat", before_head, "--", path])
         .ok()
         .and_then(|raw| {
             let line = raw.lines().next()?;
@@ -105,7 +105,7 @@ fn counts_of(cwd: &Path, before_head: &str, path: &str) -> (Option<u32>, Option<
     if let Some((added, removed)) = tracked {
         return (Some(added), Some(removed));
     }
-    if git(cwd, &["ls-files", "--error-unmatch", "--", path]).is_ok() {
+    if git_as_written(cwd, &["ls-files", "--error-unmatch", "--", path]).is_ok() {
         return (None, None);
     }
     (untracked_lines(&cwd.join(path)), Some(0))

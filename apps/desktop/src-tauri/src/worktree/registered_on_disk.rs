@@ -1,4 +1,5 @@
 use super::inspect::canonical_path;
+use super::place_lock::{lock_of, Lock};
 use super::types::WorktreeInspection;
 use crate::proc::git_head::{dirs_of_dot_git, resolve_from};
 use std::path::Path;
@@ -33,7 +34,9 @@ pub(super) fn registered_on_disk(
     if canonical_path(&resolve_from(&own, &named))? != canonical_path(&dot_git)? {
         return None;
     }
-    let lock = std::fs::read_to_string(own.join(LOCK)).ok();
+    let lock = std::fs::read_to_string(own.join(LOCK))
+        .ok()
+        .filter(|reason| lock_of(Some(reason)) == Lock::Other);
     Some(WorktreeInspection::Registered {
         path: target.to_string_lossy().into_owned(),
         is_main: false,

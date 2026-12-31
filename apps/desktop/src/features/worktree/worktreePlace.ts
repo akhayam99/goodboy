@@ -3,6 +3,7 @@ import { invokeCommand } from '../../shared/lib/invokeCommand';
 export type WorktreePlace = {
   readonly path: string | null;
   readonly isThere: boolean;
+  readonly hasLostMark: boolean;
   readonly defaultPath: string | null;
 };
 

@@ -75,6 +75,14 @@ pub(crate) fn resolve_commit(cwd: &Path, sha: &str) -> Result<String, WorktreeEr
     })
 }
 
+pub(super) fn git_as_written(cwd: &Path, args: &[&str]) -> Result<String, WorktreeError> {
+    let args: Vec<&str> = ["-c", "core.precomposeunicode=false"]
+        .into_iter()
+        .chain(args.iter().copied())
+        .collect();
+    git(cwd, &args)
+}
+
 pub(super) fn short_of(sha: &str) -> String {
     sha.chars().take(7).collect()
 }

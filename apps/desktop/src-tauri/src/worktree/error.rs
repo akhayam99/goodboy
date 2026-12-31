@@ -39,6 +39,8 @@ pub enum WorktreeError {
         "the folder for worktrees isn't there: {place}. connect its disk, or change the folder in Settings, Storage"
     )]
     PlaceAway { place: String },
+    #[error("choose the folder for worktrees again in Settings, Storage: {place}")]
+    PlaceLostMark { place: String },
     #[error(
         "branch {branch} is already checked out at {path}. switch that worktree to another branch, or fork a new one instead"
     )]
@@ -100,7 +102,7 @@ impl WorktreeError {
             WorktreeError::NotLinked { .. } => "not_linked",
             WorktreeError::Reason { .. } => "reason",
             WorktreeError::PlaceRefused { kind, .. } => kind,
-            WorktreeError::PlaceAway { .. } => "place_away",
+            WorktreeError::PlaceAway { .. } | WorktreeError::PlaceLostMark { .. } => "place_away",
             WorktreeError::BranchInUse { .. } => "branch_in_use",
             WorktreeError::BranchNotFound { .. } => "branch_not_found",
             WorktreeError::LocalBranchDiffers { .. } => "local_branch_differs",

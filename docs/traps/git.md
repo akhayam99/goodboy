@@ -66,6 +66,18 @@ Then `worktree_repo_default_base_branch` returns nothing and the base branch pic
 
 `git worktree add -b` makes the branch before the files, so a file name Windows refuses (`aux`) leaves the branch behind. `NewBranch` (`worktree/new_branch.rs`) deletes it only when this call made it and it still points where it was made.
 
+### A worktree in a chosen folder is locked
+
+`git worktree prune` forgets every worktree it can't see, so one run by hand while a disk is unplugged would lose them all. A worktree made or restored in a folder chosen in Settings is locked right after (`place_lock.rs`), and `git worktree list` shows why.
+
+- `lock_of` knows our lock by its reason, word for word. Keep the sentence: another one turns the locks already on disk into locks of a person.
+- Our own lock is no lock for `worktree_inspect` or a removal: `forget_with` takes it off just before git forgets the worktree and puts it back when git refuses. A lock of a person stays and keeps the folder.
+- An older git does not print the lock in `worktree list`, so the reason is read from the record when the list is silent (`lock_on_disk`).
+- A worktree that was there before is left as it is.
+- To delete one in the terminal, run `git worktree unlock <path>` first.
+
+`forget_away_worktree_with` is the only path that forgets a worktree on a folder that is away. It answers one person's click for one worktree, and keeps it when its commits are on no branch, because git would delete them.
+
 ### There is one push verb
 
 `pushBranch({ sessionId, mountId, mode })` (github slice) is the only push; a caller never calls `gitPush` or `pushWithLease`. `plain` pushes. `lease` force pushes with lease behind a `confirmed` guard (the commits the confirm listed, re-read from origin) or an `expected` guard (the remote sha the caller saw: the history family, Auto and restore).
@@ -115,6 +127,16 @@ If the entry disappears before verification, `find_stash` searches commit object
 - **Done, forget it** (`forget_saved`) clears the journal and keeps the guard ref. A stash whose object is gone is clearable, never an error.
 
 The writer lease covers cooperating Goodboy writers, not an editor writing during git's capture and reset; it is not a filesystem lock. A cleanup failure keeps the stash rather than restoring again.
+
+### A Mac spells an accent in two ways
+
+A Mac disk keeps the name a program wrote: `Città.md` can hold one letter or a letter and a separate accent. Git on a Mac always answers with the joined form (`core.precomposeunicode`), so an exact comparison takes an edited file for a deleted one.
+
+- `is_spelled_so` answers for a name from git: the accent may differ, the case may not. Snapshot, turn files and Restore ask it.
+- `path_on_disk` and `give_spelling` keep the exact name of the disk. A saved folder version uses them, because there both names come from the disk.
+- `same` and `is_inside` in `native_path` accept both forms on a Mac: git prints the joined path of a worktree on a disk that is away.
+- A repository made elsewhere can hold the separate form. `git_as_written` asks for such a name as it is, else git joins it and finds nothing.
+- Linux and Windows keep two names for the two forms, and `composed_name.rs` leaves them alone there.
 
 ## Dependencies and push fixes
 

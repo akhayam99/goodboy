@@ -1,4 +1,5 @@
 use super::error::WorktreeError;
+use super::forget_away::forget_away_worktree_with;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, inspect_worktree_with};
 use super::places::is_away;
@@ -218,10 +219,19 @@ pub async fn worktree_folder_remove(
     path: String,
     mode: Option<WorktreeRemovalMode>,
     allow_local_commits: Option<bool>,
+    is_forgetting: Option<bool>,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
     let registry = leases.0.clone();
     let selected = mode.unwrap_or(WorktreeRemovalMode::Safe);
     tauri::async_runtime::spawn_blocking(move || {
+        if is_forgetting == Some(true) {
+            return forget_away_worktree_with(
+                Path::new(&repo_path),
+                Path::new(&path),
+                &mut |cwd, args| git(cwd, args),
+                &mut |target| crate::turn::is_folder_held(&app, &registry, target),
+            );
+        }
         remove_worktree_folder_allowing(
             Path::new(&repo_path),
             Path::new(&path),

@@ -14,6 +14,8 @@ pub(crate) mod audio_system;
 #[cfg(windows)]
 pub(crate) mod browser_keys;
 #[cfg(target_os = "macos")]
+pub(crate) mod composed_text;
+#[cfg(target_os = "macos")]
 pub(crate) mod contacts;
 #[cfg(windows)]
 pub(crate) mod disk_space;

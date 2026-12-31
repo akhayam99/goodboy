@@ -201,6 +201,33 @@ mod tests {
     }
 
     #[test]
+    fn a_file_with_its_accent_written_apart_is_there() {
+        let root = repo("accent");
+        if !crate::util::path_spelling::does_the_disk_join_accents(&root) {
+            return;
+        }
+        std::fs::write(root.join("Citt\u{e0}.md"), "first").unwrap();
+        std::fs::write(root.join("gi\u{e0}.md"), "second").unwrap();
+        sh(&root, &["add", "."]);
+        sh(&root, &["commit", "-q", "-m", "words"]);
+        std::fs::remove_file(root.join("Citt\u{e0}.md")).unwrap();
+        std::fs::write(root.join("Citta\u{300}.md"), "edited").unwrap();
+        std::fs::write(root.join("caffe\u{300}.md"), "new").unwrap();
+        sh(&root, &["mv", "gi\u{e0}.md", "Gi\u{e0}.md"]);
+        std::fs::remove_file(root.join("Gi\u{e0}.md")).unwrap();
+        std::fs::write(root.join("Gia\u{300}.md"), "renamed").unwrap();
+
+        let snapshot = worktree_snapshot_blocking(root.to_string_lossy().into_owned()).expect("ok");
+
+        for name in ["Citt\u{e0}.md", "caff\u{e8}.md", "Gi\u{e0}.md"] {
+            let entry = snapshot.entries.iter().find(|entry| entry.path == name);
+            assert_eq!(entry.map(|entry| entry.hash.len()), Some(40), "{name}");
+        }
+        assert_eq!(hash_of(&root, "gi\u{e0}.md"), DELETED);
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
     fn a_missing_folder_is_an_error() {
         assert!(worktree_snapshot_blocking("/no/such/worktree".to_string()).is_err());
     }
