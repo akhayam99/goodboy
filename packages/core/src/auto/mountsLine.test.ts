@@ -62,3 +62,47 @@ describe('the mounts line of a delivery', () => {
     }
   });
 });
+
+describe('folders in the mounts line', () => {
+  const place = (overrides: Partial<PickableMount> & { readonly id: string }): PickableMount =>
+    mount({ mountName: 'harborline', branch: '', revision: 0, ...overrides });
+
+  it('says that a folder has no branches and what does not work there', () => {
+    const line = buildMountsLine({
+      mounts: [place({ id: 'folder:project-harborline' }), mount({ id: 'mount-ledger' })],
+    });
+
+    expect(line).toContain(
+      'MOUNTS: folder:project-harborline (harborline, in its folder); mount-ledger (ledger-core, branch ak/ledger).',
+    );
+    expect(line).toContain('harborline works in its folder and has no branches.');
+    expect(line).toContain('send one light implementer');
+  });
+
+  it('names several folders in one sentence', () => {
+    const line = buildMountsLine({
+      mounts: [
+        place({ id: 'folder:a' }),
+        place({ id: 'folder:b', mountName: 'acme-notes' }),
+        place({ id: 'folder:c', mountName: 'cascadia' }),
+      ],
+    });
+
+    expect(line).toContain(
+      'harborline, acme-notes and cascadia work in their folders and have no branches.',
+    );
+  });
+
+  it('says that a folder is gone and who can fix it', () => {
+    const line = buildMountsLine({
+      mounts: [place({ id: 'folder:a', diskState: 'missing' })],
+    });
+
+    expect(line).toContain('The folder of harborline is gone. The user has to choose it again.');
+    expect(line).not.toContain('has no branches');
+  });
+
+  it('says nothing about folders when there is none', () => {
+    expect(buildMountsLine({ mounts: [mount({ id: 'mount-ledger' })] })).not.toContain('folder');
+  });
+});

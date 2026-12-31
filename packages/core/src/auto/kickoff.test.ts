@@ -369,3 +369,31 @@ describe('the kickoff of a reviewer with numbered questions', () => {
     );
   });
 });
+
+describe('the kickoff of a writer that works in a folder', () => {
+  const place = 'folder:project-harborline (harborline, in its folder)';
+  const kickoff = composeDelegationKickoff(
+    base({ role: 'implementer', mountLabel: place, isInFolder: true }),
+  );
+
+  it('keeps it in the folder, without git and without a commit', () => {
+    expect(kickoff).toContain('You change files only in the folder named below.');
+    expect(kickoff).toContain('Create a new app in the folder itself, not in a subfolder');
+    expect(kickoff).toContain(
+      'Do not commit, switch or reset unless the user asks for it in this session',
+    );
+  });
+
+  it('never speaks of a branch to commit on', () => {
+    expect(kickoff).not.toContain('It is already on its branch');
+    expect(kickoff).not.toContain('`git commit`');
+    expect(kickoff).not.toContain('to hand a push over');
+  });
+
+  it('leaves a reader as it is', () => {
+    const reader = base({ role: 'reviewer', mountLabel: place });
+    expect(composeDelegationKickoff({ ...reader, isInFolder: true })).toBe(
+      composeDelegationKickoff(reader),
+    );
+  });
+});

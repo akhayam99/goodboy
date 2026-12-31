@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickAutoMount, primaryMountIdOf, type PickableMount } from './mountPick';
+import { describeMounts, pickAutoMount, primaryMountIdOf, type PickableMount } from './mountPick';
 
 const mount = (overrides: Partial<PickableMount> & { readonly id: string }): PickableMount => ({
   mountName: 'ledger-core',
@@ -178,5 +178,61 @@ describe('choosing the primary mount of a Lead', () => {
       'mount-notify',
     );
     expect(primaryMountIdOf({ agentMountId: null, mounts: [gone] })).toBeNull();
+  });
+});
+
+describe('a folder place next to the mounts', () => {
+  const notes = mount({
+    id: 'folder:project-acme-notes',
+    mountName: 'acme-notes',
+    branch: '',
+    projectId: 'project-acme-notes',
+    worktreePath: '/work/acme-notes',
+    revision: 0,
+  });
+
+  it('never takes the only folder for a writer that names nothing', () => {
+    const outcome = pickAutoMount({
+      role: 'implementer',
+      requested: null,
+      mounts: [notes],
+      primaryMountId: null,
+    });
+    expect(outcome).toMatchObject({ kind: 'refused', code: 'mount_missing' });
+  });
+
+  it('does not make the one mount ambiguous', () => {
+    expect(
+      pickAutoMount({
+        role: 'implementer',
+        requested: null,
+        mounts: [notes, ledger],
+        primaryMountId: null,
+      }),
+    ).toMatchObject({ kind: 'picked', mount: { id: 'mount-ledger' }, source: 'only' });
+  });
+
+  it('picks the folder a writer names, by name and by id', () => {
+    for (const requested of ['Acme-Notes', notes.id]) {
+      expect(
+        pickAutoMount({
+          role: 'implementer',
+          requested,
+          mounts: [ledger, notes],
+          primaryMountId: 'mount-ledger',
+        }),
+      ).toMatchObject({ kind: 'picked', mount: { id: notes.id }, source: 'named' });
+    }
+  });
+
+  it('is never the primary mount of a tree, which is a row of the session worktrees', () => {
+    expect(primaryMountIdOf({ agentMountId: notes.id, mounts: [notes] })).toBeNull();
+    expect(primaryMountIdOf({ agentMountId: null, mounts: [notes, ledger] })).toBe('mount-ledger');
+  });
+
+  it('is listed without a branch', () => {
+    expect(describeMounts({ mounts: [notes] })).toBe(
+      'Mounts you can name: folder:project-acme-notes (acme-notes, in its folder).',
+    );
   });
 });
