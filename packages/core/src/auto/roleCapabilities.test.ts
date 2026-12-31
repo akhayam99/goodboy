@@ -280,6 +280,7 @@ describe('the only browser', () => {
         'npx playwright test --headed',
         'pnpm exec playwright open https://acme.test',
         'node_modules/.bin/playwright codegen',
+        'npx playwright@1.50.0 open https://acme.test',
         'npx playwright test orders.spec.ts --ui',
         'yarn playwright test --debug',
         '/usr/bin/open https://acme.test',
@@ -294,6 +295,8 @@ describe('the only browser', () => {
         'npx playwright test',
         'npx playwright test --update-snapshots',
         'git log --grep "Run playwright without --headed"',
+        'git log --grep "Run playwright tests without --headed"',
+        'git log --grep "Fix playwright opening two pages"',
         'pnpm test',
         'openssl version',
       ]) {

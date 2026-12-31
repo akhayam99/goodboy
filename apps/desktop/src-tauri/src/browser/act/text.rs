@@ -52,7 +52,12 @@ fn is_unseen(letter: char) -> bool {
     letter.is_whitespace()
         || matches!(
             letter,
-            '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{2060}' | '\u{feff}'
+            '\u{ad}'
+                | '\u{200b}'..='\u{200f}'
+                | '\u{2060}'..='\u{2064}'
+                | '\u{2800}'
+                | '\u{3164}'
+                | '\u{feff}'
         )
 }
 
@@ -138,7 +143,14 @@ mod tests {
 
     #[test]
     fn a_text_nobody_can_see_is_blank() {
-        for text in ["", " \n", "\u{feff}", "\u{200b}", " \u{2060}\u{200d}\n"] {
+        for text in [
+            "",
+            " \n",
+            "\u{feff}",
+            "\u{200b}",
+            " \u{2060}\u{200d}\n",
+            "\u{2800}\u{3164}",
+        ] {
             assert!(is_blank(text), "{text:?}");
         }
         for text in ["a", "\u{200b}a", ".", "***"] {

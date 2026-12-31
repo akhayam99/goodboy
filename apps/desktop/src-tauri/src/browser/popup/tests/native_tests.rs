@@ -101,7 +101,8 @@ Second line</textarea>
 <label for=token>Setup</label><textarea id=token style="display:block;width:300px;height:60px">password: hunter2hunter2</textarea>
 <label for=jump>Jump</label><input id=jump style="display:block;width:300px;height:30px" oninput="location.assign('/order-42')">
 <label for=mail>Address</label><input id=mail type=email value="a@acme.test" style="display:block;width:300px;height:30px">
-<button style="width:100px;height:30px">Save</button></form>"#;
+<button style="width:100px;height:30px">Save</button><div id=host></div></form>
+<script>host.attachShadow({mode:'open'}).innerHTML='<form method=post><div contenteditable=true role=textbox aria-label="Inner reply" style="width:300px;height:40px"></div><button>Keep</button></form>'</script>"#;
 
 const ORDER: &str = "<!doctype html><html lang=en><title>Order 42</title><p>Northwind</p>";
 
@@ -712,6 +713,17 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     );
     let reply = scout.write("Reply", "On it", None).expect("types");
     assert_eq!(reply["field"]["isAsTyped"], true, "{reply}");
+    let inner = scout
+        .write("Inner reply", "On it", None)
+        .expect("asks for a field in a shadow root");
+    scout.answered(&inner, true);
+    assert_eq!(
+        probe.eval(
+            &scout.tab,
+            "host.shadowRoot.querySelector('div').innerText.trim()"
+        ),
+        "On it"
+    );
     let lines = scout.write("Steps", "Two", Some("end")).expect("adds");
     assert_eq!(probe.eval(&scout.tab, "lines.value"), "One\nTwo");
     assert_eq!(lines["field"]["isAsTyped"], true, "{lines}");

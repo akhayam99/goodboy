@@ -308,7 +308,7 @@ describe('an ask on the line', () => {
     );
 
     expect(lineText()).toBe(
-      'Your turn: let the Scout replace all the text in "Comment" with 9 characters?',
+      'Your turn: let the Scout replace all that is in "Comment" with 9 characters?',
     );
   });
 

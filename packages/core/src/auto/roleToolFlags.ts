@@ -165,9 +165,15 @@ const OTHER_BROWSER_DENIES: ReadonlyArray<string> = withBash({
     'pbcopy:*',
     'pbpaste:*',
     'cliclick:*',
-    '*playwright open*',
-    '*playwright codegen*',
-    ...['headed', 'ui', 'debug'].map((flag) => `*playwright test* --${flag}*`),
+    ...['open', 'codegen'].flatMap((verb) => [
+      `*playwright ${verb}`,
+      `*playwright ${verb} *`,
+      `*playwright@* ${verb} *`,
+    ]),
+    ...['headed', 'ui', 'debug'].flatMap((flag) => [
+      `*playwright test --${flag}*`,
+      `*playwright test * --${flag}*`,
+    ]),
   ],
 });
 

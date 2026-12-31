@@ -232,7 +232,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "there is nothing to type. To empty a field on purpose use --replace with an empty text, and the user is asked. To see all a field holds run controls with --ref."
         }
         Refusal::HoldsText => {
-            "that field already holds text, so nothing was typed. Read it all with controls --ref. Then use --add to write after it, or --replace to write in place of all of it."
+            "that field already holds text or a picture, so nothing was typed. Read it all with controls --ref. Then use --add to write after it, or --replace to write in place of all of it."
         }
         Refusal::Masked => {
             "that field holds something that looks like a secret, shown to you as ***. Writing *** back would lose it, so nothing was typed. Use --add, or tell the user what to change by hand."

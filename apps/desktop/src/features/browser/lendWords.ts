@@ -102,7 +102,7 @@ const writingTextOf = ({ ask }: AskParams): string => {
   const count = [...ask.text].length;
   const amount = `${formatInteger(count)} ${count === 1 ? 'character' : 'characters'}`;
   return ask.isReplacing
-    ? `replace all the text in ${target} with ${amount}`
+    ? `replace all that is in ${target} with ${amount}`
     : `write ${amount} in ${target}`;
 };
 

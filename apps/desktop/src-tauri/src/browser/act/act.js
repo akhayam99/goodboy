@@ -149,7 +149,9 @@ const readBack = async (e, wanted, read, same = flat) => {
 const canPlaceCaret = (e, to) => {
   if (get(e, 'isContentEditable')) {
     getSelection().selectAllChildren(e);
-    if (to !== 'all') getSelection().collapseToEnd();
+    if (to === 'all') return true;
+    if (getSelection().rangeCount === 0) return to === '';
+    getSelection().collapseToEnd();
     return true;
   }
   e.select?.();
