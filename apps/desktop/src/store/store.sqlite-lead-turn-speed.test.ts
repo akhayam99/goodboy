@@ -211,6 +211,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   for (const stop of stops.splice(0)) {
     stop();
   }
@@ -276,7 +277,10 @@ const bootLead = async (): Promise<Lead> => {
 describe('the wait around a turn of the Lead when every git process takes 130 ms', () => {
   it('starts within a second of the prompt and is free within a second of the last text', async () => {
     const lead = await bootLead();
-    await wait({ ms: 1500 });
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'],
+    });
+    await vi.advanceTimersByTimeAsync(1500);
     calls.length = 0;
     const sentAt = performance.now();
     const sent = useAppStore.getState().sendTurn({
@@ -291,8 +295,8 @@ describe('the wait around a turn of the Lead when every git process takes 130 ms
       expect.objectContaining({ gitWaves: 1 }),
     ]);
     expect(spawnedAt - sentAt).toBeLessThan(1000);
+    await vi.advanceTimersByTimeAsync(600);
     await sent;
-    await wait({ ms: 600 });
 
     emitLine({ type: 'system', subtype: 'init', session_id: 'session-1' });
     emitLine({
@@ -313,7 +317,8 @@ describe('the wait around a turn of the Lead when every git process takes 130 ms
       { timeout: 20_000, interval: 5 },
     );
 
-    expect(performance.now() - answeredAt).toBeLessThan(1000);
-    await wait({ ms: 600 });
+    const freeAfterMs = performance.now() - answeredAt;
+    expect(freeAfterMs).toBeLessThan(1000);
+    await vi.advanceTimersByTimeAsync(600);
   }, 60_000);
 });

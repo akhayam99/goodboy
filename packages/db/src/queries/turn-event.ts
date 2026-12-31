@@ -448,6 +448,26 @@ export const findUndecidedPermissionAsk = async ({
   return asks.filter((ask) => !decided.has(ask.toolUseId)).at(-1) ?? null;
 };
 
+export const listPermissionEventsOfRun = async ({
+  db,
+  agentId,
+  runId,
+}: PermissionAskParams): Promise<ReadonlyArray<TurnEvent>> => {
+  const rows = await db.select<TurnEventRow>(
+    `SELECT * FROM turn_events
+     WHERE agent_id = ?
+       AND json_extract(payload, '$.runId') = ?
+       AND json_extract(payload, '$.kind') IN
+         ('permission_request', 'permission_decision', 'tool_call_end')
+     ORDER BY created_at ASC, rowid ASC`,
+    [agentId, runId],
+  );
+  return rows.flatMap((row) => {
+    const event = rowToEvent(row);
+    return event === null ? [] : [event];
+  });
+};
+
 type SessionScopedTurnEventParams = {
   readonly db: Database;
   readonly sessionIds: ReadonlyArray<SessionId>;

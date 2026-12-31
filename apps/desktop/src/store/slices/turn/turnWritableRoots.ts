@@ -70,11 +70,14 @@ type FoundParams = {
 };
 
 const foundDirs = async ({ reads }: FoundParams): Promise<ReadonlyMap<string, string>> => {
-  const found = await Promise.all(
-    reads.map(async ({ path, dir }) => ({ path, dir: await dir.catch(() => null) })),
-  );
+  const found = await Promise.allSettled(reads.map(({ dir }) => dir));
   return new Map(
-    found.flatMap(({ path, dir }) => (dir === null || dir === '' ? [] : [[path, dir] as const])),
+    reads.flatMap(({ path }, index) => {
+      const read = found[index];
+      return read?.status === 'fulfilled' && read.value !== null && read.value !== ''
+        ? [[path, read.value] as const]
+        : [];
+    }),
   );
 };
 

@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
 import type { Agent } from '@goodboy/types';
-import { useAppStore, useTranscript } from '../../../../../store';
+import { EMPTY_ARRAY, useAppStore, useTranscript } from '../../../../../store';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import { reduceTranscript } from '../../../../chat/utils/transcript-items';
+import { isRunAskingOf } from '../../../isRunAskingOf';
 import { AutoLivePlace } from '../../AutoLivePlace';
 import { autoLiveRowOf } from '../../autoLiveRowOf';
 import { takenTurnsOf } from '../../takenTurnsOf';
@@ -22,6 +23,15 @@ export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
   const rootTurn = useAppStore((state) => state.agentTurnState[agent.id] ?? null);
   const queue = useAppStore((state) => state.agentQueue?.[agent.id]);
   const isPromptTaken = takenTurnsOf({ queue: queue ?? [], view }).length > 0;
+  const isRunAsking = useAppStore(
+    (state) =>
+      view !== null &&
+      isRunAskingOf({
+        view,
+        turnOf: ({ agentId }) => state.agentTurnState[agentId],
+        questions: state.sessionOpenQuestions?.[agent.sessionId] ?? EMPTY_ARRAY,
+      }),
+  );
   const events = useTranscript(agent.id);
   const lastItem = useMemo(() => reduceTranscript(events).at(-1), [events]);
   return useMemo(() => {
@@ -35,6 +45,7 @@ export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
       lastItem,
       project: null,
       isPromptTaken,
+      isRunAsking,
     });
     return {
       phrase: facts?.phrase ?? null,
@@ -44,5 +55,5 @@ export const useAutoLiveRow = ({ agent, view }: Params): AutoLiveRow | null => {
         node: <AutoLivePlace facts={facts} />,
       },
     };
-  }, [view, rootTurn, agent, lastItem, isPromptTaken]);
+  }, [view, rootTurn, agent, lastItem, isPromptTaken, isRunAsking]);
 };

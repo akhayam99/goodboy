@@ -15,6 +15,7 @@ export type Context = {
   readonly delegation: AutoDelegation;
   readonly attempt: AutoAttempt;
   readonly closing: ChildClosing;
+  readonly hasOpenAsk: boolean;
 };
 
 export type Attribution = Readonly<{

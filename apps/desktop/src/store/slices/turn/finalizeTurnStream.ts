@@ -15,7 +15,7 @@ import { recordProviderRun } from '../providers/recordProviderRun';
 import { routeQuestions } from '../../runtime/auto/routeQuestions';
 import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory';
 import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutators';
-import { noteChangedFiles } from './noteChangedFiles';
+import { noteChangedFiles } from './turnFileSets/noteChangedFiles';
 import { captureMaterializeRequestsFromTurn } from './turnHelpers';
 import { resolveMountBaseBranch } from '../project-mounts/selectors';
 import { completeResolvedAgent } from './completeResolvedAgent';

@@ -300,8 +300,21 @@ settled. The screens answer through
 ### A tool ask of a child
 
 A child that meets a tool it may not run asks, and its ask waits as one card in
-**Needs you** with the child's other asks. When the run moves on without an
-answer (`retireAsks`, called when the Lead's turn settles), no ask dies unseen.
+**Needs you** with the child's other asks.
+
+**The Lead waits for the answer.** While a settled child has an open ask
+(`openAsksOf`, read from the saved events of its run, so a restart changes nothing),
+its results row is held (`holdForAsks`): it is not delivered, it counts as open work
+and the phase stays `waiting`. A message of the person still wakes the Lead. Its digest then says
+which command waits, and `openAskRefusalOf` refuses a `retryOf` or a `replaces` of
+that child. `finish` is refused too. The answer, yes or no, continues the same child
+(`continueChild`). One transaction starts it, drops the held row and declines every
+proposal that would have done the same work (`proposalsOver`). It also takes a
+`blocked` tree out of its block. In a window that does not own the tree the answer is stored
+and the owner starts the child.
+
+When the Lead lets the child go or the tree stops, `retireAsks` closes the ask, and no ask
+dies unseen.
 `childAskVerdictOf` (`packages/core/src/auto/childAskVerdictOf.ts`) sorts each
 open ask by the job that asked:
 
@@ -334,8 +347,8 @@ names the part that stopped it. A `query mount fork`, `switch` or `attach` sends
 to its own mount block. The line reaches the Lead in the wake of that child. It only ever
 refuses, so a push, a merge, a delete and a path outside the mounts are as strict as before.
 
-An ask closes when its agent is done, replaced or let go by the Lead
-(`isAutoReturnDecided`). A no to a closed ask passes in silence; a yes says that the
+An ask closes when its agent is stopped, let go by the Lead, or a later attempt took
+its work (`isAskTakenOver`). A proposal that waits for a yes takes nothing over. A no to a closed ask passes in silence; a yes says that the
 request is already closed.
 Once the closed ask is saved and the turn has settled, `refreshClosedAsks` reads the
 agent again here and in the other windows, so it stops showing as waiting for a permission.

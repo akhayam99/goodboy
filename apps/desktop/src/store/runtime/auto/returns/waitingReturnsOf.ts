@@ -14,11 +14,13 @@ import { returnIdsOfRow } from './returnIdsOfRow';
 export type WaitingReturnsParams = Readonly<{
   db: Database;
   tree: Pick<AutoTree, 'id' | 'generation'>;
+  askCalls?: ReadonlyMap<string, string>;
 }>;
 
 export const waitingReturnsOf = async ({
   db,
   tree,
+  askCalls = new Map(),
 }: WaitingReturnsParams): Promise<ReadonlyArray<WaitingReturn>> => {
   const rows = await listAutoOutbox({ db, treeId: tree.id, kinds: ['results'] });
   const returned = new Set(
@@ -42,6 +44,7 @@ export const waitingReturnsOf = async ({
     if (
       !returned.has(delegation.id) ||
       askingUser.has(delegation.id) ||
+      askCalls.has(delegation.id) ||
       delegation.state !== 'settled' ||
       delegation.outcome !== 'blocked' ||
       isAutoReturnDecided({ delegation, delegations })
