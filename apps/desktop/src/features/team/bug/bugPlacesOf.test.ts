@@ -92,6 +92,35 @@ describe('the project of a place', () => {
     expect(await namesOf({ projects, places })).toEqual(['payments-api/src/refund.ts']);
   });
 
+  describe('with a folder that is called like another project', () => {
+    const WEB = projectOf('web');
+    const asked = {
+      projects: [LEDGER, WEB],
+      places: [{ path: 'web/src/index.ts', line: 1 }],
+    };
+
+    beforeEach(() => {
+      files = new Set([`${LEDGER.id}:web/src/index.ts`, `${WEB.id}:src/index.ts`]);
+    });
+
+    it('is the one of the file the agent opened', async () => {
+      const inLedger = ['/repo/ledger-core/web/src/index.ts'];
+      const inWeb = ['/repo/web/src/index.ts'];
+
+      expect(await namesOf({ ...asked, opened: inLedger })).toEqual([
+        'ledger-core/web/src/index.ts',
+      ]);
+      expect(await namesOf({ ...asked, opened: inWeb })).toEqual(['web/src/index.ts']);
+    });
+
+    it('is the named one when no opened file decides', async () => {
+      const both = ['/repo/ledger-core/web/src/index.ts', '/repo/web/src/index.ts'];
+
+      expect(await namesOf(asked)).toEqual(['web/src/index.ts']);
+      expect(await namesOf({ ...asked, opened: both })).toEqual(['web/src/index.ts']);
+    });
+  });
+
   it('is none when nobody has the file', async () => {
     expect(await namesOf({ projects: [LEDGER, PAY], places: [REFUND] })).toEqual([]);
   });

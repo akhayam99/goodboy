@@ -39,6 +39,35 @@ describe('what is open and what the person names', () => {
   });
 });
 
+describe('the thing a look is told to look into', () => {
+  const OTHER = 'A Slack thread is open, not a mail, so nothing was started.';
+
+  it.each([
+    ["dai un'occhiata a questa mail"],
+    ['guarda, indaga su questa mail'],
+    ['can you check and look into this mail'],
+    ['look into the bug in this mail'],
+    ['find the cause of the bug in this mail'],
+    ['look into that mail'],
+    ['indaga su quella mail'],
+  ])('is heard anywhere in "%s"', (said) => {
+    expect(reasonOf(THREAD, said)).toBe(OTHER);
+  });
+
+  it.each([
+    ['look into the bug in this thread'],
+    ['look into this mailbox bug'],
+    ['look into why the mail is late'],
+  ])('is the open thread in "%s"', (said) => {
+    expect(reasonOf(THREAD, said)).toBeNull();
+  });
+
+  it('is no word of a question', () => {
+    const said = 'ask about this bug, is it the one of this mail';
+    expect(reasonOf(THREAD, said, LIST_ASK)).toBeNull();
+  });
+});
+
 describe('the name of the thread on the card', () => {
   it.each<[TeamChannel['kind'], string]>([
     ['public', 'Look into this thread in #bugs'],

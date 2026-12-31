@@ -28,7 +28,12 @@ const blockedOf = ({ about, said }: BlockedParams): Blocked | null => {
   if (about === undefined) {
     return { reason: NOTHING_OPEN };
   }
-  const other = otherKindOf({ about, said, ending: 'nothing was started' });
+  const other = otherKindOf({
+    about,
+    said,
+    ending: 'nothing was started',
+    isAnywhere: true,
+  });
   return other === null && !about.startsWith(THREAD_ASK) ? { reason: ONLY_THREADS } : other;
 };
 

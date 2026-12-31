@@ -20,9 +20,12 @@ type LookedParams = {
 };
 
 type PickParams = {
-  readonly hits: ReadonlyArray<FoundPlace>;
+  readonly named: ReadonlyArray<FoundPlace>;
+  readonly bare: ReadonlyArray<FoundPlace>;
   readonly opened: ReadonlyArray<string>;
 };
+
+type OnlyParams = { readonly hits: ReadonlyArray<FoundPlace> };
 
 type HitsParams = Pick<Params, 'workspaceId'> & {
   readonly looked: ReadonlyArray<ReadonlyArray<FoundPlace>>;
@@ -50,14 +53,15 @@ const namedPlacesOf = ({ place, projects }: LookedParams): ReadonlyArray<FoundPl
 const barePlacesOf = ({ place, projects }: LookedParams): ReadonlyArray<FoundPlace> =>
   isAbsolutePath({ path: place.path }) ? [] : projects.map((project) => ({ ...place, project }));
 
-const chosenPlaceOf = ({ hits, opened }: PickParams): FoundPlace | null => {
-  if (hits.length < 2) {
-    return hits[0] ?? null;
-  }
+const onlyOf = ({ hits }: OnlyParams): FoundPlace | null =>
+  hits.length === 1 ? (hits[0] ?? null) : null;
+
+const chosenPlaceOf = ({ named, bare, opened }: PickParams): FoundPlace | null => {
+  const hits = [...named, ...bare];
   const read = hits.filter(({ project, path }) =>
     opened.some((file) => relativePathOf({ path: file, root: project.rootPath }) === path),
   );
-  return read.length === 1 ? (read[0] ?? null) : null;
+  return onlyOf({ hits: read }) ?? onlyOf({ hits: named.length > 0 ? named : bare });
 };
 
 const placesThereOf = async ({
@@ -80,20 +84,21 @@ export const foundPlacesOf = async ({
   places,
   opened,
 }: Params): Promise<ReadonlyArray<FoundPlace>> => {
-  const named = await placesThereOf({
+  const there = await placesThereOf({
     workspaceId,
-    looked: places.map((place) => namedPlacesOf({ place, projects })),
+    looked: [
+      ...places.map((place) => namedPlacesOf({ place, projects })),
+      ...places.map((place) => barePlacesOf({ place, projects })),
+    ],
   });
-  const bare = await placesThereOf({
-    workspaceId,
-    looked: places.map((place, at) =>
-      (named[at] ?? []).length > 0 ? [] : barePlacesOf({ place, projects }),
-    ),
-  });
-  const found = places.flatMap((_, at) => {
-    const hits = [...(named[at] ?? []), ...(bare[at] ?? [])];
-    return chosenPlaceOf({ hits, opened }) ?? [];
-  });
+  const found = places.flatMap(
+    (_, at) =>
+      chosenPlaceOf({
+        named: there[at] ?? [],
+        bare: there[at + places.length] ?? [],
+        opened,
+      }) ?? [],
+  );
   return [
     ...new Map(
       found.map((place) => [`${place.project.id}:${place.path}:${place.line}`, place]),
