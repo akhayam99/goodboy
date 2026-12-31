@@ -15,6 +15,11 @@ describe('what the person says is open', () => {
     ['stell eine Frage zu diesem Thread', 'thread'],
     ['pregunta sobre este hilo', 'thread'],
     ['analizza questa mail', 'mail'],
+    ["chiedi su quest'email cosa vogliono", 'mail'],
+    ['fai una domanda su quest’email', 'mail'],
+    ["chiedi su quell'email", 'mail'],
+    ['ask about that mail', 'mail'],
+    ['pregunta sobre ese correo', 'mail'],
   ])('hears "%s"', (said, kind) => {
     expect(openKindSaidOf({ said })).toBe(kind);
   });
@@ -27,6 +32,7 @@ describe('what the person says is open', () => {
     ['ask if they answered that mail'],
     ['chiedi se ha letto quella mail'],
     ['ask who will look into this mail'],
+    ['ask that mail goes out on time'],
     ['ask about this bug, is it the one of this mail'],
     ['chiedi su questo bug se questa mail lo spiega'],
     [''],

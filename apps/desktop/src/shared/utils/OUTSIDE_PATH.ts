@@ -1,7 +1,7 @@
 import { FILE_NAME } from './maskSecrets/FILE_NAME';
 
 const SIGN = '[^\\s"\'`<>()]';
-const HOME = String.raw`(?:~|\$HOME|\/Users)\/|\/home\/[^\s/"'<>()]{1,64}\/|[A-Za-z]:\\`;
+const HOME = String.raw`(?:~|\$HOME|\/Users)\/|\/home\/[^\s/"'\x60<>()]{1,64}\/|[A-Za-z]:\\`;
 const OTHER = String.raw`\/(?:Applications|Library|System|Volumes|data|etc|mnt|opt|proc|root|run|srv|tmp|usr|var)\/|\/private\/(?:etc|tmp|var)\/|\/app\/(?=${SIGN}{0,400}\.[A-Za-z])|(?:\.\.\/){2,}`;
 const LINE = String.raw`(?::\d{1,7}){0,2}`;
 const FILE_END = String.raw`\.[A-Za-z][A-Za-z0-9]{0,7}`;

@@ -50,6 +50,10 @@ describe('the thing a look is told to look into', () => {
     ['find the cause of the bug in this mail'],
     ['look into that mail'],
     ['indaga su quella mail'],
+    ["indaga sul bug di quest'email"],
+    ["dai un'occhiata a quell’email"],
+    ['investiga ese correo'],
+    ['check this mail and compare it with this thread'],
   ])('is heard anywhere in "%s"', (said) => {
     expect(reasonOf(THREAD, said)).toBe(OTHER);
   });
@@ -58,6 +62,7 @@ describe('the thing a look is told to look into', () => {
     ['look into the bug in this thread'],
     ['look into this mailbox bug'],
     ['look into why the mail is late'],
+    ['reply to this mail and look into this thread'],
   ])('is the open thread in "%s"', (said) => {
     expect(reasonOf(THREAD, said)).toBeNull();
   });

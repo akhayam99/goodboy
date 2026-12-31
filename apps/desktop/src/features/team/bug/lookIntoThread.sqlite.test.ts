@@ -551,8 +551,21 @@ describe('Stop', () => {
     expect(turn()).toMatchObject({
       status: 'done',
       look: { stage: 'offered', account: ACCOUNT, finding: null },
+      spend: { usd: null, tokens: null },
     });
     expect(await bell()).toEqual([]);
+  });
+
+  it('tells no cost when the agent breaks before it says its own', async () => {
+    runTurn.mockImplementation(async () => ({ status: 'failed', error: 'the agent went away' }));
+
+    await look();
+
+    expect(turn()).toMatchObject({
+      status: 'failed',
+      look: { account: ACCOUNT },
+      spend: { usd: null, tokens: null },
+    });
   });
 
   it('ends by itself when its time is over, and says so', async () => {

@@ -100,7 +100,14 @@ export const readBugInCode = async ({ turnId, routing, ...chat }: Params): Promi
   };
   changeLookTurn({
     ...place,
-    change: { status: 'running', runId: null, reading: STARTING, answer: null, error: null },
+    change: {
+      status: 'running',
+      runId: null,
+      reading: STARTING,
+      answer: null,
+      error: null,
+      spend: sumSpendOf({ spends: [turn.spend, NOT_TOLD] }),
+    },
     look: {
       stage: 'checking',
       runId,
@@ -132,10 +139,6 @@ export const readBugInCode = async ({ turnId, routing, ...chat }: Params): Promi
     const [code] = inTime;
     if (code === undefined) {
       end();
-      changeLookTurn({
-        ...place,
-        change: { spend: sumSpendOf({ spends: [turn.spend, NOT_TOLD] }) },
-      });
       fail({ message: TOO_LONG });
       return;
     }
@@ -144,6 +147,7 @@ export const readBugInCode = async ({ turnId, routing, ...chat }: Params): Promi
       return;
     }
     if (code.isUnconfined === true) {
+      changeLookTurn({ ...place, change: { spend: turn.spend } });
       offerLook({ ...place, hold: 'none-held', tookMs: tookOf() });
       return;
     }

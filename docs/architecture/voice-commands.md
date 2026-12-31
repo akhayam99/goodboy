@@ -227,8 +227,8 @@ snapshot the step was given, scores it, and decides:
   gets a refusal, never the next thread. `list.look` does the same for a thread, with
   the key of `lookKeyOf`. `pre` also gets what was said, so both refuse when the person
   names the other kind (`openKindSaidOf`), such as "this mail" with a thread open.
-  `list.look` hears that anywhere in the sentence. `list.ask` hears it only right after
-  the verb, since a question can name a mail.
+  Both listen right after the verb. `list.look` then listens in the whole sentence, and
+  `list.ask` doesn't, since a question can name a mail.
 - **A branch action that pushes, closes or deletes** reads the git status again
   when you say yes and refuses when it changed since the card.
 - **Settings keys, models and lenses** come from the `choices` the command

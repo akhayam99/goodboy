@@ -48,6 +48,11 @@ describe('a path outside the repository', () => {
     expect(withoutOutsidePaths({ text }).endsWith(rest)).toBe(true);
   });
 
+  it('leaves two pages between backticks, whatever comes after', () => {
+    const text = 'The routes `/home/refunds`,`/home/orders`/list fail';
+    expect(withoutOutsidePaths({ text })).toBe(text);
+  });
+
   it.each([['/home/refunds'], ['/private/ledger'], ['/app/refunds'], ['/users/12/refunds']])(
     'leaves %s, a page of the web app',
     (path) => {
