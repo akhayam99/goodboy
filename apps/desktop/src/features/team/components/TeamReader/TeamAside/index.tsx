@@ -11,6 +11,7 @@ import { useThreadSessions } from '../../../hooks/useThreadSessions';
 import type { TeamSpot } from '../../../view/teamSpotOf';
 import { NO_THREAD_READER } from '../../../work/NO_THREAD_READER';
 import type { TeamThreadText } from '../../../work/teamChatTypes';
+import { TEAM_ANSWER_MARKS } from '../../TEAM_ANSWER_MARKS';
 import { TeamAsideField } from './TeamAsideField';
 import { TeamAsideHead } from './TeamAsideHead';
 import { TeamAsideLook } from './TeamAsideLook';
@@ -103,6 +104,8 @@ export const TeamAside = ({
   const isEmpty = turns.length === 0;
   const newest = turns.at(-1);
   const isAnswered = newest?.status === 'done' && newest.check?.status !== 'running';
+  const isWaiting = newest?.look?.stage === 'offered';
+  const ended = isWaiting ? TEAM_ANSWER_MARKS['look-waiting'].label : 'Answer ready';
 
   return (
     <>
@@ -113,7 +116,7 @@ export const TeamAside = ({
         onClose={onClose}
       />
       <span role="status" className="sr-only">
-        {isAnswered ? 'Answer ready' : ''}
+        {isAnswered ? ended : ''}
       </span>
       <ScrollFade
         className="min-h-0 flex-1"

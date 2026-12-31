@@ -308,10 +308,13 @@ describe('a look into the open thread', () => {
     await press(LOOK);
     await screen.findByText(ACCOUNT.happens, undefined, WAIT);
     expect(runTurn).not.toHaveBeenCalled();
+    expect(screen.queryByText('Answer ready')).toBeNull();
+    expect(screen.getByText('An analysis waits for you').getAttribute('role')).toBe('status');
 
     await press('Check in your code');
 
     await looked();
+    expect(screen.getByText('Answer ready').getAttribute('role')).toBe('status');
     expect(JSON.stringify(runTurn.mock.calls)).not.toMatch(/acme-layoffs|look at the refund/);
   });
 

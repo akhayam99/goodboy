@@ -12,7 +12,7 @@ type Props = {
   readonly onStart: () => void;
 };
 
-const NOTE = 'The agent gets only this, and only reads';
+const NOTE = 'The Chat agent gets only this, and only reads';
 const NONE_HELD = 'No provider can be held to your projects, so it waits for you';
 
 export const LookAccount = ({ account, hold, error, label, isDisabled, onStart }: Props) => {
