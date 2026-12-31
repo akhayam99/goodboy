@@ -153,6 +153,37 @@ rules this layer adds:
   guard sits in a record the slice owns, which an unchanged answer advances in
   place, so an older answer is still dropped.
 
+## Publish
+
+`publishProject` (`store/slices/bootstrap/publishProject/`) is the one way a folder
+goes online. It holds the folder for the whole time (`withFolderLease`), so no
+session writes in it meanwhile. Each step runs only after the one before it:
+
+1. **Read.** `folder_git_publish_plan` reads the files and every commit again. A list
+   that changed since the person looked goes back to them (`changed`) and nothing is
+   done. A name that looks like a secret in any commit stops here: "`.env` is in an
+   earlier commit and would go online."
+2. **Commit.** `folder_git_publish_commit` commits the listed files and checks the
+   history once more. A failure puts the folder back as it was.
+3. **Create.** The repository is created on GitHub, only for a new repository and
+   only with the visibility the person picked. A repository that exists already is
+   never taken over.
+4. **Link.** `project_link_remote` writes `origin` and asks the address what it
+   holds. One with branches is refused.
+5. **Push.** `project_publish_main` pushes the commit that was checked, never forced,
+   and sets `origin/HEAD`.
+6. **Finish.** `setProjectPlace` turns the folder into `repo` in one transaction.
+
+- **A failure keeps the kind.** The folder still works in place, with its commit. A
+  link this try added is taken back (`project_unlink_remote`) unless `main` is up.
+- **Retry goes on from where it stopped.** A repository that was created is kept as
+  an address, so a second one is never made. When `main` is up, Retry only finishes.
+- **A password never leaves Rust.** The address comes back without one, and a replaced
+  `origin` waits in the git config of the folder as `goodboy.previousorigin`.
+
+`folder_git/publish_tests.rs` proves it against a bare repository on disk;
+`publishProject.test.ts` has a test for each failure.
+
 ## The version of a file you viewed
 
 `worktree_save_viewed` and `worktree_diff_since_viewed`

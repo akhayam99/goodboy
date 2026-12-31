@@ -132,7 +132,7 @@ data` and `Disconnect this workspace`, each confirmed in place.
   `SectionHeader` with its count, Starred with `Agents and pickers list these
 first.` Starred never folds; `Show N more` stays under Other folders.
 - A project row is 32px on the group grid (star, kind, name, description, a base
-  branch chip only when set by hand, a Folder-not-found flag) with Open in editor,
+  branch chip only when set by hand, a `Folder missing` flag) with Open in editor,
   Copy path and Remove link in a reserved column, dim at rest. The star
   (`StarToggle`, one 24px slot) is filled in the warning tone on starred rows and
   faint at rest on the others.
@@ -152,10 +152,18 @@ first.` Starred never folds; `Show N more` stays under Other folders.
 
 ### Plain folders and git
 
-- Tracking a plain folder with git is an inline flow in its row
-  (`TrackWithGitFlow`, `FolderGitCard`): the first commit review, then `Publish to
-GitHub` through the first lap's form (`PublishPanel`). Creating a workspace never
-  opens it: the pick row already offers **Track it with git** for a Code folder.
+- The Git line of a row (`FolderGitCard`) says what git holds and where sessions
+  work, `In the folder` or `On branches`, with the actions that fit
+  (`folderGitActionsOf`): **Track with git**, **Publish**, **Work on branches** and
+  **Keep editing in place**. An online repository shows none.
+- **Track with git** (`TrackWithGitFlow`) and **Publish** (`PublishPanel`) open inline
+  in the row. Publish shows a repository on your own GitHub account or an address,
+  a visibility you must pick, and how many files go online with the list under **Show
+  files**. The **Publish** button appears when all of it is answered. Creating a
+  workspace never opens either: the pick row already offers **Track it with git** for
+  a Code folder.
+- A folder that is gone says `Folder missing` with **Choose folder** in place of the
+  Git line.
 - A documents folder has no git line. A row opens by itself when its git line has a
   notice or the page opens on `track-with-git` or `folder-options`.
 - A plain folder's row (`PlainFolderOptions`) holds the Code project or Documents

@@ -35,6 +35,20 @@ The monitor lists no processes there (`isPlatformSupported: false`), so `storage
 
 `turn_spawn` answers `working_dir_missing` before it starts a process, and the turn fails on its own cause: the mount is marked `missing` through `markWorktreeMissing`, and a fix run's attempt stores `copy_missing`. Never map it back to the provider's text (`io error: No such file or directory` reads as "The reply failed.") or let it reach the provider fallback, which would spawn the same missing folder on another model.
 
+## Going online
+
+### An address is not online
+
+`git remote add` makes no remote branch, and a push can fail after it. Read `hasRemoteBranch` from the probe before you say a folder is online or cut a branch from `origin`. A folder with only an address keeps working in place, and Publish goes on from there.
+
+### A secret in an old commit goes up with the push
+
+Leaving `.env` out of the next commit is not enough: a push takes every commit. The check reads the names in the whole history (`folder_git/history.rs`) before a repository is created, and once more after the commit. It reads names, never contents, so a key pasted in a source file is not found.
+
+### An empty mount point answers like a folder
+
+An unplugged disk can leave an empty folder at the same path, and the probe then says there is no git. So a probe never turns a `repo` project into a `folder`; only a person or a repository with no commit and no branch open does.
+
 ## Saved versions of a plain folder
 
 ### The before copies keep their old place

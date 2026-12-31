@@ -21,7 +21,7 @@
   "apps/desktop/src/app/components/MockScene/scenes/FixRunQuestionScene.test.tsx": 3,
   "apps/desktop/src/app/components/MockScene/scenes/nogit/changesScenes.test.tsx": 8,
   "apps/desktop/src/app/components/MockScene/scenes/nogit/FoldersScene.test.tsx": 3,
-  "apps/desktop/src/app/components/MockScene/scenes/nogit/GitLaterScene.test.tsx": 11,
+  "apps/desktop/src/app/components/MockScene/scenes/nogit/GitLaterScene.test.tsx": 3,
   "apps/desktop/src/app/components/MockScene/scenes/nogit/PickScene.test.tsx": 8,
   "apps/desktop/src/app/components/MockScene/scenes/onboarding/HomeScene.test.tsx": 1,
   "apps/desktop/src/app/components/MockScene/scenes/onboarding/NewWorkspaceScene.test.tsx": 8,

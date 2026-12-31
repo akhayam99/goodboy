@@ -50,10 +50,9 @@ A few rules are always true:
 - A single repository is a workspace with one project
 - A session belongs to the workspace, never to a project
 - Every session starts with one agent, and always has at least one
-- Goodboy creates or rewrites git history of its own only when you ask: creating
-  a project and its first commit, publishing it, moving the first lap into
-  bootstrap, amend, squash, a fix run. Mounting a project leaves history as it
-  is
+- Goodboy creates or rewrites git history of its own only when you ask: tracking
+  a folder with git, publishing it, amend, squash, a fix run. Creating or
+  mounting a project leaves history as it is
 - A branch goes online when you say so, or when the level of the session allows
   it
 
