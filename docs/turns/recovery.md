@@ -63,6 +63,19 @@ stays queued and the error shows.
 - A failed spawn fires nothing: the row stays Not delivered, and its
   transcript error offers no second Retry.
 
+### A message that waits for a folder
+
+Before a turn waits for a busy folder or for a first copy, `waitingTurnRow.hold`
+saves its queue row with the reason "The app closed while this waited for
+harborline." After a restart the row is Not delivered with that reason and waits
+for the person.
+
+- The first message of a new agent has no composer row, so `spawnAgent` gives
+  its turn a `queue:<id>` delivery and `hold` creates the row. It leaves when the
+  turn starts, and stays with the reason when the turn does not.
+- When the row cannot be saved, the turn leaves the line and the message is not
+  sent.
+
 ### Exits before the start
 
 - Every exit before the start resets a `starting` or own `running` state
@@ -229,7 +242,7 @@ workspace, or when the person next opens that workspace.
   `working_dir_missing` at the spawn) the row is deleted, since every start would
   fail the same way. One line says so, and **Retry** works in the current folder.
 - `claimed_by` names the launch and the window. A row stays `starting` for as long
-  as its window waits, up to 30 minutes for a busy folder. It goes back to
+  as its window waits for a busy folder. It goes back to
   `offered` once that window closed, reloaded or belongs to an earlier launch
   (`releaseDeadLimitStops`): the turn may have started, so a person decides.
 - More than 24 hours after the reset (or after the click, if later) the row

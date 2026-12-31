@@ -1,0 +1,229 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AgentId, TurnEvent } from '@goodboy/types';
+import { CommandError } from '../../../shared/lib/invokeCommand';
+import {
+  importStore,
+  STORE_IMPORT_TIMEOUT_MS,
+  storySpies,
+  storySqlite,
+  type StoryStore,
+} from '../../storyHarness';
+import { createFolderTurnKit } from './folderLease/testing/createFolderTurnKit';
+import { inPlaceSnapshot } from './inPlaceSnapshot';
+import { summarizerQueues } from './turnHelpers';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../storyHarness')).sqliteDbLibModuleMock(),
+);
+vi.mock('../../../features/chat/turn', async () =>
+  (await import('../../storyHarness')).turnModuleMock(),
+);
+vi.mock('../../../features/permissions/permissions', async () =>
+  (await import('../../storyHarness')).permissionsModuleMock(),
+);
+vi.mock('../../../features/providers/providers', async () =>
+  (await import('../../storyHarness')).providersModuleMock(),
+);
+vi.mock('../../../features/providers/routing', async () =>
+  (await import('../../storyHarness')).routingModuleMock(),
+);
+vi.mock('../../../features/budget/budget', async () =>
+  (await import('../../storyHarness')).budgetModuleMock(),
+);
+vi.mock('../../../features/worktree/worktree', async () =>
+  (await import('../../storyHarness')).worktreeModuleMock(),
+);
+vi.mock('../../../shared/lib/repo', async () =>
+  (await import('../../storyHarness')).repoModuleMock(),
+);
+vi.mock('../../../features/plans/plans', async () =>
+  (await import('../../storyHarness')).plansModuleMock(),
+);
+
+let useAppStore: StoryStore;
+let kit: ReturnType<typeof createFolderTurnKit>;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+  kit = createFolderTurnKit({ useAppStore });
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await kit.reset();
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  await vi.waitFor(() => expect(summarizerQueues.size).toBe(0));
+});
+
+const MOVED = '/tmp/Volumes/Work/harborline';
+
+const publish = () =>
+  storySqlite().execute("UPDATE projects SET kind = 'repo' WHERE id = ?", [kit.project.id]);
+
+const move = () =>
+  storySqlite().execute('UPDATE projects SET root_path = ? WHERE id = ?', [MOVED, kit.project.id]);
+
+const spawnedIn = () => storySpies.runTurn.mock.calls.map(([args]) => args?.workingDir);
+
+describe('the place is read again once the folder is free', () => {
+  it('published while waiting: the turn starts again on a branch and never writes in the folder', async () => {
+    const agent = await kit.startAgent();
+    const ensureProjectMounted = vi.fn(async () => ({
+      status: 'already-mounted' as const,
+      mountIds: [],
+    }));
+    useAppStore.setState({ ensureProjectMounted });
+    kit.holders.set(kit.root, 'agent-elsewhere');
+    const turn = kit.send(agent);
+    await kit.untilWaiting(agent);
+
+    await publish();
+    kit.freeFolder();
+    await turn;
+
+    expect(ensureProjectMounted).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: agent.sessionId, projectId: kit.project.id }),
+    );
+    expect(spawnedIn()).not.toContain(kit.root);
+    expect(kit.holders.size).toBe(0);
+    expect(useAppStore.getState().projects[0]?.kind).toBe('repo');
+  });
+
+  it('folder moved while waiting: the turn writes in the new place', async () => {
+    const agent = await kit.startAgent();
+    kit.holders.set(kit.root, 'agent-elsewhere');
+    const turn = kit.send(agent);
+    await kit.untilWaiting(agent);
+
+    await move();
+    kit.freeFolder();
+    await turn;
+
+    expect(spawnedIn()).toEqual([MOVED]);
+    expect(kit.holders.size).toBe(0);
+  });
+
+  it('a child of the Lead goes back to it instead of starting elsewhere', async () => {
+    const agent = await kit.startAgent();
+    kit.holders.set(kit.root, 'agent-elsewhere');
+    const turn = kit.send({
+      ...agent,
+      extra: {
+        origin: 'delegation',
+        folderTarget: { projectId: kit.project.id, path: kit.root },
+      },
+    });
+    const refused = expect(turn).rejects.toThrow(
+      'harborline now works on branches. Send this work again.',
+    );
+    await kit.untilWaiting(agent);
+
+    await publish();
+    kit.freeFolder();
+
+    await refused;
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+    expect(kit.holders.size).toBe(0);
+    expect(useAppStore.getState().agentTurnState[agent.agentId]?.kind).toBe('idle');
+  });
+
+  it('a folder that is gone never starts a turn, and says what to do', async () => {
+    const agent = await kit.startAgent();
+    kit.stubInvoke({ overrides: { file_versions_folder_presence: 'missing' } });
+
+    await expect(kit.send(agent)).rejects.toThrow(
+      'The folder of harborline is gone. Choose it again, then retry.',
+    );
+    expect(storySpies.acquireWriteSet).not.toHaveBeenCalled();
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+  });
+
+  it('a target that names one folder writes in that one only', async () => {
+    const agent = await kit.startAgent();
+
+    await expect(
+      kit.send({
+        ...agent,
+        extra: { folderTarget: { projectId: kit.project.id, path: MOVED } },
+      }),
+    ).rejects.toThrow('The folder of harborline moved.');
+    await kit.send({
+      ...agent,
+      extra: { folderTarget: { projectId: kit.project.id, path: kit.root } },
+    });
+
+    expect(spawnedIn()).toEqual([kit.root]);
+  });
+});
+
+const failSpawnWith = ({ kind }: { readonly kind: string }) =>
+  storySpies.runTurn.mockImplementation(() =>
+    (async function* stream(): AsyncIterable<TurnEvent> {
+      yield* [];
+      throw new CommandError({ kind, message: 'raw words of the engine' });
+    })(),
+  );
+
+const errorsOf = ({ agentId }: { readonly agentId: AgentId }) =>
+  (useAppStore.getState().transcripts[agentId] ?? []).flatMap((event) =>
+    event.kind === 'error' ? [{ message: event.message, retryable: event.retryable }] : [],
+  );
+
+describe('a folder lost while the turn starts', () => {
+  it('says the folder is gone, not that a copy of a fix is', async () => {
+    const agent = await kit.startAgent();
+    const onSettled = vi.fn();
+    failSpawnWith({ kind: 'working_dir_missing' });
+
+    await kit.send({ ...agent, extra: { onSettled } }).catch(() => undefined);
+
+    expect(errorsOf(agent)).toEqual([
+      {
+        message: 'The folder of harborline is gone. Choose it again, then retry.',
+        retryable: true,
+      },
+    ]);
+    expect(onSettled).toHaveBeenCalledWith(
+      expect.objectContaining({ hasFailed: true, failureReason: 'folder_gone' }),
+    );
+  });
+
+  it('says another session took it when the spawn finds the lease gone', async () => {
+    const agent = await kit.startAgent();
+    failSpawnWith({ kind: 'writer_lease_not_owned' });
+
+    await kit.send(agent).catch(() => undefined);
+
+    expect(storySpies.runTurn).toHaveBeenCalledOnce();
+    expect(errorsOf(agent)).toEqual([
+      { message: 'Another session took harborline. Retry.', retryable: true },
+    ]);
+  });
+});
+
+describe('a lease taken by someone else', () => {
+  it('stops the turn before the spawn and says who has the folder', async () => {
+    const agent = await kit.startAgent();
+    kit.stubInvoke({ overrides: { worktree_write_set_renew: false } });
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    inPlaceSnapshot.install({
+      port: {
+        prepare: async () => {
+          await vi.advanceTimersByTimeAsync(31_000);
+        },
+        begin: async () => null,
+      },
+    });
+
+    await expect(kit.send(agent)).rejects.toThrow('Another session took harborline. Retry.');
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+  });
+});

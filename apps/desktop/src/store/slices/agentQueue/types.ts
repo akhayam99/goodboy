@@ -29,6 +29,8 @@ export type AgentQueuedTurn = AgentQueuedTurnInput &
     hold?: AgentQueueHold;
     writtenTexts?: number;
     isTextShown?: boolean;
+    isKickoff?: boolean;
+    waitingFor?: string | undefined;
   }>;
 
 export type AgentQueueItemParams = Readonly<{
@@ -47,4 +49,5 @@ export type QueuedTurnDelivery = Readonly<{
   isUnwritten?: boolean;
   isQueued?: boolean;
   isHeld?: boolean;
+  isWaitCancelled?: boolean;
 }>;

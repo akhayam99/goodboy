@@ -27,6 +27,7 @@ import { NO_RESOLVED_ASKS } from '../permissions/noResolvedAsks';
 import { resolvedAsksAtWrite } from '../permissions/resolvedAsksAtWrite';
 import { withHeldAnswers } from '../permissions/withHeldAnswers';
 import { applyAgentTurnState, planAgentTurnState } from '../sessions/sessionMutators';
+import { waitingTurnRow } from '../agentQueue/waitingTurnRow';
 import { claimTurnStart, isTurnStartCancelled } from './turnStartWindow';
 import { claimTurnAdmission } from './childTurn/claimTurnAdmission';
 import { turnRefusalMessage } from './refusal/turnRefusalMessage';
@@ -173,6 +174,7 @@ export const startTurnRun = async ({ set, get, ctx }: Params) => {
         ctx.input.outboxIds.length > 0 && { outboxIds: ctx.input.outboxIds }),
       at: userMessage.createdAt,
     });
+    waitingTurnRow.showInChat({ set, get, agentId: activeAgentId, input: ctx.input });
   }
   await insertProviderRun(tauriDatabase, providerRun);
   if (claimTurnStart({ agentId: activeAgentId }) === 'cancelled') {

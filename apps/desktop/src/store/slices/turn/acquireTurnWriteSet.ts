@@ -1,15 +1,19 @@
 import type { AgentId, SessionId, TurnState } from '@goodboy/types';
-import { acquireWriteSet } from '../../../features/worktree/worktree';
+import { cancelWriteSet } from '../../../features/worktree/cancelWriteSet';
+import { acquireWriteSet, releaseWriteSet } from '../../../features/worktree/worktree';
 import type { WriteSetLease } from '../../../features/worktree/writeSetTypes';
 import { nowIso } from '../project-mounts/nowIso';
 import { applyAgentTurnState } from '../sessions/sessionMutators';
+import { cancelledWaits } from './folderLease/cancelledWaits';
+import { leaseKeeper } from './folderLease/leaseKeeper';
+import { putWriterWait } from './folderLease/putWriterWait';
 import { claimTurnStart, ensureTurnStartWindow, isTurnStartCancelled } from './turnStartWindow';
 import type { GetFn, SetFn, TurnLease } from './types';
 import { readOnlyAnswers } from './readOnlyAnswers';
 import { writerWaiters } from './writerWaiters';
 
 const WRITER_POLL_MS = 1000;
-const WRITER_WAIT_LIMIT_MS = 30 * 60 * 1000;
+const LEAD_CHILD_WAIT_LIMIT_MS = 30 * 60 * 1000;
 
 export type WriteSetAcquisition = 'granted' | 'cancelled' | 'timed_out' | 'read_only';
 
@@ -19,46 +23,12 @@ type Params = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
   paths: ReadonlyArray<string>;
+  folderName: string | null;
   lease: TurnLease;
   canAnswerReadOnly: boolean;
+  isLeadChild: boolean;
+  onWaiting: () => Promise<void>;
 }>;
-
-type WaitParams = Readonly<{
-  set: SetFn;
-  agentId: AgentId;
-  sessionId: SessionId;
-  blocked: WriteSetLease | null;
-  canAnswerReadOnly: boolean;
-}>;
-
-const putWriterWait = ({
-  set,
-  agentId,
-  sessionId,
-  blocked,
-  canAnswerReadOnly,
-}: WaitParams): void => {
-  set((state) => {
-    const rest = Object.fromEntries(
-      Object.entries(state.agentWriterWait).filter(([id]) => id !== agentId),
-    );
-    if (blocked === null) {
-      return { agentWriterWait: rest };
-    }
-    return {
-      agentWriterWait: {
-        ...rest,
-        [agentId]: {
-          sessionId,
-          blockedPath: blocked.blockedPath ?? '',
-          blockedBy: blocked.blockedBy,
-          canAnswerReadOnly,
-          since: state.agentWriterWait[agentId]?.since ?? nowIso({}),
-        },
-      },
-    };
-  });
-};
 
 export const acquireTurnWriteSet = async ({
   set,
@@ -66,14 +36,21 @@ export const acquireTurnWriteSet = async ({
   sessionId,
   agentId,
   paths,
+  folderName,
   lease,
   canAnswerReadOnly,
+  isLeadChild,
+  onWaiting,
 }: Params): Promise<WriteSetAcquisition> => {
-  const hold = (granted: WriteSetLease): void => {
-    lease.writeSet = granted.entries;
+  const ask = (): Promise<WriteSetLease> =>
+    acquireWriteSet({ paths, holder: agentId, isInLine: true });
+  const hold = ({ entries }: WriteSetLease): void => {
+    lease.writeSet = entries;
     lease.writeSetHolder = agentId;
+    leaseKeeper.keep({ holder: agentId, entries, folderName });
   };
-  const first = await acquireWriteSet({ paths, holder: agentId });
+  cancelledWaits.take({ agentId });
+  const first = await ask();
   if (first.isGranted) {
     hold(first);
     return 'granted';
@@ -86,36 +63,66 @@ export const acquireTurnWriteSet = async ({
   };
   const startedAt = nowIso({});
   applyAgentTurnState(set, sessionId, agentId, { kind: 'starting', startedAt }, startedAt);
-  const deadline = Date.now() + WRITER_WAIT_LIMIT_MS;
-  const leave = (): void => {
-    putWriterWait({ set, agentId, sessionId, blocked: null, canAnswerReadOnly });
-    applyAgentTurnState(set, sessionId, agentId, previous, nowIso({}));
-  };
+  const deadline = isLeadChild ? Date.now() + LEAD_CHILD_WAIT_LIMIT_MS : null;
   let current = first;
+  const leave = async (): Promise<void> => {
+    putWriterWait({ set, agentId, wait: null });
+    applyAgentTurnState(set, sessionId, agentId, previous, nowIso({}));
+    const { isGranted, entries } = current;
+    await (
+      isGranted
+        ? releaseWriteSet({ entries, holder: agentId })
+        : cancelWriteSet({ paths, holder: agentId })
+    ).catch((error: unknown) => console.warn('leaving the line of the folder failed', error));
+    writerWaiters.wake();
+  };
+  const reasonToLeave = (): Exclude<WriteSetAcquisition, 'granted'> | null => {
+    if (isTurnStartCancelled({ agentId })) {
+      claimTurnStart({ agentId });
+      return 'cancelled';
+    }
+    if (readOnlyAnswers.take({ agentId }) && canAnswerReadOnly) {
+      return 'read_only';
+    }
+    if (deadline !== null && !current.isGranted && Date.now() >= deadline) {
+      return 'timed_out';
+    }
+    return null;
+  };
+  const showWait = (): void =>
+    putWriterWait({
+      set,
+      agentId,
+      wait: {
+        sessionId,
+        blockedPath: current.blockedPath ?? '',
+        blockedBy: current.blockedBy,
+        canAnswerReadOnly,
+      },
+    });
   try {
+    showWait();
+    await onWaiting();
     while (!current.isGranted) {
-      putWriterWait({ set, agentId, sessionId, blocked: current, canAnswerReadOnly });
+      showWait();
       await writerWaiters.wait({ ms: WRITER_POLL_MS });
-      if (isTurnStartCancelled({ agentId })) {
-        claimTurnStart({ agentId });
-        leave();
-        return 'cancelled';
+      const reason = reasonToLeave();
+      if (reason !== null) {
+        await leave();
+        return reason;
       }
-      if (readOnlyAnswers.take({ agentId }) && canAnswerReadOnly) {
-        leave();
-        return 'read_only';
-      }
-      if (Date.now() >= deadline) {
-        leave();
-        return 'timed_out';
-      }
-      current = await acquireWriteSet({ paths, holder: agentId });
+      current = await ask();
+    }
+    const lateReason = reasonToLeave();
+    if (lateReason !== null) {
+      await leave();
+      return lateReason;
     }
   } catch (error) {
-    leave();
+    await leave();
     throw error;
   }
-  putWriterWait({ set, agentId, sessionId, blocked: null, canAnswerReadOnly });
+  putWriterWait({ set, agentId, wait: null });
   hold(current);
   return 'granted';
 };

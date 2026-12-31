@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import type { SliceDeps } from '../../slice-types';
 import { deliverQueuedTurn } from './deliverQueuedTurn';
+import { MESSAGE_NOT_SAVED } from './messageNotSaved';
 import { ownSends } from './ownSends';
 import { readAgentQueue, writeAgentQueue } from './queueStore';
 import type { AgentQueuedTurnInput, QueuedTurnDelivery } from './types';
@@ -15,7 +16,7 @@ const ELSEWHERE: QueuedTurnDelivery = { isDelivered: false, failure: null };
 
 const NOT_SAVED: QueuedTurnDelivery = {
   isDelivered: false,
-  failure: "The message couldn't be saved, so it was not sent.",
+  failure: MESSAGE_NOT_SAVED,
   isUnwritten: true,
 };
 

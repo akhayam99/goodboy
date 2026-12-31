@@ -3,6 +3,7 @@ import { nowIso } from '../../project-mounts/nowIso';
 import { applyAgentTurnState } from '../../sessions/sessionMutators';
 import { clusterLaunching } from '../../workflows/clusterWaves/clusterLaunching';
 import { overlappingRunningParts } from '../../workflows/clusterWaves/overlappingRunningParts';
+import { putWriterWait } from '../folderLease/putWriterWait';
 import { claimTurnStart, ensureTurnStartWindow, isTurnStartCancelled } from '../turnStartWindow';
 import type { GetFn, SendTurnInput, SetFn } from '../types';
 import { writerWaiters } from '../writerWaiters';
@@ -114,25 +115,12 @@ export const waitForClusterOverlap = async ({
   return 'proceed';
 };
 
-const putWait = ({ set, agentId, sessionId, blocker }: WaitParams): void => {
-  set((state) => {
-    const rest = Object.fromEntries(
-      Object.entries(state.agentWriterWait).filter(([id]) => id !== agentId),
-    );
-    if (blocker === null) {
-      return { agentWriterWait: rest };
-    }
-    return {
-      agentWriterWait: {
-        ...rest,
-        [agentId]: {
-          sessionId,
-          blockedPath: '',
-          blockedBy: blocker.id,
-          blockedPart: blocker.name,
-          since: state.agentWriterWait[agentId]?.since ?? nowIso({}),
-        },
-      },
-    };
+const putWait = ({ set, agentId, sessionId, blocker }: WaitParams): void =>
+  putWriterWait({
+    set,
+    agentId,
+    wait:
+      blocker === null
+        ? null
+        : { sessionId, blockedPath: '', blockedBy: blocker.id, blockedPart: blocker.name },
   });
-};

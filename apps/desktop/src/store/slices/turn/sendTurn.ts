@@ -16,6 +16,10 @@ import { prepareTurn } from './prepareTurn';
 import { ensureFullAgents } from '../agents/ensureFullAgents';
 import { routeTurn } from './routeTurn';
 import { leaseTurnWriter } from './leaseTurnWriter';
+import { leaseKeeper } from './folderLease/leaseKeeper';
+import { PlaceChanged } from './folderLease/PlaceChanged';
+import { waitingTurnRow } from '../agentQueue/waitingTurnRow';
+import { formatError } from '@goodboy/ui';
 import { releaseTurnWriteSet } from './releaseTurnWriteSet';
 import { startTurnRun } from './startTurnRun';
 import { buildTurnPrompt } from './buildTurnPrompt';
@@ -70,7 +74,26 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
       return routed.result;
     }
     const leaseCtx = { ...routeCtx, ...routed.value };
-    const leased = await leaseTurnWriter({ set, get, lease, ctx: leaseCtx });
+    const leased = await leaseTurnWriter({ set, get, lease, ctx: leaseCtx }).catch(
+      (error: unknown) => {
+        releaseUnstartedTurn({
+          set,
+          get,
+          sessionId: input.sessionId,
+          agentId: leaseCtx.activeAgentId,
+        });
+        if (error instanceof PlaceChanged) {
+          return null;
+        }
+        throw error;
+      },
+    );
+    if (leased === null) {
+      return runOnce({
+        input: { ...input, attachments: [], storedAttachments: leaseCtx.attachmentRefs },
+        lease,
+      });
+    }
     if (leased.isDone) {
       return leased.result;
     }
@@ -156,6 +179,7 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
         return;
       }
       ctx.progress.hasSpawned = true;
+      leaseKeeper.stop({ holder: startCtx.activeAgentId });
       void releaseAdmission();
       input.onStarted?.();
     };
@@ -242,13 +266,20 @@ export const sendTurn = (set: SetFn, get: GetFn) => {
     if (settledAgentId !== null) {
       markTurnActive({ agentId: settledAgentId });
     }
+    let failure: string | null = null;
     try {
       const overlap = await waitForClusterOverlap({ set, get, input });
       if (overlap !== 'proceed') {
         return { blockedOverBudget: false, isWriterLeaseDenied: overlap === 'timed_out' };
       }
       return await runOnce({ input, lease });
+    } catch (error) {
+      failure = formatError(error);
+      throw error;
     } finally {
+      if (settledAgentId !== null) {
+        await waitingTurnRow.close({ set, get, agentId: settledAgentId, input, failure });
+      }
       if (callerDeliveryId !== undefined) {
         handDelivery.release({ deliveryId: callerDeliveryId });
       }

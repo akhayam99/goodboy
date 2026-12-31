@@ -17,6 +17,8 @@ so the place the user sees is the place the turn writes.
 
 - A queued turn freezes the mount id, path and revision it was queued on. If
   the mount moved or changed revision before the turn starts, it refuses.
+- A turn with a `folderTarget` writes in that folder project only, never in a
+  mount.
 - A turn in a session that already writes in a `sessions/<name>` folder mount
   keeps it, takes no folder lease and captures a recoverable file version
   before and after it runs.
@@ -51,7 +53,27 @@ writer on a shared key waits:
   (`agentWriterWait`, `WriterWaitBand`).
 - The tail Stop, Send now and the band's **Cancel** cancel the wait.
 - The poll is one second and wakes at once when this window releases.
-- After 30 minutes the turn answers `isWriterLeaseDenied`, like a resolver.
+- A person's turn waits with no limit. Only a turn the Lead started
+  (`origin: 'delegation'`) gives up after 30 minutes: it leaves the line, then
+  answers `isWriterLeaseDenied`, like a resolver.
+
+### The line
+
+Every waiting turn asks with `isInLine` for its whole set, so the first to wait
+is the next to write, across windows.
+
+- Every way out of the wait (**Cancel**, **Answer without editing**, a Lead that
+  gives up, a message that could not be saved) calls `cancelWriteSet`. A place
+  left behind would block the others for 180 seconds. A grant that arrives
+  after the cancel is released.
+- `leaseKeeper` renews the lease every 30 seconds until the process of the turn
+  holds it, because a lease with no process can be taken after 120 seconds.
+  When it is lost, the turn stops before its next write with "Another session
+  took harborline. Retry."
+- `folderLeasePathsOf` adds the roots of the folder projects around or inside
+  the folder, never a repository. Turns, undo and `withFolderLease` share it.
+- `withFolderLease` is the lease for work that is not a turn. It asks once, does
+  not wait, and answers `busy` with the title of the session that writes.
 
 Two Auto writers on different worktrees of one repo serialize on the metadata
 folder on purpose. An agent started by hand or as a workflow step has no
@@ -74,7 +96,24 @@ with no branch. A second session that wants to write waits with the band
   pass the confinement check without enforcing it, so without a lease they
   could write in a folder another session owns: the band says so, hides the
   button and the agent keeps waiting (`canAnswerReadOnly` on the wait).
-- **Cancel** (`cancelWriterWait`) leaves the queue and records nothing.
+- **Cancel** (`cancelWriterWait`) leaves the line and records nothing. A message
+  sent from the composer goes back in it.
+
+With the lease in hand, `checkTurnPlace` reads kind and path of each folder from
+the database. If one changed, the lease is freed and the turn starts again from
+the choice of place: a project published meanwhile gets its branch, a moved
+folder is written in its new place. A child of the Lead gets `TurnTargetGone`
+instead, so the Lead decides.
+
+### A folder that is gone
+
+`prepareTurn` asks `readFolderPresence` before the lease (`turnFoldersOf`). When the first
+folder is missing the turn never starts and throws `FolderGone`: "The folder of
+harborline is gone. Choose it again, then retry." A folder that goes away
+during the start says the same (`settleMissingFolder`). The kept message and the
+error card draw **Choose folder** (`ChooseFolderAction`) beside **Retry**. In a
+workspace with several folders, a missing one that is not the first is left out
+of the turn.
 
 The `[folder-scope]` guard (`scopeGuard.ts`) keeps every write, shell commands
 and links included, inside the folders, and creates no repository. A Documents
@@ -106,7 +145,9 @@ The before snapshot is the hook for saved versions. The data layout is in
    nothing is recorded, the lease is freed and the composer says "Couldn't save
    acme-notes before this turn, so the agent did not start" with Retry.
 2. Boot installs the port (`createFolderSnapshotPort`,
-   `store/slices/file-versions/`). `begin` brings each folder's first copy up
+   `store/slices/file-versions/`). Its `prepare` finishes the first copy while
+   the band says "Saving harborline before the first reply. 1,240 of 3,100
+   files." **Cancel** there stops the message, not the copy. `begin` brings each folder's first copy up
    to date and stages the run in Rust (`file_versions_folder_begin`); a folder
    that fails frees the ones already staged.
 3. `closeTurnCapture` finalizes it after the stream, before `run` frees the
@@ -116,10 +157,14 @@ The before snapshot is the hook for saved versions. The data layout is in
   `discardInPlaceCapture`.
 - A failed finalize is kept in `folderCaptureFailures` for
   `retryFolderCapture`. A second finalize of one run returns the same changes.
-- Startup finishes runs a restart left staged (`recoverStagedFolderTurns`),
+- Startup finishes runs a restart left staged (`recoverStagedFolderTurns`), only
+  after `waitForOrphansSweep` says the agents a crash left are stopped, and
   except live ones and ones younger than a minute, which the next turn in that
   folder finishes first.
-- Restore and Undo restore refuse while a turn is staged in the folder.
+- Restore and Undo restore hold the folder lease (`holdFolderPath`). When it is
+  busy they say who writes there: "Undo once that turn ends."
+- `pruneFolderVersions` covers every project, so the copies of a published one
+  go too.
 
 The chat ends each writing turn of a plain folder in `TurnChangesCard`, under
 the usage row: "Changed 2 files in acme-notes · saved before this reply", the

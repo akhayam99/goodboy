@@ -1,12 +1,7 @@
 import type { ProjectId } from '@goodboy/types';
+import { projectById } from '../../projects/projectIndex';
 import type { GetFn } from '../types';
-
-type FolderLease = Readonly<{
-  throwIfLost: () => void;
-}>;
-
-type FolderLeaseOutcome<T> =
-  Readonly<{ kind: 'done'; value: T }> | Readonly<{ kind: 'busy'; writer: string | null }>;
+import { holdFolderPath, type FolderLease, type FolderLeaseOutcome } from './holdFolderPath';
 
 type Params<T> = Readonly<{
   get: GetFn;
@@ -15,10 +10,15 @@ type Params<T> = Readonly<{
   run: (lease: FolderLease) => Promise<T>;
 }>;
 
-export const withFolderLease = <T>({
+export const withFolderLease = async <T>({
   get,
   projectId,
   holder,
   run,
-}: Params<T>): Promise<FolderLeaseOutcome<T>> =>
-  Promise.reject(new Error('not built yet', { cause: { get, projectId, holder, run } }));
+}: Params<T>): Promise<FolderLeaseOutcome<T>> => {
+  const project = projectById(get().projects, projectId);
+  if (project === undefined) {
+    throw new Error('This project is no longer in the workspace.');
+  }
+  return holdFolderPath({ get, path: project.rootPath, folderName: project.name, holder, run });
+};

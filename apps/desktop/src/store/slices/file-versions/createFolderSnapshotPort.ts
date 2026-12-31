@@ -6,11 +6,12 @@ import {
   fileVersionsFolderStatus,
   type FolderFinalizeResult,
 } from '../../../features/file-versions/fileVersions';
-import type { InPlaceSnapshotParams } from '../turn/inPlaceSnapshot';
+import type { InPlaceSnapshotParams, PrepareSnapshotParams } from '../turn/inPlaceSnapshot';
 import type { SliceDeps } from '../../slice-types';
 import { trackFolderCapture, untrackFolderCapture } from './activeFolderCaptures';
 import { finalizeFolderCapture } from './finalizeFolderCapture';
 import { persistFolderVersions } from './persistFolderVersions';
+import { prepareTurnFolder } from './prepareTurnFolder';
 import type { GetFn, SetFn } from './types';
 
 type FolderStepParams = Readonly<{
@@ -133,6 +134,8 @@ const beginFolders = async ({ set, get, sessionId, runId, folders }: BeginParams
 };
 
 export const createFolderSnapshotPort = ({ set, get }: SliceDeps) => ({
+  prepare: ({ folder, onProgress }: PrepareSnapshotParams): Promise<void> =>
+    prepareTurnFolder({ get, folder, onProgress }),
   begin: async ({ sessionId, runId, folders }: InPlaceSnapshotParams) => {
     if (folders.length === 0) {
       return null;

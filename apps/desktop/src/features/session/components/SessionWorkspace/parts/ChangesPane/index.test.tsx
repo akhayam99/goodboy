@@ -166,6 +166,13 @@ beforeEach(async () => {
     file_versions_folder_list_turns: () => world.turns,
     file_versions_folder_read: read,
     file_versions_folder_restore: restore,
+    worktree_write_set_acquire: {
+      isGranted: true,
+      entries: [],
+      blockedPath: null,
+      blockedBy: null,
+    },
+    worktree_write_set_release: [],
     file_versions_folder_size: {
       folderPath: NOTES_PATH,
       isReady: true,
