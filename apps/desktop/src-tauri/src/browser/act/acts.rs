@@ -248,6 +248,7 @@ fn read_control(
         text: request.text.unwrap_or_default(),
         option: match request.verb {
             Verb::Attach => "attach",
+            Verb::Choose => request.option.unwrap_or_default(),
             _ => "",
         },
         to: request.to.unwrap_or_default(),
@@ -322,6 +323,7 @@ fn judged_of(
             .control
             .as_ref()
             .is_some_and(|control| is_saving(sender_of(control, request.verb), request.verb)),
+        is_covered: lend.is_covered,
         files: None,
     };
     let file_text = aimed.as_ref().map(Aimed::question_text);
@@ -331,7 +333,10 @@ fn judged_of(
     let shown_text = match request.verb {
         Verb::Attach => file_text,
         Verb::Type => judged.text.as_deref().map(shown_block),
-        Verb::Choose => request.option.map(|option| shown(option, MAX_LINE_CHARS)),
+        Verb::Choose => read
+            .control
+            .as_ref()
+            .map(|control| shown(&control.picks, MAX_LINE_CHARS)),
         _ => None,
     };
     let ask = Ask {
@@ -616,6 +621,7 @@ pub(super) fn still_ours(
             }
             Ok(())
         }
+        None if planned.is_covered && !lend.is_covered => Err(Refusal::Changed),
         None => idle(&lend),
     }
 }

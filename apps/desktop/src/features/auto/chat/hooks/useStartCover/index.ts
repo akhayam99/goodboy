@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
-import { DEFAULT_AUTO_LEVEL } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import { isCoveredLevel } from '../../../../../store/runtime/auto/browser/isCoveredLevel';
-import { parseAutoLevelSetting } from '../../../../../store/runtime/auto/level/parseAutoLevelSetting';
+import { isSessionCovered } from '../../../../../store/runtime/auto/browser/isSessionCovered';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 
 type Params = {
@@ -16,9 +14,11 @@ export const useStartCover = ({ sessionId }: Params): boolean | null => {
   const workspaceId = useAppStore(
     (state) => sessionById(state.sessions, sessionId)?.workspaceId ?? null,
   );
-  const raw = useAppStore((state) =>
-    workspaceId === null ? null : (state.workspaceValues[workspaceId]?.[LEVEL_KEY] ?? null),
+  const isKnown = useAppStore(
+    (state) =>
+      workspaceId === null || state.workspaceValues[workspaceId]?.[LEVEL_KEY] !== undefined,
   );
+  const isCovered = useAppStore((state) => isSessionCovered({ state, sessionId }));
   const loadWorkspaceValue = useAppStore((state) => state.loadWorkspaceValue);
   const [readOf, setReadOf] = useState<string | null>(null);
 
@@ -31,9 +31,5 @@ export const useStartCover = ({ sessionId }: Params): boolean | null => {
       .finally(() => setReadOf(workspaceId));
   }, [loadWorkspaceValue, workspaceId]);
 
-  if (workspaceId !== null && raw === null && readOf !== workspaceId) {
-    return null;
-  }
-  const { sessions, defaultLevel } = parseAutoLevelSetting({ raw });
-  return isCoveredLevel({ level: sessions[sessionId] ?? defaultLevel ?? DEFAULT_AUTO_LEVEL });
+  return isKnown || readOf === workspaceId ? isCovered : null;
 };

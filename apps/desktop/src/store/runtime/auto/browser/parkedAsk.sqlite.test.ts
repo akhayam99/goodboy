@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { listAutoAttemptsOfDelegation, listAutoDelegations, listAutoOutbox } from '@goodboy/db';
 import type { AutoDelegation } from '@goodboy/db';
+import { stopTree } from '../stopTree';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -116,6 +117,14 @@ describe('a question on the page that outlives the turn that asked it', () => {
     const db = world.state.world.db;
     expect(await listAutoAttemptsOfDelegation({ db, delegationId: row.id })).toHaveLength(2);
     expect(restarted.errors).toEqual([]);
+  });
+
+  it('drops the question of a waiting agent when the Lead is stopped', async () => {
+    const world = await waiting();
+    await gaveUp({ world });
+    await stopTree({ ctx: world.state.ctx, treeId: world.treeId });
+
+    expect(world.state.ports.droppedAsks).toMatchObject([{ tabId: 'live-7', site: SITE }]);
   });
 
   it('drops the question when the turn was stopped', async () => {

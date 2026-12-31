@@ -680,3 +680,58 @@ fn only_the_characters_a_field_did_not_hold_count_as_long() {
     assert!(!is_asked(50));
     assert!(is_asked(2_000));
 }
+
+#[test]
+fn an_act_on_its_way_stops_when_the_cover_ends_under_it() {
+    let rig = Rig::new(true, control("Save changes"));
+    rig.registry
+        .update_lend("t1", |lend| lend.is_covered = true);
+    let lowered = CoverEnds(&rig.page, &rig.registry);
+
+    let answer = rig.run_on(&lowered, |env| {
+        act(
+            env,
+            &actor(),
+            Request {
+                tab_id: "t1",
+                verb: Verb::Click,
+                reference: "e1",
+                text: None,
+                option: None,
+                to: None,
+                files: None,
+            },
+        )
+    });
+
+    assert!(answer.is_err());
+    assert!(!rig.page.pressed());
+    assert_eq!(
+        rig.act(Verb::Click, None).expect("asks"),
+        Answer::Asked("ask-1".into())
+    );
+}
+
+struct CoverEnds<'a>(&'a Fake, &'a BrowserRegistry);
+
+impl Page for CoverEnds<'_> {
+    fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
+        let answer = self.0.run(script);
+        if script.op == "outline" {
+            self.1.end_cover_of(&["s1".to_string()]);
+        }
+        answer
+    }
+
+    fn live_url(&self) -> Option<Url> {
+        self.0.live_url()
+    }
+
+    fn is_loading(&self) -> bool {
+        self.0.is_loading()
+    }
+
+    fn rest(&self, step: Duration) {
+        self.0.rest(step);
+    }
+}

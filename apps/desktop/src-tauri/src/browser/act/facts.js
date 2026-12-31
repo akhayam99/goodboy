@@ -135,6 +135,17 @@ const labelTextOf = (node, isRoot = false) => {
   return [...get(node, 'childNodes')].map((child) => labelTextOf(child)).join(' ');
 };
 
+const seenTextOf = (e) => {
+  const text = clean(get(e, 'innerText'));
+  const slotted = clean(
+    queryAll(e, 'slot')
+      .flatMap((slot) => slot.assignedNodes({ flatten: true }))
+      .map((node) => labelTextOf(node))
+      .join(' '),
+  );
+  return text.includes(slotted) ? text : clean(`${text} ${slotted}`);
+};
+
 const nameOf = (e) => {
   const by = attr(e, 'aria-labelledby');
   if (by) {
@@ -156,7 +167,7 @@ const nameOf = (e) => {
   }
   if (isTag(e, 'input') && ['submit', 'button', 'reset'].includes(e.type))
     return clean(e.value || e.type);
-  const text = matches(e, 'input,textarea,select') ? '' : clean(get(e, 'innerText'));
+  const text = matches(e, 'input,textarea,select') ? '' : seenTextOf(e);
   return (
     text ||
     clean(attr(e, 'title')) ||
@@ -349,7 +360,7 @@ const around = (e) => {
 
 const visibleOf = (e) => {
   if (isTag(e, 'input') && ['submit', 'button', 'reset'].includes(e.type)) return clean(e.value);
-  return matches(e, 'input,textarea,select') ? '' : clean(get(e, 'innerText'));
+  return matches(e, 'input,textarea,select') ? '' : seenTextOf(e);
 };
 
 const isEditable = (e) => {
@@ -417,6 +428,7 @@ const ownFactsOf = (e, s, form) => {
     own: {
       name: nameOf(e),
       visible: visibleOf(e),
+      pressed: s === e ? '' : nameOf(s),
       value: valueOf(e),
       holds: heldBy(e),
       holdsMore: holdsMore(e),

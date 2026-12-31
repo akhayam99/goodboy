@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { browserActFailureText } from '../../../features/browser/browserActFailureText';
 import { browserLendFailureText } from '../../../features/browser/browserLendFailureText';
+import { isSessionCovered } from '../../runtime/auto/browser/isSessionCovered';
 import type { LatestClaim } from '../../runtime/state-writes/latestOnly';
 import type { SliceDeps } from '../../slice-types';
 import { isSiteRefused } from './isSiteRefused';
@@ -21,8 +22,11 @@ const UNSUPPORTED = { kind: 'refused', message: 'act-unsupported' };
 export const lendStart = ({ set, get }: SliceDeps) => {
   const writes = startWrites({ set });
   return async (params: LendStartParams): Promise<void> => {
-    const { sessionId, tabId, claimed, ...shared } = params;
-    const { delegationId, site, by, isCovered } = shared;
+    const { sessionId, tabId, claimed, ...asked } = params;
+    const { delegationId, site, by } = asked;
+    const isCovered =
+      asked.isCovered && (by === 'earlier' || isSessionCovered({ state: get(), sessionId }));
+    const shared = { ...asked, isCovered };
     const put = ({ step, generation = null, error = null }: PutParams): void =>
       writes.put({ sessionId, start: { ...shared, step, tabId, generation, error } });
     const outcome = await get().lendBrowserTab({

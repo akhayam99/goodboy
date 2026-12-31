@@ -115,6 +115,7 @@ mod tests {
                     run_id: None,
                     step: read_step("st-1".into(), 1),
                     is_save: false,
+                    is_covered: false,
                     files: None,
                 },
             })

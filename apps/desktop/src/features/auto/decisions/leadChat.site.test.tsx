@@ -239,6 +239,43 @@ describe('the card of a scout that works in the browser', () => {
     ]);
   });
 
+  it('sends the narrow yes when the level goes down while the page opens', async () => {
+    const setLevel = (defaultLevel: number): void =>
+      store.setState({
+        workspaceValues: { [WORKSPACE_ID]: { 'auto.level': JSON.stringify({ defaultLevel }) } },
+      });
+    setLevel(5);
+    await renderDock();
+    const button = screen.getByRole('button', { name: OPEN });
+    fireEvent.click(button);
+    act(() => setLevel(3));
+
+    await waitFor(() => expect(callsOf('browser_tab_lend')).toHaveLength(1));
+    expect(callsOf('browser_tab_lend')).toMatchObject([{ args: { isCovered: false } }]);
+  });
+
+  it('tries again with the level of now after a start that failed', async () => {
+    const setLevel = (defaultLevel: number): void =>
+      store.setState({
+        workspaceValues: { [WORKSPACE_ID]: { 'auto.level': JSON.stringify({ defaultLevel }) } },
+      });
+    setLevel(5);
+    port.mockRejectedValueOnce(new Error('database is locked'));
+    await renderDock();
+    await pressOpen();
+    hear({ isReady: true });
+    await screen.findByText(/database is locked/);
+    act(() => setLevel(3));
+    stubStoryInvoke({ browser_tab_lend: () => lendOf({ isReady: true }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(port).toHaveBeenCalledTimes(2));
+    expect(callsOf('browser_tab_lend')).toMatchObject([
+      { args: { isCovered: true } },
+      { args: { isCovered: false } },
+    ]);
+  });
+
   it('keeps the yes the card showed when the level goes up while the page loads', async () => {
     await renderDock();
     await pressOpen();

@@ -288,13 +288,19 @@ const type = async (e, text, to) => {
   return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf, sameFor(e, to));
 };
 
+const optionOf = (e, option) => {
+  const wanted = clean(option).toLowerCase();
+  if (!isTag(e, 'select') || wanted === '') return null;
+  const named = [...e.options].map((o) => ({ o, text: clean(o.text).toLowerCase() }));
+  const hit =
+    named.find(({ text }) => text === wanted) ?? named.find(({ text }) => text.includes(wanted));
+  return hit?.o ?? null;
+};
+
 const choose = (e, option) => {
   if (!isTag(e, 'select')) return { error: 'not_choosable' };
-  const wanted = clean(option).toLowerCase();
-  const hit =
-    [...e.options].find((o) => clean(o.text).toLowerCase() === wanted) ??
-    [...e.options].find((o) => clean(o.text).toLowerCase().includes(wanted));
-  if (!hit || wanted === '') return { error: 'no_option' };
+  const hit = optionOf(e, option);
+  if (!hit) return { error: 'no_option' };
   focusOn(e);
   const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
@@ -395,6 +401,7 @@ if (op === 'facts') {
     ...facts,
     name: facts.name || nameOf(target),
     whole: capped(wholeOf(judged)),
+    picks: clean(optionOf(target, option)?.text),
     ...changed,
   };
   return json({ page, control, bound: keep(printOf(judged)) });

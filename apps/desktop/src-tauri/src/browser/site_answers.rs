@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{Manager, Runtime, Webview};
 
 use super::commands::{check_owner, refuse_browser_caller};
-use super::lend::{announce_lend, TabLend};
+use super::lend::{announce_ends, announce_lend, EndReason, TabLend};
 use super::registry::BrowserRegistry;
 use crate::util::MessageError;
 
@@ -76,6 +76,14 @@ impl SiteAnswers {
         found
     }
 
+    fn narrow(&mut self, session_ids: &[String]) {
+        for ((session, _), answer) in &mut self.by_site {
+            if *answer == SiteAnswer::Wide && session_ids.contains(session) {
+                *answer = SiteAnswer::Yes;
+            }
+        }
+    }
+
     pub(crate) fn forget_session(&mut self, session_id: &str) {
         self.by_site.retain(|(session, _), _| session != session_id);
     }
@@ -105,7 +113,8 @@ impl BrowserRegistry {
     }
 
     pub(crate) fn end_cover_of(&self, session_ids: &[String]) -> Vec<TabLend> {
-        self.with_answers(|_, lends| {
+        self.with_answers(|answers, lends| {
+            answers.narrow(session_ids);
             lends
                 .values_mut()
                 .filter(|lend| lend.is_covered && session_ids.contains(&lend.session_id))
@@ -118,11 +127,23 @@ impl BrowserRegistry {
     }
 
     pub(crate) fn refuse_site_of(&self, tab_id: &str) {
-        self.with_answers(|answers, lends| {
-            if let Some(lend) = lends.get(tab_id) {
-                answers.note(&lend.session_id, &lend.origin, SiteAnswer::No);
-            }
+        if let Some(lend) = self.lend_of(tab_id) {
+            self.refuse_site(&lend.session_id, &lend.origin);
+        }
+    }
+
+    pub(crate) fn refuse_site(&self, session_id: &str, site: &str) {
+        let lent: Vec<String> = self.with_answers(|answers, lends| {
+            answers.note(session_id, site, SiteAnswer::No);
+            lends
+                .values()
+                .filter(|lend| lend.session_id == session_id && lend.origin == site)
+                .map(|lend| lend.tab_id.clone())
+                .collect()
         });
+        for tab_id in lent {
+            self.end_lend(&tab_id, EndReason::Taken);
+        }
     }
 }
 
@@ -161,7 +182,8 @@ pub(super) fn refuse_site<R: Runtime>(
     refuse_browser_caller(caller)?;
     caller
         .state::<BrowserRegistry>()
-        .with_answers(|answers, _| answers.note(&args.session_id, &args.site, SiteAnswer::No));
+        .refuse_site(&args.session_id, &args.site);
+    announce_ends(caller.app_handle());
     Ok(())
 }
 

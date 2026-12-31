@@ -37,6 +37,29 @@ const PAYS: Phrases = &[
     &["doar"],
     &["assinar"],
     &["finalizar", "compra"],
+    &["confirm", "payment"],
+    &["make", "payment"],
+    &["make", "a", "payment"],
+    &["proceed", "to", "payment"],
+    &["place", "your", "order"],
+    &["confirm", "order"],
+    &["upgrade", "now"],
+    &["start", "free", "trial"],
+    &["start", "your", "free", "trial"],
+    &["start", "your", "trial"],
+    &["book", "now"],
+    &["add", "funds"],
+    &["top", "up"],
+    &["transfer", "money"],
+    &["withdraw"],
+    &["conferma", "pagamento"],
+    &["effettua", "pagamento"],
+    &["completa", "l", "acquisto"],
+    &["procedi", "all", "acquisto"],
+    &["conferma", "ordine"],
+    &["effettua", "ordine"],
+    &["vai", "alla", "cassa"],
+    &["prenota", "ora"],
 ];
 
 const REMOVES: Phrases = &[
@@ -67,6 +90,24 @@ const REMOVES: Phrases = &[
     &["excluir"],
     &["apagar"],
     &["remover"],
+    &["move", "to", "bin"],
+    &["empty", "bin"],
+    &["close", "account"],
+    &["close", "your", "account"],
+    &["deactivate", "account"],
+    &["cancel", "subscription"],
+    &["clear", "history"],
+    &["drop", "table"],
+    &["uninstall"],
+    &["terminate"],
+    &["rimuovere"],
+    &["cancellare"],
+    &["cestina"],
+    &["sposta", "nel", "cestino"],
+    &["togli"],
+    &["chiudi", "account"],
+    &["disattiva", "account"],
+    &["disinstalla"],
 ];
 
 const LETS_IN: Phrases = &[
@@ -112,6 +153,32 @@ const LETS_IN: Phrases = &[
     &["entrar"],
     &["aprovar"],
     &["revogar"],
+    &["continue", "with"],
+    &["accept", "invitation"],
+    &["accept", "invite"],
+    &["accept", "the", "invitation"],
+    &["create", "token"],
+    &["generate", "token"],
+    &["create", "api", "key"],
+    &["generate", "api", "key"],
+    &["add", "ssh", "key"],
+    &["add", "deploy", "key"],
+    &["connect", "account"],
+    &["create", "account"],
+    &["give", "them", "access"],
+    &["accetta", "invito"],
+    &["accetta", "l", "invito"],
+    &["continua", "con"],
+    &["dai", "accesso"],
+    &["dare", "accesso"],
+    &["collega", "account"],
+    &["crea", "account"],
+    &["crea", "token"],
+    &["genera", "token"],
+    &["weiter", "mit"],
+    &["continuer", "avec"],
+    &["continuar", "con"],
+    &["continuar", "com"],
 ];
 
 const MERGES: Phrases = &[
@@ -121,6 +188,7 @@ const MERGES: Phrases = &[
     &["fusionner"],
     &["fusionar"],
     &["mesclar"],
+    &["unire"],
 ];
 
 const MERGE_NOUNS: Phrases = &[
@@ -162,6 +230,12 @@ const SHOWS_TO_OTHERS: Phrases = &[
     &["partilhar"],
     &["tornar", "publico"],
     &["tornar", "privado"],
+    &["create", "public", "link"],
+    &["go", "live"],
+    &["pubblicare"],
+    &["condividere"],
+    &["metti", "online"],
+    &["crea", "link", "pubblico"],
 ];
 
 const INVITES: Phrases = &[
@@ -178,6 +252,25 @@ const INVITES: Phrases = &[
     &["inviter"],
     &["invitar"],
     &["convidar"],
+    &["add", "user"],
+    &["add", "users"],
+    &["add", "a", "user"],
+    &["add", "collaborators"],
+    &["add", "a", "member"],
+    &["add", "new", "member"],
+    &["add", "teammate"],
+    &["add", "teammates"],
+    &["add", "guest"],
+    &["add", "guests"],
+    &["add", "someone"],
+    &["add", "to", "team"],
+    &["aggiungi", "utente"],
+    &["aggiungi", "utenti"],
+    &["aggiungi", "collaboratore"],
+    &["aggiungi", "collaboratori"],
+    &["aggiungi", "un", "membro"],
+    &["aggiungi", "ospiti"],
+    &["invitare"],
 ];
 
 const MESSAGES: Phrases = &[
@@ -195,10 +288,18 @@ const MESSAGES: Phrases = &[
     &["enviar"],
     &["reenviar"],
     &["encaminhar"],
+    &["reply", "all"],
+    &["reply", "to", "all"],
+    &["email", "everyone"],
+    &["notify", "everyone"],
+    &["manda"],
+    &["inviare"],
+    &["spedire"],
+    &["rispondi", "a", "tutti"],
+    &["notifica", "tutti"],
 ];
 
 const POSTS: Phrases = &[
-    &["send", "reply"],
     &["publish", "comment"],
     &["pubblica", "commento"],
     &["pubblica", "risposta"],
@@ -206,8 +307,6 @@ const POSTS: Phrases = &[
     &["publier", "le", "commentaire"],
     &["publicar", "comentario"],
     &["enviar", "comentario"],
-    &["enviar", "respuesta"],
-    &["enviar", "resposta"],
 ];
 
 const WHO_SEES: Phrases = &[
@@ -234,6 +333,7 @@ const WHO_SEES: Phrases = &[
     &["privado"],
     &["privada"],
     &["todos"],
+    &["unlisted"],
 ];
 
 const WHO_SEES_FIELD: Phrases = &[
@@ -265,6 +365,106 @@ const WHO_SEES_FIELD: Phrases = &[
     &["papel"],
 ];
 
+const WHOLE_NAMES: Phrases = &[
+    &["order"],
+    &["upgrade"],
+    &["renew"],
+    &["clear", "all"],
+    &["allow"],
+    &["trust"],
+    &["register"],
+    &["notify"],
+    &["broadcast"],
+    &["consenti"],
+    &["registrati"],
+    &["erlauben"],
+    &["autoriser"],
+    &["permitir"],
+];
+
+const ACCEPTED_MERGES: Phrases = &[&["accept", "merge"], &["accetta", "merge"]];
+
+const SETS: Phrases = &[
+    &["make"],
+    &["change"],
+    &["set"],
+    &["switch"],
+    &["turn"],
+    &["rendi"],
+    &["imposta"],
+    &["passa"],
+    &["cambia"],
+    &["mache"],
+    &["machen"],
+    &["rendre"],
+    &["passer"],
+    &["hacer"],
+    &["cambiar"],
+    &["tornar"],
+    &["mudar"],
+];
+
+const LINK_STARTS: Phrases = &[
+    &["sign", "in", "with"],
+    &["sign", "in", "to"],
+    &["sign", "up", "with"],
+    &["sign", "up", "for"],
+    &["log", "in", "with"],
+    &["log", "in", "to"],
+    &["login", "with"],
+    &["continue", "with"],
+    &["accedi", "con"],
+    &["continua", "con"],
+    &["anmelden", "mit"],
+    &["weiter", "mit"],
+    &["se", "connecter", "avec"],
+    &["continuer", "avec"],
+    &["iniciar", "sesion", "con"],
+    &["continuar", "con"],
+    &["entrar", "com"],
+    &["continuar", "com"],
+];
+
+const BARE_YES: Phrases = &[
+    &["yes"],
+    &["ok"],
+    &["okay"],
+    &["confirm"],
+    &["continue"],
+    &["proceed"],
+    &["i", "understand"],
+    &["si"],
+    &["conferma"],
+    &["continua"],
+    &["procedi"],
+    &["ja"],
+    &["bestatigen"],
+    &["weiter"],
+    &["fortfahren"],
+    &["oui"],
+    &["confirmer"],
+    &["continuer"],
+    &["confirmar"],
+    &["continuar"],
+    &["sim"],
+];
+
+const MESSAGE_BOX: Phrases = &[
+    &["message"],
+    &["messaggio"],
+    &["nachricht"],
+    &["mensaje"],
+    &["mensagem"],
+    &["chat"],
+    &["reply", "to"],
+    &["rispondi", "a"],
+    &["antworten"],
+    &["repondre"],
+    &["responder"],
+];
+
+const COMMIT_BOX: Phrases = &[&["commit"]];
+
 const CLOSED_LIST: [Phrases; 7] = [
     PAYS,
     REMOVES,
@@ -277,6 +477,8 @@ const CLOSED_LIST: [Phrases; 7] = [
 
 const MAX_BUTTON_WORDS: usize = 7;
 const MAX_SHORT_WORDS: usize = 3;
+const MAX_HOOKED_WORDS: usize = 5;
+const MAX_LINK_WORDS: usize = 7;
 
 fn words_of(text: &str) -> Vec<String> {
     let words = tokens(text);
@@ -299,6 +501,10 @@ fn is_on_the_edge(words: &[String]) -> bool {
         .any(|table| starts_with(words, table) || ends_with(words, table))
 }
 
+fn sets_public(words: &[String]) -> bool {
+    has_phrase(words, SETS) && has_phrase(words, WHO_SEES)
+}
+
 pub(super) fn is_heavy_name(text: &str) -> bool {
     let words = words_of(text);
     if is_whole(&words, POSTS) {
@@ -306,7 +512,26 @@ pub(super) fn is_heavy_name(text: &str) -> bool {
     }
     let is_short = words.len() <= MAX_BUTTON_WORDS;
     is_on_the_edge(&words)
-        || (is_short && CLOSED_LIST.iter().any(|table| has_phrase(&words, table)))
+        || is_whole(&words, WHOLE_NAMES)
+        || starts_with(&tokens(text), ACCEPTED_MERGES)
+        || (is_short
+            && (sets_public(&words) || CLOSED_LIST.iter().any(|table| has_phrase(&words, table))))
+}
+
+pub(super) fn is_heavy_link(text: &str, has_hook: bool) -> bool {
+    let words = words_of(text);
+    is_heavy_label(text)
+        || (words.len() <= MAX_LINK_WORDS && starts_with(&words, LINK_STARTS))
+        || (has_hook && words.len() <= MAX_HOOKED_WORDS && is_heavy_name(text))
+}
+
+pub(super) fn is_bare_yes(text: &str) -> bool {
+    is_whole(&tokens(text), BARE_YES)
+}
+
+pub(super) fn is_message_box(text: &str) -> bool {
+    let words = tokens(text);
+    has_phrase(&words, MESSAGE_BOX) && !has_phrase(&words, COMMIT_BOX)
 }
 
 pub(super) fn is_heavy_label(text: &str) -> bool {
@@ -367,6 +592,7 @@ mod tests {
             "Invita",
             "Send",
             "Send message",
+            "Send reply",
             "Invia",
             "Senden",
         ] {
@@ -384,7 +610,6 @@ mod tests {
             "Update comment",
             "Comment",
             "Reply",
-            "Send reply",
             "Post",
             "Pubblica commento",
             "Submit",
@@ -398,6 +623,76 @@ mod tests {
         ] {
             assert!(!is_heavy_name(name), "{name}");
         }
+    }
+
+    #[test]
+    fn knows_the_common_names_of_each_kind() {
+        for name in [
+            "Confirm payment",
+            "Place your order",
+            "Upgrade now",
+            "Conferma pagamento",
+            "Completa l'acquisto",
+            "Move to bin",
+            "Clear all",
+            "Close account",
+            "Cancel subscription",
+            "Sposta nel cestino",
+            "Allow",
+            "Continue with Cascadia",
+            "Accept invitation",
+            "Generate token",
+            "Add deploy key",
+            "Continua con Cascadia",
+            "Dai accesso",
+            "Accept merge request",
+            "Accetta merge request",
+            "Make this repository public",
+            "Change to private",
+            "Rendi il progetto pubblico",
+            "Create public link",
+            "Add user",
+            "Add new member",
+            "Aggiungi un membro",
+            "Reply all",
+            "Notify everyone",
+            "Manda messaggio",
+            "Rispondi a tutti",
+        ] {
+            assert!(is_heavy_name(name), "{name}");
+        }
+        for name in [
+            "Upgrade notes",
+            "Clear all filters",
+            "Allow edits",
+            "Discard changes",
+            "Reset filters",
+            "Order by date",
+            "Ordina",
+            "Ricarica",
+            "Accept suggestion",
+            "Create private note",
+            "Notify me later",
+            "Add label",
+            "Add reviewer",
+            "Aggiungi etichetta",
+            "Continue editing",
+        ] {
+            assert!(!is_heavy_name(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn reads_a_longer_link_that_signs_in_or_runs_a_script() {
+        assert!(is_heavy_link("Sign in with Cascadia", false));
+        assert!(is_heavy_link("Accedi con il tuo account", false));
+        assert!(is_heavy_link("Yes, delete this request", true));
+        assert!(is_heavy_link("Publish to the store", true));
+        assert!(!is_heavy_link("Login fails on a small screen", false));
+        assert!(!is_heavy_link(
+            "How to delete old branches in five minutes",
+            true
+        ));
     }
 
     #[test]

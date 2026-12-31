@@ -19,6 +19,7 @@ pub(crate) struct Planned {
     pub(crate) run_id: Option<String>,
     pub(crate) step: StepNow,
     pub(crate) is_save: bool,
+    pub(crate) is_covered: bool,
     pub(crate) files: Option<Plan>,
 }
 
@@ -216,6 +217,7 @@ mod tests {
             run_id: Some("run-7".into()),
             step: read_step("st-1".into(), 5),
             is_save: false,
+            is_covered: false,
             files: None,
         }
     }

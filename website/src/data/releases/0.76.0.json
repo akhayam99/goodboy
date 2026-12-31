@@ -2077,6 +2077,13 @@
           "isNew": false
         },
         {
+          "id": "i",
+          "title": "I",
+          "copy": "Opens the thread and starts Look into it.",
+          "image": null,
+          "isNew": false
+        },
+        {
           "id": "o",
           "title": "O",
           "copy": "Opens the thread in Slack.",
@@ -2101,6 +2108,13 @@
           "id": "ask-about-a-thread",
           "title": "Ask about a thread",
           "copy": "Ask, only you see it opens a column beside the thread, where you ask an agent about the thread.",
+          "image": null,
+          "isNew": false
+        },
+        {
+          "id": "from-a-bug-to-its-cause",
+          "title": "From a bug to its cause",
+          "copy": "Look into it, on a thread, looks for the cause of a bug in your code.",
           "image": null,
           "isNew": false
         },

@@ -184,6 +184,26 @@ fn the_wide_yes_covers_the_lend_it_started_and_a_lower_level_ends_it() {
     assert!(lend_now(&app, &tab).is_covered);
     assert_eq!(registry.end_cover_of(&[SESSION.to_string()]).len(), 1);
     assert!(!lend_now(&app, &tab).is_covered);
+    let late = covered(&app, &tab, SESSION, LendStart::Earlier);
+    assert_eq!(refusal(late), SITE_REFUSED);
+}
+
+#[test]
+fn a_no_for_a_site_ends_every_lend_the_session_has_there() {
+    let app = app_with_windows(&["main"]);
+    let first = open(&app, "main", SESSION);
+    let second = open(&app, "main", SESSION);
+    let other = open(&app, "main", "northwind");
+    covered(&app, &first, SESSION, LendStart::Hand).expect("lent");
+    covered(&app, &second, SESSION, LendStart::Hand).expect("lent");
+    covered(&app, &other, "northwind", LendStart::Hand).expect("lent");
+
+    let registry = app.state::<BrowserRegistry>();
+    registry.refuse_site(SESSION, SITE);
+
+    assert!(registry.lend_of(&first).is_none());
+    assert!(registry.lend_of(&second).is_none());
+    assert!(registry.lend_of(&other).is_some());
 }
 
 #[test]

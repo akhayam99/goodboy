@@ -378,10 +378,14 @@ cut. Every other button that opens nothing asks.
 Under the wide yes (`is_covered` on the lend, `cover.rs`) the rule is turned round: every act on
 that origin runs, and only a closed list asks (`cover_words.rs`, six languages). It holds words
 that pay or buy, remove, sign in or give access, merge, change who can see something, invite, and
-send a message or a mail. The list is read on the seen and the accessible name of a button, on a
-link of at most three words, on the parts of an address, on a picked option, and on the box around
-a bare Yes that speaks of a removal. Comment, Post and Reply stay ordinary work. Enter in a longer
-box with no form asks, since it can send a chat message. An unknown or a missing name asks nothing.
+send a message or a mail. The list is read on the seen and the accessible name of a button, slotted
+text included, and on the name of the button a label presses. It is read on a link of at most three
+words, on a longer one that starts like Sign in with, and on one of up to five words that runs a
+script. It is also read on the parts of an address, on the whole text of a picked option, and on the
+box around a bare Yes or Confirm that speaks of a removal. Comment, Post and Reply stay ordinary
+work, Send reply asks. Enter asks in a longer box with no form and in a field whose name speaks of a
+message, since it can send one. An unknown or a missing name asks nothing. An act on its way stops
+when the yes gets narrower under it.
 On a page whose language is not one of the six, every button asks. Emptying a field asks nothing, but
 replacing a picture or a masked secret still does. The never list, the sign in page and the
 checks before each act hold as they are. Goodboy judges by the name and the form, and a page that lies about

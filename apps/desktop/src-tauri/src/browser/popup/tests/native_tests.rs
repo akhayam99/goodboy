@@ -142,11 +142,16 @@ zone.ondragover=(e)=>e.preventDefault();zone.ondrop=(e)=>{e.preventDefault();kee
 note.onpaste=(e)=>{e.preventDefault();keep('note',e.clipboardData.files)}</script>"#;
 
 const REQUEST: &str = r#"<!doctype html><html lang=en><title>Request 42</title>
-<header><a href="/orders">Orders</a><button type=button id=dots style="width:140px;height:30px">Delete request</button></header>
+<header><a href="/orders">Orders</a><button type=button id=dots style="width:140px;height:30px">Delete request</button>
+<select id=place aria-label="Place" style="width:140px;height:30px"><option>Team<option>Public to all</select>
+<x-slotted style="display:inline-block">Erase rows</x-slotted></header>
 <div id=app></div>
 <script>window.kept='First line of the request.\n'+'It explains one thing at length. '.repeat(40);window.removed=0;window.uploads=0;
 const at=(id)=>app.querySelector('#'+id);const size='style="display:block;width:200px;height:30px"';
 dots.onclick=()=>{removed+=1};
+const slotted=document.querySelector('x-slotted').attachShadow({mode:'open'});
+slotted.innerHTML='<button type=button style="width:140px;height:30px"><slot></slot></button>';
+slotted.firstChild.onclick=()=>{removed+=1};
 const show=()=>{app.innerHTML=`<p id=said style="white-space:pre-wrap"></p><button type=button id=edit ${size}>Edit description</button>`;
 at('said').textContent=kept;at('edit').onclick=form};
 const form=()=>{app.innerHTML=`<form id=change action="/request-42" method=post><label for=about>Description</label>
@@ -627,6 +632,26 @@ impl Scout<'_> {
         )
     }
 
+    fn choose(&self, reference: &str, option: &str) -> Result<serde_json::Value, BridgeError> {
+        live::act(
+            &self.probe.app,
+            LiveAct {
+                actor: Actor {
+                    session_id: self.session.to_string(),
+                    turn: None,
+                    run_id: None,
+                },
+                tab_id: &self.tab,
+                verb: Verb::Choose,
+                reference,
+                text: None,
+                option: Some(option),
+                to: None,
+                files: None,
+            },
+        )
+    }
+
     fn attach(
         &self,
         reference: &str,
@@ -1047,6 +1072,24 @@ fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Pr
     scout.answered(&asked, false);
     assert_eq!(probe.eval(&scout.tab, "removed"), 0);
     println!("ok a removal still asks a covered Scout");
+
+    let asked = scout
+        .click(&scout.ref_of("Erase rows"))
+        .expect("asks by a slotted name");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    scout.answered(&asked, false);
+    let place = scout.ref_of("Place");
+    let asked = scout.choose(&place, "ublic").expect("asks");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    let shown = probe.registry().lend_of(&scout.tab).expect("lent").act.ask;
+    assert_eq!(
+        shown.expect("a question").text.as_deref(),
+        Some("Public to all")
+    );
+    scout.answered(&asked, false);
+    assert_eq!(probe.eval(&scout.tab, "place.value"), "Team");
+    assert_eq!(probe.eval(&scout.tab, "removed"), 0);
+    println!("ok a slotted name and the whole text of a choice are what is read");
     let _ = std::fs::remove_dir_all(folder);
     probe.end("request");
 }

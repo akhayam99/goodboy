@@ -47,10 +47,13 @@ fn submit(name: &str, action: &str) -> Control {
 }
 
 fn asks_in(control: &Control, verb: Verb, option: Option<&str>, lang: &str) -> bool {
+    let picking = Control {
+        picks: option.unwrap_or_default().into(),
+        ..control.clone()
+    };
     asks_under_cover(CoverParams {
-        control,
+        control: &picking,
         verb,
-        option,
         lang,
     })
 }
@@ -157,6 +160,29 @@ fn a_bare_yes_in_a_box_that_speaks_of_a_removal_asks_and_its_cancel_does_not() {
         Verb::Click
     ));
     assert!(!asks(&inside("Save", warning, true), Verb::Click));
+    assert!(asks(&inside("Confirm", warning, true), Verb::Click));
+    assert!(asks(&inside("S\u{ec}", warning, true), Verb::Click));
+}
+
+#[test]
+fn a_label_asks_for_the_name_of_the_button_it_presses() {
+    let mut label = named("label", "Next step");
+    label.is_forwarded = true;
+    label.pressed = "Delete account".into();
+    assert!(asks(&label, Verb::Click));
+
+    label.pressed = "Continue editing".into();
+    assert!(!asks(&label, Verb::Click));
+}
+
+#[test]
+fn a_link_that_signs_in_or_runs_a_script_asks_by_a_longer_name() {
+    let mut item = link("Yes, delete this request", "https://acme.test/orders");
+    assert!(!asks(&item, Verb::Click));
+    item.has_hook = true;
+    assert!(asks(&item, Verb::Click));
+    let sign_in = link("Sign in with Cascadia", "https://acme.test/go");
+    assert!(asks(&sign_in, Verb::Click));
 }
 
 #[test]
@@ -187,6 +213,10 @@ fn enter_asks_where_it_may_send_a_message() {
     assert!(asks(&chat, Verb::Enter));
     assert!(asks(&field("Write a message", true), Verb::Enter));
     assert!(!asks(&field("Filter", false), Verb::Enter));
+    assert!(asks(&field("Message Anna", false), Verb::Enter));
+    let mut commit = field("Commit message", false);
+    commit.form = form("https://acme.test/requests/42");
+    assert!(!asks(&commit, Verb::Enter));
 }
 
 #[test]

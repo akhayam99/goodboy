@@ -2,7 +2,8 @@ use tauri::Url;
 
 use super::carried::pressed_through;
 use super::cover_words::{
-    is_heavy_label, is_heavy_name, is_who_sees, says_removal, says_who_sees, sets_who_sees,
+    is_bare_yes, is_heavy_label, is_heavy_link, is_heavy_name, is_message_box, is_who_sees,
+    says_removal, says_who_sees, sets_who_sees,
 };
 use super::facts::{Control, Verb};
 use super::press_words::{cancels, closes};
@@ -13,12 +14,11 @@ use super::rule::{
 pub(crate) struct CoverParams<'a> {
     pub(crate) control: &'a Control,
     pub(crate) verb: Verb,
-    pub(crate) option: Option<&'a str>,
     pub(crate) lang: &'a str,
 }
 
 fn is_said(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
-    is_known(&control.name) || is_known(&control.visible)
+    is_known(&control.name) || is_known(&control.visible) || is_known(&control.pressed)
 }
 
 fn leads_to_heavy(address: &str) -> bool {
@@ -51,15 +51,17 @@ fn is_picked(control: &Control) -> bool {
 
 fn is_yes_to_a_removal(control: &Control) -> bool {
     let around = &control.surround;
-    around.is_in_dialog
-        && !around.has_field
-        && says_removal(&around.says)
-        && !is_said(control, |text| cancels(text) || closes(text))
+    let is_yes = match around.has_field {
+        true => is_said(control, is_bare_yes),
+        false => !is_said(control, |text| cancels(text) || closes(text)),
+    };
+    around.is_in_dialog && is_yes && says_removal(&around.says)
 }
 
 fn press_asks(control: &Control, lang: &str) -> bool {
     if is_plain_link(control) {
-        return is_said(control, is_heavy_label) || leads_to_heavy(&control.href);
+        return is_said(control, |text| is_heavy_link(text, control.has_hook))
+            || leads_to_heavy(&control.href);
     }
     if is_text_field(control) {
         return false;
@@ -83,7 +85,8 @@ fn enter_asks(control: &Control, lang: &str) -> bool {
         return press_asks(control, lang);
     }
     let buttons = &control.surround.buttons;
-    if buttons.iter().any(|name| is_heavy_name(name)) {
+    let is_message = !is_search(control) && is_said(control, is_message_box);
+    if is_message || buttons.iter().any(|name| is_heavy_name(name)) {
         return true;
     }
     match &control.form {
@@ -92,23 +95,21 @@ fn enter_asks(control: &Control, lang: &str) -> bool {
     }
 }
 
-fn choose_asks(control: &Control, option: Option<&str>) -> bool {
-    sets_who_sees(&control.name)
-        || option.is_some_and(|option| is_heavy_name(option) || says_who_sees(option))
+fn choose_asks(control: &Control) -> bool {
+    sets_who_sees(&control.name) || is_heavy_name(&control.picks) || says_who_sees(&control.picks)
 }
 
 pub(crate) fn asks_under_cover(
     CoverParams {
         control,
         verb,
-        option,
         lang,
     }: CoverParams<'_>,
 ) -> bool {
     let own = match verb {
         Verb::Scroll | Verb::Type | Verb::Attach => false,
         Verb::Click => press_asks(control, lang),
-        Verb::Choose => choose_asks(control, option),
+        Verb::Choose => choose_asks(control),
         Verb::Enter => enter_asks(control, lang),
     };
     own || pressed_through(control, verb)

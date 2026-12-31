@@ -53,7 +53,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     return state.browserLends[sessionId]?.[start.tabId] ?? null;
   });
   const hasWideCard = useStartCover({ sessionId });
-  const isCovered = start?.isCovered ?? hasWideCard;
+  const isCovered = start === null || start.step === 'failed' ? hasWideCard : start.isCovered;
   const isSignInWanted = lend?.isAtSignIn === true;
   const isInsecure = lend?.isInsecure === true;
   const place = lend?.place ?? null;
