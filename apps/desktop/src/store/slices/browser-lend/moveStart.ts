@@ -10,7 +10,7 @@ export const moveStart = ({ set, get }: SliceDeps) => {
     if (start?.delegationId !== delegationId || start.step !== 'waiting' || start.tabId === null) {
       return;
     }
-    const { tabId } = start;
+    const { tabId, isCovered } = start;
     const lend = get().browserLends[sessionId]?.[tabId];
     if (lend?.generation !== start.generation || lend?.place !== site) {
       return;
@@ -26,6 +26,7 @@ export const moveStart = ({ set, get }: SliceDeps) => {
         url,
         site,
         by: 'hand',
+        isCovered,
         step: 'opening',
         tabId,
         generation: null,
@@ -38,6 +39,7 @@ export const moveStart = ({ set, get }: SliceDeps) => {
       url,
       site,
       by: 'hand',
+      isCovered,
       tabId,
       claimed,
     });

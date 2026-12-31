@@ -1,6 +1,7 @@
 use tauri::Url;
 
 use super::carried::pressed_through;
+use super::cover_words::is_heavy_label;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
 use super::press_words::{
@@ -23,7 +24,7 @@ fn has_submit_form(control: &Control) -> bool {
     control.form.as_ref().is_some_and(|form| form.has_submit)
 }
 
-fn is_search(control: &Control) -> bool {
+pub(super) fn is_search(control: &Control) -> bool {
     control.kind == "search" || control.role == "searchbox"
 }
 
@@ -76,7 +77,7 @@ fn opener_asks(control: &Control, lang: &str) -> bool {
 
 const LANGS_WITH_WORDS: [&str; 6] = ["en", "it", "de", "fr", "es", "pt"];
 
-fn is_lang_without_words(lang: &str) -> bool {
+pub(super) fn is_lang_without_words(lang: &str) -> bool {
     let primary = lang
         .split(['-', '_'])
         .next()
@@ -90,13 +91,13 @@ fn is_odd_target(control: &Control) -> bool {
     !matches!(control.target.as_str(), "" | "_self" | "_blank" | "blank")
 }
 
-fn is_odd_href(control: &Control) -> bool {
+pub(super) fn is_odd_href(control: &Control) -> bool {
     let raw = control.href_raw.trim().to_lowercase();
     let is_fragment = raw.starts_with('#') && !raw.starts_with("#/");
     raw.is_empty() || is_fragment || raw.starts_with("javascript:")
 }
 
-fn is_tick(control: &Control) -> bool {
+pub(super) fn is_tick(control: &Control) -> bool {
     matches!(control.kind.as_str(), "checkbox" | "radio")
         || matches!(control.role.as_str(), "checkbox" | "switch" | "radio")
 }
@@ -114,10 +115,6 @@ fn target_of(href: &str) -> String {
         .unwrap_or_default()
 }
 
-fn is_risky_link(control: &Control) -> bool {
-    does_what_it_says(control) || is_risky_path(&target_of(&control.href))
-}
-
 fn is_gentle_get(control: &Control, origin: &str) -> bool {
     control.form.as_ref().is_some_and(|form| {
         form.method == "get"
@@ -126,7 +123,7 @@ fn is_gentle_get(control: &Control, origin: &str) -> bool {
     })
 }
 
-fn is_button(control: &Control) -> bool {
+pub(super) fn is_button(control: &Control) -> bool {
     control.tag == "button"
         || (control.tag == "input" && control.kind == "button")
         || matches!(control.role.as_str(), "button" | "menuitem")
@@ -156,7 +153,7 @@ fn is_harmless_button(control: &Control, lang: &str) -> bool {
         || (control.surround.has_field && control.surround.is_in_dialog && says(control, closes))
 }
 
-fn is_text_field(control: &Control) -> bool {
+pub(super) fn is_text_field(control: &Control) -> bool {
     control.is_editable
         && !is_tick(control)
         && !is_button(control)
@@ -168,7 +165,7 @@ fn is_text_field(control: &Control) -> bool {
 }
 
 fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
-    if !has_name(control) || control.is_submit {
+    if control.is_submit {
         return true;
     }
     if is_link(control) {
@@ -177,10 +174,13 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_odd_href(control)
             || is_odd_target(control)
             || control.has_hook
-            || has_cut_name(control)
-            || is_lang_without_words(lang)
-            || is_risky_link(control)
+            || is_heavy_label(&control.name)
+            || is_heavy_label(&control.visible)
+            || is_risky_path(&target_of(&control.href))
             || (is_menu_entry(control) && is_risky_entry(&control.name));
+    }
+    if !has_name(control) {
+        return true;
     }
     if is_text_field(control) {
         return false;
@@ -263,11 +263,11 @@ fn choose_asks(control: &Control) -> bool {
 }
 
 fn enter_asks(control: &Control, origin: &str, lang: &str) -> bool {
-    if !has_name(control) {
-        return true;
-    }
     if !control.is_editable {
         return click_asks(control, origin, lang);
+    }
+    if !has_name(control) {
+        return true;
     }
     match (&control.form, is_search(control)) {
         (None, is_search) => !is_search,

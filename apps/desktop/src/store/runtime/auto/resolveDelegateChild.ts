@@ -372,13 +372,13 @@ export const resolveDelegateChild = async ({
   const nowMs = ctx.now();
   const delegationId = brandId<AutoDelegationId>({ value: ctx.ports.newId() });
   const browserOffer =
-    browser.kind === 'ready' && browser.startsAlone !== null
+    browser.kind === 'ready' && browser.isStartingAlone
       ? {
           sessionId: grant.sessionId,
           delegationId,
           url: browser.ask.url,
           site: browser.ask.site,
-          by: browser.startsAlone,
+          isCovered: browser.isCovered,
         }
       : null;
   return {

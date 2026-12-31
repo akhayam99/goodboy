@@ -64,6 +64,7 @@ export const STEP_LEND: BrowserLend = {
   origin: STEP_SITE,
   canAct: true,
   isActSupported: true,
+  isCovered: false,
   lastAct: null,
   now: null,
   ask: null,

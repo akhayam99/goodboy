@@ -206,6 +206,7 @@ export type AnswerKickoffParams = Readonly<{
   answer: string;
   memory?: Readonly<{ brief: string; tail: string | null }> | null;
   report?: string | null;
+  isOnPage?: boolean;
 }>;
 
 export const composeAnswerKickoff = ({
@@ -214,8 +215,13 @@ export const composeAnswerKickoff = ({
   answer,
   memory = null,
   report = null,
+  isOnPage = false,
 }: AnswerKickoffParams): string => {
-  const sections = ['The Lead answered the question you asked.'];
+  const sections = [
+    isOnPage
+      ? 'The question you left open on the page is over: the person answered it, or took the tab back.'
+      : 'The Lead answered the question you asked.',
+  ];
   if (memory !== null && memory.brief !== '') {
     sections.push(
       'Your session was not kept, so here is what you were given and where you stopped.',
@@ -227,7 +233,7 @@ export const composeAnswerKickoff = ({
   }
   sections.push(
     `**Your question** ${question}`,
-    `**Answer** ${answer}`,
+    `**${isOnPage ? 'Now' : 'Answer'}** ${answer}`,
     ...(report === null || report === '' ? [] : [`**Report handed over**\n${report}`]),
     `Continue the work. When it is done, end your last message with \`<<step-done id="${childAgentId}">>\` on its own line, as before.`,
   );

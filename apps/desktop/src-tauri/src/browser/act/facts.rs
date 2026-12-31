@@ -70,6 +70,7 @@ pub(crate) struct FormFacts {
 pub(crate) struct Surround {
     pub(crate) has_field: bool,
     pub(crate) is_in_dialog: bool,
+    pub(crate) says: String,
     pub(crate) buttons: Vec<String>,
 }
 

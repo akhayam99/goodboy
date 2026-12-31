@@ -1,6 +1,7 @@
 import { invokeCommand } from '../../../../shared/lib/invokeCommand';
 import type { AppStore } from '../../../store';
-import type { AutoPorts, SiteAnswer } from '../ports';
+import type { TabLend } from '../../../slices/browser-lend/types';
+import type { AutoPorts, BrowserAskRead, SiteAnswer } from '../ports';
 
 type Params = {
   readonly getState: () => AppStore;
@@ -8,7 +9,10 @@ type Params = {
 
 export const createBrowserStartPorts = ({
   getState,
-}: Params): Pick<AutoPorts, 'readSiteAnswers' | 'refuseSite' | 'offerBrowserStart'> => ({
+}: Params): Pick<
+  AutoPorts,
+  'readSiteAnswers' | 'refuseSite' | 'offerBrowserStart' | 'readBrowserAsk' | 'dropBrowserAsk'
+> => ({
   readSiteAnswers: async ({ sessionId }) => {
     try {
       return await invokeCommand<ReadonlyArray<SiteAnswer>>('browser_site_answers', {
@@ -22,7 +26,33 @@ export const createBrowserStartPorts = ({
   refuseSite: async ({ sessionId, site }) => {
     await invokeCommand<null>('browser_site_refuse', { args: { sessionId, site } });
   },
-  offerBrowserStart: ({ sessionId, delegationId, url, site, by }) => {
-    getState().offerBrowserStart({ sessionId, delegationId, url, site, by });
+  readBrowserAsk: async ({ sessionId, site, tabId }): Promise<BrowserAskRead> => {
+    try {
+      const lends = await invokeCommand<ReadonlyArray<TabLend>>('browser_tab_lends', {
+        args: { sessionId },
+      });
+      const lend = lends.find((entry) => entry.tabId === tabId);
+      if (lend !== undefined) {
+        return lend.ask === null
+          ? { kind: 'none' }
+          : { kind: 'open', askId: lend.ask.id, label: lend.ask.label };
+      }
+      const answers = await invokeCommand<ReadonlyArray<SiteAnswer>>('browser_site_answers', {
+        args: { sessionId },
+      });
+      return { kind: answers.some((entry) => entry.site === site) ? 'gone' : 'forgotten' };
+    } catch (error) {
+      console.warn('read the question of the browser tab failed', error);
+      return { kind: 'unread' };
+    }
+  },
+  dropBrowserAsk: async ({ sessionId, tabId }) => {
+    const askId = getState().browserLends[sessionId]?.[tabId]?.ask?.id;
+    if (askId !== undefined) {
+      await getState().answerBrowserAsk({ tabId, sessionId, askId, isAllowed: false });
+    }
+  },
+  offerBrowserStart: ({ sessionId, delegationId, url, site, isCovered }) => {
+    getState().offerBrowserStart({ sessionId, delegationId, url, site, isCovered });
   },
 });

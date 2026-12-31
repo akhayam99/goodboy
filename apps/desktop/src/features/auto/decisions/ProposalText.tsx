@@ -6,7 +6,7 @@ import type { ProposalWords } from '../chat/proposalWordsOf';
 
 type Props = {
   readonly words: ProposalWords;
-  readonly note?: string;
+  readonly note?: string | null;
 };
 
 export const ProposalText = ({ words, note }: Props) => {

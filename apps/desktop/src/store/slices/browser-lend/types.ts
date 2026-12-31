@@ -13,7 +13,7 @@ export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'attach' | 
 export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter' | 'attach';
 
 export type BrowserAskEnd =
-  'turnEnded' | 'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';
+  'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';
 
 export type BrowserLendLastAct = {
   readonly at: number;
@@ -47,6 +47,7 @@ export type BrowserLendAsk = {
 
 export type BrowserLendActFacts = {
   readonly canAct: boolean;
+  readonly isCovered: boolean;
   readonly isActSupported: boolean;
   readonly lastAct: BrowserLendLastAct | null;
   readonly now: BrowserStepNow | null;
@@ -91,11 +92,12 @@ export type LendTabParams = {
   readonly sessionId: SessionId;
 };
 
-export type StartBy = 'hand' | 'earlier' | 'level';
+export type StartBy = 'hand' | 'earlier';
 
 export type LendSiteParams = LendTabParams & {
   readonly site: string;
   readonly start: StartBy;
+  readonly isCovered: boolean;
 };
 
 export type TakeBackParams = LendTabParams & {
@@ -108,6 +110,7 @@ export type BrowserStart = {
   readonly site: string;
   readonly step: 'offered' | 'opening' | 'waiting' | 'starting' | 'failed';
   readonly by: StartBy;
+  readonly isCovered: boolean;
   readonly tabId: string | null;
   readonly generation: number | null;
   readonly error: string | null;
@@ -122,12 +125,12 @@ export type OpenTabParams = {
 export type StartWorkParams = OpenTabParams & {
   readonly delegationId: string;
   readonly by: StartBy;
+  readonly isCovered: boolean;
   readonly openTab: (params: OpenTabParams) => Promise<string>;
 };
 
-export type OfferStartParams = Pick<BrowserStart, 'delegationId' | 'url' | 'site'> & {
+export type OfferStartParams = Pick<BrowserStart, 'delegationId' | 'url' | 'site' | 'isCovered'> & {
   readonly sessionId: SessionId;
-  readonly by: Exclude<StartBy, 'hand'>;
 };
 
 export type CancelStartParams = {

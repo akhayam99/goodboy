@@ -37,6 +37,7 @@ type AttemptEnding =
   | Readonly<{
       kind: 'paused';
       questionId: string;
+      isAskedOnPage?: boolean;
       costUsd: number | null;
       resultSnapshot: unknown;
     }>;
@@ -130,6 +131,9 @@ const effectiveEnding = async ({
       ? withStopReason({ ending, reason: delegation.reason })
       : ending;
   }
+  if (ending.isAskedOnPage === true) {
+    return ending;
+  }
   const cycles = delegation?.questionCycles ?? 0;
   if (cycles + 1 > AUTO_TREE_LIMITS.questionCyclesPerDelegation) {
     return {
@@ -179,14 +183,18 @@ const endingStatements = ({ params, attempt, ending }: BuildParams): ReadonlyArr
       to: 'paused',
       abortCode: ABORT_FENCE_DELEGATION,
     }),
-    {
-      sql: 'UPDATE auto_delegations SET question_cycles = question_cycles + 1 WHERE id = ?',
-      params: [attempt.delegationId],
-    },
-    {
-      sql: 'UPDATE auto_trees SET question_cycles = question_cycles + 1 WHERE id = ?',
-      params: [attempt.treeId],
-    },
+    ...(ending.isAskedOnPage === true
+      ? []
+      : [
+          {
+            sql: 'UPDATE auto_delegations SET question_cycles = question_cycles + 1 WHERE id = ?',
+            params: [attempt.delegationId],
+          },
+          {
+            sql: 'UPDATE auto_trees SET question_cycles = question_cycles + 1 WHERE id = ?',
+            params: [attempt.treeId],
+          },
+        ]),
   ];
 };
 

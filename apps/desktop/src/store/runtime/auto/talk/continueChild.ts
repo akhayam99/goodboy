@@ -1,3 +1,4 @@
+import { isParkedOnPage } from '../browser/isParkedOnPage';
 import {
   AUTO_BLOCK_TEXT,
   admissionChildRefusals,
@@ -91,6 +92,9 @@ const isEndedByStop = ({ delegation }: DelegationParams): boolean =>
 
 const PAUSED_MESSAGE =
   'This agent asked the Lead a question and waits for the answer. Your message goes on once the Lead answers it.';
+
+const ON_PAGE_MESSAGE =
+  'This agent waits for your answer about the page. It goes on once you answer.';
 
 const BLOCKED_MESSAGE = 'The Lead is blocked. Retry the Lead, then write to this agent again.';
 
@@ -292,7 +296,11 @@ export const continueChild = async ({
     return continueRefused({ code: 'tree_busy', message: BLOCKED_MESSAGE });
   }
   if (delegation.state === 'paused') {
-    return continueRefused({ code: 'not_running', message: PAUSED_MESSAGE });
+    const isOnPage = await isParkedOnPage({ db: ctx.db, delegationId: delegation.id });
+    return continueRefused({
+      code: 'not_running',
+      message: isOnPage ? ON_PAGE_MESSAGE : PAUSED_MESSAGE,
+    });
   }
   if (delegation.state !== 'settled' || isBusy) {
     return { kind: 'working', delegationId: delegation.id };

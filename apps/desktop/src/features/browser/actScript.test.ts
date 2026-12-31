@@ -715,12 +715,24 @@ describe('what stands around a control', () => {
     expect((await factsOf({ name: 'Cancel' })).control?.surround).toEqual({
       hasField: true,
       isInDialog: true,
+      says: '',
       buttons: ['Cancel', 'Reply'],
     });
     expect((await factsOf({ name: 'Close' })).control?.surround).toEqual({
       hasField: false,
       isInDialog: false,
+      says: '',
       buttons: [],
+    });
+  });
+
+  it('reads what a dialog says, without the names of its buttons', async () => {
+    document.body.innerHTML =
+      '<div role="dialog"><h2>Are you sure?</h2><p>This will delete the request.</p><button type="button">Yes</button></div>';
+
+    expect((await factsOf({ name: 'Yes' })).control?.surround).toMatchObject({
+      isInDialog: true,
+      says: 'Are you sure? This will delete the request.',
     });
   });
 

@@ -42,7 +42,7 @@ An agent asks Goodboy for what it needs, and Goodboy makes the call with your co
 
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-tools-dark.svg"><img src="./docs/readme/readme-tools-light.svg" width="100%" alt="An agent asks Goodboy, which calls the tool: issues, pull requests, errors, messages, the browser or the repositories"></picture></p>
 
-Agents started by the Lead can read, comment and reply. They can't push or merge: Goodboy does that itself, after its checks. Before a Scout sends, buys or deletes anything in the browser, it asks you.
+Agents started by the Lead can read, comment and reply. They can't push or merge: Goodboy does that itself, after its checks. Before a Scout buys or deletes anything in the browser, or messages people, it asks you.
 
 <br>
 

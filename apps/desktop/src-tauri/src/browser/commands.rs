@@ -183,12 +183,20 @@ pub(crate) struct TabLendArgs {
     site: Option<String>,
     #[serde(default)]
     start: Option<LendStart>,
+    #[serde(default)]
+    is_covered: bool,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SessionArgs {
     session_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct SessionsArgs {
+    session_ids: Vec<String>,
 }
 
 pub(super) fn refuse_browser_caller<R: Runtime>(caller: &Webview<R>) -> Result<(), MessageError> {
@@ -787,6 +795,7 @@ pub async fn browser_tab_lend(
             session_id: &args.session_id,
             site: args.site.as_deref(),
             start: args.start,
+            is_covered: args.is_covered,
             is_serving: crate::query_bridge::is_serving(),
         },
     )
@@ -807,6 +816,11 @@ pub async fn browser_site_refuse(
     args: RefuseSiteArgs,
 ) -> Result<(), MessageError> {
     site_answers::refuse_site(&webview, &args)
+}
+
+#[tauri::command]
+pub async fn browser_cover_end(webview: Webview, args: SessionsArgs) -> Result<(), MessageError> {
+    site_answers::end_cover(&webview, &args.session_ids)
 }
 
 #[tauri::command]

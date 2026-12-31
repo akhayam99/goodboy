@@ -68,7 +68,17 @@ const cardOf = ({
     start:
       step === null
         ? null
-        : { delegationId, url, site, by, step, tabId, generation: 1, error: error ?? null },
+        : {
+            delegationId,
+            url,
+            site,
+            by,
+            isCovered: false,
+            step,
+            tabId,
+            generation: 1,
+            error: error ?? null,
+          },
     lend:
       lend === undefined
         ? null
@@ -76,6 +86,7 @@ const cardOf = ({
             tabId,
             sessionId,
             origin: site,
+            isCovered: false,
             lentAt: STARTED_AT,
             lastRead: null,
             canAct: true,
@@ -116,7 +127,7 @@ export const BROWSER_START_CARDS = {
   alone: cardOf({
     key: 'alone',
     step: 'opening',
-    by: 'level',
+    by: 'earlier',
     goal: 'Put the block in the description of the refunds report',
   }),
   failed: cardOf({

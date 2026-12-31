@@ -3,6 +3,8 @@ mod attach;
 mod carried;
 pub(crate) mod commands;
 pub(crate) mod controls;
+mod cover;
+mod cover_words;
 pub(crate) mod desk;
 mod entry_words;
 pub(crate) mod facts;
@@ -24,7 +26,7 @@ pub(crate) mod wait;
 pub(crate) mod wire;
 mod words;
 
-pub(crate) use live::{after_landing, note_read, note_sign_in, release_lost, turn_ended, ReadDone};
+pub(crate) use live::{after_landing, note_read, note_sign_in, release_lost, ReadDone};
 pub(crate) use ready::follow;
 
 #[cfg(test)]

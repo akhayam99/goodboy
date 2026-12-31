@@ -567,11 +567,21 @@ export type ReadLentTabParams = Readonly<{
 export type LentTab = Readonly<{
   tabId: string;
   lastActAt: number | null;
+  isCovered: boolean;
 }>;
+
+export type BrowserTabParams = ReadLentTabParams &
+  Readonly<{
+    tabId: string;
+  }>;
+
+export type BrowserAskRead =
+  | Readonly<{ kind: 'open'; askId: string; label: string }>
+  | Readonly<{ kind: 'none' | 'gone' | 'forgotten' | 'unread' }>;
 
 export type SiteAnswer = Readonly<{
   site: string;
-  answer: 'yes' | 'level' | 'no';
+  answer: 'yes' | 'wide' | 'no';
 }>;
 
 export type OfferBrowserStartParams = Readonly<{
@@ -579,7 +589,7 @@ export type OfferBrowserStartParams = Readonly<{
   delegationId: string;
   url: string;
   site: string;
-  by: 'earlier' | 'level';
+  isCovered: boolean;
 }>;
 
 export type AutoPorts = Readonly<{
@@ -590,6 +600,8 @@ export type AutoPorts = Readonly<{
     params: Pick<ReadLentTabParams, 'sessionId'>,
   ) => Promise<ReadonlyArray<SiteAnswer> | null>;
   refuseSite: (params: ReadLentTabParams) => Promise<void>;
+  readBrowserAsk: (params: BrowserTabParams) => Promise<BrowserAskRead>;
+  dropBrowserAsk: (params: BrowserTabParams) => Promise<void>;
   offerBrowserStart: (params: OfferBrowserStartParams) => void;
   reportProviderFailure: (params: ReportProviderFailureParams) => void;
   readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;

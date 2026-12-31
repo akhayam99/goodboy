@@ -79,7 +79,6 @@ fn a_yes_presses_what_was_asked_and_the_waiter_hears_done_once() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
-        outbox: &rig.events,
     });
     assert!(matches!(polled, Polled::Settled(ref value) if value["state"] == "done"));
     assert_eq!(rig.lend().expect("lent").act.ask, None);
@@ -114,7 +113,6 @@ fn a_no_presses_nothing_and_the_waiter_hears_refused() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
-        outbox: &rig.events,
     });
     assert_eq!(polled, Polled::Settled(json!({ "state": "refused" })));
 }
@@ -146,7 +144,6 @@ fn a_yes_after_the_page_changed_presses_nothing_and_ends_the_ask() {
         session_id: "s1",
         ask_id: "ask-1",
         turn: None,
-        outbox: &rig.events,
     });
     assert_eq!(polled, Polled::Settled(json!({ "state": "ended" })));
 }

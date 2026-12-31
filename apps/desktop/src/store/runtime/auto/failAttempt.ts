@@ -1,5 +1,5 @@
-import { missedClosingOf } from '@goodboy/core/auto';
-import type { AutoAttempt, AutoDelegation } from '@goodboy/db';
+import { browserAskOf, missedClosingOf } from '@goodboy/core/auto';
+import { getAutoTree, type AutoAttempt, type AutoDelegation } from '@goodboy/db';
 import { brandId, type ArtifactId } from '@goodboy/types';
 import { closeNudgeOf } from './attemptBaseline';
 import { attemptEnvelope } from './attemptEnvelope';
@@ -17,6 +17,23 @@ export type FailAttemptParams = Readonly<{
   costUsd?: number | null;
 }>;
 
+type DropAskParams = Pick<FailAttemptParams, 'ctx' | 'delegation'>;
+
+const dropAskOf = async ({ ctx, delegation }: DropAskParams): Promise<void> => {
+  const ask = browserAskOf({ request: delegation.request });
+  if (ask === null || ask.tabId === null) {
+    return;
+  }
+  const tree = await getAutoTree({ db: ctx.db, treeId: delegation.treeId });
+  if (tree !== null) {
+    await ctx.ports.dropBrowserAsk({
+      sessionId: tree.sessionId,
+      site: ask.site,
+      tabId: ask.tabId,
+    });
+  }
+};
+
 export const failAttempt = async ({
   ctx,
   delegation,
@@ -26,6 +43,7 @@ export const failAttempt = async ({
   outcome = 'failed',
   costUsd = 0,
 }: FailAttemptParams): Promise<SettleAttemptOutcome> => {
+  await dropAskOf({ ctx, delegation });
   const nudge = closeNudgeOf({ baseline: attempt.baseline });
   const evidence = nudge === null ? null : await nudgedEvidenceOf({ db: ctx.db, attempt });
   const envelope = {

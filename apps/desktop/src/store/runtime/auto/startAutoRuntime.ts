@@ -37,6 +37,7 @@ import type { SleepParams } from './startDeliveredTurn';
 import { createPushSweep, type PushSweepErrorParams } from './settledPush/createPushSweep';
 import { createAskAnswerer } from './asks/createAskAnswerer';
 import { registerMergeGuardPort } from '../../../features/auto/mergeGuardPort';
+import { hasAnsweredAsk } from './browser/hasAnsweredAsk';
 import { guardBranchPush } from './asks/mergeHold/guardBranchPush';
 import { createMergeCheck } from './asks/mergeHold/createMergeCheck';
 import {
@@ -373,10 +374,16 @@ export const startAutoRuntime = async ({
       run();
     }
   });
+  const stopFollowingAsks = useAppStore.subscribe((now, before) => {
+    if (hasAnsweredAsk({ now: now.browserLends, before: before.browserLends })) {
+      run();
+    }
+  });
   const stopPoll = startPoll({ run, everyMs: tickMs, gate: 'always', isImmediate: false });
   return () => {
     stopPoll();
     stopFollowingBoard();
+    stopFollowingAsks();
     unregister();
   };
 };

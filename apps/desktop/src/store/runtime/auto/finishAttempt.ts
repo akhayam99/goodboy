@@ -18,6 +18,7 @@ import {
 } from '@goodboy/db';
 import { brandId, type ArtifactId, type AutoOutboxId } from '@goodboy/types';
 import { refuseHopelessAsks } from './asks/refuseHopelessAsks';
+import { parkOnBrowserAsk } from './browser/parkOnBrowserAsk';
 import { resolveAddressedAttachments } from './attachments/resolveAddressedAttachments';
 import { chargeLateAttempt } from './finish/chargeLateAttempt';
 import { attemptEnvelope, delegationRoleOf, isArtifactRole } from './attemptEnvelope';
@@ -414,6 +415,10 @@ export const finishAttempt = async ({
   }
   const closing = attemptClosingOf({ ended, delegation, attempt });
   const context: Context = { ctx, ended, tree, delegation, attempt, closing };
+  const parked = await parkOnBrowserAsk(context);
+  if (parked !== null) {
+    return parked;
+  }
   if (closing.question !== null && ended.exit === 'ok' && !isOverQuestionLimit({ delegation })) {
     return pausedAttempt(context);
   }

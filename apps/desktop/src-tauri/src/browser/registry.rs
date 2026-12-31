@@ -170,6 +170,7 @@ impl Tabs {
             },
             pending: None,
             typed: 0,
+            is_covered: false,
         };
         self.lends.insert(request.tab_id.to_string(), lend.clone());
         lend
@@ -1120,28 +1121,6 @@ impl BrowserRegistry {
             lend: lend.clone(),
             out,
         })
-    }
-
-    pub(crate) fn update_each_lend(
-        &self,
-        mut change: impl FnMut(&mut TabLend) -> bool,
-    ) -> Vec<(String, TabLend)> {
-        let mut tabs = lock_or_recover(&self.tabs);
-        let ids: Vec<String> = tabs.lends.keys().cloned().collect();
-        let mut changed = Vec::new();
-        for id in ids {
-            let window_label = tabs
-                .by_id
-                .get(&id)
-                .map(|tab| tab.window_label.clone())
-                .unwrap_or_default();
-            if let Some(lend) = tabs.lends.get_mut(&id) {
-                if change(lend) {
-                    changed.push((window_label, lend.clone()));
-                }
-            }
-        }
-        changed
     }
 
     pub(crate) fn take_lend_ends(&self) -> Vec<(String, LendChange)> {

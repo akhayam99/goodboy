@@ -29,13 +29,19 @@ export const useAgentBrowser = ({ sessionId, delegation }: Params): AgentBrowser
   const tabId =
     delegation === null ? null : (browserAskOf({ request: delegation.request })?.tabId ?? null);
   const agentId = tabId === null ? null : (delegation?.childAgentId ?? null);
-  const isOver = delegation?.state === 'settled' || delegation?.state === 'paused';
+  const isSettled = delegation?.state === 'settled';
+  const isPaused = delegation?.state === 'paused';
   const steps = useAppStore((state) =>
     agentId === null ? NO_STEPS : (state.browserSteps[agentId] ?? NO_STEPS),
   );
-  const told = useAppStore((state) =>
-    tabId === null || isOver ? null : (state.browserLends[sessionId]?.[tabId] ?? null),
-  );
+  const told = useAppStore((state) => {
+    if (tabId === null || isSettled) {
+      return null;
+    }
+    const held = state.browserLends[sessionId]?.[tabId] ?? null;
+    return isPaused && held?.ask == null ? null : held;
+  });
+  const isOver = isSettled || (isPaused && told === null);
   const lend = useHeldStep({ lend: told, steps });
   useEffect(() => {
     const state = useAppStore.getState();

@@ -4,7 +4,6 @@ import type { SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useAppStore } from '../../../../../store';
-import type { StartBy } from '../../../../../store/slices/browser-lend/types';
 import { browserFailureText } from '../../../../browser/browserFailureText';
 import { browserHost } from '../../../../browser/browserHost';
 import { openLiveTab } from '../../../../browser/openLiveTab';
@@ -14,6 +13,7 @@ import { currentDelegationDecisionPort } from '../../../delegationDecisionPort';
 import { LEAD_NOT_READY } from '../../../LEAD_NOT_READY';
 import {
   NOT_SECURE,
+  startNoteOf,
   STILL_LOADING,
   WAITING_SIGN_IN,
   browserStartLabelOf,
@@ -21,6 +21,7 @@ import {
   placeUseLabelOf,
 } from '../../browserStartWords';
 import { useIsSlow } from '../useIsSlow';
+import { useStartCover } from '../useStartCover';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -31,7 +32,8 @@ type Params = {
 export type BrowserStartModel = Readonly<{
   label: string | null;
   isStarting: boolean;
-  aloneBy: Exclude<StartBy, 'hand'> | null;
+  isAlone: boolean;
+  note: string | null;
   status: string | null;
   isDeclining: boolean;
   error: string | null;
@@ -50,6 +52,8 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     }
     return state.browserLends[sessionId]?.[start.tabId] ?? null;
   });
+  const hasWideCard = useStartCover({ sessionId });
+  const isCovered = start?.isCovered ?? hasWideCard;
   const isSignInWanted = lend?.isAtSignIn === true;
   const isInsecure = lend?.isInsecure === true;
   const place = lend?.place ?? null;
@@ -90,7 +94,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     if (isInsecure || isSlow || start?.step === 'failed') {
       return NAMES.retry;
     }
-    if (ask === null || isReadNeeded) {
+    if (ask === null || isReadNeeded || isCovered === null) {
       return null;
     }
     return browserStartLabelOf({
@@ -114,13 +118,14 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
   };
 
   const open = (): void => {
-    if (ask !== null) {
+    if (ask !== null && isCovered !== null) {
       void startWork({
         sessionId,
         delegationId,
         url: ask.url,
         site: ask.site,
         by: 'hand',
+        isCovered,
         openTab: openSiteTab,
       });
     }
@@ -128,7 +133,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
 
   const goBack = (): void => {
     const tabId = start?.tabId ?? null;
-    if (ask === null || tabId === null) {
+    if (ask === null || tabId === null || isCovered === null) {
       return;
     }
     void returnStart({
@@ -137,6 +142,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       url: ask.url,
       site: ask.site,
       by: 'hand',
+      isCovered,
       openTab: async ({ url }) => {
         openLiveTab({ sessionId, tabId });
         await browserHost.navigate({ tabId, url });
@@ -201,10 +207,11 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
   return {
     label: labelOf(),
     status: statusOf(),
-    aloneBy:
-      start === null || start.by === 'hand' || start.step === 'failed' || statusOf() !== null
+    isAlone: start?.by === 'earlier' && start.step !== 'failed' && statusOf() === null,
+    note:
+      ask === null || isCovered === null
         ? null
-        : start.by,
+        : startNoteOf({ site: place ?? start?.site ?? ask.site, isCovered }),
     isStarting:
       start !== null && start.step !== 'failed' && start.step !== 'offered' && statusOf() === null,
     isDeclining,

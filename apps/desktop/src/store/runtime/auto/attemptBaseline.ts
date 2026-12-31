@@ -8,6 +8,7 @@ export type ResumeInfo = Readonly<{
   answer: string;
   tail: string | null;
   report: string | null;
+  isOnPage: boolean;
 }>;
 
 type BaselineParams = {
@@ -40,6 +41,7 @@ export const resumeOf = ({ baseline }: BaselineParams): ResumeInfo | null => {
     answer,
     tail: typeof tail === 'string' ? tail : null,
     report: typeof report === 'string' ? report : null,
+    isOnPage: resume['isOnPage'] === true,
   };
 };
 

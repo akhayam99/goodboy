@@ -10,7 +10,14 @@ export const offerStart = ({ set, get }: SliceDeps) => {
     }
     startWrites({ set }).put({
       sessionId,
-      start: { ...start, step: 'offered', tabId: null, generation: null, error: null },
+      start: {
+        ...start,
+        by: 'earlier',
+        step: 'offered',
+        tabId: null,
+        generation: null,
+        error: null,
+      },
     });
   };
 };

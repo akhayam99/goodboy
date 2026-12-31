@@ -72,6 +72,7 @@
     "bridge_stop",
     "browser_act_answer",
     "browser_console_read",
+    "browser_cover_end",
     "browser_data_clear",
     "browser_element_snapshot",
     "browser_favicon",

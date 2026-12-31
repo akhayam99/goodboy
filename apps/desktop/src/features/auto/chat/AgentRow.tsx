@@ -95,7 +95,7 @@ export const AgentRow = ({
   const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
   const isWaiting = state === 'queued';
-  const isHeld = isAsking && ownState === 'running';
+  const isHeld = isAsking && (ownState === 'running' || browser.isAsking);
   const lines = agentCardOf({ card });
   const source = useContext(WorkTimeContext);
   const [isTryOpen, setIsTryOpen] = useState(() =>

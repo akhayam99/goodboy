@@ -113,6 +113,7 @@ describe('the end of an Auto child page', () => {
       url: browser.url,
       site: browser.site,
       by: 'hand',
+      isCovered: false,
       openTab: expect.any(Function),
     });
   });

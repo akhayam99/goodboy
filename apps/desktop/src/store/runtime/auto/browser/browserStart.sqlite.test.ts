@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { writeAutoLevel } from '../level/writeAutoLevel';
 import {
   autoDelegates,
   autoTurnEnds,
@@ -192,6 +194,32 @@ describe('the click that starts a scout in the browser', () => {
       childAgentId: row.childAgentId,
       text: 'open the pages report too',
       from: from === 'user' ? 'user' : 'auto-message',
+    });
+    await world.runtime.settled();
+
+    expect(world.state.ports.childTurns).toHaveLength(turns);
+    expect(world.errors).toEqual([]);
+  });
+
+  it.each([
+    ['asks once more at level 5 when the tab was lent with the narrow yes', 5, false, 1],
+    ['goes on at level 5 when the tab was lent with the wide yes', 5, true, 2],
+    ['starts again below level 5 when the tab still has the wide yes', 3, true, 1],
+  ] as const)('%s', async (_name, level, isCovered, turns) => {
+    const world = await setup();
+    const { row } = await startWith({ world, tabId: 'live-7' });
+    await doneWith({ world, index: 0 });
+    await autoTurnEnds({ world });
+    await writeAutoLevel({
+      db: world.state.world.db,
+      target: { sessionId: AUTO_SEED_SESSION },
+      level,
+    });
+    world.state.ports.setBrowser({ lent: { [SITE]: 'live-7' }, isCovered });
+    await world.runtime.continueChild({
+      childAgentId: row.childAgentId,
+      text: 'open the pages report too',
+      from: 'user',
     });
     await world.runtime.settled();
 

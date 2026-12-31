@@ -3,6 +3,7 @@ use crate::util::redact::{redact_text, MASK};
 pub(crate) const MAX_LINE_CHARS: usize = 200;
 pub(crate) const MAX_BLOCK_CHARS: usize = 5_000;
 pub(crate) const MAX_WHOLE_CHARS: usize = 60_000;
+const MAX_COVERED_LINE_CHARS: usize = 2_000;
 pub(crate) const AT_END: &str = "end";
 pub(crate) const IN_PLACE_OF_ALL: &str = "all";
 
@@ -13,10 +14,24 @@ pub(crate) enum TextRefusal {
     NotOneLine,
 }
 
-pub(crate) fn checked_text(text: &str, is_multiline: bool) -> Result<String, TextRefusal> {
-    let cap = match is_multiline {
-        true => MAX_BLOCK_CHARS,
-        false => MAX_LINE_CHARS,
+pub(crate) struct TypedText<'a> {
+    pub(crate) text: &'a str,
+    pub(crate) is_multiline: bool,
+    pub(crate) is_covered: bool,
+}
+
+pub(crate) fn checked_text(
+    TypedText {
+        text,
+        is_multiline,
+        is_covered,
+    }: TypedText<'_>,
+) -> Result<String, TextRefusal> {
+    let cap = match (is_multiline, is_covered) {
+        (true, true) => MAX_WHOLE_CHARS,
+        (true, false) => MAX_BLOCK_CHARS,
+        (false, true) => MAX_COVERED_LINE_CHARS,
+        (false, false) => MAX_LINE_CHARS,
     };
     if text.chars().count() > cap {
         return Err(TextRefusal::TooLong);
@@ -114,6 +129,35 @@ pub(crate) fn is_cut(text: &str, holds: usize, is_whole: bool) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn checked_text(text: &str, is_multiline: bool) -> Result<String, TextRefusal> {
+        super::checked_text(TypedText {
+            text,
+            is_multiline,
+            is_covered: false,
+        })
+    }
+
+    #[test]
+    fn takes_a_long_text_under_the_wide_yes_and_never_a_secret() {
+        let covered = |text: &str, is_multiline| {
+            super::checked_text(TypedText {
+                text,
+                is_multiline,
+                is_covered: true,
+            })
+        };
+        assert!(covered(&"a".repeat(60_000), true).is_ok());
+        assert!(covered(&"a".repeat(2_000), false).is_ok());
+        assert_eq!(
+            covered(&"a".repeat(60_001), true),
+            Err(TextRefusal::TooLong)
+        );
+        assert_eq!(
+            covered("password: hunter2hunter2", true),
+            Err(TextRefusal::Secret)
+        );
+    }
 
     #[test]
     fn keeps_a_plain_line_as_it_was_typed() {

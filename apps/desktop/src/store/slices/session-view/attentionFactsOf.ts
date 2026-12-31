@@ -79,7 +79,6 @@ const RUN_BOUND_REASONS: ReadonlyArray<SessionAttentionReason> = [
   'run-waits-for-go',
   'run-paused-at-limit',
   'auto-needs-you',
-  'browser-ask',
 ];
 
 const ERROR_REASONS: ReadonlyArray<SessionAttentionReason> = ['agent-error', 'run-stopped'];

@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{Manager, Runtime, Webview};
 
 use super::commands::{check_owner, refuse_browser_caller};
-use super::lend::TabLend;
+use super::lend::{announce_lend, TabLend};
 use super::registry::BrowserRegistry;
 use crate::util::MessageError;
 
@@ -12,7 +12,7 @@ use crate::util::MessageError;
 #[serde(rename_all = "camelCase")]
 pub(crate) enum SiteAnswer {
     Yes,
-    Level,
+    Wide,
     No,
 }
 
@@ -21,7 +21,12 @@ pub(crate) enum SiteAnswer {
 pub(crate) enum LendStart {
     Hand,
     Earlier,
-    Level,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct StartAs {
+    pub(crate) start: Option<LendStart>,
+    pub(crate) is_covered: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -42,19 +47,18 @@ fn key_of(session_id: &str, name: &str) -> (String, String) {
 
 impl SiteAnswers {
     pub(crate) fn note(&mut self, session_id: &str, site: &str, answer: SiteAnswer) {
-        let key = key_of(session_id, site);
-        if answer == SiteAnswer::Level && self.by_site.contains_key(&key) {
-            return;
-        }
-        self.by_site.insert(key, answer);
+        self.by_site.insert(key_of(session_id, site), answer);
     }
 
-    pub(crate) fn may_start(&self, session_id: &str, site: &str, start: LendStart) -> bool {
+    pub(crate) fn may_start(&self, session_id: &str, site: &str, asked: StartAs) -> bool {
         let known = self.by_site.get(&key_of(session_id, site)).copied();
-        match start {
-            LendStart::Hand => true,
-            LendStart::Earlier => known == Some(SiteAnswer::Yes),
-            LendStart::Level => known != Some(SiteAnswer::No),
+        match (asked.start, asked.is_covered) {
+            (Some(LendStart::Hand), _) | (None, false) => true,
+            (Some(LendStart::Earlier), true) => known == Some(SiteAnswer::Wide),
+            (Some(LendStart::Earlier), false) => {
+                matches!(known, Some(SiteAnswer::Yes | SiteAnswer::Wide))
+            }
+            (None, true) => false,
         }
     }
 
@@ -78,20 +82,39 @@ impl SiteAnswers {
 }
 
 impl BrowserRegistry {
-    pub(crate) fn may_start(&self, session_id: &str, site: &str, start: Option<LendStart>) -> bool {
-        start.is_none_or(|start| {
-            self.with_answers(|answers, _| answers.may_start(session_id, site, start))
+    pub(crate) fn may_start(&self, session_id: &str, site: &str, asked: StartAs) -> bool {
+        self.with_answers(|answers, _| answers.may_start(session_id, site, asked))
+    }
+
+    pub(crate) fn note_start(&self, lend: &TabLend, asked: StartAs) -> Option<TabLend> {
+        let start = asked.start?;
+        self.with_answers(|answers, lends| {
+            if start == LendStart::Hand {
+                let answer = match asked.is_covered {
+                    true => SiteAnswer::Wide,
+                    false => SiteAnswer::Yes,
+                };
+                answers.note(&lend.session_id, &lend.origin, answer);
+            }
+            let held = lends
+                .get_mut(&lend.tab_id)
+                .filter(|held| held.generation == lend.generation)?;
+            held.is_covered = asked.is_covered;
+            Some(held.clone())
         })
     }
 
-    pub(crate) fn note_start(&self, lend: &TabLend, start: Option<LendStart>) {
-        self.with_answers(|answers, _| match start {
-            Some(LendStart::Hand) => answers.note(&lend.session_id, &lend.origin, SiteAnswer::Yes),
-            Some(LendStart::Level) => {
-                answers.note(&lend.session_id, &lend.origin, SiteAnswer::Level)
-            }
-            Some(LendStart::Earlier) | None => {}
-        });
+    pub(crate) fn end_cover_of(&self, session_ids: &[String]) -> Vec<TabLend> {
+        self.with_answers(|_, lends| {
+            lends
+                .values_mut()
+                .filter(|lend| lend.is_covered && session_ids.contains(&lend.session_id))
+                .map(|lend| {
+                    lend.is_covered = false;
+                    lend.clone()
+                })
+                .collect()
+        })
     }
 
     pub(crate) fn refuse_site_of(&self, tab_id: &str) {
@@ -142,6 +165,20 @@ pub(super) fn refuse_site<R: Runtime>(
     Ok(())
 }
 
+pub(super) fn end_cover<R: Runtime>(
+    caller: &Webview<R>,
+    session_ids: &[String],
+) -> Result<(), MessageError> {
+    refuse_browser_caller(caller)?;
+    let registry = caller.state::<BrowserRegistry>();
+    for lend in registry.end_cover_of(session_ids) {
+        if let Some(window_label) = registry.window_of(&lend.tab_id) {
+            announce_lend(caller.app_handle(), &window_label, &lend);
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn answers_of<R: Runtime>(
     caller: &Webview<R>,
     session_id: &str,
@@ -157,10 +194,6 @@ mod tests {
     use super::*;
 
     const SITE: &str = "https://acme.test";
-
-    fn answer_in(answers: &SiteAnswers, session_id: &str) -> Option<SiteAnswer> {
-        answers.of_session(session_id).first().map(|row| row.answer)
-    }
 
     #[test]
     fn a_yes_is_for_one_site_of_one_session_and_ends_with_it() {
@@ -180,39 +213,65 @@ mod tests {
         assert_eq!(answers.of_session("s2").len(), 1);
     }
 
-    #[test]
-    fn a_no_stands_until_a_yes_by_hand_and_a_start_by_level_never_changes_either() {
-        let mut answers = SiteAnswers::default();
-        answers.note("s1", SITE, SiteAnswer::Level);
-        assert_eq!(answer_in(&answers, "s1"), Some(SiteAnswer::Level));
-        answers.note("s1", SITE, SiteAnswer::No);
-        answers.note("s1", SITE, SiteAnswer::Level);
-        assert_eq!(answer_in(&answers, "s1"), Some(SiteAnswer::No));
-        answers.note("s1", SITE, SiteAnswer::Yes);
-        answers.note("s1", SITE, SiteAnswer::Level);
-        assert_eq!(answer_in(&answers, "s1"), Some(SiteAnswer::Yes));
+    fn may(answers: &SiteAnswers, start: LendStart, is_covered: bool) -> bool {
+        let asked = StartAs {
+            start: Some(start),
+            is_covered,
+        };
+        answers.may_start("s1", SITE, asked)
     }
 
     #[test]
-    fn a_start_by_level_never_passes_a_no_and_an_earlier_yes_is_only_a_yes_by_hand() {
+    fn a_no_stands_until_a_yes_by_hand() {
         let mut answers = SiteAnswers::default();
-        let may = |answers: &SiteAnswers, start| answers.may_start("s1", SITE, start);
-        assert!(may(&answers, LendStart::Level));
-        assert!(!may(&answers, LendStart::Earlier));
+        for answer in [SiteAnswer::Yes, SiteAnswer::Wide] {
+            answers.note("s1", SITE, answer);
+            answers.note("s1", SITE, SiteAnswer::No);
+            assert!(!may(&answers, LendStart::Earlier, false));
+            assert!(!may(&answers, LendStart::Earlier, true));
+            assert!(may(&answers, LendStart::Hand, true));
+        }
+    }
 
-        answers.note("s1", SITE, SiteAnswer::Level);
-        assert!(may(&answers, LendStart::Level));
-        assert!(!may(&answers, LendStart::Earlier));
+    #[test]
+    fn a_narrow_yes_never_starts_a_covered_job_and_a_wide_one_starts_both() {
+        let mut answers = SiteAnswers::default();
+        assert!(!may(&answers, LendStart::Earlier, false));
 
         answers.note("s1", SITE, SiteAnswer::Yes);
-        assert!(may(&answers, LendStart::Earlier));
-        assert!(!answers.may_start("s1", "https://acme.test:8443", LendStart::Earlier));
-        assert!(!answers.may_start("s1", "http://acme.test", LendStart::Earlier));
-        assert!(!answers.may_start("s2", SITE, LendStart::Earlier));
+        assert!(may(&answers, LendStart::Earlier, false));
+        assert!(!may(&answers, LendStart::Earlier, true));
 
-        answers.note("s1", SITE, SiteAnswer::No);
-        assert!(!may(&answers, LendStart::Level));
-        assert!(!may(&answers, LendStart::Earlier));
-        assert!(may(&answers, LendStart::Hand));
+        answers.note("s1", SITE, SiteAnswer::Wide);
+        assert!(may(&answers, LendStart::Earlier, false));
+        assert!(may(&answers, LendStart::Earlier, true));
+    }
+
+    #[test]
+    fn a_wide_yes_is_for_one_site_of_one_session_and_never_comes_with_no_start() {
+        let mut answers = SiteAnswers::default();
+        answers.note("s1", SITE, SiteAnswer::Wide);
+        let earlier = StartAs {
+            start: Some(LendStart::Earlier),
+            is_covered: true,
+        };
+
+        assert!(answers.may_start("s1", SITE, earlier));
+        for (session, site) in [
+            ("s1", "https://acme.test:8443"),
+            ("s1", "http://acme.test"),
+            ("s1", "https://pay.acme.test"),
+            ("s2", SITE),
+        ] {
+            assert!(
+                !answers.may_start(session, site, earlier),
+                "{session} {site}"
+            );
+        }
+        let unsaid = StartAs {
+            start: None,
+            is_covered: true,
+        };
+        assert!(!answers.may_start("s1", SITE, unsaid));
     }
 }

@@ -69,7 +69,6 @@ const ASK_VERBS: Readonly<Record<BrowserAskKind, AskVerbs>> = {
 export const askVerbsOf = ({ kind }: AskKindParams): AskVerbs => ASK_VERBS[kind];
 
 const ASK_END_LINES: Readonly<Record<BrowserAskEnd, string>> = {
-  turnEnded: 'The Scout stopped waiting. Nothing was pressed.',
   pageMoved: 'The page moved on. Nothing was pressed.',
   pageChanged: 'The page changed, so the Scout stopped. Look at it before you ask again.',
   controlGone: 'The control is gone. Nothing was pressed.',

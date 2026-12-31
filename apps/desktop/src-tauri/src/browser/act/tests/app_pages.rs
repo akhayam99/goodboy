@@ -245,7 +245,7 @@ fn a_route_link_follows_every_other_link_rule() {
     ] {
         assert!(asks(control.clone()), "{control}");
     }
-    assert!(asks_in(plain, Verb::Click, "nl"));
+    assert!(!asks_in(plain, Verb::Click, "nl"));
 }
 
 #[test]

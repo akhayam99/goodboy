@@ -63,6 +63,8 @@ const harness = (): Harness => {
     },
     selectedAgentId: {},
     agentTurnState: { [AGENT_ID]: { kind: 'running', runId: 'run-1' } },
+    autoTreeViews: {},
+    browserLends: {},
     sessionPhaseRuns: { [SESSION_ID]: [{ id: AGENT_ID, status: 'running' }] },
   };
   const set = ((update: (current: typeof state) => Partial<typeof state>) => {

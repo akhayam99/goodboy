@@ -38,7 +38,6 @@ pub(crate) struct Ask {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum AskEnd {
-    TurnEnded,
     PageMoved,
     PageChanged,
     ControlGone,
@@ -150,7 +149,7 @@ mod tests {
             place: Some("https://www.acme.test".into()),
             is_insecure: false,
             is_ready: true,
-            ask_end: Some(AskEnd::TurnEnded),
+            ask_end: Some(AskEnd::PageMoved),
         };
 
         assert_wire_value(
@@ -173,7 +172,7 @@ mod tests {
                 "place": "https://www.acme.test",
                 "isInsecure": false,
                 "isReady": true,
-                "askEnd": "turnEnded",
+                "askEnd": "pageMoved",
             }),
         );
     }

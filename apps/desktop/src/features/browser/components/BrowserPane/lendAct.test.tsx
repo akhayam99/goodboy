@@ -192,7 +192,6 @@ describe('the last act on the line', () => {
   });
 
   it.each([
-    ['turnEnded', 'The Scout stopped waiting. Nothing was pressed.'],
     ['pageMoved', 'The page moved on. Nothing was pressed.'],
     ['pageChanged', 'The page changed, so the Scout stopped. Look at it before you ask again.'],
     ['controlGone', 'The control is gone. Nothing was pressed.'],

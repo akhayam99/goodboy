@@ -1,8 +1,8 @@
 use super::words::{is_risky_entry, is_secret_text, tokens};
 
-const MAX_HARMLESS_WORDS: usize = 3;
+const MAX_HARMLESS_WORDS: usize = 5;
 
-type Phrases = &'static [&'static [&'static str]];
+pub(super) type Phrases = &'static [&'static [&'static str]];
 
 const HARMLESS_WHOLE: Phrases = &[
     &["preview"],
@@ -299,23 +299,23 @@ const SIGNS_IN: Phrases = &[
 
 const ALSO_NOUNS: [&str; 5] = ["post", "comment", "update", "reply", "merge"];
 
-fn is_whole(tokens: &[String], table: Phrases) -> bool {
+pub(super) fn is_whole(tokens: &[String], table: Phrases) -> bool {
     table.iter().any(|phrase| tokens == *phrase)
 }
 
-fn starts_with(tokens: &[String], table: Phrases) -> bool {
+pub(super) fn starts_with(tokens: &[String], table: Phrases) -> bool {
     table.iter().any(|phrase| {
         tokens.len() >= phrase.len() && tokens.iter().zip(phrase.iter()).all(|(a, b)| a == b)
     })
 }
 
-fn ends_with(tokens: &[String], table: Phrases) -> bool {
+pub(super) fn ends_with(tokens: &[String], table: Phrases) -> bool {
     table.iter().any(|phrase| {
         tokens.len() >= phrase.len() && tokens[tokens.len() - phrase.len()..] == **phrase
     })
 }
 
-fn has_phrase(tokens: &[String], table: Phrases) -> bool {
+pub(super) fn has_phrase(tokens: &[String], table: Phrases) -> bool {
     table
         .iter()
         .any(|phrase| tokens.windows(phrase.len()).any(|window| window == *phrase))
@@ -441,7 +441,7 @@ mod tests {
             "Show ad for $5",
             "Expand storage, $5 a month",
             "Edit 2 seats",
-            "Edit the whole team page",
+            "Edit the whole team page and more",
             "Edit \u{524a}\u{9664}",
             "Edit d\u{435}lete",
             "Edit del\u{200b}ete",

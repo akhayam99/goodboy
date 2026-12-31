@@ -39,7 +39,7 @@ const offered: OfferStartParams = {
   delegationId: scout.id,
   url: PAGE,
   site: SITE,
-  by: 'level',
+  isCovered: true,
 };
 
 const lendOf = (): TabLend => ({
@@ -103,7 +103,7 @@ afterEach(() => {
 describe('work in the browser the runtime offers to start', () => {
   it('starts once, with who allowed it, and says so', async () => {
     render(<Probe views={[waiting]} />);
-    screen.getByRole('button', { name: 'Open reports.acme.test' });
+    await screen.findByRole('button', { name: 'Open reports.acme.test' });
     expect(lendCalls()).toHaveLength(0);
 
     act(() => store.getState().offerBrowserStart(offered));
@@ -115,7 +115,8 @@ describe('work in the browser the runtime offers to start', () => {
         tabId: 'live-1',
         sessionId: FIXTURE_SESSION,
         site: SITE,
-        start: 'level',
+        start: 'earlier',
+        isCovered: true,
       },
     });
   });
@@ -142,7 +143,7 @@ describe('work in the browser the runtime offers to start', () => {
     await waitFor(() => expect(lendCalls()).toHaveLength(1));
     await waitFor(() => expect(store.getState().browserStarts).toEqual({}));
     screen.getByText('Open reports.acme.test?');
-    screen.getByRole('button', { name: 'Open reports.acme.test' });
+    await screen.findByRole('button', { name: 'Open reports.acme.test' });
   });
 
   it('is a yes by hand after a start that failed', async () => {

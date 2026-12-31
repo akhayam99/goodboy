@@ -2,7 +2,6 @@ use super::*;
 use crate::browser::act::acts::{act, answer, Actor, Answering, Request};
 use crate::browser::act::controls::{controls, ControlsAnswer, Listing};
 use crate::browser::act::desk::DeskRefusal;
-use crate::browser::act::wire::AskEnd;
 use crate::browser::lend::EndReason;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, NOT_LENT};
 use crate::query_bridge::{TurnId, TurnProcess};
@@ -152,19 +151,20 @@ fn a_turn_that_ended_while_the_page_was_read_opens_no_ask_and_presses_nothing() 
 }
 
 #[test]
-fn a_yes_to_an_ask_of_a_turn_that_ended_presses_nothing_and_says_the_lead_stopped_waiting() {
+fn a_question_stays_open_when_the_turn_that_asked_ends_and_a_yes_still_presses_it() {
     let rig = Rig::new(true, control("Send invoice"));
     let (turn, process) = TurnProcess::of_test(4_100_003);
     click_on(&rig, &rig.page, Some(turn)).expect("asks");
     drop(process);
+    assert!(rig.lend().expect("lent").act.ask.is_some());
 
-    let result = yes_on(&rig, &rig.page);
+    yes_on(&rig, &rig.page).expect("answers");
 
-    assert!(result.is_err());
-    assert_eq!(rig.page.ops(), vec!["facts"]);
+    assert!(rig.page.pressed());
     let lend = rig.lend().expect("lent");
     assert_eq!(lend.act.ask, None);
-    assert_eq!(lend.act.ask_end, Some(AskEnd::TurnEnded));
+    assert_eq!(lend.act.ask_end, None);
+    assert!(lend.act.last_act.is_some());
 }
 
 #[test]
@@ -183,10 +183,6 @@ fn a_turn_that_ends_during_the_outline_of_a_yes_presses_nothing() {
     yes_on(&rig, &rival).expect("answers");
 
     assert!(!rig.page.pressed());
-    assert_eq!(
-        rig.lend().expect("lent").act.ask_end,
-        Some(AskEnd::TurnEnded)
-    );
 }
 
 #[test]

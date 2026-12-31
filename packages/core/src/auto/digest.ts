@@ -9,6 +9,7 @@ import type { AutoSubstepRole } from './substep';
 
 export type DigestQuestion = Readonly<{
   questionId: string;
+  isOnPage?: boolean;
   text: string;
   needs?: AutoSubstepRole;
 }>;
@@ -61,6 +62,9 @@ type OpenLineParams = {
 
 const openLine = ({ delegation, nowMs }: OpenLineParams): string => {
   const task = oneLine({ text: delegation.task, max: AUTO_DIGEST_TASK_CHARS });
+  if (delegation.state === 'paused' && delegation.question?.isOnPage === true) {
+    return `- ${delegation.id} ${delegation.role}, waiting for the person to answer on their screen, then it goes on by itself: ${oneLine({ text: delegation.question.text, max: AUTO_DIGEST_TASK_CHARS })}. Do not start its work again and do not ask the person to do it by hand.`;
+  }
   if (delegation.state === 'paused' && delegation.question !== null) {
     const needs =
       delegation.question.needs === undefined

@@ -23,6 +23,7 @@ export const lentOf = ({ lend, before }: Params): BrowserLend => {
     tabId: lend.tabId,
     sessionId: lend.sessionId,
     origin: lend.origin,
+    isCovered: lend.isCovered,
     canAct: lend.canAct,
     isActSupported: lend.isActSupported,
     lastAct: newerActOf({ first: lend.lastAct, second: kept?.lastAct ?? null }),

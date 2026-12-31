@@ -234,6 +234,7 @@ const kickoffTextOf = ({ delegation, attempt }: TextParams): string => {
       answer: resume.answer,
       memory: isSessionKept({ delegation }) ? null : { brief, tail: resume.tail },
       report: resume.report,
+      isOnPage: resume.isOnPage,
     });
   }
   return brief;

@@ -172,6 +172,7 @@ const SIGN_IN: BrowserLend = {
   origin: 'https://id.cascadia.dev',
   canAct: true,
   isActSupported: true,
+  isCovered: false,
   lastAct: null,
   ask: null,
   isAtSignIn: true,

@@ -62,6 +62,7 @@ const WORKING: TabLend = {
   lastRead: null,
   canAct: true,
   isActSupported: true,
+  isCovered: false,
   lastAct: null,
   ask: null,
   isAtSignIn: false,

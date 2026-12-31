@@ -308,19 +308,21 @@ line that forbids the same (`NO_WINDOW_LINE`). On Claude the flags also deny the
 `xdg-open`, `cliclick` and Playwright's `open`, `codegen`, `--headed`, `--ui` and `--debug`. The other providers have the line only, and a script
 that starts a browser itself passes the flags on every provider.
 
-A Scout with `browser` starts by itself or waits for one click (`startsAloneOf`):
+A Scout with `browser` starts by itself or waits for one click (`canStartAlone`):
 
-| The site                                                                                                                                                        | Level 1 | Levels 2 to 4 | Level 5 |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------- | ------- |
-| You pressed its card earlier in this session                                                                                                                    | card    | starts        | starts  |
-| You wrote its whole address (`https://…`, `www.…` or a port on localhost) in a message of this session, or it holds its pull request, repository or linked task | card    | card          | starts  |
-| Anything else, a tab that is only open too                                                                                                                      | card    | card          | card    |
+| The site                                              | Level 1 | Levels 2 to 4 | Level 5 |
+| ----------------------------------------------------- | ------- | ------------- | ------- |
+| You pressed its card at level 5 in this session       | card    | starts        | starts  |
+| You pressed its card at a lower level in this session | card    | starts        | card    |
+| Anything else, a site you named or have open too      | card    | card          | card    |
 
-A site is one exact origin. A sentence that holds the site back ("never open") names nothing
-(`isSiteNamedIn`), a bare `acme.test` can be the name of a file and gets the card, a quote or a
-code block in your message is not your word (`plainWordsOf`), and text the app or an agent wrote is never yours (`isOperatorRow`). **Take
-back** and **Not now** leave a no for the site, which beats every row until you press a card.
-The answers live in memory in Rust (`browser/site_answers.rs`), one set for all windows, checked
+At level 5 the card is a wide yes (`isCovered`): "It can click, type, attach files, save and post
+on acme.test for this session." So a job there has one question, before it starts. A narrower yes
+gets the wide card once, also when its tab is still lent (`keptTabOf`), and never in the middle of
+a job. A lower level makes the open tabs narrow again (`endBrowserCover`).
+
+A site is one exact origin. **Take back** and **Not now** leave a no for the site, which stands
+until you press a card again. The answers live in memory in Rust (`browser/site_answers.rs`), one set for all windows, checked
 again when the tab is lent, and end with the session or the app. So after a restart a session
 that worked in the browser shows one card first, and so does a read of the answers that failed.
 
@@ -328,9 +330,13 @@ The runtime offers the start to the window that runs the Lead (`offerBrowserStar
 session starts it when it is on screen (`useOfferedBrowserStart`): no act can land on a tab
 nobody sees. A start that fails, a sign in page or another site brings the card.
 
-A start is never a yes to a save. Every press that may save, send, publish, pay, delete or sign
-in asks on the page, at every level, also when your message asks for that very save
-([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
+What still asks on the page is in [browser/doors.md](browser/doors.md#a-tab-a-scout-works-in):
+a short closed list under the wide yes, every press that may save or send without it.
+
+A question on the page waits for you. The agent waits two minutes, then ends its turn and pauses
+(`parkOnBrowserAsk`), the question stays on its row, over the page and in what needs you, and your
+answer starts the same agent again from that step (`resumeBrowserAsks`). After a restart the
+question is gone, and the start card comes back.
 
 The card holds one button and Not now (`LeadSite`), and the Scout's own page offers the same
 button. It says the goal, the steps and the site, with the whole brief folded

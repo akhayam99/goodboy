@@ -94,12 +94,11 @@ describe('the pages of a session', () => {
 
     const own = await listSessionPages({ db, sessionId: OWN });
 
-    expect([...own.pages].sort()).toEqual([`${PULL}12`, 'https://tasks.acme.test/ACME-12']);
-    expect(own.remotes).toEqual(['git@github.com:harborline/ledger-core.git']);
+    expect([...own].sort()).toEqual([`${PULL}12`, 'https://tasks.acme.test/ACME-12']);
   });
 
   it('are none for a session that has nothing linked', async () => {
     const db = await makeMigratedTestDatabase();
-    expect(await listSessionPages({ db, sessionId: OWN })).toEqual({ pages: [], remotes: [] });
+    expect(await listSessionPages({ db, sessionId: OWN })).toEqual([]);
   });
 });

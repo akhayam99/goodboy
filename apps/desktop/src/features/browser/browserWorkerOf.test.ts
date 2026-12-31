@@ -51,6 +51,7 @@ describe('the agent named on a lent tab', () => {
       url: `${SITE}/`,
       site: SITE,
       by: 'hand',
+      isCovered: false,
       step: 'waiting',
       tabId: TAB,
       generation: 1,

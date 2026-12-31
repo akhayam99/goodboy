@@ -361,6 +361,7 @@ describe('the lend line', () => {
           url: `${SITE}/`,
           site: SITE,
           by: 'hand',
+          isCovered: false,
           step: 'waiting',
           tabId: 'live-checkout',
           generation: HOST_LEND.generation,

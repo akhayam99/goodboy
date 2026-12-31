@@ -31,20 +31,21 @@ A pointer moves over the page to what the agent is about to press, and a mark sh
 #### Files into a page
 <!-- gb area=agents pr=0 -->
 
-On macOS an agent can put files into a page's file field without a system window. It takes only files of the session or files you attached, never a hidden or a secret one. It asks you first, with the name and the folder of each file.
+On macOS an agent can put files into a page's file field without a system window. It takes only files of the session or files you attached, never a hidden or a secret one. Below level 5 it asks you first, with the name and the folder of each file.
 
 ### Improved
 
 #### Fewer questions in the browser
 <!-- gb area=agents pr=0 -->
 
-From level 2, your yes to a site holds until the session ends, also for the next agent. At level 5 a site you named in the session opens by itself.
+At level 5 a job in the browser asks once, before it starts. That yes covers clicking, typing, attaching files, saving and posting on the site for the session. After it, only paying, deleting, merging, sharing, signing in, inviting or messaging people asks.
 
-At every level it still asks before it saves, sends, publishes, pays, deletes or signs in. **Take back** and **Stop** work at once.
+Below level 5 every save still asks, and from level 2 your yes to open a site holds for the session. **Take back** and **Stop** work at once.
 
 ### Fixed
 
-- Fixed an agent asking before it pressed plain buttons such as Edit, Show more or Back. <!-- gb area=agents pr=0 -->
+- Fixed an agent asking before it pressed plain buttons such as Edit, Show more or Back, or opened a link with a long title. <!-- gb area=agents pr=0 -->
+- Fixed a question about a page going away after a few minutes. It waits in the chat and over the page, and your answer continues the work from that step. <!-- gb area=agents pr=0 -->
 
 ## Goodboy v0.75.1
 

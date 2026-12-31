@@ -76,12 +76,6 @@ fn a_link_with_a_risky_name_in_any_of_six_languages_asks() {
         "Supprimer",
         "Eliminar",
         "Excluir",
-        "Sign out",
-        "Esci",
-        "Abmelden",
-        "Déconnexion",
-        "Cerrar sesión",
-        "Sair",
         "Pay",
         "Paga",
         "Bezahlen",
@@ -143,8 +137,16 @@ fn a_bare_or_empty_link_counts_as_a_button_and_asks() {
 }
 
 #[test]
-fn a_link_with_no_name_asks() {
-    assert!(asks(&link("", "https://acme.test/orders"), Verb::Click));
+fn a_plain_link_opens_with_no_name_and_with_any_long_title() {
+    for title in [
+        "",
+        "How to delete old branches in five minutes",
+        "Pay less, send more: the whole story of ledger-core",
+    ] {
+        let item = link(title, "https://acme.test/watch?v=42");
+        assert!(!asks(&item, Verb::Click), "{title}");
+        assert!(!asks_in(&item, Verb::Click, "ja"), "{title}");
+    }
 }
 
 #[test]
@@ -401,12 +403,9 @@ fn a_link_that_is_only_a_fragment_or_a_script_asks() {
 }
 
 #[test]
-fn every_link_asks_on_a_page_in_a_language_we_have_no_words_for() {
+fn a_plain_link_opens_on_a_page_in_any_language() {
     let plain = link("Orders", "https://acme.test/orders");
-    for lang in ["nl", "ja", "pl-PL"] {
-        assert!(asks_in(&plain, Verb::Click, lang), "{lang}");
-    }
-    for lang in ["", "en", "it-IT", "de", "fr-CA", "es_MX", "pt-BR"] {
+    for lang in ["", "en", "it-IT", "pt-BR", "nl", "ja", "pl-PL"] {
         assert!(!asks_in(&plain, Verb::Click, lang), "{lang}");
     }
 }
@@ -529,6 +528,7 @@ fn beside(control: Control, has_field: bool, buttons: &[&str]) -> Control {
         surround: crate::browser::act::facts::Surround {
             has_field,
             is_in_dialog: false,
+            says: String::new(),
             buttons: buttons.iter().map(|name| (*name).to_string()).collect(),
         },
         ..control
@@ -559,7 +559,7 @@ fn close_acts_at_once_only_in_a_dialog_with_a_text_field() {
 }
 
 #[test]
-fn a_link_or_an_opener_that_says_it_saves_or_signs_in_asks() {
+fn a_tab_or_an_opener_that_says_it_saves_or_signs_in_asks() {
     for name in [
         "Save",
         "Post",
@@ -568,10 +568,6 @@ fn a_link_or_an_opener_that_says_it_saves_or_signs_in_asks() {
         "Merge",
         "Sign in with SSO",
     ] {
-        let shown = Control {
-            visible: name.into(),
-            ..link("Go on", "https://acme.test/x")
-        };
         let tab = Control {
             role: "tab".into(),
             ..button(name)
@@ -580,7 +576,7 @@ fn a_link_or_an_opener_that_says_it_saves_or_signs_in_asks() {
             has_popup: true,
             ..button(name)
         };
-        for control in [&link(name, "https://acme.test/x"), &shown, &tab, &opener] {
+        for control in [&tab, &opener] {
             assert!(asks(control, Verb::Click), "{control:?}");
             assert!(asks(control, Verb::Enter), "{control:?}");
         }

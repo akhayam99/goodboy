@@ -292,6 +292,7 @@ fn judged_of(
         option: request.option,
         to: request.to,
         typed_before: lend.typed,
+        is_covered: lend.is_covered,
         is_passkey_busy: is_passkey_busy(env, request.tab_id),
     })?;
     let (label, also) = labels_of(read.control.as_ref(), request.verb);
@@ -792,8 +793,7 @@ pub(crate) fn answer(
 
 fn end_of(refusal: &Refusal) -> Option<AskEnd> {
     match refusal {
-        Refusal::NotLent | Refusal::WentAway => None,
-        Refusal::TurnEnded => Some(AskEnd::TurnEnded),
+        Refusal::NotLent | Refusal::WentAway | Refusal::TurnEnded => None,
         Refusal::Moved | Refusal::SiteLeft => Some(AskEnd::PageMoved),
         Refusal::Changed => Some(AskEnd::PageChanged),
         Refusal::Gone => Some(AskEnd::ControlGone),

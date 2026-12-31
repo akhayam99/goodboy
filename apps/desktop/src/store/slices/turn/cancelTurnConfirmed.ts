@@ -7,6 +7,7 @@ import { revealPacer } from '../../../features/chat/reveal/revealPacer';
 import { applyAgentTurnState, cancelledRunIds } from '../sessions/sessionMutators';
 import { awaitRunStopped } from '../agents/awaitRunStopped';
 import { dropAutoMessages } from '../agentQueue/dropAutoMessages';
+import { dropAsksOf } from '../browser-lend/dropAsksOf';
 import type { CancelTurnReason } from './cancelCurrentTurn';
 import { nowIso } from '../project-mounts/nowIso';
 import { markStoppedBy } from './markStoppedBy';
@@ -131,6 +132,7 @@ export const cancelTurnConfirmed = (set: SetFn, get: GetFn) => {
     try {
       if (isStop({ reason })) {
         await dropAutoMessages({ set, get, agentId });
+        void dropAsksOf({ get, sessionId, agentId });
       }
       outcome = await stop(params);
       return outcome;

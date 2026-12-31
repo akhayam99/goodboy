@@ -409,6 +409,7 @@ const BROWSER_LEND: BrowserLend = {
   origin: 'https://northwind.test',
   canAct: true,
   isActSupported: true,
+  isCovered: false,
   lastAct: null,
   isAtSignIn: false,
   isAway: false,

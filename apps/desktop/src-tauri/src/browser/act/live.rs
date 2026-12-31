@@ -378,14 +378,12 @@ pub(crate) async fn wait<R: Runtime>(
 ) -> Result<Value, BridgeError> {
     let polled = wait::wait_loop(wait::WAIT_LIMIT, wait::WAIT_STEP, || {
         let registry = app.state::<BrowserRegistry>();
-        let outbox = LiveOutbox { app };
         let polled = wait::poll_once(Poll {
             registry: &registry,
             tab_id,
             session_id,
             ask_id,
             turn,
-            outbox: &outbox,
         });
         announce_ends(app);
         polled
@@ -432,16 +430,6 @@ pub(crate) fn note_sign_in<R: Runtime>(app: &AppHandle<R>, lend: &TabLend, is_at
     with_env(app, &lend.tab_id, |env| {
         acts::mark_sign_in(env, lend, is_at_sign_in)
     });
-}
-
-pub(crate) fn turn_ended<R: Runtime>(app: &AppHandle<R>, pid: u32) {
-    let Some(registry) = app.try_state::<BrowserRegistry>() else {
-        return;
-    };
-    let outbox = LiveOutbox { app };
-    for (window_label, lend) in registry.update_each_lend(|lend| lend.desk().end_for_turn(pid)) {
-        outbox.lend_changed(&window_label, &lend);
-    }
 }
 
 pub(crate) fn after_landing<R: Runtime>(app: &AppHandle<R>, arrival: Arrival<'_>) {

@@ -27,6 +27,7 @@ use crate::browser::popup::{
 };
 use crate::browser::profile::ProfileId;
 use crate::browser::registry::{BrowserRegistry, SiteLend, TabFacts};
+use crate::browser::site_answers::{LendStart, StartAs};
 use crate::browser::BrowserProfiles;
 use crate::platform::web_act::{run_act, ActCall};
 use crate::query_bridge::protocol::BridgeError;
@@ -140,6 +141,30 @@ for(const e of [one,many,hid])e.onchange=()=>{keep(e.id,e.files)};
 zone.ondragover=(e)=>e.preventDefault();zone.ondrop=(e)=>{e.preventDefault();keep('zone',e.dataTransfer.files)};
 note.onpaste=(e)=>{e.preventDefault();keep('note',e.clipboardData.files)}</script>"#;
 
+const REQUEST: &str = r#"<!doctype html><html lang=en><title>Request 42</title>
+<header><a href="/orders">Orders</a><button type=button id=dots style="width:140px;height:30px">Delete request</button></header>
+<div id=app></div>
+<script>window.kept='First line of the request.\n'+'It explains one thing at length. '.repeat(40);window.removed=0;window.uploads=0;
+const at=(id)=>app.querySelector('#'+id);const size='style="display:block;width:200px;height:30px"';
+dots.onclick=()=>{removed+=1};
+const show=()=>{app.innerHTML=`<p id=said style="white-space:pre-wrap"></p><button type=button id=edit ${size}>Edit description</button>`;
+at('said').textContent=kept;at('edit').onclick=form};
+const form=()=>{app.innerHTML=`<form id=change action="/request-42" method=post><label for=about>Description</label>
+<textarea id=about name=about style="display:block;width:400px;height:120px"></textarea>
+<label for=pics>Add pictures</label><input type=file id=pics multiple accept="image/*" ${size}>
+<button type=button id=back ${size}>Cancel</button><button id=save ${size}>Save changes</button></form>`;
+at('about').value=kept;at('back').onclick=show;
+at('pics').onchange=(e)=>{for(const f of [...e.target.files]){uploads+=1;at('save').disabled=true;
+setTimeout(()=>{at('about').value+=`\n![${f.name}](/uploads/${f.name})`;uploads-=1;at('save').disabled=uploads>0},400*uploads)}};
+at('change').onsubmit=(e)=>{e.preventDefault();kept=at('about').value;show()}};
+show()</script>"#;
+
+const CLIPS: &str = r#"<!doctype html><html lang=en><title>Clips</title>
+<div id=list><a href="/clip-1" title="Northwind in one minute">Northwind in one minute</a>
+<a id=second href="/order-42" title="Delete old rows, pay less and send more: every trick of ledger-core">Delete old rows, pay less and send more: every trick of ledger-core</a></div>
+<style>a{display:block;width:500px;height:40px}</style>
+<script>second.onclick=(e)=>{e.preventDefault();history.pushState({},'','/order-42');document.title='Second clip'}</script>"#;
+
 const NATIVE_CLOSE: &str = "<!doctype html><title>Alone</title><p>alone</p>";
 
 fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
@@ -167,6 +192,8 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/order-42" => (ORDER, ""),
         "/issues" => (ISSUES, ""),
         "/files" => (FILES, ""),
+        "/request-42" => (REQUEST, ""),
+        "/clips" => (CLIPS, ""),
         _ => return None,
     };
     Some(found)
@@ -957,6 +984,87 @@ fn a_scout_attaches_what_a_person_allowed(probe: &Probe) {
     probe.end("files");
 }
 
+fn begin_covered(probe: &Probe, tab: &str) {
+    let registry = probe.registry();
+    let lend = registry.lend_of(tab).expect("lent");
+    let wide = StartAs {
+        start: Some(LendStart::Hand),
+        is_covered: true,
+    };
+    assert!(registry.note_start(&lend, wide).expect("lent").is_covered);
+}
+
+fn done(answer: Result<serde_json::Value, BridgeError>) {
+    let answer = answer.expect("a step");
+    assert_eq!(answer["state"], "done", "{answer}");
+}
+
+fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Probe) {
+    let scout = lent(probe, "request", "/request-42");
+    begin_covered(probe, &scout.tab);
+    let names = ["one.png", "two.png", "three.png", "four.png"];
+    let folder = std::env::temp_dir().join(format!("goodboy-probe-{}", uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("folder");
+    for name in names {
+        std::fs::write(folder.join(name), name).expect("file");
+    }
+
+    done(scout.click(&scout.ref_of("Edit description")));
+    done(scout.click(&scout.ref_of("Description")));
+    done(scout.click(&scout.ref_of("Cancel")));
+    done(scout.click(&scout.ref_of("Edit description")));
+    done(scout.attach(&scout.ref_of("Add pictures"), &folder, &names));
+    wait_for("the uploads", || {
+        (probe.try_eval(&scout.tab, "uploads")? == 0).then_some(())
+    });
+    let held = probe.eval(&scout.tab, "at('about').value");
+    let held = held.as_str().expect("text");
+    let rows: Vec<String> = names
+        .iter()
+        .map(|name| format!("| {name} | ![{name}](/uploads/{name}) |"))
+        .collect();
+    assert!(names
+        .iter()
+        .all(|name| held.contains(&format!("/uploads/{name}"))));
+    let longer = format!(
+        "{}\n{}",
+        "A new and longer text. ".repeat(60),
+        rows.join("\n")
+    );
+    done(scout.write("Description", &longer, Some("all")));
+    done(scout.click(&scout.ref_of("Save changes")));
+    assert_eq!(
+        probe.eval(&scout.tab, "at('said').textContent"),
+        longer.as_str()
+    );
+    assert!(!scout.ref_of("Edit description").is_empty());
+    println!("ok a covered Scout edits, attaches four pictures, saves and reads back, no question");
+
+    let removal = scout.ref_of("Delete request");
+    let asked = scout.click(&removal).expect("asks");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    assert_eq!(probe.eval(&scout.tab, "removed"), 0);
+    scout.answered(&asked, false);
+    assert_eq!(probe.eval(&scout.tab, "removed"), 0);
+    println!("ok a removal still asks a covered Scout");
+    let _ = std::fs::remove_dir_all(folder);
+    probe.end("request");
+}
+
+fn a_scout_opens_the_second_item_of_a_list_with_no_question(probe: &Probe) {
+    let second = "Delete old rows, pay less and send more: every trick of ledger-core";
+    for (session, is_wide) in [("clips", true), ("clips-narrow", false)] {
+        let scout = lent(probe, session, "/clips");
+        if is_wide {
+            begin_covered(probe, &scout.tab);
+        }
+        done(scout.click(&scout.ref_of(second)));
+        assert_eq!(probe.eval(&scout.tab, "document.title"), "Second clip");
+        probe.end(session);
+    }
+    println!("ok the second item of a list opens with no question, covered or not");
+}
+
 fn refusals(probe: &Probe) {
     let opener = probe.open("full", &format!("{}/", probe.sites.site));
     probe.click(&opener, "bad");
@@ -1080,6 +1188,8 @@ fn drive(probe: &Probe) {
     a_scout_shows_where_it_presses_and_every_save_asks(probe);
     a_scout_presses_what_a_person_allowed(probe);
     a_scout_attaches_what_a_person_allowed(probe);
+    a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe);
+    a_scout_opens_the_second_item_of_a_list_with_no_question(probe);
     refusals(probe);
     guards_of_a_popup(probe);
     a_plain_tab_does_not_close_itself(probe);

@@ -351,6 +351,17 @@ describe('a question on the page', () => {
     );
   });
 
+  it('stays on the row with its answers after the turn of the agent ended', async () => {
+    show({ state: 'paused', steps: browserStepsOf([CLICK]), lend: { ask: ASK } });
+
+    expect((await textsOf()).at(-1)).toContain(
+      'The Scout asks to press "Send refund" on acme.test',
+    );
+    screen.getByRole('button', { name: 'Let it press' });
+    screen.getByRole('button', { name: "Don't press" });
+    screen.getByText('Waits for your answer');
+  });
+
   it('goes from the row when it is answered over the page', async () => {
     stubStoryInvoke({ browser_act_answer: () => null });
     show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { ask: ASK } });

@@ -8,7 +8,8 @@ use crate::browser::host::close_tab;
 use crate::browser::lend::{lend_tab, take_back, LendParams, TabLend, TAB_LEND_EVENT};
 use crate::browser::lifecycle::hide_tab;
 use crate::browser::load::{report_load, LoadPhase};
-use crate::browser::reason::{NOT_WEB_ADDRESS, OTHER_SESSION, TAB_NOT_LIVE};
+use crate::browser::reason::{NOT_WEB_ADDRESS, OTHER_SESSION, SITE_REFUSED, TAB_NOT_LIVE};
+use crate::browser::site_answers::LendStart;
 use crate::util::MessageError;
 
 const SESSION: &str = "harborline";
@@ -28,6 +29,7 @@ fn lend_site(
             session_id,
             site: Some(site),
             start: None,
+            is_covered: false,
             is_serving: true,
         },
     )
@@ -143,6 +145,58 @@ fn lending_the_same_site_again_is_the_same_lend_and_another_site_is_a_new_one() 
     assert_eq!(events[1]["generation"], first.generation);
     assert_eq!(events[2]["state"], "lent");
     assert_eq!(events[2]["generation"], second.generation);
+}
+
+fn covered(
+    app: &App<MockRuntime>,
+    tab_id: &str,
+    session_id: &str,
+    start: LendStart,
+) -> Result<TabLend, MessageError> {
+    lend_tab(
+        &webview(app, "main"),
+        LendParams {
+            tab_id,
+            session_id,
+            site: Some(SITE),
+            start: Some(start),
+            is_covered: true,
+            is_serving: true,
+        },
+    )
+}
+
+#[test]
+fn the_wide_yes_covers_the_lend_it_started_and_a_lower_level_ends_it() {
+    let app = app_with_windows(&["main"]);
+    let heard = hear(&app);
+    let tab = open(&app, "main", SESSION);
+
+    let refused = covered(&app, &tab, SESSION, LendStart::Earlier);
+    assert_eq!(refusal(refused), SITE_REFUSED);
+    let lend = covered(&app, &tab, SESSION, LendStart::Hand).expect("lent");
+    assert!(lend.is_covered && lend_now(&app, &tab).is_covered);
+    let last = heard.lock().expect("sink").last().cloned().expect("event");
+    assert_eq!(last["isCovered"], true);
+
+    let registry = app.state::<BrowserRegistry>();
+    assert!(registry.end_cover_of(&["northwind".to_string()]).is_empty());
+    assert!(lend_now(&app, &tab).is_covered);
+    assert_eq!(registry.end_cover_of(&[SESSION.to_string()]).len(), 1);
+    assert!(!lend_now(&app, &tab).is_covered);
+}
+
+#[test]
+fn a_wide_yes_of_one_session_covers_nothing_in_another() {
+    let app = app_with_windows(&["main"]);
+    let tab = open(&app, "main", SESSION);
+    let other = open(&app, "main", "northwind");
+    covered(&app, &tab, SESSION, LendStart::Hand).expect("lent");
+
+    let refused = covered(&app, &other, "northwind", LendStart::Earlier);
+    assert_eq!(refusal(refused), SITE_REFUSED);
+    let plain = lend_site(&app, &other, "northwind", SITE).expect("lent");
+    assert!(!plain.is_covered);
 }
 
 #[test]

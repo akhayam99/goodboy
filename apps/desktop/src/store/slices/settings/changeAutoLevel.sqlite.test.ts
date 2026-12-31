@@ -14,12 +14,16 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import type { AutoLevel } from '@goodboy/core/auto';
 import { AUTO_SEED_SESSION, seedAutoSession } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type WorkspaceId } from '@goodboy/types';
+import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
+  buildStorySession,
   importStore,
   openStorySqlite,
   resetStoryStore,
+  storySpies,
   storySqlite,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
 import { readAutoLevel } from '../../runtime/auto/level/readAutoLevel';
@@ -40,6 +44,7 @@ beforeEach(async () => {
   await openStorySqlite();
   await seedAutoSession({ db: storySqlite() });
   await writeAutoLevel({ db: storySqlite(), target: SESSION, level: 3 });
+  stubStoryInvoke({ browser_cover_end: null });
 });
 
 afterEach(() => {
@@ -84,7 +89,49 @@ const holdWriteOf = ({ level, until }: HoldParams) => {
   });
 };
 
+const coverEnds = () =>
+  storySpies.tauriInvoke.mock.calls
+    .filter(([name]) => name === 'browser_cover_end')
+    .map(([, args]) => args);
+
 describe('changeAutoLevel', () => {
+  it('ends the wide yes of open pages when a session goes below level 5', async () => {
+    const { changeAutoLevel } = useAppStore.getState();
+    const target = { workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION };
+
+    await changeAutoLevel({ ...target, level: 5 });
+    expect(coverEnds()).toEqual([]);
+    await changeAutoLevel({ ...target, level: 4 });
+    expect(coverEnds()).toEqual([{ args: { sessionIds: [AUTO_SEED_SESSION] } }]);
+  });
+
+  it('ends it for the sessions that follow the workspace, not for one with its own level', async () => {
+    const follows = buildStorySession({ id: nextSessionId(), workspaceId: WORKSPACE });
+    const own = buildStorySession({ id: AUTO_SEED_SESSION, workspaceId: WORKSPACE });
+    const other = buildStorySession({ id: nextSessionId(), workspaceId: nextWorkspaceId() });
+    useAppStore.setState({ sessions: [follows, own, other] });
+
+    await useAppStore
+      .getState()
+      .changeAutoLevel({ workspaceId: WORKSPACE, sessionId: null, level: 3 });
+
+    expect(coverEnds()).toEqual([{ args: { sessionIds: [follows.id] } }]);
+  });
+
+  it('keeps the level when the wide yes could not be ended', async () => {
+    stubStoryInvoke({
+      browser_cover_end: () => {
+        throw { kind: 'failed', message: 'closed' };
+      },
+    });
+    const lowered = useAppStore
+      .getState()
+      .changeAutoLevel({ workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION, level: 1 });
+
+    await expect(lowered).rejects.toBeDefined();
+    expect(await readAutoLevel({ db: storySqlite(), target: SESSION })).toBe(3);
+  });
+
   it('keeps the last pick when an older pick would land after a newer one', async () => {
     holdWriteOf({ level: 1, until: 4 });
     vi.useFakeTimers({ toFake: ['setTimeout'] });

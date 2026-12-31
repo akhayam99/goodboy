@@ -462,6 +462,7 @@ const DIALOG = 'dialog,[role=dialog],[role=alertdialog]';
 const AROUND = `form,${DIALOG}`;
 const BUTTONS = 'button,input[type=submit],input[type=button],[role=button]';
 const MAX_BUTTONS = 40;
+const MAX_SAYS = 600;
 const surrounds = new Map();
 
 const readSurround = (box) => {
@@ -469,13 +470,14 @@ const readSurround = (box) => {
   const hasField = queryAll(box, PRINTED_FIELDS).some(
     (f) => isEditable(f) && !isSecret(f) && isSeen(f),
   );
-  const isInDialog = [box, ...pathOf(box)].some((node) => isElement(node) && matches(node, DIALOG));
-  return { hasField, isInDialog, buttons };
+  const dialog = pathOf(box).find((node) => isElement(node) && matches(node, DIALOG));
+  const says = dialog ? clean(labelTextOf(dialog, true), MAX_SAYS) : '';
+  return { hasField, isInDialog: !!dialog, says, buttons };
 };
 
 const surroundOf = (e) => {
   const box = pathOf(e).find((node) => isElement(node) && node !== e && matches(node, AROUND));
-  if (!box) return { hasField: false, isInDialog: false, buttons: [] };
+  if (!box) return { hasField: false, isInDialog: false, says: '', buttons: [] };
   if (!surrounds.has(box)) surrounds.set(box, readSurround(box));
   return surrounds.get(box);
 };

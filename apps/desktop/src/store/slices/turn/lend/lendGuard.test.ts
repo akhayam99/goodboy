@@ -24,7 +24,7 @@ describe('what the Lead reads about the browser', () => {
     expect(text).toContain('You can work in the browser beside the chat.');
     expect(text).toContain('"browser":"https://');
     expect(text).toContain('any other waits for one click');
-    expect(text).toContain('A press that saves, sends or publishes asks them on the page');
+    expect(text).toContain('When a press needs their yes the page asks them');
     expect(text).toContain('Never say you cannot use the browser.');
     expect(text).toContain('When the person names the browser, use it');
     expect(text).not.toContain('Open tabs');
@@ -51,9 +51,7 @@ describe('what the Lead reads about the browser', () => {
     expect(text).toContain(
       'No agent can download a file there, type a password, code or card, or open another site',
     );
-    expect(text).toContain(
-      'say so first, with what they do by hand, and start no scout for that part',
-    );
+    expect(text).toContain('say so first and start no scout for that part');
   });
 
   it('says to the Lead and to every agent it starts that there is one browser', () => {

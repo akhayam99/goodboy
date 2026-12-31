@@ -85,6 +85,8 @@ fn an_opener_inside_a_plain_link_follows_the_link_rule() {
     let risky = with(opener(json!([plain.clone()])), &[("name", json!("Delete"))]);
     let hooked = with(opener(json!([plain.clone()])), &[("hasHook", json!(true))]);
     let nameless = with(opener(json!([plain.clone()])), &[("name", json!(""))]);
+    let of_a_nameless_link = opener(json!([link("", "https://acme.test/orders")]));
+    assert!(!asks(&read(of_a_nameless_link), Verb::Click));
     let pressable = with(
         opener(json!([plain])),
         &[("hasPopup", json!(false)), ("role", json!("button"))],

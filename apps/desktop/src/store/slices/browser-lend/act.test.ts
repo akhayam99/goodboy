@@ -88,14 +88,14 @@ describe('an event with act facts', () => {
     expect(entry(store)?.lastAct?.text).toBe('Northwind 42');
   });
 
-  it('clears the ask when an event says the turn ended and keeps the right', () => {
+  it('clears the ask when an event says the page moved and keeps the right', () => {
     store.getState().applyBrowserLendEvent({ event: eventOf({ canAct: true, ask: ASK }) });
     store.getState().applyBrowserLendEvent({
-      event: eventOf({ canAct: true, ask: null, askEnd: 'turnEnded' }),
+      event: eventOf({ canAct: true, ask: null, askEnd: 'pageMoved' }),
     });
 
     expect(entry(store)?.ask).toBeNull();
-    expect(entry(store)?.askEnd).toBe('turnEnded');
+    expect(entry(store)?.askEnd).toBe('pageMoved');
     expect(entry(store)?.canAct).toBe(true);
   });
 

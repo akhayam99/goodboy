@@ -82,6 +82,7 @@ mod tests {
             },
             pending: None,
             typed: 0,
+            is_covered: false,
         }
     }
 

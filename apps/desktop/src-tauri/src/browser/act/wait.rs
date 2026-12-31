@@ -2,7 +2,6 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::acts::Outbox;
 use super::desk::{Resolution, Watched};
 use super::gate::{error_of, Refusal};
 use super::reply;
@@ -28,19 +27,13 @@ pub(crate) struct Poll<'a> {
     pub(crate) session_id: &'a str,
     pub(crate) ask_id: &'a str,
     pub(crate) turn: Option<TurnId>,
-    pub(crate) outbox: &'a dyn Outbox,
 }
 
-fn watched(lend: &mut TabLend, ask_id: &str, turn: Option<TurnId>) -> (Watched, bool) {
-    let first = lend.desk().watch(ask_id);
-    let Some(turn) = turn else {
-        return (first, false);
-    };
-    if first == Watched::Waiting && !turn.is_live() {
-        let is_changed = lend.desk().end_for_turn(turn.pid());
-        return (Watched::Resolved(Resolution::Ended), is_changed);
+fn watched(lend: &mut TabLend, ask_id: &str, turn: Option<TurnId>) -> Watched {
+    if turn.is_some_and(|turn| !turn.is_live()) {
+        return Watched::Resolved(Resolution::Ended);
     }
-    (first, false)
+    lend.desk().watch(ask_id)
 }
 
 pub(crate) fn poll_once(
@@ -50,20 +43,15 @@ pub(crate) fn poll_once(
         session_id,
         ask_id,
         turn,
-        outbox,
     }: Poll<'_>,
 ) -> Polled {
     let Some(update) = registry.update_lend(tab_id, |lend| match lend.session_id == session_id {
         true => watched(lend, ask_id, turn),
-        false => (Watched::Gone, false),
+        false => Watched::Gone,
     }) else {
         return Polled::Settled(reply::ended());
     };
-    let (watched, is_changed) = update.out;
-    if is_changed {
-        outbox.lend_changed(&update.window_label, &update.lend);
-    }
-    match watched {
+    match update.out {
         Watched::Waiting => Polled::Waiting,
         Watched::Gone => Polled::Gone,
         Watched::Resolved(Resolution::Done(done)) => Polled::Settled(reply::done(&done)),
@@ -116,7 +104,7 @@ mod tests {
     use super::*;
     use crate::browser::act::desk::{Done, Opened, Planned};
     use crate::browser::act::facts::Verb;
-    use crate::browser::act::step::{read_step, StepNote};
+    use crate::browser::act::step::read_step;
     use crate::browser::act::wire::{ActView, Ask};
     use crate::browser::profile::ProfileId;
     use crate::browser::registry::{LendRequest, NewTab};
@@ -188,13 +176,6 @@ mod tests {
         registry
     }
 
-    struct Silent;
-
-    impl Outbox for Silent {
-        fn lend_changed(&self, _window_label: &str, _lend: &TabLend) {}
-        fn step_over(&self, _window_label: &str, _note: &StepNote) {}
-    }
-
     fn poll_of<'a>(registry: &'a BrowserRegistry, session_id: &'a str, ask_id: &'a str) -> Polled {
         poll_once(Poll {
             registry,
@@ -202,7 +183,6 @@ mod tests {
             session_id,
             ask_id,
             turn: None,
-            outbox: &Silent,
         })
     }
 
@@ -269,26 +249,33 @@ mod tests {
     }
 
     #[test]
-    fn hears_ended_when_the_turn_that_asked_is_over() {
+    fn a_turn_that_is_over_hears_ended_and_leaves_the_question_to_the_next_turn() {
         let (turn, process) = crate::query_bridge::TurnProcess::of_test(4_000_001);
         let registry = registry_with_ask(Some(turn));
         drop(process);
+        let poll_by = |turn| {
+            poll_once(Poll {
+                registry: &registry,
+                tab_id: "t1",
+                session_id: "s1",
+                ask_id: "a1",
+                turn: Some(turn),
+            })
+        };
 
-        let polled = poll_once(Poll {
-            registry: &registry,
-            tab_id: "t1",
-            session_id: "s1",
-            ask_id: "a1",
-            turn: Some(turn),
-            outbox: &Silent,
-        });
-
-        assert_eq!(polled, Polled::Settled(json!({ "state": "ended" })));
+        assert_eq!(poll_by(turn), Polled::Settled(json!({ "state": "ended" })));
         let lend = registry.lend_of("t1").expect("still lent");
-        assert_eq!(lend.act.ask, None);
+        assert!(lend.act.ask.is_some());
+
+        registry.update_lend("t1", |lend| {
+            lend.desk().answer("a1", false).expect("answers");
+        });
+        let (next, _process) = crate::query_bridge::TurnProcess::of_test(4_000_002);
+
+        assert_eq!(poll_by(turn), Polled::Settled(json!({ "state": "ended" })));
         assert_eq!(
-            lend.act.ask_end,
-            Some(crate::browser::act::wire::AskEnd::TurnEnded)
+            poll_by(next),
+            Polled::Settled(json!({ "state": "refused" }))
         );
     }
 
