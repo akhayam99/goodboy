@@ -30,6 +30,7 @@ pub(crate) enum Refusal {
     NoEnd,
     NoOption,
     NotTypable,
+    WrongFormat,
     NotChoosable,
     Changed,
     Moved,
@@ -40,6 +41,7 @@ pub(crate) enum Refusal {
     File(FileRefusal),
     NoFileField(Vec<String>),
     NoChooser,
+    OpensChooser,
 }
 
 pub(crate) struct EarlyInput<'a> {
@@ -286,7 +288,13 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
             "that field takes no text after what it holds, so nothing was typed. Read it and use --replace with the whole new text."
         }
         Refusal::NoOption => "choose needs --option.",
+        Refusal::OpensChooser => {
+            "that button opens a file chooser, so no file was chosen. Run attach with this ref and the files."
+        }
         Refusal::NotTypable => "that control does not take text.",
+        Refusal::WrongFormat => {
+            "that field takes a date or a time only: 2027-01-31, 09:30, 2027-01-31T09:30, 2027-01 or 2027-W05."
+        }
         Refusal::NotChoosable => "that control is not a select. Click it, then click an option.",
         Refusal::Changed => {
             "the page changed before the act was finished, so it was stopped. Run controls and look before you repeat it."

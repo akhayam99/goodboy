@@ -2,7 +2,7 @@ const MAX_FIELD_REFS = 20;
 const PRESSED = 'button,a[href],input,select,summary';
 const DROP_ZONES =
   '[aria-dropeffect],[ondrop],[ondragover],[data-dropzone],[class*="dropzone" i],[class*="drop-zone" i]';
-const LISTED = `${SELECTOR},${DROP_ZONES}`;
+const MAX_POINTED_NAME = 160;
 const PART_LEVELS = 4;
 const PRESSABLE = 'button,[role=button],input[type=button]';
 const FILE_WORDS =
@@ -19,10 +19,22 @@ const boxesOf = (e) => pathOf(e).filter((node) => node !== e && isElement(node))
 const isReachable = (e) =>
   isSeen(e) || labelsOf(e).some(isSeen) || boxesOf(e).slice(0, 1).some(isSeen);
 
+const isPointer = (e) => !!e && getComputedStyle(e).cursor === 'pointer';
+
+const isPointed = (e) => {
+  if (!isPointer(e) || !isSeen(e)) return false;
+  const boxes = boxesOf(e);
+  if (isPointer(boxes[0]) || boxes.some((box) => matches(box, `label,${SELECTOR}`))) return false;
+  if (matches(e, 'label,option,area') || queryAll(e, `label,${SELECTOR}`).length > 0) return false;
+  const name = nameOf(e);
+  return name !== '' && name.length <= MAX_POINTED_NAME;
+};
+
 const isListable = (e) => {
   if (isFileField(e)) return isReachable(e);
   if (matches(e, SELECTOR)) return isSeen(e);
-  return isSeen(e) && !boxesOf(e).some(isDropZone);
+  if (isDropZone(e)) return isSeen(e) && !boxesOf(e).some(isDropZone);
+  return isPointed(e);
 };
 
 const markOf = (e) => {

@@ -1,7 +1,7 @@
 use tauri::{AppHandle, Manager, Runtime};
 
 use super::act::stillness::print_of;
-use super::act::{note_read, note_sign_in, Look, ReadDone};
+use super::act::{note_read, note_sign_in, wait_for_page, Look, ReadDone};
 use super::console;
 use super::guard::{self, AppOrigins};
 use super::lend::{announce_ends, announce_read, LendWhat, TabLend};
@@ -108,6 +108,7 @@ pub(crate) fn page<R: Runtime>(
     app: &AppHandle<R>,
     call: &ReadCall<'_>,
 ) -> Result<LentPage, BridgeError> {
+    wait_for_page(app, call.tab_id);
     let registry = app.state::<BrowserRegistry>();
     let origins = AppOrigins::of_app(app);
     let webview = app.get_webview(&guard::label_of(call.tab_id));

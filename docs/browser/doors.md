@@ -308,7 +308,8 @@ The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` 
    that reads it gets `NotFoundError`. When a drop in an editor leaves no trace, the act pastes
    once. The same files never go in twice after the page has shown a sign of them.
 
-A click on a file input stays refused.
+A click on a file input stays refused. A press of the agent that opens a chooser shows no panel:
+the page gets no file, and the answer says to run `attach` with the same ref.
 
 `attach` ends when the page does. `act/landing.rs` looks at the page and at its running
 requests four times a second, up to 50 seconds, and answers one of three states: `attached`;
@@ -317,6 +318,17 @@ status, the one that never answered, the mark the page left in the text, or the 
 message. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
 name, and a new alert. Take back and Stop are read before every look, so they win in the middle
 of an upload. Only `attached` counts as a done step.
+
+A look (`page` or `controls`) first waits for the page (`act/settle.rs`): a quarter of a second
+after an act, then until the requests that run have ended, 2.5 seconds at most. A request that
+outlives one wait, like a stream, is not waited for again.
+
+`controls` also lists a box the page made clickable with no role (its own pointer cursor, a name,
+no control inside), and what is inside a frame of the same site. A frame of another site stays
+closed to it. Every rule reads through the frame: the dialog around it, what covers it, a
+password field in it. A page with more than 200 controls gives the first 40 and the 160 from the
+part in sight on, and `next` says to scroll to the last ref and look again. `type` sets a date or
+a time field from `2027-01-31`, `09:30` and the like, and says the format when the page refuses.
 
 An agent that goes round in circles hears it (`act/stillness.rs`). When four looks of the same
 kind (`page`, or `controls` with the same ref) find the same text and a minute has passed since

@@ -222,6 +222,7 @@ mod tests {
             is_heard: true,
             running,
             over,
+            loading: vec![],
         });
         ledger
     }

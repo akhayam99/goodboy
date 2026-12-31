@@ -1,4 +1,5 @@
 use std::cell::RefCell;
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use serde_json::{json, Value};
@@ -11,6 +12,7 @@ use crate::browser::guard::AppOrigins;
 use crate::browser::lend::TabLend;
 use crate::browser::profile::ProfileId;
 use crate::browser::registry::{BrowserRegistry, LendRequest, NewTab};
+use crate::platform::web_chooser::Chosen;
 use crate::util::MessageError;
 
 pub(super) const ORIGIN: &str = "https://acme.test";
@@ -62,6 +64,9 @@ pub(super) struct Fake {
     pub(super) did_read_while_loading: RefCell<bool>,
     pub(super) rested_ms: RefCell<u128>,
     pub(super) landed: RefCell<Option<Value>>,
+    pub(super) way: RefCell<&'static str>,
+    pub(super) chosen: RefCell<Chosen>,
+    pub(super) offered: RefCell<usize>,
 }
 
 impl Fake {
@@ -81,6 +86,9 @@ impl Fake {
             did_read_while_loading: RefCell::new(false),
             rested_ms: RefCell::new(0),
             landed: RefCell::new(None),
+            way: RefCell::new("field"),
+            chosen: RefCell::new(Chosen::NotOpened),
+            offered: RefCell::new(0),
         }
     }
 
@@ -107,6 +115,15 @@ impl Fake {
 }
 
 impl Page for Fake {
+    fn offer_files(&self, paths: Vec<PathBuf>) -> bool {
+        *self.offered.borrow_mut() += paths.len();
+        true
+    }
+
+    fn chosen(&self) -> Chosen {
+        *self.chosen.borrow()
+    }
+
     fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
         self.calls
             .borrow_mut()
@@ -121,6 +138,9 @@ impl Page for Fake {
         }
         if matches!(script.op, "hold" | "release" | "stage" | "unstage") {
             return Ok(json!({ "ok": true }).to_string());
+        }
+        if script.op == "fits" && *self.way.borrow() != "field" {
+            return Ok(json!({ "ok": true, "goal": "e1", "way": *self.way.borrow() }).to_string());
         }
         if script.op == "landed" {
             return Ok(json!({ "ok": true, "landed": *self.landed.borrow() }).to_string());

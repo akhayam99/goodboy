@@ -8,7 +8,7 @@ use super::upload_site::{serve, UploadSite};
 use super::*;
 
 const PICTURE: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-const NAMES: [&str; 2] = ["one.png", "two.png"];
+pub(super) const NAMES: [&str; 2] = ["one.png", "two.png"];
 const EDITOR: &str = "Description";
 const ADD: &str = "Paste, drop, or click to add files";
 
@@ -32,30 +32,34 @@ struct Tried {
     took: Duration,
 }
 
+pub(super) fn lend_wide<'a>(probe: &'a Probe, site: &str, address: &str) -> Scout<'a> {
+    let tab = probe.open("upload", address);
+    let request = SiteLend {
+        tab_id: &tab,
+        session_id: "upload",
+        site,
+        can_act: true,
+        now_ms: now_ms(),
+    };
+    let wide = StartAs {
+        start: Some(LendStart::Hand),
+        is_covered: true,
+    };
+    probe
+        .registry()
+        .begin_site_lend(request, wide)
+        .expect("lent");
+    Scout {
+        probe,
+        tab,
+        session: "upload",
+    }
+}
+
 impl Bench<'_> {
     fn lent(&self, query: &str) -> Scout<'_> {
         let address = format!("{}/request-77?{query}", self.sites.site);
-        let tab = self.probe.open("upload", &address);
-        let request = SiteLend {
-            tab_id: &tab,
-            session_id: "upload",
-            site: &self.sites.site,
-            can_act: true,
-            now_ms: now_ms(),
-        };
-        let wide = StartAs {
-            start: Some(LendStart::Hand),
-            is_covered: true,
-        };
-        self.probe
-            .registry()
-            .begin_site_lend(request, wide)
-            .expect("lent");
-        Scout {
-            probe: self.probe,
-            tab,
-            session: "upload",
-        }
+        lend_wide(self.probe, &self.sites.site, &address)
     }
 
     fn try_it(
@@ -180,6 +184,16 @@ fn a_button_that_opens_no_chooser_says_so(bench: &Bench<'_>) {
     println!("ok a button without a chooser and a chooser for one file take nothing");
 }
 
+fn a_press_opens_no_panel_and_names_the_way(bench: &Bench<'_>) {
+    let scout = bench.lent("press");
+    let error = scout.click(&scout.ref_of(ADD)).expect_err("no panel");
+
+    assert!(error.message.contains("Run attach"), "{error:?}");
+    assert_eq!(bench.probe.eval(&scout.tab, "taken"), json!([]));
+    bench.probe.end("upload");
+    println!("ok a press of the Scout opens no file panel and is told to attach");
+}
+
 fn taking_the_tab_back_ends_the_wait(bench: &Bench<'_>) {
     lock_or_recover(&bench.sites.heard).clear();
     let scout = bench.lent("end=silent");
@@ -222,22 +236,27 @@ fn an_entry_of_a_scripted_drop(bench: &Bench<'_>) {
     println!("ok a scripted drop names a file it cannot read, and a paste brings it");
 }
 
-pub(super) fn drive_uploads(probe: &Probe) {
+pub(super) fn two_pictures() -> PathBuf {
     let folder = std::env::temp_dir().join(format!("goodboy-upload-{}", uuid_v4()));
     std::fs::create_dir_all(&folder).expect("folder");
     for name in NAMES {
         let picture = STANDARD.decode(PICTURE).expect("a picture");
         std::fs::write(folder.join(name), picture).expect("file");
     }
+    folder
+}
+
+pub(super) fn drive_uploads(probe: &Probe) {
     let bench = Bench {
         probe,
         sites: serve(),
-        folder,
+        folder: two_pictures(),
     };
     an_entry_of_a_scripted_drop(&bench);
     an_upload_ends_whatever_the_page_offers(&bench);
     an_upload_that_fails_says_why(&bench);
     a_button_that_opens_no_chooser_says_so(&bench);
+    a_press_opens_no_panel_and_names_the_way(&bench);
     taking_the_tab_back_ends_the_wait(&bench);
     let _ = std::fs::remove_dir_all(&bench.folder);
 }

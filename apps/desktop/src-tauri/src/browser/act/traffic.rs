@@ -15,6 +15,7 @@ pub(crate) struct Traffic {
     pub(crate) is_heard: bool,
     pub(crate) running: Vec<Sent>,
     pub(crate) over: Vec<Sent>,
+    pub(crate) loading: Vec<String>,
 }
 
 fn carries_something(method: &str) -> bool {
@@ -39,6 +40,7 @@ impl Sent {
 pub(crate) fn traffic_of(read: &ConsoleRead) -> Traffic {
     Traffic {
         is_heard: read.is_heard,
+        loading: read.running.iter().map(|one| one.id.clone()).collect(),
         running: read
             .running
             .iter()
@@ -109,6 +111,7 @@ mod tests {
             is_heard: true,
             running,
             over,
+            loading: vec![],
         }
     }
 

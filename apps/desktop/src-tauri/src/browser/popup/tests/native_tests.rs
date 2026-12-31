@@ -1,3 +1,4 @@
+mod jobs_tests;
 mod upload_site;
 mod upload_tests;
 
@@ -1053,7 +1054,10 @@ fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Pr
     done(scout.click(&scout.ref_of("Description")));
     done(scout.click(&scout.ref_of("Cancel")));
     done(scout.click(&scout.ref_of("Edit description")));
-    done(scout.attach(&scout.ref_of("Add pictures"), &folder, &names));
+    let attached = scout
+        .attach(&scout.ref_of("Add pictures"), &folder, &names)
+        .expect("attached");
+    assert_eq!(attached["state"], "attached", "{attached}");
     wait_for("the uploads", || {
         (probe.try_eval(&scout.tab, "uploads")? == 0).then_some(())
     });
@@ -1240,6 +1244,10 @@ fn drive(probe: &Probe) {
         upload_tests::drive_uploads(probe);
         return;
     }
+    if std::env::var(PART_ENV).as_deref() == Ok("jobs") {
+        jobs_tests::drive_jobs(probe);
+        return;
+    }
     a_sign_in_popup_finishes(probe);
     a_blank_popup_keeps_its_page_and_finishes(
         probe,
@@ -1377,4 +1385,10 @@ fn a_popup_keeps_its_thread_in_real_webkit() {
 #[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
 fn an_upload_ends_in_real_webkit() {
     run_probe("uploads");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn the_usual_jobs_end_in_real_webkit() {
+    run_probe("jobs");
 }

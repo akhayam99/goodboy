@@ -21,6 +21,7 @@ pub(crate) struct Stillness {
     same_looks: usize,
     last_act: Option<u64>,
     same_acts: usize,
+    waited: Vec<String>,
 }
 
 pub(crate) fn print_of(text: &str) -> u64 {
@@ -44,6 +45,7 @@ impl Stillness {
     pub(crate) fn news(&mut self, now_ms: i64) {
         *self = Self {
             since_ms: Some(now_ms),
+            waited: std::mem::take(&mut self.waited),
             ..Self::default()
         };
     }
@@ -68,6 +70,14 @@ impl Stillness {
         }
         self.same_looks += 1;
         (self.same_looks >= SAME_LOOKS && now_ms - since >= SAME_FOR_MS).then_some(since)
+    }
+
+    pub(crate) fn has_waited_for(&self, request: &str) -> bool {
+        self.waited.iter().any(|id| id == request)
+    }
+
+    pub(crate) fn wait_no_more_for(&mut self, requests: Vec<String>) {
+        self.waited = requests;
     }
 
     pub(crate) fn act(&mut self, print: u64) -> bool {

@@ -230,6 +230,41 @@ fn a_lend_taken_back_while_the_page_uploads_ends_the_step() {
     assert_eq!(steps[0].outcome, StepOutcome::Ended);
 }
 
+fn chooser_button(name: &str) -> Value {
+    with(control(name), &[("visible", json!(name))])
+}
+
+#[test]
+fn a_button_that_opens_a_chooser_gets_the_approved_files_and_no_bytes_go_through_the_page() {
+    let bench = Bench::new(chooser_button("Add files"));
+    *bench.rig.page.way.borrow_mut() = "chooser";
+    *bench.rig.page.chosen.borrow_mut() = Chosen::Given;
+    *bench.rig.page.landed.borrow_mut() = Some(json!({ "isTouched": true, "shown": 1 }));
+    let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+    assert_eq!(*bench.rig.page.offered.borrow(), 0);
+
+    bench.say(&ask_id, true);
+
+    assert_eq!(*bench.rig.page.offered.borrow(), 1);
+    assert!(!bench.rig.page.ops().contains(&"stage".to_string()));
+    assert_eq!(bench.waited(&ask_id)["state"], "attached");
+}
+
+#[test]
+fn a_button_of_the_closed_list_is_never_pressed_to_reach_a_file_field() {
+    for name in ["Delete files", "Pay and upload", "Share files"] {
+        let bench = Bench::new(chooser_button(name));
+        *bench.rig.page.way.borrow_mut() = "chooser";
+        let path = bench.write("report.pdf", "report");
+
+        let error = bench.attach(&[path]).expect_err(name);
+
+        assert_eq!(error.code.as_deref(), Some("act_refused"), "{name}");
+        assert_eq!(*bench.rig.page.offered.borrow(), 0, "{name}");
+        assert_eq!(bench.sent(), 0, "{name}");
+    }
+}
+
 #[test]
 fn a_no_sends_nothing() {
     let bench = Bench::new(file_field());

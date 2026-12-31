@@ -205,7 +205,7 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::Never(Never::Covered) => Some(StepReason::Covered),
         Refusal::Never(Never::Disabled) => Some(StepReason::Disabled),
         Refusal::Never(_) => Some(StepReason::Never),
-        Refusal::NotTypable | Refusal::NoEnd => Some(StepReason::NotTypable),
+        Refusal::NotTypable | Refusal::WrongFormat | Refusal::NoEnd => Some(StepReason::NotTypable),
         Refusal::FocusMoved => Some(StepReason::FocusMoved),
         Refusal::NoOption | Refusal::NotChoosable => Some(StepReason::NoOption),
         Refusal::PageDidNotAnswer | Refusal::Unreadable => Some(StepReason::Slow),
@@ -224,6 +224,7 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         | Refusal::Asleep
         | Refusal::WentAway
         | Refusal::Busy
+        | Refusal::OpensChooser
         | Refusal::Text(_)
         | Refusal::NoText
         | Refusal::HoldsText

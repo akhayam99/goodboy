@@ -8,6 +8,7 @@ use crate::util::lock_or_recover;
 const NONCE: &str = "aGFyYm9ybGluZQ";
 
 const PAGE: &str = include_str!("upload_page.html");
+const JOBS: &str = include_str!("jobs_page.html");
 
 #[derive(Clone, Debug)]
 pub(super) struct Heard {
@@ -99,6 +100,17 @@ fn reply_to(asked: &Asked, sites: &UploadSite) -> Option<Reply> {
                 sites.store
             );
             Some(page)
+        }
+        ("GET", "/jobs") => Some(Reply::of(
+            "200 OK",
+            "text/html",
+            JOBS.replace("NONCE", NONCE),
+        )),
+        ("GET", "/slow") => {
+            std::thread::sleep(Duration::from_millis(1500));
+            let rows: Vec<String> = (1..=12).map(|n| format!("Invoice {n}")).collect();
+            let body = serde_json::json!(rows).to_string();
+            Some(Reply::of("200 OK", "application/json", body))
         }
         ("POST", "/policy") if is_stuck("refused") => Some(Reply::of(
             "422 Unprocessable Entity",

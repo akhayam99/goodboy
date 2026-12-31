@@ -16,6 +16,7 @@ use super::held::{Held, Paint};
 use super::queue::Queue;
 use super::ready::follow;
 use super::reply;
+use super::settle::settle;
 use super::step::{read_step, StepNote, StepOutcome, StepReason, STEP_EVENT};
 use super::stillness::{print_of, same_page, SAME_ACT};
 use super::traffic::{traffic_of, Traffic};
@@ -117,6 +118,12 @@ impl<R: Runtime> Page for LivePage<R> {
         self.webview
             .as_ref()
             .is_some_and(|webview| web_chooser::offer(webview, paths))
+    }
+
+    fn hold_back_chooser(&self) {
+        if let Some(webview) = &self.webview {
+            web_chooser::hold_back(webview);
+        }
     }
 
     fn chosen(&self) -> Chosen {
@@ -430,6 +437,10 @@ pub(crate) fn act<R: Runtime>(
     })
 }
 
+pub(crate) fn wait_for_page<R: Runtime>(app: &AppHandle<R>, tab_id: &str) {
+    with_env(app, tab_id, |env| settle(env, tab_id));
+}
+
 pub(crate) struct ListCall<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) session_id: &'a str,
@@ -449,6 +460,7 @@ pub(crate) fn list<R: Runtime>(
     }: ListCall<'_>,
 ) -> Result<Value, BridgeError> {
     let answer = with_env(app, tab_id, |env| {
+        settle(env, tab_id);
         controls::controls(
             env,
             Listing {

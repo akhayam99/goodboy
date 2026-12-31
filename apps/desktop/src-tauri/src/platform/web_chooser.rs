@@ -10,6 +10,7 @@ use tauri::{Runtime, Webview};
 use crate::util::lock_or_recover;
 
 const OFFER_LIMIT: Duration = Duration::from_secs(10);
+const PRESS_LIMIT: Duration = Duration::from_secs(1);
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Chosen {
@@ -49,6 +50,10 @@ pub(super) fn answer_at(view: usize, takes_several: bool, now: Instant) -> Panel
         return PanelAnswer::AskThePerson;
     };
     if offer.chosen != Chosen::NotOpened {
+        return PanelAnswer::Nothing;
+    }
+    if offer.paths.is_empty() {
+        offer.chosen = Chosen::Given;
         return PanelAnswer::Nothing;
     }
     if offer.paths.len() > 1 && !takes_several {
@@ -91,6 +96,12 @@ pub(crate) fn offer<R: Runtime>(webview: &Webview<R>, paths: Vec<PathBuf>) -> bo
     };
     offer_at(view, paths, Instant::now() + OFFER_LIMIT);
     true
+}
+
+pub(crate) fn hold_back<R: Runtime>(webview: &Webview<R>) {
+    if let Some(view) = view_of(webview) {
+        offer_at(view, Vec::new(), Instant::now() + PRESS_LIMIT);
+    }
 }
 
 pub(crate) fn chosen<R: Runtime>(webview: &Webview<R>) -> Chosen {
@@ -140,6 +151,19 @@ mod tests {
 
         assert_eq!(answer_at(770_004, false, now), PanelAnswer::Nothing);
         assert_eq!(chosen_at(770_004), Chosen::OneOnly);
+    }
+
+    #[test]
+    fn a_press_of_an_agent_opens_no_panel_and_says_that_one_was_asked_for() {
+        let now = Instant::now();
+        offer_at(770_006, vec![], now + PRESS_LIMIT);
+
+        assert_eq!(answer_at(770_006, true, now), PanelAnswer::Nothing);
+        assert_eq!(chosen_at(770_006), Chosen::Given);
+        assert_eq!(
+            answer_at(770_006, true, now + PRESS_LIMIT),
+            PanelAnswer::AskThePerson
+        );
     }
 
     #[test]

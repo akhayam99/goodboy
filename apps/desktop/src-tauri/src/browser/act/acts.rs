@@ -47,6 +47,7 @@ pub(crate) trait Page {
     fn offer_files(&self, _paths: Vec<PathBuf>) -> bool {
         false
     }
+    fn hold_back_chooser(&self) {}
     fn chosen(&self) -> Chosen {
         Chosen::NotOpened
     }
@@ -594,6 +595,7 @@ fn refusal_of(error: &str) -> Refusal {
         "covered" => Refusal::Never(Never::Covered),
         "sign_in" => Refusal::SignIn,
         "not_typable" => Refusal::NotTypable,
+        "wrong_format" => Refusal::WrongFormat,
         "holds_text" => Refusal::HoldsText,
         "no_end" => Refusal::NoEnd,
         "not_focused" => Refusal::FocusMoved,
@@ -715,6 +717,10 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         Some(Way::Zone) => "hand",
         _ => planned.verb.script_op(),
     };
+    let is_press = matches!(planned.verb, Verb::Click | Verb::Enter);
+    if is_press {
+        env.page.hold_back_chooser();
+    }
     let answered = answer_of(env, &script_of(op))
         .ok_or(Refusal::NoAnswer)
         .and_then(checked)
@@ -731,6 +737,9 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         }
     });
     let outcome = outcome.inspect_err(|_| staged.drop_from(env))?;
+    if is_press && env.page.chosen() != Chosen::NotOpened {
+        return Err(Refusal::OpensChooser);
+    }
     let landing = attach::settle(
         env,
         Settling {
