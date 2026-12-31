@@ -72,16 +72,17 @@ Activity.
 - **Notices** (`OverviewNotices`) are the first rows of Next and hold what a worktree
   asks you to decide
   ([mounts.md](../mounts.md#worktree-rows-and-the-overview-notices)): a failed action with `Retry`, a
-  stopped rebase, foreign commits, a branch drift decision and the first lap
-  Publish. A mount follows a branch renamed or switched in its worktree on the next
+  stopped rebase, foreign commits and a branch drift decision. A mount follows a
+  branch renamed or switched in its worktree on the next
   status read and logs a `Branch` activity row; only a mismatch it cannot follow is
   a `warning` row (`Notice` with `placement="row"`) with `Use this branch here`, `Keep both branches` and `Not
 now`.
-- **First lap.** Before main is on the remote Next holds one row, `Not
-published yet` with Publish (`LapPublishNotice`; Retry when the remote did not
-  answer, `Checking the remote` while read). `FirstLapBanner` keeps only the move
-  card, the move in progress and its report, as a `Notice` in the banner slot
-  (`PaneBannerContext`).
+- **Folder** (`FolderCard`) stands beside Branches when a session works in a folder: one
+  row per folder with its name, its branch when it has git, its path, what the session
+  changed and **Open in Changes**. The menu holds **Open folder** and what the Git
+  line of the project offers (`useFolderGitActions`, the same actions as Settings). A
+  folder that is gone says `Folder missing` with **Choose folder**, and after a choice
+  `Undo move`.
 - **Needs you** is the one home of a waiting ask and the one filled block of the page.
   Its rows have no fill of their own. The first question is open, each other one is a
   row with `Answer`. A question is answered there, never from a second `Answer` on the

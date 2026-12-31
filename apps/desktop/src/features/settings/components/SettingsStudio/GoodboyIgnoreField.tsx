@@ -48,10 +48,6 @@ export const GoodboyIgnoreField = ({ project }: Props) => {
     }
   }, [checkGoodboyIgnore, project.goodboyIgnoreCheckedAt, project.id]);
 
-  if (project.kind !== 'repo') {
-    return null;
-  }
-
   const label = statusLabel({ project });
 
   const onSave = async () => {

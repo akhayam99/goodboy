@@ -211,7 +211,7 @@ fn base_distance(cwd: &Path, configured_base: Option<&str>) -> GitDistance {
     }
 }
 
-pub(super) fn operation_label(operation: GitOperation) -> &'static str {
+pub(crate) fn operation_label(operation: GitOperation) -> &'static str {
     match operation {
         GitOperation::Merge => "merge",
         GitOperation::Rebase => "rebase",

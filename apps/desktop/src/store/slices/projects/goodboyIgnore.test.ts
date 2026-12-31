@@ -61,8 +61,8 @@ const makeProject = (overrides: Partial<Project> = {}): Project => ({
   ...overrides,
 });
 
-const makeStore = (project: Project) => {
-  const store = { state: { projects: [project] } as unknown as AppStore };
+const makeStore = (project: Project, folderGit: AppStore['folderGit'] = {}) => {
+  const store = { state: { projects: [project], folderGit } as unknown as AppStore };
   const set: SetFn = (partial) => {
     const next = typeof partial === 'function' ? partial(store.state) : partial;
     store.state = { ...store.state, ...next };
@@ -117,6 +117,28 @@ describe('checkGoodboyIgnore', () => {
 
     expect(h.checkGoodboyIgnoreStatus).not.toHaveBeenCalled();
     expect(store.state.projects[0]?.goodboyIgnoreCheckedAt).toBeUndefined();
+  });
+});
+
+describe('checkGoodboyIgnore on a folder with git', () => {
+  it('checks a folder edited in place once its git was read', async () => {
+    h.checkGoodboyIgnoreStatus.mockResolvedValue({ source: 'not-ignored', path: null, line: null });
+    const { store, set, get } = makeStore(makeProject({ kind: 'folder' }), {
+      [PROJECT_ID]: {
+        path: '/repos/ledger-core',
+        state: 'tracked',
+        rootPath: '/repos/ledger-core',
+        branch: 'main',
+        commitCount: 3,
+        remoteUrl: null,
+        hasRemoteBranch: false,
+      },
+    });
+
+    await checkGoodboyIgnore(set, get)({ projectId: PROJECT_ID });
+
+    expect(h.checkGoodboyIgnoreStatus).toHaveBeenCalledWith({ repoPath: '/repos/ledger-core' });
+    expect(store.state.projects[0]?.goodboyIgnoreCheckedAt).toBeDefined();
   });
 });
 

@@ -8,8 +8,8 @@ type Params = Readonly<{
 }>;
 
 export type FolderCardCopy = Readonly<{
-  how: string;
-  changes: string;
+  how: string | null;
+  changes: string | null;
 }>;
 
 const HOW =
@@ -17,7 +17,16 @@ const HOW =
 
 const READ_ONLY = 'Word, PDF, Pages, Keynote, Numbers and Excel files are read only.';
 
-export const folderCardCopyOf = ({ purpose, counts }: Params): FolderCardCopy => ({
-  how: purpose === 'documents' ? `${HOW} ${READ_ONLY}` : HOW,
-  changes: (counts === undefined ? null : changesCountLabelOf({ counts })) ?? 'No changes yet',
-});
+export const folderCardCopyOf = ({ purpose, counts }: Params): FolderCardCopy => {
+  if (counts === undefined) {
+    return { how: null, changes: null };
+  }
+  const changes = changesCountLabelOf({ counts });
+  if (changes !== null) {
+    return { how: null, changes };
+  }
+  return {
+    how: purpose === 'documents' ? `${HOW} ${READ_ONLY}` : HOW,
+    changes: 'No changes yet',
+  };
+};

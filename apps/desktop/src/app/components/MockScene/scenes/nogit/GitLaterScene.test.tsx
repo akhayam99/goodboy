@@ -36,8 +36,8 @@ describe('the git later scenes', () => {
     mount({ state: 'none' });
 
     const band = await gitBand();
-    expect(within(band).getByText('No git yet')).toBeDefined();
-    expect(within(band).getByRole('button', { name: 'Track with git' })).toBeDefined();
+    within(band).getByRole('button', { name: 'Track with git' });
+    within(band).getByRole('button', { name: 'Publish' });
   });
 
   it('review lists the first commit with secrets left out', async () => {
@@ -49,27 +49,61 @@ describe('the git later scenes', () => {
     expect(within(flow).getByRole('button', { name: 'Make the first commit' })).toBeDefined();
   });
 
-  it('tracked offers Publish to GitHub for a repository on this Mac only', async () => {
+  it('tracked stays in the folder and offers Publish', async () => {
     mount({ state: 'tracked' });
 
     const band = await gitBand();
-    expect(within(band).getByText('Not published')).toBeDefined();
-    expect(within(band).getByRole('button', { name: 'Publish to GitHub' })).toBeDefined();
+    within(band).getByText('In the folder');
+    within(band).getByRole('button', { name: 'Publish' });
+    within(band).getByRole('button', { name: 'Work on branches' });
   });
 
-  it('detected says git was found outside, with a way back', async () => {
-    mount({ state: 'detected' });
+  it('local offers Publish and the way back for a repository that is not online', async () => {
+    mount({ state: 'local' });
 
     const band = await gitBand();
-    expect(within(band).getByText('acme-web is now a git repository.')).toBeDefined();
-    expect(within(band).getByRole('button', { name: 'Keep editing in place' })).toBeDefined();
+    within(band).getByText('On branches');
+    within(band).getByRole('button', { name: 'Keep editing in place' });
   });
 
-  it('empty offers the first commit of a repository with nothing in it', async () => {
+  it('empty offers git for a repository with nothing in it', async () => {
     mount({ state: 'empty' });
 
     const band = await gitBand();
-    expect(within(band).getByText('No commits yet')).toBeDefined();
-    expect(within(band).getByRole('button', { name: 'Make the first commit' })).toBeDefined();
+    within(band).getByText('No commits yet.');
+    within(band).getByRole('button', { name: 'Track with git' });
+  });
+
+  it('publish waits for a visibility before it can go', async () => {
+    mount({ state: 'publish' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByText(/214 files/, undefined, WAIT);
+    expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull();
+  });
+
+  it('publish-secret names the file and offers no way to publish', async () => {
+    mount({ state: 'publish-secret' });
+
+    const panel = await screen.findByRole('region', { name: 'Publish acme-web' }, WAIT);
+    await within(panel).findByText(
+      '.env is in an earlier commit and would go online.',
+      undefined,
+      WAIT,
+    );
+    expect(within(panel).queryByRole('button', { name: 'Publish' })).toBeNull();
+  });
+
+  it('publish-failed offers Retry after a push that did not go', async () => {
+    mount({ state: 'publish-failed' });
+
+    await screen.findByRole('button', { name: 'Retry' }, WAIT);
+  });
+
+  it('missing offers to choose the folder', async () => {
+    mount({ state: 'missing' });
+
+    await screen.findByRole('button', { name: 'Choose folder' }, WAIT);
+    expect(screen.queryByRole('button', { name: 'Track with git' })).toBeNull();
   });
 });

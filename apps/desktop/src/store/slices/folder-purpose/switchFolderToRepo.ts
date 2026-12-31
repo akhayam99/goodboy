@@ -1,11 +1,10 @@
-import { deleteProjectValue, updateProjectKind } from '@goodboy/db';
+import { setProjectPlace } from '@goodboy/db';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { validateGitRepo } from '../../../shared/lib/repo';
 import { isSamePlace } from '../../../shared/utils/nativePath/isSamePlace';
 import { projectById } from '../projects/projectIndex';
-import { storeFolderGitChoice } from './storeFolderGitChoice';
+import { applyProjectPlace } from './applyProjectPlace';
 import { storeFolderGitNotice } from './storeFolderGitNotice';
-import { storeProjectKind } from './storeProjectKind';
 import type { FolderGitDeps, FolderGitTargetParams } from './types';
 
 export const switchFolderToRepo = ({ set, get }: FolderGitDeps) => {
@@ -35,10 +34,8 @@ export const switchFolderToRepo = ({ set, get }: FolderGitDeps) => {
     if (get().folderPurpose[projectId] === 'documents') {
       await get().setFolderPurpose({ projectId, purpose: 'code' });
     }
-    await deleteProjectValue({ db: tauriDatabase, projectId, key: 'folder.git' });
-    await updateProjectKind({ db: tauriDatabase, id: projectId, kind: 'repo', rootPath });
-    storeProjectKind({ set, projectId, kind: 'repo', rootPath });
-    storeFolderGitChoice({ set, projectId, choice: null });
-    storeFolderGitNotice({ set, projectId, notice: null });
+    const place = { projectId, kind: 'repo', rootPath, gitChoice: null } as const;
+    await setProjectPlace({ db: tauriDatabase, ...place });
+    applyProjectPlace({ set, ...place });
   };
 };

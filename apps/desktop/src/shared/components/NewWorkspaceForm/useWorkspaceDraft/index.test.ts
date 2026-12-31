@@ -140,7 +140,7 @@ const SIGNALS: Readonly<Record<string, FolderSignals>> = {
 let useAppStore: StoryStore;
 const createWorkspaceWithFolders = vi.fn();
 const openWorkspace = vi.fn();
-const ensureFirstLapSession = vi.fn();
+const openSessionDraft = vi.fn();
 const onCreated = vi.fn();
 
 const pathOf = (args: unknown): string =>
@@ -175,14 +175,14 @@ beforeEach(async () => {
       movedSessionCount: 0,
     }));
   openWorkspace.mockReset().mockResolvedValue({ kind: 'here' });
-  ensureFirstLapSession.mockReset().mockResolvedValue({ id: 'session-first-lap' });
+  openSessionDraft.mockReset();
   onCreated.mockReset();
   useAppStore.setState({
     workspaces: [NORTHWIND],
     projects: [],
     createWorkspaceWithFolders,
     openWorkspace,
-    ensureFirstLapSession,
+    openSessionDraft,
   });
 });
 
@@ -563,11 +563,15 @@ describe('useWorkspaceDraft', () => {
     expect(useAppStore.getState().settings[SETTING_NEW_PROJECT_PARENT]).toBe('/mock/Code');
     expect(onCreated).toHaveBeenCalledOnce();
     expect(openWorkspace).not.toHaveBeenCalled();
-    expect(ensureFirstLapSession).not.toHaveBeenCalled();
+    expect(openSessionDraft).not.toHaveBeenCalled();
   });
 
-  it('opens the new workspace and its first session when started from scratch outside setup', async () => {
+  it('opens the new workspace on the normal New session page when started from scratch outside setup', async () => {
     useAppStore.setState({ settings: { [SETTING_NEW_PROJECT_PARENT]: '/mock/Code' } });
+    openWorkspace.mockImplementation(async ({ id }) => {
+      useAppStore.setState({ currentWorkspaceId: id });
+      return { kind: 'here' };
+    });
     const { result } = draftHook({ mode: 'new', start: 'scratch' });
     act(() => result.current.scratch.setName('acme-api'));
 
@@ -576,7 +580,18 @@ describe('useWorkspaceDraft', () => {
     expect(openWorkspace).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Acme api', onRunning: 'new-window' }),
     );
-    expect(ensureFirstLapSession).toHaveBeenCalledOnce();
+    expect(openSessionDraft).toHaveBeenCalledOnce();
+    expect(onCreated).toHaveBeenCalledOnce();
+  });
+
+  it('leaves this window where it is when the new workspace opened in another one', async () => {
+    useAppStore.setState({ settings: { [SETTING_NEW_PROJECT_PARENT]: '/mock/Code' } });
+    const { result } = draftHook({ mode: 'new', start: 'scratch' });
+    act(() => result.current.scratch.setName('acme-api'));
+
+    await act(() => result.current.create());
+
+    expect(openSessionDraft).not.toHaveBeenCalled();
     expect(onCreated).toHaveBeenCalledOnce();
   });
 

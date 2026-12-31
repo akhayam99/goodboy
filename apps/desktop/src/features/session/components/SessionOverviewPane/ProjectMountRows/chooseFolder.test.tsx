@@ -3,7 +3,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { insertProject, insertWorkspace } from '@goodboy/db';
-import type { ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
+import type { FolderGitProbe, ProjectId, SessionId, WorkspaceId } from '@goodboy/types';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { brandedId } from '../../../../history/testing/brandedId';
 import { MountProjectAction } from './MountProjectAction';
@@ -87,11 +87,14 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  probe = ONLINE;
   await resetStoryStore();
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace });
   await insertProject({ db, project });
   stubStoryInvoke({
+    folder_git_probe: () => probe,
+    file_versions_folder_prepare: { isReady: true },
     workspaces_with_unread: [],
     workflow_list: [],
     gh_run: () => ({ stdout: '', stderr: 'no remote', exitCode: 1 }),
@@ -120,6 +123,18 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
 });
+
+const ONLINE: FolderGitProbe = {
+  path: '/tmp/acme-docs',
+  state: 'tracked',
+  rootPath: '/tmp/acme-docs',
+  branch: 'main',
+  commitCount: 12,
+  remoteUrl: null,
+  hasRemoteBranch: true,
+};
+
+let probe: FolderGitProbe = ONLINE;
 
 const acmeDocs = () =>
   useAppStore.getState().projects.find((candidate) => candidate.name === 'acme-docs');
@@ -171,5 +186,20 @@ describe('Mount a project', () => {
 
     expect(isUndone).toBe(false);
     expect(mountsOf({ projectId: acmeDocs()?.id })).toHaveLength(1);
+  });
+
+  it('adds a folder that is not online to the workspace, and mounts nothing', async () => {
+    probe = { ...ONLINE, state: 'none', branch: null, commitCount: 0, hasRemoteBranch: false };
+    render(
+      <ToastProvider>
+        <MountProjectAction sessionId={sessionId} workspaceId={WORKSPACE_ID} />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Mount a project' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Choose a folder/ }));
+
+    await screen.findByText('acme-docs is in the workspace.');
+    expect(acmeDocs()?.kind).toBe('folder');
+    expect(mountsOf({ projectId: acmeDocs()?.id })).toHaveLength(0);
   });
 });

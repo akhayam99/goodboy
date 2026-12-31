@@ -1,12 +1,13 @@
 import { useEffect, useId, useState } from 'react';
 import { Button, FormActions, SkeletonText, formatError } from '@goodboy/ui';
-import type { Project } from '@goodboy/types';
+import type { FirstCommit, Project } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import type { ConvertedProject } from '../../../../store/slices/projects/convertProjectToRepo';
 import { IntroLine } from './IntroLine';
-import { PlanEntryRow } from './PlanEntryRow';
-import { fileCountLabel } from './fileCountLabel';
-import { firstCommitCount } from './firstCommitCount';
+import { NestedProjectsLine } from '../../first-commit/NestedProjectsLine';
+import { PlanEntryRow } from '../../first-commit/PlanEntryRow';
+import { fileCountLabel } from '../../first-commit/fileCountLabel';
+import { firstCommitCount } from '../../first-commit/firstCommitCount';
+import { isEntryGoing } from '../../first-commit/isEntryGoing';
 
 type ToggleParams = {
   readonly key: string;
@@ -15,7 +16,7 @@ type ToggleParams = {
 type Props = {
   readonly project: Project;
   readonly onCancel: () => void;
-  readonly onTracked: (converted: ConvertedProject) => void;
+  readonly onTracked: (commit: FirstCommit) => void;
   readonly heading?: string;
 };
 
@@ -24,7 +25,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
   const headingId = useId();
   const plan = useAppStore((state) => state.firstCommitPlans[projectId] ?? null);
   const loadFirstCommitPlan = useAppStore((state) => state.loadFirstCommitPlan);
-  const convertProjectToRepo = useAppStore((state) => state.convertProjectToRepo);
+  const trackFolderWithGit = useAppStore((state) => state.trackFolderWithGit);
   const [included, setIncluded] = useState<ReadonlyArray<string>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -50,8 +51,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
     setIsBusy(true);
     setError(null);
     try {
-      const converted = await convertProjectToRepo({ projectId, include: included });
-      onTracked(converted);
+      onTracked(await trackFolderWithGit({ projectId, include: included }));
     } catch (err) {
       setError(formatError(err));
     } finally {
@@ -95,7 +95,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
               <PlanEntryRow
                 key={`${entry.kind}:${entry.key}`}
                 entry={entry}
-                isIncluded={included.includes(entry.key)}
+                isGoing={isEntryGoing({ entry, included })}
                 isDisabled={isBusy}
                 onToggle={toggle}
               />
@@ -107,6 +107,7 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
               : 'The left out paths are written to a new .gitignore, which is part of the commit.'}{' '}
             A commit stays in the history once it is made.
           </p>
+          <NestedProjectsLine names={plan.nested} />
           <FormActions
             leading={
               error === null ? (

@@ -6,18 +6,12 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () =>
-  (await import('../../../../../store/storyHarness')).dbModuleMock({
-    updateProjectIdentity: vi.fn(async () => undefined),
-  }),
-);
 vi.mock('../../../../../shared/lib/db', async () =>
-  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 vi.mock('../../../../worktree/worktree', async () =>
   (await import('../../../../../store/storyHarness')).worktreeModuleMock(),
 );
-vi.mock('../../../../integrations/github/github', () => ({ tauriGhRunner: {} }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -29,10 +23,13 @@ import {
   type ProjectId,
   type WorkspaceGitStatus,
 } from '@goodboy/types';
+import { insertProject, insertWorkspace } from '@goodboy/db';
 import { aProject, aWorkspace } from '@goodboy/types/testing';
+import { answerFolderLease } from '../../../../../test/answerFolderLease';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
+  openStorySqlite,
   resetStoryStore,
   storySpies,
   stubStoryInvoke,
@@ -112,6 +109,10 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  await answerFolderLease();
+  const db = await openStorySqlite();
+  await insertWorkspace({ db, workspace: WORKSPACE });
+  await insertProject({ db, project: WEB });
   useAppStore.setState({
     workspaces: [WORKSPACE],
     projects: [WEB],
@@ -119,7 +120,10 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe('BlockedBoard for a repository with no commit', () => {
   it('makes the first commit in place and reads the repository again', async () => {
@@ -128,6 +132,15 @@ describe('BlockedBoard for a repository with no commit', () => {
       folder_git_make_first_commit: () => FIRST_COMMIT,
       project_git_status: () => statusOf('ready'),
       repo_identity: () => ({ rootCommits: ['a1b2c3d'], remoteUrl: null }),
+      folder_git_probe: () => ({
+        path: WEB_PATH,
+        state: 'tracked',
+        rootPath: WEB_PATH,
+        branch: 'main',
+        commitCount: 1,
+        remoteUrl: null,
+        hasRemoteBranch: false,
+      }),
     });
     renderBoard();
 

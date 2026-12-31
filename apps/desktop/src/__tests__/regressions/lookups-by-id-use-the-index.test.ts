@@ -12,7 +12,6 @@ const ID_PREDICATE = /^\s*\(?\s*(\w+)\s*\)?\s*=>\s*\1\.id\s*===/;
 const ALLOWED: Readonly<Record<string, number>> = {
   'app/components/MockScene/scenes/brand/brandChrome.ts': 2,
   'features/impact/components/ImpactStudio/index.tsx': 1,
-  'features/integrations/bitbucket/useWorkspaceBitbucketRepo/index.ts': 1,
   'features/search/grammar.ts': 1,
   'store/slices/sessions/deleteTask.ts': 1,
   'store/slices/turn/turnHelpers.ts': 1,

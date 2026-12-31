@@ -5,11 +5,25 @@ type Params = Readonly<{
   probe: FolderGitProbe;
 }>;
 
-type StartingPlace = Readonly<{
+export type StartingPlace = Readonly<{
   kind: Project['kind'];
   gitChoice: FolderGitChoice | null;
 }>;
 
 export const startingPlaceOf = ({ probe }: Params): StartingPlace => {
-  throw new Error('not built yet', { cause: { probe } });
+  switch (probe.state) {
+    case 'none':
+    case 'above':
+      return { kind: 'folder', gitChoice: null };
+    case 'empty':
+      return { kind: 'folder', gitChoice: 'in-place' };
+    case 'tracked':
+      return probe.hasRemoteBranch
+        ? { kind: 'repo', gitChoice: null }
+        : { kind: 'folder', gitChoice: 'in-place' };
+    default: {
+      const unreachable: never = probe.state;
+      return unreachable;
+    }
+  }
 };

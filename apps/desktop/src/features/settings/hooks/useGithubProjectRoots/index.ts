@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow';
 import type { GitlabIntegrationBinding, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { classifyRemoteHost } from '../../../../shared/utils/remoteHost';
+import { isGitProject } from '../../../../shared/lib/isGitProject';
 import { worktreeRemoteUrl } from '../../../worktree/worktree';
 
 type Params = {
@@ -33,7 +34,11 @@ export const useGithubProjectRoots = ({ workspaceId }: Params): ReadonlyArray<st
   const roots = useAppStore(
     useShallow((s) =>
       s.projects
-        .filter((project) => project.workspaceId === workspaceId && project.kind === 'repo')
+        .filter(
+          (project) =>
+            project.workspaceId === workspaceId &&
+            isGitProject({ project, probe: s.folderGit[project.id] }),
+        )
         .map((project) => project.rootPath),
     ),
   );

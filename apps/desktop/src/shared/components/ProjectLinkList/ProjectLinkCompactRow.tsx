@@ -3,6 +3,8 @@ import { TriangleAlert, Folder, FolderGit2 } from '@goodboy/ui/icons';
 import type { Project, WorkspaceGitStatus } from '@goodboy/types';
 import { cn, ICON_SIZE, ROW_INTERACTIVE, TEXT_ROLE, Tooltip, TruncatedText } from '@goodboy/ui';
 
+import { folderPlaceCopy } from '../../copy/folderPlaceCopy';
+import { useAppStore } from '../../../store';
 import { ProjectRowEditor } from './ProjectRowEditor';
 import type { ProjectRowState } from './projectRowState';
 import { ProjectStarToggle } from './ProjectStarToggle';
@@ -37,7 +39,8 @@ export const ProjectLinkCompactRow = ({
   const [isEditorOpen, setIsEditorOpen] = useState(isInitiallyOpen);
   const isRepo = project.kind === 'repo';
   const KindIcon = isRepo ? FolderGit2 : Folder;
-  const isFolderMissing = status?.state === 'missing';
+  const isGone = useAppStore((state) => state.folderPresence[project.id] === 'missing');
+  const isFolderMissing = status?.state === 'missing' || (!isRepo && isGone);
   const description = project.description ?? '';
 
   const rowRef = useRef<HTMLLIElement>(null);
@@ -111,9 +114,9 @@ export const ProjectLinkCompactRow = ({
           )}
         </span>
         {isFolderMissing ? (
-          <span className="flex shrink-0 items-center gap-1 text-meta text-warning">
+          <span className="flex shrink-0 items-center gap-1 text-meta text-danger">
             <TriangleAlert size={ICON_SIZE.control} aria-hidden />
-            Folder not found
+            {folderPlaceCopy.folderMissing}
           </span>
         ) : (
           <span className="flex shrink-0">{state?.mark}</span>

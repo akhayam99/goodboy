@@ -1,5 +1,9 @@
+pub(crate) mod history;
 mod plan;
+mod publish_commit;
+mod publish_entries;
 pub(crate) mod publish_plan;
+mod undo;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -12,6 +16,7 @@ use crate::repo::{has_commit, repo_state, RepoState};
 
 pub(crate) use plan::is_secret_name;
 pub use plan::PlanEntry;
+use undo::Undo;
 
 const DEFAULT_BRANCH: &str = "main";
 const FIRST_COMMIT_MESSAGE: &str = "Initial commit";
@@ -39,6 +44,14 @@ pub enum FolderGitError {
         "{0} looks like it holds secrets and was about to be committed. Nothing was committed"
     )]
     SecretStaged(String),
+    #[error("{0}")]
+    SecretInHistory(String),
+    #[error("{0}")]
+    NotReady(String),
+    #[error("Git has no name and email for this commit. Write them, then retry.")]
+    AuthorMissing,
+    #[error("There are no files to publish yet.")]
+    NothingToPublish,
     #[error("{message}")]
     RollbackFailed { message: String },
     #[error("git failed: {message}")]
@@ -59,6 +72,10 @@ impl FolderGitError {
             FolderGitError::UnknownEntry(_) => "unknown_entry",
             FolderGitError::IgnoreNotApplied(_) => "ignore_not_applied",
             FolderGitError::SecretStaged(_) => "secret_staged",
+            FolderGitError::SecretInHistory(_) => "secret_in_history",
+            FolderGitError::NotReady(_) => "not_ready",
+            FolderGitError::AuthorMissing => "author_missing",
+            FolderGitError::NothingToPublish => "nothing_to_publish",
             FolderGitError::RollbackFailed { .. } => "rollback_failed",
             FolderGitError::Git { .. } => "git",
             FolderGitError::Io(_) => "io",
@@ -71,6 +88,7 @@ impl FolderGitError {
 pub enum PlanStart {
     NoGit,
     NoCommits,
+    Changes,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -132,27 +150,31 @@ pub struct FolderGitProbe {
     pub has_remote_branch: bool,
 }
 
-#[tauri::command]
-pub async fn folder_git_first_commit_plan(path: String) -> Result<FirstCommitPlan, FolderGitError> {
-    tauri::async_runtime::spawn_blocking(move || first_commit_plan_blocking(&path))
+async fn blocking<T, F>(work: F) -> Result<T, FolderGitError>
+where
+    T: Send + 'static,
+    F: FnOnce() -> Result<T, FolderGitError> + Send + 'static,
+{
+    tauri::async_runtime::spawn_blocking(work)
         .await
         .map_err(|error| FolderGitError::Io(std::io::Error::other(error.to_string())))?
+}
+
+#[tauri::command]
+pub async fn folder_git_first_commit_plan(path: String) -> Result<FirstCommitPlan, FolderGitError> {
+    blocking(move || first_commit_plan_blocking(&path)).await
 }
 
 #[tauri::command]
 pub async fn folder_git_make_first_commit(
     args: FirstCommitArgs,
 ) -> Result<FirstCommit, FolderGitError> {
-    tauri::async_runtime::spawn_blocking(move || make_first_commit_blocking(&args))
-        .await
-        .map_err(|error| FolderGitError::Io(std::io::Error::other(error.to_string())))?
+    blocking(move || make_first_commit_blocking(&args)).await
 }
 
 #[tauri::command]
 pub async fn folder_git_author_name(path: String) -> Result<Option<String>, FolderGitError> {
-    tauri::async_runtime::spawn_blocking(move || author_name_blocking(&path))
-        .await
-        .map_err(|error| FolderGitError::Io(std::io::Error::other(error.to_string())))?
+    blocking(move || author_name_blocking(&path)).await
 }
 
 pub(crate) fn author_name_blocking(path: &str) -> Result<Option<String>, FolderGitError> {
@@ -161,9 +183,7 @@ pub(crate) fn author_name_blocking(path: &str) -> Result<Option<String>, FolderG
 
 #[tauri::command]
 pub async fn folder_git_probe(path: String) -> Result<FolderGitProbe, FolderGitError> {
-    tauri::async_runtime::spawn_blocking(move || probe_blocking(&path))
-        .await
-        .map_err(|error| FolderGitError::Io(std::io::Error::other(error.to_string())))?
+    blocking(move || probe_blocking(&path)).await
 }
 
 fn canonical_folder(path: &str) -> Result<PathBuf, FolderGitError> {
@@ -332,73 +352,13 @@ pub(crate) fn first_commit_plan_blocking(path: &str) -> Result<FirstCommitPlan, 
     })
 }
 
-struct Undo {
-    created_git: bool,
-    gitignore: Option<Vec<u8>>,
-    index: Option<Vec<u8>>,
-}
-
-impl Undo {
-    fn capture(root: &Path, start: PlanStart) -> Self {
-        let index = (start == PlanStart::NoCommits)
-            .then(|| std::fs::read(root.join(".git").join("index")).ok())
-            .flatten();
-        Self {
-            created_git: start == PlanStart::NoGit,
-            gitignore: std::fs::read(root.join(".gitignore")).ok(),
-            index,
-        }
-    }
-
-    fn apply(&self, root: &Path, cause: FolderGitError) -> FolderGitError {
-        let mut failures: Vec<String> = Vec::new();
-        if self.created_git {
-            if let Err(error) = std::fs::remove_dir_all(root.join(".git")) {
-                if error.kind() != std::io::ErrorKind::NotFound {
-                    failures.push(format!("could not remove .git: {error}"));
-                }
-            }
-        }
-        if !self.created_git {
-            let index = root.join(".git").join("index");
-            let restored = match self.index.as_ref() {
-                Some(bytes) => std::fs::write(&index, bytes),
-                None => remove_if_present(&index),
-            };
-            if let Err(error) = restored {
-                failures.push(format!("could not restore the git index: {error}"));
-            }
-        }
-        let ignore = root.join(".gitignore");
-        let restored = match self.gitignore.as_ref() {
-            Some(previous) => std::fs::write(&ignore, previous),
-            None => remove_if_present(&ignore),
-        };
-        if let Err(error) = restored {
-            failures.push(format!("could not restore .gitignore: {error}"));
-        }
-        if failures.is_empty() {
-            return cause;
-        }
-        FolderGitError::RollbackFailed {
-            message: format!("{cause}. {} left behind", failures.join(", ")),
-        }
-    }
-}
-
-fn remove_if_present(path: &Path) -> std::io::Result<()> {
-    match std::fs::remove_file(path) {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
-        _ => Ok(()),
-    }
+fn goodboy_line_of(root: &Path) -> Option<String> {
+    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"));
+    (!crate::goodboy_ignore::probe_ignored(root, &home)).then(|| GOODBOY_IGNORE.to_string())
 }
 
 fn ignore_lines(entries: &[PlanEntry], include: &[String], root: &Path) -> Vec<String> {
-    let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("/"));
-    let mut lines: Vec<String> = Vec::new();
-    if !crate::goodboy_ignore::probe_ignored(root, &home) {
-        lines.push(GOODBOY_IGNORE.to_string());
-    }
+    let mut lines: Vec<String> = goodboy_line_of(root).into_iter().collect();
     for entry in entries {
         let is_kept_out = entry.is_left_out && !include.contains(&entry.key);
         if !is_kept_out {
@@ -413,14 +373,12 @@ fn ignore_lines(entries: &[PlanEntry], include: &[String], root: &Path) -> Vec<S
     lines
 }
 
-fn write_ignore(root: &Path, lines: &[String]) -> Result<(), FolderGitError> {
+fn write_ignore(file: &Path, lines: &[String]) -> Result<(), FolderGitError> {
     let entries: Vec<&str> = lines.iter().map(String::as_str).collect();
-    crate::ignore_file::append_ignore_entries(&root.join(".gitignore"), &entries).map_err(
-        |error| match error {
-            crate::ignore_file::IgnoreWriteError::Io(inner) => FolderGitError::Io(inner),
-            other => FolderGitError::Io(std::io::Error::other(other.to_string())),
-        },
-    )?;
+    crate::ignore_file::append_ignore_entries(file, &entries).map_err(|error| match error {
+        crate::ignore_file::IgnoreWriteError::Io(inner) => FolderGitError::Io(inner),
+        other => FolderGitError::Io(std::io::Error::other(other.to_string())),
+    })?;
     Ok(())
 }
 
@@ -465,23 +423,22 @@ fn verify_left_out(
 fn verify_no_secret_staged(root: &Path) -> Result<u32, FolderGitError> {
     let staged = split_paths(&run(root, &["ls-files", "-z", "--cached"])?);
     for path in &staged {
-        let name = path.rsplit('/').next().unwrap_or(path);
-        if plan::is_secret_name(name) {
+        if history::is_secret_path(path) {
             return Err(FolderGitError::SecretStaged(path.clone()));
         }
     }
     Ok(u32::try_from(staged.len()).unwrap_or(u32::MAX))
 }
 
-fn commit(root: &Path, author: &CommitAuthor) -> Result<(), FolderGitError> {
+fn commit(root: &Path, author: &CommitAuthor, message: &str) -> Result<(), FolderGitError> {
     let mut identity: Vec<String> = Vec::new();
     if author.is_fallback {
         identity.push("-c".to_string());
-        identity.push(format!("user.name={FALLBACK_AUTHOR_NAME}"));
+        identity.push(format!("user.name={}", author.name));
         identity.push("-c".to_string());
-        identity.push(format!("user.email={FALLBACK_AUTHOR_EMAIL}"));
+        identity.push(format!("user.email={}", author.email));
     }
-    let tail = ["commit", "--quiet", "-m", FIRST_COMMIT_MESSAGE];
+    let tail = ["commit", "--quiet", "-m", message];
     let plain: Vec<&str> = identity
         .iter()
         .map(String::as_str)
@@ -507,11 +464,14 @@ fn scaffold(
         run(root, &["init", "--quiet"])?;
         run(root, &["symbolic-ref", "HEAD", "refs/heads/main"])?;
     }
-    write_ignore(root, &ignore_lines(&plan.entries, include, root))?;
+    write_ignore(
+        &root.join(".gitignore"),
+        &ignore_lines(&plan.entries, include, root),
+    )?;
     verify_left_out(root, &plan.entries, include)?;
     run(root, &["add", "--all", "--", "."])?;
     let files = verify_no_secret_staged(root)?;
-    commit(root, &plan.author)?;
+    commit(root, &plan.author, FIRST_COMMIT_MESSAGE)?;
     let sha = run(root, &["rev-parse", "HEAD"])?.trim().to_string();
     Ok(FirstCommit {
         root_path: plan.root_path.clone(),
@@ -535,7 +495,7 @@ pub(crate) fn make_first_commit_blocking(
         }
     }
     let root = PathBuf::from(&plan.root_path);
-    let undo = Undo::capture(&root, plan.start);
+    let undo = Undo::capture(&root, plan.start)?;
     scaffold(&root, &plan, &args.include).map_err(|cause| undo.apply(&root, cause))
 }
 
@@ -546,9 +506,10 @@ fn remote_of(root: &Path) -> Option<String> {
         .map(str::trim)
         .find(|name| !name.is_empty())?;
     config_value(root, &format!("remote.{first}.url"))
+        .map(|url| crate::publish::without_password(&url))
 }
 
-fn has_remote_branch(root: &Path) -> Result<bool, FolderGitError> {
+pub(crate) fn has_remote_branch(root: &Path) -> Result<bool, FolderGitError> {
     let refs = run(
         root,
         &["for-each-ref", "--format=%(refname)", "refs/remotes/"],
@@ -606,5 +567,7 @@ pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitErro
     }
 }
 
+#[cfg(test)]
+mod publish_tests;
 #[cfg(test)]
 mod tests;

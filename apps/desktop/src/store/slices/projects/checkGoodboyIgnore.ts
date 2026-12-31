@@ -3,6 +3,7 @@ import type { IsoDateTime, ProjectId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { checkGoodboyIgnoreStatus } from '../../../features/worktree/goodboyIgnore';
 import type { GetFn, SetFn } from './types';
+import { isGitProject } from '../../../shared/lib/isGitProject';
 import { projectById } from './projectIndex';
 
 type Input = {
@@ -14,7 +15,7 @@ const EXPLICIT_MODES = new Set(['this-mac', 'project', 'global']);
 export const checkGoodboyIgnore = (set: SetFn, get: GetFn) => {
   return async ({ projectId }: Input): Promise<void> => {
     const project = projectById(get().projects, projectId);
-    if (project === undefined || project.kind !== 'repo') {
+    if (project === undefined || !isGitProject({ project, probe: get().folderGit[projectId] })) {
       return;
     }
     const status = await checkGoodboyIgnoreStatus({ repoPath: project.rootPath });

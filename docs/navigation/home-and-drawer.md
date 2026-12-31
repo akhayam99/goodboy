@@ -120,18 +120,13 @@ cases), and two levels below them.
 - It stops at 200 folders or 1.5 seconds and says which (`cut`).
 
 **Start a new one** asks a folder name and a location (the last parent folder,
-else home, changed with the system picker). Create makes the folder, a repository on
-`main` with a first commit holding only `.gitignore`, and the workspace named after
-it; outside setup it opens the first lap session, in setup the next step.
+else home, changed with the system picker). Create makes an empty folder and the
+workspace named after it, with no git and no file; outside setup it opens New session
+with that folder picked, in setup the next step.
 
-**The first lap** session shows one notice under its goal, `Not published yet`, with
-**Publish** ([lens-surfaces.md](lens-surfaces.md#the-overview)). Publish opens an
-inline panel: a repository on your own GitHub account (visibility always an explicit
-pick) or any HTTPS or SSH address; with changed files the primary reads **Publish
-and move my work**. When `main` appears on the remote, whoever pushed it, the banner
-becomes the move card; a move in progress has its banner, and a finished one leaves
-a report on the bootstrap session until dismissed. The git pill offers **Publish** on
-a repository with no remote.
+New session says where the work happens, **Works in** and the path, when every
+folder it could use works in place. The folder goes online later, from **Publish** in
+the folder's row or card ([lens-surfaces.md](lens-surfaces.md#the-overview)).
 
 ## Creating a session
 

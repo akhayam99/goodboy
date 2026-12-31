@@ -1,3 +1,4 @@
+use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
 use serde::Serialize;
@@ -25,7 +26,7 @@ const SECRET_EXTENSIONS: &[&str] = &["pem", "key", "p12", "pfx", "jks", "keystor
 
 const ENV_PREFIX: &str = ".env";
 
-const ROOT_SAMPLE: usize = 3;
+pub(super) const ROOT_SAMPLE: usize = 3;
 
 pub(crate) const ROOT_KEY: &str = ".";
 
@@ -65,10 +66,39 @@ pub struct PlanEntry {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct Bucket {
-    kind: EntryKind,
-    key: String,
-    ignore: Vec<String>,
+pub(super) struct Bucket {
+    pub kind: EntryKind,
+    pub key: String,
+    pub ignore: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum RootFiles {
+    Together,
+    OneByOne,
+}
+
+impl PlanEntry {
+    pub(super) fn of(bucket: &Bucket) -> Self {
+        Self {
+            key: bucket.key.clone(),
+            kind: bucket.kind,
+            files: 0,
+            sample: Vec::new(),
+            is_left_out: bucket.kind.is_left_out(),
+            can_toggle: bucket.kind.can_toggle(),
+            is_changed: false,
+            ignore: Vec::new(),
+        }
+    }
+
+    pub(super) fn add_ignore(&mut self, lines: Vec<String>) {
+        for line in lines {
+            if !self.ignore.contains(&line) {
+                self.ignore.push(line);
+            }
+        }
+    }
 }
 
 fn is_secret_reading(name: &str) -> bool {
@@ -107,7 +137,7 @@ fn as_written_too(pattern: String, written: String) -> Vec<String> {
     vec![pattern, written]
 }
 
-fn bucket_of(path: &str, has_goodboy_sessions: bool) -> Bucket {
+pub(super) fn bucket_of(path: &str, has_goodboy_sessions: bool, root_files: RootFiles) -> Bucket {
     let parts: Vec<&str> = path.split('/').filter(|part| !part.is_empty()).collect();
     let first = parts.first().copied().unwrap_or_default();
     let last = parts.last().copied().unwrap_or_default();
@@ -168,7 +198,10 @@ fn bucket_of(path: &str, has_goodboy_sessions: bool) -> Bucket {
     if parts.len() <= 1 {
         return Bucket {
             kind: EntryKind::Included,
-            key: ROOT_KEY.to_string(),
+            key: match root_files {
+                RootFiles::Together => ROOT_KEY.to_string(),
+                RootFiles::OneByOne => path.to_string(),
+            },
             ignore: Vec::new(),
         };
     }
@@ -187,39 +220,28 @@ pub(crate) fn nested_repositories(entries: &[PlanEntry]) -> Vec<String> {
         .collect()
 }
 
+pub(super) fn entry_order(left: &PlanEntry, right: &PlanEntry) -> Ordering {
+    left.kind
+        .cmp(&right.kind)
+        .then((left.key == ROOT_KEY).cmp(&(right.key == ROOT_KEY)))
+        .then(right.files.cmp(&left.files))
+        .then(left.key.cmp(&right.key))
+}
+
 pub(crate) fn plan_entries(paths: &[String], has_goodboy_sessions: bool) -> Vec<PlanEntry> {
     let mut grouped: BTreeMap<(EntryKind, String), PlanEntry> = BTreeMap::new();
     for path in paths {
-        let bucket = bucket_of(path, has_goodboy_sessions);
+        let bucket = bucket_of(path, has_goodboy_sessions, RootFiles::Together);
         let entry = grouped
             .entry((bucket.kind, bucket.key.clone()))
-            .or_insert_with(|| PlanEntry {
-                key: bucket.key.clone(),
-                kind: bucket.kind,
-                files: 0,
-                sample: Vec::new(),
-                is_left_out: bucket.kind.is_left_out(),
-                can_toggle: bucket.kind.can_toggle(),
-                is_changed: false,
-                ignore: Vec::new(),
-            });
-        for line in bucket.ignore {
-            if !entry.ignore.contains(&line) {
-                entry.ignore.push(line);
-            }
-        }
+            .or_insert_with(|| PlanEntry::of(&bucket));
+        entry.add_ignore(bucket.ignore);
         entry.files = entry.files.saturating_add(1);
         if entry.sample.len() < ROOT_SAMPLE {
             entry.sample.push(path.trim_end_matches('/').to_string());
         }
     }
     let mut entries: Vec<PlanEntry> = grouped.into_values().collect();
-    entries.sort_by(|left, right| {
-        left.kind
-            .cmp(&right.kind)
-            .then((left.key == ROOT_KEY).cmp(&(right.key == ROOT_KEY)))
-            .then(right.files.cmp(&left.files))
-            .then(left.key.cmp(&right.key))
-    });
+    entries.sort_by(entry_order);
     entries
 }

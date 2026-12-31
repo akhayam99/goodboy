@@ -4,7 +4,7 @@ use super::{
     apply, prepare, rollback, ApplyArgs, BootstrapError, BootstrapPrepared, FileChange, NotUndone,
     PrepareArgs, RollbackReport,
 };
-use crate::project_folder::create_project_folder;
+use crate::repo::{init_repo_at, InitializedRepo};
 use crate::worktree::{git, git_argv_log, worktrees_parent};
 use std::path::{Path, PathBuf};
 
@@ -52,9 +52,15 @@ fn commit_all(root: &Path, message: &str) {
     git_ok(root, &["commit", "-q", "-m", message]);
 }
 
+fn project_with_a_first_commit(parent: &Path) -> InitializedRepo {
+    let folder = parent.join("cascadia");
+    std::fs::create_dir(&folder).unwrap();
+    init_repo_at(folder.to_str().unwrap()).unwrap()
+}
+
 fn fixture(name: &str) -> Fixture {
     let parent = temp_parent(name);
-    let created = create_project_folder(parent.to_str().unwrap(), "cascadia").unwrap();
+    let created = project_with_a_first_commit(&parent);
     let root = PathBuf::from(created.root_path);
     identity(&root);
     let remote = parent.join("remote.git");
@@ -481,7 +487,7 @@ fn a_clash_with_the_remote_fails_the_apply_and_rolls_back_without_touching_the_f
 #[test]
 fn work_moves_onto_a_remote_main_that_came_from_elsewhere_and_local_main_aligns() {
     let parent = temp_parent("elsewhere");
-    let created = create_project_folder(parent.to_str().unwrap(), "cascadia").unwrap();
+    let created = project_with_a_first_commit(&parent);
     let root = PathBuf::from(created.root_path);
     identity(&root);
     let remote = parent.join("remote.git");
@@ -550,7 +556,7 @@ fn aligning_is_a_no_op_when_goodboy_published_main_itself() {
 #[test]
 fn aligning_leaves_local_main_alone_when_it_holds_more_than_the_first_commit() {
     let parent = temp_parent("diverged");
-    let created = create_project_folder(parent.to_str().unwrap(), "cascadia").unwrap();
+    let created = project_with_a_first_commit(&parent);
     let root = PathBuf::from(created.root_path);
     identity(&root);
     write(&root, "mine.txt", "mine\n");

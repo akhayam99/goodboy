@@ -13,8 +13,8 @@ before anything is mounted writes to a scratch folder,
 Agents can read a project's root folder before it is materialized, but every
 write goes into the scratch folder or a mounted project.
 
-A plain folder (a folder project, no git) is never copied. Its sessions work in
-the folder itself, one writer at a time: a second session that wants to write
+A folder that is not online (kind `folder`, with git or without) is never
+copied. Its sessions work in the folder itself, one writer at a time: a second session that wants to write
 waits and can still read and answer. Nothing Goodboy makes lands inside the
 folder, and a session that already writes in a `<project-root>/sessions/<name>`
 folder keeps it.
@@ -40,12 +40,9 @@ before anything happens. An agent asks like this (the verb lives in
 "$GOODBOY_BIN" query project materialize <name> --reason "<why>"
 ```
 
-A project made with **Start a new project** is the exception until published.
-Its first lap works in the project folder on `main`, and no trigger cuts a
-worktree, because the only commit holds `.gitignore`. Once `main` is on a code
-host, the work left in the folder moves into a session named `bootstrap`, and
-later sessions are ordinary worktrees ([../mounts.md](../mounts.md) → The first
-lap and the bootstrap move).
+A project made with **Start a new one** is a folder like any other: its sessions
+work in it, and nothing cuts a worktree until it is on branches
+([workspaces.md](workspaces.md#where-a-folder-works)).
 
 The branch is named by the workspace template, `<prefix>/<task-id>-<session-slug>`
 by default and `<prefix>/<session-slug>` without a task

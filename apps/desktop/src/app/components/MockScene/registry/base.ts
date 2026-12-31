@@ -199,6 +199,7 @@ import { FixRunScene } from '../scenes/FixRunScene';
 import { CrashReportScene } from '../scenes/audit/ReportScenes';
 import { BrandTileScene } from '../scenes/onboarding/BrandTileScene';
 import { WriterWaitScene } from '../scenes/nogit/WriterWaitScene';
+import { NewFolderSessionScene } from '../scenes/nogit/NewFolderSessionScene';
 import { NOGIT_CHANGES_SCENES } from '../scenes/nogit/changesScenes';
 import { GitLaterScene, type GitLaterState } from '../scenes/nogit/GitLaterScene';
 import { PickScene, type PickSceneState } from '../scenes/nogit/PickScene';
@@ -299,8 +300,12 @@ const GIT_LATER_STATES: ReadonlyArray<GitLaterState> = [
   'none',
   'review',
   'tracked',
-  'detected',
+  'local',
   'empty',
+  'missing',
+  'publish',
+  'publish-secret',
+  'publish-failed',
 ];
 
 const PICK_STATES: ReadonlyArray<PickSceneState> = ['code', 'docs', 'inside', 'big'];
@@ -318,6 +323,10 @@ const NOGIT_SCENES: Readonly<Record<string, ComponentType>> = Object.fromEntries
       render: ({ theme }) => createElement(GitLaterScene, { state, theme }),
     }),
   ),
+  ...themed({
+    id: 'u26-nogit-new-session',
+    render: ({ theme }) => createElement(NewFolderSessionScene, { theme }),
+  }),
   ...PICK_STATES.flatMap((state) =>
     themed({
       id: `u26-nogit-pick-${state}`,

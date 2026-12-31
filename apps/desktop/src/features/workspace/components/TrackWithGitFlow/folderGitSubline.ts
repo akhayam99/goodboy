@@ -1,29 +1,28 @@
 import type { FolderGitProbe } from '@goodboy/types';
+import { computerWord } from '../../../../shared/platform/computerWord';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import type { FolderGitRow } from './folderGitRowOf';
-import { computerWord } from '../../../../shared/platform/computerWord';
 
 type Params = {
   readonly row: FolderGitRow;
   readonly probe: FolderGitProbe | null;
 };
 
-export const folderGitSubline = ({ row, probe }: Params): string => {
+export const folderGitSubline = ({ row, probe }: Params): string | null => {
   switch (row) {
     case 'hidden':
-      return '';
+      return null;
     case 'no-git':
-      return 'Code project. Agents edit files in place, one session at a time.';
+      return 'No git yet.';
     case 'no-commits':
-      return 'A repository with nothing in it yet, so there is no branch to start from. Agents keep editing in place until the first commit.';
-    case 'found':
-      return 'Git was set up here outside the app. Agents keep editing in place until you choose.';
-    case 'in-place':
-      return 'Git is set up here and agents keep editing in place, one session at a time.';
+      return 'No commits yet.';
     case 'inside':
-      return `Inside the repository at ${probe?.rootPath ?? 'a parent folder'}. Agents edit only this folder, in place.`;
+      return `Inside the repository at ${probe?.rootPath ?? 'a parent folder'}. Agents edit only this folder.`;
+    case 'in-place':
     case 'local':
-      return `${pluralize(probe?.commitCount ?? 0, 'commit')}, on this ${computerWord()} only. New sessions get their own branch from ${probe?.branch ?? 'main'}.`;
+      return probe === null || probe.hasRemoteBranch
+        ? null
+        : `${pluralize(probe.commitCount, 'commit')}, on this ${computerWord()} only.`;
     default: {
       const exhaustive: never = row;
       return exhaustive;
