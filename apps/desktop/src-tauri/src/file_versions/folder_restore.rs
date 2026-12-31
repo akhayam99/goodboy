@@ -5,6 +5,7 @@ use std::sync::PoisonError;
 
 use serde::{Deserialize, Serialize};
 
+use super::folder_presence::refuse_missing_folder;
 use super::folder_store::{
     copy_file_into, derived_uuid, folder_lock, has_staging, load_index, locate_folder, mirror_hash,
     open_folder, remove_if_present, stored_name_for, write_json_atomic, FolderPaths, Store,
@@ -274,6 +275,7 @@ pub(super) fn restore_folder_turn(
     {
         return Err(FileVersionsError::StagingAlreadyExists);
     }
+    refuse_missing_folder(&folder.root, &load_index(&folder)?)?;
     let turn = load_turn(&folder, &args.session_id, &args.run_id)?;
     let (pending, changed_since) =
         plan(&folder, select(&folder.root, &turn, &args.relative_paths)?)?;

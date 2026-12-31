@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
@@ -39,6 +39,10 @@ pub struct LeaseSlot {
 impl LeaseSlot {
     fn leave_line(&mut self, holder: &str) {
         self.waiters.retain(|waiting| waiting.id != holder);
+    }
+
+    fn is_used(&self) -> bool {
+        self.holder.is_some() || !self.waiters.is_empty()
     }
 
     fn drop_expired_waiters(&mut self, now: Instant) {
@@ -90,8 +94,6 @@ pub struct WriterLeaseEvent {
     pub holder: String,
     pub reason: &'static str,
 }
-
-const NOT_BUILT_YET: &str = "not built yet";
 
 pub const EVENT_NAME: &str = "worktree_writer_event";
 
@@ -416,13 +418,50 @@ fn release_all(map: &mut LeaseMap, entries: &[WriteSetEntry], holder: &str) -> V
     released
 }
 
+fn take_place_in_line(map: &mut LeaseMap, keys: &[String], holder: &str, now: Instant) {
+    map.retain(|_, slot| {
+        slot.drop_expired_waiters(now);
+        slot.is_used()
+    });
+    let held: HashSet<&String> = map
+        .iter()
+        .filter(|(_, slot)| slot.waiters.iter().any(|waiting| waiting.id == holder))
+        .map(|(key, _)| key)
+        .collect();
+    let is_same_line = held.len() == keys.len() && keys.iter().all(|key| held.contains(key));
+    if !is_same_line {
+        leave_every_line(map, holder);
+    }
+    for key in keys {
+        let slot = map.entry(key.clone()).or_default();
+        match slot.waiters.iter_mut().find(|waiting| waiting.id == holder) {
+            Some(waiting) => waiting.asked_at = now,
+            None => slot.waiters.push(Waiter {
+                id: holder.to_string(),
+                asked_at: now,
+            }),
+        }
+    }
+}
+
+fn leave_every_line(map: &mut LeaseMap, holder: &str) {
+    map.retain(|_, slot| {
+        slot.leave_line(holder);
+        slot.is_used()
+    });
+}
+
 fn acquire_write_set_at(
     map: &mut LeaseMap,
     paths: &[String],
     holder: &str,
     now: Instant,
+    asks: Asks,
 ) -> WriteSetStatus {
     let keys = canonical_keys(paths);
+    if asks == Asks::InLine {
+        take_place_in_line(map, &keys, holder, now);
+    }
     for key in &keys {
         if let Some(blocker) = blocker_at(map, key, holder, now) {
             return WriteSetStatus {
@@ -463,7 +502,62 @@ pub fn acquire_write_set(
     paths: &[String],
     holder: &str,
 ) -> WriteSetStatus {
-    acquire_write_set_at(&mut lock(registry), paths, holder, Instant::now())
+    acquire_write_set_at(
+        &mut lock(registry),
+        paths,
+        holder,
+        Instant::now(),
+        Asks::Once,
+    )
+}
+
+pub fn acquire_write_set_in_line(
+    registry: &WriterLeaseRegistry,
+    paths: &[String],
+    holder: &str,
+) -> WriteSetStatus {
+    acquire_write_set_at(
+        &mut lock(registry),
+        paths,
+        holder,
+        Instant::now(),
+        Asks::InLine,
+    )
+}
+
+fn renew_write_set_at(
+    map: &mut LeaseMap,
+    entries: &[WriteSetEntry],
+    holder: &str,
+    now: Instant,
+) -> bool {
+    let is_held = !entries.is_empty()
+        && entries.iter().all(|entry| {
+            entry
+                .token
+                .as_deref()
+                .is_some_and(|token| holds_in(map, &entry.path, holder, token))
+        });
+    if !is_held {
+        return false;
+    }
+    for entry in entries {
+        if let Some(current) = map
+            .get_mut(&entry.path)
+            .and_then(|slot| slot.holder.as_mut())
+        {
+            current.granted_at = now;
+        }
+    }
+    true
+}
+
+pub fn renew_write_set(
+    registry: &WriterLeaseRegistry,
+    entries: &[WriteSetEntry],
+    holder: &str,
+) -> bool {
+    renew_write_set_at(&mut lock(registry), entries, holder, Instant::now())
 }
 
 pub fn release_write_set(
@@ -637,26 +731,29 @@ pub fn worktree_write_set_acquire(
     paths: Vec<String>,
     holder: String,
     is_in_line: Option<bool>,
-) -> Result<WriteSetStatus, String> {
-    if is_in_line == Some(true) {
-        return Err(NOT_BUILT_YET.to_string());
+) -> WriteSetStatus {
+    match is_in_line {
+        Some(true) => acquire_write_set_in_line(&state.0, &paths, &holder),
+        _ => acquire_write_set(&state.0, &paths, &holder),
     }
-    Ok(acquire_write_set(&state.0, &paths, &holder))
 }
 
 #[tauri::command]
-pub async fn worktree_write_set_cancel(paths: Vec<String>, holder: String) -> Result<(), String> {
-    let _ = (paths, holder);
-    Err(NOT_BUILT_YET.to_string())
+pub async fn worktree_write_set_cancel(
+    state: State<'_, WriterLeases>,
+    holder: String,
+) -> Result<(), String> {
+    leave_every_line(&mut lock(&state.0), &holder);
+    Ok(())
 }
 
 #[tauri::command]
 pub async fn worktree_write_set_renew(
+    state: State<'_, WriterLeases>,
     entries: Vec<WriteSetEntry>,
     holder: String,
 ) -> Result<bool, String> {
-    let _ = (entries, holder);
-    Err(NOT_BUILT_YET.to_string())
+    Ok(renew_write_set(&state.0, &entries, &holder))
 }
 
 #[tauri::command]
@@ -1171,6 +1268,7 @@ mod tests {
             &paths(&["/repo/one", "/repo/.git"]),
             "agent-1",
             Instant::now(),
+            Asks::Once,
         );
         assert!(status.is_granted);
         assert_eq!(status.blocked_path, None);
@@ -1194,6 +1292,7 @@ mod tests {
             &paths(&["/repo/one", "/repo/two", "/repo/three"]),
             "agent-2",
             Instant::now(),
+            Asks::Once,
         );
         assert!(!denied.is_granted);
         assert!(denied.entries.is_empty());
@@ -1212,6 +1311,7 @@ mod tests {
             &paths(&["/repo/one", "/repo/two"]),
             "agent-1",
             Instant::now(),
+            Asks::Once,
         );
         let released = release_all(&mut map, &first.entries[..1], "agent-1");
         assert_eq!(released, vec!["/repo/one".to_string()]);
@@ -1233,6 +1333,7 @@ mod tests {
             &paths(&["/repo/wt-a", "/repo/.git"]),
             "agent-1",
             Instant::now(),
+            Asks::Once,
         );
         assert!(first.is_granted);
         let second = acquire_write_set_at(
@@ -1240,6 +1341,7 @@ mod tests {
             &paths(&["/repo/wt-b", "/repo/.git"]),
             "agent-2",
             Instant::now(),
+            Asks::Once,
         );
         assert!(!second.is_granted);
         assert_eq!(second.blocked_path.as_deref(), Some("/repo/.git"));
@@ -1254,12 +1356,14 @@ mod tests {
             &paths(&["/repo/wt-a", "/repo/.git"]),
             "agent-1",
             Instant::now(),
+            Asks::Once,
         );
         let other = acquire_write_set_at(
             &mut map,
             &paths(&["/other/wt", "/other/.git"]),
             "agent-2",
             Instant::now(),
+            Asks::Once,
         );
         assert!(other.is_granted);
     }
@@ -1272,6 +1376,7 @@ mod tests {
             &paths(&["/repo/two", "/repo/one", "/repo/two"]),
             "agent-1",
             Instant::now(),
+            Asks::Once,
         );
         assert_eq!(status.entries.len(), 2);
         assert_eq!(status.entries[0].path, "/repo/one");
@@ -1292,6 +1397,7 @@ mod tests {
             &paths(&["/repo/one", "/repo/.git"]),
             "agent-1",
             Instant::now(),
+            Asks::Once,
         );
         assert!(!denied.is_granted);
         assert_eq!(denied.blocked_by.as_deref(), Some("resolver-b"));
@@ -1373,12 +1479,14 @@ mod tests {
             &paths(&["/repo/one", "/repo/.git"]),
             "agent-1",
             start,
+            Asks::Once,
         );
         let early = acquire_write_set_at(
             &mut map,
             &paths(&["/repo/.git"]),
             "agent-2",
             start + UNBOUND_LEASE_STEAL_AFTER - Duration::from_secs(1),
+            Asks::Once,
         );
         assert!(!early.is_granted);
         let stolen = acquire_write_set_at(
@@ -1386,6 +1494,7 @@ mod tests {
             &paths(&["/repo/.git"]),
             "agent-2",
             start + UNBOUND_LEASE_STEAL_AFTER,
+            Asks::Once,
         );
         assert!(stolen.is_granted);
     }
@@ -1457,5 +1566,106 @@ mod tests {
             "a window that closed still stands in line"
         );
         assert!(acquire_at(&mut map, "/repo/one", "attempt-c", None, later, Asks::Once).is_granted);
+    }
+
+    fn ask_in_line(
+        map: &mut LeaseMap,
+        values: &[&str],
+        holder: &str,
+        now: Instant,
+    ) -> WriteSetStatus {
+        acquire_write_set_at(map, &paths(values), holder, now, Asks::InLine)
+    }
+
+    #[test]
+    fn the_first_in_line_gets_the_whole_set() {
+        let mut map = LeaseMap::new();
+        let now = Instant::now();
+        let writing = ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-1", now);
+        let first = ask_in_line(&mut map, &["/work/two", "/work/three"], "agent-2", now);
+        let second = ask_in_line(&mut map, &["/work/three"], "agent-3", now);
+        assert!(writing.is_granted);
+        assert_eq!(first.blocked_by.as_deref(), Some("agent-1"));
+        assert_eq!(second.blocked_by.as_deref(), Some("agent-2"));
+
+        release_all(&mut map, &writing.entries, "agent-1");
+
+        assert!(!ask_in_line(&mut map, &["/work/three"], "agent-3", now).is_granted);
+        let next = ask_in_line(&mut map, &["/work/two", "/work/three"], "agent-2", now);
+        assert!(next.is_granted);
+        assert_eq!(next.entries.len(), 2);
+        release_all(&mut map, &next.entries, "agent-2");
+        assert!(ask_in_line(&mut map, &["/work/three"], "agent-3", now).is_granted);
+    }
+
+    #[test]
+    fn two_sets_that_cross_never_wait_for_each_other() {
+        let mut map = LeaseMap::new();
+        let now = Instant::now();
+        let writing = ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-1", now);
+        ask_in_line(&mut map, &["/work/one"], "agent-2", now);
+        ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-3", now);
+        ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-2", now);
+        release_all(&mut map, &writing.entries, "agent-1");
+
+        assert!(!ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-2", now).is_granted);
+        assert!(ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-3", now).is_granted);
+    }
+
+    #[test]
+    fn who_leaves_the_line_blocks_nobody() {
+        let mut map = LeaseMap::new();
+        let now = Instant::now();
+        let writing = ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-1", now);
+        ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-2", now);
+        ask_in_line(&mut map, &["/work/two"], "agent-3", now);
+        release_all(&mut map, &writing.entries, "agent-1");
+        assert!(!ask_in_line(&mut map, &["/work/two"], "agent-3", now).is_granted);
+
+        leave_every_line(&mut map, "agent-2");
+
+        assert!(ask_in_line(&mut map, &["/work/two"], "agent-3", now).is_granted);
+        assert!(!map.contains_key("/work/one"));
+    }
+
+    #[test]
+    fn a_renewed_lease_is_not_stolen() {
+        let mut map = LeaseMap::new();
+        let start = Instant::now();
+        let copying = ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-1", start);
+        let almost = start + UNBOUND_LEASE_STEAL_AFTER - Duration::from_secs(1);
+        assert!(renew_write_set_at(
+            &mut map,
+            &copying.entries,
+            "agent-1",
+            almost
+        ));
+
+        let later = start + UNBOUND_LEASE_STEAL_AFTER + Duration::from_secs(30);
+
+        assert!(!ask_in_line(&mut map, &["/work/one"], "agent-2", later).is_granted);
+        assert!(renew_write_set_at(
+            &mut map,
+            &copying.entries,
+            "agent-1",
+            later
+        ));
+    }
+
+    #[test]
+    fn a_silent_one_is() {
+        let mut map = LeaseMap::new();
+        let start = Instant::now();
+        let copying = ask_in_line(&mut map, &["/work/one", "/work/two"], "agent-1", start);
+        let later = start + UNBOUND_LEASE_STEAL_AFTER;
+
+        assert!(ask_in_line(&mut map, &["/work/one"], "agent-2", later).is_granted);
+        assert!(!renew_write_set_at(
+            &mut map,
+            &copying.entries,
+            "agent-1",
+            later
+        ));
+        assert!(!renew_write_set_at(&mut map, &[], "agent-1", later));
     }
 }

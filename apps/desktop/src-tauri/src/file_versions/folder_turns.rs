@@ -4,11 +4,14 @@ use std::sync::PoisonError;
 
 use serde::{Deserialize, Serialize};
 
+use super::folder_left_out::{is_still_there, read_hash, LeftOut, Read, UNREADABLE};
+use super::folder_presence::refuse_missing_folder;
+use super::folder_progress::{first_copy_of, FirstCopyProgress};
 use super::folder_store::{
-    copy_file_into, copy_into_mirror, derived_uuid, folder_lock, has_staging, is_cancelled,
-    load_index, locate_folder, mirror_hash, open_folder, read_json, remove_if_present,
-    stored_name_for, sync_mirror, walk_folder, write_index, write_json_atomic, CopyMethod,
-    FolderPaths, FolderSkip, IndexEntry, Store,
+    add_skip, copy_file_into, copy_into_mirror, derived_uuid, folder_lock, has_staging,
+    is_cancelled, load_index, locate_folder, mirror_hash, open_folder, read_json,
+    remove_if_present, stored_name_for, sync_mirror, walk_folder, write_index, write_json_atomic,
+    CopyMethod, FolderPaths, FolderSkip, IndexEntry, Store,
 };
 use super::{FileVersionsError, FinalizedVersion, DEFAULT_SIZE_CAP_BYTES};
 
@@ -69,6 +72,8 @@ pub(super) struct StagingRecord {
     pub(super) folder_path: String,
     pub(super) folder_id: Option<String>,
     pub(super) started_at_ms: i64,
+    #[serde(default)]
+    pub(super) left_out: LeftOut,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -81,6 +86,7 @@ pub struct FolderStatus {
     pub(super) kept_bytes: u64,
     pub(super) skipped: Vec<FolderSkip>,
     pub(super) method: Option<CopyMethod>,
+    pub(super) first_copy: Option<FirstCopyProgress>,
 }
 
 #[derive(Debug, Serialize)]
@@ -182,6 +188,7 @@ fn status_of(
         kept_bytes: index.kept_bytes(),
         skipped: index.skipped,
         method,
+        first_copy: first_copy_of(&folder.key),
     })
 }
 
@@ -196,6 +203,7 @@ pub(super) fn prepare_folder(
         return status_of(&folder, None);
     }
     let mut index = load_index(&folder)?;
+    refuse_missing_folder(&folder.root, &index)?;
     if args.folder_id.is_some() {
         index.folder_id = args.folder_id;
     }
@@ -272,6 +280,7 @@ pub(super) fn begin_folder_turn(
         )?);
     }
     let mut index = load_index(&folder)?;
+    refuse_missing_folder(&folder.root, &index)?;
     let was_ready = index.is_ready;
     if args.folder_id.is_some() {
         index.folder_id = args.folder_id.clone();
@@ -288,6 +297,7 @@ pub(super) fn begin_folder_turn(
         folder_path: folder.root.to_string_lossy().into_owned(),
         folder_id: index.folder_id.clone(),
         started_at_ms: crate::util::now_ms(),
+        left_out: outcome.left_out,
     };
     write_json_atomic(&folder.staging_path(&args.run_id), &record)?;
     Ok(FolderBeginResult {
@@ -295,7 +305,7 @@ pub(super) fn begin_folder_turn(
         was_ready,
         copied: outcome.copied,
         method: outcome.method,
-        skipped: walk.skipped,
+        skipped: index.skipped,
         recovered,
     })
 }
@@ -338,6 +348,28 @@ struct Planned {
     source: Option<std::path::PathBuf>,
 }
 
+fn deleted_file(
+    folder: &FolderPaths,
+    relative: &str,
+    entry: &IndexEntry,
+) -> Result<Planned, FileVersionsError> {
+    Ok(Planned {
+        change: TurnChange {
+            relative_path: relative.to_string(),
+            change: ChangeKind::Deleted,
+            before_hash: Some(mirror_hash(folder, relative, entry)?),
+            after_hash: None,
+            before_size_bytes: Some(entry.stat.size_bytes),
+            after_size_bytes: None,
+            version_id: None,
+            stored_name: None,
+            is_pruned: false,
+        },
+        entry: None,
+        source: None,
+    })
+}
+
 fn finalize_locked(
     store: &Store,
     folder: &FolderPaths,
@@ -373,29 +405,34 @@ fn finalize_locked(
         .collect();
     let mut planned: Vec<Planned> = Vec::new();
     let mut refreshed: Vec<(String, IndexEntry)> = Vec::new();
+    let mut unknown_before: Vec<&super::folder_store::WalkFile> = Vec::new();
+    let mut skipped = walk.skipped.clone();
     for (relative, entry) in &index.entries {
         let Some(file) = live.get(relative.as_str()) else {
-            planned.push(Planned {
-                change: TurnChange {
-                    relative_path: relative.clone(),
-                    change: ChangeKind::Deleted,
-                    before_hash: Some(mirror_hash(folder, relative, entry)?),
-                    after_hash: None,
-                    before_size_bytes: Some(entry.stat.size_bytes),
-                    after_size_bytes: None,
-                    version_id: None,
-                    stored_name: None,
-                    is_pruned: false,
-                },
-                entry: None,
-                source: None,
-            });
+            if !is_still_there(&folder.root, relative) {
+                planned.push(deleted_file(folder, relative, entry)?);
+            }
             continue;
         };
+        if let Some(left_out) = record.left_out.reason_of(relative) {
+            add_skip(&mut skipped, left_out.relative_path, left_out.reason);
+            unknown_before.push(file);
+            continue;
+        }
         if file.stat == entry.stat {
             continue;
         }
-        let after = super::hash_file(&file.path)?;
+        let after = match read_hash(&file.path) {
+            Read::Hash(hash) => hash,
+            Read::Gone => {
+                planned.push(deleted_file(folder, relative, entry)?);
+                continue;
+            }
+            Read::Unreadable => {
+                add_skip(&mut skipped, relative, UNREADABLE);
+                continue;
+            }
+        };
         let before = mirror_hash(folder, relative, entry)?;
         if after == before {
             refreshed.push((
@@ -430,12 +467,25 @@ fn finalize_locked(
         if index.entries.contains_key(&file.relative_path) {
             continue;
         }
+        if let Some(left_out) = record.left_out.reason_of(&file.relative_path) {
+            add_skip(&mut skipped, left_out.relative_path, left_out.reason);
+            unknown_before.push(file);
+            continue;
+        }
+        let after = match read_hash(&file.path) {
+            Read::Hash(hash) => hash,
+            Read::Gone => continue,
+            Read::Unreadable => {
+                add_skip(&mut skipped, &file.relative_path, UNREADABLE);
+                continue;
+            }
+        };
         planned.push(Planned {
             change: TurnChange {
                 relative_path: file.relative_path.clone(),
                 change: ChangeKind::Added,
                 before_hash: None,
-                after_hash: Some(super::hash_file(&file.path)?),
+                after_hash: Some(after),
                 before_size_bytes: None,
                 after_size_bytes: Some(file.stat.size_bytes),
                 version_id: None,
@@ -449,6 +499,7 @@ fn finalize_locked(
             source: Some(file.path.clone()),
         });
     }
+    refuse_missing_folder(&folder.root, &index)?;
     planned.sort_by(|left, right| left.change.relative_path.cmp(&right.change.relative_path));
     let session_store = store.session_store(session_id);
     for item in &mut planned {
@@ -476,7 +527,7 @@ fn finalize_locked(
         started_at_ms: record.started_at_ms,
         finished_at_ms: crate::util::now_ms(),
         changes: planned.iter().map(|item| item.change.clone()).collect(),
-        skipped: walk.skipped.clone(),
+        skipped: skipped.clone(),
     };
     if !manifest.changes.is_empty() {
         write_json_atomic(&folder.turn_path(session_id, run_id), &manifest)?;
@@ -501,7 +552,18 @@ fn finalize_locked(
     for (relative, entry) in refreshed {
         index.entries.insert(relative, entry);
     }
-    index.skipped = walk.skipped;
+    for file in unknown_before {
+        if copy_into_mirror(folder, &file.path, &file.relative_path).is_ok() {
+            index.entries.insert(
+                file.relative_path.clone(),
+                IndexEntry {
+                    stat: file.stat,
+                    content_hash: None,
+                },
+            );
+        }
+    }
+    index.skipped = skipped;
     write_index(folder, &index)?;
     remove_if_present(&folder.staging_path(run_id))?;
     let turn = (!manifest.changes.is_empty()).then_some(manifest);

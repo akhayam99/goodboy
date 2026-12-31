@@ -241,7 +241,9 @@ quiet for 5 minutes gets an **Ask the agent what blocks it** suggestion
 - **Startup sweep.** Tagged `turn`, `chat`, `planner`, `summary` and `probe`
   processes whose app is dead (pid gone or start time changed) and whose parent
   is 1 are stopped (`sweep_orphans`). Scripts and terminals are left alone. The
-  count goes to the log and the `orphans-swept` event.
+  count goes to the log and the `orphans-swept` event. `orphans_sweep_wait`
+  answers when it ended, also with zero, and `file_versions_folder_begin`
+  waits for it: an old agent must be dead before its turn is closed.
 - **Boot reconcile.** One statement marks every `running` agent row whose run
   is not live as stopped, or as done when its work was delivered (`reconcileGhostAgents`), in all workspaces. Runs the
   backend holds, runs this window can reattach to, and runs with an unanswered

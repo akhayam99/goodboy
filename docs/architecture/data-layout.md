@@ -99,7 +99,8 @@ and older builds never read this one.
 - `mirror/`: a copy of the folder (an APFS clone where possible) as of the
   last writing turn's begin or end; `index.json` its size, time and hash per
   file.
-- `staging/<run-id>.json`: a turn that began and is not saved yet.
+- `staging/<run-id>.json`: a turn that began and is not saved yet, with the
+  files its first save left out (`left_out`).
 - `turns/<session-id>/<run-id>.json`: each turn's added, modified and deleted
   files with before and after hashes, and each restore. Before copies go to
   `file-versions/<session-id>/` with their rows.
@@ -107,9 +108,21 @@ and older builds never read this one.
 Limits:
 
 - **Not versioned:** files over 15 MB, links, the folders of
-  `reproducible_dirs` ([rust-modules.md](rust-modules.md)), `.git`,
+  `reproducible_dirs` ([rust-modules.md](rust-modules.md)), so nothing in a
+  folder called `build`, `dist`, `out`, `target` or in a tool cache, `.git`,
   the files a system leaves behind (`SYSTEM_FILES`) and older sessions'
   `sessions/` folders.
+- **Left out, never deleted.** A file or folder that cannot be read, or that
+  is only in the cloud on a Mac (`SF_DATALESS`, never downloaded), is left
+  out and the turn goes on (`folder_left_out.rs`). Its last copy stays in the
+  mirror. A file is listed as deleted only when the disk says it is not
+  there. One left out at the begin is never listed as added, because an undo
+  would remove the only copy.
+- **A missing folder** (`folder_presence.rs`) is a path that is gone, or the
+  root of a disk that had files and is now empty with no disk behind it.
+  Begin, finalize, restore and prepare refuse it, so the staged turn stays
+  open and nothing reads as deleted. A folder an agent emptied is not
+  missing: its turn is saved and can be undone.
 - **Size.** Past 100,000 files or 8 GB, a folder keeps its first files and the
   turn's `skipped` list carries one `folder_limit` entry with `omitted`.
 - **Pruning.** A session's versions drop 30 days after it ends (archived or

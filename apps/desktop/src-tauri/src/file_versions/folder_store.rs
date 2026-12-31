@@ -7,6 +7,12 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+use super::folder_left_out::{
+    is_cloud_only, is_in_skipped_folder, is_skipped_folder, is_still_there, save_in_mirror,
+    LeftOut, Saved, CLOUD_ONLY, FOLDER_LIMIT, UNREADABLE,
+};
+use super::folder_presence::is_disk_root;
+use super::folder_progress::FirstCopy;
 use super::FileVersionsError;
 
 pub(super) const FOLDER_VERSIONS_DIR: &str = "folder-versions";
@@ -156,6 +162,8 @@ pub(super) struct FolderIndex {
     pub(super) is_ready: bool,
     pub(super) entries: BTreeMap<String, IndexEntry>,
     pub(super) skipped: Vec<FolderSkip>,
+    #[serde(default)]
+    pub(super) is_disk_root: Option<bool>,
 }
 
 impl FolderIndex {
@@ -183,12 +191,14 @@ pub(super) struct WalkFile {
 pub(super) struct Walk {
     pub(super) files: Vec<WalkFile>,
     pub(super) skipped: Vec<FolderSkip>,
+    pub(super) left_out: LeftOut,
     pub(super) total_bytes: u64,
 }
 
 pub(super) struct SyncOutcome {
     pub(super) copied: usize,
     pub(super) method: Option<CopyMethod>,
+    pub(super) left_out: LeftOut,
 }
 
 fn locks() -> &'static Mutex<HashMap<String, Arc<Mutex<()>>>> {
@@ -321,6 +331,7 @@ pub(super) fn load_index(folder: &FolderPaths) -> Result<FolderIndex, FileVersio
         is_ready: false,
         entries: BTreeMap::new(),
         skipped: Vec::new(),
+        is_disk_root: None,
     };
     match read_json::<FolderIndex>(&folder.index_path()) {
         Ok(Some(index)) => Ok(index),
@@ -427,6 +438,7 @@ pub(super) fn copy_into_mirror(
 }
 
 fn push_skip(walk: &mut Walk, relative_path: String, reason: &str, size_bytes: Option<u64>) {
+    walk.left_out.note(&relative_path, reason);
     if walk.skipped.len() >= MAX_SKIPPED {
         return;
     }
@@ -436,6 +448,29 @@ fn push_skip(walk: &mut Walk, relative_path: String, reason: &str, size_bytes: O
         size_bytes,
         omitted: None,
     });
+}
+
+pub(super) fn add_skip(skipped: &mut Vec<FolderSkip>, relative_path: &str, reason: &str) {
+    let is_known = skipped
+        .iter()
+        .any(|skip| skip.relative_path == relative_path);
+    if is_known || skipped.len() >= MAX_SKIPPED {
+        return;
+    }
+    let at = skipped.partition_point(|skip| skip.relative_path.as_str() < relative_path);
+    skipped.insert(
+        at,
+        FolderSkip {
+            relative_path: relative_path.to_string(),
+            reason: reason.to_string(),
+            size_bytes: None,
+            omitted: None,
+        },
+    );
+}
+
+pub(super) fn is_silent_file(name: &str) -> bool {
+    SILENT_FILES.contains(&name) || crate::reproducible_dirs::system_file_of(name).is_some()
 }
 
 fn link_reason(root: &Path, path: &Path) -> &'static str {
@@ -458,12 +493,23 @@ pub(super) fn walk_folder_within(
     size_cap_bytes: u64,
     max_files: usize,
 ) -> Result<Walk, FileVersionsError> {
+    walk_folder_where(root, size_cap_bytes, max_files, &is_cloud_only)
+}
+
+pub(super) fn walk_folder_where(
+    root: &Path,
+    size_cap_bytes: u64,
+    max_files: usize,
+    is_only_in_the_cloud: &dyn Fn(&fs::Metadata) -> bool,
+) -> Result<Walk, FileVersionsError> {
     let mut walk = Walk {
         files: Vec::new(),
         skipped: Vec::new(),
+        left_out: LeftOut::default(),
         total_bytes: 0,
     };
     let mut first_over_limit: Option<String> = None;
+    let mut cloud_files = 0usize;
     let mut omitted_by_limit: u64 = 0;
     let mut stack = vec![root.to_path_buf()];
     while let Some(dir) = stack.pop() {
@@ -474,7 +520,7 @@ pub(super) fn walk_folder_within(
                 push_skip(
                     &mut walk,
                     super::relative_path(root, &dir)?,
-                    "unreadable",
+                    UNREADABLE,
                     None,
                 );
                 continue;
@@ -488,7 +534,7 @@ pub(super) fn walk_folder_within(
             let name = entry.file_name().to_string_lossy().into_owned();
             let relative = super::relative_path(root, &path)?;
             let Ok(metadata) = fs::symlink_metadata(&path) else {
-                push_skip(&mut walk, relative, "unreadable", None);
+                push_skip(&mut walk, relative, UNREADABLE, None);
                 continue;
             };
             let kind = metadata.file_type();
@@ -501,8 +547,12 @@ pub(super) fn walk_folder_within(
                 if SILENT_FOLDERS.contains(&name.as_str()) {
                     continue;
                 }
-                if crate::reproducible_dirs::is_skipped_in_walk(name.as_str()) {
+                if is_skipped_folder(&name) {
                     push_skip(&mut walk, relative, "skipped_folder", None);
+                    continue;
+                }
+                if is_only_in_the_cloud(&metadata) {
+                    push_skip(&mut walk, relative, CLOUD_ONLY, None);
                     continue;
                 }
                 if is_session_folder(&path) {
@@ -512,9 +562,7 @@ pub(super) fn walk_folder_within(
                 subfolders.push(path);
                 continue;
             }
-            let is_silent = SILENT_FILES.contains(&name.as_str())
-                || crate::reproducible_dirs::system_file_of(&name).is_some();
-            if is_silent {
+            if is_silent_file(&name) {
                 continue;
             }
             if !kind.is_file() {
@@ -526,14 +574,21 @@ pub(super) fn walk_folder_within(
                 push_skip(&mut walk, relative, "too_large", Some(size));
                 continue;
             }
+            let is_cloud_file = is_only_in_the_cloud(&metadata);
             if first_over_limit.is_some()
-                || walk.files.len() >= max_files
+                || walk.files.len() + cloud_files >= max_files
                 || walk.total_bytes + size > MAX_FOLDER_BYTES
             {
                 omitted_by_limit += 1;
                 if first_over_limit.is_none() {
+                    walk.left_out.note_limit(&relative);
                     first_over_limit = Some(relative);
                 }
+                continue;
+            }
+            if is_cloud_file {
+                cloud_files += 1;
+                push_skip(&mut walk, relative, CLOUD_ONLY, None);
                 continue;
             }
             walk.total_bytes += size;
@@ -549,7 +604,7 @@ pub(super) fn walk_folder_within(
     if let Some(relative_path) = first_over_limit {
         walk.skipped.push(FolderSkip {
             relative_path,
-            reason: "folder_limit".to_string(),
+            reason: FOLDER_LIMIT.to_string(),
             size_bytes: None,
             omitted: Some(omitted_by_limit),
         });
@@ -586,7 +641,10 @@ pub(super) fn sync_mirror(
     let stale: Vec<String> = index
         .entries
         .keys()
-        .filter(|key| !live.contains(key.as_str()))
+        .filter(|key| {
+            !live.contains(key.as_str())
+                && (is_in_skipped_folder(key) || !is_still_there(&folder.root, key))
+        })
         .cloned()
         .collect();
     for relative in stale {
@@ -595,7 +653,11 @@ pub(super) fn sync_mirror(
     }
     let mut copied = 0usize;
     let mut method = None;
-    for file in &walk.files {
+    let mut left_out = walk.left_out.clone();
+    let mut skipped = walk.skipped.clone();
+    let first_copy = FirstCopy::start(folder, index.is_ready, walk.files.len());
+    for (seen, file) in walk.files.iter().enumerate() {
+        first_copy.report(seen);
         let mirror = folder.mirror_path(&file.relative_path);
         let is_current = index
             .entries
@@ -604,13 +666,17 @@ pub(super) fn sync_mirror(
         if is_current {
             continue;
         }
-        match copy_into_mirror(folder, &file.path, &file.relative_path) {
-            Ok(used) => method = Some(used),
-            Err(FileVersionsError::Io(error)) if error.kind() == std::io::ErrorKind::NotFound => {
+        match save_in_mirror(folder, file)? {
+            Saved::Copied(used) => method = Some(used),
+            Saved::Gone => {
                 index.entries.remove(&file.relative_path);
                 continue;
             }
-            Err(error) => return Err(error),
+            Saved::Unreadable => {
+                left_out.note(&file.relative_path, UNREADABLE);
+                add_skip(&mut skipped, &file.relative_path, UNREADABLE);
+                continue;
+            }
         }
         index.entries.insert(
             file.relative_path.clone(),
@@ -628,9 +694,14 @@ pub(super) fn sync_mirror(
             return Err(FileVersionsError::Cancelled);
         }
     }
-    index.skipped = walk.skipped.clone();
+    index.skipped = skipped;
+    index.is_disk_root = Some(is_disk_root(&folder.root));
     write_index(folder, index)?;
-    Ok(SyncOutcome { copied, method })
+    Ok(SyncOutcome {
+        copied,
+        method,
+        left_out,
+    })
 }
 
 pub(super) fn derived_uuid(parts: &[&str]) -> String {
