@@ -120,11 +120,11 @@ Limits:
 ## Outside the folder
 
 A session working on a repository gets its own git worktree in the
-repository's `.goodboy/worktrees/` folder, and can have several of one project
-([mounts.md](../mounts.md)). `worktree_roots` remembers every repository that
+repository's `.goodboy/worktrees/` folder, or in the folder the person chose in
+Storage, and can have several of one project ([mounts.md](../mounts.md)). `worktree_roots` remembers every repository that
 ever held one, even after its project or workspace is gone, and the storage
-scan only looks inside `<repo>/.goodboy/worktrees/` of those roots. Sizes count
-allocated blocks, like Finder's "size on disk".
+scan only looks inside `<repo>/.goodboy/worktrees/` of those roots and inside
+their own folder in every place that was ever chosen. Sizes count allocated blocks, like Finder's "size on disk".
 
 A folder project can still hold `<project-root>/sessions/` from an older build.
 A new session writes in the project folder itself and adds nothing there.

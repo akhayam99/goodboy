@@ -1527,3 +1527,6 @@ workspace-switcher-long
 workspace-switcher-many
 workspace-switcher-one
 workspace-switcher-two
+worktree-place-away
+worktree-place-chosen
+worktree-place-default

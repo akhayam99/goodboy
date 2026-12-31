@@ -98,6 +98,11 @@ fn inspect_one(
     run_git: RunGit<'_>,
 ) -> WorktreeInspection {
     let worktree_path = Path::new(requested);
+    if super::places::is_away(worktree_path) {
+        return WorktreeInspection::PlaceAway {
+            path: requested.to_string(),
+        };
+    }
     if !worktree_path.exists() {
         return WorktreeInspection::Missing {
             path: requested.to_string(),

@@ -178,6 +178,7 @@ export type MountRecoveryCode =
   | 'directory-busy'
   | 'directory-occupied'
   | 'mount-missing'
+  | 'place-away'
   | 'project-missing'
   | 'repository-unavailable'
   | 'revision-conflict'

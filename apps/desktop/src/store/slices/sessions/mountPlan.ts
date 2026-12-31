@@ -52,20 +52,19 @@ type Params = {
   readonly repoBranches?: ReadonlyArray<string>;
   readonly knownBranches?: ReadonlyArray<string>;
   readonly dirName?: string;
+  readonly parentDir?: string;
 };
 
-type PathParams = {
+type PathParams = Pick<Params, 'dirName' | 'mountId' | 'parentDir'> & {
   readonly project: Project;
-  readonly mountId: MountId;
-  readonly dirName?: string;
 };
 
-const targetPathFor = ({ project, mountId, dirName }: PathParams): string => {
+const targetPathFor = ({ project, mountId, dirName, parentDir }: PathParams): string => {
   if (project.kind !== 'repo') {
     return project.rootPath;
   }
   return joinPath({
-    base: worktreesParentOf({ rootPath: project.rootPath }),
+    base: parentDir ?? worktreesParentOf({ rootPath: project.rootPath }),
     parts: [dirName ?? mountDirName({ mountId })],
   });
 };
@@ -79,6 +78,7 @@ export const mountPlan = ({
   repoBranches = [],
   knownBranches,
   dirName,
+  parentDir,
 }: Params): MountPlan | null => {
   const session =
     sessionById(state.sessions, sessionId) ??
@@ -162,7 +162,7 @@ export const mountPlan = ({
     isAdoptedFromGoal: goalBranch !== null && adoptedBranch === goalBranch,
     goalBranches: goalMatch.kind === 'many' ? goalMatch.branches : [],
     baseBranch: project.kind === 'repo' ? (project.baseBranch ?? null) : null,
-    targetPath: targetPathFor({ project, mountId, dirName }),
+    targetPath: targetPathFor({ project, mountId, dirName, parentDir }),
     takenBranches,
   };
 };

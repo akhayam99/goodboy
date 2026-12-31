@@ -95,6 +95,7 @@ beforeEach(async () => {
     worktree_list_branch_names: () => h.listBranchNames({ repoPath: repoProject.rootPath }),
     session_dir_exists: false,
     worktree_branch_holder: null,
+    worktree_new_parent: `${repoProject.rootPath}/.goodboy/worktrees`,
   });
   h.listBranchNames.mockReset();
   useAppStore.setState({
@@ -184,6 +185,23 @@ type CreateParams = {
 };
 
 describe('useMountPreflight', () => {
+  it('shows the folder in the place that was chosen for new worktrees', async () => {
+    stubStoryInvoke({
+      worktree_list_branch_names: ['main'],
+      session_dir_exists: false,
+      worktree_new_parent: '/Volumes/Fast/worktrees/1a2b3c4d',
+    });
+
+    const { result } = renderHook(() =>
+      useMountPreflight({ sessionId: SID, project: repoProject }),
+    );
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+
+    expect(result.current.preflight?.targetPath).toMatch(
+      /^\/Volumes\/Fast\/worktrees\/1a2b3c4d\/gb-[0-9a-z]{6}$/,
+    );
+  });
+
   it('confirms the allocated folder and creates that exact folder after a collision', async () => {
     let probes = 0;
     const create = vi.fn(({ args }: CreateParams) => ({
@@ -193,6 +211,7 @@ describe('useMountPreflight', () => {
     }));
     stubStoryInvoke({
       worktree_list_branch_names: [],
+      worktree_new_parent: `${repoProject.rootPath}/.goodboy/worktrees`,
       session_dir_exists: () => {
         probes += 1;
         return probes === 1;
@@ -313,6 +332,7 @@ describe('useMountPreflight', () => {
     withGoal({ goal: 'Work on branch ak/poc-start-funnel-subdomain' });
     h.listBranchNames.mockResolvedValue(['ak/poc-start-funnel-subdomain']);
     stubStoryInvoke({
+      worktree_new_parent: `${repoProject.rootPath}/.goodboy/worktrees`,
       worktree_list_branch_names: () => h.listBranchNames({ repoPath: repoProject.rootPath }),
       session_dir_exists: false,
       worktree_branch_holder: '/repos/goodboy/.goodboy/worktrees/gb-held',

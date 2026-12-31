@@ -1,6 +1,7 @@
 use super::error::WorktreeError;
 use super::git::{git, RunGit};
 use super::inspect::{canonical_path, inspect_worktree_with};
+use super::places::is_away;
 use super::remove::{
     foreign_directory_reason_with, forget_missing_with, has_git_link, remove_by_rename_with,
     remove_dir_all_retrying, remove_worktree_checked_with, status_removal_reasons_with,
@@ -119,6 +120,9 @@ fn remove_folder_in(
     is_lease_live: &mut dyn FnMut(&Path) -> bool,
 ) -> Result<WorktreeRemovalResult, WorktreeError> {
     let repo_path = home.repo_path.as_path();
+    if is_away(target) {
+        return Ok(kept_folder(target, WorktreeRemovalReason::PlaceAway));
+    }
     let outside = || kept_folder(target, WorktreeRemovalReason::OutsideWorktreeFolder);
     if !home.is_there() {
         return Ok(outside());
@@ -160,6 +164,9 @@ fn remove_folder_in(
         }
         WorktreeInspection::Missing { path } => {
             return Ok(WorktreeRemovalResult::Missing { path });
+        }
+        WorktreeInspection::PlaceAway { .. } => {
+            return Ok(kept_folder(&folder, WorktreeRemovalReason::PlaceAway));
         }
         WorktreeInspection::RepositoryUnavailable { .. } => {
             return Ok(kept_folder(

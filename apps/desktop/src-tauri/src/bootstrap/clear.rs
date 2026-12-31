@@ -270,11 +270,15 @@ pub(crate) fn recover(
 }
 
 pub(crate) fn worktree_under_goodboy(root: &Path, worktree_path: &Path) -> Option<PathBuf> {
-    let parent = crate::worktree::worktrees_parent(root);
     let resolved = crate::util::native_path::canonical(worktree_path)
         .unwrap_or_else(|| worktree_path.to_path_buf());
-    let parent = crate::util::native_path::canonical(&parent).unwrap_or(parent);
-    let is_below = crate::util::native_path::is_inside(&resolved, &parent)
-        && !crate::util::native_path::same(&resolved, &parent);
+    let is_below = crate::worktree::WorktreeHome::of(root)
+        .parents()
+        .into_iter()
+        .map(|parent| crate::util::native_path::canonical(&parent).unwrap_or(parent))
+        .any(|parent| {
+            crate::util::native_path::is_inside(&resolved, &parent)
+                && !crate::util::native_path::same(&resolved, &parent)
+        });
     is_below.then_some(resolved)
 }

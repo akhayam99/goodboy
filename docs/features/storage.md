@@ -38,6 +38,8 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 - It also skips a folder with ignored files that exist only there, such as `.env.local` or a local database. **Remove anyway** names them first. Dependencies, build output and exact copies from the main checkout don't count.
 - Goodboy only proposes and never removes anything by itself. Nothing goes until you click, and a notice after a removal names what it freed.
 - **Suggest cleanup after**, the last row of **Worktrees**, sets how long a clean folder sits idle before it counts as safe to remove.
+- **Folder for new worktrees** keeps new worktrees in a folder you pick, on another disk too. The ones you have stay where they are, and the row can go back to the default.
+- If that disk isn't connected, Goodboy says so. It makes no worktree elsewhere and removes nothing.
 - A clean folder with a terminal open in it reads **A terminal is open here** and leaves the safe list. **Close terminals** names each terminal and asks first.
 
 #### Undo a removal
@@ -89,6 +91,7 @@ This part is for contributors and agents who change the feature.
 - Every window: `worktreesChannel` emits `goodboy:worktrees-changed` from `forkMount`, `removeMountWorktree` and a Storage removal or undo; an open Worktrees list of a project reads its folders again.
 - Open terminals: `terminalsInFolder` is the test the removal uses.
 - Undo of a removal: `worktree_folder_restore`.
+- Folder for new worktrees: `WorktreePlaceRow` and `changeWorktreePlace` in `store/slices/storage/`, the settings row `worktree.places`, and `apps/desktop/src-tauri/src/worktree/places.rs`.
 - Branch verdict: `is_safe_to_delete` on each scanned branch.
 - The Trash is the system Trash on macOS and `<data>/trash` elsewhere.
 - Work on disk runs through `runAction` under `storage:<path>` or `branches:<projectId>`, read by `useStorageRun`.

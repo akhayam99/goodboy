@@ -159,6 +159,9 @@ fn folder_facts_in(
     local_only: &mut dyn FnMut(&Path) -> Option<u32>,
 ) -> WorktreeFolderFacts {
     let target = Path::new(path);
+    if crate::worktree::is_away(target) {
+        return empty_facts(path, true, vec![WorktreeRemovalReason::PlaceAway]);
+    }
     if !home.is_there() {
         return empty_facts(
             path,

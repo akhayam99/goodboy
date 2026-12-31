@@ -30,7 +30,11 @@ const {
       undefined,
   ),
   worktreeFolderFacts: vi.fn(async ({ requests }: { requests: ReadonlyArray<{ path: string }> }) =>
-    requests.map((request) => ({ path: request.path, branch: 'goodboy/ghost' })),
+    requests.map((request) => ({
+      path: request.path,
+      branch: 'goodboy/ghost',
+      reasons: new Array<string>(),
+    })),
   ),
   listMountPathOwnership: vi.fn(async () => [
     {
@@ -369,7 +373,31 @@ describe('reconciling the worktrees folder', () => {
     await run(store);
 
     expect(deleteWorktreeLedgerEntries.mock.calls[0]?.[0].ids).toEqual(['stale']);
-    expect(worktreeFolderFacts).toHaveBeenCalledWith({ requests: [] });
+    expect(worktreeFolderFacts.mock.calls.map(([call]) => call.requests)).toEqual([
+      [{ repoRoot: '/repo', path: '/repo/.goodboy/worktrees/gb-vanished' }],
+    ]);
+  });
+
+  it('keeps a ledger orphan whose disk is away, and every one it cannot check', async () => {
+    const away = '/Volumes/Fast/worktrees/1a2b3c4d/gb-away';
+    const entry = {
+      id: 'away',
+      repoRoot: '/repo',
+      worktreePath: away,
+      reason: 'orphan',
+      workspaceId: null,
+      sourceSessionId: null,
+    };
+    listWorktreeLedger.mockResolvedValue([entry]);
+    worktreeFolderFacts.mockResolvedValueOnce([
+      { path: away, branch: 'goodboy/away', reasons: ['place-away'] },
+    ]);
+    await run(makeStore('repo'));
+
+    worktreeFolderFacts.mockRejectedValueOnce(new Error('no backend'));
+    await run(makeStore('repo'));
+
+    expect(deleteWorktreeLedgerEntries.mock.calls.map(([call]) => call.ids)).toEqual([[], []]);
   });
 
   it('leaves a folder-backed workspace alone', async () => {

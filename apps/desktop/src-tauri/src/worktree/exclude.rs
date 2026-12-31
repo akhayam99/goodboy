@@ -1,6 +1,6 @@
 use super::error::WorktreeError;
 use super::git::git;
-use super::root::{worktrees_parent, WORKTREE_PARENT};
+use super::root::{WorktreeHome, WORKTREE_PARENT};
 use std::path::{Path, PathBuf};
 
 pub(crate) fn exclude_file_path(repo_path: &Path) -> Option<PathBuf> {
@@ -20,7 +20,9 @@ pub(crate) fn remove_goodboy_exclude_entry(repo_path: &Path) {
 }
 
 pub(crate) fn tidy_goodboy_dir(repo_path: &Path) {
-    let _ = std::fs::remove_dir(worktrees_parent(repo_path));
+    for parent in WorktreeHome::of(repo_path).parents() {
+        let _ = std::fs::remove_dir(parent);
+    }
     let goodboy_dir = repo_path.join(WORKTREE_PARENT[0]);
     let _ = std::fs::remove_dir(&goodboy_dir);
     if goodboy_dir.exists() {

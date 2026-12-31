@@ -1,3 +1,4 @@
+import type { WorktreeRestoreRefusal } from './worktreeRestoreRefusal';
 import type { CarryOutcome } from './carryOutcome';
 import type { RangeCommit } from './rangeCommit';
 import type { SplitCandidate } from './splitCandidate';
@@ -430,9 +431,6 @@ export const worktreeSetupProposal = async ({
   );
   return proposal ?? null;
 };
-
-export type WorktreeRestoreRefusal =
-  'outside-worktree-folder' | 'path-taken' | 'branch-missing' | 'branch-in-use' | 'trash-missing';
 
 export type WorktreeRestoreResult =
   | { readonly kind: 'restored'; readonly path: string }

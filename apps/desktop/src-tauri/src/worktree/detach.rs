@@ -29,6 +29,12 @@ fn worktree_detach_assessment_blocking(
     base_branch: Option<String>,
 ) -> Result<WorktreeDetachAssessment, WorktreeError> {
     let p = Path::new(&worktree_path);
+    if super::places::is_away(p) {
+        return Ok(WorktreeDetachAssessment::Unavailable {
+            path: worktree_path,
+            branch: None,
+        });
+    }
     if !p.exists() {
         return Ok(WorktreeDetachAssessment::Missing {
             path: worktree_path,

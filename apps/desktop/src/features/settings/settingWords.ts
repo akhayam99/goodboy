@@ -29,6 +29,7 @@ export const SETTING_WORDS: Readonly<Record<string, ReadonlyArray<string>>> = {
   'search-rebuild': ['search again', 'reindex'],
   'search-leave-out': ['exclude', 'hide from search', 'ignore'],
   'background-download': ['update', 'auto update', 'upgrade'],
+  'worktree-place': ['disk space', 'another disk', 'external drive', 'move worktrees'],
   'suggest-cleanup': ['disk space', 'old worktrees', 'clean up', 'free space'],
   'backup-export': ['save settings', `move to another ${computerWord().toLowerCase()}`],
   'backup-import': ['restore settings', `new ${computerWord().toLowerCase()}`],
