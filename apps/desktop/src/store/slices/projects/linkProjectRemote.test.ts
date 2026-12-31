@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   projectLinkRemote: vi.fn(async ({ remoteUrl }: { remoteUrl: string }) => ({
     remoteUrl,
     added: true,
+    previousUrl: null,
   })),
 }));
 

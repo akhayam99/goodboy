@@ -2,9 +2,9 @@ import { vi } from 'vitest';
 import type {
   AcquireWriteSetParams,
   ReleaseWriteSetParams,
-  WorktreeWriterLease,
   WriteSetLease,
-} from '../../features/worktree/worktree';
+} from '../../features/worktree/writeSetTypes';
+import type { WorktreeWriterLease } from '../../features/worktree/worktree';
 import { attachmentSpies } from './attachmentSpies';
 import { EMPTY_CHANGED_FILES } from './emptyChangedFiles';
 import { warmVoiceHandlersOf } from './warmVoiceHandlersOf';
@@ -39,6 +39,7 @@ import type {
 } from '@goodboy/types';
 import { GH_STATUS_ABSENT } from './ghStatusAbsent';
 import { IDLE_FILE_VERSIONS_HANDLERS } from './idleFileVersionsHandlers';
+import { IDLE_FOLDER_HANDLERS } from './idleFolderHandlers';
 import { IDLE_MEETING_HANDLERS } from './idleMeetingHandlers';
 
 export const STORY_NOW: IsoDateTime = TEST_NOW;
@@ -151,19 +152,11 @@ const storyInvokeHandlers = {
   ...storyWarmHandlers,
   gh_status: GH_STATUS_ABSENT,
   query_bridge_serving: false,
-  folder_git_author_name: null,
+  ...IDLE_FOLDER_HANDLERS,
   browser_tab_lends: [],
   bridge_phones: [],
   ...IDLE_MEETING_HANDLERS,
   bridge_link_hint: { priorPhoneCount: 0, fault: null },
-  worktree_deps_check: {
-    state: 'not-applicable',
-    command: null,
-    source: null,
-    folder: null,
-    isFolderLink: false,
-    outside: [],
-  },
   workspaces_with_unread: [],
   workspaces_attention: [],
   permission_audit_list: [],

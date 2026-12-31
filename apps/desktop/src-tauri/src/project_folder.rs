@@ -71,5 +71,11 @@ pub async fn project_folder_create(
         .map_err(|error| RepoInitError::Io(std::io::Error::other(error.to_string())))?
 }
 
+#[tauri::command]
+pub async fn project_folder_remove_empty(path: String) -> Result<(), RepoInitError> {
+    let _ = path;
+    Err(RepoInitError::Io(std::io::Error::other("not built yet")))
+}
+
 #[cfg(test)]
 mod tests;

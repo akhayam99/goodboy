@@ -157,10 +157,13 @@ const FIRST_COMMIT_PLAN = {
       sample: [],
       isLeftOut: false,
       canToggle: false,
-      ignore: null,
+      isChanged: false,
+      ignore: [],
     },
   ],
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
 };
 
 const pathOf = (args: unknown): string =>

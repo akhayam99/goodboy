@@ -91,6 +91,8 @@ pub struct WriterLeaseEvent {
     pub reason: &'static str,
 }
 
+const NOT_BUILT_YET: &str = "not built yet";
+
 pub const EVENT_NAME: &str = "worktree_writer_event";
 
 #[derive(Debug, Deserialize, Clone, PartialEq)]
@@ -634,8 +636,27 @@ pub fn worktree_write_set_acquire(
     state: State<'_, WriterLeases>,
     paths: Vec<String>,
     holder: String,
-) -> WriteSetStatus {
-    acquire_write_set(&state.0, &paths, &holder)
+    is_in_line: Option<bool>,
+) -> Result<WriteSetStatus, String> {
+    if is_in_line == Some(true) {
+        return Err(NOT_BUILT_YET.to_string());
+    }
+    Ok(acquire_write_set(&state.0, &paths, &holder))
+}
+
+#[tauri::command]
+pub async fn worktree_write_set_cancel(paths: Vec<String>, holder: String) -> Result<(), String> {
+    let _ = (paths, holder);
+    Err(NOT_BUILT_YET.to_string())
+}
+
+#[tauri::command]
+pub async fn worktree_write_set_renew(
+    entries: Vec<WriteSetEntry>,
+    holder: String,
+) -> Result<bool, String> {
+    let _ = (entries, holder);
+    Err(NOT_BUILT_YET.to_string())
 }
 
 #[tauri::command]

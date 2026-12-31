@@ -53,6 +53,7 @@ impl PublishError {
 pub struct LinkedRemote {
     pub remote_url: String,
     pub added: bool,
+    pub previous_url: Option<String>,
 }
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
@@ -107,6 +108,7 @@ pub(crate) fn link_remote(
     if let Some(found) = existing {
         if found == url {
             return Ok(LinkedRemote {
+                previous_url: Some(redact_credentials(&found)),
                 remote_url: url,
                 added: false,
             });
@@ -119,6 +121,7 @@ pub(crate) fn link_remote(
     Ok(LinkedRemote {
         remote_url: url,
         added: true,
+        previous_url: None,
     })
 }
 
@@ -194,6 +197,18 @@ pub async fn project_link_remote(
         .map_err(|error| PublishError::Git {
             message: error.to_string(),
         })?
+}
+
+#[tauri::command]
+pub async fn project_unlink_remote(
+    path: String,
+    remote_url: String,
+    previous_url: Option<String>,
+) -> Result<(), PublishError> {
+    let _ = (path, remote_url, previous_url);
+    Err(PublishError::Git {
+        message: "not built yet".to_string(),
+    })
 }
 
 #[tauri::command]

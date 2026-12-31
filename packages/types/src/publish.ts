@@ -10,4 +10,5 @@ export type PublishOutcome =
 export type LinkedRemote = {
   readonly remoteUrl: string;
   readonly added: boolean;
+  readonly previousUrl: string | null;
 };

@@ -69,6 +69,8 @@ const PLAN: FirstCommitPlan = {
   branch: 'main',
   author: { name: 'Dana Reyes', email: 'dana@acme.dev', isFallback: false },
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
   entries: [
     {
       key: 'src/',
@@ -77,7 +79,8 @@ const PLAN: FirstCommitPlan = {
       sample: ['src/index.ts'],
       isLeftOut: false,
       canToggle: false,
-      ignore: null,
+      isChanged: false,
+      ignore: [],
     },
   ],
 };

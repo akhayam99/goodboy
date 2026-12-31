@@ -359,6 +359,36 @@ fn the_probe_tells_no_git_an_empty_repository_commits_and_a_repository_above() {
 }
 
 #[test]
+fn the_probe_tells_a_remote_with_a_branch_from_an_address_alone() {
+    let root = temp_root("probe-remote-branch");
+    let path = root.to_string_lossy().into_owned();
+    write(&root, "notes.md", "hello");
+    let has_branch = || probe_blocking(&path).unwrap().has_remote_branch;
+
+    assert!(!has_branch());
+    git_out(&root, &["init", "-q"]);
+    assert!(!has_branch());
+    make_first_commit_blocking(&args(&root, &[])).unwrap();
+    git_out(
+        &root,
+        &["remote", "add", "origin", "https://example.com/acme.git"],
+    );
+    assert!(!has_branch());
+    git_out(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert!(has_branch());
+    git_out(
+        &root,
+        &[
+            "symbolic-ref",
+            "refs/remotes/origin/HEAD",
+            "refs/remotes/origin/main",
+        ],
+    );
+    assert!(has_branch());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn the_probe_writes_nothing_in_the_folder() {
     let root = temp_root("probe-read-only");
     write(&root, "notes.md", "hello");
@@ -384,6 +414,7 @@ fn a_repository_nested_in_the_folder_stays_out_of_the_first_commit() {
     let plan = first_commit_plan_blocking(&root.to_string_lossy()).unwrap();
     make_first_commit_blocking(&args(&root, &[])).unwrap();
 
+    assert_eq!(plan.nested, ["widgets"]);
     assert!(plan
         .entries
         .iter()

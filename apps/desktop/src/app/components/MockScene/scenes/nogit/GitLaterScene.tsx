@@ -54,7 +54,8 @@ const entry = ({ key, kind, files, sample = [key] }: EntryParams): FirstCommitEn
   sample,
   isLeftOut: kind !== 'included',
   canToggle: kind === 'dependencies' || kind === 'output',
-  ignore: kind === 'included' ? null : `/${key}`,
+  isChanged: false,
+  ignore: kind === 'included' ? [] : [`/${key}`],
 });
 
 const PLAN: FirstCommitPlan = {
@@ -63,6 +64,8 @@ const PLAN: FirstCommitPlan = {
   branch: 'main',
   author: { name: 'Dana Reyes', email: 'dana@acme.dev', isFallback: false },
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
   entries: [
     entry({ key: 'src/', kind: 'included', files: 196 }),
     entry({ key: 'public/', kind: 'included', files: 12 }),
@@ -90,6 +93,7 @@ const probeOf = ({ state, commitCount }: ProbeParams): FolderGitProbe => ({
   branch: state === 'none' ? null : 'main',
   commitCount,
   remoteUrl: null,
+  hasRemoteBranch: false,
 });
 
 type SceneSeed = {

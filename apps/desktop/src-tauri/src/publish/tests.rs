@@ -202,14 +202,16 @@ fn linking_adds_origin_once_and_is_idempotent_for_the_same_address() {
         first,
         LinkedRemote {
             remote_url: url.to_string(),
-            added: true
+            added: true,
+            previous_url: None,
         }
     );
     assert_eq!(
         second,
         LinkedRemote {
             remote_url: url.to_string(),
-            added: false
+            added: false,
+            previous_url: Some(url.to_string()),
         }
     );
     std::fs::remove_dir_all(&root).unwrap();

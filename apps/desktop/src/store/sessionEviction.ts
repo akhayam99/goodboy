@@ -440,6 +440,7 @@ export const NON_SESSION_STATE_KEYS = [
   'folderPurpose',
   'folderSignals',
   'folderGit',
+  'folderPresence',
   'folderGitNotice',
   'folderGitChoice',
   'firstCommitPlans',

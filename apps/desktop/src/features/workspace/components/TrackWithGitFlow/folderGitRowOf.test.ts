@@ -28,6 +28,7 @@ const probe = ({ state, remoteUrl = null }: ProbeParams): FolderGitProbe => ({
   branch: 'main',
   commitCount: 2,
   remoteUrl,
+  hasRemoteBranch: false,
 });
 
 type Case = {

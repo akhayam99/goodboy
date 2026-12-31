@@ -1,5 +1,6 @@
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
+import { checkFolderPresence } from './checkFolderPresence';
 import { dismissFolderGitNotice } from './dismissFolderGitNotice';
 import { hydrateFolderPurposes } from './hydrateFolderPurposes';
 import { keepFolderInPlace } from './keepFolderInPlace';
@@ -23,6 +24,7 @@ export const createFolderPurposeSlice = ({ set, get }: SliceDeps): FolderPurpose
     setFolderPurpose: setFolderPurpose({ set, get, queue }),
     scanFolderSignals: scanFolderSignals({ set, get, latest }),
     probeFolderGit: probeFolderGit({ set, get, latest }),
+    checkFolderPresence: checkFolderPresence({ set, get, latest }),
     loadFirstCommitPlan: loadFirstCommitPlan({ set, get, latest }),
     keepFolderInPlace: keepFolderInPlace({ set, get }),
     switchFolderToRepo: switchFolderToRepo({ set, get }),

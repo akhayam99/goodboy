@@ -140,7 +140,7 @@ const createScratchFolder = async ({
     return {
       rootPath: created.rootPath,
       kind: 'repo',
-      baseBranch: created.branch,
+      baseBranch: created.branch ?? null,
       isScratch: true,
       purpose: null,
     };

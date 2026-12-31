@@ -2,6 +2,7 @@ import type { WorktreeRestoreRefusal } from './worktreeRestoreRefusal';
 import type { CarryOutcome } from './carryOutcome';
 import type { RangeCommit } from './rangeCommit';
 import type { SplitCandidate } from './splitCandidate';
+import type { AcquireWriteSetParams, ReleaseWriteSetParams, WriteSetLease } from './writeSetTypes';
 import { invokeCommand } from '../../shared/lib/invokeCommand';
 import type { IntegrateCandidateParams, IntegratedWorktreeCandidate } from './integrateTypes';
 import type {
@@ -185,33 +186,16 @@ export const abandonWorktreeWriter = async ({
   );
 };
 
-export type WriteSetEntry = {
-  readonly path: string;
-  readonly token: string | null;
-};
-
-export type WriteSetLease = {
-  readonly isGranted: boolean;
-  readonly entries: ReadonlyArray<WriteSetEntry>;
-  readonly blockedPath: string | null;
-  readonly blockedBy: string | null;
-};
-
-export type AcquireWriteSetParams = {
-  readonly paths: ReadonlyArray<string>;
-  readonly holder: string;
-};
-
 export const acquireWriteSet = async ({
   paths,
   holder,
+  isInLine = false,
 }: AcquireWriteSetParams): Promise<WriteSetLease> =>
-  invokeCommand<WriteSetLease>('worktree_write_set_acquire', { paths, holder });
-
-export type ReleaseWriteSetParams = {
-  readonly entries: ReadonlyArray<WriteSetEntry>;
-  readonly holder: string;
-};
+  invokeCommand<WriteSetLease>('worktree_write_set_acquire', {
+    paths,
+    holder,
+    ...(isInLine && { isInLine }),
+  });
 
 export const releaseWriteSet = async ({
   entries,

@@ -61,6 +61,7 @@ const tracked = ({ commitCount = 3 }: TrackedParams = {}): FolderGitProbe => ({
   branch: 'main',
   commitCount,
   remoteUrl: null,
+  hasRemoteBranch: false,
 });
 
 type WriterParams = {

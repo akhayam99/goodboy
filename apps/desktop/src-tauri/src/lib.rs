@@ -452,16 +452,7 @@ pub fn run() {
                     proc::reap::STALE_TURN_DIR_AGE,
                 );
             });
-            let sweep_handle = app.handle().clone();
-            std::thread::spawn(move || {
-                use tauri::Emitter;
-                let count = proc::reap::sweep_orphans();
-                if count == 0 {
-                    return;
-                }
-                log::info!("[reap] startup sweep stopped {count} orphaned processes");
-                let _ = sweep_handle.emit("orphans-swept", serde_json::json!({ "count": count }));
-            });
+            proc::orphan_sweep::start(app.handle().clone());
             #[cfg(target_os = "macos")]
             app_menu::install(app.handle())?;
             #[cfg(desktop)]
@@ -802,6 +793,9 @@ pub fn run() {
             worktree_writer::worktree_writer_status,
             worktree_writer::worktree_write_set_acquire,
             worktree_writer::worktree_write_set_release,
+            worktree_writer::worktree_write_set_cancel,
+            worktree_writer::worktree_write_set_renew,
+            proc::orphan_sweep::orphans_sweep_wait,
             query_bridge::query_bridge_serving,
             query_bridge::project::project_materialize_result,
             query_bridge::tool_need::tool_need_answer,
@@ -831,6 +825,7 @@ pub fn run() {
             file_versions::folder_commands::file_versions_folder_prune,
             file_versions::folder_commands::file_versions_folder_size,
             file_versions::folder_commands::file_versions_folder_forget,
+            file_versions::folder_presence::file_versions_folder_presence,
             summarize::summarize_session,
             summarize::summarize_cancel,
             voice_warm::voice_warm_start,
@@ -849,6 +844,7 @@ pub fn run() {
             repo::project_fetch,
             remote_probe::project_remote_probe,
             publish::project_link_remote,
+            publish::project_unlink_remote,
             bootstrap::bootstrap_prepare,
             bootstrap::bootstrap_apply,
             bootstrap::bootstrap_clear_root,
@@ -858,6 +854,7 @@ pub fn run() {
             publish::project_publish_main,
             repo::repo_init,
             project_folder::project_folder_create,
+            project_folder::project_folder_remove_empty,
             repo::scan_child_repos,
             code_folders::find_code_folders,
             repo_clone::clone_probe,
@@ -868,6 +865,8 @@ pub fn run() {
             folder_git::folder_git_make_first_commit,
             folder_git::folder_git_author_name,
             folder_git::folder_git_probe,
+            folder_git::publish_plan::folder_git_publish_plan,
+            folder_git::publish_plan::folder_git_commit_all,
             folder_signals::read_folder_signals,
             repo::repo_identity,
             repo::find_moved_projects,

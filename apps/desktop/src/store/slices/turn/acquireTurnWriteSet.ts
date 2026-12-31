@@ -1,5 +1,6 @@
 import type { AgentId, SessionId, TurnState } from '@goodboy/types';
-import { acquireWriteSet, type WriteSetLease } from '../../../features/worktree/worktree';
+import { acquireWriteSet } from '../../../features/worktree/worktree';
+import type { WriteSetLease } from '../../../features/worktree/writeSetTypes';
 import { nowIso } from '../project-mounts/nowIso';
 import { applyAgentTurnState } from '../sessions/sessionMutators';
 import { claimTurnStart, ensureTurnStartWindow, isTurnStartCancelled } from './turnStartWindow';

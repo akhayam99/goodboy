@@ -60,6 +60,7 @@ pub struct PlanEntry {
     pub sample: Vec<String>,
     pub is_left_out: bool,
     pub can_toggle: bool,
+    pub is_changed: bool,
     pub ignore: Vec<String>,
 }
 
@@ -178,6 +179,14 @@ fn bucket_of(path: &str, has_goodboy_sessions: bool) -> Bucket {
     }
 }
 
+pub(crate) fn nested_repositories(entries: &[PlanEntry]) -> Vec<String> {
+    entries
+        .iter()
+        .filter(|entry| entry.kind == EntryKind::Repository)
+        .map(|entry| entry.key.trim_end_matches('/').to_string())
+        .collect()
+}
+
 pub(crate) fn plan_entries(paths: &[String], has_goodboy_sessions: bool) -> Vec<PlanEntry> {
     let mut grouped: BTreeMap<(EntryKind, String), PlanEntry> = BTreeMap::new();
     for path in paths {
@@ -191,6 +200,7 @@ pub(crate) fn plan_entries(paths: &[String], has_goodboy_sessions: bool) -> Vec<
                 sample: Vec::new(),
                 is_left_out: bucket.kind.is_left_out(),
                 can_toggle: bucket.kind.can_toggle(),
+                is_changed: false,
                 ignore: Vec::new(),
             });
         for line in bucket.ignore {

@@ -2,7 +2,7 @@ import { vi } from 'vitest';
 import type {
   AcquireWriteSetParams,
   ReleaseWriteSetParams,
-} from '../../features/worktree/worktree';
+} from '../../features/worktree/writeSetTypes';
 import type { invokeWorkflowNodeRoutingUpdate } from '../../features/workflows/workflows';
 import { createDbMock } from '../dbMock';
 import { storyDbStubs } from './dbStubs';

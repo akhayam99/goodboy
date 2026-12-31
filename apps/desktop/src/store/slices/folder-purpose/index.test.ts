@@ -371,4 +371,33 @@ describe('folder signals', () => {
 
     expect(useAppStore.getState().folderSignals[NOTES_PATH]?.preselected).toBe('code');
   });
+
+  it('keeps whether the folder is there, and drops an answer for a path the project left', async () => {
+    const answers = ['missing', 'present'];
+    stubStoryInvoke({ file_versions_folder_presence: () => answers.shift() });
+
+    expect(await useAppStore.getState().checkFolderPresence({ projectId: NOTES })).toBe('missing');
+
+    const late = useAppStore.getState().checkFolderPresence({ projectId: NOTES });
+    useAppStore.setState((state) => ({
+      projects: state.projects.map((project) => ({ ...project, rootPath: WEB_PATH })),
+    }));
+    await late;
+
+    expect(useAppStore.getState().folderPresence[NOTES]).toBe('missing');
+  });
+
+  it('leaves the presence unknown when the folder cannot be read', async () => {
+    stubStoryInvoke({
+      file_versions_folder_presence: () => {
+        throw new Error('permission denied');
+      },
+    });
+
+    await expect(useAppStore.getState().checkFolderPresence({ projectId: NOTES })).rejects.toThrow(
+      'permission denied',
+    );
+
+    expect(useAppStore.getState().folderPresence[NOTES]).toBeUndefined();
+  });
 });

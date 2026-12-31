@@ -85,7 +85,7 @@ beforeEach(async () => {
     },
     project_link_remote: ({ remoteUrl }: { readonly remoteUrl: string }): LinkedRemote => {
       wire.linked.push(remoteUrl);
-      return { remoteUrl, added: true };
+      return { remoteUrl, added: true, previousUrl: null };
     },
     project_publish_main: (): PublishOutcome =>
       (wire.publishOutcomes.length > 1 ? wire.publishOutcomes.shift() : wire.publishOutcomes[0]) ??

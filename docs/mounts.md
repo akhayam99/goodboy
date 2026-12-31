@@ -288,7 +288,9 @@ A plain folder gets git only when you ask, or when git shows up by itself.
   then push `main`.
 - Git set up outside the app is noticed by `probeFolderGit`
   (`folder_git_probe`, read only) on workspace open, on window focus, when a
-  turn ends and when the Git band opens (`useFolderGitProbe`). A code folder with commits becomes `repo` by itself,
+  turn ends and when the Git band opens (`useFolderGitProbe`). Its
+  `hasRemoteBranch` is true only when git has a remote branch in the folder: an
+  address alone is not online. A code folder with commits becomes `repo` by itself,
   only while no session holds its write lease, and the band says so with
   `Keep editing in place`. A documents folder, or a folder inside another
   repository, keeps writing in place and asks once. The answer to keep

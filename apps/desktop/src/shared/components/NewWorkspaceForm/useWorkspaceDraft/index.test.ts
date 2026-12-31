@@ -346,7 +346,8 @@ describe('useWorkspaceDraft', () => {
             sample: [],
             isLeftOut: false,
             canToggle: false,
-            ignore: null,
+            isChanged: false,
+            ignore: [],
           },
           {
             key: 'node_modules',
@@ -355,10 +356,13 @@ describe('useWorkspaceDraft', () => {
             sample: [],
             isLeftOut: true,
             canToggle: true,
-            ignore: 'node_modules/',
+            isChanged: false,
+            ignore: ['node_modules/'],
           },
         ],
         hasIgnoreFile: false,
+        secretsInHistory: [],
+        nested: [],
       },
     });
     dialog.picks = [SITE];

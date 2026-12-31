@@ -218,6 +218,11 @@ export type InitializedRepo = {
   readonly branch: string;
 };
 
+export type CreatedFolder = {
+  readonly rootPath: string;
+  readonly branch?: string;
+};
+
 type ProjectFolderCreateParams = {
   readonly parentPath: string;
   readonly name: string;
@@ -226,8 +231,8 @@ type ProjectFolderCreateParams = {
 export const projectFolderCreate = async ({
   parentPath,
   name,
-}: ProjectFolderCreateParams): Promise<InitializedRepo> => {
-  return invokeCommand<InitializedRepo>('project_folder_create', { parentPath, name });
+}: ProjectFolderCreateParams): Promise<CreatedFolder> => {
+  return invokeCommand<CreatedFolder>('project_folder_create', { parentPath, name });
 };
 
 type InitPlainRepoParams = {

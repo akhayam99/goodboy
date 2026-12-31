@@ -66,7 +66,8 @@ const entry = ({ key, kind, files, sample = [key] }: EntryParams) => ({
   sample,
   isLeftOut: kind !== 'included',
   canToggle: kind === 'dependencies' || kind === 'output',
-  ignore: kind === 'included' ? null : `/${key}`,
+  isChanged: false,
+  ignore: kind === 'included' ? [] : [`/${key}`],
 });
 
 const PLAN: FirstCommitPlan = {
@@ -75,6 +76,8 @@ const PLAN: FirstCommitPlan = {
   branch: 'main',
   author: { name: 'Dana Reyes', email: 'dana@acme.dev', isFallback: false },
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
   entries: [
     entry({ key: 'src/', kind: 'included', files: 196 }),
     entry({ key: 'public/', kind: 'included', files: 12 }),
@@ -102,6 +105,7 @@ const probeOf = ({ state, remoteUrl = null }: ProbeParams): FolderGitProbe => ({
   branch: state === 'none' ? null : 'main',
   commitCount: state === 'tracked' ? 1 : 0,
   remoteUrl,
+  hasRemoteBranch: false,
 });
 
 const invoked = (command: string): ReadonlyArray<unknown> =>

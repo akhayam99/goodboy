@@ -92,6 +92,8 @@ const FIRST_COMMIT: FirstCommitPlan = {
   branch: 'main',
   author: { name: 'Dana Reyes', email: 'dana@acme.dev', isFallback: false },
   hasIgnoreFile: false,
+  secretsInHistory: [],
+  nested: [],
   entries: [
     {
       key: 'src/',
@@ -100,7 +102,8 @@ const FIRST_COMMIT: FirstCommitPlan = {
       sample: ['src/'],
       isLeftOut: false,
       canToggle: false,
-      ignore: null,
+      isChanged: false,
+      ignore: [],
     },
   ],
 };

@@ -1,4 +1,5 @@
 mod plan;
+pub(crate) mod publish_plan;
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -89,6 +90,8 @@ pub struct FirstCommitPlan {
     pub author: CommitAuthor,
     pub entries: Vec<PlanEntry>,
     pub has_ignore_file: bool,
+    pub secrets_in_history: Vec<String>,
+    pub nested: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -126,6 +129,7 @@ pub struct FolderGitProbe {
     pub branch: Option<String>,
     pub commit_count: u32,
     pub remote_url: Option<String>,
+    pub has_remote_branch: bool,
 }
 
 #[tauri::command]
@@ -315,6 +319,7 @@ pub(crate) fn first_commit_plan_blocking(path: &str) -> Result<FirstCommitPlan, 
     let start = start_of(&root)?;
     let paths = candidate_paths(&root, start)?;
     let entries = plan::plan_entries(&paths, has_goodboy_sessions(&root));
+    let nested = plan::nested_repositories(&entries);
     Ok(FirstCommitPlan {
         root_path: root.to_string_lossy().into_owned(),
         start,
@@ -322,6 +327,8 @@ pub(crate) fn first_commit_plan_blocking(path: &str) -> Result<FirstCommitPlan, 
         author: author_of(&root),
         entries,
         has_ignore_file: root.join(".gitignore").is_file(),
+        secrets_in_history: Vec::new(),
+        nested,
     })
 }
 
@@ -541,6 +548,16 @@ fn remote_of(root: &Path) -> Option<String> {
     config_value(root, &format!("remote.{first}.url"))
 }
 
+fn has_remote_branch(root: &Path) -> Result<bool, FolderGitError> {
+    let refs = run(
+        root,
+        &["for-each-ref", "--format=%(refname)", "refs/remotes/"],
+    )?;
+    Ok(refs
+        .lines()
+        .any(|name| !name.is_empty() && !name.ends_with("/HEAD")))
+}
+
 pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitError> {
     let root = canonical_folder(path)?;
     let trimmed = path.trim().to_string();
@@ -556,6 +573,7 @@ pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitErro
         branch: None,
         commit_count: 0,
         remote_url: None,
+        has_remote_branch: false,
     };
     match found {
         RepoState::Absent => Ok(blank(ProbeState::None, None)),
@@ -564,10 +582,12 @@ pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitErro
             let root_path = Some(root.to_string_lossy().into_owned());
             let branch = Some(branch_of(&root, PlanStart::NoCommits));
             let remote_url = remote_of(&root);
+            let has_remote_branch = has_remote_branch(&root)?;
             if !has_commit(&root) {
                 return Ok(FolderGitProbe {
                     branch,
                     remote_url,
+                    has_remote_branch,
                     ..blank(ProbeState::Empty, root_path)
                 });
             }
@@ -579,6 +599,7 @@ pub(crate) fn probe_blocking(path: &str) -> Result<FolderGitProbe, FolderGitErro
                 branch,
                 remote_url,
                 commit_count,
+                has_remote_branch,
                 ..blank(ProbeState::Tracked, root_path)
             })
         }
