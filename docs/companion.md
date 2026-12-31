@@ -491,6 +491,9 @@ a fixed length (60 moves, 30 sessions per lane, 20 lines, 20 runs, 20 artifacts,
 A workspace is sent by its name only, a project by its name, never a path.
 Free text that can hold a path (a command, a plan step, a draft) is cut to a
 length and has every absolute path reduced to its file name before it is sent.
+`publishToBridge` cleans once more any text the border would refuse
+(`withoutRefusedPaths`), so one field never holds back a whole session. Both sides
+are tested against `refused-path.fixture.json`.
 The Needs you projection also carries today's spend and the left share of each
 connected plan, from the same functions as the desktop chips. A
 projection holds no archived or deleted session, and none of the transcript.

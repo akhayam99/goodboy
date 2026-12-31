@@ -589,6 +589,21 @@ mod tests {
     }
 
     #[test]
+    fn a_text_is_refused_as_in_the_list_the_typescript_side_is_tested_against() {
+        let texts = fixture(include_str!(
+            "../../../src/features/companion/projections/refused-path.fixture.json"
+        ));
+        let read = |field: &str| texts[field].as_array().expect("a list").clone();
+
+        for text in read("refused") {
+            assert!(is_absolute_path(text.as_str().unwrap()), "{text}");
+        }
+        for text in read("sent") {
+            assert!(!is_absolute_path(text.as_str().unwrap()), "{text}");
+        }
+    }
+
+    #[test]
     fn a_folder_name_a_slash_command_and_a_url_are_not_paths() {
         for text in [
             "payments-api",

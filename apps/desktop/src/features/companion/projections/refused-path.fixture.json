@@ -1,0 +1,24 @@
+{
+  "refused": [
+    "/Users/rowan/work/payments-api",
+    "/home/rowan/notes.md",
+    "/var/folders/ab/cd",
+    "~/work/ledger-core",
+    "~/{ledger}",
+    "C:\\Users\\rowan\\ledger-core\\src\\a.ts",
+    "c:/work/ledger-core",
+    "C:\\",
+    "\\\\server\\share\\notes.md",
+    "saved in /Users/rowan/work/plan.md and /home/rowan/plan.md",
+    "type \"C:\\Users\\Rowan Vale\\ledger-core\\a.ts\"",
+    "/home\\Users\\rowan/x",
+    "/(a)/[b]/c"
+  ],
+  "sent": [
+    "payments-api",
+    "/review",
+    "src/ledger/retry.ts",
+    "https://github.com/harborline/payments-api/pull/304",
+    "Fixed the rounding in 3/4 of the cases"
+  ]
+}

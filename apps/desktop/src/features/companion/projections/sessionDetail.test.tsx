@@ -299,6 +299,31 @@ describe('session projection v6', () => {
   });
 });
 
+describe('session projection paths', () => {
+  it.each([
+    ['/Users/rowan/work/ledger-core/report.md', 'report.md'],
+    ['/home/rowan/work/ledger-core/report.md', 'report.md'],
+    ['C:\\Users\\rowan\\ledger-core\\report.md', 'report.md'],
+  ])('a summary that names %s says %s on every line of the agent', (path, name) => {
+    seed();
+    const agents = useAppStore.getState().sessionPhaseRuns[asking.id] ?? [];
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [asking.id]: agents.map((agent) => ({ ...agent, outputSummary: `Saved ${path} for you` })),
+      },
+    });
+
+    const { activity, now } = fieldsOf();
+    const lines = [...activity, ...now];
+
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line.summary).toBe(`Saved ${name} for you`);
+      expect(line.text).toBe(`${line.title}: Saved ${name} for you`);
+    }
+  });
+});
+
 describe('session projection limits', () => {
   it('leaves a discarded ledger plan out of the list, the count and the approval', () => {
     seed();
