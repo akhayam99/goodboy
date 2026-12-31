@@ -3,14 +3,15 @@ use std::path::Path;
 use serde::Serialize;
 use thiserror::Error;
 
+use crate::folder_git::history::{secret_in_history_line, secrets_in_history};
 use crate::github::read_token;
 use crate::remote::REMOTE_NAME;
-use crate::remote_auth::run_git_authenticated;
-use crate::remote_probe::{probe_with, RemoteProbe};
+use crate::remote_auth::{run_git_authenticated, run_git_authenticated_within};
 use crate::repo::{is_repo_root, is_supported_remote_url};
 use crate::worktree::{git, redact_credentials};
 
 const PUBLISH_PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+const PREVIOUS_ADDRESS: &str = "goodboy.previousorigin";
 
 #[derive(Debug, Error)]
 pub enum PublishError {
@@ -22,6 +23,10 @@ pub enum PublishError {
     InvalidRemote(String),
     #[error("this project already has a different origin: {0}")]
     RemoteExists(String),
+    #[error("This folder sends main to more than one address. Keep one, then retry.")]
+    ManyAddresses,
+    #[error("main is already at {0}, so the address stays")]
+    AlreadyOnline(String),
     #[error("git failed: {message}")]
     Git { message: String },
 }
@@ -43,6 +48,8 @@ impl PublishError {
             PublishError::NotARepo(_) => "not_a_repo",
             PublishError::InvalidRemote(_) => "invalid_remote",
             PublishError::RemoteExists(_) => "remote_exists",
+            PublishError::ManyAddresses => "many_addresses",
+            PublishError::AlreadyOnline(_) => "already_online",
             PublishError::Git { .. } => "git",
         }
     }
@@ -92,37 +99,134 @@ fn repo_root_of(project_path: &str) -> Result<&Path, PublishError> {
     Ok(root)
 }
 
+fn git_failure(error: impl ToString) -> PublishError {
+    PublishError::Git {
+        message: redact_credentials(&error.to_string()),
+    }
+}
+
+pub(crate) fn without_password(url: &str) -> String {
+    let Some((scheme, rest)) = url.split_once("://") else {
+        return url.to_string();
+    };
+    let (authority, path) = match rest.split_once('/') {
+        Some((authority, path)) => (authority, format!("/{path}")),
+        None => (rest, String::new()),
+    };
+    let Some((user, host)) = authority.rsplit_once('@') else {
+        return url.to_string();
+    };
+    if scheme.starts_with("http") {
+        return format!("{scheme}://{host}{path}");
+    }
+    let name = user.split(':').next().unwrap_or(user);
+    format!("{scheme}://{name}@{host}{path}")
+}
+
+fn is_same_address(found: &str, asked: &str) -> bool {
+    found == asked || without_password(found) == asked
+}
+
+fn origin_address(root: &Path) -> Result<Option<String>, PublishError> {
+    let raw = git(
+        root,
+        &[
+            "config",
+            "-z",
+            "--get-regexp",
+            r"^remote\.origin\.(url|pushurl)$",
+        ],
+    )
+    .unwrap_or_default();
+    let mut urls: Vec<&str> = Vec::new();
+    let mut push_urls: Vec<&str> = Vec::new();
+    for row in raw.split('\0') {
+        match row.split_once('\n') {
+            Some(("remote.origin.url", url)) if !url.trim().is_empty() => urls.push(url.trim()),
+            Some(("remote.origin.pushurl", url)) => push_urls.push(url.trim()),
+            _ => {}
+        }
+    }
+    let first = urls.first().copied();
+    if urls.len() > 1 || push_urls.iter().any(|url| Some(*url) != first) {
+        return Err(PublishError::ManyAddresses);
+    }
+    Ok(first.map(str::to_string))
+}
+
+fn is_online(root: &Path) -> Result<bool, PublishError> {
+    crate::folder_git::has_remote_branch(root).map_err(git_failure)
+}
+
 pub(crate) fn link_remote(
     project_path: &str,
     remote_url: &str,
 ) -> Result<LinkedRemote, PublishError> {
-    let url = remote_url.trim().to_string();
-    if !is_supported_remote_url(&url) {
-        return Err(PublishError::InvalidRemote(remote_url.to_string()));
+    let url = remote_url.trim();
+    if !is_supported_remote_url(url) {
+        return Err(PublishError::InvalidRemote(redact_credentials(remote_url)));
     }
     let root = repo_root_of(project_path)?;
-    let existing = git(root, &["remote", "get-url", REMOTE_NAME])
+    let Some(found) = origin_address(root)? else {
+        git(root, &["remote", "add", REMOTE_NAME, url]).map_err(git_failure)?;
+        return Ok(LinkedRemote {
+            remote_url: without_password(url),
+            added: true,
+            previous_url: None,
+        });
+    };
+    let previous_url = Some(without_password(&found));
+    if is_same_address(&found, url) {
+        return Ok(LinkedRemote {
+            remote_url: without_password(url),
+            added: false,
+            previous_url,
+        });
+    }
+    if is_online(root)? {
+        return Err(PublishError::RemoteExists(without_password(&found)));
+    }
+    git(root, &["config", PREVIOUS_ADDRESS, &found]).map_err(git_failure)?;
+    git(root, &["config", "remote.origin.url", url]).map_err(git_failure)?;
+    Ok(LinkedRemote {
+        remote_url: without_password(url),
+        added: true,
+        previous_url,
+    })
+}
+
+fn forget_previous_address(root: &Path) {
+    let _ = git(root, &["config", "--unset-all", PREVIOUS_ADDRESS]);
+}
+
+pub(crate) fn unlink_remote(
+    project_path: &str,
+    remote_url: &str,
+    previous_url: Option<&str>,
+) -> Result<(), PublishError> {
+    let root = repo_root_of(project_path)?;
+    let Some(found) = origin_address(root)? else {
+        return Ok(());
+    };
+    if !is_same_address(&found, remote_url.trim()) {
+        return Ok(());
+    }
+    if is_online(root)? {
+        return Err(PublishError::AlreadyOnline(without_password(&found)));
+    }
+    let Some(previous) = previous_url else {
+        return git(root, &["remote", "remove", REMOTE_NAME])
+            .map(|_| ())
+            .map_err(git_failure);
+    };
+    let kept = git(root, &["config", "--get", PREVIOUS_ADDRESS])
         .ok()
         .map(|raw| raw.trim().to_string())
-        .filter(|found| !found.is_empty());
-    if let Some(found) = existing {
-        if found == url {
-            return Ok(LinkedRemote {
-                previous_url: Some(redact_credentials(&found)),
-                remote_url: url,
-                added: false,
-            });
-        }
-        return Err(PublishError::RemoteExists(redact_credentials(&found)));
-    }
-    git(root, &["remote", "add", REMOTE_NAME, &url]).map_err(|error| PublishError::Git {
-        message: redact_credentials(&error.to_string()),
-    })?;
-    Ok(LinkedRemote {
-        remote_url: url,
-        added: true,
-        previous_url: None,
-    })
+        .filter(|raw| is_same_address(raw, previous))
+        .unwrap_or_else(|| previous.to_string());
+    git(root, &["config", "remote.origin.url", &kept]).map_err(git_failure)?;
+    forget_previous_address(root);
+    Ok(())
 }
 
 const PUBLISHABLE_BRANCHES: [&str; 2] = ["main", "master"];
@@ -134,8 +238,116 @@ fn current_branch(root: &Path) -> Option<String> {
         .filter(|name| !name.is_empty())
 }
 
-fn has_commit(root: &Path) -> bool {
-    git(root, &["rev-parse", "--verify", "--quiet", "HEAD^{commit}"]).is_ok()
+pub(crate) fn other_branch_line(branch: Option<&str>) -> Option<String> {
+    match branch {
+        Some(name) if PUBLISHABLE_BRANCHES.contains(&name) => None,
+        found => Some(format!(
+            "Publishing pushes main. Check out main first, this folder is on {}.",
+            found.unwrap_or("no branch")
+        )),
+    }
+}
+
+fn tip_of(root: &Path, name: &str) -> Option<String> {
+    let commit = format!("{name}^{{commit}}");
+    git(root, &["rev-parse", "--verify", "--quiet", &commit])
+        .ok()
+        .map(|raw| raw.trim().to_string())
+        .filter(|sha| !sha.is_empty())
+}
+
+enum OtherSide {
+    Empty,
+    Ours,
+    HasFiles(String),
+}
+
+struct Going<'a> {
+    root: &'a Path,
+    branch: &'a str,
+    sha: &'a str,
+    token: Option<&'a str>,
+}
+
+fn other_side(going: &Going, timeout: std::time::Duration) -> Result<OtherSide, String> {
+    let listed = run_git_authenticated_within(
+        &["ls-remote", "--heads", "--tags", REMOTE_NAME],
+        &going.root.to_string_lossy(),
+        going.token,
+        Some(timeout),
+    )
+    .map_err(|error| match error {
+        crate::proc::git::GitError::Timeout { .. } => {
+            "the remote did not answer in time".to_string()
+        }
+        other => other.to_string(),
+    })?;
+    if listed.exit_code != 0 {
+        return Err(listed.stderr);
+    }
+    let refs: Vec<(&str, &str)> = listed
+        .stdout
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .collect();
+    let ours = format!("refs/heads/{}", going.branch);
+    let there = refs.iter().find(|(_, name)| *name == ours);
+    if let Some((sha, _)) = there {
+        if *sha == going.sha {
+            return Ok(OtherSide::Ours);
+        }
+        let tracking = format!("refs/remotes/{REMOTE_NAME}/{}", going.branch);
+        if tip_of(going.root, &tracking).as_deref() == Some(*sha) {
+            return Ok(OtherSide::Empty);
+        }
+    }
+    let Some((_, first)) = there.or_else(|| refs.first()) else {
+        return Ok(OtherSide::Empty);
+    };
+    let name = first
+        .trim_start_matches("refs/heads/")
+        .trim_start_matches("refs/tags/");
+    Ok(OtherSide::HasFiles(name.to_string()))
+}
+
+fn push_checked_commit(going: &Going) -> Result<(), String> {
+    let refspec = format!("{}:refs/heads/{}", going.sha, going.branch);
+    let pushed = run_git_authenticated(
+        &[
+            "push",
+            "--no-follow-tags",
+            "--no-recurse-submodules",
+            REMOTE_NAME,
+            &refspec,
+        ],
+        &going.root.to_string_lossy(),
+        going.token,
+    );
+    match pushed {
+        Ok(run) if run.exit_code == 0 => Ok(()),
+        Ok(run) => Err(run.stderr),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+fn follow_the_remote(going: &Going) -> Result<(), String> {
+    let branch = going.branch;
+    let tracking = format!("refs/remotes/{REMOTE_NAME}/{branch}");
+    let head = format!("refs/remotes/{REMOTE_NAME}/HEAD");
+    let remote_key = format!("branch.{branch}.remote");
+    let merge_key = format!("branch.{branch}.merge");
+    let merge = format!("refs/heads/{branch}");
+    let steps = [
+        vec!["update-ref", &tracking, going.sha],
+        vec!["symbolic-ref", &head, &tracking],
+        vec!["config", &remote_key, REMOTE_NAME],
+        vec!["config", &merge_key, &merge],
+    ];
+    for step in &steps {
+        git(going.root, step).map_err(|error| error.to_string())?;
+    }
+    forget_previous_address(going.root);
+    Ok(())
 }
 
 pub(crate) fn publish_main(
@@ -144,46 +356,46 @@ pub(crate) fn publish_main(
     probe_timeout: std::time::Duration,
 ) -> Result<PublishOutcome, PublishError> {
     let root = repo_root_of(project_path)?;
-    let Some(branch) = current_branch(root).filter(|_| has_commit(root)) else {
+    let Some(sha) = tip_of(root, "HEAD") else {
         return Ok(PublishOutcome::NothingToPublish);
     };
-    if !PUBLISHABLE_BRANCHES.contains(&branch.as_str()) {
-        return Ok(failed(
-            PublishStep::Check,
-            format!("Publishing pushes main. Check out main first, this folder is on {branch}."),
-        ));
+    let branch = current_branch(root);
+    if let Some(line) = other_branch_line(branch.as_deref()) {
+        return Ok(failed(PublishStep::Check, line));
     }
-    match probe_with(root, token, probe_timeout) {
-        RemoteProbe::NoRemote => return Ok(PublishOutcome::NoRemote),
-        RemoteProbe::Unreachable { reason } => return Ok(failed(PublishStep::Check, reason)),
-        RemoteProbe::MainPresent {
-            branch: remote_branch,
-            ..
-        } => {
-            return Ok(PublishOutcome::RemoteHasMain {
-                branch: remote_branch,
-            })
+    let branch = branch.unwrap_or_default();
+    match origin_address(root) {
+        Ok(Some(_)) => {}
+        Ok(None) => return Ok(PublishOutcome::NoRemote),
+        Err(error) => return Ok(failed(PublishStep::Check, error.to_string())),
+    }
+    match secrets_in_history(root, &sha) {
+        Ok(found) => {
+            if let Some(line) = secret_in_history_line(&found) {
+                return Ok(failed(PublishStep::Check, line));
+            }
         }
-        RemoteProbe::ReachableNoMain => {}
+        Err(error) => return Ok(failed(PublishStep::Check, error.to_string())),
     }
-    let pushed = run_git_authenticated(
-        &["push", "--set-upstream", REMOTE_NAME, &branch],
-        project_path.trim(),
+    let going = Going {
+        root,
+        branch: &branch,
+        sha: &sha,
         token,
-    );
-    match pushed {
-        Ok(run) if run.exit_code == 0 => {}
-        Ok(run) => return Ok(failed(PublishStep::Push, run.stderr)),
-        Err(error) => return Ok(failed(PublishStep::Push, error.to_string())),
+    };
+    match other_side(&going, probe_timeout) {
+        Err(reason) => return Ok(failed(PublishStep::Check, reason)),
+        Ok(OtherSide::HasFiles(name)) => return Ok(PublishOutcome::RemoteHasMain { branch: name }),
+        Ok(OtherSide::Ours) => {}
+        Ok(OtherSide::Empty) => {
+            if let Err(reason) = push_checked_commit(&going) {
+                return Ok(failed(PublishStep::Push, reason));
+            }
+        }
     }
-    if let Err(error) = git(root, &["remote", "set-head", REMOTE_NAME, &branch]) {
-        return Ok(failed(PublishStep::Head, error.to_string()));
+    if let Err(reason) = follow_the_remote(&going) {
+        return Ok(failed(PublishStep::Head, reason));
     }
-    let sha = git(root, &["rev-parse", "HEAD"])
-        .map(|raw| raw.trim().to_string())
-        .map_err(|error| PublishError::Git {
-            message: redact_credentials(&error.to_string()),
-        })?;
     Ok(PublishOutcome::Published { branch, sha })
 }
 
@@ -205,10 +417,13 @@ pub async fn project_unlink_remote(
     remote_url: String,
     previous_url: Option<String>,
 ) -> Result<(), PublishError> {
-    let _ = (path, remote_url, previous_url);
-    Err(PublishError::Git {
-        message: "not built yet".to_string(),
+    tauri::async_runtime::spawn_blocking(move || {
+        unlink_remote(&path, &remote_url, previous_url.as_deref())
     })
+    .await
+    .map_err(|error| PublishError::Git {
+        message: error.to_string(),
+    })?
 }
 
 #[tauri::command]

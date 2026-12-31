@@ -6,7 +6,7 @@ use super::{
 };
 use std::path::{Path, PathBuf};
 
-fn temp_root(name: &str) -> PathBuf {
+pub(super) fn temp_root(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!(
         "goodboy-folder-git-{name}-{}-{}",
         std::process::id(),
@@ -19,13 +19,13 @@ fn temp_root(name: &str) -> PathBuf {
     crate::util::native_path::canonicalize(root).unwrap()
 }
 
-fn write(root: &Path, relative: &str, body: &str) {
+pub(super) fn write(root: &Path, relative: &str, body: &str) {
     let path = root.join(relative);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, body).unwrap();
 }
 
-fn git_out(cwd: &Path, args: &[&str]) -> String {
+pub(super) fn git_out(cwd: &Path, args: &[&str]) -> String {
     let out = crate::path_env::command("git")
         .args(args)
         .current_dir(cwd)
@@ -35,7 +35,7 @@ fn git_out(cwd: &Path, args: &[&str]) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_string()
 }
 
-fn acme_web(name: &str) -> PathBuf {
+pub(super) fn acme_web(name: &str) -> PathBuf {
     let root = temp_root(name);
     write(&root, "package.json", "{}");
     write(&root, "README.md", "# acme-web");
@@ -63,7 +63,7 @@ fn args(root: &Path, include: &[&str]) -> FirstCommitArgs {
     }
 }
 
-fn committed(root: &Path) -> Vec<String> {
+pub(super) fn committed(root: &Path) -> Vec<String> {
     git_out(root, &["ls-tree", "-r", "--name-only", "HEAD"])
         .lines()
         .map(str::to_string)
