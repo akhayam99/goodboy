@@ -102,7 +102,7 @@ describe('the files a run changed in a folder', () => {
 
     expect(changes).toEqual({
       kind: 'saved',
-      files: [{ path: 'photo.png', change: 'modified' }],
+      files: [{ path: 'photo.png', change: 'modified', runId: 'run-1' }],
       patch: null,
     });
   });

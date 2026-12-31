@@ -42,8 +42,11 @@ const changedFilesOf = ({ rows }: RowsParams): WorkFiles | null => {
   }
   const paths = new Set(writers.flatMap((row) => row.story.made.changedPaths));
   const unnamed = writers.reduce(
-    (total, row) =>
-      total + (row.story.made.changedPaths.length === 0 ? row.story.made.changedFileCount : 0),
+    (total, { story: { made } }) =>
+      total +
+      (made.changedPaths.length === 0
+        ? made.changedFileCount
+        : Math.max(0, (made.changedTotals?.files ?? 0) - made.changedPaths.length)),
     0,
   );
   const totals = writers.flatMap((row) => row.story.made.changedTotals ?? []);

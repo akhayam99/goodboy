@@ -6,4 +6,5 @@ export type ProjectCandidate = ProjectPick &
     projectId: ProjectId;
     line: string;
     isMounted: boolean;
+    isMissing: boolean;
   }>;

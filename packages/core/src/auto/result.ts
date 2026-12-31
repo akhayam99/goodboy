@@ -47,6 +47,7 @@ export type ResultChangedFile = Readonly<{
   path: string;
   ownership: FileOwnership;
   change?: ResultChangeKind;
+  runId?: string;
   added?: number;
   removed?: number;
 }>;

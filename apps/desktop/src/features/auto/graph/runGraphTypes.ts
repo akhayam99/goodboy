@@ -55,6 +55,7 @@ export type RunGraphMade = Readonly<{
   changedPaths: ReadonlyArray<string>;
   changedTotals: Readonly<{ files: number; added: number; removed: number }> | null;
   isPushed: boolean;
+  isInFolder?: boolean;
   pullRequest: Readonly<{ host: PullRequestHost | null; url: string | null }> | null;
   reportCount: number;
   questionCount: number;

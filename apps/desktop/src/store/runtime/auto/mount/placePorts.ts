@@ -14,6 +14,7 @@ export type TaskPlaces = Readonly<{
 export type PlaceChange = Readonly<{
   path: string;
   change: 'added' | 'modified' | 'deleted';
+  runId?: string;
   added?: number;
   removed?: number;
 }>;

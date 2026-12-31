@@ -13,6 +13,7 @@ const resultWith = ({ summary }: { readonly summary: string | null }): Delegatio
   totals: null,
   changedFileCount: 0,
   changedPaths: [],
+  changesText: null,
   checks: [],
   artifacts: [],
   questions: [],

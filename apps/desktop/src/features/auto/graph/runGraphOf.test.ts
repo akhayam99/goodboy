@@ -440,7 +440,7 @@ describe('runGraphOf story', () => {
       spend: new Map([[agentId, 0.58]]),
     });
     const story = rowOf(graph, 'a').story;
-    expect(story.made.changedFileCount).toBe(1);
+    expect(story.made.changedFileCount).toBe(4);
     expect(story.made.changedTotals).toEqual({ files: 4, added: 38, removed: 12 });
     expect(story.made.pullRequest?.host).toBe('github');
     expect(story.made.isPushed).toBe(true);

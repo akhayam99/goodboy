@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { isRefusalPayload, serializeGuideRecord, startGuideRecord } from '@goodboy/core/auto';
+import {
+  isRefusalPayload,
+  serializeGuideRecord,
+  startGuideRecord,
+  type PickableMount,
+} from '@goodboy/core/auto';
 import { getAutoTree, listAutoOutbox, setWorkspacePermissionDefault } from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type ClaudePermissionMode, type WorkspaceId } from '@goodboy/types';
 import type { ApplyLeadEditOutcome } from '../ports';
-import { NOTIFY_MOUNT } from '../testing/fakePorts';
+import { HARBORLINE_PLACE, NOTIFY_MOUNT } from '../testing/fakePorts';
 import {
   autoTurnEndsWithBlock,
   makeRuntimeWorld,
@@ -28,6 +33,7 @@ type TurnParams = {
   readonly outcome?: ApplyLeadEditOutcome;
   readonly mount?: string | null;
   readonly workspaceMode?: ClaudePermissionMode;
+  readonly mounts?: ReadonlyArray<PickableMount>;
 };
 
 const HARBORLINE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -37,6 +43,7 @@ const editTurn = async ({
   outcome,
   mount,
   workspaceMode,
+  mounts,
 }: TurnParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
   if (workspaceMode !== undefined) {
@@ -45,6 +52,9 @@ const editTurn = async ({
       id: HARBORLINE,
       mode: workspaceMode,
     });
+  }
+  if (mounts !== undefined) {
+    world.state.ports.setMounts(mounts);
   }
   if (outcome !== undefined) {
     world.state.ports.setLeadEditOutcome(outcome);
@@ -108,6 +118,22 @@ describe('the edit action of the block', () => {
     });
     expect(await refusalsOf(world)).toEqual([]);
     expect(world.errors).toEqual([]);
+  });
+
+  it('writes nothing in a folder, by its name or as the only place, and asks nobody', async () => {
+    const named = await editTurn({
+      edits: [FIX],
+      mount: 'harborline',
+      mounts: [HARBORLINE_PLACE, NOTIFY_MOUNT],
+    });
+    const only = await editTurn({ edits: [FIX], mount: null, mounts: [HARBORLINE_PLACE] });
+
+    for (const world of [named, only]) {
+      expect(world.state.ports.leadEditCalls).toEqual([]);
+      const [refusal] = await refusalsOf(world);
+      expect(refusal).toMatchObject({ action: 'edit', code: 'edit_refused' });
+      expect(refusal?.text).toContain('That project works in its folder');
+    }
   });
 
   it('writes nothing when new sessions are Read only', async () => {

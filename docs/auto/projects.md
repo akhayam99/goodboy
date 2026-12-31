@@ -66,8 +66,10 @@ The click mounts on the named branch and tells Auto "Mounted payments-api on
 ak/feat-new-explore. Go on with my request.". A mount done at once draws one line
 (`mountedLineOf`) until Auto's next turn takes the row.
 
-Otherwise "Where should the Implementer work?" lists the session's projects as rows with
-their branch. **Another project** opens the list with a search over the workspace's other
+Otherwise "Where should the Implementer work?" lists the places of the session as rows: a
+project that works in its folder first, with "In the folder" ("Folder missing" when it is
+gone, and then the primary is off), then the projects on a branch, with the branch.
+**Another project**, drawn only when the workspace has a repository to add, opens the list with a search over the workspace's other
 projects, where more than one can be picked; the primary
 follows the choice (**Use payments-api**, **Use both**, **Use 3 projects**)
 beside **Answer without a project**, with **Decline** as a quiet verb (the

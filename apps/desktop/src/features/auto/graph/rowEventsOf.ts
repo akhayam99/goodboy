@@ -4,7 +4,7 @@ import { agentPartOf } from './agentPartOf';
 import type { AgentEvent, AgentEventTone } from './agentEventTypes';
 import { failoverOf } from './failoverOf';
 import { requestIndexOf } from './requestIndexOf';
-import type { RunGraphRow } from './runGraphTypes';
+import type { RunGraphMade, RunGraphRow } from './runGraphTypes';
 
 type Params = {
   readonly row: RunGraphRow;
@@ -20,6 +20,15 @@ const VERDICT_WORDS = {
   not_ok: 'said not ok',
   blocked: 'said it is blocked',
 } as const;
+
+type PushParams = Readonly<{ made: Pick<RunGraphMade, 'isPushed' | 'isInFolder'> }>;
+
+const pushWordsOf = ({ made }: PushParams): string => {
+  if (made.isInFolder === true) {
+    return '';
+  }
+  return made.isPushed ? ' and pushed them' : ', not pushed';
+};
 
 export const rowEventsOf = ({ row, boundaries }: Params): ReadonlyArray<AgentEvent> => {
   const subject = agentPartOf({ row });
@@ -59,7 +68,7 @@ export const rowEventsOf = ({ row, boundaries }: Params): ReadonlyArray<AgentEve
   if (made.changedFileCount > 0) {
     const totals = made.changedTotals;
     const sizeWords = totals === null ? '' : ` (+${totals.added} -${totals.removed})`;
-    const pushWords = made.isPushed ? ' and pushed them' : ', not pushed';
+    const pushWords = pushWordsOf({ made });
     events.push({
       ...base,
       key: `${row.key}:changed`,

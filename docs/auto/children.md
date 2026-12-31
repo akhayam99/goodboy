@@ -17,6 +17,9 @@ next message. An agent shows once, in its latest state (`turnAgentsOf`).
 - A settled line is bare: role chip, the task Auto gave and **Open**.
 - A line in flight (`AgentRow`) adds the state word in its meaning's colour
   (`AUTO_STATE_TONE`) and the active work time.
+- An agent that changed files in a folder shows "3 files changed" (`folderChangesOf`,
+  `AgentChangesLink`), which opens Changes on the first file of its turn. When the list
+  could not be saved the row says so. Nothing on it speaks of a push.
 - A revision reads "revising v2", then "v2 ready".
 - A child that waits for an OK carries the **Next step** card
   ([workflows-and-plans.md](workflows-and-plans.md#confirming)).

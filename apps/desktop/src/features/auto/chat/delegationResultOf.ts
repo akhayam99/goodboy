@@ -47,6 +47,7 @@ export type DelegationResultView = Readonly<{
   totals: ResultTotalsView | null;
   changedFileCount: number;
   changedPaths: ReadonlyArray<string>;
+  changesText: string | null;
   checks: ReadonlyArray<ResultCheckView>;
   artifacts: ReadonlyArray<ResultArtifactView>;
   questions: ReadonlyArray<string>;
@@ -58,6 +59,7 @@ export type DelegationResultView = Readonly<{
   canRerunChecks: boolean;
 }>;
 
+const CHANGES_UNSAVED_CARD = "The list of changes couldn't be saved";
 const REMOTE_MOVED_CARD = 'The branch changed online while this agent worked.';
 const REMOTE_UNKNOWN_CARD = "Couldn't check whether the branch changed online.";
 
@@ -180,6 +182,7 @@ export const delegationResultOf = ({
   const checksRun = checksRunOfResult({ result });
   const declaredSummary = textField({ source: declared, key: 'summary' });
   const changedFiles = listField({ source: verified, key: 'changedFiles' });
+  const totals = totalsOf({ source: recordField({ source: verified, key: 'changedTotals' }) });
   const summary = proseSummaryOf({ summary: declaredSummary });
   const reasonText = delegationReasonTextOf({ reason: reasonOf });
   return {
@@ -213,9 +216,10 @@ export const delegationResultOf = ({
     summary,
     envelope: storedEnvelopeOf({ value: declared?.['envelope'] }),
     outcome: isOutcomeGiven ? (givenOutcome ?? 'blocked') : outcome,
-    totals: totalsOf({ source: recordField({ source: verified, key: 'changedTotals' }) }),
-    changedFileCount: changedFiles.length,
+    totals,
+    changedFileCount: Math.max(changedFiles.length, totals?.files ?? 0),
     changedPaths: changedPathsOf({ files: changedFiles }),
+    changesText: verified?.['isChangeListUnsaved'] === true ? CHANGES_UNSAVED_CARD : null,
     checks,
     artifacts: mapped({ items: listField({ source: result, key: 'artifacts' }), read: artifactOf }),
     questions: mapped({

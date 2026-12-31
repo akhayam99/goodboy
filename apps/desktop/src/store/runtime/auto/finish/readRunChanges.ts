@@ -55,18 +55,18 @@ const countedFileOf = async ({
   folderPath,
   file,
 }: FileParams): Promise<CountedFile> => {
-  const { path, change } = file;
+  const { path, change, lastRunId: runId } = file;
   const common = { get, sessionId, folderPath, file };
   const [before, after] = await Promise.all([
     sideTextOf({ ...common, side: 'before' }),
     sideTextOf({ ...common, side: 'after' }),
   ]);
   if (!before.isKnown || !after.isKnown) {
-    return { file: { path, change }, patch: null };
+    return { file: { path, change, runId }, patch: null };
   }
   const { additions, deletions } = textChangesOf({ before: before.text, after: after.text });
   return {
-    file: { path, change, added: additions, removed: deletions },
+    file: { path, change, runId, added: additions, removed: deletions },
     patch: DEPENDENCY_FILES.includes(baseNameOf({ path }))
       ? savedFilePatchOf({ path, before: before.text, after: after.text })
       : null,
