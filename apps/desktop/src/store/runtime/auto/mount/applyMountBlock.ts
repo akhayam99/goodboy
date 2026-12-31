@@ -58,6 +58,12 @@ const writtenOf = ({ block, outcome }: OutcomeParams): Written => {
       mount: mountNoteOfBlock({ block, state: 'ask' }),
     };
   }
+  if (outcome.kind === 'in-folder') {
+    return {
+      code: AUTO_MOUNTED_CODE,
+      text: `${outcome.name} works in its folder, at ${outcome.path}. Go on there.`,
+    };
+  }
   if (outcome.kind === 'held') {
     return {
       code: 'mount_elsewhere',

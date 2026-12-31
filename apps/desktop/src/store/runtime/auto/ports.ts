@@ -1,3 +1,4 @@
+import type { PlacePorts } from './mount/placePorts';
 import type { AutoMergeNow } from '@goodboy/core/review-source';
 import type { PullRequestEnd } from './branchFacts/pullRequestEnd';
 import type { RangeCommit } from '../../../features/worktree/rangeCommit';
@@ -191,6 +192,7 @@ export type ChildTurnEnded = Readonly<{
   runId: string;
   childAgentId: AgentId;
   sessionId: SessionId;
+  earlierRunIds?: ReadonlyArray<string>;
   assistantText: string;
   exit: TurnExit;
   failure?: string;
@@ -455,6 +457,7 @@ export type MountProjectParams = Readonly<{
 
 export type MountProjectOutcome =
   | Readonly<{ kind: 'mounted'; name: string; branch: string; isExisting?: boolean }>
+  | Readonly<{ kind: 'in-folder'; name: string; path: string }>
   | Readonly<{ kind: 'held'; name: string; branch: string; error: string }>
   | Readonly<{ kind: 'ask'; name: string }>
   | Readonly<{ kind: 'failed'; name: string; error: string }>
@@ -602,66 +605,67 @@ export type OfferBrowserStartParams = Readonly<{
   isCovered: boolean;
 }>;
 
-export type AutoPorts = Readonly<{
-  newId: () => string;
-  canWorkInBrowser: () => boolean;
-  readLentTab: (params: ReadLentTabParams) => LentTab | null;
-  readSiteAnswers: (
-    params: Pick<ReadLentTabParams, 'sessionId'>,
-  ) => Promise<ReadonlyArray<SiteAnswer> | null>;
-  refuseSite: (params: ReadLentTabParams) => Promise<void>;
-  readBrowserAsk: (params: BrowserTabParams) => Promise<BrowserAskRead>;
-  dropBrowserAsk: (params: BrowserTabParams) => Promise<void>;
-  offerBrowserStart: (params: OfferBrowserStartParams) => void;
-  reportProviderFailure: (params: ReportProviderFailureParams) => void;
-  readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
-  askToSignIn: (params: AskToSignInParams) => void;
-  noteAgentMoved: (params: NoteAgentMovedParams) => void;
-  refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
-  noteApproval: (params: NoteApprovalParams) => void;
-  retireAsks: (params: RetireAsksParams) => ReadonlyArray<DeniedAsk>;
-  readRunAsks: (params: ReadRunAsksParams) => Promise<ReadonlyArray<string>>;
-  applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
-  noteLeadEdit: (params: NoteLeadEditParams) => void;
-  loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
-  readBranchLines?: (params: ReadBranchLinesParams) => Promise<string>;
-  readDeniedCalls?: (params: ReadDeniedCallsParams) => ReadonlyArray<string>;
-  mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
-  attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
-  mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;
-  forkBranch: (params: ForkBranchParams) => Promise<ForkBranchOutcome>;
-  waitForMount: (params: WaitForMountParams) => Promise<string | null>;
-  resolveRouting: (params: RoutingRequest) => Promise<RoutingOutcome>;
-  isPlanApprovalRequired: () => boolean;
-  startAutoTurn: (params: StartAutoTurnParams) => Promise<TurnStartOutcome>;
-  lookupDeliveryRun: (params: LookupDeliveryRunParams) => Promise<DeliveryRun | null>;
-  ensureChildAgent: (params: EnsureChildAgentParams) => Promise<void>;
-  startChildTurn: (params: StartChildTurnParams) => Promise<ChildStartOutcome>;
-  readMountSnapshot: (params: ReadMountSnapshotParams) => Promise<MountSnapshot | null>;
-  readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
-  readOwnPatch: (params: ReadOwnPatchParams) => Promise<string>;
-  isAncestor: (params: IsAncestorParams) => Promise<boolean>;
-  readCommitRange: (params: ReadCommitRangeParams) => Promise<ReadonlyArray<RangeCommit>>;
-  readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
-  readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;
-  readReviewPatch: (params: ReadReviewPatchParams) => Promise<string | null>;
-  readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;
-  readBranchFacts: (params: ReadBranchFactsParams) => Promise<BranchFactsParts>;
-  readKnownPullRequest: (params: ReadKnownPullRequestParams) => Promise<KnownPullRequest | null>;
-  readPullRequestEnded: (params: ReadKnownPullRequestParams) => Promise<PullRequestEnd | null>;
-  listChecks: (params: ListChecksParams) => Promise<AutoCheckList>;
-  runCheck: (params: RunCheckParams) => Promise<CheckReport['status']>;
-  cancelRun: (params: CancelRunParams) => Promise<CancelRunOutcome>;
-  queueChildMessage: (params: QueueChildMessageParams) => Promise<boolean>;
-  isRunLive: (params: IsRunLiveParams) => Promise<boolean>;
-  readRunOutcome: (params: ReadRunOutcomeParams) => Promise<RunOutcome | null>;
-  publishScribePullRequest: (params: PublishScribeParams) => Promise<ScribePublication>;
-  performHostAction: (params: PerformHostActionParams) => Promise<HostActionOutcome>;
-  autoMergeRefusalOf: (params: AutoMergeRefusalParams) => string | null;
-  turnOnAutoMerge: (params: TurnOnAutoMergeParams) => Promise<TurnOnAutoMergeOutcome>;
-  readAutoMerge: (params: AutoMergeTargetParams) => Promise<AutoMergeNow>;
-  cancelAutoMerge: (params: AutoMergeTargetParams) => Promise<void>;
-  pushBranch: (params: PushBranchParams) => Promise<PushBranchOutcome>;
-  createBackup: (params: CreateBackupParams) => Promise<string>;
-  restoreBackup: (params: RestoreBackupParams) => Promise<RestoreBackupOutcome>;
-}>;
+export type AutoPorts = PlacePorts &
+  Readonly<{
+    newId: () => string;
+    canWorkInBrowser: () => boolean;
+    readLentTab: (params: ReadLentTabParams) => LentTab | null;
+    readSiteAnswers: (
+      params: Pick<ReadLentTabParams, 'sessionId'>,
+    ) => Promise<ReadonlyArray<SiteAnswer> | null>;
+    refuseSite: (params: ReadLentTabParams) => Promise<void>;
+    readBrowserAsk: (params: BrowserTabParams) => Promise<BrowserAskRead>;
+    dropBrowserAsk: (params: BrowserTabParams) => Promise<void>;
+    offerBrowserStart: (params: OfferBrowserStartParams) => void;
+    reportProviderFailure: (params: ReportProviderFailureParams) => void;
+    readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
+    askToSignIn: (params: AskToSignInParams) => void;
+    noteAgentMoved: (params: NoteAgentMovedParams) => void;
+    refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
+    noteApproval: (params: NoteApprovalParams) => void;
+    retireAsks: (params: RetireAsksParams) => ReadonlyArray<DeniedAsk>;
+    readRunAsks: (params: ReadRunAsksParams) => Promise<ReadonlyArray<string>>;
+    applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
+    noteLeadEdit: (params: NoteLeadEditParams) => void;
+    loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;
+    readBranchLines?: (params: ReadBranchLinesParams) => Promise<string>;
+    readDeniedCalls?: (params: ReadDeniedCallsParams) => ReadonlyArray<string>;
+    mountTaskFolders: (params: MountTaskFoldersParams) => Promise<TaskFoldersAdded>;
+    attachMount: (params: AttachMountParams) => Promise<AttachMountOutcome>;
+    mountProject: (params: MountProjectParams) => Promise<MountProjectOutcome>;
+    forkBranch: (params: ForkBranchParams) => Promise<ForkBranchOutcome>;
+    waitForMount: (params: WaitForMountParams) => Promise<string | null>;
+    resolveRouting: (params: RoutingRequest) => Promise<RoutingOutcome>;
+    isPlanApprovalRequired: () => boolean;
+    startAutoTurn: (params: StartAutoTurnParams) => Promise<TurnStartOutcome>;
+    lookupDeliveryRun: (params: LookupDeliveryRunParams) => Promise<DeliveryRun | null>;
+    ensureChildAgent: (params: EnsureChildAgentParams) => Promise<void>;
+    startChildTurn: (params: StartChildTurnParams) => Promise<ChildStartOutcome>;
+    readMountSnapshot: (params: ReadMountSnapshotParams) => Promise<MountSnapshot | null>;
+    readCommittedFiles: (params: ReadCommittedFilesParams) => Promise<ReadonlyArray<string>>;
+    readOwnPatch: (params: ReadOwnPatchParams) => Promise<string>;
+    isAncestor: (params: IsAncestorParams) => Promise<boolean>;
+    readCommitRange: (params: ReadCommitRangeParams) => Promise<ReadonlyArray<RangeCommit>>;
+    readCommittedPatch: (params: ReadCommittedFilesParams) => Promise<string>;
+    readHostChanges: (params: ReadHostChangesParams) => Promise<HostChanges>;
+    readReviewPatch: (params: ReadReviewPatchParams) => Promise<string | null>;
+    readRemoteHead: (params: ReadRemoteHeadParams) => Promise<RemoteRead>;
+    readBranchFacts: (params: ReadBranchFactsParams) => Promise<BranchFactsParts>;
+    readKnownPullRequest: (params: ReadKnownPullRequestParams) => Promise<KnownPullRequest | null>;
+    readPullRequestEnded: (params: ReadKnownPullRequestParams) => Promise<PullRequestEnd | null>;
+    listChecks: (params: ListChecksParams) => Promise<AutoCheckList>;
+    runCheck: (params: RunCheckParams) => Promise<CheckReport['status']>;
+    cancelRun: (params: CancelRunParams) => Promise<CancelRunOutcome>;
+    queueChildMessage: (params: QueueChildMessageParams) => Promise<boolean>;
+    isRunLive: (params: IsRunLiveParams) => Promise<boolean>;
+    readRunOutcome: (params: ReadRunOutcomeParams) => Promise<RunOutcome | null>;
+    publishScribePullRequest: (params: PublishScribeParams) => Promise<ScribePublication>;
+    performHostAction: (params: PerformHostActionParams) => Promise<HostActionOutcome>;
+    autoMergeRefusalOf: (params: AutoMergeRefusalParams) => string | null;
+    turnOnAutoMerge: (params: TurnOnAutoMergeParams) => Promise<TurnOnAutoMergeOutcome>;
+    readAutoMerge: (params: AutoMergeTargetParams) => Promise<AutoMergeNow>;
+    cancelAutoMerge: (params: AutoMergeTargetParams) => Promise<void>;
+    pushBranch: (params: PushBranchParams) => Promise<PushBranchOutcome>;
+    createBackup: (params: CreateBackupParams) => Promise<string>;
+    restoreBackup: (params: RestoreBackupParams) => Promise<RestoreBackupOutcome>;
+  }>;

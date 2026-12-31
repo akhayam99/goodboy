@@ -13,6 +13,9 @@ import { threadsNoteOf } from './threadsNoteOf';
 export const AUTO_DEPENDENCIES_RULE =
   "The app installs this mount from its lockfile before you start, unless a fact line says that failed. If a check still reports missing dependencies, install them from the lockfile with the project's package manager in this mount, even if the task or the guidance says not to install: this line wins, and you write one note line saying so. Never link or copy node_modules or other files from another checkout, and never copy a .env. Commit with the repo's git hooks active: never pass --no-verify.";
 
+const FOLDER_WRITE_LINE =
+  "You change files only in the folder named below. It is the user's own folder and the only copy: every other folder is read only for you. Create a new app in the folder itself, not in a subfolder, and without git. Do not commit, switch or reset unless the user asks for it in this session, even if a line below speaks of a commit. If a check reports missing dependencies, install them from the lockfile with the project's package manager in this folder. Never link or copy node_modules or other files from another folder, and never copy a .env.";
+
 const SET_LINES = {
   read: 'You read, search and run checks, and you change no file.',
   text: 'You read, search and run checks, and you change no file. The app publishes the text you mark.',
@@ -51,6 +54,9 @@ const setRunsOf = ({ isWindows }: SystemParams): Readonly<Record<AutoPermissionS
   history: `You can run: ${readRunsOf({ isWindows })}, plus every history and branch command. You never run \`git push\`: to hand a push over, finish the history, then say in your report which branch should be pushed, or write the marked action.`,
 });
 
+const folderRunsOf = ({ isWindows }: SystemParams): string =>
+  `You can run: ${readRunsOf({ isWindows })}. There is no branch and no pull request here: the app saves what you change, and nothing is pushed.`;
+
 const NO_SHELL_NEED_LINE =
   'Never close with `needs="shell"` for a command listed in "You can run". If a command outside it is needed, name that command in the line after the close.';
 
@@ -74,15 +80,17 @@ type BriefParams = {
   readonly job: AutoJobName;
   readonly area: string | null;
   readonly isWindows: boolean;
+  readonly isInFolder?: boolean;
 };
 
-export const jobBriefOf = ({ job, area, isWindows }: BriefParams): string => {
+export const jobBriefOf = ({ job, area, isWindows, isInFolder = false }: BriefParams): string => {
   const record = JOBS[job];
+  const isFolderWriter = isInFolder && record.set === 'write';
   return [
     `Job: ${job}${area === null ? '' : ` in ${area}`}. Yours: ${record.yours}.`,
     `Not yours: ${record.notYours}.`,
-    SET_LINES[record.set],
-    setRunsOf({ isWindows })[record.set],
+    isFolderWriter ? FOLDER_WRITE_LINE : SET_LINES[record.set],
+    isFolderWriter ? folderRunsOf({ isWindows }) : setRunsOf({ isWindows })[record.set],
     NO_SHELL_NEED_LINE,
     NO_DESKTOP_APP_LINE,
     crossingLineOf({ job }),

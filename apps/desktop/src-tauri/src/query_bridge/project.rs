@@ -133,7 +133,7 @@ pub async fn materialize(app: &AppHandle, request: &QueryRequest) -> Result<Valu
     }
     let outcome = tokio::time::timeout(MATERIALIZE_TIMEOUT, receiver).await;
     match outcome {
-        Ok(Ok(result)) => result,
+        Ok(Ok(result)) => result.map(|answer| folder_answer(answer, &project.name)),
         Ok(Err(_)) => Err("the app dropped the materialization request".into()),
         Err(_) => {
             pending()
@@ -143,6 +143,18 @@ pub async fn materialize(app: &AppHandle, request: &QueryRequest) -> Result<Valu
             Err("timed out waiting for the app to materialize the project".into())
         }
     }
+}
+
+fn folder_answer(mut answer: Value, name: &str) -> Value {
+    if answer["mountId"] != "" {
+        return answer;
+    }
+    let Some(path) = answer["mountPath"].as_str().filter(|path| !path.is_empty()) else {
+        return answer;
+    };
+    let message = format!("{name} works in its folder, at {path}. Go on there.");
+    answer["message"] = Value::from(message);
+    answer
 }
 
 fn refuse_when_already_split(
@@ -272,6 +284,27 @@ mod tests {
         assert_eq!(outcome["mountId"], "mount-1");
         assert_eq!(outcome["mountPath"], "/tmp/mount");
         assert_eq!(outcome["branch"], "goodboy/x");
+    }
+
+    #[test]
+    fn a_folder_answers_with_the_place_to_go_on_in() {
+        let answer = folder_answer(
+            json!({ "mountId": "", "mountPath": "/tmp/harborline", "branch": "" }),
+            "harborline",
+        );
+
+        assert_eq!(
+            answer["message"],
+            "harborline works in its folder, at /tmp/harborline. Go on there."
+        );
+        assert_eq!(answer["mountPath"], "/tmp/harborline");
+    }
+
+    #[test]
+    fn a_mount_answers_with_its_branch_and_no_message() {
+        let mount = json!({ "mountId": "mount-1", "mountPath": "/tmp/mount", "branch": "ak/x" });
+
+        assert_eq!(folder_answer(mount.clone(), "harborline"), mount);
     }
 
     #[test]

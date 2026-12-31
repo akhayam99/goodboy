@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { brandId, type Agent, type AutoDelegationId } from '@goodboy/types';
+import { folderPlaceIdOf } from '@goodboy/core/auto';
+import { brandId, type Agent, type AutoDelegationId, type ProjectId } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { aPlanRow, anArtifactRow } from '../testing/autoViewFixtures';
 import { agentEventsOf } from './agentEventsOf';
@@ -43,12 +44,45 @@ const sentenceOf = ({ parts }: PartsParams): string =>
     )
     .join(' ');
 
+const HARBORLINE_PLACE_ID = folderPlaceIdOf({
+  projectId: brandId<ProjectId>({ value: 'project-harborline' }),
+});
+
 const verdictResult = (verdict: string) => ({
   outcome: 'completed',
   declared: { envelope: { verdict, said: 'Said it.', needs: '', notes: [] } },
 });
 
 describe('agentEventsOf', () => {
+  it('says nothing of a push for an agent that worked in a folder', () => {
+    const view = gView({
+      delegations: [
+        {
+          ...gDelegation({
+            key: 'a',
+            at: AT + 1,
+            result: {
+              outcome: 'completed',
+              verified: {
+                changedFiles: [{ path: 'src/booking.ts', ownership: 'attempt', runId: 'run-1' }],
+                changedTotals: { files: 1, added: 40, removed: 0 },
+              },
+            },
+          }),
+          target: { mountId: HARBORLINE_PLACE_ID, worktreePath: '/work/harborline', branch: '' },
+        },
+      ],
+    });
+    const [changed] = ofKind({
+      events: eventsOf({ view, agents: [gAgent({ key: 'a' })] }),
+      kind: 'changed_files',
+    });
+
+    expect(sentenceOf({ parts: changed?.parts ?? [] })).toBe(
+      'Implementer 1 changed 1 file (+40 -0)',
+    );
+  });
+
   it('says what an agent changed with the totals and whether it pushed', () => {
     const view = gView({
       delegations: [

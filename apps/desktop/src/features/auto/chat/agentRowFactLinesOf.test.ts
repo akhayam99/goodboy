@@ -39,6 +39,12 @@ describe('agentRowFactLinesOf', () => {
     expect(factsOf({ verified: { changedTotals: { files: 4 }, checksRun } })).toEqual([]);
   });
 
+  it('says that the list of changes could not be saved, never that nothing changed', () => {
+    expect(factsOf({ verified: { isChangeListUnsaved: true } })).toEqual([
+      "The list of changes couldn't be saved",
+    ]);
+  });
+
   it('says a push the agent made by itself', () => {
     expect(factsOf({ verified: { publish: PUSHED } })).toEqual(['Pushed']);
   });

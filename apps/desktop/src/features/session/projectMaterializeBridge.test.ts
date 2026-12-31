@@ -250,7 +250,9 @@ describe('executeMaterializeRequest for a plain folder', () => {
     );
 
     expect(result.ok).toBe(false);
-    expect(result.error).toMatch(/acme-notes is a plain folder/);
+    expect(result.error).toMatch(
+      /acme-notes works in its folder and this turn did not start in it/,
+    );
     expect(result.mountPath).toBeUndefined();
   });
 

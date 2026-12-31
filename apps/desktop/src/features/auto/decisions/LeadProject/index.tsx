@@ -198,7 +198,7 @@ export const LeadProject = ({ id, sessionId, rootAgentId, ask }: Props) => {
                 label: candidate.name,
                 detail: candidate.line,
               })),
-              { value: ANOTHER, label: 'Another project' },
+              ...(others.length === 0 ? [] : [{ value: ANOTHER, label: 'Another project' }]),
             ],
             picked: only ?? null,
             onPick: ({ value }: PickParams) => {
@@ -213,7 +213,7 @@ export const LeadProject = ({ id, sessionId, rootAgentId, ask }: Props) => {
         label: answer.label,
         busyLabel: busy ?? answer.label,
         isBusy,
-        isDisabled: answer.message === null,
+        isDisabled: answer.message === null || picks.some((pick) => pick.isMissing),
       }}
       quiet={answers}
       menu={discard}

@@ -716,8 +716,14 @@ describe('buildScopeGuard for a plain folder that works in place', () => {
     readonly canWrite: boolean;
     readonly purpose?: FolderPurpose | null;
     readonly projects?: ReadonlyArray<Project>;
+    readonly isAutoChild?: boolean;
   };
-  const guard = ({ canWrite, purpose = null, projects = [acmeNotes] }: FolderGuardCase) =>
+  const guard = ({
+    canWrite,
+    purpose = null,
+    projects = [acmeNotes],
+    isAutoChild = false,
+  }: FolderGuardCase) =>
     buildScopeGuard({
       workingDir: acmeNotes.rootPath,
       projects,
@@ -728,6 +734,7 @@ describe('buildScopeGuard for a plain folder that works in place', () => {
         .filter((project) => project.kind === 'folder')
         .map((folder) => ({ folder, purpose: folder.id === acmeNotes.id ? purpose : null })),
       canWrite,
+      isAutoChild,
       isWindows: false,
     });
 
@@ -783,6 +790,37 @@ describe('buildScopeGuard for a plain folder that works in place', () => {
 
     expect(text).toContain('<<materialize:');
     expect(text).toContain('- app (repo) root: /tmp/app | NOT materialized');
+  });
+
+  it('gives a child one folder to write in and the others to read', () => {
+    const text = guard({
+      canWrite: true,
+      projects: [acmeNotes, acmeResearch, app],
+      isAutoChild: true,
+    });
+
+    expect(text).toContain('Yours, you write here and only here: /tmp/Documents/acme-notes.');
+    expect(text).toContain('Read only, you read and never change: /tmp/Documents/acme-research.');
+    expect(text).toContain(
+      '- acme-research (folder) root: /tmp/Documents/acme-research | read only for you',
+    );
+    expect(text).toContain('Create a new app in the folder itself, not in a subfolder');
+    expect(text).toContain('without git');
+    expect(text).toContain('do not commit, switch or reset unless the user asks for it');
+    expect(text).not.toContain('<<materialize:');
+    expect(text).not.toContain('project materialize');
+  });
+
+  it('gives a child that only reads nothing to write', () => {
+    const text = guard({ canWrite: false, isAutoChild: true });
+
+    expect(text).toContain('Yours: nothing to write.');
+    expect(text).not.toContain('Create a new app');
+    expect(text).toContain(READ_ONLY_ROLE);
+  });
+
+  it('never says that a folder with git has no git', () => {
+    expect(guard({ canWrite: true })).not.toContain('This folder has no git');
   });
 
   it('keeps a turn without the folder lease read only', () => {

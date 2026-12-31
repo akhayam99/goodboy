@@ -5,18 +5,25 @@ import { askBatchOf } from '../../../../features/permissions/askBatchOf';
 import { isWindows } from '../../../../shared/platform/isWindows';
 import type { AppStore } from '../../../store';
 import type { DeniedAsk, RetireAsksParams } from '../ports';
+import { askRootsOf } from './askRootsOf';
 
 type Params = {
-  readonly state: Pick<AppStore, 'transcripts' | 'sessionMounts' | 'appendTurnEvent'>;
+  readonly state: Pick<
+    AppStore,
+    | 'transcripts'
+    | 'sessions'
+    | 'projects'
+    | 'sessionProjectMounts'
+    | 'sessionMounts'
+    | 'appendTurnEvent'
+  >;
   readonly nowMs: number;
   readonly params: RetireAsksParams;
 };
 
 export const retireOpenAsks = ({ state, nowMs, params }: Params): ReadonlyArray<DeniedAsk> => {
   const { sessionId, agentId, job = null, isHopelessOnly = false } = params;
-  const mountRoots = (state.sessionMounts[sessionId] ?? []).flatMap((view) =>
-    view.worktreePath === null ? [] : [view.worktreePath],
-  );
+  const mountRoots = askRootsOf({ state, sessionId });
   return askBatchOf({ events: state.transcripts[agentId] ?? [] }).open.flatMap(
     (ask): ReadonlyArray<DeniedAsk> => {
       const call = { toolName: ask.toolName, input: ask.input, isWindows: isWindows() };

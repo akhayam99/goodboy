@@ -105,6 +105,7 @@ export type DelegationKickoffParams = Readonly<{
   inputs: ReadonlyArray<KickoffArtifactInput>;
   revise: KickoffRevise | null;
   mountLabel: string | null;
+  isInFolder?: boolean;
   isWindows: boolean;
   facts?: string | null;
   decisions?: string | null;
@@ -118,11 +119,12 @@ export type DelegationKickoffParams = Readonly<{
 type RoleSectionParams = {
   readonly role: AutoDelegationRole;
   readonly mountLabel: string | null;
+  readonly isInFolder: boolean;
   readonly isWindows: boolean;
 };
 
-const roleSection = ({ role, mountLabel, isWindows }: RoleSectionParams): string =>
-  jobBriefOf({ job: autoJobOf({ role }), area: mountLabel, isWindows });
+const roleSection = ({ role, mountLabel, isInFolder, isWindows }: RoleSectionParams): string =>
+  jobBriefOf({ job: autoJobOf({ role }), area: mountLabel, isInFolder, isWindows });
 
 type InputsParams = {
   readonly inputs: ReadonlyArray<KickoffArtifactInput>;
@@ -249,6 +251,7 @@ export const composeDelegationKickoff = ({
   inputs,
   revise,
   mountLabel,
+  isInFolder = false,
   isWindows,
   facts = null,
   decisions = null,
@@ -258,7 +261,10 @@ export const composeDelegationKickoff = ({
   guidance = null,
   stepLine = null,
 }: DelegationKickoffParams): string => {
-  const sections: string[] = [AUTO_KICKOFF_HEADER, roleSection({ role, mountLabel, isWindows })];
+  const sections: string[] = [
+    AUTO_KICKOFF_HEADER,
+    roleSection({ role, mountLabel, isInFolder, isWindows }),
+  ];
   if (retryNote !== null) {
     sections.push(`**Retry** ${retryNote}`);
   }

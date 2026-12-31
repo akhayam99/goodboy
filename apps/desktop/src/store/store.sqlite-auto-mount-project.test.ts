@@ -180,6 +180,22 @@ describe('mountAutoProject on the real store', () => {
     expect(await mountedProjects(sessionId)).toEqual([{ projectId: relay.id, branch: BRANCH }]);
   });
 
+  it('answers with the place of a project that works in its folder and attaches nothing', async () => {
+    const folder = { ...projectNamed('harborline-app'), kind: 'folder' as const };
+    await insertProject({ db: storySqlite(), project: folder });
+    useAppStore.setState((state) => ({ projects: [...state.projects, folder] }));
+    const sessionId = await bootSession();
+
+    const outcome = await call({ sessionId, name: 'Harborline-App', mode: 'ask' });
+
+    expect(outcome).toEqual({
+      kind: 'in-folder',
+      name: 'harborline-app',
+      path: folder.rootPath,
+    });
+    expect((await mountedProjects(sessionId)).map((row) => row.projectId)).not.toContain(folder.id);
+  });
+
   it('never reaches a project of another workspace', async () => {
     const sessionId = await bootSession();
     useAppStore.setState({ projects: [otherRelay] });

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 import { ChevronRight } from '@goodboy/ui/icons';
 import { AgentArtifactLink } from './AgentArtifactLink';
@@ -11,6 +12,7 @@ type Props = {
   readonly news: string;
   readonly project: string | null;
   readonly facts: ReadonlyArray<string>;
+  readonly changes?: ReactNode;
   readonly artifacts: ReadonlyArray<ArtifactLinkModel>;
   readonly triesCount: number;
   readonly isTryOpen: boolean;
@@ -24,6 +26,7 @@ export const AgentRowNews = ({
   news,
   project,
   facts,
+  changes = null,
   artifacts,
   triesCount,
   isTryOpen,
@@ -51,6 +54,7 @@ export const AgentRowNews = ({
             {fact}
           </span>
         ))}
+        {changes}
         {artifacts.map((link) => (
           <AgentArtifactLink key={link.artifactId} link={link} onOpen={onOpenArtifact} />
         ))}

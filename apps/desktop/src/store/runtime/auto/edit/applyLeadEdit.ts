@@ -9,6 +9,7 @@ import {
 import type { AutoTree } from '@goodboy/db';
 import { readSessionReach } from '../level/readSessionReach';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
+import { isPlaceMount } from '../mount/isPlaceMount';
 import { writeRefusal } from '../mount/writeRefusal';
 import type { AutoTurnEnded } from '../ports';
 import type { AgentVerbContext } from '../verbContext';
@@ -35,6 +36,9 @@ const BUSY_TEXT =
 
 const READ_ONLY_TEXT =
   'The user keeps this session on Read only. Nothing was written. Tell the user what you would change.';
+
+const IN_FOLDER_TEXT =
+  'That project works in its folder, and an edit block needs a branch. Nothing was changed. Hand the change to one light implementer, or ask the user.';
 
 type HolderParams = Readonly<{ runId: string }>;
 
@@ -73,12 +77,25 @@ export const applyLeadEdit = async ({
     return refuse({ code: gate.code, text: describeAutoRefusal({ code: gate.code }) });
   }
   const mounts = await ctx.ports.loadMounts({ sessionId: tree.sessionId });
+  const onBranches = mounts.filter((mount) => !isPlaceMount({ mount }));
   const picked = pickAutoMount({
     role: 'implementer',
     requested: block.mount,
-    mounts,
+    mounts: onBranches,
     primaryMountId: null,
   });
+  const isForFolder =
+    block.mount === null
+      ? onBranches.length === 0 && mounts.length > 0
+      : mounts.some(
+          (mount) =>
+            isPlaceMount({ mount }) &&
+            (mount.id === block.mount ||
+              mount.mountName?.toLowerCase() === block.mount?.toLowerCase()),
+        );
+  if (picked.kind === 'refused' && isForFolder) {
+    return refuse({ code: 'edit_refused', text: IN_FOLDER_TEXT });
+  }
   if (picked.kind === 'refused') {
     return refuse({ code: picked.code, text: picked.message });
   }

@@ -48,7 +48,10 @@ export const mountTaskFolders = async ({
     pinnedProjectIds,
     linkedProjectIds,
     text,
-  }).filter((project) => !isProjectInFirstLap({ state: get(), projectId: project.id }));
+  }).filter(
+    (project) =>
+      project.kind === 'repo' && !isProjectInFirstLap({ state: get(), projectId: project.id }),
+  );
   if (candidates.length === 0) {
     return { mounted: [], asked: [], failed: [] };
   }

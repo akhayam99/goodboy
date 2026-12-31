@@ -50,7 +50,7 @@ const ASK: ProjectAsk = {
 
 const AT = brandedId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' });
 
-const FORKED: SessionMountView = {
+const FORKED = {
   id: NEW_MOUNT,
   sessionId: SESSION_ID,
   projectId: PROJECT_ID,
@@ -67,7 +67,7 @@ const FORKED: SessionMountView = {
   revision: 0,
   createdAt: AT,
   updatedAt: AT,
-};
+} satisfies SessionMountView;
 
 let useAppStore: StoryStore;
 
@@ -97,6 +97,118 @@ afterEach(cleanup);
 const show = () => {
   render(<LeadProject id="project" sessionId={SESSION_ID} rootAgentId={ROOT_AGENT_ID} ask={ASK} />);
 };
+
+const HARBORLINE_ID = brandedId<ProjectId>({ value: 'project-harborline' });
+const LEDGER_ID = brandedId<ProjectId>({ value: 'project-ledger-core' });
+const LEDGER_MOUNT = brandedId<MountId>({ value: 'mount-ledger' });
+
+const HARBORLINE = aProject({
+  id: HARBORLINE_ID,
+  name: 'harborline',
+  workspaceId: WORKSPACE_ID,
+  kind: 'folder',
+  rootPath: '/work/harborline',
+});
+
+const LEDGER = aProject({
+  id: LEDGER_ID,
+  name: 'ledger-core',
+  workspaceId: WORKSPACE_ID,
+  baseBranch: 'main',
+  rootPath: '/work/ledger-core',
+});
+
+const WHERE: ProjectAsk = {
+  key: 'tree-1:1:mount_ambiguous:implementer',
+  roleNoun: 'Implementer',
+  mount: null,
+};
+
+const showWhere = () => {
+  render(
+    <LeadProject id="project" sessionId={SESSION_ID} rootAgentId={ROOT_AGENT_ID} ask={WHERE} />,
+  );
+};
+
+describe('the place card with a project that works in its folder', () => {
+  it('lists the folder first, then the branches, then another project', () => {
+    act(() => {
+      useAppStore.setState((state) => ({
+        projects: [...state.projects, LEDGER, HARBORLINE],
+        sessionProjectMounts: {
+          [SESSION_ID]: [
+            {
+              ...FORKED,
+              mountId: LEDGER_MOUNT,
+              projectId: LEDGER_ID,
+              mountName: 'ledger-core',
+              branch: 'ak/feat-retry',
+            },
+          ],
+        },
+      }));
+    });
+    showWhere();
+
+    screen.getByRole('group', { name: 'Where should the Implementer work?' });
+    const rows = screen.getAllByRole('radio').map((row) => row.textContent);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toContain('harborline');
+    expect(rows[0]).toContain('In the folder');
+    expect(rows[1]).toContain('ledger-core');
+    expect(rows[1]).toContain('ak/feat-retry');
+    expect(rows[2]).toContain('Another project');
+  });
+
+  it('answers the Lead with the folder and mounts nothing', async () => {
+    const sendTurn = vi.fn(async () => ({ blockedOverBudget: false }));
+    const ensureProjectMounted = vi.fn(async () => ({
+      status: 'in-place' as const,
+      mountIds: [],
+    }));
+    act(() => {
+      useAppStore.setState({ projects: [HARBORLINE], sendTurn, ensureProjectMounted });
+    });
+    showWhere();
+
+    fireEvent.click(screen.getByRole('radio', { name: /harborline/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use harborline' }));
+
+    await waitFor(() => expect(sendTurn).toHaveBeenCalledTimes(1));
+    expect(sendTurn).toHaveBeenCalledWith(
+      expect.objectContaining({ content: 'Use harborline for the Implementer.' }),
+    );
+    expect(ensureProjectMounted).not.toHaveBeenCalled();
+  });
+
+  it('offers no other project when the workspace has only folders', () => {
+    act(() => {
+      useAppStore.setState({ projects: [HARBORLINE] });
+    });
+    showWhere();
+
+    expect(screen.getAllByRole('radio')).toHaveLength(1);
+    expect(screen.queryByText('Another project')).toBeNull();
+  });
+
+  it('says a missing folder is missing and does not send the Lead there', () => {
+    const sendTurn = vi.fn(async () => ({ blockedOverBudget: false }));
+    act(() => {
+      useAppStore.setState({
+        projects: [HARBORLINE],
+        folderPresence: { [HARBORLINE_ID]: 'missing' },
+        sendTurn,
+      });
+    });
+    showWhere();
+
+    const row = screen.getByRole('radio', { name: /harborline/ });
+    expect(row.textContent).toContain('Folder missing');
+    fireEvent.click(row);
+    fireEvent.click(screen.getByRole('button', { name: 'Use harborline' }));
+    expect(sendTurn).not.toHaveBeenCalled();
+  });
+});
 
 describe('the mount card of the Lead', () => {
   it('names the need and the branch, with one primary button and the ways out', () => {

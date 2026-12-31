@@ -14,6 +14,7 @@ import { delegationSentenceOf } from '../delegationSentenceOf';
 import { displayPlacesOf } from '../displayPlacesOf';
 import { addressLabelOf } from '../graph/addressLabelOf';
 import { AgentAsks } from './AgentAsks';
+import { AgentChangesLink } from './AgentChangesLink';
 import { agentCardOf } from './agentCardOf';
 import { agentNewsOf } from './agentNewsOf';
 import { agentRingOf } from './agentRingOf';
@@ -236,6 +237,7 @@ export const AgentRow = ({
           news={news}
           project={project}
           facts={agentRowFactLinesOf({ delegation })}
+          changes={<AgentChangesLink sessionId={sessionId} delegation={delegation} />}
           artifacts={artifacts}
           triesCount={tries.length}
           isTryOpen={isTryOpen}
