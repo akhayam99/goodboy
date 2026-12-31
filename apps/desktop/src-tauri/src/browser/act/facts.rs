@@ -90,7 +90,7 @@ pub(crate) struct Control {
     pub(crate) whole: String,
     pub(crate) options: Vec<String>,
     pub(crate) picks: String,
-    pub(crate) pressed: String,
+    pub(crate) pressed: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
     pub(crate) is_covered: bool,

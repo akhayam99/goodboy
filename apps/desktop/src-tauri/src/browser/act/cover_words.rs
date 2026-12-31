@@ -191,13 +191,15 @@ const MERGES: Phrases = &[
     &["unire"],
 ];
 
-const MERGE_NOUNS: Phrases = &[
+const PLAIN_NOUNS: Phrases = &[
     &["merge", "request"],
     &["merge", "requests"],
     &["merge", "commit"],
     &["merge", "commits"],
     &["merge", "conflict"],
     &["merge", "conflicts"],
+    &["user", "story"],
+    &["user", "stories"],
 ];
 
 const SHOWS_TO_OTHERS: Phrases = &[
@@ -406,22 +408,25 @@ const SETS: Phrases = &[
 
 const LINK_STARTS: Phrases = &[
     &["sign", "in", "with"],
-    &["sign", "in", "to"],
     &["sign", "up", "with"],
-    &["sign", "up", "for"],
     &["log", "in", "with"],
+    &["accedi", "con"],
+    &["anmelden", "mit"],
+    &["se", "connecter", "avec"],
+    &["iniciar", "sesion", "con"],
+    &["entrar", "com"],
+];
+
+const SHORT_LINK_STARTS: Phrases = &[
+    &["sign", "in", "to"],
+    &["sign", "up", "for"],
     &["log", "in", "to"],
     &["login", "with"],
     &["continue", "with"],
-    &["accedi", "con"],
     &["continua", "con"],
-    &["anmelden", "mit"],
     &["weiter", "mit"],
-    &["se", "connecter", "avec"],
     &["continuer", "avec"],
-    &["iniciar", "sesion", "con"],
     &["continuar", "con"],
-    &["entrar", "com"],
     &["continuar", "com"],
 ];
 
@@ -456,14 +461,9 @@ const MESSAGE_BOX: Phrases = &[
     &["mensaje"],
     &["mensagem"],
     &["chat"],
-    &["reply", "to"],
-    &["rispondi", "a"],
-    &["antworten"],
-    &["repondre"],
-    &["responder"],
 ];
 
-const COMMIT_BOX: Phrases = &[&["commit"]];
+const COMMIT_BOX: Phrases = &[&["commit"], &["merge"]];
 
 const CLOSED_LIST: [Phrases; 7] = [
     PAYS,
@@ -479,13 +479,14 @@ const MAX_BUTTON_WORDS: usize = 7;
 const MAX_SHORT_WORDS: usize = 3;
 const MAX_HOOKED_WORDS: usize = 5;
 const MAX_LINK_WORDS: usize = 7;
+const MAX_SHORT_LINK_WORDS: usize = 4;
 
 fn words_of(text: &str) -> Vec<String> {
     let words = tokens(text);
     let mut kept = Vec::new();
     let mut at = 0;
     while at < words.len() {
-        if starts_with(&words[at..], MERGE_NOUNS) {
+        if starts_with(&words[at..], PLAIN_NOUNS) {
             at += 2;
             continue;
         }
@@ -522,6 +523,7 @@ pub(super) fn is_heavy_link(text: &str, has_hook: bool) -> bool {
     let words = words_of(text);
     is_heavy_label(text)
         || (words.len() <= MAX_LINK_WORDS && starts_with(&words, LINK_STARTS))
+        || (words.len() <= MAX_SHORT_LINK_WORDS && starts_with(&words, SHORT_LINK_STARTS))
         || (has_hook && words.len() <= MAX_HOOKED_WORDS && is_heavy_name(text))
 }
 
@@ -674,6 +676,7 @@ mod tests {
             "Create private note",
             "Notify me later",
             "Add label",
+            "Add user story",
             "Add reviewer",
             "Aggiungi etichetta",
             "Continue editing",
@@ -688,7 +691,10 @@ mod tests {
         assert!(is_heavy_link("Accedi con il tuo account", false));
         assert!(is_heavy_link("Yes, delete this request", true));
         assert!(is_heavy_link("Publish to the store", true));
+        assert!(is_heavy_link("Log in to Northwind", false));
         assert!(!is_heavy_link("Login fails on a small screen", false));
+        assert!(!is_heavy_link("Log in to the app fails", false));
+        assert!(!is_heavy_link("Continue with the new layout", false));
         assert!(!is_heavy_link(
             "How to delete old branches in five minutes",
             true

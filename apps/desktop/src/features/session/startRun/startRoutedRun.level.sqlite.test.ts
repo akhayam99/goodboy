@@ -21,6 +21,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   storySqlite,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { readAutoLevel } from '../../../store/runtime/auto/level/readAutoLevel';
@@ -55,6 +56,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ browser_cover_end: null });
   await openStorySqlite();
   await seedAutoSession({ db: storySqlite() });
   useAppStore.setState({

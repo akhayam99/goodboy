@@ -428,7 +428,7 @@ const ownFactsOf = (e, s, form) => {
     own: {
       name: nameOf(e),
       visible: visibleOf(e),
-      pressed: s === e ? '' : nameOf(s),
+      pressed: s === e ? [] : [visibleOf(s), nameOf(s)],
       value: valueOf(e),
       holds: heldBy(e),
       holdsMore: holdsMore(e),

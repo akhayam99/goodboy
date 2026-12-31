@@ -109,6 +109,7 @@ beforeEach(async () => {
   storySpies.scratchDirPrepare.mockResolvedValue('/tmp/goodboy-root/scratch/harborline');
   stubStoryInvoke({
     workspaces_with_unread: [],
+    browser_cover_end: null,
     gh_run: { stdout: '', stderr: 'no git remotes found', exitCode: 1 },
   });
   storySpies.invokeAgentInsert.mockImplementation((run: AgentInsertArgs) =>

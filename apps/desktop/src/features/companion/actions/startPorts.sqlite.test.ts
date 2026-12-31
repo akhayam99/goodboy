@@ -30,6 +30,7 @@ import {
   openStorySqlite,
   resetStoryStore,
   storySqlite,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
@@ -75,6 +76,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ browser_cover_end: null });
   await openStorySqlite();
   await seedAutoSession({ db: storySqlite() });
   await writeAutoLevel({ db: storySqlite(), target: { workspaceId: WORKSPACE }, level: 4 });

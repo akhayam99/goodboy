@@ -379,7 +379,7 @@ Under the wide yes (`is_covered` on the lend, `cover.rs`) the rule is turned rou
 that origin runs, and only a closed list asks (`cover_words.rs`, six languages). It holds words
 that pay or buy, remove, sign in or give access, merge, change who can see something, invite, and
 send a message or a mail. The list is read on the seen and the accessible name of a button, slotted
-text included, and on the name of the button a label presses. It is read on a link of at most three
+text included, and on both names of the button a label presses. It is read on a link of at most three
 words, on a longer one that starts like Sign in with, and on one of up to five words that runs a
 script. It is also read on the parts of an address, on the whole text of a picked option, and on the
 box around a bare Yes or Confirm that speaks of a removal. Comment, Post and Reply stay ordinary

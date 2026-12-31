@@ -168,10 +168,10 @@ fn a_bare_yes_in_a_box_that_speaks_of_a_removal_asks_and_its_cancel_does_not() {
 fn a_label_asks_for_the_name_of_the_button_it_presses() {
     let mut label = named("label", "Next step");
     label.is_forwarded = true;
-    label.pressed = "Delete account".into();
+    label.pressed = vec!["Delete account".into(), "Next step".into()];
     assert!(asks(&label, Verb::Click));
 
-    label.pressed = "Continue editing".into();
+    label.pressed = vec!["Continue editing".into()];
     assert!(!asks(&label, Verb::Click));
 }
 
@@ -216,6 +216,8 @@ fn enter_asks_where_it_may_send_a_message() {
     assert!(asks(&field("Message Anna", false), Verb::Enter));
     let mut commit = field("Commit message", false);
     commit.form = form("https://acme.test/requests/42");
+    assert!(!asks(&commit, Verb::Enter));
+    commit.name = "Reply to Anna".into();
     assert!(!asks(&commit, Verb::Enter));
 }
 

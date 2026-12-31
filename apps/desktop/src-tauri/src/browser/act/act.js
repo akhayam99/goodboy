@@ -137,7 +137,7 @@ const hold = (e) => {
 };
 
 const isFiling =
-  ['fits', 'point', 'attach'].includes(op) || (op === 'facts' && option === 'attach');
+  ['fits', 'point', 'attach'].includes(op) || (op === 'facts' && expect === 'attach');
 
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;

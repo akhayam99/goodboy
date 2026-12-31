@@ -18,7 +18,10 @@ pub(crate) struct CoverParams<'a> {
 }
 
 fn is_said(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
-    is_known(&control.name) || is_known(&control.visible) || is_known(&control.pressed)
+    [&control.name, &control.visible]
+        .into_iter()
+        .chain(&control.pressed)
+        .any(|text| is_known(text))
 }
 
 fn leads_to_heavy(address: &str) -> bool {

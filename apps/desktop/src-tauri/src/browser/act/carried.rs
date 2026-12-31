@@ -26,8 +26,12 @@ fn words_of(text: &str) -> Vec<String> {
 fn own_labels_of(control: &Control) -> (String, Option<String>) {
     let name = shown(&control.name, MAX_LINE_CHARS);
     let visible = shown(&control.visible, MAX_LINE_CHARS);
-    let pressed = shown(&control.pressed, MAX_LINE_CHARS);
-    if !pressed.is_empty() && words_of(&pressed) != words_of(&name) {
+    let pressed = control
+        .pressed
+        .iter()
+        .map(|text| shown(text, MAX_LINE_CHARS))
+        .find(|text| !text.is_empty() && words_of(text) != words_of(&name));
+    if let Some(pressed) = pressed {
         return (pressed, (!name.is_empty()).then_some(name));
     }
     if visible.is_empty() || words_of(&visible) == words_of(&name) {

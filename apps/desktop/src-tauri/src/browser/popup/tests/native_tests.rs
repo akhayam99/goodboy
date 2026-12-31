@@ -143,12 +143,14 @@ note.onpaste=(e)=>{e.preventDefault();keep('note',e.clipboardData.files)}</scrip
 
 const REQUEST: &str = r#"<!doctype html><html lang=en><title>Request 42</title>
 <header><a href="/orders">Orders</a><button type=button id=dots style="width:140px;height:30px">Delete request</button>
-<select id=place aria-label="Place" style="width:140px;height:30px"><option>Team<option>Public to all</select>
+<select id=place aria-label="Place" style="width:140px;height:30px"><option>Team<option>attach<option>Public to all</select>
+<label for=hid role=menuitem style="display:inline-block;width:140px;height:30px">Next step</label>
+<button type=button id=hid style="width:140px;height:30px">Delete account</button>
 <x-slotted style="display:inline-block">Erase rows</x-slotted></header>
 <div id=app></div>
 <script>window.kept='First line of the request.\n'+'It explains one thing at length. '.repeat(40);window.removed=0;window.uploads=0;
 const at=(id)=>app.querySelector('#'+id);const size='style="display:block;width:200px;height:30px"';
-dots.onclick=()=>{removed+=1};
+dots.onclick=hid.onclick=()=>{removed+=1};
 const slotted=document.querySelector('x-slotted').attachShadow({mode:'open'});
 slotted.innerHTML='<button type=button style="width:140px;height:30px"><slot></slot></button>';
 slotted.firstChild.onclick=()=>{removed+=1};
@@ -1078,6 +1080,11 @@ fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Pr
         .expect("asks by a slotted name");
     assert_eq!(asked["state"], "asked", "{asked}");
     scout.answered(&asked, false);
+    let asked = scout
+        .click(&scout.ref_of("Next step"))
+        .expect("asks by the button behind the label");
+    assert_eq!(asked["state"], "asked", "{asked}");
+    scout.answered(&asked, false);
     let place = scout.ref_of("Place");
     let asked = scout.choose(&place, "ublic").expect("asks");
     assert_eq!(asked["state"], "asked", "{asked}");
@@ -1088,6 +1095,8 @@ fn a_covered_scout_edits_a_request_from_start_to_end_with_no_question(probe: &Pr
     );
     scout.answered(&asked, false);
     assert_eq!(probe.eval(&scout.tab, "place.value"), "Team");
+    done(scout.choose(&scout.ref_of("Place"), "attach"));
+    assert_eq!(probe.eval(&scout.tab, "place.value"), "attach");
     assert_eq!(probe.eval(&scout.tab, "removed"), 0);
     println!("ok a slotted name and the whole text of a choice are what is read");
     let _ = std::fs::remove_dir_all(folder);

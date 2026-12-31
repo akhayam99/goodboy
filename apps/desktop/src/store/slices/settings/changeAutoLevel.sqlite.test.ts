@@ -95,14 +95,15 @@ const coverEnds = () =>
     .map(([, args]) => args);
 
 describe('changeAutoLevel', () => {
-  it('ends the wide yes of open pages when a session goes below level 5', async () => {
+  it('ends the wide yes before the write and once more after it, for a start in between', async () => {
     const { changeAutoLevel } = useAppStore.getState();
     const target = { workspaceId: WORKSPACE, sessionId: AUTO_SEED_SESSION };
 
     await changeAutoLevel({ ...target, level: 5 });
     expect(coverEnds()).toEqual([]);
     await changeAutoLevel({ ...target, level: 4 });
-    expect(coverEnds()).toEqual([{ args: { sessionIds: [AUTO_SEED_SESSION] } }]);
+    const ended = { args: { sessionIds: [AUTO_SEED_SESSION] } };
+    expect(coverEnds()).toEqual([ended, ended]);
   });
 
   it('ends it for the sessions that follow the workspace, not for one with its own level', async () => {
@@ -115,7 +116,8 @@ describe('changeAutoLevel', () => {
       .getState()
       .changeAutoLevel({ workspaceId: WORKSPACE, sessionId: null, level: 3 });
 
-    expect(coverEnds()).toEqual([{ args: { sessionIds: [follows.id] } }]);
+    const ended = { args: { sessionIds: [follows.id] } };
+    expect(coverEnds()).toEqual([ended, ended]);
   });
 
   it('keeps the level when the wide yes could not be ended', async () => {

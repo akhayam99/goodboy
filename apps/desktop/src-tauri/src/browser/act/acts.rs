@@ -246,13 +246,12 @@ fn read_control(
         op: "facts",
         reference: request.reference,
         text: request.text.unwrap_or_default(),
-        option: match request.verb {
+        option: request.option.unwrap_or_default(),
+        to: request.to.unwrap_or_default(),
+        expect: match request.verb {
             Verb::Attach => "attach",
-            Verb::Choose => request.option.unwrap_or_default(),
             _ => "",
         },
-        to: request.to.unwrap_or_default(),
-        expect: "",
         site: &lend.origin,
         is_asked: false,
     };
