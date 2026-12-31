@@ -2,7 +2,8 @@ use serde::Deserialize;
 use tauri::Url;
 
 use super::facts::{Control, Verb};
-use super::press_words::{save_kind_of, SaveKind};
+use super::press_words::{reaches_further, save_kind_of, SaveKind};
+use super::words::is_risky_path;
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -42,8 +43,8 @@ fn is_same_page(named: &str, here: &Url) -> bool {
         return false;
     }
     let path = path_of(&named);
-    let is_bare = path.is_empty() && named.query().is_none();
-    if is_bare || (named.query().is_some() && named.query() != here.query()) {
+    let is_bare = path.is_empty() && named.query().is_none() && named.fragment().is_none();
+    if is_bare || named.query() != here.query() || named.fragment() != here.fragment() {
         return false;
     }
     path_of(here) == path || path_of(here) == format!("{path}/edit")
@@ -51,6 +52,16 @@ fn is_same_page(named: &str, here: &Url) -> bool {
 
 fn is_plain_button(control: &Control) -> bool {
     !control.is_editable && control.href.is_empty() && control.carriers.is_empty()
+}
+
+fn does_more_than_save(control: &Control) -> bool {
+    let is_wide = control.form.as_ref().is_some_and(|form| {
+        Url::parse(&form.action).is_ok_and(|action| {
+            let target = format!("{} {}", action.path(), action.query().unwrap_or_default());
+            reaches_further(&target) || is_risky_path(&target)
+        })
+    });
+    control.has_picks || control.has_method || is_wide
 }
 
 pub(crate) fn is_open_on(cover: Option<&Cover>, url: &str) -> bool {
@@ -75,12 +86,16 @@ pub(crate) fn covers(
     if has_lost_text || !matches!(verb, Verb::Click | Verb::Enter) || !is_plain_button(control) {
         return false;
     }
+    if does_more_than_save(control) {
+        return false;
+    }
     save_of(control) == Some(cover.kind) && is_open_on(Some(cover), url)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::browser::act::facts::FormFacts;
 
     const PAGE: &str = "https://acme.test/ledger-core/pull/42";
 
@@ -120,7 +135,6 @@ mod tests {
             PAGE,
             "https://acme.test/ledger-core/pull/42/",
             "https://acme.test/ledger-core/pull/42/edit",
-            "https://acme.test/ledger-core/pull/42?tab=text#top",
         ] {
             assert!(covered(&button("Save changes"), url), "{url}");
         }
@@ -136,6 +150,8 @@ mod tests {
             "https://northwind.test/ledger-core/pull/42",
             "http://acme.test/ledger-core/pull/42",
             "https://acme.test:8443/ledger-core/pull/42",
+            "https://acme.test/ledger-core/pull/42?doc=2",
+            "https://acme.test/ledger-core/pull/42#/doc/2",
         ] {
             assert!(!covered(&button("Save changes"), url), "{url}");
         }
@@ -165,6 +181,14 @@ mod tests {
             "https://acme.test/note?id=7",
             "https://acme.test/note?id=8"
         ));
+        assert!(covers_on(
+            "https://acme.test/#/doc/1",
+            "https://acme.test/#/doc/1"
+        ));
+        assert!(!covers_on(
+            "https://acme.test/#/doc/1",
+            "https://acme.test/#/doc/2"
+        ));
     }
 
     #[test]
@@ -178,6 +202,61 @@ mod tests {
         for control in [hidden, spoken, sends, button("Merge"), button("Send")] {
             assert!(!covered(&control, PAGE), "{control:?}");
         }
+    }
+
+    fn in_form(action: &str) -> Control {
+        Control {
+            form: Some(FormFacts {
+                method: "post".into(),
+                action: action.into(),
+                has_submit: true,
+                ..FormFacts::default()
+            }),
+            ..button("Save")
+        }
+    }
+
+    #[test]
+    fn covers_no_save_that_carries_a_pick_or_goes_to_people_and_money() {
+        assert!(covered(&in_form(PAGE), PAGE));
+        for action in [
+            "https://acme.test/doc/1/permissions",
+            "https://acme.test/doc/1/members",
+            "https://acme.test/billing/plan",
+            "https://acme.test/doc/1?do=delete",
+        ] {
+            assert!(!covered(&in_form(action), PAGE), "{action}");
+        }
+        let picked = Control {
+            has_picks: true,
+            ..button("Save")
+        };
+        let hooked = Control {
+            has_method: true,
+            ..button("Save")
+        };
+        assert!(!covered(&picked, PAGE));
+        assert!(!covered(&hooked, PAGE));
+    }
+
+    #[test]
+    fn a_reply_a_send_and_a_publish_never_stand_for_each_other() {
+        let covers_with = |kind: SaveKind, name: &str| {
+            covers(CoverParams {
+                cover: Some(&Cover { kind, ..cover() }),
+                control: &button(name),
+                verb: Verb::Click,
+                url: PAGE,
+                has_lost_text: false,
+            })
+        };
+        assert!(covers_with(SaveKind::Reply, "Comment"));
+        assert!(covers_with(SaveKind::Send, "Send"));
+        assert!(covers_with(SaveKind::Publish, "Publish"));
+        assert!(!covers_with(SaveKind::Reply, "Publish"));
+        assert!(!covers_with(SaveKind::Reply, "Send"));
+        assert!(!covers_with(SaveKind::Send, "Publish"));
+        assert!(!covers_with(SaveKind::Save, "Publish"));
     }
 
     #[test]

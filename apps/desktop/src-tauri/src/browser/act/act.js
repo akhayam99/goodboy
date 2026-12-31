@@ -4,11 +4,15 @@ const MOVE_MS = 420;
 const OVER_PAGE = 'all:initial;position:fixed;pointer-events:none;z-index:2147483647;';
 const ARROW = 'M2 1.5 L2 17.5 L6.4 13.6 L9.3 20 L12.2 18.7 L9.4 12.5 L15 12.2 Z';
 
+const ARROW_BOX = { width: 18, height: 22 };
+const TIP_INSET = 6;
+
 const isCalm = () => !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const layerOf = (child) => {
   const host = call(document, 'createElement', 'div');
   call(host, 'setAttribute', 'aria-hidden', 'true');
+  call(host, 'setAttribute', 'popover', 'manual');
   host.attachShadow({ mode: 'closed' }).append(child);
   return host;
 };
@@ -30,8 +34,8 @@ const drawArrow = () => {
   );
   const drawn = { d: ARROW, fill: BLUE, stroke: 'white', 'stroke-width': '1.5' };
   Object.entries(drawn).forEach(([name, value]) => call(path, 'setAttribute', name, value));
-  Object.entries({ width: '18', height: '22', viewBox: '0 0 18 22' }).forEach(([name, value]) =>
-    call(svg, 'setAttribute', name, value),
+  Object.entries({ ...ARROW_BOX, viewBox: '0 0 18 22' }).forEach(([name, value]) =>
+    call(svg, 'setAttribute', name, String(value)),
   );
   svg.append(path);
   const host = layerOf(svg);
@@ -42,12 +46,31 @@ const drawArrow = () => {
   return { host, place };
 };
 
+const raise = (host) => {
+  try {
+    call(host, 'showPopover');
+  } catch {
+    host.removeAttribute('popover');
+  }
+};
+
 const middleOf = (e) => {
   const r = call(e, 'getBoundingClientRect');
   return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
 };
 
+const within = (value, most) => Math.max(0, Math.min(value, most));
+
+const tipOf = (e) => {
+  const r = call(e, 'getBoundingClientRect');
+  return {
+    x: within(r.left + r.width / 2, innerWidth - ARROW_BOX.width),
+    y: within(r.bottom - Math.min(TIP_INSET, r.height / 2), innerHeight - ARROW_BOX.height),
+  };
+};
+
 const leave = () => {
+  G.at = G.scene?.at ?? G.at;
   G.scene?.stop();
   G.scene = null;
 };
@@ -60,14 +83,14 @@ const idle = (scene) => {
 };
 
 const show = (e) => {
-  const from = G.scene?.at ?? { x: innerWidth / 2, y: innerHeight };
+  const from = G.scene?.at ?? G.at ?? { x: innerWidth / 2, y: innerHeight };
   leave();
   const [mark, arrow] = [drawMark(e), drawArrow()];
-  const scene = { at: middleOf(e), isHeld: false, timer: 0 };
+  const scene = { at: tipOf(e), isHeld: false, timer: 0 };
   const follow = () => {
     if (!get(e, 'isConnected')) return;
     mark.place();
-    scene.at = middleOf(e);
+    scene.at = tipOf(e);
     arrow.place(scene.at, 0);
   };
   const watch = setInterval(() => {
@@ -86,6 +109,7 @@ const show = (e) => {
   mark.place();
   arrow.place(from, 0);
   get(document, 'documentElement').append(mark.host, arrow.host);
+  [mark, arrow].forEach(({ host }) => raise(host));
   call(arrow.host, 'getBoundingClientRect');
   arrow.place(scene.at, isCalm() ? 0 : MOVE_MS);
   addEventListener('scroll', follow, true);
@@ -363,7 +387,13 @@ if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
   const changed = changeOf(target, text, to);
-  const control = { ref, ...factsOf(target), whole: capped(wholeOf(target)), ...changed };
+  const control = {
+    ref,
+    ...factsOf(target),
+    whole: capped(wholeOf(target)),
+    hasPicks: hasPicksOf(target),
+    ...changed,
+  };
   return json({ page, control, bound: keep(printOf(target)) });
 }
 

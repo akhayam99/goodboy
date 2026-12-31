@@ -1,7 +1,7 @@
 use super::facts::{Control, PageFacts, Verb};
 use super::files::{message_of, FileRefusal};
 use super::never::{never, Never, NeverParams};
-use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
+use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams, Typing};
 use super::sign_in::is_sign_in_page;
 use super::text::{
     checked_text, has_mask, is_blank, is_cut, is_masked, TextRefusal, IN_PLACE_OF_ALL,
@@ -182,13 +182,15 @@ pub(crate) fn judge(
         lang: &page.lang,
     }) || is_clearing
         || is_losing_more
-        || (!is_cover_open && is_long_typing(control, written, typed_before));
+        || is_long_typing(Typing {
+            control,
+            text: written,
+            typed_before,
+            is_cover_open,
+        });
     Ok(Judged {
         is_ask,
-        unasked: match is_cover_open {
-            true => 0,
-            false => unasked_chars(control, written),
-        },
+        unasked: unasked_chars(control, written),
         text: typed,
     })
 }
@@ -437,6 +439,7 @@ mod tests {
                     is_save: false,
                     covered_by: None,
                     loses_text: false,
+                    is_pick: false,
                     files: None,
                 },
             })

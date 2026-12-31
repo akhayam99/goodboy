@@ -560,3 +560,42 @@ fn typing_beside_a_button_that_sends_the_text_acts_at_once() {
     ));
     assert!(asks(&beside(area, true, &["Bold", "Close"]), Verb::Type));
 }
+
+#[test]
+fn a_button_that_takes_text_or_names_its_own_method_or_has_a_cut_name_asks() {
+    let typed = Control {
+        is_editable: true,
+        role: "button".into(),
+        ..button("Pay now")
+    };
+    let hooked = Control {
+        has_method: true,
+        ..button("Edit")
+    };
+    let cut = button(&format!("Show {}", "a".repeat(195)));
+    let opener = Control {
+        role: "tab".into(),
+        ..button(&"a".repeat(200))
+    };
+    for control in [&typed, &hooked, &cut, &opener] {
+        assert!(asks(control, Verb::Click), "{control:?}");
+    }
+}
+
+#[test]
+fn a_tick_a_choice_and_an_option_are_picks_and_a_field_is_not() {
+    let label = Control {
+        tag: "label".into(),
+        kind: "checkbox".into(),
+        ..button("Anyone can edit")
+    };
+    let option = Control {
+        role: "option".into(),
+        ..button("Public")
+    };
+    assert!(is_pick(&label, Verb::Click));
+    assert!(is_pick(&option, Verb::Click));
+    assert!(is_pick(&input("", "Visibility"), Verb::Choose));
+    assert!(!is_pick(&input("text", "Title"), Verb::Type));
+    assert!(!is_pick(&button("Edit"), Verb::Click));
+}

@@ -99,6 +99,8 @@ pub(crate) struct Control {
     pub(crate) has_download: bool,
     pub(crate) has_popup: bool,
     pub(crate) has_hook: bool,
+    pub(crate) has_method: bool,
+    pub(crate) has_picks: bool,
     pub(crate) visible: String,
     pub(crate) autocomplete: String,
     pub(crate) field_name: String,

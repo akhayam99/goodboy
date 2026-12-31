@@ -111,7 +111,8 @@ impl SiteAnswers {
         message: &str,
         paths: &[PathBuf],
     ) -> bool {
-        if self.has_attached(session_id, message, paths) {
+        let is_closed = self.spent_by_message.get(&key_of(session_id, message)) == Some(&true);
+        if is_closed || self.has_attached(session_id, message, paths) {
             return false;
         }
         self.attached_by_message
@@ -119,6 +120,14 @@ impl SiteAnswers {
             .or_default()
             .extend(paths.iter().cloned());
         true
+    }
+
+    pub(crate) fn close_messages(&mut self, session_id: &str) {
+        for ((session, _), is_spent) in &mut self.spent_by_message {
+            if session == session_id {
+                *is_spent = true;
+            }
+        }
     }
 
     pub(crate) fn forget_session(&mut self, session_id: &str) {
@@ -172,6 +181,7 @@ impl BrowserRegistry {
                         .is_some_and(|cover| cover.message == message);
                 if is_same {
                     lend.cover = None;
+                    lend.typed = 0;
                 }
             }
             answers.spend(session_id, message)
@@ -184,6 +194,28 @@ impl BrowserRegistry {
 
     pub(crate) fn note_attached(&self, session_id: &str, message: &str, paths: &[PathBuf]) -> bool {
         self.with_answers(|answers, _| answers.note_attached(session_id, message, paths))
+    }
+
+    pub(crate) fn close_cover_of(&self, tab_id: &str) {
+        self.with_answers(|answers, lends| {
+            let Some(lend) = lends.get_mut(tab_id) else {
+                return;
+            };
+            if let Some(cover) = lend.cover.take() {
+                answers.spend(&lend.session_id, &cover.message);
+            }
+        });
+    }
+
+    pub(crate) fn close_saves(&self, session_id: &str) {
+        self.with_answers(|answers, lends| {
+            for lend in lends.values_mut() {
+                if lend.session_id == session_id {
+                    lend.cover = None;
+                }
+            }
+            answers.close_messages(session_id);
+        });
     }
 
     pub(crate) fn refuse_site_of(&self, tab_id: &str) {
@@ -231,6 +263,15 @@ pub(super) fn refuse_site<R: Runtime>(
     caller
         .state::<BrowserRegistry>()
         .with_answers(|answers, _| answers.note(&args.session_id, &args.site, SiteAnswer::No));
+    Ok(())
+}
+
+pub(super) fn close_saves<R: Runtime>(
+    caller: &Webview<R>,
+    session_id: &str,
+) -> Result<(), MessageError> {
+    refuse_browser_caller(caller)?;
+    caller.state::<BrowserRegistry>().close_saves(session_id);
     Ok(())
 }
 
@@ -308,6 +349,20 @@ mod tests {
         assert!(answers.admit("s1", cover(false)).is_none());
         assert!(answers.admit("s2", cover(false)).is_some());
         assert!(!answers.spend("s1", "m9"));
+    }
+
+    #[test]
+    fn a_new_message_closes_every_save_of_the_ones_before_in_that_session_only() {
+        let mut answers = SiteAnswers::default();
+        answers.admit("s1", cover(false));
+        answers.admit("s2", cover(false));
+
+        answers.close_messages("s1");
+
+        assert!(!answers.spend("s1", "m1"));
+        assert!(!answers.note_attached("s1", "m1", &[PathBuf::from("report.pdf")]));
+        assert!(answers.admit("s1", cover(false)).is_none());
+        assert!(answers.spend("s2", "m1"));
     }
 
     #[test]

@@ -20,8 +20,7 @@ export const RESTARTED = 'Goodboy restarted';
 export const WAITING_SIGN_IN = 'Sign in, or open another page of this site';
 export const STILL_LOADING = 'The page is still loading';
 export const NOT_SECURE = "This page isn't secure, so the agent can't work here.";
-export const ACT_NOTE =
-  'It can click and type. It asks before a button that may send, pay or delete.';
+export const ACT_NOTE = 'Clicks and types, asks before it sends, pays or deletes.';
 
 export const openedTextOf = ({ site, place }: OpenedParams): string =>
   `${fullHostOf({ url: site })} opened ${fullHostOf({ url: place })}`;

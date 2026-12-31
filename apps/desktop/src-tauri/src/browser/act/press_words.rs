@@ -2,6 +2,8 @@ use serde::Deserialize;
 
 use super::words::{is_risky_entry, is_secret_text, tokens};
 
+const MAX_HARMLESS_WORDS: usize = 3;
+
 type Phrases = &'static [&'static [&'static str]];
 
 const HARMLESS_WHOLE: Phrases = &[
@@ -23,6 +25,8 @@ const HARMLESS_WHOLE: Phrases = &[
     &["previsualizacao"],
     &["visualizar"],
     &["voltar"],
+    &["show", "all"],
+    &["expand", "all"],
 ];
 
 const HARMLESS_START: Phrases = &[
@@ -41,6 +45,68 @@ const HARMLESS_START: Phrases = &[
     &["editar"],
     &["mostrar"],
     &["expandir"],
+];
+
+const REACHES_FURTHER: Phrases = &[
+    &["public"],
+    &["publicly"],
+    &["everyone"],
+    &["anyone"],
+    &["everybody"],
+    &["all"],
+    &["access"],
+    &["permission"],
+    &["permissions"],
+    &["member"],
+    &["members"],
+    &["role"],
+    &["roles"],
+    &["collaborator"],
+    &["collaborators"],
+    &["invitation"],
+    &["invitations"],
+    &["billing"],
+    &["payment"],
+    &["payments"],
+    &["subscription"],
+    &["apply"],
+    &["commit"],
+    &["finish"],
+    &["run"],
+    &["pubblico"],
+    &["pubblica"],
+    &["pubblicamente"],
+    &["tutti"],
+    &["chiunque"],
+    &["accesso"],
+    &["permessi"],
+    &["membri"],
+    &["applica"],
+    &["offentlich"],
+    &["alle"],
+    &["allen"],
+    &["jeder"],
+    &["zugriff"],
+    &["berechtigungen"],
+    &["mitglieder"],
+    &["anwenden"],
+    &["publique"],
+    &["publiquement"],
+    &["tous"],
+    &["acces"],
+    &["autorisations"],
+    &["membres"],
+    &["appliquer"],
+    &["publico"],
+    &["publicamente"],
+    &["todos"],
+    &["acceso"],
+    &["permisos"],
+    &["miembros"],
+    &["aplicar"],
+    &["acesso"],
+    &["permissoes"],
+    &["membros"],
 ];
 
 const LEAVES_EDITOR: Phrases = &[
@@ -99,37 +165,43 @@ const SAVES: Phrases = &[
 const SENDS: Phrases = &[
     &["send"],
     &["send", "message"],
-    &["send", "reply"],
-    &["reply"],
-    &["comment"],
-    &["add", "comment"],
-    &["post"],
-    &["post", "comment"],
-    &["post", "reply"],
-    &["publish"],
     &["invia"],
     &["invia", "messaggio"],
-    &["rispondi"],
-    &["commenta"],
-    &["aggiungi", "commento"],
-    &["pubblica"],
-    &["pubblica", "commento"],
     &["senden"],
     &["absenden"],
     &["nachricht", "senden"],
-    &["antworten"],
-    &["kommentieren"],
-    &["veroffentlichen"],
     &["envoyer"],
     &["envoyer", "le", "message"],
-    &["repondre"],
-    &["commenter"],
-    &["publier"],
     &["enviar"],
     &["enviar", "mensaje"],
     &["enviar", "mensagem"],
+];
+
+const REPLIES: Phrases = &[
+    &["reply"],
+    &["send", "reply"],
+    &["comment"],
+    &["add", "comment"],
+    &["post", "comment"],
+    &["post", "reply"],
+    &["rispondi"],
+    &["commenta"],
+    &["aggiungi", "commento"],
+    &["pubblica", "commento"],
+    &["antworten"],
+    &["kommentieren"],
+    &["repondre"],
+    &["commenter"],
     &["responder"],
     &["comentar"],
+];
+
+const PUBLISHES: Phrases = &[
+    &["publish"],
+    &["post"],
+    &["pubblica"],
+    &["veroffentlichen"],
+    &["publier"],
     &["publicar"],
 ];
 
@@ -146,6 +218,8 @@ const SUBMITS: Phrases = &[
 pub(crate) enum SaveKind {
     Save,
     Send,
+    Reply,
+    Publish,
 }
 
 fn is_whole(tokens: &[String], table: Phrases) -> bool {
@@ -167,8 +241,27 @@ fn has_word(tokens: &[String], table: Phrases) -> bool {
 
 pub(super) fn is_harmless_name(text: &str) -> bool {
     let words = tokens(text);
-    let is_known = is_whole(&words, HARMLESS_WHOLE) || starts_with(&words, HARMLESS_START);
-    is_known && !is_risky_entry(text) && !is_secret_text(text)
+    let is_opening = words.len() <= MAX_HARMLESS_WORDS
+        && starts_with(&words, HARMLESS_START)
+        && !reaches_further(text);
+    let is_known = is_whole(&words, HARMLESS_WHOLE) || is_opening;
+    is_known && is_plain_text(text) && !is_risky_entry(text) && !is_secret_text(text)
+}
+
+fn is_plain_letter(letter: char) -> bool {
+    letter.is_ascii_alphabetic() || matches!(letter, '\u{c0}'..='\u{24f}' | '\u{300}'..='\u{36f}')
+}
+
+fn is_plain_text(text: &str) -> bool {
+    text.chars().all(|letter| {
+        is_plain_letter(letter)
+            || letter.is_whitespace()
+            || matches!(letter, '.' | '\u{2026}' | '-' | '\'' | '\u{2019}')
+    })
+}
+
+pub(super) fn reaches_further(text: &str) -> bool {
+    has_word(&tokens(text), REACHES_FURTHER)
 }
 
 pub(super) fn leaves_an_editor(text: &str) -> bool {
@@ -177,17 +270,22 @@ pub(super) fn leaves_an_editor(text: &str) -> bool {
 
 pub(super) fn sends_a_text(text: &str) -> bool {
     let words = tokens(text);
-    [SAVES, SENDS, SUBMITS]
+    [SAVES, SENDS, REPLIES, PUBLISHES, SUBMITS]
         .iter()
         .any(|table| has_word(&words, table))
 }
 
 pub(super) fn save_kind_of(text: &str) -> Option<SaveKind> {
     let words = tokens(text);
-    if is_whole(&words, SAVES) {
-        return Some(SaveKind::Save);
-    }
-    is_whole(&words, SENDS).then_some(SaveKind::Send)
+    [
+        (SAVES, SaveKind::Save),
+        (SENDS, SaveKind::Send),
+        (REPLIES, SaveKind::Reply),
+        (PUBLISHES, SaveKind::Publish),
+    ]
+    .into_iter()
+    .find(|(table, _)| is_whole(&words, table))
+    .map(|(_, kind)| kind)
 }
 
 #[cfg(test)]
@@ -229,6 +327,22 @@ mod tests {
             "Expand and merge",
             "Do not edit",
             "Backup",
+            "Show on public profile",
+            "Show to everyone",
+            "Expand access to all",
+            "Edit access",
+            "Edit and apply",
+            "Edit and commit",
+            "Mostra a tutti",
+            "Afficher publiquement",
+            "Show ad for $5",
+            "Expand storage, $5 a month",
+            "Edit 2 seats",
+            "Edit the whole team page",
+            "Edit \u{524a}\u{9664}",
+            "Edit d\u{435}lete",
+            "Edit del\u{200b}ete",
+            "Edit\u{202e}",
         ] {
             assert!(!is_harmless_name(name), "{name}");
         }
@@ -248,8 +362,17 @@ mod tests {
         for name in ["Save", "Save changes", "Update comment", "Salva modifiche"] {
             assert_eq!(save_kind_of(name), Some(SaveKind::Save), "{name}");
         }
-        for name in ["Send", "Comment", "Reply", "Publish", "Pubblica"] {
-            assert_eq!(save_kind_of(name), Some(SaveKind::Send), "{name}");
+        for (name, kind) in [
+            ("Send", SaveKind::Send),
+            ("Invia", SaveKind::Send),
+            ("Comment", SaveKind::Reply),
+            ("Reply", SaveKind::Reply),
+            ("Post comment", SaveKind::Reply),
+            ("Post", SaveKind::Publish),
+            ("Publish", SaveKind::Publish),
+            ("Pubblica", SaveKind::Publish),
+        ] {
+            assert_eq!(save_kind_of(name), Some(kind), "{name}");
         }
         for name in [
             "Save and pay",

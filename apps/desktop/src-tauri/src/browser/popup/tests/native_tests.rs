@@ -857,6 +857,20 @@ fn a_scout_saves_once_when_the_person_asked_for_it(probe: &Probe) {
     assert_eq!(probe.eval(&scout.tab, "saved.length"), 1);
     println!("ok the save a person asked for is pressed once, and the next one asks");
 
+    probe.registry().close_saves(&lend.session_id);
+    probe.eval(
+        &scout.tab,
+        "document.body.insertAdjacentHTML('beforeend','<dialog id=box><button type=button>Show more</button></dialog>'),box.showModal(),1",
+    );
+    scout.answered(&again, false);
+    scout
+        .click(&scout.ref_of("Show more"))
+        .expect("a harmless press in a dialog");
+    let risen = "[...document.querySelectorAll('html > div[aria-hidden=true]')].filter(host=>host.matches(':popover-open')).length";
+    assert_eq!(probe.eval(&scout.tab, risen), 1);
+    probe.eval(&scout.tab, "box.close(),1");
+    println!("ok the pointer rises over a dialog of the page");
+
     probe.registry().end_lend(&scout.tab, EndReason::Taken);
     announce_ends(&probe.app);
     wait_for("the pointer to leave", || {

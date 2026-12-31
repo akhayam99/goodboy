@@ -1,4 +1,5 @@
 use super::entry_words::RISKY_ENTRY;
+use super::text::seen_text;
 
 const RISKY: &[&[&str]] = &[
     &["delete"],
@@ -270,7 +271,7 @@ fn folded(text: &str) -> String {
 }
 
 pub(super) fn tokens(text: &str) -> Vec<String> {
-    folded(text)
+    folded(&seen_text(text))
         .split(|c: char| !c.is_alphanumeric())
         .filter(|token| !token.is_empty())
         .map(str::to_string)

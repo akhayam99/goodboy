@@ -1,10 +1,12 @@
 use serde_json::{json, Value};
 
 use super::*;
-use crate::browser::act::acts::Answer;
+use crate::browser::act::acts::{act, Answer, Request};
 use crate::browser::act::cover::Cover;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::press_words::SaveKind;
+use crate::browser::lend::EndReason;
+use crate::browser::registry::SiteLend;
 use crate::browser::site_answers::LendStart;
 
 const PAGE: &str = "https://acme.test/orders";
@@ -151,4 +153,105 @@ fn only_the_characters_a_field_did_not_hold_count_as_long() {
     let answer = rig.act_at(Verb::Type, Some(&long), Some("all"));
 
     assert!(!is_asked(&answer.expect("types")));
+}
+
+#[test]
+fn a_covered_text_asks_once_it_is_longer_than_5000_characters_in_all() {
+    let long = "a".repeat(2_000);
+    let rig = Rig::new(true, field(&[]));
+    cover(&rig, "m1", PAGE);
+
+    for _ in 0..2 {
+        assert!(!is_asked(&rig.act(Verb::Type, Some(&long)).expect("types")));
+    }
+
+    assert!(is_asked(&rig.act(Verb::Type, Some(&long)).expect("asks")));
+}
+
+fn tick() -> Value {
+    with(
+        save("Anyone can edit"),
+        &[
+            ("tag", json!("input")),
+            ("type", json!("checkbox")),
+            ("isSubmit", json!(false)),
+        ],
+    )
+}
+
+#[test]
+fn a_tick_closes_the_save_so_it_asks_and_shows_the_fields() {
+    let rig = Rig::new(true, tick());
+    cover(&rig, "m1", PAGE);
+    assert!(!is_asked(&rig.act(Verb::Click, None).expect("ticks")));
+
+    *rig.page.control.borrow_mut() = Some(save("Save"));
+    assert!(is_asked(&rig.act(Verb::Click, None).expect("asks")));
+
+    cover(&rig, "m1", PAGE);
+    assert!(rig.lend().expect("lent").cover.is_none());
+}
+
+#[test]
+fn a_new_message_closes_the_save_of_a_scout_at_work_and_of_a_kept_tab() {
+    let rig = Rig::new(true, save("Save"));
+    cover(&rig, "m1", PAGE);
+
+    rig.registry.close_saves("s2");
+    assert!(rig.lend().expect("lent").cover.is_some());
+    rig.registry.close_saves("s1");
+
+    assert!(is_asked(&rig.act(Verb::Click, None).expect("asks")));
+}
+
+#[test]
+fn a_new_message_that_lands_under_the_pointer_stops_the_covered_press() {
+    let rig = Rig::new(true, save("Save"));
+    cover(&rig, "m1", PAGE);
+    let rival = Rival {
+        fake: &rig.page,
+        registry: &rig.registry,
+        op: "outline",
+        meanwhile: &|registry| registry.close_saves("s1"),
+    };
+
+    let pressed = rig.run_on(&rival, |env| {
+        act(
+            env,
+            &actor(),
+            Request {
+                tab_id: "t1",
+                verb: Verb::Click,
+                reference: "e1",
+                text: None,
+                option: None,
+                to: None,
+                files: None,
+            },
+        )
+    });
+
+    assert!(pressed.is_err());
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn a_tab_that_lost_text_remembers_it_in_the_next_lend_until_the_page_loads_again() {
+    let rig = Rig::new(true, field(&[("losesText", json!(true))]));
+    rig.registry.note_lost_text("t1");
+    let lend_again = || {
+        rig.registry.end_lend("t1", EndReason::Taken);
+        let begun = rig.registry.begin_site_lend(SiteLend {
+            tab_id: "t1",
+            session_id: "s1",
+            site: ORIGIN,
+            can_act: true,
+            now_ms: 3,
+        });
+        begun.expect("lends").0.has_lost_text
+    };
+
+    assert!(lend_again());
+    rig.registry.mark_navigated("t1");
+    assert!(!lend_again());
 }

@@ -5,6 +5,7 @@ import type { BrowserStep, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { BrowserLend } from '../../../../store/slices/browser-lend/types';
 import { selectIsLiveTabOnScreen } from '../../../browser/selectIsLiveTabOnScreen';
+import { useHeldStep } from '../useHeldStep';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -29,9 +30,10 @@ export const useAgentBrowser = ({ sessionId, delegation }: Params): AgentBrowser
   const steps = useAppStore((state) =>
     agentId === null ? NO_STEPS : (state.browserSteps[agentId] ?? NO_STEPS),
   );
-  const lend = useAppStore((state) =>
+  const told = useAppStore((state) =>
     tabId === null || isOver ? null : (state.browserLends[sessionId]?.[tabId] ?? null),
   );
+  const lend = useHeldStep({ lend: told, steps });
   useEffect(() => {
     const state = useAppStore.getState();
     if (agentId !== null && state.browserSteps[agentId] === undefined) {

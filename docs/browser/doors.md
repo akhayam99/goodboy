@@ -358,17 +358,26 @@ and never counts; a long field that calls itself a search box does. The question
 count and the field, with the whole text under it (`writingTextOf`).
 
 These ask nothing at any level (`press_words.rs`), because they send, buy and delete nothing:
-a click in a text field that is not secret, a button whose whole name is Preview or Back or
-starts with Edit, Show or Expand, and Cancel or Close in a form or dialog with a text field.
-The seen name and the accessible name must both pass, with no risky word in either. Every
-other word asks.
+a click in a text field that is not secret, a button whose whole name is Preview, Back, Show
+all or Expand all, one of up to three words that starts with Edit, Show or Expand, and Cancel
+or Close in a form or dialog with a text field. The seen name and the accessible name must both
+pass, in Latin letters only, with no digit, no risky word and no word for people or money
+(everyone, public, access, billing). A button with `data-method`, `data-confirm` or an `hx-`
+method asks whatever its name, and so does a name of 200 characters, the length where it is
+cut. Every other word asks. Goodboy judges by the name and the form, and a page that lies about
+a button can fool it.
 
 A covered save (`cover.rs`) is one press the person asked for in their own message. It passes
 without a question only when the button is a plain save, send or publish word and nothing else,
-on the page of the cover with its path, and no field lost text it held. Rust spends it by
-message before the press (`spend_cover`), so a retry, a second Scout or a second window finds
-it used. While it is open the length question waits until 5,000 characters on that page. The
-step reads "Pressed Save, as you asked".
+on the page of the cover (path, query and fragment, `/edit` after the path allowed), and no
+field of the tab lost text since the page loaded. Save, send, reply and publish never stand for
+each other. A form with a tick or a choice that is not as the page sent it (`hasPicks`), or one
+that goes to permissions, members, billing or a delete, asks. A tick, a choice or an option the
+Scout picks closes the cover for good (`close_cover_of`). Rust spends it by message before the
+press (`spend_cover`), so a retry, a second Scout or a second window finds it used. His next
+message in the session closes every open save of the ones before (`browser_saves_close`), also
+the one of a Scout at work. While it is open the length question waits until 5,000 characters in
+all. The step reads "Pressed Save, as you asked".
 
 ## The click rule
 

@@ -125,8 +125,33 @@ fn says(control: &Control, is_known: impl Fn(&str) -> bool) -> bool {
     is_known(&control.name) && (control.visible.trim().is_empty() || is_known(&control.visible))
 }
 
+const CUT_AT: usize = 200;
+
+fn has_cut_name(control: &Control) -> bool {
+    [&control.name, &control.visible]
+        .iter()
+        .any(|text| text.encode_utf16().count() >= CUT_AT)
+}
+
+pub(crate) fn is_pick(control: &Control, verb: Verb) -> bool {
+    let is_picking = |one: &Control| {
+        is_tick(one)
+            || matches!(
+                one.role.as_str(),
+                "option" | "menuitemcheckbox" | "menuitemradio"
+            )
+    };
+    match verb {
+        Verb::Choose => true,
+        Verb::Click | Verb::Enter => {
+            is_picking(control) || pressed_through(control, verb).iter().any(is_picking)
+        }
+        Verb::Type | Verb::Scroll | Verb::Attach => false,
+    }
+}
+
 fn is_harmless_button(control: &Control, lang: &str) -> bool {
-    if !is_button(control) || control.is_forwarded || is_tick(control) {
+    if !is_button(control) || control.is_forwarded || control.has_method || is_tick(control) {
         return false;
     }
     if is_lang_without_words(lang) {
@@ -150,7 +175,14 @@ fn click_asks(control: &Control, origin: &str, lang: &str) -> bool {
             || is_risky_link(control)
             || (is_menu_entry(control) && is_risky_entry(&control.name));
     }
-    if (control.is_editable && !is_tick(control)) || is_harmless_button(control, lang) {
+    let is_field = control.is_editable && !is_tick(control) && !is_button(control);
+    if is_field {
+        return false;
+    }
+    if has_cut_name(control) {
+        return true;
+    }
+    if is_harmless_button(control, lang) {
         return false;
     }
     if is_opener(control) {
@@ -179,6 +211,7 @@ fn type_asks(control: &Control) -> bool {
 
 const MAX_UNASKED_CHARS: usize = 200;
 const MAX_UNASKED_CHARS_IN_LEND: usize = 1_000;
+const MAX_COVERED_CHARS: usize = 5_000;
 
 fn is_search_box(control: &Control) -> bool {
     is_search(control) && !control.is_multiline
@@ -195,8 +228,25 @@ fn is_over_the_lend(chars: usize, typed_before: usize) -> bool {
     chars > 0 && typed_before.saturating_add(chars) > MAX_UNASKED_CHARS_IN_LEND
 }
 
-pub(crate) fn is_long_typing(control: &Control, text: &str, typed_before: usize) -> bool {
+pub(crate) struct Typing<'a> {
+    pub(crate) control: &'a Control,
+    pub(crate) text: &'a str,
+    pub(crate) typed_before: usize,
+    pub(crate) is_cover_open: bool,
+}
+
+pub(crate) fn is_long_typing(
+    Typing {
+        control,
+        text,
+        typed_before,
+        is_cover_open,
+    }: Typing<'_>,
+) -> bool {
     let chars = unasked_chars(control, text);
+    if is_cover_open {
+        return chars > 0 && typed_before.saturating_add(chars) > MAX_COVERED_CHARS;
+    }
     chars > MAX_UNASKED_CHARS || is_over_the_lend(chars, typed_before)
 }
 

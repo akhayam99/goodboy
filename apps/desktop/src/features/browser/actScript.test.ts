@@ -697,6 +697,47 @@ describe('what typing would change', () => {
   });
 });
 
+describe('what a save would carry with it', () => {
+  const picksOf = async (html: string): Promise<unknown> => {
+    document.body.innerHTML = html;
+    return (await factsOf({ name: 'Save' })).control;
+  };
+  const select = (inside: string): string =>
+    `<form><select aria-label="Visibility">${inside}</select><button>Save</button></form>`;
+
+  it('sees a tick and a choice that are not as the page sent them', async () => {
+    expect(
+      await picksOf('<form><input type="checkbox" checked><button>Save</button></form>'),
+    ).toMatchObject({ hasPicks: false });
+    expect(await picksOf(select('<option>Team</option><option>Public</option>'))).toMatchObject({
+      hasPicks: false,
+    });
+
+    document.body.innerHTML = select('<option selected>Team</option><option>Public</option>');
+    const box = document.querySelector('select');
+    if (box !== null) {
+      box.selectedIndex = 1;
+    }
+    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
+
+    document.body.innerHTML = '<input type="checkbox" aria-label="Anyone"><button>Save</button>';
+    const tick = document.querySelector('input');
+    if (tick !== null) {
+      tick.checked = true;
+    }
+    expect((await factsOf({ name: 'Save' })).control).toMatchObject({ hasPicks: true });
+  });
+
+  it('says when a button names its own way to send', async () => {
+    expect(await picksOf('<button data-method="delete">Save</button>')).toMatchObject({
+      hasMethod: true,
+    });
+    expect(await picksOf('<button onclick="go()">Save</button>')).toMatchObject({
+      hasMethod: false,
+    });
+  });
+});
+
 describe('what stands around a control', () => {
   it('names the buttons and says whether a text field is beside it', async () => {
     document.body.innerHTML =
@@ -744,10 +785,41 @@ describe('the pointer over the page', () => {
     const [arrow, ...others] = drawn();
     expect(others).toEqual([]);
     expect(arrow?.style.pointerEvents).toBe('none');
-    expect(arrow?.style.transform).toBe('translate(50px,10px)');
+    expect(arrow?.style.transform).toBe('translate(50px,14px)');
 
     await run({ op: 'leave', store });
     expect(drawn()).toEqual([]);
+  });
+
+  it('sets off again from where it was, also after it left', async () => {
+    await point('Orders');
+    await run({ op: 'leave', store });
+    const moves: string[] = [];
+    const append = Element.prototype.append;
+    vi.spyOn(document.documentElement, 'append').mockImplementation((...nodes) => {
+      moves.push(
+        ...nodes.flatMap((node) => (node instanceof HTMLElement ? node.style.transform : [])),
+      );
+      append.apply(document.documentElement, nodes);
+    });
+
+    await point('Note');
+
+    expect(moves).toContain('translate(50px,14px)');
+  });
+
+  it('rises over a dialog of the page', async () => {
+    const show = vi.fn();
+    Object.defineProperty(HTMLElement.prototype, 'showPopover', {
+      value: show,
+      configurable: true,
+    });
+
+    await point('Note');
+
+    expect(show).toHaveBeenCalledTimes(2);
+    expect(drawn().map((host) => host.getAttribute('popover'))).toEqual(['manual', 'manual']);
+    Reflect.deleteProperty(HTMLElement.prototype, 'showPopover');
   });
 
   it('keeps a mark on the field it types in and has one pointer at most', async () => {

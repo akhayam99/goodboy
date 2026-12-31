@@ -16,8 +16,10 @@ const clean = (v, n = 200) =>
     .slice(0, n);
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 const SECRET_WORDS = JSON.parse(secrets || '[]');
+const UNSEEN = /[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufeff]/g;
 const tokensOf = (text) =>
   String(text ?? '')
+    .replace(UNSEEN, '')
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
@@ -71,6 +73,12 @@ const HOOK_ATTRIBUTES = [
 ];
 const HOOK_PREFIXES = ['wire:', 'x-on:', '@'];
 const HX_METHOD = /^(data-)?hx-(get|post|put|patch|delete)$/;
+const METHOD_ATTRIBUTES = [
+  'data-method',
+  'data-turbo-method',
+  'data-confirm',
+  'data-turbo-confirm',
+];
 const SENT_ATTRIBUTES = [
   'href',
   'xlink:href',
@@ -299,6 +307,11 @@ const isHook = (name) =>
 
 const hasHook = (e) => [...get(e, 'attributes')].some((a) => isHook(a.name));
 
+const hasMethod = (e) =>
+  [...get(e, 'attributes')].some(
+    ({ name }) => METHOD_ATTRIBUTES.includes(name) || HX_METHOD.test(name),
+  );
+
 const isLink = (e) => rawHrefOf(e) !== null;
 
 const pathOf = (e) => {
@@ -397,6 +410,7 @@ const ownFactsOf = (e, s, form) => {
       target: (attr(e, 'target') ?? baseTargetOf()).trim().toLowerCase(),
       hasDownload: attr(e, 'download') !== null,
       hasHook: [e, s].some(hasHook),
+      hasMethod: [e, s].some(hasMethod),
       isForwarded: s !== e,
       isSecret: [e, s].some(isSecret),
       autocomplete: (attr(s, 'autocomplete') ?? '').toLowerCase(),
@@ -466,6 +480,28 @@ const surroundOf = (e) => {
   if (!box) return { hasField: false, buttons: [] };
   if (!surrounds.has(box)) surrounds.set(box, readSurround(box));
   return surrounds.get(box);
+};
+
+const isSelectPicked = (e) => {
+  const options = [...get(e, 'options')];
+  const kept = options.filter((o) => get(o, 'defaultSelected'));
+  const first = get(e, 'multiple') ? [] : options.slice(0, 1);
+  const before = kept.length > 0 ? kept.slice(get(e, 'multiple') ? 0 : -1) : first;
+  return options.some((o) => !!get(o, 'selected') !== before.includes(o));
+};
+
+const isPicked = (e) => {
+  if (isTag(e, 'select')) return isSelectPicked(e);
+  if (!isTag(e, 'input') || !['checkbox', 'radio'].includes(get(e, 'type'))) return false;
+  return !!get(e, 'checked') !== !!get(e, 'defaultChecked');
+};
+
+const hasPicksOf = (e) => {
+  const { subject } = around(e);
+  const form = formOf(subject);
+  if (form) return elementsOf(form).some(isPicked);
+  const box = pathOf(e).find((node) => isElement(node) && matches(node, AROUND)) ?? document;
+  return queryAll(box, 'input,select').some(isPicked);
 };
 
 const needsClick = (e) => {

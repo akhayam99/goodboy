@@ -233,13 +233,14 @@ describe('the steps under the row of an agent', () => {
     show({ state: 'running', steps: browserStepsOf([CLICK]), lend: {} });
 
     expect(await textsOf()).toEqual(['Pressed Edit', 'Thinking']);
-    expect(screen.getByText('Thinking').closest('[aria-current="step"]')).not.toBeNull();
+    const current = screen.getByText('Thinking').closest('[aria-current="step"]');
+    expect(current?.getAttribute('aria-current')).toBe('step');
   });
 
   it('never says it works on a site it cannot work on', async () => {
     show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { isAtSignIn: true } });
     expect(await textsOf()).toEqual(['Pressed Edit']);
-    screen.getByText('Waits for you to sign in');
+    screen.getByText('Needs you to sign in');
     cleanup();
 
     show({ state: 'running', steps: browserStepsOf([CLICK]), lend: { isAway: true } });

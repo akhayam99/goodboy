@@ -814,6 +814,11 @@ pub async fn browser_site_refuse(
 }
 
 #[tauri::command]
+pub async fn browser_saves_close(webview: Webview, args: SessionArgs) -> Result<(), MessageError> {
+    site_answers::close_saves(&webview, &args.session_id)
+}
+
+#[tauri::command]
 pub async fn browser_site_answers(
     webview: Webview,
     args: SessionArgs,

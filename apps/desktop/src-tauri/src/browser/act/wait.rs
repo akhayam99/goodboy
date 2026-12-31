@@ -182,6 +182,7 @@ mod tests {
                         is_save: false,
                         covered_by: None,
                         loses_text: false,
+                        is_pick: false,
                         files: None,
                     },
                 })

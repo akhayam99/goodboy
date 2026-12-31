@@ -31,7 +31,7 @@ pub(crate) fn checked_text(text: &str, is_multiline: bool) -> Result<String, Tex
 }
 
 pub(crate) fn shown(text: &str, cap: usize) -> String {
-    redact_text(text)
+    redact_text(&seen_text(text))
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -41,24 +41,40 @@ pub(crate) fn shown(text: &str, cap: usize) -> String {
 }
 
 pub(crate) fn shown_block(text: &str) -> String {
-    redact_text(text).chars().take(MAX_BLOCK_CHARS).collect()
+    redact_text(&seen_text(text))
+        .chars()
+        .take(MAX_BLOCK_CHARS)
+        .collect()
 }
 
 pub(crate) fn whole(text: &str) -> String {
     redact_text(text).chars().take(MAX_WHOLE_CHARS).collect()
 }
 
-fn is_unseen(letter: char) -> bool {
-    letter.is_whitespace()
+fn is_unseen_mark(letter: char) -> bool {
+    (letter.is_control() && !letter.is_whitespace())
         || matches!(
             letter,
             '\u{ad}'
+                | '\u{61c}'
+                | '\u{180e}'
                 | '\u{200b}'..='\u{200f}'
-                | '\u{2060}'..='\u{2064}'
+                | '\u{202a}'..='\u{202e}'
+                | '\u{2060}'..='\u{206f}'
                 | '\u{2800}'
                 | '\u{3164}'
                 | '\u{feff}'
         )
+}
+
+fn is_unseen(letter: char) -> bool {
+    letter.is_whitespace() || is_unseen_mark(letter)
+}
+
+pub(crate) fn seen_text(text: &str) -> String {
+    text.chars()
+        .filter(|letter| !is_unseen_mark(*letter))
+        .collect()
 }
 
 pub(crate) fn is_blank(text: &str) -> bool {
@@ -172,6 +188,13 @@ mod tests {
             MAX_WHOLE_CHARS + 1,
             true
         ));
+    }
+
+    #[test]
+    fn a_label_never_carries_a_character_that_hides_or_turns_the_words() {
+        assert_eq!(shown("Save\u{202e}evas\u{7}\u{1b}[2K", 200), "Saveevas[2K");
+        assert_eq!(shown("de\u{200b}lete", 200), "delete");
+        assert_eq!(shown_block("one\u{2066}\n\ttwo"), "one\n\ttwo");
     }
 
     #[test]

@@ -10,6 +10,7 @@ use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
 use super::files::PickParams;
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
 use super::never::{origin_of_text, Never};
+use super::rule::is_pick;
 use super::sign_in::is_sign_in_page;
 use super::step::{
     is_saving, reason_of, step_of, StepNote, StepNow, StepOutcome, StepParams, StepReason,
@@ -344,6 +345,10 @@ fn judged_of(
             .control
             .as_ref()
             .is_some_and(|control| control.loses_text),
+        is_pick: read
+            .control
+            .as_ref()
+            .is_some_and(|control| is_pick(control, request.verb)),
         files: None,
     };
     let file_text = aimed.as_ref().map(Aimed::question_text);
@@ -679,9 +684,14 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         env.registry.update_lend(tab_id, |held| {
             if held.generation == planned.generation {
                 held.count_typed(planned.unasked, ask_id.is_some());
-                held.has_lost_text = held.has_lost_text || planned.loses_text;
             }
         });
+    }
+    if planned.loses_text {
+        env.registry.note_lost_text(tab_id);
+    }
+    if planned.is_pick {
+        env.registry.close_cover_of(tab_id);
     }
     if let Some(message) = &planned.covered_by {
         if !env.registry.spend_cover(&lend.session_id, message) {

@@ -23,7 +23,6 @@ import { AgentRowFrame } from './AgentRowFrame';
 import { AgentRowHead } from './AgentRowHead';
 import { AgentRowNews } from './AgentRowNews';
 import { AgentRowNode } from './AgentRowNode';
-import { agentRowStateOf, type AgentRowState } from './agentRowStateOf';
 import { agentRunFractionOf } from './agentRunFractionOf';
 import { AgentsCardModel } from './AgentsCardModel';
 import type { AgentTry } from './agentTriesOf';
@@ -36,6 +35,7 @@ import { useBrowserStop } from './hooks/useBrowserStop';
 import { useRowAsks } from './hooks/useRowAsks';
 import { leadCard } from './leadCard';
 import { shortPathsOf } from './shortPathsOf';
+import { shownRowStateOf } from './shownRowStateOf';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -61,17 +61,7 @@ type Props = {
   readonly onOpenArtifact: (artifactId: string) => void;
 };
 
-type ShownParams = {
-  readonly card: DelegationCardModel;
-  readonly isNotOk: boolean;
-};
-
 const NO_TRIES: ReadonlyArray<AgentTry> = [];
-
-const shownStateOf = ({ card, isNotOk }: ShownParams): AgentRowState => {
-  const state = agentRowStateOf({ card });
-  return state === 'done' && isNotOk ? 'failed' : state;
-};
 
 export const AgentRow = ({
   sessionId,
@@ -102,7 +92,7 @@ export const AgentRow = ({
   const isAtSignIn = browser.lend !== null && browser.lend.isAtSignIn;
   const isAsking =
     rowAsks.isAsking || isAtSignIn || (browser.lend !== null && browser.lend.ask !== null);
-  const ownState = shownStateOf({ card, isNotOk });
+  const ownState = shownRowStateOf({ card, isNotOk });
   const state = isAsking ? 'needsYou' : ownState;
   const isRunning = state === 'running';
   const isWaiting = state === 'queued';
@@ -128,7 +118,7 @@ export const AgentRow = ({
   );
   const news = isHeld
     ? isAtSignIn
-      ? 'Waits for you to sign in'
+      ? 'Needs you to sign in'
       : 'Waits for your answer'
     : agentNewsOf({
         card,
