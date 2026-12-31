@@ -8,6 +8,7 @@ pub(crate) enum Verb {
     Choose,
     Enter,
     Scroll,
+    Attach,
 }
 
 impl Verb {
@@ -18,11 +19,19 @@ impl Verb {
             Verb::Choose => "choose",
             Verb::Enter => "enter",
             Verb::Scroll => "scroll",
+            Verb::Attach => "attach",
+        }
+    }
+
+    pub(crate) fn outline_op(self) -> &'static str {
+        match self {
+            Verb::Attach => "point",
+            _ => "outline",
         }
     }
 
     pub(crate) fn writes(self) -> bool {
-        matches!(self, Verb::Type | Verb::Choose)
+        matches!(self, Verb::Type | Verb::Choose | Verb::Attach)
     }
 
     pub(crate) fn from_word(word: &str) -> Option<Self> {
@@ -32,6 +41,7 @@ impl Verb {
             "choose" => Some(Verb::Choose),
             "enter" => Some(Verb::Enter),
             "scroll" => Some(Verb::Scroll),
+            "attach" => Some(Verb::Attach),
             _ => None,
         }
     }
@@ -80,6 +90,7 @@ pub(crate) struct Control {
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
     pub(crate) is_covered: bool,
+    pub(crate) is_drop_zone: bool,
     pub(crate) is_editable: bool,
     pub(crate) is_multiline: bool,
     pub(crate) href: String,
@@ -141,6 +152,9 @@ pub(crate) struct ActOutcome {
     pub(crate) ok: bool,
     pub(crate) field: Option<FieldRead>,
     pub(crate) error: Option<String>,
+    pub(crate) goal: String,
+    pub(crate) name: String,
+    pub(crate) refs: Vec<String>,
     pub(crate) is_changed: bool,
     pub(crate) before: PageFacts,
     pub(crate) after: PageFacts,
@@ -199,13 +213,14 @@ mod tests {
     }
 
     #[test]
-    fn names_the_five_verbs_both_ways() {
+    fn names_the_six_verbs_both_ways() {
         for (word, verb) in [
             ("click", Verb::Click),
             ("type", Verb::Type),
             ("choose", Verb::Choose),
             ("enter", Verb::Enter),
             ("scroll", Verb::Scroll),
+            ("attach", Verb::Attach),
         ] {
             assert_eq!(Verb::from_word(word), Some(verb));
             assert_eq!(verb.script_op(), word);

@@ -42,10 +42,15 @@ describe('what the Lead reads about the browser', () => {
     expect(text).toContain('They read `goal` and `outline`, so write both in their language.');
   });
 
-  it('says before any scout starts that no file can be attached there', () => {
+  it('says that a file of the session can go into a page, and what stays out', () => {
     const text = guardOf();
 
-    expect(text).toContain('No agent can attach, upload or download a file there');
+    expect(text).toContain(
+      'A scout can put files of this session, or files the person attached, into a page',
+    );
+    expect(text).toContain(
+      'No agent can download a file there, type a password, code or card, or open another site',
+    );
     expect(text).toContain(
       'say so first, with what they do by hand, and start no scout for that part',
     );

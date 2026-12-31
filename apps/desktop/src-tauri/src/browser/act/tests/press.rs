@@ -43,6 +43,7 @@ fn take_back_during_the_outline_presses_nothing() {
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     });
@@ -96,6 +97,7 @@ fn a_lend_made_again_or_an_act_right_taken_back_during_the_outline_presses_nothi
                     text: None,
                     option: None,
                     to: None,
+                    files: None,
                 },
             )
         });
@@ -306,6 +308,7 @@ fn a_waiter_that_sees_the_turn_dead_first_announces_the_lend() {
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     })

@@ -21,6 +21,7 @@ pub(crate) enum StepWhat {
     Enter,
     Scroll,
     Read,
+    Attach,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -46,6 +47,7 @@ pub(crate) enum StepReason {
     SignIn,
     Away,
     Never,
+    FileRefused,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -85,6 +87,7 @@ pub(crate) struct StepParams<'a> {
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
+    pub(crate) files: Vec<String>,
     pub(crate) now_ms: i64,
 }
 
@@ -104,6 +107,7 @@ fn what_of(verb: Verb, control: Option<&Control>, text: Option<&str>) -> StepWha
         Verb::Choose => StepWhat::Choose,
         Verb::Enter => StepWhat::Enter,
         Verb::Scroll => StepWhat::Scroll,
+        Verb::Attach => StepWhat::Attach,
     }
 }
 
@@ -121,6 +125,7 @@ pub(crate) fn step_of(
         text,
         option,
         to,
+        files,
         now_ms,
     }: StepParams<'_>,
 ) -> StepNow {
@@ -138,7 +143,7 @@ pub(crate) fn step_of(
         option,
         characters: typed.map(|text| text.chars().count()),
         lines: typed.map(|text| text.trim_end().lines().count().max(1)),
-        files: vec![],
+        files,
         started_at: now_ms,
     }
 }
@@ -151,7 +156,7 @@ pub(crate) fn is_saving(control: &Control, verb: Verb) -> bool {
         Verb::Click | Verb::Enter => {
             control.is_submit || says_it(&control.name) || says_it(&control.visible)
         }
-        Verb::Type | Verb::Choose | Verb::Scroll => false,
+        Verb::Type | Verb::Choose | Verb::Scroll | Verb::Attach => false,
     }
 }
 
@@ -181,6 +186,7 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::PageDidNotAnswer | Refusal::Unreadable => Some(StepReason::Slow),
         Refusal::SignIn => Some(StepReason::SignIn),
         Refusal::SiteLeft => Some(StepReason::Away),
+        Refusal::File(_) | Refusal::NoFileField(_) => Some(StepReason::FileRefused),
         Refusal::NotLent
         | Refusal::ActOff
         | Refusal::Asleep
@@ -210,6 +216,7 @@ mod tests {
             text,
             option: Some("Paid"),
             to: Some("down"),
+            files: vec![],
             now_ms: 5,
         })
     }

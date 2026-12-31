@@ -9,9 +9,9 @@ export type BrowserLendRead = {
 
 export type BrowserLendEndReason = 'taken' | 'closed' | 'session' | 'window';
 
-export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'scroll';
+export type BrowserActKind = 'click' | 'type' | 'choose' | 'enter' | 'attach' | 'scroll';
 
-export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter';
+export type BrowserAskKind = 'click' | 'type' | 'choose' | 'enter' | 'attach';
 
 export type BrowserAskEnd =
   'turnEnded' | 'pageMoved' | 'pageChanged' | 'controlGone' | 'covered' | 'pageSlow' | 'failed';

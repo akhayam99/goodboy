@@ -311,6 +311,7 @@ fn scroll_acts_at_once_without_a_control_and_is_noted_on_the_line() {
                     text: None,
                     option: None,
                     to: Some("down"),
+                    files: None,
                 },
             )
         })
@@ -621,6 +622,7 @@ fn a_page_that_moves_on_while_it_is_written_is_done_and_not_slow() {
                     text: Some("Northwind 42"),
                     option: None,
                     to: None,
+                    files: None,
                 },
             )
         })

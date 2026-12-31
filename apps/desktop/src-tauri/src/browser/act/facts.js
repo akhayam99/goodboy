@@ -5,6 +5,7 @@ const G = (globalThis[store] ??= {
   refOf: new WeakMap(),
   scene: null,
   prints: new Map(),
+  staged: null,
 });
 const MAX_PRINTS = 8;
 const json = JSON.stringify.bind(JSON);
@@ -171,8 +172,13 @@ const isSecret = (e) => {
   );
 };
 
+const isFileField = (e) => isTag(e, 'input') && get(e, 'type') === 'file';
+
+const fileNamesOf = (e) => [...(get(e, 'files') ?? [])].map(({ name }) => name);
+
 const valueOf = (e) => {
   if (isSecret(e)) return '';
+  if (isFileField(e)) return clean(fileNamesOf(e).join(', '));
   if (get(e, 'isContentEditable')) return clean(get(e, 'innerText'));
   if (isTag(e, 'select')) return clean(e.selectedOptions[0]?.text);
   if (['checkbox', 'radio'].includes(get(e, 'type'))) return '';
@@ -426,6 +432,7 @@ const factsOf = (e, isListing = false) => {
     ...sent,
     ...own,
     isCovered: isListing ? false : !hitOf(e).isClear,
+    isDropZone: isDropZone(e),
     surround: surroundOf(e),
     carriers: carriers.map((carrier) => flatFactsOf(carrier, isListing)),
   };

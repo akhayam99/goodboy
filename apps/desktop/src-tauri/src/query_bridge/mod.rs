@@ -17,6 +17,7 @@ mod program;
 pub mod project;
 pub mod protocol;
 mod series;
+mod session_files;
 mod slack;
 pub mod tool_need;
 mod untrusted;

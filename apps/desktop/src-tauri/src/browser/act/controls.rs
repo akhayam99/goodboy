@@ -5,7 +5,7 @@ use serde::Serialize;
 use super::acts::{change, live_origin_of, Env, Script};
 use super::facts::{parse, Control, ControlList, Verb};
 use super::gate::{error_of, Refusal};
-use super::never::{is_secret_field, never, origin_of_text, NeverParams};
+use super::never::{is_file_input, is_secret_field, never, origin_of_text, NeverParams};
 use super::rule::{needs_ask, AskParams};
 use super::sign_in::is_sign_in_page;
 use super::text::{is_cut, is_masked, shown, whole, MAX_LINE_CHARS};
@@ -45,6 +45,9 @@ pub(crate) struct ControlsAnswer {
 }
 
 pub(crate) fn kind_of(control: &Control) -> &'static str {
+    if is_file_input(control) {
+        return "file";
+    }
     let role = control.role.as_str();
     match (control.tag.as_str(), control.kind.as_str(), role) {
         (_, "search", _) | (_, _, "searchbox") => "searchbox",
@@ -57,12 +60,12 @@ pub(crate) fn kind_of(control: &Control) -> &'static str {
         ("summary", _, _) => "summary",
         (_, _, "menuitem") => "menuitem",
         (_, _, "option") => "option",
-        ("input", "file", _) => "file",
         ("input", "submit" | "button" | "image" | "reset", _) => "button",
         ("input", _, _) => "textbox",
         ("a", _, _) | (_, _, "link") => "link",
         ("button", _, _) | (_, _, "button") => "button",
         _ if control.is_editable => "textbox",
+        _ if control.is_drop_zone => "dropzone",
         _ => "other",
     }
 }
@@ -71,6 +74,7 @@ fn primary_verb(control: &Control) -> Verb {
     match kind_of(control) {
         "select" => Verb::Choose,
         "textbox" | "searchbox" => Verb::Type,
+        "file" | "dropzone" => Verb::Attach,
         _ => Verb::Click,
     }
 }
@@ -383,8 +387,6 @@ mod tests {
         let mut away = control("a", "", "", "Docs");
         away.href = "https://northwind.test/docs".into();
         away.href_raw = away.href.clone();
-        let mut file = control("input", "file", "", "Attachment");
-        file.is_editable = false;
 
         assert!(
             row_of(RowParams {
@@ -395,15 +397,26 @@ mod tests {
             })
             .is_disabled
         );
-        assert!(
-            row_of(RowParams {
-                control: &file,
+    }
+
+    #[test]
+    fn a_file_field_and_a_drop_zone_can_be_told_apart_and_always_ask() {
+        let mut label = control("label", "file", "", "Attachment");
+        label.is_covered = true;
+        let mut zone = control("div", "", "", "Drop files here");
+        zone.is_drop_zone = true;
+        let field = control("input", "file", "", "Attachment");
+        for (control, kind) in [(field, "file"), (label, "file"), (zone, "dropzone")] {
+            let row = row_of(RowParams {
+                control: &control,
                 origin: ORIGIN,
                 lang: "",
                 is_whole: false,
-            })
-            .is_disabled
-        );
+            });
+            assert_eq!(row.kind, kind);
+            assert!(row.asks);
+            assert!(!row.is_disabled);
+        }
     }
 
     #[test]

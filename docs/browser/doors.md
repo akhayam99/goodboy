@@ -202,9 +202,9 @@ no act can run. When the lend wakes, an open system prompt ends with no answer
 (`lend_woke`) and the next request is refused.
 
 The Scout of an Auto tree acts through `browser click`, `type`, `choose`,
-`enter` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
-cannot hide behind the name of a field), `facts.js` (what the page holds) and `act.js`
-(what it does) into one script, runs it in the content
+`enter`, `attach` and `scroll`, and reads `controls`. Rust joins `dom.js` (reads that a form
+cannot hide behind the name of a field), `facts.js` (what the page holds), `attach.js` (how
+files get into a page) and `act.js` (what it does) into one script, runs it in the content
 world `goodboyAct` (`platform/web_act.rs`), reads the facts of the control,
 decides in `browser/act/` (`never.rs`, `rule.rs`, `sign_in.rs`, `gate.rs`).
 A yes covers a fingerprint made in the page: the address, the facts of the control,
@@ -279,6 +279,27 @@ around it, so there the carriers do not count. The ask names the button
 or link around it when its name says more, and shows the form it sends. The carriers are
 in the fingerprint, and a different element in their place is `changed`. A shadow root
 the page made closed cannot be read, so a link inside one is not seen.
+
+`attach` puts files of the session into a file field, with no system panel. `controls` lists
+a file input, also a hidden one behind its label, with the kind `file`, and a drop zone with
+the kind `dropzone`. A label or a button stands for the one file input of its form. With none
+or several the answer names the refs of the file fields. Where there is no input, the page
+gets a `drop`, or a `paste` in an editor, and only when it accepts one. A click on a file
+input stays refused.
+
+`browser/act/files.rs` decides which files go. The folders come from the turn's session
+(`query_bridge/session_files.rs`): its mounts, its artifacts and the files attached to its
+messages. A link anywhere below the folder, a file with a second hard link, a hidden file or
+folder, a secret name (`browser/act/secret_files.rs`, on top of `is_secret_name`), a text `redact_text` changes, a folder and an
+empty file are refused. The file is opened once with no link followed, and the checks and the
+read use that handle. The limits are 10 MB a file, and 25 MB and 10 files a call.
+
+Many sites upload at the pick, so `attach` always asks, one question with every name and
+size. The yes covers the path, size, time and digest of each file, read again at the yes. The
+one exception is a covered save (`cover.files`, the files of his latest message) on its page:
+those files go once with no question and the save is not spent. The bytes travel in pieces of
+1 MiB, each its own page call, and are dropped when a check fails in between. The answer
+holds the names the field holds after, or says that it was not read.
 
 A secret field matches the words of `words.rs` (token,
 secret, api key, iban, pin, totp, ssn, seed phrase, recovery code, private key and

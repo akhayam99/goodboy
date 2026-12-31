@@ -206,6 +206,7 @@ mod tests {
             (Verb::Choose, "choose"),
             (Verb::Enter, "enter"),
             (Verb::Scroll, "scroll"),
+            (Verb::Attach, "attach"),
         ] {
             assert_eq!(serde_json::to_value(verb).expect("encodes"), json!(word));
         }

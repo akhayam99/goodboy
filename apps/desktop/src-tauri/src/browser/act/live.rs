@@ -8,6 +8,7 @@ use tauri::{AppHandle, Emitter, EventTarget, Manager, Runtime, Url, Webview};
 use super::acts::{self, Actor, Answer, Answering, Env, Outbox, Page, Request, Script};
 use super::controls::{self, Listing};
 use super::desk::DeskRefusal;
+use super::files::PickParams;
 use super::held::{Held, Paint};
 use super::queue::Queue;
 use super::ready::follow;
@@ -30,6 +31,8 @@ const ACT_SCRIPT: &str = concat!(
     include_str!("dom.js"),
     "\n",
     include_str!("facts.js"),
+    "\n",
+    include_str!("attach.js"),
     "\n",
     include_str!("act.js")
 );
@@ -283,6 +286,7 @@ pub(crate) struct ActCall<'a> {
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
+    pub(crate) files: Option<PickParams<'a>>,
 }
 
 pub(crate) fn act<R: Runtime>(
@@ -295,6 +299,7 @@ pub(crate) fn act<R: Runtime>(
         text,
         option,
         to,
+        files,
     }: ActCall<'_>,
 ) -> Result<Value, BridgeError> {
     with_env(app, tab_id, |env| {
@@ -308,6 +313,7 @@ pub(crate) fn act<R: Runtime>(
                 text,
                 option,
                 to,
+                files,
             },
         )
         .map(|answer: Answer| reply::of_answer(&answer))

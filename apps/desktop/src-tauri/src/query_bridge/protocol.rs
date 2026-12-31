@@ -191,6 +191,7 @@ pub enum ParamKind {
     Text,
     Number,
     Flag,
+    Many,
 }
 
 const fn req(name: &'static str) -> Param {
@@ -198,6 +199,14 @@ const fn req(name: &'static str) -> Param {
         name,
         required: true,
         kind: ParamKind::Text,
+    }
+}
+
+const fn many(name: &'static str) -> Param {
+    Param {
+        name,
+        required: true,
+        kind: ParamKind::Many,
     }
 }
 
@@ -416,6 +425,13 @@ pub const CATALOG: &[VerbSpec] = &[
         params: &[req("tab"), req("to")],
         access: Access::Write,
         summary: "scroll a lent tab: --to up, down or the ref of a control",
+    },
+    VerbSpec {
+        provider: "browser",
+        verb: "attach",
+        params: &[req("tab"), req("ref"), many("file")],
+        access: Access::Write,
+        summary: "put files of this session into a file field of a lent tab the user let you use: up to 10 files, 10 MB each and 25 MB in all, from a mount, a saved artifact or what the user attached. Never a hidden file or one that holds a secret. It may answer asked: then run wait and never repeat the attach",
     },
     VerbSpec {
         provider: "browser",
@@ -999,6 +1015,7 @@ pub fn usage(spec: &VerbSpec) -> String {
     for param in spec.params {
         let body = match param.kind {
             ParamKind::Flag => format!("--{}", param.name),
+            ParamKind::Many => format!("--{0} <{0}> [--{0} <{0}> ...]", param.name),
             _ => format!("--{} <{}>", param.name, param.name),
         };
         if param.required {
@@ -1086,6 +1103,14 @@ pub fn parse_argv(argv: &[String]) -> Result<ArgvOutcome, String> {
     let mut args: BTreeMap<String, serde_json::Value> = BTreeMap::new();
     let mut free = positional[2..].iter();
     for param in spec.params {
+        if param.kind == ParamKind::Many {
+            let given = every_value_of(&flags, param.name)?;
+            if given.is_empty() && param.required {
+                return Err(format!("missing --{}\nusage: {}", param.name, usage(spec)));
+            }
+            args.insert(param.name.to_string(), given.into());
+            continue;
+        }
         let supplied = flags
             .iter()
             .find(|(name, _)| *name == param.name)
@@ -1137,6 +1162,18 @@ fn is_valueless(name: &str) -> bool {
             .iter()
             .any(|param| param.name == name && param.kind == ParamKind::Flag)
     })
+}
+
+fn every_value_of(flags: &[(&str, Option<&str>)], name: &str) -> Result<Vec<String>, String> {
+    flags
+        .iter()
+        .filter(|(given, _)| *given == name)
+        .map(|(_, value)| {
+            value
+                .map(str::to_string)
+                .ok_or_else(|| format!("--{} needs a value", name))
+        })
+        .collect()
 }
 
 fn text_or_number(raw: &str, kind: ParamKind) -> Result<serde_json::Value, String> {
@@ -1680,6 +1717,27 @@ mod tests {
         for page in [None, Some("github")] {
             assert!(help_text(page).ends_with(super::super::long_text::HELP));
         }
+    }
+
+    #[test]
+    fn a_repeated_file_flag_keeps_every_file() {
+        let parse = |line: &str| {
+            let argv: Vec<String> = line.split(' ').map(str::to_string).collect();
+            parse_argv(&argv)
+        };
+        let ArgvOutcome::Parsed(parsed) =
+            parse("browser attach --tab t1 --ref e5 --file /a/one.png --file=/a/two.png")
+                .expect("parsed")
+        else {
+            panic!("expected a command");
+        };
+
+        assert_eq!(
+            parsed.args["file"],
+            serde_json::json!(["/a/one.png", "/a/two.png"])
+        );
+        assert!(parse("browser attach --tab t1 --ref e5").is_err());
+        assert!(parse("browser attach --tab t1 --ref e5 --file").is_err());
     }
 
     #[test]

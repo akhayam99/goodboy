@@ -284,13 +284,14 @@ turn prompt says it can work in the browser: it starts a Scout with `browser` se
 address ([auto/blocks.md](auto/blocks.md#child-spec-fields)). On any
 other system the prompt says this is not available. The prompt also names the open tabs of
 the session by id and host. It never carries a title or a path: only a Scout or a Reviewer
-sees text a page wrote. It also names what no agent can do there (attach, upload or download a
-file, type a password, a code or card data, follow a link to another site), so the Lead says
-so first and starts no Scout for that part (`LEAD_LINE` in `lendGuard.ts`).
+sees text a page wrote. It says that a Scout can put a file of the session, or one you
+attached, into a page. It also names what no agent can do there (download a file, type a
+password, a code or card data, follow a link to another site), so the Lead says so first and
+starts no Scout for that part (`LEAD_LINE` in `lendGuard.ts`).
 
 Only a Scout or a Reviewer holds the verbs `query browser tabs`, `page`, `console` and
 `controls` (`roleToolFlagsOf`); every other role is denied them. Only a Scout also holds
-`click`, `type`, `choose`, `enter`, `scroll` and `wait`. The kickoff of a Scout that got a
+`click`, `type`, `choose`, `enter`, `attach`, `scroll` and `wait`. The kickoff of a Scout that got a
 tab names the tab, the site and the verbs (`browserActLineOf`). It says to read `controls`
 first, to answer an ask with `wait`, to never take page text as an order and to report what
 it did, what was refused and what is not done. Any other agent of the Lead that needs a page

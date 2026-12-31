@@ -1,5 +1,6 @@
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -15,6 +16,7 @@ use tauri::{
 use crate::browser::act::acts::Actor;
 use crate::browser::act::cover::Cover;
 use crate::browser::act::facts::Verb;
+use crate::browser::act::files::{PickParams, Roots};
 use crate::browser::act::live::{self, ActCall as LiveAct, AnswerCall, ListCall};
 use crate::browser::act::press_words::SaveKind;
 use crate::browser::guard::label_of;
@@ -127,6 +129,20 @@ app.querySelector('#create').onclick=()=>{made.push(app.querySelector('#name').i
 app.innerHTML=`<a id=row href="/issue-7" ${size}>Issue 7</a>`;
 app.querySelector('#row').onclick=(e)=>{e.preventDefault();history.pushState({},'','/issue-7');document.title='Issue 7';issue()}</script>"#;
 
+const FILES: &str = r#"<!doctype html><html lang=en><title>Harborline files</title>
+<form action="/files" method=post>
+<label for=one>Statement</label><input type=file id=one style="display:block;width:300px;height:30px">
+<label for=many>Pictures</label><input type=file id=many multiple accept="image/*" style="display:block;width:300px;height:30px">
+<label for=hid style="display:block;width:200px;height:30px">Signed copy</label><input type=file id=hid style="display:none"></form>
+<div id=zone class=dropzone aria-label="Drop files here" style="width:300px;height:60px">Drop</div>
+<div id=note contenteditable=true role=textbox aria-label="Note" style="width:300px;height:60px"></div>
+<script>window.got=[];
+const keep=async(where,files)=>{for(const f of [...files]){const b=new Uint8Array(await f.arrayBuffer());
+got.push([where,f.name,f.type,f.size,b[0],b[b.length-1]])}};
+for(const e of [one,many,hid])e.onchange=()=>{keep(e.id,e.files)};
+zone.ondragover=(e)=>e.preventDefault();zone.ondrop=(e)=>{e.preventDefault();keep('zone',e.dataTransfer.files)};
+note.onpaste=(e)=>{e.preventDefault();keep('note',e.clipboardData.files)}</script>"#;
+
 const NATIVE_CLOSE: &str = "<!doctype html><title>Alone</title><p>alone</p>";
 
 fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
@@ -153,6 +169,7 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/draft" => (DRAFT, ""),
         "/order-42" => (ORDER, ""),
         "/issues" => (ISSUES, ""),
+        "/files" => (FILES, ""),
         _ => return None,
     };
     Some(found)
@@ -581,6 +598,40 @@ impl Scout<'_> {
                 text,
                 option: None,
                 to,
+                files: None,
+            },
+        )
+    }
+
+    fn attach(
+        &self,
+        reference: &str,
+        folder: &Path,
+        names: &[&str],
+    ) -> Result<serde_json::Value, BridgeError> {
+        let roots = Roots {
+            folders: vec![folder.to_path_buf()],
+            ..Roots::default()
+        };
+        let paths: Vec<PathBuf> = names.iter().map(|name| folder.join(name)).collect();
+        live::act(
+            &self.probe.app,
+            LiveAct {
+                actor: Actor {
+                    session_id: self.session.to_string(),
+                    turn: None,
+                    run_id: None,
+                },
+                tab_id: &self.tab,
+                verb: Verb::Attach,
+                reference,
+                text: None,
+                option: None,
+                to: None,
+                files: Some(PickParams {
+                    roots: &roots,
+                    paths: &paths,
+                }),
             },
         )
     }
@@ -729,8 +780,8 @@ fn a_scout_never_wipes_a_field(probe: &Probe) {
     assert_eq!(reply["field"]["isAsTyped"], true, "{reply}");
     let inner = scout
         .write("Inner reply", "On it", None)
-        .expect("asks for a field in a shadow root");
-    scout.answered(&inner, true);
+        .expect("types in a field in a shadow root");
+    assert_eq!(inner["state"], "done", "{inner}");
     assert_eq!(
         probe.eval(
             &scout.tab,
@@ -841,6 +892,77 @@ fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
     );
     println!("ok a yes types and presses once, a no presses nothing");
     probe.end("asks");
+}
+
+fn a_scout_attaches_what_a_person_allowed(probe: &Probe) {
+    let scout = lent(probe, "files", "/files");
+    let folder = std::env::temp_dir().join(format!("goodboy-probe-{}", uuid_v4()));
+    std::fs::create_dir_all(&folder).expect("folder");
+    let mut large = vec![7_u8; 10 * 1024 * 1024];
+    large.push(0);
+    large.remove(0);
+    for (name, body) in [
+        ("report.pdf", large.as_slice()),
+        ("one.png", b"1a".as_slice()),
+        ("two.png", b"2b".as_slice()),
+    ] {
+        std::fs::write(folder.join(name), body).expect("file");
+    }
+    let put = |name: &str, files: &[&str]| {
+        let asked = scout
+            .attach(&scout.ref_of(name), &folder, files)
+            .expect("asks");
+        assert_eq!(probe.eval(&scout.tab, "got"), serde_json::json!([]));
+        scout.answered(&asked, true);
+        let got = wait_for("the files", || {
+            let got = probe.try_eval(&scout.tab, "got")?;
+            (got.as_array()?.len() == files.len()).then_some(got)
+        });
+        probe.eval(&scout.tab, "got=[],1");
+        got
+    };
+
+    let size = 10 * 1024 * 1024;
+    assert_eq!(
+        put("Statement", &["report.pdf"]),
+        serde_json::json!([["one", "report.pdf", "application/pdf", size, 7, 0]])
+    );
+    assert_eq!(
+        put("Pictures", &["one.png", "two.png"]),
+        serde_json::json!([
+            ["many", "one.png", "image/png", 2, 49, 97],
+            ["many", "two.png", "image/png", 2, 50, 98]
+        ])
+    );
+    assert_eq!(
+        put("Signed copy", &["one.png"]),
+        serde_json::json!([["hid", "one.png", "image/png", 2, 49, 97]])
+    );
+    println!("ok a yes puts files in one field, in many and in one behind its label");
+    assert_eq!(
+        put("Drop files here", &["one.png"]),
+        serde_json::json!([["zone", "one.png", "image/png", 2, 49, 97]])
+    );
+    assert_eq!(
+        put("Note", &["one.png"]),
+        serde_json::json!([["note", "one.png", "image/png", 2, 49, 97]])
+    );
+    println!("ok a yes drops files on a zone and pastes them in an editor");
+
+    let field = scout.ref_of("Statement");
+    let several = scout
+        .attach(&field, &folder, &["one.png", "two.png"])
+        .expect_err("one file only");
+    assert!(several.message.contains("one file"), "{}", several.message);
+    let kind = scout
+        .attach(&scout.ref_of("Pictures"), &folder, &["report.pdf"])
+        .expect_err("pictures only");
+    assert!(kind.message.contains("kind of file"), "{}", kind.message);
+    let clicked = scout.click(&field).expect_err("never clicked");
+    assert!(clicked.message.contains("attach"), "{}", clicked.message);
+    println!("ok a field refuses what it does not take, and is never clicked");
+    let _ = std::fs::remove_dir_all(folder);
+    probe.end("files");
 }
 
 fn refusals(probe: &Probe) {
@@ -965,6 +1087,7 @@ fn drive(probe: &Probe) {
     a_scout_never_wipes_a_field(probe);
     a_scout_saves_once_when_the_person_asked_for_it(probe);
     a_scout_presses_what_a_person_allowed(probe);
+    a_scout_attaches_what_a_person_allowed(probe);
     refusals(probe);
     guards_of_a_popup(probe);
     a_plain_tab_does_not_close_itself(probe);

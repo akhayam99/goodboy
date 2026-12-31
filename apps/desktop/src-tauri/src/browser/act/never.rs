@@ -47,7 +47,7 @@ pub(crate) fn is_secret_field(control: &Control) -> bool {
         || is_secret_text(&control.name)
 }
 
-fn is_file_input(control: &Control) -> bool {
+pub(crate) fn is_file_input(control: &Control) -> bool {
     (matches!(control.tag.as_str(), "input" | "label") || control.is_forwarded)
         && control.kind == "file"
 }
@@ -70,7 +70,8 @@ fn leaves_origin_by_form(control: &Control, verb: Verb, origin: &str) -> bool {
     let Some(form) = &control.form else {
         return false;
     };
-    let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
+    let sends =
+        control.is_submit || verb == Verb::Attach || (verb == Verb::Enter && control.is_editable);
     sends
         && (is_other_window(&form.target)
             || origin_of_text(&form.action).as_deref() != Some(origin))
@@ -114,12 +115,13 @@ fn never_one(
     if is_secret_field(control) {
         return Some(Never::Secret);
     }
-    if is_file_input(control) {
+    if verb != Verb::Attach && is_file_input(control) {
         return Some(Never::FileInput);
     }
     let follows = matches!(verb, Verb::Click | Verb::Enter);
-    if follows
-        && (leaves_origin_by_link(control, origin) || leaves_origin_by_form(control, verb, origin))
+    let sends = follows || verb == Verb::Attach;
+    if (follows && leaves_origin_by_link(control, origin))
+        || (sends && leaves_origin_by_form(control, verb, origin))
     {
         return Some(Never::LeavesOrigin);
     }
@@ -129,7 +131,7 @@ fn never_one(
     if control.is_disabled {
         return Some(Never::Disabled);
     }
-    if control.is_covered {
+    if verb != Verb::Attach && control.is_covered {
         return Some(Never::Covered);
     }
     None

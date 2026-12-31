@@ -55,6 +55,10 @@ fn goodboy_root() -> Result<PathBuf, ScratchDirError> {
     }
 }
 
+pub(crate) fn scratch_dir_of(session_id: &str) -> Result<PathBuf, ScratchDirError> {
+    scratch_path(&goodboy_root()?, session_id)
+}
+
 fn prepare_in(root: &Path, session_id: &str) -> Result<String, ScratchDirError> {
     let target = scratch_path(root, session_id)?;
     std::fs::create_dir_all(&target)?;

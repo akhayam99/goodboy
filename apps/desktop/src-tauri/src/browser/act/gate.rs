@@ -1,4 +1,5 @@
 use super::facts::{Control, PageFacts, Verb};
+use super::files::{message_of, FileRefusal};
 use super::never::{never, Never, NeverParams};
 use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
 use super::sign_in::is_sign_in_page;
@@ -34,6 +35,8 @@ pub(crate) enum Refusal {
     TurnEnded,
     FocusMoved,
     PageDidNotAnswer,
+    File(FileRefusal),
+    NoFileField(Vec<String>),
 }
 
 pub(crate) struct EarlyInput<'a> {
@@ -206,7 +209,19 @@ pub(crate) fn error_of(refusal: &Refusal) -> BridgeError {
             ASK_PENDING,
             "an ask is waiting on this tab. Run wait with its id, and do not repeat the act.",
         ),
+        Refusal::File(refused) => BridgeError::coded(ACT_REFUSED, message_of(refused)),
+        Refusal::NoFileField(refs) => BridgeError::coded(ACT_REFUSED, no_file_field(refs)),
         other => BridgeError::coded(ACT_REFUSED, refusal_message(other)),
+    }
+}
+
+fn no_file_field(refs: &[String]) -> String {
+    match refs.is_empty() {
+        true => "that control takes no file, and this page shows no file field.".to_string(),
+        false => format!(
+            "that control is not one file field. The file fields of this page: {}. Attach to one of them.",
+            refs.join(", ")
+        ),
     }
 }
 
@@ -223,7 +238,7 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::Never(Never::Secret) => {
             "a password, card or one time code field is never touched."
         }
-        Refusal::Never(Never::FileInput) => "a file input is never touched.",
+        Refusal::Never(Never::FileInput) => "a file input is never clicked or typed in. Use attach to put a file of this session into it.",
         Refusal::Never(Never::LeavesOrigin) => {
             "a link or a form to another site, a new tab and a download are never followed."
         }
@@ -267,6 +282,8 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         | Refusal::SiteLeft
         | Refusal::WentAway
         | Refusal::Asleep
+        | Refusal::File(_)
+        | Refusal::NoFileField(_)
         | Refusal::Busy => "refused.",
     }
 }
@@ -420,6 +437,7 @@ mod tests {
                     is_save: false,
                     covered_by: None,
                     loses_text: false,
+                    files: None,
                 },
             })
             .expect("opens");

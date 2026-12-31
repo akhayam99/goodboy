@@ -112,6 +112,8 @@ const hold = (e) => {
   show(e).isHeld = true;
 };
 
+const isFiling = ['fits', 'point', 'attach'].includes(op);
+
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;
 let approved = null;
@@ -133,6 +135,7 @@ const stopOf = () => {
   const stopped = pageStop();
   if (stopped) return stopped;
   if (differenceOf()) return 'changed';
+  if (isFiling) return '';
   return hitOf(target).isClear ? '' : 'covered';
 };
 
@@ -336,7 +339,8 @@ const scroll = (e, to) => {
   return { ok: true };
 };
 
-if (!['release', 'leave'].includes(op) && location.origin !== site) return json({ error: 'away' });
+if (!['release', 'leave', 'unstage'].includes(op) && location.origin !== site)
+  return json({ error: 'away' });
 
 if (op === 'controls' && ref) {
   if (!target || !isSeen(target)) return json({ page: pageOf(), error: 'gone' });
@@ -347,8 +351,8 @@ if (op === 'controls' && ref) {
 
 if (op === 'controls') {
   const seen = rootsOf(document)
-    .flatMap((r) => queryAll(r, SELECTOR))
-    .filter(isSeen);
+    .flatMap((r) => queryAll(r, LISTED))
+    .filter(isListable);
   const kept = seen.slice(0, 200).map((e) => ({ ref: refFor(e), ...factsOf(e, true) }));
   return json({ page: pageOf(), controls: kept, isCut: seen.length > kept.length });
 }
@@ -373,15 +377,25 @@ if (op === 'release') {
   return json({ ok: true });
 }
 
+if (op === 'unstage') {
+  unstage(to);
+  return json({ ok: true });
+}
+
 if (ref && !target) return json({ error: 'gone' });
 
 if (op === 'hold') {
-  hold(target);
+  hold(markOf(target));
   return json({ ok: true });
 }
 
 const blocked = pageStop();
 if (blocked) return json({ error: blocked });
+
+if (op === 'stage') {
+  stage(to, option, text);
+  return json({ ok: true });
+}
 
 if (op !== 'scroll') {
   if (!target) return json({ error: 'gone' });
@@ -398,6 +412,15 @@ if (op === 'outline') {
   return json({ ok: true });
 }
 
+if (op === 'point') {
+  const mark = markOf(target);
+  call(mark, 'scrollIntoView', { block: 'center', inline: 'center', behavior: 'instant' });
+  await outline(mark);
+  return json({ ok: true });
+}
+
+if (op === 'fits') return json(fits(target, JSON.parse(text)));
+
 const before = pageOf();
 const doers = {
   click: () => click(target),
@@ -405,6 +428,7 @@ const doers = {
   choose: () => choose(target, option),
   enter: () => enter(target),
   scroll: () => scroll(target, to),
+  attach: () => attach(target, JSON.parse(text), { key: to, wanted: option }),
 };
 const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });

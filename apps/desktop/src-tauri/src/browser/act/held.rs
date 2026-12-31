@@ -118,6 +118,7 @@ mod tests {
                     is_save: false,
                     covered_by: None,
                     loses_text: false,
+                    files: None,
                 },
             })
             .expect("opens");

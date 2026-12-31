@@ -1,0 +1,298 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  runActScript as run,
+  type ActScriptAnswer as Answer,
+} from '../../__tests__/helpers/runActScript';
+
+type IdParams = {
+  readonly id: string;
+};
+
+type GivenFile = {
+  readonly name: string;
+  readonly type: string;
+  readonly body: string;
+};
+
+type FilesParams = IdParams & {
+  readonly files: ReadonlyArray<GivenFile>;
+};
+
+type SendParams = FilesParams & {
+  readonly between?: () => void;
+};
+
+type SeenParams = {
+  readonly element: Element;
+};
+
+class CarryingDragEvent extends Event {
+  readonly dataTransfer: DataTransfer | null;
+
+  constructor(name: string, init: DragEventInit) {
+    super(name, init);
+    this.dataTransfer = init.dataTransfer ?? null;
+  }
+}
+
+const REPORT: GivenFile = { name: 'report.pdf', type: 'application/pdf', body: 'cash report' };
+const SHOT: GivenFile = { name: 'shot.png', type: 'image/png', body: 'pixels' };
+
+const PAGE = `
+  <form id="report" method="post" action="/reports">
+    <label id="one-label" for="one">Statement</label>
+    <input type="file" id="one" hidden>
+    <button type="button" id="open">Add a file</button>
+    <button id="save">Save</button>
+  </form>
+  <form id="gallery" method="post" action="/gallery">
+    <input type="file" id="many" multiple accept="image/*,.csv" aria-label="Pictures">
+    <input type="file" id="cover" aria-label="Cover">
+    <button type="button" id="pick">Add</button>
+  </form>
+  <div id="zone" class="dropzone" aria-label="Drop files here"></div>
+  <textarea id="note" aria-label="Note"></textarea>
+  <button type="button" id="lost">Upload</button>`;
+
+const byId = ({ id }: IdParams): HTMLElement => {
+  const found = document.getElementById(id);
+  if (found === null) {
+    throw new Error(`no ${id}`);
+  }
+  return found;
+};
+
+const fieldOf = ({ id }: IdParams): HTMLInputElement => {
+  const found = byId({ id });
+  if (!(found instanceof HTMLInputElement)) {
+    throw new Error(`${id} is not an input`);
+  }
+  return found;
+};
+
+const namesIn = ({ id }: IdParams): ReadonlyArray<string> =>
+  [...(fieldOf({ id }).files ?? [])].map((file) => file.name);
+
+const isHidden = ({ element }: SeenParams): boolean => element.closest('[hidden]') !== null;
+
+const refOf = async ({ id }: IdParams): Promise<string> => {
+  const element = byId({ id });
+  const label = element.getAttribute('aria-label');
+  element.setAttribute('aria-label', `find ${id}`);
+  const wasButton = element.getAttribute('role');
+  if (element.tagName === 'LABEL') {
+    element.setAttribute('role', 'button');
+  }
+  const { controls = [] } = await run({ op: 'controls' });
+  if (label === null) {
+    element.removeAttribute('aria-label');
+  }
+  if (label !== null) {
+    element.setAttribute('aria-label', label);
+  }
+  if (wasButton === null) {
+    element.removeAttribute('role');
+  }
+  return String(controls.find((control) => control.name === `find ${id}`)?.ref ?? '');
+};
+
+const listed = ({ files }: Pick<FilesParams, 'files'>): string =>
+  JSON.stringify(
+    files.map(({ name, type, body }) => ({ name, type, size: body.length, modified: 1_000 })),
+  );
+
+const fit = async ({ id, files }: FilesParams): Promise<Answer> => {
+  const ref = await refOf({ id });
+  const { bound = '' } = await run({ op: 'facts', ref, to: '' });
+  return run({ op: 'fits', ref, expect: bound, text: listed({ files }), to: '' });
+};
+
+const send = async ({ id, files, between }: SendParams): Promise<Answer> => {
+  const ref = await refOf({ id });
+  const { bound = '' } = await run({ op: 'facts', ref, to: '' });
+  const text = listed({ files });
+  const { goal = '' } = await run({ op: 'fits', ref, expect: bound, text, to: '' });
+  for (const [at, { body }] of files.entries()) {
+    for (const piece of [body.slice(0, 4), body.slice(4)]) {
+      await run({ op: 'stage', to: 'k1', option: String(at), text: btoa(piece) });
+    }
+  }
+  between?.();
+  return run({ op: 'attach', ref, expect: bound, text, option: goal, to: 'k1' });
+};
+
+beforeEach(() => {
+  vi.stubGlobal('DragEvent', CarryingDragEvent);
+  document.head.innerHTML = '';
+  document.body.innerHTML = PAGE;
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    return isHidden({ element: this }) ? new DOMRect(0, 0, 0, 0) : new DOMRect(0, 0, 100, 20);
+  });
+  const styleOf = window.getComputedStyle.bind(window);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(
+    (element) =>
+      new Proxy(styleOf(element), {
+        get: (style, key) => (key === 'opacity' ? '1' : Reflect.get(style, key)),
+      }),
+  );
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe('a file field in the list of controls', () => {
+  it('lists a field that hides behind its label, with its type', async () => {
+    const { controls = [] } = await run({ op: 'controls' });
+
+    expect(controls.find((control) => control.name === 'Statement')).toMatchObject({
+      tag: 'input',
+      type: 'file',
+    });
+  });
+
+  it('lists a drop zone once and says what it is', async () => {
+    byId({ id: 'zone' }).innerHTML = '<div class="dropzone-text">Drop</div>';
+
+    const { controls = [] } = await run({ op: 'controls' });
+
+    expect(controls.filter((control) => control.isDropZone === true)).toHaveLength(1);
+  });
+
+  it('shows the names a field holds and never a made up path', async () => {
+    await send({ id: 'many', files: [SHOT] });
+
+    const { controls = [] } = await run({ op: 'controls' });
+
+    expect(controls.find((control) => control.name === 'Pictures')?.value).toBe('shot.png');
+  });
+});
+
+describe('a file put into a field', () => {
+  it('fills the field, tells the page and reads the names back', async () => {
+    const heard: Array<string> = [];
+    for (const name of ['input', 'change']) {
+      byId({ id: 'one' }).addEventListener(name, () => heard.push(name));
+    }
+
+    const answer = await send({ id: 'one', files: [REPORT] });
+
+    expect(answer).toMatchObject({ ok: true, field: { text: 'report.pdf', isAsTyped: true } });
+    expect(heard).toEqual(['input', 'change']);
+    expect(await fieldOf({ id: 'one' }).files?.[0]?.text()).toBe('cash report');
+  });
+
+  it('reaches a hidden field through its label and through the one button of its form', async () => {
+    expect(await send({ id: 'one-label', files: [REPORT] })).toMatchObject({ ok: true });
+    expect(namesIn({ id: 'one' })).toEqual(['report.pdf']);
+    fieldOf({ id: 'one' }).value = '';
+
+    expect(await send({ id: 'open', files: [REPORT] })).toMatchObject({ ok: true });
+    expect(namesIn({ id: 'one' })).toEqual(['report.pdf']);
+  });
+
+  it('puts several files into a field that takes several, and refuses them for one that does not', async () => {
+    const both = [SHOT, { ...SHOT, name: 'other.png' }];
+
+    expect(await send({ id: 'many', files: both })).toMatchObject({ ok: true });
+    expect(namesIn({ id: 'many' })).toEqual(['shot.png', 'other.png']);
+    expect(await fit({ id: 'one', files: both })).toEqual({ error: 'too_many' });
+  });
+
+  it('refuses a kind of file the field does not take', async () => {
+    expect(await fit({ id: 'many', files: [REPORT] })).toEqual({
+      error: 'not_accepted',
+      name: 'report.pdf',
+    });
+    const rows = { name: 'rows.CSV', type: 'application/octet-stream', body: 'a' };
+    expect(await fit({ id: 'many', files: [rows] })).toMatchObject({ ok: true });
+  });
+
+  it('names the file fields when a button could mean two of them, or none', async () => {
+    const [many, cover, one] = [
+      await refOf({ id: 'many' }),
+      await refOf({ id: 'cover' }),
+      await refOf({ id: 'one' }),
+    ];
+
+    expect(await fit({ id: 'pick', files: [SHOT] })).toEqual({
+      error: 'no_file_field',
+      refs: [many, cover],
+    });
+    expect(await fit({ id: 'lost', files: [SHOT] })).toEqual({
+      error: 'no_file_field',
+      refs: [one, many, cover],
+    });
+  });
+
+  it('says that nothing was read when the page takes the files out of the field', async () => {
+    fieldOf({ id: 'one' }).addEventListener('change', () => {
+      fieldOf({ id: 'one' }).files = new DataTransfer().files;
+    });
+
+    const answer = await send({ id: 'one', files: [REPORT] });
+
+    expect(answer).toMatchObject({ ok: true });
+    expect(answer.field).toBeUndefined();
+  });
+
+  it('puts nothing in when the field was swapped for another one after the question', async () => {
+    const answer = await send({
+      id: 'open',
+      files: [REPORT],
+      between: () => {
+        byId({ id: 'one' }).replaceWith(byId({ id: 'one' }).cloneNode(true));
+      },
+    });
+
+    expect(answer).toEqual({ error: 'changed' });
+    expect(namesIn({ id: 'one' })).toEqual([]);
+  });
+
+  it('puts nothing in when a piece of the file is missing or was taken back', async () => {
+    const answer = await send({
+      id: 'one',
+      files: [REPORT],
+      between: () => {
+        void run({ op: 'unstage', to: 'k1' });
+      },
+    });
+
+    expect(answer).toEqual({ error: 'changed' });
+    expect(namesIn({ id: 'one' })).toEqual([]);
+  });
+});
+
+describe('a file handed to a place with no field', () => {
+  it('drops it on a zone that accepts a drop', async () => {
+    const zone = byId({ id: 'zone' });
+    const got: Array<string> = [];
+    zone.addEventListener('dragover', (event) => event.preventDefault());
+    zone.addEventListener('drop', (event) => {
+      got.push(...[...(event.dataTransfer?.files ?? [])].map((file) => file.name));
+    });
+
+    expect(await send({ id: 'zone', files: [REPORT, SHOT] })).toMatchObject({ ok: true });
+    expect(got).toEqual(['report.pdf', 'shot.png']);
+  });
+
+  it('pastes it into an editor that takes a paste and drops nothing there', async () => {
+    const note = byId({ id: 'note' });
+    const got: Array<string> = [];
+    note.addEventListener('drop', () => got.push('drop'));
+    note.addEventListener('paste', (event) => {
+      event.preventDefault();
+      got.push(...[...(event.clipboardData?.files ?? [])].map((file) => file.name));
+    });
+
+    expect(await send({ id: 'note', files: [SHOT] })).toMatchObject({ ok: true });
+    expect(got).toEqual(['shot.png']);
+  });
+
+  it('says so when a zone or an editor takes no file', async () => {
+    expect(await send({ id: 'zone', files: [SHOT] })).toEqual({ error: 'not_dropped' });
+    expect(await send({ id: 'note', files: [SHOT] })).toEqual({ error: 'not_dropped' });
+  });
+});

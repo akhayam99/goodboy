@@ -117,7 +117,7 @@ mod tests {
             verbs,
             vec![
                 "tabs", "page", "console", "controls", "click", "type", "choose", "enter",
-                "scroll", "wait"
+                "scroll", "attach", "wait"
             ]
         );
         for spec in browser_specs() {

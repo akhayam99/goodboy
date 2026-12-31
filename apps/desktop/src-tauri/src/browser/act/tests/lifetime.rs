@@ -33,6 +33,7 @@ fn click_on(rig: &Rig, page: &dyn Page, turn: Option<TurnId>) -> Result<Answer, 
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     })

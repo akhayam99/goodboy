@@ -182,6 +182,7 @@ describe('the last act on the line', () => {
       'Picked Last 7 days in Date range',
     ],
     [{ at: AT, kind: 'enter', label: 'Search', text: null } as const, 'Pressed Enter in Search'],
+    [{ at: AT, kind: 'attach', label: 'Statement', text: null } as const, 'Attached to Statement'],
     [{ at: AT, kind: 'scroll', label: '', text: null } as const, 'Scrolled the page'],
     [{ at: AT, kind: 'click', label: '', text: null } as const, 'Pressed a button with no name'],
   ])('says the last act: %#', (lastAct, words) => {
@@ -269,6 +270,22 @@ describe('an ask on the line', () => {
     screen.getByText('Field 8');
     expect(screen.queryByText('Field 9')).toBeNull();
     screen.getByText('and 3 more fields');
+  });
+
+  it.each([
+    ['report.pdf, 6 bytes', 'attach a file to "Statement"'],
+    ['report.pdf, 6 bytes\nshot.png, 1.5 MB', 'attach 2 files to "Statement"'],
+  ])('names every file and the site before it attaches: %#', (text, words) => {
+    const ask = askOf({ kind: 'attach', label: 'Statement', text });
+    show(lendOf({ ask }));
+
+    expect(lineText()).toBe(`Your turn: let the Scout ${words} on acme.test?`);
+    expect(lendWaitingTextOf({ lend: lendOf({ ask }) })).toBe(
+      `The Scout asks to ${words} on acme.test`,
+    );
+    expect(document.querySelector('[data-browser-ask-text]')?.textContent).toBe(text);
+    screen.getByRole('button', { name: 'Let it attach' });
+    screen.getByRole('button', { name: "Don't attach" });
   });
 
   it('shows the full text of a write ask and offers to write', () => {

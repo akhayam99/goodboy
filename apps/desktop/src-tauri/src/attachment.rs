@@ -16,7 +16,7 @@ use crate::dropped_paths::DroppedPaths;
 use crate::util::native_path::same as same_place;
 use crate::util::scoped_path::{open_file_within, resolve_within, ScopedPathError};
 
-const ATTACH_SUBDIR: &str = ".goodboy/attachments";
+pub(crate) const ATTACH_SUBDIR: &str = ".goodboy/attachments";
 const SETTLED_AFTER: Duration = Duration::from_secs(24 * 60 * 60);
 
 pub(crate) const MAX_BYTES: usize = 15 * 1024 * 1024;
@@ -104,7 +104,7 @@ pub(crate) fn sanitize_segment(name: &str) -> String {
     }
 }
 
-fn mime_for(path: &Path) -> &'static str {
+pub(crate) fn mime_for(path: &Path) -> &'static str {
     match path
         .extension()
         .and_then(|e| e.to_str())
@@ -414,6 +414,41 @@ fn referenced_paths(
     Ok(paths)
 }
 
+pub(crate) fn session_attachments(
+    conn: &Connection,
+    session_id: &str,
+) -> Result<HashSet<String>, rusqlite::Error> {
+    let mut paths: HashSet<String> = conn
+        .prepare(
+            "SELECT rel_path FROM goal_attachments
+             WHERE session_id = ?1
+                OR workflow_run_id IN (
+                  SELECT workflow_run_id FROM session_workflows WHERE session_id = ?1
+                )",
+        )?
+        .query_map([session_id], |row| row.get(0))?
+        .collect::<Result<_, _>>()?;
+    let payloads = conn
+        .prepare(
+            "SELECT payload FROM turn_events
+             WHERE session_id = ?1
+               AND payload LIKE '%\"attachments\"%.goodboy/attachments/%'
+             UNION ALL
+             SELECT o.payload_json FROM auto_outbox o
+             JOIN auto_trees t ON t.id = o.tree_id
+             WHERE t.session_id = ?1 AND o.kind = 'user'
+               AND o.payload_json LIKE '%\"images\"%.goodboy/attachments/%'",
+        )?
+        .query_map([session_id], |row| row.get::<_, String>(0))?
+        .collect::<Result<Vec<_>, _>>()?;
+    paths.extend(
+        payloads
+            .iter()
+            .flat_map(|payload| message_attachment_paths(payload)),
+    );
+    Ok(paths)
+}
+
 fn message_attachment_paths(payload: &str) -> Vec<String> {
     #[derive(serde::Deserialize)]
     #[serde(rename_all = "camelCase")]
@@ -422,6 +457,7 @@ fn message_attachment_paths(payload: &str) -> Vec<String> {
     }
     #[derive(serde::Deserialize)]
     struct Message {
+        #[serde(alias = "images")]
         attachments: Vec<Stored>,
     }
     serde_json::from_str::<Message>(payload)

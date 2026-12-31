@@ -54,7 +54,7 @@ fn run(argv: &[String]) -> Result<String, String> {
     }
     let project = project_scope(&parsed.args, argv);
     let receipt = long_text::receipt_of(&parsed).filter(|_| cfg!(windows));
-    let args = parsed.args;
+    let args = with_whole_paths(parsed.args, std::env::current_dir().ok());
     let request = QueryRequest {
         workspace_id: workspace_id.trim().to_string(),
         session_id: std::env::var(SESSION_ENV)
@@ -123,6 +123,29 @@ fn project_scope(
             .trim()
             .to_string(),
     }
+}
+
+fn with_whole_paths(
+    mut args: std::collections::BTreeMap<String, serde_json::Value>,
+    folder: Option<std::path::PathBuf>,
+) -> std::collections::BTreeMap<String, serde_json::Value> {
+    let Some(folder) = folder else {
+        return args;
+    };
+    let files = args
+        .get_mut("file")
+        .and_then(serde_json::Value::as_array_mut)
+        .into_iter()
+        .flatten();
+    for file in files {
+        let whole = file
+            .as_str()
+            .map(|path| folder.join(path).to_string_lossy().into_owned());
+        if let Some(whole) = whole {
+            *file = whole.into();
+        }
+    }
+    args
 }
 
 fn refusal(response: &QueryResponse) -> String {
@@ -271,6 +294,23 @@ mod tests {
         assert!(with_texts(&argv, true)
             .expect_err("no such file")
             .contains("gone.md"));
+    }
+
+    #[test]
+    fn a_file_is_sent_with_its_whole_path() {
+        let folder = std::env::temp_dir();
+        let whole = folder.join("b.png").to_string_lossy().into_owned();
+        let args = std::collections::BTreeMap::from([(
+            "file".to_string(),
+            serde_json::json!(["a.png", whole]),
+        )]);
+
+        let sent = with_whole_paths(args, Some(folder.clone()));
+
+        assert_eq!(
+            sent["file"],
+            serde_json::json!([folder.join("a.png").to_string_lossy(), whole])
+        );
     }
 
     #[test]

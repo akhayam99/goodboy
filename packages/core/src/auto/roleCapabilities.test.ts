@@ -343,7 +343,7 @@ const READ_ROLES = ['scout', 'reviewer', 'scribe', 'git'] as const;
 
 const BROWSER_VERBS = ['tabs', 'page', 'console', 'controls'] as const;
 
-const BROWSER_ACT_VERBS = ['click', 'type', 'choose', 'enter', 'scroll', 'wait'] as const;
+const BROWSER_ACT_VERBS = ['click', 'type', 'choose', 'enter', 'attach', 'scroll', 'wait'] as const;
 
 const BINS = ['"$GOODBOY_BIN"', '$GOODBOY_BIN'] as const;
 
@@ -460,7 +460,7 @@ describe('the lent browser tab through the flags', () => {
     }
   });
 
-  it('lets only a scout click, type, choose, press Enter, scroll and wait', () => {
+  it('lets only a scout click, type, choose, press Enter, attach, scroll and wait', () => {
     const scout = roleToolFlagsOf({ role: 'scout', isWindows: false });
     for (const bin of BINS) {
       for (const verb of BROWSER_ACT_VERBS) {

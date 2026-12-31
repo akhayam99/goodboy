@@ -200,6 +200,28 @@ fn is_current(home: &Path, entry: &MirrorEntry) -> bool {
         && meta.renderer_version.as_deref() == Some(&entry.renderer_version)
 }
 
+#[derive(Debug, Deserialize)]
+struct MirrorOwner {
+    id: String,
+}
+
+pub(crate) fn folders_of(root: &Path, artifact_ids: &HashSet<String>) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(root) else {
+        return Vec::new();
+    };
+    entries
+        .filter_map(Result::ok)
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.path())
+        .filter(|folder| {
+            std::fs::read_to_string(folder.join(META_FILE))
+                .ok()
+                .and_then(|text| serde_json::from_str::<MirrorOwner>(&text).ok())
+                .is_some_and(|owner| artifact_ids.contains(&owner.id))
+        })
+        .collect()
+}
+
 pub(crate) fn pending_mirrors(home: &Path, entries: &[MirrorEntry]) -> Vec<String> {
     entries
         .iter()
@@ -606,6 +628,25 @@ mod tests {
         assert_eq!(path, expected);
         assert!(expected.join("index.html").is_file());
         let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn finds_only_the_folders_of_the_artifacts_it_is_asked_for() {
+        let root = scratch_home();
+        for (folder, id) in [("mine", "a1"), ("other", "a2")] {
+            std::fs::create_dir_all(root.join(folder)).expect("folder");
+            std::fs::write(
+                root.join(folder).join("meta.json"),
+                format!("{{\"id\":\"{id}\"}}"),
+            )
+            .expect("meta");
+        }
+        std::fs::create_dir_all(root.join("bare")).expect("folder");
+
+        let found = folders_of(&root, &HashSet::from(["a1".to_string()]));
+
+        assert_eq!(found, vec![root.join("mine")]);
+        std::fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

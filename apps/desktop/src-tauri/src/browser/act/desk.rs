@@ -1,4 +1,5 @@
 use super::facts::{FieldRead, Verb};
+use super::files::Plan;
 use super::step::StepNow;
 use super::wire::{ActView, Ask, AskEnd, LastAct};
 use crate::query_bridge::TurnId;
@@ -20,6 +21,7 @@ pub(crate) struct Planned {
     pub(crate) is_save: bool,
     pub(crate) covered_by: Option<String>,
     pub(crate) loses_text: bool,
+    pub(crate) files: Option<Plan>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -86,6 +88,14 @@ pub(crate) fn is_open(pending: &Option<Pending>) -> bool {
 }
 
 impl Planned {
+    pub(crate) fn is_as_asked(&self) -> bool {
+        self.covered_by.is_some()
+            || self
+                .files
+                .as_ref()
+                .is_some_and(|plan| plan.covered_by.is_some())
+    }
+
     pub(crate) fn is_turn_over(&self) -> bool {
         self.turn.is_some_and(|turn| !turn.is_live())
     }
@@ -237,6 +247,7 @@ mod tests {
             is_save: false,
             covered_by: None,
             loses_text: false,
+            files: None,
         }
     }
 

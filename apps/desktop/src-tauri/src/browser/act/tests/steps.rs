@@ -116,6 +116,7 @@ fn the_step_under_way_is_on_the_lend_while_the_page_works() {
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     })
@@ -150,6 +151,7 @@ fn a_tab_taken_back_in_the_middle_ends_the_step() {
                 text: None,
                 option: None,
                 to: None,
+                files: None,
             },
         )
     });

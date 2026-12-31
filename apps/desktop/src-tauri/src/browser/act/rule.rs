@@ -239,6 +239,7 @@ pub(crate) fn needs_ask(
         Verb::Type => type_asks(control),
         Verb::Choose => choose_asks(control),
         Verb::Enter => enter_asks(control, origin, lang),
+        Verb::Attach => true,
     };
     own || pressed_through(control, verb)
         .iter()

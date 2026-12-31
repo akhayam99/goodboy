@@ -1131,6 +1131,7 @@ mod tests {
         ("browser", "choose"),
         ("browser", "enter"),
         ("browser", "scroll"),
+        ("browser", "attach"),
         ("browser", "wait"),
         ("mount", "fork"),
         ("mount", "switch"),

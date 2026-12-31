@@ -1,4 +1,5 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, Runtime, Webview};
@@ -36,6 +37,7 @@ pub(crate) struct AnsweredSite {
 pub(crate) struct SiteAnswers {
     by_site: HashMap<(String, String), SiteAnswer>,
     spent_by_message: HashMap<(String, String), bool>,
+    attached_by_message: HashMap<(String, String), HashSet<PathBuf>>,
 }
 
 fn key_of(session_id: &str, name: &str) -> (String, String) {
@@ -97,9 +99,33 @@ impl SiteAnswers {
         }
     }
 
+    pub(crate) fn has_attached(&self, session_id: &str, message: &str, paths: &[PathBuf]) -> bool {
+        self.attached_by_message
+            .get(&key_of(session_id, message))
+            .is_some_and(|held| paths.iter().any(|path| held.contains(path)))
+    }
+
+    pub(crate) fn note_attached(
+        &mut self,
+        session_id: &str,
+        message: &str,
+        paths: &[PathBuf],
+    ) -> bool {
+        if self.has_attached(session_id, message, paths) {
+            return false;
+        }
+        self.attached_by_message
+            .entry(key_of(session_id, message))
+            .or_default()
+            .extend(paths.iter().cloned());
+        true
+    }
+
     pub(crate) fn forget_session(&mut self, session_id: &str) {
         self.by_site.retain(|(session, _), _| session != session_id);
         self.spent_by_message
+            .retain(|(session, _), _| session != session_id);
+        self.attached_by_message
             .retain(|(session, _), _| session != session_id);
     }
 }
@@ -150,6 +176,14 @@ impl BrowserRegistry {
             }
             answers.spend(session_id, message)
         })
+    }
+
+    pub(crate) fn has_attached(&self, session_id: &str, message: &str, paths: &[PathBuf]) -> bool {
+        self.with_answers(|answers, _| answers.has_attached(session_id, message, paths))
+    }
+
+    pub(crate) fn note_attached(&self, session_id: &str, message: &str, paths: &[PathBuf]) -> bool {
+        self.with_answers(|answers, _| answers.note_attached(session_id, message, paths))
     }
 
     pub(crate) fn refuse_site_of(&self, tab_id: &str) {

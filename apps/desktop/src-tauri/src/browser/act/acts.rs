@@ -2,10 +2,12 @@ use std::time::{Duration, Instant};
 
 use tauri::Url;
 
+use super::attach::{self, picked_names, Aimed, Aiming, Sending};
 use super::carried::{labels_of, pressed_through, sender_of};
 use super::cover::{covers, is_open_on, CoverParams};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
+use super::files::PickParams;
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
 use super::never::{origin_of_text, Never};
 use super::sign_in::is_sign_in_page;
@@ -77,6 +79,7 @@ pub(crate) struct Request<'a> {
     pub(crate) text: Option<&'a str>,
     pub(crate) option: Option<&'a str>,
     pub(crate) to: Option<&'a str>,
+    pub(crate) files: Option<PickParams<'a>>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -166,7 +169,7 @@ pub(super) fn mark_sign_in(env: &Env<'_>, lend: &TabLend, is_at_sign_in: bool) {
 }
 
 fn ask_fields(control: &Control, verb: Verb) -> Vec<AskField> {
-    if verb == Verb::Type {
+    if matches!(verb, Verb::Type | Verb::Attach) {
         return Vec::new();
     }
     sender_of(control, verb)
@@ -185,7 +188,7 @@ fn ask_fields(control: &Control, verb: Verb) -> Vec<AskField> {
 }
 
 fn more_fields(control: &Control, verb: Verb) -> usize {
-    if verb == Verb::Type {
+    if matches!(verb, Verb::Type | Verb::Attach) {
         return 0;
     }
     sender_of(control, verb)
@@ -217,7 +220,7 @@ fn link_address_of(control: &Control, verb: Verb, page_url: &str) -> Option<Stri
 }
 
 fn address_of(control: Option<&Control>, verb: Verb, page_url: &str) -> Option<String> {
-    let pressed = control?;
+    let pressed = control.filter(|_| verb != Verb::Attach)?;
     let control = sender_of(pressed, verb);
     let sends = control.is_submit || (verb == Verb::Enter && control.is_editable);
     if !sends {
@@ -301,13 +304,25 @@ fn judged_of(
                 has_lost_text: lend.has_lost_text,
             })
         });
-    judged.is_ask = judged.is_ask && !is_covered;
+    let aimed = attach::aim(
+        env,
+        Aiming {
+            request,
+            lend,
+            read,
+        },
+    )?;
+    let is_file_covered = aimed
+        .as_ref()
+        .is_some_and(|aimed| aimed.plan.covered_by.is_some());
+    judged.is_ask = judged.is_ask && !is_covered && !is_file_covered;
     let covered_by = lend
         .cover
         .as_ref()
         .filter(|_| is_covered)
         .map(|cover| cover.message.clone());
-    let planned = Planned {
+    let step = step_for(env, request, read.control.as_ref());
+    let mut planned = Planned {
         generation: lend.generation,
         turn: actor.turn,
         verb: request.verb,
@@ -319,7 +334,7 @@ fn judged_of(
         to: request.to.map(str::to_string),
         label: label.clone(),
         run_id: actor.run_id.clone(),
-        step: step_for(env, request, read.control.as_ref()),
+        step,
         is_save: read
             .control
             .as_ref()
@@ -329,8 +344,14 @@ fn judged_of(
             .control
             .as_ref()
             .is_some_and(|control| control.loses_text),
+        files: None,
     };
+    let file_text = aimed.as_ref().map(Aimed::question_text);
+    if let Some(aimed) = aimed {
+        aimed.fill(&mut planned);
+    }
     let shown_text = match request.verb {
+        Verb::Attach => file_text,
         Verb::Type => judged.text.as_deref().map(shown_block),
         Verb::Choose => request.option.map(|option| shown(option, MAX_LINE_CHARS)),
         _ => None,
@@ -367,6 +388,7 @@ fn step_for(env: &Env<'_>, request: &Request<'_>, control: Option<&Control>) -> 
         text: request.text,
         option: request.option,
         to: request.to,
+        files: request.files.map(picked_names).unwrap_or_default(),
         now_ms: env.now_ms,
     })
 }
@@ -426,7 +448,7 @@ fn over_of<'a>(lend: &'a TabLend, planned: &Planned, pressed: &Result<Done, Refu
         step: planned.step.clone(),
         run_id: planned.run_id.clone(),
         is_save: planned.is_save,
-        is_as_asked: planned.covered_by.is_some(),
+        is_as_asked: planned.is_as_asked(),
         outcome,
         reason,
     }
@@ -511,7 +533,7 @@ pub(crate) fn act(
         });
         let pressed = press(
             env,
-            Pressing {
+            &Pressing {
                 actor_session: &actor.session_id,
                 tab_id: request.tab_id,
                 planned: &planned,
@@ -566,16 +588,18 @@ fn refusal_of(error: &str) -> Refusal {
     }
 }
 
-fn run_checked(env: &Env<'_>, script: &Script<'_>) -> Result<ActOutcome, Refusal> {
+pub(super) fn run_checked(env: &Env<'_>, script: &Script<'_>) -> Result<ActOutcome, Refusal> {
     let outcome: ActOutcome = parse(&run_script(env, script)?).ok_or(Refusal::PageDidNotAnswer)?;
     match outcome.error.as_deref() {
-        Some(error) => Err(refusal_of(error)),
+        Some(error) => {
+            Err(attach::refusal_of(&outcome, error).unwrap_or_else(|| refusal_of(error)))
+        }
         None if !outcome.ok => Err(Refusal::PageDidNotAnswer),
         None => Ok(outcome),
     }
 }
 
-fn still_ours(
+pub(super) fn still_ours(
     env: &Env<'_>,
     Pressing {
         actor_session,
@@ -615,13 +639,13 @@ fn still_ours(
     }
 }
 
-pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refusal> {
+pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refusal> {
     let Pressing {
         actor_session,
         tab_id,
         planned,
         ask_id,
-    } = pressing;
+    } = *pressing;
     let lend = env.registry.lend_of(tab_id).ok_or(Refusal::NotLent)?;
     if lend.session_id != actor_session || lend.generation != planned.generation {
         return Err(Refusal::NotLent);
@@ -638,7 +662,7 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         to: planned.to.as_deref().unwrap_or_default(),
         expect: &planned.bound,
         site: &lend.origin,
-        is_asked: ask_id.is_some() || planned.covered_by.is_some(),
+        is_asked: ask_id.is_some() || planned.is_as_asked(),
     };
     let run = |op| {
         run_checked(env, &script_of(op)).inspect_err(|refusal| {
@@ -648,8 +672,8 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
         })
     };
     if planned.verb != Verb::Scroll {
-        run("outline")?;
-        still_ours(env, &pressing)?;
+        run(planned.verb.outline_op())?;
+        still_ours(env, pressing)?;
     }
     if planned.verb == Verb::Type {
         env.registry.update_lend(tab_id, |held| {
@@ -664,6 +688,13 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
             return Err(Refusal::Changed);
         }
     }
+    let staged = attach::send(
+        env,
+        Sending {
+            pressing,
+            lend: &lend,
+        },
+    )?;
     let started = env.registry.navigation_of(tab_id);
     let outcome = run(planned.verb.script_op()).or_else(|refusal| {
         let has_left = env.registry.navigation_of(tab_id) != started;
@@ -675,16 +706,18 @@ pub(crate) fn press(env: &Env<'_>, pressing: Pressing<'_>) -> Result<Done, Refus
             }),
             false => Err(refusal),
         }
-    })?;
+    });
+    let outcome = outcome.inspect_err(|_| staged.drop_from(env))?;
     log::info!(
-        "{}",
+        "{}{}",
         log_line(
             planned.run_id.as_deref().unwrap_or_default(),
             &lend.session_id,
             tab_id,
             &lend.origin,
             planned.verb,
-        )
+        ),
+        attach::log_tail(planned),
     );
     let act = LastAct {
         at: env.now_ms,
@@ -812,7 +845,7 @@ fn press_asked(
     })?;
     press(
         env,
-        Pressing {
+        &Pressing {
             actor_session: session_id,
             tab_id,
             planned,
