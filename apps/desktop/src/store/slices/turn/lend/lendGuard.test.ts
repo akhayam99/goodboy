@@ -85,7 +85,7 @@ describe('what the Lead reads about the browser', () => {
 
     expect(text).toContain('not available on this computer');
     expect(text).not.toContain('You can work in the browser');
-    expect(text).toContain('Never open or drive a browser window here in its place');
+    expect(text).toContain('Never open or drive a browser window on this computer');
   });
 
   it('says nothing while the bridge is off', () => {
@@ -107,7 +107,9 @@ describe('what the other agents read about the browser', () => {
   it('tells every agent of the Lead how to ask for the browser', () => {
     for (const audience of ['reader', 'child'] as const) {
       expect(guardOf({ audience })).toContain('needs="browser"');
-      expect(guardOf({ audience, canWork: false })).toBe('');
+      const off = guardOf({ audience, canWork: false });
+      expect(off).toContain('Never open or drive a browser window on this computer');
+      expect(off).not.toContain('needs="browser"');
     }
   });
 

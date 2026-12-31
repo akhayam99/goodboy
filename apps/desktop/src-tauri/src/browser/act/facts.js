@@ -189,7 +189,13 @@ const rawOf = (e) => {
   return String((get(e, 'isContentEditable') ? get(e, 'innerText') : get(e, 'value')) ?? '');
 };
 
-const wholeOf = (e) => rawOf(e).trim();
+const wholeOf = (e) => (get(e, 'isContentEditable') ? rawOf(e).trim() : rawOf(e));
+
+const heldBy = (e) => (wholeOf(e).trim() === '' ? 0 : [...wholeOf(e)].length);
+
+const MAX_SENT = 64_000;
+
+const capped = (text) => (text.length > MAX_SENT ? [...text].slice(0, MAX_SENT).join('') : text);
 
 const holdsMore = (e) =>
   !!get(e, 'isContentEditable') &&
@@ -376,7 +382,7 @@ const ownFactsOf = (e, s, form) => {
       name: nameOf(e),
       visible: visibleOf(e),
       value: valueOf(e),
-      holds: [...wholeOf(e)].length,
+      holds: heldBy(e),
       holdsMore: holdsMore(e),
       options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
       isOn: isTick ? !!s.checked : aria.includes('true'),

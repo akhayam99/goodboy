@@ -138,12 +138,19 @@ const flat = (text) => clean(text, Infinity);
 
 const bare = (text) => text.replace(/\s+/g, '');
 
-const readBack = async (e, wanted, read, same = flat) => {
+const exact = (text) => text.replace(/\r\n?/g, '\n');
+
+const sameFor = (e, to) => {
+  if (!get(e, 'isContentEditable')) return exact;
+  return to === 'end' ? bare : flat;
+};
+
+const readBack = async (e, wanted, read, same) => {
   await sleep(80);
   if (!get(e, 'isConnected')) return { ok: true };
   const text = read(e);
   const isAsTyped = same(text) === same(wanted);
-  return { ok: true, field: { text, characters: [...text].length, isAsTyped } };
+  return { ok: true, field: { text: capped(text), characters: [...text].length, isAsTyped } };
 };
 
 const canPlaceCaret = (e, to) => {
@@ -178,7 +185,7 @@ const type = async (e, text, to) => {
       ? call(document, 'execCommand', 'delete')
       : call(document, 'execCommand', 'insertText', false, text);
   if (!didType) return { error: 'not_typable' };
-  return to === 'end' ? readBack(e, `${held}${text}`, wholeOf, bare) : readBack(e, text, wholeOf);
+  return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf, sameFor(e, to));
 };
 
 const choose = (e, option) => {
@@ -194,7 +201,7 @@ const choose = (e, option) => {
   e.value = hit.value;
   e.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   e.dispatchEvent(new Event('change', { bubbles: true }));
-  return readBack(e, hit.text, valueOf);
+  return readBack(e, hit.text, valueOf, flat);
 };
 
 const entered = (e) => {
@@ -261,9 +268,10 @@ const scroll = (e, to) => {
 if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
 
 if (op === 'controls' && ref) {
-  if (!target) return json({ page: pageOf(), error: 'gone' });
-  const whole = { ref, ...factsOf(target, true) };
-  return json({ page: pageOf(), controls: [{ ...whole, value: wholeOf(target) || whole.value }] });
+  if (!target || !isSeen(target)) return json({ page: pageOf(), error: 'gone' });
+  const facts = { ref, ...factsOf(target, true) };
+  const value = capped(wholeOf(target)) || facts.value;
+  return json({ page: pageOf(), controls: [{ ...facts, value }] });
 }
 
 if (op === 'controls') {
@@ -279,7 +287,7 @@ if (op === 'page') return json({ page: pageOf() });
 if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
-  const control = { ref, ...factsOf(target), whole: wholeOf(target) };
+  const control = { ref, ...factsOf(target), whole: capped(wholeOf(target)) };
   return json({ page, control, bound: keep(printOf(target)) });
 }
 

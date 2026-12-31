@@ -466,8 +466,27 @@ fn holding(text: &str) -> serde_json::Value {
         &[
             ("value", json!(text)),
             ("holds", json!(text.chars().count())),
+            ("whole", json!(text)),
         ],
     )
+}
+
+#[test]
+fn a_text_too_long_to_read_whole_is_replaced_only_after_a_yes() {
+    let long = "a".repeat(64_000);
+    let rig = Rig::new(
+        true,
+        with(
+            holding(&long),
+            &[("holds", json!(600_000)), ("value", json!("a"))],
+        ),
+    );
+
+    let asked = rig
+        .act_at(Verb::Type, Some("Northwind 42"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    assert!(!rig.page.pressed());
 }
 
 #[test]

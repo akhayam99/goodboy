@@ -168,11 +168,14 @@ const OTHER_BROWSER_DENIES: ReadonlyArray<string> = withBash({
     ...['open', 'codegen'].flatMap((verb) => [
       `*playwright ${verb}`,
       `*playwright ${verb} *`,
+      `*playwright@* ${verb}`,
       `*playwright@* ${verb} *`,
     ]),
     ...['headed', 'ui', 'debug'].flatMap((flag) => [
       `*playwright test --${flag}*`,
       `*playwright test * --${flag}*`,
+      `*playwright@* test --${flag}*`,
+      `*playwright@* test * --${flag}*`,
     ]),
   ],
 });

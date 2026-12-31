@@ -392,6 +392,32 @@ describe('typing in a field that holds text', () => {
     });
   });
 
+  it('keeps the spaces around a text and says when the page changed one', async () => {
+    const { field } = await typeIn({ name: 'Comment', text: '  a\nb \n', to: '' });
+    expect(field).toEqual({ text: '  a\nb \n', characters: 7, isAsTyped: true });
+
+    byId({ id: 'about' }).addEventListener('input', () => fill({ id: 'about', value: 'a b' }));
+    const changed = await typeIn({ name: 'Description', text: 'a\nb', to: 'all' });
+    expect(changed.field).toEqual({ text: 'a b', characters: 3, isAsTyped: false });
+  });
+
+  it('sends a bounded text with its real length', async () => {
+    fill({ id: 'about', value: 'a'.repeat(600_000) });
+    const ref = await refOf({ name: 'Description' });
+    const { controls = [] } = await run({ op: 'controls', ref });
+    const { control } = await run({ op: 'facts', ref });
+
+    expect(controls[0]).toMatchObject({ holds: 600_000, value: 'a'.repeat(64_000) });
+    expect(control).toMatchObject({ holds: 600_000, whole: 'a'.repeat(64_000) });
+  });
+
+  it('gives no text of a control that is no longer on screen', async () => {
+    const ref = await refOf({ name: 'Description' });
+    byId({ id: 'about' }).style.visibility = 'hidden';
+
+    expect(await run({ op: 'controls', ref })).toMatchObject({ error: 'gone' });
+  });
+
   it('gives all the text of one control and says how much the list left out', async () => {
     fill({ id: 'about', value: LONG });
     const { controls: listed = [] } = await run({ op: 'controls' });

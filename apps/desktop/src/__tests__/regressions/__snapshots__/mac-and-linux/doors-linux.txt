@@ -191,4 +191,6 @@ fido looks: - look.said(meeting: meeting object, query: text, why: one of whoSai
 fido reads: Fido can read your meetings
 fido box: Tell or ask Fido. Tap Ctrl Shift Alt Space to talk.
 fido box: Ask for anything, or hold Ctrl Shift Alt Space and speak
-lead lead: Working in the browser is not available on this computer. When the person asks for it, say so. Never open or drive a browser window here in its place, and never use the mouse, the keyboard, the clipboard or system scripts for it.
+lead lead: Working in the browser is not available on this computer. When the person asks for it, say so. Never open or drive a browser window on this computer, and never use its mouse, keyboard, clipboard or system scripts for work in a page. A project's own headless tests may run.
+lead reader: Never open or drive a browser window on this computer, and never use its mouse, keyboard, clipboard or system scripts for work in a page. A project's own headless tests may run.
+lead child: Never open or drive a browser window on this computer, and never use its mouse, keyboard, clipboard or system scripts for work in a page. A project's own headless tests may run.

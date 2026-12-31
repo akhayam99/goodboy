@@ -320,11 +320,12 @@ such a field asks, and a new text with `***` in it is refused, so the mask never
 real value.
 
 `type` and `choose` read the field back 80 ms after and answer with what it holds, how many
-characters, and `isAsTyped`, which is false when the page changed the text (after `--add` it
-does not look at spaces). When the page moved on or drew the field again in between, the act is
+characters, and `isAsTyped`, which is false when the page changed the text. A plain field is
+compared letter by letter. In a rich field spaces do not count, since the page lays them out. When the page moved on or drew the field again in between, the act is
 still done, nothing was read, and the answer says so in `next`. The list of `controls` cuts a value at 200 characters and says so
-(`isValueCut`); `controls --ref <ref>` gives one control with all its text, up to 60,000
-characters. A secret field gives no text and a count of zero.
+(`isValueCut`); `controls --ref <ref>` gives one visible control with all its text, up to 60,000
+characters. Past that `isValueCut` stays true, the answer of an act says `isCut`,
+and replacing such a text asks. A secret field gives no text and a count of zero.
 `popup::tests::native_tests` proves it in real WebKit, on a text area and on a rich field.
 
 Typing into a named field of a form with a submit button acts at once, because nothing is

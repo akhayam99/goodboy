@@ -2,7 +2,9 @@ use super::facts::{Control, PageFacts, Verb};
 use super::never::{never, Never, NeverParams};
 use super::rule::{is_long_typing, needs_ask, unasked_chars, AskParams};
 use super::sign_in::is_sign_in_page;
-use super::text::{checked_text, has_mask, is_blank, is_masked, TextRefusal, IN_PLACE_OF_ALL};
+use super::text::{
+    checked_text, has_mask, is_blank, is_cut, is_masked, TextRefusal, IN_PLACE_OF_ALL,
+};
 use crate::browser::lend::TabLend;
 use crate::browser::registry::TabState;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, ASK_PENDING, AWAY, TAB_ASLEEP};
@@ -165,7 +167,9 @@ pub(crate) fn judge(
     let is_clearing = verb == Verb::Type && is_blank(written);
     let is_losing_more = verb == Verb::Type
         && to == Some(IN_PLACE_OF_ALL)
-        && (control.holds_more || is_masked(&control.whole));
+        && (control.holds_more
+            || is_masked(&control.whole)
+            || is_cut(&control.whole, control.holds, true));
     let is_ask = needs_ask(AskParams {
         control,
         verb,

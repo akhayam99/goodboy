@@ -4,7 +4,7 @@ use super::acts::Answer;
 use super::controls::CONTROLS_NOTE;
 use super::desk::Done;
 use super::facts::FieldRead;
-use super::text::{is_masked, whole};
+use super::text::{is_cut, is_masked, whole};
 
 const NEXT: &str = "A person decides this. Run wait with this ask id and do not repeat the act.";
 
@@ -19,6 +19,7 @@ fn field_of(field: &FieldRead) -> Value {
         "note": CONTROLS_NOTE,
         "holds": whole(&field.text),
         "characters": field.characters,
+        "isCut": is_cut(&field.text, field.characters, true),
         "isAsTyped": field.is_as_typed,
         "isMasked": is_masked(&field.text),
     });
@@ -104,6 +105,7 @@ mod tests {
         assert_eq!(same["holds"], "First line\nSecond line");
         assert_eq!(same["characters"], 22);
         assert_eq!(same["isAsTyped"], true);
+        assert_eq!(same["isCut"], false);
         assert!(same.get("next").is_none());
 
         let other = field("password: hunter2hunter2", false);
