@@ -47,6 +47,48 @@ const HARMLESS_START: Phrases = &[
     &["expandir"],
 ];
 
+const TITLES: Phrases = &[
+    &["title"],
+    &["subject"],
+    &["heading"],
+    &["titolo"],
+    &["oggetto"],
+    &["titel"],
+    &["betreff"],
+    &["titre"],
+    &["objet"],
+    &["sujet"],
+    &["titulo"],
+    &["asunto"],
+    &["assunto"],
+];
+
+const PEOPLE: Phrases = &[
+    &["to"],
+    &["cc"],
+    &["bcc"],
+    &["ccn"],
+    &["recipient"],
+    &["recipients"],
+    &["people"],
+    &["email"],
+    &["assignee"],
+    &["assignees"],
+    &["reviewer"],
+    &["reviewers"],
+    &["destinatario"],
+    &["destinatari"],
+    &["destinatarios"],
+    &["persone"],
+    &["personas"],
+    &["pessoas"],
+    &["empfanger"],
+    &["personen"],
+    &["destinataire"],
+    &["destinataires"],
+    &["personnes"],
+];
+
 const REACHES_FURTHER: Phrases = &[
     &["share"],
     &["shared"],
@@ -278,6 +320,14 @@ fn is_plain_text(text: &str) -> bool {
 
 pub(super) fn reaches_further(text: &str) -> bool {
     has_word(&tokens(text), REACHES_FURTHER)
+}
+
+pub(super) fn is_title(text: &str) -> bool {
+    is_whole(&tokens(text), TITLES)
+}
+
+pub(super) fn says_people(text: &str) -> bool {
+    has_word(&tokens(text), PEOPLE) || reaches_further(text)
 }
 
 pub(super) fn leaves_an_editor(text: &str) -> bool {

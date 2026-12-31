@@ -28,6 +28,7 @@ export type BrowserStepReason =
   | 'never'
   | 'fileRefused'
   | 'noFileField'
+  | 'notFileField'
   | 'noAnswer'
   | 'disabled';
 

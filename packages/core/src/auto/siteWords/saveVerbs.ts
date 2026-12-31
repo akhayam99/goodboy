@@ -60,13 +60,10 @@ export const SAVE_VERBS: Readonly<Record<AskedSaveKind, ReadonlySet<string>>> = 
   }),
 };
 
-export const OPENING_VERBS = wordSetOf({
-  lines: [
-    'open go take look read find copy use pick',
-    'apri aprire vai prendi leggi trova copia usa guarda',
-    'abre ve toma lee busca usa',
-    'ouvre ouvrez va prends lis trouve copie utilise',
-    'offne geh nimm lies finde kopiere nutze',
-    'abra pegue leia encontre copie',
-  ],
+export const OPEN_VERBS = wordSetOf({
+  lines: ['open go apri aprire vai abre ve ouvre ouvrez va offne geh abra'],
+});
+
+export const READ_VERBS = wordSetOf({
+  lines: ['read look leggi guarda lee mira lis lisez regarde lies leia veja'],
 });

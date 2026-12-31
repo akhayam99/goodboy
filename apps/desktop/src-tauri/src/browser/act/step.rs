@@ -49,6 +49,7 @@ pub(crate) enum StepReason {
     Never,
     FileRefused,
     NoFileField,
+    NotFileField,
     NoAnswer,
     Disabled,
 }
@@ -191,7 +192,8 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::NoAnswer => Some(StepReason::NoAnswer),
         Refusal::SignIn => Some(StepReason::SignIn),
         Refusal::SiteLeft => Some(StepReason::Away),
-        Refusal::NoFileField(_) => Some(StepReason::NoFileField),
+        Refusal::NoFileField(refs) if refs.is_empty() => Some(StepReason::NoFileField),
+        Refusal::NoFileField(_) => Some(StepReason::NotFileField),
         Refusal::File(_) => Some(StepReason::FileRefused),
         Refusal::NotLent
         | Refusal::ActOff

@@ -3,6 +3,7 @@ import type { BrowserStepReason, BrowserStepWhat } from '@goodboy/types';
 type Params = {
   readonly what: BrowserStepWhat;
   readonly reason: BrowserStepReason;
+  readonly fileCount: number;
 };
 
 const thingOf = ({ what }: Pick<Params, 'what'>): string => {
@@ -15,7 +16,7 @@ const thingOf = ({ what }: Pick<Params, 'what'>): string => {
   return what === 'open' || what === 'scroll' || what === 'read' ? 'the page' : 'the field';
 };
 
-export const stepFailureOf = ({ what, reason }: Params): string => {
+export const stepFailureOf = ({ what, reason, fileCount }: Params): string => {
   switch (reason) {
     case 'gone':
       return `${thingOf({ what })} was gone`;
@@ -41,9 +42,11 @@ export const stepFailureOf = ({ what, reason }: Params): string => {
     case 'never':
       return 'only you can do that';
     case 'fileRefused':
-      return "one of the files can't go there";
+      return fileCount === 1 ? "that file can't go there" : "one of the files can't go there";
     case 'noFileField':
-      return 'this page takes no file here';
+      return 'this page takes no file';
+    case 'notFileField':
+      return "that isn't the file field";
     case 'disabled':
       return `${thingOf({ what })} was off`;
     default: {

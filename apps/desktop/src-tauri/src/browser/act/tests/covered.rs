@@ -218,6 +218,10 @@ fn a_text_that_names_people_makes_the_save_ask() {
         ("fieldName", "share"),
         ("name", "Share with"),
         ("name", "Members"),
+        ("name", "To"),
+        ("name", "Destinatario"),
+        ("name", "Assignee"),
+        ("name", "A field nobody knows"),
     ] {
         let rig = Rig::new(
             true,
@@ -233,6 +237,28 @@ fn a_text_that_names_people_makes_the_save_ask() {
             "{key} {value}"
         );
     }
+}
+
+#[test]
+fn a_long_field_for_people_asks_and_a_title_does_not() {
+    let is_asked_after = |name: &str, is_multiline: bool| {
+        let rig = Rig::new(
+            true,
+            field(&[
+                ("isMultiline", json!(is_multiline)),
+                ("name", json!(name)),
+                ("visible", json!("")),
+            ]),
+        );
+        cover(&rig, "m1", PAGE);
+        rig.act(Verb::Type, Some("text")).expect("types");
+        *rig.page.control.borrow_mut() = Some(save("Save"));
+        is_asked(&rig.act(Verb::Click, None).expect("presses"))
+    };
+
+    assert!(is_asked_after("Recipients", true));
+    assert!(!is_asked_after("Description", true));
+    assert!(!is_asked_after("Title", false));
 }
 
 #[test]

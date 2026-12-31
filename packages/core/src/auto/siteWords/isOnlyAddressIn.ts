@@ -16,7 +16,10 @@ const hrefOf = ({ piece }: PieceParams): string | null => {
   return URL.canParse(whole) ? new URL(whole).href : null;
 };
 
-export const isOnlyAddressIn = ({ address, text }: Params): boolean =>
-  (text.match(WRITTEN_ADDRESS) ?? []).every(
-    (piece) => hrefOf({ piece: piece.replace(LAST_MARKS, '') }) === address,
+export const isOnlyAddressIn = ({ address, text }: Params): boolean => {
+  const written = text.match(WRITTEN_ADDRESS) ?? [];
+  return (
+    written.length > 0 &&
+    written.every((piece) => hrefOf({ piece: piece.replace(LAST_MARKS, '') }) === address)
   );
+};

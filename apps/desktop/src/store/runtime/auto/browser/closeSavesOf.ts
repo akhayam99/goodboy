@@ -15,11 +15,13 @@ type ChildParams = Readonly<{
   childAgentId: AgentId;
 }>;
 
+const HIS_ORIGINS: ReadonlyArray<UserOrigin | undefined> = [undefined, 'operator', 'answers'];
+
 export const closeSavesOf = async ({ ctx, treeId, origin, ownText }: TreeParams): Promise<void> => {
   if (!ctx.ports.canWorkInBrowser()) {
     return;
   }
-  const isHis = origin === undefined || origin === 'operator' || ownText !== undefined;
+  const isHis = HIS_ORIGINS.includes(origin) || ownText !== undefined;
   const tree = isHis ? await getAutoTree({ db: ctx.db, treeId }) : null;
   if (tree === null) {
     return;

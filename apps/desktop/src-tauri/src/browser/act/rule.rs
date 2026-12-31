@@ -3,7 +3,7 @@ use tauri::Url;
 use super::carried::pressed_through;
 use super::facts::{Control, Verb};
 use super::never::origin_of_text;
-use super::press_words::{is_harmless_name, leaves_an_editor, reaches_further, sends_a_text};
+use super::press_words::{is_harmless_name, is_title, leaves_an_editor, says_people, sends_a_text};
 use super::words::{is_risky, is_risky_entry, is_risky_path};
 
 pub(crate) struct AskParams<'a> {
@@ -150,17 +150,17 @@ fn is_pick(control: &Control, verb: Verb) -> bool {
     }
 }
 
-fn names_people(control: &Control, verb: Verb) -> bool {
+fn may_name_people(control: &Control, verb: Verb) -> bool {
+    let is_one_line = !control.is_multiline && !says(control, is_title);
     verb == Verb::Type
-        && (control.kind == "email"
-            || control.autocomplete.contains("email")
+        && (is_one_line
             || [&control.name, &control.visible, &control.field_name]
                 .iter()
-                .any(|text| reaches_further(text)))
+                .any(|text| says_people(text)))
 }
 
 pub(crate) fn widens_a_save(control: &Control, verb: Verb) -> bool {
-    is_pick(control, verb) || names_people(control, verb)
+    is_pick(control, verb) || may_name_people(control, verb)
 }
 
 fn is_harmless_button(control: &Control, lang: &str) -> bool {

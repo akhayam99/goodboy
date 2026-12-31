@@ -94,7 +94,7 @@ export const childBrowserOf = async ({
     work,
     own,
   });
-  const cover = coverOf({ quote: child.save ?? null, address: child.browser, work, own });
+  const cover = coverOf({ quote: child.save ?? null, address: child.browser, work });
   const keptTabId =
     earlier === null || retry === null || (cover !== null && startsAlone !== null)
       ? null

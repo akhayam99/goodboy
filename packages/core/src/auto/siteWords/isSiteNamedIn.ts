@@ -1,5 +1,6 @@
 import { writtenAddressesOf } from '../writtenAddressesOf';
 import { isHeldBack } from './isHeldBack';
+import { isOnlyAsking } from './isOnlyAsking';
 import { sentencesOf } from './sentencesOf';
 import { wordsOf } from './wordsOf';
 
@@ -59,6 +60,7 @@ const wordsAround = ({ site, sentence }: SentenceParams): ReadonlyArray<string> 
 export const isSiteNamedIn = ({ site, texts }: Params): boolean =>
   texts
     .flatMap((text) => sentencesOf({ text }))
+    .filter((sentence) => !isOnlyAsking({ text: sentence }))
     .map((sentence) => outsideQuotesOf({ sentence }))
     .some(
       (sentence) =>

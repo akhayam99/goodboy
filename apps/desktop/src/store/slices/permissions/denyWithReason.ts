@@ -6,6 +6,7 @@ import {
   type ProviderRunId,
   type SessionId,
 } from '@goodboy/types';
+import { closeSavesSaid } from '../browser-lend/closeSavesSaid';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import { askBatchAfterAnswer } from './askBatchAfterAnswer';
 import { askDenialEventOf } from './askDenialEventOf';
@@ -40,6 +41,9 @@ export const denyWithReason = (get: GetFn) => {
   }: Params): Promise<void> => {
     const now = brandId<IsoDateTime>({ value: new Date().toISOString() });
     const trimmed = reason.trim();
+    if (trimmed !== '') {
+      void closeSavesSaid({ get, sessionId });
+    }
     let isAnswered = false;
     const answer = () => {
       if (isAnswered) {

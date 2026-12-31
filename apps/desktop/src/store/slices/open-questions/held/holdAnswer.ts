@@ -1,5 +1,6 @@
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { answerDraft } from '../../../../features/context/answerDraft';
+import { closeSavesSaid } from '../../browser-lend/closeSavesSaid';
 import { agentPlace, sessionPlace } from '../../navigation/place';
 import { currentWindowLabel } from '../../../../features/workspace/window';
 import type { SliceDeps } from '../../../slice-types';
@@ -28,6 +29,7 @@ export const holdAnswer = ({ set, get }: SliceDeps) => {
     if (answer === '' || heldAnswers.some((entry) => entry.questionId === questionId)) {
       return false;
     }
+    void closeSavesSaid({ get, sessionId });
     for (const earlier of get().heldAnswers) {
       void get().sendHeldAnswer({ questionId: earlier.questionId });
     }

@@ -9,7 +9,11 @@ type Params = {
 const WAITS = wordSetOf({
   lines: [
     'first once after check let only ok okay myself soon tomorrow tonight till provided assuming',
-    'long hour hours minute minutes monday tuesday wednesday thursday friday saturday sunday',
+    'long hour hours minute minutes week weeks month months day days noon midday evening morning',
+    'next hold leave monday tuesday wednesday thursday friday saturday sunday',
+    'tardi settimana settimane mese giorno giorni ore mezzogiorno prossima prossimo',
+    'tarde semana mes dias horas mediodia proxima proximo tard semaine mois jour jours heures midi',
+    'soir prochaine prochain spater woche monat tag tagen stunden mittag nachste nachsten mais amanha',
     'dopo appena solo soltanto domani stasera stanotte purche lunedi martedi mercoledi giovedi',
     'venerdi sabato domenica despues manana lunes martes miercoles jueves viernes domingo apres',
     'seulement demain lundi mardi mercredi jeudi vendredi samedi dimanche nach nachdem nur morgen',

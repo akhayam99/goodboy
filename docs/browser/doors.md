@@ -379,8 +379,9 @@ act he did not ask for touched the tab since the page loaded (`has_unasked_chang
 lost text, a tick, a choice, a name or an address of a person). Save, send, reply and publish never stand for
 each other. A form with a tick or a choice that is not as the page sent it (`hasPicks`), or one
 that goes to permissions, members, billing or a delete, asks. A tick, a choice or an option the
-Scout picks, and a text in an email field or in one that shares or invites, closes the cover for
-good (`widens_a_save`, `close_cover_of`). Rust spends it by message before the
+Scout picks closes the cover for good, and so does a text in a field of one line that is no
+title, or in any field named after people (`widens_a_save`, `close_cover_of`).
+Rust spends it by message before the
 press (`spend_cover`), so a retry, a second Scout or a second window finds it used. His next
 message in the session closes every open save of the ones before (`browser_saves_close`), also
 the one of a Scout at work, and it does so when the message enters the queue, not when an agent

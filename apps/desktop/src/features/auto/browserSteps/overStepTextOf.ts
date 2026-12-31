@@ -45,8 +45,9 @@ export const overStepTextOf = ({ step, isWhole }: Params): string => {
       if (isUnsureStepOf({ step })) {
         return `${pastOf()}, the page didn't answer`;
       }
+      const { what, reason, files } = step;
       const why =
-        step.reason === null ? '' : `, ${stepFailureOf({ what: step.what, reason: step.reason })}`;
+        reason === null ? '' : `, ${stepFailureOf({ what, reason, fileCount: files.length })}`;
       return `Couldn't ${act({ form: 'base' })}${why}`;
     }
     case 'refused':

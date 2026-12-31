@@ -8,8 +8,9 @@ use crate::browser::act::acts::{answer, Answer, Answering};
 use crate::browser::act::cover::Cover;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::files::{PickParams, Roots};
+use crate::browser::act::gate::Refusal;
 use crate::browser::act::press_words::SaveKind;
-use crate::browser::act::step::{StepOutcome, StepReason, StepWhat};
+use crate::browser::act::step::{reason_of, StepOutcome, StepReason, StepWhat};
 use crate::browser::act::wire::AskEnd;
 use crate::browser::site_answers::LendStart;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, AWAY};
@@ -283,6 +284,8 @@ fn a_page_with_no_file_field_says_so_in_the_step() {
 
     let steps = bench.rig.events.steps.borrow();
     assert_eq!(steps[0].reason, Some(StepReason::NoFileField));
+    let refs = Refusal::NoFileField(vec!["e4".into()]);
+    assert_eq!(reason_of(&refs), Some(StepReason::NotFileField));
 }
 
 #[test]

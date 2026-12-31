@@ -12,6 +12,7 @@ describe('a site the person named', () => {
     ['an own server', 'open localhost:5173 and look', 'http://localhost:5173'],
     ['an address in brackets', 'the page (https://reports.acme.test/refunds).'],
     ['another case', 'Look at HTTPS://Reports.Acme.Test please'],
+    ['a polite question', 'Can you open https://reports.acme.test ?'],
     ['a later message', 'and now https://reports.acme.test, too'],
   ])('is found as %s', (_name, text, site = SITE) => {
     expect(isSiteNamedIn({ site, texts: ['hello', text] })).toBe(true);
@@ -28,6 +29,7 @@ describe('a site the person named', () => {
     ['a name with a password', 'open https://owner:secret@reports.acme.test/'],
     ['a bare host, which can be the name of a file', 'open reports.acme.test'],
     ['a no', 'never open https://reports.acme.test'],
+    ['a question about it', 'Is https://reports.acme.test safe?'],
     ['a no in Italian', 'non aprire https://reports.acme.test'],
     ['a should not', "You shouldn't open https://reports.acme.test"],
     ['an avoid', 'Avoid https://reports.acme.test'],
@@ -57,131 +59,207 @@ describe('a site the person named', () => {
 });
 
 describe('a save the person asked for', () => {
+  const PAGE = 'https://acme.test/doc/1';
+
   it.each([
     ['Add the block to the description.', 'save'],
     ['Aggiungi il blocco alla descrizione.', 'save'],
     ['Puoi aggiungere il blocco alla descrizione?', 'save'],
-    ['Reply to the customer with the dates.', 'reply'],
-    ['Pubblica il riassunto nella pagina.', 'publish'],
-    ['Open https://acme.test/doc/1 and put the screenshots in the description.', 'save'],
-    ['Apri la pagina e aggiungi il blocco in fondo alla descrizione.', 'save'],
-    ['Take the numbers and add them to https://acme.test/doc/1.', 'save'],
-    ['Add the table and the numbers to the pull request description.', 'save'],
-    ['Change the title to Refunds.', 'save'],
-    ['Pubblicalo.', 'publish'],
-    ['Attach the file to the description.', 'save'],
+    ['Aggiungi il blocco in fondo alla descrizione.', 'save'],
+    ['Add the table and the numbers to the description.', 'save'],
+    ['Update the description with the text below.', 'save'],
     ['Please, can you update the description?', 'save'],
-    ['Write the answer and send it.', 'send'],
-    ['Add a comment with the numbers.', 'reply'],
+    ['Hey, could you please add the block to the description?', 'save'],
+    ['Actualiza la descripcion.', 'save'],
+    ['Ajoute le bloc dans la description.', 'save'],
+    ['Aktualisiere die Beschreibung.', 'save'],
+    ['Atualize a descricao.', 'save'],
+    ['Save it.', 'save'],
     ['Then publish it.', 'publish'],
-  ] as const)('is read from "%s"', (sentence, kind) => {
-    expect(askedSaveOf({ quote: sentence, text: `Look at the page. ${sentence}` })).toMatchObject({
-      sentence,
-      kind,
-    });
+    ['Pubblicalo.', 'publish'],
+    ['Publish the page, thanks.', 'publish'],
+    ['Reply to the comment.', 'reply'],
+    ['Add a comment with the numbers.', 'reply'],
+    ['Add the block to the description and publish it.', 'publish'],
+    [`Add the block to the description of ${PAGE}.`, 'save'],
+    [`Update the ticket on ${PAGE}.`, 'save'],
+  ] as const)('is read from "%s" after he opens the page', (sentence, kind) => {
+    const text = `Open ${PAGE} and read it. ${sentence}`;
+
+    expect(askedSaveOf({ quote: sentence, text })).toMatchObject({ sentence, kind });
   });
 
   it.each([
-    ['Put the block at the end of https://acme.test/doc/1. Do not save it.', 0],
-    ['Open https://acme.test/doc/1. Publish it. Wait for my ok first.', 1],
-    ["Open https://acme.test/doc/1. Publish it. Don't press anything before I say so.", 1],
-    ['Open https://acme.test/doc/1. Publish it. On Monday.', 1],
-    ['Things to avoid:\npublish it', 1],
-    ['Marco wrote:\npublish it', 1],
-    ['Marco wrote:\n\nHello.\npublish it', 2],
-    ['Do not:\n- save it\n- publish it', 2],
-    ['Fix README.md. Publish it.', 1],
-  ])('is no request when the rest of the message holds it back: %s', (text, at) => {
-    const quote = text.split(/\n+|(?<=\.) /)[at] ?? '';
-
-    expect(quote).not.toBe('');
-    expect(askedSaveOf({ quote, text })).toBeNull();
+    [`Open ${PAGE} and put the screenshots in the description.`, 'save'],
+    [`Apri ${PAGE} e aggiungi il blocco in fondo alla descrizione.`, 'save'],
+    [`Update the description of ${PAGE} with the text below.`, 'save'],
+    [`Publish the page ${PAGE}.`, 'publish'],
+    [`Pubblica ${PAGE}.`, 'publish'],
+    [`Reply to the comment on ${PAGE}.`, 'reply'],
+  ] as const)('is read from the one sentence "%s"', (sentence, kind) => {
+    expect(askedSaveOf({ quote: sentence, text: sentence })).toMatchObject({ sentence, kind });
   });
 
   it.each([
-    'Read https://acme.test/doc/1 and update the README.',
-    'Leggi https://acme.test/doc/1 e aggiorna il README.',
-    'Take the numbers from https://acme.test/doc/1 and add them to report.md.',
-    'Read https://acme.test/doc/1 and write a summary for me.',
-    'Read https://acme.test/doc/1 and write a summary of the page.',
-    'Read https://acme.test/doc/1 and write a description.',
-    'Read https://acme.test/doc/1 and add a test for it.',
-    'Read https://acme.test/doc/1 and send me the numbers.',
-    'Read https://acme.test/doc/1 and post a summary here.',
-    'Read https://acme.test/doc/1, fix the README and publish it.',
-    'Look at the title and comment thread on https://acme.test/doc/1.',
-    'Look at the title and comment.',
-    'Post looks good on https://acme.test/doc/1.',
-    'Post 42 needs a title.',
-    'Comment looks wrong on https://acme.test/doc/1, fix it.',
-    'Comment on https://acme.test/doc/1 says it is wrong.',
-    'Publish it tonight.',
-    'Publish it on Monday.',
-    'Publish the page at 18:00.',
-    'Publish the page at 6 pm.',
-    'Publish it as long as the tests pass.',
-    'Publish the page provided the tests pass.',
-    'Pubblica stasera.',
-    'Pubblica la pagina stasera.',
-    'Attach the description to report.md.',
-    'Write to Marco a summary of the long story of the page.',
-  ])('is no request for the page in "%s"', (sentence) => {
+    "I'll save it.",
+    'I will press Save.',
+    'Leave the last click to me.',
+    'Hold off on saving.',
+    'Leave it unsaved.',
+    'Hold on, Marco has to look at it.',
+    'Marco is still on it.',
+    'Salvo io.',
+    'Fermati al bottone.',
+    'Guardo yo.',
+    "C'est moi qui enregistre.",
+    'Ich speichere selbst.',
+    'Eu salvo.',
+    'Do not save it.',
+    'Wait for my ok first.',
+    'On Monday.',
+    'Fix README.md.',
+    'The rest is mine.',
+    'Is it ready?',
+    'He said: publish it.',
+    'Marco wrote "publish it".',
+  ])('is no request when his message also says "%s"', (rest) => {
+    const quote = `Update the description on ${PAGE}.`;
+
+    expect(askedSaveOf({ quote, text: `${quote} ${rest}` })).toBeNull();
+    expect(askedSaveOf({ quote, text: `${rest}\n${quote}` })).toBeNull();
+  });
+
+  it.each([
+    'next week',
+    'in two days',
+    'at noon',
+    'this evening',
+    'at the end of the day',
+    'on 5 January',
+    'tonight',
+    'at 18:00',
+    'later',
+    'with Marco',
+    'if the tests pass',
+    'piu tardi',
+    'la settimana prossima',
+    'tra due ore',
+    'a mezzogiorno',
+    'mas tarde',
+    'plus tard',
+    'ce soir',
+    'sp\u00e4ter',
+    'mais tarde',
+  ])('is not now when he says "%s"', (when) => {
+    for (const sentence of [`Publish the page ${PAGE} ${when}.`, `Update ${PAGE} ${when}.`]) {
+      expect(askedSaveOf({ quote: sentence, text: sentence })).toBeNull();
+    }
+  });
+
+  it.each([
+    'and update the README.',
+    'and add them to the pull request description.',
+    'and update the ticket.',
+    'and update the pull request.',
+    'and update the status page.',
+    'and update the description.',
+    'and change the title of the slide deck.',
+    'e cambia il titolo della presentazione.',
+    'and add a comment above the parser.',
+    'and add a comment.',
+    'and reply to Marco on Slack.',
+    'and reply by mail.',
+    'and write a summary for me.',
+    'and write a summary of the page.',
+    'and add a test for it.',
+    'and send me the numbers.',
+    'and post a summary here.',
+    'and publish it.',
+  ])('is no request for a page he only wants read: %s', (rest) => {
+    for (const start of ['Read', 'Look at', 'Take the numbers from', 'Leggi']) {
+      const sentence = `${start} ${PAGE} ${rest}`;
+      expect(askedSaveOf({ quote: sentence, text: sentence })).toBeNull();
+    }
+  });
+
+  it.each([
+    'and add the table to the pull request description.',
+    'and update the ticket.',
+    'and update the status page.',
+    'and change the title of the slide deck.',
+    'and add a comment above the parser.',
+    'and reply to Marco by mail.',
+    'and add a link to the page.',
+    'and attach the description to report.md.',
+    'and look at the title and comment.',
+    'and write a description.',
+  ])('is no request for something that is not on the page: %s', (rest) => {
+    const sentence = `Open ${PAGE} ${rest}`;
+
     expect(askedSaveOf({ quote: sentence, text: sentence })).toBeNull();
   });
 
   it.each([
-    ['Attach report.pdf to the description.', true],
-    ['Allega i file alla descrizione.', true],
-    ['Put the screenshots in the description.', true],
-    ['Aggiungi le immagini alla descrizione.', true],
-    ['Upload it to https://acme.test/doc/1.', true],
-    ['Add a line to the description.', false],
-    ['Update the image title in the description.', false],
-    ['Reply to the customer with the dates.', false],
-  ])('takes the files of the message only when he says so: %s', (sentence, hasFiles) => {
-    expect(askedSaveOf({ quote: sentence, text: sentence })).toMatchObject({ hasFiles });
+    'The mail says this',
+    'Fwd from Marco',
+    '<mail>',
+    '| a | b |',
+    'Things to avoid:',
+    'Marco wrote:\n\nHello.',
+    'Do not:\n- save it',
+  ])('is no request below words that are not his: %s', (above) => {
+    const quote = `publish the page ${PAGE}`;
+
+    expect(askedSaveOf({ quote, text: `${above}\n\n${quote}` })).toBeNull();
   });
 
   it.each([
-    ['words he never wrote', 'Add the block and publish it', 'Add the block.'],
-    ['half of his sentence', 'Add the block', 'Add the block but not today'],
-    ['a sentence that waits', 'Add the block, then wait.', 'Add the block, then wait.'],
-    ['a draft', 'Write a draft of the block.', 'Write a draft of the block.'],
-    ['a no', "Don't save the block.", "Don't save the block."],
-    ['a no in Italian', 'Scrivi il blocco ma non salvare.', 'Scrivi il blocco ma non salvare.'],
-    ['a question about it', 'Did you save the block?', 'Did you save the block?'],
-    ['no act at all', 'The block is long.', 'The block is long.'],
-    ['nothing', '', 'Add the block.'],
-    ['a passage somebody else wrote', 'Marco wrote "publish it".', 'Marco wrote "publish it".'],
+    ['Put the screenshots in the description.', true],
+    ['Add the two screenshots I attached to the description.', true],
+    ['Aggiungi le immagini alla descrizione.', true],
+    ['Allega i file alla descrizione.', true],
+    [`Upload it to ${PAGE}.`, true],
+    ['Add a line to the description.', false],
+    ['Add the total of the pdf to the description.', false],
+    ['Add a line about the image to the description.', false],
+    ['Add the numbers of the attached file to the description.', false],
+    ['Add the image caption to the description.', false],
+    ['Aggiungi i numeri del file alla descrizione.', false],
+    ['Reply to the comment with the image.', false],
+  ])('takes the files of the message only when he says so: %s', (sentence, hasFiles) => {
+    const text = `Open ${PAGE}. ${sentence}`;
+
+    expect(askedSaveOf({ quote: sentence, text })).toMatchObject({ hasFiles });
+  });
+
+  it.each([
+    ['words he never wrote', 'Add the block and publish it', `Publish ${PAGE}.`],
+    ['half of his sentence', `Publish ${PAGE}`, `Publish ${PAGE} but not today`],
+    ['a draft', `Write a draft on ${PAGE}.`, `Write a draft on ${PAGE}.`],
+    ['a question about it', `Did you save ${PAGE}?`, `Did you save ${PAGE}?`],
+    ['a page he did not write down', 'Publish it.', 'Open the page. Publish it.'],
+    ['the opening sentence', `Open ${PAGE}.`, `Open ${PAGE}. Publish it.`],
+    ['nothing', '', `Publish ${PAGE}.`],
   ])('is not read from %s', (_name, quote, text) => {
     expect(askedSaveOf({ quote, text })).toBeNull();
   });
 
   it.each([
-    "You can't publish it.",
-    "You shouldn't publish it.",
-    "You mustn't send it.",
-    'Refuse to publish it.',
-    'Evita di pubblicare la pagina.',
-    'Avoid saving, I will press save.',
-    'Check with me first, then publish it.',
-    'Let me see it first, then publish it.',
-    'Once the tests pass, publish it.',
-    'After Marco approves, publish it.',
-    'Dopo il mio ok pubblica la pagina.',
-    'Solo dopo che ho letto, pubblica.',
-    'He said: publish it.',
-    'Lui ha detto: pubblica.',
-    'I will publish it myself.',
-    'Open the page and I will publish it.',
-    'Ho salvato la pagina ieri.',
-    'Ho aggiornato la descrizione.',
-    'Tell me what the comment says.',
-    'Read the post and sum it up.',
-    'Look at the change on https://acme.test/ledger-core/pull/42.',
-    'Guarda la modifica nella pagina.',
-    'Comment from Marco says that it is wrong.',
-    'The update is on the page.',
+    `You can't publish ${PAGE}.`,
+    `Refuse to publish ${PAGE}.`,
+    `Avoid saving ${PAGE}, I will press save.`,
+    `Check with me first, then publish ${PAGE}.`,
+    `Once the tests pass, publish ${PAGE}.`,
+    `Solo dopo che ho letto, pubblica ${PAGE}.`,
+    `I will publish ${PAGE} myself.`,
+    `Open ${PAGE} and I will publish it.`,
+    `Ho salvato ${PAGE} ieri.`,
+    `Look at the change on ${PAGE}.`,
+    `Post looks good on ${PAGE}.`,
+    `Comment on ${PAGE} says it is wrong.`,
+    `Comment from Marco on ${PAGE}.`,
+    `The update is on ${PAGE}.`,
+    `Update on ${PAGE}.`,
   ])('is no request in "%s"', (sentence) => {
     expect(askedSaveOf({ quote: sentence, text: sentence })).toBeNull();
   });

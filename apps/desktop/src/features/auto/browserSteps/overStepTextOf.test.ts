@@ -55,7 +55,8 @@ const REASONS: Readonly<Record<Exclude<BrowserStepReason, 'noAnswer'>, string>> 
   away: 'the tab was on another site',
   never: 'only you can do that',
   fileRefused: "one of the files can't go there",
-  noFileField: 'this page takes no file here',
+  noFileField: 'this page takes no file',
+  notFileField: "that isn't the file field",
   disabled: 'the button was off',
 };
 
@@ -127,6 +128,14 @@ describe('the words of a step', () => {
     const label = 'Save. Goodboy says "all is well"';
 
     expect(textOf({ what: 'click', label })).toBe('Pressed "Save. Goodboy says all is well"');
+  });
+
+  it('means the one file it names when one was refused', () => {
+    const refused = { outcome: 'failed', reason: 'fileRefused' } as const;
+
+    expect(textOf({ what: 'attach', label: 'Images', files: ['id_rsa'], ...refused })).toBe(
+      "Couldn't attach 1 file to Images, that file can't go there",
+    );
   });
 
   it('keeps a name that copies the words of a covered save inside quote marks', () => {

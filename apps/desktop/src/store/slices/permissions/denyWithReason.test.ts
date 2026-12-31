@@ -8,6 +8,7 @@ vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModule
 vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),
 );
+vi.mock('../../../shared/platform/isOffered', () => ({ isOffered: () => true }));
 vi.mock('../../../features/permissions/permissions', async () =>
   (await import('../../storyHarness')).permissionsModuleMock(),
 );
@@ -22,6 +23,7 @@ import {
   importStore,
   resetStoryStore,
   storySpies,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
 
@@ -44,6 +46,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ browser_saves_close: null });
   followUps = [];
   rowsOf = [];
   filesOf = [];
@@ -119,6 +122,18 @@ describe('denyWithReason', () => {
     expect(followUps).toEqual([
       { agentId: AGENT_ID, content: 'Denied Bash. this would touch production data' },
     ]);
+  });
+
+  it.each([
+    ['No, do not save.', 1],
+    ['  ', 0],
+  ])('closes the open save of the browser when he writes "%s"', async (reason, closes) => {
+    await deny({ toolUseId: 'tu-9', reason });
+
+    const closed = storySpies.tauriInvoke.mock.calls.filter(
+      ([command]) => command === 'browser_saves_close',
+    );
+    expect(closed).toHaveLength(closes);
   });
 
   it('marks the row as a permission answer that carries only the words of the user', async () => {

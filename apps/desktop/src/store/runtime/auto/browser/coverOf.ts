@@ -1,24 +1,21 @@
-import { browserAskOf, browserStartOf, type BrowserCover } from '@goodboy/core/auto';
+import { browserAskOf, type BrowserCover } from '@goodboy/core/auto';
 import { askedSaveOf, isOnlyAddressIn } from '@goodboy/core/auto/site-words';
-import type { OwnPages } from './readOwnPages';
 import type { SessionWork } from './readSessionWork';
 
 type Params = {
   readonly quote: string | null;
   readonly address: string;
   readonly work: SessionWork;
-  readonly own: OwnPages;
 };
 
-export const coverOf = ({ quote, address, work, own }: Params): BrowserCover | null => {
+export const coverOf = ({ quote, address, work }: Params): BrowserCover | null => {
   const message = work.messages.at(-1);
   if (quote === null || message === undefined) {
     return null;
   }
   const { href, origin } = new URL(address);
-  const page = browserStartOf({ address, userText: message.text, ownPages: own.pages }).url;
   const asked = askedSaveOf({ quote, text: message.text });
-  if (asked === null || page !== href || href === `${origin}/`) {
+  if (asked === null || href === `${origin}/`) {
     return null;
   }
   if (!isOnlyAddressIn({ address: href, text: message.text })) {

@@ -179,7 +179,6 @@ describe('the one save he asked for', () => {
       ['/scratch/old/.goodboy/attachments/att-1-report.pdf'],
       ['/scratch/acme/.goodboy/attachments/att-1-report.pdf'],
     ]);
-    const own = await readOwnPages({ db: world.state.world.db, sessionId: AUTO_SEED_SESSION });
     const last = messages.at(-1);
     const filesOf = (quote: string): ReadonlyArray<string> | undefined =>
       coverOf({
@@ -189,7 +188,6 @@ describe('the one save he asked for', () => {
           messages: last === undefined ? [] : [{ ...last, text: `Open ${PAGE}. ${quote}` }],
           delegations: [],
         },
-        own,
       })?.files;
     expect(filesOf(SAVE)).toEqual([]);
     expect(filesOf('Put the file in the description.')).toEqual(last?.files);
@@ -355,8 +353,11 @@ describe('a new message from him', () => {
     await world.runtime.say({ treeId: world.treeId, text: 'Allowed.', origin: 'permission' });
     expect(closedOf({ world })).toBe(before);
 
+    await world.runtime.say({ treeId: world.treeId, text: 'No.', origin: 'answers' });
+    expect(closedOf({ world })).toBe(before + 1);
+
     await world.runtime.say({ treeId: world.treeId, text: 'wait' });
-    expect(world.state.ports.closedSaves.slice(before)).toEqual([AUTO_SEED_SESSION]);
+    expect(world.state.ports.closedSaves.slice(before + 1)).toEqual([AUTO_SEED_SESSION]);
   });
 
   it('takes the save off a card that still waits for him', async () => {
