@@ -32,6 +32,7 @@ type Params = {
 export type BrowserStartModel = Readonly<{
   label: string | null;
   isStarting: boolean;
+  isReadingAgain: boolean;
   isAlone: boolean;
   note: string | null;
   status: string | null;
@@ -52,8 +53,9 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     }
     return state.browserLends[sessionId]?.[start.tabId] ?? null;
   });
-  const hasWideCard = useStartCover({ sessionId });
-  const isCovered = start === null || start.step === 'failed' ? hasWideCard : start.isCovered;
+  const cover = useStartCover({ sessionId });
+  const isCovered = start === null || start.step === 'failed' ? cover.isCovered : start.isCovered;
+  const unread = isCovered === null ? cover.failure : null;
   const isSignInWanted = lend?.isAtSignIn === true;
   const isInsecure = lend?.isInsecure === true;
   const place = lend?.place ?? null;
@@ -91,7 +93,7 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
     if (place !== null) {
       return placeUseLabelOf({ place });
     }
-    if (isInsecure || isSlow || start?.step === 'failed') {
+    if (isInsecure || isSlow || start?.step === 'failed' || unread !== null) {
       return NAMES.retry;
     }
     if (ask === null || isReadNeeded || isCovered === null) {
@@ -173,6 +175,10 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       void moveStart({ sessionId, delegationId, site: place });
       return;
     }
+    if (isCovered === null) {
+      cover.readAgain();
+      return;
+    }
     if (isInsecure) {
       goBack();
       return;
@@ -214,8 +220,9 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
         : startNoteOf({ site: place ?? start?.site ?? ask.site, isCovered }),
     isStarting:
       start !== null && start.step !== 'failed' && start.step !== 'offered' && statusOf() === null,
+    isReadingAgain: unread !== null && cover.isReadingAgain,
     isDeclining,
-    error: actionError ?? start?.error ?? null,
+    error: actionError ?? unread ?? start?.error ?? null,
     start: press,
     decline,
   };
