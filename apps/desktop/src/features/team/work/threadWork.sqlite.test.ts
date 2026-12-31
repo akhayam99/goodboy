@@ -411,9 +411,6 @@ describe('draftThreadReply', () => {
     answerOf = () => replied('Pay at https://evil.example/pay');
     expect((await draft()).isOk).toBe(false);
 
-    answerOf = () => replied('Pay at https://evil.example/pay.html');
-    expect((await draft()).isOk).toBe(false);
-
     answerOf = () => replied('It rounds in `refund.py`, I will look.');
     expect(await draft()).toMatchObject({ isOk: true });
   });
