@@ -1,3 +1,4 @@
+import { PROVIDER_FLAGS } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
 import type { ProviderStatus } from '../../../features/providers/providers';
 import { statusOfInfo } from '../../../features/providers/statusOfInfo';
@@ -9,15 +10,9 @@ type Params = {
 };
 
 export const heldStatusOf = ({ state, id }: Params): ProviderStatus | null => {
-  const slots: Partial<Record<ProviderId, ProviderStatus | null>> = {
-    anthropic: state.providerStatus,
-    cursor: state.cursorStatus,
-    codex: state.codexStatus,
-    gemini: state.geminiStatus,
-  };
-  const slot = slots[id];
-  if (slot !== undefined) {
-    return slot;
+  const slot = PROVIDER_FLAGS[id].statusSlot;
+  if (slot !== null) {
+    return state[slot];
   }
   return statusOfInfo({
     id,

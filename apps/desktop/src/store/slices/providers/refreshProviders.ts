@@ -9,7 +9,8 @@ import { settleProviderAvailability } from './settleProviderAvailability';
 import { applyProviderProbe, takeProbeSeq } from './applyProviderProbe';
 import { SIGNED_OUT_CONFIRM_MS, hasPendingSignedOut } from './providerHealth';
 import { probeLock } from './probeLock';
-import type { ProviderId } from '@goodboy/types';
+import { PROVIDER_FLAGS } from '@goodboy/core/providers';
+import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import type { GetFn, SetFn } from './types';
 
 export type RefreshProvidersParams = {
@@ -36,31 +37,25 @@ type ReadParams = Params & {
   readonly seq: number;
 };
 
-type SharedParams = Omit<ReadParams, 'id'> & {
+type SharedParams = ReadParams & {
   readonly status: ProviderStatus;
 };
 
-const API_IDS_ON_OPENCODE = ['openrouter', 'moonshot'] satisfies ReadonlyArray<ProviderId>;
-
-const probeOnOpencode = async ({ set, get, seq, status }: SharedParams): Promise<void> => {
-  applyProviderProbe({
-    set,
-    get,
-    seq,
-    statuses: { custom: { ...status, id: 'custom' } },
-    authResults: {},
-    only: ['custom'],
-  });
+const probeSameBinary = async ({ set, get, id, seq, status }: SharedParams): Promise<void> => {
+  const { binary } = PROVIDER_FLAGS[id];
+  const others = PROVIDER_IDS.filter(
+    (other) => other !== id && PROVIDER_FLAGS[other].binary === binary,
+  );
   await Promise.all(
-    API_IDS_ON_OPENCODE.map(async (id) => {
-      const auth = await checkProviderAuth(id);
+    others.map(async (other) => {
+      const auth = PROVIDER_FLAGS[other].hasCustomEndpoint ? null : await checkProviderAuth(other);
       applyProviderProbe({
         set,
         get,
         seq,
-        statuses: { [id]: { ...status, id } },
-        authResults: { [id]: auth },
-        only: [id],
+        statuses: { [other]: { ...status, id: other } },
+        authResults: { [other]: auth },
+        only: [other],
       });
     }),
   );
@@ -87,19 +82,8 @@ const probeOne = async ({ set, get, id, seq }: ReadParams): Promise<void> => {
   if (isApplied && id === 'cursor' && isOtherSignIn) {
     cursorMaxModeAdvisory.clearAll({});
   }
-  if (id === 'opencode') {
-    await probeOnOpencode({ set, get, seq, status });
-  }
+  await probeSameBinary({ set, get, id, seq, status });
 };
-
-const PROBED_IDS = [
-  'anthropic',
-  'cursor',
-  'codex',
-  'gemini',
-  'copilot',
-  'opencode',
-] satisfies ReadonlyArray<ProviderId>;
 
 const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
   const seq = takeProbeSeq();
@@ -111,8 +95,16 @@ const probeAll = async ({ set, get, isFresh }: ProbeParams): Promise<void> => {
     authResults: {},
     only: ['acp'],
   });
+  const ids: ReadonlyArray<ProviderId> = [
+    'anthropic',
+    'cursor',
+    'codex',
+    'gemini',
+    'copilot',
+    'opencode',
+  ];
   await Promise.all(
-    PROBED_IDS.map((id) =>
+    ids.map((id) =>
       probeLock({
         get,
         providerId: id,
