@@ -323,6 +323,8 @@ fn an_attached_file_with_a_secret_name_or_text_stays_out() {
 
 fn plan_of(session: &Session, path: &Path) -> Plan {
     Plan {
+        way: Way::Field,
+        is_editor: false,
         roots: session.roots.clone(),
         stamps: vec![session.pick(path).expect("picked").stamp],
     }

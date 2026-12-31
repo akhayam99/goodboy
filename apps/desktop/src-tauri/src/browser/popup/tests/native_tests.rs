@@ -1,3 +1,6 @@
+mod upload_site;
+mod upload_tests;
+
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -34,6 +37,7 @@ use crate::query_bridge::protocol::BridgeError;
 use crate::util::{lock_or_recover, now_ms, uuid_v4};
 
 const PROBE_ENV: &str = "GOODBOY_POPUP_PROBE";
+const PART_ENV: &str = "GOODBOY_POPUP_PART";
 const CHILD_LIMIT: Duration = Duration::from_secs(170);
 const STEP_LIMIT: Duration = Duration::from_secs(12);
 const QUIET: Duration = Duration::from_millis(1200);
@@ -1232,6 +1236,10 @@ fn popups_beside_busy_tabs(probe: &Probe) {
 }
 
 fn drive(probe: &Probe) {
+    if std::env::var(PART_ENV).as_deref() == Ok("uploads") {
+        upload_tests::drive_uploads(probe);
+        return;
+    }
     a_sign_in_popup_finishes(probe);
     a_blank_popup_keeps_its_page_and_finishes(
         probe,
@@ -1348,15 +1356,25 @@ extern "C" fn run_in_child() {
     std::process::exit(i32::from(ended.is_err()));
 }
 
-#[test]
-#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
-fn a_popup_keeps_its_thread_in_real_webkit() {
+fn run_probe(part: &str) {
     let mut command = std::process::Command::new(std::env::current_exe().expect("test binary"));
-    command.env(PROBE_ENV, "1");
+    command.env(PROBE_ENV, "1").env(PART_ENV, part);
     let output =
         crate::proc::probe::run(command, Instant::now() + CHILD_LIMIT).expect("probe starts");
     println!("{}", output.stdout);
     println!("{}", output.stderr);
     assert!(!output.timed_out, "probe timed out");
     assert_eq!(output.code, Some(0));
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn a_popup_keeps_its_thread_in_real_webkit() {
+    run_probe("popups");
+}
+
+#[test]
+#[ignore = "drives real WKWebViews: cargo test --lib popup::tests::native_tests -- --ignored --nocapture"]
+fn an_upload_ends_in_real_webkit() {
+    run_probe("uploads");
 }

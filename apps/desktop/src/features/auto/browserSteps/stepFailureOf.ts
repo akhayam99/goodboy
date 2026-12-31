@@ -51,6 +51,14 @@ export const stepFailureOf = ({ what, reason, fileCount }: Params): string => {
       return 'that field takes one file';
     case 'disabled':
       return `${thingOf({ what })} was off`;
+    case 'uploadFailed':
+      return 'the upload failed';
+    case 'uploadUnfinished':
+      return 'the upload never finished';
+    case 'fileTurnedDown':
+      return `the page turned down the ${fileCount === 1 ? 'file' : 'files'}`;
+    case 'stillUploading':
+      return 'the page was still uploading';
     default: {
       const exhaustive: never = reason;
       return exhaustive;

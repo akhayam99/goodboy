@@ -27,7 +27,7 @@ const VERBS = {
   enter: { base: 'press Enter in', present: 'pressing Enter in', past: 'pressed Enter in' },
   scroll: { base: 'scroll', present: 'scrolling', past: 'scrolled' },
   read: { base: 'read', present: 'reading', past: 'read' },
-  attach: { base: 'attach', present: 'attaching', past: 'attached' },
+  attach: { base: 'attach', present: 'uploading', past: 'attached' },
 } as const satisfies Readonly<Record<BrowserStepFacts['what'], Verb>>;
 
 const objectOf = ({ act, isWhole }: Omit<Params, 'form'>): string => {

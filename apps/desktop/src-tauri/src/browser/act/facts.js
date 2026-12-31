@@ -6,6 +6,7 @@ const G = (globalThis[store] ??= {
   scene: null,
   prints: new Map(),
   staged: null,
+  watch: null,
 });
 const MAX_PRINTS = 8;
 const json = JSON.stringify.bind(JSON);

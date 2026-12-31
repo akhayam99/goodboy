@@ -1,24 +1,29 @@
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use tauri::Url;
 
-use super::attach::{self, picked_names, Aimed, Aiming, Sending};
+use super::attach::{self, picked_names, Aimed, Aiming, Sending, Settling};
 use super::carried::{labels_of, pressed_through, sender_of};
 use super::desk::{DeskRefusal, Done, Opened, Planned, Resolution, Stage};
 use super::facts::{parse, ActOutcome, Control, ControlRead, Verb};
-use super::files::PickParams;
+use super::files::{PickParams, Way};
 use super::gate::{self, early, idle, judge, EarlyInput, JudgeInput, Judged, Refusal};
+use super::landing::Landing;
 use super::never::{origin_of_text, Never};
 use super::sign_in::is_sign_in_page;
 use super::step::{
-    is_saving, reason_of, step_of, StepNote, StepNow, StepOutcome, StepParams, StepReason,
+    is_saving, landing_reason_of, reason_of, step_of, StepNote, StepNow, StepOutcome, StepParams,
+    StepReason,
 };
 use super::text::{shown, shown_block, IN_PLACE_OF_ALL, MAX_LINE_CHARS};
+use super::traffic::Traffic;
 use super::wire::{Ask, AskEnd, AskField, LastAct};
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::TabLend;
 use crate::browser::page_read::origin_of;
 use crate::browser::registry::{BrowserRegistry, LendUpdate, TabState};
+use crate::platform::web_chooser::Chosen;
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
 use crate::util::MessageError;
@@ -39,6 +44,16 @@ pub(crate) trait Page {
     fn live_url(&self) -> Option<Url>;
     fn is_loading(&self) -> bool;
     fn rest(&self, step: Duration);
+    fn offer_files(&self, _paths: Vec<PathBuf>) -> bool {
+        false
+    }
+    fn chosen(&self) -> Chosen {
+        Chosen::NotOpened
+    }
+    fn end_offer(&self) {}
+    fn traffic(&self) -> Traffic {
+        Traffic::default()
+    }
 }
 
 pub(crate) trait Outbox {
@@ -267,6 +282,23 @@ fn read_control(
     Ok(read)
 }
 
+pub(super) fn read_again(
+    env: &Env<'_>,
+    lend: &TabLend,
+    reference: &str,
+) -> Result<ControlRead, Refusal> {
+    let request = Request {
+        tab_id: &lend.tab_id,
+        verb: Verb::Click,
+        reference,
+        text: None,
+        option: None,
+        to: None,
+        files: None,
+    };
+    read_control(env, &request, lend)
+}
+
 struct Judging<'a> {
     actor: &'a Actor,
     request: &'a Request<'a>,
@@ -418,7 +450,12 @@ fn step_over(env: &Env<'_>, over: Over<'_>) {
 }
 
 fn over_of<'a>(lend: &'a TabLend, planned: &Planned, pressed: &Result<Done, Refusal>) -> Over<'a> {
+    let unsure = pressed
+        .as_ref()
+        .ok()
+        .and_then(|done| landing_reason_of(done.landing.as_ref()?));
     let (outcome, reason) = match pressed {
+        Ok(_) if unsure.is_some() => (StepOutcome::Failed, unsure),
         Ok(_) | Err(Refusal::WentAway) => (StepOutcome::Done, None),
         Err(Refusal::NotLent | Refusal::TurnEnded | Refusal::Asleep) => (StepOutcome::Ended, None),
         Err(refusal) => (StepOutcome::Failed, reason_of(refusal)),
@@ -674,7 +711,11 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         },
     )?;
     let started = env.registry.navigation_of(tab_id);
-    let answered = answer_of(env, &script_of(planned.verb.script_op()))
+    let op = match planned.files.as_ref().map(|plan| plan.way) {
+        Some(Way::Zone) => "hand",
+        _ => planned.verb.script_op(),
+    };
+    let answered = answer_of(env, &script_of(op))
         .ok_or(Refusal::NoAnswer)
         .and_then(checked)
         .inspect_err(note_sign_in);
@@ -690,6 +731,14 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         }
     });
     let outcome = outcome.inspect_err(|_| staged.drop_from(env))?;
+    let landing = attach::settle(
+        env,
+        Settling {
+            pressing,
+            staged,
+            outcome: &outcome,
+        },
+    )?;
     log::info!(
         "{}{}",
         log_line(
@@ -707,9 +756,12 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         label: planned.label.clone(),
         text: typed_note(planned),
     };
+    let is_landed = !matches!(landing, Some(Landing::Uploading(_) | Landing::Stuck(_)));
     change(env, tab_id, |held| {
         if held.generation == planned.generation {
-            held.desk().note_act(act);
+            if is_landed {
+                held.desk().note_act(act);
+            }
             held.act.now = None;
         }
     });
@@ -730,8 +782,9 @@ pub(crate) fn press(env: &Env<'_>, pressing: &Pressing<'_>) -> Result<Done, Refu
         title,
         path,
         is_changed,
-        is_unread: planned.verb.writes() && field.is_none(),
+        is_unread: planned.verb.writes() && field.is_none() && landing.is_none(),
         field,
+        landing,
     })
 }
 

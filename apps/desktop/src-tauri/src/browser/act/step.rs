@@ -3,6 +3,7 @@ use serde::Serialize;
 use super::facts::{Control, Verb};
 use super::files::FileWhy;
 use super::gate::Refusal;
+use super::landing::{Landing, Trouble};
 use super::never::Never;
 use super::press_words::{is_harmless_name, sends_a_text};
 use super::text::{is_blank, shown};
@@ -54,6 +55,10 @@ pub(crate) enum StepReason {
     OneFileOnly,
     NoAnswer,
     Disabled,
+    UploadFailed,
+    UploadUnfinished,
+    FileTurnedDown,
+    StillUploading,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -179,6 +184,18 @@ pub(crate) fn read_step(step_id: String, now_ms: i64) -> StepNow {
     }
 }
 
+pub(crate) fn landing_reason_of(landing: &Landing) -> Option<StepReason> {
+    match landing {
+        Landing::Attached { .. } => None,
+        Landing::Uploading(_) => Some(StepReason::StillUploading),
+        Landing::Stuck(Trouble::Failed(_)) => Some(StepReason::UploadFailed),
+        Landing::Stuck(Trouble::Said(_)) => Some(StepReason::FileTurnedDown),
+        Landing::Stuck(Trouble::NoAnswer(_) | Trouble::LeftAlone) => {
+            Some(StepReason::UploadUnfinished)
+        }
+    }
+}
+
 pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
     match refusal {
         Refusal::Gone => Some(StepReason::Gone),
@@ -196,6 +213,7 @@ pub(crate) fn reason_of(refusal: &Refusal) -> Option<StepReason> {
         Refusal::SiteLeft => Some(StepReason::Away),
         Refusal::NoFileField(refs) if refs.is_empty() => Some(StepReason::NoFileField),
         Refusal::NoFileField(_) => Some(StepReason::NotFileField),
+        Refusal::NoChooser => Some(StepReason::NoFileField),
         Refusal::File(file) if file.why == FileWhy::TooManyForField => {
             Some(StepReason::OneFileOnly)
         }

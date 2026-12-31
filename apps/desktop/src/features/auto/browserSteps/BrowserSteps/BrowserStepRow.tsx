@@ -25,6 +25,9 @@ const stepToneOf = ({ row }: Props): Tone => {
   if (row.kind === 'now') {
     return 'info';
   }
+  if (row.step.reason === 'stillUploading') {
+    return 'warning';
+  }
   return row.step.outcome === 'failed' ? 'danger' : 'neutral';
 };
 

@@ -1,5 +1,6 @@
 use super::facts::{FieldRead, Verb};
 use super::files::Plan;
+use super::landing::Landing;
 use super::step::StepNow;
 use super::wire::{ActView, Ask, AskEnd, LastAct};
 use crate::query_bridge::TurnId;
@@ -30,6 +31,7 @@ pub(crate) struct Done {
     pub(crate) is_changed: bool,
     pub(crate) field: Option<FieldRead>,
     pub(crate) is_unread: bool,
+    pub(crate) landing: Option<Landing>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -327,6 +329,7 @@ mod tests {
             is_changed: true,
             field: None,
             is_unread: false,
+            landing: None,
         };
 
         held.desk().resolve("a1", Resolution::Done(done.clone()));

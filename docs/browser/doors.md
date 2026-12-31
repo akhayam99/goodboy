@@ -287,12 +287,36 @@ or link around it when its name says more, and shows the form it sends. The carr
 in the fingerprint, and a different element in their place is `changed`. A shadow root
 the page made closed cannot be read, so a link inside one is not seen.
 
-`attach` puts files of the session into a file field, with no system panel. `controls` lists
-a file input, also a hidden one behind its label, with the kind `file`, and a drop zone with
-the kind `dropzone`. A label or a button stands for the one file input of its form. With none
-or several the answer names the refs of the file fields. Where there is no input, the page
-gets a `drop`, or a `paste` in an editor, and only when it accepts one. A click on a file
-input stays refused.
+`attach` puts files of the session into a page the way a person would, with no system panel.
+`controls` lists a file input, also a hidden one behind its label, with the kind `file`, and a
+drop zone with the kind `dropzone`. A label, a button, a drop area or a text box stands for the
+one file input it owns: the one it names (`for`, `aria-controls`, `aria-owns`), the one in its
+shadow root, the one of its form, or the hidden one in the same part of the page, up to the
+box that holds a second editor. With several the answer names their refs.
+
+The page script picks the way (`fits` in `attach.js`), and Rust holds it (`Way` in `files.rs`):
+
+1. `field`: the file input takes the files.
+2. `chooser`: there is no input yet, and a button that speaks of files makes one when it is
+   pressed. The act presses that button, and `platform/web_chooser.rs` answers the open panel of
+   the page with the approved files, so none is drawn. WebKit reads a chosen file from disk,
+   so `act/handed.rs` writes the checked bytes to a private folder in the system's temporary
+   folder. The next such upload removes the folders older than a day. A button that submits, or one of the closed list, is never
+   pressed for this.
+3. `zone`: a `drop`, or a `paste` in an editor, only when the page accepts one. A scripted drop
+   has a flaw in WebKit: `webkitGetAsEntry()` gives an entry with a name and no bytes, so a page
+   that reads it gets `NotFoundError`. When a drop in an editor leaves no trace, the act pastes
+   once. The same files never go in twice after the page has shown a sign of them.
+
+A click on a file input stays refused.
+
+`attach` ends when the page does. `act/landing.rs` looks at the page and at its running
+requests four times a second, up to 50 seconds, and answers one of three states: `attached`;
+`uploading`, when a request still runs; or `stuck`, with `why`: the request that failed with its
+status, the one that never answered, the mark the page left in the text, or the page's own
+message. `landed.js` reads an upload mark next to the name of the file, a new picture, address or
+name, and a new alert. Take back and Stop are read before every look, so they win in the middle
+of an upload. Only `attached` counts as a done step.
 
 `browser/act/files.rs` decides which files go. The folders come from the turn's session
 (`query_bridge/session_files.rs`): its mounts, its artifacts and the files attached to its

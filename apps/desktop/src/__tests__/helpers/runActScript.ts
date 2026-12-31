@@ -19,6 +19,15 @@ const SECRETS = JSON.stringify([{ words: ['otp'], prefix: false }]);
 export type ActScriptAnswer = {
   readonly error?: string;
   readonly goal?: string;
+  readonly way?: string;
+  readonly landed?: Readonly<{
+    readonly pending: number;
+    readonly busy: number;
+    readonly shown: number;
+    readonly isHeld: boolean;
+    readonly isTouched: boolean;
+    readonly message: string;
+  }>;
   readonly name?: string;
   readonly refs?: ReadonlyArray<string>;
   readonly bound?: string;

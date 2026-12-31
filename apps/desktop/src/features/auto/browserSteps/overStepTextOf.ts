@@ -43,7 +43,9 @@ export const overStepTextOf = ({ step, isWhole }: Params): string => {
       return pastOf();
     case 'failed': {
       if (isUnsureStepOf({ step })) {
-        return `${pastOf()}, the page didn't answer`;
+        return step.reason === 'stillUploading'
+          ? `${pastOf()}, still uploading`
+          : `${pastOf()}, the page didn't answer`;
       }
       const { what, reason, files } = step;
       const why =

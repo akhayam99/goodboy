@@ -61,6 +61,7 @@ pub(super) struct Fake {
     pub(super) loads_for: RefCell<usize>,
     pub(super) did_read_while_loading: RefCell<bool>,
     pub(super) rested_ms: RefCell<u128>,
+    pub(super) landed: RefCell<Option<Value>>,
 }
 
 impl Fake {
@@ -79,6 +80,7 @@ impl Fake {
             loads_for: RefCell::new(0),
             did_read_while_loading: RefCell::new(false),
             rested_ms: RefCell::new(0),
+            landed: RefCell::new(None),
         }
     }
 
@@ -119,6 +121,9 @@ impl Page for Fake {
         }
         if matches!(script.op, "hold" | "release" | "stage" | "unstage") {
             return Ok(json!({ "ok": true }).to_string());
+        }
+        if script.op == "landed" {
+            return Ok(json!({ "ok": true, "landed": *self.landed.borrow() }).to_string());
         }
         if script.op == "page" {
             return Ok(json!({ "page": self.page_json() }).to_string());

@@ -137,7 +137,8 @@ const hold = (e) => {
 };
 
 const isFiling =
-  ['fits', 'point', 'attach'].includes(op) || (op === 'facts' && expect === 'attach');
+  ['fits', 'point', 'attach', 'hand', 'paste'].includes(op) ||
+  (op === 'facts' && expect === 'attach');
 
 const isLate = () => Number(deadline) > 0 && Date.now() > Number(deadline);
 const target = ref ? elementOf(ref) : null;
@@ -191,7 +192,7 @@ const press = (e) => {
   );
 };
 
-const click = (e) => {
+const pointAt = (e) => {
   const p = hitOf(e);
   const o = {
     bubbles: true,
@@ -218,6 +219,10 @@ const click = (e) => {
     new PointerEvent('pointerup', { ...o, pointerId: 1, isPrimary: true, pointerType: 'mouse' }),
   );
   fire(e, new MouseEvent('mouseup', o));
+};
+
+const click = (e) => {
+  pointAt(e);
   const reaction = reactionOf();
   if (reaction) return settled(e, reaction);
   press(e);
@@ -422,6 +427,8 @@ if (op === 'unstage') {
   return json({ ok: true });
 }
 
+if (op === 'landed') return json(landed());
+
 if (ref && !target) return json({ error: 'gone' });
 
 if (op === 'hold') {
@@ -469,6 +476,8 @@ const doers = {
   enter: () => enter(target),
   scroll: () => scroll(target, to),
   attach: () => attach(target, JSON.parse(text), { key: to, wanted: option }),
+  hand: () => handBy(handOver)(target, JSON.parse(text), { key: to }),
+  paste: () => handBy(pasteInto)(target, JSON.parse(text), { key: to }),
 };
 const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });

@@ -1,3 +1,5 @@
+use std::cell::RefCell;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
@@ -14,14 +16,17 @@ use super::queue::Queue;
 use super::ready::follow;
 use super::reply;
 use super::step::{read_step, StepNote, StepOutcome, STEP_EVENT};
+use super::traffic::{traffic_of, Traffic};
 use super::wait::{self, Poll};
 use super::words::secret_words_json;
+use crate::browser::console::{read_console, Cursor};
 use crate::browser::guard::{self, AppOrigins};
 use crate::browser::lend::{announce_ends, announce_lend, TabLend};
 use crate::browser::passkey_host::lend_woke;
 use crate::browser::reason::{self, ASK_GONE, PAGE_TEXT_UNAVAILABLE};
 use crate::browser::registry::{Arrival, BrowserRegistry};
-use crate::platform::{web_act, web_url};
+use crate::platform::web_chooser::Chosen;
+use crate::platform::{web_act, web_chooser, web_url};
 use crate::query_bridge::protocol::BridgeError;
 use crate::query_bridge::TurnId;
 use crate::query_bridge::ACTING_ROLE;
@@ -33,6 +38,8 @@ const ACT_SCRIPT: &str = concat!(
     include_str!("facts.js"),
     "\n",
     include_str!("attach.js"),
+    "\n",
+    include_str!("landed.js"),
     "\n",
     include_str!("act.js")
 );
@@ -47,6 +54,16 @@ fn next_ask_id() -> String {
 
 struct LivePage<R: Runtime> {
     webview: Option<Webview<R>>,
+    heard: RefCell<Cursor>,
+}
+
+impl<R: Runtime> LivePage<R> {
+    fn of(app: &AppHandle<R>, tab_id: &str) -> Self {
+        Self {
+            webview: app.get_webview(&guard::label_of(tab_id)),
+            heard: RefCell::new(Cursor::start()),
+        }
+    }
 }
 
 impl<R: Runtime> Page for LivePage<R> {
@@ -93,6 +110,38 @@ impl<R: Runtime> Page for LivePage<R> {
     fn rest(&self, step: Duration) {
         std::thread::sleep(step);
     }
+
+    fn offer_files(&self, paths: Vec<PathBuf>) -> bool {
+        self.webview
+            .as_ref()
+            .is_some_and(|webview| web_chooser::offer(webview, paths))
+    }
+
+    fn chosen(&self) -> Chosen {
+        self.webview
+            .as_ref()
+            .map(web_chooser::chosen)
+            .unwrap_or_default()
+    }
+
+    fn end_offer(&self) {
+        if let Some(webview) = &self.webview {
+            web_chooser::end_offer(webview);
+        }
+    }
+
+    fn traffic(&self) -> Traffic {
+        let cursor = self.heard.borrow().clone();
+        let Some(read) = self
+            .webview
+            .as_ref()
+            .and_then(|webview| read_console(webview, cursor).ok())
+        else {
+            return Traffic::default();
+        };
+        self.heard.replace(read.next_cursor());
+        traffic_of(&read)
+    }
 }
 
 static HELD: LazyLock<Mutex<Held>> = LazyLock::new(|| Mutex::new(Held::default()));
@@ -121,9 +170,7 @@ fn paint<R: Runtime>(
         if is_stale {
             return;
         }
-        let page = LivePage {
-            webview: app.get_webview(&guard::label_of(&tab_id)),
-        };
+        let page = LivePage::of(&app, &tab_id);
         let _ = page.run(&Script {
             op,
             reference: &reference,
@@ -260,9 +307,7 @@ pub(super) fn with_env<R: Runtime, T>(
 ) -> T {
     let registry = app.state::<BrowserRegistry>();
     let origins = AppOrigins::of_app(app);
-    let page = LivePage {
-        webview: app.get_webview(&guard::label_of(tab_id)),
-    };
+    let page = LivePage::of(app, tab_id);
     let outbox = LiveOutbox { app };
     let ask_id = next_ask_id;
     run(&Env {

@@ -207,6 +207,7 @@ mod tests {
                     is_changed: false,
                     field: None,
                     is_unread: false,
+                    landing: None,
                 }),
             );
         });

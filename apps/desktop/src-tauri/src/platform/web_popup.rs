@@ -1,5 +1,10 @@
+use std::ffi::CString;
+use std::os::unix::ffi::OsStrExt;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::PathBuf;
+use std::time::Instant;
 
+use block2::Block;
 use objc2::ffi::{objc_setAssociatedObject, OBJC_ASSOCIATION_RETAIN_NONATOMIC};
 use objc2::rc::{Allocated, Retained};
 use objc2::runtime::{AnyObject, Bool, NSObject, Sel};
@@ -7,9 +12,12 @@ use objc2::{class, define_class, msg_send, AnyThread, DefinedClass};
 use tauri::webview::PlatformWebview;
 use tauri::{Runtime, WebviewBuilder};
 
+use super::web_chooser::{answer_at, PanelAnswer};
 use super::web_site_data::text_of;
 
 static DELEGATE_KEY: u8 = 0;
+
+type OnFiles = Block<dyn Fn(*mut AnyObject)>;
 
 pub(crate) struct GivenConfiguration(Retained<AnyObject>);
 
@@ -85,6 +93,36 @@ define_class!(
             }
         }
 
+        #[unsafe(method(webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:))]
+        fn run_open_panel(
+            &self,
+            view: *mut AnyObject,
+            parameters: *mut AnyObject,
+            frame: *mut AnyObject,
+            on_files: &OnFiles,
+        ) {
+            let takes_several: Bool = unsafe { msg_send![parameters, allowsMultipleSelection] };
+            match answer_at(view as usize, takes_several.as_bool(), Instant::now()) {
+                PanelAnswer::Files(paths) => {
+                    let urls = file_urls_of(&paths);
+                    on_files.call((Retained::as_ptr(&urls).cast_mut(),));
+                }
+                PanelAnswer::Nothing => on_files.call((std::ptr::null_mut(),)),
+                PanelAnswer::AskThePerson => match &self.ivars().inner {
+                    Some(inner) => unsafe {
+                        msg_send![
+                            &**inner,
+                            webView: view,
+                            runOpenPanelWithParameters: parameters,
+                            initiatedByFrame: frame,
+                            completionHandler: on_files
+                        ]
+                    },
+                    None => on_files.call((std::ptr::null_mut(),)),
+                },
+            }
+        }
+
         #[unsafe(method(webViewDidClose:))]
         fn did_close(&self, _view: *mut AnyObject) {
             if catch_unwind(AssertUnwindSafe(|| (self.ivars().watch.on_close)())).is_err() {
@@ -100,6 +138,22 @@ impl PopupDelegate {
         let made = made.set_ivars(Ivars { inner, watch });
         unsafe { msg_send![super(made), init] }
     }
+}
+
+fn file_urls_of(paths: &[PathBuf]) -> Retained<AnyObject> {
+    let urls: Retained<AnyObject> = unsafe { msg_send![class!(NSMutableArray), array] };
+    for path in paths {
+        let Ok(text) = CString::new(path.as_os_str().as_bytes()) else {
+            continue;
+        };
+        unsafe {
+            let text: Retained<AnyObject> =
+                msg_send![class!(NSString), stringWithUTF8String: text.as_ptr()];
+            let url: Retained<AnyObject> = msg_send![class!(NSURL), fileURLWithPath: &*text];
+            let _: () = msg_send![&*urls, addObject: &*url];
+        }
+    }
+    urls
 }
 
 fn address_of(action: *mut AnyObject) -> String {
@@ -174,6 +228,7 @@ mod tests {
         for selector in [
             sel!(webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:),
             sel!(webViewDidClose:),
+            sel!(webView:runOpenPanelWithParameters:initiatedByFrame:completionHandler:),
         ] {
             assert!(responds(&wrapped, selector));
             assert!(responds(&alone, selector));

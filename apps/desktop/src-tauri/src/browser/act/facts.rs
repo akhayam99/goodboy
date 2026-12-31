@@ -1,5 +1,7 @@
 use serde::{Deserialize, Serialize};
 
+use super::landing::Sight;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) enum Verb {
@@ -157,6 +159,8 @@ pub(crate) struct ActOutcome {
     pub(crate) field: Option<FieldRead>,
     pub(crate) error: Option<String>,
     pub(crate) goal: String,
+    pub(crate) way: String,
+    pub(crate) landed: Option<Sight>,
     pub(crate) name: String,
     pub(crate) refs: Vec<String>,
     pub(crate) is_changed: bool,

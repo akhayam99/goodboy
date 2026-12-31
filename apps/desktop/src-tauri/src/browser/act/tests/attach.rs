@@ -10,7 +10,9 @@ use crate::browser::act::facts::Verb;
 use crate::browser::act::files::{PickParams, Roots};
 use crate::browser::act::gate::Refusal;
 use crate::browser::act::step::{reason_of, StepOutcome, StepReason, StepWhat};
+use crate::browser::act::wait::{poll_once, settled_value, Poll};
 use crate::browser::act::wire::AskEnd;
+use crate::browser::lend::EndReason;
 use crate::query_bridge::protocol::{BridgeError, ACT_REFUSED, AWAY};
 
 fn file_field() -> Value {
@@ -98,6 +100,17 @@ impl Bench {
             .expect("answers");
     }
 
+    fn waited(&self, ask_id: &str) -> Value {
+        let polled = poll_once(Poll {
+            registry: &self.rig.registry,
+            tab_id: "t1",
+            session_id: "s1",
+            ask_id,
+            turn: None,
+        });
+        settled_value(Some(polled), ask_id).expect("an answer")
+    }
+
     fn sent(&self) -> usize {
         let ops = self.rig.page.ops();
         ops.iter().filter(|op| *op == "attach").count()
@@ -161,6 +174,60 @@ fn a_yes_sends_the_files_in_pieces_and_the_step_holds_only_names() {
     let folder = bench.folder.to_string_lossy();
     let wire = serde_json::to_string(&*steps).expect("encodes");
     assert!(!wire.contains(folder.as_ref()));
+}
+
+#[test]
+fn files_the_page_turned_down_are_a_failed_step_and_the_agent_hears_why() {
+    let bench = Bench::new(file_field());
+    *bench.rig.page.landed.borrow_mut() =
+        Some(json!({ "isTouched": true, "message": "That file is too large" }));
+    let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+
+    bench.say(&ask_id, true);
+
+    let answer = bench.waited(&ask_id);
+    assert_eq!(answer["state"], "stuck");
+    assert_eq!(answer["why"], "the page says: That file is too large");
+    let steps = bench.rig.events.steps.borrow();
+    assert_eq!(steps[0].outcome, StepOutcome::Failed);
+    assert_eq!(steps[0].reason, Some(StepReason::FileTurnedDown));
+    assert_eq!(bench.sent(), 1);
+    let lend = bench.rig.lend().expect("lent");
+    assert_eq!((lend.act.last_act, lend.act.now), (None, None));
+}
+
+#[test]
+fn an_upload_with_no_end_is_waited_for_and_never_called_attached() {
+    let bench = Bench::new(file_field());
+    *bench.rig.page.landed.borrow_mut() = Some(json!({ "pending": 1, "isTouched": true }));
+    let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+
+    bench.say(&ask_id, true);
+
+    assert_eq!(bench.waited(&ask_id)["state"], "uploading");
+    let steps = bench.rig.events.steps.borrow();
+    assert_eq!(steps[0].reason, Some(StepReason::StillUploading));
+    assert!(*bench.rig.page.rested_ms.borrow() >= 50_000);
+}
+
+#[test]
+fn a_lend_taken_back_while_the_page_uploads_ends_the_step() {
+    let bench = Bench::new(file_field());
+    *bench.rig.page.landed.borrow_mut() = Some(json!({ "pending": 1, "isTouched": true }));
+    let ask_id = bench.asked(&[bench.write("report.pdf", "report")]);
+    let rival = Rival {
+        fake: &bench.rig.page,
+        registry: &bench.rig.registry,
+        op: "landed",
+        meanwhile: &|registry| registry.end_lend("t1", EndReason::Taken),
+    };
+
+    let _ = bench.answer_on(&rival, &ask_id, true);
+
+    let looks = bench.rig.page.ops();
+    assert_eq!(looks.iter().filter(|op| *op == "landed").count(), 1);
+    let steps = bench.rig.events.steps.borrow();
+    assert_eq!(steps[0].outcome, StepOutcome::Ended);
 }
 
 #[test]

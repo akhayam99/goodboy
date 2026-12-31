@@ -39,6 +39,7 @@ pub(crate) enum Refusal {
     NoAnswer,
     File(FileRefusal),
     NoFileField(Vec<String>),
+    NoChooser,
 }
 
 pub(crate) struct EarlyInput<'a> {
@@ -300,6 +301,9 @@ fn refusal_message(refusal: &Refusal) -> &'static str {
         Refusal::PageDidNotAnswer => "The page was slow, look again before you repeat it.",
         Refusal::NoAnswer => {
             "the page gave no answer, so the act may have gone through. Look at the page before you repeat it."
+        }
+        Refusal::NoChooser => {
+            "that control was pressed and opened no file field, so no file was handed over. Run controls: if a menu opened, attach to its entry for files."
         }
         Refusal::NotLent
         | Refusal::SiteLeft
