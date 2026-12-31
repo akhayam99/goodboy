@@ -38,6 +38,7 @@ const STATES = [
   ['browser-start-moved', `Use ${LONG_HOST}`],
   ['browser-start-old-brief', 'Show the full brief'],
   ['browser-start-one-block', `Open ${LONG_HOST}`],
+  ['browser-start-wide', `Use ${LONG_HOST}`],
 ] as const;
 
 describe('the browser start scenes', () => {

@@ -12,4 +12,5 @@ export const BROWSER_START_SCENES = {
   'browser-start-old-brief': () => <BrowserStartScene state="oldBrief" isWide />,
   'browser-start-one-block': () => <BrowserStartScene state="oneBlock" isBriefOpen />,
   'browser-start-signin': () => <BrowserStartScene state="signin" />,
+  'browser-start-wide': () => <BrowserStartScene state="wide" />,
 } satisfies Readonly<Record<string, ComponentType>>;

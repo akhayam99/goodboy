@@ -15,6 +15,7 @@ type CardParams = {
   readonly key: string;
   readonly step: BrowserStart['step'] | null;
   readonly by?: BrowserStart['by'];
+  readonly isCovered?: boolean;
   readonly lend?: Partial<TabLend>;
   readonly error?: string;
   readonly site?: string;
@@ -34,6 +35,7 @@ const cardOf = ({
   key,
   step,
   by = 'hand',
+  isCovered = false,
   lend,
   error,
   site = SITE,
@@ -73,7 +75,7 @@ const cardOf = ({
             url,
             site,
             by,
-            isCovered: false,
+            isCovered,
             step,
             tabId,
             generation: 1,
@@ -86,7 +88,7 @@ const cardOf = ({
             tabId,
             sessionId,
             origin: site,
-            isCovered: false,
+            isCovered,
             lentAt: STARTED_AT,
             lastRead: null,
             canAct: true,
@@ -123,6 +125,7 @@ export const BROWSER_START_CARDS = {
   oneBlock: cardOf({ key: 'one-block', step: null, site: LONG_SITE, task: ONE_BLOCK_BRIEF }),
   signin: cardOf({ key: 'signin', step: 'waiting', lend: { isAtSignIn: true } }),
   moved: cardOf({ key: 'moved', step: 'waiting', lend: { place: LONG_SITE } }),
+  wide: cardOf({ key: 'wide', step: 'waiting', isCovered: true, lend: { place: LONG_SITE } }),
   insecure: cardOf({ key: 'insecure', step: 'waiting', lend: { isInsecure: true } }),
   alone: cardOf({
     key: 'alone',

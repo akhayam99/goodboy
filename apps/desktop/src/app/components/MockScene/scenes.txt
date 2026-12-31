@@ -278,6 +278,7 @@ browser-start-moved
 browser-start-old-brief
 browser-start-one-block
 browser-start-signin
+browser-start-wide
 browser-steps
 browser-steps-ask
 browser-steps-ask-narrow
