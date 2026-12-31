@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { hasForeignPath } from './hasForeignPath';
 import { withoutOutsidePaths } from './withoutOutsidePaths';
 
-const HOME = ['', 'Users', 'ada', 'ledger-core', 'refund.ts'].join('/');
+const ADA = ['', 'Users', 'ada'].join('/');
+const HOME = `${ADA}/ledger-core/refund.ts`;
 
 describe('a path outside the repository', () => {
   it.each([
@@ -17,9 +18,34 @@ describe('a path outside the repository', () => {
     ['/home/ada/keys.txt'],
     ['/private/tmp/keys'],
     ['C:\\work\\refund.ts'],
+    ['/data/ledger/keys.txt'],
+    ['/run/secrets/key'],
+    ['/proc/1/environ'],
+    ['$HOME/.ssh/id_rsa'],
+    ['../../other/keys.txt'],
+    ['../../../other/keys.txt'],
+    [`${ADA}/My Files/Northwind/keys.txt`],
+    [`${ADA}/My Old Files/Northwind Ltd/keys.txt:12`],
+    [`${ADA}/Files/my keys.txt`],
+    ['/home/ada/my files/keys.pem'],
+    ['C:\\Users\\Ada Teller\\Northwind\\keys.txt'],
   ])('finds and leaves out %s', (path) => {
     expect(hasForeignPath({ text: `See ${path} there`, known: '' })).toBe(true);
     expect(withoutOutsidePaths({ text: `See ${path} there` })).toBe('See (a path left out) there');
+  });
+
+  it.each([
+    [`${ADA}/ledger and src/refund.ts`, 'and src/refund.ts'],
+    [`${ADA}/ledger. Then src/refund.ts`, 'Then src/refund.ts'],
+    [`${ADA}/ledger, Refund.ts`, 'Refund.ts'],
+    [`${ADA}/keys.txt src/refund.ts`, 'src/refund.ts'],
+    [`${ADA}/My Files/keys.txt Refund.ts`, 'Refund.ts'],
+    [`${ADA}/ledger refund.total is wrong`, 'refund.total is wrong'],
+    [`${ADA}/ledger\nsrc/refund.ts`, 'src/refund.ts'],
+    ['/etc/ledger src/refund.ts', 'src/refund.ts'],
+  ])('eats no word after the path in %j', (text, rest) => {
+    expect(withoutOutsidePaths({ text })).toMatch(/^\(a path left out\)[\s\S]/);
+    expect(withoutOutsidePaths({ text }).endsWith(rest)).toBe(true);
   });
 
   it.each([['/home/refunds'], ['/private/ledger'], ['/app/refunds'], ['/users/12/refunds']])(

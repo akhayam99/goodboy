@@ -13,13 +13,15 @@ type FolderParams = {
   readonly text: string;
   readonly folder: string;
   readonly name: string;
+  readonly isBare?: boolean;
 };
 
 const HOME = /^\/(?:home|Users)\/[^/]{1,64}(?=\/)/;
 const SIGN = /[.*+?^${}()|[\]\\]/g;
 
-const withNamedFolder = ({ text, folder, name }: FolderParams): string => {
-  const whole = `(?<![\\p{L}\\p{N}_-])${folder.replace(SIGN, '\\$&')}(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}])`;
+const withNamedFolder = ({ text, folder, name, isBare = false }: FolderParams): string => {
+  const inside = isBare ? '|/' : '';
+  const whole = `(?<![\\p{L}\\p{N}_-])${folder.replace(SIGN, '\\$&')}(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}]${inside})`;
   return text.replace(new RegExp(whole, 'gu'), () => name);
 };
 
@@ -34,7 +36,7 @@ export const bugWithoutPathsOf = ({ finding, projects }: Params): ToldFinding =>
     }
     const named = folders.reduce((said, one) => withNamedFolder({ text: said, ...one }), text);
     const marked = [...homes].reduce(
-      (said, folder) => withNamedFolder({ text: said, folder, name: `${folder}/` }),
+      (said, folder) => withNamedFolder({ text: said, folder, name: `${folder}/`, isBare: true }),
       named,
     );
     return withoutOutsidePaths({ text: marked });

@@ -26,6 +26,10 @@ describe('a finding without the folders of this computer', () => {
     expect(plainOf(cause)).toBe(plain);
   });
 
+  it('leaves a folder of the repository that is called like the home', () => {
+    expect(plainOf(`See .${HOME}/x.txt`)).toBe(`See .${HOME}/x.txt`);
+  });
+
   it.each([[`${ROOT}-old/keys.txt`], [`${ROOT}.bak/keys.txt`], [HOME]])(
     'takes out %s, which is no project',
     (path) => {
