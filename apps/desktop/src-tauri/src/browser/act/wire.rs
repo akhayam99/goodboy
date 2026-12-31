@@ -31,6 +31,7 @@ pub(crate) struct Ask {
     pub(crate) to: Option<String>,
     pub(crate) fields: Vec<AskField>,
     pub(crate) more_fields: usize,
+    pub(crate) is_replacing: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -129,6 +130,7 @@ mod tests {
                     value: "Acme".into(),
                 }],
                 more_fields: 11,
+                is_replacing: false,
             }),
             is_at_sign_in: false,
             is_away: false,
@@ -147,7 +149,7 @@ mod tests {
                 "ask": {
                     "id": "ask-1", "kind": "click", "label": "Send invoice", "text": null,
                     "askedAt": 2000, "also": "Submit", "to": "/billing", "fields": [{ "label": "Customer", "value": "Acme" }],
-                    "moreFields": 11
+                    "moreFields": 11, "isReplacing": false
                 },
                 "isAtSignIn": false,
                 "isAway": false,

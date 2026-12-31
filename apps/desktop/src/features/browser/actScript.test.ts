@@ -17,6 +17,11 @@ type FillParams = IdParams & {
   readonly value: string;
 };
 
+type TypeParams = NameParams & {
+  readonly text: string;
+  readonly to: string;
+};
+
 type LinkParams = {
   readonly link: Element;
 };
@@ -253,6 +258,191 @@ describe('the page reacting to the press', () => {
 
     expect((await act({ op: 'choose', name: 'Status' })).error).toBe('changed');
     expect(Reflect.get(status, 'value')).toBe('Open');
+  });
+});
+
+const HELD = 'The first line\nand the second';
+
+const typeIn = async ({ name, text, to }: TypeParams): Promise<Answer> => {
+  const ref = await refOf({ name });
+  const { bound = '' } = await run({ op: 'facts', ref });
+  return run({ op: 'type', ref, expect: bound, text, to });
+};
+
+const typeLikeTheEngine = (command: string, isShown: boolean, text = ''): boolean => {
+  const field = document.activeElement;
+  if (isShown || !(field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement)) {
+    return false;
+  }
+  const [from, till] = [field.selectionStart ?? 0, field.selectionEnd ?? 0];
+  const written = command === 'delete' ? '' : text;
+  field.value = `${field.value.slice(0, from)}${written}${field.value.slice(till)}`;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  return true;
+};
+
+describe('typing in a field that holds text', () => {
+  beforeEach(() => {
+    showHtml({
+      html: `<textarea id="about" aria-label="Description">${HELD}</textarea>
+        <textarea id="empty" aria-label="Comment"></textarea>
+        <input id="pass" type="password" aria-label="Phrase" value="hunter2">`,
+    });
+    byId({ id: 'pass' }).style.display = 'none';
+    Object.defineProperty(Object.getPrototypeOf(document), 'execCommand', {
+      configurable: true,
+      value: typeLikeTheEngine,
+    });
+    Object.defineProperty(HTMLElement.prototype, 'isContentEditable', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getAttribute('contenteditable') === 'true';
+      },
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(Object.getPrototypeOf(document), 'execCommand');
+    Reflect.deleteProperty(HTMLElement.prototype, 'isContentEditable');
+  });
+
+  const heldIn = (id: string): unknown => Reflect.get(byId({ id }), 'value');
+
+  it.each(['Northwind 42', '\n', ''])(
+    'leaves it as it was when nobody said how: %j',
+    async (text) => {
+      expect((await typeIn({ name: 'Description', text, to: '' })).error).toBe('holds_text');
+      expect(heldIn('about')).toBe(HELD);
+    },
+  );
+
+  it('writes after what it holds and reads the whole field back', async () => {
+    const { field } = await typeIn({ name: 'Description', text: '\nand a third', to: 'end' });
+
+    expect(heldIn('about')).toBe(`${HELD}\nand a third`);
+    expect(field).toEqual({
+      text: `${HELD}\nand a third`,
+      characters: HELD.length + 12,
+      isAsTyped: true,
+    });
+  });
+
+  it('keeps the line end before what it adds and does not call that a change', async () => {
+    fill({ id: 'about', value: `${HELD}\n` });
+    const { field } = await typeIn({ name: 'Description', text: 'and a third', to: 'end' });
+
+    expect(heldIn('about')).toBe(`${HELD}\nand a third`);
+    expect(field).toMatchObject({ isAsTyped: true });
+  });
+
+  it('leaves a rich field alone when all it holds is a picture', async () => {
+    const rich = document.createElement('div');
+    rich.setAttribute('contenteditable', 'true');
+    rich.setAttribute('role', 'textbox');
+    rich.setAttribute('aria-label', 'Summary');
+    rich.innerHTML = '<img alt="">';
+    byId({ id: 'about' }).after(rich);
+    const ref = await refOf({ name: 'Summary' });
+    const { bound = '', control } = await run({ op: 'facts', ref });
+
+    expect(control).toMatchObject({ holds: 0, holdsMore: true });
+    expect((await run({ op: 'type', ref, expect: bound, text: 'x', to: '' })).error).toBe(
+      'holds_text',
+    );
+    expect(rich.innerHTML).toBe('<img alt="">');
+  });
+
+  it('hands back no field when the page drew it again', async () => {
+    const comment = byId({ id: 'empty' });
+    comment.addEventListener('input', () => comment.replaceWith(comment.cloneNode()));
+
+    const answer = await typeIn({ name: 'Comment', text: 'Hello', to: '' });
+    expect(answer.error).toBeUndefined();
+    expect(answer.field).toBeUndefined();
+  });
+
+  it('writes in place of it only when told to', async () => {
+    const { field } = await typeIn({ name: 'Description', text: 'Northwind 42', to: 'all' });
+
+    expect(heldIn('about')).toBe('Northwind 42');
+    expect(field).toMatchObject({ text: 'Northwind 42', isAsTyped: true });
+  });
+
+  it('empties it when told to', async () => {
+    const { field } = await typeIn({ name: 'Description', text: '', to: 'all' });
+
+    expect(heldIn('about')).toBe('');
+    expect(field).toEqual({ text: '', characters: 0, isAsTyped: true });
+  });
+
+  it('types in an empty field with nothing to say about it', async () => {
+    expect(await typeIn({ name: 'Comment', text: 'Hello', to: '' })).toMatchObject({
+      field: { text: 'Hello' },
+    });
+  });
+
+  it('says what is really there when the page changed what was typed', async () => {
+    const comment = byId({ id: 'empty' });
+    comment.addEventListener('input', () => fill({ id: 'empty', value: 'Hel' }));
+
+    expect((await typeIn({ name: 'Comment', text: 'Hello', to: '' })).field).toEqual({
+      text: 'Hel',
+      characters: 3,
+      isAsTyped: false,
+    });
+  });
+
+  it('keeps the spaces around a text and says when the page changed one', async () => {
+    const { field } = await typeIn({ name: 'Comment', text: '  a\nb \n', to: '' });
+    expect(field).toEqual({ text: '  a\nb \n', characters: 7, isAsTyped: true });
+
+    byId({ id: 'about' }).addEventListener('input', () => fill({ id: 'about', value: 'a b' }));
+    const changed = await typeIn({ name: 'Description', text: 'a\nb', to: 'all' });
+    expect(changed.field).toEqual({ text: 'a b', characters: 3, isAsTyped: false });
+  });
+
+  it('sends a bounded text with its real length', async () => {
+    fill({ id: 'about', value: 'a'.repeat(600_000) });
+    const ref = await refOf({ name: 'Description' });
+    const { controls = [] } = await run({ op: 'controls', ref });
+    const { control } = await run({ op: 'facts', ref });
+
+    expect(controls[0]).toMatchObject({ holds: 600_000, value: 'a'.repeat(64_000) });
+    expect(control).toMatchObject({ holds: 600_000, whole: 'a'.repeat(64_000) });
+  });
+
+  it('gives no text of a control that is no longer on screen', async () => {
+    const ref = await refOf({ name: 'Description' });
+    byId({ id: 'about' }).style.visibility = 'hidden';
+
+    expect(await run({ op: 'controls', ref })).toMatchObject({ error: 'gone' });
+  });
+
+  it('gives all the text of one control and says how much the list left out', async () => {
+    fill({ id: 'about', value: LONG });
+    const { controls: listed = [] } = await run({ op: 'controls' });
+    const about = listed.find((control) => control.name === 'Description');
+    const ref = String(about?.ref);
+    const { controls: whole = [] } = await run({ op: 'controls', ref });
+
+    expect(about).toMatchObject({ holds: 400, value: 'a'.repeat(200) });
+    expect(whole).toHaveLength(1);
+    expect(whole[0]).toMatchObject({ ref, value: LONG });
+  });
+
+  it('never gives the text or the length of a password', async () => {
+    byId({ id: 'pass' }).style.display = '';
+    const ref = await refOf({ name: 'Phrase' });
+    const { controls = [] } = await run({ op: 'controls', ref });
+
+    expect(controls[0]).toMatchObject({ holds: 0, value: '' });
+  });
+
+  it('says a control that left is gone', async () => {
+    const ref = await refOf({ name: 'Comment' });
+    byId({ id: 'empty' }).remove();
+
+    expect((await run({ op: 'controls', ref })).error).toBe('gone');
   });
 });
 

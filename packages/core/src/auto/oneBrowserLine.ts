@@ -1,0 +1,2 @@
+export const ONE_BROWSER_LINE =
+  "The browser beside the chat is the only browser for a page the person can see. Never open or drive another one on this computer, with a window or hidden, and never use its mouse, keyboard, clipboard or system scripts to get round what the browser beside the chat cannot do: say in one sentence what it cannot do and stop there. A project's own headless tests may run.";

@@ -266,6 +266,54 @@ describe('gh api through the flags', () => {
   });
 });
 
+describe('the only browser', () => {
+  it.each(['scout', 'reviewer', 'implementer', 'git'] as const)(
+    'denies a %s a second browser, the clipboard and system scripts',
+    (role) => {
+      const { denied } = roleToolFlagsOf({ role, isWindows: false });
+      for (const command of [
+        'osascript -e \'tell application "System Events" to keystroke "v"\'',
+        'open https://acme.test',
+        'open -a Safari https://acme.test',
+        'pbcopy',
+        'npx playwright open https://acme.test',
+        'npx playwright test --headed',
+        'pnpm exec playwright open https://acme.test',
+        'node_modules/.bin/playwright codegen',
+        'npx playwright@1.50.0 open https://acme.test',
+        'npx playwright@1.50.0 codegen',
+        'npx playwright@1.50.0 test --headed',
+        'npx playwright@1.50.0 test orders.spec.ts --ui',
+        'pnpm dlx playwright@latest test --debug',
+        'npx playwright test orders.spec.ts --ui',
+        'yarn playwright test --debug',
+        '/usr/bin/open https://acme.test',
+        'xdg-open https://acme.test',
+      ]) {
+        expect(
+          denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(true);
+      }
+      for (const command of [
+        'npx playwright test',
+        'npx playwright test --update-snapshots',
+        'npx playwright@1.50.0 test orders.spec.ts',
+        'git log --grep "Run playwright without --headed"',
+        'git log --grep "Run playwright tests without --headed"',
+        'git log --grep "Fix playwright opening two pages"',
+        'pnpm test',
+        'openssl version',
+      ]) {
+        expect(
+          denied.some((pattern) => globOf({ pattern }).test(command)),
+          command,
+        ).toBe(false);
+      }
+    },
+  );
+});
+
 const PROTOCOL_RS = new URL(
   '../../../../apps/desktop/src-tauri/src/query_bridge/protocol.rs',
   import.meta.url,

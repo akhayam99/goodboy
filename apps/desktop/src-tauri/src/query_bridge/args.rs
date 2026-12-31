@@ -15,6 +15,10 @@ pub(super) fn required_text(args: &Args, key: &str) -> Result<String, BridgeErro
     optional_text(args, key).ok_or_else(|| format!("--{} must not be empty", key).into())
 }
 
+pub(super) fn is_flagged(args: &Args, key: &str) -> bool {
+    args.get(key).and_then(Value::as_bool).unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

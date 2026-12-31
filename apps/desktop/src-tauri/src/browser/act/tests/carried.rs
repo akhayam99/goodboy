@@ -191,6 +191,7 @@ fn the_row_says_that_pressing_will_ask_or_can_never_be_done() {
             control: &read(opener(json!([carrier]))),
             origin: ORIGIN,
             lang: "en",
+            is_whole: false,
         })
     };
     let sends = row(submit("Send payout", "https://acme.test/payouts"));

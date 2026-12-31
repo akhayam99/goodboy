@@ -70,6 +70,7 @@ const lendOf = ({
     also: null,
     to: null,
     moreFields: 0,
+    isReplacing: false,
     fields: [],
   },
   ...patch,

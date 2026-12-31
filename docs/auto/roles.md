@@ -285,7 +285,7 @@ reads (`jobCapabilitiesOf`, `roleHasCapability`).
 
 `roleToolFlagsOf` turns the set of a job into the Claude flags of its turn. A
 `write` job keeps its tools and takes only the denies (`git push`, the host
-shell, `--no-verify`, an interactive rebase, `gh pr merge`). Every other set gets
+shell, `--no-verify`, an interactive rebase, `gh pr merge`, a second browser, the clipboard and system scripts). Every other set gets
 `--tools Read,Grep,Glob,Bash` and runs in `default` mode, so a command no pattern
 allows is refused. Its `--allowedTools` patterns are the read commands
 (`READ_COMMAND_GRANTS`), the app's read-only query verbs, the check scripts of

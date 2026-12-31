@@ -5,16 +5,8 @@ export {
   AUTO_DELEGATION_DEADLINE_MINUTES,
   AUTO_DELIVERY_ARTIFACT_CHARS,
   AUTO_STALE_DECIDE_MS,
-  AUTO_FACTS_CHARS,
-  AUTO_FACTS_CHECKS_MAX,
-  AUTO_FACTS_COMMITS_MAX,
   AUTO_FACTS_FETCH_MS,
-  AUTO_FACTS_MOUNTS_MAX,
-  AUTO_FACTS_THREAD_CHARS,
-  AUTO_FACTS_THREADS_MAX,
   AUTO_LEAD_EXCHANGES,
-  AUTO_LEDGER_MAX_ARTIFACTS,
-  AUTO_LEDGER_OUTLINE_CHARS,
   AUTO_MAX_RUNNING_CHILDREN,
   AUTO_OUTBOX_CLAIM_MS,
   AUTO_OWNER_LEASE_MS,
@@ -74,6 +66,8 @@ export {
 export { LEND_BROWSER_VERBS, isLendActingRole, isLendReadingRole } from './lendReaders';
 
 export { browserActLineOf } from './browserActLineOf';
+export { ONE_BROWSER_LINE } from './oneBrowserLine';
+export { withoutBrowserActLine } from './withoutBrowserActLine';
 export { browserAskOf, type BrowserAsk } from './browserAskOf';
 export { browserStartOf } from './browserStartOf';
 export { NOT_RESTARTED_REASON, RETIRED_REASON } from './declineReasons';
@@ -175,8 +169,6 @@ export {
 } from './revisionParse';
 
 export {
-  ATTRIBUTION_CLEAN,
-  ATTRIBUTION_LIST_CAP,
   attributeChanges,
   type AttributeChangesParams,
   type AttributedChanges,
@@ -646,17 +638,9 @@ export {
 export { AUTO_WITHDRAWN_REASON } from './AUTO_WITHDRAWN_REASON';
 
 export {
-  GUIDE_CHANGES,
-  GUIDE_CHECKS,
-  GUIDE_DEVIATE_SHAPE,
-  GUIDE_FOLLOW_SHAPE,
-  GUIDE_HOLD_SHAPE,
-  GUIDE_SECTION_CHARS,
   deviatedGuide,
   followedGuide,
-  guideChoiceNamed,
   guideGateOf,
-  guideSectionOf,
   heldGuide,
   parseGuideRecord,
   serializeGuideRecord,

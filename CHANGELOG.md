@@ -12,6 +12,16 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.74.4
+
+This release keeps the Lead's browser work in the browser beside the chat, and its agents no longer wipe the text they find in a field.
+
+### Fixed
+
+- Fixed the Lead opening another browser on your computer for a page you have beside the chat. It works there, and says so when it can't do something. <!-- gb area=agents pr=3027 -->
+- Fixed an agent replacing all the text of a field when it had to add to it. Emptying a field needs your yes. <!-- gb area=agents pr=3027 -->
+- Fixed an agent saying it wrote a text it had not checked. It reads back what the field holds, or says it couldn't. <!-- gb area=agents pr=3027 -->
+
 ## Goodboy v0.74.3
 
 This release makes the card of the Lead's next step readable: what it wants to do, in one sentence and a few short steps.

@@ -96,11 +96,14 @@ const writingTextOf = ({ ask }: AskParams): string => {
   if (ask.text === null) {
     return `write in ${target}`;
   }
-  const count = [...ask.text].length;
-  if (count === 0) {
-    return `clear ${target}`;
+  if (ask.text.trim() === '') {
+    return `empty ${target}`;
   }
-  return `write ${formatInteger(count)} ${count === 1 ? 'character' : 'characters'} in ${target}`;
+  const count = [...ask.text].length;
+  const amount = `${formatInteger(count)} ${count === 1 ? 'character' : 'characters'}`;
+  return ask.isReplacing
+    ? `replace all that is in ${target} with ${amount}`
+    : `write ${amount} in ${target}`;
 };
 
 const askQuestionOf = ({ ask }: AskParams): string => {
@@ -141,6 +144,9 @@ export const moreFieldsTextOf = ({ count }: CountParams): string =>
 
 export const actTextOf = ({ act }: ActParams): string => {
   const field = act.label === '' ? NO_FIELD_NAME : act.label;
+  if (act.kind === 'type' && (act.text ?? '').trim() === '') {
+    return `Emptied ${field}`;
+  }
   if (act.kind === 'type') {
     return `Typed "${act.text ?? ''}" in ${field}`;
   }

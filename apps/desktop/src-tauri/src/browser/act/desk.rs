@@ -1,4 +1,4 @@
-use super::facts::Verb;
+use super::facts::{FieldRead, Verb};
 use super::wire::{ActView, Ask, AskEnd, LastAct};
 use crate::query_bridge::TurnId;
 
@@ -22,6 +22,8 @@ pub(crate) struct Done {
     pub(crate) title: String,
     pub(crate) path: String,
     pub(crate) is_changed: bool,
+    pub(crate) field: Option<FieldRead>,
+    pub(crate) is_unread: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -240,6 +242,7 @@ mod tests {
                 to: None,
                 fields: vec![],
                 more_fields: 0,
+                is_replacing: false,
             },
             planned: planned(),
         }
@@ -330,6 +333,8 @@ mod tests {
             title: "Orders".into(),
             path: "/orders".into(),
             is_changed: true,
+            field: None,
+            is_unread: false,
         };
 
         held.desk().resolve("a1", Resolution::Done(done.clone()));

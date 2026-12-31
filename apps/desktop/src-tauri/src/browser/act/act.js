@@ -134,16 +134,58 @@ const activeOf = () => {
   return active;
 };
 
-const type = (e, text) => {
+const flat = (text) => clean(text, Infinity);
+
+const bare = (text) => text.replace(/\s+/g, '');
+
+const exact = (text) => text.replace(/\r\n?/g, '\n');
+
+const sameFor = (e, to) => {
+  if (!get(e, 'isContentEditable')) return exact;
+  return to === 'end' ? bare : flat;
+};
+
+const readBack = async (e, wanted, read, same) => {
+  await sleep(80);
+  if (!get(e, 'isConnected')) return { ok: true };
+  const text = read(e);
+  const isAsTyped = same(text) === same(wanted);
+  return { ok: true, field: { text: capped(text), characters: [...text].length, isAsTyped } };
+};
+
+const canPlaceCaret = (e, to) => {
+  if (get(e, 'isContentEditable')) {
+    getSelection().selectAllChildren(e);
+    if (to === 'all') return true;
+    if (getSelection().rangeCount === 0) return to === '';
+    getSelection().collapseToEnd();
+    return true;
+  }
+  e.select?.();
+  if (to !== 'end') return true;
+  try {
+    e.setSelectionRange(e.value.length, e.value.length);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const type = async (e, text, to) => {
   if (!isEditable(e)) return { error: 'not_typable' };
+  const held = rawOf(e);
+  if ((held.trim() !== '' || holdsMore(e)) && to === '') return { error: 'holds_text' };
   focusOn(e);
   if (activeOf() !== e) return { error: 'not_focused' };
   const stopped = strictReactionOf();
   if (stopped) return { error: stopped };
-  if (get(e, 'isContentEditable')) getSelection().selectAllChildren(e);
-  else e.select?.();
-  const didType = call(document, 'execCommand', 'insertText', false, text);
-  return didType ? { ok: true } : { error: 'not_typable' };
+  if (!canPlaceCaret(e, to)) return { error: 'no_end' };
+  const didType =
+    text === ''
+      ? call(document, 'execCommand', 'delete')
+      : call(document, 'execCommand', 'insertText', false, text);
+  if (!didType) return { error: 'not_typable' };
+  return readBack(e, to === 'end' ? `${held}${text}` : text, wholeOf, sameFor(e, to));
 };
 
 const choose = (e, option) => {
@@ -159,7 +201,7 @@ const choose = (e, option) => {
   e.value = hit.value;
   e.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
   e.dispatchEvent(new Event('change', { bubbles: true }));
-  return { ok: true };
+  return readBack(e, hit.text, valueOf, flat);
 };
 
 const entered = (e) => {
@@ -225,6 +267,13 @@ const scroll = (e, to) => {
 
 if (op !== 'release' && location.origin !== site) return json({ error: 'away' });
 
+if (op === 'controls' && ref) {
+  if (!target || !isSeen(target)) return json({ page: pageOf(), error: 'gone' });
+  const facts = { ref, ...factsOf(target, true) };
+  const value = capped(wholeOf(target)) || facts.value;
+  return json({ page: pageOf(), controls: [{ ...facts, value }] });
+}
+
 if (op === 'controls') {
   const seen = rootsOf(document)
     .flatMap((r) => queryAll(r, SELECTOR))
@@ -238,7 +287,7 @@ if (op === 'page') return json({ page: pageOf() });
 if (op === 'facts') {
   const page = pageOf();
   if (!target) return json({ page, control: null, bound: '' });
-  const control = { ref, ...factsOf(target) };
+  const control = { ref, ...factsOf(target), whole: capped(wholeOf(target)) };
   return json({ page, control, bound: keep(printOf(target)) });
 }
 
@@ -275,12 +324,12 @@ if (op === 'outline') {
 const before = pageOf();
 const doers = {
   click: () => click(target),
-  type: () => type(target, text),
+  type: () => type(target, text, to),
   choose: () => choose(target, option),
   enter: () => enter(target),
   scroll: () => scroll(target, to),
 };
-const run = doers[op]?.();
+const run = await doers[op]?.();
 if (!run) return json({ error: 'op' });
 if (run.error) return json(run);
 return json({ ...run, before, after: pageOf() });

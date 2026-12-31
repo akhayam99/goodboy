@@ -8,7 +8,7 @@ use super::gate::{error_of, Refusal};
 use super::never::{is_secret_field, never, origin_of_text, NeverParams};
 use super::rule::{needs_ask, AskParams};
 use super::sign_in::is_sign_in_page;
-use super::text::{shown, MAX_LINE_CHARS};
+use super::text::{is_cut, is_masked, shown, whole, MAX_LINE_CHARS};
 use crate::browser::lend::{LendRead, LendWhat, TabLend};
 use crate::browser::lend_read::{at_sign_in, gate as lend_gate, Target};
 use crate::query_bridge::protocol::BridgeError;
@@ -26,6 +26,8 @@ pub(crate) struct ControlRow {
     pub(crate) kind: &'static str,
     pub(crate) name: String,
     pub(crate) value: Option<String>,
+    pub(crate) is_value_cut: bool,
+    pub(crate) is_value_masked: bool,
     pub(crate) options: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
@@ -77,6 +79,7 @@ pub(crate) struct RowParams<'a> {
     pub(crate) control: &'a Control,
     pub(crate) origin: &'a str,
     pub(crate) lang: &'a str,
+    pub(crate) is_whole: bool,
 }
 
 pub(crate) fn row_of(
@@ -84,6 +87,7 @@ pub(crate) fn row_of(
         control,
         origin,
         lang,
+        is_whole,
     }: RowParams<'_>,
 ) -> ControlRow {
     let verb = primary_verb(control);
@@ -96,13 +100,18 @@ pub(crate) fn row_of(
     .is_some();
     let value = match is_secret_field(control) || control.value.is_empty() {
         true => None,
+        false if is_whole => Some(whole(&control.value)),
         false => Some(shown(&control.value, MAX_LINE_CHARS)),
     };
+    let is_value_cut = value.is_some() && is_cut(&control.value, control.holds, is_whole);
+    let is_value_masked = value.is_some() && is_masked(&control.value);
     ControlRow {
         r#ref: control.reference.clone(),
         kind: kind_of(control),
         name: shown(&control.name, MAX_LINE_CHARS),
         value,
+        is_value_cut,
+        is_value_masked,
         options: control
             .options
             .iter()
@@ -124,6 +133,7 @@ pub(crate) struct Listing<'a> {
     pub(crate) tab_id: &'a str,
     pub(crate) session_id: &'a str,
     pub(crate) role: &'a str,
+    pub(crate) reference: Option<&'a str>,
 }
 
 fn lend_once_loaded(env: &Env<'_>, target: &Target<'_>) -> Result<TabLend, BridgeError> {
@@ -148,6 +158,7 @@ pub(crate) fn controls(
         tab_id,
         session_id,
         role,
+        reference,
     }: Listing<'_>,
 ) -> Result<ControlsAnswer, BridgeError> {
     let target = Target {
@@ -167,7 +178,7 @@ pub(crate) fn controls(
     live_here().ok_or_else(|| refused(Refusal::SiteLeft))?;
     let script = Script {
         op: "controls",
-        reference: "",
+        reference: reference.unwrap_or_default(),
         text: "",
         option: "",
         to: "",
@@ -185,6 +196,9 @@ pub(crate) fn controls(
         .ok_or_else(|| refused(Refusal::SiteLeft))?;
     if env.registry.navigation_of(tab_id) != navigation {
         return Err(refused(Refusal::Moved));
+    }
+    if list.error.is_some() {
+        return Err(refused(Refusal::Gone));
     }
     let is_at_sign_in = is_sign_in_page(&list.page.url, list.page.has_password);
     let is_same_lend = change(env, tab_id, |held| {
@@ -216,6 +230,7 @@ pub(crate) fn controls(
                 control,
                 origin: &lend.origin,
                 lang: &list.page.lang,
+                is_whole: reference.is_some(),
             })
         })
         .collect();
@@ -289,6 +304,7 @@ mod tests {
                 control: found,
                 origin: ORIGIN,
                 lang: "",
+                is_whole: false,
             });
             assert_eq!(row.value, None);
             assert!(row.is_disabled);
@@ -305,10 +321,34 @@ mod tests {
             control: &found,
             origin: ORIGIN,
             lang: "",
+            is_whole: false,
         });
 
         assert_eq!(row.name.chars().count(), 200);
+        assert!(row.is_value_masked);
         assert!(!row.value.expect("a value").contains("abcdefghijklmnop"));
+    }
+
+    #[test]
+    fn says_when_a_long_value_is_cut_and_gives_it_whole_when_asked_for() {
+        let text = format!("First line\n{}", "a".repeat(400));
+        let mut found = control("textarea", "", "", "Description");
+        found.is_editable = true;
+        found.holds = text.chars().count();
+        found.value = text.clone();
+        let row = |is_whole| {
+            row_of(RowParams {
+                control: &found,
+                origin: ORIGIN,
+                lang: "",
+                is_whole,
+            })
+        };
+
+        assert!(row(false).is_value_cut);
+        assert_eq!(row(false).value.expect("a value").chars().count(), 200);
+        assert!(!row(true).is_value_cut);
+        assert_eq!(row(true).value, Some(text));
     }
 
     #[test]
@@ -322,7 +362,8 @@ mod tests {
             !row_of(RowParams {
                 control: &link,
                 origin: ORIGIN,
-                lang: ""
+                lang: "",
+                is_whole: false,
             })
             .asks
         );
@@ -330,7 +371,8 @@ mod tests {
             row_of(RowParams {
                 control: &send,
                 origin: ORIGIN,
-                lang: ""
+                lang: "",
+                is_whole: false,
             })
             .asks
         );
@@ -348,7 +390,8 @@ mod tests {
             row_of(RowParams {
                 control: &away,
                 origin: ORIGIN,
-                lang: ""
+                lang: "",
+                is_whole: false,
             })
             .is_disabled
         );
@@ -356,7 +399,8 @@ mod tests {
             row_of(RowParams {
                 control: &file,
                 origin: ORIGIN,
-                lang: ""
+                lang: "",
+                is_whole: false,
             })
             .is_disabled
         );
@@ -371,7 +415,8 @@ mod tests {
             row_of(RowParams {
                 control: &status,
                 origin: ORIGIN,
-                lang: ""
+                lang: "",
+                is_whole: false,
             })
             .options
             .len(),
@@ -385,6 +430,7 @@ mod tests {
             control: &control("button", "", "", "Save"),
             origin: ORIGIN,
             lang: "",
+            is_whole: false,
         });
         let value = serde_json::to_value(&row).expect("encodes");
         let mut keys: Vec<&str> = value
@@ -401,6 +447,8 @@ mod tests {
                 "asks",
                 "isDisabled",
                 "isOn",
+                "isValueCut",
+                "isValueMasked",
                 "kind",
                 "name",
                 "options",

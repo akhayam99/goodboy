@@ -427,6 +427,7 @@ const BROWSER_LEND: BrowserLend = {
     to: null,
     fields: [],
     moreFields: 0,
+    isReplacing: false,
   },
 };
 

@@ -1,7 +1,10 @@
-use crate::util::redact::redact_text;
+use crate::util::redact::{redact_text, MASK};
 
 pub(crate) const MAX_LINE_CHARS: usize = 200;
 pub(crate) const MAX_BLOCK_CHARS: usize = 5_000;
+pub(crate) const MAX_WHOLE_CHARS: usize = 60_000;
+pub(crate) const AT_END: &str = "end";
+pub(crate) const IN_PLACE_OF_ALL: &str = "all";
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum TextRefusal {
@@ -21,7 +24,7 @@ pub(crate) fn checked_text(text: &str, is_multiline: bool) -> Result<String, Tex
     if !is_multiline && text.contains(['\n', '\r']) {
         return Err(TextRefusal::NotOneLine);
     }
-    if redact_text(text) != text {
+    if is_masked(text) {
         return Err(TextRefusal::Secret);
     }
     Ok(text.to_string())
@@ -39,6 +42,43 @@ pub(crate) fn shown(text: &str, cap: usize) -> String {
 
 pub(crate) fn shown_block(text: &str) -> String {
     redact_text(text).chars().take(MAX_BLOCK_CHARS).collect()
+}
+
+pub(crate) fn whole(text: &str) -> String {
+    redact_text(text).chars().take(MAX_WHOLE_CHARS).collect()
+}
+
+fn is_unseen(letter: char) -> bool {
+    letter.is_whitespace()
+        || matches!(
+            letter,
+            '\u{ad}'
+                | '\u{200b}'..='\u{200f}'
+                | '\u{2060}'..='\u{2064}'
+                | '\u{2800}'
+                | '\u{3164}'
+                | '\u{feff}'
+        )
+}
+
+pub(crate) fn is_blank(text: &str) -> bool {
+    text.chars().all(is_unseen)
+}
+
+pub(crate) fn is_masked(text: &str) -> bool {
+    redact_text(text) != text
+}
+
+pub(crate) fn has_mask(text: &str) -> bool {
+    text.contains(MASK)
+}
+
+pub(crate) fn is_cut(text: &str, holds: usize, is_whole: bool) -> bool {
+    if is_whole {
+        return text.chars().count().min(MAX_WHOLE_CHARS) < holds;
+    }
+    let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    line.chars().count().min(MAX_LINE_CHARS) < holds
 }
 
 #[cfg(test)]
@@ -99,6 +139,39 @@ mod tests {
         ] {
             assert_eq!(checked_text(text, true), Err(TextRefusal::Secret), "{text}");
         }
+    }
+
+    #[test]
+    fn a_text_nobody_can_see_is_blank() {
+        for text in [
+            "",
+            " \n",
+            "\u{feff}",
+            "\u{200b}",
+            " \u{2060}\u{200d}\n",
+            "\u{2800}\u{3164}",
+        ] {
+            assert!(is_blank(text), "{text:?}");
+        }
+        for text in ["a", "\u{200b}a", ".", "***"] {
+            assert!(!is_blank(text), "{text:?}");
+        }
+    }
+
+    #[test]
+    fn a_masked_value_is_not_called_cut_when_all_of_it_was_read() {
+        let text = "First line\npassword: hunter2hunter2\nLast line";
+        let holds = text.chars().count();
+
+        assert!(is_masked(text));
+        assert!(has_mask(&whole(text)));
+        assert!(!is_cut(text, holds, true));
+        assert!(is_cut(&"a".repeat(200), 400, false));
+        assert!(is_cut(
+            &"a".repeat(MAX_WHOLE_CHARS + 1),
+            MAX_WHOLE_CHARS + 1,
+            true
+        ));
     }
 
     #[test]

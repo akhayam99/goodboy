@@ -190,7 +190,7 @@ lend.
 `browser_act_answer` gives the person's yes or no to an ask (`ask-gone` for an
 old one). The wire carries `canAct`, `isActSupported`, `lastAct`, `ask`,
 `isAtSignIn`, `isAway`, `place`, `isInsecure`, `isReady`, `generation` and `askEnd` on the lend and on `browser://tab-lend`. An ask
-also carries `also`, `to` and `moreFields`. A navigation clears `isAtSignIn`, and the next
+also carries `also`, `to`, `moreFields` and `isReplacing`. A navigation clears `isAtSignIn`, and the next
 look, about a second later, sets it again on a sign in page. While the tab is away, only the ready look reads that page, for its
 address and a password field.
 
@@ -305,6 +305,28 @@ set and is not one of the six we have words for, every link asks. Enter in a
 same origin GET form asks when the form's action carries a risky whole word. A
 select or a tick with any of those hooks asks even inside a form with a submit
 control.
+
+Typing never empties a field by itself. A field that holds text answers with a refusal and
+stays as it was, until the agent says `--add` (the caret goes to the end) or `--replace` (all
+of it is selected). A rich field that holds a picture, a table, a video or a mention counts as
+holding something too (`holdsMore`), and replacing that asks. Rust checks this on the facts
+(`holds`, the count of characters) and `act.js` checks it again on the field at the moment it
+types (`holds_text`). A text nobody can see (spaces, line ends, zero width characters) is
+refused, except with `--replace`: that empties the field and always asks, whatever the form. An
+email or number field has no caret to place, so there only `--replace` works.
+
+A value that looks like a secret reaches the agent as `***` with `isValueMasked`. Replacing
+such a field asks, and a new text with `***` in it is refused, so the mask never lands on the
+real value.
+
+`type` and `choose` read the field back 80 ms after and answer with what it holds, how many
+characters, and `isAsTyped`, which is false when the page changed the text. A plain field is
+compared letter by letter. In a rich field spaces do not count, since the page lays them out. When the page moved on or drew the field again in between, the act is
+still done, nothing was read, and the answer says so in `next`. The list of `controls` cuts a value at 200 characters and says so
+(`isValueCut`); `controls --ref <ref>` gives one visible control with all its text, up to 60,000
+characters. Past that `isValueCut` stays true, the answer of an act says `isCut`,
+and replacing such a text asks. A secret field gives no text and a count of zero.
+`popup::tests::native_tests` proves it in real WebKit, on a text area and on a rich field.
 
 Typing into a named field of a form with a submit button acts at once, because nothing is
 sent yet. A page can still read each letter as it lands, so length asks too

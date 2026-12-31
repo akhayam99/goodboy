@@ -56,6 +56,7 @@ const askOf = (patch: Partial<BrowserLendAsk>): BrowserLendAsk => ({
   also: null,
   to: null,
   moreFields: 0,
+  isReplacing: false,
   fields: [],
   ...patch,
 });
@@ -174,6 +175,7 @@ describe('the last act on the line', () => {
       { at: AT, kind: 'type', label: 'Customer', text: 'Northwind 42' } as const,
       'Typed "Northwind 42" in Customer',
     ],
+    [{ at: AT, kind: 'type', label: 'Description', text: '' } as const, 'Emptied Description'],
     [{ at: AT, kind: 'click', label: 'Open filters', text: null } as const, 'Pressed Open filters'],
     [
       { at: AT, kind: 'choose', label: 'Date range', text: 'Last 7 days' } as const,
@@ -286,7 +288,8 @@ describe('an ask on the line', () => {
   it.each([
     ['é'.repeat(1_240), 'write 1,240 characters in "Comment"'],
     ['👍', 'write 1 character in "Comment"'],
-    ['', 'clear "Comment"'],
+    ['', 'empty "Comment"'],
+    ['\n', 'empty "Comment"'],
   ])('says how many characters go into which field: %#', (text, words) => {
     const ask = askOf({ kind: 'type', label: 'Comment', text });
     show(lendOf({ ask }));
@@ -295,6 +298,24 @@ describe('an ask on the line', () => {
     expect(lendWaitingTextOf({ lend: lendOf({ ask }) })).toBe(
       `The Scout asks to ${words} on acme.test`,
     );
+  });
+
+  it('says that a text takes the place of all the field holds', () => {
+    show(
+      lendOf({
+        ask: askOf({ kind: 'type', label: 'Comment', text: 'Northwind', isReplacing: true }),
+      }),
+    );
+
+    expect(lineText()).toBe(
+      'Your turn: let the Scout replace all that is in "Comment" with 9 characters?',
+    );
+  });
+
+  it('draws no empty box for a field it asks to empty', () => {
+    show(lendOf({ ask: askOf({ kind: 'type', label: 'Comment', text: '\n', isReplacing: true }) }));
+
+    expect(document.querySelector('[data-browser-ask-text]')).toBeNull();
   });
 
   it('shows what a page wrote as plain text', () => {

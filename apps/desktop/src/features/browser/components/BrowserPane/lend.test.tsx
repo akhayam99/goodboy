@@ -456,6 +456,7 @@ describe('the lend line', () => {
           to: null,
           fields: [],
           moreFields: 0,
+          isReplacing: false,
         },
       },
     ];

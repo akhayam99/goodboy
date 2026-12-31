@@ -21,6 +21,10 @@ impl Verb {
         }
     }
 
+    pub(crate) fn writes(self) -> bool {
+        matches!(self, Verb::Type | Verb::Choose)
+    }
+
     pub(crate) fn from_word(word: &str) -> Option<Self> {
         match word {
             "click" => Some(Verb::Click),
@@ -62,6 +66,9 @@ pub(crate) struct Control {
     pub(crate) kind: String,
     pub(crate) name: String,
     pub(crate) value: String,
+    pub(crate) holds: usize,
+    pub(crate) holds_more: bool,
+    pub(crate) whole: String,
     pub(crate) options: Vec<String>,
     pub(crate) is_on: bool,
     pub(crate) is_disabled: bool,
@@ -98,6 +105,7 @@ pub(crate) struct PageFacts {
 pub(crate) struct ControlList {
     pub(crate) page: PageFacts,
     pub(crate) controls: Vec<Control>,
+    pub(crate) error: Option<String>,
     pub(crate) is_cut: bool,
 }
 
@@ -109,10 +117,19 @@ pub(crate) struct ControlRead {
     pub(crate) bound: String,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct FieldRead {
+    pub(crate) text: String,
+    pub(crate) characters: usize,
+    pub(crate) is_as_typed: bool,
+}
+
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub(crate) struct ActOutcome {
     pub(crate) ok: bool,
+    pub(crate) field: Option<FieldRead>,
     pub(crate) error: Option<String>,
     pub(crate) is_changed: bool,
     pub(crate) before: PageFacts,

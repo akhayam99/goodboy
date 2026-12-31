@@ -1,3 +1,4 @@
+import { ONE_BROWSER_LINE } from '@goodboy/core/auto';
 import { queryCallOf } from '@goodboy/core/query-call';
 
 export type LentTabLine = {
@@ -24,8 +25,10 @@ export type LendGuardParams = {
 const LEAD_LINE =
   'You can work in the browser beside the chat. Start a scout with `browser` set to the address, for example {"job":"scout","browser":"https://acme.test","goal":"<one sentence of at most 20 words>","outline":["<at most 5 steps of at most 10 words, naming every change>"],"brief":"..."}. The person clicks once. They read `goal` and `outline`, so write both in their language. Never say you cannot use the browser. When the person names the browser, use it and not another command. One scout works there at a time. The tab opens at the whole address only when the latest message of the person holds it: else name the page in the brief. No agent can attach, upload or download a file there, type a password, code or card, or open another site: say so first, with what they do by hand, and start no scout for that part, even when the person expects it to work.';
 
-const LEAD_OFF_LINE =
-  'Working in the browser is not available on this computer. When the person asks for it, say so.';
+const NO_WINDOW_LINE =
+  "Never open or drive a browser window on this computer, and never use its mouse, keyboard, clipboard or system scripts for work in a page. A project's own headless tests may run.";
+
+const LEAD_OFF_LINE = `Working in the browser is not available on this computer. When the person asks for it, say so. ${NO_WINDOW_LINE}`;
 
 type ReaderParams = Pick<LendGuardParams, 'isWindows'>;
 
@@ -44,6 +47,7 @@ type LeadParams = Pick<LendGuardParams, 'lent' | 'open'>;
 
 const leadLinesOf = ({ lent, open }: LeadParams): ReadonlyArray<string> => [
   LEAD_LINE,
+  ONE_BROWSER_LINE,
   ...(open.length === 0
     ? []
     : [`Open tabs: ${open.map((tab) => `${tab.tabId} on ${tab.host}`).join(', ')}.`]),
@@ -65,11 +69,11 @@ export const buildLendGuard = ({
     return canWork ? leadLinesOf({ lent, open }).join('\n') : LEAD_OFF_LINE;
   }
   const canRead = audience === 'reader' && lent.length > 0;
-  if (!canWork) {
-    return canRead ? readerLineOf({ isWindows }) : '';
-  }
   if (audience === 'plain') {
-    return PLAIN_LINE;
+    return canWork ? PLAIN_LINE : '';
   }
-  return canRead ? `${readerLineOf({ isWindows })}\n${NEEDS_LINE}` : NEEDS_LINE;
+  return [
+    ...(canRead ? [readerLineOf({ isWindows })] : []),
+    ...(canWork ? [NEEDS_LINE, ONE_BROWSER_LINE] : [NO_WINDOW_LINE]),
+  ].join('\n');
 };

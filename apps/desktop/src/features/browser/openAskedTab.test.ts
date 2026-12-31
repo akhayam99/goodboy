@@ -56,6 +56,7 @@ const askingOf = ({ id }: IdParams): BrowserLend => ({
     also: null,
     to: null,
     moreFields: 0,
+    isReplacing: false,
     fields: [],
   },
 });

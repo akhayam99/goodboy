@@ -89,6 +89,21 @@ const ORDERS: &str = r#"<!doctype html><html lang=en><title>Harborline orders</t
 <script>window.pressed=0;
 more.onclick=()=>{pressed+=1;more.setAttribute('aria-expanded',String(pressed%2===1))}</script>"#;
 
+const NOTES: &str = r#"<!doctype html><html lang=en><title>Harborline notes</title>
+<form action="/notes" method=post><label for=about>Description</label>
+<textarea id=about style="display:block;width:300px;height:80px">First line
+Second line</textarea>
+<div id=rich contenteditable=true role=textbox aria-label="Summary" style="width:300px;height:60px"><p>Old summary</p></div>
+<div id=shot contenteditable=true role=textbox aria-label="Screenshot" style="width:300px;height:60px"><p><img alt="" width=20 height=20 src="data:image/gif;base64,R0lGODlhAQABAAAAACw="></p></div>
+<div id=blank contenteditable=true role=textbox aria-label="Reply" style="width:300px;height:60px"><p><br></p></div>
+<label for=lines>Steps</label><textarea id=lines style="display:block;width:300px;height:60px">One
+</textarea>
+<label for=token>Setup</label><textarea id=token style="display:block;width:300px;height:60px">password: hunter2hunter2</textarea>
+<label for=jump>Jump</label><input id=jump style="display:block;width:300px;height:30px" oninput="location.assign('/order-42')">
+<label for=mail>Address</label><input id=mail type=email value="a@acme.test" style="display:block;width:300px;height:30px">
+<button style="width:100px;height:30px">Save</button><div id=host></div></form>
+<script>host.attachShadow({mode:'open'}).innerHTML='<form method=post><div contenteditable=true role=textbox aria-label="Inner reply" style="width:300px;height:40px"></div><button>Keep</button></form>'</script>"#;
+
 const ORDER: &str = "<!doctype html><html lang=en><title>Order 42</title><p>Northwind</p>";
 
 const ISSUES: &str = r#"<!doctype html><html lang=en><title>Acme issues</title>
@@ -122,6 +137,7 @@ fn body_of(path: &str) -> Option<(&'static str, &'static str)> {
         "/auto" => (AUTO, ""),
         "/alone" => (NATIVE_CLOSE, ""),
         "/orders" => (ORDERS, ""),
+        "/notes" => (NOTES, ""),
         "/order-42" => (ORDER, ""),
         "/issues" => (ISSUES, ""),
         _ => return None,
@@ -509,6 +525,7 @@ impl Scout<'_> {
                 tab_id: &self.tab,
                 session_id: self.session,
                 role: "scout",
+                reference: None,
             },
         )
         .expect("controls");
@@ -526,6 +543,16 @@ impl Scout<'_> {
         reference: &str,
         text: Option<&str>,
     ) -> Result<serde_json::Value, BridgeError> {
+        self.act_at(verb, reference, text, None)
+    }
+
+    fn act_at(
+        &self,
+        verb: Verb,
+        reference: &str,
+        text: Option<&str>,
+        to: Option<&str>,
+    ) -> Result<serde_json::Value, BridgeError> {
         live::act(
             &self.probe.app,
             LiveAct {
@@ -539,9 +566,18 @@ impl Scout<'_> {
                 reference,
                 text,
                 option: None,
-                to: None,
+                to,
             },
         )
+    }
+
+    fn write(
+        &self,
+        name: &str,
+        text: &str,
+        to: Option<&str>,
+    ) -> Result<serde_json::Value, BridgeError> {
+        self.act_at(Verb::Type, &self.ref_of(name), Some(text), to)
     }
 
     fn click(&self, reference: &str) -> Result<serde_json::Value, BridgeError> {
@@ -629,6 +665,93 @@ fn a_scout_works_in_a_lent_tab(probe: &Probe) {
     assert!(scout.click(&filters).is_err());
     println!("ok a tab closed in the middle answers with a refusal");
     probe.end("scout");
+}
+
+fn a_scout_never_wipes_a_field(probe: &Probe) {
+    let scout = lent(probe, "notes", "/notes");
+    let about = || probe.eval(&scout.tab, "about.value");
+    let rich = || probe.eval(&scout.tab, "rich.innerText.trim()");
+
+    for (name, text) in [
+        ("Description", "x"),
+        ("Description", "\n"),
+        ("Summary", "\n"),
+    ] {
+        assert!(scout.write(name, text, None).is_err(), "{name}");
+    }
+    assert_eq!(about(), "First line\nSecond line");
+    assert_eq!(rich(), "Old summary");
+
+    let added = scout
+        .write("Description", "\nThird line", Some("end"))
+        .expect("adds");
+    assert_eq!(about(), "First line\nSecond line\nThird line");
+    assert_eq!(
+        added["field"]["holds"],
+        "First line\nSecond line\nThird line"
+    );
+    assert_eq!(added["field"]["isAsTyped"], true);
+    let more = scout
+        .write("Summary", " and more", Some("end"))
+        .expect("adds to a rich field");
+    assert_eq!(rich(), "Old summary and more");
+    assert_eq!(more["field"]["isAsTyped"], true, "{more}");
+    assert!(scout.write("Address", "x", Some("end")).is_err());
+    assert_eq!(probe.eval(&scout.tab, "mail.value"), "a@acme.test");
+    println!("ok a field that holds text is added to and never wiped");
+
+    let shots = || probe.eval(&scout.tab, "shot.querySelectorAll('img').length");
+    assert!(scout.write("Screenshot", "Seen on Acme", None).is_err());
+    assert_eq!(shots(), 1);
+    scout
+        .write("Screenshot", "Seen on Acme", Some("end"))
+        .expect("adds after a picture");
+    assert_eq!(shots(), 1);
+    assert_eq!(
+        probe.eval(&scout.tab, "shot.innerText.trim()"),
+        "Seen on Acme"
+    );
+    let reply = scout.write("Reply", "On it", None).expect("types");
+    assert_eq!(reply["field"]["isAsTyped"], true, "{reply}");
+    let inner = scout
+        .write("Inner reply", "On it", None)
+        .expect("asks for a field in a shadow root");
+    scout.answered(&inner, true);
+    assert_eq!(
+        probe.eval(
+            &scout.tab,
+            "host.shadowRoot.querySelector('div').innerText.trim()"
+        ),
+        "On it"
+    );
+    let lines = scout.write("Steps", "Two", Some("end")).expect("adds");
+    assert_eq!(probe.eval(&scout.tab, "lines.value"), "One\nTwo");
+    assert_eq!(lines["field"]["isAsTyped"], true, "{lines}");
+    println!("ok a picture stays in a rich field, and a line end is not a change");
+
+    assert!(scout.write("Setup", "password: ***", Some("all")).is_err());
+    assert_eq!(
+        probe.eval(&scout.tab, "token.value"),
+        "password: hunter2hunter2"
+    );
+    println!("ok the mask of a secret is never written over it");
+
+    scout
+        .write("Summary", "New summary", Some("all"))
+        .expect("replaces");
+    assert_eq!(rich(), "New summary");
+    let asked = scout.write("Description", "", Some("all")).expect("asks");
+    assert_ne!(about(), "");
+    scout.answered(&asked, true);
+    assert_eq!(about(), "");
+    println!("ok a field is replaced when told to, and emptied only after a yes");
+
+    let moved = scout.write("Jump", "4", None).expect("typed");
+    assert_eq!(moved["state"], "done", "{moved}");
+    assert!(moved.get("field").is_none(), "{moved}");
+    assert!(moved["next"].as_str().is_some(), "{moved}");
+    println!("ok a page that moves on while it is written is done, and says it was not read");
+    probe.end("notes");
 }
 
 fn a_scout_presses_what_a_person_allowed(probe: &Probe) {
@@ -778,6 +901,7 @@ fn drive(probe: &Probe) {
     without_a_click(probe);
     an_agent_press(probe);
     a_scout_works_in_a_lent_tab(probe);
+    a_scout_never_wipes_a_field(probe);
     a_scout_presses_what_a_person_allowed(probe);
     refusals(probe);
     guards_of_a_popup(probe);

@@ -1,7 +1,7 @@
 use serde_json::Value;
 use tauri::AppHandle;
 
-use super::args::required_text;
+use super::args::{is_flagged, required_text};
 use super::auto_child::{acting_role_of, Caller, Peer};
 use super::browser::{session_of, Reader};
 use super::dispatch::Args;
@@ -9,6 +9,7 @@ use super::protocol::{BridgeError, CALLER_UNKNOWN};
 use crate::browser::act::acts::Actor;
 use crate::browser::act::facts::Verb;
 use crate::browser::act::live::{self, ActCall, ListCall, WaitCall};
+use crate::browser::act::text::{AT_END, IN_PLACE_OF_ALL};
 
 const ACT_VERBS: [&str; 6] = ["click", "type", "choose", "enter", "scroll", "wait"];
 const READ_LOST: &str =
@@ -41,6 +42,17 @@ fn raw_text(args: &Args, key: &str) -> Result<String, BridgeError> {
         .ok_or_else(|| format!("--{key} is required").into())
 }
 
+fn place_of(args: &Args) -> Result<Option<String>, BridgeError> {
+    match (is_flagged(args, "add"), is_flagged(args, "replace")) {
+        (true, true) => {
+            Err("use --add or --replace, not both: --add writes after what the field holds, --replace in place of it".into())
+        }
+        (true, false) => Ok(Some(AT_END.to_string())),
+        (false, true) => Ok(Some(IN_PLACE_OF_ALL.to_string())),
+        (false, false) => Ok(None),
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Aim {
     pub(super) verb: Verb,
@@ -67,6 +79,7 @@ pub(super) fn aim_of(verb: &str, args: &Args) -> Result<Aim, BridgeError> {
         Verb::Type => {
             aim.reference = required_text(args, "ref")?;
             aim.text = Some(raw_text(args, "text")?);
+            aim.to = place_of(args)?;
         }
         Verb::Choose => {
             aim.reference = required_text(args, "ref")?;
@@ -81,6 +94,7 @@ pub(super) async fn controls(
     app: &AppHandle,
     reader: &Reader,
     tab: &str,
+    reference: Option<String>,
 ) -> Result<Value, BridgeError> {
     let (app, tab, session, role) = (
         app.clone(),
@@ -95,6 +109,7 @@ pub(super) async fn controls(
                 tab_id: &tab,
                 session_id: &session,
                 role: &role,
+                reference: reference.as_deref(),
             },
         )
     })
@@ -261,6 +276,25 @@ mod tests {
         assert_eq!(down.to.as_deref(), Some("down"));
         assert_eq!(to_ref.reference, "e9");
         assert_eq!(to_ref.to, None);
+    }
+
+    #[test]
+    fn reads_whether_typing_adds_or_replaces_and_never_both() {
+        let typing = |flags: &[&str]| {
+            let mut given = args(&[("ref", "e2"), ("text", "Northwind")]);
+            for flag in flags {
+                given.insert((*flag).to_string(), Value::from(true));
+            }
+            aim_of("type", &given)
+        };
+
+        assert_eq!(typing(&[]).expect("types").to, None);
+        assert_eq!(typing(&["add"]).expect("types").to.as_deref(), Some("end"));
+        assert_eq!(
+            typing(&["replace"]).expect("types").to.as_deref(),
+            Some("all")
+        );
+        assert!(typing(&["add", "replace"]).is_err());
     }
 
     #[test]

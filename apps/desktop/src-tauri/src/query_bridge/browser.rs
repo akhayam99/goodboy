@@ -49,7 +49,8 @@ pub(super) async fn dispatch(
     }
     let tab = required_text(&request.args, "tab")?;
     if request.verb == "controls" {
-        return browser_act::controls(app, &reader, &tab).await;
+        let reference = optional_text(&request.args, "ref");
+        return browser_act::controls(app, &reader, &tab, reference).await;
     }
     let since = optional_text(&request.args, "since");
     let run = request.run_id.clone();

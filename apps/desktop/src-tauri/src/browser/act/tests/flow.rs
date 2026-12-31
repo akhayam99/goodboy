@@ -459,3 +459,202 @@ fn a_search_box_never_asks_for_length_and_a_long_field_that_says_search_does() {
     let long = rig.act(Verb::Type, Some(&"a".repeat(201))).expect("asks");
     assert_eq!(long, Answer::Asked("ask-1".into()));
 }
+
+fn holding(text: &str) -> serde_json::Value {
+    with(
+        field_in_a_form("textarea", "", true),
+        &[
+            ("value", json!(text)),
+            ("holds", json!(text.chars().count())),
+            ("whole", json!(text)),
+        ],
+    )
+}
+
+#[test]
+fn a_text_too_long_to_read_whole_is_replaced_only_after_a_yes() {
+    let long = "a".repeat(64_000);
+    let rig = Rig::new(
+        true,
+        with(
+            holding(&long),
+            &[("holds", json!(600_000)), ("value", json!("a"))],
+        ),
+    );
+
+    let asked = rig
+        .act_at(Verb::Type, Some("Northwind 42"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn a_field_that_holds_text_is_left_alone_until_the_agent_says_add_or_replace() {
+    let rig = Rig::new(true, holding("The old description"));
+
+    let refused = rig
+        .act(Verb::Type, Some("Northwind 42"))
+        .expect_err("refused");
+    assert!(refused.message.contains("--add"), "{}", refused.message);
+    assert!(refused.message.contains("--replace"), "{}", refused.message);
+    assert!(!rig.page.pressed());
+
+    for to in ["end", "all"] {
+        let answer = rig
+            .act_at(Verb::Type, Some("Northwind 42"), Some(to))
+            .expect("types");
+        assert!(matches!(answer, Answer::Done(_)), "{to}");
+    }
+}
+
+#[test]
+fn a_blank_text_never_empties_a_field_by_itself_and_emptying_on_purpose_asks() {
+    let rig = Rig::new(true, holding("The old description"));
+
+    for (text, to) in [
+        ("", None),
+        ("\n", None),
+        ("  \n", Some("end")),
+        ("", Some("end")),
+    ] {
+        assert!(rig.act_at(Verb::Type, Some(text), to).is_err(), "{text:?}");
+    }
+    assert!(!rig.page.pressed());
+
+    let asked = rig
+        .act_at(Verb::Type, Some("\n"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    let ask = rig.lend().expect("lent").act.ask.expect("an ask");
+    assert!(ask.is_replacing);
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn an_empty_field_has_nothing_to_empty() {
+    let rig = Rig::new(true, field_in_a_form("textarea", "", true));
+
+    assert!(rig.act_at(Verb::Type, Some(""), Some("all")).is_err());
+    assert_eq!(rig.lend().expect("lent").act.ask, None);
+}
+
+#[test]
+fn typing_answers_with_what_the_field_holds_after() {
+    let rig = Rig::new(true, field_in_a_form("textarea", "", true));
+
+    let Answer::Done(done) = rig.act(Verb::Type, Some("Northwind 42")).expect("types") else {
+        panic!("typed at once");
+    };
+
+    let field = done.field.expect("a field");
+    assert_eq!(field.text, "Northwind 42");
+    assert!(field.is_as_typed);
+}
+
+#[test]
+fn a_field_that_holds_only_a_picture_is_never_written_over_in_silence() {
+    let picture = with(
+        field_in_a_form("div", "", true),
+        &[("holdsMore", json!(true)), ("isEditable", json!(true))],
+    );
+    let rig = Rig::new(true, picture);
+
+    assert!(rig.act(Verb::Type, Some("Seen on Acme")).is_err());
+    assert!(!rig.page.pressed());
+    let asked = rig
+        .act_at(Verb::Type, Some("Seen on Acme"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn the_mask_of_a_hidden_value_is_never_written_over_the_real_one() {
+    let rig = Rig::new(
+        true,
+        with(
+            holding("Staging\npassword: hunter2hunter2"),
+            &[("whole", json!("Staging\npassword: hunter2hunter2"))],
+        ),
+    );
+
+    let refused = rig
+        .act_at(Verb::Type, Some("Staging\npassword: ***"), Some("all"))
+        .expect_err("refused");
+    assert!(refused.message.contains("***"), "{}", refused.message);
+    let asked = rig
+        .act_at(Verb::Type, Some("Staging"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn a_text_nobody_can_see_empties_a_field_only_after_a_yes() {
+    let rig = Rig::new(true, holding("The old description"));
+
+    assert!(rig
+        .act_at(Verb::Type, Some("\u{feff}"), Some("end"))
+        .is_err());
+    let asked = rig
+        .act_at(Verb::Type, Some("\u{200b}"), Some("all"))
+        .expect("asks");
+    assert_eq!(asked, Answer::Asked("ask-1".into()));
+    assert!(!rig.page.pressed());
+}
+
+#[test]
+fn a_page_that_moves_on_while_it_is_written_is_done_and_not_slow() {
+    let rig = Rig::new(true, field_in_a_form("textarea", "", true));
+    let lost = LostAnswer(&rig.page, &rig.registry);
+
+    let answer = rig
+        .run_on(&lost, |env| {
+            act(
+                env,
+                &actor(),
+                Request {
+                    tab_id: "t1",
+                    verb: Verb::Type,
+                    reference: "e1",
+                    text: Some("Northwind 42"),
+                    option: None,
+                    to: None,
+                },
+            )
+        })
+        .expect("done");
+
+    let Answer::Done(done) = answer else {
+        panic!("typed at once");
+    };
+    assert!(done.is_changed);
+    assert!(done.is_unread);
+    assert!(rig.lend().expect("lent").act.last_act.is_some());
+}
+
+struct LostAnswer<'a>(&'a Fake, &'a BrowserRegistry);
+
+impl Page for LostAnswer<'_> {
+    fn run(&self, script: &Script<'_>) -> Result<String, MessageError> {
+        let answer = self.0.run(script);
+        if script.op != "type" {
+            return answer;
+        }
+        self.1.mark_navigated("t1");
+        Err(MessageError::Failed("page-text-unavailable".into()))
+    }
+
+    fn live_url(&self) -> Option<Url> {
+        self.0.live_url()
+    }
+
+    fn is_loading(&self) -> bool {
+        self.0.is_loading()
+    }
+
+    fn rest(&self, step: Duration) {
+        self.0.rest(step);
+    }
+}

@@ -179,6 +179,28 @@ const valueOf = (e) => {
   return clean(get(e, 'value'));
 };
 
+const holdsText = (e) =>
+  !!get(e, 'isContentEditable') ||
+  isTag(e, 'textarea') ||
+  (isTag(e, 'input') && TEXT_TYPES.includes((attr(e, 'type') ?? '').toLowerCase()));
+
+const rawOf = (e) => {
+  if (isSecret(e) || !holdsText(e)) return '';
+  return String((get(e, 'isContentEditable') ? get(e, 'innerText') : get(e, 'value')) ?? '');
+};
+
+const wholeOf = (e) => (get(e, 'isContentEditable') ? rawOf(e).trim() : rawOf(e));
+
+const heldBy = (e) => (wholeOf(e).trim() === '' ? 0 : [...wholeOf(e)].length);
+
+const MAX_SENT = 64_000;
+
+const capped = (text) => (text.length > MAX_SENT ? [...text].slice(0, MAX_SENT).join('') : text);
+
+const holdsMore = (e) =>
+  !!get(e, 'isContentEditable') &&
+  queryAll(e, 'img,svg,video,audio,canvas,table,iframe,hr,[contenteditable=false]').length > 0;
+
 const isListed = (f) => {
   const type = (attr(f, 'type') ?? '').toLowerCase();
   return !SKIPPED_FIELDS.includes(type) && isSeen(f);
@@ -360,6 +382,8 @@ const ownFactsOf = (e, s, form) => {
       name: nameOf(e),
       visible: visibleOf(e),
       value: valueOf(e),
+      holds: heldBy(e),
+      holdsMore: holdsMore(e),
       options: tag === 'select' ? [...e.options].slice(0, 30).map((o) => clean(o.text)) : [],
       isOn: isTick ? !!s.checked : aria.includes('true'),
       isDisabled: matches(s, ':disabled') || attr(s, 'aria-disabled') === 'true',
