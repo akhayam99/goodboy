@@ -16,6 +16,7 @@ import {
   type Statement,
 } from '@goodboy/db';
 import { brandId, type AutoBatchId, type AutoOutboxId } from '@goodboy/types';
+import { openAsksOf } from './asks/openAsksOf';
 import { attemptEnvelope } from './attemptEnvelope';
 import { envelopeOf } from './reviseFailure/landAttemptRevision';
 import { isAutoReturnDecided } from '../../../features/auto/isAutoReturnDecided';
@@ -369,6 +370,10 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
       continue;
     }
     const soloMember = rest.length === 1 ? rest[0] : undefined;
+    const soloAsks =
+      soloMember === undefined
+        ? []
+        : await openAsksOf({ ctx, tree, delegation: soloMember.delegation, delegations: all });
     const outcome = await ctx.db.transaction({
       statements: batchStatements({
         ctx,
@@ -377,6 +382,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
         members: rest,
         isSilent:
           soloMember !== undefined &&
+          soloAsks.length === 0 &&
           !hasWaitingResults &&
           isSoloFinish({
             delegations: all,

@@ -1,4 +1,5 @@
 import {
+  autoJobOfName,
   parseRevisionFromTurn,
   type DelegationResultV1,
   type ResultArtifact,
@@ -300,7 +301,7 @@ const artifactPersistenceOf = ({
 };
 
 const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome> => {
-  const { ctx, ended, tree, delegation, attempt, closing, attribution } = params;
+  const { ctx, ended, tree, delegation, attempt, closing, attribution, hasOpenAsk } = params;
   const artifacts = await capturedArtifacts({ ctx, delegation, tree, ended });
   const verification =
     attribution.refusal === null
@@ -329,7 +330,7 @@ const finishedPlain = async (params: ReviseParams): Promise<FinishAttemptOutcome
     durationMs: ended.durationMs,
   });
   const plain = plainOutcomeOf({ params, envelope });
-  if (await nudgeToClose({ ...params, envelope, reason: plain.reason })) {
+  if (!hasOpenAsk && (await nudgeToClose({ ...params, envelope, reason: plain.reason }))) {
     return { kind: 'nudged' };
   }
   const { outcome, reason, declared, pullRequest, raisedPush, grants } = await publishedOutcomeOf({
@@ -414,15 +415,30 @@ export const finishAttempt = async ({
     return { kind: 'dropped', reason: 'stale' };
   }
   const closing = attemptClosingOf({ ended, delegation, attempt });
-  const context: Context = { ctx, ended, tree, delegation, attempt, closing };
+  const open = await ctx.ports.readRunAsks({
+    sessionId: tree.sessionId,
+    agentId: ended.childAgentId,
+    runId: ended.runId,
+    job: autoJobOfName({ name: delegation.role }),
+  });
+  const hasOpenAsk = open.length > 0 && delegation.reviseOf === null;
+  const context: Context = { ctx, ended, tree, delegation, attempt, closing, hasOpenAsk };
   const parked = await parkOnBrowserAsk(context);
   if (parked !== null) {
     return parked;
   }
-  if (closing.question !== null && ended.exit === 'ok' && !isOverQuestionLimit({ delegation })) {
+  if (
+    closing.question !== null &&
+    ended.exit === 'ok' &&
+    !hasOpenAsk &&
+    !isOverQuestionLimit({ delegation })
+  ) {
     return pausedAttempt(context);
   }
-  if (await tryFailover({ ctx, ended, delegation, attempt, tail: closing.summary })) {
+  if (
+    !hasOpenAsk &&
+    (await tryFailover({ ctx, ended, delegation, attempt, tail: closing.summary }))
+  ) {
     return { kind: 'failover' };
   }
   await refuseHopelessAsks({ ctx, tree, delegation });

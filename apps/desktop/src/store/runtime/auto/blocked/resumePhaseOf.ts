@@ -5,6 +5,7 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { holdForAsks } from '../asks/holdForAsks';
 import { chooseDeliveryRows } from '../deliveryRows';
 import type { AgentVerbContext } from '../verbContext';
 
@@ -14,14 +15,18 @@ type Params = {
 };
 
 export const resumePhaseOf = async ({ ctx, tree }: Params): Promise<AutoPhase> => {
-  const pending = (
-    await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] })
-  ).filter((row) => row.generation === tree.generation);
+  const { free: pending, held } = await holdForAsks({
+    ctx,
+    tree,
+    pending: (await listAutoOutbox({ db: ctx.db, treeId: tree.id, states: ['pending'] })).filter(
+      (row) => row.generation === tree.generation,
+    ),
+  });
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
   if (pending.some((row) => row.kind === 'results')) {
     return 'merging';
   }
-  if (open.length > 0) {
+  if (open.length + held.length > 0) {
     return 'waiting';
   }
   const next = chooseDeliveryRows({ phase: 'merging', generation: tree.generation, pending });

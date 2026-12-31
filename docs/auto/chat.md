@@ -308,7 +308,8 @@ Everything that asks the person has one shape, in `features/decisions`.
   Retry, a held run, the limit, the plan, the next step, a project, a grant, a push.
   `useAskDecisions` adds the permissions and the questions of the Lead, of its agents and of
   the helpers of an agent. `useDecisionRows` orders them (what stops the whole run first, then the
-  oldest), opens one and places each at the time it was asked. That one list gives the card,
+  oldest; a retry comes right after the last ask of an agent, because that answer lets the
+  work go on), opens one and places each at the time it was asked. That one list gives the card,
   the `1 of 2` and the count of the line over the box.
 - A next step waits behind a plan that waits. One that revises the plan is the one
   decision, because the plan is on hold then.

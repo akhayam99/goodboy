@@ -167,22 +167,7 @@ export {
   listGoalAttachmentsForRun,
   deleteGoalAttachment,
 } from './queries/attachment';
-export {
-  insertTurnEvent,
-  insertTurnEventsBatch,
-  insertLiveTurnEvents,
-  countUserTextEvents,
-  readFirstUserText,
-  findUndecidedPermissionAsk,
-  listLatestTurnEventsForAgent,
-  listTurnEventEntriesForAgent,
-  listTurnEventsForSession,
-  listAgentRunIdsForSession,
-  getTurnEventStatsForSessions,
-  deleteTurnEventsForSessions,
-  type PendingTurnEventInsert,
-  type StoredTurnEvent,
-} from './queries/turn-event';
+export * from './queries/turn-event';
 export { getDatabaseSizeBytes } from './queries/storage';
 export * from './queries/context-slot';
 export * from './queries/file-version';

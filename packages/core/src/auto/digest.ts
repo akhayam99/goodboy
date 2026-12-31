@@ -25,6 +25,7 @@ export type DigestDelegation = Readonly<{
   parentId?: string;
   folderHolderId?: string;
   isEnded?: boolean;
+  askCall?: string;
 }>;
 
 type SubstepNeedsParams = {
@@ -62,6 +63,9 @@ type OpenLineParams = {
 
 const openLine = ({ delegation, nowMs }: OpenLineParams): string => {
   const task = oneLine({ text: delegation.task, max: AUTO_DIGEST_TASK_CHARS });
+  if (delegation.askCall !== undefined) {
+    return `- ${delegation.id} ${delegation.role}, waiting for the user to allow or refuse \`${oneLine({ text: delegation.askCall, max: AUTO_DIGEST_TASK_CHARS })}\`. It goes on by itself after the answer, so do not give its work to another agent: ${task}`;
+  }
   if (delegation.state === 'paused' && delegation.question?.isOnPage === true) {
     return `- ${delegation.id} ${delegation.role}, waiting for the person to answer on their screen, then it goes on by itself: ${oneLine({ text: delegation.question.text, max: AUTO_DIGEST_TASK_CHARS })}. Do not start its work again and do not ask the person to do it by hand.`;
   }
@@ -133,10 +137,10 @@ export const buildStateDigest = ({
   if (delegations.length === 0) {
     return 'STATE OF THIS CONVERSATION\nNo agent has been started yet.';
   }
-  const open = delegations.filter((delegation) => delegation.state !== 'settled');
-  const settled = isOpenOnly
-    ? []
-    : delegations.filter((delegation) => delegation.state === 'settled');
+  const open = delegations.filter(
+    (delegation) => delegation.state !== 'settled' || delegation.askCall !== undefined,
+  );
+  const settled = isOpenOnly ? [] : delegations.filter((delegation) => !open.includes(delegation));
   const shown = settled.slice(-AUTO_DIGEST_SETTLED_MAX);
   const grouped = settled.slice(0, settled.length - shown.length);
   const lines = ['STATE OF THIS CONVERSATION'];
