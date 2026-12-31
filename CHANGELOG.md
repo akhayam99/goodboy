@@ -19,24 +19,24 @@ This release shows each step of the Lead's work in the browser, and asks you les
 ### New
 
 #### Each step in the browser, in the chat
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=3030 -->
 
 While an agent works in the browser, its row in the chat lists what it does in plain words, with the step it's on and any that failed. **Stop** is on the row. When the work is over the list closes to one line, and a press opens it again. The page of the agent shows the same list.
 
 #### A pointer in the page
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=3030 -->
 
 A pointer moves over the page to what the agent is about to press, and a mark shows the field it types in. Neither one touches your mouse, and both go away when the work ends.
 
 #### Files into a page
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=3030 -->
 
 On macOS an agent can put files into a page's file field without a system window. It takes only files of the session or files you attached, never a hidden or a secret one. Below level 5 it asks you first, with the name and the folder of each file.
 
 ### Improved
 
 #### Fewer questions in the browser
-<!-- gb area=agents pr=0 -->
+<!-- gb area=agents pr=3030 -->
 
 At level 5 a job in the browser asks once, before it starts. That yes covers clicking, typing, attaching files, saving and posting on the site for the session. After it, only paying, deleting, merging, sharing, signing in, inviting or messaging people asks.
 
@@ -44,8 +44,8 @@ Below level 5 every save still asks, and from level 2 your yes to open a site ho
 
 ### Fixed
 
-- Fixed an agent asking before it pressed plain buttons such as Edit, Show more or Back, or opened a link with a long title. <!-- gb area=agents pr=0 -->
-- Fixed a question about a page going away after a few minutes. It waits in the chat and over the page, and your answer continues the work from that step. <!-- gb area=agents pr=0 -->
+- Fixed an agent asking before it pressed plain buttons such as Edit, Show more or Back, or opened a link with a long title. <!-- gb area=agents pr=3030 -->
+- Fixed a question about a page going away after a few minutes. It waits in the chat and over the page, and your answer continues the work from that step. <!-- gb area=agents pr=3030 -->
 
 ## Goodboy v0.75.1
 
