@@ -23,7 +23,8 @@ describe('what the Lead reads about the browser', () => {
 
     expect(text).toContain('You can work in the browser beside the chat.');
     expect(text).toContain('"browser":"https://');
-    expect(text).toContain('The person clicks once.');
+    expect(text).toContain('any other waits for one click');
+    expect(text).toContain('word for word into `save`');
     expect(text).toContain('Never say you cannot use the browser.');
     expect(text).toContain('When the person names the browser, use it');
     expect(text).not.toContain('Open tabs');

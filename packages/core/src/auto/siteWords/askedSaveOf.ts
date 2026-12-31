@@ -94,7 +94,7 @@ const POLITE_STARTS: ReadonlyArray<ReadonlyArray<string>> = [
   'voce pode',
 ].map((start) => start.split(' '));
 
-const kindOf = ({ words }: WordsParams): AskedSaveKind | null => {
+const askedKindOf = ({ words }: WordsParams): AskedSaveKind | null => {
   if (words.some((word) => SEND_WORDS.has(word))) {
     return 'send';
   }
@@ -124,6 +124,6 @@ export const askedSaveOf = ({ quote, text }: Params): AskedSave | null => {
     return null;
   }
   const words = wordsOf({ text: sentence });
-  const kind = isHeldBack({ words }) ? null : kindOf({ words });
+  const kind = isHeldBack({ words }) ? null : askedKindOf({ words });
   return kind === null ? null : { sentence, kind };
 };

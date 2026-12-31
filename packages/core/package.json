@@ -37,6 +37,10 @@
       "types": "./src/auto/leadEval/leadEvalExpectedFailure.ts",
       "default": "./src/auto/leadEval/leadEvalExpectedFailure.ts"
     },
+    "./auto/site-words": {
+      "types": "./src/auto/siteWords/index.ts",
+      "default": "./src/auto/siteWords/index.ts"
+    },
     "./auto/dropped-commits": {
       "types": "./src/auto/droppedCommitsOf.ts",
       "default": "./src/auto/droppedCommitsOf.ts"

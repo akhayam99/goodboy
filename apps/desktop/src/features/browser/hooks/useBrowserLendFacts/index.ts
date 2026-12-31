@@ -92,7 +92,7 @@ export const useBrowserLendFacts = ({
       void settle({
         outcome: useAppStore
           .getState()
-          .takeBackBrowserTab({ tabId, sessionId: sessionOf({ tab }) }),
+          .takeBackBrowserTab({ tabId, sessionId: sessionOf({ tab }), isByHand: true }),
         failureText: browserLendFailureText,
       });
     },

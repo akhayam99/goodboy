@@ -1,5 +1,6 @@
 import type { AutoRefusalCode, MountNote } from '@goodboy/core/auto';
 import type { AdmitChildInput } from '../admit';
+import type { OfferBrowserStartParams } from '../ports';
 import type { RestorableMount } from '../mount/restoreRefusalOf';
 
 export type ChildRefusal = Readonly<{
@@ -12,5 +13,10 @@ export type ChildRefusal = Readonly<{
 }>;
 
 export type ResolvedDelegateChild =
-  | Readonly<{ kind: 'ok'; input: AdmitChildInput; notes: ReadonlyArray<string> }>
+  | Readonly<{
+      kind: 'ok';
+      input: AdmitChildInput;
+      notes: ReadonlyArray<string>;
+      browserOffer: OfferBrowserStartParams | null;
+    }>
   | Readonly<{ kind: 'refused'; refusal: ChildRefusal }>;

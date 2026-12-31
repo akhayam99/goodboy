@@ -1,3 +1,4 @@
+import type { BrowserCover } from '@goodboy/core/auto';
 import { fullHostOf } from '../../browser/fullHostOf';
 
 type PlaceParams = {
@@ -33,3 +34,12 @@ export const browserStartLabelOf = ({ site, hasTab, isRestarted }: LabelParams):
   }
   return isRestarted ? `Open ${host} again` : `Open ${host}`;
 };
+
+type NoteParams = {
+  readonly cover: BrowserCover | undefined;
+};
+
+export const actNoteOf = ({ cover }: NoteParams): string =>
+  cover === undefined
+    ? ACT_NOTE
+    : `${ACT_NOTE} It can ${cover.kind} once, as you wrote: "${cover.sentence}"`;

@@ -84,9 +84,14 @@ describe('a scout asked to work in the browser', () => {
     expect(await rowsOf({ world })).toHaveLength(1);
   });
 
-  it('refuses a second one while the first is not finished', async () => {
+  it('refuses a second one while the first works', async () => {
     const world = await setup();
     await autoDelegates({ world, spec: [{ ...analytics, title: 'Read the traffic' }] });
+    const [first] = await rowsOf({ world });
+    await world.state.world.db.execute(
+      "UPDATE auto_delegations SET state = 'running' WHERE id = ?",
+      [first?.id],
+    );
     const outcome = await autoDelegates({
       world,
       requestId: 'request-2',

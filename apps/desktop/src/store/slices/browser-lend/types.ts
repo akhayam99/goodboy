@@ -1,3 +1,4 @@
+import type { BrowserCover } from '@goodboy/core/auto';
 import type { BrowserStepFacts, SessionId } from '@goodboy/types';
 
 export type BrowserLendRead = {
@@ -91,15 +92,25 @@ export type LendTabParams = {
   readonly sessionId: SessionId;
 };
 
+export type StartBy = 'hand' | 'earlier' | 'level';
+
 export type LendSiteParams = LendTabParams & {
   readonly site: string;
+  readonly start: StartBy;
+  readonly cover?: BrowserCover;
+};
+
+export type TakeBackParams = LendTabParams & {
+  readonly isByHand?: boolean;
 };
 
 export type BrowserStart = {
   readonly delegationId: string;
   readonly url: string;
   readonly site: string;
-  readonly step: 'opening' | 'waiting' | 'starting' | 'failed';
+  readonly step: 'offered' | 'opening' | 'waiting' | 'starting' | 'failed';
+  readonly by: StartBy;
+  readonly cover?: BrowserCover;
   readonly tabId: string | null;
   readonly generation: number | null;
   readonly error: string | null;
@@ -113,7 +124,14 @@ export type OpenTabParams = {
 
 export type StartWorkParams = OpenTabParams & {
   readonly delegationId: string;
+  readonly by: StartBy;
+  readonly cover?: BrowserCover;
   readonly openTab: (params: OpenTabParams) => Promise<string>;
+};
+
+export type OfferStartParams = Pick<BrowserStart, 'delegationId' | 'url' | 'site' | 'cover'> & {
+  readonly sessionId: SessionId;
+  readonly by: Exclude<StartBy, 'hand'>;
 };
 
 export type CancelStartParams = {

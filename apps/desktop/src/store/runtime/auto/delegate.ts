@@ -23,7 +23,9 @@ import {
 } from '@goodboy/types';
 import { textOf } from '@goodboy/types/helpers';
 import { resolveRequestReplay, type AdmitChildInput, type AdmitOutcome } from './admit';
+import { browserJobOf, type BrowserJob } from './browser/browserJobOf';
 import { browserLabelOf } from './browser/browserLabelOf';
+import { takeOverBrowser } from './browser/takeOverBrowser';
 import { delegationReceipt } from './delegationReceipt';
 import type { AgentCommand, BridgeOutcome } from './ports';
 import { chainStepsOf } from './plan/chainStepsOf';
@@ -234,6 +236,7 @@ export const delegate = async ({
   const batchRebriefs: RebriefLink[] = [];
   const batchRetries = new Set<string>();
   let browserBusyWith: string | null = null;
+  let browserJob: BrowserJob | null = null;
   const isBatchWithWriter = await isBatchWithWriterOf({ ctx, children: parsed.children });
   for (const [index, child] of parsed.children.entries()) {
     const slot = parsed.slots[index] ?? index;
@@ -287,6 +290,7 @@ export const delegate = async ({
     });
     if (resolved.kind === 'ok') {
       const { delegationId, request } = resolved.input;
+      browserJob ??= browserJobOf({ id: delegationId, request, offer: resolved.browserOffer });
       if (browserAskOf({ request }) !== null) {
         browserBusyWith = browserLabelOf({ id: delegationId, request });
       }
@@ -380,6 +384,10 @@ export const delegate = async ({
       return receiptOutcome({ ctx, command, requestId, isReplay: true, ...recorded });
     }
     if (outcome.kind === 'accepted') {
+      const job = browserJob;
+      if (job !== null && admitting.some(({ delegationId }) => delegationId === job.id)) {
+        await takeOverBrowser({ ctx, treeId: tree.id, job });
+      }
       return receiptOutcome({ ctx, command, requestId, isReplay: false, notes, refusals: leftOut });
     }
     const scoped = new Map(outcome.perChild.map((entry) => [entry.slot, entry]));

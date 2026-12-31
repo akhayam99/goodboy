@@ -189,7 +189,7 @@ describe('the card of a scout that works in the browser', () => {
       sessionId: FIXTURE_SESSION,
     });
     expect(callsOf('browser_tab_lend')).toEqual([
-      { args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE } },
+      { args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE, start: 'hand' } },
     ]);
     expect(port).not.toHaveBeenCalled();
 
@@ -284,7 +284,7 @@ describe('the card of a scout that works in the browser', () => {
     );
     expect(callsOf('browser_tab_lend')).toHaveLength(2);
     expect(callsOf('browser_tab_lend')[1]).toEqual({
-      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: WWW },
+      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: WWW, start: 'hand' },
     });
     expect(callsOf('browser_tab_open')).toHaveLength(1);
 
@@ -371,7 +371,7 @@ describe('the card of a scout that works in the browser', () => {
     ]);
     expect(callsOf('browser_tab_lend')).toHaveLength(3);
     expect(callsOf('browser_tab_lend')[2]).toEqual({
-      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE },
+      args: { tabId: 'live-1', sessionId: FIXTURE_SESSION, site: SITE, start: 'hand' },
     });
     expect(callsOf('browser_tab_open')).toHaveLength(1);
     expect(screen.queryByText(/isn't secure/)).toBeNull();

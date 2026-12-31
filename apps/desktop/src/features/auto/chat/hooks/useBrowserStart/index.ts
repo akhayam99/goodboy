@@ -30,6 +30,7 @@ type Params = {
 export type BrowserStartModel = Readonly<{
   label: string | null;
   isStarting: boolean;
+  isAlone: boolean;
   status: string | null;
   isDeclining: boolean;
   error: string | null;
@@ -118,6 +119,8 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
         delegationId,
         url: ask.url,
         site: ask.site,
+        by: 'hand',
+        ...(ask.cover !== undefined && { cover: ask.cover }),
         openTab: openSiteTab,
       });
     }
@@ -133,6 +136,8 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
       delegationId,
       url: ask.url,
       site: ask.site,
+      by: 'hand',
+      ...(ask.cover !== undefined && { cover: ask.cover }),
       openTab: async ({ url }) => {
         openLiveTab({ sessionId, tabId });
         await browserHost.navigate({ tabId, url });
@@ -197,7 +202,10 @@ export const useBrowserStart = ({ sessionId, delegationId, ask }: Params): Brows
   return {
     label: labelOf(),
     status: statusOf(),
-    isStarting: start !== null && start.step !== 'failed' && statusOf() === null,
+    isAlone:
+      start !== null && start.by !== 'hand' && start.step !== 'failed' && statusOf() === null,
+    isStarting:
+      start !== null && start.step !== 'failed' && start.step !== 'offered' && statusOf() === null,
     isDeclining,
     error: actionError ?? start?.error ?? null,
     start: press,

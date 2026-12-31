@@ -2,15 +2,17 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import type { SliceDeps } from '../../slice-types';
 import { browserLendWrites } from './browserLendWrites';
 import { settleStart } from './settleStart';
-import type { LendOutcome, LendTabParams } from './types';
+import type { LendOutcome, TakeBackParams } from './types';
 import { withoutLend } from './withLend';
 
 export const takeBackTab = ({ set, get }: SliceDeps) => {
-  return async ({ tabId, sessionId }: LendTabParams): Promise<LendOutcome> => {
+  return async ({ tabId, sessionId, isByHand = false }: TakeBackParams): Promise<LendOutcome> => {
     const claimed = browserLendWrites.tabs.claim({ key: browserLendWrites.tabKey({ tabId }) });
     browserLendWrites.beginTakeBack({ tabId });
     try {
-      await invokeCommand<null>('browser_tab_take_back', { args: { tabId } });
+      await invokeCommand<null>('browser_tab_take_back', {
+        args: { tabId, ...(isByHand && { isByHand }) },
+      });
       if (!claimed.isCurrent()) {
         return { kind: 'stale' };
       }

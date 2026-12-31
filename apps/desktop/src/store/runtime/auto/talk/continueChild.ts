@@ -33,6 +33,8 @@ import {
 } from '@goodboy/types';
 import { isAutoReturnDecided } from '../../../../features/auto/isAutoReturnDecided';
 import type { AutoContinueSource } from '../../../../features/auto/delegationContinueOf';
+import { browserJobOf } from '../browser/browserJobOf';
+import { takeOverBrowser } from '../browser/takeOverBrowser';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import { admissionStateOf } from '../admission/admissionStateOf';
 import { inputArtifactStatementsOf } from '../admission/inputArtifactStatementsOf';
@@ -482,6 +484,14 @@ export const continueChild = async ({
       });
     }
     throw new Error(`Auto continue aborted on ${outcome.abortCode}`);
+  }
+  const job = browserJobOf({
+    id: input.delegationId,
+    request: input.request,
+    offer: resolved.browserOffer,
+  });
+  if (job !== null) {
+    await takeOverBrowser({ ctx, treeId: tree.id, job });
   }
   return { kind: 'continued', treeId: tree.id, delegationId: input.delegationId };
 };

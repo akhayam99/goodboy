@@ -31,6 +31,7 @@ afterEach(cleanup);
 
 const STATES = [
   ['browser-start', 'Open analytics.acme.test'],
+  ['browser-start-alone', 'Opening'],
   ['browser-start-brief', 'Show the full brief'],
   ['browser-start-brief-open', 'Hide the full brief'],
   ['browser-start-failed', 'Retry'],

@@ -360,6 +360,7 @@ describe('the lend line', () => {
           delegationId: 'delegation-browser',
           url: `${SITE}/`,
           site: SITE,
+          by: 'hand',
           step: 'waiting',
           tabId: 'live-checkout',
           generation: HOST_LEND.generation,
@@ -479,7 +480,7 @@ describe('the lend line', () => {
 
     await waitFor(() => expect(document.querySelector('[data-browser-lend]')).toBeNull());
     expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
-      { args: { tabId: 'live-checkout' } },
+      { args: { tabId: 'live-checkout', isByHand: true } },
     ]);
     expect(document.querySelector('[data-browser-lent]')).toBeNull();
     expect(document.querySelector('[data-toast-card], [data-toast]')).toBeNull();
@@ -545,7 +546,7 @@ describe('a lent tab shown in a visit', () => {
     await takeBackFromLine();
 
     expect(callsOf({ command: 'browser_tab_take_back' })).toEqual([
-      { args: { tabId: 'live-payouts' } },
+      { args: { tabId: 'live-payouts', isByHand: true } },
     ]);
     await waitFor(() => expect(store.getState().browserLends[OWNER_ID]).toBeUndefined());
   });

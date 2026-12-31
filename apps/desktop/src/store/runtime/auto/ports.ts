@@ -5,6 +5,7 @@ import type {
   AutoDelegationRole,
   AutoJobName,
   BranchFacts,
+  BrowserCover,
   CheckReport,
   HostAction,
   HostActionOutcome,
@@ -569,10 +570,29 @@ export type LentTab = Readonly<{
   lastActAt: number | null;
 }>;
 
+export type SiteAnswer = Readonly<{
+  site: string;
+  answer: 'yes' | 'level' | 'no';
+}>;
+
+export type OfferBrowserStartParams = Readonly<{
+  sessionId: SessionId;
+  delegationId: string;
+  url: string;
+  site: string;
+  by: 'earlier' | 'level';
+  cover?: BrowserCover;
+}>;
+
 export type AutoPorts = Readonly<{
   newId: () => string;
   canWorkInBrowser: () => boolean;
   readLentTab: (params: ReadLentTabParams) => LentTab | null;
+  readSiteAnswers: (
+    params: Pick<ReadLentTabParams, 'sessionId'>,
+  ) => Promise<ReadonlyArray<SiteAnswer> | null>;
+  refuseSite: (params: ReadLentTabParams) => Promise<void>;
+  offerBrowserStart: (params: OfferBrowserStartParams) => void;
   reportProviderFailure: (params: ReportProviderFailureParams) => void;
   readProviderAvailability: (params: ReadProviderAvailabilityParams) => ProviderAvailabilityState;
   askToSignIn: (params: AskToSignInParams) => void;

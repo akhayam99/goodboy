@@ -46,6 +46,7 @@ const startOf = ({ delegationId, generation }: RoundParams): BrowserStart => ({
   delegationId,
   url: `${SITE}/`,
   site: SITE,
+  by: 'hand',
   step: 'waiting',
   tabId: TAB,
   generation,

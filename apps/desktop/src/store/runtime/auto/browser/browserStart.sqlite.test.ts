@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { listAutoAttemptsOfDelegation, listAutoDelegations } from '@goodboy/db';
 import {
   autoDelegates,
@@ -262,15 +262,52 @@ describe('the click that starts a scout in the browser', () => {
     expect(restarted.errors).toEqual([]);
   });
 
-  it('is retired by the next message to the Lead', async () => {
+  it('outlives a message to the Lead, who reads it at once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const world = await setup();
-    await world.runtime.say({ treeId: world.treeId, text: 'leave it, read the repo instead' });
+    await world.runtime.say({ treeId: world.treeId, text: 'the report is for last week' });
     await world.runtime.settled();
 
-    expect(await rowsOf({ world })).toMatchObject([
-      { state: 'settled', outcome: 'stopped', reason: 'new_message' },
-    ]);
-    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('read the repo instead');
+    expect((await waitingOf({ world })).state).toBe('awaiting_confirm');
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('the report is for last week');
+    warn.mockRestore();
+  });
+
+  it('gives way to the next work in the browser, and only once that is accepted', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const world = await setup();
+    const first = await waitingOf({ world });
+    await world.runtime.say({ treeId: world.treeId, text: 'read the orders instead' });
+    await world.runtime.settled();
+    await autoDelegates({
+      world,
+      requestId: 'request-refused',
+      spec: [{ job: 'scout', brief: '', browser: 'https://orders.acme.test' }],
+    });
+    expect((await waitingOf({ world })).id).toBe(first.id);
+
+    await autoDelegates({
+      world,
+      requestId: 'request-orders',
+      spec: [{ job: 'scout', brief: 'read the orders', browser: 'https://orders.acme.test' }],
+    });
+
+    expect((await waitingOf({ world })).id).not.toBe(first.id);
+    expect((await rowsOf({ world })).find(({ id }) => id === first.id)).toMatchObject({
+      state: 'settled',
+      outcome: 'stopped',
+      reason: 'replaced_ask',
+    });
+    expect(world.state.ports.refusedSites).toEqual([]);
+    warn.mockRestore();
+  });
+
+  it('remembers a Not now as a no for that site', async () => {
+    const world = await setup();
+    const row = await waitingOf({ world });
+    await world.runtime.confirm({ delegationId: row.id, decision: 'decline' });
+
+    expect(world.state.ports.refusedSites).toEqual([{ sessionId: expect.any(String), site: SITE }]);
   });
 
   it('keeps the card when the app itself writes to the Lead', async () => {

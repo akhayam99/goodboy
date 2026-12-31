@@ -14,7 +14,9 @@ export const startWork = ({ set, get }: SliceDeps) => {
     const before = get().browserStarts[sessionId];
     const isSame = before?.delegationId === delegationId;
     const { url, site } = isSame ? before : params;
-    if (isSame && before.step !== 'failed') {
+    const { by, cover } = params;
+    const shared = { delegationId, url, site, by, ...(cover !== undefined && { cover }) };
+    if (isSame && before.step !== 'failed' && before.step !== 'offered') {
       return;
     }
     if (before !== undefined && !isSame) {
@@ -26,7 +28,7 @@ export const startWork = ({ set, get }: SliceDeps) => {
     const put = ({ step, error = null }: PutParams): void =>
       writes.put({
         sessionId,
-        start: { delegationId, url, site, step, tabId: null, generation: null, error },
+        start: { ...shared, step, tabId: null, generation: null, error },
       });
     const keptTabId = isSame ? before.tabId : null;
     const isKept =
@@ -45,6 +47,6 @@ export const startWork = ({ set, get }: SliceDeps) => {
     if (!claimed.isCurrent()) {
       return;
     }
-    await lendStart({ set, get })({ sessionId, delegationId, url, site, tabId, claimed });
+    await lendStart({ set, get })({ ...shared, sessionId, tabId, claimed });
   };
 };

@@ -21,8 +21,25 @@ export const moveStart = ({ set, get }: SliceDeps) => {
     const url = `${site}/`;
     startWrites({ set }).put({
       sessionId,
-      start: { delegationId, url, site, step: 'opening', tabId, generation: null, error: null },
+      start: {
+        delegationId,
+        url,
+        site,
+        by: 'hand',
+        step: 'opening',
+        tabId,
+        generation: null,
+        error: null,
+      },
     });
-    await lendStart({ set, get })({ sessionId, delegationId, url, site, tabId, claimed });
+    await lendStart({ set, get })({
+      sessionId,
+      delegationId,
+      url,
+      site,
+      by: 'hand',
+      tabId,
+      claimed,
+    });
   };
 };

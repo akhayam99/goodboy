@@ -3,6 +3,7 @@ import { BrowserStartScene } from './BrowserStartScene';
 
 export const BROWSER_START_SCENES = {
   'browser-start': () => <BrowserStartScene state="open" />,
+  'browser-start-alone': () => <BrowserStartScene state="alone" />,
   'browser-start-brief': () => <BrowserStartScene state="brief" isWide />,
   'browser-start-brief-open': () => <BrowserStartScene state="brief" isWide isBriefOpen />,
   'browser-start-failed': () => <BrowserStartScene state="failed" />,

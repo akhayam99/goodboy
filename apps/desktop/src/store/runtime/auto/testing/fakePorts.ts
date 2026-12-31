@@ -16,6 +16,9 @@ import type {
   AgentGrant,
   AskToSignInParams,
   NoteAgentMovedParams,
+  OfferBrowserStartParams,
+  ReadLentTabParams,
+  SiteAnswer,
   ReportProviderFailureParams,
   ApplyLeadEditOutcome,
   ApplyLeadEditParams,
@@ -78,6 +81,7 @@ type SetBrowserParams = Readonly<{
   canWork?: boolean;
   lent?: Readonly<Record<string, string>>;
   lastActAt?: number | null;
+  answers?: ReadonlyArray<SiteAnswer> | null;
 }>;
 
 type SetAvailabilityParams = Readonly<{
@@ -214,6 +218,8 @@ export type FakePorts = AutoPorts &
     agentMoves: Array<NoteAgentMovedParams>;
     setProviderAvailability: (params: SetAvailabilityParams) => void;
     setBrowser: (params: SetBrowserParams) => void;
+    browserStarts: Array<OfferBrowserStartParams>;
+    refusedSites: Array<ReadLentTabParams>;
     setPlanApproval: (isRequired: boolean) => void;
     setAutoTurnOutcome: (outcome: TurnStartOutcome | null) => void;
     setAutoTurnFailure: (error: Error | null) => void;
@@ -296,7 +302,14 @@ export const makeFakePorts = ({
   const signInAsks: Array<AskToSignInParams> = [];
   const agentMoves: Array<NoteAgentMovedParams> = [];
   const availability = new Map<string, ProviderAvailabilityState>();
-  let browser: Required<SetBrowserParams> = { canWork: true, lent: {}, lastActAt: null };
+  let browser: Required<SetBrowserParams> = {
+    canWork: true,
+    lent: {},
+    lastActAt: null,
+    answers: [],
+  };
+  const browserStarts: Array<OfferBrowserStartParams> = [];
+  const refusedSites: Array<ReadLentTabParams> = [];
   let isApprovalRequired = true;
   let forcedOutcome: TurnStartOutcome | null = null;
   let forcedChildOutcome: ChildStartOutcome | null = null;
@@ -430,6 +443,15 @@ export const makeFakePorts = ({
     readLentTab: ({ site }) => {
       const tabId = browser.lent[site];
       return tabId === undefined ? null : { tabId, lastActAt: browser.lastActAt };
+    },
+    browserStarts,
+    refusedSites,
+    readSiteAnswers: async () => browser.answers,
+    refuseSite: async (params) => {
+      refusedSites.push(params);
+    },
+    offerBrowserStart: (params) => {
+      browserStarts.push(params);
     },
     setPlanApproval: (isRequired) => {
       isApprovalRequired = isRequired;

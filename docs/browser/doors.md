@@ -77,9 +77,9 @@ never calls this command; it is walled like every other.
 
 ## A tab a Scout works in
 
-The Lead never reads or presses in a tab. It asks for a Scout in the browser, and one click
-on that card opens the site, lends the tab and starts the Scout
-([auto.md](../auto.md#a-lent-browser-tab)). No menu row and no voice command lends a tab.
+The Lead never reads or presses in a tab. It asks for a Scout in the browser. One click on that
+card, or a yes you gave before, opens the site, lends the tab and starts the Scout
+([auto.md](../auto.md#a-lent-browser-tab) has the table). No menu row and no voice command lends a tab.
 `browser.takeBack` takes the shown tab back by voice or from the command field.
 
 While a tab is lent, one line sits under the address (`BrowserLendLine`), also while you
@@ -331,10 +331,23 @@ and replacing such a text asks. A secret field gives no text and a count of zero
 Typing into a named field of a form with a submit button acts at once, because nothing is
 sent yet. A page can still read each letter as it lands, so length asks too
 (`is_long_typing` in `rule.rs`): more than 200 characters in one act, or more than 1,000 in
-one lend that nobody was asked about. A yes to that second question starts the count again,
+one lend that nobody was asked about. Only characters the field did not hold count. A yes to that second question starts the count again,
 and a yes to any other question leaves it. A single line search box never asks for length
 and never counts; a long field that calls itself a search box does. The question names the
 count and the field, with the whole text under it (`writingTextOf`).
+
+These ask nothing at any level (`press_words.rs`), because they send, buy and delete nothing:
+a click in a text field that is not secret, a button whose whole name is Preview or Back or
+starts with Edit, Show or Expand, and Cancel or Close in a form or dialog with a text field.
+The seen name and the accessible name must both pass, with no risky word in either. Every
+other word asks.
+
+A covered save (`cover.rs`) is one press the person asked for in their own message. It passes
+without a question only when the button is a plain save, send or publish word and nothing else,
+on the page of the cover with its path, and no field lost text it held. Rust spends it by
+message before the press (`spend_cover`), so a retry, a second Scout or a second window finds
+it used. While it is open the length question waits until 5,000 characters on that page. The
+step reads "Pressed Save, as you asked".
 
 ## The click rule
 

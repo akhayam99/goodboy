@@ -57,6 +57,10 @@
       "types": "./src/queries/lead-speech.ts",
       "default": "./src/queries/lead-speech.ts"
     },
+    "./session-pages": {
+      "types": "./src/queries/session-pages.ts",
+      "default": "./src/queries/session-pages.ts"
+    },
     "./browser-steps": {
       "types": "./src/queries/browser-steps.ts",
       "default": "./src/queries/browser-steps.ts"

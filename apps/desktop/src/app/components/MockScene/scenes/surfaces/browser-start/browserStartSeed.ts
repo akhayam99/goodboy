@@ -1,3 +1,4 @@
+import type { BrowserCover } from '@goodboy/core/auto';
 import type { SessionId } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
 import type { NextAction } from '../../../../../../features/auto/chat/nextActionOf';
@@ -14,6 +15,8 @@ const SHORT_TASK = 'Read last week of visits and add a chart of the top pages';
 type CardParams = {
   readonly key: string;
   readonly step: BrowserStart['step'] | null;
+  readonly by?: BrowserStart['by'];
+  readonly cover?: BrowserCover;
   readonly lend?: Partial<TabLend>;
   readonly error?: string;
   readonly site?: string;
@@ -32,6 +35,8 @@ type BrowserStartCard = Readonly<{
 const cardOf = ({
   key,
   step,
+  by = 'hand',
+  cover,
   lend,
   error,
   site = SITE,
@@ -56,12 +61,18 @@ const cardOf = ({
         fallback: 'Scout',
       }),
       choices: [],
-      browser: { url, site, tabId: null, isRestarted: false },
+      browser: {
+        url,
+        site,
+        tabId: null,
+        isRestarted: false,
+        ...(cover !== undefined && { cover }),
+      },
     },
     start:
       step === null
         ? null
-        : { delegationId, url, site, step, tabId, generation: 1, error: error ?? null },
+        : { delegationId, url, site, by, step, tabId, generation: 1, error: error ?? null },
     lend:
       lend === undefined
         ? null
@@ -106,6 +117,21 @@ export const BROWSER_START_CARDS = {
   signin: cardOf({ key: 'signin', step: 'waiting', lend: { isAtSignIn: true } }),
   moved: cardOf({ key: 'moved', step: 'waiting', lend: { place: LONG_SITE } }),
   insecure: cardOf({ key: 'insecure', step: 'waiting', lend: { isInsecure: true } }),
+  alone: cardOf({
+    key: 'alone',
+    step: 'opening',
+    by: 'level',
+    goal: 'Put the block in the description of the refunds report',
+    cover: {
+      message: 'message-refunds',
+      kind: 'save',
+      sentence:
+        'Put the block at the end of the description of the refunds report, with the top pages of last week and the two screenshots I attached.',
+      pages: [`${SITE}/reports/refunds`],
+      files: [],
+      isAgain: false,
+    },
+  }),
   failed: cardOf({
     key: 'failed',
     step: 'failed',

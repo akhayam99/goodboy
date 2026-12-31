@@ -758,6 +758,7 @@ describe('browser.takeBack', () => {
     expect(takeBackBrowserTab).toHaveBeenCalledExactlyOnceWith({
       tabId: 'live-docs',
       sessionId: session.id,
+      isByHand: true,
     });
   });
 

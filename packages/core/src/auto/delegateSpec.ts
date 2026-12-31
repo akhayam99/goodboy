@@ -71,6 +71,7 @@ export type DelegateChildSpec = Readonly<{
   isMore?: boolean;
   step: string | null;
   browser?: string;
+  save?: string;
   notes?: ReadonlyArray<string>;
 }>;
 
@@ -327,7 +328,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       isMergeAsked: false,
       isUserAsked: raw['userAsked'] === true,
       step: null,
-      ...(browser !== null && { browser }),
+      ...(browser !== null && { browser, ...saveOf({ value: raw['save'] }) }),
       ...(notes.length > 0 && { notes }),
     },
   };
@@ -462,10 +463,19 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       isUserAsked: raw['userAsked'] === true,
       isMore: raw['more'] === true,
       step: clippedTextOf({ value: raw['step'], max: DELEGATE_FIELD_CHARS }),
-      ...(browser !== null && revises === null && { browser }),
+      ...(browser !== null && revises === null && { browser, ...saveOf({ value: raw['save'] }) }),
       ...(notes.length > 0 && { notes }),
     },
   };
+};
+
+type SaveParams = {
+  readonly value: unknown;
+};
+
+const saveOf = ({ value }: SaveParams): Pick<DelegateChildSpec, 'save'> => {
+  const save = clippedTextOf({ value, max: DELEGATE_FIELD_CHARS });
+  return save === null ? {} : { save };
 };
 
 type AttachmentNamesParams = {
@@ -538,6 +548,7 @@ export const hashDelegateChildren = ({ children }: HashParams): string =>
         ...(child.isUserAsked ? [['userAsked', true]] : []),
         ...(child.step === null ? [] : [['step', child.step]]),
         ...(child.browser === undefined ? [] : [['browser', child.browser]]),
+        ...(child.save === undefined ? [] : [['save', child.save]]),
         ...(child.branch === undefined ? [] : [['branch', child.branch]]),
       ]),
     ),

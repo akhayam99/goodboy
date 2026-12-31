@@ -4,7 +4,7 @@ import { getAutoDelegation, getAutoTree, listAutoTreesToRecover, type AutoTree }
 import type { AutoDelegationId } from '@goodboy/types';
 import { createKeyedQueue } from '../../../shared/utils/keyedQueue';
 import { advancePhase } from './advancePhase';
-import { retireBrowserAsks } from './browser/retireBrowserAsks';
+import { refuseBrowserSite } from './browser/refuseBrowserSite';
 import { closeIfSessionGone } from './close/closeIfSessionGone';
 import { confirmDelegation, type ConfirmDelegationOutcome } from './confirmDelegation';
 import { createOwnTurns } from './createOwnTurns';
@@ -197,6 +197,9 @@ export const createAutoRuntime = ({
       return outcome;
     },
     confirm: async ({ delegationId, decision, hint, tabId, site }) => {
+      if (decision === 'decline') {
+        await refuseBrowserSite({ ctx, delegationId });
+      }
       const outcome = await confirmDelegation({
         ctx,
         delegationId,
@@ -217,9 +220,6 @@ export const createAutoRuntime = ({
     say: async (params) => {
       const outcome = await submitUserMessage({ ctx, ...params });
       if (outcome.kind === 'queued' && outcome.isHeld !== true) {
-        if (params.origin === undefined || params.origin === 'operator') {
-          await retireBrowserAsks({ ctx, treeId: params.treeId });
-        }
         await retryBlockedTree({ ctx, treeId: params.treeId });
         await drive(params.treeId);
       }

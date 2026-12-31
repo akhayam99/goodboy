@@ -84,6 +84,19 @@ describe('a child that works in the browser', () => {
     expect(given.hash).not.toBe(plain.hash);
   });
 
+  it('keeps the sentence of the person that asks for a save', () => {
+    const save = 'Add the block to the report.';
+    const given = parsed({ browser: 'https://acme.test/report', extra: { save } });
+    const other = parsed({ browser: 'https://acme.test/report', extra: { save: 'Send it.' } });
+    if (given.kind !== 'ok' || other.kind !== 'ok') {
+      throw new Error('expected two children');
+    }
+    expect(given.children[0]).toMatchObject({ save });
+    expect(given.hash).not.toBe(other.hash);
+    const plain = parsed({ browser: undefined, extra: { save } });
+    expect(plain.kind === 'ok' && 'save' in (plain.children[0] ?? {})).toBe(false);
+  });
+
   it('carries an address on a continue', () => {
     expect(
       parseDelegateSpec({
@@ -100,6 +113,13 @@ describe('a child that works in the browser', () => {
 
 describe('the address a tab opens at', () => {
   const address = 'https://github.com/acme/ledger-core/pull/318?tab=files#top';
+
+  it('is whole for a page the session itself knows', () => {
+    const page = 'https://github.com/acme/ledger-core/pull/318';
+    const start = { address: page, userText: 'go on' };
+    expect(browserStartOf({ ...start, ownPages: [page] }).url).toBe(page);
+    expect(browserStartOf({ ...start, ownPages: [`${page}9`] }).url).toBe('https://github.com/');
+  });
 
   it.each([
     ['another separator', 'https://acme.test/reset/password', 'https://acme.test/reset-password'],

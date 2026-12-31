@@ -281,7 +281,7 @@ with a patch that adds, splits or drops a step. The block and its refusals are i
 
 The Lead never reads or presses in a browser tab itself. While the bridge serves on macOS its
 turn prompt says it can work in the browser: it starts a Scout with `browser` set to the
-address ([auto/blocks.md](auto/blocks.md#child-spec-fields)) and you click once. On any
+address ([auto/blocks.md](auto/blocks.md#child-spec-fields)). On any
 other system the prompt says this is not available. The prompt also names the open tabs of
 the session by id and host. It never carries a title or a path: only a Scout or a Reviewer
 sees text a page wrote. It also names what no agent can do there (attach, upload or download a
@@ -307,9 +307,33 @@ line that forbids the same (`NO_WINDOW_LINE`). On Claude the flags also deny the
 `xdg-open`, `cliclick` and Playwright's `open`, `codegen`, `--headed`, `--ui` and `--debug`. The other providers have the line only, and a script
 that starts a browser itself passes the flags on every provider.
 
-A Scout with `browser` waits for your click at every level. The card holds one button and
-Decline (`LeadSite`), and the Scout's own page offers the same button. It says the goal, the
-steps and the site, with the whole brief folded
+A Scout with `browser` starts by itself or waits for one click (`startsAloneOf`):
+
+| The site                                                                                           | Level 1 | Levels 2 to 4 | Level 5 |
+| -------------------------------------------------------------------------------------------------- | ------- | ------------- | ------- |
+| You pressed its card earlier in this session                                                       | card    | starts        | starts  |
+| You wrote it in a message of this session, or it holds its pull request, repository or linked task | card    | card          | starts  |
+| Anything else, a tab that is only open too                                                         | card    | card          | card    |
+
+A site is one exact origin. A sentence that holds the site back ("never open") names nothing
+(`isSiteNamedIn`), and text the app or an agent wrote is never yours (`isOperatorRow`). **Take
+back** and **Not now** leave a no for the site, which beats every row until you press a card.
+The answers live in memory in Rust (`browser/site_answers.rs`), one set for all windows, checked
+again when the tab is lent, and end with the session or the app. So after a restart a session
+that worked in the browser shows one card first, and so does a read of the answers that failed.
+
+The runtime offers the start to the window that runs the Lead (`offerBrowserStart`), and the
+session starts it when it is on screen (`useOfferedBrowserStart`): no act can land on a tab
+nobody sees. A start that fails, a sign in page or another site brings the card.
+
+The Lead can add your own sentence in `save` when your latest message asks for a save, a send
+or a publish on that page. `coverOf` keeps it only when it is a whole sentence of that message
+with a verb of our list and nothing that holds it back (`askedSaveOf`), and the page is one you
+wrote there or a page of the session. The card quotes it. That one press then asks nothing more
+([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).
+
+The card holds one button and Not now (`LeadSite`), and the Scout's own page offers the same
+button. It says the goal, the steps and the site, with the whole brief folded
 ([auto/workflows-and-plans.md](auto/workflows-and-plans.md#confirming)).
 
 1. The button opens the site beside the chat, or uses the tab of that site when one is open,
@@ -324,13 +348,14 @@ steps and the site, with the whole brief folded
    page the card says it is still loading, and Retry loads the tab again.
 3. A page that does not open, or a start that fails, keeps the card with Retry. When the tab
    closes or you take it back, the first card is back.
-4. Decline and a new message to the Lead both close the card, and the Lead reads why. The phone
-   cannot start this step.
+4. Not now closes the card, and the Lead reads why. A message to the Lead leaves it open. The
+   next work the Lead starts in the browser takes its place (`takeOverBrowser`). The phone cannot
+   start this step.
 5. A restart during the work brings the card back with "Goodboy restarted"
    (`askBrowserAgain`). The click starts the same agent again as a new attempt.
 6. The lend stays for that Scout and its continues, so a follow-up needs no click while the
    tab is lent. When the Lead goes on by itself more than 10 minutes after the later of the last act and the end of the work, the
-   card asks for one click again (`keptTabOf`); a message you write to the Scout does not. The
+   start is judged again by the table above (`keptTabOf`); a message you write to the Scout does not. The
    lend ends when the Lead finishes or stops (`followBrowserWork`).
 7. While it works, the line over the page and the row in the chat say the same last act
    ([browser/doors.md](browser/doors.md#a-tab-a-scout-works-in)).

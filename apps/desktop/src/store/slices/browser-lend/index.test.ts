@@ -80,7 +80,7 @@ describe('the browser lend slice', () => {
 
     const outcome = await store
       .getState()
-      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN, start: 'hand' });
 
     expect(outcome.kind).toBe('refused');
     expect(store.getState().browserLends).toEqual({});
@@ -97,7 +97,7 @@ describe('the browser lend slice', () => {
 
     const pending = store
       .getState()
-      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN, start: 'hand' });
     store
       .getState()
       .applyBrowserLendEvent({ event: eventOf({ state: 'ended', endReason: 'closed' }) });
@@ -146,7 +146,7 @@ describe('the browser lend slice', () => {
 
     const pending = store
       .getState()
-      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN, start: 'hand' });
     store.getState().applyBrowserLendEvent({ event: eventOf({ lastAct }) });
     answer(lendOf({ tabId: 'live-1', sessionId: SESSION }));
 
@@ -165,7 +165,7 @@ describe('the browser lend slice', () => {
 
     const pending = store
       .getState()
-      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN, start: 'hand' });
     store
       .getState()
       .applyBrowserLendEvent({ event: eventOf({ canAct: true, isReady: true, generation: 2 }) });
@@ -191,7 +191,7 @@ describe('the browser lend slice', () => {
 
     const pending = store
       .getState()
-      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN });
+      .lendBrowserTab({ tabId: 'live-1', sessionId: SESSION, site: ORIGIN, start: 'hand' });
     store.getState().applyBrowserLendEvent({ event: eventOf({ isReady: true, generation: 1 }) });
     answer({ ...lendOf({ tabId: 'live-1', sessionId: SESSION }), isReady: false, generation: 2 });
     await pending;

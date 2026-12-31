@@ -6,12 +6,13 @@ import type { LendOutcome, LendSiteParams, TabLend } from './types';
 import { withLend } from './withLend';
 
 export const lendTab = ({ set }: SliceDeps) => {
-  return async ({ tabId, sessionId, site }: LendSiteParams): Promise<LendOutcome> => {
+  return async (params: LendSiteParams): Promise<LendOutcome> => {
+    const { tabId } = params;
     const claimed = browserLendWrites.tabs.claim({ key: browserLendWrites.tabKey({ tabId }) });
     const since = browserLendWrites.beginLoad();
     try {
       const lend = await invokeCommand<TabLend>('browser_tab_lend', {
-        args: { tabId, sessionId, site },
+        args: params,
       });
       if (!claimed.isCurrent()) {
         return { kind: 'stale' };
