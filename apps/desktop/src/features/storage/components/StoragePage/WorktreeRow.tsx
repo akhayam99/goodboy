@@ -12,6 +12,8 @@ import type { StorageFolder, StorageFolderStatus } from '../../../../store/slice
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { folderStatusLabel, folderWhyLine, localCommitsNote } from '../../storageCopy';
+import { isPlaceAway } from '../../isPlaceAway';
+import { FolderForgetConfirm } from './FolderForgetConfirm';
 import { FolderNode } from './FolderNode';
 import { FolderRemoveConfirm } from './FolderRemoveConfirm';
 import type { RemoveIntent } from '../../folderRemoveCopyOf';
@@ -54,6 +56,8 @@ export const WorktreeRow = ({
   onToggle,
 }: Props) => {
   const [intent, setIntent] = useState<RemoveIntent | null>(null);
+  const [isForgetting, setIsForgetting] = useState(false);
+  const isAway = isPlaceAway({ folder });
   const status = storageFolderStatus({ folder, liveTerminals: terminals.length });
   const statusLabel = isRemoving
     ? 'Removing…'
@@ -71,6 +75,21 @@ export const WorktreeRow = ({
     target: actions.target,
     anchorKey: `worktree:${folder.path}`,
   });
+
+  if (isForgetting && isAway) {
+    return (
+      <div
+        data-testid="storage-folder-row"
+        data-status={status}
+        className="flex min-h-10 items-center gap-tight rounded-sm px-2 py-1"
+      >
+        <span className={STORAGE_COLUMN.node}>
+          <FolderNode status={status} label={statusLabel} />
+        </span>
+        <FolderForgetConfirm folder={folder} onClose={() => setIsForgetting(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col">
@@ -116,7 +135,7 @@ export const WorktreeRow = ({
           </span>
         </div>
         <span className={cn(STORAGE_COLUMN.size, 'text-meta tabular-nums text-foreground')}>
-          {folder.sizeBytes === null ? (
+          {folder.sizeBytes === null && isAway ? null : folder.sizeBytes === null ? (
             <span
               role={isMeasuring ? 'status' : undefined}
               aria-label={isMeasuring ? `Measuring ${title}` : undefined}
@@ -140,6 +159,7 @@ export const WorktreeRow = ({
           terminals={terminals}
           target={actions.target}
           onEditor={actions.onEditor}
+          onForget={() => setIsForgetting(true)}
         />
         <FolderRemoveConfirm folder={folder} intent={intent} onClose={() => setIntent(null)} />
       </div>

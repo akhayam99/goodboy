@@ -40,6 +40,7 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 - **Suggest cleanup after**, the last row of **Worktrees**, sets how long a clean folder sits idle before it counts as safe to remove.
 - **Folder for new worktrees** keeps new worktrees in a folder you pick, on another disk too. The ones you have stay where they are, and the row can go back to the default.
 - If that disk isn't connected, Goodboy says so. It makes no worktree elsewhere and removes nothing.
+- If the disk won't come back, **Forget worktree** on the row frees the branch. It asks in the row first, and the files on that disk stay.
 - A clean folder with a terminal open in it reads **A terminal is open here** and leaves the safe list. **Close terminals** names each terminal and asks first.
 
 #### Undo a removal

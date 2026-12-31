@@ -2,6 +2,7 @@ import { SettingsFrame } from '../../audit/SettingsFrame';
 import { seedStorageScene } from '../../brand/StorageScene';
 import { mockSceneIpc } from '../../mockSceneIpc';
 import { useAppStore } from '../../../../../../store';
+import type { StorageFolder } from '../../../../../../store/slices/storage/types';
 import type { WorktreePlace } from '../../../../../../features/worktree/worktreePlace';
 
 const PLACES = {
@@ -22,11 +23,42 @@ type Props = {
 
 type SeedParams = Props;
 
+type AwayParams = {
+  readonly folder: StorageFolder;
+};
+
+const awayOf = ({ folder }: AwayParams): StorageFolder => {
+  const path = `${PLACES.away.path}/ledger-core-1a2b3c/retire-export-cron`;
+  return {
+    ...folder,
+    path,
+    branch: 'hl/retire-the-legacy-export-cron-job-and-every-table-only-it-was-still-reading',
+    sizeBytes: null,
+    facts:
+      folder.facts === null
+        ? null
+        : {
+            ...folder.facts,
+            path,
+            lastCommitAt: null,
+            reasons: ['place-away'],
+            verdict: 'unavailable',
+          },
+  };
+};
+
 const seedOf =
   ({ variant }: SeedParams) =>
   (): void => {
     mockSceneIpc((command) => (command === 'worktree_place' ? PLACES[variant] : undefined));
     seedStorageScene();
+    if (variant === 'away') {
+      useAppStore.setState((state) => ({
+        storageFolders: state.storageFolders.map((folder, index) =>
+          index === 0 ? awayOf({ folder }) : folder,
+        ),
+      }));
+    }
     useAppStore.setState({
       openSecurityFindings: {},
       dismissedSecurityFindings: {},

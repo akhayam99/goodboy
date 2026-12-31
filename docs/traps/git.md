@@ -76,6 +76,8 @@ Then `worktree_repo_default_base_branch` returns nothing and the base branch pic
 - A worktree that was there before is left as it is.
 - To delete one in the terminal, run `git worktree unlock <path>` first.
 
+`forget_away_worktree_with` is the only path that forgets a worktree on a folder that is away. It answers one person's click for one worktree, and keeps it when its commits are on no branch, because git would delete them.
+
 ### There is one push verb
 
 `pushBranch({ sessionId, mountId, mode })` (github slice) is the only push; a caller never calls `gitPush` or `pushWithLease`. `plain` pushes. `lease` force pushes with lease behind a `confirmed` guard (the commits the confirm listed, re-read from origin) or an `expected` guard (the remote sha the caller saw: the history family, Auto and restore).

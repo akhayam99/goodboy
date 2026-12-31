@@ -21,6 +21,7 @@ mod file_sides;
 mod files_in_the_way;
 mod folder;
 mod foreign;
+mod forget_away;
 mod git;
 mod grep;
 mod ignored;

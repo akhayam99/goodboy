@@ -10,6 +10,7 @@ import type {
   StorageFolderWhy,
 } from '../../store/slices/storage/types';
 import { isOfAnotherRepository } from './isOfAnotherRepository';
+import { isPlaceAway } from './isPlaceAway';
 import { computerWord } from '../../shared/platform/computerWord';
 
 const WHY_LABEL = {
@@ -51,6 +52,9 @@ type StatusParams = FolderParams & {
 };
 
 export const folderStatusLabel = ({ folder, status, liveTerminals }: StatusParams): string => {
+  if (isPlaceAway({ folder })) {
+    return "Folder isn't there now";
+  }
   switch (status) {
     case 'in-use':
       return 'In use';

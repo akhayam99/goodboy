@@ -49,5 +49,8 @@ describe('the folder for new worktrees scenes', () => {
 
     expect(await screen.findByText(SEEN[id], undefined, WAIT)).toBeDefined();
     screen.getByRole('button', { name: 'Change' });
+    expect(screen.queryAllByRole('button', { name: 'Forget worktree' })).toHaveLength(
+      id === 'worktree-place-away' ? 1 : 0,
+    );
   });
 });

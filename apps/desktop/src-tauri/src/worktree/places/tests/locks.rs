@@ -5,6 +5,7 @@ use crate::worktree::cleanup_trash::{
 };
 
 type Answer = Result<String, WorktreeError>;
+type Git = fn(&Path, &[&str]) -> Answer;
 
 fn new_git(cwd: &Path, args: &[&str]) -> Answer {
     git(cwd, args)
@@ -22,7 +23,7 @@ fn old_git(cwd: &Path, args: &[&str]) -> Answer {
         .collect())
 }
 
-const EVERY_GIT: [(&str, fn(&Path, &[&str]) -> Answer); 2] = [("new", new_git), ("old", old_git)];
+const EVERY_GIT: [(&str, Git); 2] = [("new", new_git), ("old", old_git)];
 
 fn locks(disk: &Disk) -> usize {
     disk.records()
@@ -35,7 +36,7 @@ fn prune_by_hand(disk: &Disk) {
     git_ok(&disk.repo, &["worktree", "prune", "--expire=now"]);
 }
 
-fn remove_checked(disk: &Disk, folder: &Path, run: fn(&Path, &[&str]) -> Answer) -> bool {
+fn remove_checked(disk: &Disk, folder: &Path, run: Git) -> bool {
     let result = remove_worktree_checked_with(
         &disk.repo,
         folder,

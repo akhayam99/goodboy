@@ -95,9 +95,10 @@ pub(crate) fn trash_name_for(target: &Path) -> Option<PathBuf> {
     )))
 }
 
-struct Record {
+pub(super) struct Record {
     text: String,
-    lock: Lock,
+    pub(super) head: String,
+    pub(super) lock: Lock,
 }
 
 fn place_of(path: &Path) -> PathBuf {
@@ -119,7 +120,7 @@ fn lock_in_block(block: &str) -> Lock {
     lock_of(reason)
 }
 
-fn record_of_with(
+pub(super) fn record_of_with(
     repo_path: &Path,
     checkout: &Path,
     run_git: RunGit<'_>,
@@ -133,6 +134,11 @@ fn record_of_with(
         let place = place_of(Path::new(&native_path::from_git(text)));
         native_path::same(&place, &wanted).then(|| Record {
             text: text.to_string(),
+            head: block
+                .lines()
+                .find_map(|line| line.strip_prefix("HEAD "))
+                .unwrap_or_default()
+                .to_string(),
             lock: lock_in_block(block),
         })
     });
@@ -148,7 +154,7 @@ fn record_of_with(
     Ok(found)
 }
 
-fn forget_with(
+pub(super) fn forget_with(
     repo_path: &Path,
     record: &Record,
     run_git: RunGit<'_>,

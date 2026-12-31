@@ -1,6 +1,7 @@
 import type { StorageFolder, StorageFolderStatus } from '../../store/slices/storage/types';
 import type { WorktreeRemoveIntent } from '../actions/kinds/worktree';
 import { isOfAnotherRepository } from './isOfAnotherRepository';
+import { isPlaceAway } from './isPlaceAway';
 
 type Params = {
   readonly folder: StorageFolder;
@@ -8,6 +9,9 @@ type Params = {
 };
 
 export const worktreeRemoveIntentOf = ({ folder, status }: Params): WorktreeRemoveIntent | null => {
+  if (isPlaceAway({ folder })) {
+    return null;
+  }
   if (status === 'safe' && folder.origin !== 'in-use') {
     return 'safe';
   }

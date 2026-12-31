@@ -3,6 +3,7 @@ import { Button, ICON_SIZE } from '@goodboy/ui';
 import { useAppStore, sessionPlace } from '../../../../store';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import type { StorageFolder, StorageFolderStatus } from '../../../../store/slices/storage/types';
+import { isPlaceAway } from '../../isPlaceAway';
 import { CloseFolderTerminals } from './CloseFolderTerminals';
 
 type Props = {
@@ -10,10 +11,18 @@ type Props = {
   readonly status: StorageFolderStatus;
   readonly terminals: ReadonlyArray<TerminalTab>;
   readonly onEditor: () => void;
+  readonly onForget: () => void;
 };
 
-export const RowPrimaryAction = ({ folder, status, terminals, onEditor }: Props) => {
+export const RowPrimaryAction = ({ folder, status, terminals, onEditor, onForget }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
+  if (isPlaceAway({ folder })) {
+    return (
+      <Button variant="secondary" size="sm" onClick={onForget}>
+        Forget worktree
+      </Button>
+    );
+  }
   if (status === 'terminal-open') {
     return <CloseFolderTerminals terminals={terminals} />;
   }
