@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertWorkspace } from '@goodboy/db';
+import { insertProject, insertWorkspace } from '@goodboy/db';
 import { aProject, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   brandId,
@@ -250,7 +250,10 @@ beforeEach(async () => {
   for (const key of Object.keys(calls)) {
     delete calls[key];
   }
-  await insertWorkspace({ db: await openStorySqlite(), workspace });
+  const db = await openStorySqlite();
+  await insertWorkspace({ db, workspace });
+  await insertProject({ db, project: notes });
+  await insertProject({ db, project: research });
   useAppStore.setState({
     workspaces: [workspace],
     currentWorkspaceId: workspace.id,
@@ -390,44 +393,89 @@ describe('saved versions around a writing turn', () => {
     expect(calls.discard?.map((args) => args.folderPath)).toEqual([NOTES]);
   });
 
-  it('says when the first copy is still being made and marks it ready after', async () => {
-    const writer = await startAgent({ goal: 'Tighten the launch memo' });
+  const firstCopyEngine = ({ copy }: { readonly copy: Promise<void> }) => {
     let isReady = false;
-    let seenWhileBuilding: string | undefined;
+    const status = ({ folderPath }: { readonly folderPath: string }) => ({
+      folderPath,
+      isReady,
+      isTurnOpen: false,
+      firstCopy: isReady ? null : { savedCount: 1240, totalCount: 3100 },
+      fileCount: 3100,
+      keptBytes: 12,
+      skipped: [],
+      method: 'clone',
+    });
     engine({
       overrides: {
-        file_versions_folder_status: (payload: FolderArgs) => {
-          const args = record({ name: 'status', payload });
-          return {
-            folderPath: args.folderPath,
-            isReady,
-            isTurnOpen: false,
-            fileCount: 2,
-            keptBytes: 12,
-            skipped: [],
-            method: 'clone',
-          };
-        },
-        file_versions_folder_begin: (payload: FolderArgs) => {
-          const args = record({ name: 'begin', payload });
-          seenWhileBuilding = useAppStore.getState().folderVersionsStatus[notes.id]?.kind;
+        file_versions_folder_status: (payload: FolderArgs) =>
+          status(record({ name: 'status', payload })),
+        file_versions_folder_prepare: async (payload: FolderArgs) => {
+          const args = record({ name: 'prepare', payload });
+          await copy;
           isReady = true;
-          return {
-            runId: args.runId,
-            wasReady: false,
-            copied: 2,
-            method: 'clone',
-            skipped: [],
-            recovered: [],
-          };
+          return status(args);
         },
       },
     });
+  };
 
-    await send(writer);
+  const heldCopy = () => {
+    let end: () => void = () => undefined;
+    const copy = new Promise<void>((resolve) => {
+      end = resolve;
+    });
+    return { copy, end };
+  };
 
-    expect(seenWhileBuilding).toBe('building');
+  it('counts the first copy while the message waits for it, then starts by itself', async () => {
+    const writer = await startAgent({ goal: 'Tighten the launch memo' });
+    storySpies.runTurn.mockClear();
+    const { copy, end } = heldCopy();
+    firstCopyEngine({ copy });
+
+    const turn = send(writer);
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().agentWriterWait[writer.agentId]).toEqual(
+        expect.objectContaining({
+          blockedPath: NOTES,
+          blockedBy: null,
+          firstCopy: { savedCount: 1240, totalCount: 3100 },
+        }),
+      ),
+    );
+    expect(useAppStore.getState().folderVersionsStatus[notes.id]?.kind).toBe('building');
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+
+    end();
+    await turn;
+
+    expect(storySpies.runTurn).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().agentWriterWait[writer.agentId]).toBeUndefined();
     expect(useAppStore.getState().folderVersionsStatus[notes.id]?.kind).toBe('ready');
+  });
+
+  it('Cancel stops the message and not the first copy', async () => {
+    const writer = await startAgent({ goal: 'Tighten the launch memo' });
+    storySpies.runTurn.mockClear();
+    const { copy, end } = heldCopy();
+    firstCopyEngine({ copy });
+
+    const turn = send(writer);
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().agentWriterWait[writer.agentId]).toBeDefined(),
+    );
+    useAppStore.getState().cancelWriterWait({ agentId: writer.agentId });
+    await turn;
+
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
+    expect(calls.begin).toBeUndefined();
+    expect(useAppStore.getState().agentWriterWait[writer.agentId]).toBeUndefined();
+    expect(useAppStore.getState().agentTurnState[writer.agentId]?.kind).toBe('idle');
+
+    end();
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().folderVersionsStatus[notes.id]?.kind).toBe('ready'),
+    );
   });
 });
 

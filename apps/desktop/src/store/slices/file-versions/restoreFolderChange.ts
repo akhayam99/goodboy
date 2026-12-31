@@ -4,6 +4,8 @@ import {
   type FolderRestoreResult,
 } from '../../../features/file-versions/fileVersions';
 import type { SliceDeps } from '../../slice-types';
+import { projectAtFolder } from '../../../features/terminal/projectAtFolder';
+import { holdFolderPath } from '../turn/folderLease/holdFolderPath';
 import { persistFolderVersions } from './persistFolderVersions';
 
 type Params = Readonly<{
@@ -30,17 +32,34 @@ export const restoreFolderChange = ({ get }: SliceDeps) => {
     }
     inFlight.add(key);
     try {
-      const result = await fileVersionsFolderRestore({
-        folderPath,
-        sessionId,
-        runId,
-        restoreRunId: crypto.randomUUID(),
-        isForced,
-        ...(relativePaths !== undefined && { relativePaths }),
+      const restoreRunId = crypto.randomUUID();
+      const folderName =
+        projectAtFolder({ projects: get().projects, folder: folderPath })?.name ?? null;
+      const held = await holdFolderPath({
+        get,
+        path: folderPath,
+        folderName,
+        holder: `undo:${restoreRunId}`,
+        run: () =>
+          fileVersionsFolderRestore({
+            folderPath,
+            sessionId,
+            runId,
+            restoreRunId,
+            isForced,
+            ...(relativePaths !== undefined && { relativePaths }),
+          }),
       }).catch(async (error: unknown) => {
         await get().loadSessionFolderTurns({ sessionId, isForced: true });
         throw error;
       });
+      if (held.kind === 'busy') {
+        const writer = held.writer ?? 'Another session';
+        throw new Error(
+          `${writer} is writing in ${folderName ?? 'this folder'}. Undo once that turn ends.`,
+        );
+      }
+      const result = held.value;
       if (result.status !== 'restored') {
         return result;
       }

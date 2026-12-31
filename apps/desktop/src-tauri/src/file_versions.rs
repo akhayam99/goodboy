@@ -11,7 +11,9 @@ use crate::util::path_spelling::{give_spelling, is_spelled_so};
 use folder_store::copy_atomic;
 
 pub(crate) mod folder_commands;
+mod folder_left_out;
 pub(crate) mod folder_presence;
+mod folder_progress;
 mod folder_prune;
 mod folder_rekey;
 mod folder_restore;

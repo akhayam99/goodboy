@@ -83,6 +83,13 @@ beforeEach(async () => {
     file_versions_folder_list_turns: () => world.turns,
     file_versions_folder_read: { kind: 'text', text: 'Acme Notes\n', sizeBytes: 11 },
     file_versions_folder_restore: restore,
+    worktree_write_set_acquire: {
+      isGranted: true,
+      entries: [],
+      blockedPath: null,
+      blockedBy: null,
+    },
+    worktree_write_set_release: [],
     file_versions_folder_finalize: () => {
       world.finalized += 1;
       return { sessionId: session.id, runId: RUN_ID, turn: world.turns[0] ?? null, kept: [] };

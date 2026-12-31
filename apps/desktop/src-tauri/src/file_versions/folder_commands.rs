@@ -14,7 +14,7 @@ use super::folder_turns::{
 };
 use super::FileVersionsError;
 
-async fn blocking<T, F>(job: F) -> Result<T, FileVersionsError>
+pub(super) async fn blocking<T, F>(job: F) -> Result<T, FileVersionsError>
 where
     T: Send + 'static,
     F: FnOnce(&Store) -> Result<T, FileVersionsError> + Send + 'static,
@@ -45,6 +45,7 @@ pub async fn file_versions_folder_status(
 pub async fn file_versions_folder_begin(
     args: FolderBeginArgs,
 ) -> Result<FolderBeginResult, FileVersionsError> {
+    crate::proc::orphan_sweep::wait().await;
     blocking(move |store| begin_folder_turn(store, args)).await
 }
 

@@ -215,18 +215,18 @@ describe('a Retry that is refused keeps the offer', () => {
     expect(await rows()).toEqual([{ id: STOPPED_RUN, state: 'offered' }]);
   });
 
-  it('stays scheduled when the folder is busy for longer than a turn waits', async () => {
+  it('stays scheduled when the person cancels the wait for a busy folder', async () => {
     await schedule();
     refuseFolder();
     const turn = retry();
     await vi.waitFor(() => expect(isWaiting()).toBe(true));
     expect(slice().limitStops).toEqual({});
 
-    vi.setSystemTime(NOW_MS + 31 * 60_000);
-    writerWaiters.wake();
+    slice().cancelWriterWait({ agentId });
     const result = await turn;
 
-    expect(result.isWriterLeaseDenied).toBe(true);
+    expect(result).toEqual({ blockedOverBudget: false });
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
     expect(slice().limitStops[STOPPED_RUN]?.isScheduled).toBe(true);
     expect(await rows()).toEqual([{ id: STOPPED_RUN, state: 'scheduled' }]);
   });
@@ -325,8 +325,11 @@ describe('a start that waits a long time', () => {
 
     expect(slice().limitStops).toEqual({});
     expect(await rows()).toEqual([{ id: STOPPED_RUN, state: 'starting' }]);
-    vi.setSystemTime(DUE_MS + 31 * 60_000);
-    writerWaiters.wake();
+    vi.setSystemTime(DUE_MS + HOUR_MS);
+    await slice().startDueLimitStops();
+    expect(slice().limitStops).toEqual({});
+    expect(isWaiting()).toBe(true);
+    slice().cancelWriterWait({ agentId });
     await turn;
     expect(storySpies.runTurn).not.toHaveBeenCalled();
   });

@@ -5,6 +5,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { formatErrorForHumans } from '../../formatErrorForHumans';
 import { useLimitContinueWords } from '../../hooks/useLimitContinueWords';
 import { useRunProvider } from '../../hooks/useRunProvider';
+import { ChooseFolderAction } from '../ChooseFolderAction';
 import { LimitContinueAction } from '../TranscriptCards/LimitContinueAction';
 import type { DockFailure } from './dockFailureOf';
 
@@ -29,6 +30,7 @@ export const DockFailureLine = ({ failure, agentId }: Props) => {
       }
     >
       {failure.runId === null ? null : <LimitContinueAction runId={failure.runId} />}
+      <ChooseFolderAction message={failure.message} size="sm" variant="secondary" />
       {failure.retry === null ? null : (
         <Button
           variant="primary"

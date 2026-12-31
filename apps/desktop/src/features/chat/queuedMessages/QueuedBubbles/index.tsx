@@ -7,6 +7,7 @@ import type { PendingMessageAction } from '../../../auto/chat/pendingMessageOf';
 import type { QueuedRows } from '../queuedRows';
 import { QUEUED_ACTION_LABEL } from '../queuedActionLabels';
 import { queuedPreviewOf } from '../queuedPreviewOf';
+import { ChooseFolderAction } from '../../components/ChooseFolderAction';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 
 type Props = {
@@ -80,6 +81,7 @@ export const QueuedBubbles = ({ queued, canEdit, retryLabel }: Props) => {
                   >
                     {item.reason === null ? item.statusText : `${item.statusText}. ${item.reason}`}
                   </span>
+                  <ChooseFolderAction message={item.reason} size="xs" variant="quiet" />
                   {action === null ? null : (
                     <Button
                       variant="quiet"

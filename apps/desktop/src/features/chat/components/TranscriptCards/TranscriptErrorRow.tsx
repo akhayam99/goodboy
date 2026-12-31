@@ -12,6 +12,8 @@ import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDraw
 import { formatErrorForHumans } from '../../formatErrorForHumans';
 import { useLimitContinueWords } from '../../hooks/useLimitContinueWords';
 import { useRunProvider } from '../../hooks/useRunProvider';
+import { ChooseFolderAction } from '../ChooseFolderAction';
+import { goneProjectIdOf } from '../ChooseFolderAction/goneProjectIdOf';
 import { LimitContinueAction } from './LimitContinueAction';
 
 type Props = {
@@ -63,6 +65,7 @@ export const TranscriptErrorRow = ({
           view.id === mountId && (view.diskState === 'missing' || view.diskState === 'removed'),
       ),
   );
+  const isFolderGone = useAppStore((state) => goneProjectIdOf({ state, message }) !== null);
   const canViewTranscript = sessionId !== null && agentId !== null && !isTranscriptOpen;
 
   const reopenMount = () => {
@@ -124,8 +127,13 @@ export const TranscriptErrorRow = ({
       iconTestId="transcript-error-icon"
       actions={
         !isReadOnly &&
-        (onRetry !== undefined || hasLimitStop || canViewTranscript || isMountGone) && (
+        (onRetry !== undefined ||
+          hasLimitStop ||
+          canViewTranscript ||
+          isMountGone ||
+          isFolderGone) && (
           <>
+            <ChooseFolderAction message={message} size="sm" variant="secondary" />
             {onRetry !== undefined && (
               <Button
                 size="sm"

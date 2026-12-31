@@ -65,12 +65,16 @@ export const useTurnDispatch = ({ sessionId, clearSentAttachments }: UseTurnDisp
       if (delivery.isUnwritten === true) {
         return 'unwritten';
       }
-      if (agentId === draftAgentId) {
+      const isWaitCancelled = delivery.isWaitCancelled === true;
+      if (agentId === draftAgentId && !isWaitCancelled) {
         return 'kept';
       }
       const parked = takeQueuedMessage({ sessionId, agentId, itemId: turnId });
       if (parked === null) {
         return 'kept';
+      }
+      if (isWaitCancelled) {
+        return 'unwritten';
       }
       setError(delivery.failure ?? parked.hold?.reason ?? NOT_DELIVERED);
       return 'unwritten';

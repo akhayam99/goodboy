@@ -1522,7 +1522,6 @@
     "apps/desktop/src/store/slices/transcripts/appendTurnEvent.ts": 1,
     "apps/desktop/src/store/slices/transcripts/queue.ts": 1,
     "apps/desktop/src/store/slices/transcripts/selectors.ts": 2,
-    "apps/desktop/src/store/slices/turn/acquireTurnWriteSet.ts": 1,
     "apps/desktop/src/store/slices/turn/agentReferenceRouting.ts": 1,
     "apps/desktop/src/store/slices/turn/applyHeuristicTitle/index.ts": 1,
     "apps/desktop/src/store/slices/turn/budgetRoutingNoticeMessage.ts": 2,

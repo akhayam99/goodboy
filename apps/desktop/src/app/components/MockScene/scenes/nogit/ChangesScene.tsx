@@ -239,6 +239,12 @@ export const ChangesScene = ({ theme, view }: Props) => {
           relativePaths: pathsField({ payload, name: 'relativePaths' }),
         });
       }
+      if (command === 'worktree_write_set_acquire') {
+        return { isGranted: true, entries: [], blockedPath: null, blockedBy: null };
+      }
+      if (command === 'worktree_write_set_release') {
+        return [];
+      }
       if (command === 'file_versions_folder_size') {
         return {
           folderPath: CHANGES_NOTES_PATH,

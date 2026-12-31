@@ -13,7 +13,8 @@ const REASON_WORDS: ReadonlyMap<string, string> = new Map([
   ['session_folder', 'an older session folder'],
   ['not_regular_file', 'not a regular file'],
   ['unreadable', "it couldn't be read"],
-  ['folder_limit', 'past the size limit for saved versions'],
+  ['cloud_only', 'only in the cloud'],
+  ['folder_limit', "Files past the limit aren't saved"],
 ]);
 
 export const skippedLinesOf = ({ turns }: Params): ReadonlyArray<SkippedLine> => {

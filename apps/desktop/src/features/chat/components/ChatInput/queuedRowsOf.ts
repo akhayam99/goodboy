@@ -50,7 +50,9 @@ type TrayLine = Pick<QueuedRow, 'status' | 'statusText' | 'reason' | 'action'>;
 
 const trayLineOf = ({ turn, isAgentStopped }: TrayRowParams): TrayLine => {
   if (turn.status === 'sending') {
-    return { status: 'sending', statusText: AGENT_SENDING_TEXT, reason: null, action: null };
+    const statusText =
+      turn.waitingFor === undefined ? AGENT_SENDING_TEXT : `Waiting for ${turn.waitingFor}`;
+    return { status: 'sending', statusText, reason: null, action: null };
   }
   if (turn.hold !== undefined) {
     return {

@@ -27,6 +27,7 @@ export const WriterWaitBand = ({ sessionId, agentId }: Props) => {
   }
   const copy = writerWaitCopy({ view });
   const Icon = CONCEPT_ICONS.writerWait;
+  const isFirstCopy = view.firstCopy !== undefined;
   return (
     <div className="px-2 pt-2">
       <div
@@ -37,12 +38,12 @@ export const WriterWaitBand = ({ sessionId, agentId }: Props) => {
           <Icon size={ICON_SIZE.row} aria-hidden className={waitTint.icon} />
         </span>
         <div className="flex min-w-0 flex-col gap-2">
-          <p>
+          <p className="wrap-anywhere">
             <strong className="text-foreground">{copy.title}</strong> {copy.body}
           </p>
-          {canAnswerReadOnly ? null : <p>{READ_ONLY_ANSWER_UNAVAILABLE}</p>}
+          {canAnswerReadOnly || isFirstCopy ? null : <p>{READ_ONLY_ANSWER_UNAVAILABLE}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            {canAnswerReadOnly ? (
+            {canAnswerReadOnly && !isFirstCopy ? (
               <Button
                 size="xs"
                 variant="secondary"

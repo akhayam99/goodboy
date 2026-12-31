@@ -22,6 +22,7 @@ import { EFFORT_LEVELS } from '../../../features/chat/utils/chat-constants';
 import { rulesOfKickoff } from '../../../features/chat/utils/resolverKickoffParts';
 import { recordPlanConsumption } from './recordPlanConsumption';
 import { planStartLock } from '../plans/planStartLock';
+import { QUEUE_DELIVERY_PREFIX } from '../agentQueue/QUEUE_DELIVERY_PREFIX';
 import { throwIfRefused } from '../turn/refusal/throwIfRefused';
 import {
   kindConsumesPlan,
@@ -437,6 +438,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
         sessionId,
         agentId: inserted.id,
         content: kickoff,
+        deliveryId: `${QUEUE_DELIVERY_PREFIX}${crypto.randomUUID()}`,
         ...(args.ownWords !== undefined && { ownText: args.ownWords }),
         ...(args.mountId !== undefined && { mountId: args.mountId }),
         onStarted: () => {

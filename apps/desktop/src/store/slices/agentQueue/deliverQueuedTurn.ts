@@ -8,6 +8,9 @@ import { isTranscriptOwnedTurnError } from '../../../features/chat/turn-errors';
 import { ReportedError, isReportedError } from '../notifications/reportedError';
 import { turnRefusalMessage } from '../turn/refusal/turnRefusalMessage';
 import { turnRefusalOf } from '../turn/refusal/turnRefusalOf';
+import { cancelledWaits } from '../turn/folderLease/cancelledWaits';
+import { MESSAGE_NOT_SAVED } from './messageNotSaved';
+import { NOT_STARTED } from './notStarted';
 import { scheduleRedrain } from './scheduleRedrain';
 import { persistAgentQueue, readAgentQueue, writeAgentQueue } from './queueStore';
 import { QUEUE_DELIVERY_PREFIX } from './QUEUE_DELIVERY_PREFIX';
@@ -26,10 +29,6 @@ type FailParams = Readonly<{
   error: unknown;
   title: string;
 }>;
-
-const NOT_STARTED = 'The agent did not start. Your message is safe here.';
-
-const COUNT_NOT_SAVED = "The message couldn't be saved, so it was not sent.";
 
 const DELIVERED: QueuedTurnDelivery = { isDelivered: true, failure: null };
 
@@ -91,13 +90,15 @@ export const deliverQueuedTurn = async ({
       set,
       agentId,
       queue: readAgentQueue({ get, agentId }).map((item) =>
-        item.id === turn.id ? { ...item, writtenTexts, isTextShown: true } : item,
+        item.id === turn.id
+          ? { ...item, writtenTexts, isTextShown: true, waitingFor: undefined }
+          : item,
       ),
     });
     const isSaved = await persistAgentQueue({ get, agentId });
     if (!isSaved) {
       writtenTexts = textsBefore;
-      throw new ReportedError(COUNT_NOT_SAVED);
+      throw new ReportedError(MESSAGE_NOT_SAVED);
     }
   };
   const fail = async ({ error, title }: FailParams): Promise<QueuedTurnDelivery> => {
@@ -158,7 +159,8 @@ export const deliverQueuedTurn = async ({
       return result.isBranchHeld === true ? { ...DELIVERED, isHeld: true } : DELIVERED;
     }
     await hold({ reason: NOT_STARTED });
-    return { isDelivered: false, failure: null };
+    const isWaitCancelled = cancelledWaits.take({ agentId });
+    return { isDelivered: false, failure: null, ...(isWaitCancelled && { isWaitCancelled }) };
   } catch (error) {
     if (isAccepted) {
       if (!isTranscriptOwnedTurnError({ error })) {

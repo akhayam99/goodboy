@@ -1,6 +1,7 @@
 import { brandId, type ProviderRunId, type SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { fileVersionsFolderListStaged } from '../../../features/file-versions/fileVersions';
+import { waitForOrphansSweep } from '../../../features/monitoring/waitForOrphansSweep';
 import { listLiveRunIds } from '../../../features/chat/turn';
 import { finalizeFolderCapture } from './finalizeFolderCapture';
 import type { GetFn, SetFn } from './types';
@@ -26,6 +27,7 @@ export const recoverStagedFolderTurns = async ({
   nowMs,
   onFailure,
 }: Params): Promise<void> => {
+  await waitForOrphansSweep();
   const staged = await fileVersionsFolderListStaged();
   if (staged.length === 0) {
     return;

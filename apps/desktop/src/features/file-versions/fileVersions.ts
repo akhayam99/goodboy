@@ -139,6 +139,7 @@ export type FolderStatus = Readonly<{
   folderPath: string;
   isReady: boolean;
   isTurnOpen: boolean;
+  firstCopy?: Readonly<{ savedCount: number; totalCount: number }> | null;
   fileCount: number;
   keptBytes: number;
   skipped: ReadonlyArray<FolderSkip>;

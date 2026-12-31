@@ -23,6 +23,7 @@ import {
   rowsOf,
   STORE_IMPORT_TIMEOUT_MS,
   storySpies,
+  storySqlite,
   stubStoryInvoke,
   type StoryStore,
 } from './storyHarness';
@@ -312,6 +313,7 @@ describe('a writing turn in a plain folder works in the folder itself', () => {
 
   it('leases every folder of the workspace and lets the agent write in each one', async () => {
     fakeRegistry();
+    await insertProject({ db: storySqlite(), project: research });
     useAppStore.setState({ projects: [notes, research] });
     const writer = await startAgent({ kind: 'generic', goal: 'Tighten the launch memo' });
     storySpies.runTurn.mockClear();
@@ -324,6 +326,7 @@ describe('a writing turn in a plain folder works in the folder itself', () => {
     expect(storySpies.acquireWriteSet).toHaveBeenLastCalledWith({
       paths: [NOTES, RESEARCH],
       holder: writer.agentId,
+      isInLine: true,
     });
   });
 });

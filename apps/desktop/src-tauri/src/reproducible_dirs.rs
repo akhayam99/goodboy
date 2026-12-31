@@ -92,6 +92,10 @@ pub(crate) fn is_skipped_in_walk(name: &str) -> bool {
     matches!(scope_of(name), Some(Scope::Dependency | Scope::Output))
 }
 
+pub(crate) fn is_tool_cache(name: &str) -> bool {
+    TOOL_CACHE_DIRS.contains(&name)
+}
+
 pub(crate) fn is_reproducible_at_top(name: &str) -> bool {
     scope_of(name).is_some()
 }
