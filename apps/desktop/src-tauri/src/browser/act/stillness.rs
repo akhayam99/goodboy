@@ -66,6 +66,8 @@ impl Stillness {
             looked.print = print;
             self.since_ms = Some(now_ms);
             self.same_looks = 0;
+            self.last_act = None;
+            self.same_acts = 0;
             return None;
         }
         self.same_looks += 1;
@@ -147,6 +149,22 @@ mod tests {
         assert!(still.act(print_of("click e4 covered")));
         assert!(!still.act(print_of("click e5 covered")));
         assert!(!still.act(print_of("click e4 covered")));
+    }
+
+    #[test]
+    fn an_act_that_brought_something_new_to_the_page_is_no_repeat() {
+        let mut still = Stillness::default();
+        still.look("page", 1, 0);
+        for print in 2..8 {
+            assert!(!still.act(print_of("click e4")));
+            still.look("page", print, 0);
+        }
+
+        assert!(!still.act(print_of("click e4")));
+        still.look("page", 7, 0);
+        assert!(!still.act(print_of("click e4")));
+        still.look("page", 7, 0);
+        assert!(still.act(print_of("click e4")));
     }
 
     #[test]
